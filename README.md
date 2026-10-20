@@ -4,8 +4,8 @@
 
 ## 目前狀態
 
-已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；現行 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准）、B0 plain BM25 baseline（操作員 2026-10-20 核准）。
-待做：B1–B5 ablation、檢索 CLI（`--prompt`、`--trace`）。
+已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；現行 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准）、B0 plain BM25 baseline（操作員 2026-10-20 核准）、B1 別名／用語 ablation（待審核）。
+待做：B2–B5 ablation、檢索 CLI（`--prompt`、`--trace`）。
 
 ## 使用
 
@@ -40,7 +40,7 @@ python3 qc.py "tech file/X.pdf" sources/<doc>/<ver>/*.md --out sources/<doc>/<ve
 #    再由人（不是 agent）把 CONVERSION_LOG.md 的 Approved 行改成 `Approved: YYYY-MM-DD 姓名`；姓名須列在 corpus.json 的 "approvers"
 
 # 3. 把 update 印出的 entry 貼進 corpus.json（舊版 is_current 改 false），然後：
-python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest → B0 跑分
+python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest → B0／B1 跑分
 ```
 
 QC 關卡（`qc.py`）：Markdown 有而 PDF 沒有的數值與中文字、PDF 有而 Markdown 沒有的文字、表格列與 PDF 欄位對不上（疑似錯位），以及必須人工核對的表格頁與圖片頁。程式只負責標出問題，核准前仍須人工對照 PDF。
@@ -96,3 +96,15 @@ python3 retrieve.py --bench   # 跑 benchmark，寫 eval/results/B0.json（兩�
 `retrieve.py`：只索引 chunk `text`，R1 tokenizer，BM25 k1=1.2、b=0.75（固定值，不依 benchmark 調整），IDF `ln(1+(N−n+0.5)/(n+0.5))`，同分依 `chunk_id` 排序，取前 6。沒有正規化、加權、過濾；reBot 也在搜尋範圍內，以量測污染。`pipeline.py update` 最後一步會自動跑分並印出，低分不會讓 update 失敗。
 
 失敗分析：`eval/results/B0-analysis.md`（每題原因代碼，只分析不修）。
+
+## B1 別名／用語（ablation）
+
+```bash
+python3 retrieve.py --bench   # 同時寫 eval/results/B0.json 與 B1.json，印出各組合分數表
+```
+
+- `product_registry.json`：產品 id → 別名（PJI57↔OMJ1…）。corpus.json 的產品文件填 `product_id`（新 revision 的 entry 要手動加上）。
+- `terminology.json`：中英／簡體同義詞組，每組註明文件出處。改清單後要重跑 ablation，且需要新的盲測題。
+- 開關：`aliases`、`terms`、`doc_product`；組合定義在 `retrieve.CONFIGS`。只在搜尋層加「概念記號」（`#product:pji57`、`#term:torque`），原文與 R1 token 不變。
+- 盲測題：`eval/holdout_b1.jsonl`（清單凍結後由沒看過清單的 agent 撰寫），格式同 BV0，`pipeline.py update` 會一併 remap／驗證。
+- 分析：`eval/results/B1-analysis.md`。

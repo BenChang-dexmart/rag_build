@@ -490,10 +490,53 @@ def test_bm25_toy_corpus_ranking_idf_and_ties():
 
 
 @pytest.mark.skipif(not benchmark.CHUNKS.exists(), reason="run ingest.py first")
-def test_b0_results_file_is_byte_identical(tmp_path, monkeypatch):
+def test_b0_b1_results_files_are_byte_identical(tmp_path, monkeypatch):
     outs = []
     for n in (1, 2):
         monkeypatch.setattr(retrieve, "RESULTS", tmp_path / f"B0-{n}.json")
+        monkeypatch.setattr(retrieve, "RESULTS_B1", tmp_path / f"B1-{n}.json")
         retrieve.write_results()
-        outs.append((tmp_path / f"B0-{n}.json").read_bytes())
+        outs.append(((tmp_path / f"B0-{n}.json").read_bytes(), (tmp_path / f"B1-{n}.json").read_bytes()))
     assert outs[0] == outs[1]
+
+
+# --- B1 concept tokens ---
+
+def test_b1_concepts_are_added_on_both_sides_never_replacing():
+    a = retrieve.Analyzer(("terms",))
+    q = a.query("扭力多少")
+    assert q[:len(retrieve.tokenize("扭力多少"))] == retrieve.tokenize("扭力多少") and "#term:torque" in q
+    c = a.chunk({"doc_id": "x", "text": "額定轉矩 (Rated Torque)"})
+    assert c.count("#term:torque") == 2  # one per occurrence: 轉矩, torque
+    assert retrieve.Analyzer().query("扭力 OMS1") == retrieve.tokenize("扭力 OMS1")  # B0: R1 only
+
+
+def test_b1_ascii_aliases_match_on_token_boundaries():
+    a = retrieve.Analyzer(("aliases",))
+    has = lambda text, p: f"#product:{p}" in a.query(text)  # noqa: E731
+    assert has("OMS1C-N010RE 規格", "pji78") and has("PJI57-T5R10N-DE-NB-EC-A0", "pji57") and has("omj1e", "pji57")
+    assert not has("oms12", "pji78") and not has("xpji57", "pji57") and not has("OMS10", "pji78")
+
+
+def test_b1_doc_product_tags_chunks_once():
+    a = retrieve.Analyzer(("doc_product",))
+    assert a.chunk({"doc_id": "pji78", "text": "Overvoltage"}).count("#product:pji78") == 1
+    assert not [t for t in a.chunk({"doc_id": "rebot-b601", "text": "motor"}) if t.startswith("#")]
+
+
+def test_b1_list_validation(tmp_path, monkeypatch):
+    reg = tmp_path / "reg.json"
+    reg.write_text(json.dumps({"products": {"p1": {"aliases": ["AB1"]}, "p2": {"aliases": ["ab1"]}}}), "utf-8")
+    monkeypatch.setattr(retrieve, "REGISTRY", reg)
+    with pytest.raises(ValueError, match="listed in"):
+        retrieve.load_concepts(("aliases",))
+    reg.write_text(json.dumps({"products": {"p1": {"aliases": ["AB1"]}}}), "utf-8")
+    man = tmp_path / "corpus.json"
+    man.write_text(json.dumps({"documents": [{"doc_id": "d", "is_current": True, "product_id": "nope"}]}), "utf-8")
+    monkeypatch.setattr(retrieve, "MANIFEST", man)
+    with pytest.raises(ValueError, match="unknown product_id"):
+        retrieve.doc_products()
+
+
+def test_b1_real_lists_load():
+    assert len(retrieve.load_concepts()) > 3 and set(retrieve.doc_products().values()) == {"pji57", "pji78", "pji106"}

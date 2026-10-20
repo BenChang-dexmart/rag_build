@@ -35,8 +35,9 @@ GATES = {"PASS", "CLARIFY", "ABSTAIN", "ESCALATE"}
 FIELDS = {"id", "question", "category", "answerability", "entities", "relevant", "relevant_chunk_ids",
           "forbidden_products", "forbidden_doc_ids", "expected_gate", "answer_key", "notes"}
 KS = (1, 3, 6)
-# ponytail: product id == doc_id for the three PJI docs; product_registry.json replaces this in B1
-PRODUCT_DOCS = {"pji57": "pji57", "pji78": "pji78", "pji106": "pji106"}
+# product_id -> doc_id of the current revision, from corpus.json product_id (MILESTONES B1)
+PRODUCT_DOCS = {e["product_id"]: e["doc_id"] for e in json.loads((ROOT / "corpus.json").read_text("utf-8"))["documents"]
+                if e.get("is_current") and e.get("enabled", True) and "product_id" in e}
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -81,7 +82,8 @@ def remap(qs: list[dict], chunks: list[dict]) -> list[str]:
     return problems
 
 
-def validate(qs: list[dict], chunks: list[dict]) -> list[str]:
+def validate(qs: list[dict], chunks: list[dict], full_set: bool = True) -> list[str]:
+    """full_set=False skips the BV0 set-level checks (category coverage, must-include); used for held-out sets."""
     errs: list[str] = []
     ids = [q.get("id") for q in qs]
     if len(ids) != len(set(ids)):
@@ -118,6 +120,8 @@ def validate(qs: list[dict], chunks: list[dict]) -> list[str]:
         for p in q["forbidden_products"] + q["entities"]["products"]:
             if p not in PRODUCT_DOCS:
                 errs.append(f"{i}: unknown product {p}")
+    if not full_set:
+        return errs
     missing = REQUIRED_CATEGORIES - {q.get("category") for q in qs}
     if missing:
         errs.append(f"missing categories {sorted(missing)}")

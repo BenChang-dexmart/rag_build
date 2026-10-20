@@ -22,8 +22,8 @@ New or revised document:
      validates every active revision, prints the corpus.json entry for approved
      revisions not yet registered (a human pastes it; P1 item 9), then runs
      ingest, benchmark remap + validate, and tests. Stops at the first failure.
-     Then runs the B0 BM25 benchmark (retrieve.py) and writes eval/results/B0.json;
-     scores are reported, a low score never fails the run.
+     Then runs the BM25 benchmark and B1 ablation (retrieve.py) and writes
+     eval/results/B0.json and B1.json; scores are reported, a low score never fails the run.
 
 Later milestones (B1, ...) add their steps to `update`.
 """
@@ -194,22 +194,28 @@ def cmd_update(a: argparse.Namespace) -> int:
     report = ingest.ingest(MANIFEST, ROOT / "index")
     print(f"PASS ingest: {report['total_chunks']} chunks, {report['total_blocks']} blocks, {len(report['warnings'])} warnings")
 
-    qs, chunks = benchmark.load_jsonl(benchmark.BENCH), benchmark.load_jsonl(benchmark.CHUNKS)
-    problems = benchmark.remap(qs, chunks)
-    if problems:
-        for p in problems:
-            print("  " + p)
-        die(f"benchmark remap: {len(problems)} ground-truth entries need a human (benchmark file not changed)")
-    for q in qs:
-        q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
-    errs = benchmark.validate(qs, chunks)
-    if errs:
-        for e in errs:
-            print("  " + e)
-        die(f"benchmark validate: {len(errs)} errors (benchmark file not changed)")
-    benchmark.BENCH.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),
-                               encoding="utf-8", newline="\n")
-    print(f"PASS benchmark: {len(qs)} questions remapped and valid")
+    chunks = benchmark.load_jsonl(benchmark.CHUNKS)
+    sets = [(benchmark.BENCH, True)] + ([(retrieve.HOLDOUT, False)] if retrieve.HOLDOUT.exists() else [])
+    remapped = []
+    for path, full in sets:  # validate every set before writing any
+        qs = benchmark.load_jsonl(path)
+        problems = benchmark.remap(qs, chunks)
+        if problems:
+            for p in problems:
+                print("  " + p)
+            die(f"{path.name} remap: {len(problems)} ground-truth entries need a human (benchmark files not changed)")
+        for q in qs:
+            q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
+        errs = benchmark.validate(qs, chunks, full_set=full)
+        if errs:
+            for e in errs:
+                print("  " + e)
+            die(f"{path.name} validate: {len(errs)} errors (benchmark files not changed)")
+        remapped.append((path, qs))
+    for path, qs in remapped:
+        path.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),
+                        encoding="utf-8", newline="\n")
+        print(f"PASS benchmark: {path.name} {len(qs)} questions remapped and valid")
 
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", str(ROOT / "test_rag.py")], cwd=ROOT,
                        capture_output=True, text=True)
@@ -218,9 +224,9 @@ def cmd_update(a: argparse.Namespace) -> int:
         die("tests")
     print("PASS tests: " + r.stdout.strip().splitlines()[-1])
 
-    o = retrieve.write_results()  # report only; a low score never fails the run (MILESTONES B0)
-    print(f"B0 BM25 -> {retrieve.RESULTS.relative_to(ROOT)}: Hit@1 {o['Hit@1']:.3f} Hit@6 {o['Hit@6']:.3f} "
-          f"MRR {o['MRR']:.3f} Contamination@6 {o['Contamination@6']:.3f}")
+    o = retrieve.write_results()  # report only; a low score never fails the run (MILESTONES B0, B1)
+    print(f"B0/B1 BM25 ablation -> {retrieve.RESULTS.relative_to(ROOT)}, {retrieve.RESULTS_B1.relative_to(ROOT)}")
+    retrieve.print_table(o["ablation"])
     return 0
 
 
