@@ -149,13 +149,16 @@ def run_ablation() -> dict:
     sets = {"bv0": benchmark.load_jsonl(benchmark.BENCH)}
     if HOLDOUT.exists():
         sets["holdout"] = benchmark.load_jsonl(HOLDOUT)
-    out = {"configs": {}, "ablation": {}, "changes_vs_B0": {}, "inputs": {
+    out = {"configs": {}, "ablation": {}, "ablation_by_category": {}, "changes_vs_B0": {}, "inputs": {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()[:16] for p in (REGISTRY, TERMS, MANIFEST)}}
     for name, sw in CONFIGS.items():
         ix = BM25(chunks, analyzer=Analyzer(sw))
         out["configs"][name] = {"switches": list(sw), **{s: benchmark.run(ix.search, qs) for s, qs in sets.items()}}
     for s in sets:
         out["ablation"][s] = {n: {k: r[s]["overall"].get(k) for k in SUMMARY} for n, r in out["configs"].items()}
+        cats = sorted(out["configs"]["B0"][s]["by_category"])
+        out["ablation_by_category"][s] = {c: {n: {k: r[s]["by_category"][c].get(k) for k in SUMMARY}
+                                              for n, r in out["configs"].items()} for c in cats}
         base = {r["id"]: r for r in out["configs"]["B0"][s]["rows"]}
         for n, r in out["configs"].items():
             if n == "B0":

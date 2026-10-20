@@ -101,6 +101,812 @@
    }
   }
  },
+ "ablation_by_category": {
+  "bv0": {
+   "alias": {
+    "B0": {
+     "Contamination@6": 0.125,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.25,
+     "MRR": 0.05
+    },
+    "B1": {
+     "Contamination@6": 0.125,
+     "CorrectProduct@1": 0.75,
+     "Hit@1": 0.25,
+     "Hit@3": 0.25,
+     "Hit@6": 0.75,
+     "MRR": 0.3625
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.125,
+     "CorrectProduct@1": 0.75,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.5,
+     "MRR": 0.0833
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.0833,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.5,
+     "MRR": 0.1
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.125,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.25,
+     "MRR": 0.05
+    },
+    "B1-terms": {
+     "Contamination@6": 0.25,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 0.25,
+     "Hit@3": 0.25,
+     "Hit@6": 0.5,
+     "MRR": 0.3
+    }
+   },
+   "ambiguous": {
+    "B0": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-aliases": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-doc_product": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-terms": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    }
+   },
+   "cross_product_disambiguation": {
+    "B0": {
+     "Contamination@6": 0.1333,
+     "CorrectProduct@1": 0.4,
+     "Hit@1": 0.0,
+     "Hit@3": 0.4,
+     "Hit@6": 0.6,
+     "MRR": 0.24
+    },
+    "B1": {
+     "Contamination@6": 0.1333,
+     "CorrectProduct@1": 0.8,
+     "Hit@1": 0.4,
+     "Hit@3": 0.8,
+     "Hit@6": 1.0,
+     "MRR": 0.6
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.1333,
+     "CorrectProduct@1": 0.6,
+     "Hit@1": 0.2,
+     "Hit@3": 0.6,
+     "Hit@6": 1.0,
+     "MRR": 0.4667
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.1333,
+     "CorrectProduct@1": 0.8,
+     "Hit@1": 0.4,
+     "Hit@3": 0.6,
+     "Hit@6": 0.8,
+     "MRR": 0.5333
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.1333,
+     "CorrectProduct@1": 0.4,
+     "Hit@1": 0.0,
+     "Hit@3": 0.4,
+     "Hit@6": 0.6,
+     "MRR": 0.24
+    },
+    "B1-terms": {
+     "Contamination@6": 0.1333,
+     "CorrectProduct@1": 0.4,
+     "Hit@1": 0.0,
+     "Hit@3": 0.4,
+     "Hit@6": 0.8,
+     "MRR": 0.2833
+    }
+   },
+   "escalation": {
+    "B0": {
+     "Contamination@6": 0.0833,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 0.5
+    },
+    "B1": {
+     "Contamination@6": 0.1667,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 1.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 1.0
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.0833,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 1.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 1.0
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.0833,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 1.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 1.0
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.0833,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 0.5
+    },
+    "B1-terms": {
+     "Contamination@6": 0.1667,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.0,
+     "MRR": 0.0
+    }
+   },
+   "exact_spec": {
+    "B0": {
+     "Contamination@6": 0.1905,
+     "CorrectProduct@1": 0.2857,
+     "Hit@1": 0.2857,
+     "Hit@3": 0.5714,
+     "Hit@6": 0.7143,
+     "MRR": 0.4643
+    },
+    "B1": {
+     "Contamination@6": 0.2381,
+     "CorrectProduct@1": 0.7143,
+     "Hit@1": 0.7143,
+     "Hit@3": 0.8571,
+     "Hit@6": 1.0,
+     "MRR": 0.8214
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.1429,
+     "CorrectProduct@1": 0.7143,
+     "Hit@1": 0.4286,
+     "Hit@3": 0.5714,
+     "Hit@6": 0.5714,
+     "MRR": 0.4762
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.1429,
+     "CorrectProduct@1": 0.7143,
+     "Hit@1": 0.7143,
+     "Hit@3": 0.7143,
+     "Hit@6": 0.8571,
+     "MRR": 0.7381
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.1905,
+     "CorrectProduct@1": 0.2857,
+     "Hit@1": 0.2857,
+     "Hit@3": 0.5714,
+     "Hit@6": 0.7143,
+     "MRR": 0.4643
+    },
+    "B1-terms": {
+     "Contamination@6": 0.4048,
+     "CorrectProduct@1": 0.2857,
+     "Hit@1": 0.2857,
+     "Hit@3": 0.7143,
+     "Hit@6": 1.0,
+     "MRR": 0.5048
+    }
+   },
+   "known_errata": {
+    "B0": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.3333,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.5
+    },
+    "B1": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.6667,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.6667
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.3333,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.5
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.6667,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.6667
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.3333,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.5
+    },
+    "B1-terms": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.6667,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.6667
+    }
+   },
+   "natural_language_paraphrase": {
+    "B0": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.1429,
+     "Hit@3": 0.2857,
+     "Hit@6": 0.4286,
+     "MRR": 0.2429
+    },
+    "B1": {
+     "Contamination@6": 0.0417,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 0.4286,
+     "Hit@3": 0.7143,
+     "Hit@6": 0.8571,
+     "MRR": 0.6071
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 0.2857,
+     "Hit@3": 0.4286,
+     "Hit@6": 0.5714,
+     "MRR": 0.3857
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 0.2857,
+     "Hit@3": 0.5714,
+     "Hit@6": 0.7143,
+     "MRR": 0.4333
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.1429,
+     "Hit@3": 0.2857,
+     "Hit@6": 0.4286,
+     "MRR": 0.2429
+    },
+    "B1-terms": {
+     "Contamination@6": 0.0417,
+     "CorrectProduct@1": 0.25,
+     "Hit@1": 0.2857,
+     "Hit@3": 0.5714,
+     "Hit@6": 0.7143,
+     "MRR": 0.4405
+    }
+   },
+   "protocol_howto": {
+    "B0": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.5,
+     "Hit@3": 0.5,
+     "Hit@6": 0.7,
+     "MRR": 0.5367
+    },
+    "B1": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.5,
+     "Hit@3": 0.6,
+     "Hit@6": 0.8,
+     "MRR": 0.5783
+    },
+    "B1-aliases": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.5,
+     "Hit@3": 0.5,
+     "Hit@6": 0.7,
+     "MRR": 0.5367
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.5,
+     "Hit@3": 0.5,
+     "Hit@6": 0.7,
+     "MRR": 0.5367
+    },
+    "B1-doc_product": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.5,
+     "Hit@3": 0.5,
+     "Hit@6": 0.7,
+     "MRR": 0.5367
+    },
+    "B1-terms": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.5,
+     "Hit@3": 0.6,
+     "Hit@6": 0.8,
+     "MRR": 0.5783
+    }
+   },
+   "technical_identifier": {
+    "B0": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.6,
+     "Hit@3": 0.7,
+     "Hit@6": 0.8,
+     "MRR": 0.675
+    },
+    "B1": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.6,
+     "Hit@3": 0.7,
+     "Hit@6": 0.9,
+     "MRR": 0.6783
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.6,
+     "Hit@3": 0.7,
+     "Hit@6": 0.8,
+     "MRR": 0.675
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.6,
+     "Hit@3": 0.7,
+     "Hit@6": 0.9,
+     "MRR": 0.695
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.6,
+     "Hit@3": 0.7,
+     "Hit@6": 0.8,
+     "MRR": 0.675
+    },
+    "B1-terms": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.6,
+     "Hit@3": 0.7,
+     "Hit@6": 0.9,
+     "MRR": 0.6783
+    }
+   },
+   "third_party_contamination": {
+    "B0": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1": {
+     "Contamination@6": 0.2222,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-terms": {
+     "Contamination@6": 0.2222,
+     "CorrectProduct@1": null,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    }
+   },
+   "unsupported": {
+    "B0": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    },
+    "B1-terms": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": null,
+     "Hit@3": null,
+     "Hit@6": null,
+     "MRR": null
+    }
+   }
+  },
+  "holdout": {
+   "alias": {
+    "B0": {
+     "Contamination@6": 0.1667,
+     "CorrectProduct@1": 0.6667,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.0,
+     "MRR": 0.0
+    },
+    "B1": {
+     "Contamination@6": 0.1667,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.3333,
+     "Hit@3": 0.3333,
+     "Hit@6": 0.6667,
+     "MRR": 0.4167
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.1111,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.6667,
+     "MRR": 0.15
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.1111,
+     "CorrectProduct@1": 1.0,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.6667,
+     "MRR": 0.15
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.1667,
+     "CorrectProduct@1": 0.6667,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.0,
+     "MRR": 0.0
+    },
+    "B1-terms": {
+     "Contamination@6": 0.3333,
+     "CorrectProduct@1": 0.3333,
+     "Hit@1": 0.0,
+     "Hit@3": 0.3333,
+     "Hit@6": 0.3333,
+     "MRR": 0.1667
+    }
+   },
+   "exact_spec": {
+    "B0": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 0.3333
+    },
+    "B1": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 0.5
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 0.5
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 0.5
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 0.3333
+    },
+    "B1-terms": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 0.3333
+    }
+   },
+   "natural_language_paraphrase": {
+    "B0": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.0,
+     "MRR": 0.0
+    },
+    "B1": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.25,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.0,
+     "MRR": 0.0
+    },
+    "B1-aliases": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.0,
+     "MRR": 0.0
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.5,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.0,
+     "MRR": 0.0
+    },
+    "B1-doc_product": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.0,
+     "MRR": 0.0
+    },
+    "B1-terms": {
+     "Contamination@6": 0.0,
+     "CorrectProduct@1": 0.0,
+     "Hit@1": 0.0,
+     "Hit@3": 0.0,
+     "Hit@6": 0.0,
+     "MRR": 0.0
+    }
+   },
+   "protocol_howto": {
+    "B0": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.3333,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.5
+    },
+    "B1": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.0,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.3333
+    },
+    "B1-aliases": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.3333,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.5
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.3333,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.5
+    },
+    "B1-doc_product": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.3333,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.5
+    },
+    "B1-terms": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 0.0,
+     "Hit@3": 0.6667,
+     "Hit@6": 0.6667,
+     "MRR": 0.3333
+    }
+   },
+   "technical_identifier": {
+    "B0": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 1.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 1.0
+    },
+    "B1": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 1.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 1.0
+    },
+    "B1-aliases": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 1.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 1.0
+    },
+    "B1-aliases+doc_product": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 1.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 1.0
+    },
+    "B1-doc_product": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 1.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 1.0
+    },
+    "B1-terms": {
+     "Contamination@6": null,
+     "CorrectProduct@1": null,
+     "Hit@1": 1.0,
+     "Hit@3": 1.0,
+     "Hit@6": 1.0,
+     "MRR": 1.0
+    }
+   }
+  }
+ },
  "changes_vs_B0": {
   "bv0": {
    "B1": [

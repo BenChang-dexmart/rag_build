@@ -28,6 +28,40 @@ Switches: `aliases` (product_registry.json), `terms` (terminology.json, 50 group
 
 12 questions is small: one question moves Hit@1 by 0.083. Read it as direction, not as a precise number.
 
+## Per category
+
+All six metrics per category and config: `ablation_by_category` in B1.json.
+
+### bv0
+
+Cell = Hit@1 / Hit@6 / Contamination@6 (`-` = not applicable to that category).
+
+| category | B0 | B1 | B1-aliases | B1-aliases+doc_product | B1-doc_product | B1-terms |
+|---|---|---|---|---|---|---|
+| alias | 0.00 / 0.25 / 0.12 | 0.25 / 0.75 / 0.12 | 0.00 / 0.50 / 0.12 | 0.00 / 0.50 / 0.08 | 0.00 / 0.25 / 0.12 | 0.25 / 0.50 / 0.25 |
+| ambiguous | - / - / - | - / - / - | - / - / - | - / - / - | - / - / - | - / - / - |
+| cross_product_disambiguation | 0.00 / 0.60 / 0.13 | 0.40 / 1.00 / 0.13 | 0.20 / 1.00 / 0.13 | 0.40 / 0.80 / 0.13 | 0.00 / 0.60 / 0.13 | 0.00 / 0.80 / 0.13 |
+| escalation | 0.00 / 1.00 / 0.08 | 1.00 / 1.00 / 0.17 | 1.00 / 1.00 / 0.08 | 1.00 / 1.00 / 0.08 | 0.00 / 1.00 / 0.08 | 0.00 / 0.00 / 0.17 |
+| exact_spec | 0.29 / 0.71 / 0.19 | 0.71 / 1.00 / 0.24 | 0.43 / 0.57 / 0.14 | 0.71 / 0.86 / 0.14 | 0.29 / 0.71 / 0.19 | 0.29 / 1.00 / 0.40 |
+| known_errata | 0.33 / 0.67 / 0.33 | 0.67 / 0.67 / 0.33 | 0.33 / 0.67 / 0.33 | 0.67 / 0.67 / 0.33 | 0.33 / 0.67 / 0.33 | 0.67 / 0.67 / 0.33 |
+| natural_language_paraphrase | 0.14 / 0.43 / 0.00 | 0.43 / 0.86 / 0.04 | 0.29 / 0.57 / 0.00 | 0.29 / 0.71 / 0.00 | 0.14 / 0.43 / 0.00 | 0.29 / 0.71 / 0.04 |
+| protocol_howto | 0.50 / 0.70 / - | 0.50 / 0.80 / - | 0.50 / 0.70 / - | 0.50 / 0.70 / - | 0.50 / 0.70 / - | 0.50 / 0.80 / - |
+| technical_identifier | 0.60 / 0.80 / 0.00 | 0.60 / 0.90 / 0.33 | 0.60 / 0.80 / 0.00 | 0.60 / 0.90 / 0.00 | 0.60 / 0.80 / 0.00 | 0.60 / 0.90 / 0.33 |
+| third_party_contamination | - / - / 0.33 | - / - / 0.22 | - / - / 0.33 | - / - / 0.33 | - / - / 0.33 | - / - / 0.22 |
+| unsupported | - / - / 0.00 | - / - / 0.00 | - / - / 0.00 | - / - / 0.00 | - / - / 0.00 | - / - / 0.00 |
+
+### holdout
+
+Cell = Hit@1 / Hit@6 / Contamination@6 (`-` = not applicable to that category).
+
+| category | B0 | B1 | B1-aliases | B1-aliases+doc_product | B1-doc_product | B1-terms |
+|---|---|---|---|---|---|---|
+| alias | 0.00 / 0.00 / 0.17 | 0.33 / 0.67 / 0.17 | 0.00 / 0.67 / 0.11 | 0.00 / 0.67 / 0.11 | 0.00 / 0.00 / 0.17 | 0.00 / 0.33 / 0.33 |
+| exact_spec | 0.00 / 1.00 / 0.00 | 0.00 / 1.00 / 0.00 | 0.00 / 1.00 / 0.00 | 0.00 / 1.00 / 0.00 | 0.00 / 1.00 / 0.00 | 0.00 / 1.00 / 0.00 |
+| natural_language_paraphrase | 0.00 / 0.00 / 0.00 | 0.00 / 0.00 / 0.00 | 0.00 / 0.00 / 0.00 | 0.00 / 0.00 / 0.00 | 0.00 / 0.00 / 0.00 | 0.00 / 0.00 / 0.00 |
+| protocol_howto | 0.33 / 0.67 / - | 0.00 / 0.67 / - | 0.33 / 0.67 / - | 0.33 / 0.67 / - | 0.33 / 0.67 / - | 0.00 / 0.67 / - |
+| technical_identifier | 1.00 / 1.00 / - | 1.00 / 1.00 / - | 1.00 / 1.00 / - | 1.00 / 1.00 / - | 1.00 / 1.00 / - | 1.00 / 1.00 / - |
+
 ## Findings
 
 1. **aliases + doc_product is the only config with no regression on either set.** BV0: 15 questions better, 0 worse; Hit@1 0.319 → 0.489, CorrectProduct@1 0.269 → 0.769, Contamination@6 0.138 → 0.121. Held-out: 3 better, 0 worse; Hit@6 0.333 → 0.500, CorrectProduct@1 0.250 → 0.625.
