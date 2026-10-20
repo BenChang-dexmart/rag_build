@@ -22,8 +22,10 @@ New or revised document:
      validates every active revision, prints the corpus.json entry for approved
      revisions not yet registered (a human pastes it; P1 item 9), then runs
      ingest, benchmark remap + validate, and tests. Stops at the first failure.
+     Then runs the B0 BM25 benchmark (retrieve.py) and writes eval/results/B0.json;
+     scores are reported, a low score never fails the run.
 
-Later milestones (B0 index, ...) add their steps to `update`.
+Later milestones (B1, ...) add their steps to `update`.
 """
 from __future__ import annotations
 
@@ -43,6 +45,7 @@ sys.path.insert(0, str(ROOT / "eval"))
 import benchmark  # noqa: E402
 import ingest  # noqa: E402
 import qc  # noqa: E402
+import retrieve  # noqa: E402
 
 VENV_PY = ROOT / ".venv" / "bin" / "python"
 MANIFEST = ROOT / "corpus.json"
@@ -214,6 +217,10 @@ def cmd_update(a: argparse.Namespace) -> int:
         print(r.stdout[-2000:])
         die("tests")
     print("PASS tests: " + r.stdout.strip().splitlines()[-1])
+
+    o = retrieve.write_results()  # report only; a low score never fails the run (MILESTONES B0)
+    print(f"B0 BM25 -> {retrieve.RESULTS.relative_to(ROOT)}: Hit@1 {o['Hit@1']:.3f} Hit@6 {o['Hit@6']:.3f} "
+          f"MRR {o['MRR']:.3f} Contamination@6 {o['Contamination@6']:.3f}")
     return 0
 
 

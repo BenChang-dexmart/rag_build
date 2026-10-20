@@ -1,11 +1,11 @@
-# Dexmart 客服 RAG — Milestone 1：Retrieval Baseline
+# Dexmart 客服 RAG — Retrieval
 
-純檢索基線。沒有 LLM、嵌入、向量資料庫（等部署方式確定後再加）。
+純檢索。沒有 LLM、嵌入、向量資料庫（等部署方式確定後再加）。
 
 ## 目前狀態
 
-已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；現行 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准）。
-待做：B0 plain BM25 與 baseline，之後 B1–B5 ablation、檢索 CLI（`--prompt`、`--trace`）。
+已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；現行 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准）、B0 plain BM25 baseline（待審核）。
+待做：B1–B5 ablation、檢索 CLI（`--prompt`、`--trace`）。
 
 ## 使用
 
@@ -40,7 +40,7 @@ python3 qc.py "tech file/X.pdf" sources/<doc>/<ver>/*.md --out sources/<doc>/<ve
 #    再由人（不是 agent）把 CONVERSION_LOG.md 的 Approved 行改成 `Approved: YYYY-MM-DD 姓名`；姓名須列在 corpus.json 的 "approvers"
 
 # 3. 把 update 印出的 entry 貼進 corpus.json（舊版 is_current 改 false），然後：
-python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest
+python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest → B0 跑分
 ```
 
 QC 關卡（`qc.py`）：Markdown 有而 PDF 沒有的數值與中文字、PDF 有而 Markdown 沒有的文字、表格列與 PDF 欄位對不上（疑似錯位），以及必須人工核對的表格頁與圖片頁。程式只負責標出問題，核准前仍須人工對照 PDF。
@@ -85,4 +85,14 @@ python3 eval/benchmark.py --validate   # schema、section 存在、evidence 命�
 python3 eval/benchmark.py --fill       # ingestion 改變後重算 relevant_chunk_ids
 ```
 
-`benchmark.run(retriever)` 接受 `retriever(question) -> [(score, chunk)]`，輸出 Hit@1/3/6、MRR、CorrectProduct@1、Contamination@1/3/6（overall 與各類別），以及 ambiguous／unanswerable 題的 top score、score margin、retrieved docs。本階段沒有任何 retriever；B0 BM25 是下一階段。
+`benchmark.run(retriever)` 接受 `retriever(question) -> [(score, chunk)]`，輸出 Hit@1/3/6、MRR、CorrectProduct@1、Contamination@1/3/6（overall 與各類別），以及 ambiguous／unanswerable 題的 top score、score margin、retrieved docs。
+
+## B0 plain BM25
+
+```bash
+python3 retrieve.py --bench   # 跑 benchmark，寫 eval/results/B0.json（兩次執行逐位元組相同）
+```
+
+`retrieve.py`：只索引 chunk `text`，R1 tokenizer，BM25 k1=1.2、b=0.75（固定值，不依 benchmark 調整），IDF `ln(1+(N−n+0.5)/(n+0.5))`，同分依 `chunk_id` 排序，取前 6。沒有正規化、加權、過濾；reBot 也在搜尋範圍內，以量測污染。`pipeline.py update` 最後一步會自動跑分並印出，低分不會讓 update 失敗。
+
+失敗分析：`eval/results/B0-analysis.md`（每題原因代碼，只分析不修）。

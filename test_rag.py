@@ -466,3 +466,34 @@ def test_benchmark_remap_moves_unique_and_grouped_evidence_and_reports_ambiguous
     assert [r["section_index"] for r in qs[1]["relevant"]] == [2, 3]  # same count, moved in order
     assert qs[2]["relevant"][0]["section_index"] == 3 and len(problems) == 1 and problems[0].startswith("q3:")
     assert qs[3]["relevant"][0]["section_index"] == 1  # already valid: untouched
+
+
+# --- B0 plain BM25 ---
+
+import math  # noqa: E402
+
+import retrieve  # noqa: E402
+
+
+def test_bm25_toy_corpus_ranking_idf_and_ties():
+    docs = [("d:a", "alpha beta common"), ("d:b", "alpha alpha gamma common"),
+            ("d:z2", "zeta common"), ("d:z1", "zeta common")]
+    ix = retrieve.BM25([{"chunk_id": i, "text": t} for i, t in docs])
+    assert all(v > 0 for v in ix.idf.values())  # "common" is in every chunk, IDF still positive
+    assert ix.idf["gamma"] == pytest.approx(math.log(1 + (4 - 1 + 0.5) / (1 + 0.5)))
+    tf, dl = 1, 4  # gamma in d:b
+    norm = 1.2 * (1 - 0.75 + 0.75 * dl / ix.avgdl)
+    assert ix.search("gamma")[0][0] == pytest.approx(ix.idf["gamma"] * tf * 2.2 / (tf + norm))
+    assert [c["chunk_id"] for _, c in ix.search("alpha beta")][:2] == ["d:a", "d:b"]
+    assert [c["chunk_id"] for _, c in ix.search("zeta")] == ["d:z1", "d:z2"]  # equal score: chunk_id order
+    assert ix.search("nothing") == []  # zero-score chunks are not returned
+
+
+@pytest.mark.skipif(not benchmark.CHUNKS.exists(), reason="run ingest.py first")
+def test_b0_results_file_is_byte_identical(tmp_path, monkeypatch):
+    outs = []
+    for n in (1, 2):
+        monkeypatch.setattr(retrieve, "RESULTS", tmp_path / f"B0-{n}.json")
+        retrieve.write_results()
+        outs.append((tmp_path / f"B0-{n}.json").read_bytes())
+    assert outs[0] == outs[1]

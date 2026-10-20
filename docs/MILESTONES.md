@@ -108,11 +108,23 @@ Decision (2026-10-20, operator):
 
 Out of scope for BV0: BM25 or any retriever, boosting, normalization changes, threshold choice.
 
+## B0 — Plain BM25 baseline (approved 2026-10-20, in progress)
+
+Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).
+
+1. Retriever over `index/chunks.jsonl` (enabled, is_current revisions only, as ingested), R1 tokenizer unchanged, chunk `text` only (no title field, no boosts). Index built in memory per run; pure stdlib.
+2. BM25 with non-negative IDF `ln(1 + (N − n + 0.5) / (n + 0.5))`; ties broken by `chunk_id` so output is deterministic.
+3. Top 6 per question scored with the existing BV0 metrics: Hit@1/3/6, MRR, CorrectProduct@1, Contamination@1/3/6 overall and per category; for ambiguous / unanswerable questions, top score, score margin and retrieved documents only. No threshold.
+4. Results written to `eval/results/B0.json` (byte-identical across runs) plus a failure analysis listing every answerable question not at rank 1 and every contaminated top-6, with the observed cause. Analysis only; nothing is fixed in B0.
+5. Tests: BM25 scoring on a toy corpus (known ranking, IDF non-negative, tie order), determinism of the results file.
+
+Out of scope for B0: any normalization or expansion (aliases, simplified/traditional, identifier forms), boosts or penalties, routing or metadata filtering, Evidence QC / Gate, thresholds, CLI, dense retrieval, RRF, reranker, parameter tuning.
+
 ## Planned order (PROJECT_CONTEXT §十; details not yet approved)
 
 1. Benchmark V0 (in progress, see BV0).
 2. P1 document intake pipeline (PASSED 2026-10-20).
-3. B0 plain BM25 → baseline benchmark.
+3. B0 plain BM25 → baseline benchmark (approved 2026-10-20, see B0).
 4. B1 alias / terminology normalization; B2 identifier normalization; B3 exact technical scoring and conflict penalty; B4 routing / metadata filtering; B5 Evidence QC / Gate; then context selection. Each behind a config switch with an ablation run.
 5. Retrieval CLI with `--prompt` and `--trace`.
 6. Dense retrieval, RRF, reranker only after a quantified lexical baseline. No fake RRF with BM25 alone.
