@@ -369,3 +369,89 @@ def test_run_is_deterministic_and_skips_non_answerable_in_hit():
     assert a["overall"]["Hit@1"] == 1.0 and a["overall"]["MRR"] == 1.0
     assert a["overall"]["n_answerable_scored"] == sum(1 for q in qs if q["answerability"] == "answerable" and q["relevant"])
     assert {r["id"] for r in a["non_answerable"]} == {q["id"] for q in qs if q["answerability"] != "answerable"}
+
+
+# ---------------------------------------------------------------- P1 pipeline
+import re  # noqa: E402
+
+import pipeline  # noqa: E402
+import qc  # noqa: E402
+
+
+def test_split_sections_keeps_page_ranges_and_rebuilds_text():
+    pages = {1: "cover", 2: "## 1 A\ntext a", 3: "more a\n\n## 2 B\ntext b", 4: "end b"}
+    secs = pipeline.split_sections(pages, re.compile(r"^## \d+ "))
+    assert [(t, a, b) for t, a, b, _ in secs] == [("front matter", 1, 1), ("1 A", 2, 3), ("2 B", 3, 4)]
+    assert secs[1][3] == "## 1 A\ntext a\n\nmore a\n"
+    joined = "\n\n".join(pages[n] for n in sorted(pages))
+    assert re.sub(r"\s", "", "".join(t for *_, t in secs)) == re.sub(r"\s", "", joined)  # nothing lost
+    whole = pipeline.split_sections(pages, None)
+    assert [(t, a, b) for t, a, b, _ in whole] == [("whole document", 1, 4)]
+
+
+def test_qc_helpers():
+    assert qc.squash("| 3014h | Net-IO |\n") == "3014hNet-IO"
+    assert qc.squash("Current – generic") == qc.squash("Current - generic")  # dash variants
+    assert qc.squash("額定電壓") != qc.squash("額定电压")  # NFKC keeps simplified distinct
+    assert qc.furniture_key(qc.squash("Page 12 of 173")) == qc.furniture_key(qc.squash("Page 13 of 173"))
+    table = "\n".join(f"{i:04X}h        Name {i}        Read Only" for i in range(6))
+    assert qc.is_table_page(table) and not qc.is_table_page("plain sentence one.\nplain sentence two.")
+    assert qc.md_range("<!-- source: x.pdf (sha256 ab) | §1 A | pages 6-9 | gen -->\nbody", 99) == (6, 9)
+    assert qc.md_range("no header", 99) == (1, 99)
+
+
+def test_check_rows_flags_merged_and_shifted_cells():
+    pdf = [[["201h"], ["0"], ["5"], ["0"], ["1"], ["2"], ["3"], ["4"], ["5"], ["6"], ["7"]],
+           [["6081h", "profile", "velocity"], ["unsigned32", "rw"], ["user"], ["unit"]]]
+    md = ("| 201h | 0 | 5 | 0 | 1 | 2 | 3 | 4 | 5 6 | 7 |\n\n"  # byte 5 and 6 in one cell
+          "| 201h | 0 | 5 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |\n\n"
+          "| Profile velocity | Unsigned32(rw) | user | unit | 6081h |\n\n"  # index moved to the last column
+          "| 6081h Profile velocity | Unsigned32(rw) | user | unit |\n")
+    assert [(n, kind) for n, kind, _ in qc.check_rows(md, pdf)] == [(1, "一格含多欄的值"), (5, "欄位順序與 PDF 不同")]
+
+
+def test_stale_qc_report_detected(tmp_path):
+    import hashlib
+    import pipeline
+    md = tmp_path / "a.md"
+    md.write_text("body\n", encoding="utf-8")
+    rep = tmp_path / "QC_REPORT.md"
+    rep.write_text(f"## a.md (PDF p1-2, sha256 {hashlib.sha256(b'body\n').hexdigest()[:16]})\n", encoding="utf-8")
+    assert not pipeline.stale_report(rep, [md])
+    md.write_text("edited\n", encoding="utf-8")
+    assert pipeline.stale_report(rep, [md])
+
+
+CANOPEN_PDF = HERE / "tech file" / "DEXMART CANopen 說明-v8-20260115.pdf"
+
+
+@pytest.mark.skipif(not CANOPEN_PDF.exists(), reason="CANopen PDF not in this checkout")
+def test_check_rows_acceptance_on_prefix_canopen():
+    """P1 item 5: the row check flags the named misalignments of the pre-fix revision."""
+    named = {"EMCY header": ("06-emcy.md", 33, 34), "10.x byte 5 6": ("10-dev-examples.md", 204, 208),
+             "10.x byte 5 6 (2)": ("10-dev-examples.md", 89, 93), "12-1 RPDO labels": ("12-m0x-od.md", 48, 77),
+             "14-1 RPDO labels": ("14-omsx-od.md", 50, 78), "CST bit12": ("17-10-cyclic-sync-torque.md", 76, 84),
+             "17-03 shift": ("17-03-profile-position.md", 125, 130), "17-12 shift": ("17-12-basic-joint-control.md", 47, 63)}
+    layouts = {p: qc.page_text(CANOPEN_PDF, p, layout=True) for p in range(1, qc.n_pages(CANOPEN_PDF) + 1)}
+    flagged = {}
+    for f in sorted({f for f, _, _ in named.values()}):
+        md = (HERE / "sources/canopen/v8-20260115" / f).read_text(encoding="utf-8")
+        a, b = qc.md_range(md, len(layouts))
+        flagged[f] = {n for n, _, _ in qc.check_rows(md, qc.layout_lines(layouts, a, b))}
+    assert [k for k, (f, a, b) in named.items() if not any(a <= n <= b for n in flagged[f])] == []
+
+
+def test_benchmark_remap_moves_unique_and_grouped_evidence_and_reports_ambiguous():
+    def ch(sec, text):
+        return {"doc_id": "d", "section_index": sec, "chunk_id": f"d:v:s{sec:03d}:c000", "text": text}
+    chunks = [ch(0, "intro"), ch(1, "alpha"), ch(2, "beta X"), ch(3, "beta Y"), ch(4, "gamma"), ch(5, "gamma")]
+    qs = [{"id": "q1", "relevant": [{"doc_id": "d", "section_index": 0, "evidence": "alpha"}]},
+          {"id": "q2", "relevant": [{"doc_id": "d", "section_index": 1, "evidence": "beta"},
+                                    {"doc_id": "d", "section_index": 2, "evidence": "beta"}]},
+          {"id": "q3", "relevant": [{"doc_id": "d", "section_index": 3, "evidence": "gamma"}]},
+          {"id": "q4", "relevant": [{"doc_id": "d", "section_index": 1, "evidence": "alpha"}]}]
+    problems = benchmark.remap(qs, chunks)
+    assert qs[0]["relevant"][0]["section_index"] == 1  # unique match moves
+    assert [r["section_index"] for r in qs[1]["relevant"]] == [2, 3]  # same count, moved in order
+    assert qs[2]["relevant"][0]["section_index"] == 3 and len(problems) == 1 and problems[0].startswith("q3:")
+    assert qs[3]["relevant"][0]["section_index"] == 1  # already valid: untouched

@@ -51,6 +51,36 @@ def resolve_chunk_ids(q: dict, chunks: list[dict]) -> list[str]:
     return sorted(set(out))
 
 
+def remap(qs: list[dict], chunks: list[dict]) -> list[str]:
+    """Move ground truth to new section indexes after re-ingestion, using each
+    entry's evidence string. Entries of one question sharing (doc_id, evidence)
+    move together: if the evidence now occurs in exactly as many sections as
+    there are entries, they are reassigned in order; otherwise the question is
+    reported for a human and left unchanged. Returns the problems."""
+    text: dict[tuple[str, int], str] = {}
+    for c in chunks:
+        text[section_of(c)] = text.get(section_of(c), "") + c["text"] + "\n"
+    problems = []
+    for q in qs:
+        groups: dict[tuple[str, str], list[dict]] = {}
+        for r in q["relevant"]:
+            groups.setdefault((r["doc_id"], r["evidence"]), []).append(r)
+        for (doc, ev), rs in groups.items():
+            if all(ev in text.get((doc, r["section_index"]), "") for r in rs):
+                continue
+            cand = sorted(s for (d, s), t in text.items() if d == doc and ev in t)
+            if len(cand) == len(rs):
+                for r, s in zip(sorted(rs, key=lambda r: r["section_index"]), cand):
+                    r["section_index"] = s
+            else:
+                olds = sorted(r["section_index"] for r in rs)
+                near = sorted({min(cand, key=lambda s: (abs(s - o), s)) for o in olds}) if cand else []
+                problems.append(f"{q['id']}: evidence {ev!r} in {doc} sections {cand}, "
+                                f"question has {len(rs)} entr{'y' if len(rs) == 1 else 'ies'} at {olds}"
+                                + (f"; nearest {near}" if near else ""))
+    return problems
+
+
 def validate(qs: list[dict], chunks: list[dict]) -> list[str]:
     errs: list[str] = []
     ids = [q.get("id") for q in qs]
@@ -173,9 +203,17 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--fill", action="store_true")
+    ap.add_argument("--remap", action="store_true", help="move ground truth to new section indexes, then --fill")
     a = ap.parse_args()
     qs, chunks = load_jsonl(BENCH), load_jsonl(CHUNKS)
-    if a.fill:
+    if a.remap:
+        problems = remap(qs, chunks)
+        for p in problems:
+            print("REMAP", p)
+        if problems:
+            print(f"{len(problems)} ground-truth entries need a human; benchmark file not changed")
+            return 1
+    if a.fill or a.remap:
         for q in qs:
             q["relevant_chunk_ids"] = resolve_chunk_ids(q, chunks)
         BENCH.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),

@@ -4,3 +4,4 @@ __pycache__/
 spike/
 tech file/*.pdf
 tech file/*.step
+.venv/

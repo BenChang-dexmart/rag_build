@@ -4,7 +4,7 @@
 
 ## 目前狀態
 
-已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0。
+已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；現行 6 份文件已用新流程重轉為 `-p1` 版本，待審核）。
 待做：B0 plain BM25 與 baseline，之後 B1–B5 ablation、檢索 CLI（`--prompt`、`--trace`）。
 
 ## 使用
@@ -22,6 +22,28 @@ pytest test_rag.py            # ingestion 不變量
 | `blocks.jsonl` | 切塊前的原子 block（段落／表格），供測試驗證內容無遺失 |
 | `report.json` | 各 revision 的檔案、section／block／chunk 數、清理統計、warnings |
 | `cleaned/{doc_id}/{version}/*.md` | 清理後的文本，可與原始 markdown diff |
+
+## 新文件或改版文件（P1 匯入流程）
+
+```bash
+# 一次性：轉檔環境（只有轉檔用 docling，其他程式純 stdlib）
+python3 -m venv .venv && .venv/bin/pip install -r requirements-convert.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+# 1. PDF → 新 revision 目錄（raw docling 輸出、工作 Markdown、QC_REPORT.md、CONVERSION_LOG.md 範本）
+python3 pipeline.py convert --doc-id pji78 --version A0-20260507-p1 \
+    --pdf "tech file/PJI78-....pdf" --title "PJI78 ... 規格"            # 單檔
+#   --sections '^## (\d+|17\.\d+) '   依章節切檔並保留頁碼；--sections '' 單檔加頁碼檔頭
+#   --from-raw DIR                    重用先前 convert_pdf.py 的輸出（CANopen 173 頁約 45 分鐘）
+
+# 2. 人工（或 agent）對照 PDF 看 QC_REPORT.md，修 Markdown，逐筆記入 CONVERSION_LOG.md
+python3 qc.py "tech file/X.pdf" sources/<doc>/<ver>/*.md --out sources/<doc>/<ver>/QC_REPORT.md   # 修完重跑
+#    再把 CONVERSION_LOG.md 的 Approved 行改成 `Approved: YYYY-MM-DD 姓名`
+
+# 3. 把 update 印出的 entry 貼進 corpus.json（舊版 is_current 改 false），然後：
+python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest
+```
+
+QC 關卡（`qc.py`）：Markdown 有而 PDF 沒有的數值與中文字、PDF 有而 Markdown 沒有的文字、表格列與 PDF 欄位對不上（疑似錯位），以及必須人工核對的表格頁與圖片頁。程式只負責標出問題，核准前仍須人工對照 PDF。
 
 ## corpus.json
 

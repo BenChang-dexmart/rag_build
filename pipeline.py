@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Document intake pipeline (MILESTONES P1). Pure stdlib; only the PDF
+conversion step runs docling, through rag/.venv.
+
+New or revised document:
+
+  1. python3 pipeline.py convert --doc-id pji78 --version A0-20260507-p1 \\
+         --pdf "tech file/PJI78-....pdf" --title "PJI78 ... 規格" [--sections REGEX]
+     docling -> sources/{doc_id}/{version}/raw/ (untouched output),
+     working Markdown next to it, QC_REPORT.md, CONVERSION_LOG.md template.
+     Never overwrites an existing revision directory.
+     --sections splits at Markdown lines matching REGEX into chapter files with a
+     `<!-- source: ... pages N-M -->` header (page provenance kept, P1 item 8);
+     --sections '' writes one file headed "whole document".
+  2. A human (or agent) reviews QC_REPORT.md against the PDF, fixes the working
+     Markdown, logs each fix with its PDF page in CONVERSION_LOG.md, re-runs
+     `python3 qc.py <pdf> <markdown>... --out <dir>/QC_REPORT.md` on the final text
+     (update refuses a report older than the Markdown), and adds
+     `Approved: YYYY-MM-DD <name>` (P1 item 6).
+  3. python3 pipeline.py update
+     validates every active revision, prints the corpus.json entry for approved
+     revisions not yet registered (a human pastes it; P1 item 9), then runs
+     ingest, benchmark remap + validate, and tests. Stops at the first failure.
+
+Later milestones (B0 index, ...) add their steps to `update`.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "eval"))
+import benchmark  # noqa: E402
+import ingest  # noqa: E402
+import qc  # noqa: E402
+
+VENV_PY = ROOT / ".venv" / "bin" / "python"
+MANIFEST = ROOT / "corpus.json"
+APPROVED = re.compile(r"^Approved:\s*\d{4}-\d{2}-\d{2}\s+\S", re.M)
+LOG_TEMPLATE = """# Conversion log: {doc_id} / {version}
+
+PDF: {pdf} (sha256 {sha})
+Converter: docling {docling} via pipeline.py convert
+QC report: QC_REPORT.md
+
+Approved: (pending; replace with `Approved: YYYY-MM-DD <name>` after review)
+
+## 修正紀錄
+
+| # | 檔案 | 新行號 | 修改前 | 修改後 | PDF 頁 | 原因 |
+|---|---|---|---|---|---|---|
+
+## PDF 原文疑點（未修改）
+
+| PDF 頁 | 原文 | 疑點 |
+|---|---|---|
+"""
+
+
+def die(msg: str) -> None:
+    print(f"FAIL {msg}")
+    raise SystemExit(1)
+
+
+def split_sections(pages: dict[int, str], pattern: re.Pattern | None) -> list[tuple[str, int, int, str]]:
+    """Split per-page Markdown at lines matching `pattern` -> (title, first page,
+    last page, text). Pages are joined with a blank line, exactly as docling
+    joins them. Text before the first match is 'front matter'; with no
+    pattern the whole document is one section."""
+    secs: list[list] = []
+    for n in sorted(pages):
+        for line in pages[n].split("\n"):
+            starts = bool(pattern and pattern.match(line))
+            if starts or not secs:
+                title = line[3:].strip() if starts else ("front matter" if pattern else "whole document")
+                secs.append([title, n, n, []])
+            secs[-1][2] = n
+            secs[-1][3].append(line)
+        secs[-1][3].append("")
+    return [(t, a, b, "\n".join(ls).strip("\n") + "\n") for t, a, b, ls in secs]
+
+
+def slug(title: str) -> str:
+    s = re.sub(r"[^0-9a-z]+", "-", title.lower()).strip("-")[:40].strip("-")
+    return s or "section"
+
+
+def cmd_convert(a: argparse.Namespace) -> int:
+    pdf = (ROOT / a.pdf).resolve() if not Path(a.pdf).is_absolute() else Path(a.pdf)
+    out = ROOT / "sources" / a.doc_id / a.version
+    if out.exists():
+        die(f"{out.relative_to(ROOT)} exists; a revision is never overwritten, choose a new --version")
+    if not VENV_PY.exists():
+        die("rag/.venv missing; create it and `pip install -r requirements-convert.txt`")
+    raw = out / "raw"
+    sha = hashlib.sha256(pdf.read_bytes()).hexdigest()
+    if a.from_raw:  # reuse an earlier convert_pdf.py run of the same PDF (docling is slow)
+        src = Path(a.from_raw)
+        if json.loads((src / f"{pdf.stem}.pages.json").read_text(encoding="utf-8")).get("pdf_sha256") != sha:
+            die(f"{a.from_raw} was not converted from this PDF")
+        raw.mkdir(parents=True)
+        for f in (src / f"{pdf.stem}.md", src / f"{pdf.stem}.pages.json"):
+            shutil.copy2(f, raw / f.name)
+    else:
+        subprocess.run([str(VENV_PY), str(ROOT / "convert_pdf.py"), str(pdf), str(raw)], check=True)
+    data = json.loads((raw / f"{pdf.stem}.pages.json").read_text(encoding="utf-8"))
+    pages = {int(k): v for k, v in data["pages"].items()}
+    if a.sections is None:
+        fmt, md_files = "docling", [out / f"{a.doc_id}.md"]
+        md_files[0].write_text("\n\n".join(pages[n] for n in sorted(pages)) + "\n", encoding="utf-8", newline="\n")
+    else:
+        fmt, md_files = "dexmart-can-sections", []
+        pat = re.compile(a.sections) if a.sections else None
+        for i, (title, p1, p2, text) in enumerate(split_sections(pages, pat)):
+            label = title if title in ("whole document", "front matter") else f"§{title}"
+            head = f"<!-- source: {pdf.name} (sha256 {sha[:16]}) | {label} | pages {p1}-{p2} | generated by pipeline.py convert (docling {data['docling']}) -->"
+            f = out / f"{i:02d}-{slug(title)}.md"
+            f.write_text(head + "\n" + text, encoding="utf-8", newline="\n")
+            md_files.append(f)
+    report, n = qc.check(pdf, md_files)
+    (out / "QC_REPORT.md").write_text(report, encoding="utf-8", newline="\n")
+    (out / "CONVERSION_LOG.md").write_text(LOG_TEMPLATE.format(
+        doc_id=a.doc_id, version=a.version, pdf=pdf.name, sha=sha, docling=data["docling"]), encoding="utf-8", newline="\n")
+    rel = out.relative_to(ROOT).as_posix()
+    entry = {"doc_id": a.doc_id, "version": a.version, "is_current": True, "enabled": True, "title": a.title,
+             "source_pdf": pdf.relative_to(ROOT).as_posix() if pdf.is_relative_to(ROOT) else str(pdf),
+             "format": fmt, "markdown": f"{rel}/[0-9]*.md" if fmt == "dexmart-can-sections" else f"{rel}/{a.doc_id}.md",
+             "repeated_headings": []}
+    (raw / "entry.json").write_text(json.dumps(entry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"{rel}: {len(md_files)} Markdown file(s), QC automatic findings {n}")
+    print(f"next: review {rel}/QC_REPORT.md against the PDF, fix the Markdown, log fixes and approve in {rel}/CONVERSION_LOG.md")
+    return 0
+
+
+def stale_report(report: Path, files: list[Path]) -> bool:
+    """The QC report names each Markdown file with its sha256; any mismatch means it predates the edits."""
+    listed = dict(re.findall(r"^## (\S+) \(PDF p\d+-\d+, sha256 ([0-9a-f]{16})\)", report.read_text(encoding="utf-8"), re.M))
+    return any(listed.get(f.name) != hashlib.sha256(f.read_bytes()).hexdigest()[:16] for f in files)
+
+
+def cmd_update(a: argparse.Namespace) -> int:
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    try:
+        active = ingest.validate_manifest(manifest, ROOT)
+    except ingest.ManifestError as e:
+        die(f"manifest: {e}")
+    print(f"PASS manifest: {len(active)} active revisions")
+
+    unapproved = []
+    for e, files in active:
+        d = files[0].parent
+        log, rep = d / "CONVERSION_LOG.md", d / "QC_REPORT.md"
+        name = f"{e['doc_id']}/{e['version']} ({d.relative_to(ROOT).as_posix()})"
+        if not rep.exists() or not log.exists() or not APPROVED.search(log.read_text(encoding="utf-8")):
+            unapproved.append(name)
+        elif stale_report(rep, files):
+            unapproved.append(name + " QC_REPORT.md is older than the Markdown; re-run qc.py --out")
+    if unapproved:
+        die("not QC-approved (needs QC_REPORT.md and an `Approved:` line in CONVERSION_LOG.md): " + ", ".join(unapproved))
+    print("PASS QC approval: every active revision approved")
+
+    registered = {(e["doc_id"], e["version"]) for e in manifest["documents"]}
+    for log in sorted((ROOT / "sources").glob("*/*/CONVERSION_LOG.md")):
+        entry_f = log.parent / "raw" / "entry.json"
+        if entry_f.exists() and APPROVED.search(log.read_text(encoding="utf-8")):
+            entry = json.loads(entry_f.read_text(encoding="utf-8"))
+            if (entry["doc_id"], entry["version"]) not in registered:
+                print(f"NOTE approved but not in corpus.json; add this entry and set is_current=false on the old revision of {entry['doc_id']}:")
+                print(json.dumps(entry, ensure_ascii=False, indent=2))
+
+    report = ingest.ingest(MANIFEST, ROOT / "index")
+    print(f"PASS ingest: {report['total_chunks']} chunks, {report['total_blocks']} blocks, {len(report['warnings'])} warnings")
+
+    qs, chunks = benchmark.load_jsonl(benchmark.BENCH), benchmark.load_jsonl(benchmark.CHUNKS)
+    problems = benchmark.remap(qs, chunks)
+    if problems:
+        for p in problems:
+            print("  " + p)
+        die(f"benchmark remap: {len(problems)} ground-truth entries need a human (benchmark file not changed)")
+    for q in qs:
+        q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
+    benchmark.BENCH.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),
+                               encoding="utf-8", newline="\n")
+    errs = benchmark.validate(qs, chunks)
+    if errs:
+        for e in errs:
+            print("  " + e)
+        die(f"benchmark validate: {len(errs)} errors")
+    print(f"PASS benchmark: {len(qs)} questions remapped and valid")
+
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", str(ROOT / "test_rag.py")], cwd=ROOT,
+                       capture_output=True, text=True)
+    if r.returncode:
+        print(r.stdout[-2000:])
+        die("tests")
+    print("PASS tests: " + r.stdout.strip().splitlines()[-1])
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("convert", help="PDF -> new revision directory + QC report")
+    c.add_argument("--doc-id", required=True)
+    c.add_argument("--version", required=True)
+    c.add_argument("--pdf", required=True)
+    c.add_argument("--title", required=True)
+    c.add_argument("--from-raw", help="directory with convert_pdf.py output of the same PDF (skips docling)")
+    c.add_argument("--sections", help="regex of chapter heading lines; '' = one file headed 'whole document'")
+    sub.add_parser("update", help="validate, ingest, remap benchmark, test")
+    a = ap.parse_args()
+    return cmd_convert(a) if a.cmd == "convert" else cmd_update(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

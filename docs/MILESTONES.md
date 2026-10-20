@@ -58,6 +58,22 @@ Decision (2026-10-20, operator, resolving review `reviews/2026-10-20-M1-full.md`
 27. `source_path` is stored relative to `corpus.json` (POSIX separators) when the source is inside the repo, so output is byte-identical regardless of checkout location.
 28. The in-cell `<!-- image -->` residue in PJI78 conv2 is a conversion error, fixed in conv2 and logged (not a cleaning-rule change).
 
+## P1 — Document intake pipeline (approved 2026-10-20, in progress)
+
+Operator requirement (2026-10-20): every RAG stage is owned by a program; when new data arrives, the pipeline updates the corpus by following the steps. Decisions: build before B0; manual trigger; docling for PDF conversion; program check first, human confirmation before a revision goes live; re-run all current documents through the new pipeline; benchmark remap automatic with ambiguous cases listed for a human.
+
+1. One command (`python3 pipeline.py update`) runs the steps in order and stops at the first failing gate. Later milestones (B0 index, B1… ) add their steps to the same command.
+2. Conversion: docling, installed only in `rag/.venv` (gitignored), version pinned in a requirements file in git. Only the conversion step uses it; ingest, tokenizer and eval stay pure stdlib. This lifts the "no new dependencies" constraint for the conversion step only.
+3. Reproducibility: the committed `sources/` Markdown is the reproducible artifact; a docling re-run is not promised to be byte-identical. Ingest byte-identity is unchanged.
+4. Raw docling output is kept next to the corrected Markdown; corrections are logged in CONVERSION_LOG with PDF page (decision 20).
+5. QC gate (program): numeric / hex / parameter tokens compared against the PDF text layer per page range; Markdown CJK characters must be a subset of the PDF text layer's; mandatory human-review lists for table pages and for image pages without a text layer. Acceptance: on the pre-fix revisions the gate flags the known defects from `reviews/conversion-audit/` (PJI78 电/压, missing accessories sentence, PJI57 UART table and IO pins 4–9, CANopen §4.4 abort sentence) and lists CANopen p30, p80, p92, p146–147 for table review.
+6. A revision becomes `is_current` only after its QC report is reviewed and its CONVERSION_LOG is written.
+7. `benchmark.py --remap`: evidence string with exactly one matching section updates the question; zero or several matches are listed and the command stops.
+8. Page provenance kept: CANopen / MIT docling output is split by chapter using docling's per-item page provenance, each file with a `<!-- source: … pages N-M -->` header, so `page_granularity` stays `chapter_range` / `document_range` (decision 14). Feasibility of docling page data is verified first.
+9. `corpus.json` stays operator-written (item 1): on approval the pipeline prints the new entry and the `is_current` change; a human pastes them.
+5a. (operator 2026-10-20: 「要，加表格列一致性檢查」) QC check 6, table rows: each Markdown table row is aligned left to right with the PDF layout line holding most of its text; it flags a short value cell spread over neighbouring PDF columns, a cell found left of an earlier cell (shifted row), and a row whose cells sit on distant PDF lines. Acceptance: on the pre-fix CANopen revision it flags EMCY Byte header, the 10.x byte `5 6` merges, RPDO/TPDO labels (12-1, 14-1), CST bit12, the 17-03 and 17-12 column shifts (test in `test_rag.py`, skipped without the PDF). Measured: 21 of the 32 logged §10–16 table defects; 62 rows to check on the corrected conv2 (false positives: Index cells vertically centred in tall PDF rows, rows split across pages, long note cells). Not caught: tables split across pages, content moved to another row across a page break, truncated cell text such as the JG / ISTOP conditions (15-1, 15-2; check 2 does not catch these either). Check 6 narrows the human table-page review (check 4); that review stays mandatory.
+10. Re-running the current documents reuses conv2: where fresh docling text matches the conv2 input, the already-verified conv2 correction is carried over; differing text is re-checked against the PDF. Hand-transcribed wiring-diagram text (PJI57 / PJI106 p6, verified by rag-reviewer) is carried over. The QC gate runs on every result.
+
 ## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
 Deliverables: tokenizer module + tests.
@@ -95,7 +111,8 @@ Out of scope for BV0: BM25 or any retriever, boosting, normalization changes, th
 ## Planned order (PROJECT_CONTEXT §十; details not yet approved)
 
 1. Benchmark V0 (in progress, see BV0).
-2. B0 plain BM25 → baseline benchmark.
-3. B1 alias / terminology normalization; B2 identifier normalization; B3 exact technical scoring and conflict penalty; B4 routing / metadata filtering; B5 Evidence QC / Gate; then context selection. Each behind a config switch with an ablation run.
-4. Retrieval CLI with `--prompt` and `--trace`.
-5. Dense retrieval, RRF, reranker only after a quantified lexical baseline. No fake RRF with BM25 alone.
+2. P1 document intake pipeline (approved 2026-10-20; before B0).
+3. B0 plain BM25 → baseline benchmark.
+4. B1 alias / terminology normalization; B2 identifier normalization; B3 exact technical scoring and conflict penalty; B4 routing / metadata filtering; B5 Evidence QC / Gate; then context selection. Each behind a config switch with an ablation run.
+5. Retrieval CLI with `--prompt` and `--trace`.
+6. Dense retrieval, RRF, reranker only after a quantified lexical baseline. No fake RRF with BM25 alone.
