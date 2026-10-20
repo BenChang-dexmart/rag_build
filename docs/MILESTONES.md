@@ -58,7 +58,7 @@ Decision (2026-10-20, operator, resolving review `reviews/2026-10-20-M1-full.md`
 27. `source_path` is stored relative to `corpus.json` (POSIX separators) when the source is inside the repo, so output is byte-identical regardless of checkout location.
 28. The in-cell `<!-- image -->` residue in PJI78 conv2 is a conversion error, fixed in conv2 and logged (not a cleaning-rule change).
 
-## P1 — Document intake pipeline (approved 2026-10-20, in progress)
+## P1 — Document intake pipeline (PASSED 2026-10-20; operator Ben signed the six -p1 revisions after a 12-item PDF spot check)
 
 Operator requirement (2026-10-20): every RAG stage is owned by a program; when new data arrives, the pipeline updates the corpus by following the steps. Decisions: build before B0; manual trigger; docling for PDF conversion; program check first, human confirmation before a revision goes live; re-run all current documents through the new pipeline; benchmark remap automatic with ambiguous cases listed for a human.
 
@@ -111,7 +111,7 @@ Out of scope for BV0: BM25 or any retriever, boosting, normalization changes, th
 ## Planned order (PROJECT_CONTEXT §十; details not yet approved)
 
 1. Benchmark V0 (in progress, see BV0).
-2. P1 document intake pipeline (approved 2026-10-20; before B0).
+2. P1 document intake pipeline (PASSED 2026-10-20).
 3. B0 plain BM25 → baseline benchmark.
 4. B1 alias / terminology normalization; B2 identifier normalization; B3 exact technical scoring and conflict penalty; B4 routing / metadata filtering; B5 Evidence QC / Gate; then context selection. Each behind a config switch with an ablation run.
 5. Retrieval CLI with `--prompt` and `--trace`.

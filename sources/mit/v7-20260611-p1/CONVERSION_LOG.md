@@ -4,7 +4,7 @@ PDF: OMX MIT Mode-v7-20260611.pdf (sha256 b03cc69f6b1aae5cd40c9963b0e97706af8381
 Converter: docling 2.140.0 via pipeline.py convert
 QC report: QC_REPORT.md
 
-Approved: (pending operator signature; agent review against PDF + main-session check done 2026-10-20 by claude_2)
+Approved: 2026-10-20 Ben (operator spot-checked 12 items against the PDF; line written by claude_2 at the operator's instruction; agent review against PDF + main-session check done 2026-10-20)
 
 ## 產生方式與說明
 
