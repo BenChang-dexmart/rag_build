@@ -125,7 +125,7 @@ Decision (2026-10-20, operator, after the B0 review):
 
 Out of scope for B0: any normalization or expansion (aliases, simplified/traditional, identifier forms), boosts or penalties, routing or metadata filtering, Evidence QC / Gate, thresholds, CLI, dense retrieval, RRF, reranker, parameter tuning.
 
-## B1 — Alias / terminology normalization (approved 2026-10-20, in progress)
+## B1 — Alias / terminology normalization (PASSED 2026-10-20; rag-reviewer 有條件通過, per-category table added, operator approved)
 
 Spec: PROJECT_CONTEXT §五 (normalization is search representation, never source evidence), §六 (product alias = entity resolution, centralized product_registry.json, documents reference product_id), §十三 (B1 row, every feature behind a config switch). Operator decisions 2026-10-20: term lists come from document wording, not from failing benchmark questions, and are measured on new held-out questions; the document's own product is added to its chunks' search representation in B1 behind its own switch; simplified Chinese is handled only as simplified spellings of listed terms (no full simplified/traditional conversion).
 
@@ -137,13 +137,25 @@ Spec: PROJECT_CONTEXT §五 (normalization is search representation, never sourc
 6. Results: `eval/results/B1.json` (byte-identical across runs) with every config on BV0 and on the held-out set; an ablation table (Hit@1/3/6, MRR, CorrectProduct@1, Contamination@6, overall and per category) and per-question changes vs B0, regressions listed. Which switches to keep is an operator decision on these numbers. `pipeline.py update` runs it as a report-only step.
 7. Tests: concept tokens added on both sides and never replacing tokens; ASCII aliases match on token boundaries; registry/manifest validation (unknown product_id, alias claimed by two products); B0 config unchanged.
 
+Decision (2026-10-20, operator, after the B1 review and `eval/results/B1-analysis.md`):
+
+8. Switches kept: `aliases` + `doc_product` (no regression on BV0 or the held-out set). `terms` stays off: its BV0 gain was not confirmed on the held-out set and it raised contamination. terminology.json stays in the repo for a later ablation with a narrower list and a fresh held-out set.
+9. Full model strings resolve by prefix alias on a token boundary (all 7 model strings in the corpus resolve); they are not listed as aliases.
+10. The term list was written by the implementer, who had seen the B0 failure analysis; accepted because the blind held-out set is the check, and it did reject the list.
+11. One document per product_id is the current assumption; `benchmark.PRODUCT_DOCS` is revisited when a second document shares a product_id.
+12. The held-out set `eval/holdout_b1.jsonl` has been read for the B1 analysis and is now a dev set; the next stage needs a fresh held-out set.
+
 Out of scope for B1: unit and hex notation (B2), boosts or penalties (B3), routing or metadata filtering (B4), Evidence QC / Gate, thresholds, CLI, full simplified/traditional conversion, dense retrieval, RRF, reranker, BM25 parameter tuning.
 
-## Planned order (PROJECT_CONTEXT §十; details not yet approved)
+## Planned order (operator approved 2026-10-20; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
-1. Benchmark V0 (in progress, see BV0).
-2. P1 document intake pipeline (PASSED 2026-10-20).
-3. B0 plain BM25 → baseline benchmark (PASSED 2026-10-20).
-4. B1 alias / terminology normalization (approved 2026-10-20, see B1); B2 identifier normalization; B3 exact technical scoring and conflict penalty; B4 routing / metadata filtering; B5 Evidence QC / Gate; then context selection. Each behind a config switch with an ablation run.
-5. Retrieval CLI with `--prompt` and `--trace`.
-6. Dense retrieval, RRF, reranker only after a quantified lexical baseline. No fake RRF with BM25 alone.
+1. Benchmark V0 (BV0, done). 2. P1 document intake pipeline (PASSED). 3. B0 plain BM25 (PASSED). 4. B1 alias / terminology (PASSED; aliases + doc_product on).
+5. BV1 benchmark expansion: real customer questions, ≥150, fixed dev / held-out split.
+6. B4 routing / metadata filtering (moved before B2/B3): doc_type, audience, entity-resolved product filter, third-party excluded before retrieval.
+7. Retrieval CLI with `--prompt` and `--trace`; manual end-to-end check on 20 real questions.
+8. B3 exact technical scoring and conflict penalty. 9. B2 identifier / unit normalization. 10. Query-side generic-term handling from corpus statistics.
+11. B5 Evidence QC / Gate (thresholds from dev score distributions; errata registry after engineering confirmation).
+12. Dense / hybrid trial (local model first; external API only with operator approval); RRF only with two real lanes.
+13. Generation (provider swappable; human-labeled answer benchmark before any LLM judge). 14. Operations: query logging, feedback into the benchmark, held-out rotation.
+
+Each stage behind a config switch with an ablation run; reBot filtered before retrieval for external users; thresholds only from benchmark data.

@@ -1,6 +1,6 @@
 # 檢索路線圖與風險清單（提案，2026-10-20）
 
-狀態：提案，等操作員核准。核准後才改 `MILESTONES.md`（並註明日期）。本文件不是 spec；reviewer 仍以 `MILESTONES.md` 為唯一 spec。
+狀態：操作員 2026-10-20 核准（含 B4、CLI 提前）。順序已寫入 `MILESTONES.md`；各階段的詳細需求在該階段開始時才寫進 MILESTONES。本文件不是 spec；reviewer 仍以 `MILESTONES.md` 為唯一 spec。
 
 目標：讓 retrieval 在客戶真實問法下穩定找到正確證據，找不到時明確說找不到，並且每一步改動都能證明沒有退步。
 

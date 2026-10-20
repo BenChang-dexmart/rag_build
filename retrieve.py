@@ -36,6 +36,7 @@ REGISTRY = ROOT / "product_registry.json"
 TERMS = ROOT / "terminology.json"
 MANIFEST = ROOT / "corpus.json"
 SWITCHES = ("aliases", "terms", "doc_product")
+DEFAULT = ("aliases", "doc_product")  # kept after the B1 ablation (operator 2026-10-20); terms off
 CONFIGS = {"B0": (), "B1-aliases": ("aliases",), "B1-terms": ("terms",), "B1-doc_product": ("doc_product",),
            "B1-aliases+doc_product": ("aliases", "doc_product"), "B1": SWITCHES}  # doc_product alone adds no query token
 

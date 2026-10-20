@@ -4,8 +4,8 @@
 
 ## 目前狀態
 
-已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；現行 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准）、B0 plain BM25 baseline（操作員 2026-10-20 核准）、B1 別名／用語 ablation（待審核）。
-待做：B2–B5 ablation、檢索 CLI（`--prompt`、`--trace`）。
+已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；現行 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准）、B0 plain BM25 baseline（操作員 2026-10-20 核准）、B1 別名／用語 ablation（操作員 2026-10-20 核准，保留 aliases + doc_product）。
+待做：依 `docs/RETRIEVAL_ROADMAP.md`：BV1 題庫擴充 → B4 依產品過濾 → CLI → B3 → B2 → B5 → dense → 生成端。
 
 ## 使用
 
@@ -105,6 +105,6 @@ python3 retrieve.py --bench   # 同時寫 eval/results/B0.json 與 B1.json，印
 
 - `product_registry.json`：產品 id → 別名（PJI57↔OMJ1…）。corpus.json 的產品文件填 `product_id`（新 revision 的 entry 要手動加上）。
 - `terminology.json`：中英／簡體同義詞組，每組註明文件出處。改清單後要重跑 ablation，且需要新的盲測題。
-- 開關：`aliases`、`terms`、`doc_product`；組合定義在 `retrieve.CONFIGS`。只在搜尋層加「概念記號」（`#product:pji57`、`#term:torque`），原文與 R1 token 不變。
+- 開關：`aliases`、`terms`、`doc_product`；組合定義在 `retrieve.CONFIGS`，採用的組合是 `retrieve.DEFAULT`（aliases + doc_product；terms 關）。只在搜尋層加「概念記號」（`#product:pji57`、`#term:torque`），原文與 R1 token 不變。
 - 盲測題：`eval/holdout_b1.jsonl`（清單凍結後由沒看過清單的 agent 撰寫），格式同 BV0，`pipeline.py update` 會一併 remap／驗證。
 - 分析：`eval/results/B1-analysis.md`。
