@@ -108,7 +108,7 @@ Decision (2026-10-20, operator):
 
 Out of scope for BV0: BM25 or any retriever, boosting, normalization changes, threshold choice.
 
-## B0 — Plain BM25 baseline (approved 2026-10-20, in progress)
+## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).
 
@@ -118,13 +118,18 @@ Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十
 4. Results written to `eval/results/B0.json` (byte-identical across runs) plus a failure analysis listing every answerable question not at rank 1 and every contaminated top-6, with the observed cause. Analysis only; nothing is fixed in B0.
 5. Tests: BM25 scoring on a toy corpus (known ranking, IDF non-negative, tie order), determinism of the results file.
 
+Decision (2026-10-20, operator, after the B0 review):
+
+6. Item 3 "only" refers to the `non_answerable` block. Contamination@K is still computed for unanswerable questions that have forbidden documents (e.g. third_party_contamination), because it measures third-party contamination.
+7. Benchmark fixes from the B0 analysis: bv0-057 reworded to the CST statusword (bit 12 is a Statusword bit); bv0-055 adds canopen s027 as relevant; bv0-022 unchanged. B0.json re-run on the fixed benchmark is the baseline.
+
 Out of scope for B0: any normalization or expansion (aliases, simplified/traditional, identifier forms), boosts or penalties, routing or metadata filtering, Evidence QC / Gate, thresholds, CLI, dense retrieval, RRF, reranker, parameter tuning.
 
 ## Planned order (PROJECT_CONTEXT §十; details not yet approved)
 
 1. Benchmark V0 (in progress, see BV0).
 2. P1 document intake pipeline (PASSED 2026-10-20).
-3. B0 plain BM25 → baseline benchmark (approved 2026-10-20, see B0).
+3. B0 plain BM25 → baseline benchmark (PASSED 2026-10-20).
 4. B1 alias / terminology normalization; B2 identifier normalization; B3 exact technical scoring and conflict penalty; B4 routing / metadata filtering; B5 Evidence QC / Gate; then context selection. Each behind a config switch with an ablation run.
 5. Retrieval CLI with `--prompt` and `--trace`.
 6. Dense retrieval, RRF, reranker only after a quantified lexical baseline. No fake RRF with BM25 alone.

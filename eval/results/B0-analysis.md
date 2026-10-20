@@ -3,7 +3,9 @@
 Scope: MILESTONES B0 item 4. Every answerable question whose first relevant chunk is not at rank 1, and every question whose top 6 contains a forbidden document. Observed cause only. Nothing is fixed in B0.
 
 Run: `python3 retrieve.py --bench` (k1 1.2, b 0.75, field `text`, top 6). Scores: `eval/results/B0.json`.
-Overall: Hit@1 0.277, Hit@3 0.468, Hit@6 0.617, MRR 0.404, CorrectProduct@1 0.269, Contamination@6 0.138.
+Overall (first run): Hit@1 0.277, Hit@3 0.468, Hit@6 0.617, MRR 0.404, CorrectProduct@1 0.269, Contamination@6 0.138.
+
+**Baseline after operator benchmark decisions (2026-10-20), the B0 numbers later stages compare against:** Hit@1 0.319, Hit@3 0.489, Hit@6 0.638, MRR 0.436, CorrectProduct@1 0.269, Contamination@6 0.138. Change: bv0-057 reworded to statusword and bv0-055 gained s027 as relevant (Q list below); both are now rank 1. Retriever unchanged. The tables below are the first-run analysis, kept as written.
 
 Method: for each question, compare the query's R1 tokens with the relevant chunk's tokens (hit, miss, IDF, tf, chunk length vs avgdl 121) and read the chunks that outrank it. Diagnostic scripts are in the session scratchpad (not committed).
 
@@ -101,7 +103,9 @@ Observations for planning B1 onward (not decisions):
 - G suggests a query-side stop list for question phrasing; needs ablation, not tuning on this set.
 - R is not a ranking problem. reBot must be removed by access control before retrieval.
 
-## Q: benchmark items for operator decision (not changed in B0)
+## Q: benchmark items for operator decision
+
+Operator decision 2026-10-20: item 1 reworded as proposed; item 2 s027 added; item 3 kept as is (s009 lacks the 「EtherCAT model only」 condition).
 
 1. **bv0-057 asks about the wrong word.** The question says 「CST 模式 controlword bit12 設成 0」, but in the PDF the CST Controlword table (17.10.5) defines only bit 8 Halt. The evidence 「0：驅動器不跟隨命令值」 is bit 12 of the **Statusword** table (17.10.6, s214), which is read-only. Proposed wording: 「CST 模式 statusword bit12 是 0 代表什麼？」.
 2. **bv0-055 label may be too narrow.** s027 (rank 1) also answers the question: 「最後 2 個 Bytes 分別為 M1 與 M2 的 Alarm Code」. Option: add s027 as relevant.

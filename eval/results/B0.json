@@ -96,10 +96,10 @@
    "Contamination@3": null,
    "Contamination@6": null,
    "CorrectProduct@1": null,
-   "Hit@1": 0.3,
-   "Hit@3": 0.4,
-   "Hit@6": 0.6,
-   "MRR": 0.3867,
+   "Hit@1": 0.5,
+   "Hit@3": 0.5,
+   "Hit@6": 0.7,
+   "MRR": 0.5367,
    "n_answerable_scored": 10,
    "n_contamination": 0,
    "n_product": 0
@@ -274,10 +274,10 @@
   "Contamination@3": 0.1954,
   "Contamination@6": 0.1379,
   "CorrectProduct@1": 0.2692,
-  "Hit@1": 0.2766,
-  "Hit@3": 0.4681,
-  "Hit@6": 0.617,
-  "MRR": 0.4035,
+  "Hit@1": 0.3191,
+  "Hit@3": 0.4894,
+  "Hit@6": 0.6383,
+  "MRR": 0.4355,
   "n_answerable_scored": 47,
   "n_contamination": 29,
   "n_product": 26
@@ -2765,16 +2765,16 @@
    "category": "protocol_howto",
    "contamination": null,
    "hit": {
-    "1": false,
+    "1": true,
     "3": true,
     "6": true
    },
    "id": "bv0-055",
-   "rank": 2,
+   "rank": 1,
    "retrieved_docs": [
     "canopen"
    ],
-   "rr": 0.5,
+   "rr": 1.0,
    "score_margin": 5.267079883926279,
    "top": [
     [
@@ -2853,44 +2853,44 @@
    "category": "protocol_howto",
    "contamination": null,
    "hit": {
-    "1": false,
-    "3": false,
-    "6": false
+    "1": true,
+    "3": true,
+    "6": true
    },
    "id": "bv0-057",
-   "rank": null,
+   "rank": 1,
    "retrieved_docs": [
     "canopen"
    ],
-   "rr": 0.0,
-   "score_margin": 4.1476801092830975,
+   "rr": 1.0,
+   "score_margin": 1.4987679490120769,
    "top": [
     [
-     15.5173,
-     "canopen:v8-20260115-p1:s124:c000"
+     12.1286,
+     "canopen:v8-20260115-p1:s214:c000"
     ],
     [
-     11.3696,
-     "canopen:v8-20260115-p1:s213:c000"
+     10.6298,
+     "canopen:v8-20260115-p1:s095:c000"
+    ],
+    [
+     9.4331,
+     "canopen:v8-20260115-p1:s105:c000"
     ],
     [
      9.3628,
      "canopen:v8-20260115-p1:s205:c000"
     ],
     [
-     8.44,
-     "canopen:v8-20260115-p1:s216:c000"
-    ],
-    [
-     8.1596,
+     8.4845,
      "canopen:v8-20260115-p1:s098:c000"
     ],
     [
-     7.8305,
-     "canopen:v8-20260115-p1:s143:c000"
+     8.44,
+     "canopen:v8-20260115-p1:s216:c000"
     ]
    ],
-   "top_score": 15.517266527227068
+   "top_score": 12.128573782247411
   },
   {
    "answerability": "answerable",
