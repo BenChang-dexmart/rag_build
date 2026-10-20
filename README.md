@@ -1,0 +1,64 @@
+# Dexmart 客服 RAG — Milestone 1：Retrieval Baseline
+
+純檢索基線。沒有 LLM、嵌入、向量資料庫（等部署方式確定後再加）。
+
+## 目前狀態
+
+已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0。
+待做：B0 plain BM25 與 baseline，之後 B1–B5 ablation、檢索 CLI（`--prompt`、`--trace`）。
+
+## 使用
+
+```bash
+python ingest.py              # 讀 corpus.json，輸出 index/
+pytest test_rag.py            # ingestion 不變量
+```
+
+`index/` 內容（已 gitignore）：
+
+| 檔案 | 內容 |
+|---|---|
+| `chunks.jsonl` | 每行一個 chunk：`chunk_id`、`doc_id`、`version`、`title`、`section_index`、`section_title`、`pages`、`block_ids`、`block_lineage`、`source_block_ids`、`overlap_block_id`、`source_path`、`source_sha256`、`n_chars`、`text` |
+| `blocks.jsonl` | 切塊前的原子 block（段落／表格），供測試驗證內容無遺失 |
+| `report.json` | 各 revision 的檔案、section／block／chunk 數、清理統計、warnings |
+| `cleaned/{doc_id}/{version}/*.md` | 清理後的文本，可與原始 markdown diff |
+
+## corpus.json
+
+純設定，ingest.py 不會改寫。`doc_id` 是邏輯文件，`(doc_id, version)` 是一個修訂；每個 `doc_id` 只能有一筆 `enabled && is_current`。
+`markdown` 可為路徑、路徑清單或 glob（相對於 corpus.json；支援 `~`）。
+`format`：`dexmart-can-sections`（`~/.claude/skills/dexmart-can/references/` 的章節檔，檔頭有頁碼）或 `docling`（`tech file/parsed/`）。
+`repeated_headings`：頁首重複的標題，保留第一次出現，其餘刪除。
+
+manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑等）會直接中止，不產生不完整語料。
+
+## 切塊規則
+
+- canonical 文本為 NFC（NFKC 留給檢索 tokenizer）。
+- 只刪可確定的行：`<!-- image -->`／`[圖]`、設定的重複標題、含 `.....` 的目錄表列、章節檔頭註解。不因行短而刪。
+- `## ` 標題切 section；section 內以空行分段、連續 `|` 行為表格 block。
+- chunk 目標 1500 字、硬上限 3000 字（含標題與 overlap）。超大表格按列切並重複表頭；單列超長則切成 `table_overflow` 片段。衍生 block id 為 `{parent}:pNNN`，chunk 的 `block_lineage` 記 parent。
+- 不刪重複文字 chunk，只在同一 revision 內回報 warning。
+
+## TODO
+
+- `damiao_usb-can.pdf` 尚未轉 markdown（manifest 中 `enabled: false`）。
+- `tech file/parsed/` 另有 CANopen／MIT 的 docling 版本，目前以 dexmart-can 章節檔為準，未納入。
+- `.step` CAD 檔不進語料。
+
+## Retrieval tokenizer（R1）
+
+`tokenizer.py`：`tokenize(text) -> list[str]`，chunk 與 query 共用。NFKC＋ASCII 小寫；技術識別碼保持完整（`pji57`、`3009h`、`0x706`、`07-23`、`15.5`）；型號連字號複合詞同時輸出全詞與各段；數字＋已知單位同時輸出全詞、數字、單位；CJK 用 bigram。試用：`python tokenizer.py "PJI57 額定轉矩"`。
+
+chunk metadata 新增：`section_key`（`preamble`｜`heading`）、`section_title` 可為 null、`section_title_source`、`page_granularity`（`chapter_range`｜`document_range`｜`unknown`）。評測 ground truth 以 `doc_id + section_index`（可加 `chunk_id`）為準，不用 section_title。
+
+## Benchmark V0
+
+`eval/benchmark_v0.jsonl`：49 題，涵蓋 PROJECT_CONTEXT §十一 全部 10 類，另加 escalation。每題的 ground truth 是 `relevant[{doc_id, section_index, evidence}]`；`relevant_chunk_ids` 由 evidence 子字串推導。
+
+```bash
+python3 eval/benchmark.py --validate   # schema、section 存在、evidence 命中、chunk_ids 未過期
+python3 eval/benchmark.py --fill       # ingestion 改變後重算 relevant_chunk_ids
+```
+
+`benchmark.run(retriever)` 接受 `retriever(question) -> [(score, chunk)]`，輸出 Hit@1/3/6、MRR、CorrectProduct@1、Contamination@1/3/6（overall 與各類別），以及 ambiguous／unanswerable 題的 top score、score margin、retrieved docs。本階段沒有任何 retriever；B0 BM25 是下一階段。

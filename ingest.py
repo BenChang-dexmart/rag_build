@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""Ingest Dexmart technical markdown into a chunk index (Milestone 1).
+
+Pipeline per enabled, current revision in corpus.json:
+  load physical markdown files -> normalize (NFC, newlines) -> conservative
+  line cleaning -> sections (## headings) -> atomic blocks (paragraph / table)
+  -> chunks (blocks packed to SOFT_LIMIT, never above HARD_LIMIT) -> JSONL.
+
+Outputs under --out (default: index/):
+  chunks.jsonl   one chunk per line (canonical evidence text, NFC)
+  blocks.jsonl   every source block (before oversized splitting), for tests
+  report.json    counts and warnings
+  cleaned/{doc_id}/{version}/{file}.md   cleaned text per physical file
+
+Everything is deterministic: manifest order, sorted globs, sort_keys JSON.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import hashlib
+import json
+import re
+import sys
+import unicodedata
+from dataclasses import dataclass, field
+from pathlib import Path
+
+SOFT_LIMIT = 1500  # chars: target chunk size
+HARD_LIMIT = 3000  # chars: no emitted chunk may exceed this
+DROP_LINES = ("<!-- image -->", "[圖]")  # exact-line placeholders with no content
+TOC_ROW = re.compile(r"^\|.*\.{5,}.*\|$")  # docling table-of-contents rows
+SOURCE_HEADER = re.compile(
+    r"^<!-- source: (?P<pdf>.+?) \(sha256 [0-9a-f]+\) \| (?P<section>.+?)"
+    r" \| pages (?P<a>\d+)-(?P<b>\d+) \|.*-->$"
+)
+TABLE_SEP = re.compile(r"^\|[\s:|-]+\|$")
+
+
+# ----------------------------------------------------------------- text utils
+def normalize(text: str) -> str:
+    """NFC, LF newlines, no trailing whitespace, blank runs collapsed to one."""
+    text = unicodedata.normalize("NFC", text.replace("\r\n", "\n").replace("\r", "\n"))
+    lines = [ln.rstrip() for ln in text.split("\n")]
+    out: list[str] = []
+    for ln in lines:
+        if ln == "" and out and out[-1] == "":
+            continue
+        out.append(ln)
+    while out and out[0] == "":
+        out.pop(0)
+    while out and out[-1] == "":
+        out.pop()
+    return "\n".join(out)
+
+
+def clean_lines(lines: list[str], repeated_headings: list[str], stats: dict) -> list[str]:
+    """Remove only deterministic, known-content-free lines. Counts go to stats.
+    A configured repeated heading keeps its first occurrence; later identical
+    occurrences (page headers) are dropped."""
+    out: list[str] = []
+    seen_heading: set[str] = set()
+    for ln in lines:
+        if ln in DROP_LINES:
+            stats["dropped_placeholder"] = stats.get("dropped_placeholder", 0) + 1
+        elif ln in repeated_headings and ln in seen_heading:
+            stats["dropped_repeated_heading"] = stats.get("dropped_repeated_heading", 0) + 1
+        elif TOC_ROW.match(ln):
+            stats["dropped_toc_row"] = stats.get("dropped_toc_row", 0) + 1
+        elif SOURCE_HEADER.match(ln):
+            stats["dropped_source_header"] = stats.get("dropped_source_header", 0) + 1
+        else:
+            if ln in repeated_headings:
+                seen_heading.add(ln)
+            out.append(ln)
+    return out
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# ------------------------------------------------------------------ structure
+@dataclass
+class Block:
+    block_id: str
+    kind: str  # "paragraph" | "table"
+    text: str
+    parent_block_id: str | None = None
+
+
+@dataclass
+class Section:
+    title: str  # metadata only; heading run joined with " > ", or file-header title for a preamble
+    key: str  # "preamble" (text before first ## heading) | "heading"
+    lines: list[str] = field(default_factory=list)
+    heading_lines: list[str] = field(default_factory=list)  # verbatim source heading lines
+
+    def has_body(self) -> bool:
+        return any(l.strip() for l in self.lines)
+
+
+def parse_sections(lines: list[str], preamble_title: str) -> list[Section]:
+    """Split on '## ' headings. Text before the first heading becomes a
+    preamble section (title from metadata only; dropped if it has no body).
+    Consecutive headings with no body between them form one heading run, so
+    no heading line is lost: '## 4.5 SDO 讀取 FWVersion' followed directly by
+    '## 步驟如下：' becomes one section whose heading_lines hold both lines."""
+    sections = [Section(preamble_title, "preamble")]
+    for ln in lines:
+        if ln.startswith("## "):
+            cur = sections[-1]
+            if cur.key == "heading" and not cur.has_body():
+                cur.heading_lines.append(ln)
+                cur.title += " > " + ln[3:].strip()
+            else:
+                sections.append(Section(ln[3:].strip(), "heading", heading_lines=[ln]))
+        else:
+            sections[-1].lines.append(ln)
+    return [s for s in sections if s.has_body() or s.heading_lines]
+
+
+def parse_blocks(lines: list[str], section_index: int) -> list[Block]:
+    """Blank-line separated paragraphs; consecutive '|' lines form one table."""
+    blocks: list[Block] = []
+    buf: list[str] = []
+    kind = ""
+
+    def flush() -> None:
+        nonlocal buf, kind
+        if buf:
+            bid = f"s{section_index:03d}:b{len(blocks):03d}"
+            blocks.append(Block(bid, kind, "\n".join(buf)))
+        buf, kind = [], ""
+
+    for ln in lines:
+        if ln.strip() == "":
+            flush()
+            continue
+        is_table = ln.startswith("|")
+        new_kind = "table" if is_table else "paragraph"
+        if buf and new_kind != kind:
+            flush()
+        kind = new_kind
+        buf.append(ln)
+    flush()
+    return blocks
+
+
+# ----------------------------------------------------------- oversized blocks
+def split_oversized(block: Block, limit: int) -> list[Block]:
+    """Return [block] if it fits, else deterministic derived blocks
+    `{block_id}:pNNN` that each fit and carry parent_block_id.
+
+    paragraph: packed by lines. table: packed by rows, header row(s) repeated
+    in every part. A single line/row longer than the room left cannot be a
+    valid row: it is emitted alone, cut into fixed character windows, with
+    kind "paragraph_overflow" / "table_overflow" (header kept as context) so
+    consumers never mistake the windows for intact rows.
+    """
+    if len(block.text) <= limit:
+        return [block]
+    lines = block.text.split("\n")
+    header: list[str] = []
+    body = lines
+    if block.kind == "table" and len(lines) >= 2:
+        header, body = [lines[0]], lines[1:]
+        if TABLE_SEP.match(body[0]):
+            header, body = header + [body[0]], body[1:]
+    head_len = sum(len(h) + 1 for h in header)
+    room = limit - head_len
+    assert room > 0, "table header alone exceeds limit"
+
+    parts: list[tuple[str, list[str]]] = []  # (kind, lines)
+    cur: list[str] = []
+    cur_len = 0
+    for ln in body:
+        if len(ln) > room:
+            if cur:
+                parts.append((block.kind, header + cur))
+                cur, cur_len = [], 0
+            for i in range(0, len(ln), room):
+                parts.append((block.kind + "_overflow", header + [ln[i : i + room]]))
+            continue
+        if cur and cur_len + len(ln) + 1 > room:
+            parts.append((block.kind, header + cur))
+            cur, cur_len = [], 0
+        cur.append(ln)
+        cur_len += len(ln) + 1
+    if cur:
+        parts.append((block.kind, header + cur))
+    return [
+        Block(f"{block.block_id}:p{i:03d}", kind, "\n".join(p), parent_block_id=block.block_id)
+        for i, (kind, p) in enumerate(parts)
+    ]
+
+
+# ------------------------------------------------------------------- chunking
+def chunk_blocks(blocks: list[Block], heading_lines: list[str], soft: int = SOFT_LIMIT, hard: int = HARD_LIMIT) -> list[dict]:
+    """Pack blocks into chunks. The verbatim source heading lines open the
+    first chunk only (canonical text is a contiguous source span; nothing is
+    synthesized or repeated). Returns dicts with text, block_ids,
+    overlap_block_id. Invariant: len(text) <= hard for every chunk."""
+    head_text = "\n\n".join(heading_lines)
+    assert len(head_text) <= hard, "heading run alone exceeds hard limit"
+    if not blocks:  # heading run with no body (e.g. at end of file)
+        return [{"text": head_text, "block_ids": [], "block_lineage": [], "source_block_ids": [], "overlap_block_id": None}]
+    head = head_text + "\n\n" if heading_lines else ""
+    block_limit = hard - len(head)
+    fitted: list[Block] = []
+    for b in blocks:
+        fitted.extend(split_oversized(b, block_limit))
+
+    chunks: list[dict] = []
+    cur: list[Block] = []
+    overlap: Block | None = None
+
+    def prefix() -> str:
+        return "" if chunks else head
+
+    def cur_len() -> int:
+        parts = ([overlap] if overlap else []) + cur
+        return len(prefix()) + sum(len(b.text) for b in parts) + 2 * max(len(parts) - 1, 0)
+
+    def emit() -> None:
+        parts = ([overlap] if overlap else []) + cur
+        text = prefix() + "\n\n".join(b.text for b in parts)
+        assert len(text) <= hard, (len(text), hard)
+        chunks.append(
+            {
+                "text": text,
+                "block_ids": [b.block_id for b in cur],
+                "block_lineage": [
+                    {"block_id": b.block_id, "parent_block_id": b.parent_block_id, "kind": b.kind} for b in cur
+                ],
+                "source_block_ids": sorted({b.parent_block_id or b.block_id for b in cur}),
+                "overlap_block_id": overlap.block_id if overlap else None,
+            }
+        )
+
+    for b in fitted:
+        if cur and cur_len() + 2 + len(b.text) > soft:
+            emit()
+            last = cur[-1]
+            cur = []
+            # overlap only when it keeps the next chunk within the soft target
+            overlap = last if len(last.text) + 2 + len(b.text) <= soft else None
+        cur.append(b)
+    if cur:
+        emit()
+    return chunks
+
+
+# ------------------------------------------------------------------ manifest
+def resolve(base: Path, p: str) -> Path:
+    q = Path(p).expanduser()
+    return q if q.is_absolute() else (base / q)
+
+
+def source_files(base: Path, entry: dict) -> list[Path]:
+    spec = entry.get("markdown")
+    if not spec:
+        return []
+    specs = spec if isinstance(spec, list) else [spec]
+    files: list[Path] = []
+    for s in specs:
+        p = resolve(base, s)
+        if any(ch in s for ch in "*?["):
+            files.extend(Path(m) for m in glob.glob(str(p)))
+        else:
+            files.append(p)
+    return sorted(set(files), key=lambda x: str(x))
+
+
+FORMATS = ("dexmart-can-sections", "docling")
+REQUIRED = ("doc_id", "version", "title", "format", "markdown")
+
+
+class ManifestError(ValueError):
+    pass
+
+
+def validate_manifest(manifest: dict, base: Path) -> list[tuple[dict, list[Path]]]:
+    """Fail fast on a manifest that would yield an incomplete corpus.
+    Returns [(entry, resolved files)] for active (enabled && is_current)
+    revisions, in manifest order."""
+    docs = manifest.get("documents")
+    if not isinstance(docs, list):
+        raise ManifestError("documents must be a list")
+    revisions: set[tuple[str, str]] = set()
+    current: dict[str, str] = {}
+    path_owner: dict[str, str] = {}
+    active: list[tuple[dict, list[Path]]] = []
+    for e in docs:
+        key = (e.get("doc_id"), e.get("version"))
+        if key in revisions:
+            raise ManifestError(f"duplicate revision {key}")
+        revisions.add(key)
+        if not e.get("enabled", True) or not e.get("is_current", False):
+            continue
+        tag = f"{key[0]}/{key[1]}"
+        missing = [k for k in REQUIRED if not e.get(k)]
+        if missing:
+            raise ManifestError(f"{tag}: missing required fields {missing}")
+        if e["doc_id"] in current:
+            raise ManifestError(f"doc_id {e['doc_id']!r}: more than one active revision ({current[e['doc_id']]}, {e['version']})")
+        current[e["doc_id"]] = e["version"]
+        if e["format"] not in FORMATS:
+            raise ManifestError(f"{tag}: unsupported format {e['format']!r} (supported: {FORMATS})")
+        specs = e["markdown"] if isinstance(e["markdown"], list) else [e["markdown"]]
+        for s in specs:
+            if not any(ch in s for ch in "*?[") and not resolve(base, s).is_file():
+                raise ManifestError(f"{tag}: markdown source not found: {s}")
+        files = source_files(base, e)
+        if not files:
+            raise ManifestError(f"{tag}: no markdown sources resolved from {e['markdown']!r}")
+        for f in files:
+            canon = str(f.resolve())
+            if canon in path_owner:
+                raise ManifestError(f"{tag}: physical source {f} already used by {path_owner[canon]}")
+            path_owner[canon] = tag
+        active.append((e, files))
+    return active
+
+
+# -------------------------------------------------------------------- ingest
+def ingest(manifest_path: Path, out_dir: Path) -> dict:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    base = manifest_path.parent
+    out_dir.mkdir(parents=True, exist_ok=True)
+    report: dict = {"revisions": [], "warnings": []}
+    warn = report["warnings"].append
+    chunk_rows: list[dict] = []
+    block_rows: list[dict] = []
+    sha_seen: dict[str, str] = {}  # sha256 -> "doc_id/version/path"
+
+    for entry, files in validate_manifest(manifest, base):
+        doc_id, version = entry["doc_id"], entry["version"]
+        rev = {
+            "doc_id": doc_id, "version": version, "title": entry["title"],
+            "format": entry["format"], "files": [], "sections": 0, "blocks": 0,
+            "chunks": 0, "oversized_splits": 0, "cleaning": {},
+        }
+        section_index = 0
+        text_hashes: dict[str, str] = {}
+
+        for path in files:
+            spath = str(path)
+            sha = sha256_file(path)
+            if sha in sha_seen:
+                warn(f"{doc_id}/{version}: {path.name} has same sha256 as {sha_seen[sha]} (kept)")
+            sha_seen[sha] = f"{doc_id}/{version}/{path.name}"
+
+            raw = normalize(path.read_text(encoding="utf-8"))
+            lines = raw.split("\n")
+            pages = None
+            page_granularity = "unknown"
+            preamble_title = ""
+            m = SOURCE_HEADER.match(lines[0]) if lines else None
+            if entry["format"] == "dexmart-can-sections":
+                if not m:
+                    warn(f"{doc_id}/{version}: {path.name} lacks source header; pages unknown")
+                else:
+                    pages = [int(m["a"]), int(m["b"])]
+                    sec = m["section"].strip()
+                    whole = sec == "whole document"
+                    # range of the whole file: one top-level § chapter, or the whole PDF
+                    page_granularity = "document_range" if whole else "chapter_range"
+                    preamble_title = "" if whole else sec.lstrip("§").strip()
+            stats: dict = {}
+            cleaned = clean_lines(lines, entry.get("repeated_headings", []), stats)
+            for k, v in stats.items():
+                rev["cleaning"][k] = rev["cleaning"].get(k, 0) + v
+            cdir = out_dir / "cleaned" / doc_id / version
+            cdir.mkdir(parents=True, exist_ok=True)
+            (cdir / (path.stem + ".md")).write_text("\n".join(cleaned) + "\n", encoding="utf-8", newline="\n")
+            rev["files"].append({"path": spath, "sha256": sha, "pages": pages, "page_granularity": page_granularity})
+
+            for sec in parse_sections(cleaned, preamble_title):
+                blocks = parse_blocks(sec.lines, section_index)
+                for b in blocks:
+                    block_rows.append({
+                        "doc_id": doc_id, "version": version, "section_index": section_index,
+                        "block_id": b.block_id, "kind": b.kind, "n_chars": len(b.text), "text": b.text,
+                    })
+                chunks = chunk_blocks(blocks, sec.heading_lines)
+                for ci, ch in enumerate(chunks):
+                    derived = [bid for bid in ch["block_ids"] if ":p" in bid]
+                    rev["oversized_splits"] += len(derived)
+                    cid = f"{doc_id}:{version}:s{section_index:03d}:c{ci:03d}"
+                    h = hashlib.sha256(ch["text"].encode("utf-8")).hexdigest()
+                    if h in text_hashes:
+                        warn(f"duplicate content: {cid} == {text_hashes[h]} (both kept)")
+                    else:
+                        text_hashes[h] = cid
+                    chunk_rows.append({
+                        "chunk_id": cid, "doc_id": doc_id, "version": version, "title": entry["title"],
+                        "section_index": section_index, "section_key": sec.key,
+                        "section_headings": [h[3:].strip() for h in sec.heading_lines],
+                        "section_title": sec.title or None,
+                        "section_title_source": ("file_header" if sec.key == "preamble" else "heading") if sec.title else None,
+                        "pages": pages, "page_granularity": page_granularity,
+                        "block_ids": ch["block_ids"], "block_lineage": ch["block_lineage"],
+                        "source_block_ids": ch["source_block_ids"], "overlap_block_id": ch["overlap_block_id"],
+                        "source_path": spath, "source_sha256": sha,
+                        "n_chars": len(ch["text"]), "text": ch["text"],
+                    })
+                rev["sections"] += 1
+                rev["blocks"] += len(blocks)
+                rev["chunks"] += len(chunks)
+                section_index += 1
+        report["revisions"].append(rev)
+
+    def dump(rows: list[dict], name: str) -> None:
+        with (out_dir / name).open("w", encoding="utf-8", newline="\n") as f:
+            for r in rows:
+                f.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n")
+
+    dump(chunk_rows, "chunks.jsonl")
+    dump(block_rows, "blocks.jsonl")
+    report["total_chunks"] = len(chunk_rows)
+    report["total_blocks"] = len(block_rows)
+    (out_dir / "report.json").write_text(
+        json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--manifest", default=str(Path(__file__).parent / "corpus.json"))
+    ap.add_argument("--out", default=str(Path(__file__).parent / "index"))
+    a = ap.parse_args(argv)
+    try:
+        rep = ingest(Path(a.manifest), Path(a.out))
+    except ManifestError as e:
+        print(f"MANIFEST ERROR: {e}", file=sys.stderr)
+        return 2
+    for r in rep["revisions"]:
+        print(f"{r['doc_id']}/{r['version']}: files={len(r['files'])} sections={r['sections']} "
+              f"blocks={r['blocks']} chunks={r['chunks']} oversized_splits={r['oversized_splits']} cleaning={r['cleaning']}")
+    print(f"total chunks={rep['total_chunks']} blocks={rep['total_blocks']} warnings={len(rep['warnings'])}")
+    for w in rep["warnings"]:
+        print("WARN", w)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

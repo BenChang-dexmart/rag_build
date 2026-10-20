@@ -1,0 +1,82 @@
+{
+  "_comment": "Corpus manifest. Configuration only: ingest.py reads this file and never writes to it. doc_id = logical document; (doc_id, version) = one revision. Exactly one revision per doc_id may be is_current. Paths are relative to this file unless absolute or ~-prefixed; a markdown entry may be a glob.",
+  "documents": [
+    {
+      "doc_id": "canopen",
+      "version": "v8-20260115",
+      "is_current": true,
+      "enabled": true,
+      "title": "DEXMART CANopen 說明 Rev 8",
+      "source_pdf": "tech file/DEXMART CANopen 說明-v8-20260115.pdf",
+      "format": "dexmart-can-sections",
+      "markdown": "~/.claude/skills/dexmart-can/references/canopen-v8/*.md",
+      "repeated_headings": []
+    },
+    {
+      "doc_id": "mit",
+      "version": "v7-20260611",
+      "is_current": true,
+      "enabled": true,
+      "title": "OMX MIT Mode Rev 7",
+      "source_pdf": "tech file/OMX MIT Mode-v7-20260611.pdf",
+      "format": "dexmart-can-sections",
+      "markdown": "~/.claude/skills/dexmart-can/references/mit-v7.md",
+      "repeated_headings": []
+    },
+    {
+      "doc_id": "pji106",
+      "version": "A0-20260507",
+      "is_current": true,
+      "enabled": true,
+      "title": "PJI106-T10R9N-DE-NB-CN-FS-A0 Joint Module 規格",
+      "source_pdf": "tech file/PJI106-T10R9N-DE-NB-CN-FS-A0_20260507.pdf",
+      "format": "docling",
+      "markdown": "tech file/parsed/PJI106-T10R9N-DE-NB-CN-FS-A0_20260507.md",
+      "repeated_headings": ["## OMS2 - Joint Motor Servo Drive"]
+    },
+    {
+      "doc_id": "pji57",
+      "version": "A0-20260507",
+      "is_current": true,
+      "enabled": true,
+      "title": "PJI57-T5R10N-DE-NB-EC-A0 Joint Module 規格",
+      "source_pdf": "tech file/PJI57-T5R10N-DE-NB-EC-A0_20260507 (1).pdf",
+      "format": "docling",
+      "markdown": "tech file/parsed/PJI57-T5R10N-DE-NB-EC-A0_20260507 (1).md",
+      "repeated_headings": ["## OMJ1 - Joint Motor Servo Drive"]
+    },
+    {
+      "doc_id": "pji78",
+      "version": "A0-20260507",
+      "is_current": true,
+      "enabled": true,
+      "title": "PJI78-T6R7N-DE-NB-CN-FS-A0 Joint Module 規格",
+      "source_pdf": "tech file/PJI78-T6R7N-DE-NB-CN-FS-A0_20260507.pdf",
+      "format": "docling",
+      "markdown": "tech file/parsed/PJI78-T6R7N-DE-NB-CN-FS-A0_20260507.md",
+      "repeated_headings": ["## OMS1 - Joint Motor Servo Drive"]
+    },
+    {
+      "doc_id": "rebot-b601",
+      "version": "20260915",
+      "is_current": true,
+      "enabled": true,
+      "title": "reBot Arm B601-DM 規格與架構分析",
+      "source_pdf": "tech file/reBot_B601-DM_規格與架構分析.pdf",
+      "format": "docling",
+      "markdown": "tech file/parsed/reBot_B601-DM_規格與架構分析.md",
+      "repeated_headings": []
+    },
+    {
+      "doc_id": "damiao-usb-can",
+      "version": "20260922",
+      "is_current": true,
+      "enabled": false,
+      "title": "DAMIAO USB-CAN 說明（尚未轉 markdown）",
+      "source_pdf": "tech file/damiao_usb-can.pdf",
+      "format": "docling",
+      "markdown": null,
+      "repeated_headings": []
+    }
+  ]
+}

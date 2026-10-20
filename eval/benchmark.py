@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Benchmark V0: schema validation, ground-truth chunk resolution, metrics.
+
+No retriever lives here. A retriever is any callable
+    retriever(question: str) -> list[tuple[float, dict]]   # (score, chunk row), best first
+and `run(retriever)` scores it. B0 (plain BM25) plugs in next milestone.
+
+Ground truth is section-level: (doc_id, section_index). `relevant_chunk_ids`
+is derived: chunks of that section whose text contains the authored
+`evidence` substring. Run --fill after ingestion changes; --validate fails on
+drift.
+
+  python3 eval/benchmark.py --validate
+  python3 eval/benchmark.py --fill        # rewrite relevant_chunk_ids
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BENCH = ROOT / "eval" / "benchmark_v0.jsonl"
+CHUNKS = ROOT / "index" / "chunks.jsonl"
+
+CATEGORIES = {
+    "exact_spec", "technical_identifier", "protocol_howto", "alias", "natural_language_paraphrase",
+    "cross_product_disambiguation", "ambiguous", "unsupported", "third_party_contamination", "known_errata",
+    "escalation",
+}
+REQUIRED_CATEGORIES = CATEGORIES  # §十一 list + escalation (operator decision 2026-10-20)
+ANSWERABILITY = {"answerable", "ambiguous", "unanswerable"}
+GATES = {"PASS", "CLARIFY", "ABSTAIN", "ESCALATE"}
+FIELDS = {"id", "question", "category", "answerability", "entities", "relevant", "relevant_chunk_ids",
+          "forbidden_products", "forbidden_doc_ids", "expected_gate", "answer_key", "notes"}
+KS = (1, 3, 6)
+# ponytail: product id == doc_id for the three PJI docs; product_registry.json replaces this in B1
+PRODUCT_DOCS = {"pji57": "pji57", "pji78": "pji78", "pji106": "pji106"}
+
+
+def load_jsonl(path: Path) -> list[dict]:
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def resolve_chunk_ids(q: dict, chunks: list[dict]) -> list[str]:
+    out = []
+    for r in q["relevant"]:
+        out += [c["chunk_id"] for c in chunks
+                if c["doc_id"] == r["doc_id"] and c["section_index"] == r["section_index"] and r["evidence"] in c["text"]]
+    return sorted(set(out))
+
+
+def validate(qs: list[dict], chunks: list[dict]) -> list[str]:
+    errs: list[str] = []
+    ids = [q.get("id") for q in qs]
+    if len(ids) != len(set(ids)):
+        errs.append("duplicate ids")
+    sections = {(c["doc_id"], c["section_index"]) for c in chunks}
+    chunk_ids = {c["chunk_id"] for c in chunks}
+    for q in qs:
+        i = q.get("id")
+        if set(q) != FIELDS:
+            errs.append(f"{i}: fields {sorted(set(q) ^ FIELDS)}")
+            continue
+        if q["category"] not in CATEGORIES:
+            errs.append(f"{i}: category {q['category']}")
+        if q["answerability"] not in ANSWERABILITY:
+            errs.append(f"{i}: answerability {q['answerability']}")
+        if q["expected_gate"] not in GATES:
+            errs.append(f"{i}: expected_gate {q['expected_gate']}")
+        if q["answerability"] == "unanswerable" and q["expected_gate"] == "PASS":
+            errs.append(f"{i}: unanswerable cannot expect PASS")
+        if q["answerability"] == "ambiguous" and q["expected_gate"] != "CLARIFY":
+            errs.append(f"{i}: ambiguous must expect CLARIFY")
+        if q["answerability"] == "answerable" and q["expected_gate"] == "PASS" and not q["relevant"]:
+            errs.append(f"{i}: PASS needs relevant sections")
+        for r in q["relevant"]:
+            if (r["doc_id"], r["section_index"]) not in sections:
+                errs.append(f"{i}: no section {r['doc_id']} s{r['section_index']}")
+            elif not any(r["evidence"] in c["text"] for c in chunks
+                         if c["doc_id"] == r["doc_id"] and c["section_index"] == r["section_index"]):
+                errs.append(f"{i}: evidence {r['evidence']!r} not in {r['doc_id']} s{r['section_index']}")
+        if set(q["relevant_chunk_ids"]) - chunk_ids:
+            errs.append(f"{i}: unknown chunk ids")
+        if q["relevant_chunk_ids"] != resolve_chunk_ids(q, chunks):
+            errs.append(f"{i}: relevant_chunk_ids stale (run --fill)")
+        for p in q["forbidden_products"] + q["entities"]["products"]:
+            if p not in PRODUCT_DOCS:
+                errs.append(f"{i}: unknown product {p}")
+    missing = REQUIRED_CATEGORIES - {q.get("category") for q in qs}
+    if missing:
+        errs.append(f"missing categories {sorted(missing)}")
+    if not any(q.get("question") == "額定轉矩多少？" and q.get("expected_gate") == "CLARIFY" for q in qs):
+        errs.append("missing must-include: 額定轉矩多少？ -> CLARIFY")
+    return errs
+
+
+# ------------------------------------------------------------------ metrics
+def section_of(c: dict) -> tuple[str, int]:
+    return (c["doc_id"], c["section_index"])
+
+
+def first_rank(ranked: list[dict], relevant: set) -> int | None:
+    """1-based rank of the first chunk whose section is relevant."""
+    for n, c in enumerate(ranked, 1):
+        if section_of(c) in relevant:
+            return n
+    return None
+
+
+def forbidden_docs(q: dict) -> set[str]:
+    return {PRODUCT_DOCS[p] for p in q["forbidden_products"]} | set(q["forbidden_doc_ids"])
+
+
+def score_question(q: dict, hits: list[tuple[float, dict]], k_max: int = max(KS)) -> dict:
+    hits = hits[:k_max]
+    ranked = [c for _, c in hits]
+    scores = [s for s, _ in hits]
+    rel = {(r["doc_id"], r["section_index"]) for r in q["relevant"]}
+    forb = forbidden_docs(q)
+    row = {
+        "id": q["id"], "category": q["category"], "answerability": q["answerability"],
+        "top": [(round(s, 4), c["chunk_id"]) for s, c in hits],
+        "top_score": scores[0] if scores else 0.0,
+        "score_margin": (scores[0] - scores[1]) if len(scores) > 1 else None,  # undefined with <2 hits
+        "retrieved_docs": sorted({c["doc_id"] for c in ranked}),
+        # denominator is always k, even when fewer than k hits return (operator 2026-10-20)
+        "contamination": {k: sum(c["doc_id"] in forb for c in ranked[:k]) / k for k in KS} if forb else None,
+    }
+    if q["answerability"] == "answerable" and rel:
+        r = first_rank(ranked, rel)
+        row["rank"] = r
+        row["hit"] = {k: r is not None and r <= k for k in KS}
+        row["rr"] = 1.0 / r if r else 0.0
+    if q["entities"]["products"] and ranked:
+        row["correct_product_at_1"] = ranked[0]["doc_id"] in {PRODUCT_DOCS[p] for p in q["entities"]["products"]}
+    return row
+
+
+def aggregate(rows: list[dict]) -> dict:
+    ans = [r for r in rows if "hit" in r]
+    prod = [r for r in rows if "correct_product_at_1" in r]
+    cont = [r for r in rows if r["contamination"] is not None]
+    mean = lambda xs: round(sum(xs) / len(xs), 4) if xs else None  # noqa: E731
+    out = {f"Hit@{k}": mean([r["hit"][k] for r in ans]) for k in KS}
+    out["MRR"] = mean([r["rr"] for r in ans])
+    out["CorrectProduct@1"] = mean([r["correct_product_at_1"] for r in prod])
+    out.update({f"Contamination@{k}": mean([r["contamination"][k] for r in cont]) for k in KS})
+    out["n_answerable_scored"] = len(ans)
+    out["n_product"] = len(prod)
+    out["n_contamination"] = len(cont)
+    return out
+
+
+def run(retriever, qs: list[dict] | None = None) -> dict:
+    qs = qs if qs is not None else load_jsonl(BENCH)
+    rows = [score_question(q, retriever(q["question"])) for q in qs]
+    by_cat: dict[str, list] = {}
+    for r in rows:
+        by_cat.setdefault(r["category"], []).append(r)
+    return {
+        "overall": aggregate(rows),
+        "by_category": {c: aggregate(v) for c, v in sorted(by_cat.items())},
+        # §十二: for ambiguous / unanswerable, record distributions only; no threshold here
+        "non_answerable": [{k: r[k] for k in ("id", "category", "top_score", "score_margin", "retrieved_docs")}
+                           for r in rows if r["answerability"] != "answerable"],
+        "rows": rows,
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--validate", action="store_true")
+    ap.add_argument("--fill", action="store_true")
+    a = ap.parse_args()
+    qs, chunks = load_jsonl(BENCH), load_jsonl(CHUNKS)
+    if a.fill:
+        for q in qs:
+            q["relevant_chunk_ids"] = resolve_chunk_ids(q, chunks)
+        BENCH.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),
+                         encoding="utf-8", newline="\n")
+    errs = validate(qs, chunks)
+    for e in errs:
+        print("ERROR", e)
+    cats: dict[str, int] = {}
+    for q in qs:
+        cats[q["category"]] = cats.get(q["category"], 0) + 1
+    print(f"{len(qs)} questions, {len(errs)} errors; categories {dict(sorted(cats.items()))}")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
