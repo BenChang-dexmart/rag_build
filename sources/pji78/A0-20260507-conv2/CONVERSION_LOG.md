@@ -22,6 +22,7 @@
 | 8 | 183–191 | `## UART - J3` 底下是散開的純文字（舊檔第 149–159 行）；接頭料號在 SW1 後面（舊檔第 185–187 行） | 改成 `Connector : DF14-3S-1.25C(10)`、`Terminal : DF14-2628SCF`，加上 Pin/Function 表（1 GND／2 RXD (connect to host TXD)／3 TXD (connect to host RXD)） | 5 | 歸屬錯 |
 | 9 | 195–202 | `## CANBUS - J4` 底下是散開的純文字（舊檔第 163–171 行）；接頭料號在 SW1 後面（舊檔第 191–193 行） | 改成 `Connector : GHR-02V-S`、`Terminal : SSHL-002T-P0.2`，加上 Pin/Function 表（1 CANH／2 CANL） | 5 | 歸屬錯 |
 | 10 | 150–152 | Power 腳位散成 `G`、`+`（第 150–152 行），`N`、`D` 落在 `## IO - J2` 底下，`B` 遺失 | `B+`、`GND`（PDF 圖下直排文字，各合成一行）；刪除 IO - J2 底下的 `N`、`D` | 4 | 歸屬錯（主 session 2026-10-20 修正） |
+| 11 | 55 | 標題欄表格最後一格結尾 `PJI78-T6R7N-DE-NB-CN-FS-A0  <!-- image -->  <!-- image -->   \|` | 刪除兩個 `<!-- image -->`（docling 圖片 placeholder 殘留在格內） | 1 | 轉檔殘留（rag-reviewer 2026-10-20 發現 1，操作員核准） |
 
 ### 第 3 項的說明
 

@@ -52,6 +52,12 @@ Decision (2026-10-20, operator grilling session):
 24. CANopen v8 and MIT v7 conversions are audited against the PDF (numeric tables first) together with a full rag-reviewer re-review of M1 before B0.
 25. git: code, eval, docs, reviews, config and `rag/sources/` are committed; PDFs, `index/`, `*.step`, `spike/` are not. No push.
 
+Decision (2026-10-20, operator, resolving review `reviews/2026-10-20-M1-full.md`):
+
+26. A PDF cell merged across rows is represented in Markdown by repeating its exact content in every spanned row; the conversion log records it.
+27. `source_path` is stored relative to `corpus.json` (POSIX separators) when the source is inside the repo, so output is byte-identical regardless of checkout location.
+28. The in-cell `<!-- image -->` residue in PJI78 conv2 is a conversion error, fixed in conv2 and logged (not a cleaning-rule change).
+
 ## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
 Deliverables: tokenizer module + tests.

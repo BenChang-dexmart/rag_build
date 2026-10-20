@@ -345,7 +345,11 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
         text_hashes: dict[str, str] = {}
 
         for path in files:
-            spath = str(path)
+            # relative to the manifest so output does not depend on the checkout location
+            try:
+                spath = path.resolve().relative_to(base.resolve()).as_posix()
+            except ValueError:  # source outside the repo (absolute or ~ path)
+                spath = str(path)
             sha = sha256_file(path)
             if sha in sha_seen:
                 warn(f"{doc_id}/{version}: {path.name} has same sha256 as {sha_seen[sha]} (kept)")

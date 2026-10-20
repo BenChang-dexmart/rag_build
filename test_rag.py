@@ -185,7 +185,7 @@ def test_corpus_hard_limit_and_ids(corpus):
     assert len(ids) == len(set(ids))
     for c in chunks:
         assert c["chunk_id"] == f"{c['doc_id']}:{c['version']}:s{c['section_index']:03d}:c{int(c['chunk_id'].rsplit(':c', 1)[1]):03d}"
-        assert c["source_sha256"] and Path(c["source_path"]).is_file()
+        assert c["source_sha256"] and not Path(c["source_path"]).is_absolute() and (HERE / c["source_path"]).is_file()
 
 
 def test_corpus_tables_keep_header_and_rows(corpus):

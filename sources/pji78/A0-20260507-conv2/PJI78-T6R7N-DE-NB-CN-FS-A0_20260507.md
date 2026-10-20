@@ -52,7 +52,7 @@ NOTES: 1.OPERATING TEMPERATURE:-20~+50°C
 
 ## 接頭形式依不同驅動器搭配不同型式為主
 
-| UNLESS OTHERWISE SPECIFIED: DO NOT SCALE DRAWING DEFAULT TOLERANCE 0~30 30~120 120~315 315~1000 OVER 1000 ±0.20mm ±0.30mm ±0.50mm ±0.80mm ±1.20mm   | MATERIAL - FINISH - - ROHS - CUSTOMER - CUSTOMER P/N - REF DWG   | PART NO. DWG THIRD ANGLE PROJECTION UNIT mm SHEET 1/1 SCALE - SIZE A3 創盟電子工業股份有限公司 DEXMART TECHNOLOGY CORPORATION Joint Module PJI78-T6R7N-DE-NB-CN-FS-A0  <!-- image -->  <!-- image -->   |
+| UNLESS OTHERWISE SPECIFIED: DO NOT SCALE DRAWING DEFAULT TOLERANCE 0~30 30~120 120~315 315~1000 OVER 1000 ±0.20mm ±0.30mm ±0.50mm ±0.80mm ±1.20mm   | MATERIAL - FINISH - - ROHS - CUSTOMER - CUSTOMER P/N - REF DWG   | PART NO. DWG THIRD ANGLE PROJECTION UNIT mm SHEET 1/1 SCALE - SIZE A3 創盟電子工業股份有限公司 DEXMART TECHNOLOGY CORPORATION Joint Module PJI78-T6R7N-DE-NB-CN-FS-A0   |
 |-----------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 
 | 1.2              |                  | 2026/05/07       | YINGJE           |                  |                  |

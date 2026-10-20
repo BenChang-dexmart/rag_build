@@ -105,6 +105,14 @@ search representation 可以加入：
 「額定電壓」
 「rated voltage」
 
+加註（2026-10-20，操作員核准）：
+
+canonical evidence 的基準是原始 PDF，markdown 只是轉檔結果。
+經核對，PJI78 PDF 原文是繁體「額定電壓」；markdown 的「額定电压」是 docling 轉檔錯誤，
+已在 conv2 版修正（見 sources/pji78/A0-20260507-conv2/CONVERSION_LOG.md）。
+上例仍說明原則：若原文件本身就是「額定电压」，canonical 必須保持原樣。
+轉檔錯誤可修正並記錄；PDF 本身的錯不修改（MILESTONES 決定 20）。
+
 同樣：
 
 PJI57 / OMJ1
@@ -197,10 +205,8 @@ baseline
 無 GPU
 
 目前 corpus：
-33 physical markdown sources
 6 active logical documents
-chunk 數見 index/report.json（不在此寫死，2026-10-20 操作員決定）
-933 source blocks
+來源檔數、chunk 數、block 數見 index/report.json（不在此寫死，2026-10-20 操作員決定）
 
 Active documents：
 
