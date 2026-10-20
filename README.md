@@ -37,7 +37,7 @@ python3 pipeline.py convert --doc-id pji78 --version A0-20260507-p1 \
 
 # 2. 人工（或 agent）對照 PDF 看 QC_REPORT.md，修 Markdown，逐筆記入 CONVERSION_LOG.md
 python3 qc.py "tech file/X.pdf" sources/<doc>/<ver>/*.md --out sources/<doc>/<ver>/QC_REPORT.md   # 修完重跑
-#    再把 CONVERSION_LOG.md 的 Approved 行改成 `Approved: YYYY-MM-DD 姓名`
+#    再由人（不是 agent）把 CONVERSION_LOG.md 的 Approved 行改成 `Approved: YYYY-MM-DD 姓名`；姓名須列在 corpus.json 的 "approvers"
 
 # 3. 把 update 印出的 entry 貼進 corpus.json（舊版 is_current 改 false），然後：
 python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest

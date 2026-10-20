@@ -16,7 +16,8 @@ New or revised document:
      Markdown, logs each fix with its PDF page in CONVERSION_LOG.md, re-runs
      `python3 qc.py <pdf> <markdown>... --out <dir>/QC_REPORT.md` on the final text
      (update refuses a report older than the Markdown), and adds
-     `Approved: YYYY-MM-DD <name>` (P1 item 6).
+     `Approved: YYYY-MM-DD <name>` (P1 item 6); <name> must be listed in
+     corpus.json "approvers" (people only; agents never sign).
   3. python3 pipeline.py update
      validates every active revision, prints the corpus.json entry for approved
      revisions not yet registered (a human pastes it; P1 item 9), then runs
@@ -45,7 +46,7 @@ import qc  # noqa: E402
 
 VENV_PY = ROOT / ".venv" / "bin" / "python"
 MANIFEST = ROOT / "corpus.json"
-APPROVED = re.compile(r"^Approved:\s*\d{4}-\d{2}-\d{2}\s+\S", re.M)
+APPROVED = re.compile(r"^Approved:\s*\d{4}-\d{2}-\d{2}\s+(\S+)", re.M)
 LOG_TEMPLATE = """# Conversion log: {doc_id} / {version}
 
 PDF: {pdf} (sha256 {sha})
@@ -142,6 +143,13 @@ def cmd_convert(a: argparse.Namespace) -> int:
     return 0
 
 
+def approved_by(log: Path, approvers: list[str]) -> str | None:
+    """Name on the `Approved:` line if it is a listed human approver (corpus.json "approvers"), else None.
+    Agents never sign: a revision goes live only after a person confirms it (operator 2026-10-20)."""
+    m = log.exists() and APPROVED.search(log.read_text(encoding="utf-8"))
+    return m.group(1) if m and m.group(1) in approvers else None
+
+
 def stale_report(report: Path, files: list[Path]) -> bool:
     """The QC report names each Markdown file with its sha256; any mismatch means it predates the edits."""
     listed = dict(re.findall(r"^## (.+?) \(PDF p\d+-\d+, sha256 ([0-9a-f]{16})\)\s*$", report.read_text(encoding="utf-8"), re.M))
@@ -156,23 +164,25 @@ def cmd_update(a: argparse.Namespace) -> int:
         die(f"manifest: {e}")
     print(f"PASS manifest: {len(active)} active revisions")
 
+    approvers = manifest.get("approvers", [])
     unapproved = []
     for e, files in active:
         d = files[0].parent
         log, rep = d / "CONVERSION_LOG.md", d / "QC_REPORT.md"
         name = f"{e['doc_id']}/{e['version']} ({d.relative_to(ROOT).as_posix()})"
-        if not rep.exists() or not log.exists() or not APPROVED.search(log.read_text(encoding="utf-8")):
+        if not rep.exists() or not approved_by(log, approvers):
             unapproved.append(name)
         elif stale_report(rep, files):
             unapproved.append(name + " QC_REPORT.md is older than the Markdown; re-run qc.py --out")
     if unapproved:
-        die("not QC-approved (needs QC_REPORT.md and an `Approved:` line in CONVERSION_LOG.md): " + ", ".join(unapproved))
+        die("not QC-approved (needs QC_REPORT.md and `Approved: YYYY-MM-DD <name>` in CONVERSION_LOG.md, "
+            f"<name> one of corpus.json approvers {approvers}): " + ", ".join(unapproved))
     print("PASS QC approval: every active revision approved")
 
     registered = {(e["doc_id"], e["version"]) for e in manifest["documents"]}
     for log in sorted((ROOT / "sources").glob("*/*/CONVERSION_LOG.md")):
         entry_f = log.parent / "raw" / "entry.json"
-        if entry_f.exists() and APPROVED.search(log.read_text(encoding="utf-8")):
+        if entry_f.exists() and approved_by(log, approvers):
             entry = json.loads(entry_f.read_text(encoding="utf-8"))
             if (entry["doc_id"], entry["version"]) not in registered:
                 print(f"NOTE approved but not in corpus.json; add this entry and set is_current=false on the old revision of {entry['doc_id']}:")

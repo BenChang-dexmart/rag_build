@@ -1,5 +1,7 @@
 {
   "_comment": "Corpus manifest. Configuration only: ingest.py reads this file and never writes to it. doc_id = logical document; (doc_id, version) = one revision. Exactly one revision per doc_id may be is_current. Paths are relative to this file unless absolute or ~-prefixed; a markdown entry may be a glob.",
+  "approvers": [],
+  "_comment_approvers": "People who may sign `Approved: YYYY-MM-DD <name>` in a revision's CONVERSION_LOG.md (pipeline.py update checks the name). Agents never sign (operator 2026-10-20).",
   "documents": [
     {
       "doc_id": "canopen",

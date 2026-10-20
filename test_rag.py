@@ -422,6 +422,17 @@ def test_stale_qc_report_detected(tmp_path):
     assert pipeline.stale_report(rep, [md])
 
 
+def test_only_listed_people_approve(tmp_path):
+    import pipeline
+    log = tmp_path / "CONVERSION_LOG.md"
+    log.write_text("x\nApproved: 2026-10-20 claude_2 (agent review)\n", encoding="utf-8")
+    assert pipeline.approved_by(log, ["operator1"]) is None  # agents never sign
+    log.write_text("x\nApproved: 2026-10-21 operator1\n", encoding="utf-8")
+    assert pipeline.approved_by(log, ["operator1"]) == "operator1"
+    log.write_text("Approved: (pending; replace ...)\n", encoding="utf-8")
+    assert pipeline.approved_by(log, ["operator1"]) is None
+
+
 CANOPEN_PDF = HERE / "tech file" / "DEXMART CANopen 說明-v8-20260115.pdf"
 
 

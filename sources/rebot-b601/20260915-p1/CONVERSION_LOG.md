@@ -4,7 +4,7 @@ PDF: reBot_B601-DM_規格與架構分析.pdf (sha256 019e35e0489d199c79920f00949
 Converter: docling 2.140.0 via pipeline.py convert
 QC report: QC_REPORT.md
 
-Approved: 2026-10-20 claude_2 (agent review against PDF + main-session check; operator decides at the P1 report)
+Approved: (pending operator signature; agent review against PDF + main-session check done 2026-10-20 by claude_2)
 
 ## 說明
 

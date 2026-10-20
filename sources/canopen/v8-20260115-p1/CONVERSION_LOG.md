@@ -4,7 +4,7 @@ PDF: DEXMART CANopen 說明-v8-20260115.pdf (sha256 754a173ff491b8ca9ec3c1c66f73
 Converter: docling 2.140.0 via pipeline.py convert
 QC report: QC_REPORT.md
 
-Approved: 2026-10-20 claude_2 (agent review against PDF + main-session check; operator decides at the P1 report)
+Approved: (pending operator signature; agent review against PDF + main-session check done 2026-10-20 by claude_2)
 
 ## 產生方式（2026-10-20，P1 第 8、10 項）
 

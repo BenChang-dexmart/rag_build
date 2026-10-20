@@ -4,7 +4,7 @@ PDF: PJI57-T5R10N-DE-NB-EC-A0_20260507 (1).pdf (sha256 8194166c3de62a409fdf8d5e9
 Converter: docling 2.140.0 via pipeline.py convert
 QC report: QC_REPORT.md
 
-Approved: 2026-10-20 claude_2 (agent review against PDF + main-session check; operator decides at the P1 report)
+Approved: (pending operator signature; agent review against PDF + main-session check done 2026-10-20 by claude_2)
 
 ## 說明
 
