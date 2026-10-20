@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -110,7 +111,8 @@ def cmd_convert(a: argparse.Namespace) -> int:
         for f in (src / f"{pdf.stem}.md", src / f"{pdf.stem}.pages.json"):
             shutil.copy2(f, raw / f.name)
     else:
-        subprocess.run([str(VENV_PY), str(ROOT / "convert_pdf.py"), str(pdf), str(raw)], check=True)
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}  # keep system (ROS) packages out of the venv
+        subprocess.run([str(VENV_PY), str(ROOT / "convert_pdf.py"), str(pdf), str(raw)], check=True, env=env)
     data = json.loads((raw / f"{pdf.stem}.pages.json").read_text(encoding="utf-8"))
     pages = {int(k): v for k, v in data["pages"].items()}
     if a.sections is None:
@@ -142,7 +144,7 @@ def cmd_convert(a: argparse.Namespace) -> int:
 
 def stale_report(report: Path, files: list[Path]) -> bool:
     """The QC report names each Markdown file with its sha256; any mismatch means it predates the edits."""
-    listed = dict(re.findall(r"^## (\S+) \(PDF p\d+-\d+, sha256 ([0-9a-f]{16})\)", report.read_text(encoding="utf-8"), re.M))
+    listed = dict(re.findall(r"^## (.+?) \(PDF p\d+-\d+, sha256 ([0-9a-f]{16})\)$", report.read_text(encoding="utf-8"), re.M))
     return any(listed.get(f.name) != hashlib.sha256(f.read_bytes()).hexdigest()[:16] for f in files)
 
 
@@ -187,13 +189,13 @@ def cmd_update(a: argparse.Namespace) -> int:
         die(f"benchmark remap: {len(problems)} ground-truth entries need a human (benchmark file not changed)")
     for q in qs:
         q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
-    benchmark.BENCH.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),
-                               encoding="utf-8", newline="\n")
     errs = benchmark.validate(qs, chunks)
     if errs:
         for e in errs:
             print("  " + e)
-        die(f"benchmark validate: {len(errs)} errors")
+        die(f"benchmark validate: {len(errs)} errors (benchmark file not changed)")
+    benchmark.BENCH.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),
+                               encoding="utf-8", newline="\n")
     print(f"PASS benchmark: {len(qs)} questions remapped and valid")
 
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", str(ROOT / "test_rag.py")], cwd=ROOT,

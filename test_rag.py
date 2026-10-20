@@ -413,10 +413,10 @@ def test_check_rows_flags_merged_and_shifted_cells():
 def test_stale_qc_report_detected(tmp_path):
     import hashlib
     import pipeline
-    md = tmp_path / "a.md"
+    md = tmp_path / "PJI57 (1).md"  # real PDF stems contain spaces and parentheses
     md.write_text("body\n", encoding="utf-8")
     rep = tmp_path / "QC_REPORT.md"
-    rep.write_text(f"## a.md (PDF p1-2, sha256 {hashlib.sha256(b'body\n').hexdigest()[:16]})\n", encoding="utf-8")
+    rep.write_text(f"## PJI57 (1).md (PDF p1-2, sha256 {hashlib.sha256(b'body\n').hexdigest()[:16]})\n", encoding="utf-8")
     assert not pipeline.stale_report(rep, [md])
     md.write_text("edited\n", encoding="utf-8")
     assert pipeline.stale_report(rep, [md])

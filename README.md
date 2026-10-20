@@ -27,7 +27,7 @@ pytest test_rag.py            # ingestion 不變量
 
 ```bash
 # 一次性：轉檔環境（只有轉檔用 docling，其他程式純 stdlib）
-python3 -m venv .venv && .venv/bin/pip install -r requirements-convert.txt --extra-index-url https://download.pytorch.org/whl/cpu
+python3 -m venv .venv && env -u PYTHONPATH .venv/bin/pip install -r requirements-convert.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
 # 1. PDF → 新 revision 目錄（raw docling 輸出、工作 Markdown、QC_REPORT.md、CONVERSION_LOG.md 範本）
 python3 pipeline.py convert --doc-id pji78 --version A0-20260507-p1 \
