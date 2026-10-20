@@ -1,0 +1,8 @@
+{
+ "_comment": "Canonical Dexmart products for entity resolution (MILESTONES B1, PROJECT_CONTEXT §六). Aliases are matched case-insensitively on token boundaries in the search representation only. corpus.json entries reference product_id; aliases are not repeated per document. Third-party products are not listed.",
+ "products": {
+  "pji57": {"aliases": ["PJI57", "OMJ1", "OMJ1E"], "source": "PJI57-T5R10N-DE-NB-EC-A0 spec; driver section 'OMJ1 - Joint Motor Servo Drive', model OMJ1E-N006RE"},
+  "pji78": {"aliases": ["PJI78", "OMS1", "OMS1C"], "source": "PJI78-T6R7N-DE-NB-CN-FS-A0 spec; driver section 'OMS1 - Joint Motor Servo Drive', model OMS1C-N010RE"},
+  "pji106": {"aliases": ["PJI106", "OMS2", "OMS2C", "OMS2E"], "source": "PJI106-T10R9N-DE-NB-CN-FS-A0 spec; driver section 'OMS2 - Joint Motor Servo Drive', models OMS2C-N015RE / OMS2E-N015RE"}
+ }
+}

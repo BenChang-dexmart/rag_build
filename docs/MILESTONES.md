@@ -125,11 +125,25 @@ Decision (2026-10-20, operator, after the B0 review):
 
 Out of scope for B0: any normalization or expansion (aliases, simplified/traditional, identifier forms), boosts or penalties, routing or metadata filtering, Evidence QC / Gate, thresholds, CLI, dense retrieval, RRF, reranker, parameter tuning.
 
+## B1 — Alias / terminology normalization (approved 2026-10-20, in progress)
+
+Spec: PROJECT_CONTEXT §五 (normalization is search representation, never source evidence), §六 (product alias = entity resolution, centralized product_registry.json, documents reference product_id), §十三 (B1 row, every feature behind a config switch). Operator decisions 2026-10-20: term lists come from document wording, not from failing benchmark questions, and are measured on new held-out questions; the document's own product is added to its chunks' search representation in B1 behind its own switch; simplified Chinese is handled only as simplified spellings of listed terms (no full simplified/traditional conversion).
+
+1. `product_registry.json`: canonical product_id → aliases and model numbers (PJI57 ↔ OMJ1, PJI78 ↔ OMS1, PJI106 ↔ OMS2, plus full model strings in the PDFs). corpus.json entries reference `product_id`; aliases are not repeated per document. Third-party documents (reBot B601) get no product_id.
+2. `terminology.json`: groups of equivalent terms (Chinese, English, simplified spellings), each group citing the document wording it targets. Built from the documents and domain knowledge, frozen (committed) before the held-out questions are written. Not derived from failing benchmark questions.
+3. Mechanism: R1 tokenizer and chunk text unchanged. A listed term or alias found in a chunk or a query adds one concept token per occurrence (e.g. `#product:pji57`, `#term:torque`) to the BM25 token list on both sides. Additive only: no original token is removed or replaced.
+4. Three independent switches: `aliases` (product registry), `terms` (terminology), `doc_product` (every chunk of a document with a product_id gets that product's concept token once). Ablation configs: B0, each switch alone, all three. B0 output stays byte-identical.
+5. Held-out set `eval/holdout_b1.jsonl`, same schema as BV0, about 10 questions with realistic customer phrasing including 2–3 in simplified Chinese, written after item 2 is frozen by an agent that has not seen the term lists. It is validated like BV0 except category coverage, and remapped by `pipeline.py update`.
+6. Results: `eval/results/B1.json` (byte-identical across runs) with every config on BV0 and on the held-out set; an ablation table (Hit@1/3/6, MRR, CorrectProduct@1, Contamination@6, overall and per category) and per-question changes vs B0, regressions listed. Which switches to keep is an operator decision on these numbers. `pipeline.py update` runs it as a report-only step.
+7. Tests: concept tokens added on both sides and never replacing tokens; ASCII aliases match on token boundaries; registry/manifest validation (unknown product_id, alias claimed by two products); B0 config unchanged.
+
+Out of scope for B1: unit and hex notation (B2), boosts or penalties (B3), routing or metadata filtering (B4), Evidence QC / Gate, thresholds, CLI, full simplified/traditional conversion, dense retrieval, RRF, reranker, BM25 parameter tuning.
+
 ## Planned order (PROJECT_CONTEXT §十; details not yet approved)
 
 1. Benchmark V0 (in progress, see BV0).
 2. P1 document intake pipeline (PASSED 2026-10-20).
 3. B0 plain BM25 → baseline benchmark (PASSED 2026-10-20).
-4. B1 alias / terminology normalization; B2 identifier normalization; B3 exact technical scoring and conflict penalty; B4 routing / metadata filtering; B5 Evidence QC / Gate; then context selection. Each behind a config switch with an ablation run.
+4. B1 alias / terminology normalization (approved 2026-10-20, see B1); B2 identifier normalization; B3 exact technical scoring and conflict penalty; B4 routing / metadata filtering; B5 Evidence QC / Gate; then context selection. Each behind a config switch with an ablation run.
 5. Retrieval CLI with `--prompt` and `--trace`.
 6. Dense retrieval, RRF, reranker only after a quantified lexical baseline. No fake RRF with BM25 alone.

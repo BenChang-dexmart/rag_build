@@ -4,6 +4,7 @@
     "Ben"
   ],
   "_comment_approvers": "People who may sign `Approved: YYYY-MM-DD <name>` in a revision's CONVERSION_LOG.md (pipeline.py update checks the name). Agents never sign (operator 2026-10-20).",
+  "_comment_product_id": "Optional product_id on a revision: canonical id from product_registry.json (MILESTONES B1). Only Dexmart product documents have one; protocol and third-party documents do not.",
   "documents": [
     {
       "doc_id": "canopen",
@@ -73,6 +74,7 @@
     },
     {
       "doc_id": "pji106",
+      "product_id": "pji106",
       "version": "A0-20260507",
       "is_current": false,
       "enabled": true,
@@ -86,6 +88,7 @@
     },
     {
       "doc_id": "pji106",
+      "product_id": "pji106",
       "version": "A0-20260507-conv2",
       "is_current": false,
       "enabled": true,
@@ -99,6 +102,7 @@
     },
     {
       "doc_id": "pji106",
+      "product_id": "pji106",
       "version": "A0-20260507-p1",
       "is_current": true,
       "enabled": true,
@@ -110,6 +114,7 @@
     },
     {
       "doc_id": "pji57",
+      "product_id": "pji57",
       "version": "A0-20260507",
       "is_current": false,
       "enabled": true,
@@ -123,6 +128,7 @@
     },
     {
       "doc_id": "pji57",
+      "product_id": "pji57",
       "version": "A0-20260507-conv2",
       "is_current": false,
       "enabled": true,
@@ -136,6 +142,7 @@
     },
     {
       "doc_id": "pji57",
+      "product_id": "pji57",
       "version": "A0-20260507-p1",
       "is_current": true,
       "enabled": true,
@@ -147,6 +154,7 @@
     },
     {
       "doc_id": "pji78",
+      "product_id": "pji78",
       "version": "A0-20260507",
       "is_current": false,
       "enabled": true,
@@ -160,6 +168,7 @@
     },
     {
       "doc_id": "pji78",
+      "product_id": "pji78",
       "version": "A0-20260507-conv2",
       "is_current": false,
       "enabled": true,
@@ -173,6 +182,7 @@
     },
     {
       "doc_id": "pji78",
+      "product_id": "pji78",
       "version": "A0-20260507-p1",
       "is_current": true,
       "enabled": true,
