@@ -27,7 +27,8 @@ pytest test_rag.py            # ingestion 不變量
 
 純設定，ingest.py 不會改寫。`doc_id` 是邏輯文件，`(doc_id, version)` 是一個修訂；每個 `doc_id` 只能有一筆 `enabled && is_current`。
 `markdown` 可為路徑、路徑清單或 glob（相對於 corpus.json；支援 `~`）。
-`format`：`dexmart-can-sections`（`~/.claude/skills/dexmart-can/references/` 的章節檔，檔頭有頁碼）或 `docling`（`tech file/parsed/`）。
+`format`：`dexmart-can-sections`（章節檔，檔頭有頁碼；最初複製自 dexmart-can skill）或 `docling`。
+所有來源 markdown 都在 `sources/{doc_id}/{version}/`，進 git。canonical evidence 以原始 PDF 為準：轉檔錯誤以新 version 修正（舊版保留），每筆修正記在該目錄的 `CONVERSION_LOG.md`；PDF 本身的錯不改（MILESTONES 決定 20–21）。
 `repeated_headings`：頁首重複的標題，保留第一次出現，其餘刪除。
 
 manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑等）會直接中止，不產生不完整語料。
@@ -43,7 +44,8 @@ manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑�
 ## TODO
 
 - `damiao_usb-can.pdf` 尚未轉 markdown（manifest 中 `enabled: false`）。
-- `tech file/parsed/` 另有 CANopen／MIT 的 docling 版本，目前以 dexmart-can 章節檔為準，未納入。
+- `tech file/parsed/` 是原始 docling 輸出（另含未採用的 CANopen／MIT docling 版），ingest 不讀。
+- PDF 不進 git（`tech file/*.pdf` 已 gitignore）。
 - `.step` CAD 檔不進語料。
 
 ## Retrieval tokenizer（R1）
