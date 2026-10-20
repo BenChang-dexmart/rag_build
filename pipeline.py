@@ -144,7 +144,7 @@ def cmd_convert(a: argparse.Namespace) -> int:
 
 def stale_report(report: Path, files: list[Path]) -> bool:
     """The QC report names each Markdown file with its sha256; any mismatch means it predates the edits."""
-    listed = dict(re.findall(r"^## (.+?) \(PDF p\d+-\d+, sha256 ([0-9a-f]{16})\)$", report.read_text(encoding="utf-8"), re.M))
+    listed = dict(re.findall(r"^## (.+?) \(PDF p\d+-\d+, sha256 ([0-9a-f]{16})\)\s*$", report.read_text(encoding="utf-8"), re.M))
     return any(listed.get(f.name) != hashlib.sha256(f.read_bytes()).hexdigest()[:16] for f in files)
 
 
