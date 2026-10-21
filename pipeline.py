@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import collections
 import difflib
+import functools
 import hashlib
 import json
 import os
@@ -288,6 +289,13 @@ def align_pages(lines: list[str], raw_pages: dict[int, str], text_pages: dict[in
 MANUAL_SUFFIX = ".pages.manual.json"  # sidecar: hand-set pages for lines the two alignments disagree on (P1 decision 34)
 
 
+@functools.cache
+def poppler_version() -> str:
+    """pdftotext version; page maps record it because text extraction can change between poppler releases."""
+    out = subprocess.run(["pdftotext", "-v"], capture_output=True, text=True)
+    return (out.stderr or out.stdout).split("\n")[0].strip()
+
+
 def load_manual(md: Path) -> tuple[dict, str | None]:
     """{(normalized line, occurrence among identical lines): [lo, hi]} and the file's sha256 (None without one)."""
     side = md.with_name(md.name + MANUAL_SUFFIX)
@@ -326,7 +334,7 @@ def hand_set_problem(line: str, pages: tuple, docling: tuple, pdftotext: tuple, 
     """P1 decision 34 (amended 2026-10-21): a hand-set interval must lie within the union of the docling and
     pdftotext intervals, and the PDF text layer must hold the line on one of its pages."""
     lo, hi = pages
-    if not min(docling[0], pdftotext[0]) <= lo <= hi <= max(docling[1], pdftotext[1]):
+    if lo > hi or any(not (docling[0] <= p <= docling[1] or pdftotext[0] <= p <= pdftotext[1]) for p in range(lo, hi + 1)):
         return f"hand-set pages {list(pages)} outside docling {list(docling)} and pdftotext {list(pdftotext)}"
     k = qc.squash(line)
     if not k or not any(k in text.get(p, "") for p in range(lo, hi + 1)):
@@ -346,7 +354,7 @@ def build_pagemap(md: Path, raw_pages: dict, pdf: Path, pdf_sha: str, cache: dic
     inferred = [i + 1 for i, (a, b) in enumerate(ivs) if lines[i].strip() and a != b]
     runs = [[i + 1, a, b] for i, (a, b) in enumerate(ivs) if i == 0 or ivs[i - 1] != (a, b)]
     return {"markdown": md.name, "markdown_sha256": hashlib.sha256(md.read_bytes()).hexdigest(), "pdf_sha256": pdf_sha,
-            "manual_sha256": manual_sha, "n_lines": len(lines), "page_range": [lo, hi],
+            "manual_sha256": manual_sha, "poppler": poppler_version(), "n_lines": len(lines), "page_range": [lo, hi],
             "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)", "inferred_lines": inferred,
             "manual_lines": used, "unresolved_cross_check": unresolved, "runs": runs}
 
@@ -391,9 +399,13 @@ def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dic
         except ingest.PageMapError as e:
             problems.append(f"{rel}: {e}")
             continue
-        if "unresolved_cross_check" not in pm:
+        if "unresolved_cross_check" not in pm or any(not isinstance(m, list) for m in pm.get("manual_lines", [])):
             problems.append(f"{rel}: page map predates P1 decision 34; run "
                             f"`pipeline.py pages {f.parent.relative_to(ROOT).as_posix()}`")
+            continue
+        if pm.get("poppler") != poppler_version():
+            problems.append(f"{rel}: page map made with {pm.get('poppler')!r}, this machine has {poppler_version()!r}; run "
+                            f"`pipeline.py pages {f.parent.relative_to(ROOT).as_posix()}` and review the page-map diff")
             continue
         manual, manual_sha = load_manual(f)
         if pm.get("manual_sha256") != manual_sha:
@@ -404,7 +416,7 @@ def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dic
         if side_m.exists():  # P1 decision 34: every hand-set entry carries its PDF evidence
             problems += [f"{rel}: {side_m.name} entry {e.get('line')!r} has no evidence"
                          for e in json.loads(side_m.read_text(encoding="utf-8"))["lines"]
-                         if not str(e.get("evidence", "")).strip()]
+                         if not isinstance(e.get("evidence"), str) or not e["evidence"].strip()]
         for n, a, b, c, d in pm["unresolved_cross_check"]:
             problems.append(f"{rel}:{n}: docling gives [{a}, {b}], pdftotext [{c}, {d}]; set the page in "
                             f"{f.name + MANUAL_SUFFIX} (P1 decision 34)")

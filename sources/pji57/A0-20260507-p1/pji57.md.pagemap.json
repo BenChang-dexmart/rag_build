@@ -3,6 +3,7 @@
  "markdown_sha256": "23559f3cfa753db1e6bffad9ed51333cef40c1591227caae234a13b586ca2605",
  "pdf_sha256": "8194166c3de62a409fdf8d5e944381df38c9cd524a0101497f33c2f3fab2352a",
  "manual_sha256": "39257abe2da6865c782681793b8f57305f15ffd014f2d99477b511be449bec6d",
+ "poppler": "pdftotext version 26.01.0",
  "n_lines": 427,
  "page_range": [
   1,

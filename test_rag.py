@@ -636,6 +636,7 @@ def test_pagemap_hand_set_pages():
     text = {2: "header body", 3: "header other"}
     assert pipeline.hand_set_problem("header", (2, 2), (2, 2), (3, 3), text) is None  # either tool's page, if printed there
     assert "outside" in pipeline.hand_set_problem("header", (4, 4), (2, 2), (3, 3), text)
+    assert "outside" in pipeline.hand_set_problem("header", (3, 3), (2, 2), (4, 4), {3: "header"})  # gap between the two
     assert "does not have" in pipeline.hand_set_problem("body", (3, 3), (2, 2), (3, 3), text)
 
 
@@ -661,9 +662,14 @@ def test_pagemap_hand_set_pages_checked(tmp_path):
         assert any("hand-set pages [126, 126] outside" in p for p in problems())
         manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [128, 128]}]}), "utf-8")
         assert len(problems()) == 8 and any("has no evidence" in p for p in problems())
+        manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [128, 128], "evidence": None}]}), "utf-8")
+        assert any("has no evidence" in p for p in problems())
         manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [128, 128], "evidence": "p128"}]}), "utf-8")
         assert len(problems()) == 7
         manual.write_text(json.dumps({"lines": []}), "utf-8")  # changed after the map was made
         assert any("changed since the page map" in p for p in pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0])
+        pm = json.loads(side.read_text(encoding="utf-8"))
+        side.write_text(json.dumps({**pm, "poppler": "pdftotext version 0.0.0"}), "utf-8")  # made on another poppler
+        assert any("page map made with" in p for p in pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0])
     finally:
         pipeline.ROOT = root
