@@ -22,14 +22,14 @@ B0 失敗主因（`eval/results/B0-analysis.md`）：問句通用詞蓋過重點
 |---|---|---|---|
 | 1 | B1 收尾 | 操作員決定開關（建議 aliases + doc_product 開、terms 關）。 | MILESTONES 記錄決定；預設 config 寫死在 `retrieve.CONFIGS`。 |
 | 2 | **BV1 題庫擴充** | 由 agent 出題（操作員 2026-10-21 決定，MILESTONES P1 決定 35 (2)：不收真實客戶問題）；目標 ≥150 題。固定拆成 dev（開發用）與 held-out（只在階段結束跑一次）。含簡體、英文、錯字、混合語言、多產品比較、文件沒寫的問題。 | 每類 ≥10 題；held-out ≥40 題且實作者看不到內容；`pipeline.py update` 驗證通過。 |
-| 3 | **B4 routing / metadata filtering**（提前） | corpus.json 加 `doc_type`（product_spec / protocol / third_party）與 `audience`（external / internal）。查詢先做 entity resolution（product_registry）；高信心命中產品時，候選限制為該產品文件＋協定文件（canopen、mit 對所有產品適用）；外部客戶一律排除 third_party。沒有命中產品 → 不過濾。 | 單一產品題 Contamination@6 ≈ 0；cross_product 題（兩個產品）Hit 不降；無產品題 Hit 不降；trace 記錄過濾理由。 |
+| 3 | **B4 routing / metadata filtering**（提前） | corpus.json 加 `doc_type`（product_spec / protocol / third_party）與 `audience`（external / internal）。查詢先做 entity resolution（product_registry）；高信心命中產品時，候選限制為該產品文件＋協定文件（canopen、mit 對所有產品適用）；外部客戶一律排除 third_party。沒有命中產品 → 不過濾。 | 單一產品題 Contamination@6 ≈ 0；cross_product 題（兩個產品）Hit 不降；無產品題 Hit 不降；trace 記錄過濾理由。產品過濾同時是型號防混淆的一環，與第 9 步的搜尋層前綴搭配，各自做 ablation（P1 決定 38 (d)）。 |
 | 4 | **CLI `--prompt` / `--trace`** | `python3 cli.py "問題"`：表格列 top-k；`--prompt` 組成完整 prompt（規則＋證據＋問題），手動貼到 Claude 試；`--trace` 印每一階段的中間結果。 | 操作員用 20 題真實問題手動試，記錄回答品質（對／錯／該拒答）；結果存 `eval/results/e2e-YYYY-MM-DD.md`。 |
 | 5 | B3 exact technical scoring | 識別碼（`3014h`、`07-23`、`0x706`、型號）完整命中加分；段落提到別的產品而查詢沒提 → 扣分（conflict penalty）。 | technical_identifier Hit@1 提升；dev 與 held-out 都無退步。 |
 | 6 | B2 identifier / unit normalization | `Nm`／`N.m`／`N·m`、`3014h`／`0x3014`、`μ`／`u`、參數號寫法。只在搜尋層，不改原文。 | 對應題目進步；其他題無變化。 |
 | 7 | 查詢側通用詞處理（G） | 從語料統計（文件頻率）產生停用 bigram 清單，不是從失敗題挑。 | ablation 證明有效；held-out 無退步。 |
 | 8 | **B5 Evidence QC / Gate** | PASS / CLARIFY / ABSTAIN / ESCALATE。輸入：top score、margin、產品是否對上、errata 命中、third_party 命中、題目是否指名多產品。errata registry 由工程確認後才生效。 | 門檻只從 dev 分數分布推導；在 held-out 上 ambiguous → CLARIFY、unsupported → ABSTAIN、errata → ESCALATE 各 ≥90%。 |
-| 9 | Dense / hybrid 試驗 | 本機小型 embedding（如 bge-m3，CPU）或付費 API（需操作員解除限制）；與 B4+B3 lexical 比較；兩條真實 lane 才做 RRF。 | 單獨 dense、hybrid 各有 ablation 數字；L／V 類題目改善；資料不出公司（本機）或經操作員核准（API）。 |
-| 10 | 生成端 | provider 可換；prompt 規則：只依證據回答、不推算規格、引用 chunk_id、證據不足就說不確定；答案層 benchmark（人工標 50 題正確答案後才用 LLM-judge）。 | 答案正確率、拒答正確率可量測。 |
+| 9 | Dense / hybrid 試驗 | 本機小型 embedding（如 bge-m3，CPU）或付費 API（需操作員解除限制）；與 B4+B3 lexical 比較；兩條真實 lane 才做 RRF。候選：搜尋層前綴（文件標題＋型號＋章節路徑，程式加、不用 LLM，只進搜尋表示、不改原文；MILESTONES P1 決定 38 (d)）在此階段做 ablation。 | 單獨 dense、hybrid 各有 ablation 數字；L／V 類題目改善；資料不出公司（本機）或經操作員核准（API）。 |
+| 10 | 生成端 | provider 可換；prompt 規則：只依證據回答、不推算規格、引用 chunk_id、證據不足就說不確定；答案層 benchmark（人工標 50 題正確答案後才用 LLM-judge）。候選：引用檢查（引用的 ID 必須在本次檢索結果內，否則擋下；P1 決定 38 (b)）；檢索全部完成後才試 contextual summaries（只進搜尋層、不當證據；決定 38 (c)）。 | 答案正確率、拒答正確率可量測。 |
 | 11 | 上線營運 | 記錄真實查詢與結果；未命中／拒答的題目回流 BV 題庫；每次新文件跑 `update` 自動跑分；每季換一批 held-out。 | 有回流流程與責任人。 |
 | 12 | 圖片描述 | 整個 RAG 跑通後，用多模態模型為每張圖片（PJI 尺寸圖、接線圖、CANopen／MIT 圖）寫描述並進向量庫（操作員 2026-10-21，MILESTONES P1 決定 37）。描述只進搜尋層還是可當規格證據，到時再決定。 | 圖片內容題的 ablation。 |
 
@@ -63,6 +63,7 @@ B0 失敗主因（`eval/results/B0-analysis.md`）：問句通用詞蓋過重點
 15. 長表格被長度正規化稀釋（N）：不手調 `b`；若要處理，用「表格逐列切塊」做 ablation。
 16. 簡繁全文轉換：先只收清單內簡體寫法；題庫有足夠簡體題再評估完整轉換表。
 17. 英文提問：題庫目前無純英文題；BV1 補。
+18. Gemini 管線規格審查（操作員 2026-10-21，MILESTONES P1 決定 38）：parent/child chunk（歸 indexing step 5 切塊）列為候選；**不採用**：跨文件 chunk 去重（與 M1 項 9 衝突：不同文件的相同文字視為不同證據；以文字 hash 做 embedding cache 可以）、semantic cache（不同產品的相近問題會互相拿到答案）、LLM 查詢改寫／分解（檢索完成前不做）、SQL／API 路由（沒有這類來源）、語料 PII 遮罩（規格書無個資；客服對話記錄屬營運階段）。
 
 ## 3. 每個階段固定流程
 
