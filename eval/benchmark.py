@@ -29,7 +29,9 @@ CATEGORIES = {
     "cross_product_disambiguation", "ambiguous", "unsupported", "third_party_contamination", "known_errata",
     "escalation",
 }
-REQUIRED_CATEGORIES = CATEGORIES  # §十一 list + escalation (operator decision 2026-10-20)
+# §十一 list + escalation (operator 2026-10-20). third_party_contamination is optional since the corpus has no
+# third-party document (reBot removed, operator 2026-10-21); BV1 adds questions if one is added again.
+REQUIRED_CATEGORIES = CATEGORIES - {"third_party_contamination"}
 ANSWERABILITY = {"answerable", "ambiguous", "unanswerable"}
 GATES = {"PASS", "CLARIFY", "ABSTAIN", "ESCALATE"}
 FIELDS = {"id", "question", "category", "answerability", "entities", "relevant", "relevant_chunk_ids",

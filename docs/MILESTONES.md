@@ -87,7 +87,11 @@ P1 follow-up decisions, raw data (2026-10-21, operator audit of indexing step 1 
 16. Confidential use (operator approved 2026-10-21): the PJI57 / PJI78 / PJI106 specs are marked 「本文件內容涉及機密資訊，僅供收件方內部使用」. They may be used to answer customer questions; the files are never given to customers (operator: 「不會傳出去給他們檔案但可以透過檔案回答對應的問題」).
 17. Clean-up: legacy `tech file/parsed/` removed (history keeps it); `tech file/PJI57-T5R10N-DE-NB-EC-A0_20260507 (1).pdf` renamed to `…_20260507.pdf` (same sha256 `8194166c…`). Signed revision records (CONVERSION_LOG, QC_REPORT, `raw/`) keep the old name as history and are not edited.
 18. Known gap (operator 2026-10-21: 「記為已知缺口，之後補」): the CANopen manual names drives without a spec in the corpus (DEV, M0X, BVP, OMSX). Questions about them can only be answered from the CANopen manual; their specs go through `convert` when the operator provides the PDFs.
-19. Registry values (operator 2026-10-21, written into corpus.json by claude_2 at the operator's instruction): owner 「Dexmart 工程部」 for all six documents; CANopen and MIT classification `internal` (no marking in the PDF); PJI specs `confidential`; reBot `third_party`, `internal` audience and classification.
+19. Registry values (operator 2026-10-21, written into corpus.json by claude_2 at the operator's instruction): owner 「Dexmart 工程部」 for all six documents; CANopen and MIT classification `internal` (no marking in the PDF); PJI specs `confidential`; reBot `third_party`, `internal` audience and classification (reBot removed by item 20).
+20. reBot removed (operator 2026-10-21: 「rebot也不是我們公司的產品」, 「從語料移除」): both `rebot-b601` corpus.json entries, the working copy `tech file/reBot_B601-DM_規格與架構分析.pdf` and `sources/rebot-b601/` deleted (git history and `/data/Dexmart/tech file/` keep them); BV0 questions bv0-042, bv0-043, bv0-044 deleted (55 questions). `doc_type` value `third_party` stays allowed for a future third-party document. B0/B1 re-run on the new corpus and question set.
+21. Field names (operator 2026-10-21): the implemented names are canonical. PROJECT_CONTEXT §六 `source_class` maps to `doc_type`, `visibility` to `audience`; `classification` is the document's own sensitivity.
+22. `source_pdf` must be a relative path inside `rag/` (operator 2026-10-21); `update` refuses an absolute path or one leaving `rag/`.
+23. Open, operator to-do (2026-10-21): no off-site backup yet (both PDF copies on one disk). `/data/Dexmart/tech file/` is left as it is (operator: 「不動，保持原樣」), including the old PJI57 file name, `damiao_usb-can.pdf` and `parsed/`.
 
 ## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
@@ -109,9 +113,9 @@ Known and deliberately deferred (decision 2026-10-20): `Nm` / `N.m` / `N·m`, `�
 Spec: PROJECT_CONTEXT §十一 (schema, categories, must-include cases) and the basic metrics of §十二 (Hit@1, Hit@3, Hit@6, MRR; for ambiguous / unsupported queries record top score, score margin, retrieved documents; no threshold invented).
 
 1. Questions include realistic customer phrasing, not only document wording.
-2. Categories at least: exact_spec, technical_identifier, protocol_howto, alias, natural_language_paraphrase, cross_product_disambiguation, ambiguous, unsupported, third_party_contamination, known_errata.
+2. Categories at least: exact_spec, technical_identifier, protocol_howto, alias, natural_language_paraphrase, cross_product_disambiguation, ambiguous, unsupported, third_party_contamination, known_errata. (Amended 2026-10-21, operator: third_party_contamination is optional while the corpus has no third-party document; P1 decision 20.)
 3. Schema at least: id, question, category, answerability (answerable | ambiguous | unanswerable), entities, relevant doc_id, relevant section_index, relevant chunk_ids, forbidden_products, expected_gate (PASS | CLARIFY | ABSTAIN | ESCALATE).
-4. Must include: 「額定轉矩多少？」 → CLARIFY; a PJI57 query where retrieving PJI78 is contamination; a reBot / DM bait that an external Dexmart answer must not use; a no-test-data / no-certification question that must not be answered just because top-K is non-empty.
+4. Must include: 「額定轉矩多少？」 → CLARIFY; a PJI57 query where retrieving PJI78 is contamination; a reBot / DM bait that an external Dexmart answer must not use (dropped 2026-10-21 with the reBot document, P1 decision 20); a no-test-data / no-certification question that must not be answered just because top-K is non-empty.
 5. Ground truth uses stable identities (doc_id + section_index, optionally chunk_id), never section_title.
 
 Decision (2026-10-20, operator):

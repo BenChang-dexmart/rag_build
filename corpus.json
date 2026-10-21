@@ -317,40 +317,6 @@
       "audience": "external",
       "doc_type": "product_spec",
       "pdf_sha256": "acff8fd708966c8e3c7254420218f7c62523d79167ace9dee4f143321c41a86f"
-    },
-    {
-      "doc_id": "rebot-b601",
-      "version": "20260915",
-      "is_current": false,
-      "enabled": true,
-      "title": "reBot Arm B601-DM 規格與架構分析",
-      "source_pdf": "tech file/reBot_B601-DM_規格與架構分析.pdf",
-      "format": "docling",
-      "markdown": "sources/rebot-b601/20260915/reBot_B601-DM_規格與架構分析.md",
-      "repeated_headings": [],
-      "owner": "Dexmart 工程部",
-      "origin": "第三方產品（reBot Arm B601-DM）分析，同事黃品岳整理，2026-09-11",
-      "classification": "internal",
-      "audience": "internal",
-      "doc_type": "third_party",
-      "pdf_sha256": "019e35e0489d199c79920f00949da633cb13610e3bacd5b276dfdbb21daf9cbd"
-    },
-    {
-      "doc_id": "rebot-b601",
-      "version": "20260915-p1",
-      "is_current": true,
-      "enabled": true,
-      "title": "reBot Arm B601-DM 規格與架構分析",
-      "source_pdf": "tech file/reBot_B601-DM_規格與架構分析.pdf",
-      "format": "docling",
-      "markdown": "sources/rebot-b601/20260915-p1/rebot-b601.md",
-      "repeated_headings": [],
-      "owner": "Dexmart 工程部",
-      "origin": "第三方產品（reBot Arm B601-DM）分析，同事黃品岳整理，2026-09-11",
-      "classification": "internal",
-      "audience": "internal",
-      "doc_type": "third_party",
-      "pdf_sha256": "019e35e0489d199c79920f00949da633cb13610e3bacd5b276dfdbb21daf9cbd"
     }
   ]
 }

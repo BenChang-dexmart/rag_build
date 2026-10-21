@@ -28,6 +28,8 @@ Switches: `aliases` (product_registry.json), `terms` (terminology.json, 50 group
 
 Re-based 2026-10-21 on canopen -p2 / pji106 -p2: BV0 B1-aliases+doc_product MRR 0.566 → 0.565, B1 (all) MRR 0.639 → 0.638 and Contamination@6 0.161 → 0.167, B0 CorrectProduct@1 0.269 → 0.308 (bv0-054 near-tie, see B0-analysis). Hit@k unchanged for every config; held-out unchanged. Conclusions and the kept switches are unaffected. Current numbers: `eval/results/B1.json`.
 
+Re-based 2026-10-21 after reBot removal (MILESTONES P1 decision 20; BV0 55 questions): BV0 B1-aliases+doc_product Hit@1 0.489, Hit@6 0.766, MRR 0.565 → 0.566, CorrectProduct@1 0.769 → 0.808, Contamination@6 0.121 → 0.103 (bv0-003 rank 6 → 5; bv0-048 contamination 0 → 0.17). Held-out aliases+doc_product Hit@6 0.500 → 0.583 (ho1-004 not found → rank 2; reBot no longer outranks it), Contamination@6 0.042 → 0.062 (ho1-004: a PJI chunk of another product now fills a slot reBot held). The third_party_contamination row below is history. The kept switches are unaffected: terms still regress on the held-out set (Hit@1 0.167 → 0.083). Current numbers: `eval/results/B1.json`.
+
 12 questions is small: one question moves Hit@1 by 0.083. Read it as direction, not as a precise number.
 
 ## Per category

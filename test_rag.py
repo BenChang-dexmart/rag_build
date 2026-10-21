@@ -436,6 +436,9 @@ def test_source_registry_checked(tmp_path):
     (tmp_path / "a.pdf").write_bytes(b"other bytes")  # PDF replaced after registration
     assert pipeline.registry_problems(e, tmp_path) == ["source_pdf sha256 differs from pdf_sha256: a.pdf"]
     assert pipeline.registry_problems({**e, "source_pdf": "gone.pdf"}, tmp_path) == ["source_pdf not found: gone.pdf"]
+    outside = [p for p in pipeline.registry_problems({**e, "source_pdf": str(tmp_path / "a.pdf")}, tmp_path)]
+    assert outside and outside[0].startswith("source_pdf must be a path inside")  # absolute path refused
+    assert pipeline.registry_problems({**e, "source_pdf": "../a.pdf"}, tmp_path / "sub")[0].startswith("source_pdf must be")
 
 
 def test_only_listed_people_approve(tmp_path):
@@ -537,7 +540,7 @@ def test_b1_ascii_aliases_match_on_token_boundaries():
 def test_b1_doc_product_tags_chunks_once():
     a = retrieve.Analyzer(("doc_product",))
     assert a.chunk({"doc_id": "pji78", "text": "Overvoltage"}).count("#product:pji78") == 1
-    assert not [t for t in a.chunk({"doc_id": "rebot-b601", "text": "motor"}) if t.startswith("#")]
+    assert not [t for t in a.chunk({"doc_id": "no-product-doc", "text": "motor"}) if t.startswith("#")]
 
 
 def test_b1_list_validation(tmp_path, monkeypatch):

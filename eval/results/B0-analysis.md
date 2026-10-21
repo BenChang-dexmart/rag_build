@@ -9,6 +9,8 @@ Overall (first run): Hit@1 0.277, Hit@3 0.468, Hit@6 0.617, MRR 0.404, CorrectPr
 
 **Re-based 2026-10-21 on canopen -p2 / pji106 -p2 (operator-signed conversion fixes):** Hit@1 0.319, Hit@3 0.489, Hit@6 0.638, MRR 0.435, CorrectProduct@1 0.308, Contamination@6 0.138. Two questions moved: bv0-019 rank 5 → 6 (the SDO frame tables now repeat `600h + Node-ID` / `0` / `8` in every row, so those chunks are longer and their weight per term drops); bv0-054 top 1 changes from canopen s084 to pji106 s000 at nearly equal score (5.07 vs 5.05), which flips CorrectProduct@1 for that question. Every other question keeps its rank; scores move by less than 0.4.
 
+**Re-based 2026-10-21 after reBot removal (MILESTONES P1 decision 20; 55 questions, bv0-042/043/044 deleted, 364 chunks):** Hit@1 0.340, Hit@3 0.489, Hit@6 0.660, MRR 0.450, CorrectProduct@1 0.346, Contamination@6 0.135. The answerable set is unchanged (the deleted questions were unanswerable), so the moves come from reBot chunks leaving the ranking and the IDF change: bv0-003 not found → rank 6, bv0-031 rank 5 → 4, bv0-050 rank 2 → 1. Cross-product contamination becomes visible where reBot used to fill top-6 slots: bv0-048 0 → 0.33, bv0-051 0 → 0.17. Cause R (third-party matches) no longer applies to the current corpus; the rows for bv0-042/043/044 below are history.
+
 Method: for each question, compare the query's R1 tokens with the relevant chunk's tokens (hit, miss, IDF, tf, chunk length vs avgdl 121) and read the chunks that outrank it. Diagnostic scripts are in the session scratchpad (not committed).
 
 ## Cause codes

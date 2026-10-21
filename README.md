@@ -91,7 +91,7 @@ python3 eval/benchmark.py --fill       # ingestion 改變後重算 relevant_chun
 python3 retrieve.py --bench   # 跑 benchmark，寫 eval/results/B0.json（兩次執行逐位元組相同）
 ```
 
-`retrieve.py`：只索引 chunk `text`，R1 tokenizer，BM25 k1=1.2、b=0.75（固定值，不依 benchmark 調整），IDF `ln(1+(N−n+0.5)/(n+0.5))`，同分依 `chunk_id` 排序，取前 6。沒有正規化、加權、過濾；reBot 也在搜尋範圍內，以量測污染。`pipeline.py update` 最後一步會自動跑分並印出，低分不會讓 update 失敗。
+`retrieve.py`：只索引 chunk `text`，R1 tokenizer，BM25 k1=1.2、b=0.75（固定值，不依 benchmark 調整），IDF `ln(1+(N−n+0.5)/(n+0.5))`，同分依 `chunk_id` 排序，取前 6。沒有正規化、加權、過濾。（reBot 原本在搜尋範圍內以量測污染，2026-10-21 已從語料移除。）`pipeline.py update` 最後一步會自動跑分並印出，低分不會讓 update 失敗。
 
 失敗分析：`eval/results/B0-analysis.md`（每題原因代碼，只分析不修）。
 

@@ -180,7 +180,9 @@ def registry_problems(e: dict, base: Path) -> list[str]:
     if sha not in ("", TODO) and not re.fullmatch(r"[0-9a-f]{64}", sha):
         out.append("pdf_sha256 is not 64 lowercase hex digits")
     pdf = ingest.resolve(base, e["source_pdf"]) if e.get("source_pdf") else None
-    if not pdf or not pdf.is_file():
+    if pdf and (Path(e["source_pdf"]).expanduser().is_absolute() or not pdf.resolve().is_relative_to(base.resolve())):
+        out.append(f"source_pdf must be a path inside {base.name}/ relative to corpus.json: {e['source_pdf']}")
+    elif not pdf or not pdf.is_file():
         out.append(f"source_pdf not found: {e.get('source_pdf')}")
     elif re.fullmatch(r"[0-9a-f]{64}", sha) and hashlib.sha256(pdf.read_bytes()).hexdigest() != sha:
         out.append(f"source_pdf sha256 differs from pdf_sha256: {e['source_pdf']}")

@@ -373,6 +373,8 @@ Document 只 reference canonical product_id，
 
 reBot B601 文件是第三方 DM 馬達分析資料。
 
+（2026-10-21 操作員：reBot 不是公司產品，已從語料移除，見 MILESTONES P1 決定 20。以下保留為第三方文件的處理原則。欄位名稱以實作為準：source_class 對應 `doc_type`，visibility 對應 `audience`，見決定 21。）
+
 它不能因為包含馬達規格，就被拿來回答 Dexmart 官方產品規格問題。
 
 未來 metadata target：
