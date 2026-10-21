@@ -695,3 +695,5 @@ def test_structure_bound_to_raw(tmp_path, monkeypatch):
     assert "not from the registered PDF" in pipeline.structure_problems(raw.parent, "q")[0]
     md.write_text("# b\n", encoding="utf-8")
     assert "was not made with" in pipeline.structure_problems(raw.parent, "p")[0]
+    st.write_text("{not json", "utf-8")  # e.g. a truncated copy
+    assert "is not valid JSON" in pipeline.structure_problems(raw.parent, "p")[0]

@@ -492,7 +492,10 @@ def structure_problems(rev_dir: Path, pdf_sha: str) -> list[str]:
     st, mds = sorted(raw.glob("*.structure.json")), sorted(raw.glob("*.md"))
     if len(st) != 1 or len(mds) != 1:
         return [f"{rel}: expected one *.structure.json and one docling *.md, found {len(st)} and {len(mds)}"]
-    data = json.loads(st[0].read_text(encoding="utf-8"))
+    try:
+        data = json.loads(st[0].read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        return [f"{rel}: {st[0].name} is not valid JSON ({e})"]
     out = []
     if data.get("markdown_sha256") != hashlib.sha256(mds[0].read_bytes()).hexdigest():
         out.append(f"{rel}: {st[0].name} was not made with {mds[0].name}")
