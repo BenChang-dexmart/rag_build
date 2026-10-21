@@ -172,7 +172,8 @@ def stale_report(report: Path, files: list[Path]) -> bool:
     return any(listed.get(f.name) != hashlib.sha256(f.read_bytes()).hexdigest()[:16] for f in files)
 
 
-MIN_ANCHOR = 4  # squashed chars: shorter unpaired lines (cell values) are never pinned by search
+MIN_ANCHOR = 4  # squashed chars: a shorter line never pairs by containment
+MIN_SIMILAR = 0.5  # minimum similarity for a pair
 MIN_CHECK = 8  # squashed chars: shorter lines are not verified against the text layer (P1 decision 26)
 
 
@@ -191,55 +192,77 @@ def text_layer(pdf: Path, lo: int, hi: int, cache: dict) -> dict[int, str]:
     return {p: pages[p] for p in range(lo, hi + 1)}
 
 
+def _cells(line: str) -> frozenset[str]:
+    return frozenset(c for c in (qc.squash(x) for x in line.strip().strip("|").split("|")) if c)
+
+
+def _similar(k: str, cells: frozenset, rk: str, rcells: frozenset) -> tuple[float, bool]:
+    """(similarity, may share the docling line). 1 for the same squashed text. Table rows: share of the
+    characters of each row's cells found in the other row (merged-cell fill, joined columns), one-to-one.
+    Other lines: 0.8 when one contains the other (docling joined a heading and its paragraph), shareable."""
+    if k == rk:
+        return 1.0, False
+    if len(cells) > 1 and len(rcells) > 1:
+        hit = sum(len(c) for c in cells if c in rk) + sum(len(c) for c in rcells if c in k)
+        return hit / (sum(map(len, cells)) + sum(map(len, rcells))), False
+    short, long_ = sorted((k, rk), key=len)
+    return (0.8, True) if len(short) >= MIN_ANCHOR and short in long_ else (0.0, False)
+
+
 def align_pages(lines: list[str], raw_pages: dict[int, str], text_pages: dict[int, str],
                 lo: int, hi: int) -> tuple[list[tuple[int, int]], list[int]]:
     """Page interval per line (P1 decision 25). The corrected Markdown was edited from the docling output,
-    which is page text in page order, so a line diff (difflib, on squashed text, blank lines ignored) pairs
-    each unchanged line with its docling line and page: (p, p). Repeated text is resolved by position, not search.
-    An unpaired line whose text occurs in the docling text of exactly one page between its paired
-    neighbours is pinned to that page. Any other line without a pair (hand transcription, merged-cell
-    fill, repaired text, blank) gets (min, max) of the nearest located lines before and after (file range ends when there is none).
+    which is page text in page order. Lines are aligned to the docling lines in order (dynamic programming,
+    maximum total similarity >= MIN_SIMILAR per pair, docling index never decreasing; one-to-one, except that
+    several non-table lines may share one docling line that contains them), so repeated text and duplicated tables are resolved by position.
+    A paired line takes its docling page, (p, p). A line without a pair (hand transcription, repaired text,
+    blank) gets (min, max) of the nearest paired lines before and after (file range ends when there is none).
     Then the PDF text layer widens: a line (>= MIN_CHECK chars) absent from the text layer of every page
-    in its interval but present within one page of it gets the interval extended to those pages
-    (content moved across a page break when a split table was merged).
+    in its interval but present within one page of it gets the interval extended to those pages.
     Returns (intervals, 1-based numbers of non-blank lines left with a multi-page interval)."""
-    raw = [(qc.squash(l), p) for p in range(lo, hi + 1) for l in raw_pages.get(p, "").split("\n") if qc.squash(l)]
+    raw = [(l, p) for p in range(lo, hi + 1) for l in raw_pages.get(p, "").split("\n") if qc.squash(l)]
+    rk = [qc.squash(l) for l, _ in raw]
+    rc = [_cells(l) for l, _ in raw]
     keys = [qc.squash(l) for l in lines]
     idx = [i for i, k in enumerate(keys) if k]
-    sm = difflib.SequenceMatcher(None, [keys[i] for i in idx], [k for k, _ in raw], autojunk=False)
-    page = {}
-    for a, b, n in sm.get_matching_blocks():
-        for t in range(n):
-            page[idx[a + t]] = raw[b + t][1]
-
-    def bounds() -> tuple[list[int], list[int]]:
-        prev, nxt = [lo] * len(lines), [hi] * len(lines)
-        for i in range(1, len(lines)):
-            prev[i] = page.get(i - 1, prev[i - 1])
-        for i in range(len(lines) - 2, -1, -1):
-            nxt[i] = page.get(i + 1, nxt[i + 1])
-        return prev, nxt
-
-    # An unpaired line found in the docling text of exactly one page between its paired neighbours
-    # (docling joined a heading and its paragraph into one line) is pinned to that page.
-    prev, nxt = bounds()
-    pages_text = {p: qc.squash(raw_pages.get(p, "")) for p in range(lo, hi + 1)}
-    for i, k in enumerate(keys):
-        if i not in page and len(k) >= MIN_ANCHOR:
-            a, b = min(prev[i], nxt[i]), max(prev[i], nxt[i])
-            hits = [p for p in range(a, b + 1) if k in pages_text[p]]
-            if len(hits) == 1:
-                page[i] = hits[0]
-    prev, nxt = bounds()
+    m = len(raw)
+    best = [0.0] * m  # best total so far with the last pair at docling index <= j
+    arg: list[list[int]] = []  # per Markdown line and state j: docling index paired, -1 = unpaired
+    for i in idx:
+        cells = _cells(lines[i])
+        new, a = [0.0] * m, [-1] * m
+        run_v, run_j = -1.0, -1
+        for j in range(m):
+            sim, share = _similar(keys[i], cells, rk[j], rc[j])
+            base = best[j] if share else (best[j - 1] if j else 0.0)  # one-to-one unless shareable
+            if sim >= MIN_SIMILAR and base + sim > run_v:
+                run_v, run_j = base + sim, j
+            if run_v > best[j]:
+                new[j], a[j] = run_v, run_j
+            else:
+                new[j] = best[j]
+        arg.append(a)
+        best = new
+    page: dict[int, int] = {}
+    j = m - 1
+    for t in range(len(idx) - 1, -1, -1):
+        if j >= 0 and arg[t][j] >= 0:
+            jj = arg[t][j]
+            page[idx[t]] = raw[jj][1]
+            j = jj if _similar(keys[idx[t]], _cells(lines[idx[t]]), rk[jj], rc[jj])[1] else jj - 1
+    prev, nxt = [lo] * len(lines), [hi] * len(lines)
+    for i in range(1, len(lines)):
+        prev[i] = page.get(i - 1, prev[i - 1])
+    for i in range(len(lines) - 2, -1, -1):
+        nxt[i] = page.get(i + 1, nxt[i + 1])
     out, inferred = [], []
     for i, line in enumerate(lines):
         a, b = (page[i], page[i]) if i in page else (min(prev[i], nxt[i]), max(prev[i], nxt[i]))
         if len(keys[i]) >= MIN_CHECK and not any(keys[i] in text_pages[p] for p in range(a, b + 1)):
             near = [p for p in (a - 1, b + 1) if p in text_pages and keys[i] in text_pages[p]]
             a, b = min([a] + near), max([b] + near)
-        iv = (a, b)
-        out.append(iv)
-        if line.strip() and iv[0] != iv[1]:
+        out.append((a, b))
+        if line.strip() and a != b:
             inferred.append(i + 1)
     return out, inferred
 

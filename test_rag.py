@@ -227,6 +227,19 @@ def test_corpus_section_identity_and_page_granularity(corpus):
     assert all(c["pages"][1] <= 6 for c in chunks if c["doc_id"].startswith("pji"))
 
 
+def test_pagemap_duplicate_tables_and_merged_cells():
+    import pipeline
+    row = "| {i} | RPDO1 Mapping | {s} | Read/Write | unsigned32 | 00000000h |"
+    raw_row = "| | | {s} | Read/Write | unsigned32 00000000h | |"  # docling: merged cells blank, columns joined
+    t1 = [row.format(i="1600h", s=f"0{k}h") for k in range(1, 5)]
+    raw = {1: "Mapping = 0\n" + "\n".join(raw_row.format(s=f"0{k}h") for k in (1, 2)),
+           2: "\n".join(raw_row.format(s=f"0{k}h") for k in (3, 4)) + "\nMapping = 1",
+           3: "\n".join(raw_row.format(s=f"0{k}h") for k in range(1, 5))}
+    lines = ["Mapping = 0"] + t1 + ["Mapping = 1"] + t1  # the same table twice, as in CANopen 14.2.2
+    ivs, _ = pipeline.align_pages(lines, raw, {p: "" for p in raw}, 1, 3)
+    assert [iv[0] for iv in ivs] == [1, 1, 1, 2, 2, 2, 3, 3, 3, 3]  # each copy on its own pages, one row per row
+
+
 def test_pagemap_intervals_and_chunk_pages(tmp_path):
     import pipeline
     raw = {1: "Intro one\n\nSpec table", 2: "| a | b |\n|---|---|\n| r1 | x |\n| r2 | y |", 3: "Closing words here"}

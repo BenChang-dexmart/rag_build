@@ -289,24 +289,22 @@ dexmart-can：
 file-header-derived title 可以放 metadata，
 但不可 synthetic inject 到 canonical evidence。
 
-Page precision：
+Page precision（2026-10-21 操作員指示改寫，見 MILESTONES P1 決定 24–32）：
 
-CANopen:
-page_granularity = "chapter_range"
+所有現行文件：
+page_granularity = "page"
 
-原因：
-目前 pages 對應整個 § chapter，
-不是精確 subsection page range。
+每份 Markdown 旁有頁碼對照檔 `<檔名>.pagemap.json`，
+記每一行在 PDF 的頁碼範圍 [lo, hi]，綁定 Markdown 的 sha256。
+由 docling 逐頁輸出依順序對齊產生，以 pdftotext 文字層驗證。
+chunk 的 pages = 該段實際涵蓋的頁。
 
-MIT:
-page_granularity = "document_range"
+確定不了單一頁的行（手抄、修正補字）給頁碼範圍，不猜單頁。
+圖片頁（例如 PJI 第 1 頁規格表、TwinCAT 截圖頁）沒有文字層，
+頁碼只來自 docling，程式無法獨立驗證（操作員已接受）。
 
-目前只知道整份 p.1–11。
-
-PJI / reBot:
-page_granularity = "unknown"
-
-（2026-10-21 reBot 已移除，見 MILESTONES P1 決定 20。）
+舊值 chapter_range / document_range / unknown
+只用於沒有頁碼對照檔的檔案，`pipeline.py update` 不接受。
 
 不要製造假精準 citation。
 
