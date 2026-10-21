@@ -1,0 +1,11 @@
+{
+  "doc_id": "canopen",
+  "version": "v8-20260115-p4",
+  "is_current": true,
+  "enabled": true,
+  "title": "DEXMART CANopen 說明 Rev 8",
+  "source_pdf": "tech file/DEXMART CANopen 說明-v8-20260115.pdf",
+  "format": "dexmart-can-sections",
+  "markdown": "sources/canopen/v8-20260115-p4/[0-9]*.md",
+  "repeated_headings": []
+}

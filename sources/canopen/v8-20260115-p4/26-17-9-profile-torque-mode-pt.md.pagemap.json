@@ -1,0 +1,49 @@
+{
+ "markdown": "26-17-9-profile-torque-mode-pt.md",
+ "markdown_sha256": "11e28a80173a32d09bcf1d0376652ad5a191c814aaee61956ce502c96036baee",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 79,
+ "page_range": [
+  142,
+  144
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  33,
+  35,
+  37,
+  58
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   142,
+   142
+  ],
+  [
+   32,
+   142,
+   143
+  ],
+  [
+   39,
+   143,
+   143
+  ],
+  [
+   57,
+   143,
+   144
+  ],
+  [
+   60,
+   144,
+   144
+  ]
+ ]
+}

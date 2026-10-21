@@ -1,0 +1,77 @@
+{
+ "_comment": "Hand-set pages for lines where the docling and pdftotext alignments disagree (MILESTONES P1 decision 34). The line must be on that page of the PDF text layer and within the union of the two alignments' intervals; update checks it.",
+ "lines": [
+  {
+   "line": "Start Position Case1：",
+   "occurrence": 1,
+   "pages": [
+    128,
+    128
+   ],
+   "evidence": "md line 97: Line sits inside the Method 4 block (md lines 96-104, 'Method 4 動作流程：' is line 96). pdftotext: Method 4 block is printed on PDF page 128 (page 127 holds only the Method 3 block, which is the single joined md line 92); docling [127,127] is wrong."
+  },
+  {
+   "line": "1. 若 Home Switch = Off → 往右移動",
+   "occurrence": 1,
+   "pages": [
+    128,
+    128
+   ],
+   "evidence": "md line 98: Line sits inside the Method 4 block (md lines 96-104, 'Method 4 動作流程：' is line 96). pdftotext: Method 4 block is printed on PDF page 128 (page 127 holds only the Method 3 block, which is the single joined md line 92); docling [127,127] is wrong."
+  },
+  {
+   "line": "Start Position Case2：",
+   "occurrence": 1,
+   "pages": [
+    128,
+    128
+   ],
+   "evidence": "md line 100: Line sits inside the Method 4 block (md lines 96-104, 'Method 4 動作流程：' is line 96). pdftotext: Method 4 block is printed on PDF page 128 (page 127 holds only the Method 3 block, which is the single joined md line 92); docling [127,127] is wrong."
+  },
+  {
+   "line": "1. 若 Home Switch = On → 往左移動",
+   "occurrence": 1,
+   "pages": [
+    128,
+    128
+   ],
+   "evidence": "md line 101: Line sits inside the Method 4 block (md lines 96-104, 'Method 4 動作流程：' is line 96). pdftotext: Method 4 block is printed on PDF page 128 (page 127 holds only the Method 3 block, which is the single joined md line 92); docling [127,127] is wrong."
+  },
+  {
+   "line": "Start Position Case1：",
+   "occurrence": 2,
+   "pages": [
+    130,
+    130
+   ],
+   "evidence": "md line 120: Line sits inside the Method 6 block (md lines 118-127, 'Method 6 動作流程：' is line 119). pdftotext: Method 6 block is printed on PDF page 130 (page 129 holds only the Method 5 block, which is the single joined md line 115); docling [129,129] is wrong."
+  },
+  {
+   "line": "1. 若 Home Switch = On → 往右移動",
+   "occurrence": 1,
+   "pages": [
+    130,
+    130
+   ],
+   "evidence": "md line 121: Line sits inside the Method 6 block (md lines 118-127, 'Method 6 動作流程：' is line 119). pdftotext: Method 6 block is printed on PDF page 130 (page 129 holds only the Method 5 block, which is the single joined md line 115); docling [129,129] is wrong."
+  },
+  {
+   "line": "Start Position Case2：",
+   "occurrence": 2,
+   "pages": [
+    130,
+    130
+   ],
+   "evidence": "md line 124: Line sits inside the Method 6 block (md lines 118-127, 'Method 6 動作流程：' is line 119). pdftotext: Method 6 block is printed on PDF page 130 (page 129 holds only the Method 5 block, which is the single joined md line 115); docling [129,129] is wrong."
+  },
+  {
+   "line": "1. 若 Home Switch = Off → 往左移動",
+   "occurrence": 1,
+   "pages": [
+    130,
+    130
+   ],
+   "evidence": "md line 125: Line sits inside the Method 6 block (md lines 118-127, 'Method 6 動作流程：' is line 119). pdftotext: Method 6 block is printed on PDF page 130 (page 129 holds only the Method 5 block, which is the single joined md line 115); docling [129,129] is wrong."
+  }
+ ]
+}
