@@ -102,6 +102,7 @@ P1 follow-up decisions, page numbers (2026-10-21, operator audit of indexing ste
 28. Chunks: `pages` = `[min lo, max hi]` over the chunk's heading lines (first chunk), overlap block and blocks; `page_granularity = "page"`. Derived blocks from `split_oversized` take the pages of their own body lines (a repeated table header does not widen the range).
 29. Invariant: apart from `pages` and `page_granularity`, `index/chunks.jsonl` is unchanged (chunk_id, block ids, text), and `eval/results/B0.json`, `B1.json` are byte-identical.
 30. Open, operator to-do (2026-10-21): give `docs/pdf-issues-for-engineering.md` to engineering. Image text and QC blind spots (tables across pages, truncated cells) stay as they are: not transcribed, human table review.
+31. Operator 2026-10-21: the amended verification rule (item 26) is accepted (「接受」); pages without a text-layer check, including the PJI p1 raster spec table, are accepted on the program result without a human spot check (「不用，接受程式結果」); chunks spanning many pages (TwinCAT screenshot pages p149–167) are left to the chunking step (step 5), where page-boundary splitting is decided by ablation (「留到 step 5 chunking 再決定」).
 
 ## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
