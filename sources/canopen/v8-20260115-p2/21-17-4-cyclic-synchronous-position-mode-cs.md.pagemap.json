@@ -2,6 +2,7 @@
  "markdown": "21-17-4-cyclic-synchronous-position-mode-cs.md",
  "markdown_sha256": "133e60cdbabacee35bf16aee9b27952f3b4e6887271c616aefe984db8bd2bc07",
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
  "n_lines": 90,
  "page_range": [
   118,
@@ -16,7 +17,8 @@
   60,
   82
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

@@ -2,6 +2,7 @@
  "markdown": "07-7-network-management-nmt.md",
  "markdown_sha256": "a52fe0d4ce9106a9517ec665cca067a1f9837628a478aa41558fa4882b4316f5",
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
  "n_lines": 99,
  "page_range": [
   32,
@@ -17,7 +18,8 @@
   97,
   99
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

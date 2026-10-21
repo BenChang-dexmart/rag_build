@@ -2,6 +2,7 @@
  "markdown": "29-17-12-basic-joint-control.md",
  "markdown_sha256": "dbea86605f61e4b9c6472d93d6fc4b712fd160df079be87f1c981d22f8f65d18",
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
  "n_lines": 61,
  "page_range": [
   171,
@@ -13,7 +14,8 @@
   12,
   54
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

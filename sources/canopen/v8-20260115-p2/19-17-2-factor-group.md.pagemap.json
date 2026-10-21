@@ -2,6 +2,7 @@
  "markdown": "19-17-2-factor-group.md",
  "markdown_sha256": "ee334cd4720bddb89a154c9f802bce9762a56ccae8c8bd418fc282a0cc899234",
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
  "n_lines": 281,
  "page_range": [
   109,
@@ -15,7 +16,8 @@
   185,
   255
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

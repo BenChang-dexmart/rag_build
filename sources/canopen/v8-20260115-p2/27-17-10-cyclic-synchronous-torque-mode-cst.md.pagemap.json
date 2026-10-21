@@ -2,6 +2,7 @@
  "markdown": "27-17-10-cyclic-synchronous-torque-mode-cst.md",
  "markdown_sha256": "0d132f7378a04b9215191ac0a9ceca128e739661ff642b6cadf054b1a399d209",
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
  "n_lines": 133,
  "page_range": [
   144,
@@ -18,7 +19,8 @@
   97,
   133
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

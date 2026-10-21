@@ -2,6 +2,7 @@
  "markdown": "26-17-9-profile-torque-mode-pt.md",
  "markdown_sha256": "11e28a80173a32d09bcf1d0376652ad5a191c814aaee61956ce502c96036baee",
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
  "n_lines": 79,
  "page_range": [
   142,
@@ -14,7 +15,8 @@
   37,
   58
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

@@ -43,7 +43,7 @@ python3 qc.py "tech file/X.pdf" sources/<doc>/<ver>/*.md --out sources/<doc>/<ve
 python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest → B0／B1 跑分
 ```
 
-頁碼對照檔：每個現行 Markdown 旁有 `<檔名>.pagemap.json`，記每一行在 PDF 的頁碼範圍（docling 逐頁輸出依序對齊，再用 pdftotext 文字層驗證並以 pdftotext -layout 再對齊一次交叉檢查，兩邊不一致的行存聯集區間；MILESTONES P1 決定 24–33）。Markdown 改過後要跑 `python3 pipeline.py pages <版本目錄>` 重產，否則 `update` 會擋。chunk 的 `pages` 是該段實際涵蓋的頁，`page_granularity` = `page`。
+頁碼對照檔：每個現行 Markdown 旁有 `<檔名>.pagemap.json`，記每一行在 PDF 的頁碼範圍（docling 逐頁輸出依序對齊，再用 pdftotext 文字層驗證並以 pdftotext -layout 再對齊一次交叉檢查，兩邊不一致的行會擋，要在 `<檔名>.pages.manual.json` 人工指定頁碼（必須等於 pdftotext 的頁碼）；MILESTONES P1 決定 24–34）。Markdown 改過後要跑 `python3 pipeline.py pages <版本目錄>` 重產，否則 `update` 會擋。chunk 的 `pages` 是該段實際涵蓋的頁，`page_granularity` = `page`。
 
 QC 關卡（`qc.py`）：Markdown 有而 PDF 沒有的數值與中文字、PDF 有而 Markdown 沒有的文字、表格列與 PDF 欄位對不上（疑似錯位），以及必須人工核對的表格頁與圖片頁。程式只負責標出問題，核准前仍須人工對照 PDF。
 

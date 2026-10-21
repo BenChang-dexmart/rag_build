@@ -2,6 +2,7 @@
  "markdown": "00-whole-document.md",
  "markdown_sha256": "bc8cb4921aa9bc2a75558bc78e4bd146b7273d80c68d4bea81ce5692beb4aa9d",
  "pdf_sha256": "b03cc69f6b1aae5cd40c9963b0e97706af8381b144d8b8b154d7a91cfcf4f039",
+ "manual_sha256": null,
  "n_lines": 264,
  "page_range": [
   1,
@@ -24,7 +25,8 @@
   248,
   250
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

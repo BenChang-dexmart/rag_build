@@ -2,6 +2,7 @@
  "markdown": "13-13-bvp-od.md",
  "markdown_sha256": "7c22f46376fca23774b28b053387663e4a0133ce54dee222e1ff10db61c1b2e6",
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
  "n_lines": 292,
  "page_range": [
   65,
@@ -19,7 +20,8 @@
   218,
   292
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

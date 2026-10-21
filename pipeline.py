@@ -285,22 +285,58 @@ def align_pages(lines: list[str], raw_pages: dict[int, str], text_pages: dict[in
     return out, inferred
 
 
+MANUAL_SUFFIX = ".pages.manual.json"  # sidecar: hand-set pages for lines the two alignments disagree on (P1 decision 34)
+
+
+def load_manual(md: Path) -> tuple[dict, str | None]:
+    """{(normalized line, occurrence among identical lines): [lo, hi]} and the file's sha256 (None without one)."""
+    side = md.with_name(md.name + MANUAL_SUFFIX)
+    if not side.exists():
+        return {}, None
+    data = json.loads(side.read_text(encoding="utf-8"))
+    return ({(e["line"], e["occurrence"]): tuple(e["pages"]) for e in data["lines"]},
+            hashlib.sha256(side.read_bytes()).hexdigest())
+
+
+def occurrences(lines: list[str]) -> list[int]:
+    """1-based occurrence of each line among identical lines of the file."""
+    seen: collections.Counter = collections.Counter()
+    out = []
+    for ln in lines:
+        seen[ln] += 1
+        out.append(seen[ln])
+    return out
+
+
+def resolve_crossed(lines: list[str], ivs: list, ivs2: list, manual: dict) -> tuple[list, list[int], list]:
+    """P1 decision 34: a line with a hand-set entry takes it; a non-blank line ingest keeps whose docling and
+    pdftotext intervals do not overlap and has no entry is unresolved (update fails; the docling interval stays).
+    Returns (intervals, 1-based manual lines, unresolved [[line, docling lo, hi, pdftotext lo, hi]])."""
+    ivs, used, unresolved = list(ivs), [], []
+    for i, (ln, occ) in enumerate(zip(lines, occurrences(lines))):
+        if (ln, occ) in manual:
+            ivs[i] = manual[(ln, occ)]
+            used.append(i + 1)
+        elif ln.strip() and ln not in ingest.DROP_LINES and (ivs[i][1] < ivs2[i][0] or ivs2[i][1] < ivs[i][0]):
+            unresolved.append([i + 1, *ivs[i], *ivs2[i]])
+    return ivs, used, unresolved
+
+
 def build_pagemap(md: Path, raw_pages: dict, pdf: Path, pdf_sha: str, cache: dict) -> dict:
-    """Sidecar content for one Markdown file (P1 decision 24)."""
+    """Sidecar content for one Markdown file (P1 decisions 24, 33, 34)."""
     lines = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")
     lo, hi = file_range(md, max(int(k) for k in raw_pages))
     text = text_layer(pdf, lo, hi, cache)
     ivs, _ = align_pages(lines, {int(k): v for k, v in raw_pages.items()}, text, lo, hi)
     ivs2, _ = align_pages(lines, layout_rows(pdf, lo, hi, cache), text, lo, hi)
-    # Where the docling and the pdftotext alignments disagree, keep both: the union, no single page chosen.
-    crossed = [i for i, ((a, b), (c, d)) in enumerate(zip(ivs, ivs2)) if lines[i].strip() and (b < c or d < a)]
-    for i in crossed:
-        ivs[i] = (min(ivs[i][0], ivs2[i][0]), max(ivs[i][1], ivs2[i][1]))
+    manual, manual_sha = load_manual(md)
+    ivs, used, unresolved = resolve_crossed(lines, ivs, ivs2, manual)
     inferred = [i + 1 for i, (a, b) in enumerate(ivs) if lines[i].strip() and a != b]
     runs = [[i + 1, a, b] for i, (a, b) in enumerate(ivs) if i == 0 or ivs[i - 1] != (a, b)]
     return {"markdown": md.name, "markdown_sha256": hashlib.sha256(md.read_bytes()).hexdigest(), "pdf_sha256": pdf_sha,
-            "n_lines": len(lines), "page_range": [lo, hi], "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
-            "inferred_lines": inferred, "widened_by_cross_check": [i + 1 for i in crossed], "runs": runs}
+            "manual_sha256": manual_sha, "n_lines": len(lines), "page_range": [lo, hi],
+            "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)", "inferred_lines": inferred,
+            "manual_lines": used, "unresolved_cross_check": unresolved, "runs": runs}
 
 
 def write_pagemaps(files: list[Path], raw_dir: Path, pdf: Path) -> None:
@@ -317,7 +353,9 @@ def write_pagemaps(files: list[Path], raw_dir: Path, pdf: Path) -> None:
             json.dumps(pm, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"{f.relative_to(ROOT).as_posix()}: {pm['n_lines']} lines, pages {pm['page_range']}, "
               f"{len(pm['inferred_lines'])} non-blank lines inferred, "
-              f"{len(pm['widened_by_cross_check'])} widened where docling and pdftotext disagree")
+              f"{len(pm['manual_lines'])} set by hand, {len(pm['unresolved_cross_check'])} unresolved")
+        for n, a, b, c, d in pm["unresolved_cross_check"]:
+            print(f"  {f.name}:{n}: docling [{a}, {b}], pdftotext [{c}, {d}]; set it in {f.name + MANUAL_SUFFIX}")
 
 
 def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dict) -> tuple[list[str], list[str]]:
@@ -341,6 +379,14 @@ def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dic
         except ingest.PageMapError as e:
             problems.append(f"{rel}: {e}")
             continue
+        manual, manual_sha = load_manual(f)
+        if pm.get("manual_sha256") != manual_sha:
+            problems.append(f"{rel}: {f.name + MANUAL_SUFFIX} changed since the page map was made; run "
+                            f"`pipeline.py pages {f.parent.relative_to(ROOT).as_posix()}`")
+            continue
+        for n, a, b, c, d in pm["unresolved_cross_check"]:
+            problems.append(f"{rel}:{n}: docling gives [{a}, {b}], pdftotext [{c}, {d}]; set the page in "
+                            f"{f.name + MANUAL_SUFFIX} (P1 decision 34)")
         lo, hi = pm["page_range"]
         text = text_layer(pdf, lo, hi, text_cache)
         keys = [qc.squash(ln) for ln in tagged]
@@ -360,14 +406,23 @@ def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dic
         # docling; a non-blank line whose two intervals do not overlap is a contradiction. Repeated text is
         # checked by order here, which the search check above cannot do.
         ivs2, _ = align_pages(lines, layout_rows(pdf, lo, hi, text_cache), text, lo, hi)
-        for n, (ln, (c, d)) in enumerate(zip(tagged, ivs2), 1):
-            if ln.strip() and ln not in ingest.DROP_LINES and (ln.pages[1] < c or d < ln.pages[0]):
+        found = dict.fromkeys(manual, False)
+        open_lines = {u[0] for u in pm["unresolved_cross_check"]}  # reported above
+        for n, (ln, occ, (c, d)) in enumerate(zip(tagged, occurrences(lines), ivs2), 1):
+            if (str(ln), occ) in manual:  # P1 decision 34: a hand-set page must equal the pdftotext alignment
+                found[(str(ln), occ)] = True
+                if manual[(str(ln), occ)] != (c, d):
+                    problems.append(f"{rel}:{n}: hand-set pages {list(manual[(str(ln), occ)])} but aligning to the "
+                                    f"PDF text layer gives [{c}, {d}]")
+            elif n not in open_lines and ln.strip() and ln not in ingest.DROP_LINES and (ln.pages[1] < c or d < ln.pages[0]):
                 problems.append(f"{rel}:{n}: page map {list(ln.pages)} but aligning to the PDF text layer gives [{c}, {d}]")
+        problems += [f"{rel}: {f.name + MANUAL_SUFFIX} entry {k[0]!r} (occurrence {k[1]}) matches no line"
+                     for k, ok in found.items() if not ok]
         zero = [p for p, c in checked.items() if c == 0]
         notes.append(f"{rel}: {sum(1 for c in checked.values() if c)} of {len(checked)} pages verified"
                      + (f"; no text-layer check on p{', p'.join(map(str, zero))}" if zero else "")
                      + f"; {len(pm['inferred_lines'])} lines inferred"
-                     + f"; {len(pm.get('widened_by_cross_check', []))} widened by the cross-check")
+                     + f"; {len(pm['manual_lines'])} set by hand")
     return problems, notes
 
 

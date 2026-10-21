@@ -2,6 +2,7 @@
  "markdown": "28-17-11-twincat3-beckhoff-ek1100-el6751.md",
  "markdown_sha256": "4889182e1e5d0c1ad9e48ed4812938ab97bd1a57cf4f16c6eabf69de79695755",
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
  "n_lines": 188,
  "page_range": [
   149,
@@ -55,7 +56,8 @@
   186,
   188
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

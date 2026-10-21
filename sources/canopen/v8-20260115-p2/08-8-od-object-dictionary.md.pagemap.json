@@ -2,6 +2,7 @@
  "markdown": "08-8-od-object-dictionary.md",
  "markdown_sha256": "22015890ac3f6598bb1fcac49e92dc32af0d9977493f6f08e587a3e6c90757a3",
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
  "n_lines": 114,
  "page_range": [
   36,
@@ -13,7 +14,8 @@
   80,
   114
  ],
- "widened_by_cross_check": [],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

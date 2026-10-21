@@ -621,3 +621,43 @@ def test_pagemap_committed_matches_generator_and_cross_check():
         if ln.startswith("| 16"):
             page_of.setdefault(ln.split("|")[3].strip() + ln.split("|")[1].strip(), ln.pages)  # first table only
     assert page_of["01h1601h"] == (82, 82) and page_of["00h1602h"] == (82, 82)  # first table: p82 (PDF)
+
+
+def test_pagemap_hand_set_pages():
+    """P1 decision 34: a disagreement without a hand-set entry is unresolved; an entry replaces the interval."""
+    lines = ["a", "same", "same", "<!-- image -->", ""]
+    ivs = [(1, 1), (1, 1), (2, 2), (2, 2), (2, 2)]
+    ivs2 = [(1, 1), (2, 2), (3, 3), (3, 3), (3, 3)]  # line 2-4 disagree; line 4 is dropped by ingest, line 5 blank
+    out, used, open_ = pipeline.resolve_crossed(lines, ivs, ivs2, {})
+    assert out == ivs and used == [] and open_ == [[2, 1, 1, 2, 2], [3, 2, 2, 3, 3]]
+    out, used, open_ = pipeline.resolve_crossed(lines, ivs, ivs2, {("same", 2): (3, 3)})  # second "same" only
+    assert out[2] == (3, 3) and used == [3] and open_ == [[2, 1, 1, 2, 2]]
+    assert pipeline.occurrences(["x", "y", "x"]) == [1, 1, 2]
+
+
+@pytest.mark.skipif(not CANOPEN_PDF.exists(), reason="needs the CANopen PDF")
+def test_pagemap_hand_set_pages_checked(tmp_path):
+    """update fails on an unresolved line, a hand-set page that differs from pdftotext, and a stale manual file."""
+    import shutil
+    d = HERE / "sources" / "canopen" / "v8-20260115-p2"
+    md = tmp_path / "23-17-6-home-mode-hm.md"  # same name: file_range reads the dexmart-can header
+    shutil.copy(d / md.name, md)
+    raw = json.loads(next((d / "raw").glob("*.pages.json")).read_text(encoding="utf-8"))
+    side = md.with_name(md.name + ingest.PAGEMAP_SUFFIX)
+    manual = md.with_name(md.name + pipeline.MANUAL_SUFFIX)
+    pipeline.ROOT, root = tmp_path, pipeline.ROOT
+    try:
+        def problems():
+            side.write_text(json.dumps(pipeline.build_pagemap(md, raw["pages"], CANOPEN_PDF, raw["pdf_sha256"], {})), "utf-8")
+            return pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0]
+        assert len(problems()) == 8 and all("set the page in" in p for p in problems())
+        line = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")[96]  # line 97: Method 4, p128
+        occ = pipeline.occurrences(ingest.normalize(md.read_text(encoding="utf-8")).split("\n"))[96]
+        manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [127, 127]}]}), "utf-8")
+        assert any("hand-set pages [127, 127]" in p for p in problems())
+        manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [128, 128]}]}), "utf-8")
+        assert len(problems()) == 7
+        manual.write_text(json.dumps({"lines": []}), "utf-8")  # changed after the map was made
+        assert any("changed since the page map" in p for p in pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0])
+    finally:
+        pipeline.ROOT = root
