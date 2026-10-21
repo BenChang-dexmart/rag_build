@@ -4,7 +4,7 @@ PDF: OMX MIT Mode-v7-20260611.pdf (sha256 b03cc69f6b1aae5cd40c9963b0e97706af8381
 Converter: docling 2.140.0 via pipeline.py convert (inherited from v7-20260611-p1; `raw/` is a copy of the -p1 docling output, except `raw/entry.json`, the pipeline-written corpus entry, updated to this version)
 QC report: QC_REPORT.md
 
-Approved: (pending — to be signed by an approver listed in corpus.json)
+Approved: 2026-10-21 Ben (operator spot-checked 1 item against the PDF: MIT p7; line written by claude_2 at the operator's instruction; rag-reviewer passed 2026-10-21)
 
 ## 產生方式（2026-10-21）
 
