@@ -9,12 +9,20 @@
  ],
  "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
  "inferred_lines": [
+  185,
+  221,
   241,
+  301,
   414,
   416,
   418,
   420,
   438
+ ],
+ "widened_by_cross_check": [
+  185,
+  221,
+  301
  ],
  "runs": [
   [
@@ -33,7 +41,7 @@
    2
   ],
   [
-   186,
+   185,
    2,
    3
   ],
@@ -43,7 +51,7 @@
    3
   ],
   [
-   222,
+   221,
    3,
    4
   ],
@@ -63,7 +71,7 @@
    5
   ],
   [
-   302,
+   301,
    5,
    6
   ],

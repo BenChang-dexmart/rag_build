@@ -603,3 +603,21 @@ def test_b1_list_validation(tmp_path, monkeypatch):
 
 def test_b1_real_lists_load():
     assert len(retrieve.load_concepts()) > 3 and set(retrieve.doc_products().values()) == {"pji57", "pji78", "pji106"}
+
+
+@pytest.mark.skipif(not CANOPEN_PDF.exists(), reason="needs the CANopen PDF")
+def test_pagemap_committed_matches_generator_and_cross_check():
+    import pipeline
+    d = HERE / "sources" / "canopen" / "v8-20260115-p2"
+    md = d / "14-14-omsx-od.md"  # holds the two identical 14.2.2 PDO mapping tables
+    raw = json.loads(next((d / "raw").glob("*.pages.json")).read_text(encoding="utf-8"))
+    pm = pipeline.build_pagemap(md, raw["pages"], CANOPEN_PDF, raw["pdf_sha256"], {})
+    assert pm == json.loads((d / (md.name + ingest.PAGEMAP_SUFFIX)).read_text(encoding="utf-8"))
+    assert pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0] == []
+    lines = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")
+    tagged = ingest.load_pagemap(md, lines)
+    page_of: dict = {}
+    for ln in tagged:
+        if ln.startswith("| 16"):
+            page_of.setdefault(ln.split("|")[3].strip() + ln.split("|")[1].strip(), ln.pages)  # first table only
+    assert page_of["01h1601h"] == (82, 82) and page_of["00h1602h"] == (82, 82)  # first table: p82 (PDF)

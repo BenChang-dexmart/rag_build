@@ -192,21 +192,39 @@ def text_layer(pdf: Path, lo: int, hi: int, cache: dict) -> dict[int, str]:
     return {p: pages[p] for p in range(lo, hi + 1)}
 
 
-def _cells(line: str) -> frozenset[str]:
-    return frozenset(c for c in (qc.squash(x) for x in line.strip().strip("|").split("|")) if c)
+def _cells(line: str) -> tuple[str, frozenset[str]]:
+    """(first cell, all non-empty cells) of a table row, squashed."""
+    parts = [qc.squash(x) for x in line.strip().strip("|").split("|")]
+    return parts[0], frozenset(c for c in parts if c)
 
 
-def _similar(k: str, cells: frozenset, rk: str, rcells: frozenset) -> tuple[float, bool]:
+def _similar(k: str, row: tuple, rk: str, rrow: tuple) -> tuple[float, bool]:
     """(similarity, may share the docling line). 1 for the same squashed text. Table rows: share of the
     characters of each row's cells found in the other row (merged-cell fill, joined columns), one-to-one.
-    Other lines: 0.8 when one contains the other (docling joined a heading and its paragraph), shareable."""
+    Two rows whose first cells (the Index column) are both filled and unrelated never pair.
+    A table row pairs with nothing else. Other lines: 0.8 when one contains the other (docling joined a heading and its paragraph), shareable."""
     if k == rk:
         return 1.0, False
+    (first, cells), (rfirst, rcells) = row, rrow
     if len(cells) > 1 and len(rcells) > 1:
+        if first and rfirst and first not in rfirst and rfirst not in first:
+            return 0.0, False
         hit = sum(len(c) for c in cells if c in rk) + sum(len(c) for c in rcells if c in k)
         return hit / (sum(map(len, cells)) + sum(map(len, rcells))), False
+    if len(cells) > 1:  # a table row pairs only with a table row
+        return 0.0, False
     short, long_ = sorted((k, rk), key=len)
     return (0.8, True) if len(short) >= MIN_ANCHOR and short in long_ else (0.0, False)
+
+
+def layout_rows(pdf: Path, lo: int, hi: int, cache: dict) -> dict[int, str]:
+    """pdftotext -layout per page as pseudo table rows (runs of 2+ spaces split cells), for the cross-check."""
+    pages = cache.setdefault("layout:" + str(pdf), {})
+    for p in range(lo, hi + 1):
+        if p not in pages:
+            pages[p] = "\n".join("| " + " | ".join(re.split(r"\s{2,}", l.rstrip())) + " |"  # leading run = empty cell
+                                 for l in qc.page_text(pdf, p, layout=True).split("\n") if l.strip())
+    return {p: pages[p] for p in range(lo, hi + 1)}
 
 
 def align_pages(lines: list[str], raw_pages: dict[int, str], text_pages: dict[int, str],
@@ -271,11 +289,18 @@ def build_pagemap(md: Path, raw_pages: dict, pdf: Path, pdf_sha: str, cache: dic
     """Sidecar content for one Markdown file (P1 decision 24)."""
     lines = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")
     lo, hi = file_range(md, max(int(k) for k in raw_pages))
-    ivs, inferred = align_pages(lines, {int(k): v for k, v in raw_pages.items()}, text_layer(pdf, lo, hi, cache), lo, hi)
+    text = text_layer(pdf, lo, hi, cache)
+    ivs, _ = align_pages(lines, {int(k): v for k, v in raw_pages.items()}, text, lo, hi)
+    ivs2, _ = align_pages(lines, layout_rows(pdf, lo, hi, cache), text, lo, hi)
+    # Where the docling and the pdftotext alignments disagree, keep both: the union, no single page chosen.
+    crossed = [i for i, ((a, b), (c, d)) in enumerate(zip(ivs, ivs2)) if lines[i].strip() and (b < c or d < a)]
+    for i in crossed:
+        ivs[i] = (min(ivs[i][0], ivs2[i][0]), max(ivs[i][1], ivs2[i][1]))
+    inferred = [i + 1 for i, (a, b) in enumerate(ivs) if lines[i].strip() and a != b]
     runs = [[i + 1, a, b] for i, (a, b) in enumerate(ivs) if i == 0 or ivs[i - 1] != (a, b)]
     return {"markdown": md.name, "markdown_sha256": hashlib.sha256(md.read_bytes()).hexdigest(), "pdf_sha256": pdf_sha,
             "n_lines": len(lines), "page_range": [lo, hi], "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
-            "inferred_lines": inferred, "runs": runs}
+            "inferred_lines": inferred, "widened_by_cross_check": [i + 1 for i in crossed], "runs": runs}
 
 
 def write_pagemaps(files: list[Path], raw_dir: Path, pdf: Path) -> None:
@@ -291,7 +316,8 @@ def write_pagemaps(files: list[Path], raw_dir: Path, pdf: Path) -> None:
         f.with_name(f.name + ingest.PAGEMAP_SUFFIX).write_text(
             json.dumps(pm, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"{f.relative_to(ROOT).as_posix()}: {pm['n_lines']} lines, pages {pm['page_range']}, "
-              f"{len(pm['inferred_lines'])} non-blank lines inferred")
+              f"{len(pm['inferred_lines'])} non-blank lines inferred, "
+              f"{len(pm['widened_by_cross_check'])} widened where docling and pdftotext disagree")
 
 
 def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dict) -> tuple[list[str], list[str]]:
@@ -330,10 +356,18 @@ def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dic
                 problems.append(f"{rel}:{n}: page map {list(ln.pages)} but the PDF text layer has this line only on p{occ[0]}")
             else:
                 checked[occ[0]] += 1
+        # Cross-check (P1 decision 33): the same ordered alignment against the pdftotext text instead of
+        # docling; a non-blank line whose two intervals do not overlap is a contradiction. Repeated text is
+        # checked by order here, which the search check above cannot do.
+        ivs2, _ = align_pages(lines, layout_rows(pdf, lo, hi, text_cache), text, lo, hi)
+        for n, (ln, (c, d)) in enumerate(zip(tagged, ivs2), 1):
+            if ln.strip() and ln not in ingest.DROP_LINES and (ln.pages[1] < c or d < ln.pages[0]):
+                problems.append(f"{rel}:{n}: page map {list(ln.pages)} but aligning to the PDF text layer gives [{c}, {d}]")
         zero = [p for p, c in checked.items() if c == 0]
         notes.append(f"{rel}: {sum(1 for c in checked.values() if c)} of {len(checked)} pages verified"
                      + (f"; no text-layer check on p{', p'.join(map(str, zero))}" if zero else "")
-                     + f"; {len(pm['inferred_lines'])} lines inferred")
+                     + f"; {len(pm['inferred_lines'])} lines inferred"
+                     + f"; {len(pm.get('widened_by_cross_check', []))} widened by the cross-check")
     return problems, notes
 
 

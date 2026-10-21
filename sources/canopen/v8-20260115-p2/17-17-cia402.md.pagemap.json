@@ -9,6 +9,7 @@
  ],
  "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
  "inferred_lines": [],
+ "widened_by_cross_check": [],
  "runs": [
   [
    1,
