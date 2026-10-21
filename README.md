@@ -65,8 +65,7 @@ manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑�
 
 ## TODO
 
-- `tech file/parsed/` 是原始 docling 輸出（另含未採用的 CANopen／MIT docling 版），ingest 不讀。
-- PDF 不進 git（`tech file/*.pdf` 已 gitignore）。
+- PDF 不進 git（`tech file/*.pdf` 已 gitignore）。原檔在 `/data/Dexmart/tech file/`；`rag/tech file/` 是工作副本，兩者以 corpus.json `pdf_sha256` 對應（同一顆硬碟，不算異地備份）。`pipeline.py update` 檢查每個現行 revision 的 PDF sha256 與登錄欄位（MILESTONES P1 決定 14–17）。
 - `.step` CAD 檔不進語料。
 
 ## Retrieval tokenizer（R1）

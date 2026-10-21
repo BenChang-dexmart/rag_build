@@ -422,6 +422,21 @@ def test_stale_qc_report_detected(tmp_path):
     assert pipeline.stale_report(rep, [md])
 
 
+def test_source_registry_checked(tmp_path):
+    import hashlib
+    import pipeline
+    (tmp_path / "a.pdf").write_bytes(b"pdf bytes")
+    e = {"source_pdf": "a.pdf", "owner": "x", "origin": "y", "classification": "confidential",
+         "audience": "external", "doc_type": "product_spec", "pdf_sha256": hashlib.sha256(b"pdf bytes").hexdigest()}
+    assert pipeline.registry_problems(e, tmp_path) == []
+    assert pipeline.registry_problems({**e, "owner": "TODO"}, tmp_path) == ["owner missing"]  # convert placeholder
+    assert pipeline.registry_problems({k: v for k, v in e.items() if k != "audience"}, tmp_path) == ["audience missing"]
+    assert pipeline.registry_problems({**e, "doc_type": "manual"}, tmp_path)[0].startswith("doc_type 'manual' not in")
+    (tmp_path / "a.pdf").write_bytes(b"other bytes")  # PDF replaced after registration
+    assert pipeline.registry_problems(e, tmp_path) == ["source_pdf sha256 differs from pdf_sha256: a.pdf"]
+    assert pipeline.registry_problems({**e, "source_pdf": "gone.pdf"}, tmp_path) == ["source_pdf not found: gone.pdf"]
+
+
 def test_only_listed_people_approve(tmp_path):
     import pipeline
     log = tmp_path / "CONVERSION_LOG.md"

@@ -19,7 +19,8 @@ New or revised document:
      `Approved: YYYY-MM-DD <name>` (P1 item 6); <name> must be listed in
      corpus.json "approvers" (people only; agents never sign).
   3. python3 pipeline.py update
-     validates every active revision, prints the corpus.json entry for approved
+     validates every active revision (manifest, source registry fields, source PDF
+     sha256), prints the corpus.json entry for approved
      revisions not yet registered (a human pastes it; P1 item 9), then runs
      ingest, benchmark remap + validate, and tests. Stops at the first failure.
      Then runs the BM25 benchmark and B1 ablation (retrieve.py) and writes
@@ -50,6 +51,12 @@ import retrieve  # noqa: E402
 VENV_PY = ROOT / ".venv" / "bin" / "python"
 MANIFEST = ROOT / "corpus.json"
 APPROVED = re.compile(r"^Approved:\s*\d{4}-\d{2}-\d{2}\s+(\S+)", re.M)
+# Source registry fields every active revision must carry (P1 follow-up, operator 2026-10-21).
+# None = free text; a tuple = allowed values. doc_type/audience use the B4 vocabulary; B4 does the filtering.
+REGISTRY_FIELDS = {"owner": None, "origin": None, "classification": ("public", "internal", "confidential"),
+                   "audience": ("external", "internal"), "doc_type": ("product_spec", "protocol", "third_party"),
+                   "pdf_sha256": None}
+TODO = "TODO"  # placeholder written by convert; update rejects it until a person fills the field
 LOG_TEMPLATE = """# Conversion log: {doc_id} / {version}
 
 PDF: {pdf} (sha256 {sha})
@@ -139,7 +146,8 @@ def cmd_convert(a: argparse.Namespace) -> int:
     entry = {"doc_id": a.doc_id, "version": a.version, "is_current": True, "enabled": True, "title": a.title,
              "source_pdf": pdf.relative_to(ROOT).as_posix() if pdf.is_relative_to(ROOT) else str(pdf),
              "format": fmt, "markdown": f"{rel}/[0-9]*.md" if fmt == "dexmart-can-sections" else f"{rel}/{a.doc_id}.md",
-             "repeated_headings": []}
+             "repeated_headings": [], "pdf_sha256": sha,
+             **{k: TODO for k in REGISTRY_FIELDS if k != "pdf_sha256"}}
     (raw / "entry.json").write_text(json.dumps(entry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{rel}: {len(md_files)} Markdown file(s), QC automatic findings {n}")
     print(f"next: review {rel}/QC_REPORT.md against the PDF, fix the Markdown, log fixes and approve in {rel}/CONVERSION_LOG.md")
@@ -159,6 +167,26 @@ def stale_report(report: Path, files: list[Path]) -> bool:
     return any(listed.get(f.name) != hashlib.sha256(f.read_bytes()).hexdigest()[:16] for f in files)
 
 
+def registry_problems(e: dict, base: Path) -> list[str]:
+    """Missing or invalid source registry fields, and a source PDF that is absent or not the registered bytes."""
+    out = []
+    for k, allowed in REGISTRY_FIELDS.items():
+        v = e.get(k)
+        if not isinstance(v, str) or not v.strip() or v == TODO:
+            out.append(f"{k} missing")
+        elif allowed and v not in allowed:
+            out.append(f"{k} {v!r} not in {allowed}")
+    sha = e.get("pdf_sha256") or ""
+    if sha not in ("", TODO) and not re.fullmatch(r"[0-9a-f]{64}", sha):
+        out.append("pdf_sha256 is not 64 lowercase hex digits")
+    pdf = ingest.resolve(base, e["source_pdf"]) if e.get("source_pdf") else None
+    if not pdf or not pdf.is_file():
+        out.append(f"source_pdf not found: {e.get('source_pdf')}")
+    elif re.fullmatch(r"[0-9a-f]{64}", sha) and hashlib.sha256(pdf.read_bytes()).hexdigest() != sha:
+        out.append(f"source_pdf sha256 differs from pdf_sha256: {e['source_pdf']}")
+    return out
+
+
 def cmd_update(a: argparse.Namespace) -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     try:
@@ -166,6 +194,11 @@ def cmd_update(a: argparse.Namespace) -> int:
     except ingest.ManifestError as e:
         die(f"manifest: {e}")
     print(f"PASS manifest: {len(active)} active revisions")
+
+    bad = [f"{e['doc_id']}/{e['version']}: {p}" for e, _ in active for p in registry_problems(e, ROOT)]
+    if bad:
+        die("source registry:\n  " + "\n  ".join(bad))
+    print("PASS source registry: fields complete, every source PDF matches its pdf_sha256")
 
     approvers = manifest.get("approvers", [])
     unapproved = []

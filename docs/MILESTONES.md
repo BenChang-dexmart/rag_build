@@ -80,6 +80,15 @@ P1 follow-up decisions (2026-10-21, operator: 「其他parsing做完美」):
 12. Conversion fixes as new revisions `canopen/v8-20260115-p2` and `pji106/A0-20260507-p2` (copied from -p1, -p1 kept): ID/RTR/DLC frame tables repeat their vertically merged cells per decision 26 (ch04, ch10); `Sub- Index` → `Sub-Index` (88 places, PDF text is Sub-Index); PJI106 Power J1/J2 labels `B` `+` `N` `D` → `B+` `GND` (PDF p5). They go live only after a listed approver signs each log.
 13. Image text beyond the PJI57 / PJI106 p6 wiring diagrams: not transcribed for now.
 
+P1 follow-up decisions, raw data (2026-10-21, operator audit of indexing step 1 「raw data」; answers 「'/data/Dexmart/tech file' 這裡面有技術文件原檔」, 「完整一組」, 「你直接核准」, 「刪除 tech file/parsed/, PJI57 PDF 改名去掉「 (1)」」):
+
+14. Original PDFs are kept in `/data/Dexmart/tech file/` (outside `rag/`); `rag/tech file/` holds the working copies. All six current source PDFs match by sha256 (checked 2026-10-21). Both copies are on the same disk.
+15. Source registry: every active corpus.json revision carries `owner`, `origin` (free text), `classification` (`public` / `internal` / `confidential`), `audience` (`external` / `internal`), `doc_type` (`product_spec` / `protocol` / `third_party`, the B4 vocabulary) and `pdf_sha256` (full 64-hex sha256 of `source_pdf`). `pipeline.py update` refuses a missing or unlisted value and a source PDF that is missing or whose sha256 differs. `convert` writes `pdf_sha256` into `raw/entry.json` and the other fields as `TODO`, which `update` refuses until a person fills them. Metadata only: no retrieval filtering (that is B4). Values are written into corpus.json by the operator (item 9).
+16. Confidential use (operator approved 2026-10-21): the PJI57 / PJI78 / PJI106 specs are marked 「本文件內容涉及機密資訊，僅供收件方內部使用」. They may be used to answer customer questions; the files are never given to customers (operator: 「不會傳出去給他們檔案但可以透過檔案回答對應的問題」).
+17. Clean-up: legacy `tech file/parsed/` removed (history keeps it); `tech file/PJI57-T5R10N-DE-NB-EC-A0_20260507 (1).pdf` renamed to `…_20260507.pdf` (same sha256 `8194166c…`). Signed revision records (CONVERSION_LOG, QC_REPORT, `raw/`) keep the old name as history and are not edited.
+18. Known gap (operator 2026-10-21: 「記為已知缺口，之後補」): the CANopen manual names drives without a spec in the corpus (DEV, M0X, BVP, OMSX). Questions about them can only be answered from the CANopen manual; their specs go through `convert` when the operator provides the PDFs.
+19. Registry values (operator 2026-10-21, written into corpus.json by claude_2 at the operator's instruction): owner 「Dexmart 工程部」 for all six documents; CANopen and MIT classification `internal` (no marking in the PDF); PJI specs `confidential`; reBot `third_party`, `internal` audience and classification.
+
 ## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
 Deliverables: tokenizer module + tests.

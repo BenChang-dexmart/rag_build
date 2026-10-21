@@ -5,6 +5,7 @@
   ],
   "_comment_approvers": "People who may sign `Approved: YYYY-MM-DD <name>` in a revision's CONVERSION_LOG.md (pipeline.py update checks the name). Agents never sign (operator 2026-10-20).",
   "_comment_product_id": "Optional product_id on a revision: canonical id from product_registry.json (MILESTONES B1). Only Dexmart product documents have one; protocol and third-party documents do not.",
+  "_comment_registry": "Source registry fields on every revision (MILESTONES P1 decision 15, operator 2026-10-21): owner, origin, classification (public/internal/confidential), audience (external/internal), doc_type (product_spec/protocol/third_party), pdf_sha256 (sha256 of source_pdf; pipeline.py update checks it). Original PDFs: /data/Dexmart/tech file/ (decision 14). Values written by claude_2 at the operator's instruction 2026-10-21.",
   "documents": [
     {
       "doc_id": "canopen",
@@ -15,7 +16,13 @@
       "source_pdf": "tech file/DEXMART CANopen 說明-v8-20260115.pdf",
       "format": "dexmart-can-sections",
       "markdown": "sources/canopen/v8-20260115/*.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "internal",
+      "audience": "external",
+      "doc_type": "protocol",
+      "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514"
     },
     {
       "doc_id": "canopen",
@@ -26,7 +33,13 @@
       "source_pdf": "tech file/DEXMART CANopen 說明-v8-20260115.pdf",
       "format": "dexmart-can-sections",
       "markdown": "sources/canopen/v8-20260115-conv2/[0-9]*.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "internal",
+      "audience": "external",
+      "doc_type": "protocol",
+      "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514"
     },
     {
       "doc_id": "canopen",
@@ -37,7 +50,13 @@
       "source_pdf": "tech file/DEXMART CANopen 說明-v8-20260115.pdf",
       "format": "dexmart-can-sections",
       "markdown": "sources/canopen/v8-20260115-p1/[0-9]*.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "internal",
+      "audience": "external",
+      "doc_type": "protocol",
+      "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514"
     },
     {
       "doc_id": "canopen",
@@ -48,7 +67,13 @@
       "source_pdf": "tech file/DEXMART CANopen 說明-v8-20260115.pdf",
       "format": "dexmart-can-sections",
       "markdown": "sources/canopen/v8-20260115-p2/[0-9]*.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "internal",
+      "audience": "external",
+      "doc_type": "protocol",
+      "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514"
     },
     {
       "doc_id": "mit",
@@ -59,7 +84,13 @@
       "source_pdf": "tech file/OMX MIT Mode-v7-20260611.pdf",
       "format": "dexmart-can-sections",
       "markdown": "sources/mit/v7-20260611/mit-v7.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "internal",
+      "audience": "external",
+      "doc_type": "protocol",
+      "pdf_sha256": "b03cc69f6b1aae5cd40c9963b0e97706af8381b144d8b8b154d7a91cfcf4f039"
     },
     {
       "doc_id": "mit",
@@ -70,7 +101,13 @@
       "source_pdf": "tech file/OMX MIT Mode-v7-20260611.pdf",
       "format": "dexmart-can-sections",
       "markdown": "sources/mit/v7-20260611-conv2/mit-v7.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "internal",
+      "audience": "external",
+      "doc_type": "protocol",
+      "pdf_sha256": "b03cc69f6b1aae5cd40c9963b0e97706af8381b144d8b8b154d7a91cfcf4f039"
     },
     {
       "doc_id": "mit",
@@ -81,7 +118,13 @@
       "source_pdf": "tech file/OMX MIT Mode-v7-20260611.pdf",
       "format": "dexmart-can-sections",
       "markdown": "sources/mit/v7-20260611-p1/[0-9]*.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "internal",
+      "audience": "external",
+      "doc_type": "protocol",
+      "pdf_sha256": "b03cc69f6b1aae5cd40c9963b0e97706af8381b144d8b8b154d7a91cfcf4f039"
     },
     {
       "doc_id": "pji106",
@@ -95,7 +138,13 @@
       "markdown": "sources/pji106/A0-20260507/PJI106-T10R9N-DE-NB-CN-FS-A0_20260507.md",
       "repeated_headings": [
         "## OMS2 - Joint Motor Servo Drive"
-      ]
+      ],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "bdd9d98fb8796c0bf5cb42c0975e7b810a4de61b6066935d64a340e86879ea0d"
     },
     {
       "doc_id": "pji106",
@@ -109,7 +158,13 @@
       "markdown": "sources/pji106/A0-20260507-conv2/PJI106-T10R9N-DE-NB-CN-FS-A0_20260507.md",
       "repeated_headings": [
         "## OMS2 - Joint Motor Servo Drive"
-      ]
+      ],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "bdd9d98fb8796c0bf5cb42c0975e7b810a4de61b6066935d64a340e86879ea0d"
     },
     {
       "doc_id": "pji106",
@@ -121,7 +176,13 @@
       "source_pdf": "tech file/PJI106-T10R9N-DE-NB-CN-FS-A0_20260507.pdf",
       "format": "docling",
       "markdown": "sources/pji106/A0-20260507-p1/pji106.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "bdd9d98fb8796c0bf5cb42c0975e7b810a4de61b6066935d64a340e86879ea0d"
     },
     {
       "doc_id": "pji106",
@@ -133,7 +194,13 @@
       "source_pdf": "tech file/PJI106-T10R9N-DE-NB-CN-FS-A0_20260507.pdf",
       "format": "docling",
       "markdown": "sources/pji106/A0-20260507-p2/pji106.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "bdd9d98fb8796c0bf5cb42c0975e7b810a4de61b6066935d64a340e86879ea0d"
     },
     {
       "doc_id": "pji57",
@@ -142,12 +209,18 @@
       "is_current": false,
       "enabled": true,
       "title": "PJI57-T5R10N-DE-NB-EC-A0 Joint Module 規格",
-      "source_pdf": "tech file/PJI57-T5R10N-DE-NB-EC-A0_20260507 (1).pdf",
+      "source_pdf": "tech file/PJI57-T5R10N-DE-NB-EC-A0_20260507.pdf",
       "format": "docling",
       "markdown": "sources/pji57/A0-20260507/PJI57-T5R10N-DE-NB-EC-A0_20260507.md",
       "repeated_headings": [
         "## OMJ1 - Joint Motor Servo Drive"
-      ]
+      ],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "8194166c3de62a409fdf8d5e944381df38c9cd524a0101497f33c2f3fab2352a"
     },
     {
       "doc_id": "pji57",
@@ -156,12 +229,18 @@
       "is_current": false,
       "enabled": true,
       "title": "PJI57-T5R10N-DE-NB-EC-A0 Joint Module 規格",
-      "source_pdf": "tech file/PJI57-T5R10N-DE-NB-EC-A0_20260507 (1).pdf",
+      "source_pdf": "tech file/PJI57-T5R10N-DE-NB-EC-A0_20260507.pdf",
       "format": "docling",
       "markdown": "sources/pji57/A0-20260507-conv2/PJI57-T5R10N-DE-NB-EC-A0_20260507.md",
       "repeated_headings": [
         "## OMJ1 - Joint Motor Servo Drive"
-      ]
+      ],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "8194166c3de62a409fdf8d5e944381df38c9cd524a0101497f33c2f3fab2352a"
     },
     {
       "doc_id": "pji57",
@@ -170,10 +249,16 @@
       "is_current": true,
       "enabled": true,
       "title": "PJI57-T5R10N-DE-NB-EC-A0 Joint Module 規格",
-      "source_pdf": "tech file/PJI57-T5R10N-DE-NB-EC-A0_20260507 (1).pdf",
+      "source_pdf": "tech file/PJI57-T5R10N-DE-NB-EC-A0_20260507.pdf",
       "format": "docling",
       "markdown": "sources/pji57/A0-20260507-p1/pji57.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "8194166c3de62a409fdf8d5e944381df38c9cd524a0101497f33c2f3fab2352a"
     },
     {
       "doc_id": "pji78",
@@ -187,7 +272,13 @@
       "markdown": "sources/pji78/A0-20260507/PJI78-T6R7N-DE-NB-CN-FS-A0_20260507.md",
       "repeated_headings": [
         "## OMS1 - Joint Motor Servo Drive"
-      ]
+      ],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "acff8fd708966c8e3c7254420218f7c62523d79167ace9dee4f143321c41a86f"
     },
     {
       "doc_id": "pji78",
@@ -201,7 +292,13 @@
       "markdown": "sources/pji78/A0-20260507-conv2/PJI78-T6R7N-DE-NB-CN-FS-A0_20260507.md",
       "repeated_headings": [
         "## OMS1 - Joint Motor Servo Drive"
-      ]
+      ],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "acff8fd708966c8e3c7254420218f7c62523d79167ace9dee4f143321c41a86f"
     },
     {
       "doc_id": "pji78",
@@ -213,7 +310,13 @@
       "source_pdf": "tech file/PJI78-T6R7N-DE-NB-CN-FS-A0_20260507.pdf",
       "format": "docling",
       "markdown": "sources/pji78/A0-20260507-p1/pji78.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "acff8fd708966c8e3c7254420218f7c62523d79167ace9dee4f143321c41a86f"
     },
     {
       "doc_id": "rebot-b601",
@@ -224,7 +327,13 @@
       "source_pdf": "tech file/reBot_B601-DM_規格與架構分析.pdf",
       "format": "docling",
       "markdown": "sources/rebot-b601/20260915/reBot_B601-DM_規格與架構分析.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "第三方產品（reBot Arm B601-DM）分析，同事黃品岳整理，2026-09-11",
+      "classification": "internal",
+      "audience": "internal",
+      "doc_type": "third_party",
+      "pdf_sha256": "019e35e0489d199c79920f00949da633cb13610e3bacd5b276dfdbb21daf9cbd"
     },
     {
       "doc_id": "rebot-b601",
@@ -235,7 +344,13 @@
       "source_pdf": "tech file/reBot_B601-DM_規格與架構分析.pdf",
       "format": "docling",
       "markdown": "sources/rebot-b601/20260915-p1/rebot-b601.md",
-      "repeated_headings": []
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "第三方產品（reBot Arm B601-DM）分析，同事黃品岳整理，2026-09-11",
+      "classification": "internal",
+      "audience": "internal",
+      "doc_type": "third_party",
+      "pdf_sha256": "019e35e0489d199c79920f00949da633cb13610e3bacd5b276dfdbb21daf9cbd"
     }
   ]
 }
