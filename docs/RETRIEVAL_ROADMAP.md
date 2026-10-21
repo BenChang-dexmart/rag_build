@@ -1,6 +1,6 @@
 # 檢索路線圖與風險清單（提案，2026-10-20）
 
-狀態：操作員 2026-10-20 核准（含 B4、CLI 提前）。順序已寫入 `MILESTONES.md`；各階段的詳細需求在該階段開始時才寫進 MILESTONES。本文件不是 spec；reviewer 仍以 `MILESTONES.md` 為唯一 spec。
+狀態：操作員 2026-10-20 核准（含 B4、CLI 提前）；2026-10-21 修訂：向量檢索提前到 B4、CLI 之後，embedding 本機與 Gemini API 都試，rerank 用本機 cross-encoder，檢索全部完成後才接生成（現行順序以 `MILESTONES.md` Planned order 為準，下表第 1 節為原提案）。順序已寫入 `MILESTONES.md`；各階段的詳細需求在該階段開始時才寫進 MILESTONES。本文件不是 spec；reviewer 仍以 `MILESTONES.md` 為唯一 spec。
 
 目標：讓 retrieval 在客戶真實問法下穩定找到正確證據，找不到時明確說找不到，並且每一步改動都能證明沒有退步。
 

@@ -153,15 +153,23 @@ Decision (2026-10-20, operator, after the B1 review and `eval/results/B1-analysi
 
 Out of scope for B1: unit and hex notation (B2), boosts or penalties (B3), routing or metadata filtering (B4), Evidence QC / Gate, thresholds, CLI, full simplified/traditional conversion, dense retrieval, RRF, reranker, BM25 parameter tuning.
 
-## Planned order (operator approved 2026-10-20; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
+## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
+
+Decision (2026-10-21, operator, after enabling Gemini API billing):
+- Generation is not connected until the whole retrieval stack (embedding, fusion, rerank, Gate) is done: 「等embedding rerank那些所有事情做完再來處理送入LLM」. Answer generation and LLM-based ranking or query rewriting stay out of scope until then.
+- Embedding: try both a local model (CPU, data stays in the company) and the Gemini embedding API; keep the one the ablation supports. Sending the corpus to the Gemini embedding API under paid-tier terms is approved for this trial. Model names are checked against Google's current model list at implementation time (older ones such as text-embedding-004 are shut down).
+- Rerank: local cross-encoder, kept only if the ablation supports it.
+- Dense retrieval moves ahead of B3 / B2.
 
 1. Benchmark V0 (BV0, done). 2. P1 document intake pipeline (PASSED). 3. B0 plain BM25 (PASSED). 4. B1 alias / terminology (PASSED; aliases + doc_product on).
 5. BV1 benchmark expansion: real customer questions, ≥150, fixed dev / held-out split.
-6. B4 routing / metadata filtering (moved before B2/B3): doc_type, audience, entity-resolved product filter, third-party excluded before retrieval.
-7. Retrieval CLI with `--prompt` and `--trace`; manual end-to-end check on 20 real questions.
-8. B3 exact technical scoring and conflict penalty. 9. B2 identifier / unit normalization. 10. Query-side generic-term handling from corpus statistics.
-11. B5 Evidence QC / Gate (thresholds from dev score distributions; errata registry after engineering confirmation).
-12. Dense / hybrid trial (local model first; external API only with operator approval); RRF only with two real lanes.
-13. Generation (provider swappable; human-labeled answer benchmark before any LLM judge). 14. Operations: query logging, feedback into the benchmark, held-out rotation.
+6. B4 routing / metadata filtering: doc_type, audience, entity-resolved product filter, third-party excluded before retrieval.
+7. Retrieval CLI with `--prompt` and `--trace` (prints the evidence and the prompt; does not call any LLM).
+8. Dense retrieval: local embedding model and Gemini embedding API, each as a lane with its own ablation.
+9. Fusion (RRF) of the lexical and dense lanes, only with two real lanes.
+10. B3 exact technical scoring and conflict penalty. 11. B2 identifier / unit normalization. 12. Query-side generic-term handling from corpus statistics.
+13. Rerank: local cross-encoder over the fused candidates.
+14. B5 Evidence QC / Gate (thresholds from dev score distributions; errata registry after engineering confirmation).
+15. Generation (provider swappable; human-labeled answer benchmark before any LLM judge). 16. Operations: query logging, feedback into the benchmark, held-out rotation.
 
 Each stage behind a config switch with an ablation run; reBot filtered before retrieval for external users; thresholds only from benchmark data.
