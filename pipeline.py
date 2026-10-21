@@ -172,7 +172,7 @@ def registry_problems(e: dict, base: Path) -> list[str]:
     out = []
     for k, allowed in REGISTRY_FIELDS.items():
         v = e.get(k)
-        if not isinstance(v, str) or not v.strip() or v == TODO:
+        if not isinstance(v, str) or v.strip() in ("", TODO):
             out.append(f"{k} missing")
         elif allowed and v not in allowed:
             out.append(f"{k} {v!r} not in {allowed}")

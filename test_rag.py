@@ -430,6 +430,7 @@ def test_source_registry_checked(tmp_path):
          "audience": "external", "doc_type": "product_spec", "pdf_sha256": hashlib.sha256(b"pdf bytes").hexdigest()}
     assert pipeline.registry_problems(e, tmp_path) == []
     assert pipeline.registry_problems({**e, "owner": "TODO"}, tmp_path) == ["owner missing"]  # convert placeholder
+    assert pipeline.registry_problems({**e, "owner": " TODO "}, tmp_path) == ["owner missing"]
     assert pipeline.registry_problems({k: v for k, v in e.items() if k != "audience"}, tmp_path) == ["audience missing"]
     assert pipeline.registry_problems({**e, "doc_type": "manual"}, tmp_path)[0].startswith("doc_type 'manual' not in")
     (tmp_path / "a.pdf").write_bytes(b"other bytes")  # PDF replaced after registration
