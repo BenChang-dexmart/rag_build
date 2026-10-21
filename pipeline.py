@@ -507,6 +507,8 @@ def cmd_update(a: argparse.Namespace) -> int:
         die("source registry:\n  " + "\n  ".join(bad))
     print("PASS source registry: fields complete, every source PDF matches its pdf_sha256")
 
+    if not shutil.which("pdftotext"):
+        die("page maps: pdftotext not found; install poppler-utils")
     bad, notes = [], []
     for e, files in active:
         b, n = pagemap_problems(files, ROOT / e["source_pdf"], e["pdf_sha256"], {})
