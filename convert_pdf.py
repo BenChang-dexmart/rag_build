@@ -9,6 +9,10 @@ Writes into <out_dir>:
                      pages with a blank line gives exactly <stem>.md, so page
                      provenance survives splitting into chapter files
 
+  <stem>.structure.json  {"models", "pdf_sha256", "markdown_sha256", "document"}: the full DoclingDocument
+                     (item labels such as section_header / page_header, page numbers, bounding boxes), kept for
+                     cleaning and structuring (P1 decision 39); markdown_sha256 is the sha256 of <stem>.md
+
 Usage: .venv/bin/python convert_pdf.py <pdf> <out_dir>
 """
 import hashlib
@@ -45,6 +49,11 @@ def main() -> int:
     (out / f"{pdf.stem}.pages.json").write_text(
         json.dumps({"docling": version("docling"), "models": models(converter), "pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(), "pages": pages}, ensure_ascii=False, indent=0) + "\n",
         encoding="utf-8", newline="\n")
+    md_bytes = (full + "\n").encode("utf-8")
+    (out / f"{pdf.stem}.structure.json").write_text(
+        json.dumps({"models": models(converter), "pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
+                    "markdown_sha256": hashlib.sha256(md_bytes).hexdigest(), "document": doc.export_to_dict()},
+                   ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{pdf.name}: {len(pages)} pages, docling {version('docling')}")
     return 0
 

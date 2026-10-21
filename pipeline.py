@@ -124,8 +124,9 @@ def cmd_convert(a: argparse.Namespace) -> int:
         if json.loads((src / f"{pdf.stem}.pages.json").read_text(encoding="utf-8")).get("pdf_sha256") != sha:
             die(f"{a.from_raw} was not converted from this PDF")
         raw.mkdir(parents=True)
-        for f in (src / f"{pdf.stem}.md", src / f"{pdf.stem}.pages.json"):
-            shutil.copy2(f, raw / f.name)
+        for f in (src / f"{pdf.stem}.md", src / f"{pdf.stem}.pages.json", src / f"{pdf.stem}.structure.json"):
+            if f.exists() or not f.name.endswith(".structure.json"):  # older runs have no structure file
+                shutil.copy2(f, raw / f.name)
     else:
         env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}  # keep system (ROS) packages out of the venv
         subprocess.run([str(VENV_PY), str(ROOT / "convert_pdf.py"), str(pdf), str(raw)], check=True, env=env)
@@ -483,6 +484,25 @@ def cmd_pages(a: argparse.Namespace) -> int:
     return 0
 
 
+def structure_problems(rev_dir: Path, pdf_sha: str) -> list[str]:
+    """P1 decision 39: the revision's raw/ holds one DoclingDocument structure file, bound to the raw Markdown
+    and to the registered PDF."""
+    raw = rev_dir / "raw"
+    rel = raw.relative_to(ROOT).as_posix()
+    st, mds = sorted(raw.glob("*.structure.json")), sorted(raw.glob("*.md"))
+    if len(st) != 1 or len(mds) != 1:
+        return [f"{rel}: expected one *.structure.json and one docling *.md, found {len(st)} and {len(mds)}"]
+    data = json.loads(st[0].read_text(encoding="utf-8"))
+    out = []
+    if data.get("markdown_sha256") != hashlib.sha256(mds[0].read_bytes()).hexdigest():
+        out.append(f"{rel}: {st[0].name} was not made with {mds[0].name}")
+    if data.get("pdf_sha256") != pdf_sha:
+        out.append(f"{rel}: {st[0].name} is not from the registered PDF")
+    if not isinstance(data.get("document"), dict) or not isinstance(data.get("models"), dict):
+        out.append(f"{rel}: {st[0].name} has no document or models record")
+    return out
+
+
 def registry_problems(e: dict, base: Path) -> list[str]:
     """Missing or invalid source registry fields, and a source PDF that is absent or not the registered bytes."""
     out = []
@@ -517,6 +537,12 @@ def cmd_update(a: argparse.Namespace) -> int:
     if bad:
         die("source registry:\n  " + "\n  ".join(bad))
     print("PASS source registry: fields complete, every source PDF matches its pdf_sha256")
+
+    bad = [f"{e['doc_id']}/{e['version']}: {p}" for e, files in active
+           for p in structure_problems(files[0].parent, e["pdf_sha256"])]
+    if bad:
+        die("docling structure:\n  " + "\n  ".join(bad))
+    print("PASS docling structure: every revision keeps its DoclingDocument, bound to its raw Markdown and PDF")
 
     if not shutil.which("pdftotext"):
         die("page maps: pdftotext not found; install poppler-utils")

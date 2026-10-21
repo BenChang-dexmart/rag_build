@@ -678,3 +678,20 @@ def test_pagemap_hand_set_pages_checked(tmp_path):
         assert any("page map made with" in p for p in pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0])
     finally:
         pipeline.ROOT = root
+
+
+def test_structure_bound_to_raw(tmp_path, monkeypatch):
+    """P1 decision 39: the structure file must match the raw Markdown and the registered PDF."""
+    monkeypatch.setattr(pipeline, "ROOT", tmp_path)
+    raw = tmp_path / "rev" / "raw"
+    raw.mkdir(parents=True)
+    md = raw / "x.md"
+    md.write_text("# a\n", encoding="utf-8")
+    sha = __import__("hashlib").sha256(md.read_bytes()).hexdigest()
+    assert "found 0 and 1" in pipeline.structure_problems(raw.parent, "p")[0]
+    st = raw / "x.structure.json"
+    st.write_text(json.dumps({"markdown_sha256": sha, "pdf_sha256": "p", "document": {}, "models": {}}), "utf-8")
+    assert pipeline.structure_problems(raw.parent, "p") == []
+    assert "not from the registered PDF" in pipeline.structure_problems(raw.parent, "q")[0]
+    md.write_text("# b\n", encoding="utf-8")
+    assert "was not made with" in pipeline.structure_problems(raw.parent, "p")[0]
