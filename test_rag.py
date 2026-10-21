@@ -631,8 +631,12 @@ def test_pagemap_hand_set_pages():
     out, used, open_ = pipeline.resolve_crossed(lines, ivs, ivs2, {})
     assert out == ivs and used == [] and open_ == [[2, 1, 1, 2, 2], [3, 2, 2, 3, 3]]
     out, used, open_ = pipeline.resolve_crossed(lines, ivs, ivs2, {("same", 2): (3, 3)})  # second "same" only
-    assert out[2] == (3, 3) and used == [3] and open_ == [[2, 1, 1, 2, 2]]
+    assert out[2] == (3, 3) and used == [[3, 2, 2, 3, 3]] and open_ == [[2, 1, 1, 2, 2]]
     assert pipeline.occurrences(["x", "y", "x"]) == [1, 1, 2]
+    text = {2: "header body", 3: "header other"}
+    assert pipeline.hand_set_problem("header", (2, 2), (2, 2), (3, 3), text) is None  # either tool's page, if printed there
+    assert "outside" in pipeline.hand_set_problem("header", (4, 4), (2, 2), (3, 3), text)
+    assert "does not have" in pipeline.hand_set_problem("body", (3, 3), (2, 2), (3, 3), text)
 
 
 @pytest.mark.skipif(not CANOPEN_PDF.exists(), reason="needs the CANopen PDF")
@@ -653,8 +657,8 @@ def test_pagemap_hand_set_pages_checked(tmp_path):
         assert len(problems()) == 8 and all("set the page in" in p for p in problems())
         line = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")[96]  # line 97: Method 4, p128
         occ = pipeline.occurrences(ingest.normalize(md.read_text(encoding="utf-8")).split("\n"))[96]
-        manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [127, 127]}]}), "utf-8")
-        assert any("hand-set pages [127, 127]" in p for p in problems())
+        manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [126, 126]}]}), "utf-8")
+        assert any("hand-set pages [126, 126] outside" in p for p in problems())
         manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [128, 128]}]}), "utf-8")
         assert len(problems()) == 8 and any("has no evidence" in p for p in problems())
         manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [128, 128], "evidence": "p128"}]}), "utf-8")

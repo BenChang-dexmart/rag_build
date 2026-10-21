@@ -1,5 +1,5 @@
 {
- "_comment": "Hand-set pages for lines where the docling and pdftotext alignments disagree (MILESTONES P1 decision 34). pages must equal the pdftotext alignment; update checks it.",
+ "_comment": "Hand-set pages for lines where the docling and pdftotext alignments disagree (MILESTONES P1 decision 34). The line must be on that page of the PDF text layer and within the union of the two alignments' intervals; update checks it.",
  "lines": [
   {
    "line": "Start Position Case1：",

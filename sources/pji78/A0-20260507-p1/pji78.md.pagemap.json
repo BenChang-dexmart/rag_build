@@ -2,7 +2,7 @@
  "markdown": "pji78.md",
  "markdown_sha256": "ecb399e97eae153b113090015143012073c8f2687917e8035958fdcd8d85ac2e",
  "pdf_sha256": "acff8fd708966c8e3c7254420218f7c62523d79167ace9dee4f143321c41a86f",
- "manual_sha256": null,
+ "manual_sha256": "020e52e81b3f36f8d3c09e284148f5f74c19474c10ef4daea5b04cf9ceecdb83",
  "n_lines": 214,
  "page_range": [
   1,
@@ -13,8 +13,7 @@
   168,
   169
  ],
- "manual_lines": [],
- "unresolved_cross_check": [
+ "manual_lines": [
   [
    118,
    3,
@@ -30,6 +29,7 @@
    5
   ]
  ],
+ "unresolved_cross_check": [],
  "runs": [
   [
    1,

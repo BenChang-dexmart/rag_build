@@ -311,15 +311,27 @@ def occurrences(lines: list[str]) -> list[int]:
 def resolve_crossed(lines: list[str], ivs: list, ivs2: list, manual: dict) -> tuple[list, list[int], list]:
     """P1 decision 34: a line with a hand-set entry takes it; a non-blank line ingest keeps whose docling and
     pdftotext intervals do not overlap and has no entry is unresolved (update fails; the docling interval stays).
-    Returns (intervals, 1-based manual lines, unresolved [[line, docling lo, hi, pdftotext lo, hi]])."""
+    Returns (intervals, manual and unresolved lines, each [line, docling lo, hi, pdftotext lo, hi])."""
     ivs, used, unresolved = list(ivs), [], []
     for i, (ln, occ) in enumerate(zip(lines, occurrences(lines))):
         if (ln, occ) in manual:
+            used.append([i + 1, *ivs[i], *ivs2[i]])
             ivs[i] = manual[(ln, occ)]
-            used.append(i + 1)
         elif ln.strip() and ln not in ingest.DROP_LINES and (ivs[i][1] < ivs2[i][0] or ivs2[i][1] < ivs[i][0]):
             unresolved.append([i + 1, *ivs[i], *ivs2[i]])
     return ivs, used, unresolved
+
+
+def hand_set_problem(line: str, pages: tuple, docling: tuple, pdftotext: tuple, text: dict[int, str]) -> str | None:
+    """P1 decision 34 (amended 2026-10-21): a hand-set interval must lie within the union of the docling and
+    pdftotext intervals, and the PDF text layer must hold the line on one of its pages."""
+    lo, hi = pages
+    if not min(docling[0], pdftotext[0]) <= lo <= hi <= max(docling[1], pdftotext[1]):
+        return f"hand-set pages {list(pages)} outside docling {list(docling)} and pdftotext {list(pdftotext)}"
+    k = qc.squash(line)
+    if not k or not any(k in text.get(p, "") for p in range(lo, hi + 1)):
+        return f"hand-set pages {list(pages)} but the PDF text layer does not have this line there"
+    return None
 
 
 def build_pagemap(md: Path, raw_pages: dict, pdf: Path, pdf_sha: str, cache: dict) -> dict:
@@ -417,12 +429,13 @@ def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dic
         ivs2, _ = align_pages(lines, layout_rows(pdf, lo, hi, text_cache), text, lo, hi)
         found = dict.fromkeys(manual, False)
         open_lines = {u[0] for u in pm["unresolved_cross_check"]}  # reported above
+        docling = {m[0]: (m[1], m[2]) for m in pm["manual_lines"]}
         for n, (ln, occ, (c, d)) in enumerate(zip(tagged, occurrences(lines), ivs2), 1):
             if (str(ln), occ) in manual:  # P1 decision 34: a hand-set page must equal the pdftotext alignment
                 found[(str(ln), occ)] = True
-                if manual[(str(ln), occ)] != (c, d):
-                    problems.append(f"{rel}:{n}: hand-set pages {list(manual[(str(ln), occ)])} but aligning to the "
-                                    f"PDF text layer gives [{c}, {d}]")
+                why = hand_set_problem(ln, manual[(str(ln), occ)], docling.get(n, (c, d)), (c, d), text)
+                if why:
+                    problems.append(f"{rel}:{n}: {why}")
             elif n not in open_lines and ln.strip() and ln not in ingest.DROP_LINES and (ln.pages[1] < c or d < ln.pages[0]):
                 problems.append(f"{rel}:{n}: page map {list(ln.pages)} but aligning to the PDF text layer gives [{c}, {d}]")
         problems += [f"{rel}: {f.name + MANUAL_SUFFIX} entry {k[0]!r} (occurrence {k[1]}) matches no line"
