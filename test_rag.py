@@ -649,6 +649,7 @@ def test_pagemap_hand_set_pages_checked(tmp_path):
     d = HERE / "sources" / "canopen" / "v8-20260115-p2"
     md = tmp_path / "23-17-6-home-mode-hm.md"  # same name: file_range reads the dexmart-can header
     shutil.copy(d / md.name, md)
+    shutil.copytree(d / "raw", tmp_path / "raw")  # page maps carry the raw models record
     raw = json.loads(next((d / "raw").glob("*.pages.json")).read_text(encoding="utf-8"))
     side = md.with_name(md.name + ingest.PAGEMAP_SUFFIX)
     manual = md.with_name(md.name + pipeline.MANUAL_SUFFIX)
@@ -671,6 +672,8 @@ def test_pagemap_hand_set_pages_checked(tmp_path):
         manual.write_text(json.dumps({"lines": []}), "utf-8")  # changed after the map was made
         assert any("changed since the page map" in p for p in pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0])
         pm = json.loads(side.read_text(encoding="utf-8"))
+        side.write_text(json.dumps({**pm, "docling_models": {"ocr": "easyocr"}}), "utf-8")  # raw says "unrecorded"
+        assert any("docling_models does not match" in p for p in pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0])
         side.write_text(json.dumps({**pm, "poppler": "pdftotext version 0.0.0"}), "utf-8")  # made on another poppler
         assert any("page map made with" in p for p in pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0])
     finally:

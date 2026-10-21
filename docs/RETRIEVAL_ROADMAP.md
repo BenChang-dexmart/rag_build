@@ -21,7 +21,7 @@ B0 失敗主因（`eval/results/B0-analysis.md`）：問句通用詞蓋過重點
 | 順序 | 階段 | 做什麼 | 完成條件（exit criteria） |
 |---|---|---|---|
 | 1 | B1 收尾 | 操作員決定開關（建議 aliases + doc_product 開、terms 關）。 | MILESTONES 記錄決定；預設 config 寫死在 `retrieve.CONFIGS`。 |
-| 2 | **BV1 題庫擴充** | 收真實客戶問題（客服信件、聊天紀錄、業務常見問題）；目標 ≥150 題。固定拆成 dev（開發用）與 held-out（只在階段結束跑一次）。含簡體、英文、錯字、混合語言、多產品比較、文件沒寫的問題。 | 每類 ≥10 題；held-out ≥40 題且實作者看不到內容；`pipeline.py update` 驗證通過。 |
+| 2 | **BV1 題庫擴充** | 由 agent 出題（操作員 2026-10-21 決定，MILESTONES P1 決定 35 (2)：不收真實客戶問題）；目標 ≥150 題。固定拆成 dev（開發用）與 held-out（只在階段結束跑一次）。含簡體、英文、錯字、混合語言、多產品比較、文件沒寫的問題。 | 每類 ≥10 題；held-out ≥40 題且實作者看不到內容；`pipeline.py update` 驗證通過。 |
 | 3 | **B4 routing / metadata filtering**（提前） | corpus.json 加 `doc_type`（product_spec / protocol / third_party）與 `audience`（external / internal）。查詢先做 entity resolution（product_registry）；高信心命中產品時，候選限制為該產品文件＋協定文件（canopen、mit 對所有產品適用）；外部客戶一律排除 third_party。沒有命中產品 → 不過濾。 | 單一產品題 Contamination@6 ≈ 0；cross_product 題（兩個產品）Hit 不降；無產品題 Hit 不降；trace 記錄過濾理由。 |
 | 4 | **CLI `--prompt` / `--trace`** | `python3 cli.py "問題"`：表格列 top-k；`--prompt` 組成完整 prompt（規則＋證據＋問題），手動貼到 Claude 試；`--trace` 印每一階段的中間結果。 | 操作員用 20 題真實問題手動試，記錄回答品質（對／錯／該拒答）；結果存 `eval/results/e2e-YYYY-MM-DD.md`。 |
 | 5 | B3 exact technical scoring | 識別碼（`3014h`、`07-23`、`0x706`、型號）完整命中加分；段落提到別的產品而查詢沒提 → 扣分（conflict penalty）。 | technical_identifier Hit@1 提升；dev 與 held-out 都無退步。 |
@@ -31,6 +31,7 @@ B0 失敗主因（`eval/results/B0-analysis.md`）：問句通用詞蓋過重點
 | 9 | Dense / hybrid 試驗 | 本機小型 embedding（如 bge-m3，CPU）或付費 API（需操作員解除限制）；與 B4+B3 lexical 比較；兩條真實 lane 才做 RRF。 | 單獨 dense、hybrid 各有 ablation 數字；L／V 類題目改善；資料不出公司（本機）或經操作員核准（API）。 |
 | 10 | 生成端 | provider 可換；prompt 規則：只依證據回答、不推算規格、引用 chunk_id、證據不足就說不確定；答案層 benchmark（人工標 50 題正確答案後才用 LLM-judge）。 | 答案正確率、拒答正確率可量測。 |
 | 11 | 上線營運 | 記錄真實查詢與結果；未命中／拒答的題目回流 BV 題庫；每次新文件跑 `update` 自動跑分；每季換一批 held-out。 | 有回流流程與責任人。 |
+| 12 | 圖片描述 | 整個 RAG 跑通後，用多模態模型為每張圖片（PJI 尺寸圖、接線圖、CANopen／MIT 圖）寫描述並進向量庫（操作員 2026-10-21，MILESTONES P1 決定 37）。描述只進搜尋層還是可當規格證據，到時再決定。 | 圖片內容題的 ablation。 |
 
 ## 2. 需要謹慎的地方（按嚴重度）
 

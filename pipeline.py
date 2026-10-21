@@ -409,6 +409,12 @@ def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dic
             problems.append(f"{rel}: page map made with {pm.get('poppler')!r}, this machine has {poppler_version()!r}; run "
                             f"`pipeline.py pages {f.parent.relative_to(ROOT).as_posix()}` and review the page-map diff")
             continue
+        raws = sorted((f.parent / "raw").glob("*.pages.json"))
+        raw_models = json.loads(raws[0].read_text(encoding="utf-8")).get("models", "unrecorded") if len(raws) == 1 else None
+        if pm.get("docling_models") != raw_models:  # P1 decision 37 review: provenance must match the raw output
+            problems.append(f"{rel}: page map docling_models does not match raw/*.pages.json models; run "
+                            f"`pipeline.py pages {f.parent.relative_to(ROOT).as_posix()}`")
+            continue
         manual, manual_sha = load_manual(f)
         if pm.get("manual_sha256") != manual_sha:
             problems.append(f"{rel}: {f.name + MANUAL_SUFFIX} changed since the page map was made; run "
