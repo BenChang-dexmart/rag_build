@@ -217,7 +217,7 @@ Active documents：
 - PJI78
 - reBot B601
 
-damiao USB-CAN 目前 disabled。
+damiao USB-CAN PDF 不是公司文件（誤放），已於 2026-10-21 依操作員指示移除。
 
 ==================================================
 三、Ingestion 狀態

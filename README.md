@@ -65,7 +65,6 @@ manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑�
 
 ## TODO
 
-- `damiao_usb-can.pdf` 尚未轉 markdown（manifest 中 `enabled: false`）。
 - `tech file/parsed/` 是原始 docling 輸出（另含未採用的 CANopen／MIT docling 版），ingest 不讀。
 - PDF 不進 git（`tech file/*.pdf` 已 gitignore）。
 - `.step` CAD 檔不進語料。

@@ -213,17 +213,6 @@
       "format": "docling",
       "markdown": "sources/rebot-b601/20260915-p1/rebot-b601.md",
       "repeated_headings": []
-    },
-    {
-      "doc_id": "damiao-usb-can",
-      "version": "20260922",
-      "is_current": true,
-      "enabled": false,
-      "title": "DAMIAO USB-CAN 說明（尚未轉 markdown）",
-      "source_pdf": "tech file/damiao_usb-can.pdf",
-      "format": "docling",
-      "markdown": null,
-      "repeated_headings": []
     }
   ]
 }
