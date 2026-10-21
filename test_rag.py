@@ -656,6 +656,8 @@ def test_pagemap_hand_set_pages_checked(tmp_path):
         manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [127, 127]}]}), "utf-8")
         assert any("hand-set pages [127, 127]" in p for p in problems())
         manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [128, 128]}]}), "utf-8")
+        assert len(problems()) == 8 and any("has no evidence" in p for p in problems())
+        manual.write_text(json.dumps({"lines": [{"line": line, "occurrence": occ, "pages": [128, 128], "evidence": "p128"}]}), "utf-8")
         assert len(problems()) == 7
         manual.write_text(json.dumps({"lines": []}), "utf-8")  # changed after the map was made
         assert any("changed since the page map" in p for p in pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0])

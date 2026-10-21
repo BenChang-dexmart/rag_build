@@ -379,11 +379,20 @@ def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dic
         except ingest.PageMapError as e:
             problems.append(f"{rel}: {e}")
             continue
+        if "unresolved_cross_check" not in pm:
+            problems.append(f"{rel}: page map predates P1 decision 34; run "
+                            f"`pipeline.py pages {f.parent.relative_to(ROOT).as_posix()}`")
+            continue
         manual, manual_sha = load_manual(f)
         if pm.get("manual_sha256") != manual_sha:
             problems.append(f"{rel}: {f.name + MANUAL_SUFFIX} changed since the page map was made; run "
                             f"`pipeline.py pages {f.parent.relative_to(ROOT).as_posix()}`")
             continue
+        side_m = f.with_name(f.name + MANUAL_SUFFIX)
+        if side_m.exists():  # P1 decision 34: every hand-set entry carries its PDF evidence
+            problems += [f"{rel}: {side_m.name} entry {e.get('line')!r} has no evidence"
+                         for e in json.loads(side_m.read_text(encoding="utf-8"))["lines"]
+                         if not str(e.get("evidence", "")).strip()]
         for n, a, b, c, d in pm["unresolved_cross_check"]:
             problems.append(f"{rel}:{n}: docling gives [{a}, {b}], pdftotext [{c}, {d}]; set the page in "
                             f"{f.name + MANUAL_SUFFIX} (P1 decision 34)")
