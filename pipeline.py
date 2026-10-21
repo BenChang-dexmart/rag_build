@@ -284,7 +284,8 @@ def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dic
         pm = json.loads(side.read_text(encoding="utf-8"))
         lines = ingest.normalize(f.read_text(encoding="utf-8")).split("\n")
         if pm.get("pdf_sha256") != pdf_sha:
-            problems.append(f"{rel}: page map pdf_sha256 is not the registered PDF")
+            problems.append(f"{rel}: page map pdf_sha256 is not the registered PDF; run "
+                            f"`pipeline.py pages {f.parent.relative_to(ROOT).as_posix()}`")
             continue
         try:
             tagged = ingest.load_pagemap(f, lines)
