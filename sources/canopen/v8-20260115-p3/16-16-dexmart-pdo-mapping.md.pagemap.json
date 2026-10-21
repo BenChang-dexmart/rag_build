@@ -1,0 +1,81 @@
+{
+ "markdown": "16-16-dexmart-pdo-mapping.md",
+ "markdown_sha256": "5e91891548206d94718382809ef0517f58702db63b21e953f2f89169e07529d8",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 340,
+ "page_range": [
+  93,
+  104
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  340
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   93,
+   93
+  ],
+  [
+   39,
+   94,
+   94
+  ],
+  [
+   69,
+   95,
+   95
+  ],
+  [
+   97,
+   96,
+   96
+  ],
+  [
+   129,
+   97,
+   97
+  ],
+  [
+   158,
+   98,
+   98
+  ],
+  [
+   190,
+   99,
+   99
+  ],
+  [
+   224,
+   100,
+   100
+  ],
+  [
+   257,
+   101,
+   101
+  ],
+  [
+   293,
+   102,
+   102
+  ],
+  [
+   326,
+   103,
+   103
+  ],
+  [
+   339,
+   103,
+   104
+  ]
+ ]
+}

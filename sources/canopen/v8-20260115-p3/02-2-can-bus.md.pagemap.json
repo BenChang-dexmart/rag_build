@@ -1,0 +1,42 @@
+{
+ "markdown": "02-2-can-bus.md",
+ "markdown_sha256": "3362733181aa41a6b20fc0a5ace9b47df288b3354b868b22488d463efd4570d7",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 48,
+ "page_range": [
+  7,
+  9
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  27,
+  48
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   7,
+   7
+  ],
+  [
+   26,
+   7,
+   8
+  ],
+  [
+   29,
+   8,
+   8
+  ],
+  [
+   47,
+   8,
+   9
+  ]
+ ]
+}

@@ -697,3 +697,47 @@ def test_structure_bound_to_raw(tmp_path, monkeypatch):
     assert "was not made with" in pipeline.structure_problems(raw.parent, "p")[0]
     st.write_text("{not json", "utf-8")  # e.g. a truncated copy
     assert "is not valid JSON" in pipeline.structure_problems(raw.parent, "p")[0]
+
+
+# ------------------------------------------------- QC checks 7-10 (P1 item 40)
+MIT_PDF = HERE / "tech file" / "OMX MIT Mode-v7-20260611.pdf"
+
+
+def test_qc_log_mismatches_catch_unapplied_fixes(tmp_path):
+
+    src = HERE / "sources"
+    assert any("ALM-RST" in x for x in qc.log_mismatches(src / "canopen" / "v8-20260115-p2"))
+    assert any("範例 1：" in x for x in qc.log_mismatches(src / "mit" / "v7-20260611-p1"))
+    for rev in ("canopen/v8-20260115-p3", "mit/v7-20260611-p2", "pji57/A0-20260507-p1",
+                "pji78/A0-20260507-p1", "pji106/A0-20260507-p2"):
+        assert qc.log_mismatches(src / rev) == [], rev
+    (tmp_path / "a.md").write_text("x | ALM- RST | y\n", encoding="utf-8")
+    log = ("| # | 檔案 | 行 | 修改前 | 修改後 |\n|---|---|---|---|---|\n"
+           "| 1 | a.md | 1 | `¦ ALM- RST ¦` | `¦ ALM-RST ¦` |\n| 2 | a.md | 1 | x | `ALM- RST`…`zzzz` |\n")
+    (tmp_path / "CONVERSION_LOG-old.md").write_text(log, encoding="utf-8")
+    found = qc.log_mismatches(tmp_path)
+    assert [x.split()[1] for x in found] == ["1", "2"] and "zzzz" in found[1]
+    (tmp_path / "CONVERSION_LOG.md").write_text(f"{qc.LOG_SUPERSEDED}\n\n- CONVERSION_LOG-old.md 1：replaced\n", encoding="utf-8")
+    assert [x.split()[1] for x in qc.log_mismatches(tmp_path)] == ["2"]
+
+
+def test_qc_fake_spaces_and_token_hyphens():
+
+    md = "| ALM- RST | 速 度窗口 | 參數 05-30 |\n通訊 参數"
+    pdf = "ALM-\nRST\n速\n度窗口\n參數 05-30\n通訊 参數"
+    assert [x for _, x in qc.fake_spaces(md, pdf)] == ["LM- RST", "速 度窗口"]
+    assert qc.page_tokens("parameter 0928\nPage 3 of 9\nA ..... 12", {qc.furniture_key("Page3of9")}) == {"0928": 1}
+
+
+@pytest.mark.skipif(not MIT_PDF.exists(), reason="needs the MIT PDF")
+def test_qc_uncovered_pages_and_page_tokens(tmp_path):
+
+    md = tmp_path / "x.md"  # covers only p2; p1 (cover) text is missing from it
+    md.write_text("<!-- source: x | pages 2-2 -->\n" + qc.page_text(MIT_PDF, 2), encoding="utf-8")
+    report, _ = qc.check(MIT_PDF, [md])
+    sec10 = report.split("## 10.", 1)[1]
+    assert "- p1:" in sec10 and "- p2:" not in sec10
+    assert "先跑 `pipeline.py pages`" in report.split("## 7.", 1)[1].split("## 8.", 1)[0]
+    report, _ = qc.check(MIT_PDF, [HERE / "sources/mit/v7-20260611-p2/00-whole-document.md"])
+    assert "## 7. 逐頁數值 token：PDF 該頁比 Markdown 對應行多的 token（0）" in report
+    assert "## 10. 不在任何 Markdown 頁範圍內的頁（封面、目錄），Markdown 沒有的文字（0）" in report

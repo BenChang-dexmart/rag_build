@@ -1,0 +1,139 @@
+{
+ "markdown": "00-whole-document.md",
+ "markdown_sha256": "021fa93719f7bc2095300dc3e8a7ffd395bcacd5db0a61a834cdc9de3467ff80",
+ "pdf_sha256": "b03cc69f6b1aae5cd40c9963b0e97706af8381b144d8b8b154d7a91cfcf4f039",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 264,
+ "page_range": [
+  1,
+  11
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  8,
+  30,
+  36,
+  76,
+  78,
+  126,
+  128,
+  149,
+  151,
+  196,
+  203,
+  234,
+  248,
+  250
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   7,
+   1,
+   2
+  ],
+  [
+   10,
+   2,
+   2
+  ],
+  [
+   29,
+   2,
+   3
+  ],
+  [
+   32,
+   3,
+   3
+  ],
+  [
+   35,
+   3,
+   4
+  ],
+  [
+   38,
+   4,
+   4
+  ],
+  [
+   76,
+   4,
+   5
+  ],
+  [
+   80,
+   5,
+   5
+  ],
+  [
+   126,
+   5,
+   6
+  ],
+  [
+   130,
+   6,
+   6
+  ],
+  [
+   149,
+   6,
+   7
+  ],
+  [
+   153,
+   7,
+   7
+  ],
+  [
+   195,
+   7,
+   8
+  ],
+  [
+   198,
+   8,
+   8
+  ],
+  [
+   202,
+   8,
+   9
+  ],
+  [
+   205,
+   9,
+   9
+  ],
+  [
+   233,
+   9,
+   10
+  ],
+  [
+   236,
+   10,
+   10
+  ],
+  [
+   248,
+   10,
+   11
+  ],
+  [
+   252,
+   11,
+   11
+  ]
+ ]
+}

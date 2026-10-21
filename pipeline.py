@@ -573,7 +573,11 @@ def cmd_update(a: argparse.Namespace) -> int:
     if unapproved:
         die("not QC-approved (needs QC_REPORT.md and `Approved: YYYY-MM-DD <name>` in CONVERSION_LOG.md, "
             f"<name> one of corpus.json approvers {approvers}): " + ", ".join(unapproved))
-    print("PASS QC approval: every active revision approved")
+    logs = [f"{e['doc_id']}/{e['version']}: {x}" for e, files in active for x in qc.log_mismatches(files[0].parent)]
+    if logs:
+        die("CONVERSION_LOG 修改後 text not in the Markdown (a logged fix was never applied; fix it in a new revision, "
+            f"or list a row a later revision replaced under '{qc.LOG_SUPERSEDED}' in CONVERSION_LOG.md):\n  " + "\n  ".join(logs))
+    print("PASS QC approval: every active revision approved; every logged fix is in its Markdown")
 
     registered = {(e["doc_id"], e["version"]) for e in manifest["documents"]}
     for log in sorted((ROOT / "sources").glob("*/*/CONVERSION_LOG.md")):

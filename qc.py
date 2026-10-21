@@ -22,6 +22,16 @@ Plus one program check for column misalignment (operator 2026-10-20):
      spread over neighbouring PDF columns ("5 6"), a cell found left of an
      earlier cell (shifted row), and a row whose cells sit on distant lines.
      It narrows the human review of check 4; it does not replace it.
+Plus four checks from the second parsing audit (operator 2026-10-21, MILESTONES P1 item 40):
+  7. per page, numeric / hex / parameter tokens the PDF page has more often than the
+     Markdown lines mapped to that page (needs current page maps; furniture and
+     dot-leader contents lines are not counted)
+  8. CONVERSION_LOG rows whose 修改後 text is not in the Markdown (a logged fix never
+     applied); `pipeline.py update` refuses them
+  9. spaces inside a CJK word or after a hyphen (`速 度`, `ALM- RST`) that the PDF text
+     layer does not have: line-break residue (flagged only; cleaning is step 3)
+ 10. PDF pages outside every Markdown file's range (cover, contents) with text the
+     Markdown lacks
 
 Usage: python3 qc.py <pdf> <markdown>... [--out QC_REPORT.md]
 Needs poppler-utils (pdftotext, pdfinfo, pdfimages).
@@ -37,6 +47,8 @@ import subprocess
 import sys
 import unicodedata
 from pathlib import Path
+
+import ingest
 
 HEADER = re.compile(r"<!--\s*source:.*?pages\s+(\d+)\s*-\s*(\d+)")
 TOKEN = re.compile(r"(?<![0-9A-Za-z])(?:0x[0-9A-Fa-f]+|[0-9A-Fa-f]{2,8}h|\d{2}-\d{2}|\d+(?:\.\d+)?)(?![0-9A-Za-z])")
@@ -180,6 +192,87 @@ def check_rows(md: str, lines: list[list[list[str]]]) -> list[tuple[int, str, st
     return out
 
 
+def page_tokens(text: str, furn: set[str]) -> collections.Counter:
+    # hyphens dropped on both sides: pdftotext joins `09-` + `28` across a line break into `0928`
+    return collections.Counter(t.replace("-", "") for l in text.splitlines()
+                               if "....." not in l and furniture_key(squash(l)) not in furn
+                               for t in TOKEN.findall(l))
+
+
+def mapped_tokens(mp: Path, md: str) -> dict[int, collections.Counter] | None:
+    """Check 7: tokens of the Markdown lines on each page, from the page map; None if it is missing or stale."""
+    try:
+        tagged = ingest.load_pagemap(mp, ingest.normalize(md).split("\n"))
+    except ingest.PageMapError:
+        return None
+    out = collections.defaultdict(collections.Counter)
+    for ln in tagged or []:
+        if ln.pages:
+            toks = [t.replace("-", "") for t in TOKEN.findall(unicodedata.normalize("NFKC", html.unescape(ln)))]
+            for p in range(ln.pages[0], ln.pages[1] + 1):
+                out[p].update(toks)
+    return out if tagged else None
+
+
+LOG_AFTER = ("修改後", "修正後")
+LOG_SUPERSEDED = "## 已被取代的舊紀錄"
+
+
+def log_mismatches(rev: Path) -> list[str]:
+    """Check 8: CONVERSION_LOG*.md rows whose backticked 修改後 text is not in the revision's Markdown.
+    Whitespace and `¦`/`|` spacing are ignored; text is split on `…` and pieces under 4 characters
+    are skipped. Rows listed under LOG_SUPERSEDED in CONVERSION_LOG.md (`- <log file> <row #>：why`)
+    were replaced by a later revision and are not checked."""
+    def norm(s: str) -> str:
+        return re.sub(r" *\| *", "|", re.sub(r"\s+", " ", s.replace("¦", "|"))).strip()
+    mds = {p.name: norm(p.read_text(encoding="utf-8")) for p in rev.glob("*.md")
+           if not p.name.startswith(("CONVERSION_LOG", "QC_REPORT"))}
+    top = rev / "CONVERSION_LOG.md"
+    text = top.read_text(encoding="utf-8") if top.exists() else ""
+    skip = set(re.findall(r"^- (CONVERSION_LOG\S*\.md) (\S+?)：", text.split(LOG_SUPERSEDED, 1)[1], re.M)) \
+        if LOG_SUPERSEDED in text else set()
+    out = []
+    for lg in sorted(rev.glob("CONVERSION_LOG*.md")):
+        col = None
+        for line in lg.read_text(encoding="utf-8").splitlines():
+            if not line.startswith("|"):
+                col = None
+                continue
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+            if col is None:
+                col = next((i for i, c in enumerate(cells) if c in LOG_AFTER), -1)
+                continue
+            if col < 0 or col >= len(cells) or (lg.name, cells[0]) in skip:
+                continue
+            fn = next((m for m in mds if m in cells[1]), None) if len(cells) > 1 else None
+            if fn is None:
+                continue
+            for s in re.findall(r"`([^`]+)`", cells[col]):
+                for piece in s.split("…"):
+                    if len(norm(piece).strip("| ")) >= 4 and norm(piece).strip() not in mds[fn]:
+                        out.append(f"{lg.name} {cells[0]} {fn}: `{piece.strip()[:80]}`")
+    return out
+
+
+SPACE_CJK = r"㐀-鿿豈-﫿"
+SUSPECT_SPACE = re.compile(rf"(?<=[{SPACE_CJK}]) (?=[{SPACE_CJK}])|(?<=[0-9A-Za-z]-) (?=[0-9A-Za-z])")
+
+
+def fake_spaces(md: str, pdf_text: str) -> list[tuple[int, str]]:
+    """Check 9: (line, `left right`) for a space between CJK characters or after a hyphen that the
+    PDF text layer does not have (there it is a line break or nothing): line-break residue."""
+    flat = unicodedata.normalize("NFKC", pdf_text)
+    out = []
+    for n, line in enumerate(ingest.normalize(md).split("\n"), 1):
+        line = unicodedata.normalize("NFKC", html.unescape(line))
+        for m in SUSPECT_SPACE.finditer(line):
+            left = line[:m.start()].split(" ")[-1].strip("|")[-3:]
+            right = line[m.end():].split(" ")[0].strip("|")[:3]
+            if f"{left} {right}" not in flat:
+                out.append((n, f"{left} {right}"))
+    return out
+
+
 def check(pdf: Path, md_paths: list[Path]) -> tuple[str, int]:
     total = n_pages(pdf)
     imgs = image_pages(pdf)
@@ -188,7 +281,9 @@ def check(pdf: Path, md_paths: list[Path]) -> tuple[str, int]:
     furn = furniture(texts)
     out, findings = [f"# QC report: {pdf.name}", ""], 0
     covered: set[int] = set()
-    bodies, rows = [], []
+    bodies, rows, spaces = [], [], []
+    have: dict[int, collections.Counter] = collections.defaultdict(collections.Counter)
+    no_map = []
     for mp in md_paths:
         md = mp.read_text(encoding="utf-8")
         a, b = md_range(md, total)
@@ -201,13 +296,24 @@ def check(pdf: Path, md_paths: list[Path]) -> tuple[str, int]:
         extra_cjk = sorted(set(CJK.findall(md_n)) - set(CJK.findall(pdf_n)))
         findings += len(extra_tok) + len(extra_cjk)
         rows += [(mp.name, *r) for r in check_rows(md, layout_lines(layouts, a, b))]
+        spaces += [(mp.name, *x) for x in fake_spaces(md, "\n".join(texts[p] for p in range(a, b + 1)))]
+        if (mt := mapped_tokens(mp, md)) is None:
+            no_map.append(mp.name)
+        for p, c in (mt or {}).items():
+            have[p] += c
         out += [f"## {mp.name} (PDF p{a}-{b}, sha256 {hashlib.sha256(md.encode()).hexdigest()[:16]})", "",
                 f"- 1. Markdown 有、PDF 沒有的數值 token（{len(extra_tok)}）：" + (" ".join(f"`{t}`" for t in extra_tok) or "無"),
                 f"- 3. Markdown 有、PDF 沒有的中日韓字元（{len(extra_cjk)}）：" + ("".join(extra_cjk) or "無"), ""]
     # missing content is checked against the whole document, so chapter files with
     # overlapping page ranges do not report each other's text as missing
     sq = squash("\n".join(bodies))
-    missing, table_pages, review_imgs, reflowed = [], [], {}, 0
+    missing, table_pages, review_imgs, reflowed, outside = [], [], {}, 0, []
+    for p in sorted(set(range(1, total + 1)) - covered):
+        for line in layouts[p].splitlines():
+            for cell in re.split(r" {2,}", line.strip()):
+                c = squash(cell)
+                if len(c) >= 4 and "....." not in cell and c not in sq and furniture_key(c) not in furn:
+                    outside.append((p, cell))
     for p in sorted(covered):
         if is_table_page(layouts[p]):
             table_pages.append(p)
@@ -235,6 +341,22 @@ def check(pdf: Path, md_paths: list[Path]) -> tuple[str, int]:
     findings += len(rows)
     out += [f"## 6. 表格列與 PDF 對不上（{len(rows)}；疑似欄位錯位，逐列對 PDF）", ""]
     out += [f"- {f}:{n} {kind}：`{c[:80]}`" for f, n, kind, c in rows] or ["無"]
+    gaps = [] if no_map else [(p, t, n - have[p][t]) for p in sorted(covered)
+                              for t, n in sorted(page_tokens(texts[p], furn).items()) if have[p][t] < n]
+    findings += len(gaps) + len(no_map)
+    out += ["", f"## 7. 逐頁數值 token：PDF 該頁比 Markdown 對應行多的 token（{len(gaps)}）", ""]
+    out += [f"- 頁碼對照檔缺少或過期，無法逐頁比對（先跑 `pipeline.py pages`）：{', '.join(no_map)}"] if no_map else \
+        [f"- p{p}: `{t}` 少 {k} 次" for p, t, k in gaps] or ["無"]
+    logs = log_mismatches(md_paths[0].parent) if md_paths else []
+    findings += len(logs)
+    out += ["", f"## 8. CONVERSION_LOG 修改後的文字不在 Markdown（{len(logs)}；`pipeline.py update` 會擋）", ""]
+    out += [f"- {x}" for x in logs] or ["無"]
+    findings += len(spaces)
+    out += ["", f"## 9. PDF 沒有的字間空格（{len(spaces)}；多為換行殘留，第 3 步 cleaning 處理）", ""]
+    out += [f"- {f}:{n} `{x}`" for f, n, x in spaces] or ["無"]
+    findings += len(outside)
+    out += ["", f"## 10. 不在任何 Markdown 頁範圍內的頁（封面、目錄），Markdown 沒有的文字（{len(outside)}）", ""]
+    out += [f"- p{p}: {c}" for p, c in outside] or ["無"]
     out += ["", f"自動檢查項目數：{findings}。不論是否為 0，第 4、5 節都要人工核對後才能核准。", ""]
     return "\n".join(out), findings
 

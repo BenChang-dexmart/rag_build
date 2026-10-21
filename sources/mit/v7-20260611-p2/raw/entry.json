@@ -1,0 +1,11 @@
+{
+  "doc_id": "mit",
+  "version": "v7-20260611-p2",
+  "is_current": true,
+  "enabled": true,
+  "title": "OMX MIT Mode Rev 7",
+  "source_pdf": "tech file/OMX MIT Mode-v7-20260611.pdf",
+  "format": "dexmart-can-sections",
+  "markdown": "sources/mit/v7-20260611-p2/[0-9]*.md",
+  "repeated_headings": []
+}
