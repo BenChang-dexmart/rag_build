@@ -205,7 +205,7 @@ baseline
 無 GPU
 
 目前 corpus：
-6 active logical documents
+5 active logical documents
 來源檔數、chunk 數、block 數見 index/report.json（不在此寫死，2026-10-20 操作員決定）
 
 Active documents：
@@ -215,7 +215,8 @@ Active documents：
 - PJI106
 - PJI57
 - PJI78
-- reBot B601
+
+reBot B601 不是公司產品，已於 2026-10-21 依操作員指示從語料移除（MILESTONES P1 決定 20）。
 
 damiao USB-CAN PDF 不是公司文件（誤放），已於 2026-10-21 依操作員指示移除。
 
@@ -304,6 +305,8 @@ page_granularity = "document_range"
 
 PJI / reBot:
 page_granularity = "unknown"
+
+（2026-10-21 reBot 已移除，見 MILESTONES P1 決定 20。）
 
 不要製造假精準 citation。
 
@@ -602,6 +605,7 @@ PJI57 query 但 Retriever 找 PJI78
 
 reBot / DM document 當誘餌
 → external Dexmart answer 不可採用
+（2026-10-21 reBot 已移除，誘餌題隨文件刪除，見 MILESTONES BV0 修訂與 P1 決定 20。）
 
 無測試資料 / 無認證資料
 → 不可因 Top-K 一定存在就回答
