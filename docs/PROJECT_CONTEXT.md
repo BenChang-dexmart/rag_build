@@ -254,6 +254,7 @@ index/cleaned/...
 
 除非後續發現 correctness defect，
 不要重新設計 chunking。
+例外（操作員 2026-10-21，MILESTONES P1 決定 38 (a)：「ablation 證明更好就可改」）：indexing step 5 可以比較 parent/child chunk 等切法，benchmark ablation 證明更好才採用。
 
 Retrieval 開始後，若只是因 Hit@K 不漂亮，
 不要第一反應就亂改 chunking。
