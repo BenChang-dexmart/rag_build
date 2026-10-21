@@ -1,7 +1,7 @@
 # Conversion log: pji106 / A0-20260507-p2
 
 PDF: PJI106-T10R9N-DE-NB-CN-FS-A0_20260507.pdf (sha256 bdd9d98fb8796c0bf5cb42c0975e7b810a4de61b6066935d64a340e86879ea0d)
-Converter: docling 2.140.0 via pipeline.py convert (inherited from A0-20260507-p1; `raw/` is a copy of the -p1 docling output)
+Converter: docling 2.140.0 via pipeline.py convert (inherited from A0-20260507-p1; `raw/` is a copy of the -p1 docling output, except `raw/entry.json`, the pipeline-written corpus entry, updated to this version)
 QC report: QC_REPORT.md
 
 Approved: (pending; replace with `Approved: YYYY-MM-DD <name>` after review)

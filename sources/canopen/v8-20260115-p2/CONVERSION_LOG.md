@@ -1,7 +1,7 @@
 # Conversion log: canopen / v8-20260115-p2
 
 PDF: DEXMART CANopen 說明-v8-20260115.pdf (sha256 754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514)
-Converter: docling 2.140.0 via pipeline.py convert (inherited from v8-20260115-p1; `raw/` is a copy of the -p1 docling output)
+Converter: docling 2.140.0 via pipeline.py convert (inherited from v8-20260115-p1; `raw/` is a copy of the -p1 docling output, except `raw/entry.json`, the pipeline-written corpus entry, updated to this version)
 QC report: QC_REPORT.md
 
 Approved: (pending; replace with `Approved: YYYY-MM-DD <name>` after review)
