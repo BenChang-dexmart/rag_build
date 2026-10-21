@@ -4,7 +4,7 @@
 
 ## 目前狀態
 
-已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；現行 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准）、B0 plain BM25 baseline（操作員 2026-10-20 核准）、B1 別名／用語 ablation（操作員 2026-10-20 核准，保留 aliases + doc_product）。
+已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；現行 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准；canopen、pji106 的轉檔修正為 `-p2`，操作員 2026-10-21 核准）、B0 plain BM25 baseline（操作員 2026-10-20 核准）、B1 別名／用語 ablation（操作員 2026-10-20 核准，保留 aliases + doc_product）。
 待做：依 `docs/RETRIEVAL_ROADMAP.md`：BV1 題庫擴充 → B4 依產品過濾 → CLI → B3 → B2 → B5 → dense → 生成端。
 
 ## 使用

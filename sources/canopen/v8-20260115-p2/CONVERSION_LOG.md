@@ -4,7 +4,7 @@ PDF: DEXMART CANopen 說明-v8-20260115.pdf (sha256 754a173ff491b8ca9ec3c1c66f73
 Converter: docling 2.140.0 via pipeline.py convert (inherited from v8-20260115-p1; `raw/` is a copy of the -p1 docling output, except `raw/entry.json`, the pipeline-written corpus entry, updated to this version)
 QC report: QC_REPORT.md
 
-Approved: (pending; replace with `Approved: YYYY-MM-DD <name>` after review)
+Approved: 2026-10-21 Ben (operator spot-checked 6 items against the PDF: CANopen p11, p14, p18, p55, p40 and PJI106 p5; line written by claude_2 at the operator's instruction; rag-reviewer round 2 passed 2026-10-21)
 
 ## 產生方式（2026-10-21）
 

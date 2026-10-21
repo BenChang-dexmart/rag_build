@@ -26,6 +26,8 @@ Switches: `aliases` (product_registry.json), `terms` (terminology.json, 50 group
 | B1-doc_product | 0.167 | 0.333 | 0.333 | 0.236 | 0.250 | 0.062 | 0 / 0 / 0 |
 | B1-terms | 0.083 | 0.417 | 0.417 | 0.236 | 0.125 | 0.125 | 3 / 0 / 3 |
 
+Re-based 2026-10-21 on canopen -p2 / pji106 -p2: BV0 B1-aliases+doc_product MRR 0.566 → 0.565, B1 (all) MRR 0.639 → 0.638 and Contamination@6 0.161 → 0.167, B0 CorrectProduct@1 0.269 → 0.308 (bv0-054 near-tie, see B0-analysis). Hit@k unchanged for every config; held-out unchanged. Conclusions and the kept switches are unaffected. Current numbers: `eval/results/B1.json`.
+
 12 questions is small: one question moves Hit@1 by 0.083. Read it as direction, not as a precise number.
 
 ## Per category
