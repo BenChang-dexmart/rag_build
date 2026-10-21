@@ -1,0 +1,62 @@
+{
+ "markdown": "07-7-network-management-nmt.md",
+ "markdown_sha256": "a52fe0d4ce9106a9517ec665cca067a1f9837628a478aa41558fa4882b4316f5",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "n_lines": 99,
+ "page_range": [
+  32,
+  36
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  31,
+  33,
+  51,
+  53,
+  83,
+  97,
+  99
+ ],
+ "runs": [
+  [
+   1,
+   32,
+   32
+  ],
+  [
+   30,
+   32,
+   33
+  ],
+  [
+   35,
+   33,
+   33
+  ],
+  [
+   50,
+   33,
+   34
+  ],
+  [
+   55,
+   34,
+   34
+  ],
+  [
+   82,
+   34,
+   35
+  ],
+  [
+   85,
+   35,
+   35
+  ],
+  [
+   96,
+   35,
+   36
+  ]
+ ]
+}

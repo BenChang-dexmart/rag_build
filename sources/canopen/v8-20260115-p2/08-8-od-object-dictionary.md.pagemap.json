@@ -1,0 +1,48 @@
+{
+ "markdown": "08-8-od-object-dictionary.md",
+ "markdown_sha256": "22015890ac3f6598bb1fcac49e92dc32af0d9977493f6f08e587a3e6c90757a3",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "n_lines": 114,
+ "page_range": [
+  36,
+  39
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  41,
+  80,
+  114
+ ],
+ "runs": [
+  [
+   1,
+   36,
+   36
+  ],
+  [
+   40,
+   36,
+   37
+  ],
+  [
+   43,
+   37,
+   37
+  ],
+  [
+   79,
+   37,
+   38
+  ],
+  [
+   82,
+   38,
+   38
+  ],
+  [
+   113,
+   38,
+   39
+  ]
+ ]
+}

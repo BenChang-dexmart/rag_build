@@ -7,7 +7,8 @@ New or revised document:
   1. python3 pipeline.py convert --doc-id pji78 --version A0-20260507-p1 \\
          --pdf "tech file/PJI78-....pdf" --title "PJI78 ... 規格" [--sections REGEX]
      docling -> sources/{doc_id}/{version}/raw/ (untouched output),
-     working Markdown next to it, QC_REPORT.md, CONVERSION_LOG.md template.
+     working Markdown next to it, QC_REPORT.md, CONVERSION_LOG.md template, and a
+     page map per Markdown file (`<file>.pagemap.json`, P1 decisions 24-28).
      Never overwrites an existing revision directory.
      --sections splits at Markdown lines matching REGEX into chapter files with a
      `<!-- source: ... pages N-M -->` header (page provenance kept, P1 item 8);
@@ -15,12 +16,13 @@ New or revised document:
   2. A human (or agent) reviews QC_REPORT.md against the PDF, fixes the working
      Markdown, logs each fix with its PDF page in CONVERSION_LOG.md, re-runs
      `python3 qc.py <pdf> <markdown>... --out <dir>/QC_REPORT.md` on the final text
-     (update refuses a report older than the Markdown), and adds
+     (update refuses a report older than the Markdown), re-runs
+     `python3 pipeline.py pages <dir>` (update refuses a page map older than the Markdown), and adds
      `Approved: YYYY-MM-DD <name>` (P1 item 6); <name> must be listed in
      corpus.json "approvers" (people only; agents never sign).
   3. python3 pipeline.py update
      validates every active revision (manifest, source registry fields, source PDF
-     sha256), prints the corpus.json entry for approved
+     sha256, page maps checked against the PDF text layer), prints the corpus.json entry for approved
      revisions not yet registered (a human pastes it; P1 item 9), then runs
      ingest, benchmark remap + validate, and tests. Stops at the first failure.
      Then runs the BM25 benchmark and B1 ablation (retrieve.py) and writes
@@ -31,6 +33,8 @@ Later milestones (B1, ...) add their steps to `update`.
 from __future__ import annotations
 
 import argparse
+import collections
+import difflib
 import hashlib
 import json
 import os
@@ -148,6 +152,7 @@ def cmd_convert(a: argparse.Namespace) -> int:
              "format": fmt, "markdown": f"{rel}/[0-9]*.md" if fmt == "dexmart-can-sections" else f"{rel}/{a.doc_id}.md",
              "repeated_headings": [], "pdf_sha256": sha,
              **{k: TODO for k in REGISTRY_FIELDS if k != "pdf_sha256"}}
+    write_pagemaps(md_files, raw, pdf)
     (raw / "entry.json").write_text(json.dumps(entry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{rel}: {len(md_files)} Markdown file(s), QC automatic findings {n}")
     print(f"next: review {rel}/QC_REPORT.md against the PDF, fix the Markdown, log fixes and approve in {rel}/CONVERSION_LOG.md")
@@ -165,6 +170,159 @@ def stale_report(report: Path, files: list[Path]) -> bool:
     """The QC report names each Markdown file with its sha256; any mismatch means it predates the edits."""
     listed = dict(re.findall(r"^## (.+?) \(PDF p\d+-\d+, sha256 ([0-9a-f]{16})\)\s*$", report.read_text(encoding="utf-8"), re.M))
     return any(listed.get(f.name) != hashlib.sha256(f.read_bytes()).hexdigest()[:16] for f in files)
+
+
+MIN_ANCHOR = 4  # squashed chars: shorter unpaired lines (cell values) are never pinned by search
+MIN_CHECK = 8  # squashed chars: shorter lines are not verified against the text layer (P1 decision 26)
+
+
+def file_range(md: Path, n_pages: int) -> tuple[int, int]:
+    """PDF page range of one Markdown file: its dexmart-can source header, else the whole PDF."""
+    m = ingest.SOURCE_HEADER.match(md.read_text(encoding="utf-8").split("\n", 1)[0])
+    return (int(m["a"]), int(m["b"])) if m else (1, n_pages)
+
+
+def text_layer(pdf: Path, lo: int, hi: int, cache: dict) -> dict[int, str]:
+    """Squashed pdftotext text per page, cached per PDF across calls."""
+    pages = cache.setdefault(str(pdf), {})
+    for p in range(lo, hi + 1):
+        if p not in pages:
+            pages[p] = qc.squash(qc.page_text(pdf, p))
+    return {p: pages[p] for p in range(lo, hi + 1)}
+
+
+def align_pages(lines: list[str], raw_pages: dict[int, str], text_pages: dict[int, str],
+                lo: int, hi: int) -> tuple[list[tuple[int, int]], list[int]]:
+    """Page interval per line (P1 decision 25). The corrected Markdown was edited from the docling output,
+    which is page text in page order, so a line diff (difflib, on squashed text, blank lines ignored) pairs
+    each unchanged line with its docling line and page: (p, p). Repeated text is resolved by position, not search.
+    An unpaired line whose text occurs in the docling text of exactly one page between its paired
+    neighbours is pinned to that page. Any other line without a pair (hand transcription, merged-cell
+    fill, repaired text, blank) gets (min, max) of the nearest located lines before and after (file range ends when there is none).
+    Then the PDF text layer widens: a line (>= MIN_CHECK chars) absent from the text layer of every page
+    in its interval but present within one page of it gets the interval extended to those pages
+    (content moved across a page break when a split table was merged).
+    Returns (intervals, 1-based numbers of non-blank lines left with a multi-page interval)."""
+    raw = [(qc.squash(l), p) for p in range(lo, hi + 1) for l in raw_pages.get(p, "").split("\n") if qc.squash(l)]
+    keys = [qc.squash(l) for l in lines]
+    idx = [i for i, k in enumerate(keys) if k]
+    sm = difflib.SequenceMatcher(None, [keys[i] for i in idx], [k for k, _ in raw], autojunk=False)
+    page = {}
+    for a, b, n in sm.get_matching_blocks():
+        for t in range(n):
+            page[idx[a + t]] = raw[b + t][1]
+
+    def bounds() -> tuple[list[int], list[int]]:
+        prev, nxt = [lo] * len(lines), [hi] * len(lines)
+        for i in range(1, len(lines)):
+            prev[i] = page.get(i - 1, prev[i - 1])
+        for i in range(len(lines) - 2, -1, -1):
+            nxt[i] = page.get(i + 1, nxt[i + 1])
+        return prev, nxt
+
+    # An unpaired line found in the docling text of exactly one page between its paired neighbours
+    # (docling joined a heading and its paragraph into one line) is pinned to that page.
+    prev, nxt = bounds()
+    pages_text = {p: qc.squash(raw_pages.get(p, "")) for p in range(lo, hi + 1)}
+    for i, k in enumerate(keys):
+        if i not in page and len(k) >= MIN_ANCHOR:
+            a, b = min(prev[i], nxt[i]), max(prev[i], nxt[i])
+            hits = [p for p in range(a, b + 1) if k in pages_text[p]]
+            if len(hits) == 1:
+                page[i] = hits[0]
+    prev, nxt = bounds()
+    out, inferred = [], []
+    for i, line in enumerate(lines):
+        a, b = (page[i], page[i]) if i in page else (min(prev[i], nxt[i]), max(prev[i], nxt[i]))
+        if len(keys[i]) >= MIN_CHECK and not any(keys[i] in text_pages[p] for p in range(a, b + 1)):
+            near = [p for p in (a - 1, b + 1) if p in text_pages and keys[i] in text_pages[p]]
+            a, b = min([a] + near), max([b] + near)
+        iv = (a, b)
+        out.append(iv)
+        if line.strip() and iv[0] != iv[1]:
+            inferred.append(i + 1)
+    return out, inferred
+
+
+def build_pagemap(md: Path, raw_pages: dict, pdf: Path, pdf_sha: str, cache: dict) -> dict:
+    """Sidecar content for one Markdown file (P1 decision 24)."""
+    lines = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")
+    lo, hi = file_range(md, max(int(k) for k in raw_pages))
+    ivs, inferred = align_pages(lines, {int(k): v for k, v in raw_pages.items()}, text_layer(pdf, lo, hi, cache), lo, hi)
+    runs = [[i + 1, a, b] for i, (a, b) in enumerate(ivs) if i == 0 or ivs[i - 1] != (a, b)]
+    return {"markdown": md.name, "markdown_sha256": hashlib.sha256(md.read_bytes()).hexdigest(), "pdf_sha256": pdf_sha,
+            "n_lines": len(lines), "page_range": [lo, hi], "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+            "inferred_lines": inferred, "runs": runs}
+
+
+def write_pagemaps(files: list[Path], raw_dir: Path, pdf: Path) -> None:
+    raws = sorted(raw_dir.glob("*.pages.json"))
+    if len(raws) != 1:
+        die(f"{raw_dir}: expected one docling *.pages.json, found {len(raws)}")
+    data = json.loads(raws[0].read_text(encoding="utf-8"))
+    if hashlib.sha256(pdf.read_bytes()).hexdigest() != data["pdf_sha256"]:
+        die(f"{pdf} is not the PDF docling converted into {raws[0]}")
+    cache: dict = {}
+    for f in files:
+        pm = build_pagemap(f, data["pages"], pdf, data["pdf_sha256"], cache)
+        f.with_name(f.name + ingest.PAGEMAP_SUFFIX).write_text(
+            json.dumps(pm, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(f"{f.relative_to(ROOT).as_posix()}: {pm['n_lines']} lines, pages {pm['page_range']}, "
+              f"{len(pm['inferred_lines'])} non-blank lines inferred")
+
+
+def pagemap_problems(files: list[Path], pdf: Path, pdf_sha: str, text_cache: dict) -> tuple[list[str], list[str]]:
+    """Presence, binding and text-layer verification of the page maps (P1 decisions 26-27).
+    Returns (problems, coverage notes)."""
+    problems, notes = [], []
+    for f in files:
+        side = f.with_name(f.name + ingest.PAGEMAP_SUFFIX)
+        rel = f.relative_to(ROOT).as_posix()
+        if not side.exists():
+            problems.append(f"{rel}: no page map; run `pipeline.py pages {f.parent.relative_to(ROOT).as_posix()}`")
+            continue
+        pm = json.loads(side.read_text(encoding="utf-8"))
+        lines = ingest.normalize(f.read_text(encoding="utf-8")).split("\n")
+        if pm.get("pdf_sha256") != pdf_sha:
+            problems.append(f"{rel}: page map pdf_sha256 is not the registered PDF")
+            continue
+        try:
+            tagged = ingest.load_pagemap(f, lines)
+        except ingest.PageMapError as e:
+            problems.append(f"{rel}: {e}")
+            continue
+        lo, hi = pm["page_range"]
+        text = text_layer(pdf, lo, hi, text_cache)
+        keys = [qc.squash(ln) for ln in tagged]
+        count = collections.Counter(keys)
+        checked = dict.fromkeys(range(lo, hi + 1), 0)
+        for n, (ln, k) in enumerate(zip(tagged, keys), 1):
+            if len(k) < MIN_CHECK or count[k] > 1:
+                continue  # repeated text has no single location to check
+            occ = [p for p in range(lo, hi + 1) if k in text[p]]
+            if len(occ) != 1:
+                continue
+            if not ln.pages[0] <= occ[0] <= ln.pages[1]:
+                problems.append(f"{rel}:{n}: page map {list(ln.pages)} but the PDF text layer has this line only on p{occ[0]}")
+            else:
+                checked[occ[0]] += 1
+        zero = [p for p, c in checked.items() if c == 0]
+        notes.append(f"{rel}: {sum(1 for c in checked.values() if c)} of {len(checked)} pages verified"
+                     + (f"; no text-layer check on p{', p'.join(map(str, zero))}" if zero else "")
+                     + f"; {len(pm['inferred_lines'])} lines inferred")
+    return problems, notes
+
+
+def cmd_pages(a: argparse.Namespace) -> int:
+    """(Re)generate the page maps of the current corpus revision stored in each directory."""
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for d in a.dirs:
+        d = (ROOT / d).resolve()
+        hits = [(e, fs) for e in manifest["documents"] if (fs := ingest.source_files(ROOT, e)) and fs[0].parent.resolve() == d]
+        if not hits:
+            die(f"{d}: no corpus.json revision has its Markdown here")
+        write_pagemaps(hits[0][1], d / "raw", ROOT / hits[0][0]["source_pdf"])
+    return 0
 
 
 def registry_problems(e: dict, base: Path) -> list[str]:
@@ -201,6 +359,17 @@ def cmd_update(a: argparse.Namespace) -> int:
     if bad:
         die("source registry:\n  " + "\n  ".join(bad))
     print("PASS source registry: fields complete, every source PDF matches its pdf_sha256")
+
+    bad, notes = [], []
+    for e, files in active:
+        b, n = pagemap_problems(files, ROOT / e["source_pdf"], e["pdf_sha256"], {})
+        bad += [f"{e['doc_id']}/{e['version']}: {x}" for x in b]
+        notes += n
+    if bad:
+        die("page maps:\n  " + "\n  ".join(bad))
+    print("PASS page maps: every Markdown line has a page interval; no line contradicts the PDF text layer")
+    for n in notes:
+        print("  " + n)
 
     approvers = manifest.get("approvers", [])
     unapproved = []
@@ -276,8 +445,10 @@ def main() -> int:
     c.add_argument("--from-raw", help="directory with convert_pdf.py output of the same PDF (skips docling)")
     c.add_argument("--sections", help="regex of chapter heading lines; '' = one file headed 'whole document'")
     sub.add_parser("update", help="validate, ingest, remap benchmark, test")
+    pg = sub.add_parser("pages", help="(re)generate the page maps of the revision in each directory")
+    pg.add_argument("dirs", nargs="+")
     a = ap.parse_args()
-    return cmd_convert(a) if a.cmd == "convert" else cmd_update(a)
+    return {"convert": cmd_convert, "update": cmd_update, "pages": cmd_pages}[a.cmd](a)
 
 
 if __name__ == "__main__":

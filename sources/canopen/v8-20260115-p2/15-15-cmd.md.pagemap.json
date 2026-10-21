@@ -1,0 +1,42 @@
+{
+ "markdown": "15-15-cmd.md",
+ "markdown_sha256": "e07db3343660b65b894a49b14a9e25b60b1e0ed55699f0f9870ef46366f194c8",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "n_lines": 57,
+ "page_range": [
+  90,
+  93
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  33,
+  57
+ ],
+ "runs": [
+  [
+   1,
+   90,
+   90
+  ],
+  [
+   23,
+   91,
+   91
+  ],
+  [
+   32,
+   91,
+   92
+  ],
+  [
+   35,
+   92,
+   92
+  ],
+  [
+   56,
+   92,
+   93
+  ]
+ ]
+}

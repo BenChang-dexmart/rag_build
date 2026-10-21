@@ -1,0 +1,72 @@
+{
+ "markdown": "pji78.md",
+ "markdown_sha256": "ecb399e97eae153b113090015143012073c8f2687917e8035958fdcd8d85ac2e",
+ "pdf_sha256": "acff8fd708966c8e3c7254420218f7c62523d79167ace9dee4f143321c41a86f",
+ "n_lines": 214,
+ "page_range": [
+  1,
+  5
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  168,
+  169
+ ],
+ "runs": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   63,
+   1,
+   2
+  ],
+  [
+   64,
+   2,
+   2
+  ],
+  [
+   84,
+   2,
+   3
+  ],
+  [
+   85,
+   3,
+   3
+  ],
+  [
+   119,
+   3,
+   4
+  ],
+  [
+   120,
+   4,
+   4
+  ],
+  [
+   168,
+   4,
+   5
+  ],
+  [
+   170,
+   4,
+   4
+  ],
+  [
+   174,
+   4,
+   5
+  ],
+  [
+   175,
+   5,
+   5
+  ]
+ ]
+}

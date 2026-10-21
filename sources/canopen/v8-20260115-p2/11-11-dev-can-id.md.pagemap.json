@@ -1,0 +1,26 @@
+{
+ "markdown": "11-11-dev-can-id.md",
+ "markdown_sha256": "2fdf66a3aeb9bcaa85534ba39c2ebdbab4fda9805a46cb2c2003faa06f29861c",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "n_lines": 17,
+ "page_range": [
+  57,
+  58
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  17
+ ],
+ "runs": [
+  [
+   1,
+   57,
+   57
+  ],
+  [
+   16,
+   57,
+   58
+  ]
+ ]
+}

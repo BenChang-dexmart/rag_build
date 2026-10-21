@@ -1,0 +1,66 @@
+{
+ "markdown": "21-17-4-cyclic-synchronous-position-mode-cs.md",
+ "markdown_sha256": "133e60cdbabacee35bf16aee9b27952f3b4e6887271c616aefe984db8bd2bc07",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "n_lines": 90,
+ "page_range": [
+  118,
+  122
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  23,
+  39,
+  41,
+  43,
+  60,
+  82
+ ],
+ "runs": [
+  [
+   1,
+   118,
+   118
+  ],
+  [
+   22,
+   118,
+   119
+  ],
+  [
+   25,
+   119,
+   119
+  ],
+  [
+   38,
+   119,
+   120
+  ],
+  [
+   45,
+   120,
+   120
+  ],
+  [
+   59,
+   120,
+   121
+  ],
+  [
+   62,
+   121,
+   121
+  ],
+  [
+   81,
+   121,
+   122
+  ],
+  [
+   84,
+   122,
+   122
+  ]
+ ]
+}

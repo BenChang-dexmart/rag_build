@@ -35,6 +35,43 @@ SOURCE_HEADER = re.compile(
     r" \| pages (?P<a>\d+)-(?P<b>\d+) \|.*-->$"
 )
 TABLE_SEP = re.compile(r"^\|[\s:|-]+\|$")
+PAGEMAP_SUFFIX = ".pagemap.json"  # sidecar: page interval per normalized line (MILESTONES P1 decisions 24-28)
+
+
+class PageMapError(ValueError):
+    pass
+
+
+class Line(str):
+    """A source line carrying its PDF page interval `pages` = (lo, hi), or None.
+    Being a str, it passes unchanged through cleaning, sectioning and blocking."""
+    pages: tuple[int, int] | None = None
+
+
+def span(intervals) -> list[int] | None:
+    """[min lo, max hi] over the known intervals, None if there are none."""
+    known = [iv for iv in intervals if iv]
+    return [min(iv[0] for iv in known), max(iv[1] for iv in known)] if known else None
+
+
+def load_pagemap(path: Path, lines: list[str]) -> list[Line] | None:
+    """Tag lines with pages from `<path>.pagemap.json`; None without a page map.
+    A page map that does not belong to these bytes raises: wrong pages are never shipped."""
+    side = path.with_name(path.name + PAGEMAP_SUFFIX)
+    if not side.exists():
+        return None
+    pm = json.loads(side.read_text(encoding="utf-8"))
+    if pm.get("markdown_sha256") != sha256_file(path) or pm.get("n_lines") != len(lines):
+        raise PageMapError(f"{side.name} does not match {path.name}; run `pipeline.py pages {path.parent}`")
+    out = []
+    for (start, lo, hi), nxt in zip(pm["runs"], [r[0] for r in pm["runs"][1:]] + [len(lines) + 1]):
+        for i in range(start, nxt):
+            ln = Line(lines[i - 1])
+            ln.pages = (lo, hi)
+            out.append(ln)
+    if len(out) != len(lines):
+        raise PageMapError(f"{side.name}: runs cover {len(out)} of {len(lines)} lines")
+    return out
 
 
 # ----------------------------------------------------------------- text utils
@@ -87,6 +124,7 @@ class Block:
     kind: str  # "paragraph" | "table"
     text: str
     parent_block_id: str | None = None
+    line_pages: list | None = None  # page interval per text line (None entries: unknown or repeated header)
 
 
 @dataclass
@@ -130,7 +168,7 @@ def parse_blocks(lines: list[str], section_index: int) -> list[Block]:
         nonlocal buf, kind
         if buf:
             bid = f"s{section_index:03d}:b{len(blocks):03d}"
-            blocks.append(Block(bid, kind, "\n".join(buf)))
+            blocks.append(Block(bid, kind, "\n".join(buf), line_pages=[getattr(l, "pages", None) for l in buf]))
         buf, kind = [], ""
 
     for ln in lines:
@@ -171,27 +209,31 @@ def split_oversized(block: Block, limit: int) -> list[Block]:
     room = limit - head_len
     assert room > 0, "table header alone exceeds limit"
 
-    parts: list[tuple[str, list[str]]] = []  # (kind, lines)
+    body_pages = (block.line_pages or [None] * len(lines))[len(header):]
+    no_head = [None] * len(header)  # a repeated header does not widen a part's pages
+    parts: list[tuple[str, list[str], list]] = []  # (kind, lines, line pages)
     cur: list[str] = []
+    cur_pages: list = []
     cur_len = 0
-    for ln in body:
+    for ln, pg in zip(body, body_pages):
         if len(ln) > room:
             if cur:
-                parts.append((block.kind, header + cur))
-                cur, cur_len = [], 0
+                parts.append((block.kind, header + cur, no_head + cur_pages))
+                cur, cur_pages, cur_len = [], [], 0
             for i in range(0, len(ln), room):
-                parts.append((block.kind + "_overflow", header + [ln[i : i + room]]))
+                parts.append((block.kind + "_overflow", header + [ln[i : i + room]], no_head + [pg]))
             continue
         if cur and cur_len + len(ln) + 1 > room:
-            parts.append((block.kind, header + cur))
-            cur, cur_len = [], 0
+            parts.append((block.kind, header + cur, no_head + cur_pages))
+            cur, cur_pages, cur_len = [], [], 0
         cur.append(ln)
+        cur_pages.append(pg)
         cur_len += len(ln) + 1
     if cur:
-        parts.append((block.kind, header + cur))
+        parts.append((block.kind, header + cur, no_head + cur_pages))
     return [
-        Block(f"{block.block_id}:p{i:03d}", kind, "\n".join(p), parent_block_id=block.block_id)
-        for i, (kind, p) in enumerate(parts)
+        Block(f"{block.block_id}:p{i:03d}", kind, "\n".join(p), parent_block_id=block.block_id, line_pages=pg)
+        for i, (kind, p, pg) in enumerate(parts)
     ]
 
 
@@ -204,7 +246,8 @@ def chunk_blocks(blocks: list[Block], heading_lines: list[str], soft: int = SOFT
     head_text = "\n\n".join(heading_lines)
     assert len(head_text) <= hard, "heading run alone exceeds hard limit"
     if not blocks:  # heading run with no body (e.g. at end of file)
-        return [{"text": head_text, "block_ids": [], "block_lineage": [], "source_block_ids": [], "overlap_block_id": None}]
+        return [{"text": head_text, "block_ids": [], "block_lineage": [], "source_block_ids": [], "overlap_block_id": None,
+                 "pages": span(getattr(h, "pages", None) for h in heading_lines)}]
     head = head_text + "\n\n" if heading_lines else ""
     block_limit = hard - len(head)
     fitted: list[Block] = []
@@ -226,6 +269,8 @@ def chunk_blocks(blocks: list[Block], heading_lines: list[str], soft: int = SOFT
         parts = ([overlap] if overlap else []) + cur
         text = prefix() + "\n\n".join(b.text for b in parts)
         assert len(text) <= hard, (len(text), hard)
+        heads = [getattr(h, "pages", None) for h in heading_lines] if not chunks else []
+        pages = span(heads + [pg for b in parts for pg in (b.line_pages or [])])
         chunks.append(
             {
                 "text": text,
@@ -235,6 +280,7 @@ def chunk_blocks(blocks: list[Block], heading_lines: list[str], soft: int = SOFT
                 ],
                 "source_block_ids": sorted({b.parent_block_id or b.block_id for b in cur}),
                 "overlap_block_id": overlap.block_id if overlap else None,
+                "pages": pages,
             }
         )
 
@@ -371,6 +417,11 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                     # range of the whole file: one top-level § chapter, or the whole PDF
                     page_granularity = "document_range" if whole else "chapter_range"
                     preamble_title = "" if whole else sec.lstrip("§").strip()
+            tagged = load_pagemap(path, lines)
+            if tagged is not None:
+                lines = tagged
+                pages = span(l.pages for l in tagged)
+                page_granularity = "page"
             stats: dict = {}
             cleaned = clean_lines(lines, entry.get("repeated_headings", []), stats)
             for k, v in stats.items():
@@ -403,7 +454,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                         "section_headings": [h[3:].strip() for h in sec.heading_lines],
                         "section_title": sec.title or None,
                         "section_title_source": ("file_header" if sec.key == "preamble" else "heading") if sec.title else None,
-                        "pages": pages, "page_granularity": page_granularity,
+                        "pages": ch["pages"] if page_granularity == "page" else pages, "page_granularity": page_granularity,
                         "block_ids": ch["block_ids"], "block_lineage": ch["block_lineage"],
                         "source_block_ids": ch["source_block_ids"], "overlap_block_id": ch["overlap_block_id"],
                         "source_path": spath, "source_sha256": sha,

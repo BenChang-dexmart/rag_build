@@ -1,0 +1,19 @@
+{
+ "markdown": "17-17-cia402.md",
+ "markdown_sha256": "031f0a6db6a0b0e2391ed10a503f64e598697d11172ac6cd0f5a7cf7ec2ca087",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "n_lines": 2,
+ "page_range": [
+  104,
+  104
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [],
+ "runs": [
+  [
+   1,
+   104,
+   104
+  ]
+ ]
+}

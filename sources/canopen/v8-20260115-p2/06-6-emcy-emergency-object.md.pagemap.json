@@ -1,0 +1,53 @@
+{
+ "markdown": "06-6-emcy-emergency-object.md",
+ "markdown_sha256": "226168b8bf582a3b2a75b9f3d83e2d7e1b9abd4f6249422294b7b1dacc18bb90",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "n_lines": 105,
+ "page_range": [
+  29,
+  32
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  25,
+  27,
+  29,
+  31,
+  33,
+  35,
+  72,
+  105
+ ],
+ "runs": [
+  [
+   1,
+   29,
+   29
+  ],
+  [
+   24,
+   29,
+   30
+  ],
+  [
+   37,
+   30,
+   30
+  ],
+  [
+   71,
+   30,
+   31
+  ],
+  [
+   74,
+   31,
+   31
+  ],
+  [
+   104,
+   31,
+   32
+  ]
+ ]
+}

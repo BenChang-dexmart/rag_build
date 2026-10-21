@@ -1,0 +1,26 @@
+{
+ "markdown": "01-1-rev-history.md",
+ "markdown_sha256": "df9d4e612a2519f002b9a725b3cf252c6c9ed03eb01ed6394d634afd3deb2c6d",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "n_lines": 9,
+ "page_range": [
+  6,
+  7
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  9
+ ],
+ "runs": [
+  [
+   1,
+   6,
+   6
+  ],
+  [
+   8,
+   6,
+   7
+  ]
+ ]
+}

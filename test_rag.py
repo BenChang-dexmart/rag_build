@@ -218,13 +218,44 @@ def test_corpus_section_identity_and_page_granularity(corpus):
         assert c["section_key"] in ("preamble", "heading")
         if c["section_key"] == "heading":
             assert c["section_title"] and c["section_title_source"] == "heading"
-        assert c["page_granularity"] in ("chapter_range", "document_range", "unknown")
-        assert (c["pages"] is None) == (c["page_granularity"] == "unknown")
+        assert c["page_granularity"] == "page"  # every current revision has a page map (P1 decision 27)
+        lo, hi = c["pages"]
+        assert 1 <= lo <= hi
     pji_pre = [c for c in chunks if c["doc_id"] == "pji57" and c["section_key"] == "preamble"]
     assert pji_pre and all(c["section_title"] is None for c in pji_pre)  # no fabricated title
-    assert {c["page_granularity"] for c in chunks if c["doc_id"] == "mit"} == {"document_range"}
-    assert {c["page_granularity"] for c in chunks if c["doc_id"] == "canopen"} == {"chapter_range"}
-    assert {c["page_granularity"] for c in chunks if c["doc_id"].startswith("pji")} == {"unknown"}
+    assert all(c["pages"][1] <= 11 for c in chunks if c["doc_id"] == "mit")
+    assert all(c["pages"][1] <= 6 for c in chunks if c["doc_id"].startswith("pji"))
+
+
+def test_pagemap_intervals_and_chunk_pages(tmp_path):
+    import pipeline
+    raw = {1: "Intro one\n\nSpec table", 2: "| a | b |\n|---|---|\n| r1 | x |\n| r2 | y |", 3: "Closing words here"}
+    text = {1: "intro one spec table", 2: "a b r1 x r2 y mergedrowtext", 3: "closing words here"}
+    lines = ["Intro one", "", "Spec table", "", "| a | b |", "|---|---|", "| r1 | x |", "| r2 | y |",
+             "| merged row text |", "hand transcribed", "", "Closing words here"]
+    ivs, inferred = pipeline.align_pages(lines, raw, {p: pipeline.qc.squash(t) for p, t in text.items()}, 1, 3)
+    assert ivs[0] == (1, 1) and ivs[6] == (2, 2) and ivs[11] == (3, 3)  # paired with docling lines
+    assert ivs[8] == (2, 3)  # unpaired, between a p2 line and the next paired line on p3
+    moved, _ = pipeline.align_pages(["Intro one", "row moved across break", "Spec table"], {1: "Intro one\nSpec table"},
+                                    {1: "introonespectable", 2: "rowmovedacrossbreak"}, 1, 2)
+    assert moved[1] == (1, 2)  # neighbours say p1, text layer only on the next page: widened, not moved
+    assert ivs[9] == (2, 3) and 10 in inferred  # hand text between p2 and p3: interval, no guessed page
+    md = tmp_path / "d.md"
+    md.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    runs = [[i + 1, a, b] for i, (a, b) in enumerate(ivs) if i == 0 or ivs[i - 1] != (a, b)]
+    side = tmp_path / ("d.md" + ingest.PAGEMAP_SUFFIX)
+    side.write_text(json.dumps({"markdown_sha256": ingest.sha256_file(md), "n_lines": len(lines), "runs": runs}), "utf-8")
+    tagged = ingest.load_pagemap(md, lines)
+    blocks = ingest.parse_blocks(tagged[4:], 0)  # table: lines 5-9; the merged row widens it to p3
+    assert ingest.span(blocks[0].line_pages) == [2, 3]
+    big = ingest.Block("s0:b0", "table", "\n".join(tagged[4:9]), line_pages=[(1, 1), None, (2, 2), (3, 3), (3, 3)])
+    parts = ingest.split_oversized(big, 30)
+    assert len(parts) > 1 and ingest.span(parts[0].line_pages) == [2, 2]  # repeated header does not widen
+    ch = ingest.chunk_blocks([ingest.Block("s0:b1", "paragraph", "x", line_pages=[(3, 3)])], [tagged[0]])
+    assert ch[0]["pages"] == [1, 3]  # heading line (p1) plus block (p3)
+    md.write_text("changed\n", encoding="utf-8")
+    with pytest.raises(ingest.PageMapError):  # a stale page map never ships pages
+        ingest.load_pagemap(md, ["changed"])
 
 
 # ----------------------------------------------------------------- tokenizer

@@ -43,6 +43,8 @@ python3 qc.py "tech file/X.pdf" sources/<doc>/<ver>/*.md --out sources/<doc>/<ve
 python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest → B0／B1 跑分
 ```
 
+頁碼對照檔：每個現行 Markdown 旁有 `<檔名>.pagemap.json`，記每一行在 PDF 的頁碼範圍（docling 逐頁輸出做 diff 對齊，再用 pdftotext 文字層驗證；MILESTONES P1 決定 24–29）。Markdown 改過後要跑 `python3 pipeline.py pages <版本目錄>` 重產，否則 `update` 會擋。chunk 的 `pages` 是該段實際涵蓋的頁，`page_granularity` = `page`。
+
 QC 關卡（`qc.py`）：Markdown 有而 PDF 沒有的數值與中文字、PDF 有而 Markdown 沒有的文字、表格列與 PDF 欄位對不上（疑似錯位），以及必須人工核對的表格頁與圖片頁。程式只負責標出問題，核准前仍須人工對照 PDF。
 
 ## corpus.json
@@ -72,7 +74,7 @@ manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑�
 
 `tokenizer.py`：`tokenize(text) -> list[str]`，chunk 與 query 共用。NFKC＋ASCII 小寫；技術識別碼保持完整（`pji57`、`3009h`、`0x706`、`07-23`、`15.5`）；型號連字號複合詞同時輸出全詞與各段；數字＋已知單位同時輸出全詞、數字、單位；CJK 用 bigram。試用：`python tokenizer.py "PJI57 額定轉矩"`。
 
-chunk metadata 新增：`section_key`（`preamble`｜`heading`）、`section_title` 可為 null、`section_title_source`、`page_granularity`（`chapter_range`｜`document_range`｜`unknown`）。評測 ground truth 以 `doc_id + section_index`（可加 `chunk_id`）為準，不用 section_title。
+chunk metadata 新增：`section_key`（`preamble`｜`heading`）、`section_title` 可為 null、`section_title_source`、`page_granularity`（現行一律 `page`；沒有頁碼對照檔時才是 `chapter_range`｜`document_range`｜`unknown`，`update` 不接受）。評測 ground truth 以 `doc_id + section_index`（可加 `chunk_id`）為準，不用 section_title。
 
 ## Benchmark V0
 
