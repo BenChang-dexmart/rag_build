@@ -74,6 +74,12 @@ Operator requirement (2026-10-20): every RAG stage is owned by a program; when n
 5a. (operator 2026-10-20: 「要，加表格列一致性檢查」) QC check 6, table rows: each Markdown table row is aligned left to right with the PDF layout line holding most of its text; it flags a short value cell spread over neighbouring PDF columns, a cell found left of an earlier cell (shifted row), and a row whose cells sit on distant PDF lines. Acceptance: on the pre-fix CANopen revision it flags EMCY Byte header, the 10.x byte `5 6` merges, RPDO/TPDO labels (12-1, 14-1), CST bit12, the 17-03 and 17-12 column shifts (test in `test_rag.py`, skipped without the PDF). Measured: 21 of the 32 logged §10–16 table defects; 62 rows to check on the corrected conv2 (false positives: Index cells vertically centred in tall PDF rows, rows split across pages, long note cells). Not caught: tables split across pages, content moved to another row across a page break, truncated cell text such as the JG / ISTOP conditions (15-1, 15-2; check 2 does not catch these either). Check 6 narrows the human table-page review (check 4); that review stays mandatory.
 10. Re-running the current documents reuses conv2: where fresh docling text matches the conv2 input, the already-verified conv2 correction is carried over; differing text is re-checked against the PDF. Hand-transcribed wiring-diagram text (PJI57 / PJI106 p6, verified by rag-reviewer) is carried over. The QC gate runs on every result.
 
+P1 follow-up decisions (2026-10-21, operator: 「其他parsing做完美」):
+
+11. `damiao_usb-can.pdf` is not a company document (misplaced): PDF deleted, corpus.json entry removed.
+12. Conversion fixes as new revisions `canopen/v8-20260115-p2` and `pji106/A0-20260507-p2` (copied from -p1, -p1 kept): ID/RTR/DLC frame tables repeat their vertically merged cells per decision 26 (ch04, ch10); `Sub- Index` → `Sub-Index` (88 places, PDF text is Sub-Index); PJI106 Power J1/J2 labels `B` `+` `N` `D` → `B+` `GND` (PDF p5). They go live only after a listed approver signs each log.
+13. Image text beyond the PJI57 / PJI106 p6 wiring diagrams: not transcribed for now.
+
 ## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
 Deliverables: tokenizer module + tests.
