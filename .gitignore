@@ -5,3 +5,4 @@ spike/
 tech file/*.pdf
 tech file/*.step
 .venv/
+.env
