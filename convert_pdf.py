@@ -4,7 +4,8 @@ pipeline.py calls it, nothing else imports it.
 
 Writes into <out_dir>:
   <stem>.md          whole-document Markdown (docling export, untouched)
-  <stem>.pages.json  {"<page_no>": "<markdown of that page>"}; joining the
+  <stem>.pages.json  {"docling", "models", "pdf_sha256", "pages": {"<page_no>": "<markdown of that page>"}};
+                     "models" records what the run used (P1 decision 36); joining the
                      pages with a blank line gives exactly <stem>.md, so page
                      provenance survives splitting into chapter files
 
@@ -16,7 +17,19 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
+from docling.datamodel.pipeline_options import PdfPipelineOptions
 from docling.document_converter import DocumentConverter
+from huggingface_hub import scan_cache_dir
+
+PACKAGES = ("docling", "docling-core", "docling-ibm-models", "docling-parse", "rapidocr", "torch")
+
+
+def models() -> dict:
+    """Package versions, OCR option and the cached docling-project model snapshots (all of them, if several)."""
+    snaps = {r.repo_id: sorted(v.commit_hash for v in r.revisions)
+             for r in scan_cache_dir().repos if r.repo_id.startswith("docling-project/")}
+    return {"packages": {p: version(p) for p in PACKAGES}, "ocr": PdfPipelineOptions().ocr_options.kind,
+            "hf_snapshots": snaps}
 
 
 def main() -> int:
@@ -28,7 +41,7 @@ def main() -> int:
     assert "\n\n".join(pages.values()) == full, "per-page export does not rebuild the document"
     (out / f"{pdf.stem}.md").write_text(full + "\n", encoding="utf-8", newline="\n")
     (out / f"{pdf.stem}.pages.json").write_text(
-        json.dumps({"docling": version("docling"), "pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(), "pages": pages}, ensure_ascii=False, indent=0) + "\n",
+        json.dumps({"docling": version("docling"), "models": models(), "pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(), "pages": pages}, ensure_ascii=False, indent=0) + "\n",
         encoding="utf-8", newline="\n")
     print(f"{pdf.name}: {len(pages)} pages, docling {version('docling')}")
     return 0

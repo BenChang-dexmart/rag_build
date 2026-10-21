@@ -342,7 +342,7 @@ def hand_set_problem(line: str, pages: tuple, docling: tuple, pdftotext: tuple, 
     return None
 
 
-def build_pagemap(md: Path, raw_pages: dict, pdf: Path, pdf_sha: str, cache: dict) -> dict:
+def build_pagemap(md: Path, raw_pages: dict, pdf: Path, pdf_sha: str, cache: dict, models="unrecorded") -> dict:
     """Sidecar content for one Markdown file (P1 decisions 24, 33, 34)."""
     lines = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")
     lo, hi = file_range(md, max(int(k) for k in raw_pages))
@@ -354,7 +354,9 @@ def build_pagemap(md: Path, raw_pages: dict, pdf: Path, pdf_sha: str, cache: dic
     inferred = [i + 1 for i, (a, b) in enumerate(ivs) if lines[i].strip() and a != b]
     runs = [[i + 1, a, b] for i, (a, b) in enumerate(ivs) if i == 0 or ivs[i - 1] != (a, b)]
     return {"markdown": md.name, "markdown_sha256": hashlib.sha256(md.read_bytes()).hexdigest(), "pdf_sha256": pdf_sha,
-            "manual_sha256": manual_sha, "poppler": poppler_version(), "n_lines": len(lines), "page_range": [lo, hi],
+            "manual_sha256": manual_sha, "poppler": poppler_version(),
+            "docling_models": models,  # P1 decision 36: "unrecorded" for raw output converted before models were recorded
+            "n_lines": len(lines), "page_range": [lo, hi],
             "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)", "inferred_lines": inferred,
             "manual_lines": used, "unresolved_cross_check": unresolved, "runs": runs}
 
@@ -368,7 +370,7 @@ def write_pagemaps(files: list[Path], raw_dir: Path, pdf: Path) -> None:
         die(f"{pdf} is not the PDF docling converted into {raws[0]}")
     cache: dict = {}
     for f in files:
-        pm = build_pagemap(f, data["pages"], pdf, data["pdf_sha256"], cache)
+        pm = build_pagemap(f, data["pages"], pdf, data["pdf_sha256"], cache, data.get("models", "unrecorded"))
         f.with_name(f.name + ingest.PAGEMAP_SUFFIX).write_text(
             json.dumps(pm, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"{f.relative_to(ROOT).as_posix()}: {pm['n_lines']} lines, pages {pm['page_range']}, "

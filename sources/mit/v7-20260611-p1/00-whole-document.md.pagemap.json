@@ -4,6 +4,7 @@
  "pdf_sha256": "b03cc69f6b1aae5cd40c9963b0e97706af8381b144d8b8b154d7a91cfcf4f039",
  "manual_sha256": null,
  "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
  "n_lines": 264,
  "page_range": [
   1,

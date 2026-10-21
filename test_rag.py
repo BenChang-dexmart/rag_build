@@ -613,6 +613,8 @@ def test_pagemap_committed_matches_generator_and_cross_check():
     raw = json.loads(next((d / "raw").glob("*.pages.json")).read_text(encoding="utf-8"))
     pm = pipeline.build_pagemap(md, raw["pages"], CANOPEN_PDF, raw["pdf_sha256"], {})
     assert pm == json.loads((d / (md.name + ingest.PAGEMAP_SUFFIX)).read_text(encoding="utf-8"))
+    assert pm["docling_models"] == "unrecorded"  # P1 decision 36: converted before models were recorded
+    assert pipeline.build_pagemap(md, raw["pages"], CANOPEN_PDF, raw["pdf_sha256"], {}, {"ocr": "auto"})["docling_models"] == {"ocr": "auto"}
     assert pipeline.pagemap_problems([md], CANOPEN_PDF, raw["pdf_sha256"], {})[0] == []
     lines = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")
     tagged = ingest.load_pagemap(md, lines)
