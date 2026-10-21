@@ -713,12 +713,13 @@ def test_qc_log_mismatches_catch_unapplied_fixes(tmp_path):
         assert qc.log_mismatches(src / rev) == [], rev
     (tmp_path / "a.md").write_text("x | ALM- RST | y\n", encoding="utf-8")
     log = ("| # | 檔案 | 行 | 修改前 | 修改後 |\n|---|---|---|---|---|\n"
-           "| 1 | a.md | 1 | `¦ ALM- RST ¦` | `¦ ALM-RST ¦` |\n| 2 | a.md | 1 | x | `ALM- RST`…`zzzz` |\n")
+           "| 1 | a.md | 1 | `¦ ALM- RST ¦` | `¦ ALM-RST ¦` |\n| 2 | a.md | 1 | x | `ALM- RST`…`zzzz` |\n"
+           "| 3 | gone.md | 1 | x | `whatever` |\n")
     (tmp_path / "CONVERSION_LOG-old.md").write_text(log, encoding="utf-8")
     found = qc.log_mismatches(tmp_path)
-    assert [x.split()[1] for x in found] == ["1", "2"] and "zzzz" in found[1]
+    assert [x.split()[1].rstrip(":") for x in found] == ["1", "2", "3"] and "zzzz" in found[1] and "gone.md" in found[2]
     (tmp_path / "CONVERSION_LOG.md").write_text(f"{qc.LOG_SUPERSEDED}\n\n- CONVERSION_LOG-old.md 1：replaced\n", encoding="utf-8")
-    assert [x.split()[1] for x in qc.log_mismatches(tmp_path)] == ["2"]
+    assert [x.split()[1].rstrip(":") for x in qc.log_mismatches(tmp_path)] == ["2", "3"]
 
 
 def test_qc_fake_spaces_and_token_hyphens():

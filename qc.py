@@ -246,6 +246,8 @@ def log_mismatches(rev: Path) -> list[str]:
                 continue
             fn = next((m for m in mds if m in cells[1]), None) if len(cells) > 1 else None
             if fn is None:
+                if len(cells) > 1 and ".md" in cells[1]:  # names a Markdown file this revision does not have
+                    out.append(f"{lg.name} {cells[0]}: file `{cells[1][:80]}` not in this revision")
                 continue
             for s in re.findall(r"`([^`]+)`", cells[col]):
                 for piece in s.split("…"):
