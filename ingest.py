@@ -117,10 +117,12 @@ def split_preamble(sec: "Section") -> list["Section"]:
     last: dict[str, int] = {}
     for i, (ln, role) in enumerate(zip(sec.lines, roles)):
         if not role:
+            if ln.strip():
+                raise PageMapError(f"preamble line without a role in the structure sidecar: {str(ln)[:60]!r}")
             continue
         if role not in out:
             if role == "spec":
-                title, src = ln.strip().strip("|").split("|")[0].strip(), "table_header"
+                title, src = first_cell(ln), "table_header"
             elif role == "drawing":
                 title, src = "圖面", "generated"
             elif role == "toc":
@@ -137,16 +139,20 @@ def split_preamble(sec: "Section") -> list["Section"]:
     return list(out.values())
 
 
-def section_path(stack: list[tuple[int, str]], heading_lines: list[str]) -> list[str]:
+def section_path(stack: list[tuple[int, str, bool]], heading_lines: list[str]) -> list[str]:
     """S4.2: update the open-heading stack with a heading run and return the path of titles. A heading
     closes every open heading at its level or deeper; a heading without a level only extends the run."""
     for h in heading_lines:
         lvl = getattr(h, "level", None)
-        if lvl is not None:
-            while stack and stack[-1][0] >= lvl:
-                stack.pop()
-        stack.append((lvl if lvl is not None else (stack[-1][0] + 1 if stack else 1), h[3:].strip()))
-    return [t for _, t in stack]
+        if lvl is None:  # no sidecar: one level below the last levelled heading still open
+            lvl = next((l for l, _, levelled in reversed(stack) if levelled), 0) + 1
+            levelled = False
+        else:
+            levelled = True
+        while stack and stack[-1][0] >= lvl:
+            stack.pop()
+        stack.append((lvl, h[3:].strip(), levelled))
+    return [t for _, t, _ in stack]
 
 
 def load_clean(path: Path) -> dict | None:
@@ -317,8 +323,11 @@ def parse_sections(lines: list[str], preamble_title: str) -> list[Section]:
     no heading line is lost: '## 4.5 SDO 讀取 FWVersion' followed directly by
     '## 步驟如下：' becomes one section whose heading_lines hold both lines."""
     sections = [Section(preamble_title, "preamble")]
+    fence = False  # S4.8: a `## ` line inside a fenced code block is code, not a heading
     for ln in lines:
-        if ln.startswith("## "):
+        if ln.startswith("```"):
+            fence = not fence
+        if ln.startswith("## ") and not fence:
             cur = sections[-1]
             if cur.key == "heading" and not cur.has_body() and getattr(ln, "figure_before", False):
                 cur.has_figure = True  # S4.6: an image between two headings ends the run
@@ -374,7 +383,7 @@ def parse_blocks(lines: list[str], section_index: int) -> list[Block]:
 
 
 LIST_ITEM = re.compile(r"^\s*-\s+")
-NUM_PREFIX = re.compile(r"^(?:\d+(?:\.\d+)*\.?\s+|\d+\.\s*|[一二三四五六七八九十]+、\s*)*")
+NUM_PREFIX = re.compile(r"^(?:\d+(?:\.\d+)*\.?\s+|\d+\.(?!\d)\s*|[一二三四五六七八九十]+、\s*)*")  # not 3.3V
 
 
 def squash_title(t: str) -> str:
@@ -390,6 +399,15 @@ def is_toc_list(b: Block, later_titles: set[str]) -> bool:
 
 
 LITERAL_PIPE = re.compile(r"\\\||&#124;|&#[xX]7[cC];")
+
+
+def first_cell(row: str) -> str:
+    """S4.3: the first cell of a table row, verbatim (literal pipes kept)."""
+    row = row.strip()
+    masked = LITERAL_PIPE.sub(lambda m: "\0" * len(m[0]), row)
+    start = 1 if masked.startswith("|") else 0
+    end = masked.find("|", start)
+    return row[start:end if end >= 0 else len(row)].strip()
 
 
 def table_cells(row: str) -> list[str]:
@@ -431,7 +449,8 @@ def merge_continued_tables(blocks: list[Block], stats: dict) -> list[Block]:
     return out
 
 
-XREF = re.compile(r"(?:請?參考|參見|見|[Ss]ee|[Rr]efer to)[\s：:]+([^)）。，,|\n]+)")
+XREF = re.compile(r"(?:請(?:參考|見)|(?<![^\s(（,，。:：;；|])(?:參考|見)|(?<![A-Za-z])(?:[Ss]ee|[Rr]efer to))[\s：:]+"
+                  r"((?:[^()（）。，,|\n]|\([^()\n]*\)|（[^（）\n]*）)+)")  # keyword at a word boundary; X may hold (…)
 
 
 PARENS = re.compile(r"\([^()]*\)|（[^（）]*）|\s*[(（][^)）]*$")  # bracketed text, or an unclosed one at the end
@@ -463,9 +482,12 @@ def nest_letter_items(lines: list[str], stats: dict) -> list[str]:
     """S4.7: `- a. …` directly after an ordered item `N. …` (or after a sibling letter item already nested)
     becomes a child item `  - a. …`; the indentation the PDF showed was lost in conversion."""
     out: list[str] = []
+    fence = False  # S4.8: code is never rewritten
     for ln in lines:
         prev = out[-1] if out else ""
-        if LETTER_ITEM.match(ln) and (ORDERED_ITEM.match(prev) or prev.startswith("  - ") and LETTER_ITEM.match(prev[2:])):
+        if ln.startswith("```"):
+            fence = not fence
+        if not fence and LETTER_ITEM.match(ln) and (ORDERED_ITEM.match(prev) or prev.startswith("  - ") and LETTER_ITEM.match(prev[2:])):
             ln = relined(ln, "  " + ln)
             stats["nested_letter_item"] = stats.get("nested_letter_item", 0) + 1
         out.append(ln)
@@ -665,7 +687,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(out_dir / "cleaned", ignore_errors=True)  # only current revisions, no stale review files
     report: dict = {"revisions": [], "warnings": [], "excluded_blocks": [], "headings_without_chunk": [],
-                    "unmatched_references": []}
+                    "unmatched_references": [], "level_mismatches": []}
     warn = report["warnings"].append
     chunk_rows: list[dict] = []
     block_rows: list[dict] = []
@@ -679,7 +701,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
             "chunks": 0, "oversized_splits": 0, "cleaning": {}, "structuring": {},
         }
         section_index = 0
-        stack: list[tuple[int, str]] = []  # open headings across the revision's files (S4.2)
+        stack: list[tuple[int, str, bool]] = []  # open headings (level, title, levelled) across files (S4.2)
         pending: list = []  # (spath, sha, pages, page_granularity, section) of every file, in order
         text_hashes: dict[str, str] = {}
 
@@ -719,6 +741,9 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
             sd = load_sections(path)
             if sd is not None:
                 lines = apply_levels(lines, sd)
+                report["level_mismatches"] += [{"doc_id": doc_id, "version": version, "source_path": spath, "line": n,
+                                                "heading": t, "tag_level": tl, "numbering_depth": d}
+                                               for n, t, tl, d in sd.get("level_mismatches", [])]
                 for _n, _lvl, src in sd["levels"]:
                     rev["structuring"]["level_" + src] = rev["structuring"].get("level_" + src, 0) + 1
             sc = load_clean(path)

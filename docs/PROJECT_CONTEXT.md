@@ -275,6 +275,8 @@ PJI preamble：
 section_key = "preamble"
 section_title = null
 
+（2026-10-22 補註，MILESTONES S4 rule 3，操作員核准「前言區規則」與「標題「圖面」標為程式產生，可搜尋」）：PJI 前言改拆成規格表、前言標題、圖面三種節。規格表與前言標題節的 section_title 是原文（表頭首格、docling section_header 文字），`section_title_source` 為 `table_header`／`preamble_header`；圖面節為程式產生的「圖面」，`section_title_source: generated`，只在 metadata、不寫進內文。仍不人工建立 semantic title；其他無標題前言維持 null。
+
 一般 heading：
 
 section_key = "heading"

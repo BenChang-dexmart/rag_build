@@ -210,8 +210,8 @@ General rules:
     - `relined()` keeps every line attribute (pages, level).
     - Ingest is byte-for-byte reproducible.
 12. Benchmark: ground truth is remapped under P1 item 44. Expected moves:
-    - 21 PJI preamble entries move to the spec-table sections.
-    - bv0-027's note entry moves to the `Note` section.
+    - 20 PJI preamble entries (BV0 18, holdout 2) move: 19 to the spec-table sections. (Written as 21 at spec time; corrected 2026-10-22 after rag-reviewer round 1, claude_2, delegated.)
+    - The 20th, bv0-027's note entry, moves to the `Note` section.
     - All PJI `section_index` values shift.
     - Remap proposals for the PJI moves are scripted and checked by a separate agent. B0/B1 are re-run and changes are reported per question with the cause; they do not block.
 

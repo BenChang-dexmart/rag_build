@@ -985,18 +985,66 @@ def test_s4_letter_items_nest_and_code_fence_is_atomic(corpus):
 def test_s4_cross_references_metadata_only(corpus):
     idx = {ingest.ref_key("4.4 三、 Abort SDO transfer protocol ( 中斷 SDO 傳輸 )"): 7, ingest.ref_key("5 PDO ( Process Data Object ) 通訊"): 9}
     refs, miss = ingest.cross_references("請參考 Abort SDO transfer protocol | 細節請參考 PDO 通訊 ) 見上 參考值 見 Other list (CMD)", idx)
-    assert refs == [7, 9] and miss == ["見 Other list (CMD"]
+    assert refs == [7, 9] and miss == ["見 Other list (CMD)"]
     rep, chunks, blocks, _ = corpus
     assert sum(len(b["references"]) > 0 for b in blocks) == 4
-    assert {u["phrase"] for u in rep["unmatched_references"]} >= {"見 Multi-drive 指令列表 (CMD", "see object 60FAh"}
+    assert {u["phrase"] for u in rep["unmatched_references"]} >= {"請見 Multi-drive 指令列表 (CMD)", "see object 60FAh"}
 
 
 def test_s4_preamble_toc_title_excluded_not_drawing(corpus):
     import pipeline
     lines = ["| Spec | Spec |", "|---|---|", "| a | 1 |", "", "12±1", "", "內容", "", "| Summary ....... 1 |", "", "## Summary"]
     roles = dict(pipeline.preamble_roles(lines, {"texts": []}))
-    assert roles == {1: "spec", 2: "spec", 3: "spec", 5: "drawing", 7: "toc", 9: "drawing"}  # row 9 is dropped by cleaning
+    assert roles == {1: "spec", 2: "spec", 3: "spec", 5: "drawing", 7: "toc", 9: "toc"}
     rep, chunks, _, _ = corpus
     assert {(x["doc_id"], x["reason"]) for x in rep["excluded_blocks"] if x["doc_id"].startswith("pji")} == {("pji57", "toc"), ("pji106", "toc")}
     assert not any("內容" == ln for c in chunks if c["doc_id"].startswith("pji") for ln in c["text"].split("\n"))
     assert all(c["pages"] for c in chunks)
+
+
+def test_s4_review_round1_regressions():
+    """Code review 2026-10-22 (reviews/2026-10-22-S4.md): each probe that failed before the fix."""
+    import pipeline
+    # 🔴 a preamble line with no role raises instead of vanishing; running headers do not end the preamble
+    def L(t, role=None):
+        ln = ingest.Line(t)
+        ln.role = role
+        return ln
+    with pytest.raises(ingest.PageMapError):
+        ingest.split_preamble(ingest.Section("", "preamble", lines=[L("| S | S |", "spec"), "", L("orphan text"), "", L("12", "drawing")]))
+    lines = ["| S | S |", "|---|---|", "", "## Running Header", "", "text after header", "", "## Real"]
+    assert dict(pipeline.preamble_roles(lines, {"texts": []}, {4})) == {1: "spec", 2: "spec", 6: "drawing"}
+    # 🟡 a TOC before the spec table is never the spec table
+    roles = dict(pipeline.preamble_roles(["| Intro ...... 1 |", "|---|", "", "| Spec | v |", "|---|---|", "| a | 1 |", "", "## H"], {"texts": []}))
+    assert roles[1] == "toc" and roles[4] == roles[6] == "spec"
+    # 🟡 `## ` and letter items inside a fence are code
+    secs = parse_sections(["## Ex", "```", "## comment", "x = 1", "", "y = 2", "```", "", "after"], "")
+    assert len(secs) == 1 and [b.kind for b in parse_blocks(secs[0].lines, 0)] == ["code", "paragraph"]
+    assert ingest.nest_letter_items(["```", "1. foo", "- a. bar", "```"], {}) == ["```", "1. foo", "- a. bar", "```"]
+    assert pipeline.heading_lines(["## A", "```", "## not", "```", "## B"], set()) == [(1, "A"), (5, "B")]
+    # 🟡 reference keywords need a word boundary; 請參考/請見 anywhere
+    idx = {ingest.ref_key("Wiring"): 5}
+    for t in ("意見：Wiring", "常見 Wiring", "僅供參考：Wiring", "We oversee Wiring", "I prefer to Wiring"):
+        assert ingest.cross_references(t, idx) == ([], []), t
+    for t in ("詳細內容請參考：Wiring", "請見 Wiring", "( 見 Wiring )", "see Wiring", "refer to Wiring"):
+        assert ingest.cross_references(t, idx)[0] == [5], t
+    # 🟢 rag-reviewer: text after a bracket still compares
+    assert ingest.cross_references("請參考 4 SDO ( Service Data Object ) 通訊", {ingest.ref_key("4 SDO ( Service Data Object ) 通訊"): 4})[0] == [4]
+    # 🟢 decimals are not number prefixes; literal pipe in the spec title; unlevelled headings pop
+    assert ingest.squash_title("3.3V") == "3.3V" and ingest.first_cell(r"| A \| B | C |") == r"A \| B"
+    st = []
+    assert [ingest.section_path(st, [h]) for h in ("## A", "## B", "## C")] == [["A"], ["B"], ["C"]]
+
+
+def test_s4_level_mismatches_reach_report(tmp_path):
+    md = tmp_path / "doc.md"
+    md.write_text("## 1.2 X\n\ntext\n", encoding="utf-8")
+    (tmp_path / "doc.md.sections.json").write_text(json.dumps({
+        "markdown_sha256": ingest.sha256_file(md), "levels": [[1, 1, "pdf_tag"]], "level_mismatches": [[1, "1.2 X", 1, 2]]}),
+        encoding="utf-8")
+    (tmp_path / "corpus.json").write_text(json.dumps({"approvers": [], "documents": [{
+        "doc_id": "d", "version": "v", "is_current": True, "enabled": True, "title": "D", "format": "docling",
+        "markdown": "doc.md", "source_pdf": "x.pdf", "repeated_headings": []}]}), encoding="utf-8")
+    rep = ingest.ingest(tmp_path / "corpus.json", tmp_path / "out")
+    assert rep["level_mismatches"] == [{"doc_id": "d", "version": "v", "source_path": "doc.md", "line": 1,
+                                        "heading": "1.2 X", "tag_level": 1, "numbering_depth": 2}]
