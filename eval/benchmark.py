@@ -70,6 +70,9 @@ def remap(qs: list[dict], chunks: list[dict]) -> list[str]:
         title.setdefault(section_of(c), c.get("section_title"))
     problems = []
     for q in qs:
+        if any("section_title" not in r for r in q["relevant"]):
+            problems.append(f"{q['id']}: entry without section_title (set it by hand)")
+            continue
         groups: dict[tuple, list[dict]] = {}
         for r in q["relevant"]:
             groups.setdefault((r["doc_id"], r["evidence"], r.get("section_title")), []).append(r)

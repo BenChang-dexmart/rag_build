@@ -519,11 +519,11 @@ def test_benchmark_remap_moves_unique_and_grouped_evidence_and_reports_ambiguous
     def ch(sec, text):
         return {"doc_id": "d", "section_index": sec, "chunk_id": f"d:v:s{sec:03d}:c000", "text": text}
     chunks = [ch(0, "intro"), ch(1, "alpha"), ch(2, "beta X"), ch(3, "beta Y"), ch(4, "gamma"), ch(5, "gamma")]
-    qs = [{"id": "q1", "relevant": [{"doc_id": "d", "section_index": 0, "evidence": "alpha"}]},
-          {"id": "q2", "relevant": [{"doc_id": "d", "section_index": 1, "evidence": "beta"},
-                                    {"doc_id": "d", "section_index": 2, "evidence": "beta"}]},
-          {"id": "q3", "relevant": [{"doc_id": "d", "section_index": 3, "evidence": "gamma"}]},
-          {"id": "q4", "relevant": [{"doc_id": "d", "section_index": 1, "evidence": "alpha"}]}]
+    qs = [{"id": "q1", "relevant": [{"doc_id": "d", "section_index": 0, "section_title": None, "evidence": "alpha"}]},
+          {"id": "q2", "relevant": [{"doc_id": "d", "section_index": 1, "section_title": None, "evidence": "beta"},
+                                    {"doc_id": "d", "section_index": 2, "section_title": None, "evidence": "beta"}]},
+          {"id": "q3", "relevant": [{"doc_id": "d", "section_index": 3, "section_title": None, "evidence": "gamma"}]},
+          {"id": "q4", "relevant": [{"doc_id": "d", "section_index": 1, "section_title": None, "evidence": "alpha"}]}]
     problems = benchmark.remap(qs, chunks)
     assert qs[0]["relevant"][0]["section_index"] == 1  # unique match moves
     assert [r["section_index"] for r in qs[1]["relevant"]] == [2, 3]  # same count, moved in order
@@ -541,6 +541,8 @@ def test_benchmark_remap_checks_section_title_not_only_evidence():
     problems = benchmark.remap(qs, chunks)
     assert qs[0]["relevant"][0]["section_index"] == 6  # follows the title, not the stale index
     assert qs[1]["relevant"][0]["section_index"] == 7 and [p[:3] for p in problems] == ["q2:"]
+    q3 = [{"id": "q3", "relevant": [{"doc_id": "d", "section_index": 9, "evidence": "XT30"}]}]  # no section_title key
+    assert benchmark.remap(q3, chunks)[0].startswith("q3: entry without section_title") and q3[0]["relevant"][0]["section_index"] == 9
 
 
 # --- B0 plain BM25 ---
