@@ -1238,6 +1238,8 @@ def test_s6_registry_product_id_rule(tmp_path):
     assert rule in pipeline.registry_problems({**e, "product_id": "pji57"}, tmp_path)
     assert rule in pipeline.registry_problems({**e, "doc_type": "product_spec"}, tmp_path)
     assert rule not in pipeline.registry_problems({**e, "doc_type": "product_spec", "product_id": "pji57"}, tmp_path)
+    assert "product_id 'nope' not in product_registry.json" in pipeline.registry_problems(
+        {**e, "doc_type": "product_spec", "product_id": "nope"}, tmp_path)
     for bad in (None, "", " "):
         assert rule in pipeline.registry_problems({**e, "doc_type": "product_spec", "product_id": bad}, tmp_path)
         assert rule in pipeline.registry_problems({**e, "product_id": bad}, tmp_path)

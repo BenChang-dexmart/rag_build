@@ -521,6 +521,8 @@ def registry_problems(e: dict, base: Path) -> list[str]:
     if (spec and not (isinstance(pid, str) and pid.strip())) or (not spec and "product_id" in e):
         # S6.2: the product filter keys on product_id; null or blank counts as missing
         out.append("product_id is required for doc_type product_spec and not allowed otherwise")
+    elif spec and pid not in json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"]:
+        out.append(f"product_id {pid!r} not in product_registry.json")
     sha = e.get("pdf_sha256") or ""
     if sha not in ("", TODO) and not re.fullmatch(r"[0-9a-f]{64}", sha):
         out.append("pdf_sha256 is not 64 lowercase hex digits")

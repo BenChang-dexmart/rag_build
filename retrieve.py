@@ -37,10 +37,11 @@ TERMS = ROOT / "terminology.json"
 MANIFEST = ROOT / "corpus.json"
 SWITCHES = ("aliases", "terms", "doc_product")
 PRE_S6 = ("aliases", "doc_product")  # kept after the B1 ablation (operator 2026-10-20); terms off
-DEFAULT = PRE_S6 + ("terms", "product_filter")  # S6 result 2026-10-22 (rules 1, 6); prefix not adopted
 CONFIGS = {"B0": (), "B1-aliases": ("aliases",), "B1-terms": ("terms",), "B1-doc_product": ("doc_product",),
            "B1-aliases+doc_product": ("aliases", "doc_product"), "B1": SWITCHES,  # doc_product alone adds no query token
-           "S4-B0+path": ("path",), "S4-adopted+path": ("aliases", "doc_product", "path")}  # S4.2 ablation
+           "S4-B0+path": ("path",), "S4-adopted+path": ("aliases", "doc_product", "path"),  # S4.2 ablation
+           "S6-adopted": ("aliases", "doc_product", "terms", "product_filter")}  # reported by every update
+DEFAULT = CONFIGS["S6-adopted"]  # S6 result 2026-10-22 (rules 1, 6); prefix not adopted
 
 
 def _phrase(p: str) -> str:
@@ -257,10 +258,12 @@ class ParentChild:
         heads: dict[tuple[str, int], str] = {}
         for c in chunks:
             heads.setdefault((c["doc_id"], c["section_index"]), "\n".join(c.get("section_headings") or []))
-        kids = [{"chunk_id": f"{self.units[k]['chunk_id']}:h", "doc_id": k[0], "section_index": k[1], "text": t}
-                for k, t in heads.items() if t]
+        pid = {c["doc_id"]: c.get("product_id") for c in chunks}  # children inherit it so product_filter applies
+        kids = [{"chunk_id": f"{self.units[k]['chunk_id']}:h", "doc_id": k[0], "section_index": k[1], "text": t,
+                 "product_id": pid[k[0]]} for k, t in heads.items() if t]
         kids += [{"chunk_id": f"{self.units[(b['doc_id'], b['section_index'])]['chunk_id']}:{b['block_id']}",
-                  "doc_id": b["doc_id"], "section_index": b["section_index"], "text": b["text"]}
+                  "doc_id": b["doc_id"], "section_index": b["section_index"], "text": b["text"],
+                  "product_id": pid[b["doc_id"]]}
                  for b in blocks if not b["excluded"] and (b["doc_id"], b["section_index"]) in self.units]
         self.bm25 = BM25(kids, analyzer=analyzer)
 
