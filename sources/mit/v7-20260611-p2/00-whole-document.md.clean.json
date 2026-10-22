@@ -1,0 +1,89 @@
+{
+ "markdown_sha256": "021fa93719f7bc2095300dc3e8a7ffd395bcacd5db0a61a834cdc9de3467ff80",
+ "pdf_sha256": "b03cc69f6b1aae5cd40c9963b0e97706af8381b144d8b8b154d7a91cfcf4f039",
+ "poppler": "pdftotext version 26.01.0",
+ "structure_sha256": "347ed3f571a2ba8ed0d579485cf75f0a585760ff096439c6b2181a820d324576",
+ "running_headers": [],
+ "spaces": [
+  [
+   254,
+   34
+  ],
+  [
+   257,
+   60
+  ],
+  [
+   257,
+   62
+  ],
+  [
+   257,
+   84
+  ],
+  [
+   258,
+   60
+  ],
+  [
+   258,
+   62
+  ],
+  [
+   258,
+   84
+  ],
+  [
+   259,
+   96
+  ],
+  [
+   260,
+   158
+  ],
+  [
+   264,
+   105
+  ]
+ ],
+ "spaces_not_verified": [
+  [
+   257,
+   "當 減速比",
+   "PDF has the space"
+  ],
+  [
+   257,
+   "或 減速比",
+   "PDF has the space"
+  ],
+  [
+   258,
+   "當 減速比",
+   "PDF has the space"
+  ],
+  [
+   258,
+   "或 減速比",
+   "PDF has the space"
+  ]
+ ],
+ "running_headers_without_line": [
+  [
+   "OMX MIT Mode",
+   2
+  ],
+  [
+   "OMX MIT Mode",
+   8
+  ],
+  [
+   "OMX MIT Mode",
+   9
+  ],
+  [
+   "OMX MIT Mode",
+   11
+  ]
+ ]
+}

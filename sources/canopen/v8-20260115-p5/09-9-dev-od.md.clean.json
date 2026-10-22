@@ -1,0 +1,126 @@
+{
+ "markdown_sha256": "dd8a0782b6c4b7c49403c51a1068a74925c1d33f7cc6fbfc945c9baf591ae315",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "poppler": "pdftotext version 26.01.0",
+ "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "running_headers": [],
+ "spaces": [
+  [
+   22,
+   38
+  ],
+  [
+   23,
+   38
+  ],
+  [
+   23,
+   150
+  ],
+  [
+   28,
+   147
+  ],
+  [
+   42,
+   153
+  ],
+  [
+   59,
+   492
+  ],
+  [
+   59,
+   543
+  ],
+  [
+   59,
+   594
+  ],
+  [
+   59,
+   645
+  ],
+  [
+   317,
+   33
+  ],
+  [
+   318,
+   31
+  ]
+ ],
+ "spaces_not_verified": [
+  [
+   22,
+   "的數量 寫入0",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   24,
+   "e同步 報文C",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   27,
+   "me製 造商設",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   36,
+   "子(單 位ms",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   42,
+   "e生產 者心跳",
+   "joined text not in the PDF text layer"
+  ]
+ ],
+ "running_headers_without_line": [
+  [
+   "DEXMART CANopen 說明",
+   40
+  ],
+  [
+   "DEXMART CANopen 說明",
+   41
+  ],
+  [
+   "DEXMART CANopen 說明",
+   42
+  ],
+  [
+   "DEXMART CANopen 說明",
+   43
+  ],
+  [
+   "DEXMART CANopen 說明",
+   44
+  ],
+  [
+   "DEXMART CANopen 說明",
+   45
+  ],
+  [
+   "DEXMART CANopen 說明",
+   46
+  ],
+  [
+   "DEXMART CANopen 說明",
+   47
+  ],
+  [
+   "DEXMART CANopen 說明",
+   48
+  ],
+  [
+   "DEXMART CANopen 說明",
+   49
+  ],
+  [
+   "DEXMART CANopen 說明",
+   51
+  ]
+ ]
+}

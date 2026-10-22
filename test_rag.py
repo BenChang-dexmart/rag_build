@@ -756,3 +756,65 @@ def test_qc_uncovered_pages_and_page_tokens(tmp_path):
     report, _ = qc.check(MIT_PDF, [HERE / "sources/mit/v7-20260611-p2/00-whole-document.md"])
     assert "## 7. 逐頁數值 token：PDF 該頁比 Markdown 對應行多的 token（0）" in report
     assert "## 10. 不在任何 Markdown 頁範圍內的頁（封面、目錄），Markdown 沒有的文字（0）" in report
+
+
+# --- C1 step 3 cleaning ---
+
+def _line(text, pages=(3, 3)):
+    ln = ingest.Line(text)
+    ln.pages = pages
+    return ln
+
+
+def test_c1_inline_rules_mask_bullet_entities_and_keep_pages():
+    st = {}
+    out = clean_lines([_line("[詳細內容請參考：Wiki - CAN](https://dexmart.atlassian.net/wiki/x)"),
+                       _line("see https://dexmart.atlassian.net/a/b now"), _line("see https://example.com/x"),
+                       _line("- o PDO Setting"), _line("  - o nested"), _line("- other"),
+                       _line("Pick &amp; Place - &gt; next"), _line("| a &#124; b | c &amp; d |")], [], st)
+    assert out == ["詳細內容請參考：Wiki - CAN [內部連結]", "see [內部連結] now", "see https://example.com/x",
+                   "  - PDO Setting", "    - nested", "- other", "Pick & Place - > next", "| a &#124; b | c & d |"]
+    assert all(ln.pages == (3, 3) for ln in out)
+    assert st == {"masked_internal_url": 2, "word_bullet": 2, "html_entity": 2}
+
+
+def test_c1_apply_clean_drops_headers_removes_spaces_and_checks():
+    lines = [_line("## OMS1 - Joint Motor Servo Drive"), _line("速 度窗口 與 位置", (4, 5)), _line("x")]
+    sc = {"running_headers": [[1, "OMS1 - Joint Motor Servo Drive"]], "spaces": [[2, 1], [2, 5]]}
+    st = {}
+    out = ingest.apply_clean(lines, sc, st)
+    assert out == ["速度窗口與 位置", "x"] and out[0].pages == (4, 5)
+    assert st == {"dropped_running_header": 1, "removed_fake_space": 2}
+    with pytest.raises(ingest.PageMapError):
+        ingest.apply_clean(lines, {"running_headers": [], "spaces": [[3, 0]]}, {})
+    with pytest.raises(ingest.PageMapError):
+        ingest.apply_clean(lines, {"running_headers": [[3, "x"]], "spaces": []}, {})
+
+
+def test_c1_running_headers_need_top_band_and_two_pages():
+    def item(label, text, page, t, l=28):
+        return {"label": label, "text": text, "prov": [{"page_no": page, "bbox": {"t": t, "l": l}}]}
+    doc = {"pages": {str(p): {"size": {"height": 842}} for p in (1, 2, 3)},
+           "texts": [item("section_header", "OMS1", 2, 811, 238), item("page_header", "OMS1", 3, 811, 238),
+                     item("section_header", "OMS1", 1, 400, 238),  # same text, mid page: the title
+                     item("section_header", "需要確認參數", 2, 576, 40), item("section_header", "需要確認參數", 3, 576, 40)]}
+    texts, need = pipeline.running_headers(doc)
+    assert texts == {"OMS1"} and need == {("OMS1", 2): 1}
+
+
+def test_c1_sidecars_current_and_rules_on_real_corpus(corpus):
+    rep, chunks, _, out = corpus
+    cl = {r["doc_id"]: r["cleaning"] for r in rep["revisions"]}
+    assert cl["canopen"]["word_bullet"] == 80 and cl["canopen"]["masked_internal_url"] == 1
+    assert {d: cl[d]["dropped_running_header"] for d in ("pji57", "pji78", "pji106")} == {"pji57": 5, "pji78": 4, "pji106": 5}
+    text = "\n".join(c["text"] for c in chunks)
+    assert "atlassian" not in text and "\n- o " not in text and "&gt;" not in text and "&amp;" not in text
+    assert not any("Joint Motor Servo Drive" in h for c in chunks for h in c["section_headings"])
+    # every removed space is one QC check 9 flags (C1.3)
+    md = HERE / "sources/pji57/A0-20260507-p3/pji57.md"
+    pdf = next(HERE / e["source_pdf"] for e in json.loads((HERE / "corpus.json").read_text(encoding="utf-8"))["documents"]
+               if (e["doc_id"], e["version"]) == ("pji57", "A0-20260507-p3"))
+    full = "\n".join(qc.page_text(pdf, p) for p in range(1, qc.n_pages(pdf) + 1))
+    flagged = {n for n, _ in qc.fake_spaces(md.read_text(encoding="utf-8"), full)}
+    removed = {n for n, _ in json.loads((md.parent / "pji57.md.clean.json").read_text(encoding="utf-8"))["spaces"]}
+    assert removed and removed <= flagged

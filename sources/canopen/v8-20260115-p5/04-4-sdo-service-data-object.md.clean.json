@@ -1,0 +1,44 @@
+{
+ "markdown_sha256": "9e2915677c08e71660e18c14e941d777fb73d4441cae3374362969b3aef67a63",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "poppler": "pdftotext version 26.01.0",
+ "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "running_headers": [],
+ "spaces": [
+  [
+   308,
+   63
+  ]
+ ],
+ "spaces_not_verified": [],
+ "running_headers_without_line": [
+  [
+   "DEXMART CANopen 說明",
+   12
+  ],
+  [
+   "DEXMART CANopen 說明",
+   13
+  ],
+  [
+   "DEXMART CANopen 說明",
+   14
+  ],
+  [
+   "DEXMART CANopen 說明",
+   16
+  ],
+  [
+   "DEXMART CANopen 說明",
+   17
+  ],
+  [
+   "DEXMART CANopen 說明",
+   19
+  ],
+  [
+   "DEXMART CANopen 說明",
+   20
+  ]
+ ]
+}

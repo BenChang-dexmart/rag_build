@@ -37,12 +37,14 @@ import collections
 import difflib
 import functools
 import hashlib
+import html
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -528,6 +530,128 @@ def registry_problems(e: dict, base: Path) -> list[str]:
     return out
 
 
+def running_headers(structure: dict) -> tuple[set[str], collections.Counter]:
+    """C1.2: texts docling places at one position near the top of two or more pages, and per (text, page)
+    the number of section_header items there (those are the ones docling exported as `##` lines)."""
+    heights = {int(k): v["size"]["height"] for k, v in structure.get("pages", {}).items()}
+    where: dict = collections.defaultdict(set)
+    heads: list = []
+    for t in structure["texts"]:
+        if t["label"] not in ("section_header", "page_header") or not t.get("prov"):
+            continue
+        pv = t["prov"][0]
+        key = (unicodedata.normalize("NFC", t["text"]).strip(), round(pv["bbox"]["t"]), round(pv["bbox"]["l"]))
+        if pv["bbox"]["t"] >= 0.9 * heights.get(pv["page_no"], float("inf")):
+            where[key].add(pv["page_no"])
+            if t["label"] == "section_header":
+                heads.append((key, pv["page_no"]))
+    keys = {k for k, ps in where.items() if len(ps) >= 2}
+    return {k[0] for k in keys}, collections.Counter((k[0], p) for k, p in heads if k in keys)
+
+
+def space_context(line: str, m: re.Match) -> tuple[str, str]:
+    """Same context as qc.fake_spaces: up to 3 characters each side of the space, within the cell/word."""
+    left = line[:m.start()].split(" ")[-1].strip("|")[-3:]
+    right = line[m.end():].split(" ")[0].strip("|")[:3]
+    return (unicodedata.normalize("NFKC", html.unescape(left)), unicodedata.normalize("NFKC", html.unescape(right)))
+
+
+def raw_text(pdf: Path, pages: tuple, cache: dict) -> str:
+    """NFKC pdftotext text of the pages with line breaks kept (cell-wrap check, C1.3)."""
+    raw = cache.setdefault(str(pdf) + "#raw", {})
+    for p in range(pages[0], pages[1] + 1):
+        if p not in raw:
+            raw[p] = unicodedata.normalize("NFKC", qc.page_text(pdf, p))
+    return "\n".join(raw[p] for p in range(pages[0], pages[1] + 1))
+
+
+def build_clean(md: Path, structure_path: Path, pdf: Path, pdf_sha: str, cache: dict) -> dict:
+    """C1.1-3: the cleaning sidecar of one Markdown file. Dies on a running header without a single page."""
+    lines = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")
+    tagged = ingest.load_pagemap(md, lines)
+    if tagged is None:
+        die(f"{md}: no page map; run `pipeline.py pages {md.parent}` first")
+    structure = json.loads(structure_path.read_text(encoding="utf-8"))
+    texts, need = running_headers(structure["document"])
+    lo, hi = ingest.span(l.pages for l in tagged)
+    need = collections.Counter({k: v for k, v in need.items() if lo <= k[1] <= hi})
+    drops, spaces, kept = [], [], []
+    pages_text = cache.setdefault(str(pdf), {})
+    for n, ln in enumerate(tagged, 1):
+        if ln.startswith("## ") and ln[3:].strip() in texts:
+            x = ln[3:].strip()
+            if ln.pages[0] != ln.pages[1]:
+                die(f"{md.name}:{n}: running header {x!r} spans pages {list(ln.pages)}; set its page in the page map")
+            if need[(x, ln.pages[0])] > 0:
+                need[(x, ln.pages[0])] -= 1
+                drops.append([n, x])
+                continue
+        for m in qc.SUSPECT_SPACE.finditer(ln):
+            left, right = space_context(ln, m)
+            for p in range(ln.pages[0], ln.pages[1] + 1):
+                if p not in pages_text:
+                    pages_text[p] = unicodedata.normalize("NFKC", qc.page_text(pdf, p)).replace("\n", "")
+            text = "".join(pages_text[p] for p in range(ln.pages[0], ln.pages[1] + 1))
+            if not left or not right or not text.strip():
+                kept.append([n, f"{left} {right}", "no text layer" if not text.strip() else "no context"])
+            elif f"{left} {right}" in text:
+                kept.append([n, f"{left} {right}", "PDF has the space"])
+            elif left + right in text or (left.endswith("-") and left[:-1] + right in text):
+                spaces.append([n, m.start()])
+            elif not left.endswith("-") and any(
+                    re.search(re.escape(left) + r"\s", raw) and re.search(r"(?:^|\s)" + re.escape(right), raw, re.M)
+                    for raw in [raw_text(pdf, ln.pages, cache)]):
+                spaces.append([n, m.start()])  # CJK text wrapped inside a table cell: left ends a text run, right starts one
+            else:
+                kept.append([n, f"{left} {right}", "joined text not in the PDF text layer"])
+    return {"markdown_sha256": ingest.sha256_file(md), "pdf_sha256": pdf_sha, "poppler": poppler_version(),
+            "structure_sha256": hashlib.sha256(structure_path.read_bytes()).hexdigest(),
+            "running_headers": drops, "spaces": spaces, "spaces_not_verified": kept,
+            "running_headers_without_line": sorted([x, p] for (x, p), c in need.items() for _ in range(c))}
+
+
+def cmd_clean(a: argparse.Namespace) -> int:
+    """(Re)generate the cleaning sidecars of the current corpus revision stored in each directory (C1.1)."""
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for d in a.dirs:
+        d = (ROOT / d).resolve()
+        hits = [(e, fs) for e in manifest["documents"] if (fs := ingest.source_files(ROOT, e)) and fs[0].parent.resolve() == d]
+        if not hits:
+            die(f"{d}: no corpus.json revision has its Markdown here")
+        e, files = hits[0]
+        st = sorted((d / "raw").glob("*.structure.json"))
+        if len(st) != 1:
+            die(f"{d}/raw: expected one *.structure.json, found {len(st)}")
+        cache: dict = {}
+        for f in files:
+            sc = build_clean(f, st[0], ROOT / e["source_pdf"], e["pdf_sha256"], cache)
+            f.with_name(f.name + ingest.CLEAN_SUFFIX).write_text(
+                json.dumps(sc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+            print(f"{f.relative_to(ROOT).as_posix()}: {len(sc['running_headers'])} running headers, "
+                  f"{len(sc['spaces'])} spaces removed, {len(sc['spaces_not_verified'])} kept (not verified)")
+    return 0
+
+
+def clean_problems(files: list[Path], pdf_sha: str) -> list[str]:
+    """C1.1: every active Markdown has a cleaning sidecar bound to its bytes, PDF, structure file and poppler."""
+    out = []
+    for f in files:
+        rel, side = f.relative_to(ROOT).as_posix(), f.with_name(f.name + ingest.CLEAN_SUFFIX)
+        run = f"run `pipeline.py clean {f.parent.relative_to(ROOT).as_posix()}`"
+        if not side.exists():
+            out.append(f"{rel}: no cleaning sidecar; {run}")
+            continue
+        sc = json.loads(side.read_text(encoding="utf-8"))
+        st = sorted((f.parent / "raw").glob("*.structure.json"))
+        if sc.get("markdown_sha256") != ingest.sha256_file(f) or sc.get("pdf_sha256") != pdf_sha:
+            out.append(f"{rel}: cleaning sidecar does not match the Markdown or PDF; {run}")
+        elif len(st) != 1 or sc.get("structure_sha256") != hashlib.sha256(st[0].read_bytes()).hexdigest():
+            out.append(f"{rel}: cleaning sidecar does not match raw/*.structure.json; {run}")
+        elif sc.get("poppler") != poppler_version():
+            out.append(f"{rel}: cleaning sidecar made with {sc.get('poppler')!r}, this machine has {poppler_version()!r}; {run}")
+    return out
+
+
 def cmd_update(a: argparse.Namespace) -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     try:
@@ -559,6 +683,11 @@ def cmd_update(a: argparse.Namespace) -> int:
     print("PASS page maps: every Markdown line has a page interval; no line contradicts the PDF text layer")
     for n in notes:
         print("  " + n)
+
+    bad = [f"{e['doc_id']}/{e['version']}: {x}" for e, files in active for x in clean_problems(files, e["pdf_sha256"])]
+    if bad:
+        die("cleaning sidecars:\n  " + "\n  ".join(bad))
+    print("PASS cleaning sidecars: every active Markdown has a current cleaning sidecar")
 
     approvers = manifest.get("approvers", [])
     unapproved = []
@@ -640,8 +769,10 @@ def main() -> int:
     sub.add_parser("update", help="validate, ingest, remap benchmark, test")
     pg = sub.add_parser("pages", help="(re)generate the page maps of the revision in each directory")
     pg.add_argument("dirs", nargs="+")
+    cl = sub.add_parser("clean", help="(re)generate the cleaning sidecars of the revision in each directory")
+    cl.add_argument("dirs", nargs="+")
     a = ap.parse_args()
-    return {"convert": cmd_convert, "update": cmd_update, "pages": cmd_pages}[a.cmd](a)
+    return {"convert": cmd_convert, "update": cmd_update, "pages": cmd_pages, "clean": cmd_clean}[a.cmd](a)
 
 
 if __name__ == "__main__":

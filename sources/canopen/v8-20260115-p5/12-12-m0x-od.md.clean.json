@@ -1,0 +1,349 @@
+{
+ "markdown_sha256": "df75becde4245d78adf209367da0139be21d58daa9e975bca31c34c98601e568",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "poppler": "pdftotext version 26.01.0",
+ "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "running_headers": [],
+ "spaces": [
+  [
+   20,
+   37
+  ],
+  [
+   20,
+   91
+  ],
+  [
+   20,
+   104
+  ],
+  [
+   21,
+   37
+  ],
+  [
+   21,
+   115
+  ],
+  [
+   22,
+   32
+  ],
+  [
+   25,
+   36
+  ],
+  [
+   29,
+   33
+  ],
+  [
+   32,
+   38
+  ],
+  [
+   33,
+   38
+  ],
+  [
+   35,
+   36
+  ],
+  [
+   35,
+   103
+  ],
+  [
+   43,
+   36
+  ],
+  [
+   43,
+   48
+  ],
+  [
+   43,
+   60
+  ],
+  [
+   43,
+   72
+  ],
+  [
+   44,
+   36
+  ],
+  [
+   44,
+   48
+  ],
+  [
+   44,
+   60
+  ],
+  [
+   44,
+   72
+  ],
+  [
+   45,
+   36
+  ],
+  [
+   45,
+   48
+  ],
+  [
+   45,
+   60
+  ],
+  [
+   45,
+   72
+  ],
+  [
+   46,
+   36
+  ],
+  [
+   46,
+   48
+  ],
+  [
+   46,
+   60
+  ],
+  [
+   46,
+   72
+  ],
+  [
+   47,
+   36
+  ],
+  [
+   47,
+   48
+  ],
+  [
+   47,
+   60
+  ],
+  [
+   47,
+   72
+  ],
+  [
+   48,
+   36
+  ],
+  [
+   48,
+   48
+  ],
+  [
+   48,
+   60
+  ],
+  [
+   48,
+   72
+  ],
+  [
+   49,
+   36
+  ],
+  [
+   49,
+   48
+  ],
+  [
+   49,
+   60
+  ],
+  [
+   49,
+   72
+  ],
+  [
+   50,
+   36
+  ],
+  [
+   50,
+   48
+  ],
+  [
+   50,
+   60
+  ],
+  [
+   50,
+   72
+  ],
+  [
+   51,
+   36
+  ],
+  [
+   51,
+   48
+  ],
+  [
+   51,
+   60
+  ],
+  [
+   51,
+   72
+  ],
+  [
+   52,
+   36
+  ],
+  [
+   52,
+   48
+  ],
+  [
+   52,
+   60
+  ],
+  [
+   52,
+   72
+  ],
+  [
+   52,
+   496
+  ],
+  [
+   52,
+   547
+  ],
+  [
+   52,
+   598
+  ],
+  [
+   52,
+   649
+  ],
+  [
+   112,
+   31
+  ],
+  [
+   113,
+   31
+  ]
+ ],
+ "spaces_not_verified": [
+  [
+   53,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   53,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   53,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   53,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   54,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   54,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   54,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   54,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   55,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   55,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   55,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   55,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   56,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   56,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   56,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ],
+  [
+   56,
+   "通訊 参數",
+   "joined text not in the PDF text layer"
+  ]
+ ],
+ "running_headers_without_line": [
+  [
+   "DEXMART CANopen 說明",
+   59
+  ],
+  [
+   "DEXMART CANopen 說明",
+   60
+  ],
+  [
+   "DEXMART CANopen 說明",
+   61
+  ],
+  [
+   "DEXMART CANopen 說明",
+   62
+  ],
+  [
+   "DEXMART CANopen 說明",
+   63
+  ],
+  [
+   "DEXMART CANopen 說明",
+   64
+  ]
+ ]
+}

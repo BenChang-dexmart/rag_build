@@ -1,0 +1,96 @@
+{
+ "markdown_sha256": "cdd4fb1af65476d71b5a7bb91822a0a8deb549ca80339bf8a7c26fa9259e24a4",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "poppler": "pdftotext version 26.01.0",
+ "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "running_headers": [],
+ "spaces": [
+  [
+   6,
+   80
+  ],
+  [
+   6,
+   137
+  ],
+  [
+   80,
+   81
+  ],
+  [
+   80,
+   94
+  ],
+  [
+   82,
+   81
+  ],
+  [
+   82,
+   94
+  ],
+  [
+   82,
+   104
+  ],
+  [
+   84,
+   45
+  ],
+  [
+   84,
+   123
+  ],
+  [
+   86,
+   47
+  ],
+  [
+   87,
+   46
+  ],
+  [
+   88,
+   94
+  ],
+  [
+   92,
+   47
+  ]
+ ],
+ "spaces_not_verified": [
+  [
+   114,
+   "坡輸出 範圍內",
+   "PDF has the space"
+  ],
+  [
+   115,
+   "+斜坡 或",
+   "PDF has the space"
+  ],
+  [
+   115,
+   "-斜坡 或",
+   "PDF has the space"
+  ]
+ ],
+ "running_headers_without_line": [
+  [
+   "DEXMART CANopen 說明",
+   144
+  ],
+  [
+   "DEXMART CANopen 說明",
+   146
+  ],
+  [
+   "DEXMART CANopen 說明",
+   147
+  ],
+  [
+   "DEXMART CANopen 說明",
+   148
+  ]
+ ]
+}

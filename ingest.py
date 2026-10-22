@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import glob
 import hashlib
+import html
 import json
 import re
 import sys
@@ -36,6 +37,13 @@ SOURCE_HEADER = re.compile(
 )
 TABLE_SEP = re.compile(r"^\|[\s:|-]+\|$")
 PAGEMAP_SUFFIX = ".pagemap.json"  # sidecar: page interval per normalized line (MILESTONES P1 decisions 24-28)
+CLEAN_SUFFIX = ".clean.json"  # sidecar: running-header lines and fake spaces verified against the PDF (MILESTONES C1)
+INTERNAL_HOSTS = ("dexmart.atlassian.net",)  # C1.4: links that must not reach a customer
+_HOSTS = "|".join(re.escape(h) for h in INTERNAL_HOSTS)
+INTERNAL_LINK = re.compile(rf"\[([^\]]*)\]\(https?://(?:{_HOSTS})[^)]*\)")
+INTERNAL_URL = re.compile(rf"https?://(?:{_HOSTS})\S*")
+URL_MASK = "[內部連結]"
+WORD_BULLET = re.compile(r"^(\s*)- o (?=\S)")  # C1.5: Word level-2 bullet glyph exported as text
 
 
 class PageMapError(ValueError):
@@ -46,6 +54,70 @@ class Line(str):
     """A source line carrying its PDF page interval `pages` = (lo, hi), or None.
     Being a str, it passes unchanged through cleaning, sectioning and blocking."""
     pages: tuple[int, int] | None = None
+
+
+def relined(old: str, text: str) -> str:
+    """`text` carrying the page interval of `old` (str methods return plain str and drop it)."""
+    if not isinstance(old, Line):
+        return text
+    ln = Line(text)
+    ln.pages = old.pages
+    return ln
+
+
+def load_clean(path: Path) -> dict | None:
+    """The cleaning sidecar `<path>.clean.json` (C1.1), None if absent; a stale one raises."""
+    side = path.with_name(path.name + CLEAN_SUFFIX)
+    if not side.exists():
+        return None
+    sc = json.loads(side.read_text(encoding="utf-8"))
+    if sc.get("markdown_sha256") != sha256_file(path):
+        raise PageMapError(f"{side.name} does not match {path.name}; run `pipeline.py clean {path.parent}`")
+    return sc
+
+
+def apply_clean(lines: list[str], sc: dict, stats: dict) -> list[str]:
+    """Drop the sidecar's running-header lines and remove its verified fake spaces (C1.2-3).
+    Line numbers and columns refer to the normalized source lines; each is checked before use."""
+    drop = {n for n, _ in sc["running_headers"]}
+    cols: dict[int, list[int]] = {}
+    for n, c in sc["spaces"]:
+        cols.setdefault(n, []).append(c)
+    out = []
+    for n, ln in enumerate(lines, 1):
+        if n in drop:
+            if f"## {dict(sc['running_headers'])[n]}" != ln:
+                raise PageMapError(f"clean sidecar line {n} is not the recorded running header")
+            stats["dropped_running_header"] = stats.get("dropped_running_header", 0) + 1
+            continue
+        if n in cols:
+            s = str(ln)
+            for c in sorted(cols[n], reverse=True):
+                if s[c] != " ":
+                    raise PageMapError(f"clean sidecar line {n} col {c} is not a space")
+                s = s[:c] + s[c + 1:]
+            stats["removed_fake_space"] = stats.get("removed_fake_space", 0) + len(cols[n])
+            ln = relined(ln, s)
+        out.append(ln)
+    return out
+
+
+def clean_text(ln: str, stats: dict) -> str:
+    """In-line rules that need no PDF (C1.4-6). Returns the line with its page interval."""
+    s = str(ln)
+    s2 = INTERNAL_URL.sub(URL_MASK, INTERNAL_LINK.sub(lambda m: f"{m[1]} {URL_MASK}", s))
+    if s2 != s:
+        stats["masked_internal_url"] = stats.get("masked_internal_url", 0) + 1
+    s3 = WORD_BULLET.sub(lambda m: m[1] + "  - ", s2)
+    if s3 != s2:
+        stats["word_bullet"] = stats.get("word_bullet", 0) + 1
+    if "&" in s3:
+        keep = s3.startswith("|")  # C1.6: `&#124;` is a literal | inside a table cell
+        s4 = html.unescape(s3.replace("&#124;", "\0")).replace("\0", "&#124;") if keep else html.unescape(s3)
+        if s4 != s3:
+            stats["html_entity"] = stats.get("html_entity", 0) + 1
+        s3 = s4
+    return ln if s3 == s else relined(ln, s3)
 
 
 def span(intervals) -> list[int] | None:
@@ -109,7 +181,7 @@ def clean_lines(lines: list[str], repeated_headings: list[str], stats: dict) -> 
         else:
             if ln in repeated_headings:
                 seen_heading.add(ln)
-            out.append(ln)
+            out.append(clean_text(ln, stats))
     return out
 
 
@@ -423,6 +495,9 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                 pages = span(l.pages for l in tagged)
                 page_granularity = "page"
             stats: dict = {}
+            sc = load_clean(path)
+            if sc is not None:
+                lines = apply_clean(lines, sc, stats)
             cleaned = clean_lines(lines, entry.get("repeated_headings", []), stats)
             for k, v in stats.items():
                 rev["cleaning"][k] = rev["cleaning"].get(k, 0) + v

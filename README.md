@@ -47,6 +47,8 @@ python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → be
 
 轉檔來源：`convert_pdf.py` 把 docling 相關套件版本、OCR 設定與 Hugging Face 模型 snapshot 寫進 `raw/*.pages.json` 的 `models`，頁碼對照檔以 `docling_models` 帶出；2026-10-21 以前轉的檔記為 `unrecorded`（MILESTONES P1 決定 36）。另存 `raw/<stem>.structure.json`（完整 DoclingDocument：區塊類型、頁碼、座標），以 `markdown_sha256` 綁定 raw Markdown，`update` 檢查（決定 39）。
 
+清理（step 3，MILESTONES C1）：`python3 pipeline.py clean <版本目錄>` 對照 PDF 產生每個 Markdown 旁的 `<檔名>.clean.json`（綁定 Markdown／PDF／docling 結構檔 sha256 與 poppler 版本，`update` 檢查），記錄要刪的頁首重複標題（docling 結構檔顯示同一文字在兩頁以上的頁面頂端同一位置）與 PDF 文字層證實的假空格；沒證實的空格保留並列在 `spaces_not_verified`。ingest 套用對照檔，另以固定規則遮蔽內部網址為 `[內部連結]`、把 `- o` 項目符號改為第 2 層清單、還原 HTML 實體（表格內的 `&#124;` 保留）。來源 Markdown 不改；各規則次數在 `report.json` 的 `cleaning`。Markdown 改過後要重跑 `pages` 再跑 `clean`。
+
 QC 關卡（`qc.py`）：Markdown 有而 PDF 沒有的數值與中文字、PDF 有而 Markdown 沒有的文字、表格列與 PDF 欄位對不上（疑似錯位），以及必須人工核對的表格頁與圖片頁；另有逐頁數值 token（需頁碼對照檔）、CONVERSION_LOG 修改後文字是否真的在 Markdown（`update` 會擋，被後版取代的列寫在「## 已被取代的舊紀錄」）、PDF 沒有的字間空格、Markdown 頁範圍外（封面、目錄）的遺漏文字（MILESTONES P1 決定 40）。程式只負責標出問題，核准前仍須人工對照 PDF。
 
 ## corpus.json

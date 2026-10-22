@@ -1,0 +1,40 @@
+{
+ "markdown_sha256": "42b86163b18b91d163e2ac1d220a669dd71a7899a9f42cdfd5ffac3bb8abb4fe",
+ "pdf_sha256": "8194166c3de62a409fdf8d5e944381df38c9cd524a0101497f33c2f3fab2352a",
+ "poppler": "pdftotext version 26.01.0",
+ "structure_sha256": "af1d25b6992e9b8e79f7f45b121eeb382b189a32c24fb1f60033a9e0f122bcd9",
+ "running_headers": [
+  [
+   140,
+   "OMJ1 - Joint Motor Servo Drive"
+  ],
+  [
+   175,
+   "OMJ1 - Joint Motor Servo Drive"
+  ],
+  [
+   179,
+   "OMJ1 - Joint Motor Servo Drive"
+  ],
+  [
+   240,
+   "OMJ1 - Joint Motor Servo Drive"
+  ],
+  [
+   253,
+   "OMJ1 - Joint Motor Servo Drive"
+  ]
+ ],
+ "spaces": [
+  [
+   107,
+   23
+  ],
+  [
+   107,
+   44
+  ]
+ ],
+ "spaces_not_verified": [],
+ "running_headers_without_line": []
+}
