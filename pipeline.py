@@ -643,6 +643,130 @@ def cmd_clean(a: argparse.Namespace) -> int:
     return 0
 
 
+HEAD_NUM = re.compile(r"^(\d+(?:\.\d+)*)(?:\s|$)")
+TOC_LINE = re.compile(r"^(\s*)(\S.*?)\s*\.{5,}\s*\d+\s*$")
+
+
+def heading_tags(pdf: Path, cache: dict) -> dict[str, int]:
+    """S4.2: number prefix -> level of the PDF's H1..H6 structure tags (empty for an untagged PDF)."""
+    key = "tags:" + str(pdf)
+    if key not in cache:
+        tree = subprocess.run(["pdfinfo", "-struct-text", str(pdf)], capture_output=True, text=True).stdout.split("\n")
+        out: dict[str, int] = {}
+        for i, ln in enumerate(tree):
+            m = re.match(r"^(\s*)H([1-6]) \(block\)", ln)
+            if not m:
+                continue
+            words = []
+            for nxt in tree[i + 1:]:
+                if len(nxt) - len(nxt.lstrip()) <= len(m[1]):
+                    break
+                words += re.findall(r'"(.*)"', nxt)
+            n = HEAD_NUM.match(unicodedata.normalize("NFKC", " ".join(words)).strip())
+            if n:
+                out.setdefault(n[1], int(m[2]))
+        cache[key] = out
+    return cache[key]
+
+
+def toc_levels(pdf: Path, cache: dict) -> dict[str, int]:
+    """S4.2: squashed title -> level from the indentation of dotted-leader TOC lines (pdftotext -layout)."""
+    key = "toc:" + str(pdf)
+    if key not in cache:
+        text = unicodedata.normalize("NFKC", qc.run("pdftotext", "-layout", str(pdf), "-"))
+        found = [(len(m[1]), qc.squash(m[2])) for m in map(TOC_LINE.match, text.split("\n")) if m]
+        ranks = {ind: r for r, ind in enumerate(sorted({i for i, _ in found}), 1)}
+        cache[key] = {t: ranks[i] for i, t in reversed(found)}  # first occurrence wins
+    return cache[key]
+
+
+def heading_levels(headings: list[tuple[int, str]], tags: dict[str, int], toc: dict[str, int]) -> tuple[list, list]:
+    """S4.2: [n, level, source] per heading line, plus tag/numbering disagreements. A tagged document uses
+    only its tags; an untagged one its TOC. A heading with neither is a child of the previous heading that
+    has one; before any such heading it is top level."""
+    out, mismatches, last = [], [], 0
+    for n, title in headings:
+        num = HEAD_NUM.match(title)
+        if tags:
+            lvl, src = (tags.get(num[1]), "pdf_tag") if num else (None, "")
+            if lvl and len(num[1].split(".")) != lvl:
+                mismatches.append([n, title, lvl, len(num[1].split("."))])
+        else:
+            lvl, src = toc.get(qc.squash(title)), "toc"
+        if lvl:
+            last = lvl
+            out.append([n, lvl, src])
+        else:
+            out.append([n, last + 1, "child_of_previous" if last else "top"])
+    return out, mismatches
+
+
+def build_sections(md: Path, structure_path: Path, pdf: Path, pdf_sha: str, cache: dict) -> dict:
+    """S4.1: the structure sidecar of one Markdown file. Levels are given to the heading lines that
+    cleaning keeps (running headers removed first)."""
+    sc = json.loads(md.with_name(md.name + ingest.CLEAN_SUFFIX).read_text(encoding="utf-8"))
+    drop = {n for n, _ in sc["running_headers"]}
+    lines = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")
+    heads = [(n, ln[3:].strip()) for n, ln in enumerate(lines, 1) if ln.startswith("## ") and n not in drop]
+    levels, mismatches = heading_levels(heads, heading_tags(pdf, cache), toc_levels(pdf, cache))
+    return {"markdown_sha256": ingest.sha256_file(md), "pdf_sha256": pdf_sha, "poppler": poppler_version(),
+            "structure_sha256": hashlib.sha256(structure_path.read_bytes()).hexdigest(),
+            "clean_sha256": hashlib.sha256(md.with_name(md.name + ingest.CLEAN_SUFFIX).read_bytes()).hexdigest(),
+            "levels": levels, "level_mismatches": mismatches}
+
+
+def revision_at(d: Path) -> tuple[dict, list[Path], Path]:
+    """The corpus revision whose Markdown is in directory d, its files and its docling structure file."""
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    d = (ROOT / d).resolve()
+    hits = [(e, fs) for e in manifest["documents"] if (fs := ingest.source_files(ROOT, e)) and fs[0].parent.resolve() == d]
+    if not hits:
+        die(f"{d}: no corpus.json revision has its Markdown here")
+    st = sorted((d / "raw").glob("*.structure.json"))
+    if len(st) != 1:
+        die(f"{d}/raw: expected one *.structure.json, found {len(st)}")
+    return hits[0][0], hits[0][1], st[0]
+
+
+def cmd_sections(a: argparse.Namespace) -> int:
+    """(Re)generate the structure sidecars of the revision in each directory (S4.1)."""
+    for d in a.dirs:
+        e, files, st = revision_at(Path(d))
+        cache: dict = {}
+        for f in files:
+            sd = build_sections(f, st, ROOT / e["source_pdf"], e["pdf_sha256"], cache)
+            f.with_name(f.name + ingest.SECTIONS_SUFFIX).write_text(
+                json.dumps(sd, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+            src = collections.Counter(x[2] for x in sd["levels"])
+            print(f"{f.relative_to(ROOT).as_posix()}: {len(sd['levels'])} headings {dict(src)}, "
+                  f"{len(sd['level_mismatches'])} tag/numbering mismatches")
+    return 0
+
+
+def sections_problems(files: list[Path], pdf_sha: str) -> list[str]:
+    """S4.1: every active Markdown has a structure sidecar bound to its bytes, PDF, structure file,
+    cleaning sidecar and poppler."""
+    out = []
+    for f in files:
+        rel, side = f.relative_to(ROOT).as_posix(), f.with_name(f.name + ingest.SECTIONS_SUFFIX)
+        run = f"run `pipeline.py sections {f.parent.relative_to(ROOT).as_posix()}`"
+        if not side.exists():
+            out.append(f"{rel}: no structure sidecar; {run}")
+            continue
+        sd = json.loads(side.read_text(encoding="utf-8"))
+        st = sorted((f.parent / "raw").glob("*.structure.json"))
+        clean = f.with_name(f.name + ingest.CLEAN_SUFFIX)
+        if sd.get("markdown_sha256") != ingest.sha256_file(f) or sd.get("pdf_sha256") != pdf_sha:
+            out.append(f"{rel}: structure sidecar does not match the Markdown or PDF; {run}")
+        elif len(st) != 1 or sd.get("structure_sha256") != hashlib.sha256(st[0].read_bytes()).hexdigest():
+            out.append(f"{rel}: structure sidecar does not match raw/*.structure.json; {run}")
+        elif not clean.exists() or sd.get("clean_sha256") != hashlib.sha256(clean.read_bytes()).hexdigest():
+            out.append(f"{rel}: cleaning sidecar changed since the structure sidecar was made; {run}")
+        elif sd.get("poppler") != poppler_version():
+            out.append(f"{rel}: structure sidecar made with {sd.get('poppler')!r}, this machine has {poppler_version()!r}; {run}")
+    return out
+
+
 def clean_problems(files: list[Path], pdf_sha: str) -> list[str]:
     """C1.1: every active Markdown has a cleaning sidecar bound to its bytes, PDF, structure file and poppler."""
     out = []
@@ -701,6 +825,11 @@ def cmd_update(a: argparse.Namespace) -> int:
     if bad:
         die("cleaning sidecars:\n  " + "\n  ".join(bad))
     print("PASS cleaning sidecars: every active Markdown has a current cleaning sidecar")
+
+    bad = [f"{e['doc_id']}/{e['version']}: {x}" for e, files in active for x in sections_problems(files, e["pdf_sha256"])]
+    if bad:
+        die("structure sidecars:\n  " + "\n  ".join(bad))
+    print("PASS structure sidecars: every active Markdown has a current structure sidecar")
 
     approvers = manifest.get("approvers", [])
     unapproved = []
@@ -784,8 +913,11 @@ def main() -> int:
     pg.add_argument("dirs", nargs="+")
     cl = sub.add_parser("clean", help="(re)generate the cleaning sidecars of the revision in each directory")
     cl.add_argument("dirs", nargs="+")
+    se = sub.add_parser("sections", help="(re)generate the structure sidecars of the revision in each directory")
+    se.add_argument("dirs", nargs="+")
     a = ap.parse_args()
-    return {"convert": cmd_convert, "update": cmd_update, "pages": cmd_pages, "clean": cmd_clean}[a.cmd](a)
+    return {"convert": cmd_convert, "update": cmd_update, "pages": cmd_pages, "clean": cmd_clean,
+            "sections": cmd_sections}[a.cmd](a)
 
 
 if __name__ == "__main__":

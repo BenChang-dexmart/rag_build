@@ -1,0 +1,80 @@
+{
+ "markdown_sha256": "cdd4fb1af65476d71b5a7bb91822a0a8deb549ca80339bf8a7c26fa9259e24a4",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "poppler": "pdftotext version 26.01.0",
+ "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "clean_sha256": "bc3d936a12982649a74d1db5ee3ddbdc55601945a9e9b5f1dbea837b9415d448",
+ "levels": [
+  [
+   2,
+   2,
+   "pdf_tag"
+  ],
+  [
+   4,
+   3,
+   "pdf_tag"
+  ],
+  [
+   13,
+   3,
+   "pdf_tag"
+  ],
+  [
+   15,
+   4,
+   "pdf_tag"
+  ],
+  [
+   21,
+   4,
+   "pdf_tag"
+  ],
+  [
+   28,
+   4,
+   "pdf_tag"
+  ],
+  [
+   35,
+   4,
+   "pdf_tag"
+  ],
+  [
+   40,
+   4,
+   "pdf_tag"
+  ],
+  [
+   46,
+   3,
+   "pdf_tag"
+  ],
+  [
+   54,
+   3,
+   "pdf_tag"
+  ],
+  [
+   60,
+   3,
+   "pdf_tag"
+  ],
+  [
+   66,
+   3,
+   "pdf_tag"
+  ],
+  [
+   76,
+   3,
+   "pdf_tag"
+  ],
+  [
+   118,
+   3,
+   "pdf_tag"
+  ]
+ ],
+ "level_mismatches": []
+}

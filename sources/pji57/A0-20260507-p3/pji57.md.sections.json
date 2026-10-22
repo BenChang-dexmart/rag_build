@@ -1,0 +1,75 @@
+{
+ "markdown_sha256": "42b86163b18b91d163e2ac1d220a669dd71a7899a9f42cdfd5ffac3bb8abb4fe",
+ "pdf_sha256": "8194166c3de62a409fdf8d5e944381df38c9cd524a0101497f33c2f3fab2352a",
+ "poppler": "pdftotext version 26.01.0",
+ "structure_sha256": "af1d25b6992e9b8e79f7f45b121eeb382b189a32c24fb1f60033a9e0f122bcd9",
+ "clean_sha256": "3a3b7b375969e321b5ea93e06ad103a9f00cd2fc948624516e569e412b64c6e2",
+ "levels": [
+  [
+   132,
+   1,
+   "toc"
+  ],
+  [
+   144,
+   1,
+   "toc"
+  ],
+  [
+   146,
+   2,
+   "toc"
+  ],
+  [
+   156,
+   2,
+   "toc"
+  ],
+  [
+   168,
+   2,
+   "toc"
+  ],
+  [
+   181,
+   2,
+   "toc"
+  ],
+  [
+   200,
+   2,
+   "toc"
+  ],
+  [
+   202,
+   3,
+   "child_of_previous"
+  ],
+  [
+   212,
+   3,
+   "child_of_previous"
+  ],
+  [
+   226,
+   3,
+   "child_of_previous"
+  ],
+  [
+   238,
+   3,
+   "child_of_previous"
+  ],
+  [
+   251,
+   3,
+   "child_of_previous"
+  ],
+  [
+   268,
+   3,
+   "child_of_previous"
+  ]
+ ],
+ "level_mismatches": []
+}

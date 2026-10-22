@@ -833,3 +833,47 @@ def test_c1_orphan_table_separator_dropped_real_tables_kept():
                        "| a | b |", "|---|---|", "| 1 | 2 |"], [], st)
     assert out == ["intro", "", "| a | b |", "|---|---|", "| 1 | 2 |"] and st["dropped_orphan_table_separator"] == 1
     assert clean_lines(["| A ..... 1 |", "|---|", "|---|", "| B ..... 2 |", "text"], [], {}) == ["text"]  # adjacent TOC tables
+
+
+# ------------------------------------------------------------- S4 structuring
+def test_s4_heading_levels_tags_toc_and_untagged_children():
+    import pipeline
+    heads = [(1, "內容"), (3, "1 A"), (5, "1.1 B"), (7, "範例 1"), (9, "範例 2"), (11, "2 C")]
+    lv, mis = pipeline.heading_levels(heads, {"1": 1, "1.1": 2, "2": 1}, {})
+    assert [x[1:] for x in lv] == [[1, "top"], [1, "pdf_tag"], [2, "pdf_tag"], [3, "child_of_previous"],
+                                   [3, "child_of_previous"], [1, "pdf_tag"]] and mis == []
+    _, mis = pipeline.heading_levels([(1, "1.2 X")], {"1.2": 1}, {})
+    assert mis == [[1, "1.2 X", 1, 2]]  # tag wins, disagreement listed
+    lv, _ = pipeline.heading_levels([(1, "Summary"), (2, "Data"), (3, "Iface"), (4, "Power")],
+                                    {}, {"Summary": 1, "Data": 1, "Iface": 2})  # untagged: TOC indentation
+    assert [x[1] for x in lv] == [1, 1, 2, 3]
+
+
+def test_s4_section_path_stack_and_relined_keeps_level():
+    def h(t, lvl):
+        ln = ingest.Line("## " + t)
+        ln.level, ln.pages = lvl, (4, 4)
+        return ln
+    stack = []
+    assert ingest.section_path(stack, [h("1 A", 1)]) == ["1 A"]
+    assert ingest.section_path(stack, [h("1.1 B", 2), h("1.1.1 C", 3)]) == ["1 A", "1.1 B", "1.1.1 C"]
+    assert ingest.section_path(stack, [h("1.2 D", 2)]) == ["1 A", "1.2 D"]
+    assert ingest.section_path(stack, [h("2 E", 1)]) == ["2 E"]
+    r = ingest.relined(h("x", 3), "y")
+    assert (str(r), r.level, r.pages) == ("y", 3, (4, 4))
+
+
+def test_s4_levels_and_paths_on_real_corpus(corpus):
+    _, chunks, _, _ = corpus
+    import pipeline
+    for e in json.loads((HERE / "corpus.json").read_text(encoding="utf-8"))["documents"]:
+        if e["is_current"] and e["enabled"]:
+            assert not pipeline.sections_problems(ingest.source_files(HERE, e), e["pdf_sha256"])
+    side = [json.loads(p.read_text(encoding="utf-8")) for p in (HERE / "sources/canopen/v8-20260115-p5").glob("*.sections.json")]
+    src = [x[2] for s in side for x in s["levels"]]
+    assert src.count("pdf_tag") == 232 and src.count("child_of_previous") == 4 and not any(s["level_mismatches"] for s in side)
+    paths = {(c["doc_id"], c["section_title"]): c["section_path"] for c in chunks}
+    assert paths[("mit", "範例 2：純位置控制（pos=3.14 rad, kp=100, kd=2）")][:2] == ["2 控制幀封包格式", "2.4 實際封包範例"]
+    assert paths[("pji78", "SW1")] == ["Technical Data", "Interface", "SW1"]
+    assert paths[("canopen", "17.7.6  6. Controlword 位元定義 (PV Mode)")][0] == "17 CIA402"
+    assert all(c["section_path"] for c in chunks if c["section_title"])  # continuation chunks included

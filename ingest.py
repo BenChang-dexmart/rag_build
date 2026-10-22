@@ -39,6 +39,7 @@ SOURCE_HEADER = re.compile(
 TABLE_SEP = re.compile(r"^\|[\s:|-]+\|$")
 PAGEMAP_SUFFIX = ".pagemap.json"  # sidecar: page interval per normalized line (MILESTONES P1 decisions 24-28)
 CLEAN_SUFFIX = ".clean.json"  # sidecar: running-header lines and fake spaces verified against the PDF (MILESTONES C1)
+SECTIONS_SUFFIX = ".sections.json"  # sidecar: heading levels from PDF tags / TOC (MILESTONES S4)
 INTERNAL_HOSTS = ("dexmart.atlassian.net",)  # C1.4: links that must not reach a customer
 _HOSTS = "|".join(re.escape(h) for h in INTERNAL_HOSTS)
 INTERNAL_LINK = re.compile(rf"\[([^\]]*)\]\(https?://(?:{_HOSTS})[^)]*\)")
@@ -54,17 +55,55 @@ class PageMapError(ValueError):
 
 class Line(str):
     """A source line carrying its PDF page interval `pages` = (lo, hi), or None.
-    Being a str, it passes unchanged through cleaning, sectioning and blocking."""
+    Being a str, it passes unchanged through cleaning, sectioning and blocking.
+    A heading line also carries its `level` (S4.2), None when unknown."""
     pages: tuple[int, int] | None = None
+    level: int | None = None
 
 
 def relined(old: str, text: str) -> str:
-    """`text` carrying the page interval of `old` (str methods return plain str and drop it)."""
+    """`text` carrying every attribute of `old` (str methods return plain str and drop them)."""
     if not isinstance(old, Line):
         return text
     ln = Line(text)
-    ln.pages = old.pages
+    ln.__dict__.update(old.__dict__)
     return ln
+
+
+def load_sections(path: Path) -> dict | None:
+    """The structure sidecar `<path>.sections.json` (S4.1), None if absent; a stale one raises."""
+    side = path.with_name(path.name + SECTIONS_SUFFIX)
+    if not side.exists():
+        return None
+    sd = json.loads(side.read_text(encoding="utf-8"))
+    if sd.get("markdown_sha256") != sha256_file(path):
+        raise PageMapError(f"{side.name} does not match {path.name}; run `pipeline.py sections {path.parent}`")
+    return sd
+
+
+def apply_levels(lines: list[str], sd: dict) -> list[str]:
+    """Set `level` on the sidecar's heading lines (numbers refer to the normalized source lines)."""
+    out = list(lines)
+    for n, lvl, _src in sd["levels"]:
+        if not out[n - 1].startswith("## "):
+            raise PageMapError(f"structure sidecar line {n} is not a heading")
+        ln = out[n - 1] if isinstance(out[n - 1], Line) else Line(out[n - 1])
+        ln = relined(ln, str(ln))
+        ln.level = lvl
+        out[n - 1] = ln
+    return out
+
+
+def section_path(stack: list[tuple[int, str]], heading_lines: list[str]) -> list[str]:
+    """S4.2: update the open-heading stack with a heading run and return the path of titles. A heading
+    closes every open heading at its level or deeper; a heading without a level only extends the run."""
+    for h in heading_lines:
+        lvl = getattr(h, "level", None)
+        if lvl is not None:
+            while stack and stack[-1][0] >= lvl:
+                stack.pop()
+        stack.append((lvl if lvl is not None else (stack[-1][0] + 1 if stack else 1), h[3:].strip()))
+    return [t for _, t in stack]
 
 
 def load_clean(path: Path) -> dict | None:
@@ -466,9 +505,10 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
         rev = {
             "doc_id": doc_id, "version": version, "title": entry["title"],
             "format": entry["format"], "files": [], "sections": 0, "blocks": 0,
-            "chunks": 0, "oversized_splits": 0, "cleaning": {},
+            "chunks": 0, "oversized_splits": 0, "cleaning": {}, "structuring": {},
         }
         section_index = 0
+        stack: list[tuple[int, str]] = []  # open headings across the revision's files (S4.2)
         text_hashes: dict[str, str] = {}
 
         for path in files:
@@ -504,6 +544,11 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                 pages = span(l.pages for l in tagged)
                 page_granularity = "page"
             stats: dict = {}
+            sd = load_sections(path)
+            if sd is not None:
+                lines = apply_levels(lines, sd)
+                for _n, _lvl, src in sd["levels"]:
+                    rev["structuring"]["level_" + src] = rev["structuring"].get("level_" + src, 0) + 1
             sc = load_clean(path)
             if sc is not None:
                 lines = apply_clean(lines, sc, stats)
@@ -516,6 +561,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
             rev["files"].append({"path": spath, "sha256": sha, "pages": pages, "page_granularity": page_granularity})
 
             for sec in parse_sections(cleaned, preamble_title):
+                path_titles = section_path(stack, sec.heading_lines) if sec.heading_lines else ([sec.title] if sec.title else [])
                 blocks = parse_blocks(sec.lines, section_index)
                 for b in blocks:
                     block_rows.append({
@@ -536,7 +582,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                         "chunk_id": cid, "doc_id": doc_id, "version": version, "title": entry["title"],
                         "section_index": section_index, "section_key": sec.key,
                         "section_headings": [h[3:].strip() for h in sec.heading_lines],
-                        "section_title": sec.title or None,
+                        "section_title": sec.title or None, "section_path": path_titles,
                         "section_title_source": ("file_header" if sec.key == "preamble" else "heading") if sec.title else None,
                         "pages": ch["pages"] if page_granularity == "page" else pages, "page_granularity": page_granularity,
                         "block_ids": ch["block_ids"], "block_lineage": ch["block_lineage"],
