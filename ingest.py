@@ -344,7 +344,20 @@ def parse_blocks(lines: list[str], section_index: int) -> list[Block]:
             blocks.append(Block(bid, kind, "\n".join(buf), line_pages=[getattr(l, "pages", None) for l in buf]))
         buf, kind = [], ""
 
+    fence = False  # S4.8: a fenced code block is one block, blank lines included
     for ln in lines:
+        if ln.startswith("```"):
+            if not fence and buf:
+                flush()
+            fence = not fence
+            kind = "code"
+            buf.append(ln)
+            if not fence:
+                flush()
+            continue
+        if fence:
+            buf.append(ln)
+            continue
         if ln.strip() == "":
             flush()
             continue
@@ -413,6 +426,23 @@ def merge_continued_tables(blocks: list[Block], stats: dict) -> list[Block]:
                 stats["continued_table_merged"] = stats.get("continued_table_merged", 0) + 1
                 continue
         out.append(b)
+    return out
+
+
+LETTER_ITEM = re.compile(r"^- ([a-z])\. ")
+ORDERED_ITEM = re.compile(r"^\d+\. ")
+
+
+def nest_letter_items(lines: list[str], stats: dict) -> list[str]:
+    """S4.7: `- a. …` directly after an ordered item `N. …` (or after a sibling letter item already nested)
+    becomes a child item `  - a. …`; the indentation the PDF showed was lost in conversion."""
+    out: list[str] = []
+    for ln in lines:
+        prev = out[-1] if out else ""
+        if LETTER_ITEM.match(ln) and (ORDERED_ITEM.match(prev) or prev.startswith("  - ") and LETTER_ITEM.match(prev[2:])):
+            ln = relined(ln, "  " + ln)
+            stats["nested_letter_item"] = stats.get("nested_letter_item", 0) + 1
+        out.append(ln)
     return out
 
 
@@ -675,7 +705,8 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
             (cdir / (path.stem + ".md")).write_text("\n".join(cleaned) + "\n", encoding="utf-8", newline="\n")
             rev["files"].append({"path": spath, "sha256": sha, "pages": pages, "page_granularity": page_granularity})
 
-            pending.extend((spath, sha, pages, page_granularity, s) for sec in parse_sections(cleaned, preamble_title)
+            structured = nest_letter_items(cleaned, rev["structuring"])
+            pending.extend((spath, sha, pages, page_granularity, s) for sec in parse_sections(structured, preamble_title)
                            for s in (split_preamble(sec) if sec.key == "preamble" else [sec]))
 
         # S4.5: titles of every heading in the revision, for the chapter-intro TOC rule

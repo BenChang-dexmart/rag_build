@@ -967,3 +967,16 @@ def test_s4_continued_tables_merge_only_on_same_header_and_adjacent_pages(corpus
     assert sum(r["structuring"].get("continued_table_merged", 0) for r in rep["revisions"]) == 25
     assert not any(b["merged_block_ids"] for c in chunks if c["section_title"] == "17.12.4 4. PDO" for b in c["block_lineage"])
     assert any(c["section_title"] == "17.12.4 4. PDO" for c in chunks)
+
+
+def test_s4_letter_items_nest_and_code_fence_is_atomic(corpus):
+    st = {}
+    out = ingest.nest_letter_items(["1. one", "- a. x", "- b. y", "2. two", "- c. z", "", "- a. alone"], st)
+    assert out == ["1. one", "  - a. x", "  - b. y", "2. two", "  - c. z", "", "- a. alone"] and st == {"nested_letter_item": 3}
+    blocks = parse_blocks(["intro", "```", "CAN ID : x", "", "motor_id:", "```", "after"], 0)
+    assert [(b.kind, b.text) for b in blocks] == [("paragraph", "intro"), ("code", "```\nCAN ID : x\n\nmotor_id:\n```"),
+                                                  ("paragraph", "after")]
+    rep, chunks, blocks, _ = corpus
+    assert rep["revisions"][0]["structuring"]["nested_letter_item"] == 9
+    assert all(b["text"].startswith("```") and b["text"].endswith("```") for b in blocks if b["kind"] == "code")
+    assert any("motor_id 設定範圍" in b["text"] and "CAN ID : motor_id" in b["text"] for b in blocks if b["kind"] == "code")
