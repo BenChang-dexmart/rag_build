@@ -4,7 +4,7 @@ PDF: PJI57-T5R10N-DE-NB-EC-A0_20260507.pdf (sha256 8194166c3de62a409fdf8d5e94438
 Converter: docling 2.140.0 via pipeline.py convert (inherited from A0-20260507-p1; `raw/` is inherited unchanged except `raw/entry.json`, the pipeline-written corpus entry, updated to this version)
 QC report: QC_REPORT.md
 
-Approved: (pending — to be signed by an approver listed in corpus.json)
+Approved: 2026-10-22 Ben (operator spot-checked 1 item against the PDF: PJI57 p4; line written by claude_2 at the operator's instruction; rag-reviewer 有條件通過 2026-10-22, condition resolved per MILESTONES P1 item 43)
 
 ## 產生方式（2026-10-22）
 
