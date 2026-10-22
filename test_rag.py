@@ -224,8 +224,14 @@ def test_corpus_section_identity_and_page_granularity(corpus):
         assert c["page_granularity"] == "page"  # every current revision has a page map (P1 decision 27)
         lo, hi = c["pages"]
         assert 1 <= lo <= hi
-    pji_pre = [c for c in chunks if c["doc_id"] == "pji57" and c["section_key"] == "preamble"]
-    assert pji_pre and all(c["section_title"] is None for c in pji_pre)  # no fabricated title
+    # no fabricated title (S4.3): a preamble title is verbatim source text, or the approved generated 「圖面」
+    pji_pre = [c for c in chunks if c["doc_id"].startswith("pji") and c["section_key"] == "preamble"]
+    assert {c["section_title_source"] for c in pji_pre} == {"table_header", "preamble_header", "generated"}
+    for c in pji_pre:
+        if c["section_title_source"] == "generated":
+            assert c["section_title"] == "圖面" and c["section_kind"] == "drawing"
+        elif c["chunk_id"].endswith("c000"):
+            assert c["section_title"] in c["text"]
     assert all(c["pages"][1] <= 11 for c in chunks if c["doc_id"] == "mit")
     assert all(c["pages"][1] <= 6 for c in chunks if c["doc_id"].startswith("pji"))
 
@@ -914,3 +920,26 @@ def test_s4_toc_list_excluded_and_empty_section_has_no_chunk(tmp_path, corpus):
     assert by_title["9 DEV OD"]["text"].startswith("## 9 DEV OD\n\nCANopen Object Dictionary of DEV drives.")
     assert "- General communication objects" not in by_title["9 DEV OD"]["text"]
     assert by_title["16 Dexmart PDO Mapping"]["text"].count("MultiCMD PDO Mapping") >= 1  # ch16 body stays
+
+
+def test_s4_preamble_split_roles_and_joins(corpus):
+    def L(t, role):
+        ln = ingest.Line(t)
+        ln.role = role
+        return ln
+    pre = ingest.Section("", "preamble", lines=[L("| Spec A | Spec A |", "spec"), L("|---|---|", "spec"), "",
+                                                 L("12±1", "drawing"), "", L("Note", "header:0"), "",
+                                                 L("- 1.first", "header:0"), "", L("wrapped tail.", "header:0"), "",
+                                                 L("SHEET 1/1", "drawing")])
+    secs = ingest.split_preamble(pre)
+    assert [(s.title, s.title_source, s.kind) for s in secs] == [
+        ("Spec A", "table_header", None), ("圖面", "generated", "drawing"), ("Note", "preamble_header", None)]
+    assert secs[1].lines == ["12±1", "", "SHEET 1/1"] and secs[2].lines == ["Note", "", "- 1.first", "wrapped tail."]
+    assert ingest.split_preamble(ingest.Section("", "preamble", lines=["x"]))[0].lines == ["x"]  # no roles: unchanged
+    _, chunks, _, _ = corpus
+    note = [c for c in chunks if c["doc_id"] == "pji106" and c["section_title"] == "Note"]
+    assert len(note) == 1 and "the maximum\noperating speed" in note[0]["text"]
+    titles = {(c["doc_id"], c["section_index"]): c["section_title"] for c in chunks}
+    assert titles[("pji57", 0)] == titles[("pji106", 0)] == "模組規格(Module SPEC.)" and titles[("pji78", 0)] == "規格(SPEC.)"
+    assert [c["section_title"] for c in chunks if c["doc_id"] == "pji78" and c["section_title_source"] == "preamble_header"] == [
+        "接頭形式依不同驅動器搭配不同型式為主"]

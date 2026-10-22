@@ -61,6 +61,7 @@ class Line(str):
     pages: tuple[int, int] | None = None
     level: int | None = None
     figure_before: bool = False
+    role: str | None = None  # S4.3: preamble role from the structure sidecar ("spec", "header:<k>", "drawing")
 
 
 def relined(old: str, text: str) -> str:
@@ -84,16 +85,54 @@ def load_sections(path: Path) -> dict | None:
 
 
 def apply_levels(lines: list[str], sd: dict) -> list[str]:
-    """Set `level` on the sidecar's heading lines (numbers refer to the normalized source lines)."""
+    """Set `level` on the sidecar's heading lines and `role` on its preamble lines (numbers refer to the
+    normalized source lines)."""
     out = list(lines)
+
+    def tag(n: int, **kw) -> None:
+        ln = out[n - 1] if isinstance(out[n - 1], Line) else Line(out[n - 1])
+        ln = relined(ln, str(ln))
+        ln.__dict__.update(kw)
+        out[n - 1] = ln
+
     for n, lvl, _src in sd["levels"]:
         if not out[n - 1].startswith("## "):
             raise PageMapError(f"structure sidecar line {n} is not a heading")
-        ln = out[n - 1] if isinstance(out[n - 1], Line) else Line(out[n - 1])
-        ln = relined(ln, str(ln))
-        ln.level = lvl
-        out[n - 1] = ln
+        tag(n, level=lvl)
+    for n, role in sd.get("preamble", []):
+        if not out[n - 1].strip() or out[n - 1].startswith("## "):
+            raise PageMapError(f"structure sidecar preamble line {n} is blank or a heading")
+        tag(n, role=role)
     return out
+
+
+def split_preamble(sec: "Section") -> list["Section"]:
+    """S4.3: a preamble whose lines carry roles becomes one section per role, ordered by first line.
+    Lines keep their source order; lines that were not adjacent in the source stay separate paragraphs,
+    except the text docling stacks under a preamble header, which joins into one paragraph."""
+    roles = [getattr(ln, "role", None) for ln in sec.lines]
+    if not any(roles):
+        return [sec]
+    out: dict[str, Section] = {}
+    last: dict[str, int] = {}
+    for i, (ln, role) in enumerate(zip(sec.lines, roles)):
+        if not role:
+            continue
+        if role not in out:
+            if role == "spec":
+                title, src = ln.strip().strip("|").split("|")[0].strip(), "table_header"
+            elif role == "drawing":
+                title, src = "圖面", "generated"
+            else:
+                title, src = ln.strip(), "preamble_header"
+            out[role] = Section(title, "preamble", title_source=src, kind="drawing" if role == "drawing" else None)
+        elif last[role] != i - 1 and not (role.startswith("header:") and len(out[role].lines) > 1):
+            out[role].lines.append("")
+        out[role].lines.append(ln)
+        if role.startswith("header:") and len(out[role].lines) == 1:
+            out[role].lines.append("")  # the header line is its own paragraph
+        last[role] = i
+    return list(out.values())
 
 
 def section_path(stack: list[tuple[int, str]], heading_lines: list[str]) -> list[str]:
@@ -261,6 +300,8 @@ class Section:
     lines: list[str] = field(default_factory=list)
     heading_lines: list[str] = field(default_factory=list)  # verbatim source heading lines
     has_figure: bool = False  # S4.6: heading followed only by an image before the next heading
+    title_source: str | None = None  # S4.3: "table_header" | "preamble_header" | "generated"; None = default
+    kind: str | None = None  # S4.3: "drawing" for the PJI drawing fragments
 
     def has_body(self) -> bool:
         return any(l.strip() for l in self.lines)
@@ -589,7 +630,8 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
             (cdir / (path.stem + ".md")).write_text("\n".join(cleaned) + "\n", encoding="utf-8", newline="\n")
             rev["files"].append({"path": spath, "sha256": sha, "pages": pages, "page_granularity": page_granularity})
 
-            pending.extend((spath, sha, pages, page_granularity, sec) for sec in parse_sections(cleaned, preamble_title))
+            pending.extend((spath, sha, pages, page_granularity, s) for sec in parse_sections(cleaned, preamble_title)
+                           for s in (split_preamble(sec) if sec.key == "preamble" else [sec]))
 
         # S4.5: titles of every heading in the revision, for the chapter-intro TOC rule
         titles = [squash_title(h[3:]) for *_, sec in pending for h in sec.heading_lines]
@@ -632,7 +674,8 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                     "section_index": section_index, "section_key": sec.key,
                     "section_headings": [h[3:].strip() for h in sec.heading_lines],
                     "section_title": sec.title or None, "section_path": path_titles, "has_figure": sec.has_figure,
-                    "section_title_source": ("file_header" if sec.key == "preamble" else "heading") if sec.title else None,
+                    "section_title_source": sec.title_source or (("file_header" if sec.key == "preamble" else "heading") if sec.title else None),
+                    "section_kind": sec.kind,
                     "pages": ch["pages"] if page_granularity == "page" else pages, "page_granularity": page_granularity,
                     "block_ids": ch["block_ids"], "block_lineage": ch["block_lineage"],
                     "source_block_ids": ch["source_block_ids"], "overlap_block_id": ch["overlap_block_id"],

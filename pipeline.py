@@ -701,6 +701,42 @@ def heading_levels(headings: list[tuple[int, str]], tags: dict[str, int], toc: d
     return out, mismatches
 
 
+def preamble_roles(lines: list[str], structure: dict) -> list[list]:
+    """S4.3: role of every non-blank line before the first heading of a docling document, as [n, role]:
+    "spec" (the first table), "header:<k>" (a docling section_header line and the text items docling stacks
+    below it in the same column, each gap smaller than the line height), else "drawing"."""
+    first = next((i for i, ln in enumerate(lines) if ln.startswith("## ")), len(lines))
+    items = [t for t in structure["texts"] if t.get("prov") and not t["parent"]["$ref"].startswith("#/pictures")]
+    key = lambda s: qc.squash(re.sub(r"^\s*-\s+", "", s))  # noqa: E731
+    stacked: dict[str, int] = {}  # squashed text -> header number
+    for k, t in enumerate(x for x in items if x["label"] == "section_header" and x["prov"][0]["page_no"] == 1):
+        stacked[key(t["text"])] = k
+        prev = t["prov"][0]["bbox"]
+        for u in items[items.index(t) + 1:]:
+            b = u["prov"][0]["bbox"]
+            h = prev["t"] - prev["b"]
+            if u["prov"][0]["page_no"] != 1 or abs(b["l"] - prev["l"]) >= h or not 0 <= prev["b"] - b["t"] < h:
+                break
+            stacked[key(u["text"])] = k
+            prev = b
+    roles, table_seen, in_spec = [], False, False
+    for n, ln in enumerate(lines[:first], 1):
+        if not ln.strip() or ln.strip() in ingest.DROP_LINES:
+            in_spec = False  # the spec table ends at the first non-row line
+            continue
+        if ln.lstrip().startswith("|"):
+            if not table_seen or in_spec:
+                table_seen = in_spec = True
+                roles.append([n, "spec"])
+            else:
+                roles.append([n, "drawing"])
+            continue
+        in_spec = False
+        k = stacked.get(key(ln))
+        roles.append([n, f"header:{k}" if k is not None else "drawing"])
+    return roles
+
+
 def build_sections(md: Path, structure_path: Path, pdf: Path, pdf_sha: str, cache: dict) -> dict:
     """S4.1: the structure sidecar of one Markdown file. Levels are given to the heading lines that
     cleaning keeps (running headers removed first)."""
@@ -709,7 +745,9 @@ def build_sections(md: Path, structure_path: Path, pdf: Path, pdf_sha: str, cach
     lines = ingest.normalize(md.read_text(encoding="utf-8")).split("\n")
     heads = [(n, ln[3:].strip()) for n, ln in enumerate(lines, 1) if ln.startswith("## ") and n not in drop]
     levels, mismatches = heading_levels(heads, heading_tags(pdf, cache), toc_levels(pdf, cache))
-    return {"markdown_sha256": ingest.sha256_file(md), "pdf_sha256": pdf_sha, "poppler": poppler_version(),
+    structure = json.loads(structure_path.read_text(encoding="utf-8"))["document"]
+    docling_md = not ingest.SOURCE_HEADER.match(lines[0]) if lines else False
+    return {"preamble": preamble_roles(lines, structure) if docling_md else [], "markdown_sha256": ingest.sha256_file(md), "pdf_sha256": pdf_sha, "poppler": poppler_version(),
             "structure_sha256": hashlib.sha256(structure_path.read_bytes()).hexdigest(),
             "clean_sha256": hashlib.sha256(md.with_name(md.name + ingest.CLEAN_SUFFIX).read_bytes()).hexdigest(),
             "levels": levels, "level_mismatches": mismatches}
