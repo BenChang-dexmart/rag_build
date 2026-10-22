@@ -157,6 +157,15 @@ def first_rank(ranked: list[dict], relevant: set) -> int | None:
     return None
 
 
+def evidence_rank(ranked: list[dict], relevant: list[dict]) -> int | None:
+    """1-based rank of the first unit whose section is relevant and whose text
+    holds that entry's evidence string (MILESTONES S5 rule 2)."""
+    for n, c in enumerate(ranked, 1):
+        if any(section_of(c) == (r["doc_id"], r["section_index"]) and r["evidence"] in c["text"] for r in relevant):
+            return n
+    return None
+
+
 def forbidden_docs(q: dict) -> set[str]:
     return {PRODUCT_DOCS[p] for p in q["forbidden_products"]} | set(q["forbidden_doc_ids"])
 
@@ -175,12 +184,17 @@ def score_question(q: dict, hits: list[tuple[float, dict]], k_max: int = max(KS)
         "retrieved_docs": sorted({c["doc_id"] for c in ranked}),
         # denominator is always k, even when fewer than k hits return (operator 2026-10-20)
         "contamination": {k: sum(c["doc_id"] in forb for c in ranked[:k]) / k for k in KS} if forb else None,
+        "returned_chars": sum(len(c["text"]) for c in ranked),
     }
     if q["answerability"] == "answerable" and rel:
         r = first_rank(ranked, rel)
         row["rank"] = r
         row["hit"] = {k: r is not None and r <= k for k in KS}
         row["rr"] = 1.0 / r if r else 0.0
+        e = evidence_rank(ranked, q["relevant"])
+        row["evidence_rank"] = e
+        row["evidence_hit"] = {k: e is not None and e <= k for k in KS}
+        row["evidence_rr"] = 1.0 / e if e else 0.0
     if q["entities"]["products"] and ranked:
         row["correct_product_at_1"] = ranked[0]["doc_id"] in {PRODUCT_DOCS[p] for p in q["entities"]["products"]}
     return row
@@ -193,6 +207,9 @@ def aggregate(rows: list[dict]) -> dict:
     mean = lambda xs: round(sum(xs) / len(xs), 4) if xs else None  # noqa: E731
     out = {f"Hit@{k}": mean([r["hit"][k] for r in ans]) for k in KS}
     out["MRR"] = mean([r["rr"] for r in ans])
+    out.update({f"EvidenceHit@{k}": mean([r["evidence_hit"][k] for r in ans]) for k in KS})
+    out["EvidenceMRR"] = mean([r["evidence_rr"] for r in ans])
+    out["ReturnedChars@6"] = mean([r["returned_chars"] for r in rows])
     out["CorrectProduct@1"] = mean([r["correct_product_at_1"] for r in prod])
     out.update({f"Contamination@{k}": mean([r["contamination"][k] for r in cont]) for k in KS})
     out["n_answerable_scored"] = len(ans)

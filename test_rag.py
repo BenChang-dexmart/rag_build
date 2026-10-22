@@ -394,8 +394,8 @@ def test_benchmark_validates_against_current_index():
     assert benchmark.validate(qs, chunks) == []
 
 
-def _fake_chunk(doc, sec, n=0):
-    return {"chunk_id": f"{doc}:v:s{sec:03d}:c{n:03d}", "doc_id": doc, "section_index": sec}
+def _fake_chunk(doc, sec, n=0, text="x"):
+    return {"chunk_id": f"{doc}:v:s{sec:03d}:c{n:03d}", "doc_id": doc, "section_index": sec, "text": text}
 
 
 def test_metrics_oracle_and_miss():
@@ -413,6 +413,19 @@ def test_metrics_oracle_and_miss():
     assert benchmark.score_question(q, [(5.0, _fake_chunk("pji57", 0))])["score_margin"] is None
     agg = benchmark.aggregate([hit, miss])
     assert agg["Hit@3"] == 0.5 and agg["MRR"] == 0.25
+
+
+def test_s5_evidence_metric():
+    # the relevant section's first chunk lacks the evidence; its second chunk has it
+    q = {"id": "t", "category": "exact_spec", "answerability": "answerable", "entities": {"products": [], "identifiers": []},
+         "relevant": [{"doc_id": "d", "section_index": 1, "evidence": "15A"}], "forbidden_products": [], "forbidden_doc_ids": []}
+    hits = [(3.0, _fake_chunk("d", 1, 0, "intro")), (2.0, _fake_chunk("d", 2, 0, "15A elsewhere")),
+            (1.0, _fake_chunk("d", 1, 1, "rated 15A"))]
+    row = benchmark.score_question(q, hits)
+    assert row["rank"] == 1 and row["evidence_rank"] == 3 and row["evidence_hit"] == {1: False, 3: True, 6: True}
+    assert row["returned_chars"] == len("intro") + len("15A elsewhere") + len("rated 15A")
+    agg = benchmark.aggregate([row])
+    assert agg["EvidenceMRR"] == round(1 / 3, 4) and agg["MRR"] == 1.0
 
 
 def test_run_is_deterministic_and_skips_non_answerable_in_hit():

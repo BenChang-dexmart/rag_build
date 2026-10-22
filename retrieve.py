@@ -143,7 +143,8 @@ def _dump(path: Path, obj) -> None:
     path.write_text(json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
-SUMMARY = ("Hit@1", "Hit@3", "Hit@6", "MRR", "CorrectProduct@1", "Contamination@6")
+SUMMARY = ("Hit@1", "Hit@3", "Hit@6", "MRR", "CorrectProduct@1", "Contamination@6",
+           "EvidenceHit@1", "EvidenceHit@3", "EvidenceHit@6", "EvidenceMRR", "ReturnedChars@6")
 
 
 def run_ablation() -> dict:
