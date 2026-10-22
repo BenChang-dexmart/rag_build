@@ -69,6 +69,7 @@ manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑�
 - 只刪可確定的行：`<!-- image -->`／`[圖]`、設定的重複標題、含 `.....` 的目錄表列、章節檔頭註解。不因行短而刪。
 - `## ` 標題切 section；section 內以空行分段、連續 `|` 行為表格 block。
 - chunk 目標 1500 字、硬上限 3000 字（含標題與 overlap）。超大表格按列切並重複表頭；單列超長則切成 `table_overflow` 片段。衍生 block id 為 `{parent}:pNNN`，chunk 的 `block_lineage` 記 parent。
+- 切塊（step 5，MILESTONES S5）：200 字以內、緊接表格的段落（表格引言）不會留在 chunk 結尾，跟表格進同一個 chunk；一節最後一個 chunk 只新增 300 字以內時併回前一個 chunk（不超過硬上限）。次數在 `report.json` 各修訂的 `chunking`（`intro_glued`、`tail_merged`、`glue_skipped`），設定在 `chunking_config`。`ingest.py --soft N`、`--page-split` 只供 ablation。`python3 retrieve.py --s5 <暫存目錄>` 跑 S5 ablation（chunk 目標 800、頁界切分、parent/child），結果寫 `eval/results/S5.json`；三者都未採用（`eval/results/S5-analysis.md`）。benchmark 另有 EvidenceHit@k／EvidenceMRR（top-k 裡含答案文字的 chunk）與 ReturnedChars@6。
 - 不刪重複文字 chunk，只在同一 revision 內回報 warning。
 
 ## TODO

@@ -188,6 +188,116 @@ def write_results() -> dict:
     return {"B0": res["overall"], "ablation": ab["ablation"]}
 
 
+# ------------------------------------------------------------- S5 chunking
+S5_RESULTS = ROOT / "eval" / "results" / "S5.json"
+S5_CONFIGS = {"B0": (), "adopted": DEFAULT}
+S5_VARIANTS = {"soft800": ["--soft", "800"], "page_split": ["--page-split"]}  # S5 rule 3 (a), (b)
+S5_MAX_CHARS = 6 * 3000  # S5 rule 4: parent/child may return at most what 6 hard-limit chunks can
+
+
+def section_units(chunks: list[dict]) -> dict[tuple[str, int], dict]:
+    """One unit per section: its chunks joined in order with each overlap block removed."""
+    out: dict[tuple[str, int], dict] = {}
+    for c in chunks:
+        key = (c["doc_id"], c["section_index"])
+        if key not in out:
+            out[key] = {"chunk_id": c["chunk_id"].rsplit(":c", 1)[0], "doc_id": c["doc_id"], "version": c["version"],
+                        "section_index": c["section_index"], "text": c["text"], "_last": c["text"]}
+            continue
+        u, text = out[key], c["text"]
+        if c.get("overlap_block_id"):
+            prev = u["_last"]  # the overlap block is the previous chunk's last block: a "\n\n"-bounded suffix of it
+            cut = next(k for k in range(len(prev), 0, -1)
+                       if text.startswith(prev[-k:] + "\n\n") and (k == len(prev) or prev[-k - 2:-k] == "\n\n"))
+            text = text[cut + 2:]
+        u["text"] += "\n\n" + text
+        u["_last"] = c["text"]
+    for u in out.values():
+        del u["_last"]
+    return out
+
+
+class ParentChild:
+    """S5 rule 3(c): blocks and heading runs are children; the best child per section returns the whole section."""
+
+    def __init__(self, chunks: list[dict], blocks: list[dict], analyzer: Analyzer):
+        self.units = section_units(chunks)
+        heads: dict[tuple[str, int], str] = {}
+        for c in chunks:
+            heads.setdefault((c["doc_id"], c["section_index"]), "\n".join(c.get("section_headings") or []))
+        kids = [{"chunk_id": f"{self.units[k]['chunk_id']}:h", "doc_id": k[0], "section_index": k[1], "text": t}
+                for k, t in heads.items() if t]
+        kids += [{"chunk_id": f"{self.units[(b['doc_id'], b['section_index'])]['chunk_id']}:{b['block_id']}",
+                  "doc_id": b["doc_id"], "section_index": b["section_index"], "text": b["text"]}
+                 for b in blocks if not b["excluded"] and (b["doc_id"], b["section_index"]) in self.units]
+        self.bm25 = BM25(kids, analyzer=analyzer)
+
+    def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
+        out, seen = [], set()
+        for s, c in self.bm25.search(query, k=len(self.bm25.chunks)):
+            key = (c["doc_id"], c["section_index"])
+            if key not in seen:
+                seen.add(key)
+                out.append((s, self.units[key]))
+                if len(out) == k:
+                    break
+        return out
+
+
+def run_s5(work: Path) -> dict:
+    """S5 rule 3/4: each candidate vs the adopted chunks, B0 and adopted config, BV0 and holdout."""
+    import subprocess
+    sets = {"bv0": benchmark.load_jsonl(benchmark.BENCH), "holdout": benchmark.load_jsonl(HOLDOUT)}
+    base_chunks = benchmark.load_jsonl(benchmark.CHUNKS)
+    blocks = benchmark.load_jsonl(benchmark.CHUNKS.with_name("blocks.jsonl"))
+    retrievers = {"baseline": lambda sw: BM25(base_chunks, analyzer=Analyzer(sw)).search,
+                  "parent_child": lambda sw: ParentChild(base_chunks, blocks, Analyzer(sw)).search}
+    for name, args in S5_VARIANTS.items():
+        out = work / name
+        subprocess.run([sys.executable, str(ROOT / "ingest.py"), "--out", str(out), *args], check=True,
+                       stdout=subprocess.DEVNULL)
+        ch = benchmark.load_jsonl(out / "chunks.jsonl")
+        retrievers[name] = lambda sw, ch=ch: BM25(ch, analyzer=Analyzer(sw)).search
+    res: dict = {"variants": {}, "adoption": {}, "changes_vs_baseline": {}}
+    for v, make in retrievers.items():
+        res["variants"][v] = {}
+        for cfg, sw in S5_CONFIGS.items():
+            search = make(sw)
+            res["variants"][v][cfg] = {s: benchmark.run(search, qs) for s, qs in sets.items()}
+    for v in retrievers:
+        if v == "baseline":
+            continue
+        for cfg in S5_CONFIGS:
+            for s in sets:
+                base = {r["id"]: r for r in res["variants"]["baseline"][cfg][s]["rows"]}
+                res["changes_vs_baseline"].setdefault(v, {}).setdefault(cfg, {})[s] = [
+                    {"id": r["id"], "rank": [base[r["id"]].get("rank"), r.get("rank")],
+                     "evidence_rank": [base[r["id"]].get("evidence_rank"), r.get("evidence_rank")]}
+                    for r in res["variants"][v][cfg][s]["rows"]
+                    if (r.get("rank"), r.get("evidence_rank")) != (base[r["id"]].get("rank"), base[r["id"]].get("evidence_rank"))]
+        res["adoption"][v] = adoption(res["variants"]["baseline"]["adopted"], res["variants"][v]["adopted"], v)
+    for v in res["variants"].values():  # rows stay in the per-question change lists; overall and per category are kept
+        for cfg in v.values():
+            for r in cfg.values():
+                del r["rows"]
+    return res
+
+
+def adoption(base: dict, cand: dict, name: str) -> dict:
+    """S5 rule 4, fixed before any run."""
+    g = lambda r, s, k: r[s]["overall"][k]  # noqa: E731
+    dev_gain = g(cand, "bv0", "EvidenceMRR") - g(base, "bv0", "EvidenceMRR")
+    ho_drop = g(base, "holdout", "EvidenceMRR") - g(cand, "holdout", "EvidenceMRR")
+    ok = dev_gain > 0 and ho_drop <= 0.083
+    out = {"bv0_EvidenceMRR_gain": round(dev_gain, 4), "holdout_EvidenceMRR_drop": round(ho_drop, 4)}
+    if name == "parent_child":
+        chars = g(cand, "bv0", "ReturnedChars@6")
+        out["bv0_ReturnedChars@6"] = chars
+        ok = ok and chars <= S5_MAX_CHARS
+    out["adopt"] = ok
+    return out
+
+
 def print_table(ablation: dict) -> None:
     for s, rows in ablation.items():
         print(f"{s:<24}" + "".join(f"{k:>18}" for k in SUMMARY))
@@ -198,7 +308,15 @@ def print_table(ablation: dict) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bench", action="store_true", help="score the benchmark; write eval/results/B0.json and B1.json")
+    ap.add_argument("--s5", metavar="WORKDIR", help="S5 chunking ablation; variant indexes go to WORKDIR")
     a = ap.parse_args()
+    if a.s5:
+        res = run_s5(Path(a.s5))
+        _dump(S5_RESULTS, res)
+        for v, r in res["variants"].items():
+            print_table({f"{s} {v}": {c: r[c][s]["overall"] for c in r} for s in ("bv0", "holdout")})
+        print(json.dumps(res["adoption"], indent=1))
+        return 0
     if not a.bench:
         ap.error("only --bench exists in B0; the query CLI is a later milestone")
     print_table(write_results()["ablation"])

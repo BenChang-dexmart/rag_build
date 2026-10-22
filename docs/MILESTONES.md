@@ -258,6 +258,7 @@ General rules:
    - Parent/child also needs mean ReturnedChars@6 at most 18000 (6 × hard limit, the most the chunk mode can return).
    - Candidates adopted on their own are then combined and measured again; the combination is kept only if it passes the same rule against the best single candidate.
 5. Results in `eval/results/S5.json` and `eval/results/S5-analysis.md`.
+   - Result 2026-10-22 (claude_2, delegated, applying rule 4): rule 1 glued 14 intros (7 of the pre-check plus 7 that only the overlap had repeated) and merged 7 tails, 0 skipped; 311 chunks. Two continuation chunks under 300 characters remain (canopen s079, s080: the last part of a split table; the previous chunk is full). None of the three candidates is adopted: adopted-config BV0 EvidenceMRR 0.484 → soft800 0.470, page split 0.480, parent/child 0.442.
 
 Known limits: inferred lines next to hand-set lines keep the over-wide P1 item-25 page interval (P1 item 34; operator 「維持，列已知限制」).
 
