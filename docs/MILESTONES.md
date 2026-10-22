@@ -349,7 +349,7 @@ Decision (2026-10-22, operator, after rag-reviewer round 1 「有條件通過」
 
 Operator decision (2026-10-22): BV1 accepted (「批准」) after rag-reviewer round 2 通過. Next stage: 6 (B4), starting with the `terms` re-test.
 
-## S6 — Stage 6: B4 product routing + metadata enrichment (spec 2026-10-22)
+## S6 — Stage 6: B4 product routing + metadata enrichment (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「批准」)
 
 Operator 2026-10-22 (/grill-me, all recommended options), then 「你幫我決定好了我只驗收成果 中間流程步驟驗證就交給你」: claude_2 decides the remaining details and runs every verification; the operator accepts the result. Covers Planned-order stage 6 and audit step 6 (Metadata Enrichment).
 
@@ -373,6 +373,8 @@ Result 2026-10-22 (claude_2; `eval/results/S6.json`, `python3 retrieve.py --s6`,
 - Known limit: 3 dev single-product questions are not routed because their model spelling is not a registry alias (「57 那顆」, 「PJI-57」, 「78 的」); the registry is not extended from failing benchmark questions (B1 item 2). Spelling variants such as `PJI-57` belong to identifier normalization (stage 11, B2).
 - Review round 1 handling (claude_2, delegated; `reviews/2026-10-22-S6.md`): `visible` uses an allow-list (`doc_type` must be `product_spec` or `protocol`), following item 3's 「any other or missing value is excluded」; `update` rejects a null, blank or unregistered `product_id`; parent/child children inherit `product_id` so the filter applies when parent/child is re-tested at stage 8; `pipeline.py update` reports the adopted config as `S6-adopted` in `B1.json`.
 - Access control: all 311 chunks are external and none is third-party today, so the filter removes nothing from the current corpus; tests prove internal, third-party and unlabeled chunks are excluded.
+
+Operator decision (2026-10-22): S6 accepted (「批准」). Prefix: 「前綴照你建議」. The prefix on top of the adopted config (aliases + doc_product + terms + product_filter) is re-tested as the first ablation of the next stage, with the rule fixed now: the S5 rule plus S6 checks (a)–(c) against `S6-adopted`, check (a) still referenced to the pre-S6 config. The measured S6 numbers for filter + prefix are known, so this re-test is not blind on the holdout aggregate; it is recorded for the operator in the result.
 
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
