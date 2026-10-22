@@ -1,0 +1,23 @@
+{
+ "_comment": "Hand-set pages for lines where the docling and pdftotext alignments disagree (MILESTONES P1 decision 34). The line must be on that page of the PDF text layer and within the union of the two alignments' intervals; update checks it.",
+ "lines": [
+  {
+   "line": "## OMJ1 - Joint Motor Servo Drive",
+   "occurrence": 1,
+   "pages": [
+    2,
+    2
+   ],
+   "evidence": "Running page header, printed at the top of PDF pages 2-6. It is header 1 of 5 in this Markdown, so it is the header of page 2; the docling per-page output (raw/*.pages.json) holds exactly one header on each of pages 2-6 and holds this one in page 2. pdftotext gives the next page because every page's header text is identical and the ordered alignment pairs it with the next page's header."
+  },
+  {
+   "line": "## OMJ1 - Joint Motor Servo Drive",
+   "occurrence": 2,
+   "pages": [
+    3,
+    3
+   ],
+   "evidence": "Running page header, printed at the top of PDF pages 2-6. It is header 2 of 5 in this Markdown, so it is the header of page 3; the docling per-page output (raw/*.pages.json) holds exactly one header on each of pages 2-6 and holds this one in page 3. pdftotext gives the next page because every page's header text is identical and the ordered alignment pairs it with the next page's header."
+  }
+ ]
+}

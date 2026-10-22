@@ -1,0 +1,62 @@
+{
+ "markdown": "24-17-7-profile-velocity-mode-pv.md",
+ "markdown_sha256": "240d5a829d6d834103f99c4f3f4b5a42587f1d22891bd2208e756cda8ef3f4d1",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 86,
+ "page_range": [
+  135,
+  138
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  33,
+  35,
+  37,
+  51,
+  52,
+  54,
+  80
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   135,
+   135
+  ],
+  [
+   32,
+   135,
+   136
+  ],
+  [
+   39,
+   136,
+   136
+  ],
+  [
+   51,
+   136,
+   137
+  ],
+  [
+   56,
+   137,
+   137
+  ],
+  [
+   79,
+   137,
+   138
+  ],
+  [
+   82,
+   138,
+   138
+  ]
+ ]
+}

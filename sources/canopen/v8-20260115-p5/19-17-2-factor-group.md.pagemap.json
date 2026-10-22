@@ -1,0 +1,80 @@
+{
+ "markdown": "19-17-2-factor-group.md",
+ "markdown_sha256": "b10f6be7ca75cbc4b1770a701e04e3bb72258247d8ad80bf548728b95fcb018a",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 281,
+ "page_range": [
+  109,
+  113
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  55,
+  114,
+  162,
+  185,
+  255
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   109,
+   109
+  ],
+  [
+   54,
+   109,
+   110
+  ],
+  [
+   57,
+   110,
+   110
+  ],
+  [
+   113,
+   110,
+   111
+  ],
+  [
+   116,
+   111,
+   111
+  ],
+  [
+   161,
+   111,
+   112
+  ],
+  [
+   164,
+   112,
+   112
+  ],
+  [
+   184,
+   112,
+   113
+  ],
+  [
+   187,
+   113,
+   113
+  ],
+  [
+   255,
+   112,
+   113
+  ],
+  [
+   256,
+   113,
+   113
+  ]
+ ]
+}

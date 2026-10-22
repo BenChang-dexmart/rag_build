@@ -1,0 +1,73 @@
+{
+ "markdown": "25-17-8-cyclic-synchronous-velocity-mode-cs.md",
+ "markdown_sha256": "a63f5e6daf9d0e2ad16b11d6b73c2ba69150c63813ca7ca28c113951bef4fb10",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 102,
+ "page_range": [
+  138,
+  142
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  42,
+  49,
+  51,
+  53,
+  67,
+  68,
+  70,
+  95
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   138,
+   138
+  ],
+  [
+   41,
+   138,
+   139
+  ],
+  [
+   44,
+   139,
+   139
+  ],
+  [
+   48,
+   139,
+   140
+  ],
+  [
+   55,
+   140,
+   140
+  ],
+  [
+   67,
+   140,
+   141
+  ],
+  [
+   72,
+   141,
+   141
+  ],
+  [
+   94,
+   141,
+   142
+  ],
+  [
+   97,
+   142,
+   142
+  ]
+ ]
+}

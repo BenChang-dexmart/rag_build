@@ -1,0 +1,108 @@
+{
+ "markdown": "14-14-omsx-od.md",
+ "markdown_sha256": "86fb222c913ae17491a3409b21130e8fb9bab6656c507f87437cd8d33676c253",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 285,
+ "page_range": [
+  78,
+  90
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  47,
+  48,
+  49,
+  50,
+  51,
+  54,
+  218,
+  285
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   78,
+   78
+  ],
+  [
+   30,
+   79,
+   79
+  ],
+  [
+   47,
+   79,
+   80
+  ],
+  [
+   52,
+   80,
+   80
+  ],
+  [
+   54,
+   80,
+   81
+  ],
+  [
+   55,
+   81,
+   81
+  ],
+  [
+   70,
+   82,
+   82
+  ],
+  [
+   100,
+   83,
+   83
+  ],
+  [
+   129,
+   84,
+   84
+  ],
+  [
+   161,
+   85,
+   85
+  ],
+  [
+   189,
+   86,
+   86
+  ],
+  [
+   217,
+   86,
+   87
+  ],
+  [
+   220,
+   87,
+   87
+  ],
+  [
+   247,
+   88,
+   88
+  ],
+  [
+   271,
+   89,
+   89
+  ],
+  [
+   284,
+   89,
+   90
+  ]
+ ]
+}

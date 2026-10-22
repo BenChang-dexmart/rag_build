@@ -1,0 +1,83 @@
+{
+ "markdown": "27-17-10-cyclic-synchronous-torque-mode-cst.md",
+ "markdown_sha256": "cdd4fb1af65476d71b5a7bb91822a0a8deb549ca80339bf8a7c26fa9259e24a4",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 132,
+ "page_range": [
+  144,
+  149
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  26,
+  54,
+  56,
+  58,
+  78,
+  94,
+  96,
+  132
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   144,
+   144
+  ],
+  [
+   25,
+   144,
+   145
+  ],
+  [
+   28,
+   145,
+   145
+  ],
+  [
+   53,
+   145,
+   146
+  ],
+  [
+   60,
+   146,
+   146
+  ],
+  [
+   72,
+   147,
+   147
+  ],
+  [
+   78,
+   147,
+   148
+  ],
+  [
+   79,
+   147,
+   147
+  ],
+  [
+   93,
+   147,
+   148
+  ],
+  [
+   98,
+   148,
+   148
+  ],
+  [
+   131,
+   148,
+   149
+  ]
+ ]
+}

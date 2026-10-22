@@ -475,6 +475,24 @@
       "audience": "external",
       "doc_type": "product_spec",
       "pdf_sha256": "acff8fd708966c8e3c7254420218f7c62523d79167ace9dee4f143321c41a86f"
+    },
+    {
+      "doc_id": "pji78",
+      "product_id": "pji78",
+      "version": "A0-20260507-p3",
+      "is_current": false,
+      "enabled": true,
+      "title": "PJI78-T6R7N-DE-NB-CN-FS-A0 Joint Module 規格",
+      "source_pdf": "tech file/PJI78-T6R7N-DE-NB-CN-FS-A0_20260507.pdf",
+      "format": "docling",
+      "markdown": "sources/pji78/A0-20260507-p3/pji78.md",
+      "repeated_headings": [],
+      "owner": "Dexmart 工程部",
+      "origin": "Dexmart（創盟電子工業股份有限公司）",
+      "classification": "confidential",
+      "audience": "external",
+      "doc_type": "product_spec",
+      "pdf_sha256": "acff8fd708966c8e3c7254420218f7c62523d79167ace9dee4f143321c41a86f"
     }
   ]
 }

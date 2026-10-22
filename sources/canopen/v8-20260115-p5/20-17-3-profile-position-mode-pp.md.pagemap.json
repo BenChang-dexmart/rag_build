@@ -1,0 +1,84 @@
+{
+ "markdown": "20-17-3-profile-position-mode-pp.md",
+ "markdown_sha256": "2916d98ce63ee4fb6bf7112dcdb3f7192e72e27abfc92fad53e733444d2f90c4",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 144,
+ "page_range": [
+  113,
+  118
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  8,
+  40,
+  42,
+  44,
+  55,
+  105,
+  138,
+  140,
+  142
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   113,
+   113
+  ],
+  [
+   7,
+   113,
+   114
+  ],
+  [
+   10,
+   114,
+   114
+  ],
+  [
+   39,
+   114,
+   115
+  ],
+  [
+   46,
+   115,
+   115
+  ],
+  [
+   54,
+   115,
+   116
+  ],
+  [
+   57,
+   116,
+   116
+  ],
+  [
+   104,
+   116,
+   117
+  ],
+  [
+   107,
+   117,
+   117
+  ],
+  [
+   137,
+   117,
+   118
+  ],
+  [
+   143,
+   118,
+   118
+  ]
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "markdown": "10-10-dev-canbus.md",
+ "markdown_sha256": "2e10ba47892fa129ba6cfe8f0d64a375ec97758a00a8bdd170f5f156960d0006",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 205,
+ "page_range": [
+  52,
+  57
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  47,
+  94,
+  144,
+  205
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   52,
+   52
+  ],
+  [
+   46,
+   52,
+   53
+  ],
+  [
+   49,
+   53,
+   53
+  ],
+  [
+   93,
+   53,
+   54
+  ],
+  [
+   96,
+   54,
+   54
+  ],
+  [
+   143,
+   54,
+   55
+  ],
+  [
+   146,
+   55,
+   55
+  ],
+  [
+   193,
+   56,
+   56
+  ],
+  [
+   204,
+   56,
+   57
+  ]
+ ]
+}

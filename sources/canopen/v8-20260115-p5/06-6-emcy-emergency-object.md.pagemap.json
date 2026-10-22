@@ -1,0 +1,60 @@
+{
+ "markdown": "06-6-emcy-emergency-object.md",
+ "markdown_sha256": "dc8d49fe18ba1b40717d29d1d50e214a6280ab956e90dea29daad7f2c3f1c25c",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 105,
+ "page_range": [
+  29,
+  32
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  25,
+  27,
+  29,
+  31,
+  33,
+  35,
+  37,
+  39,
+  72,
+  105
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   29,
+   29
+  ],
+  [
+   24,
+   29,
+   30
+  ],
+  [
+   41,
+   30,
+   30
+  ],
+  [
+   71,
+   30,
+   31
+  ],
+  [
+   74,
+   31,
+   31
+  ],
+  [
+   104,
+   31,
+   32
+  ]
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "markdown": "07-7-network-management-nmt.md",
+ "markdown_sha256": "5f52beb8bf25a8f2c2d564d441fb6aae83b3b2644c11ec177654c659b89dea33",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 99,
+ "page_range": [
+  32,
+  36
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  31,
+  33,
+  51,
+  53,
+  83,
+  97,
+  99
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   32,
+   32
+  ],
+  [
+   30,
+   32,
+   33
+  ],
+  [
+   35,
+   33,
+   33
+  ],
+  [
+   50,
+   33,
+   34
+  ],
+  [
+   55,
+   34,
+   34
+  ],
+  [
+   82,
+   34,
+   35
+  ],
+  [
+   85,
+   35,
+   35
+  ],
+  [
+   96,
+   35,
+   36
+  ]
+ ]
+}

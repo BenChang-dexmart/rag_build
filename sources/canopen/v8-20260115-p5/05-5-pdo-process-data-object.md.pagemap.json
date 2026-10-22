@@ -1,0 +1,105 @@
+{
+ "markdown": "05-5-pdo-process-data-object.md",
+ "markdown_sha256": "e6a8b5e7fa401c958a4dc8e43fdbc710a9a7811cdc87b01eda53bf3574e5f1be",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "manual_sha256": null,
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 178,
+ "page_range": [
+  22,
+  29
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  46,
+  88,
+  90,
+  100,
+  102,
+  110,
+  112,
+  138,
+  140,
+  160,
+  161,
+  162,
+  164,
+  176,
+  178
+ ],
+ "manual_lines": [],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   22,
+   22
+  ],
+  [
+   45,
+   22,
+   23
+  ],
+  [
+   48,
+   23,
+   23
+  ],
+  [
+   87,
+   23,
+   24
+  ],
+  [
+   92,
+   24,
+   24
+  ],
+  [
+   99,
+   24,
+   25
+  ],
+  [
+   104,
+   25,
+   25
+  ],
+  [
+   109,
+   25,
+   26
+  ],
+  [
+   114,
+   26,
+   26
+  ],
+  [
+   137,
+   26,
+   27
+  ],
+  [
+   142,
+   27,
+   27
+  ],
+  [
+   160,
+   27,
+   28
+  ],
+  [
+   166,
+   28,
+   28
+  ],
+  [
+   175,
+   28,
+   29
+  ]
+ ]
+}

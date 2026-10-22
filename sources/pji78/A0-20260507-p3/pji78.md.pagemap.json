@@ -1,0 +1,92 @@
+{
+ "markdown": "pji78.md",
+ "markdown_sha256": "72ae434b60a70cc89e0aec72fde3775ae0a08db32741c6ed96b8ee15cd90f9f4",
+ "pdf_sha256": "acff8fd708966c8e3c7254420218f7c62523d79167ace9dee4f143321c41a86f",
+ "manual_sha256": "020e52e81b3f36f8d3c09e284148f5f74c19474c10ef4daea5b04cf9ceecdb83",
+ "poppler": "pdftotext version 26.01.0",
+ "docling_models": "unrecorded",
+ "n_lines": 222,
+ "page_range": [
+  1,
+  5
+ ],
+ "generator": "pipeline.py pages (docling raw/*.pages.json + pdftotext)",
+ "inferred_lines": [
+  176,
+  177
+ ],
+ "manual_lines": [
+  [
+   126,
+   3,
+   3,
+   4,
+   4
+  ],
+  [
+   181,
+   4,
+   4,
+   5,
+   5
+  ]
+ ],
+ "unresolved_cross_check": [],
+ "runs": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   71,
+   1,
+   2
+  ],
+  [
+   72,
+   2,
+   2
+  ],
+  [
+   92,
+   2,
+   3
+  ],
+  [
+   93,
+   3,
+   3
+  ],
+  [
+   127,
+   3,
+   4
+  ],
+  [
+   128,
+   4,
+   4
+  ],
+  [
+   176,
+   4,
+   5
+  ],
+  [
+   178,
+   4,
+   4
+  ],
+  [
+   182,
+   4,
+   5
+  ],
+  [
+   183,
+   5,
+   5
+  ]
+ ]
+}
