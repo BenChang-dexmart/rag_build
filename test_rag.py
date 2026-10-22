@@ -1128,8 +1128,9 @@ def test_s5_real_corpus_glue():
 def test_s5_parent_child_units():
     import retrieve
     c = lambda n, text, ov=None: {"chunk_id": f"d:v:s001:c{n:03d}", "doc_id": "d", "version": "v", "section_index": 1,  # noqa: E731
-                                  "text": text, "overlap_block_id": ov, "section_headings": ["H"]}
+                                  "text": text, "overlap_block_id": ov, "overlap_chars": 0, "section_headings": ["H"]}
     chunks = [c(0, "## H\n\nalpha\n\nbeta"), c(1, "beta\n\ngamma", "s001:b001"), c(2, "delta 15A")]
+    chunks[1]["overlap_chars"] = 4
     u = retrieve.section_units(chunks)[("d", 1)]
     assert u["text"] == "## H\n\nalpha\n\nbeta\n\ngamma\n\ndelta 15A" and u["chunk_id"] == "d:v:s001"
     blocks = [{"doc_id": "d", "section_index": 1, "block_id": f"s001:b{i:03d}", "text": t, "excluded": None}
@@ -1139,3 +1140,13 @@ def test_s5_parent_child_units():
     hits = pc.search("15A")
     assert len(hits) == 1 and hits[0][1]["text"] == u["text"]  # one unit per section; excluded block not a child
     assert all(not k["chunk_id"].endswith("b009") for k in pc.bm25.chunks)
+
+
+def test_s5_section_units_repeated_blocks():
+    # code review: overlap block equal to its neighbours must not eat a new block
+    blocks = [Block("s0:b000", "paragraph", "A" * 700)] + [Block(f"s0:b00{i}", "paragraph", "X" * 300) for i in (1, 2, 3)]
+    blocks.append(Block("s0:b004", "paragraph", "Y" * 100))
+    ch = chunk_blocks(blocks, ["## H"], soft=1500)
+    rows = [{**c, "chunk_id": f"d:v:s000:c{n:03d}", "doc_id": "d", "version": "v", "section_index": 0} for n, c in enumerate(ch)]
+    import retrieve
+    assert retrieve.section_units(rows)[("d", 0)]["text"] == "## H\n\n" + "\n\n".join(b.text for b in blocks)

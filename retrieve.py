@@ -202,18 +202,12 @@ def section_units(chunks: list[dict]) -> dict[tuple[str, int], dict]:
         key = (c["doc_id"], c["section_index"])
         if key not in out:
             out[key] = {"chunk_id": c["chunk_id"].rsplit(":c", 1)[0], "doc_id": c["doc_id"], "version": c["version"],
-                        "section_index": c["section_index"], "text": c["text"], "_last": c["text"]}
+                        "section_index": c["section_index"], "text": c["text"]}
             continue
         u, text = out[key], c["text"]
-        if c.get("overlap_block_id"):
-            prev = u["_last"]  # the overlap block is the previous chunk's last block: a "\n\n"-bounded suffix of it
-            cut = next(k for k in range(len(prev), 0, -1)
-                       if text.startswith(prev[-k:] + "\n\n") and (k == len(prev) or prev[-k - 2:-k] == "\n\n"))
-            text = text[cut + 2:]
+        if c.get("overlap_block_id"):  # the chunk opens with the overlap block, then "\n\n"
+            text = text[c["overlap_chars"] + 2:]
         u["text"] += "\n\n" + text
-        u["_last"] = c["text"]
-    for u in out.values():
-        del u["_last"]
     return out
 
 

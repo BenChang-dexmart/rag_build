@@ -570,7 +570,7 @@ def chunk_blocks(blocks: list[Block], heading_lines: list[str], soft: int = SOFT
     assert len(head_text) <= hard, "heading run alone exceeds hard limit"
     head_pages = [getattr(h, "pages", None) for h in heading_lines]
     if not blocks:  # heading run with no body (e.g. at end of file)
-        return [{"text": head_text, "block_ids": [], "block_lineage": [], "source_block_ids": [], "overlap_block_id": None,
+        return [{"text": head_text, "block_ids": [], "block_lineage": [], "source_block_ids": [], "overlap_block_id": None, "overlap_chars": 0,
                  "pages": span(head_pages)}]
     head = head_text + "\n\n" if heading_lines else ""
     block_limit = hard - len(head)
@@ -646,6 +646,7 @@ def chunk_blocks(blocks: list[Block], heading_lines: list[str], soft: int = SOFT
                 ],
                 "source_block_ids": sorted({x for b in bs for x in [b.parent_block_id or b.block_id, *b.merged_block_ids]}),
                 "overlap_block_id": ov.block_id if ov else None,
+                "overlap_chars": len(ov.text) if ov else 0,
                 "pages": pages_of(ov, bs, n == 0),
             }
         )
@@ -865,6 +866,7 @@ def ingest(manifest_path: Path, out_dir: Path, soft: int = SOFT_LIMIT, page_spli
                     "pages": ch["pages"] if page_granularity == "page" else pages, "page_granularity": page_granularity,
                     "block_ids": ch["block_ids"], "block_lineage": ch["block_lineage"],
                     "source_block_ids": ch["source_block_ids"], "overlap_block_id": ch["overlap_block_id"],
+                    "overlap_chars": ch["overlap_chars"],
                     "source_path": spath, "source_sha256": sha,
                     "n_chars": len(ch["text"]), "text": ch["text"],
                 })
