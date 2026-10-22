@@ -56,9 +56,11 @@ class PageMapError(ValueError):
 class Line(str):
     """A source line carrying its PDF page interval `pages` = (lo, hi), or None.
     Being a str, it passes unchanged through cleaning, sectioning and blocking.
-    A heading line also carries its `level` (S4.2), None when unknown."""
+    A heading line also carries its `level` (S4.2), None when unknown, and `figure_before` (S4.6):
+    an image placeholder that cleaning dropped sat between it and the previous kept line."""
     pages: tuple[int, int] | None = None
     level: int | None = None
+    figure_before: bool = False
 
 
 def relined(old: str, text: str) -> str:
@@ -210,7 +212,13 @@ def clean_lines(lines: list[str], repeated_headings: list[str], stats: dict) -> 
     occurrences (page headers) are dropped."""
     out: list[str] = []
     seen_heading: set[str] = set()
+    figure = False  # S4.6: a dropped placeholder since the last kept non-blank line
     for ln in lines:
+        if ln.strip() and ln not in DROP_LINES and figure and ln.startswith("## "):
+            ln = relined(ln if isinstance(ln, Line) else Line(ln), str(ln))
+            ln.figure_before = True
+        if ln.strip():
+            figure = ln in DROP_LINES
         if ln in DROP_LINES:
             stats["dropped_placeholder"] = stats.get("dropped_placeholder", 0) + 1
         elif ln in repeated_headings and ln in seen_heading:
@@ -252,6 +260,7 @@ class Section:
     key: str  # "preamble" (text before first ## heading) | "heading"
     lines: list[str] = field(default_factory=list)
     heading_lines: list[str] = field(default_factory=list)  # verbatim source heading lines
+    has_figure: bool = False  # S4.6: heading followed only by an image before the next heading
 
     def has_body(self) -> bool:
         return any(l.strip() for l in self.lines)
@@ -267,7 +276,10 @@ def parse_sections(lines: list[str], preamble_title: str) -> list[Section]:
     for ln in lines:
         if ln.startswith("## "):
             cur = sections[-1]
-            if cur.key == "heading" and not cur.has_body():
+            if cur.key == "heading" and not cur.has_body() and getattr(ln, "figure_before", False):
+                cur.has_figure = True  # S4.6: an image between two headings ends the run
+                sections.append(Section(ln[3:].strip(), "heading", heading_lines=[ln]))
+            elif cur.key == "heading" and not cur.has_body():
                 cur.heading_lines.append(ln)
                 cur.title += " > " + ln[3:].strip()
             else:
@@ -582,7 +594,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                         "chunk_id": cid, "doc_id": doc_id, "version": version, "title": entry["title"],
                         "section_index": section_index, "section_key": sec.key,
                         "section_headings": [h[3:].strip() for h in sec.heading_lines],
-                        "section_title": sec.title or None, "section_path": path_titles,
+                        "section_title": sec.title or None, "section_path": path_titles, "has_figure": sec.has_figure,
                         "section_title_source": ("file_header" if sec.key == "preamble" else "heading") if sec.title else None,
                         "pages": ch["pages"] if page_granularity == "page" else pages, "page_granularity": page_granularity,
                         "block_ids": ch["block_ids"], "block_lineage": ch["block_lineage"],
@@ -591,6 +603,8 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                         "n_chars": len(ch["text"]), "text": ch["text"],
                     })
                 rev["sections"] += 1
+                if sec.has_figure:
+                    rev["structuring"]["figure_only_section"] = rev["structuring"].get("figure_only_section", 0) + 1
                 rev["blocks"] += len(blocks)
                 rev["chunks"] += len(chunks)
                 section_index += 1

@@ -877,3 +877,14 @@ def test_s4_levels_and_paths_on_real_corpus(corpus):
     assert paths[("pji78", "SW1")] == ["Technical Data", "Interface", "SW1"]
     assert paths[("canopen", "17.7.6  6. Controlword 位元定義 (PV Mode)")][0] == "17 CIA402"
     assert all(c["section_path"] for c in chunks if c["section_title"])  # continuation chunks included
+
+
+def test_s4_image_between_headings_ends_heading_run(corpus):
+    lines = clean_lines(["## 1 A", "", "<!-- image -->", "", "## 2 B", "text", "## 3 C", "", "## 4 D", "more"], [], {})
+    secs = parse_sections(lines, "")
+    assert [(s.title, s.has_figure) for s in secs] == [("1 A", True), ("2 B", False), ("3 C > 4 D", False)]
+    _, chunks, _, _ = corpus
+    fig = [c for c in chunks if c["has_figure"]]
+    assert len(fig) == 7 and all(c["text"].startswith("## ") and "\n" not in c["text"] for c in fig)
+    # P1 item 42: Method 37/35 share a body with no image between, so they stay one run
+    assert any(c["section_headings"][:1] == ["17.6.5.9  Method 37: 當前位置歸原"] and len(c["section_headings"]) == 2 for c in chunks)
