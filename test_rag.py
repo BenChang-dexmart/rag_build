@@ -1249,15 +1249,19 @@ def test_s6_registry_product_id_rule(tmp_path):
 def test_s7_retrieve_matches_benchmark_path_and_trace_adds_up():
     import retrieve
     ix = retrieve.BM25(retrieve.load_chunks(), analyzer=retrieve.Analyzer(retrieve.DEFAULT))
+    for dq in benchmark.load_jsonl(benchmark.BENCH)[::17]:  # the CLI path ranks exactly like the benchmark path
+        got = retrieve.retrieve(dq["question"])
+        assert [h["chunk_id"] for h in got["hits"]] == [c["chunk_id"] for _, c in ix.search(dq["question"])]
     q = "OMS1 的額定扭力是多少"
-    res = retrieve.retrieve(q, index=ix)
-    assert [h["chunk_id"] for h in res["hits"]] == [c["chunk_id"] for _, c in ix.search(q)]
+    res = retrieve.retrieve(q)
     for h in res["hits"]:
         assert abs(sum(h["terms"].values()) - h["score"]) < 1e-3
     t = res["trace"]
     assert t["route"] == {"products": ["pji78"], "filtered": True} and t["audience"] == "external"
     assert t["candidates"]["after_filter"] < t["candidates"]["before_filter"]
     assert "#product:pji78" in t["query_tokens"]
+    with pytest.raises(ValueError):
+        retrieve.retrieve(q, k=0)
 
 
 def test_s7_cli_output_and_prompt(capsys):

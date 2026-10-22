@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import functools
 import hashlib
 import json
 import math
@@ -489,11 +490,17 @@ def run_s7() -> dict:
     return res
 
 
-def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience: str = "external",
-             index: BM25 | None = None) -> dict:
+@functools.lru_cache(maxsize=4)  # ponytail: per-process cache; a re-ingest needs a new process
+def _index(switches: tuple, audience: str) -> BM25:
+    return BM25(load_chunks(audience), analyzer=Analyzer(switches))
+
+
+def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience: str = "external") -> dict:
     """S7.2 entry point (PROJECT_CONTEXT §十四): hits plus a trace of why each was found."""
-    switches = DEFAULT if switches is None else switches
-    index = index or BM25(load_chunks(audience), analyzer=Analyzer(switches))
+    if k < 1:
+        raise ValueError(f"k must be at least 1, got {k}")
+    switches = DEFAULT if switches is None else tuple(switches)
+    index = _index(switches, audience)
     terms = index.analyzer.query(query)
     hits = index.search(query, k)
     route = index.last_route

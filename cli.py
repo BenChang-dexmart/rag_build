@@ -57,6 +57,8 @@ def main(argv=None) -> int:
     ap.add_argument("--trace", action="store_true", help="show switches, tokens, route and per-hit score parts")
     ap.add_argument("--prompt", action="store_true", help="print the full prompt instead of the hit list")
     a = ap.parse_args(argv)
+    if a.k < 1:
+        ap.error("-k must be at least 1")
     res = retrieve.retrieve(a.question, k=a.k)
     print(build_prompt(res) if a.prompt else render(res, a.trace))
     return 0
