@@ -22,6 +22,7 @@ import hashlib
 import html
 import json
 import re
+import shutil
 import sys
 import unicodedata
 from dataclasses import dataclass, field
@@ -87,7 +88,7 @@ def apply_clean(lines: list[str], sc: dict, stats: dict) -> list[str]:
     out = []
     for n, ln in enumerate(lines, 1):
         if n in drop:
-            if f"## {dict(sc['running_headers'])[n]}" != ln:
+            if dict(sc["running_headers"])[n] != (("## " + ln[3:].strip()) if ln.startswith("## ") else ln.strip()):
                 raise PageMapError(f"clean sidecar line {n} is not the recorded running header")
             stats["dropped_running_header"] = stats.get("dropped_running_header", 0) + 1
             continue
@@ -453,6 +454,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     base = manifest_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(out_dir / "cleaned", ignore_errors=True)  # only current revisions, no stale review files
     report: dict = {"revisions": [], "warnings": []}
     warn = report["warnings"].append
     chunk_rows: list[dict] = []

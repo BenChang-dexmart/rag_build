@@ -531,22 +531,29 @@ def registry_problems(e: dict, base: Path) -> list[str]:
 
 
 def running_headers(structure: dict) -> tuple[set[str], collections.Counter]:
-    """C1.2: texts docling places at one position near the top of two or more pages, and per (text, page)
-    the number of section_header items there (those are the ones docling exported as `##` lines)."""
+    """C1.2: texts docling places at one position near the top of two or more pages. Returns the Markdown
+    lines they become (`## X` for a section_header, `X` for a text item; page_header items are not exported)
+    and per (line, page) how many such items the page has."""
     heights = {int(k): v["size"]["height"] for k, v in structure.get("pages", {}).items()}
     where: dict = collections.defaultdict(set)
     heads: list = []
+    paged: set = set()
     for t in structure["texts"]:
-        if t["label"] not in ("section_header", "page_header") or not t.get("prov"):
+        if t["label"] not in ("section_header", "page_header", "text") or not t.get("prov"):
             continue
         pv = t["prov"][0]
         key = (unicodedata.normalize("NFC", t["text"]).strip(), round(pv["bbox"]["t"]), round(pv["bbox"]["l"]))
         if pv["bbox"]["t"] >= 0.9 * heights.get(pv["page_no"], float("inf")):
             where[key].add(pv["page_no"])
-            if t["label"] == "section_header":
-                heads.append((key, pv["page_no"]))
+            if t["label"] == "page_header":
+                paged.add(key)
+            if t["label"] != "page_header":
+                heads.append((key, pv["page_no"], ("## " if t["label"] == "section_header" else "") + key[0]))
     keys = {k for k, ps in where.items() if len(ps) >= 2}
-    return {k[0] for k in keys}, collections.Counter((k[0], p) for k, p in heads if k in keys)
+    # a plain text item counts only where docling also labels that text a page_header on some page
+    # (CANopen diagram labels such as `Producer` sit at one top position on two pages but are not headers)
+    found = [(line, p) for k, p, line in heads if k in keys and (line.startswith("## ") or k in paged)]
+    return {line for line, _ in found}, collections.Counter(found)
 
 
 def space_context(line: str, m: re.Match) -> tuple[str, str]:
@@ -578,8 +585,8 @@ def build_clean(md: Path, structure_path: Path, pdf: Path, pdf_sha: str, cache: 
     drops, spaces, kept = [], [], []
     pages_text = cache.setdefault(str(pdf), {})
     for n, ln in enumerate(tagged, 1):
-        if ln.startswith("## ") and ln[3:].strip() in texts:
-            x = ln[3:].strip()
+        x = ("## " + ln[3:].strip()) if ln.startswith("## ") else ln.strip()
+        if x in texts:
             if ln.pages[0] != ln.pages[1]:
                 die(f"{md.name}:{n}: running header {x!r} spans pages {list(ln.pages)}; set its page in the page map")
             if need[(x, ln.pages[0])] > 0:

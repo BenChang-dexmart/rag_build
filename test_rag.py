@@ -782,7 +782,7 @@ def test_c1_inline_rules_mask_bullet_entities_and_keep_pages():
 
 def test_c1_apply_clean_drops_headers_removes_spaces_and_checks():
     lines = [_line("## OMS1 - Joint Motor Servo Drive"), _line("速 度窗口 與 位置", (4, 5)), _line("x")]
-    sc = {"running_headers": [[1, "OMS1 - Joint Motor Servo Drive"]], "spaces": [[2, 1], [2, 5]]}
+    sc = {"running_headers": [[1, "## OMS1 - Joint Motor Servo Drive"]], "spaces": [[2, 1], [2, 5]]}
     st = {}
     out = ingest.apply_clean(lines, sc, st)
     assert out == ["速度窗口與 位置", "x"] and out[0].pages == (4, 5)
@@ -790,7 +790,7 @@ def test_c1_apply_clean_drops_headers_removes_spaces_and_checks():
     with pytest.raises(ingest.PageMapError):
         ingest.apply_clean(lines, {"running_headers": [], "spaces": [[3, 0]]}, {})
     with pytest.raises(ingest.PageMapError):
-        ingest.apply_clean(lines, {"running_headers": [[3, "x"]], "spaces": []}, {})
+        ingest.apply_clean(lines, {"running_headers": [[3, "## x"]], "spaces": []}, {})
 
 
 def test_c1_running_headers_need_top_band_and_two_pages():
@@ -799,15 +799,18 @@ def test_c1_running_headers_need_top_band_and_two_pages():
     doc = {"pages": {str(p): {"size": {"height": 842}} for p in (1, 2, 3)},
            "texts": [item("section_header", "OMS1", 2, 811, 238), item("page_header", "OMS1", 3, 811, 238),
                      item("section_header", "OMS1", 1, 400, 238),  # same text, mid page: the title
-                     item("section_header", "需要確認參數", 2, 576, 40), item("section_header", "需要確認參數", 3, 576, 40)]}
+                     item("section_header", "需要確認參數", 2, 576, 40), item("section_header", "需要確認參數", 3, 576, 40),
+                     item("text", "Model: [Subject]", 1, 800, 498), item("page_header", "Model: [Subject]", 2, 800, 498),
+                     item("text", "Producer", 2, 770, 60), item("text", "Producer", 3, 770, 60)]}  # never a page_header
     texts, need = pipeline.running_headers(doc)
-    assert texts == {"OMS1"} and need == {("OMS1", 2): 1}
+    assert texts == {"## OMS1", "Model: [Subject]"} and need == {("## OMS1", 2): 1, ("Model: [Subject]", 1): 1}
 
 
 def test_c1_sidecars_current_and_rules_on_real_corpus(corpus):
     rep, chunks, _, out = corpus
     cl = {r["doc_id"]: r["cleaning"] for r in rep["revisions"]}
     assert cl["canopen"]["word_bullet"] == 80 and cl["canopen"]["masked_internal_url"] == 1
+    assert cl["mit"]["dropped_running_header"] == 6 and not (out / "cleaned/rebot-b601").exists()
     assert {d: cl[d]["dropped_running_header"] for d in ("pji57", "pji78", "pji106")} == {"pji57": 5, "pji78": 4, "pji106": 5}
     text = "\n".join(c["text"] for c in chunks)
     assert "atlassian" not in text and "\n- o " not in text and "&gt;" not in text and "&amp;" not in text
