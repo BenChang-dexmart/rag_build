@@ -203,9 +203,12 @@ def test_corpus_tables_keep_header_and_rows(corpus):
             assert c["text"].count(src[0]) >= 1  # header row repeated in derived part
             checked += 1
     assert checked > 0
+    merged = {(c["doc_id"], m) for c in chunks for bl in c["block_lineage"] for m in bl["merged_block_ids"]}
     for b in blocks:  # atomic tables: every row appears in a chunk of that doc verbatim
         if b["kind"] == "table" and b["n_chars"] <= 1000:
-            assert any(b["text"] in c["text"] for c in chunks if c["doc_id"] == b["doc_id"])
+            # S4.4: a continued table loses only its repeated header and separator
+            body = "\n".join(b["text"].split("\n")[2:]) if (b["doc_id"], b["block_id"]) in merged else b["text"]
+            assert any(body in c["text"] for c in chunks if c["doc_id"] == b["doc_id"])
 
 
 def test_corpus_deterministic_byte_for_byte(corpus, tmp_path):
@@ -943,3 +946,24 @@ def test_s4_preamble_split_roles_and_joins(corpus):
     assert titles[("pji57", 0)] == titles[("pji106", 0)] == "模組規格(Module SPEC.)" and titles[("pji78", 0)] == "規格(SPEC.)"
     assert [c["section_title"] for c in chunks if c["doc_id"] == "pji78" and c["section_title_source"] == "preamble_header"] == [
         "接頭形式依不同驅動器搭配不同型式為主"]
+
+
+def test_s4_continued_tables_merge_only_on_same_header_and_adjacent_pages(corpus):
+    def T(bid, text, pages):
+        rows = text.split("\n")
+        return Block(bid, "table", text, line_pages=[pages] * len(rows))
+    a = T("s0:b0", "| Object Description | Object Description | Type |\n|---|---|---|\n| 6063h | pos | i32 |", (3, 3))
+    b = T("s0:b1", "| Object | Description | Type |\n|---|---|---|\n| 6068h | win | u16 |", (4, 4))
+    st = {}
+    m = ingest.merge_continued_tables([a, b], st)
+    assert len(m) == 1 and m[0].text.endswith("| 6063h | pos | i32 |\n| 6068h | win | u16 |") and m[0].merged_block_ids == ["s0:b1"]
+    assert st == {"continued_table_merged": 1}
+    far = T("s0:b1", b.text, (6, 6))  # not on the same or next page
+    other = T("s0:b1", "| RPDO2 | Value | Type |\n|---|---|---|\n| x | y | z |", (4, 4))
+    pipes = T("s0:b1", "| Object \\| Description | Type |\n|---|---|\n| x | y |", (4, 4))  # 2 columns: \| is literal
+    for c in (far, other, pipes):
+        assert len(ingest.merge_continued_tables([a, c], {})) == 2
+    rep, chunks, _, _ = corpus
+    assert sum(r["structuring"].get("continued_table_merged", 0) for r in rep["revisions"]) == 25
+    assert not any(b["merged_block_ids"] for c in chunks if c["section_title"] == "17.12.4 4. PDO" for b in c["block_lineage"])
+    assert any(c["section_title"] == "17.12.4 4. PDO" for c in chunks)

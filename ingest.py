@@ -291,6 +291,7 @@ class Block:
     text: str
     parent_block_id: str | None = None
     line_pages: list | None = None  # page interval per text line (None entries: unknown or repeated header)
+    merged_block_ids: list = field(default_factory=list)  # S4.4: continued tables merged into this block
 
 
 @dataclass
@@ -373,6 +374,48 @@ def is_toc_list(b: Block, later_titles: set[str]) -> bool:
             and all(squash_title(LIST_ITEM.sub("", i)) in later_titles for i in items))
 
 
+LITERAL_PIPE = re.compile(r"\\\||&#124;|&#[xX]7[cC];")
+
+
+def table_cells(row: str) -> list[str]:
+    """S4.4: cells of a Markdown table row; `\\|`, `&#124;` and `&#x7C;` are literal pipes, not separators."""
+    return [c.strip() for c in LITERAL_PIPE.sub("\0", row.strip()).strip("|").split("|")]
+
+
+def same_header(h1: list[str], h2: list[str]) -> bool:
+    """S4.4: equal after removing whitespace, or h1 repeats a merged cell whose text is two h2 cells joined."""
+    sq = lambda c: re.sub(r"\s+", "", c)  # noqa: E731
+    if len(h1) != len(h2):
+        return False
+    if [sq(c) for c in h1] == [sq(c) for c in h2]:
+        return True
+    i = next((i for i in range(len(h1)) if sq(h1[i]) != sq(h2[i])), None)
+    return (i is not None and i + 1 < len(h1) and h1[i] == h1[i + 1] and h1[i] == f"{h2[i]} {h2[i + 1]}"
+            and [sq(c) for c in h1[:i] + h1[i + 2:]] == [sq(c) for c in h2[:i] + h2[i + 2:]])
+
+
+def merge_continued_tables(blocks: list[Block], stats: dict) -> list[Block]:
+    """S4.4: a table block directly after another table block of the same section (only blank lines between)
+    continues it when the column counts and headers match and it starts on the first table's last page or
+    the next. Its header and separator are dropped; the merged block lists the source block it absorbed."""
+    out: list[Block] = []
+    for b in blocks:
+        prev = out[-1] if out else None
+        rows = b.text.split("\n")
+        if (prev and prev.kind == b.kind == "table" and len(rows) >= 2 and TABLE_SEP.match(rows[1].strip())
+                and same_header(table_cells(prev.text.split("\n")[0]), table_cells(rows[0]))):
+            last = span((prev.line_pages or [])[-1:])
+            first = span((b.line_pages or [])[:1])
+            if last and first and last[1] <= first[0] <= last[1] + 1:
+                out[-1] = Block(prev.block_id, "table", prev.text + "\n" + "\n".join(rows[2:]), prev.parent_block_id,
+                                (prev.line_pages or []) + (b.line_pages or [None] * len(rows))[2:],
+                                prev.merged_block_ids + [b.block_id])
+                stats["continued_table_merged"] = stats.get("continued_table_merged", 0) + 1
+                continue
+        out.append(b)
+    return out
+
+
 # ----------------------------------------------------------- oversized blocks
 def split_oversized(block: Block, limit: int) -> list[Block]:
     """Return [block] if it fits, else deterministic derived blocks
@@ -420,7 +463,8 @@ def split_oversized(block: Block, limit: int) -> list[Block]:
     if cur:
         parts.append((block.kind, header + cur, no_head + cur_pages))
     return [
-        Block(f"{block.block_id}:p{i:03d}", kind, "\n".join(p), parent_block_id=block.block_id, line_pages=pg)
+        Block(f"{block.block_id}:p{i:03d}", kind, "\n".join(p), parent_block_id=block.block_id, line_pages=pg,
+              merged_block_ids=block.merged_block_ids)
         for i, (kind, p, pg) in enumerate(parts)
     ]
 
@@ -464,9 +508,10 @@ def chunk_blocks(blocks: list[Block], heading_lines: list[str], soft: int = SOFT
                 "text": text,
                 "block_ids": [b.block_id for b in cur],
                 "block_lineage": [
-                    {"block_id": b.block_id, "parent_block_id": b.parent_block_id, "kind": b.kind} for b in cur
+                    {"block_id": b.block_id, "parent_block_id": b.parent_block_id, "kind": b.kind,
+                     "merged_block_ids": b.merged_block_ids} for b in cur
                 ],
-                "source_block_ids": sorted({b.parent_block_id or b.block_id for b in cur}),
+                "source_block_ids": sorted({x for b in cur for x in [b.parent_block_id or b.block_id, *b.merged_block_ids]}),
                 "overlap_block_id": overlap.block_id if overlap else None,
                 "pages": pages,
             }
@@ -654,6 +699,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                     rev["structuring"]["toc_list_excluded"] = rev["structuring"].get("toc_list_excluded", 0) + 1
                 else:
                     kept.append(b)
+            kept = merge_continued_tables(kept, rev["structuring"])
             chunks = chunk_blocks(kept, sec.heading_lines) if kept or sec.has_figure or not sec.heading_lines else []
             if not chunks:
                 # S4.5: an empty section has no chunk; its title lives in its children's section_path
