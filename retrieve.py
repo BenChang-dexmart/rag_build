@@ -38,7 +38,8 @@ MANIFEST = ROOT / "corpus.json"
 SWITCHES = ("aliases", "terms", "doc_product")
 DEFAULT = ("aliases", "doc_product")  # kept after the B1 ablation (operator 2026-10-20); terms off
 CONFIGS = {"B0": (), "B1-aliases": ("aliases",), "B1-terms": ("terms",), "B1-doc_product": ("doc_product",),
-           "B1-aliases+doc_product": ("aliases", "doc_product"), "B1": SWITCHES}  # doc_product alone adds no query token
+           "B1-aliases+doc_product": ("aliases", "doc_product"), "B1": SWITCHES,  # doc_product alone adds no query token
+           "S4-B0+path": ("path",), "S4-adopted+path": ("aliases", "doc_product", "path")}  # S4.2 ablation
 
 
 def _phrase(p: str) -> str:
@@ -90,6 +91,7 @@ class Analyzer:
     def __init__(self, switches=()):
         self.concepts = load_concepts(switches) if {"aliases", "terms"} & set(switches) else []
         self.products = doc_products() if "doc_product" in switches else {}
+        self.path = "path" in switches  # S4.2: section_path titles added to the search text, never to evidence
 
     def query(self, text: str) -> list[str]:
         toks = tokenize(text)
@@ -100,7 +102,7 @@ class Analyzer:
         return toks
 
     def chunk(self, c: dict) -> list[str]:
-        toks = self.query(c["text"])
+        toks = self.query(c["text"] + ("\n" + "\n".join(c.get("section_path") or []) if self.path else ""))
         if c.get("doc_id") in self.products:
             toks.append(f"#product:{self.products[c['doc_id']]}")
         return toks
