@@ -917,7 +917,7 @@ def test_s4_toc_list_excluded_and_empty_section_has_no_chunk(tmp_path, corpus):
     assert not ingest.is_toc_list(Block("s0:b0", "paragraph", "- Basic"), later)  # two or more items
     assert not ingest.is_toc_list(Block("s0:b0", "paragraph", "intro\n- Basic\n- 一、 Download"), later)
     rep, chunks, _, _ = corpus
-    assert len(rep["excluded_blocks"]) == 11 and len(rep["headings_without_chunk"]) == 7
+    assert sum(x["doc_id"] == "canopen" for x in rep["excluded_blocks"]) == 11 and len(rep["headings_without_chunk"]) == 7
     assert "## 17 CIA402" in {h["heading"] for h in rep["headings_without_chunk"]}
     by_title = {c["section_title"]: c for c in chunks}
     assert by_title["9 DEV OD"]["text"].startswith("## 9 DEV OD\n\nCANopen Object Dictionary of DEV drives.")
@@ -989,3 +989,14 @@ def test_s4_cross_references_metadata_only(corpus):
     rep, chunks, blocks, _ = corpus
     assert sum(len(b["references"]) > 0 for b in blocks) == 4
     assert {u["phrase"] for u in rep["unmatched_references"]} >= {"見 Multi-drive 指令列表 (CMD", "see object 60FAh"}
+
+
+def test_s4_preamble_toc_title_excluded_not_drawing(corpus):
+    import pipeline
+    lines = ["| Spec | Spec |", "|---|---|", "| a | 1 |", "", "12±1", "", "內容", "", "| Summary ....... 1 |", "", "## Summary"]
+    roles = dict(pipeline.preamble_roles(lines, {"texts": []}))
+    assert roles == {1: "spec", 2: "spec", 3: "spec", 5: "drawing", 7: "toc", 9: "drawing"}  # row 9 is dropped by cleaning
+    rep, chunks, _, _ = corpus
+    assert {(x["doc_id"], x["reason"]) for x in rep["excluded_blocks"] if x["doc_id"].startswith("pji")} == {("pji57", "toc"), ("pji106", "toc")}
+    assert not any("內容" == ln for c in chunks if c["doc_id"].startswith("pji") for ln in c["text"].split("\n"))
+    assert all(c["pages"] for c in chunks)

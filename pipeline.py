@@ -732,6 +732,10 @@ def preamble_roles(lines: list[str], structure: dict) -> list[list]:
                 roles.append([n, "drawing"])
             continue
         in_spec = False
+        nxt = next((x for x in lines[n:first] if x.strip()), "")
+        if not ln.lstrip().startswith("|") and ingest.TOC_ROW.match(nxt.strip()):
+            roles.append([n, "toc"])  # the title of a table of contents whose rows cleaning drops
+            continue
         k = stacked.get(key(ln))
         roles.append([n, f"header:{k}" if k is not None else "drawing"])
     return roles

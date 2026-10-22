@@ -123,9 +123,11 @@ def split_preamble(sec: "Section") -> list["Section"]:
                 title, src = ln.strip().strip("|").split("|")[0].strip(), "table_header"
             elif role == "drawing":
                 title, src = "圖面", "generated"
+            elif role == "toc":
+                title, src = None, None
             else:
                 title, src = ln.strip(), "preamble_header"
-            out[role] = Section(title, "preamble", title_source=src, kind="drawing" if role == "drawing" else None)
+            out[role] = Section(title or "", "preamble", title_source=src, kind=role if role in ("drawing", "toc") else None)
         elif last[role] != i - 1 and not (role.startswith("header:") and len(out[role].lines) > 1):
             out[role].lines.append("")
         out[role].lines.append(ln)
@@ -748,7 +750,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
             later = set(titles[n_seen:])
             kept = []
             for b in blocks:
-                toc = is_toc_list(b, later)
+                toc = sec.kind == "toc" or is_toc_list(b, later)  # S4.3 TOC title / S4.5 TOC list
                 block_rows.append({
                     "doc_id": doc_id, "version": version, "section_index": section_index,
                     "block_id": b.block_id, "kind": b.kind, "n_chars": len(b.text), "text": b.text,
@@ -763,8 +765,8 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                 else:
                     kept.append(b)
             kept = merge_continued_tables(kept, rev["structuring"])
-            chunks = chunk_blocks(kept, sec.heading_lines) if kept or sec.has_figure or not sec.heading_lines else []
-            if not chunks:
+            chunks = chunk_blocks(kept, sec.heading_lines) if kept or sec.has_figure else []
+            if not chunks and sec.heading_lines:
                 # S4.5: an empty section has no chunk; its title lives in its children's section_path
                 report["headings_without_chunk"] += [{"doc_id": doc_id, "version": version, "source_path": spath,
                                                       "heading": str(h), "reason": "empty_section"} for h in sec.heading_lines]

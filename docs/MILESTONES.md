@@ -177,6 +177,7 @@ General rules:
    - The first table becomes its own section. Its `section_title` is the table's first header cell, verbatim, with `section_title_source: "table_header"`: PJI57/106 「模組規格(Module SPEC.)」, PJI78 「規格(SPEC.)」.
    - Each docling `section_header` item in the preamble starts its own section with the text that follows it: PJI106 `Note`, PJI78 「接頭形式依不同驅動器搭配不同型式為主」.
    - Inside such a section, consecutive paragraphs are joined when docling places them as consecutive text items in the same column, with a vertical gap smaller than their own line height. This rejoins the PJI106 note.
+   - A line directly before table-of-contents rows (which cleaning drops) is the TOC's title, not drawing text: it is excluded with reason `toc` like rule 5 (PJI57/106 page-2 「內容」). (Added 2026-10-22 during implementation, claude_2, delegated: the first implementation put 「內容」 into the drawing section.)
    - Everything else in the preamble goes into one section with `section_kind: "drawing"` and `section_title: "圖面"`, source `generated`. That covers dimensions, the title block, the revision table and the confidentiality notice. It stays searchable.
    - Known side effect: the same 「接頭形式…」 line is a `section_header` in PJI78 but plain text in PJI106, so it is a section in PJI78 and part of the drawing in PJI106.
 4. Cross-page continued tables are merged when all of these hold:
