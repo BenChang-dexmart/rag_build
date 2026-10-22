@@ -118,6 +118,23 @@ P1 follow-up decisions, page numbers (2026-10-21, operator audit of indexing ste
 44. Benchmark remap checks the section title (operator approved 2026-10-22, 「好」): after the item-43 re-base, bv0-024 was silently kept at index 7 because the evidence `XT30` also occurs in the section that moved there. Each ground-truth entry now records `section_title`; `remap` keeps or moves an entry only when both the evidence and the title match, otherwise reports it for a human; `--validate` fails when the title does not match the section. Titles were filled from the index after the hand-checked item-43 remap.
 45. Step 2 (parsing) closed 2026-10-22 (operator 「結案，進 step 3」): the focused audit under items 42/43(3) (`reviews/2026-10-22-P1-parsing-audit2.md`) found 🔴 0, 🟡 0, 🟢 1. The 🟢 (80 lines in 11 canopen -p5 files where the Word level-2 bullet `o` became text, `- o …`, and level 3 is flattened) goes to step 3 as a deterministic rule, with no new revision; the signed -p5 files stay unchanged. Later parsing findings are fixed by new revisions under item 41(2).
 
+## C1 — Step 3 cleaning (approved 2026-10-22, in progress)
+
+Operator decisions 2026-10-22: scope 「可以，就這 5 項」; internal URLs 「遮蔽成 [內部連結]」; score changes 「只報告，不擋」; fake spaces 「對照檔，跟頁碼對照檔同模式」; PJI running headers 「全部移除，依 docling 標記確認是頁首」.
+
+Cleaning is part of ingest; `sources/` Markdown and the signed revision files are not changed. `index/cleaned/` is the review artifact (diff against the source Markdown).
+
+1. Cleaning sidecar `<md>.clean.json`, written by `pipeline.py clean <dir>` (needs the PDF and poppler), bound to `markdown_sha256`, `pdf_sha256`, the docling structure file sha256 and the poppler version. `ingest.py` only applies it (stays stdlib, no PDF). `update` fails when an active revision's sidecar is missing or stale. The sidecar is a new file in the signed revision directory; no existing file there changes.
+2. Running page headers: a `##` line is removed when docling's structure file shows the same text at the same position on two or more pages (labels `section_header` or `page_header`) and the line's page has a `section_header` item with that text at that position. Every such occurrence is removed, including the first (P1 decision 36(4)). A running-header line whose page interval spans more than one page, or a structure occurrence with no matching line, stops `pipeline.py clean`.
+3. Fake spaces (P1 decision 40(2)): a space that `qc.SUSPECT_SPACE` matches (between CJK characters, or after a hyphen) is removed only when the PDF text layer of the line's pages has the joined text and not the spaced text (a line break counts as joined; a line-final hyphen that pdftotext dropped counts as joined). Spaces on pages without a text layer, or whose text is not found, are kept and listed in the sidecar as not verified. Every removal is a space `qc.fake_spaces` flags.
+4. Internal URLs (P1 decision 40(3)): links to known internal hosts (`dexmart.atlassian.net`) are replaced by `[內部連結]`; a Markdown link keeps its text. Other URLs are unchanged.
+5. Word level-2 bullets (P1 item 45): `- o <text>` becomes an indented level-2 item `  - <text>`. The lost level-3 indentation cannot be recovered from the text and stays as it is (disposition only).
+6. HTML entities: `&gt;`, `&lt;`, `&amp;` and other entities are unescaped, except `&#124;` inside a table row, which stays escaped because it is a literal `|` inside a cell.
+7. Lines keep their page intervals through every rule. Each rule has its own counter in `report.json` `cleaning`.
+8. Benchmark: ground truth is remapped under P1 item 44; entries the remap reports are set by hand and verified. B0/B1 are re-run and score changes are reported per question with the cause; they do not block (operator 「只報告，不擋」).
+
+Out of scope for C1: chunk size or overlap changes, heading hierarchy (step 4), deduplication, metadata enrichment, and any rule not listed above.
+
 ## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
 Deliverables: tokenizer module + tests.
