@@ -1123,3 +1123,19 @@ def test_s5_real_corpus_glue():
     assert rep["chunking_config"] == {"soft": SOFT_LIMIT, "hard": HARD_LIMIT, "page_split": False}
     count = lambda k: sum(r["chunking"].get(k, 0) for r in rep["revisions"])  # noqa: E731
     assert (count("intro_glued"), count("tail_merged"), count("glue_skipped")) == (14, 7, 0)
+
+
+def test_s5_parent_child_units():
+    import retrieve
+    c = lambda n, text, ov=None: {"chunk_id": f"d:v:s001:c{n:03d}", "doc_id": "d", "version": "v", "section_index": 1,  # noqa: E731
+                                  "text": text, "overlap_block_id": ov, "section_headings": ["H"]}
+    chunks = [c(0, "## H\n\nalpha\n\nbeta"), c(1, "beta\n\ngamma", "s001:b001"), c(2, "delta 15A")]
+    u = retrieve.section_units(chunks)[("d", 1)]
+    assert u["text"] == "## H\n\nalpha\n\nbeta\n\ngamma\n\ndelta 15A" and u["chunk_id"] == "d:v:s001"
+    blocks = [{"doc_id": "d", "section_index": 1, "block_id": f"s001:b{i:03d}", "text": t, "excluded": None}
+              for i, t in enumerate(["alpha", "beta", "gamma", "delta 15A"])]
+    blocks.append({"doc_id": "d", "section_index": 1, "block_id": "s001:b009", "text": "15A toc", "excluded": "toc"})
+    pc = retrieve.ParentChild(chunks, blocks, retrieve.Analyzer())
+    hits = pc.search("15A")
+    assert len(hits) == 1 and hits[0][1]["text"] == u["text"]  # one unit per section; excluded block not a child
+    assert all(not k["chunk_id"].endswith("b009") for k in pc.bm25.chunks)
