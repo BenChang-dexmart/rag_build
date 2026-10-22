@@ -114,7 +114,7 @@ def clean_text(ln: str, stats: dict) -> str:
         stats["word_bullet"] = stats.get("word_bullet", 0) + 1
     if "&" in s3:
         keep = s3.lstrip().startswith("|")  # C1.6: `&#124;` is a literal | inside a table cell
-        s4 = ENTITY.sub(lambda m: m[0] if keep and m[0] == "&#124;" else html.unescape(m[0]), s3)
+        s4 = ENTITY.sub(lambda m: m[0] if keep and html.unescape(m[0]) == "|" else html.unescape(m[0]), s3)
         if s4 != s3:
             stats["html_entity"] = stats.get("html_entity", 0) + 1
         s3 = s4
