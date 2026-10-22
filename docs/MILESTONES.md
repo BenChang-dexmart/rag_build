@@ -345,7 +345,7 @@ Decision (2026-10-22, operator, after rag-reviewer round 1 「有條件通過」
 - Review sheet: 「repo 裡只留題號和裁決」. `reviews/2026-10-22-BV1-operator-check.md` keeps section A and only ids and decisions for B and C; the full version is at `/home/ben/dexmart-rag-sealed/2026-10-22-BV1-operator-check-full.md`. Git history (commits 594cc10..3502790) still contains the full sheet; claude_2 does not read those versions (procedural seal).
 - Non-answerable share: 「接受，以合計為準」. New dev 4/35 (11.4%); dev and holdout combined 14.1% meets rule 2's "about 15%".
 - `terms`: 「列為下一階段的第一個 ablation」. Re-testing `terms` against the adopted config is the first ablation of stage 6 (B4), with a per-question review, before any routing change. B1 item 8 stays in force until then.
-- Re-run after the replacement: adopted config holdout EvidenceMRR 0.589 (was 0.604), MRR 0.598; B1 (`terms` on) holdout EvidenceMRR 0.651. Dev unchanged. S5 candidates still fail the adoption rule (dev EvidenceMRR soft800 −0.012, page split −0.009, parent/child −0.072); S5 stays closed.
+- Re-run after the replacement: adopted config holdout EvidenceMRR 0.589 (was 0.604), MRR 0.598; B1 (`terms` on) holdout EvidenceMRR 0.651. Dev unchanged. Relevant entries across both sets after the replacement: pji57 28, pji78 29, pji106 27, mit 25, canopen 71 (the Result paragraph's numbers are from before; claude_2, delegated). S5 candidates still fail the adoption rule (dev EvidenceMRR soft800 −0.012, page split −0.009, parent/child −0.072); S5 stays closed.
 
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
