@@ -980,3 +980,12 @@ def test_s4_letter_items_nest_and_code_fence_is_atomic(corpus):
     assert rep["revisions"][0]["structuring"]["nested_letter_item"] == 9
     assert all(b["text"].startswith("```") and b["text"].endswith("```") for b in blocks if b["kind"] == "code")
     assert any("motor_id 設定範圍" in b["text"] and "CAN ID : motor_id" in b["text"] for b in blocks if b["kind"] == "code")
+
+
+def test_s4_cross_references_metadata_only(corpus):
+    idx = {ingest.ref_key("4.4 三、 Abort SDO transfer protocol ( 中斷 SDO 傳輸 )"): 7, ingest.ref_key("5 PDO ( Process Data Object ) 通訊"): 9}
+    refs, miss = ingest.cross_references("請參考 Abort SDO transfer protocol | 細節請參考 PDO 通訊 ) 見上 參考值 見 Other list (CMD)", idx)
+    assert refs == [7, 9] and miss == ["見 Other list (CMD"]
+    rep, chunks, blocks, _ = corpus
+    assert sum(len(b["references"]) > 0 for b in blocks) == 4
+    assert {u["phrase"] for u in rep["unmatched_references"]} >= {"見 Multi-drive 指令列表 (CMD", "see object 60FAh"}

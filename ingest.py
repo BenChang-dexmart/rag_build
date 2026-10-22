@@ -429,6 +429,30 @@ def merge_continued_tables(blocks: list[Block], stats: dict) -> list[Block]:
     return out
 
 
+XREF = re.compile(r"(?:請?參考|參見|見|[Ss]ee|[Rr]efer to)[\s：:]+([^)）。，,|\n]+)")
+
+
+PARENS = re.compile(r"\([^()]*\)|（[^（）]*）|\s*[(（][^)）]*$")  # bracketed text, or an unclosed one at the end
+
+
+def ref_key(t: str) -> str:
+    """S4.9 comparison form: S4.5 title form with bracketed text removed (operator 2026-10-22, 「去掉括號再比」)."""
+    return squash_title(PARENS.sub("", t))
+
+
+def cross_references(text: str, title_index: dict[str, int]) -> tuple[list[int], list[str]]:
+    """S4.9: section indexes of the headings that `參考 X` / `見 X` / `see X` phrases name (both sides compared
+    by ref_key), and the phrases that name no heading."""
+    refs, unmatched = [], []
+    for m in XREF.finditer(text):
+        i = title_index.get(ref_key(m[1]))
+        if i is None:
+            unmatched.append(m[0].strip())
+        elif i not in refs:
+            refs.append(i)
+    return refs, unmatched
+
+
 LETTER_ITEM = re.compile(r"^- ([a-z])\. ")
 ORDERED_ITEM = re.compile(r"^\d+\. ")
 
@@ -638,7 +662,8 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
     base = manifest_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(out_dir / "cleaned", ignore_errors=True)  # only current revisions, no stale review files
-    report: dict = {"revisions": [], "warnings": [], "excluded_blocks": [], "headings_without_chunk": []}
+    report: dict = {"revisions": [], "warnings": [], "excluded_blocks": [], "headings_without_chunk": [],
+                    "unmatched_references": []}
     warn = report["warnings"].append
     chunk_rows: list[dict] = []
     block_rows: list[dict] = []
@@ -711,6 +736,10 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
 
         # S4.5: titles of every heading in the revision, for the chapter-intro TOC rule
         titles = [squash_title(h[3:]) for *_, sec in pending for h in sec.heading_lines]
+        title_index: dict[str, int] = {}  # S4.9: squashed heading title -> section index (first wins)
+        for i, (*_, sec) in enumerate(pending):
+            for h in sec.heading_lines:
+                title_index.setdefault(ref_key(h[3:]), section_index + i)
         n_seen = 0
         for spath, sha, pages, page_granularity, sec in pending:
             n_seen += len(sec.heading_lines)
@@ -724,7 +753,10 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                     "doc_id": doc_id, "version": version, "section_index": section_index,
                     "block_id": b.block_id, "kind": b.kind, "n_chars": len(b.text), "text": b.text,
                     "excluded": "toc" if toc else None,
+                    "references": cross_references(b.text, title_index)[0],
                 })
+                for x in cross_references(b.text, title_index)[1]:
+                    report["unmatched_references"].append({"doc_id": doc_id, "version": version, "block_id": b.block_id, "phrase": x})
                 if toc:
                     report["excluded_blocks"].append({"doc_id": doc_id, "version": version, "block_id": b.block_id, "reason": "toc"})
                     rev["structuring"]["toc_list_excluded"] = rev["structuring"].get("toc_list_excluded", 0) + 1
@@ -753,6 +785,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                     "section_title": sec.title or None, "section_path": path_titles, "has_figure": sec.has_figure,
                     "section_title_source": sec.title_source or (("file_header" if sec.key == "preamble" else "heading") if sec.title else None),
                     "section_kind": sec.kind,
+                    "references": cross_references(ch["text"], title_index)[0],  # S4.9: metadata only, not searched
                     "pages": ch["pages"] if page_granularity == "page" else pages, "page_granularity": page_granularity,
                     "block_ids": ch["block_ids"], "block_lineage": ch["block_lineage"],
                     "source_block_ids": ch["source_block_ids"], "overlap_block_id": ch["overlap_block_id"],

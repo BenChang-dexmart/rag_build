@@ -196,12 +196,12 @@ General rules:
 7. Lists: an item `- a. …` (one letter and a period) directly after an ordered item `N. …` or a sibling letter item is indented as a child of that ordered item. Expected: CANopen ch6 and ch16.
 8. Fenced code blocks (```` ``` ````) are one atomic block, even with blank lines inside (MIT example). They are split only by the oversized-block rule.
 9. Cross-references:
-   - A phrase `參考 X`, `請參考 X`, `見 X`, `see X` or `refer to X` is recorded as a reference when X equals a heading title in the same document, compared as in rule 5.
+   - A phrase `參考 X`, `請參考 X`, `見 X`, `see X` or `refer to X` (keyword followed by a space or colon) is recorded as a reference when X equals a heading title in the same document, compared as in rule 5 with bracketed text removed on both sides. (Changed 2026-10-22 during implementation, operator 「去掉括號再比」: exact comparison matched 1 phrase; with brackets removed 14 match, and `見 Multi-drive 指令列表 (CMD)` still matches no heading.)
    - The block gets `references: [section_index…]`. It is metadata only, for the CLI trace and later stages, and is not used in search.
    - Phrases that match no title are listed in the report.
 10. #7 table header rows (operator 「移出 step 4，記成已知限制」):
     - Docling marks the CAN-frame byte-index row as data in most tables. Only 5 of 196 CANopen tables have two `column_header` rows. Header rows cannot be rebuilt deterministically, and the signed Markdown is not rewritten.
-    - Only the docling header-row count is recorded (`header_rows`). The oversized-table split repeats all of those rows.
+    - `header_rows` is not recorded either (changed 2026-10-22 during implementation, operator 「不記 header_rows，整項列已知限制」): of the 5 tables docling marks with two header rows, at least 2 are wrong (a data row 「DEV Rev A」 marked as header; rows 0 and 2 marked on another). The oversized-table split keeps repeating the first row and separator.
 11. Invariants:
     - Every source block is in some chunk, or in `report.json` `excluded_blocks` with its reason (`toc`).
     - `relined()` keeps every line attribute (pages, level).
