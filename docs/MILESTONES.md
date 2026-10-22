@@ -222,6 +222,47 @@ Assigned to later steps (operator 2026-10-22, 「照表分配」):
 - Step 6 (metadata enrichment), scan #8: 「15.2 Multidrive」 is an alias of Multi-Drive Lite.
 - Step 7 (deduplication/versioning), scan #9: 34 groups of duplicate blocks.
 
+## S5 — Step 5 chunking (spec approved 2026-10-22)
+
+Operator decisions 2026-10-22:
+- Intro and note paragraphs split from their tables (scan #6): 「跟表格黏在一起」.
+- Scoring for chunking comparisons: 「加「證據命中」指標」 (report only, does not block).
+- Adoption rule, fixed before any run: 「dev 變好且 holdout 不退步」.
+- Candidates compared in this step: 「parent/child, 跨頁切分, chunk 大小」.
+- Parent/child: 「小塊＝單一 block，回傳整節」.
+- Page splitting (P1 item 31): 「跨 3 頁以上才在頁界切」.
+- Chunk size: 「目標 800 vs 1500」, hard limit 3000 unchanged; BM25 only, re-checked at stage 8 against the chosen embedding model's input limit.
+- Over-wide inferred page intervals (P1 item 34): 「維持，列已知限制」.
+- Delegation: 「沿用，我只驗收」, and 「一樣用你認為最符合企業級高效率的方式處理這階段」. Decisions claude_2 takes inside these rules are marked "(claude_2, delegated)"; a new rule outside them goes to the operator first.
+
+General rules:
+- Sections, blocks and canonical text are unchanged; only how blocks are packed into chunks changes. Chunk text stays a contiguous source span.
+- Every rule is generic and has a synthetic test; every rule has a counter in `report.json` `chunking`.
+- Ingest stays byte-for-byte reproducible; the hard limit holds for every chunk.
+
+1. Table glue (scan #6, adopted by the operator's decision, not by ablation).
+   - A paragraph block of at most 200 characters directly followed by a table block in the same section is never the last block of a chunk: when a chunk boundary would fall between them, the paragraph moves to the next chunk with the table. If the paragraph and the table together do not fit the block limit, nothing moves and the case is counted (`glue_skipped`).
+   - When the last chunk of a section adds at most 300 characters of new blocks and appending them to the previous chunk stays within the hard limit, they join the previous chunk (the soft target may be exceeded, the hard limit never). This covers notes after a table at the end of a section.
+   - Pre-check on the current index: 7 intro paragraphs split from their table, 10 continuation chunks under 300 characters (6 of them a short paragraph after a table). Merging whole short sections across section boundaries is out of scope.
+   - B0/B1 are re-run and changes reported per question; they do not block.
+2. Evidence metric (report only).
+   - EvidenceHit@k and EvidenceMRR: rank of the first returned unit whose section is relevant and whose text contains that entry's `evidence` string.
+   - ReturnedChars@6: mean characters in the top 6 returned units.
+   - Added to every benchmark result; existing metrics are unchanged.
+3. Candidates, each a switch measured against the post-rule-1 chunks, with B0 and the adopted config (B1-aliases+doc_product), BV0 and holdout, per question:
+   - (a) Chunk size: soft target 800 instead of 1500.
+   - (b) Page split: a block that would make a chunk span 3 or more pages starts a new chunk; a single block spanning 3 or more pages stays whole.
+   - (c) Parent/child: every kept block, and each section's heading lines, is a child indexed with the same analyzer; children are ranked, the best child per section is kept, and the whole section (its chunks joined, overlap removed) is returned. Ties are broken by id.
+4. Adoption rule (fixed before any run), on the adopted config:
+   - BV0 EvidenceMRR improves, and holdout EvidenceMRR drops by at most 0.083 (one question of 12).
+   - Parent/child also needs mean ReturnedChars@6 at most 18000 (6 × hard limit, the most the chunk mode can return).
+   - Candidates adopted on their own are then combined and measured again; the combination is kept only if it passes the same rule against the best single candidate.
+5. Results in `eval/results/S5.json` and `eval/results/S5-analysis.md`.
+
+Known limits: inferred lines next to hand-set lines keep the over-wide P1 item-25 page interval (P1 item 34; operator 「維持，列已知限制」).
+
+Out of scope for S5: merging short sections, metadata aliases (step 6), deduplication (step 7), embedding (stage 8), any LLM.
+
 ## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
 Deliverables: tokenizer module + tests.
