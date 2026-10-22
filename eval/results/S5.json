@@ -3,17 +3,20 @@
   "page_split": {
    "adopt": false,
    "bv0_EvidenceMRR_gain": -0.0036,
+   "bv0_MRR_gain": -0.0035,
    "holdout_EvidenceMRR_drop": 0.0
   },
   "parent_child": {
    "adopt": false,
    "bv0_EvidenceMRR_gain": -0.0415,
+   "bv0_MRR_gain": -0.0769,
    "bv0_ReturnedChars@6": 8579.2909,
    "holdout_EvidenceMRR_drop": 0.0806
   },
   "soft800": {
    "adopt": false,
    "bv0_EvidenceMRR_gain": -0.0135,
+   "bv0_MRR_gain": 0.0008,
    "holdout_EvidenceMRR_drop": -0.0028
   }
  },

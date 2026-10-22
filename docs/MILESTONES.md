@@ -222,7 +222,7 @@ Assigned to later steps (operator 2026-10-22, 「照表分配」):
 - Step 6 (metadata enrichment), scan #8: 「15.2 Multidrive」 is an alias of Multi-Drive Lite.
 - Step 7 (deduplication/versioning), scan #9: 34 groups of duplicate blocks.
 
-## S5 — Step 5 chunking (spec approved 2026-10-22)
+## S5 — Step 5 chunking (PASSED 2026-10-22; rag-reviewer 通過; operator /grill-me review then 「批准」)
 
 Operator decisions 2026-10-22:
 - Intro and note paragraphs split from their tables (scan #6): 「跟表格黏在一起」.
@@ -259,6 +259,14 @@ General rules:
    - Parent/child also needs mean ReturnedChars@6 at most 18000 (6 × hard limit, the most the chunk mode can return).
    - Candidates adopted on their own are then combined and measured again; the combination is kept only if it passes the same rule against the best single candidate.
 5. Results in `eval/results/S5.json` and `eval/results/S5-analysis.md`.
+6. Acceptance review (operator /grill-me, 2026-10-22):
+   - Adoption rule amended: BV0 section MRR and BV0 EvidenceMRR must both improve (「兩個都要變好」), holdout EvidenceMRR drops by at most one question. This replaces rule 4's single number for every later chunking comparison. Re-run: the verdicts are unchanged.
+   - Tail merge kept despite bv0-052 (「保留，排名交給 dense／rerank」); revisit if stages 8 and 13 do not recover it.
+   - Intro glue applies to all 14 cases, including the 7 the overlap used to repeat (「14 處一律跟表格同塊」).
+   - Parent/child is re-tested once at stage 8 with the dense lane (「第 8 階段 dense 時再試一次」).
+   - After BV1, the three candidates are re-run on the new sets; S5 reopens only if one passes (「重跑三個候選，只在有人通過時重開」).
+   - Limits 200/300 accepted (intro paragraphs before a table in the corpus are 3–186 characters; tails 34–277).
+   - Accepted as written: page split not adopted and P1 item 31 closed; glue before page split; the heading-run child and the 18000 cap; combine-then-remeasure.
    - Result 2026-10-22 (claude_2, delegated, applying rule 4): rule 1 glued 14 intros (7 of the pre-check plus 7 that only the overlap had repeated) and merged 7 tails, 0 skipped; 311 chunks. Two continuation chunks under 300 characters remain (canopen s079, s080: the last part of a split table; the previous chunk is full). None of the three candidates is adopted: adopted-config BV0 EvidenceMRR 0.484 → soft800 0.470, page split 0.480, parent/child 0.442.
 
 Known limits: inferred lines next to hand-set lines keep the over-wide P1 item-25 page interval (P1 item 34; operator 「維持，列已知限制」).

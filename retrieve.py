@@ -282,8 +282,10 @@ def adoption(base: dict, cand: dict, name: str) -> dict:
     g = lambda r, s, k: r[s]["overall"][k]  # noqa: E731
     dev_gain = g(cand, "bv0", "EvidenceMRR") - g(base, "bv0", "EvidenceMRR")
     ho_drop = g(base, "holdout", "EvidenceMRR") - g(cand, "holdout", "EvidenceMRR")
-    ok = dev_gain > 0 and ho_drop <= 0.083
-    out = {"bv0_EvidenceMRR_gain": round(dev_gain, 4), "holdout_EvidenceMRR_drop": round(ho_drop, 4)}
+    mrr_gain = g(cand, "bv0", "MRR") - g(base, "bv0", "MRR")
+    ok = dev_gain > 0 and mrr_gain > 0 and ho_drop <= 0.083  # both dev numbers must improve (operator 「兩個都要變好」)
+    out = {"bv0_EvidenceMRR_gain": round(dev_gain, 4), "bv0_MRR_gain": round(mrr_gain, 4),
+           "holdout_EvidenceMRR_drop": round(ho_drop, 4)}
     if name == "parent_child":
         chars = g(cand, "bv0", "ReturnedChars@6")
         out["bv0_ReturnedChars@6"] = chars
