@@ -172,10 +172,13 @@ def corpus(tmp_path_factory):
 
 
 def test_corpus_every_source_block_in_some_chunk(corpus):
-    _, chunks, blocks, _ = corpus
+    """Every block is in a chunk, or excluded with a reason in report.json (S4.11); never both."""
+    rep, chunks, blocks, _ = corpus
     covered = {(c["doc_id"], c["version"], sid) for c in chunks for sid in c["source_block_ids"]}
-    missing = [(b["doc_id"], b["block_id"]) for b in blocks if (b["doc_id"], b["version"], b["block_id"]) not in covered]
-    assert not missing
+    excluded = {(x["doc_id"], x["version"], x["block_id"]) for x in rep["excluded_blocks"] if x["reason"] in ("toc",)}
+    missing = [(b["doc_id"], b["block_id"]) for b in blocks if (b["doc_id"], b["version"], b["block_id"]) not in covered | excluded]
+    assert not missing and not covered & excluded
+    assert excluded == {(b["doc_id"], b["version"], b["block_id"]) for b in blocks if b["excluded"]}
 
 
 def test_corpus_hard_limit_and_ids(corpus):
@@ -351,6 +354,10 @@ def test_heading_only_in_first_chunk_and_preamble_not_injected():
     assert "參數說明" not in chunk_blocks(parse_blocks(pre.lines, 0), pre.heading_lines)[0]["text"]
 
 
+def out_report(out):
+    return json.loads((out / "report.json").read_text(encoding="utf-8"))
+
+
 def test_corpus_every_heading_line_exactly_once_and_none_synthesized(corpus):
     _, chunks, _, out = corpus
     by_source: dict = {}
@@ -359,6 +366,9 @@ def test_corpus_every_heading_line_exactly_once_and_none_synthesized(corpus):
     for (doc_id, version, stem), cs in by_source.items():
         cleaned = (out / "cleaned" / doc_id / version / f"{stem}.md").read_text(encoding="utf-8")
         src = [l for l in cleaned.split("\n") if l.startswith("## ")]
+        for h in out_report(out)["headings_without_chunk"]:  # S4.5: empty sections, title kept in section_path
+            if (h["doc_id"], h["version"], Path(h["source_path"]).stem) == (doc_id, version, stem):
+                src.remove(h["heading"])
         got = [l for c in cs for l in c["text"].split("\n") if l.startswith("## ")]
         assert got == src, (doc_id, stem)  # same lines, same order, each once
     for c in chunks:
@@ -888,3 +898,19 @@ def test_s4_image_between_headings_ends_heading_run(corpus):
     assert len(fig) == 7 and all(c["text"].startswith("## ") and "\n" not in c["text"] for c in fig)
     # P1 item 42: Method 37/35 share a body with no image between, so they stay one run
     assert any(c["section_headings"][:1] == ["17.6.5.9  Method 37: 當前位置歸原"] and len(c["section_headings"]) == 2 for c in chunks)
+
+
+def test_s4_toc_list_excluded_and_empty_section_has_no_chunk(tmp_path, corpus):
+    later = {ingest.squash_title(t) for t in ["4.1 Basic", "4.2 一、 Download", "4.2.1  2.1 Upload initiate"]}
+    toc = Block("s000:b000", "paragraph", "- Basic\n- 一、 Download\n  - 2.1 Upload initiate")
+    assert ingest.is_toc_list(toc, later)
+    assert not ingest.is_toc_list(Block("s0:b0", "paragraph", "- Basic\n- Other"), later)  # every item must match
+    assert not ingest.is_toc_list(Block("s0:b0", "paragraph", "- Basic"), later)  # two or more items
+    assert not ingest.is_toc_list(Block("s0:b0", "paragraph", "intro\n- Basic\n- 一、 Download"), later)
+    rep, chunks, _, _ = corpus
+    assert len(rep["excluded_blocks"]) == 11 and len(rep["headings_without_chunk"]) == 7
+    assert "## 17 CIA402" in {h["heading"] for h in rep["headings_without_chunk"]}
+    by_title = {c["section_title"]: c for c in chunks}
+    assert by_title["9 DEV OD"]["text"].startswith("## 9 DEV OD\n\nCANopen Object Dictionary of DEV drives.")
+    assert "- General communication objects" not in by_title["9 DEV OD"]["text"]
+    assert by_title["16 Dexmart PDO Mapping"]["text"].count("MultiCMD PDO Mapping") >= 1  # ch16 body stays

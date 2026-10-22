@@ -316,6 +316,22 @@ def parse_blocks(lines: list[str], section_index: int) -> list[Block]:
     return blocks
 
 
+LIST_ITEM = re.compile(r"^\s*-\s+")
+NUM_PREFIX = re.compile(r"^(?:\d+(?:\.\d+)*\.?\s+|\d+\.\s*|[一二三四五六七八九十]+、\s*)*")
+
+
+def squash_title(t: str) -> str:
+    """S4.5 comparison form of a title or list item: number prefixes (4.3.1, 2.1, 1., 一、) and whitespace removed."""
+    return re.sub(r"\s+", "", NUM_PREFIX.sub("", t.strip()))
+
+
+def is_toc_list(b: Block, later_titles: set[str]) -> bool:
+    """S4.5: a list of two or more items, each equal to the title of a later heading in the same document."""
+    items = b.text.split("\n")
+    return (b.kind == "paragraph" and len(items) >= 2 and all(LIST_ITEM.match(i) for i in items)
+            and all(squash_title(LIST_ITEM.sub("", i)) in later_titles for i in items))
+
+
 # ----------------------------------------------------------- oversized blocks
 def split_oversized(block: Block, limit: int) -> list[Block]:
     """Return [block] if it fits, else deterministic derived blocks
@@ -506,7 +522,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
     base = manifest_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(out_dir / "cleaned", ignore_errors=True)  # only current revisions, no stale review files
-    report: dict = {"revisions": [], "warnings": []}
+    report: dict = {"revisions": [], "warnings": [], "excluded_blocks": [], "headings_without_chunk": []}
     warn = report["warnings"].append
     chunk_rows: list[dict] = []
     block_rows: list[dict] = []
@@ -521,6 +537,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
         }
         section_index = 0
         stack: list[tuple[int, str]] = []  # open headings across the revision's files (S4.2)
+        pending: list = []  # (spath, sha, pages, page_granularity, section) of every file, in order
         text_hashes: dict[str, str] = {}
 
         for path in files:
@@ -572,42 +589,62 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
             (cdir / (path.stem + ".md")).write_text("\n".join(cleaned) + "\n", encoding="utf-8", newline="\n")
             rev["files"].append({"path": spath, "sha256": sha, "pages": pages, "page_granularity": page_granularity})
 
-            for sec in parse_sections(cleaned, preamble_title):
-                path_titles = section_path(stack, sec.heading_lines) if sec.heading_lines else ([sec.title] if sec.title else [])
-                blocks = parse_blocks(sec.lines, section_index)
-                for b in blocks:
-                    block_rows.append({
-                        "doc_id": doc_id, "version": version, "section_index": section_index,
-                        "block_id": b.block_id, "kind": b.kind, "n_chars": len(b.text), "text": b.text,
-                    })
-                chunks = chunk_blocks(blocks, sec.heading_lines)
-                for ci, ch in enumerate(chunks):
-                    derived = [bid for bid in ch["block_ids"] if ":p" in bid]
-                    rev["oversized_splits"] += len(derived)
-                    cid = f"{doc_id}:{version}:s{section_index:03d}:c{ci:03d}"
-                    h = hashlib.sha256(ch["text"].encode("utf-8")).hexdigest()
-                    if h in text_hashes:
-                        warn(f"duplicate content: {cid} == {text_hashes[h]} (both kept)")
-                    else:
-                        text_hashes[h] = cid
-                    chunk_rows.append({
-                        "chunk_id": cid, "doc_id": doc_id, "version": version, "title": entry["title"],
-                        "section_index": section_index, "section_key": sec.key,
-                        "section_headings": [h[3:].strip() for h in sec.heading_lines],
-                        "section_title": sec.title or None, "section_path": path_titles, "has_figure": sec.has_figure,
-                        "section_title_source": ("file_header" if sec.key == "preamble" else "heading") if sec.title else None,
-                        "pages": ch["pages"] if page_granularity == "page" else pages, "page_granularity": page_granularity,
-                        "block_ids": ch["block_ids"], "block_lineage": ch["block_lineage"],
-                        "source_block_ids": ch["source_block_ids"], "overlap_block_id": ch["overlap_block_id"],
-                        "source_path": spath, "source_sha256": sha,
-                        "n_chars": len(ch["text"]), "text": ch["text"],
-                    })
-                rev["sections"] += 1
-                if sec.has_figure:
-                    rev["structuring"]["figure_only_section"] = rev["structuring"].get("figure_only_section", 0) + 1
-                rev["blocks"] += len(blocks)
-                rev["chunks"] += len(chunks)
-                section_index += 1
+            pending.extend((spath, sha, pages, page_granularity, sec) for sec in parse_sections(cleaned, preamble_title))
+
+        # S4.5: titles of every heading in the revision, for the chapter-intro TOC rule
+        titles = [squash_title(h[3:]) for *_, sec in pending for h in sec.heading_lines]
+        n_seen = 0
+        for spath, sha, pages, page_granularity, sec in pending:
+            n_seen += len(sec.heading_lines)
+            path_titles = section_path(stack, sec.heading_lines) if sec.heading_lines else ([sec.title] if sec.title else [])
+            blocks = parse_blocks(sec.lines, section_index)
+            later = set(titles[n_seen:])
+            kept = []
+            for b in blocks:
+                toc = is_toc_list(b, later)
+                block_rows.append({
+                    "doc_id": doc_id, "version": version, "section_index": section_index,
+                    "block_id": b.block_id, "kind": b.kind, "n_chars": len(b.text), "text": b.text,
+                    "excluded": "toc" if toc else None,
+                })
+                if toc:
+                    report["excluded_blocks"].append({"doc_id": doc_id, "version": version, "block_id": b.block_id, "reason": "toc"})
+                    rev["structuring"]["toc_list_excluded"] = rev["structuring"].get("toc_list_excluded", 0) + 1
+                else:
+                    kept.append(b)
+            chunks = chunk_blocks(kept, sec.heading_lines) if kept or sec.has_figure or not sec.heading_lines else []
+            if not chunks:
+                # S4.5: an empty section has no chunk; its title lives in its children's section_path
+                report["headings_without_chunk"] += [{"doc_id": doc_id, "version": version, "source_path": spath,
+                                                      "heading": str(h), "reason": "empty_section"} for h in sec.heading_lines]
+                rev["structuring"]["empty_section"] = rev["structuring"].get("empty_section", 0) + 1
+            for ci, ch in enumerate(chunks):
+                derived = [bid for bid in ch["block_ids"] if ":p" in bid]
+                rev["oversized_splits"] += len(derived)
+                cid = f"{doc_id}:{version}:s{section_index:03d}:c{ci:03d}"
+                h = hashlib.sha256(ch["text"].encode("utf-8")).hexdigest()
+                if h in text_hashes:
+                    warn(f"duplicate content: {cid} == {text_hashes[h]} (both kept)")
+                else:
+                    text_hashes[h] = cid
+                chunk_rows.append({
+                    "chunk_id": cid, "doc_id": doc_id, "version": version, "title": entry["title"],
+                    "section_index": section_index, "section_key": sec.key,
+                    "section_headings": [h[3:].strip() for h in sec.heading_lines],
+                    "section_title": sec.title or None, "section_path": path_titles, "has_figure": sec.has_figure,
+                    "section_title_source": ("file_header" if sec.key == "preamble" else "heading") if sec.title else None,
+                    "pages": ch["pages"] if page_granularity == "page" else pages, "page_granularity": page_granularity,
+                    "block_ids": ch["block_ids"], "block_lineage": ch["block_lineage"],
+                    "source_block_ids": ch["source_block_ids"], "overlap_block_id": ch["overlap_block_id"],
+                    "source_path": spath, "source_sha256": sha,
+                    "n_chars": len(ch["text"]), "text": ch["text"],
+                })
+            rev["sections"] += 1
+            if sec.has_figure:
+                rev["structuring"]["figure_only_section"] = rev["structuring"].get("figure_only_section", 0) + 1
+            rev["blocks"] += len(blocks)
+            rev["chunks"] += len(chunks)
+            section_index += 1
         report["revisions"].append(rev)
 
     def dump(rows: list[dict], name: str) -> None:
