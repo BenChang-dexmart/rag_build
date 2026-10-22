@@ -137,6 +137,87 @@ Cleaning is part of ingest; `sources/` Markdown and the signed revision files ar
 
 Out of scope for C1: chunk size or overlap changes, heading hierarchy (step 4), deduplication, metadata enrichment, and any rule not listed above.
 
+## S4 — Step 4 document structuring (spec approved 2026-10-22)
+
+Operator decisions 2026-10-22:
+- Heading levels: 「PDF 標籤＋PJI 用目錄縮排」.
+- Section path: 「存成屬性，跑 ablation 決定加不加進搜尋」.
+- Scope: first 「先派 agent 全面掃一遍」, then items #2, #3, #4, #5 and 「全部處理來應對未來更大的資料集」.
+- PJI drawing fragments: 「標成圖面、獨立成一節」.
+- Scan findings by step: 「照表分配」. Step 4 takes the levels and path, the code fence, #2, #3, #4, #5, #7, #10 and #11. #6 goes to step 5, #8 to step 6, #9 to step 7 (sections below).
+- Pre-check answers: #5 「中間有圖才拆」; MIT untagged headings 「範例掛 2.4 下，內容在最上層」; PJI drawing 「前言區規則」; #7 「移出 step 4，記成已知限制」.
+
+General rules:
+- Structuring is part of ingest. `sources/` Markdown and the signed revision files are not changed.
+- Canonical chunk text stays a contiguous source span, with two exceptions: rule 4 drops a duplicate table header, and rule 3 joins wrapped lines. No heading line is synthesized; generated titles are metadata only.
+- Every rule is generic: it names no Dexmart file, product or title. Each rule has a synthetic test that does not depend on the corpus, as well as the real-corpus counts below.
+- Every rule has a counter in `report.json` `structuring`.
+- Each item is a separate commit, followed by `pipeline.py update` and the tests.
+
+1. Structure sidecar `<md>.sections.json`.
+   - Written by `pipeline.py sections <dir>`, which needs the PDF, poppler and the docling structure file.
+   - Bound to `markdown_sha256`, `pdf_sha256`, the structure file sha256 and the poppler version.
+   - `ingest.py` only applies it. `update` fails when an active revision's sidecar is missing or stale.
+   - It holds the heading levels (rule 2), the preamble split (rule 3) and the line joins (rule 3).
+2. Heading levels and section path.
+   - Levels are computed on the lines left after cleaning (running headers are already gone).
+   - A heading with a PDF heading tag (`pdfinfo -struct-text`, `H1`…`H6`) takes that tag's level. A heading is matched to its tag by its number prefix.
+   - Pre-check: CANopen 233 tags, MIT 17 tags; 0 disagreements with the numbering depth. A disagreement found later is listed in the sidecar and the report, and the tag wins.
+   - A document with no tags but a table of contents (PJI, page 2 `pdftotext -layout`) takes the level from the TOC indentation.
+   - A heading with neither a tag nor a TOC entry becomes a child of the previous heading that has a level. Examples: CANopen ch16 condition headings (4); MIT `範例 1–3` under 2.4; PJI `Power`, `IO`, `UART` and the like under `Interface`.
+   - A heading before any levelled heading is top level (MIT `內容`).
+   - Each chunk gets `section_path`, the list of titles from the top level down to its section. Every chunk of the section has it, including continuation chunks.
+   - `section_title` keeps its current meaning, so the P1 item 44 benchmark check is unchanged.
+   - Search text is unchanged. The ablation (path in the BM25 text vs not, BV0 and holdout, per question) runs last, on the final structure. The path is adopted only if better.
+   - Known limit: PJI paths have no product name, so the path cannot fix bv0-023/024.
+3. PJI preamble (operator 「前言區規則」), for text before the first heading in a docling document:
+   - The first table becomes its own section. Its `section_title` is the table's first header cell, verbatim, with `section_title_source: "table_header"`: PJI57/106 「模組規格(Module SPEC.)」, PJI78 「規格(SPEC.)」.
+   - Each docling `section_header` item in the preamble starts its own section with the text that follows it: PJI106 `Note`, PJI78 「接頭形式依不同驅動器搭配不同型式為主」.
+   - Inside such a section, consecutive paragraphs are joined when docling places them as consecutive text items in the same column, with a vertical gap smaller than their own line height. This rejoins the PJI106 note.
+   - Everything else in the preamble goes into one section with `section_kind: "drawing"` and `section_title: "圖面"`, source `generated`. That covers dimensions, the title block, the revision table and the confidentiality notice. It stays searchable.
+   - Known side effect: the same 「接頭形式…」 line is a `section_header` in PJI78 but plain text in PJI106, so it is a section in PJI78 and part of the drawing in PJI106.
+4. Cross-page continued tables are merged when all of these hold:
+   - Two table blocks are in the same section, with only blank lines between them.
+   - They have the same column count. `\|`, `&#124;` and `&#x7C;` count as literal pipes, not column separators.
+   - The second table starts on the first table's last page or the next one.
+   - The headers are equal after removing whitespace, or the first header repeats a merged cell whose text equals the other header's two cells joined by a space (`Object Description | Object Description` vs `Object | Description`).
+   - The second header and its separator are dropped, and the block keeps the lineage of both source blocks.
+   - Pre-check count: 25 merges (23 equal headers, 2 merged-cell variants). Basic Joint Control RPDO/TPDO tables have different headers and are never merged.
+5. Chapter-intro tables of contents:
+   - A run of list items is tagged `toc` and excluded from search when it has two or more items and every item equals the title of a later heading in the same document. Both sides are compared after removing number prefixes (`4.3.1`, `2.1`, `1.`, `一、`) and whitespace.
+   - Pre-check: exactly 11 runs in CANopen (ch 4, 5, 7, 8, 9, 10, 12, 13, 14, 16, 17.5), no partial matches.
+   - The rest of the section stays (ch 9/12/13/14 intro sentence, ch16 body).
+   - A section left with no body and no figure gets no chunk of its own. Examples: `17 CIA402`, and ch 4/5/7/8/10/17.5 after the list is excluded. Its title still appears in the `section_path` of its child sections. This is how 「併入下一節」 is implemented.
+6. Figure-only headings (operator 「中間有圖才拆」):
+   - Two consecutive headings form one heading run as now, unless an image placeholder (`<!-- image -->`, `[圖]`) sits between them in the source. Placeholders are detected before cleaning drops them.
+   - With a placeholder between, the first heading becomes its own section with `has_figure: true`. Its chunk holds the heading line only, ready for image descriptions (stage 17).
+   - Pre-check: 7 such pairs in CANopen ch17. Method 37/35 (P1 item 42) has no image between and stays one run.
+7. Lists: an item `- a. …` (one letter and a period) directly after an ordered item `N. …` or a sibling letter item is indented as a child of that ordered item. Expected: CANopen ch6 and ch16.
+8. Fenced code blocks (```` ``` ````) are one atomic block, even with blank lines inside (MIT example). They are split only by the oversized-block rule.
+9. Cross-references:
+   - A phrase `參考 X`, `請參考 X`, `見 X`, `see X` or `refer to X` is recorded as a reference when X equals a heading title in the same document, compared as in rule 5.
+   - The block gets `references: [section_index…]`. It is metadata only, for the CLI trace and later stages, and is not used in search.
+   - Phrases that match no title are listed in the report.
+10. #7 table header rows (operator 「移出 step 4，記成已知限制」):
+    - Docling marks the CAN-frame byte-index row as data in most tables. Only 5 of 196 CANopen tables have two `column_header` rows. Header rows cannot be rebuilt deterministically, and the signed Markdown is not rewritten.
+    - Only the docling header-row count is recorded (`header_rows`). The oversized-table split repeats all of those rows.
+11. Invariants:
+    - Every source block is in some chunk, or in `report.json` `excluded_blocks` with its reason (`toc`).
+    - `relined()` keeps every line attribute (pages, level).
+    - Ingest is byte-for-byte reproducible.
+12. Benchmark: ground truth is remapped under P1 item 44. Expected moves:
+    - 21 PJI preamble entries move to the spec-table sections.
+    - bv0-027's note entry moves to the `Note` section.
+    - All PJI `section_index` values shift.
+    - Remap proposals for the PJI moves are scripted and checked by a separate agent. B0/B1 are re-run and changes are reported per question with the cause; they do not block.
+
+Out of scope for S4: chunk size or overlap changes, splitting notes from tables (step 5), metadata aliases (step 6), deduplication (step 7), embedding, and any rule not listed above.
+
+Assigned to later steps (operator 2026-10-22, 「照表分配」):
+- Step 5 (chunking), scan #6: Note/intro paragraphs separated from their tables, and small trailing blocks.
+- Step 6 (metadata enrichment), scan #8: 「15.2 Multidrive」 is an alias of Multi-Drive Lite.
+- Step 7 (deduplication/versioning), scan #9: 34 groups of duplicate blocks.
+
 ## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
 Deliverables: tokenizer module + tests.
