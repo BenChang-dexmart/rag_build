@@ -43,6 +43,7 @@ _HOSTS = "|".join(re.escape(h) for h in INTERNAL_HOSTS)
 INTERNAL_LINK = re.compile(rf"\[([^\]]*)\]\(https?://(?:{_HOSTS})[^)]*\)")
 INTERNAL_URL = re.compile(rf"https?://(?:{_HOSTS})[!-~]*?(?=[\s|)\]>]|[^!-~]|$)")  # ASCII URL chars only
 URL_MASK = "[內部連結]"
+ENTITY = re.compile(r"&(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+);")  # C1.6: only entities with ";"
 WORD_BULLET = re.compile(r"^(\s*)- o (?=\S)")  # C1.5: Word level-2 bullet glyph exported as text
 
 
@@ -113,7 +114,7 @@ def clean_text(ln: str, stats: dict) -> str:
         stats["word_bullet"] = stats.get("word_bullet", 0) + 1
     if "&" in s3:
         keep = s3.startswith("|")  # C1.6: `&#124;` is a literal | inside a table cell
-        s4 = html.unescape(s3.replace("&#124;", "\0")).replace("\0", "&#124;") if keep else html.unescape(s3)
+        s4 = ENTITY.sub(lambda m: m[0] if keep and m[0] == "&#124;" else html.unescape(m[0]), s3)
         if s4 != s3:
             stats["html_entity"] = stats.get("html_entity", 0) + 1
         s3 = s4

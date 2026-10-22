@@ -557,7 +557,7 @@ def space_context(line: str, m: re.Match) -> tuple[str, str]:
 
 
 def raw_text(pdf: Path, pages: tuple, cache: dict) -> str:
-    """NFKC pdftotext text of the pages with line breaks kept (cell-wrap check, C1.3)."""
+    """NFKC pdftotext text of the pages with line breaks kept (table-row check, C1.3)."""
     raw = cache.setdefault(str(pdf) + "#raw", {})
     for p in range(pages[0], pages[1] + 1):
         if p not in raw:
@@ -605,10 +605,6 @@ def build_clean(md: Path, structure_path: Path, pdf: Path, pdf_sha: str, cache: 
                     kept.append([n, f"{left} {right}", "table row: not joined on one PDF line"])
             elif left + right in text or (left.endswith("-") and left[:-1] + right in text):
                 spaces.append([n, m.start()])
-            elif not left.endswith("-") and any(
-                    re.search(re.escape(left) + r"\s", raw) and re.search(r"(?:^|\s)" + re.escape(right), raw, re.M)
-                    for raw in [raw_text(pdf, ln.pages, cache)]):
-                spaces.append([n, m.start()])  # CJK text wrapped inside a table cell: left ends a text run, right starts one
             else:
                 kept.append([n, f"{left} {right}", "joined text not in the PDF text layer"])
     return {"markdown_sha256": ingest.sha256_file(md), "pdf_sha256": pdf_sha, "poppler": poppler_version(),

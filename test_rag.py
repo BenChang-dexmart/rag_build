@@ -771,10 +771,10 @@ def test_c1_inline_rules_mask_bullet_entities_and_keep_pages():
     out = clean_lines([_line("[詳細內容請參考：Wiki - CAN](https://dexmart.atlassian.net/wiki/x)"),
                        _line("see https://dexmart.atlassian.net/a/b now"), _line("see https://example.com/x"),
                        _line("- o PDO Setting"), _line("  - o nested"), _line("- other"),
-                       _line("Pick &amp; Place - &gt; next"), _line("| a &#124; b | c &amp; d |"),
+                       _line("Pick &amp; Place - &gt; next &copy B"), _line("| a &#124; b | c &amp; d |"),
                        _line("請見https://dexmart.atlassian.net/wiki/x。詳細說明"), _line("| https://dexmart.atlassian.net/x|下一格 |")], [], st)
     assert out == ["詳細內容請參考：Wiki - CAN [內部連結]", "see [內部連結] now", "see https://example.com/x",
-                   "  - PDO Setting", "    - nested", "- other", "Pick & Place - > next", "| a &#124; b | c & d |",
+                   "  - PDO Setting", "    - nested", "- other", "Pick & Place - > next &copy B", "| a &#124; b | c & d |",
                    "請見[內部連結]。詳細說明", "| [內部連結]|下一格 |"]
     assert all(ln.pages == (3, 3) for ln in out)
     assert st == {"masked_internal_url": 4, "word_bullet": 2, "html_entity": 2}
