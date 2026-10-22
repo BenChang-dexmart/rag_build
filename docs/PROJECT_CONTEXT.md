@@ -2,6 +2,7 @@
 
 > 操作員提供，2026-10-20。每次新 session（主 Claude、developer agent、rag-reviewer）都先讀本檔與 `docs/MILESTONES.md`。
 > 本檔是設計原則與已核准決策；目前實作狀態以 repository 為準，兩者不一致時明確回報差異。
+> 公司現行 chat-bot 的參考 clone 在 `../chat-bot/`（來源 `Dexmart-electronics/chat-bot`，2026-10-21 clone 時 `main` 為 `33e5abb`）。只供參考現況，不在那裡改程式；要看最新狀態先 `git -C ../chat-bot pull`。它是前任 IT 做的：資料處理、檢索與生成全部交給 Gemini File Search（Google 代管），自己沒有建 RAG。本專案從頭處理資料、檢索與向量資料庫，之後用本地端 LLM 生成（操作員 2026-10-22）。
 
 你現在接手的是一個企業級客服 AI 系統重構專案。
 

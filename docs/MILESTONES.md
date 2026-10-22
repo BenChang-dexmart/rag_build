@@ -194,6 +194,7 @@ Decision (2026-10-21, operator, after enabling Gemini API billing):
 - Embedding: try both a local model (CPU, data stays in the company) and the Gemini embedding API; keep the one the ablation supports. Sending the corpus to the Gemini embedding API under paid-tier terms is approved for this trial. Model names are checked against Google's current model list at implementation time (older ones such as text-embedding-004 are shut down).
 - Rerank: local cross-encoder, kept only if the ablation supports it.
 - Dense retrieval moves ahead of B3 / B2.
+- Generation target (operator 2026-10-22: 「我們要從頭處理資料跟向量資料庫等等 之後再用本地端LLM」): stage 15 uses a local LLM. The current machine (6.9 GB RAM, no GPU) cannot run a model good enough for customer answers, so stage 15 needs a GPU server; the model is chosen at stage 15 with the answer benchmark. The provider interface stays swappable. The existing company chat-bot (`../chat-bot/`, Gemini File Search) is reference only; its data and retrieval are not reused.
 
 1. Benchmark V0 (BV0, done). 2. P1 document intake pipeline (PASSED). 3. B0 plain BM25 (PASSED). 4. B1 alias / terminology (PASSED; aliases + doc_product on).
 5. BV1 benchmark expansion: ≥150 questions, fixed dev / held-out split; agent-written, not real customer questions (operator 2026-10-21, P1 item 35 (2): 「繼續用 agent 出題」).
