@@ -5,7 +5,7 @@ Converter: docling 2.140.0 via pipeline.py convert (inherited from v8-20260115-p
 QC report: QC_REPORT.md
 QC disposition: QC_DISPOSITION.md
 
-Approved: (pending — to be signed by an approver listed in corpus.json)
+Approved: 2026-10-22 Ben (operator spot-checked 2 items against the PDF: CANopen p7, p149; line written by claude_2 at the operator's instruction; rag-reviewer passed 2026-10-21)
 
 ## 產生方式（2026-10-21）
 

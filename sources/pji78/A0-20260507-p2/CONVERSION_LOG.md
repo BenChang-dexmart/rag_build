@@ -4,7 +4,7 @@ PDF: PJI78-T6R7N-DE-NB-CN-FS-A0_20260507.pdf (sha256 acff8fd708966c8e3c725442021
 Converter: docling 2.140.0 via pipeline.py convert (inherited from A0-20260507-p1; `raw/` is inherited unchanged except `raw/entry.json`, the pipeline-written corpus entry, updated to this version)
 QC report: QC_REPORT.md
 
-Approved: (pending — to be signed by an approver listed in corpus.json)
+Approved: 2026-10-22 Ben (operator spot-checked 1 item against the PDF: PJI78 p1; line written by claude_2 at the operator's instruction; rag-reviewer passed 2026-10-21)
 
 ## 產生方式（2026-10-21）
 
