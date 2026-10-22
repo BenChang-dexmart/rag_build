@@ -137,7 +137,7 @@ Cleaning is part of ingest; `sources/` Markdown and the signed revision files ar
 
 Out of scope for C1: chunk size or overlap changes, heading hierarchy (step 4), deduplication, metadata enrichment, and any rule not listed above.
 
-## S4 — Step 4 document structuring (scope approved 2026-10-22; rule details written by claude_2 from the operator decisions below, pending operator review)
+## S4 — Step 4 document structuring (spec approved 2026-10-22)
 
 Operator decisions 2026-10-22:
 - Heading levels: 「PDF 標籤＋PJI 用目錄縮排」.
@@ -146,6 +146,7 @@ Operator decisions 2026-10-22:
 - PJI drawing fragments: 「標成圖面、獨立成一節」.
 - Scan findings by step: 「照表分配」. Step 4 takes the levels and path, the code fence, #2, #3, #4, #5, #7, #10 and #11. #6 goes to step 5, #8 to step 6, #9 to step 7 (sections below).
 - Pre-check answers: #5 「中間有圖才拆」; MIT untagged headings 「範例掛 2.4 下，內容在最上層」; PJI drawing 「前言區規則」; #7 「移出 step 4，記成已知限制」.
+- Rule details written by claude_2, approved by the operator 2026-10-22: empty sections 「不自己成 chunk，標題留在子節路徑」; drawing section 「標題「圖面」標為程式產生，可搜尋」; note joins 「依 docling 位置：同欄、間距小於行高」; cross-references 「只存 metadata，不影響搜尋」.
 
 General rules:
 - Structuring is part of ingest. `sources/` Markdown and the signed revision files are not changed.
