@@ -1179,7 +1179,9 @@ def test_s6_access_control_fail_closed(tmp_path, monkeypatch):
     rows = [_meta_chunk("pji57", 0, "torque spec", "pji57"),
             _meta_chunk("secret", 0, "zebra internal", doc_type="protocol", audience="internal"),
             _meta_chunk("rebot", 0, "zebra thirdparty", doc_type="third_party"),
-            {**_fake_chunk("old", 0, text="zebra unlabeled")}]
+            {**_fake_chunk("old", 0, text="zebra unlabeled")},
+            _meta_chunk("typo", 0, "zebra typo", doc_type="third-party"),
+            _meta_chunk("todo", 0, "zebra todo", doc_type="TODO")]
     p = tmp_path / "chunks.jsonl"
     p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     monkeypatch.setattr(benchmark, "CHUNKS", p)
@@ -1236,3 +1238,6 @@ def test_s6_registry_product_id_rule(tmp_path):
     assert rule in pipeline.registry_problems({**e, "product_id": "pji57"}, tmp_path)
     assert rule in pipeline.registry_problems({**e, "doc_type": "product_spec"}, tmp_path)
     assert rule not in pipeline.registry_problems({**e, "doc_type": "product_spec", "product_id": "pji57"}, tmp_path)
+    for bad in (None, "", " "):
+        assert rule in pipeline.registry_problems({**e, "doc_type": "product_spec", "product_id": bad}, tmp_path)
+        assert rule in pipeline.registry_problems({**e, "product_id": bad}, tmp_path)

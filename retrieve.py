@@ -125,7 +125,7 @@ def visible(chunks: list[dict], audience: str = "external") -> list[dict]:
     an external query sees only chunks marked external and not third_party."""
     if audience != "external":
         raise ValueError(f"only external queries exist so far, got {audience!r}")
-    return [c for c in chunks if c.get("audience") == "external" and c.get("doc_type") not in (None, "third_party")]
+    return [c for c in chunks if c.get("audience") == "external" and c.get("doc_type") in ("product_spec", "protocol")]
 
 
 def load_chunks(audience: str = "external") -> list[dict]:
