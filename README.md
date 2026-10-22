@@ -80,7 +80,7 @@ chunk metadata 新增：`section_key`（`preamble`｜`heading`）、`section_tit
 
 ## Benchmark V0
 
-`eval/benchmark_v0.jsonl`：涵蓋 PROJECT_CONTEXT §十一 全部 10 類，另加 escalation（題數見 `--validate` 輸出）。每題的 ground truth 是 `relevant[{doc_id, section_index, evidence}]`；`relevant_chunk_ids` 由 evidence 子字串推導。
+`eval/benchmark_v0.jsonl`：涵蓋 PROJECT_CONTEXT §十一 全部 10 類，另加 escalation（題數見 `--validate` 輸出）。每題的 ground truth 是 `relevant[{doc_id, section_index, section_title, evidence}]`（ingestion 改變後 remap 要 evidence 與 section_title 都對上才會自動移動，否則交人工；MILESTONES P1 決定 44）；`relevant_chunk_ids` 由 evidence 子字串推導。
 
 ```bash
 python3 eval/benchmark.py --validate   # schema、section 存在、evidence 命中、chunk_ids 未過期

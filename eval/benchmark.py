@@ -56,29 +56,35 @@ def resolve_chunk_ids(q: dict, chunks: list[dict]) -> list[str]:
 
 def remap(qs: list[dict], chunks: list[dict]) -> list[str]:
     """Move ground truth to new section indexes after re-ingestion, using each
-    entry's evidence string. Entries of one question sharing (doc_id, evidence)
-    move together: if the evidence now occurs in exactly as many sections as
-    there are entries, they are reassigned in order; otherwise the question is
-    reported for a human and left unchanged. Returns the problems."""
+    entry's evidence string and section_title. An entry stays only if its
+    section still has the evidence and the same title (evidence alone can match
+    a different section after a shift). Entries of one question sharing
+    (doc_id, evidence, section_title) move together: if exactly as many sections
+    have both the evidence and the title, they are reassigned in order;
+    otherwise the question is reported for a human and left unchanged (the
+    human sets section_index and section_title). Returns the problems."""
     text: dict[tuple[str, int], str] = {}
+    title: dict[tuple[str, int], str | None] = {}
     for c in chunks:
         text[section_of(c)] = text.get(section_of(c), "") + c["text"] + "\n"
+        title.setdefault(section_of(c), c.get("section_title"))
     problems = []
     for q in qs:
-        groups: dict[tuple[str, str], list[dict]] = {}
+        groups: dict[tuple, list[dict]] = {}
         for r in q["relevant"]:
-            groups.setdefault((r["doc_id"], r["evidence"]), []).append(r)
-        for (doc, ev), rs in groups.items():
-            if all(ev in text.get((doc, r["section_index"]), "") for r in rs):
+            groups.setdefault((r["doc_id"], r["evidence"], r.get("section_title")), []).append(r)
+        for (doc, ev, ttl), rs in groups.items():
+            if all(ev in text.get((doc, r["section_index"]), "") and title.get((doc, r["section_index"])) == ttl
+                   for r in rs):
                 continue
-            cand = sorted(s for (d, s), t in text.items() if d == doc and ev in t)
+            cand = sorted(s for (d, s), t in text.items() if d == doc and ev in t and title[(d, s)] == ttl)
             if len(cand) == len(rs):
                 for r, s in zip(sorted(rs, key=lambda r: r["section_index"]), cand):
                     r["section_index"] = s
             else:
                 olds = sorted(r["section_index"] for r in rs)
                 near = sorted({min(cand, key=lambda s: (abs(s - o), s)) for o in olds}) if cand else []
-                problems.append(f"{q['id']}: evidence {ev!r} in {doc} sections {cand}, "
+                problems.append(f"{q['id']}: evidence {ev!r} with section_title {ttl!r} in {doc} sections {cand}, "
                                 f"question has {len(rs)} entr{'y' if len(rs) == 1 else 'ies'} at {olds}"
                                 + (f"; nearest {near}" if near else ""))
     return problems
@@ -112,6 +118,9 @@ def validate(qs: list[dict], chunks: list[dict], full_set: bool = True) -> list[
         for r in q["relevant"]:
             if (r["doc_id"], r["section_index"]) not in sections:
                 errs.append(f"{i}: no section {r['doc_id']} s{r['section_index']}")
+            elif r.get("section_title", "MISSING") != next(c.get("section_title") for c in chunks
+                                                            if (c["doc_id"], c["section_index"]) == (r["doc_id"], r["section_index"])):
+                errs.append(f"{i}: section_title {r.get('section_title', 'MISSING')!r} does not match {r['doc_id']} s{r['section_index']}")
             elif not any(r["evidence"] in c["text"] for c in chunks
                          if c["doc_id"] == r["doc_id"] and c["section_index"] == r["section_index"]):
                 errs.append(f"{i}: evidence {r['evidence']!r} not in {r['doc_id']} s{r['section_index']}")

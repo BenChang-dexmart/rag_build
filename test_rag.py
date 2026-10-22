@@ -531,6 +531,18 @@ def test_benchmark_remap_moves_unique_and_grouped_evidence_and_reports_ambiguous
     assert qs[3]["relevant"][0]["section_index"] == 1  # already valid: untouched
 
 
+def test_benchmark_remap_checks_section_title_not_only_evidence():
+    def ch(sec, title, text):
+        return {"doc_id": "d", "section_index": sec, "section_title": title, "chunk_id": f"d:v:s{sec:03d}:c000", "text": text}
+    # a heading was removed: "Spec" moved from s7 to s6; s7 is now "Power" and also has the evidence
+    chunks = [ch(6, "Spec", "XT30 table"), ch(7, "Power", "XT30 pins"), ch(8, "Other", "XT30 note")]
+    qs = [{"id": "q1", "relevant": [{"doc_id": "d", "section_index": 7, "section_title": "Spec", "evidence": "XT30"}]},
+          {"id": "q2", "relevant": [{"doc_id": "d", "section_index": 7, "section_title": "Gone", "evidence": "XT30"}]}]
+    problems = benchmark.remap(qs, chunks)
+    assert qs[0]["relevant"][0]["section_index"] == 6  # follows the title, not the stale index
+    assert qs[1]["relevant"][0]["section_index"] == 7 and [p[:3] for p in problems] == ["q2:"]
+
+
 # --- B0 plain BM25 ---
 
 import math  # noqa: E402
