@@ -299,6 +299,30 @@ Decision (2026-10-20, operator):
 
 Out of scope for BV0: BM25 or any retriever, boosting, normalization changes, threshold choice.
 
+## BV1 — Benchmark expansion (spec approved 2026-10-22)
+
+Operator 2026-10-22: 「出題容易，每題 ground truth 要對到正確的 section 才費工。而且題庫品質決定後面每個 ablation 可不可信，不能趕。還是增加題庫」. Decisions:
+- Old questions: 「全部併入 dev，holdout 全新出」. BV0 (55) and holdout_b1 (12) become dev; holdout_b1 has been read (B1 decision 12), so it is not blind.
+- Size: 「dev 約 100、holdout 50」. About 85 new questions: about 35 dev and 50 holdout. One holdout question is then 0.02.
+- Ground truth: 「出題→程式檢查→盲驗 agent」.
+- Human check: 「隨機抽 15 題＋所有答案有爭議的題」.
+- Allocation: 「分層：每份文件有下限，重點題型加重」.
+- Phrasing: 「模擬客戶口吻」.
+- Holdout: 「程序封存，只看總分」.
+- Agent-written, not real customer questions (P1 item 35 (2), 「繼續用 agent 出題」).
+
+Rules:
+1. Schema and categories as BV0 (rules 2, 3, 5); the BV0 must-include cases stay in dev. `benchmark.py --validate` passes on both files.
+2. Writing. A writer agent reads one section's source text (from `index/chunks.jsonl`, never from retrieval results) and writes the question, the category, the entities and a verbatim `evidence` string from that section. Customer phrasing: Traditional Chinese first with some English, colloquial, model names written in varied forms (pji57, PJI-57); copying a document sentence as the question is not allowed. Unanswerable and clarify questions (`ambiguous`, `unsupported`, `escalation`) are about 15%.
+3. Allocation: each product document (PJI57, PJI78, PJI106, MIT) gets at least 12 questions across dev and holdout combined (old and new); the rest follow content volume (CANopen most). cross_product_disambiguation, technical_identifier and natural_language_paraphrase are weighted up.
+4. Program check: the evidence string occurs in the claimed section; if it also occurs in other sections, the question is flagged.
+5. Blind verification: a second agent gets only the question (no evidence, no section) and searches the corpus text for every section that answers it. If its sections differ from the writer's, the question goes to the operator. Agreed extra sections are added as additional `relevant` entries.
+6. Human check: the operator reviews 15 random new questions plus every disputed one. A high error rate in the sample means the batch is redone.
+7. Holdout sealing: holdout questions are written and verified by agents. The main thread does not read their text. Scoring prints only aggregate numbers for the holdout, and per-question holdout rows are not written to the repository. This is a procedure, not a technical lock; rag-reviewer checks it.
+8. New files: dev `eval/benchmark_v1_dev.jsonl` (old 67 plus new dev), holdout `eval/holdout_v1.jsonl`. After BV1, B0/B1/S5 results are re-run on them; adoption gates use the new holdout. (Details claude_2, delegated.)
+
+Out of scope for BV1: retriever or chunking changes, threshold choice, LLM answer generation.
+
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).
