@@ -1159,7 +1159,7 @@ def test_bv1_holdout_sealed_in_results():
     import retrieve
     hold = {q["id"] for q in benchmark.load_jsonl(retrieve.HOLDOUT)}
     assert len(hold) == 50 and len(benchmark.load_jsonl(benchmark.BENCH)) >= 100
-    for name in ("B0.json", "B1.json", "S5.json", "S6.json"):
+    for name in ("B0.json", "B1.json", "S5.json", "S6.json", "S7.json"):
         text = (Path(__file__).parent / "eval" / "results" / name).read_text("utf-8")
         assert not any(f'"{i}"' in text for i in hold), name
     b1 = _json.loads((Path(__file__).parent / "eval" / "results" / "B1.json").read_text("utf-8"))
@@ -1243,3 +1243,40 @@ def test_s6_registry_product_id_rule(tmp_path):
     for bad in (None, "", " "):
         assert rule in pipeline.registry_problems({**e, "doc_type": "product_spec", "product_id": bad}, tmp_path)
         assert rule in pipeline.registry_problems({**e, "product_id": bad}, tmp_path)
+
+
+# ------------------------------------------------------------- S7 CLI
+def test_s7_retrieve_matches_benchmark_path_and_trace_adds_up():
+    import retrieve
+    ix = retrieve.BM25(retrieve.load_chunks(), analyzer=retrieve.Analyzer(retrieve.DEFAULT))
+    q = "OMS1 的額定扭力是多少"
+    res = retrieve.retrieve(q, index=ix)
+    assert [h["chunk_id"] for h in res["hits"]] == [c["chunk_id"] for _, c in ix.search(q)]
+    for h in res["hits"]:
+        assert abs(sum(h["terms"].values()) - h["score"]) < 1e-3
+    t = res["trace"]
+    assert t["route"] == {"products": ["pji78"], "filtered": True} and t["audience"] == "external"
+    assert t["candidates"]["after_filter"] < t["candidates"]["before_filter"]
+    assert "#product:pji78" in t["query_tokens"]
+
+
+def test_s7_cli_output_and_prompt(capsys):
+    import cli
+    import retrieve
+    q = "PJI57 欠壓保護是幾伏"
+    res = retrieve.retrieve(q, k=3)
+    cli.main([q, "-k", "3"])
+    out = capsys.readouterr().out
+    assert all(h["chunk_id"] in out for h in res["hits"]) and "why:" not in out
+    cli.main([q, "-k", "3", "--trace"])
+    out = capsys.readouterr().out
+    assert "route: pji57; filtered: True" in out and out.count("why:") == 3
+    cli.main([q, "-k", "3", "--prompt"])
+    out = capsys.readouterr().out
+    assert out.startswith(cli.RULES) and out.rstrip().endswith(f"客戶問題：{q}")
+    assert all(f"[{h['chunk_id']}]" in out and h["text"] in out for h in res["hits"])
+
+
+def test_s7_cli_never_calls_network():
+    src = (Path(__file__).parent / "cli.py").read_text("utf-8") + (Path(__file__).parent / "retrieve.py").read_text("utf-8")
+    assert not any(m in src for m in ("urllib", "http.client", "requests", "socket", "anthropic", "google.genai"))

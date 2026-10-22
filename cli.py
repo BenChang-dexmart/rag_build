@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Retrieval CLI (MILESTONES S7). Prints the evidence for a question; never calls an LLM.
+
+  python3 cli.py "PJI57 額定扭力多少"            hits, one line each
+  python3 cli.py "..." --trace                 plus why each hit was found
+  python3 cli.py "..." --prompt                the full prompt a future generator would receive
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+
+import retrieve
+
+RULES = """你是 Dexmart 的產品技術客服。請遵守：
+1. 只根據下方「證據」回答，不使用證據以外的知識。
+2. 不推估或換算規格數值；證據沒有寫的數值不要給。
+3. 證據不足以回答時，直接說明無法從文件確認。
+4. 引用時只能使用下方列出的 chunk_id，格式 [chunk_id]。"""
+
+
+def pages(p) -> str:
+    return "" if not p else (f"p{p[0]}" if p[0] == p[-1] else f"p{p[0]}-{p[-1]}")
+
+
+def build_prompt(result: dict) -> str:
+    parts = [RULES, "", "證據："]
+    for h in result["hits"]:
+        parts += ["", f"[{h['chunk_id']}] {h['title']} / {h['section_title'] or ''} {pages(h['pages'])}".rstrip(), h["text"]]
+    parts += ["", f"客戶問題：{result['query']}"]
+    return "\n".join(parts)
+
+
+def render(result: dict, trace: bool) -> str:
+    out = []
+    if trace:
+        t = result["trace"]
+        route = t["route"]
+        out += [f"switches: {', '.join(t['switches'])}", f"audience: {t['audience']}",
+                f"query tokens: {' '.join(t['query_tokens'])}",
+                f"route: {', '.join(route['products']) or '(no product named)'}; filtered: {route['filtered']}",
+                f"candidates: {t['candidates']['before_filter']} -> {t['candidates']['after_filter']}", ""]
+    for h in result["hits"]:
+        out.append(f"{h['rank']}. {h['score']:.3f}  {h['chunk_id']}  {h['title']} / {h['section_title'] or ''}  {pages(h['pages'])}".rstrip())
+        out.append("   " + " ".join(h["text"].split())[:160])
+        if trace:
+            out.append("   why: " + ", ".join(f"{t} {v:.3f}" for t, v in h["terms"].items()))
+    if not result["hits"]:
+        out.append("(no hits)")
+    return "\n".join(out)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("question")
+    ap.add_argument("-k", type=int, default=retrieve.TOP_K)
+    ap.add_argument("--trace", action="store_true", help="show switches, tokens, route and per-hit score parts")
+    ap.add_argument("--prompt", action="store_true", help="print the full prompt instead of the hit list")
+    a = ap.parse_args(argv)
+    res = retrieve.retrieve(a.question, k=a.k)
+    print(build_prompt(res) if a.prompt else render(res, a.trace))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

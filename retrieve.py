@@ -40,8 +40,9 @@ PRE_S6 = ("aliases", "doc_product")  # kept after the B1 ablation (operator 2026
 CONFIGS = {"B0": (), "B1-aliases": ("aliases",), "B1-terms": ("terms",), "B1-doc_product": ("doc_product",),
            "B1-aliases+doc_product": ("aliases", "doc_product"), "B1": SWITCHES,  # doc_product alone adds no query token
            "S4-B0+path": ("path",), "S4-adopted+path": ("aliases", "doc_product", "path"),  # S4.2 ablation
-           "S6-adopted": ("aliases", "doc_product", "terms", "product_filter")}  # reported by every update
-DEFAULT = CONFIGS["S6-adopted"]  # S6 result 2026-10-22 (rules 1, 6); prefix not adopted
+           "S6-adopted": ("aliases", "doc_product", "terms", "product_filter"),  # reported by every update
+           "S7-adopted": ("aliases", "doc_product", "terms", "product_filter", "prefix")}
+DEFAULT = CONFIGS["S7-adopted"]  # S6 result 2026-10-22 plus the S7.1 prefix re-test
 
 
 def _phrase(p: str) -> str:
@@ -147,6 +148,15 @@ class BM25:
     def score(self, i: int, terms: list[str]) -> float:
         tf, norm = self.tf[i], self.k1 * (1 - self.b + self.b * self.len[i] / self.avgdl)
         return sum(self.idf[t] * tf[t] * (self.k1 + 1) / (tf[t] + norm) for t in terms if t in tf)
+
+    def explain(self, i: int, terms: list[str]) -> list[tuple[str, float]]:
+        """Per matched query token, its share of score(i, terms), largest first (S7 trace)."""
+        tf, norm = self.tf[i], self.k1 * (1 - self.b + self.b * self.len[i] / self.avgdl)
+        part = collections.Counter()
+        for t in terms:
+            if t in tf:
+                part[t] += self.idf[t] * tf[t] * (self.k1 + 1) / (tf[t] + norm)
+        return sorted(part.items(), key=lambda tv: (-tv[1], tv[0]))
 
     def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
         terms = self.analyzer.query(query)  # repeated query terms count once per occurrence, as in classic BM25
@@ -377,22 +387,39 @@ def safety(pre: list[dict], base: list[dict], cand: list[dict], qs: list[dict], 
     return out
 
 
+def _run_routed(chunks: list[dict], sets: dict, sw: tuple) -> dict:
+    """Benchmark one config on every set; each row also records its route."""
+    ix = BM25(chunks, analyzer=Analyzer(sw))
+    out = {}
+    for s, qs in sets.items():
+        routes = []
+        res = benchmark.run(lambda q: (r := ix.search(q), routes.append(ix.last_route))[0], qs)
+        for row, rt in zip(res["rows"], routes):
+            row["route"] = rt
+        out[s] = res
+    return out
+
+
+def _judge(res: dict, r: dict, cfg: dict, sets: dict, b: str, c: str) -> dict:
+    """S5 rule plus S6 checks (a)-(c) for config c against base b; (a) is referenced to r["pre_s6"]."""
+    a = adoption(r[b], r[c], c)
+    sf = {s: safety(r["pre_s6"][s]["rows"], r[b][s]["rows"], r[c][s]["rows"], sets[s], "product_filter" in cfg[c])
+          for s in sets}
+    res["safety"][f"{c} vs {b}"] = sf
+    a["safety_ok"] = all(x[k] for x in sf.values() for k in "abc")
+    a["adopt"] = a["adopt"] and a["safety_ok"]
+    return a
+
+
+def _sets() -> dict:
+    return {"dev": benchmark.load_jsonl(benchmark.BENCH), "holdout": benchmark.load_jsonl(HOLDOUT)}
+
+
 def run_s6() -> dict:
     """S6: terms re-test (rule 1), then product filter / prefix / both against the base (rules 4-6)."""
     chunks = load_chunks()
-    sets = {"dev": benchmark.load_jsonl(benchmark.BENCH), "holdout": benchmark.load_jsonl(HOLDOUT)}
-
-    def run(sw: tuple) -> dict:
-        ix = BM25(chunks, analyzer=Analyzer(sw))
-        out = {}
-        for s, qs in sets.items():
-            routes = []
-            res = benchmark.run(lambda q: (r := ix.search(q), routes.append(ix.last_route))[0], qs)
-            for row, rt in zip(res["rows"], routes):
-                row["route"] = rt
-            out[s] = res
-        return out
-
+    sets = _sets()
+    run = lambda sw: _run_routed(chunks, sets, sw)  # noqa: E731
     res: dict = {"configs": {}, "adoption": {}, "safety": {}, "changes": {}}
     cfg = {"pre_s6": PRE_S6, "terms": PRE_S6 + ("terms",)}
     r = {n: run(sw) for n, sw in cfg.items()}
@@ -402,14 +429,7 @@ def run_s6() -> dict:
         cfg[n] = cfg[base] + extra
         r[n] = run(cfg[n])
 
-    def judge(b: str, c: str) -> dict:
-        a = adoption(r[b], r[c], c)
-        sf = {s: safety(r["pre_s6"][s]["rows"], r[b][s]["rows"], r[c][s]["rows"], sets[s], "product_filter" in cfg[c])
-              for s in sets}
-        res["safety"][f"{c} vs {b}"] = sf
-        a["safety_ok"] = all(x[k] for x in sf.values() for k in "abc")
-        a["adopt"] = a["adopt"] and a["safety_ok"]
-        return a
+    judge = lambda b, c: _judge(res, r, cfg, sets, b, c)  # noqa: E731
 
     for c in ("filter", "prefix"):
         res["adoption"][c] = judge(base, c)
@@ -444,6 +464,51 @@ def run_s6() -> dict:
     return res
 
 
+# ------------------------------------------------------------- S7 prefix re-test, entry point
+S7_RESULTS = ROOT / "eval" / "results" / "S7.json"
+
+
+def run_s7() -> dict:
+    """S7.1: prefix on top of the adopted config, rule fixed by the S6 operator decision."""
+    chunks, sets = load_chunks(), _sets()
+    cfg = {"pre_s6": PRE_S6, "S6-adopted": CONFIGS["S6-adopted"], "S6-adopted+prefix": CONFIGS["S6-adopted"] + ("prefix",)}
+    r = {n: _run_routed(chunks, sets, sw) for n, sw in cfg.items()}
+    res: dict = {"safety": {}}
+    res["adoption"] = {"prefix": _judge(res, r, cfg, sets, "S6-adopted", "S6-adopted+prefix")}
+    key = lambda x: (x.get("rank"), x.get("evidence_rank"), (x.get("contamination") or {}).get(6))  # noqa: E731
+    old = {x["id"]: x for x in r["S6-adopted"]["dev"]["rows"]}
+    res["changes_dev"] = [{"id": x["id"], "rank": [old[x["id"]].get("rank"), x.get("rank")],
+                           "evidence_rank": [old[x["id"]].get("evidence_rank"), x.get("evidence_rank")]}
+                          for x in r["S6-adopted+prefix"]["dev"]["rows"] if key(x) != key(old[x["id"]])]
+    oh = {x["id"]: x for x in r["S6-adopted"]["holdout"]["rows"]}
+    ch = [x for x in r["S6-adopted+prefix"]["holdout"]["rows"] if key(x) != key(oh[x["id"]])]
+    res["changes_holdout"] = {"changed": len(ch), "evidence_worse": sum(  # sealed: counts only
+        (x.get("evidence_rank") or 99) > (oh[x["id"]].get("evidence_rank") or 99) for x in ch)}
+    res["configs"] = {n: {"switches": list(sw), "dev": r[n]["dev"], "holdout": seal(r[n]["holdout"])}
+                      for n, sw in cfg.items()}
+    return res
+
+
+def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience: str = "external",
+             index: BM25 | None = None) -> dict:
+    """S7.2 entry point (PROJECT_CONTEXT §十四): hits plus a trace of why each was found."""
+    switches = DEFAULT if switches is None else switches
+    index = index or BM25(load_chunks(audience), analyzer=Analyzer(switches))
+    terms = index.analyzer.query(query)
+    hits = index.search(query, k)
+    route = index.last_route
+    keep = route["products"]
+    after = sum(1 for c in index.chunks if not (keep and c.get("product_id") and c["product_id"] not in keep))
+    pos = {c["chunk_id"]: i for i, c in enumerate(index.chunks)}
+    out = [{"rank": n, "score": round(score, 4), "chunk_id": c["chunk_id"], "doc_id": c["doc_id"],
+            "title": c.get("title"), "section_title": c.get("section_title"), "pages": c.get("pages"),
+            "text": c["text"], "terms": {t: round(v, 4) for t, v in index.explain(pos[c["chunk_id"]], terms)}}
+           for n, (score, c) in enumerate(hits, 1)]
+    return {"query": query, "hits": out, "trace": {
+        "switches": list(switches), "audience": audience, "query_tokens": terms, "route": route,
+        "candidates": {"before_filter": len(index.chunks), "after_filter": after}}}
+
+
 def print_table(ablation: dict) -> None:
     for s, rows in ablation.items():
         print(f"{s:<24}" + "".join(f"{k:>18}" for k in SUMMARY))
@@ -456,7 +521,14 @@ def main() -> int:
     ap.add_argument("--bench", action="store_true", help="score the benchmark; write eval/results/B0.json and B1.json")
     ap.add_argument("--s5", metavar="WORKDIR", help="S5 chunking ablation; variant indexes go to WORKDIR")
     ap.add_argument("--s6", action="store_true", help="S6 terms re-test, product filter and prefix ablation")
+    ap.add_argument("--s7", action="store_true", help="S7 prefix re-test on top of the adopted config")
     a = ap.parse_args()
+    if a.s7:
+        res = run_s7()
+        _dump(S7_RESULTS, res)
+        print_table({s: {n: c[s]["overall"] for n, c in res["configs"].items()} for s in ("dev", "holdout")})
+        print(json.dumps({k: res[k] for k in ("adoption", "safety", "changes_holdout")}, indent=1))
+        return 0
     if a.s6:
         res = run_s6()
         _dump(S6_RESULTS, res)

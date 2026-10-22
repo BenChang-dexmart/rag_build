@@ -388,6 +388,10 @@ Operator 2026-10-22: 「開始第 7 階段」; details delegated (「你幫我�
 
 Out of scope for S7: answer generation, web chat, JSON or HTTP output, Gate, new retrieval features other than the item 1 re-test.
 
+Result 2026-10-22 (claude_2):
+- Item 1, prefix: adopted. Dev EvidenceMRR 0.583 → 0.675, MRR 0.613 → 0.699; holdout EvidenceMRR 0.651 → 0.665. All S6 checks pass (single-product Contamination@6 dev 0.029, holdout 0.083, under the pre-S6 0.123 / 0.167; routed single-product questions all clean; no-product EvidenceMRR dev 0.606 → 0.669, holdout 0.615 → 0.647). Dev per question: 19 better, 2 worse (bv0-007 evidence rank 1 → 3; bv0-019 6 → out of the top 6). Holdout: 8 changed, 3 with a worse evidence rank; holdout Hit@1 0.595 → 0.571 (one question). As recorded at the S6 decision, the holdout aggregate for this config was already known from S6. `retrieve.DEFAULT` = `S7-adopted` (aliases + doc_product + terms + product_filter + prefix); `update` reports it in `B1.json`.
+- Items 2–3: `retrieve.retrieve()` and `cli.py` as specified. Example finding from the trace (not fixed here, ranking work belongs to later stages): 「OMS1 額定扭力多少」 ranks a CANopen torque-unit section above the PJI78 spec table, partly through the CJK bigram 「定扭」 and the `rated`/`torque` concept tokens.
+
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).
