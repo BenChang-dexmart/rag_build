@@ -63,6 +63,8 @@ B0 失敗主因（`eval/results/B0-analysis.md`）：問句通用詞蓋過重點
 15. 長表格被長度正規化稀釋（N）：不手調 `b`；若要處理，用「表格逐列切塊」做 ablation。
 16. 簡繁全文轉換：先只收清單內簡體寫法；題庫有足夠簡體題再評估完整轉換表。
 17. 英文提問：題庫目前無純英文題；BV1 補。
+19. BV1 出題：依檢索方法的盲點出題（操作員 2026-10-22，來源：Medium〈Beyond Vanilla RAG〉的 Hybrid 一節）。BM25 弱在換句話說，dense 弱在精確 identifier。BV1 兩類都要有足夠題數，並在 `entities` 標出 identifier，讓 B3／B2（identifier）與 dense lane（paraphrase）的 ablation 各有對照題。
+20. BV1 出題：比較題（操作員 2026-10-22，來源同上的 Multi-Hop 一節）。例如「PJI57 和 PJI78 額定轉矩差多少」，答案需要兩份文件的證據。查詢分解目前範圍外（MILESTONES P1 決定 38 (3)）；BV1 先出幾題，記下 baseline 能不能在 top 6 同時找回兩份證據，作為日後是否做分解的數據。題型是否另開 category、`relevant` 欄位如何表示「兩份都要」，在 BV1 spec 時由操作員決定。
 18. Gemini 管線規格審查（操作員 2026-10-21，MILESTONES P1 決定 38）：parent/child chunk（歸 indexing step 5 切塊）列為候選；**不採用**：跨文件 chunk 去重（與 M1 項 9 衝突：不同文件的相同文字視為不同證據；以文字 hash 做 embedding cache 可以）、semantic cache（不同產品的相近問題會互相拿到答案）、LLM 查詢改寫／分解（檢索完成前不做）、SQL／API 路由（沒有這類來源）、語料 PII 遮罩（規格書無個資；客服對話記錄屬營運階段）。
 
 ## 3. 每個階段固定流程
