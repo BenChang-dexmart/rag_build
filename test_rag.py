@@ -1048,3 +1048,16 @@ def test_s4_level_mismatches_reach_report(tmp_path):
     rep = ingest.ingest(tmp_path / "corpus.json", tmp_path / "out")
     assert rep["level_mismatches"] == [{"doc_id": "d", "version": "v", "source_path": "doc.md", "line": 1,
                                         "heading": "1.2 X", "tag_level": 1, "numbering_depth": 2}]
+
+
+def test_s4_fence_side_effects(tmp_path):
+    """Code review round 2: a fenced `## ` in a preamble gets a role, not a crash; an unclosed fence warns."""
+    lines = ingest.apply_levels(["```", "## code", "```", "## H"], {"levels": [[4, 1, "top"]], "preamble": [[1, "drawing"], [2, "drawing"], [3, "drawing"]]})
+    assert lines[1].role == "drawing"
+    md = tmp_path / "doc.md"
+    md.write_text("## A\n\n```\ncode\n## B\n", encoding="utf-8")
+    (tmp_path / "corpus.json").write_text(json.dumps({"approvers": [], "documents": [{
+        "doc_id": "d", "version": "v", "is_current": True, "enabled": True, "title": "D", "format": "docling",
+        "markdown": "doc.md", "source_pdf": "x.pdf", "repeated_headings": []}]}), encoding="utf-8")
+    rep = ingest.ingest(tmp_path / "corpus.json", tmp_path / "out")
+    assert any("unclosed code fence" in w for w in rep["warnings"])

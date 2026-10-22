@@ -100,8 +100,8 @@ def apply_levels(lines: list[str], sd: dict) -> list[str]:
             raise PageMapError(f"structure sidecar line {n} is not a heading")
         tag(n, level=lvl)
     for n, role in sd.get("preamble", []):
-        if not out[n - 1].strip() or out[n - 1].startswith("## "):
-            raise PageMapError(f"structure sidecar preamble line {n} is blank or a heading")
+        if not out[n - 1].strip():  # a `## ` line here is code inside a fence (pipeline.heading_lines)
+            raise PageMapError(f"structure sidecar preamble line {n} is blank")
         tag(n, role=role)
     return out
 
@@ -718,6 +718,8 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
 
             raw = normalize(path.read_text(encoding="utf-8"))
             lines = raw.split("\n")
+            if sum(ln.startswith("```") for ln in lines) % 2:
+                warn(f"{doc_id}/{version}: {path.name} has an unclosed code fence; every later `## ` line is read as code")
             pages = None
             page_granularity = "unknown"
             preamble_title = ""
