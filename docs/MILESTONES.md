@@ -146,6 +146,7 @@ Operator decisions 2026-10-22:
 - PJI drawing fragments: 「標成圖面、獨立成一節」.
 - Scan findings by step: 「照表分配」. Step 4 takes the levels and path, the code fence, #2, #3, #4, #5, #7, #10 and #11. #6 goes to step 5, #8 to step 6, #9 to step 7 (sections below).
 - Pre-check answers: #5 「中間有圖才拆」; MIT untagged headings 「範例掛 2.4 下，內容在最上層」; PJI drawing 「前言區規則」; #7 「移出 step 4，記成已知限制」.
+- Delegation (operator 2026-10-22, during implementation): 「接下來請你自己完成這階段的工作我只驗收…你可以自己做決定驗證修正再驗證」. Decisions claude_2 takes under it are marked "(claude_2, delegated)".
 - Rule details written by claude_2, approved by the operator 2026-10-22: empty sections 「不自己成 chunk，標題留在子節路徑」; drawing section 「標題「圖面」標為程式產生，可搜尋」; note joins 「依 docling 位置：同欄、間距小於行高」; cross-references 「只存 metadata，不影響搜尋」.
 
 General rules:
@@ -171,6 +172,7 @@ General rules:
    - `section_title` keeps its current meaning, so the P1 item 44 benchmark check is unchanged.
    - Search text is unchanged. The ablation (path in the BM25 text vs not, BV0 and holdout, per question) runs last, on the final structure. The path is adopted only if better.
    - Known limit: PJI paths have no product name, so the path cannot fix bv0-023/024.
+   - Result 2026-10-22 (claude_2, delegated): not adopted. No set improves (adopted BV0 MRR 0.537 → 0.535, holdout 0.375 → 0.333); details in `eval/results/S4-analysis.md`.
 3. PJI preamble (operator 「前言區規則」), for text before the first heading in a docling document:
    - The first table becomes its own section. Its `section_title` is the table's first header cell, verbatim, with `section_title_source: "table_header"`: PJI57/106 「模組規格(Module SPEC.)」, PJI78 「規格(SPEC.)」.
    - Each docling `section_header` item in the preamble starts its own section with the text that follows it: PJI106 `Note`, PJI78 「接頭形式依不同驅動器搭配不同型式為主」.
