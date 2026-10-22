@@ -822,3 +822,10 @@ def test_c1_sidecars_current_and_rules_on_real_corpus(corpus):
     flagged = {n for n, _ in qc.fake_spaces(md.read_text(encoding="utf-8"), full)}
     removed = {n for n, _ in json.loads((md.parent / "pji57.md.clean.json").read_text(encoding="utf-8"))["spaces"]}
     assert removed and removed <= flagged
+
+
+def test_c1_orphan_table_separator_dropped_real_tables_kept():
+    st = {}
+    out = clean_lines(["intro", "| Product Summary ..... 1 |", "|----|", "| Technical Data ..... 2 |", "",
+                       "| a | b |", "|---|---|", "| 1 | 2 |"], [], st)
+    assert out == ["intro", "", "| a | b |", "|---|---|", "| 1 | 2 |"] and st["dropped_orphan_table_separator"] == 1

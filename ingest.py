@@ -183,7 +183,13 @@ def clean_lines(lines: list[str], repeated_headings: list[str], stats: dict) -> 
             if ln in repeated_headings:
                 seen_heading.add(ln)
             out.append(clean_text(ln, stats))
-    return out
+    # C1 (operator 2026-10-22): a table separator left alone after its rows were dropped (e.g. TOC rows)
+    is_row = [ln.lstrip().startswith("|") for ln in out]
+    keep = [not (TABLE_SEP.match(ln.strip()) and not (i and is_row[i - 1]) and not (i + 1 < len(out) and is_row[i + 1]))
+            for i, ln in enumerate(out)]
+    if not all(keep):
+        stats["dropped_orphan_table_separator"] = stats.get("dropped_orphan_table_separator", 0) + keep.count(False)
+    return [ln for ln, k in zip(out, keep) if k]
 
 
 def sha256_file(path: Path) -> str:
