@@ -307,7 +307,7 @@ Decision (2026-10-20, operator):
 
 Out of scope for BV0: BM25 or any retriever, boosting, normalization changes, threshold choice.
 
-## BV1 — Benchmark expansion (spec approved 2026-10-22)
+## BV1 — Benchmark expansion (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「批准」)
 
 Operator 2026-10-22: 「出題容易，每題 ground truth 要對到正確的 section 才費工。而且題庫品質決定後面每個 ablation 可不可信，不能趕。還是增加題庫」. Decisions:
 - Old questions: 「全部併入 dev，holdout 全新出」. BV0 (55) and holdout_b1 (12) become dev; holdout_b1 has been read (B1 decision 12), so it is not blind.
@@ -346,6 +346,8 @@ Decision (2026-10-22, operator, after rag-reviewer round 1 「有條件通過」
 - Non-answerable share: 「接受，以合計為準」. New dev 4/35 (11.4%); dev and holdout combined 14.1% meets rule 2's "about 15%".
 - `terms`: 「列為下一階段的第一個 ablation」. Re-testing `terms` against the adopted config is the first ablation of stage 6 (B4), with a per-question review, before any routing change. B1 item 8 stays in force until then.
 - Re-run after the replacement: adopted config holdout EvidenceMRR 0.589 (was 0.604), MRR 0.598; B1 (`terms` on) holdout EvidenceMRR 0.651. Dev unchanged. Relevant entries across both sets after the replacement: pji57 28, pji78 29, pji106 27, mit 25, canopen 71 (the Result paragraph's numbers are from before; claude_2, delegated). S5 candidates still fail the adoption rule (dev EvidenceMRR soft800 −0.012, page split −0.009, parent/child −0.072); S5 stays closed.
+
+Operator decision (2026-10-22): BV1 accepted (「批准」) after rag-reviewer round 2 通過. Next stage: 6 (B4), starting with the `terms` re-test.
 
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
