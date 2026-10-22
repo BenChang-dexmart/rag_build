@@ -1074,3 +1074,52 @@ def test_s4_fence_side_effects(tmp_path):
         "markdown": "doc.md", "source_pdf": "x.pdf", "repeated_headings": []}]}), encoding="utf-8")
     rep = ingest.ingest(tmp_path / "corpus.json", tmp_path / "out")
     assert any("unclosed code fence" in w for w in rep["warnings"])
+
+
+def test_s5_table_glue_and_tail():
+    import collections
+    para = lambda i, n: Block(f"s0:b{i:03d}", "paragraph", "p" * n)  # noqa: E731
+    table = lambda i, rows: Block(f"s0:b{i:03d}", "table", "| a | b |\n|---|---|\n" + "\n".join(["| x | y |"] * rows))  # noqa: E731
+    st = collections.Counter()
+    # the intro (b001) would end chunk 0; it moves to the table's chunk
+    ch = chunk_blocks([para(0, 900), para(1, 50), table(2, 80)], ["## H"], soft=1500, stats=st)
+    assert ch[0]["block_ids"] == ["s0:b000"] and ch[1]["block_ids"] == ["s0:b001", "s0:b002"]
+    assert st["intro_glued"] == 1 and all(len(c["text"]) <= HARD_LIMIT for c in ch)
+    # a long paragraph before a table is not an intro
+    ch = chunk_blocks([para(0, 900), para(1, 400), table(2, 80)], ["## H"], soft=1500)
+    assert ch[0]["block_ids"] == ["s0:b000", "s0:b001"]
+    # intro alone in its chunk: the table joins it when the hard limit allows
+    st = collections.Counter()
+    ch = chunk_blocks([table(0, 150), para(1, 20), table(2, 150)], ["## H"], soft=1500, stats=st)
+    assert [c["block_ids"] for c in ch] == [["s0:b000"], ["s0:b001", "s0:b002"]] and st["intro_glued"] == 1
+    # glue skipped when intro + table cannot fit the block limit
+    st = collections.Counter()
+    big = Block("s0:b002", "table", "| a |\n|---|\n" + "\n".join(["| " + "z" * 40 + " |"] * 66))
+    assert len(big.text) <= HARD_LIMIT - 6 < len(big.text) + 2 + 200
+    ch = chunk_blocks([para(0, 900), para(1, 200), big], ["## H"], soft=1500, stats=st)
+    assert st["glue_skipped"] == 1 and ch[0]["block_ids"][-1] == "s0:b001"
+    # a tiny last chunk joins the previous one; not when that breaks the hard limit
+    st = collections.Counter()
+    ch = chunk_blocks([table(0, 150), para(1, 34)], ["## H"], soft=1500, stats=st)
+    assert len(ch) == 1 and ch[0]["block_ids"] == ["s0:b000", "s0:b001"] and st["tail_merged"] == 1
+    ch = chunk_blocks([para(0, 2900), para(1, 200)], ["## H"], soft=1500)
+    assert len(ch) == 2
+
+
+def test_s5_page_split():
+    pb = lambda i, p: Block(f"s0:b{i:03d}", "paragraph", "p" * 300, line_pages=[(p, p)])  # noqa: E731
+    blocks = [pb(0, 1), pb(1, 2), pb(2, 3), pb(3, 4)]
+    assert len(chunk_blocks(blocks, ["## H"])) == 1
+    ch = chunk_blocks(blocks, ["## H"], page_split=True)
+    assert all(c["pages"][1] - c["pages"][0] + 1 <= 2 for c in ch)
+    # one block spanning 3 pages stays whole
+    wide = Block("s0:b000", "table", "| a |\n|---|\n| x |", line_pages=[(5, 5), (6, 6), (7, 7)])
+    assert chunk_blocks([wide], ["## H"], page_split=True)[0]["pages"] == [5, 7]
+
+
+def test_s5_real_corpus_glue():
+    import json as _json
+    rep = _json.loads((Path(__file__).parent / "index" / "report.json").read_text("utf-8"))
+    assert rep["chunking_config"] == {"soft": SOFT_LIMIT, "hard": HARD_LIMIT, "page_split": False}
+    count = lambda k: sum(r["chunking"].get(k, 0) for r in rep["revisions"])  # noqa: E731
+    assert (count("intro_glued"), count("tail_merged"), count("glue_skipped")) == (14, 7, 0)

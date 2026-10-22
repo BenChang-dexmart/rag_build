@@ -17,6 +17,7 @@ Everything is deterministic: manifest order, sorted globs, sort_keys JSON.
 from __future__ import annotations
 
 import argparse
+import collections
 import glob
 import hashlib
 import html
@@ -548,63 +549,106 @@ def split_oversized(block: Block, limit: int) -> list[Block]:
 
 
 # ------------------------------------------------------------------- chunking
-def chunk_blocks(blocks: list[Block], heading_lines: list[str], soft: int = SOFT_LIMIT, hard: int = HARD_LIMIT) -> list[dict]:
+GLUE_MAX = 200  # chars: a paragraph this short directly before a table travels with it (S5 rule 1)
+TAIL_MAX = 300  # chars: a section's last chunk adding this little joins the previous chunk (S5 rule 1)
+PAGE_SPAN_MAX = 2  # S5 rule 3(b) switch: a chunk may span at most this many pages unless one block spans more
+
+
+def chunk_blocks(blocks: list[Block], heading_lines: list[str], soft: int = SOFT_LIMIT, hard: int = HARD_LIMIT,
+                 page_split: bool = False, stats: collections.Counter | None = None) -> list[dict]:
     """Pack blocks into chunks. The verbatim source heading lines open the
     first chunk only (canonical text is a contiguous source span; nothing is
     synthesized or repeated). Returns dicts with text, block_ids,
-    overlap_block_id. Invariant: len(text) <= hard for every chunk."""
+    overlap_block_id. Invariant: len(text) <= hard for every chunk.
+
+    S5 rule 1: a short paragraph directly before a table is never left at the
+    end of a chunk; a tiny last chunk joins the previous one when it fits.
+    page_split (S5 rule 3(b)): a block that would make a chunk span more than
+    PAGE_SPAN_MAX pages starts a new chunk."""
+    stats = stats if stats is not None else collections.Counter()
     head_text = "\n\n".join(heading_lines)
     assert len(head_text) <= hard, "heading run alone exceeds hard limit"
+    head_pages = [getattr(h, "pages", None) for h in heading_lines]
     if not blocks:  # heading run with no body (e.g. at end of file)
         return [{"text": head_text, "block_ids": [], "block_lineage": [], "source_block_ids": [], "overlap_block_id": None,
-                 "pages": span(getattr(h, "pages", None) for h in heading_lines)}]
+                 "pages": span(head_pages)}]
     head = head_text + "\n\n" if heading_lines else ""
     block_limit = hard - len(head)
     fitted: list[Block] = []
     for b in blocks:
         fitted.extend(split_oversized(b, block_limit))
 
-    chunks: list[dict] = []
+    groups: list[tuple[Block | None, list[Block]]] = []  # (overlap, new blocks) per chunk, in order
     cur: list[Block] = []
     overlap: Block | None = None
 
-    def prefix() -> str:
-        return "" if chunks else head
+    def length(ov: Block | None, bs: list[Block], first: bool) -> int:
+        parts = ([ov] if ov else []) + bs
+        return (len(head) if first else 0) + sum(len(b.text) for b in parts) + 2 * max(len(parts) - 1, 0)
 
-    def cur_len() -> int:
-        parts = ([overlap] if overlap else []) + cur
-        return len(prefix()) + sum(len(b.text) for b in parts) + 2 * max(len(parts) - 1, 0)
+    def pages_of(ov: Block | None, bs: list[Block], first: bool) -> list[int] | None:
+        return span((head_pages if first else []) + [pg for b in ([ov] if ov else []) + bs for pg in (b.line_pages or [])])
 
-    def emit() -> None:
-        parts = ([overlap] if overlap else []) + cur
-        text = prefix() + "\n\n".join(b.text for b in parts)
+    def too_wide(bs: list[Block], b: Block | None = None) -> bool:
+        pg = pages_of(None, bs + ([b] if b else []), False)
+        return page_split and pg is not None and pg[1] - pg[0] + 1 > PAGE_SPAN_MAX
+
+    def is_intro(a: Block, b: Block) -> bool:
+        return a.kind == "paragraph" and len(a.text) <= GLUE_MAX and b.kind == "table"
+
+    for b in fitted:
+        first = not groups
+        if cur and (length(overlap, cur, first) + 2 + len(b.text) > soft or too_wide(([overlap] if overlap else []) + cur, b)):
+            carry: list[Block] = []
+            if is_intro(cur[-1], b):
+                if len(cur[-1].text) + 2 + len(b.text) > block_limit:
+                    stats["glue_skipped"] += 1
+                elif len(cur) > 1:
+                    carry = [cur.pop()]
+                    stats["intro_glued"] += 1
+                elif length(None, cur, first) + 2 + len(b.text) <= hard:
+                    # the intro is the chunk's only new block: keep the table with it, drop the overlap
+                    overlap = None
+                    cur.append(b)
+                    stats["intro_glued"] += 1
+                    continue
+                else:
+                    stats["glue_skipped"] += 1
+            groups.append((overlap, cur))
+            last = cur[-1]
+            cur = carry
+            # overlap only when it keeps the next chunk within the soft target and the page limit
+            nxt = cur + [b]
+            overlap = last if length(last, nxt, False) <= soft and not too_wide([last] + cur, b) else None
+        cur.append(b)
+    groups.append((overlap, cur))
+
+    if len(groups) > 1:
+        ov, tail = groups[-1]
+        pov, prev = groups[-2]
+        if (sum(len(b.text) for b in tail) <= TAIL_MAX and length(pov, prev + tail, len(groups) == 2) <= hard
+                and not too_wide(([pov] if pov else []) + prev + tail)):
+            groups[-2:] = [(pov, prev + tail)]
+            stats["tail_merged"] += 1
+
+    chunks: list[dict] = []
+    for n, (ov, bs) in enumerate(groups):
+        parts = ([ov] if ov else []) + bs
+        text = (head if n == 0 else "") + "\n\n".join(b.text for b in parts)
         assert len(text) <= hard, (len(text), hard)
-        heads = [getattr(h, "pages", None) for h in heading_lines] if not chunks else []
-        pages = span(heads + [pg for b in parts for pg in (b.line_pages or [])])
         chunks.append(
             {
                 "text": text,
-                "block_ids": [b.block_id for b in cur],
+                "block_ids": [b.block_id for b in bs],
                 "block_lineage": [
                     {"block_id": b.block_id, "parent_block_id": b.parent_block_id, "kind": b.kind,
-                     "merged_block_ids": b.merged_block_ids} for b in cur
+                     "merged_block_ids": b.merged_block_ids} for b in bs
                 ],
-                "source_block_ids": sorted({x for b in cur for x in [b.parent_block_id or b.block_id, *b.merged_block_ids]}),
-                "overlap_block_id": overlap.block_id if overlap else None,
-                "pages": pages,
+                "source_block_ids": sorted({x for b in bs for x in [b.parent_block_id or b.block_id, *b.merged_block_ids]}),
+                "overlap_block_id": ov.block_id if ov else None,
+                "pages": pages_of(ov, bs, n == 0),
             }
         )
-
-    for b in fitted:
-        if cur and cur_len() + 2 + len(b.text) > soft:
-            emit()
-            last = cur[-1]
-            cur = []
-            # overlap only when it keeps the next chunk within the soft target
-            overlap = last if len(last.text) + 2 + len(b.text) <= soft else None
-        cur.append(b)
-    if cur:
-        emit()
     return chunks
 
 
@@ -681,13 +725,15 @@ def validate_manifest(manifest: dict, base: Path) -> list[tuple[dict, list[Path]
 
 
 # -------------------------------------------------------------------- ingest
-def ingest(manifest_path: Path, out_dir: Path) -> dict:
+def ingest(manifest_path: Path, out_dir: Path, soft: int = SOFT_LIMIT, page_split: bool = False) -> dict:
+    """soft and page_split are the S5 rule 3 ablation switches; defaults build the adopted index."""
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     base = manifest_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(out_dir / "cleaned", ignore_errors=True)  # only current revisions, no stale review files
     report: dict = {"revisions": [], "warnings": [], "excluded_blocks": [], "headings_without_chunk": [],
-                    "unmatched_references": [], "level_mismatches": []}
+                    "unmatched_references": [], "level_mismatches": [],
+                    "chunking_config": {"soft": soft, "hard": HARD_LIMIT, "page_split": page_split}}
     warn = report["warnings"].append
     chunk_rows: list[dict] = []
     block_rows: list[dict] = []
@@ -698,8 +744,9 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
         rev = {
             "doc_id": doc_id, "version": version, "title": entry["title"],
             "format": entry["format"], "files": [], "sections": 0, "blocks": 0,
-            "chunks": 0, "oversized_splits": 0, "cleaning": {}, "structuring": {},
+            "chunks": 0, "oversized_splits": 0, "cleaning": {}, "structuring": {}, "chunking": {},
         }
+        chunking: collections.Counter = collections.Counter()
         section_index = 0
         stack: list[tuple[int, str, bool]] = []  # open headings (level, title, levelled) across files (S4.2)
         pending: list = []  # (spath, sha, pages, page_granularity, section) of every file, in order
@@ -792,7 +839,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
                 else:
                     kept.append(b)
             kept = merge_continued_tables(kept, rev["structuring"])
-            chunks = chunk_blocks(kept, sec.heading_lines) if kept or sec.has_figure else []
+            chunks = chunk_blocks(kept, sec.heading_lines, soft=soft, page_split=page_split, stats=chunking) if kept or sec.has_figure else []
             if not chunks and sec.heading_lines:
                 # S4.5: an empty section has no chunk; its title lives in its children's section_path
                 report["headings_without_chunk"] += [{"doc_id": doc_id, "version": version, "source_path": spath,
@@ -827,6 +874,7 @@ def ingest(manifest_path: Path, out_dir: Path) -> dict:
             rev["blocks"] += len(blocks)
             rev["chunks"] += len(chunks)
             section_index += 1
+        rev["chunking"] = dict(sorted(chunking.items()))
         report["revisions"].append(rev)
 
     def dump(rows: list[dict], name: str) -> None:
@@ -848,9 +896,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--manifest", default=str(Path(__file__).parent / "corpus.json"))
     ap.add_argument("--out", default=str(Path(__file__).parent / "index"))
+    ap.add_argument("--soft", type=int, default=SOFT_LIMIT, help="S5 ablation: soft chunk target (default adopted)")
+    ap.add_argument("--page-split", action="store_true", help="S5 ablation: split chunks spanning 3+ pages")
     a = ap.parse_args(argv)
     try:
-        rep = ingest(Path(a.manifest), Path(a.out))
+        rep = ingest(Path(a.manifest), Path(a.out), soft=a.soft, page_split=a.page_split)
     except ManifestError as e:
         print(f"MANIFEST ERROR: {e}", file=sys.stderr)
         return 2
