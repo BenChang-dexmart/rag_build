@@ -24,3 +24,5 @@ Causes:
 - bv0-030 (CANopen): a CANopen chunk whose fake spaces were removed now matches the query bigrams and is inserted above the relevant chunk.
 
 Product mix-ups from removed running headers are addressed by B4 product filtering (Planned order), not by keeping page headers in the evidence.
+
+Follow-up (655507d, a1d9a5f: orphan table separators, MIT 「Model: [Subject]」): no rank or metric changed. ho1-004 (B0 and B1-doc_product) keeps its rank; its 6th result changed from canopen s167 to mit s015, because the MIT section lost 6 header lines and one separator and is shorter, so BM25 length normalization raises it.

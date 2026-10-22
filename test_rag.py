@@ -832,3 +832,4 @@ def test_c1_orphan_table_separator_dropped_real_tables_kept():
     out = clean_lines(["intro", "| Product Summary ..... 1 |", "|----|", "| Technical Data ..... 2 |", "",
                        "| a | b |", "|---|---|", "| 1 | 2 |"], [], st)
     assert out == ["intro", "", "| a | b |", "|---|---|", "| 1 | 2 |"] and st["dropped_orphan_table_separator"] == 1
+    assert clean_lines(["| A ..... 1 |", "|---|", "|---|", "| B ..... 2 |", "text"], [], {}) == ["text"]  # adjacent TOC tables

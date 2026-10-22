@@ -185,7 +185,7 @@ def clean_lines(lines: list[str], repeated_headings: list[str], stats: dict) -> 
                 seen_heading.add(ln)
             out.append(clean_text(ln, stats))
     # C1 (operator 2026-10-22): a table separator left alone after its rows were dropped (e.g. TOC rows)
-    is_row = [ln.lstrip().startswith("|") for ln in out]
+    is_row = [ln.lstrip().startswith("|") and not TABLE_SEP.match(ln.strip()) for ln in out]
     keep = [not (TABLE_SEP.match(ln.strip()) and not (i and is_row[i - 1]) and not (i + 1 < len(out) and is_row[i + 1]))
             for i, ln in enumerate(out)]
     if not all(keep):
