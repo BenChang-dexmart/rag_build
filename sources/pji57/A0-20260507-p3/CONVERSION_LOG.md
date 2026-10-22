@@ -16,13 +16,13 @@ Approved: (pending — to be signed by an approver listed in corpus.json)
 |---|---|---|---|---|---|---|
 | p3-1 | pji57.md | 181 | 第 4 頁環境規格表（Operating／Storage Environment、連接器料號）緊接在頁首執行標題 `## OMJ1 - Joint Motor Servo Drive` 之後，沒有 `General Specifications` 標題 | `## General Specifications`，位於頁首標題之後、表格之前 | 4 | 標題遺失：PDF 第 4 頁表格正上方有粗體標題 `General Specifications`（100 dpi 渲染確認；文字層 `pdftotext` 也有；目錄第 2 頁也列 `General Specifications`）。docling 未輸出，表格因此沒有自己的標題，只在頁首執行標題之下。比照 PJI78 -p2 的 `## General Specifications` |
 | p3-2 | pji57.md | 212 | `## Power` 之後的圖與 `IO Pin／Function` 腳位表（9 個腳位）都在 `## Power` 之下，沒有 `IO` 標題 | `## IO`，位於 `GND` 標籤之後、腳位表之前 | 4（表的第 4–9 列在第 5 頁） | 標題遺失：PDF 第 4 頁 Power 圖下方、腳位表上方有粗體標題 `IO`（渲染確認；文字層為 `IO`）。表格因此被當成 Power 的內容。PDF 的標題只寫 `IO`，沒有接頭編號（PJI78 的 `IO - J2`、PJI106 的 `IO - J3` 有編號，PJI57 的 PDF 沒有，不補）。比照 PJI78 -p2 的 `## IO - J2` |
-| p3-3 | pji57.md | 121 | 目錄表（`Product Summary … 1` 等 7 列）沒有標題，與圖框、規格表的內容同在文件開頭的前言區塊 | `## 內容`，位於目錄表之前 | 2 | 標題遺失：PDF 第 2 頁目錄上方有標題 `內容`（淺藍色字，Word 的目錄標題樣式；渲染確認，文字層也有）。docling 未輸出。這是目錄的標題，不是文件內容的章節；依「PDF 有的標題 Markdown 要有」處理，由審核人決定是否保留（見 QC_DISPOSITION.md） |
+| p3-3 | pji57.md | 121 | 目錄表（`Product Summary … 1` 等 7 列）沒有標題，與圖框、規格表的內容同在文件開頭的前言區塊 | `內容`（普通一行，不是標題），位於目錄表之前 | 2 | 操作員 2026-10-22 決定不作為標題（rag-reviewer P1 item 42 🟡：目錄列由 ingest 清除後，`## 內容` 一節只剩分隔線，成為空 chunk；P1 決定 8 目錄不收錄；PJI78 無此標題）。原紀錄：標題遺失：PDF 第 2 頁目錄上方有標題 `內容`（淺藍色字，Word 的目錄標題樣式；渲染確認，文字層也有）。docling 未輸出。這是目錄的標題，不是文件內容的章節；依「PDF 有的標題 Markdown 要有」處理，由審核人決定是否保留（見 QC_DISPOSITION.md） |
 
 ## 已核對、未修改
 
 PDF 各頁的標題與 Markdown `##` 行逐頁對照（渲染第 2–6 頁確認）：
 
-- 第 2 頁：`內容`（補，p3-3）、`Product Summary`（已有）。
+- 第 2 頁：`內容`（目錄標題，依操作員 2026-10-22 決定保留為普通一行，p3-3）、`Product Summary`（已有）。
 - 第 3 頁：`Technical Data`、`Power Specifications`、`Control Specifications`、`Communication Specifications`（已有）。
 - 第 4 頁：`General Specifications`（補，p3-1）、`Interface`、`Power`（已有）、`IO`（補，p3-2）。
 - 第 5 頁：`UART`、`MBRAKE`（已有）。第 6 頁：`EtherCAT IN / OUT`、`Wiring Diagrams`（已有）。

@@ -1,6 +1,6 @@
 # QC report: PJI57-T5R10N-DE-NB-EC-A0_20260507.pdf
 
-## pji57.md (PDF p1-6, sha256 5b7849ee509e948a)
+## pji57.md (PDF p1-6, sha256 42b86163b18b91d1)
 
 - 1. Markdown 有、PDF 沒有的數值 token（6）：`1.48` `10` `14` `15.5` `300` `4.7`
 - 3. Markdown 有、PDF 沒有的中日韓字元（23）：出壓大定常數最格模比流減無瞬矩組規載輸轉速間額

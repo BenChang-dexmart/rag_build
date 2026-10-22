@@ -1,6 +1,6 @@
 # QC report: PJI106-T10R9N-DE-NB-CN-FS-A0_20260507.pdf
 
-## pji106.md (PDF p1-6, sha256 69af3455a0d5ee13)
+## pji106.md (PDF p1-6, sha256 b3c6cf324420b48e)
 
 - 1. Markdown 有、PDF 沒有的數值 token（8）：`0.275` `0.39` `17` `175` `2.36` `200` `5.2` `60`
 - 3. Markdown 有、PDF 沒有的中日韓字元（26）：出勢反壓大定常感數最格模流無瞬矩組線規載輸轉速間阻額
