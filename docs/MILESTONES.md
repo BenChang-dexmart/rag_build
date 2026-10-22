@@ -137,7 +137,7 @@ Cleaning is part of ingest; `sources/` Markdown and the signed revision files ar
 
 Out of scope for C1: chunk size or overlap changes, heading hierarchy (step 4), deduplication, metadata enrichment, and any rule not listed above.
 
-## S4 — Step 4 document structuring (spec approved 2026-10-22)
+## S4 — Step 4 document structuring (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「S4 核准」, which also accepts the delegated decisions listed in `reviews/2026-10-22-S4.md`)
 
 Operator decisions 2026-10-22:
 - Heading levels: 「PDF 標籤＋PJI 用目錄縮排」.
