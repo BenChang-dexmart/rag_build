@@ -3,215 +3,12 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "4aaddd28a01e08b17af4458e7ded527759c3a6a484649c50bac04a1eb55d54de",
  "running_headers": [],
  "spaces": [
   [
    22,
-   37
-  ],
-  [
-   22,
-   91
-  ],
-  [
-   22,
    104
-  ],
-  [
-   23,
-   37
-  ],
-  [
-   23,
-   115
-  ],
-  [
-   24,
-   32
-  ],
-  [
-   27,
-   36
-  ],
-  [
-   31,
-   33
-  ],
-  [
-   34,
-   38
-  ],
-  [
-   35,
-   38
-  ],
-  [
-   37,
-   36
-  ],
-  [
-   37,
-   103
-  ],
-  [
-   45,
-   36
-  ],
-  [
-   45,
-   48
-  ],
-  [
-   45,
-   60
-  ],
-  [
-   45,
-   72
-  ],
-  [
-   46,
-   36
-  ],
-  [
-   46,
-   48
-  ],
-  [
-   46,
-   60
-  ],
-  [
-   46,
-   72
-  ],
-  [
-   47,
-   36
-  ],
-  [
-   47,
-   48
-  ],
-  [
-   47,
-   60
-  ],
-  [
-   47,
-   72
-  ],
-  [
-   48,
-   36
-  ],
-  [
-   48,
-   48
-  ],
-  [
-   48,
-   60
-  ],
-  [
-   48,
-   72
-  ],
-  [
-   49,
-   36
-  ],
-  [
-   49,
-   48
-  ],
-  [
-   49,
-   60
-  ],
-  [
-   49,
-   72
-  ],
-  [
-   50,
-   36
-  ],
-  [
-   50,
-   48
-  ],
-  [
-   50,
-   60
-  ],
-  [
-   50,
-   72
-  ],
-  [
-   51,
-   36
-  ],
-  [
-   51,
-   48
-  ],
-  [
-   51,
-   60
-  ],
-  [
-   51,
-   72
-  ],
-  [
-   52,
-   36
-  ],
-  [
-   52,
-   48
-  ],
-  [
-   52,
-   60
-  ],
-  [
-   52,
-   72
-  ],
-  [
-   53,
-   36
-  ],
-  [
-   53,
-   48
-  ],
-  [
-   53,
-   60
-  ],
-  [
-   53,
-   72
-  ],
-  [
-   54,
-   36
-  ],
-  [
-   54,
-   48
-  ],
-  [
-   54,
-   60
-  ],
-  [
-   54,
-   72
   ],
   [
    54,
@@ -228,97 +25,353 @@
   [
    54,
    649
-  ],
-  [
-   271,
-   31
   ]
  ],
  "spaces_not_verified": [
   [
-   55,
+   22,
+   "預定義 錯誤場",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   22,
+   "的數量 寫入",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   23,
+   "預定義 錯誤場",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   23,
+   "為最新 的錯誤",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   24,
+   "同步 報文",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   27,
+   "製 造商設",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   31,
+   "子(單 位",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   34,
+   "恢 復默認",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   35,
+   "恢 復默認",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   37,
+   "生產 者心跳",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   37,
+   "開機 時從參",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   45,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
+  ],
+  [
+   45,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   45,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   45,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   46,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   46,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   46,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   46,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   47,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   47,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   47,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   47,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   48,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   48,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   48,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   48,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   49,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   49,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   49,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   49,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   50,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   50,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   50,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   50,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   51,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   51,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   51,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   51,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   52,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   52,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   52,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   52,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   53,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   53,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   53,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   53,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   54,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   54,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   54,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   54,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
   ],
   [
    55,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    55,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    55,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
+  ],
+  [
+   55,
+   "通訊 参數",
+   "table row: not joined on one PDF line"
   ],
   [
    56,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    56,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    56,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    56,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    57,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    57,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    57,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    57,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    58,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    58,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    58,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    58,
    "通訊 参數",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    270,
    "錯 誤碼履",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
+  ],
+  [
+   271,
+   "錯 誤碼履",
+   "table row: not joined on one PDF line"
   ]
  ],
  "running_headers_without_line": [

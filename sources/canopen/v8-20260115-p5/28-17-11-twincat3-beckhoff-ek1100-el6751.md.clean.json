@@ -3,6 +3,7 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "27ee5fc7e3318a76b848eff3a2e8fc9ee9e5e68632ec537b7be0700eea6dc8b2",
  "running_headers": [],
  "spaces": [],
  "spaces_not_verified": [],

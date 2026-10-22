@@ -3,6 +3,7 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "d178cfcecfe4c31ac000f1fcfbb77fa87e7fdb0cf85598c155b4709c1ebc200c",
  "running_headers": [],
  "spaces": [
   [
@@ -14,51 +15,61 @@
    137
   ],
   [
-   80,
-   81
-  ],
-  [
-   80,
-   94
-  ],
-  [
-   82,
-   81
-  ],
-  [
-   82,
-   94
-  ],
-  [
-   82,
-   104
-  ],
-  [
-   84,
-   45
-  ],
-  [
-   84,
-   123
-  ],
-  [
-   86,
-   47
-  ],
-  [
-   87,
-   46
-  ],
-  [
-   88,
-   94
-  ],
-  [
    92,
    47
   ]
  ],
  "spaces_not_verified": [
+  [
+   80,
+   "目標扭 矩值",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   80,
+   "定電流 每個同",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   82,
+   "矩的偏 移量",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   82,
+   "定電流 允許雙",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   82,
+   "矩控制 最終扭",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   84,
+   "時間週 期)",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   84,
+   "間指數 用於週",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   86,
+   "扭矩限 制)",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   87,
+   "向扭矩 限制)",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   88,
+   "義單位 硬體保",
+   "table row: not joined on one PDF line"
+  ],
   [
    114,
    "坡輸出 範圍內",

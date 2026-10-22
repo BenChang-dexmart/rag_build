@@ -3,58 +3,71 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "8c1fb6eba174120cd782925c034bbf0380a4bd873757849eda21f24649c700b0",
  "running_headers": [],
- "spaces": [
+ "spaces": [],
+ "spaces_not_verified": [
   [
    199,
-   31
+   "歸原方 法)",
+   "table row: not joined on one PDF line"
   ],
   [
    199,
-   76
+   "歸原方 法",
+   "table row: not joined on one PDF line"
   ],
   [
    199,
-   110
+   "準方法 其他:",
+   "table row: not joined on one PDF line"
   ],
   [
    200,
-   76
+   "應用零 點的偏",
+   "table row: not joined on one PDF line"
   ],
   [
    200,
-   94
+   "置單位 歸原完",
+   "table row: not joined on one PDF line"
   ],
   [
    201,
-   31
+   "歸原速 度)",
+   "table row: not joined on one PDF line"
   ],
   [
    201,
-   76
+   "速度設 定",
+   "table row: not joined on one PDF line"
   ],
   [
    201,
-   137
+   "慢)使 用者定",
+   "table row: not joined on one PDF line"
   ],
   [
    202,
-   36
+   "(歸原 加速度",
+   "table row: not joined on one PDF line"
   ],
   [
    208,
-   55
+   "援的歸 原方法",
+   "table row: not joined on one PDF line"
   ],
   [
    208,
-   95
+   "的所有 方法",
+   "table row: not joined on one PDF line"
   ],
   [
    208,
-   141
+   "各方法 編號",
+   "table row: not joined on one PDF line"
   ]
  ],
- "spaces_not_verified": [],
  "running_headers_without_line": [
   [
    "DEXMART CANopen 說明",

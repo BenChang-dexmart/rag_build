@@ -3,28 +3,9 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "afb4fe701bc4b8985bb9c6650d69d737a72cf64875ae1d6f9a2fd9bbed6b721b",
  "running_headers": [],
  "spaces": [
-  [
-   22,
-   38
-  ],
-  [
-   23,
-   38
-  ],
-  [
-   23,
-   150
-  ],
-  [
-   28,
-   147
-  ],
-  [
-   42,
-   153
-  ],
   [
    59,
    492
@@ -40,41 +21,68 @@
   [
    59,
    645
-  ],
-  [
-   317,
-   33
-  ],
-  [
-   318,
-   31
   ]
  ],
  "spaces_not_verified": [
   [
    22,
+   "預定義 錯誤場",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   22,
    "的數量 寫入0",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
+  ],
+  [
+   23,
+   "預定義 錯誤場",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   23,
+   "最新的 錯誤碼",
+   "table row: not joined on one PDF line"
   ],
   [
    24,
    "e同步 報文C",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    27,
    "me製 造商設",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
+  ],
+  [
+   28,
+   "依 此類推",
+   "table row: not joined on one PDF line"
   ],
   [
    36,
    "子(單 位ms",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
   ],
   [
    42,
    "e生產 者心跳",
-   "joined text not in the PDF text layer"
+   "table row: not joined on one PDF line"
+  ],
+  [
+   42,
+   "開機時 從參數",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   317,
+   "錯 誤碼履",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   318,
+   "錯 誤碼履",
+   "table row: not joined on one PDF line"
   ]
  ],
  "running_headers_without_line": [

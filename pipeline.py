@@ -592,10 +592,17 @@ def build_clean(md: Path, structure_path: Path, pdf: Path, pdf_sha: str, cache: 
                 if p not in pages_text:
                     pages_text[p] = unicodedata.normalize("NFKC", qc.page_text(pdf, p)).replace("\n", "")
             text = "".join(pages_text[p] for p in range(ln.pages[0], ln.pages[1] + 1))
+            joined_line = any(left + right in x or (left.endswith("-") and left[:-1] + right in x)
+                              for x in raw_text(pdf, ln.pages, cache).split("\n"))
             if not left or not right or not text.strip():
                 kept.append([n, f"{left} {right}", "no text layer" if not text.strip() else "no context"])
             elif f"{left} {right}" in text:
                 kept.append([n, f"{left} {right}", "PDF has the space"])
+            elif ln.lstrip().startswith("|"):  # C1.3: a break inside a table may separate two cells or items
+                if joined_line:
+                    spaces.append([n, m.start()])
+                else:
+                    kept.append([n, f"{left} {right}", "table row: not joined on one PDF line"])
             elif left + right in text or (left.endswith("-") and left[:-1] + right in text):
                 spaces.append([n, m.start()])
             elif not left.endswith("-") and any(
@@ -606,6 +613,7 @@ def build_clean(md: Path, structure_path: Path, pdf: Path, pdf_sha: str, cache: 
                 kept.append([n, f"{left} {right}", "joined text not in the PDF text layer"])
     return {"markdown_sha256": ingest.sha256_file(md), "pdf_sha256": pdf_sha, "poppler": poppler_version(),
             "structure_sha256": hashlib.sha256(structure_path.read_bytes()).hexdigest(),
+            "pagemap_sha256": hashlib.sha256(md.with_name(md.name + ingest.PAGEMAP_SUFFIX).read_bytes()).hexdigest(),
             "running_headers": drops, "spaces": spaces, "spaces_not_verified": kept,
             "running_headers_without_line": sorted([x, p] for (x, p), c in need.items() for _ in range(c))}
 
@@ -647,6 +655,8 @@ def clean_problems(files: list[Path], pdf_sha: str) -> list[str]:
             out.append(f"{rel}: cleaning sidecar does not match the Markdown or PDF; {run}")
         elif len(st) != 1 or sc.get("structure_sha256") != hashlib.sha256(st[0].read_bytes()).hexdigest():
             out.append(f"{rel}: cleaning sidecar does not match raw/*.structure.json; {run}")
+        elif sc.get("pagemap_sha256") != hashlib.sha256(f.with_name(f.name + ingest.PAGEMAP_SUFFIX).read_bytes()).hexdigest():
+            out.append(f"{rel}: page map changed since the cleaning sidecar was made; {run}")
         elif sc.get("poppler") != poppler_version():
             out.append(f"{rel}: cleaning sidecar made with {sc.get('poppler')!r}, this machine has {poppler_version()!r}; {run}")
     return out

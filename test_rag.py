@@ -771,11 +771,13 @@ def test_c1_inline_rules_mask_bullet_entities_and_keep_pages():
     out = clean_lines([_line("[詳細內容請參考：Wiki - CAN](https://dexmart.atlassian.net/wiki/x)"),
                        _line("see https://dexmart.atlassian.net/a/b now"), _line("see https://example.com/x"),
                        _line("- o PDO Setting"), _line("  - o nested"), _line("- other"),
-                       _line("Pick &amp; Place - &gt; next"), _line("| a &#124; b | c &amp; d |")], [], st)
+                       _line("Pick &amp; Place - &gt; next"), _line("| a &#124; b | c &amp; d |"),
+                       _line("請見https://dexmart.atlassian.net/wiki/x。詳細說明"), _line("| https://dexmart.atlassian.net/x|下一格 |")], [], st)
     assert out == ["詳細內容請參考：Wiki - CAN [內部連結]", "see [內部連結] now", "see https://example.com/x",
-                   "  - PDO Setting", "    - nested", "- other", "Pick & Place - > next", "| a &#124; b | c & d |"]
+                   "  - PDO Setting", "    - nested", "- other", "Pick & Place - > next", "| a &#124; b | c & d |",
+                   "請見[內部連結]。詳細說明", "| [內部連結]|下一格 |"]
     assert all(ln.pages == (3, 3) for ln in out)
-    assert st == {"masked_internal_url": 2, "word_bullet": 2, "html_entity": 2}
+    assert st == {"masked_internal_url": 4, "word_bullet": 2, "html_entity": 2}
 
 
 def test_c1_apply_clean_drops_headers_removes_spaces_and_checks():
@@ -810,6 +812,8 @@ def test_c1_sidecars_current_and_rules_on_real_corpus(corpus):
     text = "\n".join(c["text"] for c in chunks)
     assert "atlassian" not in text and "\n- o " not in text and "&gt;" not in text and "&amp;" not in text
     assert not any("Joint Motor Servo Drive" in h for c in chunks for h in c["section_headings"])
+    # a table-row break between a unit cell and a description is not joined (C1.3 revision, code review)
+    assert "使用者定義單位絕對位置值" not in text and "使用者定義位置單位實際位置" not in text
     # every removed space is one QC check 9 flags (C1.3)
     md = HERE / "sources/pji57/A0-20260507-p3/pji57.md"
     pdf = next(HERE / e["source_pdf"] for e in json.loads((HERE / "corpus.json").read_text(encoding="utf-8"))["documents"]

@@ -3,6 +3,7 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "eed79d8b5408aa313e17e75262109a60264c2d41f3d4da8c4d6c0faffbb81522",
  "running_headers": [],
  "spaces": [
   [
@@ -10,27 +11,7 @@
    71
   ],
   [
-   113,
-   82
-  ],
-  [
-   114,
-   42
-  ],
-  [
-   114,
-   82
-  ],
-  [
-   114,
-   174
-  ],
-  [
    115,
-   40
-  ],
-  [
-   116,
    40
   ],
   [
@@ -38,51 +19,87 @@
    86
   ],
   [
-   124,
-   87
-  ],
-  [
-   125,
-   87
-  ],
-  [
-   126,
-   87
-  ],
-  [
-   134,
-   43
-  ],
-  [
-   134,
-   82
-  ],
-  [
-   134,
-   98
-  ],
-  [
-   135,
-   98
-  ],
-  [
-   136,
-   98
-  ],
-  [
-   144,
-   53
-  ],
-  [
-   144,
-   87
-  ],
-  [
    144,
    194
   ]
  ],
- "spaces_not_verified": [],
+ "spaces_not_verified": [
+  [
+   113,
+   "置模式 下的目",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   114,
+   "體位置 限制)",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   114,
+   "軟體限 制範圍",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   114,
+   "此功能 指令超",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   116,
+   "置實際 值)",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   124,
+   "度單位 用於限",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   125,
+   "度單位 從馬達",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   126,
+   "度單位 預設為",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   134,
+   "停止減 速度)",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   134,
+   "能的減 速度",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   134,
+   "度單位 當",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   135,
+   "度單位 用於保",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   136,
+   "度單位 用於保",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   144,
+   "選項代 碼",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   144,
+   "選項設 定",
+   "table row: not joined on one PDF line"
+  ]
+ ],
  "running_headers_without_line": [
   [
    "DEXMART CANopen 說明",

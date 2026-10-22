@@ -3,18 +3,21 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "b04897902a3a32099301366958e5ba6cfa1c8cf0590e794d8dbc15f1810afd24",
  "running_headers": [],
- "spaces": [
+ "spaces": [],
+ "spaces_not_verified": [
   [
    10,
-   96
+   "驅動器 是否支",
+   "table row: not joined on one PDF line"
   ],
   [
    33,
-   79
+   "驅動器 是否支",
+   "table row: not joined on one PDF line"
   ]
  ],
- "spaces_not_verified": [],
  "running_headers_without_line": [
   [
    "DEXMART CANopen 說明",

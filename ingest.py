@@ -41,7 +41,7 @@ CLEAN_SUFFIX = ".clean.json"  # sidecar: running-header lines and fake spaces ve
 INTERNAL_HOSTS = ("dexmart.atlassian.net",)  # C1.4: links that must not reach a customer
 _HOSTS = "|".join(re.escape(h) for h in INTERNAL_HOSTS)
 INTERNAL_LINK = re.compile(rf"\[([^\]]*)\]\(https?://(?:{_HOSTS})[^)]*\)")
-INTERNAL_URL = re.compile(rf"https?://(?:{_HOSTS})\S*")
+INTERNAL_URL = re.compile(rf"https?://(?:{_HOSTS})[!-~]*?(?=[\s|)\]>]|[^!-~]|$)")  # ASCII URL chars only
 URL_MASK = "[內部連結]"
 WORD_BULLET = re.compile(r"^(\s*)- o (?=\S)")  # C1.5: Word level-2 bullet glyph exported as text
 

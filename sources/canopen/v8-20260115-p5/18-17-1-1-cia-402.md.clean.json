@@ -3,6 +3,7 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "ca8c068af6427ec6f8073ba232dee05a14a953cccbe20214f3c78c61e3b8d1c4",
  "running_headers": [],
  "spaces": [
   [
@@ -14,59 +15,72 @@
    147
   ],
   [
-   39,
-   5
-  ],
-  [
-   39,
-   11
-  ],
-  [
-   39,
-   202
-  ],
-  [
-   39,
-   207
-  ],
-  [
-   40,
-   5
-  ],
-  [
-   41,
-   5
-  ],
-  [
-   42,
-   5
-  ],
-  [
-   43,
-   5
-  ],
-  [
-   43,
-   202
-  ],
-  [
-   43,
-   208
-  ],
-  [
-   43,
-   213
-  ],
-  [
    47,
-   5
-  ],
-  [
-   60,
    5
   ]
  ],
- "spaces_not_verified": [],
+ "spaces_not_verified": [
+  [
+   39,
+   "煞車作 用",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   39,
+   "(若存 在)",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   39,
+   "設定不 同而有",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   39,
+   "而有所 差異",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   40,
+   "低階電 源供應",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   41,
+   "高階電 源供應",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   42,
+   "驅動功 能啟用",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   43,
+   "允許參 數設定",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   43,
+   "達靜止 時",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   43,
+   "是 馬達非",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   43,
+   "達非靜 止時",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   60,
+   "路 徑",
+   "table row: not joined on one PDF line"
+  ]
+ ],
  "running_headers_without_line": [
   [
    "DEXMART CANopen 說明",

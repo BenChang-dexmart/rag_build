@@ -3,6 +3,7 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "c26ad817fb694749d09cdf7b4089caa5fc12c25f9a642b592e08b18634603da4",
  "running_headers": [],
  "spaces": [
   [
@@ -16,101 +17,125 @@
   [
    8,
    71
+  ]
+ ],
+ "spaces_not_verified": [
+  [
+   71,
+   "循環目 標位置",
+   "table row: not joined on one PDF line"
   ],
   [
    71,
-   77
+   "義單位 絕對位",
+   "table row: not joined on one PDF line"
   ],
   [
    71,
-   96
-  ],
-  [
-   71,
-   102
+   "位置值 每個插",
+   "table row: not joined on one PDF line"
   ],
   [
    72,
-   77
+   "置的偏 移量",
+   "table row: not joined on one PDF line"
   ],
   [
    72,
-   96
+   "義單位 允許雙",
+   "table row: not joined on one PDF line"
   ],
   [
    72,
-   105
+   "置來源 最終位",
+   "table row: not joined on one PDF line"
   ],
   [
    73,
-   98
+   "度單位 用於改",
+   "table row: not joined on one PDF line"
   ],
   [
    73,
-   107
+   "態響應 疊加到",
+   "table row: not joined on one PDF line"
   ],
   [
    74,
-   96
+   "定扭矩 用於補",
+   "table row: not joined on one PDF line"
   ],
   [
    74,
-   107
+   "/重力 疊加到",
+   "table row: not joined on one PDF line"
   ],
   [
    75,
-   42
+   "(插值 時間週",
+   "table row: not joined on one PDF line"
   ],
   [
    75,
-   125
+   "間指數 用於週",
+   "table row: not joined on one PDF line"
   ],
   [
    76,
-   41
+   "軟體位 置限制",
+   "table row: not joined on one PDF line"
   ],
   [
    76,
-   77
+   "的軟體 限制範",
+   "table row: not joined on one PDF line"
   ],
   [
    76,
-   171
+   "此功能 指令超",
+   "table row: not joined on one PDF line"
   ],
   [
    77,
-   40
+   "置實際 值)",
+   "table row: not joined on one PDF line"
   ],
   [
    77,
-   77
+   "實際位 置",
+   "table row: not joined on one PDF line"
   ],
   [
    78,
-   40
+   "(快速 停止減",
+   "table row: not joined on one PDF line"
   ],
   [
    78,
-   83
+   "能的減 速度",
+   "table row: not joined on one PDF line"
   ],
   [
    78,
-   99
+   "度單位 當",
+   "table row: not joined on one PDF line"
   ],
   [
    79,
-   35
+   "最大速 度)",
+   "table row: not joined on one PDF line"
   ],
   [
    79,
-   96
+   "義單位 來自馬",
+   "table row: not joined on one PDF line"
   ],
   [
    80,
-   96
+   "定扭矩 扭矩限",
+   "table row: not joined on one PDF line"
   ]
  ],
- "spaces_not_verified": [],
  "running_headers_without_line": [
   [
    "DEXMART CANopen 說明",

@@ -3,6 +3,7 @@
  "pdf_sha256": "b03cc69f6b1aae5cd40c9963b0e97706af8381b144d8b8b154d7a91cfcf4f039",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "347ed3f571a2ba8ed0d579485cf75f0a585760ff096439c6b2181a820d324576",
+ "pagemap_sha256": "614cc153c6123628b6cbe42f98a756d9c50de015aa10ff4d331ee23b7c5678f2",
  "running_headers": [],
  "spaces": [
   [
@@ -15,10 +16,6 @@
   ],
   [
    257,
-   62
-  ],
-  [
-   257,
    84
   ],
   [
@@ -27,28 +24,17 @@
   ],
   [
    258,
-   62
-  ],
-  [
-   258,
    84
-  ],
-  [
-   259,
-   96
-  ],
-  [
-   260,
-   158
-  ],
-  [
-   264,
-   105
   ]
  ],
  "spaces_not_verified": [
   [
    257,
+   "母 注",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   257,
    "當 減速比",
    "PDF has the space"
   ],
@@ -59,6 +45,11 @@
   ],
   [
    258,
+   "母 注",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   258,
    "當 減速比",
    "PDF has the space"
   ],
@@ -66,6 +57,21 @@
    258,
    "或 減速比",
    "PDF has the space"
+  ],
+  [
+   259,
+   "後的轉 矩",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   260,
+   "試時可 以先將",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   264,
+   "啟保護 其他",
+   "table row: not joined on one PDF line"
   ]
  ],
  "running_headers_without_line": [

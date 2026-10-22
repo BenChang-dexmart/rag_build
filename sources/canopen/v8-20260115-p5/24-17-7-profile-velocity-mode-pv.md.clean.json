@@ -3,6 +3,7 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "be671feab58183fb01579ae81cbc11c55676567dda6d220df85f5dd9f7e00767",
  "running_headers": [],
  "spaces": [
   [
@@ -18,124 +19,148 @@
    20
   ],
   [
-   70,
-   44
-  ],
-  [
-   70,
-   82
-  ],
-  [
-   70,
-   106
-  ],
-  [
-   70,
-   118
-  ],
-  [
-   71,
-   82
-  ],
-  [
-   72,
-   82
-  ],
-  [
-   73,
-   82
-  ],
-  [
-   74,
-   53
-  ],
-  [
-   74,
-   82
-  ],
-  [
-   74,
-   107
-  ],
-  [
-   74,
-   114
-  ],
-  [
-   75,
-   82
-  ],
-  [
    76,
    43
-  ],
-  [
-   76,
-   82
-  ],
-  [
-   76,
-   88
   ],
   [
    76,
    158
   ],
   [
-   77,
-   82
-  ],
-  [
-   77,
-   88
-  ],
-  [
    78,
    46
-  ],
-  [
-   78,
-   82
-  ],
-  [
-   78,
-   88
-  ],
-  [
-   84,
-   70
-  ],
-  [
-   84,
-   76
-  ],
-  [
-   85,
-   70
-  ],
-  [
-   86,
-   31
-  ],
-  [
-   86,
-   70
-  ],
-  [
-   86,
-   89
   ]
  ],
  "spaces_not_verified": [
+  [
+   70,
+   "(目標 速度)",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   70,
+   "馬達的 目標速",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   70,
+   "度單位 決定馬",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   70,
+   "和速度 每個週",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   71,
+   "馬達當 前實際",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   72,
+   "加速過 程的加",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   73,
+   "減速過 程的減",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   74,
+   "急停減 速度)",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   74,
+   "時使用 的減速",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   74,
+   "度單位 用於緊",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   74,
+   "急停止 配合",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   75,
+   "產生器 的輸出",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   76,
+   "是否到 達目標",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   76,
+   "標速度 的容許",
+   "table row: not joined on one PDF line"
+  ],
   [
    76,
    "此值 範圍內",
    "PDF has the space"
   ],
   [
+   77,
+   "在窗口 內需維",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   77,
+   "維持的 時間",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   78,
+   "馬達是 否靜止",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   78,
+   "止的閾 值",
+   "table row: not joined on one PDF line"
+  ],
+  [
    78,
    "此值 時會開",
    "PDF has the space"
+  ],
+  [
+   84,
+   "低於閾 值需維",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   84,
+   "維持的 時間",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   85,
+   "最大允 許速度",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   86,
+   "(馬 達最大",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   86,
+   "物理極 限速度",
+   "table row: not joined on one PDF line"
+  ],
+  [
+   86,
+   "義單位 來自馬",
+   "table row: not joined on one PDF line"
   ]
  ],
  "running_headers_without_line": [

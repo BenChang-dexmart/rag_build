@@ -3,6 +3,7 @@
  "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
  "poppler": "pdftotext version 26.01.0",
  "structure_sha256": "81ee62b9a186a543cfb14a73d92fe098edc26b3917b1b3d57db955340388b8c5",
+ "pagemap_sha256": "d50603f91e994a4995fa0d3ef802d671f96b0579bc0c76d584f89039eff40cb3",
  "running_headers": [],
  "spaces": [
   [
@@ -12,65 +13,80 @@
   [
    6,
    132
+  ]
+ ],
+ "spaces_not_verified": [
+  [
+   84,
+   "目標速 度值",
+   "table row: not joined on one PDF line"
   ],
   [
    84,
-   77
+   "度單位 每個同",
+   "table row: not joined on one PDF line"
   ],
   [
    84,
-   92
-  ],
-  [
-   84,
-   101
+   "期更新 直接作",
+   "table row: not joined on one PDF line"
   ],
   [
    86,
-   77
+   "度的偏 移量",
+   "table row: not joined on one PDF line"
   ],
   [
    86,
-   92
+   "度單位 允許雙",
+   "table row: not joined on one PDF line"
   ],
   [
    86,
-   102
+   "度控制 最終速",
+   "table row: not joined on one PDF line"
   ],
   [
    87,
-   90
+   "定扭矩 用於改",
+   "table row: not joined on one PDF line"
   ],
   [
    87,
-   99
+   "態響應 疊加到",
+   "table row: not joined on one PDF line"
   ],
   [
    90,
-   44
+   "值時間 週期)",
+   "table row: not joined on one PDF line"
   ],
   [
    90,
-   119
+   "間指數 用於週",
+   "table row: not joined on one PDF line"
   ],
   [
    91,
-   90
+   "義單位 來自馬",
+   "table row: not joined on one PDF line"
   ],
   [
    92,
-   42
+   "停減速 度)",
+   "table row: not joined on one PDF line"
   ],
   [
    92,
-   93
+   "度單位 配合",
+   "table row: not joined on one PDF line"
   ],
   [
    93,
-   90
+   "定扭矩 扭矩限",
+   "table row: not joined on one PDF line"
   ]
  ],
- "spaces_not_verified": [],
  "running_headers_without_line": [
   [
    "DEXMART CANopen 說明",
