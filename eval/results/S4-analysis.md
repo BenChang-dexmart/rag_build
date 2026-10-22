@@ -1,6 +1,6 @@
 # S4 (step 4 document structuring) — per-question score changes
 
-Compared: eval/results at 9ebba63 (S4 spec, before any S4 code) and after 8aa8b7a plus the section-path ablation. Only the adopted config B1-aliases+doc_product is listed. Ranks are the first relevant hit in the top 6 (`None` = not in top 6). Score changes do not block (MILESTONES S4 rule 12).
+Compared: eval/results at 9ebba63 (S4 spec, before any S4 code) and at 7d3a5bd (end of S4, after both review rounds; section ids in the top-3 column are from that commit). Only the adopted config B1-aliases+doc_product is listed. Ranks are the first relevant hit in the top 6 (`None` = not in top 6). Score changes do not block (MILESTONES S4 rule 12).
 
 Overall, adopted config, before → after:
 
@@ -23,7 +23,7 @@ Overall, adopted config, before → after:
 | bv0 | bv0-051 PJI57 IO 第 8 腳 | 1 → 1 | True → True | (Contamination@6 0 → 0.17) |
 | bv0 | bv0-052 PJI78 附線 | 4 → 3 | True → True | pji78 s001, s004, s007 |
 | holdout | ho1-002 PJI57 減速比 | 2 → 4 | False → False | canopen s118, pji57 s001, canopen s157 |
-| holdout | ho1-003 OMJ1 連續扭力 | 3 → 2 | True → True | pji57 s012, s000, canopen s021 |
+| holdout | ho1-003 OMJ1 連續扭力 | 3 → 2 | True → True | pji57 s013, s000, canopen s021 |
 | holdout | ho1-004 PJI78 24V | 4 → 4 | False → False | (Contamination@6 0.17 → 0.33) |
 
 Causes:
