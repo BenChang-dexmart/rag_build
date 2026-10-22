@@ -85,7 +85,7 @@ chunk metadata 新增：`section_key`（`preamble`｜`heading`）、`section_tit
 
 ## Benchmark V0
 
-`eval/benchmark_v0.jsonl`：涵蓋 PROJECT_CONTEXT §十一 全部 10 類，另加 escalation（題數見 `--validate` 輸出）。每題的 ground truth 是 `relevant[{doc_id, section_index, section_title, evidence}]`（ingestion 改變後 remap 要 evidence 與 section_title 都對上才會自動移動，否則交人工；MILESTONES P1 決定 44）；`relevant_chunk_ids` 由 evidence 子字串推導。
+`eval/benchmark_v1_dev.jsonl`（dev，102 題：BV0 55 + 舊 holdout 12 + BV1 新題 35；MILESTONES BV1）：涵蓋 PROJECT_CONTEXT §十一 全部 10 類，另加 escalation（題數見 `--validate` 輸出）。每題的 ground truth 是 `relevant[{doc_id, section_index, section_title, evidence}]`（ingestion 改變後 remap 要 evidence 與 section_title 都對上才會自動移動，否則交人工；MILESTONES P1 決定 44）；`relevant_chunk_ids` 由 evidence 子字串推導。
 
 ```bash
 python3 eval/benchmark.py --validate   # schema、section 存在、evidence 命中、chunk_ids 未過期
@@ -113,5 +113,5 @@ python3 retrieve.py --bench   # 同時寫 eval/results/B0.json 與 B1.json，印
 - `product_registry.json`：產品 id → 別名（PJI57↔OMJ1…）。corpus.json 的產品文件填 `product_id`（新 revision 的 entry 要手動加上）。
 - `terminology.json`：中英／簡體同義詞組，每組註明文件出處。改清單後要重跑 ablation，且需要新的盲測題。
 - 開關：`aliases`、`terms`、`doc_product`；組合定義在 `retrieve.CONFIGS`，採用的組合是 `retrieve.DEFAULT`（aliases + doc_product；terms 關）。只在搜尋層加「概念記號」（`#product:pji57`、`#term:torque`），原文與 R1 token 不變。
-- 盲測題：`eval/holdout_b1.jsonl`（清單凍結後由沒看過清單的 agent 撰寫），格式同 BV0，`pipeline.py update` 會一併 remap／驗證。
+- 盲測題：`eval/holdout_v1.jsonl`（50 題，BV1 由 agent 出題與盲驗，主線不讀題目；封存規則見 MILESTONES BV1 rule 7）。`pipeline.py update` 會一併 remap／驗證，錯誤只印題號；結果檔只寫 holdout 總分與分類分數，不寫逐題結果。結果檔的題組名為 `dev`、`holdout`。
 - 分析：`eval/results/B1-analysis.md`。

@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BENCH = ROOT / "eval" / "benchmark_v0.jsonl"
+BENCH = ROOT / "eval" / "benchmark_v1_dev.jsonl"  # BV1 dev: BV0 + holdout_b1 + new dev (MILESTONES BV1)
 CHUNKS = ROOT / "index" / "chunks.jsonl"
 
 CATEGORIES = {

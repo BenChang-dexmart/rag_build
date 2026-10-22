@@ -331,6 +331,15 @@ Rules:
 
 Out of scope for BV1: retriever or chunking changes, threshold choice, LLM answer generation.
 
+Result 2026-10-22 (claude_2; operator review 「A 照建議、B 照建議、C 全部 ✅ 先這樣吧到時候最終還會重出一次題給他答」):
+- Files: `eval/benchmark_v1_dev.jsonl` 102 questions (BV0 55 + holdout_b1 12 + new bv1-001..035), `eval/holdout_v1.jsonl` 50 questions (ho2-001..050). `eval/benchmark_v0.jsonl` and `eval/holdout_b1.jsonl` removed (git history keeps them). Product documents across both sets: pji57 28, pji78 30, pji106 27, mit 26 relevant entries; canopen 73.
+- Blind verification covered all 152 questions, including the old 67 (claude_2, delegated: an old ground truth with a missed section lowers every score). Agreement: old 53/67, new dev 34/35, holdout 41/50. Section A (dev, claude_2's recommendations) and section B (holdout, recommendations by a separate agent; claude_2 did not read them) were approved as recommended; 15 random new questions (6 holdout) were checked by the operator, all correct. Review sheet: `reviews/2026-10-22-BV1-operator-check.md` (it contains holdout text).
+- Changes from adjudication: dev 12 questions (sections added or removed, W2-12 reworded); holdout 5 questions (one reworded because the CANopen document contradicts itself on the InhibitTime unit; added to `docs/pdf-issues-for-engineering.md`).
+- Results files use the set names `dev` and `holdout`; holdout results keep only aggregates (`retrieve.seal`), and `pipeline.py update` prints only question ids for holdout problems. The S5 adoption rule now allows a holdout drop of one question at the holdout's size (1/42 answerable ≈ 0.024) instead of the fixed 0.083 (claude_2, delegated, from 「不退步超過一題」).
+- S5 re-validation on BV1 (operator 「重跑三個候選，只在有人通過時重開」): none passes (dev EvidenceMRR soft800 −0.012, page split −0.009, parent/child −0.072); S5 stays closed.
+- Disclosures: (1) the agent applying section B reported the topics of 5 holdout questions to the main thread (no question text); those 5 are not fully sealed from claude_2. (2) Holdout scores are higher than dev (adopted EvidenceMRR 0.604 vs 0.511); the holdout may be phrased closer to the documents. (3) 9 old questions keep evidence strings shorter than 8 characters (rule 2's minimum is for new questions). (4) The operator plans a final, freshly written test set at the end (「到時候最終還會重出一次題給他答」).
+- Observation for a B1 decision: with BV1, `terms` on (config B1) beats the adopted config on both sets (dev EvidenceMRR 0.571 vs 0.511, holdout 0.661 vs 0.604).
+
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).

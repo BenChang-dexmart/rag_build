@@ -37,6 +37,19 @@
 | B11 | CANopen v8 OMSX 1008h | 78 | `"01-OMS1C-N010RE"` | OMSX 章節使用 OMS1 的範例字串 |
 | B12 | CANopen v8 CiA402 ECat 1A03h | 100 | `00000008` | 少了 h（1603h 寫 `00000008h`） |
 
+## B2. BV1 出題時發現（2026-10-22）
+
+### canopen（DEXMART CANopen 說明）：InhibitTime 單位前後矛盾（頁碼待補）
+
+涉及章節（RAG section 編號）：5.1 PDO Basic（s12）、9.2.1 PDO Setting（DEV，s36）、13.2.1 PDO Setting（BVP，s60）、12.2.1 PDO Setting（M0X，s54）、14.2.1 PDO Setting（OMSX，s68）。
+
+衝突內容：
+- 5.1 PDO Basic、9.2.1（DEV）、13.2.1（BVP）：TPDO 1800h~1803h sub-index 03h InhibitTime 單位為 0.1ms；RPDO 1400h~1403h sub-index 03h 寫 0.1us（同時註明「RPDO 中無功能」）。
+- 12.2.1（M0X）、14.2.1（OMSX）：欄位相反，RPDO 1400h sub-index 03h 寫 0.1ms，TPDO 1800h sub-index 03h 寫 0.1us。
+
+判斷：標準 CANopen 只有 TPDO 有 inhibit time，且 5.1 PDO Basic 寫 0.1ms，TPDO 單位應為 0.1ms。疑似 12.2.1 與 14.2.1 兩表的 RPDO/TPDO 單位寫反；9.2.1 與 13.2.1 的 RPDO 0.1us 亦為誤植（RPDO 無此功能）。
+請工程部確認各機種實際單位並修正文件。
+
 ## C. 拼字與排版（不影響數值，順便修）
 
 - `unsigne16`（CANopen p40–42、59–61、66–68、79–81）

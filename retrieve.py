@@ -31,7 +31,7 @@ K1, B = 1.2, 0.75  # Lucene defaults; fixed, not tuned on the benchmark (operato
 TOP_K = max(benchmark.KS)
 RESULTS = ROOT / "eval" / "results" / "B0.json"
 RESULTS_B1 = ROOT / "eval" / "results" / "B1.json"
-HOLDOUT = ROOT / "eval" / "holdout_b1.jsonl"
+HOLDOUT = ROOT / "eval" / "holdout_v1.jsonl"  # sealed (MILESTONES BV1 rule 7): only aggregates are written
 REGISTRY = ROOT / "product_registry.json"
 TERMS = ROOT / "terminology.json"
 MANIFEST = ROOT / "corpus.json"
@@ -147,10 +147,15 @@ SUMMARY = ("Hit@1", "Hit@3", "Hit@6", "MRR", "CorrectProduct@1", "Contamination@
            "EvidenceHit@1", "EvidenceHit@3", "EvidenceHit@6", "EvidenceMRR", "ReturnedChars@6")
 
 
+def seal(result: dict) -> dict:
+    """MILESTONES BV1 rule 7: a holdout result keeps only aggregate numbers (overall, per category)."""
+    return {k: v for k, v in result.items() if k not in ("rows", "non_answerable")}
+
+
 def run_ablation() -> dict:
     """Every config on BV0 and the held-out set; per-question rank changes vs B0."""
     chunks = benchmark.load_jsonl(benchmark.CHUNKS)
-    sets = {"bv0": benchmark.load_jsonl(benchmark.BENCH)}
+    sets = {"dev": benchmark.load_jsonl(benchmark.BENCH)}
     if HOLDOUT.exists():
         sets["holdout"] = benchmark.load_jsonl(HOLDOUT)
     out = {"configs": {}, "ablation": {}, "ablation_by_category": {}, "changes_vs_B0": {}, "inputs": {
@@ -176,6 +181,11 @@ def run_ablation() -> dict:
                     worse = (nr or 99) > (br or 99) or (nc or 0) > (bc or 0)
                     ch.append({"id": row["id"], "rank": [br, nr], "contamination@6": [bc, nc], "regression": worse})
             out["changes_vs_B0"].setdefault(s, {})[n] = ch
+    if "holdout" in sets:  # sealed: counts only, no question ids or rows
+        out["changes_vs_B0"]["holdout"] = {n: {"changed": len(ch), "regressions": sum(c["regression"] for c in ch)}
+                                           for n, ch in out["changes_vs_B0"]["holdout"].items()}
+        for r in out["configs"].values():
+            r["holdout"] = seal(r["holdout"])
     return out
 
 
@@ -241,7 +251,7 @@ class ParentChild:
 def run_s5(work: Path) -> dict:
     """S5 rule 3/4: each candidate vs the adopted chunks, B0 and adopted config, BV0 and holdout."""
     import subprocess
-    sets = {"bv0": benchmark.load_jsonl(benchmark.BENCH), "holdout": benchmark.load_jsonl(HOLDOUT)}
+    sets = {"dev": benchmark.load_jsonl(benchmark.BENCH), "holdout": benchmark.load_jsonl(HOLDOUT)}
     base_chunks = benchmark.load_jsonl(benchmark.CHUNKS)
     blocks = benchmark.load_jsonl(benchmark.CHUNKS.with_name("blocks.jsonl"))
     retrievers = {"baseline": lambda sw: BM25(base_chunks, analyzer=Analyzer(sw)).search,
@@ -270,25 +280,30 @@ def run_s5(work: Path) -> dict:
                     for r in res["variants"][v][cfg][s]["rows"]
                     if (r.get("rank"), r.get("evidence_rank")) != (base[r["id"]].get("rank"), base[r["id"]].get("evidence_rank"))]
         res["adoption"][v] = adoption(res["variants"]["baseline"]["adopted"], res["variants"][v]["adopted"], v)
+        for cfg in S5_CONFIGS:  # sealed holdout: counts only
+            ch = res["changes_vs_baseline"][v][cfg]["holdout"]
+            res["changes_vs_baseline"][v][cfg]["holdout"] = {
+                "changed": len(ch), "evidence_worse": sum((c["evidence_rank"][1] or 99) > (c["evidence_rank"][0] or 99) for c in ch)}
     for v in res["variants"].values():  # rows stay in the per-question change lists; overall and per category are kept
         for cfg in v.values():
-            for r in cfg.values():
-                del r["rows"]
+            for name in cfg:
+                cfg[name] = seal(cfg[name])
     return res
 
 
 def adoption(base: dict, cand: dict, name: str) -> dict:
     """S5 rule 4, fixed before any run."""
     g = lambda r, s, k: r[s]["overall"][k]  # noqa: E731
-    dev_gain = g(cand, "bv0", "EvidenceMRR") - g(base, "bv0", "EvidenceMRR")
+    dev_gain = g(cand, "dev", "EvidenceMRR") - g(base, "dev", "EvidenceMRR")
     ho_drop = g(base, "holdout", "EvidenceMRR") - g(cand, "holdout", "EvidenceMRR")
-    mrr_gain = g(cand, "bv0", "MRR") - g(base, "bv0", "MRR")
-    ok = dev_gain > 0 and mrr_gain > 0 and ho_drop <= 0.083  # both dev numbers must improve (operator 「兩個都要變好」)
-    out = {"bv0_EvidenceMRR_gain": round(dev_gain, 4), "bv0_MRR_gain": round(mrr_gain, 4),
-           "holdout_EvidenceMRR_drop": round(ho_drop, 4)}
+    mrr_gain = g(cand, "dev", "MRR") - g(base, "dev", "MRR")
+    one_question = 1 / base["holdout"]["overall"]["n_answerable_scored"]  # 「不退步超過一題」 at the holdout's size
+    ok = dev_gain > 0 and mrr_gain > 0 and ho_drop <= one_question  # both dev numbers must improve (operator 「兩個都要變好」)
+    out = {"dev_EvidenceMRR_gain": round(dev_gain, 4), "dev_MRR_gain": round(mrr_gain, 4),
+           "holdout_EvidenceMRR_drop": round(ho_drop, 4), "holdout_one_question": round(one_question, 4)}
     if name == "parent_child":
-        chars = g(cand, "bv0", "ReturnedChars@6")
-        out["bv0_ReturnedChars@6"] = chars
+        chars = g(cand, "dev", "ReturnedChars@6")
+        out["dev_ReturnedChars@6"] = chars
         ok = ok and chars <= S5_MAX_CHARS
     out["adopt"] = ok
     return out
@@ -310,7 +325,7 @@ def main() -> int:
         res = run_s5(Path(a.s5))
         _dump(S5_RESULTS, res)
         for v, r in res["variants"].items():
-            print_table({f"{s} {v}": {c: r[c][s]["overall"] for c in r} for s in ("bv0", "holdout")})
+            print_table({f"{s} {v}": {c: r[c][s]["overall"] for c in r} for s in ("dev", "holdout")})
         print(json.dumps(res["adoption"], indent=1))
         return 0
     if not a.bench:

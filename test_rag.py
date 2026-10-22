@@ -1150,3 +1150,17 @@ def test_s5_section_units_repeated_blocks():
     rows = [{**c, "chunk_id": f"d:v:s000:c{n:03d}", "doc_id": "d", "version": "v", "section_index": 0} for n, c in enumerate(ch)]
     import retrieve
     assert retrieve.section_units(rows)[("d", 0)]["text"] == "## H\n\n" + "\n\n".join(b.text for b in blocks)
+
+
+def test_bv1_holdout_sealed_in_results():
+    # MILESTONES BV1 rule 7: result files keep holdout aggregates only, never holdout ids or rows
+    import json as _json
+    import retrieve
+    hold = {q["id"] for q in benchmark.load_jsonl(retrieve.HOLDOUT)}
+    assert len(hold) == 50 and len(benchmark.load_jsonl(benchmark.BENCH)) >= 100
+    for name in ("B0.json", "B1.json", "S5.json"):
+        text = (Path(__file__).parent / "eval" / "results" / name).read_text("utf-8")
+        assert not any(f'"{i}"' in text for i in hold), name
+    b1 = _json.loads((Path(__file__).parent / "eval" / "results" / "B1.json").read_text("utf-8"))
+    assert all("rows" not in r["holdout"] for r in b1["configs"].values())
+    assert retrieve.seal({"overall": 1, "rows": [], "non_answerable": []}) == {"overall": 1}

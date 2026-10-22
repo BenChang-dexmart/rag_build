@@ -925,17 +925,18 @@ def cmd_update(a: argparse.Namespace) -> int:
     remapped = []
     for path, full in sets:  # validate every set before writing any
         qs = benchmark.load_jsonl(path)
+        sealed = path == retrieve.HOLDOUT  # MILESTONES BV1 rule 7: print question ids only, never holdout text
         problems = benchmark.remap(qs, chunks)
         if problems:
             for p in problems:
-                print("  " + p)
+                print("  " + (p.split(":")[0] if sealed else p))
             die(f"{path.name} remap: {len(problems)} ground-truth entries need a human (benchmark files not changed)")
         for q in qs:
             q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
         errs = benchmark.validate(qs, chunks, full_set=full)
         if errs:
             for e in errs:
-                print("  " + e)
+                print("  " + (e.split(":")[0] if sealed else e))
             die(f"{path.name} validate: {len(errs)} errors (benchmark files not changed)")
         remapped.append((path, qs))
     for path, qs in remapped:
