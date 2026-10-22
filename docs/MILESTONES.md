@@ -376,6 +376,18 @@ Result 2026-10-22 (claude_2; `eval/results/S6.json`, `python3 retrieve.py --s6`,
 
 Operator decision (2026-10-22): S6 accepted (「批准」). Prefix: 「前綴照你建議」. The prefix on top of the adopted config (aliases + doc_product + terms + product_filter) is re-tested as the first ablation of the next stage, with the rule fixed now: the S5 rule plus S6 checks (a)–(c) against `S6-adopted`, check (a) still referenced to the pre-S6 config. The measured S6 numbers for filter + prefix are known, so this re-test is not blind on the holdout aggregate; it is recorded for the operator in the result.
 
+## S7 — Stage 7: retrieval CLI with trace and prompt (spec 2026-10-22)
+
+Operator 2026-10-22: 「開始第 7 階段」; details delegated (「你幫我決定好了我只驗收成果」). Planned-order stage 7: a CLI that prints the evidence and the prompt and does not call any LLM; PROJECT_CONTEXT §十四 (one retrieval entry point with a trace; the CLI has `--trace`; the trace answers 「為什麼這段 evidence 被找到？」). All items below are claude_2, delegated.
+
+1. Prefix re-test first (S6 operator decision): `S6-adopted` vs `S6-adopted` + `prefix`, with the S5 rule plus S6 checks (a)–(c), (a) referenced to the pre-S6 config. Adopted only if all pass. Results `eval/results/S7.json` (holdout aggregates only), byte-identical across runs; `python3 retrieve.py --s7`.
+2. One entry point `retrieve.retrieve(query, k=6, switches=DEFAULT, audience="external")` returning a result with the hits and a trace: the switches, the audience, the query tokens (R1 tokens and concept tokens), the route (products found, filtered or not), the number of candidate chunks before and after the product filter, and per hit its score and the score contribution of each matched query token. The benchmark and the CLI use the same scoring code (`BM25`).
+3. `cli.py "問題" [-k N] [--trace] [--prompt]`: default output is one line per hit (rank, score, chunk_id, document title, section title, pages) followed by the chunk text shortened to one line. `--trace` adds the trace. `--prompt` prints the full prompt a future generator would receive: answer rules (answer only from the evidence below; never estimate a specification value; say it cannot be confirmed when the evidence does not contain it; cite only the given chunk ids), each evidence chunk in full with its chunk_id, document title, section and pages, then the question. Output is plain text, deterministic. The CLI answers external queries only.
+4. No LLM call, no network access, no generator provider (stage 15). No Gate, threshold or abstain decision (stage 14).
+5. Tests: the CLI prints the hits of `retrieve()`; `--prompt` contains the rules, every hit's chunk_id and full text, and the question; the trace's token contributions add up to the hit score; a query naming a product shows the route; `retrieve()` returns the same ranking as the benchmark path.
+
+Out of scope for S7: answer generation, web chat, JSON or HTTP output, Gate, new retrieval features other than the item 1 re-test.
+
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).
