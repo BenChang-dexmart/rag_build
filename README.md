@@ -18,7 +18,7 @@ pytest test_rag.py            # ingestion 不變量
 
 | 檔案 | 內容 |
 |---|---|
-| `chunks.jsonl` | 每行一個 chunk：`chunk_id`、`doc_id`、`version`、`title`、`section_index`、`section_title`、`section_path`、`section_kind`、`has_figure`、`references`、`pages`、`block_ids`、`block_lineage`、`source_block_ids`、`overlap_block_id`、`source_path`、`source_sha256`、`n_chars`、`text` |
+| `chunks.jsonl` | 每行一個 chunk：`chunk_id`、`doc_id`、`version`、`title`、`section_index`、`section_title`、`section_path`、`section_kind`、`has_figure`、`references`、`pages`、`block_ids`、`block_lineage`、`source_block_ids`、`overlap_block_id`、`overlap_chars`、`source_path`、`source_sha256`、`n_chars`、`text` |
 | `blocks.jsonl` | 切塊前的原子 block（段落／表格），供測試驗證內容無遺失 |
 | `report.json` | 各 revision 的檔案、section／block／chunk 數、清理統計、warnings |
 | `cleaned/{doc_id}/{version}/*.md` | 清理後的文本，可與原始 markdown diff |

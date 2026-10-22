@@ -234,6 +234,7 @@ Operator decisions 2026-10-22:
 - Chunk size: 「目標 800 vs 1500」, hard limit 3000 unchanged; BM25 only, re-checked at stage 8 against the chosen embedding model's input limit.
 - Over-wide inferred page intervals (P1 item 34): 「維持，列已知限制」.
 - Delegation: 「沿用，我只驗收」, and 「一樣用你認為最符合企業級高效率的方式處理這階段」. Decisions claude_2 takes inside these rules are marked "(claude_2, delegated)"; a new rule outside them goes to the operator first.
+- Rule details written by claude_2 after the operator's choices (claude_2, delegated; the operator picked the options, not this wording): the 200-character intro limit and the 300-character tail limit (rule 1); EvidenceMRR as the single adoption number (rule 4, following 「切法比較以它為主」); the ReturnedChars@6 ≤ 18000 cap on parent/child; combining adopted candidates and re-measuring; each section's heading run indexed as its own child; table glue (rule 1) takes precedence over the page-split switch (code review 🟢, `reviews/2026-10-22-S5.md`).
 
 General rules:
 - Sections, blocks and canonical text are unchanged; only how blocks are packed into chunks changes. Chunk text stays a contiguous source span.
