@@ -503,7 +503,8 @@ def test_source_registry_checked(tmp_path):
     import pipeline
     (tmp_path / "a.pdf").write_bytes(b"pdf bytes")
     e = {"source_pdf": "a.pdf", "owner": "x", "origin": "y", "classification": "confidential",
-         "audience": "external", "doc_type": "product_spec", "pdf_sha256": hashlib.sha256(b"pdf bytes").hexdigest()}
+         "audience": "external", "doc_type": "product_spec", "product_id": "pji57",
+         "pdf_sha256": hashlib.sha256(b"pdf bytes").hexdigest()}
     assert pipeline.registry_problems(e, tmp_path) == []
     assert pipeline.registry_problems({**e, "owner": "TODO"}, tmp_path) == ["owner missing"]  # convert placeholder
     assert pipeline.registry_problems({**e, "owner": " TODO "}, tmp_path) == ["owner missing"]
@@ -1158,9 +1159,80 @@ def test_bv1_holdout_sealed_in_results():
     import retrieve
     hold = {q["id"] for q in benchmark.load_jsonl(retrieve.HOLDOUT)}
     assert len(hold) == 50 and len(benchmark.load_jsonl(benchmark.BENCH)) >= 100
-    for name in ("B0.json", "B1.json", "S5.json"):
+    for name in ("B0.json", "B1.json", "S5.json", "S6.json"):
         text = (Path(__file__).parent / "eval" / "results" / name).read_text("utf-8")
         assert not any(f'"{i}"' in text for i in hold), name
     b1 = _json.loads((Path(__file__).parent / "eval" / "results" / "B1.json").read_text("utf-8"))
     assert all("rows" not in r["holdout"] for r in b1["configs"].values())
     assert retrieve.seal({"overall": 1, "rows": [], "non_answerable": []}) == {"overall": 1}
+
+
+# ------------------------------------------------------------- S6 B4 routing
+def _meta_chunk(doc, sec, text, product=None, doc_type="product_spec", audience="external"):
+    return {**_fake_chunk(doc, sec, text=text), "product_id": product, "doc_type": doc_type,
+            "audience": audience, "title": f"{doc} title", "section_path": [f"{doc} section"]}
+
+
+def test_s6_access_control_fail_closed(tmp_path, monkeypatch):
+    # S6.3: internal, third-party and unlabeled chunks never reach an external index
+    import retrieve
+    rows = [_meta_chunk("pji57", 0, "torque spec", "pji57"),
+            _meta_chunk("secret", 0, "zebra internal", doc_type="protocol", audience="internal"),
+            _meta_chunk("rebot", 0, "zebra thirdparty", doc_type="third_party"),
+            {**_fake_chunk("old", 0, text="zebra unlabeled")}]
+    p = tmp_path / "chunks.jsonl"
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(benchmark, "CHUNKS", p)
+    vis = retrieve.load_chunks()
+    assert [c["doc_id"] for c in vis] == ["pji57"]
+    assert retrieve.BM25(vis).search("zebra") == []
+    with pytest.raises(ValueError):
+        retrieve.visible(rows, "internal")
+
+
+def test_s6_every_index_build_is_filtered():
+    # S6.3: retrieval code reads chunks only through load_chunks / visible
+    src = (Path(__file__).parent / "retrieve.py").read_text("utf-8")
+    assert src.count("load_jsonl(benchmark.CHUNKS)") == 1  # inside load_chunks
+    assert "visible(benchmark.load_jsonl(out" in src  # S5 variant indexes
+
+
+def test_s6_product_filter():
+    import retrieve
+    ch = [_meta_chunk("pji78", 0, "torque torque torque rated", "pji78"),
+          _meta_chunk("pji57", 0, "torque rated", "pji57"),
+          _meta_chunk("canopen", 0, "torque object", doc_type="protocol")]
+    on = retrieve.BM25(ch, analyzer=retrieve.Analyzer(("product_filter",)))
+    off = retrieve.BM25(ch)
+    # filter before the cut: k=1 still returns the named product, not the higher-scoring other one
+    assert off.search("PJI57 torque", k=1)[0][1]["doc_id"] == "pji78"
+    assert on.search("PJI57 torque", k=1)[0][1]["doc_id"] != "pji78"
+    assert {c["doc_id"] for _, c in on.search("PJI57 torque")} == {"pji57", "canopen"}  # protocol kept
+    assert on.last_route == {"products": ["pji57"], "filtered": True}
+    assert {c["doc_id"] for _, c in on.search("OMJ1 和 OMS1 torque")} == {"pji57", "pji78", "canopen"}
+    assert on.search("torque") == off.search("torque") and on.last_route["filtered"] is False
+    assert on.search("pji570 torque") == off.search("pji570 torque")  # token boundary, no false route
+
+
+def test_s6_prefix_search_only():
+    import retrieve
+    c = _meta_chunk("pji57", 0, "rated")
+    assert "title" in retrieve.Analyzer(("prefix",)).chunk(c) and "title" not in retrieve.Analyzer().chunk(c)
+    assert c["text"] == "rated"
+
+
+def test_s6_metadata_on_real_chunks():
+    rows = benchmark.load_jsonl(benchmark.CHUNKS)
+    assert all(c["audience"] == "external" and c["doc_type"] in ("product_spec", "protocol") for c in rows)
+    assert all((c["product_id"] is not None) == (c["doc_type"] == "product_spec") for c in rows)
+    assert {c["product_id"] for c in rows} == {None, "pji57", "pji78", "pji106"}
+
+
+def test_s6_registry_product_id_rule(tmp_path):
+    e = {"doc_id": "d", "version": "v", "owner": "o", "origin": "x", "classification": "public",
+         "audience": "external", "doc_type": "protocol", "pdf_sha256": "", "source_pdf": "missing.pdf"}
+    rule = "product_id is required for doc_type product_spec and not allowed otherwise"
+    assert rule not in pipeline.registry_problems(e, tmp_path)
+    assert rule in pipeline.registry_problems({**e, "product_id": "pji57"}, tmp_path)
+    assert rule in pipeline.registry_problems({**e, "doc_type": "product_spec"}, tmp_path)
+    assert rule not in pipeline.registry_problems({**e, "doc_type": "product_spec", "product_id": "pji57"}, tmp_path)

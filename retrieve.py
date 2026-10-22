@@ -36,7 +36,8 @@ REGISTRY = ROOT / "product_registry.json"
 TERMS = ROOT / "terminology.json"
 MANIFEST = ROOT / "corpus.json"
 SWITCHES = ("aliases", "terms", "doc_product")
-DEFAULT = ("aliases", "doc_product")  # kept after the B1 ablation (operator 2026-10-20); terms off
+PRE_S6 = ("aliases", "doc_product")  # kept after the B1 ablation (operator 2026-10-20); terms off
+DEFAULT = PRE_S6 + ("terms", "product_filter")  # S6 result 2026-10-22 (rules 1, 6); prefix not adopted
 CONFIGS = {"B0": (), "B1-aliases": ("aliases",), "B1-terms": ("terms",), "B1-doc_product": ("doc_product",),
            "B1-aliases+doc_product": ("aliases", "doc_product"), "B1": SWITCHES,  # doc_product alone adds no query token
            "S4-B0+path": ("path",), "S4-adopted+path": ("aliases", "doc_product", "path")}  # S4.2 ablation
@@ -92,6 +93,8 @@ class Analyzer:
         self.concepts = load_concepts(switches) if {"aliases", "terms"} & set(switches) else []
         self.products = doc_products() if "doc_product" in switches else {}
         self.path = "path" in switches  # S4.2: section_path titles added to the search text, never to evidence
+        self.prefix = "prefix" in switches  # S6.5: document title + section path before the text, search only
+        self.router = load_concepts(("aliases",)) if "product_filter" in switches else []  # S6.4
 
     def query(self, text: str) -> list[str]:
         toks = tokenize(text)
@@ -102,10 +105,31 @@ class Analyzer:
         return toks
 
     def chunk(self, c: dict) -> list[str]:
-        toks = self.query(c["text"] + ("\n" + "\n".join(c.get("section_path") or []) if self.path else ""))
+        text = c["text"] + ("\n" + "\n".join(c.get("section_path") or []) if self.path else "")
+        if self.prefix:
+            text = "\n".join([c.get("title") or "", *(c.get("section_path") or []), text])
+        toks = self.query(text)
         if c.get("doc_id") in self.products:
             toks.append(f"#product:{self.products[c['doc_id']]}")
         return toks
+
+
+    def route(self, text: str) -> list[str]:
+        """S6.4: product ids named in the query (registry aliases only); empty = no filter."""
+        n = normalize(text)
+        return sorted(tok.split(":", 1)[1] for tok, rx in self.router if rx.search(n))
+
+
+def visible(chunks: list[dict], audience: str = "external") -> list[dict]:
+    """S6.3 access control before retrieval; every index build goes through here. Fail closed:
+    an external query sees only chunks marked external and not third_party."""
+    if audience != "external":
+        raise ValueError(f"only external queries exist so far, got {audience!r}")
+    return [c for c in chunks if c.get("audience") == "external" and c.get("doc_type") not in (None, "third_party")]
+
+
+def load_chunks(audience: str = "external") -> list[dict]:
+    return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
 
 
 class BM25:
@@ -125,13 +149,17 @@ class BM25:
 
     def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
         terms = self.analyzer.query(query)  # repeated query terms count once per occurrence, as in classic BM25
-        scored = [(s, c) for i, c in enumerate(self.chunks) if (s := self.score(i, terms)) > 0]
+        keep = self.analyzer.route(query) if self.analyzer.router else []
+        self.last_route = {"products": keep, "filtered": bool(keep)}
+        scored = [(s, c) for i, c in enumerate(self.chunks)
+                  if not (keep and c.get("product_id") and c["product_id"] not in keep)  # filter before the top-k cut
+                  and (s := self.score(i, terms)) > 0]
         scored.sort(key=lambda sc: (-sc[0], sc[1]["chunk_id"]))  # ties by chunk_id: deterministic
         return scored[:k]
 
 
 def run_benchmark() -> dict:
-    index = BM25(benchmark.load_jsonl(benchmark.CHUNKS))
+    index = BM25(load_chunks())
     res = benchmark.run(index.search)
     res["config"] = {"stage": "B0", "k1": K1, "b": B, "top_k": TOP_K, "field": "text",
                      "n_chunks": len(index.chunks), "avgdl": round(index.avgdl, 4)}
@@ -154,7 +182,7 @@ def seal(result: dict) -> dict:
 
 def run_ablation() -> dict:
     """Every config on BV0 and the held-out set; per-question rank changes vs B0."""
-    chunks = benchmark.load_jsonl(benchmark.CHUNKS)
+    chunks = load_chunks()
     sets = {"dev": benchmark.load_jsonl(benchmark.BENCH)}
     if HOLDOUT.exists():
         sets["holdout"] = benchmark.load_jsonl(HOLDOUT)
@@ -200,7 +228,7 @@ def write_results() -> dict:
 
 # ------------------------------------------------------------- S5 chunking
 S5_RESULTS = ROOT / "eval" / "results" / "S5.json"
-S5_CONFIGS = {"B0": (), "adopted": DEFAULT}
+S5_CONFIGS = {"B0": (), "adopted": PRE_S6}  # frozen so S5.json stays reproducible
 S5_VARIANTS = {"soft800": ["--soft", "800"], "page_split": ["--page-split"]}  # S5 rule 3 (a), (b)
 S5_MAX_CHARS = 6 * 3000  # S5 rule 4: parent/child may return at most what 6 hard-limit chunks can
 
@@ -252,7 +280,7 @@ def run_s5(work: Path) -> dict:
     """S5 rule 3/4: each candidate vs the adopted chunks, B0 and adopted config, BV0 and holdout."""
     import subprocess
     sets = {"dev": benchmark.load_jsonl(benchmark.BENCH), "holdout": benchmark.load_jsonl(HOLDOUT)}
-    base_chunks = benchmark.load_jsonl(benchmark.CHUNKS)
+    base_chunks = load_chunks()
     blocks = benchmark.load_jsonl(benchmark.CHUNKS.with_name("blocks.jsonl"))
     retrievers = {"baseline": lambda sw: BM25(base_chunks, analyzer=Analyzer(sw)).search,
                   "parent_child": lambda sw: ParentChild(base_chunks, blocks, Analyzer(sw)).search}
@@ -260,7 +288,7 @@ def run_s5(work: Path) -> dict:
         out = work / name
         subprocess.run([sys.executable, str(ROOT / "ingest.py"), "--out", str(out), *args], check=True,
                        stdout=subprocess.DEVNULL)
-        ch = benchmark.load_jsonl(out / "chunks.jsonl")
+        ch = visible(benchmark.load_jsonl(out / "chunks.jsonl"))
         retrievers[name] = lambda sw, ch=ch: BM25(ch, analyzer=Analyzer(sw)).search
     res: dict = {"variants": {}, "adoption": {}, "changes_vs_baseline": {}}
     for v, make in retrievers.items():
@@ -309,6 +337,110 @@ def adoption(base: dict, cand: dict, name: str) -> dict:
     return out
 
 
+# ------------------------------------------------------------- S6 B4 routing
+S6_RESULTS = ROOT / "eval" / "results" / "S6.json"
+
+
+def _group(q: dict) -> str:
+    n = len(q["entities"]["products"])
+    return "none" if n == 0 else ("single" if n == 1 else "multi")
+
+
+def _cont(rows: list[dict], ids: set[str]) -> float:
+    v = [r["contamination"][6] for r in rows if r["id"] in ids and r.get("contamination")]
+    return sum(v) / len(v) if v else 0.0
+
+
+def safety(pre: list[dict], base: list[dict], cand: list[dict], qs: list[dict], filtered: bool) -> dict:
+    """S6 rule 6 checks (a)-(c) on one set; numbers only, no question text."""
+    grp = {q["id"]: _group(q) for q in qs}
+    want = {q["id"]: set(q["entities"]["products"]) for q in qs}
+    ids = lambda g: {i for i, x in grp.items() if x == g}  # noqa: E731
+    b = {r["id"]: r for r in base}
+    single, multi, none = ids("single"), ids("multi"), ids("none")
+    out = {"single_Contamination@6": [round(_cont(pre, single), 4), round(_cont(cand, single), 4)]}
+    ok_a = _cont(cand, single) <= _cont(pre, single) + 1e-9
+    if filtered:  # every single-product question whose product the router found is clean
+        found = [r for r in cand if r["id"] in single and want[r["id"]] <= set(r["route"]["products"])]
+        out["single_routed"] = len(found)
+        out["single_routed_contaminated"] = sum(bool(r.get("contamination") and r["contamination"][6]) for r in found)
+        ok_a = ok_a and out["single_routed_contaminated"] == 0
+    out["multi_worse"] = sum((r.get("evidence_rank") or 99) > (b[r["id"]].get("evidence_rank") or 99)
+                             for r in cand if r["id"] in multi)
+    ev = lambda rows: [r["evidence_rr"] for r in rows if r["id"] in none and r.get("evidence_rr") is not None]  # noqa: E731
+    mean = lambda v: sum(v) / len(v) if v else 0.0  # noqa: E731
+    out["none_EvidenceMRR"] = [round(mean(ev(base)), 4), round(mean(ev(cand)), 4)]
+    out["a"], out["b"], out["c"] = ok_a, out["multi_worse"] == 0, mean(ev(cand)) >= mean(ev(base)) - 1e-4
+    return out
+
+
+def run_s6() -> dict:
+    """S6: terms re-test (rule 1), then product filter / prefix / both against the base (rules 4-6)."""
+    chunks = load_chunks()
+    sets = {"dev": benchmark.load_jsonl(benchmark.BENCH), "holdout": benchmark.load_jsonl(HOLDOUT)}
+
+    def run(sw: tuple) -> dict:
+        ix = BM25(chunks, analyzer=Analyzer(sw))
+        out = {}
+        for s, qs in sets.items():
+            routes = []
+            res = benchmark.run(lambda q: (r := ix.search(q), routes.append(ix.last_route))[0], qs)
+            for row, rt in zip(res["rows"], routes):
+                row["route"] = rt
+            out[s] = res
+        return out
+
+    res: dict = {"configs": {}, "adoption": {}, "safety": {}, "changes": {}}
+    cfg = {"pre_s6": PRE_S6, "terms": PRE_S6 + ("terms",)}
+    r = {n: run(sw) for n, sw in cfg.items()}
+    res["adoption"]["terms"] = adoption(r["pre_s6"], r["terms"], "terms")
+    base = "terms" if res["adoption"]["terms"]["adopt"] else "pre_s6"
+    for n, extra in (("filter", ("product_filter",)), ("prefix", ("prefix",)), ("filter+prefix", ("product_filter", "prefix"))):
+        cfg[n] = cfg[base] + extra
+        r[n] = run(cfg[n])
+
+    def judge(b: str, c: str) -> dict:
+        a = adoption(r[b], r[c], c)
+        sf = {s: safety(r["pre_s6"][s]["rows"], r[b][s]["rows"], r[c][s]["rows"], sets[s], "product_filter" in cfg[c])
+              for s in sets}
+        res["safety"][f"{c} vs {b}"] = sf
+        a["safety_ok"] = all(x[k] for x in sf.values() for k in "abc")
+        a["adopt"] = a["adopt"] and a["safety_ok"]
+        return a
+
+    for c in ("filter", "prefix"):
+        res["adoption"][c] = judge(base, c)
+    final = list(cfg[base])
+    if res["adoption"]["filter"]["adopt"] and res["adoption"]["prefix"]["adopt"]:
+        res["adoption"]["filter+prefix"] = judge("filter", "filter+prefix")
+        final += ["product_filter"] + (["prefix"] if res["adoption"]["filter+prefix"]["adopt"] else [])
+    else:
+        final += [c2 for c, c2 in (("filter", "product_filter"), ("prefix", "prefix")) if res["adoption"][c]["adopt"]]
+    res["base"], res["final_switches"] = base, final
+    fin = next((n for n, sw in cfg.items() if sorted(sw) == sorted(final)), None)
+    res["final_vs_pre_s6_Contamination@6"] = {s: [r["pre_s6"][s]["overall"]["Contamination@6"],
+                                                  r[fin][s]["overall"]["Contamination@6"] if fin else None] for s in sets}
+    for n in cfg:
+        if n == "pre_s6":
+            continue
+        b = "pre_s6" if n == "terms" else base
+        for s in sets:
+            old = {x["id"]: x for x in r[b][s]["rows"]}
+            ch = [{"id": x["id"], "rank": [old[x["id"]].get("rank"), x.get("rank")],
+                   "evidence_rank": [old[x["id"]].get("evidence_rank"), x.get("evidence_rank")],
+                   "contamination@6": [(old[x["id"]].get("contamination") or {}).get(6), (x.get("contamination") or {}).get(6)],
+                   "route": x["route"]["products"]}
+                  for x in r[n][s]["rows"]
+                  if (x.get("rank"), x.get("evidence_rank"), (x.get("contamination") or {}).get(6)) !=
+                     (old[x["id"]].get("rank"), old[x["id"]].get("evidence_rank"), (old[x["id"]].get("contamination") or {}).get(6))]
+            if s == "holdout":  # sealed: counts only
+                ch = {"changed": len(ch), "evidence_worse": sum((c["evidence_rank"][1] or 99) > (c["evidence_rank"][0] or 99) for c in ch)}
+            res["changes"].setdefault(n, {})[s] = ch
+    for n, sw in cfg.items():
+        res["configs"][n] = {"switches": list(sw), "dev": r[n]["dev"], "holdout": seal(r[n]["holdout"])}
+    return res
+
+
 def print_table(ablation: dict) -> None:
     for s, rows in ablation.items():
         print(f"{s:<24}" + "".join(f"{k:>18}" for k in SUMMARY))
@@ -320,7 +452,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bench", action="store_true", help="score the benchmark; write eval/results/B0.json and B1.json")
     ap.add_argument("--s5", metavar="WORKDIR", help="S5 chunking ablation; variant indexes go to WORKDIR")
+    ap.add_argument("--s6", action="store_true", help="S6 terms re-test, product filter and prefix ablation")
     a = ap.parse_args()
+    if a.s6:
+        res = run_s6()
+        _dump(S6_RESULTS, res)
+        print_table({s: {n: c[s]["overall"] for n, c in res["configs"].items()} for s in ("dev", "holdout")})
+        print(json.dumps({k: res[k] for k in ("adoption", "safety", "base", "final_switches", "final_vs_pre_s6_Contamination@6")}, indent=1))
+        return 0
     if a.s5:
         res = run_s5(Path(a.s5))
         _dump(S5_RESULTS, res)

@@ -517,6 +517,8 @@ def registry_problems(e: dict, base: Path) -> list[str]:
             out.append(f"{k} missing")
         elif allowed and v not in allowed:
             out.append(f"{k} {v!r} not in {allowed}")
+    if ("product_id" in e) != (e.get("doc_type") == "product_spec"):  # S6.2: the product filter keys on product_id
+        out.append("product_id is required for doc_type product_spec and not allowed otherwise")
     sha = e.get("pdf_sha256") or ""
     if sha not in ("", TODO) and not re.fullmatch(r"[0-9a-f]{64}", sha):
         out.append("pdf_sha256 is not 64 lowercase hex digits")

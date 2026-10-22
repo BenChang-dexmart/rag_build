@@ -365,6 +365,14 @@ Out of scope for S6: boosts or score weights (B3), asking the customer which pro
 
 Details (claude_2, delegated): the prefix format; the route record format; the S5 results keep their original base config (aliases + doc_product) so `S5.json` stays reproducible.
 
+Result 2026-10-22 (claude_2; `eval/results/S6.json`, `python3 retrieve.py --s6`, byte-identical across runs):
+- Rule 1, `terms`: adopted. Dev EvidenceMRR 0.511 → 0.571 (+0.059), MRR 0.532 → 0.601 (+0.069); holdout EvidenceMRR 0.589 → 0.651. Dev per question: 15 better, 3 worse (bv0-049, ho1-006, bv1-026, each one or two ranks), 12 single-product questions more contaminated. This supersedes B1 item 8 (`terms` off), dated 2026-10-22.
+- Rule 4, product filter: adopted (base = adopted + `terms`). Dev EvidenceMRR 0.571 → 0.583, MRR 0.601 → 0.613; holdout unchanged (0.651). Per question: dev 5 better, 0 worse; holdout 0 worse. Contamination@6: dev 0.194 → 0.028, holdout 0.259 → 0.083, below the pre-S6 config (0.125 / 0.167). Safety checks: the router found the product in 43 of 46 dev and 15 of 18 holdout single-product questions, and all of those have Contamination@6 = 0; questions naming no product are unchanged.
+- Rule 5, prefix: not adopted. It improves ranking most (dev EvidenceMRR +0.092, MRR +0.085, holdout +0.014) but fails check (a): dev single-product Contamination@6 rises from 0.123 to 0.152 above the pre-S6 0.123 reference. Because it fails alone, the combination is not tested for adoption (rule 6, fixed before the run). For the record only: filter + prefix measured dev EvidenceMRR 0.675 and holdout 0.665, with contamination as low as the filter alone. Re-testing the prefix on top of the filter is an operator decision.
+- Adopted config: `retrieve.DEFAULT` = aliases + doc_product + terms + product_filter.
+- Known limit: 3 dev single-product questions are not routed because their model spelling is not a registry alias (「57 那顆」, 「PJI-57」, 「78 的」); the registry is not extended from failing benchmark questions (B1 item 2). Spelling variants such as `PJI-57` belong to identifier normalization (stage 11, B2).
+- Access control: all 311 chunks are external and none is third-party today, so the filter removes nothing from the current corpus; tests prove internal, third-party and unlabeled chunks are excluded.
+
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).

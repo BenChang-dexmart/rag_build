@@ -857,6 +857,9 @@ def ingest(manifest_path: Path, out_dir: Path, soft: int = SOFT_LIMIT, page_spli
                     text_hashes[h] = cid
                 chunk_rows.append({
                     "chunk_id": cid, "doc_id": doc_id, "version": version, "title": entry["title"],
+                    # S6.2 metadata for routing and access control (validated by pipeline.py update)
+                    "product_id": entry.get("product_id"), "doc_type": entry.get("doc_type"),
+                    "audience": entry.get("audience"),
                     "section_index": section_index, "section_key": sec.key,
                     "section_headings": [h[3:].strip() for h in sec.heading_lines],
                     "section_title": sec.title or None, "section_path": path_titles, "has_figure": sec.has_figure,
