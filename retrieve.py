@@ -298,7 +298,7 @@ def adoption(base: dict, cand: dict, name: str) -> dict:
     ho_drop = g(base, "holdout", "EvidenceMRR") - g(cand, "holdout", "EvidenceMRR")
     mrr_gain = g(cand, "dev", "MRR") - g(base, "dev", "MRR")
     one_question = 1 / base["holdout"]["overall"]["n_answerable_scored"]  # 「不退步超過一題」 at the holdout's size
-    ok = dev_gain > 0 and mrr_gain > 0 and ho_drop <= one_question  # both dev numbers must improve (operator 「兩個都要變好」)
+    ok = dev_gain > 0 and mrr_gain > 0 and ho_drop <= one_question + 1e-4  # 1e-4: the means are rounded to 4 places; both dev numbers must improve (operator 「兩個都要變好」)
     out = {"dev_EvidenceMRR_gain": round(dev_gain, 4), "dev_MRR_gain": round(mrr_gain, 4),
            "holdout_EvidenceMRR_drop": round(ho_drop, 4), "holdout_one_question": round(one_question, 4)}
     if name == "parent_child":
