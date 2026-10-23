@@ -1159,7 +1159,7 @@ def test_bv1_holdout_sealed_in_results():
     import retrieve
     hold = {q["id"] for q in benchmark.load_jsonl(retrieve.HOLDOUT)}
     assert len(hold) == 50 and len(benchmark.load_jsonl(benchmark.BENCH)) >= 100
-    for name in ("B0.json", "B1.json", "S5.json", "S6.json", "S7.json", "S8.json"):
+    for name in ("B0.json", "B1.json", "S5.json", "S6.json", "S7.json", "S8.json", "S9.json"):
         text = (Path(__file__).parent / "eval" / "results" / name).read_text("utf-8")
         assert not any(f'"{i}"' in text for i in hold), name
     b1 = _json.loads((Path(__file__).parent / "eval" / "results" / "B1.json").read_text("utf-8"))
@@ -1344,3 +1344,56 @@ def test_s8_parent_child_dense_lane_reports_route():
     hits = pc.search("PJI57 alpha")
     assert [h[1]["chunk_id"] for h in hits] == ["d:v:s001"]
     assert pc.last_route == {"products": ["pji57"], "filtered": True}
+
+
+# ------------------------------------------------------------- S9 fusion
+class _Lane:
+    def __init__(self, ids, route=None):
+        self.ids, self.last_route = ids, route or {"products": [], "filtered": False}
+
+    def search(self, query, k=6):
+        return [(1.0, {"chunk_id": i}) for i in self.ids[:k]]
+
+
+def test_s9_rrf_order_ties_and_single_lane_hits():
+    import retrieve
+    f = retrieve.Fused(_Lane(["a", "b", "c"]), _Lane(["b", "d", "a"]))
+    hits = f.search("q", k=6)
+    ids = [c["chunk_id"] for _, c in hits]
+    # b: 1/62 + 1/61 > a: 1/61 + 1/63; then d (rank 2 in one lane) ties nothing, c (rank 3 in one lane) last
+    assert ids == ["b", "a", "d", "c"]
+    assert f.last_ranks["d"] == {1: 2} and f.last_ranks["a"] == {0: 1, 1: 3}
+    g = retrieve.Fused(_Lane(["y"]), _Lane(["x"]))  # equal RRF scores: chunk_id breaks the tie
+    assert [c["chunk_id"] for _, c in g.search("q")] == ["x", "y"]
+
+
+def test_s9_fusion_keeps_filter_and_access_control(tmp_path, monkeypatch):
+    import retrieve
+    rows = [_meta_chunk("pji57", 0, "alpha", "pji57"), _meta_chunk("pji78", 0, "alpha", "pji78"),
+            _meta_chunk("canopen", 0, "alpha", doc_type="protocol"), _meta_chunk("rebot", 0, "alpha", doc_type="third_party")]
+    p = tmp_path / "chunks.jsonl"
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(benchmark, "CHUNKS", p)
+    ch = retrieve.load_chunks()
+    st = _toy_store(ch, [[1.0]] * len(ch), {"PJI57 alpha": [1.0]})
+    f = retrieve.Fused(retrieve.BM25(ch, analyzer=retrieve.Analyzer(retrieve.CONFIGS["S7-adopted"])),
+                       retrieve.Dense(ch, st))
+    docs = sorted(c["doc_id"] for _, c in f.search("PJI57 alpha"))
+    assert docs == ["canopen", "pji57"]  # other product filtered in both lanes, third party never visible
+    assert f.last_route == {"products": ["pji57"], "filtered": True}
+
+
+def test_s9_tie_group_bootstrap():
+    import retrieve
+    row = lambda i, rr: {"id": f"q{i}", "evidence_rr": rr}  # noqa: E731
+    a = [row(i, 1.0) for i in range(40)]
+    b = [row(i, 1.0 if i % 10 else 0.5) for i in range(40)]  # slightly worse on 4 of 40
+    c = [row(i, 0.0) for i in range(40)]  # far worse
+    t = retrieve.tie_group({"a": a, "b": b, "c": c}, n=2000)
+    assert t["best"] == "a" and "c" not in t["tied"] and t["intervals"]["c"] == [-1.0, -1.0]
+    assert t == retrieve.tie_group({"a": a, "b": b, "c": c}, n=2000)  # seeded: deterministic
+
+
+def test_s8_models_pinned():
+    import retrieve
+    assert retrieve.S8_MODELS == ("e5-small", "bge-m3", "qwen3", "gemini")  # S9 models never change S8.json

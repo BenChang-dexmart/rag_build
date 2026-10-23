@@ -19,6 +19,7 @@ import functools
 import hashlib
 import json
 import math
+import random
 import re
 import sys
 from pathlib import Path
@@ -500,7 +501,9 @@ def run_s7() -> dict:
 S8_RESULTS = ROOT / "eval" / "results" / "S8.json"
 EMBEDDINGS = ROOT / "index" / "embeddings"
 # S8.5: provider groups; parameter counts break ties toward the smaller model (model cards)
-DENSE = {"e5-small": ("local", 118e6), "bge-m3": ("local", 568e6), "qwen3": ("local", 596e6), "gemini": ("api", None)}
+DENSE = {"e5-small": ("local", 118e6), "bge-m3": ("local", 568e6), "qwen3": ("local", 596e6), "harrier": ("local", 596e6),
+         "granite": ("local", 312e6), "gemini": ("api", None)}
+S8_MODELS = ("e5-small", "bge-m3", "qwen3", "gemini")  # S8 is closed: later models (S9) never change its result
 REPS = ("text", "prefix")  # S8.2 (a) chunk text, (b) title + section path + text; a tie keeps "text" (shorter input)
 
 
@@ -559,12 +562,13 @@ def run_s8() -> dict:
     """S8.4-S8.6 on every model whose vectors embed.py has stored."""
     chunks, sets = load_chunks(), _sets()
     blocks = benchmark.load_jsonl(benchmark.CHUNKS.with_name("blocks.jsonl"))
-    models = [m for m in DENSE if (EMBEDDINGS / m / "meta.json").exists()]
+    models = [m for m in S8_MODELS if (EMBEDDINGS / m / "meta.json").exists()]
     r = {"bm25:S7-adopted": _run_routed(chunks, sets, CONFIGS["S7-adopted"])}
     res: dict = {"models": {}, "selected": {}, "complementarity": {}, "bv0-052_evidence_rank": {}}
     stores = {}
     for m in models:
         meta = json.loads((EMBEDDINGS / m / "meta.json").read_text("utf-8"))
+        meta.pop("speed_fp32", None)  # measured in S9; S8.json stays as closed
         res["models"][m] = {**meta, "group": DENSE[m][0], "params": DENSE[m][1]}
         stores[m] = load_vectors(m)
         for rep in REPS:
@@ -603,6 +607,101 @@ def run_s8() -> dict:
     for x in res["configs"].values():
         for row in x["dev"]["rows"]:
             row.pop("route", None)  # every dense lane routes like BM25; keep the file small
+    return res
+
+
+# ------------------------------------------------------------- S9 fusion (RRF)
+S9_RESULTS = ROOT / "eval" / "results" / "S9.json"
+S9_LOCAL = ("qwen3", "bge-m3", "harrier", "granite")  # S9.4 candidates, prefix representation only
+RRF_K, RRF_DEPTH = 60, 50  # S9.3: published defaults, never tuned on the benchmark
+
+
+class Fused:
+    """S9.3: Reciprocal Rank Fusion of ranked lanes; each lane already applies access control and the product filter."""
+
+    def __init__(self, *lanes):
+        self.lanes = lanes
+
+    def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
+        score: dict[str, float] = collections.defaultdict(float)
+        chunk, ranks = {}, collections.defaultdict(dict)
+        for n, lane in enumerate(self.lanes):
+            for rank, (_, c) in enumerate(lane.search(query, k=RRF_DEPTH), 1):
+                score[c["chunk_id"]] += 1 / (RRF_K + rank)
+                chunk[c["chunk_id"]], ranks[c["chunk_id"]][n] = c, rank
+        self.last_route = self.lanes[0].last_route  # every lane routes with the same registry aliases
+        self.last_ranks = ranks  # trace: per chunk, its rank in each lane
+        hits = sorted(score.items(), key=lambda kv: (-kv[1], kv[0]))[:k]
+        return [(s, chunk[cid]) for cid, s in hits]
+
+
+def _rr(rows: list[dict]) -> dict[str, float]:
+    return {r["id"]: r["evidence_rr"] for r in rows if r.get("evidence_rr") is not None}
+
+
+def tie_group(dev_rows: dict[str, list[dict]], n: int = 10000, seed: int = 0) -> dict:
+    """S9.5: the best config by dev EvidenceMRR, and per other config the paired bootstrap 95% interval of
+    its per-question EvidenceRR minus the best's; an interval that includes 0 is a tie."""
+    rr = {c: _rr(rows) for c, rows in dev_rows.items()}
+    best = max(sorted(rr), key=lambda c: sum(rr[c].values()) / len(rr[c]))
+    out = {"best": best, "intervals": {}, "tied": [best]}
+    for c in sorted(rr):
+        if c == best:
+            continue
+        d = [rr[c][q] - rr[best][q] for q in sorted(rr[best])]
+        rng = random.Random(seed)
+        means = sorted(sum(rng.choice(d) for _ in d) / len(d) for _ in range(n))
+        lo, hi = means[int(0.025 * n)], means[int(0.975 * n) - 1]
+        out["intervals"][c] = [round(lo, 4), round(hi, 4)]
+        if lo <= 0 <= hi:
+            out["tied"].append(c)
+    out["tied"].sort()
+    return out
+
+
+def run_s9() -> dict:
+    """S9.3-S9.8: BM25 alone, each local dense lane alone and fused with BM25, Gemini fused as a reference."""
+    chunks, sets = load_chunks(), _sets()
+    cfg = {"pre_s6": PRE_S6, "S7-adopted": CONFIGS["S7-adopted"]}
+    r = {n: _run_routed(chunks, sets, sw) for n, sw in cfg.items()}
+    bm = lambda: BM25(chunks, analyzer=Analyzer(CONFIGS["S7-adopted"]))  # noqa: E731
+    res: dict = {"models": {}, "safety": {}, "rrf": {"k": RRF_K, "depth": RRF_DEPTH, "weights": "equal"}}
+    for m in (*S9_LOCAL, "gemini"):
+        meta = json.loads((EMBEDDINGS / m / "meta.json").read_text("utf-8"))  # FileNotFoundError: run embed.py first
+        res["models"][m] = {k: meta.get(k) for k in ("model_id", "revision", "license", "dtype", "dim", "truncated",
+                                                      "speed_fp32", "prompt_names")} | {"params": DENSE[m][1]}
+        lane = lambda: Dense(chunks, load_vectors(m), prefix=True)  # noqa: E731
+        if m != "gemini":
+            r[f"{m}:prefix"] = _run_ix(lane(), sets)
+        r[f"bm25+{m}"] = _run_ix(Fused(bm(), lane()), sets)
+        cfg[f"bm25+{m}"] = CONFIGS["S7-adopted"]  # same routing switches; safety check (a) uses the filter rule
+    fused = [f"bm25+{m}" for m in S9_LOCAL]
+    ties = tie_group({c: r[c]["dev"]["rows"] for c in fused})
+    speed = lambda c: (res["models"][c[5:]].get("speed_fp32") or {}).get("query_median_s", float("inf"))  # noqa: E731
+    sel = min(ties["tied"], key=lambda c: (DENSE[c[5:]][1], speed(c), c))  # S9.5: smallest, then faster
+    res["selection"] = {**ties, "selected": sel}
+    res["adoption"] = _judge(res, r, cfg, sets, "S7-adopted", sel)
+    old = {x["id"]: x for x in r["S7-adopted"]["dev"]["rows"]}
+    key = lambda x: (x.get("rank"), x.get("evidence_rank"))  # noqa: E731
+    res["changes_dev"] = [{"id": x["id"], "evidence_rank": [old[x["id"]].get("evidence_rank"), x.get("evidence_rank")]}
+                          for x in r[sel]["dev"]["rows"] if key(x) != key(old[x["id"]])]
+    oh = {x["id"]: x for x in r["S7-adopted"]["holdout"]["rows"]}
+    ch = [x for x in r[sel]["holdout"]["rows"] if key(x) != key(oh[x["id"]])]
+    res["changes_holdout"] = {"changed": len(ch), "evidence_worse": sum(  # sealed: counts only
+        (x.get("evidence_rank") or 99) > (oh[x["id"]].get("evidence_rank") or 99) for x in ch)}
+    res["complementarity"] = {}  # as in S8: dev question ids, holdout counts only (sealed)
+    for c in (*fused, "bm25+gemini"):
+        for s in sets:
+            b = {x["id"]: _found(x) for x in r["S7-adopted"][s]["rows"]}
+            fused_only = [x["id"] for x in r[c][s]["rows"] if _found(x) and not b[x["id"]]]
+            bm25_only = [x["id"] for x in r[c][s]["rows"] if not _found(x) and b[x["id"]]]
+            res["complementarity"].setdefault(c, {})[s] = (
+                {"fused_only": len(fused_only), "bm25_only": len(bm25_only)} if s == "holdout"
+                else {"fused_only": fused_only, "bm25_only": bm25_only})
+    res["configs"] = {n: {"dev": x["dev"], "holdout": seal(x["holdout"])} for n, x in r.items()}
+    for x in res["configs"].values():
+        for row in x["dev"]["rows"]:
+            row.pop("route", None)
     return res
 
 
@@ -646,7 +745,14 @@ def main() -> int:
     ap.add_argument("--s6", action="store_true", help="S6 terms re-test, product filter and prefix ablation")
     ap.add_argument("--s7", action="store_true", help="S7 prefix re-test on top of the adopted config")
     ap.add_argument("--s8", action="store_true", help="S8 dense lanes from the vectors embed.py stored")
+    ap.add_argument("--s9", action="store_true", help="S9 RRF fusion of BM25 with each local dense lane")
     a = ap.parse_args()
+    if a.s9:
+        res = run_s9()
+        _dump(S9_RESULTS, res)
+        print_table({s: {n: c[s]["overall"] for n, c in res["configs"].items()} for s in ("dev", "holdout")})
+        print(json.dumps({k: res[k] for k in ("selection", "adoption", "changes_holdout")}, indent=1))
+        return 0
     if a.s8:
         res = run_s8()
         _dump(S8_RESULTS, res)

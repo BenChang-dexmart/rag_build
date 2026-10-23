@@ -33,6 +33,12 @@ LOCAL = {
               "prompts": None},  # None: use the model's own sentence-transformers prompts
     "e5-small": {"id": "intfloat/multilingual-e5-small", "dtype": "float32", "max_seq_length": 512, "need_gb": 0.8,
                  "prompts": {"query": "query: ", "document": "passage: "}},  # e5 model card prefixes
+    # S9.1-2: fp32 measured 3-4x faster than bf16 on this CPU (no bf16 hardware) and fits in memory
+    "harrier": {"id": "microsoft/harrier-oss-v1-0.6b", "dtype": "float32", "max_seq_length": 4096, "need_gb": 4.0,
+                "prompts": {"query": "Instruct: Given a web search query, retrieve relevant passages that answer the "
+                                     "query\nQuery: ", "document": ""}},  # card: web_search_query on queries only
+    "granite": {"id": "ibm-granite/granite-embedding-311m-multilingual-r2", "dtype": "float32",
+                "max_seq_length": 4096, "need_gb": 2.5, "prompts": None},  # card sets both prompts empty
 }
 GEMINI = {"id": "gemini-embedding-2", "query": "task: search result | query: ", "document": "title: none | text: ",
           "batch": 50}  # task format from the Gemini embeddings guide (task_type is not supported by this model)
@@ -79,10 +85,11 @@ def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> 
     from huggingface_hub import model_info
     from sentence_transformers import SentenceTransformer
     cfg = LOCAL[name]
-    avail = psutil.virtual_memory().available / GB
+    # need_gb is the measured peak of the whole process (S9.2), so memory this process already holds counts too
+    avail = (psutil.virtual_memory().available + psutil.Process().memory_info().rss) / GB
     if avail < cfg["need_gb"]:
-        raise SystemExit(f"refusing to load {cfg['id']}: {avail:.1f} GB available, needs {cfg['need_gb']} GB "
-                         "(close other programs; S8.1 never swaps)")
+        raise SystemExit(f"refusing to load {cfg['id']}: {avail:.1f} GB available to this process, "
+                         f"needs {cfg['need_gb']} GB (close other programs; S8.1 never swaps)")
     info = model_info(cfg["id"])
     model = SentenceTransformer(cfg["id"], device="cpu", revision=info.sha,
                                 model_kwargs={"torch_dtype": getattr(torch, cfg["dtype"])})
@@ -109,6 +116,37 @@ def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> 
                        show_progress_bar=False)
             append(path, [(key(kind, t), v) for t, v in zip(batch, vecs)])
             print(f"{kind}: {min(start + 8, len(order))}/{len(order)}", flush=True)
+
+
+def measure_speed(name: str, meta: dict) -> None:
+    """S9.7: fp32 load time and median time to embed one benchmark question, on this machine, model idle otherwise.
+    Stored once in meta.json so results built from it stay byte-identical."""
+    import statistics
+    import torch
+    from huggingface_hub import model_info
+    from sentence_transformers import SentenceTransformer
+    import psutil
+    cfg = LOCAL[name]
+    need = 4.0 if cfg["dtype"] != "float32" and name != "e5-small" else cfg["need_gb"]  # ~0.6B in fp32: harrier's measured peak
+    avail = (psutil.virtual_memory().available + psutil.Process().memory_info().rss) / GB
+    if avail < need:  # a swapping timing is not a timing
+        raise SystemExit(f"refusing fp32 speed run of {cfg['id']}: {avail:.1f} GB available, needs {need} GB")
+    t0 = time.perf_counter()
+    model = SentenceTransformer(cfg["id"], device="cpu", revision=model_info(cfg["id"]).sha,
+                                model_kwargs={"torch_dtype": torch.float32})
+    load = time.perf_counter() - t0
+    if cfg["prompts"] is not None:
+        model.prompts = dict(cfg["prompts"])
+    qs = queries()
+    model.encode_query(qs[0])  # warm-up
+    times = []
+    for q in qs:
+        t0 = time.perf_counter()
+        model.encode_query(q)
+        times.append(time.perf_counter() - t0)
+    meta["speed_fp32"] = {"load_s": round(load, 1), "query_median_s": round(statistics.median(times), 3),
+                          "n_queries": len(qs), "threads": torch.get_num_threads()}
+    print("speed:", meta["speed_fp32"])
 
 
 def api_key() -> str:
@@ -169,6 +207,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True, choices=[*LOCAL, "gemini"])
     ap.add_argument("--children", action="store_true", help="also embed the S8.6 parent/child children")
+    ap.add_argument("--speed", action="store_true", help="S9.7: measure fp32 load and query time into meta.json")
     a = ap.parse_args()
     d = OUT / a.model
     d.mkdir(parents=True, exist_ok=True)
@@ -179,6 +218,8 @@ def main() -> int:
     meta = json.loads(meta_path.read_text("utf-8")) if meta_path.exists() else {}
     if any(todo.values()) or not isinstance(meta.get("truncated"), dict):  # S8.2: truncation counted for every model
         run_local(a.model, todo, path, meta) if a.model in LOCAL else run_gemini(todo, path, meta)
+    if a.speed and a.model in LOCAL:
+        measure_speed(a.model, meta)
     meta["children"] = meta.get("children", False) or a.children
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
     print("stored:", len(load_store(path)))
