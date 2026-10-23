@@ -192,14 +192,14 @@ baseline
 
 - Anthropic API
 - LLM API integration
-- embedding
-- dense retrieval
 - vector DB
 - reranker
 - LangChain
 - LangGraph
 
 也不要因為「企業級」三個字就提前加入。
+
+更新（2026-10-23，操作員核准）：S8 已有 dense retrieval 實驗 lane（本機 embedding 模型與 Gemini embedding API，向量存在 `index/embeddings/`，以 stdlib cosine 檢索），只用於 benchmark，尚未融合、未進答案路徑（`retrieve.DEFAULT` 仍是 BM25）。正式系統不把文件或客戶問題送外部 API（操作員 2026-10-23，MILESTONES Planned order）。
 
 本機條件：
 6GB RAM

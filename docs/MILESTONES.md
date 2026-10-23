@@ -394,7 +394,7 @@ Result 2026-10-22 (claude_2):
 
 Operator decision (2026-10-22): S7 accepted (「批准」) after trying the CLI.
 
-## S8 — Stage 8: dense retrieval lanes (spec 2026-10-22)
+## S8 — Stage 8: dense retrieval lanes (PASSED 2026-10-24; rag-reviewer 通過 after round 2; operator 「對，照做」)
 
 Operator 2026-10-22: 「三個都試可以嗎」 (three local embedding models) plus the Gemini embedding API (Planned-order decision 2026-10-21); details delegated. Goal: measure dense (meaning-based) retrieval on the same benchmark and pick the lanes that go into fusion (stage 9). Nothing in `retrieve.DEFAULT` changes in S8; adoption into the answer path happens at stage 9 with the S5 rule.
 
@@ -407,6 +407,11 @@ Operator 2026-10-22: 「三個都試可以嗎」 (three local embedding models) 
 7. Tests: cosine search on toy vectors; product filter and access control in the dense lane; the cache skips unchanged texts; S8.json sealing.
 
 Out of scope for S8: fusion / RRF (stage 9), rerank, Gate, CLI changes (the CLI gets the dense lane when fusion is adopted), changing chunking or BM25.
+
+Decision (2026-10-23 / 2026-10-24, operator, after the S8 reviews; `reviews/2026-10-23-S8.md`):
+
+8. Gemini truncation (item 2) measured once with the API's `inputTokenLimit` and `:countTokens` (operator 2026-10-23: 「實際量一次」). The measurement sent the chunk text (both representations) and all 152 benchmark questions, holdout included, to the Gemini API once more; the same texts had already been sent when the vectors were embedded, so no new kind of data left. Result: limit 8192 tokens, 0 truncated for text, prefix and questions. Ratified by the operator 2026-10-24.
+9. Selected for stage 9 by the S8.5 rule: local `qwen3:prefix`, API `gemini:prefix` (reference only, see Planned order 2026-10-23). Parent/child with the dense lane not adopted (dev EvidenceMRR −0.0046).
 
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
@@ -455,6 +460,11 @@ Decision (2026-10-21, operator, after enabling Gemini API billing):
 - Rerank: local cross-encoder, kept only if the ablation supports it.
 - Dense retrieval moves ahead of B3 / B2.
 - Generation target (operator 2026-10-22: 「我們要從頭處理資料跟向量資料庫等等 之後再用本地端LLM」): stage 15 uses a local LLM. The current machine (6.9 GB RAM, no GPU) cannot run a model good enough for customer answers, so stage 15 needs a GPU server; the model is chosen at stage 15 with the answer benchmark. The provider interface stays swappable. The existing company chat-bot (`../chat-bot/`, Gemini File Search) is reference only; its data and retrieval are not reused.
+
+Decision (2026-10-23, operator, after the S8 review):
+- The production system sends neither documents nor customer questions to any external API: 「正式系統不外傳」. External APIs (e.g. the Gemini embedding lane) are used only as a reference in experiments, never adopted into the answer path.
+- Stages 14b (contextual summaries) and 17 (image descriptions) use local models only; like stage 15 they wait for a GPU server.
+- Stage 9 inputs (the full spec is written when stage 9 starts): local candidates `qwen3:prefix`, `bge-m3:prefix`, plus `microsoft/harrier-oss-v1-0.6b` and `ibm-granite/granite-embedding-311m-multilingual-r2` (licence and id re-checked from the model card at download); `gemini:prefix` scored from the stored vectors as a reference only, no new data sent. Precision for the new models chosen from a short bf16 vs fp32 speed and memory measurement, recorded in the spec. Local selection, fixed before any run: highest fused dev EvidenceMRR; every model whose paired bootstrap 95% interval against it includes 0 is tied, and the smallest / fastest of the tied group is chosen; holdout reported only.
 
 1. Benchmark V0 (BV0, done). 2. P1 document intake pipeline (PASSED). 3. B0 plain BM25 (PASSED). 4. B1 alias / terminology (PASSED; aliases + doc_product on).
 5. BV1 benchmark expansion: ≥150 questions, fixed dev / held-out split; agent-written, not real customer questions (operator 2026-10-21, P1 item 35 (2): 「繼續用 agent 出題」).
