@@ -89,6 +89,11 @@ def doc_products() -> dict[str, str]:
     return out
 
 
+def prefix_text(c: dict, text: str) -> str:
+    """S6.5 / S8.2 search-only prefix: document title + section path before the text."""
+    return "\n".join([c.get("title") or "", *(c.get("section_path") or []), text])
+
+
 class Analyzer:
     """R1 tokens plus the concept tokens of the enabled B1 switches."""
 
@@ -110,7 +115,7 @@ class Analyzer:
     def chunk(self, c: dict) -> list[str]:
         text = c["text"] + ("\n" + "\n".join(c.get("section_path") or []) if self.path else "")
         if self.prefix:
-            text = "\n".join([c.get("title") or "", *(c.get("section_path") or []), text])
+            text = prefix_text(c, text)
         toks = self.query(text)
         if c.get("doc_id") in self.products:
             toks.append(f"#product:{self.products[c['doc_id']]}")
@@ -261,26 +266,35 @@ def section_units(chunks: list[dict]) -> dict[tuple[str, int], dict]:
     return out
 
 
+def children(chunks: list[dict], blocks: list[dict]) -> tuple[dict, list[dict]]:
+    """S5 rule 3(c) children: one heading run per section plus every non-excluded block of a visible section."""
+    units = section_units(chunks)
+    heads: dict[tuple[str, int], str] = {}
+    for c in chunks:
+        heads.setdefault((c["doc_id"], c["section_index"]), "\n".join(c.get("section_headings") or []))
+    # children inherit product_id (product_filter), title and section_path (S8 prefix representation)
+    meta = {(c["doc_id"], c["section_index"]): {"product_id": c.get("product_id"), "title": c.get("title"),
+                                                  "section_path": c.get("section_path")} for c in chunks}
+    kids = [{"chunk_id": f"{units[k]['chunk_id']}:h", "doc_id": k[0], "section_index": k[1], "text": t, **meta[k]}
+            for k, t in heads.items() if t]
+    kids += [{"chunk_id": f"{units[k]['chunk_id']}:{b['block_id']}", "doc_id": b["doc_id"],
+              "section_index": b["section_index"], "text": b["text"], **meta[k]}
+             for b in blocks if not b["excluded"] and (k := (b["doc_id"], b["section_index"])) in units]
+    return units, kids
+
+
 class ParentChild:
     """S5 rule 3(c): blocks and heading runs are children; the best child per section returns the whole section."""
 
-    def __init__(self, chunks: list[dict], blocks: list[dict], analyzer: Analyzer):
-        self.units = section_units(chunks)
-        heads: dict[tuple[str, int], str] = {}
-        for c in chunks:
-            heads.setdefault((c["doc_id"], c["section_index"]), "\n".join(c.get("section_headings") or []))
-        pid = {c["doc_id"]: c.get("product_id") for c in chunks}  # children inherit it so product_filter applies
-        kids = [{"chunk_id": f"{self.units[k]['chunk_id']}:h", "doc_id": k[0], "section_index": k[1], "text": t,
-                 "product_id": pid[k[0]]} for k, t in heads.items() if t]
-        kids += [{"chunk_id": f"{self.units[(b['doc_id'], b['section_index'])]['chunk_id']}:{b['block_id']}",
-                  "doc_id": b["doc_id"], "section_index": b["section_index"], "text": b["text"],
-                  "product_id": pid[b["doc_id"]]}
-                 for b in blocks if not b["excluded"] and (b["doc_id"], b["section_index"]) in self.units]
-        self.bm25 = BM25(kids, analyzer=analyzer)
+    def __init__(self, chunks: list[dict], blocks: list[dict], analyzer: Analyzer | None = None, lane=None):
+        self.units, kids = children(chunks, blocks)
+        self.lane = lane(kids) if lane else BM25(kids, analyzer=analyzer)  # S8.6: a dense lane over the same children
 
     def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
         out, seen = [], set()
-        for s, c in self.bm25.search(query, k=len(self.bm25.chunks)):
+        hits = self.lane.search(query, k=len(self.lane.chunks))
+        self.last_route = getattr(self.lane, "last_route", None)  # _run_ix records the route of every index
+        for s, c in hits:
             key = (c["doc_id"], c["section_index"])
             if key not in seen:
                 seen.add(key)
@@ -390,15 +404,7 @@ def safety(pre: list[dict], base: list[dict], cand: list[dict], qs: list[dict], 
 
 def _run_routed(chunks: list[dict], sets: dict, sw: tuple) -> dict:
     """Benchmark one config on every set; each row also records its route."""
-    ix = BM25(chunks, analyzer=Analyzer(sw))
-    out = {}
-    for s, qs in sets.items():
-        routes = []
-        res = benchmark.run(lambda q: (r := ix.search(q), routes.append(ix.last_route))[0], qs)
-        for row, rt in zip(res["rows"], routes):
-            row["route"] = rt
-        out[s] = res
-    return out
+    return _run_ix(BM25(chunks, analyzer=Analyzer(sw)), sets)
 
 
 def _judge(res: dict, r: dict, cfg: dict, sets: dict, b: str, c: str) -> dict:
@@ -490,6 +496,116 @@ def run_s7() -> dict:
     return res
 
 
+# ------------------------------------------------------------- S8 dense lanes
+S8_RESULTS = ROOT / "eval" / "results" / "S8.json"
+EMBEDDINGS = ROOT / "index" / "embeddings"
+# S8.5: provider groups; parameter counts break ties toward the smaller model (model cards)
+DENSE = {"e5-small": ("local", 118e6), "bge-m3": ("local", 568e6), "qwen3": ("local", 596e6), "gemini": ("api", None)}
+REPS = ("text", "prefix")  # S8.2 (a) chunk text, (b) title + section path + text; a tie keeps "text" (shorter input)
+
+
+def emb_key(kind: str, text: str) -> str:
+    """Store key: the store holds sha256 hashes and vectors only, never text (S8.3)."""
+    return hashlib.sha256(f"{kind}\0{text}".encode("utf-8")).hexdigest()
+
+
+def load_vectors(model: str) -> dict[str, list[float]]:
+    path = EMBEDDINGS / model / "vectors.jsonl"
+    return {r["sha"]: r["v"] for r in map(json.loads, path.read_text("utf-8").splitlines()) if r}
+
+
+def _unit(v: list[float]) -> list[float]:
+    n = math.sqrt(sum(x * x for x in v))
+    return [x / n for x in v]
+
+
+class Dense:
+    """S8.4: cosine over stored vectors. Same product filter as BM25, applied before the top-k cut; ties by chunk_id."""
+
+    def __init__(self, chunks: list[dict], store: dict[str, list[float]], prefix: bool = False,
+                 product_filter: bool = True):
+        self.chunks, self.store = chunks, store
+        self.vecs = [_unit(store[emb_key("document", prefix_text(c, c["text"]) if prefix else c["text"])])
+                     for c in chunks]  # KeyError = text not embedded yet: run embed.py
+        self.analyzer = Analyzer(("product_filter",) if product_filter else ())
+
+    def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
+        q = _unit(self.store[emb_key("query", query)])
+        keep = self.analyzer.route(query) if self.analyzer.router else []
+        self.last_route = {"products": keep, "filtered": bool(keep)}
+        scored = [(sum(x * y for x, y in zip(q, v)), c) for c, v in zip(self.chunks, self.vecs)
+                  if not (keep and c.get("product_id") and c["product_id"] not in keep)]
+        scored.sort(key=lambda sc: (-sc[0], sc[1]["chunk_id"]))
+        return scored[:k]
+
+
+def _run_ix(ix, sets: dict) -> dict:
+    """Benchmark one index on every set; each row also records its route."""
+    out = {}
+    for s, qs in sets.items():
+        routes = []
+        res = benchmark.run(lambda q: (r := ix.search(q), routes.append(ix.last_route))[0], qs)
+        for row, rt in zip(res["rows"], routes):
+            row["route"] = rt
+        out[s] = res
+    return out
+
+
+def _found(row: dict) -> bool:
+    return row.get("evidence_rank") is not None  # evidence within the top 6
+
+
+def run_s8() -> dict:
+    """S8.4-S8.6 on every model whose vectors embed.py has stored."""
+    chunks, sets = load_chunks(), _sets()
+    blocks = benchmark.load_jsonl(benchmark.CHUNKS.with_name("blocks.jsonl"))
+    models = [m for m in DENSE if (EMBEDDINGS / m / "meta.json").exists()]
+    r = {"bm25:S7-adopted": _run_routed(chunks, sets, CONFIGS["S7-adopted"])}
+    res: dict = {"models": {}, "selected": {}, "complementarity": {}, "bv0-052_evidence_rank": {}}
+    stores = {}
+    for m in models:
+        meta = json.loads((EMBEDDINGS / m / "meta.json").read_text("utf-8"))
+        res["models"][m] = {**meta, "group": DENSE[m][0], "params": DENSE[m][1]}
+        stores[m] = load_vectors(m)
+        for rep in REPS:
+            r[f"{m}:{rep}"] = _run_ix(Dense(chunks, stores[m], prefix=rep == "prefix"), sets)
+    bm = r["bm25:S7-adopted"]
+    for n in r:
+        dev = {x["id"]: x for x in r[n]["dev"]["rows"]}
+        res["bv0-052_evidence_rank"][n] = dev["bv0-052"].get("evidence_rank")
+        if n == "bm25:S7-adopted":
+            continue
+        comp = {}
+        for s in sets:
+            b = {x["id"]: _found(x) for x in bm[s]["rows"]}
+            only_dense = [x["id"] for x in r[n][s]["rows"] if _found(x) and not b[x["id"]]]
+            only_bm25 = [x["id"] for x in r[n][s]["rows"] if not _found(x) and b[x["id"]]]
+            comp[s] = ({"dense_only": len(only_dense), "bm25_only": len(only_bm25)} if s == "holdout"  # sealed
+                       else {"dense_only": only_dense, "bm25_only": only_bm25})
+        res["complementarity"][n] = comp
+    for g in ("local", "api"):  # S8.5, fixed before any run: highest dev EvidenceMRR; ties to the smaller model, then "text"
+        cand = [(m, rep) for m in models if DENSE[m][0] == g for rep in REPS]
+        if cand:
+            m, rep = min(cand, key=lambda c: (-r[f"{c[0]}:{c[1]}"]["dev"]["overall"]["EvidenceMRR"],
+                                              DENSE[c[0]][1] or 0, REPS.index(c[1])))
+            res["selected"][g] = f"{m}:{rep}"
+    sel = res["selected"].get("local")
+    if not sel or not res["models"][sel.split(":")[0]].get("children"):  # S8.6 never skipped silently
+        res["parent_child"] = {"tested": False, "reason": f"{sel} has no child vectors: run embed.py --model "
+                               f"{sel.split(':')[0]} --children" if sel else "no local model embedded"}
+    else:
+        m, rep = sel.split(":")
+        lane = lambda kids: Dense(kids, stores[m], prefix=rep == "prefix")  # noqa: E731
+        r["parent_child"] = _run_ix(ParentChild(chunks, blocks, lane=lane), sets)
+        res["parent_child"] = adoption(r[f"{m}:{rep}"], r["parent_child"], "parent_child")
+        res["parent_child"].update(tested=True, base=f"{m}:{rep}")
+    res["configs"] = {n: {"dev": x["dev"], "holdout": seal(x["holdout"])} for n, x in r.items()}
+    for x in res["configs"].values():
+        for row in x["dev"]["rows"]:
+            row.pop("route", None)  # every dense lane routes like BM25; keep the file small
+    return res
+
+
 @functools.lru_cache(maxsize=4)  # ponytail: per-process cache; a re-ingest needs a new process
 def _index(switches: tuple, audience: str) -> BM25:
     return BM25(load_chunks(audience), analyzer=Analyzer(switches))
@@ -529,7 +645,14 @@ def main() -> int:
     ap.add_argument("--s5", metavar="WORKDIR", help="S5 chunking ablation; variant indexes go to WORKDIR")
     ap.add_argument("--s6", action="store_true", help="S6 terms re-test, product filter and prefix ablation")
     ap.add_argument("--s7", action="store_true", help="S7 prefix re-test on top of the adopted config")
+    ap.add_argument("--s8", action="store_true", help="S8 dense lanes from the vectors embed.py stored")
     a = ap.parse_args()
+    if a.s8:
+        res = run_s8()
+        _dump(S8_RESULTS, res)
+        print_table({s: {n: c[s]["overall"] for n, c in res["configs"].items()} for s in ("dev", "holdout")})
+        print(json.dumps({k: res.get(k) for k in ("selected", "parent_child", "bv0-052_evidence_rank")}, indent=1))
+        return 0
     if a.s7:
         res = run_s7()
         _dump(S7_RESULTS, res)

@@ -1140,7 +1140,7 @@ def test_s5_parent_child_units():
     pc = retrieve.ParentChild(chunks, blocks, retrieve.Analyzer())
     hits = pc.search("15A")
     assert len(hits) == 1 and hits[0][1]["text"] == u["text"]  # one unit per section; excluded block not a child
-    assert all(not k["chunk_id"].endswith("b009") for k in pc.bm25.chunks)
+    assert all(not k["chunk_id"].endswith("b009") for k in pc.lane.chunks)
 
 
 def test_s5_section_units_repeated_blocks():
@@ -1159,7 +1159,7 @@ def test_bv1_holdout_sealed_in_results():
     import retrieve
     hold = {q["id"] for q in benchmark.load_jsonl(retrieve.HOLDOUT)}
     assert len(hold) == 50 and len(benchmark.load_jsonl(benchmark.BENCH)) >= 100
-    for name in ("B0.json", "B1.json", "S5.json", "S6.json", "S7.json"):
+    for name in ("B0.json", "B1.json", "S5.json", "S6.json", "S7.json", "S8.json"):
         text = (Path(__file__).parent / "eval" / "results" / name).read_text("utf-8")
         assert not any(f'"{i}"' in text for i in hold), name
     b1 = _json.loads((Path(__file__).parent / "eval" / "results" / "B1.json").read_text("utf-8"))
@@ -1197,6 +1197,8 @@ def test_s6_every_index_build_is_filtered():
     src = (Path(__file__).parent / "retrieve.py").read_text("utf-8")
     assert src.count("load_jsonl(benchmark.CHUNKS)") == 1  # inside load_chunks
     assert "visible(benchmark.load_jsonl(out" in src  # S5 variant indexes
+    emb = (Path(__file__).parent / "embed.py").read_text("utf-8")  # S8.3: the path that sends text to an API
+    assert "retrieve.load_chunks()" in emb and "CHUNKS)" not in emb.replace("CHUNKS.with_name", "")
 
 
 def test_s6_product_filter():
@@ -1284,3 +1286,61 @@ def test_s7_cli_output_and_prompt(capsys):
 def test_s7_cli_never_calls_network():
     src = (Path(__file__).parent / "cli.py").read_text("utf-8") + (Path(__file__).parent / "retrieve.py").read_text("utf-8")
     assert not any(m in src for m in ("urllib", "http.client", "requests", "socket", "anthropic", "google.genai"))
+
+
+# ------------------------------------------------------------- S8 dense lanes
+def _toy_store(chunks, vecs, queries):
+    import retrieve
+    st = {retrieve.emb_key("document", c["text"]): v for c, v in zip(chunks, vecs)}
+    st.update({retrieve.emb_key("query", q): v for q, v in queries.items()})
+    return st
+
+
+def test_s8_dense_cosine_ties_and_filter():
+    import retrieve
+    ch = [_meta_chunk("pji78", 0, "b", "pji78"), _meta_chunk("pji57", 0, "a", "pji57"),
+          _meta_chunk("canopen", 0, "c", doc_type="protocol")]
+    st = _toy_store(ch, [[1.0, 0.0], [0.0, 2.0], [3.0, 0.0]], {"x": [1.0, 0.0], "PJI57 x": [1.0, 0.0]})
+    d = retrieve.Dense(ch, st)
+    # cosine (not dot): pji78 and canopen tie at 1.0, chunk_id breaks the tie; pji57 is orthogonal
+    assert [(round(s, 6), c["doc_id"]) for s, c in d.search("x")] == [(1.0, "canopen"), (1.0, "pji78"), (0.0, "pji57")]
+    # product filter before the cut: the named product survives k=2, the other product is dropped
+    assert [c["doc_id"] for _, c in d.search("PJI57 x", k=2)] == ["canopen", "pji57"]
+    assert d.last_route == {"products": ["pji57"], "filtered": True}
+    with pytest.raises(KeyError):  # an unembedded question fails loudly, never silently scores 0
+        d.search("never embedded")
+
+
+def test_s8_dense_access_control(tmp_path, monkeypatch):
+    import retrieve
+    rows = [_meta_chunk("pji57", 0, "a", "pji57"), _meta_chunk("rebot", 0, "z", doc_type="third_party")]
+    p = tmp_path / "chunks.jsonl"
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(benchmark, "CHUNKS", p)
+    d = retrieve.Dense(retrieve.load_chunks(), _toy_store(rows, [[1.0], [1.0]], {"q": [1.0]}))
+    assert [c["doc_id"] for _, c in d.search("q")] == ["pji57"]
+
+
+def test_s8_embed_cache_skips_stored_texts(tmp_path):
+    import embed
+    path = tmp_path / "vectors.jsonl"
+    embed.append(path, [(embed.key("document", "old"), [0.5, 0.25])])
+    have = embed.load_store(path)
+    assert embed.pending({"document": ["old", "new"], "query": ["old"]}, have) == {"document": ["new"], "query": ["old"]}
+    assert "old" not in path.read_text("utf-8")  # the store keeps hashes and vectors only
+
+
+
+def test_s8_parent_child_dense_lane_reports_route():
+    # S8.6: _run_ix records ix.last_route, so ParentChild must pass on its lane's route
+    import retrieve
+    c = {"chunk_id": "d:v:s001:c000", "doc_id": "d", "version": "v", "section_index": 1, "text": "## H\n\nalpha",
+         "overlap_block_id": None, "overlap_chars": 0, "section_headings": ["H"], "product_id": "pji57",
+         "title": "T", "section_path": ["H"]}
+    blocks = [{"doc_id": "d", "section_index": 1, "block_id": "s001:b000", "text": "alpha", "excluded": None}]
+    kids = retrieve.children([c], blocks)[1]
+    st = _toy_store(kids, [[1.0]] * len(kids), {"PJI57 alpha": [1.0]})
+    pc = retrieve.ParentChild([c], blocks, lane=lambda k: retrieve.Dense(k, st))
+    hits = pc.search("PJI57 alpha")
+    assert [h[1]["chunk_id"] for h in hits] == ["d:v:s001"]
+    assert pc.last_route == {"products": ["pji57"], "filtered": True}

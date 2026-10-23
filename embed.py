@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Compute embedding vectors for the S8 dense lanes (MILESTONES S8). Runs in .venv:
+
+  env -u PYTHONPATH .venv/bin/python embed.py --model bge-m3      # or qwen3, e5-small, gemini
+
+Embeds every visible chunk (retrieve.load_chunks, so access control applies) in two representations
+(text; title + section path + text) and every dev / holdout question. Vectors go to
+index/embeddings/<model>/vectors.jsonl keyed by sha256(kind + text); the store never holds text.
+Prints counts only (holdout question text must never reach the terminal or index/).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import retrieve  # noqa: E402
+from retrieve import benchmark  # noqa: E402
+
+OUT = ROOT / "index" / "embeddings"
+GB = 1024 ** 3
+# S8.1: precision fixed per model; max_seq_length covers the 3000-char hard limit plus the prefix.
+LOCAL = {
+    "bge-m3": {"id": "BAAI/bge-m3", "dtype": "bfloat16", "max_seq_length": 4096, "need_gb": 1.8,
+               "prompts": {}},
+    "qwen3": {"id": "Qwen/Qwen3-Embedding-0.6B", "dtype": "bfloat16", "max_seq_length": 4096, "need_gb": 1.8,
+              "prompts": None},  # None: use the model's own sentence-transformers prompts
+    "e5-small": {"id": "intfloat/multilingual-e5-small", "dtype": "float32", "max_seq_length": 512, "need_gb": 0.8,
+                 "prompts": {"query": "query: ", "document": "passage: "}},  # e5 model card prefixes
+}
+GEMINI = {"id": "gemini-embedding-2", "query": "task: search result | query: ", "document": "title: none | text: ",
+          "batch": 50}  # task format from the Gemini embeddings guide (task_type is not supported by this model)
+
+
+key = retrieve.emb_key
+
+
+def inputs(with_children: bool = False) -> dict[str, list[str]]:
+    """kind -> texts. doc texts are the two S8.2 representations (of chunks, and with --children of the
+    S8.6 parent/child children too); query texts are dev + holdout questions."""
+    chunks = retrieve.load_chunks()
+    units = list(chunks)
+    if with_children:
+        units += retrieve.children(chunks, benchmark.load_jsonl(benchmark.CHUNKS.with_name("blocks.jsonl")))[1]
+    docs = [c["text"] for c in units] + [retrieve.prefix_text(c, c["text"]) for c in units]
+    return {"document": sorted(set(docs)), "query": sorted(set(queries()))}
+
+
+def queries() -> list[str]:
+    return [q["question"] for q in benchmark.load_jsonl(benchmark.BENCH) + benchmark.load_jsonl(retrieve.HOLDOUT)]
+
+
+def pending(want: dict[str, list[str]], have: dict) -> dict[str, list[str]]:
+    """S8.3 cache: only texts whose hash is not stored yet."""
+    return {kind: [t for t in texts if key(kind, t) not in have] for kind, texts in want.items()}
+
+
+def load_store(path: Path) -> dict[str, list[float]]:
+    if not path.exists():
+        return {}
+    return {r["sha"]: r["v"] for r in map(json.loads, path.read_text("utf-8").splitlines()) if r}
+
+
+def append(path: Path, rows: list[tuple[str, list[float]]]) -> None:
+    with path.open("a", encoding="utf-8", newline="\n") as f:
+        for sha, v in rows:
+            f.write(json.dumps({"sha": sha, "v": [round(float(x), 7) for x in v]}) + "\n")
+
+
+def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> None:
+    import psutil
+    import torch
+    from huggingface_hub import model_info
+    from sentence_transformers import SentenceTransformer
+    cfg = LOCAL[name]
+    avail = psutil.virtual_memory().available / GB
+    if avail < cfg["need_gb"]:
+        raise SystemExit(f"refusing to load {cfg['id']}: {avail:.1f} GB available, needs {cfg['need_gb']} GB "
+                         "(close other programs; S8.1 never swaps)")
+    info = model_info(cfg["id"])
+    model = SentenceTransformer(cfg["id"], device="cpu", revision=info.sha,
+                                model_kwargs={"torch_dtype": getattr(torch, cfg["dtype"])})
+    model.max_seq_length = cfg["max_seq_length"]
+    if cfg["prompts"] is not None:
+        model.prompts = dict(cfg["prompts"])
+    meta.update({"model_id": cfg["id"], "revision": info.sha, "license": (info.card_data or {}).get("license"),
+                 "dtype": cfg["dtype"], "max_seq_length": cfg["max_seq_length"],
+                 "prompt_names": sorted(model.prompts), "dim": model.get_embedding_dimension()})
+    print("prompts in use:", sorted(model.prompts))
+    # S8.2: chunks (per representation) and questions longer than max_seq_length, counted over the full set
+    chunks, tok, n = retrieve.load_chunks(), model.tokenizer, cfg["max_seq_length"]
+    over = lambda kind, ts: sum(len(tok(model.prompts.get(kind, "") + t)["input_ids"]) > n for t in ts)  # noqa: E731
+    meta["truncated"] = {"text": over("document", [c["text"] for c in chunks]),
+                         "prefix": over("document", [retrieve.prefix_text(c, c["text"]) for c in chunks]),
+                         "query": over("query", queries())}
+    for kind, texts in todo.items():
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))  # similar lengths per batch
+        for start in range(0, len(order), 8):
+            idx = order[start:start + 8]
+            batch = [texts[i] for i in idx]
+            enc = model.encode_query if kind == "query" else model.encode_document
+            vecs = enc(batch, batch_size=1 if len(batch[-1]) > 1500 else 8, normalize_embeddings=True,
+                       show_progress_bar=False)
+            append(path, [(key(kind, t), v) for t, v in zip(batch, vecs)])
+            print(f"{kind}: {min(start + 8, len(order))}/{len(order)}", flush=True)
+
+
+def api_key() -> str:
+    for line in (ROOT / ".env").read_text("utf-8").splitlines():
+        if line.startswith("GEMINI_API_KEY="):
+            return line.split("=", 1)[1].strip()
+    raise SystemExit("GEMINI_API_KEY missing in .env")
+
+
+GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI['id']}"
+
+
+def _gemini(k: str, method: str, body: dict | None = None) -> dict:
+    """One Gemini API call with retries. Never prints the request (key in a header, text in the body)."""
+    req = urllib.request.Request(GEMINI_URL + method, data=None if body is None else json.dumps(body).encode("utf-8"),
+                                 headers={"x-goog-api-key": k, "Content-Type": "application/json"})
+    for attempt in range(5):
+        try:
+            return json.load(urllib.request.urlopen(req, timeout=120))
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+            code = getattr(e, "code", None)  # None: network error or timeout, retried like 429/5xx
+            if code in (None, 429, 500, 503) and attempt < 4:
+                time.sleep(10 * (attempt + 1))
+                continue
+            raise SystemExit(f"Gemini API {'HTTP ' + str(code) if code else type(e).__name__}") from None
+    raise AssertionError("unreachable")
+
+
+def gemini_truncated(k: str) -> tuple[int, dict]:
+    """S8.2 for the API lane (operator 2026-10-23: measure once): the model's input limit from the API and the
+    count of texts over it, per representation, with the same task prefix that was embedded."""
+    limit = _gemini(k, "")["inputTokenLimit"]
+    count = lambda kind, ts: sum(  # noqa: E731
+        _gemini(k, ":countTokens", {"contents": [{"parts": [{"text": GEMINI[kind] + t}]}]})["totalTokens"] > limit
+        for t in ts)
+    chunks = retrieve.load_chunks()
+    return limit, {"text": count("document", [c["text"] for c in chunks]),
+                   "prefix": count("document", [retrieve.prefix_text(c, c["text"]) for c in chunks]),
+                   "query": count("query", queries())}
+
+
+def run_gemini(todo: dict[str, list[str]], path: Path, meta: dict) -> None:
+    k = api_key()
+    meta.update({"model_id": GEMINI["id"], "license": "Gemini API terms (paid tier, approved 2026-10-21)",
+                 "dim": 3072, "prompt_names": ["document", "query"]})
+    if not isinstance(meta.get("truncated"), dict):
+        meta["input_token_limit"], meta["truncated"] = gemini_truncated(k)
+    for kind, texts in todo.items():
+        for start in range(0, len(texts), GEMINI["batch"]):
+            batch = texts[start:start + GEMINI["batch"]]
+            out = _gemini(k, ":batchEmbedContents", {"requests": [
+                {"model": f"models/{GEMINI['id']}", "content": {"parts": [{"text": GEMINI[kind] + t}]}} for t in batch]})
+            append(path, [(key(kind, t), e["values"]) for t, e in zip(batch, out["embeddings"])])
+            print(f"{kind}: {min(start + len(batch), len(texts))}/{len(texts)}", flush=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--model", required=True, choices=[*LOCAL, "gemini"])
+    ap.add_argument("--children", action="store_true", help="also embed the S8.6 parent/child children")
+    a = ap.parse_args()
+    d = OUT / a.model
+    d.mkdir(parents=True, exist_ok=True)
+    path, meta_path = d / "vectors.jsonl", d / "meta.json"
+    have = load_store(path)
+    todo = pending(inputs(a.children), have)
+    print("to embed:", {k: len(v) for k, v in todo.items()}, "cached:", len(have))
+    meta = json.loads(meta_path.read_text("utf-8")) if meta_path.exists() else {}
+    if any(todo.values()) or not isinstance(meta.get("truncated"), dict):  # S8.2: truncation counted for every model
+        run_local(a.model, todo, path, meta) if a.model in LOCAL else run_gemini(todo, path, meta)
+    meta["children"] = meta.get("children", False) or a.children
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
+    print("stored:", len(load_store(path)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
