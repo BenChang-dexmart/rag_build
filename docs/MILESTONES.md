@@ -413,6 +413,22 @@ Decision (2026-10-23 / 2026-10-24, operator, after the S8 reviews; `reviews/2026
 8. Gemini truncation (item 2) measured once with the API's `inputTokenLimit` and `:countTokens` (operator 2026-10-23: 「實際量一次」). The measurement sent the chunk text (both representations) and all 152 benchmark questions, holdout included, to the Gemini API once more; the same texts had already been sent when the vectors were embedded, so no new kind of data left. Result: limit 8192 tokens, 0 truncated for text, prefix and questions. Ratified by the operator 2026-10-24.
 9. Selected for stage 9 by the S8.5 rule: local `qwen3:prefix`, API `gemini:prefix` (reference only, see Planned order 2026-10-23). Parent/child with the dense lane not adopted (dev EvidenceMRR −0.0046).
 
+## S9 — Stage 9: fusion (RRF) of lexical and dense lanes (spec 2026-10-24)
+
+Inputs decided by the operator 2026-10-23 (Planned order): candidate local models, Gemini as reference only, precision by measurement, the local selection rule. Spec details below are claude_2's (delegated, MILESTONES since S6). Goal: combine the BM25 lane (`S7-adopted`) with one local dense lane by Reciprocal Rank Fusion, pick the local model by the fixed rule, and decide with the usual adoption rule whether fusion enters the answer path.
+
+1. New local models in `embed.py`, as in S8 (revision pinned, licence from the card, `max_seq_length` 4096, truncation counted, prompts recorded, both representations): `microsoft/harrier-oss-v1-0.6b` (MIT; query prompt = the card's `web_search_query` instruction, no document prompt) and `ibm-granite/granite-embedding-311m-multilingual-r2` (Apache-2.0; no prompts, as its card sets).
+2. Precision (measured 2026-10-24 on 8 prefix chunks, length quantiles 10–100 %, before item 1 ran): harrier fp32 encode 43.8 s / peak 3.85 GB vs bf16 130.6 s / 1.61 GB; granite fp32 11.9 s / 2.31 GB vs bf16 44.7 s / 1.33 GB; cosine fp32 vs bf16 ≥ 0.998. Rule: fp32 when it fits the `embed.py` memory threshold and is faster, so both run in fp32. S8 models keep their stored bf16 vectors.
+3. Fusion: each lane ranks after access control and the product filter (as in S6 / S8); RRF score = Σ 1 / (60 + rank) over the two lanes, each lane cut at its top 50, equal weights, ties by `chunk_id`, top 6 scored. k, depth and weights are fixed, not tuned on the benchmark.
+4. Configs scored on dev and holdout with the S8 metrics: BM25 alone; each local model × prefix alone; BM25 + each local model × prefix fused (qwen3, bge-m3, harrier, granite); BM25 + `gemini:prefix` fused as a reference only (stored vectors, nothing sent, never selected).
+5. Local selection (operator 2026-10-23): highest fused dev EvidenceMRR; every fused config whose paired bootstrap 95 % interval of the per-question EvidenceRR difference against it includes 0 is tied (10 000 resamples, seed 0, dev answerable questions); the smallest model of the tied group wins, then the faster query encoding (item 7). Holdout reported only.
+6. Adoption: the selected fused config vs `S7-adopted` with the S5 rule plus the S6 checks (a)–(c), as in S6 / S7. If adopted, `retrieve.DEFAULT` becomes the fused lane and `retrieve.retrieve()` / the CLI use it (the model is loaded locally; no network); the trace shows each lane's rank and the RRF score per hit.
+7. Speed, per local model in fp32 on this machine: load time and median time to embed one benchmark question. Reported; used only as the item 5 tie-break.
+8. Results `eval/results/S9.json` (holdout aggregates only), byte-identical across runs; `python3 retrieve.py --s9`. Per-question changes vs `S7-adopted` on dev; complementarity as in S8.
+9. Tests: RRF on toy rankings (order, tie by chunk_id, a chunk found by one lane only); product filter and access control after fusion; bootstrap tie group on toy numbers; S9.json sealing; S8 result unchanged by the new models.
+
+Out of scope for S9: tuning k / depth / weights, three or more lanes, rerank (13), B3 / B2, Gate (14), vector DB, sparse bge-m3 output, sending data to any external API.
+
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).
