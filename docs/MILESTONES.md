@@ -413,7 +413,7 @@ Decision (2026-10-23 / 2026-10-24, operator, after the S8 reviews; `reviews/2026
 8. Gemini truncation (item 2) measured once with the API's `inputTokenLimit` and `:countTokens` (operator 2026-10-23: 「實際量一次」). The measurement sent the chunk text (both representations) and all 152 benchmark questions, holdout included, to the Gemini API once more; the same texts had already been sent when the vectors were embedded, so no new kind of data left. Result: limit 8192 tokens, 0 truncated for text, prefix and questions. Ratified by the operator 2026-10-24.
 9. Selected for stage 9 by the S8.5 rule: local `qwen3:prefix`, API `gemini:prefix` (reference only, see Planned order 2026-10-23). Parent/child with the dense lane not adopted (dev EvidenceMRR −0.0046).
 
-## S9 — Stage 9: fusion (RRF) of lexical and dense lanes (spec 2026-10-24)
+## S9 — Stage 9: fusion (RRF) of lexical and dense lanes (PASSED 2026-10-24; rag-reviewer round 3 有條件通過, triage fixes applied; operator 「好，S9 PASSED」)
 
 Inputs decided by the operator 2026-10-23 (Planned order): candidate local models, Gemini as reference only, precision by measurement, the local selection rule. Spec details below are claude_2's (delegated, MILESTONES since S6). Goal: combine the BM25 lane (`S7-adopted`) with one local dense lane by Reciprocal Rank Fusion, pick the local model by the fixed rule, and decide with the usual adoption rule whether fusion enters the answer path.
 
