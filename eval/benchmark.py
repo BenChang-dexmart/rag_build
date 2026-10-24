@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -173,7 +174,9 @@ def bv2_problems(qs: list[dict], chunks: list[dict]) -> list[str]:
                 if form in q["question"] or not any(form in text.get((r["doc_id"], r["section_index"]), "")
                                                     for r in q["relevant"]):
                     out.append(f"{q['id']}: doc_form {form!r} in the question or not in its evidence section")
-        missing = [x for x in q["entities"]["identifiers"] if x.lower() not in q["question"].lower()]
+        # whole token only: "6" inside "0x60A8" does not count (BV2 round 2); CJK and "-" act as boundaries
+        missing = [x for x in q["entities"]["identifiers"]
+                   if not re.search(rf"(?<![0-9a-z_]){re.escape(x.lower())}(?![0-9a-z_])", q["question"].lower())]
         if missing:
             out.append(f"{q['id']}: identifiers not written in the question: {missing}")
         bad = {"mit", "sdo", "pdo", "canopen", "nmt", "can", "uart", "ethercat"} & {x.lower() for x in q["entities"]["identifiers"]}

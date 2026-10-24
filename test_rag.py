@@ -403,6 +403,9 @@ def test_bv2_files_validate_against_current_index():
         assert benchmark.validate(qs, chunks, full_set=full) == [] and benchmark.bv2_problems(qs, chunks) == [], path.name
     dev = benchmark.load_jsonl(benchmark.BENCH_V2) + benchmark.load_jsonl(benchmark.BENCH)
     assert benchmark.overlap(benchmark.load_jsonl(benchmark.HOLDOUT_V2), dev) == []  # item 6, on the real files
+    tags = [n for path in (benchmark.BENCH_V2, benchmark.HOLDOUT_V2) for q in benchmark.load_jsonl(path)
+            for n in q["notes"].split() if n.startswith("errata:")]
+    assert len(tags) == len(set(tags)), "item 5: each erratum used once across dev and holdout"
 
 
 def _fake_chunk(doc, sec, n=0, text="x"):
@@ -1481,9 +1484,13 @@ def test_bv2_problems_and_sealed_validate_output(tmp_path, capsys, monkeypatch):
     qs = [_bq("bv2-001", "SDO 回應 0x581", doc="canopen", sec=3, notes="role:customer doc_form:0706h",
               question="706h 是什麼？", ids=("706h",)),
           _bq("bv2-002", "短", doc="canopen", sec=3, ids=("mit",)),
-          _bq("bv0-009", "短", doc="canopen", sec=3)]                     # v1 question: BV2 rules do not apply
+          _bq("bv0-009", "短", doc="canopen", sec=3),                     # v1 question: BV2 rules do not apply
+          _bq("bv2-003", "SDO 回應 0x581", doc="canopen", sec=3, question="0x60A8 的單位？", ids=("6", "A8", "x6")),
+          _bq("bv2-004", "SDO 回應 0x581", doc="canopen", sec=3, question="0x60A8的單位？", ids=("0x60A8",))]
     probs = benchmark.bv2_problems(qs, chunks)
-    assert [p.split(":")[0] for p in probs] == ["bv2-002", "bv2-002", "bv2-002"]  # length, identifier not in question, protocol name
+    # length, identifier not in question, protocol name; then identifiers that only occur inside a longer token
+    assert [p.split(":")[0] for p in probs] == ["bv2-002", "bv2-002", "bv2-002", "bv2-003"]
+    assert "['6', 'A8', 'x6']" in probs[-1]
     assert benchmark.sealed(Path("eval/holdout_v2.jsonl")) and not benchmark.sealed(Path("eval/benchmark_v2_dev.jsonl"))
     secret = "絕不外洩的保留題文字"
     f = tmp_path / "holdout_toy.jsonl"
