@@ -1805,10 +1805,10 @@ def decide(cand: str, f: dict, t: dict) -> tuple[str, list[str]]:
     if not f["n_hits"]:
         return "ABSTAIN", [NO_HITS]
     key, tk = GATE_SIGNAL[cand]
-    if f[key] < t[tk]:
+    if t[tk] is not None and f[key] is not None and f[key] < t[tk]:
         return "ABSTAIN", [LOW_LEXICAL_EVIDENCE if cand == "C" else LOW_SCORE]
     if cand == "A":
-        if f["margin"] < t["t_m"]:
+        if t["t_m"] is not None and f["margin"] < t["t_m"]:
             return "CLARIFY", [MARGIN]
     elif _multi(f):
         return "CLARIFY", [NO_PRODUCT_MULTI_PRODUCT]
@@ -1816,9 +1816,9 @@ def decide(cand: str, f: dict, t: dict) -> tuple[str, list[str]]:
 
 
 def grid(values) -> list[float]:
-    """Gate.3: 'off' (never fires: 0.0, or one below the smallest value when a score can be negative) + midpoints of the sorted distinct values."""
+    """Gate.3: 'off' (None: the test never fires, also for negative scores such as logits) + midpoints of the sorted distinct values."""
     v = sorted(set(values))
-    return [0.0 if not v or v[0] >= 0 else v[0] - 1.0] + [(a + b) / 2 for a, b in zip(v, v[1:])]
+    return [None] + [(a + b) / 2 for a, b in zip(v, v[1:])]
 
 
 def gate_split(rows: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -1845,7 +1845,7 @@ def _sweep(cand: str, rows: list[dict], floor: float | None = None):
     total = {g: sum(r["group"] == g for r in rows) for g in GATE_GROUPS}
     ms = grid([r["f"]["margin"] for r in live]) if cand == "A" else [None]
     for ta in grid([r["f"][key] for r in live]):
-        keep = [r for r in live if r["f"][key] >= ta]
+        keep = [r for r in live if ta is None or r["f"][key] is None or r["f"][key] >= ta]
         if cand == "A":
             marg = {g: sorted(r["f"]["margin"] for r in keep if r["group"] == g) for g in GATE_GROUPS}
             alive = {g: len(v) for g, v in marg.items()}
@@ -1853,7 +1853,7 @@ def _sweep(cand: str, rows: list[dict], floor: float | None = None):
             alive = {g: sum(r["group"] == g for r in keep) for g in GATE_GROUPS}
             flag = {g: sum(_multi(r["f"]) for r in keep if r["group"] == g) for g in GATE_GROUPS}
         for tm in ms:
-            cl = {g: bisect.bisect_left(marg[g], tm) if cand == "A" else flag[g] for g in GATE_GROUPS}
+            cl = {g: (0 if tm is None else bisect.bisect_left(marg[g], tm)) if cand == "A" else flag[g] for g in GATE_GROUPS}
             yield ({tk: ta} | ({"t_m": tm} if cand == "A" else {}),
                    {g: (alive[g] - cl[g], cl[g], total[g] - alive[g]) for g in GATE_GROUPS})
         if floor is not None and alive["PASS"] < floor * total["PASS"] - 1e-9:
@@ -1880,7 +1880,7 @@ def fit(cand: str, rows: list[dict], floor: float) -> dict:
         pk = cnt["PASS"][0]
         if pk < floor * npass - 1e-9:
             continue
-        k = (cnt["CLARIFY"][1] * (na or 1) + cnt["ABSTAIN"][2] * (nc or 1), pk, *(-v for v in t.values()))  # integer objective
+        k = (cnt["CLARIFY"][1] * (na or 1) + cnt["ABSTAIN"][2] * (nc or 1), pk, *(math.inf if v is None else -v for v in t.values()))  # integer objective; off (None) counts as the lowest
         if best is None or k > best[0]:
             best = (k, t, cnt)
     t, cnt = best[1:] if best else first
@@ -2119,7 +2119,8 @@ def run_gate(refit: bool = False) -> tuple[dict, dict]:
         _dump(GATE_FIT, gf)
     else:
         gf = json.loads(GATE_FIT.read_text("utf-8"))
-        stale = [k for k in ("corpus", "path") if gf[k] != ctx[k]] + (["dev file"] if gf["benchmarks"]["dev"] != ctx["benchmarks"]["dev"] else [])
+        stale = ([k for k in ("corpus", "path") if gf[k] != ctx[k]] + (["dev file"] if gf["benchmarks"]["dev"] != ctx["benchmarks"]["dev"] else [])
+                 + (["D model / N"] if {k: v for k, v in (gf.get("d") or {}).items() if k != "run"} != {k: v for k, v in (ctx.get("d") or {}).items() if k != "run"} else []))
         if stale:
             raise SystemExit(f"Gate_fit.json was fitted on another {', '.join(stale)}: refit explicitly with python3 retrieve.py --gate --refit")
     res = gate_report(gf, rows, ctx, hashlib.sha256(GATE_FIT.read_bytes()).hexdigest())
@@ -2250,6 +2251,133 @@ def print_table(ablation: dict) -> None:
             print(f"{n:<24}" + "".join(f"{r[k]:>18.3f}" if r[k] is not None else f"{'-':>18}" for k in SUMMARY))
 
 
+# ------------------------------------------------------------- Benchmark-4
+BENCH4_RESULTS = ROOT / "eval" / "results" / "Bench4.json"
+BENCH4_METRICS = ("EvidenceMRR", "MRR", "Hit@1", "EvidenceHit@1", "EvidenceHit@6", "Contamination@6", "n_answerable_scored")
+BENCH4_MIN_N = 8  # Benchmark-4.5: a category with fewer questions is listed, not reported
+BENCH4_SMALL = "n < 8, not reported"
+BENCH4_BASE = ("granite",)  # the base path bm25+granite (B2-adopted switches); path_lane puts BM25 first
+BENCH4_F_HIT = "EvidenceHit@6 of the chosen path below the base by more than one question's share"
+BENCH4_F_INTERVAL = "paired bootstrap 95 % interval of the EvidenceMRR difference (chosen - base) wholly below 0"
+
+
+class Bench4Missing(Exception):
+    """A path whose v3 query vectors or rerank scores are not stored: reported as not run, never an error."""
+
+
+def bench4_lane(spec: dict, chunks: list[dict], qs: list[dict]):
+    """The path of `spec` from stored vectors / stored scores only (no encoder, no model)."""
+    for m in spec["lanes"]:
+        try:  # ponytail: the stores are loaded again by path_lane; fine for a one-off run
+            have = load_scores(m, chunks) if m in LANE_MODEL else load_vectors(m)
+        except FileNotFoundError:
+            raise Bench4Missing(f"missing v3 vectors for {m}") from None
+        if any(emb_key("query", q["question"]) not in have for q in qs):
+            raise Bench4Missing(f"missing v3 vectors for {m}")
+    lane = path_lane(chunks, tuple(spec["lanes"]))
+    if spec.get("rerank"):
+        import embed
+        model, mode, n = spec["rerank"]
+        lane = Reranked(lane, stored_scorer(embed.load_rr(model, chunks)), mode, n)
+    return lane
+
+
+def bench4_specs(d2: dict, rr: dict) -> tuple[dict, dict, str]:
+    """Benchmark-4.5: the paths to score, from the Dense2.json and Rerank.json verdicts; the chosen path's name.
+    The Dense-2 selection is scored when it differs from the base (switched or not); the Rerank selection on the base
+    lanes, and also on the Dense-2 selection's lanes when Dense-2 switched."""
+    sel, base = d2["selection"]["selected"], f"{B2A}+granite"
+    switched = bool(d2["verdict"]["adopt"]) and sel != base
+    d2lanes = tuple(d2["selection"]["lanes"][1:])  # BM25 first, then the dense lanes
+    specs: dict = {"bm25+granite": {"lanes": BENCH4_BASE, "role": "base"}}
+    info: dict = {"dense2": {"selected": sel, "switched": switched, "same_as_base": sel == base}, "rerank": {}, "notes": []}
+    if sel == base:
+        info["dense2"]["note"] = "the Dense-2 selection equals the base: not scored twice"
+    else:
+        specs[f"dense2:{sel}"] = {"lanes": d2lanes, "role": "dense2_selection"}
+    chosen = f"dense2:{sel}" if switched else "bm25+granite"
+    v = rr["verdict"]
+    if v.get("result") == "pending":
+        raise SystemExit(f"Bench4: Rerank verdict is pending: {v.get('reason')}")
+    info["rerank"] = {"result": v["result"], "adopt": bool(v["adopt"]), "config": v.get("config")}
+    if v["adopt"]:
+        model, mode, n = v["config"]
+        c = f"{model}:{mode}-{n}"
+        specs[f"bm25+granite+{c}"] = {"lanes": BENCH4_BASE, "rerank": [model, mode, n], "role": "rerank_selection"}
+        chosen = f"bm25+granite+{c}"
+        if switched:
+            chosen = f"{sel}+{c}"
+            specs[chosen] = {"lanes": d2lanes, "rerank": [model, mode, n], "role": "rerank_selection"}
+    if list(rr.get("lanes", [])) != list(d2lanes if switched else BENCH4_BASE):
+        info["notes"].append("Rerank.json was scored on other base lanes than the ones this run reads from Dense2.json")
+    specs["bm25+bge-m3"] = {"lanes": ("bge-m3",), "role": "record_only"}
+    return specs, info, chosen
+
+
+def bench4_summary(res: dict) -> dict:
+    """Aggregates of one path through `seal`: overall metrics and per category; a category under 8 questions is listed only."""
+    s, n = seal(res), collections.Counter(r["category"] for r in res["rows"])
+    pick = lambda a: {k: a[k] for k in BENCH4_METRICS}  # noqa: E731
+    return {"overall": pick(s["overall"]),
+            "by_category": {c: ({"n": n[c], **pick(a)} if n[c] >= BENCH4_MIN_N else BENCH4_SMALL) for c, a in s["by_category"].items()}}
+
+
+def bench4_vs_base(base_rows: list[dict], rows: list[dict]) -> dict:
+    """Benchmark-4.5: chosen - base. Findings: EvidenceHit@6 lower by more than one question (a question's share is 1 / n,
+    the same n on both sides), or the paired bootstrap interval (10 000, seed 0) wholly below 0."""
+    rb, rc = _rr(base_rows), _rr(rows)
+    hit6 = lambda rs: sum(r["evidence_hit"][6] for r in rs if r.get("evidence_rr") is not None)  # noqa: E731
+    iv, drop = (paired_interval(rc, rb) if rb else None), hit6(base_rows) - hit6(rows)
+    return {"EvidenceMRR_diff": round(sum(rc[q] - rb[q] for q in rb) / len(rb), 4) if rb else None, "interval": iv,
+            "EvidenceHit@6_questions_vs_base": -drop,
+            "findings": ([BENCH4_F_HIT] if drop > 1 else []) + ([BENCH4_F_INTERVAL] if iv and iv[1] < 0 else [])}
+
+
+def gate_fit_commit() -> str | None:
+    """The commit that last touched Gate_fit.json (Benchmark-4.5: quoted next to the scores), None if there is none."""
+    import subprocess
+    if not GATE_FIT.exists():
+        return None
+    p = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%H", "--", str(GATE_FIT)], capture_output=True, text=True)
+    return p.stdout.strip() or None if p.returncode == 0 else None
+
+
+def run_bench4(build=bench4_lane) -> dict:
+    """Benchmark-4.5: holdout_v3 scored once on the base, the Dense-2 selection, the Rerank selection and bm25+bge-m3,
+    from stored vectors / scores. Aggregates only (seal): no rows, no ids, no per-question decisions."""
+    for p in (benchmark.HOLDOUT_V3, DENSE2_RESULTS, RERANK_RESULTS):
+        if not p.exists():
+            raise SystemExit(f"Bench4: {p.name} is missing")
+    d2, rr = (json.loads(p.read_text("utf-8")) for p in (DENSE2_RESULTS, RERANK_RESULTS))
+    specs, info, chosen = bench4_specs(d2, rr)
+    chunks, qs = load_chunks(), benchmark.load_jsonl(benchmark.HOLDOUT_V3)
+    out: dict = {"stage": "Benchmark-4", "holdout": "holdout_v3", "n_questions": len(qs), "chosen": chosen,
+                 "bootstrap": {"resamples": 10000, "seed": 0, "statistic": "EvidenceMRR, chosen - base"},
+                 "gate_fit_commit": gate_fit_commit(), **info, "paths": {}, "findings": []}
+    rows = {}
+    for name, spec in specs.items():
+        entry = {"role": spec["role"], "lanes": ["bm25", *spec["lanes"]], "rerank": spec.get("rerank")}
+        try:
+            res = benchmark.run(build(spec, chunks, qs).search, qs)
+        except Bench4Missing as e:
+            out["paths"][name] = entry | {"run": f"not run: {e}"}
+            continue
+        except NotScored:
+            out["paths"][name] = entry | {"run": f"not run: missing v3 rerank scores for {spec['rerank'][0]}"}
+            continue
+        rows[name] = res["rows"]
+        out["paths"][name] = entry | {"run": "run"} | bench4_summary(res)
+    for name, spec in specs.items():
+        if spec["role"] in ("base", "record_only") or name not in rows:
+            continue
+        if "bm25+granite" not in rows:
+            out["paths"][name]["vs_base"] = "base not run"
+            continue
+        out["paths"][name]["vs_base"] = v = bench4_vs_base(rows["bm25+granite"], rows[name])
+        out["findings"] += [f"{name}: {f}" for f in v["findings"]]
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bench", action="store_true", help="score the benchmark; write eval/results/B0.json and B1.json")
@@ -2264,8 +2392,15 @@ def main() -> int:
     ap.add_argument("--dense2", action="store_true", help="Dense-2: more local lanes and three-lane fusion on the v2 sets")
     ap.add_argument("--rerank", action="store_true", help="Rerank: cross-encoder configs from stored scores on the v2 sets")
     ap.add_argument("--gate", action="store_true", help="Gate: fit on dev (unless Gate_fit.json exists), then the holdout aggregates -> Gate.json")
+    ap.add_argument("--bench4", action="store_true", help="Benchmark-4: holdout_v3 scored once on the chosen paths -> Bench4.json (aggregates only)")
     ap.add_argument("--refit", action="store_true", help="Gate: refit Gate_fit.json explicitly (implies --gate)")
     a = ap.parse_args()
+    if a.bench4:
+        res = run_bench4()
+        _dump(BENCH4_RESULTS, res)
+        print(json.dumps({"chosen": res["chosen"], "findings": res["findings"], "paths": {n: p.get("overall", p["run"]) for n, p in res["paths"].items()}},
+                         ensure_ascii=False, indent=1))
+        return 0
     if a.gate or a.refit:
         gf, res = run_gate(a.refit)
         kn = lambda g: {x: f"{v['k']}/{v['n']}" for x, v in g.items()}  # noqa: E731

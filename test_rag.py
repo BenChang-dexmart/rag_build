@@ -2390,8 +2390,10 @@ def test_gate_names_product_bare_number_protocol_unregistered_family_alias():
 def test_gate_grid_has_the_off_value_and_midpoints():
     import retrieve as r
     g = r.grid([3.0, 1.0, 1.0, 2.0])
-    assert g == [0.0, 1.5, 2.5] and 0.0 in r.grid([])
-    assert r.grid([-3.0, -1.0, 2.0]) == [-4.0, -2.0, 0.5]  # a score that can be negative: off is below every value
+    assert g == [None, 1.5, 2.5] and r.grid([]) == [None]
+    assert r.grid([-3.0, -1.0, 2.0]) == [None, -2.0, 0.5]  # logits: off (None) never fires
+    f = {"n_hits": 1, "s1": -50.0, "margin": -1.0, "lex": 0.0, "ce": -50.0, "names": True, "products": []}
+    assert r.decide("D", f, {"t_ce": None}) == ("PASS", [r.OK]) and r.decide("A", f, {"t_a": None, "t_m": None})[0] == "PASS"
 
 
 def test_gate_fit_constrained_differs_from_mean_of_three_and_ties():
@@ -2417,7 +2419,7 @@ def test_gate_fit_constrained_differs_from_mean_of_three_and_ties():
     assert a["counts"]["ABSTAIN"][2] == 1 and a["counts"]["CLARIFY"][1] == 1 and a["counts"]["PASS"][0] == 10
     # no point meets the floor: all thresholds off, feasible False
     bad = r.fit("B", [_gr("PASS", names=False, products=["a", "b"])] * 3, 0.90)
-    assert not bad["feasible"] and bad["thresholds"] == {"t_a": 0.0}
+    assert not bad["feasible"] and bad["thresholds"] == {"t_a": None}
 
 
 def test_gate_sweep_equals_decide_on_random_toy_rows():
@@ -2785,3 +2787,145 @@ def test_gate_results_files_are_counts_only_and_agree():
     assert '"rows"' not in (HERE / "eval/results/Gate.json").read_text("utf-8")
     for blk in res["sets"].values():
         assert set(blk) == {"n", "router_miss", "always_pass", "candidates"}
+
+
+# ------------------------------------------------------------------- Benchmark-4 scoring (toy data only; no real holdout is read)
+def _b4_q(i, cat="exact_spec", ans="answerable"):
+    rel = [{"doc_id": "d", "section_index": 1, "evidence": "alpha"}] if ans == "answerable" else []
+    return {"id": f"toy-{i:03d}", "question": f"toy question {i}", "category": cat, "answerability": ans,
+            "entities": {"products": []}, "relevant": rel, "forbidden_products": [], "forbidden_doc_ids": []}
+
+
+def _b4_env(tmp_path, monkeypatch, d2_adopt=True, rr_adopt=True):
+    """A toy holdout (9 answerable exact_spec + 3 ambiguous), toy Dense2 / Rerank verdicts and toy chunks, all patched in."""
+    import retrieve as r
+    qs = [_b4_q(i) for i in range(9)] + [_b4_q(9 + i, "ambiguous", "ambiguous") for i in range(3)]
+    ho = tmp_path / "holdout_toy.jsonl"
+    ho.write_text("".join(json.dumps(q) + "\n" for q in qs), encoding="utf-8")
+    d2, rr = tmp_path / "Dense2.json", tmp_path / "Rerank.json"
+    d2.write_text(json.dumps({"selection": {"selected": "bm25(B2-adopted)+granite+x", "lanes": ["bm25", "granite", "x"]},
+                              "verdict": {"adopt": d2_adopt}}), encoding="utf-8")
+    cfg = ["gte-rr", "rr", 20]
+    rr.write_text(json.dumps({"lanes": ["granite", "x"] if d2_adopt else ["granite"],
+                              "verdict": {"result": "gte-rr:rr-20" if rr_adopt else "no rerank", "adopt": rr_adopt,
+                                          "config": cfg if rr_adopt else None}}), encoding="utf-8")
+    chunks = [{"chunk_id": "good", "doc_id": "d", "section_index": 1, "text": "alpha"},
+              {"chunk_id": "bad", "doc_id": "d", "section_index": 2, "text": "beta"}]
+    monkeypatch.setattr(benchmark, "HOLDOUT_V3", ho)
+    monkeypatch.setattr(r, "DENSE2_RESULTS", d2)
+    monkeypatch.setattr(r, "RERANK_RESULTS", rr)
+    monkeypatch.setattr(r, "load_chunks", lambda *a, **k: chunks)
+    return r, qs, chunks
+
+
+class _B4Lane:
+    def __init__(self, order, chunks):
+        self.order = [next(c for c in chunks if c["chunk_id"] == i) for i in order]
+
+    def search(self, q, k=6):
+        return [(1.0 / n, c) for n, c in enumerate(self.order, 1)][:k]
+
+
+def _b4_build(spec, chunks, qs):
+    order = {"base": ("good", "bad"), "dense2_selection": ("bad", "good"), "rerank_selection": ("bad",), "record_only": ("good",)}
+    return _B4Lane(order[spec["role"]], chunks)
+
+
+def test_bench4_json_sealed_n_lt_8_and_byte_identical(tmp_path, monkeypatch):
+    r, qs, _ = _b4_env(tmp_path, monkeypatch)
+    res = r.run_bench4(build=_b4_build)
+    r._dump(tmp_path / "a.json", res)
+    r._dump(tmp_path / "b.json", r.run_bench4(build=_b4_build))
+    text = (tmp_path / "a.json").read_text("utf-8")
+    assert text == (tmp_path / "b.json").read_text("utf-8")
+    assert not any(q["id"] in text or q["question"] in text for q in qs) and '"rows"' not in text and '"top"' not in text
+    assert set(res["paths"]) == {"bm25+granite", "dense2:bm25(B2-adopted)+granite+x", "bm25+granite+gte-rr:rr-20",
+                                 "bm25(B2-adopted)+granite+x+gte-rr:rr-20", "bm25+bge-m3"}
+    assert res["chosen"] == "bm25(B2-adopted)+granite+x+gte-rr:rr-20" and res["gate_fit_commit"] is None
+    base = res["paths"]["bm25+granite"]
+    assert base["overall"]["EvidenceMRR"] == 1.0 and base["overall"]["n_answerable_scored"] == 9
+    assert base["by_category"]["ambiguous"] == "n < 8, not reported"  # 3 questions
+    assert base["by_category"]["exact_spec"]["n"] == 9 and base["by_category"]["exact_spec"]["EvidenceHit@6"] == 1.0
+    assert res["paths"]["dense2:bm25(B2-adopted)+granite+x"]["overall"]["EvidenceMRR"] == 0.5
+    assert res["paths"]["bm25+bge-m3"]["role"] == "record_only" and "vs_base" not in res["paths"]["bm25+bge-m3"]
+    v = res["paths"]["bm25+granite+gte-rr:rr-20"]["vs_base"]  # the rerank toy finds nothing: -1.0, 9 questions lost
+    assert v["EvidenceMRR_diff"] == -1.0 and v["EvidenceHit@6_questions_vs_base"] == -9 and len(v["findings"]) == 2
+    assert res["paths"]["dense2:bm25(B2-adopted)+granite+x"]["vs_base"]["findings"] == [r.BENCH4_F_INTERVAL]  # rank 2 everywhere
+    assert len(res["findings"]) == 5 and all(": " in f for f in res["findings"])
+
+
+def test_bench4_findings_definitions_on_toy_numbers():
+    import retrieve as r
+    row = lambda i, rr, hit: {"id": f"q{i}", "evidence_rr": rr, "evidence_hit": {6: hit}}  # noqa: E731
+    base = [row(i, 1.0, True) for i in range(20)]
+    same = r.bench4_vs_base(base, base)
+    assert same["findings"] == [] and same["EvidenceMRR_diff"] == 0.0 and same["interval"] == [0.0, 0.0]
+    # one question lost from the top 6: not more than one question's share
+    one = [row(i, 1.0, True) for i in range(19)] + [row(19, 0.0, False)]
+    v = r.bench4_vs_base(base, one)
+    assert v["EvidenceHit@6_questions_vs_base"] == -1 and r.BENCH4_F_HIT not in v["findings"]
+    # two lost: finding; the interval still includes 0 (2 of 20 questions at 0)
+    two = [row(i, 1.0, True) for i in range(18)] + [row(i, 0.0, False) for i in (18, 19)]
+    v = r.bench4_vs_base(base, two)
+    assert v["findings"] == [r.BENCH4_F_HIT] and v["interval"][1] >= 0
+    # every question a little worse, all still in the top 6: interval finding only
+    low = [row(i, 0.5, True) for i in range(20)]
+    v = r.bench4_vs_base(base, low)
+    assert v["findings"] == [r.BENCH4_F_INTERVAL] and v["interval"] == [-0.5, -0.5] and v["EvidenceHit@6_questions_vs_base"] == 0
+    # a gain is never a finding; non-answerable rows (no evidence_rr) are ignored
+    gain = [row(i, 1.0, True) for i in range(20)] + [{"id": "n", "evidence_rr": None}]
+    assert r.bench4_vs_base(gain, gain)["findings"] == []
+    assert r.bench4_vs_base([row(0, 0.5, True)], [row(0, 1.0, True)])["findings"] == []
+
+
+def test_bench4_missing_vectors_or_scores_reported_as_not_run(tmp_path, monkeypatch):
+    r, qs, chunks = _b4_env(tmp_path, monkeypatch)
+
+    def build(spec, ch, q):
+        if spec["role"] == "record_only":
+            raise r.Bench4Missing("missing v3 vectors for bge-m3")
+        if spec["role"] == "rerank_selection":
+            class L:
+                def search(self, q, k=6):
+                    raise r.NotScored("x")
+            return L()
+        return _b4_build(spec, ch, q)
+    res = r.run_bench4(build=build)
+    assert res["paths"]["bm25+bge-m3"]["run"] == "not run: missing v3 vectors for bge-m3" and "overall" not in res["paths"]["bm25+bge-m3"]
+    assert res["paths"]["bm25+granite+gte-rr:rr-20"]["run"] == "not run: missing v3 rerank scores for gte-rr"
+    assert res["paths"]["bm25+granite"]["run"] == "run" and res["findings"] == [f"dense2:bm25(B2-adopted)+granite+x: {r.BENCH4_F_INTERVAL}"]
+    # the real builder: a lane without stored vectors, and one without the v3 queries
+    spec = {"lanes": ("granite",), "role": "base"}
+
+    def nofile(m):
+        raise FileNotFoundError(m)
+    monkeypatch.setattr(r, "load_vectors", nofile)
+    with pytest.raises(r.Bench4Missing, match="missing v3 vectors for granite"):
+        r.bench4_lane(spec, chunks, qs)
+    monkeypatch.setattr(r, "load_vectors", lambda m: {r.emb_key("query", "other"): [1.0]})
+    with pytest.raises(r.Bench4Missing, match="missing v3 vectors for granite"):
+        r.bench4_lane(spec, chunks, qs)
+    monkeypatch.setattr(r, "load_scores", lambda m, c=None: {})
+    with pytest.raises(r.Bench4Missing, match="missing v3 vectors for m3-sparse"):
+        r.bench4_lane({"lanes": ("m3-sparse",), "role": "x"}, chunks, qs)
+
+
+def test_bench4_specs_equal_to_base_no_rerank_pending_and_gate_fit_commit(tmp_path, monkeypatch):
+    r, qs, _ = _b4_env(tmp_path, monkeypatch, d2_adopt=False, rr_adopt=False)
+    d2 = {"selection": {"selected": "bm25(B2-adopted)+granite", "lanes": ["bm25", "granite"]}, "verdict": {"adopt": False}}
+    rr = {"lanes": ["granite"], "verdict": {"result": "no rerank", "adopt": False, "config": None}}
+    specs, info, chosen = r.bench4_specs(d2, rr)
+    assert set(specs) == {"bm25+granite", "bm25+bge-m3"} and chosen == "bm25+granite" and info["dense2"]["same_as_base"] and info["notes"] == []
+    # Dense-2 not switched but a different selection: scored, the chosen path stays the base; Rerank on the base lanes only
+    d2["selection"] = {"selected": "bm25(B2-adopted)+granite+x", "lanes": ["bm25", "granite", "x"]}
+    rr["verdict"] = {"result": "gte-rr:rr-20", "adopt": True, "config": ["gte-rr", "rr", 20]}
+    specs, info, chosen = r.bench4_specs(d2, rr)
+    assert set(specs) == {"bm25+granite", "dense2:bm25(B2-adopted)+granite+x", "bm25+granite+gte-rr:rr-20", "bm25+bge-m3"}
+    assert chosen == "bm25+granite+gte-rr:rr-20" and not info["dense2"]["switched"]
+    rr["verdict"] = {"result": "pending", "adopt": False, "config": None, "reason": "r"}
+    with pytest.raises(SystemExit, match="pending"):
+        r.bench4_specs(d2, rr)
+    assert r.gate_fit_commit() is None  # the autouse fixture points GATE_FIT at a file that does not exist
+    (tmp_path / "Dense2.json").unlink()
+    with pytest.raises(SystemExit, match="Dense2.json"):
+        r.run_bench4(build=_b4_build)
