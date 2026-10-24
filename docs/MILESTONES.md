@@ -432,7 +432,7 @@ Out of scope for S9: tuning k / depth / weights, three or more lanes, rerank (13
 Decision (2026-10-24, operator, after the S9 reviews; `reviews/2026-10-24-S9.md`):
 
 10. "Adopted" in item 6 is the rule's verdict: when the pre-registered rule says adopt, `DEFAULT` switches without a separate sign-off; PASSED still needs the operator. `retrieve.py` / `cli.py` may load the local query encoder (Global constraints exception). `bm25+granite` enters the answer path as the rule selected it; the four local models are compared again when the benchmark grows (BV2). The edit blocked by the environment overnight is made with the operator present.
-11. Gemini: no new data is sent in development either (「先不使用」). The stored Gemini vectors stay a reference line until the benchmark changes, then the reference stops.
+11. Gemini: no new data is sent in development either (「先不使用」). The stored Gemini vectors stay a reference line until the benchmark changes, then the reference stops. Amended by the operator 2026-10-24 (「我想看gemini用新題庫」, then 「送全部 446 題，只當參考」): the v2 benchmark questions (dev and holdout, written from the manuals, no customer data) are sent once to Gemini so the reference line exists on v2; no documents are sent (all chunk vectors are already stored); Gemini stays a reference only, never a selection candidate or part of the answer path.
 
 ## BV2 — Benchmark expansion to about 600 questions (PASSED 2026-10-24; rag-reviewer round 3 有條件通過 with no findings; operator 「BV2 PASSED」 after reading the 30-question sample)
 

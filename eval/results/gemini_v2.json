@@ -1,0 +1,155 @@
+{
+ "configs": {
+  "bge-m3:prefix": {
+   "dev": {
+    "EvidenceMRR": 0.7214,
+    "MRR": 0.7407
+   },
+   "holdout": {
+    "EvidenceMRR": 0.6864,
+    "MRR": 0.7189
+   }
+  },
+  "bm25(B2-adopted)+bge-m3": {
+   "dev": {
+    "EvidenceMRR": 0.7663,
+    "MRR": 0.7881
+   },
+   "holdout": {
+    "EvidenceMRR": 0.7362,
+    "MRR": 0.754
+   }
+  },
+  "bm25(B2-adopted)+gemini": {
+   "dev": {
+    "EvidenceMRR": 0.815,
+    "MRR": 0.8312
+   },
+   "holdout": {
+    "EvidenceMRR": 0.785,
+    "MRR": 0.8062
+   }
+  },
+  "bm25(B2-adopted)+granite": {
+   "dev": {
+    "EvidenceMRR": 0.7433,
+    "MRR": 0.7649
+   },
+   "holdout": {
+    "EvidenceMRR": 0.6982,
+    "MRR": 0.716
+   }
+  },
+  "bm25(B2-adopted)+harrier": {
+   "dev": {
+    "EvidenceMRR": 0.7558,
+    "MRR": 0.7768
+   },
+   "holdout": {
+    "EvidenceMRR": 0.7007,
+    "MRR": 0.7197
+   }
+  },
+  "bm25(B2-adopted)+qwen3": {
+   "dev": {
+    "EvidenceMRR": 0.7641,
+    "MRR": 0.7883
+   },
+   "holdout": {
+    "EvidenceMRR": 0.7148,
+    "MRR": 0.7408
+   }
+  },
+  "bm25(S7-adopted)+bge-m3": {
+   "dev": {
+    "EvidenceMRR": 0.7436,
+    "MRR": 0.7719
+   },
+   "holdout": {
+    "EvidenceMRR": 0.7073,
+    "MRR": 0.7298
+   }
+  },
+  "bm25(S7-adopted)+gemini": {
+   "dev": {
+    "EvidenceMRR": 0.784,
+    "MRR": 0.8051
+   },
+   "holdout": {
+    "EvidenceMRR": 0.7307,
+    "MRR": 0.7607
+   }
+  },
+  "bm25(S7-adopted)+granite": {
+   "dev": {
+    "EvidenceMRR": 0.7259,
+    "MRR": 0.7511
+   },
+   "holdout": {
+    "EvidenceMRR": 0.6707,
+    "MRR": 0.6943
+   }
+  },
+  "bm25(S7-adopted)+harrier": {
+   "dev": {
+    "EvidenceMRR": 0.7328,
+    "MRR": 0.7595
+   },
+   "holdout": {
+    "EvidenceMRR": 0.6776,
+    "MRR": 0.7037
+   }
+  },
+  "bm25(S7-adopted)+qwen3": {
+   "dev": {
+    "EvidenceMRR": 0.7413,
+    "MRR": 0.773
+   },
+   "holdout": {
+    "EvidenceMRR": 0.6775,
+    "MRR": 0.7111
+   }
+  },
+  "gemini:prefix": {
+   "dev": {
+    "EvidenceMRR": 0.7767,
+    "MRR": 0.8032
+   },
+   "holdout": {
+    "EvidenceMRR": 0.7807,
+    "MRR": 0.8125
+   }
+  },
+  "granite:prefix": {
+   "dev": {
+    "EvidenceMRR": 0.6735,
+    "MRR": 0.6964
+   },
+   "holdout": {
+    "EvidenceMRR": 0.6518,
+    "MRR": 0.6787
+   }
+  },
+  "harrier:prefix": {
+   "dev": {
+    "EvidenceMRR": 0.7219,
+    "MRR": 0.7442
+   },
+   "holdout": {
+    "EvidenceMRR": 0.6606,
+    "MRR": 0.6901
+   }
+  },
+  "qwen3:prefix": {
+   "dev": {
+    "EvidenceMRR": 0.7236,
+    "MRR": 0.7514
+   },
+   "holdout": {
+    "EvidenceMRR": 0.6777,
+    "MRR": 0.7241
+   }
+  }
+ },
+ "note": "reference only; Gemini is not a candidate (S9 decision 11 amended 2026-10-24)"
+}

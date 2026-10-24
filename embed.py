@@ -223,9 +223,9 @@ def gemini_truncated(k: str) -> tuple[int, dict]:
 
 
 def run_gemini(todo: dict[str, list[str]], path: Path, meta: dict) -> None:
-    v1 = set(queries_v1())
-    if any(t not in v1 for t in todo.get("query", [])):  # S9 decision 11: no new data goes to Gemini
-        raise SystemExit("refusing: Gemini gets no new questions (MILESTONES S9 decision 11)")
+    allowed = set(queries_v1()) | set(queries_v2())  # S9 decision 11, amended 2026-10-24: v2 benchmark questions only
+    if any(t not in allowed for t in todo.get("query", [])) or todo.get("document"):
+        raise SystemExit("refusing: Gemini gets only v1/v2 benchmark questions, no documents (MILESTONES S9 decision 11)")
     k = api_key()
     meta.update({"model_id": GEMINI["id"], "license": "Gemini API terms (paid tier, approved 2026-10-21)",
                  "dim": 3072, "prompt_names": ["document", "query"]})
