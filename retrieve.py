@@ -750,6 +750,251 @@ def run_bv2() -> dict:
     return res
 
 
+# ------------------------------------------------------------- B3 exact technical identifiers
+B3_RESULTS = ROOT / "eval" / "results" / "B3.json"
+_TB, _TE = r"(?<![0-9a-z_])", r"(?![0-9a-z_])"  # whole token: no ASCII letter, digit or _ on either side
+IDENT = re.compile(_TB + "(?:" + "|".join((
+    r"0x[0-9a-f]{2,8}",                                      # (i)
+    r"(?=[0-9a-f]*\d)[0-9a-f]{3,8}h",                        # (ii) 3046h, 601h, 60cb0020h; not each, 7fh
+    r"(?<!bit )(?<!bits )(?<!method )(?:0[1-9]|1[01])-\d\d",  # (iii) parameter numbers, not bit ranges
+    r"(?:[0-9a-f]{2} ){2,}[0-9a-f]{2}")) + ")" + _TE)       # (iv) byte strings, 3+ groups
+_BYTES = re.compile(r"(?:[0-9a-f]{2} )+[0-9a-f]{2}")
+_norm = functools.lru_cache(maxsize=None)(normalize)  # ponytail: unbounded, the corpus is a few hundred chunks
+B3_NAMES = {None: "bm25+granite", "exact": "bm25+granite+exact", "promote": "bm25(promoted)+granite"}  # B3.3
+DEFAULT_B3 = None  # B3.4: set to the rule's verdict in eval/results/B3.json (S9 decision 10)
+
+
+def identifiers(text: str) -> list[str]:
+    """B3.1: technical identifiers in a query, normalized, in order of first occurrence. No notation conversion (B2)."""
+    return list(dict.fromkeys(m.group() for m in IDENT.finditer(_norm(text))))
+
+
+@functools.lru_cache(maxsize=None)
+def _ident_rx(ident: str) -> re.Pattern:
+    rx = re.escape(ident)
+    if _BYTES.fullmatch(ident):  # a run of whole groups: no 2-hex-digit group directly before or after
+        rx = r"(?<!(?<![0-9a-z_])[0-9a-f]{2} )" + rx + r"(?! [0-9a-f]{2}(?![0-9a-z_]))"
+    return re.compile(_TB + rx + _TE)
+
+
+def contains(text: str, ident: str) -> bool:
+    """B3.1: the chunk text holds the identifier as a whole token (byte strings: as whole groups)."""
+    return _ident_rx(ident).search(_norm(text)) is not None
+
+
+def _n_ids(c: dict, ids: list[str]) -> int:
+    return sum(contains(c["text"], i) for i in ids)
+
+
+class Exact:
+    """B3.2 (a): chunks containing a query identifier, after access control and the product filter (those of the
+    BM25 index); ordered by distinct identifiers contained, then BM25 score, then chunk_id. Empty without identifiers."""
+
+    def __init__(self, bm25: BM25):
+        self.bm, self.chunks = bm25, bm25.chunks
+
+    def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
+        ids = identifiers(query)
+        keep = self.bm.analyzer.route(query) if self.bm.analyzer.router else []
+        self.last_route = {"products": keep, "filtered": bool(keep)}
+        terms = self.bm.analyzer.query(query) if ids else []
+        hits = [(n, self.bm.score(i, terms), c) for i, c in enumerate(self.chunks)
+                if not (keep and c.get("product_id") and c["product_id"] not in keep) and (n := _n_ids(c, ids))]
+        hits.sort(key=lambda t: (-t[0], -t[1], t[2]["chunk_id"]))
+        self.last = {"identifiers": ids, "size": len(hits)}  # size before the depth cut (trace, B3.8)
+        return [(float(n), c) for n, _, c in hits[:k]]
+
+
+class Promoted:
+    """B3.2 (b): the full BM25 ranking with chunks containing a query identifier first (same order key as Exact),
+    then cut. Without identifiers this is exactly the BM25 ranking."""
+
+    def __init__(self, bm25: BM25):
+        self.bm, self.chunks, self.analyzer = bm25, bm25.chunks, bm25.analyzer
+
+    def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
+        hits = self.bm.search(query, k=len(self.chunks))
+        self.last_route = self.bm.last_route
+        ids = identifiers(query)
+        n = {c["chunk_id"]: _n_ids(c, ids) for _, c in hits} if ids else {}
+        if ids:  # stable sort: BM25 order (score, chunk_id) kept within each count
+            hits = sorted(hits, key=lambda sc: -n[sc[1]["chunk_id"]])
+        self.last_promoted = {cid for cid, x in n.items() if x}
+        return hits[:k]
+
+
+def b3_lane(bm: BM25, dense: Dense, b3: str | None):
+    """The fused answer path with one B3 setting: None (S9), 'exact' (a) or 'promote' (b)."""
+    if b3 is None:
+        return Fused(bm, dense)
+    if b3 == "exact":
+        return Fused(bm, dense, Exact(bm))
+    if b3 == "promote":
+        return Fused(Promoted(bm), dense)
+    raise ValueError(f"unknown B3 setting {b3!r}")
+
+
+def b3_groups(qs: list[dict], chunks: list[dict]) -> dict[str, int]:
+    """B3.4 (iii), evaluation only: 1 = an extracted identifier is in a gold evidence section as written,
+    2 = extracted but not contained, 3 = none extracted."""
+    sec = collections.defaultdict(list)
+    for c in chunks:
+        sec[(c["doc_id"], c["section_index"])].append(c)
+    out = {}
+    for q in qs:
+        ids = identifiers(q["question"])
+        gold = [c for r in q["relevant"] for c in sec[(r["doc_id"], r["section_index"])]]
+        out[q["id"]] = 3 if not ids else (1 if any(_n_ids(c, ids) for c in gold) else 2)
+    return out
+
+
+def b3_guard(base: list[dict], cand: list[dict], groups: dict[str, int]) -> dict:
+    """B3.4 (iii): per group better / worse by evidence rank (None = 99; None -> None unchanged), the worse ids,
+    the group 1 worse among questions found in the base, and how many group 3 rows differ at all."""
+    b = {r["id"]: r for r in base}
+    rk = lambda r: r.get("evidence_rank") or 99  # noqa: E731
+    out = {g: {"n": 0, "better": 0, "worse": 0} for g in (1, 2, 3)}
+    worse, g1_found_worse, g3_changed = [], 0, 0
+    for r in cand:
+        g, o = groups[r["id"]], b[r["id"]]
+        out[g]["n"] += 1
+        out[g]["better"] += rk(r) < rk(o)
+        if rk(r) > rk(o):
+            out[g]["worse"] += 1
+            worse.append(r["id"])
+            g1_found_worse += g == 1 and rk(o) <= 6
+        g3_changed += g == 3 and (r["top"], r["top_score"], r["score_margin"]) != (o["top"], o["top_score"], o["score_margin"])
+    return {"groups": {str(g): v for g, v in out.items()}, "worse_ids": sorted(worse),
+            "group1_found_worse": g1_found_worse, "group3_changed": g3_changed}
+
+
+def _tech_hit1(rows: list[dict]) -> int:
+    return sum(r["evidence_hit"][1] for r in rows if r["category"] == "technical_identifier" and "evidence_hit" in r)
+
+
+def _median(v: list[float]):
+    v = sorted(x for x in v if x is not None)
+    if not v:
+        return None
+    m = len(v) // 2
+    return round(v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2, 4)
+
+
+def run_b3() -> dict:
+    """B3.3-B3.8 on the v2 sets: the answer path bm25+granite and the two candidates, adoption, model re-comparison."""
+    chunks = load_chunks()
+    sets = {"dev": benchmark.load_jsonl(benchmark.BENCH_V2), "holdout": benchmark.load_jsonl(benchmark.HOLDOUT_V2)}
+    bm = BM25(chunks, analyzer=Analyzer(CONFIGS["S7-adopted"]))
+    stores = {m: load_vectors(m) for m in S9_LOCAL}
+    run = lambda m, b3: _run_ix(b3_lane(bm, Dense(chunks, stores[m], prefix=True), b3), sets)  # noqa: E731
+    r = {"pre_s6": _run_routed(chunks, sets, PRE_S6)}
+    cfg = {"pre_s6": PRE_S6}
+    for b3, n in B3_NAMES.items():
+        r[n], cfg[n] = run("granite", b3), CONFIGS["S7-adopted"]
+    base = B3_NAMES[None]
+    groups = {s: b3_groups(qs, chunks) for s, qs in sets.items()}
+    res: dict = {"sets": {s: len(q) for s, q in sets.items()}, "rrf": {"k": RRF_K, "depth": RRF_DEPTH, "weights": "equal"},
+                 "safety": {}, "candidates": {}}
+    rows = lambda n, s: r[n][s]["rows"]  # noqa: E731
+    res["measured"] = {}  # Measured paragraph, re-measured: groups overall and within technical_identifier
+    for s in sets:
+        tech = [x for x in rows(base, s) if x["category"] == "technical_identifier"]
+        res["measured"][s] = {
+            "groups": {str(g): sum(v == g for v in groups[s].values()) for g in (1, 2, 3)},
+            "technical_identifier": {"n": len(tech), "EvidenceHit@1": _tech_hit1(tech),
+                                     "by_group": {str(g): {"n": sum(groups[s][x["id"]] == g for x in tech),
+                                                           "miss_rank1": sum(groups[s][x["id"]] == g and not x["evidence_hit"][1] for x in tech)}
+                                                  for g in (1, 2, 3)}}}
+    for b3 in ("exact", "promote"):
+        n = B3_NAMES[b3]
+        c = {"S5_S6": _judge(res, r, cfg, sets, base, n)}  # (i)
+        hit = {s: [_tech_hit1(rows(base, s)), _tech_hit1(rows(n, s))] for s in sets}
+        c["technical_identifier_EvidenceHit@1"] = hit
+        c["ii"] = hit["dev"][1] - hit["dev"][0] >= 2 and hit["holdout"][1] >= hit["holdout"][0]
+        g = {s: b3_guard(rows(base, s), rows(n, s), groups[s]) for s in sets}
+        hg = g["holdout"]
+        c["guard"] = {"dev": g["dev"], "holdout": {"groups": hg["groups"], "worse_total": len(hg["worse_ids"]),
+                                                   "group3_changed": hg["group3_changed"]}}  # sealed: counts only
+        c["iii"] = (g["dev"]["group1_found_worse"] == 0 and g["dev"]["groups"]["2"]["worse"] == 0
+                    and g["dev"]["groups"]["3"]["worse"] == 0 and g["dev"]["group3_changed"] == 0
+                    and len(hg["worse_ids"]) <= 1 and hg["groups"]["3"]["worse"] == 0)
+        c["i"] = c["S5_S6"]["adopt"]
+        c["adopt"] = c["i"] and c["ii"] and c["iii"]
+        res["candidates"][b3] = c
+    ok = [b3 for b3 in ("exact", "promote") if res["candidates"][b3]["adopt"]]
+    if len(ok) == 2:  # (a) only if it beats (b) on dev technical_identifier Hit@1 by at least 2 questions
+        h = lambda b3: res["candidates"][b3]["technical_identifier_EvidenceHit@1"]["dev"][1]  # noqa: E731
+        verdict = "exact" if h("exact") - h("promote") >= 2 else "promote"
+    else:
+        verdict = ok[0] if ok else None
+    res["verdict"], res["verdict_config"] = verdict, B3_NAMES[verdict]
+    # B3.5: the four local models with the adopted setting, S9 item 5 rule on v2 dev
+    mc = {}
+    for m in S9_LOCAL:
+        n = f"bm25+{m}" + {None: "", "exact": "+exact", "promote": "(promoted)"}[verdict]
+        mc[m] = n
+        if m != "granite":
+            r[n], cfg[n] = run(m, verdict), CONFIGS["S7-adopted"]
+    mc["granite"] = B3_NAMES[verdict]
+    speed = {m: (json.loads((EMBEDDINGS / m / "meta.json").read_text("utf-8")).get("speed_fp32") or {})
+             .get("query_median_s", float("inf")) for m in S9_LOCAL}
+    ties = tie_group({mc[m]: rows(mc[m], "dev") for m in S9_LOCAL})
+    by_name = {v: m for m, v in mc.items()}
+    sel = min(ties["tied"], key=lambda c: (DENSE[by_name[c]][1], speed[by_name[c]], c))
+    res["models"] = {**ties, "selected": sel, "current": mc["granite"],
+                     "bm25+bge-m3": {s: r[mc["bge-m3"]][s]["overall"]["EvidenceMRR"] for s in sets}}
+    res["models"]["switch"] = (_judge(res, r, cfg, sets, mc["granite"], sel) if sel != mc["granite"]
+                               else {"adopt": False, "reason": "selected = current"})
+    # B3.6: contamination of single-product questions on the final path (routed / unrouted)
+    fin = B3_NAMES[verdict]
+    res["conflict"] = {}
+    for s, qs in sets.items():
+        want = {q["id"]: set(q["entities"]["products"]) for q in qs if len(q["entities"]["products"]) == 1}
+        sp = [x for x in rows(fin, s) if x["id"] in want]
+        dirty = lambda x: bool(x.get("contamination") and x["contamination"][6])  # noqa: E731
+        routed = [x for x in sp if want[x["id"]] <= set(x["route"]["products"])]
+        un = [x for x in sp if x not in routed]
+        res["conflict"][s] = {"single": len(sp), "routed": len(routed), "routed_contaminated": sum(map(dirty, routed)),
+                              "unrouted": len(un), "unrouted_contaminated": sum(map(dirty, un))}
+    # B3.8: Gate-side score report, lane size, extractor recall
+    res["scores_non_answerable"] = {}
+    for n in B3_NAMES.values():
+        for s in sets:
+            out = {}
+            for cat in ("unsupported", "ambiguous", "escalation"):
+                for has, lab in ((True, "extracted"), (False, "none")):
+                    v = [x for x in rows(n, s) if x["category"] == cat
+                         and bool(groups[s][x["id"]] != 3) == has]
+                    out[f"{cat}/{lab}"] = {"n": len(v), "median_top1": _median([x["top_score"] for x in v]),
+                                           "median_margin": _median([x["score_margin"] for x in v])}
+            res["scores_non_answerable"].setdefault(n, {})[s] = out
+    res["lane_size"], res["extractor_recall"] = {}, {}
+    for s, qs in sets.items():
+        idents = sorted({i for q in qs for i in identifiers(q["question"])})
+        size = [sum(contains(c["text"], i) for c in chunks) for i in idents]
+        res["lane_size"][s] = {"identifiers": len(idents), "max_chunks": max(size, default=0),
+                               "over_depth": sum(x > RRF_DEPTH for x in size), "n_chunks": len(chunks)}
+        ent = [(q, e) for q in qs for e in q["entities"]["identifiers"]]
+        hit = lambda q, e: bool(set(identifiers(e)) & set(identifiers(q["question"])))  # noqa: E731
+        withe = [q for q in qs if q["entities"]["identifiers"]]
+        res["extractor_recall"][s] = {
+            "entities": len(ent), "entities_matched": sum(hit(q, e) for q, e in ent),
+            "questions_with_entities": len(withe),
+            "questions_matched": sum(any(hit(q, e) for e in q["entities"]["identifiers"]) for q in withe),
+            "rule": "an entities.identifiers string matches when the extractor finds in it an identifier it also finds in the question"}
+    old = {x["id"]: x for x in rows(base, "dev")}
+    res["changes_dev"] = {B3_NAMES[b3]: [{"id": x["id"], "group": groups["dev"][x["id"]],
+                                          "evidence_rank": [old[x["id"]].get("evidence_rank"), x.get("evidence_rank")]}
+                                         for x in rows(B3_NAMES[b3], "dev")
+                                         if x.get("evidence_rank") != old[x["id"]].get("evidence_rank")]
+                          for b3 in ("exact", "promote")}
+    res["configs"] = {n: {"dev": x["dev"], "holdout": seal(x["holdout"])} for n, x in r.items()}
+    for x in res["configs"].values():
+        for row in x["dev"]["rows"]:
+            row.pop("route", None)
+    return res
+
+
 @functools.lru_cache(maxsize=4)  # ponytail: per-process cache; a re-ingest needs a new process
 def _index(switches: tuple, audience: str) -> BM25:
     return BM25(load_chunks(audience), analyzer=Analyzer(switches))
@@ -770,15 +1015,16 @@ def _dense(model: str, audience: str) -> Dense:
 
 
 def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience: str = "external",
-             dense: str | None = DEFAULT_DENSE) -> dict:
+             dense: str | None = DEFAULT_DENSE, b3: str | None = DEFAULT_B3) -> dict:
     """S7.2 entry point (PROJECT_CONTEXT §十四): hits plus a trace of why each was found.
-    S9.6: by default BM25 fused with the local dense lane by RRF; dense=None gives BM25 alone."""
+    S9.6: by default BM25 fused with the local dense lane by RRF; dense=None gives BM25 alone (B3 never applies).
+    B3: b3='exact' adds the exact-identifier lane, b3='promote' promotes identifier chunks in the BM25 lane."""
     if k < 1:
         raise ValueError(f"k must be at least 1, got {k}")
     switches = DEFAULT if switches is None else tuple(switches)
     index = _index(switches, audience)
     terms = index.analyzer.query(query)
-    lane = Fused(index, _dense(dense, audience)) if dense else index
+    lane = b3_lane(index, _dense(dense, audience), b3) if dense else index
     hits = lane.search(query, k)
     route = index.last_route
     keep = route["products"]
@@ -791,10 +1037,17 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
     trace = {"switches": list(switches), "audience": audience, "query_tokens": terms, "route": route,
              "candidates": {"before_filter": len(index.chunks), "after_filter": after}}
     if dense:  # S9.6 trace: each lane's rank (None = outside its top RRF_DEPTH) and the RRF score per hit
-        names = ("bm25", f"{dense}:prefix")
+        names = ("bm25", f"{dense}:prefix") + (("exact",) if b3 == "exact" else ())
+        ids = identifiers(query)
+        trace["identifiers"] = ids  # B3.7
         for h in out:
             h["lanes"] = {nm: lane.last_ranks[h["chunk_id"]].get(i) for i, nm in enumerate(names)}
+            h["identifiers"] = [i for i in ids if contains(h["text"], i)]
+            if b3 == "promote":
+                h["promoted"] = h["chunk_id"] in lane.lanes[0].last_promoted
         trace["fusion"] = {"lanes": list(names), "rrf_k": RRF_K, "depth": RRF_DEPTH}
+        if b3 == "exact":
+            trace["exact"] = lane.lanes[2].last
     return {"query": query, "hits": out, "trace": trace}
 
 
@@ -814,7 +1067,17 @@ def main() -> int:
     ap.add_argument("--s8", action="store_true", help="S8 dense lanes from the vectors embed.py stored")
     ap.add_argument("--s9", action="store_true", help="S9 RRF fusion of BM25 with each local dense lane")
     ap.add_argument("--bv2", action="store_true", help="BV2: S9 configs re-scored on the v2 sets")
+    ap.add_argument("--b3", action="store_true", help="B3: exact technical identifier candidates on the v2 sets")
     a = ap.parse_args()
+    if a.b3:
+        res = run_b3()
+        _dump(B3_RESULTS, res)
+        print_table({s: {n: c[s]["overall"] for n, c in res["configs"].items()} for s in ("dev", "holdout")})
+        print(json.dumps({k: res[k] for k in ("sets", "measured", "verdict")} |
+                         {"candidates": {b: {k: c[k] for k in ("i", "ii", "iii", "adopt", "technical_identifier_EvidenceHit@1")}
+                                         for b, c in res["candidates"].items()},
+                          "models": {k: res["models"][k] for k in ("best", "tied", "selected", "bm25+bge-m3")}}, indent=1))
+        return 0
     if a.bv2:
         res = run_bv2()
         _dump(BV2_RESULTS, res)

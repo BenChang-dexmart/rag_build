@@ -1515,7 +1515,7 @@ def test_bv2_problems_and_sealed_validate_output(tmp_path, capsys, monkeypatch):
 @pytest.mark.skipif(not (Path(__file__).parent / "eval" / "results" / "BV2.json").exists(), reason="BV2 not scored yet")
 def test_bv2_holdout_sealed_in_results():
     hold = {q["id"] for q in benchmark.load_jsonl(benchmark.HOLDOUT_V2)}
-    for name in ("BV2.json", "S9.json"):
+    for name in ("BV2.json", "S9.json", "B3.json"):
         text = (Path(__file__).parent / "eval" / "results" / name).read_text("utf-8")
         assert not any(f'"{i}"' in text for i in hold), name
 
@@ -1545,3 +1545,157 @@ def test_bv2_status_flow(tmp_path, monkeypatch):
     (tmp_path / "verify" / "bv2-D01.json").write_text(json.dumps({"bv2-D01-02": {"sections": [["pji57", 2]]}}))
     bv2.compare("bv2-D01")  # the rewrite now agrees: counted as adjudicated, the agreed one is not re-compared
     assert bv2._status() == {"bv2-D01-01": "agreed", "bv2-D01-02": "adjudicated", "bv2-D01-03": "dropped"}
+
+
+# ------------------------------------------------------------- B3 exact technical identifiers
+def test_b3_extractor_patterns_and_boundaries():
+    import retrieve
+    ids = retrieve.identifiers
+    assert ids("0x706 與 0X60A8") == ["0x706", "0x60a8"]                 # (i), lower-cased
+    assert ids("物件3046h的值, COB-ID 601h / 581h, 60CB0020h") == ["3046h", "601h", "581h", "60cb0020h"]  # (ii), CJK edges
+    assert ids("參數07-23與11-05") == ["07-23", "11-05"]                  # (iii)
+    assert ids("送 2B 40 60 00 00 再看 60 00") == ["2b 40 60 00 00"]      # (iv) 3+ groups only
+    for no in ("each beach", "ffff", "ffffh", "7Fh 81h 1eh", "bits 11-15", "bit 16-23", "method 17-30", "12-34",
+               "P09.27", "z3046h", "3046hz", "x0x706", "0x123456789", "_601h", "07-234"):
+        assert ids(no) == [], no
+    assert ids("3046h 3046h") == ["3046h"]  # distinct, first occurrence order
+
+
+def test_b3_contains_whole_tokens_and_whole_byte_groups():
+    import retrieve
+    c = retrieve.contains
+    assert c("物件 3046h 說明", "3046h") and not c("z3046h", "3046h") and not c("3046h_x", "3046h")
+    assert not c("60 00 00 00 00 00 00 00", "00 00 00")  # a group before and after: not a whole run
+    assert not c("00 00 00 01", "00 00 00") and not c("01 00 00 00", "00 00 00")
+    assert c("寫入 00 00 00 完成", "00 00 00") and c("0x60 00 00 00", "00 00 00")  # 0x60 is not a 2-hex group
+    assert c("60 00 00 00 00 00 00 00", "60 00 00 00 00 00 00 00")
+
+
+def _b3_index(texts, products=None):
+    import retrieve
+    rows = [{**_fake_chunk("d", i, text=t), "product_id": (products or {}).get(i), "doc_type": "protocol",
+             "audience": "external", "title": "t", "section_path": []} for i, t in enumerate(texts)]
+    return retrieve.BM25(rows, analyzer=retrieve.Analyzer(retrieve.CONFIGS["S7-adopted"]))
+
+
+def test_b3_exact_lane_order_and_ties():
+    import retrieve
+    bm = _b3_index(["alpha 3046h", "alpha alpha 3046h 0x706", "beta 3046h", "alpha 0x706", "alpha only", "alpha 3046h"])
+    ex = retrieve.Exact(bm)
+    got = [c["section_index"] for _, c in ex.search("alpha 3046h 0x706", k=6)]
+    # two identifiers first; then one identifier by BM25 score; 0 and 5 have equal text/score: chunk_id breaks the tie
+    assert got[0] == 1 and got[1:] == sorted(got[1:], key=lambda i: (-bm.score(i, bm.analyzer.query("alpha 3046h 0x706")), i))
+    assert set(got) == {0, 1, 2, 3, 5} and got.index(0) < got.index(5)
+    assert ex.last == {"identifiers": ["3046h", "0x706"], "size": 5}
+    assert ex.search("alpha only") == [] and ex.last == {"identifiers": [], "size": 0}
+    assert ex.search("alpha 1a00h") == [] and ex.last == {"identifiers": ["1a00h"], "size": 0}
+
+
+def test_b3_promotion_over_full_ranking_before_cut():
+    import retrieve
+    texts = ["alpha alpha alpha"] * 60 + ["alpha 3046h"]  # the identifier chunk is last by BM25 (rank 61 > depth 50)
+    bm = _b3_index(texts)
+    full = [c["section_index"] for _, c in bm.search("alpha", k=61)]
+    assert full.index(60) == 60  # without the identifier it would be cut at depth 50
+    pr = retrieve.Promoted(bm)
+    hits = pr.search("alpha 3046h", k=retrieve.RRF_DEPTH)
+    assert hits[0][1]["section_index"] == 60 and len(hits) == 50 and pr.last_promoted == {"d:v:s060:c000"}
+    assert pr.search("alpha", k=50) == bm.search("alpha", k=50) and pr.last_promoted == set()
+
+
+def test_b3_exact_lane_keeps_filter_and_access_control(tmp_path, monkeypatch):
+    import retrieve
+    rows = [_meta_chunk("pji57", 0, "alpha 3046h", "pji57"), _meta_chunk("pji78", 0, "alpha 3046h", "pji78"),
+            _meta_chunk("canopen", 0, "alpha 3046h", doc_type="protocol"),
+            _meta_chunk("rebot", 0, "alpha 3046h", doc_type="third_party")]
+    p = tmp_path / "chunks.jsonl"
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(benchmark, "CHUNKS", p)
+    bm = retrieve.BM25(retrieve.load_chunks(), analyzer=retrieve.Analyzer(retrieve.CONFIGS["S7-adopted"]))
+    for lane in (retrieve.Exact(bm), retrieve.Promoted(bm)):
+        assert sorted(c["doc_id"] for _, c in lane.search("PJI57 alpha 3046h")) == ["canopen", "pji57"]
+        assert lane.last_route == {"products": ["pji57"], "filtered": True}
+
+
+def test_b3_no_identifier_ranks_and_scores_exactly_as_base():
+    import retrieve
+    chunks = retrieve.load_chunks()
+    bm = retrieve.BM25(chunks, analyzer=retrieve.Analyzer(retrieve.CONFIGS["S7-adopted"]))
+    d = retrieve.Dense(chunks, retrieve.load_vectors("granite"), prefix=True)
+    lanes = {b: retrieve.b3_lane(bm, d, b) for b in (None, "exact", "promote")}
+    qs = [q for q in benchmark.load_jsonl(benchmark.BENCH_V2) if not retrieve.identifiers(q["question"])]
+    for q in qs[::7]:
+        base = [(s, c["chunk_id"]) for s, c in lanes[None].search(q["question"])]
+        for b in ("exact", "promote"):
+            assert [(s, c["chunk_id"]) for s, c in lanes[b].search(q["question"])] == base  # floats compared exactly
+
+
+def test_b3_retrieve_bm25_alone_unchanged_and_trace():
+    import retrieve
+    assert retrieve.DEFAULT_B3 is None or retrieve.DEFAULT_B3 in retrieve.B3_NAMES
+    qs = benchmark.load_jsonl(benchmark.BENCH_V2)
+    g = retrieve.b3_groups(qs, retrieve.load_chunks())
+    q1 = next(q["question"] for q in qs if g[q["id"]] == 1)
+    q3 = next(q["question"] for q in qs if g[q["id"]] == 3)
+    q0 = next(q["question"] for q in qs if g[q["id"]] == 2 and retrieve.Exact(retrieve._index(retrieve.DEFAULT, "external")).search(q["question"]) == [])
+    for b3 in ("exact", "promote"):
+        assert retrieve.retrieve(q1, dense=None, b3=b3) == retrieve.retrieve(q1, dense=None, b3=None)
+    r = retrieve.retrieve(q1, b3="exact")
+    ids = r["trace"]["identifiers"]
+    assert ids and r["trace"]["exact"]["identifiers"] == ids and 0 < r["trace"]["exact"]["size"] <= retrieve.RRF_DEPTH
+    assert r["trace"]["fusion"]["lanes"] == ["bm25", "granite:prefix", "exact"]
+    for h in r["hits"]:
+        assert set(h["lanes"]) == {"bm25", "granite:prefix", "exact"}
+        assert (h["lanes"]["exact"] is not None) == bool(h["identifiers"])
+        assert abs(sum(1 / (60 + x) for x in h["lanes"].values() if x) - h["score"]) < 1e-4
+    assert retrieve.retrieve(q3, b3="exact")["trace"]["exact"] == {"identifiers": [], "size": 0}
+    e0 = retrieve.retrieve(q0, b3="exact")["trace"]["exact"]
+    assert e0["identifiers"] and e0["size"] == 0
+    p = retrieve.retrieve(q1, b3="promote")
+    assert "exact" not in p["trace"] and p["trace"]["fusion"]["lanes"] == ["bm25", "granite:prefix"]
+    assert any(h["promoted"] for h in p["hits"]) and all(h["promoted"] == bool(h["identifiers"]) for h in p["hits"])
+    out = __import__("cli").render(r, True)
+    assert "identifiers: " in out and "exact lane: " in out and "exact #" in out
+
+
+def test_b3_guard_on_toy_rows():
+    import retrieve
+    row = lambda i, rank, top=(("1", 1.0),): {"id": i, "evidence_rank": rank, "top": list(top),  # noqa: E731
+                                               "top_score": 1.0, "score_margin": 0.1}
+    base = [row("a", None), row("b", 2), row("c", 1), row("d", None), row("e", 3), {"id": "u", "top": [], "top_score": 0, "score_margin": None}]
+    cand = [row("a", None), row("b", None), row("c", 2), row("d", 4), row("e", 3, (("2", 1.0),)),
+            {"id": "u", "top": [], "top_score": 0, "score_margin": None}]
+    groups = {"a": 1, "b": 1, "c": 2, "d": 1, "e": 3, "u": 3}
+    g = retrieve.b3_guard(base, cand, groups)
+    # None -> None unchanged; found -> None worse; 1 -> 2 (displaced by a lane chunk) worse; None -> found better
+    assert g["groups"]["1"] == {"n": 3, "better": 1, "worse": 1} and g["groups"]["2"] == {"n": 1, "better": 0, "worse": 1}
+    assert g["worse_ids"] == ["b", "c"] and g["group1_found_worse"] == 1
+    assert g["groups"]["3"]["worse"] == 0 and g["group3_changed"] == 1  # same rank, other ranking: still flagged
+
+
+def test_b3_lane_size_on_real_chunks_within_rrf_depth():
+    import retrieve
+    chunks = retrieve.load_chunks()
+    idents = {i for c in chunks for i in retrieve.identifiers(c["text"])}
+    assert len(idents) > 100
+    assert max(sum(retrieve.contains(c["text"], i) for c in chunks) for i in idents) <= retrieve.RRF_DEPTH
+
+
+@pytest.mark.skipif(not (Path(__file__).parent / "eval" / "results" / "B3.json").exists(), reason="B3 not scored yet")
+def test_b3_results_sealed_and_default_is_the_verdict():
+    import retrieve
+    res = json.loads((Path(__file__).parent / "eval" / "results" / "B3.json").read_text("utf-8"))
+    assert retrieve.DEFAULT_B3 == res["verdict"]
+    assert all("rows" not in c["holdout"] and "non_answerable" not in c["holdout"] for c in res["configs"].values())
+    for c in res["candidates"].values():
+        assert set(c["guard"]["holdout"]) == {"groups", "worse_total", "group3_changed"}  # counts only
+
+
+@pytest.mark.skipif(not __import__("os").environ.get("RAG_SLOW"), reason="about 5 min: set RAG_SLOW=1")
+def test_b3_and_earlier_results_byte_identical(tmp_path):
+    import retrieve
+    res = Path(__file__).parent / "eval" / "results"
+    for name, run in (("S6", retrieve.run_s6), ("S7", retrieve.run_s7), ("S8", retrieve.run_s8),
+                      ("S9", retrieve.run_s9), ("BV2", retrieve.run_bv2), ("B3", retrieve.run_b3)):
+        retrieve._dump(tmp_path / f"{name}.json", run())
+        assert (tmp_path / f"{name}.json").read_bytes() == (res / f"{name}.json").read_bytes(), name

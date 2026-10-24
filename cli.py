@@ -43,12 +43,18 @@ def render(result: dict, trace: bool) -> str:
         if "fusion" in t:
             f = t["fusion"]
             out.append(f"fusion: RRF k={f['rrf_k']} over {' + '.join(f['lanes'])}, each lane top {f['depth']}")
+        if "identifiers" in t:  # B3.7
+            out.append(f"identifiers: {', '.join(t['identifiers']) or '(none)'}")
+        if "exact" in t:
+            out.append(f"exact lane: {t['exact']['size']} chunk(s) contain an identifier")
         out.append("")
     for h in result["hits"]:
         out.append(f"{h['rank']}. {h['score']:.3f}  {h['chunk_id']}  {h['title']} / {h['section_title'] or ''}  {pages(h['pages'])}".rstrip())
         out.append("   " + " ".join(h["text"].split())[:160])
         if trace and "lanes" in h:
             out.append("   lanes: " + ", ".join(f"{n} #{r}" if r else f"{n} -" for n, r in h["lanes"].items()))
+        if trace and "identifiers" in h:
+            out.append(f"   identifiers: {', '.join(h['identifiers']) or '-'}" + (f"; promoted: {h['promoted']}" if "promoted" in h else ""))
         if trace:
             out.append(("   why (bm25): " if "lanes" in h else "   why: ") + ", ".join(f"{t} {v:.3f}" for t, v in h["terms"].items()))
     if not result["hits"]:
