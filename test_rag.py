@@ -1710,13 +1710,14 @@ def _toy_bm25(texts, switches=("hex", "param")):
 
 
 def test_b2_hex_family_on_toy_vocabulary():
-    bm = _toy_bm25(["3047h 0x3047 obj", "0080h 80h", "3h 0x3", "1.25h 0.57 each 24h"])
+    bm = _toy_bm25(["3047h 0x3047 obj", "0080h 80h", "0003h 0x3", "1.25h 0.57 each 24h 0x24 0024h"])
     app = lambda q: bm.appended(q).get("hex")  # noqa: E731
     assert app("0x3047") == ["3047h"] and app("3047h") == ["0x3047"]  # equal values; never the token itself
-    assert app("0x80") == ["0080h", "80h"] and app("0x0080") == ["0080h", "80h"]  # leading zeros
-    assert app("0x03") == ["0x3", "3h"]
+    assert app("0x80") == ["0080h"] and app("0x0080") == ["0080h"]  # leading zeros; 80h (2 digits) is no identifier
+    assert app("0x03") == ["0003h", "0x3"]
+    assert app("0x03 0x3") == ["0003h"]  # B2.1 fix: once, never a token already in the query
     assert app("0x1234") == [] and app("1234h") == []  # no alternate in the vocabulary
-    for q in ("1.25h", "0.57", "each", "24h", "ffh"):  # whole R1 token only; 24h has no alternate; ffh: known limit
+    for q in ("1.25h", "0.57", "each", "24h", "80h", "ffh"):  # whole R1 token; h form needs 3+ digits (24h hours); ffh: known limit
         assert app(q) == [], q
     assert bm.terms("0x3047 obj") == ["0x3047", "obj", "3047h"]  # appended after the analyzer tokens, sorted
 

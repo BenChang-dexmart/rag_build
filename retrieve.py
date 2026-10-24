@@ -182,7 +182,7 @@ def load_chunks(audience: str = "external") -> list[dict]:
     return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
 
 
-_HEX = re.compile(r"0x([0-9a-f]{1,8})|((?=[0-9a-f]*[0-9])[0-9a-f]{1,8})h")  # B2.1, whole R1 token
+_HEX = re.compile(r"0x([0-9a-f]{1,8})|((?=[0-9a-f]*[0-9])[0-9a-f]{3,8})h")  # B2.1, whole R1 token; h form 3+ digits (B2 acceptance 3: not 24h)
 _PARAM_TOK = re.compile(r"p(0[1-9]|1[01])[.-]([0-9]{2})")  # B2.1: pNN.NN / pNN-NN as one R1 token
 _PARAM_TXT = re.compile(r"(?:參數|(?<![0-9a-z_])param(?:eter)?) ?(0[1-9]|1[01])([0-9]{2})(?![0-9a-z_])")
 
@@ -233,7 +233,7 @@ class BM25:
             return out
         toks = a.query(query) if toks is None else toks
         if a.hex:
-            out["hex"] = sorted(y for t in set(toks) for y in self._hexmap.get(_hexval(t), ()) if y != t)
+            out["hex"] = sorted({y for t in set(toks) for y in self._hexmap.get(_hexval(t), ())} - set(toks))  # once, never a query token
         if a.param:
             src = {t: f"{m[1]}-{m[2]}" for t in toks if (m := _PARAM_TOK.fullmatch(t))}
             src |= {m.group(): f"{m[1]}-{m[2]}" for m in _PARAM_TXT.finditer(normalize(query))}
