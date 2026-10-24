@@ -290,9 +290,12 @@ def _drafts(st: str) -> list[dict]:
             for q in _load(WORK / "draft" / f"{b['batch']}.jsonl")]
 
 
-def _overlap_pairs() -> list[str]:
-    """BV2 item 6; in bv4 mode inside two classes (triage 9): ambiguous vs ambiguous, the rest vs the rest."""
-    ho, ref = _drafts("holdout"), _v1() + _drafts("dev")
+def _overlap_pairs(ho: list[dict] | None = None) -> list[str]:
+    """BV2 item 6; in bv4 mode inside two classes (triage 9): ambiguous vs ambiguous, the rest vs the rest.
+    Dropped questions do not count (merge passes the merged set)."""
+    st = _status()
+    ho = [q for q in _drafts("holdout") if st.get(q["id"]) != "dropped"] if ho is None else ho
+    ref = _v1() + _drafts("dev")
     if STAGE != "bv4":
         return benchmark.overlap(ho, ref)
     amb = lambda q: q["category"] == "ambiguous"  # noqa: E731
@@ -371,7 +374,7 @@ def merge_bv4() -> int:
                     and any((r["doc_id"], r["section_index"]) in used for r in q["relevant"]))
     print(f"{benchmark.HOLDOUT_V3.name}: {len(new)} questions, {len(errs)} errors")
     print("per category (merged / planned):", {c: f"{cats.get(c, 0)}/{plan_n.get(c, 0)}" for c in sorted(set(cats) | set(plan_n))})
-    print("evidence overlap with v2 dev:", len(_overlap_pairs()), "| doc_form notes:",
+    print("evidence overlap with v2 dev:", len(_overlap_pairs(new)), "| doc_form notes:",
           sum("doc_form:" in q["notes"] for q in new), f"| answerable with a dev-used section: {len(devsec)} {' '.join(devsec)}")
     for e in errs:
         print("  " + e.split(":")[0])
