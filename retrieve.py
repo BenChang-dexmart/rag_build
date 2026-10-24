@@ -17,6 +17,7 @@ import argparse
 import collections
 import functools
 import hashlib
+import itertools
 import json
 import math
 import random
@@ -1212,6 +1213,241 @@ def run_b2() -> dict:
     return res
 
 
+# ------------------------------------------------------------- Dense-2 more local lanes
+DENSE2_RESULTS = ROOT / "eval" / "results" / "Dense2.json"
+DENSE2_NEW = ("emb-gemma", "arctic-l2", "e5-large-i", "qwen3-4b", "m3-sparse", "m3-colbert")  # Dense-2.1
+DENSE.update({"emb-gemma": ("local", 308e6), "arctic-l2": ("local", 568e6), "e5-large-i": ("local", 560e6),
+              "qwen3-4b": ("local", 4.02e9), "m3-sparse": ("local", 568e6), "m3-colbert": ("local", 568e6)})
+LANE_MODEL = {"m3-sparse": "bge-m3", "m3-colbert": "bge-m3"}  # Dense-2.5 (iii): the bge-m3 forward pass
+LIVE_GB, LIVE_S = 4.0, 2.0  # Dense-2.5: summed peak memory and summed median query time of a config's models
+
+
+class Scored(Dense):
+    """Dense-2.2: a lane from stored per-question chunk scores (bge-m3 sparse / multi-vector); benchmark only."""
+
+    def __init__(self, chunks: list[dict], scores: dict[str, dict[str, float]], switches: tuple):
+        self.chunks, self.scores, self.encode = chunks, scores, None
+        self.dkey = [emb_key("document", prefix_text(c, c["text"])) for c in chunks]
+        self.analyzer = Analyzer(tuple(x for x in switches if x in ROUTE_SWITCHES))
+
+    def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
+        s = self.scores[emb_key("query", query)]  # KeyError = not scored yet: run embed.py --model m3
+        keep = self.analyzer.route(query) if self.analyzer.router else []
+        self.last_route = {"products": keep, "filtered": bool(keep)}
+        scored = [(s[d], c) for c, d in zip(self.chunks, self.dkey) if s[d] > 0  # zero: no evidence, as BM25
+                  and not (keep and c.get("product_id") and c["product_id"] not in keep)]
+        scored.sort(key=lambda sc: (-sc[0], sc[1]["chunk_id"]))
+        return scored[:k]
+
+
+class Cached:
+    """Dense-2: one search per question at RRF depth, shared by every config that uses the lane."""
+
+    def __init__(self, lane):
+        self.lane, self.memo = lane, {}
+
+    def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
+        if query not in self.memo:
+            self.memo[query] = (self.lane.search(query, max(k, RRF_DEPTH)), self.lane.last_route)
+        hits, self.last_route = self.memo[query]
+        return hits[:k]
+
+
+def corpus_hash(chunks: list[dict]) -> str:
+    """Dense-2.2: the visible prefix texts a stored-score lane was computed on; a re-ingest makes it stale."""
+    return hashlib.sha256("\n".join(sorted(emb_key("document", prefix_text(c, c["text"])) for c in chunks)).encode()).hexdigest()
+
+
+def load_scores(lane: str, chunks: list[dict] | None = None) -> dict[str, dict[str, float]]:
+    meta = json.loads((EMBEDDINGS / lane / "meta.json").read_text("utf-8"))
+    if chunks is not None and meta.get("corpus") != corpus_hash(chunks):
+        raise SystemExit(f"{lane}: stored scores are for another chunk set; re-run embed.py --model m3")
+    path = EMBEDDINGS / lane / "scores.jsonl"
+    return {r["sha"]: r["s"] for r in map(json.loads, path.read_text("utf-8").splitlines()) if r}
+
+
+def paired_interval(a: dict[str, float], b: dict[str, float], n: int = 10000, seed: int = 0) -> list[float]:
+    """Paired bootstrap 95% interval of mean(a - b) over b's questions (S9.5 method)."""
+    d = [a[q] - b[q] for q in sorted(b)]
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choice(d) for _ in d) / len(d) for _ in range(n))
+    return [round(means[int(0.025 * n)], 4), round(means[int(0.975 * n) - 1], 4)]
+
+
+def live(lanes: tuple, models: dict, suspect: frozenset = frozenset()) -> dict:
+    """Dense-2.5: eligibility of a config from its distinct models' item-0 measurements (meta.json `live`)."""
+    ms = sorted({LANE_MODEL.get(x, x) for x in lanes if x != "bm25"})
+    gb = sum(models[m]["need_gb"] for m in ms)
+    sec = sum(models[m]["query_median_s"] for m in ms)
+    why = [r for r, bad in (("no live path", any(x in LANE_MODEL for x in lanes)),
+                            ("pipeline suspect", any(x in suspect for x in lanes)),
+                            (f"memory {gb:.1f} GB > {LIVE_GB}", gb > LIVE_GB + 1e-9),
+                            (f"query {sec:.2f} s > {LIVE_S}", sec > LIVE_S + 1e-9)) if bad]
+    return {"models": ms, "gb": round(gb, 2), "query_s": round(sec, 3), "params": sum(DENSE[m][1] for m in ms),
+            "eligible": not why, "reason": "; ".join(why)}
+
+
+def simplest(tied: list[str], lanes: dict[str, tuple], lv: dict[str, dict]) -> str:
+    """Dense-2.6 (i): fewer lanes (BM25 counts), then fewer parameters, then faster query time, then name."""
+    return min(tied, key=lambda c: (len(lanes[c]), lv[c]["params"], lv[c]["query_s"], c))
+
+
+def select(dev_rows: dict[str, list[dict]], base: str, lanes: dict[str, tuple], lv: dict[str, dict]) -> dict:
+    """Dense-2.6 (i): best of the eligible pool, its tie group; the base stays when it is inside the tie."""
+    pool = sorted(c for c in dev_rows if lv[c]["eligible"])
+    ties = tie_group({c: dev_rows[c] for c in pool})
+    keep = base in ties["tied"]
+    return {**ties, "pool": len(pool), "base_in_tie": keep, "selected": base if keep else simplest(ties["tied"], lanes, lv)}
+
+
+B2A = "bm25(B2-adopted)"  # Dense-2.4: config names carry the BM25 setting
+
+
+def _cname(lanes: tuple) -> str:
+    return "+".join(B2A if x == "bm25" else x for x in lanes) if len(lanes) > 1 else f"{lanes[0]}:prefix"
+
+
+def run_dense2() -> dict:
+    """Dense-2.3-2.7 on the v2 sets: each lane alone, BM25 + one or two lanes, BM25 + the three bge-m3 outputs,
+    two re-weighting controls; eligibility from the item-0 measurements; base-first selection."""
+    chunks = load_chunks()
+    sets = v2_sets()
+    sw = CONFIGS["B2-adopted"]
+    base = f"{B2A}+granite"
+    r, cfg = {"pre_s6": _run_routed(chunks, sets, PRE_S6)}, {"pre_s6": PRE_S6}
+    res: dict = {"sets": {s: len(q) for s, q in sets.items()}, "base": base, "switches": list(sw), "safety": {},
+                 "rrf": {"k": RRF_K, "depth": RRF_DEPTH, "weights": "equal"}, "models": {}}
+    names = [m for m in (*S9_LOCAL, *DENSE2_NEW) if (EMBEDDINGS / m / "meta.json").exists()]
+    res["skipped"] = [m for m in (*S9_LOCAL, *DENSE2_NEW) if m not in names]  # Dense-2.1: could not run
+    lane = {"bm25": Cached(BM25(chunks, analyzer=Analyzer(sw)))}
+    meta = {}
+    for m in names:
+        meta[m] = json.loads((EMBEDDINGS / m / "meta.json").read_text("utf-8"))
+        res["models"][m] = {k: meta[m].get(k) for k in ("model_id", "revision", "license", "dtype", "dim",
+                                                         "max_seq_length", "truncated", "truncated_v2", "live",
+                                                         "dense_check_min_cos", "prompt_names", "backend")}
+        lane[m] = Cached(Scored(chunks, load_scores(m, chunks), sw) if m in LANE_MODEL else
+                         Dense(chunks, load_vectors(m), prefix=True, switches=sw))
+    inf = {"need_gb": float("inf"), "query_median_s": float("inf")}  # Dense-2.0: no measurement, not eligible
+    models = {m: {k: (meta[m].get("live") or inf)[k] for k in inf} for m in names if m not in LANE_MODEL}
+    res["live_models"] = models
+    combos = {_cname((m,)): (m,) for m in names} | {_cname(("bm25", m)): ("bm25", m) for m in names}
+    combos |= {_cname(("bm25", a, b)): ("bm25", a, b) for a, b in itertools.combinations(names, 2)}
+    if {"bge-m3", *LANE_MODEL} <= set(names):
+        combos[_cname(("bm25", "bge-m3", *LANE_MODEL))] = ("bm25", "bge-m3", *LANE_MODEL)
+    controls = {f"{B2A}+granite+granite": ("bm25", "granite", "granite"), f"{B2A}+{B2A}+granite": ("bm25", "bm25", "granite")}
+    combos |= controls
+    res["bm25_alone"] = "bm25:B2-adopted"
+    r[res["bm25_alone"]] = _run_ix(lane["bm25"], sets)
+    for c, ls in combos.items():
+        r[c] = _run_ix(lane[ls[0]] if len(ls) == 1 else Fused(*(lane[x] for x in ls)), sets)
+        cfg[c] = sw
+    alone = lambda m: r[_cname((m,))]["dev"]["overall"]["EvidenceMRR"]  # noqa: E731
+    suspect = frozenset(m for m in names if m == "qwen3-4b" and "qwen3" in names and alone(m) < alone("qwen3") - 0.05)
+    res["pipeline_suspect"] = sorted(suspect)
+    fused = [c for c, ls in combos.items() if ls[0] == "bm25" and c not in controls]
+    lv = {c: live(combos[c][1:], models, suspect) for c in fused}
+    lv |= {c: {**live(combos[c][1:], models, suspect), "eligible": False, "reason": "control"} for c in controls}
+    res["live"] = lv
+    sel = select({c: r[c]["dev"]["rows"] for c in fused}, base, combos, lv)
+    res["selection"] = {**sel, "lanes": list(combos[sel["selected"]]),
+                        "bonferroni_interval_vs_base": None}
+    if sel["selected"] != base:
+        rb, rc = _rr(r[base]["dev"]["rows"]), _rr(r[sel["selected"]]["dev"]["rows"])
+        d = [rc[q] - rb[q] for q in sorted(rb)]
+        rng, n, a = random.Random(0), 10000, 0.05 / max(sel["pool"], 1)
+        means = sorted(sum(rng.choice(d) for _ in d) / len(d) for _ in range(n))
+        res["selection"]["bonferroni_interval_vs_base"] = [round(means[int(a / 2 * n)], 4), round(means[int((1 - a / 2) * n) - 1], 4)]
+        res["verdict"] = _judge(res, r, cfg, sets, base, sel["selected"])
+    else:
+        res["verdict"] = {"adopt": False, "reason": "base inside the tie group" if sel["base_in_tie"] else "selected = base"}
+    rb = {s: _rr(r[base][s]["rows"]) for s in sets}
+    pooled = lambda c: paired_interval({f"{s}:{q}": v for s in sets for q, v in _rr(r[c][s]["rows"]).items()},  # noqa: E731
+                                       {f"{s}:{q}": v for s in sets for q, v in rb[s].items()})
+    res["table"] = {}
+    for c in combos:
+        o = {s: r[c][s]["overall"] for s in sets}
+        row = {f"{s}_{k}": o[s][k] for s in sets for k in ("EvidenceMRR", "MRR", "EvidenceHit@1", "EvidenceHit@6",
+                                                           "Contamination@6")}
+        row["lanes"] = list(combos[c])
+        if c in lv:
+            row |= {k: lv[c][k] for k in ("models", "params", "gb", "query_s", "eligible", "reason")}
+            row["licence"] = sorted({str(meta[m].get("license")) for m in lv[c]["models"]})
+        if c != base and combos[c][0] == "bm25":
+            row["interval_dev"] = paired_interval(_rr(r[c]["dev"]["rows"]), rb["dev"])
+            row["interval_pooled_seen_data"] = pooled(c)
+        res["table"][c] = row
+    elig = [c for c in fused if lv[c]["eligible"]]
+    inel = [c for c in fused if not lv[c]["eligible"]]
+    dev_e = lambda c: r[c]["dev"]["overall"]["EvidenceMRR"]  # noqa: E731
+    if inel and elig:
+        bi, be = max(sorted(inel), key=dev_e), max(sorted(elig), key=dev_e)
+        res["best_ineligible"] = {"config": bi, "reason": lv[bi]["reason"], "dev_EvidenceMRR": dev_e(bi),
+                                  "vs_best_eligible": be, "interval": paired_interval(_rr(r[bi]["dev"]["rows"]),
+                                                                                      _rr(r[be]["dev"]["rows"]))}
+    best_all = max(sorted(fused), key=dev_e)
+    res["recommendation"] = {"best_overall_dev": best_all, "dev_EvidenceMRR": dev_e(best_all),
+                             "interval_pooled_seen_data": pooled(best_all) if best_all != base else None,
+                             "note": "claude_2 reading, not the rule; see verdict"}
+    res["by_category_dev"] = {c: {k: v["EvidenceMRR"] for k, v in r[c]["dev"]["by_category"].items()}
+                              for c in sorted(set(elig) | {base, best_all})}
+    res["controls"] = {c: round(dev_e(c) - dev_e(base), 4) for c in controls}
+    g = json.loads((ROOT / "eval" / "results" / "gemini_v2.json").read_text("utf-8"))
+    res["gemini_reference"] = {n: {s: x[s]["overall"]["EvidenceMRR"] for s in sets if s in x}
+                               for n, x in g.get("configs", {}).items() if "gemini" in n}
+    gold = {q["id"]: {emb_key("document", prefix_text(c, c["text"])) for c in chunks if c["chunk_id"] in set(q.get("relevant_chunk_ids") or [])}
+            for q in sets["dev"]}
+    res["truncation_split_dev"] = {}
+    for m in names:
+        if m in LANE_MODEL:
+            continue
+        tk = set(meta[m].get("truncated_keys") or [])
+        rows = r[_cname((m,))]["dev"]["rows"]
+        hit = [x for x in rows if x.get("evidence_rr") is not None and gold.get(x["id"], set()) & tk]
+        rest = [x for x in rows if x.get("evidence_rr") is not None and not gold.get(x["id"], set()) & tk]
+        mean = lambda v: round(sum(x["evidence_rr"] for x in v) / len(v), 4) if v else None  # noqa: E731
+        res["truncation_split_dev"][m] = {"n_truncated_evidence": len(hit), "EvidenceMRR_truncated": mean(hit),
+                                          "EvidenceMRR_rest": mean(rest)}
+    res["complementarity"] = {}
+    bd = {s: {x["id"]: _found(x) for x in r[res["bm25_alone"]][s]["rows"]} for s in sets}
+    for m in names:
+        c = _cname(("bm25", m))
+        res["complementarity"][c] = {
+            "dev": {"fused_only": [x["id"] for x in r[c]["dev"]["rows"] if _found(x) and not bd["dev"][x["id"]]],
+                    "bm25_only": [x["id"] for x in r[c]["dev"]["rows"] if not _found(x) and bd["dev"][x["id"]]]},
+            "holdout": {"fused_only": sum(_found(x) and not bd["holdout"][x["id"]] for x in r[c]["holdout"]["rows"]),
+                        "bm25_only": sum(not _found(x) and bd["holdout"][x["id"]] for x in r[c]["holdout"]["rows"])}}
+    res["configs"] = {n: {"dev": x["dev"], "holdout": seal(x["holdout"])} for n, x in r.items()}
+    for x in res["configs"].values():
+        for row in x["dev"]["rows"]:
+            row.pop("route", None)
+    return res
+
+
+# ------------------------------------------------------------- Rerank
+RERANK_RESULTS = ROOT / "eval" / "results" / "Rerank.json"
+RERANK_N = (20, 50)  # Rerank.3
+
+
+def path_lane(chunks: list[dict], lanes: tuple, sw: tuple = CONFIGS["B2-adopted"]):
+    """The fused answer-path lane for dense lanes `lanes` (BM25 always first), every lane routed with sw."""
+    dense = [Scored(chunks, load_scores(m, chunks), sw) if m in LANE_MODEL else
+             Dense(chunks, load_vectors(m), prefix=True, switches=sw) for m in lanes]
+    return Fused(BM25(chunks, analyzer=Analyzer(sw)), *dense)
+
+
+def v2_sets() -> dict:
+    return {"dev": benchmark.load_jsonl(benchmark.BENCH_V2), "holdout": benchmark.load_jsonl(benchmark.HOLDOUT_V2)}
+
+
+def candidates(lanes: tuple, n: int = max(RERANK_N), sets: dict | None = None) -> dict[str, list[tuple[str, list[dict]]]]:
+    """Rerank.2: per set, each question with the top n chunks of the answer path (after access control and filter)."""
+    chunks = load_chunks()
+    lane = path_lane(chunks, lanes)
+    sets = sets or v2_sets()
+    return {s: [(q["question"], [c for _, c in lane.search(q["question"], n)]) for q in qs] for s, qs in sets.items()}
+
+
 @functools.lru_cache(maxsize=4)  # ponytail: per-process cache; a re-ingest needs a new process
 def _index(switches: tuple, audience: str) -> BM25:
     return BM25(load_chunks(audience), analyzer=Analyzer(switches))
@@ -1301,7 +1537,15 @@ def main() -> int:
     ap.add_argument("--bv2", action="store_true", help="BV2: S9 configs re-scored on the v2 sets")
     ap.add_argument("--b3", action="store_true", help="B3: exact technical identifier candidates on the v2 sets")
     ap.add_argument("--b2", action="store_true", help="B2: identifier and model-name notation families on the v2 sets")
+    ap.add_argument("--dense2", action="store_true", help="Dense-2: more local lanes and three-lane fusion on the v2 sets")
     a = ap.parse_args()
+    if a.dense2:
+        res = run_dense2()
+        _dump(DENSE2_RESULTS, res)
+        print_table({s: {n: c[s]["overall"] for n, c in res["configs"].items()} for s in ("dev", "holdout")})
+        print(json.dumps({k: res.get(k) for k in ("sets", "skipped", "pipeline_suspect", "selection", "verdict",
+                                                  "recommendation", "best_ineligible", "controls", "live_models")}, indent=1))
+        return 0
     if a.b2:
         res = run_b2()
         _dump(B2_RESULTS, res)

@@ -50,6 +50,25 @@ ERRATA_N = {"dev": 4, "holdout": 8}
 ROLES = ("customer new to the product", "system integrator writing CAN code", "distributor or sales contact",
          "maintenance technician")
 PREFIX = {"dev": "bv2", "holdout": "ho3"}
+STAGE = "bv2"
+# Benchmark-4 (bv4 mode): a fresh sealed holdout only, written against v2 dev
+BV4_PRODUCT_Q = {"exact_spec": 3, "alias": 2, "natural_language_paraphrase": 2, "technical_identifier": 2,
+                 "protocol_howto": 1}
+BV4_MIT_Q = {"technical_identifier": 5, "protocol_howto": 4, "natural_language_paraphrase": 3, "alias": 2,
+             "exact_spec": 1}
+BV4_CANOPEN_BATCHES, BV4_CROSS = 3, 15
+BV4_NONANS = [{"ambiguous": 10, "unsupported": 10, "escalation": 5}] * 2
+
+
+def configure(stage: str) -> None:
+    """--stage bv4: work dir, id prefix and reference set of Benchmark-4 (MILESTONES Benchmark-4 item 3)."""
+    global STAGE, WORK
+    if stage not in ("bv2", "bv4"):
+        raise SystemExit(f"unknown stage {stage}")
+    STAGE = stage
+    if stage == "bv4":
+        WORK = WORK.parent / "bv4"
+        PREFIX["holdout"] = "ho4"
 
 
 def _sections(chunks):
@@ -67,10 +86,45 @@ def _dump_sections(path: Path, secs: dict, keys) -> None:
 
 
 def _v1():
+    """Reference questions a new question must not repeat: v1 for BV2, v2 dev for Benchmark-4."""
+    if STAGE == "bv4":
+        return benchmark.load_jsonl(benchmark.BENCH_V2)
     return benchmark.load_jsonl(benchmark.BENCH) + benchmark.load_jsonl(retrieve.HOLDOUT)
 
 
+def plan_bv4() -> None:
+    """Benchmark-4 item 1: holdout batches only; the CANopen pool excludes every section v2 dev uses as evidence."""
+    chunks = retrieve.load_chunks()
+    secs = _sections(chunks)
+    for d in ("src", "draft", "blind", "verify", "dispute", "adjudicate", "samefact"):
+        (WORK / d).mkdir(parents=True, exist_ok=True)
+    _dump_sections(WORK / "corpus.txt", secs, sorted(secs))
+    used = {(r["doc_id"], r["section_index"]) for q in _v1() for r in q["relevant"]}
+    fresh = sorted(k for k in secs if k[0] == "canopen" and k not in used)
+    batches = []
+
+    def add(kind, keys, quotas, **extra):
+        b = {"batch": f"ho4-H{len(batches) + 1:02d}", "set": "holdout", "kind": kind,
+             "sections": [list(k) for k in keys], "quotas": quotas,
+             "roles": [ROLES[(len(batches) + i) % 4] for i in range(2)], **extra}
+        batches.append(b)
+        _dump_sections(WORK / "src" / f"{b['batch']}.txt", secs, keys)
+
+    for d in PRODUCTS:
+        add("product", sorted(k for k in secs if k[0] == d), BV4_MIT_Q if d == "mit" else BV4_PRODUCT_Q, doc=d)
+    for i in range(BV4_CANOPEN_BATCHES):
+        add("canopen", fresh[i::BV4_CANOPEN_BATCHES], CANOPEN_Q, doc="canopen")
+    add("cross", sorted(k for k in secs if k[0] in PJI), {"cross_product_disambiguation": BV4_CROSS})
+    for q in BV4_NONANS:
+        add("nonanswerable", [], q)
+    (WORK / "plan.json").write_text(json.dumps(batches, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    print(f"{len(batches)} batches; new questions planned {sum(sum(b['quotas'].values()) for b in batches)}; "
+          f"fresh CANopen sections {len(fresh)}; work dir {WORK}")
+
+
 def plan() -> None:
+    if STAGE == "bv4":
+        return plan_bv4()
     chunks = retrieve.load_chunks()
     secs = _sections(chunks)
     for d in ("src", "draft", "blind", "verify", "dispute", "adjudicate", "samefact"):
@@ -274,7 +328,29 @@ def drop_overlap() -> None:
     print(f"dropped for remaining overlap: {len(ids)}: {' '.join(ids)}")
 
 
+def merge_bv4() -> int:
+    chunks = benchmark.load_jsonl(benchmark.CHUNKS)
+    st, idmap = _status(), {}
+    new = [q for q in _drafts("holdout") if st.get(q["id"]) in ("agreed", "adjudicated")]
+    for n, q in enumerate(new, 1):
+        idmap[q["id"]] = f"ho4-{n:03d}"
+        q["id"] = idmap[q["id"]]
+        q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
+    (WORK / "idmap.json").write_text(json.dumps(idmap, sort_keys=True, indent=1) + "\n", "utf-8")
+    errs = benchmark.validate(new, chunks, full_set=False) + benchmark.bv2_problems(new, chunks)
+    _save(benchmark.HOLDOUT_V3, new)
+    cats = {}
+    for q in new:
+        cats[q["category"]] = cats.get(q["category"], 0) + 1
+    print(f"{benchmark.HOLDOUT_V3.name}: {len(new)} questions, {len(errs)} errors; {dict(sorted(cats.items()))}")
+    for e in errs:
+        print("  " + e.split(":")[0])
+    return 1 if errs else 0
+
+
 def merge() -> int:
+    if STAGE == "bv4":
+        return merge_bv4()
     chunks = benchmark.load_jsonl(benchmark.CHUNKS)
     st = _status()
     idmap, out = {}, {}
@@ -305,7 +381,7 @@ def sample() -> None:
     st, idmap = _status(), json.loads((WORK / "idmap.json").read_text("utf-8"))
     rng = random.Random(SEED)
     pick = {}
-    for s, n_agreed, n_adj in (("dev", 7, 3), ("holdout", 13, 7)):
+    for s, n_agreed, n_adj in ((("holdout", 14, 6),) if STAGE == "bv4" else (("dev", 7, 3), ("holdout", 13, 7))):
         ids = sorted(i for i in idmap if i.startswith(PREFIX[s]))
         ag = [i for i in ids if st.get(i) == "agreed"]
         ad = [i for i in ids if st.get(i) == "adjudicated"]
@@ -332,11 +408,15 @@ def sheet() -> None:
     smp, st = json.loads((WORK / "sample.json").read_text("utf-8")), _status()
     idmap = json.loads((WORK / "idmap.json").read_text("utf-8"))
     final = {idmap[k]: k for k in idmap}
-    for s, path, title in (("dev", ROOT / "reviews" / "2026-10-24-BV2-operator-check.md", "開發題"),
-                           ("holdout", WORK.parent / "2026-10-24-BV2-operator-check-holdout.md", "保留題（封存）")):
-        rows = {final[q["id"]]: q for q in benchmark.load_jsonl(benchmark.BENCH_V2 if s == "dev" else benchmark.HOLDOUT_V2)
+    sheets = ((("holdout", WORK.parent / "2026-10-25-Benchmark4-operator-check-holdout.md", "Benchmark-4 保留題（封存）"),)
+              if STAGE == "bv4" else
+              (("dev", ROOT / "reviews" / "2026-10-24-BV2-operator-check.md", "開發題"),
+               ("holdout", WORK.parent / "2026-10-24-BV2-operator-check-holdout.md", "保留題（封存）")))
+    for s, path, title in sheets:
+        src = benchmark.HOLDOUT_V3 if STAGE == "bv4" else (benchmark.BENCH_V2 if s == "dev" else benchmark.HOLDOUT_V2)
+        rows = {final[q["id"]]: q for q in benchmark.load_jsonl(src)
                 if q["id"] in final}
-        head = [f"# BV2 抽查：{title}", "", "每題看三件事：問題看得懂、答案對、出處真的有寫這個答案。", ""]
+        head = [f"# {'Benchmark-4' if STAGE == 'bv4' else 'BV2'} 抽查：{title}", "", "每題看三件事：問題看得懂、答案對、出處真的有寫這個答案。", ""]
         body = _sheet_rows(smp["pick"][s], rows, st)
         drafts = {q["id"]: q for q in _drafts(s)}  # unsettled questions are not merged; read them from the drafts
         open_ids = [i for i in smp["unsettled"] if i in drafts]
@@ -347,7 +427,11 @@ def sheet() -> None:
 
 
 def main() -> int:
-    cmd, *rest = sys.argv[1:] or ["-h"]
+    args = sys.argv[1:]
+    if args[:1] == ["--stage"]:
+        configure(args[1])
+        args = args[2:]
+    cmd, *rest = args or ["-h"]
     fn = {"plan": plan, "check": check, "strip": strip, "compare": compare, "apply": apply, "overlap": overlap,
           "merge": merge, "sample": sample,
           "drop_overlap": drop_overlap, "sheet": sheet,

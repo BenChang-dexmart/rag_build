@@ -1911,3 +1911,124 @@ def test_gemini_guard_sends_only_benchmark_questions(monkeypatch, tmp_path):
             embed.run_gemini(todo, tmp_path / "v.jsonl", dict(meta))
     with pytest.raises(AssertionError, match="guard passed"):
         embed.run_gemini({"query": [q]}, tmp_path / "v.jsonl", dict(ok))
+
+
+# --- Dense-2 more local lanes ---
+def _scores(chunks, qs):
+    import retrieve
+    dk = lambda c: retrieve.emb_key("document", retrieve.prefix_text(c, c["text"]))  # noqa: E731
+    return {retrieve.emb_key("query", q): {dk(c): v for c, v in zip(chunks, vals)} for q, vals in qs.items()}
+
+
+def test_dense2_scored_lane_ties_filter_and_missing_question():
+    import retrieve
+    ch = [_meta_chunk("pji78", 0, "b", "pji78"), _meta_chunk("pji57", 0, "a", "pji57"),
+          _meta_chunk("canopen", 0, "c", doc_type="protocol")]
+    lane = retrieve.Scored(ch, _scores(ch, {"x": [2.0, 1.0, 2.0], "PJI57 x": [5.0, 1.0, 0.5]}), ("product_filter",))
+    assert [(s, c["doc_id"]) for s, c in lane.search("x")] == [(2.0, "canopen"), (2.0, "pji78"), (1.0, "pji57")]
+    assert [c["doc_id"] for _, c in lane.search("PJI57 x")] == ["pji57", "canopen"]  # pji78 filtered before the cut
+    assert lane.last_route == {"products": ["pji57"], "filtered": True}
+    with pytest.raises(KeyError):
+        lane.search("never scored")
+
+
+def test_dense2_scored_lane_access_control(tmp_path, monkeypatch):
+    import retrieve
+    rows = [_meta_chunk("pji57", 0, "a", "pji57"), _meta_chunk("rebot", 0, "z", doc_type="third_party")]
+    p = tmp_path / "chunks.jsonl"
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(benchmark, "CHUNKS", p)
+    ch = retrieve.load_chunks()
+    lane = retrieve.Scored(ch, _scores(ch, {"q": [1.0]}), ())
+    assert [c["doc_id"] for _, c in lane.search("q")] == ["pji57"]
+
+
+def test_dense2_three_lane_rrf_and_cache():
+    import retrieve
+
+    class Toy:
+        def __init__(self, ids):
+            self.ids, self.last_route, self.calls = ids, {"products": [], "filtered": False}, 0
+
+        def search(self, q, k=6):
+            self.calls += 1
+            return [(1.0, {"chunk_id": i}) for i in self.ids[:k]]
+
+    a, b, c = Toy(["x", "y"]), Toy(["y", "z"]), Toy(["z", "y"])
+    ca = retrieve.Cached(a)
+    hits = retrieve.Fused(ca, b, c).search("q")
+    k = retrieve.RRF_K
+    # y: ranks 2,1,2; z: -,2,1; x: 1,-,-
+    assert [h[1]["chunk_id"] for h in hits] == ["y", "z", "x"]
+    assert hits[0][0] == pytest.approx(1 / (k + 2) + 1 / (k + 1) + 1 / (k + 2))
+    retrieve.Fused(ca, b).search("q")
+    assert a.calls == 1  # the cached lane searched once for both configs
+    assert [x[1]["chunk_id"] for x in ca.search("q", k=1)] == ["x"]
+
+
+def test_dense2_sparse_and_colbert_scores_on_toy_vectors():
+    torch = pytest.importorskip("torch")
+    import embed
+    assert embed.sparse_score({1: 0.5, 2: 1.0}, {2: 0.25, 3: 9.0}) == pytest.approx(0.25)
+    q = torch.tensor([[1.0, 0.0], [0.0, 1.0]])
+    d = torch.tensor([[1.0, 0.0], [0.6, 0.8]])
+    assert embed.colbert_score(q, d) == pytest.approx((1.0 + 0.8) / 2)  # mean over query tokens of the max
+
+
+def test_dense2_eligibility_and_simplest():
+    import retrieve
+    models = {"granite": {"need_gb": 2.5, "query_median_s": 0.1}, "bge-m3": {"need_gb": 1.8, "query_median_s": 0.3},
+              "qwen3-4b": {"need_gb": 3.5, "query_median_s": 1.5}}
+    m3 = retrieve.live(("bge-m3", "m3-sparse", "m3-colbert"), models)
+    assert m3["models"] == ["bge-m3"] and m3["eligible"] is False and "no live path" in m3["reason"]  # one model
+    assert retrieve.live(("granite", "bge-m3"), models)["eligible"] is False  # 2.5 + 1.8 GB > 4.0
+    assert retrieve.live(("bge-m3",), models) == {"models": ["bge-m3"], "gb": 1.8, "query_s": 0.3, "reason": "",
+                                                   "params": retrieve.DENSE["bge-m3"][1], "eligible": True}
+    assert retrieve.live(("qwen3-4b",), models)["eligible"] is True
+    assert retrieve.live(("qwen3-4b",), models, frozenset({"qwen3-4b"}))["reason"] == "pipeline suspect"
+    lanes = {"b+granite": ("bm25", "granite"), "b+bge-m3": ("bm25", "bge-m3"),
+             "b+bge-m3+m3-sparse": ("bm25", "bge-m3", "m3-sparse")}
+    lv = {c: retrieve.live(ls[1:], models) for c, ls in lanes.items()}
+    assert retrieve.simplest(["b+granite", "b+bge-m3"], lanes, lv) == "b+granite"  # fewer parameters
+    assert retrieve.simplest(["b+bge-m3+m3-sparse", "b+bge-m3"], lanes, lv) == "b+bge-m3"  # fewer lanes
+
+
+def _rows(vals):
+    return [{"id": f"q{i}", "evidence_rr": v} for i, v in enumerate(vals)]
+
+
+def test_dense2_select_base_first_and_ineligible_never_selected():
+    import retrieve
+    lanes = {"base": ("bm25", "granite"), "x": ("bm25", "bge-m3"), "big": ("bm25", "qwen3-4b"),
+             "m3": ("bm25", "bge-m3", "m3-sparse")}
+    ok = {"eligible": True, "params": 1, "query_s": 0.1}
+    lv = {"base": {**ok, "params": 3}, "x": {**ok, "params": 5}, "big": {**ok, "eligible": False}, "m3": {**ok, "eligible": False}}
+    rows = {"base": _rows([0.5] * 40), "x": _rows([0.55] * 40), "big": _rows([1.0] * 40), "m3": _rows([1.0] * 40)}
+    sel = retrieve.select(rows, "base", lanes, lv)
+    assert sel["pool"] == 2 and sel["best"] == "x"  # ineligible configs never compete, even when best
+    assert sel["selected"] == "x" and not sel["base_in_tie"]  # constant +0.05: interval excludes 0
+    noisy = {"base": _rows([0.5, 0.6] * 20), "x": _rows([0.4, 0.75] * 20)}
+    sel = retrieve.select(noisy, "base", lanes, lv)
+    assert sel["base_in_tie"] and sel["selected"] == "base"  # base inside the tie group: no switch
+    eq = {"base": _rows([0.5] * 10), "x": _rows([0.5] * 10)}
+    assert retrieve.select(eq, "base", lanes, lv)["best"] == "base"  # equal means: first name in sorted order
+
+
+@pytest.mark.skipif(not (benchmark.CHUNKS.exists() and (Path(__file__).parent / "index/embeddings/bge-m3/meta.json").exists()),
+                    reason="needs the index and stored vectors")
+def test_dense2_base_and_bge_m3_reproduce_b2_results():
+    import retrieve
+    chunks, sets = retrieve.load_chunks(), retrieve.v2_sets()
+    b2 = json.loads((Path(__file__).parent / "eval/results/B2.json").read_text("utf-8"))["b3_on_b2"]["configs"]
+    for m, name in (("granite", "bm25+granite"), ("bge-m3", "bm25+bge-m3")):
+        lane = retrieve.path_lane(chunks, (m,))
+        got = {s: benchmark.run(lambda q: lane.search(q), qs)["overall"]["EvidenceMRR"] for s, qs in sets.items()}
+        assert got == {s: b2[name][s]["overall"]["EvidenceMRR"] for s in sets}
+
+
+def test_dense2_paired_interval():
+    import retrieve
+    b = {f"q{i}": 0.5 for i in range(20)}
+    assert retrieve.paired_interval(dict(b), b) == [0.0, 0.0]
+    lo, hi = retrieve.paired_interval({q: 1.0 for q in b}, b)
+    assert lo == hi == 0.5

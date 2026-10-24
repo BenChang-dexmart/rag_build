@@ -26,7 +26,8 @@ BENCH = ROOT / "eval" / "benchmark_v1_dev.jsonl"  # BV1 dev: BV0 + holdout_b1 + 
 CHUNKS = ROOT / "index" / "chunks.jsonl"
 BENCH_V2 = ROOT / "eval" / "benchmark_v2_dev.jsonl"  # BV2 item 2; v1 stays frozen for S6-S9
 HOLDOUT_V2 = ROOT / "eval" / "holdout_v2.jsonl"
-NEW_V2 = ("bv2-", "ho3-")  # ids of questions written in BV2 (new dev, new holdout)
+HOLDOUT_V3 = ROOT / "eval" / "holdout_v3.jsonl"  # Benchmark-4: fresh sealed holdout
+NEW_V2 = ("bv2-", "ho3-", "ho4-")  # ids of questions written in BV2 (new dev, new holdout)
 MIN_EVIDENCE = 8  # BV2 item 5
 
 CATEGORIES = {
