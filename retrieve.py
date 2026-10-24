@@ -575,6 +575,7 @@ def run_s8() -> dict:
     for m in models:
         meta = json.loads((EMBEDDINGS / m / "meta.json").read_text("utf-8"))
         meta.pop("speed_fp32", None)  # measured in S9; S8.json stays as closed
+        meta.pop("truncated_v2", None)  # BV2
         res["models"][m] = {**meta, "group": DENSE[m][0], "params": DENSE[m][1]}
         stores[m] = load_vectors(m)
         for rep in REPS:
@@ -711,6 +712,44 @@ def run_s9() -> dict:
     return res
 
 
+BV2_RESULTS = ROOT / "eval" / "results" / "BV2.json"
+
+
+def run_bv2() -> dict:
+    """BV2 item 11: the S9 configs re-scored on the v2 sets; S9 item 5 selection; a different winner is judged
+    against the current answer path bm25+granite (S9 decision 10). Gemini stops (decision 11)."""
+    chunks = load_chunks()
+    sets = {"dev": benchmark.load_jsonl(benchmark.BENCH_V2), "holdout": benchmark.load_jsonl(benchmark.HOLDOUT_V2)}
+    cfg = {"pre_s6": PRE_S6, "S7-adopted": CONFIGS["S7-adopted"]}
+    r = {n: _run_routed(chunks, sets, sw) for n, sw in cfg.items()}
+    res: dict = {"models": {}, "safety": {}, "rrf": {"k": RRF_K, "depth": RRF_DEPTH, "weights": "equal"},
+                 "sets": {s: len(q) for s, q in sets.items()}}
+    for m in S9_LOCAL:
+        meta = json.loads((EMBEDDINGS / m / "meta.json").read_text("utf-8"))
+        res["models"][m] = {k: meta.get(k) for k in ("model_id", "revision", "dtype", "truncated_v2", "speed_fp32")}
+        lane = lambda: Dense(chunks, load_vectors(m), prefix=True)  # noqa: E731
+        r[f"{m}:prefix"] = _run_ix(lane(), sets)
+        r[f"bm25+{m}"] = _run_ix(Fused(BM25(chunks, analyzer=Analyzer(CONFIGS["S7-adopted"])), lane()), sets)
+        cfg[f"bm25+{m}"] = CONFIGS["S7-adopted"]
+    fused = [f"bm25+{m}" for m in S9_LOCAL]
+    ties = tie_group({c: r[c]["dev"]["rows"] for c in fused})
+    speed = lambda c: (res["models"][c[5:]].get("speed_fp32") or {}).get("query_median_s", float("inf"))  # noqa: E731
+    sel = min(ties["tied"], key=lambda c: (DENSE[c[5:]][1], speed(c), c))
+    cur = f"bm25+{DEFAULT_DENSE}"
+    res["selection"] = {**ties, "selected": sel, "current": cur}
+    res["switch"] = _judge(res, r, cfg, sets, cur, sel) if sel != cur else {"adopt": False, "reason": "selected = current"}
+    res["fusion_vs_bm25"] = _judge(res, r, cfg, sets, "S7-adopted", cur)  # does fusion still beat BM25 on v2?
+    new = lambda x: x["id"].startswith(benchmark.NEW_V2)  # noqa: E731
+    res["dev_subsets"] = {c: {"v1_origin": benchmark.aggregate([x for x in r[c]["dev"]["rows"] if not new(x)]),
+                              "new": benchmark.aggregate([x for x in r[c]["dev"]["rows"] if new(x)])}
+                          for c in ("S7-adopted", *fused)}
+    res["configs"] = {n: {"dev": x["dev"], "holdout": seal(x["holdout"])} for n, x in r.items()}
+    for x in res["configs"].values():
+        for row in x["dev"]["rows"]:
+            row.pop("route", None)
+    return res
+
+
 @functools.lru_cache(maxsize=4)  # ponytail: per-process cache; a re-ingest needs a new process
 def _index(switches: tuple, audience: str) -> BM25:
     return BM25(load_chunks(audience), analyzer=Analyzer(switches))
@@ -774,7 +813,14 @@ def main() -> int:
     ap.add_argument("--s7", action="store_true", help="S7 prefix re-test on top of the adopted config")
     ap.add_argument("--s8", action="store_true", help="S8 dense lanes from the vectors embed.py stored")
     ap.add_argument("--s9", action="store_true", help="S9 RRF fusion of BM25 with each local dense lane")
+    ap.add_argument("--bv2", action="store_true", help="BV2: S9 configs re-scored on the v2 sets")
     a = ap.parse_args()
+    if a.bv2:
+        res = run_bv2()
+        _dump(BV2_RESULTS, res)
+        print_table({s: {n: c[s]["overall"] for n, c in res["configs"].items()} for s in ("dev", "holdout")})
+        print(json.dumps({k: res[k] for k in ("sets", "selection", "switch", "fusion_vs_bm25")}, indent=1))
+        return 0
     if a.s9:
         res = run_s9()
         _dump(S9_RESULTS, res)

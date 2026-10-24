@@ -1483,3 +1483,35 @@ def test_bv2_problems_and_sealed_validate_output(tmp_path, capsys, monkeypatch):
     assert benchmark.main() == 1
     out = capsys.readouterr().out
     assert "ho3-001" in out and secret not in out
+
+
+@pytest.mark.skipif(not (Path(__file__).parent / "eval" / "results" / "BV2.json").exists(), reason="BV2 not scored yet")
+def test_bv2_holdout_sealed_in_results():
+    hold = {q["id"] for q in benchmark.load_jsonl(benchmark.HOLDOUT_V2)}
+    for name in ("BV2.json", "S9.json"):
+        text = (Path(__file__).parent / "eval" / "results" / name).read_text("utf-8")
+        assert not any(f'"{i}"' in text for i in hold), name
+
+
+def test_bv2_status_flow(tmp_path, monkeypatch):
+    import bv2
+    monkeypatch.setattr(bv2, "WORK", tmp_path)
+    for d in ("draft", "verify", "dispute", "adjudicate", "blind"):
+        (tmp_path / d).mkdir()
+    rows = [{"id": f"bv2-D01-0{i}", "question": f"q{i}", "relevant": [{"doc_id": "pji57", "section_index": i,
+             "evidence": "12345678"}]} for i in (1, 2, 3)]
+    bv2._save(tmp_path / "draft" / "bv2-D01.jsonl", rows)
+    (tmp_path / "verify" / "bv2-D01.json").write_text(json.dumps({
+        "bv2-D01-01": {"sections": [["pji57", 1]]}, "bv2-D01-02": {"sections": [["pji57", 9]]},
+        "bv2-D01-03": {"sections": []}}))
+    bv2.compare("bv2-D01")
+    assert bv2._status() == {"bv2-D01-01": "agreed"}
+    assert [d["id"] for d in json.loads((tmp_path / "dispute" / "bv2-D01.json").read_text())] == ["bv2-D01-02", "bv2-D01-03"]
+    (tmp_path / "adjudicate" / "bv2-D01.json").write_text(json.dumps({
+        "bv2-D01-02": {"action": "rewrite", "row": {**rows[1], "question": "q2b"}}, "bv2-D01-03": {"action": "drop"}}))
+    bv2.apply("bv2-D01")
+    assert bv2._status()["bv2-D01-02"] == "rewritten" and bv2._status()["bv2-D01-03"] == "dropped"
+    assert [q["id"] for q in bv2._load(tmp_path / "draft" / "bv2-D01.jsonl")] == ["bv2-D01-01", "bv2-D01-02"]
+    (tmp_path / "verify" / "bv2-D01.json").write_text(json.dumps({"bv2-D01-02": {"sections": [["pji57", 2]]}}))
+    bv2.compare("bv2-D01")  # the rewrite now agrees: counted as adjudicated, the agreed one is not re-compared
+    assert bv2._status() == {"bv2-D01-01": "agreed", "bv2-D01-02": "adjudicated", "bv2-D01-03": "dropped"}

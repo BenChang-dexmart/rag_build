@@ -58,8 +58,17 @@ def inputs(with_children: bool = False) -> dict[str, list[str]]:
     return {"document": sorted(set(docs)), "query": sorted(set(queries()))}
 
 
-def queries() -> list[str]:
+def queries_v1() -> list[str]:
     return [q["question"] for q in benchmark.load_jsonl(benchmark.BENCH) + benchmark.load_jsonl(retrieve.HOLDOUT)]
+
+
+def queries_v2() -> list[str]:
+    """BV2 item 11: the v2 questions (v1 questions are part of v2 dev, so most are cached already)."""
+    return [q["question"] for f in (benchmark.BENCH_V2, benchmark.HOLDOUT_V2) if f.exists() for q in benchmark.load_jsonl(f)]
+
+
+def queries() -> list[str]:
+    return queries_v1() + queries_v2()
 
 
 def pending(want: dict[str, list[str]], have: dict) -> dict[str, list[str]]:
@@ -105,7 +114,9 @@ def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> 
     over = lambda kind, ts: sum(len(tok(model.prompts.get(kind, "") + t)["input_ids"]) > n for t in ts)  # noqa: E731
     meta["truncated"] = {"text": over("document", [c["text"] for c in chunks]),
                          "prefix": over("document", [retrieve.prefix_text(c, c["text"]) for c in chunks]),
-                         "query": over("query", queries())}
+                         "query": over("query", queries_v1())}  # S8.2 definition; S8/S9 results read it
+    if queries_v2():
+        meta["truncated_v2"] = {"query": over("query", queries_v2())}
     for kind, texts in todo.items():
         order = sorted(range(len(texts)), key=lambda i: len(texts[i]))  # similar lengths per batch
         for start in range(0, len(order), 8):
@@ -205,6 +216,9 @@ def gemini_truncated(k: str) -> tuple[int, dict]:
 
 
 def run_gemini(todo: dict[str, list[str]], path: Path, meta: dict) -> None:
+    v1 = set(queries_v1())
+    if any(t not in v1 for t in todo.get("query", [])):  # S9 decision 11: no new data goes to Gemini
+        raise SystemExit("refusing: Gemini gets no new questions (MILESTONES S9 decision 11)")
     k = api_key()
     meta.update({"model_id": GEMINI["id"], "license": "Gemini API terms (paid tier, approved 2026-10-21)",
                  "dim": 3072, "prompt_names": ["document", "query"]})
