@@ -4,8 +4,10 @@
 
 ## 目前狀態
 
-已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；當時 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准；reBot 2026-10-21 移除，現行 5 份；canopen、pji106 的轉檔修正為 `-p2`，操作員 2026-10-21 核准）、B0 plain BM25 baseline（操作員 2026-10-20 核准）、B1 別名／用語 ablation（操作員 2026-10-20 核准，保留 aliases + doc_product）。
-待做：順序以 `docs/MILESTONES.md` Planned order（2026-10-21 修訂）為準：BV1 題庫擴充 → B4 依產品過濾 → CLI → dense（S8 PASSED 2026-10-24）→ RRF（S9 PASSED 2026-10-24，已接上答案路徑） → BV2 題庫擴充（dev 300、holdout 298，PASSED 2026-10-24）→ B3（PASSED 2026-10-24，規則不採用）→ B2（PASSED 2026-10-24，採用 hex + model）→ 通用詞 → 本機 rerank → B5 → 生成端 → 圖片描述（多模態模型，進向量庫；P1 決定 37）。
+階段名稱 2026-10-24 改為「英文名-序號（中文說明）」，舊代號保留在括號與內文（對照見 `docs/PLAN.md`）。
+
+已完成：corpus manifest、markdown ingestion（Cleaning／Structuring／Chunking：清理、結構化、分塊、metadata、版本選擇）、Tokenizer（舊 R1）、Benchmark-1（舊 BV0）、Parsing（舊 P1）文件匯入流程（`pipeline.py`、`qc.py`；當時 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准；reBot 2026-10-21 移除，現行 5 份；canopen、pji106 的轉檔修正為 `-p2`，操作員 2026-10-21 核准）、BM25-1（舊 B0）plain BM25 baseline（操作員 2026-10-20 核准）、BM25-2（舊 B1）別名／用語 ablation（操作員 2026-10-20 核准，保留 aliases + doc_product）。
+待做：順序以 `docs/MILESTONES.md` Planned order（2026-10-21 修訂）為準：Benchmark-2（舊 BV1）題庫擴充 → Filter（舊 S6／B4）依產品過濾 → Trace（舊 S7）CLI → Dense-1（舊 S8，PASSED 2026-10-24）→ Fusion（舊 S9，RRF，PASSED 2026-10-24，已接上答案路徑）→ Benchmark-3（舊 BV2，dev 300、holdout 298，PASSED 2026-10-24）→ BM25-3（舊 B3，PASSED 2026-10-24，規則不採用）→ BM25-4（舊 B2，PASSED 2026-10-24，採用 hex + model）→ BM25-5（舊 G，PASSED 2026-10-24，量測後不採用）→ Dense-2 → Rerank → Benchmark-4（新保留題）→ Gate（舊 B5）→ 生成端 → 圖片描述（多模態模型，進向量庫；P1 決定 37）。
 
 ## 使用
 
@@ -23,7 +25,7 @@ pytest test_rag.py            # ingestion 不變量
 | `report.json` | 各 revision 的檔案、section／block／chunk 數、清理統計、warnings |
 | `cleaned/{doc_id}/{version}/*.md` | 清理後的文本，可與原始 markdown diff |
 
-## 新文件或改版文件（P1 匯入流程）
+## 新文件或改版文件（Parsing，舊 P1 匯入流程）
 
 ```bash
 # 一次性：轉檔環境（只有轉檔用 docling，其他程式純 stdlib）
@@ -81,13 +83,13 @@ manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑�
 - PDF 不進 git（`tech file/*.pdf` 已 gitignore）。原檔在 `/data/Dexmart/tech file/`；`rag/tech file/` 是工作副本，兩者以 corpus.json `pdf_sha256` 對應（同一顆硬碟，不算異地備份）。`pipeline.py update` 檢查每個現行 revision 的 PDF sha256 與登錄欄位（MILESTONES P1 決定 14–17）。
 - `.step` CAD 檔不進語料。
 
-## Retrieval tokenizer（R1）
+## Tokenizer（斷詞，舊 R1）
 
 `tokenizer.py`：`tokenize(text) -> list[str]`，chunk 與 query 共用。NFKC＋ASCII 小寫；技術識別碼保持完整（`pji57`、`3009h`、`0x706`、`07-23`、`15.5`）；型號連字號複合詞同時輸出全詞與各段；數字＋已知單位同時輸出全詞、數字、單位；CJK 用 bigram。試用：`python tokenizer.py "PJI57 額定轉矩"`。
 
 chunk metadata 新增：`section_key`（`preamble`｜`heading`）、`section_title` 可為 null、`section_title_source`（`heading`｜`file_header`｜`table_header`｜`preamble_header`｜`generated`）、`page_granularity`（現行一律 `page`；沒有頁碼對照檔時才是 `chapter_range`｜`document_range`｜`unknown`，`update` 不接受）。評測 ground truth 以 `doc_id + section_index`（可加 `chunk_id`）為準，不用 section_title。
 
-## Benchmark V0
+## Benchmark-1（第一版考題，舊 BV0）
 
 `eval/benchmark_v1_dev.jsonl`（dev，102 題：BV0 55 + 舊 holdout 12 + BV1 新題 35；MILESTONES BV1）：涵蓋 PROJECT_CONTEXT §十一 全部 10 類，另加 escalation（題數見 `--validate` 輸出）。每題的 ground truth 是 `relevant[{doc_id, section_index, section_title, evidence}]`（ingestion 改變後 remap 要 evidence 與 section_title 都對上才會自動移動，否則交人工；MILESTONES P1 決定 44）；`relevant_chunk_ids` 由 evidence 子字串推導。
 
@@ -98,7 +100,7 @@ python3 eval/benchmark.py --fill       # ingestion 改變後重算 relevant_chun
 
 `benchmark.run(retriever)` 接受 `retriever(question) -> [(score, chunk)]`，輸出 Hit@1/3/6、MRR、CorrectProduct@1、Contamination@1/3/6（overall 與各類別），以及 ambiguous／unanswerable 題的 top score、score margin、retrieved docs。
 
-## B0 plain BM25
+## BM25-1（基本關鍵字，舊 B0）
 
 ```bash
 python3 retrieve.py --bench   # 跑 benchmark，寫 eval/results/B0.json（兩次執行逐位元組相同）
@@ -108,7 +110,7 @@ python3 retrieve.py --bench   # 跑 benchmark，寫 eval/results/B0.json（兩�
 
 失敗分析：`eval/results/B0-analysis.md`（每題原因代碼，只分析不修）。
 
-## B1 別名／用語（ablation）
+## BM25-2（同義詞、術語，舊 B1）— 別名／用語 ablation
 
 ```bash
 python3 retrieve.py --bench   # 同時寫 eval/results/B0.json 與 B1.json，印出各組合分數表

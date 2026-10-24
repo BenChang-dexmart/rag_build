@@ -1,5 +1,7 @@
 # Milestones — approved requirements
 
+Stage names changed 2026-10-24 (operator): headings use 「English name-number (Chinese gloss, 舊 old id)」. The old ids stay in the brackets and in the body text, and code config names, review file names and commits keep the old ids (so `B2`, `S9 decision 10` and `reviews/…-B2.md` remain valid references). Mapping and plain-language summary: `docs/PLAN.md`.
+
 Source of truth for `rag-reviewer`. Read `docs/PROJECT_CONTEXT.md` first for principles and approved decisions. Each entry records what the operator approved, in the operator's terms. Implementers update this file only when the operator approves a change, and note the date.
 
 Global constraints (2026-10-20):
@@ -10,7 +12,7 @@ Global constraints (2026-10-20):
 - Byte-for-byte reproducible outputs.
 - Long-term target architecture: query pipeline stages 0–11 (request context → evidence gate). Stages are added one milestone at a time; each must be measurable on the benchmark.
 
-## M1-ING — Repository skeleton + ingestion (PASSED 2026-10-20)
+## Parsing（讀 PDF，舊 M1-ING）— Repository skeleton + ingestion (PASSED 2026-10-20)
 
 Deliverables: `corpus.json`, `ingest.py`, `test_rag.py`, `README.md`, `.gitignore`, `index/chunks.jsonl`.
 
@@ -58,7 +60,7 @@ Decision (2026-10-20, operator, resolving review `reviews/2026-10-20-M1-full.md`
 27. `source_path` is stored relative to `corpus.json` (POSIX separators) when the source is inside the repo, so output is byte-identical regardless of checkout location.
 28. The in-cell `<!-- image -->` residue in PJI78 conv2 is a conversion error, fixed in conv2 and logged (not a cleaning-rule change).
 
-## P1 — Document intake pipeline (PASSED 2026-10-20; operator Ben signed the six -p1 revisions after a 12-item PDF spot check)
+## Parsing（讀 PDF，舊 P1）— Document intake pipeline (PASSED 2026-10-20; operator Ben signed the six -p1 revisions after a 12-item PDF spot check)
 
 Operator requirement (2026-10-20): every RAG stage is owned by a program; when new data arrives, the pipeline updates the corpus by following the steps. Decisions: build before B0; manual trigger; docling for PDF conversion; program check first, human confirmation before a revision goes live; re-run all current documents through the new pipeline; benchmark remap automatic with ambiguous cases listed for a human.
 
@@ -118,7 +120,7 @@ P1 follow-up decisions, page numbers (2026-10-21, operator audit of indexing ste
 44. Benchmark remap checks the section title (operator approved 2026-10-22, 「好」): after the item-43 re-base, bv0-024 was silently kept at index 7 because the evidence `XT30` also occurs in the section that moved there. Each ground-truth entry now records `section_title`; `remap` keeps or moves an entry only when both the evidence and the title match, otherwise reports it for a human; `--validate` fails when the title does not match the section. Titles were filled from the index after the hand-checked item-43 remap.
 45. Step 2 (parsing) closed 2026-10-22 (operator 「結案，進 step 3」): the focused audit under items 42/43(3) (`reviews/2026-10-22-P1-parsing-audit2.md`) found 🔴 0, 🟡 0, 🟢 1. The 🟢 (80 lines in 11 canopen -p5 files where the Word level-2 bullet `o` became text, `- o …`, and level 3 is flattened) goes to step 3 as a deterministic rule, with no new revision; the signed -p5 files stay unchanged. Later parsing findings are fixed by new revisions under item 41(2).
 
-## C1 — Step 3 cleaning (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「清掉孤立分隔線，然後結案」)
+## Cleaning（清理，舊 C1）— Step 3 cleaning (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「清掉孤立分隔線，然後結案」)
 
 Operator decisions 2026-10-22: scope 「可以，就這 5 項」; internal URLs 「遮蔽成 [內部連結]」; score changes 「只報告，不擋」; fake spaces 「對照檔，跟頁碼對照檔同模式」; PJI running headers 「全部移除，依 docling 標記確認是頁首」.
 
@@ -137,7 +139,7 @@ Cleaning is part of ingest; `sources/` Markdown and the signed revision files ar
 
 Out of scope for C1: chunk size or overlap changes, heading hierarchy (step 4), deduplication, metadata enrichment, and any rule not listed above.
 
-## S4 — Step 4 document structuring (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「S4 核准」, which also accepts the delegated decisions listed in `reviews/2026-10-22-S4.md`)
+## Structuring（分章節，舊 S4）— Step 4 document structuring (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「S4 核准」, which also accepts the delegated decisions listed in `reviews/2026-10-22-S4.md`)
 
 Operator decisions 2026-10-22:
 - Heading levels: 「PDF 標籤＋PJI 用目錄縮排」.
@@ -222,7 +224,7 @@ Assigned to later steps (operator 2026-10-22, 「照表分配」):
 - Step 6 (metadata enrichment), scan #8: 「15.2 Multidrive」 is an alias of Multi-Drive Lite.
 - Step 7 (deduplication/versioning), scan #9: 34 groups of duplicate blocks.
 
-## S5 — Step 5 chunking (PASSED 2026-10-22; rag-reviewer 通過; operator /grill-me review then 「批准」)
+## Chunking（切段落，舊 S5）— Step 5 chunking (PASSED 2026-10-22; rag-reviewer 通過; operator /grill-me review then 「批准」)
 
 Operator decisions 2026-10-22:
 - Intro and note paragraphs split from their tables (scan #6): 「跟表格黏在一起」.
@@ -273,7 +275,7 @@ Known limits: inferred lines next to hand-set lines keep the over-wide P1 item-2
 
 Out of scope for S5: merging short sections, metadata aliases (step 6), deduplication (step 7), embedding (stage 8), any LLM.
 
-## R1 — Retrieval tokenizer (PASSED, frozen 2026-10-20)
+## Tokenizer（斷詞，舊 R1）— Retrieval tokenizer (PASSED, frozen 2026-10-20)
 
 Deliverables: tokenizer module + tests.
 
@@ -288,7 +290,7 @@ Out of scope for R1: BM25, boosting, CLI, benchmark.
 
 Known and deliberately deferred (decision 2026-10-20): `Nm` / `N.m` / `N·m`, `μ` / `u`, simplified/traditional terminology, product aliases, hex notation equivalence. These belong to later normalization / expansion ablations, added only after a benchmark case shows the failure. Do not change R1 to fix them.
 
-## BV0 — Benchmark V0 (started 2026-10-20)
+## Benchmark-1（第一版考題，舊 BV0）— Benchmark V0 (started 2026-10-20)
 
 Spec: PROJECT_CONTEXT §十一 (schema, categories, must-include cases) and the basic metrics of §十二 (Hit@1, Hit@3, Hit@6, MRR; for ambiguous / unsupported queries record top score, score margin, retrieved documents; no threshold invented).
 
@@ -307,7 +309,7 @@ Decision (2026-10-20, operator):
 
 Out of scope for BV0: BM25 or any retriever, boosting, normalization changes, threshold choice.
 
-## BV1 — Benchmark expansion (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「批准」)
+## Benchmark-2（150 題，舊 BV1）— Benchmark expansion (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「批准」)
 
 Operator 2026-10-22: 「出題容易，每題 ground truth 要對到正確的 section 才費工。而且題庫品質決定後面每個 ablation 可不可信，不能趕。還是增加題庫」. Decisions:
 - Old questions: 「全部併入 dev，holdout 全新出」. BV0 (55) and holdout_b1 (12) become dev; holdout_b1 has been read (B1 decision 12), so it is not blind.
@@ -349,7 +351,7 @@ Decision (2026-10-22, operator, after rag-reviewer round 1 「有條件通過」
 
 Operator decision (2026-10-22): BV1 accepted (「批准」) after rag-reviewer round 2 通過. Next stage: 6 (B4), starting with the `terms` re-test.
 
-## S6 — Stage 6: B4 product routing + metadata enrichment (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「批准」)
+## Filter（依產品過濾，舊 S6）— Stage 6: B4 product routing + metadata enrichment (PASSED 2026-10-22; rag-reviewer round 2 通過; operator 「批准」)
 
 Operator 2026-10-22 (/grill-me, all recommended options), then 「你幫我決定好了我只驗收成果 中間流程步驟驗證就交給你」: claude_2 decides the remaining details and runs every verification; the operator accepts the result. Covers Planned-order stage 6 and audit step 6 (Metadata Enrichment).
 
@@ -376,7 +378,7 @@ Result 2026-10-22 (claude_2; `eval/results/S6.json`, `python3 retrieve.py --s6`,
 
 Operator decision (2026-10-22): S6 accepted (「批准」). Prefix: 「前綴照你建議」. The prefix on top of the adopted config (aliases + doc_product + terms + product_filter) is re-tested as the first ablation of the next stage, with the rule fixed now: the S5 rule plus S6 checks (a)–(c) against `S6-adopted`, check (a) still referenced to the pre-S6 config. The measured S6 numbers for filter + prefix are known, so this re-test is not blind on the holdout aggregate; it is recorded for the operator in the result.
 
-## S7 — Stage 7: retrieval CLI with trace and prompt (PASSED 2026-10-22; rag-reviewer 通過; operator 「批准」)
+## Trace（查詢工具，舊 S7）— Stage 7: retrieval CLI with trace and prompt (PASSED 2026-10-22; rag-reviewer 通過; operator 「批准」)
 
 Operator 2026-10-22: 「開始第 7 階段」; details delegated (「你幫我決定好了我只驗收成果」). Planned-order stage 7: a CLI that prints the evidence and the prompt and does not call any LLM; PROJECT_CONTEXT §十四 (one retrieval entry point with a trace; the CLI has `--trace`; the trace answers 「為什麼這段 evidence 被找到？」). All items below are claude_2, delegated.
 
@@ -394,7 +396,7 @@ Result 2026-10-22 (claude_2):
 
 Operator decision (2026-10-22): S7 accepted (「批准」) after trying the CLI.
 
-## S8 — Stage 8: dense retrieval lanes (PASSED 2026-10-24; rag-reviewer 通過 after round 2; operator 「對，照做」)
+## Dense-1（語意搜尋，舊 S8）— Stage 8: dense retrieval lanes (PASSED 2026-10-24; rag-reviewer 通過 after round 2; operator 「對，照做」)
 
 Operator 2026-10-22: 「三個都試可以嗎」 (three local embedding models) plus the Gemini embedding API (Planned-order decision 2026-10-21); details delegated. Goal: measure dense (meaning-based) retrieval on the same benchmark and pick the lanes that go into fusion (stage 9). Nothing in `retrieve.DEFAULT` changes in S8; adoption into the answer path happens at stage 9 with the S5 rule.
 
@@ -413,7 +415,7 @@ Decision (2026-10-23 / 2026-10-24, operator, after the S8 reviews; `reviews/2026
 8. Gemini truncation (item 2) measured once with the API's `inputTokenLimit` and `:countTokens` (operator 2026-10-23: 「實際量一次」). The measurement sent the chunk text (both representations) and all 152 benchmark questions, holdout included, to the Gemini API once more; the same texts had already been sent when the vectors were embedded, so no new kind of data left. Result: limit 8192 tokens, 0 truncated for text, prefix and questions. Ratified by the operator 2026-10-24.
 9. Selected for stage 9 by the S8.5 rule: local `qwen3:prefix`, API `gemini:prefix` (reference only, see Planned order 2026-10-23). Parent/child with the dense lane not adopted (dev EvidenceMRR −0.0046).
 
-## S9 — Stage 9: fusion (RRF) of lexical and dense lanes (PASSED 2026-10-24; rag-reviewer round 3 有條件通過, triage fixes applied; operator 「好，S9 PASSED」)
+## Fusion（合併兩種搜尋，舊 S9）— Stage 9: fusion (RRF) of lexical and dense lanes (PASSED 2026-10-24; rag-reviewer round 3 有條件通過, triage fixes applied; operator 「好，S9 PASSED」)
 
 Inputs decided by the operator 2026-10-23 (Planned order): candidate local models, Gemini as reference only, precision by measurement, the local selection rule. Spec details below are claude_2's (delegated, MILESTONES since S6). Goal: combine the BM25 lane (`S7-adopted`) with one local dense lane by Reciprocal Rank Fusion, pick the local model by the fixed rule, and decide with the usual adoption rule whether fusion enters the answer path.
 
@@ -434,7 +436,7 @@ Decision (2026-10-24, operator, after the S9 reviews; `reviews/2026-10-24-S9.md`
 10. "Adopted" in item 6 is the rule's verdict: when the pre-registered rule says adopt, `DEFAULT` switches without a separate sign-off; PASSED still needs the operator. `retrieve.py` / `cli.py` may load the local query encoder (Global constraints exception). `bm25+granite` enters the answer path as the rule selected it; the four local models are compared again when the benchmark grows (BV2). The edit blocked by the environment overnight is made with the operator present.
 11. Gemini: no new data is sent in development either (「先不使用」). The stored Gemini vectors stay a reference line until the benchmark changes, then the reference stops. Amended by the operator 2026-10-24 (「我想看gemini用新題庫」, then 「送全部 446 題，只當參考」): the v2 benchmark questions (dev and holdout, written from the manuals, no customer data) are sent once to Gemini so the reference line exists on v2; no documents are sent (all chunk vectors are already stored); Gemini stays a reference only, never a selection candidate or part of the answer path.
 
-## BV2 — Benchmark expansion to about 600 questions (PASSED 2026-10-24; rag-reviewer round 3 有條件通過 with no findings; operator 「BV2 PASSED」 after reading the 30-question sample)
+## Benchmark-3（600 題，舊 BV2）— Benchmark expansion to about 600 questions (PASSED 2026-10-24; rag-reviewer round 3 有條件通過 with no findings; operator 「BV2 PASSED」 after reading the 30-question sample)
 
 Operator 2026-10-24 (Planned order 9b, S9 decisions 10–11): about 600 questions in total, written by Claude agents that see only the documents, half dev and half a new sealed holdout, before B3; no customer questions from `../chat-bot` (「先不用chatbot的題目」); no Gemini. Policy answers the same day: the old holdout becomes dev (「改當開發題」); writer / verifier disagreements go to a third agent (「第三個代理裁決」); the operator checks 30 questions (「隨機 30 題」; how they are drawn is item 10). Spec details are claude_2's (delegated); spec review and triage in `reviews/2026-10-24-BV2-spec.md`. Goal: enough questions per category that later stages (B3, B2, rerank, Gate) can show real differences; the S9 model choice is re-checked on the new sets.
 
@@ -467,7 +469,7 @@ Operator decisions at acceptance (2026-10-24):
 4. Live query encoder memory gate: refuse with a message when available memory is below the model's need, as `embed.py` does (「記憶體不夠就拒絕並提示」); built and reviewed separately, accepted together with B3.
 5. Each stage stops for operator acceptance before the next one starts (「我希望是每個Section驗收」); B3 runs automatically up to acceptance.
 
-## B3 — Stage 10: exact technical identifier scoring (PASSED 2026-10-24, no candidate adopted by the rule; rag-reviewer 通過; operator 「B3 PASSED」; spec review `reviews/2026-10-24-B3-spec.md`)
+## BM25-3（型號精確比對，不採用，舊 B3）— Stage 10: exact technical identifier scoring (PASSED 2026-10-24, no candidate adopted by the rule; rag-reviewer 通過; operator 「B3 PASSED」; spec review `reviews/2026-10-24-B3-spec.md`)
 
 Operator 2026-10-24 (BV2 acceptance): B3 runs automatically up to acceptance, spec details delegated to claude_2; each stage stops for acceptance. Goal: questions that write an object index, parameter number, CAN id or byte string get the paragraph that contains exactly that identifier first, on the fused answer path (`bm25+granite`), without hurting other questions. Scored on v2 (BV2 item 2).
 
@@ -500,7 +502,7 @@ Result 2026-10-24 (claude_2; `python3 retrieve.py --b3`, `eval/results/B3.json`,
 
 Operator decision at acceptance (2026-10-24, 「B3 PASSED」 after claude_2's recommendation): (1) B3 is closed with no change to the answer path; the item 10 points are accepted as listed. (2) The memory gate (BV2 acceptance decision 4, `reviews/2026-10-24-memory-gate.md`) is accepted with the batch threshold; a lower measured threshold for the live path is not built. (3) B2 is next. After B2, the B3 runner is re-run unchanged on top of B2 (more identifiers become containable once notations are unified); a B3 variant built on the holdout-derived finding (section-level containment) waits for a fresh holdout.
 
-## B2 — Stage 11: identifier and model-name notation (PASSED 2026-10-24, rule adopted `hex` + `model`; rag-reviewer 通過; operator 「對，開始」 after the acceptance questions; spec review `reviews/2026-10-24-B2-spec.md`)
+## BM25-4（寫法統一，舊 B2）— Stage 11: identifier and model-name notation (PASSED 2026-10-24, rule adopted `hex` + `model`; rag-reviewer 通過; operator 「對，開始」 after the acceptance questions; spec review `reviews/2026-10-24-B2-spec.md`)
 
 Operator 2026-10-24 (「B3 PASSED」 after claude_2's recommendation to do B2 next): runs automatically up to acceptance, spec details delegated to claude_2. Goal: the same identifier written in different notations matches on the search side (`0x3047` / `3047h`, `0x80` / `0080h`, `P09.22` / `09-22`, 「參數 0919」 / `09-19`, `PJI-57` / `PJI57`), without changing any chunk text (evidence stays verbatim; roadmap row 6: 「只在搜尋層，不改原文」). Scored on v2.
 
@@ -542,7 +544,7 @@ Operator decisions at acceptance (2026-10-24):
 3. B2.1 fix (「修：h 結尾至少 3 位數，同時去重複」): the `hex` h-suffix form needs at least 3 hex digits (as B3 item 1), so `24h` / `00h` are not identifiers; appended terms are de-duplicated and never repeat a token already in the query. The B2 rule is re-run on the fixed families; the fix is tested and reviewed on its own and accepted together with stage 12. If the rule's verdict changes, claude_2 stops and reports before going on.
 4. Next stage: 12, query-side generic-term handling from corpus statistics, automatic up to acceptance.
 
-## G — Stage 12: query-side generic terms (spec 2026-10-24)
+## BM25-5（問句常見字，不採用，舊 G）— Stage 12: query-side generic terms (spec 2026-10-24)
 
 Operator 2026-10-24 (B2 acceptance decision 4): runs automatically up to acceptance, spec details delegated to claude_2. Goal: words that only make a sentence a question (「什麼」, 「怎麼」, 「這個」, 「如果」) stop pulling unrelated paragraphs up the BM25 lane. Query side only; chunk tokens, lengths, IDF, chunk text and the dense query are unchanged. Scored on v2.
 
@@ -564,7 +566,7 @@ Out of scope for G: chunk-side changes, simplified / traditional conversion beyo
 
 Result (2026-10-24, claude_2): closed as measured, no code; nothing adopted, `DEFAULT` stays `B2-adopted`. The spec fault-finder (`reviews/2026-10-24-G-spec.md`) prototyped both candidates on dev, and a second agent re-measured them from a fresh script (`eval/g_measure.py`, output `eval/results/G_dev.txt`, dev only, deterministic). The two agree. Answer path (BM25 lane fused with granite), dev EvidenceMRR / MRR: base 0.7433 / 0.7649; (a) `df_stop` 0.7433 / 0.7649, 0 better, 0 worse; (b) `function_words` 0.7438 / 0.7625, 3 better, 1 worse (`ho2-032` evidence rank 2 to 4); (a)+(b) same as (b). So (a) fails item 3(ii) (fewer than 2 better), and (b) fails item 3(i) (dev MRR falls) and the item 3(iv) dev guard. Dev already rejects both, so the holdout was not scored (it stays at four scorings: BV2, B3, B2, B2.1). On the BM25 lane alone, (b) is 0.7141 to 0.7286 EvidenceMRR, 11 better, 0 worse. Fusion with granite absorbs the lane-level gain, so this is a record for the rerank stage (which reads a candidate pool), not an adoption path. (a) drops only title-prefix and digit tokens (`rev`, `8`, `dexmart`, `canopen`, `說明`, `1`, `data`; `canopen` from 8 dev questions), never a question word: the roadmap's corpus-df list does not reach the problem. The list was not tuned after the run (dropping 為什 / 什麼 / 可以 to rescue (b) would fit it to dev failures); a revised list would be a new pre-registered stage. Corrections to the spec text found by the fault-finder (spec text left as drafted, for the operator): the top-6 counts are, on `DEFAULT`, 什麼 37 (8 at rank 1), 的 35 (5), 如果 14 (1), 這個 3 (0); R1 does not fold simplified characters (什么 stays a token); 是不 is listed twice; single-character particles match only as isolated CJK runs. Four-model comparison: G adopts nothing, so the post-B2.1 comparison in `eval/results/B2.json` (`b3_on_b2.models`) stands: all four tied, granite kept, `bm25+bge-m3` dev 0.7663 / holdout 0.7362.
 
-## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
+## BM25-1（基本關鍵字，舊 B0）— Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).
 
@@ -581,7 +583,7 @@ Decision (2026-10-20, operator, after the B0 review):
 
 Out of scope for B0: any normalization or expansion (aliases, simplified/traditional, identifier forms), boosts or penalties, routing or metadata filtering, Evidence QC / Gate, thresholds, CLI, dense retrieval, RRF, reranker, parameter tuning.
 
-## B1 — Alias / terminology normalization (PASSED 2026-10-20; rag-reviewer 有條件通過, per-category table added, operator approved)
+## BM25-2（同義詞、術語，舊 B1）— Alias / terminology normalization (PASSED 2026-10-20; rag-reviewer 有條件通過, per-category table added, operator approved)
 
 Spec: PROJECT_CONTEXT §五 (normalization is search representation, never source evidence), §六 (product alias = entity resolution, centralized product_registry.json, documents reference product_id), §十三 (B1 row, every feature behind a config switch). Operator decisions 2026-10-20: term lists come from document wording, not from failing benchmark questions, and are measured on new held-out questions; the document's own product is added to its chunks' search representation in B1 behind its own switch; simplified Chinese is handled only as simplified spellings of listed terms (no full simplified/traditional conversion).
 
