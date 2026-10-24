@@ -43,6 +43,9 @@ def render(result: dict, trace: bool) -> str:
         if "fusion" in t:
             f = t["fusion"]
             out.append(f"fusion: RRF k={f['rrf_k']} over {' + '.join(f['lanes'])}, each lane top {f['depth']}")
+        if "rerank" in t:  # Rerank.5
+            rr = t["rerank"]
+            out.append(f"rerank: {rr['model']} {rr['mode']}-{rr['n']}, score = {rr['score']}")
         if "identifiers" in t:  # B3.7
             out.append(f"identifiers: {', '.join(t['identifiers']) or '(none)'}")
         if "exact" in t:
@@ -55,6 +58,9 @@ def render(result: dict, trace: bool) -> str:
         out.append("   " + " ".join(h["text"].split())[:160])
         if trace and "lanes" in h:
             out.append("   lanes: " + ", ".join(f"{n} #{r}" if r else f"{n} -" for n, r in h["lanes"].items()))
+        if trace and "ce_score" in h:
+            ce = "-" if h["ce_score"] is None else f"{h['ce_score']:.3f}"
+            out.append(f"   rerank: base #{h['base_rank']}, rrf_score {h['rrf_score']:.4f}, ce_score {ce}")
         if trace and h.get("appended"):
             out.append(f"   appended matched: {', '.join(h['appended'])}")
         if trace and "identifiers" in h:

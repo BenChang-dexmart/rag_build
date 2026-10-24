@@ -52,6 +52,7 @@ CONFIGS["B2-combined"] = CONFIGS["S7-adopted"] + ("hex", "model")  # B2.4: the f
 CONFIGS["B2-adopted"] = CONFIGS["S7-adopted"] + ("hex", "model")  # B2.4: the rule's verdict in eval/results/B2.json
 DEFAULT = CONFIGS["B2-adopted"]  # S7-adopted (S6 result + S7.1 prefix) + the B2.4 verdict (S9 decision 10)
 ROUTE_SWITCHES = ("product_filter", "model", "bare_model")  # the switches a lane's router depends on (B2.2)
+DEFAULT_RERANK = None  # Rerank.5: (model, mode, N), e.g. ("gte-rr", "rr", 20), when the rule adopts; None = no rerank
 DEFAULT_DENSE = "granite"  # S9.6: bm25+granite fused, adopted by the rule (operator 2026-10-24: rule verdict switches)
 
 
@@ -1426,11 +1427,21 @@ def run_dense2() -> dict:
 
 # ------------------------------------------------------------- Rerank
 RERANK_RESULTS = ROOT / "eval" / "results" / "Rerank.json"
-RERANK_N = (20, 50)  # Rerank.3
+RERANK_N = (10, 20, 50)  # Rerank.3: not tuned; N = 10 and 20 re-use the first stored scores of N = 50
+RR_MODELS = ("bge-rr-m3", "gte-rr", "jina-rr")
+RR_MODES = ("rr", "rrf")
+RR_LIVE_S, RR_LIVE_GB, RR_GUARD_MIN = 5.0, 4.0, 20  # Rerank.4 (claude_2's limits), Rerank.5 category guard size
 
 
-def path_lane(chunks: list[dict], lanes: tuple, sw: tuple = CONFIGS["B2-adopted"]):
-    """The fused answer-path lane for dense lanes `lanes` (BM25 always first), every lane routed with sw."""
+def path_dense() -> tuple:
+    """The dense lanes of the answer path (DEFAULT_DENSE may become a tuple after Dense-2)."""
+    d = DEFAULT_DENSE
+    return (d,) if isinstance(d, str) else tuple(d or ())
+
+
+def path_lane(chunks: list[dict], lanes: tuple, sw: tuple | None = None):
+    """The fused answer-path lane for dense lanes `lanes` (BM25 always first), every lane routed with sw (DEFAULT)."""
+    sw = DEFAULT if sw is None else sw
     dense = [Scored(chunks, load_scores(m, chunks), sw) if m in LANE_MODEL else
              Dense(chunks, load_vectors(m), prefix=True, switches=sw) for m in lanes]
     return Fused(BM25(chunks, analyzer=Analyzer(sw)), *dense)
@@ -1446,6 +1457,294 @@ def candidates(lanes: tuple, n: int = max(RERANK_N), sets: dict | None = None) -
     lane = path_lane(chunks, lanes)
     sets = sets or v2_sets()
     return {s: [(q["question"], [c for _, c in lane.search(q["question"], n)]) for q in qs] for s, qs in sets.items()}
+
+
+def rr_sample() -> list[dict]:
+    """Rerank.0: the 50 dev v2 questions of the measurements (seeded)."""
+    by = {q["id"]: q for q in benchmark.load_jsonl(benchmark.BENCH_V2)}
+    return [by[i] for i in random.Random(0).sample(sorted(by), 50)]
+
+
+def pair_key(q: str, doc: str) -> str:
+    """Rerank.2: score store key, hashes of the question and the chunk text only (64 + 64 hex)."""
+    return emb_key("query", q) + emb_key("document", doc)
+
+
+class NotScored(KeyError):
+    pass
+
+
+def stored_scorer(store: dict):
+    """Benchmark variant: the stored raw logit of every (question, prefix text) pair; a missing pair raises."""
+    def score(q: str, cs: list[dict]) -> list[float]:
+        try:
+            return [store[pair_key(q, prefix_text(c, c["text"]))][0] for c in cs]
+        except KeyError:
+            raise NotScored("rerank score not stored: run embed.py --rerank-score") from None
+    return score
+
+
+@functools.lru_cache(maxsize=1)
+def _rr_model(model: str):
+    import embed
+    return embed.reranker(model)  # memory gate (need_gb of meta.json) and offline load live in embed.py
+
+
+@functools.lru_cache(maxsize=2)
+def _rr_scorer(model: str):
+    """Live variant for retrieve(): a stored score when the pair has one, else the local cross-encoder (loaded once)."""
+    import embed
+    store = dict(embed.load_rr(model, load_chunks()))
+
+    def score(q: str, cs: list[dict]) -> list[float]:
+        texts = [prefix_text(c, c["text"]) for c in cs]
+        miss = [i for i, t in enumerate(texts) if pair_key(q, t) not in store]
+        if miss:
+            tok, m = _rr_model(model)
+            for i, x in zip(miss, embed.rr_score(tok, m, [(q, texts[i]) for i in miss])):
+                store[pair_key(q, texts[i])] = x
+        return [store[pair_key(q, t)][0] for t in texts]
+    return score
+
+
+class Reranked:
+    """Rerank.2-3: the top N of a Fused lane reordered by cross-encoder score (`rr`: ties by base rank) or by RRF of the
+    base rank and the cross-encoder rank (`rrf`, k 60, equal weights, ties by base rank); chunks outside the top N keep
+    their base order after the N. Every hit is a copy of its chunk with base_rank, rrf_score (the base fused score) and
+    ce_score (raw logit; None outside the top N). The score returned is ce_score for `rr`, the RRF of two for `rrf`."""
+
+    def __init__(self, base, score, mode: str, n: int):
+        if mode not in RR_MODES:
+            raise ValueError(f"unknown rerank mode {mode!r}")
+        self.base, self.score, self.mode, self.n = base, score, mode, n
+
+    def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
+        hits = self.base.search(query, max(k, self.n))
+        self.last_route = self.base.last_route
+        self.last_ranks = getattr(self.base, "last_ranks", {})
+        head, tail = hits[:self.n], hits[self.n:]
+        ce = self.score(query, [c for _, c in head])
+        by_ce = sorted(range(len(head)), key=lambda i: (-ce[i], i))
+        ce_rank = {i: r for r, i in enumerate(by_ce, 1)}
+        out = []
+        for i, ((base_s, c), x) in enumerate(zip(head, ce)):
+            mix = 1 / (RRF_K + i + 1) + 1 / (RRF_K + ce_rank[i])
+            out.append((x if self.mode == "rr" else mix, i,
+                        {**c, "base_rank": i + 1, "rrf_score": base_s, "ce_score": x}))
+        out.sort(key=lambda t: (-t[0], t[1]))
+        out = [(s, c) for s, _, c in out]
+        return (out + [(s, {**c, "base_rank": len(head) + j, "rrf_score": s, "ce_score": None})
+                       for j, (s, c) in enumerate(tail, 1)])[:k]
+
+
+def rr_eligibility(metas: dict, skipped: dict | None = None) -> dict:
+    """Rerank.4: per model and N, from meta.json (`live`, licence) alone: commercial licence, median added seconds and
+    combined peak GB within the limits. Written before any dev question is scored and not changed afterwards."""
+    out = {}
+    for m in RR_MODELS:
+        meta, skip = metas.get(m) or {}, (skipped or {}).get(m)
+        lv, lic = meta.get("live") or {}, meta.get("license")
+        commercial = bool(lic) and "-nc" not in lic.lower()
+        out[m] = {}
+        for n in RERANK_N:
+            sec, gb = (lv.get("median_s") or {}).get(str(n)), lv.get("need_gb")
+            why = [r for r, bad in ((f"skipped: {skip}", bool(skip)),
+                                    ("not measured", sec is None or gb is None),
+                                    (f"licence {lic} is not for commercial use", not commercial),
+                                    (f"{sec} s > {RR_LIVE_S}", sec is not None and sec > RR_LIVE_S + 1e-9),
+                                    (f"{gb} GB > {RR_LIVE_GB}", gb is not None and gb > RR_LIVE_GB + 1e-9)) if bad]
+            out[m][str(n)] = {"seconds": sec, "gb": gb, "licence": lic, "commercial": commercial,
+                              "eligible": not why, "reason": "; ".join(why)}
+    return out
+
+
+def rr_tier(el: dict) -> int:
+    """Rerank.2 tiers: 1 live-eligible at some N, 2 licence-eligible only (quality), 3 not for commercial use (reference)."""
+    if not all(e["commercial"] for e in el.values()):
+        return 3
+    return 1 if any(e["eligible"] for e in el.values()) else 2
+
+
+def rr_guard(base_rows: list[dict], rows: list[dict]) -> dict:
+    """Rerank.5 category guard (dev): a category with >= RR_GUARD_MIN answerable questions fails when the paired
+    bootstrap interval of (config - base) per-question EvidenceRR lies wholly below 0; others are reported, not gated."""
+    cats, ok = {}, True
+    for cat in sorted({x["category"] for x in rows}):
+        pick = lambda rs: {x["id"]: x["evidence_rr"] for x in rs if x["category"] == cat and x.get("evidence_rr") is not None}  # noqa: E731
+        a, b = pick(rows), pick(base_rows)
+        if not a:  # None category: no answerable question
+            cats[cat] = {"n": 0, "gated": False, "interval": None, "fail": False}
+            continue
+        iv = paired_interval(a, b)
+        gated = len(a) >= RR_GUARD_MIN
+        cats[cat] = {"n": len(a), "gated": gated, "interval": iv, "fail": gated and iv[1] < 0}
+        ok = ok and not cats[cat]["fail"]
+    return {"passed": ok, "categories": cats}
+
+
+def rr_select(rr: dict[str, dict[str, float]], pool: list[str], base: str) -> dict:
+    """Rerank.5: best of the pool (equal means: by name); tied = the pool configs, and the base, whose paired interval
+    of the per-question EvidenceRR difference against the best includes 0 (Dense-2 item 6 (i))."""
+    if not pool:
+        return {"best": None, "tied": [], "base_in_tie": None, "intervals": {}}
+    best = max(sorted(pool), key=lambda c: sum(rr[c].values()) / len(rr[c]))
+    iv = {c: paired_interval(rr[c], rr[best]) for c in [*sorted(pool), base] if c != best}
+    inside = lambda c: iv[c][0] <= 0 <= iv[c][1]  # noqa: E731
+    return {"best": best, "tied": sorted(c for c in pool if c == best or inside(c)), "base_in_tie": base == best or inside(base),
+            "intervals": iv}
+
+
+def rr_cost(table: dict, c: str) -> tuple:
+    """Rerank.5 cost order of tied configs: smaller N, `rr` before `rrf` (a cost rule), fewer parameters, faster, name."""
+    t = table[c]
+    return (t["n"], t["mode"] != "rr", t["params"], t["live"]["seconds"] or float("inf"), c)
+
+
+def _failing(a: dict, sf: dict) -> list[str]:
+    """Which S5 / S6 check a config failed (numbers are in the same record)."""
+    out = [n for n, bad in (("S5 dev EvidenceMRR gain > 0", a["dev_EvidenceMRR_gain"] <= 0),
+                            ("S5 dev MRR gain > 0", a["dev_MRR_gain"] <= 0),
+                            ("S5 holdout EvidenceMRR drop <= one question",
+                             a["holdout_EvidenceMRR_drop"] > a["holdout_one_question"] + 1e-4)) if bad]
+    return out + [f"S6 ({k}) on {s}" for s, x in sf.items() for k in "abc" if not x[k]]
+
+
+def run_rerank_stage() -> dict:
+    """Rerank.0-6 on the v2 sets: eligibility from meta.json, 3 models x {rr, rrf} x N in (10, 20, 50) from stored
+    scores (dev; holdout for the base and the tied group only), category guard, base-first selection with the cost
+    cascade through the S5 rule and S6 checks, and a dev-only quality verdict over the licence-eligible configs."""
+    import embed
+    chunks, sets, sw = load_chunks(), v2_sets(), DEFAULT
+    lanes = path_dense()
+    base = _cname(("bm25", *lanes))
+    metas = {m: json.loads(p.read_text("utf-8")) if (p := embed.RR_OUT / m / "meta.json").exists() else {} for m in RR_MODELS}
+    el = rr_eligibility(metas, {m: embed.RERANK[m].get("skipped") for m in RR_MODELS})
+    tiers = {m: rr_tier(el[m]) for m in RR_MODELS}
+    stores = {m: embed.load_rr(m, chunks) for m in RR_MODELS}
+    res: dict = {"sets": {s: len(q) for s, q in sets.items()}, "base": base, "switches": list(sw), "lanes": list(lanes),
+                 "rrf": {"k": RRF_K, "weights": "equal", "N": list(RERANK_N)}, "safety": {},
+                 "score": {"rr": "ce_score (raw logit)", "rrf": "RRF of base rank and cross-encoder rank"},
+                 "limits": {"seconds": RR_LIVE_S, "gb": RR_LIVE_GB, "guard_min_answerable": RR_GUARD_MIN},
+                 "live": el, "tiers": tiers, "models": {}}
+    for m in RR_MODELS:
+        c = embed.RERANK[m]
+        res["models"][m] = {"model_id": c["id"], "revision": c["revision"], "code_revision": c.get("code_revision"),
+                            "license": c["license"], "params": c["params"], "tier": tiers[m], "skipped": c.get("skipped"),
+                            "code_sha256": metas[m].get("code_sha256"), "live_measurement": metas[m].get("live"),
+                            "truncated_pairs_stored": metas[m].get("truncated_pairs"),
+                            "truncated_chunks": len(metas[m].get("truncated_keys") or [])}
+    cached = Cached(path_lane(chunks, lanes))
+    r, cfg = {"pre_s6": _run_routed(chunks, sets, PRE_S6)}, {"pre_s6": PRE_S6, base: sw}
+    r[base] = _run_ix(cached, sets)
+    dev, bdev = sets["dev"], r[base]["dev"]
+    rb = _rr(bdev["rows"])
+    gold = {q["id"]: {emb_key("document", prefix_text(c, c["text"])) for c in chunks if c["chunk_id"] in set(q.get("relevant_chunk_ids") or [])}
+            for q in dev}
+    mean = lambda v: round(sum(v) / len(v), 4) if v else None  # noqa: E731
+    table, make = {}, {}
+    for m in RR_MODELS:
+        for mode in RR_MODES:
+            for n in RERANK_N:
+                c = f"{m}:{mode}-{n}"
+                make[c] = lambda s, m=m, mode=mode, n=n: _run_ix(Reranked(cached, stored_scorer(stores[m]), mode, n), s)
+                row = {"model": m, "mode": mode, "n": n, "tier": tiers[m], "live": el[m][str(n)], "params": embed.RERANK[m]["params"],
+                       "score": "ce_score" if mode == "rr" else "rrf2", "revision": embed.RERANK[m]["revision"],
+                       "code_revision": embed.RERANK[m].get("code_revision"), "licence": embed.RERANK[m]["license"]}
+                try:
+                    r[c] = make[c]({"dev": dev})
+                except NotScored:
+                    table[c] = row | {"run": "not run"}
+                    continue
+                cfg[c] = sw
+                rows, ov = r[c]["dev"]["rows"], r[c]["dev"]["overall"]
+                tk = {k[64:] for k, (_, t) in stores[m].items() if t}
+                tp = {k for k, (_, t) in stores[m].items() if t}
+                hit_ids = {x["id"] for x in rows if x.get("evidence_rr") is not None and gold[x["id"]] and gold[x["id"]] <= tk}
+                hit = [x for x in rows if x["id"] in hit_ids]
+                rest = [x for x in rows if x.get("evidence_rr") is not None and x["id"] not in hit_ids]
+                old = {x["id"]: x for x in bdev["rows"]}
+                table[c] = row | {
+                    "run": "run", "dev": {k: ov[k] for k in ("EvidenceMRR", "MRR", "Hit@1", "EvidenceHit@1", "EvidenceHit@6", "Contamination@6")},
+                    "by_category_dev_EvidenceMRR": {k: v["EvidenceMRR"] for k, v in r[c]["dev"]["by_category"].items()},
+                    "interval_dev_vs_base": paired_interval(_rr(rows), rb), "guard": rr_guard(bdev["rows"], rows),
+                    "truncation": {"candidate_pairs_truncated": sum(pair_key(q["question"], prefix_text(h, h["text"])) in tp
+                                                                    for q in dev for _, h in cached.search(q["question"], n)),
+                                   "dev_questions_evidence_all_truncated": len(hit),
+                                   "EvidenceMRR_on_those": mean([x["evidence_rr"] for x in hit]),
+                                   "EvidenceMRR_on_rest": mean([x["evidence_rr"] for x in rest])},
+                    "changes_dev": {"better": [x["id"] for x in rows if x.get("evidence_rr") is not None and x["evidence_rr"] > old[x["id"]]["evidence_rr"]],
+                                    "worse": [x["id"] for x in rows if x.get("evidence_rr") is not None and x["evidence_rr"] < old[x["id"]]["evidence_rr"]]}}
+    ran = sorted(c for c, t in table.items() if t["run"] == "run")
+    ok = lambda c: table[c]["guard"]["passed"]  # noqa: E731
+    cost = lambda c: rr_cost(table, c)  # noqa: E731
+    rr = {c: _rr(r[c]["dev"]["rows"]) for c in [base, *ran]}
+    pool = [c for c in ran if table[c]["live"]["eligible"] and ok(c)]
+    res["pool"] = len(pool)
+    res["pool_configs"] = pool
+    res["selection"] = sel = rr_select(rr, pool, base)
+    # holdout: the base and the tied group only (sealed aggregates)
+    res["base_result"] = {"dev": {"overall": bdev["overall"], "by_category": bdev["by_category"]}}
+    for c in sel["tied"]:
+        try:
+            r[c] |= make[c]({"holdout": sets["holdout"]})
+            table[c]["holdout"] = seal(r[c]["holdout"])
+        except NotScored:
+            table[c]["holdout"] = "not run"
+    res["base_result"]["holdout"] = seal(r[base]["holdout"])
+    res["holdout_needed"] = [{"model": m, "n": n} for m, n in
+                             sorted({(table[c]["model"], table[c]["n"]) for c in sel["tied"] if table[c]["holdout"] == "not run"})]
+    note = "concerns a 512-token reranker on this machine's limits, not rerankers in general"
+    if not pool:
+        res["verdict"] = {"result": "no rerank", "adopt": False, "config": None, "note": note,
+                          "reason": "no live-eligible config with dev scores passes the category guard"}
+    elif sel["base_in_tie"]:
+        res["verdict"] = {"result": "no rerank", "adopt": False, "config": None, "note": note, "reason": "base inside the tie group"}
+    else:
+        tried, res["verdict"] = {}, None
+        for c in sorted(sel["tied"], key=cost):
+            if table[c]["holdout"] == "not run":
+                res["verdict"] = {"result": "pending", "adopt": False, "config": None, "note": note, "tried": tried,
+                                  "reason": f"holdout scores missing for {c}: see holdout_needed"}
+                break
+            a = _judge(res, r, cfg, sets, base, c)
+            tried[c] = a | {"failing": _failing(a, res["safety"][f"{c} vs {base}"])}
+            if a["adopt"]:
+                t = table[c]
+                res["verdict"] = {"result": c, "adopt": True, "config": [t["model"], t["mode"], t["n"]], "note": note, "tried": tried,
+                                  "reason": "first tied config in cost order that passes S5 and S6 (a)-(c)"}
+                break
+        res["verdict"] = res["verdict"] or {"result": "no rerank", "adopt": False, "config": None, "note": note, "tried": tried,
+                                            "reason": "no tied config passes S5 and S6 (a)-(c)"}
+    # quality verdict: licence-eligible configs with full dev scores, live limits ignored, dev only (never applied to DEFAULT_RERANK)
+    qpool = [c for c in ran if table[c]["live"]["commercial"] and ok(c)]
+    qsel = rr_select(rr, qpool, base)
+    q = {"pool": len(qpool), **qsel, "not_live": {c: table[c]["live"]["reason"] for c in qpool if not table[c]["live"]["eligible"]},
+         "result": "no rerank", "config": None, "note": "dev only, for a GPU server (stage 15); " + note}
+    if qpool and not qsel["base_in_tie"]:
+        for c in sorted(qsel["tied"], key=cost):
+            ev, mrr = (r[c]["dev"]["overall"][k] - bdev["overall"][k] for k in ("EvidenceMRR", "MRR"))
+            s6 = safety(r["pre_s6"]["dev"]["rows"], bdev["rows"], r[c]["dev"]["rows"], dev, True)
+            if ev > 0 and mrr > 0 and all(s6[k] for k in "abc"):
+                q |= {"result": c, "config": [table[c]["model"], table[c]["mode"], table[c]["n"]]}
+                break
+    res["quality_verdict"] = q
+    dev_e = lambda c: r[c]["dev"]["overall"]["EvidenceMRR"]  # noqa: E731
+    best_all = max(ran, key=dev_e) if ran else None
+    res["recommendation"] = {"best_overall_dev": best_all, "dev_EvidenceMRR": dev_e(best_all) if best_all else None,
+                             "base_dev_EvidenceMRR": bdev["overall"]["EvidenceMRR"],
+                             "interval_dev_vs_base": table[best_all]["interval_dev_vs_base"] if best_all else None,
+                             "note": "claude_2 reading, not the rule; see verdict and quality_verdict"}
+    samp = rr_sample()  # Rerank.2: the 50-question sample at N = 20, reference only
+    sb = _run_ix(cached, {"s": samp})["s"]["overall"]["EvidenceMRR"]
+    res["sample_reference"] = {"note": "50 dev questions, N = 20, low power, reference only", "base_EvidenceMRR": sb}
+    for m in RR_MODELS:
+        for mode in RR_MODES:
+            try:
+                res["sample_reference"][f"{m}:{mode}-20"] = _run_ix(Reranked(cached, stored_scorer(stores[m]), mode, 20), {"s": samp})["s"]["overall"]["EvidenceMRR"]
+            except NotScored:
+                pass
+    res["table"] = table
+    return res
 
 
 @functools.lru_cache(maxsize=4)  # ponytail: per-process cache; a re-ingest needs a new process
@@ -1474,24 +1773,26 @@ def _dense(model: str, audience: str, switches: tuple = CONFIGS["S7-adopted"]) -
 
 
 def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience: str = "external",
-             dense: str | None = DEFAULT_DENSE, b3: str | None = DEFAULT_B3) -> dict:
+             dense: str | None = DEFAULT_DENSE, b3: str | None = DEFAULT_B3, rerank: tuple | None = DEFAULT_RERANK) -> dict:
     """S7.2 entry point (PROJECT_CONTEXT §十四): hits plus a trace of why each was found.
     S9.6: by default BM25 fused with the local dense lane by RRF; dense=None gives BM25 alone (B3 never applies).
-    B3: b3='exact' adds the exact-identifier lane, b3='promote' promotes identifier chunks in the BM25 lane."""
+    B3: b3='exact' adds the exact-identifier lane, b3='promote' promotes identifier chunks in the BM25 lane.
+    Rerank.5: rerank=(model, mode, N) reorders the top N of the fused lane with the local cross-encoder (needs dense)."""
     if k < 1:
         raise ValueError(f"k must be at least 1, got {k}")
     switches = DEFAULT if switches is None else tuple(switches)
     index = _index(switches, audience)
     terms = index.terms(query)  # B2: with the notation expansion of the enabled families
     lane = b3_lane(index, _dense(dense, audience, switches), b3) if dense else index
-    hits = lane.search(query, k)
+    hits = (Reranked(lane, _rr_scorer(rerank[0]), rerank[1], rerank[2]) if dense and rerank else lane).search(query, k)
     route = index.last_route
     keep = route["products"]
     after = sum(1 for c in index.chunks if not (keep and c.get("product_id") and c["product_id"] not in keep))
     pos = {c["chunk_id"]: i for i, c in enumerate(index.chunks)}
     out = [{"rank": n, "score": round(score, 4), "chunk_id": c["chunk_id"], "doc_id": c["doc_id"],
             "title": c.get("title"), "section_title": c.get("section_title"), "pages": c.get("pages"),
-            "text": c["text"], "terms": {t: round(v, 4) for t, v in index.explain(pos[c["chunk_id"]], terms)}}
+            "text": c["text"], "terms": {t: round(v, 4) for t, v in index.explain(pos[c["chunk_id"]], terms)},
+            **{x: c[x] for x in ("base_rank", "rrf_score", "ce_score") if x in c}}  # Rerank.5: only when reranked
            for n, (score, c) in enumerate(hits, 1)]
     trace = {"switches": list(switches), "audience": audience, "query_tokens": terms, "route": route,
              "candidates": {"before_filter": len(index.chunks), "after_filter": after}}
@@ -1514,6 +1815,9 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
             if b3 == "promote":
                 h["promoted"] = h["chunk_id"] in lane.lanes[0].last_promoted
         trace["fusion"] = {"lanes": list(names), "rrf_k": RRF_K, "depth": RRF_DEPTH}
+        if rerank:
+            trace["rerank"] = {"model": rerank[0], "mode": rerank[1], "n": rerank[2],
+                               "score": "ce_score" if rerank[1] == "rr" else "rrf of base rank and ce rank"}
         if b3 == "exact":
             trace["exact"] = lane.lanes[2].last
     return {"query": query, "hits": out, "trace": trace}
@@ -1538,7 +1842,14 @@ def main() -> int:
     ap.add_argument("--b3", action="store_true", help="B3: exact technical identifier candidates on the v2 sets")
     ap.add_argument("--b2", action="store_true", help="B2: identifier and model-name notation families on the v2 sets")
     ap.add_argument("--dense2", action="store_true", help="Dense-2: more local lanes and three-lane fusion on the v2 sets")
+    ap.add_argument("--rerank", action="store_true", help="Rerank: cross-encoder configs from stored scores on the v2 sets")
     a = ap.parse_args()
+    if a.rerank:
+        res = run_rerank_stage()
+        _dump(RERANK_RESULTS, res)
+        print(json.dumps({k: res.get(k) for k in ("sets", "base", "tiers", "pool", "selection", "holdout_needed", "verdict",
+                                                  "quality_verdict", "recommendation")}, indent=1))
+        return 0
     if a.dense2:
         res = run_dense2()
         _dump(DENSE2_RESULTS, res)
@@ -1612,4 +1923,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.modules["retrieve"] = sys.modules["__main__"]  # embed.py (imported lazily by --rerank) must not load a second copy
     sys.exit(main())

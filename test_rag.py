@@ -2032,3 +2032,286 @@ def test_dense2_paired_interval():
     assert retrieve.paired_interval(dict(b), b) == [0.0, 0.0]
     lo, hi = retrieve.paired_interval({q: 1.0 for q in b}, b)
     assert lo == hi == 0.5
+
+
+# --- Rerank: local cross-encoder over the fused candidates ---
+class _RrBase:
+    """A toy fused lane: chunks a, b, c, ... in base order, base scores 1/(60+rank)."""
+
+    def __init__(self, ids="abcde"):
+        self.chunks = [{**_fake_chunk("d", i, text=t), "chunk_id": t, "title": "T", "section_path": []} for i, t in enumerate(ids)]
+        self.last_route, self.last_ranks = {"products": [], "filtered": False}, {"marker": 1}
+
+    def search(self, q, k=6):
+        return [(1 / (60 + i), c) for i, c in enumerate(self.chunks, 1)][:k]
+
+
+def _rr_store(base, scores):
+    import retrieve
+    return {retrieve.pair_key("q", retrieve.prefix_text(c, c["text"])): (s, False) for c, s in zip(base.chunks, scores)}
+
+
+def _rr_ids(hits):
+    return [c["chunk_id"] for _, c in hits]
+
+
+def test_rerank_rr_order_ties_by_base_rank_and_fields():
+    import retrieve
+    b = _RrBase()
+    lane = retrieve.Reranked(b, retrieve.stored_scorer(_rr_store(b, [1.0, 3.0, 3.0, 0.0, 2.0])), "rr", 5)
+    hits = lane.search("q", 5)
+    assert _rr_ids(hits) == ["b", "c", "e", "a", "d"]  # b and c tie at 3.0: base rank decides
+    assert [s for s, _ in hits] == [3.0, 3.0, 2.0, 1.0, 0.0]  # rr returns the raw logit as score
+    top = hits[0][1]
+    assert (top["base_rank"], top["ce_score"], top["rrf_score"]) == (2, 3.0, pytest.approx(1 / 62))
+    assert lane.last_route == b.last_route and lane.last_ranks == b.last_ranks  # trace data passes through
+
+
+def test_rerank_rrf_on_toy_rankings_and_exact_tie():
+    import retrieve
+    b = _RrBase("abc")
+    hits = retrieve.Reranked(b, retrieve.stored_scorer(_rr_store(b, [0.0, 2.0, 1.0])), "rrf", 3).search("q", 3)
+    assert _rr_ids(hits) == ["b", "a", "c"]  # ce ranks a=3 b=1 c=2: b 1/62+1/61, a 1/61+1/63, c 1/63+1/62
+    assert hits[0][0] == pytest.approx(1 / 62 + 1 / 61) and hits[0][1]["ce_score"] == 2.0
+    b = _RrBase("ab")
+    swap = retrieve.Reranked(b, retrieve.stored_scorer(_rr_store(b, [1.0, 2.0])), "rrf", 2).search("q", 2)
+    assert _rr_ids(swap) == ["a", "b"] and swap[0][0] == swap[1][0]  # equal RRF: base rank keeps a first
+
+
+def test_rerank_smaller_n_reuses_first_scores_and_outside_n_keeps_place():
+    import retrieve
+    b = _RrBase()
+    full = _rr_store(b, [1.0, 3.0, 2.0, 9.0, 9.0])
+    two = {k: v for k, v in list(full.items())[:2]}  # only the first two pairs stored
+    hits = retrieve.Reranked(b, retrieve.stored_scorer(two), "rr", 2).search("q", 5)
+    assert _rr_ids(hits) == ["b", "a", "c", "d", "e"]  # the two are reordered; c, d, e keep their base order after them
+    assert [h["base_rank"] for _, h in hits] == [2, 1, 3, 4, 5] and hits[2][1]["ce_score"] is None
+    with pytest.raises(retrieve.NotScored):  # N = 3 needs the third pair
+        retrieve.Reranked(b, retrieve.stored_scorer(two), "rr", 3).search("q", 5)
+    assert _rr_ids(retrieve.Reranked(b, retrieve.stored_scorer(full), "rr", 3).search("q", 3)) == ["b", "c", "a"]
+
+
+def test_rerank_k_at_most_n_and_pool_smaller_than_n():
+    import retrieve
+    b = _RrBase("abc")
+    lane = retrieve.Reranked(b, retrieve.stored_scorer(_rr_store(b, [0.0, 1.0, 2.0])), "rr", 10)
+    assert _rr_ids(lane.search("q", 2)) == ["c", "b"]  # k <= N: the first k after the reorder
+    assert _rr_ids(lane.search("q", 6)) == ["c", "b", "a"]  # a pool of 3 < N = 10 is scored whole
+
+
+def test_rerank_keeps_product_filter_and_access_control(tmp_path, monkeypatch):
+    import retrieve
+    rows = [_meta_chunk("pji78", 0, "b", "pji78"), _meta_chunk("pji57", 0, "a", "pji57"),
+            _meta_chunk("canopen", 0, "c", doc_type="protocol"), _meta_chunk("rebot", 0, "z", doc_type="third_party")]
+    p = tmp_path / "chunks.jsonl"
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(benchmark, "CHUNKS", p)
+    ch = retrieve.load_chunks()
+    assert "rebot" not in {c["doc_id"] for c in ch}
+    st = _toy_store(ch, [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]], {"PJI57 x": [1.0, 0.0], "x": [1.0, 0.0]})
+    base = retrieve.Fused(retrieve.Dense(ch, st))
+    lane = retrieve.Reranked(base, lambda q, cs: [float(-i) for i, _ in enumerate(cs)][::-1], "rr", 10)  # reverses the base order
+    for q in ("PJI57 x", "x"):
+        before = _rr_ids(base.search(q, 10))
+        after = _rr_ids(lane.search(q, 10))
+        assert sorted(after) == sorted(before) and after == before[::-1]  # same set (nothing added), reordered
+    assert "pji78" not in {c["doc_id"] for _, c in lane.search("PJI57 x", 10)}  # filter applied before the rerank
+    assert lane.last_route == {"products": ["pji57"], "filtered": True}
+
+
+def test_rerank_eligibility_tiers_and_none_category_guard():
+    import retrieve
+    metas = {"gte-rr": {"license": "apache-2.0", "live": {"need_gb": 2.4, "median_s": {"10": 1.5, "20": 4.0, "50": 9.0}}},
+             "bge-rr-m3": {"license": "apache-2.0", "live": {"need_gb": 4.2, "median_s": {"10": 2.0, "20": 4.0, "50": 9.0}}},
+             "jina-rr": {"license": "cc-by-nc-4.0", "live": {"need_gb": 2.0, "median_s": {"10": 0.5, "20": 1.0, "50": 2.0}}}}
+    el = retrieve.rr_eligibility(metas, {"jina-rr": "incompatible"})
+    assert [el["gte-rr"][n]["eligible"] for n in ("10", "20", "50")] == [True, True, False]
+    assert "9.0 s > 5.0" in el["gte-rr"]["50"]["reason"]
+    assert "4.2 GB > 4.0" in el["bge-rr-m3"]["10"]["reason"] and not any(e["eligible"] for e in el["bge-rr-m3"].values())
+    assert not el["jina-rr"]["10"]["eligible"] and "not for commercial use" in el["jina-rr"]["10"]["reason"]
+    assert "skipped" in el["jina-rr"]["10"]["reason"]
+    assert retrieve.rr_eligibility({})["gte-rr"]["10"]["reason"] == "not measured; licence None is not for commercial use"
+    assert [retrieve.rr_tier(el[m]) for m in retrieve.RR_MODELS] == [2, 1, 3]
+
+
+def _grow(cat, vals, ans=True):
+    return [{"id": f"{cat}{i}", "category": cat, **({"evidence_rr": v} if ans else {})} for i, v in enumerate(vals)]
+
+
+def test_rerank_category_guard_gates_only_large_categories_and_skips_none():
+    import retrieve
+    base = _grow("big", [0.5] * 30) + _grow("small", [0.5] * 5) + _grow("none", [0] * 3, ans=False)
+    worse = _grow("big", [0.2] * 30) + _grow("small", [0.1] * 5) + _grow("none", [0] * 3, ans=False)
+    g = retrieve.rr_guard(base, worse)
+    assert not g["passed"] and g["categories"]["big"]["fail"] and g["categories"]["big"]["gated"]
+    assert not g["categories"]["small"]["gated"] and not g["categories"]["small"]["fail"]  # reported, not gated
+    assert g["categories"]["none"] == {"n": 0, "gated": False, "interval": None, "fail": False}  # None category: no TypeError
+    same = retrieve.rr_guard(base, base)
+    assert same["passed"] and same["categories"]["big"]["interval"] == [0.0, 0.0]
+    mixed = _grow("big", [0.2, 0.8] * 15)  # same mean, wide interval: not wholly below 0
+    assert retrieve.rr_guard(_grow("big", [0.5] * 30), mixed)["passed"]
+
+
+def test_rerank_select_base_first_cost_order_and_best_by_name():
+    import retrieve
+    rr = lambda v: {f"q{i}": x for i, x in enumerate(v)}  # noqa: E731
+    pool = {"a:rr-20": rr([0.5, 0.6] * 20), "b:rr-10": rr([0.5, 0.6] * 20)}
+    sel = retrieve.rr_select({**pool, "base": rr([0.45, 0.67] * 20)}, list(pool), "base")
+    assert sel["best"] == "a:rr-20" and sel["base_in_tie"]  # equal means: by name; base inside the interval: no rerank
+    up = {"a:rr-20": rr([0.7, 0.8] * 20), "b:rr-10": rr([0.8, 0.7] * 20), "x:rrf-10": rr([0.2] * 40)}
+    sel = retrieve.rr_select({**up, "base": rr([0.5] * 40)}, list(up), "base")
+    assert not sel["base_in_tie"] and sel["tied"] == ["a:rr-20", "b:rr-10"]  # x is far below the best: not tied
+    assert retrieve.rr_select({}, [], "base")["best"] is None
+    live = {"seconds": 1.0}
+    t = {"m:rrf-10": {"n": 10, "mode": "rrf", "params": 1, "live": live}, "m:rr-20": {"n": 20, "mode": "rr", "params": 1, "live": live},
+         "n:rr-10": {"n": 10, "mode": "rr", "params": 5, "live": live}, "k:rr-10": {"n": 10, "mode": "rr", "params": 5, "live": {"seconds": 2.0}},
+         "j:rr-10": {"n": 10, "mode": "rr", "params": 5, "live": live}}
+    assert sorted(t, key=lambda c: retrieve.rr_cost(t, c)) == ["j:rr-10", "n:rr-10", "k:rr-10", "m:rrf-10", "m:rr-20"]
+
+
+@pytest.mark.skipif(importlib.util.find_spec("psutil") is None, reason="needs psutil (.venv)")
+def test_rerank_live_memory_gate_refuses_below_need_gb(tmp_path, monkeypatch):
+    import types
+    import embed
+    import psutil
+    import retrieve
+    monkeypatch.setattr(embed, "RR_OUT", tmp_path)
+    embed.rr_save("bge-rr-m3", {"live": {"need_gb": 3.0}})
+    monkeypatch.setattr(psutil, "virtual_memory", lambda: types.SimpleNamespace(available=1 * 1024 ** 3))
+    monkeypatch.setattr(psutil.Process, "memory_info", lambda self: types.SimpleNamespace(rss=0))
+    retrieve._rr_model.cache_clear()
+    with pytest.raises(SystemExit, match=r"refusing to load BAAI/bge-reranker-v2-m3: 1\.0 GB available, needs 3\.0 GB"):
+        embed.reranker("bge-rr-m3")  # refused before torch is imported or any weights load
+    c = retrieve.load_chunks()[0]
+    monkeypatch.setattr(retrieve, "load_chunks", lambda *a: [c])
+    retrieve._rr_scorer.cache_clear()
+    with pytest.raises(SystemExit, match="refusing to load"):  # a pair without a stored score goes through the gate
+        retrieve._rr_scorer("bge-rr-m3")("a question not stored", [c])
+    retrieve._rr_scorer.cache_clear()
+
+
+def test_rerank_truncation_cuts_only_the_chunk_and_counts_and_unsorts(monkeypatch):
+    torch = pytest.importorskip("torch")
+    tk = pytest.importorskip("tokenizers")
+    from transformers import PreTrainedTokenizerFast
+    import embed
+    vocab = {f"w{i}": i for i in range(30)} | {"[UNK]": 30, "[PAD]": 31}
+    t = tk.Tokenizer(tk.models.WordLevel(vocab, unk_token="[UNK]"))
+    t.pre_tokenizer = tk.pre_tokenizers.Whitespace()
+    tok = PreTrainedTokenizerFast(tokenizer_object=t, unk_token="[UNK]", pad_token="[PAD]")
+    monkeypatch.setattr(embed, "RR_MAXLEN", 10)
+    monkeypatch.setattr(embed, "RR_QUERY_MAX", 6)
+    q, long, short = "w1 w2 w3", " ".join(["w4"] * 20), "w5 w6"
+    enc, cut = embed.rr_encode(tok, [q, q], [long, short])
+    assert enc["input_ids"].shape[1] == 10 and enc["input_ids"][0][:3].tolist() == [1, 2, 3]  # the query is intact
+    assert cut == [True, False] and enc["attention_mask"][1].sum().item() == 5
+    with pytest.raises(ValueError, match="refusing to cut"):
+        embed.rr_encode(tok, [" ".join(["w1"] * 6)], [short])
+    model = lambda input_ids, attention_mask: __import__("types").SimpleNamespace(  # noqa: E731
+        logits=attention_mask.sum(1, keepdim=True).float())
+    pairs = [(q, long), (q, short), (q, "w7 w8 w9 w1")]
+    assert embed.rr_score(tok, model, pairs) == [(10.0, True), (5.0, False), (7.0, False)]  # input order, truncation flag
+
+
+def test_rerank_store_refuses_other_settings_or_corpus(tmp_path, monkeypatch):
+    import embed
+    import retrieve
+    monkeypatch.setattr(embed, "RR_OUT", tmp_path)
+    ch = [_meta_chunk("pji57", 0, "a", "pji57")]
+    embed.rr_save("bge-rr-m3", embed.rr_meta("bge-rr-m3", ch, stamp=True))
+    embed.rr_append("bge-rr-m3", [(retrieve.pair_key("q", "d"), 1.5, False), (retrieve.pair_key("q", "e"), -2.0, True)])
+    assert embed.load_rr("bge-rr-m3", ch) == {retrieve.pair_key("q", "d"): (1.5, False), retrieve.pair_key("q", "e"): (-2.0, True)}
+    summary = embed.rr_summary("bge-rr-m3", ch)
+    assert summary["truncated_pairs"] == 1 and summary["truncated_keys"] == [retrieve.emb_key("document", "e")]
+    with pytest.raises(SystemExit, match="other corpus"):
+        embed.load_rr("bge-rr-m3", [_meta_chunk("pji57", 0, "different", "pji57")])
+    monkeypatch.setitem(embed.RERANK, "bge-rr-m3", {**embed.RERANK["bge-rr-m3"], "revision": "0" * 40})
+    with pytest.raises(SystemExit, match="other settings"):
+        embed.load_rr("bge-rr-m3", ch)
+    (tmp_path / "gte-rr").mkdir()
+    (tmp_path / "gte-rr" / "scores.jsonl").write_text('{"k": "x", "s": 1}\n')
+    with pytest.raises(SystemExit, match="without settings"):
+        embed.load_rr("gte-rr")
+
+
+def test_rerank_custom_code_needs_review_and_reviewed_hashes(tmp_path, monkeypatch):
+    import hashlib
+    import embed
+    hub = tmp_path / "hub"
+    snap = hub / "models--org--code" / "snapshots" / ("c" * 40)
+    snap.mkdir(parents=True)
+    (snap / "modeling.py").write_text("x = 1\n")
+    pin = {"modeling.py": hashlib.sha256(b"x = 1\n").hexdigest()}
+    monkeypatch.setenv("HF_HUB_CACHE", str(hub))
+    monkeypatch.setattr(embed, "RR_OUT", tmp_path / "rr")
+    monkeypatch.setattr(embed, "REVIEWS", tmp_path / "reviews")
+    monkeypatch.setitem(embed.RERANK, "gte-rr", {**embed.RERANK["gte-rr"], "code_id": "org/code", "code_revision": "c" * 40, "code_sha256": pin})
+    with pytest.raises(SystemExit, match="not reviewed"):
+        embed.check_code("gte-rr")
+    (tmp_path / "reviews").mkdir()
+    (tmp_path / "reviews" / embed.RR_REVIEW).write_text("reviewed\n")
+    embed.check_code("gte-rr")  # stages the files and verifies them
+    assert (tmp_path / "rr" / "gte-rr" / "code" / "modeling.py").read_text() == "x = 1\n"
+    assert embed.rr_meta("gte-rr")["code_sha256"] == pin
+    (tmp_path / "rr" / "gte-rr" / "code" / "modeling.py").write_text("x = 2\n")  # tampered after the review
+    with pytest.raises(SystemExit, match="differs from the reviewed"):
+        embed.check_code("gte-rr")
+    (snap / "modeling.py").write_text("x = 3\n")  # the cache snapshot changed: staging refuses
+    embed.rr_save("gte-rr", {**embed.rr_meta("gte-rr"), "code_sha256": None})
+    with pytest.raises(SystemExit, match="differs from the reviewed"):
+        embed.check_code("gte-rr")
+    assert embed.RERANK["jina-rr"]["skipped"]  # jina never loads
+    with pytest.raises(SystemExit, match="skipped"):
+        embed.reranker("jina-rr")
+
+
+def test_rerank_pins_are_full_shas_and_get_extended_attention_mask_shim():
+    import embed
+    for name, cfg in embed.RERANK.items():
+        assert len(cfg["revision"]) == 40 and (not cfg["custom_code"] or len(cfg["code_revision"]) == 40), name
+    assert embed.RERANK["gte-rr"]["shim"] == "get_extended_attention_mask" and embed.RERANK["bge-rr-m3"]["custom_code"] is False
+    assert embed.rr_settings("gte-rr") != embed.rr_settings("bge-rr-m3")
+    torch = pytest.importorskip("torch")
+    me = __import__("types").SimpleNamespace(dtype=torch.float32)
+    m2 = embed._extended_mask(me, torch.tensor([[1, 1, 0]]), (1, 3))
+    assert m2.shape == (1, 1, 1, 3) and m2[0, 0, 0].tolist() == [0.0, 0.0, torch.finfo(torch.float32).min]
+    assert embed._extended_mask(me, torch.ones(2, 3, 3), (2, 3)).shape == (2, 1, 3, 3)
+
+
+def test_rerank_retrieve_and_cli_show_base_rank_rrf_and_ce_score(monkeypatch):
+    import cli
+    import retrieve
+    q = "PJI57 的額定轉矩是多少？"
+    plain = retrieve.retrieve(q, k=3)
+    assert retrieve.DEFAULT_RERANK is None and "ce_score" not in plain["hits"][0] and "rerank" not in plain["trace"]
+    monkeypatch.setattr(retrieve, "_rr_scorer", lambda model: (lambda query, cs: [float(i) for i in range(len(cs))]))  # last base hit first
+    res = retrieve.retrieve(q, k=3, rerank=("bge-rr-m3", "rr", 6))
+    ids = [h["chunk_id"] for h in retrieve.retrieve(q, k=6)["hits"]]
+    assert [h["chunk_id"] for h in res["hits"]] == ids[::-1][:3]
+    h = res["hits"][0]
+    assert h["base_rank"] == 6 and h["ce_score"] == 5.0 and h["rrf_score"] > 0 and h["score"] == 5.0
+    assert res["trace"]["rerank"] == {"model": "bge-rr-m3", "mode": "rr", "n": 6, "score": "ce_score"}
+    assert all(set(x["lanes"]) == {"bm25", "granite:prefix"} for x in res["hits"])  # lane ranks pass through
+    out = cli.render(res, True)
+    assert "rerank: bge-rr-m3 rr-6" in out and "base #6" in out and "ce_score 5.000" in out
+    assert "ce_score" not in cli.render(res, False)
+
+
+@pytest.mark.skipif(not (HERE / "eval/results/Rerank.json").exists(), reason="needs Rerank.json (python3 retrieve.py --rerank)")
+def test_rerank_results_sealed_and_default_is_the_verdict():
+    import retrieve
+    res = json.loads((HERE / "eval/results/Rerank.json").read_text("utf-8"))
+    for row in res["table"].values():
+        h = row.get("holdout")
+        assert h in (None, "not run") or set(h) <= {"overall", "by_category"}  # aggregates only
+    assert "rows" not in res["base_result"]["holdout"]
+    v = res["verdict"]
+    assert retrieve.DEFAULT_RERANK == (tuple(v["config"]) if v["adopt"] else None)
+
+
+@pytest.mark.skipif(not (__import__("os").environ.get("RAG_SLOW") and (HERE / "eval/results/Rerank.json").exists()),
+                    reason="about 5 min: set RAG_SLOW=1 (needs Rerank.json)")
+def test_rerank_result_byte_identical_on_rerun(tmp_path):
+    import retrieve
+    retrieve._dump(tmp_path / "Rerank.json", retrieve.run_rerank_stage())
+    assert (tmp_path / "Rerank.json").read_bytes() == (HERE / "eval/results/Rerank.json").read_bytes()

@@ -7,13 +7,19 @@ Embeds every visible chunk (retrieve.load_chunks, so access control applies) in 
 (text; title + section path + text) and every dev / holdout question. Vectors go to
 index/embeddings/<model>/vectors.jsonl keyed by sha256(kind + text); the store never holds text.
 Prints counts only (holdout question text must never reach the terminal or index/).
+
+Rerank (cross-encoders, offline at pinned revisions; scores go to index/rerank/<model>/):
+  env -u PYTHONPATH .venv/bin/python embed.py --rerank-measure gte-rr                  # Rerank.0, machine quiet
+  env -u PYTHONPATH .venv/bin/python embed.py --rerank-score gte-rr --n 20 --sets dev  # or dev,holdout_v2 / holdout_v3
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import math
 import os
 import json
+import shutil
 import sys
 import time
 import urllib.error
@@ -290,84 +296,217 @@ def run_m3(todo_q: list[str], meta: dict) -> None:
         f.close()
 
 
-# Rerank.1: local cross-encoders; scores per (question, chunk) pair are cached by hash, never text
-RERANK = {"bge-rr-m3": {"id": "BAAI/bge-reranker-v2-m3", "remote": False, "need_gb": 3.5},
-          "gte-rr": {"id": "Alibaba-NLP/gte-multilingual-reranker-base", "remote": True, "need_gb": 2.5},
-          "jina-rr": {"id": "jinaai/jina-reranker-v2-base-multilingual", "remote": True, "need_gb": 2.5}}
+# Rerank.1: local cross-encoders; scores per (question, chunk) pair are cached by hash, never text.
+# Weights and custom code are pinned by sha; nothing here calls the network (HF_HUB_OFFLINE=1, local_files_only).
 RR_OUT = ROOT / "index" / "rerank"
-RR_MAXLEN = 512
+REVIEWS = ROOT / "reviews"
+RR_REVIEW = "2026-10-25-Rerank-code-review.md"  # one combined code review (gte-rr, jina-rr)
+RR_MAXLEN, RR_BATCH, RR_THREADS = 512, 16, 8  # constants (Rerank.0): a stored score may differ from a live one in the last digits
+RR_QUERY_MAX = 256  # a query of this many tokens or more is refused, never cut (only the chunk is cut)
+RR_NEED_GUESS = 4.0  # memory gate before the first measurement (the live limit itself)
+RERANK = {
+    "bge-rr-m3": {"id": "BAAI/bge-reranker-v2-m3", "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+                  "custom_code": False, "license": "apache-2.0", "params": 568e6},
+    "gte-rr": {"id": "Alibaba-NLP/gte-multilingual-reranker-base", "revision": "8215cf04918ba6f7b6a62bb44238ce2953d8831c",
+               "custom_code": True, "code_id": "Alibaba-NLP/new-impl", "license": "apache-2.0", "params": 306e6,
+               "code_revision": "40ced75c3017eb27626c9d4ea981bde21a2662f4",
+               "code_sha256": {"configuration.py": "3411088045ffb8a9a0aa9936eae275896b39983a2ee5b08f091b44e6289e4fe4",
+                               "modeling.py": "374670b416fcc82f081c9cd28b5fd61c2bd91bbe18eb4798fcc48a81f9c250a0"},
+               "shim": "get_extended_attention_mask"},  # removed from transformers 5.20.2, called by new-impl modeling.py:917
+    "jina-rr": {"id": "jinaai/jina-reranker-v2-base-multilingual", "revision": "9cfeff2df7d40d1b78e75e5e9cebec92a99813c9",
+                "custom_code": True, "code_id": "jinaai/jina-reranker-v2-base-multilingual", "license": "cc-by-nc-4.0",
+                "params": 278e6, "code_revision": "9cfeff2df7d40d1b78e75e5e9cebec92a99813c9",
+                "kwargs": {"use_flash_attn": False, "use_safetensors": True},  # used only if the skip is ever lifted
+                "skipped": "incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved)"},
+}
+SETS = {"dev": benchmark.BENCH_V2, "holdout_v2": benchmark.HOLDOUT_V2, "holdout_v3": benchmark.HOLDOUT_V3}
+pair_key = retrieve.pair_key
 
 
-def pair_key(q: str, doc: str) -> str:
-    return key("query", q) + key("document", doc)
-
-
-def load_rr(name: str) -> dict[str, float]:
-    path = RR_OUT / name / "scores.jsonl"
-    if not path.exists():
-        return {}
-    return {r["k"]: r["s"] for r in map(json.loads, path.read_text("utf-8").splitlines()) if r}
-
-
-def reranker(name: str):
-    import torch
-    from huggingface_hub import model_info
-    from sentence_transformers import CrossEncoder
+def rr_settings(name: str) -> str:
+    """Hash of everything that changes a score: a store made with other settings is refused."""
     cfg = RERANK[name]
-    info = model_info(cfg["id"])
-    m = CrossEncoder(cfg["id"], device="cpu", max_length=RR_MAXLEN, revision=info.sha,
-                     trust_remote_code=cfg["remote"], model_kwargs={"torch_dtype": torch.float32})
-    return m, info
+    s = {"revision": cfg["revision"], "code_revision": cfg.get("code_revision"), "max_length": RR_MAXLEN,
+         "truncation": "only_second", "dtype": "float32", "representation": "prefix", "activation": "identity",
+         "shim": cfg.get("shim")}
+    return hashlib.sha256(json.dumps(s, sort_keys=True).encode()).hexdigest()
 
 
-def run_rerank(name: str, pairs: list[tuple[str, str]]) -> dict:
-    """Score the (question, prefix text) pairs not cached yet; returns meta (revision, licence, truncation, peak)."""
-    have = load_rr(name)
-    todo = sorted({p for p in pairs if pair_key(*p) not in have}, key=lambda p: len(p[1]))
-    print(f"{name}: to score {len(todo)}, cached {len(have)}", flush=True)
-    cfg = RERANK[name]
-    (RR_OUT / name).mkdir(parents=True, exist_ok=True)
-    meta_p = RR_OUT / name / "meta.json"
-    meta = json.loads(meta_p.read_text("utf-8")) if meta_p.exists() else {}
-    if todo or "revision" not in meta:
-        check_memory_gb(cfg["id"], cfg["need_gb"])
-        m, info = reranker(name)
-        tok = m.tokenizer
-        meta.update({"model_id": cfg["id"], "revision": info.sha, "license": (info.card_data or {}).get("license"),
-                     "max_length": RR_MAXLEN, "dtype": "float32", "trust_remote_code": cfg["remote"]})
-        with (RR_OUT / name / "scores.jsonl").open("a", encoding="utf-8", newline="\n") as f:
-            for start in range(0, len(todo), 16):
-                batch = todo[start:start + 16]
-                sc = m.predict([list(p) for p in batch], batch_size=16, show_progress_bar=False)
-                for p, x in zip(batch, sc):
-                    f.write(json.dumps({"k": pair_key(*p), "s": round(float(x), 6)}) + "\n")
-                f.flush()
-                if start % 800 == 0:
-                    print(f"{name}: {min(start + 16, len(todo))}/{len(todo)}", flush=True)
-        uniq = sorted(set(pairs))
-        meta["truncated_pairs"] = sum(len(tok(q, d)["input_ids"]) > RR_MAXLEN for q, d in uniq)
-        meta["n_pairs"] = len(uniq)
-        meta["peak_gb"] = peak_gb()
-        meta_p.write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
+def rr_meta(name: str, chunks: list[dict] | None = None, stamp: bool = False) -> dict:
+    """meta.json of a score store; refuses other `settings` or (when chunks are given) another `corpus`."""
+    p = RR_OUT / name / "meta.json"
+    meta = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    if (RR_OUT / name / "scores.jsonl").exists() and "settings" not in meta:
+        raise SystemExit(f"{name}: scores.jsonl without settings in meta.json; refusing to use it")
+    want = {"settings": rr_settings(name)} | ({"corpus": retrieve.corpus_hash(chunks)} if chunks is not None else {})
+    for k, v in want.items():
+        if k in meta and meta[k] != v:
+            raise SystemExit(f"{name}: stored rerank scores were made with other {k} ({meta[k][:8]} vs {v[:8]}); "
+                             "re-score into a clean index/rerank/<model>/")
+    if stamp:
+        cfg = RERANK[name]
+        meta.update(want | {"model_id": cfg["id"], "revision": cfg["revision"], "code_revision": cfg.get("code_revision"),
+                            "license": cfg["license"], "params": cfg["params"], "custom_code": cfg["custom_code"],
+                            "max_length": RR_MAXLEN, "truncation": "only_second", "dtype": "float32",
+                            "representation": "prefix", "activation": "identity", "batch": RR_BATCH,
+                            "threads": RR_THREADS, "shim": cfg.get("shim")})
     return meta
 
 
-def rr_speed(name: str, groups: list[list[tuple[str, str]]]) -> None:
-    """Rerank.4: median added time per question to score its N pairs (50 dev questions), stored in meta."""
-    import statistics
-    m, _ = reranker(name)
-    m.predict([list(groups[0][0])])  # warm-up
-    t = []
-    for g in groups:
-        t0 = time.perf_counter()
-        m.predict([list(p) for p in g], batch_size=16, show_progress_bar=False)
-        t.append(time.perf_counter() - t0)
-    meta_p = RR_OUT / name / "meta.json"
-    meta = json.loads(meta_p.read_text("utf-8"))
-    meta.setdefault("speed", {})[str(len(groups[0]))] = {"median_s": round(statistics.median(t), 3), "n": len(groups),
-                                                          "threads": __import__("torch").get_num_threads()}
-    meta_p.write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
-    print(name, meta["speed"])
+def rr_save(name: str, meta: dict) -> None:
+    (RR_OUT / name).mkdir(parents=True, exist_ok=True)
+    (RR_OUT / name / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
+
+
+def load_rr(name: str, chunks: list[dict] | None = None) -> dict[str, tuple[float, bool]]:
+    """pair key -> (raw logit, truncated). Refuses a store with other settings or another chunk set."""
+    rr_meta(name, chunks)
+    path = RR_OUT / name / "scores.jsonl"
+    if not path.exists():
+        return {}
+    return {r["k"]: (r["s"], bool(r.get("t"))) for r in map(json.loads, path.read_text("utf-8").splitlines()) if r}
+
+
+def rr_append(name: str, rows: list[tuple[str, float, bool]]) -> None:
+    (RR_OUT / name).mkdir(parents=True, exist_ok=True)
+    with (RR_OUT / name / "scores.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+        for k, s, t in rows:
+            f.write(json.dumps({"k": k, "s": s} | ({"t": 1} if t else {})) + "\n")
+
+
+def rr_summary(name: str, chunks: list[dict]) -> dict:
+    """Truncation counts and the keys of truncated chunks, recomputed from the store into meta.json."""
+    store = load_rr(name, chunks)
+    meta = rr_meta(name, chunks, stamp=True)
+    meta.update(n_pairs=len(store), truncated_pairs=sum(t for _, t in store.values()),
+                truncated_keys=sorted({k[64:] for k, (_, t) in store.items() if t}))  # chunk key = second half of the pair key
+    rr_save(name, meta)
+    return meta
+
+
+def _sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def hf_snapshot(repo: str, sha: str) -> Path:
+    hub = Path(os.environ.get("HF_HUB_CACHE") or Path(os.environ.get("HF_HOME") or "~/.cache/huggingface").expanduser() / "hub")
+    p = hub / ("models--" + repo.replace("/", "--")) / "snapshots" / sha
+    if not p.is_dir():
+        raise SystemExit(f"{repo}@{sha[:8]} is not in the local Hugging Face cache (runs are offline)")
+    return p
+
+
+def stage_code(name: str) -> dict[str, str]:
+    """Rerank.1 (1)+(3): copy the custom code files at the pinned sha to index/rerank/<model>/code/ and record their sha256."""
+    cfg = RERANK[name]
+    src = hf_snapshot(cfg["code_id"], cfg["code_revision"])
+    sums = {f.name: _sha(f) for f in sorted(src.glob("*.py"))}
+    if "code_sha256" in cfg and sums != cfg["code_sha256"]:
+        raise SystemExit(f"{name}: code at {cfg['code_revision'][:8]} differs from the reviewed files; not staged")
+    dst = RR_OUT / name / "code"
+    dst.mkdir(parents=True, exist_ok=True)
+    for f in sorted(src.glob("*.py")):
+        shutil.copyfile(f, dst / f.name)
+    meta = rr_meta(name)
+    meta["code_sha256"] = sums
+    rr_save(name, meta)
+    return sums
+
+
+def check_code(name: str) -> None:
+    """Rerank.1 (2)+(3): custom code runs only if the review file exists and the staged files, the cache snapshot and
+    meta.json all carry the reviewed sha256."""
+    cfg = RERANK[name]
+    if not (REVIEWS / RR_REVIEW).exists():
+        raise SystemExit(f"{name}: custom code not reviewed ({REVIEWS / RR_REVIEW} missing); not loading it")
+    if rr_meta(name).get("code_sha256") != cfg.get("code_sha256"):
+        stage_code(name)
+    staged = {f.name: _sha(f) for f in sorted((RR_OUT / name / "code").glob("*.py"))}
+    snap = {f.name: _sha(f) for f in sorted(hf_snapshot(cfg["code_id"], cfg["code_revision"]).glob("*.py"))}
+    if not staged or not (staged == snap == cfg["code_sha256"] == rr_meta(name).get("code_sha256")):
+        raise SystemExit(f"{name}: custom code differs from the reviewed sha256; not loading it")
+
+
+def _extended_mask(self, attention_mask, input_shape=None, device=None, dtype=None):
+    """BERT semantics of the method transformers 5.20.2 removed (new-impl modeling.py:917 calls it)."""
+    import torch
+    dtype = dtype or self.dtype
+    if attention_mask.dim() == 2:
+        m = attention_mask[:, None, None, :]
+    elif attention_mask.dim() == 3:
+        m = attention_mask[:, None, :, :]
+    else:
+        raise ValueError(f"attention_mask must have 2 or 3 dimensions, got {attention_mask.dim()}")
+    return (1.0 - m.to(dtype)) * torch.finfo(dtype).min
+
+
+def shim_mask(model) -> None:
+    for mod in model.modules():
+        if type(mod).__name__ == "NewModel" and not hasattr(type(mod), "get_extended_attention_mask"):
+            type(mod).get_extended_attention_mask = _extended_mask
+
+
+def reranker(name: str):
+    """(tokenizer, model): fp32, 8 threads, from the local cache at the pinned revisions only."""
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    cfg = RERANK[name]
+    if cfg.get("skipped"):
+        raise SystemExit(f"{name} is skipped: {cfg['skipped']}")
+    if cfg["custom_code"]:
+        check_code(name)
+    check_memory_gb(cfg["id"], (rr_meta(name).get("live") or {}).get("need_gb", RR_NEED_GUESS))
+    import torch
+    torch.set_num_threads(RR_THREADS)
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    kw = {"revision": cfg["revision"], "local_files_only": True}
+    tok = AutoTokenizer.from_pretrained(cfg["id"], **kw)
+    extra = {"trust_remote_code": True, "code_revision": cfg["code_revision"]} if cfg["custom_code"] else {}
+    model = AutoModelForSequenceClassification.from_pretrained(cfg["id"], **kw, **extra, **cfg.get("kwargs", {}),
+                                                               dtype=torch.float32).eval()
+    if cfg.get("shim"):
+        shim_mask(model)
+    return tok, model
+
+
+def rr_encode(tok, queries: list[str], docs: list[str]):
+    """Tokenize pairs to RR_MAXLEN cutting only the chunk (second sequence); returns the batch and, per pair,
+    whether the chunk was cut. A query of RR_QUERY_MAX tokens or more is refused."""
+    if max(len(x) for x in tok(list(set(queries)))["input_ids"]) >= RR_QUERY_MAX:
+        raise ValueError(f"a query has {RR_QUERY_MAX} tokens or more; refusing to cut it")
+    full = tok(queries, docs)["input_ids"]
+    enc = tok(queries, docs, truncation="only_second", max_length=RR_MAXLEN, padding=True, return_tensors="pt")
+    return enc, [len(x) > RR_MAXLEN for x in full]
+
+
+def rr_score(tok, model, pairs: list[tuple[str, str]]) -> list[tuple[float, bool]]:
+    """(raw logit rounded to 6 decimals, chunk truncated) per pair, in input order; batches of RR_BATCH, pairs sorted
+    by chunk length."""
+    import torch
+    order = sorted(range(len(pairs)), key=lambda i: len(pairs[i][1]))
+    out: list = [None] * len(pairs)
+    with torch.inference_mode():
+        for s in range(0, len(order), RR_BATCH):
+            idx = order[s:s + RR_BATCH]
+            enc, cut = rr_encode(tok, [pairs[i][0] for i in idx], [pairs[i][1] for i in idx])
+            logits = model(input_ids=enc["input_ids"], attention_mask=enc["attention_mask"]).logits[:, 0]
+            for i, x, t in zip(idx, logits.tolist(), cut):
+                out[i] = (round(float(x), 6), t)
+    return out
+
+
+def run_rerank(name: str, pairs: list[tuple[str, str]], chunks: list[dict]) -> dict:
+    """Score the (question, prefix text) pairs not stored yet; truncation summary into meta.json."""
+    have = load_rr(name, chunks)
+    todo = sorted({p for p in pairs if pair_key(*p) not in have}, key=lambda p: len(p[1]))
+    print(f"{name}: to score {len(todo)} of {len(set(pairs))} pairs, stored {len(have)}", flush=True)
+    if todo:
+        rr_save(name, rr_meta(name, chunks, stamp=True))
+        tok, m = reranker(name)
+        for start in range(0, len(todo), 256):
+            part = todo[start:start + 256]
+            rr_append(name, [(pair_key(*p), s, t) for p, (s, t) in zip(part, rr_score(tok, m, part))])
+            print(f"{name}: {min(start + 256, len(todo))}/{len(todo)}", flush=True)
+    return rr_summary(name, chunks)
 
 
 def check_memory_gb(model_id: str, need: float) -> None:
@@ -375,6 +514,50 @@ def check_memory_gb(model_id: str, need: float) -> None:
     avail = (psutil.virtual_memory().available + psutil.Process().memory_info().rss) / GB
     if avail < need:
         raise SystemExit(f"refusing to load {model_id}: {avail:.1f} GB available, needs {need} GB")
+
+
+def measure_rerank(name: str) -> dict:
+    """Rerank.0: on the seeded 50-question dev sample and the current answer path's candidates, the median added time
+    per question for N = 10, 20, 50 (one warm-up batch), and the peak memory of one process that does what the live
+    path does (loads the path's encoder(s), encodes the sample questions, loads the reranker, scores N = 50).
+    Also stores the sample's N = 20 scores. Run alone, in a fresh process per model."""
+    import statistics
+    load = os.getloadavg()[0]
+    if load > 1.0:
+        raise SystemExit(f"load average {load:.2f} > 1.0: a timing started on a busy machine is void; repeat when quiet")
+    chunks = retrieve.load_chunks()
+    rr_save(name, rr_meta(name, chunks, stamp=True))
+    lanes = retrieve.path_dense()
+    qs = [q["question"] for q in retrieve.rr_sample()]
+    lane = retrieve.path_lane(chunks, lanes)
+    cand = {q: [retrieve.prefix_text(c, c["text"]) for _, c in lane.search(q, max(retrieve.RERANK_N))] for q in qs}
+    encoders = [query_encoder(m) for m in lanes]
+    for q in qs:
+        for enc in encoders:
+            enc(q)
+    tok, model = reranker(name)
+    rr_score(tok, model, [(qs[0], d) for d in cand[qs[0]][:RR_BATCH]])  # warm-up batch
+    secs, got = {}, {}
+    for n in retrieve.RERANK_N:
+        t = []
+        for q in qs:
+            t0 = time.perf_counter()
+            res = rr_score(tok, model, [(q, d) for d in cand[q][:n]])
+            t.append(time.perf_counter() - t0)
+            if n == 20:
+                got[q] = res
+        secs[str(n)] = round(statistics.median(t), 3)
+    pk = peak_gb()
+    have = load_rr(name, chunks)
+    rr_append(name, [(pair_key(q, d), s, t) for q in qs for d, (s, t) in zip(cand[q][:20], got[q])
+                     if pair_key(q, d) not in have])
+    meta = rr_summary(name, chunks)
+    meta["live"] = {"need_gb": math.ceil(round(pk * 10, 6)) / 10, "peak_gb": pk, "median_s": secs,
+                    "load_avg_start": round(load, 2), "n_questions": len(qs), "threads": RR_THREADS, "batch": RR_BATCH,
+                    "path": list(lanes)}
+    rr_save(name, meta)
+    print(name, meta["live"])
+    return meta["live"]
 
 
 def measure_live(name: str) -> dict:
@@ -518,23 +701,32 @@ def run_gemini(todo: dict[str, list[str]], path: Path, meta: dict) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", required=True, choices=[*LOCAL, *LLAMA, "m3", *RERANK, "gemini"])
+    ap.add_argument("--model", choices=[*LOCAL, *LLAMA, "m3", "gemini"])
     ap.add_argument("--children", action="store_true", help="also embed the S8.6 parent/child children")
     ap.add_argument("--speed", action="store_true", help="S9.7: measure fp32 load and query time into meta.json")
-    ap.add_argument("--lanes", default="granite", help="Rerank: dense lanes of the answer path, comma-separated")
     ap.add_argument("--live", action="store_true", help="Dense-2.0: live-dtype peak memory and query time only")
+    ap.add_argument("--rerank-measure", choices=list(RERANK), metavar="MODEL",
+                    help="Rerank.0: time N = 10/20/50 on the 50-question sample, combined-process peak memory")
+    ap.add_argument("--rerank-score", choices=list(RERANK), metavar="MODEL",
+                    help="Rerank.2: score the stored candidate pairs of the --sets questions at --n")
+    ap.add_argument("--n", type=int, choices=retrieve.RERANK_N, help="with --rerank-score: candidates per question")
+    ap.add_argument("--sets", default="dev", help=f"with --rerank-score: comma-separated, from {', '.join(SETS)}")
     a = ap.parse_args()
+    if a.rerank_measure:
+        measure_rerank(a.rerank_measure)
+        return 0
+    if a.rerank_score:
+        if not a.n or not set(a.sets.split(",")) <= set(SETS):
+            ap.error(f"--rerank-score needs --n {retrieve.RERANK_N} and --sets from {list(SETS)}")
+        sets = {s: benchmark.load_jsonl(SETS[s]) for s in a.sets.split(",")}
+        cand = retrieve.candidates(retrieve.path_dense(), a.n, sets)  # counts only are printed (sealed questions)
+        chunks = retrieve.load_chunks()
+        run_rerank(a.rerank_score, [(q, retrieve.prefix_text(c, c["text"])) for rows in cand.values() for q, cs in rows for c in cs], chunks)
+        return 0
+    if not a.model:
+        ap.error("--model (or --rerank-measure / --rerank-score) is required")
     if a.live:
         measure_live(a.model)
-        return 0
-    if a.model in RERANK:  # Rerank.2: score the top-50 pairs of the answer path, then the speed sample
-        cand = retrieve.candidates(tuple(a.lanes.split(",")))
-        pairs = [(q, retrieve.prefix_text(c, c["text"])) for rows in cand.values() for q, cs in rows for c in cs]
-        run_rerank(a.model, pairs)
-        if a.speed:
-            dev = cand["dev"][:50]
-            for n in retrieve.RERANK_N:
-                rr_speed(a.model, [[(q, retrieve.prefix_text(c, c["text"])) for c in cs[:n]] for q, cs in dev])
         return 0
     if a.model == "m3":  # Dense-2.2: both bge-m3 head lanes from one pass
         for lane in M3_LANES:
