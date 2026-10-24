@@ -621,6 +621,13 @@ Decision (2026-10-23, operator, after the S8 review):
 - Stages 14b (contextual summaries) and 17 (image descriptions) use local models only; like stage 15 they wait for a GPU server.
 - Stage 9 inputs (the full spec is written when stage 9 starts): local candidates `qwen3:prefix`, `bge-m3:prefix`, plus `microsoft/harrier-oss-v1-0.6b` and `ibm-granite/granite-embedding-311m-multilingual-r2` (licence and id re-checked from the model card at download); `gemini:prefix` scored from the stored vectors as a reference only, no new data sent. Precision for the new models chosen from a short bf16 vs fp32 speed and memory measurement, recorded in the spec. Local selection, fixed before any run: highest fused dev EvidenceMRR; every model whose paired bootstrap 95% interval against it includes 0 is tied, and the smallest / fastest of the tied group is chosen; holdout reported only.
 
+Decision (2026-10-25, operator, answers 「1B 2好 3好 4好」):
+1. Dense-2, Rerank (13), a new holdout stage Benchmark-4 before Gate, and Gate (14) run in one go; one combined acceptance at the end (supersedes BV2 acceptance decision 5 and the 2026-10-24 per-stage acceptance, 「我希望是每個Section驗收」). Tests, reviews and fixes inside each stage stay automatic; a review that does not pass is fixed first.
+2. Benchmark-4 (new holdout): a fresh sealed holdout written by agents that see only the documents, because `holdout_v2` has gated BV2, B3 and B2 and is no longer blind. Inserted before Gate.
+3. Gate first implements PASS / CLARIFY / ABSTAIN; ESCALATE waits until engineering confirms the errata registry.
+4. Spec fault-finding uses Sonnet 5.5; the final milestone review stays `rag-reviewer`.
+5. Every stage compares several candidates side by side and the acceptance report shows the comparison (「我希望下次驗收可以幫我多方比較各種可能」). The hand-in deadline is next Tuesday. The run stops before 14b (14b and 15 need a GPU server and a local LLM).
+
 1. Benchmark V0 (BV0, done). 2. P1 document intake pipeline (PASSED). 3. B0 plain BM25 (PASSED). 4. B1 alias / terminology (PASSED; aliases + doc_product on).
 5. BV1 benchmark expansion: ≥150 questions, fixed dev / held-out split; agent-written, not real customer questions (operator 2026-10-21, P1 item 35 (2): 「繼續用 agent 出題」).
 6. B4 routing / metadata filtering: doc_type, audience, entity-resolved product filter, third-party excluded before retrieval. The product filter is also the anti-confusion measure paired with the search-layer prefix; the BM25-side prefix is ablated here, each with its own ablation (P1 item 38 (d)).
