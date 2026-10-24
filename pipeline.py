@@ -927,11 +927,12 @@ def cmd_update(a: argparse.Namespace) -> int:
     print(f"PASS ingest: {report['total_chunks']} chunks, {report['total_blocks']} blocks, {len(report['warnings'])} warnings")
 
     chunks = benchmark.load_jsonl(benchmark.CHUNKS)
-    sets = [(benchmark.BENCH, True)] + ([(retrieve.HOLDOUT, False)] if retrieve.HOLDOUT.exists() else [])
+    sets = [(pth, not benchmark.sealed(pth)) for pth in
+            (benchmark.BENCH, retrieve.HOLDOUT, benchmark.BENCH_V2, benchmark.HOLDOUT_V2) if pth.exists()]
     remapped = []
     for path, full in sets:  # validate every set before writing any
         qs = benchmark.load_jsonl(path)
-        sealed = path == retrieve.HOLDOUT  # MILESTONES BV1 rule 7: print question ids only, never holdout text
+        sealed = benchmark.sealed(path)  # BV1 rule 7 / BV2 item 2: print question ids only, never holdout text
         problems = benchmark.remap(qs, chunks)
         if problems:
             for p in problems:

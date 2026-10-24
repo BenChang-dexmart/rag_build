@@ -5,6 +5,7 @@ into a temp dir once per session.
 """
 import filecmp
 import json
+import sys
 from pathlib import Path
 
 import importlib.util
@@ -1450,3 +1451,35 @@ def test_s96_new_question_without_torch_says_use_venv(monkeypatch):
     with pytest.raises(SystemExit, match=r"\.venv/bin/python"):
         retrieve._encoder("granite")
     retrieve._encoder.cache_clear()
+
+
+# ------------------------------------------------------------- BV2 tooling
+def _bq(i, ev, doc="pji57", sec=0, notes="", ids=(), question="q?"):
+    return {"id": i, "question": question, "notes": notes, "entities": {"identifiers": list(ids), "products": []},
+            "relevant": [{"doc_id": doc, "section_index": sec, "evidence": ev}]}
+
+
+def test_bv2_overlap_is_per_section_with_min_length():
+    dev = [_bq("bv0-001", "額定轉矩"), _bq("bv2-001", "額定轉矩 (Rated Torque) [N.m] | 5")]
+    ho = [_bq("ho3-001", "額定轉矩 (Rated Torque) [N.m] | 5 Nm"),      # contains a dev string in the same section
+          _bq("ho3-002", "額定轉矩 (Rated Torque) [Nm] | 6", doc="pji78"),  # other document: not an overlap
+          _bq("ho3-003", "額定轉矩 abc", sec=0)]                          # contains a 4-char dev string: too short
+    assert benchmark.overlap(ho, dev) == ["ho3-001: bv2-001"]
+
+
+def test_bv2_problems_and_sealed_validate_output(tmp_path, capsys, monkeypatch):
+    chunks = [{"doc_id": "canopen", "section_index": 3, "text": "SDO 回應 0x581 與 0706h"}]
+    qs = [_bq("bv2-001", "SDO 回應 0x581", doc="canopen", sec=3, notes="role:customer doc_form:0706h",
+              question="706h 是什麼？", ids=("706h",)),
+          _bq("bv2-002", "短", doc="canopen", sec=3, ids=("mit",)),
+          _bq("bv0-009", "短", doc="canopen", sec=3)]                     # v1 question: BV2 rules do not apply
+    probs = benchmark.bv2_problems(qs, chunks)
+    assert [p.split(":")[0] for p in probs] == ["bv2-002", "bv2-002"]
+    assert benchmark.sealed(Path("eval/holdout_v2.jsonl")) and not benchmark.sealed(Path("eval/benchmark_v2_dev.jsonl"))
+    secret = "絕不外洩的保留題文字"
+    f = tmp_path / "holdout_toy.jsonl"
+    f.write_text(json.dumps({"id": "ho3-001", "question": secret, "category": "alias"}, ensure_ascii=False) + "\n", "utf-8")
+    monkeypatch.setattr(sys, "argv", ["benchmark.py", "--validate", "--file", str(f)])
+    assert benchmark.main() == 1
+    out = capsys.readouterr().out
+    assert "ho3-001" in out and secret not in out

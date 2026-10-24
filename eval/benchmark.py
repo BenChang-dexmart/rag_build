@@ -23,6 +23,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BENCH = ROOT / "eval" / "benchmark_v1_dev.jsonl"  # BV1 dev: BV0 + holdout_b1 + new dev (MILESTONES BV1)
 CHUNKS = ROOT / "index" / "chunks.jsonl"
+BENCH_V2 = ROOT / "eval" / "benchmark_v2_dev.jsonl"  # BV2 item 2; v1 stays frozen for S6-S9
+HOLDOUT_V2 = ROOT / "eval" / "holdout_v2.jsonl"
+NEW_V2 = ("bv2-", "ho3-")  # ids of questions written in BV2 (new dev, new holdout)
+MIN_EVIDENCE = 8  # BV2 item 5
 
 CATEGORIES = {
     "exact_spec", "technical_identifier", "protocol_howto", "alias", "natural_language_paraphrase",
@@ -145,6 +149,54 @@ def validate(qs: list[dict], chunks: list[dict], full_set: bool = True) -> list[
 
 
 # ------------------------------------------------------------------ metrics
+def sealed(path: Path) -> bool:
+    """BV1 rule 7 / BV2 item 2: any holdout file prints question ids only, never question text or evidence."""
+    return path.name.startswith("holdout")
+
+
+def bv2_problems(qs: list[dict], chunks: list[dict]) -> list[str]:
+    """BV2 items 4-5 on new questions: evidence length, doc_form in the evidence section but not in the question,
+    identifiers never protocol names. Each problem starts with the question id."""
+    text = {}
+    for c in chunks:
+        text[(c["doc_id"], c["section_index"])] = text.get((c["doc_id"], c["section_index"]), "") + c["text"]
+    out = []
+    for q in qs:
+        if not q["id"].startswith(NEW_V2):
+            continue
+        for r in q["relevant"]:
+            if len(r["evidence"]) < MIN_EVIDENCE:
+                out.append(f"{q['id']}: evidence shorter than {MIN_EVIDENCE}: {r['evidence']!r}")
+        for n in q["notes"].split():
+            if n.startswith("doc_form:"):
+                form = n[len("doc_form:"):]
+                if form in q["question"] or not any(form in text.get((r["doc_id"], r["section_index"]), "")
+                                                    for r in q["relevant"]):
+                    out.append(f"{q['id']}: doc_form {form!r} in the question or not in its evidence section")
+        bad = {"mit", "sdo", "pdo", "canopen", "nmt", "can", "uart", "ethercat"} & {x.lower() for x in q["entities"]["identifiers"]}
+        if bad:
+            out.append(f"{q['id']}: protocol names in entities.identifiers: {sorted(bad)}")
+    return out
+
+
+def overlap(holdout: list[dict], dev: list[dict]) -> list[str]:
+    """BV2 item 6: within one (doc_id, section_index), a holdout evidence string equal to, containing or contained in
+    a dev evidence string or another holdout question's (containment only when the shorter has MIN_EVIDENCE chars).
+    Returns 'holdout id: other id' pairs."""
+    ev = [(q["id"], r["doc_id"], r["section_index"], r["evidence"]) for q in dev + holdout for r in q["relevant"]]
+    out = []
+    for q in holdout:
+        for r in q["relevant"]:
+            a = r["evidence"]
+            for oid, d, si, b in ev:
+                if oid == q["id"] or (d, si) != (r["doc_id"], r["section_index"]):
+                    continue
+                short, long_ = sorted((a, b), key=len)
+                if a == b or (len(short) >= MIN_EVIDENCE and short in long_):
+                    out.append(f"{q['id']}: {oid}")
+    return sorted(set(out))
+
+
 def section_of(c: dict) -> tuple[str, int]:
     return (c["doc_id"], c["section_index"])
 
@@ -239,23 +291,26 @@ def main() -> int:
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--fill", action="store_true")
     ap.add_argument("--remap", action="store_true", help="move ground truth to new section indexes, then --fill")
+    ap.add_argument("--file", type=Path, default=BENCH, help="question file (default: v1 dev)")
     a = ap.parse_args()
-    qs, chunks = load_jsonl(BENCH), load_jsonl(CHUNKS)
+    path, seal = a.file, sealed(a.file)
+    qs, chunks = load_jsonl(path), load_jsonl(CHUNKS)
     if a.remap:
         problems = remap(qs, chunks)
         for p in problems:
-            print("REMAP", p)
+            print("REMAP", p.split(":")[0] if seal else p)
         if problems:
             print(f"{len(problems)} ground-truth entries need a human; benchmark file not changed")
             return 1
     if a.fill or a.remap:
         for q in qs:
             q["relevant_chunk_ids"] = resolve_chunk_ids(q, chunks)
-        BENCH.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),
-                         encoding="utf-8", newline="\n")
-    errs = validate(qs, chunks)
+        path.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),
+                        encoding="utf-8", newline="\n")
+    errs = validate(qs, chunks, full_set=not seal)
+    errs = errs or bv2_problems(qs, chunks)  # BV2 checks need well-formed rows
     for e in errs:
-        print("ERROR", e)
+        print("ERROR", e.split(":")[0] if seal else e)
     cats: dict[str, int] = {}
     for q in qs:
         cats[q["category"]] = cats.get(q["category"], 0) + 1
