@@ -396,6 +396,15 @@ def test_benchmark_validates_against_current_index():
     assert benchmark.validate(qs, chunks) == []
 
 
+def test_bv2_files_validate_against_current_index():
+    chunks = benchmark.load_jsonl(benchmark.CHUNKS)  # BV2 item 12: both v2 files, including the BV2 rules
+    for path, full in ((benchmark.BENCH_V2, True), (benchmark.HOLDOUT_V2, False)):
+        qs = benchmark.load_jsonl(path)
+        assert benchmark.validate(qs, chunks, full_set=full) == [] and benchmark.bv2_problems(qs, chunks) == [], path.name
+    dev = benchmark.load_jsonl(benchmark.BENCH_V2) + benchmark.load_jsonl(benchmark.BENCH)
+    assert benchmark.overlap(benchmark.load_jsonl(benchmark.HOLDOUT_V2), dev) == []  # item 6, on the real files
+
+
 def _fake_chunk(doc, sec, n=0, text="x"):
     return {"chunk_id": f"{doc}:v:s{sec:03d}:c{n:03d}", "doc_id": doc, "section_index": sec, "text": text}
 
@@ -1474,7 +1483,7 @@ def test_bv2_problems_and_sealed_validate_output(tmp_path, capsys, monkeypatch):
           _bq("bv2-002", "短", doc="canopen", sec=3, ids=("mit",)),
           _bq("bv0-009", "短", doc="canopen", sec=3)]                     # v1 question: BV2 rules do not apply
     probs = benchmark.bv2_problems(qs, chunks)
-    assert [p.split(":")[0] for p in probs] == ["bv2-002", "bv2-002"]
+    assert [p.split(":")[0] for p in probs] == ["bv2-002", "bv2-002", "bv2-002"]  # length, identifier not in question, protocol name
     assert benchmark.sealed(Path("eval/holdout_v2.jsonl")) and not benchmark.sealed(Path("eval/benchmark_v2_dev.jsonl"))
     secret = "絕不外洩的保留題文字"
     f = tmp_path / "holdout_toy.jsonl"

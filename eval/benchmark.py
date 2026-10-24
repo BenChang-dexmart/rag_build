@@ -173,6 +173,9 @@ def bv2_problems(qs: list[dict], chunks: list[dict]) -> list[str]:
                 if form in q["question"] or not any(form in text.get((r["doc_id"], r["section_index"]), "")
                                                     for r in q["relevant"]):
                     out.append(f"{q['id']}: doc_form {form!r} in the question or not in its evidence section")
+        missing = [x for x in q["entities"]["identifiers"] if x.lower() not in q["question"].lower()]
+        if missing:
+            out.append(f"{q['id']}: identifiers not written in the question: {missing}")
         bad = {"mit", "sdo", "pdo", "canopen", "nmt", "can", "uart", "ethercat"} & {x.lower() for x in q["entities"]["identifiers"]}
         if bad:
             out.append(f"{q['id']}: protocol names in entities.identifiers: {sorted(bad)}")
