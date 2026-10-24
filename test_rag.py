@@ -1465,6 +1465,7 @@ def test_s96_new_question_without_torch_says_use_venv(monkeypatch):
     retrieve._encoder.cache_clear()
 
 
+@pytest.mark.skipif(importlib.util.find_spec("psutil") is None, reason="needs psutil (.venv)")
 def test_live_encoder_refuses_when_memory_is_short(monkeypatch):
     import types
     import embed
