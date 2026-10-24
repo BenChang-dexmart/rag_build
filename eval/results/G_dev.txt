@@ -1,0 +1,41 @@
+dev questions 300; chunks N=311; N/2=155.5
+df_stop tokens with df > N/2:
+  'rev' df=272
+  '8' df=262
+  'dexmart' df=256
+  'canopen' df=253
+  '說明' df=252
+  '1' df=183
+  'data' df=164
+function_words list (50 unique): 一下 一個 了 什麼 但是 你們 假如 可以 可是 吧 呢 哪一 哪些 哪個 哪裡 啊 嗎 因為 多少 如何 如果 幾個 怎樣 怎麼 想問 我們 我想 我要 或是 所以 是不 是否 為什 為何 然後 甚麼 的 而且 能不 要是 請問 這些 這個 這樣 這邊 還是 那些 那個 那樣 那邊
+
+=== fused lane ===
+config             EvMRR     MRR affected better worse
+base              0.7433  0.7649        -      -     -
+df_stop           0.7433  0.7649       22      0     0
+   worse ids (base->new evidence rank): []
+   dev guard (base rank<=6 gets worse): holds (0 questions)
+function_words    0.7438  0.7625      274      3     1
+   worse ids (base->new evidence rank): [('ho2-032', 2, 4)]
+   dev guard (base rank<=6 gets worse): VIOLATED ['ho2-032']
+both              0.7438  0.7625      274      3     1
+   worse ids (base->new evidence rank): [('ho2-032', 2, 4)]
+   dev guard (base rank<=6 gets worse): VIOLATED ['ho2-032']
+
+=== bm25 lane ===
+config             EvMRR     MRR affected better worse
+base              0.7141  0.7364        -      -     -
+df_stop           0.7141  0.7364       22      0     0
+   worse ids (base->new evidence rank): []
+   dev guard (base rank<=6 gets worse): holds (0 questions)
+function_words    0.7286  0.7505      274     11     0
+   worse ids (base->new evidence rank): []
+   dev guard (base rank<=6 gets worse): holds (0 questions)
+both              0.7286  0.7505      274     11     0
+   worse ids (base->new evidence rank): []
+   dev guard (base rank<=6 gets worse): holds (0 questions)
+
+=== per dropped term: dev questions it was dropped from ===
+df_stop {'canopen': 8, '1': 8, '8': 3, 'data': 2, 'dexmart': 1, 'rev': 1}
+function_words {'什麼': 86, '的': 55, '多少': 51, '可以': 43, '怎麼': 38, '哪一': 22, '這個': 18, '哪個': 18, '如果': 16, '一個': 14, '我想': 14, '我們': 13, '我要': 12, '哪些': 8, '幾個': 7, '還是': 7, '你們': 6, '那個': 5, '請問': 4, '哪裡': 4, '能不': 4, '怎樣': 4, '這樣': 4, '嗎': 3, '是不': 3, '為什': 2, '一下': 2, '然後': 1, '那邊': 1, '或是': 1, '要是': 1, '而且': 1, '這邊': 1, '了': 1}
+both {'什麼': 86, '的': 55, '多少': 51, '可以': 43, '怎麼': 38, '哪一': 22, '這個': 18, '哪個': 18, '如果': 16, '一個': 14, '我想': 14, '我們': 13, '我要': 12, 'canopen': 8, '哪些': 8, '1': 8, '幾個': 7, '還是': 7, '你們': 6, '那個': 5, '請問': 4, '哪裡': 4, '能不': 4, '怎樣': 4, '這樣': 4, '嗎': 3, '8': 3, '是不': 3, '為什': 2, 'data': 2, '一下': 2, '然後': 1, 'dexmart': 1, '那邊': 1, '或是': 1, 'rev': 1, '要是': 1, '而且': 1, '這邊': 1, '了': 1}
