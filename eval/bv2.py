@@ -191,7 +191,14 @@ def apply(name: str, kind: str = "adjudicate") -> None:
     {id: {"action": keep|rewrite|drop|unsettled, "relevant": [...], "row": {...}}}. A rewrite is blind-verified again."""
     path = WORK / "draft" / f"{name}.jsonl"
     qs = {q["id"]: q for q in _load(path)}
-    dec = json.loads((WORK / kind / f"{name}.json").read_text("utf-8"))
+    live = WORK / kind / f"{name}.json"
+    if not live.exists():
+        print(f"{name}: no new {kind} decisions")
+        print("re-verify:")
+        return
+    dec = json.loads(live.read_text("utf-8"))
+    n = len(list((WORK / kind).glob(f"{name}.applied*.json")))
+    live.rename(WORK / kind / f"{name}.applied{n + 1}.json")  # applied once: a stale decision never hits a rewritten row
     redo, st = [], {}
     for i, d in dec.items():
         if i not in qs:
@@ -228,11 +235,35 @@ def overlap() -> None:
     print(f"holdout questions with evidence overlap: {len(ids)}: {' '.join(ids)}")
 
 
+def reset_samefact(name: str) -> None:
+    """Repair 2026-10-24: restore every same-fact replacement to the replacement row and mark it for blind
+    re-verification (an old adjudication had been re-applied to some of them)."""
+    path = WORK / "draft" / f"{name}.jsonl"
+    qs = {q["id"]: q for q in _load(path)}
+    done = []
+    for f in sorted((WORK / "samefact").glob(f"{name}*.json")):
+        for i, d in json.loads(f.read_text("utf-8")).items():
+            if d.get("action") == "rewrite" and i in qs:
+                qs[i] = {**d["row"], "id": i}
+                done.append(i)
+    _save(path, list(qs.values()))
+    _set_status({i: "rewritten" for i in done})
+    print(f"{name}: restored {len(set(done))}")
+
+
 def pending(name: str) -> None:
     """Ids rewritten (adjudicator or same-fact agent) and not yet blind-verified again."""
     st = _status()
     ids = sorted(q["id"] for q in _load(WORK / "draft" / f"{name}.jsonl") if st.get(q["id"]) == "rewritten")
     print("re-verify:", " ".join(ids))
+
+
+def drop_pending() -> None:
+    """Questions still rewritten after two verification rounds are dropped (BV2 item 8)."""
+    st = _status()
+    ids = sorted(i for i, v in st.items() if v == "rewritten")
+    _set_status({i: "dropped" for i in ids})
+    print(f"dropped after two rounds: {len(ids)}")
 
 
 def drop_overlap() -> None:
@@ -320,7 +351,8 @@ def main() -> int:
     fn = {"plan": plan, "check": check, "strip": strip, "compare": compare, "apply": apply, "overlap": overlap,
           "merge": merge, "sample": sample,
           "drop_overlap": drop_overlap, "sheet": sheet,
-          "pending": pending}.get(cmd)
+          "pending": pending, "reset_samefact": reset_samefact,
+          "drop_pending": drop_pending}.get(cmd)
     if fn is None:
         print(__doc__)
         return 2

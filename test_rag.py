@@ -1511,6 +1511,9 @@ def test_bv2_status_flow(tmp_path, monkeypatch):
         "bv2-D01-02": {"action": "rewrite", "row": {**rows[1], "question": "q2b"}}, "bv2-D01-03": {"action": "drop"}}))
     bv2.apply("bv2-D01")
     assert bv2._status()["bv2-D01-02"] == "rewritten" and bv2._status()["bv2-D01-03"] == "dropped"
+    bv2._save(tmp_path / "draft" / "bv2-D01.jsonl", [rows[0], {**rows[1], "question": "q2c"}])
+    bv2.apply("bv2-D01")  # decisions apply once: a later rewrite of the same id is never overwritten by them
+    assert [q["question"] for q in bv2._load(tmp_path / "draft" / "bv2-D01.jsonl")] == ["q1", "q2c"]
     assert [q["id"] for q in bv2._load(tmp_path / "draft" / "bv2-D01.jsonl")] == ["bv2-D01-01", "bv2-D01-02"]
     (tmp_path / "verify" / "bv2-D01.json").write_text(json.dumps({"bv2-D01-02": {"sections": [["pji57", 2]]}}))
     bv2.compare("bv2-D01")  # the rewrite now agrees: counted as adjudicated, the agreed one is not re-compared
