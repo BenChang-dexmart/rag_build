@@ -44,7 +44,13 @@ CONFIGS = {"B0": (), "B1-aliases": ("aliases",), "B1-terms": ("terms",), "B1-doc
            "S4-B0+path": ("path",), "S4-adopted+path": ("aliases", "doc_product", "path"),  # S4.2 ablation
            "S6-adopted": ("aliases", "doc_product", "terms", "product_filter"),  # reported by every update
            "S7-adopted": ("aliases", "doc_product", "terms", "product_filter", "prefix")}
-DEFAULT = CONFIGS["S7-adopted"]  # S6 result 2026-10-22 plus the S7.1 prefix re-test
+B2_FAMILIES = ("hex", "param", "model")  # B2.3 candidates; also the tie order of the B2.4 fallback
+CONFIGS.update({f"B2-{f}": CONFIGS["S7-adopted"] + (f,) for f in B2_FAMILIES})
+CONFIGS["B2-bare_model"] = CONFIGS["S7-adopted"] + ("model", "bare_model")  # B2.1: measured only, never adopted
+CONFIGS["B2-combined"] = CONFIGS["S7-adopted"] + ("hex", "model")  # B2.4: the families that passed alone (B2.json)
+CONFIGS["B2-adopted"] = CONFIGS["S7-adopted"] + ("hex", "model")  # B2.4: the rule's verdict in eval/results/B2.json
+DEFAULT = CONFIGS["B2-adopted"]  # S7-adopted (S6 result + S7.1 prefix) + the B2.4 verdict (S9 decision 10)
+ROUTE_SWITCHES = ("product_filter", "model", "bare_model")  # the switches a lane's router depends on (B2.2)
 DEFAULT_DENSE = "granite"  # S9.6: bm25+granite fused, adopted by the rule (operator 2026-10-24: rule verdict switches)
 
 
@@ -59,11 +65,25 @@ def _phrase(p: str) -> str:
     return rx
 
 
+_MODEL = re.compile(r"([a-z]+)([0-9]+[a-z]*)")
+
+
+def model_variants(alias: str) -> list[str]:
+    """B2.1 `model`: an alias of letters + digits (+ letters) also written with one hyphen or one space between."""
+    m = _MODEL.fullmatch(normalize(alias))
+    return [alias, f"{m[1]}-{m[2]}", f"{m[1]} {m[2]}"] if m else [alias]
+
+
 def load_concepts(switches=SWITCHES) -> list[tuple[str, re.Pattern]]:
-    """(concept token, pattern) per product / term group; rejects a phrase listed twice."""
+    """(concept token, pattern) per product / term group; rejects a phrase listed twice (B2: variants included)."""
     groups = []
     if "aliases" in switches:
-        groups += [(f"#product:{k}", v["aliases"]) for k, v in json.loads(REGISTRY.read_text("utf-8"))["products"].items()]
+        prods = json.loads(REGISTRY.read_text("utf-8"))["products"]
+        if "model" in switches:  # a variant equal to an alias of its own product is not a second claim
+            groups += [(f"#product:{k}", list({normalize(p): p for a in v["aliases"] for p in model_variants(a)}.values()))
+                       for k, v in prods.items()]
+        else:
+            groups += [(f"#product:{k}", v["aliases"]) for k, v in prods.items()]
     if "terms" in switches:
         groups += [(f"#term:{k}", v["terms"]) for k, v in json.loads(TERMS.read_text("utf-8"))["groups"].items()]
     seen: dict[str, str] = {}
@@ -104,7 +124,13 @@ class Analyzer:
         self.products = doc_products() if "doc_product" in switches else {}
         self.path = "path" in switches  # S4.2: section_path titles added to the search text, never to evidence
         self.prefix = "prefix" in switches  # S6.5: document title + section path before the text, search only
-        self.router = load_concepts(("aliases",)) if "product_filter" in switches else []  # S6.4
+        model = ("model",) if "model" in switches else ()  # B2.1: the router sees the same variants as the concepts
+        self.router = load_concepts(("aliases",) + model) if "product_filter" in switches else []  # S6.4
+        self.hex, self.param, self.bare = "hex" in switches, "param" in switches, "bare_model" in switches
+        self.notation = self.hex or self.param or self.bare  # B2 families that append query terms (BM25.terms)
+        if self.bare:
+            self._aliases = load_concepts(("aliases", "model"))
+            self._numbers = {re.search(r"[0-9]+", p)[0]: p for p in json.loads(REGISTRY.read_text("utf-8"))["products"]}
 
     def query(self, text: str) -> list[str]:
         toks = tokenize(text)
@@ -127,7 +153,21 @@ class Analyzer:
     def route(self, text: str) -> list[str]:
         """S6.4: product ids named in the query (registry aliases only); empty = no filter."""
         n = normalize(text)
-        return sorted(tok.split(":", 1)[1] for tok, rx in self.router if rx.search(n))
+        out = sorted(tok.split(":", 1)[1] for tok, rx in self.router if rx.search(n))
+        if not out and self.bare and (p := self.bare_product(text)):
+            out = [p]
+        return out
+
+    def bare_product(self, text: str) -> str | None:
+        """B2.1 `bare_model` (measured only): the one registry number in a query with no alias, followed by
+        那顆 / 這顆 / 那台 (one optional space), with no ASCII letter, digit, '.' or '-' before it."""
+        n = normalize(text)
+        if any(rx.search(n) for _, rx in self._aliases):
+            return None
+        nums = [x for x in self._numbers if re.search(rf"(?<![0-9]){x}(?![0-9])", n)]
+        if len(nums) != 1:
+            return None
+        return self._numbers[nums[0]] if re.search(rf"(?<![0-9a-z.\-]){nums[0]} ?(?:那顆|這顆|那台)", n) else None
 
 
 def visible(chunks: list[dict], audience: str = "external") -> list[dict]:
@@ -140,6 +180,16 @@ def visible(chunks: list[dict], audience: str = "external") -> list[dict]:
 
 def load_chunks(audience: str = "external") -> list[dict]:
     return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
+
+
+_HEX = re.compile(r"0x([0-9a-f]{1,8})|((?=[0-9a-f]*[0-9])[0-9a-f]{1,8})h")  # B2.1, whole R1 token
+_PARAM_TOK = re.compile(r"p(0[1-9]|1[01])[.-]([0-9]{2})")  # B2.1: pNN.NN / pNN-NN as one R1 token
+_PARAM_TXT = re.compile(r"(?:參數|(?<![0-9a-z_])param(?:eter)?) ?(0[1-9]|1[01])([0-9]{2})(?![0-9a-z_])")
+
+
+def _hexval(tok: str) -> int | None:
+    m = _HEX.fullmatch(tok)
+    return int(m[1] or m[2], 16) if m else None
 
 
 class BM25:
@@ -166,8 +216,42 @@ class BM25:
                 part[t] += self.idf[t] * tf[t] * (self.k1 + 1) / (tf[t] + norm)
         return sorted(part.items(), key=lambda tv: (-tv[1], tv[0]))
 
+    @functools.cached_property
+    def _hexmap(self) -> dict[int, list[str]]:
+        """B2.1 `hex`: index vocabulary tokens of a hex form, by value."""
+        out = collections.defaultdict(list)
+        for t in sorted(self.idf):
+            if (v := _hexval(t)) is not None:
+                out[v].append(t)
+        return out
+
+    def appended(self, query: str, toks: list[str] | None = None) -> dict[str, list[str]]:
+        """B2.1 notation expansion, query side only: per family, the index-vocabulary terms appended to the query
+        (sorted; once per distinct source; never the source token itself). Chunks are never touched."""
+        a, out = self.analyzer, {}
+        if not a.notation:
+            return out
+        toks = a.query(query) if toks is None else toks
+        if a.hex:
+            out["hex"] = sorted(y for t in set(toks) for y in self._hexmap.get(_hexval(t), ()) if y != t)
+        if a.param:
+            src = {t: f"{m[1]}-{m[2]}" for t in toks if (m := _PARAM_TOK.fullmatch(t))}
+            src |= {m.group(): f"{m[1]}-{m[2]}" for m in _PARAM_TXT.finditer(normalize(query))}
+            out["param"] = sorted(x for x in src.values() if x in self.idf and x not in toks)
+        if a.bare and a.router:
+            p = a.bare_product(query)
+            out["bare_model"] = [f"#product:{p}"] if p and f"#product:{p}" in self.idf else []
+        return out
+
+    def terms(self, query: str) -> list[str]:
+        """BM25 query terms: analyzer tokens plus the sorted B2 expansion (every lane takes its terms from here)."""
+        toks = self.analyzer.query(query)
+        if not self.analyzer.notation:
+            return toks
+        return toks + sorted(t for v in self.appended(query, toks).values() for t in v)
+
     def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
-        terms = self.analyzer.query(query)  # repeated query terms count once per occurrence, as in classic BM25
+        terms = self.terms(query)  # repeated query terms count once per occurrence, as in classic BM25
         keep = self.analyzer.route(query) if self.analyzer.router else []
         self.last_route = {"products": keep, "filtered": bool(keep)}
         scored = [(s, c) for i, c in enumerate(self.chunks)
@@ -208,6 +292,8 @@ def run_ablation() -> dict:
     out = {"configs": {}, "ablation": {}, "ablation_by_category": {}, "changes_vs_B0": {}, "inputs": {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()[:16] for p in (REGISTRY, TERMS, MANIFEST)}}
     for name, sw in CONFIGS.items():
+        if name.startswith("B2-"):  # B1.json stays as closed (B2 is scored on v2 by run_b2)
+            continue
         ix = BM25(chunks, analyzer=Analyzer(sw))
         out["configs"][name] = {"switches": list(sw), **{s: benchmark.run(ix.search, qs) for s, qs in sets.items()}}
     for s in sets:
@@ -527,11 +613,13 @@ class Dense:
     """S8.4: cosine over stored vectors. Same product filter as BM25, applied before the top-k cut; ties by chunk_id."""
 
     def __init__(self, chunks: list[dict], store: dict[str, list[float]], prefix: bool = False,
-                 product_filter: bool = True, encode=None):
+                 product_filter: bool = True, encode=None, switches: tuple | None = None):
         self.chunks, self.store, self.encode = chunks, store, encode
         self.vecs = [_unit(store[emb_key("document", prefix_text(c, c["text"]) if prefix else c["text"])])
                      for c in chunks]  # KeyError = text not embedded yet: run embed.py
-        self.analyzer = Analyzer(("product_filter",) if product_filter else ())
+        if switches is None:  # as before B2
+            switches = ("product_filter",) if product_filter else ()
+        self.analyzer = Analyzer(tuple(s for s in switches if s in ROUTE_SWITCHES))  # B2.2: routes as the BM25 lane
 
     def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
         v = self.store.get(emb_key("query", query))
@@ -636,7 +724,10 @@ class Fused:
             for rank, (_, c) in enumerate(lane.search(query, k=RRF_DEPTH), 1):
                 score[c["chunk_id"]] += 1 / (RRF_K + rank)
                 chunk[c["chunk_id"]], ranks[c["chunk_id"]][n] = c, rank
-        self.last_route = self.lanes[0].last_route  # every lane routes with the same registry aliases
+        routes = [lane.last_route for lane in self.lanes]
+        if any(r != routes[0] for r in routes):  # B2.2: a lane with other switches must not undo the filter
+            raise ValueError(f"lanes route differently: {routes}")
+        self.last_route = routes[0]
         self.last_ranks = ranks  # trace: per chunk, its rank in each lane
         hits = sorted(score.items(), key=lambda kv: (-kv[1], kv[0]))[:k]
         return [(s, chunk[cid]) for cid, s in hits]
@@ -797,7 +888,7 @@ class Exact:
         ids = identifiers(query)
         keep = self.bm.analyzer.route(query) if self.bm.analyzer.router else []
         self.last_route = {"products": keep, "filtered": bool(keep)}
-        terms = self.bm.analyzer.query(query) if ids else []
+        terms = self.bm.terms(query) if ids else []
         hits = [(n, self.bm.score(i, terms), c) for i, c in enumerate(self.chunks)
                 if not (keep and c.get("product_id") and c["product_id"] not in keep) and (n := _n_ids(c, ids))]
         hits.sort(key=lambda t: (-t[0], -t[1], t[2]["chunk_id"]))
@@ -880,17 +971,29 @@ def _median(v: list[float]):
     return round(v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2, 4)
 
 
-def run_b3() -> dict:
-    """B3.3-B3.8 on the v2 sets: the answer path bm25+granite and the two candidates, adoption, model re-comparison."""
+def _conflict(rows: list[dict], qs: list[dict]) -> dict:
+    """B3.6: single-product questions, routed / unrouted, and how many of each are contaminated (counts)."""
+    want = {q["id"]: set(q["entities"]["products"]) for q in qs if len(q["entities"]["products"]) == 1}
+    sp = [x for x in rows if x["id"] in want]
+    dirty = lambda x: bool(x.get("contamination") and x["contamination"][6])  # noqa: E731
+    routed = [x for x in sp if want[x["id"]] <= set(x["route"]["products"])]
+    un = [x for x in sp if x not in routed]
+    return {"single": len(sp), "routed": len(routed), "routed_contaminated": sum(map(dirty, routed)),
+            "unrouted": len(un), "unrouted_contaminated": sum(map(dirty, un))}
+
+
+def run_b3(switches: tuple = CONFIGS["S7-adopted"]) -> dict:
+    """B3.3-B3.8 on the v2 sets: the answer path bm25+granite and the two candidates, adoption, model re-comparison.
+    B2.5: `switches` is the BM25 lane's tuple (default S7-adopted = B3.json); every lane routes with it."""
     chunks = load_chunks()
     sets = {"dev": benchmark.load_jsonl(benchmark.BENCH_V2), "holdout": benchmark.load_jsonl(benchmark.HOLDOUT_V2)}
-    bm = BM25(chunks, analyzer=Analyzer(CONFIGS["S7-adopted"]))
+    bm = BM25(chunks, analyzer=Analyzer(switches))
     stores = {m: load_vectors(m) for m in S9_LOCAL}
-    run = lambda m, b3: _run_ix(b3_lane(bm, Dense(chunks, stores[m], prefix=True), b3), sets)  # noqa: E731
+    run = lambda m, b3: _run_ix(b3_lane(bm, Dense(chunks, stores[m], prefix=True, switches=switches), b3), sets)  # noqa: E731
     r = {"pre_s6": _run_routed(chunks, sets, PRE_S6)}
     cfg = {"pre_s6": PRE_S6}
     for b3, n in B3_NAMES.items():
-        r[n], cfg[n] = run("granite", b3), CONFIGS["S7-adopted"]
+        r[n], cfg[n] = run("granite", b3), switches
     base = B3_NAMES[None]
     groups = {s: b3_groups(qs, chunks) for s, qs in sets.items()}
     res: dict = {"sets": {s: len(q) for s, q in sets.items()}, "rrf": {"k": RRF_K, "depth": RRF_DEPTH, "weights": "equal"},
@@ -934,7 +1037,7 @@ def run_b3() -> dict:
         n = f"bm25+{m}" + {None: "", "exact": "+exact", "promote": "(promoted)"}[verdict]
         mc[m] = n
         if m != "granite":
-            r[n], cfg[n] = run(m, verdict), CONFIGS["S7-adopted"]
+            r[n], cfg[n] = run(m, verdict), switches
     mc["granite"] = B3_NAMES[verdict]
     speed = {m: (json.loads((EMBEDDINGS / m / "meta.json").read_text("utf-8")).get("speed_fp32") or {})
              .get("query_median_s", float("inf")) for m in S9_LOCAL}
@@ -947,15 +1050,7 @@ def run_b3() -> dict:
                                else {"adopt": False, "reason": "selected = current"})
     # B3.6: contamination of single-product questions on the final path (routed / unrouted)
     fin = B3_NAMES[verdict]
-    res["conflict"] = {}
-    for s, qs in sets.items():
-        want = {q["id"]: set(q["entities"]["products"]) for q in qs if len(q["entities"]["products"]) == 1}
-        sp = [x for x in rows(fin, s) if x["id"] in want]
-        dirty = lambda x: bool(x.get("contamination") and x["contamination"][6])  # noqa: E731
-        routed = [x for x in sp if want[x["id"]] <= set(x["route"]["products"])]
-        un = [x for x in sp if x not in routed]
-        res["conflict"][s] = {"single": len(sp), "routed": len(routed), "routed_contaminated": sum(map(dirty, routed)),
-                              "unrouted": len(un), "unrouted_contaminated": sum(map(dirty, un))}
+    res["conflict"] = {s: _conflict(rows(fin, s), qs) for s, qs in sets.items()}
     # B3.8: Gate-side score report, lane size, extractor recall
     res["scores_non_answerable"] = {}
     for n in B3_NAMES.values():
@@ -995,9 +1090,136 @@ def run_b3() -> dict:
     return res
 
 
+# ------------------------------------------------------------- B2 identifier and model-name notation
+B2_RESULTS = ROOT / "eval" / "results" / "B2.json"
+
+
+def b2_effect(base: list[dict], cand: list[dict], affected: set[str]) -> dict:
+    """B2.4 (ii)-(iv) on one set, counts only. Evidence rank None counts as 99; worse = a higher rank."""
+    b = {r["id"]: r for r in base}
+    rk = lambda r: r.get("evidence_rank") or 99  # noqa: E731
+    same = lambda r, o: (r["top"], r["top_score"], r["score_margin"]) == (o["top"], o["top_score"], o["score_margin"])  # noqa: E731
+    ans = [r for r in cand if "evidence_rr" in r]
+    aff = [r for r in ans if r["id"] in affected]
+    un = [r for r in cand if r["id"] not in affected]
+    return {"affected": sum(r["id"] in affected for r in cand), "affected_answerable": len(aff),
+            "better": sum(rk(r) < rk(b[r["id"]]) for r in aff), "worse": sum(rk(r) > rk(b[r["id"]]) for r in aff),
+            "unaffected": len(un), "unaffected_identical": sum(same(r, b[r["id"]]) for r in un),
+            "worse_all": sum(rk(r) > rk(b[r["id"]]) for r in ans),
+            "found_worse": sum(rk(r) > rk(b[r["id"]]) and rk(b[r["id"]]) <= 6 for r in ans)}
+
+
+def b2_routes(base: list[dict], cand: list[dict], qs: list[dict]) -> dict:
+    """B2.4 (v), counts: routed questions that lose their route; new wrong routes (a product outside
+    entities.products); new partial routes (a non-empty strict subset for a question naming two or more)."""
+    want = {q["id"]: set(q["entities"]["products"]) for q in qs}
+    old = {r["id"]: set(r["route"]["products"]) for r in base}
+    wrong = lambda i, rt: bool(rt - want[i])  # noqa: E731
+    part = lambda i, rt: len(want[i]) >= 2 and bool(rt) and rt < want[i]  # noqa: E731
+    out = {"lost": 0, "new_wrong": 0, "new_partial": 0}
+    for r in cand:
+        i, rt = r["id"], set(r["route"]["products"])
+        out["lost"] += bool(old[i]) and not rt
+        out["new_wrong"] += wrong(i, rt) and not wrong(i, old[i])
+        out["new_partial"] += part(i, rt) and not part(i, old[i])
+    return out
+
+
+def b2_rule(name: str, c: dict) -> dict:
+    """B2.4 checks (i)-(v) from a candidate's S5_S6, effect and (for `model`) routes blocks. `bare_model` never adopts."""
+    e = c["effect"]
+    out = {"i": c["S5_S6"]["adopt"], "holdout_testable": e["holdout"]["affected"] >= 5}
+    out["ii"] = e["dev"]["better"] >= 2 and e["holdout"]["better"] >= e["holdout"]["worse"] and out["holdout_testable"]
+    out["iii"] = all(x["unaffected_identical"] == x["unaffected"] for x in e.values())
+    out["iv"] = e["dev"]["found_worse"] == 0 and e["holdout"]["worse_all"] <= 1
+    out["v"] = all(not any(x.values()) for x in (c.get("routes") or {}).values())
+    out["adopt"] = "bare_model" not in name and all(out[k] for k in ("i", "ii", "iii", "iv", "v"))
+    return out
+
+
+def b2_verdict(single: dict[str, dict], combined: dict | None) -> tuple[str, ...]:
+    """B2.4: every family that passed alone if their combination passes; otherwise the one with the highest dev
+    EvidenceMRR gain (ties: hex, param, model); none passed = ()."""
+    ok = [f for f in B2_FAMILIES if single[f]["adopt"]]
+    if len(ok) < 2:
+        return tuple(ok)
+    if combined and combined["adopt"]:
+        return tuple(ok)
+    return (min(ok, key=lambda f: (-single[f]["S5_S6"]["dev_EvidenceMRR_gain"], B2_FAMILIES.index(f))),)
+
+
+def run_b2() -> dict:
+    """B2.3-B2.8 on the v2 sets: each family on the answer path bm25+granite (base S7-adopted, B3 off), the
+    combination, bare_model for the record, adoption; then the B3 runner re-run on the adopted switches."""
+    chunks = load_chunks()
+    sets = {"dev": benchmark.load_jsonl(benchmark.BENCH_V2), "holdout": benchmark.load_jsonl(benchmark.HOLDOUT_V2)}
+    store = load_vectors("granite")
+    base, s7 = "bm25+granite", CONFIGS["S7-adopted"]
+    r, cfg, ix = {"pre_s6": _run_routed(chunks, sets, PRE_S6)}, {"pre_s6": PRE_S6}, {}
+
+    def run(name: str, sw: tuple) -> None:
+        ix[name] = BM25(chunks, analyzer=Analyzer(sw))
+        r[name] = _run_ix(Fused(ix[name], Dense(chunks, store, prefix=True, switches=sw)), sets)
+        cfg[name] = sw
+
+    rows = lambda n, s: r[n][s]["rows"]  # noqa: E731
+    res: dict = {"sets": {s: len(q) for s, q in sets.items()}, "base": {"name": base, "switches": list(s7)},
+                 "safety": {}, "candidates": {}}
+
+    def judge(c: str, b: str = base) -> dict:
+        aff = {s: {q["id"] for q in qs if ix[c].terms(q["question"]) != ix[b].terms(q["question"])
+                   or ix[c].analyzer.route(q["question"]) != ix[b].analyzer.route(q["question"])} for s, qs in sets.items()}
+        out = {"switches": list(cfg[c]), "against": b, "S5_S6": _judge(res, r, cfg, sets, b, c),
+               "effect": {s: b2_effect(rows(b, s), rows(c, s), aff[s]) for s in sets}}
+        if "model" in cfg[c]:
+            out["routes"] = {s: b2_routes(rows(b, s), rows(c, s), qs) for s, qs in sets.items()}
+        out |= b2_rule(c, out)
+        old = {x["id"]: x for x in rows(b, "dev")}
+        out["changes_dev"] = [{"id": x["id"], "evidence_rank": [old[x["id"]].get("evidence_rank"), x.get("evidence_rank")]}
+                              for x in rows(c, "dev") if x.get("evidence_rank") != old[x["id"]].get("evidence_rank")]
+        out["affected_dev"] = sorted(aff["dev"])  # dev ids; the holdout has counts only (effect)
+        return out
+
+    run(base, s7)
+    for f in B2_FAMILIES:
+        run(f"B2-{f}", CONFIGS[f"B2-{f}"])
+        res["candidates"][f] = judge(f"B2-{f}")
+    run("B2-bare_model", CONFIGS["B2-bare_model"])
+    res["bare_model"] = {"vs " + b: judge("B2-bare_model", b) for b in (base, "B2-model")}  # record only
+    ok = [f for f in B2_FAMILIES if res["candidates"][f]["adopt"]]
+    res["combined_switches"] = list(s7 + tuple(ok))
+    combined = None
+    if len(ok) >= 2:
+        run("B2-combined", s7 + tuple(ok))
+        combined = res["combined"] = judge("B2-combined")
+    verdict = b2_verdict(res["candidates"], combined)
+    res["verdict"], res["verdict_switches"] = list(verdict), list(s7 + verdict)
+    res["conflict"] = {n: {s: _conflict(rows(n, s), qs) for s, qs in sets.items()}  # routed / unrouted (B3.6)
+                       for n in (base, "B2-model", "B2-bare_model", *(["B2-combined"] if combined else []))}
+    vocab = set(ix[base].idf)
+    res["measured"] = {s: {"technical_identifier": sum(q["category"] == "technical_identifier" for q in qs),
+                           **{f: sum(bool(ix[f"B2-{f}"].appended(q["question"]).get(f)) for q in qs) for f in ("hex", "param")},
+                           "model_variant_routed": sum(ix["B2-model"].analyzer.route(q["question"]) != ix[base].analyzer.route(q["question"]) for q in qs),
+                           "bare_model_fires": sum(bool(ix["B2-bare_model"].appended(q["question"]).get("bare_model")) for q in qs)}
+                       for s, qs in sets.items()}
+    res["index_unchanged"] = all(ix[n].tf == ix[base].tf and ix[n].idf == ix[base].idf and ix[n].avgdl == ix[base].avgdl
+                                 for n in ix) and len(vocab) > 0  # B2.1: query side only
+    res["b3_on_b2"] = run_b3(s7 + verdict)  # B2.5: unchanged B3 runner on the adopted BM25 lane
+    res["configs"] = {n: {"dev": x["dev"], "holdout": seal(x["holdout"])} for n, x in r.items()}
+    for x in res["configs"].values():
+        for row in x["dev"]["rows"]:
+            row.pop("route", None)
+    return res
+
+
 @functools.lru_cache(maxsize=4)  # ponytail: per-process cache; a re-ingest needs a new process
 def _index(switches: tuple, audience: str) -> BM25:
     return BM25(load_chunks(audience), analyzer=Analyzer(switches))
+
+
+@functools.lru_cache(maxsize=4)
+def _analyzer(switches: tuple) -> Analyzer:
+    return Analyzer(switches)
 
 
 @functools.lru_cache(maxsize=1)
@@ -1010,8 +1232,9 @@ def _encoder(model: str):
 
 
 @functools.lru_cache(maxsize=2)
-def _dense(model: str, audience: str) -> Dense:
-    return Dense(load_chunks(audience), load_vectors(model), prefix=True, encode=lambda q: _encoder(model)(q))
+def _dense(model: str, audience: str, switches: tuple = CONFIGS["S7-adopted"]) -> Dense:
+    return Dense(load_chunks(audience), load_vectors(model), prefix=True, encode=lambda q: _encoder(model)(q),
+                 switches=switches)  # B2.2: routes with the BM25 lane's switches
 
 
 def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience: str = "external",
@@ -1023,8 +1246,8 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
         raise ValueError(f"k must be at least 1, got {k}")
     switches = DEFAULT if switches is None else tuple(switches)
     index = _index(switches, audience)
-    terms = index.analyzer.query(query)
-    lane = b3_lane(index, _dense(dense, audience), b3) if dense else index
+    terms = index.terms(query)  # B2: with the notation expansion of the enabled families
+    lane = b3_lane(index, _dense(dense, audience, switches), b3) if dense else index
     hits = lane.search(query, k)
     route = index.last_route
     keep = route["products"]
@@ -1036,6 +1259,15 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
            for n, (score, c) in enumerate(hits, 1)]
     trace = {"switches": list(switches), "audience": audience, "query_tokens": terms, "route": route,
              "candidates": {"before_filter": len(index.chunks), "after_filter": after}}
+    if index.analyzer.notation or "model" in switches:  # B2.7: terms each family appended; per hit, those it matched
+        trace["appended"] = index.appended(query)
+        if "model" in switches:  # the concept tokens present only because of the model variants
+            plain = _analyzer(tuple(x for x in switches if x in ("aliases", "terms")))
+            trace["appended"]["model"] = sorted((collections.Counter(index.analyzer.query(query))
+                                                 - collections.Counter(plain.query(query))).elements())
+        app = {t for v in trace["appended"].values() for t in v}
+        for h in out:
+            h["appended"] = sorted(t for t in h["terms"] if t in app)
     if dense:  # S9.6 trace: each lane's rank (None = outside its top RRF_DEPTH) and the RRF score per hit
         names = ("bm25", f"{dense}:prefix") + (("exact",) if b3 == "exact" else ())
         ids = identifiers(query)
@@ -1068,7 +1300,21 @@ def main() -> int:
     ap.add_argument("--s9", action="store_true", help="S9 RRF fusion of BM25 with each local dense lane")
     ap.add_argument("--bv2", action="store_true", help="BV2: S9 configs re-scored on the v2 sets")
     ap.add_argument("--b3", action="store_true", help="B3: exact technical identifier candidates on the v2 sets")
+    ap.add_argument("--b2", action="store_true", help="B2: identifier and model-name notation families on the v2 sets")
     a = ap.parse_args()
+    if a.b2:
+        res = run_b2()
+        _dump(B2_RESULTS, res)
+        print_table({s: {n: c[s]["overall"] for n, c in res["configs"].items()} for s in ("dev", "holdout")})
+        pick = ("i", "ii", "iii", "iv", "v", "holdout_testable", "adopt", "effect", "routes")
+        print(json.dumps({k: res[k] for k in ("sets", "measured", "verdict", "verdict_switches", "index_unchanged")} |
+                         {"candidates": {f: {k: c.get(k) for k in pick} for f, c in res["candidates"].items()},
+                          "combined": {k: res["combined"].get(k) for k in pick} if "combined" in res else None,
+                          "bare_model": {b: {k: c.get(k) for k in pick} for b, c in res["bare_model"].items()},
+                          "b3_on_b2": {"verdict": res["b3_on_b2"]["verdict"],
+                                       "models": {k: res["b3_on_b2"]["models"][k] for k in ("best", "tied", "selected", "bm25+bge-m3")}}},
+                         indent=1))
+        return 0
     if a.b3:
         res = run_b3()
         _dump(B3_RESULTS, res)

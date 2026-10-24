@@ -47,12 +47,16 @@ def render(result: dict, trace: bool) -> str:
             out.append(f"identifiers: {', '.join(t['identifiers']) or '(none)'}")
         if "exact" in t:
             out.append(f"exact lane: {t['exact']['size']} chunk(s) contain an identifier")
+        if "appended" in t:  # B2.7
+            out.append("appended: " + ("; ".join(f"{f} {' '.join(v)}" for f, v in t["appended"].items() if v) or "(none)"))
         out.append("")
     for h in result["hits"]:
         out.append(f"{h['rank']}. {h['score']:.3f}  {h['chunk_id']}  {h['title']} / {h['section_title'] or ''}  {pages(h['pages'])}".rstrip())
         out.append("   " + " ".join(h["text"].split())[:160])
         if trace and "lanes" in h:
             out.append("   lanes: " + ", ".join(f"{n} #{r}" if r else f"{n} -" for n, r in h["lanes"].items()))
+        if trace and h.get("appended"):
+            out.append(f"   appended matched: {', '.join(h['appended'])}")
         if trace and "identifiers" in h:
             out.append(f"   identifiers: {', '.join(h['identifiers']) or '-'}" + (f"; promoted: {h['promoted']}" if "promoted" in h else ""))
         if trace:

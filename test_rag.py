@@ -1420,7 +1420,7 @@ def test_s96_retrieve_default_is_the_benchmarked_fused_lane():
     assert retrieve.DEFAULT_DENSE == "granite"
     chunks = retrieve.load_chunks()
     lane = retrieve.Fused(retrieve.BM25(chunks, analyzer=retrieve.Analyzer(retrieve.DEFAULT)),
-                          retrieve.Dense(chunks, retrieve.load_vectors("granite"), prefix=True))
+                          retrieve.Dense(chunks, retrieve.load_vectors("granite"), prefix=True, switches=retrieve.DEFAULT))
     for dq in benchmark.load_jsonl(benchmark.BENCH)[::17]:  # the answer path ranks exactly like S9's bm25+granite
         got = retrieve.retrieve(dq["question"])
         assert [h["chunk_id"] for h in got["hits"]] == [c["chunk_id"] for _, c in lane.search(dq["question"])]
@@ -1699,3 +1699,200 @@ def test_b3_and_earlier_results_byte_identical(tmp_path):
                       ("S9", retrieve.run_s9), ("BV2", retrieve.run_bv2), ("B3", retrieve.run_b3)):
         retrieve._dump(tmp_path / f"{name}.json", run())
         assert (tmp_path / f"{name}.json").read_bytes() == (res / f"{name}.json").read_bytes(), name
+
+
+# --- B2 identifier and model-name notation ---
+
+def _toy_bm25(texts, switches=("hex", "param")):
+    import retrieve
+    return retrieve.BM25([{"chunk_id": f"c{i}", "text": t} for i, t in enumerate(texts)],
+                         analyzer=retrieve.Analyzer(switches))
+
+
+def test_b2_hex_family_on_toy_vocabulary():
+    bm = _toy_bm25(["3047h 0x3047 obj", "0080h 80h", "3h 0x3", "1.25h 0.57 each 24h"])
+    app = lambda q: bm.appended(q).get("hex")  # noqa: E731
+    assert app("0x3047") == ["3047h"] and app("3047h") == ["0x3047"]  # equal values; never the token itself
+    assert app("0x80") == ["0080h", "80h"] and app("0x0080") == ["0080h", "80h"]  # leading zeros
+    assert app("0x03") == ["0x3", "3h"]
+    assert app("0x1234") == [] and app("1234h") == []  # no alternate in the vocabulary
+    for q in ("1.25h", "0.57", "each", "24h", "ffh"):  # whole R1 token only; 24h has no alternate; ffh: known limit
+        assert app(q) == [], q
+    assert bm.terms("0x3047 obj") == ["0x3047", "obj", "3047h"]  # appended after the analyzer tokens, sorted
+
+
+def test_b2_param_family_on_toy_vocabulary():
+    bm = _toy_bm25(["09-22 and 09-19 values"])
+    app = lambda q: bm.appended(q).get("param")  # noqa: E731
+    assert app("P09.22 設定") == ["09-22"] and app("p09-22") == ["09-22"]
+    assert app("參數 0919") == ["09-19"] and app("參數0919") == ["09-19"] and app("parameter 0922") == ["09-22"]
+    for q in ("0919", "1000 mm", "參數 1234", "參數 0723", "09-22 p09.22", "bits 09-22"):
+        assert app(q) == [], q  # bare NNNN, not 01-11, not in the vocabulary, query already holds the token
+
+
+def test_b2_index_and_chunks_unchanged_on_real_chunks():
+    import copy
+    import retrieve
+    chunks = retrieve.load_chunks()
+    before = copy.deepcopy(chunks)
+    base = retrieve.BM25(chunks, analyzer=retrieve.Analyzer(retrieve.CONFIGS["S7-adopted"]))
+    for sw in ("B2-hex", "B2-param", "B2-model", "B2-bare_model", "B2-combined"):
+        bm = retrieve.BM25(chunks, analyzer=retrieve.Analyzer(retrieve.CONFIGS[sw]))
+        assert bm.tf == base.tf and bm.len == base.len and bm.avgdl == base.avgdl and bm.idf == base.idf, sw
+    assert chunks == before  # chunk text and metadata untouched
+
+
+def test_b2_switches_off_is_the_answer_path_and_unaffected_questions_score_identically():
+    import retrieve
+    chunks = retrieve.load_chunks()
+    st = retrieve.load_vectors("granite")
+    s7 = retrieve.CONFIGS["S7-adopted"]
+    lane = lambda sw, **kw: retrieve.Fused(retrieve.BM25(chunks, analyzer=retrieve.Analyzer(sw)),  # noqa: E731
+                                           retrieve.Dense(chunks, st, prefix=True, **kw))
+    old, off = lane(s7), lane(s7, switches=s7)
+    on = lane(retrieve.CONFIGS["S7-adopted"] + ("hex", "param", "model", "bare_model"),
+              switches=retrieve.CONFIGS["S7-adopted"] + ("hex", "param", "model", "bare_model"))
+    seen = 0
+    for q in benchmark.load_jsonl(benchmark.BENCH_V2)[::5]:
+        base = [(s, c["chunk_id"]) for s, c in old.search(q["question"])]
+        assert [(s, c["chunk_id"]) for s, c in off.search(q["question"])] == base  # floats compared exactly
+        b0, b1 = old.lanes[0], on.lanes[0]
+        if b1.terms(q["question"]) == b0.terms(q["question"]) and b1.analyzer.route(q["question"]) == b0.analyzer.route(q["question"]):
+            assert [(s, c["chunk_id"]) for s, c in on.search(q["question"])] == base
+            seen += 1
+    assert seen > 40
+
+
+def test_b2_model_variants_route_and_registry_validation(tmp_path, monkeypatch):
+    import retrieve
+    a = retrieve.Analyzer(("aliases", "product_filter", "model"))
+    for q, want in (("pji-57 扭力", ["pji57"]), ("PJI 57", ["pji57"]), ("oms 2c 接頭", ["pji106"]), ("OMJ1-E", ["pji57"]),
+                    ("iso 78", []), ("pji-578", [])):
+        assert a.route(q) == want, q
+    assert "#product:pji57" in a.query("pji-57") and "#product:pji57" not in retrieve.Analyzer(("aliases",)).query("pji-57")
+    assert retrieve.Analyzer(("aliases", "product_filter")).route("pji-57") == []  # off: as before
+    reg = tmp_path / "reg.json"
+    reg.write_text(json.dumps({"products": {"p1": {"aliases": ["AB1"]}, "p2": {"aliases": ["AB-1"]}}}), "utf-8")
+    monkeypatch.setattr(retrieve, "REGISTRY", reg)
+    retrieve.load_concepts(("aliases",))  # no clash without variants
+    with pytest.raises(ValueError, match="listed in"):
+        retrieve.load_concepts(("aliases", "model"))  # the variant ab-1 of p1 is p2's alias
+
+
+def test_b2_bare_model_fires_only_alone_and_on_a_clean_boundary():
+    import retrieve
+    a = retrieve.Analyzer(retrieve.CONFIGS["B2-bare_model"])
+    assert a.route("57 那顆的峰值扭力") == ["pji57"] and a.route("78那台") == ["pji78"] and a.route("106 這顆") == ["pji106"]
+    for q in ("57 那顆跟 78 的重量差多少", "0.57 那顆", "ISO-78 那顆", "x57 那顆", "57 的扭力", "157 那顆"):
+        assert a.route(q) == [], q
+    assert a.route("PJI78 跟 57 那顆") == ["pji78"]  # an explicit alias disables it
+    bm = retrieve._index(retrieve.CONFIGS["B2-bare_model"], "external")
+    assert bm.appended("57 那顆")["bare_model"] == ["#product:pji57"] and bm.appended("pji57 那顆")["bare_model"] == []
+    assert retrieve.Analyzer(retrieve.CONFIGS["B2-model"]).route("57 那顆") == []  # model alone: no bare numbers
+
+
+def test_b2_every_lane_routes_alike_and_fused_raises_on_mismatch():
+    import retrieve
+    chunks = retrieve.load_chunks()
+    st = retrieve.load_vectors("granite")
+    sw = retrieve.CONFIGS["B2-model"]
+    q = next(x["question"] for x in benchmark.load_jsonl(benchmark.BENCH_V2) if "pji-57" in x["question"].lower())
+    bm = retrieve.BM25(chunks, analyzer=retrieve.Analyzer(sw))
+    d = retrieve.Dense(chunks, st, prefix=True, switches=sw)
+    lanes = [bm, d, retrieve.Exact(bm), retrieve.Promoted(bm), retrieve.Fused(bm, d), retrieve.Fused(bm, d, retrieve.Exact(bm))]
+    for lane in lanes:
+        lane.search(q)
+        assert lane.last_route == {"products": ["pji57"], "filtered": True}, type(lane)
+    with pytest.raises(ValueError, match="route"):
+        retrieve.Fused(bm, retrieve.Dense(chunks, st, prefix=True)).search(q)  # dense lane without the variants
+
+
+def test_b2_retrieve_with_model_in_default_is_the_fused_lane_and_trace(monkeypatch):
+    import retrieve
+    sw = retrieve.CONFIGS["S7-adopted"] + ("hex", "model")
+    monkeypatch.setattr(retrieve, "DEFAULT", sw)
+    chunks = retrieve.load_chunks()
+    lane = retrieve.b3_lane(retrieve.BM25(chunks, analyzer=retrieve.Analyzer(sw)),
+                            retrieve.Dense(chunks, retrieve.load_vectors("granite"), prefix=True, switches=sw), retrieve.DEFAULT_B3)
+    qs = [x["question"] for x in benchmark.load_jsonl(benchmark.BENCH_V2)]
+    q = next(x for x in qs if "pji-57" in x.lower())
+    qh = [x for x in qs if retrieve._index(sw, "external").appended(x).get("hex")]
+    for x in (q, *qh[:3]):
+        got = retrieve.retrieve(x)
+        assert [h["chunk_id"] for h in got["hits"]] == [c["chunk_id"] for _, c in lane.search(x)]
+    t = next(t for t in map(retrieve.retrieve, qh) if any(h["appended"] for h in t["hits"]))
+    app = t["trace"]["appended"]["hex"]
+    assert app and all(a in t["trace"]["query_tokens"] for a in app)
+    assert all(set(h["appended"]) <= set(app) and set(h["appended"]) <= set(h["terms"]) for h in t["hits"])
+    assert any(h["appended"] for h in t["hits"])
+    tq = retrieve.retrieve(q)["trace"]
+    assert tq["route"] == {"products": ["pji57"], "filtered": True} and tq["appended"]["model"] == ["#product:pji57"]
+    assert retrieve.retrieve("PJI57 扭力", dense=None)["trace"]["appended"]["model"] == []  # explicit alias: not a variant
+    assert "appended" not in retrieve.retrieve(q, switches=retrieve.CONFIGS["S7-adopted"])["trace"]
+    assert "appended: " in __import__("cli").render(t, True)
+
+
+def _b2_row(i, rank, top="x", answerable=True):
+    r = {"id": i, "top": [top], "top_score": 1.0, "score_margin": 0.1, "route": {"products": [], "filtered": False}}
+    if answerable:
+        r |= {"evidence_rank": rank, "evidence_rr": 1 / rank if rank else 0.0}
+    return r
+
+
+def test_b2_adoption_rule_on_toy_rows():
+    import retrieve
+    base = [_b2_row("a", None), _b2_row("b", 3), _b2_row("c", 2), _b2_row("d", 1), _b2_row("u", None, answerable=False)]
+    cand = [_b2_row("a", 1), _b2_row("b", 1), _b2_row("c", None), _b2_row("d", 1, top="y"), _b2_row("u", None, answerable=False)]
+    e = retrieve.b2_effect(base, cand, {"a", "b", "c", "u"})
+    assert (e["affected"], e["affected_answerable"], e["better"], e["worse"]) == (4, 3, 2, 1)
+    assert (e["unaffected"], e["unaffected_identical"]) == (1, 0)  # d is unaffected but its ranking changed
+    assert (e["worse_all"], e["found_worse"]) == (1, 1)  # c: found -> None
+    ok_e = {"affected": 5, "better": 2, "worse": 0, "unaffected": 9, "unaffected_identical": 9, "worse_all": 0, "found_worse": 0}
+    good = {"S5_S6": {"adopt": True, "dev_EvidenceMRR_gain": 0.01}, "effect": {"dev": dict(ok_e), "holdout": dict(ok_e)}}
+    assert retrieve.b2_rule("B2-hex", good)["adopt"]
+    assert not retrieve.b2_rule("B2-bare_model", good)["adopt"]  # never adopted
+    var = lambda s, **kw: {**good, "effect": {**good["effect"], s: {**ok_e, **kw}}}  # noqa: E731
+    assert not retrieve.b2_rule("B2-hex", var("dev", better=1))["ii"]  # effect size
+    assert not retrieve.b2_rule("B2-hex", var("holdout", better=0, worse=1))["ii"]
+    r = retrieve.b2_rule("B2-hex", var("holdout", affected=4))
+    assert not r["holdout_testable"] and not r["adopt"]  # fewer than 5 holdout affected
+    assert not retrieve.b2_rule("B2-hex", var("holdout", unaffected_identical=8))["iii"]  # identity violation
+    assert not retrieve.b2_rule("B2-hex", var("dev", found_worse=1))["iv"]
+    assert retrieve.b2_rule("B2-hex", var("holdout", worse_all=1))["iv"] and not retrieve.b2_rule("B2-hex", var("holdout", worse_all=2))["iv"]
+    assert not retrieve.b2_rule("B2-model", {**good, "routes": {"dev": {"lost": 0, "new_wrong": 1, "new_partial": 0}}})["v"]
+    qs = [{"id": "m", "entities": {"products": ["p1", "p2"]}}, {"id": "s", "entities": {"products": ["p1"]}}]
+    rt = lambda i, p: {"id": i, "route": {"products": p}}  # noqa: E731
+    assert retrieve.b2_routes([rt("m", []), rt("s", ["p1"])], [rt("m", ["p1"]), rt("s", [])], qs) == {"lost": 1, "new_wrong": 0, "new_partial": 1}
+    assert retrieve.b2_routes([rt("m", []), rt("s", [])], [rt("m", ["p3"]), rt("s", ["p2"])], qs)["new_wrong"] == 2
+    fam = lambda ok, g: {"adopt": ok, "S5_S6": {"dev_EvidenceMRR_gain": g}}  # noqa: E731
+    single = {"hex": fam(True, 0.01), "param": fam(True, 0.02), "model": fam(False, 0.05)}
+    assert retrieve.b2_verdict(single, {"adopt": True}) == ("hex", "param")
+    assert retrieve.b2_verdict(single, {"adopt": False}) == ("param",)  # combination fails: best single gain
+    single["param"] = fam(True, 0.01)
+    assert retrieve.b2_verdict(single, {"adopt": False}) == ("hex",)  # tie: hex, param, model
+    assert retrieve.b2_verdict({**single, "param": fam(False, 0)}, None) == ("hex",)
+    assert retrieve.b2_verdict({f: fam(False, 1) for f in single}, None) == ()
+
+
+def test_b2_run_b3_default_tuple_is_s7_adopted():
+    import inspect
+    import retrieve
+    assert inspect.signature(retrieve.run_b3).parameters["switches"].default == retrieve.CONFIGS["S7-adopted"]
+    assert inspect.signature(retrieve._dense).parameters["switches"].default == retrieve.CONFIGS["S7-adopted"]
+
+
+@pytest.mark.skipif(not (Path(__file__).parent / "eval" / "results" / "B2.json").exists(), reason="B2 not scored yet")
+def test_b2_results_sealed_and_defaults_are_the_verdicts():
+    import retrieve
+    res = json.loads((Path(__file__).parent / "eval" / "results" / "B2.json").read_text("utf-8"))
+    assert list(retrieve.CONFIGS["B2-adopted"]) == res["verdict_switches"]
+    assert list(retrieve.CONFIGS["B2-combined"]) == res["combined_switches"]
+    assert retrieve.DEFAULT == (retrieve.CONFIGS["B2-adopted"] if res["verdict"] else retrieve.CONFIGS["S7-adopted"])
+    assert "bare_model" not in res["verdict"] and res["index_unchanged"]
+    assert retrieve.DEFAULT_B3 == res["b3_on_b2"]["verdict"]  # B2.5: the re-run's verdict governs after B2
+    for blk in (res, res["b3_on_b2"]):
+        assert all("rows" not in c["holdout"] and "non_answerable" not in c["holdout"] for c in blk["configs"].values())
+    for c in [*res["candidates"].values(), *res["bare_model"].values(), *([res["combined"]] if "combined" in res else [])]:
+        assert set(c["effect"]["holdout"]) == set(c["effect"]["dev"])  # counts only, no ids
+        assert all(isinstance(v, int) for v in c["effect"]["holdout"].values())
+    assert set(res["b3_on_b2"]["candidates"]["exact"]["guard"]["holdout"]) == {"groups", "worse_total", "group3_changed"}
