@@ -1,11 +1,11 @@
 # Dexmart 客服 RAG — Retrieval
 
-純檢索。沒有 LLM、向量資料庫。嵌入（dense）在 S8／S9 實驗中評分；答案路徑（`retrieve.DEFAULT`、CLI）仍是 BM25，融合是否接上等操作員決定（S9.6）。
+純檢索。沒有 LLM、向量資料庫。嵌入（dense）在 S8／S9 實驗中評分；答案路徑（`retrieve.retrieve()`、CLI）是 BM25＋granite 以 RRF 融合（S9.6，操作員 2026-10-24）。
 
 ## 目前狀態
 
 已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；當時 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准；reBot 2026-10-21 移除，現行 5 份；canopen、pji106 的轉檔修正為 `-p2`，操作員 2026-10-21 核准）、B0 plain BM25 baseline（操作員 2026-10-20 核准）、B1 別名／用語 ablation（操作員 2026-10-20 核准，保留 aliases + doc_product）。
-待做：順序以 `docs/MILESTONES.md` Planned order（2026-10-21 修訂）為準：BV1 題庫擴充 → B4 依產品過濾 → CLI → dense（S8 PASSED 2026-10-24）→ RRF（S9 已實作並審核，接上答案路徑與 PASSED 待操作員） → B3 → B2 → 通用詞 → 本機 rerank → B5 → 生成端 → 圖片描述（多模態模型，進向量庫；P1 決定 37）。
+待做：順序以 `docs/MILESTONES.md` Planned order（2026-10-21 修訂）為準：BV1 題庫擴充 → B4 依產品過濾 → CLI → dense（S8 PASSED 2026-10-24）→ RRF（S9 已接上答案路徑，PASSED 待操作員） → BV2 題庫擴充到約 600 題 → B3 → B2 → 通用詞 → 本機 rerank → B5 → 生成端 → 圖片描述（多模態模型，進向量庫；P1 決定 37）。
 
 ## 使用
 
@@ -71,7 +71,7 @@ manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑�
 - chunk 目標 1500 字、硬上限 3000 字（含標題與 overlap）。超大表格按列切並重複表頭；單列超長則切成 `table_overflow` 片段。衍生 block id 為 `{parent}:pNNN`，chunk 的 `block_lineage` 記 parent。
 - 切塊（step 5，MILESTONES S5）：200 字以內、緊接表格的段落（表格引言）不會留在 chunk 結尾，跟表格進同一個 chunk；一節最後一個 chunk 只新增 300 字以內時併回前一個 chunk（不超過硬上限）。次數在 `report.json` 各修訂的 `chunking`（`intro_glued`、`tail_merged`、`glue_skipped`），設定在 `chunking_config`。`ingest.py --soft N`、`--page-split` 只供 ablation。`python3 retrieve.py --s5 <暫存目錄>` 跑 S5 ablation（chunk 目標 800、頁界切分、parent/child），結果寫 `eval/results/S5.json`；三者都未採用（`eval/results/S5-analysis.md`）。benchmark 另有 EvidenceHit@k／EvidenceMRR（top-k 裡含答案文字的 chunk）與 ReturnedChars@6。
 - 產品路由（stage 6，MILESTONES S6）：chunk 帶 `product_id`／`doc_type`／`audience`（來自 corpus.json；`update` 檢查 product_spec 才有 product_id）。外部查詢只看 `audience: external` 且非 `third_party` 的 chunk（`retrieve.visible`，缺值一律排除）。開關 `product_filter`：查詢點名產品（只認 product_registry 別名）時，排除其他產品的規格書，協定文件保留；`prefix`：搜尋文字前加文件標題與章節路徑（S6 未採用，S7 重比後採用）。`python3 retrieve.py --s6` 寫 `eval/results/S6.json`。S7 重比後採用 `prefix`：`retrieve.DEFAULT` = aliases＋doc_product＋terms＋product_filter＋prefix（`python3 retrieve.py --s7` 寫 `eval/results/S7.json`）。
-- 檢索 CLI（stage 7，MILESTONES S7）：`python3 cli.py "問題" [-k N] [--trace] [--prompt]`。預設每個結果一行（分數、chunk_id、文件、章節、頁碼）加縮短內文；`--trace` 加開關、查詢 token、產品路由、候選數、每個結果各 token 的分數貢獻；`--prompt` 印出之後要給生成模型的完整 prompt（規則＋完整證據＋問題）。不呼叫任何 LLM，只回答外部查詢。程式入口 `retrieve.retrieve()`。
+- 檢索 CLI（stage 7，MILESTONES S7）：`python3 cli.py "問題" [-k N] [--trace] [--prompt]`。預設每個結果一行（分數、chunk_id、文件、章節、頁碼）加縮短內文；`--trace` 加開關、查詢 token、產品路由、候選數、每個結果各 token 的分數貢獻；`--prompt` 印出之後要給生成模型的完整 prompt（規則＋完整證據＋問題）。不呼叫任何 LLM，只回答外部查詢。程式入口 `retrieve.retrieve()`（`dense=None` 為只用 BM25）。題庫外的新問題要即時算向量，需用 `.venv/bin/python cli.py ...`（只讀本機模型檔，不連網）；`--trace` 另印融合設定與每個結果在各 lane 的名次。融合後一定回傳結果（dense lane 總有最相近的段落），「文件沒有答案」的判斷留給 B5 Gate。
 - Dense lane（stage 8，MILESTONES S8）：`env -u PYTHONPATH .venv/bin/python embed.py --model {bge-m3,qwen3,e5-small,gemini} [--children]` 計算向量存 `index/embeddings/<model>/`（只存 hash 與向量）；`python3 retrieve.py --s8` 以 cosine 評分寫 `eval/results/S8.json`。選中本機 `qwen3:prefix`、API `gemini:prefix`（API 只作參考，正式系統不外傳）。尚未融合，CLI 不變。
 - RRF 融合（stage 9，MILESTONES S9）：`python3 retrieve.py --s9` 把 BM25（`S7-adopted`）與每個本機 dense lane 以 RRF（k=60、各 lane 前 50）融合，寫 `eval/results/S9.json`。四個本機候選（qwen3、bge-m3、harrier、granite，後兩者 fp32）在誤差內打平，依規則選最小的 `bm25+granite`；採用規則判定通過（dev EvidenceMRR +0.078）。`embed.py --model <m> --speed` 量 fp32 載入與單題時間寫入 meta.json。
 - 不刪重複文字 chunk，只在同一 revision 內回報 warning。

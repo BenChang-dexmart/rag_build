@@ -7,6 +7,7 @@ import filecmp
 import json
 from pathlib import Path
 
+import importlib.util
 import pytest
 
 import ingest
@@ -1252,10 +1253,10 @@ def test_s7_retrieve_matches_benchmark_path_and_trace_adds_up():
     import retrieve
     ix = retrieve.BM25(retrieve.load_chunks(), analyzer=retrieve.Analyzer(retrieve.DEFAULT))
     for dq in benchmark.load_jsonl(benchmark.BENCH)[::17]:  # the CLI path ranks exactly like the benchmark path
-        got = retrieve.retrieve(dq["question"])
+        got = retrieve.retrieve(dq["question"], dense=None)
         assert [h["chunk_id"] for h in got["hits"]] == [c["chunk_id"] for _, c in ix.search(dq["question"])]
     q = "OMS1 的額定扭力是多少"
-    res = retrieve.retrieve(q)
+    res = retrieve.retrieve(q, dense=None)  # BM25 alone: term parts add up to the score
     for h in res["hits"]:
         assert abs(sum(h["terms"].values()) - h["score"]) < 1e-3
     t = res["trace"]
@@ -1269,14 +1270,15 @@ def test_s7_retrieve_matches_benchmark_path_and_trace_adds_up():
 def test_s7_cli_output_and_prompt(capsys):
     import cli
     import retrieve
-    q = "PJI57 欠壓保護是幾伏"
+    q = "PJI57 的額定轉矩是多少？"  # a dev question: its vector is stored, so no encoder is needed here
     res = retrieve.retrieve(q, k=3)
     cli.main([q, "-k", "3"])
     out = capsys.readouterr().out
-    assert all(h["chunk_id"] in out for h in res["hits"]) and "why:" not in out
+    assert all(h["chunk_id"] in out for h in res["hits"]) and "why" not in out
     cli.main([q, "-k", "3", "--trace"])
     out = capsys.readouterr().out
-    assert "route: pji57; filtered: True" in out and out.count("why:") == 3
+    assert "route: pji57; filtered: True" in out and out.count("why (bm25):") == 3
+    assert "fusion: RRF k=60 over bm25 + granite:prefix" in out and out.count("lanes:") == 3
     cli.main([q, "-k", "3", "--prompt"])
     out = capsys.readouterr().out
     assert out.startswith(cli.RULES) and out.rstrip().endswith(f"客戶問題：{q}")
@@ -1397,3 +1399,54 @@ def test_s9_tie_group_bootstrap():
 def test_s8_models_pinned():
     import retrieve
     assert retrieve.S8_MODELS == ("e5-small", "bge-m3", "qwen3", "gemini")  # S9 models never change S8.json
+
+
+# ------------------------------------------------------------- S9.6 fused answer path
+def test_s96_retrieve_default_is_the_benchmarked_fused_lane():
+    import retrieve
+    assert retrieve.DEFAULT_DENSE == "granite"
+    chunks = retrieve.load_chunks()
+    lane = retrieve.Fused(retrieve.BM25(chunks, analyzer=retrieve.Analyzer(retrieve.DEFAULT)),
+                          retrieve.Dense(chunks, retrieve.load_vectors("granite"), prefix=True))
+    for dq in benchmark.load_jsonl(benchmark.BENCH)[::17]:  # the answer path ranks exactly like S9's bm25+granite
+        got = retrieve.retrieve(dq["question"])
+        assert [h["chunk_id"] for h in got["hits"]] == [c["chunk_id"] for _, c in lane.search(dq["question"])]
+        for h in got["hits"]:  # trace: the RRF score is the sum over the lanes that ranked the hit
+            assert set(h["lanes"]) == {"bm25", "granite:prefix"} and any(h["lanes"].values())
+            assert abs(sum(1 / (60 + r) for r in h["lanes"].values() if r) - h["score"]) < 1e-4
+        assert got["trace"]["fusion"] == {"lanes": ["bm25", "granite:prefix"], "rrf_k": 60, "depth": 50}
+
+
+def test_s96_new_question_uses_the_local_encoder_only_when_not_stored():
+    import retrieve
+    chunks = [{"chunk_id": "a", "text": "x"}, {"chunk_id": "b", "text": "y"}]
+    store = {retrieve.emb_key("document", "x"): [1.0, 0.0], retrieve.emb_key("document", "y"): [0.0, 1.0],
+             retrieve.emb_key("query", "stored"): [1.0, 0.1]}
+    calls = []
+    d = retrieve.Dense(chunks, store, product_filter=False, encode=lambda q: calls.append(q) or [0.1, 1.0])
+    assert [c["chunk_id"] for _, c in d.search("stored")] == ["a", "b"] and calls == []
+    assert [c["chunk_id"] for _, c in d.search("new")] == ["b", "a"] and calls == ["new"]
+    with pytest.raises(KeyError):
+        retrieve.Dense(chunks, store, product_filter=False).search("new")
+
+
+@pytest.mark.skipif(importlib.util.find_spec("sentence_transformers") is None, reason="needs .venv")
+def test_s96_live_encoder_matches_stored_vectors():
+    import embed
+    import retrieve
+    enc, store = embed.query_encoder("granite"), retrieve.load_vectors("granite")
+    for dq in benchmark.load_jsonl(benchmark.BENCH)[:3]:
+        a, b = retrieve._unit(enc(dq["question"])), retrieve._unit(store[retrieve.emb_key("query", dq["question"])])
+        assert sum(x * y for x, y in zip(a, b)) > 0.999
+
+
+def test_s96_new_question_without_torch_says_use_venv(monkeypatch):
+    import embed
+    import retrieve
+    def no_torch(model):
+        raise ImportError("No module named 'torch'")
+    monkeypatch.setattr(embed, "query_encoder", no_torch)
+    retrieve._encoder.cache_clear()
+    with pytest.raises(SystemExit, match=r"\.venv/bin/python"):
+        retrieve._encoder("granite")
+    retrieve._encoder.cache_clear()

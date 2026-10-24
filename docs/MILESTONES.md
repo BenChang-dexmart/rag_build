@@ -5,7 +5,7 @@ Source of truth for `rag-reviewer`. Read `docs/PROJECT_CONTEXT.md` first for pri
 Global constraints (2026-10-20):
 
 - No Anthropic API key. No LLM API, Anthropic SDK, embedding, vector DB, reranker, LangChain, LangGraph until the operator lifts this.
-- Pure stdlib Python; no new dependencies.
+- Pure stdlib Python; no new dependencies. Exception (operator 2026-10-24, S9 decision 10): the live query encoder for the dense lane, loaded from `.venv` through `embed.py`, local files only.
 - Customers never receive source files; documents are used only to answer.
 - Byte-for-byte reproducible outputs.
 - Long-term target architecture: query pipeline stages 0–11 (request context → evidence gate). Stages are added one milestone at a time; each must be measurable on the benchmark.
@@ -429,6 +429,11 @@ Inputs decided by the operator 2026-10-23 (Planned order): candidate local model
 
 Out of scope for S9: tuning k / depth / weights, three or more lanes, rerank (13), B3 / B2, Gate (14), vector DB, sparse bge-m3 output, sending data to any external API.
 
+Decision (2026-10-24, operator, after the S9 reviews; `reviews/2026-10-24-S9.md`):
+
+10. "Adopted" in item 6 is the rule's verdict: when the pre-registered rule says adopt, `DEFAULT` switches without a separate sign-off; PASSED still needs the operator. `retrieve.py` / `cli.py` may load the local query encoder (Global constraints exception). `bm25+granite` enters the answer path as the rule selected it; the four local models are compared again when the benchmark grows (BV2). The edit blocked by the environment overnight is made with the operator present.
+11. Gemini: no new data is sent in development either (「先不使用」). The stored Gemini vectors stay a reference line until the benchmark changes, then the reference stops.
+
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).
@@ -488,6 +493,7 @@ Decision (2026-10-23, operator, after the S8 review):
 7. Retrieval CLI with `--prompt` and `--trace` (prints the evidence and the prompt; does not call any LLM).
 8. Dense retrieval: local embedding model and Gemini embedding API, each as a lane with its own ablation, plus the zero-cost product / section prefix in the embedding representation, ablated (P1 item 38 (d)).
 9. Fusion (RRF) of the lexical and dense lanes, only with two real lanes.
+9b. BV2 benchmark expansion (operator 2026-10-24, before B3): about 600 questions in total, written by Claude agents that see only the documents (not the retriever, not the existing questions); half dev, half a new sealed holdout. Customer questions from `../chat-bot` are not used for now (「先不用chatbot的題目」).
 10. B3 exact technical scoring and conflict penalty. 11. B2 identifier / unit normalization. 12. Query-side generic-term handling from corpus statistics.
 13. Rerank: local cross-encoder over the fused candidates.
 14. B5 Evidence QC / Gate (thresholds from dev score distributions; errata registry after engineering confirmation).

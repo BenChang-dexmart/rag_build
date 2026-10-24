@@ -118,6 +118,22 @@ def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> 
             print(f"{kind}: {min(start + 8, len(order))}/{len(order)}", flush=True)
 
 
+def query_encoder(name: str):
+    """S9.6: live query embedding for the answer path. Loads the revision pinned in meta.json from the local
+    Hugging Face cache only (offline, no network), with the same dtype and prompts the stored vectors used."""
+    import os
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    import torch
+    from sentence_transformers import SentenceTransformer
+    cfg, meta = LOCAL[name], json.loads((OUT / name / "meta.json").read_text("utf-8"))
+    model = SentenceTransformer(cfg["id"], device="cpu", revision=meta["revision"], local_files_only=True,
+                                model_kwargs={"torch_dtype": getattr(torch, meta["dtype"])})
+    model.max_seq_length = cfg["max_seq_length"]
+    if cfg["prompts"] is not None:
+        model.prompts = dict(cfg["prompts"])
+    return lambda q: model.encode_query(q, normalize_embeddings=True).tolist()
+
+
 def measure_speed(name: str, meta: dict) -> None:
     """S9.7: fp32 load time and median time to embed one benchmark question, on this machine, model idle otherwise.
     Stored once in meta.json so results built from it stay byte-identical."""

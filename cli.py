@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Retrieval CLI (MILESTONES S7). Prints the evidence for a question; never calls an LLM.
 
-  python3 cli.py "PJI57 額定扭力多少"            hits, one line each
+  .venv/bin/python cli.py "PJI57 額定扭力多少"     hits, one line each (BM25 + granite fused, S9.6)
   python3 cli.py "..." --trace                 plus why each hit was found
   python3 cli.py "..." --prompt                the full prompt a future generator would receive
 """
@@ -39,12 +39,18 @@ def render(result: dict, trace: bool) -> str:
         out += [f"switches: {', '.join(t['switches'])}", f"audience: {t['audience']}",
                 f"query tokens: {' '.join(t['query_tokens'])}",
                 f"route: {', '.join(route['products']) or '(no product named)'}; filtered: {route['filtered']}",
-                f"candidates: {t['candidates']['before_filter']} -> {t['candidates']['after_filter']}", ""]
+                f"candidates: {t['candidates']['before_filter']} -> {t['candidates']['after_filter']}"]
+        if "fusion" in t:
+            f = t["fusion"]
+            out.append(f"fusion: RRF k={f['rrf_k']} over {' + '.join(f['lanes'])}, each lane top {f['depth']}")
+        out.append("")
     for h in result["hits"]:
         out.append(f"{h['rank']}. {h['score']:.3f}  {h['chunk_id']}  {h['title']} / {h['section_title'] or ''}  {pages(h['pages'])}".rstrip())
         out.append("   " + " ".join(h["text"].split())[:160])
+        if trace and "lanes" in h:
+            out.append("   lanes: " + ", ".join(f"{n} #{r}" if r else f"{n} -" for n, r in h["lanes"].items()))
         if trace:
-            out.append("   why: " + ", ".join(f"{t} {v:.3f}" for t, v in h["terms"].items()))
+            out.append(("   why (bm25): " if "lanes" in h else "   why: ") + ", ".join(f"{t} {v:.3f}" for t, v in h["terms"].items()))
     if not result["hits"]:
         out.append("(no hits)")
     return "\n".join(out)

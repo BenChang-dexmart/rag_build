@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BM25 retriever with ablation switches (MILESTONES B0, B1). Pure stdlib, deterministic.
+"""BM25 retriever with ablation switches (MILESTONES B0, B1). Pure stdlib, deterministic; the S9.6 live query encoder is loaded from embed.py (.venv) only for new questions.
 
 Indexes chunk `text` from index/chunks.jsonl with the frozen R1 tokenizer.
 B0 = plain BM25, the baseline every later stage is measured against.
@@ -45,6 +45,7 @@ CONFIGS = {"B0": (), "B1-aliases": ("aliases",), "B1-terms": ("terms",), "B1-doc
            "S6-adopted": ("aliases", "doc_product", "terms", "product_filter"),  # reported by every update
            "S7-adopted": ("aliases", "doc_product", "terms", "product_filter", "prefix")}
 DEFAULT = CONFIGS["S7-adopted"]  # S6 result 2026-10-22 plus the S7.1 prefix re-test
+DEFAULT_DENSE = "granite"  # S9.6: bm25+granite fused, adopted by the rule (operator 2026-10-24: rule verdict switches)
 
 
 def _phrase(p: str) -> str:
@@ -526,14 +527,19 @@ class Dense:
     """S8.4: cosine over stored vectors. Same product filter as BM25, applied before the top-k cut; ties by chunk_id."""
 
     def __init__(self, chunks: list[dict], store: dict[str, list[float]], prefix: bool = False,
-                 product_filter: bool = True):
-        self.chunks, self.store = chunks, store
+                 product_filter: bool = True, encode=None):
+        self.chunks, self.store, self.encode = chunks, store, encode
         self.vecs = [_unit(store[emb_key("document", prefix_text(c, c["text"]) if prefix else c["text"])])
                      for c in chunks]  # KeyError = text not embedded yet: run embed.py
         self.analyzer = Analyzer(("product_filter",) if product_filter else ())
 
     def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
-        q = _unit(self.store[emb_key("query", query)])
+        v = self.store.get(emb_key("query", query))
+        if v is None:
+            if self.encode is None:
+                raise KeyError(f"query not embedded and no encoder: {query!r}")
+            v = self.encode(query)  # S9.6: a live question, embedded locally
+        q = _unit(v)
         keep = self.analyzer.route(query) if self.analyzer.router else []
         self.last_route = {"products": keep, "filtered": bool(keep)}
         scored = [(sum(x * y for x, y in zip(q, v)), c) for c, v in zip(self.chunks, self.vecs)
@@ -710,14 +716,31 @@ def _index(switches: tuple, audience: str) -> BM25:
     return BM25(load_chunks(audience), analyzer=Analyzer(switches))
 
 
-def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience: str = "external") -> dict:
-    """S7.2 entry point (PROJECT_CONTEXT §十四): hits plus a trace of why each was found."""
+@functools.lru_cache(maxsize=1)
+def _encoder(model: str):
+    import embed
+    try:
+        return embed.query_encoder(model)  # torch lives only in embed.py; it needs the .venv interpreter
+    except ImportError as e:
+        raise SystemExit(f"a new question needs the local {model} encoder: run with .venv/bin/python ({e})")
+
+
+@functools.lru_cache(maxsize=2)
+def _dense(model: str, audience: str) -> Dense:
+    return Dense(load_chunks(audience), load_vectors(model), prefix=True, encode=lambda q: _encoder(model)(q))
+
+
+def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience: str = "external",
+             dense: str | None = DEFAULT_DENSE) -> dict:
+    """S7.2 entry point (PROJECT_CONTEXT §十四): hits plus a trace of why each was found.
+    S9.6: by default BM25 fused with the local dense lane by RRF; dense=None gives BM25 alone."""
     if k < 1:
         raise ValueError(f"k must be at least 1, got {k}")
     switches = DEFAULT if switches is None else tuple(switches)
     index = _index(switches, audience)
     terms = index.analyzer.query(query)
-    hits = index.search(query, k)
+    lane = Fused(index, _dense(dense, audience)) if dense else index
+    hits = lane.search(query, k)
     route = index.last_route
     keep = route["products"]
     after = sum(1 for c in index.chunks if not (keep and c.get("product_id") and c["product_id"] not in keep))
@@ -726,9 +749,14 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
             "title": c.get("title"), "section_title": c.get("section_title"), "pages": c.get("pages"),
             "text": c["text"], "terms": {t: round(v, 4) for t, v in index.explain(pos[c["chunk_id"]], terms)}}
            for n, (score, c) in enumerate(hits, 1)]
-    return {"query": query, "hits": out, "trace": {
-        "switches": list(switches), "audience": audience, "query_tokens": terms, "route": route,
-        "candidates": {"before_filter": len(index.chunks), "after_filter": after}}}
+    trace = {"switches": list(switches), "audience": audience, "query_tokens": terms, "route": route,
+             "candidates": {"before_filter": len(index.chunks), "after_filter": after}}
+    if dense:  # S9.6 trace: each lane's rank (None = outside its top RRF_DEPTH) and the RRF score per hit
+        names = ("bm25", f"{dense}:prefix")
+        for h in out:
+            h["lanes"] = {nm: lane.last_ranks[h["chunk_id"]].get(i) for i, nm in enumerate(names)}
+        trace["fusion"] = {"lanes": list(names), "rrf_k": RRF_K, "depth": RRF_DEPTH}
+    return {"query": query, "hits": out, "trace": trace}
 
 
 def print_table(ablation: dict) -> None:
