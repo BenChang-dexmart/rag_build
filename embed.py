@@ -88,17 +88,23 @@ def append(path: Path, rows: list[tuple[str, list[float]]]) -> None:
             f.write(json.dumps({"sha": sha, "v": [round(float(x), 7) for x in v]}) + "\n")
 
 
-def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> None:
+def check_memory(name: str) -> None:
+    """Refuse to load a model when memory is short instead of swapping (S8.1; live encoder: operator 2026-10-24).
+    need_gb is the measured peak of the whole process (S9.2), so memory this process already holds counts too."""
     import psutil
+    cfg = LOCAL[name]
+    avail = (psutil.virtual_memory().available + psutil.Process().memory_info().rss) / GB
+    if avail < cfg["need_gb"]:
+        raise SystemExit(f"refusing to load {cfg['id']}: {avail:.1f} GB available to this process, "
+                         f"needs {cfg['need_gb']} GB (close other programs and ask again)")
+
+
+def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> None:
     import torch
     from huggingface_hub import model_info
     from sentence_transformers import SentenceTransformer
     cfg = LOCAL[name]
-    # need_gb is the measured peak of the whole process (S9.2), so memory this process already holds counts too
-    avail = (psutil.virtual_memory().available + psutil.Process().memory_info().rss) / GB
-    if avail < cfg["need_gb"]:
-        raise SystemExit(f"refusing to load {cfg['id']}: {avail:.1f} GB available to this process, "
-                         f"needs {cfg['need_gb']} GB (close other programs; S8.1 never swaps)")
+    check_memory(name)
     info = model_info(cfg["id"])
     model = SentenceTransformer(cfg["id"], device="cpu", revision=info.sha,
                                 model_kwargs={"torch_dtype": getattr(torch, cfg["dtype"])})
@@ -133,6 +139,7 @@ def query_encoder(name: str):
     """S9.6: live query embedding for the answer path. Loads the revision pinned in meta.json from the local
     Hugging Face cache only (offline, no network), with the same dtype and prompts the stored vectors used."""
     import os
+    check_memory(name)
     os.environ["HF_HUB_OFFLINE"] = "1"
     import torch
     from sentence_transformers import SentenceTransformer

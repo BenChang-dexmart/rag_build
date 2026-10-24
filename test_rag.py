@@ -1465,6 +1465,16 @@ def test_s96_new_question_without_torch_says_use_venv(monkeypatch):
     retrieve._encoder.cache_clear()
 
 
+def test_live_encoder_refuses_when_memory_is_short(monkeypatch):
+    import types
+    import embed
+    import psutil
+    monkeypatch.setattr(psutil, "virtual_memory", lambda: types.SimpleNamespace(available=0))
+    monkeypatch.setattr(psutil.Process, "memory_info", lambda self: types.SimpleNamespace(rss=0))
+    with pytest.raises(SystemExit, match="refusing to load .*close other programs"):
+        embed.query_encoder("granite")  # refused before torch is imported or any weights load
+
+
 # ------------------------------------------------------------- BV2 tooling
 def _bq(i, ev, doc="pji57", sec=0, notes="", ids=(), question="q?"):
     return {"id": i, "question": question, "notes": notes, "entities": {"identifiers": list(ids), "products": []},
