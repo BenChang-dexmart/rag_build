@@ -237,7 +237,7 @@ class BM25:
         if a.param:
             src = {t: f"{m[1]}-{m[2]}" for t in toks if (m := _PARAM_TOK.fullmatch(t))}
             src |= {m.group(): f"{m[1]}-{m[2]}" for m in _PARAM_TXT.finditer(normalize(query))}
-            out["param"] = sorted(x for x in src.values() if x in self.idf and x not in toks)
+            out["param"] = sorted({x for x in src.values() if x in self.idf} - set(toks))  # B2.1: once, like hex
         if a.bare and a.router:
             p = a.bare_product(query)
             out["bare_model"] = [f"#product:{p}"] if p and f"#product:{p}" in self.idf else []

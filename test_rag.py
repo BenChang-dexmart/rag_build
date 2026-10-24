@@ -1726,6 +1726,7 @@ def test_b2_param_family_on_toy_vocabulary():
     bm = _toy_bm25(["09-22 and 09-19 values"])
     app = lambda q: bm.appended(q).get("param")  # noqa: E731
     assert app("P09.22 設定") == ["09-22"] and app("p09-22") == ["09-22"]
+    assert app("P09.22 參數 0922") == ["09-22"]  # B2.1: two sources, one value, appended once
     assert app("參數 0919") == ["09-19"] and app("參數0919") == ["09-19"] and app("parameter 0922") == ["09-22"]
     for q in ("0919", "1000 mm", "參數 1234", "參數 0723", "09-22 p09.22", "bits 09-22"):
         assert app(q) == [], q  # bare NNNN, not 01-11, not in the vocabulary, query already holds the token
