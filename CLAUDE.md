@@ -10,7 +10,7 @@
 - Repository 實況優先於聊天摘要。文件與程式碼不一致時，明確回報差異，不要自行選一個版本。
 - 不跳 milestone。需求不清楚時列為操作員決定，不自行補需求。
 - 每個 milestone 的流程：測試 → `rag-reviewer` 審核 → 審核原文存 `reviews/YYYY-MM-DD-<stage>.md` → 操作員決定。
-- 操作員 2026-10-25（「1B」）：Dense-2 → Rerank → Benchmark-4（新保留題）→ Gate 連跑，最後一次驗收，取代 10-24「我希望是每個Section驗收」；階段內的測試、審核、修正全自動；審核未通過先修好。
+- 操作員 2026-10-25（「1B」）：Dense-2 → Rerank → Benchmark-4（新保留題）→ Gate 連跑，最後一次驗收，取代 10-24「我希望是每個Section驗收」；階段內的測試、審核、修正全自動；審核未通過先修好；標 PASSED 要操作員的話。
 - 回報操作員時分兩段：階段結果，以及審核原文。
 - 只有操作員核准後才能修改 `docs/MILESTONES.md` 的規格條文，並註明日期；各階段的 Result 段是紀錄，claude_2 可直接更新（操作員 2026-10-24）。
 - git：只 stage 明確路徑；`index/` 已 gitignore；不 commit `tech file/*.step`。
