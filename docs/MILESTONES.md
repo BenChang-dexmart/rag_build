@@ -467,7 +467,7 @@ Operator decisions at acceptance (2026-10-24):
 4. Live query encoder memory gate: refuse with a message when available memory is below the model's need, as `embed.py` does (「記憶體不夠就拒絕並提示」); built and reviewed separately, accepted together with B3.
 5. Each stage stops for operator acceptance before the next one starts (「我希望是每個Section驗收」); B3 runs automatically up to acceptance.
 
-## B3 — Stage 10: exact technical identifier scoring (spec 2026-10-24, revised after the spec review the same day; `reviews/2026-10-24-B3-spec.md`)
+## B3 — Stage 10: exact technical identifier scoring (PASSED 2026-10-24, no candidate adopted by the rule; rag-reviewer 通過; operator 「B3 PASSED」; spec review `reviews/2026-10-24-B3-spec.md`)
 
 Operator 2026-10-24 (BV2 acceptance): B3 runs automatically up to acceptance, spec details delegated to claude_2; each stage stops for acceptance. Goal: questions that write an object index, parameter number, CAN id or byte string get the paragraph that contains exactly that identifier first, on the fused answer path (`bm25+granite`), without hurting other questions. Scored on v2 (BV2 item 2).
 
@@ -496,6 +496,9 @@ Result 2026-10-24 (claude_2; `python3 retrieve.py --b3`, `eval/results/B3.json`,
 - Item 6 re-measured on the answer path: dev 126 single-product questions, 104 routed (0 contaminated), 22 unrouted (20 contaminated); holdout 111, 88 routed (0 contaminated), 23 unrouted (9 contaminated).
 - Item 8: median top-1 RRF score / margin of unsupported, ambiguous, escalation questions with an identifier extracted, base → (a): dev unsupported (2) 0.0311 / 0.0005 → 0.0456 / 0.0102, ambiguous (2) 0.0315 / 0.0011 → 0.0463 / 0.0042; holdout ambiguous (6) 0.0313 / 0.0003 → 0.0473 / 0.0005; no escalation (dev, holdout) or holdout unsupported question has an identifier; (b) stays on the two-lane scale (dev unsupported 0.0301 / 0.0004, ambiguous 0.0313 / 0.0003); questions without identifiers are identical in all three configs (per-config table in B3.json). Maximum chunks containing one extracted identifier: dev 23, holdout 21 (of 311); identifiers over the RRF depth 50: 0 on both (57 distinct dev identifiers, 81 holdout). Extractor recall against `entities.identifiers` (an entry matches when the extractor finds in it an identifier it also finds in the question): dev 57 of 170 entries, 56 of 153 questions with entries; holdout 88 of 174, 82 of 151.
 - Code: `retrieve.identifiers` / `contains` (item 1), `Exact` and `Promoted` lanes and `b3_lane`, `b3_groups` / `b3_guard`, `run_b3`, `--b3`; `retrieve(b3=...)` (default `DEFAULT_B3`, ignored when `dense=None`), trace per item 7, shown by `cli.py --trace`. Tests in `test_rag.py` (item 9); the S6–S9 / BV2 / B3 byte-identical regeneration test runs with `RAG_SLOW=1` (about 6 minutes).
+
+
+Operator decision at acceptance (2026-10-24, 「B3 PASSED」 after claude_2's recommendation): (1) B3 is closed with no change to the answer path; the item 10 points are accepted as listed. (2) The memory gate (BV2 acceptance decision 4, `reviews/2026-10-24-memory-gate.md`) is accepted with the batch threshold; a lower measured threshold for the live path is not built. (3) B2 is next. After B2, the B3 runner is re-run unchanged on top of B2 (more identifiers become containable once notations are unified); a B3 variant built on the holdout-derived finding (section-level containment) waits for a fresh holdout.
 
 ## B0 — Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
