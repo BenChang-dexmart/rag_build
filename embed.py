@@ -87,8 +87,14 @@ def queries_v2() -> list[str]:
     return [q["question"] for f in (benchmark.BENCH_V2, benchmark.HOLDOUT_V2) if f.exists() for q in benchmark.load_jsonl(f)]
 
 
+def queries_v3() -> list[str]:
+    """Benchmark-4: the fresh holdout (kept apart so v2 truncation counts in meta.json stay as they were)."""
+    f = benchmark.HOLDOUT_V3
+    return [q["question"] for q in benchmark.load_jsonl(f)] if f.exists() else []
+
+
 def queries() -> list[str]:
-    return queries_v1() + queries_v2()
+    return queries_v1() + queries_v2() + queries_v3()
 
 
 def pending(want: dict[str, list[str]], have: dict) -> dict[str, list[str]]:

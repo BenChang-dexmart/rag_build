@@ -57,7 +57,10 @@ BV4_PRODUCT_Q = {"exact_spec": 3, "alias": 2, "natural_language_paraphrase": 2, 
 BV4_MIT_Q = {"technical_identifier": 5, "protocol_howto": 4, "natural_language_paraphrase": 3, "alias": 2,
              "exact_spec": 1}
 BV4_CANOPEN_BATCHES, BV4_CROSS = 3, 15
-BV4_NONANS = [{"ambiguous": 10, "unsupported": 10, "escalation": 5}] * 2
+BV4_NONANS = [{"ambiguous": 10, "unsupported": 15}] * 3  # Benchmark-4 triage 3-4: no escalation, 30 / 45
+BV4_SPARE = {"ambiguous": 8, "unsupported": 12}  # triage 5: one top-up batch, run only on a Gate-category shortfall
+BV4_ANGLES = ("mechanical and thermal limits", "electrical, communication and software setup",
+              "commercial, certification and operation")  # triage 9: generic angle per non-answerable batch
 
 
 def configure(stage: str) -> None:
@@ -98,9 +101,12 @@ def plan_bv4() -> None:
     secs = _sections(chunks)
     for d in ("src", "draft", "blind", "verify", "dispute", "adjudicate", "samefact"):
         (WORK / d).mkdir(parents=True, exist_ok=True)
+    if any((WORK / "draft").glob("*.jsonl")):
+        raise SystemExit("drafts exist; plan would overwrite plan.json")
     _dump_sections(WORK / "corpus.txt", secs, sorted(secs))
     used = {(r["doc_id"], r["section_index"]) for q in _v1() for r in q["relevant"]}
-    fresh = sorted(k for k in secs if k[0] == "canopen" and k not in used)
+    size = lambda k: sum(len(t) for t in secs[k]["text"])  # noqa: E731  (triage 6: same large/small mix per batch)
+    fresh = sorted((k for k in secs if k[0] == "canopen" and k not in used), key=lambda k: (-size(k), k))
     batches = []
 
     def add(kind, keys, quotas, **extra):
@@ -113,12 +119,14 @@ def plan_bv4() -> None:
     for d in PRODUCTS:
         add("product", sorted(k for k in secs if k[0] == d), BV4_MIT_Q if d == "mit" else BV4_PRODUCT_Q, doc=d)
     for i in range(BV4_CANOPEN_BATCHES):
-        add("canopen", fresh[i::BV4_CANOPEN_BATCHES], CANOPEN_Q, doc="canopen")
+        add("canopen", sorted(fresh[i::BV4_CANOPEN_BATCHES]), CANOPEN_Q, doc="canopen")
     add("cross", sorted(k for k in secs if k[0] in PJI), {"cross_product_disambiguation": BV4_CROSS})
-    for q in BV4_NONANS:
-        add("nonanswerable", [], q)
+    for q, angle in zip(BV4_NONANS, BV4_ANGLES):
+        add("nonanswerable", [], q, angle=angle)
+    add("nonanswerable", [], BV4_SPARE, spare=True, angle="any topic not used by the other v3 drafts")
     (WORK / "plan.json").write_text(json.dumps(batches, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    print(f"{len(batches)} batches; new questions planned {sum(sum(b['quotas'].values()) for b in batches)}; "
+    print(f"{len(batches)} batches (1 spare); new questions planned "
+          f"{sum(sum(b['quotas'].values()) for b in batches if not b.get('spare'))}; "
           f"fresh CANopen sections {len(fresh)}; work dir {WORK}")
 
 
@@ -282,8 +290,18 @@ def _drafts(st: str) -> list[dict]:
             for q in _load(WORK / "draft" / f"{b['batch']}.jsonl")]
 
 
+def _overlap_pairs() -> list[str]:
+    """BV2 item 6; in bv4 mode inside two classes (triage 9): ambiguous vs ambiguous, the rest vs the rest."""
+    ho, ref = _drafts("holdout"), _v1() + _drafts("dev")
+    if STAGE != "bv4":
+        return benchmark.overlap(ho, ref)
+    amb = lambda q: q["category"] == "ambiguous"  # noqa: E731
+    return (benchmark.overlap([q for q in ho if amb(q)], [q for q in ref if amb(q)])
+            + benchmark.overlap([q for q in ho if not amb(q)], [q for q in ref if not amb(q)]))
+
+
 def overlap() -> None:
-    pairs = benchmark.overlap(_drafts("holdout"), _v1() + _drafts("dev"))
+    pairs = _overlap_pairs()
     ids = sorted({p.split(":")[0] for p in pairs})
     (WORK / "overlap.json").write_text(json.dumps(pairs, indent=1) + "\n", "utf-8")
     print(f"holdout questions with evidence overlap: {len(ids)}: {' '.join(ids)}")
@@ -322,7 +340,7 @@ def drop_pending() -> None:
 
 def drop_overlap() -> None:
     """After the same-fact pass: holdout questions that still overlap (item 6) are dropped (item 8: 2 attempts)."""
-    pairs = benchmark.overlap(_drafts("holdout"), _v1() + _drafts("dev"))
+    pairs = _overlap_pairs()
     ids = sorted({p.split(":")[0] for p in pairs})
     _set_status({i: "dropped" for i in ids})
     print(f"dropped for remaining overlap: {len(ids)}: {' '.join(ids)}")
@@ -332,6 +350,7 @@ def merge_bv4() -> int:
     chunks = benchmark.load_jsonl(benchmark.CHUNKS)
     st, idmap = _status(), {}
     new = [q for q in _drafts("holdout") if st.get(q["id"]) in ("agreed", "adjudicated")]
+    random.Random(SEED).shuffle(new)  # triage 11b: final ids do not follow batch (document, category) order
     for n, q in enumerate(new, 1):
         idmap[q["id"]] = f"ho4-{n:03d}"
         q["id"] = idmap[q["id"]]
@@ -342,7 +361,18 @@ def merge_bv4() -> int:
     cats = {}
     for q in new:
         cats[q["category"]] = cats.get(q["category"], 0) + 1
-    print(f"{benchmark.HOLDOUT_V3.name}: {len(new)} questions, {len(errs)} errors; {dict(sorted(cats.items()))}")
+    plan_n = {}
+    for b in json.loads((WORK / "plan.json").read_text("utf-8")):
+        if not b.get("spare"):
+            for c, n in b["quotas"].items():
+                plan_n[c] = plan_n.get(c, 0) + n
+    used = {(r["doc_id"], r["section_index"]) for q in _v1() for r in q["relevant"]}
+    devsec = sorted(q["id"] for q in new if q["answerability"] == "answerable"
+                    and any((r["doc_id"], r["section_index"]) in used for r in q["relevant"]))
+    print(f"{benchmark.HOLDOUT_V3.name}: {len(new)} questions, {len(errs)} errors")
+    print("per category (merged / planned):", {c: f"{cats.get(c, 0)}/{plan_n.get(c, 0)}" for c in sorted(set(cats) | set(plan_n))})
+    print("evidence overlap with v2 dev:", len(_overlap_pairs()), "| doc_form notes:",
+          sum("doc_form:" in q["notes"] for q in new), f"| answerable with a dev-used section: {len(devsec)} {' '.join(devsec)}")
     for e in errs:
         print("  " + e.split(":")[0])
     return 1 if errs else 0
@@ -386,9 +416,14 @@ def sample() -> None:
         ag = [i for i in ids if st.get(i) == "agreed"]
         ad = [i for i in ids if st.get(i) == "adjudicated"]
         pick[s] = sorted(rng.sample(ag, min(n_agreed, len(ag))) + rng.sample(ad, min(n_adj, len(ad))))
+        if STAGE == "bv4":  # triage 8: plus 4 ambiguous and 4 unsupported, drawn after the 20
+            cat = {q["id"]: q["category"] for q in _drafts("holdout")}
+            for c in ("ambiguous", "unsupported"):
+                pool = sorted(i for i in ids if cat.get(i) == c and i not in pick[s] and st.get(i) in ("agreed", "adjudicated"))
+                pick[s] = sorted(pick[s] + rng.sample(pool, min(4, len(pool))))
     unsettled = sorted(i for i, v in st.items() if v == "unsettled")
     (WORK / "sample.json").write_text(json.dumps({"pick": pick, "unsettled": unsettled}, indent=1) + "\n", "utf-8")
-    print(f"sample: dev {len(pick['dev'])}, holdout {len(pick['holdout'])}; unsettled {len(unsettled)}")
+    print("sample: " + ", ".join(f"{s} {len(v)}" for s, v in pick.items()) + f"; unsettled {len(unsettled)}")
 
 
 def _sheet_rows(ids: list[str], rows: dict, st: dict) -> str:
