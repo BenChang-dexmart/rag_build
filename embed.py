@@ -209,28 +209,15 @@ def _gemini(k: str, method: str, body: dict | None = None) -> dict:
     raise AssertionError("unreachable")
 
 
-def gemini_truncated(k: str) -> tuple[int, dict]:
-    """S8.2 for the API lane (operator 2026-10-23: measure once): the model's input limit from the API and the
-    count of texts over it, per representation, with the same task prefix that was embedded."""
-    limit = _gemini(k, "")["inputTokenLimit"]
-    count = lambda kind, ts: sum(  # noqa: E731
-        _gemini(k, ":countTokens", {"contents": [{"parts": [{"text": GEMINI[kind] + t}]}]})["totalTokens"] > limit
-        for t in ts)
-    chunks = retrieve.load_chunks()
-    return limit, {"text": count("document", [c["text"] for c in chunks]),
-                   "prefix": count("document", [retrieve.prefix_text(c, c["text"]) for c in chunks]),
-                   "query": count("query", queries())}
-
-
 def run_gemini(todo: dict[str, list[str]], path: Path, meta: dict) -> None:
     allowed = set(queries_v1()) | set(queries_v2())  # S9 decision 11, amended 2026-10-24: v2 benchmark questions only
     if any(t not in allowed for t in todo.get("query", [])) or todo.get("document"):
         raise SystemExit("refusing: Gemini gets only v1/v2 benchmark questions, no documents (MILESTONES S9 decision 11)")
+    if not isinstance(meta.get("truncated"), dict):  # decision 8 measured once; a lost meta never resends the corpus
+        raise SystemExit("refusing: Gemini truncation already measured once; restore index/embeddings/gemini/meta.json")
     k = api_key()
     meta.update({"model_id": GEMINI["id"], "license": "Gemini API terms (paid tier, approved 2026-10-21)",
                  "dim": 3072, "prompt_names": ["document", "query"]})
-    if not isinstance(meta.get("truncated"), dict):
-        meta["input_token_limit"], meta["truncated"] = gemini_truncated(k)
     for kind, texts in todo.items():
         for start in range(0, len(texts), GEMINI["batch"]):
             batch = texts[start:start + GEMINI["batch"]]

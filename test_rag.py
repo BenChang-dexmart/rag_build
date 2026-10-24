@@ -1898,3 +1898,16 @@ def test_b2_results_sealed_and_defaults_are_the_verdicts():
         assert set(c["effect"]["holdout"]) == set(c["effect"]["dev"])  # counts only, no ids
         assert all(isinstance(v, int) for v in c["effect"]["holdout"].values())
     assert set(res["b3_on_b2"]["candidates"]["exact"]["guard"]["holdout"]) == {"groups", "worse_total", "group3_changed"}
+
+
+def test_gemini_guard_sends_only_benchmark_questions(monkeypatch, tmp_path):
+    import embed
+    monkeypatch.setattr(embed, "api_key", lambda: (_ for _ in ()).throw(AssertionError("guard passed")))
+    ok = {"truncated": {"query": 0}}
+    q = embed.queries_v2()[0]
+    for todo, meta in (({"query": ["PJI57 新問題？"]}, ok), ({"document": ["x"], "query": []}, ok),
+                       ({"query": [q + " "]}, ok), ({"query": []}, {})):  # off-list, a document, altered text, lost meta
+        with pytest.raises(SystemExit):
+            embed.run_gemini(todo, tmp_path / "v.jsonl", dict(meta))
+    with pytest.raises(AssertionError, match="guard passed"):
+        embed.run_gemini({"query": [q]}, tmp_path / "v.jsonl", dict(ok))
