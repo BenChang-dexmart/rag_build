@@ -5,7 +5,7 @@
 ## 目前狀態
 
 已完成：corpus manifest、markdown ingestion（清理、結構化、分塊、metadata、版本選擇）、R1 tokenizer、Benchmark V0、P1 文件匯入流程（`pipeline.py`、`qc.py`；當時 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准；reBot 2026-10-21 移除，現行 5 份；canopen、pji106 的轉檔修正為 `-p2`，操作員 2026-10-21 核准）、B0 plain BM25 baseline（操作員 2026-10-20 核准）、B1 別名／用語 ablation（操作員 2026-10-20 核准，保留 aliases + doc_product）。
-待做：順序以 `docs/MILESTONES.md` Planned order（2026-10-21 修訂）為準：BV1 題庫擴充 → B4 依產品過濾 → CLI → dense（S8 PASSED 2026-10-24）→ RRF（S9 PASSED 2026-10-24，已接上答案路徑） → BV2 題庫擴充（dev 300、holdout 298，PASSED 2026-10-24）→ B3（PASSED 2026-10-24，規則不採用）→ B2 → 通用詞 → 本機 rerank → B5 → 生成端 → 圖片描述（多模態模型，進向量庫；P1 決定 37）。
+待做：順序以 `docs/MILESTONES.md` Planned order（2026-10-21 修訂）為準：BV1 題庫擴充 → B4 依產品過濾 → CLI → dense（S8 PASSED 2026-10-24）→ RRF（S9 PASSED 2026-10-24，已接上答案路徑） → BV2 題庫擴充（dev 300、holdout 298，PASSED 2026-10-24）→ B3（PASSED 2026-10-24，規則不採用）→ B2（建好、規則採用 hex + model，驗收待操作員）→ 通用詞 → 本機 rerank → B5 → 生成端 → 圖片描述（多模態模型，進向量庫；P1 決定 37）。
 
 ## 使用
 
