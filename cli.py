@@ -31,8 +31,13 @@ def build_prompt(result: dict) -> str:
     return "\n".join(parts)
 
 
+def gate_line(result: dict) -> str:
+    g = result.get("gate")
+    return f"gate: {g['decision']} ({', '.join(g['reasons'])}); candidate {g['candidate']}; escalate_checked {g['escalate_checked']}" if g else ""
+
+
 def render(result: dict, trace: bool) -> str:
-    out = []
+    out = [gate_line(result)] if "gate" in result else []  # Gate.6: the decision first
     if trace:
         t = result["trace"]
         route = t["route"]
@@ -52,6 +57,8 @@ def render(result: dict, trace: bool) -> str:
             out.append(f"exact lane: {t['exact']['size']} chunk(s) contain an identifier")
         if "appended" in t:  # B2.7
             out.append("appended: " + ("; ".join(f"{f} {' '.join(v)}" for f, v in t["appended"].items() if v) or "(none)"))
+        if "gate_features" in t:
+            out.append("gate features: " + ", ".join(f"{k} {v}" for k, v in t["gate_features"].items()))
         out.append("")
     for h in result["hits"]:
         out.append(f"{h['rank']}. {h['score']:.3f}  {h['chunk_id']}  {h['title']} / {h['section_title'] or ''}  {pages(h['pages'])}".rstrip())
@@ -82,7 +89,12 @@ def main(argv=None) -> int:
     if a.k < 1:
         ap.error("-k must be at least 1")
     res = retrieve.retrieve(a.question, k=a.k)
-    print(build_prompt(res) if a.prompt else render(res, a.trace))
+    if a.prompt:
+        if "gate" in res:
+            print(gate_line(res), file=sys.stderr)  # the prompt text itself stays unchanged
+        print(build_prompt(res))
+    else:
+        print(render(res, a.trace))
     return 0
 
 

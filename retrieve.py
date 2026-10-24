@@ -10,10 +10,12 @@ and R1 tokens are never changed):
   doc_product  each chunk of a document with a product_id gets "#product:<id>" once
 
   python3 retrieve.py --bench     # write eval/results/B0.json and eval/results/B1.json
+  python3 retrieve.py --gate      # Gate: fit on dev once (Gate_fit.json), then holdout aggregates (Gate.json); --refit refits
 """
 from __future__ import annotations
 
 import argparse
+import bisect
 import collections
 import functools
 import hashlib
@@ -23,6 +25,7 @@ import math
 import random
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -721,9 +724,11 @@ class Fused:
 
     def search(self, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
         score: dict[str, float] = collections.defaultdict(float)
-        chunk, ranks = {}, collections.defaultdict(dict)
+        chunk, ranks, tops = {}, collections.defaultdict(dict), []
         for n, lane in enumerate(self.lanes):
-            for rank, (_, c) in enumerate(lane.search(query, k=RRF_DEPTH), 1):
+            found = lane.search(query, k=RRF_DEPTH)
+            tops.append(found[0][0] if found else 0.0)
+            for rank, (_, c) in enumerate(found, 1):
                 score[c["chunk_id"]] += 1 / (RRF_K + rank)
                 chunk[c["chunk_id"]], ranks[c["chunk_id"]][n] = c, rank
         routes = [lane.last_route for lane in self.lanes]
@@ -731,6 +736,7 @@ class Fused:
             raise ValueError(f"lanes route differently: {routes}")
         self.last_route = routes[0]
         self.last_ranks = ranks  # trace: per chunk, its rank in each lane
+        self.last_top = tops  # Gate.1: each lane's own top-1 score (tops[0] = the BM25 lane's)
         hits = sorted(score.items(), key=lambda kv: (-kv[1], kv[0]))[:k]
         return [(s, chunk[cid]) for cid, s in hits]
 
@@ -1524,6 +1530,7 @@ class Reranked:
         self.last_ranks = getattr(self.base, "last_ranks", {})
         head, tail = hits[:self.n], hits[self.n:]
         ce = self.score(query, [c for _, c in head])
+        self.last_ce = max(ce, default=None)  # Gate D: the best cross-encoder score of the pool
         by_ce = sorted(range(len(head)), key=lambda i: (-ce[i], i))
         ce_rank = {i: r for r, i in enumerate(by_ce, 1)}
         out = []
@@ -1694,7 +1701,12 @@ def run_rerank_stage() -> dict:
     res["holdout_needed"] = [{"model": m, "n": n} for m, n in
                              sorted({(table[c]["model"], table[c]["n"]) for c in sel["tied"] if table[c]["holdout"] == "not run"})]
     note = "concerns a 512-token reranker on this machine's limits, not rerankers in general"
-    if not pool:
+    # tier 1 must be complete before any selection (spec item 2): a live-eligible config without dev scores blocks the verdict
+    res["tier1_missing"] = sorted(c for c, t in table.items() if t["run"] == "not run" and t["live"]["eligible"])
+    if res["tier1_missing"]:
+        res["verdict"] = {"result": "pending", "adopt": False, "config": None, "note": note,
+                          "reason": "live-eligible configs without dev scores: see tier1_missing"}
+    elif not pool:
         res["verdict"] = {"result": "no rerank", "adopt": False, "config": None, "note": note,
                           "reason": "no live-eligible config with dev scores passes the category guard"}
     elif sel["base_in_tie"]:
@@ -1747,6 +1759,406 @@ def run_rerank_stage() -> dict:
     return res
 
 
+# ------------------------------------------------------------- Gate
+GATE_FIT = ROOT / "eval" / "results" / "Gate_fit.json"  # dev fit + adopt block; read by retrieve() and by --gate
+GATE_RESULTS = ROOT / "eval" / "results" / "Gate.json"  # + holdout aggregates, counts only
+GATE_SWITCHES = CONFIGS["B2-adopted"] + ("bare_model",)  # Gate.2: a detector for names_product only, never a retrieval switch
+GATE_N = 6  # Gate.1: the decision always reads the top 6 hits, whatever k is
+GATE_FLOORS, GATE_FLOOR = (0.95, 0.90, 0.85), 0.90  # Gate.3: answerable -> PASS floors (claude_2's); the 0.90 fit selects and adopts
+GATE_GROUPS = ("PASS", "CLARIFY", "ABSTAIN")  # the decisions; also the expected_gate groups the fit uses
+GATE_EXCLUDED = ("escalation", "known_errata")  # Gate.3: not fitted, reported as counts (ESCALATE waits for the errata registry)
+GATE_ORDER = ("C", "D", "B", "A")  # Gate.4: tie order after objective and PASS rate
+GATE_TARGET = 0.90  # roadmap row 8: point estimate
+OK, NO_HITS, LOW_SCORE, LOW_LEXICAL_EVIDENCE, MARGIN = "OK", "NO_HITS", "LOW_SCORE", "LOW_LEXICAL_EVIDENCE", "MARGIN"
+NO_PRODUCT_MULTI_PRODUCT, STALE_CORPUS, OTHER_PATH, NO_FIT = "NO_PRODUCT_MULTI_PRODUCT", "STALE_CORPUS", "OTHER_PATH", "NO_FIT"
+GATE_SIGNAL = {"A": ("s1", "t_a"), "B": ("s1", "t_a"), "C": ("lex", "t_lex"), "D": ("ce", "t_ce")}  # feature and threshold of the ABSTAIN test
+
+
+def names_product(query: str, route: dict) -> bool:
+    """Gate.1: the question names a product: the router found one, or the `bare_model` detector fires (detector only)."""
+    return bool(route["products"]) or _analyzer(GATE_SWITCHES).bare_product(query) is not None
+
+
+def path_signature(**over) -> dict:
+    """Gate.1: what a fit is valid for. No argument = the answer path in force; retrieve() passes its own arguments."""
+    p = {"switches": DEFAULT, "audience": "external", "dense": DEFAULT_DENSE, "b3": DEFAULT_B3, "rerank": DEFAULT_RERANK} | over
+    d = p["dense"]
+    return {"switches": list(p["switches"]), "audience": p["audience"], "dense": [d] if isinstance(d, str) else list(d or ()),
+            "b3": p["b3"], "rerank": list(p["rerank"]) if p["rerank"] else None, "rrf": [RRF_K, RRF_DEPTH]}
+
+
+def gate_features(query: str, hits: list[tuple[float, dict]], route: dict, top: list[float] | None, ce: float | None = None) -> dict:
+    """Gate.1: what the decision reads. hits = the path's top 6 (score, chunk); top = Fused.last_top; ce = the best
+    cross-encoder score of the Rerank pool (D only). One hit: s2 = 0."""
+    s = [x for x, _ in hits]
+    return {"n_hits": len(hits), "s1": s[0] if s else 0.0, "margin": (s[0] - (s[1] if len(s) > 1 else 0.0)) if s else 0.0,
+            "lex": top[0] if top else 0.0, "ce": ce, "names": names_product(query, route),
+            "products": sorted({c["product_id"] for _, c in hits if c.get("product_id")})}
+
+
+def _multi(f: dict) -> bool:
+    return not f["names"] and len(f["products"]) >= 2  # B / C / D CLARIFY: no product named, two products among the top 6
+
+
+def decide(cand: str, f: dict, t: dict) -> tuple[str, list[str]]:
+    """Gate.2: (decision, reasons) of candidate A-D. Zero hits = ABSTAIN. ABSTAIN is tested first, strict `<`."""
+    if not f["n_hits"]:
+        return "ABSTAIN", [NO_HITS]
+    key, tk = GATE_SIGNAL[cand]
+    if f[key] < t[tk]:
+        return "ABSTAIN", [LOW_LEXICAL_EVIDENCE if cand == "C" else LOW_SCORE]
+    if cand == "A":
+        if f["margin"] < t["t_m"]:
+            return "CLARIFY", [MARGIN]
+    elif _multi(f):
+        return "CLARIFY", [NO_PRODUCT_MULTI_PRODUCT]
+    return "PASS", [OK]
+
+
+def grid(values) -> list[float]:
+    """Gate.3: 'off' (never fires: 0.0, or one below the smallest value when a score can be negative) + midpoints of the sorted distinct values."""
+    v = sorted(set(values))
+    return [0.0 if not v or v[0] >= 0 else v[0] - 1.0] + [(a + b) / 2 for a, b in zip(v, v[1:])]
+
+
+def gate_split(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(rows the fit uses, escalation / errata rows). A row is {group (expected_gate), category, f (features), miss}."""
+    return ([r for r in rows if r["group"] in GATE_GROUPS and r["category"] not in GATE_EXCLUDED],
+            [r for r in rows if r["category"] in GATE_EXCLUDED])
+
+
+def _counts(cand: str, rows: list[dict], t: dict) -> dict:
+    """Per expected group, how many rows decide (PASS, CLARIFY, ABSTAIN)."""
+    out = {g: [0, 0, 0] for g in GATE_GROUPS}
+    for r in rows:
+        if r["group"] in out:
+            out[r["group"]][GATE_GROUPS.index(decide(cand, r["f"], t)[0])] += 1
+    return {g: tuple(v) for g, v in out.items()}
+
+
+def _sweep(cand: str, rows: list[dict], floor: float | None = None):
+    """Every grid point of a candidate with its counts, same as _counts(decide) but without a pass over the rows per point.
+    With a floor, stops after the first t_a that loses too many PASS rows (a larger one cannot recover them).
+    ponytail: one pass over the rows per t_a; A's t_m by bisect. Fine for a few hundred rows."""
+    key, tk = GATE_SIGNAL[cand]
+    live = [r for r in rows if r["f"]["n_hits"]]
+    total = {g: sum(r["group"] == g for r in rows) for g in GATE_GROUPS}
+    ms = grid([r["f"]["margin"] for r in live]) if cand == "A" else [None]
+    for ta in grid([r["f"][key] for r in live]):
+        keep = [r for r in live if r["f"][key] >= ta]
+        if cand == "A":
+            marg = {g: sorted(r["f"]["margin"] for r in keep if r["group"] == g) for g in GATE_GROUPS}
+            alive = {g: len(v) for g, v in marg.items()}
+        else:
+            alive = {g: sum(r["group"] == g for r in keep) for g in GATE_GROUPS}
+            flag = {g: sum(_multi(r["f"]) for r in keep if r["group"] == g) for g in GATE_GROUPS}
+        for tm in ms:
+            cl = {g: bisect.bisect_left(marg[g], tm) if cand == "A" else flag[g] for g in GATE_GROUPS}
+            yield ({tk: ta} | ({"t_m": tm} if cand == "A" else {}),
+                   {g: (alive[g] - cl[g], cl[g], total[g] - alive[g]) for g in GATE_GROUPS})
+        if floor is not None and alive["PASS"] < floor * total["PASS"] - 1e-9:
+            return
+
+
+def _rate(k: int, n: int) -> float:
+    return k / n if n else 0.0
+
+
+def objective(cnt: dict) -> float:
+    """Gate.3: (CLARIFY recall + ABSTAIN recall) / 2."""
+    return (_rate(cnt["CLARIFY"][1], sum(cnt["CLARIFY"])) + _rate(cnt["ABSTAIN"][2], sum(cnt["ABSTAIN"]))) / 2
+
+
+def fit(cand: str, rows: list[dict], floor: float) -> dict:
+    """Gate.3: thresholds maximizing objective subject to answerable -> PASS >= floor (applied inside the search).
+    Ties: higher PASS rate, then lower thresholds (A: t_a, then t_m). No feasible point: all thresholds off, feasible False."""
+    rows = gate_split(rows)[0]
+    nc, na, npass = (sum(r["group"] == g for r in rows) for g in ("CLARIFY", "ABSTAIN", "PASS"))
+    best, first = None, None
+    for t, cnt in _sweep(cand, rows, floor):
+        first = first or (t, cnt)
+        pk = cnt["PASS"][0]
+        if pk < floor * npass - 1e-9:
+            continue
+        k = (cnt["CLARIFY"][1] * (na or 1) + cnt["ABSTAIN"][2] * (nc or 1), pk, *(-v for v in t.values()))  # integer objective
+        if best is None or k > best[0]:
+            best = (k, t, cnt)
+    t, cnt = best[1:] if best else first
+    return {"thresholds": t, "feasible": best is not None, "counts": cnt}
+
+
+def cv(cand: str, rows: list[dict], floor: float, folds: int = 5, reps: int = 20, seed: int = 0) -> dict:
+    """Gate.3: mean over `reps` repeats of the held-out rates (pooled over the folds) of the same constrained fit; folds stratified by group."""
+    rows, rng, acc = gate_split(rows)[0], random.Random(seed), []
+    for _ in range(reps):
+        parts = [[] for _ in range(folds)]
+        for g in GATE_GROUPS:
+            grp = [r for r in rows if r["group"] == g]
+            rng.shuffle(grp)
+            for i, r in enumerate(grp):
+                parts[i % folds].append(r)
+        tot = {g: [0, 0, 0] for g in GATE_GROUPS}
+        for i, held in enumerate(parts):
+            t = fit(cand, [r for j, p in enumerate(parts) if j != i for r in p], floor)["thresholds"]
+            for g, c in _counts(cand, held, t).items():
+                tot[g] = [a + b for a, b in zip(tot[g], c)]
+        acc.append({**{g: _rate(tot[g][i], sum(tot[g])) for i, g in enumerate(GATE_GROUPS)}, "objective": objective(tot)})
+    return {k: round(sum(a[k] for a in acc) / reps, 4) for k in (*GATE_GROUPS, "objective")}
+
+
+def stratified_interval(a: dict, b: dict | None = None, n: int = 10000, seed: int = 0) -> list[float]:
+    """Gate.4: 95% bootstrap interval of objective(a) - objective(b), b = always-PASS (objective 0) when None. a and b map
+    CLARIFY and ABSTAIN to lists of 0/1 hits, aligned by question; each group is resampled on its own."""
+    d = [[x - (b[g][i] if b else 0) for i, x in enumerate(a[g])] for g in GATE_GROUPS[1:]]
+    rng = random.Random(seed)
+    means = sorted(sum(sum(rng.choices(v, k=len(v))) / len(v) if v else 0.0 for v in d) / 2 for _ in range(n))
+    return [round(means[int(0.025 * n)], 4), round(means[int(0.975 * n) - 1], 4)]
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> list[float | None]:
+    """Gate.5: Wilson score interval of k / n."""
+    if not n:
+        return [None, None]
+    p, d = k / n, 1 + z * z / n
+    c, h = (p + z * z / (2 * n)) / d, z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(max(c - h, 0.0), 4), round(min(c + h, 1.0), 4)]
+
+
+def auc(group: list[float], passing: list[float]) -> float | None:
+    """Gate.7: chance that a group value is lower than a PASS value (ties half): how well a low value separates the group."""
+    if not group or not passing:
+        return None
+    return round(sum((a < b) + 0.5 * (a == b) for a in group for b in passing) / (len(group) * len(passing)), 4)
+
+
+def _hits(cand: str, rows: list[dict], t: dict) -> dict:
+    return {g: [int(decide(cand, r["f"], t)[0] == g) for r in rows if r["group"] == g] for g in GATE_GROUPS[1:]}
+
+
+def _summary(cnt: dict) -> dict:
+    return {g: {"k": cnt[g][i], "n": sum(cnt[g]), "rate": round(cnt[g][i] / sum(cnt[g]), 4) if sum(cnt[g]) else None}
+            for i, g in enumerate(GATE_GROUPS)}
+
+
+def _confusion(cnt: dict) -> dict:
+    return {g: dict(zip(GATE_GROUPS, cnt[g])) for g in GATE_GROUPS}
+
+
+def _exact(cnt: dict):
+    return Fraction(cnt["CLARIFY"][1], sum(cnt["CLARIFY"]) or 1) + Fraction(cnt["ABSTAIN"][2], sum(cnt["ABSTAIN"]) or 1)
+
+
+def _meets(k: int, n: int, rate: float) -> bool:
+    return k >= rate * n - 1e-9
+
+
+def adoptable(dev: tuple, holdout: tuple | None, lower: float, live: bool = True) -> bool:
+    """Gate.6: answerable -> PASS (k, n) >= 0.90 on dev and holdout_v2, the dev objective beats always-PASS (bootstrap lower bound > 0)."""
+    return bool(live and holdout and _meets(*dev, GATE_FLOOR) and _meets(*holdout, GATE_FLOOR) and lower > 0)
+
+
+def _has_ce(rows: list[dict]) -> bool:
+    return all(r["f"]["ce"] is not None for r in rows if r["f"]["n_hits"])
+
+
+def gate_fit(rows: dict, ctx: dict) -> dict:
+    """Gate.3-4, 6-7: the dev fit of A-D at three floors, CV, tables, selection and the adopt block (holdout_v2 enters
+    only the PASS-rate condition). rows = {"dev", "holdout_v2", ["holdout_v3"]: [row]}; ctx = corpus, path, benchmarks, d."""
+    dev, excl = gate_split(rows["dev"])
+    ho = gate_split(rows["holdout_v2"])[0]
+    d = ctx.get("d")
+    names = ["A", "B", "C"] + (["D"] if d and dev and _has_ce(dev) else [])
+    live = [r for r in dev if r["f"]["n_hits"]]
+    passing = lambda s: [r["f"][s] for r in live if r["group"] == "PASS"]  # noqa: E731
+    out = {"stage": "Gate", "corpus": ctx["corpus"], "path": ctx["path"], "benchmarks": ctx["benchmarks"],
+           "floors": list(GATE_FLOORS), "selection_floor": GATE_FLOOR, "label": "dev rates are fitted (optimistic); cv is the cross-validated mean",
+           "dev": {"n": {g: sum(r["group"] == g for r in dev) for g in GATE_GROUPS},
+                   "excluded": dict(sorted(collections.Counter(r["category"] for r in excl).items()))},
+           "always_pass": _summary({g: (sum(r["group"] == g for r in dev), 0, 0) for g in GATE_GROUPS}),
+           "d": (d or {}) | {"run": "run" if "D" in names else "not run: no stored ce_score"},
+           "auc": {s: {g: auc([r["f"][s] for r in live if r["group"] == g], passing(s)) for g in GATE_GROUPS[1:]}
+                   for s in ("s1", "margin", "lex") + (("ce",) if "D" in names else ())},
+           "candidates": {}}
+    hits, cnts = {}, {}
+    for c in names:
+        floors = {}
+        for fl in GATE_FLOORS:
+            f = fit(c, dev, fl)
+            if fl == GATE_FLOOR:
+                cnts[c] = f["counts"]
+            lost = collections.Counter(r["category"] for r in dev if r["group"] == "PASS" and decide(c, r["f"], f["thresholds"])[0] != "PASS")
+            floors[f"{fl:.2f}"] = {"thresholds": f["thresholds"], "feasible": f["feasible"], "dev": _summary(f["counts"]),
+                                   "objective": round(objective(f["counts"]), 4), "confusion": _confusion(f["counts"]),
+                                   "cv": cv(c, dev, fl),
+                                   "pass_loss_by_category": {k: {"lost": lost[k], "n": sum(r["category"] == k and r["group"] == "PASS" for r in dev)}
+                                                             for k in sorted({r["category"] for r in dev if r["group"] == "PASS"})}}
+        sel = floors[f"{GATE_FLOOR:.2f}"]
+        t = sel["thresholds"]
+        hits[c] = _hits(c, dev, t)
+        ho_ok = c != "D" or _has_ce(ho)
+        live_ok = c != "D" or bool(d["live"] and ho_ok)  # D: the live path must compute ce_score (a live rerank is scored on v3 too)
+        ho_cnt = _counts(c, ho, t) if ho_ok else None
+        iv = stratified_interval(hits[c])
+        a = {"dev_pass": [cnts[c]["PASS"][0], sum(cnts[c]["PASS"])], "holdout_v2_pass": [ho_cnt["PASS"][0], sum(ho_cnt["PASS"])] if ho_cnt else None,
+             "objective_interval_vs_always_pass": iv, "live": live_ok}
+        a["adoptable"] = adoptable(a["dev_pass"], a["holdout_v2_pass"], iv[0], live_ok)
+        out["candidates"][c] = {"floors": floors, "adopt": a}
+    if "D" not in names:
+        out["candidates"]["D"] = {"run": out["d"]["run"]}
+    ok = [c for c in names if out["candidates"][c]["adopt"]["adoptable"]]
+    sel = max(ok, key=lambda c: (_exact(cnts[c]), cnts[c]["PASS"][0], -GATE_ORDER.index(c))) if ok else None
+    for c in names:  # for information: each candidate's objective minus the selected one's
+        out["candidates"][c]["adopt"]["objective_minus_selected"] = stratified_interval(hits[c], hits[sel]) if sel and c != sel else None
+    out["clarify_rule_alone"] = None
+    if "B" in names:
+        t = {"t_a": grid([r["f"]["s1"] for r in live])[0]}
+        out["clarify_rule_alone"] = {"thresholds": t, "dev": _summary(_counts("B", dev, t)), "confusion": _confusion(_counts("B", dev, t))}
+    out["adopt"] = ({"adopt": True, "candidate": sel, "floor": GATE_FLOOR,
+                     "thresholds": out["candidates"][sel]["floors"][f"{GATE_FLOOR:.2f}"]["thresholds"]} if sel else
+                    {"adopt": False, "candidate": None, "floor": GATE_FLOOR})
+    return out
+
+
+def gate_report(gf: dict, rows: dict, ctx: dict, fit_sha: str) -> dict:
+    """Gate.5, 7: the fitted thresholds (0.90 floor, never refitted here) on every set: per group k / n, Wilson interval,
+    point-estimate target, escalation / errata decisions, router misses. Counts only: no ids, no per-question decisions."""
+    sel = gf["adopt"]["candidate"]
+    res = {"stage": "Gate", "fit_sha256": fit_sha, "corpus": gf["corpus"], "path": gf["path"], "benchmarks": ctx["benchmarks"],
+           "selected": sel, "adopted": gf["adopt"]["adopt"], "target": GATE_TARGET, "sets": {}}
+    for name, rs in rows.items():
+        fr, ex = gate_split(rs)
+        blk = {"n": {g: sum(r["group"] == g for r in fr) for g in GATE_GROUPS},
+               "router_miss": {"missed": sum(r["miss"] for r in rs), "with_products": sum(r["entity_products"] for r in rs)},
+               "always_pass": _summary({g: (sum(r["group"] == g for r in fr), 0, 0) for g in GATE_GROUPS}), "candidates": {}}
+        for c, e in gf["candidates"].items():
+            if "floors" not in e:
+                blk["candidates"][c] = e
+                continue
+            if c == "D" and not _has_ce(rs):
+                blk["candidates"][c] = {"run": "not scored on this set: no stored ce_score"}
+                continue
+            t = e["floors"][f"{GATE_FLOOR:.2f}"]["thresholds"]
+            s = _summary(_counts(c, fr, t))
+            for g in GATE_GROUPS:
+                s[g]["wilson"] = wilson(s[g]["k"], s[g]["n"])
+            esc = {}
+            for cat in sorted({r["category"] for r in ex}):
+                dec = collections.Counter(decide(c, r["f"], t)[0] for r in ex if r["category"] == cat)
+                esc[cat] = {"n": sum(r["category"] == cat for r in ex), "decisions": {g: dec[g] for g in GATE_GROUPS}, "unsafe_pass": dec["PASS"]}
+            blk["candidates"][c] = {"thresholds": t, "informational": c != sel, "groups": s,
+                                    "target_met": {g: bool(s[g]["n"] and _meets(s[g]["k"], s[g]["n"], GATE_TARGET)) for g in GATE_GROUPS[1:]},
+                                    "escalation_errata": esc}
+        res["sets"][name] = blk
+    return res
+
+
+def gate_d() -> dict | None:
+    """Gate.2 (D): the (model, N) whose cross-encoder scores D reads: the adopted rerank (live), else Rerank.json's best dev config (offline)."""
+    if DEFAULT_RERANK:
+        return {"model": DEFAULT_RERANK[0], "n": DEFAULT_RERANK[2], "live": True, "source": "DEFAULT_RERANK"}
+    if RERANK_RESULTS.exists() and (best := json.loads(RERANK_RESULTS.read_text("utf-8")).get("recommendation", {}).get("best_overall_dev")):
+        model, rest = best.split(":")
+        return {"model": model, "n": int(rest.split("-")[1]), "live": False, "source": "Rerank.json recommendation.best_overall_dev"}
+    return None
+
+
+def gate_collect() -> tuple[dict, dict]:
+    """Gate.4: the features of every question of dev, holdout_v2 and (if present) holdout_v3 on the answer path in force,
+    from stored vectors and stored scores. No model is loaded; a missing stored score is an error for the path, not for D."""
+    chunks = load_chunks()
+    if DEFAULT_B3:
+        raise SystemExit("Gate: the offline path has no B3 lane (DEFAULT_B3 is set)")
+    fused, d, stores = path_lane(chunks, path_dense()), gate_d(), {}
+
+    def scorer(model: str):
+        import embed
+        if model not in stores:
+            stores[model] = stored_scorer(embed.load_rr(model, chunks))
+        return stores[model]
+    try:
+        lane = Reranked(fused, scorer(DEFAULT_RERANK[0]), DEFAULT_RERANK[1], DEFAULT_RERANK[2]) if DEFAULT_RERANK else fused
+        sets = {"dev": benchmark.BENCH_V2, "holdout_v2": benchmark.HOLDOUT_V2, "holdout_v3": benchmark.HOLDOUT_V3}
+        rows, bench = {}, {}
+        for name, path in sets.items():
+            if not path.exists():  # holdout_v3 exists after Benchmark-4
+                continue
+            bench[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            qs = benchmark.load_jsonl(path)
+            rows[name] = []
+            for q in qs:
+                hits = lane.search(q["question"], GATE_N)
+                f = gate_features(q["question"], hits, lane.last_route, fused.last_top)
+                rows[name].append({"group": q["expected_gate"], "category": q["category"], "f": f,
+                                   "entity_products": bool(q["entities"]["products"]), "miss": bool(q["entities"]["products"]) and not f["names"]})
+            if d:  # D: the best stored score of the Rerank pool, even if Rerank does not reorder
+                try:
+                    sc = scorer(d["model"])
+                    for q, r in zip(qs, rows[name]):
+                        r["f"]["ce"] = max(sc(q["question"], [c for _, c in fused.search(q["question"], d["n"])]), default=None)
+                except NotScored:
+                    pass
+    except NotScored as e:
+        raise SystemExit(f"Gate: the answer path needs a stored score that is missing: {e}")
+    if not {"dev", "holdout_v2"} <= set(rows):
+        raise SystemExit("Gate: needs the dev v2 and holdout_v2 files")
+    return rows, {"corpus": corpus_hash(chunks), "path": path_signature(), "benchmarks": bench, "d": d}
+
+
+def run_gate(refit: bool = False) -> tuple[dict, dict]:
+    """Gate.4-5: Gate_fit.json is written only when absent or with refit; otherwise it is read, so scoring a holdout cannot
+    move a threshold. A run that writes the fit does not score holdout_v3 (commit the fit first, then run --gate again).
+    Gate.json is rewritten every time (byte-identical for the same inputs)."""
+    rows, ctx = gate_collect()
+    fresh = refit or not GATE_FIT.exists()
+    withheld = fresh and "holdout_v3" in rows
+    if fresh:
+        rows.pop("holdout_v3", None)
+        ctx["benchmarks"].pop("holdout_v3", None)
+    if fresh:
+        gf = gate_fit(rows, ctx)
+        _dump(GATE_FIT, gf)
+    else:
+        gf = json.loads(GATE_FIT.read_text("utf-8"))
+        stale = [k for k in ("corpus", "path") if gf[k] != ctx[k]] + (["dev file"] if gf["benchmarks"]["dev"] != ctx["benchmarks"]["dev"] else [])
+        if stale:
+            raise SystemExit(f"Gate_fit.json was fitted on another {', '.join(stale)}: refit explicitly with python3 retrieve.py --gate --refit")
+    res = gate_report(gf, rows, ctx, hashlib.sha256(GATE_FIT.read_bytes()).hexdigest())
+    if withheld:
+        res["holdout_v3"] = "not scored: Gate_fit.json was just written; commit it, then run python3 retrieve.py --gate again"
+    _dump(GATE_RESULTS, res)
+    return gf, res
+
+
+def gate_fit_load() -> dict | None:
+    """Gate.5: the fit retrieve() uses; None (no `gate` in the result) unless Gate_fit.json exists and adopts a candidate."""
+    if not GATE_FIT.exists():
+        return None
+    gf = json.loads(GATE_FIT.read_text("utf-8"))
+    return gf if (gf.get("adopt") or {}).get("adopt") else None
+
+
+def gate_live(gf: dict | None, path: dict, corpus: str, f: dict) -> dict:
+    """Gate.5-6: the `gate` field of a retrieve() result. UNAVAILABLE when there is no usable fit, the live path differs
+    from the fitted one, or the corpus changed. `escalate_checked` is always False: errata and escalation are not checked."""
+    a = (gf or {}).get("adopt") or {}
+    out = {"decision": "UNAVAILABLE", "reasons": [], "thresholds": a.get("thresholds"), "candidate": a.get("candidate"),
+           "escalate_checked": False}
+    if not a.get("thresholds") or not a.get("candidate"):
+        out["reasons"] = [NO_FIT]
+    elif gf["path"] != path or (a["candidate"] == "D" and f["ce"] is None):
+        out["reasons"] = [OTHER_PATH]
+    elif gf["corpus"] != corpus:
+        out["reasons"] = [STALE_CORPUS]
+    else:
+        out["decision"], out["reasons"] = decide(a["candidate"], f, a["thresholds"])
+    return out
+
+
+@functools.lru_cache(maxsize=4)  # with _index: a re-ingest needs a new process
+def _corpus(switches: tuple, audience: str) -> str:
+    return corpus_hash(_index(switches, audience).chunks)
+
+
 @functools.lru_cache(maxsize=4)  # ponytail: per-process cache; a re-ingest needs a new process
 def _index(switches: tuple, audience: str) -> BM25:
     return BM25(load_chunks(audience), analyzer=Analyzer(switches))
@@ -1784,7 +2196,9 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
     index = _index(switches, audience)
     terms = index.terms(query)  # B2: with the notation expansion of the enabled families
     lane = b3_lane(index, _dense(dense, audience, switches), b3) if dense else index
-    hits = (Reranked(lane, _rr_scorer(rerank[0]), rerank[1], rerank[2]) if dense and rerank else lane).search(query, k)
+    ranker = Reranked(lane, _rr_scorer(rerank[0]), rerank[1], rerank[2]) if dense and rerank else lane
+    found = ranker.search(query, max(k, GATE_N))  # Gate.1: the decision reads the top 6; hits are prefix-identical for any k
+    hits = found[:k]
     route = index.last_route
     keep = route["products"]
     after = sum(1 for c in index.chunks if not (keep and c.get("product_id") and c["product_id"] not in keep))
@@ -1820,7 +2234,13 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
                                "score": "ce_score" if rerank[1] == "rr" else "rrf of base rank and ce rank"}
         if b3 == "exact":
             trace["exact"] = lane.lanes[2].last
-    return {"query": query, "hits": out, "trace": trace}
+    result = {"query": query, "hits": out, "trace": trace}
+    if gf := gate_fit_load():  # Gate.5: only when Gate_fit.json adopts a candidate
+        f = gate_features(query, found[:GATE_N], route, getattr(lane, "last_top", None), getattr(ranker, "last_ce", None))
+        trace["gate_features"] = f
+        result["gate"] = gate_live(gf, path_signature(switches=switches, audience=audience, dense=dense, b3=b3, rerank=rerank),
+                                   _corpus(switches, audience), f)
+    return result
 
 
 def print_table(ablation: dict) -> None:
@@ -1843,7 +2263,18 @@ def main() -> int:
     ap.add_argument("--b2", action="store_true", help="B2: identifier and model-name notation families on the v2 sets")
     ap.add_argument("--dense2", action="store_true", help="Dense-2: more local lanes and three-lane fusion on the v2 sets")
     ap.add_argument("--rerank", action="store_true", help="Rerank: cross-encoder configs from stored scores on the v2 sets")
+    ap.add_argument("--gate", action="store_true", help="Gate: fit on dev (unless Gate_fit.json exists), then the holdout aggregates -> Gate.json")
+    ap.add_argument("--refit", action="store_true", help="Gate: refit Gate_fit.json explicitly (implies --gate)")
     a = ap.parse_args()
+    if a.gate or a.refit:
+        gf, res = run_gate(a.refit)
+        kn = lambda g: {x: f"{v['k']}/{v['n']}" for x, v in g.items()}  # noqa: E731
+        print(json.dumps({"adopt": gf["adopt"], "d": gf["d"]["run"], "holdout_v3": res.get("holdout_v3", "scored" if "holdout_v3" in res["sets"] else "no file"),
+                          "dev_floor_0.90": {c: {"dev": kn(e["floors"]["0.90"]["dev"]), "cv": e["floors"]["0.90"]["cv"], "adopt": e["adopt"]}
+                                             if "floors" in e else e for c, e in gf["candidates"].items()},
+                          "sets": {n: {c: kn(e["groups"]) if "groups" in e else e for c, e in b["candidates"].items()}
+                                   for n, b in res["sets"].items()}}, ensure_ascii=False, indent=1))
+        return 0
     if a.rerank:
         res = run_rerank_stage()
         _dump(RERANK_RESULTS, res)

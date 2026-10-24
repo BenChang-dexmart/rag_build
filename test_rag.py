@@ -17,6 +17,13 @@ from ingest import HARD_LIMIT, SOFT_LIMIT, Block, ManifestError, chunk_blocks, c
 HERE = Path(__file__).parent
 
 
+@pytest.fixture(autouse=True)
+def _no_gate_fit(tmp_path, monkeypatch):
+    """A committed, adopted eval/results/Gate_fit.json adds `gate` to every retrieve() result; Gate tests set their own."""
+    import retrieve
+    monkeypatch.setattr(retrieve, "GATE_FIT", tmp_path / "no_Gate_fit.json")
+
+
 # ------------------------------------------------------------------ cleaning
 def test_cleaning_preserves_technical_values():
     lines = ["15A", "45A", "24VDC", "CANopen", "3009h", "E07", "UVW", "<!-- image -->", "| a | b |", "-", "0x706"]
@@ -2315,3 +2322,466 @@ def test_rerank_result_byte_identical_on_rerun(tmp_path):
     import retrieve
     retrieve._dump(tmp_path / "Rerank.json", retrieve.run_rerank_stage())
     assert (tmp_path / "Rerank.json").read_bytes() == (HERE / "eval/results/Rerank.json").read_bytes()
+
+
+# ------------------------------------------------------------------- Gate (toy data unless it says real)
+def _gr(group, s1=10.0, margin=5.0, lex=10.0, names=True, products=(), n_hits=6, ce=None, category=None, **extra):
+    cat = category or {"PASS": "exact_spec", "CLARIFY": "ambiguous", "ABSTAIN": "unsupported", "ESCALATE": "escalation"}[group]
+    f = {"n_hits": n_hits, "s1": s1, "margin": margin, "lex": lex, "ce": ce, "names": names, "products": sorted(products)}
+    return {"group": group, "category": cat, "f": f, "entity_products": False, "miss": False, **extra}
+
+
+def _gctx(d=None):
+    return {"corpus": "c0", "path": {"p": 1}, "benchmarks": {"dev": "h"}, "d": d}
+
+
+def test_gate_decide_at_below_above_each_threshold_and_reasons():
+    import retrieve as r
+    f = lambda **k: _gr("PASS", **k)["f"]  # noqa: E731
+    ta, tm = {"t_a": 1.0, "t_m": 0.5}, {"t_a": 1.0, "t_m": 0.5}
+    assert r.decide("A", f(s1=0.9), ta) == ("ABSTAIN", [r.LOW_SCORE])
+    assert r.decide("A", f(s1=1.0, margin=0.4), ta) == ("CLARIFY", [r.MARGIN])  # s1 at the threshold does not fire (strict)
+    assert r.decide("A", f(s1=1.0, margin=0.5), tm) == ("PASS", [r.OK])  # margin at the threshold does not fire (strict)
+    assert r.decide("A", f(s1=0.9, margin=0.1), ta)[0] == "ABSTAIN"  # ABSTAIN is tested first
+    two = dict(names=False, products=["pji57", "pji78"])
+    for c, key, reason in (("B", "s1", r.LOW_SCORE), ("C", "lex", r.LOW_LEXICAL_EVIDENCE), ("D", "ce", r.LOW_SCORE)):
+        t = {"B": {"t_a": 2.0}, "C": {"t_lex": 2.0}, "D": {"t_ce": -1.0}}[c]
+        lo, at, hi = (-2.0, -1.0, 0.0) if c == "D" else (1.9, 2.0, 2.1)
+        assert r.decide(c, f(**{key: lo}), t) == ("ABSTAIN", [reason])
+        assert r.decide(c, f(**{key: at}), t) == ("PASS", [r.OK])
+        assert r.decide(c, f(**{key: hi}), t) == ("PASS", [r.OK])
+        assert r.decide(c, f(**{key: hi}, **two), t) == ("CLARIFY", [r.NO_PRODUCT_MULTI_PRODUCT])
+        assert r.decide(c, f(**{key: lo}, **two), t)[0] == "ABSTAIN"
+        assert r.decide(c, f(n_hits=0, **{key: hi}), t) == ("ABSTAIN", [r.NO_HITS])
+    assert r.decide("A", f(n_hits=0), ta) == ("ABSTAIN", [r.NO_HITS])
+
+
+def test_gate_b_two_products_one_product_protocol_only_and_hit_counts():
+    import retrieve as r
+    ch = lambda p: {"chunk_id": f"{p}", "product_id": p}  # noqa: E731
+    route = {"products": [], "filtered": False}
+    q = "額定轉矩多少？"
+    feats = lambda hits: r.gate_features(q, [(1.0 - i / 10, c) for i, c in enumerate(hits)], route, [3.5, 0.2])  # noqa: E731
+    t = {"t_a": 0.0}
+    assert r.decide("B", feats([ch("pji57"), ch("pji78"), ch(None)]), t)[0] == "CLARIFY"
+    assert r.decide("B", feats([ch("pji57"), ch("pji57"), ch(None)]), t)[0] == "PASS"
+    assert r.decide("B", feats([ch(None), ch(None)]), t)[0] == "PASS"  # protocol documents only: no CLARIFY
+    f = feats([ch("pji57"), ch("pji78")])
+    assert f["products"] == ["pji57", "pji78"] and f["lex"] == 3.5 and f["n_hits"] == 2 and abs(f["margin"] - 0.1) < 1e-9
+    assert r.gate_features(q, [(0.7, ch("pji57"))], route, [3.5])["margin"] == 0.7  # one hit: s2 = 0
+    none = r.gate_features(q, [], route, [0.0])
+    assert none["n_hits"] == 0 and none["s1"] == 0.0 and none["margin"] == 0.0
+    for c, t in (("A", {"t_a": 0.0, "t_m": 0.0}), ("B", {"t_a": 0.0}), ("C", {"t_lex": 0.0}), ("D", {"t_ce": -9.0})):
+        assert r.decide(c, none, t) == ("ABSTAIN", [r.NO_HITS])
+    named = r.gate_features("PJI57 的額定轉矩", [(1.0, ch("pji57")), (0.5, ch("pji78"))], {"products": ["pji57"], "filtered": True}, [1.0])
+    assert r.decide("B", named, {"t_a": 0.0}) == ("PASS", [r.OK])  # a named product never gets the product question
+
+
+def test_gate_names_product_bare_number_protocol_unregistered_family_alias():
+    import retrieve as r
+    route = lambda q: r._analyzer(r.DEFAULT).route(q)  # noqa: E731
+    for q, want in (("57 那顆的峰值扭力", True), ("PJI57 的額定轉矩", True), ("OMJ1 的額定轉矩", True),
+                    ("CANopen 的 SDO 怎麼設定", False), ("MIT 模式怎麼下指令", False), ("OMSX 驅動器一顆大概多少錢", False),
+                    ("額定轉矩多少？", False)):
+        assert r.names_product(q, {"products": route(q)}) is want, q
+    assert "bare_model" not in r.DEFAULT and r._analyzer(r.DEFAULT).route("57 那顆的峰值扭力") == []  # the detector is not a retrieval switch
+
+
+def test_gate_grid_has_the_off_value_and_midpoints():
+    import retrieve as r
+    g = r.grid([3.0, 1.0, 1.0, 2.0])
+    assert g == [0.0, 1.5, 2.5] and 0.0 in r.grid([])
+    assert r.grid([-3.0, -1.0, 2.0]) == [-4.0, -2.0, 0.5]  # a score that can be negative: off is below every value
+
+
+def test_gate_fit_constrained_differs_from_mean_of_three_and_ties():
+    import retrieve as r
+    rows = ([_gr("PASS", lex=v) for v in range(5, 15)] + [_gr("ABSTAIN", lex=v) for v in (1, 2, 5.5, 6.5)]
+            + [_gr("CLARIFY", lex=20.0, names=False, products=["a", "b"])] * 2)
+    mean3 = lambda tc: sum(r._rate(tc[1][g][i], sum(tc[1][g])) for i, g in enumerate(r.GATE_GROUPS)) / 3  # noqa: E731
+    t3, c3 = max(r._sweep("C", rows), key=mean3)
+    assert c3["PASS"][0] / 10 < 0.9  # the mean-of-three optimum breaks the PASS floor
+    f = r.fit("C", rows, 0.90)
+    assert f["feasible"] and f["counts"]["PASS"][0] >= 9 and f["thresholds"] != t3
+    assert f["thresholds"] == {"t_lex": 5.75} and f["counts"]["PASS"] == (9, 0, 1) and f["counts"]["ABSTAIN"][2] == 3  # one PASS may go
+    assert r.fit("C", rows, 0.95)["thresholds"] == {"t_lex": 3.5}  # floor 0.95: no PASS may go
+    assert r.fit("C", rows, 0.40)["thresholds"] != f["thresholds"]  # a lower floor moves along the trade-off
+    # B / C: equal objective and PASS rate, the lower threshold wins (the CLARIFY-group row at 2 only changes who abstains)
+    tie = [_gr("ABSTAIN", lex=1.0), _gr("CLARIFY", lex=2.0)] + [_gr("PASS", lex=10.0)] * 10
+    assert r.fit("C", tie, 0.90)["thresholds"] == {"t_lex": 1.5}
+    # A is fitted jointly; ties break on t_a first, then t_m
+    a_rows = ([_gr("ABSTAIN", s1=1.0, margin=0.2), _gr("CLARIFY", s1=3.0, margin=5.0), _gr("CLARIFY", s1=10.0, margin=0.1)]
+              + [_gr("PASS", s1=10.0, margin=5.0)] * 10)
+    a = r.fit("A", a_rows, 0.90)
+    assert a["thresholds"]["t_a"] == 2.0 and abs(a["thresholds"]["t_m"] - 0.15) < 1e-9
+    assert a["counts"]["ABSTAIN"][2] == 1 and a["counts"]["CLARIFY"][1] == 1 and a["counts"]["PASS"][0] == 10
+    # no point meets the floor: all thresholds off, feasible False
+    bad = r.fit("B", [_gr("PASS", names=False, products=["a", "b"])] * 3, 0.90)
+    assert not bad["feasible"] and bad["thresholds"] == {"t_a": 0.0}
+
+
+def test_gate_sweep_equals_decide_on_random_toy_rows():
+    import random
+    import retrieve as r
+    rng = random.Random(1)
+    rows = [_gr(rng.choice(r.GATE_GROUPS), s1=rng.choice([0.5, 1, 2, 3]), margin=rng.choice([0, 0.1, 0.2, 1]), lex=rng.choice([1, 2, 5]),
+                  ce=rng.choice([-2.0, 0.5, 3.0]), names=rng.random() < 0.5, products=rng.sample("abc", rng.randint(0, 3)),
+                  n_hits=rng.choice([0, 1, 6, 6])) for _ in range(60)]
+    for c in "ABCD":
+        n = 0
+        for t, cnt in r._sweep(c, rows):
+            assert cnt == r._counts(c, rows, t), (c, t)
+            n += 1
+        assert n > 1
+
+
+def test_gate_escalation_and_errata_are_not_fitted():
+    import retrieve as r
+    base = ([_gr("PASS", lex=v) for v in range(5, 15)] + [_gr("ABSTAIN", lex=v) for v in (1, 2)])
+    extra = [_gr("ESCALATE", lex=0.1), _gr("ESCALATE", lex=30.0, category="known_errata"),
+             _gr("PASS", lex=0.2, category="known_errata")]  # even a PASS-group errata row is not fitted
+    fit_rows, excl = r.gate_split(base + extra)
+    assert len(fit_rows) == len(base) and len(excl) == 3
+    assert r.fit("C", base + extra, 0.90) == r.fit("C", base, 0.90)
+    assert r.cv("C", base + extra, 0.90) == r.cv("C", base, 0.90)
+    gf = r.gate_fit({"dev": base + extra, "holdout_v2": base}, _gctx())
+    assert gf["dev"]["excluded"] == {"escalation": 1, "known_errata": 2} and gf["dev"]["n"] == {"PASS": 10, "CLARIFY": 0, "ABSTAIN": 2}
+
+
+def test_gate_wilson_known_values():
+    import retrieve as r
+    for (k, n), (lo, hi) in {(27, 30): (0.744, 0.965), (30, 30): (0.886, 1.0), (45, 45): (0.921, 1.0), (41, 45): (0.793, 0.965),
+                             (29, 30): (0.833, 0.994), (18, 30): (0.423, 0.754), (23, 45): (0.370, 0.650)}.items():
+        got = r.wilson(k, n)
+        assert abs(got[0] - lo) < 0.0015 and abs(got[1] - hi) < 0.0015, (k, n, got)
+    assert r.wilson(0, 20)[0] == 0.0 and r.wilson(0, 0) == [None, None]
+
+
+def test_gate_stratified_interval_cv_and_auc_are_deterministic():
+    import retrieve as r
+    all1, all0 = {"CLARIFY": [1] * 16, "ABSTAIN": [1] * 18}, {"CLARIFY": [0] * 16, "ABSTAIN": [0] * 18}
+    assert r.stratified_interval(all1) == [1.0, 1.0] and r.stratified_interval(all0) == [0.0, 0.0]
+    assert r.stratified_interval(all1, all0, n=500) == [1.0, 1.0]
+    mixed = {"CLARIFY": [1] * 8 + [0] * 8, "ABSTAIN": [1] * 9 + [0] * 9}
+    iv = r.stratified_interval(mixed)
+    assert iv == r.stratified_interval(mixed) and 0 < iv[0] < 0.5 < iv[1] < 1  # resampled per group around 0.5
+    rows = ([_gr("PASS", lex=v) for v in range(5, 25)] + [_gr("ABSTAIN", lex=v) for v in (1, 2, 8, 9, 30)]
+            + [_gr("CLARIFY", names=False, products=["a", "b"])] * 4 + [_gr("CLARIFY")] * 3)
+    c = r.cv("C", rows, 0.90)
+    assert c == r.cv("C", rows, 0.90) and set(c) == {"PASS", "CLARIFY", "ABSTAIN", "objective"} and all(0 <= v <= 1 for v in c.values())
+    assert r.auc([1, 2], [3, 4]) == 1.0 and r.auc([3, 4], [1, 2]) == 0.0 and r.auc([1], [1]) == 0.5 and r.auc([], [1]) is None
+
+
+def _separable_rows():
+    dev = ([_gr("PASS", lex=v + 10, s1=10 + v / 100) for v in range(30)] + [_gr("ABSTAIN", lex=v, s1=10 + v / 100) for v in range(1, 9)]
+           + [_gr("CLARIFY", lex=40.0, names=False, products=["a", "b"])] * 6 + [_gr("ESCALATE", lex=50.0)] * 2)
+    return {"dev": dev, "holdout_v2": [_gr("PASS", lex=v + 12) for v in range(20)] + [_gr("ABSTAIN", lex=3.0)] * 4 + [_gr("CLARIFY", lex=40.0, names=False, products=["a", "b"])] * 3}
+
+
+def test_gate_fit_report_selection_and_adopt_block():
+    import retrieve as r
+    rows = _separable_rows()
+    gf = r.gate_fit(rows, _gctx())
+    assert set(gf["candidates"]) == {"A", "B", "C", "D"} and gf["candidates"]["D"] == {"run": "not run: no stored ce_score"}
+    assert gf["d"]["run"] == "not run: no stored ce_score" and gf["floors"] == [0.95, 0.9, 0.85]
+    assert set(gf["candidates"]["C"]["floors"]) == {"0.95", "0.90", "0.85"}
+    assert gf["adopt"]["adopt"] and gf["adopt"]["candidate"] == "C"  # lexical score separates ABSTAIN; B has no ABSTAIN power
+    t = gf["adopt"]["thresholds"]
+    assert t == gf["candidates"]["C"]["floors"]["0.90"]["thresholds"] and set(t) == {"t_lex"}
+    c = gf["candidates"]["C"]["floors"]["0.90"]
+    assert c["dev"]["CLARIFY"] == {"k": 6, "n": 6, "rate": 1.0} and c["dev"]["ABSTAIN"]["k"] == 8 and c["dev"]["PASS"]["rate"] == 1.0
+    assert c["confusion"]["ABSTAIN"] == {"PASS": 0, "CLARIFY": 0, "ABSTAIN": 8}
+    assert gf["candidates"]["C"]["adopt"]["adoptable"] and gf["candidates"]["B"]["adopt"]["objective_minus_selected"][1] < 0
+    assert gf["candidates"]["C"]["adopt"]["objective_minus_selected"] is None
+    assert gf["clarify_rule_alone"]["dev"]["ABSTAIN"]["k"] == 0 and gf["clarify_rule_alone"]["dev"]["CLARIFY"]["k"] == 6
+    assert gf["always_pass"]["PASS"]["rate"] == 1.0 and gf["always_pass"]["CLARIFY"]["k"] == 0
+    assert gf["auc"]["lex"]["ABSTAIN"] == 1.0 and gf["dev"]["excluded"] == {"escalation": 2}
+    assert gf["candidates"]["C"]["floors"]["0.90"]["pass_loss_by_category"] == {"exact_spec": {"lost": 0, "n": 30}}
+    json.dumps(gf)
+
+
+def test_gate_candidate_with_pass_095_and_recall_zero_is_not_adopted():
+    import retrieve as r
+    assert not r.adoptable((19, 20), (19, 20), 0.0)  # recall 0: the bootstrap lower bound is 0, not above it
+    assert r.adoptable((19, 20), (19, 20), 0.1) and not r.adoptable((17, 20), (19, 20), 0.5)
+    assert not r.adoptable((19, 20), (17, 20), 0.5) and not r.adoptable((19, 20), None, 0.5) and not r.adoptable((19, 20), (19, 20), 0.5, live=False)
+    # nothing separates the groups: every candidate fits with PASS 1.0 and recall 0
+    dev = ([_gr("PASS", s1=v, lex=v, margin=v) for v in range(5, 25)] + [_gr("ABSTAIN", s1=30, lex=30, margin=30)] * 5
+           + [_gr("CLARIFY", s1=30, lex=30, margin=30)] * 5)
+    gf = r.gate_fit({"dev": dev, "holdout_v2": dev}, _gctx())
+    assert gf["candidates"]["C"]["floors"]["0.90"]["dev"]["PASS"]["rate"] >= 0.9
+    assert gf["adopt"] == {"adopt": False, "candidate": None, "floor": 0.9}
+    assert all(not gf["candidates"][c]["adopt"]["adoptable"] for c in "ABC")
+
+
+def test_gate_d_needs_stored_scores_live_path_and_handles_negative_logits():
+    import retrieve as r
+    rows = _separable_rows()
+    for part in rows.values():  # cross-encoder logits: low for the ABSTAIN rows, negative values included
+        for x in part:
+            x["f"]["ce"] = -4.0 + x["f"]["lex"] / 5
+    d = {"model": "bge-rr-m3", "n": 20, "live": False, "source": "t"}
+    gf = r.gate_fit(rows, _gctx(d))
+    assert gf["candidates"]["D"]["floors"]["0.90"]["dev"]["ABSTAIN"]["k"] == 8 and gf["candidates"]["D"]["floors"]["0.90"]["thresholds"]["t_ce"] < 0
+    assert not gf["candidates"]["D"]["adopt"]["live"] and not gf["candidates"]["D"]["adopt"]["adoptable"]  # offline only
+    assert gf["adopt"]["candidate"] == "C" and "ce" in gf["auc"]
+    live = r.gate_fit(rows, _gctx(d | {"live": True}))
+    assert live["candidates"]["D"]["adopt"]["adoptable"] and live["adopt"]["candidate"] == "C"  # ties on objective: C before D
+    rows["holdout_v3"] = [_gr("ABSTAIN")]  # holdout_v3 never enters the fit or the adopt block
+    assert r.gate_fit(rows, _gctx(d | {"live": True})) == live
+    ho = rows["holdout_v2"]
+    for x in ho:  # a live D that holdout_v2 has no scores for cannot be checked there
+        x["f"]["ce"] = None
+    assert not r.gate_fit(rows, _gctx(d | {"live": True}))["candidates"]["D"]["adopt"]["adoptable"]
+    for x in ho:
+        x["f"]["ce"] = -4.0 + x["f"]["lex"] / 5
+    for x in rows["dev"]:
+        x["f"]["ce"] = None
+    assert r.gate_fit(rows, _gctx(d))["candidates"]["D"] == {"run": "not run: no stored ce_score"}
+
+
+def _live_fit(r, path=None, corpus="c0", t_a=1.0):
+    return {"adopt": {"adopt": True, "candidate": "B", "floor": 0.9, "thresholds": {"t_a": t_a}}, "path": path or {"p": 1}, "corpus": corpus}
+
+
+def test_gate_live_unavailable_on_other_path_stale_corpus_and_no_fit():
+    import retrieve as r
+    f = _gr("PASS")["f"]
+    ok = r.gate_live(_live_fit(r), {"p": 1}, "c0", f)
+    assert (ok["decision"], ok["reasons"], ok["candidate"], ok["thresholds"]) == ("PASS", [r.OK], "B", {"t_a": 1.0})
+    assert r.gate_live(_live_fit(r), {"p": 1}, "c0", _gr("PASS", s1=0.5)["f"])["decision"] == "ABSTAIN"
+    assert r.gate_live(_live_fit(r), {"p": 2}, "c0", f)["reasons"] == [r.OTHER_PATH]
+    assert r.gate_live(_live_fit(r), {"p": 1}, "c1", f)["reasons"] == [r.STALE_CORPUS]
+    assert r.gate_live(_live_fit(r), {"p": 2}, "c1", f)["reasons"] == [r.OTHER_PATH]  # the path is named first
+    assert r.gate_live(None, {"p": 1}, "c0", f)["reasons"] == [r.NO_FIT]
+    d = _live_fit(r) | {"adopt": {"adopt": True, "candidate": "D", "thresholds": {"t_ce": 0.0}}}
+    assert r.gate_live(d, {"p": 1}, "c0", f)["reasons"] == [r.OTHER_PATH]  # D without a cross-encoder score on the live path
+    for g in (ok, r.gate_live(None, {}, "", f), r.gate_live(_live_fit(r), {"p": 2}, "c0", f)):
+        assert g["escalate_checked"] is False
+        if g["decision"] == "UNAVAILABLE":
+            assert g["decision"] != "PASS"
+
+
+def test_gate_path_signature_follows_the_live_arguments():
+    import retrieve as r
+    base = r.path_signature()
+    assert base["dense"] == [r.DEFAULT_DENSE] and base["b3"] is None and base["rerank"] is None and base["switches"] == list(r.DEFAULT)
+    assert r.path_signature(dense=None)["dense"] == [] and r.path_signature(audience="internal") != base
+    assert r.path_signature(rerank=("gte-rr", "rr", 20))["rerank"] == ["gte-rr", "rr", 20] and r.path_signature(b3="exact") != base
+    assert r.path_signature(switches=r.CONFIGS["S7-adopted"]) != base and r.path_signature(dense=r.DEFAULT_DENSE, rerank=None) == base
+
+
+def test_gate_fused_records_each_lanes_top_score_and_hits_do_not_change():
+    import retrieve as r
+    q = "PJI57 的額定轉矩是多少？"
+    chunks = r.load_chunks()
+    bm = r.BM25(chunks, analyzer=r.Analyzer(r.DEFAULT))
+    f = r.Fused(bm, r.Dense(chunks, r.load_vectors("granite"), prefix=True, switches=r.DEFAULT))
+    hits = f.search(q)
+    assert len(f.last_top) == 2 and f.last_top[0] == bm.search(q, 1)[0][0] > 0
+    assert [(s, c["chunk_id"]) for s, c in f.search(q, 6)] == [(s, c["chunk_id"]) for s, c in hits[:6]]
+    toy = r.Fused(type("E", (), {"search": lambda self, q, k: [], "last_route": {}})())
+    assert toy.search("x") == [] and toy.last_top == [0.0]  # an empty lane has top 0
+
+
+def test_gate_retrieve_hits_unchanged_k_independent_and_escalate_checked_false(tmp_path, monkeypatch):
+    import retrieve as r
+    q = "PJI57 的額定轉矩是多少？"
+    plain = {k: r.retrieve(q, k=k) for k in (1, 3, 6)}
+    assert all("gate" not in x and "gate_features" not in x["trace"] for x in plain.values())  # no Gate_fit.json: absent
+    gf = _live_fit(r, r.path_signature(), r.corpus_hash(r.load_chunks()), t_a=0.0)
+    p = tmp_path / "Gate_fit.json"
+    p.write_text(json.dumps(gf), encoding="utf-8")
+    monkeypatch.setattr(r, "GATE_FIT", p)
+    res = {k: r.retrieve(q, k=k) for k in (1, 3, 6)}
+    for k, x in res.items():
+        assert x["hits"] == plain[k]["hits"] and len(x["hits"]) == k  # hits are prefix-identical with and without Gate
+        assert {a: b for a, b in x["trace"].items() if a != "gate_features"} == plain[k]["trace"]
+    assert res[1]["gate"] == res[3]["gate"] == res[6]["gate"] and res[1]["trace"]["gate_features"] == res[6]["trace"]["gate_features"]
+    g = res[1]["gate"]
+    assert g["decision"] == "PASS" and g["reasons"] == ["OK"] and g["candidate"] == "B" and g["escalate_checked"] is False
+    f = res[6]["trace"]["gate_features"]
+    assert f["n_hits"] == 6 and abs(f["s1"] - plain[6]["hits"][0]["score"]) < 1e-4
+    assert f["names"] is True and f["lex"] > 0
+    assert r.retrieve(q, k=2, dense=None)["gate"]["reasons"] == ["OTHER_PATH"] and r.retrieve(q, k=2, dense=None)["gate"]["decision"] == "UNAVAILABLE"
+    stale = dict(gf, corpus="0" * 64)
+    p.write_text(json.dumps(stale), encoding="utf-8")
+    assert r.retrieve(q, k=2)["gate"]["reasons"] == ["STALE_CORPUS"]
+    p.write_text(json.dumps(dict(gf, adopt={"adopt": False, "candidate": None})), encoding="utf-8")
+    assert "gate" not in r.retrieve(q, k=2)  # not adopted: reported, absent from the result
+
+
+def test_gate_cli_prints_the_decision_first_and_on_stderr_in_prompt_mode(monkeypatch, capsys):
+    import cli
+    import retrieve as r
+    res = {"query": "q", "hits": [{"rank": 1, "score": 1.0, "chunk_id": "a", "title": "T", "section_title": "S", "pages": [1], "text": "hello", "terms": {}}],
+           "trace": {"switches": [], "audience": "external", "query_tokens": [], "route": {"products": [], "filtered": False},
+                     "candidates": {"before_filter": 1, "after_filter": 1}, "gate_features": {"s1": 1.0}},
+           "gate": {"decision": "CLARIFY", "reasons": ["NO_PRODUCT_MULTI_PRODUCT"], "thresholds": {"t_a": 1.0}, "candidate": "B", "escalate_checked": False}}
+    monkeypatch.setattr(r, "retrieve", lambda *a, **k: res)
+    assert cli.render(res, False).splitlines()[0] == "gate: CLARIFY (NO_PRODUCT_MULTI_PRODUCT); candidate B; escalate_checked False"
+    assert "gate features: s1 1.0" in cli.render(res, True)
+    cli.main(["q"])
+    out = capsys.readouterr()
+    assert out.out.startswith("gate: CLARIFY") and out.err == ""
+    cli.main(["q", "--prompt"])
+    out = capsys.readouterr()
+    assert out.out == cli.build_prompt(res) + "\n" and out.err.startswith("gate: CLARIFY")
+    no_gate = {k: v for k, v in res.items() if k != "gate"}
+    monkeypatch.setattr(r, "retrieve", lambda *a, **k: no_gate)
+    cli.main(["q", "--prompt"])
+    assert capsys.readouterr().err == ""
+
+
+def test_gate_reranked_records_the_best_pool_score():
+    import retrieve
+    b = _RrBase()
+    rr = retrieve.Reranked(b, lambda q, cs: [0.5, 3.0, -1.0, 2.0, 1.0][:len(cs)], "rrf", 3)
+    rr.search("q", 6)
+    assert rr.last_ce == 3.0  # the best of the top 3 (a 2.0 beyond N is not scored)
+
+
+def _toy_collect(with_v3=False):
+    def collect():
+        rows = _separable_rows()
+        for i, part in enumerate(rows.values()):
+            for j, x in enumerate(part):
+                x["id"] = f"ho3-{i}{j:03d}"  # ids must never reach Gate.json
+                x["entity_products"], x["miss"] = j % 5 == 0, j % 10 == 0
+        if with_v3:
+            rows["holdout_v3"] = [_gr("ABSTAIN", lex=v, id=f"ho5-{v}", entity_products=True, miss=False) for v in range(1, 46)] + \
+                                 [_gr("CLARIFY", lex=40.0, names=False, products=["a", "b"], id=f"ho5-c{v}") for v in range(30)]
+        return rows, _gctx()
+    return collect
+
+
+def test_gate_results_two_files_fit_is_never_rewritten_byte_identical_and_counts_only(tmp_path, monkeypatch):
+    import retrieve as r
+    monkeypatch.setattr(r, "GATE_FIT", tmp_path / "Gate_fit.json")
+    monkeypatch.setattr(r, "GATE_RESULTS", tmp_path / "Gate.json")
+    monkeypatch.setattr(r, "gate_collect", _toy_collect())
+    gf, res = r.run_gate()
+    fit_bytes = r.GATE_FIT.read_bytes()
+    first = r.GATE_RESULTS.read_bytes()
+    r.run_gate()
+    assert r.GATE_RESULTS.read_bytes() == first and r.GATE_FIT.read_bytes() == fit_bytes  # byte-identical re-run
+    monkeypatch.setattr(r, "gate_collect", _toy_collect(with_v3=True))
+    first_dir = tmp_path / "first"  # no fit yet, v3 already there: the run that writes the fit does not score v3
+    monkeypatch.setattr(r, "GATE_FIT", first_dir / "Gate_fit.json")
+    monkeypatch.setattr(r, "GATE_RESULTS", first_dir / "Gate.json")
+    gf0, res0 = r.run_gate()
+    assert "holdout_v3" not in res0["sets"] and res0["holdout_v3"].startswith("not scored") and "holdout_v3" not in gf0["benchmarks"]
+    assert "ho5-" not in (first_dir / "Gate.json").read_text("utf-8")
+    monkeypatch.setattr(r, "GATE_FIT", tmp_path / "Gate_fit.json")  # a new holdout is scored against the committed fit: Gate.json grows, thresholds stay
+    monkeypatch.setattr(r, "GATE_RESULTS", tmp_path / "Gate.json")
+    gf3, res3 = r.run_gate()
+    assert r.GATE_FIT.read_bytes() == fit_bytes and gf3 == gf and "holdout_v3" in res3["sets"] and "holdout_v3" not in res["sets"]
+    assert "holdout_v3" not in res3["sets"] or "holdout_v3" not in res3
+    assert res3["fit_sha256"] == res["fit_sha256"] == __import__("hashlib").sha256(fit_bytes).hexdigest()
+    again = r.GATE_RESULTS.read_bytes()
+    r.run_gate()
+    assert r.GATE_RESULTS.read_bytes() == again
+    v3 = res3["sets"]["holdout_v3"]["candidates"]["C"]
+    assert v3["groups"]["ABSTAIN"]["n"] == 45 and v3["groups"]["CLARIFY"]["n"] == 30 and v3["informational"] is False
+    assert v3["groups"]["CLARIFY"]["wilson"] == r.wilson(v3["groups"]["CLARIFY"]["k"], 30) and v3["target_met"]["CLARIFY"] is True
+    assert res3["sets"]["dev"]["candidates"]["C"]["escalation_errata"]["escalation"] == {"n": 2, "decisions": {"PASS": 2, "CLARIFY": 0, "ABSTAIN": 0}, "unsafe_pass": 2}
+    toy = _toy_collect()()[0]["dev"]
+    assert res3["sets"]["dev"]["router_miss"] == {"missed": sum(x["miss"] for x in toy), "with_products": sum(x["entity_products"] for x in toy)}
+    assert res3["sets"]["holdout_v3"]["candidates"]["D"] == {"run": "not run: no stored ce_score"}
+    text = r.GATE_RESULTS.read_text("utf-8")
+    assert "ho3-" not in text and "ho5-" not in text and '"id"' not in text and '"rows"' not in text
+    for blk in res3["sets"].values():
+        assert set(blk) == {"n", "router_miss", "always_pass", "candidates"}
+        for c in blk["candidates"].values():
+            assert set(c) <= {"thresholds", "informational", "groups", "target_met", "escalation_errata", "run"}
+    # a refit is explicit; a different corpus / path / dev file refuses to reuse the fit
+    monkeypatch.setattr(r, "gate_collect", lambda: (_toy_collect()()[0], _gctx() | {"corpus": "c1"}))
+    with pytest.raises(SystemExit, match="refit"):
+        r.run_gate()
+    r.run_gate(refit=True)
+    assert json.loads(r.GATE_FIT.read_text("utf-8"))["corpus"] == "c1"
+
+
+def _tiny_sets(tmp_path, monkeypatch):
+    """One dev v2 question of every gate group and category, copied to a temp dev file and a temp 'holdout_v2' (no sealed file is read)."""
+    seen, qs = set(), []
+    for q in benchmark.load_jsonl(benchmark.BENCH_V2):
+        if q["category"] not in seen and len(seen) < 11:
+            seen.add(q["category"])
+            qs.append(q)
+    for name in ("BENCH_V2", "HOLDOUT_V2"):
+        (tmp_path / name).write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs), encoding="utf-8")
+        monkeypatch.setattr(benchmark, name, tmp_path / name)
+    monkeypatch.setattr(benchmark, "HOLDOUT_V3", tmp_path / "absent.jsonl")
+    import retrieve as r
+    monkeypatch.setattr(r, "GATE_FIT", tmp_path / "Gate_fit.json")
+    monkeypatch.setattr(r, "GATE_RESULTS", tmp_path / "Gate.json")
+    return qs
+
+
+def test_gate_collect_run_and_offline_live_parity_on_a_few_dev_questions(tmp_path, monkeypatch):
+    import retrieve as r
+    qs = _tiny_sets(tmp_path, monkeypatch)
+    rows, ctx = r.gate_collect()
+    assert set(rows) == {"dev", "holdout_v2"} and len(rows["dev"]) == len(qs) and ctx["d"] is None
+    assert ctx["path"] == r.path_signature() and ctx["corpus"] == r.corpus_hash(r.load_chunks()) and set(ctx["benchmarks"]) == {"dev", "holdout_v2"}
+    assert {x["group"] for x in rows["dev"]} == {"PASS", "CLARIFY", "ABSTAIN", "ESCALATE"}
+    gf, res = r.run_gate()  # real lane, stored vectors, a handful of questions: no model, no heavy job
+    assert gf["corpus"] == ctx["corpus"] and "adopt" in gf and set(res["sets"]) == {"dev", "holdout_v2"}
+    p = tmp_path / "Gate_fit.json"
+    fit_live = {"adopt": {"adopt": True, "candidate": "C", "thresholds": {"t_lex": 3.0}}, "path": ctx["path"], "corpus": ctx["corpus"]}
+    p.write_text(json.dumps(fit_live), encoding="utf-8")
+    for q, row in zip(qs, rows["dev"]):  # the decision retrieve() returns is the offline one
+        live = r.retrieve(q["question"], k=2)
+        assert live["trace"]["gate_features"] == row["f"]
+        assert (live["gate"]["decision"], live["gate"]["reasons"]) == r.decide("C", row["f"], {"t_lex": 3.0})
+    ids = {x["id"] for x in qs}
+    assert not any(i in (tmp_path / "Gate.json").read_text("utf-8") for i in ids)
+
+
+def test_gate_d_and_rerank_path_offline_and_live_agree(tmp_path, monkeypatch):
+    import zlib
+    import embed
+    import retrieve as r
+    qs = _tiny_sets(tmp_path, monkeypatch)
+    ce = lambda c: (zlib.crc32(c["chunk_id"].encode()) % 1000) / 100 - 5  # a deterministic stand-in cross-encoder  # noqa: E731
+    chunks, rerank = r.load_chunks(), ("bge-rr-m3", "rr", 20)
+    fused = r.path_lane(chunks, r.path_dense())
+    store = {r.pair_key(q["question"], r.prefix_text(c, c["text"])): (ce(c), False) for q in qs for _, c in fused.search(q["question"], 50)}
+    monkeypatch.setattr(embed, "load_rr", lambda name, chunks=None: store)
+    monkeypatch.setattr(r, "_rr_scorer", lambda model: (lambda q, cs: [ce(c) for c in cs]))
+    monkeypatch.setattr(r, "DEFAULT_RERANK", rerank)
+    rows, ctx = r.gate_collect()
+    assert ctx["d"] == {"model": "bge-rr-m3", "n": 20, "live": True, "source": "DEFAULT_RERANK"} and ctx["path"]["rerank"] == list(rerank)
+    assert all(x["f"]["ce"] is not None for x in rows["dev"])
+    gf = r.gate_fit(rows, ctx)
+    assert gf["d"]["run"] == "run" and gf["candidates"]["D"]["floors"]["0.90"]["thresholds"].keys() == {"t_ce"}
+    (tmp_path / "Gate_fit.json").write_text(json.dumps({"adopt": {"adopt": True, "candidate": "D", "thresholds": {"t_ce": 0.0}},
+                                                        "path": ctx["path"], "corpus": ctx["corpus"]}), encoding="utf-8")
+    for q, row in zip(qs, rows["dev"]):
+        live = r.retrieve(q["question"], k=1, rerank=rerank)
+        assert live["trace"]["gate_features"] == row["f"]  # s1 / margin on the cross-encoder score, ce = the pool's best
+        assert (live["gate"]["decision"], live["gate"]["reasons"]) == r.decide("D", row["f"], {"t_ce": 0.0})
+        assert r.retrieve(q["question"], k=1)["gate"]["reasons"] == ["OTHER_PATH"]  # the same fit on the path without rerank
+        assert row["f"]["ce"] == max(ce(c) for _, c in fused.search(q["question"], 20))
+    monkeypatch.setattr(r, "DEFAULT_RERANK", None)  # no rerank in force: D is read from Rerank.json's best dev config, offline only
+    (tmp_path / "Rerank.json").write_text(json.dumps({"recommendation": {"best_overall_dev": "bge-rr-m3:rr-20"}}), encoding="utf-8")
+    monkeypatch.setattr(r, "RERANK_RESULTS", tmp_path / "Rerank.json")
+    rows2, ctx2 = r.gate_collect()
+    assert ctx2["d"] == {"model": "bge-rr-m3", "n": 20, "live": False, "source": "Rerank.json recommendation.best_overall_dev"}
+    assert [x["f"]["ce"] for x in rows2["dev"]] == [x["f"]["ce"] for x in rows["dev"]] and not r.gate_fit(rows2, ctx2)["candidates"]["D"]["adopt"]["live"]
+    monkeypatch.setattr(embed, "load_rr", lambda name, chunks=None: {})  # nothing stored: D is "not run", the path itself is fine
+    rows3, ctx3 = r.gate_collect()
+    assert all(x["f"]["ce"] is None for x in rows3["dev"]) and r.gate_fit(rows3, ctx3)["candidates"]["D"] == {"run": "not run: no stored ce_score"}
+
+
+@pytest.mark.skipif(not (HERE / "eval/results/Gate.json").exists(), reason="needs Gate.json (python3 retrieve.py --gate)")
+def test_gate_results_files_are_counts_only_and_agree():
+    import hashlib
+    res = json.loads((HERE / "eval/results/Gate.json").read_text("utf-8"))
+    raw = (HERE / "eval/results/Gate_fit.json").read_bytes()
+    gf = json.loads(raw)
+    assert res["fit_sha256"] == hashlib.sha256(raw).hexdigest() and res["adopted"] == gf["adopt"]["adopt"] and res["selected"] == gf["adopt"]["candidate"]
+    assert '"rows"' not in (HERE / "eval/results/Gate.json").read_text("utf-8")
+    for blk in res["sets"].values():
+        assert set(blk) == {"n", "router_miss", "always_pass", "candidates"}

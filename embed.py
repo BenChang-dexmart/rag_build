@@ -522,6 +522,10 @@ def measure_rerank(name: str) -> dict:
     path does (loads the path's encoder(s), encodes the sample questions, loads the reranker, scores N = 50).
     Also stores the sample's N = 20 scores. Run alone, in a fresh process per model."""
     import statistics
+    mp = RR_OUT / name / "meta.json"
+    have_live = json.loads(mp.read_text("utf-8")).get("live") if mp.exists() else None
+    if have_live:  # the eligibility table is frozen after the first measurement (spec item 0)
+        raise SystemExit(f"{name}: live measurement already in meta.json ({have_live['median_s']}); it is frozen")
     load = os.getloadavg()[0]
     if load > 1.0:
         raise SystemExit(f"load average {load:.2f} > 1.0: a timing started on a busy machine is void; repeat when quiet")
@@ -712,6 +716,8 @@ def main() -> int:
     ap.add_argument("--n", type=int, choices=retrieve.RERANK_N, help="with --rerank-score: candidates per question")
     ap.add_argument("--sets", default="dev", help=f"with --rerank-score: comma-separated, from {', '.join(SETS)}")
     a = ap.parse_args()
+    if a.rerank_measure or a.rerank_score:
+        os.environ["HF_HUB_OFFLINE"] = "1"  # before any hub import (review 2026-10-25)
     if a.rerank_measure:
         measure_rerank(a.rerank_measure)
         return 0
