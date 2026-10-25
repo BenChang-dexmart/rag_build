@@ -40,3 +40,34 @@
 - Result 段引用 `reviews/2026-10-25-Benchmark4-scoring.md`，該檔目前不存在（應為本次審核存檔後產生）。
 
 未檢查：eval/holdout_v3.jsonl 內容與 /home/ben/dexmart-rag-sealed/（依指示未開啟）；GPU rerank 計分本身（`embed.py --rerank-score`）未重跑，只確認其 stored scores 的 mtime 與用途；Gate.json 的 v3 數字（屬 Gate 階段）；Benchmark-4 items 1–4。
+
+## Round 2, 2026-10-25 (verbatim)
+
+結論：通過
+審核範圍：Benchmark-4 item 5，round 2（只複查 round 1 發現與 commit 4bead93 的 Bench4 部分）；/data/Dexmart/rag/retrieve.py:2345-2356（`bench4_by_document`）、:2402、/data/Dexmart/rag/eval/results/Bench4.json、/data/Dexmart/rag/test_rag.py:3162-3175、docs/MILESTONES.md:659 Result 段、docs/PENDING-DECISIONS.md
+
+需求核對（round 1 發現的狀態）
+| # | 需求（引自 MILESTONES.md） | 狀態 | 證據 |
+|---|---|---|---|
+| 1 | 🟡 item 1「Bench4 reports CANopen separately」 | ✅ 已修 | retrieve.py:2345-2356 依「任一 relevant section 在 doc `canopen`」分 canopen / other，經 `benchmark.aggregate`，n < 8 只列不報；Bench4.json 每條 path 新增 `by_document`（canopen n=51、other n=60，合計 111）；`git diff 7c5c7a3 4bead93 -- eval/results/Bench4.json` 僅 80 行新增、0 刪除；Result 段（MILESTONES.md:659）數字與 JSON 相符（CANopen base 0.7507→reranked 0.8529、emb-gemma 0.7948；other 0.7556→0.7631、0.8139），並註明事後補、未改任何選擇 |
+| 2 | 🟢 `gate_fit_commit()` 不檢查 dirty tree | 未改（已列操作員） | PENDING-DECISIONS.md:47；本次計分時 tree 乾淨、Gate.json 另記 fit_sha256；非阻擋 |
+| 3 | 操作員項目（emb-gemma on v3、ambiguous 19 vs 30 / H12、review 檔路徑） | ✅ 已登錄 | PENDING-DECISIONS.md:3, 11, 43, 46；`reviews/2026-10-25-Benchmark4-scoring.md` 已存在 |
+
+發現
+沒發現問題（修正未引入新 🔴）
+
+獨立驗證
+- `python3 -m py_compile retrieve.py` → COMPILE_OK
+- `PYTHONPATH=… python3 -m pytest -q test_rag.py -k bench4` → 5 passed（含新 test_bench4_by_document_splits_canopen_and_lists_small_groups）；round 1 全套 198 passed, 2 skipped（本 commit 只改 bench4 區塊與 Gate stale 檢查一行）
+- 確定性：in-process `retrieve.run_bench4()`（只讀 stored vectors / scores，未寫檔）與 commit 4bead93 的 Bench4.json dict 相等 → True；輸出不含 `ho4-`
+- 不變量：去掉 `by_document` 後，每條 path 的 aggregates 與 7c5c7a3 版本完全相同；頂層欄位（chosen、findings、gate_fit_commit…）相同 → True
+- 測試未涵蓋輸入（真實語料、dev 300 題，base lane）：`bench4_by_document` 分組 canopen 120 + other 137 = 257 = answerable 總數（無漏題、無重複計）；dev 中 relevant 同時含 canopen 與產品文件的題 1 題（歸 canopen 組，與 docstring 定義一致）
+- `bench4_by_document([], dev)` → 兩組皆 "n < 8, not reported"（空組不會 crash）
+- `git status --short` → 乾淨
+
+範圍檢查：無越界（4bead93 的 Bench4 部分只加報表欄位與測試；路徑、預設、holdout 檔未動）
+
+需操作員決定：
+- 無新增；round 1 三項已在 docs/PENDING-DECISIONS.md。附帶一提：by_document 顯示 Rerank 在 v3 的增益幾乎全來自 CANopen 題（+0.102），非 CANopen 題僅 +0.008，而 emb-gemma 在非 CANopen 題較強（0.814 vs 0.763）；這是 PENDING-DECISIONS.md:46 該項的佐證，供合併驗收時參考。
+
+未檢查：Gate 部分的修正（fit hash、holdout_v2 stale 檢查）屬 Gate 審核；eval/holdout_v3.jsonl 內容與 sealed 目錄未開啟；GPU 計分未重跑。
