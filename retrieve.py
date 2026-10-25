@@ -55,7 +55,7 @@ CONFIGS["B2-combined"] = CONFIGS["S7-adopted"] + ("hex", "model")  # B2.4: the f
 CONFIGS["B2-adopted"] = CONFIGS["S7-adopted"] + ("hex", "model")  # B2.4: the rule's verdict in eval/results/B2.json
 DEFAULT = CONFIGS["B2-adopted"]  # S7-adopted (S6 result + S7.1 prefix) + the B2.4 verdict (S9 decision 10)
 ROUTE_SWITCHES = ("product_filter", "model", "bare_model")  # the switches a lane's router depends on (B2.2)
-DEFAULT_RERANK = None  # Rerank.5: (model, mode, N), e.g. ("gte-rr", "rr", 20), when the rule adopts; None = no rerank
+DEFAULT_RERANK = ("gte-rr", "rr", 10)  # Rerank.5 verdict 2026-10-25 (Rerank.json); was None. Rerank.5: (model, mode, N), e.g. ("gte-rr", "rr", 20), when the rule adopts; None = no rerank
 DEFAULT_DENSE = "granite"  # S9.6: bm25+granite fused, adopted by the rule (operator 2026-10-24: rule verdict switches)
 
 

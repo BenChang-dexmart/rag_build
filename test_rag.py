@@ -24,6 +24,14 @@ def _no_gate_fit(tmp_path, monkeypatch):
     monkeypatch.setattr(retrieve, "GATE_FIT", tmp_path / "no_Gate_fit.json")
 
 
+@pytest.fixture
+def fake_rerank(monkeypatch):
+    """DEFAULT_RERANK is on, so a default retrieve() would read the real score store or load the GPU model: use a deterministic stand-in scorer."""
+    import zlib
+    import retrieve
+    monkeypatch.setattr(retrieve, "_rr_scorer", lambda model: (lambda q, cs: [(zlib.crc32(c["chunk_id"].encode()) % 1000) / 100 - 5 for c in cs]))
+
+
 # ------------------------------------------------------------------ cleaning
 def test_cleaning_preserves_technical_values():
     lines = ["15A", "45A", "24VDC", "CANopen", "3009h", "E07", "UVW", "<!-- image -->", "| a | b |", "-", "0x706"]
@@ -1287,7 +1295,7 @@ def test_s7_retrieve_matches_benchmark_path_and_trace_adds_up():
         retrieve.retrieve(q, k=0)
 
 
-def test_s7_cli_output_and_prompt(capsys):
+def test_s7_cli_output_and_prompt(capsys, fake_rerank):
     import cli
     import retrieve
     q = "PJI57 的額定轉矩是多少？"  # a dev question: its vector is stored, so no encoder is needed here
@@ -1429,7 +1437,7 @@ def test_s96_retrieve_default_is_the_benchmarked_fused_lane():
     lane = retrieve.Fused(retrieve.BM25(chunks, analyzer=retrieve.Analyzer(retrieve.DEFAULT)),
                           retrieve.Dense(chunks, retrieve.load_vectors("granite"), prefix=True, switches=retrieve.DEFAULT))
     for dq in benchmark.load_jsonl(benchmark.BENCH)[::17]:  # the answer path ranks exactly like S9's bm25+granite
-        got = retrieve.retrieve(dq["question"])
+        got = retrieve.retrieve(dq["question"], rerank=None)  # the pre-rerank fused lane (DEFAULT_RERANK reorders it; see the Rerank tests)
         assert [h["chunk_id"] for h in got["hits"]] == [c["chunk_id"] for _, c in lane.search(dq["question"])]
         for h in got["hits"]:  # trace: the RRF score is the sum over the lanes that ranked the hit
             assert set(h["lanes"]) == {"bm25", "granite:prefix"} and any(h["lanes"].values())
@@ -1639,6 +1647,7 @@ def test_b3_no_identifier_ranks_and_scores_exactly_as_base():
 
 def test_b3_retrieve_bm25_alone_unchanged_and_trace():
     import retrieve
+    nr = {"rerank": None}  # B3 is the pre-rerank fused lane; the rerank default is covered by the Rerank tests
     assert retrieve.DEFAULT_B3 is None or retrieve.DEFAULT_B3 in retrieve.B3_NAMES
     qs = benchmark.load_jsonl(benchmark.BENCH_V2)
     g = retrieve.b3_groups(qs, retrieve.load_chunks())
@@ -1647,7 +1656,7 @@ def test_b3_retrieve_bm25_alone_unchanged_and_trace():
     q0 = next(q["question"] for q in qs if g[q["id"]] == 2 and retrieve.Exact(retrieve._index(retrieve.DEFAULT, "external")).search(q["question"]) == [])
     for b3 in ("exact", "promote"):
         assert retrieve.retrieve(q1, dense=None, b3=b3) == retrieve.retrieve(q1, dense=None, b3=None)
-    r = retrieve.retrieve(q1, b3="exact")
+    r = retrieve.retrieve(q1, b3="exact", **nr)
     ids = r["trace"]["identifiers"]
     assert ids and r["trace"]["exact"]["identifiers"] == ids and 0 < r["trace"]["exact"]["size"] <= retrieve.RRF_DEPTH
     assert r["trace"]["fusion"]["lanes"] == ["bm25", "granite:prefix", "exact"]
@@ -1655,10 +1664,10 @@ def test_b3_retrieve_bm25_alone_unchanged_and_trace():
         assert set(h["lanes"]) == {"bm25", "granite:prefix", "exact"}
         assert (h["lanes"]["exact"] is not None) == bool(h["identifiers"])
         assert abs(sum(1 / (60 + x) for x in h["lanes"].values() if x) - h["score"]) < 1e-4
-    assert retrieve.retrieve(q3, b3="exact")["trace"]["exact"] == {"identifiers": [], "size": 0}
-    e0 = retrieve.retrieve(q0, b3="exact")["trace"]["exact"]
+    assert retrieve.retrieve(q3, b3="exact", **nr)["trace"]["exact"] == {"identifiers": [], "size": 0}
+    e0 = retrieve.retrieve(q0, b3="exact", **nr)["trace"]["exact"]
     assert e0["identifiers"] and e0["size"] == 0
-    p = retrieve.retrieve(q1, b3="promote")
+    p = retrieve.retrieve(q1, b3="promote", **nr)
     assert "exact" not in p["trace"] and p["trace"]["fusion"]["lanes"] == ["bm25", "granite:prefix"]
     assert any(h["promoted"] for h in p["hits"]) and all(h["promoted"] == bool(h["identifiers"]) for h in p["hits"])
     out = __import__("cli").render(r, True)
@@ -1817,7 +1826,9 @@ def test_b2_every_lane_routes_alike_and_fused_raises_on_mismatch():
 
 
 def test_b2_retrieve_with_model_in_default_is_the_fused_lane_and_trace(monkeypatch):
+    import functools
     import retrieve
+    ret = functools.partial(retrieve.retrieve, rerank=None)  # B2 is the pre-rerank fused lane (no GPU model); the rerank default is covered by the Rerank tests
     sw = retrieve.CONFIGS["S7-adopted"] + ("hex", "model")
     monkeypatch.setattr(retrieve, "DEFAULT", sw)
     chunks = retrieve.load_chunks()
@@ -1827,17 +1838,17 @@ def test_b2_retrieve_with_model_in_default_is_the_fused_lane_and_trace(monkeypat
     q = next(x for x in qs if "pji-57" in x.lower())
     qh = [x for x in qs if retrieve._index(sw, "external").appended(x).get("hex")]
     for x in (q, *qh[:3]):
-        got = retrieve.retrieve(x)
+        got = ret(x)
         assert [h["chunk_id"] for h in got["hits"]] == [c["chunk_id"] for _, c in lane.search(x)]
-    t = next(t for t in map(retrieve.retrieve, qh) if any(h["appended"] for h in t["hits"]))
+    t = next(t for t in map(ret, qh) if any(h["appended"] for h in t["hits"]))
     app = t["trace"]["appended"]["hex"]
     assert app and all(a in t["trace"]["query_tokens"] for a in app)
     assert all(set(h["appended"]) <= set(app) and set(h["appended"]) <= set(h["terms"]) for h in t["hits"])
     assert any(h["appended"] for h in t["hits"])
-    tq = retrieve.retrieve(q)["trace"]
+    tq = ret(q)["trace"]
     assert tq["route"] == {"products": ["pji57"], "filtered": True} and tq["appended"]["model"] == ["#product:pji57"]
-    assert retrieve.retrieve("PJI57 扭力", dense=None)["trace"]["appended"]["model"] == []  # explicit alias: not a variant
-    assert "appended" not in retrieve.retrieve(q, switches=retrieve.CONFIGS["S7-adopted"])["trace"]
+    assert ret("PJI57 扭力", dense=None)["trace"]["appended"]["model"] == []  # explicit alias: not a variant
+    assert "appended" not in ret(q, switches=retrieve.CONFIGS["S7-adopted"])["trace"]
     assert "appended: " in __import__("cli").render(t, True)
 
 
@@ -2493,11 +2504,13 @@ def test_rerank_retrieve_and_cli_show_base_rank_rrf_and_ce_score(monkeypatch):
     import cli
     import retrieve
     q = "PJI57 的額定轉矩是多少？"
-    plain = retrieve.retrieve(q, k=3)
-    assert retrieve.DEFAULT_RERANK is None and "ce_score" not in plain["hits"][0] and "rerank" not in plain["trace"]
+    plain = retrieve.retrieve(q, k=3, rerank=None)  # rerank=None: the base fused lane
+    assert "ce_score" not in plain["hits"][0] and "rerank" not in plain["trace"]
     monkeypatch.setattr(retrieve, "_rr_scorer", lambda model: (lambda query, cs: [float(i) for i in range(len(cs))]))  # last base hit first
+    dflt = retrieve.retrieve(q, k=3)  # Rerank.5: with no argument retrieve() reranks by the adopted DEFAULT_RERANK
+    assert retrieve.DEFAULT_RERANK and dflt["trace"]["rerank"]["n"] == retrieve.DEFAULT_RERANK[2] and "ce_score" in dflt["hits"][0]
     res = retrieve.retrieve(q, k=3, rerank=("bge-rr-m3", "rr", 6))
-    ids = [h["chunk_id"] for h in retrieve.retrieve(q, k=6)["hits"]]
+    ids = [h["chunk_id"] for h in retrieve.retrieve(q, k=6, rerank=None)["hits"]]
     assert [h["chunk_id"] for h in res["hits"]] == ids[::-1][:3]
     h = res["hits"][0]
     assert h["base_rank"] == 6 and h["ce_score"] == 5.0 and h["rrf_score"] > 0 and h["score"] == 5.0
@@ -2771,10 +2784,11 @@ def test_gate_live_unavailable_on_other_path_stale_corpus_and_no_fit():
 def test_gate_path_signature_follows_the_live_arguments():
     import retrieve as r
     base = r.path_signature()
-    assert base["dense"] == [r.DEFAULT_DENSE] and base["b3"] is None and base["rerank"] is None and base["switches"] == list(r.DEFAULT)
+    assert base["dense"] == [r.DEFAULT_DENSE] and base["b3"] is None and base["rerank"] == (list(r.DEFAULT_RERANK) if r.DEFAULT_RERANK else None) and base["switches"] == list(r.DEFAULT)
     assert r.path_signature(dense=None)["dense"] == [] and r.path_signature(audience="internal") != base
     assert r.path_signature(rerank=("gte-rr", "rr", 20))["rerank"] == ["gte-rr", "rr", 20] and r.path_signature(b3="exact") != base
-    assert r.path_signature(switches=r.CONFIGS["S7-adopted"]) != base and r.path_signature(dense=r.DEFAULT_DENSE, rerank=None) == base
+    assert r.path_signature(switches=r.CONFIGS["S7-adopted"]) != base and r.path_signature(dense=r.DEFAULT_DENSE, rerank=r.DEFAULT_RERANK) == base
+    assert (r.path_signature(rerank=None) == base) == (r.DEFAULT_RERANK is None) and r.path_signature(rerank=None)["rerank"] is None
 
 
 def test_gate_fused_records_each_lanes_top_score_and_hits_do_not_change():
@@ -2790,7 +2804,7 @@ def test_gate_fused_records_each_lanes_top_score_and_hits_do_not_change():
     assert toy.search("x") == [] and toy.last_top == [0.0]  # an empty lane has top 0
 
 
-def test_gate_retrieve_hits_unchanged_k_independent_and_escalate_checked_false(tmp_path, monkeypatch):
+def test_gate_retrieve_hits_unchanged_k_independent_and_escalate_checked_false(tmp_path, monkeypatch, fake_rerank):
     import retrieve as r
     q = "PJI57 的額定轉矩是多少？"
     plain = {k: r.retrieve(q, k=k) for k in (1, 3, 6)}
@@ -2926,13 +2940,23 @@ def _tiny_sets(tmp_path, monkeypatch):
 
 
 def test_gate_collect_run_and_offline_live_parity_on_a_few_dev_questions(tmp_path, monkeypatch):
+    import zlib
+    import embed
     import retrieve as r
     qs = _tiny_sets(tmp_path, monkeypatch)
+    # DEFAULT_RERANK is in force: a deterministic stand-in cross-encoder, stored for every pair the path can read (no GPU model, no real store)
+    ce = lambda c: (zlib.crc32(c["chunk_id"].encode()) % 1000) / 100 - 5  # noqa: E731
+    fused = r.path_lane(r.load_chunks(), r.path_dense())
+    store = {r.pair_key(q["question"], r.prefix_text(c, c["text"])): (ce(c), False) for q in qs for _, c in fused.search(q["question"], 50)}
+    monkeypatch.setattr(embed, "load_rr", lambda name, chunks=None: store)
+    monkeypatch.setattr(r, "_rr_scorer", lambda model: (lambda q, cs: [ce(c) for c in cs]))
     rows, ctx = r.gate_collect()
-    assert set(rows) == {"dev", "holdout_v2"} and len(rows["dev"]) == len(qs) and ctx["d"] is None
+    assert set(rows) == {"dev", "holdout_v2"} and len(rows["dev"]) == len(qs)
+    assert ctx["d"] == {"model": r.DEFAULT_RERANK[0], "n": r.DEFAULT_RERANK[2], "live": True, "source": "DEFAULT_RERANK"}
+    assert ctx["path"]["rerank"] == list(r.DEFAULT_RERANK) and all(x["f"]["ce"] is not None for x in rows["dev"])
     assert ctx["path"] == r.path_signature() and ctx["corpus"] == r.corpus_hash(r.load_chunks()) and set(ctx["benchmarks"]) == {"dev", "holdout_v2"}
     assert {x["group"] for x in rows["dev"]} == {"PASS", "CLARIFY", "ABSTAIN", "ESCALATE"}
-    gf, res = r.run_gate()  # real lane, stored vectors, a handful of questions: no model, no heavy job
+    gf, res = r.run_gate()  # real lane, stored vectors, stand-in scores, a handful of questions
     assert gf["corpus"] == ctx["corpus"] and "adopt" in gf and set(res["sets"]) == {"dev", "holdout_v2"}
     p = tmp_path / "Gate_fit.json"
     fit_live = {"adopt": {"adopt": True, "candidate": "C", "thresholds": {"t_lex": 3.0}}, "path": ctx["path"], "corpus": ctx["corpus"]}
@@ -2968,7 +2992,7 @@ def test_gate_d_and_rerank_path_offline_and_live_agree(tmp_path, monkeypatch):
         live = r.retrieve(q["question"], k=1, rerank=rerank)
         assert live["trace"]["gate_features"] == row["f"]  # s1 / margin on the cross-encoder score, ce = the pool's best
         assert (live["gate"]["decision"], live["gate"]["reasons"]) == r.decide("D", row["f"], {"t_ce": 0.0})
-        assert r.retrieve(q["question"], k=1)["gate"]["reasons"] == ["OTHER_PATH"]  # the same fit on the path without rerank
+        assert r.retrieve(q["question"], k=1, rerank=None)["gate"]["reasons"] == ["OTHER_PATH"]  # the same fit on the path without rerank
         assert row["f"]["ce"] == max(ce(c) for _, c in fused.search(q["question"], 20))
     monkeypatch.setattr(r, "DEFAULT_RERANK", None)  # no rerank in force: D is read from Rerank.json's best dev config, offline only
     (tmp_path / "Rerank.json").write_text(json.dumps({"recommendation": {"best_overall_dev": "bge-rr-m3:rr-20"}}), encoding="utf-8")
