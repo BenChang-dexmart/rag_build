@@ -2137,6 +2137,7 @@ def run_gate(refit: bool = False) -> tuple[dict, dict]:
     else:
         gf = json.loads(GATE_FIT.read_text("utf-8"))
         stale = ([k for k in ("corpus", "path") if gf[k] != ctx[k]] + (["dev file"] if gf["benchmarks"]["dev"] != ctx["benchmarks"]["dev"] else [])
+                 + (["holdout_v2 file"] if gf["benchmarks"].get("holdout_v2") != ctx["benchmarks"].get("holdout_v2") else [])
                  + (["D model / N"] if {k: v for k, v in (gf.get("d") or {}).items() if k != "run"} != {k: v for k, v in (ctx.get("d") or {}).items() if k != "run"} else []))
         if stale:
             raise SystemExit(f"Gate_fit.json was fitted on another {', '.join(stale)}: refit explicitly with python3 retrieve.py --gate --refit")
@@ -2341,6 +2342,19 @@ def bench4_summary(res: dict) -> dict:
             "by_category": {c: ({"n": n[c], **pick(a)} if n[c] >= BENCH4_MIN_N else BENCH4_SMALL) for c, a in s["by_category"].items()}}
 
 
+def bench4_by_document(rows: list[dict], qs: list[dict]) -> dict:
+    """Benchmark-4.1: CANopen questions (any relevant section in the canopen document) reported apart from the rest;
+    aggregates only, a group under 8 answerable questions is listed only. Added after the first scoring (review 2026-10-25)."""
+    cano = {q["id"] for q in qs if any(r["doc_id"] == "canopen" for r in q.get("relevant") or [])}
+    pick = lambda a: {k: a[k] for k in BENCH4_METRICS}  # noqa: E731
+    out = {}
+    for g, keep in (("canopen", lambda r: r["id"] in cano), ("other", lambda r: r["id"] not in cano)):
+        rs = [r for r in rows if keep(r)]
+        a = benchmark.aggregate(rs) if rs else None
+        out[g] = BENCH4_SMALL if not a or (a.get("n_answerable_scored") or 0) < BENCH4_MIN_N else pick(a)
+    return out
+
+
 def bench4_vs_base(base_rows: list[dict], rows: list[dict]) -> dict:
     """Benchmark-4.5: chosen - base. Findings: EvidenceHit@6 lower by more than one question (a question's share is 1 / n,
     the same n on both sides), or the paired bootstrap interval (10 000, seed 0) wholly below 0."""
@@ -2385,7 +2399,7 @@ def run_bench4(build=bench4_lane) -> dict:
             out["paths"][name] = entry | {"run": f"not run: missing v3 rerank scores for {spec['rerank'][0]}"}
             continue
         rows[name] = res["rows"]
-        out["paths"][name] = entry | {"run": "run"} | bench4_summary(res)
+        out["paths"][name] = entry | {"run": "run"} | bench4_summary(res) | {"by_document": bench4_by_document(res["rows"], qs)}
     for name, spec in specs.items():
         if spec["role"] in ("base", "record_only") or name not in rows:
             continue

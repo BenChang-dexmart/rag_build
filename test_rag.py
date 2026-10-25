@@ -3157,3 +3157,19 @@ def test_bench4_specs_equal_to_base_no_rerank_pending_and_gate_fit_commit(tmp_pa
     (tmp_path / "Dense2.json").unlink()
     with pytest.raises(SystemExit, match="Dense2.json"):
         r.run_bench4(build=_b4_build)
+
+
+def test_bench4_by_document_splits_canopen_and_lists_small_groups():
+    import retrieve
+    qs = [{"id": f"q{i}", "relevant": [{"doc_id": "canopen" if i < 8 else "pji57"}]} for i in range(10)]
+    rows = [{"id": q["id"], "category": "exact_spec", "evidence_rr": 1.0} for q in qs]
+    seen = []
+    orig = retrieve.benchmark.aggregate
+    retrieve.benchmark.aggregate = lambda rs: (seen.append(sorted(r["id"] for r in rs)) or
+                                               {k: 1.0 for k in retrieve.BENCH4_METRICS} | {"n_answerable_scored": len(rs)})
+    try:
+        out = retrieve.bench4_by_document(rows, qs)
+    finally:
+        retrieve.benchmark.aggregate = orig
+    assert seen[0] == [f"q{i}" for i in range(8)] and seen[1] == ["q8", "q9"]
+    assert out["canopen"]["n_answerable_scored"] == 8 and out["other"] == retrieve.BENCH4_SMALL
