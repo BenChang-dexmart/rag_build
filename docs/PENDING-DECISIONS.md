@@ -37,3 +37,11 @@
 - Only 1 model compared live (bge-rr-m3 skipped by the Spearman rule, see above): accept, or approve a second conversion attempt with a revised check.
 - Item 0 says the eligibility table is written to Rerank.json before any dev scoring; Rerank.json was committed once with all results, so the order cannot be shown from git (meta.json `live` matches it). Accept, or require a separate eligibility snapshot next time.
 - Default retrieve() now needs the iGPU for questions without stored scores (~5 s load + ~2.5 s per question), and several tests depend on the gitignored index/rerank/gte-rr/scores.jsonl (same kind of dependency as other index/ files).
+
+## 2026-10-25 Gate and Benchmark-4 scoring reviews (round 1) operator items
+- Gate adopted (C) although both v3 targets are missed (CLARIFY 8/19, ABSTAIN 14/55). Recommendation: accept as "adopted, targets not met"; the fix is answer checking in 14b / 15.
+- holdout_v3 has ambiguous 19 (plan 30) and unsupported 55 (plan 45): CLARIFY numbers have low power. Check whether H12 ran (Benchmark-4 agent log); recommendation: write a fresh ambiguous batch before the next Gate refit.
+- On the rr-10 path Gate D equals B (same thresholds, same counts): keep D listed for the record, or drop it.
+- Gate grid "off" value is None, not the spec's 0 (rerank logits can be negative); behaviour is as intended, spec text not changed: approve the wording.
+- Dense-2 selection bm25+emb-gemma scores 0.805 on v3 (interval vs base wholly above 0), equal to the reranked path and needs no iGPU; emb-gemma is stronger on non-CANopen questions (0.814 vs 0.763). Decision on whether to revisit Dense-2 (rule said no on dev).
+- Bench4 gate_fit_commit does not check a dirty Gate_fit.json (clean at scoring; Gate.json records fit_sha256).
