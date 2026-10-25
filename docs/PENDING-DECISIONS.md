@@ -32,3 +32,8 @@
 - Operator option: approve a revised check (e.g. Spearman over the 8 relevant scores, or over the 8 margins) and one more conversion attempt: ~3 min + tier 2 dev N = 20 (~70 min).
 - Rerank compared 2 models (gte-rr live, bge-rr-m3 skipped at conversion), not the 3 the goal asked for; jina-rr skipped (transformers 5.20.2, non-commercial).
 - docs/PROJECT_CONTEXT.md §二 still lists reranker under 「目前沒有」: status text to update (operator decides wording).
+
+## 2026-10-25 Rerank review round 1 (rag-reviewer) operator items
+- Only 1 model compared live (bge-rr-m3 skipped by the Spearman rule, see above): accept, or approve a second conversion attempt with a revised check.
+- Item 0 says the eligibility table is written to Rerank.json before any dev scoring; Rerank.json was committed once with all results, so the order cannot be shown from git (meta.json `live` matches it). Accept, or require a separate eligibility snapshot next time.
+- Default retrieve() now needs the iGPU for questions without stored scores (~5 s load + ~2.5 s per question), and several tests depend on the gitignored index/rerank/gte-rr/scores.jsonl (same kind of dependency as other index/ files).
