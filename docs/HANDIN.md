@@ -99,6 +99,8 @@ python3 retrieve.py --dense2 / --rerank / --gate / --bench4   # 重算各階段�
 
 目前最大的限制是硬體：這台筆電只有 6.9 GB 記憶體和 Intel 內顯。分數最高的組合（BM25＋qwen3-4b＋m3-colbert，dev 0.812／holdout_v2 0.767）需要 9.2 GB，只能列為品質參考。下一步的重點是 GPU 主機（一張 24–48 GB 的顯卡就夠，例如 RTX 4090 或 L40S）。下面列的模型都是本地開源模型，正式使用前要逐一確認授權可以商用。
 
+**已確認可用的 GPU 主機（2026-10-25）**：公司的 Isaac Sim 雲端工作站（AWS 東京區，`g6e.2xlarge`：1 張 NVIDIA L40S 48 GB、8 vCPU、64 GB 記憶體），透過 `isaac` 啟動器以遠端桌面使用。限制：同一時間只能一人使用、按小時計費（用完要關機）；把公司文件放上 AWS 是否符合「只用本地」原則，要由操作員決定。下表 GPU 主機的項目都放得進這台機器。
+
 ### 1. 本機還能先做的事（不用新硬體）
 
 - 試 **emb-gemma＋gte-rr 重排**：rerank 的強項是 CANopen（v3 0.853），emb-gemma 的強項是其他文件（v3 0.814），兩者可能互補。這只能用 dev 和 holdout_v2 判斷，因為 v3 已經用過一次。
