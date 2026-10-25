@@ -2,7 +2,7 @@
 
 規格以 `docs/MILESTONES.md` 為準；本頁是給操作員看的白話摘要，每次驗收後更新。階段名稱 2026-10-24 改為「英文名-序號（中文說明）」，舊代號寫在括號內，內文、程式設定名、審核檔名、commit 仍用舊代號。
 
-**進度（2026-10-25 21:30）：📍 Dense-2 完成（不換，granite 留）。Rerank 改在本機內顯（OpenVINO f16）重跑，規則採用 gte-rr:rr-10（dev EvidenceMRR 0.743 → 0.802；holdout_v2 0.698 → 0.755）；bge-rr-m3 轉換檢查未過、跳過。審核：reviews/2026-10-25-Rerank.md（round 1 有條件通過、round 2 通過）。下一步 Benchmark-4 計分前的 Gate。**
+**進度（2026-10-25 22:05）：📍 Dense-2 → Rerank → Benchmark-4 計分 → Gate 全部跑完。Rerank 採用 gte-rr:rr-10（內顯）；holdout_v3 EvidenceMRR 0.753 → 0.804；Gate 採用 C，v3 上 CLARIFY 8/19、ABSTAIN 14/55（目標未達）。驗收報告 docs/ACCEPTANCE-2026-10-26.md、交件包 docs/HANDIN.md。剩：Gate／Benchmark-4 第二輪審核結論補進驗收報告、CLI 示範實跑、操作員驗收。**
 
 ## 已完成的階段
 
