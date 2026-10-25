@@ -2,7 +2,7 @@
 
 規格以 `docs/MILESTONES.md` 為準；本頁是給操作員看的白話摘要，每次驗收後更新。階段名稱 2026-10-24 改為「英文名-序號（中文說明）」，舊代號寫在括號內，內文、程式設定名、審核檔名、commit 仍用舊代號。
 
-**進度（2026-10-25 22:05）：📍 Dense-2 → Rerank → Benchmark-4 計分 → Gate 全部跑完。Rerank 採用 gte-rr:rr-10（內顯）；holdout_v3 EvidenceMRR 0.753 → 0.804；Gate 採用 C，v3 上 CLARIFY 8/19、ABSTAIN 14/55（目標未達）。驗收報告 docs/ACCEPTANCE-2026-10-26.md、交件包 docs/HANDIN.md。剩：Gate／Benchmark-4 第二輪審核結論補進驗收報告、CLI 示範實跑、操作員驗收。**
+**進度（2026-10-25 22:05）：📍 Dense-2 → Rerank → Benchmark-4 計分 → Gate 全部跑完。Rerank 採用 gte-rr:rr-10（內顯）；holdout_v3 EvidenceMRR 0.753 → 0.804；Gate 採用 C，v3 上 CLARIFY 8/19、ABSTAIN 14/55（目標未達）。驗收報告 docs/ACCEPTANCE-2026-10-26.md、交件包 docs/HANDIN.md。審核全部通過；CLI 示範已實跑。剩：操作員驗收（docs/ACCEPTANCE-2026-10-26.md 的待決事項）。**
 
 ## 已完成的階段
 
@@ -59,6 +59,8 @@
 - **ablation**：一次只開一個功能、其他不變，量這個功能到底有沒有用。
 
 ## 接續步驟（下次 session 從這裡開始）
+
+2026-10-25 22:05 狀態：下列 1–7 已完成（Rerank、Gate、Benchmark-4 計分、審核、驗收報告、交件包）。下次只需：讀 docs/ACCEPTANCE-2026-10-26.md，等操作員對待決事項的決定，照決定處理（例如 bge 第二次轉換、emb-gemma 是否重新考慮）。
 
 1. 先讀 rag/CLAUDE.md、docs/PROJECT_CONTEXT.md、docs/MILESTONES.md（Rerank 的 iGPU 段與 Result）、本檔。
 2. 若 reviews/2026-10-25-Rerank.md 結論不是 PASS：照審核意見修好、重跑測試、再審，直到通過。
