@@ -49,7 +49,8 @@ LOCAL = {
                 "max_seq_length": 4096, "need_gb": 2.5, "prompts": None},  # card sets both prompts empty
     # Dense-2.1: prefix representation only; fp32 (S9.2 rule); need_gb is a first guess, the measured peak is in meta
     "emb-gemma": {"id": "unsloth/embeddinggemma-300m", "dtype": "float32", "max_seq_length": 2048, "need_gb": 2.0,
-                  "prompts": None, "reps": ("prefix",)},  # ungated mirror of google/embeddinggemma-300m (gated)
+                  "prompts": None, "reps": ("prefix",),  # ungated mirror of google/embeddinggemma-300m (gated)
+                  "weights": "unverified"},  # Dense-2.1: the official file list is not exposed (gated), so no sha256 comparison
     "arctic-l2": {"id": "Snowflake/snowflake-arctic-embed-l-v2.0", "dtype": "float32", "max_seq_length": 4096,
                   "need_gb": 3.5, "prompts": {"query": "query: ", "document": ""}, "reps": ("prefix",)},
     "e5-large-i": {"id": "intfloat/multilingual-e5-large-instruct", "dtype": "float32", "max_seq_length": 512,
@@ -281,7 +282,7 @@ def run_m3(todo_q: list[str], meta: dict) -> None:
         raise SystemExit("bge-m3 pass does not reproduce the stored dense vectors; check revision / inputs")
     docs = {k: (sp, cv) for k, (sp, cv, _) in docs.items()}
     n = M3["max_seq_length"]
-    meta.update({"corpus": retrieve.corpus_hash(chunks), "model_id": M3["id"], "revision": M3["revision"], "license": "mit", "dtype": "float32",
+    meta.update({"corpus": retrieve.corpus_hash(chunks), "model_id": M3["id"], "revision": M3["revision"], "license": "mit", "dtype": "float32", "colbert_dtype": "float16",
                  "max_seq_length": n, "heads": ["sparse_linear.pt", "colbert_linear.pt"],
                  "truncated": {"prefix": sum(len(tok(retrieve.prefix_text(c, c["text"]))["input_ids"]) > n for c in chunks)}})
     files = {lane: (OUT / lane / "scores.jsonl").open("a", encoding="utf-8", newline="\n") for lane in M3_LANES}
@@ -782,6 +783,8 @@ def main() -> int:
         meta["speed_fp32"] = {"load_s": round(load, 1), "query_median_s": round(statistics.median(times), 3),
                               "n_queries": len(qs), "threads": 8, "backend": "llama.cpp Q4_K_M"}
         print("speed:", meta["speed_fp32"])
+    if "weights" in LOCAL.get(a.model, {}):
+        meta["weights"] = LOCAL[a.model]["weights"]
     meta["children"] = meta.get("children", False) or a.children
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
     print("stored:", len(load_store(path)))

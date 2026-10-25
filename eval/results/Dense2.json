@@ -1162321,6 +1162321,7 @@
  "models": {
   "arctic-l2": {
    "backend": null,
+   "colbert_dtype": null,
    "dense_check_min_cos": null,
    "dim": 1024,
    "dtype": "float32",
@@ -1162348,10 +1162349,12 @@
    },
    "truncated_v2": {
     "query": 0
-   }
+   },
+   "weights": null
   },
   "bge-m3": {
    "backend": null,
+   "colbert_dtype": null,
    "dense_check_min_cos": null,
    "dim": 1024,
    "dtype": "bfloat16",
@@ -1162376,10 +1162379,12 @@
    },
    "truncated_v2": {
     "query": 0
-   }
+   },
+   "weights": null
   },
   "e5-large-i": {
    "backend": null,
+   "colbert_dtype": null,
    "dense_check_min_cos": null,
    "dim": 1024,
    "dtype": "float32",
@@ -1162407,10 +1162412,12 @@
    },
    "truncated_v2": {
     "query": 0
-   }
+   },
+   "weights": null
   },
   "emb-gemma": {
    "backend": null,
+   "colbert_dtype": null,
    "dense_check_min_cos": null,
    "dim": 768,
    "dtype": "float32",
@@ -1162450,10 +1162457,12 @@
    },
    "truncated_v2": {
     "query": 0
-   }
+   },
+   "weights": "unverified"
   },
   "granite": {
    "backend": null,
+   "colbert_dtype": null,
    "dense_check_min_cos": null,
    "dim": 768,
    "dtype": "float32",
@@ -1162481,10 +1162490,12 @@
    },
    "truncated_v2": {
     "query": 0
-   }
+   },
+   "weights": null
   },
   "harrier": {
    "backend": null,
+   "colbert_dtype": null,
    "dense_check_min_cos": null,
    "dim": 1024,
    "dtype": "float32",
@@ -1162512,10 +1162523,12 @@
    },
    "truncated_v2": {
     "query": 0
-   }
+   },
+   "weights": null
   },
   "m3-colbert": {
    "backend": null,
+   "colbert_dtype": "float16",
    "dense_check_min_cos": 0.9995,
    "dim": null,
    "dtype": "float32",
@@ -1162528,10 +1162541,12 @@
    "truncated": {
     "prefix": 0
    },
-   "truncated_v2": null
+   "truncated_v2": null,
+   "weights": null
   },
   "m3-sparse": {
    "backend": null,
+   "colbert_dtype": "float16",
    "dense_check_min_cos": 0.9995,
    "dim": null,
    "dtype": "float32",
@@ -1162544,10 +1162559,12 @@
    "truncated": {
     "prefix": 0
    },
-   "truncated_v2": null
+   "truncated_v2": null,
+   "weights": null
   },
   "qwen3": {
    "backend": null,
+   "colbert_dtype": null,
    "dense_check_min_cos": null,
    "dim": 1024,
    "dtype": "bfloat16",
@@ -1162575,10 +1162592,12 @@
    },
    "truncated_v2": {
     "query": 0
-   }
+   },
+   "weights": null
   },
   "qwen3-4b": {
    "backend": "llama-cpp-python",
+   "colbert_dtype": null,
    "dense_check_min_cos": null,
    "dim": 2560,
    "dtype": "Q4_K_M",
@@ -1162604,7 +1162623,8 @@
    },
    "truncated_v2": {
     "query": 0
-   }
+   },
+   "weights": null
   }
  },
  "pipeline_suspect": [],
@@ -1162757,7 +1162777,14 @@
    "holdout_MRR": 0.7096,
    "lanes": [
     "arctic-l2"
-   ]
+   ],
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bge-m3:prefix": {
    "dev_Contamination@6": 0.0207,
@@ -1162772,7 +1162799,14 @@
    "holdout_MRR": 0.7189,
    "lanes": [
     "bge-m3"
-   ]
+   ],
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+arctic-l2": {
    "dev_Contamination@6": 0.0372,
@@ -1162807,7 +1162841,14 @@
    ],
    "params": 568000000.0,
    "query_s": 0.387,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+arctic-l2+e5-large-i": {
    "dev_Contamination@6": 0.0331,
@@ -1162845,7 +1162886,19 @@
    ],
    "params": 1128000000.0,
    "query_s": 0.959,
-   "reason": "memory 5.9 GB > 4.0"
+   "reason": "memory 5.9 GB > 4.0",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    }
+   }
   },
   "bm25(B2-adopted)+arctic-l2+m3-colbert": {
    "dev_Contamination@6": 0.0331,
@@ -1162883,7 +1162936,17 @@
    ],
    "params": 1136000000.0,
    "query_s": 0.928,
-   "reason": "no live path; memory 5.9 GB > 4.0"
+   "reason": "no live path; memory 5.9 GB > 4.0",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-colbert": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+arctic-l2+m3-sparse": {
    "dev_Contamination@6": 0.0193,
@@ -1162921,7 +1162984,17 @@
    ],
    "params": 1136000000.0,
    "query_s": 0.928,
-   "reason": "no live path; memory 5.9 GB > 4.0"
+   "reason": "no live path; memory 5.9 GB > 4.0",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+arctic-l2+qwen3-4b": {
    "dev_Contamination@6": 0.0358,
@@ -1162958,7 +1163031,18 @@
    ],
    "params": 4588000000.0,
    "query_s": 3.332,
-   "reason": "memory 7.7 GB > 4.0; query 3.33 s > 2.0"
+   "reason": "memory 7.7 GB > 4.0; query 3.33 s > 2.0",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3": {
    "dev_Contamination@6": 0.0331,
@@ -1162993,7 +1163077,14 @@
    ],
    "params": 568000000.0,
    "query_s": 0.541,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3+arctic-l2": {
    "dev_Contamination@6": 0.0331,
@@ -1163031,7 +1163122,19 @@
    ],
    "params": 1136000000.0,
    "query_s": 0.928,
-   "reason": "memory 5.9 GB > 4.0"
+   "reason": "memory 5.9 GB > 4.0",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3+e5-large-i": {
    "dev_Contamination@6": 0.0344,
@@ -1163068,7 +1163171,19 @@
    ],
    "params": 1128000000.0,
    "query_s": 1.113,
-   "reason": "memory 7.4 GB > 4.0"
+   "reason": "memory 7.4 GB > 4.0",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3+emb-gemma": {
    "dev_Contamination@6": 0.0331,
@@ -1163106,7 +1163221,19 @@
    ],
    "params": 876000000.0,
    "query_s": 0.907,
-   "reason": "memory 5.1 GB > 4.0"
+   "reason": "memory 5.1 GB > 4.0",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3+granite": {
    "dev_Contamination@6": 0.0358,
@@ -1163144,7 +1163271,19 @@
    ],
    "params": 880000000.0,
    "query_s": 0.643,
-   "reason": "memory 6.0 GB > 4.0"
+   "reason": "memory 6.0 GB > 4.0",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3+harrier": {
    "dev_Contamination@6": 0.0331,
@@ -1163181,7 +1163320,19 @@
    ],
    "params": 1164000000.0,
    "query_s": 0.991,
-   "reason": "memory 7.6 GB > 4.0"
+   "reason": "memory 7.6 GB > 4.0",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3+m3-colbert": {
    "dev_Contamination@6": 0.0331,
@@ -1163217,7 +1163368,17 @@
    ],
    "params": 568000000.0,
    "query_s": 0.541,
-   "reason": "no live path"
+   "reason": "no live path",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-colbert": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3+m3-sparse": {
    "dev_Contamination@6": 0.0179,
@@ -1163253,7 +1163414,17 @@
    ],
    "params": 568000000.0,
    "query_s": 0.541,
-   "reason": "no live path"
+   "reason": "no live path",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3+m3-sparse+m3-colbert": {
    "dev_Contamination@6": 0.0179,
@@ -1163290,7 +1163461,20 @@
    ],
    "params": 568000000.0,
    "query_s": 0.541,
-   "reason": "no live path"
+   "reason": "no live path",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-colbert": {
+     "prefix": 0
+    },
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bge-m3+qwen3-4b": {
    "dev_Contamination@6": 0.0372,
@@ -1163328,7 +1163512,18 @@
    ],
    "params": 4588000000.0,
    "query_s": 3.486,
-   "reason": "memory 9.2 GB > 4.0; query 3.49 s > 2.0"
+   "reason": "memory 9.2 GB > 4.0; query 3.49 s > 2.0",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "bm25(B2-adopted)+bm25(B2-adopted)+granite": {
    "dev_Contamination@6": 0.0358,
@@ -1163364,7 +1163559,14 @@
    ],
    "params": 312000000.0,
    "query_s": 0.102,
-   "reason": "control"
+   "reason": "control",
+   "truncated": {
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+e5-large-i": {
    "dev_Contamination@6": 0.0358,
@@ -1163399,7 +1163601,14 @@
    ],
    "params": 560000000.0,
    "query_s": 0.572,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    }
+   }
   },
   "bm25(B2-adopted)+e5-large-i+m3-colbert": {
    "dev_Contamination@6": 0.0344,
@@ -1163436,7 +1163645,17 @@
    ],
    "params": 1128000000.0,
    "query_s": 1.113,
-   "reason": "no live path; memory 7.4 GB > 4.0"
+   "reason": "no live path; memory 7.4 GB > 4.0",
+   "truncated": {
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    },
+    "m3-colbert": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+e5-large-i+m3-sparse": {
    "dev_Contamination@6": 0.0193,
@@ -1163473,7 +1163692,17 @@
    ],
    "params": 1128000000.0,
    "query_s": 1.113,
-   "reason": "no live path; memory 7.4 GB > 4.0"
+   "reason": "no live path; memory 7.4 GB > 4.0",
+   "truncated": {
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    },
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+e5-large-i+qwen3-4b": {
    "dev_Contamination@6": 0.0386,
@@ -1163511,7 +1163740,18 @@
    ],
    "params": 4580000000.0,
    "query_s": 3.517,
-   "reason": "memory 9.2 GB > 4.0; query 3.52 s > 2.0"
+   "reason": "memory 9.2 GB > 4.0; query 3.52 s > 2.0",
+   "truncated": {
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    },
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "bm25(B2-adopted)+emb-gemma": {
    "dev_Contamination@6": 0.0331,
@@ -1163546,7 +1163786,14 @@
    ],
    "params": 308000000.0,
    "query_s": 0.366,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+emb-gemma+arctic-l2": {
    "dev_Contamination@6": 0.0317,
@@ -1163584,7 +1163831,19 @@
    ],
    "params": 876000000.0,
    "query_s": 0.753,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+emb-gemma+e5-large-i": {
    "dev_Contamination@6": 0.0303,
@@ -1163622,7 +1163881,19 @@
    ],
    "params": 868000000.0,
    "query_s": 0.938,
-   "reason": "memory 5.1 GB > 4.0"
+   "reason": "memory 5.1 GB > 4.0",
+   "truncated": {
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    },
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+emb-gemma+m3-colbert": {
    "dev_Contamination@6": 0.0331,
@@ -1163660,7 +1163931,17 @@
    ],
    "params": 876000000.0,
    "query_s": 0.907,
-   "reason": "no live path; memory 5.1 GB > 4.0"
+   "reason": "no live path; memory 5.1 GB > 4.0",
+   "truncated": {
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-colbert": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+emb-gemma+m3-sparse": {
    "dev_Contamination@6": 0.0193,
@@ -1163698,7 +1163979,17 @@
    ],
    "params": 876000000.0,
    "query_s": 0.907,
-   "reason": "no live path; memory 5.1 GB > 4.0"
+   "reason": "no live path; memory 5.1 GB > 4.0",
+   "truncated": {
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+emb-gemma+qwen3-4b": {
    "dev_Contamination@6": 0.0331,
@@ -1163736,7 +1164027,18 @@
    ],
    "params": 4328000000.0,
    "query_s": 3.311,
-   "reason": "memory 6.9 GB > 4.0; query 3.31 s > 2.0"
+   "reason": "memory 6.9 GB > 4.0; query 3.31 s > 2.0",
+   "truncated": {
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "bm25(B2-adopted)+granite": {
    "dev_Contamination@6": 0.0358,
@@ -1163763,7 +1164065,14 @@
    ],
    "params": 312000000.0,
    "query_s": 0.102,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+granite+arctic-l2": {
    "dev_Contamination@6": 0.0344,
@@ -1163800,7 +1164109,19 @@
    ],
    "params": 880000000.0,
    "query_s": 0.489,
-   "reason": "memory 4.5 GB > 4.0"
+   "reason": "memory 4.5 GB > 4.0",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+granite+e5-large-i": {
    "dev_Contamination@6": 0.0358,
@@ -1163838,7 +1164159,19 @@
    ],
    "params": 872000000.0,
    "query_s": 0.674,
-   "reason": "memory 6.0 GB > 4.0"
+   "reason": "memory 6.0 GB > 4.0",
+   "truncated": {
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    },
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+granite+emb-gemma": {
    "dev_Contamination@6": 0.0331,
@@ -1163876,7 +1164209,19 @@
    ],
    "params": 620000000.0,
    "query_s": 0.468,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+granite+granite": {
    "dev_Contamination@6": 0.0331,
@@ -1163912,7 +1164257,14 @@
    ],
    "params": 312000000.0,
    "query_s": 0.102,
-   "reason": "control"
+   "reason": "control",
+   "truncated": {
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+granite+m3-colbert": {
    "dev_Contamination@6": 0.0358,
@@ -1163950,7 +1164302,17 @@
    ],
    "params": 880000000.0,
    "query_s": 0.643,
-   "reason": "no live path; memory 6.0 GB > 4.0"
+   "reason": "no live path; memory 6.0 GB > 4.0",
+   "truncated": {
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-colbert": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+granite+m3-sparse": {
    "dev_Contamination@6": 0.0193,
@@ -1163988,7 +1164350,17 @@
    ],
    "params": 880000000.0,
    "query_s": 0.643,
-   "reason": "no live path; memory 6.0 GB > 4.0"
+   "reason": "no live path; memory 6.0 GB > 4.0",
+   "truncated": {
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+granite+qwen3-4b": {
    "dev_Contamination@6": 0.0372,
@@ -1164025,7 +1164397,18 @@
    ],
    "params": 4332000000.0,
    "query_s": 3.047,
-   "reason": "memory 7.8 GB > 4.0; query 3.05 s > 2.0"
+   "reason": "memory 7.8 GB > 4.0; query 3.05 s > 2.0",
+   "truncated": {
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "bm25(B2-adopted)+harrier": {
    "dev_Contamination@6": 0.0358,
@@ -1164060,7 +1164443,14 @@
    ],
    "params": 596000000.0,
    "query_s": 0.45,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+harrier+arctic-l2": {
    "dev_Contamination@6": 0.0344,
@@ -1164098,7 +1164488,19 @@
    ],
    "params": 1164000000.0,
    "query_s": 0.837,
-   "reason": "memory 6.1 GB > 4.0"
+   "reason": "memory 6.1 GB > 4.0",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+harrier+e5-large-i": {
    "dev_Contamination@6": 0.0358,
@@ -1164135,7 +1164537,19 @@
    ],
    "params": 1156000000.0,
    "query_s": 1.022,
-   "reason": "memory 7.6 GB > 4.0"
+   "reason": "memory 7.6 GB > 4.0",
+   "truncated": {
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    },
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+harrier+emb-gemma": {
    "dev_Contamination@6": 0.0344,
@@ -1164173,7 +1164587,19 @@
    ],
    "params": 904000000.0,
    "query_s": 0.816,
-   "reason": "memory 5.3 GB > 4.0"
+   "reason": "memory 5.3 GB > 4.0",
+   "truncated": {
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+harrier+granite": {
    "dev_Contamination@6": 0.0358,
@@ -1164211,7 +1164637,19 @@
    ],
    "params": 908000000.0,
    "query_s": 0.552,
-   "reason": "memory 6.2 GB > 4.0"
+   "reason": "memory 6.2 GB > 4.0",
+   "truncated": {
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+harrier+m3-colbert": {
    "dev_Contamination@6": 0.0358,
@@ -1164248,7 +1164686,17 @@
    ],
    "params": 1164000000.0,
    "query_s": 0.991,
-   "reason": "no live path; memory 7.6 GB > 4.0"
+   "reason": "no live path; memory 7.6 GB > 4.0",
+   "truncated": {
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-colbert": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+harrier+m3-sparse": {
    "dev_Contamination@6": 0.0179,
@@ -1164285,7 +1164733,17 @@
    ],
    "params": 1164000000.0,
    "query_s": 0.991,
-   "reason": "no live path; memory 7.6 GB > 4.0"
+   "reason": "no live path; memory 7.6 GB > 4.0",
+   "truncated": {
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+harrier+qwen3-4b": {
    "dev_Contamination@6": 0.0358,
@@ -1164323,7 +1164781,18 @@
    ],
    "params": 4616000000.0,
    "query_s": 3.395,
-   "reason": "memory 9.4 GB > 4.0; query 3.40 s > 2.0"
+   "reason": "memory 9.4 GB > 4.0; query 3.40 s > 2.0",
+   "truncated": {
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "bm25(B2-adopted)+m3-colbert": {
    "dev_Contamination@6": 0.0344,
@@ -1164358,7 +1164827,12 @@
    ],
    "params": 568000000.0,
    "query_s": 0.541,
-   "reason": "no live path"
+   "reason": "no live path",
+   "truncated": {
+    "m3-colbert": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+m3-sparse": {
    "dev_Contamination@6": 0.0193,
@@ -1164393,7 +1164867,12 @@
    ],
    "params": 568000000.0,
    "query_s": 0.541,
-   "reason": "no live path"
+   "reason": "no live path",
+   "truncated": {
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+m3-sparse+m3-colbert": {
    "dev_Contamination@6": 0.0179,
@@ -1164429,7 +1164908,15 @@
    ],
    "params": 568000000.0,
    "query_s": 0.541,
-   "reason": "no live path"
+   "reason": "no live path",
+   "truncated": {
+    "m3-colbert": {
+     "prefix": 0
+    },
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3": {
    "dev_Contamination@6": 0.0372,
@@ -1164464,7 +1164951,14 @@
    ],
    "params": 596000000.0,
    "query_s": 1.428,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3+arctic-l2": {
    "dev_Contamination@6": 0.0344,
@@ -1164501,7 +1164995,19 @@
    ],
    "params": 1164000000.0,
    "query_s": 1.815,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "arctic-l2": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3+bge-m3": {
    "dev_Contamination@6": 0.0317,
@@ -1164539,7 +1165045,19 @@
    ],
    "params": 1164000000.0,
    "query_s": 1.969,
-   "reason": "memory 5.3 GB > 4.0"
+   "reason": "memory 5.3 GB > 4.0",
+   "truncated": {
+    "bge-m3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3+e5-large-i": {
    "dev_Contamination@6": 0.0358,
@@ -1164577,7 +1165095,19 @@
    ],
    "params": 1156000000.0,
    "query_s": 2.0,
-   "reason": "memory 5.3 GB > 4.0"
+   "reason": "memory 5.3 GB > 4.0",
+   "truncated": {
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    },
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3+emb-gemma": {
    "dev_Contamination@6": 0.0317,
@@ -1164615,7 +1165145,19 @@
    ],
    "params": 904000000.0,
    "query_s": 1.794,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3+granite": {
    "dev_Contamination@6": 0.0331,
@@ -1164652,7 +1165194,19 @@
    ],
    "params": 908000000.0,
    "query_s": 1.53,
-   "reason": ""
+   "reason": "",
+   "truncated": {
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3+harrier": {
    "dev_Contamination@6": 0.0344,
@@ -1164690,7 +1165244,19 @@
    ],
    "params": 1192000000.0,
    "query_s": 1.878,
-   "reason": "memory 5.5 GB > 4.0"
+   "reason": "memory 5.5 GB > 4.0",
+   "truncated": {
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3+m3-colbert": {
    "dev_Contamination@6": 0.0317,
@@ -1164728,7 +1165294,17 @@
    ],
    "params": 1164000000.0,
    "query_s": 1.969,
-   "reason": "no live path; memory 5.3 GB > 4.0"
+   "reason": "no live path; memory 5.3 GB > 4.0",
+   "truncated": {
+    "m3-colbert": {
+     "prefix": 0
+    },
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3+m3-sparse": {
    "dev_Contamination@6": 0.022,
@@ -1164766,7 +1165342,17 @@
    ],
    "params": 1164000000.0,
    "query_s": 1.969,
-   "reason": "no live path; memory 5.3 GB > 4.0"
+   "reason": "no live path; memory 5.3 GB > 4.0",
+   "truncated": {
+    "m3-sparse": {
+     "prefix": 0
+    },
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3+qwen3-4b": {
    "dev_Contamination@6": 0.0358,
@@ -1164803,7 +1165389,18 @@
    ],
    "params": 4616000000.0,
    "query_s": 4.373,
-   "reason": "memory 7.1 GB > 4.0; query 4.37 s > 2.0"
+   "reason": "memory 7.1 GB > 4.0; query 4.37 s > 2.0",
+   "truncated": {
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    },
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3-4b": {
    "dev_Contamination@6": 0.0399,
@@ -1164838,7 +1165435,13 @@
    ],
    "params": 4020000000.0,
    "query_s": 2.945,
-   "reason": "memory 5.5 GB > 4.0; query 2.94 s > 2.0"
+   "reason": "memory 5.5 GB > 4.0; query 2.94 s > 2.0",
+   "truncated": {
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3-4b+m3-colbert": {
    "dev_Contamination@6": 0.0372,
@@ -1164876,7 +1165479,16 @@
    ],
    "params": 4588000000.0,
    "query_s": 3.486,
-   "reason": "no live path; memory 9.2 GB > 4.0; query 3.49 s > 2.0"
+   "reason": "no live path; memory 9.2 GB > 4.0; query 3.49 s > 2.0",
+   "truncated": {
+    "m3-colbert": {
+     "prefix": 0
+    },
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "bm25(B2-adopted)+qwen3-4b+m3-sparse": {
    "dev_Contamination@6": 0.0234,
@@ -1164914,7 +1165526,16 @@
    ],
    "params": 4588000000.0,
    "query_s": 3.486,
-   "reason": "no live path; memory 9.2 GB > 4.0; query 3.49 s > 2.0"
+   "reason": "no live path; memory 9.2 GB > 4.0; query 3.49 s > 2.0",
+   "truncated": {
+    "m3-sparse": {
+     "prefix": 0
+    },
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "e5-large-i:prefix": {
    "dev_Contamination@6": 0.0179,
@@ -1164929,7 +1165550,14 @@
    "holdout_MRR": 0.6205,
    "lanes": [
     "e5-large-i"
-   ]
+   ],
+   "truncated": {
+    "e5-large-i": {
+     "prefix": 81,
+     "query": 0,
+     "text": 72
+    }
+   }
   },
   "emb-gemma:prefix": {
    "dev_Contamination@6": 0.0083,
@@ -1164944,7 +1165572,14 @@
    "holdout_MRR": 0.7062,
    "lanes": [
     "emb-gemma"
-   ]
+   ],
+   "truncated": {
+    "emb-gemma": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "granite:prefix": {
    "dev_Contamination@6": 0.0289,
@@ -1164959,7 +1165594,14 @@
    "holdout_MRR": 0.6793,
    "lanes": [
     "granite"
-   ]
+   ],
+   "truncated": {
+    "granite": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "harrier:prefix": {
    "dev_Contamination@6": 0.0262,
@@ -1164974,7 +1165616,14 @@
    "holdout_MRR": 0.6906,
    "lanes": [
     "harrier"
-   ]
+   ],
+   "truncated": {
+    "harrier": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   },
   "m3-colbert:prefix": {
    "dev_Contamination@6": 0.0248,
@@ -1164989,7 +1165638,12 @@
    "holdout_MRR": 0.7641,
    "lanes": [
     "m3-colbert"
-   ]
+   ],
+   "truncated": {
+    "m3-colbert": {
+     "prefix": 0
+    }
+   }
   },
   "m3-sparse:prefix": {
    "dev_Contamination@6": 0.0165,
@@ -1165004,7 +1165658,12 @@
    "holdout_MRR": 0.6667,
    "lanes": [
     "m3-sparse"
-   ]
+   ],
+   "truncated": {
+    "m3-sparse": {
+     "prefix": 0
+    }
+   }
   },
   "qwen3-4b:prefix": {
    "dev_Contamination@6": 0.0289,
@@ -1165019,7 +1165678,13 @@
    "holdout_MRR": 0.7074,
    "lanes": [
     "qwen3-4b"
-   ]
+   ],
+   "truncated": {
+    "qwen3-4b": {
+     "prefix": 0,
+     "query": 0
+    }
+   }
   },
   "qwen3:prefix": {
    "dev_Contamination@6": 0.0234,
@@ -1165034,7 +1165699,14 @@
    "holdout_MRR": 0.7241,
    "lanes": [
     "qwen3"
-   ]
+   ],
+   "truncated": {
+    "qwen3": {
+     "prefix": 0,
+     "query": 0,
+     "text": 0
+    }
+   }
   }
  },
  "truncation_split_dev": {

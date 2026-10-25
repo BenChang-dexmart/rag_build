@@ -2041,6 +2041,41 @@ def test_dense2_paired_interval():
     assert lo == hi == 0.5
 
 
+def test_dense2_scored_lane_drops_zero_and_negative_scores():
+    import retrieve
+    ch = [_meta_chunk("a", 0, "a"), _meta_chunk("b", 0, "b"), _meta_chunk("c", 0, "c")]
+    lane = retrieve.Scored(ch, _scores(ch, {"q": [0.0, -1.0, 0.5]}), ())
+    assert [(s, c["doc_id"]) for s, c in lane.search("q")] == [(0.5, "c")]
+
+
+def test_dense2_stale_scores_refused(tmp_path, monkeypatch):
+    import retrieve
+    ch = [_meta_chunk("a", 0, "a"), _meta_chunk("b", 0, "b")]
+    (tmp_path / "m3-sparse").mkdir()
+    (tmp_path / "m3-sparse" / "meta.json").write_text(json.dumps({"corpus": retrieve.corpus_hash(ch[:1])}), "utf-8")
+    (tmp_path / "m3-sparse" / "scores.jsonl").write_text("", "utf-8")
+    monkeypatch.setattr(retrieve, "EMBEDDINGS", tmp_path)
+    with pytest.raises(SystemExit, match="another chunk set"):
+        retrieve.load_scores("m3-sparse", ch)
+    assert retrieve.load_scores("m3-sparse", ch[:1]) == {}
+
+
+def test_dense2_results_sealed_and_earlier_results_unchanged():
+    import hashlib
+    d = Path(__file__).parent / "eval" / "results"
+    res = json.loads((d / "Dense2.json").read_text("utf-8"))
+    assert res["sets"] == {"dev": 300, "holdout": 298}  # v2 only, never holdout_v3
+    assert all(set(c["holdout"]) <= {"overall", "by_category"} for c in res["configs"].values())
+    assert res["models"]["emb-gemma"]["weights"] == "unverified"
+    assert all("truncated" in row for row in res["table"].values())
+    want = {"S8.json": "25fdd79105a520aa3b2920596ed5ff073e3e50bb79c02edf8209839231e26a6d",
+            "S9.json": "783f4de753c064b8b66f149421391603a1aacd452c308abc99fcde36511c956a",
+            "BV2.json": "1ec5e9281483f0696e853da9448f3cb7b7e24563ea42294c49d6a4e4c312ae6a",
+            "B3.json": "d7f372d7085c040b4a2fff5cffeee5e6dc902b7f9b10e365974a8dd88aab5f6c",
+            "B2.json": "ed41816d8de5143b3de6791b08f51548a97fdaeff32a24fef898f952e37f7650"}
+    assert {f: hashlib.sha256((d / f).read_bytes()).hexdigest() for f in want} == want
+
+
 # --- Rerank: local cross-encoder over the fused candidates ---
 class _RrBase:
     """A toy fused lane: chunks a, b, c, ... in base order, base scores 1/(60+rank)."""

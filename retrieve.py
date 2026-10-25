@@ -1332,7 +1332,7 @@ def run_dense2() -> dict:
         meta[m] = json.loads((EMBEDDINGS / m / "meta.json").read_text("utf-8"))
         res["models"][m] = {k: meta[m].get(k) for k in ("model_id", "revision", "license", "dtype", "dim",
                                                          "max_seq_length", "truncated", "truncated_v2", "live",
-                                                         "dense_check_min_cos", "prompt_names", "backend")}
+                                                         "dense_check_min_cos", "prompt_names", "backend", "weights", "colbert_dtype")}
         lane[m] = Cached(Scored(chunks, load_scores(m, chunks), sw) if m in LANE_MODEL else
                          Dense(chunks, load_vectors(m), prefix=True, switches=sw))
     inf = {"need_gb": float("inf"), "query_median_s": float("inf")}  # Dense-2.0: no measurement, not eligible
@@ -1377,6 +1377,7 @@ def run_dense2() -> dict:
         row = {f"{s}_{k}": o[s][k] for s in sets for k in ("EvidenceMRR", "MRR", "EvidenceHit@1", "EvidenceHit@6",
                                                            "Contamination@6")}
         row["lanes"] = list(combos[c])
+        row["truncated"] = {m: res["models"][m].get("truncated") for m in combos[c] if m in res["models"]}
         if c in lv:
             row |= {k: lv[c][k] for k in ("models", "params", "gb", "query_s", "eligible", "reason")}
             row["licence"] = sorted({str(meta[m].get("license")) for m in lv[c]["models"]})
