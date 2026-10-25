@@ -2176,6 +2176,16 @@ def test_rerank_eligibility_tiers_and_none_category_guard():
     assert [retrieve.rr_tier(el[m]) for m in retrieve.RR_MODELS] == [2, 1, 3]
 
 
+def test_rerank_eligibility_early_stop_says_over_the_limit_at_a_smaller_n():
+    import retrieve
+    live = {"need_gb": 2.4, "median_s": {"10": 6.0}, "stopped_after_n": 10}
+    el = retrieve.rr_eligibility({"bge-rr-m3": {"license": "apache-2.0", "live": live}})["bge-rr-m3"]
+    assert "6.0 s > 5.0" in el["10"]["reason"]
+    assert all(el[n]["reason"] == "not measured: over the limit at a smaller N" and not el[n]["eligible"] for n in ("20", "50"))
+    plain = retrieve.rr_eligibility({"bge-rr-m3": {"license": "apache-2.0", "live": {**live, "stopped_after_n": None}}})["bge-rr-m3"]
+    assert plain["20"]["reason"] == "not measured"  # not stopped: it was simply not measured
+
+
 def _grow(cat, vals, ans=True):
     return [{"id": f"{cat}{i}", "category": cat, **({"evidence_rr": v} if ans else {})} for i, v in enumerate(vals)]
 
@@ -2211,6 +2221,47 @@ def test_rerank_select_base_first_cost_order_and_best_by_name():
     assert sorted(t, key=lambda c: retrieve.rr_cost(t, c)) == ["j:rr-10", "n:rr-10", "k:rr-10", "m:rrf-10", "m:rr-20"]
 
 
+def _fake_ir(root, name, openvino="9.9.9"):
+    """An ov/ directory with a recorded sha256 (not a real IR): enough for every check before the GPU is touched."""
+    import hashlib
+    d = root / name / "ov"
+    d.mkdir(parents=True)
+    (d / "model.xml").write_text("<net/>")
+    (d / "model.bin").write_bytes(b"\0\1\2")
+    sha = lambda f: hashlib.sha256((d / f).read_bytes()).hexdigest()  # noqa: E731
+    (d / "ir_sha256.json").write_text(json.dumps({"openvino": openvino, "model.xml": sha("model.xml"), "model.bin": sha("model.bin")}))
+    m = root / name / "meta.json"
+    meta = json.loads(m.read_text()) if m.exists() else {}
+    m.write_text(json.dumps(meta | {"conversion_check": {"ok": True}}))
+    return d
+
+
+def test_rerank_reranker_refuses_ir_without_passed_conversion_check(tmp_path, monkeypatch):
+    import embed
+    monkeypatch.setattr(embed, "RR_OUT", tmp_path)
+    _fake_ir(tmp_path, "bge-rr-m3")
+    m = tmp_path / "bge-rr-m3" / "meta.json"
+    for cc in ({"ok": False, "error": "attempt started, not finished"}, None):
+        meta = json.loads(m.read_text())
+        meta.pop("conversion_check")
+        m.write_text(json.dumps(meta | ({"conversion_check": cc} if cc else {})))
+        with pytest.raises(SystemExit, match="conversion_check"):
+            embed.reranker("bge-rr-m3")
+
+
+class _FakeTok:
+    """Whitespace tokenizer with the calls rr_encode makes (no transformers needed)."""
+    def __call__(self, a, b=None, truncation=None, max_length=None, padding=None, return_tensors=None):
+        import numpy as np
+        ids = [[1 + len(x.split())] * len(x.split()) for x in a] if b is None else \
+              [[0] * (len(x.split()) + len(y.split())) for x, y in zip(a, b)]
+        if return_tensors is None:
+            return {"input_ids": ids}
+        w = max(map(len, ids))
+        return {"input_ids": np.array([r + [9] * (w - len(r)) for r in ids]),
+                "attention_mask": np.array([[1] * len(r) + [0] * (w - len(r)) for r in ids])}
+
+
 @pytest.mark.skipif(importlib.util.find_spec("psutil") is None, reason="needs psutil (.venv)")
 def test_rerank_live_memory_gate_refuses_below_need_gb(tmp_path, monkeypatch):
     import types
@@ -2218,12 +2269,14 @@ def test_rerank_live_memory_gate_refuses_below_need_gb(tmp_path, monkeypatch):
     import psutil
     import retrieve
     monkeypatch.setattr(embed, "RR_OUT", tmp_path)
-    embed.rr_save("bge-rr-m3", {"live": {"need_gb": 3.0}})
+    monkeypatch.setitem(sys.modules, "openvino", None)  # the gate comes before openvino is imported
+    _fake_ir(tmp_path, "bge-rr-m3")
+    embed.rr_save("bge-rr-m3", {"live": {"need_gb": 3.0}, "conversion_check": {"ok": True}})
     monkeypatch.setattr(psutil, "virtual_memory", lambda: types.SimpleNamespace(available=1 * 1024 ** 3))
     monkeypatch.setattr(psutil.Process, "memory_info", lambda self: types.SimpleNamespace(rss=0))
     retrieve._rr_model.cache_clear()
     with pytest.raises(SystemExit, match=r"refusing to load BAAI/bge-reranker-v2-m3: 1\.0 GB available, needs 3\.0 GB"):
-        embed.reranker("bge-rr-m3")  # refused before torch is imported or any weights load
+        embed.reranker("bge-rr-m3")
     c = retrieve.load_chunks()[0]
     monkeypatch.setattr(retrieve, "load_chunks", lambda *a: [c])
     retrieve._rr_scorer.cache_clear()
@@ -2232,8 +2285,123 @@ def test_rerank_live_memory_gate_refuses_below_need_gb(tmp_path, monkeypatch):
     retrieve._rr_scorer.cache_clear()
 
 
+def test_rerank_ir_missing_or_changed_is_refused_and_ov_is_write_once(tmp_path, monkeypatch):
+    import embed
+    monkeypatch.setattr(embed, "RR_OUT", tmp_path)
+    monkeypatch.setitem(sys.modules, "openvino", None)
+    with pytest.raises(SystemExit, match="run embed.py --rerank-convert bge-rr-m3 first"):
+        embed.reranker("bge-rr-m3")
+    d = _fake_ir(tmp_path, "bge-rr-m3")
+    with pytest.raises(SystemExit, match="write-once"):
+        embed.convert_reranker("bge-rr-m3")
+    (d / "model.bin").write_bytes(b"\0\1\3")  # changed after the recording
+    with pytest.raises(SystemExit, match="does not match ir_sha256.json"):
+        embed.reranker("bge-rr-m3")
+    (d / "ir_sha256.json").unlink()
+    with pytest.raises(SystemExit, match="does not match ir_sha256.json"):
+        embed.reranker("bge-rr-m3")
+
+
+def test_rerank_stored_scores_work_without_openvino(tmp_path, monkeypatch):
+    import embed
+    import retrieve
+    monkeypatch.setattr(embed, "RR_OUT", tmp_path)
+    monkeypatch.setitem(sys.modules, "openvino", None)  # `import openvino` now raises ImportError
+    _fake_ir(tmp_path, "bge-rr-m3")
+    c = _meta_chunk("pji57", 0, "torque spec", "pji57")
+    monkeypatch.setattr(retrieve, "load_chunks", lambda *a: [c])
+    embed.rr_save("bge-rr-m3", embed.rr_meta("bge-rr-m3", [c], stamp=True))
+    embed.rr_append("bge-rr-m3", [(retrieve.pair_key("q", retrieve.prefix_text(c, c["text"])), 2.5, False)])
+    retrieve._rr_scorer.cache_clear()
+    try:
+        assert retrieve._rr_scorer("bge-rr-m3")("q", [c]) == [2.5]
+    finally:
+        retrieve._rr_scorer.cache_clear()
+    assert embed.rr_summary("bge-rr-m3", [c])["n_pairs"] == 1
+
+
+def test_rerank_stamped_meta_has_the_openvino_keys_and_no_threads_or_dtype(tmp_path, monkeypatch):
+    import embed
+    monkeypatch.setattr(embed, "RR_OUT", tmp_path)
+    before = embed.rr_settings("bge-rr-m3")
+    d = _fake_ir(tmp_path, "bge-rr-m3")
+    embed.rr_save("bge-rr-m3", {"device_name": "Intel(R) UHD Graphics", "device_architecture": "GPU: vendor=0x8086"})
+    meta = embed.rr_meta("bge-rr-m3", stamp=True)
+    assert "threads" not in meta and "dtype" not in meta
+    assert (meta["backend"], meta["device"], meta["precision"], meta["batch"], meta["padding"]) == \
+        ("openvino-9.9.9", "GPU", "f16", embed.RR_BATCH, "longest-in-batch")
+    assert set(meta["ir_sha256"]) == {"model.xml", "model.bin"} and meta["device_name"].startswith("Intel")  # known device is kept
+    assert embed.rr_settings("bge-rr-m3") != before  # the IR sha is part of the settings
+    embed.rr_save("bge-rr-m3", meta)
+    assert embed.rr_meta("bge-rr-m3")["settings"] == embed.rr_settings("bge-rr-m3")
+    ir = json.loads((d / "ir_sha256.json").read_text())
+    (d / "ir_sha256.json").write_text(json.dumps({**ir, "model.bin": "0" * 64}))
+    with pytest.raises(SystemExit, match="other settings"):  # a reconversion changes the settings: the old store is refused
+        embed.rr_meta("bge-rr-m3")
+
+
+def test_rerank_store_made_under_the_old_cpu_settings_is_refused(tmp_path, monkeypatch):
+    import hashlib
+    import embed
+    monkeypatch.setattr(embed, "RR_OUT", tmp_path)
+    _fake_ir(tmp_path, "bge-rr-m3")
+    cfg = embed.RERANK["bge-rr-m3"]
+    old = {"revision": cfg["revision"], "code_revision": None, "max_length": 512, "truncation": "only_second", "dtype": "float32",
+           "representation": "prefix", "activation": "identity", "shim": None}
+    embed.rr_save("bge-rr-m3", {"settings": hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest(), "threads": 8})
+    embed.rr_append("bge-rr-m3", [("k" * 128, 1.0, False)])
+    with pytest.raises(SystemExit, match="other settings"):
+        embed.load_rr("bge-rr-m3")
+
+
+def test_rerank_non_finite_logit_is_refused_and_nothing_is_stored(tmp_path, monkeypatch):
+    import types
+    import numpy as np
+    import embed
+    monkeypatch.setattr(embed, "RR_OUT", tmp_path)
+    nan_model = lambda input_ids, attention_mask: types.SimpleNamespace(  # noqa: E731
+        logits=np.array([[1.0]] + [[float("nan")]] * (len(input_ids) - 1)))
+    pairs = [("a b", "c d"), ("a b", "c d e")]
+    with pytest.raises(ValueError, match="non-finite rerank logit; nothing stored"):
+        embed.rr_score(_FakeTok(), nan_model, pairs)
+    ch = [_meta_chunk("pji57", 0, "a", "pji57")]
+    monkeypatch.setattr(embed, "reranker", lambda name: (_FakeTok(), nan_model))
+    with pytest.raises(ValueError, match="non-finite"):
+        embed.run_rerank("bge-rr-m3", pairs, ch)
+    assert not (tmp_path / "bge-rr-m3" / "scores.jsonl").exists()  # run_rerank appends only after rr_score returns
+    embed.rr_append("bge-rr-m3", [("k" * 128, float("nan"), False)])  # a store that already holds one is refused too
+    with pytest.raises(SystemExit, match="non-finite"):
+        embed.rr_summary("bge-rr-m3", ch)
+
+
+def test_rerank_need_gb_is_the_larger_of_peak_and_memavailable_drop():
+    import embed
+    assert embed.rr_need_gb(2.31, 3.32) == (3.4, "drop_gb")  # an iGPU model does not show in the resident size
+    assert embed.rr_need_gb(3.5, 2.0) == (3.5, "peak_gb")
+    assert embed.rr_need_gb(3.0, 3.0) == (3.0, "peak_gb")
+
+
+def test_rerank_conversion_check_passes_a_good_case_and_fails_corrupted_ones():
+    import embed
+    torch_s = [[3.0, -2.0], [2.5, 0.5], [4.0, -1.0], [1.0, -3.0], [2.0, -0.5], [3.5, 0.0], [0.8, -1.2], [2.2, -2.8]]
+    ok, nums = embed.conversion_ok(torch_s, [[x + 0.02, y - 0.03] for x, y in torch_s])
+    assert ok and nums["max_abs"] <= 0.1 and nums["spearman"] >= 0.99
+    swapped = [list(r) for r in torch_s]
+    swapped[3] = [swapped[3][1], swapped[3][0]]  # one triple scores the irrelevant text higher
+    assert not embed.conversion_ok(torch_s, swapped)[0]
+    assert not embed.conversion_ok(swapped, torch_s)[0]  # also on the torch side
+    assert not embed.conversion_ok(torch_s, [[x + 0.5, y] for x, y in torch_s])[0]  # beyond 0.1 logit
+    nan = [list(r) for r in torch_s]
+    nan[0][0] = float("nan")
+    ok, nums = embed.conversion_ok(torch_s, nan)
+    assert not ok and nums["finite"] is False
+    shuffled = [[1.0, -3.0], [2.5, 0.5], [3.0, -2.0], [4.0, -1.0], [2.0, -0.5], [3.5, 0.0], [2.2, -2.8], [0.8, -1.2]]
+    assert not embed.conversion_ok(torch_s, shuffled)[0]  # same order inside each triple, ranks across them destroyed
+    assert not embed.conversion_ok(torch_s, torch_s[:3])[0]
+    assert len(embed.RR_CHECK_TRIPLES) == 8 and all(len(t) == 3 and all(t) for t in embed.RR_CHECK_TRIPLES)
+
+
 def test_rerank_truncation_cuts_only_the_chunk_and_counts_and_unsorts(monkeypatch):
-    torch = pytest.importorskip("torch")
     tk = pytest.importorskip("tokenizers")
     from transformers import PreTrainedTokenizerFast
     import embed
@@ -2245,12 +2413,13 @@ def test_rerank_truncation_cuts_only_the_chunk_and_counts_and_unsorts(monkeypatc
     monkeypatch.setattr(embed, "RR_QUERY_MAX", 6)
     q, long, short = "w1 w2 w3", " ".join(["w4"] * 20), "w5 w6"
     enc, cut = embed.rr_encode(tok, [q, q], [long, short])
+    assert type(enc["input_ids"]).__module__ == "numpy"  # the compiled IR takes numpy
     assert enc["input_ids"].shape[1] == 10 and enc["input_ids"][0][:3].tolist() == [1, 2, 3]  # the query is intact
     assert cut == [True, False] and enc["attention_mask"][1].sum().item() == 5
     with pytest.raises(ValueError, match="refusing to cut"):
         embed.rr_encode(tok, [" ".join(["w1"] * 6)], [short])
     model = lambda input_ids, attention_mask: __import__("types").SimpleNamespace(  # noqa: E731
-        logits=attention_mask.sum(1, keepdim=True).float())
+        logits=attention_mask.sum(1, keepdims=True).astype(float))
     pairs = [(q, long), (q, short), (q, "w7 w8 w9 w1")]
     assert embed.rr_score(tok, model, pairs) == [(10.0, True), (5.0, False), (7.0, False)]  # input order, truncation flag
 

@@ -6,3 +6,4 @@ threadpoolctl==3.7.0
 narwhals==2.27.1
 cloudpickle==3.1.2
 llama-cpp-python==0.3.16  # Dense-2: Qwen3-Embedding-4B GGUF; built from source with CMAKE_ARGS=-DGGML_NATIVE=ON
+openvino==2026.4.1  # Rerank: cross-encoder IR on the Intel iGPU (f16); pulls openvino-telemetry (opted out on this machine, nothing is sent)

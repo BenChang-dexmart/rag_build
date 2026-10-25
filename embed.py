@@ -15,13 +15,16 @@ Rerank (cross-encoders, offline at pinned revisions; scores go to index/rerank/<
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import hashlib
 import math
 import os
 import json
 import shutil
 import sys
+import threading
 import time
+import types
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -302,7 +305,9 @@ def run_m3(todo_q: list[str], meta: dict) -> None:
 RR_OUT = ROOT / "index" / "rerank"
 REVIEWS = ROOT / "reviews"
 RR_REVIEW = "2026-10-25-Rerank-code-review.md"  # one combined code review (gte-rr, jina-rr)
-RR_MAXLEN, RR_BATCH, RR_THREADS = 512, 16, 8  # constants (Rerank.0): a stored score may differ from a live one in the last digits
+RR_MAXLEN, RR_BATCH, RR_THREADS = 512, 16, 4  # constants (Rerank.0); RR_THREADS: torch threads of the converter only
+RR_GPU_NODE = "/dev/dri/renderD128"
+RR_GPU_OK = ("gnome-shell", "Xwayland", "mutter*", "ibus*", "ptyxis")  # desktop processes that may hold the render node
 RR_QUERY_MAX = 256  # a query of this many tokens or more is refused, never cut (only the chunk is cut)
 RR_NEED_GUESS = 4.0  # memory gate before the first measurement (the live limit itself)
 RERANK = {
@@ -320,17 +325,44 @@ RERANK = {
                 "kwargs": {"use_flash_attn": False, "use_safetensors": True},  # used only if the skip is ever lifted
                 "skipped": "incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved)"},
 }
+# Rerank.1 conversion check (triage F1): invented (question, relevant, irrelevant) triples, never read from the benchmarks or chunks.
+RR_CHECK_TRIPLES = (
+    ("伺服驅動器的額定扭力是多少？", "此伺服驅動器的額定扭力為 2.4 N·m，瞬間最大扭力為 7.2 N·m。", "辦公室的午餐時間是中午十二點到下午一點。"),
+    ("What is the default CAN bitrate?", "The CAN bus runs at a default bitrate of 1 Mbit/s and can be lowered to 250 kbit/s.",
+     "The cafeteria opens at noon and serves rice and soup."),
+    ("編碼器的解析度是幾位元？", "本驅動器搭配 19 位元絕對式編碼器，每圈可分辨 524288 個位置。", "明天台北的天氣預報是多雲時晴。"),
+    ("What supply voltage does the drive need?", "The drive is powered from a 48 V DC supply and tolerates 36 to 56 V.",
+     "The company picnic is scheduled for the first Saturday of May."),
+    ("驅動器過溫時會顯示什麼警告？", "當驅動器內部溫度超過 90 度時，會發出過溫警告並停止輸出。", "這本小說的主角是一位住在海邊的老漁夫。"),
+    ("How is the node ID of the drive chosen?", "The node ID is chosen with a parameter and takes effect after the next power cycle.",
+     "Parking spaces for visitors are on the second floor of the garage."),
+    ("馬達的額定轉速是多少 rpm？", "馬達的額定轉速為 3000 rpm，最高轉速為 4000 rpm。", "公司的年度旅遊每年十月舉行。"),
+    ("What is the maximum continuous output current?", "The maximum continuous output current is 20 A, and the peak current is 60 A for one second.",
+     "Please submit your travel expense report before the end of the month."),
+)
 SETS = {"dev": benchmark.BENCH_V2, "holdout_v2": benchmark.HOLDOUT_V2, "holdout_v3": benchmark.HOLDOUT_V3}
 pair_key = retrieve.pair_key
 
 
+def ir_info(name: str) -> dict:
+    """ov/ir_sha256.json written at conversion: openvino version and the sha256 of model.xml and model.bin ({} if absent)."""
+    p = RR_OUT / name / "ov" / "ir_sha256.json"
+    return json.loads(p.read_text("utf-8")) if p.exists() else {}
+
+
+def rr_config(name: str) -> dict:
+    """Everything that changes a score. Imports nothing: the openvino version comes from ir_sha256.json."""
+    cfg, ir = RERANK[name], ir_info(name)
+    return {"revision": cfg["revision"], "code_revision": cfg.get("code_revision"), "max_length": RR_MAXLEN,
+            "truncation": "only_second", "representation": "prefix", "activation": "identity", "shim": cfg.get("shim"),
+            "backend": "openvino-" + ir["openvino"] if ir else None, "device": "GPU", "precision": "f16",
+            "ir_sha256": {k: ir[k] for k in ("model.xml", "model.bin")} if ir else None,
+            "batch": RR_BATCH, "padding": "longest-in-batch"}
+
+
 def rr_settings(name: str) -> str:
     """Hash of everything that changes a score: a store made with other settings is refused."""
-    cfg = RERANK[name]
-    s = {"revision": cfg["revision"], "code_revision": cfg.get("code_revision"), "max_length": RR_MAXLEN,
-         "truncation": "only_second", "dtype": "float32", "representation": "prefix", "activation": "identity",
-         "shim": cfg.get("shim")}
-    return hashlib.sha256(json.dumps(s, sort_keys=True).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(rr_config(name), sort_keys=True).encode()).hexdigest()
 
 
 def rr_meta(name: str, chunks: list[dict] | None = None, stamp: bool = False) -> dict:
@@ -344,13 +376,10 @@ def rr_meta(name: str, chunks: list[dict] | None = None, stamp: bool = False) ->
         if k in meta and meta[k] != v:
             raise SystemExit(f"{name}: stored rerank scores were made with other {k} ({meta[k][:8]} vs {v[:8]}); "
                              "re-score into a clean index/rerank/<model>/")
-    if stamp:
+    if stamp:  # device_name / device_architecture, recorded at conversion and by item 0, stay in meta
         cfg = RERANK[name]
-        meta.update(want | {"model_id": cfg["id"], "revision": cfg["revision"], "code_revision": cfg.get("code_revision"),
-                            "license": cfg["license"], "params": cfg["params"], "custom_code": cfg["custom_code"],
-                            "max_length": RR_MAXLEN, "truncation": "only_second", "dtype": "float32",
-                            "representation": "prefix", "activation": "identity", "batch": RR_BATCH,
-                            "threads": RR_THREADS, "shim": cfg.get("shim")})
+        meta.update(want | rr_config(name) | {"model_id": cfg["id"], "license": cfg["license"], "params": cfg["params"],
+                                              "custom_code": cfg["custom_code"]})
     return meta
 
 
@@ -378,6 +407,8 @@ def rr_append(name: str, rows: list[tuple[str, float, bool]]) -> None:
 def rr_summary(name: str, chunks: list[dict]) -> dict:
     """Truncation counts and the keys of truncated chunks, recomputed from the store into meta.json."""
     store = load_rr(name, chunks)
+    if not all(math.isfinite(x) for x, _ in store.values()):
+        raise SystemExit(f"{name}: the store holds a non-finite score; refusing to use it")
     meta = rr_meta(name, chunks, stamp=True)
     meta.update(n_pairs=len(store), truncated_pairs=sum(t for _, t in store.values()),
                 truncated_keys=sorted({k[64:] for k, (_, t) in store.items() if t}))  # chunk key = second half of the pair key
@@ -386,7 +417,8 @@ def rr_summary(name: str, chunks: list[dict]) -> dict:
 
 
 def _sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    with p.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def hf_snapshot(repo: str, sha: str) -> Path:
@@ -447,52 +479,197 @@ def shim_mask(model) -> None:
             type(mod).get_extended_attention_mask = _extended_mask
 
 
+def _igpu(core) -> tuple[str, str]:
+    """(FULL_DEVICE_NAME, DEVICE_ARCHITECTURE) of the Intel GPU; no GPU or a non-Intel one is refused (no CPU fallback)."""
+    if "GPU" not in core.available_devices:
+        raise SystemExit(f"no OpenVINO GPU device (found {core.available_devices}); the reranker runs on the Intel iGPU only")
+    name = core.get_property("GPU", "FULL_DEVICE_NAME")
+    if "Intel" not in name:
+        raise SystemExit(f"GPU device is {name!r}, not an Intel GPU; refusing")
+    return name, str(core.get_property("GPU", "DEVICE_ARCHITECTURE"))
+
+
+class OvModel:
+    """The compiled IR called like the torch model: model(input_ids=, attention_mask=).logits as a numpy array.
+    Single-threaded use only: one infer request, no lock."""
+
+    def __init__(self, xml: Path):
+        import openvino as ov
+        core = ov.Core()
+        self.device_name, self.device_architecture = _igpu(core)
+        self.cm = core.compile_model(str(xml), "GPU", {"INFERENCE_PRECISION_HINT": "f16"})
+
+    def __call__(self, input_ids, attention_mask):
+        import numpy as np
+        out = self.cm({"input_ids": input_ids, "attention_mask": attention_mask})[self.cm.output(0)]
+        return types.SimpleNamespace(logits=np.array(out))
+
+
+def ir_hashes(name: str) -> dict:
+    return {f: _sha(RR_OUT / name / "ov" / f) for f in ("model.xml", "model.bin")}
+
+
 def reranker(name: str):
-    """(tokenizer, model): fp32, 8 threads, from the local cache at the pinned revisions only."""
+    """(tokenizer, OvModel): the pinned weights' OpenVINO IR (embed.py --rerank-convert) on the Intel iGPU, f16;
+    the tokenizer from the local cache at the pinned revision only. Imports openvino here, i.e. on a store miss only."""
     os.environ["HF_HUB_OFFLINE"] = "1"
     cfg = RERANK[name]
     if cfg.get("skipped"):
         raise SystemExit(f"{name} is skipped: {cfg['skipped']}")
-    if cfg["custom_code"]:
-        check_code(name)
+    ir = RR_OUT / name / "ov"
+    if not (ir / "model.xml").exists():
+        raise SystemExit(f"{name}: no OpenVINO IR at {ir}; run embed.py --rerank-convert {name} first")
+    info = ir_info(name)
+    if not info or ir_hashes(name) != {k: info.get(k) for k in ("model.xml", "model.bin")}:
+        raise SystemExit(f"{name}: the IR in {ir} does not match ir_sha256.json; refusing to load it")
+    if (rr_meta(name).get("conversion_check") or {}).get("ok") is not True:  # fail closed: an unfinished or failed conversion
+        raise SystemExit(f"{name}: the IR has no passed conversion_check in meta.json; refusing to load it")
     check_memory_gb(cfg["id"], (rr_meta(name).get("live") or {}).get("need_gb", RR_NEED_GUESS))
-    import torch
-    torch.set_num_threads(RR_THREADS)
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer
-    kw = {"revision": cfg["revision"], "local_files_only": True}
-    tok = AutoTokenizer.from_pretrained(cfg["id"], **kw)
-    extra = {"trust_remote_code": True, "code_revision": cfg["code_revision"]} if cfg["custom_code"] else {}
-    model = AutoModelForSequenceClassification.from_pretrained(cfg["id"], **kw, **extra, **cfg.get("kwargs", {}),
-                                                               dtype=torch.float32).eval()
-    if cfg.get("shim"):
-        shim_mask(model)
-    return tok, model
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(cfg["id"], revision=cfg["revision"], local_files_only=True)
+    return tok, OvModel(ir / "model.xml")
 
 
 def rr_encode(tok, queries: list[str], docs: list[str]):
-    """Tokenize pairs to RR_MAXLEN cutting only the chunk (second sequence); returns the batch and, per pair,
+    """Tokenize pairs to RR_MAXLEN cutting only the chunk (second sequence); returns the batch (numpy) and, per pair,
     whether the chunk was cut. A query of RR_QUERY_MAX tokens or more is refused."""
     if max(len(x) for x in tok(list(set(queries)))["input_ids"]) >= RR_QUERY_MAX:
         raise ValueError(f"a query has {RR_QUERY_MAX} tokens or more; refusing to cut it")
     full = tok(queries, docs)["input_ids"]
-    enc = tok(queries, docs, truncation="only_second", max_length=RR_MAXLEN, padding=True, return_tensors="pt")
+    enc = tok(queries, docs, truncation="only_second", max_length=RR_MAXLEN, padding=True, return_tensors="np")
     return enc, [len(x) > RR_MAXLEN for x in full]
 
 
 def rr_score(tok, model, pairs: list[tuple[str, str]]) -> list[tuple[float, bool]]:
     """(raw logit rounded to 6 decimals, chunk truncated) per pair, in input order; batches of RR_BATCH, pairs sorted
-    by chunk length."""
-    import torch
+    by chunk length. A non-finite logit raises before anything is returned (so nothing is stored)."""
     order = sorted(range(len(pairs)), key=lambda i: len(pairs[i][1]))
     out: list = [None] * len(pairs)
-    with torch.inference_mode():
-        for s in range(0, len(order), RR_BATCH):
-            idx = order[s:s + RR_BATCH]
-            enc, cut = rr_encode(tok, [pairs[i][0] for i in idx], [pairs[i][1] for i in idx])
-            logits = model(input_ids=enc["input_ids"], attention_mask=enc["attention_mask"]).logits[:, 0]
-            for i, x, t in zip(idx, logits.tolist(), cut):
-                out[i] = (round(float(x), 6), t)
+    for s in range(0, len(order), RR_BATCH):
+        idx = order[s:s + RR_BATCH]
+        enc, cut = rr_encode(tok, [pairs[i][0] for i in idx], [pairs[i][1] for i in idx])
+        logits = [float(x) for x in model(input_ids=enc["input_ids"], attention_mask=enc["attention_mask"]).logits[:, 0]]
+        if not all(math.isfinite(x) for x in logits):
+            raise ValueError("non-finite rerank logit; nothing stored")
+        for i, x, t in zip(idx, logits, cut):
+            out[i] = (round(x, 6), t)
     return out
+
+
+def _ranks(v) -> list[float]:
+    """Average ranks (ties share the mean rank), for Spearman."""
+    order = sorted(range(len(v)), key=lambda i: v[i])
+    r, i = [0.0] * len(v), 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and v[order[j + 1]] == v[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            r[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return r
+
+
+def conversion_ok(torch_scores, ir_scores) -> tuple[bool, dict]:
+    """Rerank.1 conversion check (triage F1). Each argument: one (relevant, irrelevant) score pair per triple. Passes when
+    every value is finite, relevant > irrelevant on every triple for both, max |ir - torch| <= 0.1 and Spearman >= 0.99."""
+    import numpy as np
+    t, i = np.array(torch_scores, dtype=float), np.array(ir_scores, dtype=float)
+    if t.shape != i.shape or t.ndim != 2 or t.shape[1] != 2 or not t.size:
+        return False, {"error": f"bad shapes {t.shape} vs {i.shape}"}
+    finite = bool(np.isfinite(t).all() and np.isfinite(i).all())
+    ordered = lambda a: bool((a[:, 0] > a[:, 1]).all())  # noqa: E731
+    max_abs = float(np.abs(i - t).max()) if finite else None
+    rho = float(np.corrcoef(_ranks(t.ravel().tolist()), _ranks(i.ravel().tolist()))[0, 1]) if finite else None
+    rho = None if rho is not None and math.isnan(rho) else rho  # constant scores
+    ok = finite and ordered(t) and ordered(i) and max_abs <= 0.1 and rho is not None and rho >= 0.99
+    return ok, {"finite": finite, "relevant_over_irrelevant_torch": ordered(t) if finite else False,
+                "relevant_over_irrelevant_ir": ordered(i) if finite else False, "max_abs": max_abs, "spearman": rho,
+                "n_triples": len(t)}
+
+
+def convert_reranker(name: str) -> dict:
+    """Rerank.1 (amendment B, own process): rebuild the model from its config with real initialisation, load the trained
+    weights, check, convert to OpenVINO IR (weights f16) into index/rerank/<model>/ov/ (write-once), then check the IR on
+    the Intel GPU against the torch model on the fixed triples. A failed check deletes the IR."""
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    cfg = RERANK[name]
+    if cfg.get("skipped"):
+        raise SystemExit(f"{name} is skipped: {cfg['skipped']}")
+    ir = RR_OUT / name / "ov"
+    if (ir / "model.xml").exists():
+        raise SystemExit(f"{name}: {ir / 'model.xml'} exists; the IR is write-once (a reconversion needs the operator)")
+    meta = rr_meta(name)  # refuses a store made under other settings
+    if "conversion_check" in meta:  # amendment B: one conversion attempt per model
+        raise SystemExit(f"{name}: a conversion was already attempted ({meta['conversion_check'].get('ok')}); "
+                         "another attempt needs the operator")
+    meta["conversion_check"] = {"ok": False, "error": "attempt started, not finished"}  # stays if any check below exits
+    rr_save(name, meta)
+    if cfg["custom_code"]:
+        check_code(name)
+        meta = rr_meta(name) | {"conversion_check": meta["conversion_check"]}
+    import importlib.metadata
+    import gc
+    import torch
+    import openvino as ov
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    dev_name, dev_arch = _igpu(ov.Core())  # before any work
+    torch.set_num_threads(RR_THREADS)
+    kw = {"revision": cfg["revision"], "local_files_only": True}
+    tok = AutoTokenizer.from_pretrained(cfg["id"], **kw)
+    extra = {"trust_remote_code": True, "code_revision": cfg["code_revision"]} if cfg["custom_code"] else {}
+    loaded = AutoModelForSequenceClassification.from_pretrained(cfg["id"], **kw, **extra, **cfg.get("kwargs", {}),
+                                                                dtype=torch.float32).eval()
+    model = AutoModelForSequenceClassification.from_config(loaded.config, trust_remote_code=cfg["custom_code"],
+                                                           dtype=torch.float32).eval()
+    miss, unexp = model.load_state_dict(loaded.state_dict(), strict=False)
+    del loaded
+    gc.collect()
+    if miss or unexp:
+        raise SystemExit(f"{name}: rebuilt model: missing {list(miss)[:5]}, unexpected {list(unexp)[:5]}")
+    if cfg["custom_code"]:
+        f = Path(sys.modules[type(model).__module__].__file__).resolve()
+        if cfg["code_revision"] not in str(f.parent):
+            raise SystemExit(f"{name}: the rebuilt class comes from {f}, not the pinned code revision")
+    if cfg.get("shim"):
+        shim_mask(model)
+    for n, b in model.named_buffers():
+        if not torch.isfinite(b.float()).all():
+            raise SystemExit(f"{name}: buffer {n} is not finite")
+        if n.endswith("position_ids") and not torch.equal(b.reshape(-1).long(), torch.arange(b.numel())):
+            raise SystemExit(f"{name}: buffer {n} is not arange")
+    q0, rel0, irr0 = RR_CHECK_TRIPLES[0]
+    enc, _ = rr_encode(tok, [q0, q0], [rel0, irr0])
+    example = {k: torch.from_numpy(enc[k]) for k in ("input_ids", "attention_mask")}
+
+    def torch_model(input_ids, attention_mask):
+        with torch.inference_mode():
+            out = model(input_ids=torch.from_numpy(input_ids), attention_mask=torch.from_numpy(attention_mask))
+        return types.SimpleNamespace(logits=out.logits.float().numpy())
+
+    pairs = [(q, d) for q, rel, irr in RR_CHECK_TRIPLES for d in (rel, irr)]
+    ok, nums = False, {}
+    try:
+        ir.mkdir(parents=True, exist_ok=True)
+        ov.save_model(ov.convert_model(model, example_input=example), str(ir / "model.xml"))  # weights compressed to f16
+        (ir / "ir_sha256.json").write_text(json.dumps({"openvino": importlib.metadata.version("openvino"), **ir_hashes(name)},
+                                                      indent=1, sort_keys=True) + "\n", "utf-8")
+        t_sc = [s for s, _ in rr_score(tok, torch_model, pairs)]
+        i_sc = [s for s, _ in rr_score(tok, OvModel(ir / "model.xml"), pairs)]
+        pair = lambda v: [v[k:k + 2] for k in range(0, len(v), 2)]  # noqa: E731
+        ok, nums = conversion_ok(pair(t_sc), pair(i_sc))
+        nums |= {"torch": pair(t_sc), "ir": pair(i_sc)}
+    except BaseException as e:
+        nums = nums or {"error": f"{type(e).__name__}: {e}"}
+    meta["conversion_check"] = {"ok": ok, **nums}
+    if not ok:
+        shutil.rmtree(ir, ignore_errors=True)
+        rr_save(name, meta)
+        raise SystemExit(f"{name}: conversion check failed, IR deleted, model counts as skipped: {meta['conversion_check']}")
+    meta |= {"device_name": dev_name, "device_architecture": dev_arch}
+    rr_save(name, meta)
+    print(name, meta["conversion_check"], dev_name, dev_arch)
+    return meta["conversion_check"]
 
 
 def run_rerank(name: str, pairs: list[tuple[str, str]], chunks: list[dict]) -> dict:
@@ -501,8 +678,8 @@ def run_rerank(name: str, pairs: list[tuple[str, str]], chunks: list[dict]) -> d
     todo = sorted({p for p in pairs if pair_key(*p) not in have}, key=lambda p: len(p[1]))
     print(f"{name}: to score {len(todo)} of {len(set(pairs))} pairs, stored {len(have)}", flush=True)
     if todo:
+        tok, m = reranker(name)  # first: an unconverted model must not leave a stamped meta.json behind
         rr_save(name, rr_meta(name, chunks, stamp=True))
-        tok, m = reranker(name)
         for start in range(0, len(todo), 256):
             part = todo[start:start + 256]
             rr_append(name, [(pair_key(*p), s, t) for p, (s, t) in zip(part, rr_score(tok, m, part))])
@@ -517,11 +694,36 @@ def check_memory_gb(model_id: str, need: float) -> None:
         raise SystemExit(f"refusing to load {model_id}: {avail:.1f} GB available, needs {need} GB")
 
 
+def mem_available_gb() -> float:
+    with open("/proc/meminfo") as f:
+        return next(int(x.split()[1]) for x in f if x.startswith("MemAvailable:")) / 1024 ** 2
+
+
+def gpu_holders() -> list[str]:
+    """comm names of the other processes holding the GPU render node open (scan of /proc/*/fd)."""
+    out = set()
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            if int(pid) != os.getpid() and any(os.readlink(f"/proc/{pid}/fd/{fd}") == RR_GPU_NODE for fd in os.listdir(f"/proc/{pid}/fd")):
+                out.add(Path(f"/proc/{pid}/comm").read_text().strip())
+        except OSError:  # the process ended, or is not ours to inspect
+            continue
+    return sorted(out)
+
+
+def rr_need_gb(peak: float, drop: float) -> tuple[float, str]:
+    """Rerank.0 (b), amendment D: need_gb is the larger of the peak resident memory and the MemAvailable drop, rounded up to 0.1."""
+    return math.ceil(round(max(peak, drop) * 10, 6)) / 10, "peak_gb" if peak >= drop else "drop_gb"
+
+
 def measure_rerank(name: str) -> dict:
     """Rerank.0: on the seeded 50-question dev sample and the current answer path's candidates, the median added time
-    per question for N = 10, 20, 50 (one warm-up batch), and the peak memory of one process that does what the live
-    path does (loads the path's encoder(s), encodes the sample questions, loads the reranker, scores N = 50).
-    Also stores the sample's N = 20 scores. Run alone, in a fresh process per model."""
+    per question for N = 10, 20, 50 (one warm-up batch; stops after the first N over retrieve.RR_LIVE_S), and the memory
+    of one process that does what the live path does (loads the path's encoder(s), encodes the sample questions, loads
+    the reranker IR on the iGPU, scores): peak resident memory and the drop of the system's MemAvailable (sampled every
+    0.1 s from a 5 s baseline before the first encoder load); need_gb is the larger, rounded up. Also stores the sample's
+    N = 20 scores when N = 20 was measured, and records the parity of per-question versus mixed batches (untimed).
+    Run alone (no other GPU or model job), in a fresh process per model."""
     import statistics
     mp = RR_OUT / name / "meta.json"
     have_live = json.loads(mp.read_text("utf-8")).get("live") if mp.exists() else None
@@ -530,38 +732,80 @@ def measure_rerank(name: str) -> dict:
     load = os.getloadavg()[0]
     if load > 1.0:
         raise SystemExit(f"load average {load:.2f} > 1.0: a timing started on a busy machine is void; repeat when quiet")
+    holders = gpu_holders()
+    if [h for h in holders if not any(fnmatch.fnmatch(h, p) for p in RR_GPU_OK)]:
+        raise SystemExit(f"{RR_GPU_NODE} is held by {holders}: another GPU job is running; item 0 is void until it ends")
     chunks = retrieve.load_chunks()
-    rr_save(name, rr_meta(name, chunks, stamp=True))
+    rr_meta(name, chunks)  # refuses a store made under other settings; stamped after the reranker loads
     lanes = retrieve.path_dense()
     qs = [q["question"] for q in retrieve.rr_sample()]
     lane = retrieve.path_lane(chunks, lanes)
     cand = {q: [retrieve.prefix_text(c, c["text"]) for _, c in lane.search(q, max(retrieve.RERANK_N))] for q in qs}
+    base = []
+    for _ in range(50):  # 5 s baseline just before the first model load
+        base.append(mem_available_gb())
+        time.sleep(0.1)
+    base_range = round(max(base) - min(base), 3)
+    if base_range > 0.1:
+        raise SystemExit(f"MemAvailable moved {base_range} GB during the 5 s baseline (> 0.1): the measurement is void; repeat when quiet")
+    low, stop = [min(base)], threading.Event()
+
+    def watch():
+        while not stop.is_set():
+            low[0] = min(low[0], mem_available_gb())
+            stop.wait(0.1)
+
+    threading.Thread(target=watch, daemon=True).start()
     encoders = [query_encoder(m) for m in lanes]
     for q in qs:
         for enc in encoders:
             enc(q)
+    t0 = time.perf_counter()
     tok, model = reranker(name)
+    load_s = round(time.perf_counter() - t0, 2)
+    rr_save(name, rr_meta(name, chunks, stamp=True))  # before any score is appended (rr_summary needs settings)  # reranker load + IR hash check + compile
+    t0 = time.perf_counter()
     rr_score(tok, model, [(qs[0], d) for d in cand[qs[0]][:RR_BATCH]])  # warm-up batch
-    secs, got = {}, {}
+    warmup_s = round(time.perf_counter() - t0, 2)
+    secs, got, stopped = {}, {}, None
     for n in retrieve.RERANK_N:
         t = []
+        got[n] = {}
         for q in qs:
             t0 = time.perf_counter()
-            res = rr_score(tok, model, [(q, d) for d in cand[q][:n]])
+            got[n][q] = rr_score(tok, model, [(q, d) for d in cand[q][:n]])
             t.append(time.perf_counter() - t0)
-            if n == 20:
-                got[q] = res
         secs[str(n)] = round(statistics.median(t), 3)
-    pk = peak_gb()
+        if secs[str(n)] > retrieve.RR_LIVE_S:  # time grows with N: larger N are over the limit too, left unmeasured
+            stopped = n
+            break
+    # parity (untimed): the first 10 questions' pairs in one mixed call, as run_rerank batches them, against the per-question scores
+    pn = 20 if 20 in got else 10
+    first = qs[:10]
+    mixed = rr_score(tok, model, [(q, d) for q in first for d in cand[q][:pn]])
+    ref, flips, k = [], 0, 0
+    top = lambda v: min(range(len(v)), key=lambda i: (-v[i], i))  # noqa: E731
+    for q in first:
+        a, b = [s for s, _ in got[pn][q]], [s for s, _ in mixed[k:k + len(got[pn][q])]]
+        k += len(a)
+        ref += [abs(x - y) for x, y in zip(a, b)]
+        flips += top(a) != top(b)
+    parity = {"max_abs": max(ref), "top_rank_flips": flips, "n_pairs": len(ref), "n": pn}  # flips: questions whose top-1 pair differs
+    stop.set()
+    time.sleep(0.2)
+    pk, drop = peak_gb(), round(max(max(base) - low[0], 0.0), 2)  # from the highest baseline sample: the conservative drop
+    need, need_from = rr_need_gb(pk, drop)
     have = load_rr(name, chunks)
-    rr_append(name, [(pair_key(q, d), s, t) for q in qs for d, (s, t) in zip(cand[q][:20], got[q])
+    rr_append(name, [(pair_key(q, d), s, t) for q in qs for d, (s, t) in zip(cand[q][:20], got.get(20, {}).get(q, []))
                      if pair_key(q, d) not in have])
     meta = rr_summary(name, chunks)
-    meta["live"] = {"need_gb": math.ceil(round(pk * 10, 6)) / 10, "peak_gb": pk, "median_s": secs,
-                    "load_avg_start": round(load, 2), "n_questions": len(qs), "threads": RR_THREADS, "batch": RR_BATCH,
-                    "path": list(lanes)}
+    meta.update(device_name=model.device_name, device_architecture=model.device_architecture, parity=parity)
+    meta["live"] = {"need_gb": need, "need_gb_from": need_from, "peak_gb": pk, "drop_gb": drop,
+                    "baseline_range_gb": base_range, "median_s": secs, "stopped_after_n": stopped, "load_s": load_s,
+                    "warmup_s": warmup_s, "load_avg_start": round(load, 2), "n_questions": len(qs), "batch": RR_BATCH,
+                    "path": list(lanes), "gpu_holders": holders}
     rr_save(name, meta)
-    print(name, meta["live"])
+    print(name, meta["live"], parity)
     return meta["live"]
 
 
@@ -712,13 +956,18 @@ def main() -> int:
     ap.add_argument("--live", action="store_true", help="Dense-2.0: live-dtype peak memory and query time only")
     ap.add_argument("--rerank-measure", choices=list(RERANK), metavar="MODEL",
                     help="Rerank.0: time N = 10/20/50 on the 50-question sample, combined-process peak memory")
+    ap.add_argument("--rerank-convert", choices=list(RERANK), metavar="MODEL",
+                    help="Rerank.1: convert the pinned weights to OpenVINO IR (write-once) and check it against torch; run before --rerank-measure")
     ap.add_argument("--rerank-score", choices=list(RERANK), metavar="MODEL",
                     help="Rerank.2: score the stored candidate pairs of the --sets questions at --n")
     ap.add_argument("--n", type=int, choices=retrieve.RERANK_N, help="with --rerank-score: candidates per question")
     ap.add_argument("--sets", default="dev", help=f"with --rerank-score: comma-separated, from {', '.join(SETS)}")
     a = ap.parse_args()
-    if a.rerank_measure or a.rerank_score:
+    if a.rerank_measure or a.rerank_score or a.rerank_convert:
         os.environ["HF_HUB_OFFLINE"] = "1"  # before any hub import (review 2026-10-25)
+    if a.rerank_convert:
+        convert_reranker(a.rerank_convert)
+        return 0
     if a.rerank_measure:
         measure_rerank(a.rerank_measure)
         return 0
@@ -731,7 +980,7 @@ def main() -> int:
         run_rerank(a.rerank_score, [(q, retrieve.prefix_text(c, c["text"])) for rows in cand.values() for q, cs in rows for c in cs], chunks)
         return 0
     if not a.model:
-        ap.error("--model (or --rerank-measure / --rerank-score) is required")
+        ap.error("--model (or --rerank-convert / --rerank-measure / --rerank-score) is required")
     if a.live:
         measure_live(a.model)
         return 0

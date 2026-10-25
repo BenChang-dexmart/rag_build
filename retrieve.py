@@ -1556,8 +1556,10 @@ def rr_eligibility(metas: dict, skipped: dict | None = None) -> dict:
         out[m] = {}
         for n in RERANK_N:
             sec, gb = (lv.get("median_s") or {}).get(str(n)), lv.get("need_gb")
+            early = sec is None and n > (lv.get("stopped_after_n") or max(RERANK_N))  # item 0 stopped at a smaller N
             why = [r for r, bad in ((f"skipped: {skip}", bool(skip)),
-                                    ("not measured", sec is None or gb is None),
+                                    ("not measured: over the limit at a smaller N" if early else "not measured",
+                                     sec is None or gb is None),
                                     (f"licence {lic} is not for commercial use", not commercial),
                                     (f"{sec} s > {RR_LIVE_S}", sec is not None and sec > RR_LIVE_S + 1e-9),
                                     (f"{gb} GB > {RR_LIVE_GB}", gb is not None and gb > RR_LIVE_GB + 1e-9)) if bad]
@@ -1626,7 +1628,8 @@ def run_rerank_stage() -> dict:
     lanes = path_dense()
     base = _cname(("bm25", *lanes))
     metas = {m: json.loads(p.read_text("utf-8")) if (p := embed.RR_OUT / m / "meta.json").exists() else {} for m in RR_MODELS}
-    el = rr_eligibility(metas, {m: embed.RERANK[m].get("skipped") for m in RR_MODELS})
+    el = rr_eligibility(metas, {m: embed.RERANK[m].get("skipped") or ("conversion check failed (amendment B)"
+                                if (metas[m].get("conversion_check") or {}).get("ok") is False else None) for m in RR_MODELS})
     tiers = {m: rr_tier(el[m]) for m in RR_MODELS}
     stores = {m: embed.load_rr(m, chunks) for m in RR_MODELS}
     res: dict = {"sets": {s: len(q) for s, q in sets.items()}, "base": base, "switches": list(sw), "lanes": list(lanes),
@@ -1701,7 +1704,7 @@ def run_rerank_stage() -> dict:
     res["base_result"]["holdout"] = seal(r[base]["holdout"])
     res["holdout_needed"] = [{"model": m, "n": n} for m, n in
                              sorted({(table[c]["model"], table[c]["n"]) for c in sel["tied"] if table[c]["holdout"] == "not run"})]
-    note = "concerns a 512-token reranker on this machine's limits, not rerankers in general"
+    note = "concerns a 512-token reranker on this machine's iGPU (OpenVINO f16) and its limits, not rerankers in general"
     # tier 1 must be complete before any selection (spec item 2): a live-eligible config without dev scores blocks the verdict
     res["tier1_missing"] = sorted(c for c, t in table.items() if t["run"] == "not run" and t["live"]["eligible"])
     if res["tier1_missing"]:
@@ -1732,7 +1735,7 @@ def run_rerank_stage() -> dict:
     qpool = [c for c in ran if table[c]["live"]["commercial"] and ok(c)]
     qsel = rr_select(rr, qpool, base)
     q = {"pool": len(qpool), **qsel, "not_live": {c: table[c]["live"]["reason"] for c in qpool if not table[c]["live"]["eligible"]},
-         "result": "no rerank", "config": None, "note": "dev only, for a GPU server (stage 15); " + note}
+         "result": "no rerank", "config": None, "note": "dev only, f16 on this machine's iGPU, not applied; " + note}
     if qpool and not qsel["base_in_tie"]:
         for c in sorted(qsel["tied"], key=cost):
             ev, mrr = (r[c]["dev"]["overall"][k] - bdev["overall"][k] for k in ("EvidenceMRR", "MRR"))
