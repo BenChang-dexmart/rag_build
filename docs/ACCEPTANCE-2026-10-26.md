@@ -4,7 +4,7 @@
 
 ## 摘要
 
-四段連跑完成。**Dense-2**：比了 8 個本地向量模型、68 種組合，規則判定不換，答案路徑仍是 BM25＋granite。**Rerank**：改在本機內顯（Intel iGPU）跑，採用 `gte-rr` 重排前 10 筆（`gte-rr:rr-10`），v2 dev EvidenceMRR 0.743 → 0.802、holdout_v2 0.698 → 0.755；全新保留題 holdout_v3 上 0.753 → 0.804，但這個差距的 95 % 區間 [-0.012, 0.114] 跨過 0，不能說已被證明。**Benchmark-4**：新封存保留題 185 題（可回答 111、需反問 19、文件沒寫 55）。**Gate**：採用候選 C；答得出來的問題 98 % 放行（109/111），但**兩個 90 % 目標都沒達到**：需反問 → CLARIFY 8/19（42 %）、文件沒寫 → ABSTAIN 14/55（25 %）。這在規格寫下時就預期會發生；補救要靠 14b／15 的本地 LLM 答案檢查，需要 GPU 主機。Gate 與 Benchmark-4 計分的審核仍在進行，下面沒有宣稱結論。
+四段連跑完成。**Dense-2**：比了 8 個本地向量模型、68 種組合，規則判定不換，答案路徑仍是 BM25＋granite。**Rerank**：改在本機內顯（Intel iGPU）跑，採用 `gte-rr` 重排前 10 筆（`gte-rr:rr-10`），v2 dev EvidenceMRR 0.743 → 0.802、holdout_v2 0.698 → 0.755；全新保留題 holdout_v3 上 0.753 → 0.804，但這個差距的 95 % 區間 [-0.012, 0.114] 跨過 0，不能說已被證明。**Benchmark-4**：新封存保留題 185 題（可回答 111、需反問 19、文件沒寫 55）。**Gate**：採用候選 C；答得出來的問題 98 % 放行（109/111），但**兩個 90 % 目標都沒達到**：需反問 → CLARIFY 8/19（42 %）、文件沒寫 → ABSTAIN 14/55（25 %）。這在規格寫下時就預期會發生；補救要靠 14b／15 的本地 LLM 答案檢查，需要 GPU 主機。四個階段的審核都已通過（Rerank、Gate、Benchmark-4 計分各兩輪；Dense-2 兩輪）。
 
 ## 名詞（第一次出現時的白話）
 
@@ -95,7 +95,7 @@
 - **變差**：cross_product_disambiguation 0.767 → 0.672（n = 15）。
 - **要誠實說的**：採用路徑相對 base 的 bootstrap 95 % 區間是 [-0.012, 0.114]，跨過 0；規格定義的「發現」（Hit@6 低於 base 或區間完全 < 0）沒有觸發，`findings` 為空。emb-gemma 在 v3 上與採用路徑一樣好（0.805 vs 0.804，且更快更省記憶體），但規格規定不依 v3 改選擇，所以只作為資訊。
 - **風險**：需反問只有 19 題，Gate 的 CLARIFY 比例區間很寬；holdout_v3 已用過一次，下次推導門檻需換新題。
-- **審核**：Benchmark-4 計分審核：見 reviews/2026-10-25-Benchmark4-scoring.md。規格審查：`reviews/2026-10-25-Benchmark4-spec.md`、`reviews/2026-10-25-Benchmark4-spec-triage.md`；agent 紀錄：`reviews/2026-10-25-Benchmark4-agent-log.md`。
+- **審核**：Benchmark-4 計分審核：見 reviews/2026-10-25-Benchmark4-scoring.md（round 1 有條件通過、round 2 通過；新增 CANopen 分開報告：rerank 的 v3 進步幾乎全來自 CANopen 題，0.751 → 0.853；其他文件 0.756 → 0.763，emb-gemma 0.814）。規格審查：`reviews/2026-10-25-Benchmark4-spec.md`、`reviews/2026-10-25-Benchmark4-spec-triage.md`；agent 紀錄：`reviews/2026-10-25-Benchmark4-agent-log.md`。
 
 ## Gate（把關）
 
@@ -123,7 +123,7 @@
   - ESCALATE（轉人工）沒做：dev 上 escalation 題 12/14、known_errata 8/8 被放行（等工程部確認 errata 清單）。
   - 未註冊產品家族（OMSX、DEV、M0X、BVP）算「沒指名產品」，是已知漏失。
   - 需要重新推導門檻時（文件更新後），`python3 retrieve.py --gate` 前 Gate 會回 `UNAVAILABLE`。
-- **審核**：Gate 審核：見 reviews/2026-10-25-Gate.md。規格審查：`reviews/2026-10-25-Gate-spec.md`、`reviews/2026-10-25-Gate-spec-triage.md`。
+- **審核**：Gate 審核：見 reviews/2026-10-25-Gate.md（round 1 有條件通過、round 2 通過）。規格審查：`reviews/2026-10-25-Gate-spec.md`、`reviews/2026-10-25-Gate-spec-triage.md`。
 
 ## 審核檔一覽（2026-10-25）
 
@@ -162,3 +162,8 @@
 3. **交件時對外說法**：檢索端比 base 好（v3 +0.051，但區間跨 0）；Gate 能放行好答案但攔不住多數無依據或需反問的問題，需要 LLM 答案檢查。
 4. **交件後（需 GPU 主機與本地 LLM）**：14b Context 摘要、15 Generation 寫答案與引用檢查（這是補 Gate 缺口的主要手段）；重跑本機排除的候選（bge-rr-m3、qwen3-4b＋m3-colbert 等）；工程部確認 errata 後做 ESCALATE；換一批新保留題再推導 Gate 門檻。
 5. **若要再提升排名**：考慮 emb-gemma 加 gte-rr 的組合（未測；規格禁止依 v3 改選擇，要在新保留題上先預先登記再測）。
+
+
+## CLI 示範實測（2026-10-25 22:05）
+
+`.venv/bin/python cli.py "PJI57 額定扭力多少"`：Gate PASS（candidate C），第 1 筆為 PJI57 模組規格表；含載入 granite 與內顯 rerank 共 24.6 秒（首次載入）。載入 gte-rr 的 tokenizer 時 transformers 會印出一行 `Do you wish to run the custom code? [y/N]`，不需輸入、會自動繼續（外觀問題，列入待決）。

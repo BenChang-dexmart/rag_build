@@ -45,3 +45,4 @@
 - Gate grid "off" value is None, not the spec's 0 (rerank logits can be negative); behaviour is as intended, spec text not changed: approve the wording.
 - Dense-2 selection bm25+emb-gemma scores 0.805 on v3 (interval vs base wholly above 0), equal to the reranked path and needs no iGPU; emb-gemma is stronger on non-CANopen questions (0.814 vs 0.763). Decision on whether to revisit Dense-2 (rule said no on dev).
 - Bench4 gate_fit_commit does not check a dirty Gate_fit.json (clean at scoring; Gate.json records fit_sha256).
+- CLI prints transformers' 'Do you wish to run the custom code? [y/N]' line when the gte-rr tokenizer loads (it continues without input); cosmetic, fix by passing trust_remote_code with the pinned code_revision to AutoTokenizer, or ignore.
