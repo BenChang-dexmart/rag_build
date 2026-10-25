@@ -97,7 +97,29 @@ python3 retrieve.py --dense2 / --rerank / --gate / --bench4   # 重算各階段�
 
 ## 下一步
 
-1. **14b 與 15**（Context 段落摘要、Generation 寫答案與引用檢查）：需要 GPU 主機與本地 LLM。這也是補 Gate 缺口（CLARIFY／ABSTAIN）的主要手段。
-2. 在 GPU 主機上重跑本機排除的候選：bge-rr-m3、qwen3-4b＋m3-colbert 等 Dense-2／Rerank 的「品質參考」候選。
-3. **ESCALATE**：等工程部確認 errata 清單之後做。
-4. 上線後：查詢紀錄、回饋進題庫、保留題輪替（換新題重新推導 Gate 門檻）。
+目前最大的限制是硬體：這台筆電只有 6.9 GB 記憶體和 Intel 內顯。分數最高的組合（BM25＋qwen3-4b＋m3-colbert，dev 0.812／holdout_v2 0.767）需要 9.2 GB，只能列為品質參考。下一步的重點是 GPU 主機（一張 24–48 GB 的顯卡就夠，例如 RTX 4090 或 L40S）。下面列的模型都是本地開源模型，正式使用前要逐一確認授權可以商用。
+
+### 1. 本機還能先做的事（不用新硬體）
+
+- 試 **emb-gemma＋gte-rr 重排**：rerank 的強項是 CANopen（v3 0.853），emb-gemma 的強項是其他文件（v3 0.814），兩者可能互補。這只能用 dev 和 holdout_v2 判斷，因為 v3 已經用過一次。
+- bge-rr-m3 改用合理的轉換檢查後，再轉換一次（見 docs/PENDING-DECISIONS.md）。
+
+### 2. GPU 主機上分三層試（建議順序）
+
+| 順序 | 層 | 候選 | 理由與預期 |
+|---|---|---|---|
+| 1 | 重排（rerank） | Qwen3-Reranker-4B／8B、bge-reranker-v2-m3（fp32）、bge-reranker-v2-gemma；以 gte-rr 為比較基準 | 以 LLM 為基礎的 reranker 通常比小型 cross-encoder 準；預期改善最大，特別是 alias、natural_language_paraphrase 這兩類目前的弱項 |
+| 1 | 把關（14b／15） | Qwen3-32B、Qwen3-30B-A3B（MoE，較快）、Gemma 3 27B：讀前 6 段證據，判斷文件是否真的回答了問題 | 補 Gate 的缺口：v3 上 ABSTAIN 只有 25%、CLARIFY 只有 42% |
+| 2 | 生成（15） | 同上的 LLM，寫答案並附引用段落 | 讓系統真正會回答問題；目前只找得到證據 |
+| 2 | 段落上下文 | 用 LLM 替每個段落補一句「這段講哪個產品的哪一部分」 | 解決「表格表頭沒有跟著段落」這個 Structuring 已知限制 |
+| 3 | 找候選（dense） | Qwen3-Embedding-8B、Qwen3-Embedding-4B 完整精度（本機跑的是 Q4 壓縮版）、bge-m3 dense＋sparse＋colbert 全開；BM25 保留 | 本機分數最高的就是 qwen3-4b＋colbert，8B 版本很可能再更好；型號、參數代碼這類精確查詢還是 BM25 最穩 |
+| 3 | 候選數 | rerank 前的候選從 10 提高到 50–100 | GPU 上 rerank 夠快，給 reranker 更多段落挑選 |
+
+GPU 上 rerank 每題預估不到 1 秒（本機內顯取前 10 名約 2.5 秒）。每一層都照現在的流程做：先寫規格，dev 比較，封存保留題只看總分，審核通過才採用。
+
+### 3. 硬體解決不了的事
+
+- **真實客服問題**：目前的題目是代理依文件出的。上線後收集真實查詢、回饋進題庫，並輪替保留題（換新題後要重新推導 Gate 門檻）。真實問題的分數一定會變，這也是知道系統哪裡弱的唯一方法。
+- **文件規模**：目前只有 5 份文件、909 個段落。文件變多以後，產品之間互相干擾會變成主要問題，產品路由比模型大小更重要；未註冊的產品家族（OMSX、DEV、M0X、BVP）要先登記。
+- **切段落和表格處理**：這是資料處理的問題，換更大的模型解決不了。
+- **ESCALATE（轉人工）**：等工程部確認 errata 清單之後做。
