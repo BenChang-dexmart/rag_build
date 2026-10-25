@@ -1628,8 +1628,10 @@ def run_rerank_stage() -> dict:
     lanes = path_dense()
     base = _cname(("bm25", *lanes))
     metas = {m: json.loads(p.read_text("utf-8")) if (p := embed.RR_OUT / m / "meta.json").exists() else {} for m in RR_MODELS}
-    el = rr_eligibility(metas, {m: embed.RERANK[m].get("skipped") or ("conversion check failed (amendment B)"
-                                if (metas[m].get("conversion_check") or {}).get("ok") is False else None) for m in RR_MODELS})
+    metas = {m: {"license": embed.RERANK[m]["license"]} | metas[m] for m in RR_MODELS}  # licence from the card (item 1)
+    skipped = {m: embed.RERANK[m].get("skipped") or ("conversion check failed (amendment B)"
+               if (metas[m].get("conversion_check") or {}).get("ok") is False else None) for m in RR_MODELS}
+    el = rr_eligibility(metas, skipped)
     tiers = {m: rr_tier(el[m]) for m in RR_MODELS}
     stores = {m: embed.load_rr(m, chunks) for m in RR_MODELS}
     res: dict = {"sets": {s: len(q) for s, q in sets.items()}, "base": base, "switches": list(sw), "lanes": list(lanes),
@@ -1640,7 +1642,7 @@ def run_rerank_stage() -> dict:
     for m in RR_MODELS:
         c = embed.RERANK[m]
         res["models"][m] = {"model_id": c["id"], "revision": c["revision"], "code_revision": c.get("code_revision"),
-                            "license": c["license"], "params": c["params"], "tier": tiers[m], "skipped": c.get("skipped"),
+                            "license": c["license"], "params": c["params"], "tier": tiers[m], "skipped": skipped[m],
                             "code_sha256": metas[m].get("code_sha256"), "live_measurement": metas[m].get("live"),
                             "truncated_pairs_stored": metas[m].get("truncated_pairs"),
                             "truncated_chunks": len(metas[m].get("truncated_keys") or [])}

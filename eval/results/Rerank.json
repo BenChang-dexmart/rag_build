@@ -418,27 +418,27 @@
  "live": {
   "bge-rr-m3": {
    "10": {
-    "commercial": false,
+    "commercial": true,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: conversion check failed (amendment B); not measured; licence None is not for commercial use",
+    "licence": "apache-2.0",
+    "reason": "skipped: conversion check failed (amendment B); not measured",
     "seconds": null
    },
    "20": {
-    "commercial": false,
+    "commercial": true,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: conversion check failed (amendment B); not measured; licence None is not for commercial use",
+    "licence": "apache-2.0",
+    "reason": "skipped: conversion check failed (amendment B); not measured",
     "seconds": null
    },
    "50": {
-    "commercial": false,
+    "commercial": true,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: conversion check failed (amendment B); not measured; licence None is not for commercial use",
+    "licence": "apache-2.0",
+    "reason": "skipped: conversion check failed (amendment B); not measured",
     "seconds": null
    }
   },
@@ -473,24 +473,24 @@
     "commercial": false,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence None is not for commercial use",
+    "licence": "cc-by-nc-4.0",
+    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence cc-by-nc-4.0 is not for commercial use",
     "seconds": null
    },
    "20": {
     "commercial": false,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence None is not for commercial use",
+    "licence": "cc-by-nc-4.0",
+    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence cc-by-nc-4.0 is not for commercial use",
     "seconds": null
    },
    "50": {
     "commercial": false,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence None is not for commercial use",
+    "licence": "cc-by-nc-4.0",
+    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence cc-by-nc-4.0 is not for commercial use",
     "seconds": null
    }
   }
@@ -504,8 +504,8 @@
    "model_id": "BAAI/bge-reranker-v2-m3",
    "params": 568000000.0,
    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
-   "skipped": null,
-   "tier": 3,
+   "skipped": "conversion check failed (amendment B)",
+   "tier": 2,
    "truncated_chunks": 0,
    "truncated_pairs_stored": null
   },
@@ -721,11 +721,11 @@
    "code_revision": null,
    "licence": "apache-2.0",
    "live": {
-    "commercial": false,
+    "commercial": true,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: conversion check failed (amendment B); not measured; licence None is not for commercial use",
+    "licence": "apache-2.0",
+    "reason": "skipped: conversion check failed (amendment B); not measured",
     "seconds": null
    },
    "mode": "rr",
@@ -735,17 +735,17 @@
    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
    "run": "not run",
    "score": "ce_score",
-   "tier": 3
+   "tier": 2
   },
   "bge-rr-m3:rr-20": {
    "code_revision": null,
    "licence": "apache-2.0",
    "live": {
-    "commercial": false,
+    "commercial": true,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: conversion check failed (amendment B); not measured; licence None is not for commercial use",
+    "licence": "apache-2.0",
+    "reason": "skipped: conversion check failed (amendment B); not measured",
     "seconds": null
    },
    "mode": "rr",
@@ -755,17 +755,17 @@
    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
    "run": "not run",
    "score": "ce_score",
-   "tier": 3
+   "tier": 2
   },
   "bge-rr-m3:rr-50": {
    "code_revision": null,
    "licence": "apache-2.0",
    "live": {
-    "commercial": false,
+    "commercial": true,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: conversion check failed (amendment B); not measured; licence None is not for commercial use",
+    "licence": "apache-2.0",
+    "reason": "skipped: conversion check failed (amendment B); not measured",
     "seconds": null
    },
    "mode": "rr",
@@ -775,17 +775,17 @@
    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
    "run": "not run",
    "score": "ce_score",
-   "tier": 3
+   "tier": 2
   },
   "bge-rr-m3:rrf-10": {
    "code_revision": null,
    "licence": "apache-2.0",
    "live": {
-    "commercial": false,
+    "commercial": true,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: conversion check failed (amendment B); not measured; licence None is not for commercial use",
+    "licence": "apache-2.0",
+    "reason": "skipped: conversion check failed (amendment B); not measured",
     "seconds": null
    },
    "mode": "rrf",
@@ -795,17 +795,17 @@
    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
    "run": "not run",
    "score": "rrf2",
-   "tier": 3
+   "tier": 2
   },
   "bge-rr-m3:rrf-20": {
    "code_revision": null,
    "licence": "apache-2.0",
    "live": {
-    "commercial": false,
+    "commercial": true,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: conversion check failed (amendment B); not measured; licence None is not for commercial use",
+    "licence": "apache-2.0",
+    "reason": "skipped: conversion check failed (amendment B); not measured",
     "seconds": null
    },
    "mode": "rrf",
@@ -815,17 +815,17 @@
    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
    "run": "not run",
    "score": "rrf2",
-   "tier": 3
+   "tier": 2
   },
   "bge-rr-m3:rrf-50": {
    "code_revision": null,
    "licence": "apache-2.0",
    "live": {
-    "commercial": false,
+    "commercial": true,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: conversion check failed (amendment B); not measured; licence None is not for commercial use",
+    "licence": "apache-2.0",
+    "reason": "skipped: conversion check failed (amendment B); not measured",
     "seconds": null
    },
    "mode": "rrf",
@@ -835,7 +835,7 @@
    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
    "run": "not run",
    "score": "rrf2",
-   "tier": 3
+   "tier": 2
   },
   "gte-rr:rr-10": {
    "by_category_dev_EvidenceMRR": {
@@ -2548,8 +2548,8 @@
     "commercial": false,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence None is not for commercial use",
+    "licence": "cc-by-nc-4.0",
+    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence cc-by-nc-4.0 is not for commercial use",
     "seconds": null
    },
    "mode": "rr",
@@ -2568,8 +2568,8 @@
     "commercial": false,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence None is not for commercial use",
+    "licence": "cc-by-nc-4.0",
+    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence cc-by-nc-4.0 is not for commercial use",
     "seconds": null
    },
    "mode": "rr",
@@ -2588,8 +2588,8 @@
     "commercial": false,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence None is not for commercial use",
+    "licence": "cc-by-nc-4.0",
+    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence cc-by-nc-4.0 is not for commercial use",
     "seconds": null
    },
    "mode": "rr",
@@ -2608,8 +2608,8 @@
     "commercial": false,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence None is not for commercial use",
+    "licence": "cc-by-nc-4.0",
+    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence cc-by-nc-4.0 is not for commercial use",
     "seconds": null
    },
    "mode": "rrf",
@@ -2628,8 +2628,8 @@
     "commercial": false,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence None is not for commercial use",
+    "licence": "cc-by-nc-4.0",
+    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence cc-by-nc-4.0 is not for commercial use",
     "seconds": null
    },
    "mode": "rrf",
@@ -2648,8 +2648,8 @@
     "commercial": false,
     "eligible": false,
     "gb": null,
-    "licence": null,
-    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence None is not for commercial use",
+    "licence": "cc-by-nc-4.0",
+    "reason": "skipped: incompatible with transformers 5.20.2 (einops missing, create_position_ids_from_input_ids moved); not measured; licence cc-by-nc-4.0 is not for commercial use",
     "seconds": null
    },
    "mode": "rrf",
@@ -2664,7 +2664,7 @@
  },
  "tier1_missing": [],
  "tiers": {
-  "bge-rr-m3": 3,
+  "bge-rr-m3": 2,
   "gte-rr": 1,
   "jina-rr": 3
  },
