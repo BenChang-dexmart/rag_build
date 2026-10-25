@@ -2084,18 +2084,27 @@ def gate_collect() -> tuple[dict, dict]:
     try:
         lane = Reranked(fused, scorer(DEFAULT_RERANK[0]), DEFAULT_RERANK[1], DEFAULT_RERANK[2]) if DEFAULT_RERANK else fused
         sets = {"dev": benchmark.BENCH_V2, "holdout_v2": benchmark.HOLDOUT_V2, "holdout_v3": benchmark.HOLDOUT_V3}
-        rows, bench = {}, {}
+        rows, bench, v3_missing = {}, {}, False
         for name, path in sets.items():
             if not path.exists():  # holdout_v3 exists after Benchmark-4
                 continue
             bench[name] = hashlib.sha256(path.read_bytes()).hexdigest()
             qs = benchmark.load_jsonl(path)
             rows[name] = []
-            for q in qs:
-                hits = lane.search(q["question"], GATE_N)
-                f = gate_features(q["question"], hits, lane.last_route, fused.last_top)
-                rows[name].append({"group": q["expected_gate"], "category": q["category"], "f": f,
-                                   "entity_products": bool(q["entities"]["products"]), "miss": bool(q["entities"]["products"]) and not f["names"]})
+            try:
+                for q in qs:
+                    hits = lane.search(q["question"], GATE_N)
+                    f = gate_features(q["question"], hits, lane.last_route, fused.last_top)
+                    rows[name].append({"group": q["expected_gate"], "category": q["category"], "f": f,
+                                       "entity_products": bool(q["entities"]["products"]), "miss": bool(q["entities"]["products"]) and not f["names"]})
+            except NotScored:
+                if name != "holdout_v3":
+                    raise
+                # v3 rerank scores are made after Gate_fit.json is committed (Rerank iGPU consequences): v3 is not scored yet
+                rows.pop(name)
+                bench.pop(name)
+                v3_missing = True
+                continue
             if d:  # D: the best stored score of the Rerank pool, even if Rerank does not reorder
                 try:
                     sc = scorer(d["model"])
@@ -2107,7 +2116,9 @@ def gate_collect() -> tuple[dict, dict]:
         raise SystemExit(f"Gate: the answer path needs a stored score that is missing: {e}")
     if not {"dev", "holdout_v2"} <= set(rows):
         raise SystemExit("Gate: needs the dev v2 and holdout_v2 files")
-    return rows, {"corpus": corpus_hash(chunks), "path": path_signature(), "benchmarks": bench, "d": d}
+    return rows, {"corpus": corpus_hash(chunks), "path": path_signature(), "benchmarks": bench, "d": d,
+                  **({"v3_missing": "holdout_v3 rerank scores not stored: run embed.py --rerank-score "
+                                    f"{DEFAULT_RERANK[0]} --n {DEFAULT_RERANK[2]} --sets holdout_v3"} if v3_missing else {})}
 
 
 def run_gate(refit: bool = False) -> tuple[dict, dict]:
@@ -2130,6 +2141,8 @@ def run_gate(refit: bool = False) -> tuple[dict, dict]:
         if stale:
             raise SystemExit(f"Gate_fit.json was fitted on another {', '.join(stale)}: refit explicitly with python3 retrieve.py --gate --refit")
     res = gate_report(gf, rows, ctx, hashlib.sha256(GATE_FIT.read_bytes()).hexdigest())
+    if ctx.get("v3_missing"):
+        res["holdout_v3"] = "not scored: " + ctx["v3_missing"]
     if withheld:
         res["holdout_v3"] = "not scored: Gate_fit.json was just written; commit it, then run python3 retrieve.py --gate again"
     _dump(GATE_RESULTS, res)
