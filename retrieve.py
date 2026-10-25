@@ -1400,7 +1400,7 @@ def run_dense2() -> dict:
                               for c in sorted(set(elig) | {base, best_all})}
     res["controls"] = {c: round(dev_e(c) - dev_e(base), 4) for c in controls}
     g = json.loads((ROOT / "eval" / "results" / "gemini_v2.json").read_text("utf-8"))
-    res["gemini_reference"] = {n: {s: x[s]["overall"]["EvidenceMRR"] for s in sets if s in x}
+    res["gemini_reference"] = {n: {s: x[s]["EvidenceMRR"] for s in sets if s in x}
                                for n, x in g.get("configs", {}).items() if "gemini" in n}
     gold = {q["id"]: {emb_key("document", prefix_text(c, c["text"])) for c in chunks if c["chunk_id"] in set(q.get("relevant_chunk_ids") or [])}
             for q in sets["dev"]}
