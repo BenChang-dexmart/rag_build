@@ -1,0 +1,452 @@
+{
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 0,
+  "statistic": "EvidenceMRR, chosen - base"
+ },
+ "chosen": "bm25+granite+gte-rr:rr-10",
+ "dense2": {
+  "same_as_base": false,
+  "selected": "bm25(B2-adopted)+emb-gemma",
+  "switched": false
+ },
+ "findings": [],
+ "gate_fit_commit": "1c25f5f9bdc84f1c5dac5e34fedfda6b3b719f03",
+ "holdout": "holdout_v3",
+ "n_questions": 185,
+ "notes": [],
+ "paths": {
+  "bm25+bge-m3": {
+   "by_category": {
+    "alias": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.375,
+     "EvidenceHit@6": 0.75,
+     "EvidenceMRR": 0.5208,
+     "Hit@1": 0.375,
+     "MRR": 0.5208,
+     "n": 8,
+     "n_answerable_scored": 8
+    },
+    "ambiguous": {
+     "Contamination@6": null,
+     "EvidenceHit@1": null,
+     "EvidenceHit@6": null,
+     "EvidenceMRR": null,
+     "Hit@1": null,
+     "MRR": null,
+     "n": 19,
+     "n_answerable_scored": 0
+    },
+    "cross_product_disambiguation": {
+     "Contamination@6": 0.0556,
+     "EvidenceHit@1": 0.6667,
+     "EvidenceHit@6": 1.0,
+     "EvidenceMRR": 0.8133,
+     "Hit@1": 0.6667,
+     "MRR": 0.8133,
+     "n": 15,
+     "n_answerable_scored": 15
+    },
+    "exact_spec": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.6,
+     "EvidenceHit@6": 0.8,
+     "EvidenceMRR": 0.6667,
+     "Hit@1": 0.6,
+     "MRR": 0.6667,
+     "n": 10,
+     "n_answerable_scored": 10
+    },
+    "natural_language_paraphrase": {
+     "Contamination@6": 0.0278,
+     "EvidenceHit@1": 0.8095,
+     "EvidenceHit@6": 1.0,
+     "EvidenceMRR": 0.8889,
+     "Hit@1": 0.8095,
+     "MRR": 0.8889,
+     "n": 21,
+     "n_answerable_scored": 21
+    },
+    "protocol_howto": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.7273,
+     "EvidenceHit@6": 0.9545,
+     "EvidenceMRR": 0.8159,
+     "Hit@1": 0.7727,
+     "MRR": 0.8409,
+     "n": 22,
+     "n_answerable_scored": 22
+    },
+    "technical_identifier": {
+     "Contamination@6": 0.1111,
+     "EvidenceHit@1": 0.7714,
+     "EvidenceHit@6": 0.9429,
+     "EvidenceMRR": 0.8333,
+     "Hit@1": 0.7714,
+     "MRR": 0.8333,
+     "n": 35,
+     "n_answerable_scored": 35
+    },
+    "unsupported": {
+     "Contamination@6": null,
+     "EvidenceHit@1": null,
+     "EvidenceHit@6": null,
+     "EvidenceMRR": null,
+     "Hit@1": null,
+     "MRR": null,
+     "n": 55,
+     "n_answerable_scored": 0
+    }
+   },
+   "lanes": [
+    "bm25",
+    "bge-m3"
+   ],
+   "overall": {
+    "Contamination@6": 0.037,
+    "EvidenceHit@1": 0.7117,
+    "EvidenceHit@6": 0.9369,
+    "EvidenceMRR": 0.8002,
+    "Hit@1": 0.7207,
+    "MRR": 0.8051,
+    "n_answerable_scored": 111
+   },
+   "rerank": null,
+   "role": "record_only",
+   "run": "run"
+  },
+  "bm25+granite": {
+   "by_category": {
+    "alias": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.375,
+     "EvidenceHit@6": 0.625,
+     "EvidenceMRR": 0.4375,
+     "Hit@1": 0.375,
+     "MRR": 0.4375,
+     "n": 8,
+     "n_answerable_scored": 8
+    },
+    "ambiguous": {
+     "Contamination@6": null,
+     "EvidenceHit@1": null,
+     "EvidenceHit@6": null,
+     "EvidenceMRR": null,
+     "Hit@1": null,
+     "MRR": null,
+     "n": 19,
+     "n_answerable_scored": 0
+    },
+    "cross_product_disambiguation": {
+     "Contamination@6": 0.0778,
+     "EvidenceHit@1": 0.6667,
+     "EvidenceHit@6": 0.9333,
+     "EvidenceMRR": 0.7667,
+     "Hit@1": 0.6667,
+     "MRR": 0.7667,
+     "n": 15,
+     "n_answerable_scored": 15
+    },
+    "exact_spec": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.6,
+     "EvidenceHit@6": 0.8,
+     "EvidenceMRR": 0.6833,
+     "Hit@1": 0.6,
+     "MRR": 0.6833,
+     "n": 10,
+     "n_answerable_scored": 10
+    },
+    "natural_language_paraphrase": {
+     "Contamination@6": 0.0833,
+     "EvidenceHit@1": 0.8095,
+     "EvidenceHit@6": 0.9524,
+     "EvidenceMRR": 0.881,
+     "Hit@1": 0.8095,
+     "MRR": 0.881,
+     "n": 21,
+     "n_answerable_scored": 21
+    },
+    "protocol_howto": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.5909,
+     "EvidenceHit@6": 0.9545,
+     "EvidenceMRR": 0.7477,
+     "Hit@1": 0.6364,
+     "MRR": 0.7742,
+     "n": 22,
+     "n_answerable_scored": 22
+    },
+    "technical_identifier": {
+     "Contamination@6": 0.1111,
+     "EvidenceHit@1": 0.6571,
+     "EvidenceHit@6": 0.9143,
+     "EvidenceMRR": 0.7667,
+     "Hit@1": 0.7143,
+     "MRR": 0.8,
+     "n": 35,
+     "n_answerable_scored": 35
+    },
+    "unsupported": {
+     "Contamination@6": null,
+     "EvidenceHit@1": null,
+     "EvidenceHit@6": null,
+     "EvidenceMRR": null,
+     "Hit@1": null,
+     "MRR": null,
+     "n": 55,
+     "n_answerable_scored": 0
+    }
+   },
+   "lanes": [
+    "bm25",
+    "granite"
+   ],
+   "overall": {
+    "Contamination@6": 0.0519,
+    "EvidenceHit@1": 0.6486,
+    "EvidenceHit@6": 0.9009,
+    "EvidenceMRR": 0.7533,
+    "Hit@1": 0.6757,
+    "MRR": 0.7691,
+    "n_answerable_scored": 111
+   },
+   "rerank": null,
+   "role": "base",
+   "run": "run"
+  },
+  "bm25+granite+gte-rr:rr-10": {
+   "by_category": {
+    "alias": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.5,
+     "EvidenceHit@6": 0.625,
+     "EvidenceMRR": 0.5625,
+     "Hit@1": 0.5,
+     "MRR": 0.5625,
+     "n": 8,
+     "n_answerable_scored": 8
+    },
+    "ambiguous": {
+     "Contamination@6": null,
+     "EvidenceHit@1": null,
+     "EvidenceHit@6": null,
+     "EvidenceMRR": null,
+     "Hit@1": null,
+     "MRR": null,
+     "n": 19,
+     "n_answerable_scored": 0
+    },
+    "cross_product_disambiguation": {
+     "Contamination@6": 0.0667,
+     "EvidenceHit@1": 0.5333,
+     "EvidenceHit@6": 0.9333,
+     "EvidenceMRR": 0.6722,
+     "Hit@1": 0.5333,
+     "MRR": 0.6722,
+     "n": 15,
+     "n_answerable_scored": 15
+    },
+    "exact_spec": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.7,
+     "EvidenceHit@6": 0.8,
+     "EvidenceMRR": 0.75,
+     "Hit@1": 0.7,
+     "MRR": 0.75,
+     "n": 10,
+     "n_answerable_scored": 10
+    },
+    "natural_language_paraphrase": {
+     "Contamination@6": 0.0833,
+     "EvidenceHit@1": 0.8571,
+     "EvidenceHit@6": 1.0,
+     "EvidenceMRR": 0.9286,
+     "Hit@1": 0.8571,
+     "MRR": 0.9286,
+     "n": 21,
+     "n_answerable_scored": 21
+    },
+    "protocol_howto": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.6818,
+     "EvidenceHit@6": 1.0,
+     "EvidenceMRR": 0.8197,
+     "Hit@1": 0.7273,
+     "MRR": 0.85,
+     "n": 22,
+     "n_answerable_scored": 22
+    },
+    "technical_identifier": {
+     "Contamination@6": 0.0833,
+     "EvidenceHit@1": 0.8,
+     "EvidenceHit@6": 0.9143,
+     "EvidenceMRR": 0.8476,
+     "Hit@1": 0.8,
+     "MRR": 0.8619,
+     "n": 35,
+     "n_answerable_scored": 35
+    },
+    "unsupported": {
+     "Contamination@6": null,
+     "EvidenceHit@1": null,
+     "EvidenceHit@6": null,
+     "EvidenceMRR": null,
+     "Hit@1": null,
+     "MRR": null,
+     "n": 55,
+     "n_answerable_scored": 0
+    }
+   },
+   "lanes": [
+    "bm25",
+    "granite"
+   ],
+   "overall": {
+    "Contamination@6": 0.0444,
+    "EvidenceHit@1": 0.7207,
+    "EvidenceHit@6": 0.9189,
+    "EvidenceMRR": 0.8044,
+    "Hit@1": 0.7297,
+    "MRR": 0.8149,
+    "n_answerable_scored": 111
+   },
+   "rerank": [
+    "gte-rr",
+    "rr",
+    10
+   ],
+   "role": "rerank_selection",
+   "run": "run",
+   "vs_base": {
+    "EvidenceHit@6_questions_vs_base": 2,
+    "EvidenceMRR_diff": 0.0511,
+    "findings": [],
+    "interval": [
+     -0.0116,
+     0.1138
+    ]
+   }
+  },
+  "dense2:bm25(B2-adopted)+emb-gemma": {
+   "by_category": {
+    "alias": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.375,
+     "EvidenceHit@6": 0.625,
+     "EvidenceMRR": 0.5,
+     "Hit@1": 0.375,
+     "MRR": 0.5,
+     "n": 8,
+     "n_answerable_scored": 8
+    },
+    "ambiguous": {
+     "Contamination@6": null,
+     "EvidenceHit@1": null,
+     "EvidenceHit@6": null,
+     "EvidenceMRR": null,
+     "Hit@1": null,
+     "MRR": null,
+     "n": 19,
+     "n_answerable_scored": 0
+    },
+    "cross_product_disambiguation": {
+     "Contamination@6": 0.0333,
+     "EvidenceHit@1": 0.8,
+     "EvidenceHit@6": 0.8667,
+     "EvidenceMRR": 0.8333,
+     "Hit@1": 0.8,
+     "MRR": 0.8333,
+     "n": 15,
+     "n_answerable_scored": 15
+    },
+    "exact_spec": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.7,
+     "EvidenceHit@6": 0.8,
+     "EvidenceMRR": 0.7333,
+     "Hit@1": 0.7,
+     "MRR": 0.7333,
+     "n": 10,
+     "n_answerable_scored": 10
+    },
+    "natural_language_paraphrase": {
+     "Contamination@6": 0.0278,
+     "EvidenceHit@1": 0.9048,
+     "EvidenceHit@6": 1.0,
+     "EvidenceMRR": 0.9405,
+     "Hit@1": 0.9048,
+     "MRR": 0.9405,
+     "n": 21,
+     "n_answerable_scored": 21
+    },
+    "protocol_howto": {
+     "Contamination@6": 0.0,
+     "EvidenceHit@1": 0.6364,
+     "EvidenceHit@6": 0.9545,
+     "EvidenceMRR": 0.7742,
+     "Hit@1": 0.7273,
+     "MRR": 0.8273,
+     "n": 22,
+     "n_answerable_scored": 22
+    },
+    "technical_identifier": {
+     "Contamination@6": 0.0833,
+     "EvidenceHit@1": 0.7429,
+     "EvidenceHit@6": 0.9429,
+     "EvidenceMRR": 0.8214,
+     "Hit@1": 0.7714,
+     "MRR": 0.8357,
+     "n": 35,
+     "n_answerable_scored": 35
+    },
+    "unsupported": {
+     "Contamination@6": null,
+     "EvidenceHit@1": null,
+     "EvidenceHit@6": null,
+     "EvidenceMRR": null,
+     "Hit@1": null,
+     "MRR": null,
+     "n": 55,
+     "n_answerable_scored": 0
+    }
+   },
+   "lanes": [
+    "bm25",
+    "emb-gemma"
+   ],
+   "overall": {
+    "Contamination@6": 0.0259,
+    "EvidenceHit@1": 0.7297,
+    "EvidenceHit@6": 0.9099,
+    "EvidenceMRR": 0.8051,
+    "Hit@1": 0.7568,
+    "MRR": 0.8201,
+    "n_answerable_scored": 111
+   },
+   "rerank": null,
+   "role": "dense2_selection",
+   "run": "run",
+   "vs_base": {
+    "EvidenceHit@6_questions_vs_base": 1,
+    "EvidenceMRR_diff": 0.0518,
+    "findings": [],
+    "interval": [
+     0.015,
+     0.0916
+    ]
+   }
+  }
+ },
+ "rerank": {
+  "adopt": true,
+  "config": [
+   "gte-rr",
+   "rr",
+   10
+  ],
+  "result": "gte-rr:rr-10"
+ },
+ "stage": "Benchmark-4"
+}
