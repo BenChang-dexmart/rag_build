@@ -1,0 +1,34 @@
+- Rerank: gte-rr needs a shim for transformers 5.20.2 (`get_extended_attention_mask` removed); added in embed.py outside the reviewed remote code (one retry, spec item 1). jina-rr skipped: einops missing and a moved transformers import; reference-only and non-commercial anyway. Code review: reviews/2026-10-25-Rerank-code-review.md.
+- Benchmark-4: 64 of 186 drafted questions shared an evidence string with v2 dev (product documents are nearly fully covered by dev); same-fact pass replaces or drops them, shortfall accepted outside the Gate categories.
+- Benchmark-4: ambiguous ended 19 of 30 planned (37 % short) after the one allowed top-up (H12); unsupported 55 of 45. Gate's ambiguous -> CLARIFY on v3 is measured on n = 19 (wide Wilson interval). Option: a second top-up batch after acceptance.
+- Benchmark-4 sealing slips: two agent reports named the topics (not answers) of 6 holdout ids; recorded in reviews/2026-10-25-Benchmark4-agent-log.md.
+- Gate: spec item 1 says "no fit -> UNAVAILABLE / NO_FIT", item 6 says "not adopted -> result['gate'] absent". Code follows item 6, so if an adopted Gate_fit.json is later deleted, results silently carry no gate. Option: a code constant marking Gate as adopted, so a missing fit gives UNAVAILABLE / NO_FIT.
+- Gate: "off" threshold represented as None (never fires) instead of the spec's literal 0, because cross-encoder logits can be negative (code review 2026-10-25).
+
+## Dense-2 verdict (2026-10-25 08:22)
+- Rule verdict: no switch; base bm25(B2-adopted)+granite stays. Selected by the simplest-of-tie rule: bm25+emb-gemma (dev 0.743 → 0.758, holdout_v2 0.698 → 0.726), fails S6 check (b) on dev (multi_worse = 1).
+- Best overall dev (not live): bm25+qwen3-4b+m3-colbert dev 0.812 / holdout_v2 0.767 (9.2 GB, 3.49 s); for the GPU server.
+- Operator option: accept emb-gemma despite check (b) (one multi-product dev question worse). Recommended: keep the rule (no switch) for this hand-in; list emb-gemma as next candidate.
+- qwen3 (0.6B, bf16) query median 1.43 s on this CPU (slower than larger fp32 models); recorded as measured.
+
+## Rerank stopped (operator 2026-10-25 10:15)
+- Operator: 「我覺得本機處理rerank不是很划算跟有效率的方法」, chose 「停掉，改到 GPU 做」 and 「先停，等我指示」 (no further stages until told).
+- bge-rr-m3 measurement stopped after 82 min, unfinished; nothing stored. Estimate > 1.2 s per pair.
+- Follow-up when resumed: --bench4 must accept a missing Rerank.json; Gate D = not run.
+- Goal requirement "at least 3 cross-encoders" not met on this machine (all moved to GPU).
+- docs/PROJECT_CONTEXT.md §二 「目前沒有 reranker」 vs code present (reviewer note); status text to update.
+
+## 2026-10-25 iGPU reranker trial (trial only, not spec measurement)
+- 20 pairs (2 dev sample questions x BM25 top-10), all 512 tokens (worst case).
+- bge-rr-m3: torch CPU 4 threads 2.43 s/pair (8: 2.75, 12: 2.87); OpenVINO GPU f16 0.71 s/pair, same order, max diff 0.032.
+- gte-rr: torch CPU 4 threads 0.91 s/pair; OpenVINO GPU f16 0.147 s/pair, max diff 0.014, global order not identical (near-tie swaps); peak 4.28 GB.
+- BUG: embed.reranker("gte-rr") under transformers 5.20 leaves non-persistent buffers (position_ids, rope cos/sin) uninitialised -> IndexError on CPU. Trial fix: rebuild from_config + load_state_dict (missing/unexpected empty). Must fix in embed.py before any gte-rr scoring (also on GPU server).
+- Decision for operator: allow Rerank on local iGPU via OpenVINO f16 (needs dated spec change); RR_THREADS 8 -> 4 is faster on this CPU.
+
+## 2026-10-25 20:20 bge-rr-m3 conversion check failed (amendment B), model skipped
+- conversion_check: finite, relevant > irrelevant on all 8 triples (torch and IR), max |IR - torch| 0.0177 (limit 0.1), Spearman 0.9801 (limit 0.99) -> fail.
+- Cause: bge gives every irrelevant pair about -11.03 (spread < 0.09); f16 resolution near 11 is ~0.008, so ranks inside that cluster reshuffle. The relevant scores keep their order. The statistic is weak (it ranks a saturated floor), not the IR.
+- Rule says no tuning after a failure and one attempt per model, so bge is skipped (quality-only reference lost; live verdict unaffected, bge expected > 5 s at N = 10).
+- Operator option: approve a revised check (e.g. Spearman over the 8 relevant scores, or over the 8 margins) and one more conversion attempt: ~3 min + tier 2 dev N = 20 (~70 min).
+- Rerank compared 2 models (gte-rr live, bge-rr-m3 skipped at conversion), not the 3 the goal asked for; jina-rr skipped (transformers 5.20.2, non-commercial).
+- docs/PROJECT_CONTEXT.md §二 still lists reranker under 「目前沒有」: status text to update (operator decides wording).

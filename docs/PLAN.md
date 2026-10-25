@@ -2,7 +2,7 @@
 
 規格以 `docs/MILESTONES.md` 為準；本頁是給操作員看的白話摘要，每次驗收後更新。階段名稱 2026-10-24 改為「英文名-序號（中文說明）」，舊代號寫在括號內，內文、程式設定名、審核檔名、commit 仍用舊代號。
 
-**進度：📍 Dense-2 完成（答案路徑維持 BM25＋granite）；Rerank 依操作員 2026-10-25 決定停掉，改到 GPU 主機做（估算：本機每組問題＋段落至少 1.2 秒，取前 50 名每題約多 1 分鐘）；暫停，等操作員指示（2026-10-25）**
+**進度（2026-10-25 21:30）：📍 Dense-2 完成（不換，granite 留）。Rerank 改在本機內顯（OpenVINO f16）重跑，規則採用 gte-rr:rr-10（dev EvidenceMRR 0.743 → 0.802；holdout_v2 0.698 → 0.755）；bge-rr-m3 轉換檢查未過、跳過。審核：reviews/2026-10-25-Rerank.md。下一步 Benchmark-4 計分前的 Gate。**
 
 ## 已完成的階段
 
@@ -34,7 +34,7 @@
 這幾段連跑，最後一次驗收（操作員 2026-10-25）；每段都並排比較多個候選。交件期限下週二。
 
 1. **Dense-2 本地向量擴充**：已完成（見上表）。
-2. **Rerank 重新排序**：本機不跑，移到 GPU 主機（操作員 2026-10-25）。程式與規格保留，到 GPU 主機上直接跑。
+2. **Rerank 重新排序**：已在本機內顯（OpenVINO f16）完成，規則採用 gte-rr:rr-10（操作員 2026-10-25 恢復，改用內顯，不移到 GPU 主機）。程式與規格保留。
 3. **Benchmark-4 新保留題**：寫一份全新的封存保留題。理由：現在的 holdout_v2 已經被 BM25-3、BM25-4 等階段用來把關，不再「沒看過」。放在 Gate 之前。 已完成：185 題（可回答 111、需反問 19、文件沒寫 55）；需反問比計畫少 11 題，記入待決清單。
 4. **Gate 把關**：判斷找到的資料夠不夠可靠，決定直接回答、反問、拒答。先做 PASS／CLARIFY／ABSTAIN；ESCALATE（轉人工）等工程確認錯誤清單後再做。
 
@@ -57,3 +57,16 @@
 - **Hit@k**：正確段落出現在前 k 名的題目比例（Hit@1 = 第一名就對）。
 - **chunk**：切好的段落，是搜尋與引用的最小單位。
 - **ablation**：一次只開一個功能、其他不變，量這個功能到底有沒有用。
+
+## 接續步驟（下次 session 從這裡開始）
+
+1. 先讀 rag/CLAUDE.md、docs/PROJECT_CONTEXT.md、docs/MILESTONES.md（Rerank 的 iGPU 段與 Result）、本檔。
+2. 若 reviews/2026-10-25-Rerank.md 結論不是 PASS：照審核意見修好、重跑測試、再審，直到通過。
+3. Gate（MILESTONES Gate 段）：`env -u PYTHONPATH python3 retrieve.py --gate`，產生並 commit eval/results/Gate_fit.json（記下 commit hash）。
+4. v3 的 rerank 分數（內顯、機器要空閒、遊戲不能開）：`env -u PYTHONPATH .venv/bin/python embed.py --rerank-score gte-rr --n 10 --sets holdout_v3`；若 Gate (D) 用的 (model, N) 不同，再為它跑一次。
+5. Benchmark-4 計分：`env -u PYTHONPATH python3 retrieve.py --bench4`（只看總分）。Gate 在 holdout_v3 的 CLARIFY / ABSTAIN 目標。
+6. 各階段 rag-reviewer 審核，審核原文存 reviews/。
+7. docs/ACCEPTANCE-2026-10-26.md 與交件包（草稿 docs/HANDIN-DRAFT.md；「沒有 GPU」一句要改成「只有內顯」）。
+8. 待決清單：docs/PENDING-DECISIONS.md（bge 轉換檢查、2 個模型非 3 個、f16 分數）。
+
+測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py`
