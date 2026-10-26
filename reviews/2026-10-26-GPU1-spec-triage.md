@@ -120,3 +120,41 @@ Read: the 21 findings, the diff, the revised sections, Dense-2, Rerank, Benchmar
     - Add an "Operator list for the combined acceptance" paragraph to GPU-1. Include: the lift of the LLM-reranker exclusion (name the operator statement or ask), Gemma terms, T24 without quantized models, the tier limits and 0.98 target as claude_2's numbers, the US$20 budget, sealed v4 on AWS, and agent-checked-only labels.
 
 **Verdict: needs another revision.** One blocking item (1) and about nine should-fix edits (2-10). All are targeted text changes, not a redesign.
+
+## Round 2: re-check of revision 2 (`e193c9b` vs `902e546`), verbatim
+
+| # | Issue | Status | Evidence in the revised text |
+|---|---|---|---|
+| 1 | TIGPU not scorable from stored scores (blocking) | Resolved | Item 5: "The TIGPU pair list is the top 20 of each TIGPU-eligible first-stage config, scored locally with `gte-rr` OpenVINO f16 into the existing `index/rerank/gte-rr` store … with the combined-peak measurements". Item 2: "Base per tier: T48 and T24 read the CUDA store …; TIGPU and TCPU read the OpenVINO store …; both bases are reported". Timing conflict: new issue B. |
+| 2 | "three" vs four tiers | Resolved | Item 2 "four tier selections: T48, T24, TIGPU, TCPU". Item 6 freeze "the four tier selections and the base". Item 7 "The T48 and T24 selections". |
+| 3 | v4 scored before freeze, wasteful | Resolved | Item 8: "only then is holdout_v4 embedded by the new lanes and scored, for those configs only (their own top N; a short S4 or the tail of S3 …)". Item 1: non-answerable questions "scored only for the base first stage at N = 50". The guard on `index/gpu-sealed/` stays as a backstop. Residuals: issues C and D. |
+| 4 | Benchmark-5 prerequisite, schedule | Resolved | Item 10: "en dev merge comes before S2 … if Benchmark-5 is not ready, S2 / S3 run on the existing sets, and en dev is embedded and scored in the post-freeze session together with v4, the English guard then reported, not applied"; "S3 … by 21:30 (the 22:00 auto-stop) … so S3 starts by 15:30". |
+| 5 | Causal score tokens, smoke check | Resolved | Item 4: per-model table in `embed.py` (template, positive token id, negative token id or none), "logit(positive) − logit(negative), or logit(positive) where the card defines no negative token", and a smoke check on the 8 triples of Rerank amendment B, with "pipeline suspect" on failure. Item 12 tests both. |
+| 6 | Order / budget rule | Resolved | `gte-rr` first. Item 10: "a model starts only if its S2-based estimate fits the remaining budget". Item 5: "a model that is `not run` or partly scored is excluded wholly". The 8B is limited to v2 dev + en dev, base, N=20. |
+| 7 | Cross-encoder precision | Resolved | Cross-encoders are fp32 and the anchor is fp32. |
+| 8 | Stale same-fact rule | Resolved | Item 3 keeps the v2/v3 overlap but states the reason. v4 is reported "by document (CANopen apart from the rest) and with the share of v4 questions whose evidence section is also evidence in the selection set". |
+| 9 | en dev ambiguity | Mostly resolved | The CANopen-unused-sections plan now applies to holdout_v4 only. "An en dev question must not test a fact a v2 dev question tests." Residual: issue E. |
+| 10 | Item 8 cost and undefined behaviour | Resolved | Optimism is an argmax on a 0/1 matrix, integer weights, guards not applied. Intervals only for the first 20 configs and the base. "if all 20 fail, the tier reports 'no eligible config'". |
+| 11 | Backend details | Mostly resolved | One context per config. GGUF `qwen3-4b` "CPU only: reported, eligible in no tier". m3 is fp32. Added m3 and bge-m3 anchors. Residual: issue F. |
+| 12 | Definitions | Resolved | `config_recall@50` vs `union_recall@50`. AUC on "base first stage at N = 20". "first 20 configs in the order". Prefix representation. |
+| 13 | Contamination baseline | Resolved | "the base is at 0.036 on dev and 0.018 on holdout_v2; printed next to the target". |
+| 14 | AWS handling | Resolved | Instance stopped between sessions. S1 includes the transfer test, the 60-minute idle check with a background job, and downloads. "SSM session kept open" in S3. |
+| 15 | Operator list | Resolved | Added; it honestly says the lift of the LLM-reranker exclusion "rests on the 2026-10-26 confirmation of the summary, not on a separate statement". |
+
+New or remaining issues from revision 2:
+
+A. Should-fix: the pair list is still the union of every lane's top 50 over every config. Item 5 still builds the list from "every lane of every config". That includes lanes that are eligible in no tier (GGUF `qwen3-4b`; very likely `qwen3-8b-bf16`, 15.1 GB weights against the 16 GB T48 cap with the +0.5 GB context). It is computed after S2, so the S2 measurements and eligibility are already known. Fix: build the S3 pair list from the configs that are within some tier's limits. Use each such config's own fused top-N (N up to 50), or at least drop lanes that belong to no eligible config. Print the pair count and the estimated S3 hours before S3 starts, and shrink the model list if the estimate exceeds the budget.
+
+B. Should-fix: contradictory timing of the TIGPU scoring. Item 5 says "before the GPU sessions or between them". Item 3 says new question files for stored lanes, including en dev, are embedded on the GPU host in S2. So the en dev part of the TIGPU pair list cannot exist before S2. Fix: state that the TIGPU iGPU scoring runs after S2's vectors return, in parallel with S3 (the local machine is idle then). Drop the unexplained "never 22:00–23:00", or say it comes from the operator's schedule.
+
+C. Minor: post-freeze v4 embedding is incompletely specified. Item 8 says "holdout_v4 is embedded by the new lanes". Stored lanes in a frozen T48/T24 config also need v4 vectors, in their recorded backend and dtype. Fix: say that S4 embeds all lanes of the frozen configs on the host. TIGPU/TCPU configs are embedded locally, with GGUF excluded.
+
+D. Minor: non-answerable pairs are mentioned only in item 9. The text "(pairs inside the N = 50 list scored for the non-answerable questions)" is not in item 5's pair list or in the S2/S3 text. The coverage check would otherwise cover only the selection set. Fix: add the base-first-stage top-50 pairs of the non-answerable dev, v2 and v3 questions to the item-5 pair list, and state that no GPU embedding is needed for them (stored granite vectors).
+
+E. Minor: en dev has no shortfall rule. The "every shortfall accepted and listed" sentence now sits only in the holdout_v4 plan. With "no same fact as v2 dev" and dev's near-complete PJI/MIT coverage, en dev could end well below 80 questions, which weakens the English guard. Fix: apply the shortfall rule to en dev too, and print the English n next to the guard.
+
+F. Minor: the m3 anchor can stop a paid run falsely. The anchor "stored `m3-sparse` / `m3-colbert` scores of 20 dev questions (Spearman ≥ 0.99 per question)" compares against stored scores rounded to 6 decimals. The sparse file shows values like 3.4e-05 and 8e-06, so many are tied or quantized, and a spurious "worse" could stop S1. Fix: compare the top-10 chunk sets, or Spearman only over chunks with a stored score above 1e-4. A failure should mark the m3 lanes on the new sets unusable and report it, not stop the run.
+
+G. Minor: fallback side effect not stated. If Benchmark-5 is late and en dev moves to the post-freeze session, the selection set shrinks by about 80 questions. Item 1 should say so; the English guard is then "reported, not applied", which item 10 already says.
+
+Verdict: Needs another revision. There is no blocking item and no redesign. The edits are about four one-sentence changes: A (pair-list scope and the count/estimate printout before S3), B (TIGPU scoring timing), D (non-answerable pairs in item 5), and F (m3 anchor failure behaviour). C, E and G can ride along.
