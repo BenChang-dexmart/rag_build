@@ -187,3 +187,7 @@
 ## CLI 示範實測（2026-10-25 22:05）
 
 `.venv/bin/python cli.py "PJI57 額定扭力多少"`：Gate PASS（candidate C），第 1 筆為 PJI57 模組規格表；含載入 granite 與內顯 rerank 共 24.6 秒（首次載入）。載入 gte-rr 的 tokenizer 時 transformers 會印出一行 `Do you wish to run the custom code? [y/N]`，不需輸入、會自動繼續（外觀問題，列入待決）。
+
+## CLI 示範重跑（2026-10-26 16:41，Gate 防呆修改之後）
+
+`.venv/bin/python cli.py "PJI57 額定扭力多少"`，真實內顯 rerank（沒有替代 scorer）：`gate: PASS (OK); candidate C; escalate_checked False`，第 1 筆仍是 PJI57 模組規格表（`pji57:A0-20260507-p3:s000:c000`）。
