@@ -3190,3 +3190,40 @@ def test_bench4_by_document_splits_canopen_and_lists_small_groups():
         retrieve.benchmark.aggregate = orig
     assert seen[0] == [f"q{i}" for i in range(8)] and seen[1] == ["q8", "q9"]
     assert out["canopen"]["n_answerable_scored"] == 8 and out["other"] == retrieve.BENCH4_SMALL
+
+
+# --- GPU-1 ---
+def test_gpu1_anchor_judgements_refuse_perturbed_and_label_near_miss():
+    import gpu
+    v = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
+    assert gpu.judge_vectors(v, v, gpu.VEC_MIN_COS)["ok"]
+    assert not gpu.judge_vectors([[1.0, 0.1, 0.0], v[1]], v, gpu.VEC_MIN_COS)["ok"]  # cos 0.995 < 0.999
+    ref = [float(i) for i in range(20)]
+    assert gpu.judge_rerank(ref, ref)["verdict"] == "pass"
+    assert gpu.judge_rerank([x + 0.08 * (i % 2) for i, x in enumerate(ref)], ref)["verdict"] == "near"
+    assert gpu.judge_rerank([x + 0.3 for x in ref[:-1]] + [ref[-1]], ref)["verdict"] == "fail"
+    swapped = ref[:]; swapped[0], swapped[19] = swapped[19], swapped[0]
+    assert gpu.judge_rerank(swapped, ref)["verdict"] == "fail"
+    top = {f"d{i}": float(i) for i in range(15)}
+    want = [sorted(gpu.top_set(top))] * 20
+    assert gpu.judge_m3([top] * 20, want)["ok"]
+    assert not gpu.judge_m3([{**top, "d0": 99.0}] * 3 + [top] * 17, want)["ok"]  # 17 of 20 equal < 18
+
+
+def test_gpu1_anchors_report_systemexit_and_stop(tmp_path, monkeypatch):
+    """A helper raising SystemExit (check_code, hf_snapshot) is reported in s1.json, not fatal (review 2026-10-26)."""
+    import json
+    import gpu
+    ref = tmp_path / "ref.json"
+    ref.write_text(json.dumps({"granite": {}, "bge-m3": {}, "gte-rr": {}}), "utf-8")
+    monkeypatch.setattr(gpu, "REF", ref)
+    monkeypatch.setattr(gpu, "OUT", tmp_path / "out")
+    monkeypatch.setattr(gpu, "_granite", lambda r, d: {"ok": True})
+    monkeypatch.setattr(gpu, "_m3", lambda r, d: {})
+
+    def boom(r, d):
+        raise SystemExit("gte-rr: stored rerank scores were made with other settings")
+    monkeypatch.setattr(gpu, "_gte", boom)
+    res = gpu.anchors("cpu")
+    assert res["stop"] and "SystemExit" in res["gte-rr"]["error"] and "five" not in res
+    assert json.loads((tmp_path / "out" / "s1.json").read_text("utf-8"))["stop"]

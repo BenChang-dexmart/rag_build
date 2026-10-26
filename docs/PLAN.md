@@ -2,7 +2,7 @@
 
 規格以 `docs/MILESTONES.md` 為準；本頁是給操作員看的白話摘要，每次驗收後更新。階段名稱 2026-10-24 改為「英文名-序號（中文說明）」，舊代號寫在括號內，內文、程式設定名、審核檔名、commit 仍用舊代號。
 
-**進度（2026-10-25 22:05）：📍 Dense-2 → Rerank → Benchmark-4 計分 → Gate 全部跑完。Rerank 採用 gte-rr:rr-10（內顯）；holdout_v3 EvidenceMRR 0.753 → 0.804；Gate 採用 C，v3 上 CLARIFY 8/19、ABSTAIN 14/55（目標未達）。驗收報告 docs/ACCEPTANCE-2026-10-26.md、交件包 docs/HANDIN.md。審核全部通過；CLI 示範已實跑。2026-10-26：操作員對 13 項待決的決定已記錄（驗收報告「操作員決定」段；抽查 28 題略過；Gate 防呆 `GATE_ADOPTED` 已加）。四段完成但未標 PASSED：品質目標（作答率 ≥ 95 %、事實錯誤 ≤ 0.5 %）未達。下一步：GPU 主機選 dense＋rerank 模型。**
+**進度（2026-10-25 22:05）：📍 Dense-2 → Rerank → Benchmark-4 計分 → Gate 全部跑完。Rerank 採用 gte-rr:rr-10（內顯）；holdout_v3 EvidenceMRR 0.753 → 0.804；Gate 採用 C，v3 上 CLARIFY 8/19、ABSTAIN 14/55（目標未達）。驗收報告 docs/ACCEPTANCE-2026-10-26.md、交件包 docs/HANDIN.md。審核全部通過；CLI 示範已實跑。2026-10-26：操作員對 13 項待決的決定已記錄（驗收報告「操作員決定」段；抽查 28 題略過；Gate 防呆 `GATE_ADOPTED` 已加）。四段完成但未標 PASSED：品質目標（作答率 ≥ 95 %、事實錯誤 ≤ 0.5 %）未達。下一步：GPU 主機選 dense＋rerank 模型（S1 程式已備好，等操作員一起開機）。**
 
 ## 已完成的階段
 
@@ -60,15 +60,13 @@
 
 ## 接續步驟（下次 session 從這裡開始）
 
-2026-10-25 22:05 狀態：下列 1–7 已完成（Rerank、Gate、Benchmark-4 計分、審核、驗收報告、交件包）。下次只需：讀 docs/ACCEPTANCE-2026-10-26.md，等操作員對待決事項的決定，照決定處理（例如 bge 第二次轉換、emb-gemma 是否重新考慮）。
+2026-10-26 18:00 狀態：GPU-1 第一次開機（S1）的程式已備好並審核修正；Benchmark-5（英文開發題＋封存題 holdout_v4）的工具已寫好並審核通過，題目還沒寫。GPU 主機未開機。這台筆電只有 6 GB 記憶體：載入模型的工作與完整 pytest 一次只跑一個。
 
-1. 先讀 rag/CLAUDE.md、docs/PROJECT_CONTEXT.md、docs/MILESTONES.md（Rerank 的 iGPU 段與 Result）、本檔。
-2. 若 reviews/2026-10-25-Rerank.md 結論不是 PASS：照審核意見修好、重跑測試、再審，直到通過。
-3. Gate（MILESTONES Gate 段）：`env -u PYTHONPATH python3 retrieve.py --gate`，產生並 commit eval/results/Gate_fit.json（記下 commit hash）。
-4. v3 的 rerank 分數（內顯、機器要空閒、遊戲不能開）：`env -u PYTHONPATH .venv/bin/python embed.py --rerank-score gte-rr --n 10 --sets holdout_v3`；若 Gate (D) 用的 (model, N) 不同，再為它跑一次。
-5. Benchmark-4 計分：`env -u PYTHONPATH python3 retrieve.py --bench4`（只看總分）。Gate 在 holdout_v3 的 CLARIFY / ABSTAIN 目標。
-6. 各階段 rag-reviewer 審核，審核原文存 reviews/。
-7. docs/ACCEPTANCE-2026-10-26.md 與交件包（草稿 docs/HANDIN-DRAFT.md；「沒有 GPU」一句要改成「只有內顯」）。
-8. 待決清單：docs/PENDING-DECISIONS.md（bge 轉換檢查、2 個模型非 3 個、f16 分數）。
+1. 先讀 rag/CLAUDE.md、docs/PROJECT_CONTEXT.md（「目標收斂」）、docs/MILESTONES.md（Benchmark-5、GPU-1）、本檔。
+2. S1（要操作員在場）：照 docs/GPU-RUNBOOK.md 第 0–8 步，第 0 步重新打包：`.venv/bin/python gpu.py --anchor-ref && ./gpu_pack.sh`。開機、關機由 claude_2 執行（`aws ec2 start-instances / stop-instances --instance-ids i-0c69a8517c63b94f1 --profile isaac --region ap-northeast-1`）。結果 `gpu_job/s1_result.tgz` 帶回後解開看 `out/s1.json`。
+3. 本機 CPU 試跑（已做，2026-10-26）：`env -u PYTHONPATH HF_HUB_OFFLINE=1 .venv/bin/python gpu.py --anchors --device cpu </dev/null`，應印 `ANCHORS OK m3_usable` 與一行 `five`。
+4. Benchmark-5 寫題（不需 GPU）：`python3 eval/bv2.py --stage bv5 plan dev` → 每批 `brief B` 產生寫題說明 → 寫題 agent、程式檢查、盲驗 agent、裁決、同事實檢查 → `merge dev`；之後才 `plan holdout`，同樣流程後 `merge holdout`（封存，只看 id 與數字）。流程參考 reviews/2026-10-25-Benchmark4-agent-log.md。
+5. S2 / S3 程式（新 dense lane、因果 reranker 分數表、TIGPU、`--gpu1` 選擇與凍結）尚未寫。
+6. 審核原文：reviews/2026-10-26-GPU1-S1-code-review.md、reviews/2026-10-26-Benchmark5-code-review.md。
 
-測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py`
+測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py`

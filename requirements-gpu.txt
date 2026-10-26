@@ -1,0 +1,17 @@
+# GPU-1 host (MILESTONES GPU-1 item 10): same versions as the local .venv, torch built for CUDA (host driver 580).
+# Installed by gpu_s1.sh with uv into Python 3.14 (uv-managed), never into the system Python.
+torch==2.14.1
+transformers==5.20.2
+sentence-transformers==6.2.0
+huggingface_hub==1.33.0
+hf-xet==1.7.0
+tokenizers==0.23.3
+safetensors==0.8.0
+accelerate==1.15.0
+numpy==2.5.4
+scipy==1.18.1
+scikit-learn==1.9.1
+psutil==7.2.2
+PyYAML==6.0.3
+regex==2026.9.29
+tqdm==4.70.1

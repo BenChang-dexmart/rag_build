@@ -6,3 +6,4 @@ tech file/*.pdf
 tech file/*.step
 .venv/
 .env
+gpu_job/
