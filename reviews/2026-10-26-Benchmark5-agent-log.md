@@ -501,3 +501,1241 @@ Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/en-D07.
 - notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
 
 Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check en-D07` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names (dev set, but the main thread's context is kept small). Return: rows written and shortfall against the quota.```
+
+## holdout_v4 (sealed)
+
+plan holdout: 18 batches (ho5-H01..H18), 240 planned, English 84, doc_form asked 45 (item 1 wants 24), fresh CANopen pool 89 sections. Briefs from gen5h.py (gen5.py with the sealed wording; same-fact reads both dev files; Chinese / English same-fact rule). writers H01-H18 launched 18:27.
+writer H08: 8/8, check 0 (1 run); stray generator script deleted unread. verifier H08 launched.
+writers H03 15/15, H04 9/9, H06 8/8; check 0 (1 run each). verifiers H03 H04 H06 H08 launched.
+writer H18 8/8, check 0; verifier H18 launched.
+writers H05 16/16, H07 16/16; check 0. verifiers H05 H07 launched.
+writers H09 16/16, H13 15/15, H14 14/14, H15 14/14, H17 16/16; check 0. verifiers launched.
+writers H01 15/15 (3 check runs), H12 15/15 (2 runs); verifiers H01 H12 launched. verifier H04 9.
+writers H10 16/16 (its generator script was removed by the main thread's stray-script cleanup while it ran; final check 0), H11 16/16 (2 runs), H16 14/14; verifiers H10 H11 H16 launched. verifiers H03 15, H06 8, H18 8.
+verifiers H05 16, H07 16, H08 8, H17 16. compare: H03 13/2, H04 9/0, H05 11/5, H06 8/0, H07 13/3, H08 3/5, H18 7/1, H17 16/0. adjudicators r1 launched for H03 H05 H07 H08 H18 (same extra rules as dev: name the product; identical mode-section text all relevant).
+verifiers H01 15, H09 16, H13 15, H14 14, H15 14. compare: H01 10/5, H09 8/8, H13 5/10, H14 6/8, H15 6/8. adjudicators r1 launched for these 5.
+adjudicate r1 H18: kept 1; re-verify none (first compare hit JSONDecodeError on an empty shared status file while other agents wrote it; re-run worked: tool note, bv2 status file is not safe for concurrent agents). verifier H12 15.
+adjudicate r1: H03 kept 1 rewritten 1 (re-verify 07), H05 kept 5, H07 kept 2 rewritten 1 (re-verify 10), H08 kept 4 rewritten 1 (re-verify 08). Re-verify deferred to after same-fact. verifiers H10 16, H11 16; compare H12 7/8.
+compare H10 7/9, H11 5/11; adjudicators r1 H10 H11 H12 launched.
+verifier H16 14; compare 4/10; adjudicator r1 H16 launched. writer H02 not yet returned.
+adjudicate r1: H13 kept 10 (agent built its decision file with a script in bv5/, removed later unread), H15 kept 8; re-verify none.
+adjudicate r1: H01 kept 2 rewritten 3 (re-verify 09 12 13), H09 kept 8, H10 kept 9, H12 kept 7 rewritten 1 (re-verify 11), H14 kept 7 rewritten 1 (re-verify 07). adj_h13_build.py deleted unread.
+writer H02 returned: 9/9, check 0 problems (one earlier check run hung and was killed; the agent touched /tmp/dummy once and deleted it).
+verifier H02 launched (Sonnet).
+adjudicate r1: H16 kept 8 rewritten 2 (re-verify 11 14).
+verifier H02 9; compare 6/3; adjudicator r1 H02 launched.
+adjudicate r1: H02 kept 1 rewritten 2 (re-verify 05 06).
+adjudicate r1: H11 kept 10 rewritten 1 (re-verify 03). Agent's report went past ids and counts: it gave the reason for the rewrite (the question named no product, and the answer differs by product) and the section numbers it left out. Noted as a seal slip; no question text, answer or evidence was shown. All 18 batches done with round 1.
+overlap holdout: 122 of 240 flagged (product and cross batches nearly all, as expected: dev already used most PJI/MIT sections). Same-fact agents launched in 5 groups (H01-04, H05-08, H09-12, H13-16, H17-18).
+samefact: H17 replaced 15 dropped 0, H18 replaced 7 dropped 0; check 0.
+re-verify H17 (15 ids), H18 (7 ids) launched.
+re-verify H18 (7): compare 6/1; adjudicator r2 H18 launched.
+re-verify H17 (15): compare 11/5; adjudicator r2 H17 launched.
+samefact H13-16: H13 replaced 6, H14 3, H15 3 dropped 5 (9/14 left), H16 2 dropped 4 (10/14 left); check 0. Agent replaced beyond the program list (dev-fact and cross-batch duplicates). Re-verify adds r1 ids H14-07, H16-14 (H16-11 dropped).
+adjudicate r2 H18: kept 1; re-verify none. H18 settled. Re-verify H13 (6), H14 (4), H15 (3), H16 (3) launched in one agent.
+adjudicate r2 H17: kept 5 (2 apply runs: evidence under 8 chars fixed); re-verify none. H17 settled.
+samefact H09-12: H09 replaced 8, H10 7, H11 6, H12 3 dropped 2 (13/15 left); check 0. Re-verify adds r1 id H12-11.
+samefact H01-04: H01 replaced 7 dropped 8 (7/15 left), H02 replaced 7 dropped 2 (7/9), H03 replaced 7 dropped 6 (9/15), H04 replaced 7 dropped 1 (8/9); check 0. 4 caught beyond the program list (dev evidence under 8 chars, missed by overlap). pji57 holdout 14/24, pji78 17/24: documents too small for more facts outside dev and the other drafts. r1 re-verify ids all covered (H01-13 dropped). Re-verify H01-04 and H09-12 launched.
+re-verify H13 (6) 9/2, H14 (4) 6/2, H15 (3) 7/1, H16 (3) 6/1. Verifier opened the old verify files before deciding (said sets were decided from the corpus). Adjudicator r2 H13-16 launched (one agent).
+re-verify H01 (7) 7/0, H02 (7) 7/0, H03 (7) 8/1, H04 (7) 7/1. H01, H02 settled. Adjudicator r2 H03-04 launched.
+adjudicate r2 H13 kept 2, H14 kept 2, H15 kept 1, H16 kept 1 (2 apply runs for H13, H14); re-verify none. H13-16 settled.
+re-verify H09 (8) 9/2, H10 (7) 13/0, H11 (6) 7/2, H12 (4) 7/1. H10 settled. Adjudicator r2 H09, H11, H12 launched. Tool note: the re-verify brief says to update the existing verify file, so re-verifiers see the earlier verifier's sets (less blind); next time write re-verify sets to a separate file and merge by program.
+samefact H05-08: H05 replaced 11 dropped 1, H06 5 dropped 1, H07 14 dropped 1, H08 7 dropped 0; check 0. Agent redid 8 rows that clashed with concurrent H17/H18 rewrites. r1 re-verify ids H07-10, H08-08 covered. Re-verify H05-08 launched.
+adjudicate r2 H03 kept 1, H04 kept 1; re-verify none. H03, H04 settled.
+re-verify H05 (11) 10/3, H06 (5) 7/0. H06 settled. Adjudicator r2 H05 launched.
+adjudicate r2 H09 kept 2 (2 apply runs: evidence made verbatim), H11 kept 2, H12 kept 1; re-verify none. H09, H11, H12 settled. The agent grepped eval/bv2.py once (code, not a question file). re-verify H07 (14) 13/2, H08 (7) 6/1; adjudicator r2 H07-08 launched.
+adjudicate r2 H05 kept 3 (2 apply runs: evidence made verbatim); re-verify none. H05 settled.
+adjudicate r2 H07 kept 2, H08 kept 1; re-verify none. All 18 holdout batches settled.
+overlap holdout (final): 5 flagged; drop_overlap dropped 5 (H03-12 H05-16 H12-10 H14-03 H17-10).
+merge holdout: eval/holdout_v4.jsonl 204 questions (planned 240), 0 errors; validate 0 errors. Per document canopen 107, cross 23, mit 23, pji106 21, pji57 14, pji78 16; zh 134, en 70 (English share 0.343); CANopen share 0.525; technical_identifier 66; doc_form notes 36 (0.176); lexical overlap en 0.237, zh 0.202; evidence overlap with v2 dev and en dev 0; questions with a section v2 dev or en dev uses 117 (reported). Shortfall (merged/planned): canopen/natural_language_paraphrase 25/28, canopen/protocol_howto 31/35, canopen/technical_identifier 51/57, cross 23/24, mit/protocol_howto 5/6, pji106/protocol_howto 1/2, pji106/technical_identifier 3/5, pji57/alias 2/5, pji57/exact_spec 6/7, pji57/natural_language_paraphrase 3/5, pji57/technical_identifier 1/5, pji78/alias 3/5, pji78/natural_language_paraphrase 2/5, pji78/protocol_howto 1/2, pji78/technical_identifier 3/5. Labels agent-checked only (no operator sample, Benchmark-5 item 4). The share of v4 questions whose evidence section is also evidence in the selection set (holdout_v2 + v3, item 3) is computed when GPU-1 scores v4 (not yet coded).
+
+## Briefs, holdout (verbatim)
+
+### adjud-ho5-H01_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H01.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H01` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H01.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H01.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H01.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H01` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H01`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H02_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H02.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H02` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H02.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H02.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H02.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H02` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H02`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H03_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H03.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H03` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H03.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H03.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H03.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H03` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H03`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H03_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H03.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H03` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H03.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H03.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H03.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H03` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H03`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H04_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H04.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H04` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H04.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H04.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H04.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H04` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H04`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H05_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H05.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H05` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H05.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H05.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H05.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H05` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H05`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H05_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H05.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H05` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H05.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H05.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H05.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H05` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H05`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H07_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H07.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H07` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H07.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H07.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H07.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H07` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H07`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H07_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H07.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H07` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H07.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H07.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H07.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H07` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H07`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H08_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H08.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H08` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H08.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H08.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H08.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H08` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H08`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H08_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H08.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H08` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H08.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H08.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H08.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H08` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H08`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H09_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H09.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H09` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H09.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H09.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H09.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H09` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H09`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H09_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H09.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H09` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H09.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H09.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H09.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H09` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H09`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H10_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H10.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H10` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H10.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H10.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H10.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H10` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H10`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H11_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H11.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H11` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H11.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H11.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H11.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H11` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H11`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H11_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H11.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H11` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H11.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H11.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H11.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H11` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H11`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H12_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H12.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H12` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H12.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H12.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H12.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H12` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H12`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H12_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H12.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H12` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H12.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H12.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H12.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H12` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H12`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H13_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H13.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H13` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H13.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H13.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H13.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H13` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H13`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H13_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H13.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H13` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H13.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H13.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H13.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H13` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H13`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H14_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H14.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H14` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H14.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H14.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H14.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H14` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H14`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H14_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H14.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H14` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H14.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H14.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H14.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H14` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H14`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H15_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H15.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H15` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H15.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H15.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H15.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H15` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H15`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H15_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H15.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H15` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H15.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H15.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H15.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H15` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H15`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H16_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H16.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H16` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H16.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H16.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H16.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H16` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H16`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H16_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H16.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H16` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H16.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H16.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H16.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H16` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H16`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H17_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H17.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H17` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H17.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H17.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H17.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H17` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H17`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H17_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H17.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H17` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H17.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H17.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H17.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H17` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H17`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H18_1.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H18.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H18` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H18.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H18.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the correct full relevant list: each entry {"doc_id", "section_index", "section_title", "evidence": verbatim substring of at least 8 characters containing the answer}), "rewrite" (with "row": a complete corrected question object with all fields, same id, same category; when the question is ambiguous in a way it should not be, or its answer is wrong), "drop", or "unsettled" (only if the documents leave it genuinely undecidable; these go to a human). A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H18.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H18` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H18`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### adjud-ho5-H18_2.txt
+
+```
+You are an independent adjudicator for benchmark questions about Dexmart motor-drive documents. You took no part in writing or verifying them. A writer and a blind verifier disagree about which sections answer some questions in batch ho5-H18.
+
+First run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 compare ho5-H18` (it writes the dispute file). Read /home/ben/dexmart-rag-sealed/bv5/dispute/ho5-H18.json, the full questions in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H18.jsonl, and the sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (grep / sed). Do not run the retriever or open /data/Dexmart/rag/eval/ or reviews/ files.
+
+For each disputed id, read the question and every section either side named, and decide one action: "keep" (with the full relevant list as above), "drop", or "unsettled". No rewrites in this round.. A section belongs in relevant only if it really contains the answer (for ambiguous CLARIFY questions: the candidate answer of each product). If there are no disputes, write {}. Write /home/ben/dexmart-rag-sealed/bv5/adjudicate/ho5-H18.json as {"<id>": {"action": ..., ...}}, then run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply ho5-H18` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H18`; if check reports a problem in an id you decided, fix your decision file and run both again. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: ids decided, and the ids printed after "re-verify:" by apply (ids only).
+```
+
+### samefact-ho5-H01_ho5-H02_ho5-H03_ho5-H04.txt
+
+```
+You check new sealed holdout questions for facts already tested by the development sets (Dexmart motor-drive retrieval benchmark). Your batches: ho5-H01, ho5-H02, ho5-H03, ho5-H04.
+
+Read /data/Dexmart/rag/eval/benchmark_v2_dev.jsonl and /data/Dexmart/rag/eval/benchmark_v2_dev_en.jsonl (the two dev files; you may read them), the drafts /home/ben/dexmart-rag-sealed/bv5/draft/<batch>.jsonl of your batches, the other bv5 drafts in /home/ben/dexmart-rag-sealed/bv5/draft/ (to catch duplicates inside the new set), and /home/ben/dexmart-rag-sealed/bv5/overlap.json if present (evidence-overlap pairs found by the program; first run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 overlap holdout`). Do not open any other eval file (no holdout_v1, no holdout_v2), no reviews/, and do not run the retriever.
+
+Rules: an answerable question must not test a fact a dev question tests (same value of the same item of the same product or protocol object), nor duplicate another new question; a Chinese and an English new question must not test the same fact. A replacement keeps the language of the question it replaces (field phrasing of its batch record in plan.json; notes keep role: and lang:). A question listed in overlap.json must be replaced. For each question that breaks a rule, write a replacement that tests a different fact from the same sections (/home/ben/dexmart-rag-sealed/bv5/src/<batch>.txt; for non-answerable batches, /home/ben/dexmart-rag-sealed/bv5/corpus.txt), same category, all fields as in the draft (verbatim evidence of at least 8 characters), or drop it if no distinct fact is left.
+
+Write /home/ben/dexmart-rag-sealed/bv5/samefact/<batch>.json per batch as {"<id>": {"action": "rewrite", "row": {...full row, same id...}} or {"action": "drop"}} (only ids you change; {} if none), then for each batch run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply <batch> samefact` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check <batch>`, fixing until check reports 0 problems. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return per batch: replaced, dropped, and the ids printed after "re-verify:" (ids only).
+```
+
+### samefact-ho5-H05_ho5-H06_ho5-H07_ho5-H08.txt
+
+```
+You check new sealed holdout questions for facts already tested by the development sets (Dexmart motor-drive retrieval benchmark). Your batches: ho5-H05, ho5-H06, ho5-H07, ho5-H08.
+
+Read /data/Dexmart/rag/eval/benchmark_v2_dev.jsonl and /data/Dexmart/rag/eval/benchmark_v2_dev_en.jsonl (the two dev files; you may read them), the drafts /home/ben/dexmart-rag-sealed/bv5/draft/<batch>.jsonl of your batches, the other bv5 drafts in /home/ben/dexmart-rag-sealed/bv5/draft/ (to catch duplicates inside the new set), and /home/ben/dexmart-rag-sealed/bv5/overlap.json if present (evidence-overlap pairs found by the program; first run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 overlap holdout`). Do not open any other eval file (no holdout_v1, no holdout_v2), no reviews/, and do not run the retriever.
+
+Rules: an answerable question must not test a fact a dev question tests (same value of the same item of the same product or protocol object), nor duplicate another new question; a Chinese and an English new question must not test the same fact. A replacement keeps the language of the question it replaces (field phrasing of its batch record in plan.json; notes keep role: and lang:). A question listed in overlap.json must be replaced. For each question that breaks a rule, write a replacement that tests a different fact from the same sections (/home/ben/dexmart-rag-sealed/bv5/src/<batch>.txt; for non-answerable batches, /home/ben/dexmart-rag-sealed/bv5/corpus.txt), same category, all fields as in the draft (verbatim evidence of at least 8 characters), or drop it if no distinct fact is left.
+
+Write /home/ben/dexmart-rag-sealed/bv5/samefact/<batch>.json per batch as {"<id>": {"action": "rewrite", "row": {...full row, same id...}} or {"action": "drop"}} (only ids you change; {} if none), then for each batch run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply <batch> samefact` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check <batch>`, fixing until check reports 0 problems. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return per batch: replaced, dropped, and the ids printed after "re-verify:" (ids only).
+```
+
+### samefact-ho5-H09_ho5-H10_ho5-H11_ho5-H12.txt
+
+```
+You check new sealed holdout questions for facts already tested by the development sets (Dexmart motor-drive retrieval benchmark). Your batches: ho5-H09, ho5-H10, ho5-H11, ho5-H12.
+
+Read /data/Dexmart/rag/eval/benchmark_v2_dev.jsonl and /data/Dexmart/rag/eval/benchmark_v2_dev_en.jsonl (the two dev files; you may read them), the drafts /home/ben/dexmart-rag-sealed/bv5/draft/<batch>.jsonl of your batches, the other bv5 drafts in /home/ben/dexmart-rag-sealed/bv5/draft/ (to catch duplicates inside the new set), and /home/ben/dexmart-rag-sealed/bv5/overlap.json if present (evidence-overlap pairs found by the program; first run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 overlap holdout`). Do not open any other eval file (no holdout_v1, no holdout_v2), no reviews/, and do not run the retriever.
+
+Rules: an answerable question must not test a fact a dev question tests (same value of the same item of the same product or protocol object), nor duplicate another new question; a Chinese and an English new question must not test the same fact. A replacement keeps the language of the question it replaces (field phrasing of its batch record in plan.json; notes keep role: and lang:). A question listed in overlap.json must be replaced. For each question that breaks a rule, write a replacement that tests a different fact from the same sections (/home/ben/dexmart-rag-sealed/bv5/src/<batch>.txt; for non-answerable batches, /home/ben/dexmart-rag-sealed/bv5/corpus.txt), same category, all fields as in the draft (verbatim evidence of at least 8 characters), or drop it if no distinct fact is left.
+
+Write /home/ben/dexmart-rag-sealed/bv5/samefact/<batch>.json per batch as {"<id>": {"action": "rewrite", "row": {...full row, same id...}} or {"action": "drop"}} (only ids you change; {} if none), then for each batch run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply <batch> samefact` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check <batch>`, fixing until check reports 0 problems. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return per batch: replaced, dropped, and the ids printed after "re-verify:" (ids only).
+```
+
+### samefact-ho5-H13_ho5-H14_ho5-H15_ho5-H16.txt
+
+```
+You check new sealed holdout questions for facts already tested by the development sets (Dexmart motor-drive retrieval benchmark). Your batches: ho5-H13, ho5-H14, ho5-H15, ho5-H16.
+
+Read /data/Dexmart/rag/eval/benchmark_v2_dev.jsonl and /data/Dexmart/rag/eval/benchmark_v2_dev_en.jsonl (the two dev files; you may read them), the drafts /home/ben/dexmart-rag-sealed/bv5/draft/<batch>.jsonl of your batches, the other bv5 drafts in /home/ben/dexmart-rag-sealed/bv5/draft/ (to catch duplicates inside the new set), and /home/ben/dexmart-rag-sealed/bv5/overlap.json if present (evidence-overlap pairs found by the program; first run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 overlap holdout`). Do not open any other eval file (no holdout_v1, no holdout_v2), no reviews/, and do not run the retriever.
+
+Rules: an answerable question must not test a fact a dev question tests (same value of the same item of the same product or protocol object), nor duplicate another new question; a Chinese and an English new question must not test the same fact. A replacement keeps the language of the question it replaces (field phrasing of its batch record in plan.json; notes keep role: and lang:). A question listed in overlap.json must be replaced. For each question that breaks a rule, write a replacement that tests a different fact from the same sections (/home/ben/dexmart-rag-sealed/bv5/src/<batch>.txt; for non-answerable batches, /home/ben/dexmart-rag-sealed/bv5/corpus.txt), same category, all fields as in the draft (verbatim evidence of at least 8 characters), or drop it if no distinct fact is left.
+
+Write /home/ben/dexmart-rag-sealed/bv5/samefact/<batch>.json per batch as {"<id>": {"action": "rewrite", "row": {...full row, same id...}} or {"action": "drop"}} (only ids you change; {} if none), then for each batch run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply <batch> samefact` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check <batch>`, fixing until check reports 0 problems. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return per batch: replaced, dropped, and the ids printed after "re-verify:" (ids only).
+```
+
+### samefact-ho5-H17_ho5-H18.txt
+
+```
+You check new sealed holdout questions for facts already tested by the development sets (Dexmart motor-drive retrieval benchmark). Your batches: ho5-H17, ho5-H18.
+
+Read /data/Dexmart/rag/eval/benchmark_v2_dev.jsonl and /data/Dexmart/rag/eval/benchmark_v2_dev_en.jsonl (the two dev files; you may read them), the drafts /home/ben/dexmart-rag-sealed/bv5/draft/<batch>.jsonl of your batches, the other bv5 drafts in /home/ben/dexmart-rag-sealed/bv5/draft/ (to catch duplicates inside the new set), and /home/ben/dexmart-rag-sealed/bv5/overlap.json if present (evidence-overlap pairs found by the program; first run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 overlap holdout`). Do not open any other eval file (no holdout_v1, no holdout_v2), no reviews/, and do not run the retriever.
+
+Rules: an answerable question must not test a fact a dev question tests (same value of the same item of the same product or protocol object), nor duplicate another new question; a Chinese and an English new question must not test the same fact. A replacement keeps the language of the question it replaces (field phrasing of its batch record in plan.json; notes keep role: and lang:). A question listed in overlap.json must be replaced. For each question that breaks a rule, write a replacement that tests a different fact from the same sections (/home/ben/dexmart-rag-sealed/bv5/src/<batch>.txt; for non-answerable batches, /home/ben/dexmart-rag-sealed/bv5/corpus.txt), same category, all fields as in the draft (verbatim evidence of at least 8 characters), or drop it if no distinct fact is left.
+
+Write /home/ben/dexmart-rag-sealed/bv5/samefact/<batch>.json per batch as {"<id>": {"action": "rewrite", "row": {...full row, same id...}} or {"action": "drop"}} (only ids you change; {} if none), then for each batch run `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply <batch> samefact` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check <batch>`, fixing until check reports 0 problems. Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return per batch: replaced, dropped, and the ids printed after "re-verify:" (ids only).
+```
+
+### verifier-ho5-H01_ho5-H01-01_ho5-H01-02_ho5-H01-03_ho5-H01-04_ho5-H01-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H01.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H01-01 ho5-H01-02 ho5-H01-03 ho5-H01-04 ho5-H01-06 ho5-H01-09 ho5-H01-12. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H01.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H01.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H01.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H01.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H02_ho5-H02-01_ho5-H02-02_ho5-H02-03_ho5-H02-05_ho5-H02-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H02.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H02-01 ho5-H02-02 ho5-H02-03 ho5-H02-05 ho5-H02-06 ho5-H02-08 ho5-H02-09. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H02.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H02.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H02.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H02.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H03_ho5-H03-01_ho5-H03-04_ho5-H03-06_ho5-H03-07_ho5-H03-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H03.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H03-01 ho5-H03-04 ho5-H03-06 ho5-H03-07 ho5-H03-08 ho5-H03-10 ho5-H03-12. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H03.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H03.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H03.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H03.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H04_ho5-H04-01_ho5-H04-02_ho5-H04-03_ho5-H04-04_ho5-H04-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H04.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H04-01 ho5-H04-02 ho5-H04-03 ho5-H04-04 ho5-H04-07 ho5-H04-08 ho5-H04-09. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H04.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H04.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H04.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H04.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H05_ho5-H05-01_ho5-H05-02_ho5-H05-03_ho5-H05-04_ho5-H05-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H05.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H05-01 ho5-H05-02 ho5-H05-03 ho5-H05-04 ho5-H05-05 ho5-H05-07 ho5-H05-08 ho5-H05-09 ho5-H05-10 ho5-H05-15 ho5-H05-16. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H05.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H05.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H05.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H05.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H06_ho5-H06-01_ho5-H06-02_ho5-H06-03_ho5-H06-04_ho5-H06-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H06.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H06-01 ho5-H06-02 ho5-H06-03 ho5-H06-04 ho5-H06-07. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H06.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H06.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H06.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H06.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H07_ho5-H07-01_ho5-H07-02_ho5-H07-03_ho5-H07-04_ho5-H07-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H07.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H07-01 ho5-H07-02 ho5-H07-03 ho5-H07-04 ho5-H07-06 ho5-H07-07 ho5-H07-08 ho5-H07-09 ho5-H07-10 ho5-H07-11 ho5-H07-12 ho5-H07-13 ho5-H07-14 ho5-H07-15. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H07.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H07.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H07.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H07.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H08_ho5-H08-02_ho5-H08-03_ho5-H08-04_ho5-H08-05_ho5-H08-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H08.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H08-02 ho5-H08-03 ho5-H08-04 ho5-H08-05 ho5-H08-06 ho5-H08-07 ho5-H08-08. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H08.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H08.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H08.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H08.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H09_ho5-H09-01_ho5-H09-03_ho5-H09-05_ho5-H09-06_ho5-H09-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H09.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H09-01 ho5-H09-03 ho5-H09-05 ho5-H09-06 ho5-H09-07 ho5-H09-09 ho5-H09-10 ho5-H09-13. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H09.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H09.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H09.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H09.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H10_ho5-H10-02_ho5-H10-03_ho5-H10-04_ho5-H10-05_ho5-H10-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H10.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H10-02 ho5-H10-03 ho5-H10-04 ho5-H10-05 ho5-H10-07 ho5-H10-09 ho5-H10-12. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H10.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H10.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H10.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H10.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H11_ho5-H11-03_ho5-H11-07_ho5-H11-09_ho5-H11-11_ho5-H11-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H11.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H11-03 ho5-H11-07 ho5-H11-09 ho5-H11-11 ho5-H11-13 ho5-H11-15. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H11.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H11.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H11.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H11.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H12_ho5-H12-01_ho5-H12-09_ho5-H12-10_ho5-H12-11.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H12.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H12-01 ho5-H12-09 ho5-H12-10 ho5-H12-11. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H12.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H12.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H12.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H12.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H13_ho5-H13-04_ho5-H13-05_ho5-H13-08_ho5-H13-10_ho5-H13-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H13.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H13-04 ho5-H13-05 ho5-H13-08 ho5-H13-10 ho5-H13-11 ho5-H13-13. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H13.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H13.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H13.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H13.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H14_ho5-H14-02_ho5-H14-03_ho5-H14-05_ho5-H14-07.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H14.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H14-02 ho5-H14-03 ho5-H14-05 ho5-H14-07. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H14.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H14.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H14.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H14.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H15_ho5-H15-04_ho5-H15-09_ho5-H15-14.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H15.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H15-04 ho5-H15-09 ho5-H15-14. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H15.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H15.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H15.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H15.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H16_ho5-H16-03_ho5-H16-12_ho5-H16-14.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H16.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H16-03 ho5-H16-12 ho5-H16-14. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H16.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H16.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H16.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H16.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H17_ho5-H17-01_ho5-H17-02_ho5-H17-03_ho5-H17-04_ho5-H17-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H17.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H17-01 ho5-H17-02 ho5-H17-03 ho5-H17-04 ho5-H17-05 ho5-H17-06 ho5-H17-08 ho5-H17-09 ho5-H17-10 ho5-H17-11 ho5-H17-12 ho5-H17-13 ho5-H17-14 ho5-H17-15 ho5-H17-16. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H17.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H17.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H17.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H17.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H18_ho5-H18-01_ho5-H18-03_ho5-H18-04_ho5-H18-05_ho5-H18-.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H18.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify only these ids: ho5-H18-01 ho5-H18-03 ho5-H18-04 ho5-H18-05 ho5-H18-06 ho5-H18-07 ho5-H18-08. Update just those keys in /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H18.json (create it if missing), keeping other keys unchanged. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### verifier-ho5-H18.txt
+
+```
+You are a blind verifier for benchmark questions about Dexmart motor-drive documents. Read questions from /home/ben/dexmart-rag-sealed/bv5/blind/ho5-H18.jsonl (id and question only). Search /home/ben/dexmart-rag-sealed/bv5/corpus.txt (the whole external corpus; sections are headed "=== doc_id s<section_index> | title ==="; it is large, use grep / sed) for every section that answers each question. Do not run the retriever and do not open any other file (no drafts, no plan.json, no /data/Dexmart/rag/eval/ files, no reviews/).
+
+For each question decide the set of sections that contain its answer: all of them, not just the best one. If the question names no product and the answer differs by product, list the candidate section of every product. If no section answers it, the set is empty.
+
+Verify every question and write /home/ben/dexmart-rag-sealed/bv5/verify/ho5-H18.json. Format: {"<id>": {"sections": [["doc_id", section_index], ...]}, ...}. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return the number of questions verified.
+```
+
+### writer-ho5-H01.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H01 (holdout). First read your batch record (the object with "batch": "ho5-H01") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles, the product (doc). Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H01.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are about the product named in your batch record (field doc), answered from one section of your source. Do not write cross-product comparisons. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H01.jsonl with exactly these fields:
+- id: "ho5-H01-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H01` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H02.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H02 (holdout). First read your batch record (the object with "batch": "ho5-H02") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles, the product (doc). Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H02.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are about the product named in your batch record (field doc), answered from one section of your source. Do not write cross-product comparisons. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write every question in English, as an English-speaking customer or integrator would ask it: not a translation of a Chinese question, no sentence copied from the document, and vary how model names are written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en. Every question gets notes token lang:en. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H02.jsonl with exactly these fields:
+- id: "ho5-H02-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H02` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H03.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H03 (holdout). First read your batch record (the object with "batch": "ho5-H03") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles, the product (doc). Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H03.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are about the product named in your batch record (field doc), answered from one section of your source. Do not write cross-product comparisons. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H03.jsonl with exactly these fields:
+- id: "ho5-H03-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H03` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H04.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H04 (holdout). First read your batch record (the object with "batch": "ho5-H04") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles, the product (doc). Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H04.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are about the product named in your batch record (field doc), answered from one section of your source. Do not write cross-product comparisons. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write every question in English, as an English-speaking customer or integrator would ask it: not a translation of a Chinese question, no sentence copied from the document, and vary how model names are written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en. Every question gets notes token lang:en. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H04.jsonl with exactly these fields:
+- id: "ho5-H04-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H04` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H05.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H05 (holdout). First read your batch record (the object with "batch": "ho5-H05") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles, the product (doc). Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H05.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are about the product named in your batch record (field doc), answered from one section of your source. Do not write cross-product comparisons. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H05.jsonl with exactly these fields:
+- id: "ho5-H05-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H05` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H06.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H06 (holdout). First read your batch record (the object with "batch": "ho5-H06") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles, the product (doc). Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H06.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are about the product named in your batch record (field doc), answered from one section of your source. Do not write cross-product comparisons. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write every question in English, as an English-speaking customer or integrator would ask it: not a translation of a Chinese question, no sentence copied from the document, and vary how model names are written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en. Every question gets notes token lang:en. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H06.jsonl with exactly these fields:
+- id: "ho5-H06-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H06` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H07.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H07 (holdout). First read your batch record (the object with "batch": "ho5-H07") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles, the product (doc). Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H07.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are about the product named in your batch record (field doc), answered from one section of your source. Do not write cross-product comparisons. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H07.jsonl with exactly these fields:
+- id: "ho5-H07-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H07` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H08.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H08 (holdout). First read your batch record (the object with "batch": "ho5-H08") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles, the product (doc). Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H08.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are about the product named in your batch record (field doc), answered from one section of your source. Do not write cross-product comparisons. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write every question in English, as an English-speaking customer or integrator would ask it: not a translation of a Chinese question, no sentence copied from the document, and vary how model names are written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en. Every question gets notes token lang:en. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H08.jsonl with exactly these fields:
+- id: "ho5-H08-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H08` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H09.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H09 (holdout). First read your batch record (the object with "batch": "ho5-H09") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H09.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ==="). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are answered from the CANopen sections in your source. For technical_identifier: name an object index, sub-index, parameter number, COB-ID, byte string or command code. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H09.jsonl with exactly these fields:
+- id: "ho5-H09-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H09` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H10.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H10 (holdout). First read your batch record (the object with "batch": "ho5-H10") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H10.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ==="). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are answered from the CANopen sections in your source. For technical_identifier: name an object index, sub-index, parameter number, COB-ID, byte string or command code. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H10.jsonl with exactly these fields:
+- id: "ho5-H10-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H10` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H11.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H11 (holdout). First read your batch record (the object with "batch": "ho5-H11") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H11.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ==="). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are answered from the CANopen sections in your source. For technical_identifier: name an object index, sub-index, parameter number, COB-ID, byte string or command code. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H11.jsonl with exactly these fields:
+- id: "ho5-H11-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H11` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H12.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H12 (holdout). First read your batch record (the object with "batch": "ho5-H12") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H12.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ==="). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are answered from the CANopen sections in your source. For technical_identifier: name an object index, sub-index, parameter number, COB-ID, byte string or command code. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H12.jsonl with exactly these fields:
+- id: "ho5-H12-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H12` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H13.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H13 (holdout). First read your batch record (the object with "batch": "ho5-H13") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H13.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ==="). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are answered from the CANopen sections in your source. For technical_identifier: name an object index, sub-index, parameter number, COB-ID, byte string or command code. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H13.jsonl with exactly these fields:
+- id: "ho5-H13-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H13` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H14.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H14 (holdout). First read your batch record (the object with "batch": "ho5-H14") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H14.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ==="). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are answered from the CANopen sections in your source. For technical_identifier: name an object index, sub-index, parameter number, COB-ID, byte string or command code. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write every question in English, as an English-speaking customer or integrator would ask it: not a translation of a Chinese question, no sentence copied from the document, and vary how model names are written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en. Every question gets notes token lang:en. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H14.jsonl with exactly these fields:
+- id: "ho5-H14-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H14` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H15.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H15 (holdout). First read your batch record (the object with "batch": "ho5-H15") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H15.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ==="). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are answered from the CANopen sections in your source. For technical_identifier: name an object index, sub-index, parameter number, COB-ID, byte string or command code. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write every question in English, as an English-speaking customer or integrator would ask it: not a translation of a Chinese question, no sentence copied from the document, and vary how model names are written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en. Every question gets notes token lang:en. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H15.jsonl with exactly these fields:
+- id: "ho5-H15-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H15` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H16.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H16 (holdout). First read your batch record (the object with "batch": "ho5-H16") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H16.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ==="). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+All questions are answered from the CANopen sections in your source. For technical_identifier: name an object index, sub-index, parameter number, COB-ID, byte string or command code. Your record field doc_form gives a count; write that many technical_identifier questions with the identifier in a different notation from the document (e.g. document 6040h -> question 0x6040; document 07-23 -> parameter 0723 or P07.23) and add notes token doc_form:<the document's exact string, no spaces>; the doc_form string must appear in the evidence section and must NOT appear in the question.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write every question in English, as an English-speaking customer or integrator would ask it: not a translation of a Chinese question, no sentence copied from the document, and vary how model names are written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en. Every question gets notes token lang:en. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H16.jsonl with exactly these fields:
+- id: "ho5-H16-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H16` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H17.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H17 (holdout). First read your batch record (the object with "batch": "ho5-H17") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H17.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+Each question is about one PJI product (pji57, pji78 or pji106) where the other products have a different value for the same item, so retrieving the wrong product gives a wrong answer; or asks to compare two named products. category cross_product_disambiguation. forbidden_products = the PJI products whose values must not be used. Use product_registry.json aliases (drive names like OMJ1 / OMS1 / OMS2, written forms like pji-57, 57 那顆) in some questions.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. Add notes token lang:zh. Every question gets notes token lang:zh. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H17.jsonl with exactly these fields:
+- id: "ho5-H17-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H17` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
+### writer-ho5-H18.txt
+
+```
+You write benchmark questions for a customer-support retrieval system for Dexmart motor drives and joint modules.
+
+Batch ho5-H18 (holdout). First read your batch record (the object with "batch": "ho5-H18") in /home/ben/dexmart-rag-sealed/bv5/plan.json: it gives the quotas (exactly these questions to write), the two roles. Read ONLY that record, /home/ben/dexmart-rag-sealed/bv5/src/ho5-H18.txt (your assigned sections only, headed "=== doc_id s<section_index> | title ===") and /data/Dexmart/rag/product_registry.json (product names and aliases). Never run the retriever, never open /data/Dexmart/rag/eval/, /data/Dexmart/rag/reviews/ or any benchmark file, never look at other batches' files.
+
+Each question is about one PJI product (pji57, pji78 or pji106) where the other products have a different value for the same item, so retrieving the wrong product gives a wrong answer; or asks to compare two named products. category cross_product_disambiguation. forbidden_products = the PJI products whose values must not be used. Use product_registry.json aliases (drive names like OMJ1 / OMS1 / OMS2, written forms like pji-57, 57 那顆) in some questions.
+
+Phrasing: write as a real customer in the two roles of your record, alternating (notes token role:customer / integrator / sales / technician for: customer new to the product / system integrator writing CAN code / distributor or sales contact / maintenance technician). Language rule from your record (field phrasing), verbatim: Write every question in English, as an English-speaking customer or integrator would ask it: not a translation of a Chinese question, no sentence copied from the document, and vary how model names are written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en. Every question gets notes token lang:en. Never copy a document sentence as the question; the documents are mostly Chinese, so an English question must still be answerable from them. Each question tests a different fact; if your sections run out of distinct facts, write fewer and report the shortfall — never a duplicate.
+
+Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H18.jsonl with exactly these fields:
+- id: "ho5-H18-NN" (01, 02, ...)
+- question, category (one of the quota categories)
+- answerability: answerable | ambiguous | unanswerable; expected_gate: PASS (answerable) | CLARIFY (ambiguous) | ABSTAIN (unsupported)
+- entities: {"identifiers": [identifiers exactly as written in the question: object indices, parameter numbers, CAN ids, byte strings, model or part numbers; never protocol names like MIT, SDO, CANopen], "products": [product ids named or implied: pji57 / pji78 / pji106]}
+- relevant: [{"doc_id", "section_index" (int), "section_title" (from the header), "evidence": a verbatim substring of that section's text, at least 8 characters, that contains the answer}] — every section that answers it; [] when nothing does
+- relevant_chunk_ids: [] (a program fills it)
+- forbidden_products: product ids whose answer would be wrong here; [] if none
+- forbidden_doc_ids: []
+- answer_key: the short correct answer
+- notes: space-separated tokens: role:<token>, lang:<en|zh> and, where asked, doc_form:<string>
+
+Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H18` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
+```
+
