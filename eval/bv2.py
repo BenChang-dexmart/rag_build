@@ -427,6 +427,8 @@ def _overlap_pairs(ho: list[dict] | None = None, st: str = "holdout") -> list[st
     status = _status()
     ho = [q for q in _drafts(st) if status.get(q["id"]) != "dropped"] if ho is None else ho
     ref = _ref(st)
+    if STAGE == "bv5":  # Benchmark-4 item 2 reused: an ambiguous question is not a fact test; new questions are answerable only
+        ref = [q for q in ref if q["category"] != "ambiguous"]
     if STAGE != "bv4":
         return benchmark.overlap(ho, ref)
     amb = lambda q: q["category"] == "ambiguous"  # noqa: E731

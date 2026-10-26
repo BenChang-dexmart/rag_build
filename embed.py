@@ -104,8 +104,10 @@ def queries_v3() -> list[str]:
 
 
 def queries_v4() -> list[str]:
-    """Benchmark-5: the English dev slice and the second fresh holdout, when present (kept apart like v3)."""
-    return [q["question"] for f in (benchmark.BENCH_EN, benchmark.HOLDOUT_V4) if f.exists() for q in benchmark.load_jsonl(f)]
+    """Benchmark-5: the English dev slice when present; holdout_v4 only once eval/results/GPU1_freeze.json exists (GPU-1
+    items 6/8: its vectors are made after the selections are frozen). Kept apart like v3."""
+    files = (benchmark.BENCH_EN, *((benchmark.HOLDOUT_V4,) if benchmark.GPU1_FREEZE.exists() else ()))
+    return [q["question"] for f in files if f.exists() for q in benchmark.load_jsonl(f)]
 
 
 def queries() -> list[str]:
@@ -980,6 +982,8 @@ def main() -> int:
     if a.rerank_score:
         if not a.n or not set(a.sets.split(",")) <= set(SETS):
             ap.error(f"--rerank-score needs --n {retrieve.RERANK_N} and --sets from {list(SETS)}")
+        if "holdout_v4" in a.sets.split(",") and not benchmark.GPU1_FREEZE.exists():
+            ap.error("holdout_v4 is scored only after the GPU-1 selections are frozen (eval/results/GPU1_freeze.json is missing)")
         sets = {s: benchmark.load_jsonl(SETS[s]) for s in a.sets.split(",")}
         cand = retrieve.candidates(retrieve.path_dense(), a.n, sets)  # counts only are printed (sealed questions)
         chunks = retrieve.load_chunks()

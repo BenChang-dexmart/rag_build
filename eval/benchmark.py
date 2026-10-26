@@ -29,6 +29,7 @@ HOLDOUT_V2 = ROOT / "eval" / "holdout_v2.jsonl"
 HOLDOUT_V3 = ROOT / "eval" / "holdout_v3.jsonl"  # Benchmark-4: fresh sealed holdout
 BENCH_EN = ROOT / "eval" / "benchmark_v2_dev_en.jsonl"  # Benchmark-5 item 1: English dev slice (answerable only)
 HOLDOUT_V4 = ROOT / "eval" / "holdout_v4.jsonl"  # Benchmark-5 item 1: sealed, about 35 % English
+GPU1_FREEZE = ROOT / "eval" / "results" / "GPU1_freeze.json"  # holdout_v4 is scored and embedded only after this exists
 NEW_V2 = ("bv2-", "ho3-", "ho4-")  # ids of questions written in BV2 (new dev, new holdout)
 NEW_V5 = ("en-", "ho5-")  # Benchmark-5 ids; they also carry a lang:zh / lang:en note
 MIN_EVIDENCE = 8  # BV2 item 5

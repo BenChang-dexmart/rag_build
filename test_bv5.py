@@ -66,6 +66,9 @@ def test_bv5_dev_plan_quotas_prefix_and_refusal(tmp_path, monkeypatch):
         bv2.plan("")
     bv2.plan("dev")
     dev = _plan("dev")
+    v2_used = {(r["doc_id"], r["section_index"]) for q in benchmark.load_jsonl(benchmark.BENCH_V2) for r in q["relevant"]}
+    can_secs = {tuple(k) for b in dev if b["kind"] == "canopen" for k in b["sections"]}
+    assert can_secs and can_secs <= v2_used  # en dev CANopen sections are ones v2 dev already uses (the fresh pool stays whole)
     cats = {}
     for b in dev:
         for c, n in b["quotas"].items():
@@ -81,6 +84,7 @@ def test_bv5_dev_plan_quotas_prefix_and_refusal(tmp_path, monkeypatch):
     (bv2.WORK / "draft" / "en-D01.jsonl").write_text("", "utf-8")
     with pytest.raises(SystemExit, match="drafts exist"):
         bv2.plan("dev")
+    monkeypatch.setattr(benchmark, "BENCH_EN", tmp_path / "absent_en.jsonl")
     with pytest.raises(SystemExit, match="merged English dev file first"):
         bv2.plan("holdout")  # the English dev set is planned and merged first (item 3)
 
@@ -132,6 +136,11 @@ def test_bv5_reference_split_en_against_v2_dev_holdout_against_both(toy):
     assert bv2._overlap_pairs(new_en, "dev") == ["en-D01-01: bv2-001"]  # en dev ignores itself in the reference, not en dev rows
     new_ho = [_row("ho5-H01-01", "a?", e1, "zh"), _row("ho5-H01-02", "b?", e2, "zh"), _row("ho5-H01-03", "c?", "Heartbeat time is set", "zh", sec=1)]
     assert bv2._overlap_pairs(new_ho, "holdout") == ["ho5-H01-01: bv2-001", "ho5-H01-02: en-001"]
+    # Benchmark-4 item 2: an ambiguous reference question is not a fact test; the new questions are answerable only
+    amb = {**_row("bv2-009", "z?", "Heartbeat time is set", "zh", sec=1), "category": "ambiguous", "answerability": "ambiguous"}
+    _write(benchmark.BENCH_V2, [_row("bv2-001", "x?", e1, "zh"), amb])
+    assert bv2._overlap_pairs(new_ho, "holdout") == ["ho5-H01-01: bv2-001", "ho5-H01-02: en-001"]  # ho5-H01-03 not flagged
+    assert bv2._overlap_pairs(new_en, "dev") == ["en-D01-01: bv2-001"]
 
 
 # ------------------------------------------------------------------ lexical overlap
@@ -235,14 +244,24 @@ def test_bv5_language_note_rule():
 
 
 # ------------------------------------------------------------------ embed
-def test_embed_includes_new_files_when_present_and_v2_counts_unchanged(tmp_path, monkeypatch):
+def test_embed_includes_new_files_when_present_and_v2_counts_unchanged(tmp_path, monkeypatch, capsys):
     import embed
+    freeze = tmp_path / "GPU1_freeze.json"
+    monkeypatch.setattr(benchmark, "GPU1_FREEZE", freeze)
     monkeypatch.setattr(benchmark, "BENCH_EN", tmp_path / "absent_en.jsonl")
     monkeypatch.setattr(benchmark, "HOLDOUT_V4", tmp_path / "absent_v4.jsonl")
     v2, base = embed.queries_v2(), embed.queries()
     assert embed.queries_v4() == []
     monkeypatch.setattr(benchmark, "BENCH_EN", _write(tmp_path / "en.jsonl", [_row("en-001", "english toy question one", "x" * 8, "en")]))
     monkeypatch.setattr(benchmark, "HOLDOUT_V4", _write(tmp_path / "v4.jsonl", [_row("ho5-001", "toy 保留題 two", "x" * 8, "zh")]))
+    # GPU-1 items 6/8: holdout_v4 questions enter only after the selections are frozen; en dev whenever it exists
+    assert embed.queries_v4() == ["english toy question one"] and "toy 保留題 two" not in embed.queries()
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setattr(sys, "argv", ["embed.py", "--rerank-score", "gte-rr", "--n", "20", "--sets", "holdout_v4"])
+    with pytest.raises(SystemExit) as e:
+        embed.main()
+    assert e.value.code == 2 and "GPU1_freeze.json is missing" in capsys.readouterr().err  # refused before any model or pair work
+    freeze.write_text("{}", "utf-8")
     assert embed.queries_v4() == ["english toy question one", "toy 保留題 two"]
     assert embed.queries_v2() == v2  # meta.json truncated_v2 counts read queries_v2 only
     assert embed.queries() == base + embed.queries_v4()
