@@ -22,6 +22,7 @@ def _no_gate_fit(tmp_path, monkeypatch):
     """A committed, adopted eval/results/Gate_fit.json adds `gate` to every retrieve() result; Gate tests set their own."""
     import retrieve
     monkeypatch.setattr(retrieve, "GATE_FIT", tmp_path / "no_Gate_fit.json")
+    monkeypatch.setattr(retrieve, "GATE_ADOPTED", False)  # tests that need the adopted behaviour set it
 
 
 @pytest.fixture
@@ -2829,6 +2830,22 @@ def test_gate_retrieve_hits_unchanged_k_independent_and_escalate_checked_false(t
     assert r.retrieve(q, k=2)["gate"]["reasons"] == ["STALE_CORPUS"]
     p.write_text(json.dumps(dict(gf, adopt={"adopt": False, "candidate": None})), encoding="utf-8")
     assert "gate" not in r.retrieve(q, k=2)  # not adopted: reported, absent from the result
+
+
+def test_gate_adopted_without_usable_fit_is_unavailable_not_absent(tmp_path, monkeypatch, fake_rerank):
+    import retrieve as r
+    q = "PJI57 的額定轉矩是多少？"
+    plain = r.retrieve(q, k=3)
+    assert "gate" not in plain  # fixture: GATE_ADOPTED off, no fit
+    monkeypatch.setattr(r, "GATE_ADOPTED", True)
+    missing = r.retrieve(q, k=3)
+    assert missing["hits"] == plain["hits"]
+    assert missing["gate"]["decision"] == "UNAVAILABLE" and missing["gate"]["reasons"] == [r.NO_FIT]
+    p = tmp_path / "Gate_fit.json"
+    p.write_text(json.dumps({"adopt": {"adopt": False, "candidate": None}}), encoding="utf-8")
+    monkeypatch.setattr(r, "GATE_FIT", p)
+    unadopted = r.retrieve(q, k=3)
+    assert unadopted["gate"]["decision"] == "UNAVAILABLE" and unadopted["gate"]["reasons"] == [r.NO_FIT]
 
 
 def test_gate_cli_prints_the_decision_first_and_on_stderr_in_prompt_mode(monkeypatch, capsys):

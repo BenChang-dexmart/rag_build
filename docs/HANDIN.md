@@ -1,6 +1,6 @@
 # Dexmart 客服 RAG 交件包（2026-10-27）
 
-數字截至 commit `175dc98`；詳細驗收見 `docs/ACCEPTANCE-2026-10-26.md`，規格見 `docs/MILESTONES.md`。Gate 與 Benchmark-4 計分的審核仍在進行；本交件包不宣稱它們的結論。
+數字截至 commit `175dc98`；詳細驗收見 `docs/ACCEPTANCE-2026-10-26.md`，規格見 `docs/MILESTONES.md`。四個階段的審核都已通過；操作員 2026-10-26 的決定見驗收報告「操作員決定」段。
 
 ## 一頁總結
 
@@ -86,7 +86,7 @@ python3 retrieve.py --dense2 / --rerank / --gate / --bench4   # 重算各階段�
 | Gate 沒達目標 | holdout_v3：需反問 → CLARIFY 8/19（42 %），文件沒寫 → ABSTAIN 14/55（25 %），都低於 90 %。Gate 只看檢索分數與產品比對，能放行好答案（98 %）但分不出多數沒寫或需反問的問題；補救需要 14b／15 的 LLM 答案檢查。門檻沒有在 v3 上重調 |
 | Gate 沒有 ESCALATE | 要等工程部確認錯誤清單（errata）。dev 上 escalation 題 12/14、known_errata 8/8 被放行 |
 | 沒有獨立 GPU | 這台機器只有 6.9 GB 記憶體與 Intel 內顯（iGPU）。大模型只能列為「品質參考」，不能放進即時路徑（例如總分最高的 qwen3-4b＋m3-colbert，dev 0.812／holdout_v2 0.767，需 9.2 GB） |
-| Rerank 要用內顯 | 沒有事先存分數的問題，rerank 要在 iGPU 上算：載入約 5 秒，之後每題約 2.5 秒（前 10 筆）。預設 `retrieve()` 因此需要 iGPU；部分測試依賴不進 git 的 `index/rerank/gte-rr/scores.jsonl` |
+| Rerank 要用內顯 | 沒有事先存分數的問題，rerank 要在 iGPU 上算：載入約 5 秒，之後每題約 2.5 秒（前 10 筆）。預設 `retrieve()` 因此需要 iGPU（沒有內顯時會明確報錯停止，不會改用未重排的結果）；部分測試依賴不進 git 的 `index/rerank/gte-rr/scores.jsonl` |
 | Rerank 只讀 512 token | 824 個候選對被截斷，較長段落後半部讀不到；證據全被截掉的 dev 題得 0.685（其餘 0.831）。內顯用 f16，與 fp32 有微小差 |
 | Rerank 只比了 1 個可上線模型 | bge-rr-m3 轉換檢查未過、jina-rr 與 `transformers` 5.20.2 不相容且不可商用，皆跳過 |
 | Rerank 提升的證據強度 | v2 上區間不跨 0；v3 上 +0.051 的區間跨過 0；cross_product_disambiguation 在 v3 變差（0.767 → 0.672，n = 15） |
@@ -94,12 +94,14 @@ python3 retrieve.py --dense2 / --rerank / --gate / --bench4   # 重算各階段�
 | 路由 | 未註冊的產品家族（OMSX、DEV、M0X、BVP）不會觸發產品路由，Gate 視為「沒指名產品」 |
 | 表格 | 表格表頭沒有跟著每段複製（Structuring 已知限制） |
 | 保留題 | holdout_v3 用過一次後不再是「沒看過」；下次重新推導門檻要換一批新題 |
+| 保留題未人工抽查 | holdout_v3 的 28 題抽查，操作員決定略過（2026-10-26）；v3 的所有數字都以未經人工抽查的題目與答案為準 |
+| Gate 防呆 | Gate 已採用；門檻檔 `Gate_fit.json` 遺失或未採用時，結果的 gate 是 `UNAVAILABLE`／`NO_FIT`（不會靜默消失） |
 
 ## 下一步
 
 目前最大的限制是硬體：這台筆電只有 6.9 GB 記憶體和 Intel 內顯。分數最高的組合（BM25＋qwen3-4b＋m3-colbert，dev 0.812／holdout_v2 0.767）需要 9.2 GB，只能列為品質參考。下一步的重點是 GPU 主機（一張 24–48 GB 的顯卡就夠，例如 RTX 4090 或 L40S）。下面列的模型都是本地開源模型，正式使用前要逐一確認授權可以商用。
 
-**已確認可用的 GPU 主機（2026-10-25）**：公司的 Isaac Sim 雲端工作站（AWS 東京區，`g6e.2xlarge`：1 張 NVIDIA L40S 48 GB、8 vCPU、64 GB 記憶體），透過 `isaac` 啟動器以遠端桌面使用。限制：同一時間只能一人使用、按小時計費（用完要關機）；把公司文件放上 AWS 是否符合「只用本地」原則，要由操作員決定。下表 GPU 主機的項目都放得進這台機器。
+**已確認可用的 GPU 主機（2026-10-25）**：公司的 Isaac Sim 雲端工作站（AWS 東京區，`g6e.2xlarge`：1 張 NVIDIA L40S 48 GB、8 vCPU、64 GB 記憶體），透過 `isaac` 啟動器以遠端桌面使用。限制：同一時間只能一人使用、按小時計費（用完要關機）；操作員 2026-10-26 決定：可以把文件放上這台機器，用完刪除（`docs/PENDING-DECISIONS.md`）。下表 GPU 主機的項目都放得進這台機器。
 
 ### 1. 本機還能先做的事（不用新硬體）
 

@@ -193,7 +193,7 @@ baseline
 - Anthropic API
 - LLM API integration
 - vector DB
-- reranker
+- reranker（2026-10-26 更新：已有 gte-rr，本機內顯，前 10 筆重排，已在答案路徑；見 MILESTONES Rerank 段）
 - LangChain
 - LangGraph
 

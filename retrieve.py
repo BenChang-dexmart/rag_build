@@ -1767,6 +1767,7 @@ def run_rerank_stage() -> dict:
 
 # ------------------------------------------------------------- Gate
 GATE_FIT = ROOT / "eval" / "results" / "Gate_fit.json"  # dev fit + adopt block; read by retrieve() and by --gate
+GATE_ADOPTED = True  # acceptance item 8 (2026-10-26): Gate is adopted, so a missing or unadopted fit gives UNAVAILABLE / NO_FIT, never no gate
 GATE_RESULTS = ROOT / "eval" / "results" / "Gate.json"  # + holdout aggregates, counts only
 GATE_SWITCHES = CONFIGS["B2-adopted"] + ("bare_model",)  # Gate.2: a detector for names_product only, never a retrieval switch
 GATE_N = 6  # Gate.1: the decision always reads the top 6 hits, whatever k is
@@ -2151,7 +2152,7 @@ def run_gate(refit: bool = False) -> tuple[dict, dict]:
 
 
 def gate_fit_load() -> dict | None:
-    """Gate.5: the fit retrieve() uses; None (no `gate` in the result) unless Gate_fit.json exists and adopts a candidate."""
+    """Gate.5: the fit retrieve() uses; None unless Gate_fit.json exists and adopts a candidate (then, with GATE_ADOPTED, gate is UNAVAILABLE / NO_FIT)."""
     if not GATE_FIT.exists():
         return None
     gf = json.loads(GATE_FIT.read_text("utf-8"))
@@ -2256,7 +2257,8 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
         if b3 == "exact":
             trace["exact"] = lane.lanes[2].last
     result = {"query": query, "hits": out, "trace": trace}
-    if gf := gate_fit_load():  # Gate.5: only when Gate_fit.json adopts a candidate
+    gf = gate_fit_load()
+    if gf or GATE_ADOPTED:  # Gate.5; without a usable fit gate_live gives UNAVAILABLE / NO_FIT
         f = gate_features(query, found[:GATE_N], route, getattr(lane, "last_top", None), getattr(ranker, "last_ce", None))
         trace["gate_features"] = f
         result["gate"] = gate_live(gf, path_signature(switches=switches, audience=audience, dense=dense, b3=b3, rerank=rerank),
