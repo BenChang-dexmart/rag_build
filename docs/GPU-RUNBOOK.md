@@ -78,3 +78,45 @@ find /home/ubuntu/rag -mindepth 1 -maxdepth 1 ! -name .venv-gpu -exec rm -rf {} 
 ## 8. 關機
 
 由 claude_2 關機，並確認狀態變成 `stopped`。
+
+---
+
+# S2（第二次開機：新向量模型＋量測）
+
+目的：用兩個新的大向量模型（Qwen3-Embedding 4B、8B）把所有段落和開發題、保留題 v2/v3 轉成向量；量測每個向量模型與 8 個重排模型在 L40S 上要多少記憶體、每題要幾秒；每個重排模型先過 8 組固定測試（smoke check）。預計 1.5–2.5 小時（大多是下載模型，約 60 GB），約 US$5–8。規格：MILESTONES GPU-1 item 3、4、7、10。
+
+步驟和 S1 相同，只有以下幾處不同：
+
+- 第 0 步打包：
+  ```
+  cd /data/Dexmart/rag && .venv/bin/python gpu.py --s2-inputs && ./gpu_pack.sh s2
+  ```
+  打包檔是 `gpu_job/s2_job.tgz`。它含有開發題與保留題 v2/v3 的題目文字（`gpu_job/queries.json`）；沒有 holdout_v4（打包時會檢查）。
+- 第 5 步：檔名換成 `s2_job.tgz`，遠端執行：
+  ```
+  mkdir -p ~/rag && tar xzf ~/s2_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/s2.log && (nohup bash gpu_s2.sh >/dev/null 2>&1 &) && tail -f gpu_job/out/s2.log
+  ```
+  正常時最後是 `S2 OK` 和 `== done`。出現 `S2 HAD ERRORS` 也要把輸出貼回來（其他模型照樣會跑完）。
+- 第 6 步：取回 `rag/gpu_job/s2_result.tgz`，本機解開：`tar xzf gpu_job/s2_result.tgz`（內含 `gpu_job/out/s2.json` 與 `index/gpu/`）。
+- 第 7 步：刪除指令把 `s1_job.tgz` 換成 `s2_job.tgz`。
+
+S2 結束後（本機，不花錢）：
+```
+cd /data/Dexmart/rag && .venv/bin/python gpu.py --pairs
+```
+會印出要重排的組數與每個模型的預估時數；超過 6 小時的模型會從清單後面拿掉。
+
+# S3（第三次開機：重排模型打分數）
+
+目的：8 個重排模型依序替所有候選段落打分數。最多 6 小時（約 US$20），而且要在 21:30 前結束（22:00 主機自動關機），所以最晚 15:30 開始。
+
+- 第 0 步打包：`./gpu_pack.sh s3`（`gpu_job/s3_job.tgz`）。
+- 第 5 步遠端執行（日期改成當天）：
+  ```
+  mkdir -p ~/rag && tar xzf ~/s3_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/s3.log && (nohup bash gpu_s3.sh 2026-10-28T21:30+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/s3.log
+  ```
+  分數每批寫入，中斷後重跑同一行會從斷點接續。SSM 視窗要一直開著（避免閒置自動關機）。
+- 第 6 步：取回 `rag/gpu_job/s3_result.tgz`，本機 `tar xzf gpu_job/s3_result.tgz`。
+- 第 7 步：刪除指令把檔名換成 `s3_job.tgz`。
+
+S3 結束後（本機）：`.venv/bin/python gpu.py --tigpu`（內顯重排，不在 22:00–23:00 跑），再 `.venv/bin/python retrieve.py --gpu1` 產生 `eval/results/GPU1.json`，最後 `gpu.py --freeze` 並 commit 凍結檔。holdout_v4 在凍結檔 commit 之後才會打分（S4）。

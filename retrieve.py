@@ -2426,6 +2426,7 @@ def main() -> int:
     ap.add_argument("--b2", action="store_true", help="B2: identifier and model-name notation families on the v2 sets")
     ap.add_argument("--dense2", action="store_true", help="Dense-2: more local lanes and three-lane fusion on the v2 sets")
     ap.add_argument("--rerank", action="store_true", help="Rerank: cross-encoder configs from stored scores on the v2 sets")
+    ap.add_argument("--gpu1", action="store_true", help="GPU-1: per-tier dense + rerank selection from stored GPU scores -> GPU1.json")
     ap.add_argument("--gate", action="store_true", help="Gate: fit on dev (unless Gate_fit.json exists), then the holdout aggregates -> Gate.json")
     ap.add_argument("--bench4", action="store_true", help="Benchmark-4: holdout_v3 scored once on the chosen paths -> Bench4.json (aggregates only)")
     ap.add_argument("--refit", action="store_true", help="Gate: refit Gate_fit.json explicitly (implies --gate)")
@@ -2444,6 +2445,13 @@ def main() -> int:
                                              if "floors" in e else e for c, e in gf["candidates"].items()},
                           "sets": {n: {c: kn(e["groups"]) if "groups" in e else e for c, e in b["candidates"].items()}
                                    for n, b in res["sets"].items()}}, ensure_ascii=False, indent=1))
+        return 0
+    if a.gpu1:  # GPU-1 items 8-11; the code lives in gpu.py (amended 2026-10-26)
+        import gpu
+        res = gpu.run_gpu1()
+        _dump(gpu.GPU1_RESULTS, res)
+        print(json.dumps({t: {k: x.get(k) for k in ("base", "pool", "verdict", "reason", "recommendation", "verdict_target_label")}
+                          for t, x in res["tiers"].items()}, indent=1))
         return 0
     if a.rerank:
         res = run_rerank_stage()

@@ -104,9 +104,9 @@ def queries_v3() -> list[str]:
 
 
 def queries_v4() -> list[str]:
-    """Benchmark-5: the English dev slice when present; holdout_v4 only once eval/results/GPU1_freeze.json exists (GPU-1
+    """Benchmark-5: the English dev slice when present; holdout_v4 only once eval/results/GPU1_freeze.json is committed (GPU-1
     items 6/8: its vectors are made after the selections are frozen). Kept apart like v3."""
-    files = (benchmark.BENCH_EN, *((benchmark.HOLDOUT_V4,) if benchmark.GPU1_FREEZE.exists() else ()))
+    files = (benchmark.BENCH_EN, *((benchmark.HOLDOUT_V4,) if benchmark.freeze_committed() else ()))
     return [q["question"] for f in files if f.exists() for q in benchmark.load_jsonl(f)]
 
 
@@ -144,17 +144,17 @@ def check_memory(name: str) -> None:
 
 def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> None:
     import torch
-    from huggingface_hub import model_info
     from sentence_transformers import SentenceTransformer
     cfg = LOCAL[name]
     check_memory(name)
-    info = model_info(cfg["id"])
-    model = SentenceTransformer(cfg["id"], device="cpu", revision=info.sha,
+    rev, lic = pinned(cfg["id"], meta)
+    model = SentenceTransformer(cfg["id"], device="cpu", revision=rev,
                                 model_kwargs={"torch_dtype": getattr(torch, cfg["dtype"])})
     model.max_seq_length = cfg["max_seq_length"]
     if cfg["prompts"] is not None:
         model.prompts = dict(cfg["prompts"])
-    meta.update({"model_id": cfg["id"], "revision": info.sha, "license": (info.card_data or {}).get("license"),
+    drift_check(name, path, lambda ts: model.encode_query(ts, normalize_embeddings=True, show_progress_bar=False))
+    meta.update({"model_id": cfg["id"], "revision": rev, "license": lic,
                  "dtype": cfg["dtype"], "max_seq_length": cfg["max_seq_length"],
                  "prompt_names": sorted(model.prompts), "dim": model.get_embedding_dimension()})
     print("prompts in use:", sorted(model.prompts))
@@ -186,10 +186,38 @@ def peak_gb() -> float:
     return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 ** 2, 2)
 
 
-def gguf_path(name: str) -> str:
+def gguf_path(name: str, revision: str | None = None) -> str:
     from huggingface_hub import hf_hub_download
     cfg = LLAMA[name]
-    return hf_hub_download(cfg["id"], cfg["file"])
+    return hf_hub_download(cfg["id"], cfg["file"], revision=revision)
+
+
+def pinned(repo: str, meta: dict) -> tuple[str, str | None]:
+    """(revision, licence): a stored lane keeps the revision in its meta.json (GPU-1 item 3: new question files are
+    embedded with the lane's recorded model); only a new lane asks the hub for its current commit."""
+    if meta.get("revision"):
+        return meta["revision"], meta.get("license")
+    from huggingface_hub import model_info
+    info = model_info(repo)
+    return info.sha, (info.card_data or {}).get("license")
+
+
+DRIFT_N, DRIFT_MIN_COS = 5, 0.9999
+
+
+def drift_check(name: str, path: Path, encode) -> None:
+    """GPU-1 item 3: before new questions are appended to a stored lane, re-embed DRIFT_N stored dev questions with
+    this environment and refuse when a vector moved (packages may have changed since the lane was made)."""
+    have = load_store(path)
+    probe = [q for q in sorted(queries_v2()) if key("query", q) in have][:DRIFT_N]
+    if not probe:
+        return
+    got = [list(map(float, v)) for v in encode(probe)]
+    cos = lambda a, b: sum(x * y for x, y in zip(a, b)) / math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))  # noqa: E731
+    m = min(cos(g, have[key("query", q)]) for g, q in zip(got, probe))
+    print(f"{name}: drift check min cosine {m:.6f} over {len(probe)} stored questions", flush=True)
+    if m < DRIFT_MIN_COS:
+        raise SystemExit(f"{name}: this environment does not reproduce the stored question vectors (min cosine {m:.6f})")
 
 
 def llama_model(name: str, path: str):
@@ -217,13 +245,13 @@ def llama_embed(llm, text: str) -> list[float]:
 
 
 def run_llama(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> None:
-    from huggingface_hub import model_info
     cfg = LLAMA[name]
     check_memory(name)
-    info = model_info(cfg["id"])
-    llm = llama_model(name, gguf_path(name))
-    meta.update({"model_id": f"{cfg['id']}/{cfg['file']}", "revision": info.sha,
-                 "license": (info.card_data or {}).get("license"), "dtype": "Q4_K_M", "max_seq_length": cfg["n_ctx"],
+    rev, lic = pinned(cfg["id"], meta)
+    llm = llama_model(name, gguf_path(name, rev))
+    drift_check(name, path, lambda ts: [llama_embed(llm, cfg["query"] + t) for t in ts])
+    meta.update({"model_id": f"{cfg['id']}/{cfg['file']}", "revision": rev,
+                 "license": lic, "dtype": "Q4_K_M", "max_seq_length": cfg["n_ctx"],
                  "prompt_names": ["query"], "dim": llm.n_embd(), "backend": "llama-cpp-python"})
     n = cfg["n_ctx"] - 1
     over = lambda kind, ts: sum(len(llm.tokenize((cfg[kind] + t).encode("utf-8"), add_bos=False)) > n for t in ts)  # noqa: E731
@@ -291,6 +319,14 @@ def run_m3(todo_q: list[str], meta: dict) -> None:
     if min(cos) < 0.99:
         raise SystemExit("bge-m3 pass does not reproduce the stored dense vectors; check revision / inputs")
     docs = {k: (sp, cv) for k, (sp, cv, _) in docs.items()}
+    stored_q = retrieve.load_scores("m3-colbert") if (OUT / "m3-colbert" / "scores.jsonl").exists() else {}
+    probe = [q for q in sorted(queries_v2()) if key("query", q) in stored_q][:2]  # GPU-1 item 3 drift check
+    for q in probe:
+        sq, cq, _ = m3_parts(tok, model, heads, q)
+        d = max(abs(colbert_score(cq, c) - stored_q[key("query", q)][k]) for k, (_, c) in docs.items())
+        print(f"m3: drift check max |delta| colbert {d:.6f}", flush=True)
+        if d > 1e-3:
+            raise SystemExit(f"m3: this environment does not reproduce the stored colbert scores (max |delta| {d:.6f})")
     n = M3["max_seq_length"]
     meta.update({"corpus": retrieve.corpus_hash(chunks), "model_id": M3["id"], "revision": M3["revision"], "license": "mit", "dtype": "float32", "colbert_dtype": "float16",
                  "max_seq_length": n, "heads": ["sparse_linear.pt", "colbert_linear.pt"],
@@ -347,6 +383,189 @@ RR_CHECK_TRIPLES = (
     ("What is the maximum continuous output current?", "The maximum continuous output current is 20 A, and the peak current is 60 A for one second.",
      "Please submit your travel expense report before the end of the month."),
 )
+# GPU-1 item 3: new GPU lanes (sentence-transformers, prompts from the card's config: query prompt, no document prompt)
+GPU_DENSE = {
+ "qwen3-4b-bf16": {
+  "id": "Qwen/Qwen3-Embedding-4B",
+  "revision": "5cf2132abc99cad020ac570b19d031efec650f2b",
+  "dtype": "bfloat16",
+  "license": "apache-2.0",
+  "params": 4021774336
+ },
+ "qwen3-8b-bf16": {
+  "id": "Qwen/Qwen3-Embedding-8B",
+  "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af",
+  "dtype": "bfloat16",
+  "license": "apache-2.0",
+  "params": 7567295488
+ }
+}
+# GPU-1 item 4: causal rerankers, written from the cards and the reference code at the pinned commits (sources) before
+# any run; never changed after a score is seen. A pair is the segments tokenized one by one (add_special_tokens off,
+# BOS first when `bos`), `{query}` / `{doc}` / `{instruction}` filled; only segment `cut` (the chunk) is cut from its end.
+# Stored score: logit(positive) - logit(negative), or logit(positive) when negative is None.
+CAUSAL = {
+ "qwen3-rr-0.6b": {
+  "id": "Qwen/Qwen3-Reranker-0.6B",
+  "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+  "license": "apache-2.0",
+  "params": 595776512,
+  "segments": [
+   "<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n",
+   "<Instruct>: {instruction}\n<Query>: {query}\n<Document>: {doc}",
+   "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+  ],
+  "cut": 1,
+  "bos": False,
+  "instruction": "Given a web search query, retrieve relevant passages that answer the query",
+  "positive": "yes",
+  "negative": "no",
+  "card_route": "transformers snippet",
+  "sources": [
+   "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/raw/e61197ed45024b0ed8a2d74b80b4d909f1255473/README.md",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/raw/e61197ed45024b0ed8a2d74b80b4d909f1255473/config.json",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/raw/e61197ed45024b0ed8a2d74b80b4d909f1255473/chat_template.jinja",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/raw/e61197ed45024b0ed8a2d74b80b4d909f1255473/1_LogitScore/config.json",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/raw/e61197ed45024b0ed8a2d74b80b4d909f1255473/config_sentence_transformers.json",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/raw/e61197ed45024b0ed8a2d74b80b4d909f1255473/tokenizer_config.json"
+  ]
+ },
+ "qwen3-rr-4b": {
+  "id": "Qwen/Qwen3-Reranker-4B",
+  "revision": "22e683669bc0f0bd69640a1354a6d0aebcfeede5",
+  "license": "apache-2.0",
+  "params": 4021784576,
+  "segments": [
+   "<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n",
+   "<Instruct>: {instruction}\n<Query>: {query}\n<Document>: {doc}",
+   "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+  ],
+  "cut": 1,
+  "bos": False,
+  "instruction": "Given a web search query, retrieve relevant passages that answer the query",
+  "positive": "yes",
+  "negative": "no",
+  "card_route": "transformers snippet",
+  "sources": [
+   "https://huggingface.co/Qwen/Qwen3-Reranker-4B/raw/22e683669bc0f0bd69640a1354a6d0aebcfeede5/README.md",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-4B/raw/22e683669bc0f0bd69640a1354a6d0aebcfeede5/config.json",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-4B/raw/22e683669bc0f0bd69640a1354a6d0aebcfeede5/chat_template.jinja",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-4B/raw/22e683669bc0f0bd69640a1354a6d0aebcfeede5/1_LogitScore/config.json",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-4B/raw/22e683669bc0f0bd69640a1354a6d0aebcfeede5/config_sentence_transformers.json",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-4B/raw/22e683669bc0f0bd69640a1354a6d0aebcfeede5/tokenizer_config.json"
+  ]
+ },
+ "qwen3-rr-8b": {
+  "id": "Qwen/Qwen3-Reranker-8B",
+  "revision": "77d193c791ed757ca307ee72715aa132723da912",
+  "license": "apache-2.0",
+  "params": 8188548096,
+  "segments": [
+   "<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n",
+   "<Instruct>: {instruction}\n<Query>: {query}\n<Document>: {doc}",
+   "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+  ],
+  "cut": 1,
+  "bos": False,
+  "instruction": "Given a web search query, retrieve relevant passages that answer the query",
+  "positive": "yes",
+  "negative": "no",
+  "card_route": "transformers snippet",
+  "sources": [
+   "https://huggingface.co/Qwen/Qwen3-Reranker-8B/raw/77d193c791ed757ca307ee72715aa132723da912/README.md",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-8B/raw/77d193c791ed757ca307ee72715aa132723da912/config.json",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-8B/raw/77d193c791ed757ca307ee72715aa132723da912/chat_template.jinja",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-8B/raw/77d193c791ed757ca307ee72715aa132723da912/1_LogitScore/config.json",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-8B/raw/77d193c791ed757ca307ee72715aa132723da912/config_sentence_transformers.json",
+   "https://huggingface.co/Qwen/Qwen3-Reranker-8B/raw/77d193c791ed757ca307ee72715aa132723da912/tokenizer_config.json"
+  ]
+ },
+ "mxbai-rr-base": {
+  "id": "mixedbread-ai/mxbai-rerank-base-v2",
+  "revision": "3ea9d4dffa7d12a4f366be8e275c349de9fc9865",
+  "license": "apache-2.0",
+  "params": 494032768,
+  "segments": [
+   "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n",
+   "query: {query}",
+   "\n",
+   "document: {doc}",
+   "\n",
+   "You are a search relevance expert who evaluates how well documents match search queries. For each query-document pair, carefully analyze the semantic relationship between them, then provide your binary relevance judgment (0 for not relevant, 1 for relevant).\nRelevance:",
+   "<|im_end|>\n<|im_start|>assistant\n"
+  ],
+  "cut": 3,
+  "bos": False,
+  "instruction": None,
+  "positive": "1",
+  "negative": "0",
+  "card_route": "mxbai-rerank package MxbaiRerankV2 (8e709dca)",
+  "sources": [
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-base-v2/raw/3ea9d4dffa7d12a4f366be8e275c349de9fc9865/README.md",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-base-v2/raw/3ea9d4dffa7d12a4f366be8e275c349de9fc9865/config.json",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-base-v2/raw/3ea9d4dffa7d12a4f366be8e275c349de9fc9865/chat_template.jinja",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-base-v2/raw/3ea9d4dffa7d12a4f366be8e275c349de9fc9865/1_LogitScore/config.json",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-base-v2/raw/3ea9d4dffa7d12a4f366be8e275c349de9fc9865/tokenizer_config.json",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-base-v2/resolve/3ea9d4dffa7d12a4f366be8e275c349de9fc9865/vocab.json ('1'=16,'0'=15)"
+  ]
+ },
+ "mxbai-rr-large": {
+  "id": "mixedbread-ai/mxbai-rerank-large-v2",
+  "revision": "ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6",
+  "license": "apache-2.0",
+  "params": 1543714304,
+  "segments": [
+   "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n",
+   "query: {query}",
+   "\n",
+   "document: {doc}",
+   "\n",
+   "You are a search relevance expert who evaluates how well documents match search queries. For each query-document pair, carefully analyze the semantic relationship between them, then provide your binary relevance judgment (0 for not relevant, 1 for relevant).\nRelevance:",
+   "<|im_end|>\n<|im_start|>assistant\n"
+  ],
+  "cut": 3,
+  "bos": False,
+  "instruction": None,
+  "positive": "1",
+  "negative": "0",
+  "card_route": "mxbai-rerank package MxbaiRerankV2 (8e709dca)",
+  "sources": [
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-large-v2/raw/ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6/README.md",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-large-v2/raw/ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6/config.json",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-large-v2/raw/ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6/chat_template.jinja",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-large-v2/raw/ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6/1_LogitScore/config.json",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-large-v2/raw/ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6/tokenizer_config.json",
+   "https://huggingface.co/mixedbread-ai/mxbai-rerank-large-v2/resolve/ca7e1ee484c37c0ddd8d178a9a5c33cec575c5e6/vocab.json ('1'=16,'0'=15)"
+  ]
+ },
+ "bge-rr-gemma": {
+  "id": "BAAI/bge-reranker-v2-gemma",
+  "revision": "1787044f8b6fb740a9de4557c3a12377f84d9e17",
+  "license": "apache-2.0",
+  "params": 2506172416,
+  "segments": [
+   "A: {query}",
+   "\n",
+   "B: {doc}",
+   "\n",
+   "Given a query A and a passage B, determine whether the passage contains an answer to the query by providing a prediction of either 'Yes' or 'No'."
+  ],
+  "cut": 2,
+  "bos": True,
+  "instruction": None,
+  "positive": "Yes",
+  "negative": None,
+  "card_route": "FlagEmbedding decoder_only base.py (fd1a2bdf)",
+  "sources": [
+   "https://huggingface.co/BAAI/bge-reranker-v2-gemma/raw/1787044f8b6fb740a9de4557c3a12377f84d9e17/README.md",
+   "https://huggingface.co/BAAI/bge-reranker-v2-gemma/raw/1787044f8b6fb740a9de4557c3a12377f84d9e17/config.json",
+   "https://huggingface.co/BAAI/bge-reranker-v2-gemma/raw/1787044f8b6fb740a9de4557c3a12377f84d9e17/tokenizer_config.json",
+   "https://huggingface.co/BAAI/bge-reranker-v2-gemma/resolve/1787044f8b6fb740a9de4557c3a12377f84d9e17/tokenizer.json (Yes=3553, ▁Yes=6287, \\n=108, <bos>=2, <pad>=0)",
+   "https://github.com/FlagOpen/FlagEmbedding/blob/fd1a2bdf69488ffebe0327999d4400d8c8058a0b/FlagEmbedding/inference/reranker/decoder_only/base.py",
+   "https://github.com/FlagOpen/FlagEmbedding/blob/fd1a2bdf69488ffebe0327999d4400d8c8058a0b/FlagEmbedding/abc/inference/AbsReranker.py"
+  ]
+ }
+}
 SETS = {"dev": benchmark.BENCH_V2, "holdout_v2": benchmark.HOLDOUT_V2, "holdout_v3": benchmark.HOLDOUT_V3,
         "dev_en": benchmark.BENCH_EN, "holdout_v4": benchmark.HOLDOUT_V4}  # the last two exist after Benchmark-5
 pair_key = retrieve.pair_key
@@ -538,24 +757,25 @@ def reranker(name: str):
     return tok, OvModel(ir / "model.xml")
 
 
-def rr_encode(tok, queries: list[str], docs: list[str]):
-    """Tokenize pairs to RR_MAXLEN cutting only the chunk (second sequence); returns the batch (numpy) and, per pair,
+def rr_encode(tok, queries: list[str], docs: list[str], max_length: int | None = None):
+    """Tokenize pairs to max_length cutting only the chunk (second sequence); returns the batch (numpy) and, per pair,
     whether the chunk was cut. A query of RR_QUERY_MAX tokens or more is refused."""
     if max(len(x) for x in tok(list(set(queries)))["input_ids"]) >= RR_QUERY_MAX:
         raise ValueError(f"a query has {RR_QUERY_MAX} tokens or more; refusing to cut it")
+    max_length = max_length or RR_MAXLEN
     full = tok(queries, docs)["input_ids"]
-    enc = tok(queries, docs, truncation="only_second", max_length=RR_MAXLEN, padding=True, return_tensors="np")
-    return enc, [len(x) > RR_MAXLEN for x in full]
+    enc = tok(queries, docs, truncation="only_second", max_length=max_length, padding=True, return_tensors="np")
+    return enc, [len(x) > max_length for x in full]
 
 
-def rr_score(tok, model, pairs: list[tuple[str, str]]) -> list[tuple[float, bool]]:
+def rr_score(tok, model, pairs: list[tuple[str, str]], max_length: int | None = None) -> list[tuple[float, bool]]:
     """(raw logit rounded to 6 decimals, chunk truncated) per pair, in input order; batches of RR_BATCH, pairs sorted
     by chunk length. A non-finite logit raises before anything is returned (so nothing is stored)."""
     order = sorted(range(len(pairs)), key=lambda i: len(pairs[i][1]))
     out: list = [None] * len(pairs)
     for s in range(0, len(order), RR_BATCH):
         idx = order[s:s + RR_BATCH]
-        enc, cut = rr_encode(tok, [pairs[i][0] for i in idx], [pairs[i][1] for i in idx])
+        enc, cut = rr_encode(tok, [pairs[i][0] for i in idx], [pairs[i][1] for i in idx], max_length)
         logits = [float(x) for x in model(input_ids=enc["input_ids"], attention_mask=enc["attention_mask"]).logits[:, 0]]
         if not all(math.isfinite(x) for x in logits):
             raise ValueError("non-finite rerank logit; nothing stored")
@@ -982,8 +1202,8 @@ def main() -> int:
     if a.rerank_score:
         if not a.n or not set(a.sets.split(",")) <= set(SETS):
             ap.error(f"--rerank-score needs --n {retrieve.RERANK_N} and --sets from {list(SETS)}")
-        if "holdout_v4" in a.sets.split(",") and not benchmark.GPU1_FREEZE.exists():
-            ap.error("holdout_v4 is scored only after the GPU-1 selections are frozen (eval/results/GPU1_freeze.json is missing)")
+        if "holdout_v4" in a.sets.split(",") and not benchmark.freeze_committed():
+            ap.error("holdout_v4 is scored only after the GPU-1 selections are frozen (eval/results/GPU1_freeze.json is missing or not committed)")
         sets = {s: benchmark.load_jsonl(SETS[s]) for s in a.sets.split(",")}
         cand = retrieve.candidates(retrieve.path_dense(), a.n, sets)  # counts only are printed (sealed questions)
         chunks = retrieve.load_chunks()
@@ -1001,7 +1221,8 @@ def main() -> int:
             if (OUT / "m3-sparse" / "scores.jsonl").exists() else set()
         todo_q = [q for q in sorted(set(queries())) if key("query", q) not in have]
         print("to score:", len(todo_q), "cached:", len(have))
-        meta = {}
+        mp = OUT / "m3-sparse" / "meta.json"
+        meta = json.loads(mp.read_text("utf-8")) if mp.exists() else {}  # keep recorded fields; run_m3 updates its own
         if todo_q:
             run_m3(todo_q, meta)
             meta["peak_gb"] = peak_gb()

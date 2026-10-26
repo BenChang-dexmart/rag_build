@@ -262,6 +262,8 @@ def test_embed_includes_new_files_when_present_and_v2_counts_unchanged(tmp_path,
         embed.main()
     assert e.value.code == 2 and "GPU1_freeze.json is missing" in capsys.readouterr().err  # refused before any model or pair work
     freeze.write_text("{}", "utf-8")
+    assert embed.queries_v4() == ["english toy question one"]  # present but not committed: still refused
+    monkeypatch.setattr(benchmark, "freeze_committed", lambda path=None, root=None: True)
     assert embed.queries_v4() == ["english toy question one", "toy 保留題 two"]
     assert embed.queries_v2() == v2  # meta.json truncated_v2 counts read queries_v2 only
     assert embed.queries() == base + embed.queries_v4()
