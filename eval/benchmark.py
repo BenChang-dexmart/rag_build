@@ -27,7 +27,10 @@ CHUNKS = ROOT / "index" / "chunks.jsonl"
 BENCH_V2 = ROOT / "eval" / "benchmark_v2_dev.jsonl"  # BV2 item 2; v1 stays frozen for S6-S9
 HOLDOUT_V2 = ROOT / "eval" / "holdout_v2.jsonl"
 HOLDOUT_V3 = ROOT / "eval" / "holdout_v3.jsonl"  # Benchmark-4: fresh sealed holdout
+BENCH_EN = ROOT / "eval" / "benchmark_v2_dev_en.jsonl"  # Benchmark-5 item 1: English dev slice (answerable only)
+HOLDOUT_V4 = ROOT / "eval" / "holdout_v4.jsonl"  # Benchmark-5 item 1: sealed, about 35 % English
 NEW_V2 = ("bv2-", "ho3-", "ho4-")  # ids of questions written in BV2 (new dev, new holdout)
+NEW_V5 = ("en-", "ho5-")  # Benchmark-5 ids; they also carry a lang:zh / lang:en note
 MIN_EVIDENCE = 8  # BV2 item 5
 
 CATEGORIES = {
@@ -156,6 +159,12 @@ def sealed(path: Path) -> bool:
     return path.name.startswith("holdout")
 
 
+def full_set(path: Path) -> bool:
+    """Set-level validate checks (category coverage, must-include) apply to the dev files that carry all categories;
+    not to sealed holdouts and not to the answerable-only English dev slice (Benchmark-5 item 1)."""
+    return not sealed(path) and path.name != BENCH_EN.name
+
+
 def bv2_problems(qs: list[dict], chunks: list[dict]) -> list[str]:
     """BV2 items 4-5 on new questions: evidence length, doc_form in the evidence section but not in the question,
     identifiers never protocol names. Each problem starts with the question id."""
@@ -164,8 +173,13 @@ def bv2_problems(qs: list[dict], chunks: list[dict]) -> list[str]:
         text[(c["doc_id"], c["section_index"])] = text.get((c["doc_id"], c["section_index"]), "") + c["text"]
     out = []
     for q in qs:
-        if not q["id"].startswith(NEW_V2):
+        if not q["id"].startswith(NEW_V2 + NEW_V5):
             continue
+        if q["id"].startswith(NEW_V5):  # Benchmark-5 item 2: language note matches the script of the question
+            lang = [n[5:] for n in q["notes"].split() if n.startswith("lang:")]
+            cjk = bool(re.search(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]", q["question"]))
+            if lang not in (["zh"], ["en"]) or (lang == ["en"]) == cjk or (q["id"].startswith("en-") and lang != ["en"]):
+                out.append(f"{q['id']}: lang note {lang} does not match the question")
         for r in q["relevant"]:
             if len(r["evidence"]) < MIN_EVIDENCE:
                 out.append(f"{q['id']}: evidence shorter than {MIN_EVIDENCE}: {r['evidence']!r}")
@@ -314,7 +328,7 @@ def main() -> int:
             q["relevant_chunk_ids"] = resolve_chunk_ids(q, chunks)
         path.write_text("".join(json.dumps(q, ensure_ascii=False, sort_keys=True) + "\n" for q in qs),
                         encoding="utf-8", newline="\n")
-    errs = validate(qs, chunks, full_set=not seal)
+    errs = validate(qs, chunks, full_set=full_set(path))
     errs = errs or bv2_problems(qs, chunks)  # BV2 checks need well-formed rows
     for e in errs:
         print("ERROR", e.split(":")[0] if seal else e)

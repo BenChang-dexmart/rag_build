@@ -103,8 +103,13 @@ def queries_v3() -> list[str]:
     return [q["question"] for q in benchmark.load_jsonl(f)] if f.exists() else []
 
 
+def queries_v4() -> list[str]:
+    """Benchmark-5: the English dev slice and the second fresh holdout, when present (kept apart like v3)."""
+    return [q["question"] for f in (benchmark.BENCH_EN, benchmark.HOLDOUT_V4) if f.exists() for q in benchmark.load_jsonl(f)]
+
+
 def queries() -> list[str]:
-    return queries_v1() + queries_v2() + queries_v3()
+    return queries_v1() + queries_v2() + queries_v3() + queries_v4()
 
 
 def pending(want: dict[str, list[str]], have: dict) -> dict[str, list[str]]:
@@ -340,7 +345,8 @@ RR_CHECK_TRIPLES = (
     ("What is the maximum continuous output current?", "The maximum continuous output current is 20 A, and the peak current is 60 A for one second.",
      "Please submit your travel expense report before the end of the month."),
 )
-SETS = {"dev": benchmark.BENCH_V2, "holdout_v2": benchmark.HOLDOUT_V2, "holdout_v3": benchmark.HOLDOUT_V3}
+SETS = {"dev": benchmark.BENCH_V2, "holdout_v2": benchmark.HOLDOUT_V2, "holdout_v3": benchmark.HOLDOUT_V3,
+        "dev_en": benchmark.BENCH_EN, "holdout_v4": benchmark.HOLDOUT_V4}  # the last two exist after Benchmark-5
 pair_key = retrieve.pair_key
 
 

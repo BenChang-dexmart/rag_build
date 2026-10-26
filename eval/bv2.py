@@ -12,16 +12,22 @@ every command is ids and counts only.
   python3 eval/bv2.py overlap           BV2 item 6 over all drafts; writes overlap.json
   python3 eval/bv2.py merge             final v2 files with final ids; validate
   python3 eval/bv2.py sample            seeded operator sample (BV2 item 10)
+
+Benchmark-5: `--stage bv5` (work dir bv5/) writes the English dev slice (plan dev, merge dev) and then holdout_v4
+(plan holdout, merge holdout); `overlap` / `drop_overlap` take the set, `brief B` prints the batch's phrasing rule.
 """
 from __future__ import annotations
 
 import json
+import math
 import random
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import retrieve  # noqa: E402
+import tokenizer  # noqa: E402
 from retrieve import benchmark  # noqa: E402
 
 WORK = Path("/home/ben/dexmart-rag-sealed/bv2")
@@ -61,17 +67,34 @@ BV4_NONANS = [{"ambiguous": 10, "unsupported": 15}] * 3  # Benchmark-4 triage 3-
 BV4_SPARE = {"ambiguous": 8, "unsupported": 12}  # triage 5: one top-up batch, run only on a Gate-category shortfall
 BV4_ANGLES = ("mechanical and thermal limits", "electrical, communication and software setup",
               "commercial, certification and operation")  # triage 9: generic angle per non-answerable batch
+# Benchmark-5 (bv5 mode): an English dev slice (en-) and a fresh sealed holdout (ho5-), answerable only (item 1)
+BV5_DEV_N = 80
+BV5_DEV_DOCS = {"canopen": 7, "pji57": 2, "pji78": 2, "pji106": 2, "mit": 2}  # weights, about the v2 dev document shares
+BV5_HOLDOUT_DOCS = {"canopen": 120, "mit": 24, "pji57": 24, "pji78": 24, "pji106": 24}  # about 50 % / 10 % each
+BV5_CROSS = 24  # about 10 %
+BV5_MIX = {"canopen": CANOPEN_Q, "mit": BV4_MIT_Q, "product": BV4_PRODUCT_Q}  # category weights inside a document
+BV5_EN_SHARE = 0.35
+BV5_MAX_BATCH = 17  # as a CANopen batch of Benchmark-4
+BV5_DOC_FORM_SHARE = 0.10  # item 1: technical_identifier questions in another notation, share of the holdout
+PHRASING = {"en": "Write every question in English, as an English-speaking customer or integrator would ask it: not a "
+                  "translation of a Chinese question, no sentence copied from the document, and vary how model names are "
+                  "written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en.",
+            "zh": "Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; vary how model "
+                  "names are written (PJI57, pji-57, 57 那顆, the drive name); never copy a document sentence. "
+                  "Add notes token lang:zh."}
 
 
 def configure(stage: str) -> None:
-    """--stage bv4: work dir, id prefix and reference set of Benchmark-4 (MILESTONES Benchmark-4 item 3)."""
+    """--stage bv4 / bv5: work dir, id prefix and reference set (MILESTONES Benchmark-4 item 3, Benchmark-5 item 4)."""
     global STAGE, WORK
-    if stage not in ("bv2", "bv4"):
+    if stage not in ("bv2", "bv4", "bv5"):
         raise SystemExit(f"unknown stage {stage}")
     STAGE = stage
-    if stage == "bv4":
-        WORK = WORK.parent / "bv4"
-        PREFIX["holdout"] = "ho4"
+    if stage != "bv2":
+        WORK = WORK.parent / stage
+        PREFIX["holdout"] = "ho4" if stage == "bv4" else "ho5"
+    if stage == "bv5":
+        PREFIX["dev"] = "en"
 
 
 def _sections(chunks):
@@ -89,8 +112,8 @@ def _dump_sections(path: Path, secs: dict, keys) -> None:
 
 
 def _v1():
-    """Reference questions a new question must not repeat: v1 for BV2, v2 dev for Benchmark-4."""
-    if STAGE == "bv4":
+    """Reference questions a new question must not repeat: v1 for BV2, v2 dev for Benchmark-4 and -5."""
+    if STAGE in ("bv4", "bv5"):
         return benchmark.load_jsonl(benchmark.BENCH_V2)
     return benchmark.load_jsonl(benchmark.BENCH) + benchmark.load_jsonl(retrieve.HOLDOUT)
 
@@ -130,9 +153,107 @@ def plan_bv4() -> None:
           f"fresh CANopen sections {len(fresh)}; work dir {WORK}")
 
 
-def plan() -> None:
+def _shares(n: int, weights: dict) -> dict:
+    """n split in proportion to integer weights, whole numbers, largest remainder, ties by key order."""
+    tot = sum(weights.values())
+    out = {k: n * w // tot for k, w in weights.items()}
+    for k in sorted(weights, key=lambda k: (-(n * weights[k] % tot), k))[:n - sum(out.values())]:
+        out[k] += 1
+    return out
+
+
+def _deal(quotas: dict, k: int) -> list[dict]:
+    """quotas split into k nearly equal parts; the extra question of each category rotates between parts."""
+    parts, off = [{} for _ in range(k)], 0
+    for c, n in sorted(quotas.items()):
+        for i in range(k):
+            if m := n // k + ((i - off) % k < n % k):
+                parts[i][c] = m
+        off += n % k
+    return parts
+
+
+def _dev_groups() -> list[tuple]:
+    """Benchmark-5 item 1, en dev: BV5_DEV_N questions, categories in the proportion of the v2 dev answerable (PASS)
+    questions, split over the documents by BV5_DEV_DOCS; cross_product_disambiguation goes to the cross batch."""
+    ref = [q for q in benchmark.load_jsonl(benchmark.BENCH_V2)
+           if q["answerability"] == "answerable" and q["expected_gate"] == "PASS"]
+    per_cat = _shares(BV5_DEV_N, {c: sum(q["category"] == c for q in ref) for c in sorted({q["category"] for q in ref})})
+    groups = {d: {} for d in (*PRODUCTS, "canopen", "cross")}
+    for c, n in per_cat.items():
+        if c == "cross_product_disambiguation":
+            groups["cross"][c] = n
+            continue
+        for d, m in _shares(n, BV5_DEV_DOCS).items():
+            if m:
+                groups[d][c] = m
+    return [(d, q) for d, q in groups.items() if q]
+
+
+def _holdout_groups() -> list[tuple]:
+    """Benchmark-5 item 1, holdout_v4: documents from BV5_HOLDOUT_DOCS and BV5_CROSS, categories inside a document by the
+    Benchmark-4 mix of its kind."""
+    mix = lambda d: BV5_MIX.get(d, BV5_MIX["product"])  # noqa: E731
+    return [(d, _shares(BV5_HOLDOUT_DOCS[d], mix(d))) for d in (*PJI, "mit", "canopen")] + \
+        [("cross", {"cross_product_disambiguation": BV5_CROSS})]
+
+
+def plan_bv5(which: str = "") -> None:
+    """Benchmark-5: `plan dev` (en dev) first, `plan holdout` after `merge dev`. Both sets share plan.json; planning one set
+    keeps the other's batches and refuses when its own set already has drafts."""
+    if which not in ("dev", "holdout"):
+        raise SystemExit("bv5 plan needs the set: `plan dev` (English dev slice, first) or `plan holdout` (after `merge dev`)")
+    secs = _sections(retrieve.load_chunks())
+    for d in ("src", "draft", "blind", "verify", "dispute", "adjudicate", "samefact"):
+        (WORK / d).mkdir(parents=True, exist_ok=True)
+    old = json.loads((WORK / "plan.json").read_text("utf-8")) if (WORK / "plan.json").exists() else []
+    if any((WORK / "draft" / f"{b['batch']}.jsonl").exists() for b in old if b["set"] == which):
+        raise SystemExit(f"drafts exist for the {which} set; plan would overwrite its batches")
+    _dump_sections(WORK / "corpus.txt", secs, sorted(secs))
+    used = {(r["doc_id"], r["section_index"]) for q in _v1() for r in q["relevant"]}
+    size = lambda k: sum(len(t) for t in secs[k]["text"])  # noqa: E731
+    if which == "dev":  # CANopen sections v2 dev already uses: the fresh pool of the holdout stays whole
+        pool, groups, en = sorted(k for k in used if k[0] == "canopen"), _dev_groups(), None
+    else:
+        if not benchmark.BENCH_EN.exists():
+            raise SystemExit("holdout plan needs the merged English dev file first (Benchmark-5 item 3: `merge dev`)")
+        used |= {(r["doc_id"], r["section_index"]) for q in benchmark.load_jsonl(benchmark.BENCH_EN) for r in q["relevant"]}
+        pool = sorted((k for k in secs if k[0] == "canopen" and k not in used), key=lambda k: (-size(k), k))
+        groups = _holdout_groups()
+        cells = {(g, c): n for g, (_, qs) in enumerate(groups) for c, n in qs.items()}
+        en = _shares(round(BV5_EN_SHARE * sum(cells.values())), cells)  # English share over every (document, category) cell
+    batches = []
+    for g, (doc, quotas) in enumerate(groups):
+        e = {c: en[(g, c)] for c in quotas if en and en[(g, c)]} if en else dict(quotas)
+        for lang, qs in (("zh", {c: n - e.get(c, 0) for c, n in quotas.items() if n > e.get(c, 0)}), ("en", e)):
+            if qs:
+                batches += [{"doc": doc, "lang": lang, "quotas": q} for q in _deal(qs, -(-sum(qs.values()) // BV5_MAX_BATCH))]
+    can = [b for b in batches if b["doc"] == "canopen"]
+    for i, b in enumerate(can):  # triage 6 of Benchmark-4: the pool dealt by size, the same large / small mix per batch
+        b["sections"] = sorted(pool[i::len(can)])
+    keep = [b for b in old if b["set"] != which]
+    for n, b in enumerate(batches, 1):
+        kind = b["doc"] if b["doc"] in ("canopen", "cross") else "product"
+        keys = b.pop("sections", None) or sorted(k for k in secs if k[0] in (PJI if kind == "cross" else (b["doc"],)))
+        b.update({"batch": f"{PREFIX[which]}-{'D' if which == 'dev' else 'H'}{n:02d}", "set": which, "kind": kind,
+                  "sections": [list(k) for k in keys], "phrasing": PHRASING[b["lang"]],
+                  "doc_form": -(-b["quotas"].get("technical_identifier", 0) // 2),  # ask half of the identifier questions
+                  "roles": [ROLES[(len(keep) + n - 1 + i) % 4] for i in range(2)]})
+        _dump_sections(WORK / "src" / f"{b['batch']}.txt", secs, keys)
+    (WORK / "plan.json").write_text(json.dumps(keep + batches, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    tot = sum(sum(b["quotas"].values()) for b in batches)
+    print(f"{which}: {len(batches)} batches, {tot} questions planned, English "
+          f"{sum(sum(b['quotas'].values()) for b in batches if b['lang'] == 'en')}, doc_form asked "
+          f"{sum(b['doc_form'] for b in batches)}"
+          + (f" (item 1 wants {math.ceil(BV5_DOC_FORM_SHARE * tot)})" if which == "holdout" else "") + ", "
+          f"CANopen sections in the pool {len(pool)}; work dir {WORK}")
+
+
+def plan(which: str = "") -> None:
     if STAGE == "bv4":
         return plan_bv4()
+    if STAGE == "bv5":
+        return plan_bv5(which)
     chunks = retrieve.load_chunks()
     secs = _sections(chunks)
     for d in ("src", "draft", "blind", "verify", "dispute", "adjudicate", "samefact"):
@@ -290,12 +411,22 @@ def _drafts(st: str) -> list[dict]:
             for q in _load(WORK / "draft" / f"{b['batch']}.jsonl")]
 
 
-def _overlap_pairs(ho: list[dict] | None = None) -> list[str]:
+def _ref(st: str) -> list[dict]:
+    """Questions a new `st` question must not repeat the fact of. Benchmark-5 item 3: en dev against v2 dev, holdout_v4
+    against v2 dev and the merged en dev."""
+    if STAGE != "bv5":
+        return _v1() + _drafts("dev")
+    if st == "holdout" and not benchmark.BENCH_EN.exists():
+        raise SystemExit("merge the English dev set first (Benchmark-5 item 3)")
+    return _v1() + (benchmark.load_jsonl(benchmark.BENCH_EN) if st == "holdout" else [])
+
+
+def _overlap_pairs(ho: list[dict] | None = None, st: str = "holdout") -> list[str]:
     """BV2 item 6; in bv4 mode inside two classes (triage 9): ambiguous vs ambiguous, the rest vs the rest.
-    Dropped questions do not count (merge passes the merged set)."""
-    st = _status()
-    ho = [q for q in _drafts("holdout") if st.get(q["id"]) != "dropped"] if ho is None else ho
-    ref = _v1() + _drafts("dev")
+    Dropped questions do not count (merge passes the merged set). `st` is the set checked (bv5 also checks dev)."""
+    status = _status()
+    ho = [q for q in _drafts(st) if status.get(q["id"]) != "dropped"] if ho is None else ho
+    ref = _ref(st)
     if STAGE != "bv4":
         return benchmark.overlap(ho, ref)
     amb = lambda q: q["category"] == "ambiguous"  # noqa: E731
@@ -303,11 +434,11 @@ def _overlap_pairs(ho: list[dict] | None = None) -> list[str]:
             + benchmark.overlap([q for q in ho if not amb(q)], [q for q in ref if not amb(q)]))
 
 
-def overlap() -> None:
-    pairs = _overlap_pairs()
+def overlap(st: str = "holdout") -> None:
+    pairs = _overlap_pairs(st=st)
     ids = sorted({p.split(":")[0] for p in pairs})
     (WORK / "overlap.json").write_text(json.dumps(pairs, indent=1) + "\n", "utf-8")
-    print(f"holdout questions with evidence overlap: {len(ids)}: {' '.join(ids)}")
+    print(f"{st} questions with evidence overlap: {len(ids)}: {' '.join(ids)}")
 
 
 def reset_samefact(name: str) -> None:
@@ -341,9 +472,9 @@ def drop_pending() -> None:
     print(f"dropped after two rounds: {len(ids)}")
 
 
-def drop_overlap() -> None:
-    """After the same-fact pass: holdout questions that still overlap (item 6) are dropped (item 8: 2 attempts)."""
-    pairs = _overlap_pairs()
+def drop_overlap(st: str = "holdout") -> None:
+    """After the same-fact pass: questions of set `st` that still overlap (item 6) are dropped (item 8: 2 attempts)."""
+    pairs = _overlap_pairs(st=st)
     ids = sorted({p.split(":")[0] for p in pairs})
     _set_status({i: "dropped" for i in ids})
     print(f"dropped for remaining overlap: {len(ids)}: {' '.join(ids)}")
@@ -381,7 +512,81 @@ def merge_bv4() -> int:
     return 1 if errs else 0
 
 
-def merge() -> int:
+def _lang(q: dict) -> str:
+    return next((n[5:] for n in q["notes"].split() if n.startswith("lang:")), "?")
+
+
+def lexical_overlap(qs: list[dict], chunks: list[dict]) -> dict:
+    """Benchmark-5 item 2: per language the mean share of a question's retrieval tokens that occur verbatim among the tokens of
+    its evidence chunks. Numbers only."""
+    text = {c["chunk_id"]: set(tokenizer.tokenize(c["text"])) for c in chunks}
+    by: dict[str, list[float]] = {}
+    for q in qs:
+        toks, ev = tokenizer.tokenize(q["question"]), set().union(*(text[i] for i in q["relevant_chunk_ids"]))
+        if toks:
+            by.setdefault(_lang(q), []).append(sum(t in ev for t in toks) / len(toks))
+    return {lang: {"n": len(v), "mean": round(sum(v) / len(v), 3)} for lang, v in sorted(by.items())}
+
+
+def merge_bv5(which: str) -> int:
+    """Benchmark-5: `merge dev` writes the English dev file, `merge holdout` holdout_v4 (run dev first). Seed-0 shuffle before
+    numbering. Holdout output is ids and numbers only."""
+    if which not in ("dev", "holdout"):
+        raise SystemExit("bv5 merge needs the set: `merge dev` first, then `merge holdout`")
+    chunks, status = benchmark.load_jsonl(benchmark.CHUNKS), _status()
+    batches = [b for b in json.loads((WORK / "plan.json").read_text("utf-8")) if b["set"] == which]
+    doc_of = {b["batch"]: b["doc"] for b in batches}
+    new = [q for q in _drafts(which) if status.get(q["id"]) in ("agreed", "adjudicated")]
+    random.Random(SEED).shuffle(new)  # ids do not follow batch (document, category) order
+    idmap, cell = {}, []
+    for n, q in enumerate(new, 1):
+        cell.append((doc_of[q["id"].rsplit("-", 1)[0]], q["category"]))
+        idmap[q["id"]] = f"{PREFIX[which]}-{n:03d}"
+        q["id"] = idmap[q["id"]]
+        q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
+    old = json.loads((WORK / "idmap.json").read_text("utf-8")) if (WORK / "idmap.json").exists() else {}
+    (WORK / "idmap.json").write_text(json.dumps({**old, **idmap}, sort_keys=True, indent=1) + "\n", "utf-8")
+    path = benchmark.BENCH_EN if which == "dev" else benchmark.HOLDOUT_V4
+    errs = benchmark.validate(new, chunks, full_set=False) + benchmark.bv2_problems(new, chunks)
+    _save(path, new)
+    got, want = {}, {}
+    for k in cell:
+        got[k] = got.get(k, 0) + 1
+    for b in batches:
+        for c, n in b["quotas"].items():
+            want[(b["doc"], c)] = want.get((b["doc"], c), 0) + n
+    short = {f"{d}/{c}": f"{got.get((d, c), 0)}/{n}" for (d, c), n in sorted(want.items()) if got.get((d, c), 0) < n}
+    print(f"{path.name}: {len(new)} questions (planned {sum(want.values())}), {len(errs)} errors")
+    print("shortfall by document/category (merged/planned):", short or "none")
+    langs = {lang: sum(_lang(q) == lang for q in new) for lang in ("zh", "en")}
+    print("per document:", {d: sum(n for (x, _), n in got.items() if x == d) for d in sorted({d for d, _ in cell})},
+          "| per language:", langs, "| English share:", round(langs["en"] / max(len(new), 1), 3))
+    print("lexical overlap (mean share of question tokens found verbatim in the evidence chunk):", lexical_overlap(new, chunks))
+    df = sum("doc_form:" in q["notes"] for q in new)
+    if which == "holdout":
+        used = {(r["doc_id"], r["section_index"]) for q in _ref("holdout") for r in q["relevant"]}
+        devsec = sum(any((r["doc_id"], r["section_index"]) in used for r in q["relevant"]) for q in new)
+        print(f"CANopen share {round(sum(d == 'canopen' for d, _ in cell) / max(len(new), 1), 3)}, "
+              f"technical_identifier {sum(c == 'technical_identifier' for _, c in cell)}, doc_form notes {df} "
+              f"(share {round(df / max(len(new), 1), 3)}, item 1 wants >= {BV5_DOC_FORM_SHARE})")
+        print(f"evidence overlap with v2 dev and en dev: {len(_overlap_pairs(new, 'holdout'))} | "
+              f"questions with a section v2 dev or en dev uses: {devsec} (reported, not a failure)")
+    else:
+        print("evidence overlap with v2 dev:", len(_overlap_pairs(new, "dev")), "| doc_form notes:", df)
+    for e in errs:
+        print("  " + (e.split(":")[0] if which == "holdout" else e))
+    return 1 if errs else 0
+
+
+def brief(name: str) -> None:
+    """The batch's language rule, to paste into its writer brief (Benchmark-5 item 2)."""
+    b = _batch(name)
+    print(f"{name}: language {b['lang']}; roles {' / '.join(b['roles'])}; doc_form asked {b['doc_form']}\n{b['phrasing']}")
+
+
+def merge(which: str = "") -> int:
+    if STAGE == "bv5":
+        return merge_bv5(which)
     if STAGE == "bv4":
         return merge_bv4()
     chunks = benchmark.load_jsonl(benchmark.CHUNKS)
@@ -474,7 +679,9 @@ def main() -> int:
           "merge": merge, "sample": sample,
           "drop_overlap": drop_overlap, "sheet": sheet,
           "pending": pending, "reset_samefact": reset_samefact,
-          "drop_pending": drop_pending}.get(cmd)
+          "drop_pending": drop_pending, "brief": brief}.get(cmd)
+    if STAGE == "bv5" and cmd in ("sample", "sheet"):
+        raise SystemExit("Benchmark-5 item 4: the operator sample is skipped")
     if fn is None:
         print(__doc__)
         return 2

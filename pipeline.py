@@ -927,8 +927,9 @@ def cmd_update(a: argparse.Namespace) -> int:
     print(f"PASS ingest: {report['total_chunks']} chunks, {report['total_blocks']} blocks, {len(report['warnings'])} warnings")
 
     chunks = benchmark.load_jsonl(benchmark.CHUNKS)
-    sets = [(pth, not benchmark.sealed(pth)) for pth in
-            (benchmark.BENCH, retrieve.HOLDOUT, benchmark.BENCH_V2, benchmark.HOLDOUT_V2, benchmark.HOLDOUT_V3)
+    sets = [(pth, benchmark.full_set(pth)) for pth in
+            (benchmark.BENCH, retrieve.HOLDOUT, benchmark.BENCH_V2, benchmark.HOLDOUT_V2, benchmark.HOLDOUT_V3,
+             benchmark.BENCH_EN, benchmark.HOLDOUT_V4)
             if pth.exists()]
     remapped = []
     for path, full in sets:  # validate every set before writing any
