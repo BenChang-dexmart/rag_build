@@ -46,3 +46,10 @@
 - Dense-2 selection bm25+emb-gemma scores 0.805 on v3 (interval vs base wholly above 0), equal to the reranked path and needs no iGPU; emb-gemma is stronger on non-CANopen questions (0.814 vs 0.763). Decision on whether to revisit Dense-2 (rule said no on dev).
 - Bench4 gate_fit_commit does not check a dirty Gate_fit.json (clean at scoring; Gate.json records fit_sha256).
 - CLI prints transformers' 'Do you wish to run the custom code? [y/N]' line when the gte-rr tokenizer loads (it continues without input); cosmetic, fix by passing trust_remote_code with the pinned code_revision to AutoTokenizer, or ignore.
+
+## 2026-10-26 GPU host: data on AWS (operator decision)
+- Operator: 「可以傳，用完刪除」. Company documents and `index/` may be uploaded to the Isaac workstation (AWS ap-northeast-1, account 248812875305, `i-0c69a8517c63b94f1`, g6e.2xlarge). After each session, delete the documents and `index/` from the machine; open models may stay. PJI57/78/106 are `confidential` in corpus.json.
+- Operator: 「本機先處理晚點再測試」. Local preparation first; the GPU session comes later.
+- Operator: 「claude不參與任何訓練自家模型」. GPU work is inference only (scoring, judging); Claude does not train or fine-tune company models.
+- Access check (2026-10-26, IsaacOperator role): ec2 start/stop allowed (dry-run); ssm:SendCommand denied; ec2:DescribeVolumes and ce:GetCostAndUsage denied. Running commands on the machine from a Claude session needs either ssm:SendCommand from YC, or SSM port forwarding to port 22 plus an SSH key (untested; machine was stopped).
+- Cost: g6e.2xlarge Tokyo on-demand about US$3.25/h (third-party price lists; confirm with company billing). Auto-stop after 60 min idle or at 22:00.
