@@ -201,9 +201,14 @@ baseline
 
 更新（2026-10-23，操作員核准）：S8 已有 dense retrieval 實驗 lane（本機 embedding 模型與 Gemini embedding API，向量存在 `index/embeddings/`，以 stdlib cosine 檢索），只用於 benchmark，尚未融合、未進答案路徑（`retrieve.DEFAULT` 仍是 BM25）。正式系統不把文件或客戶問題送外部 API（操作員 2026-10-23，MILESTONES Planned order）。
 
-本機條件：
-6GB RAM
-無 GPU
+更新（2026-10-26）：Fusion（S9）之後 dense 已進答案路徑，現行為 BM25＋granite（RRF）再以 gte-rr 重排前 10 筆（`retrieve.DEFAULT_DENSE`、`retrieve.DEFAULT_RERANK`）。
+
+操作員準則（2026-10-26，「兩個準則 1.資料不參與AI公司模型訓練 2.RAG需要達到高品質」）：公司資料只能送到不會拿來訓練模型的地方（本機、公司 AWS、商用條款下的 API）；成果以品質為準。
+
+本機條件（2026-10-26 更新）：
+6.9 GB RAM
+無獨立 GPU；Intel 內顯（iGPU）跑 rerank
+GPU 主機：公司 AWS 東京 Isaac 工作站（L40S 48 GB），只做推論
 
 目前 corpus：
 5 active logical documents
