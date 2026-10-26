@@ -1739,3 +1739,68 @@ Write one JSON object per line to /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H18
 Then run `cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check ho5-H18` and fix every reported problem until it reports 0 problems (at most 5 runs). Never run eval/bv2.py without --stage bv5. This is a sealed holdout. Your final answer must contain only counts and question ids, never question text, topics, answers, evidence or section names. Do not write any file outside /home/ben/dexmart-rag-sealed/bv5. Return: rows written and shortfall against the quota.
 ```
 
+review round 1 (rag-reviewer): conditional pass, 2 🟡. Duplicate-pair check: two agents, all three pairs distinct; no change to holdout_v4. Result updated.
+
+## Duplicate-pair checks after review round 1 (briefs and returns verbatim)
+
+### Check 1 (bv5 holdout duplicate-pair check; Sonnet, 2 tool calls)
+
+```
+Sealed benchmark task (Dexmart motor-drive retrieval benchmark). A reviewer flagged three pairs of questions in the merged sealed holdout file /data/Dexmart/rag/eval/holdout_v4.jsonl that may test the same fact: (ho5-020, ho5-177), (ho5-032, ho5-179), (ho5-092, ho5-197). Rule: two questions test the same fact when they ask for the same value of the same item of the same product or protocol object (different wording or language does not make it a different fact).
+
+Steps:
+1. Read only those six rows of eval/holdout_v4.jsonl (e.g. with a small python or grep filter), and the cited sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt (sections headed "=== doc_id s<section_index> | title ===") if needed. Do not open any other eval file, reviews/, or other rows.
+2. For each pair decide: "distinct" (different facts) or "same" (same fact).
+3. For each "same" pair, keep one question and drop the other (prefer to drop the one whose category is already more common in that document; if equal, drop the second id). Find the dropped question's draft row in /home/ben/dexmart-rag-sealed/bv5/draft/ho5-H??.jsonl (identical "question" text) to get its draft id ho5-Hxx-yy. Write /home/ben/dexmart-rag-sealed/bv5/samefact/<batch>.json as {"<draft id>": {"action": "drop"}} (one file per batch; if a file of that name exists, merge into it), then run from /data/Dexmart/rag: `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 apply <batch> samefact` and `env -u PYTHONPATH python3 eval/bv2.py --stage bv5 check <batch>` until check reports 0 problems. Never run eval/bv2.py without --stage bv5. Do not run merge.
+4. Temporary scripts only in /data/tmp/claude-1000/-data-Dexmart-rag/cb83b0ea-5e35-435e-a6d3-1d7bd23a1cca/scratchpad/dup/; never touch /tmp; write nothing else in /home/ben/dexmart-rag-sealed/.
+
+Final answer: for each pair only "distinct" or "same", and for "same" the dropped merged id and draft id. No question text, answers, evidence, topics, section numbers or reasons.
+```
+
+Return:
+
+```
+All three pairs are distinct, so I made no changes: no samefact file, no apply, no check run.
+- (ho5-020, ho5-177): distinct
+- (ho5-032, ho5-179): distinct
+- (ho5-092, ho5-197): distinct
+```
+
+### Check 2 (second check holdout pairs; Sonnet, 2 tool calls)
+
+```
+Sealed benchmark task (Dexmart motor-drive retrieval benchmark); you are an independent second checker. Three pairs of questions in /data/Dexmart/rag/eval/holdout_v4.jsonl may test the same fact: (ho5-020, ho5-177), (ho5-032, ho5-179), (ho5-092, ho5-197). For ho5-032 / ho5-179 the answer_key fields were reported identical. Rule: two questions test the same fact when they ask for the same value of the same item of the same product or protocol object; different wording, language or category does not make it a different fact. If one question's answer is fully contained in the other's (the second just asks for part of the same item), count it as same.
+
+Read only those six rows (filter by id with a small command) and, if needed, the cited sections in /home/ben/dexmart-rag-sealed/bv5/corpus.txt. Open nothing else under eval/, reviews/ or /home/ben/dexmart-rag-sealed/. Change no file. Temporary files only in /data/tmp/claude-1000/-data-Dexmart-rag/cb83b0ea-5e35-435e-a6d3-1d7bd23a1cca/scratchpad/dup2/; never touch /tmp.
+
+Final answer: for each pair only "distinct" or "same". No question text, answers, evidence, topics, section numbers or reasons.
+```
+
+Return:
+
+```
+All three pairs are distinct.
+- (ho5-020, ho5-177): distinct
+- (ho5-032, ho5-179): distinct
+- (ho5-092, ho5-197): distinct
+I read only those six rows and opened nothing else. No files were changed or created.
+```
+
+### Check 3 (Opus, pair 032 / 179 only, after review round 2)
+
+```
+Sealed benchmark task (Dexmart motor-drive retrieval benchmark); you are an independent checker. Questions ho5-032 and ho5-179 in /data/Dexmart/rag/eval/holdout_v4.jsonl share the same relevant chunks and have identical answer_key strings. Decide whether they test the same fact. Rule: two questions test the same fact when they ask for the same value of the same item of the same product or protocol object; different wording, language or category does not make it a different fact; if one question's answer is fully contained in the other's, count it as same.
+
+Method: read only those two rows (filter by id) and the cited section in /home/ben/dexmart-rag-sealed/bv5/corpus.txt. For each question write down privately (product or object, item asked, value expected). Compare the triples. Open nothing else under eval/, reviews/ or /home/ben/dexmart-rag-sealed/. Change no file; never touch /tmp.
+
+Final answer, exactly two lines and nothing else:
+verdict: same | distinct
+differs in: none | product | item | value   (the first element of the triple that differs; "none" when same)
+```
+
+Return:
+
+```
+verdict: distinct
+differs in: item
+```
