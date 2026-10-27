@@ -141,3 +141,28 @@ S3 結束後（本機）：`.venv/bin/python gpu.py --tigpu`（內顯重排，�
 - 第 7 步：刪除指令把檔名換成 `s4_job.tgz`。
 
 S4 結束後（本機）：`.venv/bin/python gpu.py --s4-local`（內顯，不在 22:00–23:00；可以在主機跑的時候同時跑），最後 `.venv/bin/python gpu.py --v4` 產生 `eval/results/GPU1_v4.json`（只跑一次）。
+
+# S5a（Filter-2 第一次開機：dev 題的重排分數）
+
+目的：Filter-2 的兩條路徑（TMAX：qwen3-rr-8b，T48：mxbai-rr-large）對 v2 dev＋en dev 每一題（不論能不能回答）補上重排分數，兩種路由（short_ref 開／關）的第一階段前 50 名都要有，已在 `index/gpu/` 的不重打。只用 dev 題，不碰任何封存題。約 US$2。規格：MILESTONES Filter-2 item 7。
+
+- 第 0 步（本機，開機前，不載入模型）：先確認 `eval/results/Filter2_freeze.json` 第一段已 commit（`gpu.py --f2-freeze1` 之後 commit；沒有 commit 時下面的指令會拒絕）。
+  ```
+  cd /data/Dexmart/rag && .venv/bin/python gpu.py --s5a-pairs && ./gpu_pack.sh s5a
+  ```
+  `--s5a-pairs` 只印數字：每個模型需要幾組、已存幾組、要打幾組、估計時數（用 S2 的每組秒數）。**開機前先把這幾個數字給操作員看**；總時數超過約 0.6 小時（約 US$2）就先停下來問。打包檔 `gpu_job/s5a_job.tgz` 只含 dev 題目文字（`gpu_job/s5a_queries.json`）和 pair 的 hash（`gpu_job/s5a_pairs.json`）；`gpu_pack.sh` 會檢查第一段凍結已 commit、題目全是 dev 題，不符就拒絕打包。
+- 第 2 步之後：`ssh.socket` 保持停用（`sudo systemctl disable --now ssh.socket`；`systemctl is-enabled ssh.socket` 應顯示 `disabled`），只用 `sudo systemctl start ssh` 暫時開 sshd，第 7 步關掉。
+- 第 5 步遠端執行（日期改成當天）：
+  ```
+  mkdir -p ~/rag && tar xzf ~/s5a_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/s5a.log && (nohup bash gpu_s5a.sh 2026-10-28T21:30+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/s5a.log
+  ```
+  正常時最後是兩行模型狀態（`"run": "run"`）、`S5a done`、`== done`。畫面只有數字。
+- 第 6 步：取回 `rag/gpu_job/s5a_result.tgz`，本機 `tar xzf gpu_job/s5a_result.tgz`。分數解到 `gpu_job/s5a_gpu/`，**不會**蓋掉本機 `index/gpu/` 的 S3 分數。接著：
+  ```
+  .venv/bin/python gpu.py --s5a-merge
+  ```
+  只把計畫內、本機還沒有的組 append 到 `index/gpu/<模型>/scores.jsonl`（設定和 chunk 集合不同就拒絕），key 記在 `index/gpu/<模型>/s5a_keys.txt`（`--gpu1` 的截斷計數不算這些，GPU1.json 不變）。`missing` 應為 0。
+- 第 7 步：刪除指令把檔名換成 `s5a_job.tgz`（主機上的題目文字、分數全部刪掉），`sudo systemctl stop ssh`，再確認 `ssh.socket` 仍是 `disabled`。
+- 第 8 步：claude_2 關機並確認 `stopped`。
+
+S5a 結束後（本機）：`RAG_SLOW=1` 跑 `test_filter2.py`（`--gpu1` 重跑的 hash 要等於 GPU-1 凍結檔），然後 `python3 retrieve.py --filter2`（Gate 重定、dev 三項目標、停止規則 → `eval/results/Filter2.json`、`Gate_fit_TMAX.json`、`Gate_fit_T48.json`），commit 後 `python3 gpu.py --f2-freeze2` 並 commit 凍結檔第二段。兩條路徑都沒達標就停在這裡，holdout_v5 保持封存。

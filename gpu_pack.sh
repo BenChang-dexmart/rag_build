@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GPU-1: pack a session job for the host (code, chunks, inputs). ./gpu_pack.sh [s1|s2|s3|s4]  (default s1)
+# GPU-1: pack a session job for the host (code, chunks, inputs). ./gpu_pack.sh [s1|s2|s3|s4|s5a]  (default s1)
 # No holdout_v4 before the freeze: question texts travel only in gpu_job/queries.json, written by gpu.py --s2-inputs
 # from embed.queries(), which adds holdout_v4 only once eval/results/GPU1_freeze.json exists.
 set -euo pipefail
@@ -18,17 +18,29 @@ case "$S" in
       [ -f gpu_job/pairs_extra.json ] && EXTRA+=(gpu_job/pairs_extra.json) ;;
   s4) for f in gpu_job/queries.json gpu_job/timing.json gpu_job/s4_queries.json gpu_job/s4_pairs.json gpu_job/out/s2.json; do [ -f "$f" ] || { echo "missing $f (python gpu.py --s4-pairs)"; exit 1; }; done
       EXTRA=(gpu_s4.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/timing.json gpu_job/s4_queries.json gpu_job/s4_pairs.json gpu_job/out/s2.json) ;;
-  *) echo "usage: $0 [s1|s2|s3|s4]"; exit 1 ;;
+  s5a) for f in gpu_job/s5a_queries.json gpu_job/s5a_pairs.json gpu_job/out/s2.json; do [ -f "$f" ] || { echo "missing $f (python gpu.py --s5a-pairs)"; exit 1; }; done
+      EXTRA=(gpu_s5a.sh index/embeddings/*/meta.json gpu_job/s5a_queries.json gpu_job/s5a_pairs.json gpu_job/out/s2.json
+        eval/results/GPU1_freeze.json) ;;  # retrieve.PATHS reads it at import (config names and hashes only)
+  *) echo "usage: $0 [s1|s2|s3|s4|s5a]"; exit 1 ;;
 esac
 OUTF=gpu_job/${S}_job.tgz
 tar czf "$OUTF" "${BASE[@]}" "${EXTRA[@]}"
-if tar tzf "$OUTF" | grep -E 'holdout_v[34]|dexmart-rag-sealed|\.jsonl?$' | grep -vE '^(index/(chunks|blocks)\.jsonl|index/report\.json|index/embeddings/[^/]+/meta\.json|index/rerank/gte-rr/(meta|ov/ir_sha256)\.json|gpu_job/[a-z0-9_/]+\.json|corpus\.json|product_registry\.json|terminology\.json)$'; then
+if tar tzf "$OUTF" | grep -E 'holdout_v[34]|dexmart-rag-sealed|\.jsonl?$' | grep -vE '^(index/(chunks|blocks)\.jsonl|index/report\.json|index/embeddings/[^/]+/meta\.json|index/rerank/gte-rr/(meta|ov/ir_sha256)\.json|gpu_job/[a-z0-9_/]+\.json|eval/results/GPU1_freeze\.json|corpus\.json|product_registry\.json|terminology\.json)$'; then
   echo "UNEXPECTED DATA FILE IN JOB"; exit 1
 fi
 if [ "$S" = s4 ]; then  # S4 carries holdout_v4 texts: only with the freeze file committed
   env -u PYTHONPATH .venv/bin/python -c "import sys; sys.path.insert(0, '.'); from retrieve import benchmark; sys.exit(0 if benchmark.freeze_committed() else 1)"     || { echo "S4 NEEDS THE COMMITTED FREEZE FILE"; exit 1; }
 fi
-if [ "$S" != s1 ]; then  # holdout_v4 questions only after the freeze file is committed
+if [ "$S" = s5a ]; then  # Filter-2 S5a: freeze part 1 committed; dev texts only (no holdout question of any version)
+  env -u PYTHONPATH .venv/bin/python -c "
+import json, sys; sys.path.insert(0, '.')
+import gpu
+from retrieve import benchmark
+dev = {q['question'] for f in (benchmark.BENCH_V2, benchmark.BENCH_EN) for q in benchmark.load_jsonl(f)}
+sys.exit(0 if gpu.f2_committed('part1') and set(json.load(open('gpu_job/s5a_queries.json'))) <= dev else 1)" \
+    || { echo "S5a NEEDS FREEZE PART 1 COMMITTED AND DEV TEXTS ONLY"; exit 1; }
+fi
+if [ "$S" != s1 ] && [ "$S" != s5a ]; then  # holdout_v4 questions only after the freeze file is committed
   env -u PYTHONPATH .venv/bin/python -c "
 import json, sys; sys.path.insert(0, '.')
 from retrieve import benchmark

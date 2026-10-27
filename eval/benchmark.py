@@ -29,19 +29,28 @@ HOLDOUT_V2 = ROOT / "eval" / "holdout_v2.jsonl"
 HOLDOUT_V3 = ROOT / "eval" / "holdout_v3.jsonl"  # Benchmark-4: fresh sealed holdout
 BENCH_EN = ROOT / "eval" / "benchmark_v2_dev_en.jsonl"  # Benchmark-5 item 1: English dev slice (answerable only)
 HOLDOUT_V4 = ROOT / "eval" / "holdout_v4.jsonl"  # Benchmark-5 item 1: sealed, about 35 % English
+HOLDOUT_V5 = ROOT / "eval" / "holdout_v5.jsonl"  # Filter-2.5 (Benchmark-6): sealed; read only with Filter2_freeze.json parts 1 and 2 committed
 GPU1_FREEZE = ROOT / "eval" / "results" / "GPU1_freeze.json"  # holdout_v4 is scored and embedded only after this is committed
 
 
-def freeze_committed(path: Path | None = None, root: Path = ROOT) -> bool:
-    """GPU-1 items 6 / 8: the freeze file exists, is tracked by git and has no uncommitted change."""
+def freeze_committed(path: Path | None = None, root: Path = ROOT, keys: tuple = ()) -> bool:
+    """GPU-1 items 6 / 8: the freeze file exists, is tracked by git and has no uncommitted change.
+    Filter-2.6: with `keys`, it is also a JSON object holding every key (e.g. both freeze parts)."""
     import subprocess
     p = path or GPU1_FREEZE
     if not p.exists():
         return False
+    if keys:
+        try:
+            obj = json.loads(p.read_text("utf-8"))
+        except ValueError:
+            return False
+        if not isinstance(obj, dict) or not all(k in obj for k in keys):
+            return False
     run = lambda *a: subprocess.run(["git", *a], cwd=root, capture_output=True).returncode  # noqa: E731
     return run("ls-files", "--error-unmatch", str(p)) == 0 and run("diff", "--quiet", "HEAD", "--", str(p)) == 0
 NEW_V2 = ("bv2-", "ho3-", "ho4-")  # ids of questions written in BV2 (new dev, new holdout)
-NEW_V5 = ("en-", "ho5-")  # Benchmark-5 ids; they also carry a lang:zh / lang:en note
+NEW_V5 = ("en-", "ho5-", "ho6-")  # Benchmark-5 and Benchmark-6 ids; they also carry a lang:zh / lang:en note
 MIN_EVIDENCE = 8  # BV2 item 5
 
 CATEGORIES = {

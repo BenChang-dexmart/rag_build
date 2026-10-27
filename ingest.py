@@ -722,6 +722,12 @@ def validate_manifest(manifest: dict, base: Path) -> list[tuple[dict, list[Path]
                 raise ManifestError(f"{tag}: physical source {f} already used by {path_owner[canon]}")
             path_owner[canon] = tag
         active.append((e, files))
+    pids = sorted({e["product_id"] for e, _ in active if e.get("product_id")})
+    if pids:  # Filter-2.10: a product with a current document must be nameable (an empty alias list would match every query)
+        products = json.loads((base / "product_registry.json").read_text(encoding="utf-8"))["products"]
+        bare = [p for p in pids if p in products and not [a for a in products[p].get("aliases") or [] if str(a).strip()]]
+        if bare:
+            raise ManifestError(f"product_registry.json: {', '.join(bare)} has a current document but no alias; add one")
     return active
 
 

@@ -1,0 +1,462 @@
+{
+ "abandoned": {
+  "en": {
+   "questions": 0,
+   "words": {
+    "actuator": 0,
+    "drive": 0,
+    "joint": 0,
+    "module": 0,
+    "motor": 0,
+    "unit": 0,
+    "模組": 0,
+    "的": 0,
+    "這顆": 0,
+    "那台": 0,
+    "那顆": 0,
+    "關節": 0,
+    "馬達": 0,
+    "驅動": 0
+   }
+  },
+  "zh": {
+   "questions": 0,
+   "words": {
+    "actuator": 0,
+    "drive": 0,
+    "joint": 0,
+    "module": 0,
+    "motor": 0,
+    "unit": 0,
+    "模組": 0,
+    "的": 0,
+    "這顆": 0,
+    "那台": 0,
+    "那顆": 0,
+    "關節": 0,
+    "馬達": 0,
+    "驅動": 0
+   }
+  }
+ },
+ "abandoned_ids": [],
+ "counts": {
+  "abandoned_ids": 0,
+  "harmful": 0,
+  "label_gaps": 2,
+  "new_routes": 26,
+  "off_label": 0,
+  "partial": 0,
+  "rerouted": 0
+ },
+ "fired": {
+  "en": {
+   "questions": 13,
+   "words": {
+    "actuator": 0,
+    "drive": 10,
+    "joint": 3,
+    "module": 0,
+    "motor": 0,
+    "unit": 0,
+    "模組": 0,
+    "的": 0,
+    "這顆": 0,
+    "那台": 0,
+    "那顆": 0,
+    "關節": 0,
+    "馬達": 0,
+    "驅動": 0
+   }
+  },
+  "zh": {
+   "questions": 13,
+   "words": {
+    "actuator": 0,
+    "drive": 0,
+    "joint": 0,
+    "module": 0,
+    "motor": 0,
+    "unit": 0,
+    "模組": 0,
+    "的": 3,
+    "這顆": 0,
+    "那台": 0,
+    "那顆": 10,
+    "關節": 0,
+    "馬達": 0,
+    "驅動": 0
+   }
+  }
+ },
+ "fused_top50_changed": {
+  "GPU1-T48": {
+   "dev": {
+    "changed": 13,
+    "n": 300
+   },
+   "dev_en": {
+    "changed": 13,
+    "n": 79
+   },
+   "first_stage": [
+    "bm25",
+    "bge-m3",
+    "m3-colbert"
+   ]
+  },
+  "GPU1-TMAX": {
+   "dev": {
+    "changed": 13,
+    "n": 300
+   },
+   "dev_en": {
+    "changed": 13,
+    "n": 79
+   },
+   "first_stage": [
+    "bm25",
+    "bge-m3",
+    "emb-gemma"
+   ]
+  }
+ },
+ "harmful": [],
+ "label_gaps": [
+  {
+   "id": "en-030",
+   "new_route": true,
+   "route": [
+    "pji57"
+   ],
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-069",
+   "new_route": false,
+   "route": [
+    "pji78"
+   ],
+   "words": []
+  }
+ ],
+ "n": {
+  "dev": 300,
+  "dev_en": 79
+ },
+ "new_routes": [
+  {
+   "id": "bv1-016",
+   "new": [
+    "pji57"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "bv1-024",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "的"
+   ]
+  },
+  {
+   "id": "ho2-035",
+   "new": [
+    "pji57"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "ho2-052",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "bv2-003",
+   "new": [
+    "pji57"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "bv2-012",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "bv2-016",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "的"
+   ]
+  },
+  {
+   "id": "bv2-019",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "的"
+   ]
+  },
+  {
+   "id": "bv2-033",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "bv2-043",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "bv2-110",
+   "new": [
+    "pji106"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "bv2-132",
+   "new": [
+    "pji57"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "bv2-147",
+   "new": [
+    "pji106"
+   ],
+   "reference": [],
+   "set": "dev",
+   "words": [
+    "那顆"
+   ]
+  },
+  {
+   "id": "en-017",
+   "new": [
+    "pji57"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-019",
+   "new": [
+    "pji57"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-026",
+   "new": [
+    "pji106"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-030",
+   "new": [
+    "pji57"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-031",
+   "new": [
+    "pji106"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-040",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-042",
+   "new": [
+    "pji57"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "joint"
+   ]
+  },
+  {
+   "id": "en-043",
+   "new": [
+    "pji106"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-049",
+   "new": [
+    "pji106"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "joint"
+   ]
+  },
+  {
+   "id": "en-055",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-056",
+   "new": [
+    "pji57",
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "joint"
+   ]
+  },
+  {
+   "id": "en-067",
+   "new": [
+    "pji78"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  },
+  {
+   "id": "en-077",
+   "new": [
+    "pji57"
+   ],
+   "reference": [],
+   "set": "dev_en",
+   "words": [
+    "drive"
+   ]
+  }
+ ],
+ "off_label": [],
+ "partial": [],
+ "rerouted": [],
+ "switches": {
+  "new": [
+   "aliases",
+   "doc_product",
+   "terms",
+   "product_filter",
+   "prefix",
+   "hex",
+   "model",
+   "short_ref"
+  ],
+  "reference": [
+   "aliases",
+   "doc_product",
+   "terms",
+   "product_filter",
+   "prefix",
+   "hex",
+   "model"
+  ]
+ }
+}

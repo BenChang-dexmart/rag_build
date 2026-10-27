@@ -54,7 +54,11 @@ CONFIGS["B2-bare_model"] = CONFIGS["S7-adopted"] + ("model", "bare_model")  # B2
 CONFIGS["B2-combined"] = CONFIGS["S7-adopted"] + ("hex", "model")  # B2.4: the families that passed alone (B2.json)
 CONFIGS["B2-adopted"] = CONFIGS["S7-adopted"] + ("hex", "model")  # B2.4: the rule's verdict in eval/results/B2.json
 DEFAULT = CONFIGS["B2-adopted"]  # S7-adopted (S6 result + S7.1 prefix) + the B2.4 verdict (S9 decision 10)
-ROUTE_SWITCHES = ("product_filter", "model", "bare_model")  # the switches a lane's router depends on (B2.2)
+ROUTE_SWITCHES = ("product_filter", "model", "bare_model", "short_ref")  # the switches a lane's router depends on (B2.2, Filter-2.1)
+F2_SWITCHES = CONFIGS["B2-adopted"] + ("short_ref",)  # Filter-2.1: the GPU-1 paths with short-reference routing; not in CONFIGS
+PATHS = {f"GPU1-{t}": json.loads(benchmark.GPU1_FREEZE.read_text("utf-8"))["tiers"][t]["verdict"]
+         for t in ("TMAX", "T48")}  # Filter-2.1: the frozen GPU-1 verdicts, outside CONFIGS (run_ablation, B1.json unchanged)
+SHORT_REFS = ROOT / "short_refs.json"  # Filter-2.2 (a): hand-maintained reference words
 DEFAULT_RERANK = ("gte-rr", "rr", 10)  # Rerank.5 verdict 2026-10-25 (Rerank.json); was None. Rerank.5: (model, mode, N), e.g. ("gte-rr", "rr", 20), when the rule adopts; None = no rerank
 DEFAULT_DENSE = "granite"  # S9.6: bm25+granite fused, adopted by the rule (operator 2026-10-24: rule verdict switches)
 
@@ -133,9 +137,13 @@ class Analyzer:
         self.router = load_concepts(("aliases",) + model) if "product_filter" in switches else []  # S6.4
         self.hex, self.param, self.bare = "hex" in switches, "param" in switches, "bare_model" in switches
         self.notation = self.hex or self.param or self.bare  # B2 families that append query terms (BM25.terms)
+        self.short = "short_ref" in switches  # Filter-2.2: number + reference word routes, union with the aliases
+        if self.bare or self.short:
+            self._numbers = {re.search(r"[0-9]+", p)[0]: p for p in json.loads(REGISTRY.read_text("utf-8"))["products"]}
         if self.bare:
             self._aliases = load_concepts(("aliases", "model"))
-            self._numbers = {re.search(r"[0-9]+", p)[0]: p for p in json.loads(REGISTRY.read_text("utf-8"))["products"]}
+        if self.short:
+            self._sr_word = short_ref_words(json.loads(SHORT_REFS.read_text("utf-8")))
 
     def query(self, text: str) -> list[str]:
         toks = tokenize(text)
@@ -159,6 +167,8 @@ class Analyzer:
         """S6.4: product ids named in the query (registry aliases only); empty = no filter."""
         n = normalize(text)
         out = sorted(tok.split(":", 1)[1] for tok, rx in self.router if rx.search(n))
+        if self.short:
+            out = sorted(set(out) | set(self.short_ref(text)["products"]))
         if not out and self.bare and (p := self.bare_product(text)):
             out = [p]
         return out
@@ -173,6 +183,70 @@ class Analyzer:
         if len(nums) != 1:
             return None
         return self._numbers[nums[0]] if re.search(rf"(?<![0-9a-z.\-]){nums[0]} ?(?:那顆|這顆|那台)", n) else None
+
+
+    def short_ref(self, text: str) -> dict:
+        """Filter-2.2 (b) on the normalised query; registry numbers inside an alias match (pji78, pji-57) are the alias's."""
+        n = normalize(text)
+        return detect_short_refs(n, self._numbers, self._sr_word, self._claimed(n))
+
+    def _claimed(self, n: str) -> list[tuple[int, int]]:
+        return [m.span() for _, rx in self.router for m in rx.finditer(n)]
+
+    def has_bare_number(self, text: str) -> bool:
+        """Filter-2.5: the question holds a registry number outside every alias match."""
+        n = normalize(text)
+        return bool(sr_occurrences(n, self._numbers, self._claimed(n)))
+
+
+_SR_STANDALONE = r"(?<![0-9A-Za-z.\-])(?<![0-9],)"  # Filter-2.2 (b): no ASCII letter, digit, '.' or '-' directly before,
+# and no ',' that has a digit directly before it (claude_2 2026-10-28, delegated by the operator: 「…煞車，57 那顆」 fires; 15,106 does not)
+_SR_SEP = r"(?: ?(?:和|跟|與|及|、|,|/) ?| (?:and|or|vs\.?) )"  # separators of the right-to-left closure
+_SR_NOT_AFTER = {"的": ("時候", "話", "範圍")}  # a zh word that does not fire when directly followed by these
+
+
+def short_ref_words(refs: dict) -> re.Pattern:
+    """Filter-2.2 (b): what may follow a registry number: at most one space + a zh word, or one space + an en word
+    at a word boundary (plural s allowed). Group zh / en = the word that fired."""
+    def zh(w: str) -> str:
+        w = normalize(w)
+        return re.escape(w) + (f"(?!{'|'.join(map(re.escape, _SR_NOT_AFTER[w]))})" if w in _SR_NOT_AFTER else "")
+    zhs = sorted(map(normalize, refs["zh"]), key=lambda w: (-len(w), w))
+    ens = sorted(map(normalize, refs["en"]), key=lambda w: (-len(w), w))
+    return re.compile(rf"(?: ?(?P<zh>{'|'.join(zh(w) for w in zhs)})| (?P<en>{'|'.join(map(re.escape, ens))})s?(?![0-9a-z]))")
+
+
+def sr_occurrences(n: str, numbers: dict[str, str], claimed=()) -> list[re.Match]:
+    """Filter-2.2 (b): registry numbers not adjacent to another digit, outside alias spans (the bare numbers)."""
+    return [m for m in re.finditer(rf"(?<![0-9])(?:{'|'.join(sorted(numbers, key=lambda x: (-len(x), x)))})(?![0-9])", n)
+            if not any(a <= m.start() < b for a, b in claimed)]
+
+
+def detect_short_refs(n: str, numbers: dict[str, str], word: re.Pattern, claimed: list[tuple[int, int]] = ()) -> dict:
+    """Filter-2.2 (b). Occurrences = registry numbers not adjacent to another digit, outside alias spans. One fires when
+    standalone and followed by a reference word, or (right to left) by a separator and the next occurrence that fires.
+    products only when every occurrence fires. One "looks like a reference" (standalone or not) when followed by a word,
+    or by a separator and the next occurrence that looks, or an alias match followed by a word (main thread 2026-10-27,
+    code review round 1).
+    status "fired" (all fire), "abandoned" (some look, not all fire) or None (none looks)."""
+    occ = sr_occurrences(n, numbers, claimed)
+    alias_ref = {a for a, b in claimed if word.match(n, b)}  # starts of alias matches followed by a reference word
+    fire, look, words, nxt = [False] * len(occ), [False] * len(occ), [None] * len(occ), None
+    for i in range(len(occ) - 1, -1, -1):
+        m = occ[i]
+        standalone = re.compile(_SR_STANDALONE).match(n, m.start()) is not None
+        s = re.compile(_SR_SEP).match(n, m.end())
+        to_next = bool(s) and nxt is not None and s.end() == occ[nxt].start()
+        if w := word.match(n, m.end()):
+            look[i], fire[i], words[i] = True, standalone, w["zh"] or w["en"]
+        elif to_next and look[nxt]:
+            look[i], fire[i], words[i] = True, standalone and fire[nxt], words[nxt]
+        elif s and s.end() in alias_ref:
+            look[i] = True
+        nxt = i
+    status = "fired" if occ and all(fire) else "abandoned" if any(look) else None
+    return {"products": sorted({numbers[m.group()] for m in occ}) if status == "fired" else [],
+            "status": status, "words": sorted({w for w in words if w})}  # the words of the occurrences that look
 
 
 def visible(chunks: list[dict], audience: str = "external") -> list[dict]:
@@ -1781,8 +1855,11 @@ NO_PRODUCT_MULTI_PRODUCT, STALE_CORPUS, OTHER_PATH, NO_FIT = "NO_PRODUCT_MULTI_P
 GATE_SIGNAL = {"A": ("s1", "t_a"), "B": ("s1", "t_a"), "C": ("lex", "t_lex"), "D": ("ce", "t_ce")}  # feature and threshold of the ABSTAIN test
 
 
-def names_product(query: str, route: dict) -> bool:
-    """Gate.1: the question names a product: the router found one, or the `bare_model` detector fires (detector only)."""
+def names_product(query: str, route: dict, switches: tuple = DEFAULT) -> bool:
+    """Gate.1: the question names a product: the router found one, or the `bare_model` detector fires (detector only).
+    Filter-2.2 (c): with `short_ref` on, only the route counts."""
+    if "short_ref" in switches:
+        return bool(route["products"])
     return bool(route["products"]) or _analyzer(GATE_SWITCHES).bare_product(query) is not None
 
 
@@ -1794,12 +1871,13 @@ def path_signature(**over) -> dict:
             "b3": p["b3"], "rerank": list(p["rerank"]) if p["rerank"] else None, "rrf": [RRF_K, RRF_DEPTH]}
 
 
-def gate_features(query: str, hits: list[tuple[float, dict]], route: dict, top: list[float] | None, ce: float | None = None) -> dict:
+def gate_features(query: str, hits: list[tuple[float, dict]], route: dict, top: list[float] | None, ce: float | None = None,
+                  switches: tuple = DEFAULT) -> dict:
     """Gate.1: what the decision reads. hits = the path's top 6 (score, chunk); top = Fused.last_top; ce = the best
     cross-encoder score of the Rerank pool (D only). One hit: s2 = 0."""
     s = [x for x, _ in hits]
     return {"n_hits": len(hits), "s1": s[0] if s else 0.0, "margin": (s[0] - (s[1] if len(s) > 1 else 0.0)) if s else 0.0,
-            "lex": top[0] if top else 0.0, "ce": ce, "names": names_product(query, route),
+            "lex": top[0] if top else 0.0, "ce": ce, "names": names_product(query, route, switches),
             "products": sorted({c["product_id"] for _, c in hits if c.get("product_id")})}
 
 
@@ -1968,6 +2046,17 @@ def _has_ce(rows: list[dict]) -> bool:
     return all(r["f"]["ce"] is not None for r in rows if r["f"]["n_hits"])
 
 
+def _floor_block(c: str, dev: list[dict], fl: float) -> tuple[dict, dict]:
+    """Gate.3: one candidate's fit at one floor and its report block (Gate_fit.json; Filter-2 gate_fit_path)."""
+    f = fit(c, dev, fl)
+    lost = collections.Counter(r["category"] for r in dev if r["group"] == "PASS" and decide(c, r["f"], f["thresholds"])[0] != "PASS")
+    return f, {"thresholds": f["thresholds"], "feasible": f["feasible"], "dev": _summary(f["counts"]),
+               "objective": round(objective(f["counts"]), 4), "confusion": _confusion(f["counts"]),
+               "cv": cv(c, dev, fl),
+               "pass_loss_by_category": {k: {"lost": lost[k], "n": sum(r["category"] == k and r["group"] == "PASS" for r in dev)}
+                                         for k in sorted({r["category"] for r in dev if r["group"] == "PASS"})}}
+
+
 def gate_fit(rows: dict, ctx: dict) -> dict:
     """Gate.3-4, 6-7: the dev fit of A-D at three floors, CV, tables, selection and the adopt block (holdout_v2 enters
     only the PASS-rate condition). rows = {"dev", "holdout_v2", ["holdout_v3"]: [row]}; ctx = corpus, path, benchmarks, d."""
@@ -1990,15 +2079,9 @@ def gate_fit(rows: dict, ctx: dict) -> dict:
     for c in names:
         floors = {}
         for fl in GATE_FLOORS:
-            f = fit(c, dev, fl)
+            f, floors[f"{fl:.2f}"] = _floor_block(c, dev, fl)
             if fl == GATE_FLOOR:
                 cnts[c] = f["counts"]
-            lost = collections.Counter(r["category"] for r in dev if r["group"] == "PASS" and decide(c, r["f"], f["thresholds"])[0] != "PASS")
-            floors[f"{fl:.2f}"] = {"thresholds": f["thresholds"], "feasible": f["feasible"], "dev": _summary(f["counts"]),
-                                   "objective": round(objective(f["counts"]), 4), "confusion": _confusion(f["counts"]),
-                                   "cv": cv(c, dev, fl),
-                                   "pass_loss_by_category": {k: {"lost": lost[k], "n": sum(r["category"] == k and r["group"] == "PASS" for r in dev)}
-                                                             for k in sorted({r["category"] for r in dev if r["group"] == "PASS"})}}
         sel = floors[f"{GATE_FLOOR:.2f}"]
         t = sel["thresholds"]
         hits[c] = _hits(c, dev, t)
@@ -2413,6 +2496,367 @@ def run_bench4(build=bench4_lane) -> dict:
     return out
 
 
+# ------------------------------------------------------------- Filter-2
+FILTER2_ROUTES = ROOT / "eval" / "results" / "Filter2_routes.json"  # item 2 (d): dev route counts, first stage only
+
+
+def filter2_routes(sets: dict[str, list[dict]] | None = None, fused: bool = True) -> dict:
+    """Filter-2.2 (d): F2_SWITCHES routes against B2-adopted on v2 dev (zh) and en dev (en), every question; analyzer only,
+    plus (fused) per path how many questions' first-stage fused top 50 change. No reranked score is read."""
+    if sets is None:
+        sets = {"dev": benchmark.load_jsonl(benchmark.BENCH_V2), "dev_en": benchmark.load_jsonl(benchmark.BENCH_EN)}
+    new, ref = Analyzer(F2_SWITCHES), Analyzer(CONFIGS["B2-adopted"])
+    words = json.loads(SHORT_REFS.read_text("utf-8"))
+    docs = doc_products()
+    out = {"switches": {"new": list(F2_SWITCHES), "reference": list(CONFIGS["B2-adopted"])},
+           "n": {s: len(qs) for s, qs in sets.items()},
+           "fired": {}, "abandoned": {}, "new_routes": [], "rerouted": [], "harmful": [], "off_label": [], "partial": [],
+           "label_gaps": [], "abandoned_ids": []}
+    for s, qs in sets.items():
+        lang = "en" if s == "dev_en" else "zh"
+        cnt = {k: {"questions": 0, "words": {normalize(w): 0 for l in ("zh", "en") for w in words[l]}} for k in ("fired", "abandoned")}
+        for q in qs:
+            det, rn, ro = new.short_ref(q["question"]), new.route(q["question"]), ref.route(q["question"])
+            if det["status"]:
+                c = cnt[det["status"]]
+                c["questions"] += 1
+                for w in det["words"]:
+                    c["words"][w] += 1
+                if det["status"] == "abandoned":
+                    out["abandoned_ids"].append({"id": q["id"], "words": det["words"]})
+            ents, forb = set(q["entities"]["products"]), q["forbidden_products"] or q["forbidden_doc_ids"]
+            if rn and not ents and not forb:
+                out["label_gaps"].append({"id": q["id"], "route": rn, "new_route": rn != ro, "words": det["words"]})
+            if rn == ro:
+                continue
+            row = {"id": q["id"], "set": s, "reference": ro, "new": rn, "words": det["words"]}
+            out["new_routes"].append(row)
+            if ro:  # (1); the routes are a union, so a change of a routed question is a superset
+                out["rerouted"].append(row | {"superset": set(ro) <= set(rn)})
+            left = sorted({docs[r["doc_id"]] for r in q["relevant"] if r["doc_id"] in docs and docs[r["doc_id"]] not in rn})
+            if rn and left:  # (2) the route leaves out a product document holding a relevant entry
+                out["harmful"].append(row | {"left_out": left})
+            if ents and set(rn) - ents:  # (3)
+                out["off_label"].append(row | {"entities": sorted(ents)})
+            if ents and ents - set(rn):  # (4)
+                out["partial"].append(row | {"entities": sorted(ents)})
+        out["fired"][lang], out["abandoned"][lang] = cnt["fired"], cnt["abandoned"]
+    out["counts"] = {k: len(out[k]) for k in ("new_routes", "rerouted", "harmful", "off_label", "partial", "label_gaps", "abandoned_ids")}
+    if fused:
+        out["fused_top50_changed"] = filter2_fused(sets)
+    return out
+
+
+def filter2_fused(sets: dict[str, list[dict]]) -> dict:
+    """Per path, the questions whose first-stage fused top 50 (RRF_DEPTH) differ between F2_SWITCHES and B2-adopted (counts)."""
+    import gpu
+    chunks, objs, out = load_chunks(), {}, {}
+    for name, cfg in PATHS.items():
+        lanes, _ = gpu.parse_config(cfg)
+        fz = {}
+        for tag, sw in (("new", F2_SWITCHES), ("ref", CONFIGS["B2-adopted"])):
+            for x in lanes:
+                objs.setdefault((x, tag), gpu.lane_obj(x, chunks, sw))
+            fz[tag] = Fused(*(objs[x, tag] for x in lanes))
+        out[name] = {"first_stage": list(lanes)}
+        for s, qs in sets.items():
+            ch = sum([c["chunk_id"] for _, c in fz["new"].search(q["question"], RRF_DEPTH)]
+                     != [c["chunk_id"] for _, c in fz["ref"].search(q["question"], RRF_DEPTH)] for q in qs)
+            out[name][s] = {"changed": ch, "n": len(qs)}
+    return out
+
+
+FILTER2 = ROOT / "eval" / "results" / "Filter2.json"  # item 8: dev targets, Gate refit, stop rule (byte-identical on re-run)
+FILTER2_V5 = ROOT / "eval" / "results" / "Filter2_v5.json"  # item 8: holdout_v5, dev-met paths only, written once
+GATE_FIT_PATH = {n: ROOT / "eval" / "results" / f"Gate_fit_{n.split('-', 1)[1]}.json" for n in PATHS}  # item 3
+F2_CAND, F2_FLOORS, F2_FLOOR = "C", (0.97, 0.95, 0.90), 0.97  # item 3: candidate C refitted; floors shown, 0.97 fits and judges
+F2_CONT, F2_ANSWERED, F2_MIN_N = 0.01, 0.95, 8  # item 0 (a), (c); item 5: n < 8 not reported
+V5_EXPECT = None  # item 5: the writer's count table {"total": n, "cells": {"ref|lang|expected_gate": n}}, set before any scoring
+
+
+def _note(q: dict, key: str) -> str | None:
+    return next((n[len(key) + 1:] for n in q.get("notes", "").split() if n.startswith(key + ":")), None)
+
+
+def f2_row(q: dict, hits: list, route: dict, top: list | None, switches: tuple, lang: str) -> dict:
+    """One question on one path and routing: the Gate row (gate_split / fit / cv read group, category, f) plus the item-0
+    metrics: eh6 (answerable), c6 and contaminated positions (forbidden set), named = 1 when every named product (two or
+    more) has evidence in the top 6, else 0 (judged, item 0 (b)); named_prop = the share of them (reported), eh6_fresh (with `_fresh`: the relevant entries outside dev-used sections)."""
+    top6 = hits[:GATE_N]
+    f = gate_features(q["question"], top6, route, top, None, switches)
+    s = benchmark.score_question(q, top6, GATE_N)
+    ranked, ents = [c for _, c in top6], q["entities"]["products"]
+    forb = benchmark.forbidden_docs(q)
+    named = prop = None
+    if "evidence_hit" in s and len(ents) >= 2:
+        per = [benchmark.evidence_rank(ranked, rel) is not None for p in ents
+               if (rel := [r for r in q["relevant"] if r["doc_id"] == benchmark.PRODUCT_DOCS.get(p)])]
+        named, prop = (float(all(per)), sum(per) / len(per)) if per else (None, None)
+    return {"id": q["id"], "group": q["expected_gate"], "category": q["category"], "lang": lang, "ref": _note(q, "ref"),
+            "f": f, "entity_products": bool(ents), "miss": bool(ents) and not f["names"],
+            "eh6": float(s["evidence_hit"][6]) if "evidence_hit" in s else None,
+            "emrr": s["evidence_rr"] if "evidence_hit" in s else None,
+            "c6": s["contamination"][6] if s["contamination"] else None,
+            "cpos": sum(c["doc_id"] in forb for c in ranked), "named": named, "named_prop": prop,
+            "eh6_fresh": (float(benchmark.evidence_rank(ranked, q["_fresh"]) is not None) if "_fresh" in q else None)}
+
+
+def f2_collect(cfg: str, sets: dict[str, list[dict]], scores) -> dict:
+    """Rows of every question of `sets` on a GPU-1 path, short_ref on ("new": F2_SWITCHES, route-only names_product)
+    and off ("ref": B2-adopted, the old names_product). scores(model, chunks) -> the CUDA store. Gate C reads the BM25
+    lane's top-1 from an unwrapped Fused (Fused.last_top is per search)."""
+    import embed
+    import gpu
+    chunks = load_chunks()
+    lanes, rr = gpu.parse_config(cfg)
+    dkey = {c["chunk_id"]: embed.key("document", prefix_text(c, c["text"])) for c in chunks}
+    sc = gpu.fast_scorer(scores(rr[0], chunks), dkey)
+    out = {}
+    for tag, sw, names_sw in (("new", F2_SWITCHES, F2_SWITCHES), ("ref", CONFIGS["B2-adopted"], DEFAULT)):
+        fused = Fused(*(gpu.lane_obj(x, chunks, sw) for x in lanes))
+        ix = Reranked(fused, sc, rr[1], rr[2])
+        out[tag] = {}
+        for s, qs in sets.items():
+            rows = []
+            for q in qs:
+                try:
+                    hits = ix.search(q["question"], GATE_N)
+                except NotScored:
+                    raise SystemExit(f"{cfg}: a {rr[0]} pair is missing (S5a: gpu.py --s5a-merge; S5b for holdout_v5)") from None
+                rows.append(f2_row(q, hits, ix.last_route, fused.last_top, names_sw, _note(q, "lang") or ("en" if s == "dev_en" else "zh")))
+            out[tag][s] = rows
+    return out
+
+
+def _answered(rows: list[dict], t: dict) -> dict:
+    """Item 0 (c): (PASS-labelled passed + CLARIFY-labelled clarified) / (PASS + CLARIFY), escalation / errata excluded."""
+    fr = gate_split(rows)[0]
+    cnt = _counts(F2_CAND, fr, t)
+    p, c = cnt["PASS"], cnt["CLARIFY"]
+    n = sum(p) + sum(c)
+    return {"rate": round((p[0] + c[1]) / n, 4) if n else None, "n": n, "pass_share": _summary(cnt)["PASS"],
+            "clarify_share": _summary(cnt)["CLARIFY"]}
+
+
+def gate_fit_path(name: str, cfg: str, dev: list[dict], ctx: dict) -> dict:
+    """Item 3: candidate C refitted on the path's v2 dev rows (short_ref on): Gate item-3 grid, 5 x 20 CV, floors
+    0.97 / 0.95 / 0.90, 0.97 selects; always-PASS row; escalation / errata excluded and counted. No holdout row, no adopt
+    block (the paths are not live). PASS-labelled questions the fit CLARIFYs are listed by id (dev)."""
+    fr, excl = gate_split(dev)
+    floors = {f"{fl:.2f}": _floor_block(F2_CAND, dev, fl)[1] for fl in F2_FLOORS}
+    sel = floors[f"{F2_FLOOR:.2f}"]
+    n = {g: sum(r["group"] == g for r in fr) for g in GATE_GROUPS}
+    cvv = sel["cv"]
+    t = sel["thresholds"]
+    return {"stage": "Filter-2", "path": name, "config": cfg, "switches": list(F2_SWITCHES), "candidate": F2_CAND,
+            "corpus": ctx["corpus"], "benchmarks": ctx["benchmarks"], "floors": list(F2_FLOORS), "selection_floor": F2_FLOOR,
+            "label": "dev rates are fitted (optimistic); cv is the cross-validated mean",
+            "dev": {"n": n, "excluded": dict(sorted(collections.Counter(r["category"] for r in excl).items()))},
+            "always_pass": _summary({g: (n[g], 0, 0) for g in GATE_GROUPS}), "fits": floors, "thresholds": t,
+            "answered": {"fitted": _answered(dev, t)["rate"],  # cv: each repeat holds every row out once, so this is exact
+                         "cv": round((cvv["PASS"] * n["PASS"] + cvv["CLARIFY"] * n["CLARIFY"]) / ((n["PASS"] + n["CLARIFY"]) or 1), 4)},
+            "pass_clarified_ids": sorted(r["id"] for r in fr if r["group"] == "PASS" and decide(F2_CAND, r["f"], t)[0] == "CLARIFY")}
+
+
+def _cont(rows: list[dict]) -> dict:
+    """Item 0 (a): mean share of the top 6 in a forbidden document, positions, questions, bootstrap 95 % over questions."""
+    import gpu
+    import numpy as np
+    x = np.array([r["c6"] for r in rows], float)
+    if not len(x):
+        return {"n": 0, "mean": None, "positions": 0, "questions": 0, "interval": None}
+    means = np.sort(x[gpu.boot_idx(len(x))].mean(axis=1))
+    iv = [round(float(means[int(0.025 * gpu.BOOT_N)]), 4), round(float(means[int(0.975 * gpu.BOOT_N) - 1]), 4)]
+    return {"n": len(x), "mean": round(float(x.mean()), 4), "positions": sum(r["cpos"] for r in rows),
+            "questions": sum(r["cpos"] > 0 for r in rows), "interval": iv, "upper": iv[1]}
+
+
+def _small(d: dict) -> dict:
+    """Item 5: cells with n < 8 are not reported (holdout)."""
+    return {k: (v if v.get("n", 0) >= F2_MIN_N else {"n": v.get("n", 0), "reported": False}) for k, v in d.items()}
+
+
+def f2_targets(rows: dict[str, list[dict]], t: dict, judge: str, ref: dict | None = None, cv: float | None = None,
+               ids: bool = True, small: bool = False) -> dict:
+    """Item 0 on one row set {set: rows} with thresholds t: (a) Contamination@6 on Gate-passed questions with a forbidden
+    set (not escalation / errata) <= 0.01, with the GPU-1 definition beside it; (b) EvidenceHit@6 worse <= better against
+    `ref` (same questions, short_ref off), and the same on the per-named-product share; (c) the answered rate of `judge`
+    (the cv figure when given) >= 0.95. `ref` None = the reference row ((b) not applicable). Reported beside: ABSTAIN rate,
+    EvidenceMRR, per-category / per-language EvidenceHit@6, Gate confusion by expected_gate, misses by category."""
+    import gpu
+    pool = [r for rs in rows.values() for r in rs]
+    langs = sorted({r["lang"] for r in pool})
+    cut = _small if small else (lambda d: d)
+    passed = lambda r: decide(F2_CAND, r["f"], t)[0] == "PASS"  # noqa: E731
+    a_rows = [r for r in pool if passed(r) and r["c6"] is not None and r["category"] not in GATE_EXCLUDED]
+    g_rows = [r for r in pool if r["eh6"] is not None and r["c6"] is not None]
+    a = {"gate_passed": _cont(a_rows), "by_language": cut({l: _cont([r for r in a_rows if r["lang"] == l]) for l in langs}),
+         "gpu1_definition": _cont(g_rows), "gpu1_by_language": cut({l: _cont([r for r in g_rows if r["lang"] == l]) for l in langs})}
+    a["met"] = a["gate_passed"]["mean"] is not None and a["gate_passed"]["mean"] <= F2_CONT + 1e-9
+    out = {"a_contamination": a}
+    if ref is not None:
+        rp = {r["id"]: r for rs in ref.values() for r in rs}
+        ans = [r for r in pool if r["eh6"] is not None]
+        b = {"evidence_hit6": gpu.paired([r["eh6"] for r in ans], [rp[r["id"]]["eh6"] for r in ans]),
+             "by_language": cut({l: gpu.paired([r["eh6"] for r in ans if r["lang"] == l], [rp[r["id"]]["eh6"] for r in ans if r["lang"] == l])
+                                 for l in langs})}
+        nm = [r for r in pool if r["named"] is not None and rp[r["id"]]["named"] is not None]
+        b["named_all"] = gpu.paired([r["named"] for r in nm], [rp[r["id"]]["named"] for r in nm])  # judged: every named product
+        b["named_proportion"] = gpu.paired([r["named_prop"] for r in nm], [rp[r["id"]]["named_prop"] for r in nm])  # reported only
+        b["met"] = all(x["worse"] <= x["better"] for x in (b["evidence_hit6"], b["named_all"]))
+        out["b_evidence"] = b
+    c = _answered(rows[judge], t) | {"set": judge}
+    c["fitted"], c["judged"] = c["rate"], cv if cv is not None else c["rate"]
+    c["met"] = c["judged"] is not None and c["judged"] >= F2_ANSWERED - 1e-9
+    c["apart"] = {s: _answered(rs, t)["rate"] for s, rs in rows.items() if s != judge}
+    if ids:
+        c["pass_clarified_ids"] = {s: sorted(r["id"] for r in rs if r["group"] == "PASS" and decide(F2_CAND, r["f"], t)[0] == "CLARIFY")
+                                   for s, rs in rows.items()}  # per set; en dev apart (e.g. en-010)
+    out["c_answered"] = c
+    fr = [r for r in pool if r["group"] in GATE_GROUPS and r["category"] not in GATE_EXCLUDED]
+    cnt = _counts(F2_CAND, fr, t)
+    mean = lambda xs: round(sum(xs) / len(xs), 4) if xs else None  # noqa: E731
+    ans = [r for r in pool if r["eh6"] is not None]
+    out["reported"] = {
+        "abstain_rate": _summary(cnt)["ABSTAIN"], "gate_confusion": _confusion(cnt),
+        "evidence_mrr": mean([r["emrr"] for r in ans]), "evidence_hit6": mean([r["eh6"] for r in ans]),
+        "by_language_EH6": cut({l: {"n": sum(r["lang"] == l for r in ans), "EH6": mean([r["eh6"] for r in ans if r["lang"] == l])} for l in langs}),
+        "by_category_EH6": cut({k: {"n": sum(r["category"] == k for r in ans), "EH6": mean([r["eh6"] for r in ans if r["category"] == k])}
+                                for k in sorted({r["category"] for r in ans})})}
+    rp = {r["id"]: r for rs in (ref or {}).values() for r in rs}
+    jr = [r for r in rows[judge] if r["category"] not in GATE_EXCLUDED]
+    out["misses_by_category"] = {k: {
+        "contaminated_questions": sum(r["cpos"] > 0 for r in a_rows if r["category"] == k),
+        "eh6_worse": sum(r["eh6"] < rp[r["id"]]["eh6"] for r in ans if r["category"] == k and r["id"] in rp),
+        "eh6_better": sum(r["eh6"] > rp[r["id"]]["eh6"] for r in ans if r["category"] == k and r["id"] in rp),
+        "pass_not_passed": sum(r["group"] == "PASS" and not passed(r) for r in jr if r["category"] == k),
+        "clarify_not_clarified": sum(r["group"] == "CLARIFY" and decide(F2_CAND, r["f"], t)[0] != "CLARIFY" for r in jr if r["category"] == k)}
+        for k in sorted({r["category"] for r in pool})}
+    if small:
+        out["misses_by_category"] = {k: v for k, v in out["misses_by_category"].items()
+                                     if sum(r["category"] == k for r in pool) >= F2_MIN_N}
+    out["met"] = all(out[k]["met"] for k in ("a_contamination", "b_evidence", "c_answered") if k in out)
+    return out
+
+
+def _text(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=1) + "\n"  # what _dump writes
+
+
+def run_filter2(collect=None) -> dict:
+    """Items 3, 4, 8: per path, rows on v2 dev + en dev (S5a scores), the Gate refit (Gate_fit_<tier>.json; an existing
+    file must equal a fresh fit, so a re-run never moves a threshold), the reference row first (short_ref off, old
+    names_product, the new thresholds), then the short_ref row, and the dev stop rule. Needs freeze part 1 committed."""
+    import gpu
+    if not gpu.f2_committed("part1"):
+        raise SystemExit("Filter-2: commit eval/results/Filter2_freeze.json part 1 before any reranked dev score is read")
+    gpu.f2_check_part1()
+    collect = collect or (lambda cfg, sets: f2_collect(cfg, sets, gpu.load_gpu_scores))
+    files = {"dev": benchmark.BENCH_V2, "dev_en": benchmark.BENCH_EN}
+    sets = {s: benchmark.load_jsonl(f) for s, f in files.items()}
+    ctx = {"corpus": corpus_hash(load_chunks()), "benchmarks": {"dev": hashlib.sha256(files["dev"].read_bytes()).hexdigest()}}
+    res = {"stage": "Filter-2", "targets": {"contamination6": F2_CONT, "answered": F2_ANSWERED, "evidence": "worse <= better"},
+           "routes": filter2_routes(sets, fused=False), "paths": {}}
+    for name, cfg in PATHS.items():
+        rows = collect(cfg, sets)
+        gf = gate_fit_path(name, cfg, rows["new"]["dev"], ctx)
+        fp = GATE_FIT_PATH[name]
+        if fp.exists() and fp.read_text("utf-8") != _text(gf):
+            raise SystemExit(f"{fp.name} differs from a fresh fit on these inputs; it is not rewritten (refit = delete it, before freeze part 2 only)")
+        _dump(fp, gf)
+        t = gf["thresholds"]
+        new = f2_targets(rows["new"], t, "dev", ref=rows["ref"], cv=gf["answered"]["cv"])
+        res["paths"][name] = {"config": cfg, "gate_fit_sha256": gpu._hash(gf), "thresholds": t,
+                              "rows": [{"row": "reference (short_ref off, old names_product, new thresholds)"} | f2_targets(rows["ref"], t, "dev"),
+                                       {"row": "short_ref"} | new],
+                              "dev_verdict": "dev met" if new["met"] else "not met"}
+    met = [n for n, x in res["paths"].items() if x["dev_verdict"] == "dev met"]
+    res["stop_rule"] = {"dev_met": met, "holdout": "scored for the dev-met paths only (after freeze part 2)" if met
+                        else "stop: no path meets dev; holdout_v5 stays sealed"}
+    _dump(FILTER2, res)
+    return res
+
+
+def v5_counts(qs: list[dict]) -> dict:
+    """Item 5: the count table the scorer checks against V5_EXPECT before any metric."""
+    return {"total": len(qs), "cells": dict(sorted(collections.Counter(
+        f"{_note(q, 'ref') or '-'}|{_note(q, 'lang') or '?'}|{q['expected_gate']}" for q in qs).items()))}
+
+
+def f2_detector(qs: list[dict]) -> dict:
+    """Item 5: detector recall on ref:short / ref:compare questions holding a bare registry number (fired and the route
+    holds every named product; alias-only compare questions apart, route covers the entities), firing per word on
+    ref:probe and on questions with empty entities.products and no alias route, precision of the firing short references."""
+    new, ref = Analyzer(F2_SWITCHES), Analyzer(CONFIGS["B2-adopted"])
+    det = [(q, new.short_ref(q["question"])) for q in qs]
+    rec = {}
+    alias_only = {}
+    covers = lambda q: set(q["entities"]["products"]) <= set(new.route(q["question"]))  # noqa: E731
+    for k in ("short", "compare"):
+        for l in sorted({_note(q, "lang") for q in qs}):
+            g = [(q, d) for q, d in det if _note(q, "ref") == k and _note(q, "lang") == l]
+            bare = [(q, d) for q, d in g if new.has_bare_number(q["question"])]  # recall only where a bare number names a product
+            rec[f"{k}|{l}"] = {"n": len(bare), "recall": round(sum(d["status"] == "fired" and covers(q) for q, d in bare) / len(bare), 4) if bare else None}
+            if k == "compare":  # both products named by alias: no short reference to detect; route covers the entities
+                al = [q for q, _ in g if not new.has_bare_number(q["question"])]
+                alias_only[f"{k}|{l}"] = {"n": len(al), "route_covers": round(sum(map(covers, al)) / len(al), 4) if al else None}
+
+    def firing(g):
+        w = collections.Counter(x for _, d in g if d["status"] == "fired" for x in d["words"])
+        return {"n": len(g), "fired": sum(d["status"] == "fired" for _, d in g), "words": dict(sorted(w.items()))}
+    fired = [(q, d) for q, d in det if d["status"] == "fired"]
+    return {"recall": _small(rec), "compare_alias_only": _small(alias_only), "probe": firing([(q, d) for q, d in det if _note(q, "ref") == "probe"]),
+            "no_product_no_alias": firing([(q, d) for q, d in det if not q["entities"]["products"] and not ref.route(q["question"])]),
+            "precision": {"fired": len(fired), "correct": sum(set(d["products"]) <= set(q["entities"]["products"]) for q, d in fired)}}
+
+
+def run_filter2_v5(collect=None) -> dict:
+    """Items 5, 6, 8: holdout_v5 scored once per dev-met path (freeze part 2 verdicts), aggregates only (zh / en apart, by
+    category and ref, n < 8 not reported); both scorings of the CANopen questions with a dev-used section. Refused when
+    Filter2_v5.json exists; stops on a V5_EXPECT mismatch before any metric; a not-met path never reads its store."""
+    import gpu
+    if FILTER2_V5.exists():
+        raise SystemExit(f"{FILTER2_V5.name} exists: holdout_v5 is scored once")
+    if not gpu.f2_committed("part1", "part2"):
+        raise SystemExit("holdout_v5 is scored only after eval/results/Filter2_freeze.json is committed with both parts")
+    gpu.f2_check_part1()
+    p2 = json.loads(gpu.F2_FREEZE.read_text("utf-8"))["part2"]
+    if "dev met" not in p2["dev_verdict"].values():  # item 4: the holdout stays sealed for the next attempt
+        raise SystemExit("no path is dev met (freeze part 2): holdout_v5 stays sealed")
+    qs = gpu.v5_questions()
+    got = v5_counts(qs)
+    if V5_EXPECT is None or got != V5_EXPECT:
+        raise SystemExit(f"holdout_v5 counts do not match V5_EXPECT (set from the writer's table): {got}")
+    collect = collect or (lambda cfg, sets: f2_collect(cfg, sets, gpu.load_v5_scores))
+    dev_used = gpu.secs_of((benchmark.BENCH_V2, benchmark.BENCH_EN))
+    qs = [q | {"_fresh": [r for r in q["relevant"] if (r["doc_id"], r["section_index"]) not in dev_used]}
+          if q["answerability"] == "answerable" and gpu.v4_doc(q) == "canopen"
+          and any((r["doc_id"], r["section_index"]) in dev_used for r in q["relevant"]) else q for q in qs]
+    res = {"stage": "Filter-2 holdout_v5", "label": "scored once, dev-met paths only (aggregates only)", "n": got,
+           "detector": f2_detector(qs), "paths": {}}
+    for name, cfg in PATHS.items():
+        if p2["dev_verdict"][name] != "dev met":
+            res["paths"][name] = {"config": cfg, "scored": False, "reason": "dev not met"}
+            continue
+        gf = json.loads(GATE_FIT_PATH[name].read_text("utf-8"))
+        if gpu._hash(gf) != p2["gate_fit_sha256"][name]:
+            raise SystemExit(f"{GATE_FIT_PATH[name].name} is not the fit frozen in part 2")
+        rows = collect(cfg, {"holdout_v5": qs})
+        rs = rows["new"]["holdout_v5"]
+        fresh = [r for r in rs if r["eh6_fresh"] is not None]
+        mean = lambda xs: round(sum(xs) / len(xs), 4) if xs else None  # noqa: E731
+        res["paths"][name] = {"config": cfg, "scored": True, "thresholds": gf["thresholds"],
+                              "rows": [{"row": "reference"} | f2_targets(rows["ref"], gf["thresholds"], "holdout_v5", ids=False, small=True),
+                                       {"row": "short_ref"} | f2_targets(rows["new"], gf["thresholds"], "holdout_v5", ref=rows["ref"], ids=False, small=True)],
+                              "by_ref_EH6": _small({k: {"n": sum(r["ref"] == k for r in rs if r["eh6"] is not None),
+                                                        "EH6": mean([r["eh6"] for r in rs if r["ref"] == k and r["eh6"] is not None])}
+                                                    for k in sorted({r["ref"] or "-" for r in rs})}),
+                              "canopen_devsec": _small({"canopen": {"n": len(fresh), "EH6_all": mean([r["eh6"] for r in fresh]),
+                                                                    "EH6_fresh_only": mean([r["eh6_fresh"] for r in fresh])}})["canopen"]}
+    _dump(FILTER2_V5, res)
+    return res
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bench", action="store_true", help="score the benchmark; write eval/results/B0.json and B1.json")
@@ -2430,7 +2874,19 @@ def main() -> int:
     ap.add_argument("--gate", action="store_true", help="Gate: fit on dev (unless Gate_fit.json exists), then the holdout aggregates -> Gate.json")
     ap.add_argument("--bench4", action="store_true", help="Benchmark-4: holdout_v3 scored once on the chosen paths -> Bench4.json (aggregates only)")
     ap.add_argument("--refit", action="store_true", help="Gate: refit Gate_fit.json explicitly (implies --gate)")
+    ap.add_argument("--filter2-routes", action="store_true", help="Filter-2 2(d): dev route counts, first stage only -> Filter2_routes.json")
+    ap.add_argument("--filter2", action="store_true", help="Filter-2: Gate refit per path, dev targets, stop rule -> Filter2.json")
+    ap.add_argument("--filter2-v5", action="store_true", help="Filter-2: holdout_v5 once, dev-met paths -> Filter2_v5.json")
     a = ap.parse_args()
+    if a.filter2 or a.filter2_v5:
+        res = run_filter2() if a.filter2 else run_filter2_v5()
+        print(json.dumps({n: x.get("dev_verdict", x.get("scored")) for n, x in res["paths"].items()}, ensure_ascii=False))
+        return 0
+    if a.filter2_routes:
+        res = filter2_routes()
+        _dump(FILTER2_ROUTES, res)
+        print(json.dumps({k: res[k] for k in ("counts", "fired", "abandoned", "fused_top50_changed")}, ensure_ascii=False, indent=1))
+        return 0
     if a.bench4:
         res = run_bench4()
         _dump(BENCH4_RESULTS, res)

@@ -1,0 +1,5 @@
+{
+ "_comment": "Filter-2 item 2 (switch short_ref): reference words that, directly after a product's bare model number, name that product (\"57 那顆\", \"the 106 drive\"). Hand-maintained; product_registry.json is not edited. The numbers come from the registry product ids (pji57 -> 57), not from this file. To add a product: add it to product_registry.json with at least one alias (the index build, ingest.py and pipeline.py update, fails when a product with a current document has none); its number is then picked up from its id. To add a word: append it to zh (Chinese, at most one space after the number) or en (English, exactly one space, plural s allowed); a word is added only before a score is seen and removed only for a harmful, off-label or partial route (MILESTONES Filter-2 2(d)); record the reason and date in the stage Result.",
+ "en": ["drive", "joint", "module", "motor", "actuator", "unit"],
+ "zh": ["那顆", "這顆", "那台", "的", "關節", "模組", "驅動", "馬達"]
+}

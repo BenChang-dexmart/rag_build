@@ -303,9 +303,10 @@ def save_meta(d: Path, meta: dict) -> None:
     (d / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
 
 
-def load_gpu_scores(name: str, chunks: list[dict], sealed: bool = False) -> dict[str, tuple[float, bool]]:
-    """pair key -> (score, truncated) of a CUDA rerank store; refuses other settings or another chunk set."""
-    d = gpu_dir(name, sealed)
+def load_gpu_scores(name: str, chunks: list[dict], sealed: bool = False, d: Path | None = None) -> dict[str, tuple[float, bool]]:
+    """pair key -> (score, truncated) of a CUDA rerank store (or the store at `d`, Filter-2 S5a returned scores);
+    refuses other settings or another chunk set."""
+    d = d or gpu_dir(name, sealed)
     store_meta(d, rr_gpu_settings(name), chunks)
     p = d / "scores.jsonl"
     out = {}
@@ -757,11 +758,11 @@ def lane_obj(m: str, chunks: list[dict], sw: tuple):
     return retrieve.Cached(retrieve.Dense(chunks, store, prefix=True, switches=sw))
 
 
-def build_pairs(limit: int | None = None) -> dict:
+def build_pairs(limit: int | None = None, sw: tuple = retrieve.DEFAULT) -> dict:
     """Local, after S2: item 5 pair list. Per selection-set answerable question, the union of every eligible lane's own
     top 50 (BM25 included); the base first stage's top 50 for the non-answerable questions of dev, holdout_v2 and
     holdout_v3; the ceiling model's list (v2 dev + en dev, base, N = 20). Keys only; counts and hours printed."""
-    chunks, sw = retrieve.load_chunks(), retrieve.DEFAULT
+    chunks = retrieve.load_chunks()
     s2r = json.loads((OUT / "s2.json").read_text("utf-8"))
     lanes = ["bm25", *eligible_lanes(s2r["dense"], local_live())]
     dk = lambda c: embed.key("document", retrieve.prefix_text(c, c["text"]))  # noqa: E731
@@ -1010,10 +1011,10 @@ def load_extra() -> dict:
     return {"lanes": x.get("lanes", []), "pairs": x.get("pairs", []), "ceiling_full": bool(x.get("ceiling_full"))}
 
 
-def build_pairs_extra(ceiling_full: bool) -> dict:
+def build_pairs_extra(ceiling_full: bool, sw: tuple = retrieve.DEFAULT) -> dict:
     """Local, TMAX: per selection-set answerable question, the own top 50 of each lane outside pairs.json that has
     vectors (qwen3-8b-bf16), minus the pairs already in pairs.json. pairs.json (S3's list) is never rewritten."""
-    chunks, sw = retrieve.load_chunks(), retrieve.DEFAULT
+    chunks = retrieve.load_chunks()
     plan = json.loads(PAIRS.read_text("utf-8"))
     lanes = [m for m in embed.GPU_DENSE if m not in plan["lanes"] and (gpu_dir(m) / "vectors.jsonl").exists()]
     have = {tuple(p) for p in plan["pairs"]}
@@ -1044,11 +1045,11 @@ def auc(pos: list[float], neg: list[float]) -> float | None:
     return round(sum((p > x) + 0.5 * (p == x) for p in pos for x in neg) / (len(pos) * len(neg)), 4)
 
 
-def run_gpu1() -> dict:
+def run_gpu1(sw: tuple = retrieve.DEFAULT) -> dict:
     """Items 0-11 from stored scores: every first-stage config x {none, rr-N, rrf-N} on the selection set, tier pools,
     the item-8 cascade per tier, item 9. Holdout data leave this function as aggregates only."""
     import numpy as np
-    chunks, sw = retrieve.load_chunks(), retrieve.DEFAULT
+    chunks = retrieve.load_chunks()
     dkey = {c["chunk_id"]: embed.key("document", retrieve.prefix_text(c, c["text"])) for c in chunks}
     sets = selection_sets()
     qs = [(s, q) for s in sets for q in sets[s] if answerable(q)]
@@ -1074,7 +1075,9 @@ def run_gpu1() -> dict:
     stores = {m: load_gpu_scores(m, chunks) for m in {*usable, *usable_x}} | {OV: embed.load_rr("gte-rr", chunks)}
     v4k = {embed.key("query", q["question"]) for q in benchmark.load_jsonl(benchmark.HOLDOUT_V4)} \
         if benchmark.HOLDOUT_V4.exists() else set()  # S4 adds v4 pairs to the OpenVINO store; keep this file unchanged
-    res["truncation"] = {"rerank_pairs": {m: sum(t for k, (_, t) in st.items() if k[:64] not in v4k) for m, st in stores.items()},
+    s5k = {m: s5a_keys(m) for m in stores}  # Filter-2 S5a pairs appended later; keep this file unchanged
+    res["truncation"] = {"rerank_pairs": {m: sum(t for k, (_, t) in st.items() if k[:64] not in v4k and k not in s5k[m])
+                                          for m, st in stores.items()},
                          "dense": {m: json.loads((gpu_dir(m) / "meta.json").read_text("utf-8")).get("truncated")
                                    for m in embed.GPU_DENSE if (gpu_dir(m) / "meta.json").exists()},
                          "dense_max_length": {m: dense_maxlen(m) for m in (*STORED_DENSE, *embed.GPU_DENSE)}}
@@ -1194,14 +1197,14 @@ def run_gpu1() -> dict:
     return res
 
 
-def tigpu_pairs(limit: int | None = None, dry: bool = False) -> list[tuple[str, str]]:
+def tigpu_pairs(limit: int | None = None, dry: bool = False, sw: tuple = retrieve.DEFAULT) -> list[tuple[str, str]]:
     """Item 5 (TIGPU): the top 20 of each TIGPU-eligible first-stage config for the selection-set answerable questions,
     and the base top 20 of the non-answerable questions (item 9), scored locally with gte-rr OpenVINO f16 into
     index/rerank/gte-rr (same settings). Not 22:00-23:00 (operator's GPU time)."""
     import datetime
     if not dry and datetime.datetime.now().hour == 22:
         raise SystemExit("22:00-23:00: the operator uses this machine's GPU; run --tigpu later")
-    chunks, sw, live = retrieve.load_chunks(), retrieve.DEFAULT, local_live()
+    chunks, live = retrieve.load_chunks(), local_live()
     fsc = {n: ls for n, ls in first_stage(tuple(STORED_DENSE)).items() if local_ok(ls, live)}
     objs = {m: lane_obj(m, chunks, sw) for m in {x for ls in fsc.values() for x in ls}}
     fused = {n: retrieve.Fused(*(objs[x] for x in ls)) for n, ls in fsc.items()}
@@ -1234,6 +1237,170 @@ def write_freeze(res: dict) -> Path:
     benchmark.GPU1_FREEZE.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", "utf-8")
     print(f"freeze written: {benchmark.GPU1_FREEZE} (commit it before scoring holdout_v4)")
     return benchmark.GPU1_FREEZE
+
+
+# --- Filter-2 item 6: freeze part 1 (before S5a) ---------------------------------------------------------------
+F2_FREEZE = ROOT / "eval" / "results" / "Filter2_freeze.json"
+
+
+def detector_hash() -> str:
+    """Filter-2.6: sha256 of the detector's source (inspect.getsource) and its fixed regex constants."""
+    import hashlib
+    import inspect
+    a = retrieve.Analyzer
+    src = "".join(inspect.getsource(f) for f in (retrieve.detect_short_refs, retrieve.sr_occurrences, retrieve.short_ref_words,
+                                                 a.__init__, a.short_ref, a._claimed, a.route))
+    src += json.dumps([retrieve._SR_STANDALONE, retrieve._SR_SEP, retrieve._SR_NOT_AFTER], ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(src.encode()).hexdigest()
+
+
+F2_CODE = ("retrieve.py", "gpu.py", "short_refs.json", "eval/benchmark.py", "ingest.py", "gpu_pack.sh", "gpu_s5a.sh")  # the commit part 1 records must hold them
+
+
+def write_f2_freeze1(path: Path = F2_FREEZE) -> dict:
+    """Filter-2.6 part 1: the two path names, the short_refs.json hash, the detector source hash, the code commit.
+    Written once; part 2 is added later. Commit the file before S5a."""
+    import subprocess
+    if path.exists():
+        raise SystemExit(f"{path.name} exists; part 1 is written once")
+    dirty = subprocess.run(["git", "status", "--porcelain", *F2_CODE], cwd=ROOT, capture_output=True, text=True).stdout
+    if dirty.strip():
+        raise SystemExit(f"commit the Filter-2 code first; uncommitted: {' '.join(l[3:] for l in dirty.splitlines())}")
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    out = {"part1": {"paths": dict(retrieve.PATHS), "short_refs_sha256": _hash(json.loads(retrieve.SHORT_REFS.read_text("utf-8"))),
+                     "detector_sha256": detector_hash(), "commit": head}}
+    path.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", "utf-8")
+    print(f"freeze part 1 written: {path} (commit it before S5a)")
+    return out
+
+
+def f2_committed(*parts: str, path: Path | None = None) -> bool:
+    """Filter-2.6: Filter2_freeze.json committed with these parts."""
+    return benchmark.freeze_committed(path or F2_FREEZE, ROOT, keys=parts)
+
+
+def f2_check_part1(path: Path | None = None) -> None:
+    """Filter-2.6: the detector and short_refs.json in use are the ones part 1 froze (paths too); refuses otherwise."""
+    p1 = json.loads((path or F2_FREEZE).read_text("utf-8"))["part1"]
+    now = {"paths": dict(retrieve.PATHS), "short_refs_sha256": _hash(json.loads(retrieve.SHORT_REFS.read_text("utf-8"))),
+           "detector_sha256": detector_hash()}
+    bad = [k for k, v in now.items() if p1.get(k) != v]
+    if bad:
+        raise SystemExit(f"Filter2_freeze.json part 1 froze another {', '.join(bad)}; the detector is frozen")
+
+
+def write_f2_freeze2(path: Path | None = None) -> dict:
+    """Filter-2.6 part 2 (after the Gate fits, before S5b): the two fit hashes (_hash of the parsed JSON) and each path's
+    dev verdict, read from Filter2.json, whose fit hashes must equal the files'. Refused until part 1 is committed."""
+    path = path or F2_FREEZE
+    if not f2_committed("part1", path=path):
+        raise SystemExit(f"{path.name}: commit freeze part 1 first")
+    f2_check_part1(path)
+    fz = json.loads(path.read_text("utf-8"))
+    if "part2" in fz:
+        raise SystemExit(f"{path.name}: part 2 is written once")
+    if not retrieve.FILTER2.exists():
+        raise SystemExit("run python3 retrieve.py --filter2 first (Gate fits and dev verdicts)")
+    res = json.loads(retrieve.FILTER2.read_text("utf-8"))
+    fits = {n: _hash(json.loads(retrieve.GATE_FIT_PATH[n].read_text("utf-8"))) for n in retrieve.PATHS}
+    if any(res["paths"][n]["gate_fit_sha256"] != h for n, h in fits.items()):
+        raise SystemExit("Filter2.json was made with other Gate fit files; re-run python3 retrieve.py --filter2")
+    fz["part2"] = {"gate_fit_sha256": fits, "dev_verdict": {n: res["paths"][n]["dev_verdict"] for n in retrieve.PATHS}}
+    path.write_text(json.dumps(fz, indent=1, sort_keys=True) + "\n", "utf-8")
+    print(f"freeze part 2 written: {path} (commit it before S5b)", fz["part2"]["dev_verdict"])
+    return fz
+
+
+GPU_SEALED_V5 = ROOT / "index" / "gpu-sealed-v5"  # Filter-2.6: v5 pairs; not index/gpu-sealed/ (GPU-1's guard)
+
+
+def v5_questions() -> list[dict]:
+    """Filter-2.6: holdout_v5 is read only with both freeze parts committed."""
+    if not f2_committed("part1", "part2"):
+        raise SystemExit("holdout_v5 is read only after eval/results/Filter2_freeze.json is committed with both parts")
+    return benchmark.load_jsonl(benchmark.HOLDOUT_V5)
+
+
+def load_v5_scores(name: str, chunks: list[dict]) -> dict:
+    """Filter-2.6: index/gpu-sealed-v5/ is read only with both freeze parts committed."""
+    if not f2_committed("part1", "part2"):
+        raise SystemExit("index/gpu-sealed-v5/ is read only after eval/results/Filter2_freeze.json is committed with both parts")
+    return load_gpu_scores(name, chunks, d=GPU_SEALED_V5 / name)
+
+
+# --- Filter-2 item 7, session S5a (dev only): the paths' rerank pairs under both routings ------------------------
+S5A_QUERIES, S5A_PAIRS = JOB / "s5a_queries.json", JOB / "s5a_pairs.json"  # dev texts and CUDA pair keys for the host
+S5A_BACK = JOB / "s5a_gpu"  # the host's index/gpu/ as it comes back (gpu_s5a.sh); merged by --s5a-merge
+S5A_KEYS = "s5a_keys.txt"  # per CUDA store: keys appended by --s5a-merge (run_gpu1 leaves them out of its truncation count)
+
+
+def s5a_keys(name: str) -> set[str]:
+    p = GPU_OUT / name / S5A_KEYS
+    return set(p.read_text("utf-8").split()) if p.exists() else set()
+
+
+def s5a_questions() -> list[dict]:
+    """Every question of v2 dev and en dev, answerable or not."""
+    return benchmark.load_jsonl(benchmark.BENCH_V2) + benchmark.load_jsonl(benchmark.BENCH_EN)
+
+
+def s5a_pairs() -> dict:
+    """Local, after freeze part 1 is committed: per path (retrieve.PATHS), its first stage's fused top N (rr-50) under
+    both routings (F2_SWITCHES and B2-adopted), minus the pairs already in the CUDA store. Host files; counts printed."""
+    if not f2_committed("part1"):
+        raise SystemExit("S5a needs eval/results/Filter2_freeze.json part 1 committed (python3 gpu.py --f2-freeze1, commit)")
+    f2_check_part1()
+    qs, chunks = s5a_questions(), retrieve.load_chunks()
+    need: dict[str, set] = {}
+    for name, cfg in retrieve.PATHS.items():
+        for sw in (retrieve.F2_SWITCHES, retrieve.CONFIGS["B2-adopted"]):
+            for m, ps in s4_need({name: {"verdict": cfg}}, qs, sw).items():
+                need.setdefault(m, set()).update(ps)
+    todo = {}
+    for m, ps in sorted(need.items()):
+        have = load_gpu_scores(m, chunks)
+        todo[m] = sorted([q, c] for q, c in ps if q + c not in have)
+    S5A_QUERIES.write_text(json.dumps(sorted({q["question"] for q in qs}), ensure_ascii=False) + "\n", "utf-8")
+    S5A_PAIRS.write_text(json.dumps({"pairs": todo}) + "\n", "utf-8")
+    spp = {m: x.get("s_per_pair") for m, x in json.loads((OUT / "s2.json").read_text("utf-8"))["rerank"].items()}
+    print(f"s5a pairs: {len(qs)} questions")
+    for m in todo:
+        h = round(len(todo[m]) * spp[m] / 3600, 3) if spp.get(m) else None
+        print(f"  {m}: {len(need[m])} needed, {len(need[m]) - len(todo[m])} stored, {len(todo[m])} to score, estimate {h} h")
+    return {"pairs": todo}
+
+
+def s5a(device: str, deadline: float | None, limit: int | None = None) -> dict:
+    """Session S5a on the host: the s5a_pairs.json pairs into index/gpu/ (resumable); status in out/s5a.json. Counts only."""
+    qtext, docs = texts(S5A_QUERIES)
+    res: dict = {"device": device, "start": time.time(), "models": {}}
+    score_plan(json.loads(S5A_PAIRS.read_text("utf-8"))["pairs"], device, qtext, docs,
+               json.loads((OUT / "s2.json").read_text("utf-8")), deadline or float("inf"), retrieve.load_chunks(), res,
+               OUT / "s5a.json", limit=limit)
+    res["total_s"] = round(time.time() - res["start"], 1)
+    (OUT / "s5a.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
+    print("S5a done", {m: x["run"] for m, x in res["models"].items()}, flush=True)
+    return res
+
+
+def s5a_merge(back: Path | None = None) -> dict:
+    """Local, after the S5a result is unpacked: the returned scores of the planned pairs are appended to index/gpu/<model>
+    (same settings and chunk set, keys not stored yet), their keys to S5A_KEYS. The S3 stores are never overwritten."""
+    back, chunks = back or S5A_BACK, retrieve.load_chunks()
+    plan, out = json.loads(S5A_PAIRS.read_text("utf-8"))["pairs"], {}
+    for m, pairs in plan.items():
+        want = {q + c for q, c in pairs}
+        got = load_gpu_scores(m, chunks, d=back / m) if (back / m / "meta.json").exists() else {}
+        d = gpu_dir(m)
+        have = load_gpu_scores(m, chunks)
+        rows = [(k, *got[k]) for k in sorted(want & set(got) - set(have))]
+        d.mkdir(parents=True, exist_ok=True)
+        with (d / S5A_KEYS).open("a", encoding="utf-8", newline="\n") as f:  # keys first: an interrupted merge never
+            f.writelines(k + "\n" for k, *_ in rows)  # leaves an appended pair unrecorded
+        gpu_append(d, rows)
+        out[m] = {"planned": len(want), "appended": len(rows), "missing": len(want - set(got) - set(have))}
+    print("s5a merge:", out)
+    return out
 
 
 # --- S4 (GPU-1 item 8 after the freeze; item 7 one-process check): holdout_v4 for the frozen configs only ----------
@@ -1271,10 +1438,10 @@ def v4_questions() -> list[dict]:
     return [q for q in benchmark.load_jsonl(benchmark.HOLDOUT_V4) if answerable(q)]
 
 
-def s4_need(tiers: dict, qs: list[dict]) -> dict[str, set]:
+def s4_need(tiers: dict, qs: list[dict], sw: tuple = retrieve.DEFAULT) -> dict[str, set]:
     """Per reranker store, the pairs the frozen configs need on v4: each config's own first-stage top N. CUDA stores
     get (question key, chunk key); the OpenVINO store gets (question, prefix text) for embed.run_rerank."""
-    chunks, sw = retrieve.load_chunks(), retrieve.DEFAULT
+    chunks = retrieve.load_chunks()
     dk = lambda c: embed.key("document", retrieve.prefix_text(c, c["text"]))  # noqa: E731
     objs, need = {}, {}
     for name in frozen_names(tiers):
@@ -1335,6 +1502,23 @@ def one_process(name: str, device: str, timing: list[tuple[str, list[str]]], s2r
             "sum_estimate": cuda_cost(ls, s2r["dense"], *((rr[0], rr[2]) if rr else (None, None)), rmeas=s2r["rerank"])}
 
 
+def score_plan(plan: dict[str, list], device: str, qtext: dict, docs: dict, s2r: dict, end: float, chunks: list, res: dict,
+               out: Path, sealed: bool = False, limit: int | None = None) -> None:
+    """S4 / Filter-2 S5a on the host: each reranker of the plan (item-4 order) scores its pairs with s3_model; status into
+    res["models"] and `out` after each model. Counts only."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in [m for m in RR_ORDER if m in plan]:
+        pairs = plan[name][:limit]
+        try:
+            st = s3_model(name, device, pairs, qtext, docs, s2r["rerank"].get(name) or {}, end, chunks, sealed=sealed)
+        except (Exception, SystemExit) as e:
+            st = {"pairs": len(pairs), "run": f"not run: error {type(e).__name__}: {e}"[:300]}
+        res["models"][name] = st
+        _free()
+        print(name, json.dumps(st), flush=True)
+        out.write_text(json.dumps(res, indent=1) + "\n", "utf-8")
+
+
 def s4(device: str, deadline: float | None, limit: int | None = None) -> dict:
     """Session S4 on the host: the v4 pairs of each CUDA reranker into index/gpu-sealed/ (resumable), then the item-7
     one-process check of the T48 / T24 verdicts. Counts only."""
@@ -1343,17 +1527,7 @@ def s4(device: str, deadline: float | None, limit: int | None = None) -> dict:
     s2r = json.loads((OUT / "s2.json").read_text("utf-8"))
     chunks, end = retrieve.load_chunks(), deadline or float("inf")
     res: dict = {"device": device, "start": time.time(), "models": {}, "one_process": {}}
-    OUT.mkdir(parents=True, exist_ok=True)
-    for name in [m for m in RR_ORDER if m in plan["pairs"]]:
-        pairs = plan["pairs"][name][:limit]
-        try:
-            st = s3_model(name, device, pairs, qtext, docs, s2r["rerank"].get(name) or {}, end, chunks, sealed=True)
-        except (Exception, SystemExit) as e:
-            st = {"pairs": len(pairs), "run": f"not run: error {type(e).__name__}: {e}"[:300]}
-        res["models"][name] = st
-        _free()
-        print(name, json.dumps(st), flush=True)
-        (OUT / "s4.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
+    score_plan(plan["pairs"], device, qtext, docs, s2r, end, chunks, res, OUT / "s4.json", sealed=True, limit=limit)
     tm = json.loads(TIMING.read_text("utf-8"))[:limit]
     timing = [(qtext[k], [docs[x] for x in ds]) for k, ds in tm]
     for tier, name in plan["one_process"].items():
@@ -1392,14 +1566,14 @@ def secs_of(files, only_answerable: bool = False) -> set:
             if answerable(q) or not only_answerable for r in q["relevant"]}
 
 
-def run_v4() -> dict:
+def run_v4(sw: tuple = retrieve.DEFAULT) -> dict:
     """Item 8 blind check, scored once: every frozen config on holdout_v4; aggregates only (pooled, language, document
     with CANopen apart, category; n < 8 hidden); finding = paired (selection - base) EH6 interval wholly below 0.
     Benchmark-5: item 3 share and both scorings of the CANopen questions with a dev-used section."""
     import numpy as np
     import bv2
     tiers, qs = frozen(), v4_questions()
-    chunks, sw = retrieve.load_chunks(), retrieve.DEFAULT
+    chunks = retrieve.load_chunks()
     dkey = {c["chunk_id"]: embed.key("document", retrieve.prefix_text(c, c["text"])) for c in chunks}
     dev_used = secs_of((benchmark.BENCH_V2, benchmark.BENCH_EN))
     ho_used = secs_of((benchmark.HOLDOUT_V2, benchmark.HOLDOUT_V3), only_answerable=True)  # item 1: answerable only
@@ -1486,6 +1660,11 @@ def main() -> int:
     ap.add_argument("--s4-local", action="store_true", help="local: v4 pairs of the TIGPU / TCPU configs (OpenVINO)")
     ap.add_argument("--v4", action="store_true", help="local: the holdout_v4 blind check (scored once)")
     ap.add_argument("--freeze", action="store_true", help="local: write GPU1_freeze.json from eval/results/GPU1.json")
+    ap.add_argument("--f2-freeze1", action="store_true", help="local: Filter-2 freeze part 1 -> Filter2_freeze.json")
+    ap.add_argument("--f2-freeze2", action="store_true", help="local: Filter-2 freeze part 2 (fit hashes, dev verdicts)")
+    ap.add_argument("--s5a-pairs", action="store_true", help="local, after freeze part 1: the Filter-2 S5a host files (dev)")
+    ap.add_argument("--s5a", action="store_true", help="host: the S5a pairs into index/gpu/")
+    ap.add_argument("--s5a-merge", action="store_true", help="local: append the returned S5a scores to index/gpu/")
     ap.add_argument("--hours", type=float, default=S3_HOURS)
     ap.add_argument("--only", help="dry run: comma-separated models (S2)")
     ap.add_argument("--limit", type=int, help="dry run: questions per set (S2, pairs) or pairs per model (S3)")
@@ -1500,6 +1679,17 @@ def main() -> int:
         tigpu_pairs(a.limit)
     if a.freeze:
         write_freeze(json.loads(GPU1_RESULTS.read_text("utf-8")))
+    if a.f2_freeze1:
+        write_f2_freeze1()
+    if a.f2_freeze2:
+        write_f2_freeze2()
+    if a.s5a_pairs:
+        s5a_pairs()
+    if a.s5a:
+        import datetime
+        s5a(a.device, datetime.datetime.fromisoformat(a.deadline).timestamp() if a.deadline else None, a.limit)
+    if a.s5a_merge:
+        s5a_merge()
     if a.pairs:
         build_pairs(a.limit)
     if a.pairs_extra:
