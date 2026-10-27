@@ -101,6 +101,11 @@
 
 **2026-10-28 03:10 狀態（筆電能做的都做完了）**：holdout_v5 168 題已 commit（dd66e5f）；S5b 程式審核通過、commit（7533caa）；慢測試 51 passed。MILESTONES Filter-2 加了 Result 段（進行中紀錄＋驗收清單）。下一步只剩開機：照 runbook S5a 段跑，回來 `--s5a-merge` → `RAG_SLOW=1 test_filter2.py` → `retrieve.py --filter2` → commit → `--f2-freeze2` → commit；dev 達標的路徑才做 S5b（runbook S5b 段：`embed.py --v5` 每個 lane、`--s5b-pairs`、打包、開機、`--s5b-merge`、`retrieve.py --filter2-v5`）→ rag-reviewer → 操作員驗收。
 
+**2026-10-28 晨間狀態（筆電端全部完成）**：
+   - rag-reviewer 審 holdout_v5「有條件通過」（`reviews/2026-10-28-Filter2-Benchmark6.md`）；三項 🟡 已處理：名額改成只算出題段落、其他也能回答的段落標 `alt:`（commit 1578100，審核 `reviews/2026-10-28-Benchmark6-alt-cap-review.md`）；none／compare 不足由 claude_2 接受；不做 bv6 操作員抽樣表。
+   - 補回段落：12 題各補回一個被名額擋掉的答案段落，5 題本來就不缺；重新 merge 仍是 168 題、0 錯誤、各格與 `V5_EXPECT` 相同（commit c440943）。
+   - 下一步不變：到公司照 runbook S5a 段開機（見 03:10 段）。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
