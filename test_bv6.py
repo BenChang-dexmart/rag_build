@@ -209,11 +209,7 @@ def test_bv6_ref_note_escalation_and_batch_rules():
     assert _bad({**alias, "entities": {"identifiers": [], "products": ["pji78"]}}, {"ref": "alias", "doc": "pji57"})
 
 
-def test_bv6_slot_budget_in_check_and_cap_in_merge():
-    batch = {"ref": "short", "doc": "pji57", "slots": {"pji57:1": 2, "pji57:3": 1}}
-    qs = [_q(f"ho6-H01-0{n}", relevant=[{"doc_id": "pji57", "section_index": s, "section_title": "T", "evidence": "x" * 12}])
-          for n, s in ((1, 1), (2, 1), (3, 1), (4, 3), (5, 5))]
-    assert [p.split(":")[0] for p in bv2.bv6_problems(qs, batch)] == ["ho6-H01-03", "ho6-H01-05"]  # over budget / no slot
+def test_bv6_cap_in_merge():
     # merge-level cap: the 5th question on a section (counting all four PJI refs) is refused, others count
     many = [_q(f"ho6-0{n}", ref=r) for n, r in enumerate(("short", "short", "short", "short", "short"), 1)]
     alias = [_q(f"ho6-1{n}", ref="alias") for n in range(3)]  # ref:alias takes no cap slot
@@ -353,6 +349,85 @@ def test_bv6_check_and_merge_write_the_file_and_the_count_table(toy, capsys, mon
         monkeypatch.setattr(sys, "argv", ["bv2.py", "--stage", "bv6", cmd])
         with pytest.raises(SystemExit, match="spec and code differ"):
             bv2.main()
+
+
+def test_bv6_check_global_cap_counts_other_batches_and_writes_the_reason_file(toy, capsys):
+    _toy_drafts()  # ho6-H01 (2 short) and ho6-H02 (1 none) already list pji57:1: 3 of 4
+    plan = json.loads((bv2.WORK / "plan.json").read_text("utf-8"))
+    plan.append({"batch": "ho6-H06", "set": "holdout", "kind": "product", "doc": "pji57", "lang": "zh", "ref": "short",
+                 "quotas": {"exact_spec": 2}, "slots": {"pji57:1": 0}})  # the old per-batch budget would refuse every row
+    (bv2.WORK / "plan.json").write_text(json.dumps(plan), "utf-8")
+    row = lambda n, q: _row(f"ho6-H06-0{n}", q, "exact_spec", [_rel("pji57", 1, "rated current is 6 A", "T1")],  # noqa: E731
+                            "role:x lang:zh ref:short", products=["pji57"], forb=["pji78", "pji106"])
+    draft, txt = bv2.WORK / "draft" / "ho6-H06.jsonl", bv2.WORK / "check" / "ho6-H06.txt"
+    bv2._save(draft, [row(1, "57 額定電流幾安培")])
+    assert bv2.check("ho6-H06") == 0 and txt.read_text("utf-8") == ""  # 4th on pji57:1, over the old budget: passes
+    bv2._save(draft, [row(1, "57 額定電流幾安培"), row(2, "57 的電流規格是多少")])
+    assert bv2.check("ho6-H06") == 1
+    assert "problems in 1: ho6-H06-02" in capsys.readouterr().out  # the 5th; other batches' questions are not flagged here
+    assert txt.read_text("utf-8") == "ho6-H06-02: PJI section pji57:1 is over the cap 4\n"
+    assert bv2.check("ho6-H01") == 1  # others count first: while the section holds 5, every batch listing it sees its own excess
+    bv2._save(draft, [row(1, "57 額定電流幾安培")])
+    assert bv2.check("ho6-H01") == 0 and bv2.check("ho6-H06") == 0
+    bv2._save(draft, [row(1, "57 額定電流幾安培"), row(2, "57 的電流規格是多少")])
+    bv2._set_status({"ho6-H01-02": "dropped"})  # drop_pending / drop_overlap keep the row in the draft: not counted
+    assert bv2.check("ho6-H06") == 0
+    # a validator message that quotes evidence keeps only the field name in the file; no question text either
+    bv2._save(draft, [{**row(1, "57 額定電流幾安培"), "relevant": [_rel("pji57", 1, "SECRET evidence not in here", "T1")]}])
+    assert bv2.check("ho6-H06") == 1
+    body = txt.read_text("utf-8")
+    assert body.startswith("ho6-H06-01: evidence not in pji57 s1") and "SECRET" not in body and "額定" not in body
+    assert bv2._safe("x-01: evidence shorter than 8: 'abc'") == "x-01: evidence shorter than 8"
+    assert bv2._safe("x-01: doc_form '0x60' in the question or not in its evidence section") == \
+        "x-01: doc_form in the question or not in its evidence section"
+    assert bv2._safe("x-01: identifiers not written in the question: ['0x6040']") == "x-01: identifiers not written in the question"
+    assert bv2._safe("x-01: section_title 'typed' does not match pji57 s1") == "x-01: section_title does not match pji57 s1"
+    assert bv2._safe("duplicate ids") == "duplicate ids"
+    # review 3: the message start is the known prefix, not the first ': ' (an id may hold one)
+    assert bv2._safe("ho6-H01-01: a: evidence 'SECRET' not in pji57 s1") == "ho6-H01-01: a: evidence not in pji57 s1"
+    # review 4: writer values outside the legal set keep the field name only; legal values stay
+    for raw, out in (("x-01: category 額定電流 6 A", "x-01: category"), ("x-01: category alias", "x-01: category alias"),
+                     ("x-01: answerability 答案", "x-01: answerability"), ("x-01: expected_gate 額定電流為 6 A", "x-01: expected_gate"),
+                     ("x-01: expected_gate PASS", "x-01: expected_gate PASS"), ("x-01: unknown product 57 那個", "x-01: unknown product"),
+                     ("x-01: lang note ['zh'] does not match the question", "x-01: lang note ['zh'] does not match the question"),
+                     ("x-01: lang note ['額定'] does not match the question", "x-01: lang note does not match the question"),
+                     ("x-01: ref note ['short', 'probe'] is not short", "x-01: ref note ['short', 'probe'] is not short"),
+                     ("x-01: ref note ['答案'] is not short", "x-01: ref note is not short")):
+        assert bv2._safe(raw) == out, raw
+
+
+def test_bv6_global_cap_skips_unsettled_and_unreadable_batches(toy, capsys):
+    _toy_drafts()  # pji57:1 is listed by ho6-H01-01, -02 (short) and ho6-H02-01 (none): 3 of 4
+    plan = json.loads((bv2.WORK / "plan.json").read_text("utf-8"))
+    plan.append({"batch": "ho6-H06", "set": "holdout", "kind": "product", "doc": "pji57", "lang": "zh", "ref": "short",
+                 "quotas": {"exact_spec": 2}, "slots": {}})
+    (bv2.WORK / "plan.json").write_text(json.dumps(plan), "utf-8")
+    row = lambda n: _row(f"ho6-H06-0{n}", "57 額定電流幾安培", "exact_spec", [_rel("pji57", 1, "rated current is 6 A", "T1")],  # noqa: E731
+                         "role:x lang:zh ref:short", products=["pji57"], forb=["pji78", "pji106"])
+    draft, txt = bv2.WORK / "draft" / "ho6-H06.jsonl", bv2.WORK / "check" / "ho6-H06.txt"
+    bv2._save(draft, [row(1), row(2)])
+    assert bv2.check("ho6-H06") == 1  # 5 on pji57:1
+    bv2._set_status({"ho6-H01-02": "unsettled"})  # merge never takes it: not counted
+    assert bv2.check("ho6-H06") == 0
+    bv2._set_status({"ho6-H01-02": "rewritten"})  # pending re-verification may merge: counted
+    assert bv2.check("ho6-H06") == 1
+    capsys.readouterr()
+    # another batch's half-written file: the readable rows count, the batch is named in the check file, no crash
+    h01 = bv2.WORK / "draft" / "ho6-H01.jsonl"
+    h01.write_text(h01.read_text("utf-8") + '{"id": "ho6-H01-09", "question": "57 額\n{"notes": "no id"}\n', "utf-8")
+    assert bv2.check("ho6-H06") == 1  # H01-01, -02 still counted
+    body = txt.read_text("utf-8")
+    assert "other batch unreadable, cap not fully counted: ho6-H01\n" in body and "額" not in body
+    assert "unreadable" not in capsys.readouterr().out  # stdout: ids only
+    h01.write_bytes(b"\xff\xfe broken")
+    assert bv2.check("ho6-H06") == 0 and "ho6-H01" in txt.read_text("utf-8")  # H01 unreadable: only H02 + H06 counted
+    # a half-written status.json is read as empty (the cap counts more, never crashes); _set_status leaves no temp file
+    (bv2.WORK / "status.json").write_text('{"ho6-H0', "utf-8")
+    assert bv2.check("ho6-H06") == 0
+    (bv2.WORK / "status.json").write_text("{}", "utf-8")
+    bv2._set_status({"x": "agreed"})
+    assert json.loads((bv2.WORK / "status.json").read_text("utf-8"))["x"] == "agreed"
+    assert not list(bv2.WORK.glob("status.json.*.tmp"))
 
 
 # ------------------------------------------------------------------ gen6 brief self-check

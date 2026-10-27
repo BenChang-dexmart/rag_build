@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 import re
 import sys
@@ -498,7 +499,9 @@ def _status() -> dict:
 def _set_status(upd: dict) -> None:
     s = _status()
     s.update(upd)
-    (WORK / "status.json").write_text(json.dumps(s, sort_keys=True, indent=1) + "\n", "utf-8")
+    tmp = WORK / f"status.json.{os.getpid()}.tmp"  # atomic: a parallel check never reads half a file
+    tmp.write_text(json.dumps(s, sort_keys=True, indent=1) + "\n", "utf-8")
+    os.replace(tmp, WORK / "status.json")
 
 
 def _alias_re(alias: str) -> re.Pattern:
@@ -526,7 +529,7 @@ def _has_number(question: str, number: str) -> bool:
 
 def bv6_problems(qs: list[dict], batch: dict | None = None) -> list[str]:
     """Benchmark-6 rules on ho6- questions (Filter-2 item 5); each problem starts with the question id and never quotes the
-    question. With `batch` (check) the `ref:` note must be the batch's own and a PJI batch keeps its section slots; without it
+    question. With `batch` (check) the `ref:` note must be the batch's own (the PJI cap is check's global count, _global_cap); without it
     (merge) a `ref:` note is optional but, when present, one of BV6_REFS and its rules apply."""
     out, pj = [], set(PJI)
     for q in qs:
@@ -568,14 +571,6 @@ def bv6_problems(qs: list[dict], batch: dict | None = None) -> list[str]:
             out.append(f"{i}: ref:{ref} must be answerable / PASS")
         if batch is not None and ref in ("short", "alias") and batch["doc"] in pj and prods != [batch["doc"]]:
             out.append(f"{i}: ref:{ref} product is not the batch's product")
-    if batch is not None and "slots" in batch:
-        used = {}
-        for q in qs:
-            for k in {_slot_key(r["doc_id"], r["section_index"]) for r in q["relevant"]}:
-                used.setdefault(k, []).append(q["id"])
-        for k, ids in sorted(used.items()):
-            if k.split(":")[0] in pj:
-                out += [f"{i}: section {k} is over its slot budget {batch['slots'].get(k, 0)}" for i in ids[batch["slots"].get(k, 0):]]
     return out
 
 
@@ -591,6 +586,85 @@ def cap_problems(qs: list[dict]) -> tuple[list[str], dict]:
             {k: len(v) for k, v in per.items()})
 
 
+def _global_cap(name: str, qs: list[dict]) -> tuple[list[str], list[str]]:
+    """check's PJI cap (operator 2026-10-27): cap_problems over every holdout draft, this batch's rows from `qs`, counted after
+    the other batches so only this batch's questions that push a section above BV6_PJI_CAP are flagged. Counted: every row
+    except status dropped / unsettled (merge never takes them); rows still pending verification count, they may merge.
+    Another batch's unreadable file, line or row is skipped and named in the second list. Parallel runs can still race past
+    the cap; merge's cap_problems is the hard gate."""
+    others, skipped = [], []
+    for b in json.loads((WORK / "plan.json").read_text("utf-8")):
+        p = WORK / "draft" / f"{b['batch']}.jsonl"
+        if b["set"] != "holdout" or b["batch"] == name or not p.exists():
+            continue
+        try:
+            lines, ok = p.read_text("utf-8").splitlines(), True
+        except (OSError, UnicodeDecodeError):
+            lines, ok = [], False
+        for line in filter(str.strip, lines):
+            try:
+                q = json.loads(line)
+                assert isinstance(q.get("id"), str) and isinstance(q.get("notes"), str) and isinstance(q.get("relevant"), list)
+                assert all(isinstance(r, dict) and {"doc_id", "section_index"} <= set(r) for r in q["relevant"])
+                others.append(q)
+            except (ValueError, AssertionError, AttributeError):
+                ok = False
+        if not ok:
+            skipped.append(f"other batch unreadable, cap not fully counted: {b['batch']}")
+    st = {}
+    for _ in range(2):  # _set_status is atomic now; an older writer may still leave half a file: retry once, else empty
+        try:
+            st = _status()
+            break
+        except ValueError:
+            st = {}
+    live = [q for q in others + qs if st.get(q["id"]) not in ("dropped", "unsettled")]
+    mine = {q["id"] for q in qs}
+    return [e for e in cap_problems(live)[0] if e.split(":")[0] in mine], skipped
+
+
+_QUOTING = re.compile(r": (?=evidence |doc_form |section_title |identifiers not written|category |answerability |expected_gate "
+                      r"|unknown product |lang note |ref note )")
+
+
+def _legal(value: str, allowed) -> bool:
+    """True when `value` is one allowed word, or the repr of a list of allowed words."""
+    if value in allowed:
+        return True
+    words = re.findall(r"'([^']*)'", value)
+    return value == str(words) and all(w in allowed for w in words)
+
+
+def _safe(e: str) -> str:
+    """An error line for WORK/check/: messages that quote a writer-typed value (evidence, doc_form, identifiers, section title,
+    and category / answerability / expected_gate / product / lang / ref values outside their legal sets) keep the field name only.
+    The message start is found by its known prefix, not by the first ': ' (an id may hold one)."""
+    m0 = _QUOTING.search(e)
+    if not m0:
+        return e
+    i, m = e[:m0.start()], e[m0.end():]
+    if m.startswith(("evidence shorter than", "identifiers not written in the question")):
+        m = m.split(":")[0]
+    elif m.startswith("evidence ") and " not in " in m:
+        m = "evidence" + m[m.rindex(" not in "):]
+    elif m.startswith("doc_form ") and " in the question" in m:
+        m = "doc_form" + m[m.rindex(" in the question"):]
+    elif m.startswith("section_title ") and " does not match " in m:
+        m = "section_title" + m[m.rindex(" does not match "):]
+    elif m.startswith("unknown product "):
+        m = "unknown product"
+    else:
+        for field, legal, tail in (("category ", benchmark.CATEGORIES, ""), ("answerability ", benchmark.ANSWERABILITY, ""),
+                                   ("expected_gate ", benchmark.GATES, ""), ("lang note ", ("zh", "en"), " does not match"),
+                                   ("ref note ", BV6_REFS, " is not ")):
+            if m.startswith(field):
+                v, rest = (m[len(field):m.rindex(tail)], m[m.rindex(tail):]) if tail and tail in m else (m[len(field):], "")
+                if not _legal(v, legal):
+                    m = field.strip() + rest
+                break
+    return f"{i}: {m}"
+
+
 def check(name: str) -> int:
     b, chunks = _batch(name), benchmark.load_jsonl(benchmark.CHUNKS)
     path = WORK / "draft" / f"{name}.jsonl"
@@ -600,8 +674,16 @@ def check(name: str) -> int:
         if isinstance(q.get("relevant"), list):
             q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
     errs = benchmark.validate(qs, chunks, full_set=False)
-    errs = errs or benchmark.bv2_problems(qs, chunks) + (bv6_problems(qs, b) if STAGE == "bv6" else [])
+    skipped = []
+    if not errs:
+        errs = benchmark.bv2_problems(qs, chunks) + (bv6_problems(qs, b) if STAGE == "bv6" else [])
+        if STAGE == "bv6" and b["set"] == "holdout":
+            capp, skipped = _global_cap(name, qs)
+            errs += capp
     ids = sorted({e.split(":")[0] for e in errs} | set(bad))
+    (WORK / "check").mkdir(exist_ok=True)  # the reasons for the writer / adjudicator; stdout stays ids only
+    (WORK / "check" / f"{name}.txt").write_text("".join(f"{_safe(e)}\n" for e in errs) + "".join(f"{s}\n" for s in skipped) +
+                                                "".join(f"{i}: id does not start with {name}-\n" for i in bad), "utf-8")
     if not errs:
         _save(path, qs)
     print(f"{name}: {len(qs)} rows (planned {sum(b['quotas'].values())}), problems in {len(ids)}: {' '.join(ids)}")
