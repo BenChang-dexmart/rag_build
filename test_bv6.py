@@ -490,3 +490,32 @@ def test_gen6_briefs_pass_the_selfcheck_and_a_dirty_plan_is_refused(gen6, tmp_pa
     (tmp_path / "plan.json").write_text(json.dumps(plan), "utf-8")
     with pytest.raises(ValueError, match="refused"):
         gen6.build("writer", ["ho6-H01"])
+
+
+def test_bv6_apply_refuses_malformed_keep(tmp_path, monkeypatch):
+    """A keep with relevant as [doc, index] pairs is refused before the draft or the decision file changes."""
+    import json, pytest
+    import bv2
+    monkeypatch.setattr(bv2, "WORK", tmp_path)
+    (tmp_path / "draft").mkdir(); (tmp_path / "adjudicate").mkdir()
+    row = {"id": "ho6-H99-01", "relevant": [{"doc_id": "pji57", "section_index": 1}]}
+    (tmp_path / "draft" / "ho6-H99.jsonl").write_text(json.dumps(row) + "\n", "utf-8")
+    live = tmp_path / "adjudicate" / "ho6-H99.json"
+    live.write_text(json.dumps({"ho6-H99-01": {"action": "keep", "relevant": [["pji57", 2]]}}), "utf-8")
+    before = (tmp_path / "draft" / "ho6-H99.jsonl").read_text("utf-8")
+    with pytest.raises(SystemExit):
+        bv2.apply("ho6-H99")
+    assert (tmp_path / "draft" / "ho6-H99.jsonl").read_text("utf-8") == before and live.exists()
+
+
+def test_bv6_apply_refuses_malformed_rewrite(tmp_path, monkeypatch):
+    import json, pytest
+    import bv2
+    monkeypatch.setattr(bv2, "WORK", tmp_path)
+    (tmp_path / "draft").mkdir(); (tmp_path / "adjudicate").mkdir()
+    (tmp_path / "draft" / "ho6-H99.jsonl").write_text(json.dumps({"id": "ho6-H99-01", "relevant": []}) + "\n", "utf-8")
+    live = tmp_path / "adjudicate" / "ho6-H99.json"
+    live.write_text(json.dumps({"ho6-H99-01": {"action": "rewrite", "row": {"relevant": [["pji57", 2]]}}}), "utf-8")
+    with pytest.raises(SystemExit):
+        bv2.apply("ho6-H99")
+    assert live.exists()
