@@ -120,3 +120,24 @@ cd /data/Dexmart/rag && .venv/bin/python gpu.py --pairs
 - 第 7 步：刪除指令把檔名換成 `s3_job.tgz`。
 
 S3 結束後（本機）：`.venv/bin/python gpu.py --tigpu`（內顯重排，不在 22:00–23:00 跑），再 `.venv/bin/python retrieve.py --gpu1` 產生 `eval/results/GPU1.json`，最後 `gpu.py --freeze` 並 commit 凍結檔。holdout_v4 在凍結檔 commit 之後才會打分（S4）。
+
+# S4（第四次開機：holdout_v4 盲測＋單一程式量測）
+
+目的：凍結的組合在從沒看過的 holdout_v4（204 題）上打分數（只打一次），並把 T48 / T24 選中的組合放進同一個程式量記憶體與時間（item 7）。主機只跑三個重排模型（gte-rr、mxbai-rr-large、qwen3-rr-8b）的 v4 組合，約 45 分鐘、約 US$3。規格：MILESTONES GPU-1 item 7、8。
+
+- 第 0 步（本機，凍結檔已 commit 之後，載入模型的工作一次一個）：
+  ```
+  cd /data/Dexmart/rag && .venv/bin/python embed.py --model granite && .venv/bin/python embed.py --model bge-m3 && .venv/bin/python embed.py --model m3 && .venv/bin/python embed.py --model emb-gemma
+  .venv/bin/python gpu.py --s4-pairs && ./gpu_pack.sh s4
+  ```
+  打包檔 `gpu_job/s4_job.tgz` 含 holdout_v4 題目文字（`gpu_job/s4_queries.json`），只在凍結檔 commit 之後才能打包。
+- 第 2 步之後先關掉 socket 啟動的 sshd 自動啟動：`sudo systemctl disable --now ssh.socket`，再 `sudo systemctl start ssh`（暫時開，第 7 步關）。
+- 第 5 步遠端執行（日期改成當天）：
+  ```
+  mkdir -p ~/rag && tar xzf ~/s4_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/s4.log && (nohup bash gpu_s4.sh 2026-10-28T21:30+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/s4.log
+  ```
+  正常時最後是 `S4 done`、兩行 `one_process`、`== done`。
+- 第 6 步：取回 `rag/gpu_job/s4_result.tgz`，本機 `tar xzf gpu_job/s4_result.tgz`（只有 `gpu_job/out/s4*` 與 `index/gpu-sealed/`）。
+- 第 7 步：刪除指令把檔名換成 `s4_job.tgz`。
+
+S4 結束後（本機）：`.venv/bin/python gpu.py --s4-local`（內顯，不在 22:00–23:00；可以在主機跑的時候同時跑），最後 `.venv/bin/python gpu.py --v4` 產生 `eval/results/GPU1_v4.json`（只跑一次）。

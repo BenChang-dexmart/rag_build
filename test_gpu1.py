@@ -331,3 +331,96 @@ def test_gpu1_leaves_the_answer_path_alone():
     assert retrieve.DEFAULT_RERANK == ("gte-rr", "rr", 10) and retrieve.DEFAULT_DENSE == "granite"
     assert "Gate_fit" not in src and "DEFAULT =" not in src and "DEFAULT_RERANK =" not in src
     assert "RR_OUT /" not in src.split("def tier_cost")[0].split("def gpu_dir")[1]  # CUDA code never builds index/rerank paths
+
+
+def test_parse_config_reads_every_frozen_name():
+    tiers = json.loads(gpu.benchmark.GPU1_FREEZE.read_text("utf-8"))["tiers"]
+    for name in gpu.frozen_names(tiers):
+        ls, rr = gpu.parse_config(name)
+        assert ls[0] == "bm25" and (rr is None or (rr[1] in retrieve.RR_MODES and rr[2] in retrieve.RERANK_N))
+        assert retrieve._cname(ls) + (f"+{rr[0]}:{rr[1]}-{rr[2]}" if rr else "") == name
+
+
+def test_s4_writes_only_the_sealed_store_and_checks_one_process(tmp_path, monkeypatch):
+    chunks = retrieve.load_chunks()[:3]
+    docs = [retrieve.prefix_text(c, c["text"]) for c in chunks]
+    for k, v in (("GPU_OUT", tmp_path / "gpu"), ("GPU_SEALED", tmp_path / "sealed"), ("OUT", tmp_path / "out"),
+                 ("QUERIES", tmp_path / "q.json"), ("S4_QUERIES", tmp_path / "q4.json"), ("S4_PAIRS", tmp_path / "p4.json"),
+                 ("TIMING", tmp_path / "t.json")):
+        monkeypatch.setattr(gpu, k, v)
+    monkeypatch.setattr(gpu.retrieve, "load_chunks", lambda: chunks)
+    (tmp_path / "q.json").write_text(json.dumps(["dev q"]))
+    (tmp_path / "q4.json").write_text(json.dumps(["v4 q"]))
+    keys = [[embed.key("query", "v4 q"), embed.key("document", d)] for d in docs]
+    t48 = "bm25(B2-adopted)+bge-m3+m3-colbert+mxbai-rr-large:rr-50"
+    (tmp_path / "p4.json").write_text(json.dumps({"pairs": {"gte-rr": keys}, "one_process": {"T48": t48}}))
+    (tmp_path / "t.json").write_text(json.dumps([[embed.key("query", "dev q"), [embed.key("document", d) for d in docs]]]))
+    (tmp_path / "out").mkdir()
+    ok = {"smoke": {"ok": True}, "s_per_pair": 0.001}
+    (tmp_path / "out" / "s2.json").write_text(json.dumps({"rerank": {"gte-rr": ok, "mxbai-rr-large": ok | {"gb": 9.0, "median_s": {"50": 0.8}}},
+                                                          "dense": {"bge-m3": {"gb": 2.6, "query_median_s": 0.01}}}))
+    seen = []
+
+    class Enc:
+        def encode_document(self, *a, **k):
+            pass
+
+        def encode_query(self, q, **k):
+            seen.append(("dense", q[0]))
+    monkeypatch.setattr(gpu, "dense_model", lambda name, device: Enc())
+    monkeypatch.setattr(gpu, "scorer", lambda name, device: lambda pairs: [(1.0 if i % 2 == 0 else 0.0, False) for i in range(len(pairs))])
+    res = gpu.s4("cpu", None)
+    assert res["models"]["gte-rr"]["run"] == "run" and res["models"]["gte-rr"]["scored"] == 3
+    assert (tmp_path / "sealed" / "gte-rr" / "scores.jsonl").exists() and not (tmp_path / "gpu").exists()
+    op = res["one_process"]["T48"]
+    assert op["config"] == t48 and op["n"] == 1 and op["sum_estimate"] == (12.1, 0.81) and op["limit"] == gpu.CUDA_TIERS["T48"]
+    assert ("dense", "dev q") in seen
+
+
+def test_v4_labels_are_checked_before_any_metric(monkeypatch):
+    q = {"id": "ho5-001", "question": "x", "category": "protocol_howto", "notes": "lang:en", "answerability": "answerable",
+         "relevant": [{"doc_id": "canopen", "section_index": 1, "evidence": "e"}]}
+    assert gpu.v4_doc(q) == "canopen" and gpu.v4_doc(q | {"category": "cross_product_disambiguation"}) == "cross"
+    monkeypatch.setattr(gpu, "frozen", lambda path=None: {"T48": {"base": "bm25(B2-adopted)+granite"}})
+    monkeypatch.setattr(gpu, "v4_questions", lambda: [q])
+    monkeypatch.setattr(gpu, "lane_obj", lambda *a: (_ for _ in ()).throw(AssertionError("no retrieval before the check")))
+    with pytest.raises(SystemExit, match="do not match the Benchmark-5 Result"):
+        gpu.run_v4()
+
+
+def test_run_v4_aggregates_seal_split_and_finding(tmp_path, monkeypatch):
+    chunks = retrieve.load_chunks()
+    can = [c for c in chunks if c["doc_id"] == "canopen"][:2]
+    sec = lambda c: retrieve.benchmark.section_of(c)  # noqa: E731
+    rel = lambda c: {"doc_id": sec(c)[0], "section_index": sec(c)[1], "evidence": c["text"][:20]}  # noqa: E731
+    qs = [{"id": f"t{i}", "question": f"q{i}", "category": "protocol_howto", "notes": f"lang:{'en' if i < 3 else 'zh'}",
+           "answerability": "answerable", "forbidden_products": [], "forbidden_doc_ids": [],
+           "relevant": [rel(can[0])] + ([rel(can[1])] if i == 0 else [])} for i in range(10)]
+    monkeypatch.setattr(gpu, "V4_EXPECT", {"n": 10, "lang": {"en": 3, "zh": 7}, "doc": {"canopen": 10}, "devsec": 1, "canopen_devsec": 1})
+    monkeypatch.setattr(gpu, "secs_of", lambda files, only_answerable=False: {sec(can[1])} if gpu.benchmark.BENCH_V2 in files else set())
+    base, sel = "bm25(B2-adopted)+granite", "bm25(B2-adopted)+bge-m3"
+    monkeypatch.setattr(gpu, "frozen", lambda path=None: {"T48": {"base": base, "verdict": sel, "recommendation": sel}})
+    monkeypatch.setattr(gpu, "v4_questions", lambda: qs)
+    monkeypatch.setattr(gpu, "GPU1_V4", tmp_path / "v4.json")
+
+    class Lane:  # granite finds the evidence at rank 1 for every question; bge-m3 never does
+        last_route = None
+
+        def __init__(self, good):
+            self.good = good
+
+        def search(self, q, k=6):
+            if self.good is None:  # bm25 returns nothing, so the dense lane decides the order
+                return []
+            other = [c for c in chunks if c["doc_id"] != "canopen"][:k]
+            return [(1.0 / (i + 1), c) for i, c in enumerate(([can[0]] if self.good else []) + other)][:k]
+    monkeypatch.setattr(gpu, "lane_obj", lambda m, *a: Lane(None if m == "bm25" else m == "granite"))
+    res = gpu.run_v4()
+    b, v = res["configs"][base], res["configs"][sel]
+    assert b["pooled"]["EH6"] == 1.0 and v["pooled"]["EH6"] == 0.0 and v["pooled"]["n"] == 10
+    assert b["by_language"] == {"en": {"n": 3, "reported": False}, "zh": {"n": 7, "reported": False}}
+    assert b["by_document"]["canopen"]["n"] == 10 and b["by_document"]["not_canopen"] == {"n": 0, "reported": False}
+    assert b["fresh_only_EH6"]["pooled"] == 1.0  # t0 keeps only its fresh section, which granite still finds
+    t = res["tiers"]["T48"]
+    assert t["verdict"]["finding"] is True and t["verdict"]["vs_base_EH6"]["worse"] == 10
+    assert res["item3_share"]["devsec_v2dev_endev"] == 0.1 and "t0" not in (tmp_path / "v4.json").read_text()

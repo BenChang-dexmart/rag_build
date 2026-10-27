@@ -329,9 +329,9 @@ def gpu_append(d: Path, rows: list[tuple[str, float, bool]]) -> None:
         f.flush()
 
 
-def texts() -> tuple[dict[str, str], dict[str, str]]:
-    """Host: question key -> text (queries.json) and chunk key -> prefix text (index/chunks.jsonl)."""
-    qs = json.loads(QUERIES.read_text("utf-8"))
+def texts(*files: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """Host: question key -> text (queries.json, or the given files) and chunk key -> prefix text (index/chunks.jsonl)."""
+    qs = [q for f in (files or (QUERIES,)) for q in json.loads(f.read_text("utf-8"))]
     docs = {embed.key("document", retrieve.prefix_text(c, c["text"])): retrieve.prefix_text(c, c["text"])
             for c in retrieve.load_chunks()}
     return {embed.key("query", q): q for q in qs}, docs
@@ -575,14 +575,15 @@ def _repair(path: Path) -> None:
             path.write_bytes(data[:data.rfind(b"\n") + 1])
 
 
-def s3_model(name: str, device: str, pairs: list, qtext: dict, docs: dict, m2: dict, end: float, chunks: list) -> dict:
-    """One reranker of S3; returns its status record."""
+def s3_model(name: str, device: str, pairs: list, qtext: dict, docs: dict, m2: dict, end: float, chunks: list,
+             sealed: bool = False) -> dict:
+    """One reranker of S3 (S4: `sealed`, the holdout_v4 pairs into index/gpu-sealed/); returns its status record."""
     st = {"pairs": len(pairs)}
     if "error" in m2 or not (m2.get("smoke") or {}).get("ok"):
         return st | {"run": "not run: " + ("pipeline suspect (smoke check)" if m2.get("smoke") else "no S2 measurement")}
-    d = gpu_dir(name)
+    d = gpu_dir(name, sealed)
     _repair(d / "scores.jsonl")
-    have = load_gpu_scores(name, chunks)
+    have = load_gpu_scores(name, chunks, sealed)
     back = {embed.pair_key(qtext[q], docs[c]): (qtext[q], docs[c]) for q, c in pairs}
     todo = sorted(set(back) - set(have))
     if not todo:
@@ -604,7 +605,7 @@ def s3_model(name: str, device: str, pairs: list, qtext: dict, docs: dict, m2: d
         gpu_append(d, [(k, *v) for k, v in zip(ks, sc([back[k] for k in ks]))])
         if s % (step * 25) == 0:
             print(f"{name}: {s + len(ks)}/{len(todo)}", flush=True)
-    done = len(set(load_gpu_scores(name, chunks)) & set(back))
+    done = len(set(load_gpu_scores(name, chunks, sealed)) & set(back))
     return st | {"scored": done, "run": "run" if done == len(back) else f"not run: stopped at {done}/{len(back)} (budget)"}
 
 
@@ -1071,7 +1072,9 @@ def run_gpu1() -> dict:
                  "excluded_models": {m: status[m] for m in RR_ORDER if m not in usable and m != CEILING},
                  "rerank_status_extra": status_x, "usable_extra": usable_x}
     stores = {m: load_gpu_scores(m, chunks) for m in {*usable, *usable_x}} | {OV: embed.load_rr("gte-rr", chunks)}
-    res["truncation"] = {"rerank_pairs": {m: sum(t for _, t in st.values()) for m, st in stores.items()},
+    v4k = {embed.key("query", q["question"]) for q in benchmark.load_jsonl(benchmark.HOLDOUT_V4)} \
+        if benchmark.HOLDOUT_V4.exists() else set()  # S4 adds v4 pairs to the OpenVINO store; keep this file unchanged
+    res["truncation"] = {"rerank_pairs": {m: sum(t for k, (_, t) in st.items() if k[:64] not in v4k) for m, st in stores.items()},
                          "dense": {m: json.loads((gpu_dir(m) / "meta.json").read_text("utf-8")).get("truncated")
                                    for m in embed.GPU_DENSE if (gpu_dir(m) / "meta.json").exists()},
                          "dense_max_length": {m: dense_maxlen(m) for m in (*STORED_DENSE, *embed.GPU_DENSE)}}
@@ -1233,6 +1236,239 @@ def write_freeze(res: dict) -> Path:
     return benchmark.GPU1_FREEZE
 
 
+# --- S4 (GPU-1 item 8 after the freeze; item 7 one-process check): holdout_v4 for the frozen configs only ----------
+S4_QUERIES, S4_PAIRS = JOB / "s4_queries.json", JOB / "s4_pairs.json"  # v4 texts and CUDA pair keys for the host
+GPU1_V4 = ROOT / "eval" / "results" / "GPU1_v4.json"  # not GPU1.json: its hash is in the committed freeze
+V4_EXPECT = {"n": 204, "lang": {"en": 70, "zh": 134}, "doc": {"canopen": 107, "cross": 23, "mit": 23, "pji106": 21,
+             "pji57": 14, "pji78": 16}, "devsec": 117, "canopen_devsec": 23}  # Benchmark-5 Result: labels self-check
+
+
+def parse_config(name: str) -> tuple[tuple, tuple | None]:
+    """Config name -> (first-stage lanes, (reranker store, mode, N) or None)."""
+    fs = first_stage(lanes_all())
+    head, _, tail = name.rpartition("+")
+    if ":" in tail:
+        m, spec = tail.split(":")
+        mode, n = spec.rsplit("-", 1)
+        return fs[head], (m, mode, int(n))
+    return fs[name], None
+
+
+def frozen(path: Path | None = None) -> dict[str, dict]:
+    """Item 8: tier -> verdict / recommendation / base from the committed freeze file."""
+    if not freeze_committed(path):
+        raise SystemExit("holdout_v4 work needs eval/results/GPU1_freeze.json committed")
+    return json.loads((path or benchmark.GPU1_FREEZE).read_text("utf-8"))["tiers"]
+
+
+def frozen_names(tiers: dict) -> list[str]:
+    return sorted({x[r] for x in tiers.values() for r in ("verdict", "recommendation", "base") if x.get(r)})
+
+
+def v4_questions() -> list[dict]:
+    if not freeze_committed():
+        raise SystemExit("holdout_v4 is read only after eval/results/GPU1_freeze.json is committed")
+    return [q for q in benchmark.load_jsonl(benchmark.HOLDOUT_V4) if answerable(q)]
+
+
+def s4_need(tiers: dict, qs: list[dict]) -> dict[str, set]:
+    """Per reranker store, the pairs the frozen configs need on v4: each config's own first-stage top N. CUDA stores
+    get (question key, chunk key); the OpenVINO store gets (question, prefix text) for embed.run_rerank."""
+    chunks, sw = retrieve.load_chunks(), retrieve.DEFAULT
+    dk = lambda c: embed.key("document", retrieve.prefix_text(c, c["text"]))  # noqa: E731
+    objs, need = {}, {}
+    for name in frozen_names(tiers):
+        ls, rr = parse_config(name)
+        if rr is None:
+            continue
+        for x in ls:
+            objs.setdefault(x, lane_obj(x, chunks, sw))
+        fused = retrieve.Cached(retrieve.Fused(*(objs[x] for x in ls)))
+        got = need.setdefault(rr[0], set())
+        for q in qs:
+            try:
+                top = [c for _, c in fused.search(q["question"], rr[2])]
+            except KeyError:
+                raise SystemExit(f"{name}: a v4 question is not embedded in one of {ls[1:]} (run embed.py first)") from None
+            got |= ({(q["question"], retrieve.prefix_text(c, c["text"])) for c in top} if rr[0] == OV
+                    else {(embed.key("query", q["question"]), dk(c)) for c in top})
+    return need
+
+
+def s4_pairs() -> dict:
+    """Local, after the freeze and the local v4 embedding: the host files (v4 texts, CUDA pair keys, the T48 / T24
+    verdicts for the item-7 one-process check). Counts only."""
+    tiers, qs = frozen(), v4_questions()
+    need = s4_need(tiers, qs)
+    S4_QUERIES.write_text(json.dumps(sorted({q["question"] for q in qs}), ensure_ascii=False) + "\n", "utf-8")
+    out = {"pairs": {m: sorted(map(list, v)) for m, v in need.items() if m != OV},
+           "one_process": {t: tiers[t]["verdict"] for t in PAIR_TIERS if tiers.get(t, {}).get("verdict")}}
+    S4_PAIRS.write_text(json.dumps(out) + "\n", "utf-8")
+    print(f"s4 pairs: {len(qs)} questions;", {m: len(v) for m, v in need.items()}, "| one process:", out["one_process"])
+    return out
+
+
+def one_process(name: str, device: str, timing: list[tuple[str, list[str]]], s2r: dict, docs: list[str]) -> dict:
+    """Item 7: the config's models loaded together in one process; per question the dense query passes plus the rerank
+    of its top N (the Rerank item-0 sample, base top 50); peak memory reserved and the median seconds. bge-m3 dense
+    stands for the m3 model (dense, sparse and colbert are one forward pass)."""
+    import statistics
+    ls, rr = parse_config(name)
+    _free()
+    encs = [dense_model(m, device) for m in models_of(ls)]
+    sc = scorer(rr[0], device) if rr else None
+    q0, d0 = timing[0]
+    for e in encs:
+        e.encode_document(sorted(docs, key=len)[-EMB_BATCH:], batch_size=EMB_BATCH, normalize_embeddings=True)  # as S2
+    if sc:
+        sc([(q0, d) for d in d0[:RR_GPU_BATCH]])
+
+    def one(q, ds):
+        for e in encs:
+            e.encode_query([q], normalize_embeddings=True)
+        if sc:
+            sc([(q, d) for d in ds[:rr[2]]])
+    times = [_timed(lambda q=q, ds=ds: one(q, ds)) for q, ds in timing]
+    gb = _gb()
+    return {"config": name, "gb_reserved": gb, "gb_with_context": round(gb + CONTEXT_GB, 2) if gb is not None else None,
+            "median_s": round(statistics.median(times), 4), "n": len(times),
+            "sum_estimate": cuda_cost(ls, s2r["dense"], *((rr[0], rr[2]) if rr else (None, None)), rmeas=s2r["rerank"])}
+
+
+def s4(device: str, deadline: float | None, limit: int | None = None) -> dict:
+    """Session S4 on the host: the v4 pairs of each CUDA reranker into index/gpu-sealed/ (resumable), then the item-7
+    one-process check of the T48 / T24 verdicts. Counts only."""
+    qtext, docs = texts(QUERIES, S4_QUERIES)
+    plan = json.loads(S4_PAIRS.read_text("utf-8"))
+    s2r = json.loads((OUT / "s2.json").read_text("utf-8"))
+    chunks, end = retrieve.load_chunks(), deadline or float("inf")
+    res: dict = {"device": device, "start": time.time(), "models": {}, "one_process": {}}
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in [m for m in RR_ORDER if m in plan["pairs"]]:
+        pairs = plan["pairs"][name][:limit]
+        try:
+            st = s3_model(name, device, pairs, qtext, docs, s2r["rerank"].get(name) or {}, end, chunks, sealed=True)
+        except (Exception, SystemExit) as e:
+            st = {"pairs": len(pairs), "run": f"not run: error {type(e).__name__}: {e}"[:300]}
+        res["models"][name] = st
+        _free()
+        print(name, json.dumps(st), flush=True)
+        (OUT / "s4.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
+    tm = json.loads(TIMING.read_text("utf-8"))[:limit]
+    timing = [(qtext[k], [docs[x] for x in ds]) for k, ds in tm]
+    for tier, name in plan["one_process"].items():
+        try:
+            res["one_process"][tier] = one_process(name, device, timing, s2r, list(docs.values())) | {"limit": CUDA_TIERS[tier]}
+        except (Exception, SystemExit) as e:
+            res["one_process"][tier] = {"config": name, "error": f"{type(e).__name__}: {e}"[:300]}
+        _free()
+        print("one_process", tier, json.dumps(res["one_process"][tier]), flush=True)
+        (OUT / "s4.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
+    res["total_s"] = round(time.time() - res["start"], 1)
+    (OUT / "s4.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
+    print("S4 done", {m: x["run"] for m, x in res["models"].items()}, flush=True)
+    return res
+
+
+def s4_local(limit: int | None = None) -> None:
+    """Local: the OpenVINO gte-rr pairs of the frozen TIGPU / TCPU configs on v4 (not 22:00-23:00)."""
+    import datetime
+    pairs = sorted(s4_need(frozen(), v4_questions()).get(OV, set()))[:limit]
+    print(f"s4 local: {len(pairs)} OpenVINO pairs")
+    for s in range(0, len(pairs), 256):
+        if datetime.datetime.now().hour == 22:
+            print("s4 local: stopped at 22:00 (resumable: run --s4-local again after 23:00)")
+            return
+        embed.run_rerank("gte-rr", pairs[s:s + 256], retrieve.load_chunks())
+
+
+def v4_doc(q: dict) -> str:
+    """Benchmark-5 per-document label: cross for cross_product_disambiguation, else the evidence document."""
+    return "cross" if q["category"] == "cross_product_disambiguation" else q["relevant"][0]["doc_id"]
+
+
+def secs_of(files, only_answerable: bool = False) -> set:
+    return {(r["doc_id"], r["section_index"]) for f in files if f.exists() for q in benchmark.load_jsonl(f)
+            if answerable(q) or not only_answerable for r in q["relevant"]}
+
+
+def run_v4() -> dict:
+    """Item 8 blind check, scored once: every frozen config on holdout_v4; aggregates only (pooled, language, document
+    with CANopen apart, category; n < 8 hidden); finding = paired (selection - base) EH6 interval wholly below 0.
+    Benchmark-5: item 3 share and both scorings of the CANopen questions with a dev-used section."""
+    import numpy as np
+    import bv2
+    tiers, qs = frozen(), v4_questions()
+    chunks, sw = retrieve.load_chunks(), retrieve.DEFAULT
+    dkey = {c["chunk_id"]: embed.key("document", retrieve.prefix_text(c, c["text"])) for c in chunks}
+    dev_used = secs_of((benchmark.BENCH_V2, benchmark.BENCH_EN))
+    ho_used = secs_of((benchmark.HOLDOUT_V2, benchmark.HOLDOUT_V3), only_answerable=True)  # item 1: answerable only
+    sel_used = ho_used | secs_of((benchmark.BENCH_V2, benchmark.BENCH_EN), only_answerable=True)
+    doc = np.array([v4_doc(q) for q in qs])
+    lang = np.array([bv2._lang(q) for q in qs])
+    cat = np.array([q["category"] for q in qs])
+    uses = lambda q, used: any((r["doc_id"], r["section_index"]) in used for r in q["relevant"])  # noqa: E731
+    devsec = np.array([uses(q, dev_used) for q in qs])
+    got = {"n": len(qs), "lang": {k: int((lang == k).sum()) for k in sorted(set(lang))},
+           "doc": {k: int((doc == k).sum()) for k in sorted(set(doc))}, "devsec": int(devsec.sum()),
+           "canopen_devsec": int((devsec & (doc == "canopen")).sum())}
+    if got != V4_EXPECT:  # a labelling bug, found before any metric is computed
+        raise SystemExit(f"v4 labels do not match the Benchmark-5 Result: {got}")
+    fresh = [q | {"relevant": [r for r in q["relevant"] if (r["doc_id"], r["section_index"]) not in dev_used]}
+             if d == "canopen" and u else q for q, d, u in zip(qs, doc, devsec)]
+    if any(not q["relevant"] for q in fresh):
+        raise SystemExit("a CANopen v4 question has no fresh section")
+    stores = {}
+    objs = {}
+    vec, vfresh = {}, {}
+    for name in frozen_names(tiers):
+        ls, rr = parse_config(name)
+        for x in ls:
+            objs.setdefault(x, lane_obj(x, chunks, sw))
+        ix = retrieve.Cached(retrieve.Fused(*(objs[x] for x in ls)))
+        if rr:
+            if rr[0] not in stores:
+                stores[rr[0]] = embed.load_rr("gte-rr", chunks) if rr[0] == OV else load_sealed_scores(rr[0], chunks)
+            ix = retrieve.Reranked(ix, fast_scorer(stores[rr[0]], dkey), rr[1], rr[2])
+        rows, frows = [], []
+        for q, f in zip(qs, fresh):
+            try:
+                hits = ix.search(q["question"], 12)
+            except (retrieve.NotScored, KeyError):
+                raise SystemExit(f"{name}: a v4 pair or vector is missing (S4 / --s4-local / embed.py)") from None
+            rows.append(q_metrics(q, hits, []))
+            frows.append(q_metrics(f, hits, [])[1])
+        vec[name], vfresh[name] = np.array(rows).T, np.array(frows)
+    mean = lambda v: None if not np.isfinite(v).any() else round(float(np.nanmean(v)), 4)  # noqa: E731
+    keep = ("EH1", "EH6", "EH8", "EH10", "EH12", "EMRR", "Hit1", "C6")
+
+    def agg(name: str) -> dict:
+        v = vec[name]
+        m = lambda mask: {k: mean(v[METRICS.index(k)][mask]) for k in keep} | {"n": int(mask.sum())}  # noqa: E731
+        allq = np.ones(len(qs), bool)
+        return {"pooled": m(allq), "target_label": target_label(mean(v[1]), mean(v[METRICS.index("C6")])),
+                "by_language": seal_cats({k: m(lang == k) for k in sorted(set(lang))}),
+                "by_document": seal_cats({k: m(doc == k) for k in sorted(set(doc))} | {"not_canopen": m(doc != "canopen")}),
+                "by_category_EH6": seal_cats({c: {"n": int((cat == c).sum()), "EH6": mean(v[1][cat == c])} for c in sorted(set(cat))}),
+                "fresh_only_EH6": {"pooled": mean(vfresh[name]), "canopen": mean(vfresh[name][doc == "canopen"])}}
+    res = {"label": "holdout_v4 blind check, scored once after the freeze (aggregates only)", "n": got,
+           "item3_share": {"devsec_v2dev_endev": round(float(devsec.mean()), 3),
+                           "holdout_v2_v3": round(float(np.mean([uses(q, ho_used) for q in qs])), 3),
+                           "selection_set": round(float(np.mean([uses(q, sel_used) for q in qs])), 3)},
+           "configs": {n: agg(n) for n in vec}, "tiers": {}}
+    j = METRICS.index("EH6")
+    for t, x in tiers.items():
+        out = {"base": x["base"]}
+        for role in ("verdict", "recommendation"):
+            if x.get(role):
+                pi = paired(vec[x[role]][j], vec[x["base"]][j])
+                out[role] = {"config": x[role], "vs_base_EH6": pi, "finding": pi["interval"][1] < 0}
+        res["tiers"][t] = out
+    GPU1_V4.write_text(json.dumps(res, indent=1, sort_keys=True, ensure_ascii=False) + "\n", "utf-8")
+    print(f"v4: {GPU1_V4} ({len(vec)} configs)")
+    return res
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--anchor-ref", action="store_true")
@@ -1245,6 +1481,10 @@ def main() -> int:
     ap.add_argument("--pairs-extra", action="store_true", help="local, TMAX: pairs of lanes outside pairs.json")
     ap.add_argument("--ceiling-full", action="store_true", help="with --pairs-extra: the ceiling model scores the full list")
     ap.add_argument("--tigpu", action="store_true", help="local, after S2: TIGPU pairs scored with gte-rr OpenVINO")
+    ap.add_argument("--s4-pairs", action="store_true", help="local, after the freeze: the S4 host files (v4)")
+    ap.add_argument("--s4", action="store_true", help="host: v4 pairs into index/gpu-sealed/, item-7 one-process check")
+    ap.add_argument("--s4-local", action="store_true", help="local: v4 pairs of the TIGPU / TCPU configs (OpenVINO)")
+    ap.add_argument("--v4", action="store_true", help="local: the holdout_v4 blind check (scored once)")
     ap.add_argument("--freeze", action="store_true", help="local: write GPU1_freeze.json from eval/results/GPU1.json")
     ap.add_argument("--hours", type=float, default=S3_HOURS)
     ap.add_argument("--only", help="dry run: comma-separated models (S2)")
@@ -1267,6 +1507,15 @@ def main() -> int:
     if a.s3:
         import datetime
         s3(a.device, a.hours, datetime.datetime.fromisoformat(a.deadline).timestamp() if a.deadline else None, a.limit)
+    if a.s4_pairs:
+        s4_pairs()
+    if a.s4:
+        import datetime
+        s4(a.device, datetime.datetime.fromisoformat(a.deadline).timestamp() if a.deadline else None, a.limit)
+    if a.s4_local:
+        s4_local(a.limit)
+    if a.v4:
+        run_v4()
     if a.anchor_ref:
         anchor_ref()
     if a.anchors:
