@@ -248,6 +248,7 @@ GPU_MAXLEN, EMB_BATCH, RR_GPU_BATCH = 2048, 32, 16  # items 4 and 7
 QUERIES = JOB / "queries.json"  # question texts for the host: the selection-set files (holdout_v4 only after the freeze)
 TIMING = JOB / "timing.json"  # item 7: the Rerank item-0 sample, each question with the base first stage's top 50 (keys)
 PAIRS = JOB / "pairs.json"  # item 5: the S3 pair list (keys only)
+PAIRS_EXTRA = JOB / "pairs_extra.json"  # TMAX (operator 2026-10-27): pairs of lanes outside pairs.json, added to S3
 STORED_DENSE = ("granite", "qwen3", "bge-m3", "harrier", "emb-gemma", "arctic-l2", "e5-large-i")  # item 3, timed on CUDA
 RR_ORDER = ("gte-rr", "qwen3-rr-0.6b", "mxbai-rr-base", "bge-rr-m3", "qwen3-rr-4b", "mxbai-rr-large", "bge-rr-gemma",
             "qwen3-rr-8b")  # item 4 scoring order; the last is the quality ceiling (v2 dev + en dev, base, N = 20)
@@ -612,7 +613,7 @@ def s3(device: str, hours: float, deadline: float | None, limit: int | None = No
     (resumable by key); stops at `hours` of wall time counted from the first start (kept in out/s3.json across
     restarts) or the deadline; a model not finished, or one that raises, is `not run` and the next model runs."""
     qtext, docs = texts()
-    plan = json.loads(PAIRS.read_text("utf-8"))
+    plan, extra = json.loads(PAIRS.read_text("utf-8")), load_extra()
     s2r = json.loads((OUT / "s2.json").read_text("utf-8"))["rerank"]
     chunks = retrieve.load_chunks()
     prev = json.loads((OUT / "s3.json").read_text("utf-8")) if (OUT / "s3.json").exists() else {}
@@ -630,6 +631,20 @@ def s3(device: str, hours: float, deadline: float | None, limit: int | None = No
         _free()
         print(name, json.dumps(st), flush=True)
         (OUT / "s3.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
+    if extra["pairs"] or extra["ceiling_full"]:  # TMAX: own status, so an unfinished extra run never touches T48 / T24
+        res["models_extra"] = {}
+        for name in RR_ORDER:
+            if name == CEILING and not extra["ceiling_full"]:
+                continue
+            pairs = (plan["pairs"] + extra["pairs"] if name == CEILING else extra["pairs"])[:limit]
+            try:
+                st = s3_model(name, device, pairs, qtext, docs, s2r.get(name) or {}, end, chunks)
+            except (Exception, SystemExit) as e:
+                st = {"pairs": len(pairs), "run": f"not run: error {type(e).__name__}: {e}"[:300]}
+            res["models_extra"][name] = st
+            _free()
+            print(f"{name}.extra", json.dumps(st), flush=True)
+            (OUT / "s3.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
     res["total_s"] = round(time.time() - t0, 1)
     (OUT / "s3.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
     print("S3 done", {m: x["run"] for m, x in res["models"].items()}, flush=True)
@@ -637,7 +652,9 @@ def s3(device: str, hours: float, deadline: float | None, limit: int | None = No
 
 
 # --- local: S2 inputs, tier limits, the S3 pair list (GPU-1 items 2, 5) -------------------------------------------
-CUDA_TIERS = {"T48": {"gb": 16.0, "s": 1.0}, "T24": {"gb": 6.0, "s": 0.4}}  # item 2 (claude_2's limits)
+CUDA_TIERS = {"T48": {"gb": 16.0, "s": 1.0}, "T24": {"gb": 6.0, "s": 0.4},  # item 2 (claude_2's limits)
+              "TMAX": {"gb": float("inf"), "s": float("inf")}}  # operator 2026-10-27: no hardware limit, quality only
+PAIR_TIERS = ("T48", "T24")  # tiers that set the S3 pair list (pairs.json); TMAX lanes outside it come from PAIRS_EXTRA
 CONTEXT_GB = 0.5  # item 7: one CUDA context per config
 LOCAL_TIERS = ("TIGPU", "TCPU")  # item 2: Dense-2 live limits (retrieve.LIVE_GB, LIVE_S) on the stored lanes
 NO_TIER = ("qwen3-4b",)  # item 3: GGUF, CPU only, reported, eligible in no tier
@@ -703,7 +720,7 @@ def eligible_lanes(dense: dict, live: dict) -> list[str]:
     keep = set()
     for ls in first_stage(lanes_all()).values():
         c = cuda_cost(ls, dense)
-        if any(in_tier(t, c) for t in CUDA_TIERS) or local_ok(ls, live):
+        if any(in_tier(t, c) for t in PAIR_TIERS) or local_ok(ls, live):
             keep |= set(ls[1:])
     return sorted(keep)
 
@@ -972,6 +989,47 @@ def usable_models(status: dict[str, str]) -> list[str]:
     return [m for m in RR_ORDER if m != CEILING and status.get(m) == "run"]
 
 
+def usable_extra(status_x: dict[str, str], usable: list[str], ceiling_full: bool) -> list[str]:
+    """TMAX: models that also scored the extra pairs (S3 `models_extra`); the ceiling model only on the full list."""
+    return [m for m in RR_ORDER if status_x.get(m) == "run" and (m in usable or (m == CEILING and ceiling_full))]
+
+
+def rr_models(lanes: tuple, main: set, extra: set, usable: list[str], usable_x: list[str]) -> list[str]:
+    """Rerankers whose stores cover a first stage: lanes in pairs.json -> the S3 models (and the full-list ceiling
+    model); lanes needing pairs_extra.json -> only models whose extra run finished; other lanes -> none."""
+    ls = set(lanes) - {"bm25"}
+    if ls <= main:
+        return usable + [m for m in usable_x if m == CEILING]
+    return list(usable_x) if ls <= main | extra else []
+
+
+def load_extra() -> dict:
+    """TMAX: the extra S3 pairs (lanes outside pairs.json) and whether the ceiling model scored the full list."""
+    x = json.loads(PAIRS_EXTRA.read_text("utf-8")) if PAIRS_EXTRA.exists() else {}
+    return {"lanes": x.get("lanes", []), "pairs": x.get("pairs", []), "ceiling_full": bool(x.get("ceiling_full"))}
+
+
+def build_pairs_extra(ceiling_full: bool) -> dict:
+    """Local, TMAX: per selection-set answerable question, the own top 50 of each lane outside pairs.json that has
+    vectors (qwen3-8b-bf16), minus the pairs already in pairs.json. pairs.json (S3's list) is never rewritten."""
+    chunks, sw = retrieve.load_chunks(), retrieve.DEFAULT
+    plan = json.loads(PAIRS.read_text("utf-8"))
+    lanes = [m for m in embed.GPU_DENSE if m not in plan["lanes"] and (gpu_dir(m) / "vectors.jsonl").exists()]
+    have = {tuple(p) for p in plan["pairs"]}
+    dk = lambda c: embed.key("document", retrieve.prefix_text(c, c["text"]))  # noqa: E731
+    objs = [lane_obj(m, chunks, sw) for m in lanes]
+    new = set()
+    for qs in selection_sets().values():
+        for q in filter(answerable, qs):
+            qk = embed.key("query", q["question"])
+            for o in objs:
+                new |= {(qk, dk(c)) for _, c in o.search(q["question"], retrieve.RRF_DEPTH)} - have
+    out = {"lanes": lanes, "pairs": sorted(new), "ceiling_full": ceiling_full}
+    PAIRS_EXTRA.write_text(json.dumps(out) + "\n", "utf-8")
+    print(f"pairs extra: {len(new)} pairs, lanes {', '.join(lanes)}, ceiling full list {ceiling_full}")
+    return out
+
+
 def licence_of(m: str) -> str | None:
     m = "gte-rr" if m == OV else m
     c = embed.CAUSAL.get(m) or embed.RERANK.get(m) or embed.GPU_DENSE.get(m)
@@ -1003,18 +1061,23 @@ def run_gpu1() -> dict:
     if "need_gb" in (rr_meta.get("live") or {}):
         local_rr["combined_gb"].setdefault(retrieve._cname(("bm25", "granite")), rr_meta["live"]["need_gb"])  # Rerank item 0
     status = {m: (s3r["models"].get(m) or {}).get("run", "not run") for m in RR_ORDER}
+    extra = load_extra()
     usable = usable_models(status)
+    status_x = {m: (s3r.get("models_extra", {}).get(m) or {}).get("run", "not run") for m in RR_ORDER}
+    usable_x = usable_extra(status_x, usable, extra["ceiling_full"]) if extra["pairs"] or extra["ceiling_full"] else []
     res: dict = {"label": "selection set = seen data, not a blind test", "target": {"EvidenceHit@6": TARGET_HIT,
                  "minimum": TARGET_MIN, "Contamination@6": TARGET_CONT}, "sets": {s: int((sname == s).sum()) for s in sets},
                  "english_n": int(en_mask.sum()), "rerank_status": status,
-                 "excluded_models": {m: status[m] for m in RR_ORDER if m not in usable and m != CEILING}}
-    stores = {m: load_gpu_scores(m, chunks) for m in usable} | {OV: embed.load_rr("gte-rr", chunks)}
+                 "excluded_models": {m: status[m] for m in RR_ORDER if m not in usable and m != CEILING},
+                 "rerank_status_extra": status_x, "usable_extra": usable_x}
+    stores = {m: load_gpu_scores(m, chunks) for m in {*usable, *usable_x}} | {OV: embed.load_rr("gte-rr", chunks)}
     res["truncation"] = {"rerank_pairs": {m: sum(t for _, t in st.values()) for m, st in stores.items()},
                          "dense": {m: json.loads((gpu_dir(m) / "meta.json").read_text("utf-8")).get("truncated")
                                    for m in embed.GPU_DENSE if (gpu_dir(m) / "meta.json").exists()},
                          "dense_max_length": {m: dense_maxlen(m) for m in (*STORED_DENSE, *embed.GPU_DENSE)}}
-    paired_lanes = set(json.loads(PAIRS.read_text("utf-8"))["lanes"]) - {"bm25"}
-    res["outside_pair_list"] = sorted(set(lanes_all()) - paired_lanes)  # first stages with these lanes: no CUDA rerank
+    main_lanes = set(json.loads(PAIRS.read_text("utf-8"))["lanes"]) - {"bm25"}
+    extra_lanes = set(extra["lanes"]) if usable_x else set()
+    res["outside_pair_list"] = sorted(set(lanes_all()) - main_lanes - extra_lanes)  # first stages with these lanes: no CUDA rerank
     have = [m for m in lanes_all() if m in embed.GPU_DENSE and (gpu_dir(m) / "vectors.jsonl").exists()
             or m not in embed.GPU_DENSE]
     fsc = first_stage(tuple(have))
@@ -1024,8 +1087,8 @@ def run_gpu1() -> dict:
         fused = retrieve.Cached(retrieve.Fused(*(objs[x] for x in ls)))
         r50 = [benchmark.evidence_rank([c for _, c in fused.search(q["question"], retrieve.RRF_DEPTH)], q["relevant"]) is not None
                for _, q in qs]
-        inside = set(ls[1:]) <= paired_lanes  # item 5: the S3 pair list covers only these first stages
-        variants = [None] + ([(m, mode, n) for m in usable for mode in retrieve.RR_MODES for n in retrieve.RERANK_N] if inside else [])
+        rms = rr_models(ls, main_lanes, extra_lanes, usable, usable_x)  # item 5: stores cover only these first stages
+        variants = [None] + [(m, mode, n) for m in rms for mode in retrieve.RR_MODES for n in retrieve.RERANK_N]
         variants += [(OV, mode, n) for mode in retrieve.RR_MODES for n in TIGPU_N] if local_ok(ls, live) else []
         for rr in variants:
             name = fname if rr is None else f"{fname}+{rr[0]}:{rr[1]}-{rr[2]}"
@@ -1116,9 +1179,9 @@ def run_gpu1() -> dict:
                               "vs_T48_base_EH6": paired(v8[1], b[1]), "n": int(mask.sum())}
         except (retrieve.NotScored, KeyError):
             res["ceiling"] = "pairs missing"
-    met = [t for t, x in res["tiers"].items() if x.get("verdict_target_label") == "met"]
+    met = [t for t, x in res["tiers"].items() if t != "TMAX" and x.get("verdict_target_label") == "met"]
     if not met:
-        best = max((x["table"][x["verdict"]]["pooled"]["EH6"] for x in res["tiers"].values() if x.get("verdict")), default=None)
+        best = max((x["table"][x["verdict"]]["pooled"]["EH6"] for t, x in res["tiers"].items() if t != "TMAX" and x.get("verdict")), default=None)
         res["gap"] = {"best_verdict_EH6": best, "to_target": round(TARGET_HIT - best, 4) if best is not None else None}
         v = res["tiers"].get("T48", {})
         if v.get("verdict"):  # the dev categories that carry the gap: misses per category on v2 dev + en dev
@@ -1179,6 +1242,8 @@ def main() -> int:
     ap.add_argument("--s2", action="store_true", help="host: new-lane vectors, item-7 measurements, smoke checks")
     ap.add_argument("--pairs", action="store_true", help="local, after S2: the S3 pair list and hour estimate")
     ap.add_argument("--s3", action="store_true", help="host: reranker scoring of the pair list")
+    ap.add_argument("--pairs-extra", action="store_true", help="local, TMAX: pairs of lanes outside pairs.json")
+    ap.add_argument("--ceiling-full", action="store_true", help="with --pairs-extra: the ceiling model scores the full list")
     ap.add_argument("--tigpu", action="store_true", help="local, after S2: TIGPU pairs scored with gte-rr OpenVINO")
     ap.add_argument("--freeze", action="store_true", help="local: write GPU1_freeze.json from eval/results/GPU1.json")
     ap.add_argument("--hours", type=float, default=S3_HOURS)
@@ -1197,6 +1262,8 @@ def main() -> int:
         write_freeze(json.loads(GPU1_RESULTS.read_text("utf-8")))
     if a.pairs:
         build_pairs(a.limit)
+    if a.pairs_extra:
+        build_pairs_extra(a.ceiling_full)
     if a.s3:
         import datetime
         s3(a.device, a.hours, datetime.datetime.fromisoformat(a.deadline).timestamp() if a.deadline else None, a.limit)

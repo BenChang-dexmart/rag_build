@@ -118,7 +118,9 @@ def test_s3_skips_a_suspect_model_and_marks_unfinished(tmp_path, monkeypatch):
     monkeypatch.setattr(gpu, "RR_ORDER", ("gte-rr", "bge-rr-m3"))
     (tmp_path / "q.json").write_text(json.dumps(["q1"]))
     keys = [[embed.key("query", "q1"), embed.key("document", d)] for d in docs]
-    (tmp_path / "p.json").write_text(json.dumps({"pairs": keys, "ceiling": keys[:1]}))
+    monkeypatch.setattr(gpu, "PAIRS_EXTRA", tmp_path / "px.json")
+    (tmp_path / "p.json").write_text(json.dumps({"pairs": keys[:2], "ceiling": keys[:1]}))
+    (tmp_path / "px.json").write_text(json.dumps({"lanes": ["x"], "pairs": keys[2:]}))  # TMAX extra pairs join the list
     (tmp_path / "out").mkdir()
     (tmp_path / "out" / "s2.json").write_text(json.dumps({"rerank": {
         "gte-rr": {"smoke": {"ok": True}, "s_per_pair": 0.001},
@@ -127,12 +129,17 @@ def test_s3_skips_a_suspect_model_and_marks_unfinished(tmp_path, monkeypatch):
     monkeypatch.setattr(gpu, "scorer", lambda name, device: lambda pairs: [
         (1.0 if i % 2 == 0 else 0.0, False) for i in range(len(pairs))] if len(pairs) == 16 else good(pairs))
     res = gpu.s3("cpu", 1.0, None)
-    assert res["models"]["gte-rr"]["run"] == "run" and res["models"]["gte-rr"]["scored"] == 3
+    assert res["models"]["gte-rr"]["run"] == "run" and res["models"]["gte-rr"]["scored"] == 2
     assert res["models"]["bge-rr-m3"]["run"].startswith("not run: pipeline suspect")
     assert not (embed.RR_OUT / "x").exists()
     assert len(gpu.load_gpu_scores("gte-rr", chunks)) == 3
+    assert res["models_extra"]["gte-rr"]["run"] == "run" and res["models_extra"]["gte-rr"]["pairs"] == 1
+    assert res["models"]["gte-rr"]["pairs"] == 2  # pairs.json status apart from the extra pairs
     res = gpu.s3("cpu", 1.0, 0.0)  # deadline passed: a complete store stays `run`
     assert res["models"]["gte-rr"]["run"] == "run"
+    (tmp_path / "px.json").write_text(json.dumps({"lanes": ["x"], "pairs": [[embed.key("query", "q1"), "new"]]}))
+    res = gpu.s3("cpu", 1.0, 0.0)  # an unfinished extra run leaves the pairs.json status alone
+    assert res["models"]["gte-rr"]["run"] == "run" and res["models_extra"]["gte-rr"]["run"].startswith("not run")
 
 
 def _vec(eh6, c6=None, n=40):
@@ -201,6 +208,24 @@ def test_usable_models_exclude_partly_scored_and_ceiling():
     st = {m: "run" for m in gpu.RR_ORDER} | {"mxbai-rr-large": "not run: stopped at 10/20 (budget)"}
     u = gpu.usable_models(st)
     assert "mxbai-rr-large" not in u and gpu.CEILING not in u and "gte-rr" in u
+    sx = {"gte-rr": "run", "bge-rr-m3": "not run: stopped at 5/9 (budget)", gpu.CEILING: "run"}
+    ux = gpu.usable_extra(sx, u, ceiling_full=False)
+    assert ux == ["gte-rr"] and gpu.usable_extra(sx, u, ceiling_full=True) == ["gte-rr", gpu.CEILING]
+    main, extra = {"granite", "qwen3"}, {"qwen3-8b-bf16"}
+    ux = gpu.usable_extra(sx, u, ceiling_full=True)
+    assert gpu.rr_models(("bm25", "granite"), main, extra, u, ux) == u + [gpu.CEILING]  # T48 / T24 keep every S3 model
+    assert gpu.rr_models(("bm25", "granite", "qwen3-8b-bf16"), main, extra, u, ux) == ux
+    assert gpu.rr_models(("bm25", "qwen3-8b-bf16"), main, set(), u, ux) == []  # extra run missing: no rerank, no stop
+
+
+def test_tmax_has_no_limit_and_does_not_set_the_pair_list(monkeypatch):
+    dense = {"granite": {"gb": 1.0, "query_median_s": 0.01}, "qwen3-8b-bf16": {"gb": 21.6, "query_median_s": 0.04}}
+    rmeas = {gpu.CEILING: {"gb": 24.1, "median_s": {"50": 3.6}}}
+    gb, s, why = gpu.tier_cost("TMAX", ("bm25", "qwen3-8b-bf16"), (gpu.CEILING, "rr", 50), dense, rmeas, {}, {})
+    assert why is None and gb == 46.2 and s == 3.64
+    assert gpu.tier_cost("T48", ("bm25", "qwen3-8b-bf16"), None, dense, rmeas, {}, {})[2].startswith("22.1 GB")
+    monkeypatch.setattr(gpu, "lanes_all", lambda: ("granite", "qwen3-8b-bf16"))
+    assert gpu.eligible_lanes(dense, {}) == ["granite"]  # pairs.json stays S3's list; TMAX lanes go to PAIRS_EXTRA
 
 
 def test_fast_scorer_matches_stored_scorer_and_refuses_missing():
@@ -277,7 +302,8 @@ def test_s3_model_error_is_reported_and_next_model_runs(tmp_path, monkeypatch):
     chunks = retrieve.load_chunks()[:2]
     docs = [retrieve.prefix_text(c, c["text"]) for c in chunks]
     for k, v in (("GPU_OUT", tmp_path / "gpu"), ("OUT", tmp_path / "out"), ("QUERIES", tmp_path / "q.json"),
-                 ("PAIRS", tmp_path / "p.json"), ("RR_ORDER", ("gte-rr", "bge-rr-m3"))):
+                 ("PAIRS", tmp_path / "p.json"), ("PAIRS_EXTRA", tmp_path / "px.json"),
+                 ("RR_ORDER", ("gte-rr", "bge-rr-m3"))):
         monkeypatch.setattr(gpu, k, v)
     monkeypatch.setattr(gpu.retrieve, "load_chunks", lambda: chunks)
     (tmp_path / "q.json").write_text(json.dumps(["q1"]))

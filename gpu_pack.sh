@@ -14,7 +14,8 @@ case "$S" in
   s2) for f in gpu_job/queries.json gpu_job/timing.json; do [ -f "$f" ] || { echo "run: python gpu.py --s2-inputs"; exit 1; }; done
       EXTRA=(gpu_s2.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/timing.json) ;;
   s3) for f in gpu_job/queries.json gpu_job/pairs.json gpu_job/out/s2.json; do [ -f "$f" ] || { echo "missing $f (S2 result, then python gpu.py --pairs)"; exit 1; }; done
-      EXTRA=(gpu_s3.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/pairs.json gpu_job/out/s2.json) ;;
+      EXTRA=(gpu_s3.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/pairs.json gpu_job/out/s2.json)
+      [ -f gpu_job/pairs_extra.json ] && EXTRA+=(gpu_job/pairs_extra.json) ;;
   *) echo "usage: $0 [s1|s2|s3]"; exit 1 ;;
 esac
 OUTF=gpu_job/${S}_job.tgz
