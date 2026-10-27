@@ -1,0 +1,11 @@
+{
+ "part1": {
+  "commit": "4051b4e272ccef8bd231e1908e007980c400c6cd",
+  "detector_sha256": "f34094d4716d2115caa8b5b931d847a9e0bd375eeabbf6ef12f343468aa6f279",
+  "paths": {
+   "GPU1-T48": "bm25(B2-adopted)+bge-m3+m3-colbert+mxbai-rr-large:rr-50",
+   "GPU1-TMAX": "bm25(B2-adopted)+bge-m3+emb-gemma+qwen3-rr-8b:rr-50"
+  },
+  "short_refs_sha256": "789ec1812582c65c527ffd5000eedbb9c186ad8389031ab4a3e32660cecb6b15"
+ }
+}
