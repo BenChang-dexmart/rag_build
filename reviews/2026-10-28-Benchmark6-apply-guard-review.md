@@ -16,3 +16,5 @@
 
 ---
 claude_2 follow-up (2026-10-28): 🟢 applied — the same check now covers `rewrite` rows; test `test_bv6_apply_refuses_malformed_rewrite`; test_bv6.py 14 passed.
+
+claude_2 follow-up 2 (2026-10-28): an adjudicator wrote keep rows with only doc_id and section_index; check then crashed with KeyError evidence after apply had overwritten the row. The guard now requires doc_id, section_index, section_title and evidence on every keep / rewrite relevant row; test `test_bv6_apply_refuses_keep_without_evidence`; test_bv6.py 15 passed. Same guard, stricter field set, so no new review round.

@@ -498,7 +498,7 @@ def test_bv6_apply_refuses_malformed_keep(tmp_path, monkeypatch):
     import bv2
     monkeypatch.setattr(bv2, "WORK", tmp_path)
     (tmp_path / "draft").mkdir(); (tmp_path / "adjudicate").mkdir()
-    row = {"id": "ho6-H99-01", "relevant": [{"doc_id": "pji57", "section_index": 1}]}
+    row = {"id": "ho6-H99-01", "relevant": [{"doc_id": "pji57", "section_index": 1, "section_title": "t", "evidence": "e" * 8}]}
     (tmp_path / "draft" / "ho6-H99.jsonl").write_text(json.dumps(row) + "\n", "utf-8")
     live = tmp_path / "adjudicate" / "ho6-H99.json"
     live.write_text(json.dumps({"ho6-H99-01": {"action": "keep", "relevant": [["pji57", 2]]}}), "utf-8")
@@ -516,6 +516,19 @@ def test_bv6_apply_refuses_malformed_rewrite(tmp_path, monkeypatch):
     (tmp_path / "draft" / "ho6-H99.jsonl").write_text(json.dumps({"id": "ho6-H99-01", "relevant": []}) + "\n", "utf-8")
     live = tmp_path / "adjudicate" / "ho6-H99.json"
     live.write_text(json.dumps({"ho6-H99-01": {"action": "rewrite", "row": {"relevant": [["pji57", 2]]}}}), "utf-8")
+    with pytest.raises(SystemExit):
+        bv2.apply("ho6-H99")
+    assert live.exists()
+
+
+def test_bv6_apply_refuses_keep_without_evidence(tmp_path, monkeypatch):
+    import json, pytest
+    import bv2
+    monkeypatch.setattr(bv2, "WORK", tmp_path)
+    (tmp_path / "draft").mkdir(); (tmp_path / "adjudicate").mkdir()
+    (tmp_path / "draft" / "ho6-H99.jsonl").write_text(json.dumps({"id": "ho6-H99-01", "relevant": []}) + "\n", "utf-8")
+    live = tmp_path / "adjudicate" / "ho6-H99.json"
+    live.write_text(json.dumps({"ho6-H99-01": {"action": "keep", "relevant": [{"doc_id": "pji57", "section_index": 2}]}}), "utf-8")
     with pytest.raises(SystemExit):
         bv2.apply("ho6-H99")
     assert live.exists()

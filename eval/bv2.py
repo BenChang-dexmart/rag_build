@@ -736,12 +736,12 @@ def apply(name: str, kind: str = "adjudicate") -> None:
         return
     dec = json.loads(live.read_text("utf-8"))
     def _rows_ok(rel):
-        return isinstance(rel, list) and all(isinstance(r, dict) and "doc_id" in r and "section_index" in r for r in rel)
+        return isinstance(rel, list) and all(isinstance(r, dict) and {"doc_id", "section_index", "section_title", "evidence"} <= r.keys() for r in rel)
     bad = [i for i, d in dec.items()
            if (d.get("action") == "keep" and not _rows_ok(d.get("relevant")))
            or (d.get("action") == "rewrite" and not (isinstance(d.get("row"), dict) and _rows_ok(d["row"].get("relevant"))))]
     if bad:  # refuse before anything is written, so a malformed decision never overwrites a draft row
-        raise SystemExit(f"{name}: keep / rewrite need relevant as a list of row objects with doc_id and section_index: "
+        raise SystemExit(f"{name}: keep / rewrite need relevant as a list of row objects with doc_id, section_index, section_title and evidence: "
                          f"{' '.join(bad)}")
     n = len(list((WORK / kind).glob(f"{name}.applied*.json")))
     live.rename(WORK / kind / f"{name}.applied{n + 1}.json")  # applied once: a stale decision never hits a rewritten row
