@@ -77,6 +77,11 @@
 
 **2026-10-27 19:05 狀態**：Filter-2 規格經操作員核准，已寫進 MILESTONES（c9ebffc）。兩個子代理在本機並行（都不載模型、不 commit）：(A) 開發：`short_refs.json`、偵測器 `short_ref`、`retrieve.PATHS`、`gpu.py` 參數化、`test_filter2.py`、`retrieve.py --filter2-routes`（只算第一階段路由，不讀重排分數）、`gpu.py --f2-freeze1`（寫好不執行）；(B) 封存題工具：`eval/bv2.py --stage bv6`、`test_bv6.py`、`/home/ben/dexmart-rag-sealed/bv6/gen6.py`。順序：A 完成 → reviewer → claude_2 commit → 跑 `--f2-freeze1` 並 commit（凍結第一段）→ 之後才看重排分數、做 S5a pair 清單與打包 → 開機 S5a。B 完成 → 審核 → `bv2.py --stage bv6 plan holdout` → 出題流程（Benchmark-5 做法，可中斷續跑）。若中斷：看 `git status`，未 commit 的改動是子代理的成果，先跑 `test_filter2.py test_bv6.py` 再交 reviewer。
 
+**2026-10-27 19:30 狀態（操作員「做一個段落」，在這裡停）**：Filter-2 開發子代理正在修程式審核第一輪的 3 項（未 commit；`git status` 裡的 retrieve.py、gpu.py、eval/benchmark.py、short_refs.json、test_filter2.py、Filter2_routes.json 都是它的成果）。Benchmark-6：29 批寫完（187 題）；H02–H29 盲驗完成，比對第一輪 109 題一致、61 題有爭議；H01 已修好、重新 strip，盲驗未開。續跑：
+   - 開發：子代理完成後跑 `PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_filter2.py test_bv6.py`，交 reviewer 第二輪，通過才 commit，再跑 `gpu.py --f2-freeze1` 並 commit 凍結檔。item 10（alias 建索引檢查）還沒寫。
+   - 封存題：H01 盲驗（brief `/home/ben/dexmart-rag-sealed/bv6/briefs/verifier-H01.txt`）後 compare；有爭議的批開 adjudicator（H02–H20 的 brief `briefs/adjud-HNN_1.txt` 已產生；H21、H22、H23、H29、H01 用 `gen6.py adjud ho6-HNN 1` 產生）；之後 re-verify、samefact、audit、merge 成 `eval/holdout_v5.jsonl`＋`v5_expect.json` 並 commit。進度記在 `reviews/2026-10-27-Benchmark6-agent-log.md`。
+   - 子代理同時最多 20 個。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
