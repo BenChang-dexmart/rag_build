@@ -782,6 +782,14 @@ Operator list for acceptance: the 1 % / 95 % numbers are the operator's; claude_
 
 Out of scope: LLM answer generation and factual-error checking (next stage), ESCALATE and the errata registry, products without documents, changing `retrieve.DEFAULT` or adopting a Gate on a live path, per-product thresholds, reverse-order references ("model 57"), training or fine-tuning, chunking or query rewriting, sending data to any external API.
 
+Result (in progress, 2026-10-28; record, claude_2):
+- Detector, paths, S5a / S5b tooling, Gate refit, `--filter2`, `--filter2-v5`: code review rounds 1–4 「可以合併」 (`reviews/2026-10-27-Filter2-code-review.md`), S5b review `reviews/2026-10-28-Filter2-S5b-code-review.md`; commits 4051b4e, 7533caa. Slow byte-identity tests (B1, Gate, GPU1 hash = GPU-1 freeze, GPU1_v4) pass.
+- Comma rule (2(b) amended 2026-10-28, operator delegated): dev routes 25 → 26, abandoned 0, harmful / off-label / partial / rerouted 0, label gaps en-030, en-069 (`eval/results/Filter2_routes.json`).
+- Freeze part 1 committed (394b919).
+- Benchmark-6: `eval/holdout_v5.jsonl` 168 questions (planned 187 of 200 asked), committed dd66e5f; agent log `reviews/2026-10-27-Benchmark6-agent-log.md`. Shortfalls: compare 9 / 17, none 8 / 17, unsupported 14 / 15. Some `relevant` lists omit a second answering section because the 4-per-section cap counts every listed section (scoring pessimistic for those ids; paired comparisons unaffected).
+- S5a packed (`gpu_job/s5a_job.tgz`): 379 dev questions; mxbai-rr-large 825 pairs, qwen3-rr-8b 719 pairs to score. Not yet run.
+- For the operator at acceptance: (1) 2(b) comma rule chosen by claude_2; (2) the code's "abandoned" definition is narrower than 2(b)'s literal text (counts only, routing unchanged); (3) (b) judged on "every named product has evidence in the top 6", proportion reported only; (4) (a) with n = 0 counts as not met; (5) V5_EXPECT cells drop the writer's `doc` dimension; (6) route counts in Filter2.json are top-level, per-path fused changes in Filter2_routes.json; (7) bv6 sample / sheet not produced (spec item 5 operator sheet); (8) holdout_v5 cell shortfalls above.
+
 ## BM25-1（基本關鍵字，舊 B0）— Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
 Spec: PROJECT_CONTEXT §十 (plain BM25 → baseline), §十二 (metrics), §十三 (B0 row of the ablation table). Operator decisions 2026-10-20: reBot stays in the searched corpus (no filtering in B0, so contamination is measurable); BM25 parameters fixed at k1 = 1.2, b = 0.75, not tuned on the benchmark; the B0 run is a step of `pipeline.py update` (reports scores, never fails the run on a low score).

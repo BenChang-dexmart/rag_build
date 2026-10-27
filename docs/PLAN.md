@@ -99,6 +99,8 @@
    - **明天到公司**：照 `docs/GPU-RUNBOOK.md` S5a 段第 1–8 步（開機前先看上面數字；第 5 步日期改成當天，`gpu_s5a.sh <當天>T21:30+08:00`）。回來後 `gpu.py --s5a-merge` → `RAG_SLOW=1` `test_filter2.py` → `retrieve.py --filter2` → commit → `gpu.py --f2-freeze2` → commit。dev 沒達標的路徑不打封存題。
    - Benchmark-6：裁決與重複事實檢查完成，29 批檢查 0 問題；正在逐題檢查 CLARIFY／ABSTAIN（H07、H08、H28、H29），之後最後一次 overlap、merge 成 `eval/holdout_v5.jsonl`＋`V5_EXPECT`。
 
+**2026-10-28 03:10 狀態（筆電能做的都做完了）**：holdout_v5 168 題已 commit（dd66e5f）；S5b 程式審核通過、commit（7533caa）；慢測試 51 passed。MILESTONES Filter-2 加了 Result 段（進行中紀錄＋驗收清單）。下一步只剩開機：照 runbook S5a 段跑，回來 `--s5a-merge` → `RAG_SLOW=1 test_filter2.py` → `retrieve.py --filter2` → commit → `--f2-freeze2` → commit；dev 達標的路徑才做 S5b（runbook S5b 段：`embed.py --v5` 每個 lane、`--s5b-pairs`、打包、開機、`--s5b-merge`、`retrieve.py --filter2-v5`）→ rag-reviewer → 操作員驗收。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
