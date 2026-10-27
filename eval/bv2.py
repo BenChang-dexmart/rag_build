@@ -15,6 +15,10 @@ every command is ids and counts only.
 
 Benchmark-5: `--stage bv5` (work dir bv5/) writes the English dev slice (plan dev, merge dev) and then holdout_v4
 (plan holdout, merge holdout); `overlap` / `drop_overlap` take the set, `brief B` prints the batch's phrasing rule.
+
+Benchmark-6: `--stage bv6` (work dir bv6/) writes holdout_v5 (plan holdout, merge holdout): batches by `ref` (short / none /
+compare / alias / probe, MILESTONES Filter-2 item 5), a per-batch section slot budget that keeps every PJI section at most
+BV6_PJI_CAP short / none / compare questions (alias is general half), the extra `check` rules and merge's count table v5_expect.json.
 """
 from __future__ import annotations
 
@@ -76,6 +80,22 @@ BV5_MIX = {"canopen": CANOPEN_Q, "mit": BV4_MIT_Q, "product": BV4_PRODUCT_Q}  # 
 BV5_EN_SHARE = 0.35
 BV5_MAX_BATCH = 17  # as a CANopen batch of Benchmark-4
 BV5_DOC_FORM_SHARE = 0.10  # item 1: technical_identifier questions in another notation, share of the holdout
+# Benchmark-6 (bv6 mode, Filter-2 item 5): holdout_v5, written for product identification (ids ho6-)
+HOLDOUT_V5 = getattr(benchmark, "HOLDOUT_V5", ROOT / "eval" / "holdout_v5.jsonl")
+BV6_REFS = ("short", "alias", "compare", "none", "probe")
+BV6_SHORT, BV6_NONE, BV6_COMPARE = {"zh": 35, "en": 20}, {"zh": 15, "en": 10}, {"zh": 13, "en": 7}  # per language
+BV6_ALIAS_PER_DOC = 8  # ref:alias questions per PJI document
+BV6_CANOPEN, BV6_MIT, BV6_CROSS, BV6_UNSUPPORTED, BV6_PROBE = 45, 10, 6, 15, 12  # probes are carved out of CANopen + MIT
+BV6_LANG = {"zh": 2, "en": 1}  # general half, zh : en about 2 : 1
+BV6_PJI_CAP = 4  # operator 2026-10-27: at most 4 v5 questions per PJI section (short + none + compare; ref:alias is general half, no slot)
+BV6_MIN_SECTION = 100  # characters; a shorter PJI section (title line, one cell) cannot hold a question and gets no slot
+BV6_SHORT_MIX = {"exact_spec": 3, "natural_language_paraphrase": 3, "technical_identifier": 2, "protocol_howto": 2}
+BV6_PROBE_MIX = {"technical_identifier": 5, "protocol_howto": 3, "natural_language_paraphrase": 2}
+BV6_NUM = {"pji57": "57", "pji78": "78", "pji106": "106"}  # the bare numbers the Filter-2 detector reads
+BV6_PHRASING = {"en": "Write every question in English, as an English-speaking customer or integrator would ask it: not a "
+                      "translation of a Chinese question and no sentence copied from the document. Add notes token lang:en.",
+                "zh": "Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; never copy a "
+                      "document sentence. Add notes token lang:zh."}
 PHRASING = {"en": "Write every question in English, as an English-speaking customer or integrator would ask it: not a "
                   "translation of a Chinese question, no sentence copied from the document, and vary how model names are "
                   "written (PJI57, PJI-57, the 57 drive, the drive name). Add notes token lang:en.",
@@ -85,14 +105,14 @@ PHRASING = {"en": "Write every question in English, as an English-speaking custo
 
 
 def configure(stage: str) -> None:
-    """--stage bv4 / bv5: work dir, id prefix and reference set (MILESTONES Benchmark-4 item 3, Benchmark-5 item 4)."""
+    """--stage bv4 / bv5 / bv6: work dir, id prefix and reference set (MILESTONES Benchmark-4 item 3, Benchmark-5 item 4)."""
     global STAGE, WORK
-    if stage not in ("bv2", "bv4", "bv5"):
+    if stage not in ("bv2", "bv4", "bv5", "bv6"):
         raise SystemExit(f"unknown stage {stage}")
     STAGE = stage
     if stage != "bv2":
         WORK = WORK.parent / stage
-        PREFIX["holdout"] = "ho4" if stage == "bv4" else "ho5"
+        PREFIX["holdout"] = {"bv4": "ho4", "bv5": "ho5", "bv6": "ho6"}[stage]
     if stage == "bv5":
         PREFIX["dev"] = "en"
 
@@ -113,7 +133,7 @@ def _dump_sections(path: Path, secs: dict, keys) -> None:
 
 def _v1():
     """Reference questions a new question must not repeat: v1 for BV2, v2 dev for Benchmark-4 and -5."""
-    if STAGE in ("bv4", "bv5"):
+    if STAGE in ("bv4", "bv5", "bv6"):
         return benchmark.load_jsonl(benchmark.BENCH_V2)
     return benchmark.load_jsonl(benchmark.BENCH) + benchmark.load_jsonl(retrieve.HOLDOUT)
 
@@ -249,7 +269,170 @@ def plan_bv5(which: str = "") -> None:
           f"CANopen sections in the pool {len(pool)}; work dir {WORK}")
 
 
+def _ref_note(q: dict) -> str:
+    """The `ref:` note token of a Benchmark-6 question ('' when there is none)."""
+    return next((n[4:] for n in q["notes"].split() if n.startswith("ref:")), "")
+
+
+def _slot_key(doc: str, idx: int) -> str:
+    return f"{doc}:{idx}"
+
+
+def _deal_slots(usable: dict, pji: list[dict]) -> list[dict]:
+    """Benchmark-6 item 5, the PJI cap by construction: every usable section has BV6_PJI_CAP slots, dealt to the batches that
+    need its document (a weighted round robin, one slot at a time, sections largest first, so a batch gets many different
+    sections). A batch never writes more questions in a section than it has slots; slots of all batches add up to at most the
+    cap. Each entry of `pji` is {ref, doc, n}; short needs a slot in its document, none one in each document, compare
+    one in two documents. Pass 1 deals for the asked n, then none / compare are cut to what fitted so pass 2 hands the freed
+    slots to short. Fills `slots` {"doc:idx": k} and `n` (cut to what fits) in each entry."""
+    def want(b, d):
+        if b["ref"] == "short":
+            return b["n"] if b["doc"] == d else 0
+        return b["n"] if b["ref"] == "none" else -(-2 * b["n"] // 3)
+
+    def fits(b):
+        per = {d: sum(v for k, v in b["slots"].items() if k.startswith(d + ":")) for d in PJI}
+        if b["ref"] == "short":
+            return min(b["n"], per[b["doc"]])
+        if b["ref"] == "none":
+            return min(b["n"], *per.values())
+        tot = sum(per.values())
+        return min(b["n"], tot // 2, tot - max(per.values()))  # pairs from two different documents
+
+    for _ in range(2):
+        for b in pji:
+            b["slots"] = {}
+        for d in PJI:
+            w, got = [want(b, d) for b in pji], [0] * len(pji)
+            for k in [k for _ in range(BV6_PJI_CAP) for k in usable[d]]:
+                cand = [i for i in range(len(pji)) if got[i] < w[i]]
+                if not cand:
+                    break
+                i = min(cand, key=lambda i: (got[i] / w[i], i))
+                got[i] += 1
+                pji[i]["slots"][_slot_key(*k)] = pji[i]["slots"].get(_slot_key(*k), 0) + 1
+        for b in pji:
+            if b["ref"] in ("none", "compare"):
+                b["n"] = fits(b)
+    for b in pji:
+        b["n"] = fits(b)
+    return pji
+
+
+def plan_bv6(which: str = "") -> None:
+    """Benchmark-6: `plan holdout` writes the ho6 batches (MILESTONES Filter-2 item 5). Product-identification half: ref:short
+    55 (zh 35 / en 20, one batch per product and language), ref:none 25 (15 / 10), ref:compare 20 (13 / 7); general half:
+    CANopen 45 and MIT 10 (zh : en 2 : 1, 12 of them ref:probe), ref:alias 8 per PJI document, cross 6, unsupported 15. The CANopen
+    pool is the sections neither v2 dev nor en dev uses; holdout_v4 is not read. PJI sections get slots (_deal_slots): the
+    quotas of the four PJI refs are cut to what the 4-per-section cap leaves, the asked numbers stay in `spec_n`."""
+    if which != "holdout":
+        raise SystemExit("bv6 plan needs the set: `plan holdout`")
+    if not benchmark.BENCH_EN.exists():
+        raise SystemExit("holdout_v5 plan needs the merged English dev file (it is part of the same-fact reference)")
+    secs = _sections(retrieve.load_chunks())
+    for d in ("src", "draft", "blind", "verify", "dispute", "adjudicate", "samefact"):
+        (WORK / d).mkdir(parents=True, exist_ok=True)
+    if any((WORK / "draft").glob("*.jsonl")):
+        raise SystemExit("drafts exist; plan would overwrite plan.json")
+    _dump_sections(WORK / "corpus.txt", secs, sorted(secs))
+    used = {(r["doc_id"], r["section_index"]) for q in _ref("holdout") for r in q["relevant"]}
+    size = lambda k: sum(len(t) for t in secs[k]["text"])  # noqa: E731
+    pool = sorted((k for k in secs if k[0] == "canopen" and k not in used), key=lambda k: (-size(k), k))
+    usable = {d: sorted((k for k in secs if k[0] == d and size(k) >= BV6_MIN_SECTION), key=lambda k: (-size(k), k)) for d in PJI}
+    lang = lambda n: _shares(n, BV6_LANG)  # noqa: E731
+    even = lambda n: _shares(n, {d: 1 for d in PJI})  # noqa: E731
+    items, pji = [], []  # items: batch recipes in output order; pji: the slot-bearing ones, also in items
+
+    def add(kind, doc, lg, ref, n, mix, **extra):
+        if n:
+            items.append({"kind": kind, "doc": doc, "lang": lg, "ref": ref, "n": n, "spec_n": n, "mix": mix, **extra})
+            if ref in ("short", "none", "compare"):
+                pji.append(items[-1])
+
+    for ref, tot in (("short", BV6_SHORT), ("none", BV6_NONE), ("compare", BV6_COMPARE)):
+        for lg, n in tot.items():
+            if ref == "short":
+                for d, m in even(n).items():
+                    add("product", d, lg, ref, m, BV6_SHORT_MIX)
+            else:
+                add("product", "pji", lg, ref, n, {"ambiguous": 1} if ref == "none" else {"cross_product_disambiguation": 1})
+    for d in PJI:
+        for lg, n in lang(BV6_ALIAS_PER_DOC).items():
+            add("product", d, lg, "alias", n, BV4_PRODUCT_Q)
+    probe = _shares(BV6_PROBE, {"canopen": BV6_CANOPEN, "mit": BV6_MIT})
+    for doc, tot, mix in (("canopen", BV6_CANOPEN, CANOPEN_Q), ("mit", BV6_MIT, BV4_MIT_Q)):
+        for lg, n in lang(tot - probe[doc]).items():
+            add(doc, doc, lg, "", n, mix)
+        for lg, n in lang(probe[doc]).items():
+            add(doc, doc, lg, "probe", n, BV6_PROBE_MIX)
+    for lg, n in lang(BV6_CROSS).items():
+        add("cross", "cross", lg, "", n, {"cross_product_disambiguation": 1})
+    for lg, n in lang(BV6_UNSUPPORTED).items():
+        add("nonanswerable", "-", lg, "", n, {"unsupported": 1})
+    _deal_slots(usable, pji)
+    batches = []
+    for g, it in enumerate(i for i in items if i["n"]):
+        qs = _shares(it["n"], it["mix"])
+        k = -(-it["n"] // BV5_MAX_BATCH)
+        assert k == 1 or "slots" not in it, "a PJI group above BV5_MAX_BATCH would split its slot budget"
+        for part in _deal({c: n for c, n in qs.items() if n}, k):
+            b = {k: v for k, v in it.items() if k not in ("mix", "n")}
+            b["quotas"] = part
+            if "slots" in it:  # such a group is never split (assert above)
+                b["slots"] = it["slots"]
+            else:
+                b.pop("spec_n")
+            batches.append(b)
+    can = [b for b in batches if b["doc"] == "canopen"]
+    for i, b in enumerate(can):  # Benchmark-4 triage 6: the pool dealt by size, the same large / small mix per batch
+        b["sections"] = sorted(pool[i::len(can)])
+    angle = 0
+    for n, b in enumerate(batches, 1):
+        keys = b.pop("sections", None) or (
+            sorted((k.split(":")[0], int(k.split(":")[1])) for k in b["slots"]) if "slots" in b
+            else sorted(k for k in secs if k[0] in (PJI if b["kind"] == "cross" else (b["doc"],)) and b["kind"] != "nonanswerable"))
+        b.update({"batch": f"ho6-H{n:02d}", "set": "holdout", "phrasing": BV6_PHRASING[b["lang"]], "doc_form": 0,
+                  "sections": [list(k) for k in keys], "roles": [ROLES[(n - 1 + i) % 4] for i in range(2)]})
+        if b["kind"] == "nonanswerable":
+            b["angle"] = BV4_ANGLES[angle % len(BV4_ANGLES)]
+            angle += 1
+        if b["ref"] == "alias":  # general half: all sections of the document, those no dev question uses are preferred
+            b["prefer"] = [list(k) for k in keys if k not in used]
+        _dump_sections(WORK / "src" / f"{b['batch']}.txt", secs, keys)
+    (WORK / "plan.json").write_text(json.dumps(batches, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    _print_plan6(batches, items, pji, pool, usable)
+
+
+def _print_plan6(batches, items, pji, pool, usable) -> None:
+    cnt, spec = {}, {}
+    for b in batches:
+        k = (b["ref"] or "-", b["lang"], _gate6(b))
+        cnt[k] = cnt.get(k, 0) + sum(b["quotas"].values())
+    for it in items:
+        k = (it["ref"] or "-", it["lang"], "CLARIFY" if it["ref"] == "none" else "ABSTAIN" if it["kind"] == "nonanswerable" else "PASS")
+        spec[k] = spec.get(k, 0) + it["spec_n"]
+    print(f"{len(batches)} batches, {sum(cnt.values())} questions planned (asked {sum(spec.values())}); "
+          f"CANopen sections in the pool {len(pool)}; work dir {WORK}")
+    print("planned by ref x language x expected_gate (asked in brackets):")
+    for k in sorted(cnt):
+        print(f"  {k[0]:8} {k[1]} {k[2]:8} {cnt[k]:3} [{spec.get(k, 0)}]")
+    per = {}
+    for b in pji:
+        for k, v in b["slots"].items():
+            per[k] = per.get(k, 0) + v
+    print(f"PJI cap {BV6_PJI_CAP}: max planned slots per section {max(per.values(), default=0)}; "
+          f"slots dealt {sum(per.values())} of {BV6_PJI_CAP * sum(len(u) for u in usable.values())} "
+          f"({sum(len(u) for u in usable.values())} sections with >= {BV6_MIN_SECTION} characters); "
+          f"PJI questions planned {sum(b['n'] for b in pji)} of {sum(b['spec_n'] for b in pji)} asked")
+
+
+def _gate6(b: dict) -> str:
+    return "CLARIFY" if b["ref"] == "none" else "ABSTAIN" if b["kind"] == "nonanswerable" else "PASS"
+
+
 def plan(which: str = "") -> None:
+    if STAGE == "bv6":
+        return plan_bv6(which)
     if STAGE == "bv4":
         return plan_bv4()
     if STAGE == "bv5":
@@ -318,6 +501,96 @@ def _set_status(upd: dict) -> None:
     (WORK / "status.json").write_text(json.dumps(s, sort_keys=True, indent=1) + "\n", "utf-8")
 
 
+def _alias_re(alias: str) -> re.Pattern:
+    """One registry alias as a pattern: case-insensitive, a hyphen / space / underscore allowed between its letters and digits
+    ('PJI57' also matches 'pji-57'), not preceded by a letter or digit."""
+    return re.compile(r"(?<![A-Za-z0-9])" + re.sub(r"(?<=[A-Za-z])(?=\d)", r"[\\s_-]?", re.escape(alias)), re.I)
+
+
+def _names_alias(question: str, product: str | None = None) -> bool:
+    """True when the question holds a product_registry.json alias (of `product`, or of any registered product)."""
+    reg = json.loads((ROOT / "product_registry.json").read_text("utf-8"))["products"]
+    return any(_alias_re(a).search(question) for p, e in reg.items() if product in (None, p) for a in e["aliases"])
+
+
+def _names_other(question: str, product: str) -> bool:
+    """True when the question names a PJI product other than `product`: one of its registry aliases or its bare number."""
+    reg = json.loads((ROOT / "product_registry.json").read_text("utf-8"))["products"]
+    return any(_alias_re(a).search(question) for p, e in reg.items() if p != product for a in e["aliases"]) or \
+        any(_has_number(question, n) for p, n in BV6_NUM.items() if p != product)
+
+
+def _has_number(question: str, number: str) -> bool:
+    return bool(re.search(rf"(?<!\d){number}(?!\d)", question))
+
+
+def bv6_problems(qs: list[dict], batch: dict | None = None) -> list[str]:
+    """Benchmark-6 rules on ho6- questions (Filter-2 item 5); each problem starts with the question id and never quotes the
+    question. With `batch` (check) the `ref:` note must be the batch's own and a PJI batch keeps its section slots; without it
+    (merge) a `ref:` note is optional but, when present, one of BV6_REFS and its rules apply."""
+    out, pj = [], set(PJI)
+    for q in qs:
+        i, e = q["id"], q["entities"]
+        refs = [n[4:] for n in q["notes"].split() if n.startswith("ref:")]
+        want = None if batch is None else batch.get("ref", "")
+        if len(refs) > 1 or (refs and refs[0] not in BV6_REFS) or (want is not None and (refs[0] if refs else "") != want):
+            out.append(f"{i}: ref note {refs} is not {want or 'one of ' + '|'.join(BV6_REFS)}")
+        ref = refs[0] if refs and refs[0] in BV6_REFS else ""
+        if q["category"] in ("escalation", "known_errata") or q["expected_gate"] == "ESCALATE":
+            out.append(f"{i}: escalation / known_errata are not part of holdout_v5")
+        prods, forb = e["products"], q["forbidden_products"]
+        if ref == "short":
+            if len(prods) != 1 or prods[0] not in pj or set(forb) != pj - set(prods) or len(forb) != 2:
+                out.append(f"{i}: ref:short needs one PJI product and the other two forbidden")
+            elif _names_alias(q["question"], prods[0]) or not _has_number(q["question"], BV6_NUM[prods[0]]):
+                out.append(f"{i}: ref:short must name its product by its number and no registry alias")
+            elif _names_other(q["question"], prods[0]):  # names exactly one product: no other alias, no other registry number
+                out.append(f"{i}: ref:short names a second product")
+        elif ref == "compare":
+            if len(set(prods)) != 2 or not set(prods) <= pj or set(forb) != pj - set(prods) or len(forb) != 1:
+                out.append(f"{i}: ref:compare needs two PJI products and the third forbidden")
+            elif not all(_names_alias(q["question"], p) or _has_number(q["question"], BV6_NUM[p]) for p in prods):
+                out.append(f"{i}: ref:compare must name each of its two products by alias or number")
+        elif ref == "none":
+            if q["expected_gate"] != "CLARIFY" or q["answerability"] != "ambiguous":
+                out.append(f"{i}: ref:none must be ambiguous / CLARIFY")
+            if forb or q["forbidden_doc_ids"] or prods or _names_alias(q["question"]) \
+                    or any(_has_number(q["question"], n) for n in BV6_NUM.values()):
+                out.append(f"{i}: ref:none names no product and has no forbidden set")
+            if not {benchmark.PRODUCT_DOCS[p] for p in PJI} <= {r["doc_id"] for r in q["relevant"]}:
+                out.append(f"{i}: ref:none relevant must cover every product section")
+        elif ref == "probe":
+            if prods or not any(_has_number(q["question"], n) for n in BV6_NUM.values()) or _names_alias(q["question"]):
+                out.append(f"{i}: ref:probe needs no product and 57 / 78 / 106 as a value")
+        if ref == "alias" and (len(prods) != 1 or not _names_alias(q["question"], prods[0])):
+            out.append(f"{i}: ref:alias needs one product and one of its registry aliases in the question")
+        if ref in ("short", "compare", "alias", "probe") and (q["expected_gate"] != "PASS" or q["answerability"] != "answerable"):
+            out.append(f"{i}: ref:{ref} must be answerable / PASS")
+        if batch is not None and ref in ("short", "alias") and batch["doc"] in pj and prods != [batch["doc"]]:
+            out.append(f"{i}: ref:{ref} product is not the batch's product")
+    if batch is not None and "slots" in batch:
+        used = {}
+        for q in qs:
+            for k in {_slot_key(r["doc_id"], r["section_index"]) for r in q["relevant"]}:
+                used.setdefault(k, []).append(q["id"])
+        for k, ids in sorted(used.items()):
+            if k.split(":")[0] in pj:
+                out += [f"{i}: section {k} is over its slot budget {batch['slots'].get(k, 0)}" for i in ids[batch["slots"].get(k, 0):]]
+    return out
+
+
+def cap_problems(qs: list[dict]) -> tuple[list[str], dict]:
+    """Benchmark-6 item 5: per PJI section the number of short / none / compare questions that list it as relevant;
+    problems for the questions beyond BV6_PJI_CAP, and the count per section."""
+    per: dict[str, list[str]] = {}
+    for q in qs:
+        if _ref_note(q) in ("short", "none", "compare"):
+            for k in sorted({_slot_key(r["doc_id"], r["section_index"]) for r in q["relevant"] if r["doc_id"] in PJI}):
+                per.setdefault(k, []).append(q["id"])
+    return ([f"{i}: PJI section {k} is over the cap {BV6_PJI_CAP}" for k, ids in sorted(per.items()) for i in ids[BV6_PJI_CAP:]],
+            {k: len(v) for k, v in per.items()})
+
+
 def check(name: str) -> int:
     b, chunks = _batch(name), benchmark.load_jsonl(benchmark.CHUNKS)
     path = WORK / "draft" / f"{name}.jsonl"
@@ -327,7 +600,7 @@ def check(name: str) -> int:
         if isinstance(q.get("relevant"), list):
             q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
     errs = benchmark.validate(qs, chunks, full_set=False)
-    errs = errs or benchmark.bv2_problems(qs, chunks)
+    errs = errs or benchmark.bv2_problems(qs, chunks) + (bv6_problems(qs, b) if STAGE == "bv6" else [])
     ids = sorted({e.split(":")[0] for e in errs} | set(bad))
     if not errs:
         _save(path, qs)
@@ -414,11 +687,11 @@ def _drafts(st: str) -> list[dict]:
 def _ref(st: str) -> list[dict]:
     """Questions a new `st` question must not repeat the fact of. Benchmark-5 item 3: en dev against v2 dev, holdout_v4
     against v2 dev and the merged en dev."""
-    if STAGE != "bv5":
+    if STAGE not in ("bv5", "bv6"):
         return _v1() + _drafts("dev")
     if st == "holdout" and not benchmark.BENCH_EN.exists():
         raise SystemExit("merge the English dev set first (Benchmark-5 item 3)")
-    return _v1() + (benchmark.load_jsonl(benchmark.BENCH_EN) if st == "holdout" else [])
+    return _v1() + (benchmark.load_jsonl(benchmark.BENCH_EN) if st == "holdout" else [])  # bv6: v2 dev + en dev, v3 / v4 not used
 
 
 def _overlap_pairs(ho: list[dict] | None = None, st: str = "holdout") -> list[str]:
@@ -429,6 +702,14 @@ def _overlap_pairs(ho: list[dict] | None = None, st: str = "holdout") -> list[st
     ref = _ref(st)
     if STAGE == "bv5":  # Benchmark-4 item 2 reused: an ambiguous question is not a fact test; new questions are answerable only
         ref = [q for q in ref if q["category"] != "ambiguous"]
+    if STAGE == "bv6":  # Filter-2 item 5: PJI product-identification questions only inside v5, the rest against dev + en dev
+        pji = [q for q in ho if _ref_note(q) in ("short", "compare", "none")]  # ref:alias is general half: against dev + en dev
+        rest = [q for q in ho if q not in pji]
+        ref = [q for q in ref if q["category"] != "ambiguous"]
+        a = lambda q: q["category"] == "ambiguous"  # noqa: E731  (ref:none is not a fact test: none against none only)
+        ident = [q for q in pji if not a(q)]
+        return sorted(set(benchmark.overlap(rest, ref) + benchmark.overlap([q for q in pji if a(q)], [])
+                          + benchmark.overlap(ident, []) + benchmark.overlap(ident, rest)))  # v5-internal, never against dev
     if STAGE != "bv4":
         return benchmark.overlap(ho, ref)
     amb = lambda q: q["category"] == "ambiguous"  # noqa: E731
@@ -580,6 +861,62 @@ def merge_bv5(which: str) -> int:
     return 1 if errs else 0
 
 
+def merge_bv6(which: str) -> int:
+    """Benchmark-6: `merge holdout` writes holdout_v5 (seed-0 shuffle before numbering, ids ho6-NNN) and the count table
+    v5_expect.json in the work directory (by ref x language x expected_gate x doc; its counts only may later be copied into code
+    as V5_EXPECT). Output is ids and numbers only."""
+    if which != "holdout":
+        raise SystemExit("bv6 merge needs the set: `merge holdout`")
+    chunks, status = benchmark.load_jsonl(benchmark.CHUNKS), _status()
+    plan_b = {b["batch"]: b for b in json.loads((WORK / "plan.json").read_text("utf-8")) if b["set"] == "holdout"}
+    new = [q for q in _drafts("holdout") if status.get(q["id"]) in ("agreed", "adjudicated")]
+    random.Random(SEED).shuffle(new)  # ids do not follow batch (document, ref) order
+    idmap, cell = {}, []
+    for n, q in enumerate(new, 1):
+        b = plan_b[q["id"].rsplit("-", 1)[0]]
+        cell.append((b["doc"], b["ref"] or "-", q["category"]))
+        idmap[q["id"]] = f"{PREFIX['holdout']}-{n:03d}"
+        q["id"] = idmap[q["id"]]
+        q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
+    old = json.loads((WORK / "idmap.json").read_text("utf-8")) if (WORK / "idmap.json").exists() else {}
+    (WORK / "idmap.json").write_text(json.dumps({**old, **idmap}, sort_keys=True, indent=1) + "\n", "utf-8")
+    capp, per = cap_problems(new)
+    errs = benchmark.validate(new, chunks, full_set=False) + benchmark.bv2_problems(new, chunks) + bv6_problems(new) + capp
+    _save(HOLDOUT_V5, new)
+    table = {}
+    for q, (doc, ref, _) in zip(new, cell):
+        k = f"{ref}|{_lang(q)}|{q['expected_gate']}|{doc}"
+        table[k] = table.get(k, 0) + 1
+    (WORK / "v5_expect.json").write_text(json.dumps({"total": len(new), "cells": dict(sorted(table.items()))},
+                                                    ensure_ascii=False, indent=1) + "\n", "utf-8")
+    got, want = {}, {}
+    for k in cell:
+        got[k] = got.get(k, 0) + 1
+    for b in plan_b.values():
+        for c, n in b["quotas"].items():
+            want[(b["doc"], b["ref"] or "-", c)] = want.get((b["doc"], b["ref"] or "-", c), 0) + n
+    short = {"/".join(k): f"{got.get(k, 0)}/{n}" for k, n in sorted(want.items()) if got.get(k, 0) < n}
+    print(f"{HOLDOUT_V5.name}: {len(new)} questions (planned {sum(want.values())}), {len(errs)} errors")
+    print("shortfall by document/ref/category (merged/planned):", short or "none")
+    by = {}
+    for q, (_, ref, _) in zip(new, cell):
+        k = (ref, _lang(q), q["expected_gate"])
+        by[k] = by.get(k, 0) + 1
+    print("by ref x language x expected_gate:", {" ".join(k): n for k, n in sorted(by.items())})
+    print("per document:", {d: sum(n for (x, _, _), n in got.items() if x == d) for d in sorted({d for d, _, _ in cell})},
+          "| max questions per PJI section:", max(per.values(), default=0), f"(cap {BV6_PJI_CAP}; sections at the cap "
+          f"{sum(v >= BV6_PJI_CAP for v in per.values())} of {len(per)})")
+    print("lexical overlap (mean share of question tokens found verbatim in the evidence chunk):", lexical_overlap(
+        [q for q in new if q["relevant_chunk_ids"]], chunks))
+    used = {(r["doc_id"], r["section_index"]) for q in _ref("holdout") for r in q["relevant"]}
+    print(f"evidence overlap (CANopen / MIT / cross / unsupported vs v2 dev + en dev, PJI refs inside v5): "
+          f"{len(_overlap_pairs(new, 'holdout'))} | questions with a section v2 dev or en dev uses: "
+          f"{sum(any((r['doc_id'], r['section_index']) in used for r in q['relevant']) for q in new)} (reported, not a failure)")
+    for e in errs:
+        print("  " + e.split(":")[0])
+    return 1 if errs else 0
+
+
 def brief(name: str) -> None:
     """The batch's language rule, to paste into its writer brief (Benchmark-5 item 2)."""
     b = _batch(name)
@@ -587,6 +924,8 @@ def brief(name: str) -> None:
 
 
 def merge(which: str = "") -> int:
+    if STAGE == "bv6":
+        return merge_bv6(which)
     if STAGE == "bv5":
         return merge_bv5(which)
     if STAGE == "bv4":
@@ -684,6 +1023,9 @@ def main() -> int:
           "drop_pending": drop_pending, "brief": brief}.get(cmd)
     if STAGE == "bv5" and cmd in ("sample", "sheet"):
         raise SystemExit("Benchmark-5 item 4: the operator sample is skipped")
+    if STAGE == "bv6" and cmd in ("sample", "sheet"):
+        raise SystemExit("Benchmark-6: sample / sheet stay refused here (as for bv5), but Filter-2 item 5 says the operator sheet goes to "
+                         "the sealed directory: spec and code differ, the operator decides (skip it, or write a bv6 sheet)")
     if fn is None:
         print(__doc__)
         return 2
