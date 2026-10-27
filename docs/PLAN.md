@@ -2,7 +2,7 @@
 
 規格以 `docs/MILESTONES.md` 為準；本頁是給操作員看的白話摘要，每次驗收後更新。階段名稱 2026-10-24 改為「英文名-序號（中文說明）」，舊代號寫在括號內，內文、程式設定名、審核檔名、commit 仍用舊代號。
 
-**進度（2026-10-25 22:05）：📍 Dense-2 → Rerank → Benchmark-4 計分 → Gate 全部跑完。Rerank 採用 gte-rr:rr-10（內顯）；holdout_v3 EvidenceMRR 0.753 → 0.804；Gate 採用 C，v3 上 CLARIFY 8/19、ABSTAIN 14/55（目標未達）。驗收報告 docs/ACCEPTANCE-2026-10-26.md、交件包 docs/HANDIN.md。審核全部通過；CLI 示範已實跑。2026-10-26：操作員對 13 項待決的決定已記錄（驗收報告「操作員決定」段；抽查 28 題略過；Gate 防呆 `GATE_ADOPTED` 已加）。四段完成但未標 PASSED：品質目標（作答率 ≥ 95 %、事實錯誤 ≤ 0.5 %）未達。2026-10-26 晚：Benchmark-5 英文開發題 79 題、封存題 holdout_v4 204 題完成。2026-10-27：GPU-1 S1–S3 程式備好（S2 / S3 已審核），等操作員一起開機。**
+**進度（2026-10-25 22:05）：📍 Dense-2 → Rerank → Benchmark-4 計分 → Gate 全部跑完。Rerank 採用 gte-rr:rr-10（內顯）；holdout_v3 EvidenceMRR 0.753 → 0.804；Gate 採用 C，v3 上 CLARIFY 8/19、ABSTAIN 14/55（目標未達）。驗收報告 docs/ACCEPTANCE-2026-10-26.md、交件包 docs/HANDIN.md。審核全部通過；CLI 示範已實跑。2026-10-26：操作員對 13 項待決的決定已記錄（驗收報告「操作員決定」段；抽查 28 題略過；Gate 防呆 `GATE_ADOPTED` 已加）。四段完成但未標 PASSED：品質目標（作答率 ≥ 95 %、事實錯誤 ≤ 0.5 %）未達。2026-10-26 晚：Benchmark-5 英文開發題 79 題、封存題 holdout_v4 204 題完成。2026-10-27：GPU-1 S1（ANCHORS OK）、S2（S2 OK，8 個重排模型 smoke 8/8）完成；10:20 起 S3 在主機上跑（105,058 組，預估 4.3 h）。**
 
 ## 已完成的階段
 
@@ -67,6 +67,8 @@
 3. S2（要操作員在場，可接在 S1 後同一次開機）：`.venv/bin/python gpu.py --s2-inputs && ./gpu_pack.sh s2`，照 runbook S2 段。回來後 `gpu.py --pairs` 看組數與時數。
 4. S3：`./gpu_pack.sh s3`，最晚 15:30 開始，`gpu_s3.sh <當天>T21:30+08:00`。之後本機 `gpu.py --tigpu`（不在 22:00–23:00）、`.venv/bin/python retrieve.py --gpu1`、`gpu.py --freeze` 並 commit 凍結檔。
 5. 尚未寫：S4（凍結後 holdout_v4）與 v4 盲測報告；T48 / T24 選中組合的單一 process 量測。
+**2026-10-27 10:20 狀態**：主機 i-0c69a8517c63b94f1 開著（09:20 開機）。S1、S2 結果已在本機（`gpu_job/out/`、`index/gpu/`）。`gpu_job/pairs.json` 與 `gpu_job/s3_job.tgz`（sha ae0dd2af…）已建好；S3 以 `gpu_s3.sh 2026-10-27T21:30+08:00` 在主機背景跑，log `~/rag/gpu_job/out/s3.log`（完整 `s3_full.log`）。主機 sshd 是暫時 `systemctl start ssh` 開的；SSH 通道 `localhost:2222`（SSM port forward，閒置會斷，重開即可）。接下來：S3 出現 `== done` 後取回 `rag/gpu_job/s3_result.tgz` 並 `tar xzf`；主機第 7 步刪資料（保留 .venv-gpu 與模型快取）＋ `sudo systemctl stop ssh`；claude_2 關機並確認 stopped；本機 `gpu.py --tigpu`（不在 22:00–23:00）→ `retrieve.py --gpu1` → `gpu.py --freeze` 並 commit。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`

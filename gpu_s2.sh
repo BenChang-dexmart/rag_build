@@ -17,7 +17,7 @@ for repo, sha in reps:
     snapshot_download(repo, revision=sha); print("ok", repo, flush=True)
 PY
 echo "== s2"
-.venv-gpu/bin/python gpu.py --s2 --device cuda </dev/null 2>&1 | tee gpu_job/out/s2_full.log | grep -E '^(embed|dense|rerank|S2|qwen3)'
+.venv-gpu/bin/python gpu.py --s2 --device cuda </dev/null 2>&1 | tee gpu_job/out/s2_full.log | grep --line-buffered -E '^(embed|dense|rerank|S2|qwen3)'
 rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || echo "S2 HAD ERRORS (exit $rc): see gpu_job/out/s2_full.log"
 tar czf gpu_job/s2_result.tgz gpu_job/out index/gpu
 echo "== done: bring back gpu_job/s2_result.tgz"

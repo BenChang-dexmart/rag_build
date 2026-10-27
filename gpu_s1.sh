@@ -15,7 +15,7 @@ for repo, sha in ((g["id"], rev), (embed.M3["id"], embed.M3["revision"]), (r["id
     snapshot_download(repo, revision=sha); print("ok", repo)
 PY
 echo "== anchors"
-.venv-gpu/bin/python gpu.py --anchors --device cuda </dev/null 2>&1 | tee gpu_job/out/anchors.log | grep -E '^(granite|bge-m3|gte-rr|five|ANCHORS)'
+.venv-gpu/bin/python gpu.py --anchors --device cuda </dev/null 2>&1 | tee gpu_job/out/anchors.log | grep --line-buffered -E '^(granite|bge-m3|gte-rr|five|ANCHORS)'
 rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || echo "ANCHORS FAILED (exit $rc): see gpu_job/out/anchors.log" 
 tar czf gpu_job/s1_result.tgz -C gpu_job out
 echo "== done: bring back gpu_job/s1_result.tgz"
