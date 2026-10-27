@@ -75,6 +75,8 @@
 
 **2026-10-27 19:30 狀態**：GPU-1 結案（操作員「照現狀結案，差距交給新階段」；MILESTONES GPU-1 末段的驗收決定）。下一階段 Filter-2（產品辨識＋Gate 重定）：grilling 共識已達成，規格草稿在 scratchpad（`filter2-spec-draft.md`）送 fault-finder 審核中；操作員核准後才寫進 MILESTONES。要點：數字＋指稱詞辨識產品（57／78／106 那顆、the 106 drive）、過濾沿用、Gate 在 TMAX 與 T48 路徑各自重定、新封存題 holdout_v5 約 200 題（一半產品辨識）、三條目標（放行題混入 ≤ 1 %、證據率不掉、應作答題放行 ≥ 95 %）、dev 沒達標就不打封存題、需開一次 GPU 主機（約 US$5）。
 
+**2026-10-27 19:05 狀態**：Filter-2 規格經操作員核准，已寫進 MILESTONES（c9ebffc）。兩個子代理在本機並行（都不載模型、不 commit）：(A) 開發：`short_refs.json`、偵測器 `short_ref`、`retrieve.PATHS`、`gpu.py` 參數化、`test_filter2.py`、`retrieve.py --filter2-routes`（只算第一階段路由，不讀重排分數）、`gpu.py --f2-freeze1`（寫好不執行）；(B) 封存題工具：`eval/bv2.py --stage bv6`、`test_bv6.py`、`/home/ben/dexmart-rag-sealed/bv6/gen6.py`。順序：A 完成 → reviewer → claude_2 commit → 跑 `--f2-freeze1` 並 commit（凍結第一段）→ 之後才看重排分數、做 S5a pair 清單與打包 → 開機 S5a。B 完成 → 審核 → `bv2.py --stage bv6 plan holdout` → 出題流程（Benchmark-5 做法，可中斷續跑）。若中斷：看 `git status`，未 commit 的改動是子代理的成果，先跑 `test_filter2.py test_bv6.py` 再交 reviewer。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
