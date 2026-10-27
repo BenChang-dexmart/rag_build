@@ -83,6 +83,15 @@
    - 封存題：H01 盲驗（brief `/home/ben/dexmart-rag-sealed/bv6/briefs/verifier-H01.txt`）後 compare；有爭議的批開 adjudicator（H02–H20 的 brief `briefs/adjud-HNN_1.txt` 已產生；H21、H22、H23、H29、H01 用 `gen6.py adjud ho6-HNN 1` 產生）；之後 re-verify、samefact、audit、merge 成 `eval/holdout_v5.jsonl`＋`v5_expect.json` 並 commit。進度記在 `reviews/2026-10-27-Benchmark6-agent-log.md`。
    - 子代理同時最多 20 個。
 
+**2026-10-28 02:30 狀態（明天到公司前，筆電能做的都在做）**：
+   - Filter-2 程式審核第二輪「需要修改」：只缺 `GPU1_v4.json` 重跑逐 byte 相同的慢測試（開發子代理在補）。原文已存 `reviews/2026-10-27-Filter2-code-review.md`。
+   - **明天第一件事：操作員決定 ho2-035 逗號規則**（`，57 那顆` 現在認不出產品）。改的版本已在 scratchpad 預備成 patch（`f2-comma-variant.patch`、`f2-comma-variant-milestones.txt`，含 dev 路由變化數）。決定之後：
+     - 改：套 patch → 改 MILESTONES 2(b) 並註明日期 → `test_filter2.py` → reviewer → commit。
+     - 不改：直接 reviewer 結論 → commit。
+     - 兩種都接：`python3 gpu.py --f2-freeze1` → commit `eval/results/Filter2_freeze.json` → S5a pair 清單（開發子代理寫好的指令，見 runbook S5a 段，開機前印 pair 數）→ `./gpu_pack.sh s5a` → 開機 S5a（約 US$2）。
+   - Benchmark-6：第一輪裁決全部完成，1 題刪除（ho6-H08-02），8 題改寫要重新盲驗。發現每批名額限制讓裁決者刪掉也有答案的段落；改成全體每段最多 4 題（操作員規則照字面）＋檢查原因寫進封存目錄，子代理在改 `eval/bv2.py`。之後：第二輪裁決補回段落 → 重新 strip 有改寫的批 → 重新盲驗 → samefact、audit、merge。ref:none 現在 8 題（zh、en 都不到 8，不分語言報）。
+   - 驗收清單加一項：程式的 abandoned 定義比 2(b) 字面窄（只影響回報計數，不影響路由）。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
