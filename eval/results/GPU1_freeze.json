@@ -1,0 +1,31 @@
+{
+ "commit": "ac02826977ebd81470267be01f3faa68bc62bdb5",
+ "results_sha256": "6527061f57daa45ca34d1f9ede54cd3e830d544f0f86629b80629085842a5cd6",
+ "tiers": {
+  "T24": {
+   "base": "bm25(B2-adopted)+granite+gte-rr:rr-10",
+   "recommendation": "bm25(B2-adopted)+bge-m3",
+   "verdict": "bm25(B2-adopted)+bge-m3+m3-colbert"
+  },
+  "T48": {
+   "base": "bm25(B2-adopted)+granite+gte-rr:rr-10",
+   "recommendation": "bm25(B2-adopted)+emb-gemma+mxbai-rr-large:rr-50",
+   "verdict": "bm25(B2-adopted)+bge-m3+m3-colbert+mxbai-rr-large:rr-50"
+  },
+  "TCPU": {
+   "base": "bm25(B2-adopted)+granite+gte-rr-ov:rr-10",
+   "recommendation": "bm25(B2-adopted)+emb-gemma",
+   "verdict": "bm25(B2-adopted)+bge-m3"
+  },
+  "TIGPU": {
+   "base": "bm25(B2-adopted)+granite+gte-rr-ov:rr-10",
+   "recommendation": "bm25(B2-adopted)+bge-m3",
+   "verdict": "bm25(B2-adopted)+granite+gte-rr-ov:rr-20"
+  },
+  "TMAX": {
+   "base": "bm25(B2-adopted)+granite+gte-rr:rr-10",
+   "recommendation": "bm25(B2-adopted)+emb-gemma+qwen3-rr-8b:rr-50",
+   "verdict": "bm25(B2-adopted)+bge-m3+emb-gemma+qwen3-rr-8b:rr-50"
+  }
+ }
+}

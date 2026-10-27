@@ -69,6 +69,8 @@
 5. 尚未寫：S4（凍結後 holdout_v4）與 v4 盲測報告；T48 / T24 選中組合的單一 process 量測。
 **2026-10-27 10:20 狀態**：主機 i-0c69a8517c63b94f1 開著（09:20 開機）。S1、S2 結果已在本機（`gpu_job/out/`、`index/gpu/`）。`gpu_job/pairs.json` 與 `gpu_job/s3_job.tgz`（sha ae0dd2af…）已建好；S3 以 `gpu_s3.sh 2026-10-27T21:30+08:00` 在主機背景跑，log `~/rag/gpu_job/out/s3.log`（完整 `s3_full.log`）。主機 sshd 是暫時 `systemctl start ssh` 開的；SSH 通道 `localhost:2222`（SSM port forward，閒置會斷，重開即可）。接下來：S3 出現 `== done` 後取回 `rag/gpu_job/s3_result.tgz` 並 `tar xzf`；主機第 7 步刪資料（保留 .venv-gpu 與模型快取）＋ `sudo systemctl stop ssh`；claude_2 關機並確認 stopped；本機 `gpu.py --tigpu`（不在 22:00–23:00）→ `retrieve.py --gpu1` → `gpu.py --freeze` 並 commit。
 
+**2026-10-27 16:30 狀態**：S3 與 TMAX 加跑完成，主機已刪資料並關機（stopped，16:18）；`--tigpu`、`retrieve.py --gpu1`、`--freeze` 完成並 commit。不限硬體（TMAX）最佳：BM25＋bge-m3＋emb-gemma＋qwen3-rr-8b 重排前 50，EvidenceHit@6 0.986（基準 0.901）；48 GB 卡（T48）最佳：BM25＋bge-m3＋m3-colbert＋mxbai-rr-large 重排前 50，0.976。下一步：S4（holdout_v4 盲測，需要再開機一次，程式未寫）。主機 `ssh.socket` 仍 active，下次開機先 `sudo systemctl disable --now ssh.socket`。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
