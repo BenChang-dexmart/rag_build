@@ -279,6 +279,12 @@ def _slot_key(doc: str, idx: int) -> str:
     return f"{doc}:{idx}"
 
 
+def _alts(q: dict) -> set[str]:
+    """`alt:<doc_id>:<section_index>` note tokens (claude_2 2026-10-28): relevant sections that also answer the question but
+    that it was not written from; the PJI cap skips them, everything else treats them as ordinary relevant entries."""
+    return {n[4:] for n in q["notes"].split() if n.startswith("alt:")}
+
+
 def _deal_slots(usable: dict, pji: list[dict]) -> list[dict]:
     """Benchmark-6 item 5, the PJI cap by construction: every usable section has BV6_PJI_CAP slots, dealt to the batches that
     need its document (a weighted round robin, one slot at a time, sections largest first, so a batch gets many different
@@ -571,16 +577,23 @@ def bv6_problems(qs: list[dict], batch: dict | None = None) -> list[str]:
             out.append(f"{i}: ref:{ref} must be answerable / PASS")
         if batch is not None and ref in ("short", "alias") and batch["doc"] in pj and prods != [batch["doc"]]:
             out.append(f"{i}: ref:{ref} product is not the batch's product")
+        alts, rel = _alts(q), {_slot_key(r["doc_id"], r["section_index"]): r["doc_id"] for r in q["relevant"]}
+        if alts - rel.keys():
+            out.append(f"{i}: alt note names a section not in relevant")
+        for d in sorted({benchmark.PRODUCT_DOCS[p] for p in (PJI if ref == "none" else prods) if p in benchmark.PRODUCT_DOCS}):
+            if d in rel.values() and all(k in alts for k, v in rel.items() if v == d):
+                out.append(f"{i}: all sections of {d} marked alt")
     return out
 
 
 def cap_problems(qs: list[dict]) -> tuple[list[str], dict]:
-    """Benchmark-6 item 5: per PJI section the number of short / none / compare questions that list it as relevant;
+    """Benchmark-6 item 5: per PJI section the number of short / none / compare questions that list it as relevant (alt: entries
+    skipped: the cap counts the section a question is written from, claude_2 2026-10-28);
     problems for the questions beyond BV6_PJI_CAP, and the count per section."""
     per: dict[str, list[str]] = {}
     for q in qs:
         if _ref_note(q) in ("short", "none", "compare"):
-            for k in sorted({_slot_key(r["doc_id"], r["section_index"]) for r in q["relevant"] if r["doc_id"] in PJI}):
+            for k in sorted({_slot_key(r["doc_id"], r["section_index"]) for r in q["relevant"] if r["doc_id"] in PJI} - _alts(q)):
                 per.setdefault(k, []).append(q["id"])
     return ([f"{i}: PJI section {k} is over the cap {BV6_PJI_CAP}" for k, ids in sorted(per.items()) for i in ids[BV6_PJI_CAP:]],
             {k: len(v) for k, v in per.items()})
@@ -737,11 +750,17 @@ def apply(name: str, kind: str = "adjudicate") -> None:
     dec = json.loads(live.read_text("utf-8"))
     def _rows_ok(rel):
         return isinstance(rel, list) and all(isinstance(r, dict) and {"doc_id", "section_index", "section_title", "evidence"} <= r.keys() for r in rel)
+    def _notes_ok(i, d):  # a keep may set notes only to add / remove alt: tokens (claude_2 2026-10-28)
+        if "notes" not in d:
+            return True
+        core = lambda t: [n for n in t.split() if not n.startswith("alt:")]  # noqa: E731
+        return isinstance(d["notes"], str) and i in qs and core(d["notes"]) == core(qs[i]["notes"])
     bad = [i for i, d in dec.items()
-           if (d.get("action") == "keep" and not _rows_ok(d.get("relevant")))
+           if (d.get("action") == "keep" and not (_rows_ok(d.get("relevant")) and _notes_ok(i, d)))
            or (d.get("action") == "rewrite" and not (isinstance(d.get("row"), dict) and _rows_ok(d["row"].get("relevant"))))]
     if bad:  # refuse before anything is written, so a malformed decision never overwrites a draft row
-        raise SystemExit(f"{name}: keep / rewrite need relevant as a list of row objects with doc_id, section_index, section_title and evidence: "
+        raise SystemExit(f"{name}: keep / rewrite need relevant as a list of row objects with doc_id, section_index, section_title and evidence "
+                         f"(a keep's notes may differ from the row's only in alt: tokens): "
                          f"{' '.join(bad)}")
     n = len(list((WORK / kind).glob(f"{name}.applied*.json")))
     live.rename(WORK / kind / f"{name}.applied{n + 1}.json")  # applied once: a stale decision never hits a rewritten row
@@ -752,6 +771,7 @@ def apply(name: str, kind: str = "adjudicate") -> None:
         a = d["action"]
         if a == "keep":
             qs[i]["relevant"] = d["relevant"]
+            qs[i]["notes"] = d.get("notes", qs[i]["notes"])
             st[i] = "adjudicated"
         elif a == "rewrite":
             qs[i] = {**d["row"], "id": i}

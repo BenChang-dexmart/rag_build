@@ -218,6 +218,23 @@ def test_bv6_cap_in_merge():
     assert bv2.cap_problems(many[:4])[0] == []
 
 
+def test_bv6_alt_sections_skip_the_cap_and_are_checked():
+    # claude_2 2026-10-28: the cap counts the section a question is written from; alt:<doc>:<idx> entries are skipped
+    two = [{"doc_id": "pji57", "section_index": s, "section_title": "T", "evidence": "x" * 12} for s in (1, 2)]
+    many = [_q(f"ho6-0{n}", relevant=two, notes="role:x lang:zh ref:short alt:pji57:2") for n in range(1, 5)]
+    fifth = _q("ho6-05", relevant=[{**two[1], "section_index": 3}, two[0]], notes="role:x lang:zh ref:short alt:pji57:1")
+    probs, per = bv2.cap_problems(many + [fifth])
+    assert probs == [] and per == {"pji57:1": 4, "pji57:3": 1}
+    assert bv2.cap_problems(many + [{**fifth, "notes": "role:x lang:zh ref:short"}])[0] == ["ho6-05: PJI section pji57:1 is over the cap 4"]
+    assert bv2.bv6_problems(many + [fifth]) == []
+    assert _bad(_q(notes="role:x lang:zh ref:short alt:pji57:9")) == ["ho6-H01-01"]  # alt names a section not in relevant
+    assert bv2.bv6_problems([_q(notes="role:x lang:zh ref:short alt:pji57:1")]) == ["ho6-H01-01: all sections of pji57 marked alt"]
+    assert bv2.bv6_problems([_none(notes="role:x lang:zh ref:none alt:pji78:1")]) == ["ho6-H01-01: all sections of pji78 marked alt"]
+    # alt tokens change no count table
+    import retrieve
+    assert retrieve.v5_counts(many) == retrieve.v5_counts([_q(f"ho6-0{n}", relevant=two) for n in range(1, 5)])
+
+
 # ------------------------------------------------------------------ same-fact split, merge, table
 CHUNK_TEXT = {("canopen", 0): "The abort code is 0x06020000 when the object does not exist. Node ID defaults to 1.",
               ("canopen", 1): "Heartbeat time is set by object 0x1017 in milliseconds.",
@@ -532,3 +549,21 @@ def test_bv6_apply_refuses_keep_without_evidence(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         bv2.apply("ho6-H99")
     assert live.exists()
+
+
+def test_bv6_apply_keep_may_change_alt_notes_only(tmp_path, monkeypatch):
+    import json, pytest
+    import bv2
+    monkeypatch.setattr(bv2, "WORK", tmp_path)
+    monkeypatch.setattr(bv2, "_set_status", lambda st: None)
+    (tmp_path / "draft").mkdir(); (tmp_path / "adjudicate").mkdir()
+    rel = [{"doc_id": "pji57", "section_index": s, "section_title": "t", "evidence": "e" * 8} for s in (1, 2)]
+    row = {"id": "ho6-H99-01", "notes": "role:x lang:zh ref:short", "relevant": rel[:1]}
+    draft, live = tmp_path / "draft" / "ho6-H99.jsonl", tmp_path / "adjudicate" / "ho6-H99.json"
+    draft.write_text(json.dumps(row) + "\n", "utf-8")
+    live.write_text(json.dumps({"ho6-H99-01": {"action": "keep", "relevant": rel, "notes": "role:x lang:en ref:short alt:pji57:2"}}), "utf-8")
+    with pytest.raises(SystemExit):  # lang changed: refused
+        bv2.apply("ho6-H99")
+    live.write_text(json.dumps({"ho6-H99-01": {"action": "keep", "relevant": rel, "notes": "role:x lang:zh ref:short alt:pji57:2"}}), "utf-8")
+    bv2.apply("ho6-H99")
+    assert json.loads(draft.read_text("utf-8"))["notes"] == "role:x lang:zh ref:short alt:pji57:2"
