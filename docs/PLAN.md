@@ -73,6 +73,8 @@
 
 **2026-10-27 17:45 狀態**：S4 完成（主機已刪資料、停用 ssh.socket、關機）。holdout_v4 盲測（只跑一次，`eval/results/GPU1_v4.json`）：現行 0.868 → TMAX 0.975（22 題變好、0 題變差）、T48 0.966；沒有任何等級比現行差。T48 單一程式實測 8.2 GB、0.85 s，在 16 GB／1 s 限制內（配置時仍以加總 12.2 GB 為準）。下一步：rag-reviewer 審核 S4，操作員驗收；之後是 Gate／LLM 回答階段（混入率 8–11 % 要在那裡處理）。
 
+**2026-10-27 19:30 狀態**：GPU-1 結案（操作員「照現狀結案，差距交給新階段」；MILESTONES GPU-1 末段的驗收決定）。下一階段 Filter-2（產品辨識＋Gate 重定）：grilling 共識已達成，規格草稿在 scratchpad（`filter2-spec-draft.md`）送 fault-finder 審核中；操作員核准後才寫進 MILESTONES。要點：數字＋指稱詞辨識產品（57／78／106 那顆、the 106 drive）、過濾沿用、Gate 在 TMAX 與 T48 路徑各自重定、新封存題 holdout_v5 約 200 題（一半產品辨識）、三條目標（放行題混入 ≤ 1 %、證據率不掉、應作答題放行 ≥ 95 %）、dev 沒達標就不打封存題、需開一次 GPU 主機（約 US$5）。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
