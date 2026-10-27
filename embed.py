@@ -110,6 +110,16 @@ def queries_v4() -> list[str]:
     return [q["question"] for f in files if f.exists() for q in benchmark.load_jsonl(f)]
 
 
+def queries_v5(model: str) -> list[str]:
+    """Filter-2 item 7 (S5b): the holdout_v5 questions, for a first-stage lane of a dev-met path only (freeze part 2);
+    refused unless both freeze parts are committed. Never part of queries(): other lanes never see v5."""
+    import gpu
+    lanes = gpu.v5_lanes()
+    if not set(M3_LANES if model == "m3" else (model,)) & lanes:
+        raise SystemExit(f"{model}: not a first-stage lane of a dev-met path {sorted(lanes)}; holdout_v5 is not embedded for it")
+    return [q["question"] for q in gpu.v5_questions()]
+
+
 def queries() -> list[str]:
     return queries_v1() + queries_v2() + queries_v3() + queries_v4()
 
@@ -1189,6 +1199,7 @@ def main() -> int:
     ap.add_argument("--rerank-score", choices=list(RERANK), metavar="MODEL",
                     help="Rerank.2: score the stored candidate pairs of the --sets questions at --n")
     ap.add_argument("--n", type=int, choices=retrieve.RERANK_N, help="with --rerank-score: candidates per question")
+    ap.add_argument("--v5", action="store_true", help="Filter-2 S5b: embed only the holdout_v5 questions (dev-met lanes, both freeze parts committed)")
     ap.add_argument("--sets", default="dev", help=f"with --rerank-score: comma-separated, from {', '.join(SETS)}")
     a = ap.parse_args()
     if a.rerank_measure or a.rerank_score or a.rerank_convert:
@@ -1211,6 +1222,7 @@ def main() -> int:
         return 0
     if not a.model:
         ap.error("--model (or --rerank-convert / --rerank-measure / --rerank-score) is required")
+    v5 = queries_v5(a.model) if a.v5 else None  # Filter-2 S5b: refused before any store is read or model loaded
     if a.live:
         measure_live(a.model)
         return 0
@@ -1219,7 +1231,7 @@ def main() -> int:
             (OUT / lane).mkdir(parents=True, exist_ok=True)
         have = {r["sha"] for r in map(json.loads, (OUT / "m3-sparse" / "scores.jsonl").read_text("utf-8").splitlines())} \
             if (OUT / "m3-sparse" / "scores.jsonl").exists() else set()
-        todo_q = [q for q in sorted(set(queries())) if key("query", q) not in have]
+        todo_q = [q for q in sorted(set(v5 if a.v5 else queries())) if key("query", q) not in have]
         print("to score:", len(todo_q), "cached:", len(have))
         mp = OUT / "m3-sparse" / "meta.json"
         meta = json.loads(mp.read_text("utf-8")) if mp.exists() else {}  # keep recorded fields; run_m3 updates its own
@@ -1233,7 +1245,7 @@ def main() -> int:
     d.mkdir(parents=True, exist_ok=True)
     path, meta_path = d / "vectors.jsonl", d / "meta.json"
     have = load_store(path)
-    todo = pending(inputs(a.children, (LOCAL.get(a.model) or {}).get("reps", ("prefix",) if a.model in LLAMA else ("text", "prefix"))), have)
+    todo = pending({"query": sorted(set(v5))}, have) if a.v5 else pending(inputs(a.children, (LOCAL.get(a.model) or {}).get("reps", ("prefix",) if a.model in LLAMA else ("text", "prefix"))), have)
     print("to embed:", {k: len(v) for k, v in todo.items()}, "cached:", len(have))
     meta = json.loads(meta_path.read_text("utf-8")) if meta_path.exists() else {}
     dense2 = a.model in LLAMA or "reps" in LOCAL.get(a.model, {})

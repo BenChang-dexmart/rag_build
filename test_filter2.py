@@ -265,6 +265,128 @@ def test_v5_sealed_guard(tmp_path, monkeypatch):
     assert benchmark.HOLDOUT_V5 == benchmark.ROOT / "eval" / "holdout_v5.jsonl"
 
 
+# ---------------------------------------------------------------- S5b (item 7), toy data only; holdout_v5 never opened
+def _s5b_env(tmp_path, monkeypatch, parts=("part1", "part2"), met=("GPU1-TMAX",)):
+    """Toy freeze (part 2 verdicts), toy stores and host files under tmp_path; v5_questions never opens the real file."""
+    for a, sub in (("GPU_OUT", "gpu"), ("GPU_SEALED", "gpu-sealed"), ("GPU_SEALED_V5", "gpu-sealed-v5"), ("OUT", "out")):
+        monkeypatch.setattr(gpu, a, tmp_path / sub)
+    for a in ("S5B_QUERIES", "S5B_PAIRS"):
+        monkeypatch.setattr(gpu, a, tmp_path / f"{a}.json")
+    monkeypatch.setattr(gpu, "F2_FREEZE", tmp_path / "Filter2_freeze.json")
+    gpu.F2_FREEZE.write_text(json.dumps({"part1": {}, "part2": {"dev_verdict": {n: "dev met" if n in met else "not met" for n in r.PATHS}}}))
+    monkeypatch.setattr(gpu, "f2_committed", lambda *p, **k: set(p) <= set(parts))
+    monkeypatch.setattr(gpu, "f2_check_part1", lambda *a: None)
+    monkeypatch.setattr(r, "load_chunks", lambda *a, **k: [])
+    qs = [{"question": "toy 57 那顆"}, {"question": "toy two"}, {"question": "toy three"}]
+    monkeypatch.setattr(gpu, "v5_questions", lambda: qs if set(parts) >= {"part1", "part2"} else pytest.fail("holdout_v5 read"))
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "s2.json").write_text(json.dumps({"rerank": {"qwen3-rr-8b": {"s_per_pair": 0.01}, "mxbai-rr-large": {"s_per_pair": 0.01}}}))
+    return qs
+
+
+def test_s5b_refuses_before_part2(tmp_path, monkeypatch):
+    import embed
+    _s5b_env(tmp_path, monkeypatch, parts=("part1",))
+    (tmp_path / "back").mkdir()
+    for f in (gpu.s5b_pairs, gpu.dev_met, gpu.v5_lanes, gpu.s5b_merge, lambda: embed.queries_v5("bge-m3")):
+        with pytest.raises(SystemExit, match="both parts"):
+            f()
+    assert not gpu.S5B_PAIRS.exists() and not gpu.S5B_QUERIES.exists() and not gpu.GPU_SEALED_V5.exists()
+    (tmp_path / "p1").mkdir()
+    _s5b_env(tmp_path / "p1", monkeypatch)  # both parts committed, another detector in use
+    monkeypatch.setattr(gpu, "f2_check_part1", lambda *a: (_ for _ in ()).throw(SystemExit("the detector is frozen")))
+    for f in (gpu.s5b_pairs, lambda: embed.queries_v5("bge-m3")):
+        with pytest.raises(SystemExit, match="detector is frozen"):
+            f()
+    assert not gpu.S5B_PAIRS.exists()
+
+
+def test_s5b_embed_only_dev_met_lanes(tmp_path, monkeypatch):
+    """TMAX met (bm25 + bge-m3 + emb-gemma), T48 not (its m3-colbert lane): m3 and other lanes are refused."""
+    import embed
+    qs = _s5b_env(tmp_path, monkeypatch)
+    assert gpu.v5_lanes() == {"bge-m3", "emb-gemma"}
+    for m in ("bge-m3", "emb-gemma"):
+        assert embed.queries_v5(m) == [q["question"] for q in qs]
+    for m in ("m3", "granite", "gemini"):
+        with pytest.raises(SystemExit, match="not a first-stage lane"):
+            embed.queries_v5(m)
+    monkeypatch.setattr(gpu, "F2_FREEZE", tmp_path / "both.json")
+    gpu.F2_FREEZE.write_text(json.dumps({"part1": {}, "part2": {"dev_verdict": {n: "dev met" for n in r.PATHS}}}))
+    assert gpu.v5_lanes() == {"bge-m3", "emb-gemma", "m3-colbert"} and embed.queries_v5("m3")
+    assert "v5" not in inspect.getsource(embed.queries)  # plain embed.py runs never add holdout_v5
+    monkeypatch.setattr(embed, "load_store", lambda *a: pytest.fail("store read"))
+    monkeypatch.setattr(embed, "run_local", lambda *a: pytest.fail("model loaded"))
+    monkeypatch.setattr(gpu, "F2_FREEZE", tmp_path / "Filter2_freeze.json")  # TMAX met only
+    for m in ("m3", "granite"):
+        monkeypatch.setattr("sys.argv", ["embed.py", "--model", m, "--v5"])
+        with pytest.raises(SystemExit, match="not a first-stage lane"):
+            embed.main()
+
+
+def test_s5b_pairs_toy(tmp_path, monkeypatch, capsys):
+    """Dev-met path only (the not-met path gets no pairs), both routings, every v5 question, minus the stored v5 pairs;
+    only the texts the pairs need go to the host; counts only on screen."""
+    import embed
+    qs = _s5b_env(tmp_path, monkeypatch)
+    qk = [embed.key("query", q["question"]) for q in qs]
+    calls = []
+
+    def need(tiers, got, sw):
+        (name, x), = tiers.items()
+        calls.append((name, sw, got))
+        m = gpu.parse_config(x["verdict"])[1][0]
+        return {m: {(qk[0], ("on" if "short_ref" in sw else "of") + "c" * 62), (qk[1], "s" * 64)}}
+    monkeypatch.setattr(gpu, "s4_need", need)
+    m = "qwen3-rr-8b"
+    gpu.save_meta(gpu.GPU_SEALED_V5 / m, {"settings": gpu._hash(gpu.rr_gpu_settings(m)), "corpus": r.corpus_hash([])})
+    gpu.gpu_append(gpu.GPU_SEALED_V5 / m, [(qk[1] + "s" * 64, 1.0, False)])  # already in the v5 store
+    out = gpu.s5b_pairs()
+    assert sorted((n, sw) for n, sw, _ in calls) == sorted(("GPU1-TMAX", sw) for sw in (r.F2_SWITCHES, r.CONFIGS["B2-adopted"]))
+    assert all(got is qs for *_, got in calls)
+    assert out["pairs"] == {m: sorted([[qk[0], "of" + "c" * 62], [qk[0], "on" + "c" * 62]])}  # no mxbai-rr-large (T48 not met)
+    assert json.loads(gpu.S5B_PAIRS.read_text())["pairs"] == out["pairs"]
+    assert json.loads(gpu.S5B_QUERIES.read_text()) == ["toy 57 那顆"]  # only the texts the pairs need
+    printed = capsys.readouterr().out
+    assert "to score" in printed and "toy" not in printed and not any(k in printed for k in (*qk, "c" * 62))  # counts only
+    (tmp_path / "none").mkdir()
+    _s5b_env(tmp_path / "none", monkeypatch, met=())
+    with pytest.raises(SystemExit, match="stays sealed"):
+        gpu.s5b_pairs()
+
+
+def test_s5b_host_and_merge_target_gpu_sealed_v5(tmp_path, monkeypatch):
+    """Host: s3_model gets root index/gpu-sealed-v5/. Merge: into index/gpu-sealed-v5/ only (index/gpu/ and
+    index/gpu-sealed/ untouched), planned keys only, keys file written before the scores."""
+    _s5b_env(tmp_path, monkeypatch)
+    m = "qwen3-rr-8b"
+    seen = []
+    monkeypatch.setattr(gpu, "s3_model", lambda name, *a, sealed=False, root=None: seen.append((name, sealed, root)) or {"run": "run"})
+    gpu.S5B_QUERIES.write_text("[]")
+    gpu.S5B_PAIRS.write_text(json.dumps({"pairs": {m: [["q" * 64, x * 64] for x in "abd"]}}))
+    gpu.s5b("cpu", None)
+    assert seen == [(m, False, gpu.GPU_SEALED_V5)] and (gpu.OUT / "s5b.json").exists()
+    k = lambda c: "q" * 64 + c * 64  # noqa: E731
+    meta = {"settings": gpu._hash(gpu.rr_gpu_settings(m)), "corpus": r.corpus_hash([])}
+    back = tmp_path / "back"
+    gpu.save_meta(back / m, meta)
+    gpu.gpu_append(back / m, [(k("a"), 1.0, False), (k("b"), 2.0, True), (k("c"), 3.0, False)])
+    real = gpu.gpu_append
+    with monkeypatch.context() as mp:  # interrupted before the scores: the keys are already recorded
+        mp.setattr(gpu, "gpu_append", lambda d, rows: (_ for _ in ()).throw(KeyboardInterrupt()))
+        with pytest.raises(KeyboardInterrupt):
+            gpu.s5b_merge(back)
+    v5 = gpu.GPU_SEALED_V5 / m
+    assert set((v5 / gpu.S5B_KEYS).read_text().split()) == {k("a"), k("b")} and not (v5 / "scores.jsonl").exists()
+    (v5 / gpu.S5B_KEYS).unlink()
+    assert gpu.gpu_append is real
+    assert gpu.s5b_merge(back) == {m: {"planned": 3, "appended": 2, "missing": 1}}
+    assert gpu.load_v5_scores(m, []) == {k("a"): (1.0, False), k("b"): (2.0, True)}
+    assert json.loads((v5 / "meta.json").read_text())["settings"] == meta["settings"]
+    assert not gpu.GPU_OUT.exists() and not gpu.GPU_SEALED.exists()
+    assert gpu.s5b_merge(back)[m]["appended"] == 0
+
+
 # ---------------------------------------------------------------- Gate refit, targets, stop rule, v5 (items 0, 3, 4, 6, 8)
 def _row(i, group="PASS", lex=10.0, names=True, prods=("pji57",), c6=0.0, cpos=0, eh6=1.0, lang="zh", cat="spec", ref=None):
     f = {"n_hits": 6, "s1": 1.0, "margin": 0.1, "lex": lex, "ce": None, "names": names, "products": sorted(prods)}

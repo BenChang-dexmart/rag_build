@@ -166,3 +166,33 @@ S4 結束後（本機）：`.venv/bin/python gpu.py --s4-local`（內顯，不�
 - 第 8 步：claude_2 關機並確認 `stopped`。
 
 S5a 結束後（本機）：`RAG_SLOW=1` 跑 `test_filter2.py`（`--gpu1` 重跑的 hash 要等於 GPU-1 凍結檔），然後 `python3 retrieve.py --filter2`（Gate 重定、dev 三項目標、停止規則 → `eval/results/Filter2.json`、`Gate_fit_TMAX.json`、`Gate_fit_T48.json`），commit 後 `python3 gpu.py --f2-freeze2` 並 commit 凍結檔第二段。兩條路徑都沒達標就停在這裡，holdout_v5 保持封存。
+
+# S5b（Filter-2 第二次開機：holdout_v5 的重排分數，只給 dev 達標的路徑）
+
+目的：`eval/results/Filter2_freeze.json` 第二段判定「dev met」的路徑（TMAX：qwen3-rr-8b，T48：mxbai-rr-large），對 holdout_v5 每一題（不論能不能回答）補上重排分數，兩種路由（short_ref 開／關）的第一階段前 50 名都要有，分數放在 `index/gpu-sealed-v5/`（不是 `index/gpu/`，也不是 `index/gpu-sealed/`）。dev 沒達標的路徑不打分；兩條都沒達標就沒有 S5b，holdout_v5 保持封存。約 US$2。規格：MILESTONES Filter-2 item 6、7。
+
+- 第 0 步（本機，開機前；凍結檔兩段都已 commit 之後才會動；載入模型的工作一次一個）：
+  ```
+  cd /data/Dexmart/rag && .venv/bin/python -c "import gpu; print(sorted(gpu.v5_lanes()))"   # 要嵌入的 lane
+  .venv/bin/python embed.py --model bge-m3 --v5                         # 兩條路徑都用
+  .venv/bin/python embed.py --model emb-gemma --v5                      # 只在 TMAX 達標時
+  .venv/bin/python embed.py --model m3 --v5                             # 只在 T48 達標時（m3-colbert）
+  .venv/bin/python gpu.py --s5b-pairs && ./gpu_pack.sh s5b
+  ```
+  `embed.py --v5` 只嵌入 holdout_v5 的題目，只給 dev 達標路徑的第一階段 lane（TMAX：bge-m3、emb-gemma；T48：bge-m3、m3-colbert，`--model m3` 一次做 m3-sparse 與 m3-colbert）；不是這些 lane、或凍結檔兩段沒有都 commit，就拒絕（不讀向量、不載入模型）。寫入前先做 drift check（重新嵌入幾題已存的 dev 題，向量不同就停，同 Benchmark-5）。第一行印出的 lane 沒有的，那一行就不要跑（跑了會被拒絕）。
+  `--s5b-pairs` 只印數字：題數、要送上去的題數、每個模型需要幾組、已存幾組、要打幾組、估計時數。**開機前先把這幾個數字給操作員看**；總時數超過約 0.6 小時（約 US$2）就先停下來問。打包檔 `gpu_job/s5b_job.tgz` 含 holdout_v5 題目文字（`gpu_job/s5b_queries.json`，只有 pair 用得到的題目；重排模型需要原文）和 pair 的 hash（`gpu_job/s5b_pairs.json`）；`gpu_pack.sh` 會檢查兩段凍結已 commit、題目全是 holdout_v5 且正好是 pair 需要的、模型只屬於 dev 達標路徑，不符就刪掉打包檔並拒絕。
+- 第 2 步之後：`ssh.socket` 保持停用（`sudo systemctl disable --now ssh.socket`；`systemctl is-enabled ssh.socket` 應顯示 `disabled`），只用 `sudo systemctl start ssh` 暫時開 sshd，第 7 步關掉。
+- 第 5 步遠端執行（日期改成當天）：
+  ```
+  mkdir -p ~/rag && tar xzf ~/s5b_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/s5b.log && (nohup bash gpu_s5b.sh 2026-10-29T21:30+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/s5b.log
+  ```
+  正常時最後是每個達標路徑一行模型狀態（`"run": "run"`）、`S5b done`、`== done`。畫面只有數字。
+- 第 6 步：取回 `rag/gpu_job/s5b_result.tgz`，本機 `tar xzf gpu_job/s5b_result.tgz`。分數解到 `gpu_job/s5b_gpu/`。接著：
+  ```
+  .venv/bin/python gpu.py --s5b-merge
+  ```
+  只把計畫內、本機還沒有的組 append 到 `index/gpu-sealed-v5/<模型>/scores.jsonl`（設定和 chunk 集合不同就拒絕；兩段凍結沒 commit 也拒絕），key 先記在 `index/gpu-sealed-v5/<模型>/s5b_keys.txt` 再寫分數。`missing` 應為 0。
+- 第 7 步：刪除指令把檔名換成 `s5b_job.tgz`（主機上的 holdout_v5 題目文字、分數全部刪掉），`sudo systemctl stop ssh`，再確認 `ssh.socket` 仍是 `disabled`。
+- 第 8 步：claude_2 關機並確認 `stopped`。
+
+S5b 結束後（本機）：`python3 retrieve.py --filter2-v5`（只讀 `index/gpu-sealed-v5/`，每條達標路徑打一次分 → `eval/results/Filter2_v5.json`；檔案已存在就拒絕），只看彙總數字。

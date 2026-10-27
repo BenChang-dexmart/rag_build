@@ -256,9 +256,9 @@ CEILING = "qwen3-rr-8b"
 S3_HOURS = 6.0  # item 10 budget (about US$20)
 
 
-def gpu_dir(name: str, sealed: bool = False) -> Path:
-    """Item 6: the CUDA stores; holdout_v4 pairs go to the sealed tree."""
-    d = (GPU_SEALED if sealed else GPU_OUT) / name
+def gpu_dir(name: str, sealed: bool = False, root: Path | None = None) -> Path:
+    """Item 6: the CUDA stores; holdout_v4 pairs go to the sealed tree (Filter-2 S5b: `root`, index/gpu-sealed-v5/)."""
+    d = (root or (GPU_SEALED if sealed else GPU_OUT)) / name
     if embed.RR_OUT in d.parents or d == embed.RR_OUT:
         raise SystemExit("the CUDA path never writes index/rerank/")
     return d
@@ -577,14 +577,15 @@ def _repair(path: Path) -> None:
 
 
 def s3_model(name: str, device: str, pairs: list, qtext: dict, docs: dict, m2: dict, end: float, chunks: list,
-             sealed: bool = False) -> dict:
-    """One reranker of S3 (S4: `sealed`, the holdout_v4 pairs into index/gpu-sealed/); returns its status record."""
+             sealed: bool = False, root: Path | None = None) -> dict:
+    """One reranker of S3 (S4: `sealed`, the holdout_v4 pairs into index/gpu-sealed/; Filter-2 S5b: `root`); returns its
+    status record."""
     st = {"pairs": len(pairs)}
     if "error" in m2 or not (m2.get("smoke") or {}).get("ok"):
         return st | {"run": "not run: " + ("pipeline suspect (smoke check)" if m2.get("smoke") else "no S2 measurement")}
-    d = gpu_dir(name, sealed)
+    d = gpu_dir(name, sealed, root)
     _repair(d / "scores.jsonl")
-    have = load_gpu_scores(name, chunks, sealed)
+    have = load_gpu_scores(name, chunks, d=d)
     back = {embed.pair_key(qtext[q], docs[c]): (qtext[q], docs[c]) for q, c in pairs}
     todo = sorted(set(back) - set(have))
     if not todo:
@@ -606,7 +607,7 @@ def s3_model(name: str, device: str, pairs: list, qtext: dict, docs: dict, m2: d
         gpu_append(d, [(k, *v) for k, v in zip(ks, sc([back[k] for k in ks]))])
         if s % (step * 25) == 0:
             print(f"{name}: {s + len(ks)}/{len(todo)}", flush=True)
-    done = len(set(load_gpu_scores(name, chunks, sealed)) & set(back))
+    done = len(set(load_gpu_scores(name, chunks, d=d)) & set(back))
     return st | {"scored": done, "run": "run" if done == len(back) else f"not run: stopped at {done}/{len(back)} (budget)"}
 
 
@@ -1370,37 +1371,114 @@ def s5a_pairs() -> dict:
     return {"pairs": todo}
 
 
-def s5a(device: str, deadline: float | None, limit: int | None = None) -> dict:
-    """Session S5a on the host: the s5a_pairs.json pairs into index/gpu/ (resumable); status in out/s5a.json. Counts only."""
-    qtext, docs = texts(S5A_QUERIES)
+def s5_host(tag: str, qfile: Path, pfile: Path, root: Path | None, device: str, deadline: float | None,
+            limit: int | None = None) -> dict:
+    """Sessions S5a / S5b on the host: the pair file's pairs into index/gpu/ (S5a) or `root` (S5b: index/gpu-sealed-v5/),
+    resumable; status in out/<tag>.json. Counts only."""
+    qtext, docs = texts(qfile)
     res: dict = {"device": device, "start": time.time(), "models": {}}
-    score_plan(json.loads(S5A_PAIRS.read_text("utf-8"))["pairs"], device, qtext, docs,
+    score_plan(json.loads(pfile.read_text("utf-8"))["pairs"], device, qtext, docs,
                json.loads((OUT / "s2.json").read_text("utf-8")), deadline or float("inf"), retrieve.load_chunks(), res,
-               OUT / "s5a.json", limit=limit)
+               OUT / f"{tag}.json", limit=limit, root=root)
     res["total_s"] = round(time.time() - res["start"], 1)
-    (OUT / "s5a.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
-    print("S5a done", {m: x["run"] for m, x in res["models"].items()}, flush=True)
+    (OUT / f"{tag}.json").write_text(json.dumps(res, indent=1) + "\n", "utf-8")
+    print(f"{tag.capitalize()} done", {m: x["run"] for m, x in res["models"].items()}, flush=True)
     return res
 
 
-def s5a_merge(back: Path | None = None) -> dict:
-    """Local, after the S5a result is unpacked: the returned scores of the planned pairs are appended to index/gpu/<model>
-    (same settings and chunk set, keys not stored yet), their keys to S5A_KEYS. The S3 stores are never overwritten."""
-    back, chunks = back or S5A_BACK, retrieve.load_chunks()
-    plan, out = json.loads(S5A_PAIRS.read_text("utf-8"))["pairs"], {}
+def s5a(device: str, deadline: float | None, limit: int | None = None) -> dict:
+    """Session S5a on the host: the s5a_pairs.json pairs into index/gpu/."""
+    return s5_host("s5a", S5A_QUERIES, S5A_PAIRS, None, device, deadline, limit)
+
+
+def s5_merge(tag: str, pfile: Path, back: Path, root: Path, keys_name: str) -> dict:
+    """Local, after an S5a / S5b result is unpacked: the returned scores of the planned pairs are appended to
+    root/<model> (same settings and chunk set, keys not stored yet), their keys to keys_name. Stores are never overwritten."""
+    chunks = retrieve.load_chunks()
+    plan, out = json.loads(pfile.read_text("utf-8"))["pairs"], {}
     for m, pairs in plan.items():
         want = {q + c for q, c in pairs}
         got = load_gpu_scores(m, chunks, d=back / m) if (back / m / "meta.json").exists() else {}
-        d = gpu_dir(m)
-        have = load_gpu_scores(m, chunks)
+        d = gpu_dir(m, root=root)
+        have = load_gpu_scores(m, chunks, d=d)
         rows = [(k, *got[k]) for k in sorted(want & set(got) - set(have))]
         d.mkdir(parents=True, exist_ok=True)
-        with (d / S5A_KEYS).open("a", encoding="utf-8", newline="\n") as f:  # keys first: an interrupted merge never
+        if rows and not (d / "meta.json").exists():  # S5b: a new store takes the returned meta (settings checked above)
+            save_meta(d, json.loads((back / m / "meta.json").read_text("utf-8")))
+        with (d / keys_name).open("a", encoding="utf-8", newline="\n") as f:  # keys first: an interrupted merge never
             f.writelines(k + "\n" for k, *_ in rows)  # leaves an appended pair unrecorded
         gpu_append(d, rows)
         out[m] = {"planned": len(want), "appended": len(rows), "missing": len(want - set(got) - set(have))}
-    print("s5a merge:", out)
+    print(f"{tag} merge:", out)
     return out
+
+
+def s5a_merge(back: Path | None = None) -> dict:
+    """Local, after the S5a result is unpacked: into index/gpu/<model>, keys to S5A_KEYS. The S3 stores are never overwritten."""
+    return s5_merge("s5a", S5A_PAIRS, back or S5A_BACK, GPU_OUT, S5A_KEYS)
+
+
+# --- Filter-2 item 7, session S5b (dev-met paths only): holdout_v5 pairs into index/gpu-sealed-v5/ ---------------
+S5B_QUERIES, S5B_PAIRS = JOB / "s5b_queries.json", JOB / "s5b_pairs.json"  # v5 texts the pairs need, CUDA pair keys
+S5B_BACK = JOB / "s5b_gpu"  # the host's index/gpu-sealed-v5/ as it comes back (gpu_s5b.sh); merged by --s5b-merge
+S5B_KEYS = "s5b_keys.txt"
+
+
+def dev_met() -> dict[str, str]:
+    """Filter-2 items 4 / 6: the dev-met paths of freeze part 2 (name -> config); refused unless both parts are committed
+    and the detector in use is the one part 1 froze."""
+    if not f2_committed("part1", "part2"):
+        raise SystemExit("S5b needs eval/results/Filter2_freeze.json committed with both parts (python3 gpu.py --f2-freeze2, commit)")
+    f2_check_part1()
+    v = json.loads(F2_FREEZE.read_text("utf-8"))["part2"]["dev_verdict"]
+    return {n: cfg for n, cfg in retrieve.PATHS.items() if v.get(n) == "dev met"}
+
+
+def v5_lanes() -> set[str]:
+    """The first-stage lanes (BM25 aside) of the dev-met paths: the only lanes holdout_v5 is embedded for."""
+    return {x for cfg in dev_met().values() for x in parse_config(cfg)[0] if x != "bm25"}
+
+
+def s5b_pairs() -> dict:
+    """Local, after both freeze parts are committed and holdout_v5 is embedded for v5_lanes(): per dev-met path, its first
+    stage's fused top N (rr-50) of every v5 question under both routings, minus the pairs already in index/gpu-sealed-v5/.
+    Host files: the v5 texts those pairs need and the pair keys. Counts printed (no ids, no text)."""
+    paths = dev_met()
+    if not paths:
+        raise SystemExit("no path is dev met (freeze part 2): holdout_v5 stays sealed, no S5b")
+    qs, chunks = v5_questions(), retrieve.load_chunks()
+    need: dict[str, set] = {}
+    for name, cfg in paths.items():
+        for sw in (retrieve.F2_SWITCHES, retrieve.CONFIGS["B2-adopted"]):
+            for m, ps in s4_need({name: {"verdict": cfg}}, qs, sw).items():
+                need.setdefault(m, set()).update(ps)
+    todo = {}
+    for m, ps in sorted(need.items()):
+        have = load_v5_scores(m, chunks) if (GPU_SEALED_V5 / m / "meta.json").exists() else {}
+        todo[m] = sorted([q, c] for q, c in ps if q + c not in have)
+    qk = {q for ps in todo.values() for q, _ in ps}
+    S5B_QUERIES.write_text(json.dumps(sorted({q["question"] for q in qs if embed.key("query", q["question"]) in qk}),
+                                      ensure_ascii=False) + "\n", "utf-8")
+    S5B_PAIRS.write_text(json.dumps({"pairs": todo}) + "\n", "utf-8")
+    spp = {m: x.get("s_per_pair") for m, x in json.loads((OUT / "s2.json").read_text("utf-8"))["rerank"].items()}
+    print(f"s5b pairs: {len(qs)} questions, {len(qk)} to send, paths {len(paths)}")
+    for m in todo:
+        h = round(len(todo[m]) * spp[m] / 3600, 3) if spp.get(m) else None
+        print(f"  {m}: {len(need[m])} needed, {len(need[m]) - len(todo[m])} stored, {len(todo[m])} to score, estimate {h} h")
+    return {"pairs": todo}
+
+
+def s5b(device: str, deadline: float | None, limit: int | None = None) -> dict:
+    """Session S5b on the host: the s5b_pairs.json pairs into index/gpu-sealed-v5/ (never index/gpu/ or index/gpu-sealed/)."""
+    return s5_host("s5b", S5B_QUERIES, S5B_PAIRS, GPU_SEALED_V5, device, deadline, limit)
+
+
+def s5b_merge(back: Path | None = None) -> dict:
+    """Local, after the S5b result is unpacked: into index/gpu-sealed-v5/<model>, keys to S5B_KEYS first; refused unless
+    both freeze parts are committed (the store is sealed)."""
+    if not f2_committed("part1", "part2"):
+        raise SystemExit("index/gpu-sealed-v5/ is written only after eval/results/Filter2_freeze.json is committed with both parts")
+    return s5_merge("s5b", S5B_PAIRS, back or S5B_BACK, GPU_SEALED_V5, S5B_KEYS)
 
 
 # --- S4 (GPU-1 item 8 after the freeze; item 7 one-process check): holdout_v4 for the frozen configs only ----------
@@ -1456,7 +1534,7 @@ def s4_need(tiers: dict, qs: list[dict], sw: tuple = retrieve.DEFAULT) -> dict[s
             try:
                 top = [c for _, c in fused.search(q["question"], rr[2])]
             except KeyError:
-                raise SystemExit(f"{name}: a v4 question is not embedded in one of {ls[1:]} (run embed.py first)") from None
+                raise SystemExit(f"{name}: a question is not embedded in one of {ls[1:]} (run embed.py first; S5b: --v5)") from None
             got |= ({(q["question"], retrieve.prefix_text(c, c["text"])) for c in top} if rr[0] == OV
                     else {(embed.key("query", q["question"]), dk(c)) for c in top})
     return need
@@ -1503,14 +1581,14 @@ def one_process(name: str, device: str, timing: list[tuple[str, list[str]]], s2r
 
 
 def score_plan(plan: dict[str, list], device: str, qtext: dict, docs: dict, s2r: dict, end: float, chunks: list, res: dict,
-               out: Path, sealed: bool = False, limit: int | None = None) -> None:
+               out: Path, sealed: bool = False, limit: int | None = None, root: Path | None = None) -> None:
     """S4 / Filter-2 S5a on the host: each reranker of the plan (item-4 order) scores its pairs with s3_model; status into
     res["models"] and `out` after each model. Counts only."""
     OUT.mkdir(parents=True, exist_ok=True)
     for name in [m for m in RR_ORDER if m in plan]:
         pairs = plan[name][:limit]
         try:
-            st = s3_model(name, device, pairs, qtext, docs, s2r["rerank"].get(name) or {}, end, chunks, sealed=sealed)
+            st = s3_model(name, device, pairs, qtext, docs, s2r["rerank"].get(name) or {}, end, chunks, sealed=sealed, root=root)
         except (Exception, SystemExit) as e:
             st = {"pairs": len(pairs), "run": f"not run: error {type(e).__name__}: {e}"[:300]}
         res["models"][name] = st
@@ -1665,6 +1743,9 @@ def main() -> int:
     ap.add_argument("--s5a-pairs", action="store_true", help="local, after freeze part 1: the Filter-2 S5a host files (dev)")
     ap.add_argument("--s5a", action="store_true", help="host: the S5a pairs into index/gpu/")
     ap.add_argument("--s5a-merge", action="store_true", help="local: append the returned S5a scores to index/gpu/")
+    ap.add_argument("--s5b-pairs", action="store_true", help="local, after both freeze parts: the S5b host files (holdout_v5)")
+    ap.add_argument("--s5b", action="store_true", help="host: the S5b pairs into index/gpu-sealed-v5/")
+    ap.add_argument("--s5b-merge", action="store_true", help="local: append the returned S5b scores to index/gpu-sealed-v5/")
     ap.add_argument("--hours", type=float, default=S3_HOURS)
     ap.add_argument("--only", help="dry run: comma-separated models (S2)")
     ap.add_argument("--limit", type=int, help="dry run: questions per set (S2, pairs) or pairs per model (S3)")
@@ -1690,6 +1771,13 @@ def main() -> int:
         s5a(a.device, datetime.datetime.fromisoformat(a.deadline).timestamp() if a.deadline else None, a.limit)
     if a.s5a_merge:
         s5a_merge()
+    if a.s5b_pairs:
+        s5b_pairs()
+    if a.s5b:
+        import datetime
+        s5b(a.device, datetime.datetime.fromisoformat(a.deadline).timestamp() if a.deadline else None, a.limit)
+    if a.s5b_merge:
+        s5b_merge()
     if a.pairs:
         build_pairs(a.limit)
     if a.pairs_extra:
