@@ -2571,7 +2571,7 @@ FILTER2_V5 = ROOT / "eval" / "results" / "Filter2_v5.json"  # item 8: holdout_v5
 GATE_FIT_PATH = {n: ROOT / "eval" / "results" / f"Gate_fit_{n.split('-', 1)[1]}.json" for n in PATHS}  # item 3
 F2_CAND, F2_FLOORS, F2_FLOOR = "C", (0.97, 0.95, 0.90), 0.97  # item 3: candidate C refitted; floors shown, 0.97 fits and judges
 F2_CONT, F2_ANSWERED, F2_MIN_N = 0.01, 0.95, 8  # item 0 (a), (c); item 5: n < 8 not reported
-V5_EXPECT = None  # item 5: the writer's count table {"total": n, "cells": {"ref|lang|expected_gate": n}}, set before any scoring
+V5_EXPECT = {"total": 168, "cells": {"-|en|ABSTAIN": 4, "-|en|PASS": 17, "-|zh|ABSTAIN": 10, "-|zh|PASS": 32, "alias|en|PASS": 9, "alias|zh|PASS": 15, "compare|en|PASS": 4, "compare|zh|PASS": 5, "none|en|CLARIFY": 3, "none|zh|CLARIFY": 5, "probe|en|PASS": 4, "probe|zh|PASS": 8, "short|en|PASS": 20, "short|zh|PASS": 32}}  # Benchmark-6 merge 2026-10-28 (v5_expect.json, doc dimension summed); item 5: the writer's count table {"total": n, "cells": {"ref|lang|expected_gate": n}}, set before any scoring
 
 
 def _note(q: dict, key: str) -> str | None:
