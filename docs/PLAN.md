@@ -71,7 +71,7 @@
 
 **2026-10-27 16:30 狀態**：S3 與 TMAX 加跑完成，主機已刪資料並關機（stopped，16:18）；`--tigpu`、`retrieve.py --gpu1`、`--freeze` 完成並 commit。不限硬體（TMAX）最佳：BM25＋bge-m3＋emb-gemma＋qwen3-rr-8b 重排前 50，EvidenceHit@6 0.986（基準 0.901）；48 GB 卡（T48）最佳：BM25＋bge-m3＋m3-colbert＋mxbai-rr-large 重排前 50，0.976。下一步：S4（holdout_v4 盲測，需要再開機一次，程式未寫）。主機 `ssh.socket` 仍 active，下次開機先 `sudo systemctl disable --now ssh.socket`。
 
-**2026-10-27 17:45 狀態**：S4 完成（主機已刪資料、停用 ssh.socket、關機）。holdout_v4 盲測（只跑一次，`eval/results/GPU1_v4.json`）：現行 0.868 → TMAX 0.975（22 題變好、0 題變差）、T48 0.966；沒有任何等級比現行差。T48 單一程式實測 8.2 GB、0.85 s，在限制內。下一步：rag-reviewer 審核 S4，操作員驗收；之後是 Gate／LLM 回答階段（混入率 8–11 % 要在那裡處理）。
+**2026-10-27 17:45 狀態**：S4 完成（主機已刪資料、停用 ssh.socket、關機）。holdout_v4 盲測（只跑一次，`eval/results/GPU1_v4.json`）：現行 0.868 → TMAX 0.975（22 題變好、0 題變差）、T48 0.966；沒有任何等級比現行差。T48 單一程式實測 8.2 GB、0.85 s，在 16 GB／1 s 限制內（配置時仍以加總 12.2 GB 為準）。下一步：rag-reviewer 審核 S4，操作員驗收；之後是 Gate／LLM 回答階段（混入率 8–11 % 要在那裡處理）。
 
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
