@@ -92,6 +92,13 @@
    - Benchmark-6：第一輪裁決全部完成，1 題刪除（ho6-H08-02），8 題改寫要重新盲驗。發現每批名額限制讓裁決者刪掉也有答案的段落；改成全體每段最多 4 題（操作員規則照字面）＋檢查原因寫進封存目錄，子代理在改 `eval/bv2.py`。之後：第二輪裁決補回段落 → 重新 strip 有改寫的批 → 重新盲驗 → samefact、audit、merge。ref:none 現在 8 題（zh、en 都不到 8，不分語言報）。
    - 驗收清單加一項：程式的 abandoned 定義比 2(b) 字面窄（只影響回報計數，不影響路由）。
 
+**2026-10-28 02:50 狀態（S5a 已可開機）**：
+   - 逗號規則：claude_2 決定（操作員授權 2026-10-28），MILESTONES 2(b) 已改並註明；dev 路由 25 → 26、abandoned 0、harmful／off-label／partial／rerouted 0。
+   - Filter-2 程式審核第 4 輪「可以合併」，commit 4051b4e；凍結第一段 commit 394b919。
+   - `gpu.py --s5a-pairs`：379 題；mxbai-rr-large 要打 825 組（約 0.004 h），qwen3-rr-8b 要打 719 組（約 0.016 h）；打包 `gpu_job/s5a_job.tgz` sha e78308f1…。主機時間主要是開機和載模型。
+   - **明天到公司**：照 `docs/GPU-RUNBOOK.md` S5a 段第 1–8 步（開機前先看上面數字；第 5 步日期改成當天，`gpu_s5a.sh <當天>T21:30+08:00`）。回來後 `gpu.py --s5a-merge` → `RAG_SLOW=1` `test_filter2.py` → `retrieve.py --filter2` → commit → `gpu.py --f2-freeze2` → commit。dev 沒達標的路徑不打封存題。
+   - Benchmark-6：裁決與重複事實檢查完成，29 批檢查 0 問題；正在逐題檢查 CLARIFY／ABSTAIN（H07、H08、H28、H29），之後最後一次 overlap、merge 成 `eval/holdout_v5.jsonl`＋`V5_EXPECT`。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
