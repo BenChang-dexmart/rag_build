@@ -113,3 +113,5 @@
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
+
+**2026-10-28 23:00 狀態**：LLM-1 結案（操作員「先照A結案」，其餘委由 claude_2）。選定 gemma4-26b-moe；holdout_v6 (a)(b)(c) 達標、(d) 0.553 未達（17 題反問、0 題答錯），紀錄在 MILESTONES LLM-1 Result 末段。主機已清理並 stopped（22:05）；**主機 22:00 自動關機，晚上開機要算進去**。下一階段（生成答案）開始前先處理：(1) 考題來源：三份 PJI 文件已被 dev 用盡，新題改用其他文件或舊 chat-bot 的真實客戶問題；(2) 門檻精度：改成信賴區間或「允許錯幾題」，不再用小數點三位的比率判 1–2 題的差距；(3) 規則修改「閘門反問＋LLM 說沒答案 → 拒答並附提示」在 dev 驗證；(4) 第一次開機順便補 TMAX 報告列（`llm1.py --pairs --tmax gemma4-26b-moe`、`--ans-requests --tmax`、`--tmax-score`）；(5) 與舊 chat-bot 盲測對打（三項顯著勝出，只送 dev 題）。
