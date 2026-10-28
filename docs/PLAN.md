@@ -108,6 +108,8 @@
 
 **2026-10-28 10:40 狀態**：S5a、S5b 都跑完，主機已刪資料並關機（stopped 10:30）。dev 兩條路徑達標；holdout_v5 兩條都沒達標（TMAX 混入 1.17 %、放行 85.7 %；T48 2.11 %、85.7 %；證據率兩條都不變差）。主因：產品辨識在新題的召回率 zh 0.625、en 0.75；另外文件沒寫的 14 題 Gate 一題都沒拒答。最終審核「有條件通過」（`reviews/2026-10-28-Filter2-final.md`），已處理。等操作員決定：結案方式與下一階段。
 
+**2026-10-28 11:30 狀態**：Filter-2 PASSED（照 A 結案）。LLM-1 規格經三輪挑錯、操作員核准（「80 %」「不用管預算」），已寫進 MILESTONES。主路徑 T48、每題 3 秒；候選 Qwen3 14B、Qwen 3.6-27B、Gemma 4 26B MoE；dev 用 v2 dev＋en dev＋dev_v5（用過的 holdout_v5）；新封存題 holdout_v6（Benchmark-7，`ho7-`）。順序：(1) Benchmark-7 寫題 brief 先定稿並記 sha256（在讀 dev_v5 之前）；(2) 開 Benchmark-7 出題（子代理，可並行）；(3) holdout_v5 → `eval/dev_v5.jsonl`＋pair 複製到 `index/gpu/`＋測試；(4) LLM-ID／LLM-ANS 程式、prompt 第 1 版、主機 runtime 腳本；(5) 開機跑 dev。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
