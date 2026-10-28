@@ -323,8 +323,8 @@ def run_m3(todo_q: list[str], meta: dict, out: Path = OUT, lanes: tuple = M3_LAN
     tok = AutoTokenizer.from_pretrained(M3["id"], revision=M3["revision"])
     model = AutoModel.from_pretrained(M3["id"], revision=M3["revision"], torch_dtype=torch.float32).eval()
     heads = {}
-    for name, out in (("sparse", 1), ("colbert", 1024)):
-        lin = torch.nn.Linear(1024, out)
+    for name, dim in (("sparse", 1), ("colbert", 1024)):  # `dim`, not `out`: `out` is the store path used below
+        lin = torch.nn.Linear(1024, dim)
         lin.load_state_dict(torch.load(hf_hub_download(M3["id"], f"{name}_linear.pt", revision=M3["revision"]),
                                        map_location="cpu"))
         heads[name] = lin.eval()
