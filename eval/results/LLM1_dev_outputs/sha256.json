@@ -1,0 +1,14 @@
+{
+ "gemma4-26b-moe/r1/ans-rerun.jsonl": "e898e6144b0c543e24749e70523b12b9a030653f29907c850a8e88d575eebeca",
+ "gemma4-26b-moe/r1/ans.jsonl": "bb07a91786838788c411735aab71fa676ab6a24d1e06a3b518525c99c7b11882",
+ "gemma4-26b-moe/r1/id-rerun.jsonl": "471b3939c0a66d2aa4ef2672f2a1d8bd6b3e90e1c29766607ea031ec9219df61",
+ "gemma4-26b-moe/r1/id.jsonl": "f684cde30b2e973891798735a0a7e7f1babd856c246a12e671b1d83b9ad3e622",
+ "qwen3-14b/r1/ans-rerun.jsonl": "37fdb64ea717a5b8e54eab45a0979ee76c5e2d832c7cebf21a2073e453b1a8f4",
+ "qwen3-14b/r1/ans.jsonl": "8a2b366a658cbcd53d81c8ab033c3b63c142728458ad1cc7cf35888937b628f3",
+ "qwen3-14b/r1/id-rerun.jsonl": "0a8274c90844d7586a656d38fe0c5bfcdda4956992989b295b6cdceae7e3052c",
+ "qwen3-14b/r1/id.jsonl": "361ecc2144670f8ebd5ea3706bc933789a54cce96705c201e2d028e85958763c",
+ "qwen3.6-27b/r1/ans-rerun.jsonl": "77372ab5618c6dc77e012e2ede7c0cb618a283365356a971f3e40127d2fd3c0b",
+ "qwen3.6-27b/r1/ans.jsonl": "81750db694e5caf5338e7463518c24773d70f454fbe353a7c2965f5ab76c9fa8",
+ "qwen3.6-27b/r1/id-rerun.jsonl": "06e1db43be80aef46c6e4c74fb50b0291063abdbe43bd4101e963e3d852197f0",
+ "qwen3.6-27b/r1/id.jsonl": "2f4e71be92d3c08dc592c627152dcf060ccd0de24c154c67a76fcf8d7a95844e"
+}

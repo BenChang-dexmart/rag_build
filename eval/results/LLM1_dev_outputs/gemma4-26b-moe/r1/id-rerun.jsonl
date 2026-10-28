@@ -1,0 +1,20 @@
+{"key": "gemma4-26b-moe|bv0-037|id-rerun|r1", "seconds": 0.1869, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 593, "tokens_out": 17}
+{"key": "gemma4-26b-moe|bv1-034|id-rerun|r1", "seconds": 0.1964, "text": "{\"not_products\": [] , \"products\": [], \"status\": \"none\"}", "tokens_in": 605, "tokens_out": 18}
+{"key": "gemma4-26b-moe|bv2-057|id-rerun|r1", "seconds": 0.1863, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 606, "tokens_out": 17}
+{"key": "gemma4-26b-moe|bv2-061|id-rerun|r1", "seconds": 0.1952, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 614, "tokens_out": 18}
+{"key": "gemma4-26b-moe|bv2-097|id-rerun|r1", "seconds": 0.1954, "text": "{\"not_products\": [] , \"products\": [], \"status\": \"none\"}", "tokens_in": 610, "tokens_out": 18}
+{"key": "gemma4-26b-moe|bv2-124|id-rerun|r1", "seconds": 0.1954, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 611, "tokens_out": 18}
+{"key": "gemma4-26b-moe|bv2-128|id-rerun|r1", "seconds": 0.1867, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 599, "tokens_out": 17}
+{"key": "gemma4-26b-moe|en-014|id-rerun|r1", "seconds": 0.1871, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 608, "tokens_out": 17}
+{"key": "gemma4-26b-moe|en-039|id-rerun|r1", "seconds": 0.1877, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 616, "tokens_out": 17}
+{"key": "gemma4-26b-moe|en-046|id-rerun|r1", "seconds": 0.1863, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 612, "tokens_out": 17}
+{"key": "gemma4-26b-moe|ho2-002|id-rerun|r1", "seconds": 0.1949, "text": "{\"not_products\": [] , \"products\": [], \"status\": \"none\"}", "tokens_in": 605, "tokens_out": 18}
+{"key": "gemma4-26b-moe|ho2-017|id-rerun|r1", "seconds": 0.1857, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 605, "tokens_out": 17}
+{"key": "gemma4-26b-moe|ho2-028|id-rerun|r1", "seconds": 0.1945, "text": "{\"not_products\": [] , \"products\": [], \"status\": \"none\"}", "tokens_in": 594, "tokens_out": 18}
+{"key": "gemma4-26b-moe|ho6-001|id-rerun|r1", "seconds": 0.2038, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 612, "tokens_out": 19}
+{"key": "gemma4-26b-moe|ho6-066|id-rerun|r1", "seconds": 0.1948, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 606, "tokens_out": 18}
+{"key": "gemma4-26b-moe|ho6-073|id-rerun|r1", "seconds": 0.195, "text": "{\"not_products\": [] , \"products\": [], \"status\": \"none\"}", "tokens_in": 604, "tokens_out": 18}
+{"key": "gemma4-26b-moe|ho6-091|id-rerun|r1", "seconds": 0.195, "text": "{\"not_products\": [] , \"products\": [], \"status\": \"none\"}", "tokens_in": 615, "tokens_out": 18}
+{"key": "gemma4-26b-moe|ho6-097|id-rerun|r1", "seconds": 0.2212, "text": "{\"not_products\": [\"106\"], \"products\": [], \"status\": \"none\"}", "tokens_in": 607, "tokens_out": 21}
+{"key": "gemma4-26b-moe|ho6-124|id-rerun|r1", "seconds": 0.1953, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 603, "tokens_out": 18}
+{"key": "gemma4-26b-moe|ho6-168|id-rerun|r1", "seconds": 0.1961, "text": "{\"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 621, "tokens_out": 18}

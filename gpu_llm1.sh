@@ -16,7 +16,13 @@ LOG=gpu_job/out/llm1_$PHASE.log
 RES=gpu_job/llm1${V}_${PHASE#v6-}_result.tgz; RES=${RES/latency/lat}
 FULL=gpu_job/out/llm1_${PHASE}_full.log
 export VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1  # no usage stats or telemetry (also set in llm1_host.py)
+# The host has no CUDA toolkit: flashinfer's sampler JIT needs nvcc and fails at vLLM warm-up (2026-10-28 session).
+# Decoding is greedy (temperature 0), so the PyTorch sampler gives the same tokens.
+export VLLM_USE_FLASHINFER_SAMPLER=0
 source ./gpu_boot.sh  # .venv-gpu (reranker), CUDA check
+# triton compiles a C helper against Python.h at first use (missing on the host 2026-10-28)
+[ -f /usr/include/python3.12/Python.h ] || { sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3.12-dev >/dev/null; } \
+  || { echo "PYTHON3.12-DEV INSTALL FAILED"; exit 1; }
 echo "== llm venv"
 uv venv -q --allow-existing --python 3.12 .venv-llm || { echo "VENV FAILED"; exit 1; }
 uv pip install -q --python .venv-llm -r requirements-llm.txt --torch-backend auto || { echo "INSTALL FAILED"; exit 1; }

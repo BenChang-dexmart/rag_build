@@ -1,0 +1,20 @@
+{"key": "qwen3-14b|bv0-003|ans-rerun|r1", "seconds": 0.6275, "text": "{\"verdict\": \"answers\"}", "tokens_in": 2149, "tokens_out": 8}
+{"key": "qwen3-14b|bv0-030|ans-rerun|r1", "seconds": 0.5696, "text": "{\n  \"verdict\": \"answers\"\n}", "tokens_in": 1547, "tokens_out": 11}
+{"key": "qwen3-14b|bv1-010|ans-rerun|r1", "seconds": 0.7862, "text": "{\"verdict\": \"answers\"}", "tokens_in": 2851, "tokens_out": 8}
+{"key": "qwen3-14b|bv2-007|ans-rerun|r1", "seconds": 0.6041, "text": "{\"verdict\": \"answers\"}", "tokens_in": 2057, "tokens_out": 8}
+{"key": "qwen3-14b|bv2-015|ans-rerun|r1", "seconds": 1.0955, "text": "{\"verdict\": \"no\"}", "tokens_in": 4276, "tokens_out": 8}
+{"key": "qwen3-14b|bv2-031|ans-rerun|r1", "seconds": 0.7704, "text": "{\"verdict\": \"answers\"}", "tokens_in": 2782, "tokens_out": 8}
+{"key": "qwen3-14b|bv2-048|ans-rerun|r1", "seconds": 0.6674, "text": "{\"verdict\": \"answers\"}", "tokens_in": 2333, "tokens_out": 8}
+{"key": "qwen3-14b|bv2-125|ans-rerun|r1", "seconds": 0.6559, "text": "{\"verdict\": \"answers\"}", "tokens_in": 2230, "tokens_out": 8}
+{"key": "qwen3-14b|bv2-145|ans-rerun|r1", "seconds": 0.5229, "text": "{\"verdict\": \"answers\"}", "tokens_in": 1620, "tokens_out": 8}
+{"key": "qwen3-14b|en-024|ans-rerun|r1", "seconds": 0.8426, "text": "{\n  \"verdict\": \"answers\"\n}", "tokens_in": 2830, "tokens_out": 11}
+{"key": "qwen3-14b|en-035|ans-rerun|r1", "seconds": 0.99, "text": "{\"verdict\": \"answers\"}", "tokens_in": 3790, "tokens_out": 8}
+{"key": "qwen3-14b|ho1-009|ans-rerun|r1", "seconds": 0.5535, "text": "{\"verdict\": \"answers\"}", "tokens_in": 1721, "tokens_out": 8}
+{"key": "qwen3-14b|ho6-010|ans-rerun|r1", "seconds": 0.5056, "text": "{\"verdict\": \"answers\"}", "tokens_in": 1538, "tokens_out": 8}
+{"key": "qwen3-14b|ho6-021|ans-rerun|r1", "seconds": 0.4607, "text": "{\"verdict\": \"answers\"}", "tokens_in": 1337, "tokens_out": 8}
+{"key": "qwen3-14b|ho6-065|ans-rerun|r1", "seconds": 0.65, "text": "{\"verdict\": \"answers\"}", "tokens_in": 2213, "tokens_out": 8}
+{"key": "qwen3-14b|ho6-078|ans-rerun|r1", "seconds": 0.5785, "text": "{\"verdict\": \"answers\"}", "tokens_in": 1910, "tokens_out": 8}
+{"key": "qwen3-14b|ho6-082|ans-rerun|r1", "seconds": 0.9555, "text": "{\"verdict\": \"answers\"}", "tokens_in": 3619, "tokens_out": 8}
+{"key": "qwen3-14b|ho6-105|ans-rerun|r1", "seconds": 0.5773, "text": "{\"verdict\": \"answers\"}", "tokens_in": 1910, "tokens_out": 8}
+{"key": "qwen3-14b|ho6-121|ans-rerun|r1", "seconds": 0.678, "text": "{\"verdict\": \"no\"}", "tokens_in": 2371, "tokens_out": 8}
+{"key": "qwen3-14b|ho6-129|ans-rerun|r1", "seconds": 0.6239, "text": "{\"verdict\": \"answers\"}", "tokens_in": 2136, "tokens_out": 8}
