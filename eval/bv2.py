@@ -19,14 +19,20 @@ Benchmark-5: `--stage bv5` (work dir bv5/) writes the English dev slice (plan de
 Benchmark-6: `--stage bv6` (work dir bv6/) writes holdout_v5 (plan holdout, merge holdout): batches by `ref` (short / none /
 compare / alias / probe, MILESTONES Filter-2 item 5), a per-batch section slot budget that keeps every PJI section at most
 BV6_PJI_CAP short / none / compare questions (alias is general half), the extra `check` rules and merge's count table v5_expect.json.
+
+Benchmark-7: `--stage bv7` (work dir bv7/) writes holdout_v6 (ids ho7-, MILESTONES LLM-1 item 7) with the bv6 code and the BV7
+quotas; every question's same-fact reference is v2 dev + en dev + dev_v5 (PJI questions included; plan, overlap and merge
+refuse while eval/dev_v5.jsonl is missing); ref:compare names at least one product by its number only; count table v6_expect.json.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
 import random
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -93,6 +99,13 @@ BV6_MIN_SECTION = 100  # characters; a shorter PJI section (title line, one cell
 BV6_SHORT_MIX = {"exact_spec": 3, "natural_language_paraphrase": 3, "technical_identifier": 2, "protocol_howto": 2}
 BV6_PROBE_MIX = {"technical_identifier": 5, "protocol_howto": 3, "natural_language_paraphrase": 2}
 BV6_NUM = {"pji57": "57", "pji78": "78", "pji106": "106"}  # the bare numbers the Filter-2 detector reads
+# Benchmark-7 (bv7 mode, LLM-1 item 7): holdout_v6 (ids ho7-), same process and code as bv6, these quotas (claude_2's split)
+HOLDOUT_V6 = ROOT / "eval" / "holdout_v6.jsonl"
+DEV_V5 = ROOT / "eval" / "dev_v5.jsonl"  # unchanged copy of the spent holdout_v5 (LLM-1 item 6); part of bv7's same-fact reference
+BV7 = {"short": {"zh": 38, "en": 22}, "none": {"zh": 12, "en": 8}, "compare": {"zh": 13, "en": 7}, "alias_per_doc": 5,
+       "canopen": 32, "mit": 7, "cross": 6, "unsupported": 40, "probe": 15}  # 60 / 20 / 20 / 15 alias / 15 probe / 40 / 30 ordinary
+BV6 = {"short": BV6_SHORT, "none": BV6_NONE, "compare": BV6_COMPARE, "alias_per_doc": BV6_ALIAS_PER_DOC, "canopen": BV6_CANOPEN,
+       "mit": BV6_MIT, "cross": BV6_CROSS, "unsupported": BV6_UNSUPPORTED, "probe": BV6_PROBE}
 BV6_PHRASING = {"en": "Write every question in English, as an English-speaking customer or integrator would ask it: not a "
                       "translation of a Chinese question and no sentence copied from the document. Add notes token lang:en.",
                 "zh": "Write as a real customer, Traditional Chinese first, some English mixed in, colloquial; never copy a "
@@ -106,14 +119,14 @@ PHRASING = {"en": "Write every question in English, as an English-speaking custo
 
 
 def configure(stage: str) -> None:
-    """--stage bv4 / bv5 / bv6: work dir, id prefix and reference set (MILESTONES Benchmark-4 item 3, Benchmark-5 item 4)."""
+    """--stage bv4 / bv5 / bv6 / bv7: work dir, id prefix and reference set (MILESTONES Benchmark-4 item 3, Benchmark-5 item 4)."""
     global STAGE, WORK
-    if stage not in ("bv2", "bv4", "bv5", "bv6"):
+    if stage not in ("bv2", "bv4", "bv5", "bv6", "bv7"):
         raise SystemExit(f"unknown stage {stage}")
     STAGE = stage
     if stage != "bv2":
         WORK = WORK.parent / stage
-        PREFIX["holdout"] = {"bv4": "ho4", "bv5": "ho5", "bv6": "ho6"}[stage]
+        PREFIX["holdout"] = {"bv4": "ho4", "bv5": "ho5", "bv6": "ho6", "bv7": "ho7"}[stage]
     if stage == "bv5":
         PREFIX["dev"] = "en"
 
@@ -134,7 +147,7 @@ def _dump_sections(path: Path, secs: dict, keys) -> None:
 
 def _v1():
     """Reference questions a new question must not repeat: v1 for BV2, v2 dev for Benchmark-4 and -5."""
-    if STAGE in ("bv4", "bv5", "bv6"):
+    if STAGE in ("bv4", "bv5", "bv6", "bv7"):
         return benchmark.load_jsonl(benchmark.BENCH_V2)
     return benchmark.load_jsonl(benchmark.BENCH) + benchmark.load_jsonl(retrieve.HOLDOUT)
 
@@ -333,11 +346,11 @@ def plan_bv6(which: str = "") -> None:
     pool is the sections neither v2 dev nor en dev uses; holdout_v4 is not read. PJI sections get slots (_deal_slots): the
     quotas of the four PJI refs are cut to what the 4-per-section cap leaves, the asked numbers stay in `spec_n`."""
     if which != "holdout":
-        raise SystemExit("bv6 plan needs the set: `plan holdout`")
+        raise SystemExit(f"{STAGE} plan needs the set: `plan holdout`")
     if not benchmark.BENCH_EN.exists():
         raise SystemExit("holdout_v5 plan needs the merged English dev file (it is part of the same-fact reference)")
     secs = _sections(retrieve.load_chunks())
-    for d in ("src", "draft", "blind", "verify", "dispute", "adjudicate", "samefact"):
+    for d in ("src", "draft", "blind", "verify", "dispute", "adjudicate", "samefact") + (("neardup",) if STAGE == "bv7" else ()):
         (WORK / d).mkdir(parents=True, exist_ok=True)
     if any((WORK / "draft").glob("*.jsonl")):
         raise SystemExit("drafts exist; plan would overwrite plan.json")
@@ -356,7 +369,8 @@ def plan_bv6(which: str = "") -> None:
             if ref in ("short", "none", "compare"):
                 pji.append(items[-1])
 
-    for ref, tot in (("short", BV6_SHORT), ("none", BV6_NONE), ("compare", BV6_COMPARE)):
+    Q = BV7 if STAGE == "bv7" else BV6
+    for ref, tot in (("short", Q["short"]), ("none", Q["none"]), ("compare", Q["compare"])):
         for lg, n in tot.items():
             if ref == "short":
                 for d, m in even(n).items():
@@ -364,17 +378,17 @@ def plan_bv6(which: str = "") -> None:
             else:
                 add("product", "pji", lg, ref, n, {"ambiguous": 1} if ref == "none" else {"cross_product_disambiguation": 1})
     for d in PJI:
-        for lg, n in lang(BV6_ALIAS_PER_DOC).items():
+        for lg, n in lang(Q["alias_per_doc"]).items():
             add("product", d, lg, "alias", n, BV4_PRODUCT_Q)
-    probe = _shares(BV6_PROBE, {"canopen": BV6_CANOPEN, "mit": BV6_MIT})
-    for doc, tot, mix in (("canopen", BV6_CANOPEN, CANOPEN_Q), ("mit", BV6_MIT, BV4_MIT_Q)):
+    probe = _shares(Q["probe"], {"canopen": Q["canopen"], "mit": Q["mit"]})
+    for doc, tot, mix in (("canopen", Q["canopen"], CANOPEN_Q), ("mit", Q["mit"], BV4_MIT_Q)):
         for lg, n in lang(tot - probe[doc]).items():
             add(doc, doc, lg, "", n, mix)
         for lg, n in lang(probe[doc]).items():
             add(doc, doc, lg, "probe", n, BV6_PROBE_MIX)
-    for lg, n in lang(BV6_CROSS).items():
+    for lg, n in lang(Q["cross"]).items():
         add("cross", "cross", lg, "", n, {"cross_product_disambiguation": 1})
-    for lg, n in lang(BV6_UNSUPPORTED).items():
+    for lg, n in lang(Q["unsupported"]).items():
         add("nonanswerable", "-", lg, "", n, {"unsupported": 1})
     _deal_slots(usable, pji)
     batches = []
@@ -398,7 +412,7 @@ def plan_bv6(which: str = "") -> None:
         keys = b.pop("sections", None) or (
             sorted((k.split(":")[0], int(k.split(":")[1])) for k in b["slots"]) if "slots" in b
             else sorted(k for k in secs if k[0] in (PJI if b["kind"] == "cross" else (b["doc"],)) and b["kind"] != "nonanswerable"))
-        b.update({"batch": f"ho6-H{n:02d}", "set": "holdout", "phrasing": BV6_PHRASING[b["lang"]], "doc_form": 0,
+        b.update({"batch": f"{PREFIX['holdout']}-H{n:02d}", "set": "holdout", "phrasing": BV6_PHRASING[b["lang"]], "doc_form": 0,
                   "sections": [list(k) for k in keys], "roles": [ROLES[(n - 1 + i) % 4] for i in range(2)]})
         if b["kind"] == "nonanswerable":
             b["angle"] = BV4_ANGLES[angle % len(BV4_ANGLES)]
@@ -438,7 +452,7 @@ def _gate6(b: dict) -> str:
 
 
 def plan(which: str = "") -> None:
-    if STAGE == "bv6":
+    if STAGE in ("bv6", "bv7"):
         return plan_bv6(which)
     if STAGE == "bv4":
         return plan_bv4()
@@ -560,6 +574,8 @@ def bv6_problems(qs: list[dict], batch: dict | None = None) -> list[str]:
                 out.append(f"{i}: ref:compare needs two PJI products and the third forbidden")
             elif not all(_names_alias(q["question"], p) or _has_number(q["question"], BV6_NUM[p]) for p in prods):
                 out.append(f"{i}: ref:compare must name each of its two products by alias or number")
+            elif STAGE == "bv7" and not any(_has_number(q["question"], BV6_NUM[p]) and not _names_alias(q["question"], p) for p in prods):
+                out.append(f"{i}: ref:compare must name at least one of its products by its number only")  # LLM-1 item 7
         elif ref == "none":
             if q["expected_gate"] != "CLARIFY" or q["answerability"] != "ambiguous":
                 out.append(f"{i}: ref:none must be ambiguous / CLARIFY")
@@ -689,8 +705,8 @@ def check(name: str) -> int:
     errs = benchmark.validate(qs, chunks, full_set=False)
     skipped = []
     if not errs:
-        errs = benchmark.bv2_problems(qs, chunks) + (bv6_problems(qs, b) if STAGE == "bv6" else [])
-        if STAGE == "bv6" and b["set"] == "holdout":
+        errs = benchmark.bv2_problems(qs, chunks) + (bv6_problems(qs, b) if STAGE in ("bv6", "bv7") else [])
+        if STAGE in ("bv6", "bv7") and b["set"] == "holdout":
             capp, skipped = _global_cap(name, qs)
             errs += capp
     ids = sorted({e.split(":")[0] for e in errs} | set(bad))
@@ -737,11 +753,39 @@ def compare(name: str) -> None:
     print(f"{name}: agreed {len(agreed)}, disputes {len(disputes)}")
 
 
+def _row_hash(q: dict) -> str:
+    return hashlib.sha256(json.dumps([q["question"], q["relevant"]], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def _partners(pairs: list[str]) -> dict[str, set]:
+    out: dict[str, set] = {}
+    for p in pairs:
+        i, o = p.split(": ", 1)
+        out.setdefault(i, set()).add(o)
+    return out
+
+
+def _judged(pairs: list[str], rows: list[dict]) -> dict:
+    """bv7 (claude_2 2026-10-28, LLM-1 item 7 "same fact means the same fact"): overlap.json is advisory. Per flagged id the
+    samefact verdict "same" / "different", or None when there is none, it was given for another version of the row (question
+    or relevant changed) or it does not name every id the row is flagged with."""
+    ver = json.loads((WORK / "overlap_verdicts.json").read_text("utf-8")) if (WORK / "overlap_verdicts.json").exists() else {}
+    by = {q["id"]: q for q in rows}
+    out = {}
+    for i, others in _partners(pairs).items():
+        v = ver.get(i)
+        ok = v and i in by and v["row"] == _row_hash(by[i]) and set(v["compared"]) >= others
+        out[i] = v["verdict"] if ok else None
+    return out
+
+
 def apply(name: str, kind: str = "adjudicate") -> None:
     """Decisions of the adjudicator (kind adjudicate) or the same-fact agent (kind samefact):
     {id: {"action": keep|rewrite|drop|unsettled, "relevant": [...], "row": {...}}}. A rewrite is blind-verified again."""
     path = WORK / "draft" / f"{name}.jsonl"
     qs = {q["id"]: q for q in _load(path)}
+    if kind == "neardup" and (STAGE != "bv7" or _batch(name)["kind"] != "nonanswerable"):
+        raise SystemExit("apply neardup: bv7 unsupported (nonanswerable) batches only")
     live = WORK / kind / f"{name}.json"
     if not live.exists():
         print(f"{name}: no new {kind} decisions")
@@ -758,18 +802,30 @@ def apply(name: str, kind: str = "adjudicate") -> None:
     bad = [i for i, d in dec.items()
            if (d.get("action") == "keep" and not (_rows_ok(d.get("relevant")) and _notes_ok(i, d)))
            or (d.get("action") == "rewrite" and not (isinstance(d.get("row"), dict) and _rows_ok(d["row"].get("relevant"))))]
+    judge = STAGE == "bv7" and kind == "samefact" and any(d.get("action") in ("same", "different") for d in dec.values())
+    if judge:  # a verdict must name every id the row is flagged with in the current overlap
+        flagged = _partners(_overlap_pairs())
+        for i, d in dec.items():
+            if d.get("action") in ("same", "different"):
+                c = [d["compared"]] if isinstance(d.get("compared"), str) else d.get("compared")
+                if i not in qs or i not in flagged or not isinstance(c, list) or not set(c) >= flagged[i]:
+                    bad.append(i)
+                else:
+                    d["compared"] = c
     if bad:  # refuse before anything is written, so a malformed decision never overwrites a draft row
         raise SystemExit(f"{name}: keep / rewrite need relevant as a list of row objects with doc_id, section_index, section_title and evidence "
                          f"(a keep's notes may differ from the row's only in alt: tokens): "
                          f"{' '.join(bad)}")
     n = len(list((WORK / kind).glob(f"{name}.applied*.json")))
     live.rename(WORK / kind / f"{name}.applied{n + 1}.json")  # applied once: a stale decision never hits a rewritten row
-    redo, st = [], {}
+    redo, st, verdicts = [], {}, {}
     for i, d in dec.items():
         if i not in qs:
             continue
         a = d["action"]
-        if a == "keep":
+        if judge and a in ("same", "different"):
+            verdicts[i] = {"verdict": a, "compared": sorted(d["compared"]), "row": _row_hash(qs[i])}
+        elif a == "keep":
             qs[i]["relevant"] = d["relevant"]
             qs[i]["notes"] = d.get("notes", qs[i]["notes"])
             st[i] = "adjudicated"
@@ -784,6 +840,16 @@ def apply(name: str, kind: str = "adjudicate") -> None:
             st[i] = "unsettled"
     _save(path, list(qs.values()))
     _set_status(st)
+    if verdicts:
+        vp = WORK / "overlap_verdicts.json"
+        old = json.loads(vp.read_text("utf-8")) if vp.exists() else {}
+        vp.write_text(json.dumps({**old, **verdicts}, sort_keys=True, indent=1) + "\n", "utf-8")
+        print(f"{name}: overlap verdicts same {sum(v['verdict'] == 'same' for v in verdicts.values())}, "
+              f"different {sum(v['verdict'] == 'different' for v in verdicts.values())}")
+    if kind == "neardup":  # LLM-1 item 7: marker for this version of the batch; a later rewrite needs neardup again
+        mp = WORK / "neardup_done.json"
+        done = json.loads(mp.read_text("utf-8")) if mp.exists() else {}
+        mp.write_text(json.dumps({**done, name: _batch_hash(name)}, sort_keys=True, indent=1) + "\n", "utf-8")
     print(f"{name}: kept {sum(v == 'adjudicated' for v in st.values())}, rewritten {len(redo)}, "
           f"dropped {sum(v == 'dropped' for v in st.values())}, unsettled {sum(v == 'unsettled' for v in st.values())}")
     print("re-verify:", " ".join(redo))
@@ -797,11 +863,34 @@ def _drafts(st: str) -> list[dict]:
 def _ref(st: str) -> list[dict]:
     """Questions a new `st` question must not repeat the fact of. Benchmark-5 item 3: en dev against v2 dev, holdout_v4
     against v2 dev and the merged en dev."""
-    if STAGE not in ("bv5", "bv6"):
+    if STAGE not in ("bv5", "bv6", "bv7"):
         return _v1() + _drafts("dev")
     if st == "holdout" and not benchmark.BENCH_EN.exists():
         raise SystemExit("merge the English dev set first (Benchmark-5 item 3)")
+    if STAGE == "bv7":  # LLM-1 item 7: v2 dev + en dev + dev_v5 for every question
+        if not DEV_V5.exists():
+            raise SystemExit(f"bv7 refused: {DEV_V5.name} does not exist yet; it must be the unchanged copy of the spent holdout_v5 "
+                             "(LLM-1 item 6) before plan / same-fact / merge, because it is part of the same-fact reference")
+        if _blob(DEV_V5) != _head_blob("eval/holdout_v5.jsonl"):
+            raise SystemExit(f"bv7 refused: {DEV_V5.name} is not the unchanged copy of the committed holdout_v5 (git blob hashes differ)")
+        return _v1() + benchmark.load_jsonl(benchmark.BENCH_EN) + benchmark.load_jsonl(DEV_V5)
     return _v1() + (benchmark.load_jsonl(benchmark.BENCH_EN) if st == "holdout" else [])  # bv6: v2 dev + en dev, v3 / v4 not used
+
+
+def _blob(path: Path) -> str:
+    """git blob hash of a file (as `git hash-object`), without printing anything of its content."""
+    data = path.read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def _head_blob(rel: str) -> str:
+    r = subprocess.run(["git", "rev-parse", f"HEAD:{rel}"], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def _batch_hash(name: str) -> str:
+    return hashlib.sha256(json.dumps(sorted([q["id"], q["question"]] for q in _load(WORK / "draft" / f"{name}.jsonl")),
+                                     ensure_ascii=False).encode()).hexdigest()
 
 
 def _overlap_pairs(ho: list[dict] | None = None, st: str = "holdout") -> list[str]:
@@ -820,7 +909,7 @@ def _overlap_pairs(ho: list[dict] | None = None, st: str = "holdout") -> list[st
         ident = [q for q in pji if not a(q)]
         return sorted(set(benchmark.overlap(rest, ref) + benchmark.overlap([q for q in pji if a(q)], [])
                           + benchmark.overlap(ident, []) + benchmark.overlap(ident, rest)))  # v5-internal, never against dev
-    if STAGE != "bv4":
+    if STAGE not in ("bv4", "bv7"):  # bv7 (LLM-1 item 7): every question, PJI included, as bv4: ambiguous vs ambiguous, the rest vs the rest
         return benchmark.overlap(ho, ref)
     amb = lambda q: q["category"] == "ambiguous"  # noqa: E731
     return (benchmark.overlap([q for q in ho if amb(q)], [q for q in ref if amb(q)])
@@ -868,6 +957,13 @@ def drop_pending() -> None:
 def drop_overlap(st: str = "holdout") -> None:
     """After the same-fact pass: questions of set `st` that still overlap (item 6) are dropped (item 8: 2 attempts)."""
     pairs = _overlap_pairs(st=st)
+    if STAGE == "bv7":  # overlap is advisory: only rows judged "same fact" are dropped
+        j = _judged(pairs, _drafts(st))
+        same, open_ = sorted(i for i, v in j.items() if v == "same"), sorted(i for i, v in j.items() if v is None)
+        _set_status({i: "dropped" for i in same})
+        print(f"dropped as same fact: {len(same)}: {' '.join(same)} | kept as different fact: "
+              f"{sum(v == 'different' for v in j.values())} | flagged without a current verdict: {len(open_)}: {' '.join(open_)}")
+        return
     ids = sorted({p.split(":")[0] for p in pairs})
     _set_status({i: "dropped" for i in ids})
     print(f"dropped for remaining overlap: {len(ids)}: {' '.join(ids)}")
@@ -976,10 +1072,22 @@ def merge_bv6(which: str) -> int:
     v5_expect.json in the work directory (by ref x language x expected_gate x doc; its counts only may later be copied into code
     as V5_EXPECT). Output is ids and numbers only."""
     if which != "holdout":
-        raise SystemExit("bv6 merge needs the set: `merge holdout`")
+        raise SystemExit(f"{STAGE} merge needs the set: `merge holdout`")
     chunks, status = benchmark.load_jsonl(benchmark.CHUNKS), _status()
     plan_b = {b["batch"]: b for b in json.loads((WORK / "plan.json").read_text("utf-8")) if b["set"] == "holdout"}
     new = [q for q in _drafts("holdout") if status.get(q["id"]) in ("agreed", "adjudicated")]
+    if STAGE == "bv7":  # every unsupported batch needs a neardup marker for its current rows (LLM-1 item 7)
+        mp = WORK / "neardup_done.json"
+        done = json.loads(mp.read_text("utf-8")) if mp.exists() else {}
+        miss = sorted(b for b, r in plan_b.items() if r["kind"] == "nonanswerable" and done.get(b) != _batch_hash(b))
+        if miss:
+            raise SystemExit(f"bv7 merge refused: {len(miss)} unsupported batches without a current neardup check "
+                             f"(`apply <batch> neardup`): {' '.join(miss)}")
+    if STAGE == "bv7":  # every flagged row needs a current "different fact" verdict (same-fact rows are dropped first)
+        open_ = sorted(i for i, v in _judged(_overlap_pairs(new, "holdout"), new).items() if v != "different")
+        if open_:
+            raise SystemExit(f"bv7 merge refused: {len(open_)} overlap-flagged rows without a current 'different fact' verdict "
+                             f"(judge them in samefact, then drop_overlap): {' '.join(open_)}")
     random.Random(SEED).shuffle(new)  # ids do not follow batch (document, ref) order
     idmap, cell = {}, []
     for n, q in enumerate(new, 1):
@@ -992,12 +1100,14 @@ def merge_bv6(which: str) -> int:
     (WORK / "idmap.json").write_text(json.dumps({**old, **idmap}, sort_keys=True, indent=1) + "\n", "utf-8")
     capp, per = cap_problems(new)
     errs = benchmark.validate(new, chunks, full_set=False) + benchmark.bv2_problems(new, chunks) + bv6_problems(new) + capp
-    _save(HOLDOUT_V5, new)
+    v7 = STAGE == "bv7"
+    out_path, expect = (HOLDOUT_V6, "v6_expect.json") if v7 else (HOLDOUT_V5, "v5_expect.json")
+    _save(out_path, new)
     table = {}
     for q, (doc, ref, _) in zip(new, cell):
         k = f"{ref}|{_lang(q)}|{q['expected_gate']}|{doc}"
         table[k] = table.get(k, 0) + 1
-    (WORK / "v5_expect.json").write_text(json.dumps({"total": len(new), "cells": dict(sorted(table.items()))},
+    (WORK / expect).write_text(json.dumps({"total": len(new), "cells": dict(sorted(table.items()))},
                                                     ensure_ascii=False, indent=1) + "\n", "utf-8")
     got, want = {}, {}
     for k in cell:
@@ -1006,7 +1116,7 @@ def merge_bv6(which: str) -> int:
         for c, n in b["quotas"].items():
             want[(b["doc"], b["ref"] or "-", c)] = want.get((b["doc"], b["ref"] or "-", c), 0) + n
     short = {"/".join(k): f"{got.get(k, 0)}/{n}" for k, n in sorted(want.items()) if got.get(k, 0) < n}
-    print(f"{HOLDOUT_V5.name}: {len(new)} questions (planned {sum(want.values())}), {len(errs)} errors")
+    print(f"{out_path.name}: {len(new)} questions (planned {sum(want.values())}), {len(errs)} errors")
     print("shortfall by document/ref/category (merged/planned):", short or "none")
     by = {}
     for q, (_, ref, _) in zip(new, cell):
@@ -1019,8 +1129,9 @@ def merge_bv6(which: str) -> int:
     print("lexical overlap (mean share of question tokens found verbatim in the evidence chunk):", lexical_overlap(
         [q for q in new if q["relevant_chunk_ids"]], chunks))
     used = {(r["doc_id"], r["section_index"]) for q in _ref("holdout") for r in q["relevant"]}
-    print(f"evidence overlap (CANopen / MIT / cross / unsupported vs v2 dev + en dev, PJI refs inside v5): "
-          f"{len(_overlap_pairs(new, 'holdout'))} | questions with a section v2 dev or en dev uses: "
+    print(("evidence overlap (every question vs v2 dev + en dev + dev_v5 and inside v6): " if v7 else
+           "evidence overlap (CANopen / MIT / cross / unsupported vs v2 dev + en dev, PJI refs inside v5): ") +
+          f"{len(_overlap_pairs(new, 'holdout'))} | questions with a section {'a dev set' if v7 else 'v2 dev or en dev'} uses: "
           f"{sum(any((r['doc_id'], r['section_index']) in used for r in q['relevant']) for q in new)} (reported, not a failure)")
     for e in errs:
         print("  " + e.split(":")[0])
@@ -1034,7 +1145,7 @@ def brief(name: str) -> None:
 
 
 def merge(which: str = "") -> int:
-    if STAGE == "bv6":
+    if STAGE in ("bv6", "bv7"):
         return merge_bv6(which)
     if STAGE == "bv5":
         return merge_bv5(which)
@@ -1136,6 +1247,8 @@ def main() -> int:
     if STAGE == "bv6" and cmd in ("sample", "sheet"):
         raise SystemExit("Benchmark-6: sample / sheet stay refused here (as for bv5), but Filter-2 item 5 says the operator sheet goes to "
                          "the sealed directory: spec and code differ, the operator decides (skip it, or write a bv6 sheet)")
+    if STAGE == "bv7" and cmd in ("sample", "sheet"):
+        raise SystemExit("Benchmark-7: no operator sample / sheet (operator judges results only, as Filter-2 acceptance point 10)")
     if fn is None:
         print(__doc__)
         return 2

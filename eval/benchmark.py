@@ -50,7 +50,7 @@ def freeze_committed(path: Path | None = None, root: Path = ROOT, keys: tuple = 
     run = lambda *a: subprocess.run(["git", *a], cwd=root, capture_output=True).returncode  # noqa: E731
     return run("ls-files", "--error-unmatch", str(p)) == 0 and run("diff", "--quiet", "HEAD", "--", str(p)) == 0
 NEW_V2 = ("bv2-", "ho3-", "ho4-")  # ids of questions written in BV2 (new dev, new holdout)
-NEW_V5 = ("en-", "ho5-", "ho6-")  # Benchmark-5 and Benchmark-6 ids; they also carry a lang:zh / lang:en note
+NEW_V5 = ("en-", "ho5-", "ho6-", "ho7-")  # Benchmark-5, -6 and -7 ids; they also carry a lang:zh / lang:en note
 MIN_EVIDENCE = 8  # BV2 item 5
 
 CATEGORIES = {

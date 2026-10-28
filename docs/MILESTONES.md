@@ -847,7 +847,8 @@ Out of scope: answer generation and fact checking (next stage), fine-tuning, que
 
 Decisions at approval (operator 2026-10-28): (d) threshold 0.80 with "partial" kept as PASS (「80 %」); no budget limit (「不用管預算」); claude_2 still prints the estimate before each boot.
 
-Result: (not started).
+Result (in progress, 2026-10-28; record, claude_2):
+- Benchmark-7 tooling: `eval/bv2.py --stage bv7`, `test_bv7.py`, `/home/ben/dexmart-rag-sealed/bv7/gen7.py` (outside git). Code review 「可以合併」 round 2 (`reviews/2026-10-28-Benchmark7-code-review.md`). Writer brief recorded before dev_v5 is read, as the sha256 of gen7.py (it holds every brief template): `18241e85d2453570eb7c0ecc556007a70eae7e858edc39792d5a8d194732d67d`. claude_2 decisions (operator delegated): overlap.json is advisory for bv7 (a flagged question is dropped only when judged the same fact); the inherited Benchmark-6 compare sentence "one or both named by a product code name" stays beside the added sentence (spec: Benchmark-6 brief plus one sentence), and a bv7 check requires one product named by number only; the cap exempts alias questions as in Benchmark-6; plan and merge also refuse without a dev_v5 identical to the committed holdout_v5.
 
 ## BM25-1（基本關鍵字，舊 B0）— Plain BM25 baseline (PASSED 2026-10-20; operator approved after rag-reviewer 通過)
 
