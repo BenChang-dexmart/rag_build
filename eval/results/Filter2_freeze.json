@@ -7,5 +7,15 @@
    "GPU1-TMAX": "bm25(B2-adopted)+bge-m3+emb-gemma+qwen3-rr-8b:rr-50"
   },
   "short_refs_sha256": "789ec1812582c65c527ffd5000eedbb9c186ad8389031ab4a3e32660cecb6b15"
+ },
+ "part2": {
+  "dev_verdict": {
+   "GPU1-T48": "dev met",
+   "GPU1-TMAX": "dev met"
+  },
+  "gate_fit_sha256": {
+   "GPU1-T48": "05cbfe6d1e8cd01d2d3ac33ad64ab1ad9604984a25ed2d64a5e0c2a0730434d1",
+   "GPU1-TMAX": "e5005aa379acc8cd9449d8a41f607d99d6ef4f299d6a43f07a2bb537fe2f0538"
+  }
  }
 }
