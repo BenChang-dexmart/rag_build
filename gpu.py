@@ -1335,9 +1335,12 @@ S5A_BACK = JOB / "s5a_gpu"  # the host's index/gpu/ as it comes back (gpu_s5a.sh
 S5A_KEYS = "s5a_keys.txt"  # per CUDA store: keys appended by --s5a-merge (run_gpu1 leaves them out of its truncation count)
 
 
+LLM1_KEYS = "llm1_keys.txt"  # LLM-1: keys appended by llm1.py (dev_v5 copy, LLM-routed pairs); also left out of the count
+
+
 def s5a_keys(name: str) -> set[str]:
-    p = GPU_OUT / name / S5A_KEYS
-    return set(p.read_text("utf-8").split()) if p.exists() else set()
+    """Keys appended to index/gpu/<name> after GPU-1 (Filter-2 S5a and LLM-1); run_gpu1 leaves them out of its truncation count."""
+    return {k for f in (S5A_KEYS, LLM1_KEYS) if (p := GPU_OUT / name / f).exists() for k in p.read_text("utf-8").split()}
 
 
 def s5a_questions() -> list[dict]:

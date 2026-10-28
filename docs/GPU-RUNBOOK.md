@@ -196,3 +196,76 @@ S5a 結束後（本機）：`RAG_SLOW=1` 跑 `test_filter2.py`（`--gpu1` 重跑
 - 第 8 步：claude_2 關機並確認 `stopped`。
 
 S5b 結束後（本機）：`python3 retrieve.py --filter2-v5`（只讀 `index/gpu-sealed-v5/`，每條達標路徑打一次分 → `eval/results/Filter2_v5.json`；檔案已存在就拒絕），只看彙總數字。
+
+# LLM-1（本地 LLM：產品辨識＋能不能答；每次 dev 開機都照這個順序）
+
+目的：三個候選 LLM（`llm1_host.MODELS`：qwen3-14b、qwen3.6-27b、gemma4-26b-moe，模型與授權見 `docs/LLM1-models.md`）依序跑完每一題 dev 的 LLM-ID、補上重排分數、跑 LLM-ANS，最後量延遲（item 8）。規格：MILESTONES LLM-1 item 5、8、9、11。只送 dev 題（v2 dev、en dev、`eval/dev_v5.jsonl`）；`gpu_pack.sh` 用 `llm1_host.py pack-check` 檢查，不符就刪掉打包檔並拒絕。
+
+LLM 用 vLLM 0.32.0，裝在 `.venv-llm`（不是 `.venv-gpu`：vLLM 會把 torch 換成 2.13.0，`.venv-gpu` 的 torch 2.14.1 是已存重排分數的版本）。`.venv-llm` 和模型快取在清理時保留，第一次開機要多約 10–20 分鐘安裝與下載（約 76 GB）。
+
+## 0. 開機前（本機，不花錢）
+
+1. 產生請求檔：`python3 llm1.py --id-requests` → `gpu_job/llm1_id_requests.jsonl`。每行 `{"key", "model", "messages", "schema", "max_tokens"}`，`key` 是 `<模型>|<dev 題 id>|<步驟>|r<版本>`（`llm1.key`），`model` 必須是 `llm1_host.MODELS` 的名字。
+2. 延遲題（freeze part 1 的 10＋100 個 id）：`python3 llm1_host.py lat-file gpu_job/llm1_lat_ids.json`（`{"warmup": [...], "measure": [...]}`，只接受 dev id）→ `gpu_job/llm1_lat.json`。
+3. 估算（**開機前給操作員看並記錄**）：
+   ```
+   cd /data/Dexmart/rag && python3 llm1_host.py estimate
+   ```
+   每個模型會印出：請求數、輸入 token 上限（UTF-8 bytes＋每則訊息 16）、輸出 token 上限、時數上限（用 `MODELS` 裡假設的 prefill／decode 速度，batch 1，加每個模型 0.1 h 載入）、下載量。`bounds` 一行是只有 LLM-ID 請求時的上限：重排組數 ≤ 題數 × 50（時數用 S2 的每組秒數），LLM-ANS 輸入 token ≤ 題目＋最長 6 段＋3000（每個模型的時數）。有 `gpu_job/llm1_pairs.json` 時也會印出實際組數。延遲一個模型約 10 分鐘（載入＋110 題）。費用 = 總時數 × 約 US$3.25。第一次開機再加下載時間，模型快取已有就不算。開機後確認 boot log 的 `df` 空間大於下載量。
+4. 打包：`./gpu_pack.sh llm1-id && ./gpu_pack.sh llm1-lat`（產生 `gpu_job/llm1-id_job.tgz`、`gpu_job/llm1-lat_job.tgz`）。
+
+## 1–4. 開機、連線
+
+同 S5a 第 1–4 步：claude_2 開機；`ssh.socket` 保持停用（`sudo systemctl disable --now ssh.socket`），只用 `sudo systemctl start ssh` 暫時開。
+
+## 5a. id 階段（終端機 C 上傳，終端機 A 執行；日期改成當天）
+
+```
+cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu gpu_job/llm1-id_job.tgz gpu_job/llm1-lat_job.tgz ubuntu@localhost:
+```
+```
+mkdir -p ~/rag && tar xzf ~/llm1-id_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/llm1_id.log && (nohup bash gpu_llm1.sh id 2026-10-29T21:30+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/llm1_id.log
+```
+正常時每個模型一行 `llm1 <模型> llm1_id_requests.jsonl {"requests": …, "status": "run"}`，最後 `== done`。取回：
+```
+cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost:rag/gpu_job/llm1_id_result.tgz gpu_job/ && tar xzf gpu_job/llm1_id_result.tgz
+```
+（解到 `gpu_job/llm1_out/<模型>.jsonl` 與 `<模型>.meta.json`。）接著 `python3 llm1.py --merge`（輸出存到 `eval/results/LLM1_dev_outputs/`）。
+
+## 5b. 本機：路由後的 pair 與 LLM-ANS 請求
+
+1. `python3 llm1.py --pairs`：寫 `gpu_job/llm1_pairs.json`、`gpu_job/llm1_queries.json`（格式同 S5a），並印出要打幾組。
+2. **要打的組數大於 0**：先 `./gpu_pack.sh llm1-ans`，上傳後跑 ans 階段（見 5c）。取回後執行 `python3 llm1.py --merge`（重排分數同 `--s5a-merge`：只 append 到 `index/gpu/mxbai-rr-large/`，key 記在 `llm1_keys.txt`，GPU1.json 不變），`missing` 應為 0。
+   **組數為 0**：刪掉 `gpu_job/llm1_pairs.json`、`gpu_job/llm1_queries.json`，直接做第 3 步。
+3. `python3 llm1.py --ans-requests`：寫 `gpu_job/llm1_ans_requests.jsonl`（要用到 merge 後的分數，所以一定在第 2 步之後），然後 `./gpu_pack.sh llm1-ans`。
+
+## 5c. ans 階段（可能跑兩次：先重排，再 LLM-ANS）
+
+上傳 `gpu_job/llm1-ans_job.tgz`，然後：
+```
+tar xzf ~/llm1-ans_job.tgz -C ~/rag && cd ~/rag && : > gpu_job/out/llm1_ans.log && (nohup bash gpu_llm1.sh ans 2026-10-29T21:30+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/llm1_ans.log
+```
+有 pair 時先跑重排（`.venv-gpu`，同 S5a，`mxbai-rr-large {… "run": "run"}`、`Llm1 done`）；有 LLM-ANS 請求時再依序跑每個模型。中斷後重跑同一行，會從斷點接續（已存的 key 不會重跑）。取回：
+```
+cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost:rag/gpu_job/llm1_ans_result.tgz gpu_job/ && tar xzf gpu_job/llm1_ans_result.tgz
+```
+（重排分數解到 `gpu_job/llm1_gpu/`，不會蓋掉 `index/gpu/`；LLM 輸出在 `gpu_job/llm1_out/`。）接著 `python3 llm1.py --merge`。
+
+## 5d. latency 階段（每次開機都要跑）
+
+```
+tar xzf ~/llm1-lat_job.tgz -C ~/rag && cd ~/rag && : > gpu_job/out/llm1_latency.log && (nohup bash gpu_llm1.sh latency 2026-10-29T21:30+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/llm1_latency.log
+```
+每個模型一個程式（usage stats 與 telemetry 關閉），同時載入 LLM（vLLM，先載入，`--gpu-util` 預設 0.77；requests 模式只有 LLM，預設 0.90）、bge-m3、mxbai-rr-large。段落向量在載入時重算（不用已存的向量或分數），先跑 10 題暖機，再量 100 題；LLM-ANS 對每一題有檢索結果的題目都呼叫，不看 Gate（`ans_policy: "all"`，上限：主機上沒有 LLM-1 重定的門檻）。每個模型一行 `llm1 latency <模型> {"overall": {p50, p95}, …}`。取回 `rag/gpu_job/llm1_lat_result.tgz`，本機 `tar xzf` 後得到 `gpu_job/out/llm1_lat_<模型>.json`，裡面有各步驟的 p50/p95、LLM-ANS 輸入 token、記憶體（`weights_gb`、`pool_gb`、`t48_gb`、`peak_gb`、`fits_48`）、`rev`、`prompt_sha`和 `approx` 清單。這一步只量時間，不存任何分數。
+
+## 7. 刪除主機上的公司資料（終端機 A）
+
+保留 `.venv-gpu`、`.venv-llm` 和模型快取，其他全部刪掉：
+```
+find /home/ubuntu/rag -mindepth 1 -maxdepth 1 ! -name .venv-gpu ! -name .venv-llm -exec rm -rf {} + ; rm -f /home/ubuntu/llm1-*_job.tgz ; ls -a /home/ubuntu/rag ; sudo systemctl stop ssh ; systemctl is-enabled ssh.socket
+```
+最後一行應顯示 `disabled`。
+
+## 8. 關機
+
+claude_2 關機並確認狀態是 `stopped`。

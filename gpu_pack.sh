@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# GPU-1: pack a session job for the host (code, chunks, inputs). ./gpu_pack.sh [s1|s2|s3|s4|s5a|s5b]  (default s1)
+# GPU-1: pack a session job for the host (code, chunks, inputs). ./gpu_pack.sh [s1|s2|s3|s4|s5a|s5b|llm1-id|llm1-ans|llm1-lat]  (default s1)
+# LLM-1: dev question texts only (llm1_host.py pack-check: v2 dev, en dev, eval/dev_v5.jsonl; no holdout file or text).
 # No holdout_v4 before the freeze: question texts travel only in gpu_job/queries.json, written by gpu.py --s2-inputs
 # from embed.queries(), which adds holdout_v4 only once eval/results/GPU1_freeze.json exists.
 set -euo pipefail
@@ -24,11 +25,20 @@ case "$S" in
   s5b) for f in gpu_job/s5b_queries.json gpu_job/s5b_pairs.json gpu_job/out/s2.json; do [ -f "$f" ] || { echo "missing $f (python gpu.py --s5b-pairs)"; exit 1; }; done
       EXTRA=(gpu_s5b.sh index/embeddings/*/meta.json gpu_job/s5b_queries.json gpu_job/s5b_pairs.json gpu_job/out/s2.json
         eval/results/GPU1_freeze.json) ;;
-  *) echo "usage: $0 [s1|s2|s3|s4|s5a|s5b]"; exit 1 ;;
+  llm1-id) [ -f gpu_job/llm1_id_requests.jsonl ] || { echo "missing gpu_job/llm1_id_requests.jsonl (llm1.py)"; exit 1; }
+      BASE=(llm1_host.py gpu_boot.sh requirements-gpu.txt)  # requests mode needs no corpus, no retrieval code
+      EXTRA=(gpu_llm1.sh requirements-llm.txt gpu_job/llm1_id_requests.jsonl) ;;
+  llm1-ans) EXTRA=(gpu_llm1.sh requirements-llm.txt gpu_job/out/s2.json eval/results/GPU1_freeze.json)
+      [ -f gpu_job/llm1_pairs.json ] && EXTRA+=(gpu_job/llm1_pairs.json gpu_job/llm1_queries.json)
+      [ -f gpu_job/llm1_ans_requests.jsonl ] && EXTRA+=(gpu_job/llm1_ans_requests.jsonl)
+      [ ${#EXTRA[@]} -gt 4 ] || { echo "missing gpu_job/llm1_pairs.json and gpu_job/llm1_ans_requests.jsonl (llm1.py)"; exit 1; } ;;
+  llm1-lat) for f in gpu_job/llm1_lat.json llm1.py eval/results/Gate_fit_T48.json; do [ -f "$f" ] || { echo "missing $f (python3 llm1_host.py lat-file <ids.json>)"; exit 1; }; done
+      EXTRA=(gpu_llm1.sh requirements-llm.txt llm1_prompts short_refs.json eval/results/GPU1_freeze.json eval/results/Gate_fit_T48.json gpu_job/llm1_lat.json) ;;
+  *) echo "usage: $0 [s1|s2|s3|s4|s5a|s5b|llm1-id|llm1-ans|llm1-lat]"; exit 1 ;;
 esac
 OUTF=gpu_job/${S}_job.tgz
 tar czf "$OUTF" "${BASE[@]}" "${EXTRA[@]}"
-if tar tzf "$OUTF" | grep -E 'holdout_v[34]|dexmart-rag-sealed|\.jsonl?$' | grep -vE '^(index/(chunks|blocks)\.jsonl|index/report\.json|index/embeddings/[^/]+/meta\.json|index/rerank/gte-rr/(meta|ov/ir_sha256)\.json|gpu_job/[a-z0-9_/]+\.json|eval/results/GPU1_freeze\.json|corpus\.json|product_registry\.json|terminology\.json)$'; then
+if tar tzf "$OUTF" | grep -E 'holdout|dexmart-rag-sealed|gpu-sealed|\.jsonl?$' | grep -vE '^(index/(chunks|blocks)\.jsonl|index/report\.json|index/embeddings/[^/]+/meta\.json|index/rerank/gte-rr/(meta|ov/ir_sha256)\.json|gpu_job/[a-z0-9_/]+\.json|gpu_job/llm1_[a-z_]+\.jsonl|eval/results/(GPU1_freeze|Gate_fit_T48)\.json|short_refs\.json|corpus\.json|product_registry\.json|terminology\.json)$'; then
   echo "UNEXPECTED DATA FILE IN JOB"; exit 1
 fi
 if [ "$S" = s4 ]; then  # S4 carries holdout_v4 texts: only with the freeze file committed
@@ -54,7 +64,9 @@ sys.exit(0 if gpu.f2_committed('part1', 'part2') and set(qs) <= v5 and {embed.ke
          and set(plan) <= {gpu.parse_config(c)[1][0] for c in gpu.dev_met().values()} else 1)" \
     || { rm -f "$OUTF"; echo "S5b NEEDS BOTH FREEZE PARTS COMMITTED, V5 TEXTS OF THE PAIRS ONLY, DEV-MET RERANKERS ONLY"; exit 1; }
 fi
-if [ "$S" != s1 ] && [ "$S" != s5a ] && [ "$S" != s5b ]; then  # holdout_v4 questions only after the freeze file is committed
+if [ "${S#llm1-}" != "$S" ]; then  # LLM-1: every question text in the job is a dev question (allow-list), no holdout file
+  env -u PYTHONPATH .venv/bin/python llm1_host.py pack-check "$S" "$OUTF" || { rm -f "$OUTF"; echo "LLM-1 JOB REFUSED: NOT DEV TEXTS ONLY"; exit 1; }
+elif [ "$S" != s1 ] && [ "$S" != s5a ] && [ "$S" != s5b ]; then  # holdout_v4 questions only after the freeze file is committed
   env -u PYTHONPATH .venv/bin/python -c "
 import json, sys; sys.path.insert(0, '.')
 from retrieve import benchmark

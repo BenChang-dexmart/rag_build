@@ -1851,6 +1851,7 @@ GATE_EXCLUDED = ("escalation", "known_errata")  # Gate.3: not fitted, reported a
 GATE_ORDER = ("C", "D", "B", "A")  # Gate.4: tie order after objective and PASS rate
 GATE_TARGET = 0.90  # roadmap row 8: point estimate
 OK, NO_HITS, LOW_SCORE, LOW_LEXICAL_EVIDENCE, MARGIN = "OK", "NO_HITS", "LOW_SCORE", "LOW_LEXICAL_EVIDENCE", "MARGIN"
+LLM_NO = "LLM_ANSWERABILITY_NO"  # LLM-1.4
 NO_PRODUCT_MULTI_PRODUCT, STALE_CORPUS, OTHER_PATH, NO_FIT = "NO_PRODUCT_MULTI_PRODUCT", "STALE_CORPUS", "OTHER_PATH", "NO_FIT"
 GATE_SIGNAL = {"A": ("s1", "t_a"), "B": ("s1", "t_a"), "C": ("lex", "t_lex"), "D": ("ce", "t_ce")}  # feature and threshold of the ABSTAIN test
 
@@ -1897,6 +1898,8 @@ def decide(cand: str, f: dict, t: dict) -> tuple[str, list[str]]:
             return "CLARIFY", [MARGIN]
     elif _multi(f):
         return "CLARIFY", [NO_PRODUCT_MULTI_PRODUCT]
+    if f.get("ans_no"):  # LLM-1.4: a stored LLM-ANS "no" turns PASS into ABSTAIN; rows without the key are unchanged
+        return "ABSTAIN", [LLM_NO]
     return "PASS", [OK]
 
 
@@ -1927,6 +1930,8 @@ def _sweep(cand: str, rows: list[dict], floor: float | None = None):
     ponytail: one pass over the rows per t_a; A's t_m by bisect. Fine for a few hundred rows."""
     key, tk = GATE_SIGNAL[cand]
     live = [r for r in rows if r["f"]["n_hits"]]
+    if cand == "A" and any(r["f"].get("ans_no") for r in live):
+        raise ValueError("LLM-ANS flags are applied to candidates B-D only")
     total = {g: sum(r["group"] == g for r in rows) for g in GATE_GROUPS}
     ms = grid([r["f"]["margin"] for r in live]) if cand == "A" else [None]
     for ta in grid([r["f"][key] for r in live]):
@@ -1937,10 +1942,12 @@ def _sweep(cand: str, rows: list[dict], floor: float | None = None):
         else:
             alive = {g: sum(r["group"] == g for r in keep) for g in GATE_GROUPS}
             flag = {g: sum(_multi(r["f"]) for r in keep if r["group"] == g) for g in GATE_GROUPS}
+            no = {g: sum(bool(r["f"].get("ans_no")) and not _multi(r["f"]) for r in keep if r["group"] == g) for g in GATE_GROUPS}  # LLM-1.4
         for tm in ms:
             cl = {g: (0 if tm is None else bisect.bisect_left(marg[g], tm)) if cand == "A" else flag[g] for g in GATE_GROUPS}
+            nn = {g: 0 for g in GATE_GROUPS} if cand == "A" else no
             yield ({tk: ta} | ({"t_m": tm} if cand == "A" else {}),
-                   {g: (alive[g] - cl[g], cl[g], total[g] - alive[g]) for g in GATE_GROUPS})
+                   {g: (alive[g] - cl[g] - nn[g], cl[g], total[g] - alive[g] + nn[g]) for g in GATE_GROUPS})
         if floor is not None and alive["PASS"] < floor * total["PASS"] - 1e-9:
             return
 

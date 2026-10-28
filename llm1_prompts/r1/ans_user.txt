@@ -1,0 +1,4 @@
+Question: {{QUESTION}}
+
+Passages (document / section, then text):
+{{PASSAGES}}

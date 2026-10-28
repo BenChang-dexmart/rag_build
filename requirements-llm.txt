@@ -1,0 +1,4 @@
+# LLM-1 host (MILESTONES LLM-1 items 5, 8): vLLM in its own venv .venv-llm. vllm 0.32.0 pins torch 2.13.0 and
+# transformers <5.20, so it never goes into .venv-gpu (torch 2.14.1, transformers 5.20.2: the stored rerank scores).
+# Installed by gpu_llm1.sh with uv (--torch-backend auto); the resolved versions are written to every meta json.
+vllm==0.32.0
