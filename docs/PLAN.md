@@ -106,6 +106,8 @@
    - 補回段落：12 題各補回一個被名額擋掉的答案段落，5 題本來就不缺；重新 merge 仍是 168 題、0 錯誤、各格與 `V5_EXPECT` 相同（commit c440943）。
    - 下一步不變：到公司照 runbook S5a 段開機（見 03:10 段）。
 
+**2026-10-28 10:40 狀態**：S5a、S5b 都跑完，主機已刪資料並關機（stopped 10:30）。dev 兩條路徑達標；holdout_v5 兩條都沒達標（TMAX 混入 1.17 %、放行 85.7 %；T48 2.11 %、85.7 %；證據率兩條都不變差）。主因：產品辨識在新題的召回率 zh 0.625、en 0.75；另外文件沒寫的 14 題 Gate 一題都沒拒答。最終審核「有條件通過」（`reviews/2026-10-28-Filter2-final.md`），已處理。等操作員決定：結案方式與下一階段。
+
 6. 封存：主線程不開 `eval/holdout_v3.jsonl`、`eval/holdout_v4.jsonl`、`/home/ben/dexmart-rag-sealed/`；agent 回報只給數字與 id。
 
 測試：`PYTHONPATH=$PWD/.venv/lib/python3.14/site-packages python3 -m pytest -q test_rag.py test_bv5.py test_gpu1.py`
