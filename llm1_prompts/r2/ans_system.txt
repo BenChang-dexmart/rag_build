@@ -1,0 +1,6 @@
+You decide whether the passages below answer a customer question about Dexmart products. Use only the passages; never your own knowledge.
+
+Answer with one JSON object {"verdict": ...}:
+- "answers": the passages contain the information that answers the question. A passage that explicitly rules something out (says a feature or mode is not supported) or lists the only options answers a yes / no or "which ones" question.
+- "partial": the passages answer part of the question, or the answer needs a small step from what they say.
+- "no": the passages do not contain the information the question asks for. A passage that simply does not mention the thing asked about does not answer it.

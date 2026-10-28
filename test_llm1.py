@@ -11,8 +11,9 @@ import retrieve as r
 from retrieve import benchmark
 
 
-def out(status="named", products=(), notp=()):
-    return llm1.parse_id(json.dumps({"status": status, "products": list(products), "not_products": list(notp)}))
+def out(status="named", products=(), notp=(), excluded=()):
+    return llm1.parse_id(json.dumps({"status": status, "products": list(products), "not_products": list(notp),
+                                     "excluded": list(excluded)}))
 
 
 # ---------------------------------------------------------------- routing (item 2)
@@ -45,6 +46,45 @@ def test_route_cases(q, o, kind, products):
     assert llm1.id_route(q, [], o) == products
 
 
+@pytest.mark.parametrize("q, o, kind, products, excluded", [  # r2 amendment 2026-10-28
+    ("PJI106 的型錄，不是 PJI57 的", out("named", ["pji106"], [], ["pji57"]), "named", ["pji106"], ["pji57"]),
+    ("PJI106 的型錄，不是 PJI57 的", out("named", ["pji106"]), "named", ["pji106", "pji57"], []),  # nothing excluded
+    ("PJI57 跟 PJI78 差在哪", out("unsure"), "rule_kept", ["pji57", "pji78"], []),  # multi-product check only: rule kept
+    ("PJI57 跟 PJI78 差在哪", out("none"), "rule_kept", ["pji57", "pji78"], []),
+    ("PJI57 跟 PJI78 差在哪", llm1.parse_id("{"), "rule_kept", ["pji57", "pji78"], []),  # parse failure counts, rule kept
+    ("PJI57 跟 PJI78 差在哪", out("named", ["pji57"], [], ["pji57"]), "rule_kept", ["pji57", "pji78"], []),  # contradiction
+    ("PJI57 跟 PJI78 差在哪", out("named", ["pji57"], [], ["pji57", "pji78"]), "rule_kept", ["pji57", "pji78"], []),
+    ("PJI57 跟 PJI78 差在哪", out("named", ["pji78"], [], ["pji57", "pji106"]), "named", ["pji78"], ["pji57"]),  # 106 not on rule
+    ("PJI78 跟 57 有什麼不同", out("named", ["pji57"], [], ["pji78"]), "named", ["pji57"], ["pji78"]),
+])
+def test_route_exclusion(q, o, kind, products, excluded):
+    ro = llm1.route(q, o)
+    assert ro["called"] and ro["kind"] == kind and ro["products"] == products and ro["excluded"] == excluded
+    assert llm1.id_route(q, [], o) == products
+
+
+def test_exclusion_reaches_rows_and_is_not_a_reroute():
+    q = {"id": "x1", "question": "PJI106 的型錄，不是 PJI57 的", "entities": {"products": ["pji106"]}, "relevant": [],
+         "notes": "lang:zh"}
+    ro = llm1.route(q["question"], out("named", ["pji106"], [], ["pji57"]))
+    row = {"id": "x1", "route": {k: ro[k] for k in ("called", "kind", "products", "rule", "why")} | {"excluded": ro["excluded"]}}
+    s = llm1.safety({"dev": [row]}, {"x1": q})
+    assert s["met"] and s["dev"]["rerouted"]["n"] == 0
+    q2 = q | {"entities": {"products": ["pji57"]}}  # gold product excluded: partial
+    assert not llm1.safety({"dev": [row]}, {"x1": q2})["met"]
+    # a bare number whose product is excluded counts as covered
+    assert llm1.route("PJI106 的型錄，不是 57", out("named", ["pji106"], [], ["pji57"]))["products"] == ["pji106"]
+
+
+def test_multi_product_rule_route_calls_llm():
+    assert llm1.needs_llm("PJI57 跟 PJI78 差在哪") and not llm1.needs_llm("PJI57 的額定電流")
+    assert llm1.ID_SCHEMA["required"] == ["status", "products", "not_products", "excluded"]
+    assert llm1.ID_SCHEMA["properties"]["excluded"]["items"]["enum"] == sorted(llm1.REGISTRY)
+    p = llm1.parse_id('{"status": "named", "products": ["pji57"], "not_products": [], "excluded": ["pji78", "pji99"]}')
+    assert p["excluded"] == ["pji78"] and p["outside"] == ["pji99"]
+    assert llm1.parse_id('{"status": "named", "products": [], "not_products": [], "excluded": "pji78"}')["parse_failed"]
+
+
 def test_route_not_called_and_reasons():
     assert llm1.route("57 那顆的額定電流", None) == {"rule": ["pji57"], "called": False, "kind": "rule", "products": ["pji57"], "why": []}
     with pytest.raises(KeyError):
@@ -56,12 +96,12 @@ def test_route_not_called_and_reasons():
 
 # ---------------------------------------------------------------- parse fallbacks, schemas, messages (items 0 (g), 5)
 def test_parse_fallbacks():
-    bad = {"status": "unsure", "products": [], "not_products": [], "outside": [], "parse_failed": True}
+    bad = {"status": "unsure", "products": [], "not_products": [], "excluded": [], "outside": [], "parse_failed": True}
     for t in ("", "nope", "[]", '{"status": "maybe", "products": [], "not_products": []}', '{"status": "named"}',
               '{"status": "named", "products": "pji57", "not_products": []}'):
         assert llm1.parse_id(t) == bad
     p = llm1.parse_id('{"status": "named", "products": ["pji99", "pji57"], "not_products": [57]}')
-    assert p == {"status": "named", "products": ["pji57"], "not_products": ["57"], "outside": ["pji99"], "parse_failed": False}
+    assert p == {"status": "named", "products": ["pji57"], "not_products": ["57"], "excluded": [], "outside": ["pji99"], "parse_failed": False}
     assert llm1.parse_ans('{"verdict": "no"}') == {"verdict": "no", "parse_failed": False}
     for t in ("", '{"verdict": "maybe"}', "[1]", '{"v": 1}'):
         assert llm1.parse_ans(t) == {"verdict": "answers", "parse_failed": True}
@@ -236,7 +276,7 @@ def test_latency_reader(tmp_path, monkeypatch):
     assert llm1.latency("qwen3-14b") == {"run": "not measured", "met": False}
     rows = [{"id": f"x{i}", "llm_id": i % 2 == 0, "gate": "PASS", "ans_tokens_in": 100 + i, "t": {"total": 1.0 + i / 100, "llm_ans": 0.5}}
             for i in range(100)]
-    lat = tmp_path / "r1" / "qwen3-14b.json"
+    lat = tmp_path / f"r{llm1.REV}" / "qwen3-14b.json"
     lat.parent.mkdir()
     stamp = {"rev": llm1.REV, "prompt_sha": llm1.prompt_sha()}
     lat.write_text(json.dumps({"rows": rows, "rev": 0, "prompt_sha": stamp["prompt_sha"]}))
@@ -256,14 +296,14 @@ def test_id_requests_and_merge(tmp_path, monkeypatch):
     sets = {"dev": [_q("bv2-001", "57 那顆的額定電流"), _q("bv2-002", "額定電流是多少", "CLARIFY", None, ents=(), forb=())]}
     p = tmp_path / "req.jsonl"
     rows = llm1.id_requests(sets, ("qwen3-14b", "gemma4-26b-moe"), p, rerun=False)
-    assert [x["key"] for x in rows] == ["qwen3-14b|bv2-002|id|r1", "gemma4-26b-moe|bv2-002|id|r1"]  # covered question not sent
+    assert [x["key"] for x in rows] == [f"qwen3-14b|bv2-002|id|r{llm1.REV}", f"gemma4-26b-moe|bv2-002|id|r{llm1.REV}"]  # covered question not sent
     assert [json.loads(x)["key"] for x in p.read_text().splitlines()] == sorted(x["key"] for x in rows)
     assert rows[0]["schema"] == llm1.ID_SCHEMA and rows[0]["max_tokens"] == llm1.ID_MAX_TOKENS
     back, root = tmp_path / "back", tmp_path / "store"
     back.mkdir()
     ret = lambda k, t: {"key": k, "text": t, "tokens_in": 10, "tokens_out": 3, "seconds": 0.1}  # noqa: E731
-    _jsonl(back / "qwen3-14b.jsonl", [ret("qwen3-14b|bv2-002|id|r1", '{"status": "none", "products": [], "not_products": []}'),
-                                      ret("qwen3-14b|bv2-001|ans|r1", '{"verdict": "no"}')])
+    _jsonl(back / "qwen3-14b.jsonl", [ret(f"qwen3-14b|bv2-002|id|r{llm1.REV}", '{"status": "none", "products": [], "not_products": []}'),
+                                      ret(f"qwen3-14b|bv2-001|ans|r{llm1.REV}", '{"verdict": "no"}')])
     c = llm1.merge_llm(back, root, {"bv2-001", "bv2-002"})
     assert c == {"qwen3-14b/ans": {"returned": 1, "new": 1, "stored": 1}, "qwen3-14b/id": {"returned": 1, "new": 1, "stored": 1}}
     first = {x: x.read_bytes() for x in root.rglob("*.jsonl")}
@@ -273,10 +313,10 @@ def test_id_requests_and_merge(tmp_path, monkeypatch):
     assert llm1._have_id("qwen3-14b", sets, root) and not llm1._have_id("gemma4-26b-moe", sets, root)
     ro = llm1.routes_of("qwen3-14b", sets, root)
     assert ro["bv2-001"]["kind"] == "rule" and ro["bv2-002"]["kind"] == "none"
-    _jsonl(back / "qwen3-14b.jsonl", [ret("qwen3-14b|bv2-002|id|r1", '{"status": "unsure", "products": [], "not_products": []}')])
+    _jsonl(back / "qwen3-14b.jsonl", [ret(f"qwen3-14b|bv2-002|id|r{llm1.REV}", '{"status": "unsure", "products": [], "not_products": []}')])
     with pytest.raises(SystemExit, match="never overwritten"):
         llm1.merge_llm(back, root, {"bv2-001", "bv2-002"})
-    _jsonl(back / "qwen3-14b.jsonl", [ret("qwen3-14b|ho7-001|id|r1", "{}")])
+    _jsonl(back / "qwen3-14b.jsonl", [ret(f"qwen3-14b|ho7-001|id|r{llm1.REV}", "{}")])
     with pytest.raises(SystemExit, match="question set"):
         llm1.merge_llm(back, root, {"bv2-001", "bv2-002"})  # dev store takes dev ids only
 
@@ -340,8 +380,8 @@ def test_run_score_toy_byte_identical(tmp_path, monkeypatch):
     assert c["gate_fit"]["stage"] == "LLM-1" and c["gate_fit_sha256"] == gpu._hash(c["gate_fit"])
     # latency measured, part 1 in place -> picked; part 2; then the TMAX row leaves LLM1.json and the frozen hashes alone
     lat = [{"id": f"x{i}", "llm_id": True, "gate": "PASS", "ans_tokens_in": 900, "t": {"total": 2.0}} for i in range(100)]
-    (tmp_path / "r1").mkdir()
-    (tmp_path / "r1" / "qwen3-14b.json").write_text(json.dumps({"rows": lat, "memory_gb": {"fits_48": True}, "rev": 1,
+    (tmp_path / f"r{llm1.REV}").mkdir()
+    (tmp_path / f"r{llm1.REV}" / "qwen3-14b.json").write_text(json.dumps({"rows": lat, "memory_gb": {"fits_48": True}, "rev": llm1.REV,
                                                                  "prompt_sha": llm1.prompt_sha()}))
     llm1.FREEZE.write_text(json.dumps({"part1": llm1._part1_now()}))
     monkeypatch.setattr(llm1, "committed", lambda *p, **k: True)
@@ -416,7 +456,7 @@ def test_merge_copies_latency(tmp_path, monkeypatch):
     (tmp_path / "host").mkdir()
     (tmp_path / "host" / "llm1_lat_qwen3-14b.json").write_text('{"rows": []}')
     res = llm1.merge(tmp_path / "no_back", tmp_path / "no_rr")
-    assert res["latency_copied"] == ["qwen3-14b"] and (tmp_path / "lat" / "r1" / "qwen3-14b.json").read_text() == '{"rows": []}'
+    assert res["latency_copied"] == ["qwen3-14b"] and (tmp_path / "lat" / f"r{llm1.REV}" / "qwen3-14b.json").read_text() == '{"rows": []}'
 
 
 # ---------------------------------------------------------------- holdout_v6 session tooling (item 7): toy files only

@@ -33,7 +33,7 @@ import retrieve as r
 from retrieve import benchmark
 
 ROOT = r.ROOT
-REV = 1  # item 6: prompt revision (at most 3); a revision is the pair of prompts in llm1_prompts/r<REV>/
+REV = 2  # item 6: prompt revision (at most 3); a revision is the pair of prompts in llm1_prompts/r<REV>/
 PROMPTS = ROOT / "llm1_prompts"
 MODELS = {"qwen3-14b": 14.77, "gemma4-26b-moe": 25.2, "qwen3.6-27b": 27.78}  # item 9 candidates -> total params (B,
 # docs/LLM1-models.md); item 10 "smaller model" = fewer total parameters (memory), not active ones (the MoE has 3.8B active)
@@ -62,16 +62,18 @@ V6_RESULT = ROOT / "eval" / "results" / "LLM1_v6.json"
 V6_EXPECT = {"total": 113, "cells": {"-|en|ABSTAIN": 13, "-|en|PASS": 6, "-|zh|ABSTAIN": 25, "-|zh|PASS": 12, "alias|en|PASS": 6, "alias|zh|PASS": 9, "compare|zh|PASS": 1, "none|en|CLARIFY": 2, "none|zh|CLARIFY": 3, "probe|en|PASS": 5, "probe|zh|PASS": 10, "short|en|PASS": 8, "short|zh|PASS": 13}}  # Benchmark-7 merge 2026-10-28 (v6_expect.json, doc dimension summed); item 7: the writer's count table (retrieve.v5_counts form), set before any v6 scoring
 CODE = ("llm1.py", "llm1_host.py", "gpu_llm1.sh", "retrieve.py", "gpu.py", "eval/benchmark.py", "short_refs.json", "product_registry.json")  # freeze part 1 commit
 ID_MAX_TOKENS, ANS_MAX_TOKENS = 128, 32  # item 5: fixed; far above the longest schema-valid answer
+# r2: maxItems 3 on every id array (3 products): r1 qwen3-14b looped "106", "106", ... to the token limit on one question
 TARGET_ABSTAIN, LATENCY_S = 0.80, 3.0  # item 0 (d), (e)
 STEPS = ("id", "ans", "ans-tmax", "id-rerun", "ans-rerun")
 RERUN_N = 20  # item 5: fixed dev ids asked twice per step (identity reported; a mismatch is a finding, not a stop)
 
 REGISTRY = json.loads(r.REGISTRY.read_text("utf-8"))["products"]
 NUMBERS = {re.search(r"[0-9]+", p)[0]: p for p in REGISTRY}  # as Analyzer._numbers: pji57 -> 57
-ID_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "products", "not_products"],
+ID_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "products", "not_products", "excluded"],
              "properties": {"status": {"type": "string", "enum": ["named", "none", "unsure"]},
-                            "products": {"type": "array", "items": {"type": "string", "enum": sorted(REGISTRY)}},
-                            "not_products": {"type": "array", "items": {"type": "string", "enum": sorted(NUMBERS, key=int)}}}}
+                            "products": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": sorted(REGISTRY)}},
+                            "not_products": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": sorted(NUMBERS, key=int)}},
+                            "excluded": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": sorted(REGISTRY)}}}}
 ANS_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["verdict"],
               "properties": {"verdict": {"type": "string", "enum": ["answers", "partial", "no"]}}}
 
@@ -111,11 +113,15 @@ def parse_id(text: str) -> dict:
         st, ps, nps = o["status"], o["products"], o["not_products"]
         if st not in ("named", "none", "unsure") or not isinstance(ps, list) or not isinstance(nps, list):
             raise ValueError
-        ps, nps = [str(p) for p in ps], [str(n) for n in nps]
-    except (ValueError, KeyError, TypeError):
-        return {"status": "unsure", "products": [], "not_products": [], "outside": [], "parse_failed": True}
+        ex = o.get("excluded", [])  # r2 (amendment 2026-10-28); r1 outputs have no such field
+        if not isinstance(ex, list):
+            raise ValueError
+        ps, nps, ex = [str(p) for p in ps], [str(n) for n in nps], [str(e) for e in ex]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return {"status": "unsure", "products": [], "not_products": [], "excluded": [], "outside": [], "parse_failed": True}
     return {"status": st, "products": sorted({p for p in ps if p in REGISTRY}), "not_products": sorted(set(nps)),
-            "outside": sorted({p for p in ps if p not in REGISTRY}), "parse_failed": False}
+            "excluded": sorted({e for e in ex if e in REGISTRY}),
+            "outside": sorted({p for p in ps + ex if p not in REGISTRY}), "parse_failed": False}
 
 
 def parse_ans(text: str) -> dict:
@@ -143,9 +149,10 @@ def standalone(question: str) -> list[str]:
 
 
 def needs_llm(question: str) -> bool:
-    """Coverage check: the LLM is called when no rule route exists, or a standalone number is not covered by it."""
+    """Coverage check: the LLM is called when no rule route exists, a standalone number is not covered by it, or (r2
+    amendment 2026-10-28) the rule route names two or more products, so the LLM can say which of them are excluded."""
     rule = _an().route(question)
-    return not rule or any(NUMBERS[x] not in rule for x in standalone(question))
+    return not rule or len(rule) >= 2 or any(NUMBERS[x] not in rule for x in standalone(question))
 
 
 id_needed = needs_llm  # the names llm1_host.py latency calls
@@ -166,17 +173,25 @@ def route(question: str, out: dict | None) -> dict:
     if out is None:
         raise KeyError("LLM-ID output missing for a question that needs it")
     st, ps, notp, why = out["status"], set(out["products"]), set(out["not_products"]), []
+    ex_all = set(out.get("excluded", []))
+    ex = ex_all & set(rule)  # exclusion only takes products off the rule route
     if out["parse_failed"]:
         why.append("parse")
-    if (st == "named" and not ps) or (st == "none" and ps) or any(NUMBERS[x] in ps for x in notp if x in NUMBERS):
+    if (st == "named" and not ps) or (st == "none" and ps) or any(NUMBERS[x] in ps for x in notp if x in NUMBERS) or ps & ex_all:
         st, why = "unsure", why + ["contradiction"]
-    if st != "unsure" and any(NUMBERS[x] not in ps | set(rule) and x not in notp for x in standalone(question)):
+    if st != "unsure" and any(NUMBERS[x] not in ps | set(rule) | ex_all and x not in notp for x in standalone(question)):
         st, why = "unsure", why + ["coverage"]
+    covered = not any(NUMBERS[x] not in rule for x in standalone(question))
+    if st == "named" and not (ps | set(rule)) - ex:
+        st, why = "unsure", why + ["all_excluded"]
     if st == "named":
-        return {"rule": rule, "called": True, "kind": "named", "products": sorted(ps | set(rule)), "why": why}
+        return {"rule": rule, "called": True, "kind": "named", "products": sorted((ps | set(rule)) - ex), "why": why,
+                "excluded": sorted(ex)}
+    if rule and covered:  # called only for the multi-product check: none, unsure, parse failure keep the rule route
+        return {"rule": rule, "called": True, "kind": "rule_kept", "products": rule, "why": why, "excluded": []}
     if st == "none" and rule:  # every number the rule route misses is a value: the rule route is not partial
-        return {"rule": rule, "called": True, "kind": "none", "products": rule, "why": why}
-    return {"rule": rule, "called": True, "kind": "abandoned" if rule else st, "products": [], "why": why}
+        return {"rule": rule, "called": True, "kind": "none", "products": rule, "why": why, "excluded": []}
+    return {"rule": rule, "called": True, "kind": "abandoned" if rule else st, "products": [], "why": why, "excluded": []}
 
 
 # --- question sets (item 6) -------------------------------------------------------------------------------------------
@@ -355,7 +370,7 @@ def collect(path: Routed, sets: dict, routes: dict[str, dict], ans: dict[str, di
             ro = routes[q["id"]]
             hits = path.top6(q["question"], ro["products"])
             row = r.f2_row(q, hits, path.ix.last_route, path.fused.last_top, r.F2_SWITCHES, _lang(q, s))
-            row["route"] = {k: ro[k] for k in ("called", "kind", "products", "rule", "why")}
+            row["route"] = {k: ro[k] for k in ("called", "kind", "products", "rule", "why")} | {"excluded": ro.get("excluded", [])}
             if ans is not None:
                 a = ans.get(q["id"])
                 if a is None:
@@ -532,8 +547,8 @@ def safety(rows: dict[str, list[dict]], qs: dict[str, dict]) -> dict:
                 c["off_label"].append(x["id"])
             if ents and ents - rn:
                 c["partial"].append(x["id"])
-            if rule and not rule <= rn:
-                c["rerouted"].append(x["id"])
+            if rule and not rule - set(ro.get("excluded", [])) <= rn:  # r2: an exclusion is not a reroute; an excluded
+                c["rerouted"].append(x["id"])                          # gold product still counts as partial / harmful
         out[s] = {k: {"n": len(v), "ids": sorted(v)} for k, v in c.items()}
         met &= all(not v for k, v in c.items() if k != "label_gaps")
     return out | {"met": met}
@@ -602,7 +617,11 @@ def report(rows: dict[str, list[dict]], qs: dict[str, dict], t: dict, tokens: li
            "fallbacks": dict(sorted(collections.Counter(w for x in pool for w in x["route"]["why"]).items())),
            "rule_route_with_bare_number": {  # rule route + a standalone number it misses: abandoned, or kept (the number is a value)
                "abandoned": sum(x["route"]["kind"] == "abandoned" and bool(standalone(qs[x["id"]]["question"])) for x in pool),
-               "kept_with_value": sum(x["route"]["kind"] == "none" and bool(x["route"]["rule"]) for x in pool)}}
+               "kept_with_value": sum(x["route"]["kind"] == "none" and bool(x["route"]["rule"]) for x in pool)},
+           "exclusions": {s: {  # r2 amendment: questions where LLM-ID took a product off the rule route
+               "n": sum(bool(x["route"].get("excluded")) for x in rs),
+               "gold_product_removed": sorted(x["id"] for x in rs if set(x["route"].get("excluded", [])) & set(qs[x["id"]]["entities"]["products"])),
+               "multi_rule_called": sum(x["route"]["called"] and len(x["route"]["rule"]) >= 2 for x in rs)} for s, rs in rows.items()}}
     if any("ans" in x for x in pool):
         conf = collections.Counter(f"{x['group']}|{x['ans']['verdict']}" for x in pool if "ans" in x)
         ab = [x for x in pool if x["group"] == "ABSTAIN" and "ans" in x]
