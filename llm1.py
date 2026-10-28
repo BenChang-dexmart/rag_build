@@ -905,6 +905,30 @@ def run_v6(path_of=None) -> dict:
     """--v6-score: holdout_v6 scored once for the picked config (thresholds frozen in part 2), aggregates only."""
     if V6_RESULT.exists():
         raise SystemExit(f"{V6_RESULT.name} exists: holdout_v6 is scored once")
+    out = _v6_compute(path_of)
+    r._dump(V6_RESULT, out)
+    return out
+
+
+V6_REPORT_ONLY = ("reported", "a_before_llm_ans", "label")  # keys a report refresh may change; every other key is a score
+
+
+def v6_report_refresh(path_of=None) -> dict:
+    """--v6-report: recompute LLM1_v6.json from the same sealed outputs, adding report-only fields (operator 2026-10-28,
+    holdout reviewer finding 1). Refuses when any score key differs from the file, so the holdout stays scored once."""
+    if not V6_RESULT.exists():
+        raise SystemExit(f"{V6_RESULT.name} does not exist: --v6-score first")
+    old, new = json.loads(V6_RESULT.read_text("utf-8")), _v6_compute(path_of)
+    diff = sorted(k for k in set(old) | set(new) if k not in V6_REPORT_ONLY and old.get(k) != new.get(k))
+    if diff:
+        raise SystemExit(f"holdout_v6 scores differ from {V6_RESULT.name}, nothing written: {diff}")
+    note = "; report fields refreshed from the same sealed outputs, scores unchanged"
+    new["label"] = old["label"] if old["label"].endswith(note) else old["label"] + note  # idempotent
+    r._dump(V6_RESULT, new)
+    return {"refreshed": sorted(k for k in new["reported"] if k not in old.get("reported", {})) + ["a_before_llm_ans"], "scores_unchanged": True}
+
+
+def _v6_compute(path_of=None) -> dict:
     p2 = _v6_guard()
     m = p2["pick"]
     qs = v6_questions()
@@ -934,8 +958,12 @@ def run_v6(path_of=None) -> dict:
            "llm_id_recall": {"judged": short >= 30 and comp >= 10, "ref_short_n": short, "ref_compare_n": comp,
                              "cells": r._small({f"{k}|{lang}": {"n": c["recall_n"]} | c for k in ("short", "compare") for lang in ("zh", "en")
                                                 if (c := _rp_cell(rows["holdout_v6"], qd, k, lang))})},
-           "reported": {k: v for k, v in rep.items() if k in ("kinds", "outside_ids", "fallbacks", "llm_ans")}}
-    r._dump(V6_RESULT, out)
+           "a_before_llm_ans": r.f2_targets(_strip_ans(rows), t, "holdout_v6", ids=False, small=True)["a_contamination"]["gate_passed"],
+           "reported": {k: v for k, v in rep.items() if k in ("kinds", "outside_ids", "fallbacks", "llm_ans", "rule_route_with_bare_number")}
+           | {"llm_id": r._small({s_: {"recall_n": v["recall_n"], "recall": v["recall"], "precision_n": v["precision_n"], "precision": v["precision"], "n": v["recall_n"]}
+                                  for s_, v in rep["llm_id"].items()}),
+              "exclusions": {s_: {"n": v["n"], "gold_product_removed": len(v["gold_product_removed"]), "multi_rule_called": v["multi_rule_called"]}
+                             for s_, v in rep["exclusions"].items()}}}  # counts only: no ids leave the holdout
     return out
 
 
@@ -952,7 +980,8 @@ def main() -> int:
                  ("--merge", "host LLM outputs and rerank scores into the dev stores"), ("--score", "Gate refits and targets -> LLM1.json"),
                  ("--latency-ids", "item 8 fixed latency ids -> gpu_job/llm1_lat_ids.json"), ("--freeze1", "LLM1_freeze.json part 1"), ("--freeze2", "LLM1_freeze.json part 2"),
                  ("--tmax-score", "TMAX report row, picked model, dev only -> LLM1_tmax.json (after freeze part 2)"),
-                 ("--v6-requests", "holdout_v6 next host phase (guarded)"), ("--v6-score", "holdout_v6 once -> LLM1_v6.json (guarded)")):
+                 ("--v6-requests", "holdout_v6 next host phase (guarded)"), ("--v6-score", "holdout_v6 once -> LLM1_v6.json (guarded)"),
+                 ("--v6-report", "refresh the report-only fields of LLM1_v6.json from the same sealed outputs; scores must be unchanged")):
         ap.add_argument(f, action="store_true", help=h)
     ap.add_argument("--tmax", metavar="MODEL", help="with --pairs / --ans-requests: also the TMAX report row for MODEL")
     a = ap.parse_args()
@@ -985,6 +1014,8 @@ def main() -> int:
     elif a.v6_score:
         res = run_v6()
         print(json.dumps({"model": res["model"], "met": res["targets"]["met"], "d": res["d_abstain"]["met"]}))
+    elif a.v6_report:
+        print(json.dumps(v6_report_refresh()))
     else:
         ap.error("pick one flag")
     return 0

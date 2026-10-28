@@ -252,6 +252,24 @@ def test_v6_guards(tmp_path, monkeypatch):
         llm1.run_v6()
 
 
+def test_v6_report_refresh_keeps_scores(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm1, "V6_RESULT", tmp_path / "LLM1_v6.json")
+    with pytest.raises(SystemExit, match="v6-score first"):
+        llm1.v6_report_refresh()
+    old = {"targets": {"met": True}, "d_abstain": {"rate": 0.5}, "label": "scored once", "reported": {"kinds": {}}}
+    llm1.V6_RESULT.write_text(json.dumps(old))
+    new = {"targets": {"met": True}, "d_abstain": {"rate": 0.6}, "label": "scored once", "reported": {"kinds": {}, "exclusions": {}}, "a_before_llm_ans": {}}
+    monkeypatch.setattr(llm1, "_v6_compute", lambda path_of=None: json.loads(json.dumps(new)))
+    with pytest.raises(SystemExit, match="d_abstain"):  # a score differs: nothing written
+        llm1.v6_report_refresh()
+    assert json.loads(llm1.V6_RESULT.read_text()) == old
+    new["d_abstain"] = {"rate": 0.5}
+    res = llm1.v6_report_refresh()
+    got = json.loads(llm1.V6_RESULT.read_text())
+    assert res == {"refreshed": ["exclusions", "a_before_llm_ans"], "scores_unchanged": True}
+    assert got["d_abstain"] == old["d_abstain"] and got["label"].startswith("scored once; report fields refreshed") and "a_before_llm_ans" in got
+
+
 def test_freeze_parts(tmp_path, monkeypatch):
     f = tmp_path / "LLM1_freeze.json"
     monkeypatch.setattr(llm1, "OUTPUTS", tmp_path / "out")
