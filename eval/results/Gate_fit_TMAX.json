@@ -1,0 +1,286 @@
+{
+ "always_pass": {
+  "ABSTAIN": {
+   "k": 0,
+   "n": 18,
+   "rate": 0.0
+  },
+  "CLARIFY": {
+   "k": 0,
+   "n": 16,
+   "rate": 0.0
+  },
+  "PASS": {
+   "k": 244,
+   "n": 244,
+   "rate": 1.0
+  }
+ },
+ "answered": {
+  "cv": 0.9608,
+  "fitted": 0.9654
+ },
+ "benchmarks": {
+  "dev": "393d010764fc1fc616045e04429d2027afb5e45b97c52844b24152a3d079f138"
+ },
+ "candidate": "C",
+ "config": "bm25(B2-adopted)+bge-m3+emb-gemma+qwen3-rr-8b:rr-50",
+ "corpus": "c4506ace6f40bdbbcf9205735079669fe550d909e0127e3119c85a3ab0d277f8",
+ "dev": {
+  "excluded": {
+   "escalation": 14,
+   "known_errata": 8
+  },
+  "n": {
+   "ABSTAIN": 18,
+   "CLARIFY": 16,
+   "PASS": 244
+  }
+ },
+ "fits": {
+  "0.90": {
+   "confusion": {
+    "ABSTAIN": {
+     "ABSTAIN": 10,
+     "CLARIFY": 0,
+     "PASS": 8
+    },
+    "CLARIFY": {
+     "ABSTAIN": 1,
+     "CLARIFY": 12,
+     "PASS": 3
+    },
+    "PASS": {
+     "ABSTAIN": 12,
+     "CLARIFY": 1,
+     "PASS": 231
+    }
+   },
+   "cv": {
+    "ABSTAIN": 0.4889,
+    "CLARIFY": 0.75,
+    "PASS": 0.9424,
+    "objective": 0.6194
+   },
+   "dev": {
+    "ABSTAIN": {
+     "k": 10,
+     "n": 18,
+     "rate": 0.5556
+    },
+    "CLARIFY": {
+     "k": 12,
+     "n": 16,
+     "rate": 0.75
+    },
+    "PASS": {
+     "k": 231,
+     "n": 244,
+     "rate": 0.9467
+    }
+   },
+   "feasible": true,
+   "objective": 0.6528,
+   "pass_loss_by_category": {
+    "alias": {
+     "lost": 1,
+     "n": 21
+    },
+    "cross_product_disambiguation": {
+     "lost": 2,
+     "n": 26
+    },
+    "exact_spec": {
+     "lost": 1,
+     "n": 25
+    },
+    "natural_language_paraphrase": {
+     "lost": 2,
+     "n": 51
+    },
+    "protocol_howto": {
+     "lost": 0,
+     "n": 50
+    },
+    "technical_identifier": {
+     "lost": 7,
+     "n": 71
+    }
+   },
+   "thresholds": {
+    "t_lex": 11.492027259804857
+   }
+  },
+  "0.95": {
+   "confusion": {
+    "ABSTAIN": {
+     "ABSTAIN": 9,
+     "CLARIFY": 0,
+     "PASS": 9
+    },
+    "CLARIFY": {
+     "ABSTAIN": 1,
+     "CLARIFY": 12,
+     "PASS": 3
+    },
+    "PASS": {
+     "ABSTAIN": 11,
+     "CLARIFY": 1,
+     "PASS": 232
+    }
+   },
+   "cv": {
+    "ABSTAIN": 0.425,
+    "CLARIFY": 0.75,
+    "PASS": 0.9508,
+    "objective": 0.5875
+   },
+   "dev": {
+    "ABSTAIN": {
+     "k": 9,
+     "n": 18,
+     "rate": 0.5
+    },
+    "CLARIFY": {
+     "k": 12,
+     "n": 16,
+     "rate": 0.75
+    },
+    "PASS": {
+     "k": 232,
+     "n": 244,
+     "rate": 0.9508
+    }
+   },
+   "feasible": true,
+   "objective": 0.625,
+   "pass_loss_by_category": {
+    "alias": {
+     "lost": 1,
+     "n": 21
+    },
+    "cross_product_disambiguation": {
+     "lost": 2,
+     "n": 26
+    },
+    "exact_spec": {
+     "lost": 1,
+     "n": 25
+    },
+    "natural_language_paraphrase": {
+     "lost": 2,
+     "n": 51
+    },
+    "protocol_howto": {
+     "lost": 0,
+     "n": 50
+    },
+    "technical_identifier": {
+     "lost": 6,
+     "n": 71
+    }
+   },
+   "thresholds": {
+    "t_lex": 11.340790756869087
+   }
+  },
+  "0.97": {
+   "confusion": {
+    "ABSTAIN": {
+     "ABSTAIN": 6,
+     "CLARIFY": 0,
+     "PASS": 12
+    },
+    "CLARIFY": {
+     "ABSTAIN": 1,
+     "CLARIFY": 12,
+     "PASS": 3
+    },
+    "PASS": {
+     "ABSTAIN": 4,
+     "CLARIFY": 1,
+     "PASS": 239
+    }
+   },
+   "cv": {
+    "ABSTAIN": 0.2917,
+    "CLARIFY": 0.75,
+    "PASS": 0.9746,
+    "objective": 0.5208
+   },
+   "dev": {
+    "ABSTAIN": {
+     "k": 6,
+     "n": 18,
+     "rate": 0.3333
+    },
+    "CLARIFY": {
+     "k": 12,
+     "n": 16,
+     "rate": 0.75
+    },
+    "PASS": {
+     "k": 239,
+     "n": 244,
+     "rate": 0.9795
+    }
+   },
+   "feasible": true,
+   "objective": 0.5417,
+   "pass_loss_by_category": {
+    "alias": {
+     "lost": 1,
+     "n": 21
+    },
+    "cross_product_disambiguation": {
+     "lost": 2,
+     "n": 26
+    },
+    "exact_spec": {
+     "lost": 0,
+     "n": 25
+    },
+    "natural_language_paraphrase": {
+     "lost": 0,
+     "n": 51
+    },
+    "protocol_howto": {
+     "lost": 0,
+     "n": 50
+    },
+    "technical_identifier": {
+     "lost": 2,
+     "n": 71
+    }
+   },
+   "thresholds": {
+    "t_lex": 10.225490704590584
+   }
+  }
+ },
+ "floors": [
+  0.97,
+  0.95,
+  0.9
+ ],
+ "label": "dev rates are fitted (optimistic); cv is the cross-validated mean",
+ "pass_clarified_ids": [
+  "ho1-007"
+ ],
+ "path": "GPU1-TMAX",
+ "selection_floor": 0.97,
+ "stage": "Filter-2",
+ "switches": [
+  "aliases",
+  "doc_product",
+  "terms",
+  "product_filter",
+  "prefix",
+  "hex",
+  "model",
+  "short_ref"
+ ],
+ "thresholds": {
+  "t_lex": 10.225490704590584
+ }
+}

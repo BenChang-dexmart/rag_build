@@ -1,0 +1,1614 @@
+{
+ "paths": {
+  "GPU1-T48": {
+   "config": "bm25(B2-adopted)+bge-m3+m3-colbert+mxbai-rr-large:rr-50",
+   "dev_verdict": "dev met",
+   "gate_fit_sha256": "05cbfe6d1e8cd01d2d3ac33ad64ab1ad9604984a25ed2d64a5e0c2a0730434d1",
+   "rows": [
+    {
+     "a_contamination": {
+      "by_language": {
+       "en": {
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 23,
+        "positions": 0,
+        "questions": 0,
+        "upper": 0.0
+       },
+       "zh": {
+        "interval": [
+         0.0067,
+         0.0438
+        ],
+        "mean": 0.0236,
+        "n": 99,
+        "positions": 14,
+        "questions": 7,
+        "upper": 0.0438
+       }
+      },
+      "gate_passed": {
+       "interval": [
+        0.0055,
+        0.0355
+       ],
+       "mean": 0.0191,
+       "n": 122,
+       "positions": 14,
+       "questions": 7,
+       "upper": 0.0355
+      },
+      "gpu1_by_language": {
+       "en": {
+        "interval": [
+         0.0714,
+         0.2
+        ],
+        "mean": 0.1333,
+        "n": 35,
+        "positions": 28,
+        "questions": 12,
+        "upper": 0.2
+       },
+       "zh": {
+        "interval": [
+         0.0154,
+         0.0617
+        ],
+        "mean": 0.037,
+        "n": 108,
+        "positions": 24,
+        "questions": 10,
+        "upper": 0.0617
+       }
+      },
+      "gpu1_definition": {
+       "interval": [
+        0.0373,
+        0.0862
+       ],
+       "mean": 0.0606,
+       "n": 143,
+       "positions": 52,
+       "questions": 22,
+       "upper": 0.0862
+      },
+      "met": false
+     },
+     "c_answered": {
+      "apart": {
+       "dev_en": 0.8228
+      },
+      "clarify_share": {
+       "k": 12,
+       "n": 16,
+       "rate": 0.75
+      },
+      "fitted": 0.9538,
+      "judged": 0.9538,
+      "met": true,
+      "n": 260,
+      "pass_clarified_ids": {
+       "dev": [
+        "bv1-024",
+        "bv2-016",
+        "bv2-019",
+        "ho1-007"
+       ],
+       "dev_en": [
+        "en-010",
+        "en-019",
+        "en-026",
+        "en-031",
+        "en-040",
+        "en-042",
+        "en-043",
+        "en-044",
+        "en-049",
+        "en-055",
+        "en-056",
+        "en-065",
+        "en-067",
+        "en-077"
+       ]
+      },
+      "pass_share": {
+       "k": 236,
+       "n": 244,
+       "rate": 0.9672
+      },
+      "rate": 0.9538,
+      "set": "dev"
+     },
+     "met": false,
+     "misses_by_category": {
+      "alias": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 1
+      },
+      "ambiguous": {
+       "clarify_not_clarified": 4,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "cross_product_disambiguation": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 3,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 2
+      },
+      "escalation": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "exact_spec": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 2,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "known_errata": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "natural_language_paraphrase": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 1,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 2
+      },
+      "protocol_howto": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "technical_identifier": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 3
+      },
+      "unsupported": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 1,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      }
+     },
+     "reported": {
+      "abstain_rate": {
+       "k": 5,
+       "n": 18,
+       "rate": 0.2778
+      },
+      "by_category_EH6": {
+       "alias": {
+        "EH6": 0.9643,
+        "n": 28
+       },
+       "cross_product_disambiguation": {
+        "EH6": 0.9714,
+        "n": 35
+       },
+       "escalation": {
+        "EH6": 1.0,
+        "n": 5
+       },
+       "exact_spec": {
+        "EH6": 1.0,
+        "n": 33
+       },
+       "known_errata": {
+        "EH6": 0.875,
+        "n": 8
+       },
+       "natural_language_paraphrase": {
+        "EH6": 0.9412,
+        "n": 68
+       },
+       "protocol_howto": {
+        "EH6": 0.9846,
+        "n": 65
+       },
+       "technical_identifier": {
+        "EH6": 0.9681,
+        "n": 94
+       }
+      },
+      "by_language_EH6": {
+       "en": {
+        "EH6": 0.9367,
+        "n": 79
+       },
+       "zh": {
+        "EH6": 0.9767,
+        "n": 257
+       }
+      },
+      "evidence_hit6": 0.9673,
+      "evidence_mrr": 0.8967,
+      "gate_confusion": {
+       "ABSTAIN": {
+        "ABSTAIN": 5,
+        "CLARIFY": 0,
+        "PASS": 13
+       },
+       "CLARIFY": {
+        "ABSTAIN": 1,
+        "CLARIFY": 12,
+        "PASS": 3
+       },
+       "PASS": {
+        "ABSTAIN": 4,
+        "CLARIFY": 18,
+        "PASS": 301
+       }
+      }
+     },
+     "row": "reference (short_ref off, old names_product, new thresholds)"
+    },
+    {
+     "a_contamination": {
+      "by_language": {
+       "en": {
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 34,
+        "positions": 0,
+        "questions": 0,
+        "upper": 0.0
+       },
+       "zh": {
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 101,
+        "positions": 0,
+        "questions": 0,
+        "upper": 0.0
+       }
+      },
+      "gate_passed": {
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "mean": 0.0,
+       "n": 135,
+       "positions": 0,
+       "questions": 0,
+       "upper": 0.0
+      },
+      "gpu1_by_language": {
+       "en": {
+        "interval": [
+         0.0,
+         0.0571
+        ],
+        "mean": 0.019,
+        "n": 35,
+        "positions": 4,
+        "questions": 1,
+        "upper": 0.0571
+       },
+       "zh": {
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 108,
+        "positions": 0,
+        "questions": 0,
+        "upper": 0.0
+       }
+      },
+      "gpu1_definition": {
+       "interval": [
+        0.0,
+        0.014
+       ],
+       "mean": 0.0047,
+       "n": 143,
+       "positions": 4,
+       "questions": 1,
+       "upper": 0.014
+      },
+      "met": true
+     },
+     "b_evidence": {
+      "by_language": {
+       "en": {
+        "better": 0,
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 79,
+        "same": 79,
+        "worse": 0
+       },
+       "zh": {
+        "better": 1,
+        "interval": [
+         0.0,
+         0.0117
+        ],
+        "mean": 0.0039,
+        "n": 257,
+        "same": 256,
+        "worse": 0
+       }
+      },
+      "evidence_hit6": {
+       "better": 1,
+       "interval": [
+        0.0,
+        0.0089
+       ],
+       "mean": 0.003,
+       "n": 336,
+       "same": 335,
+       "worse": 0
+      },
+      "met": true,
+      "named_all": {
+       "better": 0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "mean": 0.0,
+       "n": 3,
+       "same": 3,
+       "worse": 0
+      },
+      "named_proportion": {
+       "better": 0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "mean": 0.0,
+       "n": 3,
+       "same": 3,
+       "worse": 0
+      }
+     },
+     "c_answered": {
+      "apart": {
+       "dev_en": 0.962
+      },
+      "clarify_share": {
+       "k": 12,
+       "n": 16,
+       "rate": 0.75
+      },
+      "fitted": 0.9654,
+      "judged": 0.9608,
+      "met": true,
+      "n": 260,
+      "pass_clarified_ids": {
+       "dev": [
+        "ho1-007"
+       ],
+       "dev_en": [
+        "en-010",
+        "en-044",
+        "en-065"
+       ]
+      },
+      "pass_share": {
+       "k": 239,
+       "n": 244,
+       "rate": 0.9795
+      },
+      "rate": 0.9654,
+      "set": "dev"
+     },
+     "met": true,
+     "misses_by_category": {
+      "alias": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 1
+      },
+      "ambiguous": {
+       "clarify_not_clarified": 4,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "cross_product_disambiguation": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 2
+      },
+      "escalation": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "exact_spec": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "known_errata": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 1,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "natural_language_paraphrase": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "protocol_howto": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "technical_identifier": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 2
+      },
+      "unsupported": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      }
+     },
+     "reported": {
+      "abstain_rate": {
+       "k": 6,
+       "n": 18,
+       "rate": 0.3333
+      },
+      "by_category_EH6": {
+       "alias": {
+        "EH6": 0.9643,
+        "n": 28
+       },
+       "cross_product_disambiguation": {
+        "EH6": 0.9714,
+        "n": 35
+       },
+       "escalation": {
+        "EH6": 1.0,
+        "n": 5
+       },
+       "exact_spec": {
+        "EH6": 1.0,
+        "n": 33
+       },
+       "known_errata": {
+        "EH6": 1.0,
+        "n": 8
+       },
+       "natural_language_paraphrase": {
+        "EH6": 0.9412,
+        "n": 68
+       },
+       "protocol_howto": {
+        "EH6": 0.9846,
+        "n": 65
+       },
+       "technical_identifier": {
+        "EH6": 0.9681,
+        "n": 94
+       }
+      },
+      "by_language_EH6": {
+       "en": {
+        "EH6": 0.9367,
+        "n": 79
+       },
+       "zh": {
+        "EH6": 0.9805,
+        "n": 257
+       }
+      },
+      "evidence_hit6": 0.9702,
+      "evidence_mrr": 0.8975,
+      "gate_confusion": {
+       "ABSTAIN": {
+        "ABSTAIN": 6,
+        "CLARIFY": 0,
+        "PASS": 12
+       },
+       "CLARIFY": {
+        "ABSTAIN": 1,
+        "CLARIFY": 12,
+        "PASS": 3
+       },
+       "PASS": {
+        "ABSTAIN": 4,
+        "CLARIFY": 4,
+        "PASS": 315
+       }
+      }
+     },
+     "row": "short_ref"
+    }
+   ],
+   "thresholds": {
+    "t_lex": 10.225490704590584
+   }
+  },
+  "GPU1-TMAX": {
+   "config": "bm25(B2-adopted)+bge-m3+emb-gemma+qwen3-rr-8b:rr-50",
+   "dev_verdict": "dev met",
+   "gate_fit_sha256": "e5005aa379acc8cd9449d8a41f607d99d6ef4f299d6a43f07a2bb537fe2f0538",
+   "rows": [
+    {
+     "a_contamination": {
+      "by_language": {
+       "en": {
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 22,
+        "positions": 0,
+        "questions": 0,
+        "upper": 0.0
+       },
+       "zh": {
+        "interval": [
+         0.0101,
+         0.0556
+        ],
+        "mean": 0.0303,
+        "n": 99,
+        "positions": 18,
+        "questions": 7,
+        "upper": 0.0556
+       }
+      },
+      "gate_passed": {
+       "interval": [
+        0.0083,
+        0.0468
+       ],
+       "mean": 0.0248,
+       "n": 121,
+       "positions": 18,
+       "questions": 7,
+       "upper": 0.0468
+      },
+      "gpu1_by_language": {
+       "en": {
+        "interval": [
+         0.1,
+         0.2571
+        ],
+        "mean": 0.1762,
+        "n": 35,
+        "positions": 37,
+        "questions": 13,
+        "upper": 0.2571
+       },
+       "zh": {
+        "interval": [
+         0.017,
+         0.0679
+        ],
+        "mean": 0.0401,
+        "n": 108,
+        "positions": 26,
+        "questions": 10,
+        "upper": 0.0679
+       }
+      },
+      "gpu1_definition": {
+       "interval": [
+        0.0455,
+        0.1037
+       ],
+       "mean": 0.0734,
+       "n": 143,
+       "positions": 63,
+       "questions": 23,
+       "upper": 0.1037
+      },
+      "met": false
+     },
+     "c_answered": {
+      "apart": {
+       "dev_en": 0.8228
+      },
+      "clarify_share": {
+       "k": 12,
+       "n": 16,
+       "rate": 0.75
+      },
+      "fitted": 0.9538,
+      "judged": 0.9538,
+      "met": true,
+      "n": 260,
+      "pass_clarified_ids": {
+       "dev": [
+        "bv1-024",
+        "bv2-016",
+        "bv2-019",
+        "ho1-007"
+       ],
+       "dev_en": [
+        "en-010",
+        "en-017",
+        "en-019",
+        "en-026",
+        "en-031",
+        "en-040",
+        "en-042",
+        "en-043",
+        "en-049",
+        "en-055",
+        "en-056",
+        "en-065",
+        "en-067",
+        "en-077"
+       ]
+      },
+      "pass_share": {
+       "k": 236,
+       "n": 244,
+       "rate": 0.9672
+      },
+      "rate": 0.9538,
+      "set": "dev"
+     },
+     "met": false,
+     "misses_by_category": {
+      "alias": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 1
+      },
+      "ambiguous": {
+       "clarify_not_clarified": 4,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "cross_product_disambiguation": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 3,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 2
+      },
+      "escalation": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "exact_spec": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 2,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "known_errata": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "natural_language_paraphrase": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 1,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 2
+      },
+      "protocol_howto": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "technical_identifier": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 3
+      },
+      "unsupported": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 1,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      }
+     },
+     "reported": {
+      "abstain_rate": {
+       "k": 5,
+       "n": 18,
+       "rate": 0.2778
+      },
+      "by_category_EH6": {
+       "alias": {
+        "EH6": 0.9643,
+        "n": 28
+       },
+       "cross_product_disambiguation": {
+        "EH6": 1.0,
+        "n": 35
+       },
+       "escalation": {
+        "EH6": 1.0,
+        "n": 5
+       },
+       "exact_spec": {
+        "EH6": 1.0,
+        "n": 33
+       },
+       "known_errata": {
+        "EH6": 1.0,
+        "n": 8
+       },
+       "natural_language_paraphrase": {
+        "EH6": 0.9706,
+        "n": 68
+       },
+       "protocol_howto": {
+        "EH6": 1.0,
+        "n": 65
+       },
+       "technical_identifier": {
+        "EH6": 0.9787,
+        "n": 94
+       }
+      },
+      "by_language_EH6": {
+       "en": {
+        "EH6": 1.0,
+        "n": 79
+       },
+       "zh": {
+        "EH6": 0.9805,
+        "n": 257
+       }
+      },
+      "evidence_hit6": 0.9851,
+      "evidence_mrr": 0.9307,
+      "gate_confusion": {
+       "ABSTAIN": {
+        "ABSTAIN": 5,
+        "CLARIFY": 0,
+        "PASS": 13
+       },
+       "CLARIFY": {
+        "ABSTAIN": 1,
+        "CLARIFY": 12,
+        "PASS": 3
+       },
+       "PASS": {
+        "ABSTAIN": 4,
+        "CLARIFY": 18,
+        "PASS": 301
+       }
+      }
+     },
+     "row": "reference (short_ref off, old names_product, new thresholds)"
+    },
+    {
+     "a_contamination": {
+      "by_language": {
+       "en": {
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 34,
+        "positions": 0,
+        "questions": 0,
+        "upper": 0.0
+       },
+       "zh": {
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 101,
+        "positions": 0,
+        "questions": 0,
+        "upper": 0.0
+       }
+      },
+      "gate_passed": {
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "mean": 0.0,
+       "n": 135,
+       "positions": 0,
+       "questions": 0,
+       "upper": 0.0
+      },
+      "gpu1_by_language": {
+       "en": {
+        "interval": [
+         0.0,
+         0.0429
+        ],
+        "mean": 0.0143,
+        "n": 35,
+        "positions": 3,
+        "questions": 1,
+        "upper": 0.0429
+       },
+       "zh": {
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 108,
+        "positions": 0,
+        "questions": 0,
+        "upper": 0.0
+       }
+      },
+      "gpu1_definition": {
+       "interval": [
+        0.0,
+        0.0105
+       ],
+       "mean": 0.0035,
+       "n": 143,
+       "positions": 3,
+       "questions": 1,
+       "upper": 0.0105
+      },
+      "met": true
+     },
+     "b_evidence": {
+      "by_language": {
+       "en": {
+        "better": 0,
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 79,
+        "same": 79,
+        "worse": 0
+       },
+       "zh": {
+        "better": 0,
+        "interval": [
+         0.0,
+         0.0
+        ],
+        "mean": 0.0,
+        "n": 257,
+        "same": 257,
+        "worse": 0
+       }
+      },
+      "evidence_hit6": {
+       "better": 0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "mean": 0.0,
+       "n": 336,
+       "same": 336,
+       "worse": 0
+      },
+      "met": true,
+      "named_all": {
+       "better": 0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "mean": 0.0,
+       "n": 3,
+       "same": 3,
+       "worse": 0
+      },
+      "named_proportion": {
+       "better": 0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "mean": 0.0,
+       "n": 3,
+       "same": 3,
+       "worse": 0
+      }
+     },
+     "c_answered": {
+      "apart": {
+       "dev_en": 0.9747
+      },
+      "clarify_share": {
+       "k": 12,
+       "n": 16,
+       "rate": 0.75
+      },
+      "fitted": 0.9654,
+      "judged": 0.9608,
+      "met": true,
+      "n": 260,
+      "pass_clarified_ids": {
+       "dev": [
+        "ho1-007"
+       ],
+       "dev_en": [
+        "en-010",
+        "en-065"
+       ]
+      },
+      "pass_share": {
+       "k": 239,
+       "n": 244,
+       "rate": 0.9795
+      },
+      "rate": 0.9654,
+      "set": "dev"
+     },
+     "met": true,
+     "misses_by_category": {
+      "alias": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 1
+      },
+      "ambiguous": {
+       "clarify_not_clarified": 4,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "cross_product_disambiguation": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 2
+      },
+      "escalation": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "exact_spec": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "known_errata": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "natural_language_paraphrase": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "protocol_howto": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      },
+      "technical_identifier": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 2
+      },
+      "unsupported": {
+       "clarify_not_clarified": 0,
+       "contaminated_questions": 0,
+       "eh6_better": 0,
+       "eh6_worse": 0,
+       "pass_not_passed": 0
+      }
+     },
+     "reported": {
+      "abstain_rate": {
+       "k": 6,
+       "n": 18,
+       "rate": 0.3333
+      },
+      "by_category_EH6": {
+       "alias": {
+        "EH6": 0.9643,
+        "n": 28
+       },
+       "cross_product_disambiguation": {
+        "EH6": 1.0,
+        "n": 35
+       },
+       "escalation": {
+        "EH6": 1.0,
+        "n": 5
+       },
+       "exact_spec": {
+        "EH6": 1.0,
+        "n": 33
+       },
+       "known_errata": {
+        "EH6": 1.0,
+        "n": 8
+       },
+       "natural_language_paraphrase": {
+        "EH6": 0.9706,
+        "n": 68
+       },
+       "protocol_howto": {
+        "EH6": 1.0,
+        "n": 65
+       },
+       "technical_identifier": {
+        "EH6": 0.9787,
+        "n": 94
+       }
+      },
+      "by_language_EH6": {
+       "en": {
+        "EH6": 1.0,
+        "n": 79
+       },
+       "zh": {
+        "EH6": 0.9805,
+        "n": 257
+       }
+      },
+      "evidence_hit6": 0.9851,
+      "evidence_mrr": 0.9334,
+      "gate_confusion": {
+       "ABSTAIN": {
+        "ABSTAIN": 6,
+        "CLARIFY": 0,
+        "PASS": 12
+       },
+       "CLARIFY": {
+        "ABSTAIN": 1,
+        "CLARIFY": 12,
+        "PASS": 3
+       },
+       "PASS": {
+        "ABSTAIN": 4,
+        "CLARIFY": 3,
+        "PASS": 316
+       }
+      }
+     },
+     "row": "short_ref"
+    }
+   ],
+   "thresholds": {
+    "t_lex": 10.225490704590584
+   }
+  }
+ },
+ "routes": {
+  "abandoned": {
+   "en": {
+    "questions": 0,
+    "words": {
+     "actuator": 0,
+     "drive": 0,
+     "joint": 0,
+     "module": 0,
+     "motor": 0,
+     "unit": 0,
+     "模組": 0,
+     "的": 0,
+     "這顆": 0,
+     "那台": 0,
+     "那顆": 0,
+     "關節": 0,
+     "馬達": 0,
+     "驅動": 0
+    }
+   },
+   "zh": {
+    "questions": 0,
+    "words": {
+     "actuator": 0,
+     "drive": 0,
+     "joint": 0,
+     "module": 0,
+     "motor": 0,
+     "unit": 0,
+     "模組": 0,
+     "的": 0,
+     "這顆": 0,
+     "那台": 0,
+     "那顆": 0,
+     "關節": 0,
+     "馬達": 0,
+     "驅動": 0
+    }
+   }
+  },
+  "abandoned_ids": [],
+  "counts": {
+   "abandoned_ids": 0,
+   "harmful": 0,
+   "label_gaps": 2,
+   "new_routes": 26,
+   "off_label": 0,
+   "partial": 0,
+   "rerouted": 0
+  },
+  "fired": {
+   "en": {
+    "questions": 13,
+    "words": {
+     "actuator": 0,
+     "drive": 10,
+     "joint": 3,
+     "module": 0,
+     "motor": 0,
+     "unit": 0,
+     "模組": 0,
+     "的": 0,
+     "這顆": 0,
+     "那台": 0,
+     "那顆": 0,
+     "關節": 0,
+     "馬達": 0,
+     "驅動": 0
+    }
+   },
+   "zh": {
+    "questions": 13,
+    "words": {
+     "actuator": 0,
+     "drive": 0,
+     "joint": 0,
+     "module": 0,
+     "motor": 0,
+     "unit": 0,
+     "模組": 0,
+     "的": 3,
+     "這顆": 0,
+     "那台": 0,
+     "那顆": 10,
+     "關節": 0,
+     "馬達": 0,
+     "驅動": 0
+    }
+   }
+  },
+  "harmful": [],
+  "label_gaps": [
+   {
+    "id": "en-030",
+    "new_route": true,
+    "route": [
+     "pji57"
+    ],
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-069",
+    "new_route": false,
+    "route": [
+     "pji78"
+    ],
+    "words": []
+   }
+  ],
+  "n": {
+   "dev": 300,
+   "dev_en": 79
+  },
+  "new_routes": [
+   {
+    "id": "bv1-016",
+    "new": [
+     "pji57"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "bv1-024",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "的"
+    ]
+   },
+   {
+    "id": "ho2-035",
+    "new": [
+     "pji57"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "ho2-052",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "bv2-003",
+    "new": [
+     "pji57"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "bv2-012",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "bv2-016",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "的"
+    ]
+   },
+   {
+    "id": "bv2-019",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "的"
+    ]
+   },
+   {
+    "id": "bv2-033",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "bv2-043",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "bv2-110",
+    "new": [
+     "pji106"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "bv2-132",
+    "new": [
+     "pji57"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "bv2-147",
+    "new": [
+     "pji106"
+    ],
+    "reference": [],
+    "set": "dev",
+    "words": [
+     "那顆"
+    ]
+   },
+   {
+    "id": "en-017",
+    "new": [
+     "pji57"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-019",
+    "new": [
+     "pji57"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-026",
+    "new": [
+     "pji106"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-030",
+    "new": [
+     "pji57"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-031",
+    "new": [
+     "pji106"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-040",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-042",
+    "new": [
+     "pji57"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "joint"
+    ]
+   },
+   {
+    "id": "en-043",
+    "new": [
+     "pji106"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-049",
+    "new": [
+     "pji106"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "joint"
+    ]
+   },
+   {
+    "id": "en-055",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-056",
+    "new": [
+     "pji57",
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "joint"
+    ]
+   },
+   {
+    "id": "en-067",
+    "new": [
+     "pji78"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   },
+   {
+    "id": "en-077",
+    "new": [
+     "pji57"
+    ],
+    "reference": [],
+    "set": "dev_en",
+    "words": [
+     "drive"
+    ]
+   }
+  ],
+  "off_label": [],
+  "partial": [],
+  "rerouted": [],
+  "switches": {
+   "new": [
+    "aliases",
+    "doc_product",
+    "terms",
+    "product_filter",
+    "prefix",
+    "hex",
+    "model",
+    "short_ref"
+   ],
+   "reference": [
+    "aliases",
+    "doc_product",
+    "terms",
+    "product_filter",
+    "prefix",
+    "hex",
+    "model"
+   ]
+  }
+ },
+ "stage": "Filter-2",
+ "stop_rule": {
+  "dev_met": [
+   "GPU1-TMAX",
+   "GPU1-T48"
+  ],
+  "holdout": "scored for the dev-met paths only (after freeze part 2)"
+ },
+ "targets": {
+  "answered": 0.95,
+  "contamination6": 0.01,
+  "evidence": "worse <= better"
+ }
+}
