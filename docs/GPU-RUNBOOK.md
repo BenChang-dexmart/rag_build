@@ -17,6 +17,19 @@
    ```
    打包檔是 `gpu_job/s1_job.tgz`，大約 650 KB，裡面沒有封存題。每次開機前都要重跑這一步，確保上傳的是最新版程式。
 
+## 模型快取清理（操作員 2026-10-28：「下次開機先把多餘的模型刪掉清出空間」）
+
+下次開機、上傳任何東西之前，在終端機 A（ubuntu 帳號）先列出快取：
+```
+du -sh ~/.cache/huggingface/hub/models--* 2>/dev/null | sort -h; df -h / | tail -1
+```
+保留（凍結路徑與下一階段要用）：`models--RedHatAI--gemma-4-26B-A4B-it-FP8-dynamic`（LLM-1 選定）、`models--BAAI--bge-m3`（T48 dense＋colbert）、`models--mixedbread-ai--mxbai-rerank-large-v2`（T48 重排）、`models--unsloth--embeddinggemma-300m` 與 `models--Qwen--Qwen3-Reranker-8B`（TMAX 報告列，跑完那一列後可刪）。
+其餘全部刪除（GPU-1 比較過的其他重排與向量模型；LLM-1 未選的 `Qwen--Qwen3-14B-FP8`、`Qwen--Qwen3.6-27B-FP8`，共約 47 GB，生成階段若要再比較可重新下載約 10 分鐘）：
+```
+cd ~/.cache/huggingface/hub && ls -d models--* | grep -v -E '^models--(RedHatAI--gemma-4-26B-A4B-it-FP8-dynamic|BAAI--bge-m3|mixedbread-ai--mxbai-rerank-large-v2|unsloth--embeddinggemma-300m|Qwen--Qwen3-Reranker-8B)$' | xargs -r rm -rf; du -sh ~/.cache/huggingface/hub; df -h / | tail -1
+```
+刪除前把第一行的清單貼給 claude_2 看一眼。
+
 ## 1. 開機
 
 由 claude_2 執行開機（`ec2 start-instances`）。開機後開始計費。
