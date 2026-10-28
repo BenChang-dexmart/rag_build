@@ -24,3 +24,28 @@ done: H28 13/13, H29 13/13 unsupported (check 0; H29 writer opened the first lin
 - Verifiers H21–H29 launched.
 - Slow test (test_filter2.py test_llm1.py, RAG_SLOW) after dev_v5 pair copy: 85 passed.
 - gpu_pack.sh llm1-id: 6 files, 0 problems; gpu_job/llm1-id_job.tgz sha256 5c877f14…9fce4.
+- Verifiers H21–H29 done. Unsupported batches H27/H28/H29: verifier empty on 13/14, 13/13, 13/13 (H27-09 named two sections, flagged as no derating curve).
+- compare, all 29: agreed 120, disputes 55 in 17 batches (H01 5, H02 1, H03 3, H04 2, H05 1, H07 2, H08 2, H09 3, H10 5, H15 2, H17 8, H18 5, H19 8, H20 3, H21 2, H25 2, H27 1).
+- Round-1 adjudicator briefs generated for those 17 batches; adjudicators launched (Sonnet).
+- Round-1 adjudication done, 17 batches: dropped 3 (ho7-H07-04; ho7-H10-01, ho7-H10-03: written from sections already at the PJI cap), rewritten 5 (ho7-H08-02, ho7-H09-04, ho7-H17-04, ho7-H17-05, ho7-H18-02), rest kept (several with alt tokens). Some adjudicators applied twice after a failing check (H07, H09, H10, H17-13); final check all 29 batches: 0 problems, 172 rows.
+- H01 adjudicator saw a transient cap problem on ho7-H01-10 (pji57:6) while H10 was mid-adjudication; cleared after H10-01 was dropped.
+- Re-verify of the 5 rewritten ids: H08-02, H09-04, H17-04, H17-05 agreed; ho7-H18-02 still disputed, round-2 adjudicator launched. (The H18-02 re-verifier reported the verify file already held its set and left it unchanged; it had access to its own earlier output file, which the brief tells it to update.)
+- Developer agent building holdout_v6 session tooling (v6 dense embed, v6 pack phases, host runner, runbook, tests); sealed files off limits.
+- ho7-H18-02 round 2: keep; check 0 problems. Adjudication complete.
+- overlap (advisory): 102 holdout ids share evidence with another question.
+- samefact launched in 6 groups (H01-H02, H03/H04/H07, H05/H06/H08/H09, H10-H16, H17-H18, H19-H26); neardup on unsupported H27-H29 (Sonnet).
+- samefact H17-H18: H17 dropped 4 (01, 02, 11, 13), H18 dropped 2 (03, 07), rewrote ho7-H18-04; check 0.
+- neardup H27-H29: replaced 7 / 4 / 10, dropped 0; check 0. Re-verifiers launched for ho7-H18-04 and the 21 replaced unsupported ids.
+- Re-verify after neardup: H27, H28, H29 all agreed (empty sets). ho7-H18-04 disputed again (verifier adds one canopen section); round-3 adjudicator launched.
+- ho7-H18-04 round 3: keep with alt; check 0.
+- samefact H03/H04/H07: H03 replaced 4, dropped 6 (5 left of 13); H04 replaced 3, dropped 4 (3 of 7); H07 replaced 2, dropped 1 (3 of 9). Re-verifiers launched for the replaced ids.
+- Re-verify H03/H04/H07: H04 agreed; ho7-H03-06 and ho7-H07-01 disputed (adjudicator rounds 2 / 3 launched).
+- samefact H01-H02: H01 replaced 4, dropped 7 (5 of 12 left); H02 replaced 3, dropped 8 (3 of 11), three of them because other groups' concurrent replacements tested the same fact, two over the cap.
+- Count after four of six samefact groups: 135 rows; ref:short 30 (zh 17, en 13), compare 6, none 5, alias 15, probe 15, ABSTAIN 40, CLARIFY 5. Item 7 floors: short >= 30 and compare >= 10 for judged LLM-ID recall, >= 30 ABSTAIN for (d). Below a floor the number is reported, not judged (spec); no top-up step in the Benchmark-7 spec, so claude_2 does not add one.
+- ho7-H03-06 round 2: keep. Re-verify H02: agreed.
+- samefact H10-H16: replaced 14, dropped 3 (H10 now 0 rows), kept 1 (ho7-H15-01). Re-verifiers launched for the 14.
+- ho7-H07-01 round 3: keep. H01 re-verified.
+- samefact H05/H06/H08/H09: rows now 4/6, 1/8, 2/6, 1/11; replaced 6, dropped 16 (five after rewriting, because concurrent groups had written the same facts; one for the pji78:1 cap). Re-verifiers for the 6 replaced.
+- samefact H19-H26: replaced 13, dropped 6 (H25 and H26 now 0 rows; their replacements collided with concurrent rewrites elsewhere).
+- Re-verify H11-H16: H11 and H15 one dispute each; rest agreed. H05/H06/H08/H09: H05 and H06 one dispute each.
+- All six samefact groups done. Count: 115 rows (planned 190). ref:short 21 (zh 13, en 8), compare 1, none 5, alias 15, probe 15, ordinary 58; ABSTAIN 40, CLARIFY 5, PASS 70. overlap re-run: 24 ids still listed (judged "different" by their groups, or rewritten after their group's last run).
