@@ -1541,7 +1541,7 @@ def test_bv2_status_flow(tmp_path, monkeypatch):
     monkeypatch.setattr(bv2, "WORK", tmp_path)
     for d in ("draft", "verify", "dispute", "adjudicate", "blind"):
         (tmp_path / d).mkdir()
-    rows = [{"id": f"bv2-D01-0{i}", "question": f"q{i}", "relevant": [{"doc_id": "pji57", "section_index": i,
+    rows = [{"id": f"bv2-D01-0{i}", "question": f"q{i}", "relevant": [{"doc_id": "pji57", "section_index": i, "section_title": f"s{i}",
              "evidence": "12345678"}]} for i in (1, 2, 3)]
     bv2._save(tmp_path / "draft" / "bv2-D01.jsonl", rows)
     (tmp_path / "verify" / "bv2-D01.json").write_text(json.dumps({
