@@ -269,3 +269,69 @@ find /home/ubuntu/rag -mindepth 1 -maxdepth 1 ! -name .venv-gpu ! -name .venv-ll
 ## 8. 關機
 
 claude_2 關機並確認狀態是 `stopped`。
+
+# LLM-1 holdout_v6 session（只給 freeze part 2 選中的模型，T48，只打一次）
+
+目的：`eval/results/LLM1_freeze.json` 兩段都已 commit、part 2 有 `pick` 之後，選中的模型在 holdout_v6 上跑 LLM-ID、補 T48（mxbai-rr-large）重排分數、跑 LLM-ANS，存在 `index/gpu-sealed-v6/`（LLM 輸出在 `llm/`，題目向量在 `emb/`）；同一次開機也跑 TMAX 報告列（dev，item 1）和延遲（每次開機都跑）。規格：MILESTONES LLM-1 item 1、7、10、11、12。沒有 pick 就沒有這次開機，holdout_v6 保持封存。下面每個 v6 指令在兩段凍結沒 commit 或沒有 pick 時都會拒絕（不讀題、不載入模型）。
+
+## 0. 開機前（本機，不花錢；載入模型的工作一次一個）
+
+```
+cd /data/Dexmart/rag && .venv/bin/python -c "import llm1; print(sorted(llm1.v6_lanes()))"   # ['bge-m3', 'm3-colbert']
+.venv/bin/python embed.py --model bge-m3 --v6
+.venv/bin/python embed.py --model m3 --v6          # 只寫 m3-colbert
+python3 llm1.py --v6-requests                      # phase id → gpu_job/llm1_v6_id_requests.jsonl
+python3 llm1_host.py estimate --v6                 # 給操作員看並記錄（item 11）
+./gpu_pack.sh llm1-v6-id
+```
+`embed.py --v6` 只嵌入 holdout_v6 題目、只給 T48 第一階段的 dense lane，寫到 `index/gpu-sealed-v6/emb/<lane>/`（不寫 `index/embeddings/`）；drift check 用 `index/embeddings/` 已存的 dev 題，模型版本用 dev lane 的 `meta.json`。`gpu_pack.sh llm1-v6-*` 用 `llm1_host.py pack-check` 檢查：凍結兩段已 commit、只有 `llm1_v6_*` 題目檔、每個請求都是 pick 模型與檔案對應的步驟、題目全是 holdout_v6 而且正好是 pair 需要的、重排模型只有 mxbai-rr-large；不符就刪掉打包檔並拒絕。
+
+TMAX 報告列與延遲（dev 題，照 LLM-1 dev 段落）：`python3 llm1.py --pairs --tmax <pick>`，要打的組數大於 0 就 `./gpu_pack.sh llm1-ans`；`python3 llm1_host.py lat-file gpu_job/llm1_lat_ids.json && ./gpu_pack.sh llm1-lat`。
+
+## 1–4. 開機、連線
+
+同 S5a 第 1–4 步：claude_2 開機；`ssh.socket` 保持停用（`sudo systemctl disable --now ssh.socket`），只用 `sudo systemctl start ssh` 暫時開。
+
+## 5a. v6 id 階段（日期改成當天）
+
+```
+cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu gpu_job/llm1-v6-id_job.tgz ubuntu@localhost:
+```
+```
+mkdir -p ~/rag && tar xzf ~/llm1-v6-id_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/llm1_v6-id.log && (nohup bash gpu_llm1.sh v6-id 2026-10-29T21:30+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/llm1_v6-id.log
+```
+正常時一行 `llm1 <pick> llm1_v6_id_requests.jsonl {… "status": "run"}`，最後 `== done`。取回並合併：
+```
+cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost:rag/gpu_job/llm1_v6_id_result.tgz gpu_job/ && tar xzf gpu_job/llm1_v6_id_result.tgz
+python3 llm1.py --v6-requests                      # 合併 llm1_out_v6 → index/gpu-sealed-v6/llm/；phase pairs → llm1_v6_pairs.json
+python3 llm1_host.py estimate --v6 && ./gpu_pack.sh llm1-v6-ans
+```
+
+## 5b. v6 ans 階段（跑兩次：先重排，再 LLM-ANS）
+
+```
+tar xzf ~/llm1-v6-ans_job.tgz -C ~/rag && cd ~/rag && : > gpu_job/out/llm1_v6-ans.log && (nohup bash gpu_llm1.sh v6-ans 2026-10-29T21:30+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/llm1_v6-ans.log
+```
+有 pair 時先重排（`.venv-gpu`，分數寫主機的 `index/gpu-sealed-v6/`，`Llm1_v6 done`），有 LLM-ANS 請求時再跑 pick 模型。取回：
+```
+cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost:rag/gpu_job/llm1_v6_ans_result.tgz gpu_job/ && tar xzf gpu_job/llm1_v6_ans_result.tgz
+python3 llm1.py --v6-requests                      # 合併 llm1_gpu_v6 → index/gpu-sealed-v6/<重排>/；phase ans → llm1_v6_ans_requests.jsonl
+./gpu_pack.sh llm1-v6-ans                          # 上傳後重跑上面的主機指令（第二次：LLM-ANS）
+```
+第二次取回後再 `python3 llm1.py --v6-requests`，應印出 `complete: --v6-score`。
+
+## 5c. TMAX 報告列與延遲（dev）
+
+照 LLM-1 dev 段落 5c（`gpu_llm1.sh ans`，取回後 `python3 llm1.py --merge`，再 `python3 llm1.py --ans-requests --tmax <pick>`、`./gpu_pack.sh llm1-ans`、主機再跑一次、`--merge`）和 5d（`gpu_llm1.sh latency`，取回後 `--merge`）。
+
+## 7. 刪除主機上的公司資料（終端機 A）
+
+保留 `.venv-gpu`、`.venv-llm` 和模型快取，其他全部刪掉（holdout_v6 題目文字、輸出、分數）：
+```
+find /home/ubuntu/rag -mindepth 1 -maxdepth 1 ! -name .venv-gpu ! -name .venv-llm -exec rm -rf {} + ; rm -f /home/ubuntu/llm1-*_job.tgz ; ls -a /home/ubuntu/rag ; sudo systemctl stop ssh ; systemctl is-enabled ssh.socket
+```
+最後一行應顯示 `disabled`。
+
+## 8. 關機
+
+claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPECT` 設成 Benchmark-7 的題數表，`python3 llm1.py --v6-score`（只打一次 → `eval/results/LLM1_v6.json`；檔案已存在就拒絕），只看彙總數字；`python3 llm1.py --tmax-score`。

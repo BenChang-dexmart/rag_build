@@ -417,3 +417,143 @@ def test_merge_copies_latency(tmp_path, monkeypatch):
     (tmp_path / "host" / "llm1_lat_qwen3-14b.json").write_text('{"rows": []}')
     res = llm1.merge(tmp_path / "no_back", tmp_path / "no_rr")
     assert res["latency_copied"] == ["qwen3-14b"] and (tmp_path / "lat" / "r1" / "qwen3-14b.json").read_text() == '{"rows": []}'
+
+
+# ---------------------------------------------------------------- holdout_v6 session tooling (item 7): toy files only
+def _fake_freeze(tmp_path, monkeypatch, pick="qwen3-14b", n=2):
+    """A committed freeze with a pick, a toy holdout_v6 and a tmp sealed tree (never the real files)."""
+    monkeypatch.setattr(llm1, "FREEZE", tmp_path / "LLM1_freeze.json")
+    llm1.FREEZE.write_text(json.dumps({"part1": {}, "part2": {"pick": pick}}))
+    monkeypatch.setattr(llm1, "committed", lambda *p, **k: True)
+    monkeypatch.setattr(llm1, "HOLDOUT_V6", tmp_path / "holdout_v6.jsonl")
+    _jsonl(llm1.HOLDOUT_V6, [_q(f"ho7-00{i}", f"toy v6 question {i}") for i in range(1, n + 1)])
+    monkeypatch.setattr(llm1, "SEALED_V6", tmp_path / "sealed_v6")
+    monkeypatch.setattr(llm1, "V6_EMB", tmp_path / "sealed_v6" / "emb")
+
+
+def test_v6_lanes_are_t48_dense():
+    assert llm1.v6_lanes() == {"bge-m3", "m3-colbert"}
+
+
+def test_v6_embed_refuses_before_freeze_then_only_t48_lanes(tmp_path, monkeypatch):
+    import embed
+    monkeypatch.setattr(llm1, "FREEZE", tmp_path / "LLM1_freeze.json")
+    monkeypatch.setattr(llm1, "HOLDOUT_V6", tmp_path / "absent.jsonl")
+    for m in ("bge-m3", "m3"):
+        with pytest.raises(SystemExit, match="both parts"):
+            embed.queries_v6(m)
+        with pytest.raises(SystemExit, match="both parts"):
+            llm1.load_v6_queries()
+    _fake_freeze(tmp_path, monkeypatch)
+    with pytest.raises(SystemExit, match="not a T48 first-stage lane"):
+        embed.queries_v6("emb-gemma")
+    assert embed.queries_v6("bge-m3") == embed.queries_v6("m3") == ["toy v6 question 1", "toy v6 question 2"]
+
+
+def test_v6_embed_main_writes_only_the_sealed_store(tmp_path, monkeypatch):
+    import sys
+    import embed
+    dev = tmp_path / "embeddings"
+    (dev / "bge-m3").mkdir(parents=True)
+    (dev / "bge-m3" / "meta.json").write_text(json.dumps({"revision": "pinned", "truncated": {}, "truncated_keys": []}))
+    (dev / "bge-m3" / "vectors.jsonl").write_text(json.dumps({"sha": "dev", "v": [1.0]}) + "\n")
+    before = {p: p.read_bytes() for p in dev.rglob("*")  if p.is_file()}
+    monkeypatch.setattr(embed, "OUT", dev)
+    monkeypatch.setattr(llm1, "FREEZE", tmp_path / "LLM1_freeze.json")
+    seen = []
+
+    def fake_run(name, todo, path, meta, probe=None):
+        seen.append((path, probe, meta.get("revision")))
+        embed.append(path, [(embed.key(k, t), [0.5]) for k, ts in todo.items() for t in ts])
+    monkeypatch.setattr(embed, "run_local", fake_run)
+    monkeypatch.setattr(sys, "argv", ["embed.py", "--model", "bge-m3", "--v6"])
+    with pytest.raises(SystemExit, match="both parts"):
+        embed.main()  # refused before any store is read or model loaded
+    assert not seen
+    _fake_freeze(tmp_path, monkeypatch)
+    assert embed.main() == 0
+    sealed = llm1.V6_EMB / "bge-m3" / "vectors.jsonl"
+    assert seen == [(sealed, dev / "bge-m3" / "vectors.jsonl", "pinned")]  # drift probe on the dev store, pinned revision
+    assert {r["sha"] for r in benchmark.load_jsonl(sealed)} == {embed.key("query", f"toy v6 question {i}") for i in (1, 2)}
+    assert {p: p.read_bytes() for p in dev.rglob("*") if p.is_file()} == before  # dev store untouched
+    assert set(llm1.load_v6_queries()["bge-m3"]) == {embed.key("query", f"toy v6 question {i}") for i in (1, 2)}
+    assert llm1.load_v6_queries()["m3-colbert"] == {}
+
+
+def test_routed_takes_v6_queries_and_never_prints_text(monkeypatch):
+    import embed
+    monkeypatch.setattr(r, "load_chunks", lambda: [])
+    monkeypatch.setattr(gpu, "parse_config", lambda cfg: (("bge-m3", "m3-colbert"), ("mxbai-rr-large", "rr", 50)))
+    dev_store, dev_scores = {"d": [1.0]}, {"d": {}}
+    lanes = {"bge-m3": r.Dense([], dev_store, prefix=True, switches=r.F2_SWITCHES),
+             "m3-colbert": r.Scored([], dev_scores, r.F2_SWITCHES)}
+    monkeypatch.setattr(gpu, "lane_obj", lambda x, chunks, sw: r.Cached(lanes[x]))
+    qk = embed.key("query", "toy v6 question")
+    p = llm1.Routed(llm1.T48, queries={"bge-m3": {qk: [1.0]}, "m3-colbert": {qk: {}}})
+    assert p.first50("toy v6 question", []) == []  # both lanes find the v6 question
+    assert dev_store == {"d": [1.0]} and dev_scores == {"d": {}}  # the dev stores are not changed
+    with pytest.raises(SystemExit) as e:
+        p.first50("secret sealed text", [])
+    assert "secret" not in str(e.value) and "not embedded" in str(e.value)
+
+
+def test_v6_requests_phases_use_v6_queries(tmp_path, monkeypatch):
+    _fake_freeze(tmp_path, monkeypatch)
+    monkeypatch.setattr(llm1, "V6", {k: tmp_path / "job" / p.name for k, p in llm1.V6.items()})
+    (tmp_path / "job").mkdir()
+    qv = {"bge-m3": {"k": [1.0]}, "m3-colbert": {}}
+    monkeypatch.setattr(llm1, "load_v6_queries", lambda chunks=None: qv)
+    calls = []
+    monkeypatch.setattr(llm1, "id_requests", lambda sets, models, path, rerun: calls.append(("id", models, path)))
+    have = {"id": False, "pairs": [["q", "c"]]}
+    monkeypatch.setattr(llm1, "_have_id", lambda m, sets, root=None: have["id"])
+
+    def pairs(sets, plan, stored, pfile, qfile, root, queries):
+        calls.append(("pairs", plan, queries is qv))
+        return {"pairs": {"mxbai-rr-large": have["pairs"]}}
+    monkeypatch.setattr(llm1, "build_pairs", pairs)
+    monkeypatch.setattr(llm1, "ans_requests", lambda *a, **k: calls.append(("ans", k["queries"] is qv, k["rerun"])))
+    assert llm1.v6_requests()["phase"] == "id" and calls[-1] == ("id", ("qwen3-14b",), llm1.V6["id"])
+    have["id"] = True
+    assert llm1.v6_requests()["phase"] == "pairs"  # built on the first call after LLM-ID (no pair file yet)
+    assert calls[-1] == ("pairs", [(llm1.T48, "qwen3-14b"), (llm1.T48, None)], True)
+    have["pairs"] = []
+    llm1.V6["pairs"].write_text(json.dumps({"pairs": {"mxbai-rr-large": []}}))
+    llm1.V6["queries"].write_text("[]")
+    assert llm1.v6_requests()["phase"] == "ans" and calls[-1] == ("ans", True, False)
+    assert not llm1.V6["pairs"].exists() and not llm1.V6["queries"].exists()  # all merged: the ans job ships no pairs
+    ret = lambda k: {"key": k, "text": '{"verdict": "answers"}', "tokens_in": 1, "tokens_out": 1, "seconds": 0.1}  # noqa: E731
+    d = llm1.out_dir("qwen3-14b", llm1.SEALED_V6 / "llm")
+    d.mkdir(parents=True)
+    _jsonl(d / "ans.jsonl", [ret(llm1.key("qwen3-14b", "ho7-001", "ans"))])
+    assert llm1.v6_requests()["phase"] == "ans"  # one LLM-ANS output missing: not complete
+    _jsonl(d / "ans.jsonl", [ret(llm1.key("qwen3-14b", f"ho7-00{i}", "ans")) for i in (1, 2)])
+    assert llm1.v6_requests()["phase"] == "complete: --v6-score"
+
+
+def test_v6_embed_m3_writes_only_sealed_colbert(tmp_path, monkeypatch):
+    import sys
+    import embed
+    dev = tmp_path / "embeddings"
+    for lane in embed.M3_LANES:
+        (dev / lane).mkdir(parents=True)
+        (dev / lane / "meta.json").write_text(json.dumps({"corpus": "c", "from": "dev"}))
+        (dev / lane / "scores.jsonl").write_text(json.dumps({"sha": "dev", "s": {}}) + "\n")
+    before = {p: p.read_bytes() for p in dev.rglob("*") if p.is_file()}
+    monkeypatch.setattr(embed, "OUT", dev)
+    _fake_freeze(tmp_path, monkeypatch)
+    seen = []
+
+    def fake_m3(todo_q, meta, out, lanes):
+        seen.append((len(todo_q), meta.get("from"), out, lanes))
+        for lane in lanes:
+            (out / lane / "scores.jsonl").write_text("".join(json.dumps({"sha": embed.key("query", q), "s": {}}) + "\n" for q in todo_q))
+    monkeypatch.setattr(embed, "run_m3", fake_m3)
+    monkeypatch.setattr(sys, "argv", ["embed.py", "--model", "m3", "--v6"])
+    assert embed.main() == 0
+    assert seen == [(2, "dev", llm1.V6_EMB, ("m3-colbert",))]
+    assert sorted(p.name for p in llm1.V6_EMB.iterdir()) == ["m3-colbert"]
+    assert {p: p.read_bytes() for p in dev.rglob("*") if p.is_file()} == before
+    monkeypatch.setattr(sys, "argv", ["embed.py", "--model", "m3", "--v5", "--v6"])
+    with pytest.raises(SystemExit):
+        embed.main()

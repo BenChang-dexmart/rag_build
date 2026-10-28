@@ -3,13 +3,16 @@
 Host (.venv-llm, vLLM; see gpu_llm1.sh):
   python llm1_host.py models <requests.jsonl>                       model names in the file, in MODELS order
   python llm1_host.py requests --file <requests.jsonl> --model <m>  every request of one model -> gpu_job/llm1_out/<m>.jsonl
+                                    [--out-dir gpu_job/llm1_out_v6]  holdout_v6 session (gpu_llm1.sh v6-id / v6-ans)
   python llm1_host.py latency --model <m>                           item 8: one process, live T48 path + LLM -> out/llm1_lat_<m>.json
 Host (.venv-gpu):
   python llm1_host.py rerank --deadline <iso>                       gpu_job/llm1_pairs.json scored by gpu.py (as S5a)
+  python llm1_host.py rerank --v6 --deadline <iso>                  gpu_job/llm1_v6_pairs.json into index/gpu-sealed-v6/ (as S5b)
 Local:
-  python3 llm1_host.py estimate                                     item 11: requests, token upper bound, hours, download
+  python3 llm1_host.py estimate [--v6]                              item 11: requests, token upper bound, hours, download
   python3 llm1_host.py lat-file <ids.json>                          {"warmup": [ids], "measure": [ids]} -> gpu_job/llm1_lat.json
-  python3 llm1_host.py pack-check <phase> <tarball>                 gpu_pack.sh: refuse anything but dev texts
+  python3 llm1_host.py pack-check <phase> <tarball>                 gpu_pack.sh: refuse anything but dev texts (llm1-v6-*:
+                                                                    exactly the holdout_v6 texts the job needs, after the freeze)
 
 Request line: {"key", "model", "messages", "schema", "max_tokens"}; key "<model>|<dev qid>|<step>|r<rev>" (llm1.key).
 Output line: {"key", "text", "tokens_in", "tokens_out", "seconds"}. Prints counts only, never question text.
@@ -37,6 +40,9 @@ LLM_OUT = JOB / "llm1_out"
 ID_REQ, ANS_REQ = JOB / "llm1_id_requests.jsonl", JOB / "llm1_ans_requests.jsonl"
 RR_QUERIES, RR_PAIRS = JOB / "llm1_queries.json", JOB / "llm1_pairs.json"  # S5a format; back as gpu_job/llm1_gpu (llm1.py --merge)
 LAT = JOB / "llm1_lat.json"
+V6_QUERIES, V6_PAIRS = JOB / "llm1_v6_queries.json", JOB / "llm1_v6_pairs.json"  # llm1.V6; back as gpu_job/llm1_gpu_v6
+V6_ID, V6_ANS = JOB / "llm1_v6_id_requests.jsonl", JOB / "llm1_v6_ans_requests.jsonl"  # llm1.V6 (estimate --v6)
+SEALED_V6 = ROOT / "index" / "gpu-sealed-v6"  # llm1.SEALED_V6: the host's v6 rerank store (never index/gpu/)
 SEED, MAX_LEN, BATCH = 0, 16384, 1  # item 5
 # vLLM's pool as a share of the device total (L40S: about 45 GiB). Requests mode holds the LLM alone; latency mode leaves
 # room for the T48 models (S4 one process: 8.24 GB) + the colbert chunk tensor (~1 GB) + ~1 GB margin.
@@ -175,14 +181,14 @@ def runtime_meta(name: str, llm, util: float, max_len: int, batch: int) -> dict:
             "chat_template_sha256": sha(tmpl.encode())}
 
 
-def cmd_requests(path: Path, name: str, util: float, max_len: int, batch: int, end: float) -> dict:
+def cmd_requests(path: Path, name: str, util: float, max_len: int, batch: int, end: float, out_dir: Path = LLM_OUT) -> dict:
     reqs = [r for r in load_requests(path) if r["model"] == name]
     llm, gen = vllm_backend(name, util, max_len, batch)
     meta = runtime_meta(name, llm, util, max_len, batch)
-    out = LLM_OUT / f"{name}.jsonl"
+    out = out_dir / f"{name}.jsonl"
     t = time.time()
     st = run_requests(reqs, gen, out, batch, end)
-    mp = LLM_OUT / f"{name}.meta.json"
+    mp = out_dir / f"{name}.meta.json"
     allm = json.loads(mp.read_text("utf-8")) if mp.exists() else {}
     allm[path.name] = meta | {"status": st, "seconds": round(time.time() - t, 1), "memory_gb": device_gb(),
                               "request_file_sha256": sha(path.read_bytes()),
@@ -371,7 +377,8 @@ def token_bound(r: dict) -> int:
     return sum(len(json.dumps(m["content"], ensure_ascii=False).encode()) + 16 for m in r["messages"])
 
 
-def estimate(files=(ID_REQ, ANS_REQ)) -> dict:
+def estimate(files=(ID_REQ, ANS_REQ), pairs: Path | None = None) -> dict:
+    pairs = pairs or RR_PAIRS
     out: dict = {}
     for p in files:
         if not p.exists():
@@ -388,9 +395,9 @@ def estimate(files=(ID_REQ, ANS_REQ)) -> dict:
     spp = json.loads((OUT / "s2.json").read_text("utf-8"))["rerank"]
     if ID_REQ in files and ID_REQ.exists():  # before the boot only the ID requests exist: bounds for the rest (item 11)
         out["bounds"] = ans_bounds(load_requests(ID_REQ), spp["mxbai-rr-large"]["s_per_pair"])
-    if RR_PAIRS.exists():
+    if pairs.exists():
         out["rerank"] = {m: {"pairs": len(p), "hours": round(len(p) * spp[m]["s_per_pair"] / 3600, 3)}
-                         for m, p in json.loads(RR_PAIRS.read_text("utf-8"))["pairs"].items()}
+                         for m, p in json.loads(pairs.read_text("utf-8"))["pairs"].items()}
     print("llm1 estimate (rates assumed, prefill / decode tokens per s in MODELS; +0.1 h load per model):")
     for k, v in out.items():
         print(f"  {k}: {json.dumps(v)}")
@@ -398,11 +405,13 @@ def estimate(files=(ID_REQ, ANS_REQ)) -> dict:
     return out
 
 
-def ans_bounds(id_reqs: list[dict], s_per_pair: float, n: int = 50, top: int = 6, overhead: int = 3000) -> dict:
+def ans_bounds(id_reqs: list[dict], s_per_pair: float, n: int = 50, top: int = 6, overhead: int = 3000,
+               questions: dict[str, str] | None = None) -> dict:
     """Upper bounds from the ID request set: rerank pairs = questions x top 50; LLM-ANS input tokens per question =
-    question bytes + the `top` largest prefix chunks' bytes + `overhead` (instructions, template)."""
+    question bytes + the `top` largest prefix chunks' bytes + `overhead` (instructions, template). questions: id -> text
+    (default the dev sets)."""
     import retrieve
-    dev = {i: q["question"] for i, q in dev_questions().items()}
+    dev = questions if questions is not None else {i: q["question"] for i, q in dev_questions().items()}
     big = sum(sorted((len(retrieve.prefix_text(c, c["text"]).encode()) for c in retrieve.load_chunks()), reverse=True)[:top])
     keys = {qid(r) for r in id_reqs}
     per = {}
@@ -414,6 +423,19 @@ def ans_bounds(id_reqs: list[dict], s_per_pair: float, n: int = 50, top: int = 6
         ans[m] = {"requests": len(ks), "tokens_in_max": tin,
                   "hours_max": round(tin / MODELS[m]["prefill_tok_s"] / 3600 + len(ks) * 64 / MODELS[m]["decode_tok_s"] / 3600 + 0.1, 2)}
     return {"rerank_pairs_max": len(keys) * n, "rerank_hours_max": round(len(keys) * n * s_per_pair / 3600, 3), "llm_ans": ans}
+
+
+def estimate_v6() -> dict:
+    """estimate --v6 (guarded): the llm1_v6_* files as they are, plus bounds over every holdout_v6 question for the pick:
+    pairs <= questions x 50 x 2 routings (LLM and rule route), LLM-ANS on every question. Counts only."""
+    import llm1
+    pick = llm1._v6_guard()["pick"]
+    qs = {q["id"]: q["question"] for q in llm1.v6_questions()}
+    out = estimate((V6_ID, V6_ANS), V6_PAIRS)
+    spp = json.loads((OUT / "s2.json").read_text("utf-8"))["rerank"]["mxbai-rr-large"]["s_per_pair"]
+    out["bounds"] = ans_bounds([{"key": f"{pick}|{i}|ans|r1", "model": pick} for i in qs], spp, n=100, questions=qs)
+    print(f"  bounds (holdout_v6, {len(qs)} questions): {json.dumps(out['bounds'])}")
+    return out
 
 
 def qid(r: dict) -> str:
@@ -440,41 +462,64 @@ def lat_file(ids: Path) -> None:
 DENY_NAME = re.compile(r"holdout|dexmart-rag-sealed|gpu-sealed")
 
 
-def pack_check(names: list[str], files: dict[str, bytes], dev: dict[str, str], deny: set[str]) -> list[str]:
-    """Problems of an LLM-1 job (empty = ok). names: the tarball listing; files: the question-bearing job files;
-    dev: dev id -> question text; deny: holdout_v3 / v4 / v6 texts (never in any file)."""
+def pack_check(names: list[str], files: dict[str, bytes], dev: dict[str, str], deny: set[str], v6: dict | None = None) -> list[str]:
+    """Problems of an LLM-1 job (empty = ok). names: the tarball listing; files: the gpu_job/llm1_* job files;
+    dev: allowed id -> question text (dev sets; holdout_v6 for a v6 phase); deny: holdout_v3 / v4 texts (never in any file).
+    v6 (llm1-v6-* phases, after the freeze guard): {"model": the pick, "reranker": T48's}; then only llm1_v6_* files, every
+    request of the pick and its file's step, and the query texts exactly those the pair keys need (as S5b)."""
     bad = [f"file {n}" for n in names if DENY_NAME.search(n)]
+    bad += [f"file {n}: {'not a holdout_v6 job file' if v6 else 'a holdout_v6 job file in a dev job'}" for n in files
+            if n.startswith("gpu_job/llm1_v6_") != bool(v6)]
     for n, b in files.items():
         txt = b.decode("utf-8")
         bad += [f"{n}: a holdout question" for q in deny if q in txt][:1]
+        if n.endswith("_pairs.json"):
+            continue
         if n.endswith(".jsonl"):
             for i, x in enumerate(txt.splitlines()):
                 r = json.loads(x)
                 if qid(r) not in dev:
-                    bad.append(f"{n}:{i + 1}: key is not a dev question id")
+                    bad.append(f"{n}:{i + 1}: key is not a {'holdout_v6' if v6 else 'dev'} question id")
                 elif dev[qid(r)] not in "".join(m["content"] for m in r["messages"]):
-                    bad.append(f"{n}:{i + 1}: the key's dev question is not in the messages")
+                    bad.append(f"{n}:{i + 1}: the key's question is not in the messages")
+                elif v6 and (r["model"] != v6["model"] or r["key"].split("|")[0] != r["model"]
+                             or r["key"].split("|")[2] != n.rsplit("_", 2)[-2]):
+                    bad.append(f"{n}:{i + 1}: not the picked model or not this file's step")
         elif n.endswith("llm1_lat.json"):
             d = json.loads(txt)
             bad += [f"{n}: {x['id']} is not that dev question" for p in ("warmup", "measure") for x in d[p]
                     if dev.get(x["id"]) != x["question"]]
-        elif n.endswith("llm1_queries.json"):
+        elif n.endswith("_queries.json"):
             texts = set(dev.values())
-            bad += [f"{n}: a question that is not a dev question" for q in json.loads(txt) if q not in texts][:1]
+            bad += [f"{n}: a question that is not a {'holdout_v6' if v6 else 'dev'} question" for q in json.loads(txt) if q not in texts][:1]
+    if v6:
+        from retrieve import emb_key
+        qs = json.loads(files.get("gpu_job/llm1_v6_queries.json", b"[]"))
+        plan = json.loads(files.get("gpu_job/llm1_v6_pairs.json", b'{"pairs": {}}'))["pairs"]
+        if {emb_key("query", q) for q in qs} != {q for ps in plan.values() for q, _ in ps}:
+            bad.append("llm1_v6_queries.json: not exactly the texts the pairs need")
+        bad += [f"llm1_v6_pairs.json: {m} is not the T48 reranker" for m in plan if m != v6["reranker"]]
     return bad
 
 
-def cmd_pack_check(tarball: Path) -> int:
+def cmd_pack_check(tarball: Path, phase: str = "llm1-id") -> int:
     import tarfile
     from retrieve import benchmark
     with tarfile.open(tarball) as tf:
         names = tf.getnames()
         files = {n: tf.extractfile(n).read() for n in names
-                 if re.fullmatch(r"gpu_job/llm1_[a-z_]+\.(jsonl|json)", n) and not n.endswith("llm1_pairs.json")}
-    dev = {i: q["question"] for i, q in dev_questions().items()}
+                 if re.fullmatch(r"gpu_job/llm1_[a-z0-9_]+\.(jsonl|json)", n) and not n.endswith("gpu_job/llm1_pairs.json")}
     deny = {q["question"] for f in (benchmark.HOLDOUT_V3, benchmark.HOLDOUT_V4)  # in code, counts only (as the v4 check);
-            if f.exists() for q in benchmark.load_jsonl(f)}  # never holdout_v6 (item 7: read only after both freeze parts)
-    bad = pack_check(names, files, dev, deny)
+            if f.exists() for q in benchmark.load_jsonl(f)}
+    v6 = None
+    if phase.startswith("llm1-v6-"):  # item 7: holdout_v6 is read only after both freeze parts are committed (_v6_guard)
+        import gpu
+        import llm1
+        v6 = {"model": llm1._v6_guard()["pick"], "reranker": gpu.parse_config(llm1.T48)[1][0]}
+        allow = {q["id"]: q["question"] for q in llm1.v6_questions()}
+    else:  # never holdout_v6 in a dev phase (the allow-list refuses it; v6 file names are refused too)
+        allow = {i: q["question"] for i, q in dev_questions().items()}
+    bad = pack_check(names, files, allow, deny, v6)
     print("llm1 pack check:", {"files": len(names), "question files": len(files), "problems": len(bad)})
     for b in bad[:10]:
         print("  ", b)  # positions and file names only, never text
@@ -491,6 +536,8 @@ def main() -> int:
     ap.add_argument("--max-len", type=int, default=MAX_LEN)
     ap.add_argument("--batch", type=int, default=BATCH)
     ap.add_argument("--gate-fit", type=Path, default=ROOT / "eval" / "results" / "Gate_fit_T48.json")
+    ap.add_argument("--out-dir", type=Path, default=LLM_OUT, help="requests: output directory (holdout_v6: gpu_job/llm1_out_v6)")
+    ap.add_argument("--v6", action="store_true", help="rerank: the holdout_v6 pairs into index/gpu-sealed-v6/; estimate: the llm1_v6_* files")
     ap.add_argument("--deadline", help="ISO time with zone, e.g. 2026-10-28T21:30+08:00")
     a = ap.parse_args()
     import datetime
@@ -499,20 +546,21 @@ def main() -> int:
         have = {r["model"] for r in load_requests(Path(a.args[0]))}
         print(" ".join(m for m in MODELS if m in have))
     elif a.cmd == "requests":
-        st = cmd_requests(a.file, a.model, a.gpu_util or GPU_UTIL["requests"], a.max_len, a.batch, end)
+        st = cmd_requests(a.file, a.model, a.gpu_util or GPU_UTIL["requests"], a.max_len, a.batch, end, a.out_dir)
         return 0 if st["status"] == "run" else 1
     elif a.cmd == "latency":
         latency(a.model, a.gpu_util or GPU_UTIL["latency"], a.max_len, a.gate_fit)
     elif a.cmd == "rerank":
         import gpu
-        res = gpu.s5_host("llm1", RR_QUERIES, RR_PAIRS, None, "cuda", end)
+        res = (gpu.s5_host("llm1_v6", V6_QUERIES, V6_PAIRS, SEALED_V6, "cuda", end) if a.v6
+               else gpu.s5_host("llm1", RR_QUERIES, RR_PAIRS, None, "cuda", end))
         return 0 if all(x["run"] == "run" for x in res["models"].values()) else 1
     elif a.cmd == "estimate":
-        estimate()
+        estimate_v6() if a.v6 else estimate()
     elif a.cmd == "lat-file":
         lat_file(Path(a.args[0]))
     elif a.cmd == "pack-check":
-        return cmd_pack_check(Path(a.args[1]))
+        return cmd_pack_check(Path(a.args[1]), a.args[0])
     return 0
 
 

@@ -206,3 +206,111 @@ def test_latency_wiring_with_stubs(tmp_path, monkeypatch):
     mg = res["memory_gb"]
     assert mg["weights_gb"] == 16.33 and mg["pool_gb"] == round(0.68 * 48, 2) and mg["peak_gb"] == 18.0 and mg["fits_48"]
     assert (tmp_path / "llm1_lat_qwen3-14b.json").exists() and "question" not in json.dumps(res["rows"])
+
+
+# ---------------------------------------------------------------- holdout_v6 phases (llm1-v6-*): toy texts only
+V6Q = {"ho7-001": "toy v6 one", "ho7-002": "toy v6 two"}
+PICK = {"model": "qwen3-14b", "reranker": "mxbai-rr-large"}
+
+
+def v6req(i, model="qwen3-14b", step="id"):
+    return {"key": f"{model}|{i}|{step}|r1", "model": model, "messages": [{"role": "user", "content": f"Q: {V6Q.get(i, 'dev one')}"}],
+            "schema": {"type": "object"}, "max_tokens": 32}
+
+
+def v6_files(qs=("toy v6 one",), pairs_q=("toy v6 one",), rr="mxbai-rr-large", ans=None):
+    from retrieve import emb_key
+    f = {"gpu_job/llm1_v6_queries.json": json.dumps(list(qs)).encode(),
+         "gpu_job/llm1_v6_pairs.json": json.dumps({"pairs": {rr: [[emb_key("query", q), "c"] for q in pairs_q]}}).encode(),
+         "gpu_job/llm1_v6_ans_requests.jsonl": "\n".join(json.dumps(r) for r in (ans or [v6req("ho7-001", step="ans")])).encode()}
+    return f
+
+
+def test_pack_check_v6_accepts_the_needed_v6_texts():
+    f = v6_files()
+    assert h.pack_check(["llm1_host.py", *f], f, V6Q, {"sealed text"}, PICK) == []
+    f = {"gpu_job/llm1_v6_id_requests.jsonl": "\n".join(json.dumps(v6req(i)) for i in V6Q).encode()}
+    assert h.pack_check(list(f), f, V6Q, {"sealed text"}, PICK) == []
+
+
+@pytest.mark.parametrize("case", ["dev_text", "model", "step", "extra_text", "missing_text", "reranker", "dev_file", "deny", "name"])
+def test_pack_check_v6_refuses(case):
+    names, f = ["llm1_host.py"], v6_files()
+    if case == "dev_text":  # a dev question in a v6 job
+        f = v6_files(ans=[v6req("d1", step="ans")])
+    elif case == "model":
+        f = v6_files(ans=[v6req("ho7-001", model="gemma4-26b-moe", step="ans")])
+    elif case == "step":  # a re-run step (not asked on the holdout) or an id request in the ans file
+        f = v6_files(ans=[v6req("ho7-001", step="ans-rerun")])
+    elif case == "extra_text":  # a v6 text the pairs do not need
+        f = v6_files(qs=("toy v6 one", "toy v6 two"))
+    elif case == "missing_text":
+        f = v6_files(qs=(), pairs_q=("toy v6 one",))
+    elif case == "reranker":
+        f = v6_files(rr="qwen3-rr-8b")
+    elif case == "dev_file":  # a dev request file in a v6 job
+        f["gpu_job/llm1_id_requests.jsonl"] = json.dumps(req("dev one")).encode()
+    elif case == "deny":
+        f = v6_files(ans=[v6req("ho7-001", step="ans") | {"messages": [{"role": "user", "content": "toy v6 one sealed text"}]}])
+    else:
+        names += ["eval/holdout_v6.jsonl"]
+    assert h.pack_check(names + list(f), f, V6Q, {"sealed text"}, PICK)
+
+
+def test_pack_check_dev_phase_refuses_v6():
+    f = {"gpu_job/llm1_v6_id_requests.jsonl": json.dumps(req("dev one")).encode()}
+    assert h.pack_check(list(f), f, DEV, set())  # a v6 file name in a dev job
+    f = {"gpu_job/llm1_queries.json": json.dumps(["dev one", "toy v6 one"]).encode()}
+    assert h.pack_check(list(f), f, DEV, set())  # a holdout_v6 text is not in the dev allow-list
+
+
+def test_cmd_pack_check_v6_needs_the_committed_freeze(tmp_path, monkeypatch):
+    llm1 = pytest.importorskip("llm1")
+    from retrieve import benchmark
+    monkeypatch.setattr(benchmark, "HOLDOUT_V3", tmp_path / "absent3.jsonl")
+    monkeypatch.setattr(benchmark, "HOLDOUT_V4", tmp_path / "absent4.jsonl")
+    monkeypatch.setattr(llm1, "FREEZE", tmp_path / "LLM1_freeze.json")
+    monkeypatch.setattr(llm1, "HOLDOUT_V6", tmp_path / "holdout_v6.jsonl")
+    llm1.HOLDOUT_V6.write_text("".join(json.dumps({"id": i, "question": q}) + "\n" for i, q in V6Q.items()))
+    src = tmp_path / "r.jsonl"
+    src.write_text(json.dumps(v6req("ho7-001")) + "\n")
+    tb = tmp_path / "j.tgz"
+    with tarfile.open(tb, "w:gz") as tf:
+        tf.add(src, arcname="gpu_job/llm1_v6_id_requests.jsonl")
+    with pytest.raises(SystemExit, match="both parts"):
+        h.cmd_pack_check(tb, "llm1-v6-id")
+    assert h.cmd_pack_check(tb, "llm1-id") == 1  # a dev phase never takes a v6 job
+    llm1.FREEZE.write_text(json.dumps({"part1": {}, "part2": {"pick": None}}))
+    monkeypatch.setattr(llm1, "committed", lambda *p, **k: True)
+    with pytest.raises(SystemExit, match="stays sealed"):
+        h.cmd_pack_check(tb, "llm1-v6-id")
+    llm1.FREEZE.write_text(json.dumps({"part1": {}, "part2": {"pick": "qwen3-14b"}}))
+    assert h.cmd_pack_check(tb, "llm1-v6-id") == 0
+    llm1.FREEZE.write_text(json.dumps({"part1": {}, "part2": {"pick": "gemma4-26b-moe"}}))
+    assert h.cmd_pack_check(tb, "llm1-v6-id") == 1  # not the frozen pick
+
+
+def test_v6_paths_match_llm1():
+    llm1 = pytest.importorskip("llm1")
+    assert (h.V6_QUERIES, h.V6_PAIRS, h.SEALED_V6, h.V6_ID, h.V6_ANS) == (llm1.V6["queries"], llm1.V6["pairs"], llm1.SEALED_V6,
+                                                                       llm1.V6["id"], llm1.V6["ans"])
+    assert llm1.V6["llm_back"].name == "llm1_out_v6" and llm1.V6["rr_back"].name == "llm1_gpu_v6"  # gpu_llm1.sh v6-* names
+    s = (ROOT / "gpu_llm1.sh").read_text()
+    assert 'V=_v6; RR=index/gpu-sealed-v6' in s and 's,^$RR,gpu_job/llm1_gpu$V,' in s and '"gpu_job/llm1_out$V"' in s
+
+
+def test_estimate_v6_guarded_with_bounds(tmp_path, monkeypatch):
+    llm1 = pytest.importorskip("llm1")
+    monkeypatch.setattr(llm1, "FREEZE", tmp_path / "LLM1_freeze.json")
+    with pytest.raises(SystemExit, match="both parts"):
+        h.estimate_v6()
+    llm1.FREEZE.write_text(json.dumps({"part1": {}, "part2": {"pick": "qwen3-14b"}}))
+    monkeypatch.setattr(llm1, "committed", lambda *p, **k: True)
+    monkeypatch.setattr(llm1, "HOLDOUT_V6", tmp_path / "holdout_v6.jsonl")
+    llm1.HOLDOUT_V6.write_text("".join(json.dumps({"id": i, "question": q}) + "\n" for i, q in V6Q.items()))
+    monkeypatch.setattr(h, "OUT", tmp_path)
+    (tmp_path / "s2.json").write_text(json.dumps({"rerank": {"mxbai-rr-large": {"s_per_pair": 0.01}}}))
+    for k in ("V6_ID", "V6_ANS", "V6_PAIRS"):
+        monkeypatch.setattr(h, k, tmp_path / f"absent_{k}")
+    b = h.estimate_v6()["bounds"]
+    assert b["rerank_pairs_max"] == 2 * 100 and b["llm_ans"]["qwen3-14b"]["requests"] == 2

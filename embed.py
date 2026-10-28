@@ -120,6 +120,17 @@ def queries_v5(model: str) -> list[str]:
     return [q["question"] for q in gpu.v5_questions()]
 
 
+def queries_v6(model: str) -> list[str]:
+    """LLM-1 item 7: the holdout_v6 questions, for a T48 first-stage lane only, refused unless both LLM1_freeze.json parts
+    are committed and a config is picked. Stored under llm1.V6_EMB (sealed), never in index/embeddings/."""
+    import llm1
+    llm1._v6_guard()
+    lanes = llm1.v6_lanes()
+    if not set(M3_LANES if model == "m3" else (model,)) & lanes:
+        raise SystemExit(f"{model}: not a T48 first-stage lane {sorted(lanes)}; holdout_v6 is not embedded for it")
+    return [q["question"] for q in llm1.v6_questions()]
+
+
 def queries() -> list[str]:
     return queries_v1() + queries_v2() + queries_v3() + queries_v4()
 
@@ -152,7 +163,7 @@ def check_memory(name: str) -> None:
                          f"needs {cfg['need_gb']} GB (close other programs and ask again)")
 
 
-def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> None:
+def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict, probe: Path | None = None) -> None:
     import torch
     from sentence_transformers import SentenceTransformer
     cfg = LOCAL[name]
@@ -163,7 +174,7 @@ def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> 
     model.max_seq_length = cfg["max_seq_length"]
     if cfg["prompts"] is not None:
         model.prompts = dict(cfg["prompts"])
-    drift_check(name, path, lambda ts: model.encode_query(ts, normalize_embeddings=True, show_progress_bar=False))
+    drift_check(name, probe or path, lambda ts: model.encode_query(ts, normalize_embeddings=True, show_progress_bar=False))
     meta.update({"model_id": cfg["id"], "revision": rev, "license": lic,
                  "dtype": cfg["dtype"], "max_seq_length": cfg["max_seq_length"],
                  "prompt_names": sorted(model.prompts), "dim": model.get_embedding_dimension()})
@@ -303,7 +314,7 @@ def colbert_score(q, d) -> float:
     return float((q.float() @ d.float().T).max(dim=1).values.mean())
 
 
-def run_m3(todo_q: list[str], meta: dict) -> None:
+def run_m3(todo_q: list[str], meta: dict, out: Path = OUT, lanes: tuple = M3_LANES) -> None:
     """Dense-2.2: per question, the score of every visible chunk (prefix) for both lanes; text never stored."""
     import torch
     from huggingface_hub import hf_hub_download
@@ -341,12 +352,13 @@ def run_m3(todo_q: list[str], meta: dict) -> None:
     meta.update({"corpus": retrieve.corpus_hash(chunks), "model_id": M3["id"], "revision": M3["revision"], "license": "mit", "dtype": "float32", "colbert_dtype": "float16",
                  "max_seq_length": n, "heads": ["sparse_linear.pt", "colbert_linear.pt"],
                  "truncated": {"prefix": sum(len(tok(retrieve.prefix_text(c, c["text"]))["input_ids"]) > n for c in chunks)}})
-    files = {lane: (OUT / lane / "scores.jsonl").open("a", encoding="utf-8", newline="\n") for lane in M3_LANES}
+    files = {lane: (out / lane / "scores.jsonl").open("a", encoding="utf-8", newline="\n") for lane in lanes}
     for i, q in enumerate(todo_q):
         sq, cq, _ = m3_parts(tok, model, heads, q)
         qk = key("query", q)
-        files["m3-sparse"].write(json.dumps({"sha": qk, "s": {d: round(sparse_score(sq, s), 6) for d, (s, _) in docs.items()}}) + "\n")
-        files["m3-colbert"].write(json.dumps({"sha": qk, "s": {d: round(colbert_score(cq, c), 6) for d, (_, c) in docs.items()}}) + "\n")
+        for lane, f in files.items():
+            f.write(json.dumps({"sha": qk, "s": {d: round(sparse_score(sq, s) if lane == "m3-sparse" else colbert_score(cq, c), 6)
+                                                 for d, (s, c) in docs.items()}}) + "\n")
         if i % 50 == 0 or i == len(todo_q) - 1:
             print(f"query: {i + 1}/{len(todo_q)}", flush=True)
     for f in files.values():
@@ -1200,6 +1212,7 @@ def main() -> int:
                     help="Rerank.2: score the stored candidate pairs of the --sets questions at --n")
     ap.add_argument("--n", type=int, choices=retrieve.RERANK_N, help="with --rerank-score: candidates per question")
     ap.add_argument("--v5", action="store_true", help="Filter-2 S5b: embed only the holdout_v5 questions (dev-met lanes, both freeze parts committed)")
+    ap.add_argument("--v6", action="store_true", help="LLM-1 holdout_v6: embed only the holdout_v6 questions into index/gpu-sealed-v6/emb/ (T48 lanes, both LLM1_freeze.json parts committed)")
     ap.add_argument("--sets", default="dev", help=f"with --rerank-score: comma-separated, from {', '.join(SETS)}")
     a = ap.parse_args()
     if a.rerank_measure or a.rerank_score or a.rerank_convert:
@@ -1220,38 +1233,46 @@ def main() -> int:
         chunks = retrieve.load_chunks()
         run_rerank(a.rerank_score, [(q, retrieve.prefix_text(c, c["text"])) for rows in cand.values() for q, cs in rows for c in cs], chunks)
         return 0
+    if a.v5 and a.v6:
+        ap.error("--v5 and --v6 write different stores: one at a time")
     if not a.model:
         ap.error("--model (or --rerank-convert / --rerank-measure / --rerank-score) is required")
-    v5 = queries_v5(a.model) if a.v5 else None  # Filter-2 S5b: refused before any store is read or model loaded
+    v5 = queries_v5(a.model) if a.v5 else queries_v6(a.model) if a.v6 else None  # S5b / LLM-1 v6: refused before any store is read or model loaded
+    out = OUT
+    if a.v6:
+        import llm1
+        out = llm1.V6_EMB  # sealed; the dev store, its meta.json and its drift-check probes stay as they are
     if a.live:
         measure_live(a.model)
         return 0
-    if a.model == "m3":  # Dense-2.2: both bge-m3 head lanes from one pass
-        for lane in M3_LANES:
-            (OUT / lane).mkdir(parents=True, exist_ok=True)
-        have = {r["sha"] for r in map(json.loads, (OUT / "m3-sparse" / "scores.jsonl").read_text("utf-8").splitlines())} \
-            if (OUT / "m3-sparse" / "scores.jsonl").exists() else set()
-        todo_q = [q for q in sorted(set(v5 if a.v5 else queries())) if key("query", q) not in have]
+    if a.model == "m3":  # Dense-2.2: both bge-m3 head lanes from one pass (holdout_v6: m3-colbert only, the T48 lane)
+        lanes = ("m3-colbert",) if a.v6 else M3_LANES
+        for lane in lanes:
+            (out / lane).mkdir(parents=True, exist_ok=True)
+        have = {r["sha"] for r in map(json.loads, (out / lanes[0] / "scores.jsonl").read_text("utf-8").splitlines())} \
+            if (out / lanes[0] / "scores.jsonl").exists() else set()
+        todo_q = [q for q in sorted(set(v5 if v5 is not None else queries())) if key("query", q) not in have]
         print("to score:", len(todo_q), "cached:", len(have))
         mp = OUT / "m3-sparse" / "meta.json"
         meta = json.loads(mp.read_text("utf-8")) if mp.exists() else {}  # keep recorded fields; run_m3 updates its own
         if todo_q:
-            run_m3(todo_q, meta)
+            run_m3(todo_q, meta, out, lanes)
             meta["peak_gb"] = peak_gb()
-            for lane in M3_LANES:
-                (OUT / lane / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
+            for lane in lanes:
+                (out / lane / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
         return 0
-    d = OUT / a.model
+    d = out / a.model
     d.mkdir(parents=True, exist_ok=True)
     path, meta_path = d / "vectors.jsonl", d / "meta.json"
     have = load_store(path)
-    todo = pending({"query": sorted(set(v5))}, have) if a.v5 else pending(inputs(a.children, (LOCAL.get(a.model) or {}).get("reps", ("prefix",) if a.model in LLAMA else ("text", "prefix"))), have)
+    todo = pending({"query": sorted(set(v5))}, have) if v5 is not None else pending(inputs(a.children, (LOCAL.get(a.model) or {}).get("reps", ("prefix",) if a.model in LLAMA else ("text", "prefix"))), have)
     print("to embed:", {k: len(v) for k, v in todo.items()}, "cached:", len(have))
-    meta = json.loads(meta_path.read_text("utf-8")) if meta_path.exists() else {}
+    src = meta_path if meta_path.exists() else OUT / a.model / "meta.json"  # v6: the dev lane's pinned revision (no hub call)
+    meta = json.loads(src.read_text("utf-8")) if src.exists() else {}
     dense2 = a.model in LLAMA or "reps" in LOCAL.get(a.model, {})
     if any(todo.values()) or not isinstance(meta.get("truncated"), dict) or (dense2 and "truncated_keys" not in meta):  # S8.2 / Dense-2.1
         if a.model in LOCAL:
-            run_local(a.model, todo, path, meta)
+            run_local(a.model, todo, path, meta, OUT / a.model / "vectors.jsonl")
         elif a.model in LLAMA:
             run_llama(a.model, todo, path, meta)
         else:

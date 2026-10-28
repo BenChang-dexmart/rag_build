@@ -49,3 +49,11 @@ done: H28 13/13, H29 13/13 unsupported (check 0; H29 writer opened the first lin
 - samefact H19-H26: replaced 13, dropped 6 (H25 and H26 now 0 rows; their replacements collided with concurrent rewrites elsewhere).
 - Re-verify H11-H16: H11 and H15 one dispute each; rest agreed. H05/H06/H08/H09: H05 and H06 one dispute each.
 - All six samefact groups done. Count: 115 rows (planned 190). ref:short 21 (zh 13, en 8), compare 1, none 5, alias 15, probe 15, ordinary 58; ABSTAIN 40, CLARIFY 5, PASS 70. overlap re-run: 24 ids still listed (judged "different" by their groups, or rewritten after their group's last run).
+- Main-thread reads of sealed drafts so far (Benchmark-6 precedent): ids, notes tokens (ref, lang), expected_gate, category, the `relevant` doc/section ids for the pji57:6 cap check, per-cell counts; no question text, answer or evidence.
+- Rewrite re-verifiers could read their own earlier entries in the verify file (several said so; the H18-02 one kept its old set). Adjudication settled those ids; later re-verify prompts tell the verifier not to reuse earlier entries.
+- Re-verify H19-H23 (13 ids) and adjudicators H05 r2, H06 r1, H11 r1, H15 r2 launched. Plan: one serial samefact agent over the batches still listed by overlap, then re-verify, then audit (never concurrent with samefact on a batch).
+- Operator 2026-10-28 (AskUserQuestion, shown 115 rows, short 21, compare 1): 「照規格接受」: no top-up; below-floor recall reported, not judged.
+- Adjudication: H05-06, H06-07, H11-02, H15-02 keep. Re-verify H19-H23 done.
+- holdout_v6 tooling agent done (72 passed, 1 skipped); reviewer launched on the diff.
+- Adjudication: H19-01/03/08, H21-02, H23-01 keep. All disputes settled.
+- reviewer on v6 tooling: 可以合併, no findings (reviews/2026-10-28-LLM1-v6-tooling-review.md). Open for the operator: TMAX row in the v6 session re-runs all models' T48 ANS requests (left as is; dev paths unchanged); no host-facts check for v6.

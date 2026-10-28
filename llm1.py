@@ -9,7 +9,8 @@ Interface with the host (fixed):
       host's index/gpu/ in gpu_job/llm1_gpu/.
   gpu_job/llm1_out/<model>.jsonl: {"key", "text", "tokens_in", "tokens_out", "seconds"}.
 Dev flow: --make-dev-v5, --id-requests, host, --merge, --pairs, host, --merge, --ans-requests, host, --merge, --score,
---freeze1 (commit), --score, --freeze2 (commit), then --v6-requests (repeat per host phase) and --v6-score once; the
+--freeze1 (commit), --score, --freeze2 (commit), then embed.py --v6 (bge-m3, m3), --v6-requests (repeat per host phase:
+gpu_pack.sh llm1-v6-id / llm1-v6-ans, gpu_llm1.sh v6-id / v6-ans) and --v6-score once; the
 TMAX report row (--pairs/--ans-requests --tmax <pick>, host, --merge, --tmax-score) runs in the holdout session.
 """
 from __future__ import annotations
@@ -40,6 +41,7 @@ T48, TMAX = r.PATHS["GPU1-T48"], r.PATHS["GPU1-TMAX"]
 DEV_V5 = ROOT / "eval" / "dev_v5.jsonl"  # item 6: the spent holdout_v5, copied unchanged; ids stay ho6-; no holdout handling
 HOLDOUT_V6 = ROOT / "eval" / "holdout_v6.jsonl"  # item 7: read only after both parts of LLM1_freeze.json are committed
 SEALED_V6 = ROOT / "index" / "gpu-sealed-v6"  # item 7: v6 rerank pairs; LLM outputs under llm/
+V6_EMB = SEALED_V6 / "emb"  # item 7: v6 question vectors / stored scores of the T48 dense lanes (embed.py --v6), never index/embeddings/
 JOB = gpu.JOB
 ID_REQ, ANS_REQ = JOB / "llm1_id_requests.jsonl", JOB / "llm1_ans_requests.jsonl"
 PAIRS, QUERIES = JOB / "llm1_pairs.json", JOB / "llm1_queries.json"
@@ -301,11 +303,18 @@ def routes_of(model: str | None, sets: dict, root: Path | None = None) -> dict[s
 class Routed:
     """One path (T48 or TMAX) whose lanes route by a set product list: `products` None = each lane's own router."""
 
-    def __init__(self, cfg: str, scores=None):
+    def __init__(self, cfg: str, scores=None, queries: dict | None = None):
+        """queries: lane -> extra question vectors (Dense) or stored scores (Scored) by key, e.g. load_v6_queries()."""
         chunks = r.load_chunks()
         lanes, rr = gpu.parse_config(cfg)
         self.products = None
         inner = [gpu.lane_obj(x, chunks, r.F2_SWITCHES).lane for x in lanes]
+        for x, lane in zip(lanes, inner):
+            if x in (queries or {}):
+                if isinstance(lane, r.Scored):
+                    lane.scores = {**lane.scores, **queries[x]}
+                else:
+                    lane.store = {**lane.store, **queries[x]}
         for lane in inner:
             orig = lane.analyzer.route
             lane.analyzer.route = lambda text, orig=orig: list(self.products) if self.products is not None else orig(text)
@@ -318,7 +327,10 @@ class Routed:
 
     def first50(self, q: str, products) -> list[dict]:
         self.products = products
-        return [c for _, c in self.fused.search(q, self.rr[2])]
+        try:
+            return [c for _, c in self.fused.search(q, self.rr[2])]
+        except KeyError:  # Dense's message carries the question: never printed (sealed sets)
+            raise SystemExit(NOT_EMBEDDED) from None
 
     def top6(self, q: str, products) -> list:
         self.products = products
@@ -326,6 +338,11 @@ class Routed:
             return self.ix.search(q, r.GATE_N)
         except r.NotScored:
             raise SystemExit(f"a {self.rr[0]} pair is missing (--pairs, host, --merge)") from None
+        except KeyError:
+            raise SystemExit(NOT_EMBEDDED) from None
+
+
+NOT_EMBEDDED = "a question is not embedded in a first-stage lane (embed.py; holdout_v6: embed.py --v6)"
 
 
 def collect(path: Routed, sets: dict, routes: dict[str, dict], ans: dict[str, dict] | None) -> dict[str, list[dict]]:
@@ -380,14 +397,15 @@ def _have_id(model: str, sets: dict, root: Path | None = None) -> bool:
     return all(q["id"] in outs for qs in sets.values() for q in qs if needs_llm(q["question"]))
 
 
-def build_pairs(sets: dict, plan: list[tuple[str, str | None]], stored, pfile: Path, qfile: Path, root: Path | None = None) -> dict:
+def build_pairs(sets: dict, plan: list[tuple[str, str | None]], stored, pfile: Path, qfile: Path, root: Path | None = None,
+                queries: dict | None = None) -> dict:
     """Routed fused top 50 per question (plan: (cfg, model or None = rule route)) -> pairs per reranker, minus stored ones."""
     root = root or OUTPUTS
     need: dict[str, set] = collections.defaultdict(set)
     texts = set()
     paths = {}
     for cfg, m in plan:
-        p = paths.setdefault(cfg, Routed(cfg))
+        p = paths.setdefault(cfg, Routed(cfg, queries=queries))
         ro = routes_of(m, sets, root)
         for qs in sets.values():
             for q in qs:
@@ -418,13 +436,13 @@ def dev_pairs(tmax: str | None = None) -> dict:
 
 
 def ans_requests(sets: dict, plan: list[tuple[str, str, str]], scores, path: Path, root: Path | None = None,
-                 rerun: bool = True) -> list[dict]:
+                 rerun: bool = True, queries: dict | None = None) -> list[dict]:
     """One line per (model, question): the routed top 6 (plan: (cfg, model, step)); step ans also asks the item-5 re-run ids again."""
     root = root or OUTPUTS
     rows, paths = [], {}
     again = set(rerun_ids(sets)["ans"]) if rerun else set()
     for cfg, m, step in plan:
-        p = paths.setdefault(cfg, Routed(cfg, scores))
+        p = paths.setdefault(cfg, Routed(cfg, scores, queries))
         ro = routes_of(m, sets, root)
         for qs in sets.values():
             for q in qs:
@@ -816,25 +834,50 @@ def load_v6_scores(name: str, chunks: list[dict]) -> dict:
     return gpu.load_gpu_scores(name, chunks, d=d) if (d / "meta.json").exists() else {}
 
 
+def v6_lanes() -> set[str]:
+    """The T48 first-stage lanes (BM25 aside): the only lanes holdout_v6 is embedded for (embed.py --v6)."""
+    return {x for x in gpu.parse_config(T48)[0] if x != "bm25"}
+
+
+def load_v6_queries(chunks: list[dict] | None = None) -> dict[str, dict]:
+    """lane -> the v6 question vectors (Dense) or stored chunk scores (Scored lanes) from V6_EMB (guarded); absent = {}."""
+    _v6_guard()
+    out = {}
+    for x in sorted(v6_lanes()):
+        d = V6_EMB / x
+        if x in r.LANE_MODEL:
+            if (d / "meta.json").exists() and json.loads((d / "meta.json").read_text("utf-8")).get("corpus") != r.corpus_hash(chunks or r.load_chunks()):
+                raise SystemExit(f"{x}: the holdout_v6 scores are for another chunk set; re-run embed.py --model m3 --v6")
+            out[x] = {row["sha"]: row["s"] for row in benchmark.load_jsonl(d / "scores.jsonl")} if (d / "scores.jsonl").exists() else {}
+        else:
+            out[x] = embed.load_store(d / "vectors.jsonl")
+    return out
+
+
 def v6_requests() -> dict:
     """--v6-requests (repeat per host phase): merge what came back, then write the next phase for the picked model:
     LLM-ID requests, then pairs (LLM and rule routes), then LLM-ANS requests. Counts only."""
     m = _v6_guard()["pick"]
     sets = {"holdout_v6": v6_questions()}
     llm = SEALED_V6 / "llm"
-    out = {"llm": merge_llm(V6["llm_back"], llm, {q["id"] for q in sets["holdout_v6"]})}
+    ids = {q["id"] for q in sets["holdout_v6"]}
+    out = {"llm": merge_llm(V6["llm_back"], llm, ids)}
     if V6["rr_back"].exists() and V6["pairs"].exists():
         out["rerank"] = gpu.s5_merge("llm1 v6", V6["pairs"], V6["rr_back"], SEALED_V6, gpu.LLM1_KEYS)
+    qv = load_v6_queries()  # T48 dense lanes need the v6 question vectors (embed.py --v6), sealed under V6_EMB
     if not _have_id(m, sets, llm):
         id_requests(sets, (m,), V6["id"], rerun=False)
         out["phase"] = "id"
-    elif not V6["pairs"].exists() or any(build_pairs(sets, [(T48, m), (T48, None)], load_v6_scores, V6["pairs"], V6["queries"], llm)["pairs"].values()):
+    elif any(build_pairs(sets, [(T48, m), (T48, None)], load_v6_scores, V6["pairs"], V6["queries"], llm, qv)["pairs"].values()):
         out["phase"] = "pairs"
-    elif not load_outputs(m, "ans", llm):
-        ans_requests(sets, [(T48, m, "ans")], load_v6_scores, V6["ans"], llm, rerun=False)
+    elif not ids <= set(load_outputs(m, "ans", llm)):
+        ans_requests(sets, [(T48, m, "ans")], load_v6_scores, V6["ans"], llm, rerun=False, queries=qv)
         out["phase"] = "ans"
     else:
         out["phase"] = "complete: --v6-score"
+    if V6["pairs"].exists() and not any(json.loads(V6["pairs"].read_text("utf-8"))["pairs"].values()):
+        V6["pairs"].unlink()  # every pair is merged: the next llm1-v6-ans job carries no pairs (the host skips the rerank)
+        V6["queries"].unlink(missing_ok=True)
     print("v6:", {k: v for k, v in out.items() if k != "llm"}, out["llm"])
     return out
 
@@ -855,7 +898,7 @@ def run_v6(path_of=None) -> dict:
         raise SystemExit("LLM1.json is not the one frozen in part 2")
     t, llm = fit["thresholds"], SEALED_V6 / "llm"
     sets = {"holdout_v6": qs}
-    path = (path_of or (lambda cfg: Routed(cfg, load_v6_scores)))(T48)
+    path = (path_of or (lambda cfg: Routed(cfg, load_v6_scores, load_v6_queries())))(T48)
     ans, tokens = _ans_parsed(m, "ans", llm)
     ro = routes_of(m, sets, llm)
     rows = _with_llm(collect(path, sets, ro, ans), ro)
