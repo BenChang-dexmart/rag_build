@@ -57,3 +57,13 @@ done: H28 13/13, H29 13/13 unsupported (check 0; H29 writer opened the first lin
 - holdout_v6 tooling agent done (72 passed, 1 skipped); reviewer launched on the diff.
 - Adjudication: H19-01/03/08, H21-02, H23-01 keep. All disputes settled.
 - reviewer on v6 tooling: 可以合併, no findings (reviews/2026-10-28-LLM1-v6-tooling-review.md). Open for the operator: TMAX row in the v6 session re-runs all models' T48 ANS requests (left as is; dev paths unchanged); no host-facts check for v6.
+- Final serial samefact over 12 batches: replaced 8, dropped 0, judged different 10; overlap now lists only judged ids. Re-verify 8 ids launched. llm1-id repacked from 68ec884: sha256 36c0cc7c…e111, 0 problems.
+- Final re-verify: H04, H11, H12, H13, H16 all agreed; no disputes left. Audit launched: H07+H08 (CLARIFY), H27, H28+H29 (ABSTAIN).
+- Audit: H07/H08 CLARIFY 5 correct, no change; H27 dropped ho7-H27-09 (answer partly in corpus); H28 rewrote ho7-H28-10 (re-verify launched); H29 no change. ABSTAIN now 39.
+- ho7-H28-10: audit rewrite was answerable (verifier found pji57 s12); adjudicator rewrote it again; re-verify launched.
+- neardup H27/H28 re-run: H28-11 duplicated H28-10 and was rewritten (re-verify launched); H27 no change.
+- ho7-H28-11 rewrite: verifier found 2 answering sections. claude_2: adjudicate; if the corpus answers it, drop (no third rewrite; ABSTAIN stays >= 30).
+- ho7-H28-11 dropped (adjudicator: corpus answers it). H28 neardup marker refreshed by claude_2 with an empty decision file: the only change since the last neardup check was this drop, which cannot create a near duplicate.
+- merge holdout: eval/holdout_v6.jsonl 113 questions (planned 190), 0 errors. Cells (ref|lang|gate): -|en|ABSTAIN 13, -|en|PASS 6, -|zh|ABSTAIN 25, -|zh|PASS 12, alias en 6 / zh 9, compare zh 1, none en 2 / zh 3 (CLARIFY), probe en 5 / zh 10, short en 8 / zh 13. Evidence overlap 11 (all judged "different"); 60 questions use a section a dev set uses (reported). Max per PJI section 4 (3 of 19 at the cap). Lexical overlap en 0.236, zh 0.203.
+- Floors (item 7): ABSTAIN 38 >= 30, (d) judged; ref:short 21 < 30 and ref:compare 1 < 10, so LLM-ID holdout recall is reported, not judged (operator 「照規格接受」).
+- V6_EXPECT set in llm1.py from bv7/v6_expect.json (doc dimension summed); not part of code_sha().
