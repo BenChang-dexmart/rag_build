@@ -1,0 +1,20 @@
+{"key": "qwen3.6-27b|bv0-035|id-rerun|r2", "seconds": 1.381, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1006, "tokens_out": 32}
+{"key": "qwen3.6-27b|bv1-032|id-rerun|r2", "seconds": 1.3881, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1029, "tokens_out": 32}
+{"key": "qwen3.6-27b|bv2-055|id-rerun|r2", "seconds": 1.3838, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1022, "tokens_out": 32}
+{"key": "qwen3.6-27b|bv2-059|id-rerun|r2", "seconds": 1.3861, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1028, "tokens_out": 32}
+{"key": "qwen3.6-27b|bv2-095|id-rerun|r2", "seconds": 1.3841, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1022, "tokens_out": 32}
+{"key": "qwen3.6-27b|bv2-122|id-rerun|r2", "seconds": 1.3835, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1016, "tokens_out": 32}
+{"key": "qwen3.6-27b|bv2-126|id-rerun|r2", "seconds": 1.3845, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1015, "tokens_out": 32}
+{"key": "qwen3.6-27b|en-011|id-rerun|r2", "seconds": 1.388, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1031, "tokens_out": 32}
+{"key": "qwen3.6-27b|en-037|id-rerun|r2", "seconds": 1.3867, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1027, "tokens_out": 32}
+{"key": "qwen3.6-27b|ho1-006|id-rerun|r2", "seconds": 1.3835, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1022, "tokens_out": 32}
+{"key": "qwen3.6-27b|ho2-013|id-rerun|r2", "seconds": 1.386, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1025, "tokens_out": 32}
+{"key": "qwen3.6-27b|ho2-024|id-rerun|r2", "seconds": 1.3827, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1016, "tokens_out": 32}
+{"key": "qwen3.6-27b|ho2-055|id-rerun|r2", "seconds": 1.3832, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1023, "tokens_out": 32}
+{"key": "qwen3.6-27b|ho6-054|id-rerun|r2", "seconds": 1.821, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [\n    \"pji57\"\n  ],\n  \"status\": \"named\"\n}", "tokens_in": 1027, "tokens_out": 43}
+{"key": "qwen3.6-27b|ho6-061|id-rerun|r2", "seconds": 1.3863, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1026, "tokens_out": 32}
+{"key": "qwen3.6-27b|ho6-076|id-rerun|r2", "seconds": 1.3867, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1026, "tokens_out": 32}
+{"key": "qwen3.6-27b|ho6-081|id-rerun|r2", "seconds": 1.8177, "text": "{\n  \"excluded\": [],\n  \"not_products\": [],\n  \"products\": [\n    \"pji57\"\n  ],\n  \"status\": \"named\"\n}", "tokens_in": 1023, "tokens_out": 43}
+{"key": "qwen3.6-27b|ho6-101|id-rerun|r2", "seconds": 1.7665, "text": "{\n  \"excluded\": [],\n  \"not_products\": [\n    \"57\"\n  ],\n  \"products\": [],\n  \"status\": \"none\"\n}", "tokens_in": 1047, "tokens_out": 41}
+{"key": "qwen3.6-27b|ho6-144|id-rerun|r2", "seconds": 0.9537, "text": "{\"excluded\": [], \"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 1029, "tokens_out": 21}
+{"key": "qwen3.6-27b|ho6-162|id-rerun|r2", "seconds": 0.9778, "text": "{\"excluded\": [], \"not_products\": [], \"products\": [], \"status\": \"none\"}", "tokens_in": 1041, "tokens_out": 21}
