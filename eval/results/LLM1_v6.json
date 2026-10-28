@@ -1,4 +1,15 @@
 {
+ "a_before_llm_ans": {
+  "interval": [
+   0.0,
+   0.0
+  ],
+  "mean": 0.0,
+  "n": 37,
+  "positions": 0,
+  "questions": 0,
+  "upper": 0.0
+ },
  "config": "bm25(B2-adopted)+bge-m3+m3-colbert+mxbai-rr-large:rr-50",
  "d_abstain": {
   "by_language": {
@@ -76,7 +87,7 @@
   },
   "met": true
  },
- "label": "scored once, picked config only (aggregates only)",
+ "label": "scored once, picked config only (aggregates only); report fields refreshed from the same sealed outputs, scores unchanged",
  "llm_id_recall": {
   "cells": {
    "compare|en": {
@@ -126,6 +137,13 @@
   "total": 113
  },
  "reported": {
+  "exclusions": {
+   "holdout_v6": {
+    "gold_product_removed": 0,
+    "multi_rule_called": 0,
+    "n": 0
+   }
+  },
   "fallbacks": {},
   "kinds": {
    "holdout_v6": {
@@ -150,7 +168,20 @@
     "p95": 5709
    }
   },
-  "outside_ids": 0
+  "llm_id": {
+   "holdout_v6": {
+    "n": 48,
+    "precision": 0.96,
+    "precision_n": 50,
+    "recall": 1.0,
+    "recall_n": 48
+   }
+  },
+  "outside_ids": 0,
+  "rule_route_with_bare_number": {
+   "abandoned": 0,
+   "kept_with_value": 0
+  }
  },
  "stage": "LLM-1 holdout_v6",
  "targets": {
