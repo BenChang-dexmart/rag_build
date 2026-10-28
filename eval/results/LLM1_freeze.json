@@ -579,5 +579,45 @@
    }
   ],
   "short_refs_sha256": "789ec1812582c65c527ffd5000eedbb9c186ad8389031ab4a3e32660cecb6b15"
+ },
+ "part2": {
+  "dev_outputs_sha256": {
+   "gemma4-26b-moe/r1/ans-rerun.jsonl": "e898e6144b0c543e24749e70523b12b9a030653f29907c850a8e88d575eebeca",
+   "gemma4-26b-moe/r1/ans.jsonl": "bb07a91786838788c411735aab71fa676ab6a24d1e06a3b518525c99c7b11882",
+   "gemma4-26b-moe/r1/id-rerun.jsonl": "471b3939c0a66d2aa4ef2672f2a1d8bd6b3e90e1c29766607ea031ec9219df61",
+   "gemma4-26b-moe/r1/id.jsonl": "f684cde30b2e973891798735a0a7e7f1babd856c246a12e671b1d83b9ad3e622",
+   "gemma4-26b-moe/r2/ans-rerun.jsonl": "4fc0ebd9f15c0fdad31357d7a1864147cd07d05d5548da586c0004896b350546",
+   "gemma4-26b-moe/r2/ans.jsonl": "d0641d4336413158ab28a3ed722715af2628469766b6650d2c5bc847aa79ed7f",
+   "gemma4-26b-moe/r2/id-rerun.jsonl": "db6478dbc1ba6f76040c9e78f53908d449585ecae94e72c195f1f5b1ffa0b576",
+   "gemma4-26b-moe/r2/id.jsonl": "e95aa6b48f0b9c142684b53039a4fd205f0c73c86a11c6c059ca7bd0898c4ea4",
+   "qwen3-14b/r1/ans-rerun.jsonl": "37fdb64ea717a5b8e54eab45a0979ee76c5e2d832c7cebf21a2073e453b1a8f4",
+   "qwen3-14b/r1/ans.jsonl": "8a2b366a658cbcd53d81c8ab033c3b63c142728458ad1cc7cf35888937b628f3",
+   "qwen3-14b/r1/id-rerun.jsonl": "0a8274c90844d7586a656d38fe0c5bfcdda4956992989b295b6cdceae7e3052c",
+   "qwen3-14b/r1/id.jsonl": "361ecc2144670f8ebd5ea3706bc933789a54cce96705c201e2d028e85958763c",
+   "qwen3-14b/r2/ans-rerun.jsonl": "b5a3c7ce0eec3c2d4d8d2aac6ef591d6fb790a73575cd211c99e62936ca588df",
+   "qwen3-14b/r2/ans.jsonl": "cd7824969cdaf9b0dd28eab97d2307d31a0ba9e7d6b979f45e3ca6c1ac51eff3",
+   "qwen3-14b/r2/id-rerun.jsonl": "a48841262721ac7d277f7e85aa3b8779869fffd924927f3db6b22e7e886e4ee7",
+   "qwen3-14b/r2/id.jsonl": "d5ec73d81a33931445385f7652ba9f0072e00d2f72f39b0428355d87b17d039c",
+   "qwen3.6-27b/r1/ans-rerun.jsonl": "77372ab5618c6dc77e012e2ede7c0cb618a283365356a971f3e40127d2fd3c0b",
+   "qwen3.6-27b/r1/ans.jsonl": "81750db694e5caf5338e7463518c24773d70f454fbe353a7c2965f5ab76c9fa8",
+   "qwen3.6-27b/r1/id-rerun.jsonl": "06e1db43be80aef46c6e4c74fb50b0291063abdbe43bd4101e963e3d852197f0",
+   "qwen3.6-27b/r1/id.jsonl": "2f4e71be92d3c08dc592c627152dcf060ccd0de24c154c67a76fcf8d7a95844e",
+   "qwen3.6-27b/r2/ans-rerun.jsonl": "92ebfcea885729dbe564505d8e102a18d555a725f92e292032ee3f374ccd8390",
+   "qwen3.6-27b/r2/ans.jsonl": "1cb8fe2150f56a32ff3effd4c1ae867b1fa64e9f0f1a6c09fb814601a9fc46ef",
+   "qwen3.6-27b/r2/id-rerun.jsonl": "611429de9c364f51e7c85ba40278d5c5241a1f6ca1948a17250d3eed9775eaac",
+   "qwen3.6-27b/r2/id.jsonl": "070543aef61226cc6e08944387fb9320c71387a47c9401cc2980e0e4b444fdbe"
+  },
+  "dev_verdict": {
+   "gemma4-26b-moe": "dev met",
+   "qwen3-14b": "not met",
+   "qwen3.6-27b": "not met"
+  },
+  "gate_fit_sha256": {
+   "gemma4-26b-moe": "c54abc37dbbaf3e3ba54fdd64be3a6d36098f39a5a4bca275a3434dd5794bfc0",
+   "qwen3-14b": "7d261728ae6c5ba187860f16cc0e13e6d25a7b56823abf68b7483fec11aced85",
+   "qwen3.6-27b": "73a9e05a5da3cc8ebed2d6174dc301912bb3b54604400119847d52938be4e6fd"
+  },
+  "llm1_sha256": "0e9145dddfb0e14094527e0027e36678ccf2f7f4cfa3100a66ed0b836d390148",
+  "pick": "gemma4-26b-moe"
  }
 }

@@ -87,7 +87,7 @@
     ],
     "card": "L40S on the GPU host, standing in for the production card",
     "file_sha256": "1318211677b86e801e4cc6c13674cdd162039a5980384e7f1f99628a5520452c",
-    "frozen_ids": null,
+    "frozen_ids": true,
     "id_called": {
      "n": 51,
      "p50": 1.6883,
@@ -1628,7 +1628,7 @@
     ],
     "card": "L40S on the GPU host, standing in for the production card",
     "file_sha256": "adf1b0463c2ff1831576e5a342d401253146f78cec2641d637575cca7e94596a",
-    "frozen_ids": null,
+    "frozen_ids": true,
     "id_called": {
      "n": 51,
      "p50": 2.5389,
@@ -3168,7 +3168,7 @@
     ],
     "card": "L40S on the GPU host, standing in for the production card",
     "file_sha256": "01cb493720ccc796742308fa7b1549befb56fa1a46a8efa718a6875abe343961",
-    "frozen_ids": null,
+    "frozen_ids": true,
     "id_called": {
      "n": 51,
      "p50": 4.1783,
@@ -4622,7 +4622,7 @@
    }
   }
  },
- "freeze_part1": "absent",
+ "freeze_part1": "ok",
  "n": {
   "dev": 300,
   "dev_en": 79,
