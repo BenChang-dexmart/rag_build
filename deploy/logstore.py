@@ -685,7 +685,7 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
             store.close_day(out_of_cycle=True)
         wait_anchor()
         anchors = read_anchors(cfg.anchor / "anchors.jsonl")
-        finish_superseded(cfg, anchors)  # a redaction that paused earlier: delete its older copy once the newer is anchored
+        finished = finish_superseded(cfg, anchors)  # a redaction that paused earlier: delete its older copy once the newer is anchored
         rid = "red-" + uuid.uuid4().hex
         plan = []
         for sg in segments(cfg.logs):
@@ -728,7 +728,7 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
                                 "old_sha256": recs[i]["sha256"], "fields": fl, "new_content_sha256": x["content_sha256"]})
             plan.append((sg, raw, new, idx, targets, tail))
         if not plan:
-            return {"redaction_id": rid, "files": [], "targets": 0}
+            return {"redaction_id": rid, "files": [], "targets": 0, "finished_earlier": finished}
         changes = other_stores(rid, request_ids, fields, dry=True) if other_stores else []
         # the old files are checked against the redactions and anchors that exist BEFORE this one
         old_ctx = RedactionCtx(anchors, _all_records(cfg))
@@ -781,4 +781,5 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
         # 6. every other retained text store
         if other_stores:
             other_stores(rid, request_ids, fields, dry=False)
-        return {"redaction_id": rid, "files": done, "targets": sum(len(p[4]) for p in plan), "stores": changes}
+        return {"redaction_id": rid, "files": done, "targets": sum(len(p[4]) for p in plan), "stores": changes,
+                "finished_earlier": finished}

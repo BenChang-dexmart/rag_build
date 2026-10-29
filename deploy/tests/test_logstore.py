@@ -432,6 +432,7 @@ class LogTest(unittest.TestCase):
         self._assert_alice_text_gone()
         self.assertTrue(logstore.verify(self.cfg)["ok"], logstore.verify(self.cfg)["errors"])
         self.assertEqual(len(list(self.cfg.logs.glob("req-2026-10-29.*closed.jsonl"))), 1)
+        self.assertEqual(res["finished_earlier"], ["req-2026-10-29.r1.closed.jsonl"])  # the removed orphan is reported
 
     def test_16_production_path_anchor_timeout_then_retried(self):
         """deploy.redact.anchor_waiter (the wait_anchor of the CLI) times out at step 5, then the CLI is run again."""
