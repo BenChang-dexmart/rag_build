@@ -109,18 +109,36 @@ def binding(question: str, products: list[str], evidence: list[dict]) -> str:
     return _sha({"question": question, "products": list(products), "evidence": [{k: e[k] for k in BINDING_KEYS} for e in evidence]})
 
 
+def verify(package: dict) -> dict:
+    """Item 8 (Codex review B 1): recompute binding_sha256 from the package's current question, products, ordered evidence
+    (source_sha256 from provenance) and ans_input_sha256 from answer_view via llm1.ans_messages; any mismatch with the
+    stored digests refuses (an accidental-mutation safeguard, not a signature)."""
+    v, tr, prov = package["answer_view"], package["trace"], package.get("provenance") or {}
+    ev = v["evidence"]
+    ids = [e["chunk_id"] for e in ev]
+    if v["citations"] != ids or sorted(prov) != sorted(ids):
+        raise SystemExit("Evidence Package refused: citations / provenance do not match the evidence")
+    if binding(v["question"], v["products"], [e | {"source_sha256": prov[e["chunk_id"]]["source_sha256"]} for e in ev]) != tr["binding_sha256"]:
+        raise SystemExit("Evidence Package refused: binding_sha256 does not match its current contents")
+    if _sha(ans_input(v)) != tr["ans_input_sha256"]:
+        raise SystemExit("Evidence Package refused: ans_input_sha256 does not match its current evidence")
+    return package
+
+
 def accept_verdict(package: dict, verdict: dict) -> dict:
-    """Item 8: a verdict is reused only for exactly the evidence it was given (same binding_sha256)."""
+    """Item 8: a verdict is reused only for exactly the evidence it was given: the package's digests must match its current
+    contents (verify) and the verdict's binding_sha256 must equal the package's."""
+    verify(package)
     if verdict.get("binding_sha256") != package["trace"]["binding_sha256"]:
-        raise ValueError("verdict bound to other evidence (binding_sha256 differs): not reused")
+        raise SystemExit("verdict bound to other evidence (binding_sha256 differs): not reused")
     return verdict
 
 
 def check(package: dict) -> dict:
-    """Item 9: consumers reject an unknown schema_version."""
+    """Item 9: consumers reject an unknown schema_version, and a package whose digests no longer match its contents."""
     if package.get("schema_version") != SCHEMA_VERSION:
         raise ValueError(f"unknown Evidence Package schema_version {package.get('schema_version')!r}")
-    return package
+    return verify(package)
 
 
 def warnings(f: dict, route: dict, ans: dict | None) -> list[str]:
@@ -132,9 +150,31 @@ def warnings(f: dict, route: dict, ans: dict | None) -> list[str]:
 
 
 # --- builder (item 4) -------------------------------------------------------------------------------------------------
-def build(question: str, backend, *, gate2: bool = False, t: dict | None = None) -> dict:
-    """Item 4: question -> Evidence Package (schema_version 1). t = Gate thresholds (default: the backend's frozen fit)."""
-    t = backend.thresholds if t is None else t
+@functools.cache
+def frozen_thresholds() -> dict:
+    """Item 2: LLM1.json configs[gemma].gate_fit.thresholds (guard() checks the file against freeze part 2)."""
+    return json.loads(llm1.RESULT.read_text("utf-8"))["configs"][MODEL]["gate_fit"]["thresholds"]
+
+
+def build(question: str, backend, *, gate2: bool = False) -> dict:
+    """Item 4: question -> Evidence Package (schema_version 1).
+
+    Backend contract (item 4 plus what build() also reads):
+      route(question) -> the llm1.route dict; top6(question, products) -> (hits, last_route, last_top);
+      lane_ranks() -> {chunk_id: {lane: rank}} of the last search; ans(question, evidence_projection) ->
+      {verdict, parse_failed, source: stored | model} or None;
+      thresholds: the Gate thresholds used (must equal the frozen fit); ans_free: True when a verdict costs nothing (replay
+      records it even when not required); normalized(question) -> {query_tokens, appended} for the trace; config() -> the
+      manifest's backend block; validated: guard() (3a-3d) passed at construction; synthetic: a test / fake backend
+      (exempt from validated and the threshold check; the manifest records it; replay_dev never uses one).
+      A live backend (Generation-1, not implemented here) must record the sha256 of the ANS messages it actually submits
+      and compare it with the package's ans_input_sha256."""
+    if not getattr(backend, "synthetic", False):  # Codex review B 2: the frozen configuration at the public boundary
+        if not getattr(backend, "validated", False):
+            raise SystemExit("Package-1 refuses: backend not validated against the LLM-1 freeze (guard 3a-3d)")
+        if backend.thresholds != frozen_thresholds():
+            raise SystemExit("Package-1 refuses: backend thresholds differ from the frozen LLM1.json gemma gate_fit")
+    t = backend.thresholds
     route = backend.route(question)
     hits, last_route, last_top = backend.top6(question, route["products"])
     hits = hits[:r.GATE_N]
@@ -174,6 +214,7 @@ def build(question: str, backend, *, gate2: bool = False, t: dict | None = None)
 
 def transform(package: dict, gate2: bool) -> dict:
     """Item 7: off / on from the same package: final from the stored base decision and raw verdict (no rebuild)."""
+    verify(package)
     tr, a = package["trace"], package["trace"]["ans"]
     base = (tr["decision"]["base"]["decision"], tr["decision"]["base"]["reasons"])
     rec = {"verdict": a["verdict"], "parse_failed": a["parse_failed"]} if a["available"] else None
@@ -187,11 +228,12 @@ def transform(package: dict, gate2: bool) -> dict:
 class ReplayBackend:
     """Item 4: stored scores (llm1.Routed(T48, gpu.load_gpu_scores)), stored gemma r2 LLM-ID / LLM-ANS outputs. Answers
     only the dev questions it was given (stored outputs are keyed by id). The live backend is an interface only."""
-    name, ans_free = "replay", True  # ans_free: a stored verdict costs nothing, so it is recorded even when not required
+    name, ans_free, synthetic = "replay", True, False  # ans_free: a stored verdict costs nothing, so it is recorded even when not required
 
-    def __init__(self, sets: dict | None = None, cfg: dict | None = None):
+    def __init__(self, sets: dict | None = None):
+        cfg = guard()  # 3a-3d once per run (Codex review B 2)
+        self.validated = True
         sets = sets or llm1.dev_sets()
-        cfg = cfg or json.loads(llm1.RESULT.read_text("utf-8"))["configs"][MODEL]
         self.thresholds, self.fit = cfg["gate_fit"]["thresholds"], cfg["gate_fit"]
         self.path = llm1.Routed(llm1.T48, gpu.load_gpu_scores)
         self.lanes = gpu.parse_config(llm1.T48)[0]
@@ -242,7 +284,8 @@ def manifest(backend, gate2: bool) -> dict:
     p2 = fz["part2"]
     return {"parent_freeze": {"part1_commit": fz["part1"]["commit"], "gate_fit_sha256": p2["gate_fit_sha256"][MODEL],
                               "llm1_sha256": p2["llm1_sha256"], "dev_outputs_sha256": p2["dev_outputs_sha256"]},
-            "package_py_blob": blob_sha(Path(__file__)), "schema_version": SCHEMA_VERSION, "backend": backend.config(),
+            "package_py_blob": blob_sha(Path(__file__)), "schema_version": SCHEMA_VERSION,
+            "backend": backend.config() | ({"synthetic": True} if getattr(backend, "synthetic", False) else {}),
             "ans_policy": ANS_POLICY, "gate2": gate2, "corpus": r.corpus_hash(list(_chunks())),
             "llm1_prompt_sha256": llm1.prompt_sha(), "llm1_code_sha256": llm1.code_sha()}
 
@@ -259,7 +302,7 @@ def _conf(rows: list[dict], key: str) -> dict:
 
 def parity(rows: list[dict], cfg: dict) -> dict:
     """Item 13 (a): independent anchors in LLM1.json (stored data package.py did not produce), gate2 off."""
-    out, diffs = {"label": "13(a) independent anchors (LLM1.json); 13(b) self-consistency is test_package.py", "sets": {}}, 0
+    out, diff = {"label": "13(a) independent anchors (LLM1.json); 13(b) self-consistency is test_package.py", "sets": {}}, []
     for s in ("dev", "dev_en", "dev_v5"):
         rs = [x for x in rows if x["set"] == s]
         fr = [x for x in rs if x["category"] not in r.GATE_EXCLUDED]
@@ -268,7 +311,8 @@ def parity(rows: list[dict], cfg: dict) -> dict:
         want_c, want_i = tg["reported"]["gate_confusion"], tg["c_answered"]["pass_clarified_ids"][s]
         out["sets"][s] = {"n": len(rs), "confusion": conf, "confusion_equal": conf == want_c, "pass_clarified_ids": ids,
                           "pass_clarified_ids_equal": ids == want_i}
-        diffs += (conf != want_c) + (ids != want_i)
+        diff += [{"set": s, "field": "confusion"}] * (conf != want_c)
+        diff += [{"set": s, "field": "pass_clarified_ids", "ids": sorted(set(ids) ^ set(want_i))}] * (ids != want_i)
     d = cfg["d_abstain"]
     pool = [x for x in rows if x["set"] in ("dev", "dev_v5")]  # llm1.score_config: abstain_recall(dev + dev_v5)
     ab = [x for x in pool if x["group"] == "ABSTAIN" and x["category"] not in r.GATE_EXCLUDED]
@@ -288,8 +332,11 @@ def parity(rows: list[dict], cfg: dict) -> dict:
         "n": len(ex), "aggregate_equal": got["excluded"] == d["excluded"],
         "per_id": {x["id"]: {"category": x["category"], "base": x["base"], "on": x["on"]} for x in sorted(ex, key=lambda x: x["id"])},
         "note": "LLM1.json holds no per-id decisions for these: aggregate compared (d_abstain.excluded), per-id reported, no frozen per-id anchor"}
-    diffs += (got != want) + (got["excluded"] != d["excluded"])
-    out["differences"] = diffs
+    diff += [{"set": "dev+dev_v5", "field": f"d_abstain.{k}"} for k in sorted(want) if got[k] != want[k]]
+    diff += [{"set": "dev", "field": "escalate_known_errata.aggregate"}] * (got["excluded"] != d["excluded"])
+    out["differences"] = len(diff)
+    if diff:  # only on a failure (a zero-difference block stays as before)
+        out["diff"] = diff
     return out
 
 
@@ -318,9 +365,11 @@ def gate2_block(rows: list[dict]) -> dict:
 
 def replay_dev(out: Path | None = OUT, sets: dict | None = None) -> dict:
     """Item 12: every dev question (gate2 off) -> packages keyed by id (question text omitted), manifest, parity, Gate-2."""
-    cfg = guard()
     sets = sets or llm1.dev_sets()
-    be = ReplayBackend(sets, cfg)
+    be = ReplayBackend(sets)  # runs guard() 3a-3d
+    if be.synthetic or not be.validated:
+        raise SystemExit("replay_dev uses only the validated replay backend")
+    cfg = json.loads(llm1.RESULT.read_text("utf-8"))["configs"][MODEL]
     pk, rows = {}, []
     for s, qs in sets.items():
         for q in qs:
@@ -330,6 +379,9 @@ def replay_dev(out: Path | None = OUT, sets: dict | None = None) -> dict:
     res = {"stage": "Package-1", "label": "local replay, dev only; 重建的綁定 (item 8: binding to the historical inference is "
                                           "reconstructed, not proven)", "n": {s: len(qs) for s, qs in sets.items()},
            "manifest": manifest(be, False), "parity": parity(rows, cfg), "gate2": gate2_block(rows), "packages": pk}
+    if res["parity"]["differences"]:  # item 13: any difference is a stop; nothing is written (ids and fields only)
+        print(json.dumps({"parity_differences": res["parity"]["differences"], "diff": res["parity"].get("diff", [])}, ensure_ascii=False))
+        raise SystemExit("Package-1 stop: parity with the frozen LLM-1 result differs; Package1_dev.json not written")
     if out is not None:
         r._dump(out, res)
     return res
@@ -337,12 +389,11 @@ def replay_dev(out: Path | None = OUT, sets: dict | None = None) -> dict:
 
 def show(qid: str) -> dict:
     """Item 12: one dev package (dev ids only)."""
-    cfg = guard()
     sets = llm1.dev_sets()
     q = next((q for qs in sets.values() for q in qs if q["id"] == qid), None)
     if q is None:
         raise SystemExit(f"{qid}: not a dev id")
-    return build(q["question"], ReplayBackend(sets, cfg))
+    return build(q["question"], ReplayBackend(sets))
 
 
 def main() -> int:

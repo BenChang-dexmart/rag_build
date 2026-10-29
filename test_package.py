@@ -8,8 +8,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import contextlib
+import io
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import llm1
 import package as P
@@ -38,7 +41,7 @@ def chunk(i: int, product="pji57", text=None) -> dict:
 
 class Fake:
     """A backend from fixed parts: route, hits ((score, chunk) pairs), last_route, last_top, lane ranks, ANS record."""
-    name, ans_free = "fake", False
+    name, ans_free, synthetic = "fake", False, True
 
     def __init__(self, hits, products=("pji57",), top=(9.0, 0.5, 0.4), verdict="answers", parse_failed=False, ranks=None,
                  thresholds=None, kind="rule", excluded=()):
@@ -64,8 +67,8 @@ class Fake:
         return {"query_tokens": q.split(), "appended": {}}
 
 
-def hits(n=6, product="pji57"):
-    return [(10.0 - i, chunk(i, product)) for i in range(n)]
+def hits(n=6, product="pji57", start=0):
+    return [(10.0 - i, chunk(i, product)) for i in range(start, start + n)]
 
 
 class AllowList(unittest.TestCase):
@@ -152,7 +155,7 @@ class TruthTable(unittest.TestCase):
 
     def test_build_and_transform_agree(self):
         """build(gate2) and transform() of the gate2-off package give the same final (Gate-2 from the same packages)."""
-        cl = hits(3, "pji57") + hits(3, "pji78")  # two products, none named: CLARIFY
+        cl = hits(3, "pji57") + hits(3, "pji78", 3)  # two products, none named: CLARIFY
         for v, pf in self.VERDICTS.values():
             for hs, prods in ((hits(), ["pji57"]), (cl, [])):
                 off = P.build("q", Fake(hs, products=prods, verdict=v, parse_failed=pf, thresholds=self.T))
@@ -175,7 +178,7 @@ class TruthTable(unittest.TestCase):
         self.assertNotIn("SECRET", str(e.exception.code))
 
     def test_warnings(self):
-        cl = hits(3, "pji57") + hits(3, "pji78")
+        cl = hits(3, "pji57") + hits(3, "pji78", 3)
         p = P.build("q", Fake(cl, products=[], kind="abandoned", parse_failed=True))
         self.assertEqual(p["answer_view"]["warnings"], ["NO_PRODUCT_MULTI_PRODUCT", "ROUTE_ABANDONED", "ERRATA_UNCHECKED"])
         p = P.build("q", Fake(hits(), kind="named", excluded=["pji78"], parse_failed=True))
@@ -204,9 +207,85 @@ class Binding(unittest.TestCase):
             with self.subTest(change=name):
                 p = P.build(q, Fake(hs))
                 self.assertNotEqual(p["trace"]["binding_sha256"], b0)
-                with self.assertRaises(ValueError):
+                with self.assertRaises(SystemExit):
                     P.accept_verdict(p, {"verdict": "answers", "binding_sha256": b0})  # a verdict carrying the old binding
         self.assertEqual(P.accept_verdict(base, {"verdict": "answers", "binding_sha256": b0})["verdict"], "answers")
+
+
+class MutatedPackage(unittest.TestCase):
+    """Codex review B 1: an already-built package changed in place, its stored digests and verdict kept, is refused by
+    accept_verdict, transform and check."""
+
+    def mutations(self):
+        def text(v): v["evidence"][2]["text"] += " x"
+        def pages(v): v["evidence"][1]["pages"] = [99, 99]
+        def question(v): v["question"] += "?"
+        def products(v): v["products"] = ["pji78"]
+        def order(v): v["evidence"][0], v["evidence"][1] = v["evidence"][1], v["evidence"][0]
+        def title(v): v["evidence"][3]["title"] = "Other"
+        return {f.__name__: f for f in (text, pages, question, products, order, title)}
+
+    def test_mutations_refused(self):
+        p = P.build("PJI57 額定電流", Fake(hits()))
+        verdict = {"verdict": "answers", "binding_sha256": p["trace"]["binding_sha256"]}
+        self.assertIs(P.check(p), p)
+        self.assertEqual(P.accept_verdict(p, verdict), verdict)
+        self.assertEqual(P.transform(p, True)["final"], "PASS")
+        for name, mut in self.mutations().items():
+            with self.subTest(mutation=name):
+                m = copy.deepcopy(p)
+                mut(m["answer_view"])
+                if name == "order":  # citations follow the evidence, so only the digests can catch it
+                    m["answer_view"]["citations"] = [e["chunk_id"] for e in m["answer_view"]["evidence"]]
+                for call in (lambda: P.accept_verdict(m, verdict), lambda: P.transform(m, True), lambda: P.check(m)):
+                    with self.assertRaises(SystemExit):
+                        call()
+
+
+class Boundary(unittest.TestCase):
+    """Codex review B 2: the frozen configuration is enforced at build(), not only by guard()."""
+
+    def test_stale_freeze_refuses_backend(self):
+        with mock.patch.object(llm1, "freeze_part1_status", lambda *a, **k: "stale"), self.assertRaisesRegex(SystemExit, "3a"):
+            P.ReplayBackend()
+
+    def test_unvalidated_backend_refused(self):
+        class NotSynthetic(Fake):
+            synthetic = False
+        for be in (NotSynthetic(hits()), P.ReplayBackend.__new__(P.ReplayBackend)):
+            with self.subTest(backend=type(be).__name__), self.assertRaisesRegex(SystemExit, "not validated"):
+                P.build("q", be)
+
+    def test_thresholds_must_be_frozen(self):
+        q = dev_q("ho6-064")["question"]
+        be = copy.copy(replay())
+        self.assertEqual(P.build(q, be)["answer_view"]["decision"]["final"], "CLARIFY")
+        be.thresholds = {"t_lex": 1.0}
+        with self.assertRaisesRegex(SystemExit, "thresholds"):
+            P.build(q, be)
+
+    def test_manifest_records_synthetic(self):
+        class F(Fake):
+            def config(self):
+                return {"name": "fake"}
+        self.assertTrue(P.manifest(F(hits()), False)["backend"]["synthetic"])
+        self.assertNotIn("synthetic", P.manifest(replay(), False)["backend"])
+
+
+class ParityStop(unittest.TestCase):
+    def test_parity_failure_writes_nothing(self):
+        """Codex review B 3: an injected parity difference stops replay_dev before the writer; ids / fields printed only."""
+        bad = {"differences": 1, "diff": [{"set": "dev", "field": "pass_clarified_ids", "ids": ["ho1-007"]}]}
+        dumped = []
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(P, "parity", lambda rows, cfg: bad), \
+                mock.patch.object(r, "_dump", lambda *a: dumped.append(a)), contextlib.redirect_stdout(io.StringIO()) as so:
+            out = Path(d) / "p.json"
+            with self.assertRaisesRegex(SystemExit, "parity"):
+                P.replay_dev(out=out)
+            self.assertFalse(out.exists())
+        self.assertEqual(dumped, [])
+        printed = json.loads(so.getvalue().strip())
+        self.assertEqual(printed, {"parity_differences": 1, "diff": bad["diff"]})
 
 
 class TraceOnly(unittest.TestCase):
