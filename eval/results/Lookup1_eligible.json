@@ -1,0 +1,212 @@
+{
+ "by_set": {
+  "dev": 35,
+  "dev_en": 10,
+  "dev_v5": 21
+ },
+ "eligible": {
+  "bv0-006": [
+   "abort:06020000h"
+  ],
+  "bv0-008": [
+   "mit_err:0xa"
+  ],
+  "bv0-009": [
+   "emcy:2300h"
+  ],
+  "bv0-012": [
+   "param:07-23"
+  ],
+  "bv0-058": [
+   "obj:3014h"
+  ],
+  "bv1-001": [
+   "obj:60fdh"
+  ],
+  "bv1-002": [
+   "emcy:8250h"
+  ],
+  "bv1-003": [
+   "obj:3047h"
+  ],
+  "bv1-004": [
+   "obj:301eh"
+  ],
+  "bv1-005": [
+   "can_id:100h"
+  ],
+  "bv1-033": [
+   "param:07-25"
+  ],
+  "bv2-031": [
+   "mit_err:0x3"
+  ],
+  "bv2-032": [
+   "mit_err:0x6"
+  ],
+  "bv2-033": [
+   "param:07-24"
+  ],
+  "bv2-034": [
+   "mit_err:0xc"
+  ],
+  "bv2-046": [
+   "obj:305bh"
+  ],
+  "bv2-047": [
+   "obj:60a8h"
+  ],
+  "bv2-058": [
+   "obj:1002h"
+  ],
+  "bv2-059": [
+   "obj:6096h"
+  ],
+  "bv2-063": [
+   "obj:1017h"
+  ],
+  "bv2-065": [
+   "abort:06010002h"
+  ],
+  "bv2-075": [
+   "obj:3048h"
+  ],
+  "bv2-081": [
+   "obj:3049h"
+  ],
+  "bv2-095": [
+   "emcy:8130h"
+  ],
+  "bv2-096": [
+   "emcy:8150h"
+  ],
+  "bv2-098": [
+   "obj:303dh"
+  ],
+  "bv2-099": [
+   "obj:60b0h"
+  ],
+  "bv2-146": [
+   "obj:1008h"
+  ],
+  "en-003": [
+   "obj:1015h"
+  ],
+  "en-013": [
+   "obj:60aah"
+  ],
+  "en-014": [
+   "emcy:8110h"
+  ],
+  "en-016": [
+   "obj:3046h"
+  ],
+  "en-037": [
+   "param:01-31"
+  ],
+  "en-039": [
+   "abort:06040042h"
+  ],
+  "en-041": [
+   "obj:6062h"
+  ],
+  "en-063": [
+   "obj:60a2h"
+  ],
+  "en-066": [
+   "obj:1016h"
+  ],
+  "en-078": [
+   "obj:60cch"
+  ],
+  "ho2-002": [
+   "obj:60f2h"
+  ],
+  "ho2-003": [
+   "obj:60a9h"
+  ],
+  "ho2-004": [
+   "obj:1019h"
+  ],
+  "ho2-005": [
+   "obj:1008h"
+  ],
+  "ho2-024": [
+   "param:01-11"
+  ],
+  "ho2-025": [
+   "mit_err:0x1"
+  ],
+  "ho2-055": [
+   "obj:6079h"
+  ],
+  "ho6-002": [
+   "mit_err:0x5"
+  ],
+  "ho6-003": [
+   "obj:6091h"
+  ],
+  "ho6-006": [
+   "obj:6064h"
+  ],
+  "ho6-011": [
+   "param:01-31"
+  ],
+  "ho6-014": [
+   "obj:607fh"
+  ],
+  "ho6-029": [
+   "param:05-30"
+  ],
+  "ho6-049": [
+   "obj:6068h"
+  ],
+  "ho6-060": [
+   "obj:60b1h"
+  ],
+  "ho6-066": [
+   "obj:606dh"
+  ],
+  "ho6-073": [
+   "param:01-30"
+  ],
+  "ho6-077": [
+   "obj:6098h"
+  ],
+  "ho6-084": [
+   "obj:6080h"
+  ],
+  "ho6-088": [
+   "obj:6082h"
+  ],
+  "ho6-102": [
+   "obj:6084h"
+  ],
+  "ho6-115": [
+   "param:05-30"
+  ],
+  "ho6-120": [
+   "obj:6099h"
+  ],
+  "ho6-131": [
+   "obj:303fh"
+  ],
+  "ho6-143": [
+   "param:07-24"
+  ],
+  "ho6-156": [
+   "obj:6085h"
+  ],
+  "ho6-163": [
+   "obj:607ch"
+  ],
+  "ho6-164": [
+   "obj:60c5h"
+  ]
+ },
+ "item": 17,
+ "n_eligible": 66,
+ "n_questions": 547,
+ "rule": "eligible with key k: a relevant_chunk_ids chunk holds an in-scope non-area row (T1-T10 allow-list, line starting with '|') whose first cell is the single value k, and the normalised question contains k in an item 5 written form; independent of lookup.detect",
+ "stage": "Lookup-1"
+}
