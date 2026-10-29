@@ -26,6 +26,10 @@ $PY gen1_host.py estimate "$S" | tail -n +1 >/dev/null && echo "estimate written
 NG=$($PY -c "import gen1_host as h; print(len(h.SESSIONS['$S']['groups']))")
 for G in $(seq 0 $((NG - 1))); do
   if [ "$G" -gt 0 ]; then $PY gen1_host.py hook "$S" "$G" || { echo "HOOK FAILED: group $G not started"; break; }; fi
+  # a job left running by an earlier run of this script (linger keeps it alive): watch it, never start a second one
+  if SSH "pgrep -f '[g]pu_gen1.sh $S $G ' >/dev/null"; then
+    echo "group $G already running on the host: not re-uploading or restarting; watching it"
+  else
   TGZ=$($PY gen1_host.py pack "$S" --group "$G" | tail -1) || { echo "PACK REFUSED"; exit 1; }
   [ -f "$TGZ" ] || { echo "PACK REFUSED"; exit 1; }
   $PY -c "import gen1_host as h, sys; sys.exit(0 if h.p7_allowed()[0] else 1)" && SSH 'mkdir -p ~/rag/gpu_job && touch ~/rag/gpu_job/gen1_p7_allowed'
@@ -38,8 +42,13 @@ for G in $(seq 0 $((NG - 1))); do
         (nohup bash gpu_gen1.sh $S $G $DEADLINE >/dev/null 2>&1 &)) && echo started" || { echo "START FAILED"; exit 1; }
   # without linger the user manager (and the job) dies with the starting SSH session: check the job is alive
   sleep 30
-  SSH "pgrep -f '[g]pu_gen1.sh $S $G' >/dev/null || test -f ~/rag/gpu_job/done/group$G" || { echo "JOB NOT RUNNING on host 30 s after start (check: loginctl show-user ubuntu -p Linger)"; exit 1; }
-  while :; do
+  if ! SSH "pgrep -f '[g]pu_gen1.sh $S $G ' >/dev/null || test -f ~/rag/gpu_job/done/group$G"; then
+    echo "JOB NOT RUNNING on host 30 s after start: last log lines (counts only) follow; fetching what exists, then cleanup"
+    SSH "tail -n 20 ~/rag/gpu_job/out/gen1_${S}_g${G}.log 2>/dev/null || echo 'no log (check: loginctl show-user ubuntu -p Linger)'"
+    JOBFAIL=1
+  fi
+  fi
+  while [ -z "${JOBFAIL:-}" ]; do
     sleep 60
     SSH "cat ~/rag/gpu_job/out/gen1_status.json 2>/dev/null" | $PY gen1_host.py show-status - 2>/dev/null
     SSH "test -f ~/rag/gpu_job/done/group$G" && break
@@ -48,6 +57,7 @@ for G in $(seq 0 $((NG - 1))); do
   mkdir -p gpu_job/back_tgz
   SCP "ubuntu@localhost:rag/gpu_job/gen1_*_result.tgz" gpu_job/back_tgz/ || echo "DOWNLOAD FAILED (re-run this script: done phases are skipped)"
   $PY gen1_host.py unpack gpu_job/back_tgz/gen1_*_result.tgz
+  [ -n "${JOBFAIL:-}" ] && { echo "later groups not started (job failure above)"; break; }
 done
 
 echo "== host cleanup (questions, outputs, packages deleted; venvs, llama.cpp build and model cache kept)"

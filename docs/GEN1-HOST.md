@@ -19,12 +19,14 @@ cd /data/Dexmart/rag && .venv/bin/python gen1_host.py estimate boot1
 1. **開機**（操作員）：`aws ec2 start-instances --instance-ids i-0c69a8517c63b94f1 --profile isaac --region ap-northeast-1`
 2. **遠端 shell（終端機 A）**：照 `docs/GPU-RUNBOOK.md` 第 2 步（`aws ssm start-session …`，`sudo -iu ubuntu`）。
    第一次或金鑰不在時做第 3 步（放公鑰）。
+   **每次都要**：上一次 session 的清理會關掉 sshd（安全設計），所以先執行
+   `sudo systemctl enable --now ssh.socket ssh.service; sleep 2; ss -ltn | grep ':22 '`，看到 `:22` 再開終端機 B。
 3. **SSH 通道（終端機 B）**：照 runbook 第 4 步（`AWS-StartPortForwardingSession`，`localPortNumber=2222`），視窗一直開著。
 4. **一個指令（終端機 C，本機）**：
    ```
    cd /data/Dexmart/rag && ./gen1_session.sh boot1 <當天日期>T21:30+08:00   # 例：2026-10-29T21:30+08:00
    ```
-   第二個參數是截止時間，日期填開機當天（預設建議 21:30，因為 22:00 自動關機）。腳本會先開 linger（cb2cbae），啟動 30 秒後工作不在就報 `JOB NOT RUNNING`。估計會超過截止時間的 phase 不會開始；跑到一半的 phase 在截止時間乾淨停下，下次重跑會從斷點續跑。
+   第二個參數是截止時間，日期填開機當天（預設建議 21:30，因為 22:00 自動關機）。腳本會先開 linger（cb2cbae），啟動 30 秒後工作不在就報 `JOB NOT RUNNING`（印 log 末 20 行、照樣下載與清理）；工作還在主機上跑時重跑本指令，只會接手監看，不會重新上傳或啟動第二份。估計會超過截止時間的 phase 不會開始；跑到一半的 phase 在截止時間乾淨停下，下次重跑會從斷點續跑。
    腳本會：打包並檢查（只放 dev 題文字；封存題只在凍結允許的 phase 才放）、上傳、在主機用 `systemd-run --user` 啟動（SSM 斷線不會中斷）、每分鐘印一次計數、下載結果、清理主機並印出清理證明。
 5. **貼回**：腳本全部輸出（尤其最後的 `== ls -a`、`== model cache`、`== ssh.socket` 三段與 `cleanup-proof` 的一行 JSON）。
 6. **關機**（操作員）：腳本最後印出的兩行：
