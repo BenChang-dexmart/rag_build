@@ -563,20 +563,36 @@ def finish_superseded(cfg: Config, anchors: list[dict]) -> list[str]:
     if not pairs:
         return []
     ctx = RedactionCtx(anchors, _all_records(cfg))
-    deleted = []
+    handed = read_handoff(cfg.handoff)
+    deleted, orphans = [], set()
     for new in {n for _, n in pairs}:
         recs = read_records(new)[0]
         sha = sha256_file(new)
         anchored = any(a.get("file") == new.name and a.get("redaction_id")
                        and sha in (a.get("file_sha256"), a.get("unclosed_file_sha256")) for a in anchors)
-        if not anchored or not recs or not chain_ok(recs, ctx=ctx):
-            raise RedactionAborted(f"redaction aborted: {new.name} replaced an older copy that is still on disk, and it is "
-                                   "not yet anchored or does not verify; the older copy is kept")
-    for old, _ in pairs:
+        if not anchored and not any(h.get("file") == new.name and h.get("redaction_id") for h in handed):
+            # no digest was ever handed off (the redaction died between writing the file and the handoff): it can never
+            # be anchored. Remove it; the older copy is intact and a rerun redoes the redaction from it.
+            orphans.add(new)
+            continue
+        if not anchored:
+            raise RedactionAborted(f"redaction paused: {new.name} has a handed-off digest but is not yet anchored; "
+                                   "the older copy is kept (run it again after the next anchor)")
+        if not recs or not chain_ok(recs, ctx=ctx):
+            raise RedactionAborted(f"redaction aborted: {new.name} is anchored but does not verify; the older copy is kept")
+    for new in orphans:
+        os.chmod(new, 0o600)
+        new.unlink()
+        deleted.append(new.name)
+    for old, new in pairs:
+        if new in orphans:
+            continue
         old.unlink()
         deleted.append(old.name)
     if deleted:
         fsync_dir(cfg.logs)
+    if orphans:  # a removed orphan can leave an older pair that is now complete
+        deleted += finish_superseded(cfg, anchors)
     return deleted
 
 
@@ -742,13 +758,20 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
             except RedactionAborted:
                 out.unlink()
                 raise
-            os.chmod(out, 0o400)
-            fsync_dir(cfg.logs)
-            # 5. digest (linked to the old file), anchor, then delete the old file
+            # 5. digest (linked to the old file), anchor, then delete the old file. Until the digest is written the new
+            # file can never be anchored, so any failure before that removes it (the old file stays; a rerun redoes it).
             key = "file_sha256" if sg.state == "closed" else "unclosed_file_sha256"  # an unclosed file is never file-anchored
-            write_handoff(cfg.handoff, {"kind": "redaction", "segment": targets[0]["segment"], "file": out.name,
-                                        key: sha256_file(out), "old_file": sg.path.name,
-                                        "old_" + key: sha256_file(sg.path), "redaction_id": rid}, store.clock)
+            try:
+                os.chmod(out, 0o400)
+                fsync_dir(cfg.logs)
+                write_handoff(cfg.handoff, {"kind": "redaction", "segment": targets[0]["segment"], "file": out.name,
+                                            key: sha256_file(out), "old_file": sg.path.name,
+                                            "old_" + key: sha256_file(sg.path), "redaction_id": rid}, store.clock)
+            except BaseException as e:
+                out.unlink(missing_ok=True)
+                fsync_dir(cfg.logs)
+                raise RedactionAborted(f"redaction aborted: digest handoff for {out.name} failed ({type(e).__name__}); "
+                                       "new file removed, old file kept; run it again") from e
             wait_anchor()
             if not any(a.get("redaction_id") == rid and a.get("file") == out.name for a in read_anchors(cfg.anchor / "anchors.jsonl")):
                 raise RedactionAborted(f"redaction paused: {out.name} not anchored yet; old file kept")

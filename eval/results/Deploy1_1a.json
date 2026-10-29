@@ -3,8 +3,8 @@
  "phase": "1a",
  "spec": "docs/MILESTONES.md Deploy-1 rev 4 (2026-10-29)",
  "run": {
-  "date": "2026-10-29T20:26:15+08:00",
-  "seconds": 77,
+  "date": "2026-10-29T20:33:41+08:00",
+  "seconds": 74,
   "python": "3.14.4"
  },
  "baseline_before": {
@@ -28,8 +28,8 @@
   "replay_dev_byte_identical": true
  },
  "tests": {
-  "n": 87,
-  "pass": 83,
+  "n": 89,
+  "pass": 85,
   "fail": 0,
   "skip": 4
  },
@@ -129,7 +129,7 @@
    ],
    "status": "met",
    "result": {
-    "cold_start_s": 5.8,
+    "cold_start_s": 6.1,
     "en": 15,
     "evidence_items": 180,
     "feedback": 30,
@@ -777,8 +777,8 @@
     },
     "35_rollback": {
      "note": "worker restarted in-process with the encoder already cached; a cold worker start adds the measured cold start",
-     "release_from": "eb87c6769859",
-     "release_to": "31d5b78c9ffd",
+     "release_from": "a25858aa3204",
+     "release_to": "0a62df5c2a96",
      "seconds": 1.4,
      "smoke_ok": 10
     }

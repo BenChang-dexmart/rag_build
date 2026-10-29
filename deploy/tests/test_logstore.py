@@ -383,6 +383,56 @@ class LogTest(unittest.TestCase):
         self.assertTrue(v["ok"], v["errors"])
         self.assertEqual(len(list(self.cfg.logs.glob("req-2026-10-29.*closed.jsonl"))), 1)
 
+    def test_16_handoff_failure_removes_the_new_file_and_a_rerun_finishes(self):
+        """Round 4 review: a failed digest handoff must not leave a new file that can never be anchored (it would block
+        every later redaction). The new file is removed at once, the old one kept, and a rerun redacts."""
+        st = self._closed_two_users()
+        real = logstore.write_handoff
+
+        def full_disk(*a, **k):
+            raise OSError(28, "No space left on device")
+        logstore.write_handoff = full_disk
+        try:
+            with self.assertRaises(logstore.RedactionAborted) as cm:
+                self._redact(st, {f"r{i}" for i in range(5)}, ["question", "question_nfkc", "user.display_name",
+                                                                "correction_text"])
+        finally:
+            logstore.write_handoff = real
+        self.assertIn("digest handoff", str(cm.exception))
+        self.assertEqual(sorted(p.name for p in self.cfg.logs.glob("req-2026-10-29.*closed.jsonl")),
+                         ["req-2026-10-29.closed.jsonl"])
+        self.assertTrue(logstore.verify(self.cfg)["ok"])
+        res = self._redact(st, {f"r{i}" for i in range(5)}, ["question", "question_nfkc", "user.display_name", "correction_text"])
+        self.assertTrue(res["files"], res)
+        self._assert_alice_text_gone()
+        self.assertTrue(logstore.verify(self.cfg)["ok"])
+
+    def test_16_orphan_without_digest_is_removed_on_the_next_redaction(self):
+        """A redaction killed between writing the new file and the handoff (no except runs) leaves an orphan with no
+        digest. The next redaction removes the orphan, keeps the old copy and redacts from it."""
+        st = self._closed_two_users()
+        real = logstore.write_handoff
+
+        def killed(*a, **k):
+            raise KeyboardInterrupt  # stands in for a kill; the orphan is then recreated by hand below
+        logstore.write_handoff = killed
+        try:
+            with self.assertRaises(logstore.RedactionAborted):
+                self._redact(st, {f"r{i}" for i in range(5)}, ["question", "question_nfkc", "user.display_name",
+                                                                "correction_text"])
+        finally:
+            logstore.write_handoff = real
+        old = self.cfg.logs / "req-2026-10-29.closed.jsonl"
+        orphan = self.cfg.logs / "req-2026-10-29.r1.closed.jsonl"
+        orphan.write_bytes(old.read_bytes())  # what a hard kill leaves: a newer copy and no digest for it
+        os.chmod(orphan, 0o400)
+        self.assertFalse(logstore.verify(self.cfg)["ok"])
+        res = self._redact(st, {f"r{i}" for i in range(5)}, ["question", "question_nfkc", "user.display_name", "correction_text"])
+        self.assertTrue(res["files"], res)
+        self._assert_alice_text_gone()
+        self.assertTrue(logstore.verify(self.cfg)["ok"], logstore.verify(self.cfg)["errors"])
+        self.assertEqual(len(list(self.cfg.logs.glob("req-2026-10-29.*closed.jsonl"))), 1)
+
     def test_16_production_path_anchor_timeout_then_retried(self):
         """deploy.redact.anchor_waiter (the wait_anchor of the CLI) times out at step 5, then the CLI is run again."""
         from deploy import redact
