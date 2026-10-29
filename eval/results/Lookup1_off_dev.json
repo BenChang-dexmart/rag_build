@@ -93,8 +93,8 @@
    "id_system.txt": "248af4fcca22754978ab64336c7fa731447aea9c4655ac1bbc253d3cb6e57b23"
   },
   "lookup": false,
-  "lookup_jsonl_sha256": "fea9a819df24e8af08d1f22d8221995e599418e24cab61399fed6bcf1bc7955a",
-  "lookup_py_blob": "bb1b88fdf851c491cc62d364b3c1249003584bdc",
+  "lookup_jsonl_sha256": "dea7adc11bd0b5eabce5e685bd1faa8a59aab27e7d9c3466b5b6a1969667fb03",
+  "lookup_py_blob": "e18db9e380cad6474feba8d2d89c890bcb78d468",
   "lookup_source_sha256": "bbad0a886c781d0caded62b42e2fd432f47b8b1268a93a9014761e18b009c3b9",
   "package2_py_blob": "6c2aadc9539f95ab78bed7aebe14668ce1dfbaf6",
   "package_py_blob": "b68145533566ef82993879c3c90990aea138c866",
@@ -221485,57 +221485,57 @@
  "spot_sample": {
   "picks": [
    {
-    "order": "107aa22a9c11fb8d009b50281fcd5257b94b4eeb1154157a26c09117b869fbce",
+    "order": "753345139f1bb656e1e3c93ff085fd3056176b157d868bdf3ee2b62fee4cb6ca",
     "record_id": "mit:v7-20260611-p2:s017:c000#t1r3",
     "stratum": "T1"
    },
    {
-    "order": "02f31a4e319dbc68554194053e0011f1a995fd4cb80ef0a70244e35312209c99",
-    "record_id": "mit:v7-20260611-p2:s014:c000#t1r4",
+    "order": "03edc44afbffbe909cea211c495de7fe989268812f493b207530da1193bbe80e",
+    "record_id": "mit:v7-20260611-p2:s014:c000#t1r13",
     "stratum": "T2"
    },
    {
-    "order": "01cc81b09f31034ca68d7b245e5d1e6e9033f600c2e54368f5cb1a493162f590",
-    "record_id": "canopen:v8-20260115-p5:s003:c001#t1r1",
+    "order": "006be95dbfe22a21dfe13958b829ecc46f964506b46a854bea88b584b6674e4b",
+    "record_id": "canopen:v8-20260115-p5:s003:c001#t1r2",
     "stratum": "T3"
    },
    {
-    "order": "04388b4bf52f94dfba4864bc9510db7617eae4e9afcee38e47110d025f059ede",
-    "record_id": "canopen:v8-20260115-p5:s009:c001#t1r15",
+    "order": "11bc410f866f429951e6d1f7e87d4089a2715f7892e443503f0be76cfd316e7d",
+    "record_id": "canopen:v8-20260115-p5:s009:c001#t1r18",
     "stratum": "T4"
    },
    {
-    "order": "03f92d0af3985e415c7a2d79b5409ad14bd541049a7aba88c1ac3b9cf4f93d44",
-    "record_id": "canopen:v8-20260115-p5:s022:c001#t1r28",
+    "order": "0e1b7547b8fe3a1db619d5cca04672f61ad1bb96e27595e995307032ab950aea",
+    "record_id": "canopen:v8-20260115-p5:s022:c001#t1r3",
     "stratum": "T5"
    },
    {
-    "order": "08371ff318b4f5e3460eddfbf0b2b50f50b83c807481ed770435086a5297815e",
-    "record_id": "canopen:v8-20260115-p5:s033:c000#t1r4",
+    "order": "0acfe8d706565cb5ef9646f9faa72833d6a8f5d9257b0af173fbba12e9932fc6",
+    "record_id": "canopen:v8-20260115-p5:s032:c000#t1r18",
     "stratum": "T6"
    },
    {
-    "order": "007a1faf23bea2362bcd6e35899fcf2e57e70af81cfb8449286afa40da3056f6",
-    "record_id": "canopen:v8-20260115-p5:s068:c001#t1r4",
+    "order": "038890c9bbdc2c2f66cb6c6dd3fbf82a05d65566b0157c06676168c0f4a68625",
+    "record_id": "canopen:v8-20260115-p5:s072:c001#t1r15",
     "stratum": "T7/OMSX"
    },
    {
-    "order": "005e4c78b95f19da1f63f52e389084375b07c852f7f30ab594bad457993f91f5",
-    "record_id": "canopen:v8-20260115-p5:s077:c002#t1r2",
-    "stratum": "T9"
+    "order": "0aecb4e6dfcac172f821783328184eafc40b96b7d9ff94954df405e6a22eb146",
+    "record_id": "canopen:v8-20260115-p5:s012:c000#t1r1",
+    "stratum": "T9 replaced by a merged-cell row"
    },
    {
-    "order": "0071435ae51a99cca42806343225bc3e772b4704ce80d8f7ff422320706f4b19",
-    "record_id": "canopen:v8-20260115-p5:s157:c000#t1r11",
+    "order": "04bd35a564d04b90a7065dcf10c58f10a161c536360f9115271a62f0d8613103",
+    "record_id": "canopen:v8-20260115-p5:s104:c000#t1r1",
     "stratum": "T10"
    },
    {
-    "order": "01fd5251baff472babe92146c1656708bc76784501093de33e567b5532d528d6",
-    "record_id": "canopen:v8-20260115-p5:s068:c000#t1r7",
+    "order": "0a9d8af57e7dd098850da139db905e328889f45ffc9671b6abe8e829f7317ac6",
+    "record_id": "canopen:v8-20260115-p5:s036:c000#t1r1",
     "stratum": "T7/merged"
    }
   ],
-  "seed": "fea9a819df24e8af08d1f22d8221995e599418e24cab61399fed6bcf1bc7955a",
+  "seed": "dea7adc11bd0b5eabce5e685bd1faa8a59aab27e7d9c3466b5b6a1969667fb03",
   "sheet": "reviews/YYYY-MM-DD-Lookup1-spotcheck.md (python3 lookup.py --spot-sample)"
  },
  "stage": "Lookup-1"

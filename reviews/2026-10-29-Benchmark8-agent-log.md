@@ -399,3 +399,96 @@ merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify':
 merge counts (spares): {}
 floors: ['hard floor: partial:yes CLARIFY 10 < 15', 'hard floor: generic:yes ABSTAIN 2 < 12', 'hard floor: generic:yes ABSTAIN zh 2 < 6', 'hard floor: generic:yes ABSTAIN en 0 < 6']
 spares: {'hg8-G17': 'undecided', 'hg8-G18': 'undecided', 'hf8-F17': 'undecided'}
+
+## Orchestrator resume after claude_2 rulings (MILESTONES Benchmark-8 Result dated note, commit 51445f6)
+
+- Ruling 2 (restore hg8-G02-01): BLOCKED, status not edited. In bv8 `apply` drop deletes the row from draft/hg8-G02.jsonl; grep -l shows the id only in blind/, verify/, adjudicate/hg8-G02.applied1.json (keep: relevant + notes), topic/hg8-G02.applied1.json and status.json, so the full row (category, entities, answer_key, forbidden_*) no longer exists in the work dir. Restoring needs a tool/code change or recovery from the writer transcript (reading question content); reported to the coordinator. G04-07 is already dropped (topic); its fate under neardup cannot be decided while it is absent from the drafts.
+- PRE-REGISTERED before any part B same-fact run (ruling 4, item 14): F17 runs once iff part B (merge-eligible hf8 rows) ends below 135 after all part B steps (novelty, near-duplicate, audit, rewrites). Decided by `spare hf8-F17` from counts only.
+- PRE-REGISTERED A↔B check (c) (item 13c): the part B same-fact and near-duplicate agents read every draft in draft/, which holds the current part A rows (dropped part A rows are deleted from the drafts by apply; drafts also still hold 3 provenance-dropped status-only F rows: F01-09, F09-02, F11-05). A fact in both parts, or in a zh and an en question, drops the id that sorts later (hf8 < hg8). Part A rows added later are checked against the sealed part B and dropped on conflict; part B never changes after sealing.
+- Spares G17 / G18 held (ruling 3); `merge gate` not run.
+- Coordinator ruling on hg8-G02-01: deviation recorded, row lost by the drop action, not restored. neardup treats G04-07 per its rule (G04-07 is already dropped by topic, so it is absent from the drafts).
+- returned topic G09–G12: G09 checked 2 dropped 0; G10 2/1 (03); G11 3/2 (02,10); G12 3/2 (02,06); different 0; kept G09-04, G09-09, G10-08, G11-05, G12-07; check 0 problems
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 16, 'clarify|en': 8, 'clarify|zh': 8, 'fact': 147, 'fact|en': 73, 'fact|zh': 74, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 5, 'trap|en': 2, 'trap|zh': 3}
+merge counts (spares): {}
+floors: ['hard floor: partial:yes CLARIFY 10 < 15', 'hard floor: generic:yes ABSTAIN 2 < 12', 'hard floor: generic:yes ABSTAIN zh 2 < 6', 'hard floor: generic:yes ABSTAIN en 0 < 6']
+spares: {'hg8-G17': 'undecided', 'hg8-G18': 'undecided', 'hf8-F17': 'undecided'}
+- returned samefact F01–F04: F01 checked 9 dropped 8 (01–06,08,09) different 0; F02 9/9/0; F03 9/9/0; F04 9/8/1 (dropped 01–06,08,09; different 07 vs en-016, hf8-F15-03); totals 36 checked, 34 dropped, 1 different, 2 kept (F01-07, F04-07); check 0 problems
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 16, 'clarify|en': 8, 'clarify|zh': 8, 'fact': 114, 'fact|en': 58, 'fact|zh': 56, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 5, 'trap|en': 2, 'trap|zh': 3}
+- returned samefact F05–F08: F05 checked 9 dropped 8 (01–04,06–09), different 1 (05 vs hf8-F15-09); F06 9/8/0 (kept 08); F07 9/8/0 (kept 06); F08 9/9/0; check 0 problems. Reply leaked content for hf8-F08-03 and hf8-F05-08 (close calls), redacted.
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 16, 'clarify|en': 8, 'clarify|zh': 8, 'fact': 81, 'fact|en': 40, 'fact|zh': 41, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 5, 'trap|en': 2, 'trap|zh': 3}
+- returned samefact F09–F12: F09 checked 9 dropped 7 (01–06,09), different 1 (07 vs ho2-005), kept 07, 08; F10 8/8/0; F11 8/8/0; F12 8/8/0; check 0 problems. Drops not overlap-listed: F09-02,-04,-06,-09, F10-07, F11-03,-05,-07, F12-01,-03,-05; F09-06 and F12-05 dropped against an ambiguous-labelled reference with an answer (agent's stricter reading of 'whatever the label').
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 16, 'clarify|en': 8, 'clarify|zh': 8, 'fact': 52, 'fact|en': 27, 'fact|zh': 25, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 5, 'trap|en': 2, 'trap|zh': 3}
+- returned samefact F13–F16: F13 checked 13 dropped 13; F14 12/11 (kept 09); F15 10/9 (kept 02); F16 10/8 (kept 04, 07); different 0; check 0 problems
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 16, 'clarify|en': 8, 'clarify|zh': 8, 'fact': 11, 'fact|en': 6, 'fact|zh': 5, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 5, 'trap|en': 2, 'trap|zh': 3}
+### Step 8 jaccard + near-duplicate
+jaccard >= 0.5: 1 pairs, 1 bv8 questions flagged (0 pairs inside bv8)
+- neardup-G01_G02_G03_G04_G05_G06_G07_G08_G09_G10_G11_G12_G13_G14_G15_.txt ec0973d6a785b3c6
+- returned neardup (all 32 batches): 34 checked, 1 flagged (hg8-G04-04, kept), 1 dropped (hg8-G12-07 duplicates hg8-G09-04; later id); per-batch counts in agent reply (G01 4, G02 5, G03 2, G04 5, G05 2, G08 2, G09 2, G10 1, G11 1, G12 1, G15 1, F01 1, F04 1, F05 1, F06 1, F07 1, F09 2, F14 1, F15 1, F16 2, others 0); check 0 problems. Reply contained minor content hints, redacted.
+### Step 9 family
+- family-G01_G02_G03_G04.txt 54f4cedcb45e400d
+- family-G05_G06_G07_G08.txt a74fc599d7179b55
+- returned family CLARIFY G01–G04 (run 1): G01 keyed 4 distinct 4; G02 5/4; G03 2/2; G04 5/5; over cap 0 at end. DEVIATION: first family G04 run printed hg8-G04-06 over a cap and the agent then changed that row's key to pass (keys must follow FAMILY_RULES, a cap excess goes to drop_cap). Re-running the family step once with a fresh agent (same brief) to overwrite the keys.
+- returned family CLARIFY G01–G04 (run 2, fresh agent, keys overwrite run 1): G01 keyed 4 distinct 4; G02 5/4; G03 2/2; G04 5/5; over a cap: hg8-G04-06
+- returned family ABSTAIN G05–G08: G05 keyed 2 distinct 2; G06 0; G07 0; G08 2/2; over a cap anywhere: hg8-G04-06
+dropped over a cap: 1: hg8-G04-06
+### Step 10 audit
+- audit-G01_G02_G03_G04_G05_G06_G07_G08_G09_G10_G11_G12.txt 72a1d5c80d6fbae0
+- audit-F01_F02_F03_F04_F05_F06_F07_F08_F09_F10_F11_F12_F13_F14_F15_.txt fcf71c46e68e50e5
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 15, 'clarify|en': 8, 'clarify|zh': 7, 'fact': 11, 'fact|en': 6, 'fact|zh': 5, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 4, 'trap|en': 2, 'trap|zh': 2}
+- returned audit part B (F01–F16): 11 rows checked in total (F01 1, F04 1, F05 1, F06 1, F07 1, F09 2, F14 1, F15 1, F16 2; others empty, {} written); kept with changes 1 (hf8-F09-07), rewritten 1 (hf8-F06-08), dropped 0; re-verify: hf8-F06-08; check 0 problems
+hf8-F06: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F09: provenance back to writer 0:  | dropped (second miss) 0: 
+re-verify: hf8-F06-08
+hf8-F06: 1 questions stripped
+- verifier-F06_F06-08.txt a1d40cbfdf017843
+- returned re-verifier F06 (08): 1 verified, 1 section
+- compare (re-verify): hf8-F06: agreed 1, disputes 0
+- returned audit part A (G01–G12): 24 checked; kept with changes 0, rewritten 0, dropped 6 (G03-06, G03-07, G04-02, G04-04, G04-06 [already cap-dropped], G04-08: CLARIFY without partial but the answer does not differ by product); re-verify: none; check 0 problems
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 10, 'clarify|en': 4, 'clarify|zh': 6, 'fact': 11, 'fact|en': 6, 'fact|zh': 5, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 4, 'trap|en': 2, 'trap|zh': 2}
+### Step 11 part B: re-checks after audit rewrite hf8-F06-08 and audit keep-with-change hf8-F09-07 (row hash changed)
+- samefact-F06_F09.txt 65c34c33cfcfe446
+- returned samefact F06+F09 (recheck): F06 checked 1 (08) dropped 0; F09 checked 2 dropped 0, different 1 (07 vs ho2-005, agent calls it close); check 0 problems. Reply leaked content about hf8-F09-07, redacted.
+jaccard >= 0.5: 0 pairs, 0 bv8 questions flagged (0 pairs inside bv8)
+- neardup rerun (rewrite F06-08): neardup-G01_G02_G03_G04_G05_G06_G07_G08_G09_G10_G11_G12_G13_G14_G15_.txt ec0973d6a785b3c6
+- returned neardup rerun (all 32): 31 checked, 0 flagged, 0 dropped; check 0 problems
+- audit-F06.txt 7acc0aa4adb4e284
+- returned audit F06 (recheck): checked 1, 0 changes; re-verify: none; check 0 problems
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 10, 'clarify|en': 4, 'clarify|zh': 6, 'fact': 11, 'fact|en': 6, 'fact|zh': 5, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 4, 'trap|en': 2, 'trap|zh': 2}
+### Spare F17 (pre-registered trigger: part B < 135 after all steps)
+hf8-F17: needed, activated with {'zh': 6, 'en': 4} | merge counts {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 10, 'clarify|en': 4, 'clarify|zh': 6, 'fact': 11, 'fact|en': 6, 'fact|zh': 5, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 4, 'trap|en': 2, 'trap|zh': 2}
+- writer-F17.txt 05a1e175e679a217
+- returned writer F17: 10 rows (hf8-F17-01..10); zh 6/6 (01–06), en 4/4 (07–10); check 0 problems first run
+hf8-F17: provenance back to writer 1: hf8-F17-01 | dropped (second miss) 0: 
+- provenance send-back F17 (01) to original writer; returned: hf8-F17-01 fixed (answer_key only); check 10 rows 0 problems
+hf8-F17: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F17: 10 questions stripped
+- verifier-F17.txt 23c5c30f0f5bf10b
+- returned verifier F17: 10 verified; 01, 09, 10 have 2 sections, others 1; none empty
+- compare: hf8-F17: agreed 8, disputes 2
+- adjud-F17_1.txt acbc76bf56da95be
+- returned adjudicator F17 r1: 2 decided keep (hf8-F17-01, -10); re-verify: none; check 10 rows 0 problems
+hf8-F17: provenance back to writer 0:  | dropped (second miss) 0: 
+- compare: hf8-F17: agreed 8, disputes 0
+- samefact after F17 (F17 plus every batch with live answerable rows, for new within-set flags): samefact-F01_F04_F05_F06_F07_F09_F14_F15_F16_F17_G15.txt 666e6f9efd7c6311
+- returned samefact after F17: F01 1/0/0; F04 1/0/1 (07 vs en-016); F05 1/0/0; F06 1/0/0; F07 1/0/0; F09 2/0/1 (07 vs ho2-005); F14 1/0/0; F15 1/0/0; F16 2/0/1 (07 vs hf8-F17-06); F17 10/9/0 (dropped 01–06, 08–10; F17-06 as later id of a within-set pair with F16-07; kept 07); G15 1/0/0; check 0 problems. Reply leaked content about hf8-F16-04, redacted.
+jaccard >= 0.5: 0 pairs, 0 bv8 questions flagged (0 pairs inside bv8)
+- neardup incl. F17: neardup-G01_G02_G03_G04_G05_G06_G07_G08_G09_G10_G11_G12_G13_G14_G15_.txt 6ac3cce9907cb169
+- returned neardup incl. F17 (33 batches): 31 checked, 0 flagged, 0 dropped; check 0 problems. Reply leaked minor content hints, redacted.
+- audit-F17.txt 87698cf4cc392344
+- returned audit F17: checked 1 (hf8-F17-07), kept with changes 1 (alt tokens; first apply had non-verbatim evidence flagged by check, corrected and re-applied: audit/hf8-F17.applied1.json + applied2.json), rewritten 0, dropped 0; re-verify: none; check "1 rows (planned 10), problems in 0"; provenance F17 0/0; F17-07 not overlap-flagged
+### merge fact
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 10, 'clarify|en': 4, 'clarify|zh': 6, 'fact': 11, 'fact|en': 6, 'fact|zh': 5, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 4, 'trap|en': 2, 'trap|zh': 2}
+merge counts (spares): {'fact': 1, 'fact|en': 1}
+floors: ['hard floor: partial:yes CLARIFY 10 < 15', 'hard floor: generic:yes ABSTAIN 2 < 12', 'hard floor: generic:yes ABSTAIN zh 2 < 6', 'hard floor: generic:yes ABSTAIN en 0 < 6']
+spares: {'hg8-G17': 'undecided', 'hg8-G18': 'undecided', 'hf8-F17': 'active'}
+holdout_v7_fact.jsonl: 12 questions written; count table v8b_expect.json
+未經人工核對
+  canopen    8 / plan 105
+  mit        1 / plan 25
+  lookup     3 / plan 20
+  per language: {'zh': 5, 'en': 7} | lookup notes: 3 | doc_form notes: 0
+section overlap with dev (item 13a, reported only): {'canopen': '11/11', 'mit': '1/1'}
+shortfall per batch (merged/planned): {'hf8-F01': '1/9', 'hf8-F02': '0/9', 'hf8-F03': '0/9', 'hf8-F04': '1/9', 'hf8-F05': '1/9', 'hf8-F06': '1/9', 'hf8-F07': '1/9', 'hf8-F08': '0/9', 'hf8-F09': '2/9', 'hf8-F10': '0/8', 'hf8-F11': '0/8', 'hf8-F12': '0/8', 'hf8-F13': '0/13', 'hf8-F14': '1/12', 'hf8-F15': '1/10', 'hf8-F16': '2/10', 'hf8-F17': '1/10'}
+- merge fact: eval/holdout_v7_fact.jsonl written, 12 questions; sha256 abee848d9474b7508dcfbd656afc5812cf4e8ef31639af423e69c8d61e3c5445; v8b_expect.json written in the work dir (166 bytes); V8B_EXPECT in gen1.py still None (main-thread step, not edited here). 未經人工核對.
+- Part A final state (held; spares G17/G18 undecided; merge gate not run): CLARIFY 10 (zh 6 / en 4, partial 10), ABSTAIN 4 (zh 3 / en 1, generic 2 zh), trap 4 (zh 2 / en 2, all ABSTAIN gold), PASS control 1 (en). Steps done for part A: topic G09–G12, jaccard, neardup, family (CLARIFY run twice, see deviation), drop_cap (hg8-G04-06), audit (6 drops), no rewrites pending.
+- Note: `git status` shows eval/bv2.py modified in the working tree (+405/−8), not by this orchestrator; gen8 guard passed on every command.

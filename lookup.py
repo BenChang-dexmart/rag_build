@@ -226,6 +226,20 @@ ACCESS = {"read only": "ro", "r": "ro", "read/write": "rw", "rw": "rw", "write o
 CAUTION = ("依機種不同預設值也會不一樣", "設定為 0 時效果", "可依不同機種自行設定")  # item 4: the row qualifies the value
 
 
+# Lookup-1.1 (2026-10-29, Lookup-1 Result ruling 9): in three T10 tables (17.5.2.1, 17.6.6.2, 17.7.8.1) docling merged the
+# header cells `Object` | `Description` into one cell spanning both columns, so the pipe header repeats `Object Description`.
+# The PDF header is the same as every other T10 table (`reviews/2026-10-29-Lookup1-pdfcheck.md`). Only the labels used for
+# `cells` / `typed` are split; `table_header` and every cell value stay verbatim. Exact whole-header match, T10 only.
+MERGED_HEAD = ("T10", ["Object Description", "Object Description", "Data Type", "功能說明", "重要注意事項"],
+               ["Object", "Description", "Data Type", "功能說明", "重要注意事項"])
+
+
+def header_labels(tid: str, head: list[str]) -> list[str]:
+    """Header labels of an in-scope table; the Lookup-1.1 merged-header split, or the verbatim labels."""
+    t, merged_head, split_head = MERGED_HEAD
+    return list(split_head) if tid == t and head == merged_head else head
+
+
 def typed(cells: list[list[str]], row_text: str) -> dict:
     """Item 4 typed view (trace only): filled only from a header that states the field."""
     out = {k: None for k in ("name", "sub_index", "access", "data_type", "default", "reference_value", "unit", "range")}
@@ -251,7 +265,7 @@ def chunk_records(c: dict, report: dict | None = None) -> list[dict]:
         tid, kind, kt = a[0], a[1], a[2]
         nums = section_numbers(c["section_path"])
         fam = FAMILY.get(nums[0]) if tid == "T7" else None
-        head = split_row(tb["header"])
+        head = header_labels(tid, split_row(tb["header"]))
         si = head.index("Sub-Index") if "Sub-Index" in head else None
         for m, line in enumerate(tb["rows"], 1):
             cells = split_row(line)

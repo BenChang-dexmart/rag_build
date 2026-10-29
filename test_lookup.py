@@ -77,9 +77,28 @@ class Parser(unittest.TestCase):
         x = L.chunk_records(chunk(CID + "s012:c000"))[0]
         self.assertEqual([k["lo"] for k in x["keys"]], [0x1400, 0x1401, 0x15FF, 0x1800, 0x1801, 0x19FF])
 
-    def test_repeated_headers_kept(self):
-        x = L.chunk_records(chunk(CID + "s130:c000"))[0]
-        self.assertEqual([h for h, _ in x["cells"][:2]], ["Object Description", "Object Description"])
+    def test_lookup11_merged_header_split(self):
+        """Lookup-1.1 (ruling 9): the 3 T10 tables 17.5.2.1, 17.6.6.2, 17.7.8.1 get `Object` | `Description`; the verbatim
+        header line and every cell value stay as extracted; nothing else is relabelled."""
+        merged = "Object Description"
+        hit = {}
+        for c in chunks():
+            for x in L.chunk_records(c):
+                if L.split_row(x["table_header"])[:2] == [merged, merged]:
+                    hit[c["chunk_id"]] = hit.get(c["chunk_id"], 0) + 1
+                    self.assertEqual([h for h, _ in x["cells"]], ["Object", "Description", "Data Type", "功能說明", "重要注意事項"])
+                    self.assertEqual([v for _, v in x["cells"]], L.split_row(x["row_text"]))
+                    self.assertEqual(x["typed"]["name"], x["cells"][1][1] or None)
+                    self.assertEqual(x["table_id"], "T10")
+                else:
+                    self.assertEqual([h for h, _ in x["cells"]], L.split_row(x["table_header"]))
+        self.assertEqual(hit, {CID + "s130:c000": 9, CID + "s146:c000": 1, CID + "s157:c000": 12})
+        sec = {tuple(L.section_numbers(chunk(cid)["section_path"]))[-1] for cid in hit}
+        self.assertEqual(sec, {"17.5.2.1", "17.6.6.2", "17.7.8.1"})
+        self.assertTrue(all(x["typed"]["name"] for x in ix().records if x["source"]["chunk_id"] in hit))
+        head = [merged, merged, "Data Type", "功能說明", "重要注意事項"]
+        self.assertEqual(L.header_labels("T7", head), head)  # other tables: verbatim
+        self.assertEqual(L.header_labels("T10", head[:4] + ["Note"]), head[:4] + ["Note"])  # other layouts: verbatim
 
     def test_abort_inner_space(self):
         (k,) = L.parse_key_cell("abort", "0503 0000h")
