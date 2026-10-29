@@ -968,6 +968,74 @@ class ReviewFixes2(Tmp):
         self.assertTrue(all(re_full(r"hf8-\d{3}", k) for k in reg), list(reg))
 
 
+class ReviewFixes3(Tmp):
+    """Round 3 (reviews/2026-10-29-Benchmark10-phase1-rereview-r3.md): exact id widths; every refusal and error text relays."""
+
+    def test_id_widths_are_the_minted_ones(self):
+        for t in ("S0001", "P0001", "R0012", "PR0003", "RX0004", "M012", "W003", "X07", "P01"):
+            self.assertTrue(bv10.relay_ok(f"ids: [{t}]"), t)
+        for t in ("M12", "M0123", "W12", "X1234", "X123", "X1", "S12", "S123", "S00001", "R12", "RX12", "PR123", "P123", "P1",
+                  "P12345"):
+            self.assertFalse(bv10.relay_ok(f"ids: [{t}]"), t)
+
+    def test_every_refused_and_systemexit_message_passes_the_relay(self):
+        import ast
+
+        def render(n):  # placeholders stand for a number, an id or a batch name
+            if isinstance(n, ast.Constant):
+                return str(n.value)
+            if isinstance(n, ast.JoinedStr):
+                return "".join(render(v) for v in n.values)
+            if isinstance(n, ast.FormattedValue):
+                return "1"
+            if isinstance(n, ast.BinOp):
+                return render(n.left) + render(n.right)
+            return "G"
+        tree = ast.parse(Path(bv10.__file__).read_text("utf-8"))
+        msgs = []
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and getattr(n.func, "id", None) in ("Refused", "SystemExit") and n.args:
+                msgs.append((n.lineno, render(n.args[0])))
+        self.assertGreater(len(msgs), 50)
+        for line, m in msgs:
+            self.assertTrue(bv10.relay_ok(m), f"line {line}: {m}")
+        for code in ("lock_needs_unlock", "used_needs_matched_reference", "held_rows_already_present", "canary_id_exhausted",
+                     "undropped_needs_date_reason", "reference_files_missing", "reference_file_differs", "tripwire"):
+            self.assertTrue(bv10.relay_ok(f"refused: {code}"), code)
+
+    def test_tripwire_stop_carries_counts_through_main(self):
+        steps = [{"batch": "W001", "step": "recheck", "dropped": 22}, {"batch": "held", "step": "recheck", "dropped": 5}]
+        with self.assertRaises(bv10.Refused) as cm:
+            bv10.tripwire_check(steps, 119, {"W001", "held"}, "G")
+        self.assertEqual(str(cm.exception.code), "refused: tripwire, set: G, dropped: 27, rows: 119")
+        self.assertIsNone(bv10.tripwire_check(steps, 119, {"W001"}, "G"))
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), mock.patch("sys.stderr", err), mock.patch.dict(
+                bv10.COMMANDS, {"merge": lambda a: bv10.tripwire_check(steps, 119, {"W001", "held"}, "G")}):
+            self.assertEqual(bv10.main(["merge", "G"]), 1)
+        self.assertEqual(err.getvalue().strip(), "refused: tripwire, set: G, dropped: 27, rows: 119")
+        self.assertFalse((self.d / "relay.json").exists())
+
+    def test_error_names_pass_from_a_fixed_allowlist(self):
+        def run(exc):
+            err = io.StringIO()
+            with redirect_stdout(io.StringIO()), mock.patch("sys.stderr", err), \
+                    mock.patch.dict(bv10.COMMANDS, {"status": lambda a: (_ for _ in ()).throw(exc)}):
+                self.assertEqual(bv10.main(["status"]), 1)
+            return err.getvalue().strip()
+        self.assertEqual(run(KeyError("secret")), "error: KeyError")
+        self.assertEqual(run(ValueError("secret")), "error: ValueError")
+        self.assertEqual(run(json.JSONDecodeError("x", "y", 0)), "error: JSONDecodeError")
+
+        class SecretPasswordError(Exception):
+            pass
+        self.assertEqual(run(SecretPasswordError("x")), "error: other")
+        self.assertEqual(run(RuntimeError("x")), "error: other")
+        for n in bv10.ERROR_NAMES:
+            self.assertTrue(bv10.relay_ok(f"error: {n}"), n)
+        self.assertFalse((self.d / "relay.json").exists())
+
+
 class StepsG(unittest.TestCase):
     def test_gate_rows_need_topic(self):
         self.assertIn("topic", bv10.STEPS["G"])

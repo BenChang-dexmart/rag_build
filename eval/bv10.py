@@ -149,12 +149,19 @@ already no needs date reason duplicate inv reference counts bundle exists sha di
 decisions entries computed changed extraction yes na wrong value column row header defect novelty limit rewrite evidence
 unsupported ambiguous partial attribute condition question source adjudicated family withheld command plausible reply records
 candidates decided keyed
-recheck neardup adjudicate unresolved unknown other f g i""".split())  # last line: kinds, set codes F / G / I, labels the tool emits
+recheck neardup adjudicate unresolved unknown other f g i
+tripwire""".split())  # last two lines: kinds, set codes F / G / I, labels and
+# refusal reason words the tool emits
 VOCAB |= {w for r in REASONS for w in r.split("-")}
+# `error: <ExceptionName>` (main): only these class names pass; any other exception is `error: other`
+ERROR_NAMES = ("KeyError", "ValueError", "TypeError", "IndexError", "AttributeError", "OSError", "FileNotFoundError",
+               "JSONDecodeError", "StopIteration", "AssertionError", "UnicodeDecodeError", "ZeroDivisionError")
+VOCAB |= {n.lower() for n in ERROR_NAMES}
 VOCAB_DIGIT = {"sha256", "pji57", "pji78", "pji106", "gen10", "bv10", "h1", "h2", "n13", "v7a", "v7b", "v7c", "v8", "hf8",
                "hf10", "hg10", "hi9", "bv8", "hf8recheck"}
 ID_TOKEN = re.compile(r"-?\d+(?:\.\d+)?%?|[0-9a-f]{64}|c[0-9a-f]{8}"
-                      r"|(?:S|R|RX|P|PR|X|M|W)\d{2,4}"  # slot (S, P), reserve (R, RX, PR) and batch (X, P, M, W) ids
+                      r"|(?:S|P|R|RX|PR)\d{4}"  # slots S (assign) / P (pilot), reserve R / PR, released reserve RX: 4 digits
+                      r"|(?:M|W)\d{3}|(?:X|P)\d{2}"  # batches: marking M and writer W 3 digits, extraction X and PDF P 2 digits
                       r"|(?:hf10|hg10|hi9|hf8|hg8)-\d{3}"  # final set ids (merge: f"{prefix}-{n:03d}"; hf8 / hg8 reference rows)
                       r"|hg8-G\d{2}-\d{2}"  # held Benchmark-8 part A draft ids (batch hg8-GNN, row NN)
                       r"|(?:lf|lc|pf|gc|gt|ga|gi)-[0-9a-f]{12}"  # inventory ids: inv_id(prefix, ...) = prefix + 12 hex of sha256
@@ -287,7 +294,7 @@ def lock(date: str | None = None) -> dict:
     if st.get("hashes") and not st.get("unlocked"):
         cur = _hashes()
         if any(cur.get(k) != v for k, v in st["hashes"].items()):
-            raise Refused("refused: relock_needs_unlock")  # item 6f: a mismatch is never re-recorded without a dated unlock
+            raise Refused("refused: lock_needs_unlock")  # item 6f: a mismatch is never re-recorded without a dated unlock
     st["hashes"], st["locked_at"] = _hashes(), date or now()
     st["history"].append({"event": "lock", "at": st["locked_at"]})
     st["unlocked"] = False
@@ -382,7 +389,7 @@ def passed(entries: list[dict]) -> dict[str, dict[str, str]]:
 
 def undrop(i: str, date: str, reason: str) -> None:
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) or not reason.strip():
-        raise Refused("refused: undrop_needs_date_reason")
+        raise Refused("refused: undropped_needs_date_reason")
     if status_map().get(i) != TERMINAL_DROP:
         raise Refused(f"refused: not_dropped, id: {i}")
     ledger_add([{"id": i, "status": "undropped", "step": "undrop", "date": date, "note": reason}])
@@ -1030,9 +1037,9 @@ def ref_sets() -> dict[str, list[dict]]:
              "holdout_v3": benchmark.HOLDOUT_V3, "holdout_v4": benchmark.HOLDOUT_V4, "holdout_v6": bv2.HOLDOUT_V6}
     miss = [k for k, p in paths.items() if not p.exists()]
     if miss:
-        raise Refused(f"refused: reference_sets_missing, n: {len(miss)}")
+        raise Refused(f"refused: reference_files_missing, n: {len(miss)}")
     if bv2._blob(bv2.DEV_V5) != bv2._head_blob("eval/holdout_v5.jsonl"):
-        raise Refused("refused: dev_v5_differs")
+        raise Refused("refused: reference_file_differs")
     return {k: benchmark.load_jsonl(p) for k, p in paths.items()}
 
 
@@ -1117,7 +1124,7 @@ def _canary_id(rng: random.Random, like: list[str], known: set) -> str:
                                 if c.isupper() else rng.choice("abcdefghjkmnpqrstuvwxyz") for c in tail)
         if cid not in known and cid not in like:
             return cid
-    raise Refused("refused: canary_id_space")
+    raise Refused("refused: canary_id_exhausted")
 
 
 def canary_register(batch: str, cands: list[dict], valid_refs: set, seed: int = SPEC["seed"], like: list[str] | None = None,
@@ -1282,7 +1289,7 @@ def mark_apply(batch: dict, marker: str, dec: dict, prior: dict, bundle: set, re
         else:
             bad.append(i)
     if bad:
-        raise Refused(f"refused: used_without_matched_ref, n: {len(bad)}")
+        raise Refused(f"refused: used_needs_matched_reference, n: {len(bad)}")
     return out, "ok"
 
 
@@ -2156,6 +2163,13 @@ def tripwire(steps: list[dict], set_rows: int, set_batches: set) -> bool:
     return set_rows > 0 and d / set_rows > SPEC["tripwire"]
 
 
+def tripwire_check(steps: list[dict], set_rows: int, set_batches: set, set_name: str) -> None:
+    """The stop of item 10 carries its counts: `refused: tripwire, set: G, dropped: N, rows: M`."""
+    if tripwire(steps, set_rows, set_batches):
+        d = sum(s["dropped"] for s in steps if s["step"] == "recheck" and s["batch"] in set_batches)
+        raise Refused(f"refused: tripwire, set: {set_name}, dropped: {d}, rows: {set_rows}")
+
+
 # ------------------------------------------------------------------ item 10.9: Jaccard, item 13: held part A import
 def cmd_jaccard() -> None:
     import bv2
@@ -2181,7 +2195,7 @@ def cmd_import_held() -> None:
     failure (item 4)."""
     lock_check()
     if (WORK / "draft" / "held.jsonl").exists():
-        raise Refused("refused: held_rows_already_imported")
+        raise Refused("refused: held_rows_already_present")
     held = [{k: v for k, v in r.items() if k != "set"} for r in lload(WORK / "refs" / "reserved.jsonl") if r["set"] == "held"]
     for q in held:
         q["notes"] = " ".join(sorted(set(q["notes"].split()) | {"origin:bv8"}))
@@ -2319,8 +2333,7 @@ def merge(set_name: str, dry: bool = False, pilot: bool = False) -> int:
     refuse_canaries(rows)
     set_slots = {sid for sid, s in slots.items() if s.get("set") == set_name}
     set_batches = _set_batches(set_slots, slots, jload(WORK / "slot_batches.json", {}))
-    if tripwire(lload(WORK / "steps.jsonl"), len(set_slots & set(_within_ids())), set_batches):
-        raise Refused("refused: tripwire, set: " + set_name)  # item 10: the light recheck dropped more than 20 % (marking failed)
+    tripwire_check(lload(WORK / "steps.jsonl"), len(set_slots & set(_within_ids())), set_batches, set_name)  # item 10 (marking failed)
     def need(q, s):
         return not (s == "provenance" and q["expected_gate"] != "PASS") and \
             not (s == "family" and slots[q["id"]]["class"] not in ("clarify", "abstain")) and \
@@ -2582,7 +2595,7 @@ def main(argv: list[str] | None = None) -> int:
         print(msg if relay_ok(msg) else _withhold(), file=sys.stderr, flush=True)
         return 1
     except Exception as e:  # noqa: BLE001  stderr of an unexpected error is filtered the same way
-        msg = f"error: {type(e).__name__}"
+        msg = f"error: {type(e).__name__ if type(e).__name__ in ERROR_NAMES else 'other'}"
         print(msg if relay_ok(msg) else _withhold(), file=sys.stderr, flush=True)
         return 1
 
