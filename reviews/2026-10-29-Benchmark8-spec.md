@@ -1,0 +1,19 @@
+# Benchmark-8 spec draft rev 1 — fault-finder (Claude general-purpose subagent, 2026-10-29)
+
+Read-only; numbers from index/chunks.jsonl and the three dev files (v2 dev, en dev, dev_v5); no sealed file opened.
+
+1. 🔴 Items 3/4c/6: CLARIFY cannot reach ~40 under cap 2/section/class. Section of a multi-product question undefined; cap_problems (eval/bv2.py:605) counts every non-alt relevant section, bv2.py:~601 refuses all-alt. Slots: all PJI sections 2×(13+13+15)=82 vs needed 15×2+25×3=105; sections ≥300 chars (7+6+7=20, ~40 slots) → ~13–20 CLARIFY, below min n 35 for 0.90. Fix: define cap key for multi-product questions or operator decision to relax.
+2. 🔴 Item 9/P4: part B cannot come from dev-unused sections. CANopen unused 51/192 sections, 7,196 chars, only 4 ≥300 chars; MIT 1 unused section (6 chars), whole doc 7,159 chars, 52 dev questions. Part B relies on reusing dev-used sections for unasked facts (PROCESS-ISSUES §六 #1); 13(a) section overlap ≈100 %, say so. CANopen 125 plausible; MIT 25 doubtful (v3 15 MIT, v4 23 MIT per MILESTONES:651/699). Lookup ~20: dev covers ~13 parameter-like and 63 4-hex ids; lookup.py has 17 parameters, 26 objects. Fix: MIT 25 and lookup 20 as plans, list shortfall per doc.
+3. 🔴 Items 5/13(b)/O3: holdout_v6 check optional; Gate-2 designed from v6 failures (COLLABORATION §6; PIPELINE:61). Make v6 (and dev_v5) same-topic/near-dup check mandatory for CLARIFY/ABSTAIN; only v2/v3/v4 open; sealed-agent reading of old holdouts settled by precedent (BV2 item 8, MILESTONES:459).
+4. 🔴 Item 16 answered-rate pool: Benchmark-7 kept 113/190, same-fact dropped 62 mostly PJI (MILESTONES:853); compare cell 1/20, short 21/60. Under drop-on-hit trap PASS ~30 → ~10; pool ~60–70 < min 73. Fix: projection as range; PASS control as filler.
+5. 🟡 Item 16: min-n rule makes "≤" targets unfailable; at n=150, 3 errors → Wilson lower ≈0.0068 (not met reachable), 2 → ≈0.0037 (uncertain); rule reports 10 errors like 0. Fix: min n = smallest n where either decisive outcome possible, or let "not met" through.
+6. 🟡 Item 17: "uncertain" uses L (post-run). Infeasibility (§八 16) decidable from baseline (E<3) before Gate-2. Fix: pre-register E≥3; else normal fail.
+7. 🟡 Item 15 vs 8: main thread never opens work dir, yet writes/hashes gen8.py there. Fix: explicit exception; rag-reviewer verifies hash.
+8. 🟡 Item 6 (P3) vs 7: fixed attribute list to writers = forbidden word list; doc_id undefined for generic ABSTAIN; family keys self-reported. Fix: agent assigns family key after drafting.
+9. 🟡 Item 7 / §八 10: drafting side has seen Gate-2 dev effects (PIPELINE:148); plan-level choices (P3 list, G07–G08 angles) by someone who saw them. Fix: hash with brief or have a Gate-2-blind agent draw them.
+10. 🟡 Item 1 tooling: configure (bv2.py:121–129) one holdout prefix/merge target per stage — two sets is new code; bv7 neardup is agent-only on nonanswerable batches (bv2.py:787), no Jaccard; pipeline.py:929–931 validates sealed sets only to HOLDOUT_V4. Fix: cover v7 files.
+11. 🟡 Item 18: gold CLARIFY/ABSTAIN → PASS as "high severity at Gate level" extends 追加 1 (PIPELINE:59) without approval → operator decision.
+12. 🟡 Item 5: comparing CLARIFY only against ambiguous narrows 10a; the per-product facts behind a CLARIFY are dev answerable facts, checking those would remove almost all CLARIFY → add to O1.
+13. 🟢 Item 12: generic:yes scriptable via _names_alias (bv2.py:533); cross-part facts and cross-language duplicates agent-only; 3-gram Jaccard blind across zh/en.
+14. 🟢 Item 4e/P2/P8: trap-ABSTAIN gold policy and 30/10 split feed Gate-2 benefit; P8 interprets §八 12; P1 loosens 中英各半 → operator decisions.
+15. 🟢 Housekeeping: O8 is arithmetic in PIPELINE:55, record not ask; spare batch G17 class unspecified; Codex review B absent; four trap batches over three products.
