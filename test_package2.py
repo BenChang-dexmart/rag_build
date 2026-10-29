@@ -4,6 +4,7 @@ G0. Prints ids only, never question text."""
 import copy
 import json
 import unittest
+from unittest import mock
 
 import gpu
 import llm1
@@ -125,6 +126,94 @@ class Binding(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 P2.verify(q)
         P2.verify(p)
+
+
+def rebind(p: dict) -> dict:
+    """After a row removal / reorder: make citations, the trace row binding and every digest consistent again, so that
+    only the recomputed lookup lane can catch the change."""
+    v, tr = p["answer_view"], p["trace"]
+    by = {b["record_id"]: b for b in tr["lookup"]["rows"]}
+    tr["lookup"]["rows"] = [by[x["record_id"]] for x in v["lookup"]]
+    v["citations"] = [e["chunk_id"] for e in v["evidence"]] + [x["record_id"] for x in v["lookup"]]
+    tr["lookup_binding_sha256"] = P2.lookup_binding(tr["lookup"]["rows"]) if v["lookup"] else None
+    tr["full_binding_sha256"] = P2.full_binding(tr["binding_sha256"], tr["lookup_binding_sha256"])
+    tr["full_ans_input_sha256"] = P._sha(P2.full_ans_messages(v["question"], v["evidence"], v["lookup"]))
+    return p
+
+
+class LookupViewIntegrity(unittest.TestCase):
+    """Codex review B 1: the complete ordered lookup view is recomputed on verify; any edit refuses and blocks accept_verdict."""
+
+    def assertRefused(self, p):
+        full = {"binding_sha256": p["trace"]["full_binding_sha256"], "messages_sha256": p["trace"]["full_ans_input_sha256"]}
+        with self.assertRaisesRegex(SystemExit, "refused"):
+            P2.verify(p)
+        with self.assertRaisesRegex(SystemExit, "refused"):
+            P2.accept_verdict(p, full)
+
+    def test_field_mutations(self):
+        p = fake_pkg("3043h:17h 6071h")
+        P2.verify(p)
+        muts = {
+            "claim_restrictions": lambda v: v["lookup"][0].__setitem__("claim_restrictions", ["SCOPE_DOCUMENTS"]),
+            "claim_restrictions (one removed)": lambda v: v["lookup"][0]["claim_restrictions"].remove("APPLICABILITY_UNRESOLVED"),
+            "match": lambda v: v["lookup"][0].__setitem__("match", "exact"),
+            "requested_key": lambda v: v["lookup"][0].__setitem__("requested_key", "3043h"),
+            "applicability_resolved": lambda v: v["lookup"][0].__setitem__("applicability_resolved", True),
+            "matched_key": lambda v: v["lookup"][0].__setitem__("matched_key", "07-23"),
+            "warnings": lambda v: v["warnings"].remove("LOOKUP_VALUE_CONFLICT"),
+            "warnings (added)": lambda v: v["warnings"].append("LOOKUP_TRUNCATED"),
+            "scope": lambda v: v["decision"].__setitem__("scope", "package"),
+        }
+        self.assertIn("broad", [x["match"] for x in p["answer_view"]["lookup"][:1]])
+        for name, mut in muts.items():
+            with self.subTest(field=name):
+                q = copy.deepcopy(p)
+                mut(q["answer_view"])
+                self.assertRefused(q)
+
+    def test_removal_and_reorder_with_consistent_digests(self):
+        p = fake_pkg("6071h")
+        for name, mut in (("removed", lambda v: v["lookup"].pop()), ("reordered", lambda v: v["lookup"].reverse()),
+                          ("all removed", lambda v: v["lookup"].clear())):
+            with self.subTest(change=name):
+                q = copy.deepcopy(p)
+                mut(q["answer_view"])
+                self.assertRefused(rebind(q))
+
+    def test_rows_added_to_lookup_off_package(self):
+        q = copy.deepcopy(fake_pkg("6071h", lookup=False))
+        q["answer_view"]["lookup"] = copy.deepcopy(fake_pkg("6071h")["answer_view"]["lookup"])
+        q["trace"]["lookup"]["rows"] = fake_pkg("6071h")["trace"]["lookup"]["rows"]
+        q["answer_view"]["decision"]["scope"] = "documents"
+        self.assertRefused(rebind(q))
+
+
+class IndexCache(unittest.TestCase):
+    """Codex review B 2: a long-lived process rechecks the source digest before serving the cached index."""
+
+    def test_changed_source_refuses_then_reloads(self):
+        ix = P2.index()
+        self.assertIs(P2.index(), ix)  # unchanged chunks: the cached index is served
+        good = r.load_chunks()
+        for field, val in (("source_sha256", "f" * 64), ("pages", [1, 1]), ("text", None)):
+            bad = copy.deepcopy(good)
+            bad[7][field] = val if val is not None else bad[7]["text"] + " "
+            with self.subTest(field=field), mock.patch.object(r, "load_chunks", lambda *a, **k: copy.deepcopy(bad)):
+                with self.assertRaisesRegex(SystemExit, "stale lookup index: rebuild"):
+                    P2.index()
+                with self.assertRaisesRegex(SystemExit, "stale lookup index"):
+                    fake_pkg("6071h")  # build never serves the old rows
+                p = None
+            self.assertIsNone(p)
+        ix2 = P2.index()  # restored chunks: reloaded and served again
+        self.assertEqual(ix2.meta, ix.meta)
+        self.assertTrue(fake_pkg("6071h")["answer_view"]["lookup"])
+
+    def test_rebuilt_index_files_reload(self):
+        ix = P2.index()
+        with mock.patch.object(P2, "_files", lambda: ("changed",)):
+            self.assertIsNot(P2.index(), ix)
 
 
 class Versions(unittest.TestCase):

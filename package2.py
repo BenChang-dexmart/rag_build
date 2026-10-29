@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import collections
-import functools
 import json
 import re
 import sys
@@ -41,9 +40,23 @@ DISCLOSURE = ("dev numbers are optimistic: the detector gates (item 10) were des
 C2_KNOWN = ("bv2-045", "bv2-060", "ho2-007")  # item 18 (f): packed-value misses (choice C2)
 
 
-@functools.cache
+_CACHE: dict = {"ix": None, "files": None}
+
+
+def _files() -> tuple:
+    return tuple((q.stat().st_mtime_ns, q.stat().st_size) if q.exists() else None for q in (L.INDEX, L.META))
+
+
 def index() -> L.Index:
-    return L.load()
+    """The lookup index for this process. Before every use the source digest of the current chunks is recomputed (Codex
+    review B 2): a cached index is served only while it equals the chunks and index files it was loaded from; otherwise it
+    is reloaded through lookup.load(), which refuses a stale index ("stale lookup index: rebuild")."""
+    ix, files = _CACHE["ix"], _files()
+    if ix is None or files != _CACHE["files"] or L.source_digest(r.load_chunks()) != ix.meta["lookup_source_sha256"]:
+        _CACHE["ix"], _CACHE["files"] = None, None
+        ix = L.load()
+        _CACHE["ix"], _CACHE["files"] = ix, files
+    return ix
 
 
 # --- binding and the full ANS input (item 15) -------------------------------------------------------------------------
@@ -91,6 +104,13 @@ def view_row(x: dict) -> dict:
             "page_granularity": rec["source"]["page_granularity"], "claim_restrictions": x["claim_restrictions"]}
 
 
+def lookup_warnings(no_record: bool, stale: bool, vrows: list[dict]) -> list[str]:
+    """The version 2 warnings, in LOOKUP_WARNINGS order."""
+    codes = {c for x in vrows for c in x["claim_restrictions"]}
+    on = {"LOOKUP_NO_RECORD": no_record, "ANS_BINDING_STALE": stale} | {w: c in codes for c, w in CODE_WARNING.items()}
+    return [w for w in LOOKUP_WARNINGS if on.get(w)]
+
+
 def _verdict_reusable(verdict: dict | None, trace: dict) -> bool:
     return bool(verdict) and verdict.get("binding_sha256") == trace["full_binding_sha256"] and \
         verdict.get("messages_sha256") == trace["full_ans_input_sha256"]
@@ -128,10 +148,7 @@ def build(question: str, backend, *, gate2: bool = False, lookup: bool = LOOKUP_
     tr["full_ans_input_sha256"] = P._sha(full_ans_messages(question, v["evidence"], vrows))
     verdict = {"binding_sha256": tr["binding_sha256"], "messages_sha256": tr["ans_input_sha256"]} if tr["ans"]["available"] else None
     stale = verdict is not None and not _verdict_reusable(verdict, tr)
-    codes = {c for x in vrows for c in x["claim_restrictions"]}
-    on = {"LOOKUP_NO_RECORD": bool(lookup) and bool(lt.get("keys")) and ln["no_record"],
-          "ANS_BINDING_STALE": stale} | {w: c in codes for c, w in CODE_WARNING.items()}
-    v["warnings"] = v["warnings"] + [w for w in LOOKUP_WARNINGS if on.get(w)]
+    v["warnings"] = v["warnings"] + lookup_warnings(bool(lookup) and bool(lt.get("keys")) and ln["no_record"], stale, vrows)
     lt["ans_binding"] = {"verdict_bound_to": "binding_sha256 + ans_input_sha256 (document evidence only; 重建的綁定)" if verdict else None,
                          "reusable": None if verdict is None else not stale}
     tr["lookup"] = lt
@@ -178,6 +195,22 @@ def verify(package: dict, ix: L.Index | None = None) -> dict:
         raise SystemExit("Evidence Package refused: lookup / full binding does not match its current contents")
     if P._sha(full_ans_messages(v["question"], ev, lk)) != tr["full_ans_input_sha256"]:
         raise SystemExit("Evidence Package refused: full_ans_input_sha256 does not match its current contents")
+    # Codex review B 1: the complete ordered lookup view (match, requested_key, claim_restrictions, applicability_resolved,
+    # every field) and the version 2 warnings are recomputed from the question and the current index.
+    enabled = bool((tr.get("lookup") or {}).get("enabled"))
+    want, no_record = [], False
+    if enabled:
+        ln = L.lane(ix or index(), v["question"])
+        want, no_record = [view_row(x) for x in ln["rows"]], bool(ln["keys"]) and ln["no_record"]
+    if lk != want:
+        raise SystemExit("Evidence Package refused: answer_view.lookup differs from the lookup lane recomputed on the current index")
+    if v["decision"].get("scope") != ("documents" if want else "package"):
+        raise SystemExit("Evidence Package refused: decision.scope does not match the lookup rows")
+    stale = bool(tr["ans"]["available"]) and not (tr["binding_sha256"] == tr["full_binding_sha256"]
+                                                  and tr["ans_input_sha256"] == tr["full_ans_input_sha256"])
+    lw = lookup_warnings(no_record, stale, want)
+    if [w for w in v["warnings"] if w in LOOKUP_WARNINGS] != lw or v["warnings"][len(v["warnings"]) - len(lw):] != lw:
+        raise SystemExit("Evidence Package refused: lookup warnings do not match the recomputed lookup lane")
     return package
 
 
