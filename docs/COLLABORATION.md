@@ -363,3 +363,4 @@ The goal is to expose mistakes before they become production behavior.
 9. **Codex 推理強度**：顧問審查（A、B）預設 high（「codex 用high當adviser」）；例行議題 high（「以後例行議題改用 high」）。決定 3 的 xhigh 情況仍適用，但要先問操作員。
 10. 方向討論 1 的其餘決定（順序、盲測題組、Gate-2 採用規則）記在 `docs/PIPELINE.md` 第八節。
 11. **Codex 模型（操作員 2026-10-29「幫我用sol 6 high好了 有點消耗太快了」）**：顧問審查改用 `gpt-6-sol`、推理強度 high（呼叫時 `--model gpt-6-sol --effort high`），取代決定 3 的「最強模型」（原 `gpt-6-astra`），以節省用量。
+12. **結果導向授權（操作員 2026-10-29）**：「結果論 我要看到足以上線的客服agent(RAG)中間你怎麼做我不在乎 按照你認為最合理最符合高標準去實做驗證留下數據 優化思考繼續實做把問題處理好 沒有100％的RAG但我希望回答跟正確性可以很高」。解讀：各階段的規格細節、順序、測試、審核、修正、功能採用（依數據）由 claude_2 決定並記錄日期與依據，比照 2026-10-24「Spec details are claude_2's (delegated)」；MILESTONES 新階段規格以此授權寫入並註明。仍保留給操作員：GPU 主機上的指令與開關機（決定 6）、送資料到外部服務的新範圍、上線本身、以及推翻既有操作員決定。每階段仍照「測試 → rag-reviewer →（重大階段）Codex A／B → 審核原文存 reviews/」，結果與數據留在 `eval/results/` 與 MILESTONES Result。
