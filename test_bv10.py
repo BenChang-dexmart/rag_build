@@ -1558,6 +1558,106 @@ class CanaryBriefAndSpotCheck(Tmp):
             self.assertEqual(rc, 1)
             self.assertEqual(bv10.voided_canaries(), {"mark:M001:A": [pos]})
 
+    # -- claude_2 run 4 rulings 1 and 2 (2026-10-29): gate canaries follow the batch's item kind; the absence audit covers all five documents
+    def _batch(self, key_batch, kinds, marks=None):
+        """Toy mark batch under the gen10 base dir: one inventory item per kind in `kinds` (fact / abstain / clarify / trap)."""
+        base = self.d / "bv10"
+        base.mkdir(exist_ok=True)
+        (base / "mark").mkdir(exist_ok=True)
+        ids = [f"i{n}" for n in range(len(kinds))]
+        bv10.lsave(base / "inventory.jsonl", [{"inv_id": i, "kind": k} for i, k in zip(ids, kinds)])
+        bv10.jsave(base / "mark" / "batches.json", [{"batch": key_batch, "items": ids, "refs": ["r1"]}])
+        bv10.jsave(base / "marks.json", marks or {})
+        return ids
+
+    def test_all_gate_batch_canary_brief_allows_gate_refs(self):
+        self._batch("M006", ["abstain", "clarify"])
+        txt = self.brief("mark:M006:A")
+        self.assertIn("gate reference", txt)
+        pos = next(x for x in txt.splitlines() if x.startswith("- pos:"))
+        neg = next(x for x in txt.splitlines() if x.startswith("- neg:"))
+        self.assertIn("must be a gate reference", pos)
+        self.assertIn("no gate reference in the refs list", neg)
+        self.assertIn("topic_key", txt)
+        self.assertNotIn("kind is always fact", txt)
+        self.assertNotIn("must have an answer", txt)  # an answered ref is not what marks a gate item USED
+        for t in ("CLARIFY", "ABSTAIN"):
+            self.assertIn(t, txt)
+
+    def test_fact_and_trap_pass_batches_keep_the_fact_brief_and_mixed_batches_pick_per_item(self):
+        self._batch("M001", ["fact", "fact"])
+        fact = self.brief("mark:M001:A")
+        self.assertIn("kind is always fact", fact)
+        self.assertNotIn("gate reference", fact)
+        self._batch("M001", ["fact", "trap"])  # a trap ABSTAIN item is a gate item
+        mixed = self.brief("mark:M001:A")
+        self.assertIn("kind is always fact", mixed)
+        self.assertIn("must have an answer", mixed)
+        self.assertIn("must be a gate reference", mixed)
+        self.assertIn("rules of its own kind", mixed)
+        self.assertEqual(fact.count("run `"), 1)
+        self.assertEqual(mixed.count("run `"), 1)
+
+    def test_marker_b_brief_follows_the_items_the_first_marker_left_unused(self):
+        marks = {"i0": {"A": {"mark": "USED"}}, "i1": {"A": {"mark": "UNUSED"}}}
+        self._batch("M001", ["fact", "abstain"], marks)
+        self.assertIn("rules of its own kind", self.brief("mark:M001:A"))
+        gate_b = self.brief("mark:M001:B")  # only the abstain item is left
+        self.assertIn("must be a gate reference", gate_b)
+        self.assertNotIn("kind is always fact", gate_b)
+
+    def test_missing_batch_data_falls_back_to_the_fact_brief(self):
+        self.assertIn("kind is always fact", self.brief("mark:M999:A"))
+
+    def test_canary_register_and_cmd_mark_accept_a_gate_positive(self):
+        with mock.patch.object(bv10, "lock_check"):
+            bv10.lsave(self.d / "refs" / "bundle.jsonl", [{"id": "abs-001", "expected_gate": "ABSTAIN"}, {"id": "dev-002"}])
+            bv10.lsave(self.d / "refs" / "reserved.jsonl", [])
+            bv10.jsave(self.d / "mark" / "batches.json", [{"batch": "M006", "items": ["ga-1"], "refs": ["abs-001", "dev-002"]}])
+            reg = bv10.canary_register("mark:M006:A", [{"type": "pos", "ref": "abs-001", "attribute": "x", "kind": "abstain"},
+                                                       {"type": "neg", "attribute": "y", "kind": "abstain"}], {"abs-001", "dev-002"})
+            pos, neg = (next(k for k, v in reg.items() if v["type"] == t) for t in ("pos", "neg"))
+            bv10.jsave(self.d / "mark" / "out" / "M006.A.json", {"ga-1": {"mark": "UNUSED"},
+                                                                  pos: {"mark": "USED", "matched_refs": ["abs-001"]},
+                                                                  neg: {"mark": "UNUSED"}})
+            rc, out = self.quiet(bv10.cmd_mark, "M006", "A")
+            self.assertEqual(rc, 0)
+            self.assertEqual(bv10.jload(self.d / "marks.json")["ga-1"]["A"]["mark"], "UNUSED")
+            self.assertEqual(bv10.voided_canaries(), {})
+
+    def test_cmd_canary_registers_a_gate_positive_file(self):
+        with mock.patch.object(bv10, "lock_check"):
+            bv10.lsave(self.d / "refs" / "bundle.jsonl", [{"id": "abs-001", "expected_gate": "ABSTAIN"}])
+            bv10.lsave(self.d / "refs" / "reserved.jsonl", [])
+            bv10.jsave(self.d / "mark" / "batches.json", [{"batch": "M006", "items": ["ga-1", "ga-2"], "refs": ["abs-001"]}])
+            bv10.lsave(self.d / "inventory.jsonl", [])
+            bv10.lsave(self.d / "canary" / "mark_M006_A.jsonl", [
+                {"type": "pos", "ref": "abs-001", "item": "p", "attribute": "a", "topic_key": "t", "kind": "abstain"},
+                {"type": "neg", "item": "q", "attribute": "b", "topic_key": "u", "kind": "abstain"}])
+            with mock.patch.object(bv10, "inventory_rows", return_value=[]):
+                _, out = self.quiet(bv10.cmd_canary, "mark:M006:A", "canary/mark_M006_A.jsonl")
+            self.assertIn("canaries: 2, pos: 1, neg: 1", out)
+
+    def test_absence_brief_names_all_five_documents_for_every_scope(self):
+        if not self.SRC.exists():
+            self.skipTest("gen10 not installed")
+        base = self.d / "bv10"
+        base.mkdir(exist_ok=True)
+        g = _load_gen10(self.SRC, base, False)
+        for path in ("gate/abstain.pji78.jsonl", "gate/abstain.generic.jsonl", "gate/clarify.jsonl", "gate/iabstain.jsonl"):
+            txt = g.build("absence", [path])
+            for doc in ("canopen", "mit", "pji57", "pji78", "pji106"):
+                self.assertIn(doc, txt, path)
+            self.assertNotIn("that product's manual", txt)  # no per-product narrowing
+            self.assertIn("all five", txt)
+            self.assertIn('"documents"', txt)  # the record field absence_ok reads
+            for f in ('"absent"', '"forms"', '"langs"'):
+                self.assertIn(f, txt)
+        # the record the brief asks for is what absence_ok accepts, and one document is not enough
+        full = {"absent": True, "forms": ["a", "b", "c"], "langs": ["zh", "en"], "documents": list(g.DOCS)}
+        self.assertTrue(bv10.absence_ok(full))
+        self.assertFalse(bv10.absence_ok({**full, "documents": ["pji78"]}))
+
 
 class StepsG(unittest.TestCase):
     def test_gate_rows_need_topic(self):
