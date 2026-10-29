@@ -25,11 +25,21 @@ SSH 'ls -a ~/rag 2>/dev/null | tr "\n" " "; echo'
 $PY gen1_host.py estimate "$S" | tail -n +1 >/dev/null && echo "estimate written (gpu_job/gen1_estimates.json); price: verify from the AWS public price list"
 NG=$($PY -c "import gen1_host as h; print(len(h.SESSIONS['$S']['groups']))")
 for G in $(seq 0 $((NG - 1))); do
-  if [ "$G" -gt 0 ]; then $PY gen1_host.py hook "$S" "$G" || { echo "HOOK FAILED: group $G not started"; break; }; fi
-  # a job left running by an earlier run of this script (linger keeps it alive): watch it, never start a second one
-  if SSH "pgrep -f '[g]pu_gen1.sh $S $G ' >/dev/null"; then
+  # host state first (linger keeps jobs alive across runs of this script): DONE, RUN:<group running> or RUN:none.
+  # An SSH failure refuses (fail closed); a running job of this session is watched, never joined by a second one.
+  ST=$(SSH "if test -f ~/rag/gpu_job/done/group$G; then echo DONE; else R=\$(pgrep -af '^[^ ]*bash [^ ]*gpu_gen1[.]sh $S [0-9]+ ' | awk '{print \$5}' | head -1); echo RUN:\${R:-none}; fi") \
+    || { echo "SSH FAILED: nothing started (re-run when the tunnel is back)"; exit 1; }
+  case "$ST" in
+    DONE|RUN:none|RUN:$G) ;;
+    RUN:*) echo "group ${ST#RUN:} of $S is running on the host: group $G not started; skipping to it"; continue ;;
+    *) echo "unexpected host state '$ST': nothing started"; exit 1 ;;
+  esac
+  if [ "$ST" = DONE ]; then
+    echo "group $G already done on the host: fetching its results"
+  elif [ "$ST" = "RUN:$G" ]; then
     echo "group $G already running on the host: not re-uploading or restarting; watching it"
   else
+  if [ "$G" -gt 0 ]; then $PY gen1_host.py hook "$S" "$G" || { echo "HOOK FAILED: group $G not started"; break; }; fi
   TGZ=$($PY gen1_host.py pack "$S" --group "$G" | tail -1) || { echo "PACK REFUSED"; exit 1; }
   [ -f "$TGZ" ] || { echo "PACK REFUSED"; exit 1; }
   $PY -c "import gen1_host as h, sys; sys.exit(0 if h.p7_allowed()[0] else 1)" && SSH 'mkdir -p ~/rag/gpu_job && touch ~/rag/gpu_job/gen1_p7_allowed'
@@ -42,13 +52,14 @@ for G in $(seq 0 $((NG - 1))); do
         (nohup bash gpu_gen1.sh $S $G $DEADLINE >/dev/null 2>&1 &)) && echo started" || { echo "START FAILED"; exit 1; }
   # without linger the user manager (and the job) dies with the starting SSH session: check the job is alive
   sleep 30
-  if ! SSH "pgrep -f '[g]pu_gen1.sh $S $G ' >/dev/null || test -f ~/rag/gpu_job/done/group$G"; then
+  if ! SSH "pgrep -f '^[^ ]*bash [^ ]*gpu_gen1[.]sh $S $G ' >/dev/null || test -f ~/rag/gpu_job/done/group$G"; then
     echo "JOB NOT RUNNING on host 30 s after start: last log lines (counts only) follow; fetching what exists, then cleanup"
     SSH "tail -n 20 ~/rag/gpu_job/out/gen1_${S}_g${G}.log 2>/dev/null || echo 'no log (check: loginctl show-user ubuntu -p Linger)'"
     JOBFAIL=1
   fi
   fi
   while [ -z "${JOBFAIL:-}" ]; do
+    SSH "test -f ~/rag/gpu_job/done/group$G" && break
     sleep 60
     SSH "cat ~/rag/gpu_job/out/gen1_status.json 2>/dev/null" | $PY gen1_host.py show-status - 2>/dev/null
     SSH "test -f ~/rag/gpu_job/done/group$G" && break
