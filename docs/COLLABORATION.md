@@ -376,3 +376,13 @@ The goal is to expose mistakes before they become production behavior.
    - 暫停例行的 Codex 審查，直到額度恢復。原本排給 Codex A／B 的審查，改由一個獨立的 Claude 審查代理（新開、只讀、不帶實作者的結論）依 `docs/ADVISER.md` 的同一份角色與 §4 格式執行，原文照樣存 `reviews/`，並在標題註明「Claude 獨立審查（代替 Codex，決定 17）」。
    - 額度恢復後，Codex 只留給最重大的一兩次審查：Generation-1 最終 B 審查，以及上線前的整體審查。
    - `rag-reviewer` 照常。
+18. **先做好 RAG，系統與上線暫停（操作員 2026-10-29）**：「系統跟上線營運 先不處理我要先做好RAG」。claude_2 解讀：
+   - 暫停 Deploy-1：8 小時 soak（item 34）、`install.sh`、33(d4)/(g3)、1b pilot、O1/O2/O6/O7。1a 程式碼已完成，rag-reviewer round 5 通過，保持原狀，恢復時從 soak 接續。Deploy-2（AWS）不開始。
+   - 專注 RAG 品質，依序：Generation-1（GPU boot1 起的生成與答案品質量測）、Benchmark-10（盲測題）、Gate-2 盲測。
+   - 最終驗收清單中屬於系統與上線的項目（install.sh、Deploy-1 O 項、Deploy-1 條文修改、上線）延後；GPU 開機、預算／配置、H-5、H-6、chat-bot key 保留。
+19. **有效率的審核（操作員 2026-10-29）**：「你不要雞蛋裡挑骨頭喔」「幫我有效率的review 一直重複review很消耗token也會拉長上下文」。claude_2 決定：
+   - 只修會影響結果正確性、資料安全或隱私、或卡住流程的問題。
+   - 每批改動只審一次；只有發現 🔴 時才追加一次，且只確認修好與否。
+   - 審核者把完整報告寫進 `/data/tmp` 的檔案，只回短摘要；claude_2 用 `cp` 存進 `reviews/`。
+   - 能實際執行驗證的（測試、試跑、parity），優先用執行驗證，不多做紙上審核。
+   - `.claude/agents/rag-reviewer.md` 已照此更新（758cce0）。
