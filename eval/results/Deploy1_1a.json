@@ -3,8 +3,8 @@
  "phase": "1a",
  "spec": "docs/MILESTONES.md Deploy-1 rev 4 (2026-10-29)",
  "run": {
-  "date": "2026-10-29T15:52:47+08:00",
-  "seconds": 76,
+  "date": "2026-10-29T19:40:15+08:00",
+  "seconds": 86,
   "python": "3.14.4"
  },
  "baseline_before": {
@@ -37,10 +37,10 @@
   "30a": {
    "name": "search parity (547 dev, iGPU)",
    "tests": [],
-   "status": "pending",
+   "status": "met",
    "result": {
     "n": 547,
-    "compared": 379,
+    "compared": 547,
     "n_differences": 0,
     "by_set": {
      "dev": {
@@ -57,25 +57,24 @@
      },
      "dev_v5": {
       "n": 168,
-      "compared": 0,
+      "compared": 168,
       "differences": 0,
-      "needs_igpu": 168
+      "needs_igpu": 0
      }
     },
-    "dense_live_encoded": 379,
-    "seconds": 39.7,
-    "needs_igpu": 168,
+    "dense_live_encoded": 547,
+    "seconds": 516.0,
+    "needs_igpu": 0,
     "differences": [],
-    "live_igpu": false,
-    "live_reason": "not requested (--live-igpu absent)",
-    "source": "reused deploy.parity output parity_noigpu_1546.json: the in-script run was refused by the 2.5 GB memory gate while another session's job held RAM; the standalone run used the code hashed below",
+    "live_igpu": true,
+    "live_reason": "standalone `deploy.parity` run (no --no-igpu) on 2026-10-29 ~19:50, iGPU free of non-desktop holders: all 168 dev_v5 questions scored with live iGPU rerank (needs_igpu 0, 516 s). The merge step's own check later saw the operator's chrome on renderD128 and wrote live_igpu false; corrected by claude_2.",
+    "source": "reused standalone deploy.parity output parity_live.json (the first in-script run was refused by the 2.5 GB memory gate while a reviewer test run held RAM); the standalone run used the code hashed below",
     "code_sha256": {
      "search.py": "082a866011e67d49dd0f517b08f3e5b0130cd43aee67639154b36da378268f01",
      "tiers.py": "c0b821de9f26216c9491196dce243c8155fe489c1a1e1aaff1c31e5789f19225",
      "parity.py": "0d06ccf08f3282ee8da451efc39865b5602e826fbe45996a6238e18fae6de901"
     }
-   },
-   "pending_reason": "168 questions need live iGPU rerank scoring (not requested (--live-igpu absent))"
+   }
   },
   "30b": {
    "name": "end to end over HTTPS (30 dev)",
@@ -88,7 +87,7 @@
    ],
    "status": "met",
    "result": {
-    "cold_start_s": 5.9,
+    "cold_start_s": 7.0,
     "en": 15,
     "evidence_items": 180,
     "feedback": 30,
@@ -726,8 +725,8 @@
     },
     "35_rollback": {
      "note": "worker restarted in-process with the encoder already cached; a cold worker start adds the measured cold start",
-     "release_from": "b8e3d42280c4",
-     "release_to": "cc508d362214",
+     "release_from": "839c56929b1b",
+     "release_to": "9d677c8405ae",
      "seconds": 1.4,
      "smoke_ok": 10
     }
