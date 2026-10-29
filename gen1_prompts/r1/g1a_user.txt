@@ -1,0 +1,7 @@
+Question:
+{{QUESTION}}
+
+Passages:
+{{PASSAGES}}
+
+Lookup row ids: {{RECORD_IDS}}

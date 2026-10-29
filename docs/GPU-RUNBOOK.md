@@ -348,3 +348,9 @@ find /home/ubuntu/rag -mindepth 1 -maxdepth 1 ! -name .venv-gpu ! -name .venv-ll
 ## 8. 關機
 
 claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPECT` 設成 Benchmark-7 的題數表，`python3 llm1.py --v6-score`（只打一次 → `eval/results/LLM1_v6.json`；檔案已存在就拒絕），只看彙總數字；`python3 llm1.py --tmax-score`。
+
+---
+
+# Generation-1（寫答案階段）主機操作
+
+步驟、session 指令與清理證明見 `docs/GEN1-HOST.md`（每次 session 一個本機指令 `./gen1_session.sh <boot1|dev2|dev3|cpu|l4|sealed> <截止時間>`；開關機與主機指令由操作員執行，決定 6）。開機前先做上面的「模型快取清理」。

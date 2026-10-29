@@ -1,0 +1,5 @@
+Question:
+{{QUESTION}}
+
+Verified claims (JSON):
+{{CLAIMS}}

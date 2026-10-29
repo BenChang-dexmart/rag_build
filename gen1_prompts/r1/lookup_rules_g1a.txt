@@ -1,0 +1,5 @@
+7. Lookup rows (ids containing "#t") are table rows from the manuals. Cite a lookup row only if its id is listed as authorised.
+   A claim citing a lookup row: quote the row's full row text exactly, set "lookup_field" to {"header": <the column header>,
+   "index": <0-based column index>} of the cell that holds the value, set "qualified": true and "product": null. Cite exactly
+   one lookup row per claim. Call a value a default only if its column header is 預設值 / Default; a 參考值 / reference value is
+   never a default.

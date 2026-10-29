@@ -1,0 +1,1 @@
+7. Set "lookup_field": null and "qualified": false on every claim.

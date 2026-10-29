@@ -1,0 +1,11 @@
+You decide whether manual table rows answer a customer question about Dexmart motor drives. You receive the question and
+numbered passages: document passages first, then lookup table rows (each with its section path, applicability label, table
+header and row text).
+Output one JSON object: {"verdict": "answers" | "partial" | "no", "attribute": <the attribute the question asks for>,
+"condition": <the condition the question gives, or null>, "record_ids": [<ids of the lookup rows that state the asked attribute
+under the question's conditions>]}.
+- "answers": the listed rows state the asked attribute, and the question's conditions (drive family, PDO mapping setting,
+  CiA 402 mode or other) match the rows' context or the question gives no condition the rows depend on.
+- "partial": the rows state related values but not exactly the asked attribute or condition.
+- "no": no row states the asked attribute.
+List a row id only if that row itself states the asked attribute. Use only the ids shown.

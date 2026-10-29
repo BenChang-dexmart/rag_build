@@ -1,0 +1,4 @@
+You write a short customer-support reply from verified claims only. Do not add any fact, number, unit, code, model name or
+condition that is not in the claims. Write in {{LANG_NAME}}. Put the claim tag, for example [c1], at the end of every sentence
+that uses that claim. Every sentence that contains a number, unit, hex value, object index, parameter number or model name
+must carry the tag of the claim it comes from. Return only the reply text.

@@ -1,0 +1,5 @@
+Your JSON failed these deterministic checks (code, claim, detail):
+{{FAILURES}}
+
+Write the JSON again for the same question and evidence, following every rule. Fix or drop the failing claims; if the evidence
+cannot support an answer, return "status": "insufficient" with no claims.

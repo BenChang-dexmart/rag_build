@@ -51,6 +51,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "eval"))
 import benchmark  # noqa: E402
+import gen1_sets  # noqa: E402  (Generation-1 item 15: Benchmark-9 path; eval/benchmark.py is in llm1.CODE)
 import ingest  # noqa: E402
 import qc  # noqa: E402
 import retrieve  # noqa: E402
@@ -854,10 +855,12 @@ def clean_problems(files: list[Path], pdf_sha: str) -> list[str]:
 
 
 def update_sets() -> tuple:
-    """Question sets `update` remaps and validates (sealed ones print ids only). Benchmark-8 item 1 adds the two v7 files;
+    """Question sets `update` remaps and validates (sealed ones print ids only). Benchmark-8 item 1 adds the two v7 files,
+    Generation-1 item 15 the Benchmark-9 file;
     holdout_v5 / holdout_v6 / dev_v5 are not in this list (unchanged here, recorded as a gap)."""
     return (benchmark.BENCH, retrieve.HOLDOUT, benchmark.BENCH_V2, benchmark.HOLDOUT_V2, benchmark.HOLDOUT_V3,
-            benchmark.BENCH_EN, benchmark.HOLDOUT_V4, benchmark.HOLDOUT_V7_GATE, benchmark.HOLDOUT_V7_FACT)
+            benchmark.BENCH_EN, benchmark.HOLDOUT_V4, benchmark.HOLDOUT_V7_GATE, benchmark.HOLDOUT_V7_FACT,
+            gen1_sets.HOLDOUT_V8_IDENT)  # Generation-1 item 15: Benchmark-9 (path from gen1_sets: eval/benchmark.py is in llm1.CODE)
 
 
 def cmd_update(a: argparse.Namespace) -> int:
@@ -946,7 +949,7 @@ def cmd_update(a: argparse.Namespace) -> int:
             die(f"{path.name} remap: {len(problems)} ground-truth entries need a human (benchmark files not changed)")
         for q in qs:
             q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
-        errs = benchmark.validate(qs, chunks, full_set=full)
+        errs = benchmark.validate(qs, chunks, full_set=full) + gen1_sets.lang_problems(qs)  # hi9- language notes
         if errs:
             for e in errs:
                 print("  " + (e.split(":")[0] if sealed else e))

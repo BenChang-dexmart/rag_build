@@ -1,0 +1,277 @@
+{
+ "dry_runs": {
+  "G0/bad": {
+   "claims_prompt_chars": {
+    "max": 21818,
+    "n": 468
+   },
+   "first_pass_codes": {
+    "C1_NO_EVIDENCE": 468,
+    "C1_NO_SUPPORT": 468
+   },
+   "generator_called_on_non_pass": 0,
+   "n": 547,
+   "note": "stub caller (no model): checks the plumbing, not answer quality; 未經人工核對",
+   "outcomes": {
+    "ABSTAIN->R1:LLM_ANSWERABILITY_NO": 48,
+    "CLARIFY->R2:NO_PRODUCT_MULTI_PRODUCT": 31,
+    "PASS->R1:ANSWER_CHECK_FAILED": 468
+   },
+   "setting": "G0",
+   "stub": "bad"
+  },
+  "G0/bad-then-good": {
+   "claims_prompt_chars": {
+    "max": 21818,
+    "n": 468
+   },
+   "first_pass_codes": {
+    "C1_NO_EVIDENCE": 468,
+    "C1_NO_SUPPORT": 468
+   },
+   "generator_called_on_non_pass": 0,
+   "n": 547,
+   "note": "stub caller (no model): checks the plumbing, not answer quality; 未經人工核對",
+   "outcomes": {
+    "ABSTAIN->R1:LLM_ANSWERABILITY_NO": 48,
+    "CLARIFY->R2:NO_PRODUCT_MULTI_PRODUCT": 31,
+    "PASS->answer:None": 468
+   },
+   "setting": "G0",
+   "stub": "bad-then-good"
+  },
+  "G0/good": {
+   "claims_prompt_chars": {
+    "max": 21818,
+    "n": 468
+   },
+   "first_pass_codes": {},
+   "generator_called_on_non_pass": 0,
+   "n": 547,
+   "note": "stub caller (no model): checks the plumbing, not answer quality; 未經人工核對",
+   "outcomes": {
+    "ABSTAIN->R1:LLM_ANSWERABILITY_NO": 48,
+    "CLARIFY->R2:NO_PRODUCT_MULTI_PRODUCT": 31,
+    "PASS->answer:None": 468
+   },
+   "setting": "G0",
+   "stub": "good"
+  },
+  "G0/insufficient": {
+   "claims_prompt_chars": {
+    "max": 21818,
+    "n": 468
+   },
+   "first_pass_codes": {},
+   "generator_called_on_non_pass": 0,
+   "n": 547,
+   "note": "stub caller (no model): checks the plumbing, not answer quality; 未經人工核對",
+   "outcomes": {
+    "ABSTAIN->R1:LLM_ANSWERABILITY_NO": 48,
+    "CLARIFY->R2:NO_PRODUCT_MULTI_PRODUCT": 31,
+    "PASS->R1:GEN_INSUFFICIENT": 468
+   },
+   "setting": "G0",
+   "stub": "insufficient"
+  },
+  "rows-context/good": {
+   "claims_prompt_chars": {
+    "max": 25670,
+    "n": 468
+   },
+   "first_pass_codes": {},
+   "generator_called_on_non_pass": 0,
+   "n": 547,
+   "note": "stub caller (no model): checks the plumbing, not answer quality; 未經人工核對",
+   "outcomes": {
+    "ABSTAIN->R1:LLM_ANSWERABILITY_NO": 48,
+    "CLARIFY->R2:NO_PRODUCT_MULTI_PRODUCT": 31,
+    "PASS->answer:None": 468
+   },
+   "setting": "rows-context",
+   "stub": "good"
+  }
+ },
+ "freezes": {
+  "f2_check_part1": "ok",
+  "freeze_part1_status": "ok",
+  "package1_replay_byte_identical": true
+ },
+ "items": {
+  "0a": "met (gen1.readiness)",
+  "0b": "not met: part A not sealed (operator ruling pending) -> Gate-2 off, 'not run: part A not sealed'; part B file present (12 q, to be rebuilt) - n read from the sealed file at run time, no V8B_EXPECT",
+  "0c": "not met until claude_2 commits gen1_sets.py, eval/bv2.py, pipeline.py, test_bv9.py (gen9 / plan hashes match)",
+  "0d": "met (gen1.readiness)",
+  "0e": "not met: Gate2_freeze not written (records package.py / package2.py blobs, not lookup.py; package2 imports lookup). claude_2 runs `gen1.py gate2-freeze` after Lookup-1.1 lookup.py is committed and V8A_EXPECT is copied into gen1_sets (part A sealed)",
+  "1": "built: generate.generator_input allow-list (answer_view only; G0 refuses rows)",
+  "10-11": "prepared: gen1_host pack (558 gemma-fp8 requests for boot 1); small / W4A16 / GGUF repos open (W4A16 build absent -> config C dropped)",
+  "12-14": "built: gen1.py definitions, judge harness (gen1_judge.py), Wilson verdicts",
+  "15": "built: g1a.py + Benchmark-9 brief / plan (sealed dir); G1a not requested on host: OA-1 spot check (D8) not done",
+  "16": "built: Gate-2 scoring code; part A missing -> 'not run: part A not sealed', blind Gate confusion from part B only; same code scores part A if sealed later",
+  "17": "waits for freeze part 2 (after host sessions)",
+  "18": "built: latency fields; measured on host",
+  "19": "fetched 2026-10-29 (eval/results/Gen1_prices.json); re-verify before each boot",
+  "2": "built: CLAIMS_SCHEMA, temperature 0, constrained JSON",
+  "20": "built: S1-S3 fixed-order screen",
+  "21": "built: freeze parts; Gate-2 freeze pending (0e); part 1 / part 2 after dev scoring",
+  "22": "built: live_backend.py with Package-1 live check (stub-tested)",
+  "23": "built: chatbot_h2h.py (dev only; not run)",
+  "24-25": "built: gen1_session.sh + gpu_gen1.sh, done markers, resume, deadline guard; docs/GEN1-HOST.md",
+  "27": "tests: see 'tests' above",
+  "28": "gen1_sealed.watch audit hook on every local CLI; exemption: readiness 0(c) hashes bv9/gen9.py and plan.json (discrepancy with item 28 wording, reported)",
+  "3": "built: R5 template renderer deployed; render:model report-only with render_check",
+  "4": "built: gen1_prompts/r1 (no few-shot), prompts_sha256",
+  "5": "built locally (stub replay identical); host determinism re-run keys (20 '|rerun') prepared",
+  "6": "built: answer_check C1-C7",
+  "7": "built: rewrite once -> ABSTAIN ANSWER_CHECK_FAILED; GEN_INSUFFICIENT -> R1",
+  "8": "built: answer_check.LIMITS in every report",
+  "9": "built: replies R1-R5 zh/en, first-alias products"
+ },
+ "label": "local readiness before boot 1; no GPU / AWS host used; 未經人工核對",
+ "preconditions": {
+  "0a_lookup1_recorded": {
+   "consequence": "headline lookup=False; G1a not run until OA-1 (D8) is done",
+   "detail": {
+    "dev_accepted": false,
+    "lookup_default": false,
+    "oa1": "pending (operator spot check, final-acceptance list)",
+    "recorded": true
+   },
+   "status": "met"
+  },
+  "0b_benchmark8_sealed": {
+   "part_a": "not sealed: eval/holdout_v7_gate.jsonl absent (Benchmark-8 part A short of its hard floors)",
+   "part_a_consequence": "Gate-2 'not run: part A not sealed', stays off (§八 16); blind Gate confusion from part B only",
+   "part_b": "sealed",
+   "status": "not met"
+  },
+  "0c_benchmark9_brief_plan_committed": {
+   "bound": false,
+   "committed": false,
+   "gen9": true,
+   "plan9": true,
+   "status": "not met",
+   "why": "gen9.py / plan.json hashes and gen1_sets.py must be committed before boot 1 (claude_2)"
+  },
+  "0d_freezes": {
+   "f2_check_part1": "ok",
+   "freeze_part1_status": "ok",
+   "package1_replay": "not run here (readiness --replay)",
+   "status": "met"
+  },
+  "0e_gate2_freeze_committed": {
+   "state": "absent",
+   "status": "not met"
+  },
+  "gen1_freeze": {
+   "part1": "absent",
+   "part2": "absent"
+  }
+ },
+ "prompts": {
+  "few_shot": [],
+  "revision": 1,
+  "sha256": {
+   "claims_rewrite.txt": "d46ccec12f3865faef5dcd58e1a7b0efcb9a2b6cacd3703fa01a853bcdbfb311",
+   "claims_system.txt": "f27d04a7c06e519c85a2446cc0f57c2fbda26758382ab0457fa639635838d140",
+   "claims_user.txt": "265206cdd44eced6854eaadafb265adef19cdb65bf21d3f15d6a34afdf0daddd",
+   "g1a_system.txt": "b5a5f382abaf3d1ac7fc848c32099c91d32b018da45b70a27def5de19e4bd940",
+   "g1a_user.txt": "6115f6d0c7dc3e364a2dd1158f64ca07d01373273aa6fe5d73467735f528ab0e",
+   "lookup_none.txt": "9f443822971c751286deed9893dc1e6578ca1c7d7641b3ebde951191197eaf4f",
+   "lookup_rules_context.txt": "d5925363e6b4622ca2a3132cf0b581102b6fa78a8852d4ca2cd0d94856604c6f",
+   "lookup_rules_g1a.txt": "41a00695b4de6e44342a4b71d0459a0adfa7ce05e6a4de18e191fce0d914669a",
+   "render_system.txt": "2559f712ab2001a9ede34c99924f33cabcb095246ca6531d0e9dfe73e69cf37d",
+   "render_user.txt": "f78a339fca399a938d2f5fa3954455a6453e64199148087c4ecd9a11679bdef9"
+  }
+ },
+ "stage": "Generation-1",
+ "tests": {
+  "test_answer_check": {
+   "status": "ok",
+   "summary": [
+    "Ran 36 tests in 0.250s",
+    "OK"
+   ]
+  },
+  "test_bv8": {
+   "status": "ok",
+   "summary": [
+    "66 passed in 0.49s"
+   ]
+  },
+  "test_bv9": {
+   "status": "ok",
+   "summary": [
+    "41 passed in 0.32s"
+   ]
+  },
+  "test_g1a": {
+   "status": "ok",
+   "summary": [
+    "Ran 6 tests in 3.111s",
+    "OK"
+   ]
+  },
+  "test_gen1": {
+   "status": "ok",
+   "summary": [
+    "Ran 43 tests in 2.120s",
+    "OK"
+   ]
+  },
+  "test_gen1_host": {
+   "status": "ok",
+   "summary": [
+    "Ran 29 tests in 0.397s",
+    "OK"
+   ]
+  },
+  "test_generate": {
+   "status": "ok",
+   "summary": [
+    "Ran 16 tests in 3.686s",
+    "OK"
+   ]
+  },
+  "test_live_backend": {
+   "status": "ok",
+   "summary": [
+    "Ran 13 tests in 1.796s",
+    "OK"
+   ]
+  },
+  "test_llm1": {
+   "status": "ok",
+   "summary": [
+    "52 passed in 0.51s"
+   ]
+  },
+  "test_llm1_host": {
+   "status": "ok",
+   "summary": [
+    "32 passed, 1 skipped in 0.25s"
+   ]
+  },
+  "test_lookup": {
+   "status": "ok",
+   "summary": [
+    "Ran 36 tests in 36.939s",
+    "OK"
+   ]
+  },
+  "test_package": {
+   "status": "ok",
+   "summary": [
+    "Ran 25 tests in 35.573s",
+    "OK"
+   ]
+  },
+  "test_package2": {
+   "status": "ok",
+   "summary": [
+    "Ran 19 tests in 2.223s",
+    "OK"
+   ]
+  }
+ }
+}

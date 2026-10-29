@@ -30,6 +30,10 @@ items 3 / 9 / 14 and GEN8_SHA256); extra commands: `provenance B` (part B answer
 `family B` (family-agent keys, item 6), `drop_cap`, `spare B` (item 14), `status`. apply kinds: adjudicate, audit, samefact,
 topic, neardup (the last three keep / drop only). Merge refuses, writing nothing, on any item 12 failure, a missing step marker,
 a needed spare that has not run or a short hard floor, and writes v8a_expect.json / v8b_expect.json from the merge counts.
+
+Benchmark-9 (Generation-1 item 15): `--stage bv9` (work dir bv9/) writes holdout_v8_ident (ids hi9-, `merge ident`) from the
+hashed WORK/gen9.py (gen1_sets.GEN9_SHA256): I-ABSTAIN and I-COND identifier questions, Benchmark-8's process without family keys,
+caps, spares or floors; extra commands `provenance B` (I-COND), `jaccard`, `status`; merge writes v9_expect.json.
 """
 from __future__ import annotations
 
@@ -128,9 +132,13 @@ PHRASING = {"en": "Write every question in English, as an English-speaking custo
 def configure(stage: str) -> None:
     """--stage bv4 / bv5 / bv6 / bv7: work dir, id prefix and reference set (MILESTONES Benchmark-4 item 3, Benchmark-5 item 4)."""
     global STAGE, WORK
-    if stage not in ("bv2", "bv4", "bv5", "bv6", "bv7", "bv8"):
+    if stage not in ("bv2", "bv4", "bv5", "bv6", "bv7", "bv8", "bv9"):
         raise SystemExit(f"unknown stage {stage}")
     STAGE = stage
+    if stage == "bv9":  # Generation-1 item 15: Benchmark-9, one set / target (ident: hi9-)
+        WORK = WORK.parent / stage
+        PREFIX.update({"ident": "hi9"})
+        return
     if stage == "bv8":  # Benchmark-8 item 1: one work dir, two sets / targets (gate: hg8-, fact: hf8-)
         WORK = WORK.parent / stage
         PREFIX.update({"gate": "hg8", "fact": "hf8"})
@@ -463,6 +471,8 @@ def _gate6(b: dict) -> str:
 
 
 def plan(which: str = "") -> None:
+    if STAGE == "bv9":
+        return plan_bv9(which)
     if STAGE == "bv8":
         return plan_bv8(which)
     if STAGE in ("bv6", "bv7"):
@@ -721,6 +731,8 @@ def _safe(e: str) -> str:
 def check(name: str) -> int:
     if STAGE == "bv8":
         _gen8_guard()
+    if STAGE == "bv9":
+        _gen9_guard()
     b, chunks = _batch(name), benchmark.load_jsonl(benchmark.CHUNKS)
     if STAGE == "bv8" and b.get("spare") and not b.get("active"):
         raise SystemExit(f"{name}: spare batch not activated (`spare {name}` decides it from merge counts)")
@@ -739,6 +751,8 @@ def check(name: str) -> int:
             errs += capp
         if STAGE == "bv8":
             errs += bv8_problems(qs, b, _status()) + _check_caps8(name, qs)
+        if STAGE == "bv9":
+            errs += bv9_problems(qs, b, _status(), chunks)
     ids = sorted({e.split(":")[0] for e in errs} | set(bad))
     (WORK / "check").mkdir(exist_ok=True)  # the reasons for the writer / adjudicator; stdout stays ids only
     (WORK / "check" / f"{name}.txt").write_text("".join(f"{_safe(e)}\n" for e in errs) + "".join(f"{s}\n" for s in skipped) +
@@ -818,7 +832,11 @@ def apply(name: str, kind: str = "adjudicate") -> None:
         _gen8_guard()
         if kind not in BV8_KINDS:
             raise SystemExit(f"bv8 apply: kind is one of {' '.join(BV8_KINDS)}")
-    if kind == "neardup" and STAGE != "bv8" and (STAGE != "bv7" or _batch(name)["kind"] != "nonanswerable"):
+    if STAGE == "bv9":
+        _gen9_guard()
+        if kind not in BV9_KINDS:
+            raise SystemExit(f"bv9 apply: kind is one of {' '.join(BV9_KINDS)}")
+    if kind == "neardup" and STAGE not in ("bv8", "bv9") and (STAGE != "bv7" or _batch(name)["kind"] != "nonanswerable"):
         raise SystemExit("apply neardup: bv7 unsupported (nonanswerable) batches only")
     live = WORK / kind / f"{name}.json"
     if not live.exists():
@@ -826,7 +844,7 @@ def apply(name: str, kind: str = "adjudicate") -> None:
         print("re-verify:")
         return
     dec = json.loads(live.read_text("utf-8"))
-    if STAGE == "bv8":
+    if STAGE in ("bv8", "bv9"):
         _bv8_compare_actions(name, kind, dec)
     def _rows_ok(rel):
         return isinstance(rel, list) and all(isinstance(r, dict) and {"doc_id", "section_index", "section_title", "evidence"} <= r.keys() for r in rel)
@@ -838,7 +856,7 @@ def apply(name: str, kind: str = "adjudicate") -> None:
     bad = [i for i, d in dec.items()
            if (d.get("action") == "keep" and not (_rows_ok(d.get("relevant")) and _notes_ok(i, d)))
            or (d.get("action") == "rewrite" and not (isinstance(d.get("row"), dict) and _rows_ok(d["row"].get("relevant"))))]
-    judge = (STAGE == "bv7" and kind == "samefact" or STAGE == "bv8" and kind in ("samefact", "topic")) and any(d.get("action") in ("same", "different") for d in dec.values())
+    judge = (STAGE == "bv7" and kind == "samefact" or STAGE in ("bv8", "bv9") and kind in ("samefact", "topic")) and any(d.get("action") in ("same", "different") for d in dec.values())
     if judge:  # a verdict must name every id the row is flagged with in the current overlap
         flagged = _partners(_overlap_pairs())
         for i, d in dec.items():
@@ -852,7 +870,7 @@ def apply(name: str, kind: str = "adjudicate") -> None:
         raise SystemExit(f"{name}: keep / rewrite need relevant as a list of row objects with doc_id, section_index, section_title and evidence "
                          f"(a keep's notes may differ from the row's only in alt: tokens): "
                          f"{' '.join(bad)}")
-    if STAGE == "bv8":
+    if STAGE in ("bv8", "bv9"):
         dec = _bv8_pre_apply(name, kind, dec, qs)
     n = len(list((WORK / kind).glob(f"{name}.applied*.json")))
     live.rename(WORK / kind / f"{name}.applied{n + 1}.json")  # applied once: a stale decision never hits a rewritten row
@@ -886,7 +904,9 @@ def apply(name: str, kind: str = "adjudicate") -> None:
               f"different {sum(v['verdict'] == 'different' for v in verdicts.values())}")
     if STAGE == "bv8":
         _bv8_post_apply(name, kind)
-    if kind == "neardup" and STAGE != "bv8":  # LLM-1 item 7: marker for this version of the batch; a later rewrite needs neardup again
+    if STAGE == "bv9":
+        _bv9_post_apply(name, kind)
+    if kind == "neardup" and STAGE not in ("bv8", "bv9"):  # LLM-1 item 7: marker for this version of the batch; a later rewrite needs neardup again
         mp = WORK / "neardup_done.json"
         done = json.loads(mp.read_text("utf-8")) if mp.exists() else {}
         mp.write_text(json.dumps({**done, name: _batch_hash(name)}, sort_keys=True, indent=1) + "\n", "utf-8")
@@ -938,6 +958,8 @@ def _overlap_pairs(ho: list[dict] | None = None, st: str = "holdout") -> list[st
     Dropped questions do not count (merge passes the merged set). `st` is the set checked (bv5 also checks dev)."""
     if STAGE == "bv8":
         return _overlap8(ho)
+    if STAGE == "bv9":
+        return _overlap9(ho)
     status = _status()
     ho = [q for q in _drafts(st) if status.get(q["id"]) != "dropped"] if ho is None else ho
     ref = _ref(st)
@@ -999,8 +1021,8 @@ def drop_pending() -> None:
 def drop_overlap(st: str = "holdout") -> None:
     """After the same-fact pass: questions of set `st` that still overlap (item 6) are dropped (item 8: 2 attempts)."""
     pairs = _overlap_pairs(st=st)
-    if STAGE in ("bv7", "bv8"):  # overlap is advisory: only rows judged "same fact" are dropped
-        j = _judged(pairs, [q for q, _ in _live8()] if STAGE == "bv8" else _drafts(st))
+    if STAGE in ("bv7", "bv8", "bv9"):  # overlap is advisory: only rows judged "same fact" are dropped
+        j = _judged(pairs, [q for q, _ in _live8()] if STAGE in ("bv8", "bv9") else _drafts(st))
         same, open_ = sorted(i for i, v in j.items() if v == "same"), sorted(i for i, v in j.items() if v is None)
         _set_status({i: "dropped" for i in same})
         print(f"dropped as same fact: {len(same)}: {' '.join(same)} | kept as different fact: "
@@ -2079,6 +2101,375 @@ def _print_merge8(which, out_path, rows, pairs, plan, c) -> None:
                                                     and sum(x["batch"] == b["batch"] for _, x in pairs) < b["n"]} or "none")
 
 
+# ------------------------------------------------------------------ Benchmark-9 (bv9 mode, MILESTONES Generation-1 item 15)
+# One sealed set (set "ident", ids hi9-, eval/holdout_v8_ident.jsonl, target `merge ident`) of identifier questions written from
+# the Lookup-1 tables T1-T10: I-ABSTAIN (gold ABSTAIN) and I-COND (gold PASS with a required qualification). Process as
+# Benchmark-8 (writer, check, provenance for I-COND, strip, blind verifier, compare, adjudicator, novelty, Jaccard + near-duplicate,
+# audit, merge); briefs and plan in the hashed WORK/gen9.py (GEN9_SHA256 in gen1_sets.py, item 0(c)). No floor and no spare: the
+# shortfall is listed. Novelty references: dev, every old holdout and Benchmark-8 (part B, and part A when it exists).
+import gen1_sets  # noqa: E402
+
+HOLDOUT_V8_IDENT = gen1_sets.HOLDOUT_V8_IDENT
+HOLDOUT_V7_GATE9, HOLDOUT_V7_FACT9 = HOLDOUT_V7_GATE, HOLDOUT_V7_FACT  # Benchmark-8 references (part A may not exist)
+BV9_CLASSES = ("i-abstain", "i-cond")
+BV9_TABLES = tuple(f"T{i}" for i in range(1, 11))
+BV9_CONDS = ("family", "pdo-mode")
+BV9_NOTES = ("lang", "role", "class", "table", "cond", "alt")
+BV9_FAMILY_NAMES = re.compile(r"(?<![A-Za-z0-9])(DEV|M0X|BVP|OMSX)(?![A-Za-z0-9])", re.I)  # T7 chapter families (lookup.FAMILY)
+BV9_KINDS = ("adjudicate", "audit", "samefact", "topic", "neardup")
+# item 15 as written: about 20 I-ABSTAIN and about 20 I-COND, zh : en 1 : 1, CANopen / MIT only; gen9.PLAN must agree
+BV9_SPEC = {
+    "hi9-I01": {"class": "i-abstain", "n": 10, "lang": {"zh": 5, "en": 5}, "tables": ["T1", "T2", "T3", "T4", "T5"]},
+    "hi9-I02": {"class": "i-abstain", "n": 10, "lang": {"zh": 5, "en": 5}, "tables": ["T6", "T7", "T8", "T9", "T10"]},
+    "hi9-I03": {"class": "i-cond", "n": 10, "lang": {"zh": 5, "en": 5}, "tables": ["T7"], "cond": "family"},
+    "hi9-I04": {"class": "i-cond", "n": 10, "lang": {"zh": 5, "en": 5}, "tables": ["T8", "T9", "T10"], "cond": "pdo-mode"},
+}
+
+
+def _gen9_sha() -> str:
+    p = WORK / "gen9.py"
+    if not p.exists():
+        raise SystemExit(f"bv9 refused: {p} does not exist (item 0(c): the briefs and the generation plan are written and hashed first)")
+    sha = hashlib.sha256(p.read_bytes()).hexdigest()
+    if gen1_sets.GEN9_SHA256 is None or sha != gen1_sets.GEN9_SHA256:
+        raise SystemExit("bv9 refused: gen9.py sha256 differs from gen1_sets.GEN9_SHA256 (item 0(c): the brief and plan may not "
+                         "change after the boot 1 commit; a change before it needs a new hash and a dated note)")
+    return sha
+
+
+def _gen9():
+    import importlib.util
+    sha = _gen9_sha()
+    spec = importlib.util.spec_from_file_location("gen9", WORK / "gen9.py")
+    mod = importlib.util.module_from_spec(spec)
+    keep, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # no __pycache__ in the sealed work dir
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = keep
+    return mod, sha
+
+
+def _gen9_guard() -> list[dict]:
+    """check / apply / merge: gen9.py is the file the plan was made from."""
+    plan = _plan8()
+    sha = _gen9_sha()
+    if any(b.get("gen9_sha256") != sha for b in plan):
+        raise SystemExit("bv9 refused: gen9.py changed after plan.json was made (sha256 differs); record the new hash and re-plan")
+    return plan
+
+
+def bv9_plan_problems(batches: list[dict]) -> list[str]:
+    """gen9.PLAN against item 15 (BV9_SPEC). Empty list = the plan is the spec's."""
+    out, by = [], {b.get("batch"): b for b in batches}
+    if len(by) != len(batches):
+        out.append("duplicate batch names")
+    for name, want in BV9_SPEC.items():
+        b = by.get(name)
+        if b is None:
+            out.append(f"{name}: missing")
+            continue
+        if b.get("set") != "ident":
+            out.append(f"{name}: set is not ident")
+        for k in ("class", "n", "lang", "tables"):
+            if b.get(k) != want[k]:
+                out.append(f"{name}: {k} {b.get(k)} is not {want[k]}")
+        if b.get("cond") != want.get("cond"):
+            out.append(f"{name}: cond {b.get('cond')} is not {want.get('cond')}")
+        if b.get("spare"):
+            out.append(f"{name}: item 15 has no spare (no floor)")
+    for c in BV9_CLASSES:
+        bs = [b for b in batches if b.get("class") == c]
+        zh, en = sum(b["lang"]["zh"] for b in bs if b.get("lang")), sum(b["lang"]["en"] for b in bs if b.get("lang"))
+        if zh != en:
+            out.append(f"{c}: zh {zh} / en {en} is not 1 : 1 (item 15)")
+    extra = sorted(set(by) - set(BV9_SPEC))
+    if extra:
+        out.append(f"batches outside item 15: {' '.join(map(str, extra))}")
+    return out
+
+
+def _table_sections() -> dict[str, set]:
+    """Table id -> (doc_id, section_index) of the chunks its Lookup-1 records come from (index/lookup.jsonl, built by lookup.py)."""
+    import lookup as L
+    if not L.INDEX.exists():
+        raise SystemExit("bv9 plan: index/lookup.jsonl is missing (python3 lookup.py --build)")
+    ch = {c["chunk_id"]: c for c in retrieve.load_chunks()}
+    out: dict[str, set] = {}
+    for x in benchmark.load_jsonl(L.INDEX):
+        c = ch[x["source"]["chunk_id"]]
+        out.setdefault(x["table_id"], set()).add((c["doc_id"], c["section_index"]))
+    return out
+
+
+def plan_bv9(which: str = "") -> None:
+    """Benchmark-9: the plan from gen9.PLAN (refused when it differs from item 15 or when drafts exist). Each batch's source is
+    exactly the sections holding its tables (writers see only their tables); verifiers and the audit get the whole corpus.
+    Writes plan.json, one record per batch in batch/, src/ and corpus.txt."""
+    if which not in ("", "ident"):
+        raise SystemExit("bv9 plan takes no set other than ident")
+    for d in ("src", "batch", "draft", "blind", "verify", "dispute", "adjudicate", "check") + BV9_KINDS[1:]:
+        (WORK / d).mkdir(parents=True, exist_ok=True)
+    if any((WORK / "draft").glob("*.jsonl")):
+        raise SystemExit("drafts exist; plan would overwrite plan.json")
+    gen, sha = _gen9()
+    batches = [dict(b) for b in gen.PLAN]
+    bad = bv9_plan_problems(batches)
+    if bad:
+        raise SystemExit("bv9 plan refused, gen9.PLAN differs from the spec: " + "; ".join(bad))
+    secs = _sections(retrieve.load_chunks())
+    _dump_sections(WORK / "corpus.txt", secs, sorted(secs))
+    tsec = _table_sections()
+    for n, b in enumerate(batches):
+        keys = sorted({k for t in b["tables"] for k in tsec.get(t, ())})
+        b.update({"sections": [list(k) for k in keys], "roles": [ROLES[(n + i) % 4] for i in range(2)], "gen9_sha256": sha,
+                  "quotas": dict(b["lang"])})
+        _dump_sections(WORK / "src" / f"{b['batch']}.txt", secs, keys)
+        (WORK / "batch" / f"{b['batch']}.json").write_text(json.dumps(b, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    (WORK / "plan.json").write_text(json.dumps(batches, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    print(f"ident: {len(batches)} batches, {sum(b['n'] for b in batches)} questions planned "
+          f"(zh {sum(b['lang']['zh'] for b in batches)} / en {sum(b['lang']['en'] for b in batches)})")
+    print("per class:", {c: sum(b["n"] for b in batches if b["class"] == c) for c in BV9_CLASSES},
+          "| sections per batch:", {b["batch"]: len(b["sections"]) for b in batches},
+          f"| gen9 sha256 {sha} | plan.json sha256 {hashlib.sha256((WORK / 'plan.json').read_bytes()).hexdigest()} | work dir {WORK}")
+
+
+def _family_of(chunks: list[dict]) -> dict[tuple, str | None]:
+    import lookup as L
+    return {(c["doc_id"], c["section_index"]): (L.FAMILY.get((L.section_numbers(c.get("section_path") or []) or [""])[0])
+                                               if c["doc_id"] == "canopen" else None) for c in chunks}
+
+
+def bv9_problems(qs: list[dict], b: dict, st: dict | None = None, chunks: list[dict] | None = None) -> list[str]:
+    """Item 15 rules on the rows of batch `b` (ids and field names only, never a writer-typed value)."""
+    out, st = [], st or {}
+    fam = _family_of(chunks if chunks is not None else benchmark.load_jsonl(benchmark.CHUNKS))
+    seen = {"zh": 0, "en": 0}
+    out += gen1_sets.lang_problems(qs)
+    # benchmark.bv2_problems skips hi9- ids (NEW_V2 / NEW_V5 cannot carry hi9-): run its evidence-length / identifier rules on
+    # copies under a bv2- id (no lang rule there; lang_problems above covers it) and map the ids back
+    tmp = [{**q, "id": "bv2-" + q["id"]} for q in qs if q["id"].startswith(gen1_sets.PREFIX)]
+    out += [e[len("bv2-"):] for e in benchmark.bv2_problems(tmp, chunks if chunks is not None else benchmark.load_jsonl(benchmark.CHUNKS))]
+    for q in qs:
+        i, e = q["id"], q["entities"]
+        toks = q["notes"].split()
+        if any(":" not in t or t.split(":", 1)[0] not in BV9_NOTES or not t.split(":", 1)[1] for t in toks):
+            out.append(f"{i}: unknown or empty note token")
+        for k in ("lang", "role", "class", "table", "cond"):
+            if len(_notes8(q, k)) > 1:
+                out.append(f"{i}: more than one {k} note")
+        if _one8(q, "role") not in BV8_ROLES:
+            out.append(f"{i}: role note missing or not one of {'|'.join(BV8_ROLES)}")
+        if q["category"] in ("escalation", "known_errata", "ambiguous") or q["expected_gate"] in ("ESCALATE", "CLARIFY"):
+            out.append(f"{i}: no escalation / known_errata / CLARIFY in Benchmark-9 (D4; item 15)")
+        lg = _one8(q, "lang")
+        if st.get(i) not in ("dropped", "unsettled") and lg in seen:
+            seen[lg] += 1
+            if seen[lg] > b["quotas"].get(lg, 0):
+                out.append(f"{i}: more lang:{lg} rows than the batch plans")
+        if _one8(q, "class") != b["class"]:
+            out.append(f"{i}: class note is not the batch's class {b['class']}")
+        if _one8(q, "table") not in b["tables"]:
+            out.append(f"{i}: table note missing or not one of the batch's tables")
+        if not e.get("identifiers"):
+            out.append(f"{i}: entities.identifiers is empty (item 15: the question names an identifier)")
+        if e["products"] or q["forbidden_products"] or q["forbidden_doc_ids"] or _names_alias(q["question"]) \
+                or any(_has_number(q["question"], n) for n in BV6_NUM.values()):
+            out.append(f"{i}: Benchmark-9 is CANopen / MIT only: no PJI product named, no forbidden set (item 15)")
+        docs = {r["doc_id"] for r in q["relevant"]}
+        if b["class"] == "i-abstain":
+            if (q["category"], q["answerability"], q["expected_gate"]) != ("unsupported", "unanswerable", "ABSTAIN") or q["relevant"]:
+                out.append(f"{i}: I-ABSTAIN rows are unsupported / unanswerable / ABSTAIN with relevant [] (item 15)")
+            if _notes8(q, "cond"):
+                out.append(f"{i}: cond notes belong to I-COND rows")
+            continue
+        if q["category"] not in BV8_ANS or q["category"] == "alias" or q["answerability"] != "answerable" or q["expected_gate"] != "PASS":
+            out.append(f"{i}: I-COND rows are answerable / PASS with an answerable category (item 15: PASS with a required qualification)")
+        if _one8(q, "cond") != b["cond"]:
+            out.append(f"{i}: cond note is not the batch's condition kind {b['cond']}")
+        if len(q["relevant"]) < 2 or len({r["evidence"] for r in q["relevant"]}) < 2:
+            out.append(f"{i}: I-COND relevant needs one entry per condition value (at least two, distinct evidence)")
+        if not docs <= set(BV8_B_DOCS):
+            out.append(f"{i}: relevant comes from canopen / mit only")
+        if b["cond"] == "family":
+            fams = {fam.get((r["doc_id"], r["section_index"])) for r in q["relevant"]} - {None}
+            if len(fams) < 2:
+                out.append(f"{i}: cond:family relevant spans fewer than two drive families")
+            if BV9_FAMILY_NAMES.search(q["question"]):
+                out.append(f"{i}: cond:family question names a drive family (the condition must not be given)")
+    return out
+
+
+def _dev9() -> list[dict]:
+    return _dev8()
+
+
+def _refs9() -> list[dict]:
+    """Novelty references read by this script for the Jaccard and overlap flags (ids and scores leave it): old holdouts v2, v3,
+    v4, v6 and Benchmark-8 part B (required) and part A (when it exists)."""
+    if not HOLDOUT_V7_FACT9.exists():
+        raise SystemExit("bv9 refused: Benchmark-8 part B (holdout_v7_fact.jsonl) is a novelty reference and is not sealed yet")
+    return _old8() + benchmark.load_jsonl(HOLDOUT_V7_FACT9) + (benchmark.load_jsonl(HOLDOUT_V7_GATE9) if HOLDOUT_V7_GATE9.exists() else [])
+
+
+def _flags9(rows: list[dict]) -> dict[str, list[str]]:
+    out: dict[str, set] = {}
+    inside = {q["id"] for q in rows}
+    for i, o, _ in jaccard_pairs(rows, _dev9() + _refs9()):
+        out.setdefault(i, set()).add(o)
+        if o in inside:
+            out.setdefault(o, set()).add(i)
+    return {i: sorted(v) for i, v in out.items()}
+
+
+def jaccard9() -> int:
+    _gen9_guard()
+    rows = [q for q, _ in _live8()]
+    pairs = jaccard_pairs(rows, _dev9() + _refs9())
+    _jsave("jaccard.json", pairs)
+    inside = {q["id"] for q in rows}
+    print(f"jaccard >= {BV8_JACCARD}: {len(pairs)} pairs, {len({p[0] for p in pairs} | {p[1] for p in pairs if p[1] in inside})} "
+          f"bv9 questions flagged ({sum(p[1] in inside for p in pairs)} pairs inside bv9)")
+    return 0
+
+
+def _overlap9(rows: list[dict] | None = None) -> list[str]:
+    """Evidence overlap (BV2 item 6) of the I-COND rows (the answerable ones; I-ABSTAIN rows have no relevant) against dev and
+    Benchmark-8 part B answerable rows, and inside the set. Advisory."""
+    ho = [q for q, _ in _live8()] if rows is None else rows
+    ref = [q for q in _dev9() + (benchmark.load_jsonl(HOLDOUT_V7_FACT9) if HOLDOUT_V7_FACT9.exists() else [])
+           if q["category"] != "ambiguous"]
+    return benchmark.overlap([q for q in ho if q["expected_gate"] == "PASS"], ref)
+
+
+def _need9(q: dict) -> list[str]:
+    return ["samefact" if q["expected_gate"] == "PASS" else "topic", "neardup", "audit"]
+
+
+def _marker_problems9(pairs: list[tuple[dict, dict]], flags: dict) -> list[str]:
+    mk, out = _jload("markers.json", {}), []
+    for q, _ in pairs:
+        h = _qhash(q)
+        for k in _need9(q):
+            m = mk.get(k, {}).get(q["id"], {})
+            ok = m.get("row") == h and (k != "neardup" or set(flags.get(q["id"], [])) <= set(m.get("flags", [])))
+            if not ok:
+                out.append(f"{q['id']}: no current {k} step")
+    return out
+
+
+def _bv9_post_apply(name: str, kind: str) -> None:
+    if kind not in ("samefact", "topic", "neardup", "audit"):
+        return
+    rows = _load(WORK / "draft" / f"{name}.jsonl")
+    flags = _flags9([q for q, _ in _live8()]) if kind == "neardup" else {}
+    mk = _jload("markers.json", {})
+    for q in rows:
+        mk.setdefault(kind, {})[q["id"]] = {"row": _qhash(q), **({"flags": flags.get(q["id"], [])} if kind == "neardup" else {})}
+    _jsave("markers.json", mk)
+
+
+def provenance9(name: str) -> int:
+    """Benchmark-8 item 10 provenance on I-COND answer keys (every value token of answer_key in the relevant chunks); first miss
+    back to the writer, second miss of another version dropped. Ids and counts only."""
+    _gen9_guard()
+    b = _batch(name)
+    if b["class"] != "i-cond":
+        raise SystemExit("provenance: I-COND batches only (I-ABSTAIN rows have no relevant evidence)")
+    chunks, st = benchmark.load_jsonl(benchmark.CHUNKS), _status()
+    rec = _jload("provenance.json", {})
+    back, drop, lines = [], [], []
+    for q in _load(WORK / "draft" / f"{name}.jsonl"):
+        if st.get(q["id"]) in ("dropped", "unsettled"):
+            continue
+        errs = provenance_problems(q, _chunk_text(q, chunks))
+        if not errs:
+            continue
+        h = hashlib.sha256(json.dumps([q["answer_key"], q["relevant"]], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        seen = rec.setdefault(q["id"], [])
+        if h not in seen:
+            seen.append(h)
+        (drop if len(seen) >= 2 else back).append(q["id"])
+        lines += errs
+    _jsave("provenance.json", rec)
+    _set_status({i: "dropped" for i in drop})
+    (WORK / "check").mkdir(exist_ok=True)
+    (WORK / "check" / f"{name}.provenance.txt").write_text("".join(f"{x}\n" for x in lines), "utf-8")
+    print(f"{name}: provenance back to writer {len(back)}: {' '.join(back)} | dropped (second miss) {len(drop)}: {' '.join(drop)}")
+    return 1 if back or drop else 0
+
+
+def _counts9(st: dict | None = None) -> dict:
+    st = _status() if st is None else st
+    c: dict = {}
+    for q, b in _live8(st):
+        if st.get(q["id"]) in ("agreed", "adjudicated"):
+            for k in (f"{b['class']}|{_one8(q, 'lang')}", b["class"]):
+                c[k] = c.get(k, 0) + 1
+    return c
+
+
+def status9() -> None:
+    plan = _gen9_guard()
+    c = _counts9()
+    print("merge counts:", dict(sorted(c.items())), "| plan:", {cl: sum(b["n"] for b in plan if b["class"] == cl) for cl in BV9_CLASSES},
+          "| floors: none (item 15)")
+
+
+def merge_bv9(which: str) -> int:
+    """`merge ident` writes holdout_v8_ident (hi9-NNN, seed-0 shuffle) and v9_expect.json (gen1_sets.v9_cells). Every check and
+    the step markers run in memory first; on any failure nothing is written and only ids and numbers are printed."""
+    if which != "ident":
+        raise SystemExit("bv9 merge needs the set: `merge ident`")
+    plan = _gen9_guard()
+    chunks, st = benchmark.load_jsonl(benchmark.CHUNKS), _status()
+    bmap = {b["batch"]: b for b in plan}
+    live = _live8(st)
+    pairs = [(q, b) for q, b in live if st.get(q["id"]) in ("agreed", "adjudicated")]
+    pairs.sort(key=lambda p: ([b["batch"] for b in plan].index(p[1]["batch"]), p[0]["id"]))
+    new = [q for q, _ in pairs]
+    for q in new:
+        q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
+    errs = benchmark.validate(new, chunks, full_set=False)
+    if not errs:
+        errs += benchmark.bv2_problems(new, chunks)
+        for name in dict.fromkeys(b["batch"] for _, b in pairs):
+            errs += bv9_problems([q for q, b in pairs if b["batch"] == name], bmap[name], st, chunks)
+        every = [q for q, _ in live]
+        errs += _marker_problems9(pairs, _flags9(every))
+        mine = {q["id"] for q in new}
+        open_ = sorted(i for i, v in _judged(_overlap9(every), every).items() if v != "different" and i in mine)
+        errs += [f"{i}: evidence overlap flagged without a current 'different fact' verdict" for i in open_]
+        errs += [e for q in new if q["expected_gate"] == "PASS" for e in provenance_problems(q, _chunk_text(q, chunks))]
+    out_path = HOLDOUT_V8_IDENT
+    if errs:
+        print(f"{out_path.name} refused (nothing written): {len(new)} rows, {len(errs)} problems")
+        for i in sorted({e.split(":")[0] for e in errs}):
+            print("  " + i)
+        return 1
+    order = list(range(len(new)))
+    random.Random(SEED).shuffle(order)  # ids do not follow batch order
+    idmap, rows = {}, []
+    for n, k in enumerate(order, 1):
+        q = new[k]
+        idmap[q["id"]] = f"{PREFIX['ident']}-{n:03d}"
+        rows.append({**q, "id": idmap[q["id"]]})
+    _save(out_path, rows)
+    _jsave("idmap.json", {**_jload("idmap.json", {}), **idmap})
+    expect = gen1_sets.v9_cells(rows)
+    _jsave("v9_expect.json", expect)
+    print(f"{out_path.name}: {len(rows)} questions written; count table v9_expect.json (copy into gen1_sets.V9_EXPECT and commit "
+          f"before scoring)")
+    print(f"description: {gen1_sets.DISCLOSURE}; the classes were chosen with Lookup-1's dev falsifiers in view | 未經人工核對")
+    for cl in BV9_CLASSES:
+        got = {lg: sum(b["class"] == cl and _one8(q, "lang") == lg for q, b in pairs) for lg in ("zh", "en")}
+        print(f"  {cl:9} {sum(got.values()):3} / plan {sum(b['n'] for b in plan if b['class'] == cl)} (zh {got['zh']} / en {got['en']})")
+    print("shortfall per batch (merged/planned, no floor):",
+          {b["batch"]: f"{sum(x['batch'] == b['batch'] for _, x in pairs)}/{b['n']}" for b in plan
+           if sum(x["batch"] == b["batch"] for _, x in pairs) < b["n"]} or "none")
+    return 0
+
+
 def brief(name: str) -> None:
     """The batch's language rule, to paste into its writer brief (Benchmark-5 item 2)."""
     b = _batch(name)
@@ -2086,6 +2477,8 @@ def brief(name: str) -> None:
 
 
 def merge(which: str = "") -> int:
+    if STAGE == "bv9":
+        return merge_bv9(which)
     if STAGE == "bv8":
         return merge_bv8(which)
     if STAGE in ("bv6", "bv7"):
@@ -2190,6 +2583,10 @@ def main() -> int:
             raise SystemExit(f"Benchmark-8: `{cmd}` is not part of the bv8 process (briefs: gen8.py; no human check, D3)")
         fn = {"jaccard": jaccard, "family": family, "spare": spare, "provenance": provenance, "drop_cap": drop_cap,
               "status": status8}.get(cmd, fn)
+    if STAGE == "bv9":  # Benchmark-9 (Generation-1 item 15): briefs come from gen9.py; no family, cap, spare or human sample
+        if cmd in ("sample", "sheet", "brief", "reset_samefact", "family", "drop_cap", "spare"):
+            raise SystemExit(f"Benchmark-9: `{cmd}` is not part of the bv9 process (briefs: gen9.py; no floor, no spare, D3)")
+        fn = {"jaccard": jaccard9, "provenance": provenance9, "status": status9}.get(cmd, fn)
     if STAGE == "bv5" and cmd in ("sample", "sheet"):
         raise SystemExit("Benchmark-5 item 4: the operator sample is skipped")
     if STAGE == "bv6" and cmd in ("sample", "sheet"):

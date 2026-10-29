@@ -1,0 +1,8 @@
+Question:
+{{QUESTION}}
+
+Question's product list (product id: name): {{PRODUCTS}}
+
+Evidence passages (id, document, section, product, pages, text):
+{{EVIDENCE}}
+{{LOOKUP}}

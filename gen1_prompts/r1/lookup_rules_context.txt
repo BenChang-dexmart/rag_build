@@ -1,0 +1,1 @@
+7. The lookup rows are shown as context only. Never cite them, never quote them, never set "lookup_field".
