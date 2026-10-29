@@ -362,3 +362,4 @@ The goal is to expose mistakes before they become production behavior.
 
 9. **Codex 推理強度**：顧問審查（A、B）預設 high（「codex 用high當adviser」）；例行議題 high（「以後例行議題改用 high」）。決定 3 的 xhigh 情況仍適用，但要先問操作員。
 10. 方向討論 1 的其餘決定（順序、盲測題組、Gate-2 採用規則）記在 `docs/PIPELINE.md` 第八節。
+11. **Codex 模型（操作員 2026-10-29「幫我用sol 6 high好了 有點消耗太快了」）**：顧問審查改用 `gpt-6-sol`、推理強度 high（呼叫時 `--model gpt-6-sol --effort high`），取代決定 3 的「最強模型」（原 `gpt-6-astra`），以節省用量。
