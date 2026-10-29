@@ -67,3 +67,335 @@ compare: G08 agreed 10 disputes 0
 - returned G11: 10 rows (hg8-G11-01..10), check clean on 5th run; zh 5 / en 5; PASS 7, ABSTAIN 3 (02,05,10)
 - compare: G02 agreed 4 disputes 6
 - status after wave 1 compare: main merge counts abstain 40 (zh 20/en 20), clarify 28 (zh 13/en 15), generic 20, partial 16; floors met
+
+## Orchestrator session 2 (process to merge)
+
+strip: hg8-G09–G16 10 questions stripped each.
+Briefs generated (name, sha256 first 16):
+- verifier-G09.txt ebdb3857e0a76bdb; verifier-G10.txt 1dba83e60e3a98a3; verifier-G11.txt d51d3ceba3bc5997; verifier-G12.txt 8f5a8e43b0f59cd7
+- verifier-G13.txt 6da263973679adce; verifier-G14.txt 9429dc02b341f8bc; verifier-G15.txt 6b8610ec364275a0; verifier-G16.txt 0bde70ba887bbd0e
+- writer-F01.txt 40bb8b737cf7ab7b; writer-F02.txt df43f2d47bc5c1c5; writer-F03.txt cd7a331eed3fc17f; writer-F04.txt 9fa32b3207f77905
+- writer-F05.txt 9782de9caaf050a2; writer-F06.txt 6007b37a5e89d93c; writer-F07.txt c926e97bf766f925; writer-F08.txt d3f27ea25421c860
+- writer-F09.txt 07ecf83f2312b965; writer-F10.txt 299e0bf9ffbad9d2; writer-F11.txt 6281189f16bf08d4; writer-F12.txt fcf76074c40a7bd4
+- writer-F13.txt 11e1a375b76e5066; writer-F14.txt 601af126cdcf3576; writer-F15.txt 95c671bbd6f63324; writer-F16.txt f4b8a578292fbf62
+- adjud-G02_1.txt 7043a41c2caec78e; adjud-G03_1.txt d1a735103ad7ec5a; adjud-G04_1.txt ec4120941d16e11a
+- spawned: verifiers G09–G16 (sonnet, parallel); adjudicator G02 round 1 (sonnet). Adjudicators and other apply-calling agents run one at a time (shared markers/status files).
+- returned verifier G09: 10 verified (hg8-G09-01..10); one section 8 (01,02,03,05,06,07,08,10), empty 2 (04,09)
+- returned verifier G16: 10 verified (hg8-G16-01..10); none empty; 05 has 2 sections, others 1
+- returned verifier G10: 10 verified; section counts 01:1 02:1 03:0 04:1 05:1 06:1 07:1 08:0 09:1 10:2
+- compare: G09 agreed 10 disputes 0; G10 agreed 8 disputes 2; G16 agreed 9 disputes 1
+- returned verifier G12: 10 verified; counts 01:1 02:0 03:2 04:1 05:1 06:0 07:0 08:1 09:1 10:1
+- returned verifier G13: 10 verified; counts 01:1 02:2 03:1 04:1 05:2 06:1 07:1 08:1 09:1 10:1; none empty. Reply leaked content about hg8-G13-10, redacted.
+- compare: G12 agreed 9 disputes 1; G13 agreed 8 disputes 2
+- returned verifier G11: 10 verified; non-empty 7 (01,03,04,06,07,08,09), empty 3 (02,05,10)
+- returned verifier G14: 10 verified; counts 01:1 02:1 03:1 04:1 05:1 06:3 07:2 08:1 09:1 10:1; none empty
+- compare: G11 agreed 9 disputes 1; G14 agreed 8 disputes 2
+- returned adjudicator G02 r1: 6 decided keep (hg8-G02-01,03,04,06,07,09); rewritten 0, dropped 0, unsettled 0; alt tokens added in 6; re-verify: (none); check 10 rows 0 problems
+- adjud-G10_1.txt 502262783cd3833a
+- adjud-G11_1.txt d1438df948ecb255
+- adjud-G12_1.txt cd9a15405a0a02e8
+- adjud-G13_1.txt 4f3e700f8e9d7be3
+- adjud-G14_1.txt e9748316bc92fbf7
+- adjud-G16_1.txt fdda20ec4015d581
+- compare: hg8-G15: agreed 9, disputes 1
+- returned verifier G15: 10 verified; counts 01:1 02:1 03:1 04:2 05:4 06:2 07:1 08:2 09:1 10:1; none empty
+- adjud-G15_1.txt 8dd16583baf4d3dd
+- returned writer F01: 9 rows (hf8-F01-01..09); zh 5/5, en 4/4, shortfall 0; doc_form 1 (01); check 1 run "9 rows (planned 9), problems in 0"; listed the check/ directory names (opened none)
+hf8-F01: provenance back to writer 2: hf8-F01-01 hf8-F01-09 | dropped (second miss) 0: 
+- returned writer F04: 9 rows (hf8-F04-01..09); zh 4/4 (02,04,06,08), en 5/5 (01,03,05,07,09); doc_form 1 (03); check 1 run 0 problems
+- returned writer F02: 9 rows (hf8-F02-01..09); zh 4/4 (01,03,05,07), en 5/5 (02,04,06,08,09); doc_form 1 (03); check 0 problems first run
+- returned adjudicator G03 r1: 1 decided (hg8-G03-01 keep); kept 1, rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 10 rows 0 problems
+hf8-F02: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F04: provenance back to writer 0:  | dropped (second miss) 0: 
+- returned writer F03: 9 rows (hf8-F03-01..09); zh 5/5, en 4/4, shortfall 0; doc_form 1 (09); check 0 problems first run
+- returned writer F08: 9 rows (hf8-F08-01..09); zh 4/4, en 5/5, shortfall 0; check 1 run 0 problems
+hf8-F03: provenance back to writer 1: hf8-F03-04 | dropped (second miss) 0: 
+hf8-F08: provenance back to writer 2: hf8-F08-04 hf8-F08-06 | dropped (second miss) 0: 
+- provenance send-back (spec item 10 'back to the writer once'): resumed the original writer agents F01 (01,09), F03 (04), F08 (04,06) with a fixed message naming only the ids and the reason file check/<B>.provenance.txt (kinds only, no values)
+hf8-F02: 9 questions stripped
+- verifier-F02.txt 0b87b09834415579
+hf8-F04: 9 questions stripped
+- verifier-F04.txt b678fd0d95cf8245
+- returned writer F06: 9 rows (hf8-F06-01..09); zh 4/4 (01,03,05,08), en 5/5 (02,04,06,07,09); doc_form 1 (06); check 0 problems first run
+- returned writer F05: 9 rows (hf8-F05-01..09); zh 5/5 (01,03,05,07,08), en 4/4 (02,04,06,09); doc_form 1 (01); check 0 problems
+- returned writer F07: 9 rows (hf8-F07-01..09); zh 5/5 (01,02,05,06,09), en 4/4 (03,04,07,08); doc_form 1 (09); check 0 problems first run. Reply leaked content (doc_form value) for hf8-F07-09, redacted.
+hf8-F05: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F06: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F07: provenance back to writer 1: hf8-F07-04 | dropped (second miss) 0: 
+- returned writer F03 (send-back): hf8-F03-04 fixed; check 9 rows 0 problems; zh 5 / en 4, shortfall 0
+- returned writer F01 (send-back): answer_key revised on hf8-F01-01, -09; check 9 rows 0 problems; agent did not open the provenance file (brief limits it to the check reason file)
+hf8-F01: provenance back to writer 0:  | dropped (second miss) 1: hf8-F01-09
+hf8-F03: provenance back to writer 0:  | dropped (second miss) 0: 
+- returned writer F03 final: 9 rows; zh 5/5, en 4/4; doc_form 1 (09); hf8-F03-04 fixed; check 0 problems
+- returned writer F01 final: 9 rows; zh 5/5, en 4/4; answer_key of 01, 09 revised; check 0 problems
+- returned writer F08 (send-back): hf8-F08-04, -06 answer_key revised; check 0 problems; agent read the provenance file (lists the stale ids)
+- NOTE: F01-09 dropped on provenance second miss (item 10 rule). The F01 writer declined to open check/<B>.provenance.txt because its brief allows only check/<B>.txt; process gap recorded (writer brief has no provenance step).
+hf8-F08: provenance back to writer 0:  | dropped (second miss) 0: 
+- returned writer F08 final: 9 rows; zh 4/4, en 5/5; 04, 06 revised; check 0 problems
+hf8-F01: 9 questions stripped
+- verifier-F01.txt a37408560a08f95d
+hf8-F03: 9 questions stripped
+- verifier-F03.txt 3ae2d9bf57aad385
+hf8-F05: 9 questions stripped
+- verifier-F05.txt 9dadfa2f6601a5ae
+hf8-F06: 9 questions stripped
+- verifier-F06.txt 34e1f86841bc5185
+hf8-F08: 9 questions stripped
+- verifier-F08.txt 10fe8b77e9c3d7b0
+- returned adjudicator G04 r1: 4 decided keep (hg8-G04-01,02,06,07); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 10 rows 0 problems
+- returned writer F07 (send-back): hf8-F07-04 revised (question, evidence, answer_key); check 9 rows 0 problems; zh 5 / en 4, shortfall 0
+hf8-F07: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F07: 9 questions stripped
+- verifier-F07.txt b349e474b071aabf
+- spawned writer F09 (writer-F09.txt hash above)
+- spawned writer F10 (writer-F10.txt hash above)
+- spawned writer F11 (writer-F11.txt hash above)
+- spawned writer F12 (writer-F12.txt hash above)
+- returned adjudicator G10 r1: 2 decided (hg8-G10-01 keep, hg8-G10-10 rewrite); dropped 0, unsettled 0; re-verify: hg8-G10-10; check 10 rows 0 problems
+hg8-G10: 10 questions stripped
+- verifier-G10_G10-10.txt f99d5e2656056da5
+- returned re-verifier G10 (hg8-G10-10): 1 verified, 2 sections
+- compare (re-verify): hg8-G10: agreed 9, disputes 0
+- returned adjudicator G11 r1: 1 decided (hg8-G11-01 keep); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 10 rows 0 problems
+- returned verifier F03: 9 verified; counts 01:1 02:2 03:2 04:4 05:3 06:1 07:2 08:1 09:4; none empty. Reply leaked content about hf8-F03-05, redacted.
+- returned writer F09: 9 rows (hf8-F09-01..09); zh 5/5 (01-05), en 4/4 (06-09); doc_form 1 (01); check 0 problems first run
+- returned writer F10: 8 rows (hf8-F10-01..08); zh 4/4 (01,02,05,06), en 4/4 (03,04,07,08); doc_form 1 (05); check 0 problems first run
+- returned writer F12: 8 rows (hf8-F12-01..08); zh 4/4 (01,03,05,07), en 4/4 (02,04,06,08); doc_form 1 (01); check 1 run 0 problems
+- returned verifier F08: 9 verified; counts 01:5 02:1 03:5 04:4 05:2 06:1 07:2 08:1 09:1; none empty
+- compare: hf8-F03: agreed 3, disputes 6
+- compare: hf8-F08: agreed 2, disputes 7
+hf8-F09: provenance back to writer 2: hf8-F09-02 hf8-F09-09 | dropped (second miss) 0: 
+hf8-F10: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F12: provenance back to writer 1: hf8-F12-04 | dropped (second miss) 0: 
+- returned writer F11: 8 rows (hf8-F11-01..08); zh 4/4 (02,03,06,07), en 4/4 (01,04,05,08); doc_form 1 (01); check 1 run 0 problems
+- returned verifier F06: 9 verified; counts 01:1 02:2 03:1 04:2 05:1 06:4 07:1 08:1 09:2; none empty
+- returned verifier F07: 9 verified (hf8-F07-01..09); none empty
+- returned verifier F05: 9 verified; counts 01:4 02:2 03:2 04:1 05:4 06:2 07:1 08:6 09:1; none empty
+- returned verifier F02: 9 verified; counts 01:1 02:1 03:4 04:1 05:2 06:4 07:4 08:3 09:2; none empty
+- compare: hf8-F02: agreed 3, disputes 6
+- compare: hf8-F05: agreed 3, disputes 6
+- compare: hf8-F06: agreed 5, disputes 4
+- compare: hf8-F07: agreed 5, disputes 4
+hf8-F11: provenance back to writer 1: hf8-F11-05 | dropped (second miss) 0: 
+- returned verifier F04: 9 verified; counts 01:1 02:1 03:4 04:1 05:1 06:2 07:4 08:2 09:1; none empty
+- compare: hf8-F04: agreed 4, disputes 5
+- provenance send-back: F09 (02,09), F12 (04), F11 (05) to their original writers (same fixed message; from F07 on the message also permits reading check/<B>.provenance.txt)
+- returned adjudicator G12 r1: 1 decided (hg8-G12-03 keep); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 10 rows 0 problems
+- spawned writer F13 (writer-F13.txt hash above)
+- spawned writer F14 (writer-F14.txt hash above)
+- spawned writer F15 (writer-F15.txt hash above)
+- spawned writer F16 (writer-F16.txt hash above)
+- returned writer F11 (send-back): hf8-F11-05 fixed; check 0 problems; 8 rows zh 4 / en 4
+- returned writer F12 (send-back): hf8-F12-04 fixed; check 8 rows 0 problems; zh 4 / en 4, shortfall 0
+- returned verifier F01: 9 verified; counts 01:4 02:4 03:1 04:5 05:4 06:1 07:1 08:2 09:1; none empty. Reply included judgement-call remarks on 01 and 08 (no question text; general description), recorded as ids only.
+- compare: hf8-F01: agreed 3, disputes 5
+hf8-F11: provenance back to writer 0:  | dropped (second miss) 1: hf8-F11-05
+hf8-F12: provenance back to writer 0:  | dropped (second miss) 0: 
+- returned writer F11 final: 8 rows; zh 4/4, en 4/4; 05 evidence extended; check 0 problems
+- returned writer F12 final: 8 rows (hf8-F12-01..08); zh 4/4, en 4/4; 04 fixed; check 0 problems
+- returned writer F09 (send-back): hf8-F09-02, -09 fixed; check 9 rows 0 problems
+hf8-F09: provenance back to writer 0:  | dropped (second miss) 1: hf8-F09-02
+hf8-F09: 9 questions stripped
+- verifier-F09.txt 90777db5274e2069
+hf8-F10: 8 questions stripped
+- verifier-F10.txt 2e0a79cbdcfe5edf
+hf8-F11: 8 questions stripped
+- verifier-F11.txt 49b0ba4c37ab5c86
+hf8-F12: 8 questions stripped
+- verifier-F12.txt 87e673dcf9290f35
+- returned writer F09 final: 9 rows; zh 5/5, en 4/4; 02, 09 fixed; check 0 problems. Provenance second miss dropped hf8-F09-02 and hf8-F11-05 (see tool lines above). Spawned verifiers F09–F12.
+- returned adjudicator G13 r1: 2 decided keep (hg8-G13-05, -10); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 10 rows 0 problems
+- returned writer F14: 12 rows (hf8-F14-01..12); zh 6/6 (odd), en 6/6 (even); check 0 problems on 2nd run
+hf8-F14: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F14: 12 questions stripped
+- verifier-F14.txt 8ee12ce476f45d14
+- returned writer F16: 10 rows (hf8-F16-01..10); zh 5/5 (odd), en 5/5 (even); check 0 problems first run
+hf8-F16: provenance back to writer 0:  | dropped (second miss) 0: 
+- returned adjudicator G14 r1: 2 decided keep (hg8-G14-06, -07); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 10 rows 0 problems
+- returned writer F13: 13 rows (hf8-F13-01..13); zh 6/6 (01,03,05,07,09,11), en 7/7 (02,04,06,08,10,12,13); check 0 problems first run
+hf8-F13: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F13: 13 questions stripped
+- verifier-F13.txt 1f20f5598e8ca3ee
+hf8-F16: 10 questions stripped
+- verifier-F16.txt ddf7dd70ab8425aa
+- returned verifier F10: 8 verified; counts 01:6 02:1 03:4 04:2 05:1 06:1 07:2 08:1; none empty
+- compare: hf8-F10: agreed 3, disputes 5
+- returned verifier F09: 9 verified; counts 01:4 02:8 03:1 04:1 05:1 06:2 07:4 08:1 09:4; none empty
+- compare: hf8-F09: agreed 4, disputes 4
+- adjud-F01_1.txt 39fa32287c2fad72
+- adjud-F02_1.txt 9546ba30146aa5fc
+- adjud-F03_1.txt 703185be6ee3f545
+- adjud-F04_1.txt 1dbc10c1efc92a10
+- adjud-F05_1.txt f6956001312c5ee7
+- adjud-F06_1.txt 914873231a4ed561
+- adjud-F07_1.txt 61b1b7514c490a2f
+- adjud-F08_1.txt 8c11defdd6908e32
+- adjud-F09_1.txt aa3b3debbe0b5fe9
+- adjud-F10_1.txt eece1aa15d6ea0b7
+- returned verifier F14: 12 verified; >1 section: 02,03,04,11,12; others 1; none empty
+- returned adjudicator G15 r1: 1 decided (hg8-G15-05 keep, alt tokens added); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 10 rows 0 problems
+- compare: hf8-F14: agreed 7, disputes 5
+- returned verifier F13: 13 verified (hf8-F13-01..13); none empty
+- compare: hf8-F13: agreed 8, disputes 5
+- returned verifier F12: 8 verified; counts 01:2 02:1 03:5 04:4 05:2 06:2 07:2 08:1; none empty
+- compare: hf8-F12: agreed 2, disputes 6
+- returned verifier F11: 8 verified; counts 01:1 02:1 03:2 04:2 05:4 06:1 07:1 08:4; none empty. Reply leaked content about hf8-F11-01 and -03, redacted.
+- compare: hf8-F11: agreed 4, disputes 3
+- returned adjudicator G16 r1: 1 decided (hg8-G16-10 keep); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 10 rows 0 problems
+- adjud-F11_1.txt cc1de9e1605c999a
+- adjud-F12_1.txt 47e9c4242c708212
+- adjud-F13_1.txt b5c2bd94bf51a9f1
+- adjud-F14_1.txt 279bdfc7a66d3be7
+- returned verifier F16: 10 verified; counts 01:5 02:2 03:1 04:4 05:8 06:1 07:1 08:1 09:8 10:1; none empty. Reply leaked content about hf8-F16-02 and -09, redacted.
+- compare: hf8-F16: agreed 6, disputes 4
+- adjud-F16_1.txt fb5d74323c4c2283
+- returned adjudicator F01 r1: 5 decided keep (hf8-F01-01,02,04,05,08); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 9 rows 0 problems
+- returned adjudicator F02 r1: 6 decided (hf8-F02-03,05,06,07,08,09); kept 3, rewritten 3, dropped 0, unsettled 0; re-verify: hf8-F02-05 hf8-F02-06 hf8-F02-08; check 9 rows 0 problems
+hf8-F02: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F02: 9 questions stripped
+- verifier-F02_F02-05_F02-06_F02-08.txt 55029aa015c71403
+- returned re-verifier F02 (05,06,08): 3 verified, 1 section each
+- compare (re-verify): hf8-F02: agreed 6, disputes 0
+- returned adjudicator F03 r1: 6 decided; kept 4 (03,04,05,09), rewritten 2 (02,07), dropped 0, unsettled 0; re-verify: hf8-F03-02 hf8-F03-07; check 9 rows 0 problems
+hf8-F03: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F03: 9 questions stripped
+- verifier-F03_F03-02_F03-07.txt b41991d04036f1be
+- returned re-verifier F03 (02,07): 2 verified, 1 section each; agent saw its own earlier verify entries when checking the file format (its own prior output, not writer labels)
+- compare (re-verify): hf8-F03: agreed 5, disputes 0
+- returned adjudicator F04 r1: 5 decided keep (hf8-F04-03,05,06,07,08); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 9 rows 0 problems
+- returned writer F15: 10 rows (hf8-F15-01..10); zh 5/5 (odd), en 5/5 (even); check 1 completed run "10 rows (planned 10), problems in 0" (an earlier command attempt hung and was killed before check)
+hf8-F15: provenance back to writer 1: hf8-F15-10 | dropped (second miss) 0: 
+- provenance send-back F15 (10) to original writer
+- returned adjudicator F05 r1: 6 decided keep (hf8-F05-01,02,03,05,06,08); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 9 rows 0 problems
+- returned writer F15 (send-back): hf8-F15-10 revised; check 10 rows 0 problems
+hf8-F15: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F15: 10 questions stripped
+- verifier-F15.txt 020768707d00f0c0
+- returned writer F15 final: 10 rows; zh 5/5, en 5/5; 10 revised; check 0 problems
+- returned adjudicator F06 r1: 4 decided; kept 3 (02,04,06, alt added), rewritten 1 (09), dropped 0, unsettled 0; re-verify: hf8-F06-09; check 9 rows 0 problems
+hf8-F06: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F06: 9 questions stripped
+- verifier-F06_F06-09.txt 39ad19b97c01a171
+- returned re-verifier F06 (09): 1 verified, 1 section
+- compare (re-verify): hf8-F06: agreed 6, disputes 0
+- returned verifier F15: 10 verified (hf8-F15-01..10), none empty
+- compare: hf8-F15: agreed 4, disputes 6
+- adjud-F15_1.txt c012403d5a46f129
+- returned adjudicator F07 r1: 4 decided; kept 3 (01,03,08), rewritten 1 (06), dropped 0, unsettled 0; re-verify: hf8-F07-06; check 9 rows 0 problems
+hf8-F07: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F07: 9 questions stripped
+- verifier-F07_F07-06.txt 9a43fc1a3fccaf66
+- returned re-verifier F07 (06): 1 verified
+- compare (re-verify): hf8-F07: agreed 6, disputes 0
+- returned adjudicator F08 r1: 7 decided keep (hf8-F08-01,02,03,04,05,07,09); alt added on 01,03,04,05,07; re-verify: (none); check 9 rows 0 problems
+- returned adjudicator F09 r1: 4 decided (01,06,07,09); keep 3, rewrite 1 (07), drop 0, unsettled 0; re-verify: hf8-F09-07; check 9 rows 0 problems
+hf8-F09: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F09: 9 questions stripped
+- verifier-F09_F09-07.txt 9d35b63004fa102a
+- returned re-verifier F09 (07): 1 verified, 4 sections
+- compare (re-verify): hf8-F09: agreed 5, disputes 0
+- returned adjudicator F10 r1: 5 decided keep (hf8-F10-01,03,04,06,07); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 8 rows 0 problems
+- returned adjudicator F11 r1: 3 decided keep (hf8-F11-03,04,08); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 8 rows 0 problems
+- returned adjudicator F12 r1: 6 decided keep (hf8-F12-01,03,04,05,06,07; alt added); rewritten 0, dropped 0, unsettled 0; re-verify: (none); check 8 rows 0 problems
+- returned adjudicator F13 r1: 5 decided keep (hf8-F13-06,07,08,09,11; alt on 06,07,11); re-verify: (none); check 13 rows 0 problems
+- returned adjudicator F14 r1: 5 decided keep (hf8-F14-02,03,04,11,12; alt on 03,12); re-verify: (none); check 12 rows 0 problems
+- returned adjudicator F15 r1: 6 decided keep (hf8-F15-01,02,03,08,09,10); re-verify: (none); check 10 rows 0 problems
+- returned adjudicator F16 r1: 4 decided keep (hf8-F16-01,04,05,09); re-verify: (none); check 10 rows 0 problems
+### Consistency sweep (compare on every batch after step 6; idempotent)
+hg8-G01: agreed 9, disputes 0
+hg8-G02: agreed 4, disputes 0
+hg8-G03: agreed 9, disputes 0
+hg8-G04: agreed 6, disputes 0
+hg8-G05: agreed 10, disputes 0
+hg8-G06: agreed 10, disputes 0
+hg8-G07: agreed 10, disputes 0
+hg8-G08: agreed 10, disputes 0
+hg8-G09: agreed 10, disputes 0
+hg8-G10: agreed 8, disputes 0
+hg8-G11: agreed 9, disputes 0
+hg8-G12: agreed 9, disputes 0
+hg8-G13: agreed 8, disputes 0
+hg8-G14: agreed 8, disputes 0
+hg8-G15: agreed 9, disputes 0
+hg8-G16: agreed 9, disputes 0
+hf8-F01: agreed 3, disputes 0
+hf8-F02: agreed 3, disputes 0
+hf8-F03: agreed 3, disputes 0
+hf8-F04: agreed 4, disputes 0
+hf8-F05: agreed 3, disputes 0
+hf8-F06: agreed 5, disputes 0
+hf8-F07: agreed 5, disputes 0
+hf8-F08: agreed 2, disputes 0
+hf8-F09: agreed 4, disputes 0
+hf8-F10: agreed 3, disputes 0
+hf8-F11: agreed 4, disputes 0
+hf8-F12: agreed 2, disputes 0
+hf8-F13: agreed 8, disputes 0
+hf8-F14: agreed 7, disputes 0
+hf8-F15: agreed 4, disputes 0
+hf8-F16: agreed 6, disputes 0
+merge counts (main): {'abstain': 40, 'abstain|en': 20, 'abstain|zh': 20, 'clarify': 39, 'clarify|en': 19, 'clarify|zh': 20, 'fact': 147, 'fact|en': 73, 'fact|zh': 74, 'generic': 20, 'generic|en': 10, 'generic|zh': 10, 'partial': 23, 'pass': 40, 'pass|en': 20, 'pass|zh': 20, 'trap': 40, 'trap|en': 20, 'trap|zh': 20}
+merge counts (spares): {}
+floors: met
+spares: {'hg8-G17': 'undecided', 'hg8-G18': 'undecided', 'hf8-F17': 'undecided'}
+### Step 7 novelty (agents run one at a time: apply writes shared markers)
+- samefact-G09_G10_G11_G12.txt 298fd4d3043c80a9
+- samefact-G13_G14_G15_G16.txt f47384b0ea9f7116
+- samefact-F01_F02_F03_F04_F05_F06_F07_F08.txt 4093c7298db2d839
+- samefact-F09_F10_F11_F12_F13_F14_F15_F16.txt 84c3a8255c380269
+- topic-G01_G02_G03_G04.txt 2da2f1ea1a812c67
+- topic-G05_G06_G07_G08.txt af9ff0ed406e0df8
+- topic-G09_G10_G11_G12.txt d6cf12343803ff80
+- returned samefact G09–G12: G09 checked 8 dropped 8 different 0 (01,02,03,05,06,07,08,10); G10 checked 8 dropped 8 (01,02,04,05,06,07,09,10); G11 checked 7 dropped 7 (01,03,04,06,07,08,09); G12 checked 7 dropped 7 (01,03,04,05,08,09,10); check 0 problems all four. Agent noted 3 drops not listed in overlap.json (G09-10, G12-03, G12-04) and one judgement-call drop (G12-09). Reply leaked content (a product attribute topic) for hg8-G09-10, redacted.
+- NOTE: all 30 trap PASS rows dropped by same-fact; trap retains only its 10 ABSTAIN rows (trap has no spare; item 3 shortfall listed).
+### Provenance sweep on all part B batches after adjudication
+hf8-F01: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F02: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F03: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F04: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F05: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F06: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F07: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F08: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F09: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F10: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F11: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F12: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F13: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F14: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F15: provenance back to writer 0:  | dropped (second miss) 0: 
+hf8-F16: provenance back to writer 0:  | dropped (second miss) 0: 
+- overlap gate: 165 ids flagged (hf8 110, hg8 55); provenance sweep: 0 back, 0 dropped in all 16 F batches. Part B samefact regrouped into 4-batch groups (8-batch briefs above not used):
+- samefact-F01_F02_F03_F04.txt dfa5ced9d22ac4eb
+- samefact-F05_F06_F07_F08.txt d34f60ef9540b43f
+- samefact-F09_F10_F11_F12.txt 77d063583d0db678
+- samefact-F13_F14_F15_F16.txt 6fd20a4812c7b02a
+- returned samefact G13–G16: G13 checked 10 dropped 10 different 0; G14 10/10/0; G15 10/9/0 (kept 02); G16 10/10/0; totals 40 checked, 39 dropped, 1 kept; check 0 problems. Agent notes: G15-02 not overlap-listed (no entry needed); G15-08 and G16-06 dropped by its own comparison though not overlap-listed.
+merge counts (main): {'abstain': 40, 'abstain|en': 20, 'abstain|zh': 20, 'clarify': 39, 'clarify|en': 19, 'clarify|zh': 20, 'fact': 147, 'fact|en': 73, 'fact|zh': 74, 'generic': 20, 'generic|en': 10, 'generic|zh': 10, 'partial': 23, 'pass': 1, 'pass|en': 1, 'trap': 10, 'trap|en': 6, 'trap|zh': 4}
+merge counts (spares): {}
+floors: met
+spares: {'hg8-G17': 'undecided', 'hg8-G18': 'undecided', 'hf8-F17': 'undecided'}
+- calibration: Benchmark-7 Result (MILESTONES line ~853) records same-fact dropped 62 of 190, 'the three PJI documents are almost fully tested by dev' — consistent with the PJI trap / G16 drops; CANopen/MIT PASS control (G13–G15) also hit heavily here (v8 also checks v3/v4/v6).
+- returned topic G01–G04: G01 checked 9 dropped 5 (01,02,03,04,06) different 0; G02 10/5/2 dropped (01,02,03,08,09), different 05 (vs ho6-028), 07 (vs ho2-051); G03 10/8/0 dropped (01,02,03,04,05,08,09,10); G04 10/5/0 dropped (01,03,07,09,10); check 0 problems. Agent notes: dropped both of an in-batch same-topic pair (G02-01, G04-07) per brief text; 7 drops on reference hits not in overlap.json (G01-01,-06, G02-02, G03-10, G04-01,-03,-09); keeps listed by id. Reply contained a minor topic hint, redacted.
+merge counts (main): {'abstain': 40, 'abstain|en': 20, 'abstain|zh': 20, 'clarify': 16, 'clarify|en': 8, 'clarify|zh': 8, 'fact': 147, 'fact|en': 73, 'fact|zh': 74, 'generic': 20, 'generic|en': 10, 'generic|zh': 10, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 10, 'trap|en': 6, 'trap|zh': 4}
+merge counts (spares): {}
+floors: ['hard floor: partial:yes CLARIFY 10 < 15']
+spares: {'hg8-G17': 'undecided', 'hg8-G18': 'undecided', 'hf8-F17': 'undecided'}
+- returned topic G05–G08: G05 checked 10 dropped 8 (01–07,10; kept 08,09); G06 10/10 (kept none); G07 10/10 (kept none); G08 10/8 (01,02,04–09; kept 03,10); different 0; totals 40 checked, 36 dropped, 4 kept; check 0 problems. Agent: none of these ids in overlap.json; compared all reference CLARIFY/ABSTAIN rows by topic.
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 16, 'clarify|en': 8, 'clarify|zh': 8, 'fact': 147, 'fact|en': 73, 'fact|zh': 74, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 10, 'trap|en': 6, 'trap|zh': 4}
+merge counts (spares): {}
+floors: ['hard floor: partial:yes CLARIFY 10 < 15', 'hard floor: generic:yes ABSTAIN 2 < 12', 'hard floor: generic:yes ABSTAIN zh 2 < 6', 'hard floor: generic:yes ABSTAIN en 0 < 6']
+spares: {'hg8-G17': 'undecided', 'hg8-G18': 'undecided', 'hf8-F17': 'undecided'}
+
+### STOP (orchestrator, 2026-10-29) — hard floors effectively unreachable; spares not called
+
+- Floors on merge counts after topic G01–G08: partial:yes CLARIFY 10 < 15; generic:yes ABSTAIN 2 < 12 (zh 2 < 6, en 0 < 6).
+- Arithmetic: `spare hg8-G18` would split its 10 rows en 6 / zh 4 (spare_mix from zh 2 / en 0), giving exactly zh 6 / en 6 = 12, so the generic floor holds only if all 10 spare rows and both survivors pass topic, neardup, family and audit; topic just dropped 18 of 20 generic rows. `spare hg8-G17` needs ≥ 5 of 10 rows to survive the same topic rule.
+- `spare` is one-shot (no second top-up); not called, so the main thread / operator keeps the decision (run spares as specified, or change something first). Floors are not waived.
+- Also not started (drop-only, irreversible): topic G09–G12, part B samefact (4 groups; briefs generated and logged), then jaccard, neardup, family, drop_cap, audit, rewrites, spares, merge gate, merge fact.
+- Likely brief deviation for the main thread: topic G01–G04 dropped BOTH ids of an in-set pair (hg8-G02-01, hg8-G04-07) that matched no reference row; the topic rule is against reference sets only and within-set duplicates belong to neardup (which drops only the later id). Reverting needs a status edit (not done).
+- Drops made without an overlap.json listing: samefact G09-10, G12-03, G12-04, G15-08, G16-06; topic G01-01, G01-06, G02-02, G03-10, G04-01, G04-03, G04-09 and all 36 in G05–G08.
+merge counts (main): {'abstain': 4, 'abstain|en': 1, 'abstain|zh': 3, 'clarify': 16, 'clarify|en': 8, 'clarify|zh': 8, 'fact': 147, 'fact|en': 73, 'fact|zh': 74, 'generic': 2, 'generic|zh': 2, 'partial': 10, 'pass': 1, 'pass|en': 1, 'trap': 10, 'trap|en': 6, 'trap|zh': 4}
+merge counts (spares): {}
+floors: ['hard floor: partial:yes CLARIFY 10 < 15', 'hard floor: generic:yes ABSTAIN 2 < 12', 'hard floor: generic:yes ABSTAIN zh 2 < 6', 'hard floor: generic:yes ABSTAIN en 0 < 6']
+spares: {'hg8-G17': 'undecided', 'hg8-G18': 'undecided', 'hf8-F17': 'undecided'}
