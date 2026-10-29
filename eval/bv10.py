@@ -14,7 +14,8 @@ Phase 1 (inventory)                       Phase 2 (marking, assignment)         
   agreement (3c)  completeness FILE (3c)    recall-sample / recall-apply FILE (5b)   jaccard (10.9)  import-held (13)
   pdf-batches / pdf-apply FILE (3d)         audit-sample / audit-apply FILE (5d)     merge F|G|I [--dry] [--pilot] (11, 18)
   gate-add KIND FILE AUDIT (3e)             s1 (5e)  assign [--pilot] (7, 8)         reconcile [--agent FILE] (6e)
-  inv-hash (3f)                             undrop ID DATE REASON (6a)               pool (14)   relay FILE (6g)   status
+  inv-hash (3f)  used-topics (3e)           undrop ID DATE REASON (6a)               pool (14)   relay FILE (6g)   status
+  proposal-volume (3e, pilot only: BV10_PILOT=1; target_s from item 7d, volume from the pilot yield)
 
 Item 1: bv2-bv9 behaviour is unchanged (this module only imports bv2 helpers). The briefs, rules, formulas, caps and token
 lists live in WORK/gen10.py, bound by gen1_sets.GEN10_SHA256 (H1); `plan.json` and `assign.jsonl` (H2) come from `assign`.
@@ -31,6 +32,7 @@ import random
 import re
 import sys
 from collections import Counter, defaultdict
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -150,7 +152,7 @@ decisions entries computed changed extraction yes na wrong value column row head
 unsupported ambiguous partial attribute condition question source adjudicated family withheld command plausible reply records
 candidates decided keyed
 recheck neardup adjudicate unresolved unknown other f g i
-tripwire""".split())  # last two lines: kinds, set codes F / G / I, labels and
+tripwire target proposals""".split())  # last two lines: kinds, set codes F / G / I, labels and
 # refusal reason words the tool emits
 VOCAB |= {w for r in REASONS for w in r.split("-")}
 # `error: <ExceptionName>` (main): only these class names pass; any other exception is `error: other`
@@ -695,11 +697,30 @@ def double_batches(batches: list[dict], share: float = SPEC["double_share"], see
     return sorted(random.Random(seed).sample(names, max(1, math.ceil(share * len(names))))) if names else []
 
 
+def pilot_batches() -> list[str]:
+    """Pilot mode (item 6d, ruling 3): the batches with an accepted extraction run in this (pilot) work dir."""
+    return sorted({k.split("/")[1].split(".")[0] for k in jload(WORK / "extract_ok.json", {})})
+
+
+def coverage_batches() -> list[dict]:
+    """The batches `agreement` and `inv-merge` cover: every section batch in full mode (all must be extracted); in pilot
+    mode only the batches the pilot extracted (refused when it extracted none)."""
+    bl = jload(WORK / "sections.json")
+    if not PILOT:
+        return bl
+    if bl is None:
+        raise Refused("refused: sections_missing")
+    done = set(pilot_batches())
+    if not done:
+        raise Refused("refused: pilot_no_extraction")
+    return [b for b in bl if b["batch"] in done]
+
+
 def cmd_agreement() -> int:
     lock_check()
     ok = jload(WORK / "extract_ok.json", {})
     m = u = 0
-    for b in double_batches(jload(WORK / "sections.json")):
+    for b in double_batches(coverage_batches()):
         r1, r2 = f"extract/{b}.1.jsonl", f"extract/{b}.2.jsonl"
         if r1 not in ok or r2 not in ok:
             raise Refused(f"refused: double_extraction_missing, batch: {b}")
@@ -761,7 +782,7 @@ def cmd_inv_merge() -> None:
     if rule is None:
         raise Refused("refused: agreement_not_computed")
     tuples = []
-    for b in jload(WORK / "sections.json"):
+    for b in coverage_batches():
         runs = sorted(k for k in ok if k.startswith(f"extract/{b['batch']}."))
         if not runs or (rule == "double_all" and len(runs) < 2):
             raise Refused(f"refused: extraction_missing, batch: {b['batch']}")
@@ -948,6 +969,15 @@ def cmd_used_topics() -> None:
     lock_check()
     global WORK
     keep = WORK
+    if PILOT:  # ruling 4: the pilot's own inventory (its slice after the pilot inv-merge), never the full work dir
+        if not (WORK / "inv" / "prose.jsonl").exists():
+            raise Refused("refused: inv_merge_missing")
+        inv = inventory() if (WORK / "inventory.jsonl").exists() else inventory_rows()
+        asg = assignable(jload(WORK / "marks.json", {}), inv)
+        keys = sorted({i["topic_key"] for i in inv if i.get("topic_key") and asg.get(i["inv_id"]) == "USED"})
+        jsave(WORK / "used_topics.json", keys)
+        say(keys=len(keys))
+        return
     if not (WORK / "inventory.jsonl").exists() and (BASE / "pilot" / "inventory.jsonl").exists():
         WORK = BASE / "pilot"  # before the full inventory exists, the proposers get the pilot marking's USED keys
     try:
@@ -970,11 +1000,90 @@ def cmd_iabstain_src() -> None:
     say(keys=len(uniq))
 
 
-def proposal_volume(target: int, y: float) -> int | None:
-    """Item 3e: ⌈target / (y × 0.85)⌉ per scope, capped at 10 × target; None (scope exhausted) when y = 0."""
+def proposal_volume(target: int, y) -> int | None:
+    """Item 3e: ⌈target / (y × 0.85)⌉ per scope, capped at 10 × target; None (scope exhausted) when y = 0. Exact arithmetic
+    (y a Fraction or a float read as a short decimal), so an exact integer quotient never rounds up."""
+    y = Fraction(y).limit_denominator(10 ** 9) if not isinstance(y, Fraction) else y
     if y <= 0:
         return None
-    return min(math.ceil(target / (y * SPEC["survival"])), SPEC["proposal_cap_x"] * target)
+    return min(math.ceil(target / (y * Fraction(str(SPEC["survival"])))), SPEC["proposal_cap_x"] * target)
+
+
+# Item 3e scopes per proposal class (ABSTAIN: generic, each PJI product, canopen, mit; I-ABSTAIN: the two CAN manuals).
+PROPOSAL_SCOPES = {"abstain": ("generic", "pji57", "pji78", "pji106", "canopen", "mit"), "i-abstain": ("canopen", "mit")}
+
+
+def proposal_targets(spec: dict = SPEC) -> dict[str, dict[str, int]]:
+    """Ruling 2 (decision 16, 2026-10-29): target_s = the scope's share of its class quota in item 7d, rounded up. ABSTAIN's
+    quota is split generic = quota x abstain_generic_max_share (20 of 40) and the rest equally over the other scopes (the
+    product scopes pji57, pji78, pji106, canopen, mit: 4 each); I-ABSTAIN's quota equally over its scopes (15 and 15)."""
+    quota = {c: q for c, q in spec["priority"]}
+    out = {}
+    sc = PROPOSAL_SCOPES["abstain"]
+    gen = math.ceil(quota["abstain"] * spec["abstain_generic_max_share"])
+    rest = [x for x in sc if x != "generic"]
+    out["abstain"] = {"generic": gen, **{x: math.ceil((quota["abstain"] - gen) / len(rest)) for x in rest}}
+    sc = PROPOSAL_SCOPES["i-abstain"]
+    out["i-abstain"] = {x: math.ceil(quota["i-abstain"] / len(sc)) for x in sc}
+    return out
+
+
+def proposal_yields(inv: list[dict], asg: dict[str, str], proposed: dict[tuple, int]) -> dict[tuple, tuple[int, int]]:
+    """Item 3e: {(class, scope): (assignable, proposed)} from the pilot inventory, its marks and the pilot's proposal files.
+    An ABSTAIN item's scope is its `scope`; an I-ABSTAIN item's scope is its document."""
+    out = {}
+    for (cls, scope), n in proposed.items():
+        field = "scope" if cls == "abstain" else "doc_id"
+        k = sum(1 for i in inv if i.get("gate_kind") == cls and i.get(field) == scope and asg.get(i["inv_id"]) == "assignable")
+        out[(cls, scope)] = (k, n)
+    return out
+
+
+def volume_plan(yields: dict[tuple, tuple[int, int]], targets: dict | None = None) -> dict:
+    """Item 3e / ruling 2: per (class, scope) the full-round proposal count ⌈target_s / (y_s × 0.85)⌉ capped at 10 × target_s,
+    y_s = assignable / proposed; None marks an exhausted scope (y_s = 0)."""
+    targets = targets or proposal_targets()
+    out: dict = {}
+    for (cls, scope), (k, n) in sorted(yields.items()):
+        t = targets[cls][scope]
+        out.setdefault(cls, {})[scope] = {"target": t, "assignable": k, "proposed": n,
+                                          "volume": proposal_volume(t, Fraction(k, n)) if n else None}
+    return out
+
+
+def cmd_proposal_volume() -> None:
+    """Pilot only: reads the pilot's proposal files (gate/abstain.<scope>.jsonl, gate/iabstain.jsonl when present), its hashed
+    inventory and marks, and prints the full-round proposal count per scope (none = scope exhausted)."""
+    lock_check()
+    if not PILOT:
+        raise Refused("refused: not_pilot")
+    proposed = {}
+    for sc in PROPOSAL_SCOPES["abstain"]:
+        p = WORK / "gate" / f"abstain.{sc}.jsonl"
+        if not p.exists():
+            raise Refused(f"refused: pilot_proposals_missing, scope: {sc}")
+        proposed[("abstain", sc)] = len(lload(p))
+    p = WORK / "gate" / "iabstain.jsonl"
+    if p.exists():
+        ia = lload(p)
+        for sc in PROPOSAL_SCOPES["i-abstain"]:
+            proposed[("i-abstain", sc)] = sum(1 for r in ia if r.get("doc_id") == sc)
+    inv = inventory()
+    asg = assignable(jload(WORK / "marks.json", {}), inv)
+    gate_ids = {i["inv_id"] for i in inv if i.get("gate_kind") in PROPOSAL_SCOPES}
+    unmarked = sum(asg.get(i) == "unmarked" for i in gate_ids)
+    if unmarked:
+        raise Refused(f"refused: unmarked_items, n: {unmarked}")
+    plan = volume_plan(proposal_yields(inv, asg, proposed))
+    jsave(WORK / "proposal_volume.json", plan)
+    for cls, d in plan.items():
+        for sc, r in d.items():
+            if r["volume"] is None:
+                say(kind=cls.replace("-", ""), scope=sc, target=r["target"], assignable=r["assignable"], proposed=r["proposed"],
+                    exhausted=1)
+            else:
+                say(kind=cls.replace("-", ""), scope=sc, target=r["target"], assignable=r["assignable"], proposed=r["proposed"],
+                    count=r["volume"])
 
 
 # ------------------------------------------------------------------ item 3f: inventory freeze
@@ -983,7 +1092,7 @@ def inventory_rows() -> list[dict]:
     section lies in an extracted batch, plus the pilot's Gate records."""
     rows = lload(WORK / "inv" / "lookup.jsonl") + lload(WORK / "inv" / "prose.jsonl") + lload(WORK / "inv" / "gate.jsonl")
     if PILOT:
-        done = {k.split("/")[1].split(".")[0] for k in jload(WORK / "extract_ok.json", {})}
+        done = set(pilot_batches())
         secs = {tuple(s) for b in jload(WORK / "sections.json", []) if b["batch"] in done for s in b["sections"]}
         rows = [r for r in rows if r["source"] == "gate" or tuple(r.get("home") or ()) in secs]
     return sorted(rows, key=lambda r: r["inv_id"])
@@ -2562,6 +2671,7 @@ COMMANDS = {
     "status": lambda a: cmd_status(), "canary": lambda a: cmd_canary(a[0], a[1]),
     "mark-input": lambda a: cmd_mark_input(a[0], a[1]), "compare-input": lambda a: cmd_compare_input(a[0], a[1]),
     "deal": lambda a: cmd_deal(), "prep": lambda a: cmd_prep(), "used-topics": lambda a: cmd_used_topics(),
+    "proposal-volume": lambda a: cmd_proposal_volume(),
     "iabstain-src": lambda a: cmd_iabstain_src(), "sections": lambda a: cmd_sections(), "inv-lookup": lambda a: cmd_inv_lookup(),
     "inv-check": lambda a: cmd_inv_check(a[0]), "agreement": lambda a: cmd_agreement(), "inv-merge": lambda a: cmd_inv_merge(),
     "completeness": lambda a: cmd_completeness(a[0]), "pdf-batches": lambda a: cmd_pdf_batches(),

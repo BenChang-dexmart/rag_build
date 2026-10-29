@@ -1036,6 +1036,352 @@ class ReviewFixes3(Tmp):
         self.assertFalse((self.d / "relay.json").exists())
 
 
+# ---------------------------------------------------------------- pilot mode is self-contained (claude_2 rulings 2-4, 2026-10-29)
+def _load_gen10(src: Path, base: Path, pilot: bool):
+    """Exec gen10's bytes with BV10_DIR = base and BV10_PILOT set or unset (as bv10.gen10() does for the hashed file)."""
+    import os
+    import types
+    env = {"BV10_DIR": str(base)} | ({"BV10_PILOT": "1"} if pilot else {})
+    with mock.patch.dict(os.environ, env):
+        os.environ.pop("BV10_OUT", None)
+        if not pilot:
+            os.environ.pop("BV10_PILOT", None)
+        mod = types.ModuleType("gen10_t")
+        exec(compile(src.read_bytes(), str(src), "exec"), mod.__dict__)
+    return mod
+
+
+def _every_brief_kind(g) -> dict[str, str]:
+    """Every brief gen10 can emit: each role with each variant of its arguments."""
+    out = {}
+
+    def add(role, *a):
+        out[f"{role}:{':'.join(a)}"] = g.build(role, list(a))
+    for r, a in g.SAMPLE_ARGS.items():
+        add(r, *a)
+    for kind in ("clarify", "trap"):
+        add("gateinv", kind)
+    for mk in ("A", "B", "C"):
+        add("marker", "M001", mk)
+    for sc in ("generic", "pji57", "pji78", "pji106", "canopen", "mit"):
+        add("proposal", sc, "20")
+        add("absence", f"gate/abstain.{sc}.jsonl")
+    add("absence", "gate/clarify.jsonl")
+    add("absence", "gate/iabstain.jsonl")
+    for key in ("mark:M001:A", "mark:M001:B", "recheck:W001", "topic:W001", "neardup:W001", "hf8-recheck:hf8"):
+        add("canary", key)
+    add("recheck", "hf8")
+    add("extraction", "X02", "2")
+    add("pdfverify", "P03")
+    return out
+
+
+class PilotGen10(Tmp):
+    SRC = gen1_sets.GEN10
+
+    def setUp(self):
+        super().setUp()
+        if not self.SRC.exists():
+            self.skipTest("gen10 not installed")
+        self.base = self.d / "bv10"
+        self.base.mkdir()
+
+    def test_pilot_briefs_name_no_path_outside_the_pilot_dir(self):
+        g = _load_gen10(self.SRC, self.base, True)
+        briefs = _every_brief_kind(g)
+        self.assertGreaterEqual(len(briefs), 40)
+        pilot, n_paths, n_runs = str(self.base / "pilot"), 0, 0
+        for kind, txt in briefs.items():
+            for path in re.findall(re.escape(str(self.base)) + r"[^\s`'\")(,;]*", txt):
+                n_paths += 1
+                self.assertTrue(path == pilot or path.startswith(pilot + "/"), (kind, path))
+            self.assertNotIn("/home/ben/dexmart-rag-sealed", txt, kind)
+            for m in re.finditer(r"eval/bv10\.py", txt):  # every tool command of a pilot brief runs in pilot mode
+                n_runs += 1
+                self.assertTrue(txt[:m.start()].endswith("env -u PYTHONPATH BV10_PILOT=1 python3 "), kind)
+        self.assertGreater(n_paths, 100)
+        self.assertGreater(n_runs, 30)
+        self.assertEqual(g.W, pilot)
+        self.assertEqual(g.OUT, pilot + "/briefs")
+
+    def test_full_mode_is_unchanged(self):
+        g = _load_gen10(self.SRC, self.base, False)
+        self.assertEqual(g.W, str(self.base))
+        self.assertEqual(g.RUN, "cd /data/Dexmart/rag && env -u PYTHONPATH python3 eval/bv10.py")
+        self.assertEqual(g.OUT, str(self.base / "briefs"))
+        full = _every_brief_kind(g)
+        for kind, txt in full.items():
+            self.assertNotIn("BV10_PILOT", txt, kind)
+            self.assertNotIn("/pilot", txt, kind)
+            for path in re.findall(re.escape(str(self.base)) + r"[^\s`'\")(,;]*", txt):
+                self.assertTrue(path == str(self.base) or path.startswith(str(self.base) + "/"), (kind, path))
+        # the pilot briefs are the full briefs with the work dir moved and the pilot flag on the tool command, nothing else
+        pilot = _every_brief_kind(_load_gen10(self.SRC, self.base, True))
+        self.assertEqual(set(pilot), set(full))
+        for kind, txt in full.items():
+            expect = txt.replace(str(self.base), str(self.base / "pilot")).replace(
+                "env -u PYTHONPATH python3", "env -u PYTHONPATH BV10_PILOT=1 python3")
+            self.assertEqual(pilot[kind], expect, kind)
+        # without BV10_DIR the work dir is still the real one
+        import os
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("BV10_DIR", None)
+            os.environ.pop("BV10_PILOT", None)
+            import types
+            mod = types.ModuleType("gen10_t2")
+            exec(compile(self.SRC.read_bytes(), str(self.SRC), "exec"), mod.__dict__)
+        self.assertEqual(mod.W, "/home/ben/dexmart-rag-sealed/bv10")
+
+    def test_gen10_carries_the_tool_targets_and_a_spec_equal_to_it(self):
+        g = _load_gen10(self.SRC, self.base, False)
+        self.assertEqual(g.SPEC, bv10.SPEC)
+        self.assertEqual(g.TARGET_S, bv10.proposal_targets())
+        for n in (20, 4, 15, 40, 30):
+            self.assertIn(str(n), g.PROPOSAL_VOLUME)
+        self.assertIn("ceil(target_s / (y_s x 0.85))", g.PROPOSAL_VOLUME)
+
+    def test_the_installed_gen10_is_the_pilot_aware_one(self):
+        if gen1_sets.GEN10_SHA256 is None:
+            self.skipTest("H1 not set")
+        self.assertIn(b"BV10_PILOT", self.SRC.read_bytes())
+
+
+class PilotCoverage(Tmp):
+    """Rulings 3 and 4: in pilot mode agreement, inv-merge and used-topics cover the pilot's own batches and inventory."""
+
+    def setUp(self):
+        super().setUp()
+        self.pilot = self.d / "pilot"
+        self.batches = [{"batch": f"X0{n}", "sections": [["doc1", n]]} for n in range(1, 5)]
+        for p in (self.pilot, self.d):
+            bv10.jsave(p / "sections.json", self.batches)
+        self.lc = mock.patch.object(bv10, "lock_check")
+        self.lc.start()
+        self.addCleanup(self.lc.stop)
+
+    def run_in(self, pilot: bool, fn, *a):
+        work = self.pilot if pilot else self.d
+        with mock.patch.object(bv10, "PILOT", pilot), mock.patch.object(bv10, "WORK", work):
+            return self.quiet(fn, *a)
+
+    def extract(self, work: Path, batch: str, run: int, n: int = 2):
+        rel = f"extract/{batch}.{run}.jsonl"
+        rows = [{"doc_id": "doc1", "section_index": int(batch[1:]), "item": f"it{batch}{i}", "attribute": "a", "value": str(i),
+                 "condition": None, "evidence": "e"} for i in range(n)]
+        bv10.lsave(work / rel, rows)
+        ok = bv10.jload(work / "extract_ok.json", {})
+        ok[rel] = bv10.sha_bytes((work / rel).read_bytes())
+        bv10.jsave(work / "extract_ok.json", ok)
+
+    def test_pilot_agreement_covers_only_the_extracted_batches(self):
+        self.extract(self.pilot, "X02", 1)
+        self.extract(self.pilot, "X02", 2)
+        r, out = self.run_in(True, bv10.cmd_agreement)
+        self.assertEqual(r, 0)
+        res = bv10.jload(self.pilot / "agreement.json")
+        self.assertEqual((res["matched"], res["union"], res["rule"]), (2, 2, "single"))
+        self.assertIn("agreement: 1.0000", out)
+
+    def test_pilot_without_its_own_sections_refuses_by_name(self):
+        (self.pilot / "sections.json").unlink()
+        with self.assertRaises(bv10.Refused) as e:
+            self.run_in(True, bv10.cmd_agreement)
+        self.assertEqual(str(e.exception), "refused: sections_missing")
+
+    def test_pilot_agreement_refuses_with_no_extraction_or_a_missing_second_run(self):
+        with self.assertRaises(bv10.Refused) as e:
+            self.run_in(True, bv10.cmd_agreement)
+        self.assertEqual(str(e.exception), "refused: pilot_no_extraction")
+        self.extract(self.pilot, "X02", 1)  # the one extracted batch is the seeded double batch: its second run is missing
+        with self.assertRaises(bv10.Refused) as e:
+            self.run_in(True, bv10.cmd_agreement)
+        self.assertEqual(str(e.exception), "refused: double_extraction_missing, batch: X02")
+
+    def test_pilot_agreement_below_the_floor_reports_double_all(self):
+        self.extract(self.pilot, "X03", 1)
+        rows = [{"doc_id": "doc1", "section_index": 3, "item": "zz", "attribute": "a", "value": "9", "condition": None,
+                 "evidence": "e"}]
+        bv10.lsave(self.pilot / "extract/X03.2.jsonl", rows)
+        ok = bv10.jload(self.pilot / "extract_ok.json")
+        ok["extract/X03.2.jsonl"] = bv10.sha_bytes((self.pilot / "extract/X03.2.jsonl").read_bytes())
+        bv10.jsave(self.pilot / "extract_ok.json", ok)
+        self.run_in(True, bv10.cmd_agreement)
+        self.assertEqual(bv10.jload(self.pilot / "agreement.json")["rule"], "double_all")
+
+    def test_pilot_inv_merge_covers_only_the_extracted_batches_full_mode_needs_all(self):
+        for work in (self.pilot, self.d):
+            self.extract(work, "X01", 1, n=3)
+            bv10.jsave(work / "agreement.json", {"rule": "single"})
+            bv10.lsave(work / "inv" / "lookup.jsonl", [])
+        _, out = self.run_in(True, bv10.cmd_inv_merge)
+        self.assertIn("tuples: 3", out)
+        self.assertEqual(len(bv10.lload(self.pilot / "inv" / "prose.jsonl")), 3)
+        with self.assertRaises(bv10.Refused) as e:  # full mode is unchanged: every batch must be extracted
+            self.run_in(False, bv10.cmd_inv_merge)
+        self.assertEqual(str(e.exception), "refused: extraction_missing, batch: X02")
+        self.assertFalse((self.d / "inv" / "prose.jsonl").exists())
+
+    def test_pilot_inv_merge_double_all_needs_two_runs_of_its_batches_only(self):
+        self.extract(self.pilot, "X01", 1)
+        bv10.jsave(self.pilot / "agreement.json", {"rule": "double_all"})
+        bv10.lsave(self.pilot / "inv" / "lookup.jsonl", [])
+        with self.assertRaises(bv10.Refused) as e:
+            self.run_in(True, bv10.cmd_inv_merge)
+        self.assertEqual(str(e.exception), "refused: extraction_missing, batch: X01")
+        self.extract(self.pilot, "X01", 2)
+        self.run_in(True, bv10.cmd_inv_merge)
+
+    def gate_row(self, n: int, topic: str, **kw) -> dict:
+        return {"inv_id": f"gc-{n:012x}", "kind": "clarify", "gate_kind": "clarify", "topic_key": topic, "source": "gate",
+                "doc_id": "pji57", "section_index": 1, "home": ["pji57", 1], **kw}
+
+    def test_pilot_used_topics_reads_the_pilot_inventory_after_inv_merge(self):
+        rows = [self.gate_row(1, "tk-pilot"), self.gate_row(2, "tk-open")]
+        bv10.lsave(self.pilot / "inv" / "prose.jsonl", [])
+        bv10.lsave(self.pilot / "inv" / "gate.jsonl", rows)
+        bv10.jsave(self.pilot / "marks.json", {rows[0]["inv_id"]: {"A": {"mark": "USED", "matched_refs": ["r1"]}}})
+        # a full-dir hashed inventory with another USED topic must not leak into the pilot
+        full = [self.gate_row(3, "tk-full")]
+        bv10.lsave(self.d / "inventory.jsonl", full)
+        (self.d / "inventory.sha256").write_text(bv10.sha_bytes((self.d / "inventory.jsonl").read_bytes()) + "\n")
+        bv10.jsave(self.d / "marks.json", {full[0]["inv_id"]: {"A": {"mark": "USED", "matched_refs": ["r1"]}}})
+        _, out = self.run_in(True, bv10.cmd_used_topics)
+        self.assertIn("keys: 1", out)
+        self.assertEqual(bv10.jload(self.pilot / "used_topics.json"), ["tk-pilot"])
+        self.assertFalse((self.d / "used_topics.json").exists())
+
+    def test_pilot_used_topics_prefers_the_hashed_pilot_inventory_and_needs_inv_merge(self):
+        with self.assertRaises(bv10.Refused) as e:
+            self.run_in(True, bv10.cmd_used_topics)
+        self.assertEqual(str(e.exception), "refused: inv_merge_missing")
+        rows = [self.gate_row(1, "tk-a")]
+        bv10.lsave(self.pilot / "inv" / "prose.jsonl", [])
+        bv10.lsave(self.pilot / "inventory.jsonl", rows)
+        (self.pilot / "inventory.sha256").write_text(bv10.sha_bytes((self.pilot / "inventory.jsonl").read_bytes()) + "\n")
+        bv10.jsave(self.pilot / "marks.json", {rows[0]["inv_id"]: {"A": {"mark": "USED", "matched_refs": ["r1"]}}})
+        self.run_in(True, bv10.cmd_used_topics)
+        self.assertEqual(bv10.jload(self.pilot / "used_topics.json"), ["tk-a"])
+
+    def test_full_mode_used_topics_is_unchanged(self):
+        rows = [self.gate_row(1, "tk-a")]  # no full inventory yet: the pilot marking's USED keys, written to the full dir
+        bv10.lsave(self.pilot / "inventory.jsonl", rows)
+        (self.pilot / "inventory.sha256").write_text(bv10.sha_bytes((self.pilot / "inventory.jsonl").read_bytes()) + "\n")
+        bv10.jsave(self.pilot / "marks.json", {rows[0]["inv_id"]: {"A": {"mark": "USED", "matched_refs": ["r1"]}}})
+        self.run_in(False, bv10.cmd_used_topics)
+        self.assertEqual(bv10.jload(self.d / "used_topics.json"), ["tk-a"])
+        self.assertFalse((self.pilot / "used_topics.json").exists())
+
+
+class ProposalTargets(Tmp):
+    """Ruling 2 (item 3e / 7d): target_s per scope and the proposal volume computed from the pilot yield."""
+
+    def test_targets_are_each_scopes_share_of_the_item_7d_quotas_rounded_up(self):
+        t = bv10.proposal_targets()
+        self.assertEqual(t["abstain"], {"generic": 20, "pji57": 4, "pji78": 4, "pji106": 4, "canopen": 4, "mit": 4})
+        self.assertEqual(t["i-abstain"], {"canopen": 15, "mit": 15})
+        self.assertEqual(sum(t["abstain"].values()), 40)  # the class quota, with generic exactly the 0.5 maximum share
+        self.assertEqual(sum(t["i-abstain"].values()), 30)
+        self.assertEqual(t["abstain"]["generic"] / 40, bv10.SPEC["abstain_generic_max_share"])
+        odd = {**bv10.SPEC, "priority": [["abstain", 41], ["i-abstain", 31]]}  # rounded up, never down
+        t = bv10.proposal_targets(odd)
+        self.assertEqual((t["abstain"]["generic"], t["abstain"]["mit"], t["i-abstain"]["mit"]), (21, 4, 16))
+
+    def test_volume_formula_is_exact_capped_and_none_when_exhausted(self):
+        from fractions import Fraction
+        v = bv10.proposal_volume
+        self.assertEqual(v(20, 0.5), math.ceil(20 / (0.5 * 0.85)))
+        self.assertEqual(v(17, 1.0), 20)  # 17 / 0.85 is an exact integer: no float round-up to 21
+        self.assertEqual(v(4, Fraction(1, 10)), 40)  # 4 / 0.085 = 47.06 -> capped at 10 x 4
+        self.assertEqual(v(4, 0.25), 19)
+        self.assertEqual(v(4, 1), 5)
+        self.assertIsNone(v(4, 0))
+        self.assertIsNone(v(4, Fraction(0, 20)))
+
+    def test_volume_plan_from_yields(self):
+        y = {("abstain", "generic"): (10, 20), ("abstain", "mit"): (0, 20), ("abstain", "pji57"): (2, 20),
+             ("i-abstain", "canopen"): (5, 10)}
+        p = bv10.volume_plan(y)
+        self.assertEqual(p["abstain"]["generic"], {"target": 20, "assignable": 10, "proposed": 20, "volume": 48})
+        self.assertIsNone(p["abstain"]["mit"]["volume"])
+        self.assertEqual(p["abstain"]["pji57"]["volume"], 40)
+        self.assertEqual(p["i-abstain"]["canopen"]["volume"], math.ceil(15 / (0.5 * 0.85)))
+
+    def pilot_inventory(self, assignable: dict[str, int], proposed: dict[str, int], unmarked: int = 0):
+        pilot = self.d / "pilot"
+        inv, marks, n = [], {}, 0
+        for sc, k in assignable.items():
+            for j in range(k + (unmarked if sc == "mit" else 0)):
+                n += 1
+                row = {"inv_id": f"ga-{n:012x}", "kind": "abstain", "gate_kind": "abstain", "scope": sc, "source": "gate",
+                       "topic_key": f"t{n}", "home": [None, None]}
+                inv.append(row)
+                if j < k:
+                    marks[row["inv_id"]] = {"A": {"mark": "UNUSED"}, "B": {"mark": "UNUSED"}}
+        for sc, c in proposed.items():
+            bv10.lsave(pilot / "gate" / f"abstain.{sc}.jsonl", [{"cid": f"C{i}", "scope": sc} for i in range(c)])
+        bv10.lsave(pilot / "inventory.jsonl", inv)
+        (pilot / "inventory.sha256").write_text(bv10.sha_bytes((pilot / "inventory.jsonl").read_bytes()) + "\n")
+        bv10.jsave(pilot / "marks.json", marks)
+
+    def run_cmd(self, pilot: bool = True):
+        with mock.patch.object(bv10, "lock_check"), mock.patch.object(bv10, "PILOT", pilot), \
+                mock.patch.object(bv10, "WORK", self.d / "pilot" if pilot else self.d):
+            return self.quiet(bv10.cmd_proposal_volume)
+
+    def test_command_computes_the_full_round_count_per_scope_from_the_pilot_yield(self):
+        scopes = bv10.PROPOSAL_SCOPES["abstain"]
+        self.pilot_inventory({"generic": 10, "pji57": 2, "pji78": 5, "pji106": 3, "canopen": 20, "mit": 0},
+                             dict.fromkeys(scopes, 20))
+        _, out = self.run_cmd()
+        self.assertNotIn("withheld", out)
+        lines = {re.search(r"scope: (\w+)", ln)[1]: ln for ln in out.splitlines()}
+        self.assertIn("count: 48", lines["generic"])  # y 0.5, target 20
+        self.assertIn("count: 40", lines["pji57"])  # y 0.1: 48 capped at 10 x 4
+        self.assertIn("count: 19", lines["pji78"])  # y 0.25
+        self.assertIn("count: 32", lines["pji106"])  # y 0.15: 4 / 0.1275 = 31.4, rounded up, under the cap of 40
+        self.assertIn("count: 5", lines["canopen"])  # y 1.0
+        self.assertIn("exhausted: 1", lines["mit"])  # y 0: reported, no count
+        plan = bv10.jload(self.d / "pilot" / "proposal_volume.json")["abstain"]
+        self.assertEqual({s: r["volume"] for s, r in plan.items()},
+                         {"generic": 48, "pji57": 40, "pji78": 19, "pji106": 32, "canopen": 5,
+                          "mit": None})
+
+    def test_command_refuses_outside_the_pilot_missing_proposals_and_unmarked_items(self):
+        with self.assertRaises(bv10.Refused) as e:
+            self.run_cmd(pilot=False)
+        self.assertEqual(str(e.exception), "refused: not_pilot")
+        scopes = bv10.PROPOSAL_SCOPES["abstain"]
+        self.pilot_inventory({"generic": 1}, {k: 20 for k in scopes if k != "pji78"})
+        with self.assertRaises(bv10.Refused) as e:
+            self.run_cmd()
+        self.assertEqual(str(e.exception), "refused: pilot_proposals_missing, scope: pji78")
+        self.assertTrue(bv10.relay_ok(str(e.exception)))
+        self.pilot_inventory({"generic": 1, "mit": 1}, dict.fromkeys(scopes, 20), unmarked=2)
+        with self.assertRaises(bv10.Refused) as e:
+            self.run_cmd()
+        self.assertEqual(str(e.exception), "refused: unmarked_items, n: 2")
+
+    def test_i_abstain_scopes_are_computed_when_the_pilot_proposed_them(self):
+        scopes = bv10.PROPOSAL_SCOPES["abstain"]
+        self.pilot_inventory({"generic": 20}, dict.fromkeys(scopes, 20))
+        pilot = self.d / "pilot"
+        inv = bv10.lload(pilot / "inventory.jsonl")
+        ia = [{"inv_id": f"ga-{900 + j:012x}", "kind": "i-abstain", "gate_kind": "i-abstain", "doc_id": "canopen",
+               "source": "gate", "topic_key": f"i{j}", "home": ["canopen", 1]} for j in range(4)]
+        bv10.lsave(pilot / "inventory.jsonl", inv + ia)
+        (pilot / "inventory.sha256").write_text(bv10.sha_bytes((pilot / "inventory.jsonl").read_bytes()) + "\n")
+        marks = bv10.jload(pilot / "marks.json")
+        marks.update({r["inv_id"]: {"A": {"mark": "UNUSED"}, "B": {"mark": "UNUSED"}} for r in ia})
+        bv10.jsave(pilot / "marks.json", marks)
+        bv10.lsave(pilot / "gate" / "iabstain.jsonl", [{"cid": f"IA{j}", "doc_id": d} for j, d in
+                                                       enumerate(["canopen"] * 8 + ["mit"] * 4)])
+        _, out = self.run_cmd()
+        plan = bv10.jload(pilot / "proposal_volume.json")["i-abstain"]
+        self.assertEqual(plan["canopen"]["volume"], math.ceil(15 / (0.5 * 0.85)))  # 4 assignable of 8 proposed
+        self.assertIsNone(plan["mit"]["volume"])  # 0 of 4
+        self.assertIn("kind: iabstain", out)
+
+
 class StepsG(unittest.TestCase):
     def test_gate_rows_need_topic(self):
         self.assertIn("topic", bv10.STEPS["G"])
