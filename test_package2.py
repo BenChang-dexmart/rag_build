@@ -210,6 +210,19 @@ class IndexCache(unittest.TestCase):
         self.assertEqual(ix2.meta, ix.meta)
         self.assertTrue(fake_pkg("6071h")["answer_view"]["lookup"])
 
+    def test_supplied_index_checked_each_use(self):
+        """Codex review B2: an index passed into build() / verify() is checked against the current source digest."""
+        ix = P2.index()
+        p = P2.build("6071h", Fake(hits()), lookup=True, ix=ix)
+        P2.verify(p, ix=ix)
+        bad = copy.deepcopy(r.load_chunks())
+        bad[7]["source_sha256"] = "f" * 64
+        with mock.patch.object(r, "load_chunks", lambda *a, **k: copy.deepcopy(bad)):
+            with self.assertRaisesRegex(SystemExit, "stale lookup index"):
+                P2.build("6071h", Fake(hits()), lookup=True, ix=ix)
+            with self.assertRaisesRegex(SystemExit, "stale lookup index"):
+                P2.verify(p, ix=ix)
+
     def test_rebuilt_index_files_reload(self):
         ix = P2.index()
         with mock.patch.object(P2, "_files", lambda: ("changed",)):

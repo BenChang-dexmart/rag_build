@@ -59,6 +59,16 @@ def index() -> L.Index:
     return ix
 
 
+def _current(ix: "L.Index | None") -> L.Index:
+    """The index to use for one build / verify. A supplied index is checked against the current chunks' source digest
+    before each use and refused on a mismatch (Codex review B2); no index supplied → index()."""
+    if ix is None:
+        return index()
+    if L.source_digest(r.load_chunks()) != ix.meta["lookup_source_sha256"]:
+        raise SystemExit("stale lookup index: rebuild")
+    return ix
+
+
 # --- binding and the full ANS input (item 15) -------------------------------------------------------------------------
 def lookup_binding(rows: list[dict]) -> str:
     """sha256 of the ordered [record_id, record_sha256, chunk_id, source_sha256, pages]."""
@@ -126,7 +136,7 @@ def build(question: str, backend, *, gate2: bool = False, lookup: bool = LOOKUP_
     lt: dict = {"enabled": bool(lookup)}
     rows = []
     if lookup:
-        ix = ix or index()
+        ix = _current(ix)
         ln = L.lane(ix, question)
         rows = ln["rows"]
         lt |= {"keys": [{"key": L.key_name(k["type"], k["value"]), "requested_key": L.render_req(k), "type": k["type"],
@@ -183,7 +193,7 @@ def verify(package: dict, ix: L.Index | None = None) -> dict:
     if [(b["record_id"], b["chunk_id"], b["pages"]) for b in bound] != [(x["record_id"], x["chunk_id"], x["pages"]) for x in lk]:
         raise SystemExit("Evidence Package refused: lookup rows differ from their binding")
     if lk:
-        ix = ix or index()
+        ix = _current(ix)
         for x, b in zip(lk, bound):
             rec = ix.by_id.get(x["record_id"])
             if rec is None or rec["record_sha256"] != b["record_sha256"] or rec["source"]["source_sha256"] != b["source_sha256"] or \
@@ -200,7 +210,7 @@ def verify(package: dict, ix: L.Index | None = None) -> dict:
     enabled = bool((tr.get("lookup") or {}).get("enabled"))
     want, no_record = [], False
     if enabled:
-        ln = L.lane(ix or index(), v["question"])
+        ln = L.lane(_current(ix), v["question"])
         want, no_record = [view_row(x) for x in ln["rows"]], bool(ln["keys"]) and ln["no_record"]
     if lk != want:
         raise SystemExit("Evidence Package refused: answer_view.lookup differs from the lookup lane recomputed on the current index")

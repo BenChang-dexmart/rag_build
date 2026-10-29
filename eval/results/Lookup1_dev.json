@@ -457,7 +457,7 @@
   "lookup_jsonl_sha256": "fea9a819df24e8af08d1f22d8221995e599418e24cab61399fed6bcf1bc7955a",
   "lookup_py_blob": "bb1b88fdf851c491cc62d364b3c1249003584bdc",
   "lookup_source_sha256": "bbad0a886c781d0caded62b42e2fd432f47b8b1268a93a9014761e18b009c3b9",
-  "package2_py_blob": "afb091aa418cad975ee91f55d802b73c236ec783",
+  "package2_py_blob": "6c2aadc9539f95ab78bed7aebe14668ce1dfbaf6",
   "package_py_blob": "b68145533566ef82993879c3c90990aea138c866",
   "parent_freeze": {
    "dev_outputs_sha256": {
