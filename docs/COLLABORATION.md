@@ -24,7 +24,7 @@ Claude may:
 - modify code
 - run tests
 - run benchmarks
-- run GPU experiments
+- design, prepare, and analyze GPU experiments. Execution on externally controlled GPU hosts remains operator-controlled unless explicitly delegated. (wording changed by operator decision 2026-10-29 #6; was "run GPU experiments")
 - maintain project documentation
 - invoke `rag-reviewer`
 
@@ -347,9 +347,13 @@ The goal is to expose mistakes before they become production behavior.
 
 ---
 
-# 與現行規則的差異（claude_2 2026-10-29，待操作員決定）
+# 操作員決定（2026-10-29）
 
-1. **GPU 實驗由誰執行。** 協議第 1 節寫 Claude 可以「run GPU experiments」。現行做法是主機上的指令由操作員執行，claude_2 只負責開機、關機和準備指令（MILESTONES LLM-1 Result「host commands are the operator's」；PROCESS-ISSUES #4）。在操作員決定前，維持現行做法。
-2. **實驗功能升級為正式功能。** 協議第 1 節只有操作員能核准。現行 2026-10-25「1B」連跑規則讓階段內的測試、審核、修正自動進行，只在最後一次交操作員驗收。兩者可以並存：階段內自動跑，任何「採用」都寫成待驗收項目，由操作員決定。Gate-2 規格第 5 項（dev 達標就預設開啟）要改成這種寫法。
-3. **GPT 何時審查。** 協議寫「When GPT review is useful」。claude_2 提案：每個階段規格定稿前一次（取代或並列 Claude 挑錯代理），階段結束 rag-reviewer 之後一次；兩次都用第 3 節格式，審查原文存 `reviews/`。
-4. **資料準則。** Codex 以個人 ChatGPT 帳號登入（2026-10-29）。在操作員確認「改善模型」已關閉，以及 Codex 可讀的範圍之前，claude_2 不交任何專案內容給 Codex。
+1. **Codex 資料條件**：「為所有人改善模型」確認關閉，**而且**公司政策允許使用這項外部服務，兩者都成立前不交任何專案內容給 Codex。
+2. **Codex 可讀範圍（最小化）**：預設只給架構與規格文件、審查需要的程式、測試邏輯、彙總結果（分子／分母、指標、失敗類別）、審核發現、commit 資訊。預設不給：PJI 原始 PDF 與原文、完整題庫、機密技術原文。需要例子時，先準備最少量的去識別或抽象化例子，問過操作員才擴大。
+3. **模型與推理強度**：授權環境中最強的合適推理模型；一般審查 high。只有重大架構決定、封存題污染爭議、上線決定、資安與資料治理審查、互相矛盾的實驗結果、高嚴重度安全政策變更才用 xhigh。
+4. **GPT 五點建議全部採用**：獨立的 Gate 行為盲測題、依嚴重度的驗收標準、完整 Gate 混淆矩陣、生成四段評估、先結構化 claims 再產生客人看的文字（寫進 `docs/PIPELINE.md`）。
+5. **Gate 正確性 ≠ 客人端安全**：標準答案 CLARIFY、實際 ABSTAIN＋「請指定產品」記為混淆矩陣的 CLARIFY → ABSTAIN；可另外標「安全的行為錯誤／非高嚴重度分類錯誤」，但不能算正確。兩個概念在評估中分開呈現。
+6. **GPU 主機**：Claude 準備指令、腳本、設定、預期輸出與驗證步驟；主機上的指令與開關機由操作員執行，除非明確委託（第 1 節已改寫）。
+7. **實驗執行 ≠ 功能採用**：階段內實驗照核准的計畫自動跑（10-25「1B」仍有效）；功能可以測試、在實驗設定暫時開啟、產生結果、建議採用，但要操作員接受才成為預設。流程：dev 達標 → DEV ACCEPTED／採用候選 → 盲測通過 → 建議採用 → 操作員核准 → ADOPTED。
+8. **Codex 審查頻率（分級）**：影響架構、題庫設計、評估方法、Gate 行為、生成政策、資安、資料治理、上線標準、重大檢索／重排變更的階段，審兩次：A 規格草稿後、定稿前；B 實作、測試、rag-reviewer 之後。例行或機械性的步驟只要 rag-reviewer 和一般階段審核，除非操作員要求。Codex 審查原文存 `reviews/`，註明階段、審查類型（A／B）、模型與推理強度、日期、commit。

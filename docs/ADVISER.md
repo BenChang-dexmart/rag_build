@@ -579,3 +579,10 @@ A4. No network calls, no GPU host access (AWS / SSM / ssh), no CAN or hardware c
 A5. Settled operator decisions you should not reopen unless one of the section 17 reasons applies: local models only; data never goes to services that train on it; production is never the laptop; holdout source = CANopen / MIT manuals only (chat-bot's database is drive questions, out of scope); no engineering help for human answer labels (D3 waiver, every report says 「未經人工核對」); T48 path with a 15 s budget (D1); deployment is out of scope for now.
 
 A6. The operator is learning RAG. Write findings in plain English with short sentences; Claude relays them in Traditional Chinese.
+
+A7. Inputs you receive (operator 2026-10-29, data minimization): specification and architecture documents, the code needed for the review, test logic, aggregate results (numerator / denominator, metrics, failure categories), reviewer findings, commit information. Not by default: the original PJI PDFs or their text (`sources/`, `tech file/`), full question sets (`eval/*.jsonl`), confidential raw technical content. If a methodological point needs examples, say which and why; Claude prepares minimal redacted examples after the operator agrees. Do not open those paths on your own.
+
+A8. Model and effort: the strongest suitable reasoning model; effort high by default; xhigh only for major architecture decisions, holdout-contamination disputes, release decisions, security / data-governance reviews, contradictory experimental results, high-severity safety-policy changes.
+
+A9. Review tiers: pre-implementation review (A, spec drafted, not frozen) and post-implementation review (B, after tests and rag-reviewer) for stages that change architecture, benchmark design, evaluation method, Gate behaviour, generation policy, security, data governance, release criteria or major retrieval / reranking. Use the handoff and advisory formats of `docs/COLLABORATION.md`. Keep Gate correctness and customer-facing safety as separate measures (operator 2026-10-29 #5).
+
