@@ -14,7 +14,8 @@ DEPLOY = REPO / "deploy"
 ACCESS_LEVELS = DEPLOY / "access_levels.json"
 TZ = ZoneInfo("Asia/Taipei")
 LEVELS = ("L0", "L1", "L2", "L3", "L4")  # item 11: names are a proposal; only the order is used
-STATUSES = ("ok", "error", "rejected_busy", "rejected_input", "refused_guard", "outside_hours")  # item 17
+STATUSES = ("ok", "error", "rejected_busy", "rejected_rate", "rejected_input", "refused_guard", "outside_hours")  # item 17
+# rejected_rate: per-user rate limit (item 6), HTTP 429; counted apart from rejected_busy (decision 16)
 SEALED = ("holdout_v3", "holdout_v4", "holdout_v6", "holdout_v7", "gpu-sealed", "dexmart-rag-sealed")  # 30(g); Benchmark-8 = holdout_v7_* + the sealed dir; package.SEALED lacks holdout_v7 (reported, not edited)
 
 

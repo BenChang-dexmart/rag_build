@@ -17,7 +17,7 @@ from deploy.auth import COOKIE, Auth
 from deploy.config import REPO, TZ, Config, check_state_root, StateRootRefused
 from deploy.tests import helpers as H
 
-CHAIN = {"kind", "seq", "prev_sha256", "sha256"}
+CHAIN = {"kind", "seq", "prev_sha256", "sha256", "nonce"}
 
 
 class AppBase(unittest.TestCase):
@@ -152,6 +152,10 @@ class TestApp(AppBase):
         self.assertEqual((r.status_code, r.json()["status"]), (413, "rejected_input"))
         rec = [x for x in self.records() if x.get("kind") == "request" and x["status"] == "rejected_input"]
         self.assertEqual([x["error_class"] for x in rec], ["rr_tokens", "chars"])
+        for blank in ("\u200b", " \u200b\u2060 ", "\ufeff\u3000"):  # Cf / whitespace only -> empty (decision 16)
+            r = c.post("/api/ask", json={"question": blank})
+            self.assertEqual((r.status_code, r.json()["status"]), (400, "rejected_input"), repr(blank))
+        self.assertEqual(self.pipe.calls, before + 1, "never reaches the worker")
 
     def test_32e_forged_level_fields_and_session_fixation_rejected(self):
         c = self.client()
@@ -288,7 +292,7 @@ class TestApp(AppBase):
         self.assertEqual(codes.count(200), 20)
         self.assertEqual(codes[-1], 429)
         rec = [x for x in self.records() if x.get("kind") == "request"][-1]
-        self.assertEqual((rec["status"], rec["error_class"]), ("rejected_busy", "RateLimit"))
+        self.assertEqual((rec["status"], rec["error_class"]), ("rejected_rate", "RateLimit"))
 
     def test_20_pii_flag_and_notice(self):
         c = self.client()

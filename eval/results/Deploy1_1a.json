@@ -3,8 +3,8 @@
  "phase": "1a",
  "spec": "docs/MILESTONES.md Deploy-1 rev 4 (2026-10-29)",
  "run": {
-  "date": "2026-10-29T15:36:34+08:00",
-  "seconds": 91,
+  "date": "2026-10-29T15:52:47+08:00",
+  "seconds": 76,
   "python": "3.14.4"
  },
  "baseline_before": {
@@ -88,7 +88,7 @@
    ],
    "status": "met",
    "result": {
-    "cold_start_s": 7.7,
+    "cold_start_s": 5.9,
     "en": 15,
     "evidence_items": 180,
     "feedback": 30,
@@ -430,7 +430,7 @@
    "name": "redaction",
    "tests": [
     {
-     "test": "test_logstore.LogTest.test_33d3_redacted_record_still_commits_its_other_fields",
+     "test": "test_logstore.LogTest.test_33d3_redacted_record_other_fields_bound_by_its_redaction_record",
      "outcome": "pass",
      "detail": null
     },
@@ -663,7 +663,10 @@
      "search_budget_p95_le_5s_at_n10": true,
      "required_met": true
     },
-    "soak_8h": "pending: not run (8 h at a low rate inside one service window)"
+    "soak_8h": {
+     "status": "pending: 8 h cannot finish before 22:30 today",
+     "command_tomorrow_0900": "cd /data/Dexmart/rag && deploy/.venv/bin/python -W ignore -m deploy.load --minutes 480 --users 2 --think 30 90 [--live-igpu only if embed.gpu_holders() shows no non-desktop holder] --out eval/results/Deploy1_1a_soak.json  (ends 17:00; growth > 25 % fails)"
+    }
    }
   },
   "35": {
@@ -723,13 +726,19 @@
     },
     "35_rollback": {
      "note": "worker restarted in-process with the encoder already cached; a cold worker start adds the measured cold start",
-     "release_from": "8d119b26a1c8",
-     "release_to": "f1c67a89954d",
-     "seconds": 1.7,
+     "release_from": "b8e3d42280c4",
+     "release_to": "cc508d362214",
+     "seconds": 1.4,
      "smoke_ok": 10
     }
    }
   }
+ },
+ "rulings_decision16": {
+  "nfkc": "checks and logs use NFKC; search gets the original text (control characters stripped) for parity with retrieve.retrieve(); rerank token cap checked on both",
+  "empty": "empty after removing Cf characters and whitespace",
+  "rate_limit": "status rejected_rate (HTTP 429, RateLimit), counted apart from rejected_busy",
+  "redaction": "redacted records carry only redacted_by + content_sha256; accepted via a matching redaction record and an earlier anchor covering the original; a per-record nonce is redacted with the text so no stored hash confirms a guess"
  },
  "out_of_scope_1a": {
   "31": "answer-mode acceptance (1c) on Generation-1 hardware",

@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import threading
 import uuid
 from pathlib import Path
@@ -31,36 +32,22 @@ REDACTED = "[redacted]"
 STEPS = (1, 2, 3, 4, 5)  # day closure (item 16)
 
 
-# Text fields a redaction may replace (item 16 approved list + question-derived fields, items 16 / 20). The record hash
-# commits to each of them through its own hash, so a redacted record keeps `redacted_fields` {field: value hash} and the
-# verifier recomputes the ORIGINAL sha256: every other field is proven unchanged (review finding: field-by-field check
-# against the anchored chain).
+# Text fields a redaction may replace (item 16 approved list + question-derived fields, items 16 / 20, and `package_id`,
+# the binding hash over the question). Every record also carries a random `nonce` inside its hash; a redaction replaces
+# the nonce too, so neither the kept original sha256 nor content_sha256 lets a guessed name or question be confirmed by
+# hashing (decision 16). A redacted record carries only `redacted_by` and `content_sha256` (item 16 step 3); it no longer
+# reproduces its sha256 and is accepted through its redaction record and the earlier anchored digest.
 REDACTABLE = ("question", "question_nfkc", "user.display_name", "correction_text", "answer", "query_tokens", "identifiers",
-              "hit_terms", "reason")
-
-
-def field_hash(v) -> str:
-    return hashlib.sha256(canon(v)).hexdigest()
-
-
-def _committed(rec: dict, given: dict | None = None) -> dict:
-    out = {k: v for k, v in rec.items() if k not in EXCLUDE and k != "redacted_fields"}
-    given = given or {}
-    for f in REDACTABLE:
-        if "." in f:
-            a, b = f.split(".", 1)
-            if isinstance(out.get(a), dict) and b in out[a]:
-                out[a] = dict(out[a])
-                out[a][b] = {"h": given.get(f) or field_hash(out[a][b])}
-        elif f in out:
-            out[f] = {"h": given.get(f) or field_hash(out[f])}
-    return out
+              "hit_terms", "package_id", "reason")
+NONCE = "nonce"
 
 
 def rec_hash(rec: dict) -> str:
-    """sha256 of the canonical record with each redactable field replaced by {"h": sha256(value)}; for a redacted record
-    the stored `redacted_fields` hashes stand in for the redacted values (so the original hash is reproduced)."""
-    return hashlib.sha256(canon(_committed(rec, rec.get("redacted_fields")))).hexdigest()
+    """sha256 of the canonical record without sha256 / redacted_by / content_sha256."""
+    return hashlib.sha256(canon({k: v for k, v in rec.items() if k not in EXCLUDE})).hexdigest()
+
+
+plain_hash = rec_hash  # content_sha256 of a redacted record: the hash of its current content
 
 
 def line(rec: dict) -> bytes:
@@ -232,6 +219,7 @@ class LogStore:
 
     def _write(self, rec: dict) -> dict:
         rec = dict(rec, seq=self.seq, prev_sha256=self.prev)
+        rec.setdefault(NONCE, secrets.token_hex(16))
         rec["sha256"] = rec_hash(rec)
         os.write(self.fd, line(rec))  # O_APPEND, one write per record
         os.fsync(self.fd)
@@ -385,7 +373,7 @@ def chain_ok(recs: list[dict]) -> bool:
 
 # --- verifier (33(b)-(d3)) ---------------------------------------------------------------------------------------------
 def verify_audit(cfg: Config, anchors: list[dict]) -> list[dict]:
-    """audit_tiers.jsonl (item 15): chain, record hashes (redacted reasons reproduce theirs) and its record anchors."""
+    """audit_tiers.jsonl (item 15): chain, record hashes, redacted reasons (item 16 rule) and its record anchors."""
     p = cfg.state / "audit_tiers.jsonl"
     if not p.exists():
         return []
@@ -395,10 +383,17 @@ def verify_audit(cfg: Config, anchors: list[dict]) -> list[dict]:
     for x in recs:
         if x.get("prev_sha256") != prev:
             errs.append({"segment": "audit_tiers", "seq": x.get("seq"), "error": "prev_sha256 break"})
-        if rec_hash(x) != x.get("sha256"):
+        if x.get("redacted_by") is not None:  # item 16 rule: matching redaction digest + an earlier anchor covers it
+            rid = x["redacted_by"]
+            pos = next((i for i, a in enumerate(anchors) if a.get("kind") == "audit_tiers_redaction"
+                        and a.get("redaction_id") == rid), None)
+            covered = pos is not None and any(a.get("kind") == "audit_tiers" and (a.get("seq") or -1) >= x.get("seq", 0)
+                                              for a in anchors[:pos])
+            if not (covered and x.get("content_sha256") == rec_hash(x) and x.get("reason") == REDACTED
+                    and x.get(NONCE) == REDACTED):
+                errs.append({"segment": "audit_tiers", "seq": x.get("seq"), "error": "redacted audit record not covered"})
+        elif rec_hash(x) != x.get("sha256"):
             errs.append({"segment": "audit_tiers", "seq": x.get("seq"), "error": "content does not match sha256"})
-        if x.get("redacted_fields") and (set(x["redacted_fields"]) != {"reason"} or x.get("reason") != REDACTED):
-            errs.append({"segment": "audit_tiers", "seq": x.get("seq"), "error": "redaction beyond the reason field"})
         prev = x.get("sha256")
     for a in anchors:
         if a.get("kind") == "audit_tiers" and a.get("seq") is not None:
@@ -409,12 +404,8 @@ def verify_audit(cfg: Config, anchors: list[dict]) -> list[dict]:
     return errs
 
 
-def plain_hash(rec: dict) -> str:
-    return hashlib.sha256(canon({k: v for k, v in rec.items() if k not in EXCLUDE and k != "redacted_fields"})).hexdigest()
-
-
 def verify(cfg: Config) -> dict:
-    """Chain, record hashes (a redacted record reproduces its original hash from `redacted_fields`), redaction records,
+    """Chain, record hashes, redacted records (matching redaction record + the original digest anchored earlier),
     anchors (unclosed segments included). Reports orphan request_starts (33(b)) and the unanchored tail."""
     errors, redacted = [], 0
     anchors = read_anchors(cfg.anchor / "anchors.jsonl")
@@ -437,6 +428,10 @@ def verify(cfg: Config) -> dict:
         if x.get("kind") == "redaction":
             for t in x["targets"]:
                 reds[(t["segment"], t["seq"])] = t | {"redaction_id": x["redaction_id"]}
+    red_pos: dict[str, int] = {}  # position of the first anchor of each redaction (anchors before it predate it)
+    for i, a in enumerate(anchors):
+        if a.get("redaction_id") and a["redaction_id"] not in red_pos:
+            red_pos[a["redaction_id"]] = i
     last_anch: dict[str, dict] = {}
     for a in anchors:
         if a.get("seq") is not None and (a.get("segment") not in last_anch or a["seq"] >= last_anch[a["segment"]]["seq"]):
@@ -457,17 +452,23 @@ def verify(cfg: Config) -> dict:
                 errors.append(where | {"error": "checkpoint does not continue the chain"})
         elif x.get("prev_sha256") != prev:
             errors.append(where | {"error": "prev_sha256 break"})
-        if rec_hash(x) != x.get("sha256"):
-            errors.append(where | {"error": "content does not match sha256"})
-        elif x.get("redacted_fields") is not None or x.get("redacted_by") is not None:
+        if x.get("redacted_by") is not None:
+            # item 16: content no longer matches sha256; accepted only with a matching redaction record whose content
+            # hash it reproduces, and when an anchor made before the redaction covers the original record
             t = reds.get((seg, x.get("seq")))
-            rf = x.get("redacted_fields") or {}
-            if not (t and x.get("redacted_by") == t["redaction_id"] and t["old_sha256"] == x["sha256"]
-                    and set(rf) == set(t["fields"]) and set(rf) <= set(REDACTABLE)
-                    and all(_get(x, f) == REDACTED for f in rf)):
+            fl = (t or {}).get("fields") or []
+            covered = t is not None and any(a.get("segment") == seg and a.get("seq") is not None and a["seq"] >= x["seq"]
+                                            for a in anchors[:red_pos.get(t["redaction_id"], 0)])
+            if not (t and x["redacted_by"] == t["redaction_id"] and t["old_sha256"] == x.get("sha256")
+                    and x.get("content_sha256") == rec_hash(x) == t.get("new_content_sha256")
+                    and set(fl) <= set(REDACTABLE) | {NONCE} and NONCE in fl and all(_get(x, f) == REDACTED for f in fl)):
                 errors.append(where | {"error": "redacted record without a matching redaction record"})
+            elif not covered:
+                errors.append(where | {"error": "redacted record not covered by an earlier anchored digest"})
             else:
                 redacted += 1
+        elif rec_hash(x) != x.get("sha256"):
+            errors.append(where | {"error": "content does not match sha256"})
         if files[seg]["state"] == "unclosed" and (x.get("seq") or 0) > last_anch.get(seg, {}).get("seq", -1):
             damage += errors
             errors = errors_here
@@ -554,13 +555,13 @@ def check_redaction(old: list[bytes], new: list[bytes], targets: dict[int, list[
                 raise RedactionAborted(f"redaction aborted: unnamed record seq {i} differs")
             continue
         ra, rb = json.loads(a), json.loads(b)
-        if set(rb) - set(ra) - {"redacted_by", "content_sha256", "redacted_fields"} or set(ra) - set(rb):
+        if set(rb) - set(ra) - {"redacted_by", "content_sha256"} or set(ra) - set(rb):
             raise RedactionAborted(f"redaction aborted: seq {i} keys changed beyond the allowed additions")
-        if rb.get("redacted_by") != redaction_id or rb.get("content_sha256") != plain_hash(rb) or rec_hash(rb) != ra["sha256"]:
-            raise RedactionAborted(f"redaction aborted: seq {i} does not reproduce its original hash")
+        if rb.get("redacted_by") != redaction_id or rb.get("content_sha256") != rec_hash(rb) or rb.get("sha256") != ra["sha256"]:
+            raise RedactionAborted(f"redaction aborted: seq {i} lacks a valid redacted_by / content_sha256")
         fa, fb = _flat(ra), _flat(rb)
         for k in set(fa) | set(fb):
-            if k in ("redacted_by", "content_sha256", "redacted_fields"):
+            if k in ("redacted_by", "content_sha256"):
                 continue
             if fa.get(k) != fb.get(k):
                 if k not in targets[i] or fb.get(k) != REDACTED:
@@ -608,7 +609,7 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
             seg = recs[0]["segment"]
             idx = {i: [f for f in fields if _get(x, f) is not None]
                    for i, x in enumerate(recs) if x.get("request_id") in request_ids}
-            idx = {i: f for i, f in idx.items() if f}
+            idx = {i: f + [NONCE] for i, f in idx.items() if f and NONCE in recs[i]}  # the nonce goes with the text
             if not idx:
                 continue
             anchored = [a for a in anchors if a.get("segment") == seg and a.get("file_sha256")]
@@ -621,7 +622,6 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
             for i, fl in idx.items():
                 x = dict(json.loads(raw[i]))
                 x = json.loads(json.dumps(x))
-                x["redacted_fields"] = {f: field_hash(_get(x, f)) for f in fl}
                 for f in fl:
                     _set(x, f, REDACTED)
                 x["redacted_by"] = rid

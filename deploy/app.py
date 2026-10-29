@@ -341,8 +341,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             code, body = (400 if chk["reason"] == "empty" else 413), body | {"status": "rejected_input",
                                                                            "message": MSG["empty" if chk["reason"] == "empty" else "rejected_input"]}
         elif not limiter.allow(u["username"]):
-            rec |= {"status": "rejected_busy", "error_class": "RateLimit"}
-            code, body, hdr = 429, body | {"status": "rejected_busy", "message": MSG["rate"]}, {"Retry-After": "60"}
+            rec |= {"status": "rejected_rate", "error_class": "RateLimit"}
+            code, body, hdr = 429, body | {"status": "rejected_rate", "message": MSG["rate"]}, {"Retry-After": "60"}
         else:
             sp = workers.get(lv)
             try:
@@ -545,7 +545,7 @@ def metrics(cfg: Config, store: logstore.LogStore, workers: dict, clock=utcnow) 
         alerts.append("iGPU window violation: worker up after the hard stop")
     return {"count": len(recs), "status": dict(st), "error_rate": round((st["error"] + st["refused_guard"]) / reached, 4) if reached else None,
             "latency_ms": {k: {"p50": _pct(v, .5), "p95": _pct(v, .95), "max": max(v)} for k, v in sorted(lat.items())},
-            "queue": {lv: w.get("queue") for lv, w in wst.items()}, "rejected_busy": st["rejected_busy"],
+            "queue": {lv: w.get("queue") for lv, w in wst.items()}, "rejected_busy": st["rejected_busy"], "rejected_rate": st["rejected_rate"],
             "down_rate": round(down / len(fb), 4) if fb else None, "chain_ok": chain["ok"], "alerts": alerts}
 
 

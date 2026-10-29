@@ -203,7 +203,7 @@ def _audit_append(cfg: Config, p, rec: dict) -> dict:
         recs, _ = logstore.read_records(p)
         if recs:
             prev, seq = recs[-1]["sha256"], recs[-1]["seq"] + 1
-    rec = dict(rec, seq=seq, prev_sha256=prev, segment="audit_tiers")
+    rec = dict(rec, seq=seq, prev_sha256=prev, segment="audit_tiers", nonce=secrets.token_hex(16))
     rec["sha256"] = logstore.rec_hash(rec)
     fd = os.open(p, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
     try:

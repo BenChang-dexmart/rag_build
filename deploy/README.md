@@ -31,6 +31,20 @@ real serving. Lower tiers exist as a data model and are tested on a synthetic co
 | `install/` | `install.sh`, systemd units and timers, `dexrag-ctl` — **run by the operator as root** |
 | `requirements-deploy.txt` | web dependencies pinned with hashes (3) |
 
+## Rulings applied (claude_2 decision 16, 2026-10-29)
+
+- **NFKC (item 6):** the empty / length / token checks and the logged `question_nfkc` use the NFKC form; the text sent
+  to search is the original (control characters stripped), so search stays identical to `retrieve.retrieve()` (30(a)).
+  The rerank token cap is checked on both forms.
+- **Empty:** a question is empty when nothing is left after removing format characters (Cf, e.g. U+200B) and whitespace.
+- **Rate limit:** status `rejected_rate` (HTTP 429, error_class `RateLimit`), counted apart from `rejected_busy`
+  (queue full, 503) in the admin metrics (25), the load / soak report (34) and the pilot numbers (36).
+- **Redaction (item 16):** a redacted record carries only `redacted_by` and `content_sha256`; it no longer matches its
+  `sha256`, and the verifier accepts it only with a matching redaction record (same old sha256, same new content hash,
+  approved fields) and an anchor made before the redaction that covers the original record. Every record carries a
+  random `nonce` inside its hash; a redaction replaces it with the text, so no stored hash (record, package id, binding)
+  lets a guessed name or question be confirmed. Packages lose their binding hashes and are renamed `redacted-<id>-<n>.json`.
+
 ## Development environment and tests (as `ben`, no root)
 
 ```bash

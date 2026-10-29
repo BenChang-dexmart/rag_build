@@ -34,6 +34,11 @@ def clean(text: str) -> str:
     return "".join(out).strip()
 
 
+def is_empty(text: str) -> bool:
+    """Empty after removing format characters (Cf, e.g. U+200B) and whitespace (decision 16)."""
+    return not any(not ch.isspace() and unicodedata.category(ch) != "Cf" for ch in text)
+
+
 def nfkc(text: str) -> str:
     return unicodedata.normalize("NFKC", text)
 
@@ -70,7 +75,7 @@ class Checker:
         n = nfkc(q)
         nt = self.rr_tokens(n)
         out = {"question": q, "question_nfkc": n, "n_tokens_rr": nt, "ok": True, "reason": None}
-        if not n:
+        if is_empty(n):
             out |= {"ok": False, "reason": "empty"}
         elif len(n) > self.max_chars:
             out |= {"ok": False, "reason": "chars"}

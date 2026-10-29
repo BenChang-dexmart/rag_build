@@ -22,7 +22,7 @@ from pathlib import Path
 from deploy import logstore
 from deploy.config import Config, write_private
 
-FIELDS = ["question", "question_nfkc", "user.display_name", "correction_text", "answer", "query_tokens", "identifiers", "hit_terms"]
+FIELDS = ["question", "question_nfkc", "user.display_name", "correction_text", "answer", "query_tokens", "identifiers", "hit_terms", "package_id"]
 
 
 def request_ids_of(cfg: Config, username: str) -> set[str]:
@@ -35,15 +35,23 @@ def request_ids_of(cfg: Config, username: str) -> set[str]:
 
 
 def other_stores_for(cfg: Config, username: str):
+    seen: list[str] = []  # package ids found by the dry run (the log copy of package_id is redacted before step 6)
+
     def run(rid: str, ids: set[str], fields: list[str], dry: bool) -> list[dict]:
         changes = []
         # packages: package ids from the user's answer-mode request records
         pids = []
         for sg in logstore.segments(cfg.logs):
             for x in logstore.read_records(sg.path)[0]:
-                if x.get("request_id") in ids and x.get("package_id"):
+                if x.get("request_id") in ids and x.get("package_id") and x["package_id"] != logstore.REDACTED:
                     pids.append(x["package_id"])
-        changes.append({"store": "packages", "package_ids": sorted(set(pids)), "fields": ["answer_view.question", "answer"]})
+        if dry:
+            seen[:] = pids
+        else:
+            pids = sorted(set(pids) | set(seen))
+        changes.append({"store": "packages", "n_packages": len(set(pids)),  # ids are question hashes: never listed (decision 16)
+                        "fields": ["answer_view.question", "answer", "trace.normalized", "trace.binding_sha256",
+                                   "trace.ans_input_sha256", "file name"]})
         # curation candidates
         cand_p = cfg.curation / "candidates.jsonl"
         cands = [json.loads(x) for x in cand_p.read_text("utf-8").splitlines() if x.strip()] if cand_p.exists() else []
@@ -59,7 +67,7 @@ def other_stores_for(cfg: Config, username: str):
         changes.append({"store": "audit_tiers", "seqs": aud_hit, "fields": ["reason"]})
         if dry:
             return changes
-        for pid in set(pids):
+        for k_pid, pid in enumerate(sorted(set(pids))):
             p = cfg.packages / f"{pid}.json"
             if p.exists():
                 pk = json.loads(p.read_text("utf-8"))
@@ -72,8 +80,14 @@ def other_stores_for(cfg: Config, username: str):
                 for k in ("answer", "llm_ans", "claims"):  # generated text may quote the question
                     if k in pk:
                         pk[k] = logstore.REDACTED
+                if isinstance(tr, dict):  # hashes over the question would confirm a guess (decision 16)
+                    for h in ("binding_sha256", "ans_input_sha256"):
+                        if h in tr:
+                            tr[h] = logstore.REDACTED
                 pk["redacted_by"] = rid
-                write_private(p, json.dumps(pk, ensure_ascii=False, sort_keys=True).encode())
+                out = cfg.packages / f"redacted-{rid}-{k_pid}.json"  # the old name is the binding hash
+                write_private(out, json.dumps(pk, ensure_ascii=False, sort_keys=True).encode())
+                p.unlink()
         if hit:
             keep = []
             for c in cands:
@@ -89,12 +103,12 @@ def other_stores_for(cfg: Config, username: str):
             idx = {}
             for s in aud_hit:
                 x = json.loads(raw[s])
-                x["redacted_fields"] = {"reason": logstore.field_hash(x["reason"])}
                 x["reason"] = logstore.REDACTED
+                x[logstore.NONCE] = logstore.REDACTED
                 x["redacted_by"] = rid
-                x["content_sha256"] = logstore.plain_hash(x)
+                x["content_sha256"] = logstore.rec_hash(x)
                 new[s] = logstore.line(x)
-                idx[s] = ["reason"]
+                idx[s] = ["reason", logstore.NONCE]
             logstore.check_redaction(raw, new, idx, rid)  # same field-by-field rule
             write_private(aud_p, b"".join(new))
             logstore.write_handoff(cfg.handoff, {"kind": "audit_tiers_redaction", "segment": "audit_tiers", "file": aud_p.name,

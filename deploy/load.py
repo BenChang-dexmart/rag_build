@@ -125,13 +125,14 @@ def main() -> int:
             for k, v in (x.get("latency_ms") or {}).items():
                 lat.setdefault(k, []).append(v)
         v = logstore.verify(cfg)
-        errs = {k: n for k, n in st.items() if k not in ("ok", "rejected_busy")}
+        errs = {k: n for k, n in st.items() if k not in ("ok", "rejected_busy", "rejected_rate")}
         first = samples[: max(1, len(samples) // 10)]
         last = samples[-max(1, len(samples) // 10):]
         growth = (sum(last) / len(last)) / (sum(first) / len(first)) - 1 if samples else None
         out = {"minutes": a.minutes, "users": a.users, "think_s": list(a.think), "live_igpu_rerank": live,
                "note": None if live else "store-covered dev questions only; no live iGPU rerank: latency excludes reranking",
                "requests_sent": len(sent), "request_records": len(req), "statuses": st, "http_codes": codes,
+               "rejected_busy": st.get("rejected_busy", 0), "rejected_rate": st.get("rejected_rate", 0),
                "errors_other_than_busy": errs, "lost_records": len(set(sent) - {x["request_id"] for x in req}),
                "chain_ok": v["ok"], "orphans": len(v["orphan_request_starts"]),
                "latency_ms": {k: {"p50": pct(x, .5), "p95": pct(x, .95), "max": max(x)} for k, x in sorted(lat.items())},

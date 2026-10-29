@@ -169,7 +169,10 @@ def main() -> int:
     items["35"]["result"] = {k: fragments[k] for k in fragments if k.startswith("35_")}
     if a.load and a.load.exists():
         ld = json.loads(a.load.read_text())
-        items["34"]["result"] = {"load": ld, "soak_8h": "pending: not run (8 h at a low rate inside one service window)"}
+        items["34"]["result"] = {"load": ld, "soak_8h": {"status": "pending: 8 h cannot finish before 22:30 today",
+                     "command_tomorrow_0900": "cd /data/Dexmart/rag && deploy/.venv/bin/python -W ignore -m deploy.load "
+                     "--minutes 480 --users 2 --think 30 90 [--live-igpu only if embed.gpu_holders() shows no non-desktop "
+                     "holder] --out eval/results/Deploy1_1a_soak.json  (ends 17:00; growth > 25 % fails)"}}
         items["34"]["status"] = "partial (load reported; 8-hour soak pending)" if ld.get("required_met") else "not met"
     else:
         items["34"]["status"] = "pending"
@@ -187,6 +190,11 @@ def main() -> int:
                      "fail": sum(r["outcome"] in ("fail", "error") for r in rows),
                      "skip": sum(r["outcome"] == "skip" for r in rows)},
            "items": items,
+           "rulings_decision16": {
+               "nfkc": "checks and logs use NFKC; search gets the original text (control characters stripped) for parity with retrieve.retrieve(); rerank token cap checked on both",
+               "empty": "empty after removing Cf characters and whitespace",
+               "rate_limit": "status rejected_rate (HTTP 429, RateLimit), counted apart from rejected_busy",
+               "redaction": "redacted records carry only redacted_by + content_sha256; accepted via a matching redaction record and an earlier anchor covering the original; a per-record nonce is redacted with the text so no stored hash confirms a guess"},
            "out_of_scope_1a": {"31": "answer-mode acceptance (1c) on Generation-1 hardware", "36": "1b pilot exit criteria"}}
     text = json.dumps(out, indent=1, ensure_ascii=False, sort_keys=False) + "\n"
     import llm1

@@ -20,6 +20,13 @@ def req(i: int, user: str = "alice", **kw) -> dict:
             "status": "ok", "record_level": "L3"} | kw
 
 
+import hashlib as _hl  # noqa: E402
+
+from deploy.config import canon as _canon  # noqa: E402
+
+PID = _hl.sha256(_canon({"question": "alice answer-mode question"})).hexdigest()  # a binding-style hash over the question
+
+
 class LogTest(unittest.TestCase):
     def setUp(self):
         self.cfg, self.d = H.tmp_cfg()
@@ -238,7 +245,7 @@ class LogTest(unittest.TestCase):
         new.write_bytes(b"".join(logstore.line(x) for x in recs))
         self.assertFalse(logstore.verify(self.cfg)["ok"])
 
-    def test_33d3_redacted_record_still_commits_its_other_fields(self):
+    def test_33d3_redacted_record_other_fields_bound_by_its_redaction_record(self):
         st = self._closed_two_users()
         logstore.redact(st, {"r0"}, ["question", "question_nfkc"], "t", "a", "o", lambda: H.anchor_now(self.cfg))
         H.anchor_now(self.cfg)
@@ -246,13 +253,13 @@ class LogTest(unittest.TestCase):
         new = next(self.cfg.logs.glob("req-2026-10-29.r1.closed.jsonl"))
         recs = [json.loads(x) for x in new.read_bytes().splitlines()]
         i = next(k for k, x in enumerate(recs) if x.get("redacted_by") and x.get("kind") == "request")
-        self.assertEqual(recs[i]["sha256"], logstore.rec_hash(recs[i]), "redacted record reproduces the original hash")
+        self.assertNotEqual(recs[i]["sha256"], logstore.rec_hash(recs[i]), "item 16: content no longer matches sha256")
         recs[i]["status"] = "error"  # a non-redacted field changed alongside the redaction
         recs[i]["content_sha256"] = logstore.plain_hash(recs[i])
         os.chmod(new, 0o600)
         new.write_bytes(b"".join(logstore.line(x) for x in recs))
         errs = logstore.verify(self.cfg)["errors"]
-        self.assertTrue(any(e.get("seq") == i and "content does not match" in e["error"] for e in errs), errs)
+        self.assertTrue(any(e.get("seq") == i and "without a matching redaction record" in e["error"] for e in errs), errs)
 
     def test_33d_closed_file_renamed_unclosed_detected(self):
         st = H.store(self.cfg, self.clock)
@@ -306,6 +313,38 @@ class LogTest(unittest.TestCase):
                 finally:
                     H.cleanup(d)
 
+    def assert_no_hash_confirms(self, originals: dict, guesses: list[str]) -> None:
+        """Decision 16: after erasure, no stored value lets a correct guess be confirmed by hashing: neither a hash of a
+        guessed value, nor the guessed original record (all its kept fields + the right guesses) re-hashed."""
+        import hashlib
+        import re as _re
+        from deploy.config import canon
+        found = set()
+        for root in (self.cfg.state, self.cfg.anchor, self.cfg.handoff, self.cfg.export):
+            for f in (root.rglob("*") if root.exists() else []):
+                if f.is_file():
+                    found |= set(_re.findall(r"[0-9a-f]{64}", f.read_bytes().decode("utf-8", "replace")))
+                    found |= set(_re.findall(r"[0-9a-f]{64}", f.name))
+        cands = set()
+        for g in guesses:
+            cands |= {hashlib.sha256(g.encode()).hexdigest(), hashlib.sha256(canon(g)).hexdigest(),
+                      hashlib.sha256(canon({"question": g})).hexdigest()}
+        for g in self.cfg.logs.glob("*.jsonl"):
+            for x in logstore.read_records(g)[0]:
+                if x.get("redacted_by") and x.get("request_id") in originals:
+                    o = originals[x["request_id"]]
+                    guess = {k: v for k, v in x.items() if k not in ("redacted_by", "content_sha256")}
+                    for k in ("question", "question_nfkc", "answer", "package_id", "user"):
+                        if k in o:
+                            guess[k] = o[k]  # every guess right, except the nonce, which went with the text
+                    for nonce in ("[redacted]", None):
+                        gg = dict(guess)
+                        if nonce is None:
+                            gg.pop("nonce", None)
+                        cands.add(logstore.rec_hash(gg))
+        hits = cands & found
+        self.assertEqual(hits, set(), "a stored hash confirms a guessed name or question")
+
     def test_33d6_person_erasure_reaches_every_real_store(self):
         from deploy import redact
         from deploy.auth import audit_append
@@ -314,10 +353,10 @@ class LogTest(unittest.TestCase):
         self.fill(st, 3, "alice")
         self.fill(st, 3, "bob", start=3)
         st.append({"kind": "request", "request_id": "ra", "user": {"username": "alice", "display_name": "Name alice"},
-                   "question": "alice answer-mode question", "package_id": "p" * 64, "answer": "alice answer", "status": "ok"})
+                   "question": "alice answer-mode question", "package_id": PID, "answer": "alice answer", "status": "ok"})
         st.append({"kind": "auth", "request_id": "auth-1", "event": "login_ok", "user": {"username": "alice", "display_name": "Name alice"}})
         self.cfg.packages.mkdir(parents=True, exist_ok=True)
-        write_private(self.cfg.packages / ("p" * 64 + ".json"), json.dumps({"answer_view": {"question": "alice answer-mode question"}}).encode())
+        write_private(self.cfg.packages / (PID + ".json"), json.dumps({"answer_view": {"question": "alice answer-mode question"}}).encode())
         self.cfg.curation.mkdir(parents=True, exist_ok=True)
         (self.cfg.curation / "candidates.jsonl").write_text(
             json.dumps({"request_id": "r0", "masked_question": "masked alice", "status": "labelled_human_checked"}) + "\n" +
@@ -325,21 +364,27 @@ class LogTest(unittest.TestCase):
             json.dumps({"request_id": "r3", "masked_question": "masked bob", "status": "masked_unchecked"}) + "\n")
         audit_append(self.cfg, {"kind": "user_level_change", "target": "alice", "reason": "Name alice moved", "old_level": "L3", "new_level": "L2"})
         audit_append(self.cfg, {"kind": "user_level_change", "target": "bob", "reason": "bob reason", "old_level": "L3", "new_level": "L2"})
+        originals = {x["request_id"]: x for g in self.cfg.logs.glob("*.jsonl") for x in logstore.read_records(g)[0]
+                     if (x.get("user") or {}).get("username") == "alice"}
         res = redact.redact_person(self.cfg, st, "alice", "erasure (test)", "admin1", "operator", lambda: H.anchor_now(self.cfg))
         self.assertTrue((self.cfg.logs / "req-2026-10-29.s1.r1.closed.jsonl").exists(), "active day closed out of cycle first")
         H.anchor_now(self.cfg)
+        self.assert_no_hash_confirms(originals, ["Name alice", "alice answer-mode question", "alice answer", "Name alice moved"]
+                                     + [f"synthetic question {i} by alice" for i in range(3)])
         self.assertTrue(logstore.verify(self.cfg)["ok"], logstore.verify(self.cfg)["errors"])
         logs = "".join(p.read_text() for p in self.cfg.logs.glob("*.jsonl"))
         self.assertNotIn("Name alice", logs.replace('"display_name":"[redacted]"', ""))
         self.assertNotIn("alice answer", logs)
         self.assertIn("synthetic question 3 by bob", logs)
-        self.assertEqual(json.loads((self.cfg.packages / ("p" * 64 + ".json")).read_text())["answer_view"]["question"], "[redacted]")
+        self.assertFalse((self.cfg.packages / (PID + ".json")).exists(), "the binding-hash file name is gone")
+        pk = [json.loads(x.read_text()) for x in self.cfg.packages.glob("redacted-*.json")]
+        self.assertEqual([x["answer_view"]["question"] for x in pk], ["[redacted]"])
         cands = [json.loads(x) for x in (self.cfg.curation / "candidates.jsonl").read_text().splitlines()]
         self.assertEqual([(c["request_id"], c["masked_question"]) for c in cands], [("r0", "[redacted]"), ("r3", "masked bob")])
         aud, _ = logstore.read_records(self.cfg.state / "audit_tiers.jsonl")
         self.assertEqual([x["reason"] for x in aud], ["[redacted]", "bob reason"])
         self.assertEqual(aud[0]["content_sha256"], logstore.plain_hash(aud[0]))
-        self.assertEqual(aud[0]["sha256"], logstore.rec_hash(aud[0]), "redacted audit record reproduces its original hash")
+        self.assertEqual(aud[0]["nonce"], "[redacted]")
         self.assertEqual({s["store"] for s in res["stores"]},
                          {"packages", "curation_candidates", "errata_candidates", "rd_view", "auth_logs", "audit_tiers"})
 
