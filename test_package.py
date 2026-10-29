@@ -160,8 +160,19 @@ class TruthTable(unittest.TestCase):
                 self.assertEqual(P.transform(off, False)["final"], off["answer_view"]["decision"]["final"])
                 if off["trace"]["ans"]["available"]:
                     self.assertEqual(P.transform(off, True)["final"], on["answer_view"]["decision"]["final"])
+                elif off["trace"]["decision"]["base"]["decision"] == "CLARIFY":  # reviewer: refuse, never a silent CLARIFY
+                    with self.assertRaises(SystemExit):
+                        P.transform(off, True)
                 self.assertEqual("ANS_PARSE_FAILED" in on["answer_view"]["warnings"], pf)
                 self.assertFalse(on["trace"]["ans"]["model_executed"])
+
+    def test_replay_rejects_non_dev_without_echo(self):
+        """Reviewer: a non-dev question is refused with a message that never carries the question text."""
+        b = P.ReplayBackend.__new__(P.ReplayBackend)
+        b.ids, b.routes = {}, {}
+        with self.assertRaises(SystemExit) as e:
+            b.route("SECRET-QUESTION-TEXT")
+        self.assertNotIn("SECRET", str(e.exception.code))
 
     def test_warnings(self):
         cl = hits(3, "pji57") + hits(3, "pji78")

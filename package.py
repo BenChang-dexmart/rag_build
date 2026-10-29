@@ -177,6 +177,8 @@ def transform(package: dict, gate2: bool) -> dict:
     tr, a = package["trace"], package["trace"]["ans"]
     base = (tr["decision"]["base"]["decision"], tr["decision"]["base"]["reasons"])
     rec = {"verdict": a["verdict"], "parse_failed": a["parse_failed"]} if a["available"] else None
+    if gate2 and tr["gate_features"]["n_hits"] and base[0] == "CLARIFY" and rec is None:
+        raise SystemExit("gate2 needs the LLM-ANS verdict of a CLARIFY package; this package has none (build with gate2=True)")
     final, hint, ids = apply_gate2(base, rec) if gate2 and tr["gate_features"]["n_hits"] else (base, None, [])
     return {"final": final[0], "reasons": final[1], "hint": hint, "transforms": ids}
 
@@ -202,8 +204,13 @@ class ReplayBackend:
     def config(self) -> dict:
         return {"name": self.name, "path": self.fit["path"], "config": self.fit["config"], "model": MODEL, "revision": llm1.REV}
 
+    def _id(self, question: str) -> str:
+        if question not in self.ids:  # the message never carries the question (it may be a sealed one)
+            raise SystemExit("the replay backend answers dev questions only")
+        return self.ids[question]
+
     def route(self, question: str) -> dict:
-        return self.routes[self.ids[question]]
+        return self.routes[self._id(question)]
 
     def top6(self, question: str, products) -> tuple[list, dict, list]:
         hits = self.path.top6(question, products)
@@ -214,7 +221,7 @@ class ReplayBackend:
 
     def ans(self, question: str, evidence_projection: list[dict]) -> dict | None:
         """Stored verdict (reconstructed binding, item 8: the stored key holds no input digest)."""
-        a = self.answers.get(self.ids[question])
+        a = self.answers.get(self._id(question))
         return None if a is None else a | {"source": "stored"}
 
     def normalized(self, question: str) -> dict:
