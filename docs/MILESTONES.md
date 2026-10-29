@@ -2518,6 +2518,14 @@ None blocking. GPU-host scoring stays in Generation-1 (decision 6).
   - The marker and `canary_judge` are unchanged. `audit-sample voided` / `markaudit voided` / `audit-apply` attribute every voided canary (item 5d).
   - New gen10 sha256 4dcddc41…42b6 (H1 again). 183 tests OK.
   - claude_2 accepts the kind-fact restriction. No separate review round (operator 2026-10-29 「不要雞蛋裡挑骨頭」); the pilot is the test.
+- 2026-10-29 orchestrator run 4 (pilot) stopped at mark A with `canary-no-answered-ref` (`refused: no_canaries`, M006 / M007 are all-ABSTAIN batches). The full dir was untouched and 30 agent calls were used.
+  - The canary fix works on fact batches: M001–M005 pass 5 / void 0.
+  - Agreement on X04 was 0.235 (`double_all`).
+  - pji78 had 0 of 20 ABSTAIN accepted. Its absence audit checked 1 document per row, while `absence_ok` needs all 5 (`absence-brief-scope`).
+- claude_2 rulings under decision 16 (2026-10-29, run 4):
+  1. **Positive canaries follow the batch's item kind.** A fact item gets an answered PASS ref of kind fact. A gate item (ABSTAIN / CLARIFY) gets an ABSTAIN / CLARIFY ref of kind gate, which is the ref class that marks a gate item USED under the marker rule. This corrects the kind-fact restriction accepted above.
+  2. **The absence audit searches all five documents for every scope**, as `absence_ok` requires. A product-scope ABSTAIN item whose answer sits in another manual is not ABSTAIN. The absence brief changes; the tool stays.
+  3. **Agreement 0.235 (< 0.5) triggers run 3 ruling 3.** Before the full run, a counts-only analysis of the pilot extraction sorts the disagreements: same fact with different wording or matching strictness, against genuinely different facts. Then the extraction brief or the matcher is fixed as the analysis shows.
 
 ## Generation-1（寫答案＋答案檢查＋硬體選擇）— structured-claim generation from Evidence Package v2, deterministic answer checks, candidate generators × hardware configs, Gate-2 recommendation, blind scoring on Benchmark-8, chat-bot head-to-head (spec 2026-10-29 rev 4, approved by claude_2 under COLLABORATION decisions 12–15; stage acceptance 「claude_2 ACCEPTED（待最終驗收）」, PASSED at the operator's final acceptance; fault-finder `reviews/2026-10-29-Generation1-spec.md`, Codex review A `reviews/2026-10-29-Generation1-codexA.md`, Codex review A2 `reviews/2026-10-29-Generation1-codexA2.md` (4 targeted edits applied as stated → rev 4); drafts in `reviews/drafts/`)
 

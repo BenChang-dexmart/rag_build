@@ -78,3 +78,47 @@ Pilot dir started empty (wiped after run 2). Full dir untouched: full `ledger.js
 - Full dir check after the stop: `bv10/` holds only its run-1 files plus `pilot/` (no `ledger.jsonl`, `marks.json`, `canaries.json`, `mark/`, `void/`).
 - Deviations from the bare briefs: every agent prompt pointed to its gen10 brief file; the 6 canary reruns and 6 marker reruns added one sentence "overwrite any existing file named in the brief" (no wider file access).
 - The 2 withheld lines came from tool output inside agent runs; every orchestrator `relay` call passed its lines.
+
+## Orchestrator run 4 (pilot only, `BV10_PILOT=1`, 2026-10-29 from 21:52)
+
+Pilot dir started absent (wiped after run 3). Full dir untouched (ledger 0). gen10 sha256 4dcddc41dad41510519bf93de8cac12445ff1640ec14d78685235db5c44742b6.
+
+### Tool steps (relayed `bv10.py` output)
+
+- lock check: ok
+- sections: `batches: 46, sections: 249, chars: 290340`
+- prep: `sections: 251, files: 4`
+- inv-lookup: `keys: 356, facts: 890, icond: 141, scope_limited: 7, sections: 29`
+- refs: `bundle: 1347, hf8: 12, held: 19`
+- pdf-batches: `batches: 57, facts: 1121` (pilot ran P01, P02)
+- extraction X04 runs 1 / 2 relayed: `rows: 107, accepted: 107`; `rows: 103, accepted: 103`
+- pdfverify P01 / P02 relayed: `records: 20, found: 20` ×2
+- pdf-apply P01: `gold: 15, excluded_wrong_value: 5`; P02: `gold: 18, excluded_wrong_value: 2` (re-applied once by the orchestrator after both agents ended)
+- agreement: `matched: 40, union: 170, agreement: 0.2353, lower: 0.1778, upper: 0.3045, rule: double_all` (below 0.5: run 3 ruling 3 → claude_2 reviews the extraction brief before the full run; not a stop)
+- inv-merge: `tuples: 210, facts: 138, table_gap: 88`
+- used-topics: `keys: 0`
+- proposal relayed: `proposed: 20` ×6 (generic, pji57, pji78, pji106, canopen, mit)
+- absence relayed / gate-add abstain (literal `gate/abstain.<scope>.jsonl`): generic `checked 20, absent 19` → `accepted: 19, rejected: 1`; pji57 `20 / 19` → `19 / 1`; pji78 `20 / 20` → `accepted: 0, rejected: 20`; pji106 `20 / 17` → `17 / 3`; canopen `20 / 15` → `15 / 5`; mit `20 / 15` → `15 / 5` (unresolved 0 each)
+  - pji78 reason code `absence-brief-scope` (structure counts only): absent_true 20, forms ≥ 3 20, zh+en 20, documents ⊇ all five 0 (each audit row lists 1 document). The gen10 absence brief says a product scope searches only that product's manual; `absence_ok` requires all five documents. Not a listed stop; recorded for claude_2. pji78 yield is 0 because of it, not because of exhaustion.
+- inv-hash (pilot): `inventory: 254, sha256: 3ca7377301e6e8fbf4ce6c58ff630ea3658333c040f94b4ef60835532d2b4914`; canopen abstain 15, canopen fact 169, generic abstain 19, mit abstain 15, pji106 abstain 17, pji57 abstain 19
+- mark-batches: `batches: 7, items: 254`
+- canary mark A relayed: M001 `pos 2, neg 2`; M002 `2 / 2`; M003 `1 / 1`; M004 `2 / 2`; M005 `1 / 1`; M006 `pos 0, neg 2`; M007 `pos 0, neg 2`
+- canaries.json: mark_M001_A … mark_M005_A registered (runs 1, voids 0 each); mark_M006_A, mark_M007_A not registered (canary files hold pos 0 / neg 2 each)
+- marker A relayed: M001 `items 44, used 5, unused 39`; M002 `44 / 8 / 36`; M003 `40 / 5 / 35`; M004 `44 / 7 / 37`; M005 `42 / 23 / 19` (all five applied: `mark/out/M00{1..5}.A.applied.json`)
+- marker A M006, M007: `mark-input` refused (`refused: no_canaries`, withheld at the relay as `withheld: 1`; the `batch: mark_M00x_A` token fails the grammar); no marks written
+- mark batch composition (counts only): M001–M004 fact 40 each, candidate refs 15, answered 14; M005 fact 9 + abstain 31, refs 230, answered 7; M006 abstain 40, refs 222, answered 0; M007 abstain 14, refs 222, answered 0
+- status: `ledger: 0, dropped: 0, unaskable: 0, withheld: 3`
+
+### Agents
+
+- briefs written: 33 (extraction 2, pdfverify 2, proposal 6, absence 6, canary 7, marker 7)
+- agent calls: 30 (extraction 2, pdfverify 2, proposal 6, absence 6, mark canary A 7, marker A 7)
+- canaries (mark A): pass 5 (M001–M005), void 0; M006 / M007 not registered. Void attribution (ruling 2): not needed (0 voids); `audit-sample voided` not run.
+- withheld: 3 (relay counter; 2 from the M006 / M007 marker agents' `mark-input`, 1 from the orchestrator's diagnostic reproduction of M006)
+
+### STOP (orchestrator, 22:09): `canary-no-answered-ref` (tool refusal `no_canaries`)
+
+- mark:M006:A and mark:M007:A are abstain-only batches; their candidate lists hold 0 answered refs. The fixed canary brief (gen10 4dcddc41…42b6) allows a positive only on an answered PASS ref of kind fact, so no positive is possible; the canary writers produced pos 0 and registration did not happen; `mark-input` then refuses `no_canaries`. The brief fix covers fact batches only; Gate (abstain) batches have no valid positive under it. A gen10 / bv10 conflict for claude_2; no workaround tried.
+- Steps not reached: marker A M006 / M007, marker B, proposal-volume, pilot assign, writers, checks, comparisons, `merge --pilot`.
+- Not a time stop (stopped 22:09).
+- Full dir check: untouched (no `ledger.jsonl`, `marks.json`, `canaries.json` in `bv10/`).
