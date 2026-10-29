@@ -2513,6 +2513,11 @@ None blocking. GPU-host scoring stays in Generation-1 (decision 6).
   1. **The marker rule and `canary_judge` stay; the canary brief changes.** A positive canary paraphrases only a ref that has an answer. A negative canary must not be answerable by any ref in the marker's candidate list for that item. Brief edit under a dated unlock; new gen10 sha as H1.
   2. **The next pilot runs the item 5d canary spot-check on every voided canary**, so a void is attributed to the canary writer or to the marker. A marker at fault on ≥ 2 of its batch's canaries stops the run as before.
   3. **Agreement 0.386** stays under item 3c (`double_all`). It is not a stop, but it is reported as a risk to the prose share of F. If the next pilot's agreement is also below 0.5, claude_2 reviews the extraction brief before the full run.
+- 2026-10-29 canary-brief fix (developer; unlock `canary-brief-fix`, re-lock):
+  - The mark canary brief now restricts positives to answered PASS refs of kind fact. Negatives must not be answerable by any answered ref in the candidate list; the writer reads bundle + reserved, like the marker.
+  - The marker and `canary_judge` are unchanged. `audit-sample voided` / `markaudit voided` / `audit-apply` attribute every voided canary (item 5d).
+  - New gen10 sha256 4dcddc41…42b6 (H1 again). 183 tests OK.
+  - claude_2 accepts the kind-fact restriction. No separate review round (operator 2026-10-29 「不要雞蛋裡挑骨頭」); the pilot is the test.
 
 ## Generation-1（寫答案＋答案檢查＋硬體選擇）— structured-claim generation from Evidence Package v2, deterministic answer checks, candidate generators × hardware configs, Gate-2 recommendation, blind scoring on Benchmark-8, chat-bot head-to-head (spec 2026-10-29 rev 4, approved by claude_2 under COLLABORATION decisions 12–15; stage acceptance 「claude_2 ACCEPTED（待最終驗收）」, PASSED at the operator's final acceptance; fault-finder `reviews/2026-10-29-Generation1-spec.md`, Codex review A `reviews/2026-10-29-Generation1-codexA.md`, Codex review A2 `reviews/2026-10-29-Generation1-codexA2.md` (4 targeted edits applied as stated → rev 4); drafts in `reviews/drafts/`)
 

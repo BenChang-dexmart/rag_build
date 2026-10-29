@@ -1071,6 +1071,7 @@ def _every_brief_kind(g) -> dict[str, str]:
     for key in ("mark:M001:A", "mark:M001:B", "recheck:W001", "topic:W001", "neardup:W001", "hf8-recheck:hf8"):
         add("canary", key)
     add("recheck", "hf8")
+    add("markaudit", "voided")
     add("extraction", "X02", "2")
     add("pdfverify", "P03")
     return out
@@ -1436,6 +1437,126 @@ class ProposalTargets(Tmp):
         self.assertEqual(plan["canopen"]["volume"], math.ceil(15 / (0.5 * 0.85)))  # 4 assignable of 8 proposed
         self.assertIsNone(plan["mit"]["volume"])  # 0 of 4
         self.assertIn("kind: iabstain", out)
+
+
+class CanaryBriefAndSpotCheck(Tmp):
+    """claude_2 run 3 rulings 1 and 2 (2026-10-29): the mark canary brief is consistent with the marker rule (positives only
+    from a reference that has an answer, negatives answerable by no reference in the candidate list), and the item 5d spot-check
+    can be pointed at the voided canaries. Assertions name tokens, not sentences."""
+    SRC = gen1_sets.GEN10
+
+    def brief(self, key):
+        if not self.SRC.exists():
+            self.skipTest("gen10 not installed")
+        base = self.d / "bv10"
+        base.mkdir(exist_ok=True)
+        return _load_gen10(self.SRC, base, False).build("canary", [key])
+
+    def test_positive_canary_is_restricted_to_refs_that_have_an_answer(self):
+        txt = self.brief("mark:M001:A")
+        pos = next(x for x in txt.splitlines() if x.startswith("- pos:"))
+        self.assertIn("refs list", pos)  # the reference comes from the marker's candidate list
+        self.assertIn("must have an answer", pos)
+        self.assertIn("never paraphrase a reference that has none", pos)
+        rule = next(x for x in txt.splitlines() if x.startswith("A reference has an answer only when"))
+        self.assertIn("expected_gate is PASS", rule)
+        self.assertIn("answerability is answerable", rule)
+        for gate in ("CLARIFY", "ABSTAIN", "ESCALATE"):
+            self.assertIn(gate, rule)
+        self.assertIn("kind is always fact", txt)  # a Gate kind would only be USED via a CLARIFY / ABSTAIN ref
+
+    def test_negative_canary_must_match_no_ref_in_the_candidate_list(self):
+        txt = self.brief("mark:M001:B")
+        neg = next(x for x in txt.splitlines() if x.startswith("- neg:"))
+        self.assertIn("no reference with an answer in the refs list", neg)
+        self.assertIn("not only one reference", neg)  # not just the paired reference
+        self.assertIn("none of them may ask", neg)
+        # the writer reads what the marker reads: the batch entry's refs and both reference files
+        self.assertIn("mark/batches.json", txt)
+        self.assertIn("refs/bundle.jsonl", txt)
+        self.assertIn("refs/reserved.jsonl", txt)
+        self.assertIn("field refs", txt)
+
+    def test_other_comparison_canary_briefs_are_unchanged(self):
+        for key in ("recheck:W001", "topic:W001", "neardup:W001", "hf8-recheck:hf8"):
+            txt = self.brief(key)
+            self.assertNotIn("reserved.jsonl", txt, key)
+            self.assertNotIn("has an answer", txt, key)
+            self.assertIn("with a different attribute or condition", txt, key)
+
+    def test_voided_audit_brief_is_a_separate_mode(self):
+        if not self.SRC.exists():
+            self.skipTest("gen10 not installed")
+        base = self.d / "bv10"
+        base.mkdir(exist_ok=True)
+        g = _load_gen10(self.SRC, base, False)
+        plain, voided = g.build("markaudit", []), g.build("markaudit", ["voided"])
+        self.assertNotEqual(plain, voided)
+        self.assertIn("audit-apply audit/mark_out.json", voided)
+        self.assertIn("mark/batches.json", voided)
+        self.assertIn("has an answer", voided)
+        self.assertIn("CORRECT|WRONG", voided)
+        self.assertNotIn("SAME|SECTION", voided)
+        self.assertIn("SAME|SECTION", plain)  # the plain item 5d audit brief is untouched
+
+    def _void(self, key, ids_wrong=(), n=2):
+        """Register canaries for `key` and void with the misjudged ids; returns the registration."""
+        reg = bv10.canary_register(key, [{"type": "pos", "ref": "dev-001", "item": "a"}, {"type": "neg", "item": "b"},
+                                         {"type": "neg", "item": "c"}], {"dev-001"})
+        ids = sorted(reg)
+        src = self.d / f"{key.replace(':', '_')}.json"
+        src.write_text("{}", "utf-8")
+        bv10.canary_void(key, src, ids[:n])
+        return reg, ids[:n]
+
+    def test_void_records_the_misjudged_canaries_and_audit_sample_targets_them(self):
+        with mock.patch.object(bv10, "lock_check"):
+            reg, bad = self._void("mark:M001:A")
+            keep = bv10.canary_register("mark:M002:A", [{"type": "pos", "ref": "dev-001"}, {"type": "neg"}], {"dev-001"})
+            self.assertEqual(bv10.voided_canaries(), {"mark:M001:A": sorted(bad)})
+            self.assertTrue(set(bad) < set(reg))
+            self.assertNotIn(bad[0], bv10.voided_canaries().get("mark:M002:A", []))
+            out, line = self.quiet(bv10.cmd_audit_sample, "voided")
+            mi = bv10.jload(self.d / "audit" / "mark_in.json")
+            self.assertEqual((mi["items"], mi["canaries"]), ([], sorted(bad)))  # every voided canary, no items, no clean batch
+            self.assertIn("canaries: 2", line)
+            self.assertFalse(set(keep) & set(mi["canaries"]))
+            with self.assertRaises(bv10.Refused):
+                bv10.cmd_audit_sample("nonsense")
+            with mock.patch.object(bv10, "inventory", return_value=[]), mock.patch.object(bv10, "assignable", return_value={}):
+                bv10.jsave(self.d / "marks.json", {})
+                self.quiet(bv10.cmd_audit_sample)  # the full audit sample always includes the voided canaries
+            self.assertTrue(set(bad) <= set(bv10.jload(self.d / "audit" / "mark_in.json")["canaries"]))
+
+    def test_audit_apply_attributes_a_void_to_the_writer_or_the_marker(self):
+        with mock.patch.object(bv10, "lock_check"):
+            _, bad1 = self._void("mark:M001:A")
+            _, bad2 = self._void("mark:M003:A")
+            res = {"items": {}, "canaries": {bad1[0]: "CORRECT", bad1[1]: "CORRECT", bad2[0]: "WRONG", bad2[1]: "CORRECT"}}
+            (self.d / "audit").mkdir(exist_ok=True)
+            bv10.jsave(self.d / "audit" / "mark_out.json", res)
+            _, out = self.quiet(bv10.cmd_audit_apply, "audit/mark_out.json")
+            lines = out.strip().splitlines()
+            self.assertIn("batch: M001, marker: A, canaries: 2, wrong: 0, markers: 2, stopped: 1", lines[0])  # marker at fault on 2
+            self.assertIn("batch: M003, marker: A, canaries: 2, wrong: 1, markers: 1, stopped: 0", lines[1])
+            self.assertEqual(bv10.jload(self.d / "marks_state.json")["canary_spot"]["M001".join(("mark:", ":A"))]["markers"], 2)
+            self.assertNotIn("audit", bv10.jload(self.d / "marks_state.json"))  # a canary-only file is not the item 5d audit
+            bv10.jsave(self.d / "audit" / "short.json", {"items": {}, "canaries": {bad1[0]: "CORRECT"}})
+            with self.assertRaises(bv10.Refused):  # a voided canary without a verdict
+                bv10.cmd_audit_apply("audit/short.json")
+
+    def test_cmd_mark_void_passes_the_misjudged_canaries_to_the_record(self):
+        with mock.patch.object(bv10, "lock_check"):
+            bv10.lsave(self.d / "refs" / "bundle.jsonl", [{"id": "dev-001"}])
+            bv10.lsave(self.d / "refs" / "reserved.jsonl", [])
+            bv10.jsave(self.d / "mark" / "batches.json", [{"batch": "M001", "items": ["lf-a"], "refs": ["dev-001"]}])
+            reg = bv10.canary_register("mark:M001:A", [{"type": "pos", "ref": "dev-001"}, {"type": "neg"}], {"dev-001"})
+            pos, neg = (next(k for k, v in reg.items() if v["type"] == t) for t in ("pos", "neg"))
+            bv10.jsave(self.d / "mark" / "out" / "M001.A.json", {"lf-a": {"mark": "UNUSED"}, pos: {"mark": "UNUSED"},
+                                                                  neg: {"mark": "UNUSED"}})  # the positive is missed
+            rc, _ = self.quiet(bv10.cmd_mark, "M001", "A")
+            self.assertEqual(rc, 1)
+            self.assertEqual(bv10.voided_canaries(), {"mark:M001:A": [pos]})
 
 
 class StepsG(unittest.TestCase):

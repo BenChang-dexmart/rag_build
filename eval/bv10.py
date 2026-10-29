@@ -1301,11 +1301,14 @@ def canary_judge(reg: dict, dec: dict, used_word: str = "USED", listed_only: boo
     return bad
 
 
-def canary_void(batch: str, src: Path) -> str:
-    """Void a batch: decisions archived (not applied); the second failure of a batch stops it."""
+def canary_void(batch: str, src: Path, bad=()) -> str:
+    """Void a batch: decisions archived (not applied); the second failure of a batch stops it. `bad`: the canaries the decision
+    file misjudged (`canary_judge`); they are kept on the batch entry (outside `runs`) for the item 5d spot-check
+    (`voided_canaries`, claude_2 ruling 2, 2026-10-29)."""
     st = jload(WORK / CANARIES, {})
     b = st[batch]
     b["voids"] += 1
+    b["misjudged"] = sorted(set(b.get("misjudged", [])) | set(bad))
     stopped = b["voids"] >= 2
     b["stopped"] = stopped
     jsave(WORK / CANARIES, st)
@@ -1313,6 +1316,11 @@ def canary_void(batch: str, src: Path) -> str:
     dst.parent.mkdir(parents=True, exist_ok=True)
     os.replace(src, dst)
     return "stopped" if stopped else "voided"
+
+
+def voided_canaries() -> dict[str, list[str]]:
+    """Per batch key, the canaries whose misjudgement voided a decision file (recorded by `canary_void`)."""
+    return {k: sorted(b["misjudged"]) for k, b in sorted(jload(WORK / CANARIES, {}).items()) if b.get("misjudged")}
 
 
 def strip_canaries(dec: dict, reg: dict) -> dict:
@@ -1459,7 +1467,7 @@ def cmd_mark(batch: str, marker: str) -> int:
     reg = canary_current(f"mark:{batch}:{marker}")
     out, verdict = mark_apply(b, marker, dec, prior, bundle, reserved, reg)
     if verdict == "void":
-        s = canary_void(f"mark:{batch}:{marker}", src)
+        s = canary_void(f"mark:{batch}:{marker}", src, canary_judge(reg, dec))
         say(batch=batch, marker=marker, status=s)
         return 1
     for i, m in out.items():
@@ -1509,13 +1517,22 @@ def cmd_recall_apply(path: str) -> None:
     say(sample=len(found), misses=misses, outside=outside, widened=len(wid) if first else 0)
 
 
-def cmd_audit_sample() -> None:
+def cmd_audit_sample(only: str = "") -> None:
+    """Item 5d. `voided` (claude_2 ruling 2, run 3): the audit input holds every voided canary (`voided_canaries`) and no items, so
+    a void is attributed to the canary writer or to the marker. Without it, the seeded 10 canaries plus every voided one."""
     lock_check()
+    if only not in ("", "voided"):
+        raise Refused("refused: kind")
+    voided = sorted({c for ids in voided_canaries().values() for c in ids})
+    if only == "voided":
+        jsave(WORK / "audit" / "mark_in.json", {"items": [], "canaries": voided})
+        say(canaries=len(voided), batches=len(voided_canaries()))
+        return
     marks = jload(WORK / "marks.json", {})
     asg = assignable(marks, inventory())
     used = seeded([i for i, v in asg.items() if v == "USED"], SPEC["mark_audit_n"], "audit-used")
     free = seeded([i for i, v in asg.items() if v == "assignable"], SPEC["mark_audit_n"], "audit-free")
-    can = seeded(list(canary_ids()), SPEC["canary_audit_n"], "audit-canary")
+    can = sorted(set(seeded(list(canary_ids()), SPEC["canary_audit_n"], "audit-canary")) | set(voided))
     jsave(WORK / "audit" / "mark_in.json", {"items": seeded(used + free, len(used + free), "audit-mix"), "canaries": can})
     say(used=len(used), assignable=len(free), canaries=len(can))
 
@@ -1525,6 +1542,23 @@ def cmd_audit_apply(path: str) -> None:
     assignable item to a third marker, once."""
     lock_check()
     res = jload(WORK / path, {})
+    voided = voided_canaries()
+    verdict = res.get("canaries", {})
+    if any(c not in verdict for ids in voided.values() for c in ids):
+        raise Refused("refused: canaries_invalid")
+    if voided:  # claude_2 ruling 2: per batch, a misjudged canary judged WRONG is the canary writer's fault, CORRECT the marker's
+        spot = {}
+        for key, ids in voided.items():
+            w, m = (sum(verdict[c] == v for c in ids) for v in ("WRONG", "CORRECT"))
+            spot[key] = {"canaries": len(ids), "wrong": w, "markers": m}
+            kind, batch, *mk = key.split(":")
+            lead = {"marker": mk[0]} if kind == "mark" else {"kind": kind.replace("-", "")}
+            say(batch=batch, **lead, canaries=len(ids), wrong=w, markers=m, stopped=int(m >= 2))
+        st = jload(WORK / "marks_state.json", {})
+        st["canary_spot"] = spot
+        jsave(WORK / "marks_state.json", st)
+        if not res.get("items"):
+            return
     marks = jload(WORK / "marks.json", {})
     asg = assignable(marks, inventory())
     free = [i for i in res.get("items", {}) if asg.get(i) == "assignable"]
@@ -2247,7 +2281,8 @@ def cmd_apply(batch: str, kind: str) -> int:
     st = status_map()
     new, ent, c = apply_decisions(batch, kind, dec, rows, st, bundle | reserved, within, reg, str(src.relative_to(WORK)))
     if c.get("void"):
-        say(batch=batch, kind=kind.replace("-", ""), status=canary_void(f"{kind}:{batch}", src))
+        say(batch=batch, kind=kind.replace("-", ""),
+            status=canary_void(f"{kind}:{batch}", src, canary_judge(reg, dec, listed_only=True)))
         return 1
     if batch != "hf8":
         lsave(WORK / "draft" / f"{batch}.jsonl", new)
@@ -2687,7 +2722,7 @@ COMMANDS = {
     "pdf-apply": lambda a: cmd_pdf_apply(a[0]), "gate-add": lambda a: cmd_gate_add(a[0], a[1], a[2]),
     "inv-hash": lambda a: cmd_inv_hash(), "refs": lambda a: cmd_refs(), "mark-batches": lambda a: cmd_mark_batches(),
     "mark": lambda a: cmd_mark(a[0], a[1]), "recall-sample": lambda a: cmd_recall_sample(),
-    "recall-apply": lambda a: cmd_recall_apply(a[0]), "audit-sample": lambda a: cmd_audit_sample(),
+    "recall-apply": lambda a: cmd_recall_apply(a[0]), "audit-sample": lambda a: cmd_audit_sample(*a[:1]),
     "audit-apply": lambda a: cmd_audit_apply(a[0]), "s1": lambda a: cmd_s1(), "assign": lambda a: cmd_assign(PILOT),
     "slots": lambda a: cmd_slots(a[0], a[1:], PILOT),
     "unaskable": lambda a: cmd_unaskable(a[0]), "replace": lambda a: cmd_replace(a[0]),
