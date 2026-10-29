@@ -148,21 +148,26 @@ retyped problems pairs reconcile ledger error double all single extra missing in
 already no needs date reason duplicate inv reference counts bundle exists sha differs invalid name gen spec assign assignment
 decisions entries computed changed extraction yes na wrong value column row header defect novelty limit rewrite evidence
 unsupported ambiguous partial attribute condition question source adjudicated family withheld command plausible reply records
-candidates decided keyed""".split())
+candidates decided keyed
+recheck neardup adjudicate unresolved unknown other f g i""".split())  # last line: kinds, set codes F / G / I, labels the tool emits
 VOCAB |= {w for r in REASONS for w in r.split("-")}
 VOCAB_DIGIT = {"sha256", "pji57", "pji78", "pji106", "gen10", "bv10", "h1", "h2", "n13", "v7a", "v7b", "v7c", "v8", "hf8",
-               "hf10", "hg10", "hi9", "bv8"}
-ID_TOKEN = re.compile(r"-?\d+(?:\.\d+)?%?|[0-9a-f]{64}|c[0-9a-f]{8}|(?:S|R|RX|P|PR|X|M|W)\d{2,4}"
-                      r"|[a-z]{1,4}\d{0,2}-(?=[0-9A-Za-z]*\d)[0-9A-Za-z]{1,12}(?:-(?=[0-9A-Za-z]*\d)[0-9A-Za-z]{1,4})*")
-# ids: slot / batch ids with fixed prefixes, inventory / reference / final ids (a tail always holds a digit, so word pairs
-# such as open-loop never pass); labels that would carry content are refused outright
+               "hf10", "hg10", "hi9", "bv8", "hf8recheck"}
+ID_TOKEN = re.compile(r"-?\d+(?:\.\d+)?%?|[0-9a-f]{64}|c[0-9a-f]{8}"
+                      r"|(?:S|R|RX|P|PR|X|M|W)\d{2,4}"  # slot (S, P), reserve (R, RX, PR) and batch (X, P, M, W) ids
+                      r"|(?:hf10|hg10|hi9|hf8|hg8)-\d{3}"  # final set ids (merge: f"{prefix}-{n:03d}"; hf8 / hg8 reference rows)
+                      r"|hg8-G\d{2}-\d{2}"  # held Benchmark-8 part A draft ids (batch hg8-GNN, row NN)
+                      r"|(?:lf|lc|pf|gc|gt|ga|gi)-[0-9a-f]{12}"  # inventory ids: inv_id(prefix, ...) = prefix + 12 hex of sha256
+                      r"|pv-\d{4}")  # PDF verifier record refs
+# ids: only the forms this tool mints (and the sealed-set prefixes it relays); any other `word-NN` token must be made of
+# vocabulary words, so `rpm-3000`, `mode-8`, `max-T1` or `open-loop` never pass; labels that would carry content are refused
 DENY_LABELS = {"value", "answer", "question", "evidence", "text", "title", "item", "attribute", "condition", "topic", "name"}
 WITHHELD = {"n": 0}
 
 
 def relay_ok(text: str) -> bool:
     """Item 6g: every non-empty line is `label: value` pairs (`,` or `;` between pairs); a value is a token or a list of
-    tokens. A token with a digit is an id, count, percentage or digest; every other word (labels and tokens split at
+    tokens. A number, percentage, digest or one of the id forms in ID_TOKEN passes; every other word (labels and tokens split at
     _ . -) must be in the fixed vocabulary. Anything else (sentences, question text, evidence) fails."""
     for line in str(text).splitlines():
         if not line.strip():
@@ -846,12 +851,17 @@ def apply_pdf(rows: list[dict], refmap: dict, out: dict, page_of: dict | None = 
     return c
 
 
+def _pdf_label(verdict: str) -> str:
+    """A pdf_verdict (`excluded:wrong-row`, `unsettled:other-condition-row`) or `unknown` as a relay label."""
+    return verdict.replace("excluded:", "excluded_").replace("unsettled:", "unsettled_").replace("-", "_")
+
+
 def cmd_pdf_apply(path: str) -> None:
     lock_check()
     rows = lload(WORK / "inv" / "lookup.jsonl")
     c = apply_pdf(rows, jload(WORK / "pdf" / "map.json", {}), jload(WORK / path, {}))
     lsave(WORK / "inv" / "lookup.jsonl", rows)
-    say(gold=c["gold"], **{k.replace("excluded:", "excluded_").replace("-", "_"): v for k, v in c.items() if k != "gold"})
+    say(gold=c["gold"], **{_pdf_label(k): v for k, v in c.items() if k != "gold"})
 
 
 # ------------------------------------------------------------------ item 3e: Gate inventories
@@ -1078,21 +1088,34 @@ def bundle_ids() -> tuple[set, set]:
 CANARIES = "canaries.json"
 
 
+def _split_id(x: str) -> tuple[str, str]:
+    """(prefix, tail): the tail is the last `-` segment, or the part after the leading letters when there is no dash."""
+    if "-" in x:
+        pre, tail = x.rsplit("-", 1)
+        return pre + "-", tail
+    m = re.fullmatch(r"([A-Za-z]*)(.*)", x)
+    return m[1], m[2]
+
+
 def _canary_id(rng: random.Random, like: list[str], known: set) -> str:
-    """Item 6c: a canary id shaped like a real id of the batch (same prefix, same length; hex stays hex, digits stay digits),
-    never equal to a known id. A digits-only tail is drawn just above the batch's largest number (a residual tell: slot
+    """Item 6c: a canary id shaped like a real id of the batch: same prefix, same tail length, and the tail's alphabet
+    follows the real ids of that prefix (a decimal tail stays decimal; it is hex only where the real tails use a-f).
+    Never equal to a known id. A decimal tail is drawn just above the batch's largest number (a residual tell: slot
     numbers are contiguous)."""
     for _ in range(1000):
         tpl = rng.choice(sorted(like)) if like else "c00000000"
-        m = re.fullmatch(r"(.*?[-]?)([0-9a-f]+)", tpl) if "-" in tpl else re.fullmatch(r"([A-Za-z]+)(\d+)", tpl)
-        if not m:
-            cid = f"c{rng.randrange(16 ** 8):08x}"
-        elif "-" in tpl:
-            cid = m[1] + "".join(rng.choice("0123456789abcdef") for _ in m[2])
-        else:
-            top = max([int(re.sub(r"\D", "", x) or 0) for x in like] or [0])
-            cid = f"{m[1]}{top + rng.randrange(1, 40):0{len(m[2])}d}"
-        if cid not in known:
+        pre, tail = _split_id(tpl)
+        peers = [t for q, t in map(_split_id, like) if q == pre and len(t) == len(tail)] or [tail]
+        if any(re.search("[a-f]", t) for t in peers) and all(re.fullmatch(r"[0-9a-f]+", t) for t in peers):
+            cid = pre + "".join(rng.choice("0123456789abcdef") for _ in tail)  # hex tails (inventory ids)
+        elif all(t.isdigit() for t in peers):  # decimal tails (slot, hf8-NNN, hg8-GNN-NN ids)
+            top, w = max(int(t) for t in peers), len(tail)
+            n = top + rng.randrange(1, 40)
+            cid = pre + f"{n if n < 10 ** w else rng.randrange(10 ** w):0{w}d}"
+        else:  # any other tail: keep the class of every character
+            cid = pre + "".join(rng.choice("0123456789") if c.isdigit() else rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ")
+                                if c.isupper() else rng.choice("abcdefghjkmnpqrstuvwxyz") for c in tail)
+        if cid not in known and cid not in like:
             return cid
     raise Refused("refused: canary_id_space")
 
@@ -1639,33 +1662,48 @@ def cmd_unaskable(batch: str) -> None:
     say(batch=batch, unaskable=len(rep))
 
 
+def _cell(i: dict) -> tuple:
+    return (",".join(i.get("tables") or []), str(i.get("attribute")))
+
+
+def _f_cell(i: dict, cls: str | None = None) -> bool:
+    """An F item that sits in a table: it counts toward the 15 % single (table, attribute) cell share (item 7c)."""
+    return CLASS_SET.get(cls or _cls(i)) == "F" and bool(i.get("tables"))
+
+
+def _topic(i: dict, cls: str | None = None):
+    """The CLARIFY / ABSTAIN topic key (item 7c: at most 1 per key); None for every other class."""
+    return i.get("topic_key") or None if (cls or _cls(i)) in ("clarify", "abstain") else None
+
+
 def live_caps(rows: list[dict], st: dict, inv: dict) -> dict:
-    """Keys, per-section key sets and per-section prose counts of the live assigned slots and draws (item 7c caps)."""
-    keys, sec_keys, sec_prose = set(), defaultdict(set), Counter()
+    """Keys, per-section key sets, per-section prose counts, F (table, attribute) cell counts and CLARIFY / ABSTAIN topic
+    keys of the live assigned slots and draws (item 7c caps)."""
+    keys, sec_keys, sec_prose, cells, topics = set(), defaultdict(set), Counter(), Counter(), set()
     for r in rows:
         if (r.get("reserve") and not r.get("drawn")) or not is_live(r["slot"], st):
             continue
         i = inv.get(r["inv_id"], {})
-        k, sec = (tuple(i["key"]) if i.get("key") else None), (tuple(i["home"]) if i.get("home") else None)
-        if k:
-            keys.add(k)
-            if sec:
-                sec_keys[sec].add(k)
-        if i.get("source") == "prose" and sec:
-            sec_prose[sec] += 1
-    return {"keys": keys, "sec_keys": sec_keys, "sec_prose": sec_prose}
+        _take(i, {"keys": keys, "sec_keys": sec_keys, "sec_prose": sec_prose, "cells": cells, "topics": topics}, r.get("class"))
+    return {"keys": keys, "sec_keys": sec_keys, "sec_prose": sec_prose, "cells": cells, "topics": topics}
 
 
-def caps_ok(i: dict, caps: dict) -> bool:
+def caps_ok(i: dict, caps: dict, cls: str | None = None) -> bool:
+    """Item 7c against the live items: lookup key exclusive, section key / prose caps, F cell <= 15 % of the planned F slots,
+    one CLARIFY / ABSTAIN item per topic key."""
     k, sec = (tuple(i["key"]) if i.get("key") else None), (tuple(i["home"]) if i.get("home") else None)
     if k and k in caps["keys"]:
         return False
     if k and sec and len(caps["sec_keys"][sec]) >= SPEC["caps"]["table_section_keys"]:
         return False
-    return not (i.get("source") == "prose" and sec and caps["sec_prose"][sec] >= SPEC["caps"]["prose_section"])
+    if i.get("source") == "prose" and sec and caps["sec_prose"][sec] >= SPEC["caps"]["prose_section"]:
+        return False
+    if _f_cell(i, cls) and caps["cells"][_cell(i)] + 1 > SPEC["caps"]["cell_share"] * math.ceil(SPEC["f_total"] / SPEC["survival"]):
+        return False
+    return not (_topic(i, cls) and _topic(i, cls) in caps["topics"])
 
 
-def _take(i: dict, caps: dict) -> None:
+def _take(i: dict, caps: dict, cls: str | None = None) -> None:
     k, sec = (tuple(i["key"]) if i.get("key") else None), (tuple(i["home"]) if i.get("home") else None)
     if k:
         caps["keys"].add(k)
@@ -1673,6 +1711,10 @@ def _take(i: dict, caps: dict) -> None:
             caps["sec_keys"][sec].add(k)
     if i.get("source") == "prose" and sec:
         caps["sec_prose"][sec] += 1
+    if i and _f_cell(i, cls):
+        caps["cells"][_cell(i)] += 1
+    if i and _topic(i, cls):
+        caps["topics"].add(_topic(i, cls))
 
 
 def draw_reserve(slot: str, rows: list[dict], st: dict, used: set, inv: dict | None = None) -> dict | None:
@@ -1682,7 +1724,7 @@ def draw_reserve(slot: str, rows: list[dict], st: dict, used: set, inv: dict | N
     caps = live_caps(rows, st, inv or {})
     for r in rows:
         if r.get("reserve") and not r.get("drawn") and r["class"] == cls and r["slot"] not in used and r["inv_id"] not in used \
-                and (inv is None or caps_ok(inv[r["inv_id"]], caps)):
+                and (inv is None or caps_ok(inv[r["inv_id"]], caps, r["class"])):
             return r
     return None
 
@@ -1701,8 +1743,8 @@ def cmd_replace(slot: str) -> None:
     if r is None:
         say(slot=slot, replaced=0)
         return
-    d = {**r, "reserve": False, "drawn": True, "replaces": slot, "lang": next(x for x in rows if x["slot"] == slot).get("lang"),
-         "role": next(x for x in rows if x["slot"] == slot).get("role")}
+    src = [x for x in rows if x["slot"] == slot][-1]  # the latest row: a draws row (it carries lang / role) over its reserve row
+    d = {**r, "reserve": False, "drawn": True, "replaces": slot, "lang": src.get("lang"), "role": src.get("role")}
     lsave(WORK / "draws.jsonl", draws + [d])
     ledger_add([{"id": slot, "status": "unaskable", "step": "replace", "replaced_by": r["slot"],
                  "reason_code": next(e["reason_code"] for e in reversed(ledger()) if e["id"] == slot and e["status"] == "unaskable")}])
@@ -1734,8 +1776,8 @@ def cmd_spare(set_name: str, merged: int, planned: int) -> None:
         if len(pick) >= need:
             break
         if r.get("reserve") and not r.get("drawn") and r["set"] == set_name and r["slot"] not in used and r["inv_id"] not in used \
-                and caps_ok(inv[r["inv_id"]], caps):
-            _take(inv[r["inv_id"]], caps)
+                and caps_ok(inv[r["inv_id"]], caps, r["class"]):
+            _take(inv[r["inv_id"]], caps, r["class"])
             lang = "zh" if n_zh <= n_en else "en"  # keep zh : en 1 : 1 (item 7d)
             n_zh, n_en = n_zh + (lang == "zh"), n_en + (lang == "en")
             pick.append({**r, "reserve": False, "drawn": True, "spare": True, "lang": lang,
@@ -2021,6 +2063,8 @@ def apply_decisions(batch: str, kind: str, dec: dict, rows: list[dict], st: dict
             bad.append(i)
         elif a == "rewrite" and not isinstance(d.get("row"), dict):
             bad.append(i)
+        elif a == "unsettled" and kind in NOVELTY_KINDS:
+            bad.append(i)  # item 6b: a novelty step's drop names a matched_ref; unsettled is a verify outcome, not a match
         elif a not in ("keep", "rewrite", "drop", "unsettled", "different"):
             bad.append(i)
     if bad:
@@ -2095,6 +2139,15 @@ def cmd_apply(batch: str, kind: str) -> int:
     os.replace(src, src.with_name(src.stem + f".applied{len(list(src.parent.glob(src.stem + '.applied*')))+1}.json"))
     say(batch=batch, kind=kind.replace("-", ""), rows=n_in, kept=n_in - dropped - flagged, dropped=dropped, flagged=flagged)
     return 0
+
+
+def _set_batches(set_slots: set, slots: dict, slot_batches: dict) -> set:
+    """The step batches whose recheck drops count toward a set's tripwire: its writer batches, and `held` when the imported
+    part A rows are in the set (they are in the denominator, so their drops are in the numerator)."""
+    out = {b for b, ids in slot_batches.items() if set(ids) & set_slots}
+    if any(slots[i].get("held") for i in set_slots):
+        out.add("held")
+    return out
 
 
 def tripwire(steps: list[dict], set_rows: int, set_batches: set) -> bool:
@@ -2265,7 +2318,7 @@ def merge(set_name: str, dry: bool = False, pilot: bool = False) -> int:
         rows += [q for q in lload(WORK / "draft" / "held.jsonl") if is_live(q["id"], st)]
     refuse_canaries(rows)
     set_slots = {sid for sid, s in slots.items() if s.get("set") == set_name}
-    set_batches = {b for b, ids in jload(WORK / "slot_batches.json", {}).items() if set(ids) & set_slots}
+    set_batches = _set_batches(set_slots, slots, jload(WORK / "slot_batches.json", {}))
     if tripwire(lload(WORK / "steps.jsonl"), len(set_slots & set(_within_ids())), set_batches):
         raise Refused("refused: tripwire, set: " + set_name)  # item 10: the light recheck dropped more than 20 % (marking failed)
     def need(q, s):

@@ -6,6 +6,7 @@ import io
 import re
 import json
 import math
+import random
 import sys
 import tempfile
 import unittest
@@ -758,7 +759,7 @@ class ReviewFixes(Tmp):
     def test_relay_refuses_words_and_content_labels(self):
         for t in ("items: open-loop", "id: U32", "ids: [max-Torque, int-Hello]", "value: 3000", "topic: rated-torque"):
             self.assertFalse(bv10.relay_ok(t), t)
-        self.assertTrue(bv10.relay_ok("ids: [S0001, RX0002, lf-0a1b2c3d4e5f, hg8-G02-01, bv2-031, hf10-001]"))
+        self.assertTrue(bv10.relay_ok("ids: [S0001, RX0002, lf-0a1b2c3d4e5f, hg8-G02-01, hf10-001, hf8-012, pv-0001, hi9-007]"))
         self.assertTrue(bv10.relay_ok("reason: unaskable-value-unclear"))
 
     def test_icond_needs_every_value_fact_gold(self):
@@ -780,6 +781,191 @@ class ReviewFixes(Tmp):
             (self.d / "marks.json").write_text(json.dumps({"lf-aaa": {"A": R, "B": U}, "lf-zzz": {"A": R, "B": U}}), "utf-8")
             out = bv10.released_reserve([])
         self.assertEqual({r["inv_id"]: r["slot"] for r in out}, {"lf-zzz": "RX0001", "lf-aaa": "RX0002"})
+
+
+class ReviewFixes2(Tmp):
+    """Re-review 2026-10-29 (reviews/2026-10-29-Benchmark10-phase1-rereview.md) items for eval/bv10.py."""
+
+    # -- relay vocabulary accepts what the tool itself says; ID_TOKEN accepts only the forms the tool mints
+    def test_every_say_label_and_kind_value_passes_the_relay(self):
+        import ast
+        tree = ast.parse(Path(bv10.__file__).read_text("utf-8"))
+        labels, positional = set(), set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "say":
+                labels |= {k.arg for k in n.keywords if k.arg}
+                positional |= {a.value for a in n.args if isinstance(a, ast.Constant)}
+        self.assertGreater(len(labels), 40)
+        for lb in sorted(labels):
+            self.assertTrue(bv10.relay_ok(f"{lb}: 1"), lb)
+        for t in sorted(positional):
+            self.assertTrue(bv10.relay_ok(t), t)
+        kinds = {k.replace("-", "") for k in bv10.APPLY_KINDS + bv10.COMPARE_KINDS + bv10.GATE_KINDS + tuple(bv10.CLASS_SET)}
+        kinds |= {"fact", "icond", "voided", "stopped", "assignable", "unmarked", "used", "unused", "reserved", "pass", "fail",
+                  "ok", "na"}
+        for v in sorted(kinds | set(bv10.SETS)):
+            self.assertTrue(bv10.relay_ok(f"kind: {v}, set: {v}, status: {v}"), v)
+        for lb in ("recheck", "unresolved", "unknown", "other"):
+            self.assertTrue(bv10.relay_ok(f"{lb}: 1"), lb)
+
+    def test_pdf_apply_output_passes_the_grammar_for_every_verdict(self):
+        rows = [{"inv_id": f"lf-{n:012x}", "source": "lookup", "kind": "fact", "key": ["o", "obj", 1, None],
+                 "attribute": "name", "value": v, "pages": [1]} for n, v in enumerate(("aa", "bb", "cc"))]
+        rows.append({**rows[0], "inv_id": "lf-" + "f" * 12, "key": ["o", "obj", 2, None], "value": "dd"})
+        out = {"r0": {"value": "aa", "found": True},  # gold
+               "r1": {"value": "aa"},  # another row of the same key and attribute carries it: unsettled
+               "r2": {"value": "zz"},  # wrong value
+               "r3": {"value": "dd"},  # another key's value: wrong row
+               "r9": {"value": "aa"}}  # a ref the map does not know
+        refmap = {"r0": rows[0]["inv_id"], "r1": rows[1]["inv_id"], "r2": rows[2]["inv_id"], "r3": rows[0]["inv_id"],
+                  "r9": "unknown-ref"}
+        rows[1]["key"] = rows[0]["key"]
+        c = bv10.apply_pdf(rows, refmap, out)
+        self.assertTrue(any(k.startswith("unsettled:") for k in c) and "unknown" in c, dict(c))
+        lookup = self.d / "inv" / "lookup.jsonl"
+        lookup.parent.mkdir(parents=True)
+        bv10.lsave(lookup, rows)
+        bv10.jsave(self.d / "pdf" / "map.json", refmap)
+        bv10.jsave(self.d / "out.json", out)
+        with mock.patch.object(bv10, "lock_check"):
+            _, text = self.quiet(bv10.cmd_pdf_apply, "out.json")
+        self.assertNotIn("withheld", text)
+        self.assertIn("unsettled_other_condition_row: 1", text)
+        self.assertIn("unknown: 1", text)
+        for verdict in ("excluded:header-defect", "excluded:wrong-column", "excluded:wrong-row", "excluded:wrong-value",
+                        "unsettled:other-condition-row", "unknown"):
+            self.assertTrue(bv10.relay_ok(f"{bv10._pdf_label(verdict)}: 3"), verdict)
+
+    def test_id_token_admits_only_minted_id_forms(self):
+        for t in ("hf10-001", "hg10-120", "hi9-007", "hf8-012", "hg8-044", "hg8-G02-01", "lf-0a1b2c3d4e5f", "lc-" + "0" * 12,
+                  "pf-" + "a" * 12, "gc-" + "1" * 12, "gt-" + "b" * 12, "ga-" + "2" * 12, "gi-" + "c" * 12, "pv-0001",
+                  "S0001", "P0010", "R0003", "RX0002", "PR0001", "X01", "M012", "W003", "P01", "c" + "0" * 8):
+            self.assertTrue(bv10.relay_ok(f"ids: [{t}]"), t)
+        for t in ("rpm-3000", "mode-8", "max-T1", "u-12", "hf11-001", "hg8-G2-1", "lf-abc", "lf-" + "g" * 12,
+                  "pv-1", "zz-0001", "bv2-031", "dev-001", "lf-0a1b2c3d4e5f-1"):
+            self.assertFalse(bv10.relay_ok(f"id: {t}"), t)
+            self.assertFalse(bv10.relay_ok(f"ids: [S0001, {t}]"), t)
+
+    # -- item 7c caps on reserve draws and spares
+    @staticmethod
+    def _f_item(n, attr="access", table="T6"):
+        return {"inv_id": f"x{n}", "kind": "fact", "type": "lookup", "source": "lookup", "tables": [table], "attribute": attr,
+                "key": ["o", "obj", n, None], "home": ["d", n]}
+
+    @staticmethod
+    def _gate_item(i, topic, kind="clarify"):
+        return {"inv_id": i, "kind": kind, "type": kind, "gate_kind": kind, "source": "gate", "topic_key": topic,
+                "home": ["d", 1], "key": None}
+
+    def test_caps_ok_applies_the_f_cell_share(self):
+        cap = int(bv10.SPEC["caps"]["cell_share"] * math.ceil(bv10.SPEC["f_total"] / bv10.SPEC["survival"]))  # 49 of 330
+        inv = {f"x{n}": self._f_item(n) for n in range(1, cap + 3)}
+        rows = [{"slot": f"S{n:04d}", "class": "lookup", "set": "F", "inv_id": f"x{n}"} for n in range(1, cap)]
+        caps = bv10.live_caps(rows, {}, inv)
+        self.assertEqual(caps["cells"][("T6", "access")], cap - 1)
+        self.assertTrue(bv10.caps_ok(inv[f"x{cap}"], caps))  # the cap-th item still fits
+        bv10._take(inv[f"x{cap}"], caps, "lookup")
+        self.assertFalse(bv10.caps_ok(inv[f"x{cap + 1}"], caps))
+        self.assertTrue(bv10.caps_ok(self._f_item(900, attr="name"), caps))  # another cell
+        self.assertTrue(bv10.caps_ok(inv[f"x{cap + 1}"], caps, "pji-pass"))  # a G slot does not count in the F cell share
+        reserve = [{"slot": "R0001", "class": "lookup", "set": "F", "reserve": True, "inv_id": f"x{cap + 1}"},
+                   {"slot": "R0002", "class": "lookup", "set": "F", "reserve": True, "inv_id": "y1"}]
+        inv["y1"] = self._f_item(901, attr="name")
+        rows = [{"slot": f"S{n:04d}", "class": "lookup", "set": "F", "inv_id": f"x{n}"} for n in range(1, cap + 1)]
+        rows += [{"slot": "S9999", "class": "lookup", "set": "F", "inv_id": "x1"}] + reserve
+        self.assertEqual(bv10.draw_reserve("S9999", rows, {"S9999": "unaskable"}, {f"x{n}" for n in range(1, cap + 1)}, inv)["slot"],
+                         "R0002")
+
+    def _assign_files(self, rows, draws=()):
+        bv10.lsave(self.d / "assign.jsonl", rows)
+        bv10.lsave(self.d / "draws.jsonl", list(draws))
+
+    def test_caps_ok_one_clarify_abstain_item_per_topic_key(self):
+        inv = {"c1": self._gate_item("c1", "rated-current"), "c2": self._gate_item("c2", "rated-current"),
+               "c3": self._gate_item("c3", "max-speed"), "a1": self._gate_item("a1", "rated-current", "abstain"),
+               "t1": {**self._gate_item("t1", "rated-current", "trap"), "kind": "fact"}}
+        rows = [{"slot": "S0001", "class": "clarify", "set": "G", "inv_id": "c1"}]
+        caps = bv10.live_caps(rows, {}, inv)
+        self.assertEqual(caps["topics"], {"rated-current"})
+        self.assertFalse(bv10.caps_ok(inv["c2"], caps))
+        self.assertTrue(bv10.caps_ok(inv["c3"], caps))
+        self.assertFalse(bv10.caps_ok(inv["a1"], caps, "abstain"))
+        self.assertTrue(bv10.caps_ok(inv["t1"], caps, "trap"))  # trap rows are not under the CLARIFY / ABSTAIN key cap
+        self.assertIsNone(bv10.draw_reserve("S0002", rows + [
+            {"slot": "S0002", "class": "clarify", "set": "G", "inv_id": "c3"},
+            {"slot": "R0001", "class": "clarify", "set": "G", "reserve": True, "inv_id": "c2"}],
+            {"S0002": "unaskable"}, {"c1", "c3"}, inv))
+        # spare: the first reserve item of a taken topic is skipped, and the pick itself closes its topic
+        rows = rows + [{"slot": "R0001", "class": "clarify", "set": "G", "reserve": True, "inv_id": "c2"},
+                       {"slot": "R0002", "class": "clarify", "set": "G", "reserve": True, "inv_id": "c3"},
+                       {"slot": "R0003", "class": "clarify", "set": "G", "reserve": True, "inv_id": "c4"}]
+        inv["c4"] = self._gate_item("c4", "max-speed")
+        self._assign_files(rows)
+        with mock.patch.object(bv10, "lock_check"), mock.patch.object(bv10, "inventory", lambda: list(inv.values())):
+            self.quiet(bv10.cmd_spare, "G", 0, 10)
+        self.assertEqual([d["slot"] for d in bv10.lload(self.d / "draws.jsonl")], ["R0002"])
+
+    # -- cmd_replace keeps lang and role when the replaced slot is itself a reserve draw
+    def test_replace_of_a_drawn_reserve_slot_keeps_lang_and_role(self):
+        inv = {i: {"inv_id": i, "kind": "fact", "type": "lookup", "source": "lookup", "key": ["o", "obj", n, None],
+                   "home": ["d", n]} for n, i in enumerate("abcd", 1)}
+        rows = [{"slot": "S0001", "class": "lookup", "set": "F", "inv_id": "a", "lang": "zh", "role": "sales"},
+                {"slot": "R0001", "class": "lookup", "set": "F", "reserve": True, "inv_id": "b"},
+                {"slot": "R0002", "class": "lookup", "set": "F", "reserve": True, "inv_id": "c"}]
+        draws = [{"slot": "R0001", "class": "lookup", "set": "F", "inv_id": "b", "reserve": False, "drawn": True,
+                  "replaces": "S0001", "lang": "zh", "role": "sales"}]
+        self._assign_files(rows, draws)
+        bv10.ledger_add([{"id": "S0001", "status": "unaskable", "step": "writer", "reason_code": "unaskable-no-question"},
+                         {"id": "R0001", "status": "unaskable", "step": "writer", "reason_code": "unaskable-no-question"}])
+        with mock.patch.object(bv10, "lock_check"), mock.patch.object(bv10, "inventory", lambda: list(inv.values())):
+            self.quiet(bv10.cmd_replace, "R0001")
+        d = bv10.lload(self.d / "draws.jsonl")[-1]
+        self.assertEqual((d["slot"], d["replaces"], d["lang"], d["role"]), ("R0002", "R0001", "zh", "sales"))
+
+    # -- G tripwire counts the held batch
+    def test_set_batches_include_held_and_the_tripwire_counts_it(self):
+        slots = {"S0001": {"set": "G"}, "S0002": {"set": "G"}, "hg8-G01-01": {"set": "G", "held": True},
+                 "S0003": {"set": "F"}}
+        set_slots = {k for k, v in slots.items() if v["set"] == "G"}
+        sb = {"W001": ["S0001", "S0002"], "W002": ["S0003"]}
+        self.assertEqual(bv10._set_batches(set_slots, slots, sb), {"W001", "held"})
+        self.assertEqual(bv10._set_batches({"S0003"}, slots, sb), {"W002"})  # F has no held rows
+        steps = [{"batch": "W001", "step": "recheck", "dropped": 22}, {"batch": "held", "step": "recheck", "dropped": 5}]
+        self.assertTrue(bv10.tripwire(steps, 119, bv10._set_batches(set_slots, slots, sb)))  # 27 / 119 = 22.7 %
+        self.assertFalse(bv10.tripwire(steps, 119, {"W001"}))  # 22 / 119 = 18.5 %: what the tool computed before
+
+    # -- novelty steps refuse unsettled
+    def test_novelty_kinds_refuse_unsettled(self):
+        reg = {"c00000001": {"type": "pos", "ref": "dev-001"}, "c00000002": {"type": "neg", "ref": None}}
+        can = {"c00000001": {"action": "drop", "matched_ref": "dev-001"}, "c00000002": {"action": "keep"}}
+        for kind in bv10.NOVELTY_KINDS:
+            with self.assertRaises(bv10.Refused, msg=kind):
+                bv10.apply_decisions("B1", kind, {**can, "S0001": {"action": "unsettled"}}, [row("S0001")], {}, {"dev-001"},
+                                     set(), reg, "f")
+        # the verify steps keep it: a terminal drop with reason verify-unsettled (item 6e)
+        _, ent, _ = bv10.apply_decisions("B1", "adjudicate", {"S0001": {"action": "unsettled"}}, [row("S0001")], {}, set(),
+                                         set(), None, "f")
+        self.assertEqual(ent[0]["reason_code"], "verify-unsettled")
+
+    # -- canary ids keep the shape of the real ids
+    def test_canary_ids_follow_the_alphabet_of_the_real_ids(self):
+        cases = {"hf8-": ([f"hf8-{n:03d}" for n in range(1, 13)], r"hf8-\d{3}"),
+                 "hg8-": ([f"hg8-G{g:02d}-{n:02d}" for g in (2, 3) for n in range(1, 8)], r"hg8-G0[23]-\d{2}"),
+                 "hi9-": ([f"hi9-{n:03d}" for n in range(1, 30)], r"hi9-\d{3}"),
+                 "lf-": (["lf-0a1b2c3d4e5f", "lf-ffeedd001122", "lf-9876543210ab", "lf-123456789012"], r"lf-[0-9a-f]{12}"),
+                 "S": ([f"S{n:04d}" for n in range(101, 111)], r"S\d{4}")}
+        for name, (like, pat) in cases.items():
+            seen = set()
+            for seed in range(60):
+                cid = bv10._canary_id(random.Random(seed), like, set(like))
+                self.assertTrue(re_full(pat, cid), cid)
+                self.assertNotIn(cid, like)
+                seen.add(cid)
+            if name != "lf-":
+                self.assertFalse(any(re.search("[a-f]", c.split("-")[-1]) for c in seen if "-" in c), name)
+        reg = bv10.canary_register("recheck:hf8", [{"type": "pos", "ref": "dev-001"}, {"type": "neg"}], {"dev-001"},
+                                   like=cases["hf8-"][0], known_ids=set(cases["hf8-"][0]))
+        self.assertTrue(all(re_full(r"hf8-\d{3}", k) for k in reg), list(reg))
 
 
 class StepsG(unittest.TestCase):
