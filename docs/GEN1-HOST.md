@@ -22,9 +22,9 @@ cd /data/Dexmart/rag && .venv/bin/python gen1_host.py estimate boot1
 3. **SSH 通道（終端機 B）**：照 runbook 第 4 步（`AWS-StartPortForwardingSession`，`localPortNumber=2222`），視窗一直開著。
 4. **一個指令（終端機 C，本機）**：
    ```
-   cd /data/Dexmart/rag && ./gen1_session.sh boot1 2026-10-30T21:30+08:00
+   cd /data/Dexmart/rag && ./gen1_session.sh boot1 <當天日期>T21:30+08:00   # 例：2026-10-29T21:30+08:00
    ```
-   第二個參數是截止時間（預設建議 21:30，因為 22:00 自動關機）。估計會超過截止時間的 phase 不會開始；跑到一半的 phase 在截止時間乾淨停下，下次重跑會從斷點續跑。
+   第二個參數是截止時間，日期填開機當天（預設建議 21:30，因為 22:00 自動關機）。腳本會先開 linger（cb2cbae），啟動 30 秒後工作不在就報 `JOB NOT RUNNING`。估計會超過截止時間的 phase 不會開始；跑到一半的 phase 在截止時間乾淨停下，下次重跑會從斷點續跑。
    腳本會：打包並檢查（只放 dev 題文字；封存題只在凍結允許的 phase 才放）、上傳、在主機用 `systemd-run --user` 啟動（SSM 斷線不會中斷）、每分鐘印一次計數、下載結果、清理主機並印出清理證明。
 5. **貼回**：腳本全部輸出（尤其最後的 `== ls -a`、`== model cache`、`== ssh.socket` 三段與 `cleanup-proof` 的一行 JSON）。
 6. **關機**（操作員）：腳本最後印出的兩行：
