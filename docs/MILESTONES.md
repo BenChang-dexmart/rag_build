@@ -1885,7 +1885,7 @@ Prototype sizing (FF13 numbers re-measured):
 
 ### Result
 
-**Status 2026-10-29: implemented, not DEV ACCEPTED (18(e) uncertain); `LOOKUP_DEFAULT = False`; G0 holds.** Commit 9451f74; rag-reviewer 有條件通過 `reviews/2026-10-29-Lookup1-review.md`; Codex review B pending. 「未經人工核對」.
+**Status 2026-10-29: 「claude_2 ACCEPTED（待最終驗收）」 as implemented; the feature is not DEV ACCEPTED (18(e) uncertain), `LOOKUP_DEFAULT = False`, G0 holds.** Commit 9451f74, fixes 97a67a3 and 3d2dcd7; rag-reviewer 有條件通過 `reviews/2026-10-29-Lookup1-review.md`; Codex review B FAIL `reviews/2026-10-29-Lookup1-codexB.md` (verify the full lookup view; stale-index guard; ruling 4) → B2 PARTIAL `reviews/2026-10-29-Lookup1-codexB2.md` (supplied-index bypass) → B3 PASS `reviews/2026-10-29-Lookup1-codexB3.md`. Replays unchanged except the manifest `package2_py_blob`. Lookup rows reach generation only under ruling 8. 「未經人工核對」.
 
 - Build: 90 tables / 1,396 rows, counts equal item 1 and `LOOKUP_EXPECT`; 0 unparsable, 0 dedupes; 31 outside-allow-list tables reported, not extracted. `lookup_jsonl_sha256` fea9a819…; `--validate` 0 failures.
 - 18(a)–(c): `package.py` blob b6814553 unchanged, Package-1 replay byte-identical, lookup off vs Package1_dev 0 differences / 547, lookup on vs off 0 decision differences.
