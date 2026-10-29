@@ -1,0 +1,30 @@
+{
+ "n": 547,
+ "compared": 547,
+ "differences": [],
+ "needs_igpu": [],
+ "by_set": {
+  "dev": {
+   "n": 300,
+   "compared": 300,
+   "differences": 0,
+   "needs_igpu": 0
+  },
+  "dev_en": {
+   "n": 79,
+   "compared": 79,
+   "differences": 0,
+   "needs_igpu": 0
+  },
+  "dev_v5": {
+   "n": 168,
+   "compared": 168,
+   "differences": 0,
+   "needs_igpu": 0
+  }
+ },
+ "dense_live_encoded": 547,
+ "seconds": 516.0,
+ "n_differences": 0,
+ "stored_query_vectors_in_master": 379
+}

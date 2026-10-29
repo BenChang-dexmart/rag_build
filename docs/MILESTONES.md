@@ -3812,7 +3812,15 @@ Rows 2, 9, 10, 12, 17 and 20 above were superseded in rev 3 (see below).
 
 ### Result
 
-(pending.)
+- 2026-10-29 phase 1a built (77617e8). rag-reviewer round 1 `reviews/2026-10-29-Deploy1-1a-review.md` 有條件通過. Fixes 10879e0: redaction back to spec 16 plus a per-record nonce, `rejected_rate`, Cf-only questions count as empty.
+- 2026-10-29 30(a) met (b1ebce3): 547/547 parity, 0 differences, live iGPU rerank (dev_v5 168 now scored); source `eval/results/Deploy1_1a_parity.json`. `live_igpu` was hand-corrected because the merge-time GPU check saw the operator's chrome; the tool fix records the device during the run, then 30(a) is rerun.
+- 2026-10-29 rag-reviewer round 2 `reviews/2026-10-29-Deploy1-1a-review-r2.md` 不通過: a second redaction of the same closed file aborts (🔴, regression from the round 1 fix); a target without `nonce` is silently skipped (🟡); `live_igpu` is taken at merge time (🟢). Fixes in progress; round 3 follows.
+- claude_2 rulings under decision 16 (2026-10-29; the review's operator items 1–3 and 5):
+  1. **`rejected_rate`** (HTTP 429) is a seventh item 17 status. Rate-limited submissions are kept out of `rejected_busy`, so the item 25/34/36 busy counts measure capacity only. Item 36 counts them with `rejected_input` as not reaching the worker.
+  2. **NFKC (item 6):** the checks and the log use NFKC; search gets the original text with control characters stripped. This keeps byte parity with `retrieve.retrieve()` (30(a)). Probe C showed BOM / ZWSP prefixes give the same tokens.
+  3. **`nonce` (item 16 step 4):** every record carries a random per-record `nonce`, which is redacted with the text fields. It belongs to the approved field list, so an unsalted hash of the redacted text cannot be confirmed.
+  4. 1a is not marked until round 3 passes, the 8-hour soak (item 34) passes, and 33(d4) / 33(g3) run after `install.sh` (operator, sudo; on the final-acceptance list).
+  5. This Result is the record of the rulings; README and `Deploy1_1a.json` point here.
 
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
