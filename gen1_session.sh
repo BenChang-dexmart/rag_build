@@ -33,8 +33,12 @@ for G in $(seq 0 $((NG - 1))); do
   SCP "$TGZ" ubuntu@localhost: || { echo "UPLOAD FAILED"; exit 1; }
   B=$(basename "$TGZ")
   SSH "mkdir -p ~/rag && tar xzf ~/$B -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && rm -f gpu_job/done/group$G && \
+       sudo loginctl enable-linger ubuntu && \
        (systemd-run --user --collect --unit gen1-$S-g$G bash gpu_gen1.sh $S $G $DEADLINE 2>/dev/null || \
         (nohup bash gpu_gen1.sh $S $G $DEADLINE >/dev/null 2>&1 &)) && echo started" || { echo "START FAILED"; exit 1; }
+  # without linger the user manager (and the job) dies with the starting SSH session: check the job is alive
+  sleep 30
+  SSH "pgrep -f '[g]pu_gen1.sh $S $G' >/dev/null || test -f ~/rag/gpu_job/done/group$G" || { echo "JOB NOT RUNNING on host 30 s after start (check: loginctl show-user ubuntu -p Linger)"; exit 1; }
   while :; do
     sleep 60
     SSH "cat ~/rag/gpu_job/out/gen1_status.json 2>/dev/null" | $PY gen1_host.py show-status - 2>/dev/null
