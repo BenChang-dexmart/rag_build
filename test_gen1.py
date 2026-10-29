@@ -212,11 +212,12 @@ class Gate2(unittest.TestCase):
         self.assertTrue(out["hard_violation_named"])
 
     def test_hard_then_benefit(self):
-        rows = [ga(i, "ABSTAIN", "CLARIFY", "ABSTAIN") for i in range(5)]
+        rows = [ga(i, "ABSTAIN", "CLARIFY", "ABSTAIN") for i in range(10)]  # Benchmark-10 item 17: E >= 10
         self.assertEqual(G.gate2_rule(rows)["outcome"], "met")
-        self.assertEqual(G.gate2_rule(rows + [ga(9, "PASS", "CLARIFY", "ABSTAIN")])["outcome"], "not met")
-        rows3 = rows[:3] + [ga(8, "CLARIFY", "CLARIFY", "ABSTAIN")]
-        self.assertEqual(G.gate2_rule(rows3)["outcome"], "not met")  # B 3 < L 1 + 3
+        self.assertEqual(G.gate2_rule(rows + [ga(99, "PASS", "CLARIFY", "ABSTAIN")])["outcome"], "not met")
+        rows3 = [ga(i, "ABSTAIN", "CLARIFY", "ABSTAIN" if i < 3 else "CLARIFY") for i in range(10)] + \
+            [ga(80 + i, "CLARIFY", "CLARIFY", "ABSTAIN" if i == 0 else "CLARIFY") for i in range(20)]
+        self.assertEqual(G.gate2_rule(rows3)["outcome"], "not met")  # B 3 < L 1 + 3 (L bound 1 at C_b 20)
 
     def test_listing_ids_only(self):
         out = G.gate2_rule([ga(1, "CLARIFY", "PASS", "PASS"), ga(2, "PASS", "PASS", "PASS")])
@@ -236,16 +237,16 @@ class Gate2(unittest.TestCase):
 
     def test_part_a_present_is_scored(self):
         d = Path(tempfile.mkdtemp())
-        orig, oe = G.HOLDOUT_V7_GATE, G.V8A_EXPECT
+        orig, oe = G.HOLDOUT_V7_GATE, G._GS.V10G_EXPECT
         try:
             G.HOLDOUT_V7_GATE = d / "holdout_v7_gate.jsonl"
             G.HOLDOUT_V7_GATE.write_text("", "utf-8")  # toy file in a tmp dir (never the real one)
-            G.V8A_EXPECT = {"total": 5, "cells": {}}
-            rep = G.gate2_report([ga(i, "ABSTAIN", "CLARIFY", "ABSTAIN") for i in range(5)], None)
+            G._GS.V10G_EXPECT = {"total": 10, "cells": {}}
+            rep = G.gate2_report([ga(i, "ABSTAIN", "CLARIFY", "ABSTAIN") for i in range(10)], None)
             self.assertEqual(rep["gate2"]["status"], "scored once")
             self.assertEqual(rep["gate2"]["outcome"], "met")
         finally:
-            G.HOLDOUT_V7_GATE, G.V8A_EXPECT = orig, oe
+            G.HOLDOUT_V7_GATE, G._GS.V10G_EXPECT = orig, oe
 
 
 class Freeze(unittest.TestCase):
@@ -286,7 +287,7 @@ class Freeze(unittest.TestCase):
         c = G.gate2_freeze_content()
         self.assertIs(c["lookup"], False)
         if not G.part_a_sealed()["sealed"]:
-            self.assertIsNone(c["V8A_EXPECT"])
+            self.assertIsNone(c["V10G_EXPECT"])
             self.assertEqual(c["part_a"], "not sealed")
         self.assertEqual(c["package_py_blob"], subprocess.run(["git", "hash-object", "package.py"], capture_output=True,
                                                               text=True, cwd=G.ROOT).stdout.strip())

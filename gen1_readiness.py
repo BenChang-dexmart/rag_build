@@ -14,15 +14,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "eval" / "results" / "Generation1_local.json"
 SUITES = ("test_answer_check", "test_generate", "test_g1a", "test_gen1", "test_gen1_host", "test_live_backend", "test_bv9",
-          "test_package", "test_package2", "test_lookup", "test_llm1", "test_llm1_host", "test_bv8")
+          "test_package", "test_package2", "test_lookup", "test_llm1", "test_llm1_host", "test_bv8", "test_bv10", "test_sealed_guards")
 
 # Item-by-item record of what is built before boot 1 (hand-maintained; the measured parts above are recomputed each run).
 ITEMS = {
     "0a": "met (gen1.readiness)",
-    "0b": "not met: part A not sealed (operator ruling pending) -> Gate-2 off, 'not run: part A not sealed'; part B file present (12 q, to be rebuilt) - n read from the sealed file at run time, no V8B_EXPECT",
-    "0c": "not met until claude_2 commits gen1_sets.py, eval/bv2.py, pipeline.py, test_bv9.py (gen9 / plan hashes match)",
+    "0b": "not met: Benchmark-10 item 22 rebinding - F (holdout_v7_fact10), G (holdout_v7_gate), I (holdout_v7_ident) sealed with V10F_EXPECT / V10G_EXPECT / V9_EXPECT and Bench10_pool.json committed (gen1_sets.bench10_sealed)",
+    "0c": "not met until claude_2 commits the gen10 H1 (gen1_sets.GEN10_SHA256) and H2 (PLAN10_SHA256) hashes (Benchmark-10 item 22; replaces GEN9_SHA256)",
     "0d": "met (gen1.readiness)",
-    "0e": "not met: Gate2_freeze not written (records package.py / package2.py blobs, not lookup.py; package2 imports lookup). claude_2 runs `gen1.py gate2-freeze` after Lookup-1.1 lookup.py is committed and V8A_EXPECT is copied into gen1_sets (part A sealed)",
+    "0e": "not met: Gate2_freeze not written (records package.py / package2.py blobs, not lookup.py; package2 imports lookup). claude_2 runs `gen1.py gate2-freeze` after Lookup-1.1 lookup.py is committed and V10G_EXPECT, V10F_EXPECT and Bench10_pool.json are committed (Benchmark-10 item 22; write_gate2_freeze refuses otherwise)",
     "1": "built: generate.generator_input allow-list (answer_view only; G0 refuses rows)",
     "2": "built: CLAIMS_SCHEMA, temperature 0, constrained JSON",
     "3": "built: R5 template renderer deployed; render:model report-only with render_check",
@@ -45,7 +45,7 @@ ITEMS = {
     "23": "built: chatbot_h2h.py (dev only; not run)",
     "24-25": "built: gen1_session.sh + gpu_gen1.sh, done markers, resume, deadline guard; docs/GEN1-HOST.md",
     "27": "tests: see 'tests' above",
-    "28": "gen1_sealed.watch audit hook on every local CLI; exemption: readiness 0(c) hashes bv9/gen9.py and plan.json (discrepancy with item 28 wording, reported)",
+    "28": "gen1_sealed.watch audit hook on every local CLI; exemption: readiness 0(c) hashes bv10/gen10.py and bv10/plan.json (Benchmark-10 item 1; was bv9/gen9.py)",
 }
 
 

@@ -46,8 +46,10 @@ DEV_QUESTIONS = JOB / "gen1_dev_questions.json"  # {id: question}, dev texts onl
 LIVE_CHECK = OUT / "gen1_live_check.jsonl"
 DEFAULT_DEADLINE = "21:30"  # item 24: the 22:00 auto-shutdown
 SEED, MAX_LEN = 0, 16384
-SEALED_KEYS = ("v7a", "v7b", "v8")
-SEALED_SET = {"v7a": "part A", "v7b": "part B", "v8": "Benchmark-9"}
+import gen1_sets as _GS  # noqa: E402  Benchmark-10 item 1: the sealed store keys come from gen1_sets.SEALED_STORES only
+SEALED_KEYS = tuple(_GS.SEALED_STORES)
+SEALED_SET = {k: s["set"] for k, s in _GS.SEALED_STORES.items()}
+_KEYS_RE = "|".join(re.escape(k) for k in SEALED_KEYS)
 
 # --- builds and configurations (item 10) -------------------------------------------------------------------------------------
 # Only gemma-fp8 and qwen36-27b-fp8 are pinned (checked 2026-10-28 for LLM-1, llm1_host.MODELS). Every other repo, revision,
@@ -94,7 +96,7 @@ PHASES = {
     "p0": "model-cache and leftover cleanup; venvs; pinned llama.cpp build; torch-only tests",
     "p1": "TMAX report row (rerank of the TMAX pairs; the ans-tmax requests after the local merge)",
     "p2": "live check (item 22)",
-    "p3": "sealed retrieval + FP8 ID / ANS: part A -> v7a, part B -> v7b, Benchmark-9 -> v8 (completion counts only)",
+    "p3": "sealed retrieval + FP8 ID / ANS: G -> v7a, hf8 -> v7b, F -> v7c, I -> v8 (Benchmark-10; completion counts only)",
     "p4": "dev generation for the builds of this session (G0, rows-context, G1a); cpu / l4: the 30-request agreement",
     "p5": "re-quantisation parity (E2E builds: live ID / ANS over the 547 dev questions)",
     "p6": "latency for the configurations measurable here",
@@ -519,7 +521,7 @@ def latency(config: str, proxy: str | None, ans_policy: str, gate2: bool, ids_fi
 
 # --- pack-check (item 24) ---------------------------------------------------------------------------------------------------------
 DENY_NAME = re.compile(r"holdout|dexmart-rag-sealed|gpu-sealed")
-QFILE_SEALED = re.compile(r"gpu_job/gen1_(p3|p7)_(v7a|v7b|v8)(_[a-z0-9_-]+)?\.(json|jsonl)$")
+QFILE_SEALED = re.compile(r"gpu_job/gen1_(p3|p7)_(" + _KEYS_RE + r")(_[a-z0-9_-]+)?\.(json|jsonl)$")
 
 
 def _texts_of(name: str, data: bytes) -> list[str]:
@@ -570,21 +572,21 @@ def pack_check(names: list[str], files: dict[str, bytes], dev: set[str], sealed:
 
 
 def p3_allowed(root: Path = ROOT) -> tuple[bool, list[str]]:
-    """Item 24 p3: refused without the Gate-2 freeze and the Benchmark-9 brief / plan commit (gen1_sets.GEN9_SHA256 and
-    PLAN9_SHA256, written by the Benchmark-9 tooling and committed)."""
+    """Item 24 p3: refused without the Gate-2 freeze and the Benchmark-10 H1 / H2 commit (gen1_sets.GEN10_SHA256 and
+    PLAN10_SHA256; Benchmark-10 item 22 rebinds item 0(c) from GEN9_SHA256)."""
     from retrieve import benchmark
     why = []
     if not benchmark.freeze_committed(root / "eval" / "results" / "Gate2_freeze.json", root):
         why.append("the Gate-2 freeze is not committed")
     try:
         import gen1_sets
-        g, p = getattr(gen1_sets, "GEN9_SHA256", None), getattr(gen1_sets, "PLAN9_SHA256", None)
+        g, p = getattr(gen1_sets, "GEN10_SHA256", None), getattr(gen1_sets, "PLAN10_SHA256", None)
         if not g or not p:
-            why.append("the Benchmark-9 brief / plan sha256 are not recorded (gen1_sets.GEN9_SHA256 / PLAN9_SHA256)")
+            why.append("the Benchmark-10 H1 / H2 sha256 are not recorded (gen1_sets.GEN10_SHA256 / PLAN10_SHA256)")
         elif not benchmark.freeze_committed(root / "gen1_sets.py", root):
-            why.append("gen1_sets.py (Benchmark-9 brief / plan sha256) is not committed")
+            why.append("gen1_sets.py (Benchmark-10 H1 / H2 sha256) is not committed")
     except ImportError:
-        why.append("gen1_sets.py does not exist (Benchmark-9 brief / plan not bound)")
+        why.append("gen1_sets.py does not exist (Benchmark-10 brief / plan not bound)")
     return not why, why
 
 
@@ -853,7 +855,7 @@ def cleanup_proof(text: str) -> dict:
 
 
 # --- local: unpack results, hooks between groups -------------------------------------------------------------------------------
-SEALED_RE = re.compile(r"^gpu_job/gen1_out/records_(v7a|v7b|v8)/([a-z0-9.-]+)/records\.jsonl$")
+SEALED_RE = re.compile(r"^gpu_job/gen1_out/records_(" + _KEYS_RE + r")/([a-z0-9.-]+)/records\.jsonl$")
 BACK = JOB / "gen1_back"
 
 

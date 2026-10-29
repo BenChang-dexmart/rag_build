@@ -1,10 +1,12 @@
 """Generation-1 items 16, 17, 26 (MILESTONES): replay backend over the sealed stores the boot-1 host job writes.
 
 package.ReplayBackend refuses non-dev questions and package.py stays byte-unchanged, so this module serves package.build /
-package2.build from a records store. One store per call, chosen by its key:
-  v7a  index/gpu-sealed-v7a/  Benchmark-8 part A   needs Gate2_freeze.json committed AND Gen1_freeze.json part 2
-  v7b  index/gpu-sealed-v7b/  Benchmark-8 part B   needs Gen1_freeze.json part 2
-  v8   index/gpu-sealed-v8/   Benchmark-9          needs Gen1_freeze.json part 2
+package2.build from a records store. One store per call, chosen by its key (keys, dirs and files from the single source
+gen1_sets.SEALED_STORES, Benchmark-10 item 1):
+  v7a  index/gpu-sealed-v7a/  Benchmark-10 G (holdout_v7_gate)            needs Gate2_freeze.json committed AND Gen1_freeze.json part 2
+  v7b  index/gpu-sealed-v7b/  hf8 pool (holdout_v7_fact, HF8_SHA256)      needs Gen1_freeze.json part 2; the file must hash to HF8_SHA256
+  v7c  index/gpu-sealed-v7c/  Benchmark-10 F (holdout_v7_fact10)          needs Gen1_freeze.json part 2
+  v8   index/gpu-sealed-v8/   Benchmark-10 I (holdout_v7_ident)           needs Gen1_freeze.json part 2
 A store holds records.jsonl, one line per question, written on the host by gen1_host.py p3 / p7a from the live T48 path
 (live_backend): LLM-ID raw output, route, ordered top-6 hits (chunk_id, base_rank, rrf_score, ce_score, score), last_route,
 last_top, lane ranks, the raw LLM-ANS output of every question with hits and the sha256 of the ANS messages submitted. The
@@ -23,6 +25,7 @@ import json
 import sys
 from pathlib import Path
 
+import gen1_sets
 import llm1
 import package as P
 import retrieve as r
@@ -31,23 +34,13 @@ from retrieve import benchmark
 ROOT = r.ROOT
 GATE2_FREEZE = ROOT / "eval" / "results" / "Gate2_freeze.json"
 GEN1_FREEZE = ROOT / "eval" / "results" / "Gen1_freeze.json"
-HOLDOUT_V8_IDENT = ROOT / "eval" / "holdout_v8_ident.jsonl"  # Benchmark-9 (gen1_sets.HOLDOUT_V8_IDENT when that exists)
-STORES = {
-    "v7a": {"dir": "gpu-sealed-v7a", "questions": benchmark.HOLDOUT_V7_GATE, "set": "part A", "needs_gate2": True},
-    "v7b": {"dir": "gpu-sealed-v7b", "questions": benchmark.HOLDOUT_V7_FACT, "set": "part B", "needs_gate2": False},
-    "v8": {"dir": "gpu-sealed-v8", "questions": HOLDOUT_V8_IDENT, "set": "Benchmark-9", "needs_gate2": False},
-}
+STORES = {k: {"dir": s["dir"], "questions": Path(s["questions"][0]), "set": s["set"], "needs_gate2": s["needs_gate2"]}
+          for k, s in gen1_sets.SEALED_STORES.items()}  # Benchmark-10 item 1: derived, never listed here
 NOT_SEALED = "not run: {set} not sealed"
 RECORD_KEYS = ("id", "route", "id_output", "top6", "last_route", "last_top", "lane_ranks", "ans_output", "ans_messages_sha256")
 
 
 def _questions_path(key: str) -> Path:
-    try:
-        import gen1_sets  # FORK-BV9: the Benchmark-9 constant, when it exists
-        if key == "v8" and getattr(gen1_sets, "HOLDOUT_V8_IDENT", None):
-            return Path(gen1_sets.HOLDOUT_V8_IDENT)
-    except ImportError:
-        pass
     return STORES[key]["questions"]
 
 
@@ -181,6 +174,8 @@ class SealedReplayBackend(RecordsBackend):
         rp = records_path(key, build, root)
         if not rp.exists():
             raise SystemExit(f"{key}: no records for {build} (host phase not run)")
+        if key == "v7b":  # Benchmark-10 item 14 (Codex A2 change 2): a mismatching hf8 digest refuses scoring
+            gen1_sets.hf8_check(qpath)
         recs = load_records(rp)
         qs = {q["id"]: q["question"] for q in benchmark.load_jsonl(qpath)}
         if set(recs) - set(qs):
@@ -201,7 +196,7 @@ def load_sealed(key: str, **kw) -> SealedReplayBackend:
 
 
 def diagnostics_guard(key: str, **kw) -> str:
-    """Lookup-1 item 19 diagnostics CLI: refuses part B (and part A, Benchmark-9) before freeze part 2."""
+    """Lookup-1 item 19 diagnostics CLI: refuses every sealed store (G, F, hf8, I) before freeze part 2."""
     guard(key, **kw)
     q = _questions_path(key)
     return "ok" if q.exists() else NOT_SEALED.format(set=STORES[key]["set"])

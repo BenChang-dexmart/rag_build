@@ -136,24 +136,24 @@ class CleanupProof(unittest.TestCase):
 
 class P3P7Refusals(unittest.TestCase):
     def test_p3_refused_without_gate2_freeze(self):
-        d = git_repo({"gen1_sets.py": "GEN9_SHA256 = 'a'\nPLAN9_SHA256 = 'b'\n"})
-        with mock.patch.dict(sys.modules, {"gen1_sets": types.SimpleNamespace(GEN9_SHA256="a", PLAN9_SHA256="b")}):
+        d = git_repo({"gen1_sets.py": "GEN10_SHA256 = 'a'\nPLAN10_SHA256 = 'b'\n"})
+        with mock.patch.dict(sys.modules, {"gen1_sets": types.SimpleNamespace(GEN10_SHA256="a", PLAN10_SHA256="b")}):
             ok, why = H.p3_allowed(d)
         self.assertFalse(ok)
         self.assertTrue(any("Gate-2" in w for w in why))
 
-    def test_p3_refused_without_benchmark9_commit(self):
+    def test_p3_refused_without_benchmark10_commit(self):
         d = git_repo({G2: "{}"})
-        with mock.patch.dict(sys.modules, {"gen1_sets": types.SimpleNamespace(GEN9_SHA256=None, PLAN9_SHA256=None)}):
+        with mock.patch.dict(sys.modules, {"gen1_sets": types.SimpleNamespace(GEN10_SHA256=None, PLAN10_SHA256=None)}):
             ok, why = H.p3_allowed(d)
         self.assertFalse(ok)
-        self.assertTrue(any("Benchmark-9" in w for w in why))
+        self.assertTrue(any("Benchmark-10" in w for w in why))
         d2 = git_repo({G2: "{}", "gen1_sets.py": "x"}, commit=True)
         (d2 / "gen1_sets.py").write_text("changed")  # uncommitted change
-        with mock.patch.dict(sys.modules, {"gen1_sets": types.SimpleNamespace(GEN9_SHA256="a", PLAN9_SHA256="b")}):
+        with mock.patch.dict(sys.modules, {"gen1_sets": types.SimpleNamespace(GEN10_SHA256="a", PLAN10_SHA256="b")}):
             self.assertFalse(H.p3_allowed(d2)[0])
         d3 = git_repo({G2: "{}", "gen1_sets.py": "x"})
-        with mock.patch.dict(sys.modules, {"gen1_sets": types.SimpleNamespace(GEN9_SHA256="a", PLAN9_SHA256="b")}):
+        with mock.patch.dict(sys.modules, {"gen1_sets": types.SimpleNamespace(GEN10_SHA256="a", PLAN10_SHA256="b")}):
             self.assertTrue(H.p3_allowed(d3)[0])
 
     def test_p7_refused_without_part2(self):

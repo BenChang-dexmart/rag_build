@@ -41,14 +41,16 @@ MILESTONES = ROOT / "docs" / "MILESTONES.md"
 OA1_SHEET = ROOT / "reviews" / "2026-10-29-Lookup1-spotcheck.md"
 HOLDOUT_V7_GATE = ROOT / "eval" / "holdout_v7_gate.jsonl"  # Benchmark-8 part A (may never be sealed: claude_2 2026-10-29)
 HOLDOUT_V7_FACT = ROOT / "eval" / "holdout_v7_fact.jsonl"  # Benchmark-8 part B
-SEALED = {"v7a": ROOT / "index" / "gpu-sealed-v7a", "v7b": ROOT / "index" / "gpu-sealed-v7b", "v8": ROOT / "index" / "gpu-sealed-v8"}
+import gen1_sets as _GS  # noqa: E402  Benchmark-10 item 1 / item 22 (Generation-1 item 21): stores from the single source
+SEALED = {k: ROOT / "index" / s["dir"] for k, s in _GS.SEALED_STORES.items()}  # v7a G, v7b hf8, v7c F, v8 I
 SEALED_PATTERNS = ("holdout_v3.jsonl", "holdout_v4.jsonl", "holdout_v6.jsonl", "holdout_v7", "holdout_v8", "gpu-sealed",
                    "dexmart-rag-sealed")
 
 # Benchmark-8 item 15: written from the merge count tables (v8a_expect.json in the sealed work dir, which
 # the main thread never opens) and copied into code by claude_2 from the counts the merge prints, before any scoring
 # (LLM-1 V6_EXPECT precedent). None = not committed: part A / part B are then "not sealed" for this stage.
-V8A_EXPECT: dict | None = None  # part A cells "<class>|<lang>|<gold>|<partial|generic|->"
+V8A_EXPECT: dict | None = None  # ARCHIVED (Benchmark-10 item 22): the Gate-2 freeze now binds gen1_sets.V10G_EXPECT,
+# V10F_EXPECT and Bench10_pool.json (the N13 pool); kept so old records still name it
 # Part B: no expected-count constant (claude_2 2026-10-29: part B is being rebuilt; set sizes are taken from the sealed
 # files at run time, never from a fixed n).
 OA1_RESULT: str | None = None  # Lookup-1 item 9 / D8: the operator's spot-check result ("10 / 10" ...), recorded by claude_2
@@ -375,11 +377,12 @@ def g1a_rule(rows: list[dict], lookup1_dev_accepted: bool, oa1: str | None) -> d
 
 # --- Gate-2 on part A (item 16; Benchmark-8 items 17-18) --------------------------------------------------------------
 def part_a_sealed() -> dict:
-    """Part A counts as sealed for this stage only when the file exists and V8A_EXPECT is committed (stat only)."""
+    """Benchmark-10 G (the Gate-2 set; was Benchmark-8 part A) counts as sealed for this stage only when the file exists and
+    gen1_sets.V10G_EXPECT is committed (stat only; Benchmark-10 item 22)."""
     if not HOLDOUT_V7_GATE.exists():
-        return {"sealed": False, "why": "eval/holdout_v7_gate.jsonl absent (Benchmark-8 part A short of its hard floors)"}
-    if V8A_EXPECT is None:
-        return {"sealed": False, "why": "V8A_EXPECT not committed"}
+        return {"sealed": False, "why": "eval/holdout_v7_gate.jsonl absent (Benchmark-10 G not sealed)"}
+    if _GS.V10G_EXPECT is None:
+        return {"sealed": False, "why": "V10G_EXPECT not committed"}
     return {"sealed": True}
 
 
@@ -400,26 +403,34 @@ def confusion(rows: list[dict], key: str) -> dict:
 
 
 def gate2_rule(rows: list[dict]) -> dict:
-    """Benchmark-8 item 17 on part A. rows: {id, cls, lang, gold, base, final, partial, generic, trap_forbidden_evidence}.
-    E = gold ABSTAIN & base CLARIFY; B = E & final ABSTAIN; L = gold CLARIFY & base CLARIFY & final ABSTAIN; N13 = gold PASS
-    & base not ABSTAIN & final ABSTAIN. Order: feasibility (E < 3 -> uncertain) -> hard violation (L > 2 or N13 > 0 -> not
-    met) -> benefit (B >= L + 3 -> met)."""
-    E = [x for x in rows if x["gold"] == "ABSTAIN" and x["base"] == "CLARIFY"]
+    """Benchmark-10 item 17 (restated under decision 16; Generation-1 item 16 as rebound by Benchmark-10 item 22). rows: {id,
+    set (G | F | hf8 | I; default G), cls, lang, gold, base, final, partial, generic, trap_forbidden_evidence}. E, B, L, C_b
+    over G: E = gold ABSTAIN & base CLARIFY; B = E & final ABSTAIN; C_b = gold CLARIFY & base CLARIFY; L = C_b & final ABSTAIN.
+    N13 = gold PASS & base not ABSTAIN & final ABSTAIN over G PASS control, trap PASS, F and eligible hf8, I-COND excluded (its
+    PASS -> ABSTAIN count reported apart). Order: feasibility (E < 10 -> uncertain) -> hard violation (N13 > 0 or
+    L > min(2, floor(C_b / 20)) -> not met) -> benefit (B >= L + 3 -> met)."""
+    g = [x for x in rows if x.get("set", "G") == "G"]
+    E = [x for x in g if x["gold"] == "ABSTAIN" and x["base"] == "CLARIFY"]
     B = [x for x in E if x["final"] == "ABSTAIN"]
-    L = [x for x in rows if x["gold"] == "CLARIFY" and x["base"] == "CLARIFY" and x["final"] == "ABSTAIN"]
-    N13 = [x for x in rows if x["gold"] == "PASS" and x["base"] != "ABSTAIN" and x["final"] == "ABSTAIN"]
-    hard = len(L) > 2 or len(N13) > 0
-    if len(E) < 3:
-        outcome, why = "uncertain", "E < 3: B >= L + 3 unreachable (computed from base before the Gate-2 columns)"
+    Cb = [x for x in g if x["gold"] == "CLARIFY" and x["base"] == "CLARIFY"]
+    L = [x for x in Cb if x["final"] == "ABSTAIN"]
+    pool = [x for x in rows if x["gold"] == "PASS" and x.get("cls") != "i-cond" and x.get("set", "G") in ("G", "F", "hf8")]
+    N13 = [x for x in pool if x["base"] != "ABSTAIN" and x["final"] == "ABSTAIN"]
+    icond = [x for x in rows if x.get("cls") == "i-cond" and x["base"] == "PASS" and x["final"] == "ABSTAIN"]
+    bound = min(2, len(Cb) // 20)
+    hard = len(L) > bound or len(N13) > 0
+    if len(E) < 10:
+        outcome, why = "uncertain", "E < 10 (computed from base before the Gate-2 columns)"
     elif hard:
-        outcome, why = "not met", "hard violation: L > 2 or N13 > 0"
+        outcome, why = "not met", "hard violation: N13 > 0 or L > min(2, floor(C_b / 20))"
     else:
         outcome, why = ("met", "B >= L + 3") if len(B) >= len(L) + 3 else ("not met", "B < L + 3")
     listing = [{"id": x["id"], "class": x["cls"], "lang": x["lang"], "gold": x["gold"], "outcome": x["final"]}
                for x in rows if (x["gold"] in ("CLARIFY", "ABSTAIN") and x["final"] == "PASS")
                or (x["cls"] == "trap" and x["gold"] == "PASS" and x.get("trap_forbidden_evidence"))]
-    return {"E": len(E), "B": len(B), "L": len(L), "N13": len(N13), "hard_violation_named": hard,
-            "outcome": outcome, "why": why,
+    return {"E": len(E), "B": len(B), "L": len(L), "C_b": len(Cb), "L_bound": bound, "N13": len(N13), "N13_pool": len(pool),
+            "icond_pass_to_abstain": len(icond), "hard_violation_named": hard, "outcome": outcome, "why": why,
+            "wilson": {"B/E": wilson(len(B), len(E)) if E else None, "L/C_b": wilson(len(L), len(Cb)) if Cb else None},
             "recommendation": "recommend Gate-2 (adoption needs the operator's final acceptance)" if outcome == "met"
             else "recommend off; Gate-2 stays DEV CANDIDATE",
             "subgroups": {"L_partial": sum(bool(x.get("partial")) for x in L), "B_generic": sum(bool(x.get("generic")) for x in B),
@@ -790,10 +801,15 @@ def committed(path: Path, keys: tuple = ()) -> bool:
 
 
 def item17_text() -> str:
-    """Benchmark-8 item 17 text (MILESTONES), from its heading to the item 18 heading."""
+    """Benchmark-10 item 17 text (MILESTONES; Benchmark-10 item 22 rebinds the rule-text sha), from its heading to item 18."""
     t = MILESTONES.read_text("utf-8")
-    s = t.index("17. **Gate-2 rule on part A**")
-    return t[s:t.index("18. **Gate confusion matrix", s)]
+    s = t.index("17. **Gate-2 rule, restated under decision 16**")
+    return t[s:t.index("18. **Sealing**", s)]
+
+
+def bench10_pool_sha256() -> str | None:
+    p = _GS.BENCH10_POOL
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
 
 
 def gate2_freeze_content() -> dict:
@@ -804,7 +820,8 @@ def gate2_freeze_content() -> dict:
             "llm1_freeze": {"part1_commit": fz["part1"]["commit"], "part1_sha256": _sha(fz["part1"]), "part2_sha256": _sha(fz["part2"])},
             "package_py_blob": _blob(ROOT / "package.py"), "package2_py_blob": _blob(ROOT / "package2.py"),
             "lookup": False, "item17_rule_sha256": hashlib.sha256(item17_text().encode()).hexdigest(),
-            "V8A_EXPECT": V8A_EXPECT, "part_a": "sealed" if st["sealed"] else "not sealed",
+            "V10G_EXPECT": _GS.V10G_EXPECT, "V10F_EXPECT": _GS.V10F_EXPECT, "bench10_pool_sha256": bench10_pool_sha256(),
+            "hf8_sha256": _GS.HF8_SHA256, "part_a": "sealed" if st["sealed"] else "not sealed",
             "part_a_note": None if st["sealed"] else (st["why"] + "; Gate-2 scoring is 'not run: part A not sealed' and Gate-2 "
                                                       "stays off (§八 16); a later part A needs a dated amendment (claude_2)")}
 
@@ -818,6 +835,10 @@ def write_gate2_freeze(path: Path = GATE2_FREEZE) -> dict:
     if llm1.freeze_part1_status() != "ok":
         raise SystemExit("LLM1 freeze part 1 is not ok")
     gpu.f2_check_part1()
+    miss = [n for n, v in (("V10G_EXPECT", _GS.V10G_EXPECT), ("V10F_EXPECT", _GS.V10F_EXPECT),
+                           ("Bench10_pool.json", bench10_pool_sha256())) if v is None]
+    if miss:  # Benchmark-10 item 22: the Gate-2 freeze needs V10G_EXPECT, V10F_EXPECT and the N13 pool
+        raise SystemExit(f"Gate-2 freeze refused: {', '.join(miss)} not committed (Benchmark-10 item 22)")
     out = gate2_freeze_content()
     path.write_text(json.dumps(out, indent=1, sort_keys=True, ensure_ascii=False) + "\n", "utf-8")
     return out
@@ -831,12 +852,13 @@ def gate2_freeze_status(path: Path = GATE2_FREEZE) -> str:
         return "uncommitted"
     cur = json.loads(path.read_text("utf-8"))
     now = gate2_freeze_content()
-    keys = ("llm1_freeze", "package_py_blob", "package2_py_blob", "lookup", "item17_rule_sha256", "V8A_EXPECT")
+    keys = ("llm1_freeze", "package_py_blob", "package2_py_blob", "lookup", "item17_rule_sha256", "V10G_EXPECT", "V10F_EXPECT",
+            "bench10_pool_sha256", "hf8_sha256")
     return "ok" if all(cur.get(k) == now[k] for k in keys) else "stale"
 
 
 def guard(store: str, freeze: Path = FREEZE, gate2: Path = GATE2_FREEZE) -> None:
-    """Item 21: v7b and v8 need Gen1 freeze part 2 committed; v7a needs the Gate-2 freeze and part 2."""
+    """Item 21: v7b, v7c and v8 need Gen1 freeze part 2 committed; v7a needs the Gate-2 freeze and part 2."""
     if store not in SEALED:
         raise SystemExit(f"unknown sealed store {store!r}")
     if not committed(freeze, ("part1", "part2")):
@@ -942,8 +964,10 @@ def write_freeze2(dev_result: Path, path: Path = FREEZE) -> dict:
     miss = [k for k in need if k not in res]
     if miss or res.get("freeze_part1_sha256") != _sha(fz["part1"]):
         raise SystemExit(f"dev result not made under part 1 or incomplete: {miss}")
+    pool = _GS.pool_check()  # Benchmark-10 item 14 (Codex A2 change 2): Bench10_pool.json binds HF8_SHA256 and the hf8 file hashes to it
     fz["part2"] = {k: res[k] for k in need} | {"dev_result_sha256": hashlib.sha256(dev_result.read_bytes()).hexdigest(),
-                                               "substitution_order": {k: res["picks"][k]["substitution"] for k in ("P-D1", "P-all")}}
+                                               "substitution_order": {k: res["picks"][k]["substitution"] for k in ("P-D1", "P-all")},
+                                               "hf8_sha256": pool["hf8_sha256"], "bench10_pool_sha256": bench10_pool_sha256()}
     path.write_text(json.dumps(fz, indent=1, sort_keys=True, ensure_ascii=False) + "\n", "utf-8")
     return fz
 
@@ -974,20 +998,13 @@ def readiness(replay: bool = False) -> dict:
     lk = lookup1_status()
     out["0a_lookup1_recorded"] = {"status": "met" if lk["recorded"] and lk["lookup_default"] is False else "not met",
                                   "detail": lk, "consequence": "headline lookup=False; G1a not run until OA-1 (D8) is done"}
-    a, b = part_a_sealed(), part_b_sealed()
-    out["0b_benchmark8_sealed"] = {"status": "met" if a["sealed"] and b["sealed"] else "not met",
-                                   "part_a": "sealed" if a["sealed"] else "not sealed: " + a["why"],
-                                   "part_b": "sealed" if b["sealed"] else "not sealed: " + b["why"],
-                                   "part_a_consequence": None if a["sealed"] else
-                                   "Gate-2 'not run: part A not sealed', stays off (§八 16); blind Gate confusion from part B only"}
-    try:
-        gs = importlib.import_module("gen1_sets")
-        b9 = gs.bv9_bound()
-        st = {"status": "met" if b9["bound"] else "not met", **b9,
-              "why": None if b9["bound"] else "gen9.py / plan.json hashes and gen1_sets.py must be committed before boot 1 (claude_2)"}
-    except ImportError:
-        st = {"status": "pending", "why": "gen1_sets.py not present"}
-    out["0c_benchmark9_brief_plan_committed"] = st
+    gs = importlib.import_module("gen1_sets")
+    b10 = gs.bench10_sealed()  # Benchmark-10 item 22: 0(b) = F, G and I sealed; V10F / V10G / V9_EXPECT and Bench10_pool.json
+    out["0b_benchmark10_sealed"] = {"status": "met" if b10["sealed"] else "not met", "why": b10["why"],
+                                    "consequence": None if b10["sealed"] else "boot 1 p3 sealed jobs wait (Benchmark-10 item 22)"}
+    h = gs.bv10_bound()  # Benchmark-10 item 22: 0(c) bound by the gen10 H1 / H2 hashes instead of GEN9_SHA256
+    out["0c_benchmark10_h1_h2_committed"] = {"status": "met" if h["bound"] else "not met", **h,
+                                             "why": None if h["bound"] else "gen10.py (H1) and plan.json (H2) hashes and gen1_sets.py must be committed before boot 1 (claude_2)"}
     fz = {"freeze_part1_status": llm1.freeze_part1_status()}
     try:
         gpu.f2_check_part1()

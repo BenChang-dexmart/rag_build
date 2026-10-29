@@ -70,7 +70,7 @@ except SystemExit: pass"); [ -n "$R" ] && KEEP="$KEEP|$R"; done
     p1b) [ -f gpu_job/llm1_ans_requests.jsonl ] || { echo "gen1 p1b: no ans-tmax requests shipped"; return 0; }
         LPY llm1_host.py requests --file gpu_job/llm1_ans_requests.jsonl --model gemma4-26b-moe --deadline "$DEADLINE" || FAIL=1 ;;
     p2) LPY gen1_host.py live-check --deadline "$DEADLINE" || FAIL=1 ;;
-    p3) for k in v7a v7b v8; do LPY gen1_host.py records --set "$k" --build gemma-fp8 --session "$S" --deadline "$DEADLINE" || FAIL=1; done ;;
+    p3) for k in v7a v7b v7c v8; do LPY gen1_host.py records --set "$k" --build gemma-fp8 --session "$S" --deadline "$DEADLINE" || FAIL=1; done ;;
     p4) for f in gpu_job/gen1_gen_*.jsonl gpu_job/gen1_agree_*.jsonl; do
           [ -f "$f" ] || continue
           for b in $($PY -c "import json,sys; print(' '.join(sorted({json.loads(x)['build'] for x in open('$f') if x.strip()})))"); do run_gen "$f" "$b"; done
@@ -98,10 +98,10 @@ except SystemExit: pass"); [ -n "$R" ] && KEEP="$KEEP|$R"; done
     p7a) [ -f gpu_job/gen1_p7_builds.txt ] || { echo "gen1 p7a: no E2E build shipped"; return 0; }
         for b in $(cat gpu_job/gen1_p7_builds.txt); do
           if is_gguf "$b"; then start_llama "$b" || { FAIL=1; continue; }; fi
-          for k in v7a v7b v8; do LPY gen1_host.py records --set "$k" --build "$b" --session "$S" --deadline "$DEADLINE" || FAIL=1; done
+          for k in v7a v7b v7c v8; do LPY gen1_host.py records --set "$k" --build "$b" --session "$S" --deadline "$DEADLINE" || FAIL=1; done
           stop_llama
         done ;;
-    p7b) for f in gpu_job/gen1_p7_v7a_*.jsonl gpu_job/gen1_p7_v7b_*.jsonl gpu_job/gen1_p7_v8_*.jsonl; do
+    p7b) for f in gpu_job/gen1_p7_v7a_*.jsonl gpu_job/gen1_p7_v7b_*.jsonl gpu_job/gen1_p7_v7c_*.jsonl gpu_job/gen1_p7_v8_*.jsonl; do
           [ -f "$f" ] || continue
           for b in $($PY -c "import json; print(' '.join(sorted({json.loads(x)['build'] for x in open('$f') if x.strip()})))"); do run_gen "$f" "$b"; done
         done ;;

@@ -856,11 +856,13 @@ def clean_problems(files: list[Path], pdf_sha: str) -> list[str]:
 
 def update_sets() -> tuple:
     """Question sets `update` remaps and validates (sealed ones print ids only). Benchmark-8 item 1 adds the two v7 files,
-    Generation-1 item 15 the Benchmark-9 file;
+    Generation-1 item 15 the Benchmark-9 file, Benchmark-10 item 1 the F file (holdout_v7_fact10) and the renamed I file
+    (holdout_v7_ident); the archived holdout_v8_ident name stays last (never written; a missing file is skipped);
     holdout_v5 / holdout_v6 / dev_v5 are not in this list (unchanged here, recorded as a gap)."""
     return (benchmark.BENCH, retrieve.HOLDOUT, benchmark.BENCH_V2, benchmark.HOLDOUT_V2, benchmark.HOLDOUT_V3,
             benchmark.BENCH_EN, benchmark.HOLDOUT_V4, benchmark.HOLDOUT_V7_GATE, benchmark.HOLDOUT_V7_FACT,
-            gen1_sets.HOLDOUT_V8_IDENT)  # Generation-1 item 15: Benchmark-9 (path from gen1_sets: eval/benchmark.py is in llm1.CODE)
+            gen1_sets.HOLDOUT_V7_FACT10, gen1_sets.HOLDOUT_V7_IDENT,  # Benchmark-10 item 1 (paths from gen1_sets)
+            gen1_sets.HOLDOUT_V8_IDENT)  # Generation-1 item 15: Benchmark-9 (archived by Benchmark-10 item 16)
 
 
 def cmd_update(a: argparse.Namespace) -> int:
@@ -949,7 +951,7 @@ def cmd_update(a: argparse.Namespace) -> int:
             die(f"{path.name} remap: {len(problems)} ground-truth entries need a human (benchmark files not changed)")
         for q in qs:
             q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
-        errs = benchmark.validate(qs, chunks, full_set=full) + gen1_sets.lang_problems(qs)  # hi9- language notes
+        errs = benchmark.validate(qs, chunks, full_set=full) + gen1_sets.lang_problems(qs)  # hi9- / hf10- / hg10- language notes
         if errs:
             for e in errs:
                 print("  " + (e.split(":")[0] if sealed else e))
