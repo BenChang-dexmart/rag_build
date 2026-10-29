@@ -1,0 +1,10 @@
+[Unit]
+Description=Dexmart RAG backup 23:00
+
+[Timer]
+OnCalendar=*-*-* 23:00:00
+Persistent=true
+Unit=dexmart-rag-backup.service
+
+[Install]
+WantedBy=timers.target

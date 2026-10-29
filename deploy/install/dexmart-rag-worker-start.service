@@ -1,0 +1,8 @@
+# Deploy-1 item 26: root-owned oneshot that only asks systemd to start the worker; the gate itself runs as dexrag
+# in the worker unit's ExecStartPre. A refused start just fails; the timer retries every 10 minutes.
+[Unit]
+Description=Start the Dexmart RAG L3 worker if the start gate passes
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/bin/systemctl start dexmart-rag-worker@L3.service

@@ -1,0 +1,27 @@
+# Deploy-1 item 2: web process (login, pages, feedback, single log writer). HTTPS on 8443 (item 9). No GPU, no CAN.
+[Unit]
+Description=Dexmart RAG web (Deploy-1)
+After=network-online.target
+
+[Service]
+User=dexrag
+Group=dexrag
+EnvironmentFile=/etc/dexmart-rag.env
+WorkingDirectory=/opt/dexmart-rag/app
+ExecStart=/opt/dexmart-rag/venv/bin/python -m deploy.app
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+ReadWritePaths=/var/lib/dexmart-rag /var/lib/dexmart-rag-handoff /var/lib/dexmart-rag-export /data/backup/dexmart-rag
+ReadOnlyPaths=/var/lib/dexmart-rag-anchor
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

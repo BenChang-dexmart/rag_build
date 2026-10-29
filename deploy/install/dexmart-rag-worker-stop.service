@@ -1,0 +1,7 @@
+# Deploy-1 item 26: stop at 22:30 (the web process closes the day; the worker just stops).
+[Unit]
+Description=Stop the Dexmart RAG workers
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl stop dexmart-rag-worker@L3.service

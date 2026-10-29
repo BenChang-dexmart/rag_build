@@ -1,0 +1,10 @@
+[Unit]
+Description=Dexmart RAG anchor every 10 minutes
+
+[Timer]
+OnCalendar=*:0/10
+Persistent=true
+Unit=dexmart-rag-anchor.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Dexmart RAG weekly RD view (item 21a)
+
+[Timer]
+OnCalendar=Sat *-*-* 08:00:00
+Persistent=true
+Unit=dexmart-rag-docgap-rd.service
+
+[Install]
+WantedBy=timers.target

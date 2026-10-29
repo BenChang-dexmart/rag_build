@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Deploy-1 item 26: operator control. `dexrag-ctl stop` stops the worker at once (frees the iGPU).
+set -euo pipefail
+APP=/opt/dexmart-rag/app
+PY=/opt/dexmart-rag/venv/bin/python
+asd() { cd "$APP" && runuser -u dexrag -- env $(grep -v '^#' /etc/dexmart-rag.env | xargs) "$PY" "$@"; }
+case "${1:-}" in
+  stop)   systemctl stop dexmart-rag-worker@L3.service ;;
+  start)  systemctl start dexmart-rag-worker@L3.service ;;
+  status) systemctl --no-pager status dexmart-rag-web.service dexmart-rag-worker@L3.service || true
+          asd -m deploy.ops start-gate || true ;;
+  backup) asd -m deploy.ops backup ;;
+  daily)  asd -m deploy.ops daily ;;
+  verify) asd -c 'import json; from deploy import logstore; from deploy.config import Config; v=logstore.verify(Config.from_env()); print(json.dumps({k: v[k] for k in ("ok","n_records","n_anchors","unanchored_tail","awaiting_anchor")}) , len(v["errors"]), "errors")' ;;
+  *) echo "usage: dexrag-ctl stop|start|status|backup|daily|verify" >&2; exit 2 ;;
+esac

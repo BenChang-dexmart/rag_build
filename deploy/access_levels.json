@@ -1,0 +1,11 @@
+{
+ "note": "Deploy-1 item 11: doc_id -> min_level. Levels ordered L0 public < L1 customer < L2 customer-nda < L3 internal < L4 restricted (names a proposal; only the order is used). A doc_id missing here is L4 (fail closed). v1: all five documents at L3. Does not edit corpus.json, audience or classification (R5). A change here is a new release (item 15).",
+ "levels": ["L0", "L1", "L2", "L3", "L4"],
+ "documents": {
+  "canopen": "L3",
+  "mit": "L3",
+  "pji106": "L3",
+  "pji57": "L3",
+  "pji78": "L3"
+ }
+}

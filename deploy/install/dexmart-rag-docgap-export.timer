@@ -1,0 +1,10 @@
+[Unit]
+Description=Dexmart RAG monthly AI-allowlisted export (item 21b)
+
+[Timer]
+OnCalendar=*-*-02 08:00:00
+Persistent=true
+Unit=dexmart-rag-docgap-export.service
+
+[Install]
+WantedBy=timers.target

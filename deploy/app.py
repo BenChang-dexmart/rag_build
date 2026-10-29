@@ -1,0 +1,592 @@
+"""Deploy-1 web process (items 2, 6, 8, 10, 13, 15, 17, 18, 20, 25): FastAPI on uvicorn, HTTPS only.
+
+Login, sessions, pages, feedback; the single log writer. Does not import torch or OpenVINO (test: 30 web-imports).
+The level used for a request is the session user's level read server-side at each request (item 13).
+
+  deploy/.venv/bin/python -m deploy.app            (reads <releases>/current, serves https on cfg.port)
+"""
+from __future__ import annotations
+
+import collections
+import datetime as dt
+import json
+import os
+import secrets
+import threading
+import time
+import urllib.parse
+import uuid
+from pathlib import Path
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")  # item 29
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+
+from fastapi import FastAPI, Request  # noqa: E402
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from starlette.concurrency import run_in_threadpool
+from jinja2 import DictLoader, Environment
+from markupsafe import Markup, escape
+
+from deploy import docgap, inputs, logstore, worker
+from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
+from deploy.config import LEVELS, Config, iso, level_rank, utcnow
+
+CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
+ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
+NOTICE = "提問會連同您的姓名記錄，用於改善技術文件；請勿貼上客戶個人資料。"  # item 20
+MAX_BODY = 16 * 1024  # item 10: a request body larger than this is refused before parsing
+_GET = object()
+
+
+class BodyTooLarge(Exception):
+    pass
+
+
+MSG = {"rejected_input": "問題太長，請縮短", "empty": "請輸入問題", "outside_hours": "服務時間外",
+       "rejected_busy": "系統忙碌中，請稍後再試", "rate": "提問次數過多，請稍後再試", "refused_guard": "服務暫停，請稍後再試",
+       "error": "系統錯誤，請稍後再試"}
+# item 17: every request record carries all of these keys (None when not applicable)
+REQUEST_FIELDS = ("request_id", "user", "user_level", "role", "client_ip", "ts_start", "ts_end", "question", "question_nfkc",
+                  "n_tokens_rr", "pii_flag", "mode", "release_id", "tier_map_sha256", "tier_corpus_sha256", "query_tokens",
+                  "route", "candidates", "identifiers", "hits", "hit_terms", "gate_nonfrozen", "package_id", "schema_version",
+                  "decision", "answer", "answer_products", "citations", "answer_check", "warnings", "models", "latency_ms",
+                  "status", "error_class", "record_level", "question_truncated")
+MINIMAL_FIELDS = ("request_id", "user", "ts", "status")  # outside_hours (item 2)
+
+TEMPLATES = {
+    "base.html": """<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dexmart 技術文件查詢</title><style nonce="{{ nonce }}">body{font-family:sans-serif;max-width:60rem;margin:1rem auto;padding:0 1rem}
+.banner{background:#fff4d6;padding:.5rem;border:1px solid #e0c060}.ev{border-top:1px solid #ccc;padding:.5rem 0}table{border-collapse:collapse}
+td{border:1px solid #ccc;padding:2px 4px}.notice{color:#555;font-size:.9rem}.hidden{display:none}</style></head><body>
+{% if user %}<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}">{{ user.display_name }}（{{ user.role }}）
+<a href="/">查詢</a> <a href="/history">我的紀錄</a>{% if user.role == 'admin' %} <a href="/admin">管理</a>{% endif %}
+{% if user.role in ('curator','rd') %} <a href="/rd">文件缺口</a>{% endif %} <button>登出</button></form>{% endif %}
+{% block body %}{% endblock %}</body></html>""",
+    "login.html": """{% extends "base.html" %}{% block body %}<h1>登入</h1>{% if error %}<p>{{ error }}</p>{% endif %}
+<form method="post" action="/login"><input type="hidden" name="csrf" value="{{ pre }}"><label>帳號 <input name="username"></label>
+<label>密碼 <input type="password" name="password"></label><button>登入</button></form>{% endblock %}""",
+    "ask.html": """{% extends "base.html" %}{% block body %}<p class="banner">{{ banner }}</p>{% if extra_banner %}<p class="banner">{{ extra_banner }}</p>{% endif %}
+<p class="notice">{{ notice }}</p><form method="post" action="/ask"><input type="hidden" name="csrf" value="{{ csrf }}">
+<textarea name="question" rows="3" cols="60" maxlength="2000">{{ question or '' }}</textarea><button>查詢</button></form>
+{% if message %}<p>{{ message }}</p>{% endif %}
+{% if result %}{% for e in result.evidence %}<div class="ev"><b>{{ e.rank }}. {{ e.title }}</b> — {{ e.section_path|join(' › ') }}，頁 {{ e.pages|join(', ') }}
+<small>［{{ e.citation }}］</small><div>{{ render(e.text) }}</div></div>{% endfor %}
+{% if result.request_id %}<form method="post" action="/feedback"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="request_id" value="{{ result.request_id }}">
+<button name="rating" value="up">👍</button><button name="rating" value="down" id="down">👎</button>
+<div id="corr" class="hidden"><select name="category"><option value="">類別</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+<textarea name="correction_text" maxlength="2000"></textarea><button name="rating" value="down">送出更正</button></div></form>
+<script nonce="{{ nonce }}">document.getElementById('down').addEventListener('click',function(e){var c=document.getElementById('corr');if(c.className){e.preventDefault();c.className='';}});</script>
+{% endif %}{% endif %}{% endblock %}""",
+    "history.html": """{% extends "base.html" %}{% block body %}<h1>我的紀錄</h1><table>{% for h in items %}<tr><td>{{ h.ts }}</td><td>{{ h.question }}</td>
+<td>{{ h.status }}</td><td>{{ h.rating or '' }}</td></tr>{% endfor %}</table>{% endblock %}""",
+    "admin.html": """{% extends "base.html" %}{% block body %}<h1>管理</h1><pre>{{ metrics }}</pre>{% endblock %}""",
+    "rd.html": """{% extends "base.html" %}{% block body %}<h1>文件缺口（{{ level }}）</h1>{% for name, body in views %}<h2>{{ name }}</h2><pre>{{ body }}</pre>{% endfor %}{% endblock %}""",
+}
+
+
+def render_text(text: str) -> Markup:
+    """Item 8: evidence text escaped; Markdown table rows become <table><tr><td> with escaped cells only."""
+    out, rows = [], []
+
+    def flush():
+        if rows:
+            out.append("<table>" + "".join("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in r) + "</tr>" for r in rows) + "</table>")
+            rows.clear()
+    for ln in text.split("\n"):
+        s = ln.strip()
+        if s.startswith("|") and s.endswith("|") and len(s) > 1:
+            cells = [c.strip() for c in s[1:-1].split("|")]
+            if not all(set(c) <= set("-: ") for c in cells):
+                rows.append(cells)
+            continue
+        flush()
+        out.append(f"{escape(ln)}<br>")
+    flush()
+    return Markup("".join(out))
+
+
+class RateLimiter:
+    def __init__(self, per_min: int, per_day: int, clock=time.time):
+        self.per_min, self.per_day, self.clock = per_min, per_day, clock
+        self.hits: dict[str, collections.deque] = collections.defaultdict(collections.deque)
+        self.lock = threading.Lock()
+
+    def allow(self, user: str) -> bool:
+        now = self.clock()
+        with self.lock:
+            d = self.hits[user]
+            while d and now - d[0] > 86400:
+                d.popleft()
+            if len(d) >= self.per_day or sum(1 for t in d if now - t < 60) >= self.per_min:
+                return False
+            d.append(now)
+            return True
+
+
+class Index:
+    """In-memory request_id -> owner / own history, rebuilt from the logs at start (web process = dexrag)."""
+
+    def __init__(self):
+        self.owner: dict[str, str] = {}
+        self.history: dict[str, list[dict]] = collections.defaultdict(list)
+        self.rating: dict[str, str] = {}
+        self.hits: dict[str, list[str]] = {}
+
+    def add(self, rec: dict) -> None:
+        if rec.get("kind") == "request" and rec.get("user"):
+            u = rec["user"]["username"]
+            self.owner[rec["request_id"]] = u
+            self.hits[rec["request_id"]] = [h["chunk_id"] for h in rec.get("hits") or []]
+            self.history[u].append({"request_id": rec["request_id"], "ts": rec.get("ts_start") or rec.get("ts"),
+                                    "question": rec.get("question"), "status": rec["status"]})
+        elif rec.get("kind") == "feedback":
+            self.rating[rec["request_id"]] = rec["rating"]
+
+    def load(self, logs: Path) -> None:
+        for sg in logstore.segments(logs):
+            for x in logstore.read_records(sg.path)[0]:
+                self.add(x)
+
+
+def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, workers: dict | None = None,
+               store: logstore.LogStore | None = None, auth: Auth | None = None, scheduler: bool = False) -> FastAPI:
+    """release: the manifest dict (+ release_id). workers: {level: socket path}; default = cfg.socket(level) for every
+    enabled level (v1: L3)."""
+    cfg.ensure()
+    store = store or logstore.LogStore(cfg, clock=clock)
+    auth = auth or Auth(cfg)
+    checker = checker or inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap)
+    enabled = release["config"]["enabled_levels"]
+    workers = workers if workers is not None else {lv: cfg.socket(lv) for lv in enabled}
+    limiter = RateLimiter(cfg.rate_per_min, cfg.rate_per_day, clock=lambda: clock().timestamp())
+    index = Index()
+    index.load(cfg.logs)
+    env = Environment(loader=DictLoader(TEMPLATES), autoescape=True)
+    env.globals["render"] = render_text
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.store, app.state.auth, app.state.index, app.state.release = store, auth, index, release
+
+    from deploy import search as S
+    banner = S.BANNER
+
+    @app.middleware("http")
+    async def headers(request: Request, call_next):
+        request.state.nonce = secrets.token_urlsafe(16)
+        resp = await call_next(request)
+        n = request.state.nonce
+        resp.headers["Content-Security-Policy"] = (f"default-src 'self'; script-src 'nonce-{n}'; style-src 'nonce-{n}'; "
+                                                   "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        resp.headers["X-Frame-Options"] = "DENY"
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    def page(request: Request, name: str, code: int = 200, **kw) -> HTMLResponse:
+        return HTMLResponse(env.get_template(name).render(nonce=request.state.nonce, **kw), status_code=code)
+
+    async def read_body(request: Request) -> bytes:
+        """At most MAX_BODY bytes (item 10); a larger body raises BodyTooLarge before any parsing or tokenizing."""
+        if int(request.headers.get("content-length") or 0) > MAX_BODY:
+            raise BodyTooLarge()
+        out = b""
+        async for chunk in request.stream():
+            out += chunk
+            if len(out) > MAX_BODY:
+                raise BodyTooLarge()
+        return out
+
+    async def form(request: Request) -> dict:
+        body = (await read_body(request)).decode("utf-8", "replace")
+        return {k: v[0] for k, v in urllib.parse.parse_qs(body, keep_blank_values=True).items()}
+
+    @app.exception_handler(BodyTooLarge)
+    async def too_large(request: Request, exc: BodyTooLarge):
+        return JSONResponse({"status": "rejected_input", "message": MSG["rejected_input"]}, status_code=413)
+
+    def current(request: Request) -> tuple[dict | None, dict | None]:
+        s = auth.session(request.cookies.get(COOKIE))
+        if s is None:
+            return None, None
+        u = auth.user(s["user"])  # level read server-side at every request (items 13, 15)
+        return (u, s) if u else (None, None)
+
+    def ip(request: Request) -> str:
+        return request.client.host if request.client else ""
+
+    def auth_event(event: str, username: str, display: str | None, request: Request) -> None:
+        index_rec = store.append({"kind": "auth", "request_id": "auth-" + uuid.uuid4().hex, "event": event,
+                                  "user": {"username": username, "display_name": display}, "client_ip": ip(request),
+                                  "ts": iso(clock())})
+        return index_rec
+
+    def set_cookie(resp: Response, name: str, value: str, max_age: int | None = None) -> None:
+        resp.set_cookie(name, value, max_age=max_age, httponly=True, secure=True, samesite="strict", path="/")
+
+    # --- health ---
+    @app.get("/healthz")
+    def healthz():
+        return {"ok": True}
+
+    @app.get("/readyz")
+    def readyz():
+        out, ok = {"log_writable": False, "workers": {}}, True
+        try:
+            out["log_writable"] = store.fd is not None and store.active.exists()
+        except Exception:  # noqa: BLE001
+            pass
+        ok &= out["log_writable"]
+        for lv, sp in workers.items():
+            try:
+                st = worker.ask(sp, {"op": "status"}, timeout=5)
+            except (OSError, ValueError):
+                st = {"state": "down"}
+            out["workers"][lv] = {k: st.get(k) for k in ("state", "reason", "warm", "manifest_ok", "mode", "queue")}
+            ok &= st.get("state") == "ready" and bool(st.get("warm")) and bool(st.get("manifest_ok"))
+        out["ready"] = bool(ok)
+        return JSONResponse(out, status_code=200 if ok else 503)
+
+    # --- login ---
+    @app.get("/login")
+    def login_page(request: Request):
+        pre = auth.pre_token()
+        resp = page(request, "login.html", pre=pre, user=None)
+        set_cookie(resp, PRE_COOKIE, pre, 600)
+        return resp
+
+    @app.post("/login")
+    async def login(request: Request):
+        f = await form(request)
+        if not auth.check_pre(request.cookies.get(PRE_COOKIE), f.get("csrf")):
+            return JSONResponse({"error": "csrf"}, status_code=403)
+        username = f.get("username", "")
+        u = auth.user(username)
+        try:
+            cookie, _ = await run_in_threadpool(auth.login, username, f.get("password", ""))
+        except AuthError as e:
+            auth_event("locked" if str(e) == "locked" else "login_fail", username if u else "(unknown)",
+                       u["display_name"] if u else None, request)
+            pre = auth.pre_token()
+            resp = page(request, "login.html", 401, pre=pre, user=None, error="登入失敗或帳號已鎖定 15 分鐘")
+            set_cookie(resp, PRE_COOKIE, pre, 600)
+            return resp
+        auth_event("login_ok", username, u["display_name"], request)
+        resp = RedirectResponse("/", status_code=303)
+        set_cookie(resp, COOKIE, cookie)
+        resp.delete_cookie(PRE_COOKIE, path="/")
+        return resp
+
+    def need(request: Request, csrf: str | None | object = _GET, roles: tuple = ROLES):
+        """csrf: the token sent with a state-changing request (required, even when absent); _GET for read-only pages."""
+        u, s = current(request)
+        if u is None:
+            return None, None, JSONResponse({"error": "login"}, status_code=401)
+        if csrf is not _GET and not (isinstance(csrf, str) and csrf
+                                     and secrets.compare_digest(csrf.encode("utf-8"), s["csrf"].encode("utf-8"))):
+            return None, None, JSONResponse({"error": "csrf"}, status_code=403)
+        if u["role"] not in roles:
+            return None, None, JSONResponse({"error": "forbidden"}, status_code=403)
+        return u, s, None
+
+    @app.post("/logout")
+    async def logout(request: Request):
+        f = await form(request)
+        u, s, err = need(request, f.get("csrf"))
+        if err:
+            return err
+        await run_in_threadpool(auth.logout, request.cookies.get(COOKIE))
+        auth_event("logout", u["username"], u["display_name"], request)
+        resp = RedirectResponse("/login", status_code=303)
+        resp.delete_cookie(COOKIE, path="/")
+        return resp
+
+    # --- ask ---
+    def worker_banner(lv: str) -> str | None:
+        try:
+            return worker.ask(workers[lv], {"op": "status"}, timeout=2).get("banner")
+        except (OSError, KeyError):
+            return None
+
+    def handle_ask(u: dict, raw: str, client_ip: str) -> tuple[int, dict, dict]:
+        rid = str(uuid.uuid4())  # one request_id per submission, at receipt (item 17)
+        t0 = clock()
+        pt0 = time.perf_counter()
+        who = {"username": u["username"], "display_name": u["display_name"]}
+        lv = u["level"]
+        rel = release
+        if not cfg.in_window(t0) or not store.accepting:
+            rec = {"kind": "request", "request_id": rid, "user": who, "ts": iso(t0), "status": "outside_hours"}
+            store.append(rec)
+            index.add(rec)
+            return 503, {"request_id": rid, "status": "outside_hours", "message": MSG["outside_hours"], "evidence": []}, {"Retry-After": "3600"}
+        store.append({"kind": "request_start", "request_id": rid, "user": who, "user_level": lv, "role": u["role"],
+                      "client_ip": client_ip, "ts_start": iso(t0), "mode": rel.get("mode", "search"), "release_id": rel["release_id"]})
+        rec = dict.fromkeys(REQUEST_FIELDS) | {"kind": "request", "request_id": rid, "user": who, "user_level": lv,
+                                               "role": u["role"], "client_ip": client_ip, "ts_start": iso(t0),
+                                               "mode": rel.get("mode", "search"), "release_id": rel["release_id"],
+                                               "tier_map_sha256": rel["access_levels_sha256"],
+                                               "tier_corpus_sha256": (rel["tiers"].get(lv) or {}).get("tier_corpus_sha256"),
+                                               "record_level": lv}
+        chk = checker.check(raw)
+        q_log, n_log = chk["question"], chk["question_nfkc"]
+        if chk["reason"] == "chars":  # an over-long rejected input is not stored whole
+            q_log, n_log = q_log[:cfg.max_chars], n_log[:cfg.max_chars]
+            rec["question_truncated"] = True
+        rec |= {"question": q_log, "question_nfkc": n_log, "n_tokens_rr": chk["n_tokens_rr"],
+                "pii_flag": inputs.pii_flag(n_log)}
+        lat = {"input_check_ms": round((time.perf_counter() - pt0) * 1000, 1)}
+        code, body, hdr = 200, {"request_id": rid, "evidence": [], "banner": banner}, {}
+        if not chk["ok"]:
+            rec |= {"status": "rejected_input", "error_class": chk["reason"]}
+            code, body = (400 if chk["reason"] == "empty" else 413), body | {"status": "rejected_input",
+                                                                           "message": MSG["empty" if chk["reason"] == "empty" else "rejected_input"]}
+        elif not limiter.allow(u["username"]):
+            rec |= {"status": "rejected_busy", "error_class": "RateLimit"}
+            code, body, hdr = 429, body | {"status": "rejected_busy", "message": MSG["rate"]}, {"Retry-After": "60"}
+        else:
+            sp = workers.get(lv)
+            try:
+                if sp is None:
+                    raise ConnectionError("no worker for this level")
+                resp = worker.ask(sp, {"op": "ask", "request_id": rid, "question": chk["question"], "user_level": lv})
+            except (OSError, ValueError):
+                resp = {"status": "error", "error_class": "WorkerUnavailable"}
+            st = resp.get("status", "error")
+            rec |= {"status": st, "error_class": resp.get("error_class")}
+            lat |= resp.get("timing") or {}
+            if st == "ok":
+                log = resp["log"]
+                rec |= {k: log.get(k) for k in log if k in REQUEST_FIELDS} | {"record_level": resp["record_level"]}
+                body |= {"status": "ok", "evidence": resp["display"]}
+                if resp.get("answer") is not None:
+                    body |= {"answer": resp["answer"], "citations": resp["citations"], "package_id": log.get("package_id")}
+                if resp.get("banner"):
+                    body["extra_banner"] = resp["banner"]
+            elif st == "rejected_busy":
+                code, body, hdr = 503, body | {"status": st, "message": MSG["rejected_busy"]}, {"Retry-After": "5"}
+            elif st == "refused_guard":
+                code, body = 503, body | {"status": st, "message": MSG["refused_guard"]}
+            else:
+                code, body = 500, body | {"status": "error", "message": MSG["error"]}
+        t1 = clock()
+        lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)
+        rec |= {"ts_end": iso(t1), "latency_ms": lat}
+        store.append(rec)
+        index.add(rec)
+        return code, body, hdr
+
+    @app.get("/")
+    def home(request: Request):
+        u, s = current(request)
+        if u is None:
+            return RedirectResponse("/login", status_code=303)
+        extra = MSG["outside_hours"] if not cfg.in_window(clock()) else worker_banner(u["level"])
+        return page(request, "ask.html", user=u, csrf=s["csrf"], banner=banner, notice=NOTICE, categories=CATEGORIES,
+                    extra_banner=extra)
+
+    @app.post("/ask")
+    async def ask_form(request: Request):
+        f = await form(request)
+        u, s, err = need(request, f.get("csrf"))
+        if err:
+            return err
+        code, body, hdr = await run_in_threadpool(handle_ask, u, f.get("question", ""), ip(request))
+        r = page(request, "ask.html", code, user=u, csrf=s["csrf"], banner=banner, notice=NOTICE, categories=CATEGORIES,
+                 question=f.get("question", ""), message=body.get("message"), result=body, extra_banner=body.get("extra_banner"))
+        r.headers.update(hdr)
+        return r
+
+    @app.post("/api/ask")
+    async def ask_api(request: Request):
+        u, s, err = need(request, request.headers.get("x-csrf-token"))
+        if err:
+            return err
+        try:
+            data = json.loads(await read_body(request))
+        except ValueError:
+            return JSONResponse({"error": "bad json"}, status_code=400)
+        code, body, hdr = await run_in_threadpool(handle_ask, u, str(data.get("question", "")), ip(request))
+        return JSONResponse(body, status_code=code, headers=hdr)
+
+    @app.get("/api/session")
+    def session_info(request: Request):
+        u, s = current(request)
+        if u is None:
+            return JSONResponse({"error": "login"}, status_code=401)
+        return {"username": u["username"], "display_name": u["display_name"], "role": u["role"], "csrf": s["csrf"]}
+
+    # --- feedback (item 18) ---
+    def handle_feedback(u: dict, f: dict) -> tuple[int, dict]:
+        rid = f.get("request_id", "")
+        if index.owner.get(rid) != u["username"]:
+            return 404, {"error": "not found"}
+        if f.get("rating") not in ("up", "down"):
+            return 400, {"error": "rating"}
+        cat = f.get("category") or None
+        if cat is not None and cat not in CATEGORIES:
+            return 400, {"error": "category"}
+        text = (f.get("correction_text") or "").strip() or None
+        if text and len(text) > 2000:
+            return 413, {"error": "correction too long"}
+        cited = f.get("cited_wrong") or []
+        if isinstance(cited, str):
+            cited = [c for c in cited.split(",") if c]
+        own_hits = set(index.hits.get(rid, []))
+        if not isinstance(cited, list) or any(not isinstance(c, str) or c not in own_hits for c in cited):
+            return 400, {"error": "cited_wrong must name evidence of this request"}
+        rec = {"kind": "feedback", "request_id": rid, "user": {"username": u["username"], "display_name": u["display_name"]},
+               "rating": f["rating"], "correction_text": text, "category": cat, "cited_wrong": list(cited)[:20], "ts": iso(clock())}
+        store.append(rec)
+        index.add(rec)
+        if cat in ERRATA_CATEGORIES:
+            docgap.add_errata_candidate(cfg, rec, {"hits": [{"chunk_id": c} for c in index.hits.get(rid, [])]})
+        return 200, {"ok": True}
+
+    @app.post("/feedback")
+    async def feedback_form(request: Request):
+        f = await form(request)
+        u, s, err = need(request, f.get("csrf"))
+        if err:
+            return err
+        code, body = await run_in_threadpool(handle_feedback, u, f)
+        return RedirectResponse("/history", status_code=303) if code == 200 else JSONResponse(body, status_code=code)
+
+    @app.post("/api/feedback")
+    async def feedback_api(request: Request):
+        u, s, err = need(request, request.headers.get("x-csrf-token"))
+        if err:
+            return err
+        try:
+            data = json.loads(await read_body(request))
+        except ValueError:
+            return JSONResponse({"error": "bad json"}, status_code=400)
+        code, body = await run_in_threadpool(handle_feedback, u, data)
+        return JSONResponse(body, status_code=code)
+
+    # --- own history ---
+    def own(u: dict) -> list[dict]:
+        return [h | {"rating": index.rating.get(h["request_id"])} for h in index.history.get(u["username"], [])]
+
+    @app.get("/history")
+    def history(request: Request):
+        u, s = current(request)
+        if u is None:
+            return RedirectResponse("/login", status_code=303)
+        return page(request, "history.html", user=u, csrf=s["csrf"], items=own(u))
+
+    @app.get("/api/history")
+    def history_api(request: Request):
+        u, s, err = need(request)
+        return err or {"items": own(u)}
+
+    # --- admin metrics (item 25) ---
+    @app.get("/admin")
+    def admin(request: Request):
+        u, s, err = need(request, roles=("admin",))
+        if err:
+            return err
+        return page(request, "admin.html", user=u, csrf=s["csrf"], metrics=json.dumps(metrics(cfg, store, workers, clock), ensure_ascii=False, indent=1))
+
+    @app.get("/api/admin/metrics")
+    def admin_api(request: Request):
+        u, s, err = need(request, roles=("admin",))
+        return err or metrics(cfg, store, workers, clock)
+
+    # --- RD view (item 21a): curator / rd only, the view of the user's own level ---
+    @app.get("/rd")
+    def rd(request: Request):
+        u, s, err = need(request, roles=("curator", "rd"))
+        if err:
+            return err
+        lv = u["level"]
+        views = [(p.name, p.read_text("utf-8")) for p in sorted(cfg.rd.glob(f"*{lv}*"))] if cfg.rd.exists() else []
+        return page(request, "rd.html", user=u, csrf=s["csrf"], level=lv, views=views)
+
+    if scheduler:
+        threading.Thread(target=_scheduler, args=(cfg, store, clock), daemon=True).start()
+    return app
+
+
+def _pct(v: list[float], q: float) -> float | None:
+    if not v:
+        return None
+    v = sorted(v)
+    return v[min(len(v) - 1, int(round(q * (len(v) - 1))))]
+
+
+def metrics(cfg: Config, store: logstore.LogStore, workers: dict, clock=utcnow) -> dict:
+    """Item 25: numbers only, from today's records."""
+    recs = [x for x in store.records_today() if x.get("kind") == "request"]
+    st = collections.Counter(x["status"] for x in recs)
+    lat = collections.defaultdict(list)
+    for x in recs:
+        for k, v in (x.get("latency_ms") or {}).items():
+            if isinstance(v, (int, float)):
+                lat[k].append(v)
+    fb = [x for x in store.records_today() if x.get("kind") == "feedback"]
+    down = sum(1 for x in fb if x["rating"] == "down")
+    reached = sum(st[s] for s in ("ok", "error", "refused_guard"))
+    chain = logstore.verify(cfg)
+    wst = {}
+    for lv, sp in workers.items():
+        try:
+            wst[lv] = worker.ask(sp, {"op": "status"}, timeout=2)
+        except OSError:
+            wst[lv] = {"state": "down"}
+    now = clock()
+    alerts = []
+    if reached and (st["error"] + st["refused_guard"]) / reached > 0.02:
+        alerts.append("error rate > 2 %")
+    if cfg.in_window(now) and any(w.get("state") != "ready" for w in wst.values()):
+        alerts.append("worker down in the window")
+    if not chain["ok"]:
+        alerts.append("chain or anchor mismatch")
+    if cfg.past_kill(now) and any(w.get("state") not in ("down", None) for w in wst.values()):
+        alerts.append("iGPU window violation: worker up after the hard stop")
+    return {"count": len(recs), "status": dict(st), "error_rate": round((st["error"] + st["refused_guard"]) / reached, 4) if reached else None,
+            "latency_ms": {k: {"p50": _pct(v, .5), "p95": _pct(v, .95), "max": max(v)} for k, v in sorted(lat.items())},
+            "queue": {lv: w.get("queue") for lv, w in wst.items()}, "rejected_busy": st["rejected_busy"],
+            "down_rate": round(down / len(fb), 4) if fb else None, "chain_ok": chain["ok"], "alerts": alerts}
+
+
+def scheduler_tick(cfg: Config, store: logstore.LogStore, now: dt.datetime, state: dict) -> list[str]:
+    """One scheduler step: an hourly digest in the window; the day closure once the window stop has passed (item 16)."""
+    from deploy.config import TZ
+    loc, done = now.astimezone(TZ), []
+    if cfg.in_window(now) and loc.hour != state.get("hour"):
+        store.digest("hourly")
+        state["hour"] = loc.hour
+        done.append("digest")
+    # closure follows the log itself, not memory: the active segment is today's service day and the window stop passed
+    if (not cfg.in_window(now) and loc.weekday() in cfg.window_days and loc.time() >= cfg._hm(cfg.window_stop)
+            and store.active is not None and store.active.name[4:14] == loc.date().isoformat()):
+        store.close_day()
+        done.append("close_day")
+    return done
+
+
+def _scheduler(cfg: Config, store: logstore.LogStore, clock) -> None:
+    state: dict = {}
+    while True:
+        try:
+            scheduler_tick(cfg, store, clock(), state)
+        except BaseException:  # noqa: BLE001 — incl. SystemExit from a refusal; the next tick retries, recover() at start
+            pass
+        time.sleep(30)
+
+
+def main() -> int:
+    import uvicorn
+    cfg = Config.from_env()
+    cfg.ensure()
+    rel = worker.load_release(cfg)
+    app = create_app(cfg, rel, scheduler=True)
+    uvicorn.run(app, host=cfg.host, port=cfg.port, ssl_keyfile=str(cfg.state / "tls" / "server.key"),
+                ssl_certfile=str(cfg.state / "tls" / "server.crt"), proxy_headers=False, server_header=False,
+                log_level="warning", access_log=False)
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())

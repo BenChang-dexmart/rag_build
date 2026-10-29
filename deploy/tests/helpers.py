@@ -1,0 +1,147 @@
+"""Shared test fixtures for Deploy-1 1a: temporary state roots outside git, a fake clock, stub pipelines, in-process
+workers. Prints ids and counts only, never question text."""
+from __future__ import annotations
+
+import datetime as dt
+import shutil
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+from deploy import logstore, worker
+from deploy.config import TZ, Config
+
+TMP_BASE = Path("/data/tmp/claude-1000/dexrag-tests")  # outside the git tree (/data/Dexmart)
+
+
+def tmp_cfg(**over) -> tuple[Config, Path]:
+    TMP_BASE.mkdir(parents=True, exist_ok=True)
+    d = Path(tempfile.mkdtemp(dir=TMP_BASE))
+    cfg = Config(state=d / "state", handoff=d / "handoff", anchor=d / "anchor", export=d / "export", backup=d / "backup",
+                 releases=d / "releases", **over)
+    cfg.ensure()
+    return cfg, d
+
+
+def cleanup(d: Path) -> None:
+    for p in d.rglob("*"):
+        try:
+            p.chmod(0o700 if p.is_dir() else 0o600)
+        except OSError:
+            pass
+    shutil.rmtree(d, ignore_errors=True)
+
+
+class Clock:
+    """Settable aware clock; default Thursday 2026-10-29 10:00 Asia/Taipei (inside the window)."""
+
+    def __init__(self, t: dt.datetime | None = None):
+        self.t = t or dt.datetime(2026, 10, 29, 10, 0, tzinfo=TZ)
+        self.lock = threading.Lock()
+
+    def __call__(self) -> dt.datetime:
+        with self.lock:
+            return self.t.astimezone(dt.timezone.utc)
+
+    def set(self, t: dt.datetime) -> None:
+        with self.lock:
+            self.t = t
+
+    def advance(self, **kw) -> None:
+        with self.lock:
+            self.t = self.t + dt.timedelta(**kw)
+
+
+def anchor_now(cfg: Config) -> int:
+    from deploy import anchor
+    return anchor.run(cfg.handoff, cfg.anchor / "anchors.jsonl")
+
+
+def store(cfg: Config, clock=None, **kw) -> logstore.LogStore:
+    return logstore.LogStore(cfg, clock=clock or Clock(), **kw)
+
+
+class StubPipeline:
+    """Synthetic search pipeline: FORCE_ERROR -> RuntimeError, FORCE_GUARD -> SystemExit, SLOW -> sleeps `slow` s."""
+    mode = "search"
+
+    def __init__(self, slow: float = 0.3):
+        self.slow = slow
+        self.calls = 0
+
+    def warmup(self) -> None:
+        pass
+
+    def run(self, q: str, user_level: str) -> dict:
+        self.calls += 1
+        if "FORCE_ERROR" in q:
+            raise RuntimeError("forced")
+        if "FORCE_GUARD" in q:
+            raise SystemExit("forced guard")
+        if "SLOW" in q:
+            time.sleep(self.slow)
+        hit = {"rank": 1, "chunk_id": "syn-c1", "doc_id": "syn-doc", "version": "1", "pages": [1], "section_key": "syn-s1",
+               "product_id": None, "score": 1.0, "lanes": {"bm25": 1}, "rrf_score": 0.03, "base_rank": 1, "ce_score": 1.0}
+        return {"display": [{"rank": 1, "title": "Synthetic", "section_path": ["S"], "pages": [1], "text": "synthetic evidence",
+                             "citation": "syn-c1"}],
+                "log": {"query_tokens": ["x"], "route": {"products": [], "filtered": False},
+                        "candidates": {"before_filter": 1, "after_filter": 1}, "identifiers": [], "hits": [hit],
+                        "hit_terms": [{"chunk_id": "syn-c1", "terms": {"x": 1.0}}],
+                        "gate_nonfrozen": {"decision": "UNAVAILABLE", "reasons": ["NO_FIT"], "features": {}, "label": "非固定流程，未驗證"}},
+                "record_level": user_level, "timing": {"search_ms": 1.0}}
+
+
+def start_worker(cfg: Config, level: str, factory, queue_depth: int = 8, name: str | None = None) -> worker.Worker:
+    w = worker.Worker(level, factory, cfg.socket(level), queue_depth)
+    started = threading.Event()
+
+    def run():
+        w.start()
+        started.set()
+        w.serve()
+    threading.Thread(target=run, name=name or f"worker-{level}", daemon=True).start()
+    started.wait(600)
+    for _ in range(200):
+        if cfg.socket(level).exists():
+            break
+        time.sleep(0.01)
+    return w
+
+
+def stub_release(cfg: Config, levels=("L3",), tiers: dict | None = None) -> dict:
+    from deploy.config import sha256_file, ACCESS_LEVELS
+    return {"release_id": "test-release", "mode": "search", "flags": {"gate2": False, "lookup": False}, "answer": None,
+            "access_levels_sha256": sha256_file(ACCESS_LEVELS),
+            "tiers": tiers or {lv: {"tier_corpus_sha256": "syn"} for lv in levels},
+            "config": {"enabled_levels": list(levels), "queue_depth": cfg.queue_depth, "worker_need_gb": 3.4}}
+
+
+def users(auth, spec=(("alice", "staff", "L3"),)) -> dict[str, str]:
+    pw = {}
+    for name, role, lv in spec:
+        p = f"pw-{name}-correct-horse"
+        auth.add_user(name, p, f"Display {name.title()}", role, lv)
+        pw[name] = p
+    return pw
+
+
+def login(client, username: str, password: str) -> str:
+    """TestClient login through the form (pre-session CSRF); returns the session CSRF token."""
+    r = client.get("/login")
+    import re
+    pre = re.search(r'name="csrf" value="([^"]+)"', r.text)[1]
+    r = client.post("/login", content=f"csrf={pre}&username={username}&password={password}",
+                    headers={"content-type": "application/x-www-form-urlencoded"}, follow_redirects=False)
+    assert r.status_code == 303, r.status_code
+    return client.get("/api/session").json()["csrf"]
+
+
+def report(item: str, data: dict) -> None:
+    """Acceptance fragments: written to $DEXRAG_ACCEPT_OUT/<item>.json when set (deploy/acceptance.py merges them)."""
+    import json
+    import os
+    d = os.environ.get("DEXRAG_ACCEPT_OUT")
+    if d:
+        Path(d).mkdir(parents=True, exist_ok=True)
+        (Path(d) / f"{item}.json").write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False))

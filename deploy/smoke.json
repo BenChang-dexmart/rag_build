@@ -1,0 +1,15 @@
+{
+ "note": "Deploy-1 30(j) smoke set: 10 dev question ids (5 zh from dev, 5 en from dev_en; disjoint from the 30 of 30(b)); used for releases (item 28). Ids only.",
+ "ids": [
+  "bv0-016",
+  "bv0-017",
+  "bv0-018",
+  "bv0-019",
+  "bv0-020",
+  "en-016",
+  "en-017",
+  "en-018",
+  "en-019",
+  "en-020"
+ ]
+}

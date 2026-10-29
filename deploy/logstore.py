@@ -1,0 +1,678 @@
+"""Deploy-1 item 16: append-only, hash-chained request log; digest handoff; crash-recoverable day closure; verifier;
+redaction (never whole-day deletion). The web process is the single writer (one LogStore per process, one lock).
+
+Files under <state>/logs/ (one logical segment per file; the segment id is in the file's checkpoint record):
+  req-YYYY-MM-DD.jsonl                 open segment of the day (local date, Asia/Taipei)
+  req-YYYY-MM-DD.s<k>.closed.jsonl     segment closed out of cycle (before a redaction of the open day)
+  req-YYYY-MM-DD.closed.jsonl          the day's last segment, closed at the window stop
+  ….r<n>.closed.jsonl                  redacted copy of a closed segment (replaces it once anchored)
+  ….unclosed.jsonl                     a segment that could not be completed (reported; the next file references the
+                                       last anchored hash)
+Every record: seq (0 = checkpoint), prev_sha256, sha256 = sha256(canonical JSON without sha256 / redacted_by /
+content_sha256). The chain runs across files: a checkpoint's prev_sha256 is the previous segment's final hash.
+"""
+from __future__ import annotations
+
+import dataclasses
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import threading
+import uuid
+from pathlib import Path
+
+from deploy.config import TZ, Config, canon, iso, sha256_file, utcnow
+
+GENESIS = "0" * 64
+EXCLUDE = ("sha256", "redacted_by", "content_sha256")
+REDACTED = "[redacted]"
+STEPS = (1, 2, 3, 4, 5)  # day closure (item 16)
+
+
+# Text fields a redaction may replace (item 16 approved list + question-derived fields, items 16 / 20). The record hash
+# commits to each of them through its own hash, so a redacted record keeps `redacted_fields` {field: value hash} and the
+# verifier recomputes the ORIGINAL sha256: every other field is proven unchanged (review finding: field-by-field check
+# against the anchored chain).
+REDACTABLE = ("question", "question_nfkc", "user.display_name", "correction_text", "answer", "query_tokens", "identifiers",
+              "hit_terms", "reason")
+
+
+def field_hash(v) -> str:
+    return hashlib.sha256(canon(v)).hexdigest()
+
+
+def _committed(rec: dict, given: dict | None = None) -> dict:
+    out = {k: v for k, v in rec.items() if k not in EXCLUDE and k != "redacted_fields"}
+    given = given or {}
+    for f in REDACTABLE:
+        if "." in f:
+            a, b = f.split(".", 1)
+            if isinstance(out.get(a), dict) and b in out[a]:
+                out[a] = dict(out[a])
+                out[a][b] = {"h": given.get(f) or field_hash(out[a][b])}
+        elif f in out:
+            out[f] = {"h": given.get(f) or field_hash(out[f])}
+    return out
+
+
+def rec_hash(rec: dict) -> str:
+    """sha256 of the canonical record with each redactable field replaced by {"h": sha256(value)}; for a redacted record
+    the stored `redacted_fields` hashes stand in for the redacted values (so the original hash is reproduced)."""
+    return hashlib.sha256(canon(_committed(rec, rec.get("redacted_fields")))).hexdigest()
+
+
+def line(rec: dict) -> bytes:
+    return canon(rec) + b"\n"
+
+
+def parse_name(name: str) -> dict | None:
+    m = re.match(r"^req-(\d{4}-\d{2}-\d{2})(\.s(\d+))?(\.r(\d+))?(\.(closed|unclosed))?\.jsonl$", name)
+    if not m:
+        return None
+    return {"date": m[1], "s": int(m[3]) if m[3] else None, "r": int(m[5]) if m[5] else 0, "state": m[7] or "open"}
+
+
+def read_records(p: Path) -> tuple[list[dict], bool]:
+    """(records, tail_ok). tail_ok is False when the last line is partial or not JSON (a crash mid-write); the partial
+    line is not returned."""
+    raw = p.read_bytes()
+    ok = not raw or raw.endswith(b"\n")
+    parts = raw.split(b"\n")
+    parts.pop()  # "" after the final newline, or the partial last line
+    out = []
+    for x in parts:
+        try:
+            out.append(json.loads(x))
+        except ValueError:
+            return out, False
+    return out, ok
+
+
+def fsync_dir(d: Path) -> None:
+    fd = os.open(d, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+class CrashInjected(BaseException):
+    """Test-only: raised by a crash hook to simulate a process death between closure steps (33(d2))."""
+
+
+def write_handoff(handoff: Path, digest: dict, clock=utcnow) -> Path:
+    """Item 16: one new digest file in the handoff directory, mode 0440 once written."""
+    handoff.mkdir(parents=True, exist_ok=True)
+    t = clock()
+    name = f"{t.strftime('%Y%m%dT%H%M%S%f')}-{digest['kind']}-{uuid.uuid4().hex[:8]}.json"
+    p = handoff / name
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o640)
+    try:
+        os.write(fd, line(digest | {"time": iso(t)}))
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.chmod(p, 0o440)
+    return p
+
+
+def read_anchors(anchor_file: Path) -> list[dict]:
+    if not anchor_file.exists():
+        return []
+    return [json.loads(x) for x in anchor_file.read_text("utf-8").splitlines() if x.strip()]
+
+
+def read_handoff(handoff: Path) -> list[dict]:
+    if not handoff.exists():
+        return []
+    out = []
+    for p in sorted(handoff.glob("*.json")):
+        out += [json.loads(x) | {"handoff": p.name} for x in p.read_text("utf-8").splitlines() if x.strip()]
+    return out
+
+
+@dataclasses.dataclass
+class Segment:
+    path: Path
+    date: str
+    s: int | None
+    r: int
+    state: str
+
+    @property
+    def order(self) -> tuple:
+        return (self.date, self.s if self.s is not None else 10 ** 6, self.r)
+
+
+def segments(logs: Path) -> list[Segment]:
+    """Files in chain order; for one segment only the newest redacted copy (highest r) is kept."""
+    found: dict[tuple, Segment] = {}
+    for p in logs.glob("req-*.jsonl"):
+        n = parse_name(p.name)
+        if n is None:
+            continue
+        sg = Segment(p, n["date"], n["s"], n["r"], n["state"])
+        key = (sg.date, sg.s if sg.s is not None else 10 ** 6, sg.state)
+        if key not in found or found[key].r < sg.r:
+            found[key] = sg
+    rank = {"unclosed": 0, "closed": 1, "open": 2}
+    return sorted(found.values(), key=lambda x: (x.date, x.s if x.s is not None else 10 ** 6, rank[x.state]))
+
+
+class LogStore:
+    """Single writer. `clock` returns an aware UTC datetime; `hooks` = {"crash_after": step} for 33(d2) tests."""
+
+    def __init__(self, cfg: Config, clock=utcnow, hooks: dict | None = None, recover: bool = True):
+        self.cfg, self.clock, self.hooks = cfg, clock, hooks or {}
+        self.dir = cfg.logs
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.lock = threading.RLock()
+        self.accepting = True
+        self.recovery: list[dict] = []
+        self.fd: int | None = None
+        self.active: Path | None = None
+        if recover:
+            self.recovery = self.recover()
+        self._open_tail()
+
+    # --- helpers ---
+    def local_date(self, t: dt.datetime | None = None) -> str:
+        return (t or self.clock()).astimezone(TZ).date().isoformat()
+
+    def _crash(self, step: int) -> None:
+        if self.hooks.get("crash_after") == step:
+            raise CrashInjected(f"crash injected after step {step}")
+
+    def _last_hash(self) -> tuple[str, str | None]:
+        """(final hash, segment id) of the last segment in chain order, GENESIS when there is none."""
+        for sg in reversed(segments(self.dir)):
+            if sg.state != "closed":
+                continue
+            recs, _ = read_records(sg.path)
+            if recs:
+                return recs[-1]["sha256"], recs[0].get("segment")
+        return GENESIS, None
+
+    def _open_tail(self) -> None:
+        """Continue the latest open segment dated today or later, or start one with a checkpoint (prev = previous
+        segment's final hash). The log day is the service day: after the window-stop closure of day D, records (e.g.
+        outside-hours submissions that evening) go to the segment of D+1, so req-D.closed.jsonl is written once."""
+        today = self.local_date()
+        for sg in reversed(segments(self.dir)):
+            if sg.state == "open" and sg.date >= today:
+                recs, ok = read_records(sg.path)
+                if ok and recs and recs[-1].get("kind") != "day_close":
+                    self.active, self.seq, self.prev, self.segment = sg.path, recs[-1]["seq"] + 1, recs[-1]["sha256"], recs[0]["segment"]
+                    self.count = len(recs)
+                    self.fd = os.open(sg.path, os.O_WRONLY | os.O_APPEND)
+                    return
+        self._new_segment(self._next_date(today))
+
+    def _next_date(self, date: str) -> str:
+        """`date`, or the next day when `date`'s final segment is already closed."""
+        d = dt.date.fromisoformat(date)
+        while (self.dir / f"req-{d.isoformat()}.closed.jsonl").exists() or any(
+                p.name.startswith(f"req-{d.isoformat()}.r") for p in self.dir.glob(f"req-{d.isoformat()}.r*.closed.jsonl")):
+            d += dt.timedelta(days=1)
+        return d.isoformat()
+
+    def _new_segment(self, date: str, prev: str | None = None, prev_seg: str | None = None, note: str | None = None) -> None:
+        if prev is None:
+            prev, prev_seg = self._last_hash()
+        k = 1 + sum(1 for sg in segments(self.dir) if sg.date == date and sg.state != "open")
+        self.segment = f"{date}.s{k}"
+        self.active = self.dir / f"req-{date}.jsonl"
+        self.fd = os.open(self.active, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_EXCL, 0o600)
+        self.seq, self.prev, self.count = 0, prev, 0
+        self._write({"kind": "checkpoint", "segment": self.segment, "prev_segment": prev_seg, "prev_final_sha256": prev,
+                     "ts": iso(self.clock())} | ({"note": note} if note else {}))
+        fsync_dir(self.dir)
+
+    def _write(self, rec: dict) -> dict:
+        rec = dict(rec, seq=self.seq, prev_sha256=self.prev)
+        rec["sha256"] = rec_hash(rec)
+        os.write(self.fd, line(rec))  # O_APPEND, one write per record
+        os.fsync(self.fd)
+        self.seq, self.prev, self.count = self.seq + 1, rec["sha256"], self.count + 1
+        return rec
+
+    # --- public API ---
+    def append(self, rec: dict) -> dict:
+        with self.lock:
+            if self.local_date() > self.active.name[4:14]:  # a new local day: close the earlier day first
+                self.close_day()
+                self.accepting = True
+            return self._write(rec)
+
+    def records_today(self) -> list[dict]:
+        with self.lock:
+            return read_records(self.active)[0]
+
+    def digest(self, kind: str = "hourly") -> Path:
+        """Item 16: (file, seq, sha256, count, time) of the open segment's last record to the handoff directory."""
+        with self.lock:
+            return write_handoff(self.cfg.handoff, {"kind": kind, "segment": self.segment, "file": self.active.name,
+                                                    "seq": self.seq - 1, "sha256": self.prev, "count": self.count}, self.clock)
+
+    def close_day(self, out_of_cycle: bool = False) -> dict:
+        """Item 16 steps 1-5 on the open segment (out_of_cycle: into .s<k>.closed.jsonl, then a new segment)."""
+        with self.lock:
+            self.accepting = False  # 1
+            self._crash(1)
+            date, seg = self.active.name[4:14], self.segment
+            closed = self.dir / (f"req-{date}.{seg.split('.')[1]}.closed.jsonl" if out_of_cycle else f"req-{date}.closed.jsonl")
+            if closed.exists():
+                closed = self.dir / f"req-{date}.{seg.split('.')[1]}.closed.jsonl"
+            if closed.exists():
+                self.accepting = True
+                raise RuntimeError(f"{closed.name} exists; refusing to overwrite a closed segment (nothing written)")
+            rec = self._write({"kind": "day_close", "segment": seg, "count": self.count, "final_sha256": self.prev,
+                               "ts": iso(self.clock())})  # 2
+            self._crash(2)
+            os.close(self.fd)
+            self.fd = None
+            os.rename(self.active, closed)  # 3
+            self._crash(3)
+            os.chmod(closed, 0o400)  # 4
+            fsync_dir(self.dir)
+            self._crash(4)
+            write_handoff(self.cfg.handoff, {"kind": "day_close", "segment": seg, "file": closed.name, "seq": rec["seq"],
+                                             "sha256": rec["sha256"], "count": rec["count"] + 1,
+                                             "file_sha256": sha256_file(closed)}, self.clock)  # 5 (the anchor follows)
+            self._crash(5)
+            out = {"segment": seg, "file": closed.name, "final_sha256": rec["sha256"]}
+            self._new_segment(date if out_of_cycle else self._next_date(max(self.local_date(), date)), rec["sha256"], seg)
+            self.accepting = True  # outside the window the web process records only minimal outside_hours records
+            return out
+
+    def close(self) -> None:
+        with self.lock:
+            if self.fd is not None:
+                os.close(self.fd)
+                self.fd = None
+
+    # --- recovery (33(d2)) ---
+    def recover(self) -> list[dict]:
+        """Finish an interrupted day closure for every open segment of an earlier day, or of today when its last record
+        is a day_close; a segment whose tail is broken is renamed .unclosed and reported."""
+        today = self.local_date()
+        out, anchors = [], {(a.get("segment"), a.get("sha256")) for a in read_anchors(self.cfg.anchor / "anchors.jsonl")}
+        handoff = {(h.get("segment"), h.get("kind"), h.get("sha256")) for h in read_handoff(self.cfg.handoff)}
+        for sg in segments(self.dir):
+            if sg.state == "unclosed":
+                continue
+            recs, ok = read_records(sg.path)
+            if sg.state == "open" and sg.date >= today and ok and recs and recs[-1].get("kind") != "day_close":
+                continue  # today's open segment: continued by _open_tail
+            if sg.state == "closed":
+                last = recs[-1] if recs else None
+                if last and last.get("kind") == "day_close":
+                    done = []
+                    if sg.path.stat().st_mode & 0o777 != 0o400:
+                        os.chmod(sg.path, 0o400)
+                        fsync_dir(self.dir)
+                        done.append(4)
+                    if (last["segment"], "day_close", last["sha256"]) not in handoff:
+                        write_handoff(self.cfg.handoff, {"kind": "day_close", "segment": last["segment"], "file": sg.path.name,
+                                                         "seq": last["seq"], "sha256": last["sha256"], "count": len(recs),
+                                                         "file_sha256": sha256_file(sg.path)}, self.clock)
+                        done.append(5)
+                    if done:
+                        out.append({"segment": last["segment"], "status": "recovered", "steps": done,
+                                    "anchored": (last["segment"], last["sha256"]) in anchors})
+                continue
+            # an open segment of an earlier day (or today's, already day_closed)
+            if not ok or not recs or not chain_ok(recs):
+                bad = sg.path.with_name(sg.path.name.replace(".jsonl", ".unclosed.jsonl"))
+                os.rename(sg.path, bad)
+                os.chmod(bad, 0o400)
+                fsync_dir(self.dir)
+                seg = recs[0].get("segment") if recs else None
+                last_anch = [a for a in read_anchors(self.cfg.anchor / "anchors.jsonl") if a.get("segment") == seg]
+                out.append({"segment": seg, "status": "unclosed", "file": bad.name,
+                            "last_anchored_sha256": last_anch[-1]["sha256"] if last_anch else None})
+                self._unclosed_ref = (last_anch[-1]["sha256"] if last_anch else GENESIS, seg)
+                continue
+            done = []
+            seg = recs[0]["segment"]
+            if recs[-1].get("kind") != "day_close":
+                last = recs[-1]
+                rec = {"kind": "day_close", "segment": seg, "count": len(recs), "final_sha256": last["sha256"],
+                       "ts": iso(self.clock()), "seq": last["seq"] + 1, "prev_sha256": last["sha256"]}
+                rec["sha256"] = rec_hash(rec)
+                fd = os.open(sg.path, os.O_WRONLY | os.O_APPEND)
+                os.write(fd, line(rec))
+                os.fsync(fd)
+                os.close(fd)
+                recs.append(rec)
+                done.append(2)
+            closed = sg.path.with_name(f"req-{sg.date}.closed.jsonl")
+            if closed.exists():  # an interrupted out-of-cycle closure, or a later segment of a closed day
+                closed = sg.path.with_name(f"req-{sg.date}.{seg.split('.')[1]}.closed.jsonl")
+            if closed.exists():
+                out.append({"segment": seg, "status": "unclosed", "file": sg.path.name, "error": f"{closed.name} exists"})
+                continue
+            os.rename(sg.path, closed)
+            done.append(3)
+            os.chmod(closed, 0o400)
+            fsync_dir(self.dir)
+            done.append(4)
+            last = recs[-1]
+            if (seg, "day_close", last["sha256"]) not in handoff:
+                write_handoff(self.cfg.handoff, {"kind": "day_close", "segment": seg, "file": closed.name, "seq": last["seq"],
+                                                 "sha256": last["sha256"], "count": len(recs), "file_sha256": sha256_file(closed)},
+                              self.clock)
+                done.append(5)
+            out.append({"segment": seg, "status": "recovered", "steps": done, "anchored": (seg, last["sha256"]) in anchors})
+        if getattr(self, "_unclosed_ref", None) and not any(
+                sg.state == "open" and sg.date >= today for sg in segments(self.dir)):
+            prev, seg = self._unclosed_ref
+            self._new_segment(self._next_date(today), prev, seg,
+                              note="previous segment unclosed; chain continues from its last anchored hash")
+        return out
+
+
+def chain_ok(recs: list[dict]) -> bool:
+    prev = recs[0]["prev_sha256"] if recs else None
+    for i, x in enumerate(recs):
+        if x.get("seq") != i or x.get("prev_sha256") != prev or rec_hash(x) != x.get("sha256"):
+            return False
+        prev = x["sha256"]
+    return True
+
+
+# --- verifier (33(b)-(d3)) ---------------------------------------------------------------------------------------------
+def verify_audit(cfg: Config, anchors: list[dict]) -> list[dict]:
+    """audit_tiers.jsonl (item 15): chain, record hashes (redacted reasons reproduce theirs) and its record anchors."""
+    p = cfg.state / "audit_tiers.jsonl"
+    if not p.exists():
+        return []
+    recs, ok = read_records(p)
+    errs = [] if ok else [{"file": p.name, "error": "partial or unparsable tail"}]
+    prev = GENESIS
+    for x in recs:
+        if x.get("prev_sha256") != prev:
+            errs.append({"segment": "audit_tiers", "seq": x.get("seq"), "error": "prev_sha256 break"})
+        if rec_hash(x) != x.get("sha256"):
+            errs.append({"segment": "audit_tiers", "seq": x.get("seq"), "error": "content does not match sha256"})
+        if x.get("redacted_fields") and (set(x["redacted_fields"]) != {"reason"} or x.get("reason") != REDACTED):
+            errs.append({"segment": "audit_tiers", "seq": x.get("seq"), "error": "redaction beyond the reason field"})
+        prev = x.get("sha256")
+    for a in anchors:
+        if a.get("kind") == "audit_tiers" and a.get("seq") is not None:
+            if a["seq"] >= len(recs):
+                errs.append({"segment": "audit_tiers", "error": "anchored audit record missing (truncated)"})
+            elif recs[a["seq"]].get("sha256") != a["sha256"]:
+                errs.append({"segment": "audit_tiers", "error": "audit record hash differs from its anchor"})
+    return errs
+
+
+def plain_hash(rec: dict) -> str:
+    return hashlib.sha256(canon({k: v for k, v in rec.items() if k not in EXCLUDE and k != "redacted_fields"})).hexdigest()
+
+
+def verify(cfg: Config) -> dict:
+    """Chain, record hashes (a redacted record reproduces its original hash from `redacted_fields`), redaction records,
+    anchors (unclosed segments included). Reports orphan request_starts (33(b)) and the unanchored tail."""
+    errors, redacted = [], 0
+    anchors = read_anchors(cfg.anchor / "anchors.jsonl")
+    files: dict[str, dict] = {}
+    all_recs: list[tuple[str, dict]] = []
+    for sg in segments(cfg.logs):
+        recs, ok = read_records(sg.path)
+        if not ok and sg.state != "unclosed":
+            errors.append({"file": sg.path.name, "error": "partial or unparsable tail"})
+        if not recs:
+            continue
+        seg = recs[0].get("segment")
+        if seg in files:
+            errors.append({"file": sg.path.name, "error": f"segment {seg} appears in two files"})
+            continue
+        files[seg] = {"path": sg.path, "recs": recs, "state": sg.state}
+        all_recs += [(seg, x) for x in recs]
+    reds = {}
+    for _, x in all_recs:
+        if x.get("kind") == "redaction":
+            for t in x["targets"]:
+                reds[(t["segment"], t["seq"])] = t | {"redaction_id": x["redaction_id"]}
+    last_anch: dict[str, dict] = {}
+    for a in anchors:
+        if a.get("seq") is not None and (a.get("segment") not in last_anch or a["seq"] >= last_anch[a["segment"]]["seq"]):
+            last_anch[a["segment"]] = a
+    prev, prev_seg = None, None
+    damage = []  # unclosed segments: problems after the last anchored record are reported, not chain errors
+    for seg, x in all_recs:
+        where = {"segment": seg, "seq": x.get("seq")}
+        if files[seg]["state"] == "unclosed" and (x.get("seq") or 0) > last_anch.get(seg, {}).get("seq", -1):
+            errors_here = errors
+            errors = []
+        if x.get("kind") == "checkpoint":
+            want = prev
+            if prev_seg is not None and files[prev_seg]["state"] == "unclosed":
+                la = last_anch.get(prev_seg)  # the chain continues from the unclosed segment's last anchored hash
+                want = la["sha256"] if la else GENESIS
+            if prev is not None and x.get("prev_sha256") != want:
+                errors.append(where | {"error": "checkpoint does not continue the chain"})
+        elif x.get("prev_sha256") != prev:
+            errors.append(where | {"error": "prev_sha256 break"})
+        if rec_hash(x) != x.get("sha256"):
+            errors.append(where | {"error": "content does not match sha256"})
+        elif x.get("redacted_fields") is not None or x.get("redacted_by") is not None:
+            t = reds.get((seg, x.get("seq")))
+            rf = x.get("redacted_fields") or {}
+            if not (t and x.get("redacted_by") == t["redaction_id"] and t["old_sha256"] == x["sha256"]
+                    and set(rf) == set(t["fields"]) and set(rf) <= set(REDACTABLE)
+                    and all(_get(x, f) == REDACTED for f in rf)):
+                errors.append(where | {"error": "redacted record without a matching redaction record"})
+            else:
+                redacted += 1
+        if files[seg]["state"] == "unclosed" and (x.get("seq") or 0) > last_anch.get(seg, {}).get("seq", -1):
+            damage += errors
+            errors = errors_here
+        prev, prev_seg = x.get("sha256"), seg
+    starts = {x["request_id"] for _, x in all_recs if x.get("kind") == "request_start"}
+    ends = {x["request_id"] for _, x in all_recs if x.get("kind") == "request"}
+    file_anchor: dict[str, list[dict]] = {}
+    for a in anchors:
+        seg = a.get("segment")
+        if a.get("kind") not in ("hourly", "day_close", "redaction") or seg is None:
+            continue
+        f = files.get(seg)
+        if f is None:
+            errors.append({"anchor": a.get("handoff"), "segment": seg, "error": "anchored segment missing"})
+            continue
+        if a.get("seq") is not None:
+            if a["seq"] >= len(f["recs"]):
+                errors.append({"anchor": a.get("handoff"), "segment": seg, "error": "anchored record missing (truncated)"})
+            elif f["recs"][a["seq"]]["sha256"] != a["sha256"]:
+                errors.append({"anchor": a.get("handoff"), "segment": seg, "error": "record hash differs from its anchor"})
+        if a.get("file_sha256"):
+            file_anchor.setdefault(seg, []).append(a)
+    awaiting = []
+    for seg, f in files.items():
+        fa = file_anchor.get(seg, [])
+        if f["state"] == "unclosed" and fa:
+            errors.append({"segment": seg, "error": "a closed, anchored segment was turned into an unclosed file"})
+        if f["state"] == "closed":
+            if not fa:
+                awaiting.append(seg)
+                continue
+            for prev_a, nxt in zip(fa, fa[1:]):  # every redaction links the previously anchored file hash
+                if nxt.get("old_file_sha256") != prev_a["file_sha256"]:
+                    errors.append({"segment": seg, "error": "redaction digest does not link the previous anchored file"})
+            if sha256_file(f["path"]) != fa[-1]["file_sha256"]:
+                errors.append({"segment": seg, "error": "closed file bytes differ from the anchored file hash"})
+    errors += verify_audit(cfg, anchors)
+    tail = {seg: len(f["recs"]) - 1 - (last_anch[seg]["seq"] if seg in last_anch else -1)
+            for seg, f in files.items() if f["state"] == "open"}
+    return {"ok": not errors, "errors": errors, "orphan_request_starts": sorted(starts - ends), "n_records": len(all_recs),
+            "redacted_records": redacted, "unanchored_tail": tail, "awaiting_anchor": awaiting,
+            "unclosed": sorted(seg for seg, f in files.items() if f["state"] == "unclosed"), "unclosed_damage": damage,
+            "n_anchors": len(anchors)}
+
+
+def _get(rec: dict, field: str):
+    cur = rec
+    for p in field.split("."):
+        if not isinstance(cur, dict) or p not in cur:
+            return None
+        cur = cur[p]
+    return cur
+
+
+def _set(rec: dict, field: str, value) -> bool:
+    parts = field.split(".")
+    cur = rec
+    for p in parts[:-1]:
+        if not isinstance(cur, dict) or p not in cur:
+            return False
+        cur = cur[p]
+    if isinstance(cur, dict) and parts[-1] in cur:
+        cur[parts[-1]] = value
+        return True
+    return False
+
+
+# --- redaction (item 16 "Changes", 33(d3)-(d6)) ------------------------------------------------------------------------
+APPROVED_FIELDS = REDACTABLE
+
+
+class RedactionAborted(SystemExit):
+    pass
+
+
+def check_redaction(old: list[bytes], new: list[bytes], targets: dict[int, list[str]], redaction_id: str) -> None:
+    """Step 4: field-by-field. Unnamed records byte-identical; named records differ only in approved fields, which must
+    read "[redacted]"; the only added keys are redacted_by and content_sha256."""
+    if len(old) != len(new):
+        raise RedactionAborted("redaction aborted: record count differs")
+    for i, (a, b) in enumerate(zip(old, new)):
+        if i not in targets:
+            if a != b:
+                raise RedactionAborted(f"redaction aborted: unnamed record seq {i} differs")
+            continue
+        ra, rb = json.loads(a), json.loads(b)
+        if set(rb) - set(ra) - {"redacted_by", "content_sha256", "redacted_fields"} or set(ra) - set(rb):
+            raise RedactionAborted(f"redaction aborted: seq {i} keys changed beyond the allowed additions")
+        if rb.get("redacted_by") != redaction_id or rb.get("content_sha256") != plain_hash(rb) or rec_hash(rb) != ra["sha256"]:
+            raise RedactionAborted(f"redaction aborted: seq {i} does not reproduce its original hash")
+        fa, fb = _flat(ra), _flat(rb)
+        for k in set(fa) | set(fb):
+            if k in ("redacted_by", "content_sha256", "redacted_fields"):
+                continue
+            if fa.get(k) != fb.get(k):
+                if k not in targets[i] or fb.get(k) != REDACTED:
+                    raise RedactionAborted(f"redaction aborted: seq {i} field {k} is not an approved redaction")
+
+
+def _flat(d: dict) -> dict:
+    out = {}
+    for k, v in d.items():
+        if k == "user" and isinstance(v, dict):
+            out |= {f"user.{k2}": v2 for k2, v2 in v.items()}
+        else:
+            out[k] = v
+    return out
+
+
+def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: str, actor: str, approver: str,
+           wait_anchor, other_stores=None, _tamper=None) -> dict:
+    """Redact `fields` of every record carrying one of `request_ids` (request, feedback, auth records with that id).
+    wait_anchor(): returns once dexrag-anchor has anchored the handoff directory (tests call anchor.run).
+    other_stores(redaction_id, request_ids, fields) -> list of change records (step 6). _tamper: test hook (33(d5))."""
+    bad = [f for f in fields if f not in APPROVED_FIELDS]
+    if bad:
+        raise RedactionAborted(f"fields not on the approved list: {bad}")
+    cfg = store.cfg
+    with store.lock:
+        # 1. close the active day first when a target is in it
+        if any(x.get("request_id") in request_ids for x in read_records(store.active)[0]):
+            store.close_day(out_of_cycle=True)
+        wait_anchor()
+        anchors = read_anchors(cfg.anchor / "anchors.jsonl")
+        rid = "red-" + uuid.uuid4().hex
+        plan = []
+        for sg in segments(cfg.logs):
+            if sg.state not in ("closed", "unclosed"):
+                continue
+            raw = sg.path.read_bytes().splitlines(keepends=True)
+            tail = b""
+            if sg.state == "unclosed":  # damaged lines after the last parsable record are kept byte-identical
+                n_ok = len(read_records(sg.path)[0])
+                raw, tail = raw[:n_ok], b"".join(raw[n_ok:])
+            recs = [json.loads(x) for x in raw]
+            if not recs:
+                continue
+            seg = recs[0]["segment"]
+            idx = {i: [f for f in fields if _get(x, f) is not None]
+                   for i, x in enumerate(recs) if x.get("request_id") in request_ids}
+            idx = {i: f for i, f in idx.items() if f}
+            if not idx:
+                continue
+            anchored = [a for a in anchors if a.get("segment") == seg and a.get("file_sha256")]
+            if sg.state == "unclosed":
+                pass  # never file-anchored; its records stay verifiable through rec_hash and the record anchors
+            elif not anchored or anchored[-1]["file_sha256"] != sha256_file(sg.path):
+                raise RedactionAborted(f"redaction aborted: {sg.path.name} is not closed and anchored as it is")
+            new = list(raw)
+            targets = []
+            for i, fl in idx.items():
+                x = dict(json.loads(raw[i]))
+                x = json.loads(json.dumps(x))
+                x["redacted_fields"] = {f: field_hash(_get(x, f)) for f in fl}
+                for f in fl:
+                    _set(x, f, REDACTED)
+                x["redacted_by"] = rid
+                x["content_sha256"] = plain_hash(x)
+                new[i] = line(x)
+                targets.append({"segment": seg, "seq": i, "request_id": recs[i]["request_id"], "kind": recs[i].get("kind"),
+                                "old_sha256": recs[i]["sha256"], "fields": fl, "new_content_sha256": x["content_sha256"]})
+            plan.append((sg, raw, new, idx, targets, tail))
+        if not plan:
+            return {"redaction_id": rid, "files": [], "targets": 0}
+        changes = other_stores(rid, request_ids, fields, dry=True) if other_stores else []
+        # 2. the redaction record in the current open file
+        store._write({"kind": "redaction", "redaction_id": rid, "targets": [t for p in plan for t in p[4]],
+                      "reason": reason, "actor": actor, "approved_by": approver, "fields": fields, "stores": changes,
+                      "backups": f"backups are not rewritten; they expire after {cfg.backup_keep_days} days (item 27)",
+                      "ts": iso(store.clock())})
+        done = []
+        for sg, raw, new, idx, targets, tail in plan:
+            n = sg.r + 1
+            base = sg.path.name.replace(f".{sg.state}.jsonl", "")
+            base = re.sub(r"\.r\d+$", "", base)
+            out = sg.path.with_name(f"{base}.r{n}.{sg.state}.jsonl")
+            if _tamper:
+                new = _tamper(list(new), idx)
+            fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            os.write(fd, b"".join(new) + tail)
+            os.fsync(fd)
+            os.close(fd)
+            # 4. field-by-field verification before the old file is removed
+            try:
+                check_redaction(raw, out.read_bytes().splitlines(keepends=True)[:len(raw)], idx, rid)
+                old_recs = [json.loads(x) for x in raw]
+                if not chain_ok(old_recs):
+                    raise RedactionAborted("redaction aborted: the old file does not verify")
+            except RedactionAborted:
+                out.unlink()
+                raise
+            os.chmod(out, 0o400)
+            fsync_dir(cfg.logs)
+            # 5. digest (linked to the old file), anchor, then delete the old file
+            key = "file_sha256" if sg.state == "closed" else "unclosed_file_sha256"  # an unclosed file is never file-anchored
+            write_handoff(cfg.handoff, {"kind": "redaction", "segment": targets[0]["segment"], "file": out.name,
+                                        key: sha256_file(out), "old_file": sg.path.name,
+                                        "old_" + key: sha256_file(sg.path), "redaction_id": rid}, store.clock)
+            wait_anchor()
+            if not any(a.get("redaction_id") == rid and a.get("file") == out.name for a in read_anchors(cfg.anchor / "anchors.jsonl")):
+                raise RedactionAborted(f"redaction paused: {out.name} not anchored yet; old file kept")
+            sg.path.unlink()
+            fsync_dir(cfg.logs)
+            done.append({"old": sg.path.name, "new": out.name})
+        # 6. every other retained text store
+        if other_stores:
+            other_stores(rid, request_ids, fields, dry=False)
+        return {"redaction_id": rid, "files": done, "targets": sum(len(p[4]) for p in plan), "stores": changes}

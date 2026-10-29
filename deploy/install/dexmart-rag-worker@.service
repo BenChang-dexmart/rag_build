@@ -1,0 +1,31 @@
+# Deploy-1 items 2, 26: RAG worker for one tier (%i; v1: L3 only). No network at all: Unix socket to the web process.
+# The start gate (window, iGPU holders, memory) runs as dexrag before every start; a refusal fails the start and is logged.
+[Unit]
+Description=Dexmart RAG worker %i (Deploy-1)
+After=dexmart-rag-web.service
+
+[Service]
+User=dexrag
+Group=dexrag
+SupplementaryGroups=render
+EnvironmentFile=/etc/dexmart-rag.env
+WorkingDirectory=/opt/dexmart-rag/app
+ExecStartPre=/opt/dexmart-rag/venv/bin/python -m deploy.ops start-gate
+ExecStart=/opt/dexmart-rag/venv/bin/python -m deploy.worker --level %i
+Restart=no
+Nice=10
+UMask=0077
+TimeoutStopSec=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+DevicePolicy=closed
+DeviceAllow=/dev/dri/renderD128 rw
+ReadWritePaths=/var/lib/dexmart-rag
+ReadOnlyPaths=/var/lib/dexmart-rag-anchor
+InaccessiblePaths=-/var/lib/dexmart-rag-export -/data/backup/dexmart-rag
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=

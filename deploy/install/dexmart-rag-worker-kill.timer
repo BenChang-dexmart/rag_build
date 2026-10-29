@@ -1,0 +1,9 @@
+[Unit]
+Description=Dexmart RAG worker hard stop 22:40
+
+[Timer]
+OnCalendar=*-*-* 22:40:00
+Unit=dexmart-rag-worker-kill.service
+
+[Install]
+WantedBy=timers.target

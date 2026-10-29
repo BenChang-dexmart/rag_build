@@ -1,0 +1,21 @@
+# Deploy-1: monthly AI-allowlisted export (item 21b), deterministic, as dexrag.
+[Unit]
+Description=Dexmart RAG monthly AI-allowlisted export (item 21b)
+
+[Service]
+Type=oneshot
+User=dexrag
+Group=dexrag
+EnvironmentFile=/etc/dexmart-rag.env
+WorkingDirectory=/opt/dexmart-rag/app
+ExecStart=/bin/sh -c "/opt/dexmart-rag/venv/bin/python -m deploy.docgap export --month $$(date -d 'last month' +%%Y-%%m)"
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ReadOnlyPaths=/var/lib/dexmart-rag-anchor
+ReadWritePaths=/var/lib/dexmart-rag /var/lib/dexmart-rag-export /var/lib/dexmart-rag-handoff
+RestrictAddressFamilies=AF_UNIX

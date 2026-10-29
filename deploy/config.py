@@ -1,0 +1,169 @@
+"""Deploy-1 configuration: state root and fixed paths (items 2, 10, 16, 21b, 27, 28), defaults K9, service window (26)."""
+from __future__ import annotations
+
+import dataclasses
+import datetime as dt
+import hashlib
+import json
+import os
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+REPO = Path(__file__).resolve().parent.parent  # rag/
+DEPLOY = REPO / "deploy"
+ACCESS_LEVELS = DEPLOY / "access_levels.json"
+TZ = ZoneInfo("Asia/Taipei")
+LEVELS = ("L0", "L1", "L2", "L3", "L4")  # item 11: names are a proposal; only the order is used
+STATUSES = ("ok", "error", "rejected_busy", "rejected_input", "refused_guard", "outside_hours")  # item 17
+SEALED = ("holdout_v3", "holdout_v4", "holdout_v6", "holdout_v7", "gpu-sealed", "dexmart-rag-sealed")  # 30(g); Benchmark-8 = holdout_v7_* + the sealed dir; package.SEALED lacks holdout_v7 (reported, not edited)
+
+
+def level_rank(level: str) -> int:
+    return LEVELS.index(level)
+
+
+def sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def canon(obj) -> bytes:
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+def sha256_obj(obj) -> str:
+    return hashlib.sha256(canon(obj)).hexdigest()
+
+
+class StateRootRefused(SystemExit):
+    pass
+
+
+def inside_git_tree(path: Path) -> Path | None:
+    """The work tree that contains `path` (an existing `.git` dir or file in it or any parent), else None."""
+    p = path.resolve()
+    for d in (p, *p.parents):
+        if (d / ".git").exists():
+            return d
+    return None
+
+
+def check_state_root(path: Path) -> Path:
+    """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+    tree = inside_git_tree(path)
+    if tree is not None:
+        raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+    return path.resolve()
+
+
+@dataclasses.dataclass
+class Config:
+    state: Path = Path("/var/lib/dexmart-rag")  # item 10
+    handoff: Path = Path("/var/lib/dexmart-rag-handoff")  # item 16
+    anchor: Path = Path("/var/lib/dexmart-rag-anchor")  # item 16
+    export: Path = Path("/var/lib/dexmart-rag-export/ai")  # item 21b
+    backup: Path = Path("/data/backup/dexmart-rag")  # item 27
+    releases: Path = Path("/opt/dexmart-rag/releases")  # item 28
+    hf_cache: Path = Path(os.path.expanduser("~/.cache/huggingface/hub"))
+    window_days: tuple = (0, 1, 2, 3, 4)  # item 26: weekdays
+    window_start: str = "09:00"
+    window_stop: str = "22:30"
+    window_kill: str = "22:40"
+    queue_depth: int = 8  # K9
+    rate_per_min: int = 20
+    rate_per_day: int = 300
+    max_chars: int = 1000  # item 6
+    rr_token_cap: int = 256  # strictly fewer than this many gte-rr tokens (R7)
+    session_idle_s: int = 8 * 3600  # item 10
+    session_abs_s: int = 12 * 3600
+    lock_after: int = 5
+    lock_s: int = 15 * 60
+    password_min: int = 12
+    backup_keep_days: int = 35
+    host: str = "0.0.0.0"
+    port: int = 8443
+
+    @classmethod
+    def from_env(cls, **over) -> "Config":
+        env = {"state": "DEXRAG_STATE", "handoff": "DEXRAG_HANDOFF", "anchor": "DEXRAG_ANCHOR", "export": "DEXRAG_EXPORT",
+               "backup": "DEXRAG_BACKUP", "releases": "DEXRAG_RELEASES", "hf_cache": "DEXRAG_HF_CACHE"}
+        kw = {k: Path(os.environ[v]) for k, v in env.items() if os.environ.get(v)}
+        return cls(**(kw | over))
+
+    # --- paths under the state root ---
+    @property
+    def logs(self) -> Path:
+        return self.state / "logs"
+
+    @property
+    def tiers(self) -> Path:
+        return self.state / "tiers"
+
+    @property
+    def packages(self) -> Path:
+        return self.state / "packages"
+
+    @property
+    def curation(self) -> Path:
+        return self.state / "curation"
+
+    @property
+    def reports(self) -> Path:
+        return self.state / "reports"
+
+    @property
+    def rd(self) -> Path:
+        return self.state / "reports" / "rd"
+
+    @property
+    def run(self) -> Path:
+        return self.state / "run"
+
+    def socket(self, level: str) -> Path:
+        return self.run / f"worker-{level}.sock"
+
+    def ensure(self) -> None:
+        """Create the state tree (dirs 0700, item 2). Refuses a state root inside a git work tree (item 10)."""
+        check_state_root(self.state)
+        os.umask(0o077)
+        for d in (self.state, self.logs, self.tiers, self.packages, self.curation, self.reports, self.rd, self.run,
+                  self.state / "secret", self.state / "tls"):
+            d.mkdir(parents=True, exist_ok=True)
+            os.chmod(d, 0o700)
+
+    # --- service window (item 26) ---
+    def _hm(self, s: str) -> dt.time:
+        h, m = map(int, s.split(":"))
+        return dt.time(h, m)
+
+    def in_window(self, now: dt.datetime) -> bool:
+        t = now.astimezone(TZ)
+        return t.weekday() in self.window_days and self._hm(self.window_start) <= t.time() < self._hm(self.window_stop)
+
+    def past_kill(self, now: dt.datetime) -> bool:
+        t = now.astimezone(TZ)
+        return t.time() >= self._hm(self.window_kill) or t.time() < self._hm(self.window_start)
+
+
+def utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def iso(t: dt.datetime) -> str:
+    return t.astimezone(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def write_private(p: Path, data: bytes, mode: int = 0o600) -> None:
+    """Atomic write, file mode 0600 (item 2)."""
+    tmp = p.with_name(p.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    try:
+        os.write(fd, data)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.chmod(tmp, mode)
+    os.replace(tmp, p)

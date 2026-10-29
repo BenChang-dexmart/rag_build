@@ -1,0 +1,22 @@
+# Deploy-1 item 16: the anchor reads ONLY the handoff directory; it has no access to the state root.
+[Unit]
+Description=Dexmart RAG anchor (copies digests into anchors.jsonl)
+
+[Service]
+Type=oneshot
+User=dexrag-anchor
+Group=dexrag-anchor
+WorkingDirectory=/opt/dexmart-rag/app
+ExecStart=/opt/dexmart-rag/venv/bin/python -m deploy.anchor --handoff /var/lib/dexmart-rag-handoff --anchor /var/lib/dexmart-rag-anchor
+UMask=0022
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ReadOnlyPaths=/var/lib/dexmart-rag-handoff
+ReadWritePaths=/var/lib/dexmart-rag-anchor
+InaccessiblePaths=/var/lib/dexmart-rag -/var/lib/dexmart-rag-export -/data/backup/dexmart-rag
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=

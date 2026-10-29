@@ -1,0 +1,11 @@
+[Unit]
+Description=Dexmart RAG worker start attempts (weekdays 09:00-22:20, every 10 min)
+
+[Timer]
+OnCalendar=Mon..Fri 09..21:00/10
+OnCalendar=Mon..Fri 22:00..20/10
+Persistent=false
+Unit=dexmart-rag-worker-start.service
+
+[Install]
+WantedBy=timers.target

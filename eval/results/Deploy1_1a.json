@@ -1,0 +1,738 @@
+{
+ "stage": "Deploy-1",
+ "phase": "1a",
+ "spec": "docs/MILESTONES.md Deploy-1 rev 4 (2026-10-29)",
+ "run": {
+  "date": "2026-10-29T15:36:34+08:00",
+  "seconds": 91,
+  "python": "3.14.4"
+ },
+ "baseline_before": {
+  "freeze_part1_status": "ok",
+  "f2_check_part1": "ok",
+  "index_sha256": "f9a35d3fbb6efddf6f259810815dda73e995a23e7e2cac4a7e84766921e55d71",
+  "package1_dev_sha256": "81e657c35eb89eadd3ba4d75ee86f144687c886529f71cc22c842bf4a3c47fdc"
+ },
+ "baseline_after": {
+  "freeze_part1_status": "ok",
+  "f2_check_part1": "ok",
+  "index_sha256": "f9a35d3fbb6efddf6f259810815dda73e995a23e7e2cac4a7e84766921e55d71",
+  "package1_dev_sha256": "81e657c35eb89eadd3ba4d75ee86f144687c886529f71cc22c842bf4a3c47fdc",
+  "replay_dev_exit": 0,
+  "package1_dev_sha256_after_replay": "81e657c35eb89eadd3ba4d75ee86f144687c886529f71cc22c842bf4a3c47fdc"
+ },
+ "unchanged": {
+  "freeze_part1": true,
+  "f2_check_part1": true,
+  "index": true,
+  "replay_dev_byte_identical": true
+ },
+ "tests": {
+  "n": 77,
+  "pass": 73,
+  "fail": 0,
+  "skip": 4
+ },
+ "items": {
+  "30a": {
+   "name": "search parity (547 dev, iGPU)",
+   "tests": [],
+   "status": "pending",
+   "result": {
+    "n": 547,
+    "compared": 379,
+    "n_differences": 0,
+    "by_set": {
+     "dev": {
+      "n": 300,
+      "compared": 300,
+      "differences": 0,
+      "needs_igpu": 0
+     },
+     "dev_en": {
+      "n": 79,
+      "compared": 79,
+      "differences": 0,
+      "needs_igpu": 0
+     },
+     "dev_v5": {
+      "n": 168,
+      "compared": 0,
+      "differences": 0,
+      "needs_igpu": 168
+     }
+    },
+    "dense_live_encoded": 379,
+    "seconds": 39.7,
+    "needs_igpu": 168,
+    "differences": [],
+    "live_igpu": false,
+    "live_reason": "not requested (--live-igpu absent)",
+    "source": "reused deploy.parity output parity_noigpu_1546.json: the in-script run was refused by the 2.5 GB memory gate while another session's job held RAM; the standalone run used the code hashed below",
+    "code_sha256": {
+     "search.py": "082a866011e67d49dd0f517b08f3e5b0130cd43aee67639154b36da378268f01",
+     "tiers.py": "c0b821de9f26216c9491196dce243c8155fe489c1a1e1aaff1c31e5789f19225",
+     "parity.py": "0d06ccf08f3282ee8da451efc39865b5602e826fbe45996a6238e18fae6de901"
+    }
+   },
+   "pending_reason": "168 questions need live iGPU rerank scoring (not requested (--live-igpu absent))"
+  },
+  "30b": {
+   "name": "end to end over HTTPS (30 dev)",
+   "tests": [
+    {
+     "test": "test_e2e.E2E.test_30b_30f_end_to_end_over_https_30_dev_questions",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met",
+   "result": {
+    "cold_start_s": 7.7,
+    "en": 15,
+    "evidence_items": 180,
+    "feedback": 30,
+    "history_ok": true,
+    "live_igpu": false,
+    "logout_ok": true,
+    "n_questions": 30,
+    "question_ids": [
+     "bv0-001",
+     "bv0-002",
+     "bv0-003",
+     "bv0-004",
+     "bv0-005",
+     "bv0-006",
+     "bv0-007",
+     "bv0-008",
+     "bv0-009",
+     "bv0-010",
+     "bv0-011",
+     "bv0-012",
+     "bv0-013",
+     "bv0-014",
+     "bv0-015",
+     "en-001",
+     "en-002",
+     "en-003",
+     "en-004",
+     "en-005",
+     "en-006",
+     "en-007",
+     "en-008",
+     "en-009",
+     "en-010",
+     "en-011",
+     "en-012",
+     "en-013",
+     "en-014",
+     "en-015"
+    ],
+    "status_ok": 30,
+    "zh": 15
+   }
+  },
+  "30c": {
+   "name": "answer-mode contract (stub, replay)",
+   "tests": [
+    {
+     "test": "test_answer.AnswerTest.test_30c_33f_stub_generator_over_replay_through_web",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_answer.AnswerTest.test_30c_enabling_refusals",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "30d": {
+   "name": "guard refusal",
+   "tests": [
+    {
+     "test": "test_answer.AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "30e": {
+   "name": "SystemExit at the boundary",
+   "tests": [
+    {
+     "test": "test_app.TestApp.test_30e_systemexit_at_boundary_one_record_web_stays_ready",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "30f": {
+   "name": "no outbound connections",
+   "tests": [
+    {
+     "test": "test_e2e.E2E.test_30b_30f_end_to_end_over_https_30_dev_questions",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met",
+   "result": {
+    "covered": "worker start, warm-up, 30-question run (+ smoke and replay runs in this process)",
+    "non_loopback": 0,
+    "socket_events_seen": 39
+   }
+  },
+  "30g": {
+   "name": "sealed paths",
+   "tests": [
+    {
+     "test": "test_e2e.E2E.test_30g_docgap_and_curate_open_no_sealed_path",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met",
+   "result": {
+    "covered": "worker (start, warm-up, runs), docgap.rd_view, curate.curator_view",
+    "patterns": [
+     "holdout_v3",
+     "holdout_v4",
+     "holdout_v6",
+     "holdout_v7",
+     "gpu-sealed",
+     "dexmart-rag-sealed"
+    ],
+    "sealed_opened": 0
+   }
+  },
+  "30h": {
+   "name": "input limits",
+   "tests": [
+    {
+     "test": "test_app.TestApp.test_30h_input_limits_255_vs_256_tokens_and_1001_chars",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "30i": {
+   "name": "state root",
+   "tests": [
+    {
+     "test": "test_app.TestStateRoot.test_30i_state_root_inside_git_refused",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "30j": {
+   "name": "smoke set",
+   "tests": [
+    {
+     "test": "test_e2e.E2E.test_30j_smoke_set",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met",
+   "result": {
+    "ids": [
+     "bv0-016",
+     "bv0-017",
+     "bv0-018",
+     "bv0-019",
+     "bv0-020",
+     "en-016",
+     "en-017",
+     "en-018",
+     "en-019",
+     "en-020"
+    ],
+    "n": 10,
+    "ok": 10
+   }
+  },
+  "32a": {
+   "name": "server-added bytes: 0 leaks",
+   "tests": [
+    {
+     "test": "test_tiers.TierTest.test_32a_no_higher_tier_bytes_for_any_level_and_question",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "32b": {
+   "name": "instrumented components",
+   "tests": [
+    {
+     "test": "test_tiers.TierTest.test_32b_instrumented_chunk_lists_and_opens_stay_in_tier",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "32c": {
+   "name": "no existence signals",
+   "tests": [
+    {
+     "test": "test_tiers.TierTest.test_32c_no_existence_signal_hidden_vs_unknown_name",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "32d": {
+   "name": "higher-tier asker",
+   "tests": [
+    {
+     "test": "test_docgap.TestRDView.test_32d_l4_record_not_in_l3_rd_view_or_curator_view",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_tiers.TierTest.test_32d_higher_tier_asker_record_level_not_in_lower_views",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "32e": {
+   "name": "server-side level",
+   "tests": [
+    {
+     "test": "test_app.TestApp.test_32e_forged_level_fields_and_session_fixation_rejected",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "32f": {
+   "name": "fail closed",
+   "tests": [
+    {
+     "test": "test_tiers.TierTest.test_32f_doc_missing_from_map_is_l4",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "32g": {
+   "name": "tier map change = release",
+   "tests": [
+    {
+     "test": "test_tiers.TierTest.test_32g_tier_map_change_without_release_refused_at_start",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "32h": {
+   "name": "v1 single tier, L3 = full stores",
+   "tests": [
+    {
+     "test": "test_tiers.TierTest.test_32h_v1_single_tier_and_l3_equals_full",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33a": {
+   "name": ">= 500 scripted requests",
+   "tests": [
+    {
+     "test": "test_app.TestLogCompleteness.test_33a_500_scripted_requests_one_outcome_each_schema",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33b": {
+   "name": "kill -9 mid-request",
+   "tests": [
+    {
+     "test": "test_logstore.LogTest.test_33b_kill9_mid_request_orphan_reported_chain_verifies",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33c": {
+   "name": "single-byte edit",
+   "tests": [
+    {
+     "test": "test_logstore.LogTest.test_33c_single_byte_edit_detected",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33d": {
+   "name": "truncation / recompute / window",
+   "tests": [
+    {
+     "test": "test_logstore.LogTest.test_33d_closed_file_renamed_unclosed_detected",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_logstore.LogTest.test_33d_fully_recomputed_chain_detected_against_anchor",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_logstore.LogTest.test_33d_rewrite_inside_unanchored_window_not_detected_documented_limit",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_logstore.LogTest.test_33d_truncated_tail_detected_against_anchor",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33d2": {
+   "name": "crash-recoverable closure",
+   "tests": [
+    {
+     "test": "test_logstore.LogTest.test_33d2_close_day_refuses_existing_target_without_writing",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_logstore.LogTest.test_33d2_crash_after_each_closure_step_recovered",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33d3": {
+   "name": "redaction",
+   "tests": [
+    {
+     "test": "test_logstore.LogTest.test_33d3_redacted_record_still_commits_its_other_fields",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_logstore.LogTest.test_33d3_redaction",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33d4": {
+   "name": "anchor permissions (real OS users)",
+   "tests": [
+    {
+     "test": "test_os_users.OsUsers.test_33d4_anchor_cannot_read_state_root",
+     "outcome": "skip",
+     "detail": "OS user(s) ['dexrag', 'dexrag-anchor'] absent: install.sh not run yet (operator, 1b preparation)"
+    }
+   ],
+   "status": "pending",
+   "pending_reason": "needs the real OS users dexrag / dexrag-anchor (install.sh, operator)"
+  },
+  "33d5": {
+   "name": "redaction aborts",
+   "tests": [
+    {
+     "test": "test_logstore.LogTest.test_33d5_redaction_aborts_on_unapproved_field_or_unnamed_record",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33d6": {
+   "name": "active-day redaction, every store",
+   "tests": [
+    {
+     "test": "test_logstore.LogTest.test_33d6_active_day_redaction_closes_day_first_and_reaches_every_store",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_logstore.LogTest.test_33d6_person_erasure_reaches_every_real_store",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33e": {
+   "name": "search-mode replay",
+   "tests": [
+    {
+     "test": "test_e2e.E2E.test_33e_search_replay_20_logged_requests",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met",
+   "result": {
+    "ids_and_order_reproduced": 20,
+    "n": 20,
+    "note": "scores reported, not required (iGPU f16 determinism is measured)",
+    "scores_equal": 20
+   }
+  },
+  "33f": {
+   "name": "answer-mode replay",
+   "tests": [
+    {
+     "test": "test_answer.AnswerTest.test_30c_33f_stub_generator_over_replay_through_web",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33g": {
+   "name": "RD view",
+   "tests": [
+    {
+     "test": "test_docgap.TestRDView.test_33g_rd_view_byte_identical_and_hand_computed",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33g2": {
+   "name": "AI export canaries / differencing",
+   "tests": [
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_allowlisted_columns_schema",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_bucket_edge_9_to_10",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_canaries_absent",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_cell_4_to_5_changes_only_that_cell",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_cells_below_5_blank_zero_equals_three_no_totals",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_only_anchored_closed_files",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_rerun_identical_and_reissue_refused",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_row_4_to_5_creates_row_only",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_three_monthly_releases_with_and_without_lone_canary",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_docgap.TestAIExport.test_33g2_zero_to_one_lone_request_no_row",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "33g3": {
+   "name": "permissions as ben (real OS users)",
+   "tests": [
+    {
+     "test": "test_os_users.OsUsers.test_33g3_ben_cannot_read_state_root_or_rd_view",
+     "outcome": "skip",
+     "detail": "OS user(s) ['dexrag'] absent: install.sh not run yet (operator, 1b preparation)"
+    }
+   ],
+   "status": "pending",
+   "pending_reason": "needs the real OS users dexrag / dexrag-anchor (install.sh, operator)"
+  },
+  "33h": {
+   "name": "de-identification",
+   "tests": [
+    {
+     "test": "test_curate.TestDeidentify.test_33h_deidentify",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met"
+  },
+  "34": {
+   "name": "load / latency / soak",
+   "tests": [],
+   "status": "partial (load reported; 8-hour soak pending)",
+   "result": {
+    "load": {
+     "minutes": 30.0,
+     "users": 10,
+     "think_s": [
+      5,
+      20
+     ],
+     "live_igpu_rerank": false,
+     "note": "store-covered dev questions only; no live iGPU rerank: latency excludes reranking",
+     "requests_sent": 1439,
+     "request_records": 1439,
+     "statuses": {
+      "ok": 1439
+     },
+     "http_codes": {
+      "200": 1439
+     },
+     "errors_other_than_busy": {},
+     "lost_records": 0,
+     "chain_ok": true,
+     "orphans": 0,
+     "latency_ms": {
+      "input_check_ms": {
+       "p50": 9.5,
+       "p95": 10.5,
+       "max": 52.6
+      },
+      "queue_ms": {
+       "p50": 0.1,
+       "p95": 0.2,
+       "max": 0.4
+      },
+      "search_ms": {
+       "p50": 54.6,
+       "p95": 72.3,
+       "max": 376.9
+      },
+      "total_ms": {
+       "p50": 63.7,
+       "p95": 82.5,
+       "max": 388.1
+      },
+      "worker_ms": {
+       "p50": 54.7,
+       "p95": 72.4,
+       "max": 377.0
+      }
+     },
+     "peak": {
+      "rss_gb": 2.75,
+      "sys_used_gb": 6.42,
+      "cpu_pct": 31.6
+     },
+     "rss_growth": -0.5121,
+     "cold_start_s": 8.3,
+     "igpu_memory": "not measured (no portable counter for the Intel iGPU here)",
+     "search_budget_p95_le_5s_at_n10": true,
+     "required_met": true
+    },
+    "soak_8h": "pending: not run (8 h at a low rate inside one service window)"
+   }
+  },
+  "35": {
+   "name": "operations",
+   "tests": [
+    {
+     "test": "test_ops.Ops.test_35_refused_start_while_non_desktop_holds_igpu",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_ops.Ops.test_35_restore_drill_verifies_chain_against_anchors",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_ops.Ops.test_35_rollback_under_10_minutes_with_smoke_set",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_ops.Ops.test_35_window_stop_2240_and_scheduler_closure",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
+   "status": "met",
+   "result": {
+    "35_window": {
+     "kill_2240": "kill",
+     "scheduler_closes_day_at_stop": true,
+     "start_refused_after_stop": true,
+     "stop_2230": "stop",
+     "violation_alert": true
+    },
+    "35_restore": {
+     "anchors": 2,
+     "chain_ok": true,
+     "files": 3,
+     "off_machine_copy": "operator item O5 (backups share this machine's failure domain)",
+     "tamper_refused": true
+    },
+    "35_igpu_refusal": {
+     "real_check_now": {
+      "holders": [
+       "Xwayland",
+       "chrome",
+       "gnome-shell",
+       "ibus-x11",
+       "mutter-x11-fram",
+       "ptyxis"
+      ],
+      "may_start": false,
+      "reason": "iGPU held by ['chrome']"
+     },
+     "simulated_non_desktop_holder_refused": true
+    },
+    "35_rollback": {
+     "note": "worker restarted in-process with the encoder already cached; a cold worker start adds the measured cold start",
+     "release_from": "8d119b26a1c8",
+     "release_to": "f1c67a89954d",
+     "seconds": 1.7,
+     "smoke_ok": 10
+    }
+   }
+  }
+ },
+ "out_of_scope_1a": {
+  "31": "answer-mode acceptance (1c) on Generation-1 hardware",
+  "36": "1b pilot exit criteria"
+ }
+}

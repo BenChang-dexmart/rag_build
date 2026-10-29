@@ -7,3 +7,7 @@ tech file/*.step
 .venv/
 .env
 gpu_job/
+
+# Deploy-1 item 10: state is never inside the repo (backstop; the app refuses such a state root anyway)
+deploy-state/
+*.dexrag-state

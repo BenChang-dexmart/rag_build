@@ -1,0 +1,21 @@
+# Deploy-1 item 25: daily summary (numbers and the anchor line only) for the operator.
+[Unit]
+Description=Dexmart RAG daily summary
+
+[Service]
+Type=oneshot
+User=dexrag
+Group=dexrag
+EnvironmentFile=/etc/dexmart-rag.env
+WorkingDirectory=/opt/dexmart-rag/app
+ExecStart=/opt/dexmart-rag/venv/bin/python -m deploy.ops daily
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ReadOnlyPaths=/var/lib/dexmart-rag-anchor
+ReadWritePaths=/var/lib/dexmart-rag
+RestrictAddressFamilies=AF_UNIX

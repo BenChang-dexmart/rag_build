@@ -1,0 +1,21 @@
+# Deploy-1: weekly RD view (item 21a), deterministic, as dexrag.
+[Unit]
+Description=Dexmart RAG weekly RD view (item 21a)
+
+[Service]
+Type=oneshot
+User=dexrag
+Group=dexrag
+EnvironmentFile=/etc/dexmart-rag.env
+WorkingDirectory=/opt/dexmart-rag/app
+ExecStart=/bin/sh -c "/opt/dexmart-rag/venv/bin/python -m deploy.docgap rd --level L3 --week-end $$(date +%%F)"
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ReadOnlyPaths=/var/lib/dexmart-rag-anchor
+ReadWritePaths=/var/lib/dexmart-rag /var/lib/dexmart-rag
+RestrictAddressFamilies=AF_UNIX

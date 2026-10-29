@@ -1,0 +1,89 @@
+"""Deploy-1 30(a): deploy/search.py (L3 tier store) against retrieve.retrieve() on the 547 dev questions (llm1.dev_sets()).
+
+  deploy/.venv/bin/python -m deploy.parity --state DIR [--no-igpu] [--out FILE]
+
+Compares the whole result (hits: ids, order, scores, pages, every other field; trace; gate). Prints ids and counts only.
+--no-igpu: embed.reranker is replaced by a function that raises, so no iGPU model is ever loaded; a question whose
+rerank pairs are not all stored is reported as `needs_igpu` (pending), never silently scored.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+
+
+class IGPUForbidden(RuntimeError):
+    pass
+
+
+def run(state: Path, no_igpu: bool, ids: set[str] | None = None) -> dict:
+    import embed
+    import llm1
+    import retrieve as r
+
+    from deploy import search, tiers
+    if no_igpu:
+        def _forbid(*a, **k):
+            raise IGPUForbidden("live reranker load refused (--no-igpu)")
+        embed.reranker = _forbid
+    _, amap_sha = tiers.load_access_map()
+    ts = search.TierSearch(search.TierStore(state / "tiers" / "L3", amap_sha))
+    out = {"n": 0, "compared": 0, "differences": [], "needs_igpu": [], "by_set": {}, "dense_live_encoded": 0}
+    t0 = time.time()
+    vec = r.load_vectors(r.DEFAULT_DENSE)
+    for s, qs in llm1.dev_sets().items():
+        b = out["by_set"].setdefault(s, {"n": 0, "compared": 0, "differences": 0, "needs_igpu": 0})
+        for q in qs:
+            if ids is not None and q["id"] not in ids:
+                continue
+            out["n"] += 1
+            b["n"] += 1
+            try:
+                ref = r.retrieve(q["question"])
+                got = search.parity_view(ts.search(q["question"]))
+            except IGPUForbidden:
+                out["needs_igpu"].append(q["id"])
+                b["needs_igpu"] += 1
+                continue
+            except r.NotScored:
+                out["needs_igpu"].append(q["id"])
+                b["needs_igpu"] += 1
+                continue
+            out["compared"] += 1
+            b["compared"] += 1
+            out["dense_live_encoded"] += r.emb_key("query", q["question"]) not in ts.store.vectors
+            if got != ref:
+                hk = [h["chunk_id"] for h in ref["hits"]] == [h["chunk_id"] for h in got["hits"]]
+                out["differences"].append({"id": q["id"], "same_ids_order": hk,
+                                           "same_scores": [h["score"] for h in ref["hits"]] == [h["score"] for h in got["hits"]]})
+                b["differences"] += 1
+    out["seconds"] = round(time.time() - t0, 1)
+    out["n_differences"] = len(out["differences"])
+    out["stored_query_vectors_in_master"] = sum(1 for qs in llm1.dev_sets().values() for q in qs
+                                               if r.emb_key("query", q["question"]) in vec)
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--state", type=Path, required=True)
+    ap.add_argument("--no-igpu", action="store_true")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+    res = run(a.state, a.no_igpu)
+    s = json.dumps(res, indent=1)
+    if a.out:
+        a.out.write_text(s + "\n")
+    print(json.dumps({k: v for k, v in res.items() if k not in ("needs_igpu",)} | {"n_needs_igpu": len(res["needs_igpu"])}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

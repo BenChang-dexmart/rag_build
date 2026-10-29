@@ -1,0 +1,8 @@
+# Deploy-1 item 26: hard stop 22:40 — the iGPU is free before the operator's evening use.
+[Unit]
+Description=Kill the Dexmart RAG workers (hard stop)
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/bin/systemctl kill -s KILL dexmart-rag-worker@L3.service
+ExecStart=-/usr/bin/systemctl stop dexmart-rag-worker@L3.service
