@@ -32,9 +32,19 @@ If the spec is silent or ambiguous on a point, do not invent a requirement. List
 - Evidence discipline: no fabricated metadata (titles, pages, versions), no silent data loss, determinism claims actually tested.
 - Time box: about 10 minutes. Review the named paths, their tests and their direct consumers.
 
+## Report bar (operator 2026-10-29: 「不要雞蛋裡挑骨頭」; reviews cost tokens and context)
+
+- Report only what changes results, loses or exposes data, breaks privacy, or blocks the run: 🔴 and 🟡 in that sense. Report everything you find **in this one pass**; there may be no second full pass.
+- Do not report 🟢 / polish. At most one line under 未檢查 if worth noting.
+- At most 6 findings; if more, keep the most severe.
+
 ## Follow-up rounds
 
-If the caller passes earlier findings, check only: each one fixed / partly fixed / not fixed (with evidence), and whether the fix introduced a new 🔴. Do not re-review everything.
+If the caller passes earlier findings, check only: each one fixed / partly fixed / not fixed (with evidence), and whether the fix introduced a new 🔴. Do not re-review everything, and do not look for new 🟡.
+
+## Delivery
+
+When the caller gives a report path (under `/data/tmp/`), write the full report there with Bash (`cat > <path> <<'EOF' … EOF`), then reply with at most 8 lines: the verdict, the path, and one line per 🔴/🟡 (location + problem). With no path given, reply with the full report.
 
 ## Output
 
@@ -64,4 +74,4 @@ Traditional Chinese, identifiers in English, no padding. Exactly these sections,
 ```
 
 Verdict rules: any 🔴 → `不通過`. Only 🟡 or ⚠️ requirements → `有條件通過`. Only 🟢 or nothing → `通過`.
-🔴 = violates an approved requirement, loses or fabricates evidence, breaks determinism, or a scope violation. 🟡 = reproducible bug with lower impact, or a requirement only partly met. 🟢 = optional, at most 3, each with a scenario.
+🔴 = violates an approved requirement, loses or fabricates evidence, breaks determinism, or a scope violation. 🟡 = reproducible bug that changes results, data or privacy, or a requirement only partly met. No 🟢 (see Report bar).
