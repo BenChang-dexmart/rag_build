@@ -1879,7 +1879,27 @@ Prototype sizing (FF13 numbers re-measured):
 
 ### Result
 
-(pending.) To record at closing: RD question C4. Which drive family (OMSX or other) applies to PJI57 (OMJ1), PJI78 (OMS1) and PJI106 (OMS2)? The corpus does not say. Until it is answered, every lookup row stays `APPLICABILITY_UNRESOLVED`.
+**Status 2026-10-29: implemented, not DEV ACCEPTED (18(e) uncertain); `LOOKUP_DEFAULT = False`; G0 holds.** Commit 9451f74; rag-reviewer 有條件通過 `reviews/2026-10-29-Lookup1-review.md`; Codex review B pending. 「未經人工核對」.
+
+- Build: 90 tables / 1,396 rows, counts equal item 1 and `LOOKUP_EXPECT`; 0 unparsable, 0 dedupes; 31 outside-allow-list tables reported, not extracted. `lookup_jsonl_sha256` fea9a819…; `--validate` 0 failures.
+- 18(a)–(c): `package.py` blob b6814553 unchanged, Package-1 replay byte-identical, lookup off vs Package1_dev 0 differences / 547, lookup on vs off 0 decision differences.
+- 18(d): wrong records 0 / 171 returned rows (automated checks + reviewer audit of all 75 packages with rows, incl. the 11 false-trigger ids with rows). 0 observed does not mean a 0 % true rate.
+- 18(e): coverage 64 / 66, Wilson 95 % [0.8961, 0.9917] → **uncertain** vs 0.90 (also uncertain vs 0.95, reported only). Misses bv2-031, bv2-032 (MIT error codes with no cue; declared not tuned away). Trigger recall 64 / 66; row recovery 64 / 64; false triggers 24 (13 with no record).
+- Sizing vs prototype (re-measured, item "Sizing"): eligible 66 vs 69; covered 64 vs 67; triggers 88 vs 89; packages with rows 75 vs 76; ANS bindings stale/reusable 75/472 vs 76/471; false triggers 24 vs 22; identifiers with B2 forms 99 vs 96 (fault-finder counted 99). Cause: the spec's literal "single value" eligibility rule excludes merged-cell (en-060, ho6-061) and range rows (bv0-013, bv2-078), and rule 3 excludes the 2-digit `0x80` (bv2-094); the prototype admitted them.
+- Claim restrictions per row: APPLICABILITY_UNRESOLVED 171, SCOPE_DOCUMENTS 171, MULTI_FAMILY 91, CONTEXT_VARIANTS 117, VALUE_CONFLICT 117, TRUNCATED 48, RANGE_MATCH 9, BROAD_MATCH 7. bv2-146 keeps ERRATA_UNCHECKED.
+- Tests: test_lookup + test_package2 49 pass; other suites 484 pass / 11 skip / 4 fail (the known torch-only test_gpu1 ×3, test_filter2 ×1).
+- OA-1 spot-check sheet `reviews/2026-10-29-Lookup1-spotcheck.md` (10 rows, 2 merged) — operator item, in the final-acceptance list.
+
+**claude_2 rulings (decisions 12–13, 2026-10-29), on the reviewer's open items:**
+1. 18(e): option (b). Not DEV ACCEPTED; eligibility, cues and detector stay as pre-registered (changing them after scoring would be tuning). Lookup is judged blind by Benchmark-8 part B lookup batch (item 19) inside Generation-1; lookup rows reach the generator only if Lookup-1 becomes DEV ACCEPTED or is re-judged on blind data and OA-1 is 10 / 10 (Generation-1 rev 4).
+2. Item 20 exception list ratified: `corpus.json` (PDF names for the item 9 sheet) and `~/.claude/skills/dexmart-can/data/*.json` (item 8d cross-check, no values copied) are allowed read-only sources; neither is sealed.
+3. Item 10 vs rule 3: rule 3 (3 hex digits for CAN-IDs) is the intent; `0x80` does not trigger, `080h` does. Implemented before scoring.
+4. 「緊急」 cue claims the object index in 「緊急停止」 (quick stop) sentences, and 「cob」 with 1014h: known defect, recorded for a later Lookup-2; not changed now (no post-hoc change before the blind check). Expected effect: a missed lookup row, never a wrong row.
+5. `LOOKUP_NO_RECORD` is per package: set when any detected key has no record, alongside rows for the other keys; consumers must read `lookup` rows, not infer emptiness from the warning.
+6. A record matched by two keys appears once per key (bv2-078); known behaviour, no correctness effect.
+7. Rule breach recorded: the implementer printed short fragments of en-030, bv2-104, bv2-094 while investigating eligibility (against "ids only"); local only, not sent anywhere.
+
+To record at closing: RD question C4. Which drive family (OMSX or other) applies to PJI57 (OMJ1), PJI78 (OMS1) and PJI106 (OMS2)? The corpus does not say. Until it is answered, every lookup row stays `APPLICABILITY_UNRESOLVED`. Manual inconsistency 01-11 default 6 (MIT §6 table) vs 5 (17.11): errata candidate for RD.
 
 ## Deploy-1（內部查詢，本機先行）— internal staff web app on this machine, behind login: search mode, append-only audit log, feedback, aggregate-only doc-gap report, access tiers built as separate per-tier stores; answer-mode contract ready for Generation-1 (spec 2026-10-29 rev 4, approved by claude_2 under COLLABORATION decisions 12–14; stage acceptance 「claude_2 ACCEPTED（待最終驗收）」, PASSED at the operator's final acceptance; fault-finder `reviews/2026-10-29-Deploy1-spec.md`, Codex review A `reviews/2026-10-29-Deploy1-codexA.md` (FAIL → rev 3), Codex review A2 `reviews/2026-10-29-Deploy1-codexA2.md` (4 targeted edits → rev 4, applied as stated; drafts in `reviews/drafts/`))
 
