@@ -1069,7 +1069,13 @@ Package-1 changes no retrieval result, threshold, prompt, stored output or froze
 
 ### Result
 
-(pending)
+2026-10-29 (claude_2; awaiting operator acceptance; 未經人工核對):
+- Code: `package.py`, `test_package.py`; output `eval/results/Package1_dev.json` (byte-identical on re-run). Commits 224d269, 2112b16, 85312e9 and the round-2 fix.
+- Parity (item 13): (a) per-set `gate_confusion` and `pass_clarified_ids` equal LLM1.json for dev / dev_en / dev_v5; `d_abstain` compared by counts (k 28 / n 32, outcomes, by language), because LLM1.json holds no per-id `d_abstain` list — the spec's "the `d_abstain` lists" was a wording error; the 22 ESCALATE / known_errata questions match the frozen aggregate (ABSTAIN 10, PASS 12), per-id decisions listed. (b) self-consistency vs `llm1.collect` / `_decision`: 0 of 547. Binding is 「重建的綁定」 (OD-1).
+- Gate-2 reproduction (item 14, DEV CANDIDATE, off by default; dev reproduction, not adoption evidence): ABSTAIN-labelled 28 → 31 of 32 (ho6-020, ho6-110, ho6-135, all en); CLARIFY → ABSTAIN 1 (ho6-064, zh; classification error); additional PASS-labelled → ABSTAIN 0 (baseline 10). +3 / −1 would not meet the blind rule gain ≥ loss + 3.
+- Tests: test_package 25 passed; other suites pass except 4 torch-dependent tests (test_gpu1 ×3, test_filter2 ×1) that cannot run locally and whose files are unchanged; re-run on the host at the Generation-1 boot.
+- Recorded for later stages: (1) backend members beyond item 4 — `thresholds`, `ans_free`, `normalized`, `config`, `validated`, `synthetic` (documented in `build()`); a live backend must record the sha256 of the ANS messages it actually submits and compare it with `ans_input_sha256`. (2) The binding covers the item 8 fields only; decision fields and provenance `source_path` / `block_ids` are not bound (as specified). (3) Stored packages omit the question (item 12); `verify` refuses them until the question is put back.
+- Reviews: fault-finder `reviews/2026-10-29-Package1-spec.md`; Codex A `reviews/2026-10-29-Package1-codexA.md`; rag-reviewer round 1 `reviews/2026-10-29-Package1-review.md` (有條件通過), round 2 `reviews/2026-10-29-Package1-review-r2.md` (有條件通過, one 🟢 fixed); Codex B `reviews/2026-10-29-Package1-codexB.md` (FAIL, three enforcement fixes), follow-up `reviews/2026-10-29-Package1-codexB2.md` (PASS).
 
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 

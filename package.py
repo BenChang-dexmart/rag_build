@@ -114,6 +114,8 @@ def verify(package: dict) -> dict:
     (source_sha256 from provenance) and ans_input_sha256 from answer_view via llm1.ans_messages; any mismatch with the
     stored digests refuses (an accidental-mutation safeguard, not a signature)."""
     v, tr, prov = package["answer_view"], package["trace"], package.get("provenance") or {}
+    if "question" not in v:  # Package1_dev.json stores packages without the question (item 12)
+        raise SystemExit("a stored package has no question: put the question back before verifying or reusing its verdict")
     ev = v["evidence"]
     ids = [e["chunk_id"] for e in ev]
     if v["citations"] != ids or sorted(prov) != sorted(ids):

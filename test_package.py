@@ -169,6 +169,13 @@ class TruthTable(unittest.TestCase):
                 self.assertEqual("ANS_PARSE_FAILED" in on["answer_view"]["warnings"], pf)
                 self.assertFalse(on["trace"]["ans"]["model_executed"])
 
+    def test_stored_package_without_question_refused(self):
+        """Reviewer round 2: a package without its question (as stored in Package1_dev.json) is refused explicitly."""
+        p = P.build("q", Fake(hits(), products=["pji57"], verdict="answers", parse_failed=False, thresholds=self.T))
+        del p["answer_view"]["question"]
+        with self.assertRaises(SystemExit):
+            P.check(p)
+
     def test_replay_rejects_non_dev_without_echo(self):
         """Reviewer: a non-dev question is refused with a message that never carries the question text."""
         b = P.ReplayBackend.__new__(P.ReplayBackend)
