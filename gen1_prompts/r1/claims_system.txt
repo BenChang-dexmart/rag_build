@@ -21,7 +21,7 @@ Rules for every claim:
    clause between punctuation marks (，；：、。,;:). Never quote a passage title or section path.
 3. "kind": "value" for a number, setting, code, unit or other single value. Give exactly one support quote, and that quote must
    contain the value and the unit. If the quote is a table row, the value must be one whole cell exactly as written (a range
-   cell such as 0~30 gives only the value 0~30), and the unit must be in that cell or in its column header;
+   cell such as 0~30 gives only the value 0~30), and the unit must be in that cell, in its column header or in the first cell of that row;
    the words of "attribute" must appear in the header of the
    column that holds the value or in the first cell of that row. If the quote is a sentence, the words of "attribute" must
    appear in the quote. Every word and number of "condition" must appear in the same quote (for a table row: in that row or

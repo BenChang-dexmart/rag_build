@@ -348,10 +348,11 @@ def _check_value(c, quotes, fail):
     if seg["kind"] == "row":
         head, cells = seg["header"], seg["cells"]
         # decision 16: the value equals one whole cell (a range cell supports only the full range); the unit is in that
-        # same cell or in that cell's column header
+        # same cell, in that cell's column header, or in the row's label (first) cell, e.g. `額定轉矩 (Rated Torque) [N.m]`
         hd = lambda i: head[i] if i < len(head) else ""
+        lab = cells[0] if cells else ""
         cols = [i for i, cell in enumerate(cells) if cell_value(cell, c["value"], c.get("unit"))
-                and (not c.get("unit") or has_value(cell, c["unit"]) or has_value(hd(i), c["unit"]))]
+                and (not c.get("unit") or any(has_value(x, c["unit"]) for x in (cell, hd(i), lab)))]
         if not cols:
             fail("C2_VALUE_NOT_WHOLE_CELL", cid, val_unit)
             return

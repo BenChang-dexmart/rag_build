@@ -75,8 +75,8 @@ CONFIGS = {  # id_ans: the LLM-ID / LLM-ANS build; gen: the generator build; dev
     "D": {"id_ans": "gemma-fp8", "gen": "gemma-fp8", "hardware": "cheapest L40S type (e.g. g6e.xlarge, unverified)", "device": "cuda",
           "pickable": True, "e2e": False, "proxy": "d"},
     "C": {"id_ans": "gemma-w4a16", "gen": "gemma-w4a16", "hardware": "1x L4 24 GB (g6 class)", "device": "cuda", "pickable": True, "e2e": True},
-    "C-GGUF": {"id_ans": "gemma-gguf-qat-q4_0", "gen": "gemma-gguf-qat-q4_0", "hardware": "1x L4 24 GB (g6 class)", "device": "cuda",
-               "pickable": True, "e2e": True},
+    "C-GGUF": {"id_ans": "gemma-gguf-qat-q4_0", "gen": "gemma-gguf-qat-q4_0", "hardware": "1x L4 24 GB (g6 class); T48 on CPU",
+               "device": "cpu", "pickable": True, "e2e": True, "latency_label": "T48 on CPU"},
     "B": {"id_ans": "gemma-gguf-q4km", "gen": "gemma-gguf-q4km", "hardware": "CPU-only", "device": "cpu", "pickable": True, "e2e": True, "proxy": "cpu"},
     "A": {"id_ans": "gemma-gguf-q4km", "gen": "small-gguf-q4km", "hardware": "CPU-only", "device": "cpu", "pickable": True, "e2e": True, "proxy": "cpu"},
     "CEIL": {"id_ans": None, "gen": "qwen36-27b-fp8", "hardware": "REF host, requests mode only", "device": "cuda", "pickable": False, "e2e": False},
@@ -105,7 +105,7 @@ PHASES = {
 SESSIONS = {
     "boot1": {"groups": [["p0", "p1"], ["p1b", "p2", "p3", "p4", "p6"]], "hook": "tmax", "configs": ["REF"], "builds": ["gemma-fp8"]},
     "dev2": {"groups": [["p0", "p4", "p5", "p6"]], "configs": ["REF-S", "D", "B", "A"],
-             "builds": ["small-fp8", "gemma-w4a16", "gemma-gguf-q4km", "small-gguf-q4km", "qwen36-27b-fp8"]},
+             "builds": ["small-fp8", "gemma-w4a16", "gemma-gguf-q4km", "small-gguf-q4km", "gemma-gguf-qat-q4_0", "qwen36-27b-fp8"]},
     "dev3": {"groups": [["p0", "p4", "p5", "p6"]], "configs": [], "builds": list(BUILDS)},
     "cpu": {"groups": [["p0", "p4", "p6"]], "configs": ["B", "A"], "builds": ["gemma-gguf-q4km", "small-gguf-q4km"]},
     "l4": {"groups": [["p0", "p4", "p6"]], "configs": ["C", "C-GGUF"], "builds": ["gemma-w4a16", "gemma-gguf-qat-q4_0"]},
@@ -501,7 +501,8 @@ def latency(config: str, proxy: str | None, ans_policy: str, gate2: bool, ids_fi
     rows, stop = latency_rows([(i, dev[i]) for i in ids["measure"]], one, cpu=c["device"] == "cpu" or proxy == "cpu")
     steps = ("llm_id", "encode", "bm25", "dense", "colbert_lane", "rrf_rerank", "llm_ans", *GEN_STEPS, "total")
     over = latency_summary(rows, ("total",)).get("total")
-    res = {"config": config, "hardware": c["hardware"], "proxy": proxy_facts(proxy), "ans_policy": ans_policy, "gate2": gate2,
+    res = {"config": config, "hardware": c["hardware"], "labels": [c["latency_label"]] if c.get("latency_label") else [],
+           "proxy": proxy_facts(proxy), "ans_policy": ans_policy, "gate2": gate2,
            "setting": setting, "builds": {"id_ans": c["id_ans"], "gen": c["gen"]}, "load_s": load_s, "warmup": len(ids["warmup"]),
            "n": len(rows), "concurrency_1": {"overall": over, "steps": latency_summary(rows, steps)},
            "concurrency_4": "not measured: offline engine is serial" if not eng_g.thread_safe else "see concurrency_4_rows",
@@ -721,7 +722,7 @@ def dev_generation_requests(session: str | None) -> dict:
     import package2 as P2
     for f in JOB.glob("gen1_gen_*.jsonl"):
         f.unlink()
-    if session is None or session in ("cpu", "l4", "sealed"):
+    if session is None or session == "sealed":
         return {}
     builds, skipped = [], []
     for b in SESSIONS[session]["builds"]:
@@ -740,6 +741,17 @@ def dev_generation_requests(session: str | None) -> dict:
                 pl = P2.build(q["question"], be, lookup=True)
                 if pl["answer_view"]["lookup"]:
                     rc[q["id"]] = pl
+    if session in ("cpu", "l4"):  # item 11 agreement: 30 fixed G0 requests, same keys as the REF-host (dev2) outputs
+        agree = agreement_ids(sorted(g0))
+        counts = {}
+        for b in builds:
+            path = JOB / f"gen1_gen_{session}_{b}.jsonl"
+            with path.open("w", encoding="utf-8", newline="\n") as f:
+                for qid in agree:
+                    f.write(json.dumps({"key": f"{b}|{qid}|G0|model|r{generate.REV}", "build": b, "qid": qid, "setting": "G0",
+                                        "render": "model", "package": g0[qid], "g1a": None}, ensure_ascii=False, sort_keys=True) + "\n")
+            counts[b] = {"agreement": len(agree), "requests": len(agree)}
+        return {"p4": counts, "p4_skipped_unverified": skipped, "p4_kind": "agreement (item 11: identical claims JSON >= 28 / 30)"}
     again = set(random.Random(0).sample(sorted(g0), min(RERUN_N, len(g0))))
     counts = {}
     for b in builds:

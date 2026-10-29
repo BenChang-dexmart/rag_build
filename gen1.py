@@ -85,8 +85,9 @@ CONFIGS = {  # item 10 table: hardware, ID/ANS build, generator build, pickable,
     "C": {"hw": "g6.xlarge", "idans": "gemma-w4a16", "gen": "gemma-w4a16", "pickable": True, "e2e": True, "gpu": True},
     # decision 16 (claude_2, 2026-10-29): C-GGUF = gemma 4-bit GGUF on llama.cpp (pinned commit) on an L4; same parity /
     # latency / scoring rules as every other configuration. The original C stays listed (dropped: no W4A16 build).
+    # T48 on the CPU, generator / ID / ANS on the L4 GPU (decision 16 round 2): latency labelled "T48 on CPU".
     "C-GGUF": {"hw": "g6.xlarge", "idans": "gemma-gguf-qat-q4_0", "gen": "gemma-gguf-qat-q4_0", "pickable": True, "e2e": True,
-               "gpu": True},
+               "gpu": True, "t48": "cpu", "latency_label": "T48 on CPU"},
     "B": {"hw": "cpu", "idans": "gemma-gguf-q4km", "gen": "gemma-gguf-q4km", "pickable": True, "e2e": True, "gpu": False},
     "A": {"hw": "cpu", "idans": "gemma-gguf-q4km", "gen": "small-gguf-q4km", "pickable": True, "e2e": True, "gpu": False},
     "CEIL": {"hw": "g6e.2xlarge", "idans": None, "gen": "qwen36-27b-fp8", "pickable": False, "e2e": False, "gpu": True},
@@ -742,12 +743,12 @@ def memory_table() -> dict:
             gib, lab = need(["qwen36-27b-fp8"])
             gib = round(gib - T48_GB * GIB, 2)
         g1 = need(builds, 1)[0] if c != "CEIL" else None
+        if v.get("t48") == "cpu" and dev != "cpu_r7i.2xlarge" and gib is not None:  # T48 in host RAM, not on the GPU
+            gib, g1 = round(gib - T48_GB * GIB, 2), round(g1 - T48_GB * GIB, 2)
+            lab.append("T48 on CPU")
         fits = gib is not None and gib <= DEVICE_GIB[dev]
         rows[c] = {"device": dev, "device_gib": DEVICE_GIB[dev], "need_gib": gib, "fits": fits, "labels": lab,
                    "need_gib_concurrency1": g1}
-        if dev == "L4" and gib is not None:  # information only (the fit rule keeps T48 on the GPU, as for every row)
-            rows[c]["need_gib_if_t48_on_cpu"] = round(gib - T48_GB * GIB, 2)
-            rows[c]["need_gib_concurrency1_if_t48_on_cpu"] = round(g1 - T48_GB * GIB, 2)
     rows["REF"]["measured"] = "LLM-1 r2 latency on the host: peak 43.68 of 44.39 GiB (pool 34.18 + T48 6.36), fits"
     return {"rows": rows, "dropped": sorted(c for c, x in rows.items() if not x["fits"]),
             "basis": {"max_ctx": MAX_CTX, "concurrency": CONCURRENCY, "kv": KV_GB_PER_SEQ, "t48_gb": T48_GB,

@@ -387,6 +387,22 @@ class WholeSegment(Base):
         self.ok(out(self.st(p, "請先設定參數 09-26 後重新上電")), p)  # whole line, final 。 optional
         self.fails(out(claim(**{**base, "unit": "ms"}, support=[{"id": c1, "quote": row}])), p, "C2_VALUE")
 
+    def test_unit_from_label_cell(self):
+        # reviewer r2 (decision 16): unit may sit in the row's label cell; never in an unrelated cell
+        body = _real_chunk_text("pji106:A0-20260507-p4:s000:c000")
+        p = pkg(texts=[body, TABLE, "其他", "其他二", "其他三", "其他四"], products=("pji106",), prods=["pji106", None, None, None, None, None])
+        c0 = cid(p, 0)
+        def v(row, **k):
+            return claim(**{**dict(product="pji106", evidence=[c0], support=[{"id": c0, "quote": row}]), **k})
+        self.ok(out(v("| 額定轉矩 (Rated Torque) [N.m]         | 10                   |", attribute="額定轉矩", value="10", unit="N.m")), p)
+        self.ok(out(v("| 無載轉速 (Noload Output Speed) [RPM]  | 200±10%              |", attribute="無載轉速", value="200±10%",
+                      unit="RPM")), p)
+        other = "說明。\n| 項目 | 數值 | 備註 |\n|---|---|---|\n| 最高速度 | 3000 | 單位 rpm |"
+        p2 = pkg(texts=[other, TABLE, "其他", "其他二", "其他三", "其他四"])
+        c2 = cid(p2, 0)
+        self.fails(out(claim(product="pji57", attribute="最高速度", value="3000", unit="rpm", evidence=[c2],
+                             support=[{"id": c2, "quote": "| 最高速度 | 3000 | 單位 rpm |"}])), p2, "C2_VALUE_NOT_WHOLE_CELL")
+
     def test_long_sentence_clause(self):
         long = "本驅動器在出廠時已完成基本參數設定，" + "，".join(f"第{i}項設定值請依照現場負載條件調整" for i in range(1, 25)) + "，最後請重新上電。"
         self.assertGreater(len(long), 300)

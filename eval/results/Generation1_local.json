@@ -2,7 +2,7 @@
  "dry_runs": {
   "G0/bad": {
    "claims_prompt_chars": {
-    "max": 22143,
+    "max": 22174,
     "n": 468
    },
    "first_pass_codes": {
@@ -22,7 +22,7 @@
   },
   "G0/bad-then-good": {
    "claims_prompt_chars": {
-    "max": 22143,
+    "max": 22174,
     "n": 468
    },
    "first_pass_codes": {
@@ -42,7 +42,7 @@
   },
   "G0/good": {
    "claims_prompt_chars": {
-    "max": 22143,
+    "max": 22174,
     "n": 468
    },
    "first_pass_codes": {},
@@ -59,7 +59,7 @@
   },
   "G0/insufficient": {
    "claims_prompt_chars": {
-    "max": 22143,
+    "max": 22174,
     "n": 468
    },
    "first_pass_codes": {},
@@ -76,7 +76,7 @@
   },
   "rows-context/good": {
    "claims_prompt_chars": {
-    "max": 25995,
+    "max": 26026,
     "n": 468
    },
    "first_pass_codes": {},
@@ -104,7 +104,7 @@
   "0d": "met (gen1.readiness)",
   "0e": "not met: Gate2_freeze not written (records package.py / package2.py blobs, not lookup.py; package2 imports lookup). claude_2 runs `gen1.py gate2-freeze` after Lookup-1.1 lookup.py is committed and V8A_EXPECT is copied into gen1_sets (part A sealed)",
   "1": "built: generate.generator_input allow-list (answer_view only; G0 refuses rows)",
-  "10-11": "prepared: boot 1 pack (558 gemma-fp8 requests); C dropped (no W4A16 build); C-GGUF added (google qat-q4_0 GGUF, sha256 pinned; llama.cpp v0.8.0 pinned) but fails the L4 memory check (25.17 / 22 GiB; 17.5 with T48 on CPU - ruling needed); small-model repos open",
+  "10-11": "prepared: boot 1 pack (558 gemma-fp8 requests); 7 builds (decision 16). C dropped (no W4A16 build); C-GGUF = google qat-q4_0 GGUF (sha256 pinned; llama.cpp v0.8.0 pinned), T48 on CPU + GGUF on L4: 17.5 / 22 GiB fits (unverified), latency labelled 'T48 on CPU'; dev generation in dev2, l4 pack = 30-request agreement + p6; small-model repos open",
   "12-14": "built: gen1.py definitions, judge harness (gen1_judge.py), Wilson verdicts",
   "15": "built: g1a.py + Benchmark-9 brief / plan (sealed dir); G1a not requested on host: OA-1 spot check (D8) not done",
   "16": "built: Gate-2 scoring code; part A missing -> 'not run: part A not sealed', blind Gate confusion from part B only; same code scores part A if sealed later",
@@ -122,7 +122,7 @@
   "3": "built: R5 template renderer deployed; render:model report-only with render_check",
   "4": "built: gen1_prompts/r1 (no few-shot), prompts_sha256",
   "5": "built locally (stub replay identical); host determinism re-run keys (20 '|rerun') prepared",
-  "6": "built: answer_check C1-C7; decision 16: whole-segment quotes (line / sentence / row / clause of a > 300 sentence), row value = one whole cell, unit in that cell or its header",
+  "6": "built: answer_check C1-C7; decision 16: whole-segment quotes (line / sentence / row / clause of a > 300 sentence), row value = one whole cell, unit in that cell, its column header or the row's label cell",
   "7": "built: rewrite once -> ABSTAIN ANSWER_CHECK_FAILED; GEN_INSUFFICIENT -> R1",
   "8": "built: answer_check.LIMITS in every report",
   "9": "built: replies R1-R5 zh/en, first-alias products"
@@ -173,7 +173,7 @@
   "revision": 1,
   "sha256": {
    "claims_rewrite.txt": "d46ccec12f3865faef5dcd58e1a7b0efcb9a2b6cacd3703fa01a853bcdbfb311",
-   "claims_system.txt": "7c2c087f42b1e22e22d59e160308bf156ba14752480d8c139a1d1735afc05962",
+   "claims_system.txt": "88e09d48b3a147d21b53dba5168a7827987467fe548a09466fb0590d96f8c937",
    "claims_user.txt": "265206cdd44eced6854eaadafb265adef19cdb65bf21d3f15d6a34afdf0daddd",
    "g1a_system.txt": "b5a5f382abaf3d1ac7fc848c32099c91d32b018da45b70a27def5de19e4bd940",
    "g1a_user.txt": "6115f6d0c7dc3e364a2dd1158f64ca07d01373273aa6fe5d73467735f528ab0e",
@@ -189,87 +189,87 @@
   "test_answer_check": {
    "status": "ok",
    "summary": [
-    "Ran 40 tests in 0.277s",
+    "Ran 41 tests in 0.344s",
     "OK"
    ]
   },
   "test_bv8": {
    "status": "ok",
    "summary": [
-    "66 passed in 0.51s"
+    "66 passed in 0.57s"
    ]
   },
   "test_bv9": {
    "status": "ok",
    "summary": [
-    "41 passed in 0.33s"
+    "41 passed in 0.39s"
    ]
   },
   "test_g1a": {
    "status": "ok",
    "summary": [
-    "Ran 6 tests in 3.110s",
+    "Ran 6 tests in 3.607s",
     "OK"
    ]
   },
   "test_gen1": {
    "status": "ok",
    "summary": [
-    "Ran 43 tests in 2.132s",
+    "Ran 43 tests in 2.473s",
     "OK"
    ]
   },
   "test_gen1_host": {
    "status": "ok",
    "summary": [
-    "Ran 29 tests in 0.390s",
+    "Ran 29 tests in 0.488s",
     "OK"
    ]
   },
   "test_generate": {
    "status": "ok",
    "summary": [
-    "Ran 16 tests in 3.689s",
+    "Ran 16 tests in 4.346s",
     "OK"
    ]
   },
   "test_live_backend": {
    "status": "ok",
    "summary": [
-    "Ran 13 tests in 1.789s",
+    "Ran 13 tests in 2.067s",
     "OK"
    ]
   },
   "test_llm1": {
    "status": "ok",
    "summary": [
-    "52 passed in 0.47s"
+    "52 passed in 0.62s"
    ]
   },
   "test_llm1_host": {
    "status": "ok",
    "summary": [
-    "32 passed, 1 skipped in 0.22s"
+    "32 passed, 1 skipped in 0.25s"
    ]
   },
   "test_lookup": {
    "status": "ok",
    "summary": [
-    "Ran 36 tests in 37.199s",
+    "Ran 36 tests in 40.952s",
     "OK"
    ]
   },
   "test_package": {
    "status": "ok",
    "summary": [
-    "Ran 25 tests in 35.768s",
+    "Ran 25 tests in 46.853s",
     "OK"
    ]
   },
   "test_package2": {
    "status": "ok",
    "summary": [
-    "Ran 19 tests in 2.426s",
+    "Ran 19 tests in 4.003s",
     "OK"
    ]
   }
