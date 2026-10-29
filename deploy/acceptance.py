@@ -23,6 +23,7 @@ import unittest
 from pathlib import Path
 
 from deploy.config import REPO, TZ, sha256_file
+from deploy.parity import CODE_FILES
 
 OUT = REPO / "eval" / "results" / "Deploy1_1a.json"
 PACKAGE1 = REPO / "eval" / "results" / "Package1_dev.json"
@@ -110,13 +111,38 @@ def live_allowed(flag: bool) -> tuple[bool, str]:
 
 def igpu_status(par: dict) -> tuple[bool | None, str]:
     """30(a) `live_igpu` from what the parity run itself recorded (`reranker_device`), never from the GPU holders at
-    merge time. True: the run's reranker ran on that Intel device; False: it loaded none; None: the file has no field."""
+    merge time. True: the run's reranker ran on an Intel GPU (the check of embed.py `_igpu`: a GPU device whose name says
+    Intel); False: it loaded none, or the device is not an Intel GPU; None: the file has no field."""
     if "reranker_device" not in par:
         return None, "unknown: the parity output has no reranker_device field (recorded by deploy.parity); rerun parity"
     dev = par["reranker_device"]
     if not dev or not dev.get("device_name"):
         return False, "the parity run loaded no reranker (--no-igpu, or every rerank pair was already stored)"
-    return True, f"the parity run's reranker ran on {dev['device_name']} ({dev.get('device_architecture')})"
+    name, arch = str(dev["device_name"]), str(dev.get("device_architecture") or "")
+    if "Intel" not in name or not arch.startswith("GPU"):
+        return False, f"recorded device {name!r} ({arch or 'no architecture'}) is not an Intel GPU"
+    return True, f"the parity run's reranker ran on {name} ({arch})"
+
+
+def code_status(par: dict) -> tuple[bool, str]:
+    """The parity file is valid only for the code it ran: its recorded sha256 of parity.py / search.py / tiers.py must
+    equal the current files."""
+    rec = par.get("code_sha256")
+    if not isinstance(rec, dict) or not rec:
+        return False, "the parity output records no code_sha256 (rerun parity with the current deploy.parity)"
+    now = {f: sha256_file(REPO / "deploy" / f) for f in CODE_FILES}
+    bad = sorted(f for f in now if rec.get(f) != now[f])
+    if bad:
+        return False, f"code changed since the parity run: {', '.join(bad)} differ from the recorded sha256"
+    return True, "the recorded code hashes equal the current files"
+
+
+def parity_status(par: dict) -> str:
+    """30(a) says "run on this machine with the iGPU" on the current code: `met` needs 547 compared, 0 differences, an
+    Intel GPU recorded by the run, and recorded code hashes equal to the current files (claude_2 ruling 2026-10-29)."""
+    if par["n_differences"]:
+        return "not met"
+    return "met" if par["compared"] == 547 and igpu_status(par)[0] is True and code_status(par)[0] else "pending"
 
 
 def main() -> int:
@@ -139,7 +165,8 @@ def main() -> int:
     # 30(a)
     live, why = live_allowed(a.live_igpu)  # only decides whether a fresh in-script parity run may load the iGPU
     if a.parity:
-        par = json.loads(a.parity.read_text())
+        po = a.parity
+        par = json.loads(po.read_text())
     else:
         po = frag / "parity.json"
         st = Path(tempfile.mkdtemp(dir="/data/tmp/claude-1000"))
@@ -151,6 +178,7 @@ def main() -> int:
             raise SystemExit(f"parity run failed ({pr.returncode}):\n{pr.stderr[-3000:]}")
         par = json.loads(po.read_text())
     live_igpu, live_why = igpu_status(par)
+    code_ok, code_why = code_status(par)
     after = baseline()
     rp = subprocess.run(["python3", "package.py", "--replay-dev"], cwd=REPO, capture_output=True, text=True)
     after["replay_dev_exit"] = rp.returncode
@@ -168,16 +196,15 @@ def main() -> int:
     a30["result"] = {k: par[k] for k in ("n", "compared", "n_differences", "by_set", "dense_live_encoded", "seconds")} | {
         "needs_igpu": len(par["needs_igpu"]), "differences": par["differences"], "live_igpu": live_igpu, "live_reason": live_why,
         "reranker_device": par.get("reranker_device"),
-        "source": (f"reused deploy.parity output {a.parity.name}: the in-script run was refused by the 2.5 GB memory gate "
-                   "while another session's job held RAM; the standalone run used the code hashed below") if a.parity
-                  else "run by this script",
-        "code_sha256": {f: sha256_file(REPO / "deploy" / f) for f in ("search.py", "tiers.py", "parity.py")}}
-    # 30(a) says "run on this machine with the iGPU": met needs the recorded device too (claude_2 ruling 2026-10-29)
-    a30["status"] = "not met" if par["n_differences"] else (
-        "met" if par["compared"] == 547 and live_igpu is True else "pending")
+        "source": (f"reused deploy.parity output {a.parity.name} (the in-script run was refused by the 2.5 GB memory gate "
+                   "while another session's job held RAM)") if a.parity else "run by this script",
+        "parity_file_sha256": sha256_file(po), "parity_run": {k: par.get(k) for k in ("run_started", "run_finished")},
+        "code_sha256_recorded": par.get("code_sha256"), "code_sha256_current": {f: sha256_file(REPO / "deploy" / f) for f in CODE_FILES},
+        "code_matches": code_ok, "code_reason": code_why}
+    a30["status"] = parity_status(par)
     if a30["status"] == "pending":
         a30["pending_reason"] = (f"{len(par['needs_igpu'])} questions need live iGPU rerank scoring; "
-                                 f"live_igpu {live_igpu} ({live_why}; fresh run: {why})")
+                                 f"live_igpu {live_igpu} ({live_why}; fresh run: {why}); code: {code_why}")
     for k in ("30b", "30f", "30g", "30j", "33e"):
         if k in fragments:
             items[k]["result"] = fragments[k]

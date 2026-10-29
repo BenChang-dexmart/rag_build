@@ -24,7 +24,14 @@
   }
  },
  "dense_live_encoded": 547,
- "seconds": 516.5,
+ "seconds": 507.9,
+ "code_sha256": {
+  "parity.py": "36522dbdd2dc19417cae593f633d4aa4c7fa9692127e70d7b85f9ea27e553542",
+  "search.py": "082a866011e67d49dd0f517b08f3e5b0130cd43aee67639154b36da378268f01",
+  "tiers.py": "c0b821de9f26216c9491196dce243c8155fe489c1a1e1aaff1c31e5789f19225"
+ },
+ "run_started": "2026-10-29T20:16:23+08:00",
+ "run_finished": "2026-10-29T20:24:51+08:00",
  "reranker_device": {
   "device_name": "Intel(R) UHD Graphics (iGPU)",
   "device_architecture": "GPU: vendor=0x8086 arch=v12.3.0"

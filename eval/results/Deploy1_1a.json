@@ -3,8 +3,8 @@
  "phase": "1a",
  "spec": "docs/MILESTONES.md Deploy-1 rev 4 (2026-10-29)",
  "run": {
-  "date": "2026-10-29T20:05:07+08:00",
-  "seconds": 82,
+  "date": "2026-10-29T20:26:15+08:00",
+  "seconds": 77,
   "python": "3.14.4"
  },
  "baseline_before": {
@@ -28,8 +28,8 @@
   "replay_dev_byte_identical": true
  },
  "tests": {
-  "n": 83,
-  "pass": 79,
+  "n": 87,
+  "pass": 83,
   "fail": 0,
   "skip": 4
  },
@@ -39,6 +39,16 @@
    "tests": [
     {
      "test": "test_parity_device.ParityDeviceTest.test_30a_merge_uses_the_recorded_device_not_a_gpu_holder_check",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_parity_device.ParityDeviceTest.test_30a_met_needs_recorded_code_hashes_equal_to_the_current_files",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_parity_device.ParityDeviceTest.test_30a_only_an_intel_gpu_counts_as_the_iGPU",
      "outcome": "pass",
      "detail": null
     },
@@ -79,7 +89,7 @@
      }
     },
     "dense_live_encoded": 547,
-    "seconds": 516.5,
+    "seconds": 507.9,
     "needs_igpu": 0,
     "differences": [],
     "live_igpu": true,
@@ -88,12 +98,24 @@
      "device_name": "Intel(R) UHD Graphics (iGPU)",
      "device_architecture": "GPU: vendor=0x8086 arch=v12.3.0"
     },
-    "source": "reused deploy.parity output Deploy1_1a_parity.json: the in-script run was refused by the 2.5 GB memory gate while another session's job held RAM; the standalone run used the code hashed below",
-    "code_sha256": {
+    "source": "reused deploy.parity output Deploy1_1a_parity.json (the in-script run was refused by the 2.5 GB memory gate while another session's job held RAM)",
+    "parity_file_sha256": "c68eb9cb6ca3bd384b7547849deb9a15370f7d66364bf7c5786351e7a54dfb38",
+    "parity_run": {
+     "run_started": "2026-10-29T20:16:23+08:00",
+     "run_finished": "2026-10-29T20:24:51+08:00"
+    },
+    "code_sha256_recorded": {
+     "parity.py": "36522dbdd2dc19417cae593f633d4aa4c7fa9692127e70d7b85f9ea27e553542",
      "search.py": "082a866011e67d49dd0f517b08f3e5b0130cd43aee67639154b36da378268f01",
-     "tiers.py": "c0b821de9f26216c9491196dce243c8155fe489c1a1e1aaff1c31e5789f19225",
-     "parity.py": "a6fc0c72207a6085a1e82f4fdd6c87704c2fd015c2c2172f731879e13db6d729"
-    }
+     "tiers.py": "c0b821de9f26216c9491196dce243c8155fe489c1a1e1aaff1c31e5789f19225"
+    },
+    "code_sha256_current": {
+     "parity.py": "36522dbdd2dc19417cae593f633d4aa4c7fa9692127e70d7b85f9ea27e553542",
+     "search.py": "082a866011e67d49dd0f517b08f3e5b0130cd43aee67639154b36da378268f01",
+     "tiers.py": "c0b821de9f26216c9491196dce243c8155fe489c1a1e1aaff1c31e5789f19225"
+    },
+    "code_matches": true,
+    "code_reason": "the recorded code hashes equal the current files"
    }
   },
   "30b": {
@@ -107,7 +129,7 @@
    ],
    "status": "met",
    "result": {
-    "cold_start_s": 7.3,
+    "cold_start_s": 5.8,
     "en": 15,
     "evidence_items": 180,
     "feedback": 30,
@@ -755,9 +777,9 @@
     },
     "35_rollback": {
      "note": "worker restarted in-process with the encoder already cached; a cold worker start adds the measured cold start",
-     "release_from": "649ae46ba8c9",
-     "release_to": "a2ae31d7ea94",
-     "seconds": 1.6,
+     "release_from": "eb87c6769859",
+     "release_to": "31d5b78c9ffd",
+     "seconds": 1.4,
      "smoke_ok": 10
     }
    }

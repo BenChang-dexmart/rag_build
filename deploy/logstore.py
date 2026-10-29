@@ -148,6 +148,22 @@ def segments(logs: Path) -> list[Segment]:
     return sorted(found.values(), key=lambda x: (x.date, x.s if x.s is not None else 10 ** 6, rank[x.state]))
 
 
+def superseded_files(logs: Path) -> list[tuple[Path, Path]]:
+    """(lower-r file, the highest-r file of the same segment and state) for every redacted copy that a newer copy has
+    replaced but that is still on disk (a redaction paused before its anchor leaves one: item 16 step 5 deletes the old
+    file only after the new one is anchored)."""
+    groups: dict[tuple, list[tuple[int, Path]]] = {}
+    for p in logs.glob("req-*.jsonl"):
+        n = parse_name(p.name)
+        if n is not None:
+            groups.setdefault((n["date"], n["s"], n["state"]), []).append((n["r"], p))
+    out = []
+    for g in groups.values():
+        g.sort()
+        out += [(p, g[-1][1]) for _, p in g[:-1]]
+    return out
+
+
 class LogStore:
     """Single writer. `clock` returns an aware UTC datetime; `hooks` = {"crash_after": step} for 33(d2) tests."""
 
@@ -465,6 +481,9 @@ def verify(cfg: Config) -> dict:
             continue
         files[seg] = {"path": sg.path, "recs": recs, "state": sg.state}
         all_recs += [(seg, x) for x in recs]
+    for old, new in superseded_files(cfg.logs):  # item 16 step 5: an old file survives only until the new one is anchored
+        errors.append({"file": old.name, "error": f"superseded by {new.name} but still present (lower r); "
+                                                   "the redaction is unfinished, redact() finishes it on retry"})
     ctx = RedactionCtx(anchors, all_recs)
     last_anch: dict[str, dict] = {}
     for a in anchors:
@@ -534,6 +553,31 @@ def verify(cfg: Config) -> dict:
             "redacted_records": redacted, "unanchored_tail": tail, "awaiting_anchor": awaiting,
             "unclosed": sorted(seg for seg, f in files.items() if f["state"] == "unclosed"), "unclosed_damage": damage,
             "n_anchors": len(anchors)}
+
+
+def finish_superseded(cfg: Config, anchors: list[dict]) -> list[str]:
+    """Finish a redaction that paused after writing its new file: a lower-r file of a segment is deleted only after the
+    newest file of that segment is anchored (an anchor of that exact file and hash) and verifies by the one record
+    rule. Otherwise abort and leave everything in place (fail closed). Returns the deleted names."""
+    pairs = superseded_files(cfg.logs)
+    if not pairs:
+        return []
+    ctx = RedactionCtx(anchors, _all_records(cfg))
+    deleted = []
+    for new in {n for _, n in pairs}:
+        recs = read_records(new)[0]
+        sha = sha256_file(new)
+        anchored = any(a.get("file") == new.name and a.get("redaction_id")
+                       and sha in (a.get("file_sha256"), a.get("unclosed_file_sha256")) for a in anchors)
+        if not anchored or not recs or not chain_ok(recs, ctx=ctx):
+            raise RedactionAborted(f"redaction aborted: {new.name} replaced an older copy that is still on disk, and it is "
+                                   "not yet anchored or does not verify; the older copy is kept")
+    for old, _ in pairs:
+        old.unlink()
+        deleted.append(old.name)
+    if deleted:
+        fsync_dir(cfg.logs)
+    return deleted
 
 
 def _all_records(cfg: Config) -> list[tuple[str, dict]]:
@@ -625,6 +669,7 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
             store.close_day(out_of_cycle=True)
         wait_anchor()
         anchors = read_anchors(cfg.anchor / "anchors.jsonl")
+        finish_superseded(cfg, anchors)  # a redaction that paused earlier: delete its older copy once the newer is anchored
         rid = "red-" + uuid.uuid4().hex
         plan = []
         for sg in segments(cfg.logs):

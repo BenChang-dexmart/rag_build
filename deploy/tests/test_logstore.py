@@ -341,6 +341,71 @@ class LogTest(unittest.TestCase):
         self.assertEqual(list(self.cfg.logs.glob("*.r1.*")), [])
         self.assertTrue(logstore.verify(self.cfg)["ok"])
 
+    def _logs_text(self) -> bytes:
+        return b"".join(f.read_bytes() for f in sorted(self.cfg.logs.iterdir()) if f.is_file())
+
+    def _assert_alice_text_gone(self):
+        text = self._logs_text()
+        for i in range(5):
+            self.assertNotIn(f"synthetic question {i} by alice".encode(), text)
+        self.assertNotIn(b"Name alice", text)
+        self.assertNotIn(b"alice correction", text)
+
+    def test_16_paused_redaction_then_retried_leaves_no_redacted_text(self):
+        """Item 16 step 5: a redaction paused before its anchor leaves the older copy; a retry finishes it (deletes it
+        only after the newer copy is anchored and verifies) and verify reports it meanwhile."""
+        st = self._closed_two_users()
+        calls = []
+
+        def pausing():  # the first call (before the plan) anchors; the one at step 5 does not: the anchor timer is late
+            calls.append(1)
+            if len(calls) == 1:
+                H.anchor_now(self.cfg)
+        with self.assertRaises(logstore.RedactionAborted) as cm:
+            logstore.redact(st, {f"r{i}" for i in range(5)}, ["question", "question_nfkc", "user.display_name",
+                            "correction_text"], "t", "a", "o", pausing)
+        self.assertIn("paused", str(cm.exception))
+        names = sorted(p.name for p in self.cfg.logs.glob("req-2026-10-29.*closed.jsonl"))
+        self.assertEqual(names, ["req-2026-10-29.closed.jsonl", "req-2026-10-29.r1.closed.jsonl"])
+        v = logstore.verify(self.cfg)
+        self.assertFalse(v["ok"])
+        self.assertTrue(any("still present" in e.get("error", "") for e in v["errors"]), v["errors"])
+        # a retry before the newer file is anchored: fail closed, nothing deleted
+        with self.assertRaises(logstore.RedactionAborted) as cm:
+            logstore.redact(st, {"r1"}, ["question"], "t", "a", "o", lambda: None)
+        self.assertIn("not yet anchored", str(cm.exception))
+        self.assertEqual(sorted(p.name for p in self.cfg.logs.glob("req-2026-10-29.*closed.jsonl")), names)
+        H.anchor_now(self.cfg)  # the anchor ran late; now retry (any redaction, here the same person again)
+        res = self._redact(st, {f"r{i}" for i in range(5)}, ["question", "question_nfkc", "user.display_name", "correction_text"])
+        self.assertTrue(res["files"], res)
+        self._assert_alice_text_gone()
+        v = logstore.verify(self.cfg)
+        self.assertTrue(v["ok"], v["errors"])
+        self.assertEqual(len(list(self.cfg.logs.glob("req-2026-10-29.*closed.jsonl"))), 1)
+
+    def test_16_production_path_anchor_timeout_then_retried(self):
+        """deploy.redact.anchor_waiter (the wait_anchor of the CLI) times out at step 5, then the CLI is run again."""
+        from deploy import redact
+        st = self._closed_two_users()
+        with self.assertRaises(logstore.RedactionAborted) as cm:
+            redact.redact_person(self.cfg, st, "alice", "erasure (test)", "admin1", "operator",
+                                 redact.anchor_waiter(self.cfg, timeout_s=0, poll_s=0))
+        self.assertIn("did not run", str(cm.exception))
+        self.assertEqual(len(list(self.cfg.logs.glob("req-2026-10-29.*closed.jsonl"))), 2, "older copy kept after the timeout")
+        self.assertFalse(logstore.verify(self.cfg)["ok"])
+        H.anchor_now(self.cfg)
+        inner = redact.anchor_waiter(self.cfg, timeout_s=0, poll_s=0)
+
+        def timer_then_wait():  # the dexrag-anchor timer runs, then the CLI's own waiter sees everything anchored
+            H.anchor_now(self.cfg)
+            inner()
+        res = redact.redact_person(self.cfg, st, "alice", "erasure (test)", "admin1", "operator", timer_then_wait)
+        self.assertTrue(res["files"], res)
+        self._assert_alice_text_gone()
+        v = logstore.verify(self.cfg)
+        self.assertTrue(v["ok"], v["errors"])
+        self.assertEqual(len(list(self.cfg.logs.glob("req-2026-10-29.*closed.jsonl"))), 1)
+
     def test_33d3_redacted_record_other_fields_bound_by_its_redaction_record(self):
         st = self._closed_two_users()
         logstore.redact(st, {"r0"}, ["question", "question_nfkc"], "t", "a", "o", lambda: H.anchor_now(self.cfg))

@@ -137,6 +137,25 @@ def redact_person(cfg: Config, store: logstore.LogStore, username: str, reason: 
     return logstore.redact(store, ids, FIELDS, reason, actor, approver, wait_anchor, other_stores=other_stores_for(cfg, username))
 
 
+def anchor_waiter(cfg: Config, timeout_s: float = 1500, poll_s: float = 15, clock=None, sleep=None):
+    """wait_anchor() for logstore.redact: returns once every handoff file is anchored (the dexrag-anchor timer runs every
+    10 minutes); raises RedactionAborted after timeout_s. The check runs once before the timeout is looked at."""
+    import time
+    clock, sleep = clock or time.time, sleep or time.sleep
+
+    def wait_anchor():
+        t0 = clock()
+        while True:
+            done = {a.get("handoff") for a in logstore.read_anchors(cfg.anchor / "anchors.jsonl")}
+            if all(p.name in done for p in cfg.handoff.glob("*.json")):
+                return
+            if clock() - t0 >= timeout_s:
+                raise logstore.RedactionAborted("the anchor did not run within 25 minutes; the older file is kept and "
+                                                "the redaction is finished by running it again")
+            sleep(poll_s)
+    return wait_anchor
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -149,17 +168,8 @@ def main() -> int:
     print("The web process is the single log writer: run this only while dexmart-rag-web is stopped.", file=sys.stderr)
     cfg = Config.from_env()
 
-    def wait_anchor(timeout_s: int = 1500):  # the anchor timer runs every 10 minutes as dexrag-anchor
-        import time
-        t0 = time.time()
-        while time.time() - t0 < timeout_s:
-            done = {a.get("handoff") for a in logstore.read_anchors(cfg.anchor / "anchors.jsonl")}
-            if all(p.name in done for p in cfg.handoff.glob("*.json")):
-                return
-            time.sleep(15)
-        raise logstore.RedactionAborted("the anchor did not run within 25 minutes; nothing deleted")
     st = logstore.LogStore(cfg)
-    res = redact_person(cfg, st, a.username, a.reason, a.actor, a.approved_by, wait_anchor)
+    res = redact_person(cfg, st, a.username, a.reason, a.actor, a.approved_by, anchor_waiter(cfg))
     print(json.dumps({k: v for k, v in res.items() if k != "stores"} | {"stores": [s["store"] for s in res.get("stores", [])]}))
     return 0
 

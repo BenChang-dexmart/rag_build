@@ -5,16 +5,23 @@
 Compares the whole result (hits: ids, order, scores, pages, every other field; trace; gate). Prints ids and counts only.
 --no-igpu: embed.reranker is replaced by a function that raises, so no iGPU model is ever loaded; a question whose
 rerank pairs are not all stored is reported as `needs_igpu` (pending), never silently scored.
+The output also records code_sha256 (parity.py, search.py, tiers.py, hashed before the run) and the run time; the merge
+(deploy.acceptance) refuses `met` when they differ from the current files.
 The output records `reranker_device` ({device_name, device_architecture} of the model this run loaded, null when none was).
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import sys
 import time
 from pathlib import Path
+
+from deploy.config import REPO, TZ, sha256_file
+
+CODE_FILES = ("parity.py", "search.py", "tiers.py")  # the code a parity result is only valid for (30(a))
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
@@ -38,6 +45,8 @@ def record_reranker_device(embed_mod, sink: list) -> None:
 
 
 def run(state: Path, no_igpu: bool, ids: set[str] | None = None) -> dict:
+    code = {f: sha256_file(REPO / "deploy" / f) for f in CODE_FILES}  # hashed before anything runs
+    started = dt.datetime.now(TZ).isoformat(timespec="seconds")
     import embed
     import llm1
     import retrieve as r
@@ -82,6 +91,8 @@ def run(state: Path, no_igpu: bool, ids: set[str] | None = None) -> dict:
                                            "same_scores": [h["score"] for h in ref["hits"]] == [h["score"] for h in got["hits"]]})
                 b["differences"] += 1
     out["seconds"] = round(time.time() - t0, 1)
+    out["code_sha256"] = code
+    out["run_started"], out["run_finished"] = started, dt.datetime.now(TZ).isoformat(timespec="seconds")
     # the device the reranker really ran on in this run (30(a) "with the iGPU"); None when no reranker was loaded
     out["reranker_device"] = devices[0] if devices else None
     out["n_differences"] = len(out["differences"])
