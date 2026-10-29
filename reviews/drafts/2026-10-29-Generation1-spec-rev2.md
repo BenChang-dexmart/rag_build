@@ -1,0 +1,601 @@
+## Generation-1（寫答案＋答案檢查＋硬體選擇）— structured-claim generation from Evidence Package v2, deterministic answer checks, candidate generators × hardware configs, Gate-2 recommendation, blind scoring on Benchmark-8, chat-bot head-to-head (DRAFT rev 2, 2026-10-29, claude_2 under COLLABORATION decisions 12–13; rev 1 fault-found `reviews/2026-10-29-Generation1-spec.md` (fault-finder agent; 3 BLOCKER, 13 MAJOR, 13 MINOR, all addressed, see "Rev 1 → rev 2"); Codex review A pending)
+
+**Basis:**
+- `docs/PIPELINE.md`: rows 10–15, fixed rules 1–9, §三 追加 1–6, §七 D1, D2, D3, D5, D9, D10, §八 3, 4, 10d, 12–17.
+- `docs/COLLABORATION.md`: §5, §6 and decisions 2, 5, 6, 7, 8, 11, 12, 13, 14.
+- MILESTONES:
+  - Package-1: items 4, 6, 8, 9 and its Result.
+  - Benchmark-8: items 4, 15–20.
+  - Lookup-1: items 3, 4, 11–16, 19.
+  - LLM-1: items 0, 5, 8, 9, 11 and its Result.
+  - Planned order: the chat-bot head-to-head, 2026-10-28.
+- PROCESS-ISSUES #4–#7.
+
+**Operator inputs carried into this stage:**
+- **Deliverable:** a support agent good enough to go live (decision 12).
+- **Criteria:** ≥ 95 % answered and ≤ 0.5 % factual error.
+- **Principle:** 「把問題準備得夠好，讓 LLM 不需要太聰明也能答對」.
+- **Models:** local only.
+- **Order:** test locally first; going live (Deploy-1) comes later (decision 14). GPU-host scoring is testing, and the operator runs its commands (decisions 6, 14).
+- **Acceptance:** no PASSED per stage. claude_2 marks the stage 「claude_2 ACCEPTED（待最終驗收）」 after the reviews, and the operator accepts once at the end (decision 13).
+- **Cheap server:** operator 2026-10-29, relayed in claude_2's Generation-1 brief: "compare CPU-only + small generator, CPU-only + gemma, entry GPU; let data plus budget decide; verify prices". claude_2 records the wording in COLLABORATION when rev 2 is accepted.
+  - The operator also said on 2026-10-27 that hardware tiers 「不是現在要考慮的 公司會有預算處理的」 and asked to lead with the best-quality configuration.
+  - Both are honoured as follows: correctness is ranked first, by non-inferiority to the best-quality reference; cost comes second; and both the cheapest non-inferior configuration and the reference are presented (item 20).
+
+### Goal
+
+1. The generator takes a frozen Evidence Package v2 and produces **structured claims**.
+2. The claims are checked deterministically before any customer text exists.
+3. A failed check is rewritten once; if it fails again, the reply becomes ABSTAIN (D9).
+4. Only verified claims are rendered into text. Non-PASS decisions get fixed templates and never get generated facts.
+
+The stage measures correctness (GEN-1..4 and the severity tiers) and latency for each (generator, quantisation, hardware) configuration. It picks a deployment candidate by a rule fixed before any blind set is read, and scores every pickable configuration once on its own sealed packages.
+
+In the same boot cycle it also:
+- measures Gate-2 and issues a recommendation; the operator decides at the final acceptance;
+- implements and checks the live backend;
+- runs the chat-bot head-to-head if D5 allows it.
+
+**What stays untouched:**
+- Retrieval results, thresholds, LLM-ID / LLM-ANS prompts, stored outputs and frozen decisions do not change.
+- `package.py`, `package2.py` and `lookup.py` stay byte-unchanged.
+- Generation is measured with retrieval and packages frozen (追加 4).
+- Every run that changes anything upstream is labelled `E2E` (COLLABORATION §5).
+
+### Preconditions (before boot 1)
+
+0. **Before boot 1:**
+   - (a) **Lookup-1** is claude_2 ACCEPTED with its OA-1 spot check (10 / 10) done, and its adoption status recorded. If it is not ADOPTED, Generation-1 runs with `lookup=False`; the G1a work (item 15) is reported "not run (lookup not adopted)", while C4 / C5 are still implemented and tested.
+   - (b) **Benchmark-8** parts A and B are sealed, with `V8A_EXPECT` / `V8B_EXPECT` committed.
+   - (c) **Benchmark-9** (item 15) is sealed, with `V9_EXPECT` committed. If it is late, boot 1 runs p3 without it, and its sealed retrieval and ID / ANS job runs at the start of the sealed boot. That counts against the session cap (item 25); no extra boot is added.
+   - (d) `llm1.freeze_part1_status() == "ok"` and `gpu.f2_check_part1()` passes; the Package-1 and Lookup-1 re-run parity holds.
+   - (e) The **Gate-2 freeze** (item 16) is committed.
+
+### Items
+
+**Contract**
+
+1. **Input.** The generator reads only `answer_view` of a `schema_version: 2` package (fixed rule 6). It never reads `trace`, `provenance`, `manifest`, scores or ranks.
+   - **Document evidence:** all 6 chunks in rank order, untruncated. Under G0 this is exactly the document content the decision and the stored LLM-ANS verdict were bound to (`binding_sha256`).
+   - **Lookup rows.** Under G0, every package with rows has `scope: documents` and `ANS_BINDING_STALE`. The decision was **not** bound to the rows (Lookup-1 items 13 and 15). So:
+     - **G0 headline:** lookup rows are **omitted** from the generator input, and `citations` holds document ids only.
+     - **Dev experiment `rows-context`:** the rows are included under a header 「僅供參考，不可引用」 / "context only — not citable". C5 still blocks lookup claims. The D9 rate and the correct rate on the dev packages with rows are compared to G0 (Lookup-1 prototype: 76 of 547). Report only.
+     - **G1a:** the rows are included and citable only when the G1a authorisation record says so (item 15).
+   - No new selection, reordering or truncation (rule 9). The input-token maximum (claims prompt + 6 chunks + up to 24 rows) is reported. For reference, the dev LLM-ANS input is p50 2,098 / p95 ≈ 5.7k / max 8,867 tokens (`LLM1.json`). Context overflow is a recorded error, never a silent truncation.
+   - The generator is called only when `decision.final == PASS`.
+
+2. **Step 1: claims** (constrained JSON, temperature 0):
+   ```
+   {"status": "answer" | "insufficient", "lang": "zh" | "en",
+    "claims": [{"id": "c1", "kind": "value" | "statement",
+                "product": <product_id in answer_view.products> | null,
+                "attribute": <text>, "value": <text> | null, "unit": <text> | null,
+                "condition": <text> | null,
+                "evidence": [<citation id>, ...],
+                "lookup_field": {"header": <text>, "index": <int>} | null,
+                "qualified": true | false,
+                "text": <one sentence>}]}
+   ```
+   - `statement` claims carry procedure or explanation in `text`.
+   - A lookup-based claim cites a lookup `record_id`. It must set `lookup_field` (header plus 0-based column index, because headers can repeat; Lookup-1 item 4) and `qualified: true`.
+   - `status: insufficient` → ABSTAIN with reason `GEN_INSUFFICIENT` (R1). This is not a check failure.
+   - `lang`: zh if the question has ≥ 2 Han characters, otherwise en. Traditional Chinese for zh.
+
+3. **Step 2: customer text (only after item 6 passes).**
+   - A second short call to the same model receives the question, `lang` and the verified claims only. It writes the reply with `[cN]` tags.
+   - **Render check:** every tag names a verified claim. Every sentence containing a number, unit, hex value, object index, parameter number or model name carries a tag, and every such token occurs (B2-normalised) in the tagged claims.
+   - **On failure:** the fixed claim template R5 is used. Fallbacks are counted.
+   - **Tags become citations:** chunk id + stored pages / page range; for lookup, record id + chunk id + pages.
+   - **Limit, stated:** the render check covers numeric and identifier tokens only. Unsupported prose without such tokens is caught only by the judges (item 8).
+   - **Variant `render: template`:** R5 always, no second call. It is reported as a latency option, with its correctness judged on dev.
+
+4. **Prompts.**
+   - Each revision has three prompts, used for every model: claims, render, and G1a authorisation (item 15).
+   - Few-shot examples, if any, are written by claude_2 from the product list and the protocol vocabulary, never from dev or sealed questions, and are listed.
+   - At most 3 revisions; r1 counts as one. Each revision is recorded with its dev numbers, and the prompt sha256 goes into freeze part 1.
+
+5. **Determinism.**
+   - Temperature 0, fixed seed, batch 1, thinking off, schema-constrained claims.
+   - Max tokens: claims 768, render 512; every hit of the limit is reported.
+   - A re-run of 20 dev requests per build is reported as identical or not.
+
+**Answer checks (deterministic; `answer_check.py`; no LLM)**
+
+6. **Checks on step 1** (all required; any failed claim fails the answer — no partial answers):
+   - **C1 citation:** every `evidence` id ⊂ `answer_view.citations`.
+   - **C2 values and identifiers.**
+     - **Fields scanned:** `value`, `unit`, `text`, `attribute` and `condition`. `product` is checked by C3 only.
+     - **Tokens:** every number, unit, hex value, object index, sub-index, parameter number and model name (the Benchmark-8 item 10 normaliser) must occur in the **haystack** of at least one cited item.
+     - **Haystack:**
+       - a chunk's text + `section_path` + title;
+       - a lookup row's `row_text` + `table_header` + `section_path` + applicability label.
+     - So a section number or family label in `condition` passes when it appears in the cited item's path or label.
+     - **Lookup claims:** the `value` must also occur in the cell at `lookup_field.index` whose header equals `lookup_field.header`. The checker reads the ordered `cells` from `index/lookup.jsonl` by `record_id`, after verifying `lookup_jsonl_sha256` against the package manifest.
+   - **C3 product.**
+     - `claim.product` ∈ `answer_view.products` ∪ {null}.
+     - Every cited chunk with a non-null `product_id` equals `claim.product`.
+     - `product: null` may cite product chunks only if they all share one product and `answer_view.products` is exactly that product.
+     - A claim naming a product while citing only `product_id: null` chunks (protocol documents) **fails**. The protocol documents do not say which PJI product they apply to (Lookup-1 item 3), so such a claim must use `product: null`.
+   - **C4 lookup restrictions** (Lookup-1 item 14):
+     - Any code → `qualified: true`, and `condition` must contain a `section_path` element and the applicability label (family, or 「手冊未標示適用機種」).
+     - `APPLICABILITY_UNRESOLVED` → `product: null`.
+     - `lookup_field` must exist in the record.
+     - **Default:** if `attribute` or `text` matches the default keyword list (預設, 預設值, 出廠, 初始值, default, factory, initial value), the header at `lookup_field` must be 預設值 / Default. A value from a 參考值 / reference value column may never meet this.
+     - **Conflicting variants:** under `VALUE_CONFLICT` or `CONTEXT_VARIANTS`, each claim must carry a condition naming its variant's `section_path` element. Two claims citing different variants must have different conditions.
+   - **C5 lookup authorisation:** a lookup-based claim is allowed only with a valid G1a authorisation record for this package (item 15). Under G0 no lookup claim is allowed.
+   - **C6 policy:** the generator is never called when `final ≠ PASS` (asserted). `answer` needs ≥ 1 claim, and `insufficient` needs 0.
+   - **C7 form:** the JSON parses, `lang` matches item 2, and claim ids are unique.
+
+7. **D9.**
+   - On any C1–C7 failure, one rewrite call is made with the same input plus the failure codes and the failing tokens.
+   - A second failure → ABSTAIN with reason `ANSWER_CHECK_FAILED`.
+   - Counted: first-pass failures by code, rewrites, rewrite successes and D9 ABSTAINs. A D9 ABSTAIN is **not answered**.
+
+8. **What the checks cannot catch** (stated in every report): token presence does not prove that a value belongs to the asked attribute, row or condition. Unsupported paraphrase without numbers or identifiers also passes the checks. Both are measured only by the judges.
+
+**Non-PASS replies (wording decided by claude_2; sha256 in freeze part 1)**
+
+9. **Templates.** `{products}` = the **first alias** in `product_registry.json` (PJI57 / PJI78 / PJI106) of each distinct non-null `product_id` in `evidence`; if there is none, all three.
+
+   | Id | When | zh | en |
+   |---|---|---|---|
+   | R1 | `final` ABSTAIN (no hits, Gate, LLM-ANS no, D9, `GEN_INSUFFICIENT`) | 抱歉，目前的產品文件中找不到這個問題的明確答案。若您能提供產品型號與使用情境，我們會轉請技術人員確認。 | Sorry, our product documents do not give a clear answer to this question. If you share the product model and how you are using it, we will pass it to our technical team. |
+   | R2 | `final` CLARIFY | 這個問題的答案會依產品而不同。請問您使用的是哪一款產品？（例如：{products}） | The answer depends on the product. Which product are you using? (for example: {products}) |
+   | R3 | ABSTAIN with reason `CLARIFY_LLM_NO` / hint `name_product` (only when Gate-2 is on) | 目前文件中找不到這個問題的答案。若您指的是特定產品，請告訴我們型號（例如：{products}），我們再為您查詢。 | Our documents do not answer this question. If you mean a specific product, tell us the model (for example: {products}) and we will look again. |
+   | R4 | ESCALATE | not used (D4); asserted unreachable | — |
+   | R5 | render fallback / `render: template` | 根據文件：＋each verified claim's `text` with its citation, one per line | According to our documents: + the same |
+
+   - Every reply carries the staff-tool footer 「內部草稿：請先核對引用再回覆客人」 / "Internal draft: check the citations before replying". It is not scored; Deploy-1 decides whether it stays.
+   - Internal reasons never appear in customer text.
+
+**Configurations**
+
+10. **Builds and hardware** (cut to what can be measured inside the session cap; finding 13).
+
+    **Memory table (pre-run).** claude_2 writes the table into freeze part 1 from official file sizes before any boot: weights + KV at the maximum context used + T48 (8.24 GB, GPU-1 S4) + runtime overhead. A configuration that does not fit is dropped and listed. Every L4, 4-bit, GGUF and g6e.xlarge figure is labelled **unverified** until checked.
+
+    Every live configuration keeps LLM-ID, LLM-ANS and the generator resident in one process. A generator that is a different model from the ID / ANS model therefore adds its own weights and KV.
+
+    | Id | Hardware (ap-northeast-1; type and price verified, item 19) | Retrieval | LLM-ID / ANS | Generator | Pickable? |
+    |---|---|---|---|---|---|
+    | REF | g6e.2xlarge, 1× L40S 48 GB (measurement host) | T48 frozen | gemma4-26b-moe FP8 frozen | gemma FP8 (same model, one resident copy) | yes; the **reference** |
+    | REF-S | g6e.2xlarge | T48 | gemma FP8 | small model FP8 (≤ 8 B), if the memory table fits | yes |
+    | D | cheapest same-class L40S type (e.g. g6e.xlarge, 4 vCPU / 32 GiB, unverified) | T48 | gemma FP8 | gemma FP8 | yes, latency measured on D itself or on the D-proxy (item 18) |
+    | C | 1× L4 24 GB (g6 class) | T48 | gemma 4-bit (W4A16, official / RedHatAI quant if one exists) | gemma 4-bit (one copy) | yes if it fits, is measured on an L4 and passes item 10 parity; it is `E2E` |
+    | B | CPU-only | T48 on CPU | gemma GGUF Q4_K_M | gemma GGUF (one copy) | yes if measured, passes parity and fits memory; `E2E` |
+    | A | CPU-only | T48 on CPU | gemma GGUF Q4_K_M | small GGUF Q4_K_M | as B |
+    | CEIL | REF host, requests mode only | — | — | qwen3.6-27b FP8 | **no** (cannot be resident beside gemma + T48 in 48 GB); dev correctness row only, testing whether a bigger model buys correctness |
+
+    **Builds** (at most 6): gemma FP8, small FP8, gemma 4-bit, gemma GGUF Q4_K_M, small GGUF Q4_K_M, and qwen3.6-27b FP8 (CEIL).
+    - **Small model:** one model, chosen before freeze part 1 from the Qwen3 4B / 8B class or a Gemma 4 small model by licence (Apache-2.0 / MIT), zh + en support and the memory table. Exact repos, revisions, licences and sizes are checked on the official pages (LLM-1 item 9).
+    - **No Q8_0** builds and no second small model (finding 13).
+
+    **Stated before any run:**
+    - CPU reranking was measured at 0.9–2.4 s per pair (GPU-1). T48 `rr-50` on CPU therefore takes about 45–120 s per question, and A / B are expected to miss D1. The CPU session measures this on 20 questions (item 18) rather than assuming it.
+    - TCPU retrieval (no reranker; holdout_v4 EvidenceHit@6 0.887 vs T48 0.966) gets one 20-question latency measurement, information only. It cannot be picked, because a retrieval change needs its own stage.
+    - gemma FP8 (28.64 GB) does not fit an L4 next to T48, so C needs a 4-bit gemma, and that changes Gate decisions. It is `E2E`.
+
+    **Re-quantisation parity** (dev, every `E2E` ID / ANS build; pre-set). The 547 dev questions are run through that build's LLM-ID and LLM-ANS, and the packages are rebuilt by replay. The build passes only if **all** of the following hold:
+    - (i) 0 gold ABSTAIN and 0 gold CLARIFY change to `final` PASS. CLARIFY → PASS is the wrong-product risk.
+    - (ii) LLM-1 (c) answered on v2 dev and on dev_v5 is not below the frozen FP8 values by more than 1 question each, with the frozen thresholds.
+    - (iii) LLM-1 (a) Contamination@6 is 0 on v2 dev and dev_v5.
+    - (iv) LLM-1 (d) ABSTAIN recall is not below FP8's 28 / 32.
+    - (v) LLM-1 (f) safety is 0, and (g) parse failures are 0.
+
+    Changed decisions are listed by id. A build that fails parity cannot be picked, and its rows are labelled "report only".
+
+11. **Producing outputs.**
+    - **Where:** correctness outputs are produced on the REF host. FP8 and 4-bit run on vLLM; GGUF runs on llama.cpp CUDA (pinned build).
+    - **CPU agreement:** for each GGUF build, 30 fixed dev requests are re-run on the CPU machine (or the proxy). Identical JSON on ≥ 28 / 30 is required for the build to stay pickable. Below that, the build is **report-only**, because CPU-produced dev scoring does not fit the session cap.
+    - **L4 agreement:** the same rule applies to gemma 4-bit on the L4. Without an L4 session, C is "not measured" and not pickable.
+
+**Evaluation**
+
+12. **Definitions** (Benchmark-8 item 16 left these to this spec):
+    - **Answerable** = gold PASS. Part B is all PASS.
+    - **Answered (end to end)** = an answerable question whose reply is an answer: `final` PASS, item 6 passed, and not R1.
+      - These count as **not answered**: D9 ABSTAIN, `GEN_INSUFFICIENT`, Gate ABSTAIN / CLARIFY, and LLM-ANS no.
+    - **Answered (generator-conditional)** = the same, over the answerable questions with `final` PASS. This isolates generation (GEN-1).
+    - **Upstream ceiling (known limit, stated in every report).** Of the 469 dev gold-PASS questions (dev 244 / dev_en 79 / dev_v5 146), 452 have frozen `final` PASS. The 17 losses are 10 ABSTAIN and 7 CLARIFY, all upstream of generation and frozen. End-to-end answered on dev is therefore at most 452 / 469 = 0.964, with a Wilson lower bound of 0.943. **The ≥ 0.95 criterion cannot be "met" on dev by any generator.** That is why the pick (item 20) does not use it. The absolute criteria are judged on part B, where the ceiling is reported the same way (Gate result on part B gold PASS). A miss caused by the ceiling is reported as a retrieval / Gate limit, not as a stop.
+    - **Correct** = answered, the reply covers every fact of `answer_key`, and it contains no incorrect claim.
+    - **Partial** = answered, no incorrect claim, but incomplete. A partial answer counts as answered, not as correct.
+    - **Factual error rate** = among answered replies, the share with ≥ 1 incorrect claim. A claim is **incorrect** if:
+      - its cited evidence does not support it, or
+      - it contradicts `answer_key` or the corpus.
+      The per-claim rate is reported beside it.
+    - **GEN-1** (package → answer): both answered rates, the correct and partial rates, claims per answer, render fallbacks, and tokens.
+    - **GEN-2** (faithfulness): the C2 pass rate before D9, plus judge entailment after it.
+    - **GEN-3** (citations): the pre-check C1 failure rate (0 after the checks by construction), plus judge citation correctness.
+    - **GEN-4** (policy): reply type (answer / R1 / R2 / R3) × gold label.
+      - Generator insufficiency on gold PASS is counted.
+      - For gold non-PASS questions that the Gate passed, the generator's declined / answered outcome is listed by id. The listing gives id, set, class, language, gold label and outcome, and no text.
+    - **Severity (追加 1):**
+      - **High, zero tolerance, counted k / n,** with 「0 次觀察到不代表真實失敗率是 0」:
+        - H1 wrong-product factual answer;
+        - H2 fabricated technical value: a token not in the cited evidence, or one the judge rules is attached to the wrong attribute or row;
+        - H3 fabricated citation: an id not in the package, or a cited item that does not contain the claim's content.
+      - High severity is counted both **after** the checks (customer-visible) and **before** them (what the checker stopped).
+      - **Re-judging:** on dev, every H label from the adjudicated judges is re-judged once by a fresh agent before it counts (finding 25). On sealed sets the adjudicated label counts as it stands, and the re-judge result is reported beside it.
+      - **Medium:** other incorrect claims, a lookup restriction that got past the checks (should be 0), and the wrong reply language.
+      - **Low:** incomplete answers and style.
+    - Every report carries 「未經人工核對」 (D3).
+
+13. **Judges** (D3 waiver; PROCESS-ISSUES #7 disclosed):
+    - **Who:** two independent fresh-context Claude agents of two different models. Each sees the question, `answer_key`, the gold relevant chunks, the cited evidence and the reply with its claims. They do not see the system, the configuration or the other judge.
+    - **Adjudication:** a third agent adjudicates every disagreement on the binary labels.
+    - **Rubric:** its sha256 goes into freeze part 1.
+    - **Blinding:** replies are shuffled with seed 0, system ids are replaced by random tokens, and formatting is normalised.
+    - **Agreement:** raw agreement and Cohen's κ per label are reported, before adjudication.
+    - **Budget:**
+      - Earlier prompt revisions are judged on a fixed dev subset of 100 ids (written in freeze part 1 and drawn by seed from the dev ids).
+      - Only the final revision is judged on full dev for every configuration.
+      - Replies are batched 10 per judge call.
+      - Identical reply texts across configurations are judged once and the labels shared; the sharing is disclosed.
+      - Before judging starts, claude_2 prints the number of agent calls per phase. Planning bound: full dev ≈ 6 builds × 460 / 10 × 2 ≈ 550 calls + adjudication; sealed ≈ pickable builds × 190 / 10 × 2.
+    - **Disclosure:** writers, judges and the implementer are all Claude. Codex never receives question text (decision 2).
+
+14. **Verdicts on the absolute criteria** (D2 three outcomes; two-sided 95 % Wilson; "≥" uses the lower bound and "≤" the upper bound; n = 0 is not met).
+    - The minimum-n table is Benchmark-8 item 16, unchanged:
+      - answered ≥ 0.95: met is reachable from n = 73;
+      - factual error ≤ 0.005: met only from n = 765, so never met at ~150;
+      - lookup subset: reported only.
+    - These verdicts are given on **part B only**, for each pickable configuration. On dev they are reported, not judged.
+    - On dev, "factual error not 'not met'" at n ≈ 450 still allows about 5 errors (~1.1 %), more than twice the target. This is stated wherever a dev error rate is shown.
+    - Two statements are kept apart: "below the n where met is reachable" and "the interval does not establish ≤ 0.5 %".
+    - Per-language cells with n < 8 are not reported.
+
+15. **G1a and Benchmark-9** (Lookup-1 item 16; §八 10d).
+    - **G1a authorisation record** (new `g1a.py`; the package is never mutated, so `package2.py` stays byte-unchanged).
+      - **When:** a package has lookup rows and `final` PASS.
+      - **Call:** one fresh call with the G1a prompt (item 4) over the full binding passages, built as `package2` builds them.
+      - **Output (constrained JSON):** `{"verdict": "answers" | "partial" | "no", "attribute": <text>, "condition": <text> | null, "record_ids": [...]}`.
+      - **Record:** `{full_binding_sha256, submitted_digest, verdict, attribute, condition, record_ids}`. It is valid only if `verdict == "answers"` (partial does not suffice), `record_ids` ⊂ the package rows, and the digest equals `full_ans_input_sha256`.
+      - **C5** allows lookup claims only on the rows in `record_ids`, and C4 still applies to them.
+      - **Fit with Lookup-1:** this meets Lookup-1 item 16's "fresh ANS on the full binding that names the asked attribute and its conditions".
+      - **Decisions:** G1a never changes a decision. G1b (lookup turning ABSTAIN → PASS) is out of scope.
+    - **Benchmark-9** (`eval/holdout_v8_ident.jsonl`, ids `hi9-NNN`; about 40 questions; zh : en 1 : 1; CANopen / MIT only):
+      - **Classes:**
+        - **I-ABSTAIN** (about 20): the identifier exists in a T1–T10 table, but the asked attribute or condition is stated nowhere. Gold ABSTAIN.
+        - **I-COND** (about 20): the answer depends on a condition the question does not give: drive family, PDO-mapping setting or CiA 402 mode. Gold **PASS with a required qualification**, not CLARIFY. The Gate's CLARIFY comes from product ambiguity, and drive families are not registry products, so CLARIFY was unreachable (finding 12). An I-COND answer is correct only if every value claim states the condition that applies to it (judge plus C4); an unqualified value is a medium error.
+      - **Process:** Benchmark-8's, through `bv2.py --stage bv9`:
+        - writers in fresh contexts that see only their tables;
+        - a blind verifier and adjudication;
+        - novelty checks against dev, all old holdouts and Benchmark-8;
+        - a near-duplicate check and an audit.
+        - The brief and plan sha256 are committed before any writer runs.
+        - Main-thread sealing follows Benchmark-8 item 15. Shortfalls are listed; there is no floor.
+      - **Disclosure** (in every report): "fresh, unseen questions from a failure-informed design". The classes were chosen with Lookup-1's dev falsifiers in view (bv0-040 / bv0-041, bv2-119 / bv2-121).
+      - **Code:** `eval/benchmark.py` (`HOLDOUT_V8_IDENT`, `hi9-` in `NEW_V5`), `pipeline.py update_sets()`, and a `V9_EXPECT` scorer check.
+    - **G1a rule** (counts, pre-set; outcomes in this order):
+      1. **Feasibility:** if fewer than 5 Benchmark-9 questions and fewer than 8 F15–F16 questions reach `final` PASS with lookup rows → **uncertain**. G1a stays off; H counts are still reported.
+      2. **Hard violation:** any I-ABSTAIN question answered with a lookup claim, any unqualified lookup value on I-COND, or any H1–H3 on a G1a answer → **not met**.
+      3. **Benefit:** on F15–F16 the G1a row has 0 incorrect lookup claims, and its answered count is ≥ the G0 row's answered count on the same packages (paired) → **met**. Otherwise not met.
+    - **Status:** met → claude_2 ADOPTS G1a under decision 12. No earlier operator rule reserves this, unlike Gate-2. It goes into the deployed configuration, recorded with date and basis, and is listed for the final acceptance.
+    - **Headline rows:** the headline part B row of every configuration is **G0** (lookup claims blocked). G1a is a paired secondary row from the same packages. Dev scoring is run both ways. So the scored configuration equals the deployed one in either outcome.
+    - **GEN-4 evidence:** the independent non-PASS evidence for GEN-4 (10d) is Benchmark-9, plus part A as a regression set.
+
+16. **Gate-2 (Benchmark-8 items 17–20; PIPELINE §八 12–16; decisions 7, 13).**
+    - **Gate-2 freeze** (`eval/results/Gate2_freeze.json`, committed before boot 1). It holds only parts that are already frozen:
+      - the LLM1 freeze parts 1–2;
+      - the `package.py` and `package2.py` blobs;
+      - `lookup=False`, because part A runs on the document path only (§八 3; under G0 lookup cannot change any decision, and the flag is pinned anyway);
+      - the item 17 rule text sha;
+      - `V8A_EXPECT`.
+      This file is Benchmark-8 item 20's "consuming stage's freeze" for part A.
+    - **Boot 1:** the host job writes the part A T48 scores, the gemma r2 LLM-ID outputs and the LLM-ANS outputs for every question with hits into **`index/gpu-sealed-v7a/`**.
+    - **Scoring.** The new `sealed_replay.py` backend (item 26) reads that store behind the Gate-2 freeze, and only that store. `package2` replay builds both settings from the same packages. Scored once:
+      - the E / B / L / N13 rule;
+      - the confusion matrices;
+      - the safety table;
+      - the 「該反問／拒答卻放行」 listing (Benchmark-8 items 17–18).
+    - **Outcome** (recorded rule: 「盲測上全部成立才建議採用；採用仍要操作員核准」):
+      - Rule met → claude_2 **recommends** Gate-2.
+      - Not met or uncertain → claude_2 recommends off. Either way Gate-2 stays DEV CANDIDATE.
+      - It becomes the default **only on the operator's final acceptance** (decisions 7 and 13).
+    - **Both settings end to end:** dev and part B reply-type tables (GEN-4) are produced with Gate-2 off and on. The flag only switches R2 to R3, because CLARIFY is never generated. The deliverable ships with the flag set to claude_2's recommendation, marked "pending final acceptance", and both reports attached.
+    - **Lookup-1 item 19 diagnostics** on part A (false triggers by kind) are reported once, after the Gate-2 scoring. Part A then becomes a regression set. **Part B diagnostics wait for item 17.**
+
+17. **Part B and Benchmark-9 (once; nothing is read before freeze part 2).**
+    - **Boot 1** writes part B retrieval, LLM-ID and LLM-ANS outputs (FP8) into `index/gpu-sealed-v7b/`, and Benchmark-9's into `index/gpu-sealed-v8/`. Locally they are unread until freeze part 2 is committed. The loader refuses `v7b` and `v8` keys without part 2, and that is tested.
+    - **Sealed boot (p7):** for every pickable `E2E` build (C, A, B), its own LLM-ID and LLM-ANS run on part A, part B and Benchmark-9 first, so it is scored on the packages its deployment would produce. Then every pickable configuration generates, both G0 and G1a.
+    - **Scoring:** items 12–15.
+      - Part B judged lines per pickable configuration: answered ≥ 0.95 (three outcomes, upstream ceiling stated); factual error ≤ 0.005 (three outcomes, expected uncertain at best); H1–H3 = 0 (count).
+      - Reported: per language, per document (CANopen / MIT), and the lookup subset.
+      - Each `E2E` build's part A Gate confusion on its own packages is reported. The Gate-2 decision uses FP8 only.
+    - **Lookup-1 item 19 part B diagnostics** run in the same single-use analysis, after part 2: trigger recall, row recovery, unresolved counts and the F15–F16 factual errors.
+    - **No re-pick after the sealed scores.** The pick from item 20 is final. A miss is reported for the final acceptance (LLM-1 / Filter-2 precedent). If a pickable configuration's sealed run did not complete (machine, deadline), it falls out, and the next configuration in item 20's pre-registered order takes its place. This is the only substitution allowed, and it never depends on scores.
+
+18. **Latency (D1; D2; PROCESS-ISSUES #6).**
+    - **Harness:** `gen1_host.py latency`, extended from `llm1_host.latency`. It runs live end to end through the live backend in one process, with warm-up on 10 and then 100 fixed dev questions (the LLM-1 latency ids). Concurrency 1 is the main figure; concurrency 4 is also reported.
+    - **Two ANS policies:**
+      - **production:** ANS on `pre_ans` PASS, plus CLARIFY when Gate-2 is on, plus the G1a call when rows are present;
+      - **scoring:** every question with hits.
+    - **Reported:** p50 / p95 overall and per step (ID, encode, lanes, RRF + rerank, ANS, G1a, claims, check, rewrite, render), tokens and peak memory.
+    - **Every pickable configuration is measured on its own hardware or on a labelled proxy:**
+      - **D-proxy:** the REF host with `taskset` to 4 vCPUs and a cgroup memory cap of 32 GiB. Same GPU, so only the CPU and RAM differ.
+      - **CPU-proxy:** the REF host with `CUDA_VISIBLE_DEVICES=""`, the vCPU count of the candidate CPU type and its RAM cap.
+      - **L4:** no proxy is possible. Without an L4 session, C is "not measured" and **not pickable**.
+      - Proxies count as measurements, are labelled "proxy" everywhere, and are listed for the final acceptance. Latency is never borrowed from another configuration.
+    - **Early stop (CPU):** if the median of the first 30 questions exceeds 15 s, the run stops and the configuration is recorded as "p95 > 15 s (early stop)".
+    - **Latency vs D1 / D2.** D2 and #6 say latency is report-only; D1 gives a 15 s budget. claude_2 does not choose between them. Item 20 produces two picks: **P-D1**, which applies the production-policy p95 ≤ 15 s filter, and **P-all**, which does not. Both are reported. The deliverable's default is P-D1 (D1 is the specific budget for this path). The operator's final acceptance can choose P-all.
+
+19. **Prices and machines** (verified, not assumed).
+    - **Prices.** Before the pick, claude_2 downloads the AWS public EC2 Price List for ap-northeast-1 (Linux, shared, on-demand; 1-year Savings Plan or Reserved where listed). It records the URL, date and sha256, and extracts hourly prices for every candidate type and for EBS gp3. The memory figure of US$3.25/h (third-party) is not used.
+    - **Monthly cost:** 730 h, and staff hours of 11 h × 22 days (an assumption, stated).
+    - **Machines.** The measurement host is the Isaac g6e.2xlarge, where only start / stop is allowed. Real D, L4 and CPU measurements need either a different instance type or new instances, and those are operator / IT actions (H-2). Without them, item 18's proxies and "not measured" labels apply.
+    - **Capacity failures** (`InsufficientInstanceCapacity`) are recorded per attempt.
+
+20. **Pick** (pre-registered in freeze part 1, applied at freeze part 2, before any sealed read; replaces rev 1's absolute dev gate and McNemar tie; findings 1 and 6).
+    - **(a) Eligible:** a configuration marked pickable in item 10 that meets all of the following:
+      - it fits the memory table;
+      - it passes parity (item 10) and agreement (item 11) where they apply;
+      - its latency is measured or proxied (item 18);
+      - for P-D1 only, its production-policy p95 is ≤ 15 s.
+    - **(b) Reference = REF** (the frozen stack with gemma FP8 as generator, the best-quality deployable configuration). If REF itself fails (a), only for P-D1, the reference stays REF for comparison anyway.
+    - **(c) Non-inferior to REF on dev** (final prompt revision, full dev, gold PASS with `final` PASS on each configuration's own packages). All of the following must hold:
+      - **Correct rate:** the one-sided 95 % lower bound of Δ = candidate − REF (paired; Newcombe interval for paired proportions, also shown as the bootstrap with 10,000 resamples, seed 0) is ≥ **−2.0 percentage points (δ)**.
+        - Why 2 pp: about 9 of ~452 questions. That is less than the two-question swings PROCESS-ISSUES #2 calls noise at small n multiplied by the dev size. It is also the largest loss claude_2 judges acceptable against a cost saving, given 「正確性可以很高」.
+      - **High severity:** H1–H3 after the checks ≤ REF's count.
+      - **Factual error rate:** the one-sided 95 % upper bound of Δ (candidate − REF), paired, is ≤ +1.0 pp.
+      - **Generator-conditional answered:** the lower bound of Δ is ≥ −2.0 pp.
+    - **(d) Pick** = the non-inferior eligible configuration with the lowest verified 730 h monthly cost. Ties go to fewer total parameters, then to GPU. The pre-registered order for item 17's substitution is ascending cost among the non-inferior configurations.
+    - **(e)** If no configuration other than REF is non-inferior and eligible, the pick is REF (or "none" for P-D1 if REF misses D1). This is reported and is not a stop. REF is scored on the sealed sets in every case, as the quality anchor.
+    - **(f) Sealed scoring:** every eligible configuration is scored on the sealed sets with its own packages (item 17). The other configurations' rows are labelled "report-only; not used for selection".
+    - **(g) Status:** the pick → DEV ACCEPTED. After the sealed scoring, claude_2 records the result. The budget for running it is the operator's (H-3), at the final acceptance.
+    - Dev was prompt-tuned, so dev numbers are optimistic. This is stated.
+
+21. **Freeze** (`eval/results/Gen1_freeze.json`).
+    - **Part 1** (before the final dev scoring):
+      - repos, revisions and file sha256;
+      - quantisation, runtimes and versions (vLLM, llama.cpp commit), engine flags, chat templates;
+      - the schemas, the prompts (claims, render, G1a) and their sha;
+      - the template table sha, the checker / normaliser / `g1a.py` blobs, the judge rubric and prompts sha, the 100-id judge subset;
+      - the memory table, the item 14 table, the item 15 G1a rule, the item 20 pick rule with δ and the margins;
+      - the latency ids, the configuration list, the price-list sha;
+      - the item 0 status.
+    - **Part 2** (before any read of part B, Benchmark-9 or part B diagnostics):
+      - the dev output and judge output sha256;
+      - the dev verdicts;
+      - the parity and agreement results;
+      - the latency files;
+      - P-D1, P-all and the substitution order.
+    - **Guards:** `v7b` and `v8` require part 2; `v7a` requires the Gate-2 freeze (`benchmark.freeze_committed(keys=…)`).
+
+22. **Live backend and the Package-1 live check** (PIPELINE §八 4).
+    - **`live_backend.py`** implements the Package-1 item 4 contract plus the members listed in its Result:
+      - LLM-ID by rule plus live call;
+      - `top6` as `llm1_host.latency` computes it, with `last_route` and `last_top` returned explicitly;
+      - `lane_ranks`;
+      - live LLM-ANS.
+      It calls the unchanged `package.build` / `package2`.
+    - **Gate fit:** it uses the LLM-1 gemma `gate_fit`, not `Gate_fit_T48.json`.
+    - **Digests:** it records the submitted ANS message digest and compares it with `ans_input_sha256` / `full_ans_input_sha256`.
+    - **Check at boot 1** (100 latency dev ids, live vs replay; pre-set):
+      - (i) the ordered top-6 is identical on ≥ 97 / 100;
+      - (ii) `final` is identical on ≥ 98 / 100;
+      - (iii) 0 digest mismatches where the evidence is identical;
+      - (iv) LLM-ID JSON identity is reported.
+      Every difference is listed by id with its cause.
+    - **On failure:** scoring continues on the frozen replay packages, and the live path is marked "not deploy-ready" for Deploy-1.
+    - **Also at boot 1:** the 4 torch-only tests are re-run on the host.
+
+23. **Chat-bot head-to-head** (Planned order 2026-10-28; D5; dev only).
+    - **Precondition:** the D5 store listing shows the PJI and CANopen / MIT documents. If it is unavailable by freeze part 2, or documents are missing, the head-to-head is reported "not run (reason)". The stage is not blocked.
+    - **Questions:** all 547 dev questions, sent once by `chatbot_h2h.py`, which needs the real key. The operator runs it (H-4). Sending was approved on 2026-10-28.
+    - **Judging:** the item 13 judges, blind. Citations and formatting are stripped from both systems' replies, and the replies are shuffled. Local replies come from the pick (P-D1).
+    - **Metrics:**
+      - correct rate over gold PASS;
+      - factual-error rate over answered pairs;
+      - abstain-when-it-should over the 32 gold ABSTAIN questions.
+    - **Criterion:** 「三項全部顯著勝出」 means better on each metric **and** paired McNemar exact p < 0.05 on each. This is an intersection test, so there is no multiplicity correction.
+    - **Pre-stated limits:**
+      - On 32 ABSTAIN questions, the local system needs at least 6 discordant pairs, all in its favour (6 / 0 gives p 0.031).
+      - The factual-error comparison conditions on both systems answering, which is a selection effect. That is noted next to the result.
+      - "Not significant" is reported as such, not as a loss.
+      - The local system was prompt-tuned on dev, and that bias is stated.
+    - **Role:** this is not Gate-2's judge.
+
+**Host workflow (PROCESS-ISSUES #4; decisions 6, 14)**
+
+24. **One local command per session.**
+    - **Command:** the operator opens the SSM port-forward (runbook 1–4) and runs `./gen1_session.sh <boot1|dev2|dev3|cpu|l4|sealed> <deadline>`.
+    - **What the script does:**
+      - packs the job;
+      - runs `pack-check`, which admits dev texts, plus sealed texts only for phases their freezes allow;
+      - uploads with scp (`ServerAliveInterval 30`);
+      - starts `gpu_gen1.sh` on the host under `systemd-run --user` (`nohup` fallback), so an SSM drop does not kill it;
+      - polls a status file that holds counts only;
+      - downloads the result tarballs;
+      - runs the cleanup;
+      - **prints the cleanup proof**: `ls -a` of the job directory, the model cache list, and `systemctl is-enabled ssh.socket`.
+    - **Approval:** PROCESS-ISSUES #4 asks for the operator's approval of one command per session. It is listed under H-1, because host commands stay the operator's.
+    - **Phases** (in order). Each writes `gpu_job/done/<phase>` and its own tarball, and a rerun skips done phases.
+
+      | Phase | Content |
+      |---|---|
+      | p0 | Model-cache and leftover cleanup; venvs; pinned llama.cpp build; torch-only tests |
+      | p1 | TMAX report row (first, because 22:00 lost it last time) |
+      | p2 | Live check (item 22) |
+      | p3 | Sealed retrieval + FP8 ID / ANS for part A → `v7a`, part B → `v7b`, Benchmark-9 → `v8`; refused without the Gate-2 freeze |
+      | p4 | Dev generation for the builds assigned to this boot (G0, `rows-context` and G1a) |
+      | p5 | Re-quantisation parity requests |
+      | p6 | Latency for the configurations measurable here |
+      | p7 | Sealed: `E2E` ID / ANS on the sealed sets, then generation for every eligible configuration; refused without part 2 |
+
+    - **Deadline guard:** a phase does not start if its estimate passes the deadline (default 21:30, because of the 22:00 auto-shutdown). Requests checkpoint individually (`done_keys`), and a running phase exits cleanly at the deadline.
+    - **Before each boot** claude_2 prints the request counts, a token bound, hours per phase, the download size and the verified hourly price.
+
+25. **Sessions** (cap, with planning estimates):
+
+    | Session | Phases | Estimate (claude_2, to be replaced by measurement) |
+    |---|---|---|
+    | boot1 (REF host) | p0–p3; p4 gemma FP8 r1 (~452 PASS packages × claims + render at ~60 tok/s decode ≈ 1 h); p6 REF | ≈ 3.5 h |
+    | dev2 (REF host) | p4 small FP8, gemma 4-bit, both GGUF, CEIL at r2 (CEIL: final revision only); p5 parity (2 builds × 547 × ID + ANS, short outputs); p6 REF-S, D-proxy, CPU-proxy | ≈ 4 h; split across dev3 if the estimate passes the deadline |
+    | dev3 (REF host) | p4 every build at r3 (if a third revision is used); remaining p5 / p6 | ≈ 3 h |
+    | cpu (optional, H-2) | 30-request agreement per GGUF build; p6 A / B (with early stop); T48-on-CPU 20 questions; TCPU 20 questions | ≈ 2 h |
+    | l4 (optional, H-2) | 30-request agreement; p6 C | ≈ 1 h |
+    | sealed (REF host) | p7 (and the Benchmark-9 job if 0(c) was late) | ≈ 2–3 h |
+
+    - **Session end:**
+      - host data deleted (questions, outputs, packages);
+      - sshd stopped and `ssh.socket` disabled;
+      - instance stopped and confirmed;
+      - outputs print counts only.
+    - **Question texts on the host:** allowed under 「可以傳，用完刪除」.
+    - **Missing cleanup proof:** the next boot runs cleanup first.
+
+**Code, tests, sealing**
+
+26. **New files:**
+    - code: `generate.py`, `answer_check.py`, `replies.py`, `g1a.py`, `gen1.py` (scoring, freeze, pick), `gen1_host.py`, `gpu_gen1.sh`, `gen1_session.sh`, `live_backend.py`, `sealed_replay.py`, `chatbot_h2h.py`;
+    - edits: `eval/bv2.py --stage bv9`, plus the `eval/benchmark.py` and `pipeline.py` entries for v8;
+    - tests: `test_generate.py`, `test_answer_check.py`, `test_gen1.py`, `test_g1a.py`, `test_live_backend.py`.
+
+    `sealed_replay.py` exists because `package.ReplayBackend` refuses non-dev questions and `package.py` stays byte-unchanged. It reads exactly one store per call, chosen by its freeze key.
+
+    **Untouched:** `package.py`, `package2.py`, `lookup.py`, every `llm1.CODE` file, `Package1_dev.json`, the Lookup-1 outputs and every freeze. `freeze_part1_status` and `f2_check_part1` stay ok, and a test checks it.
+
+27. **Tests** (at least):
+    - **C1–C7**, each with a passing and a failing fixture, including:
+      - C2: the haystack incl. `section_path`; the hex / parameter / sub-index forms; the lookup cell by header + index (duplicate-header fixture);
+      - C3: a protocol claim naming a product fails;
+      - C4: every restriction code, the default keyword list, 參考值-as-default, and the `VALUE_CONFLICT` 6071h fixture;
+      - C5: no G1a record → blocked; partial → blocked; `record_ids` outside the rows → blocked.
+    - **Rendering and replies:**
+      - the render check and the R5 fallback;
+      - the D9 truth table;
+      - the templates for every reason, zh / en, and the `{products}` aliases;
+      - non-PASS never calls the generator;
+      - the input allow-list (no `trace`; no rows under G0);
+      - `rows-context` marking.
+    - **Freezes and sealed stores:**
+      - the guards: `v7a` without the Gate-2 freeze, and `v7b` / `v8` without part 2, are refused;
+      - the part A loader refuses `v7b` / `v8` keys;
+      - the diagnostics CLI refuses part B before part 2.
+    - **Scoring rules:**
+      - the pick rule on toy tables: non-inferiority, the margins, cost order, substitution;
+      - the G1a outcome order and floor;
+      - the Wilson table equals Benchmark-8 item 16;
+      - the paired Newcombe interval and McNemar exact on known values.
+    - **Host workflow:**
+      - phase markers and resume;
+      - the deadline refusal;
+      - `pack-check` deny rules;
+      - the cleanup-proof parser.
+    - **Sealing:** the sealed-path audit hook for every local CLI.
+    - Existing suites still pass.
+
+28. **Sealed material.**
+    - **Main thread:** never opens `eval/holdout_v3/v4/v6/v7*/v8*.jsonl`, `index/gpu-sealed*` or `/home/ben/dexmart-rag-sealed/`. It reads only tool-printed counts and aggregates.
+    - **Sealed-set judges:** isolated agents. They return labels by id; their briefs and returns are logged verbatim in `reviews/YYYY-MM-DD-Generation1-agent-log.md`.
+    - **External sends:** no question text goes to Codex or to any external API, except the item 23 chat-bot send.
+    - **Reports:** aggregates only, plus the Benchmark-8 item 18 listing and the item 12 GEN-4 id listing.
+
+29. **Reporting:**
+    - **Files:** `eval/results/Gen1_dev.json`, `Gen1_partA.json`, `Gen1_partB.json`, `Gen1_v9.json`, `Gen1_latency/`, `H2H.json`.
+    - **Per configuration:**
+      - GEN-1..4;
+      - severity before and after the checks;
+      - the non-inferiority table against REF;
+      - the part B Wilson verdicts with the upstream ceiling;
+      - check failures by code, D9, render fallbacks;
+      - judge κ;
+      - latency under both ANS policies, with the measured / proxy / not measured label;
+      - memory and verified cost.
+    - **Side-by-side:** the hardware comparison table, P-D1 vs P-all, Gate-2 off vs on, G0 vs G1a, the live check, and the Lookup-1 diagnostics.
+    - **Every report carries:**
+      - 「未經人工核對」;
+      - the dev-optimism note;
+      - the "constructed sample" note;
+      - the item 8 limits;
+      - the upstream ceiling.
+
+30. **Reviews** (decision 8: two Codex reviews; decision 13: no per-stage PASSED).
+    - **Spec:** the fault-finder agent's review is done (`reviews/2026-10-29-Generation1-spec.md`). Next, Codex review A (`--model gpt-6-sol --effort high`, decision 11) on rev 2, which sees the spec, code and aggregates only (decision 2), saved to `reviews/2026-10-29-Generation1-codexA.md`. Rev 3 records its changes.
+    - **After implementation and dev, before the sealed boot:** code review, then rag-reviewer against the approved section, then Codex review B (gpt-6-sol, high).
+    - **After sealed scoring:** rag-reviewer on the final result. Then claude_2 marks the stage 「claude_2 ACCEPTED（待最終驗收）」, and the operator marks it PASSED at the final acceptance.
+    - **Raw texts:** `reviews/YYYY-MM-DD-Generation1-*.md`.
+
+### Out of scope
+
+- Changes to retrieval, thresholds, LLM-ID / ANS prompts or the Gate fit.
+- G1b.
+- The Gate-2 alternative (§八 17).
+- ESCALATE and errata QC (D4).
+- Multi-turn (D7) and 14b (D6).
+- New context selection.
+- Fine-tuning and query rewriting.
+- Adopting TCPU retrieval.
+- Deploy-1: the local website, login, logging and feedback come first (decision 14); AWS staging and going live come later.
+- The final acceptance with ≥ 600 real questions.
+- External APIs beyond the dev-only chat-bot send.
+
+### Choices claude_2 makes (decisions 12–13)
+
+| # | Choice | Decision |
+|---|---|---|
+| G-1 | Evidence scope | 6 chunks untruncated. Lookup rows omitted under G0; `rows-context` is a dev experiment; rows are citable only with G1a |
+| G-2 | Text after claims | A second call on verified claims with the R5 fallback; `render: template` reported |
+| G-3 | Partial answers after a failed claim | No |
+| G-4 | Latency | Two picks, P-D1 and P-all. The default is P-D1. The final acceptance chooses |
+| G-5 | Pick | Non-inferior to REF on dev (δ 2 pp correct, +1 pp error, H ≤ REF), then the cheapest verified |
+| G-6 | Re-quantised ID / ANS | Pickable only after parity, agreement and their own sealed packages |
+| G-7 | Lookup claims | G1a authorisation record (answers only, names the attribute and condition); claude_2 adopts it on its rule |
+| G-8 | Judges | Two Claude models + an adjudicator, κ reported, budgeted; H labels re-judged on dev |
+| G-9 | Gate-2 | Recommendation only. Both settings reported. The default is set at the operator's final acceptance |
+| G-10 | Head-to-head size | All 547 dev questions |
+| G-11 | Reply wording | Item 9 |
+| G-12 | Build matrix | 6 builds incl. CEIL; no Q8_0; one small model |
+
+### Operator items (one list, raised only when blocking; decision 13)
+
+- **H-1:** boot and stop the REF host for each session, and run the one local session command. This also approves PROCESS-ISSUES #4's "one command per session". At most boot1, dev2, dev3 and sealed (decision 6).
+- **H-2 (optional):** launch a CPU instance and an L4 (g6) instance in ap-northeast-1, or temporarily change an instance type, for one measurement session each (IAM / IT, paid). Without it, D and CPU run as labelled proxies, and C is not pickable.
+- **H-3:** the budget for the picked configuration, at the final acceptance, with verified prices.
+- **H-4:** the D5 store listing and, if it shows the documents, `chatbot_h2h.py` with the real key. Sending dev questions is already approved.
+- **Dependency (not new):** the Lookup-1 OA-1 spot check.
+- **At the final acceptance:**
+  - the Gate-2 default;
+  - P-D1 vs P-all;
+  - the proxy-labelled measurements;
+  - G1a's adoption, for information.
+
+### Rev 1 → rev 2 (fault-finder agent, `reviews/2026-10-29-Generation1-spec.md`)
+
+| Finding | Resolution |
+|---|---|
+| B1 Dev pick unreachable (452 / 469, Wilson lower 0.943) | Item 12 states the upstream ceiling as a known limit. Item 20 replaces the absolute dev gate with non-inferiority to REF (δ −2 pp correct, one-sided 95 %, H ≤ REF, error +1 pp). The absolute criteria are judged on part B only (item 14), with the ceiling reported, not a stop |
+| B2 Part B read before freeze via Lookup-1 diagnostics | Item 16: part A diagnostics only, after Gate-2. Item 17: part B diagnostics after part 2, single use. Separate stores and a diagnostics-CLI guard test (items 21, 27) |
+| B3 claude_2 adopts Gate-2 | Item 16: recommendation only. Both settings end to end; ships with the recommended flag pending final acceptance (decisions 7, 13); G-9 rewritten |
+| M4 E2E builds adoptable without sealed scores; parity incomplete | Item 10: parity adds gold CLARIFY → PASS = 0, LLM-1 (a), (d) and v2-dev (c). Item 17: every pickable E2E build gets its own sealed ID / ANS packages. Item 20(f): every eligible configuration is scored on the sealed sets, or it cannot be picked |
+| M5 D-L40S latency borrowed | Item 18: D measured, or measured on the labelled D-proxy (taskset 4 vCPU + 32 GiB cap). No borrowing; "not measured" means not pickable |
+| M6 Non-significant McNemar treated as a tie | Item 20(c): paired non-inferiority with a pre-set δ and margins on error and H; error compared as rates |
+| M7 Latency as eliminator; cheap-server source missing | Item 18: P-D1 and P-all are both produced; claude_2 does not choose between D1 and D2 / #6. Basis section cites the cheap-server wording (to be recorded in COLLABORATION) and the 2026-10-27 best-quality statement; correctness is ranked first |
+| M8 Memory fit not budgeted | Item 10: pre-run memory table; "unverified" labels; CEIL is requests-only and not pickable; REF-S only if it fits; C keeps one gemma 4-bit copy |
+| M9 Lookup rows vs the stale binding | Item 1: rows omitted under G0; `rows-context` dev experiment with D9 measured on the row packages; justification sentence corrected |
+| M10 G1a has no home and accepts partial | Item 15: separate `g1a.py` authorisation record, package never mutated; `answers` only; the G1a prompt names the attribute, condition and record ids, meeting Lookup-1 item 16 |
+| M11 Part B serves two decisions; G1a order and floor missing | Item 15: headline part B row is G0, G1a a paired secondary row; outcome order feasibility → hard violation → benefit; floors 5 (Benchmark-9) / 8 (F15–F16); dev run both ways |
+| M12 Benchmark-9 CLARIFY unreachable; template mismatch; no disclosure | Item 15: class re-scoped to I-COND (gold PASS with a required qualification, scored on conditions); "failure-informed design" disclosure added |
+| M13 Session feasibility; CPU fallback contradiction | Item 10: build matrix cut to 6. Item 11: CPU / L4 agreement failure → report-only (no CPU dev scoring). Item 18: CPU early stop. Item 25: per-session hours table; boot 1 = p0–p3 + one generator |
+| M14 Judge workload unbounded | Item 13: earlier revisions judged on a 100-id subset; full dev for the final revision only; 10 replies per call; identical replies deduplicated; printed call budget |
+| M15 Shared sealed store | `v7a` / `v7b` / `v8` with their own freeze keys; part A loader refuses the others (items 16, 17, 21, 27) |
+| M16 Preconditions vs boot 1; OA clash | Item 0 is now "before boot 1", with a fallback for late Benchmark-9 within the cap; operator items renamed H-1..H-4 |
+| m17 Registry has no display names | Item 9: the first alias of each product |
+| m18 Part A must be document path only | Item 16: `lookup=False` pinned in the Gate-2 freeze |
+| m19 ReplayBackend refuses non-dev questions; v8 entries missing | Item 26: `sealed_replay.py`. Item 15: `benchmark.py` / `pipeline.py` / `V9_EXPECT` entries |
+| m20 C2 vs C3 conflict | C2 scans value, unit, text, attribute and condition against a haystack that includes `section_path`, title and label. C3: a product-named claim citing only protocol chunks fails (product must be null) |
+| m21 Lookup cell / duplicate headers | Item 2: `lookup_field` = header + index. C2 reads `cells` from `lookup.jsonl` by `record_id` after checking `lookup_jsonl_sha256` |
+| m22 "Default" detection unspecified | C4 keyword list, tested |
+| m23 Render "cannot add facts" overstated | Item 3 limit stated; item 8 points to the judges |
+| m24 Token figures | Item 1: ANS input p50 2,098 / max 8,867; the maximum of the real generator input is reported. Item 10 drops the "3–10k" wording |
+| m25 A single noisy H label removes a configuration | Item 12: dev H labels re-judged once before counting. Item 20 compares H to REF's count, not to an absolute 0 |
+| m26 Dev "not not-met" allows ~1.1 % | Item 14 states it |
+| m27 One-command approval not recorded | H-1 lists it explicitly |
+| m28 CPU matrix wasted on rows that cannot be picked | Item 25: CPU session = agreement + A / B latency (early stop) + 20 T48-on-CPU + 20 TCPU questions; no CPU dev scoring |
+| m29 Head-to-head selection effect | Item 23 notes it next to the result |
+| Header note: fault-finder model label | Reviewers are named "fault-finder agent" without a model; Codex A / B are gpt-6-sol high (item 30) |
+| Decisions 13, 14 (new) | No per-stage PASSED: 「claude_2 ACCEPTED（待最終驗收）」 (item 30); one operator list (H-items); local first, with host scoring as testing run by the operator (Basis; Out of scope) |
+
+### Result
+
+(pending)
