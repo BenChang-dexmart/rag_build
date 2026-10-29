@@ -152,7 +152,7 @@ decisions entries computed changed extraction yes na wrong value column row head
 unsupported ambiguous partial attribute condition question source adjudicated family withheld command plausible reply records
 candidates decided keyed
 recheck neardup adjudicate unresolved unknown other f g i
-tripwire target proposals""".split())  # last two lines: kinds, set codes F / G / I, labels and
+tripwire target proposals exceeds""".split())  # last two lines: kinds, set codes F / G / I, labels and
 # refusal reason words the tool emits
 VOCAB |= {w for r in REASONS for w in r.split("-")}
 # `error: <ExceptionName>` (main): only these class names pass; any other exception is `error: other`
@@ -1030,30 +1030,36 @@ def proposal_targets(spec: dict = SPEC) -> dict[str, dict[str, int]]:
 
 def proposal_yields(inv: list[dict], asg: dict[str, str], proposed: dict[tuple, int]) -> dict[tuple, tuple[int, int]]:
     """Item 3e: {(class, scope): (assignable, proposed)} from the pilot inventory, its marks and the pilot's proposal files.
-    An ABSTAIN item's scope is its `scope`; an I-ABSTAIN item's scope is its document."""
+    A row counts for a scope only when `gate-add` took it from that scope's proposal file (`_src` = gate/abstain.<scope>.jsonl;
+    I-ABSTAIN: gate/iabstain.jsonl and the row's document is the scope), whatever scope label the row carries, so a systematic
+    ABSTAIN row or a mislabelled proposal never raises another scope's yield. More assignable than proposed is refused."""
     out = {}
     for (cls, scope), n in proposed.items():
-        field = "scope" if cls == "abstain" else "doc_id"
-        k = sum(1 for i in inv if i.get("gate_kind") == cls and i.get(field) == scope and asg.get(i["inv_id"]) == "assignable")
+        src = f"gate/abstain.{scope}.jsonl" if cls == "abstain" else "gate/iabstain.jsonl"
+        k = sum(1 for i in inv if i.get("gate_kind") == cls and i.get("_src") == src
+                and (cls == "abstain" or i.get("doc_id") == scope) and asg.get(i["inv_id"]) == "assignable")
+        if k > n:
+            raise Refused(f"refused: assignable_exceeds_proposed, scope: {scope}")
         out[(cls, scope)] = (k, n)
     return out
 
 
 def volume_plan(yields: dict[tuple, tuple[int, int]], targets: dict | None = None) -> dict:
     """Item 3e / ruling 2: per (class, scope) the full-round proposal count ⌈target_s / (y_s × 0.85)⌉ capped at 10 × target_s,
-    y_s = assignable / proposed; None marks an exhausted scope (y_s = 0)."""
+    y_s = assignable / proposed; volume None with `exhausted` True marks an exhausted scope (y_s = 0, proposed > 0); volume None
+    with proposed 0 means nothing was proposed for the scope (no yield)."""
     targets = targets or proposal_targets()
     out: dict = {}
     for (cls, scope), (k, n) in sorted(yields.items()):
         t = targets[cls][scope]
-        out.setdefault(cls, {})[scope] = {"target": t, "assignable": k, "proposed": n,
+        out.setdefault(cls, {})[scope] = {"target": t, "assignable": k, "proposed": n, "exhausted": bool(n) and k == 0,
                                           "volume": proposal_volume(t, Fraction(k, n)) if n else None}
     return out
 
 
 def cmd_proposal_volume() -> None:
     """Pilot only: reads the pilot's proposal files (gate/abstain.<scope>.jsonl, gate/iabstain.jsonl when present), its hashed
-    inventory and marks, and prints the full-round proposal count per scope (none = scope exhausted)."""
+    inventory and marks, and prints the full-round proposal count per scope (`exhausted` = yield 0 of a non-empty proposal; `proposed: 0` = nothing proposed)."""
     lock_check()
     if not PILOT:
         raise Refused("refused: not_pilot")
@@ -1078,12 +1084,13 @@ def cmd_proposal_volume() -> None:
     jsave(WORK / "proposal_volume.json", plan)
     for cls, d in plan.items():
         for sc, r in d.items():
-            if r["volume"] is None:
-                say(kind=cls.replace("-", ""), scope=sc, target=r["target"], assignable=r["assignable"], proposed=r["proposed"],
-                    exhausted=1)
+            head = dict(kind=cls.replace("-", ""), scope=sc, target=r["target"], assignable=r["assignable"], proposed=r["proposed"])
+            if not r["proposed"]:
+                say(**head)  # nothing proposed: no yield, neither a count nor `exhausted`
+            elif r["exhausted"]:
+                say(**head, exhausted=1)
             else:
-                say(kind=cls.replace("-", ""), scope=sc, target=r["target"], assignable=r["assignable"], proposed=r["proposed"],
-                    count=r["volume"])
+                say(**head, count=r["volume"])
 
 
 # ------------------------------------------------------------------ item 3f: inventory freeze
@@ -2519,6 +2526,8 @@ def hf8_condition_failures(hf8_rows: dict, inv: list[dict], marks: dict, tokens:
 
 def cmd_pool() -> None:
     lock_check()
+    if PILOT:  # the pool manifest is written to eval/results (outside the pilot dir): never from a pilot
+        raise Refused("refused: pilot")
     digest = _hf8()
     ids = [r["id"] for r in lload(WORK / "refs" / "reserved.jsonl") if r["set"] == "hf8"]
     marks = passed(ledger())

@@ -1295,14 +1295,19 @@ class ProposalTargets(Tmp):
         self.assertEqual(v(4, 0.25), 19)
         self.assertEqual(v(4, 1), 5)
         self.assertIsNone(v(4, 0))
+        # Fraction-only case: 20 / (16/17 x 0.85) is exactly 25; naive float arithmetic gives 25.000000000000004 -> 26
+        self.assertEqual(v(20, Fraction(16, 17)), 25)
+        self.assertEqual(math.ceil(20 / ((16 / 17) * 0.85)), 26)
         self.assertIsNone(v(4, Fraction(0, 20)))
 
     def test_volume_plan_from_yields(self):
         y = {("abstain", "generic"): (10, 20), ("abstain", "mit"): (0, 20), ("abstain", "pji57"): (2, 20),
              ("i-abstain", "canopen"): (5, 10)}
         p = bv10.volume_plan(y)
-        self.assertEqual(p["abstain"]["generic"], {"target": 20, "assignable": 10, "proposed": 20, "volume": 48})
+        self.assertEqual(p["abstain"]["generic"], {"target": 20, "assignable": 10, "proposed": 20, "exhausted": False,
+                                                       "volume": 48})
         self.assertIsNone(p["abstain"]["mit"]["volume"])
+        self.assertTrue(p["abstain"]["mit"]["exhausted"])
         self.assertEqual(p["abstain"]["pji57"]["volume"], 40)
         self.assertEqual(p["i-abstain"]["canopen"]["volume"], math.ceil(15 / (0.5 * 0.85)))
 
@@ -1313,7 +1318,7 @@ class ProposalTargets(Tmp):
             for j in range(k + (unmarked if sc == "mit" else 0)):
                 n += 1
                 row = {"inv_id": f"ga-{n:012x}", "kind": "abstain", "gate_kind": "abstain", "scope": sc, "source": "gate",
-                       "topic_key": f"t{n}", "home": [None, None]}
+                       "_src": f"gate/abstain.{sc}.jsonl", "topic_key": f"t{n}", "home": [None, None]}
                 inv.append(row)
                 if j < k:
                     marks[row["inv_id"]] = {"A": {"mark": "UNUSED"}, "B": {"mark": "UNUSED"}}
@@ -1361,13 +1366,64 @@ class ProposalTargets(Tmp):
             self.run_cmd()
         self.assertEqual(str(e.exception), "refused: unmarked_items, n: 2")
 
+    def test_a_scope_counts_only_rows_taken_from_its_own_proposal_file(self):
+        def row(n, src, scope, kind="abstain", **kw):
+            return {"inv_id": f"ga-{n:012x}", "kind": kind, "gate_kind": kind, "scope": scope, "_src": src, "source": "gate", **kw}
+        inv = [row(1, "gate/abstain.generic.jsonl", "generic"),
+               row(2, "gate/abstain.pji57.jsonl", "pji57"),
+               row(3, "gate/abstain.pji57.jsonl", "generic"),  # a pji57 proposal mislabelled generic: not generic's
+               row(4, None, "pji57"),  # a systematic-source ABSTAIN row (no proposal file): not pji57's
+               row(5, None, "pji57"),
+               row(6, "gate/iabstain.jsonl", None, kind="i-abstain", doc_id="mit"),
+               row(7, "gate/abstain.mit.jsonl", "mit", kind="abstain", doc_id="canopen")]  # doc_id is only an I-ABSTAIN scope
+        asg = {i["inv_id"]: "assignable" for i in inv}
+        y = bv10.proposal_yields(inv, asg, {("abstain", "generic"): 10, ("abstain", "pji57"): 10, ("abstain", "mit"): 10,
+                                            ("i-abstain", "mit"): 5, ("i-abstain", "canopen"): 5})
+        self.assertEqual(y[("abstain", "generic")], (1, 10))
+        self.assertEqual(y[("abstain", "pji57")], (2, 10))
+        self.assertEqual(y[("abstain", "mit")], (1, 10))
+        self.assertEqual(y[("i-abstain", "mit")], (1, 5))
+        self.assertEqual(y[("i-abstain", "canopen")], (0, 5))
+
+    def test_more_assignable_than_proposed_is_refused(self):
+        inv = [{"inv_id": f"ga-{n:012x}", "kind": "abstain", "gate_kind": "abstain", "scope": "mit",
+                "_src": "gate/abstain.mit.jsonl", "source": "gate"} for n in range(3)]
+        with self.assertRaises(bv10.Refused) as e:
+            bv10.proposal_yields(inv, {i["inv_id"]: "assignable" for i in inv}, {("abstain", "mit"): 2})
+        self.assertEqual(str(e.exception), "refused: assignable_exceeds_proposed, scope: mit")
+        self.assertTrue(bv10.relay_ok(str(e.exception)))
+
+    def test_nothing_proposed_prints_proposed_zero_and_exhausted_only_for_yield_zero(self):
+        scopes = bv10.PROPOSAL_SCOPES["abstain"]
+        self.pilot_inventory({"generic": 10, "mit": 0}, {**dict.fromkeys(scopes, 20), "canopen": 0})
+        _, out = self.run_cmd()
+        lines = {re.search(r"scope: (\w+)", ln)[1]: ln for ln in out.splitlines()}
+        self.assertIn("proposed: 0", lines["canopen"])  # n = 0: no yield
+        self.assertNotIn("exhausted", lines["canopen"])
+        self.assertNotIn("count", lines["canopen"])
+        self.assertIn("exhausted: 1", lines["mit"])  # y = 0 with n > 0
+        self.assertIn("count: 48", lines["generic"])
+        plan = bv10.jload(self.d / "pilot" / "proposal_volume.json")["abstain"]
+        self.assertEqual((plan["canopen"]["exhausted"], plan["mit"]["exhausted"]), (False, True))
+
+    def test_pool_refuses_in_the_pilot_before_any_write(self):
+        with mock.patch.object(bv10, "lock_check"), mock.patch.object(bv10, "PILOT", True), \
+                mock.patch.object(bv10, "WORK", self.d / "pilot"), \
+                mock.patch.object(bv10, "_hf8", side_effect=AssertionError("reached")), \
+                mock.patch.object(gen1_sets, "BENCH10_POOL", self.d / "pool_manifest.json"):
+            with self.assertRaises(bv10.Refused) as e:
+                bv10.cmd_pool()
+        self.assertEqual(str(e.exception), "refused: pilot")
+        self.assertTrue(bv10.relay_ok(str(e.exception)))
+        self.assertEqual(sorted(p.name for p in self.d.rglob("*") if p.is_file()), [])
+
     def test_i_abstain_scopes_are_computed_when_the_pilot_proposed_them(self):
         scopes = bv10.PROPOSAL_SCOPES["abstain"]
         self.pilot_inventory({"generic": 20}, dict.fromkeys(scopes, 20))
         pilot = self.d / "pilot"
         inv = bv10.lload(pilot / "inventory.jsonl")
         ia = [{"inv_id": f"ga-{900 + j:012x}", "kind": "i-abstain", "gate_kind": "i-abstain", "doc_id": "canopen",
-               "source": "gate", "topic_key": f"i{j}", "home": ["canopen", 1]} for j in range(4)]
+               "_src": "gate/iabstain.jsonl", "source": "gate", "topic_key": f"i{j}", "home": ["canopen", 1]} for j in range(4)]
         bv10.lsave(pilot / "inventory.jsonl", inv + ia)
         (pilot / "inventory.sha256").write_text(bv10.sha_bytes((pilot / "inventory.jsonl").read_bytes()) + "\n")
         marks = bv10.jload(pilot / "marks.json")
