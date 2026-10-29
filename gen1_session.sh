@@ -52,7 +52,9 @@ for G in $(seq 0 $((NG - 1))); do
         (nohup bash gpu_gen1.sh $S $G $DEADLINE >/dev/null 2>&1 &)) && echo started" || { echo "START FAILED"; exit 1; }
   # without linger the user manager (and the job) dies with the starting SSH session: check the job is alive
   sleep 30
-  if ! SSH "pgrep -f '^[^ ]*bash [^ ]*gpu_gen1[.]sh $S $G ' >/dev/null || test -f ~/rag/gpu_job/done/group$G"; then
+  AL=$(SSH "pgrep -f '^[^ ]*bash [^ ]*gpu_gen1[.]sh $S $G ' >/dev/null || test -f ~/rag/gpu_job/done/group$G && echo ALIVE || echo DEAD") \
+    || { echo "SSH FAILED during the alive check: the job may be running; no cleanup (re-run this script when the tunnel is back)"; exit 1; }
+  if [ "$AL" = DEAD ]; then
     echo "JOB NOT RUNNING on host 30 s after start: last log lines (counts only) follow; fetching what exists, then cleanup"
     SSH "tail -n 20 ~/rag/gpu_job/out/gen1_${S}_g${G}.log 2>/dev/null || echo 'no log (check: loginctl show-user ubuntu -p Linger)'"
     JOBFAIL=1
