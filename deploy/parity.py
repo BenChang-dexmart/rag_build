@@ -5,6 +5,7 @@
 Compares the whole result (hits: ids, order, scores, pages, every other field; trace; gate). Prints ids and counts only.
 --no-igpu: embed.reranker is replaced by a function that raises, so no iGPU model is ever loaded; a question whose
 rerank pairs are not all stored is reported as `needs_igpu` (pending), never silently scored.
+The output records `reranker_device` ({device_name, device_architecture} of the model this run loaded, null when none was).
 """
 from __future__ import annotations
 
@@ -23,6 +24,19 @@ class IGPUForbidden(RuntimeError):
     pass
 
 
+def record_reranker_device(embed_mod, sink: list) -> None:
+    """Wrap embed_mod.reranker so each model the run really loads appends its device (OvModel.device_name /
+    device_architecture, read from the OpenVINO device by embed.py; nothing is set here) to `sink`."""
+    orig = embed_mod.reranker
+
+    def recording(*a, **k):
+        tok, model = orig(*a, **k)
+        sink.append({"device_name": getattr(model, "device_name", None),
+                     "device_architecture": getattr(model, "device_architecture", None)})
+        return tok, model
+    embed_mod.reranker = recording
+
+
 def run(state: Path, no_igpu: bool, ids: set[str] | None = None) -> dict:
     import embed
     import llm1
@@ -33,6 +47,9 @@ def run(state: Path, no_igpu: bool, ids: set[str] | None = None) -> dict:
         def _forbid(*a, **k):
             raise IGPUForbidden("live reranker load refused (--no-igpu)")
         embed.reranker = _forbid
+    devices: list[dict] = []
+    if not no_igpu:
+        record_reranker_device(embed, devices)
     _, amap_sha = tiers.load_access_map()
     ts = search.TierSearch(search.TierStore(state / "tiers" / "L3", amap_sha))
     out = {"n": 0, "compared": 0, "differences": [], "needs_igpu": [], "by_set": {}, "dense_live_encoded": 0}
@@ -65,6 +82,8 @@ def run(state: Path, no_igpu: bool, ids: set[str] | None = None) -> dict:
                                            "same_scores": [h["score"] for h in ref["hits"]] == [h["score"] for h in got["hits"]]})
                 b["differences"] += 1
     out["seconds"] = round(time.time() - t0, 1)
+    # the device the reranker really ran on in this run (30(a) "with the iGPU"); None when no reranker was loaded
+    out["reranker_device"] = devices[0] if devices else None
     out["n_differences"] = len(out["differences"])
     out["stored_query_vectors_in_master"] = sum(1 for qs in llm1.dev_sets().values() for q in qs
                                                if r.emb_key("query", q["question"]) in vec)

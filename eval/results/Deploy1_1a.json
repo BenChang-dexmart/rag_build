@@ -3,8 +3,8 @@
  "phase": "1a",
  "spec": "docs/MILESTONES.md Deploy-1 rev 4 (2026-10-29)",
  "run": {
-  "date": "2026-10-29T19:40:15+08:00",
-  "seconds": 86,
+  "date": "2026-10-29T20:05:07+08:00",
+  "seconds": 82,
   "python": "3.14.4"
  },
  "baseline_before": {
@@ -28,15 +28,31 @@
   "replay_dev_byte_identical": true
  },
  "tests": {
-  "n": 77,
-  "pass": 73,
+  "n": 83,
+  "pass": 79,
   "fail": 0,
   "skip": 4
  },
  "items": {
   "30a": {
    "name": "search parity (547 dev, iGPU)",
-   "tests": [],
+   "tests": [
+    {
+     "test": "test_parity_device.ParityDeviceTest.test_30a_merge_uses_the_recorded_device_not_a_gpu_holder_check",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_parity_device.ParityDeviceTest.test_30a_parity_records_the_device_of_the_reranker_it_loads",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_parity_device.ParityDeviceTest.test_30a_reused_parity_without_device_field_is_null_with_reason",
+     "outcome": "pass",
+     "detail": null
+    }
+   ],
    "status": "met",
    "result": {
     "n": 547,
@@ -63,16 +79,20 @@
      }
     },
     "dense_live_encoded": 547,
-    "seconds": 516.0,
+    "seconds": 516.5,
     "needs_igpu": 0,
     "differences": [],
     "live_igpu": true,
-    "live_reason": "standalone `deploy.parity` run (no --no-igpu) on 2026-10-29 ~19:50, iGPU free of non-desktop holders: all 168 dev_v5 questions scored with live iGPU rerank (needs_igpu 0, 516 s). The merge step's own check later saw the operator's chrome on renderD128 and wrote live_igpu false; corrected by claude_2.",
-    "source": "reused standalone deploy.parity output parity_live.json (the first in-script run was refused by the 2.5 GB memory gate while a reviewer test run held RAM); the standalone run used the code hashed below",
+    "live_reason": "the parity run's reranker ran on Intel(R) UHD Graphics (iGPU) (GPU: vendor=0x8086 arch=v12.3.0)",
+    "reranker_device": {
+     "device_name": "Intel(R) UHD Graphics (iGPU)",
+     "device_architecture": "GPU: vendor=0x8086 arch=v12.3.0"
+    },
+    "source": "reused deploy.parity output Deploy1_1a_parity.json: the in-script run was refused by the 2.5 GB memory gate while another session's job held RAM; the standalone run used the code hashed below",
     "code_sha256": {
      "search.py": "082a866011e67d49dd0f517b08f3e5b0130cd43aee67639154b36da378268f01",
      "tiers.py": "c0b821de9f26216c9491196dce243c8155fe489c1a1e1aaff1c31e5789f19225",
-     "parity.py": "0d06ccf08f3282ee8da451efc39865b5602e826fbe45996a6238e18fae6de901"
+     "parity.py": "a6fc0c72207a6085a1e82f4fdd6c87704c2fd015c2c2172f731879e13db6d729"
     }
    }
   },
@@ -87,7 +107,7 @@
    ],
    "status": "met",
    "result": {
-    "cold_start_s": 7.0,
+    "cold_start_s": 7.3,
     "en": 15,
     "evidence_items": 180,
     "feedback": 30,
@@ -429,6 +449,16 @@
    "name": "redaction",
    "tests": [
     {
+     "test": "test_logstore.LogTest.test_16_33d3_redaction_repeated_on_the_same_closed_file",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
+     "test": "test_logstore.LogTest.test_16_33d3_tampering_with_an_already_redacted_record_is_caught",
+     "outcome": "pass",
+     "detail": null
+    },
+    {
      "test": "test_logstore.LogTest.test_33d3_redacted_record_other_fields_bound_by_its_redaction_record",
      "outcome": "pass",
      "detail": null
@@ -725,9 +755,9 @@
     },
     "35_rollback": {
      "note": "worker restarted in-process with the encoder already cached; a cold worker start adds the measured cold start",
-     "release_from": "839c56929b1b",
-     "release_to": "9d677c8405ae",
-     "seconds": 1.4,
+     "release_from": "649ae46ba8c9",
+     "release_to": "a2ae31d7ea94",
+     "seconds": 1.6,
      "smoke_ok": 10
     }
    }

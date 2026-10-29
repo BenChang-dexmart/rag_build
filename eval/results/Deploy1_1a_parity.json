@@ -24,7 +24,11 @@
   }
  },
  "dense_live_encoded": 547,
- "seconds": 516.0,
+ "seconds": 516.5,
+ "reranker_device": {
+  "device_name": "Intel(R) UHD Graphics (iGPU)",
+  "device_architecture": "GPU: vendor=0x8086 arch=v12.3.0"
+ },
  "n_differences": 0,
  "stored_query_vectors_in_master": 379
 }

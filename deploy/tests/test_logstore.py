@@ -245,6 +245,102 @@ class LogTest(unittest.TestCase):
         new.write_bytes(b"".join(logstore.line(x) for x in recs))
         self.assertFalse(logstore.verify(self.cfg)["ok"])
 
+    def _redact(self, st, ids, fields):
+        return logstore.redact(st, ids, fields, "erasure (test)", "admin1", "operator", lambda: H.anchor_now(self.cfg))
+
+    def _by_request(self, name: str) -> dict:
+        return {(x.get("request_id"), x["kind"]): x for x in logstore.read_records(self.cfg.logs / name)[0] if x.get("request_id")}
+
+    def test_16_33d3_redaction_repeated_on_the_same_closed_file(self):
+        """Item 16: a day file may be redacted again and again (another user, another field, a record twice); the old
+        file is checked with the verifier's rule (redaction record + earlier anchor), so it never aborts for an
+        already-redacted record."""
+        st = self._closed_two_users()
+        alice, bob = {f"r{i}" for i in range(5)}, {f"r{i}" for i in range(5, 10)}
+        self._redact(st, alice, ["question"])  # 1: alice, question
+        self.assertTrue(logstore.verify(self.cfg)["ok"])
+        res = self._redact(st, bob, ["user.display_name"])  # 2: another user, another field, on the already-redacted file
+        self.assertEqual([f["new"] for f in res["files"]], ["req-2026-10-29.r2.closed.jsonl"])
+        v = logstore.verify(self.cfg)
+        self.assertTrue(v["ok"], v["errors"])
+        recs = self._by_request("req-2026-10-29.r2.closed.jsonl")
+        self.assertEqual(recs[("r0", "request")]["question"], "[redacted]")
+        self.assertEqual(recs[("r0", "request")]["user"]["display_name"], "Name alice", "alice's other field: not asked yet")
+        self.assertEqual(recs[("r5", "request")]["user"]["display_name"], "[redacted]")
+        self.assertEqual(recs[("r5", "request")]["question"], "synthetic question 5 by bob")
+        res = self._redact(st, alice, ["question_nfkc", "user.display_name"])  # 3: alice again (record redacted twice)
+        self.assertEqual([f["new"] for f in res["files"]], ["req-2026-10-29.r3.closed.jsonl"])
+        v = logstore.verify(self.cfg)
+        self.assertTrue(v["ok"], v["errors"])
+        recs = self._by_request("req-2026-10-29.r3.closed.jsonl")
+        for k in ("question", "question_nfkc"):
+            self.assertEqual(recs[("r0", "request")][k], "[redacted]")
+        self.assertEqual(recs[("r0", "request")]["user"]["display_name"], "[redacted]")
+        self.assertEqual(recs[("r5", "request")]["user"]["display_name"], "[redacted]", "bob stays redacted")
+        self.assertEqual(sorted(p.name for p in self.cfg.logs.glob("req-2026-10-29.*closed.jsonl")),
+                         ["req-2026-10-29.r3.closed.jsonl"], "only the newest copy is left")
+
+    def test_16_33d3_tampering_with_an_already_redacted_record_is_caught(self):
+        for recompute in (False, True):
+            with self.subTest(recompute_content_sha256=recompute):
+                cfg, d = H.tmp_cfg()
+                self.cfg, self.d0 = cfg, self.d
+                try:
+                    st = self._closed_two_users()
+                    self._redact(st, {"r0"}, ["question"])
+                    H.anchor_now(cfg)
+                    self.assertTrue(logstore.verify(cfg)["ok"])
+                    new = next(cfg.logs.glob("req-2026-10-29.r1.closed.jsonl"))
+                    ok_recs = logstore.read_records(new)[0]
+                    ctx = logstore.RedactionCtx(logstore.read_anchors(cfg.anchor / "anchors.jsonl"), logstore._all_records(cfg))
+                    self.assertTrue(logstore.chain_ok(ok_recs, ctx=ctx), "untouched: accepted through its redaction record")
+                    self.assertFalse(logstore.chain_ok(ok_recs), "without a redaction record a redacted record is refused")
+                    i = next(k for k, x in enumerate(ok_recs) if x.get("redacted_by") and x.get("kind") == "request")
+                    recs = json.loads(json.dumps(ok_recs))
+                    recs[i]["question"] = "a forged question"  # an already-redacted record changed
+                    if recompute:
+                        recs[i]["content_sha256"] = logstore.plain_hash(recs[i])
+                    self.assertFalse(logstore.chain_ok(recs, ctx=ctx))
+                    os.chmod(new, 0o600)
+                    new.write_bytes(b"".join(logstore.line(x) for x in recs))
+                    v = logstore.verify(cfg)
+                    self.assertFalse(v["ok"])
+                    self.assertTrue(any(e.get("seq") == i and "redacted record" in e.get("error", "") for e in v["errors"]), v["errors"])
+                    with self.assertRaises(logstore.RedactionAborted):  # a later redaction refuses to build on it
+                        logstore.redact(st, {"r5"}, ["question"], "t", "a", "o", lambda: H.anchor_now(cfg))
+                    self.assertEqual([p.name for p in cfg.logs.glob("req-2026-10-29.r*.closed.jsonl")],
+                                     ["req-2026-10-29.r1.closed.jsonl"])
+                finally:
+                    H.cleanup(d)
+
+    def test_16_redaction_aborts_on_a_target_record_without_nonce(self):
+        """A record written before the nonce existed cannot be redacted with its nonce: abort naming it, never skip."""
+        from unittest import mock
+
+        def legacy_write(store, rec):  # the pre-nonce record format
+            rec = dict(rec, seq=store.seq, prev_sha256=store.prev)
+            rec["sha256"] = logstore.rec_hash(rec)
+            os.write(store.fd, logstore.line(rec))
+            store.seq, store.prev, store.count = store.seq + 1, rec["sha256"], store.count + 1
+            return rec
+        st = H.store(self.cfg, self.clock)
+        with mock.patch.object(logstore.LogStore, "_write", legacy_write):
+            st.append({"kind": "request_start", "request_id": "r0", "user": {"username": "alice", "display_name": "Name alice"}})
+            st.append(req(0))
+        self.fill(st, 4, "bob", start=1)
+        st.close_day()
+        H.anchor_now(self.cfg)
+        old = next(self.cfg.logs.glob("req-2026-10-29.closed.jsonl"))
+        before = old.read_bytes()
+        with self.assertRaises(logstore.RedactionAborted) as cm:
+            self._redact(st, {"r0"}, ["question"])
+        msg = str(cm.exception)
+        self.assertIn("seq 2", msg)  # seq 1 is r0's request_start (no question field)
+        self.assertIn("no nonce", msg)
+        self.assertEqual(old.read_bytes(), before)
+        self.assertEqual(list(self.cfg.logs.glob("*.r1.*")), [])
+        self.assertTrue(logstore.verify(self.cfg)["ok"])
+
     def test_33d3_redacted_record_other_fields_bound_by_its_redaction_record(self):
         st = self._closed_two_users()
         logstore.redact(st, {"r0"}, ["question", "question_nfkc"], "t", "a", "o", lambda: H.anchor_now(self.cfg))

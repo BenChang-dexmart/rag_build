@@ -362,10 +362,52 @@ class LogStore:
         return out
 
 
-def chain_ok(recs: list[dict]) -> bool:
+class RedactionCtx:
+    """What a redacted record is checked against (item 16): the `redaction` records naming it and the anchors, in order.
+    One rule for the verifier and for the old-file check of a later redaction (record_check); built from every file."""
+
+    def __init__(self, anchors: list[dict], records):
+        self.anchors = anchors
+        self.reds: dict = {}  # (segment, seq) -> the last redaction record target naming it
+        for _, x in records:
+            if x.get("kind") == "redaction":
+                for t in x["targets"]:
+                    self.reds[(t["segment"], t["seq"])] = t | {"redaction_id": x["redaction_id"]}
+        self.red_pos: dict[str, int] = {}  # position of the first anchor of each redaction (anchors before it predate it)
+        for i, a in enumerate(anchors):
+            if a.get("redaction_id") and a["redaction_id"] not in self.red_pos:
+                self.red_pos[a["redaction_id"]] = i
+
+
+NO_REDACTIONS = RedactionCtx([], [])
+
+
+def record_check(seg: str, x: dict, ctx: RedactionCtx = NO_REDACTIONS) -> tuple[str | None, bool]:
+    """(error or None, is_redacted) for one record's content against its sha256. A plain record must reproduce its sha256.
+    A redacted record (item 16: its content no longer matches the sha256) is accepted only through a matching redaction
+    record whose content hash it reproduces, and when an anchor made before that redaction covers the original record;
+    this holds for a record redacted again by a later redaction (the latest redaction record names it)."""
+    if x.get("redacted_by") is None:
+        return (None if rec_hash(x) == x.get("sha256") else "content does not match sha256"), False
+    t = ctx.reds.get((seg, x.get("seq")))
+    fl = (t or {}).get("fields") or []
+    covered = t is not None and any(a.get("segment") == seg and a.get("seq") is not None and a["seq"] >= x["seq"]
+                                    for a in ctx.anchors[:ctx.red_pos.get(t["redaction_id"], 0)])
+    if not (t and x["redacted_by"] == t["redaction_id"] and t["old_sha256"] == x.get("sha256")
+            and x.get("content_sha256") == rec_hash(x) == t.get("new_content_sha256")
+            and set(fl) <= set(REDACTABLE) | {NONCE} and NONCE in fl and all(_get(x, f) == REDACTED for f in fl)):
+        return "redacted record without a matching redaction record", True
+    if not covered:
+        return "redacted record not covered by an earlier anchored digest", True
+    return None, True
+
+
+def chain_ok(recs: list[dict], seg: str | None = None, ctx: RedactionCtx = NO_REDACTIONS) -> bool:
+    """seq / prev_sha256 chain and every record through record_check; without a ctx no record may be redacted."""
     prev = recs[0]["prev_sha256"] if recs else None
+    seg = seg or (recs[0].get("segment") if recs else None)
     for i, x in enumerate(recs):
-        if x.get("seq") != i or x.get("prev_sha256") != prev or rec_hash(x) != x.get("sha256"):
+        if x.get("seq") != i or x.get("prev_sha256") != prev or record_check(seg, x, ctx)[0]:
             return False
         prev = x["sha256"]
     return True
@@ -423,15 +465,7 @@ def verify(cfg: Config) -> dict:
             continue
         files[seg] = {"path": sg.path, "recs": recs, "state": sg.state}
         all_recs += [(seg, x) for x in recs]
-    reds = {}
-    for _, x in all_recs:
-        if x.get("kind") == "redaction":
-            for t in x["targets"]:
-                reds[(t["segment"], t["seq"])] = t | {"redaction_id": x["redaction_id"]}
-    red_pos: dict[str, int] = {}  # position of the first anchor of each redaction (anchors before it predate it)
-    for i, a in enumerate(anchors):
-        if a.get("redaction_id") and a["redaction_id"] not in red_pos:
-            red_pos[a["redaction_id"]] = i
+    ctx = RedactionCtx(anchors, all_recs)
     last_anch: dict[str, dict] = {}
     for a in anchors:
         if a.get("seq") is not None and (a.get("segment") not in last_anch or a["seq"] >= last_anch[a["segment"]]["seq"]):
@@ -452,23 +486,11 @@ def verify(cfg: Config) -> dict:
                 errors.append(where | {"error": "checkpoint does not continue the chain"})
         elif x.get("prev_sha256") != prev:
             errors.append(where | {"error": "prev_sha256 break"})
-        if x.get("redacted_by") is not None:
-            # item 16: content no longer matches sha256; accepted only with a matching redaction record whose content
-            # hash it reproduces, and when an anchor made before the redaction covers the original record
-            t = reds.get((seg, x.get("seq")))
-            fl = (t or {}).get("fields") or []
-            covered = t is not None and any(a.get("segment") == seg and a.get("seq") is not None and a["seq"] >= x["seq"]
-                                            for a in anchors[:red_pos.get(t["redaction_id"], 0)])
-            if not (t and x["redacted_by"] == t["redaction_id"] and t["old_sha256"] == x.get("sha256")
-                    and x.get("content_sha256") == rec_hash(x) == t.get("new_content_sha256")
-                    and set(fl) <= set(REDACTABLE) | {NONCE} and NONCE in fl and all(_get(x, f) == REDACTED for f in fl)):
-                errors.append(where | {"error": "redacted record without a matching redaction record"})
-            elif not covered:
-                errors.append(where | {"error": "redacted record not covered by an earlier anchored digest"})
-            else:
-                redacted += 1
-        elif rec_hash(x) != x.get("sha256"):
-            errors.append(where | {"error": "content does not match sha256"})
+        err, was_redacted = record_check(seg, x, ctx)  # item 16: the one rule, shared with redact()'s old-file check
+        if err:
+            errors.append(where | {"error": err})
+        elif was_redacted:
+            redacted += 1
         if files[seg]["state"] == "unclosed" and (x.get("seq") or 0) > last_anch.get(seg, {}).get("seq", -1):
             damage += errors
             errors = errors_here
@@ -512,6 +534,16 @@ def verify(cfg: Config) -> dict:
             "redacted_records": redacted, "unanchored_tail": tail, "awaiting_anchor": awaiting,
             "unclosed": sorted(seg for seg, f in files.items() if f["state"] == "unclosed"), "unclosed_damage": damage,
             "n_anchors": len(anchors)}
+
+
+def _all_records(cfg: Config) -> list[tuple[str, dict]]:
+    """(segment, record) over every log file, in file order (the input of RedactionCtx)."""
+    out = []
+    for sg in segments(cfg.logs):
+        recs = read_records(sg.path)[0]
+        if recs:
+            out += [(recs[0].get("segment"), x) for x in recs]
+    return out
 
 
 def _get(rec: dict, field: str):
@@ -609,7 +641,11 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
             seg = recs[0]["segment"]
             idx = {i: [f for f in fields if _get(x, f) is not None]
                    for i, x in enumerate(recs) if x.get("request_id") in request_ids}
-            idx = {i: f + [NONCE] for i, f in idx.items() if f and NONCE in recs[i]}  # the nonce goes with the text
+            for i, f in idx.items():
+                if f and NONCE not in recs[i]:  # fail closed: never leave a target's text in the log without saying so
+                    raise RedactionAborted(f"redaction aborted: target record seq {i} of segment {seg} ({sg.path.name}, "
+                                           f"request {recs[i].get('request_id')}) has no {NONCE} key; it cannot be redacted")
+            idx = {i: f + [NONCE] for i, f in idx.items() if f}  # the nonce goes with the text
             if not idx:
                 continue
             anchored = [a for a in anchors if a.get("segment") == seg and a.get("file_sha256")]
@@ -633,6 +669,8 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
         if not plan:
             return {"redaction_id": rid, "files": [], "targets": 0}
         changes = other_stores(rid, request_ids, fields, dry=True) if other_stores else []
+        # the old files are checked against the redactions and anchors that exist BEFORE this one
+        old_ctx = RedactionCtx(anchors, _all_records(cfg))
         # 2. the redaction record in the current open file
         store._write({"kind": "redaction", "redaction_id": rid, "targets": [t for p in plan for t in p[4]],
                       "reason": reason, "actor": actor, "approved_by": approver, "fields": fields, "stores": changes,
@@ -654,7 +692,7 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
             try:
                 check_redaction(raw, out.read_bytes().splitlines(keepends=True)[:len(raw)], idx, rid)
                 old_recs = [json.loads(x) for x in raw]
-                if not chain_ok(old_recs):
+                if not chain_ok(old_recs, ctx=old_ctx):
                     raise RedactionAborted("redaction aborted: the old file does not verify")
             except RedactionAborted:
                 out.unlink()

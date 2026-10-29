@@ -108,6 +108,17 @@ def live_allowed(flag: bool) -> tuple[bool, str]:
     return True, "ok"
 
 
+def igpu_status(par: dict) -> tuple[bool | None, str]:
+    """30(a) `live_igpu` from what the parity run itself recorded (`reranker_device`), never from the GPU holders at
+    merge time. True: the run's reranker ran on that Intel device; False: it loaded none; None: the file has no field."""
+    if "reranker_device" not in par:
+        return None, "unknown: the parity output has no reranker_device field (recorded by deploy.parity); rerun parity"
+    dev = par["reranker_device"]
+    if not dev or not dev.get("device_name"):
+        return False, "the parity run loaded no reranker (--no-igpu, or every rerank pair was already stored)"
+    return True, f"the parity run's reranker ran on {dev['device_name']} ({dev.get('device_architecture')})"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--load", type=Path, help="deploy.load output (item 34) to include")
@@ -126,7 +137,7 @@ def main() -> int:
         rows = res.rows
     fragments = {p.stem: json.loads(p.read_text()) for p in frag.glob("*.json")}
     # 30(a)
-    live, why = live_allowed(a.live_igpu)
+    live, why = live_allowed(a.live_igpu)  # only decides whether a fresh in-script parity run may load the iGPU
     if a.parity:
         par = json.loads(a.parity.read_text())
     else:
@@ -139,6 +150,7 @@ def main() -> int:
         if pr.returncode:
             raise SystemExit(f"parity run failed ({pr.returncode}):\n{pr.stderr[-3000:]}")
         par = json.loads(po.read_text())
+    live_igpu, live_why = igpu_status(par)
     after = baseline()
     rp = subprocess.run(["python3", "package.py", "--replay-dev"], cwd=REPO, capture_output=True, text=True)
     after["replay_dev_exit"] = rp.returncode
@@ -154,15 +166,18 @@ def main() -> int:
             v["status"] = "not met" if ("fail" in oc or "error" in oc) else ("pending" if all(o == "skip" for o in oc) else "met")
     a30 = items["30a"]
     a30["result"] = {k: par[k] for k in ("n", "compared", "n_differences", "by_set", "dense_live_encoded", "seconds")} | {
-        "needs_igpu": len(par["needs_igpu"]), "differences": par["differences"], "live_igpu": live, "live_reason": why,
+        "needs_igpu": len(par["needs_igpu"]), "differences": par["differences"], "live_igpu": live_igpu, "live_reason": live_why,
+        "reranker_device": par.get("reranker_device"),
         "source": (f"reused deploy.parity output {a.parity.name}: the in-script run was refused by the 2.5 GB memory gate "
                    "while another session's job held RAM; the standalone run used the code hashed below") if a.parity
                   else "run by this script",
         "code_sha256": {f: sha256_file(REPO / "deploy" / f) for f in ("search.py", "tiers.py", "parity.py")}}
-    a30["status"] = "met" if par["compared"] == 547 and par["n_differences"] == 0 else (
-        "not met" if par["n_differences"] else "pending")
+    # 30(a) says "run on this machine with the iGPU": met needs the recorded device too (claude_2 ruling 2026-10-29)
+    a30["status"] = "not met" if par["n_differences"] else (
+        "met" if par["compared"] == 547 and live_igpu is True else "pending")
     if a30["status"] == "pending":
-        a30["pending_reason"] = f"{len(par['needs_igpu'])} questions need live iGPU rerank scoring ({why})"
+        a30["pending_reason"] = (f"{len(par['needs_igpu'])} questions need live iGPU rerank scoring; "
+                                 f"live_igpu {live_igpu} ({live_why}; fresh run: {why})")
     for k in ("30b", "30f", "30g", "30j", "33e"):
         if k in fragments:
             items[k]["result"] = fragments[k]
