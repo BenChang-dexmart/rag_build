@@ -30,6 +30,8 @@ HOLDOUT_V3 = ROOT / "eval" / "holdout_v3.jsonl"  # Benchmark-4: fresh sealed hol
 BENCH_EN = ROOT / "eval" / "benchmark_v2_dev_en.jsonl"  # Benchmark-5 item 1: English dev slice (answerable only)
 HOLDOUT_V4 = ROOT / "eval" / "holdout_v4.jsonl"  # Benchmark-5 item 1: sealed, about 35 % English
 HOLDOUT_V5 = ROOT / "eval" / "holdout_v5.jsonl"  # Filter-2.5 (Benchmark-6): sealed; read only with Filter2_freeze.json parts 1 and 2 committed
+HOLDOUT_V7_GATE = ROOT / "eval" / "holdout_v7_gate.jsonl"  # Benchmark-8 part A (hg8-): sealed Gate behaviour set
+HOLDOUT_V7_FACT = ROOT / "eval" / "holdout_v7_fact.jsonl"  # Benchmark-8 part B (hf8-): sealed CANopen / MIT factual set
 GPU1_FREEZE = ROOT / "eval" / "results" / "GPU1_freeze.json"  # holdout_v4 is scored and embedded only after this is committed
 
 
@@ -50,7 +52,7 @@ def freeze_committed(path: Path | None = None, root: Path = ROOT, keys: tuple = 
     run = lambda *a: subprocess.run(["git", *a], cwd=root, capture_output=True).returncode  # noqa: E731
     return run("ls-files", "--error-unmatch", str(p)) == 0 and run("diff", "--quiet", "HEAD", "--", str(p)) == 0
 NEW_V2 = ("bv2-", "ho3-", "ho4-")  # ids of questions written in BV2 (new dev, new holdout)
-NEW_V5 = ("en-", "ho5-", "ho6-", "ho7-")  # Benchmark-5, -6 and -7 ids; they also carry a lang:zh / lang:en note
+NEW_V5 = ("en-", "ho5-", "ho6-", "ho7-", "hg8-", "hf8-")  # Benchmark-5, -6, -7 and -8 ids; they also carry a lang:zh / lang:en note
 MIN_EVIDENCE = 8  # BV2 item 5
 
 CATEGORIES = {

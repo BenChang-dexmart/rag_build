@@ -1473,7 +1473,10 @@ Description carried by every part A report: "fresh, unseen questions from a fail
 
 ### Result
 
-(pending)
+- 2026-10-29 phase 1 (tooling and briefs; no question written): `eval/bv2.py` `--stage bv8` (targets `merge gate` / `merge fact`; new commands `provenance`, `jaccard`, `family`, `drop_cap`, `spare`, `status`), `eval/benchmark.py` (`HOLDOUT_V7_GATE`, `HOLDOUT_V7_FACT`, prefixes in `NEW_V5`), `pipeline.py` (`update_sets()` with the two v7 files), `test_bv8.py` (64 passed). Freezes unaffected (`llm1.freeze_part1_status()` ok, `gpu.f2_check_part1()` passes; neither hashes `eval/benchmark.py`).
+- Bound before any writer runs (item 8): `gen8.py` sha256 `8b21dbf8c5a4ee559c3e5a3b0ed6837de8008259717f113b2145cc9fc3b29a78` (hard-coded as `GEN8_SHA256` in `bv2.py`); `plan.json` sha256 `f3f7c1c8b2ce447b3ce3f391c16e790783139304f2842cb91fd1c85e86abe9d4`. Plan counts: part A 160 (zh 80 / en 80, 40 per class, partial 20, generic 20, trap PASS/ABSTAIN 30/10) + 1 spare batch per floor class; part B 150 (CANopen 105, MIT 25, lookup 20, zh 75 / en 75, doc_form 12).
+- Dated note 2026-10-29 (claude_2, COLLABORATION decision 12): item 12's per-class |zh − en| ≤ 2 merge refusal applies to CLARIFY and ABSTAIN (the classes with spares); for trap and PASS control, which have no spare, an imbalance above 2 is reported, not refused (item 3: other shortfalls are accepted and listed), so the stage cannot deadlock. Implementer choices recorded: provenance misses counted at a separate `provenance B` step; 1–2 digit h forms accepted on the evidence side; trap ABSTAIN rows (no `relevant`) are not section-capped; CLARIFY also refuses bare model numbers; comparison agents keep/drop only, a third rewrite becomes a drop; spare language goes to the lower merge count, ties to zh.
+
 
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 

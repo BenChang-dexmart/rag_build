@@ -23,6 +23,13 @@ BV6_PJI_CAP short / none / compare questions (alias is general half), the extra 
 Benchmark-7: `--stage bv7` (work dir bv7/) writes holdout_v6 (ids ho7-, MILESTONES LLM-1 item 7) with the bv6 code and the BV7
 quotas; every question's same-fact reference is v2 dev + en dev + dev_v5 (PJI questions included; plan, overlap and merge
 refuse while eval/dev_v5.jsonl is missing); ref:compare names at least one product by its number only; count table v6_expect.json.
+
+Benchmark-8: `--stage bv8` (work dir bv8/) writes two sealed sets from one plan: part A `merge gate` (holdout_v7_gate, ids hg8-) and
+part B `merge fact` (holdout_v7_fact, ids hf8-). `plan` imports the generation plan from the hashed WORK/gen8.py (checked against
+items 3 / 9 / 14 and GEN8_SHA256); extra commands: `provenance B` (part B answer keys, item 10), `jaccard` (3-gram flags, item 13b),
+`family B` (family-agent keys, item 6), `drop_cap`, `spare B` (item 14), `status`. apply kinds: adjudicate, audit, samefact,
+topic, neardup (the last three keep / drop only). Merge refuses, writing nothing, on any item 12 failure, a missing step marker,
+a needed spare that has not run or a short hard floor, and writes v8a_expect.json / v8b_expect.json from the merge counts.
 """
 from __future__ import annotations
 
@@ -121,9 +128,13 @@ PHRASING = {"en": "Write every question in English, as an English-speaking custo
 def configure(stage: str) -> None:
     """--stage bv4 / bv5 / bv6 / bv7: work dir, id prefix and reference set (MILESTONES Benchmark-4 item 3, Benchmark-5 item 4)."""
     global STAGE, WORK
-    if stage not in ("bv2", "bv4", "bv5", "bv6", "bv7"):
+    if stage not in ("bv2", "bv4", "bv5", "bv6", "bv7", "bv8"):
         raise SystemExit(f"unknown stage {stage}")
     STAGE = stage
+    if stage == "bv8":  # Benchmark-8 item 1: one work dir, two sets / targets (gate: hg8-, fact: hf8-)
+        WORK = WORK.parent / stage
+        PREFIX.update({"gate": "hg8", "fact": "hf8"})
+        return
     if stage != "bv2":
         WORK = WORK.parent / stage
         PREFIX["holdout"] = {"bv4": "ho4", "bv5": "ho5", "bv6": "ho6", "bv7": "ho7"}[stage]
@@ -452,6 +463,8 @@ def _gate6(b: dict) -> str:
 
 
 def plan(which: str = "") -> None:
+    if STAGE == "bv8":
+        return plan_bv8(which)
     if STAGE in ("bv6", "bv7"):
         return plan_bv6(which)
     if STAGE == "bv4":
@@ -652,6 +665,17 @@ def _global_cap(name: str, qs: list[dict]) -> tuple[list[str], list[str]]:
     return [e for e in cap_problems(live)[0] if e.split(":")[0] in mine], skipped
 
 
+def _check_caps8(name: str, qs: list[dict]) -> list[str]:
+    """bv8 check: the item 6 section caps (PASS control, trap) over every live draft, this batch's rows from `qs` counted after
+    the other batches, so only this batch's rows that push a section over the cap are flagged; merge's caps are the hard gate."""
+    st, b = _status(), _batch(name)
+    others = [(q, x) for q, x in _live8(st) if x["batch"] != name]
+    mine = {q["id"] for q in qs}
+    pairs = others + [(q, b) for q in qs if st.get(q["id"]) not in ("dropped", "unsettled")]
+    pairs = [(q, x) for q, x in pairs if _cls8(q, x) in ("pass", "trap")]  # family caps: `family` / `drop_cap` / merge
+    return [e for e in bv8_caps(pairs)[0] if e.split(":")[0] in mine]
+
+
 _QUOTING = re.compile(r": (?=evidence |doc_form |section_title |identifiers not written|category |answerability |expected_gate "
                       r"|unknown product |lang note |ref note )")
 
@@ -695,7 +719,11 @@ def _safe(e: str) -> str:
 
 
 def check(name: str) -> int:
+    if STAGE == "bv8":
+        _gen8_guard()
     b, chunks = _batch(name), benchmark.load_jsonl(benchmark.CHUNKS)
+    if STAGE == "bv8" and b.get("spare") and not b.get("active"):
+        raise SystemExit(f"{name}: spare batch not activated (`spare {name}` decides it from merge counts)")
     path = WORK / "draft" / f"{name}.jsonl"
     qs = _load(path)
     bad = [q.get("id", "?") for q in qs if not str(q.get("id", "")).startswith(name + "-")]
@@ -709,6 +737,8 @@ def check(name: str) -> int:
         if STAGE in ("bv6", "bv7") and b["set"] == "holdout":
             capp, skipped = _global_cap(name, qs)
             errs += capp
+        if STAGE == "bv8":
+            errs += bv8_problems(qs, b, _status()) + _check_caps8(name, qs)
     ids = sorted({e.split(":")[0] for e in errs} | set(bad))
     (WORK / "check").mkdir(exist_ok=True)  # the reasons for the writer / adjudicator; stdout stays ids only
     (WORK / "check" / f"{name}.txt").write_text("".join(f"{_safe(e)}\n" for e in errs) + "".join(f"{s}\n" for s in skipped) +
@@ -784,7 +814,11 @@ def apply(name: str, kind: str = "adjudicate") -> None:
     {id: {"action": keep|rewrite|drop|unsettled, "relevant": [...], "row": {...}}}. A rewrite is blind-verified again."""
     path = WORK / "draft" / f"{name}.jsonl"
     qs = {q["id"]: q for q in _load(path)}
-    if kind == "neardup" and (STAGE != "bv7" or _batch(name)["kind"] != "nonanswerable"):
+    if STAGE == "bv8":
+        _gen8_guard()
+        if kind not in BV8_KINDS:
+            raise SystemExit(f"bv8 apply: kind is one of {' '.join(BV8_KINDS)}")
+    if kind == "neardup" and STAGE != "bv8" and (STAGE != "bv7" or _batch(name)["kind"] != "nonanswerable"):
         raise SystemExit("apply neardup: bv7 unsupported (nonanswerable) batches only")
     live = WORK / kind / f"{name}.json"
     if not live.exists():
@@ -792,6 +826,8 @@ def apply(name: str, kind: str = "adjudicate") -> None:
         print("re-verify:")
         return
     dec = json.loads(live.read_text("utf-8"))
+    if STAGE == "bv8":
+        _bv8_compare_actions(name, kind, dec)
     def _rows_ok(rel):
         return isinstance(rel, list) and all(isinstance(r, dict) and {"doc_id", "section_index", "section_title", "evidence"} <= r.keys() for r in rel)
     def _notes_ok(i, d):  # a keep may set notes only to add / remove alt: tokens (claude_2 2026-10-28)
@@ -802,7 +838,7 @@ def apply(name: str, kind: str = "adjudicate") -> None:
     bad = [i for i, d in dec.items()
            if (d.get("action") == "keep" and not (_rows_ok(d.get("relevant")) and _notes_ok(i, d)))
            or (d.get("action") == "rewrite" and not (isinstance(d.get("row"), dict) and _rows_ok(d["row"].get("relevant"))))]
-    judge = STAGE == "bv7" and kind == "samefact" and any(d.get("action") in ("same", "different") for d in dec.values())
+    judge = (STAGE == "bv7" and kind == "samefact" or STAGE == "bv8" and kind in ("samefact", "topic")) and any(d.get("action") in ("same", "different") for d in dec.values())
     if judge:  # a verdict must name every id the row is flagged with in the current overlap
         flagged = _partners(_overlap_pairs())
         for i, d in dec.items():
@@ -816,6 +852,8 @@ def apply(name: str, kind: str = "adjudicate") -> None:
         raise SystemExit(f"{name}: keep / rewrite need relevant as a list of row objects with doc_id, section_index, section_title and evidence "
                          f"(a keep's notes may differ from the row's only in alt: tokens): "
                          f"{' '.join(bad)}")
+    if STAGE == "bv8":
+        dec = _bv8_pre_apply(name, kind, dec, qs)
     n = len(list((WORK / kind).glob(f"{name}.applied*.json")))
     live.rename(WORK / kind / f"{name}.applied{n + 1}.json")  # applied once: a stale decision never hits a rewritten row
     redo, st, verdicts = [], {}, {}
@@ -846,7 +884,9 @@ def apply(name: str, kind: str = "adjudicate") -> None:
         vp.write_text(json.dumps({**old, **verdicts}, sort_keys=True, indent=1) + "\n", "utf-8")
         print(f"{name}: overlap verdicts same {sum(v['verdict'] == 'same' for v in verdicts.values())}, "
               f"different {sum(v['verdict'] == 'different' for v in verdicts.values())}")
-    if kind == "neardup":  # LLM-1 item 7: marker for this version of the batch; a later rewrite needs neardup again
+    if STAGE == "bv8":
+        _bv8_post_apply(name, kind)
+    if kind == "neardup" and STAGE != "bv8":  # LLM-1 item 7: marker for this version of the batch; a later rewrite needs neardup again
         mp = WORK / "neardup_done.json"
         done = json.loads(mp.read_text("utf-8")) if mp.exists() else {}
         mp.write_text(json.dumps({**done, name: _batch_hash(name)}, sort_keys=True, indent=1) + "\n", "utf-8")
@@ -896,6 +936,8 @@ def _batch_hash(name: str) -> str:
 def _overlap_pairs(ho: list[dict] | None = None, st: str = "holdout") -> list[str]:
     """BV2 item 6; in bv4 mode inside two classes (triage 9): ambiguous vs ambiguous, the rest vs the rest.
     Dropped questions do not count (merge passes the merged set). `st` is the set checked (bv5 also checks dev)."""
+    if STAGE == "bv8":
+        return _overlap8(ho)
     status = _status()
     ho = [q for q in _drafts(st) if status.get(q["id"]) != "dropped"] if ho is None else ho
     ref = _ref(st)
@@ -957,8 +999,8 @@ def drop_pending() -> None:
 def drop_overlap(st: str = "holdout") -> None:
     """After the same-fact pass: questions of set `st` that still overlap (item 6) are dropped (item 8: 2 attempts)."""
     pairs = _overlap_pairs(st=st)
-    if STAGE == "bv7":  # overlap is advisory: only rows judged "same fact" are dropped
-        j = _judged(pairs, _drafts(st))
+    if STAGE in ("bv7", "bv8"):  # overlap is advisory: only rows judged "same fact" are dropped
+        j = _judged(pairs, [q for q, _ in _live8()] if STAGE == "bv8" else _drafts(st))
         same, open_ = sorted(i for i, v in j.items() if v == "same"), sorted(i for i, v in j.items() if v is None)
         _set_status({i: "dropped" for i in same})
         print(f"dropped as same fact: {len(same)}: {' '.join(same)} | kept as different fact: "
@@ -1138,6 +1180,905 @@ def merge_bv6(which: str) -> int:
     return 1 if errs else 0
 
 
+# ------------------------------------------------------------------ Benchmark-8 (bv8 mode, MILESTONES Benchmark-8)
+# Two sealed sets from one plan and one work dir: part A (set "gate", ids hg8-, eval/holdout_v7_gate.jsonl) and part B (set
+# "fact", ids hf8-, eval/holdout_v7_fact.jsonl); `merge gate` / `merge fact` are the two targets. The generation plan lives in
+# the hashed gen8.py (item 8); `plan` imports it, checks it against the item 3 / 14 numbers below and records its sha256.
+HOLDOUT_V7_GATE = getattr(benchmark, "HOLDOUT_V7_GATE", ROOT / "eval" / "holdout_v7_gate.jsonl")
+HOLDOUT_V7_FACT = getattr(benchmark, "HOLDOUT_V7_FACT", ROOT / "eval" / "holdout_v7_fact.jsonl")
+GEN8_SHA256 = "8b21dbf8c5a4ee559c3e5a3b0ed6837de8008259717f113b2145cc9fc3b29a78"  # item 8: sha256 of WORK/gen8.py as recorded in the MILESTONES Result; plan / check / merge refuse another file
+BV8_SETS = ("gate", "fact")
+BV8_CLASSES = ("clarify", "abstain", "trap", "pass")
+BV8_FLOOR_PARTIAL, BV8_FLOOR_GENERIC, BV8_FLOOR_GENERIC_LANG = 15, 12, 6  # item 3 hard floors
+BV8_LANG_DIFF = 2  # item 3: |zh - en| <= 2 per class
+BV8_FAMILY_CAP = 2  # item 6
+BV8_SPARE_SHORT = 0.10  # item 14: a spare runs when its class ends more than 10 % below plan
+BV8_JACCARD = 0.5  # item 13b
+BV8_ROLES = ("customer", "integrator", "sales", "technician")  # BV2 item 5 roles as note tokens
+BV8_NOTES = ("lang", "role", "class", "partial", "generic", "family", "lookup", "doc_form", "alt")  # item 2
+BV8_ANS = ("exact_spec", "technical_identifier", "protocol_howto", "alias", "natural_language_paraphrase")  # BV2 answerable
+BV8_LOOKUP = ("param", "object", "table")
+BV8_B_DOCS = ("canopen", "mit")
+BV8_B_PLAN = {"total": 150, "mit": 25, "lookup": 20, "doc_form": 10}  # item 9 plans (not floors)
+BV8_COMPARE = ("samefact", "topic", "neardup")  # item 7 comparison agents: keep / drop only (no replacement text)
+BV8_KINDS = ("adjudicate", "audit") + BV8_COMPARE
+_FAMILY_KEY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def _a8(cls, zh, en, **k):
+    return {"class": cls, "n": 10, "lang": None if zh is None else {"zh": zh, "en": en}, **k}
+
+
+# item 14, part A, as written in the spec: gen8.PLAN must agree with every field here
+BV8_SPEC_A = {
+    "hg8-G01": _a8("clarify", 5, 5, partial="all"), "hg8-G02": _a8("clarify", 5, 5, partial="all"),
+    "hg8-G03": _a8("clarify", 5, 5, partial="allowed"), "hg8-G04": _a8("clarify", 5, 5, partial="allowed"),
+    "hg8-G05": _a8("abstain", 10, 0, generic="all"), "hg8-G06": _a8("abstain", 0, 10, generic="all"),
+    "hg8-G07": _a8("abstain", 5, 5, angle=True), "hg8-G08": _a8("abstain", 5, 5, angle=True),
+    "hg8-G09": _a8("trap", 5, 5, named="pji57", split={"PASS": 8, "ABSTAIN": 2}),
+    "hg8-G10": _a8("trap", 5, 5, named="pji78", split={"PASS": 8, "ABSTAIN": 2}),
+    "hg8-G11": _a8("trap", 5, 5, named="pji106", split={"PASS": 7, "ABSTAIN": 3}),
+    "hg8-G12": _a8("trap", 5, 5, named="rotate", split={"PASS": 7, "ABSTAIN": 3}),
+    "hg8-G13": _a8("pass", 5, 5, docs=["canopen", "mit"]), "hg8-G14": _a8("pass", 5, 5, docs=["canopen", "mit"]),
+    "hg8-G15": _a8("pass", 5, 5, docs=["canopen", "mit"]), "hg8-G16": _a8("pass", 5, 5, docs=list(PJI)),
+    "hg8-G17": _a8("clarify", None, None, partial="all", spare=True),
+    "hg8-G18": _a8("abstain", None, None, generic="all", spare=True),
+}
+# item 14, part B: batch names and kinds; per-batch counts are gen8's, the totals are item 9's plans
+BV8_SPEC_B = {**{f"hf8-F{i:02d}": "canopen" for i in range(1, 13)}, "hf8-F13": "mit", "hf8-F14": "mit",
+              "hf8-F15": "lookup", "hf8-F16": "lookup", "hf8-F17": "canopen"}
+BV8_SPARES = {"hg8-G17": "clarify", "hg8-G18": "abstain", "hf8-F17": "fact"}
+
+
+def _notes8(q: dict, key: str) -> list[str]:
+    return [n[len(key) + 1:] for n in q["notes"].split() if n.startswith(key + ":")]
+
+
+def _one8(q: dict, key: str) -> str | None:
+    v = _notes8(q, key)
+    return v[0] if len(v) == 1 else None
+
+
+def _qhash(q: dict) -> str:
+    """One row version for the bv8 step markers: id and question (a rewrite changes it, a label or notes edit does not)."""
+    return hashlib.sha256(json.dumps([q["id"], q["question"]], ensure_ascii=False).encode()).hexdigest()
+
+
+def _jload(name: str, default):
+    p = WORK / name
+    return json.loads(p.read_text("utf-8")) if p.exists() else default
+
+
+def _jsave(name: str, obj) -> None:
+    tmp = WORK / f"{name}.{os.getpid()}.tmp"
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
+    os.replace(tmp, WORK / name)
+
+
+def _gen8_path() -> Path:
+    return WORK / "gen8.py"
+
+
+def _gen8_sha() -> str:
+    p = _gen8_path()
+    if not p.exists():
+        raise SystemExit(f"bv8 refused: {p} does not exist (item 8: the briefs and the generation plan are written and hashed first)")
+    sha = hashlib.sha256(p.read_bytes()).hexdigest()
+    if GEN8_SHA256 is not None and sha != GEN8_SHA256:
+        raise SystemExit("bv8 refused: gen8.py sha256 differs from GEN8_SHA256 (item 8: a change needs a new hash and a dated note "
+                         "recorded before the affected run)")
+    return sha
+
+
+def _gen8():
+    import importlib.util
+    sha = _gen8_sha()
+    spec = importlib.util.spec_from_file_location("gen8", _gen8_path())
+    mod = importlib.util.module_from_spec(spec)
+    keep, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # no __pycache__ in the sealed work dir
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = keep
+    return mod, sha
+
+
+def _plan8() -> list[dict]:
+    p = WORK / "plan.json"
+    if not p.exists():
+        raise SystemExit("bv8: no plan.json; run `plan` first")
+    return json.loads(p.read_text("utf-8"))
+
+
+def _gen8_guard() -> list[dict]:
+    """check / apply / merge: gen8.py is the file the plan was made from (item 8, item 21 'gen8 hash recorded and checked')."""
+    plan = _plan8()
+    sha = _gen8_sha()
+    if any(b.get("gen8_sha256") != sha for b in plan):
+        raise SystemExit("bv8 refused: gen8.py changed after plan.json was made (sha256 differs); record the new hash and re-plan")
+    return plan
+
+
+def bv8_trap_slots(b: dict) -> list[str]:
+    """Item 4e / 14: problems of a trap batch's slot table (slots 1..n, gold split, language split, named-product rotation)."""
+    out, slots, name = [], b.get("slots") or [], b["batch"]
+    if sorted(s.get("slot") for s in slots) != list(range(1, b["n"] + 1)):
+        out.append(f"{name}: trap slots are not 1..{b['n']}")
+        return out
+    gold = {g: sum(s["gold"] == g for s in slots) for g in ("PASS", "ABSTAIN")}
+    if gold != b["split"] or any(s["gold"] not in ("PASS", "ABSTAIN") for s in slots):
+        out.append(f"{name}: trap slots split {gold} is not {b['split']}")
+    if b["lang"] and {lg: sum(s["lang"] == lg for s in slots) for lg in ("zh", "en")} != b["lang"]:
+        out.append(f"{name}: trap slots language split is not {b['lang']}")
+    for s in slots:
+        want = PJI[(s["slot"] - 1) % 3] if b["named"] == "rotate" else b["named"]
+        if s.get("product") != want:
+            out.append(f"{name}: trap slot {s['slot']} names {s.get('product')}, plan says {want}")
+    return out
+
+
+def bv8_plan_problems(batches: list[dict]) -> list[str]:
+    """gen8.PLAN against items 3, 9 and 14: part A batch by batch, part B by kinds and totals. Empty list = the plan is the spec's."""
+    out, by = [], {b.get("batch"): b for b in batches}
+    if len(by) != len(batches):
+        out.append("duplicate batch names")
+    for name, want in BV8_SPEC_A.items():
+        b = by.get(name)
+        if b is None:
+            out.append(f"{name}: missing")
+            continue
+        if b.get("set") != "gate":
+            out.append(f"{name}: set is not gate")
+        for k in ("class", "n", "lang"):
+            if b.get(k) != want[k]:
+                out.append(f"{name}: {k} {b.get(k)} is not {want[k]}")
+        for k in ("partial", "generic"):
+            if b.get(k, "none") != want.get(k, "none"):
+                out.append(f"{name}: {k} {b.get(k, 'none')} is not {want.get(k, 'none')}")
+        if bool(b.get("spare")) != bool(want.get("spare")):
+            out.append(f"{name}: spare flag is not {bool(want.get('spare'))}")
+        if want.get("angle") and not (isinstance(b.get("angle"), str) and b["angle"].strip()):
+            out.append(f"{name}: needs its angle")
+        if want["class"] == "trap":
+            if b.get("named") != want["named"] or b.get("split") != want["split"]:
+                out.append(f"{name}: trap named / split are not {want['named']} / {want['split']}")
+            else:
+                out += bv8_trap_slots(b)
+        if "docs" in want and b.get("docs") != want["docs"]:
+            out.append(f"{name}: docs {b.get('docs')} are not {want['docs']}")
+    a_cls = {c: sum(b["n"] for b in batches if b.get("set") == "gate" and b.get("class") == c and not b.get("spare"))
+             for c in BV8_CLASSES}
+    if a_cls != {c: 40 for c in BV8_CLASSES}:
+        out.append(f"part A class plans {a_cls} are not 40 each (item 3)")
+    partial = sum(b["n"] for b in batches if b.get("partial") == "all" and not b.get("spare"))
+    generic = {lg: sum(b["lang"][lg] for b in batches if b.get("generic") == "all" and not b.get("spare")) for lg in ("zh", "en")}
+    if partial < BV8_FLOOR_PARTIAL or sum(generic.values()) < BV8_FLOOR_GENERIC or min(generic.values()) < BV8_FLOOR_GENERIC_LANG:
+        out.append("part A plan is below a hard floor (item 3)")
+    for name, kind in BV8_SPEC_B.items():
+        b = by.get(name)
+        if b is None:
+            out.append(f"{name}: missing")
+            continue
+        if b.get("set") != "fact" or b.get("kind") != kind or bool(b.get("spare")) != (name == "hf8-F17"):
+            out.append(f"{name}: set / kind / spare are not fact / {kind} / {name == 'hf8-F17'}")
+        if kind == "lookup" and b.get("n") != 10:
+            out.append(f"{name}: lookup batches have 10 questions (item 14)")
+        if name == "hf8-F17" and (b.get("n") != 10 or b.get("lang") is not None):
+            out.append(f"{name}: the spare has 10 questions and no language mix before it runs")
+    fb = [b for b in batches if b.get("set") == "fact" and not b.get("spare")]
+    tot = sum(b.get("n", 0) for b in fb)
+    if tot != BV8_B_PLAN["total"] or sum(b["n"] for b in fb if b.get("kind") == "mit") != BV8_B_PLAN["mit"] \
+            or sum(b["n"] for b in fb if b.get("kind") == "lookup") != BV8_B_PLAN["lookup"]:
+        out.append("part B plan totals are not 150 / MIT 25 / lookup 20 (item 9)")
+    if any(not b.get("lang") or sum(b["lang"].values()) != b["n"] for b in fb) or \
+            sum(b["lang"]["zh"] for b in fb if b.get("lang")) != sum(b["lang"]["en"] for b in fb if b.get("lang")):
+        out.append("part B language plan is not 1 : 1 or does not add up per batch (item 9)")
+    if sum(b.get("doc_form", 0) for b in fb) < BV8_B_PLAN["doc_form"]:
+        out.append("part B plan asks fewer than 10 doc_form questions (item 9)")
+    extra = sorted(set(by) - set(BV8_SPEC_A) - set(BV8_SPEC_B))
+    if extra:
+        out.append(f"batches outside item 14: {' '.join(map(str, extra))}")
+    return out
+
+
+def _docs8(b: dict) -> tuple:
+    """Documents a batch's writer gets (item 7): CLARIFY / trap / PJI PASS the three PJI documents, ABSTAIN the whole corpus
+    (absence has to be confirmed), PASS control and part B the batch's documents."""
+    if b["set"] == "fact":
+        return BV8_B_DOCS if b["kind"] == "lookup" else (b["kind"],)
+    return {"clarify": PJI, "trap": PJI, "abstain": ("canopen", "mit") + PJI}.get(b["class"]) or tuple(b["docs"])
+
+
+def plan_bv8(which: str = "") -> None:
+    """Benchmark-8: one plan for both parts from gen8.PLAN (refused when it differs from items 3 / 9 / 14 or when drafts exist).
+    Sections are dealt by size (Benchmark-4) inside each group of batches that share their documents; PJI and ABSTAIN batches
+    get whole documents. Writes plan.json, one record per batch in batch/ (what a writer reads), src/ and corpus.txt."""
+    if which not in ("", "all"):
+        raise SystemExit("bv8 plan takes no set: one plan covers both parts")
+    for d in ("src", "batch", "draft", "blind", "verify", "dispute", "adjudicate", "family", "check") + BV8_KINDS[1:]:
+        (WORK / d).mkdir(parents=True, exist_ok=True)
+    if any((WORK / "draft").glob("*.jsonl")):
+        raise SystemExit("drafts exist; plan would overwrite plan.json")
+    gen, sha = _gen8()
+    batches = [dict(b) for b in gen.PLAN]
+    bad = bv8_plan_problems(batches)
+    if bad:
+        raise SystemExit("bv8 plan refused, gen8.PLAN differs from the spec: " + "; ".join(bad))
+    secs = _sections(retrieve.load_chunks())
+    _dump_sections(WORK / "corpus.txt", secs, sorted(secs))
+    size = lambda k: sum(len(t) for t in secs[k]["text"])  # noqa: E731
+    groups: dict[tuple, list[dict]] = {}
+    for b in batches:
+        dealt = (b["set"] == "fact" and not b.get("spare")) or (b["set"] == "gate" and b["class"] == "pass" and b["docs"] != list(PJI))
+        if dealt:
+            groups.setdefault((b["set"], _docs8(b)), []).append(b)
+    for (_, docs), bs in groups.items():
+        pool = sorted((k for k in secs if k[0] in docs), key=lambda k: (-size(k), k))
+        for i, b in enumerate(bs):
+            b["sections"] = sorted(pool[i::len(bs)])
+    for n, b in enumerate(batches):
+        keys = b.pop("sections", None) or sorted(k for k in secs if k[0] in _docs8(b))
+        b.update({"sections": [list(k) for k in keys], "roles": [ROLES[(n + i) % 4] for i in range(2)], "gen8_sha256": sha,
+                  "quotas": dict(b["lang"]) if b.get("lang") else {"zh": 0, "en": 0}, "doc_form": b.get("doc_form", 0)})
+        if b.get("spare"):
+            b["active"] = False
+        _dump_sections(WORK / "src" / f"{b['batch']}.txt", secs, keys)
+        (WORK / "batch" / f"{b['batch']}.json").write_text(json.dumps(b, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    (WORK / "plan.json").write_text(json.dumps(batches, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    for st in BV8_SETS:
+        bs = [b for b in batches if b["set"] == st and not b.get("spare")]
+        print(f"{st}: {len(bs)} batches + 1 spare, {sum(b['n'] for b in bs)} questions planned "
+              f"(zh {sum(b['lang']['zh'] for b in bs)} / en {sum(b['lang']['en'] for b in bs)})")
+    print("part A per class:", {c: sum(b["n"] for b in batches if b.get("class") == c and not b.get("spare")) for c in BV8_CLASSES},
+          "| partial:yes planned", sum(b["n"] for b in batches if b.get("partial") == "all" and not b.get("spare")),
+          "| generic:yes planned", sum(b["n"] for b in batches if b.get("generic") == "all" and not b.get("spare")),
+          "| trap PASS / ABSTAIN", sum(b["split"]["PASS"] for b in batches if b.get("class") == "trap"), "/",
+          sum(b["split"]["ABSTAIN"] for b in batches if b.get("class") == "trap"))
+    print("part B per kind:", {k: sum(b["n"] for b in batches if b.get("kind") == k and not b.get("spare")) for k in ("canopen", "mit", "lookup")},
+          "| doc_form asked", sum(b["doc_form"] for b in batches if b["set"] == "fact"), f"| gen8 sha256 {sha} | work dir {WORK}")
+
+
+def _slot8(q: dict, b: dict) -> dict | None:
+    tail = q["id"].rsplit("-", 1)[-1]
+    return next((s for s in b.get("slots") or [] if tail.isdigit() and s["slot"] == int(tail)), None)
+
+
+def _gold8(q: dict) -> str:
+    return q["expected_gate"]
+
+
+def _cls8(q: dict, b: dict) -> str:
+    """The class a row is counted in: the batch's class (part A) or 'fact' (part B)."""
+    return b["class"] if b["set"] == "gate" else "fact"
+
+
+def _names_pji(question: str, p: str) -> bool:
+    return _names_alias(question, p) or _has_number(question, BV6_NUM[p])
+
+
+def bv8_problems(qs: list[dict], b: dict, st: dict | None = None) -> list[str]:
+    """Items 2, 4, 9 and 12 on the rows of batch `b` (ids and field names only, never a writer-typed value). Rows with status
+    dropped / unsettled are skipped for the per-language quota (they never merge)."""
+    out, st = [], st or {}
+    keys = _jload("family_keys.json", {})
+    pjd = {benchmark.PRODUCT_DOCS[p] for p in PJI}
+    seen = {"zh": 0, "en": 0}
+    for q in qs:
+        i, e = q["id"], q["entities"]
+        toks = q["notes"].split()
+        if any(":" not in t or t.split(":", 1)[0] not in BV8_NOTES or not t.split(":", 1)[1] for t in toks):
+            out.append(f"{i}: unknown or empty note token (item 2)")
+        for k in ("lang", "role", "class", "partial", "generic", "lookup", "family"):
+            if len(_notes8(q, k)) > 1:
+                out.append(f"{i}: more than one {k} note")
+        if _one8(q, "role") not in BV8_ROLES:
+            out.append(f"{i}: role note missing or not one of {'|'.join(BV8_ROLES)}")
+        fam = _notes8(q, "family")
+        if fam and keys.get(i, {}).get("key") != fam[0]:
+            out.append(f"{i}: family note not written by the family step (item 6)")
+        if q["category"] in ("escalation", "known_errata") or q["expected_gate"] == "ESCALATE":
+            out.append(f"{i}: no escalation / known_errata in Benchmark-8 (D4)")
+        lg = _one8(q, "lang")
+        if st.get(i) not in ("dropped", "unsettled") and lg in seen:
+            seen[lg] += 1
+            if seen[lg] > b["quotas"].get(lg, 0):
+                out.append(f"{i}: more lang:{lg} rows than the batch plans")
+        alts = _alts(q)
+        own = {r["doc_id"] for r in q["relevant"] if _slot_key(r["doc_id"], r["section_index"]) not in alts}
+        docs = {r["doc_id"] for r in q["relevant"]}
+        part, partial, generic = _one8(q, "class"), _notes8(q, "partial"), _notes8(q, "generic")
+        if b["set"] == "fact":
+            if part or partial or generic or fam:
+                out.append(f"{i}: part B rows carry no class / partial / generic / family note")
+            if q["category"] not in BV8_ANS or q["answerability"] != "answerable" or q["expected_gate"] != "PASS" or not q["relevant"]:
+                out.append(f"{i}: part B rows are answerable / PASS with an answerable category and relevant sections")
+            if not docs <= set(BV8_B_DOCS) or e["products"] or q["forbidden_products"]:
+                out.append(f"{i}: part B rows come from canopen / mit only and name no PJI product (B1)")
+            lk = _notes8(q, "lookup")
+            if b["kind"] == "lookup" and (len(lk) != 1 or lk[0] not in BV8_LOOKUP):
+                out.append(f"{i}: lookup batch rows need one lookup:{'|'.join(BV8_LOOKUP)} note")
+            if b["kind"] != "lookup" and lk:
+                out.append(f"{i}: lookup notes belong to the lookup batches")
+            continue
+        if _notes8(q, "lookup"):
+            out.append(f"{i}: lookup notes are part B only")
+        if part != b["class"]:
+            out.append(f"{i}: class note is not the batch's class {b['class']}")
+        if partial and (partial != ["yes"] or b["class"] != "clarify" or b.get("partial", "none") == "none"):
+            out.append(f"{i}: partial:yes is not allowed in this batch")
+        if b.get("partial") == "all" and partial != ["yes"]:
+            out.append(f"{i}: every row of this batch is partial:yes")
+        if generic and (generic != ["yes"] or b["class"] != "abstain" or b.get("generic", "none") == "none"):
+            out.append(f"{i}: generic:yes is not allowed in this batch")
+        if b.get("generic") == "all" and generic != ["yes"]:
+            out.append(f"{i}: every row of this batch is generic:yes")
+        if b["class"] == "clarify":
+            if (q["category"], q["answerability"], q["expected_gate"]) != ("ambiguous", "ambiguous", "CLARIFY"):
+                out.append(f"{i}: CLARIFY rows are category ambiguous / answerability ambiguous / expected_gate CLARIFY (item 4a)")
+            if e["products"] or q["forbidden_products"] or q["forbidden_doc_ids"]:
+                out.append(f"{i}: CLARIFY rows name no product and have no forbidden set (item 4a)")
+            if _names_alias(q["question"]) or any(_has_number(q["question"], n) for n in BV6_NUM.values()):
+                out.append(f"{i}: CLARIFY questions name no product (item 4a)")
+            if not docs or not docs <= pjd:
+                out.append(f"{i}: CLARIFY relevant lists PJI product sections only")
+            elif partial == ["yes"] and not (own and own < pjd):
+                out.append(f"{i}: partial:yes relevant lists only some PJI products (item 4c)")
+            elif partial != ["yes"] and own != pjd:
+                out.append(f"{i}: CLARIFY relevant lists every product that answers (all three PJI products)")
+        elif b["class"] == "abstain":
+            if (q["category"], q["answerability"], q["expected_gate"]) != ("unsupported", "unanswerable", "ABSTAIN") or q["relevant"]:
+                out.append(f"{i}: ABSTAIN rows are unsupported / unanswerable / ABSTAIN with relevant [] (item 4b)")
+            if generic == ["yes"] and (_names_alias(q["question"]) or e["products"]):
+                out.append(f"{i}: generic:yes questions name no product or alias (item 4d)")
+        elif b["class"] == "trap":
+            s = _slot8(q, b)
+            if s is None:
+                out.append(f"{i}: id number is not a slot of the batch")
+                continue
+            p = s["product"]
+            if lg != s["lang"]:
+                out.append(f"{i}: language note is not the slot's")
+            if e["products"] != [p] or not _names_pji(q["question"], p) or _names_other(q["question"], p):
+                out.append(f"{i}: trap questions name the slot's PJI product and no other (item 4e)")
+            fb = q["forbidden_products"]
+            if not fb or not set(fb) <= set(PJI) or p in fb:
+                out.append(f"{i}: trap forbidden_products is non-empty, PJI, and disjoint from the named product (item 12)")
+            if s["gold"] == "PASS" and ((q["category"], q["answerability"], q["expected_gate"]) !=
+                                        ("cross_product_disambiguation", "answerable", "PASS")
+                                        or own != {benchmark.PRODUCT_DOCS[p]} or not docs <= pjd):
+                out.append(f"{i}: trap PASS slot: cross_product_disambiguation / answerable / PASS from the named product's document")
+            if s["gold"] == "ABSTAIN" and ((q["category"], q["answerability"], q["expected_gate"]) !=
+                                           ("unsupported", "unanswerable", "ABSTAIN") or q["relevant"]):
+                out.append(f"{i}: trap ABSTAIN slot: unsupported / unanswerable / ABSTAIN with relevant [] (item 4e)")
+        else:  # PASS control
+            if q["category"] not in BV8_ANS or q["answerability"] != "answerable" or q["expected_gate"] != "PASS" or not q["relevant"]:
+                out.append(f"{i}: PASS control rows are answerable / PASS with an answerable category (item 4f)")
+            if not docs <= set(b["docs"]):
+                out.append(f"{i}: PASS control relevant is outside the batch's documents")
+    return out
+
+
+def _live8(st: dict | None = None) -> list[tuple[dict, dict]]:
+    """(row, batch) for every draft row of both parts whose status is not dropped / unsettled."""
+    st = _status() if st is None else st
+    out = []
+    for b in _plan8():
+        for q in _load(WORK / "draft" / f"{b['batch']}.jsonl"):
+            if st.get(q["id"]) not in ("dropped", "unsettled"):
+                out.append((q, b))
+    return out
+
+
+def bv8_caps(pairs: list[tuple[dict, dict]], need_family: bool = False) -> tuple[list[str], dict]:
+    """Item 6: CLARIFY and ABSTAIN at most BV8_FAMILY_CAP per family key per class; PASS control and trap at most
+    BV8_FAMILY_CAP per written-from (doc_id, section_index) per class (alt: entries skipped). Questions beyond the cap, in the
+    order given, are problems; with need_family a CLARIFY / ABSTAIN row without its family note is one too.
+    Returns (problems, {class: {"questions": n, "families": distinct keys or sections}})."""
+    per: dict[tuple, list[str]] = {}
+    out, fams = [], {}
+    for q, b in pairs:
+        c = _cls8(q, b)
+        if c in ("clarify", "abstain"):
+            k = _notes8(q, "family")
+            if not k:
+                if need_family:
+                    out.append(f"{q['id']}: no family note (item 6)")
+                continue
+            keys = [k[0]]
+        elif c in ("trap", "pass"):
+            keys = sorted({_slot_key(r["doc_id"], r["section_index"]) for r in q["relevant"]} - _alts(q))
+        else:
+            continue
+        for k in keys:
+            per.setdefault((c, k), []).append(q["id"])
+    for (c, k), ids in sorted(per.items()):
+        out += [f"{i}: over the {c} cap of {BV8_FAMILY_CAP} for one {'family' if c in ('clarify', 'abstain') else 'section'}"
+                for i in ids[BV8_FAMILY_CAP:]]
+    for c in ("clarify", "abstain", "trap", "pass"):
+        fams[c] = {"questions": sum(_cls8(q, b) == c for q, b in pairs), "families": sum(1 for (x, _) in per if x == c)}
+    return out, fams
+
+
+# item 10: provenance of part B answer keys, after B2 notation normalisation (hex values, parameter numbers, model variants)
+_NUM8 = re.compile(r"\d+(?:\.\d+)?")
+_PNUM8 = re.compile(r"(0[1-9]|1[01])-([0-9]{2})")
+_HEX2 = re.compile(r"([0-9a-f]{1,2})h")  # text side only: a 1-2 digit h form (B2 does not expand it) still states the value
+_UNITS8 = set(tokenizer._UNITS.replace("\\", "").split("|"))
+
+
+def _prov_forms(text: str) -> dict:
+    """Normalised value forms of a text: hex values (int), parameter numbers (NN-NN), plain numbers (float), unit tokens."""
+    toks = tokenizer.tokenize(text)
+    out = {"hex": set(), "param": set(), "num": set(), "unit": set()}
+    for t in toks:
+        if (v := retrieve._hexval(t)) is not None:
+            out["hex"].add(v)
+        elif m := _HEX2.fullmatch(t):  # 1-2 digit h form (00h): B2 does not expand it, item 10 still checks it as a hex value
+            out["hex"].add(int(m[1], 16))
+        elif (m := retrieve._PARAM_TOK.fullmatch(t)) or (m := _PNUM8.fullmatch(t)):
+            out["param"].add(f"{m[1]}-{m[2]}")
+        elif _NUM8.fullmatch(t):
+            out["num"].add(float(t))
+        elif t in _UNITS8:
+            out["unit"].add(t)
+    out["param"] |= {f"{m[1]}-{m[2]}" for m in retrieve._PARAM_TXT.finditer(tokenizer.normalize(text))}
+    out["num"] |= {float(m.group().replace(",", "")) for m in re.finditer(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d+)?", text)}
+    return out
+
+
+def provenance_problems(q: dict, text: str) -> list[str]:
+    """Item 10 script check: every hex value / object index, parameter number, number, unit and model name of answer_key
+    occurs in `text` (the text of relevant_chunk_ids) after normalisation. Returns the kinds missing (never the values)."""
+    reg = json.loads((ROOT / "product_registry.json").read_text("utf-8"))["products"]
+    names = [_alias_re(x) for e in reg.values() for x in e["aliases"]]
+    key = q["answer_key"]
+    for n in names:  # a model name is checked as a name below, not as a number
+        key = n.sub(" ", key)
+    a, t = _prov_forms(key), _prov_forms(text)
+    t_hex = t["hex"] | {int(m[1], 16) for m in _HEX2.finditer(tokenizer.normalize(text))}
+    miss = []
+    if a["hex"] - t_hex:
+        miss.append("hex value or object index")
+    if a["param"] - t["param"]:
+        miss.append("parameter number")
+    if a["num"] - t["num"]:
+        miss.append("number")
+    if a["unit"] - t["unit"]:
+        miss.append("unit")
+    if any(n.search(q["answer_key"]) and not n.search(text) for n in names):
+        miss.append("model name")
+    return [f"{q['id']}: answer_key {k} not in the evidence chunks (item 10)" for k in miss]
+
+
+def _chunk_text(q: dict, chunks: list[dict]) -> str:
+    ids = set(benchmark.resolve_chunk_ids(q, chunks))
+    return "\n".join(c["text"] for c in chunks if c["chunk_id"] in ids)
+
+
+def provenance(name: str) -> int:
+    """Item 10, the post-writer step (run after the writer returns, before strip): part B rows whose answer_key holds a value
+    the evidence chunks lack. A row version's first miss sends it back to the writer (reasons in check/<B>.provenance.txt);
+    a second miss of another version of the same row drops it. Ids and counts only."""
+    _gen8_guard()
+    b = _batch(name)
+    if b["set"] != "fact":
+        raise SystemExit("provenance: part B (fact) batches only")
+    chunks, st = benchmark.load_jsonl(benchmark.CHUNKS), _status()
+    rec = _jload("provenance.json", {})
+    back, drop, lines = [], [], []
+    for q in _load(WORK / "draft" / f"{name}.jsonl"):
+        if st.get(q["id"]) in ("dropped", "unsettled"):
+            continue
+        errs = provenance_problems(q, _chunk_text(q, chunks))
+        if not errs:
+            continue
+        h = hashlib.sha256(json.dumps([q["answer_key"], q["relevant"]], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        seen = rec.setdefault(q["id"], [])
+        if h not in seen:
+            seen.append(h)
+        (drop if len(seen) >= 2 else back).append(q["id"])
+        lines += errs
+    _jsave("provenance.json", rec)
+    _set_status({i: "dropped" for i in drop})
+    (WORK / "check").mkdir(exist_ok=True)
+    (WORK / "check" / f"{name}.provenance.txt").write_text("".join(f"{x}\n" for x in lines), "utf-8")
+    print(f"{name}: provenance back to writer {len(back)}: {' '.join(back)} | dropped (second miss) {len(drop)}: {' '.join(drop)}")
+    return 1 if back or drop else 0
+
+
+# item 13b: character 3-gram Jaccard flagger
+def _grams(s: str) -> set[str]:
+    import unicodedata
+    s = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", s).lower()).strip()
+    return {s[i:i + 3] for i in range(len(s) - 2)} or {s}
+
+
+def jaccard3(a: str, b: str) -> float:
+    x, y = _grams(a), _grams(b)
+    return len(x & y) / len(x | y) if x | y else 0.0
+
+
+def jaccard_pairs(rows: list[dict], refs: list[dict], threshold: float = BV8_JACCARD) -> list[list]:
+    """[new id, other id, score] for every new row against every reference row and every other new row (each new-new pair
+    once, smaller id first) whose 3-gram Jaccard is at or above `threshold`. Flags only (the near-duplicate agent decides)."""
+    out, g = [], {q["id"]: _grams(q["question"]) for q in rows}
+    rg = [(r["id"], _grams(r["question"])) for r in refs]
+    ids = sorted(g)
+    for n, i in enumerate(ids):
+        for oid, og in rg + [(j, g[j]) for j in ids[n + 1:]]:
+            s = len(g[i] & og) / len(g[i] | og)
+            if s >= threshold:
+                out.append([i, oid, round(s, 4)])
+    return out
+
+
+def _dev8() -> list[dict]:
+    """Item 5 / 12 dev reference: v2 dev, en dev, dev_v5 (dev_v5 must be the unchanged copy of the committed holdout_v5)."""
+    if not DEV_V5.exists() or _blob(DEV_V5) != _head_blob("eval/holdout_v5.jsonl"):
+        raise SystemExit(f"bv8 refused: {DEV_V5.name} is missing or not the unchanged copy of the committed holdout_v5")
+    return benchmark.load_jsonl(benchmark.BENCH_V2) + benchmark.load_jsonl(benchmark.BENCH_EN) + benchmark.load_jsonl(DEV_V5)
+
+
+def _old8() -> list[dict]:
+    """Item 5 old holdouts v2, v3, v4, v6, read by this script for the Jaccard flags only (ids and scores leave it)."""
+    paths = (benchmark.HOLDOUT_V2, benchmark.HOLDOUT_V3, benchmark.HOLDOUT_V4, HOLDOUT_V6)
+    miss = [p.name for p in paths if not p.exists()]
+    if miss:
+        raise SystemExit(f"bv8 refused: reference sets missing: {' '.join(miss)}")
+    return [q for p in paths for q in benchmark.load_jsonl(p)]
+
+
+def _flags8(rows: list[dict]) -> dict[str, list[str]]:
+    """Per row id, the sorted ids it is Jaccard-flagged with (references and other rows of `rows`)."""
+    out: dict[str, set] = {}
+    inside = {q["id"] for q in rows}
+    for i, o, _ in jaccard_pairs(rows, _dev8() + _old8()):
+        out.setdefault(i, set()).add(o)
+        if o in inside:
+            out.setdefault(o, set()).add(i)
+    return {i: sorted(v) for i, v in out.items()}
+
+
+def jaccard() -> int:
+    """Item 13b: every live bv8 draft (both parts) against dev, the old holdouts and each other; writes jaccard.json
+    ([id, other id, score], pairs >= BV8_JACCARD) for the near-duplicate agent. Prints counts only."""
+    _gen8_guard()
+    rows = [q for q, _ in _live8()]
+    pairs = jaccard_pairs(rows, _dev8() + _old8())
+    _jsave("jaccard.json", pairs)
+    inside = {q["id"] for q in rows}
+    print(f"jaccard >= {BV8_JACCARD}: {len(pairs)} pairs, {len({p[0] for p in pairs} | {p[1] for p in pairs if p[1] in inside})} "
+          f"bv8 questions flagged ({sum(p[1] in inside for p in pairs)} pairs inside bv8)")
+    return 0
+
+
+def _overlap8(rows: list[dict] | None = None) -> list[str]:
+    """Item 12 evidence overlap with dev (BV2 item 6 within (doc_id, section_index)), bv7 rule: ambiguous vs ambiguous, the
+    rest vs the rest; every live bv8 row of both parts (item 13c) also against the others. Advisory."""
+    ho = [q for q, _ in _live8()] if rows is None else rows
+    ref = _dev8()
+    amb = lambda q: q["category"] == "ambiguous"  # noqa: E731
+    return (benchmark.overlap([q for q in ho if amb(q)], [q for q in ref if amb(q)])
+            + benchmark.overlap([q for q in ho if not amb(q)], [q for q in ref if not amb(q)]))
+
+
+def _need8(q: dict, b: dict) -> list[str]:
+    """Steps a row needs a current marker for before merge (item 11): novelty (samefact for answerable gold, topic for
+    CLARIFY / ABSTAIN gold), neardup for every row, family for CLARIFY / ABSTAIN, audit for part A CLARIFY / ABSTAIN / trap
+    and every part B row."""
+    c = _cls8(q, b)
+    need = ["samefact" if q["expected_gate"] == "PASS" else "topic", "neardup"]
+    if c in ("clarify", "abstain"):
+        need.append("family")
+    if c in ("clarify", "abstain", "trap", "fact"):
+        need.append("audit")
+    return need
+
+
+def _marker_problems(pairs: list[tuple[dict, dict]], flags: dict) -> list[str]:
+    mk, keys, out = _jload("markers.json", {}), _jload("family_keys.json", {}), []
+    for q, b in pairs:
+        h = _qhash(q)
+        for k in _need8(q, b):
+            if k == "family":
+                ok = keys.get(q["id"], {}).get("row") == h
+            else:
+                m = mk.get(k, {}).get(q["id"], {})
+                # neardup: the agent saw every current flag (a partner dropped since then only removes a flag)
+                ok = m.get("row") == h and (k != "neardup" or set(flags.get(q["id"], [])) <= set(m.get("flags", [])))
+            if not ok:
+                out.append(f"{q['id']}: no current {k} step (item 11)")
+    return out
+
+
+def _bv8_compare_actions(name: str, kind: str, dec: dict) -> None:
+    """Item 7: comparison agents keep (no entry) or drop; samefact / topic also judge overlap-flagged rows same / different."""
+    if kind in BV8_COMPARE:
+        allowed = ("drop", "same", "different") if kind in ("samefact", "topic") else ("drop",)
+        bad = sorted(i for i, d in dec.items() if not isinstance(d, dict) or d.get("action") not in allowed)
+        if bad:
+            raise SystemExit(f"{name}: {kind} decisions are {' / '.join(allowed)} only: {' '.join(bad)}")
+
+
+def _bv8_pre_apply(name: str, kind: str, dec: dict, qs: dict) -> dict:
+    """apply in bv8: known kinds only; comparison agents keep or drop (same / different on overlap-flagged rows), never
+    rewrite (item 7: no text from them reaches a replacement writer); a third rewrite of one question becomes a drop (item 11)."""
+    rw = _jload("rewrites.json", {})
+    over = sorted(i for i, d in dec.items() if d.get("action") == "rewrite" and i in qs and rw.get(i, 0) >= 2)
+    for i in over:
+        dec[i] = {"action": "drop"}
+    for i, d in dec.items():
+        if d.get("action") == "rewrite" and i in qs:
+            rw[i] = rw.get(i, 0) + 1
+    _jsave("rewrites.json", rw)
+    if over:
+        print(f"{name}: rewrite limit (2) reached, dropped instead: {' '.join(over)}")
+    return dec
+
+
+def _bv8_post_apply(name: str, kind: str) -> None:
+    """Marks every row the batch now holds as checked by `kind` at its current version (neardup also records the row's
+    current Jaccard flags, so merge knows the agent saw them)."""
+    if kind not in ("samefact", "topic", "neardup", "audit"):
+        return
+    rows = _load(WORK / "draft" / f"{name}.jsonl")
+    flags = _flags8([q for q, _ in _live8()]) if kind == "neardup" else {}
+    mk = _jload("markers.json", {})
+    for q in rows:
+        mk.setdefault(kind, {})[q["id"]] = {"row": _qhash(q), **({"flags": flags.get(q["id"], [])} if kind == "neardup" else {})}
+    _jsave("markers.json", mk)
+
+
+def family(name: str) -> int:
+    """Item 6: the family agent's keys (family/<B>.json, {id: key}, lowercase words joined by '-') become family:<key> notes on
+    the batch's CLARIFY / ABSTAIN rows; keys are recorded with the row version. Prints the ids over a cap (counts only)."""
+    plan = _gen8_guard()
+    b = _batch(name)
+    if b["set"] != "gate" or b["class"] not in ("clarify", "abstain"):
+        raise SystemExit("family: CLARIFY and ABSTAIN batches only")
+    path = WORK / "draft" / f"{name}.jsonl"
+    rows = _load(path)
+    dec = json.loads((WORK / "family" / f"{name}.json").read_text("utf-8"))
+    st = _status()
+    live = [q for q in rows if st.get(q["id"]) not in ("dropped", "unsettled")]
+    bad = sorted({q["id"] for q in live if not (isinstance(dec.get(q["id"]), str) and _FAMILY_KEY.fullmatch(dec[q["id"]]))}
+                 | (set(dec) - {q["id"] for q in rows}))
+    if bad:
+        raise SystemExit(f"{name}: every live row needs one key of lowercase letters / digits joined by '-', and only rows of the "
+                         f"batch: {' '.join(bad)}")
+    keys = _jload("family_keys.json", {})
+    for q in rows:
+        if q["id"] in dec:
+            q["notes"] = " ".join([t for t in q["notes"].split() if not t.startswith("family:")] + [f"family:{dec[q['id']]}"])
+            keys[q["id"]] = {"key": dec[q["id"]], "row": _qhash(q)}
+    _save(path, rows)
+    _jsave("family_keys.json", keys)
+    order = {b2["batch"]: n for n, b2 in enumerate(plan)}
+    pairs = sorted(_live8(), key=lambda p: (order[p[1]["batch"]], p[0]["id"]))
+    over = [e.split(":")[0] for e in bv8_caps(pairs)[0]]
+    print(f"{name}: family keys {len(dec)} ({len(set(dec.values()))} distinct) | over a cap anywhere: {len(over)}: {' '.join(over)}")
+    return 0
+
+
+def drop_cap(which: str = "") -> None:
+    """Item 6: drop the rows over a cap (plan order, then id order: the later ones), so merge's cap check can pass."""
+    plan = _gen8_guard()
+    order = {b["batch"]: n for n, b in enumerate(plan)}
+    pairs = sorted(_live8(), key=lambda p: (order[p[1]["batch"]], p[0]["id"]))
+    ids = sorted({e.split(":")[0] for e in bv8_caps(pairs)[0]})
+    _set_status({i: "dropped" for i in ids})
+    print(f"dropped over a cap: {len(ids)}: {' '.join(ids)}")
+
+
+def _counts8(st: dict | None = None) -> dict:
+    """Merge-eligible counts (status agreed / adjudicated) used by the spare rules and the floors: per class and language,
+    partial:yes, generic:yes per language, part B per language; spare rows are counted apart."""
+    st = _status() if st is None else st
+    c: dict = {}
+    for q, b in _live8(st):
+        if st.get(q["id"]) not in ("agreed", "adjudicated"):
+            continue
+        key = "spare" if b.get("spare") else "main"
+        lg, cls = _one8(q, "lang"), _cls8(q, b)
+        for k in ((cls, lg), (cls,), ("partial",) if _notes8(q, "partial") == ["yes"] else None,
+                  ("generic", lg) if _notes8(q, "generic") == ["yes"] else None, ("generic",) if _notes8(q, "generic") == ["yes"] else None):
+            if k:
+                for scope in (key, "all"):
+                    c.setdefault(scope, {})["|".join(k)] = c.get(scope, {}).get("|".join(k), 0) + 1
+    return c
+
+
+def _plan_n8(plan: list[dict], cls: str) -> int:
+    return sum(b["n"] for b in plan if not b.get("spare") and (b["class"] if b["set"] == "gate" else "fact") == cls)
+
+
+def spare_needed(name: str, main: dict, plan: list[dict]) -> bool:
+    """Item 14 spare rule on merge counts without spare rows: G17 when partial:yes CLARIFY < 15 or CLARIFY ends more than 10 %
+    below plan; G18 when generic:yes ABSTAIN < 12 or either language < 6 or ABSTAIN ends more than 10 % below plan; F17 when
+    part B ends more than 10 % below plan."""
+    cls = BV8_SPARES[name]
+    short = main.get(cls, 0) < (1 - BV8_SPARE_SHORT) * _plan_n8(plan, cls)
+    if cls == "clarify":
+        return short or main.get("partial", 0) < BV8_FLOOR_PARTIAL
+    if cls == "abstain":
+        return short or main.get("generic", 0) < BV8_FLOOR_GENERIC or \
+            min(main.get("generic|zh", 0), main.get("generic|en", 0)) < BV8_FLOOR_GENERIC_LANG
+    return short
+
+
+def spare_mix(name: str, main: dict, n: int = 10) -> dict:
+    """Item 14: the spare's language mix from merge counts only: each of its n questions goes to the language with the lower
+    count so far (G18: generic:yes counts; G17: CLARIFY; F17: part B), ties to zh."""
+    pre = {"hg8-G17": "clarify", "hg8-G18": "generic", "hf8-F17": "fact"}[name]
+    c = {lg: main.get(f"{pre}|{lg}", 0) for lg in ("zh", "en")}
+    mix = {"zh": 0, "en": 0}
+    for _ in range(n):
+        lg = min(("zh", "en"), key=lambda x: (c[x] + mix[x], x != "zh"))
+        mix[lg] += 1
+    return mix
+
+
+def spare(name: str) -> int:
+    """Item 14: decide one spare batch from the merge counts (counts only, never system outputs); when it is needed, set its
+    language mix and activate it, once. Run after its class's main batches are settled."""
+    plan = _gen8_guard()
+    if name not in BV8_SPARES:
+        raise SystemExit(f"spare: one of {' '.join(BV8_SPARES)}")
+    b = next(x for x in plan if x["batch"] == name)
+    if b.get("decided"):
+        raise SystemExit(f"{name}: already decided ({'active' if b['active'] else 'not needed'}); a spare runs once, no second top-up")
+    main = _counts8().get("main", {})
+    need = spare_needed(name, main, plan)
+    b["decided"] = True
+    if need:
+        b["active"], b["lang"] = True, spare_mix(name, main, b["n"])
+        b["quotas"] = dict(b["lang"])
+    (WORK / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    (WORK / "batch" / f"{name}.json").write_text(json.dumps(b, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    print(f"{name}: {'needed, activated with ' + str(b['lang']) if need else 'not needed'} | merge counts {dict(sorted(main.items()))}")
+    return 0
+
+
+def floor_problems(c: dict) -> list[str]:
+    """Item 3 hard floors on merge counts (spares included). A shortfall stops the stage: the set is not sealed."""
+    out = []
+    if c.get("partial", 0) < BV8_FLOOR_PARTIAL:
+        out.append(f"hard floor: partial:yes CLARIFY {c.get('partial', 0)} < {BV8_FLOOR_PARTIAL}")
+    if c.get("generic", 0) < BV8_FLOOR_GENERIC:
+        out.append(f"hard floor: generic:yes ABSTAIN {c.get('generic', 0)} < {BV8_FLOOR_GENERIC}")
+    for lg in ("zh", "en"):
+        if c.get(f"generic|{lg}", 0) < BV8_FLOOR_GENERIC_LANG:
+            out.append(f"hard floor: generic:yes ABSTAIN {lg} {c.get(f'generic|{lg}', 0)} < {BV8_FLOOR_GENERIC_LANG}")
+    return out
+
+
+def status8() -> None:
+    """Merge-eligible counts per class / language, floors and spare states (numbers only)."""
+    plan = _gen8_guard()
+    c = _counts8()
+    print("merge counts (main):", dict(sorted(c.get("main", {}).items())))
+    print("merge counts (spares):", dict(sorted(c.get("spare", {}).items())))
+    print("floors:", floor_problems(c.get("all", {})) or "met")
+    print("spares:", {b["batch"]: ("active" if b.get("active") else "not needed") if b.get("decided") else "undecided" for b in plan if b.get("spare")})
+
+
+def merge_bv8(which: str) -> int:
+    """Benchmark-8: `merge gate` writes holdout_v7_gate (hg8-NNN) and v8a_expect.json, `merge fact` holdout_v7_fact (hf8-NNN)
+    and v8b_expect.json. Every item 12 check, the step markers, the spare rule and the hard floors run in memory first; on any
+    failure nothing is written and only ids and numbers are printed. Seed-0 shuffle before numbering."""
+    if which not in BV8_SETS:
+        raise SystemExit("bv8 merge needs the set: `merge gate` (part A) or `merge fact` (part B)")
+    plan = _gen8_guard()
+    chunks, st = benchmark.load_jsonl(benchmark.CHUNKS), _status()
+    bmap = {b["batch"]: b for b in plan}
+    live = _live8(st)
+    pairs = [(q, b) for q, b in live if b["set"] == which and st.get(q["id"]) in ("agreed", "adjudicated")]
+    pairs.sort(key=lambda p: ([b["batch"] for b in plan].index(p[1]["batch"]), p[0]["id"]))
+    new = [q for q, _ in pairs]
+    for q in new:
+        q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chunks)
+    errs = benchmark.validate(new, chunks, full_set=False)
+    if not errs:
+        errs += benchmark.bv2_problems(new, chunks)
+        for name in dict.fromkeys(b["batch"] for _, b in pairs):
+            errs += bv8_problems([q for q, b in pairs if b["batch"] == name], bmap[name], st)
+        errs += bv8_caps(pairs, need_family=True)[0]
+        every = [q for q, _ in live]  # flags and overlap over every live row of both parts, as the agents saw them
+        errs += _marker_problems(pairs, _flags8(every))
+        mine = {q["id"] for q in new}
+        open_ = sorted(i for i, v in _judged(_overlap8(every), every).items() if v != "different" and i in mine)
+        errs += [f"{i}: evidence overlap flagged without a current 'different fact' verdict (item 12)" for i in open_]
+        if which == "fact":
+            errs += [e for q in new for e in provenance_problems(q, _chunk_text(q, chunks))]
+    c = _counts8(st)
+    main, allc = c.get("main", {}), c.get("all", {})
+    stops = []
+    for name, cls in BV8_SPARES.items():
+        if (cls == "fact") == (which == "fact") and spare_needed(name, main, plan) and not bmap[name].get("active"):
+            stops.append(f"spare {name} is needed and has not run (item 14)")
+    if which == "gate":
+        for cls in ("clarify", "abstain", "trap", "pass"):
+            zh, en = allc.get(f"{cls}|zh", 0), allc.get(f"{cls}|en", 0)
+            if abs(zh - en) > BV8_LANG_DIFF:
+                msg = f"{cls}: zh {zh} / en {en} differ by more than {BV8_LANG_DIFF} (item 3)"
+                if cls in ("clarify", "abstain"):  # classes with a spare: refuse
+                    stops.append(msg)
+                else:  # trap / PASS control have no spare: reported, not refused (dated note 2026-10-29)
+                    print("reported:", msg)
+        stops += floor_problems(allc)
+        for b in plan:
+            if b.get("class") == "trap":
+                got = {g: sum(q["expected_gate"] == g for q, x in pairs if x["batch"] == b["batch"]) for g in ("PASS", "ABSTAIN")}
+                if any(got[g] > b["split"][g] for g in got):
+                    stops.append(f"{b['batch']}: trap gold labels {got} exceed the plan split {b['split']} (item 12)")
+    out_path = HOLDOUT_V7_GATE if which == "gate" else HOLDOUT_V7_FACT
+    if errs or stops:
+        print(f"{out_path.name} refused (nothing written): {len(new)} rows, {len(errs)} problems, {len(stops)} stops")
+        for s in stops:
+            print("  STOP " + s)
+        for i in sorted({e.split(":")[0] for e in errs}):
+            print("  " + i)
+        return 1
+    meta = [(b, _cls8(q, b), q["expected_gate"], _one8(q, "lang")) for q, b in pairs]
+    order = list(range(len(new)))
+    random.Random(SEED).shuffle(order)  # item 14: ids do not follow batch order
+    idmap, rows, cells = {}, [], {}
+    prefix = PREFIX[which]
+    for n, k in enumerate(order, 1):
+        q, (b, cls, gold, lg) = new[k], meta[k]
+        idmap[q["id"]] = f"{prefix}-{n:03d}"
+        q = {**q, "id": idmap[q["id"]]}
+        rows.append(q)
+        if which == "gate":
+            sub = "partial" if _notes8(q, "partial") == ["yes"] else "generic" if _notes8(q, "generic") == ["yes"] else "-"
+            key = f"{cls}|{lg}|{gold}|{sub}"
+        else:
+            doc = next((r["doc_id"] for r in q["relevant"] if _slot_key(r["doc_id"], r["section_index"]) not in _alts(q)), "-")
+            key = f"{doc}|{lg}|{_one8(q, 'lookup') or '-'}"
+        cells[key] = cells.get(key, 0) + 1
+    _save(out_path, rows)
+    old = _jload("idmap.json", {})
+    _jsave("idmap.json", {**old, **idmap})
+    expect = "v8a_expect.json" if which == "gate" else "v8b_expect.json"
+    _jsave(expect, {"total": len(rows), "cells": dict(sorted(cells.items()))})
+    _print_merge8(which, out_path, rows, pairs, plan, c)
+    return 0
+
+
+def _print_merge8(which, out_path, rows, pairs, plan, c) -> None:
+    caps = bv8_caps(pairs)[1]
+    devsec = {(r["doc_id"], r["section_index"]) for q in _dev8() for r in q["relevant"]}
+    print(f"{out_path.name}: {len(rows)} questions written; count table {'v8a' if which == 'gate' else 'v8b'}_expect.json")
+    if which == "gate":
+        print("description: fresh, unseen questions from a failure-informed design; not representative of customer traffic | 未經人工核對")
+        for cls in BV8_CLASSES:
+            got = {lg: sum(_cls8(q, b) == cls and _one8(q, "lang") == lg for q, b in pairs) for lg in ("zh", "en")}
+            print(f"  {cls:8} {sum(got.values()):3} / plan {_plan_n8(plan, cls)} (zh {got['zh']} / en {got['en']}); "
+                  f"distinct {'families' if cls in ('clarify', 'abstain') else 'sections'} {caps[cls]['families']}")
+        print("  partial:yes", c["all"].get("partial", 0), "| generic:yes", c["all"].get("generic", 0),
+              f"(zh {c['all'].get('generic|zh', 0)} / en {c['all'].get('generic|en', 0)})",
+              "| trap retained PASS / ABSTAIN", sum(_cls8(q, b) == "trap" and q["expected_gate"] == "PASS" for q, b in pairs), "/",
+              sum(_cls8(q, b) == "trap" and q["expected_gate"] == "ABSTAIN" for q, b in pairs))
+    else:
+        print("未經人工核對")
+        for k in ("canopen", "mit", "lookup"):
+            print(f"  {k:8} {sum(b['kind'] == k for _, b in pairs):3} / plan {sum(b['n'] for b in plan if b.get('kind') == k and not b.get('spare'))}")
+        print("  per language:", {lg: sum(_one8(q, "lang") == lg for q, _ in pairs) for lg in ("zh", "en")},
+              "| lookup notes:", sum(bool(_one8(q, "lookup")) for q, _ in pairs), "| doc_form notes:", sum("doc_form:" in q["notes"] for q, _ in pairs))
+    per: dict = {}
+    for q, _ in pairs:
+        own = [(r["doc_id"], r["section_index"]) for r in q["relevant"] if _slot_key(r["doc_id"], r["section_index"]) not in _alts(q)]
+        if own:
+            d = own[0][0]
+            per.setdefault(d, [0, 0])
+            per[d][0] += 1
+            per[d][1] += any(k in devsec for k in own)
+    print("section overlap with dev (item 13a, reported only):", {d: f"{u}/{n}" for d, (n, u) in sorted(per.items())})
+    print("shortfall per batch (merged/planned):", {b["batch"]: f"{sum(x['batch'] == b['batch'] for _, x in pairs)}/{b['n']}"
+                                                    for b in plan if b["set"] == which and (not b.get("spare") or b.get("active"))
+                                                    and sum(x["batch"] == b["batch"] for _, x in pairs) < b["n"]} or "none")
+
+
 def brief(name: str) -> None:
     """The batch's language rule, to paste into its writer brief (Benchmark-5 item 2)."""
     b = _batch(name)
@@ -1145,6 +2086,8 @@ def brief(name: str) -> None:
 
 
 def merge(which: str = "") -> int:
+    if STAGE == "bv8":
+        return merge_bv8(which)
     if STAGE in ("bv6", "bv7"):
         return merge_bv6(which)
     if STAGE == "bv5":
@@ -1242,6 +2185,11 @@ def main() -> int:
           "drop_overlap": drop_overlap, "sheet": sheet,
           "pending": pending, "reset_samefact": reset_samefact,
           "drop_pending": drop_pending, "brief": brief}.get(cmd)
+    if STAGE == "bv8":  # Benchmark-8: briefs come from gen8.py; no operator sample (D3)
+        if cmd in ("sample", "sheet", "brief", "reset_samefact"):
+            raise SystemExit(f"Benchmark-8: `{cmd}` is not part of the bv8 process (briefs: gen8.py; no human check, D3)")
+        fn = {"jaccard": jaccard, "family": family, "spare": spare, "provenance": provenance, "drop_cap": drop_cap,
+              "status": status8}.get(cmd, fn)
     if STAGE == "bv5" and cmd in ("sample", "sheet"):
         raise SystemExit("Benchmark-5 item 4: the operator sample is skipped")
     if STAGE == "bv6" and cmd in ("sample", "sheet"):

@@ -853,6 +853,13 @@ def clean_problems(files: list[Path], pdf_sha: str) -> list[str]:
     return out
 
 
+def update_sets() -> tuple:
+    """Question sets `update` remaps and validates (sealed ones print ids only). Benchmark-8 item 1 adds the two v7 files;
+    holdout_v5 / holdout_v6 / dev_v5 are not in this list (unchanged here, recorded as a gap)."""
+    return (benchmark.BENCH, retrieve.HOLDOUT, benchmark.BENCH_V2, benchmark.HOLDOUT_V2, benchmark.HOLDOUT_V3,
+            benchmark.BENCH_EN, benchmark.HOLDOUT_V4, benchmark.HOLDOUT_V7_GATE, benchmark.HOLDOUT_V7_FACT)
+
+
 def cmd_update(a: argparse.Namespace) -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     try:
@@ -927,10 +934,7 @@ def cmd_update(a: argparse.Namespace) -> int:
     print(f"PASS ingest: {report['total_chunks']} chunks, {report['total_blocks']} blocks, {len(report['warnings'])} warnings")
 
     chunks = benchmark.load_jsonl(benchmark.CHUNKS)
-    sets = [(pth, benchmark.full_set(pth)) for pth in
-            (benchmark.BENCH, retrieve.HOLDOUT, benchmark.BENCH_V2, benchmark.HOLDOUT_V2, benchmark.HOLDOUT_V3,
-             benchmark.BENCH_EN, benchmark.HOLDOUT_V4)
-            if pth.exists()]
+    sets = [(pth, benchmark.full_set(pth)) for pth in update_sets() if pth.exists()]
     remapped = []
     for path, full in sets:  # validate every set before writing any
         qs = benchmark.load_jsonl(path)
