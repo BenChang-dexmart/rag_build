@@ -3835,6 +3835,13 @@ Rows 2, 9, 10, 12, 17 and 20 above were superseded in rev 3 (see below).
   3. **`nonce` (item 16 step 4):** every record carries a random per-record `nonce`, which is redacted with the text fields. It belongs to the approved field list, so an unsalted hash of the redacted text cannot be confirmed.
   4. 1a is not marked until round 3 passes, the 8-hour soak (item 34) passes, and 33(d4) / 33(g3) run after `install.sh` (operator, sudo; on the final-acceptance list).
   5. This Result is the record of the rulings; README and `Deploy1_1a.json` point here.
+- 2026-10-29 rounds 3–5:
+  - Round 3 `reviews/2026-10-29-Deploy1-1a-review-r3.md` 有條件通過. Findings: paused redaction left the older copy; 30(a) did not check for an Intel GPU and did not bind code hashes.
+  - Round 4 `-r4.md` 有條件通過. Finding: an orphan new file after a failed handoff blocked every later redaction.
+  - Round 5 `-r5.md` **通過**.
+  - Fixes 4eeb6ed, 93d354a, 9e39284, 8de9db6.
+  - 30(a) met: 547/547, 0 differences, recorded device Intel UHD (iGPU), code hashes bound. Tests 85 pass / 4 skip (install.sh users).
+  - 1a stays unmarked until the 8-hour soak (item 34) and 33(d4) / 33(g3) after `install.sh`.
 
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
