@@ -53,7 +53,9 @@ SEALED_SET = {"v7a": "part A", "v7b": "part B", "v8": "Benchmark-9"}
 # Only gemma-fp8 and qwen36-27b-fp8 are pinned (checked 2026-10-28 for LLM-1, llm1_host.MODELS). Every other repo, revision,
 # file and size is "unverified" and None until claude_2 checks the official page before freeze part 1 (item 10, LLM-1 item 9);
 # a build with repo None refuses to load. The llama.cpp commit is pinned the same way (item 11).
-LLAMA_CPP_COMMIT = None  # item 11: pinned llama.cpp build (CUDA); set from the official repo before the first GGUF session
+# item 11: pinned llama.cpp build (CUDA). ggml-org/llama.cpp release v0.8.0 (published 2026-10-28T12:47Z), tag commit read
+# from the GitHub API on 2026-10-29. Gemma 4 support in this release is not verified locally (p0 builds it; unverified).
+LLAMA_CPP_COMMIT = "8642541b255bfb5dc39cd351a178be09013a55d6"
 BUILDS = {
     "gemma-fp8": {"engine": "vllm", "llm1_model": "gemma4-26b-moe", "verified": True},
     "small-fp8": {"engine": "vllm", "repo": None, "revision": None, "verified": False, "gb": None,
@@ -62,6 +64,9 @@ BUILDS = {
                     "note": "official / RedHatAI W4A16 quant of google/gemma-4-26B-A4B-it if one exists (unverified)"},
     "gemma-gguf-q4km": {"engine": "llamacpp", "repo": None, "file": None, "revision": None, "verified": False, "gb": None},
     "small-gguf-q4km": {"engine": "llamacpp", "repo": None, "file": None, "revision": None, "verified": False, "gb": None},
+    "gemma-gguf-qat-q4_0": {"engine": "llamacpp", "repo": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf", "file": "gemma-4-26B_q4_0-it.gguf",
+                            "revision": "d1c082be9cf3c8a514acf63b8761f4b41935842e", "verified": True, "gb": 14.44,
+                            "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d"},
     "qwen36-27b-fp8": {"engine": "vllm", "llm1_model": "qwen3.6-27b", "verified": True},
 }
 CONFIGS = {  # id_ans: the LLM-ID / LLM-ANS build; gen: the generator build; device of the T48 models
@@ -70,6 +75,8 @@ CONFIGS = {  # id_ans: the LLM-ID / LLM-ANS build; gen: the generator build; dev
     "D": {"id_ans": "gemma-fp8", "gen": "gemma-fp8", "hardware": "cheapest L40S type (e.g. g6e.xlarge, unverified)", "device": "cuda",
           "pickable": True, "e2e": False, "proxy": "d"},
     "C": {"id_ans": "gemma-w4a16", "gen": "gemma-w4a16", "hardware": "1x L4 24 GB (g6 class)", "device": "cuda", "pickable": True, "e2e": True},
+    "C-GGUF": {"id_ans": "gemma-gguf-qat-q4_0", "gen": "gemma-gguf-qat-q4_0", "hardware": "1x L4 24 GB (g6 class)", "device": "cuda",
+               "pickable": True, "e2e": True},
     "B": {"id_ans": "gemma-gguf-q4km", "gen": "gemma-gguf-q4km", "hardware": "CPU-only", "device": "cpu", "pickable": True, "e2e": True, "proxy": "cpu"},
     "A": {"id_ans": "gemma-gguf-q4km", "gen": "small-gguf-q4km", "hardware": "CPU-only", "device": "cpu", "pickable": True, "e2e": True, "proxy": "cpu"},
     "CEIL": {"id_ans": None, "gen": "qwen36-27b-fp8", "hardware": "REF host, requests mode only", "device": "cuda", "pickable": False, "e2e": False},
@@ -101,7 +108,7 @@ SESSIONS = {
              "builds": ["small-fp8", "gemma-w4a16", "gemma-gguf-q4km", "small-gguf-q4km", "qwen36-27b-fp8"]},
     "dev3": {"groups": [["p0", "p4", "p5", "p6"]], "configs": [], "builds": list(BUILDS)},
     "cpu": {"groups": [["p0", "p4", "p6"]], "configs": ["B", "A"], "builds": ["gemma-gguf-q4km", "small-gguf-q4km"]},
-    "l4": {"groups": [["p0", "p4", "p6"]], "configs": ["C"], "builds": ["gemma-w4a16"]},
+    "l4": {"groups": [["p0", "p4", "p6"]], "configs": ["C", "C-GGUF"], "builds": ["gemma-w4a16", "gemma-gguf-qat-q4_0"]},
     "sealed": {"groups": [["p0", "p7a"], ["p7b"]], "hook": "p7b", "configs": [], "builds": []},
 }
 PHASES["p1b"] = "TMAX report row: ans-tmax requests (after the local merge)"
@@ -1005,7 +1012,7 @@ def main() -> int:
         return hook(a.args[0], int(a.args[1]))
     if a.cmd == "gguf-path":
         b = build_spec(a.args[0])
-        print(b["repo"], b["file"], b["revision"])
+        print(b["repo"], b["file"], b["revision"], b.get("sha256") or "-")
         return 0
     if a.cmd == "agreement":
         res = agreement(load_jsonl(Path(a.args[0])), load_jsonl(Path(a.args[1])))

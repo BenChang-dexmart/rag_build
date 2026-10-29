@@ -27,8 +27,9 @@ llm_venv() {
 LPY() { .venv-llm/bin/python "$@" </dev/null 2>&1 | tee -a "$FULL" | grep --line-buffered -E '^(gen1|llm1) '; return "${PIPESTATUS[0]}"; }
 
 start_llama() {  # $1 build (GGUF): pinned llama.cpp server on :8088, temperature 0 / seed 0 per request
-  read -r REPO FILE REV < <($PY gen1_host.py gguf-path "$1") || return 1
+  read -r REPO FILE REV SHA < <($PY gen1_host.py gguf-path "$1") || return 1
   M=$(.venv-llm/bin/python -c "from huggingface_hub import hf_hub_download as d; print(d('$REPO', '$FILE', revision='$REV'))") || return 1
+  if [ "$SHA" != "-" ] && [ "$(sha256sum "$M" | cut -d' ' -f1)" != "$SHA" ]; then echo "gen1 $1: GGUF sha256 differs"; return 1; fi
   llama.cpp/build/bin/llama-server -m "$M" --port 8088 --seed 0 -c 16384 -np 1 --jinja >>"$FULL" 2>&1 &
   LLAMA_PID=$!
   for _ in $(seq 120); do curl -sf localhost:8088/health >/dev/null && return 0; sleep 2; done

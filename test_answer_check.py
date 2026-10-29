@@ -90,7 +90,9 @@ class C2(Base):
             self.fails(out(self.v(support=[{"id": self.c0, "quote": q}])), self.p, "C2_QUOTE_NOT_IN_BODY")
 
     def test_value_unit_split_across_quotes(self):
-        self.fails(out(self.v(support=[{"id": self.c0, "quote": "額定扭矩為 3.2"}, {"id": self.c0, "quote": "Nm"}])), self.p, "C2_VALUE")
+        self.fails(out(self.v(support=[{"id": self.c0, "quote": "額定扭矩為 3.2"}, {"id": self.c0, "quote": "Nm"}])), self.p, "C2")
+        two = [{"id": self.c0, "quote": "額定扭矩為 3.2 Nm。"}, {"id": self.c0, "quote": "最大轉速為 3000 rpm（24V 供電時）。"}]
+        self.fails(out(self.v(support=two)), self.p, "C2_VALUE_ONE_QUOTE")
 
     def test_value_not_in_quote(self):
         self.fails(out(self.v(value="3.5")), self.p, "C2_VALUE_SPAN")
@@ -333,6 +335,67 @@ class GenericList(unittest.TestCase):
                     and isinstance(n.value, ast.Call))
         words = set(node.value.func.value.value.split())
         self.assertEqual(words, set(AC.GENERIC_ZH))
+
+
+
+def _real_chunk_text(chunk_id):
+    import json
+    with open(AC.ROOT / "index" / "chunks.jsonl", encoding="utf-8") as f:
+        for line in f:
+            c = json.loads(line)
+            if c["chunk_id"] == chunk_id:
+                return c["text"]
+    raise unittest.SkipTest(f"{chunk_id} not in index/chunks.jsonl")
+
+
+class WholeSegment(Base):
+    """Decision 16 (2026-10-29, reviewer finding 1): a quote equals one whole line / sentence / row, or a whole clause of a
+    sentence longer than 300 characters; never a substring cutting inside a clause."""
+
+    def st(self, p, q, **k):
+        c0 = cid(p, 0)
+        return claim(**{**dict(kind="statement", product="pji57", attribute="說明", evidence=[c0],
+                               support=[{"id": c0, "quote": q}]), **k})
+
+    def test_bv0_001_negation_fragment_fails(self):
+        body = _real_chunk_text("pji57:A0-20260507-p3:s001:c000")
+        p = pkg(texts=[body, TABLE, "其他", "其他二", "其他三", "其他四"])
+        self.fails(out(self.st(p, "得揭露、複製或用於")), p, "C2_QUOTE_NOT_IN_BODY")
+        self.fails(out(self.st(p, "不得揭露、複製或用於其他")), p, "C2_QUOTE_NOT_IN_BODY")  # a clause of a short sentence
+        self.ok(out(self.st(p, "未經本公司（創盟電子工業股份有限公司）之書面同意，不得揭露、複製或用於其他")), p)
+
+    def test_bv0_001_range_cell_value(self):
+        body = _real_chunk_text("pji57:A0-20260507-p3:s001:c000")
+        p = pkg(texts=[body, TABLE, "其他", "其他二", "其他三", "其他四"])
+        c0, row = cid(p, 0), "| 0~30              | ±0.20mm           |"
+        v = dict(product="pji57", attribute="DEFAULT TOLERANCE", evidence=[c0], support=[{"id": c0, "quote": row}])
+        self.fails(out(claim(**v, value="0", unit="mm")), p, "C2_VALUE_NOT_WHOLE_CELL")   # reviewer case
+        self.fails(out(claim(**v, value="30", unit=None)), p, "C2_VALUE_NOT_WHOLE_CELL")
+        self.ok(out(claim(**v, value="0~30", unit=None)), p)
+        self.ok(out(claim(**v, value="±0.20", unit="mm")), p)
+
+    def test_row_and_sentence_whole(self):
+        p, c1 = pkg(), None
+        c1 = cid(p, 1)
+        row = "| 6040h | Controlword | Unsigned16(rw) | 0 | 15 |"
+        base = dict(product=None, attribute="6040h 參考值", value="15", unit=None, evidence=[c1])
+        self.ok(out(claim(**base, support=[{"id": c1, "quote": row}])), p)
+        self.ok(out(claim(**base, support=[{"id": c1, "quote": row.strip("|").strip()}])), p)  # outer pipes optional
+        self.fails(out(claim(**base, support=[{"id": c1, "quote": "| 6040h | Controlword | Unsigned16(rw) | 0 |"}])), p,
+                   "C2_QUOTE_NOT_IN_BODY")
+        self.fails(out(self.st(p, "最大轉速為 3000 rpm")), p, "C2_QUOTE_NOT_IN_BODY")  # cut inside a sentence
+        self.ok(out(self.st(p, "請先設定參數 09-26 後重新上電")), p)  # whole line, final 。 optional
+        self.fails(out(claim(**{**base, "unit": "ms"}, support=[{"id": c1, "quote": row}])), p, "C2_VALUE")
+
+    def test_long_sentence_clause(self):
+        long = "本驅動器在出廠時已完成基本參數設定，" + "，".join(f"第{i}項設定值請依照現場負載條件調整" for i in range(1, 25)) + "，最後請重新上電。"
+        self.assertGreater(len(long), 300)
+        p = pkg(texts=[long, TABLE, "其他", "其他二", "其他三", "其他四"])
+        self.ok(out(self.st(p, "第7項設定值請依照現場負載條件調整")), p)        # whole clause of a > 300 sentence
+        self.ok(out(self.st(p, "最後請重新上電。")), p)                         # clause ending at the sentence end
+        self.fails(out(self.st(p, "設定值請依照現場負載條件調整")), p, "C2_QUOTE_NOT_IN_BODY")  # cuts inside a clause
+        self.fails(out(self.st(p, "第7項設定值請依照現場負載條件調整，第8項設定值請依照現場負載條件調整")), p,
+                   "C2_QUOTE_NOT_IN_BODY")  # two clauses are not one segment
 
 
 if __name__ == "__main__":

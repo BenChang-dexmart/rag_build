@@ -75,6 +75,7 @@ BUILDS = {  # id -> (model family, quantisation, runtime); repos in MEMORY_SOURC
     "gemma-w4a16": ("gemma4-26b-moe", "W4A16", "vLLM"),
     "gemma-gguf-q4km": ("gemma4-26b-moe", "GGUF Q4_K_M", "llama.cpp"),
     "small-gguf-q4km": ("small", "GGUF Q4_K_M", "llama.cpp"),
+    "gemma-gguf-qat-q4_0": ("gemma4-26b-moe", "GGUF Q4_0 (official QAT)", "llama.cpp"),
     "qwen36-27b-fp8": ("qwen3.6-27b", "FP8 (official)", "vLLM"),
 }
 CONFIGS = {  # item 10 table: hardware, ID/ANS build, generator build, pickable, E2E (re-quantised ID/ANS), GPU
@@ -82,6 +83,10 @@ CONFIGS = {  # item 10 table: hardware, ID/ANS build, generator build, pickable,
     "REF-S": {"hw": "g6e.2xlarge", "idans": "gemma-fp8", "gen": "small-fp8", "pickable": True, "e2e": False, "gpu": True},
     "D": {"hw": "g6e.xlarge", "idans": "gemma-fp8", "gen": "gemma-fp8", "pickable": True, "e2e": False, "gpu": True},
     "C": {"hw": "g6.xlarge", "idans": "gemma-w4a16", "gen": "gemma-w4a16", "pickable": True, "e2e": True, "gpu": True},
+    # decision 16 (claude_2, 2026-10-29): C-GGUF = gemma 4-bit GGUF on llama.cpp (pinned commit) on an L4; same parity /
+    # latency / scoring rules as every other configuration. The original C stays listed (dropped: no W4A16 build).
+    "C-GGUF": {"hw": "g6.xlarge", "idans": "gemma-gguf-qat-q4_0", "gen": "gemma-gguf-qat-q4_0", "pickable": True, "e2e": True,
+               "gpu": True},
     "B": {"hw": "cpu", "idans": "gemma-gguf-q4km", "gen": "gemma-gguf-q4km", "pickable": True, "e2e": True, "gpu": False},
     "A": {"hw": "cpu", "idans": "gemma-gguf-q4km", "gen": "small-gguf-q4km", "pickable": True, "e2e": True, "gpu": False},
     "CEIL": {"hw": "g6e.2xlarge", "idans": None, "gen": "qwen36-27b-fp8", "pickable": False, "e2e": False, "gpu": True},
@@ -690,6 +695,12 @@ MEMORY_SOURCES = {
     "small-gguf-q4km": {"repo": "Qwen/Qwen3-4B-GGUF", "file": "Qwen3-4B-Q4_K_M.gguf", "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
                         "licence": "apache-2.0", "gb": 2.5, "params_b": 4.02, "verified": False,
                         "alternative": {"repo": "Qwen/Qwen3-8B-GGUF", "file": "Qwen3-8B-Q4_K_M.gguf", "gb": 5.03}},
+    "gemma-gguf-qat-q4_0": {"repo": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf", "file": "gemma-4-26B_q4_0-it.gguf",
+                            "revision": "d1c082be9cf3c8a514acf63b8761f4b41935842e", "licence": "apache-2.0", "gb": 14.44,
+                            "params_b": 25.2, "verified": True,
+                            "file_sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d",
+                            "checked": "2026-10-29 Hugging Face API (LFS sha256, 14439363584 bytes)",
+                            "why": "Google's official QAT 4-bit GGUF (no official Q4_K_M exists); smallest reputable 4-bit file"},
     "qwen36-27b-fp8": {"repo": "Qwen/Qwen3.6-27B-FP8", "revision": "e89b16ebf1988b3d6befa7de50abc2d76f26eb09", "licence": "apache-2.0",
                        "gb": 30.87, "params_b": 27.78, "verified": True},
 }
@@ -734,6 +745,9 @@ def memory_table() -> dict:
         fits = gib is not None and gib <= DEVICE_GIB[dev]
         rows[c] = {"device": dev, "device_gib": DEVICE_GIB[dev], "need_gib": gib, "fits": fits, "labels": lab,
                    "need_gib_concurrency1": g1}
+        if dev == "L4" and gib is not None:  # information only (the fit rule keeps T48 on the GPU, as for every row)
+            rows[c]["need_gib_if_t48_on_cpu"] = round(gib - T48_GB * GIB, 2)
+            rows[c]["need_gib_concurrency1_if_t48_on_cpu"] = round(g1 - T48_GB * GIB, 2)
     rows["REF"]["measured"] = "LLM-1 r2 latency on the host: peak 43.68 of 44.39 GiB (pool 34.18 + T48 6.36), fits"
     return {"rows": rows, "dropped": sorted(c for c, x in rows.items() if not x["fits"]),
             "basis": {"max_ctx": MAX_CTX, "concurrency": CONCURRENCY, "kv": KV_GB_PER_SEQ, "t48_gb": T48_GB,

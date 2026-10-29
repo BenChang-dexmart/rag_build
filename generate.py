@@ -267,9 +267,12 @@ class StubCaller:
             return json.dumps({"status": "answer", "lang": lang_of(v["question"]), "claims": [
                 {"id": "c1", "kind": "value", "product": None, "attribute": "x", "value": "99999", "unit": None, "condition": None,
                  "evidence": [], "support": [], "lookup_field": None, "qualified": False, "text": "x"}]})
-        e = v["evidence"][0]
-        line = next(seg["text"] for seg in AC.segments(e["text"]) if seg["kind"] in ("line", "row") and len(seg["text"]) <= 300) \
-            if any(len(s["text"]) <= 300 for s in AC.segments(e["text"])) else e["text"][:200]
+        # first whole quotable segment (decision 16: line / sentence / row / long-sentence clause, <= 300 characters)
+        pick = next(((e, seg["text"]) for e in v["evidence"] for seg in AC.segments(e["text"])
+                     if len(seg["text"]) <= 300 and seg["text"].strip()), None)
+        if pick is None:
+            return json.dumps({"status": "insufficient", "lang": lang_of(v["question"]), "claims": []})
+        e, line = pick
         prod = e["product_id"] if e.get("product_id") in v["products"] else None
         claim = {"id": "c1", "kind": "statement", "product": prod, "attribute": "document text", "value": None, "unit": None,
                  "condition": None, "evidence": [e["chunk_id"]], "support": [{"id": e["chunk_id"], "quote": line}],

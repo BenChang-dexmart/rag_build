@@ -49,6 +49,7 @@ REG = json.loads((ROOT / "product_registry.json").read_text("utf-8"))["products"
 ALIAS_RE = [bv2._alias_re(a) for e in REG.values() for a in e["aliases"]]
 _HEXTOK = re.compile(r"(?<![0-9a-z])(?:0x([0-9a-f]{1,8})|((?=[0-9a-f]*[0-9])[0-9a-f]{3,8})h)(?![0-9a-z])")  # frozen B2 _HEX, any position
 _PARAMTOK = re.compile(r"(?<![0-9a-z])p(0[1-9]|1[01])[.-]([0-9]{2})(?![0-9a-z])")
+_CLAUSE = re.compile(r"(?<=[，；：、。,;:])")  # decision 16: clause bounds inside a sentence > QUOTE_MAX
 _SENT = re.compile(r"(?<=[。．!?！？；;])|(?<=\.)(?=\s|$)")  # item 2: split at 。．.!?； ('.' only before space/end: keeps 0.1)
 
 
@@ -105,9 +106,18 @@ def has_value(text: str, value: str) -> bool:
     return bool(norm(value)) and norm(value) in norm(text)
 
 
+def cell_value(cell: str, value: str, unit: str | None) -> bool:
+    """Decision 16: `value` (with or without its unit) is the whole content of the table cell."""
+    c = _whole(cell)
+    want = {_whole(value)} | ({_whole(f"{value}{unit}"), _whole(f"{value} {unit}")} if unit else set())
+    return bool(c) and c in want
+
+
 # --- bodies (item 2 / C2): chunk text segments, lookup row_text -----------------------------------------------------------
 def segments(body: str) -> list[dict]:
-    """One line, one sentence or one markdown table row. Table rows carry their table's header cells and own cells."""
+    """Decision 16 (2026-10-29): the quotable units are one whole line, one whole sentence, one whole markdown table row,
+    and - only inside a sentence longer than QUOTE_MAX characters - one whole clause bounded by ，；：、。,;: or the sentence
+    ends. Table rows carry their table's header cells and own cells."""
     out, tabs = [], {}
     import lookup as L
     for tb in L.tables(body):
@@ -119,22 +129,33 @@ def segments(body: str) -> list[dict]:
             continue
         if line.startswith("|"):
             if line in tabs:
-                import lookup as L
                 out.append({"kind": "row", "text": line, "header": tabs[line], "cells": L.split_row(line)})
             elif not re.match(r"^\|[\s:\-|]+\|\s*$", line):
                 out.append({"kind": "line", "text": line})
             continue
         out.append({"kind": "line", "text": line})
-        out += [{"kind": "sentence", "text": s} for s in _SENT.split(line) if s.strip() and s.strip() != line.strip()]
+        sents = [x for x in _SENT.split(line) if x.strip()]
+        out += [{"kind": "sentence", "text": x} for x in sents if x.strip() != line.strip()]
+        for x in sents:
+            if len(x.strip()) > QUOTE_MAX:
+                out += [{"kind": "clause", "text": k} for k in _CLAUSE.split(x) if k.strip()]
     return out
 
 
+def _whole(t: str) -> str:
+    """Comparison form of a whole segment: norm, outer table pipes, a leading list / heading marker and trailing
+    punctuation dropped (the quote may omit them; it may not cut inside the segment)."""
+    t = norm(t)
+    t = t.strip("|").strip() if t.startswith("|") else re.sub(r"^(#+|[-*•]|\d+[.)])\s+", "", t)
+    return re.sub(r"[。．.!?！？；;，,：:、\s]+$", "", t).strip()
+
+
 def find_segment(quote: str, body: str) -> dict | None:
-    """The body segment holding the quote (normalised substring); a table row is preferred over a line."""
-    q = norm(quote)
+    """The body segment the quote equals as a whole (after normalisation); a table row is preferred over a line."""
+    q = _whole(quote)
     if not q:
         return None
-    hits = [s for s in segments(body) if q in norm(s["text"])]
+    hits = [s for s in segments(body) if _whole(s["text"]) == q]
     return next((s for s in hits if s["kind"] == "row"), hits[0] if hits else None)
 
 
@@ -326,9 +347,16 @@ def _check_value(c, quotes, fail):
         fail("C2_ATTRIBUTE_EMPTY", cid)
     if seg["kind"] == "row":
         head, cells = seg["header"], seg["cells"]
-        cols = [i for i, cell in enumerate(cells) if has_value(cell, c["value"])]
+        # decision 16: the value equals one whole cell (a range cell supports only the full range); the unit is in that
+        # same cell or in that cell's column header
+        hd = lambda i: head[i] if i < len(head) else ""
+        cols = [i for i, cell in enumerate(cells) if cell_value(cell, c["value"], c.get("unit"))
+                and (not c.get("unit") or has_value(cell, c["unit"]) or has_value(hd(i), c["unit"]))]
+        if not cols:
+            fail("C2_VALUE_NOT_WHOLE_CELL", cid, val_unit)
+            return
         label = toks(cells[0]) if cells else set()
-        ok = any(all(t in label | toks(head[i] if i < len(head) else "") for t in terms) for i in cols)
+        ok = any(all(t in label | toks(hd(i)) for t in terms) for i in cols)
         if not ok:
             fail("C2_ATTRIBUTE_NOT_IN_ROW", cid, ", ".join(terms))
         pool = " ".join(cells + head)

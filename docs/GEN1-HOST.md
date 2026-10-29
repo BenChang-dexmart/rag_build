@@ -65,4 +65,5 @@ Benchmark-8 A 部若沒有封存（2026-10-29 現況），p3 對 A 部回報 `no
 ## 尚待核對（開機前）
 
 - 小模型、gemma 4-bit、兩個 GGUF 的 repo／revision／檔案大小／授權：`gen1_host.BUILDS` 目前為 `None`（未核對），未填前這些 build 不會載入。
-- llama.cpp 固定版本：`gen1_host.LLAMA_CPP_COMMIT`（未填前 GGUF build 不跑）。
+- llama.cpp 固定版本：`gen1_host.LLAMA_CPP_COMMIT` = v0.8.0 的 commit 8642541b…（2026-10-29 由 GitHub API 讀取；Gemma 4 支援未驗證）。
+- C-GGUF（決定 16）：`google/gemma-4-26B-A4B-it-qat-q4_0-gguf` 的 `gemma-4-26B_q4_0-it.gguf`（sha256 3eca3b8f…a51d，下載後由 `gpu_gen1.sh` 核對）。記憶體表在 L4 24 GB 上**不合**（需 25.17 GiB，並行 1 時 23.63 GiB，可用 22 GiB）；T48 改在 CPU 才合（17.5 GiB），需 claude_2 裁決後才開 `l4` session。

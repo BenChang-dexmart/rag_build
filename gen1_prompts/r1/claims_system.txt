@@ -16,10 +16,13 @@ Each claim:
 
 Rules for every claim:
 1. "evidence" lists the ids of the passages the claim uses (at least one). Use only ids given in the evidence list.
-2. Every "support" quote is copied exactly from the TEXT of a passage listed in "evidence": one line, one sentence or one whole
-   table row, at most 300 characters. Never quote a passage title or section path.
+2. Every "support" quote is copied exactly from the TEXT of a passage listed in "evidence": one whole line, one whole sentence or one whole
+   table row, at most 300 characters; never part of a sentence. Only inside a sentence longer than 300 characters, quote one whole
+   clause between punctuation marks (，；：、。,;:). Never quote a passage title or section path.
 3. "kind": "value" for a number, setting, code, unit or other single value. Give exactly one support quote, and that quote must
-   contain the value and the unit. If the quote is a table row, the words of "attribute" must appear in the header of the
+   contain the value and the unit. If the quote is a table row, the value must be one whole cell exactly as written (a range
+   cell such as 0~30 gives only the value 0~30), and the unit must be in that cell or in its column header;
+   the words of "attribute" must appear in the header of the
    column that holds the value or in the first cell of that row. If the quote is a sentence, the words of "attribute" must
    appear in the quote. Every word and number of "condition" must appear in the same quote (for a table row: in that row or
    in that table's header). Use "condition": null when the evidence states no condition.
