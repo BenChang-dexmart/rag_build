@@ -5,11 +5,12 @@
 
 ## 0. 摘要（給操作員）
 
-- **要做什麼**：把 5 份 PDF 轉成乾淨的 Markdown，一份文件一個檔。轉好的檔案每頁都標頁碼，章節有層級，表格是真正的表格，圖用一行「[圖] 標題」加圖中文字代替。內容**一字不改**，PDF 本身的錯字和錯值也照抄，只是另外記下來。
+- **要做什麼**：把 5 份 PDF 轉成乾淨的 Markdown，一份文件一個檔。轉好的檔案每頁都標頁碼，章節有層級，表格是真正的表格，圖只留一行「[圖] 標題」，圖裡面的文字不抄（操作員 2026-10-30：「圖的文字說明先不要 只先處理正常文字說明跟表格就好」）。內容**一字不改**，PDF 本身的錯字和錯值也照抄，只是另外記下來。
 - **放哪裡**：新資料夾 `rag/corpus_v2/`，放進 git。原本的 PJI／CANopen 語料（`corpus.json`、`sources/`）完全不動。
 - **現有程式要不要改**：不用改。`ingest.py`（把文件切成檢索用的小段落）原本就能讀「每行的頁碼」和「標題層級」這兩種附檔。我加一支很小的 `corpus_v2/build.py`，把清理好的檔案轉成 ingest 要的樣子。這個做法已經用真的 PDF 試跑過：頁碼正確，跨頁表格會自動接起來。
 - **怎麼確認沒抄錯**：`corpus_v2/verify.py` 一頁一頁比對 PDF 的文字層。原文每一個字、數字、單位符號都要出現在同一頁的清理結果裡，結果裡也不能多出原頁沒有的字。另外檢查每個數字兩邊都對得上、標題的頁碼和層級跟目錄一致、表格每列欄數相同，最後實際跑一次 ingest。全部通過才算完成。這支檢查程式也試過：故意把一個 7.2 改成 7.3，它會抓到。
-- **機器檢查不到的部分**：表格裡的值有沒有放錯格子、接線圖的標籤順序，要靠人抽查（§4.3 列了要看哪幾頁）。
+- **哪些字算「圖裡面」**：這幾份 PDF 的圖（接線圖、尺寸圖、型號圖、時序圖）把圖上的字印成特定顏色（主要是 #221815），內文和表格都是純黑。verify 依顏色判定圖中文字，少數字是黑色的圖另外在 `corpus_v2/figures.json` 列出框。圖中文字**不能**出現在清理結果裡；其他字照舊全部要抄。做法見 §1.4。
+- **機器檢查不到的部分**：表格裡的值有沒有放錯格子，要靠人抽查（§4.3 列了要看哪幾頁）。
 - **找到的問題**：AFS-ENC 22、BVP 約 40、DEV 約 44、ELV 約 140（其中約 38 組是 PDF 本身的錯）、EV 107（其中約 42 是 PDF 本身的錯）。詳見 §2。
 - **要 claude_2 決定的**：§6，共 5 項，每項都附了建議。
 
@@ -35,6 +36,7 @@ rag/corpus_v2/
   build.py                   ← 規劃附上，原樣存入
   verify.py                  ← 規劃附上，原樣存入
   expected_headings.json     ← 規格書的標題清單（手冊用目錄檢查）
+  figures.json               ← 圖中文字的判定：圖用的顏色＋少數手列的框（§1.4）
   corpus.json                ← 新 manifest（5 份，classification public）
   product_registry.json      ← 5 個產品與別名
   <doc_id>.md + .pagemap.json + .sections.json   ← build.py 產生，不手改
@@ -47,7 +49,7 @@ rag/corpus_v2/
 - 每一頁開頭是單獨一行的 `<!-- page N -->`，N 從 1 到最後一頁都要有，空白頁也要有。內容放在它在 PDF 中所在的那一頁。
 - 標題用 `##`（第 1 層）到 `#####`（第 4 層）。build 會全部改寫成 `## `，再把層級寫進 sections 附檔。
 - 表格用 GFM pipe table。合併儲存格的值要複製到它跨過的每一格。跨頁的表格在換頁處切開，下一頁重複表頭，ingest 會自動接回。
-- 圖用 `[圖] <標題>` 一行，後面接 `圖中文字：…`。
+- 圖只寫一行 `[圖] <標題>`。標題是 PDF 印出的圖名或說明；沒有的話用它所在的標題文字。圖裡面的文字不寫。
 - 不確定的地方標 `[待確認：原因]`，不可以猜。
 
 build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁處分成兩塊，每一行的頁碼都正確。這個做法已用 AFS 的真檔試跑，ingest 的結果是：
@@ -61,10 +63,25 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 
 - **`ingest.py`、`pipeline.py`、`convert_pdf.py`：不改。**
 - manifest 的 `format` 欄位沿用 `"docling"`。這只是一個合法標籤，ingest 對 `docling` 沒有任何特殊處理。如果要語意正確，另一個做法是在 `ingest.py` 的 `FORMATS` 加一個 `"cleaned-md"`，只改一行（見 §6 第 2 項）。
-- 新增 `corpus_v2/build.py`（79 行）和 `corpus_v2/verify.py`（240 行）。兩支都已經在 scratchpad 用真的 PDF 和 ingest 試跑過。
+- 新增 `corpus_v2/build.py`（79 行，未改）、`corpus_v2/verify.py`（303 行）和資料檔 `corpus_v2/figures.json`。兩支都已經在 scratchpad 用真的 PDF 和 ingest 試跑過。
 - 之後 embed／rerank 要指向 `corpus_v2/corpus.json`，那是 MVP 下一步，不在這次範圍內。
 
+### 1.4 圖中文字怎麼排除（2026-10-30 新增）
+
+操作員決定圖裡面的文字先不處理。難處在於「哪些字在圖裡面」要客觀、可重跑，不能每次靠人判斷。做法：
+
+1. **規則寫在資料檔** `corpus_v2/figures.json`：一組「圖用的顏色」和少數手列的框 `[x0, y0, x1, y1]`（pt，左上角為原點，和 `pdftotext -bbox` 相同）。
+2. **為什麼用顏色**：五份 PDF 的圖是從繪圖軟體貼進來的，圖上的字顏色是 #221815（少數 #181823、#ff0000、#156dab、#2973ac）；內文、表格用 #000000，交互參照連結用 #1f487c、#0000ff、#4aacc5，logo 字 #999999。用 `pdftohtml -xml` 列出 5 份所有文字的顏色（圖色約 4000 段），抽看 AFS p7、ELV p6、p30 等頁確認圖色只出現在圖上，並用 Codex 已寫的 src 跑新 verify 交叉核對：沒有內文或標題被判成圖中文字。
+3. **先試過的做法（不採用）**：docling 偵測的 picture 框。它常把旁邊的表格或段落一起框進去（ELV p6 的 U/V/W 線色表與數位輸出規格、ELV p30 的時序參數表、ELV p10 的說明句），框太大會讓 verify 不再要求那些內文，Codex 刪掉也照樣通過，是無聲的漏失，所以不用。
+4. **手列的框**：只給字是黑色的圖，現有 5 頁：AFS p4 兩張安裝尺寸圖（中間的標題「垂直安裝」留在框外）、ELV p6 兩個接頭腳位圖、ELV p30 Modbus 訊息格式圖、ELV p31 與 EV p41 的「詢問／回應」箭頭圖。都看過頁面圖確認框內沒有內文或表格。
+5. **怎麼判斷一個字**：verify 用 `pdftotext -bbox-layout` 取每個字的座標，字的中心點落在任一圖色文字段或手列框內，就是圖中文字。
+6. **verify 怎麼用**：C3／C4 只拿圖外的字比對（一個都不能少）；清理結果若出現只在圖裡才有的字或數字就 FAIL；`[圖]` 行由新的 C7 檢查：一張圖只有一行 `[圖] <標題>`、標題要印在這頁或前一頁或等於上方的標題、不可以有 `圖中文字`、標題不可以落在圖裡。`python3 corpus_v2/verify.py --show <doc_id> <頁>` 會列出這頁要抄的字和不抄的圖中文字。
+
+限制：黑色字的圖如果沒有列框，圖上的字會被當成內文要求抄寫（C3 會報「少字」，看得到，不會漏）；反過來，判定錯把內文當圖的情況只可能來自手列框，所以手列框要少、要看過圖。執行者不改 `figures.json`，覺得哪裡判錯就記在 NOTES.md 的 `figure boxes`，由 claude_2 改檔重跑。
+
 ## 2. 各文件問題清單（頁碼為 PDF 實體頁）
+
+> 2026-10-30 起圖中文字不抄（§1.4），下面關於圖內標籤、假空格、圖文不符的項目只留作紀錄，不再處理。
 
 共通問題（5 份都有，在這裡算一次）：
 
@@ -247,10 +264,10 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 
 1. **用文字層的字，用圖片排版面。** 出現什麼字由 `pdftotext` 決定。字在哪一格、什麼順序，看頁面圖片。
 2. **一字不改。** 不修錯字，不換單位，不轉全形或半形，不改日期格式，不把 `mm2` 改成 `mm²`，不把 `O` 改成 ○。PDF 的錯照抄，另外記在 `NOTES.md`。
-3. **要去掉的**：頁首頁尾、目錄（手冊的目錄只拿來檢查）、點引線、項目符號字形、標題前的裝飾 ■、假空格（只限圖文字）。
+3. **要去掉的**：頁首頁尾、目錄（手冊的目錄只拿來檢查）、點引線、項目符號字形、標題前的裝飾 ■、圖中文字（依 `figures.json` 的判定）。
 4. **合併格**要複製到它跨過的每一格。**跨頁的表**在下一頁重複表頭。
 5. **巢狀表、多行格**用 `<br>` 串在同一格。**兩層表頭**攤平成 `上層 / 下層`。
-6. **圖**：寫 `[圖] 標題`，再寫 `圖中文字：…`。圖裡每一個文字層的字都要出現，順序依圖片排。點陣圖裡的字只在規則指定時轉寫（BVP p1 型號圖）。**公式**依圖片排成一行，算是一般段落。
+6. **圖**：只寫一行 `[圖] 標題`，圖裡面的字都不寫（判定依 `figures.json`）。**公式**如果不是圖中文字，依圖片排成一行，算是一般段落；是圖中文字就不寫。
 7. **不確定就標** `[待確認：原因]`，不可以猜。
 8. **p1 的身分段**放在第一個標題前：規格書寫文件號、型號、版次、日期；手冊放封面那幾行。
 
@@ -262,9 +279,10 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 |---|---|---|
 | C1 | 頁碼標記 | 標記不是剛好 1..頁數 |
 | C2 | 禁止內容與表格形狀 | 出現頁首頁尾字串、點引線、私用碼、其他 HTML 註解、tab、壞的標題行；表格沒有表頭和分隔列；某列欄數和表頭不同；有全空的列 |
-| C3 | 逐頁字元覆蓋（CJK、英數、單位符號，不分大小寫空白順序） | PDF 這一頁本文的字有任何一個沒出現；或清理檔出現這一頁和前一頁 PDF 都沒有的字（前一頁是為了跨頁重複表頭）（對照表允許的 ①–⑥○×□◇ 例外）。多出來的字（合併格複製造成）只報數量 |
-| C4 | 數字雙向比對（去掉空白後做子字串比對） | 清理檔的數字不在原頁；或原頁的數字不在清理檔 |
+| C3 | 逐頁字元覆蓋（CJK、英數、單位符號，不分大小寫空白順序；只算圖外的字，`[圖]` 行不算） | PDF 這一頁圖外本文的字有任何一個沒出現；或清理檔出現這一頁和前一頁 PDF 圖外都沒有的字（前一頁是為了跨頁重複表頭）（對照表允許的 ①–⑥○×□◇ 例外）。多出來的字（合併格複製造成）只報數量 |
+| C4 | 數字雙向比對（去掉空白後做子字串比對；只算圖外） | 清理檔的數字不在原頁圖外；或原頁圖外的數字不在清理檔 |
 | C5 | 標題 | 手冊：目錄每一條都要有對應的標題，而且編號、層級（依編號深度）、頁碼、順序都相同；標題文字不同只列 NOTE。規格書：要和 `expected_headings.json` 完全相同（層級、頁、文字、順序） |
+| C7 | 圖（2026-10-30 新增） | 出現 `圖中文字`；`[圖` 行格式不是 `[圖] <標題>`；標題沒印在這頁或前一頁、也不等於上方的標題；標題落在圖框內 |
 | C6 | build 與 ingest | `build.py` 成功；ingest 沒有警告；每個 chunk 都有逐頁的頁碼 |
 
 試跑結果：
@@ -277,7 +295,7 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 ### 4.2 自動檢查做不到的事
 
 - 值是否放在正確的格子（C3、C4 只看這一頁有沒有這些字和數字）。
-- 圖中標籤的順序。
+- 手列框畫得對不對（框若太大會吃掉本文，verify 抓不到；§1.4 已逐一看圖確認）。
 - 合併格複製得對不對。
 
 這些都要靠 §4.3 的抽查。
@@ -288,7 +306,7 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 
 - **一定要看**：
   - AFS p1、p2、p5、p7。
-  - BVP p1（點陣圖型號）、p3、p4。
+  - BVP p1、p3、p4。
   - DEV p1、p3（CN7 重排）、p4（兩張 SW2 表）、p6。
   - ELV p3、p6、p14、p26、p27、p35–37、p39–40（跨頁斷列）、p43。
   - EV p3、p8、p18、p31、p45–46、p48–50、p51–52、p54。
@@ -333,7 +351,7 @@ Give the executor everything from here to the end of the file.
 
 Convert 5 public PDF documents into cleaned Markdown, one file per document, for Dexmart's firmware-support RAG. The files must keep every value verbatim. Run the provided checker until it passes.
 
-You have no other context. Everything you need is in this brief and Appendices A–E.
+You have no other context. Everything you need is in this brief and Appendices A–F.
 
 ### 7.2 Paths and permissions
 
@@ -353,7 +371,7 @@ You have no other context. Everything you need is in this brief and Appendices A
 - Do **not** run `git add`, `git commit` or `git push`. The files are left untracked for the reviewer.
 - Never open `/home/ben/dexmart-rag-sealed` or anything matching `/data/Dexmart/rag/eval/holdout*`.
 - **Allowed tools:**
-  - `pdftotext` (`-raw`, `-layout`, `-bbox`, `-f/-l`, `-x/-y/-W/-H`), `pdftoppm` (render pages to PNG, 100–150 dpi) and `pdfinfo`.
+  - `pdftotext` (`-raw`, `-layout`, `-bbox`, `-f/-l`, `-x/-y/-W/-H`), `pdftohtml -xml` (used by verify.py), `pdftoppm` (render pages to PNG, 100–150 dpi) and `pdfinfo`.
   - Viewing the page images.
   - `python3` (stdlib only; no pip installs).
   - Optional: a docling draft via `/data/Dexmart/rag/.venv/bin/python /data/Dexmart/rag/convert_pdf.py "<pdf>" /tmp/corpus_v2_work/docling/<doc_id>`. It writes only into that directory. A draft is a starting point only; it is not truth.
@@ -361,13 +379,14 @@ You have no other context. Everything you need is in this brief and Appendices A
 
 ### 7.3 Files to create
 
-Create these with the exact content of the appendices. Do not edit them, except as §7.6 allows for `expected_headings.json`:
+Create these with the exact content of the appendices. Do not edit them, except as §7.6 allows for `expected_headings.json` (never edit `figures.json`; report a wrong box in NOTES.md):
 
 - `corpus_v2/build.py` (Appendix A)
 - `corpus_v2/verify.py` (Appendix B)
 - `corpus_v2/expected_headings.json` (Appendix C)
 - `corpus_v2/corpus.json` (Appendix D)
 - `corpus_v2/product_registry.json` (Appendix E)
+- `corpus_v2/figures.json` (Appendix F): the figure-text rule (figure colours + a few hand-listed boxes). Figure text is not transcribed.
 
 The same files are also available at `/data/tmp/claude-1000/-data-Dexmart-rag/0b0eb3bb-1df6-4aaa-a139-719d09fa144c/scratchpad/pdf-clean-plan-files/`. Copy them from there if it exists; otherwise use the appendices.
 
@@ -415,8 +434,8 @@ Create these yourself:
   - Escape a literal `|` inside a cell as `\|`. Only in table cells; headings and paragraphs keep `|` as is.
   - Put a table's printed title as a normal paragraph line directly above the table, unless that title is a heading in the heading list.
 - **Figures:**
-  - One line `[圖] <caption>`. `<caption>` is the figure's printed title or caption. If the figure has none, use the text of the heading it sits under, verbatim.
-  - If the figure contains text-layer text, the next line is `圖中文字：<label>；<label>；…`. The separator is the full-width `；`.
+  - Exactly one line `[圖] <caption>` per figure. `<caption>` is the figure's printed title or caption, verbatim. If the figure has none, use the text of the heading it sits under, verbatim.
+  - Nothing else from the figure. No `圖中文字` line, no labels, no values read from the drawing (operator decision 2026-10-30).
 - **Uncertainty marker:** `[待確認：<short reason>]` placed directly after the uncertain text, never instead of it.
 - **No code fences, no HTML** except `<br>` inside table cells and the page markers.
 
@@ -425,7 +444,7 @@ Create these yourself:
 **R1 Text layer decides characters; the page image decides layout.**
 - Every character you write must come from the PDF text layer of the same page. Exceptions:
   - Markdown syntax.
-  - `[圖]`, `圖中文字：`, `<br>`, `[待確認：…]`.
+  - `[圖] <caption>` lines, `<br>`, `[待確認：…]`.
   - The glyph table below.
   - The page-1 identity block.
 - Use the page image (render with `pdftoppm -r 120 -f N -l N -png`) to decide reading order, which cell a value belongs to, row and column structure, and what a glyph is.
@@ -440,7 +459,7 @@ Create these yourself:
 - Keep full-width and half-width punctuation as printed.
 - Keep `O`/`X` as letters where they are printed as letters; `○`/`×` only where the glyph table says so.
 - Keep date formats (`20181212` and `12 December 2018` stay as printed).
-- Keep spaces as printed, except fake spaces (R8).
+- Keep spaces as printed (R8).
 - Keep version and variant tags (`B.04`, `C.00`, `C.02`, `D.00`, `E.00`, `ENC`, `Hall`) inline, where they are printed. Do not add brackets.
 
 **R3 Drop exactly these:**
@@ -449,7 +468,7 @@ Create these yourself:
 - (c) Dot leaders: replace a run of 3 or more `.` used as a leader by one space. Example: EV p3 `驅動器 ............ 1 台` becomes `驅動器 1 台`.
 - (d) Bullet glyphs; the list item becomes a Markdown item `- ` (glyph table).
 - (e) The decorative ■ glyph before a heading.
-- (f) Fake spaces inside figure labels (R8).
+- (f) All figure text as defined by `figures.json` (R7).
 - Nothing else is dropped. Repeated text that the PDF really prints twice (ELV p10 `[3] BUSY-OUT 輸出`, EV p14, EV p21/p22 overprinted graph labels, DEV p3 repeated footnote) is kept as many times as the text layer has it.
 
 **R4 Glyph table (Private Use Area characters in the text layer).** Confirm each against the page image.
@@ -500,7 +519,7 @@ Create these yourself:
   - Repeat the header row verbatim after the next page marker, even if the PDF does not repeat it.
   - If the PDF does repeat it, do not write a third copy.
   - If a row is split by the page break (ELV p39→p40, EV p49→p50, EV p51→p52), write the part printed on each page as its own row on that page. The second part's identifying cell (ID / register) is copied from the first part; the other cells hold only the text printed on that page.
-- (g) **Connector pin-number fragments and pitch captions** that the text layer mixes into tables (`11 1 / 12 2`, `2.50mm pitch`, `對應連接器: 選配`) belong to the connector figure. Write them in that figure's `圖中文字`.
+- (g) **Connector pin-number fragments and pitch captions** that the text layer mixes into tables (`11 1 / 12 2`, `2.50mm pitch`, `對應連接器: 選配`): if they are figure text, drop them; otherwise write them as a paragraph line after the table. `verify.py --show <doc_id> <page>` tells which.
 - (h) **Rebuild these tables from the image, row by row,** because the raw text order is scrambled:
   - ELV pp14, 27–28, 31–34;
   - EV pp8, 18, 31, 32, 37–38, 41–44, 54;
@@ -508,20 +527,15 @@ Create these yourself:
 
 **R7 Figures and formulas.**
 - (a) Every drawing, photo, wiring diagram, dimension drawing, timing chart or waveform gets one `[圖] <caption>` line at its position in reading order.
-- (b) If the text layer has text inside the figure, add `圖中文字：` with every such text-layer item.
-  - Each label is written as it reads in the image (R8 fixes fake spaces; characters of one label may be reordered to the visual order).
-  - Labels are listed in reading order: top-to-bottom, left-to-right. If the visual order cannot be determined, use `pdftotext -raw` order.
-  - Every text-layer character of the figure must appear exactly as often as in the text layer. C3 counts them.
-- (c) Text that exists only in a raster image (not in the text layer) is not transcribed. One exception: BVP p1 model-code graphic, written as `圖中文字：BVP C - F 130 C E；①；②；③；④；⑤；⑥`.
-- (d) **Formulas** (ELV pp9, 15, 16, 18, 22, 23; EV pp14, 19, 20, 21, 22, 26, 27) are written as one paragraph line each, in the visual order of the image, using the text-layer characters. Example: `馬達轉速[r/min] = SPD−OUT 輸出頻率[Hz]/12 × 60`. A stacked fraction becomes `numerator/denominator`, adding only `/` and parentheses.
+- (b) **Figure text is not transcribed** (operator decision 2026-10-30). "Figure text" is defined mechanically: a text-layer word whose centre lies in a text run printed in one of the figure colours of `figures.json`, or in one of its hand-listed boxes. Everything else (prose, headings, lists, tables, table titles, notes) is transcribed exactly as before.
+  - Run `python3 corpus_v2/verify.py --show <doc_id> <page>` to see the page's body text (write it) and its figure text (do not write it).
+  - C3/C4 FAIL if any body character or number is missing, or if a character or number that exists only in figure text appears in your file. C7 FAILs on any `圖中文字` line.
+  - If the classification looks wrong (body text treated as figure text, or a drawing whose labels are required as body text), do not edit `figures.json` and do not work around it: write the page as verify requires, and record page and reason in NOTES.md under `figure boxes`.
+- (c) Raster images are not transcribed either.
+- (d) **Formulas** that are not figure text (ELV pp9, 15, 16, 18, 22, 23; EV pp14, 19, 20, 21, 22, 26, 27, as far as verify counts them as body) are written as one paragraph line each, in the visual order of the image, using the text-layer characters. Example: `馬達轉速[r/min] = SPD−OUT 輸出頻率[Hz]/12 × 60`. A stacked fraction becomes `numerator/denominator`, adding only `/` and parentheses.
 
 **R8 Fake spaces.**
-- Remove a space only inside a figure label or a figure-derived fragment, and only when the image shows no gap. Examples:
-  - `C N5` → `CN5`
-  - `1 00W` → `100W`
-  - `20 . 4 - 28. 8` → `20.4 - 28.8`
-  - `Ve r:0 2` → `Ver:02`
-- Never remove spaces in body text or tables. Real spaces such as `± 0.5 %` and `< 85 % RH` stay.
+- Fake spaces occurred only in figure labels, which are no longer transcribed. Never remove spaces in body text or tables. Real spaces such as `± 0.5 %` and `< 85 % RH` stay.
 
 **R9 Notes, warnings, tags.**
 - `NOTE`, `WARNING！`, `CAUTION！` stay as the first word of their paragraph, verbatim.
@@ -542,10 +556,21 @@ Create these yourself:
    - `C3 … chars not on this PDF page` → you wrote text that is not on that page.
    - `C4` → a number is wrong or missing.
    - `C5` → a heading's level, page or order is wrong.
+   - `C7` → a figure line is wrong, figure text is present, or a heading is classified as figure text (report it in NOTES.md).
 4. **Fixing C5 by editing `expected_headings.json`** is allowed only in one case: for a spec sheet, when the title text in the file differs from the printed title by characters only. Then correct the title string (never the level, page or order) and record the change in NOTES.md. Any other C5 failure is fixed in `src/`.
 5. Lines starting with `NOTE … body … vs TOC` are information, not failures (the TOC wording differs from the body; the body wins).
 6. When all 5 documents pass, run `python3 corpus_v2/verify.py` with no arguments. It checks all five, runs `build.py` and runs ingest (check C6). Save its full stdout to `corpus_v2/VERIFY.txt`.
 7. Done means: the last full run exits with code 0, and every line starts with `PASS`, `  NOTE`, or `  ingest`.
+
+### 7.6a Resume (2026-10-30 rule change)
+
+You already wrote `corpus_v2/src/*.md` under the old figure rule. Do not start over. For each document, in the order of §7.6:
+
+1. Replace `corpus_v2/build.py`, `verify.py` and `figures.json` with the new copies (already in place in `corpus_v2/`; do not edit them).
+2. Delete every `圖中文字：` line, and every other line or fragment that `verify.py --show` lists as figure text (labels, dimension values, pin fragments, figure-only formulas). Keep exactly one `[圖] <caption>` line per figure.
+3. Keep all body text, headings and tables you already wrote; fix only what the new `verify.py` reports.
+4. Rewrite NOTES.md entries that quote figure text: drop PDF-issue entries that rely only on figure text; add a `figure boxes` list for any classification you think is wrong.
+5. Then continue §7.6 from the first document that does not PASS.
 
 ### 7.7 Report (counts only)
 
@@ -564,7 +589,8 @@ Report one row per doc_id:
 Then:
 - the exit code of the final `verify.py` run;
 - the number of `expected_headings.json` title corrections;
-- the list of files created.
+- the list of files created;
+- the `figure boxes` entries in NOTES.md (page and reason), if any.
 
 Do not paste document content into the report.
 
@@ -659,9 +685,13 @@ if __name__ == "__main__":
 """corpus_v2 checks (firmware-support MVP, decision 21). Exit 1 on any FAIL.
 
 Compares every cleaned source corpus_v2/src/<doc_id>.md page by page with the PDF text layer (poppler pdftotext),
-then builds and ingests the corpus. Usage: python3 corpus_v2/verify.py [doc_id ...]
+then builds and ingests the corpus. Text inside figures is not transcribed (operator 2026-10-30): a word is figure text when its centre lies in a
+text run drawn in one of the figure colours of figures.json, or in a box listed there; figure text is left out of
+what the page must contain, and must not appear in the cleaned page.
+Usage: python3 corpus_v2/verify.py [doc_id ...]  |  python3 corpus_v2/verify.py --show <doc_id> <page>
 """
 import collections
+import html
 import json
 import re
 import subprocess
@@ -686,6 +716,11 @@ DOCS = {
 }
 # Spec sheets have no TOC: expected headings (level, page, title) in order. Filled from the plan, section 4.
 EXPECTED = json.loads((HERE / "expected_headings.json").read_text(encoding="utf-8"))
+# Figure boxes per page, [x0, y0, x1, y1] in pt from the top-left corner (as pdftotext -bbox); see the plan, section 1.4.
+_FIG = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
+FIG_COLOURS, FIGURES = set(_FIG["colours"]), _FIG["docs"]  # see figures.json "rule" and the plan, section 1.4
+RUN = re.compile(r'<text top="(-?\d+)" left="(-?\d+)" width="(\d+)" height="(\d+)" font="(\d+)"')
+WORD = re.compile(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>')
 # Private-use (Wingdings/Symbol) glyphs mean different things in different fonts (U+F081 is ① in model-code legends
 # but ○ in ELV pp37/39), so they are not counted here; the brief's glyph table and the page image decide.
 GLYPHS = set("①②③④⑤⑥○×□◇")  # what the glyph table maps PUA characters to: always allowed in cleaned text
@@ -700,12 +735,44 @@ FORBIDDEN = [re.compile(p) for p in (r"Page \d+ of \d+", r"TRUMMAN TECHNOLOGY CO
                                      r"\.{4,}", r"[-]", r"<!--(?! page \d+ -->)", r"\t")]
 
 
-def pdftext(pdf: Path, p: int, crop=None) -> str:
+def clean(t: str) -> str:
+    return unicodedata.normalize("NFC", re.sub(r"[\ue000-\uf8ff]", "", t))
+
+
+def raw_text(pdf: Path, p: int, crop=None) -> str:
+    """pdftotext -raw keeps each TOC entry on its own line (-bbox-layout joins the two TOC columns)."""
     cmd = ["pdftotext", "-raw", "-enc", "UTF-8", "-f", str(p), "-l", str(p)]
     if crop:
         cmd += ["-x", "0", "-y", str(crop[0]), "-W", "600", "-H", str(crop[1] - crop[0])]
-    t = subprocess.run(cmd + [str(pdf), "-"], capture_output=True, text=True, check=True).stdout
-    return unicodedata.normalize("NFC", re.sub(r"[\ue000-\uf8ff]", "", t))
+    return clean(subprocess.run(cmd + [str(pdf), "-"], capture_output=True, text=True, check=True).stdout)
+
+
+def figure_boxes(doc: str, p: int) -> list:
+    """Figure areas of page p: every text run drawn in a figure colour (pdftohtml, pt) plus the hand-listed boxes."""
+    xml = subprocess.run(["pdftohtml", "-xml", "-i", "-zoom", "1", "-stdout", "-f", str(p), "-l", str(p),
+                          str(PDF_DIR / DOCS[doc][0])], capture_output=True, text=True, check=True).stdout
+    col = dict(re.findall(r'fontspec id="(\d+)"[^>]*color="([^"]+)"', xml))
+    runs = [[int(x) - 1, int(y) - 1, int(x) + int(w) + 1, int(y) + int(h) + 1]
+            for y, x, w, h, f in RUN.findall(xml) if col[f] in FIG_COLOURS]
+    return runs + FIGURES.get(doc, {}).get(str(p), [])
+
+
+def page_text(pdf: Path, p: int, boxes: list, crop=None) -> tuple[str, str]:
+    """(text outside figures, text inside figures) of page p, one PDF text line per line. A word belongs to a
+    figure when its centre lies in one of the page's boxes; with crop, only words whose centre y is in the body."""
+    xml = subprocess.run(["pdftotext", "-bbox-layout", "-enc", "UTF-8", "-f", str(p), "-l", str(p), str(pdf), "-"],
+                         capture_output=True, text=True, check=True).stdout
+    out, fig = [], []
+    for line in re.findall(r"<line [^>]*>(.*?)</line>", xml, re.S):
+        keep, inside = [], []
+        for x0, y0, x1, y1, w in WORD.findall(line):
+            cx, cy = (float(x0) + float(x1)) / 2, (float(y0) + float(y1)) / 2
+            if crop and not crop[0] <= cy <= crop[1]:
+                continue
+            (inside if any(b[0] <= cx <= b[2] and b[1] <= cy <= b[3] for b in boxes) else keep).append(html.unescape(w))
+        out.append(" ".join(keep))
+        fig.append(" ".join(inside))
+    return clean("\n".join(out)), clean("\n".join(fig))
 
 
 def n_pages(pdf: Path) -> int:
@@ -735,6 +802,7 @@ def split_pages(src: Path) -> dict[int, list[str]]:
 
 def check_doc(doc: str) -> tuple[list[str], dict]:
     pdf_name, crop, toc_pages = DOCS[doc]
+    boxes = lambda p: figure_boxes(doc, p)
     pdf, src = PDF_DIR / pdf_name, HERE / "src" / f"{doc}.md"
     fails, info = [], collections.Counter()
     if not src.exists():
@@ -780,28 +848,43 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
                     fails.append(f"C2 p{p}: empty row")
         info["uncertain"] += len(UNCERTAIN.findall(md))
         info["figures"] += sum(ln.startswith("[圖]") for ln in lines)
-        # C3 character coverage: body text of the page (header/footer cropped, TOC lines dropped)
-        body = pdftext(pdf, p, crop)
+        # C3 character coverage: body text of the page (header/footer cropped, TOC lines and figure words dropped)
+        body, figtext = page_text(pdf, p, boxes(p), crop)
+        full = page_text(pdf, p, boxes(p))[0]  # whole page outside figures (page-1 identity block uses the header)
+        prev = page_text(pdf, p - 1, boxes(p - 1))[0] if p > 1 else ""  # a continued table repeats its header (R6f)
+        # C7 figures: one `[圖] <caption>` line each, caption printed on this or the previous page (inside or outside
+        # the figure) or equal to a heading above it; no figure-internal text; headings must lie outside figures
+        sq = lambda s: re.sub(r"\s", "", s)
+        here = sq(full + prev + figtext + (page_text(pdf, p - 1, boxes(p - 1))[1] if p > 1 else ""))
+        for ln in lines:
+            if "圖中文字" in ln or (ln.startswith("[圖") and not re.match(r"^\[圖\] \S", ln)):
+                fails.append(f"C7 p{p}: figure-internal text or bad figure line: {ln[:60]!r}")
+            elif ln.startswith("[圖] ") and sq(ln[4:]) not in here and ln[4:].strip() not in {h[2] for h in heads}:
+                fails.append(f"C7 p{p}: figure caption is not printed on the page nor a heading above: {ln[:60]!r}")
+            elif ln.startswith("#") and sq(ln.lstrip("#")) not in sq(full + prev) and sq(ln.lstrip("#")) in sq(figtext):
+                fails.append(f"C7 p{p}: heading lies inside a figure box (box or heading wrong): {ln[:60]!r}")
+        info["figure_words_excluded"] += len(figtext.split())
         if p in toc_pages:
-            body = "\n".join(ln for ln in body.split("\n") if not TOC.match(ln.strip()) and ln.strip() != "目次")
-        full = pdftext(pdf, p)
-        prev = pdftext(pdf, p - 1) if p > 1 else ""  # a continued table repeats its header / split-row ID (R6f)
-        mdc = UNCERTAIN.sub("", md).replace("[圖]", "").replace("圖中文字：", "").replace("<br>", " ")
-        mdc = "\n".join(ln for ln in mdc.split("\n") if not SEP.match(ln.strip()))
+            body = "\n".join(ln for ln in raw_text(pdf, p, crop).split("\n") if not TOC.match(ln.strip()) and ln.strip() != "目次")
+            for w in figtext.split():  # figure words out of the raw body, one occurrence each
+                body = body.replace(w, "", 1)
+        mdc = UNCERTAIN.sub("", md).replace("<br>", " ")  # figure lines are checked by C7, not counted here
+        mdc = "\n".join(ln for ln in mdc.split("\n") if not SEP.match(ln.strip()) and not ln.startswith("[圖]"))
         want, have, allowed = counted(body), counted(mdc), counted(full + prev)
-        missing = want - have
+        caps = "".join(ln[4:] for ln in lines if ln.startswith("[圖] "))  # a caption printed as body text counts here
+        missing = want - have - counted(caps)
         new = {c: k for c, k in (have - want).items() if c not in allowed and c not in GLYPHS}
         if missing:
             fails.append(f"C3 p{p}: {sum(missing.values())} chars missing: {''.join(sorted(missing.elements()))[:80]}")
         if new:
-            fails.append(f"C3 p{p}: chars not on this PDF page: {''.join(sorted(new))[:80]}")
+            fails.append(f"C3 p{p}: chars not on this PDF page outside figures: {''.join(sorted(new))[:80]}")
         info["extra_chars"] += sum((have - want).values())
         info[f"extra_p{p}"] = sum((have - want).values())
         # C4 numbers, both directions, whitespace-insensitive
         flat_pdf, flat_md = re.sub(r"\s", "", full + "\n" + prev), re.sub(r"\s", "", mdc)
         for x in sorted(set(NUMBER.findall(mdc))):
             if x not in flat_pdf:
-                fails.append(f"C4 p{p}: number {x!r} in cleaned text is not on the PDF page")
+                fails.append(f"C4 p{p}: number {x!r} in cleaned text is not on the PDF page outside figures")
         for x in sorted(set(NUMBER.findall(body))):
             if x not in flat_md:
                 fails.append(f"C4 p{p}: PDF number {x!r} missing from cleaned page")
@@ -810,7 +893,7 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
     if toc_pages:
         toc = []
         for p in toc_pages:
-            for ln in pdftext(pdf, p).split("\n"):
+            for ln in raw_text(pdf, p).split("\n"):
                 m = TOC.match(ln.strip())
                 if m:
                     toc.append((m["num"], m["title"] or m["app"], int(m["page"] or m["apage"])))
@@ -874,6 +957,12 @@ def check_ingest() -> list[str]:
 
 
 def main() -> int:
+    if sys.argv[1:2] == ["--show"]:  # --show <doc_id> <page>: the page's body text and its figure (excluded) text
+        doc, p = sys.argv[2], int(sys.argv[3])
+        body, fig = page_text(PDF_DIR / DOCS[doc][0], p, figure_boxes(doc, p), DOCS[doc][1])
+        nb = lambda t: "\n".join(ln for ln in t.split("\n") if ln.strip())
+        print(f"== body (write this)\n{nb(body)}\n== inside figure boxes (do not write)\n{nb(fig)}")
+        return 0
     docs = sys.argv[1:] or list(DOCS)
     bad = 0
     for d in docs:
@@ -1113,6 +1202,21 @@ Each entry is `[level, page, title]`, in document order.
 ```
 
 ---
+
+### Appendix F — `corpus_v2/figures.json`
+
+The figure-text rule (§1.4); data, not code. Do not edit.
+
+```json
+{"rule": "A PDF word is figure text when its centre lies in a text run drawn in one of these colours (pdftohtml -xml) or in a box below. The drawings embedded in the five PDFs print their labels in these colours; body text, tables and cross-reference links use #000000, #1f487c, #0000ff, #4aacc5, #999999. The boxes cover the few drawings whose labels are black. Box = [x0, y0, x1, y1] in pt, top-left origin (pdftotext -bbox).",
+ "colours": ["#221815", "#181823", "#ff0000", "#156dab", "#2973ac"],
+ "docs": {
+  "afs-enc": {"4": [[33, 112, 520, 421], [33, 434, 520, 738]]},
+  "elv": {"6": [[507, 120, 563, 209], [507, 415, 567, 461]], "30": [[187, 392, 414, 450]], "31": [[240, 566, 296, 616], [240, 684, 295, 731]]},
+  "ev": {"41": [[240, 565, 292, 617], [240, 683, 292, 733]]}
+ }
+}
+```
 
 ## claude_2 決定（2026-10-30，決定 16 授權）
 
