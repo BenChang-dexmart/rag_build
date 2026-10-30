@@ -64,7 +64,7 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 
 - **`ingest.py`、`pipeline.py`、`convert_pdf.py`：不改。**
 - manifest 的 `format` 欄位沿用 `"docling"`。這只是一個合法標籤，ingest 對 `docling` 沒有任何特殊處理。如果要語意正確，另一個做法是在 `ingest.py` 的 `FORMATS` 加一個 `"cleaned-md"`，只改一行（見 §6 第 2 項）。
-- 新增 `corpus_v2/build.py`（79 行，未改）、`corpus_v2/verify.py`（311 行）和資料檔 `corpus_v2/figures.json`、`corpus_v2/tables.json`。兩支都已經在 scratchpad 用真的 PDF 和 ingest 試跑過。
+- 新增 `corpus_v2/build.py`（79 行，未改）、`corpus_v2/verify.py`（408 行）和資料檔 `corpus_v2/figures.json`、`corpus_v2/tables.json`。兩支都已經在 scratchpad 用真的 PDF 和 ingest 試跑過。
 - 之後 embed／rerank 要指向 `corpus_v2/corpus.json`，那是 MVP 下一步，不在這次範圍內。
 
 ### 1.4 圖中文字怎麼排除（2026-10-30 新增）
@@ -285,6 +285,8 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 | C5 | 標題 | 手冊：目錄每一條都要有對應的標題，而且編號、層級（依編號深度）、頁碼、順序都相同；標題文字不同只列 NOTE。規格書：要和 `expected_headings.json` 完全相同（層級、頁、文字、順序） |
 | C7 | 圖（2026-10-30 新增） | 出現 `圖中文字`；`[圖` 行格式不是 `[圖] <標題>`；標題沒印在這頁或前一頁、也不等於上方的標題；標題落在圖框內 |
 | C8 | 表格重建（2026-10-31 新增） | `tables.json` 列出這頁應有的表格（依 R6 後的欄數）；這頁的 pipe table 少於清單，或清單上某個欄數的表找不到 |
+| C9 | 字詞出處（2026-10-31 新增） | 清理檔（`[圖]` 行除外）的英數字詞或中文片段不在這一頁 PDF 圖外文字裡；表格列也可來自前後頁（跨頁表、合併格複製） |
+| C10 | 表格欄位順序（2026-10-31 新增） | 短儲存格（≤3 個詞，例如數值、代碼、型號）在頁面上的位置落在另一欄的位置下；只用在表格範圍內只出現一次的詞，找不到唯一位置的格子不檢查（長文字格、攤平的多層表頭、跨列的 ○/× 合併格目前不在檢查範圍） |
 | C6 | build 與 ingest | `build.py` 成功；ingest 沒有警告；每個 chunk 都有逐頁的頁碼 |
 
 試跑結果：
@@ -562,6 +564,8 @@ Create these yourself:
    - `C5` → a heading's level, page or order is wrong.
    - `C7` → a figure line is wrong, figure text is present, or a heading is classified as figure text (report it in NOTES.md).
    - `C8` → a table listed in `tables.json` for that page is missing or has another column count: rebuild it from the page image (R6).
+   - `C9` → a word or Chinese phrase in your file is not printed on that page (table rows may also use the neighbouring page): you copied it from elsewhere or mistyped it; write what the page prints.
+   - `C10` → a table cell sits under a different column on the page than in your table: fix the column order from the page image.
 4. **Fixing C5 by editing `expected_headings.json`** is allowed only in one case: for a spec sheet, when the title text in the file differs from the printed title by characters only. Then correct the title string (never the level, page or order) and record the change in NOTES.md. Any other C5 failure is fixed in `src/`.
 5. Lines starting with `NOTE … body … vs TOC` are information, not failures (the TOC wording differs from the body; the body wins).
 6. When all 5 documents pass, run `python3 corpus_v2/verify.py` with no arguments. It checks all five, runs `build.py` and runs ingest (check C6). Save its full stdout to `corpus_v2/VERIFY.txt`.
@@ -693,7 +697,6 @@ if __name__ == "__main__":
 
 ### Appendix B — `corpus_v2/verify.py`
 
-
 ```python
 #!/usr/bin/env python3
 """corpus_v2 checks (firmware-support MVP, decision 21). Exit 1 on any FAIL.
@@ -750,8 +753,10 @@ SEP = re.compile(r"^\|(\s*:?-{3,}:?\s*\|)+$")
 FORBIDDEN = [re.compile(p) for p in (r"Page \d+ of \d+", r"TRUMMAN TECHNOLOGY CORP", r"Release Date:", r"motors / drivers",
                                      r"\.{4,}", r"[-]", r"<!--(?! page \d+ -->)", r"\t")]
 
+
 def clean(t: str) -> str:
     return unicodedata.normalize("NFC", re.sub(r"[\ue000-\uf8ff]", "", t))
+
 
 def raw_text(pdf: Path, p: int, crop=None) -> str:
     """pdftotext -raw keeps each TOC entry on its own line (-bbox-layout joins the two TOC columns)."""
@@ -759,6 +764,7 @@ def raw_text(pdf: Path, p: int, crop=None) -> str:
     if crop:
         cmd += ["-x", "0", "-y", str(crop[0]), "-W", "600", "-H", str(crop[1] - crop[0])]
     return clean(subprocess.run(cmd + [str(pdf), "-"], capture_output=True, text=True, check=True).stdout)
+
 
 def figure_boxes(doc: str, p: int) -> list:
     """Figure areas of page p: every text run drawn in a figure colour (pdftohtml, pt) plus the hand-listed boxes."""
@@ -768,6 +774,7 @@ def figure_boxes(doc: str, p: int) -> list:
     runs = [[int(x), int(y), int(x) + int(w), int(y) + int(h)]  # unpadded: a few labels overprint body lines
             for y, x, w, h, f in RUN.findall(xml) if col[f] in FIG_COLOURS]
     return runs + FIGURES.get(doc, {}).get(str(p), [])
+
 
 def page_text(pdf: Path, p: int, boxes: list, crop=None) -> tuple[str, str]:
     """(text outside figures, text inside figures) of page p, one PDF text line per line. A word belongs to a
@@ -786,15 +793,98 @@ def page_text(pdf: Path, p: int, boxes: list, crop=None) -> tuple[str, str]:
         fig.append(" ".join(inside))
     return clean("\n".join(out)), clean("\n".join(fig))
 
+
+def page_words(pdf: Path, p: int, boxes: list, crop=None) -> list:
+    """Words outside figures as (text, x0, y0, x1, y1); PUA glyphs kept (C10 maps ○/× to them)."""
+    xml = subprocess.run(["pdftotext", "-bbox-layout", "-enc", "UTF-8", "-f", str(p), "-l", str(p), str(pdf), "-"],
+                         capture_output=True, text=True, check=True).stdout
+    out = []
+    for x0, y0, x1, y1, w in WORD.findall(xml):
+        x0, y0, x1, y1 = float(x0), float(y0), float(x1), float(y1)
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        if crop and not crop[0] <= cy <= crop[1]:
+            continue
+        if not any(b[0] <= cx <= b[2] and b[1] <= cy <= b[3] for b in boxes):
+            out.append((unicodedata.normalize("NFC", html.unescape(w)), x0, y0, x1, y1))
+    return out
+
+
+TOKEN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9.\-_+/:]*[A-Za-z0-9])?")
+CJK = re.compile(r"[\u3400-\u9fff]{2,}")
+ALT = {"○": ("O", "\uf081"), "×": ("X", "\uf0ce")}  # cleaned glyph -> what the text layer prints
+
+
+def cjk_ok(run: str, pool: str) -> bool:
+    """True if the CJK run splits into pieces printed in pool; inner pieces need >= 2 chars (a cell wrapped onto
+    several PDF lines reads as several pieces), the first and last piece may be 1 char."""
+    n, ok = len(run), [True] + [False] * len(run)
+    for j in range(1, n + 1):
+        ok[j] = any(ok[i] and run[i:j] in pool and (j - i >= 2 or i == 0 or j == n) for i in range(j))
+    return ok[n]
+
+
+def c10_table(t: list, words: list) -> list:
+    """Cell order: place each cell's tokens on the page; every token must sit under its own column.
+    Only tokens found exactly once inside the table's area and its row band are used, so ambiguous cells are
+    skipped rather than guessed. Returns problems as strings."""
+    rows = [cells(r) for i, r in enumerate(t) if i != 1]
+    def toks(c):  # short cells only (values, codes, model names); long text cells and flattened headers are skipped
+        xs = [x for x in re.split(r"\s+|<br>", c) if x]
+        return [] if " / " in c or len(xs) > 3 else [x for x in xs if len(x) >= 2 or x in ALT]
+    index = collections.defaultdict(list)
+    for w in words:
+        index[w[0]].append(w)
+    cands = lambda tok: [w for alt in ALT.get(tok, (tok,)) for w in index.get(alt, [])]
+    uniq = [cands(x)[0] for r in rows for c in r for x in toks(c) if x not in ALT and len(cands(x)) == 1]
+    if len(uniq) < 3:
+        return []
+    x0, x1 = min(w[1] for w in uniq) - 30, max(w[3] for w in uniq) + 30
+    y0, y1 = min(w[2] for w in uniq) - 40, max(w[2] for w in uniq) + 15
+    inside = lambda w: x0 <= w[1] <= x1 and y0 <= w[2] <= y1
+    heads = lambda c: {ln.split()[0] for ln in c.split("<br>") if ln.split()}  # first word of each cell line
+    placed = []  # (row, col, token x, cell)
+    for ri, r in enumerate(rows):
+        mine = collections.Counter(x for c in set(r) for x in set(toks(c)))
+        hits = [(ci, x, w) for ci, c in enumerate(r) for x in toks(c) if mine[x] == 1
+                for w in cands(x) if inside(w) and (x in ALT or sum(map(inside, cands(x))) == 1)]  # once in the table area
+        if not hits:
+            continue
+        band = max({round(w[2]) for _, _, w in hits}, key=lambda y: len({ci for ci, _, w in hits if abs(w[2] - y) <= 11}))
+        for ci, c in enumerate(r):
+            for x in toks(c):
+                ws = [w for cj, xx, w in hits if cj == ci and xx == x and abs(w[2] - band) <= 11]
+                if len(ws) == 1 and x in heads(c):  # only the first word of each cell line marks the column
+                    placed.append((ri, ci, ws[0][1], c))
+    first = {}
+    for ri, ci, x, c in placed:  # a cell's left edge: its leftmost placed token
+        first[ri, ci] = min(x, first.get((ri, ci), x))
+    # each column's x positions seen in at least 2 rows (side-by-side halves of one table give a column 2 positions)
+    seen = collections.defaultdict(list)
+    for (ri, ci), x in first.items():
+        seen[ci].append(x)
+    cols = {ci: [x for x in v if sum(abs(x - y) <= 15 for y in v) >= 2] or v for ci, v in seen.items()}
+    dist = lambda ci, x: min(abs(x - y) for y in cols[ci])
+    bad = set()
+    for ri, ci, x, c in placed:
+        near = min(cols, key=lambda k: dist(k, x))
+        same_text = c in [rows[ri][k] for k in range(len(rows[ri])) if k != ci]  # value copied across columns (R6a)
+        if near != ci and dist(near, x) + 15 < dist(ci, x) and not same_text:
+            bad.add(f"row {ri + 1} col {ci + 1} {c[:30]!r} printed under column {near + 1}")
+    return sorted(bad)
+
+
 def n_pages(pdf: Path) -> int:
     out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
     return int(re.search(r"^Pages:\s+(\d+)", out, re.M)[1])
 
+
 def counted(s: str) -> collections.Counter:
     return collections.Counter(c for c in s if c.isalnum() or c in SYMBOLS)
 
+
 def cells(row: str) -> list[str]:
     return [c.strip() for c in re.split(r"(?<!\\)\|", row.strip())[1:-1]]
+
 
 def split_pages(src: Path) -> dict[int, list[str]]:
     pages, cur = {}, None
@@ -806,6 +896,7 @@ def split_pages(src: Path) -> dict[int, list[str]]:
         elif cur is not None:
             pages[cur].append(ln)
     return pages
+
 
 def check_doc(doc: str) -> tuple[list[str], dict]:
     pdf_name, crop, toc_pages = DOCS[doc]
@@ -901,6 +992,24 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
         for x in sorted(set(NUMBER.findall(body))):
             if x not in flat_md:
                 fails.append(f"C4 p{p}: PDF number {x!r} missing from cleaned page")
+        # C9 token provenance: every Latin/number token and CJK run of the cleaned page must be printed on this page
+        # (outside figures); table cells may also come from the neighbouring pages (continued tables, merged cells)
+        nxt = page_text(pdf, p + 1, boxes(p + 1))[0] if p < len(pages) else ""
+        flat_t = re.sub(r"\s", "", full + "\n" + prev + "\n" + nxt)
+        for ln in mdc.split("\n"):
+            pool = flat_t if ln.startswith("|") else flat_pdf
+            for x in TOKEN.findall(ln.replace("\\|", " ")):
+                if x not in pool:
+                    fails.append(f"C9 p{p}: token {x!r} is not printed on this page: {ln[:60]!r}")
+            for run in CJK.findall(ln):
+                if not cjk_ok(run, pool):
+                    fails.append(f"C9 p{p}: text {run!r} is not printed on this page: {ln[:60]!r}")
+        # C10 cell order: each table cell must lie in its own column on the page
+        words = page_words(pdf, p, boxes(p), crop)
+        for t in tables:
+            if len(t) >= 3 and SEP.match(t[1].strip()):
+                for b in c10_table(t, words):
+                    fails.append(f"C10 p{p}: table {t[0][:40]!r}: {b}")
     # C5 headings
     sq = lambda s: re.sub(r"\s", "", s).casefold()
     if toc_pages:
@@ -951,6 +1060,7 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
     info["headings"] = len(heads)
     return fails, info
 
+
 def check_ingest() -> list[str]:
     fails = []
     r = subprocess.run([sys.executable, str(HERE / "build.py")], capture_output=True, text=True)
@@ -966,6 +1076,7 @@ def check_ingest() -> list[str]:
         print(f"  ingest {r_['doc_id']}: sections={r_['sections']} blocks={r_['blocks']} chunks={r_['chunks']} "
               f"structuring={r_['structuring']} cleaning={r_['cleaning']}")
     return fails
+
 
 def main() -> int:
     if sys.argv[1:2] == ["--show"]:  # --show <doc_id> <page>: the page's body text and its figure (excluded) text
@@ -991,6 +1102,7 @@ def main() -> int:
             print("  " + f)
         bad += len(f6)
     return 1 if bad else 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
