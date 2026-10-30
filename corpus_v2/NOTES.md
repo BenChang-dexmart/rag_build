@@ -177,3 +177,4 @@ unsure (2):
 ## audit fixes 2026-10-31 (elv, claude_2 after independent check)
 - 09-16 Bit field (p29 table and p42 9.5.6): bit numbers were shifted. Printed: 0 Modbus Protocol, 1 2 Parity (two bits), 3 Stop Bits, 4 Data Bits, 5 例外應答格式, 6 ~ 16 保留. Both rows fixed from the text layer.
 - p34 C10 FAIL is a verify.py false positive (vertical 資/料 label matches the column-3 header); confirmed by the independent check. md row is correct; verify.py not changed.
+- p37 03-09~03-16 設定範圍: restored printed spacing `60 ~10000 r/min` (fixer had inserted a space).

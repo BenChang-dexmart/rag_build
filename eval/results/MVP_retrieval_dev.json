@@ -1,26 +1,26 @@
 {
  "_comment": "decision 21 MVP retrieval on eval/mvp_dev.jsonl (75 dev questions), CPU, index_mvp/ from corpus_v2. Hit = a top-k chunk of the evidence doc whose page range includes the evidence page and whose text contains the evidence text (whitespace collapsed; table '|' and '<br>' count as whitespace). A question hits when ANY of its evidence items hits ('all@6': every item within top 6). PASS questions only. Product filter on (registry aliases); no rerank (mxbai-rr-large needs the GPU) and no LLM product ID (gemma needs the GPU). Not human-checked.",
- "corpus_label": "corpus_v2 as of 2026-10-31 03:50 (Codex second pass in progress; not final)",
+ "corpus_label": "corpus_v2 final 2026-10-31 05:45 (commit after 2773613 + p37 spacing)",
  "corpus_markdown_sha256": {
   "afs-enc": [
-   "d8a6d66183263469409f5e95ee3949afe46a7cc2017acdcb98e05b28733d9c78"
+   "96be988b205fe57d4bf8e38a246c4979667e84ff33b0946835816663976785b4"
   ],
   "bvp": [
-   "6529cadd8f7a3e306d7bf7ce55bfcb6f7f6566415f6b8b99f5455bf5a5c4d07d"
+   "a6970acc7e32a4a821e92f28a5fdd8ce6181d354f4c4ae8530dba92831433ec3"
   ],
   "dev": [
-   "dab48e35288cc573b8693c6b582397a3ea5feb363af39f2a27b77a2c465c2024"
+   "8c4a61aa973c7691ae931eb58bb140a71f6b3d08576b080932bec8308e5c2418"
   ],
   "elv": [
-   "6ac2da5d9c3c3ece3e070a7effb3b2fa6355a964e832a1e92a476c0244c5f7a8"
+   "b446b3b983617701f04d647c62f44b70195c538aee6da2b26cc5156311d6fd2d"
   ],
   "ev": [
-   "cab981f1e06c4732bc986628d0eb893773932e54cb7af36599ac836272bf7acb"
+   "98c7b47ddc9dd057f5ed44ab09c5263fa790829199754d1ac3378c0854518c60"
   ]
  },
  "index": {
-  "chunks": 366,
-  "corpus_hash": "9a985a146541b58c3ffbd26338e601c11d18a83a8b7bf6273d98605c27a38592",
+  "chunks": 370,
+  "corpus_hash": "f4a2efcf95f31716bd8572eb0f5fe2a8457f86f5e9ce4299d087eb0b4be7349c",
   "switches": [
    "aliases",
    "doc_product",
@@ -76,9 +76,9 @@
   },
   "m3-colbert": {
    "@6": {
-    "hit": 56,
+    "hit": 57,
     "n": 60,
-    "rate": 0.9333
+    "rate": 0.95
    },
    "@50": {
     "hit": 60,
@@ -86,9 +86,9 @@
     "rate": 1.0
    },
    "all@6": {
-    "hit": 55,
+    "hit": 56,
     "n": 60,
-    "rate": 0.9167
+    "rate": 0.9333
    }
   },
   "rrf(bm25+bge-m3)": {
@@ -110,9 +110,9 @@
   },
   "rrf(bm25+bge-m3+m3-colbert)": {
    "@6": {
-    "hit": 57,
+    "hit": 56,
     "n": 60,
-    "rate": 0.95
+    "rate": 0.9333
    },
    "@50": {
     "hit": 60,
@@ -147,9 +147,9 @@
    },
    "bge-m3": {
     "@6": {
-     "hit": 13,
+     "hit": 14,
      "n": 15,
-     "rate": 0.8667
+     "rate": 0.9333
     },
     "@50": {
      "hit": 15,
@@ -157,16 +157,16 @@
      "rate": 1.0
     },
     "all@6": {
-     "hit": 12,
+     "hit": 13,
      "n": 15,
-     "rate": 0.8
+     "rate": 0.8667
     }
    },
    "m3-colbert": {
     "@6": {
-     "hit": 13,
+     "hit": 14,
      "n": 15,
-     "rate": 0.8667
+     "rate": 0.9333
     },
     "@50": {
      "hit": 15,
@@ -174,9 +174,9 @@
      "rate": 1.0
     },
     "all@6": {
-     "hit": 12,
+     "hit": 13,
      "n": 15,
-     "rate": 0.8
+     "rate": 0.8667
     }
    },
    "rrf(bm25+bge-m3)": {
@@ -321,9 +321,9 @@
    },
    "bge-m3": {
     "@6": {
-     "hit": 34,
+     "hit": 33,
      "n": 36,
-     "rate": 0.9444
+     "rate": 0.9167
     },
     "@50": {
      "hit": 36,
@@ -331,9 +331,9 @@
      "rate": 1.0
     },
     "all@6": {
-     "hit": 34,
+     "hit": 33,
      "n": 36,
-     "rate": 0.9444
+     "rate": 0.9167
     }
    },
    "m3-colbert": {
@@ -372,9 +372,9 @@
    },
    "rrf(bm25+bge-m3+m3-colbert)": {
     "@6": {
-     "hit": 34,
+     "hit": 33,
      "n": 36,
-     "rate": 0.9444
+     "rate": 0.9167
     },
     "@50": {
      "hit": 36,
@@ -471,9 +471,9 @@
      "rate": 1.0
     },
     "all@6": {
-     "hit": 7,
+     "hit": 8,
      "n": 8,
-     "rate": 0.875
+     "rate": 1.0
     }
    }
   },
@@ -722,9 +722,9 @@
    },
    "rrf(bm25+bge-m3+m3-colbert)": {
     "@6": {
-     "hit": 14,
+     "hit": 13,
      "n": 16,
-     "rate": 0.875
+     "rate": 0.8125
     },
     "@50": {
      "hit": 16,
@@ -732,9 +732,9 @@
      "rate": 1.0
     },
     "all@6": {
-     "hit": 14,
+     "hit": 13,
      "n": 16,
-     "rate": 0.875
+     "rate": 0.8125
     }
    }
   },
@@ -775,9 +775,9 @@
    },
    "m3-colbert": {
     "@6": {
-     "hit": 18,
+     "hit": 19,
      "n": 19,
-     "rate": 0.9474
+     "rate": 1.0
     },
     "@50": {
      "hit": 19,
@@ -785,9 +785,9 @@
      "rate": 1.0
     },
     "all@6": {
-     "hit": 17,
+     "hit": 18,
      "n": 19,
-     "rate": 0.8947
+     "rate": 0.9474
     }
    },
    "rrf(bm25+bge-m3)": {
@@ -926,10 +926,10 @@
      ]
     },
     "m3-colbert": {
-     "any": 1,
-     "all": 1,
+     "any": 2,
+     "all": 2,
      "per_evidence": [
-      1
+      2
      ]
     },
     "rrf(bm25+bge-m3)": {
@@ -1030,9 +1030,9 @@
     },
     "bge-m3": {
      "any": 1,
-     "all": 5,
+     "all": 4,
      "per_evidence": [
-      5,
+      4,
       1
      ]
     },
@@ -1084,34 +1084,34 @@
     },
     "bge-m3": {
      "any": 26,
-     "all": 48,
+     "all": 47,
      "per_evidence": [
       26,
-      48
+      47
      ]
     },
     "m3-colbert": {
      "any": 7,
-     "all": 34,
+     "all": 33,
      "per_evidence": [
       7,
-      34
+      33
      ]
     },
     "rrf(bm25+bge-m3)": {
-     "any": 16,
+     "any": 15,
      "all": 21,
      "per_evidence": [
-      16,
+      15,
       21
      ]
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
      "any": 11,
-     "all": 24,
+     "all": 25,
      "per_evidence": [
       11,
-      24
+      25
      ]
     }
    }
@@ -1137,35 +1137,35 @@
      ]
     },
     "bge-m3": {
-     "any": 2,
-     "all": 3,
+     "any": 4,
+     "all": 5,
      "per_evidence": [
-      2,
-      3
+      4,
+      5
      ]
     },
     "m3-colbert": {
-     "any": 1,
-     "all": 2,
+     "any": 4,
+     "all": 5,
      "per_evidence": [
-      2,
-      1
+      5,
+      4
      ]
     },
     "rrf(bm25+bge-m3)": {
-     "any": 2,
-     "all": 3,
+     "any": 3,
+     "all": 4,
      "per_evidence": [
-      2,
+      4,
       3
      ]
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
-     "any": 2,
-     "all": 3,
+     "any": 4,
+     "all": 5,
      "per_evidence": [
-      3,
-      2
+      5,
+      4
      ]
     }
    }
@@ -1285,11 +1285,11 @@
    ],
    "ranks": {
     "bm25": {
-     "any": 4,
-     "all": 25,
+     "any": 3,
+     "all": 23,
      "per_evidence": [
-      4,
-      25
+      3,
+      23
      ]
     },
     "bge-m3": {
@@ -1318,10 +1318,10 @@
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
      "any": 1,
-     "all": 7,
+     "all": 6,
      "per_evidence": [
       1,
-      7
+      6
      ]
     }
    }
@@ -1393,17 +1393,17 @@
      ]
     },
     "bge-m3": {
-     "any": 8,
-     "all": 8,
+     "any": 6,
+     "all": 6,
      "per_evidence": [
-      8
+      6
      ]
     },
     "m3-colbert": {
-     "any": 10,
-     "all": 10,
+     "any": 4,
+     "all": 4,
      "per_evidence": [
-      10
+      4
      ]
     },
     "rrf(bm25+bge-m3)": {
@@ -1414,10 +1414,10 @@
      ]
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
-     "any": 5,
-     "all": 5,
+     "any": 3,
+     "all": 3,
      "per_evidence": [
-      5
+      3
      ]
     }
    }
@@ -1443,19 +1443,19 @@
      ]
     },
     "bge-m3": {
-     "any": 3,
-     "all": 3,
+     "any": 6,
+     "all": 6,
      "per_evidence": [
-      3,
-      3
+      6,
+      6
      ]
     },
     "m3-colbert": {
-     "any": 3,
-     "all": 3,
+     "any": 6,
+     "all": 6,
      "per_evidence": [
-      3,
-      3
+      6,
+      6
      ]
     },
     "rrf(bm25+bge-m3)": {
@@ -1467,11 +1467,11 @@
      ]
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
-     "any": 1,
-     "all": 1,
+     "any": 2,
+     "all": 2,
      "per_evidence": [
-      1,
-      1
+      2,
+      2
      ]
     }
    }
@@ -1545,11 +1545,11 @@
      ]
     },
     "bge-m3": {
-     "any": 5,
-     "all": 5,
+     "any": 8,
+     "all": 8,
      "per_evidence": [
-      5,
-      5
+      8,
+      8
      ]
     },
     "m3-colbert": {
@@ -1561,19 +1561,19 @@
      ]
     },
     "rrf(bm25+bge-m3)": {
-     "any": 21,
-     "all": 21,
+     "any": 24,
+     "all": 24,
      "per_evidence": [
-      21,
-      21
+      24,
+      24
      ]
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
-     "any": 11,
-     "all": 11,
+     "any": 12,
+     "all": 12,
      "per_evidence": [
-      11,
-      11
+      12,
+      12
      ]
     }
    }
@@ -1590,17 +1590,17 @@
    ],
    "ranks": {
     "bm25": {
-     "any": 20,
-     "all": 20,
+     "any": 19,
+     "all": 19,
      "per_evidence": [
-      20
+      19
      ]
     },
     "bge-m3": {
-     "any": 1,
-     "all": 1,
+     "any": 2,
+     "all": 2,
      "per_evidence": [
-      1
+      2
      ]
     },
     "m3-colbert": {
@@ -1659,17 +1659,17 @@
      ]
     },
     "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
      "any": 2,
      "all": 2,
      "per_evidence": [
       2
-     ]
-    },
-    "rrf(bm25+bge-m3+m3-colbert)": {
-     "any": 1,
-     "all": 1,
-     "per_evidence": [
-      1
      ]
     }
    }
@@ -2142,38 +2142,38 @@
    ],
    "ranks": {
     "bm25": {
-     "any": 2,
-     "all": 2,
+     "any": 3,
+     "all": 3,
      "per_evidence": [
-      2
+      3
      ]
     },
     "bge-m3": {
-     "any": 19,
-     "all": 19,
+     "any": 31,
+     "all": 31,
      "per_evidence": [
-      19
+      31
      ]
     },
     "m3-colbert": {
-     "any": 11,
-     "all": 11,
+     "any": 16,
+     "all": 16,
      "per_evidence": [
-      11
+      16
      ]
     },
     "rrf(bm25+bge-m3)": {
-     "any": 8,
-     "all": 8,
+     "any": 15,
+     "all": 15,
      "per_evidence": [
-      8
+      15
      ]
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
-     "any": 9,
-     "all": 9,
+     "any": 15,
+     "all": 15,
      "per_evidence": [
-      9
+      15
      ]
     }
    }
@@ -2245,10 +2245,10 @@
      ]
     },
     "bge-m3": {
-     "any": 1,
-     "all": 1,
+     "any": 4,
+     "all": 4,
      "per_evidence": [
-      1
+      4
      ]
     },
     "m3-colbert": {
@@ -2485,10 +2485,10 @@
      ]
     },
     "bge-m3": {
-     "any": 1,
-     "all": 1,
+     "any": 2,
+     "all": 2,
      "per_evidence": [
-      1
+      2
      ]
     },
     "m3-colbert": {
@@ -2533,31 +2533,31 @@
      ]
     },
     "bge-m3": {
-     "any": 10,
-     "all": 10,
+     "any": 16,
+     "all": 16,
      "per_evidence": [
-      10
+      16
      ]
     },
     "m3-colbert": {
-     "any": 8,
-     "all": 8,
+     "any": 12,
+     "all": 12,
      "per_evidence": [
-      8
+      12
      ]
     },
     "rrf(bm25+bge-m3)": {
-     "any": 3,
-     "all": 3,
+     "any": 6,
+     "all": 6,
      "per_evidence": [
-      3
+      6
      ]
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
-     "any": 4,
-     "all": 4,
+     "any": 7,
+     "all": 7,
      "per_evidence": [
-      4
+      7
      ]
     }
    }
@@ -2690,10 +2690,10 @@
      ]
     },
     "m3-colbert": {
-     "any": 3,
-     "all": 3,
+     "any": 4,
+     "all": 4,
      "per_evidence": [
-      3
+      4
      ]
     },
     "rrf(bm25+bge-m3)": {
@@ -2704,10 +2704,10 @@
      ]
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
-     "any": 2,
-     "all": 2,
+     "any": 3,
+     "all": 3,
      "per_evidence": [
-      2
+      3
      ]
     }
    }
@@ -2827,10 +2827,10 @@
      ]
     },
     "bge-m3": {
-     "any": 6,
-     "all": 6,
+     "any": 5,
+     "all": 5,
      "per_evidence": [
-      6
+      5
      ]
     },
     "m3-colbert": {
@@ -2880,8 +2880,8 @@
      "any": 1,
      "all": 2,
      "per_evidence": [
-      2,
-      1
+      1,
+      2
      ]
     },
     "m3-colbert": {
@@ -2904,8 +2904,8 @@
      "any": 1,
      "all": 2,
      "per_evidence": [
-      2,
-      1
+      1,
+      2
      ]
     }
    }
@@ -2970,17 +2970,17 @@
    ],
    "ranks": {
     "bm25": {
-     "any": 2,
-     "all": 2,
+     "any": 1,
+     "all": 1,
      "per_evidence": [
-      2
+      1
      ]
     },
     "bge-m3": {
-     "any": 2,
-     "all": 2,
+     "any": 3,
+     "all": 3,
      "per_evidence": [
-      2
+      3
      ]
     },
     "m3-colbert": {
@@ -3354,10 +3354,10 @@
    ],
    "ranks": {
     "bm25": {
-     "any": 1,
-     "all": 1,
+     "any": 2,
+     "all": 2,
      "per_evidence": [
-      1
+      2
      ]
     },
     "bge-m3": {
@@ -3368,10 +3368,10 @@
      ]
     },
     "m3-colbert": {
-     "any": 1,
-     "all": 1,
+     "any": 4,
+     "all": 4,
      "per_evidence": [
-      1
+      4
      ]
     },
     "rrf(bm25+bge-m3)": {
@@ -3662,10 +3662,10 @@
      ]
     },
     "m3-colbert": {
-     "any": 4,
-     "all": 4,
+     "any": 5,
+     "all": 5,
      "per_evidence": [
-      4
+      5
      ]
     },
     "rrf(bm25+bge-m3)": {
@@ -3702,8 +3702,8 @@
      "any": 4,
      "all": null,
      "per_evidence": [
-      6,
-      6,
+      5,
+      5,
       4,
       null
      ]
@@ -3712,8 +3712,8 @@
      "any": 1,
      "all": null,
      "per_evidence": [
-      18,
-      18,
+      19,
+      19,
       1,
       null
      ]
@@ -3729,12 +3729,12 @@
      ]
     },
     "rrf(bm25+bge-m3)": {
-     "any": 2,
+     "any": 1,
      "all": null,
      "per_evidence": [
       7,
       7,
-      2,
+      1,
       null
      ]
     },
@@ -3817,17 +3817,17 @@
      ]
     },
     "bge-m3": {
-     "any": 1,
-     "all": 1,
-     "per_evidence": [
-      1
-     ]
-    },
-    "m3-colbert": {
      "any": 2,
      "all": 2,
      "per_evidence": [
       2
+     ]
+    },
+    "m3-colbert": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
      ]
     },
     "rrf(bm25+bge-m3)": {
@@ -3838,10 +3838,10 @@
      ]
     },
     "rrf(bm25+bge-m3+m3-colbert)": {
-     "any": 1,
-     "all": 1,
+     "any": 2,
+     "all": 2,
      "per_evidence": [
-      1
+      2
      ]
     }
    }
