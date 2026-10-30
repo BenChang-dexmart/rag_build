@@ -174,3 +174,23 @@ Pilot dir started absent (wiped after run 4 ruling analysis). Full dir untouched
 - Steps not reached: verifier, compare, adjudicator, canary + recheck, canary + neardup, evidence, `merge F --pilot`.
 - Not a time stop (stopped 14:19).
 - Full dir check: untouched (no `ledger.jsonl`, `marks.json`, `canaries.json` in `bv10/`).
+
+### run 5 (resume, 2026-10-30 14:21–14:29, gen10 dc4d2337…adcb = `gen1_sets.GEN10_SHA256`, commit 5f51d97)
+
+Pilot dir kept as run 5 left it; no earlier step redone. Tool accepted the state under the new sha (no refusal).
+
+- briefs rebuilt from gen10 (`BV10_PILOT=1`): writer, verifier, canary recheck:W001, canary neardup:W001, adjudicator, recheck, neardup, evidence (W001)
+- writer W001 relayed: `rows: 10, unaskable: 0`; check (orchestrator rerun): `batch: W001, rows: 10, problems: 0, retyped: 0`; status `ledger: 40`
+- writer side note (count only): `check` exited with a bare `AttributeError` on 2 runs when `notes` was a JSON list; passed once `notes` was a string. Brief says "notes token" without the type; for claude_2 (checker or brief)
+- verifier run 1 relayed `verified: 10` but wrote no `verify/W001.json` → compare `agreed: 0, disputes: 10` (all verifier = none; ledger unchanged). Verifier rerun once (fresh agent, same brief + "write every output file the brief names"): relayed `verified: 10`; compare `agreed: 10, disputes: 0` → adjudicator not needed
+- canary recheck:W001 relayed `pos: 3, neg: 3`; canary neardup:W001 `pos: 2, neg: 2` (both registered)
+- recheck relayed `checked: 10, dropped: 0`; step `in 10, kept 10, dropped 0, flagged 0`; canaries pass (no void). Recheck drops 0 ≤ limit 2
+- neardup reply withheld (relay grammar; `withheld: 1`); step `in 10, kept 10, dropped 0, flagged 0`; canaries pass (no void)
+- evidence relayed `checked: 10, rewritten: 0, dropped: 0`; step `in 10, kept 10, dropped 0`
+- `merge F --pilot`: `reconcile: ok, problems: 0` / `pilot: pass, recheck_dropped: 0` / `set: F, dry: 1, rows: 10, retyped: 0`
+- standalone `reconcile` (pilot): `reconcile: fail, problems: 10`, all `no disposition`: the dry pilot merge writes no `merge/manifest.json`, so the standalone run sees no merged disposition. merge's own reconcile (with its in-memory manifest) is ok. Recorded as a reconcile mismatch for claude_2's ruling; nothing after it remained to run
+- status: `ledger: 80, dropped: 0, unaskable: 0, withheld: 1`
+- slots: written 10, passed 10, dropped 0 (no reason codes)
+- canaries (comparison): pass 2 batches (recheck, neardup), void 0
+- agent calls (resume): 8 (writer 1, verifier 2, canary 2, recheck 1, neardup 1, evidence 1); run 5 total 51
+- full dir check: untouched (no `ledger.jsonl`, `marks.json`, `canaries.json` in `bv10/`). Not a time stop. Not committed

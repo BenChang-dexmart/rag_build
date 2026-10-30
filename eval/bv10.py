@@ -2165,6 +2165,9 @@ def check_rows(rows: list[dict], slots: dict, inv: dict, chs: list[dict], tokens
     """Item 11 per-row checks for a draft batch; fills relevant_chunk_ids and the tool notes; re-types an ineligible
     type:lookup row to type:table-gap. Returns (problems, retyped)."""
     errs, retyped = [], 0
+    bad = [f"{q.get('id')}: notes" for q in rows if not isinstance(q.get("notes"), str)]
+    if bad:  # every notes reader splits a string; a list crashed check (run 5 resume, 2026-10-30)
+        return bad, 0
     for q in rows:
         if isinstance(q.get("relevant"), list):
             q["relevant_chunk_ids"] = benchmark.resolve_chunk_ids(q, chs)

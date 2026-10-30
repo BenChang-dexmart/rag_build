@@ -1778,5 +1778,11 @@ class PassCategory(Tmp):
         self.assertEqual(bv10.label_problems({**q, "category": "ambiguous"}, {"class": "lookup"}), ["P1: pass labels"])
 
 
+class NotesType(unittest.TestCase):
+    def test_list_notes_is_a_problem_not_a_crash(self):
+        rows = [{"id": "P1", "notes": ["lang:zh"]}, {"id": "P2", "notes": None}]
+        self.assertEqual(bv10.check_rows(rows, {}, {}, [], {}), (["P1: notes", "P2: notes"], 0))
+
+
 if __name__ == "__main__":
     unittest.main()
