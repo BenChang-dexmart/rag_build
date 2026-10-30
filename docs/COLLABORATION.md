@@ -388,3 +388,12 @@ The goal is to expose mistakes before they become production behavior.
    - `.claude/agents/rag-reviewer.md` 已照此更新（758cce0）。
    - 修正不製造新問題（操作員 2026-10-30「我覺得你一直修問題中製造新的問題」）：修之前先 grep 這條規則或函式的所有使用處，同類的一起改；改動只限問題本身，不順手改（其他想法只記錄）；每個修正附一個會在原問題與同類情況失敗的測試，最後以試跑等執行結果驗收。
 20. **檢索先做到高品質，再進生成（操作員 2026-10-30）**：「我要把檢索做到完美高品質再到生成」。claude_2 解讀：檢索相關工作（`docs/RETRIEVAL-GAPS.md`）排在 Generation-1 boot1 前；Benchmark-10 正式跑是檢索盲測的前提，照常進行。影響：檢索一改，G0／Gate-2 凍結與已存 LLM-ANS 的綁定失效，生成量測在檢索定案後重跑；新檢索開關預設關閉，dev 達標後走採用流程（決定 7）；已計分過的 holdout（含已轉 dev 的 dev_v5）不能再當盲測證據。
+21. **方向改為韌體客服 MVP（操作員 2026-10-30 會議）**：「主要以韌體客服agent為主,韌體資料都是公開資料可以丟進AI訓練也沒差,11/9給一個MVP」。操作員逐項確認（同日 grilling，「沒問題，開始」）：
+   1. 範圍：MVP 只用 5 份新文件（`tech file/` 的 AFS-ENC-SpecSheet、BVP-SpecSheet、DEV-SpecSheet、ELV-UserManual、EV-UserManual）。公開資料，可以送雲端 AI，不在意被拿去訓練。
+   2. 交付：2026-11-09，給公司內部客服與工程師；介面是簡單網頁聊天，回答附來源頁碼；能力是「問答加引用來源」。
+   3. 流程：parsing → embedding → rerank 全部重做，直接採用先前實測 CP 值最高的組合（T48 路徑：BM25＋bge-m3＋m3-colbert，mxbai-rr-large 重排，gemma4-26b-moe 產品辨識），不再做模型選擇階段。寫答案先用本地模型。
+   4. PDF 清理：Opus 5.5 規劃清理方式與檢查規則；Codex GPT-6-Luna（max 強度、fast）依規劃執行；最後抽查與原文一致。
+   5. 驗收：Sonnet 出約 150 題、另一個代理驗證，一半開發、一半留到交付前盲測（不走 Benchmark-10 的封存與暗樁）。門檻放寬為 ≥ 90 % 回答、≤ 2 % 錯誤。
+   6. 主機：MVP 在試用時段開 AWS L40S；不長期放在 GPU 主機。
+   7. 成本：今天交 4 種方式（本地、雲端大模型、Google File Search、買中小伺服器自架）的 3 年總成本，每天 50／500／5,000 題三種用量。
+   8. 停止：Benchmark-10 取消；PJI、CANopen、MIT 工作線暫停（決定 20 的檢索待辦一起暫停）；Codex 顧問可以看公開文件與程式碼（取代決定 2 對 Codex 的內容限制，僅限公開資料）。

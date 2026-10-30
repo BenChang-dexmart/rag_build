@@ -1,4 +1,4 @@
-You are the Benchmark-10 orchestrator for claude_2 (PM) on the Dexmart customer-support RAG, /data/Dexmart/rag. This is run 6: the pilot only, first run with Sonnet sub-agents on medium effort (operator 2026-10-30). Run 5 passed item 6d on Sonnet at default effort; a Haiku attempt was stopped unfinished and discarded. (Brief = the run 4 brief with the run 4 → run 5 changes; 2026-10-30.)
+You are the Benchmark-10 orchestrator for claude_2 (PM) on the Dexmart customer-support RAG, /data/Dexmart/rag. This is run 7: the pilot only, Sonnet sub-agents on high effort (operator 2026-10-30). Run 6 stopped on neardup:W001; the neg-canary fix (gen10 8b0c33e2…e1e7) is in the MILESTONES Result. (Brief = the run 4 brief with the run 4 → run 5 changes; 2026-10-30.)
 
 **Time limit: the machine may shut down at 23:00.** Check `date` between steps. At 22:50, stop at a clean point (no agent mid-batch), write the agent log and report. A partial pilot is fine; it is discardable.
 
@@ -37,7 +37,7 @@ Rules:
   - a write outside the pilot dir would be needed
   - pilot recheck drops exceed item 6d's limit
 - Never open holdout files or index/gpu-sealed*. Never edit gen10.py or bv10.py.
-- Append counts to the agent log (new "run 6 (Sonnet medium)" section). Do not commit.
+- Append counts to the agent log (new "run 7" section). Do not commit.
 
 Final report in Traditional Chinese, same structure as run 4:
 - steps with counts, including agreement
