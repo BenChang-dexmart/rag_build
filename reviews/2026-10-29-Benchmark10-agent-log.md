@@ -194,3 +194,55 @@ Pilot dir kept as run 5 left it; no earlier step redone. Tool accepted the state
 - canaries (comparison): pass 2 batches (recheck, neardup), void 0
 - agent calls (resume): 8 (writer 1, verifier 2, canary 2, recheck 1, neardup 1, evidence 1); run 5 total 51
 - full dir check: untouched (no `ledger.jsonl`, `marks.json`, `canaries.json` in `bv10/`). Not a time stop. Not committed
+
+## Orchestrator run 6 (pilot only, `BV10_PILOT=1`, Sonnet medium sub-agents, 2026-10-30 15:37–15:54)
+
+Pilot dir started absent. Full dir untouched (no `ledger.jsonl`, `marks.json`, `canaries.json` in `bv10/`). gen10 sha256 dc4d23370108083429ec753c211b5b4fed8b34b9d5c924170c9668356159adcb. Lock: `unlocked: False`, 17 files, last event lock 2026-10-30T14:29:31. Every agent call: model sonnet, effort medium.
+
+### Tool steps (relayed `bv10.py` output)
+
+- lock check: ok. sections `batches: 46, sections: 249, chars: 290340`; prep `sections: 251, files: 4`; inv-lookup `keys: 356, facts: 890, icond: 141, scope_limited: 7, sections: 29`; refs `bundle: 1347, hf8: 12, held: 19`; pdf-batches `batches: 57, facts: 1121` (pilot ran P01, P02)
+- extraction X04 runs 1 / 2: `rows: 63, accepted: 63`; `rows: 80, accepted: 80`
+- pdfverify P01 / P02: `records: 20, found: 20` x2; pdf-apply (re-applied once after all four agents ended): P01 `gold: 15, excluded_wrong_value: 5`; P02 `gold: 18, excluded_wrong_value: 2`
+- agreement: `matched: 48, union: 95, agreement: 0.5053, lower: 0.4065, upper: 0.6036, rule: double_all` (below 0.80, not a stop; run 5 0.2778)
+- inv-merge: `tuples: 95, facts: 63, table_gap: 4`; used-topics `keys: 0`
+- proposals: `proposed: 20` x6. Absence relayed `checked 20`, absent: generic 20, pji57 15, pji78 18, pji106 18, canopen 16, mit 4. gate-add abstain (literal paths): generic `accepted 16, rejected 4`; pji57 `14 / 6`; pji78 `18 / 2`; pji106 `18 / 2`; canopen `16 / 4`; mit `4 / 16` (unresolved 0 each)
+- inv-hash (pilot): `inventory: 180, sha256: 16375da247c235280337c9165e95c1d14a8e4f0d7993142b92df48e49b6ba317`; canopen abstain 16, canopen fact 94, generic abstain 16, mit abstain 4, pji106 abstain 18, pji57 abstain 14, pji78 abstain 18
+- mark-batches: `batches: 5, items: 180`. Canary briefs checked by wording: A fact M001-M002, mixed M003, gate M004-M005; B the same; all carry `BV10_PILOT=1`
+- canary mark A relayed pos/neg: M001 2/1, M002 2/1, M003 2/2, M004 3/2, M005 1/1. Marker A relayed items/used/unused (counts include canaries): M001 43/8/35, M002 43/11/32, M003 44/20/24, M004 45/35/10, M005 22/17/5; all five applied
+- canary mark B relayed: M001 2/1, M002 2/2, M003 2/2, M004 2/2, M005 1/1. Marker B: M001 37/2/35, M002 35/3/32, M003 26/9/17, M004 12/2/10, M005 6/2/4; all five applied (B on all batches: every batch had A-UNUSED items)
+- proposal-volume: canopen `target 4, assignable 9, proposed 20, count 11`; generic `target 20, assignable 0, exhausted 1`; mit `4 / 3 / 20, count 32`; pji57 `4 / 1 / 20, count 40`; pji106 and pji78 `target 4, assignable 0, exhausted 1`
+- s1: canopen abstain used 7 / assignable 9; canopen fact used 17 / assignable 77; generic abstain used 16 / 0; mit abstain used 1 / 3; pji106 used 18; pji57 used 13 / 1; pji78 used 18; `pdf_gold: 31, pdf_excluded: 0, pdf_unchecked: 0`
+- assign (pilot): `slots: 10, reserve: 80, plan_sha256: eca4b3d32a522daed78ebd1dd138a3647089662e7331cbcbdd5a902676d918e0, assign_sha256: c042970f587a68fbf3d7186ec4528cd4c6643f6ec585c6b0b4704fd67eec8da2`; lookup 10; deal `batches: 1, slots: 10` (W001)
+- writer W001: `rows: 10, unaskable: 0`; check (orchestrator rerun) `problems: 0, retyped: 0`
+- verifier run 1 relayed `verified: 10` but wrote no `verify/W001.json` (same as run 5); not compared; one fresh rerun with "write every output file the brief names": file written; compare `agreed: 10, disputes: 0`; adjudicator not needed
+- canary recheck:W001 `pos: 2, neg: 2`; canary neardup:W001 `pos: 2, neg: 2`
+- recheck run 1 returned `reply: written` but wrote no decisions file and no reply file (as the first verifier did); one fresh rerun: relayed `checked: 14, dropped: 2` (counts include the 4 canaries); applied, ledger 60, real rows dropped 0. Recheck drops 0 vs limit 2
+- neardup run 1: relayed `checked: 10, flagged: 0, dropped: 1`; apply voided the decisions (canary misjudged): `decisions/neardup` empty, `void/W001.void1.json`, ledger unchanged at 60
+- void attribution: `audit-sample voided` `canaries: 2, batches: 1`; markaudit voided relayed `canaries: 2`; `audit-apply`: `batch: W001, kind: neardup, canaries: 2, wrong: 0, markers: 2, stopped: 1` (both canaries judged correct, so the neardup agent is at fault on 2 canaries)
+- status at stop: `ledger: 60, dropped: 0, unaskable: 0, withheld: 0`
+
+### Agents
+
+- agent calls: 45 (extraction 2, pdfverify 2, proposal 6, absence 6, mark canary A 5, marker A 5, mark canary B 5, marker B 5, writer 1, verifier 2, comparison canary 2, recheck 2, neardup 1, markaudit voided 1)
+- canaries: mark pass 10 (A 5, B 5), void 0; comparison: recheck pass, neardup void 1 (writer not at fault: wrong 0; neardup agent at fault on 2 of 2)
+- withheld: 0
+- deviations: pdf-apply P01 / P02 re-applied once after all agents ended; every agent prompt pointed to its gen10 brief file plus "the brief is your only instruction; CLAUDE.md read-first does not apply; open nothing the brief does not name"; reruns (verifier, recheck) and the neardup / markaudit calls added "write every output file the brief names (create directories if missing), overwrite any existing file"; first-run agents that returned `reply: written` without writing (verifier, recheck) are a repeat of the run 5 verifier gap
+
+### STOP (orchestrator, 15:53): canary stop on `neardup:W001`
+
+- `audit-apply` reports markers 2, stopped 1: the neardup agent misjudged both canaries (writer wrong 0). The run brief makes a marker at fault on >= 2 canaries a stop. No workaround tried.
+- Steps not reached: neardup rerun, evidence, `merge F --pilot`, reconcile. Item 6d verdict not reached (recheck drops 0 <= 2; reconcile not run).
+- Not a time stop. Full dir untouched. Not committed.
+
+### run 6 resumed on high (coordinator ruling, operator 2026-10-30 「還是維持sonnet high」; 15:56-15:59)
+
+Every sub-agent call in this section: model sonnet, effort high. Resume started from the neardup step of W001, commands from `bv10.py` only; the tool accepted `compare-input` and `canary` after the stop (no refusal).
+
+- fresh canary agent: relayed `pos: 2, neg: 2` (registered; canary file overwritten)
+- neardup rerun (fresh agent, high): its reply was withheld by the relay (`withheld: 1`; my added instruction made it carry apply text); apply voided the decisions again: `void/W001.void2.json`, `decisions/neardup` empty, ledger unchanged at 60
+- void attribution: `audit-sample voided` `canaries: 4, batches: 1`; markaudit voided (high) reply withheld (`withheld: 1`, second one); `audit-apply`: `batch: W001, kind: neardup, canaries: 4, wrong: 0, markers: 4, stopped: 1` (all four audited canaries correct, so the neardup agent is at fault on every canary; 2 of them the fresh ones)
+- first void's relayed neardup counts (for the record): `checked 10, flagged 0, dropped 1` against 2 positive canaries (a positive canary must be dropped with its matched_ref); the second run's counts were withheld
+- status at stop: `ledger: 60, dropped: 0, unaskable: 0, withheld: 2`
+- agent calls in the resume: 3 (canary neardup 1, neardup 1, markaudit voided 1); run 6 total 48 (45 + 3)
+- STOP (orchestrator, 15:59): second void of `neardup:W001`, tool set the batch `stopped` and the marker is at fault on all 4 audited canaries (>= 2). No workaround tried. Not reached: evidence, `merge F --pilot`, reconcile. Item 6d verdict not reached (recheck drops 0 <= 2). Not a time stop. Full dir untouched. Not committed.

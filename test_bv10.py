@@ -1756,6 +1756,14 @@ class KindAuditBriefs(Tmp):
             self.assertNotIn("{KIND_MATCH}", txt)
         self.assertIn("field kind in its body", g.build("markaudit", ["voided"]))
 
+    def test_neardup_negative_canary_excludes_draft_rows(self):
+        # run 6 (2026-10-30): both neg canaries asked what a draft row of the batch asked, so a correct neardup agent dropped them
+        g = self.g()
+        self.assertIn("or by any draft row of the batch", g.build("canary", ["neardup:W001"]))
+        v = g.build("markaudit", ["voided"])
+        self.assertIn("under a neardup batch key, no draft row of that batch asks the same thing", v)
+        self.assertIn("neardup batch key the draft rows of that batch", v)
+
 
 class PassCategory(Tmp):
     """Run 5 stop `writer-category-undefined` (2026-10-30): the writer brief lists the PASS categories and the check accepts
