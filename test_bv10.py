@@ -1668,5 +1668,94 @@ def re_full(pat, s):
     return re.fullmatch(pat, s) is not None
 
 
+class SameFactRule(unittest.TestCase):
+    """claude_2 run 4 ruling 3 (2026-10-30): item 3c agreement and the double-run union share one same-fact rule: same
+    section, same value, overlapping value span in the section text; item and attribute labels do not count."""
+    SEC = {("d", 1): {"text": "| 6040h | Controlword | RW | RW |\nRated torque is 1.5 N·m at 24 V. Peak 15 N·m."}}
+
+    def t(self, item, attr, value, ev, cond=None):
+        return {"doc_id": "d", "section_index": 1, "item": item, "attribute": attr, "value": value, "condition": cond,
+                "evidence": ev}
+
+    def test_label_wording_does_not_split_one_fact(self):
+        a = [self.t("rated torque", "value", "1.5 N·m", "Rated torque is 1.5 N·m at 24 V")]
+        b = [self.t("motor", "rated torque", "1.5 N·m", "1.5 N·m at 24 V")]
+        self.assertEqual(bv10.agreement(a, b, self.SEC), (1, 1))
+        self.assertEqual(len(bv10.union_runs([a, b], self.SEC)), 1)
+
+    def test_same_value_elsewhere_in_the_section_is_another_fact(self):
+        row = "| 6040h | Controlword | RW | RW |"
+        a = [self.t("6040h", "access", "RW", row)]
+        b = [self.t("6040h", "access", "RW", "Controlword | RW")]  # anchors on the first RW only if the spans overlap
+        self.assertEqual(bv10.agreement(a, b, self.SEC)[0], 1)
+        c = [self.t("x", "peak", "1.5", "Rated torque is 1.5")]
+        d = [self.t("x", "peak", "15", "Peak 15 N·m")]
+        self.assertEqual(bv10.agreement(c, d, self.SEC), (0, 2))  # different value, no pair
+        e = [self.t("rated", "unit", "N·m", "1.5 N·m at")]
+        f = [self.t("peak", "unit", "N·m", "Peak 15 N·m")]
+        self.assertEqual(bv10.agreement(e, f, self.SEC), (0, 2))  # same value, spans apart: two facts
+
+    def test_an_ambiguous_span_does_not_position_pair(self):
+        sec = {("d", 1): {"text": "| DLC | 8 | 8 |\n| SOF | x |\n| SOF | x |"}}
+        a = [self.t("DLC", "min", "8", "| DLC | 8 | 8 |")]
+        b = [self.t("DLC", "max", "8", "| DLC | 8 | 8 |")]  # value twice in the evidence: two facts
+        self.assertEqual(bv10.agreement(a, b, sec), (0, 2))
+        self.assertEqual(len(bv10.union_runs([a, b], sec)), 2)
+        c = [self.t("SOF", "bits", "x", "| SOF | x |")]
+        d = [self.t("SOF", "width", "x", "| SOF | x |")]  # evidence twice in the section
+        self.assertEqual(bv10.agreement(c, d, sec), (0, 2))
+        self.assertEqual(bv10.agreement(a, a, sec), (1, 1))  # an equal key still pairs
+
+    def test_pairs_are_one_to_one_and_exact_keys_always_pair(self):
+        a = [self.t("rated torque", "v", "1.5 N·m", "is 1.5 N·m at")] * 2 + [self.t("q", "w", "9", "no such text")]
+        b = [self.t("motor", "t", "1.5 N·m", "1.5 N·m at 24"), self.t("motor", "u", "1.5N·m", "torque is 1.5 N·m"),
+             self.t("q", "w", "9", "no such text")]
+        k, u = bv10.agreement(a, b, self.SEC)  # a dedups to 2 rows; one b row is left unpaired
+        self.assertEqual((k, u), (2, 3))
+        self.assertEqual(bv10.agreement(a, a), (2, 2))  # no section text: exact keys still pair
+        self.assertEqual(len(bv10.union_runs([a, b], self.SEC)), 3)
+
+    def test_inv_merge_uses_the_union_under_the_rule(self):
+        with tempfile.TemporaryDirectory() as d:
+            w = Path(d)
+            bv10.jsave(w / "sections.json", [{"batch": "X01", "sections": [["d", 1]]}])
+            ok = {}
+            for run, rows in ((1, [self.t("rated torque", "value", "1.5 N·m", "Rated torque is 1.5 N·m at 24 V")]),
+                              (2, [self.t("motor", "rated torque", "1.5 N·m", "1.5 N·m at 24 V"),
+                                   self.t("peak", "torque", "15 N·m", "Peak 15 N·m")])):
+                bv10.lsave(w / f"extract/X01.{run}.jsonl", rows)
+                ok[f"extract/X01.{run}.jsonl"] = bv10.sha_bytes((w / f"extract/X01.{run}.jsonl").read_bytes())
+            bv10.jsave(w / "extract_ok.json", ok)
+            bv10.jsave(w / "agreement.json", {"rule": "double_all"})
+            bv10.lsave(w / "inv" / "lookup.jsonl", [])
+            with mock.patch.object(bv10, "WORK", w), mock.patch.object(bv10, "PILOT", False), \
+                    mock.patch.object(bv10, "lock_check"), mock.patch.object(bv10, "chunks", return_value=[]), \
+                    mock.patch.object(bv10, "section_text", return_value=self.SEC), redirect_stdout(io.StringIO()):
+                bv10.cmd_inv_merge()
+            self.assertEqual(len(bv10.lload(w / "inv" / "prose.jsonl")), 2)
+
+
+class KindAuditBriefs(Tmp):
+    """claude_2 run 4 ruling 1 carried to the audits (2026-10-30): mark audit (plain and voided) and recall judge each item or
+    canary by its own kind, as the marker does."""
+
+    def g(self):
+        if not gen1_sets.GEN10.exists():
+            self.skipTest("gen10 not installed")
+        base = self.d / "bv10"
+        base.mkdir(exist_ok=True)
+        return _load_gen10(gen1_sets.GEN10, base, False)
+
+    def test_audit_and_recall_briefs_carry_the_gate_rule(self):
+        g = self.g()
+        for txt in (g.build("markaudit", []), g.build("markaudit", ["voided"]), g.build("recall", [])):
+            self.assertIn("gate reference", txt)
+            self.assertIn("CLARIFY or ABSTAIN", txt)
+            self.assertIn("has an answer", txt)
+            self.assertIn("its kind's rule", txt)
+            self.assertNotIn("{KIND_MATCH}", txt)
+        self.assertIn("field kind in its body", g.build("markaudit", ["voided"]))
+
+
 if __name__ == "__main__":
     unittest.main()

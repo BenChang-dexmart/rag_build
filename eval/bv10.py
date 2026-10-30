@@ -675,10 +675,78 @@ def _tkey(t: dict) -> tuple:
     return (t["doc_id"], t["section_index"], norm(t["item"]), norm(t["attribute"]), norm(t["value"]))
 
 
-def agreement(a: list[dict], b: list[dict]) -> tuple[int, int]:
-    """Item 3c: matched / union of two extractions of one batch, on (doc, section, item, attribute, value) after norm."""
-    x, y = {_tkey(t) for t in a}, {_tkey(t) for t in b}
-    return len(x & y), len(x | y)
+def _vsq(v) -> str:
+    """Value form for the same-fact test: norm, all whitespace removed, a trailing full stop dropped."""
+    return re.sub(r"\s+", "", norm("" if v is None else v)).rstrip(".。")
+
+
+def _vspan(t: dict, secs: dict) -> tuple[int, int] | None:
+    """Character span of the tuple's value in its section text: the evidence's occurrence plus the value's offset in it (the
+    whole evidence when the value is not written verbatim in it). None, so the tuple pairs only on an equal key, when the
+    section or evidence is not found or the span is not unique: the evidence occurs twice in the section or the value
+    twice in the evidence (review r1: `| DLC | 8 | 8 |` would pair two facts and drop one from the union)."""
+    txt = (secs.get((t.get("doc_id"), t.get("section_index"))) or {}).get("text", "")
+    ev = t.get("evidence") or ""
+    e0 = txt.find(ev) if ev else -1
+    if e0 < 0 or txt.count(ev) > 1:
+        return None
+    v = str(t.get("value") or "")
+    if v and ev.count(v) > 1:
+        return None
+    off = ev.find(v) if v else -1
+    return (e0 + off, e0 + off + len(v)) if off >= 0 else (e0, e0 + len(ev))
+
+
+def _dedup(rows: list[dict]) -> list[dict]:
+    seen, out = set(), []
+    for t in rows:
+        if _tkey(t) not in seen:
+            seen.add(_tkey(t))
+            out.append(t)
+    return out
+
+
+def same_fact_pairs(a: list[dict], b: list[dict], secs: dict) -> list[tuple[int, int]]:
+    """Item 3c same-fact rule (claude_2, 2026-10-30, decision 16; run 4 ruling 3): two tuples state one fact when they have
+    the same doc and section, the same value (`_vsq`) and overlapping value spans in the section text (position anchor).
+    Item and attribute are free-text labels and do not count (run 4 pilot: 53 of 67 one-run-only tuples differed only
+    there). Equal `_tkey` always pairs. One-to-one: exact pairs first, then the largest span overlap, then index order."""
+    sa, sb = [_vspan(t, secs) for t in a], [_vspan(t, secs) for t in b]
+    cand = []
+    for i, t in enumerate(a):
+        for j, o in enumerate(b):
+            if _tkey(t) == _tkey(o):
+                cand.append((0, 0, i, j))
+            elif (t["doc_id"], t["section_index"]) == (o["doc_id"], o["section_index"]) and _vsq(t["value"]) == _vsq(o["value"]):
+                x, y = sa[i], sb[j]
+                ov = min(x[1], y[1]) - max(x[0], y[0]) if x and y else 0
+                if ov > 0:
+                    cand.append((1, -ov, i, j))
+    used_a, used_b, pairs = set(), set(), []
+    for _, _, i, j in sorted(cand):
+        if i not in used_a and j not in used_b:
+            used_a.add(i)
+            used_b.add(j)
+            pairs.append((i, j))
+    return pairs
+
+
+def agreement(a: list[dict], b: list[dict], secs: dict | None = None) -> tuple[int, int]:
+    """Item 3c: matched / union of two extractions of one batch under the same-fact rule (`same_fact_pairs`)."""
+    x, y = _dedup(a), _dedup(b)
+    k = len(same_fact_pairs(x, y, secs or {}))
+    return k, len(x) + len(y) - k
+
+
+def union_runs(runs: list[list[dict]], secs: dict) -> list[dict]:
+    """Item 3c "the union is used, once": the first run's tuples plus every later tuple that states no fact already kept
+    (same rule as `agreement`)."""
+    out: list[dict] = []
+    for r in runs:
+        r = _dedup(r)
+        hit = {j for _, j in same_fact_pairs(out, r, secs)}
+        out += [t for j, t in enumerate(r) if j not in hit]
+    return out
 
 
 def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
@@ -720,11 +788,13 @@ def cmd_agreement() -> int:
     lock_check()
     ok = jload(WORK / "extract_ok.json", {})
     m = u = 0
+    secs = None
     for b in double_batches(coverage_batches()):
         r1, r2 = f"extract/{b}.1.jsonl", f"extract/{b}.2.jsonl"
         if r1 not in ok or r2 not in ok:
             raise Refused(f"refused: double_extraction_missing, batch: {b}")
-        k, n = agreement(lload(WORK / r1), lload(WORK / r2))
+        secs = secs if secs is not None else section_text(chunks())
+        k, n = agreement(lload(WORK / r1), lload(WORK / r2), secs)
         m, u = m + k, u + n
     lo, hi = wilson(m, u)
     rule = "double_all" if u and m / u < SPEC["agreement_min"] else "single"
@@ -781,15 +851,17 @@ def cmd_inv_merge() -> None:
     rule = (jload(WORK / "agreement.json") or {}).get("rule")
     if rule is None:
         raise Refused("refused: agreement_not_computed")
-    tuples = []
+    tuples, secs = [], section_text(chunks())
     for b in coverage_batches():
         runs = sorted(k for k in ok if k.startswith(f"extract/{b['batch']}."))
         if not runs or (rule == "double_all" and len(runs) < 2):
             raise Refused(f"refused: extraction_missing, batch: {b['batch']}")
-        for r in runs:  # union of every accepted run, once (item 3c)
+        rows = []
+        for r in runs:
             if sha_bytes((WORK / r).read_bytes()) != ok[r]:
                 raise Refused(f"refused: extraction_changed, batch: {b['batch']}")
-            tuples += lload(WORK / r)
+            rows.append(lload(WORK / r))
+        tuples += union_runs(rows, secs)  # union of every accepted run, once, under the same-fact rule (item 3c)
     lf = lload(WORK / "inv" / "lookup.jsonl")
     prose = merge_extraction(tuples, lf)
     lsave(WORK / "inv" / "lookup.jsonl", lf)
