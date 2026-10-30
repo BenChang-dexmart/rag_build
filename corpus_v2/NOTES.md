@@ -171,7 +171,7 @@ unsure (2):
 - p40 06-10 ○○ read as the continuation of p39's merged ○ cell across the page break (no own mark on p40).
 
 ## audit fixes 2026-10-31 (ev, claude_2 after independent check)
-- p49/p50 10.5.2: 06-01~06-08 設定範圍 is one merged cell crossing the page break (0~7 on p49, 8~21 on p50); full list 0~21 copied into the p50 rows (06-02 continuation, 06-03~06-08). p49 rows 06-01/06-02 keep only 0~7, because verify C4 checks numbers per page (12, 17 not printed on p49); retrieval sees the 06-02 continuation row on p50.
+- p49/p50 10.5.2: 06-01~06-08 設定範圍 is one merged cell crossing the page break (0~7 on p49, 8~21 on p50); full list 0~21 copied into the p50 rows (06-02 continuation, 06-03~06-08). p49 rows 06-01/06-02 keep only 0~7, because verify C4 checks numbers per page (12, 17 not printed on p49); X2 is covered by its p50 continuation row; X1 (06-01) has none, so X1's range is still incomplete (0~7) — open item.
 - p47 4603h/4604h/4605h: 範圍 merged cell moved out of 內容 and copied into 4603h and 4604h; 4605h Bit table moved to 範圍 (same layout as ELV p36).
 
 ## audit fixes 2026-10-31 (elv, claude_2 after independent check)

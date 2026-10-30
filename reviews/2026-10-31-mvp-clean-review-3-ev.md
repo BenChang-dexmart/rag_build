@@ -1,6 +1,6 @@
 # MVP cleaning — independent check, EV (2026-10-31)
 
-rag-reviewer report, saved verbatim. Both 🟡 fixed by claude_2 afterwards (see corpus_v2/NOTES.md); verify ev rerun after fix.
+rag-reviewer report, saved verbatim. Correction 06:15: only the p47 🟡 is fully fixed. p49/p50 06-01~06-08 range: p50 rows now carry the full 0~21 list, but p49 rows 06-01 (X1) and 06-02 keep only 0~7, because verify C4 checks numbers per page only; X1 has no p50 continuation row, so X1's range stays incomplete. Open item for the operator (allow adjacent-page numbers in C4 for continued tables, as C9 does). See corpus_v2/NOTES.md.
 
 ---
 
