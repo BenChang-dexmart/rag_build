@@ -1,0 +1,11 @@
+PASS afs-enc: {'tables': 18, 'table_rows': 137, 'uncertain': 0, 'figures': 18, 'figure_words_excluded': 849, 'extra_chars': 392, 'headings': 34} most extra chars: [('p2', 129), ('p1', 91), ('p6', 89), ('p3', 76), ('p5', 7)]
+PASS bvp: {'tables': 14, 'table_rows': 111, 'uncertain': 0, 'figures': 8, 'figure_words_excluded': 340, 'extra_chars': 814, 'headings': 18} most extra chars: [('p1', 668), ('p2', 146)]
+PASS dev: {'tables': 18, 'table_rows': 135, 'uncertain': 0, 'figures': 9, 'figure_words_excluded': 416, 'extra_chars': 97, 'headings': 25} most extra chars: [('p1', 97)]
+PASS elv: {'uncertain': 0, 'figures': 27, 'figure_words_excluded': 1880, 'extra_chars': 8135, 'tables': 124, 'table_rows': 816, 'toc_entries': 98, 'headings': 128} most extra chars: [('p40', 1379), ('p37', 1219), ('p39', 1051), ('p13', 810), ('p8', 745)]
+PASS ev: {'uncertain': 4, 'figures': 59, 'figure_words_excluded': 2439, 'extra_chars': 5937, 'tables': 145, 'table_rows': 996, 'toc_entries': 121, 'headings': 154} most extra chars: [('p48', 1205), ('p17', 851), ('p12', 616), ('p18', 455), ('p13', 229)]
+  ingest afs-enc: sections=34 blocks=57 chunks=34 structuring={'level_markdown': 34, 'continued_table_merged': 1} cleaning={}
+  ingest bvp: sections=19 blocks=30 chunks=19 structuring={'level_markdown': 18, 'continued_table_merged': 1} cleaning={'dropped_orphan_table_separator': 1}
+  ingest dev: sections=24 blocks=39 chunks=24 structuring={'level_markdown': 25} cleaning={'dropped_orphan_table_separator': 3}
+  ingest elv: sections=124 blocks=309 chunks=137 structuring={'level_markdown': 128, 'continued_table_merged': 2} cleaning={'dropped_orphan_table_separator': 2}
+  ingest ev: sections=146 blocks=367 chunks=155 structuring={'level_markdown': 154, 'continued_table_merged': 3} cleaning={}
+PASS build + ingest

@@ -1,0 +1,42 @@
+{
+ "markdown": "bvp.md",
+ "markdown_sha256": "a6970acc7e32a4a821e92f28a5fdd8ce6181d354f4c4ae8530dba92831433ec3",
+ "n_lines": 192,
+ "page_range": [
+  1,
+  6
+ ],
+ "generator": "corpus_v2/build.py (page markers)",
+ "runs": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   48,
+   2,
+   2
+  ],
+  [
+   81,
+   3,
+   3
+  ],
+  [
+   148,
+   4,
+   4
+  ],
+  [
+   154,
+   5,
+   5
+  ],
+  [
+   186,
+   6,
+   6
+  ]
+ ]
+}

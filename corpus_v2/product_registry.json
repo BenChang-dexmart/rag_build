@@ -1,0 +1,67 @@
+{
+ "_comment": "corpus_v2 products (decision 21 MVP). Aliases are exact strings printed in the PDFs; series codes (F01, F02, E02, I04, J06) are left out on purpose.",
+ "products": {
+  "afs": {
+   "aliases": [
+    "AFS",
+    "AFSD",
+    "AFSDR",
+    "AFSDR-C400RTE",
+    "BL5C10030",
+    "BL5C15030",
+    "BL5C20030",
+    "BL5C35030"
+   ],
+   "source": "AFS-ENC-SpecSheet SS-01-S0201 p1"
+  },
+  "bvp": {
+   "aliases": [
+    "BVP",
+    "BVPC",
+    "BVP-F130CP",
+    "BVP-F190CP",
+    "BVPC-F130CE",
+    "BVPC-F190CE"
+   ],
+   "source": "BVP-SpecSheet SS-01-S0595 p1"
+  },
+  "dev": {
+   "aliases": [
+    "DEV",
+    "DEV□-F050CE"
+   ],
+   "source": "DEV-SpecSheet SS-01-S0571 p1"
+  },
+  "elv": {
+   "aliases": [
+    "ELV",
+    "ELVDS",
+    "ELVDR",
+    "ELVDS-K015CQ",
+    "ELVDR-K020CQ",
+    "ELVM2K04030",
+    "ELVM2K08030",
+    "ELVM5K10033",
+    "ELVM5K15033"
+   ],
+   "source": "ELV-UserManual UM-01-S0177 p3"
+  },
+  "ev": {
+   "aliases": [
+    "EV",
+    "EVDR",
+    "EVDR-K045CQ",
+    "EVDR-K045CQE",
+    "EVDR-N045CQ",
+    "EVDR-N045CQE",
+    "EVM5K150",
+    "EVM5K200",
+    "EVM5K350",
+    "EVM5N350",
+    "EVM5N500",
+    "EVM5N750"
+   ],
+   "source": "EV-UserManual UM-01-S0271 p3"
+  }
+ }
+}
