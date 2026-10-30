@@ -396,4 +396,4 @@ The goal is to expose mistakes before they become production behavior.
    5. 驗收：Sonnet 出約 150 題、另一個代理驗證，一半開發、一半留到交付前盲測（不走 Benchmark-10 的封存與暗樁）。門檻放寬為 ≥ 90 % 回答、≤ 2 % 錯誤。
    6. 主機：MVP 在試用時段開 AWS L40S；不長期放在 GPU 主機。
    7. 成本：今天交 4 種方式（本地、雲端大模型、Google File Search、買中小伺服器自架）的 3 年總成本，每天 50／500／5,000 題三種用量。
-   8. 停止：Benchmark-10 取消；PJI、CANopen、MIT 工作線暫停（決定 20 的檢索待辦一起暫停）；Codex 顧問可以看公開文件與程式碼（取代決定 2 對 Codex 的內容限制，僅限公開資料）。
+   8. 停止：Benchmark-10 取消；PJI、CANopen、MIT 工作線暫停（決定 20 的檢索待辦一起暫停）；Codex 顧問可以看公開文件與程式碼（放寬 `docs/ADVISER.md` 的內容限制，僅限公開資料；公司內部資料仍不給）。
