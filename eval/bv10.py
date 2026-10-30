@@ -2114,8 +2114,8 @@ def label_problems(q: dict, slot: dict) -> list[str]:
         out += [f"{i}: {k}" for k, v in want.items() if q[k] != v]
         if want["expected_gate"] == "ABSTAIN" and q["relevant"]:
             out.append(f"{i}: abstain relevant not empty")
-    elif q["expected_gate"] != "PASS" or q["answerability"] != "answerable":
-        out.append(f"{i}: pass labels")
+    elif q["expected_gate"] != "PASS" or q["answerability"] != "answerable" or q["category"] not in bv2.BV8_ANS:
+        out.append(f"{i}: pass labels")  # category from the writer brief's list = Benchmark-8 BV8_ANS (run 5 stop, 2026-10-30)
     if cls == "abstain" and slot.get("generic") and bv2._names_alias(q["question"]):
         out.append(f"{i}: generic names a product")
     if cls == "trap":

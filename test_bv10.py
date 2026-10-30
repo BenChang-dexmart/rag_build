@@ -1757,5 +1757,26 @@ class KindAuditBriefs(Tmp):
         self.assertIn("field kind in its body", g.build("markaudit", ["voided"]))
 
 
+class PassCategory(Tmp):
+    """Run 5 stop `writer-category-undefined` (2026-10-30): the writer brief lists the PASS categories and the check accepts
+    exactly those (bv2.BV8_ANS)."""
+
+    def test_brief_lists_every_pass_category_and_check_agrees(self):
+        import bv2
+        if not gen1_sets.GEN10.exists():
+            self.skipTest("gen10 not installed")
+        base = self.d / "bv10"
+        base.mkdir(exist_ok=True)
+        txt = _load_gen10(gen1_sets.GEN10, base, False).build("writer", ["W001"])
+        for c in bv2.BV8_ANS:
+            self.assertIn(c, txt)
+        q = {"id": "P1", "question": "q", "category": "exact_spec", "answerability": "answerable", "expected_gate": "PASS",
+             "relevant": [{}], "entities": {"products": []}, "forbidden_products": []}
+        for cls in ("lookup", "prose", "cond", "pji", "table-gap", "pji-pass", "i-cond"):
+            self.assertEqual(bv10.label_problems(q, {"class": cls}), [])
+            self.assertEqual(bv10.label_problems({**q, "category": "fact"}, {"class": cls}), ["P1: pass labels"])
+        self.assertEqual(bv10.label_problems({**q, "category": "ambiguous"}, {"class": "lookup"}), ["P1: pass labels"])
+
+
 if __name__ == "__main__":
     unittest.main()

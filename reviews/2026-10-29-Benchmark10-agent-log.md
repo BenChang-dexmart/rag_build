@@ -122,3 +122,55 @@ Pilot dir started absent (wiped after run 3). Full dir untouched (ledger 0). gen
 - Steps not reached: marker A M006 / M007, marker B, proposal-volume, pilot assign, writers, checks, comparisons, `merge --pilot`.
 - Not a time stop (stopped 22:09).
 - Full dir check: untouched (no `ledger.jsonl`, `marks.json`, `canaries.json` in `bv10/`).
+
+## Orchestrator run 5 (pilot only, `BV10_PILOT=1`, 2026-10-30 from 14:06)
+
+Pilot dir started absent (wiped after run 4 ruling analysis). Full dir untouched (ledger 0). gen10 sha256 0e940bbccba0de585b72ac9d06407e2ab8a22754577538106fc5d126709ed660 (= `gen1_sets.GEN10_SHA256`). Lock: `unlocked: False`, 17 files, last event lock 2026-10-30T14:02:05.
+
+### Tool steps (relayed `bv10.py` output)
+
+- lock check: ok (`lock_check()` + `gen10()` sha / SPEC)
+- sections: `batches: 46, sections: 249, chars: 290340`
+- prep: `sections: 251, files: 4`
+- inv-lookup: `keys: 356, facts: 890, icond: 141, scope_limited: 7, sections: 29`
+- refs: `bundle: 1347, hf8: 12, held: 19`
+- pdf-batches: `batches: 57, facts: 1121` (pilot runs P01 15 / P02 16 X04 facts; X04 lookup facts 31, 2 sections)
+- extraction X04 runs 1 / 2 relayed: `rows: 65, accepted: 65`; `rows: 127, accepted: 127` (extract_ok entries 2)
+- pdfverify P01 / P02 relayed: `records: 20, found: 20` ×2
+- pdf-apply P01: `gold: 15, excluded_wrong_value: 5`; P02: `gold: 18, excluded_wrong_value: 2` (re-applied once by the orchestrator after all four agents ended). X04 lookup facts: 31 / 31 gold
+- agreement: `matched: 40, union: 144, agreement: 0.2778, lower: 0.2111, upper: 0.3560, rule: double_all` (same-fact rule c9753b7; below 0.80 → item 3c `double_all`, not a stop; still below 0.5)
+- inv-merge: `tuples: 144, facts: 113, table_gap: 65`
+- used-topics: `keys: 0`
+- proposal relayed: `proposed: 20` ×6 (generic, pji57, pji78, pji106, canopen, mit)
+- absence relayed / gate-add abstain (literal `gate/abstain.<scope>.jsonl`): generic `checked 20, absent 19` → `accepted: 19, rejected: 1`; pji57 `20 / 17` → `17 / 3`; pji78 `20 / 16` → `16 / 4`; pji106 `20 / 17` → `17 / 3`; canopen `20 / 16` → `16 / 4`; mit `20 / 12` → `12 / 8` (unresolved 0 each; pji78 now accepted after the all-five-documents brief fix)
+- inv-hash (pilot): `inventory: 241, sha256: c89a91bb99386c0ef8211aa3cdae63b0acf8abd0a460fcb9b40803412d9b2fd1`; canopen abstain 16, canopen fact 144, generic abstain 19, mit abstain 12, pji106 abstain 17, pji57 abstain 17, pji78 abstain 16
+- mark-batches: `batches: 7, items: 241`
+- mark batch composition (counts only): M001–M003 fact 40 each, refs 15, answered 14; M004 fact 24 + abstain 16, refs 230, answered 7, gate refs 222 (mixed); M005, M006 abstain 40, refs 222, answered 0; M007 abstain 1, refs 222. Canary A briefs checked: fact wording M001–M003, mixed M004, gate M005–M007; all carry `BV10_PILOT=1`
+- canary mark A relayed: M001 `pos 1, neg 1`; M002 `1 / 1`; M003 `2 / 2`; M004 `3 / 2`; M005 `1 / 1`; M006 `1 / 1`; M007 `2 / 2`; canaries.json: all 7 keys registered (runs 1 each)
+- marker A relayed: M001 `items 42, used 4, unused 38`; M002 `42 / 5 / 37`; M003 `44 / 6 / 38`; M004 `45 / 18 / 27`; M005 `42 / 32 / 10`; M006 `42 / 36 / 6`; M007 `5 / 3 / 2` (relayed counts include canaries); all 7 applied (`mark/out/M00{1..7}.A.applied.json`), voids 0. A marks on real items: M001 used 3 / unused 37; M002 4 / 36; M003 4 / 36; M004 15 / 25; M005 31 / 9; M006 35 / 5; M007 1 / 0 (marks.json complete for every batch)
+- canary mark B relayed: M001 `pos 1, neg 1`; M002 `1 / 1`; M003 `2 / 2`; M004 `2 / 2`; M005 `1 / 1`; M006 `3 / 3`; all 6 keys registered (B briefs: fact M001–M003, mixed M004, gate M005–M006). M007 B not run: 0 A-UNUSED items
+- marker B relayed: M001 `items 39, used 1, unused 38`; M002 `38 / 2 / 36`; M003 `40 / 4 / 36`; M004 `29 / 3 / 26`; M005 `11 / 3 / 8`; M006 `11 / 3 / 8`; all 6 applied, voids 0. B marks on real items: M001 unused 37; M002 used 1 / unused 35; M003 2 / 34; M004 1 / 24; M005 2 / 7; M006 0 / 5
+- canaries total (mark): pass 13 (A 7, B 6), void 0 → `audit-sample voided` not needed, no void attribution
+- proposal-volume: abstain canopen `target 4, assignable 6, proposed 20, count 16`; generic `20 / 2 / 20, count 200` (cap 10 × target); mit `4 / 7 / 20, count 14`; pji106, pji57, pji78 `target 4, assignable 0, proposed 20, exhausted 1`
+- s1 (pilot, counts): canopen abstain used 10 / assignable 6; canopen fact used 17 / assignable 127; generic abstain 17 / 2; mit abstain 5 / 7; pji106 abstain used 17; pji57 used 17; pji78 used 16; `pdf_gold: 31, pdf_excluded: 0, pdf_unchecked: 0`
+- assign (pilot): `slots: 10, reserve: 132, plan_sha256: 1faa44f2a46e9720e37ee7063265317a7d5d922a717df28ca5504357e6a91793, assign_sha256: f0885529e304fc0b8ceee9664ca82986411441ffaf4feda225a214cbb093017e`; lookup 10
+- deal: `batches: 1, slots: 10` (W001)
+- writer W001 relayed: `rows: 10, unaskable: 0`
+- check W001 (orchestrator rerun): `batch: W001, rows: 10, problems: 10, ids: [P0001 … P0010], retyped: 0`; reason class (counted, no text): `category` 10 / 10 (benchmark.validate: value not in `benchmark.CATEGORIES`)
+- status: `ledger: 0, dropped: 0, unaskable: 0, withheld: 0`
+- reconcile (pilot): `reconcile: fail, problems: 10` (the 10 P slots have no disposition: the run stopped before any step marker; expected at this point, not a separate finding)
+
+### Agents
+
+- briefs written: 46 (extraction 2, pdfverify 2, proposal 6, absence 6, canary mark 13, marker 13, writer 1, verifier 1 and canary recheck / neardup 2 built but not sent)
+- agent calls: 43 (extraction 2, pdfverify 2, proposal 6, absence 6, canary mark A 7, marker A 7, canary mark B 6, marker B 6, writer 1)
+- canaries (mark): pass 13, void 0; void attribution not needed (`audit-sample voided` not run)
+- withheld: 0
+- deviations: pdf-apply P01 / P02 re-applied once after all agents ended (concurrent-write guard, idempotent); `s1` run once for counts (read-only); every agent prompt pointed to its gen10 brief file, adding only "the brief is your only instruction; CLAUDE.md read-first does not apply; open nothing the brief does not name"
+
+### STOP (orchestrator, 14:19): `writer-category-undefined` (tool refusal: `check` 10 / 10 problems)
+
+- The writer brief (gen10 0e940bbc…d660) names the field `category` but gives no allowed value for PASS fact classes; `CLASS_DEF` for lookup / prose / cond / pji names none either (0 of 10 slot definitions mention category; only Gate classes carry "Labels: category: …"). `check` → `benchmark.validate` refuses any value outside `benchmark.CATEGORIES`, and the check reason file names only the wrong value, so the writer cannot converge within its 5 runs. All 10 rows carry the same rejected value. A gen10 brief gap for claude_2; no workaround tried (a rerun with the same brief has the same gap; telling the writer the list would change the brief).
+- Steps not reached: verifier, compare, adjudicator, canary + recheck, canary + neardup, evidence, `merge F --pilot`.
+- Not a time stop (stopped 14:19).
+- Full dir check: untouched (no `ledger.jsonl`, `marks.json`, `canaries.json` in `bv10/`).
