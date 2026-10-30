@@ -27,7 +27,7 @@ Do the same pilot as run 4, all with `BV10_PILOT=1`:
 - `merge --pilot`
 
 Rules:
-- Sub-agents: model "sonnet", effort "medium" on every Agent call (operator 2026-10-30), fresh context, only what their brief allows. Run independent agents in parallel.
+- Sub-agents: model "sonnet", effort "high" on every Agent call (operator 2026-10-30), fresh context, only what their brief allows. Run independent agents in parallel.
 - Only `bv10.py relay` output passes upward. Your report contains only ids, counts, hashes, reason codes and step names.
 - STOP and report, with no workaround, when any of these happens:
   - the tool refuses
