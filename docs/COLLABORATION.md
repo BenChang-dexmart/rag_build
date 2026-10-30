@@ -387,3 +387,4 @@ The goal is to expose mistakes before they become production behavior.
    - 能實際執行驗證的（測試、試跑、parity），優先用執行驗證，不多做紙上審核。
    - `.claude/agents/rag-reviewer.md` 已照此更新（758cce0）。
    - 修正不製造新問題（操作員 2026-10-30「我覺得你一直修問題中製造新的問題」）：修之前先 grep 這條規則或函式的所有使用處，同類的一起改；改動只限問題本身，不順手改（其他想法只記錄）；每個修正附一個會在原問題與同類情況失敗的測試，最後以試跑等執行結果驗收。
+20. **檢索先做到高品質，再進生成（操作員 2026-10-30）**：「我要把檢索做到完美高品質再到生成」。claude_2 解讀：檢索相關工作（`docs/RETRIEVAL-GAPS.md`）排在 Generation-1 boot1 前；Benchmark-10 正式跑是檢索盲測的前提，照常進行。影響：檢索一改，G0／Gate-2 凍結與已存 LLM-ANS 的綁定失效，生成量測在檢索定案後重跑；新檢索開關預設關閉，dev 達標後走採用流程（決定 7）；已計分過的 holdout（含已轉 dev 的 dev_v5）不能再當盲測證據。
