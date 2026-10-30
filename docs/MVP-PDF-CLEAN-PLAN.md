@@ -37,6 +37,7 @@ rag/corpus_v2/
   verify.py                  ← 規劃附上，原樣存入
   expected_headings.json     ← 規格書的標題清單（手冊用目錄檢查）
   figures.json               ← 圖中文字的判定：圖用的顏色＋少數手列的框（§1.4）
+  tables.json                ← 每頁應有的表格與欄數（C8，2026-10-31）
   corpus.json                ← 新 manifest（5 份，classification public）
   product_registry.json      ← 5 個產品與別名
   <doc_id>.md + .pagemap.json + .sections.json   ← build.py 產生，不手改
@@ -63,7 +64,7 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 
 - **`ingest.py`、`pipeline.py`、`convert_pdf.py`：不改。**
 - manifest 的 `format` 欄位沿用 `"docling"`。這只是一個合法標籤，ingest 對 `docling` 沒有任何特殊處理。如果要語意正確，另一個做法是在 `ingest.py` 的 `FORMATS` 加一個 `"cleaned-md"`，只改一行（見 §6 第 2 項）。
-- 新增 `corpus_v2/build.py`（79 行，未改）、`corpus_v2/verify.py`（303 行）和資料檔 `corpus_v2/figures.json`。兩支都已經在 scratchpad 用真的 PDF 和 ingest 試跑過。
+- 新增 `corpus_v2/build.py`（79 行，未改）、`corpus_v2/verify.py`（311 行）和資料檔 `corpus_v2/figures.json`、`corpus_v2/tables.json`。兩支都已經在 scratchpad 用真的 PDF 和 ingest 試跑過。
 - 之後 embed／rerank 要指向 `corpus_v2/corpus.json`，那是 MVP 下一步，不在這次範圍內。
 
 ### 1.4 圖中文字怎麼排除（2026-10-30 新增）
@@ -73,7 +74,7 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 1. **規則寫在資料檔** `corpus_v2/figures.json`：一組「圖用的顏色」和少數手列的框 `[x0, y0, x1, y1]`（pt，左上角為原點，和 `pdftotext -bbox` 相同）。
 2. **為什麼用顏色**：五份 PDF 的圖是從繪圖軟體貼進來的，圖上的字顏色是 #221815（少數 #181823、#ff0000、#156dab、#2973ac）；內文、表格用 #000000，交互參照連結用 #1f487c、#0000ff、#4aacc5，logo 字 #999999。用 `pdftohtml -xml` 列出 5 份所有文字的顏色（圖色約 4000 段），抽看 AFS p7、ELV p6、p30 等頁確認圖色只出現在圖上，並用 Codex 已寫的 src 跑新 verify 交叉核對：沒有內文或標題被判成圖中文字。
 3. **先試過的做法（不採用）**：docling 偵測的 picture 框。它常把旁邊的表格或段落一起框進去（ELV p6 的 U/V/W 線色表與數位輸出規格、ELV p30 的時序參數表、ELV p10 的說明句），框太大會讓 verify 不再要求那些內文，Codex 刪掉也照樣通過，是無聲的漏失，所以不用。
-4. **手列的框**：只給字是黑色的圖，現有 5 頁：AFS p4 兩張安裝尺寸圖（中間的標題「垂直安裝」留在框外）、ELV p6 兩個接頭腳位圖、ELV p30 Modbus 訊息格式圖、ELV p31 與 EV p41 的「詢問／回應」箭頭圖。都看過頁面圖確認框內沒有內文或表格。
+4. **手列的框**：只給字是黑色的圖。2026-10-30 先列 5 頁；2026-10-31 審核發現漏框（AFS p5/p7、BVP p4、DEV p3/p6、EV p26），改為逐頁看圖掃描 5 份全部 117 頁，共 51 個框。每個框都用 `boxcheck` 列出框內的字確認只有圖上文字，沒有內文、表格或圖名。
 5. **怎麼判斷一個字**：verify 用 `pdftotext -bbox-layout` 取每個字的座標，字的中心點落在任一圖色文字段或手列框內，就是圖中文字。
 6. **verify 怎麼用**：C3／C4 只拿圖外的字比對（一個都不能少）；清理結果若出現只在圖裡才有的字或數字就 FAIL；`[圖]` 行由新的 C7 檢查：一張圖只有一行 `[圖] <標題>`、標題要印在這頁或前一頁或等於上方的標題、不可以有 `圖中文字`、標題不可以落在圖裡。`python3 corpus_v2/verify.py --show <doc_id> <頁>` 會列出這頁要抄的字和不抄的圖中文字。
 
@@ -283,6 +284,7 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 | C4 | 數字雙向比對（去掉空白後做子字串比對；只算圖外） | 清理檔的數字不在原頁圖外；或原頁圖外的數字不在清理檔 |
 | C5 | 標題 | 手冊：目錄每一條都要有對應的標題，而且編號、層級（依編號深度）、頁碼、順序都相同；標題文字不同只列 NOTE。規格書：要和 `expected_headings.json` 完全相同（層級、頁、文字、順序） |
 | C7 | 圖（2026-10-30 新增） | 出現 `圖中文字`；`[圖` 行格式不是 `[圖] <標題>`；標題沒印在這頁或前一頁、也不等於上方的標題；標題落在圖框內 |
+| C8 | 表格重建（2026-10-31 新增） | `tables.json` 列出這頁應有的表格（依 R6 後的欄數）；這頁的 pipe table 少於清單，或清單上某個欄數的表找不到 |
 | C6 | build 與 ingest | `build.py` 成功；ingest 沒有警告；每個 chunk 都有逐頁的頁碼 |
 
 試跑結果：
@@ -297,6 +299,7 @@ build 把頁碼標記換成空行，所以跨頁的段落或表格會在換頁�
 - 值是否放在正確的格子（C3、C4 只看這一頁有沒有這些字和數字）。
 - 手列框畫得對不對（框若太大會吃掉本文，verify 抓不到；§1.4 已逐一看圖確認）。
 - 合併格複製得對不對。
+- 表格的列數與每格內容（C8 只查每頁有幾張表、各幾欄；`tables.json` 由 2026-10-31 逐頁看圖整理）。
 
 這些都要靠 §4.3 的抽查。
 
@@ -351,7 +354,7 @@ Give the executor everything from here to the end of the file.
 
 Convert 5 public PDF documents into cleaned Markdown, one file per document, for Dexmart's firmware-support RAG. The files must keep every value verbatim. Run the provided checker until it passes.
 
-You have no other context. Everything you need is in this brief and Appendices A–F.
+You have no other context. Everything you need is in this brief and Appendices A–G.
 
 ### 7.2 Paths and permissions
 
@@ -379,7 +382,7 @@ You have no other context. Everything you need is in this brief and Appendices A
 
 ### 7.3 Files to create
 
-Create these with the exact content of the appendices. Do not edit them, except as §7.6 allows for `expected_headings.json` (never edit `figures.json`; report a wrong box in NOTES.md):
+Create these with the exact content of the appendices. Do not edit them, except as §7.6 allows for `expected_headings.json` (never edit `figures.json` or `tables.json`; report a wrong box or table entry in NOTES.md):
 
 - `corpus_v2/build.py` (Appendix A)
 - `corpus_v2/verify.py` (Appendix B)
@@ -387,6 +390,7 @@ Create these with the exact content of the appendices. Do not edit them, except 
 - `corpus_v2/corpus.json` (Appendix D)
 - `corpus_v2/product_registry.json` (Appendix E)
 - `corpus_v2/figures.json` (Appendix F): the figure-text rule (figure colours + a few hand-listed boxes). Figure text is not transcribed.
+- `corpus_v2/tables.json` (Appendix G): per page, the column count of every table the page must contain (check C8).
 
 The same files are also available at `/data/tmp/claude-1000/-data-Dexmart-rag/0b0eb3bb-1df6-4aaa-a139-719d09fa144c/scratchpad/pdf-clean-plan-files/`. Copy them from there if it exists; otherwise use the appendices.
 
@@ -518,7 +522,7 @@ Create these yourself:
 - (f) **A table continued on the next page:**
   - Repeat the header row verbatim after the next page marker, even if the PDF does not repeat it.
   - If the PDF does repeat it, do not write a third copy.
-  - If a row is split by the page break (ELV p39→p40, EV p49→p50, EV p51→p52), write the part printed on each page as its own row on that page. The second part's identifying cell (ID / register) is copied from the first part; the other cells hold only the text printed on that page.
+  - If a row is split by the page break (ELV p39→p40, EV p49→p50, EV p51→p52), write the part printed on each page as its own row on that page. The second part's identifying cell (ID / register) is copied from the first part. Cells that are merged across the break follow R6(a): their value is copied into the row on both pages, so each page's chunk stands alone (claude_2 ruling 2026-10-31). Other cells hold only the text printed on that page.
 - (g) **Connector pin-number fragments and pitch captions** that the text layer mixes into tables (`11 1 / 12 2`, `2.50mm pitch`, `對應連接器: 選配`): if they are figure text, drop them; otherwise write them as a paragraph line after the table. `verify.py --show <doc_id> <page>` tells which.
 - (h) **Rebuild these tables from the image, row by row,** because the raw text order is scrambled:
   - ELV pp14, 27–28, 31–34;
@@ -557,6 +561,7 @@ Create these yourself:
    - `C4` → a number is wrong or missing.
    - `C5` → a heading's level, page or order is wrong.
    - `C7` → a figure line is wrong, figure text is present, or a heading is classified as figure text (report it in NOTES.md).
+   - `C8` → a table listed in `tables.json` for that page is missing or has another column count: rebuild it from the page image (R6).
 4. **Fixing C5 by editing `expected_headings.json`** is allowed only in one case: for a spec sheet, when the title text in the file differs from the printed title by characters only. Then correct the title string (never the level, page or order) and record the change in NOTES.md. Any other C5 failure is fixed in `src/`.
 5. Lines starting with `NOTE … body … vs TOC` are information, not failures (the TOC wording differs from the body; the body wins).
 6. When all 5 documents pass, run `python3 corpus_v2/verify.py` with no arguments. It checks all five, runs `build.py` and runs ingest (check C6). Save its full stdout to `corpus_v2/VERIFY.txt`.
@@ -571,6 +576,14 @@ You already wrote `corpus_v2/src/*.md` under the old figure rule. Do not start o
 3. Keep all body text, headings and tables you already wrote; fix only what the new `verify.py` reports.
 4. Rewrite NOTES.md entries that quote figure text: drop PDF-issue entries that rely only on figure text; add a `figure boxes` list for any classification you think is wrong.
 5. Then continue §7.6 from the first document that does not PASS.
+
+### 7.6b Second pass (2026-10-31 review)
+
+`rag-reviewer` failed the first output (`reviews/2026-10-31-mvp-clean-review.md`). C3/C4 only check that characters and numbers exist, so many tables stayed in raw `pdftotext` order, and some figure text stayed in the body because black-label drawings had no box. `verify.py` now has C8, `tables.json` lists every page's tables, and `figures.json` covers all black-label drawings. The prompt for Codex:
+
+```
+Second pass on rag/corpus_v2 per docs/MVP-PDF-CLEAN-PLAN.md §7.6b and reviews/2026-10-31-mvp-clean-review.md: keep your src/*.md; use corpus_v2/verify.py, figures.json and tables.json exactly as installed (do not edit them); for every page listed in tables.json rebuild each table from the page image, cell by cell, as a pipe table with the listed column count (R6: merged cells copied into every cell they span, also across a page break; in the Modbus query/response field tables the group label such as 資料 is its own column, copied into every row it spans, giving 4 columns); delete all text that `python3 corpus_v2/verify.py --show <doc_id> <page>` lists as figure text; write each formula outside figures as one line (R7(d)); fix the review's 🔴/🟡 items (EV p18 source 7 No.1 torque limit is D; ELV p14 source 2 No.2~7 torque limit is D; ELV p39 9.5.1 control-mode cells of 01-01/01-02/01-03/05-01, 9.5.2 06-01 內容/設定範圍 copied to 06-02~06-08 and the ○○ control-mode cells copied to every row they span; EV p26 formula on one line and remove the false `[待確認：image shows 0.5V]` marker and the NOTES.md claim, because the image prints 0.0.5V like the text layer); list any figure-text or table-list entry you think is wrong in NOTES.md under `figure boxes` / `tables`; repeat until `python3 corpus_v2/verify.py` exits 0, then rewrite VERIFY.txt and report per §7.7.
+```
 
 ### 7.7 Report (counts only)
 
@@ -680,6 +693,7 @@ if __name__ == "__main__":
 
 ### Appendix B — `corpus_v2/verify.py`
 
+
 ```python
 #!/usr/bin/env python3
 """corpus_v2 checks (firmware-support MVP, decision 21). Exit 1 on any FAIL.
@@ -716,6 +730,8 @@ DOCS = {
 }
 # Spec sheets have no TOC: expected headings (level, page, title) in order. Filled from the plan, section 4.
 EXPECTED = json.loads((HERE / "expected_headings.json").read_text(encoding="utf-8"))
+# Tables each page must contain: column counts (after rule R6) per doc and page, checked against the page images.
+TABLES = json.loads((HERE / "tables.json").read_text(encoding="utf-8"))["docs"]
 # Figure boxes per page, [x0, y0, x1, y1] in pt from the top-left corner (as pdftotext -bbox); see the plan, section 1.4.
 _FIG = json.loads((HERE / "figures.json").read_text(encoding="utf-8"))
 FIG_COLOURS, FIGURES = set(_FIG["colours"]), _FIG["docs"]  # see figures.json "rule" and the plan, section 1.4
@@ -734,10 +750,8 @@ SEP = re.compile(r"^\|(\s*:?-{3,}:?\s*\|)+$")
 FORBIDDEN = [re.compile(p) for p in (r"Page \d+ of \d+", r"TRUMMAN TECHNOLOGY CORP", r"Release Date:", r"motors / drivers",
                                      r"\.{4,}", r"[-]", r"<!--(?! page \d+ -->)", r"\t")]
 
-
 def clean(t: str) -> str:
     return unicodedata.normalize("NFC", re.sub(r"[\ue000-\uf8ff]", "", t))
-
 
 def raw_text(pdf: Path, p: int, crop=None) -> str:
     """pdftotext -raw keeps each TOC entry on its own line (-bbox-layout joins the two TOC columns)."""
@@ -746,16 +760,14 @@ def raw_text(pdf: Path, p: int, crop=None) -> str:
         cmd += ["-x", "0", "-y", str(crop[0]), "-W", "600", "-H", str(crop[1] - crop[0])]
     return clean(subprocess.run(cmd + [str(pdf), "-"], capture_output=True, text=True, check=True).stdout)
 
-
 def figure_boxes(doc: str, p: int) -> list:
     """Figure areas of page p: every text run drawn in a figure colour (pdftohtml, pt) plus the hand-listed boxes."""
     xml = subprocess.run(["pdftohtml", "-xml", "-i", "-zoom", "1", "-stdout", "-f", str(p), "-l", str(p),
                           str(PDF_DIR / DOCS[doc][0])], capture_output=True, text=True, check=True).stdout
     col = dict(re.findall(r'fontspec id="(\d+)"[^>]*color="([^"]+)"', xml))
-    runs = [[int(x) - 1, int(y) - 1, int(x) + int(w) + 1, int(y) + int(h) + 1]
+    runs = [[int(x), int(y), int(x) + int(w), int(y) + int(h)]  # unpadded: a few labels overprint body lines
             for y, x, w, h, f in RUN.findall(xml) if col[f] in FIG_COLOURS]
     return runs + FIGURES.get(doc, {}).get(str(p), [])
-
 
 def page_text(pdf: Path, p: int, boxes: list, crop=None) -> tuple[str, str]:
     """(text outside figures, text inside figures) of page p, one PDF text line per line. A word belongs to a
@@ -774,19 +786,15 @@ def page_text(pdf: Path, p: int, boxes: list, crop=None) -> tuple[str, str]:
         fig.append(" ".join(inside))
     return clean("\n".join(out)), clean("\n".join(fig))
 
-
 def n_pages(pdf: Path) -> int:
     out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
     return int(re.search(r"^Pages:\s+(\d+)", out, re.M)[1])
 
-
 def counted(s: str) -> collections.Counter:
     return collections.Counter(c for c in s if c.isalnum() or c in SYMBOLS)
 
-
 def cells(row: str) -> list[str]:
     return [c.strip() for c in re.split(r"(?<!\\)\|", row.strip())[1:-1]]
-
 
 def split_pages(src: Path) -> dict[int, list[str]]:
     pages, cur = {}, None
@@ -798,7 +806,6 @@ def split_pages(src: Path) -> dict[int, list[str]]:
         elif cur is not None:
             pages[cur].append(ln)
     return pages
-
 
 def check_doc(doc: str) -> tuple[list[str], dict]:
     pdf_name, crop, toc_pages = DOCS[doc]
@@ -846,6 +853,12 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
                     fails.append(f"C2 p{p}: row has {len(cells(r))} cells, header {w}: {r[:60]!r}")
                 elif not any(cells(r)):
                     fails.append(f"C2 p{p}: empty row")
+        # C8 table reconstruction: every listed table must exist on this page as a pipe table with that many columns
+        want_t = collections.Counter(TABLES.get(doc, {}).get(str(p), []))
+        have_t = collections.Counter(len(cells(t[0])) for t in tables)
+        if want_t - have_t:
+            fails.append(f"C8 p{p}: tables.json lists tables with columns {sorted(want_t.elements())}, "
+                         f"page has {sorted(have_t.elements())}; missing {sorted((want_t - have_t).elements())}")
         info["uncertain"] += len(UNCERTAIN.findall(md))
         info["figures"] += sum(ln.startswith("[圖]") for ln in lines)
         # C3 character coverage: body text of the page (header/footer cropped, TOC lines and figure words dropped)
@@ -938,7 +951,6 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
     info["headings"] = len(heads)
     return fails, info
 
-
 def check_ingest() -> list[str]:
     fails = []
     r = subprocess.run([sys.executable, str(HERE / "build.py")], capture_output=True, text=True)
@@ -954,7 +966,6 @@ def check_ingest() -> list[str]:
         print(f"  ingest {r_['doc_id']}: sections={r_['sections']} blocks={r_['blocks']} chunks={r_['chunks']} "
               f"structuring={r_['structuring']} cleaning={r_['cleaning']}")
     return fails
-
 
 def main() -> int:
     if sys.argv[1:2] == ["--show"]:  # --show <doc_id> <page>: the page's body text and its figure (excluded) text
@@ -980,7 +991,6 @@ def main() -> int:
             print("  " + f)
         bad += len(f6)
     return 1 if bad else 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
@@ -1211,9 +1221,27 @@ The figure-text rule (§1.4); data, not code. Do not edit.
 {"rule": "A PDF word is figure text when its centre lies in a text run drawn in one of these colours (pdftohtml -xml) or in a box below. The drawings embedded in the five PDFs print their labels in these colours; body text, tables and cross-reference links use #000000, #1f487c, #0000ff, #4aacc5, #999999. The boxes cover the few drawings whose labels are black. Box = [x0, y0, x1, y1] in pt, top-left origin (pdftotext -bbox).",
  "colours": ["#221815", "#181823", "#ff0000", "#156dab", "#2973ac"],
  "docs": {
-  "afs-enc": {"4": [[33, 112, 520, 421], [33, 434, 520, 738]]},
-  "elv": {"6": [[507, 120, 563, 209], [507, 415, 567, 461]], "30": [[187, 392, 414, 450]], "31": [[240, 566, 296, 616], [240, 684, 295, 731]]},
-  "ev": {"41": [[240, 565, 292, 617], [240, 683, 292, 733]]}
+  "afs-enc": {"4": [[33, 112, 520, 421], [33, 434, 520, 738]], "5": [[36, 110, 252, 300], [170, 360, 255, 374], [170, 458, 222, 467], [150, 512, 222, 550], [192, 597, 236, 650], [428, 580, 485, 591], [428, 664, 550, 713]], "7": [[316, 124, 412, 177]], "8": [[320, 80, 418, 132]], "9": [[272, 96, 372, 150]]},
+  "elv": {"4": [[70, 75, 490, 278]], "5": [[68, 445, 338, 620], [68, 634, 480, 724]], "6": [[507, 120, 563, 209], [507, 415, 567, 461], [45, 487, 205, 528], [118, 585, 285, 622], [185, 680, 245, 770]], "15": [[410, 645, 562, 772]], "16": [[412, 378, 568, 505], [412, 658, 568, 786]], "18": [[376, 478, 560, 605]], "22": [[390, 406, 565, 535]], "23": [[400, 300, 412, 330]], "30": [[187, 392, 414, 450]], "31": [[240, 566, 296, 616], [240, 684, 295, 731]]},
+  "ev": {"7": [[68, 119, 560, 445], [68, 465, 560, 752]], "8": [[374, 140, 460, 185], [34, 470, 300, 515], [34, 558, 300, 610]], "9": [[385, 345, 460, 400]], "19": [[405, 600, 560, 740]], "20": [[405, 315, 562, 460], [405, 645, 562, 778]], "21": [[405, 600, 562, 775]], "22": [[405, 695, 562, 797]], "26": [[395, 480, 562, 650]], "27": [[386, 276, 560, 395], [390, 606, 560, 726]], "40": [[190, 401, 402, 462]], "41": [[240, 565, 292, 617], [240, 683, 292, 733]], "57": [[47, 527, 66, 572]]},
+  "bvp": {"4": [[30, 445, 460, 740]]},
+  "dev": {"2": [[40, 428, 190, 488]], "6": [[30, 115, 500, 405], [30, 433, 530, 785]]}
+ }
+}
+```
+
+### Appendix G — `corpus_v2/tables.json`
+
+Tables per page for C8 (2026-10-31, from the page images); data, not code. Do not edit.
+
+```json
+{"rule": "Per page, the column count of every table the cleaned page must contain, after rule R6 (side-by-side halves with one header = one table; two-level headers flattened; nested tables stay inside their cell; a continued table counts on each page). Listed from the page images on 2026-10-31; tables whose column count was ambiguous are left out. C8 fails when a listed table is missing; extra tables are allowed.",
+ "docs": {
+  "afs-enc": {"1": [13, 3], "2": [4, 3], "3": [3, 2, 3], "4": [], "5": [2, 2, 3, 3, 3, 3, 3], "6": [4, 4], "7": [], "8": [], "9": [], "10": [], "11": [4, 3]},
+  "bvp": {"1": [4, 3, 3], "2": [3, 2, 2, 2], "3": [3, 3, 3, 4], "4": [], "5": [2, 4], "6": [3]},
+  "dev": {"1": [4, 2, 2], "2": [2, 2, 2, 2], "3": [4, 3, 3], "4": [4, 2, 2, 4, 4], "5": [], "6": [], "7": [2, 4], "8": [3]},
+  "elv": {"1": [], "2": [2], "3": [3, 3, 3, 2], "4": [2], "5": [2], "6": [2, 4, 5, 4, 3], "7": [], "8": [5, 4], "9": [5, 5], "10": [5, 5, 5], "11": [], "12": [4, 4, 4], "13": [4, 3, 4, 10], "14": [7, 7], "15": [5, 2, 2], "16": [2, 4, 4], "17": [5, 4, 4], "18": [5], "19": [5, 5], "20": [5, 4], "21": [4, 5, 2], "22": [2, 2, 3], "23": [4, 3, 4, 3], "24": [4], "25": [4, 5], "26": [6, 3], "27": [5, 5, 4, 4, 4], "28": [4, 4, 4], "29": [4, 2], "30": [3, 4, 3], "31": [4, 2, 2, 4, 4, 3, 3, 3, 3], "32": [4, 4, 4, 4, 4, 4], "33": [4, 4, 4, 4, 4, 4, 4], "34": [4, 4, 4, 4, 4, 4, 4], "35": [4, 4, 6], "36": [6, 3, 4], "37": [4, 5, 5, 8], "38": [11], "39": [8, 8], "40": [8, 8], "41": [8], "42": [8, 8], "43": [4, 3], "44": [3]},
+  "ev": {"1": [], "2": [2], "3": [3, 3], "4": [2, 3], "5": [2], "6": [2], "7": [], "8": [2, 2, 3, 3], "9": [4, 3], "10": [3], "11": [], "12": [5, 4], "13": [5, 5], "14": [5, 5], "15": [5, 5], "16": [4, 4], "17": [4, 3, 4], "18": [7, 7], "19": [5, 2, 2], "20": [2, 4, 4], "21": [5], "22": [4, 4, 5], "23": [5], "24": [5, 5, 4], "25": [4, 5], "26": [2, 2, 2, 3], "27": [4, 3, 4, 3], "28": [6], "29": [3, 4], "30": [4, 5, 5], "31": [7, 2], "32": [4, 4, 4, 4, 4, 4], "33": [4, 5, 5], "34": [4], "35": [4, 5], "36": [6, 3], "37": [5, 5, 4, 4, 4], "38": [4, 4, 4], "39": [4, 2], "40": [3, 4, 3], "41": [4, 2, 2, 4, 4, 3, 3, 3, 3], "42": [4, 4, 4, 4, 4, 4], "43": [4, 4, 4, 4, 4, 4, 4], "44": [4, 4, 4, 4, 4, 4, 4], "45": [4, 4, 6], "46": [6, 3], "47": [4], "48": [5, 5, 8], "49": [11, 9, 9], "50": [9], "51": [9, 8], "52": [8, 9, 8], "53": [8], "54": [6, 3], "55": [], "56": [], "57": [2], "58": [3]}
  }
 }
 ```
