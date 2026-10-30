@@ -1480,7 +1480,7 @@ class CanaryBriefAndSpotCheck(Tmp):
     def test_other_comparison_canary_briefs_are_unchanged(self):
         for key in ("recheck:W001", "topic:W001", "neardup:W001", "hf8-recheck:hf8"):
             txt = self.brief(key)
-            self.assertNotIn("reserved.jsonl", txt, key)
+            self.assertIn("reserved.jsonl", txt, key)  # 2026-10-30 review: negatives must avoid every reference, so the writer reads both files
             self.assertNotIn("has an answer", txt, key)
             self.assertIn("with a different attribute or condition", txt, key)
 
@@ -1759,10 +1759,12 @@ class KindAuditBriefs(Tmp):
     def test_neardup_negative_canary_excludes_draft_rows(self):
         # run 6 (2026-10-30): both neg canaries asked what a draft row of the batch asked, so a correct neardup agent dropped them
         g = self.g()
-        self.assertIn("or by any draft row of the batch", g.build("canary", ["neardup:W001"]))
+        c = g.build("canary", ["neardup:W001"])
+        self.assertIn("or by any draft in the draft folder", c)
+        self.assertIn("refs/reserved.jsonl", c)
         v = g.build("markaudit", ["voided"])
-        self.assertIn("under a neardup batch key, no draft row of that batch asks the same thing", v)
-        self.assertIn("neardup batch key the draft rows of that batch", v)
+        self.assertIn("under a neardup batch key, no draft in the draft folder asks the same thing", v)
+        self.assertIn("neardup batch key every draft in", v)
 
 
 class PassCategory(Tmp):
