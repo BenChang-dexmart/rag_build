@@ -246,3 +246,46 @@ Every sub-agent call in this section: model sonnet, effort high. Resume started 
 - status at stop: `ledger: 60, dropped: 0, unaskable: 0, withheld: 2`
 - agent calls in the resume: 3 (canary neardup 1, neardup 1, markaudit voided 1); run 6 total 48 (45 + 3)
 - STOP (orchestrator, 15:59): second void of `neardup:W001`, tool set the batch `stopped` and the marker is at fault on all 4 audited canaries (>= 2). No workaround tried. Not reached: evidence, `merge F --pilot`, reconcile. Item 6d verdict not reached (recheck drops 0 <= 2). Not a time stop. Full dir untouched. Not committed.
+
+## Orchestrator run 7 (pilot only, `BV10_PILOT=1`, Sonnet high, 2026-10-30 16:01-16:10)
+
+Pilot dir absent at start and still absent (no write). Full dir untouched (ledger 0). gen10 sha256 8b0c33e2e1997f9d7a002cfa3109d0804817f06e9a7a1e0ae2d462db3d83e1e7 (= `gen1_sets.GEN10_SHA256`, = MILESTONES run 6 fix note).
+
+- lock check: `lock_check()` refused `lock_mismatch, n: 2`; `BV10_PILOT=1 bv10.py sections` refused the same (`refused: lock_mismatch, n: 2`). Mismatched files (names only): `gen10.py`, `gen1_sets.py`. Last lock event in `lock.json` is 2026-10-30T14:29:31 (run 5 resume); the run 6 fix (commit 92e5d3d: gen10 sha dc4d2337...adcb -> 8b0c33e2...e1e7, one line in `gen1_sets.py`) was committed without a dated unlock and re-lock. `eval/bv10.py` is not mismatched. `gen10()` itself loads (sha and SPEC ok).
+- STOP (16:10): `lock-not-rerecorded` (tool refusal). Re-recording needs `unlock` with a date and reason, which the run brief does not give the orchestrator. No workaround tried.
+- Steps run: 0 of the pilot. Agent calls: 0. Briefs written: 0. Canaries: none. Withheld: 0. Not a time stop. Not committed.
+
+### run 7 restarted from setup (coordinator: dated unlock and re-lock recorded; `locked: 1, files: 17, absent: 2`), 2026-10-30 16:04-16:27
+
+Every sub-agent call: model sonnet, effort high; each prompt pointed to its gen10 brief file plus "the brief is your only instruction; CLAUDE.md read-first does not apply; open nothing the brief does not name; write every output file the brief names before you reply; never paste tool output". Lock check ok (`lock_check()` + `gen10()`), gen10 sha 8b0c33e2...e1e7. Pilot dir started absent. Full dir untouched (no `ledger.jsonl`, `marks.json`, `canaries.json` in `bv10/`).
+
+#### Tool steps (relayed `bv10.py` output)
+
+- sections `batches: 46, sections: 249, chars: 290340`; prep `sections: 251, files: 4`; inv-lookup `keys: 356, facts: 890, icond: 141, scope_limited: 7, sections: 29`; refs `bundle: 1347, hf8: 12, held: 19`; pdf-batches `batches: 57, facts: 1121` (pilot ran P01, P02)
+- extraction X04 runs 1 / 2: `rows: 86, accepted: 86`; `rows: 97, accepted: 97`
+- pdfverify P01 / P02: `records: 20, found: 20` x2; pdf-apply (re-applied once after the four agents ended): P01 `gold: 15, excluded_wrong_value: 5`; P02 `gold: 18, excluded_wrong_value: 2`
+- agreement: `matched: 61, union: 122, agreement: 0.5000, lower: 0.4126, upper: 0.5874, rule: double_all` (below 0.80, not a stop; run 5 0.2778, run 6 0.5053)
+- inv-merge: `tuples: 122, facts: 90, table_gap: 16`; used-topics `keys: 0`
+- proposals `proposed: 20` x6. Absence relayed `checked 20`, absent: generic 18, pji57 19, pji78 17, pji106 16, canopen 16, mit 17. gate-add abstain (literal `gate/abstain.<scope>.jsonl`): generic `accepted 18, rejected 2`; pji57 `19 / 1`; pji78 `17 / 3`; pji106 `16 / 4`; canopen `16 / 4`; mit `17 / 3` (unresolved 0 each)
+- inv-hash (pilot): `inventory: 224, sha256: 8c8794c97fd1324c69a9cd900dd3633a29c9aa1ac4ce2b00afe1b4d37d255eb4`; canopen abstain 16, canopen fact 121, generic abstain 18, mit abstain 17, pji106 abstain 16, pji57 abstain 19, pji78 abstain 17
+- mark-batches `batches: 6, items: 224`
+- canary mark A relayed pos/neg: M001 2/2, M002 2/2, M003 2/2, M004 3/3, M005 1/2, M006 1/1; marker A relayed items/used/unused (counts include canaries): M001 44/7/37, M002 44/8/36, M003 44/7/37, M004 46/20/26, M005 43/17/26, M006 26/13/13; all six applied
+- canary mark B: M001 2/2, M002 2/2, M003 2/2, M004 3/2, M005 2/2, M006 1/1; marker B: M001 39/2/37, M002 38/4/34, M003 39/3/36, M004 28/7/21, M005 28/12/16, M006 14/6/8; all six applied
+- canaries (mark): pass 12 (A 6, B 6), void 0 -> `audit-sample voided` not needed, no void attribution (writer 0, marker 0)
+- proposal-volume: canopen `target 4, assignable 9, proposed 20, count 11`; generic `20 / 4 / 20, count 118`; mit `4 / 12 / 20, count 8`; pji106 `4 / 4 / 20, count 24`; pji57 `4 / 8 / 20, count 12`; pji78 `4 / 3 / 20, count 32`; no scope exhausted
+- s1: canopen abstain used 7 / assignable 9; canopen fact used 20 / assignable 101; generic abstain 14 / 4; mit 5 / 12; pji106 12 / 4; pji57 11 / 8; pji78 14 / 3; `pdf_gold: 31, pdf_excluded: 0, pdf_unchecked: 0`
+- assign (pilot): `slots: 10, reserve: 131, plan_sha256: 83c3ea9821c9e38fa2ae19546f66e5e1df64a7fd79568c5f95e89b7156f501b6, assign_sha256: a499e4fb1a7cc0156f02d769017a43cb6836349759c9ce9f609c3006ec5b75c1`; lookup 10; deal `batches: 1, slots: 10` (W001)
+- writer W001 `rows: 10, unaskable: 0`; check `problems: 0, retyped: 0`
+- verifier `verified: 10`, wrote `verify/W001.json` first time (the "write every output file" instruction held); compare `agreed: 10, disputes: 0`; adjudicator not needed
+- canary recheck:W001 `pos: 2, neg: 2`; neardup:W001 `pos: 2, neg: 2`; both registered, void 0
+- recheck relayed `checked: 14, dropped: 2` (counts include the 4 canaries; real rows dropped 0); neardup relayed `checked: 14, flagged: 0, dropped: 2` (same, canaries; real rows dropped 0); neither voided (the run 6 neardup stop did not recur); evidence `checked: 10, rewritten: 0, dropped: 0`
+- `merge F --pilot`: `reconcile: ok, problems: 0` / `pilot: pass, recheck_dropped: 0` / `set: F, dry: 1, rows: 10, retyped: 0`
+- status: `ledger: 100, dropped: 0, unaskable: 0, withheld: 0`
+
+#### Agents
+
+- agent calls: 47 (extraction 2, pdfverify 2, proposal 6, absence 6, mark canary A 6, marker A 6, mark canary B 6, marker B 6, writer 1, verifier 1, comparison canary 2, recheck 1, neardup 1, evidence 1)
+- slots: written 10, passed 10, dropped 0; recheck drops 0 (limit 2)
+- withheld: 0; reruns: 0; stops: none; not a time stop (finished 16:27)
+- deviations: pdf-apply P01 / P02 re-applied once after all agents ended; the writer prompt carried one extra sentence "the notes field must be a single JSON string, not a list" (the run 5 AttributeError note); the first relay of replies for absence mit and marker A M004 was read before those agents had fully ended, and `gate-add` mit was rerun once afterwards (identical `accepted: 17, rejected: 3`)
+- standalone `reconcile` not run (ruling: a dry pilot merge writes no manifest; merge's own reconcile is the pilot's)
