@@ -403,4 +403,4 @@ The goal is to expose mistakes before they become production behavior.
       - 答案一句話加來源頁碼；手冊沒寫就說沒寫並建議轉工程部，不猜；沒說產品先反問，客服補型號後系統記住上一題重答（只做這一種接續）。
       - 手冊前後矛盾（`docs/pdf-issues-firmware-mvp.md` A 類）：兩種寫法都列並註明「手冊前後不一致，請洽工程部」，算答對；工程部回覆後走勘誤表。
       - 11/9 內部試用、之後開放外部。開放外部前另加：無關問題拒答、防引導亂答、轉人工入口；門檻回到 ≥ 95 % 回答、≤ 0.5 % 錯誤。
-      - Codex 執行模型：gpt-6-luna、effort max（操作員「gpt6 luna max」）。
+      - Codex 執行模型：gpt-6-luna、effort max、fast（service tier priority；操作員「gpt6 luna max "fast"」）。
