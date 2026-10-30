@@ -2057,7 +2057,7 @@ Reading:
      - Batches of about 8,000 chars, about 36 in total.
      - The 31 tables outside the allow list and the 5 keyless rows are included.
    - (c) **Prose extraction (agents).**
-     - Fresh-context Haiku agents (operator 2026-10-30 「800–850 次代理呼叫用低階模型出題跟審查 這不用高階模型」: every Benchmark-10 sub-agent, including writers, markers, checks and audits, is Haiku; the run 5 pilot pass was on Sonnet, so a Haiku pilot must pass item 6d before the full run) see only their sections. They write `(doc, section, item, attribute, value, condition, evidence)` tuples; PJI tuples also carry the product.
+     - Fresh-context Sonnet agents (operator 2026-10-30: 「800–850 次代理呼叫用低階模型出題跟審查 這不用高階模型」, then 「算了改成sonnet medium」: every Benchmark-10 sub-agent, including writers, markers, checks and audits, is Sonnet on medium effort; a Haiku pilot was started and stopped unfinished, its partial dir discarded; a Sonnet-medium pilot must pass item 6d before the full run) see only their sections. They write `(doc, section, item, attribute, value, condition, evidence)` tuples; PJI tuples also carry the product.
      - `inv-check` refuses any evidence that is not verbatim in its section.
      - A tuple matching a lookup fact (same item and attribute) is merged into that fact. Other table facts get `in_lookup: false` and `type:table-gap`.
      - **Extraction agreement** (renamed from "recall"; Codex risk, FF18): a seeded 15 % of batches is extracted twice. Matched / union is reported with a nominal interval. Below 0.80, every batch is extracted twice and the union is used, once.
@@ -2215,7 +2215,7 @@ Reading:
 **Phase 3: writing and checks**
 
 9. **Writers.**
-   - Fresh-context Haiku agents (operator 2026-10-30, see prose extraction (c)). Each slot record holds:
+   - Fresh-context Sonnet agents on medium effort (operator 2026-10-30, see prose extraction (c)). Each slot record holds:
      - the inventory tuple;
      - the section text (and, for lookup facts, the PDF verifier's page reference);
      - language, role and type, and the `doc_form` or condition to state;
