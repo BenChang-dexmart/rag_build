@@ -1,0 +1,3850 @@
+{
+ "_comment": "decision 21 MVP retrieval on eval/mvp_dev.jsonl (75 dev questions), CPU, index_mvp/ from corpus_v2. Hit = a top-k chunk of the evidence doc whose page range includes the evidence page and whose text contains the evidence text (whitespace collapsed; table '|' and '<br>' count as whitespace). A question hits when ANY of its evidence items hits ('all@6': every item within top 6). PASS questions only. Product filter on (registry aliases); no rerank (mxbai-rr-large needs the GPU) and no LLM product ID (gemma needs the GPU). Not human-checked.",
+ "corpus_label": "corpus_v2 as of 2026-10-31 03:50 (Codex second pass in progress; not final)",
+ "corpus_markdown_sha256": {
+  "afs-enc": [
+   "d8a6d66183263469409f5e95ee3949afe46a7cc2017acdcb98e05b28733d9c78"
+  ],
+  "bvp": [
+   "6529cadd8f7a3e306d7bf7ce55bfcb6f7f6566415f6b8b99f5455bf5a5c4d07d"
+  ],
+  "dev": [
+   "dab48e35288cc573b8693c6b582397a3ea5feb363af39f2a27b77a2c465c2024"
+  ],
+  "elv": [
+   "6ac2da5d9c3c3ece3e070a7effb3b2fa6355a964e832a1e92a476c0244c5f7a8"
+  ],
+  "ev": [
+   "cab981f1e06c4732bc986628d0eb893773932e54cb7af36599ac836272bf7acb"
+  ]
+ },
+ "index": {
+  "chunks": 366,
+  "corpus_hash": "9a985a146541b58c3ffbd26338e601c11d18a83a8b7bf6273d98605c27a38592",
+  "switches": [
+   "aliases",
+   "doc_product",
+   "terms",
+   "product_filter",
+   "prefix",
+   "hex",
+   "model"
+  ],
+  "rrf_k": 60,
+  "rrf_depth": 50
+ },
+ "evidence_unreachable": [
+  {
+   "id": "mvp-145",
+   "item": 3
+  }
+ ],
+ "overall": {
+  "bm25": {
+   "@6": {
+    "hit": 53,
+    "n": 60,
+    "rate": 0.8833
+   },
+   "@50": {
+    "hit": 59,
+    "n": 60,
+    "rate": 0.9833
+   },
+   "all@6": {
+    "hit": 50,
+    "n": 60,
+    "rate": 0.8333
+   }
+  },
+  "bge-m3": {
+   "@6": {
+    "hit": 56,
+    "n": 60,
+    "rate": 0.9333
+   },
+   "@50": {
+    "hit": 60,
+    "n": 60,
+    "rate": 1.0
+   },
+   "all@6": {
+    "hit": 55,
+    "n": 60,
+    "rate": 0.9167
+   }
+  },
+  "m3-colbert": {
+   "@6": {
+    "hit": 56,
+    "n": 60,
+    "rate": 0.9333
+   },
+   "@50": {
+    "hit": 60,
+    "n": 60,
+    "rate": 1.0
+   },
+   "all@6": {
+    "hit": 55,
+    "n": 60,
+    "rate": 0.9167
+   }
+  },
+  "rrf(bm25+bge-m3)": {
+   "@6": {
+    "hit": 56,
+    "n": 60,
+    "rate": 0.9333
+   },
+   "@50": {
+    "hit": 60,
+    "n": 60,
+    "rate": 1.0
+   },
+   "all@6": {
+    "hit": 54,
+    "n": 60,
+    "rate": 0.9
+   }
+  },
+  "rrf(bm25+bge-m3+m3-colbert)": {
+   "@6": {
+    "hit": 57,
+    "n": 60,
+    "rate": 0.95
+   },
+   "@50": {
+    "hit": 60,
+    "n": 60,
+    "rate": 1.0
+   },
+   "all@6": {
+    "hit": 55,
+    "n": 60,
+    "rate": 0.9167
+   }
+  }
+ },
+ "by_category": {
+  "meaning": {
+   "bm25": {
+    "@6": {
+     "hit": 11,
+     "n": 15,
+     "rate": 0.7333
+    },
+    "@50": {
+     "hit": 15,
+     "n": 15,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 9,
+     "n": 15,
+     "rate": 0.6
+    }
+   },
+   "bge-m3": {
+    "@6": {
+     "hit": 13,
+     "n": 15,
+     "rate": 0.8667
+    },
+    "@50": {
+     "hit": 15,
+     "n": 15,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 12,
+     "n": 15,
+     "rate": 0.8
+    }
+   },
+   "m3-colbert": {
+    "@6": {
+     "hit": 13,
+     "n": 15,
+     "rate": 0.8667
+    },
+    "@50": {
+     "hit": 15,
+     "n": 15,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 12,
+     "n": 15,
+     "rate": 0.8
+    }
+   },
+   "rrf(bm25+bge-m3)": {
+    "@6": {
+     "hit": 13,
+     "n": 15,
+     "rate": 0.8667
+    },
+    "@50": {
+     "hit": 15,
+     "n": 15,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 12,
+     "n": 15,
+     "rate": 0.8
+    }
+   },
+   "rrf(bm25+bge-m3+m3-colbert)": {
+    "@6": {
+     "hit": 14,
+     "n": 15,
+     "rate": 0.9333
+    },
+    "@50": {
+     "hit": 15,
+     "n": 15,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 13,
+     "n": 15,
+     "rate": 0.8667
+    }
+   }
+  },
+  "setup": {
+   "bm25": {
+    "@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    }
+   },
+   "bge-m3": {
+    "@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    }
+   },
+   "m3-colbert": {
+    "@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    }
+   },
+   "rrf(bm25+bge-m3)": {
+    "@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    }
+   },
+   "rrf(bm25+bge-m3+m3-colbert)": {
+    "@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 9,
+     "n": 9,
+     "rate": 1.0
+    }
+   }
+  },
+  "value": {
+   "bm25": {
+    "@6": {
+     "hit": 33,
+     "n": 36,
+     "rate": 0.9167
+    },
+    "@50": {
+     "hit": 35,
+     "n": 36,
+     "rate": 0.9722
+    },
+    "all@6": {
+     "hit": 32,
+     "n": 36,
+     "rate": 0.8889
+    }
+   },
+   "bge-m3": {
+    "@6": {
+     "hit": 34,
+     "n": 36,
+     "rate": 0.9444
+    },
+    "@50": {
+     "hit": 36,
+     "n": 36,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 34,
+     "n": 36,
+     "rate": 0.9444
+    }
+   },
+   "m3-colbert": {
+    "@6": {
+     "hit": 34,
+     "n": 36,
+     "rate": 0.9444
+    },
+    "@50": {
+     "hit": 36,
+     "n": 36,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 34,
+     "n": 36,
+     "rate": 0.9444
+    }
+   },
+   "rrf(bm25+bge-m3)": {
+    "@6": {
+     "hit": 34,
+     "n": 36,
+     "rate": 0.9444
+    },
+    "@50": {
+     "hit": 36,
+     "n": 36,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 33,
+     "n": 36,
+     "rate": 0.9167
+    }
+   },
+   "rrf(bm25+bge-m3+m3-colbert)": {
+    "@6": {
+     "hit": 34,
+     "n": 36,
+     "rate": 0.9444
+    },
+    "@50": {
+     "hit": 36,
+     "n": 36,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 33,
+     "n": 36,
+     "rate": 0.9167
+    }
+   }
+  }
+ },
+ "by_document": {
+  "afs-enc": {
+   "bm25": {
+    "@6": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 7,
+     "n": 8,
+     "rate": 0.875
+    }
+   },
+   "bge-m3": {
+    "@6": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    }
+   },
+   "m3-colbert": {
+    "@6": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    }
+   },
+   "rrf(bm25+bge-m3)": {
+    "@6": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 7,
+     "n": 8,
+     "rate": 0.875
+    }
+   },
+   "rrf(bm25+bge-m3+m3-colbert)": {
+    "@6": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 8,
+     "n": 8,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 7,
+     "n": 8,
+     "rate": 0.875
+    }
+   }
+  },
+  "bvp": {
+   "bm25": {
+    "@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    }
+   },
+   "bge-m3": {
+    "@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    }
+   },
+   "m3-colbert": {
+    "@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    }
+   },
+   "rrf(bm25+bge-m3)": {
+    "@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    }
+   },
+   "rrf(bm25+bge-m3+m3-colbert)": {
+    "@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 7,
+     "n": 7,
+     "rate": 1.0
+    }
+   }
+  },
+  "dev": {
+   "bm25": {
+    "@6": {
+     "hit": 9,
+     "n": 10,
+     "rate": 0.9
+    },
+    "@50": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 8,
+     "n": 10,
+     "rate": 0.8
+    }
+   },
+   "bge-m3": {
+    "@6": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    }
+   },
+   "m3-colbert": {
+    "@6": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    }
+   },
+   "rrf(bm25+bge-m3)": {
+    "@6": {
+     "hit": 9,
+     "n": 10,
+     "rate": 0.9
+    },
+    "@50": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 9,
+     "n": 10,
+     "rate": 0.9
+    }
+   },
+   "rrf(bm25+bge-m3+m3-colbert)": {
+    "@6": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "@50": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 10,
+     "n": 10,
+     "rate": 1.0
+    }
+   }
+  },
+  "elv": {
+   "bm25": {
+    "@6": {
+     "hit": 12,
+     "n": 16,
+     "rate": 0.75
+    },
+    "@50": {
+     "hit": 16,
+     "n": 16,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 12,
+     "n": 16,
+     "rate": 0.75
+    }
+   },
+   "bge-m3": {
+    "@6": {
+     "hit": 13,
+     "n": 16,
+     "rate": 0.8125
+    },
+    "@50": {
+     "hit": 16,
+     "n": 16,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 13,
+     "n": 16,
+     "rate": 0.8125
+    }
+   },
+   "m3-colbert": {
+    "@6": {
+     "hit": 13,
+     "n": 16,
+     "rate": 0.8125
+    },
+    "@50": {
+     "hit": 16,
+     "n": 16,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 13,
+     "n": 16,
+     "rate": 0.8125
+    }
+   },
+   "rrf(bm25+bge-m3)": {
+    "@6": {
+     "hit": 14,
+     "n": 16,
+     "rate": 0.875
+    },
+    "@50": {
+     "hit": 16,
+     "n": 16,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 14,
+     "n": 16,
+     "rate": 0.875
+    }
+   },
+   "rrf(bm25+bge-m3+m3-colbert)": {
+    "@6": {
+     "hit": 14,
+     "n": 16,
+     "rate": 0.875
+    },
+    "@50": {
+     "hit": 16,
+     "n": 16,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 14,
+     "n": 16,
+     "rate": 0.875
+    }
+   }
+  },
+  "ev": {
+   "bm25": {
+    "@6": {
+     "hit": 17,
+     "n": 19,
+     "rate": 0.8947
+    },
+    "@50": {
+     "hit": 18,
+     "n": 19,
+     "rate": 0.9474
+    },
+    "all@6": {
+     "hit": 16,
+     "n": 19,
+     "rate": 0.8421
+    }
+   },
+   "bge-m3": {
+    "@6": {
+     "hit": 18,
+     "n": 19,
+     "rate": 0.9474
+    },
+    "@50": {
+     "hit": 19,
+     "n": 19,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 17,
+     "n": 19,
+     "rate": 0.8947
+    }
+   },
+   "m3-colbert": {
+    "@6": {
+     "hit": 18,
+     "n": 19,
+     "rate": 0.9474
+    },
+    "@50": {
+     "hit": 19,
+     "n": 19,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 17,
+     "n": 19,
+     "rate": 0.8947
+    }
+   },
+   "rrf(bm25+bge-m3)": {
+    "@6": {
+     "hit": 18,
+     "n": 19,
+     "rate": 0.9474
+    },
+    "@50": {
+     "hit": 19,
+     "n": 19,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 17,
+     "n": 19,
+     "rate": 0.8947
+    }
+   },
+   "rrf(bm25+bge-m3+m3-colbert)": {
+    "@6": {
+     "hit": 18,
+     "n": 19,
+     "rate": 0.9474
+    },
+    "@50": {
+     "hit": 19,
+     "n": 19,
+     "rate": 1.0
+    },
+    "all@6": {
+     "hit": 17,
+     "n": 19,
+     "rate": 0.8947
+    }
+   }
+  }
+ },
+ "routing": {
+  "n": 75,
+  "correct": 75,
+  "by_gate": {
+   "ABSTAIN": {
+    "n": 7,
+    "correct": 7
+   },
+   "CLARIFY": {
+    "n": 8,
+    "correct": 8
+   },
+   "PASS": {
+    "n": 60,
+    "correct": 60
+   }
+  },
+  "misroutes": []
+ },
+ "rows": [
+  {
+   "id": "mvp-003",
+   "category": "meaning",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-004",
+   "category": "value",
+   "doc": "bvp",
+   "route": [
+    "bvp"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-007",
+   "category": "setup",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true,
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2,
+      2,
+      2
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1,
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-008",
+   "category": "value",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 3,
+     "per_evidence": [
+      3,
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 5,
+     "per_evidence": [
+      5,
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 3,
+     "per_evidence": [
+      3,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 4,
+     "per_evidence": [
+      4,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 4,
+     "per_evidence": [
+      4,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-009",
+   "category": "meaning",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 7,
+     "all": 13,
+     "per_evidence": [
+      13,
+      7
+     ]
+    },
+    "bge-m3": {
+     "any": 26,
+     "all": 48,
+     "per_evidence": [
+      26,
+      48
+     ]
+    },
+    "m3-colbert": {
+     "any": 7,
+     "all": 34,
+     "per_evidence": [
+      7,
+      34
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 16,
+     "all": 21,
+     "per_evidence": [
+      16,
+      21
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 11,
+     "all": 24,
+     "per_evidence": [
+      11,
+      24
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-011",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 2,
+     "all": 3,
+     "per_evidence": [
+      3,
+      2
+     ]
+    },
+    "bge-m3": {
+     "any": 2,
+     "all": 3,
+     "per_evidence": [
+      2,
+      3
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 2,
+     "per_evidence": [
+      2,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 2,
+     "all": 3,
+     "per_evidence": [
+      2,
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 2,
+     "all": 3,
+     "per_evidence": [
+      3,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-016",
+   "category": "meaning",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 23,
+     "all": 23,
+     "per_evidence": [
+      23
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 8,
+     "all": 8,
+     "per_evidence": [
+      8
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-020",
+   "category": "meaning",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 19,
+     "per_evidence": [
+      1,
+      19
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 3,
+     "per_evidence": [
+      3,
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 3,
+     "per_evidence": [
+      1,
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 6,
+     "per_evidence": [
+      1,
+      6
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 5,
+     "per_evidence": [
+      1,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-021",
+   "category": "value",
+   "doc": "afs-enc",
+   "route": [
+    "afs"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 4,
+     "all": 25,
+     "per_evidence": [
+      4,
+      25
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 3,
+     "per_evidence": [
+      3,
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 2,
+     "per_evidence": [
+      2,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 2,
+     "all": 8,
+     "per_evidence": [
+      2,
+      8
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 7,
+     "per_evidence": [
+      1,
+      7
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-022",
+   "category": "setup",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 6,
+     "all": 6,
+     "per_evidence": [
+      6
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-024",
+   "category": "meaning",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    },
+    "bge-m3": {
+     "any": 8,
+     "all": 8,
+     "per_evidence": [
+      8
+     ]
+    },
+    "m3-colbert": {
+     "any": 10,
+     "all": 10,
+     "per_evidence": [
+      10
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 5,
+     "all": 5,
+     "per_evidence": [
+      5
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-028",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3,
+      3
+     ]
+    },
+    "m3-colbert": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3,
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-029",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-030",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": null,
+     "all": null,
+     "per_evidence": [
+      null,
+      null
+     ]
+    },
+    "bge-m3": {
+     "any": 5,
+     "all": 5,
+     "per_evidence": [
+      5,
+      5
+     ]
+    },
+    "m3-colbert": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2,
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 21,
+     "all": 21,
+     "per_evidence": [
+      21,
+      21
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 11,
+     "all": 11,
+     "per_evidence": [
+      11,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-031",
+   "category": "meaning",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 20,
+     "all": 20,
+     "per_evidence": [
+      20
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-033",
+   "category": "value",
+   "doc": "afs-enc",
+   "route": [
+    "afs"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 6,
+     "all": 6,
+     "per_evidence": [
+      6
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-035",
+   "category": "value",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-037",
+   "category": "setup",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3,
+      3,
+      3,
+      3
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-039",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-044",
+   "category": "value",
+   "doc": "afs-enc",
+   "route": [
+    "afs"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    },
+    "bge-m3": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "m3-colbert": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-045",
+   "category": "value",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-049",
+   "category": "meaning",
+   "doc": "bvp",
+   "route": [
+    "bvp"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-051",
+   "category": "setup",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3,
+      3
+     ]
+    },
+    "bge-m3": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4,
+      4
+     ]
+    },
+    "m3-colbert": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3,
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3,
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-057",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-059",
+   "category": "value",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-062",
+   "category": "value",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "bge-m3": {
+     "any": 19,
+     "all": 19,
+     "per_evidence": [
+      19
+     ]
+    },
+    "m3-colbert": {
+     "any": 11,
+     "all": 11,
+     "per_evidence": [
+      11
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 8,
+     "all": 8,
+     "per_evidence": [
+      8
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 9,
+     "all": 9,
+     "per_evidence": [
+      9
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-066",
+   "category": "meaning",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-067",
+   "category": "value",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-071",
+   "category": "value",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-074",
+   "category": "setup",
+   "doc": "afs-enc",
+   "route": [
+    "afs"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "m3-colbert": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-076",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-077",
+   "category": "value",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-078",
+   "category": "value",
+   "doc": "afs-enc",
+   "route": [
+    "afs"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-081",
+   "category": "value",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 7,
+     "all": 7,
+     "per_evidence": [
+      7
+     ]
+    },
+    "bge-m3": {
+     "any": 10,
+     "all": 10,
+     "per_evidence": [
+      10
+     ]
+    },
+    "m3-colbert": {
+     "any": 8,
+     "all": 8,
+     "per_evidence": [
+      8
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-084",
+   "category": "value",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "bge-m3": {
+     "any": 5,
+     "all": 5,
+     "per_evidence": [
+      5
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-086",
+   "category": "setup",
+   "doc": "bvp",
+   "route": [
+    "bvp"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-087",
+   "category": "meaning",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "bge-m3": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "m3-colbert": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-092",
+   "category": "value",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-093",
+   "category": "setup",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-095",
+   "category": "meaning",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 10,
+     "all": 10,
+     "per_evidence": [
+      10
+     ]
+    },
+    "bge-m3": {
+     "any": 6,
+     "all": 6,
+     "per_evidence": [
+      6
+     ]
+    },
+    "m3-colbert": {
+     "any": 5,
+     "all": 5,
+     "per_evidence": [
+      5
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-096",
+   "category": "meaning",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 2,
+     "per_evidence": [
+      1,
+      2
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 2,
+     "per_evidence": [
+      2,
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 2,
+     "per_evidence": [
+      2,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 2,
+     "per_evidence": [
+      1,
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 2,
+     "per_evidence": [
+      2,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-102",
+   "category": "value",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-103",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "bge-m3": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-105",
+   "category": "meaning",
+   "doc": "afs-enc",
+   "route": [
+    "afs"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    },
+    "bge-m3": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "m3-colbert": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-107",
+   "category": "meaning",
+   "doc": "bvp",
+   "route": [
+    "bvp"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-112",
+   "category": "value",
+   "doc": "bvp",
+   "route": [
+    "bvp"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-113",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 7,
+     "all": 7,
+     "per_evidence": [
+      7
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-117",
+   "category": "meaning",
+   "doc": "afs-enc",
+   "route": [
+    "afs"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "bge-m3": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    },
+    "m3-colbert": {
+     "any": 5,
+     "all": 5,
+     "per_evidence": [
+      5
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-118",
+   "category": "value",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-120",
+   "category": "value",
+   "doc": "bvp",
+   "route": [
+    "bvp"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-122",
+   "category": "value",
+   "doc": "elv",
+   "route": [
+    "elv"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-126",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    },
+    "m3-colbert": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-128",
+   "category": "value",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "bge-m3": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-131",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-133",
+   "category": "setup",
+   "doc": "dev",
+   "route": [
+    "dev"
+   ],
+   "evidence_reachable": [
+    true,
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2,
+      2
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-135",
+   "category": "setup",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-140",
+   "category": "value",
+   "doc": "bvp",
+   "route": [
+    "bvp"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 6,
+     "all": 6,
+     "per_evidence": [
+      6
+     ]
+    },
+    "bge-m3": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "m3-colbert": {
+     "any": 4,
+     "all": 4,
+     "per_evidence": [
+      4
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 3,
+     "all": 3,
+     "per_evidence": [
+      3
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-145",
+   "category": "meaning",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true,
+    true,
+    true,
+    false
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 4,
+     "all": null,
+     "per_evidence": [
+      6,
+      6,
+      4,
+      null
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": null,
+     "per_evidence": [
+      18,
+      18,
+      1,
+      null
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": null,
+     "per_evidence": [
+      3,
+      3,
+      1,
+      null
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 2,
+     "all": null,
+     "per_evidence": [
+      7,
+      7,
+      2,
+      null
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": null,
+     "per_evidence": [
+      5,
+      5,
+      1,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-149",
+   "category": "value",
+   "doc": "ev",
+   "route": [
+    "ev"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "m3-colbert": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "mvp-150",
+   "category": "value",
+   "doc": "afs-enc",
+   "route": [
+    "afs"
+   ],
+   "evidence_reachable": [
+    true
+   ],
+   "ranks": {
+    "bm25": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "bge-m3": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "m3-colbert": {
+     "any": 2,
+     "all": 2,
+     "per_evidence": [
+      2
+     ]
+    },
+    "rrf(bm25+bge-m3)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    },
+    "rrf(bm25+bge-m3+m3-colbert)": {
+     "any": 1,
+     "all": 1,
+     "per_evidence": [
+      1
+     ]
+    }
+   }
+  }
+ ]
+}

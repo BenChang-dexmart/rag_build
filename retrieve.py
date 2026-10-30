@@ -22,6 +22,7 @@ import hashlib
 import itertools
 import json
 import math
+import os
 import random
 import re
 import sys
@@ -38,9 +39,15 @@ TOP_K = max(benchmark.KS)
 RESULTS = ROOT / "eval" / "results" / "B0.json"
 RESULTS_B1 = ROOT / "eval" / "results" / "B1.json"
 HOLDOUT = ROOT / "eval" / "holdout_v1.jsonl"  # sealed (MILESTONES BV1 rule 7): only aggregates are written
-REGISTRY = ROOT / "product_registry.json"
+MVP = os.environ.get("DEXRAG_MVP") == "1"  # decision 21: firmware MVP (corpus_v2 -> index_mvp/, mvp_index.py); unset = PJI index/
+INDEX = ROOT / ("index_mvp" if MVP else "index")  # retrieve / embed / cli follow it; lookup, gpu, gen1, llm1 stay on index/
+MVP_DEV = ROOT / "eval" / "mvp_dev.jsonl"
+if MVP:
+    benchmark.CHUNKS = INDEX / "chunks.jsonl"  # eval/benchmark.py is frozen (test_bv9); its loaders read this attribute
+_CORPUS = ROOT / "corpus_v2" if MVP else ROOT  # the MVP registry and manifest
+REGISTRY = _CORPUS / "product_registry.json"
 TERMS = ROOT / "terminology.json"
-MANIFEST = ROOT / "corpus.json"
+MANIFEST = _CORPUS / "corpus.json"
 SWITCHES = ("aliases", "terms", "doc_product")
 PRE_S6 = ("aliases", "doc_product")  # kept after the B1 ablation (operator 2026-10-20); terms off
 CONFIGS = {"B0": (), "B1-aliases": ("aliases",), "B1-terms": ("terms",), "B1-doc_product": ("doc_product",),
@@ -59,8 +66,8 @@ F2_SWITCHES = CONFIGS["B2-adopted"] + ("short_ref",)  # Filter-2.1: the GPU-1 pa
 PATHS = {f"GPU1-{t}": json.loads(benchmark.GPU1_FREEZE.read_text("utf-8"))["tiers"][t]["verdict"]
          for t in ("TMAX", "T48")}  # Filter-2.1: the frozen GPU-1 verdicts, outside CONFIGS (run_ablation, B1.json unchanged)
 SHORT_REFS = ROOT / "short_refs.json"  # Filter-2.2 (a): hand-maintained reference words
-DEFAULT_RERANK = ("gte-rr", "rr", 10)  # Rerank.5 verdict 2026-10-25 (Rerank.json); was None. Rerank.5: (model, mode, N), e.g. ("gte-rr", "rr", 20), when the rule adopts; None = no rerank
-DEFAULT_DENSE = "granite"  # S9.6: bm25+granite fused, adopted by the rule (operator 2026-10-24: rule verdict switches)
+DEFAULT_RERANK = None if MVP else ("gte-rr", "rr", 10)  # MVP: mxbai needs the GPU, no CPU reranker; Rerank.5 verdict 2026-10-25 (Rerank.json); was None. Rerank.5: (model, mode, N), e.g. ("gte-rr", "rr", 20), when the rule adopts; None = no rerank
+DEFAULT_DENSE = "bge-m3" if MVP else "granite"  # MVP: the T48 dense lane (index_mvp has no granite); S9.6: bm25+granite fused, adopted by the rule (operator 2026-10-24: rule verdict switches)
 
 
 def _phrase(p: str) -> str:
@@ -665,7 +672,7 @@ def run_s7() -> dict:
 
 # ------------------------------------------------------------- S8 dense lanes
 S8_RESULTS = ROOT / "eval" / "results" / "S8.json"
-EMBEDDINGS = ROOT / "index" / "embeddings"
+EMBEDDINGS = INDEX / "embeddings"
 # S8.5: provider groups; parameter counts break ties toward the smaller model (model cards)
 DENSE = {"e5-small": ("local", 118e6), "bge-m3": ("local", 568e6), "qwen3": ("local", 596e6), "harrier": ("local", 596e6),
          "granite": ("local", 312e6), "gemini": ("api", None)}
@@ -2348,7 +2355,7 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
             trace["exact"] = lane.lanes[2].last
     result = {"query": query, "hits": out, "trace": trace}
     gf = gate_fit_load()
-    if gf or GATE_ADOPTED:  # Gate.5; without a usable fit gate_live gives UNAVAILABLE / NO_FIT
+    if (gf or GATE_ADOPTED) and not MVP:  # MVP: no Gate fitted on index_mvp (and bare_model needs numbered ids); Gate.5; without a usable fit gate_live gives UNAVAILABLE / NO_FIT
         f = gate_features(query, found[:GATE_N], route, getattr(lane, "last_top", None), getattr(ranker, "last_ce", None))
         trace["gate_features"] = f
         result["gate"] = gate_live(gf, path_signature(switches=switches, audience=audience, dense=dense, b3=b3, rerank=rerank),

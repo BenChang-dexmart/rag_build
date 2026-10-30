@@ -1,4 +1,5 @@
 index/
+index_mvp/
 __pycache__/
 .pytest_cache/
 spike/

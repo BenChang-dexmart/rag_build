@@ -2,6 +2,7 @@
 """Compute embedding vectors for the S8 dense lanes (MILESTONES S8). Runs in .venv:
 
   env -u PYTHONPATH .venv/bin/python embed.py --model bge-m3      # or qwen3, e5-small, gemini
+  DEXRAG_MVP=1 ... embed.py --model bge-m3 / --model m3           # MVP: index_mvp/, eval/mvp_dev.jsonl questions only
 
 Embeds every visible chunk (retrieve.load_chunks, so access control applies) in two representations
 (text; title + section path + text) and every dev / holdout question. Vectors go to
@@ -34,7 +35,7 @@ sys.path.insert(0, str(ROOT))
 import retrieve  # noqa: E402
 from retrieve import benchmark  # noqa: E402
 
-OUT = ROOT / "index" / "embeddings"
+OUT = retrieve.EMBEDDINGS  # DEXRAG_MVP=1: index_mvp/embeddings
 GB = 1024 ** 3
 # S8.1: precision fixed per model; max_seq_length covers the 3000-char hard limit plus the prefix.
 LOCAL = {
@@ -61,6 +62,8 @@ LOCAL = {
                    "prompts": {"query": "Instruct: Given a web search query, retrieve relevant passages that answer the "
                                         "query\nQuery: ", "document": ""}},
 }
+if retrieve.MVP:  # decision 21 (CPU only): fp32 is 3-4x faster here (S9.1-2); the T48 path searches the prefix representation only
+    LOCAL["bge-m3"] = LOCAL["bge-m3"] | {"dtype": "float32", "reps": ("prefix",)}
 # Dense-2.1: Qwen3-Embedding-4B quantized, run by llama.cpp (last-token pooling, L2-normalized)
 LLAMA = {"qwen3-4b": {"id": "Qwen/Qwen3-Embedding-4B-GGUF", "file": "Qwen3-Embedding-4B-Q4_K_M.gguf", "n_ctx": 4096,
                       "need_gb": 3.5, "query": "Instruct: Given a web search query, retrieve relevant passages that "
@@ -89,11 +92,15 @@ def inputs(with_children: bool = False, reps: tuple = ("text", "prefix")) -> dic
 
 
 def queries_v1() -> list[str]:
+    if retrieve.MVP:  # decision 21: the MVP dev questions only; no PJI set and never a holdout file
+        return [q["question"] for q in benchmark.load_jsonl(retrieve.MVP_DEV)]
     return [q["question"] for q in benchmark.load_jsonl(benchmark.BENCH) + benchmark.load_jsonl(retrieve.HOLDOUT)]
 
 
 def queries_v2() -> list[str]:
     """BV2 item 11: the v2 questions (v1 questions are part of v2 dev, so most are cached already)."""
+    if retrieve.MVP:
+        return []
     return [q["question"] for f in (benchmark.BENCH_V2, benchmark.HOLDOUT_V2) if f.exists() for q in benchmark.load_jsonl(f)]
 
 
@@ -132,6 +139,8 @@ def queries_v6(model: str) -> list[str]:
 
 
 def queries() -> list[str]:
+    if retrieve.MVP:
+        return queries_v1()
     return queries_v1() + queries_v2() + queries_v3() + queries_v4()
 
 
@@ -1215,6 +1224,8 @@ def main() -> int:
     ap.add_argument("--v6", action="store_true", help="LLM-1 holdout_v6: embed only the holdout_v6 questions into index/gpu-sealed-v6/emb/ (T48 lanes, both LLM1_freeze.json parts committed)")
     ap.add_argument("--sets", default="dev", help=f"with --rerank-score: comma-separated, from {', '.join(SETS)}")
     a = ap.parse_args()
+    if retrieve.MVP and (a.v5 or a.v6 or a.rerank_measure or a.rerank_score or a.rerank_convert or a.live or a.speed):
+        ap.error("DEXRAG_MVP=1 embeds index_mvp with the MVP dev questions only (no holdout, rerank or PJI store flags)")
     if a.rerank_measure or a.rerank_score or a.rerank_convert:
         os.environ["HF_HUB_OFFLINE"] = "1"  # before any hub import (review 2026-10-25)
     if a.rerank_convert:
