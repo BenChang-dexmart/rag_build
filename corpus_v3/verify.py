@@ -51,7 +51,9 @@ FIG_OPEN = re.compile(r"^<!-- fig doc_id=(\S+) page=(\d+) id=(p\d+-f\d+) kind=(d
 FIG_CLOSE = "<!-- /fig -->"
 # one TOC line: title, a dot (or ellipsis) leader, the printed page number
 TOC_LINE = re.compile(r"^(?P<title>\S.*?)\s*(?:\.{3,}|…{2,}|\. ?\. ?\.(?: ?\.)*)\s*(?P<page>\d+)\s*$")
-TOC_WORDS = {"目次", "目錄", "目录", "contents", "tableofcontents"}
+TOC_WORDS = {"目次", "目錄", "目录", "contents", "tableofcontents", "tableofcontent"}
+# on TOC pages only: a numbered entry ending in its page number with short or no leader (`4.3.1 Title (DATAn)33`)
+TOC_ENTRY = re.compile(r"^\d+(?:\.\d+)*\.?\s+\S.*?\D\s*(?:\.\s?)*\s*\d{1,3}$")
 NUM_HEAD = re.compile(r"^(\d+(?:\.\d+)*)\.?(?:\s|$)")
 UNCERTAIN = re.compile(r"\[待確認[:：][^\]]*\]")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
@@ -368,7 +370,7 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
     if sorted(pages) != list(range(1, n + 1)):
         fails.append(f"C1 page markers {sorted(pages)[:3]}..{sorted(pages)[-3:]} != 1..{n}")
     gfig, gtab = gate(doc, "figures.json")["pages"], gate(doc, "tables.json")["pages"]
-    heads, seen_ids = [], set()  # (level, page, text)
+    heads, seen_ids, hdr_seen = [], set(), set()  # (level, page, text); table header rows already checked
     for p, all_lines in sorted(pages.items()):
         lines, blocks, bad = split_figs(all_lines)
         fails += [f"C2 p{p}: {b}" for b in bad]
@@ -435,11 +437,15 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
         # C3 character coverage: body text of the page (header/footer cropped, TOC lines and figure words dropped)
         if p in toc_pages:
             body = "\n".join(ln for ln in raw_text(pdf, p, crop).split("\n")
-                             if not TOC_LINE.match(ln.strip()) and squash(ln).casefold() not in TOC_WORDS)
+                             if not TOC_LINE.match(ln.strip()) and not TOC_ENTRY.match(ln.strip()) and squash(ln).casefold() not in TOC_WORDS)
             for w in figtext.split():  # figure words out of the raw body, one occurrence each
                 body = body.replace(w, "", 1)
         mdc = UNCERTAIN.sub("", md).replace("<br>", " ")
         mdc = "\n".join(ln for ln in mdc.split("\n") if not SEP.match(ln.strip()))
+        # R6f: a table running over several pages repeats its header; a header row checked on an earlier page is exempt
+        hdrs = {UNCERTAIN.sub("", t[0]).replace("<br>", " ") for t in tables}
+        repeat = hdrs & hdr_seen
+        hdr_seen |= hdrs
         want, have, allowed = counted(body), counted(mdc), counted(full + prev)
         caps = "".join(b["lines"][0][4:] for b in blocks if b["lines"] and b["lines"][0].startswith("[圖] "))
         missing = want - have - counted(caps)  # a caption printed as body text counts here
@@ -453,7 +459,7 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
         # C4 numbers, both directions, whitespace-insensitive; a table row may use the neighbouring pages (continued
         # tables, same rule as C9)
         flat_pdf, flat_t = squash(full + "\n" + prev), squash(full + "\n" + prev + "\n" + nxt)
-        for x in sorted({(x, ln.startswith("|")) for ln in mdc.split("\n") for x in NUMBER.findall(ln)}):
+        for x in sorted({(x, ln.startswith("|")) for ln in mdc.split("\n") if ln not in repeat for x in NUMBER.findall(ln)}):
             if x[0] not in (flat_t if x[1] else flat_pdf):
                 fails.append(f"C4 p{p}: number {x[0]!r} in cleaned text is not on the PDF page outside figures")
         flat_md = squash(mdc)
@@ -464,6 +470,8 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
         # table cells may also come from the neighbouring pages. Words compare case-insensitively, hyphenation joined.
         pool_p, pool_t = pools(full + "\n" + prev), pools(full + "\n" + prev + "\n" + nxt)
         for ln in mdc.split("\n"):
+            if ln in repeat:
+                continue
             pool = pool_t if ln.startswith("|") else pool_p
             for x in TOKEN.findall(ln.replace("\\|", " ")):
                 if not found(x, pool):

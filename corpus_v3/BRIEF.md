@@ -77,7 +77,9 @@ printed section titles as `##`/`###`.
 
 **R6 Tables.**
 - (a) Merged cells: write the merged value into every cell it spans, row-wise and column-wise, also across a page
-  break. A cell empty in the PDF stays empty; `-` stays `-`.
+  break. A cell empty in the PDF stays empty; `-` stays `-`. After writing a table, look at every empty cell in it
+  again on the page image: if the PDF cell is part of a merged region (e.g. one range printed across two register
+  rows), fill it. A merged value left in only one row loses data (pilot 2026-11-01: lc1-com 4604h range).
 - (b) Multi-line cells: deliberate breaks (list items, `0: …`/`1: …` options, separate sentences) join with `<br>`;
   breaks caused by column width join with nothing between CJK characters and one space between Latin words/numbers;
   a hyphenated token split at a line end is rejoined without a space.
@@ -86,8 +88,11 @@ printed section titles as `##`/`###`.
 - (e) Two halves of one table side by side with identical headers: one table, rows ordered by the first column.
   Different tables side by side: separate tables, left before right, top before bottom.
 - (f) A table continued on the next page: repeat the header row after the next page marker (once). A row split by
-  the break: the part printed on each page is its own row on that page; copy the identifying cell (index, register,
-  parameter no.) to the second part; merged cells spanning the break are copied to both pages.
+  the break: the part printed on each page is its own row on that page; copy every identifying cell (index,
+  register, ID, setting/mode, parameter no., field/parameter name: all cells that tell which row this is) to the
+  second part, not only the first column; merged cells spanning the break are copied to both pages. Text that
+  continues a cell of the split row stays in that row's second part, before the next row (pilot 2026-11-01:
+  dev-com-en p12–p14 second parts had only the register).
 - (g) Rebuild every table from the page image, cell by cell. `pdftotext` order is often scrambled in multi-column
   tables. `gates/<doc_id>/tables.json` lists the tables each page must have (C8 counts them).
 - (h) Register / object-dictionary tables (Index, Sub-index, Name, Type, Access, PDO, Default, Range, Unit …): every
@@ -111,7 +116,11 @@ block on its page, at its place in reading order:
     cell = the value exactly as printed (`75.0`, `23.46`, `Ø32.62`). Add every printed note line (material,
     tolerance, units) as plain lines after the table.
   - `wiring`: a pipe table of connections, one row per pin / terminal / wire, columns using the labels printed in the
-    figure (e.g. `| Pin | Signal |`, `| 端子 | 線色 | 訊號 |`), values exactly as printed.
+    figure (e.g. `| Pin | Signal |`, `| 端子 | 線色 | 訊號 |`), values exactly as printed. Circuit / connection
+    diagrams: one row per pin or terminal, with a column for the parts and ratings drawn on that pin's line (resistor,
+    fuse, voltage, current, `*120R …` notes), so every value stays tied to its pin. Every printed label goes in,
+    including block names (`EtherCAT HOST`, `CANBUS Host`) and labels printed more than once: each occurrence gets
+    its own row (pilot 2026-11-01: m1-ss p4-f1 dropped the second `120R` terminator and listed ratings unattached).
   - `waveform` and `other`: every printed label and value in the figure as plain lines, in reading order (axis names,
     signal names, times, levels, frame field names and bit widths). A figure with no printed text (photo, logo):
     the `[圖]` line alone.
