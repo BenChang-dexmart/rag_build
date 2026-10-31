@@ -412,3 +412,4 @@ The goal is to expose mistakes before they become production behavior.
     5. 確認表：`docs/pdf-issues-firmware-mvp.md`（A01–A42、B01–B63）作廢；全部清完後重出一份，一次交工程部。
     6. 題庫：Codex 出約 300 題，中英各半，一半封存；Opus 抽查答案與頁碼。舊 150 題作廢。
     7. GPU：筆電能做的持續做；要用 GPU 主機時告訴操作員，由操作員跑腳本並傳回資料。筆電只跑清理（操作員「筆電就單純跑清資料」）；建索引（embedding）、重排、產品辨識都在 GPU 主機跑 T48（「跑我們之前中間CP值最好的 品質不怎麼掉但是規格不用那麼高」）。
+    8. 機密手冊（操作員 2026-11-01「機密的9份也交給Codex清理」）：首頁有機密聲明的 9 份（canopen-zh、canopen-en、cia402、oms1-ss、oms2-ss、omx-mit、rms1-ss-en、rms1-cal、bvp-com-en）也交給 Codex 清理，放寬決定 1–2 與 21 第 8 項「公司內部資料仍不給」，僅限清理工作。前提仍是決定 1：Codex 登入帳號的「改善模型」（model improvement）設定已關閉。
