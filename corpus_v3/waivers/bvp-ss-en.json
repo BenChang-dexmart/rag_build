@@ -1,0 +1,5 @@
+[
+ {"check": "C11", "page": 4, "match": "in fig block p4-f1 is not printed in that figure", "reason": "Labels Drive, EM Brake and Motor1 are bold outlined text without a text layer; checked on the crop, all three are printed."},
+ {"check": "C11", "page": 5, "match": "'140.50' in fig block p5-f1", "reason": "Rotated dimension text: the text layer holds 140 / . / 50 / max as separate vertical fragments that the joiner cannot merge. Value 140.50 max. is printed."},
+ {"check": "C11", "page": 5, "match": "in fig block p5-f1 is not printed in that figure", "reason": "Callout 4-phi5 (mounting holes) is drawn as outlines without a text layer; same drawing as bvp-ss-zh p5-f1, read there on the crop."}
+]

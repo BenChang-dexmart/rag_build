@@ -1,0 +1,7 @@
+[
+ {"check": "C3", "page": 4, "match": "chars missing: 1345678", "reason": "Connector pin numbers 8-1 are printed inside the p4-f4 drawing but the gate exclude box does not cover them; they are carried in fig block p4-f4."},
+ {"check": "C4", "page": 4, "match": "PDF number '7' missing", "reason": "Pin number 7 of the p4-f4 connector drawing; carried in fig block p4-f4 (exclude box misses the pin digits)."},
+ {"check": "C4", "page": 4, "match": "PDF number '8' missing", "reason": "Pin number 8 of the p4-f4 connector drawing; carried in fig block p4-f4 (exclude box misses the pin digits)."},
+ {"check": "C3", "page": 5, "match": "chars missing: 122", "reason": "Pin numbers 1 2 3 and 2 1 of connector drawings p5-f1/p5-f2; carried in those fig blocks (exclude box misses the pin digits)."},
+ {"check": "C11", "page": 5, "match": "p5-f3: numbers differ from the second read: block only [], read2 only ['0']", "reason": "DIP switch label is the word ON (letter O), checked on the crop; the second read misread it as digit 0. Block keeps ON."}
+]

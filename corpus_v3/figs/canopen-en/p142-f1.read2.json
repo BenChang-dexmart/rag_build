@@ -1,0 +1,20 @@
+[
+  "Maximum torque: 6072h",
+  "Positive torque limit: 60E0h",
+  "High velocity limit: 60C9h",
+  "Low velocity limit: 60C8h",
+  "Maximum motor speed: 6080h",
+  "Maximum acceleration: 60C5h",
+  "Torque slope: 60B7h",
+  "Torque offset: 60B2h",
+  "Target torque: 6071h",
+  "Maximum deceleration: 60C6h",
+  "Negative torque limit: 60E1h",
+  "Torque limitation option code: 60CAh",
+  "Torque-demand value: 6074h",
+  "Torque limitation status: 60CCh",
+  "Torque actual value: 6077h",
+  "Acceleration actual value: 60CBh",
+  "Velocity actual value: 606Ch",
+  "Position actual value: 6064h"
+]

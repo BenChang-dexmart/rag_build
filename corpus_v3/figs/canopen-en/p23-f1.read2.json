@@ -1,0 +1,15 @@
+[
+  "Transmission type = 1",
+  "Time < 1ms",
+  "Transmission type = 2",
+  "SYNC state value = 0",
+  "Time < 1ms",
+  "Transmission type = 2",
+  "SYNC state value = 1",
+  "Time < 1ms",
+  "SYNC Counter = 1",
+  "SYNC Counter = 1",
+  "SYNC Counter = 0",
+  "SYNC Counter = 0",
+  "SYNC Counter = 0"
+]

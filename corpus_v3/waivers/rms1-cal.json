@@ -1,0 +1,4 @@
+[
+ {"check": "C11", "page": 4, "match": "p4-f1: numbers differ from the second read: block only ['0.1'], read2 only ['1']", "reason": "Checked on the crop: the field label 運轉Duty(0.1%) prints 0.1, and the progress count 1 (Finish Cnt) is printed once; the second read listed the 1 twice and skipped 0.1."},
+ {"check": "C11", "page": 5, "match": "p5-f1: numbers differ from the second read: block only ['1', '115200', '255', '8'], read2 only []", "reason": "Checked on the crop: the settings bar 'Baud 115200 Data 8 Stop 1 Parity None Protocol MODBUS RTU ID 255' is printed in addition to the header 'MODBUS RTU | ID 255 | 115200 / 8N1'; the second read skipped the settings bar."}
+]

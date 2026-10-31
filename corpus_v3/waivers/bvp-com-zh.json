@@ -1,0 +1,1 @@
+[{"check": "C10", "page": 8, "match": "row 1 col 2 '資料' printed under column 1", "reason": "Header word 資料 also starts the 資料 field rows in the first column of the same frame tables, so the single-occurrence column heuristic places the header on the wrong column. Same pattern as lc1-com p5 (spot-checked correct)."}]

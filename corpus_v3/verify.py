@@ -166,12 +166,12 @@ def cjk_ok(run: str, pool: str) -> bool:
     return ok[n]
 
 
-def c10_table(t: list, words: list) -> list:
+def c10_table(t: list, words: list, repeated: bool = False) -> list:
     """Cell order: place each cell's tokens on the page; every token must sit under its own column.
     Only tokens found exactly once inside the table's area and its row band are used, so ambiguous cells are
     skipped rather than guessed. Data-row tokens that match a word in the header row's band are ignored (a vertical
     label printed as single characters would otherwise match a header cell, ELV p34). Returns problems as strings."""
-    rows = [cells(r) for i, r in enumerate(t) if i != 1]
+    rows = [cells(r) for i, r in enumerate(t) if i != 1][1 if repeated else 0:]  # R6f repeated header: not printed here
     def toks(c):  # short cells only (values, codes, model names); long text cells and flattened headers are skipped
         xs = [x for x in re.split(r"\s+|<br>", c) if x]
         return [] if " / " in c or len(xs) > 3 else [x for x in xs if len(x) >= 2 or x in ALT]
@@ -320,6 +320,11 @@ def check_fig_block(doc: str, p: int, b: dict, figs: dict, here: str, heads: lis
                          f"{sorted((want - got).elements())[:12]}, read2 only {sorted((got - want).elements())[:12]}")
         return
     nums, toks, raw = fig_vocab(fig["words"])
+    r2 = FIGS / doc / f"{b['id']}.read2.json"
+    if r2.exists():  # vector figure whose labels are partly outlines (no text layer): an independent read covers them
+        extra = [str(s) for s in json.loads(r2.read_text(encoding="utf-8"))]
+        n2, t2, raw2 = fig_vocab([[s, 0, i * 20, 1, i * 20 + 10] for i, s in enumerate(extra)])
+        nums, toks, raw = nums | n2, toks | t2, raw + "\n" + raw2
     for x in sorted(set(NUMBER.findall(text))):
         if x not in nums:
             fails.append(f"C11 p{p}: number {x!r} in fig block {b['id']} is not printed in that figure")
@@ -336,7 +341,7 @@ def check_fig_block(doc: str, p: int, b: dict, figs: dict, here: str, heads: lis
 
 def fig_vocab(words: list) -> tuple[set, set, str]:
     """(numbers, folded ASCII tokens, squashed text) printed in a figure. Drawing labels are often split into
-    fragments (`C N1`, `20 . 4`, `Pow er`), so runs of up to 4 neighbouring words on one line (gap < 3 pt) are also
+    fragments (`C N1`, `20 . 4`, `Pow er`), so runs of up to 6 neighbouring words on one line (gap < 3 pt) are also
     joined; numbers and tokens must then match a whole printed one (`72.5` does not match `172.5`)."""
     lines = []
     for w in sorted(words, key=lambda w: (w[2], w[1])):
@@ -347,10 +352,19 @@ def fig_vocab(words: list) -> tuple[set, set, str]:
         ln.sort(key=lambda w: w[1])
         for i in range(len(ln)):
             cands.append(ln[i][0])
-            for j in range(i + 1, min(i + 4, len(ln))):
+            for j in range(i + 1, min(i + 6, len(ln))):
                 if ln[j][1] - ln[j - 1][3] >= 3:
                     break
                 cands.append("".join(w[0] for w in ln[i:j + 1]))
+    # rotated labels (read bottom to top) come as a vertical stack of fragments sharing their right edge: `3`, `.`, `10`
+    for w in words:
+        stack = [w]
+        while len(stack) < 4:
+            nxt = next((v for v in words if v is not stack[-1] and abs(v[3] - w[3]) <= 1.5 and v[2] < stack[-1][2] and -3 < stack[-1][2] - v[4] < 3), None)
+            if nxt is None:
+                break
+            stack.append(nxt)
+            cands.append("".join(v[0] for v in stack))
     cands = [clean(c) for c in cands]
     return ({n for c in cands for n in NUMBER.findall(c)}, {fold(t) for c in cands for t in TOKEN.findall(c)},
             squash(clean("\n".join(w[0] for w in words))))
@@ -440,15 +454,18 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
                              if not TOC_LINE.match(ln.strip()) and not TOC_ENTRY.match(ln.strip()) and squash(ln).casefold() not in TOC_WORDS)
             for w in figtext.split():  # figure words out of the raw body, one occurrence each
                 body = body.replace(w, "", 1)
+        body = re.sub(r"(?m)^([ \t]*)o(?:[ \t]+(?=\S)|[ \t]*$)", r"\1", body)  # second-level bullet `o` (R3d drops bullet glyphs)
         mdc = UNCERTAIN.sub("", md).replace("<br>", " ")
         mdc = "\n".join(ln for ln in mdc.split("\n") if not SEP.match(ln.strip()))
         # R6f: a table running over several pages repeats its header; a header row checked on an earlier page is exempt
         hdrs = {UNCERTAIN.sub("", t[0]).replace("<br>", " ") for t in tables}
         repeat = hdrs & hdr_seen
         hdr_seen |= hdrs
-        want, have, allowed = counted(body), counted(mdc), counted(full + prev)
+        # case-insensitive (headings copied from an upper-case TOC); R6f repeated headers are not printed on this page
+        rep = "\n".join(ln for ln in mdc.split("\n") if ln in repeat)
+        want, have, allowed = counted(body.casefold()), counted(mdc.casefold()), counted((full + prev + rep).casefold())
         caps = "".join(b["lines"][0][4:] for b in blocks if b["lines"] and b["lines"][0].startswith("[圖] "))
-        missing = want - have - counted(caps)  # a caption printed as body text counts here
+        missing = want - have - counted(caps.casefold())  # a caption printed as body text counts here
         new = {c: k for c, k in (have - want).items() if c not in allowed and c not in GLYPHS}
         if missing:
             fails.append(f"C3 p{p}: {sum(missing.values())} chars missing: {''.join(sorted(missing.elements()))[:80]}")
@@ -469,12 +486,14 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
         # C9 token provenance: every Latin/number token and CJK run must be printed on this page (outside figures);
         # table cells may also come from the neighbouring pages. Words compare case-insensitively, hyphenation joined.
         pool_p, pool_t = pools(full + "\n" + prev), pools(full + "\n" + prev + "\n" + nxt)
+        # a table cell wrapped in a narrow column (`1000` / `h`) is split in bbox line order but contiguous in -raw order
+        pool_raw = pools(raw_text(pdf, p))
         for ln in mdc.split("\n"):
             if ln in repeat:
                 continue
             pool = pool_t if ln.startswith("|") else pool_p
             for x in TOKEN.findall(ln.replace("\\|", " ")):
-                if not found(x, pool):
+                if not found(x, pool) and not (ln.startswith("|") and found(x, pool_raw)):
                     fails.append(f"C9 p{p}: token {x!r} is not printed on this page: {ln[:60]!r}")
             for run in CJK.findall(ln):
                 if not cjk_ok(run, pool[0]):
@@ -483,7 +502,7 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
         words = page_words(pdf, p, boxes(p), crop)
         for t in tables:
             if len(t) >= 3 and SEP.match(t[1].strip()):
-                for b in c10_table(t, words):
+                for b in c10_table(t, words, UNCERTAIN.sub("", t[0]).replace("<br>", " ") in repeat):
                     fails.append(f"C10 p{p}: table {t[0][:40]!r}: {b}")
     fails += check_headings(doc, heads, info)
     info["headings"] = len(heads)

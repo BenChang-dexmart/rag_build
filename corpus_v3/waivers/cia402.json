@@ -1,0 +1,80 @@
+[
+ {
+  "check": "C3",
+  "page": 4,
+  "match": "C3 p4:",
+  "reason": "Page 4 is the second TOC page (entries 9 ... 11.3.2 with dot leaders); gates list only the first TOC page. R3 drops TOC lines."
+ },
+ {
+  "check": "C4",
+  "page": 4,
+  "match": "C4 p4:",
+  "reason": "Same TOC page 4: page numbers and section numbers of TOC entries, dropped under R3."
+ },
+ {
+  "check": "C3",
+  "page": 12,
+  "match": "chars missing: ooooooooooooo",
+  "reason": "Letter 'o' used as a hollow bullet glyph; R3 turns bullet items into '- ' items."
+ },
+ {
+  "check": "C3",
+  "page": 53,
+  "match": "chars missing: ooooooooo",
+  "reason": "Letter 'o' used as a hollow bullet glyph; R3 turns bullet items into '- ' items."
+ },
+ {
+  "check": "C5",
+  "page": 10,
+  "match": "2.2.2 基本轉換公式",
+  "reason": "Body prints '2.2.1 基本轉換公式'; the TOC says 2.2.2. Body kept verbatim (R2); listed in CONFIRM.md."
+ },
+ {
+  "check": "C5",
+  "page": 54,
+  "match": "'12 12 Basic Joint Control'",
+  "reason": "Body prints chapter 11 'Basic Joint Control'; TOC numbers it 12. Kept verbatim; CONFIRM.md."
+ },
+ {
+  "check": "C5",
+  "page": 54,
+  "match": "'12.1 12.1 1. Mode Overview'",
+  "reason": "Body prints '11.1Mode Overview'; TOC 12.1. Kept verbatim; CONFIRM.md."
+ },
+ {
+  "check": "C5",
+  "page": 54,
+  "match": "'12.2 12.2 2. Control Architecture'",
+  "reason": "Body prints 11.2; TOC 12.2. Kept verbatim; CONFIRM.md."
+ },
+ {
+  "check": "C5",
+  "page": 54,
+  "match": "'12.3 12.3 3. Modes of Operation'",
+  "reason": "Body prints 11.3; TOC 12.3. Kept verbatim; CONFIRM.md."
+ },
+ {
+  "check": "C5",
+  "page": 54,
+  "match": "'12.4 12.4 4. PDO'",
+  "reason": "Body prints 11.4; TOC 12.4. Kept verbatim; CONFIRM.md."
+ },
+ {
+  "check": "C5",
+  "page": 55,
+  "match": "'12.5 12.5 5. Core Object'",
+  "reason": "Body prints 11.5; TOC 12.5. Kept verbatim; CONFIRM.md."
+ },
+ {
+  "check": "C11",
+  "page": 22,
+  "match": "raster figure p22-f1: numbers differ from the second read: block only [], read2 only ['6069']",
+  "reason": "Claude checked the crop: 'Velocity sensor actual value (6069h)(暫不支援)' is printed once (output side of Drive control function). The second read lists it twice; the block now has it once (spot check 🟡6)."
+ },
+ {
+  "check": "C11",
+  "page": 25,
+  "match": "raster figure p25-f1: numbers differ from the second read: block only ['60']",
+  "reason": "The red raster note above the drawing ('… control effort (see object 60FAh) can not be used') lies outside the gate crop, so the second read (crop only) cannot see it. Added to the block from the page image (spot check 🔴1)."
+ }
+]

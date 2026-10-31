@@ -1,0 +1,4 @@
+[
+ {"check": "C11", "page": 5, "match": "p5-f2: numbers differ from the second read: block only [], read2 only ['1', '2']", "reason": "Connector pin numbers 2 1 are text-layer words outside the gate figure box (verify --show: body); they are carried as a body line under the figure. The second read saw them because the crop overlaps them."},
+ {"check": "C11", "page": 5, "match": "p5-f4: numbers differ from the second read: block only [], read2 only ['1', '2', '3']", "reason": "Connector pin numbers 1 2 3 are text-layer words outside the gate figure box (verify --show: body); they are carried as a body line under the figure. The second read saw them because the crop overlaps them."}
+]

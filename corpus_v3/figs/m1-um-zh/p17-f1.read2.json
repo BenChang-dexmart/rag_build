@@ -1,0 +1,1 @@
+["Command speed [RPM]","ID: 02-01 Max Speed","Throttle Map V = ( Vmax + Vmin ) / 2","ID: 02-02 Min Speed","Vin [V]","ID: 02-11 speed low threshold (Vmin)","ID: 02-26 Throttle Max (Vmax)","Throttle Map command speed = ( Vmax - Vmin ) * Throttle_Map + speed_low_threshold"]

@@ -1,0 +1,21 @@
+[
+  "Index: 1A00h; Subindex 00h; Object Contents 05h",
+  "Index: 1A00h; Subindex 01h; Object Contents 30460810h",
+  "Index: 1A00h; Subindex 02h; Object Contents 30460608h",
+  "Index: 1A00h; Subindex 03h; Object Contents 30461208h",
+  "Index: 1A00h; Subindex 04h; Object Contents 30460E10h",
+  "Index: 1A00h; Subindex 05h; Object Contents 30460F10h",
+  "Index: 3046h; Subindex 08h; value 0960h",
+  "Index: 3046h; Subindex 06h; value 0001h",
+  "Index: 3046h; Subindex 12h; value 0003h",
+  "Index: 3046h; Subindex 0Eh; value 01F4h",
+  "Index: 3046h; Subindex 0Fh; value 03E8h",
+  "Byte 0: 06h",
+  "Byte 1: 09h",
+  "Byte 2: 01h",
+  "Byte 3: 03h",
+  "Byte 4: F4h",
+  "Byte 5: 01h",
+  "Byte 6: E8h",
+  "Byte 7: 03h"
+]

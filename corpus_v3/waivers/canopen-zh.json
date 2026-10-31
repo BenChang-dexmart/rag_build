@@ -1,0 +1,170 @@
+[
+ {
+  "check": "C11",
+  "page": 7,
+  "match": "raster figure p7-f1: numbers differ from the second read",
+  "reason": "The block is a table that repeats the node label (Node 1, 2, 3) on every row; the drawing prints each node heading once above its box. Same content counted differently."
+ },
+ {
+  "check": "C11",
+  "page": 136,
+  "match": "raster figure p136-f1: numbers differ from the second read",
+  "reason": "The crop includes section heading 17.7.4 4. above the block diagram; the block carries it as its caption line, which is not counted, so only the second read counts its numbers."
+ },
+ {
+  "check": "C11",
+  "page": 143,
+  "match": "raster figure p143-f1: numbers differ from the second read",
+  "reason": "The crop includes section heading 17.9.5 5. above the block diagram; the block carries it as its caption line, which is not counted, so only the second read counts its numbers."
+ },
+ {
+  "check": "C11",
+  "page": 146,
+  "match": "raster figure p146-f1: numbers differ from the second read",
+  "reason": "The crop includes section heading 17.10.4 4. above the block diagram; the block carries it as its caption line, which is not counted, so only the second read counts its numbers."
+ },
+ {
+  "check": "C11",
+  "page": 152,
+  "match": "raster figure p152-f1: numbers differ from the second read",
+  "reason": "Faint ghost text of the window title (EK1100_OMS1_Demo - TcXaeShell, <Local>) shows through behind the open-file dialog; the block records it with an uncertainty note, the second read skipped it as background."
+ },
+ {
+  "check": "C11",
+  "page": 160,
+  "match": "raster figure p160-f1: numbers differ from the second read",
+  "reason": "The Address field is clipped at the crop edge and prints 296 (0 followed by a cut glyph; the block keeps the readable 0 of (0x, the second read stopped at the parenthesis."
+ },
+ {
+  "check": "C11",
+  "page": 166,
+  "match": "raster figure p166-f1: numbers differ from the second read",
+  "reason": "In the second screenshot the row <0x1403> 2 1 254 0xFE is half hidden under the red highlight box but its digits are still legible; the block records it, the second read skipped the half-covered row."
+ },
+ {
+  "check": "C3",
+  "page": 2,
+  "match": "C3 p2: 2 chars missing: 內容",
+  "reason": "Page 2 is the table of contents; BRIEF R3(b) drops TOC lines and the TOC title word (內容)."
+ },
+ {
+  "check": "C2",
+  "page": 28,
+  "match": "C2 p28: empty row",
+  "reason": "The PDF prints this empty table row (checked on the image); kept as printed, no value lost."
+ },
+ {
+  "check": "C3",
+  "page": 37,
+  "match": "C3 p37: ",
+  "reason": "The PDF itself mixes glyph forms in this word (e.g. 參 with simplified 数, or simplified 参 with 數), on the image as in the text layer. The cleaned text writes the traditional forms 參數 used everywhere else in the manual so searches match; no value changes. Reason corrected after spot check 2026-11-01."
+ },
+ {
+  "check": "C3",
+  "page": 40,
+  "match": "C3 p40: ",
+  "reason": "The PDF itself mixes glyph forms in this word (e.g. 參 with simplified 数, or simplified 参 with 數), on the image as in the text layer. The cleaned text writes the traditional forms 參數 used everywhere else in the manual so searches match; no value changes. Reason corrected after spot check 2026-11-01."
+ },
+ {
+  "check": "C3",
+  "page": 41,
+  "match": "C3 p41: ",
+  "reason": "The PDF itself mixes glyph forms in this word (e.g. 參 with simplified 数, or simplified 参 with 數), on the image as in the text layer. The cleaned text writes the traditional forms 參數 used everywhere else in the manual so searches match; no value changes. Reason corrected after spot check 2026-11-01."
+ },
+ {
+  "check": "C3",
+  "page": 59,
+  "match": "C3 p59: ",
+  "reason": "The PDF itself mixes glyph forms in this word (e.g. 參 with simplified 数, or simplified 参 with 數), on the image as in the text layer. The cleaned text writes the traditional forms 參數 used everywhere else in the manual so searches match; no value changes. Reason corrected after spot check 2026-11-01."
+ },
+ {
+  "check": "C3",
+  "page": 60,
+  "match": "C3 p60: ",
+  "reason": "The PDF itself mixes glyph forms in this word (e.g. 參 with simplified 数, or simplified 参 with 數), on the image as in the text layer. The cleaned text writes the traditional forms 參數 used everywhere else in the manual so searches match; no value changes. Reason corrected after spot check 2026-11-01."
+ },
+ {
+  "check": "C10",
+  "page": 42,
+  "match": "C10 p42: table '| Index | Description | Sub-Index | Read': row 1 col 3 '02h'",
+  "reason": "Continuation row split across the page break: per R6f the identifying cells (Index, Description, Sub-Index 02h) are copied onto this page, so the checker finds 02h only inside the 備註 text. Values match the image. Reason corrected after spot check 2026-11-01."
+ },
+ {
+  "check": "C10",
+  "page": 61,
+  "match": "C10 p61: table '| Index | Description | Sub-Index | Read': row 1 col 3 '02h'",
+  "reason": "Continuation row split across the page break: per R6f the identifying cells (Index, Description, Sub-Index 02h) are copied onto this page, so the checker finds 02h only inside the 備註 text. Values match the image. Reason corrected after spot check 2026-11-01."
+ },
+ {
+  "check": "C10",
+  "page": 81,
+  "match": "C10 p81: table '| Index | Description | Sub-Index | Read': row 1 col 3 '02h'",
+  "reason": "Continuation row split across the page break: per R6f the identifying cells (Index, Description, Sub-Index 02h) are copied onto this page, so the checker finds 02h only inside the 備註 text. Values match the image. Reason corrected after spot check 2026-11-01."
+ },
+ {
+  "check": "C11",
+  "page": 23,
+  "match": "raster figure p23-f1: numbers differ from the second read: block only ['0']",
+  "reason": "The figure title Transmission type = 0 is printed in the drawing image just above the gate crop box (image-only, no text layer); the block carries it, the second read of the crop cannot see it."
+ },
+ {
+  "check": "C11",
+  "page": 122,
+  "match": "raster figure p122-f1: numbers differ from the second read: block only ['60']",
+  "reason": "The red note 'when the output of the position control is not a velocity demand value, the object control effort (see object 60FAh) can not be used' is printed in the drawing image above the gate crop box (image-only); the block carries it, the second read of the crop cannot see it."
+ },
+ {
+  "check": "C11",
+  "page": 123,
+  "match": "raster figure p123-f1: numbers differ from the second read: block only ['6068']",
+  "reason": "The timer input label Position window time (6068h) is printed in the drawing image above the gate crop box (image-only); the block carries it, the second read of the crop cannot see it."
+ },
+ {
+  "check": "C3",
+  "page": 88,
+  "match": "chars not on this PDF page outside figures: 碼訊誤通錯",
+  "reason": "The merged Description cell of 3048h (通訊 ( RS232, RS485 ) 錯誤碼履歷) spans the p88/p89 break and its text is printed only on p89; per R6a/R6f the merged value is copied to the 3048h 00h row on p88."
+ },
+ {
+  "check": "C3",
+  "page": 128,
+  "match": "52 chars missing:",
+  "reason": "The Method 4 step list is a code box inside the raster figure p128-f1 box; each step is written whole in the fig block (e.g. 1. 若 Home Switch = Off → 往右移動), so its Chinese half is not in the body where the gate expects it."
+ },
+ {
+  "check": "C3",
+  "page": 130,
+  "match": "52 chars missing:",
+  "reason": "The Method 6 step list is a code box inside the raster figure p130-f1 box; each step is written whole in the fig block, so its Chinese half is not in the body where the gate expects it."
+ },
+ {
+  "check": "C3",
+  "page": 133,
+  "match": "chars not on this PDF page outside figures: w",
+  "reason": "The Method 19 drawing at the top of p133 is image-only and has no gate figure; its labels (Home switch) are written as body lines after a 圖：Mode19 line."
+ },
+ {
+  "check": "C9",
+  "page": 133,
+  "match": "is not printed on this page: '圖：Mode19'",
+  "reason": "Image-only Method 19 drawing at the top of p133 (no gate figure, no text layer): label Mode19 written as body lines."
+ },
+ {
+  "check": "C9",
+  "page": 133,
+  "match": "is not printed on this page: 'Mode19: Start Position Case1 19'",
+  "reason": "Image-only Method 19 drawing at the top of p133 prints Mode19: Start Position Case1 with an arrow to circle 19; no text layer."
+ },
+ {
+  "check": "C9",
+  "page": 133,
+  "match": "is not printed on this page: 'Mode19: Start Position Case2 19'",
+  "reason": "Image-only Method 19 drawing at the top of p133 prints Mode19: Start Position Case2 with an arrow to circle 19; no text layer."
+ },
+ {
+  "check": "C9",
+  "page": 133,
+  "match": "is not printed on this page: 'Home switch Off On'",
+  "reason": "Image-only Method 19 drawing at the top of p133 prints the Home switch trace with Off and On; no text layer."
+ }
+]

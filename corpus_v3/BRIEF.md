@@ -57,6 +57,8 @@ and what a glyph is. If image and text layer disagree on a value, write the text
 **R2 Never rewrite.** No summarising, translating, paraphrasing or correcting: keep typos, wrong values, odd units
 (`mm2`, `℃`, `Ω`, `us`, `+/-`), full/half-width punctuation, date formats, spaces as printed, version tags inline.
 English documents stay English; Chinese stay Chinese. Never translate between the two language versions.
+A value that contradicts another value on the page (binary vs hex, sum vs parts) stays as printed plus
+`[待確認：…]`; never fix it (spot check 2026-11-01: dev-com-en p44 binary was silently corrected).
 
 **R3 Drop exactly these:** (a) running header/footer (outside `gates/<doc_id>/layout.json` `crop`; the checker flags
 leftovers), (b) the table of contents pages (TOC lines and the word 目次/目錄/Contents; content after the TOC on the
@@ -79,7 +81,10 @@ printed section titles as `##`/`###`.
 - (a) Merged cells: write the merged value into every cell it spans, row-wise and column-wise, also across a page
   break. A cell empty in the PDF stays empty; `-` stays `-`. After writing a table, look at every empty cell in it
   again on the page image: if the PDF cell is part of a merged region (e.g. one range printed across two register
-  rows), fill it. A merged value left in only one row loses data (pilot 2026-11-01: lc1-com 4604h range).
+  rows), fill it. A merged value left in only one row loses data (pilot 2026-11-01: lc1-com 4604h range). Typical
+  merged cells: a condition / use-condition column shared by several command rows (ISTOP and JG), a description with
+  the option list shared by a run of parameters (09-01 … 09-15, also across a page break). (Spot checks 2026-11-01:
+  lc1-com p24, dev-com-en p28–29 and p41.)
 - (b) Multi-line cells: deliberate breaks (list items, `0: …`/`1: …` options, separate sentences) join with `<br>`;
   breaks caused by column width join with nothing between CJK characters and one space between Latin words/numbers;
   a hyphenated token split at a line end is rejoined without a space.
@@ -130,6 +135,9 @@ block on its page, at its place in reading order:
 - Raster figures (raster=true; no text layer): read the crop PNG carefully, zoom if needed, and write the values you
   see. `verify.py` will report `C11 … read2.json is missing` for raster blocks that carry values: that FAIL is
   expected and is resolved by another job; ignore it. Write values exactly as printed (`75.0` stays `75.0`).
+- Never write a bag or sorted list of numbers or words to satisfy C11. A block must read as the figure: rows tied to
+  pins, terminals, dimensions or signals. If C11 still disagrees with the second read after a careful reread, keep
+  your faithful transcription and record the figure in notes.md gate issues (2026-11-01: dev-um-en p10-f1).
 - Figure text never appears in the body. Body text never goes into a block. `verify.py --show` tells which is which.
 - Formulas that are body text: one paragraph line each, in visual order, with text-layer characters; a stacked
   fraction becomes `numerator/denominator`, adding only `/` and parentheses.

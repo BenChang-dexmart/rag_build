@@ -1,0 +1,14 @@
+[
+ {
+  "check": "C11",
+  "page": 5,
+  "match": "'140.50' in fig block p5-f1",
+  "reason": "Rotated dimension text: the figure text layer holds 140 / . / 50 / max as separate vertical fragments that the joiner cannot merge. Value 140.50 max. is in the text layer."
+ },
+ {
+  "check": "C11",
+  "page": 5,
+  "match": "in fig block p5-f1 is not printed in that figure",
+  "reason": "Callout '4-phi5' (mounting holes) is drawn as outlines without a text layer; Claude read it on the crop (spot check 🔴1). B-/B+/U/V/W are outlined too."
+ }
+]

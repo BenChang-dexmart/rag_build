@@ -1,0 +1,1 @@
+["Command", "duty [0.1%]", "Throttle Map command duty =", "( Duty Max - Duty Min ) * Throttle_Map + Duty Min", "ID: 02-07 Duty Max", "Throttle Map V =", "( Vmax + Vmin ) / 2", "ID: 02-08 Duty Min", "Vin [V]", "ID: 02-11 speed low threshold", "(Vmin)", "ID: 02-26 Throttle Max", "(Vmax)"]

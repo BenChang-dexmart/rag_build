@@ -1,0 +1,5 @@
+[
+ {"check": "C11", "page": 2, "match": "number '1' in fig block p2-f2 is not printed in that figure", "reason": "Label PIN1 is drawn as outlined vector paths (no text layer) inside figure box p2-f2; checked on the crop, PIN1 is printed."},
+ {"check": "C11", "page": 2, "match": "token 'PIN1' in fig block p2-f2 is not printed in that figure", "reason": "Label PIN1 is drawn as outlined vector paths (no text layer) inside figure box p2-f2; checked on the crop, PIN1 is printed."},
+ {"check": "C3", "page": 6, "match": "1 chars missing: ■", "reason": "Decorative bullet square before a heading, not content."}
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "check": "C2",
+  "page": 6,
+  "match": "running header/footer line: '0.14'",
+  "reason": "0.14 is part of the CN6 wire spec '0.14 ~ 0.34mm²' printed in the body; the header/footer pattern '#.##' matches it by accident."
+ },
+ {
+  "check": "C11",
+  "page": 7,
+  "match": "raster figure p7-f1: numbers differ from the second read: block only ['23.46', '32.62', '62.9', '65.9', '72.3', '90.0']",
+  "reason": "The bottom and side views on p7 (65.9, 90.0, 62.9, 72.3, 23.46, 32.62) have no gate figure of their own and lie outside the p7-f1 crop; Claude read them on the page render and they are kept in the block. Numbers inside the crop agree with the second read."
+ },
+ {
+  "check": "C11",
+  "page": 8,
+  "match": "raster figure p8-f1: numbers differ from the second read",
+  "reason": "Same diagram as m1-ss p4-f1 without the EtherCAT part; block rebuilt by Claude from the crop (X0–X2, Y0, A0X, RS485 labels, pins). The second read omitted these labels; every number it lists is in the block."
+ },
+ {
+  "check": "C8",
+  "page": 14,
+  "match": "tables.json lists 3 tables",
+  "reason": "PDF prints only the header row of the continued table at the bottom of p14; data rows start on p15 with the repeated header (R6f)."
+ },
+ {
+  "check": "C7",
+  "page": 21,
+  "match": "'[圖] Command duty [0.1%]'",
+  "reason": "Waveform continued from p20 (OP mode 0) with no caption or heading above it on p21; the printed axis label is used as caption."
+ },
+ {
+  "check": "C11",
+  "page": 18,
+  "match": "p18-f1: numbers differ from the second read: block only [], read2 only ['2']",
+  "reason": "Checked on the crop: the formula divisor '/ 2' is printed once per Throttle Map V formula (p18-f1/f2 once, p18-f3 twice) and the block carries each; the second read lists one extra '2'."
+ },
+ {
+  "check": "C11",
+  "page": 18,
+  "match": "p18-f2: numbers differ from the second read: block only [], read2 only ['2']",
+  "reason": "Checked on the crop: the formula divisor '/ 2' is printed once per Throttle Map V formula (p18-f1/f2 once, p18-f3 twice) and the block carries each; the second read lists one extra '2'."
+ },
+ {
+  "check": "C11",
+  "page": 18,
+  "match": "p18-f3: numbers differ from the second read: block only [], read2 only ['2']",
+  "reason": "Checked on the crop: the formula divisor '/ 2' is printed once per Throttle Map V formula (p18-f1/f2 once, p18-f3 twice) and the block carries each; the second read lists one extra '2'."
+ }
+]

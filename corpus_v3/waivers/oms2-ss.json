@@ -1,0 +1,3 @@
+[
+ {"check": "C11", "page": 6, "match": "p6-f2: numbers differ from the second read: block only ['1', '1', '3'], read2 only []", "reason": "Checked on the crop: J3 is printed three times (EtherCAT J3, IO J3 above pin 1, IO J3 above pin 6) and the note 'Set SW1-1 to ON' is printed; the second read missed one J3 and the SW1-1 note. Block is right."}
+]

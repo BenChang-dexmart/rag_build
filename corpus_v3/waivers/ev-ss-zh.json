@@ -1,0 +1,13 @@
+[
+ {"check": "C3", "page": 4, "match": "4 chars missing: 0455", "reason": "Rotated dimension 45.50 at the left edge of drawing p4-f1 starts just outside the gate figure box, so its fragments count as body; the value is in fig block p4-f1 (checked on the crop)."},
+ {"check": "C4", "page": 4, "match": "PDF number '45' missing", "reason": "Fragment of the rotated dimension 45.50 of drawing p4-f1, outside the gate box; carried in fig block p4-f1."},
+ {"check": "C4", "page": 4, "match": "PDF number '50' missing", "reason": "Fragment of the rotated dimension 45.50 of drawing p4-f1, outside the gate box; carried in fig block p4-f1."},
+ {"check": "C3", "page": 5, "match": "2 chars missing: rv", "reason": "Front-panel label VR of drawing p5-f1 lies outside the gate box; it is a drawing label, kept in the figure block, and the VR row of the table carries the function."},
+ {"check": "C11", "page": 6, "match": "token 'RS-232' in fig block p6-f3", "reason": "RS-232 is printed in the drawing; the text layer splits it into scattered fragments (R S - 23 2) the joiner cannot rebuild."},
+ {"check": "C3", "page": 6, "match": "3 chars missing: 17x", "reason": "Rating text at the edge of wiring drawing p6-f3 lies outside the gate box; it is carried in fig block p6-f3."},
+ {"check": "C3", "page": 7, "match": "2 chars missing: dv", "reason": "Supply ranges 24VDC: 20 - 27 VDC / 48VDC: 30 - 53 VDC at the left edge of drawing p7-f1 lie outside the gate box; carried in fig block p7-f1."},
+ {"check": "C11", "page": 9, "match": "token '03-01' in fig block p9-f2", "reason": "Axis label 03-01 is printed; the text layer splits it into 03 / - / 0 / 1 out of order."},
+ {"check": "C11", "page": 9, "match": "token '03-02' in fig block p9-f2", "reason": "Axis label 03-02 is printed; the text layer splits it into 03 / - / 0 / 2 out of order."},
+ {"check": "C3", "page": 9, "match": "1 chars missing: 0", "reason": "Label 10 at the right edge of graph p9-f2 lies outside the gate box; carried in fig block p9-f2."},
+ {"check": "C3", "page": 10, "match": "2 chars missing: tt", "reason": "Label START / STOP 輸入 at the left edge of drawing p10-f1 lies outside the gate box; carried in fig block p10-f1."}
+]

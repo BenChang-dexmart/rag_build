@@ -1,0 +1,1 @@
+[{"check": "C10", "page": 7, "match": "row 1 col 3 '資料' printed under column 1", "reason": "Header 網域名稱 is merged over two columns and copied into both (R6a); 資料 also starts field rows in column 1, so the column heuristic misplaces the header. Same pattern as lc1-com p5 (spot-checked correct)."}]

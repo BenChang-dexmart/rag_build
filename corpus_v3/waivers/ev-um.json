@@ -1,0 +1,98 @@
+[
+ {
+  "check": "C8",
+  "page": 3,
+  "match": "tables.json lists 4 tables",
+  "reason": "The 2-column gate entry at the upper left of p3 is a dot-leader bullet list, not a table (cleaner notes; same text kept as list)."
+ },
+ {
+  "check": "C3",
+  "page": 6,
+  "match": "chars missing: aaceefhiknrsstu",
+  "reason": "'Heat Sink Surface' label of the lower installation drawing lies outside every figure box (no figure entry); drawing label, no value."
+ },
+ {
+  "check": "C3",
+  "page": 8,
+  "match": "chars missing: 001111ccmmmmnn",
+  "reason": "Connector and power labels of the p8 connection drawings cross the figure box edges; kept in the fig blocks."
+ },
+ {
+  "check": "C3",
+  "page": 9,
+  "match": "chars missing: 0v",
+  "reason": "Repeated 0V label of the input-circuit drawing clipped by the figure box; kept in the block."
+ },
+ {
+  "check": "C3",
+  "page": 15,
+  "match": "chars missing: arstt停加止減轉速速",
+  "reason": "Waveform top/left labels extend beyond the figure box; kept in the block."
+ },
+ {
+  "check": "C3",
+  "page": 20,
+  "match": "chars missing: 上限",
+  "reason": "Graph label clipped by the figure box; kept in the block."
+ },
+ {
+  "check": "C3",
+  "page": 21,
+  "match": "chars missing: 位電",
+  "reason": "'外部電位器' drawing label clipped by the figure box; kept in the block."
+ },
+ {
+  "check": "C3",
+  "page": 23,
+  "match": "chars missing: ffo入輸電",
+  "reason": "Waveform signal labels left of the figure boxes; kept in the blocks."
+ },
+ {
+  "check": "C3",
+  "page": 24,
+  "match": "chars missing: ffo",
+  "reason": "Waveform signal label left of the figure box; kept in the block."
+ },
+ {
+  "check": "C3",
+  "page": 54,
+  "match": "chars missing: 0015cccss",
+  "reason": "'0.3 sec' and '1.5 sec' labels partly beyond the figure box; kept in the block."
+ },
+ {
+  "check": "C4",
+  "page": 54,
+  "match": "PDF number '0.3' missing",
+  "reason": "Same label '0.3 sec', kept in the fig block."
+ },
+ {
+  "check": "C4",
+  "page": 54,
+  "match": "PDF number '1.5' missing",
+  "reason": "Same label '1.5 sec', kept in the fig block."
+ },
+ {
+  "check": "C3",
+  "page": 57,
+  "match": "chars missing: 6",
+  "reason": "Character of a connector label (CN6) outside the figure text bounds; kept in the block."
+ },
+ {
+  "check": "C11",
+  "page": 7,
+  "match": "token '2.00' in fig block p7-f1",
+  "reason": "Dimension (2.00) drawn as outlines; number confirmed by the independent read ('2.00max'); token compare fails only on the joined 'max'."
+ },
+ {
+  "check": "C11",
+  "page": 8,
+  "match": "'6.40' in fig block p8-f8",
+  "reason": "Dimension drawn as outlines (no text layer). Claude rendered the region at 600 dpi: 'Ø6.40 max.' The cleaner had 4.0 and the independent read 4.40; both misread the small glyphs. Block corrected to 6.40."
+ },
+ {
+  "check": "C11",
+  "page": 55,
+  "match": "in fig block p55-f1 is not printed",
+  "reason": "Labels drawn as outlines; Claude checked the crop: '固定架x2', '固定架鎖固螺絲x4', 'DC+電纜線(自備)' are printed. The independent read omitted these words."
+ }
+]

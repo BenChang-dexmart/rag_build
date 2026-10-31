@@ -1,0 +1,110 @@
+[
+ {
+  "check": "C10",
+  "page": 2,
+  "match": "row 2 col 2 'Series' printed under column 3",
+  "reason": "Product Number Code table has an empty grey header bar; 'Series' is printed in the second column (between the circled 1 and the EVDR/EVER values), checked on the page image."
+ },
+ {
+  "check": "C7",
+  "page": 6,
+  "match": "### VR Internal Potentiometer",
+  "reason": "The bold 'VR Internal Potentiometer' section heading is printed below the SW2 table; the same words are also a label in the drawing at the top of the page, which is why the checker sees it inside the figure box."
+ },
+ {
+  "check": "C3",
+  "page": 6,
+  "match": "3 chars missing: vvv",
+  "reason": "The SW1 slave-ID list is four side-by-side tables, each with the header 'SW1 / RS-485 Salve ID'; the cleaner wrote one table with the header once (R6e), so the three repeated 'Salve' words (v x3) are not repeated."
+ },
+ {
+  "check": "C3",
+  "page": 7,
+  "match": "1 chars missing: x",
+  "reason": "The 'RXD 3' pin label of the CN4 D-sub drawing is printed under the drawing, outside the gate figure box; the same label is recorded in the p7-f4 fig block (pin 3 RXD)."
+ },
+ {
+  "check": "C9",
+  "page": 8,
+  "match": "token '15-pin' is not printed on this page: 'Connector Info.: 15-pin (female)",
+  "reason": "The CN5 'Connector Info.: 15-pin (female), high-density, D-sub' text is printed on page 8 in the left cell of the Connector row; the gate figure box covers that cell, so the checker treats it as figure text."
+ },
+ {
+  "check": "C9",
+  "page": 8,
+  "match": "token 'high-density' is not printed on this page: 'Connector Info.: 15-pin (female)",
+  "reason": "Same CN5 connector cell: 'high-density' is printed in the Connector Info line on page 8, inside the gate figure box that also covers the cell text."
+ },
+ {
+  "check": "C9",
+  "page": 8,
+  "match": "token '15-pin' is not printed on this page: 'Mating Connector: 15-pin (male)",
+  "reason": "The CN5 'Mating Connector: 15-pin (male), high-density, D-sub [Optional]' text is printed on page 8 in the left cell of the Connector row, covered by the gate figure box."
+ },
+ {
+  "check": "C9",
+  "page": 8,
+  "match": "token 'high-density' is not printed on this page: 'Mating Connector: 15-pin (male)",
+  "reason": "Same CN5 Mating Connector line: 'high-density' is printed on page 8 inside the area the gate figure box covers."
+ },
+ {
+  "check": "C3",
+  "page": 9,
+  "match": "1 chars missing: r",
+  "reason": "The 'Motor' caption under the motor in the connection drawing lies outside the gate figure box; it is a drawing label, not body text, and the fig block records the other callouts."
+ },
+ {
+  "check": "C3",
+  "page": 10,
+  "match": "2 chars missing: 2s",
+  "reason": "'SW2 Setting' and 'DC' (Power Supply) are wiring-diagram labels outside the gate figure box; the cleaner recorded both in the p10-f1 fig block (SW2 row and DC Power Supply line)."
+ },
+ {
+  "check": "C10",
+  "page": 12,
+  "match": "row 9 col 2 'EBRAKE/ALM-RST' printed under column 3",
+  "reason": "The Name cell is printed on two lines 'EBRAKE/' and 'ALM-RST' in column 2 of the Digital Input Functions table (No. 7); the checker sees the split word, not a column shift."
+ },
+ {
+  "check": "C3",
+  "page": 16,
+  "match": "1 chars missing: u",
+  "reason": "Waveform labels in the figure are split into pieces ('Instant aneous', 'Decelerati on') in the PDF text layer, so the figure-word removal leaves one stray letter; all labels are printed and recorded in p16-f1."
+ },
+ {
+  "check": "C3",
+  "page": 17,
+  "match": "1 chars missing: u",
+  "reason": "Waveform labels in the figure are split into pieces ('Ins tantaneous', 'Instantaneous St op') in the PDF text layer, so the figure-word removal leaves one stray letter; all labels are recorded in p17-f1."
+ },
+ {
+  "check": "C3",
+  "page": 18,
+  "match": "2 chars missing: ff",
+  "reason": "A drawing 'OFF' label of the operation chart lies outside the gate figure box and the figure words are split ('Ins tantaneous', 'Inp ut'); all OFF labels are recorded in p18-f1."
+ },
+ {
+  "check": "C3",
+  "page": 22,
+  "match": "1 chars missing: r",
+  "reason": "The 'Motor' caption under the motor in the connection drawing lies outside the gate figure box; it is recorded in the p22-f1 fig block."
+ },
+ {
+  "check": "C3",
+  "page": 20,
+  "match": "C3 p20: chars not on this PDF page",
+  "reason": "The E.00 horizontal-installation dimension drawing at the top of p20 is outlined vector art with no text layer and no gate figure box; its values were read on the page image (spot check 2026-11-01) and written as a dimension table."
+ },
+ {
+  "check": "C4",
+  "page": 20,
+  "match": "C4 p20: number '",
+  "reason": "The E.00 horizontal-installation dimension drawing at the top of p20 is outlined vector art with no text layer and no gate figure box; its values were read on the page image (spot check 2026-11-01) and written as a dimension table."
+ },
+ {
+  "check": "C9",
+  "page": 20,
+  "match": "C9 p20: token '",
+  "reason": "The E.00 horizontal-installation dimension drawing at the top of p20 is outlined vector art with no text layer and no gate figure box; its values were read on the page image (spot check 2026-11-01) and written as a dimension table."
+ }
+]

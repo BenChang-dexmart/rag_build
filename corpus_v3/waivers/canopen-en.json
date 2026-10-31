@@ -1,0 +1,182 @@
+[
+ {
+  "check": "C11",
+  "page": 19,
+  "match": "raster figure p19-f1: numbers differ from the second read",
+  "reason": "Device Index field prints 8&7cea1d4&2&0000 (the glyph after 'cea' has the digit-1 flag and foot, in a hex id); the second read misread it as a lowercase L."
+ },
+ {
+  "check": "C11",
+  "page": 121,
+  "match": "raster figure p121-f1: numbers differ from the second read",
+  "reason": "The label 'Position window time (6068h)' is printed at the top of the diagram, above the line feeding the Timer; the crop clips it, so the second read lacks it."
+ },
+ {
+  "check": "C11",
+  "page": 132,
+  "match": "raster figure p132-f1: numbers differ from the second read",
+  "reason": "Crop clips the section heading 17.7.4 '4. Control Architecture' above the diagram; the block keeps it as the caption, so its numbers are counted differently."
+ },
+ {
+  "check": "C11",
+  "page": 139,
+  "match": "raster figure p139-f1: numbers differ from the second read",
+  "reason": "Crop clips the section heading 17.9.5 '5. Control Architecture' above the diagram; the block keeps it as the caption, so its numbers are counted differently."
+ },
+ {
+  "check": "C11",
+  "page": 148,
+  "match": "raster figure p148-f1: numbers differ from the second read",
+  "reason": "Faint taskbar text 'EK1100_OMS1_Demo - TcXaeShell' is printed under the open-file dialog; the second read missed it."
+ },
+ {
+  "check": "C11",
+  "page": 156,
+  "match": "raster figure p156-f1: numbers differ from the second read",
+  "reason": "Address field is clipped at the crop edge: '296 (' followed by half a glyph, which the block reads as 0 (start of '0x'); the second read stops at '296 ('."
+ },
+ {
+  "check": "C11",
+  "page": 160,
+  "match": "raster figure p160-f1: numbers differ from the second read",
+  "reason": "Second tree row 'nCtrl2' is partly hidden by the context menu; only the top of the last glyph shows. The block restores nCtrl2 (caption names nCtrl1 and nCtrl2), the second read lists 'nCtr'."
+ },
+ {
+  "check": "C11",
+  "page": 166,
+  "match": "raster figure p166-f1: numbers differ from the second read",
+  "reason": "Controller Kv-Factor value is highlighted (selected) and one glyph wide, too low-contrast to read; the second read says 1, the block marks it not legible."
+ },
+ {
+  "check": "C11",
+  "page": 162,
+  "match": "raster figure p162-f1: numbers differ from the second read",
+  "reason": "Last tree row of the second screenshot, TxPDO 4, is cut off at the bottom edge; only the top of the row and the 4 show. The second read omits the row."
+ },
+ {
+  "check": "C10",
+  "page": 8,
+  "match": "C10 p8: table '| Item | Description | Remarks |': row",
+  "reason": "DLC and Data are in the Item column on the page; the checker pairs them with the same words in the sentence 'ID + RTR + DLC + Data' printed above the table."
+ },
+ {
+  "check": "C10",
+  "page": 61,
+  "match": "C10 p61: table '| Index | Description | Sub-Index | Read': row 4 col 3 '02h'",
+  "reason": "Sub-Index 02h of 305Bh is in its own column on the page; the checker pairs it with the Reference Value 02h of the sub-index 00h row above."
+ },
+ {
+  "check": "C10",
+  "page": 78,
+  "match": "C10 p78: table '| Index | Description | Sub-Index | Read': row 1 col 3 '02h'",
+  "reason": "Sub-Index 02h is in its own column; the checker pairs it with the value 02h printed inside the multi-line Remarks text of the same row (TransmissionType = 02h)."
+ },
+ {
+  "check": "C10",
+  "page": 40,
+  "match": "row 1 col 3 '02h' printed under column 7",
+  "reason": "Sub-Index 02h is the identifying cell of the TPDO 1800h-1803h row split across the page break; the PDF leaves it blank on this page and src.md carries it over (R6f). The checker pairs it with 'TransmissionType = 02h' in the Remarks text."
+ },
+ {
+  "check": "C10",
+  "page": 58,
+  "match": "row 1 col 3 '02h' printed under column 7",
+  "reason": "Sub-Index 02h is the identifying cell of the TPDO 1800h-1803h row split across the page break; the PDF leaves it blank on this page and src.md carries it over (R6f). The checker pairs it with 'TransmissionType = 02h' in the Remarks text."
+ },
+ {
+  "check": "C4",
+  "page": 110,
+  "match": "number '00' in cleaned text",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C4",
+  "page": 110,
+  "match": "number '03' in cleaned text",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C4",
+  "page": 110,
+  "match": "number '15' in cleaned text",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C4",
+  "page": 110,
+  "match": "number '23' in cleaned text",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C4",
+  "page": 110,
+  "match": "number '24' in cleaned text",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C4",
+  "page": 110,
+  "match": "number '31' in cleaned text",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C4",
+  "page": 110,
+  "match": "number '57' in cleaned text",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C9",
+  "page": 110,
+  "match": "'Figure: SI unit",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C9",
+  "page": 110,
+  "match": "'31-24: FDh (means 10^-3)'",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C9",
+  "page": 110,
+  "match": "'23-16: 01h (means m)'",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C9",
+  "page": 110,
+  "match": "'15-8: ",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C9",
+  "page": 110,
+  "match": "'7-0: reserved (00h)'",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C9",
+  "page": 110,
+  "match": "'MSB = 31, LSB = 0'",
+  "reason": "p110 prints three SI-unit bit diagrams (60A8h/60A9h/60AAh) as images with no text layer and no gate figure: bit numbers 31 24 23 16 15 8 7 0, cells FDh (means 10^-3), 01h (means m), 00h / 03h (means s) / 57h (means s^2), reserved (00h), MSB/LSB. Transcribed as body lines per spot-fix brief step 3."
+ },
+ {
+  "check": "C9",
+  "page": 129,
+  "match": "'Figure: Method 33-34'",
+  "reason": "The Method 33-34 drawing (circles 33 and 34, label Index Pulse) is printed below the 17.6.5.8 heading but lies inside raster figure p129-f1, which the gate draws around both the Method 19 and the Method 33-34 drawings. Its labels are written as body lines under the 17.6.5.8 heading (spot check b finding 2), image-only."
+ },
+ {
+  "check": "C9",
+  "page": 129,
+  "match": "'Index Pulse'",
+  "reason": "The Method 33-34 drawing (circles 33 and 34, label Index Pulse) is printed below the 17.6.5.8 heading but lies inside raster figure p129-f1, which the gate draws around both the Method 19 and the Method 33-34 drawings. Its labels are written as body lines under the 17.6.5.8 heading (spot check b finding 2), image-only."
+ },
+ {
+  "check": "C11",
+  "page": 129,
+  "match": "raster figure p129-f1: numbers differ from the second read",
+  "reason": "Replaces the existing p129 waiver. The gate box covers the Method 19 drawing, the 17.6.5.8 heading and sentence, and the Method 33-34 drawing. The block holds only the Method 19 drawing; 33, 34 and Index Pulse are written as body lines under the 17.6.5.8 heading, so the second read's 17.6.5.8/33/34 are not in the block."
+ }
+]

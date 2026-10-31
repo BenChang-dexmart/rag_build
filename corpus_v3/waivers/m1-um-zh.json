@@ -1,0 +1,26 @@
+[
+ {
+  "check": "C11",
+  "page": 8,
+  "match": "raster figure p8-f1: numbers differ from the second read",
+  "reason": "Block is a table that repeats the connector group cell (CN2, CN3, CN6, 'RS485 HOST BUS', 'UART (3.3V/5V)') on every terminal row, while each group label is printed once in the drawing; both read the same labels."
+ },
+ {
+  "check": "C11",
+  "page": 19,
+  "match": "raster figure p19-f1: numbers differ from the second read",
+  "reason": "Crop includes the body sentence printed between the two graphs ('如果參數「02-25 油門類型」為 2 或 3，...'); it lies outside the drawing."
+ },
+ {
+  "check": "C11",
+  "page": 22,
+  "match": "raster figure p22-f2: numbers differ from the second read",
+  "reason": "Crop clips text above the graph: the formula 'V_neutral [V]= ( V_threshold + Throttle_max )' printed under the table, and stray fragments 'ID: 02-1' / '1' / 'ID:02-26'; they are not part of the drawing (its labels ID: 02-11 and ID: 02-26 Throttle Max are in the block)."
+ },
+ {
+  "check": "C3",
+  "page": 6,
+  "match": "C3 p6: 15 chars missing:",
+  "reason": "R6e: the CN6 pin table is printed as two side-by-side halves with the header (Pin / 名稱 / 說明 [預設功能]) twice, written once; the remaining digits are pin-number labels of the connector drawing on this page, which is not in figures.json (no gate box)."
+ }
+]

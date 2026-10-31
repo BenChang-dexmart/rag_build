@@ -1,0 +1,6 @@
+[
+ {"check": "C11", "page": 2, "match": "token 'Broadcast' in fig block p2-f1", "reason": "p2-f1 box holds two diagrams (Unicast with reply, Broadcast without). The label 'Broadcast 模式' is printed on the page just outside the box; it is kept inside the block to tell the two diagrams apart (pilot spot check 🟡3)."},
+ {"check": "C11", "page": 2, "match": "text '模式' in fig block p2-f1", "reason": "Same label 'Broadcast 模式' as above, printed on p2 outside the figure box."},
+ {"check": "C10", "page": 5, "match": "row 1 col 3 '資料' printed under column 1", "reason": "Header 網域名稱 is a merged cell spanning two columns; R6a copies it into both cells, so the column heuristic shifts the 資料 header. Pilot spot check confirmed p5 tables correct byte by byte."},
+ {"check": "C10", "page": 32, "match": "'ID' printed under column 4", "reason": "Rendered page shows 'ID' in the 信息 column (col 2); the word ID also appears in the 說明 text, so the single-occurrence heuristic places it wrongly. Checked on page image."}
+]

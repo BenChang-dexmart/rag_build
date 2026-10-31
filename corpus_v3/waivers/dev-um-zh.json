@@ -1,0 +1,62 @@
+[
+ {
+  "check": "C8",
+  "page": 3,
+  "match": "C8 p3: tables.json lists 3 tables",
+  "reason": "2.1 package contents is a dot-leader list in the PDF (item ...... quantity), not a table; kept as a list. The two real tables (model code, parameter table) are present."
+ },
+ {
+  "check": "C2",
+  "page": 5,
+  "match": "running header/footer line: '118.00'",
+  "reason": "118.00 is the dimension printed inside figure p5-f1 (grounding detail), not a running header; its digit pattern only collides with the header/footer pattern."
+ },
+ {
+  "check": "C11",
+  "page": 5,
+  "match": "token 'TB1' in fig block p5-f1",
+  "reason": "TB1 is printed in the figure as rotated text; the text layer splits it into '(T' and 'B1' on a diagonal, which the figure-word joiner does not combine. Checked on the page image."
+ },
+ {
+  "check": "C3",
+  "page": 8,
+  "match": "C3 p8:",
+  "reason": "R6e: two side-by-side halves of the same pin table (PIN / 描述 printed twice) merged into one table, so the repeated header is written once."
+ },
+ {
+  "check": "C3",
+  "page": 9,
+  "match": "C3 p9:",
+  "reason": "R6e: side-by-side table halves (PIN / 名稱 / 描述 / 預設 printed twice) merged into one table, header written once."
+ },
+ {
+  "check": "C11",
+  "page": 11,
+  "match": "raster figure p11-f2: numbers differ from the second read",
+  "reason": "Block is a pin table: group/rating cells (外部24V, 50 ~ 100W, EM BRAKE 1/2) repeat per row, so their numbers count more than printed; the figure also prints the CN7 output pin numbers 2 4 6 8 10 12 14 16 a second time on the connector icons, which the second read lists and the table gives once per signal. Every pin-to-signal pair in the second read is in the table. Second read redone 2026-11-01 by an independent reader (old read2 kept few labels)."
+ },
+ {
+  "check": "C11",
+  "page": 22,
+  "match": "raster figure p22-f1: numbers differ from the second read: block only [], read2 only ['02', '2', '25', '3']",
+  "reason": "The crop box includes the body sentence 「如果參數「02-25 油門類型」為 2 或 3…」 printed between the two drawings; it is written as body text after the figure, not inside the block."
+ },
+ {
+  "check": "C11",
+  "page": 26,
+  "match": "raster figure p26-f2: numbers differ from the second read: block only [], read2 only ['02', '02', '1', '1', '26']",
+  "reason": "The crop box includes the body-text annotation under the V_neutral formula (ID: 02-11 with its last '1' wrapped, ID:02-26), printed between the table and the figure; it is written as body text before the block, not inside it. Corrected after spot check 2026-11-01."
+ },
+ {
+  "check": "C9",
+  "page": 5,
+  "match": "C9 p5: token 'SW2-",
+  "reason": "The two SW2 ID grids (D 版以後 / C 版以前) are printed as images inside the table cell (no text layer, not in figures.json); values transcribed from the page image at 150 dpi after spot check 2026-11-01."
+ },
+ {
+  "check": "C11",
+  "page": 10,
+  "match": "in fig block p10-f3 is not printed in that figure",
+  "reason": "Pin labels 1 and 8 above the RJ45 jack are part of the drawing's image (no text layer); read on the crop after spot check 2026-11-01."
+ }
+]
