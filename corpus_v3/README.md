@@ -50,6 +50,10 @@ Docling needs about 2 GB and many cores. Run one docling job at a time and nothi
 - C11 on vector figures: every number, and every ASCII token of length ≥ 2, inside the block must be printed inside that figure's box on the same page. Spaces are ignored and the compare is case-insensitive. Words in a table header row are free (only their numbers are checked).
 - C11 on raster figures: the block's numbers must equal, as a multiset, the numbers in `figs/<doc>/<id>.read2.json`. That file is an independent second read. A block holding only the caption needs no read2 file.
 
+## Gate freeze
+
+Once a Codex job has started on a document, do not rerun `gen_gates.py` for it: figure ids are ordered by position, so a rerun can move existing fig blocks and read2 files onto other figures. If a rerun is unavoidable, re-match that document's fig blocks.
+
 ## Who edits what
 
 - Codex may edit `src/<doc_id>.md`, `NOTES.md`, and `figs/<doc_id>/*.read2.json` (only from a separate second read of the PNG).
