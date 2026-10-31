@@ -1,0 +1,371 @@
+{
+ "doc_id": "m1-um-en",
+ "pdf_sha256": "2279717ed73472fb0a3b4e8ded4482b0e907811dc0304045ca675c59ef078624",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "pages": {
+  "2": {
+   "figures": [
+    {
+     "id": "p2-f1",
+     "bbox": [
+      74,
+      257,
+      84,
+      326
+     ],
+     "source": "colour",
+     "raster": false,
+     "raster_cover": 0.0,
+     "words": [
+      [
+       "!",
+       79.2,
+       259.1,
+       81.4,
+       268.2
+      ],
+      [
+       "!",
+       79.8,
+       275.9,
+       82.0,
+       285.0
+      ],
+      [
+       "!",
+       75.9,
+       315.1,
+       78.1,
+       324.1
+      ]
+     ]
+    }
+   ],
+   "exclude": [
+    [
+     77,
+     277,
+     91,
+     285
+    ],
+    [
+     77,
+     297,
+     101,
+     305
+    ]
+   ]
+  },
+  "5": {
+   "figures": [
+    {
+     "id": "p5-f1",
+     "bbox": [
+      168.1,
+      113.9,
+      426.3,
+      372.7
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "6": {
+   "figures": [
+    {
+     "id": "p6-f1",
+     "bbox": [
+      437.0,
+      272.7,
+      551.7,
+      351.4
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "7": {
+   "figures": [
+    {
+     "id": "p7-f1",
+     "bbox": [
+      40.1,
+      158.2,
+      316.7,
+      366.8
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "8": {
+   "figures": [
+    {
+     "id": "p8-f1",
+     "bbox": [
+      47.8,
+      104.3,
+      510.6,
+      721.6
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "13": {
+   "figures": [
+    {
+     "id": "p13-f1",
+     "bbox": [
+      70.2,
+      166.1,
+      332.6,
+      206.2
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "18": {
+   "figures": [
+    {
+     "id": "p18-f1",
+     "bbox": [
+      71.9,
+      143.0,
+      398.9,
+      316.5
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    },
+    {
+     "id": "p18-f2",
+     "bbox": [
+      71.2,
+      341.9,
+      395.9,
+      489.0
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.98,
+     "words": []
+    },
+    {
+     "id": "p18-f3",
+     "bbox": [
+      71.4,
+      606.2,
+      381.0,
+      766.7
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "19": {
+   "figures": [
+    {
+     "id": "p19-f1",
+     "bbox": [
+      74.0,
+      156.4,
+      330.1,
+      251.6
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p19-f2",
+     "bbox": [
+      75.8,
+      278.1,
+      338.8,
+      416.4
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p19-f3",
+     "bbox": [
+      71.1,
+      441.3,
+      339.2,
+      575.0
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "21": {
+   "figures": [
+    {
+     "id": "p21-f1",
+     "bbox": [
+      74.1,
+      85.1,
+      323.7,
+      190.1
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    },
+    {
+     "id": "p21-f2",
+     "bbox": [
+      74.5,
+      385.0,
+      333.1,
+      491.0
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p21-f3",
+     "bbox": [
+      75.0,
+      587.9,
+      361.8,
+      706.4
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "22": {
+   "figures": [
+    {
+     "id": "p22-f1",
+     "bbox": [
+      73.0,
+      236.5,
+      320.7,
+      346.6
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    },
+    {
+     "id": "p22-f2",
+     "bbox": [
+      72.7,
+      361.3,
+      319.8,
+      474.1
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.97,
+     "words": []
+    },
+    {
+     "id": "p22-f3",
+     "bbox": [
+      73.0,
+      597.9,
+      346.0,
+      728.9
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "23": {
+   "figures": [
+    {
+     "id": "p23-f1",
+     "bbox": [
+      73.7,
+      117.8,
+      272.7,
+      195.8
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p23-f2",
+     "bbox": [
+      73.8,
+      218.7,
+      273.2,
+      324.2
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    },
+    {
+     "id": "p23-f3",
+     "bbox": [
+      73.1,
+      351.5,
+      345.9,
+      472.6
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "doc_id": "oms1-ss",
+ "pdf_sha256": "ac6fe83d1aa358ae1554306220100307dda1eb9edaa2eb6f0fa90b50eaaee2ed",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "outline",
+ "toc_pages": [
+  1
+ ],
+ "check_page": true,
+ "entries": [
+  {
+   "level": 1,
+   "page": 1,
+   "title": "Product Summary",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 2,
+   "title": "Technical Data",
+   "num": null
+  },
+  {
+   "level": 2,
+   "page": 2,
+   "title": "Power Specifications",
+   "num": null
+  },
+  {
+   "level": 2,
+   "page": 2,
+   "title": "Control Specifications",
+   "num": null
+  },
+  {
+   "level": 2,
+   "page": 2,
+   "title": "Communication Specifications",
+   "num": null
+  },
+  {
+   "level": 2,
+   "page": 3,
+   "title": "General Specifications",
+   "num": null
+  },
+  {
+   "level": 2,
+   "page": 4,
+   "title": "Dimension (mm)",
+   "num": null
+  },
+  {
+   "level": 2,
+   "page": 4,
+   "title": "Interface",
+   "num": null
+  },
+  {
+   "level": 2,
+   "page": 6,
+   "title": "Encoder Magnet Arrangement Requirement",
+   "num": null
+  }
+ ]
+}

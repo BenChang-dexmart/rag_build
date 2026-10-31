@@ -1,0 +1,203 @@
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  85%|████████▍ | 651/770 [00:00<00:00, 6505.79it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6577.08it/s]
+2026-10-31 17:32:08,904 MatchingPostProcessor WARNING  3 of 18 pdf cells matched neither a row nor a column band of the 2x6 grid and were dropped from the table
+2026-10-31 17:32:44,098 MatchingPostProcessor WARNING  5 of 66 pdf cells matched neither a row nor a column band of the 7x11 grid and were dropped from the table
+2026-10-31 17:33:06,507 MatchingPostProcessor WARNING  15 of 250 pdf cells matched neither a row nor a column band of the 30x11 grid and were dropped from the table
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 1-15
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 16-30
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 31-45
+2026-10-31 17:38:26,878 MatchingPostProcessor WARNING  2 of 42 pdf cells matched neither a row nor a column band of the 4x11 grid and were dropped from the table
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 46-60
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 61-75
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 76-90
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 91-105
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 106-120
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 121-135
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 136-150
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 151-165
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 166-173
+canopen-zh: pages=173 crop=[52, 798] figures=61 raster=61 dropped(tiny=173 header/footer=0 repeated=0) tables checked=196 unchecked=0 headings=toc:168 check_page=True toc_pages=[2, 3, 4] (1350s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  77%|███████▋  | 592/770 [00:00<00:00, 5919.17it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 5990.48it/s]
+2026-10-31 17:54:03,292 MatchingPostProcessor WARNING  5 of 58 pdf cells matched neither a row nor a column band of the 5x22 grid and were dropped from the table
+2026-10-31 17:54:05,647 MatchingPostProcessor WARNING  3 of 18 pdf cells matched neither a row nor a column band of the 2x6 grid and were dropped from the table
+  docling DEXMART CANopen -v8-20260611.pdf pages 1-15
+  docling DEXMART CANopen -v8-20260611.pdf pages 16-30
+  docling DEXMART CANopen -v8-20260611.pdf pages 31-45
+2026-10-31 18:01:53,038 MatchingPostProcessor WARNING  35 of 69 pdf cells matched neither a row nor a column band of the 2x2 grid and were dropped from the table
+2026-10-31 18:02:34,527 MatchingPostProcessor WARNING  2 of 42 pdf cells matched neither a row nor a column band of the 4x10 grid and were dropped from the table
+2026-10-31 18:02:39,323 MatchingPostProcessor WARNING  2 of 42 pdf cells matched neither a row nor a column band of the 4x10 grid and were dropped from the table
+2026-10-31 18:02:44,163 MatchingPostProcessor WARNING  2 of 42 pdf cells matched neither a row nor a column band of the 4x10 grid and were dropped from the table
+  docling DEXMART CANopen -v8-20260611.pdf pages 46-60
+  docling DEXMART CANopen -v8-20260611.pdf pages 61-75
+  docling DEXMART CANopen -v8-20260611.pdf pages 76-90
+  docling DEXMART CANopen -v8-20260611.pdf pages 91-105
+  docling DEXMART CANopen -v8-20260611.pdf pages 106-120
+  docling DEXMART CANopen -v8-20260611.pdf pages 121-135
+2026-10-31 18:13:40,067 MatchingPostProcessor WARNING  1 of 18 pdf cells matched neither a row nor a column band of the 3x3 grid and were dropped from the table
+  docling DEXMART CANopen -v8-20260611.pdf pages 136-150
+  docling DEXMART CANopen -v8-20260611.pdf pages 151-165
+  docling DEXMART CANopen -v8-20260611.pdf pages 166-169
+canopen-en: pages=169 crop=[52, 798] figures=61 raster=61 dropped(tiny=169 header/footer=0 repeated=0) tables checked=189 unchecked=3 headings=toc:168 check_page=True toc_pages=[2, 3, 4] (1335s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  85%|████████▌ | 657/770 [00:00<00:00, 6529.95it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6644.16it/s]
+2026-10-31 18:16:28,654 MatchingPostProcessor WARNING  1 of 146 pdf cells matched neither a row nor a column band of the 24x6 grid and were dropped from the table
+  docling EV-UserManual_UM-01-S0271.pdf pages 1-15
+  docling EV-UserManual_UM-01-S0271.pdf pages 16-30
+2026-10-31 18:19:54,584 MatchingPostProcessor WARNING  12 of 45 pdf cells matched neither a row nor a column band of the 10x4 grid and were dropped from the table
+2026-10-31 18:20:43,635 MatchingPostProcessor WARNING  1 of 94 pdf cells matched neither a row nor a column band of the 17x9 grid and were dropped from the table
+2026-10-31 18:21:59,906 MatchingPostProcessor WARNING  1 of 45 pdf cells matched neither a row nor a column band of the 3x10 grid and were dropped from the table
+  docling EV-UserManual_UM-01-S0271.pdf pages 31-45
+Skipping page separator extraction on page 56: 6229 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+  docling EV-UserManual_UM-01-S0271.pdf pages 46-58
+ev-um: pages=58 crop=[0, 796] figures=56 raster=0 dropped(tiny=34 header/footer=0 repeated=0) tables checked=141 unchecked=5 headings=outline:121 check_page=True toc_pages=[1, 2] (575s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 633/770 [00:00<00:00, 6324.86it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6594.28it/s]
+  docling CIA402-v1-20260918.pdf pages 1-15
+  docling CIA402-v1-20260918.pdf pages 16-30
+2026-10-31 18:27:47,175 MatchingPostProcessor WARNING  9 of 55 pdf cells matched neither a row nor a column band of the 4x5 grid and were dropped from the table
+  docling CIA402-v1-20260918.pdf pages 31-45
+  docling CIA402-v1-20260918.pdf pages 46-55
+cia402: pages=55 crop=[54, 788] figures=20 raster=20 dropped(tiny=55 header/footer=0 repeated=0) tables checked=49 unchecked=0 headings=toc:141 check_page=False toc_pages=[2, 3, 4] (231s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  93%|█████████▎| 715/770 [00:00<00:00, 7147.33it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7167.71it/s]
+  docling BVP-COM-EN_UM-01-S0608.pdf pages 1-15
+2026-10-31 18:32:25,489 MatchingPostProcessor WARNING  1 of 151 pdf cells matched neither a row nor a column band of the 12x8 grid and were dropped from the table
+  docling BVP-COM-EN_UM-01-S0608.pdf pages 16-30
+  docling BVP-COM-EN_UM-01-S0608.pdf pages 31-45
+  docling BVP-COM-EN_UM-01-S0608.pdf pages 46-47
+bvp-com-en: pages=47 crop=[65, 735] figures=7 raster=7 dropped(tiny=49 header/footer=0 repeated=0) tables checked=84 unchecked=1 headings=toc:45 check_page=True toc_pages=[1] (390s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▍| 726/770 [00:00<00:00, 7257.03it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7372.82it/s]
+  docling DEV-COM-EN_UM-01-S0605.pdf pages 1-15
+2026-10-31 18:39:21,686 MatchingPostProcessor WARNING  1 of 192 pdf cells matched neither a row nor a column band of the 15x8 grid and were dropped from the table
+  docling DEV-COM-EN_UM-01-S0605.pdf pages 16-30
+2026-10-31 18:41:07,271 MatchingPostProcessor WARNING  2 of 90 pdf cells matched neither a row nor a column band of the 4x6 grid and were dropped from the table
+  docling DEV-COM-EN_UM-01-S0605.pdf pages 31-45
+  docling DEV-COM-EN_UM-01-S0605.pdf pages 46-47
+dev-com-en: pages=47 crop=[69, 794] figures=8 raster=8 dropped(tiny=2 header/footer=0 repeated=0) tables checked=85 unchecked=2 headings=outline:52 check_page=True toc_pages=[1] (389s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  85%|████████▌ | 658/770 [00:00<00:00, 6565.36it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6851.94it/s]
+  docling BVP-通訊手冊_UM-01-S0604.pdf pages 1-15
+2026-10-31 18:45:47,565 MatchingPostProcessor WARNING  1 of 147 pdf cells matched neither a row nor a column band of the 15x8 grid and were dropped from the table
+  docling BVP-通訊手冊_UM-01-S0604.pdf pages 16-30
+  docling BVP-通訊手冊_UM-01-S0604.pdf pages 31-45
+  docling BVP-通訊手冊_UM-01-S0604.pdf pages 46-46
+bvp-com-zh: pages=46 crop=[60, 794] figures=6 raster=0 dropped(tiny=2 header/footer=0 repeated=0) tables checked=84 unchecked=2 headings=toc:50 check_page=True toc_pages=[2] (384s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  96%|█████████▌| 736/770 [00:00<00:00, 7359.08it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7363.65it/s]
+2026-10-31 18:48:59,974 MatchingPostProcessor WARNING  1 of 24 pdf cells matched neither a row nor a column band of the 9x3 grid and were dropped from the table
+2026-10-31 18:50:08,775 MatchingPostProcessor WARNING  1 of 38 pdf cells matched neither a row nor a column band of the 5x6 grid and were dropped from the table
+  docling DEV-通訊手冊_UM-01-S0577.pdf pages 1-15
+  docling DEV-通訊手冊_UM-01-S0577.pdf pages 16-30
+  docling DEV-通訊手冊_UM-01-S0577.pdf pages 31-45
+  docling DEV-通訊手冊_UM-01-S0577.pdf pages 46-46
+dev-com-zh: pages=46 crop=[69, 794] figures=7 raster=0 dropped(tiny=0 header/footer=0 repeated=0) tables checked=85 unchecked=1 headings=outline:52 check_page=True toc_pages=[1] (386s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  94%|█████████▍| 727/770 [00:00<00:00, 7267.55it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7299.82it/s]
+2026-10-31 18:55:18,200 MatchingPostProcessor WARNING  5 of 319 pdf cells matched neither a row nor a column band of the 28x5 grid and were dropped from the table
+  docling EV-Communication-Manual-EN_UM-01-S0547.pdf pages 1-15
+  docling EV-Communication-Manual-EN_UM-01-S0547.pdf pages 16-30
+  docling EV-Communication-Manual-EN_UM-01-S0547.pdf pages 31-39
+ev-com-en: pages=39 crop=[69, 794] figures=3 raster=3 dropped(tiny=0 header/footer=0 repeated=0) tables checked=75 unchecked=1 headings=outline:52 check_page=True toc_pages=[1] (324s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7905.32it/s]
+2026-10-31 19:02:10,677 MatchingPostProcessor WARNING  1 of 52 pdf cells matched neither a row nor a column band of the 4x8 grid and were dropped from the table
+  docling LC1-通訊手冊_UM-01-S0702.pdf pages 1-15
+  docling LC1-通訊手冊_UM-01-S0702.pdf pages 16-30
+  docling LC1-通訊手冊_UM-01-S0702.pdf pages 31-36
+lc1-com: pages=36 crop=[97, 792] figures=3 raster=0 dropped(tiny=36 header/footer=0 repeated=0) tables checked=88 unchecked=2 headings=toc:47 check_page=True toc_pages=[1] (314s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  92%|█████████▏| 712/770 [00:00<00:00, 7106.44it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7204.04it/s]
+2026-10-31 19:06:08,227 MatchingPostProcessor WARNING  2 of 298 pdf cells matched neither a row nor a column band of the 18x5 grid and were dropped from the table
+Skipping page separator extraction on page 6: 20904 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+  docling DEV-UserManual-EN_UM-01-S0631.pdf pages 1-15
+  docling DEV-UserManual-EN_UM-01-S0631.pdf pages 16-29
+dev-um-en: pages=29 crop=[0, 796] figures=26 raster=19 dropped(tiny=16 header/footer=0 repeated=0) tables checked=41 unchecked=0 headings=toc:24 check_page=False toc_pages=[1] (169s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  84%|████████▍ | 650/770 [00:00<00:00, 6499.12it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6796.88it/s]
+Skipping page separator extraction on page 5: 14326 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+Skipping page separator extraction on page 7: 28202 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+  docling DEV-UserManual_UM-01-S0700.pdf pages 1-15
+2026-10-31 19:10:16,260 MatchingPostProcessor WARNING  1 of 16 pdf cells matched neither a row nor a column band of the 3x4 grid and were dropped from the table
+  docling DEV-UserManual_UM-01-S0700.pdf pages 16-28
+dev-um-zh: pages=28 crop=[84, 791] figures=19 raster=15 dropped(tiny=38 header/footer=0 repeated=0) tables checked=47 unchecked=0 headings=toc:24 check_page=False toc_pages=[1] (175s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  98%|█████████▊| 755/770 [00:00<00:00, 7548.39it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7578.53it/s]
+  docling M1-UserManual-EN_UM-0713-S.pdf pages 1-15
+  docling M1-UserManual-EN_UM-0713-S.pdf pages 16-24
+m1-um-en: pages=24 crop=[80, 791] figures=20 raster=20 dropped(tiny=32 header/footer=0 repeated=0) tables checked=37 unchecked=3 headings=toc:20 check_page=False toc_pages=[1] (145s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  96%|█████████▌| 739/770 [00:00<00:00, 7373.71it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7388.19it/s]
+2026-10-31 19:14:54,279 MatchingPostProcessor WARNING  1 of 47 pdf cells matched neither a row nor a column band of the 4x8 grid and were dropped from the table
+  docling M1-UserManual_UM-01-S0701.pdf pages 1-15
+  docling M1-UserManual_UM-01-S0701.pdf pages 16-24
+m1-um-zh: pages=24 crop=[84, 791] figures=19 raster=19 dropped(tiny=29 header/footer=0 repeated=0) tables checked=40 unchecked=1 headings=toc:20 check_page=False toc_pages=[1] (147s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7848.15it/s]
+2026-10-31 19:16:42,304 MatchingPostProcessor WARNING  1 of 245 pdf cells matched neither a row nor a column band of the 11x4 grid and were dropped from the table
+2026-10-31 19:17:20,152 MatchingPostProcessor WARNING  1 of 55 pdf cells matched neither a row nor a column band of the 2x4 grid and were dropped from the table
+  docling EV-SpecSheet-EN_SS-01-S0265.pdf pages 1-15
+Skipping page separator extraction on page 20: 5034 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+  docling EV-SpecSheet-EN_SS-01-S0265.pdf pages 16-22
+ev-ss-en: pages=22 crop=[64, 794] figures=15 raster=0 dropped(tiny=42 header/footer=0 repeated=0) tables checked=36 unchecked=1 headings=none:0 check_page=False toc_pages=[] (138s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  98%|█████████▊| 751/770 [00:00<00:00, 7505.48it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7528.85it/s]
+Skipping page separator extraction on page 4: 15799 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+Skipping page separator extraction on page 5: 12753 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+Skipping page separator extraction on page 6: 6779 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+Skipping page separator extraction on page 12: 5955 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+  docling AFS-SpecSheet-EN_SS-01-S0340.pdf pages 1-15
+afs-ss-en: pages=15 crop=[72, 794] figures=14 raster=1 dropped(tiny=31 header/footer=0 repeated=0) tables checked=26 unchecked=0 headings=none:0 check_page=False toc_pages=[] (110s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  93%|█████████▎| 716/770 [00:00<00:00, 7159.14it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7204.10it/s]
+Skipping page separator extraction on page 13: 6222 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+  docling EV-SpecSheet_SS-01-S0264.pdf pages 1-14
+ev-ss-zh: pages=14 crop=[61, 792] figures=19 raster=0 dropped(tiny=27 header/footer=0 repeated=0) tables checked=25 unchecked=0 headings=none:0 check_page=False toc_pages=[] (121s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 664/770 [00:00<00:00, 6594.49it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6740.07it/s]
+  docling OMX_MIT_Mode_v10.1.pdf pages 1-11
+omx-mit: pages=11 crop=[52, 788] figures=0 raster=0 dropped(tiny=11 header/footer=0 repeated=0) tables checked=6 unchecked=0 headings=outline:17 check_page=True toc_pages=[2] (44s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  99%|█████████▊| 760/770 [00:00<00:00, 7597.69it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7606.64it/s]
+2026-10-31 19:23:03,237 MatchingPostProcessor WARNING  2 of 18 pdf cells matched neither a row nor a column band of the 3x5 grid and were dropped from the table
+2026-10-31 19:23:07,955 MatchingPostProcessor WARNING  3 of 35 pdf cells matched neither a row nor a column band of the 6x4 grid and were dropped from the table
+  docling M1-SpecSheet_SS-01-S0647_20260827.pdf pages 1-8
+m1-ss: pages=8 crop=[68, 792] figures=14 raster=13 dropped(tiny=12 header/footer=0 repeated=0) tables checked=15 unchecked=1 headings=none:0 check_page=False toc_pages=[] (58s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  86%|████████▋ | 665/770 [00:00<00:00, 6629.44it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6719.85it/s]
+2026-10-31 19:24:19,426 MatchingPostProcessor WARNING  6 of 20 pdf cells matched neither a row nor a column band of the 7x3 grid and were dropped from the table
+2026-10-31 19:24:21,148 MatchingPostProcessor WARNING  5 of 17 pdf cells matched neither a row nor a column band of the 6x3 grid and were dropped from the table
+  docling RMS1-SpecSheet-EN_20260616.pdf pages 1-8
+rms1-ss-en: pages=8 crop=[44, 811] figures=14 raster=8 dropped(tiny=9 header/footer=0 repeated=0) tables checked=8 unchecked=5 headings=toc:9 check_page=True toc_pages=[1] (44s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  99%|█████████▊| 760/770 [00:00<00:00, 7596.46it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7601.97it/s]
+Skipping page separator extraction on page 2: 14659 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+Skipping page separator extraction on page 6: 33837 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+  docling DEV-SpecSheet_SS-01-S0571.pdf pages 1-7
+dev-ss: pages=7 crop=[61, 792] figures=7 raster=1 dropped(tiny=17 header/footer=0 repeated=0) tables checked=18 unchecked=0 headings=none:0 check_page=False toc_pages=[] (62s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  91%|█████████ | 700/770 [00:00<00:00, 6995.34it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7127.30it/s]
+  docling LC1-SpecSheet_SS-01-S0699.pdf pages 1-7
+lc1-ss: pages=7 crop=[82, 793] figures=8 raster=7 dropped(tiny=13 header/footer=0 repeated=0) tables checked=12 unchecked=1 headings=none:0 check_page=False toc_pages=[] (51s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  96%|█████████▋| 743/770 [00:00<00:00, 7421.09it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7391.44it/s]
+  docling OMS2-SpecSheet-20260312.pdf pages 1-7
+oms2-ss: pages=7 crop=[44, 811] figures=7 raster=5 dropped(tiny=12 header/footer=0 repeated=0) tables checked=5 unchecked=5 headings=toc:9 check_page=True toc_pages=[1] (37s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  98%|█████████▊| 754/770 [00:00<00:00, 7533.92it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7560.05it/s]
+  docling BVP-SpecSheet-EN_SS-01-S0596.pdf pages 1-6
+bvp-ss-en: pages=6 crop=[58, 744] figures=3 raster=0 dropped(tiny=11 header/footer=0 repeated=0) tables checked=14 unchecked=0 headings=none:0 check_page=False toc_pages=[] (52s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  95%|█████████▍| 730/770 [00:00<00:00, 7295.17it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7361.45it/s]
+  docling BVP-SpecSheet_SS-01-S0595.pdf pages 1-6
+bvp-ss-zh: pages=6 crop=[58, 743] figures=4 raster=0 dropped(tiny=10 header/footer=0 repeated=0) tables checked=14 unchecked=0 headings=none:0 check_page=False toc_pages=[] (54s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7827.24it/s]
+  docling OMS1-SpecSheet-20261006.pdf pages 1-6
+oms1-ss: pages=6 crop=[44, 811] figures=9 raster=8 dropped(tiny=8 header/footer=0 repeated=0) tables checked=7 unchecked=2 headings=outline:9 check_page=True toc_pages=[1] (35s)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  96%|█████████▌| 740/770 [00:00<00:00, 7396.85it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 7442.38it/s]
+  docling RMS1校正手法-v2-20261015.pdf pages 1-5
+rms1-cal: pages=5 crop=[52, 788] figures=4 raster=4 dropped(tiny=5 header/footer=0 repeated=0) tables checked=4 unchecked=0 headings=outline:7 check_page=True toc_pages=[] (28s)
+== re-derive with final gen_gates.py (docling cached) 2026-10-31T19:29:56+08:00
+canopen-zh: pages=173 crop=[52, 798] figures=61 raster=61 dropped(tiny=173 header/footer=0 repeated=0) colour=0 tables checked=193 unchecked=3 headings=toc:168 check_page=True toc_pages=[2, 3, 4] (48s)
+canopen-en: pages=169 crop=[52, 798] figures=61 raster=61 dropped(tiny=169 header/footer=0 repeated=0) colour=0 tables checked=186 unchecked=6 headings=toc:168 check_page=True toc_pages=[2, 3, 4] (46s)
+ev-um: pages=58 crop=[0, 796] figures=78 raster=0 dropped(tiny=34 header/footer=0 repeated=0) colour=22 tables checked=138 unchecked=8 headings=outline:121 check_page=True toc_pages=[1, 2] (13s)
+cia402: pages=55 crop=[54, 788] figures=20 raster=20 dropped(tiny=55 header/footer=0 repeated=0) colour=0 tables checked=46 unchecked=3 headings=toc:141 check_page=True toc_pages=[2, 3, 4] (11s)
+bvp-com-en: pages=47 crop=[65, 735] figures=7 raster=7 dropped(tiny=49 header/footer=0 repeated=0) colour=0 tables checked=82 unchecked=3 headings=toc:47 check_page=True toc_pages=[1] (3s)
+dev-com-en: pages=47 crop=[69, 794] figures=8 raster=8 dropped(tiny=2 header/footer=0 repeated=0) colour=0 tables checked=84 unchecked=3 headings=outline:52 check_page=True toc_pages=[1] (3s)
+bvp-com-zh: pages=46 crop=[60, 794] figures=7 raster=0 dropped(tiny=2 header/footer=0 repeated=0) colour=1 tables checked=83 unchecked=3 headings=toc:52 check_page=True toc_pages=[2] (3s)
+dev-com-zh: pages=46 crop=[69, 794] figures=7 raster=0 dropped(tiny=0 header/footer=0 repeated=0) colour=0 tables checked=84 unchecked=2 headings=outline:52 check_page=True toc_pages=[1] (3s)
+ev-com-en: pages=39 crop=[69, 794] figures=3 raster=3 dropped(tiny=0 header/footer=0 repeated=0) colour=0 tables checked=74 unchecked=2 headings=outline:52 check_page=True toc_pages=[1] (2s)
+lc1-com: pages=36 crop=[97, 792] figures=3 raster=0 dropped(tiny=36 header/footer=0 repeated=0) colour=0 tables checked=86 unchecked=4 headings=toc:48 check_page=True toc_pages=[1] (2s)
+dev-um-en: pages=29 crop=[0, 796] figures=30 raster=19 dropped(tiny=16 header/footer=0 repeated=0) colour=4 tables checked=40 unchecked=1 headings=toc:40 check_page=True toc_pages=[1] (6s)
+dev-um-zh: pages=28 crop=[84, 791] figures=24 raster=15 dropped(tiny=38 header/footer=0 repeated=0) colour=5 tables checked=46 unchecked=1 headings=toc:41 check_page=True toc_pages=[1] (6s)
+m1-um-en: pages=24 crop=[80, 791] figures=21 raster=20 dropped(tiny=32 header/footer=0 repeated=0) colour=1 tables checked=36 unchecked=4 headings=toc:33 check_page=True toc_pages=[1] (5s)
+m1-um-zh: pages=24 crop=[84, 791] figures=20 raster=19 dropped(tiny=29 header/footer=0 repeated=0) colour=1 tables checked=39 unchecked=2 headings=toc:33 check_page=True toc_pages=[1] (6s)
+ev-ss-en: pages=22 crop=[64, 794] figures=23 raster=0 dropped(tiny=42 header/footer=0 repeated=0) colour=8 tables checked=36 unchecked=1 headings=none:0 check_page=False toc_pages=[] (4s)
+afs-ss-en: pages=15 crop=[72, 794] figures=18 raster=1 dropped(tiny=31 header/footer=0 repeated=0) colour=4 tables checked=26 unchecked=0 headings=none:0 check_page=False toc_pages=[] (4s)
+ev-ss-zh: pages=14 crop=[61, 792] figures=22 raster=0 dropped(tiny=27 header/footer=0 repeated=0) colour=3 tables checked=25 unchecked=0 headings=none:0 check_page=False toc_pages=[] (4s)
+omx-mit: pages=11 crop=[52, 788] figures=0 raster=0 dropped(tiny=11 header/footer=0 repeated=0) colour=0 tables checked=5 unchecked=1 headings=outline:17 check_page=True toc_pages=[2] (1s)
+m1-ss: pages=8 crop=[68, 792] figures=14 raster=13 dropped(tiny=12 header/footer=0 repeated=0) colour=0 tables checked=15 unchecked=1 headings=none:0 check_page=False toc_pages=[] (4s)
+rms1-ss-en: pages=8 crop=[44, 811] figures=14 raster=8 dropped(tiny=9 header/footer=0 repeated=0) colour=0 tables checked=8 unchecked=5 headings=toc:9 check_page=True toc_pages=[1] (4s)
+dev-ss: pages=7 crop=[61, 792] figures=10 raster=1 dropped(tiny=17 header/footer=0 repeated=0) colour=3 tables checked=18 unchecked=0 headings=none:0 check_page=False toc_pages=[] (3s)
+lc1-ss: pages=7 crop=[82, 793] figures=8 raster=7 dropped(tiny=13 header/footer=0 repeated=0) colour=0 tables checked=12 unchecked=1 headings=none:0 check_page=False toc_pages=[] (3s)
+oms2-ss: pages=7 crop=[44, 811] figures=7 raster=5 dropped(tiny=12 header/footer=0 repeated=0) colour=0 tables checked=5 unchecked=5 headings=toc:9 check_page=True toc_pages=[1] (3s)
+bvp-ss-en: pages=6 crop=[58, 744] figures=6 raster=0 dropped(tiny=11 header/footer=0 repeated=0) colour=3 tables checked=14 unchecked=0 headings=none:0 check_page=False toc_pages=[] (1s)
+bvp-ss-zh: pages=6 crop=[58, 743] figures=7 raster=0 dropped(tiny=10 header/footer=0 repeated=0) colour=3 tables checked=14 unchecked=0 headings=none:0 check_page=False toc_pages=[] (1s)
+oms1-ss: pages=6 crop=[44, 811] figures=9 raster=8 dropped(tiny=8 header/footer=0 repeated=0) colour=0 tables checked=7 unchecked=2 headings=outline:9 check_page=True toc_pages=[1] (2s)
+rms1-cal: pages=5 crop=[52, 788] figures=4 raster=4 dropped(tiny=5 header/footer=0 repeated=0) colour=0 tables checked=4 unchecked=0 headings=outline:7 check_page=True toc_pages=[] (2s)

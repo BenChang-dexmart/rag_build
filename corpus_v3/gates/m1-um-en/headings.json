@@ -1,0 +1,246 @@
+{
+ "doc_id": "m1-um-en",
+ "pdf_sha256": "2279717ed73472fb0a3b4e8ded4482b0e907811dc0304045ca675c59ef078624",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "toc",
+ "toc_pages": [
+  1
+ ],
+ "page_offset": 0,
+ "check_page": true,
+ "offset_votes": 33,
+ "entries": [
+  {
+   "level": 1,
+   "printed_page": 2,
+   "title": "1. CONFIRM BEFORE USING THE PRODUCT",
+   "num": "1",
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 2,
+   "title": "1.1. Related documents",
+   "num": "1.1",
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 2,
+   "title": "1.2. Safety Precautions",
+   "num": "1.2",
+   "page": 2
+  },
+  {
+   "level": 1,
+   "printed_page": 3,
+   "title": "2. PREPARE",
+   "num": "2",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "2.1. Product Confirmation",
+   "num": "2.1",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "2.2. Product Model Identification",
+   "num": "2.2",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "2.3. The combination of drive and motor",
+   "num": "2.3",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 5,
+   "title": "2.4. Driver component names and descriptions",
+   "num": "2.4",
+   "page": 5
+  },
+  {
+   "level": 1,
+   "printed_page": 6,
+   "title": "3. INSTALLATION AND CONNECTION",
+   "num": "3",
+   "page": 6
+  },
+  {
+   "level": 2,
+   "printed_page": 6,
+   "title": "3.1. Driver installation",
+   "num": "3.1",
+   "page": 6
+  },
+  {
+   "level": 2,
+   "printed_page": 7,
+   "title": "3.2. Installation dimensions",
+   "num": "3.2",
+   "page": 7
+  },
+  {
+   "level": 2,
+   "printed_page": 7,
+   "title": "3.3. Connection diagram",
+   "num": "3.3",
+   "page": 7
+  },
+  {
+   "level": 2,
+   "printed_page": 8,
+   "title": "3.4. Digital input",
+   "num": "3.4",
+   "page": 8
+  },
+  {
+   "level": 3,
+   "printed_page": 9,
+   "title": "3.4.1. Digital input parameters",
+   "num": "3.4.1",
+   "page": 9
+  },
+  {
+   "level": 3,
+   "printed_page": 10,
+   "title": "3.4.2. Digital input function",
+   "num": "3.4.2",
+   "page": 10
+  },
+  {
+   "level": 2,
+   "printed_page": 11,
+   "title": "3.5. Digital output",
+   "num": "3.5",
+   "page": 11
+  },
+  {
+   "level": 3,
+   "printed_page": 11,
+   "title": "3.5.1. Digital output parameters",
+   "num": "3.5.1",
+   "page": 11
+  },
+  {
+   "level": 3,
+   "printed_page": 12,
+   "title": "3.5.2. Digital output function",
+   "num": "3.5.2",
+   "page": 12
+  },
+  {
+   "level": 1,
+   "printed_page": 13,
+   "title": "4. OPERATE",
+   "num": "4",
+   "page": 13
+  },
+  {
+   "level": 2,
+   "printed_page": 13,
+   "title": "4.1. Motor status description",
+   "num": "4.1",
+   "page": 13
+  },
+  {
+   "level": 2,
+   "printed_page": 14,
+   "title": "4.2. Operating data and torque limiting function",
+   "num": "4.2",
+   "page": 14
+  },
+  {
+   "level": 2,
+   "printed_page": 15,
+   "title": "4.3. Control mode setting",
+   "num": "4.3",
+   "page": 15
+  },
+  {
+   "level": 3,
+   "printed_page": 15,
+   "title": "4.3.1. Control method setting parameters",
+   "num": "4.3.1",
+   "page": 15
+  },
+  {
+   "level": 2,
+   "printed_page": 16,
+   "title": "4.4. Speed Mode",
+   "num": "4.4",
+   "page": 16
+  },
+  {
+   "level": 3,
+   "printed_page": 16,
+   "title": "4.4.1. Using speed mode parameter settings",
+   "num": "4.4.1",
+   "page": 16
+  },
+  {
+   "level": 3,
+   "printed_page": 16,
+   "title": "4.4.2. Speed Operation Mode (OP Mode) )",
+   "num": "4.4.2",
+   "page": 16
+  },
+  {
+   "level": 2,
+   "printed_page": 19,
+   "title": "4.5. Duty mode",
+   "num": "4.5",
+   "page": 19
+  },
+  {
+   "level": 3,
+   "printed_page": 19,
+   "title": "4.5.1. using Duty mode",
+   "num": "4.5.1",
+   "page": 19
+  },
+  {
+   "level": 3,
+   "printed_page": 20,
+   "title": "4.5.2. Duty Operation Mode ( OP mode )",
+   "num": "4.5.2",
+   "page": 20
+  },
+  {
+   "level": 2,
+   "printed_page": 23,
+   "title": "4.6. Position (Multi-drive) mode",
+   "num": "4.6",
+   "page": 23
+  },
+  {
+   "level": 3,
+   "printed_page": 23,
+   "title": "4.6.1. Parameter settings for Duty mode",
+   "num": "4.6.1",
+   "page": 23
+  },
+  {
+   "level": 1,
+   "printed_page": 23,
+   "title": "A1 - ALARM",
+   "num": null,
+   "page": 23
+  },
+  {
+   "level": 1,
+   "printed_page": 24,
+   "title": "REVISION HISTORY",
+   "num": null,
+   "page": 24
+  }
+ ]
+}

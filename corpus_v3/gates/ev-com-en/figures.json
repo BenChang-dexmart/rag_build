@@ -1,0 +1,57 @@
+{
+ "doc_id": "ev-com-en",
+ "pdf_sha256": "ec9ea296535fcffabdd444fb0477d2a3eb8fd66a7cc59c87dd1870ad213387fe",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "pages": {
+  "3": {
+   "figures": [
+    {
+     "id": "p3-f1",
+     "bbox": [
+      290.1,
+      125.1,
+      470.1,
+      217.2
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.72,
+     "words": []
+    },
+    {
+     "id": "p3-f2",
+     "bbox": [
+      35.3,
+      242.6,
+      397.3,
+      342.7
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "24": {
+   "figures": [
+    {
+     "id": "p24-f1",
+     "bbox": [
+      34.4,
+      451.5,
+      428.2,
+      560.2
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  }
+ }
+}

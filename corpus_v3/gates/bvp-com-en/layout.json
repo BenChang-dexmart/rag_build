@@ -1,0 +1,25 @@
+{
+ "doc_id": "bvp-com-en",
+ "pdf_sha256": "5744e4eccc810d1807bd58145d8805d05d0753b53e62296debdbe4b5726b8450",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  65,
+  735
+ ],
+ "lines": [
+  "#.#",
+  "#June#",
+  "BVPCommunicationManual",
+  "DEXMARTTECHNOLOGYCORP.",
+  "Model:BVP",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "ThisdocumentcontainsconfidentialinformationbelongingtoDexmart.Unauthorizeddisclosureor",
+  "UM-#-S#",
+  "https://www.dexmart.com.tw",
+  "useisstrictlyprohibited."
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

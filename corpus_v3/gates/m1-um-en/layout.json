@@ -1,0 +1,25 @@
+{
+ "doc_id": "m1-um-en",
+ "pdf_sha256": "2279717ed73472fb0a3b4e8ded4482b0e907811dc0304045ca675c59ef078624",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  80,
+  791
+ ],
+ "lines": [
+  "#.#",
+  "#January#",
+  "DEXMARTTechnologyCorporation",
+  "DexmartTechnologyCorporation.,#F-#,No.#,BannanRoad,ZhongheDistrict,NewTaipeiCity",
+  "M#SeriesDCBrushlessMotorDriverUserManual",
+  "Model:M#",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "Telephone:+#-#-#-#Fax:+#-#-#-#Website:https://www.dexmart.com.tw",
+  "UM-#-S#",
+  "創盟電子工業股份有限公司"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

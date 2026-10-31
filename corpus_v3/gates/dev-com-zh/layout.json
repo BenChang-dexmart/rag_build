@@ -1,0 +1,23 @@
+{
+ "doc_id": "dev-com-zh",
+ "pdf_sha256": "a6c7b1d00af60ac45a2ac31f79d44cb77cffade94ade301a896429433bc9c216",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  69,
+  794
+ ],
+ "lines": [
+  "#.#",
+  "#August#",
+  "DEV驅動器通訊說明書",
+  "DEXMARTTECHNOLOGYCORP.",
+  "Model:DEV",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "UM-#-S#",
+  "http//www.dexmart.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

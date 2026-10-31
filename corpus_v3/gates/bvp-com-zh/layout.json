@@ -1,0 +1,22 @@
+{
+ "doc_id": "bvp-com-zh",
+ "pdf_sha256": "3be26c9355711a91403fad3f7475bd7c9a4a88554e94095c17fbc3adedfa0d37",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  60,
+  794
+ ],
+ "lines": [
+  "#.#",
+  "#January#",
+  "(UM-#-S#)",
+  "BVP系列(J#)直流無刷馬達驅動器通訊手冊",
+  "DEXMARTTECHNOLOGYCORP",
+  "Model:BVP",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

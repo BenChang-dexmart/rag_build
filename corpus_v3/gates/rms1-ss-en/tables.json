@@ -1,0 +1,170 @@
+{
+ "doc_id": "rms1-ss-en",
+ "pdf_sha256": "30581dce86beef6ce9cbd1cc7db160fe247309fabb1b1abef6fae398e1c2dfd4",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "pages": {
+  "1": [
+   {
+    "cols": 1,
+    "rows": 9,
+    "bbox": [
+     28.0,
+     99.5,
+     566.8,
+     202.2
+    ],
+    "check": false,
+    "why": "TOC page (the TOC is dropped, R3b)"
+   }
+  ],
+  "2": [
+   {
+    "cols": 3,
+    "rows": 6,
+    "bbox": [
+     27.5,
+     94.7,
+     568.8,
+     294.2
+    ],
+    "check": true
+   },
+   {
+    "cols": 2,
+    "rows": 9,
+    "bbox": [
+     27.7,
+     330.5,
+     569.2,
+     609.7
+    ],
+    "check": true
+   },
+   {
+    "cols": 2,
+    "rows": 3,
+    "bbox": [
+     27.2,
+     634.8,
+     571.4,
+     741.4
+    ],
+    "check": true
+   }
+  ],
+  "3": [
+   {
+    "cols": 3,
+    "rows": 13,
+    "bbox": [
+     27.6,
+     61.3,
+     565.2,
+     476.0
+    ],
+    "check": true
+   }
+  ],
+  "5": [
+   {
+    "cols": 2,
+    "rows": 3,
+    "bbox": [
+     27.7,
+     261.9,
+     289.1,
+     369.1
+    ],
+    "check": true
+   },
+   {
+    "cols": 2,
+    "rows": 9,
+    "bbox": [
+     27.9,
+     388.4,
+     287.4,
+     595.9
+    ],
+    "check": false,
+    "why": "overlaps a figure box"
+   },
+   {
+    "cols": 2,
+    "rows": 4,
+    "bbox": [
+     27.8,
+     606.8,
+     287.8,
+     698.2
+    ],
+    "check": true
+   }
+  ],
+  "6": [
+   {
+    "cols": 2,
+    "rows": 5,
+    "bbox": [
+     27.8,
+     64.3,
+     287.8,
+     243.0
+    ],
+    "check": false,
+    "why": "overlaps a figure box"
+   },
+   {
+    "cols": 2,
+    "rows": 7,
+    "bbox": [
+     27.7,
+     265.0,
+     288.0,
+     424.5
+    ],
+    "check": false,
+    "why": "overlaps a figure box"
+   },
+   {
+    "cols": 2,
+    "rows": 3,
+    "bbox": [
+     27.3,
+     446.4,
+     568.1,
+     606.1
+    ],
+    "check": false,
+    "why": "overlaps a figure box"
+   }
+  ],
+  "7": [
+   {
+    "cols": 2,
+    "rows": 2,
+    "bbox": [
+     27.5,
+     52.4,
+     567.6,
+     189.7
+    ],
+    "check": true
+   }
+  ],
+  "8": [
+   {
+    "cols": 3,
+    "rows": 5,
+    "bbox": [
+     27.5,
+     292.5,
+     568.1,
+     448.5
+    ],
+    "check": true
+   }
+  ]
+ }
+}

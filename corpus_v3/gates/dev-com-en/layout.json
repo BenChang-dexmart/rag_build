@@ -1,0 +1,23 @@
+{
+ "doc_id": "dev-com-en",
+ "pdf_sha256": "43218192e0541ef38ba51e23fb2a515832cd65e92ba245aa58cdbf60684e3c65",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  69,
+  794
+ ],
+ "lines": [
+  "#.#",
+  "#August#",
+  "DEVCommunicationManual",
+  "DEXMARTTECHNOLOGYCORP.",
+  "Model:DEV",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "UM-#-S#",
+  "http//www.dexmart.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

@@ -1,0 +1,25 @@
+{
+ "doc_id": "m1-ss",
+ "pdf_sha256": "3ffef35a02e92be906d3255ef0f9419302e61f02a5c56ee235bfbb4a089f7079",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  68,
+  792
+ ],
+ "lines": [
+  "#.#",
+  "#August#",
+  "DEXMARTTechnologyCorporation",
+  "M#系列直流無刷/伺服馬達驅動器規格書",
+  "Model:M#",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "SS-#-S#",
+  "創盟電子工業股份有限公司",
+  "創盟電子工業股份有限公司新北市中和區板南路#號#樓-#",
+  "電話:+#-#-#-#傳真:+#-#-#-#網址:https://www.dexmart.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

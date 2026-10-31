@@ -1,0 +1,159 @@
+{
+ "doc_id": "lc1-ss",
+ "pdf_sha256": "7d70595b3a4c7ea6624246f825e4ce8ce57338c652503766d4ef632e4eb317de",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "pages": {
+  "1": {
+   "figures": [
+    {
+     "id": "p1-f1",
+     "bbox": [
+      392.7,
+      118.4,
+      524.4,
+      204.9
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "2": {
+   "figures": [
+    {
+     "id": "p2-f1",
+     "bbox": [
+      67.6,
+      113.1,
+      326.4,
+      304.9
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p2-f2",
+     "bbox": [
+      320.4,
+      439.0,
+      518.2,
+      532.6
+     ],
+     "source": "docling",
+     "raster": false,
+     "raster_cover": 0.37,
+     "words": [
+      [
+       "備註",
+       410.7,
+       441.3,
+       426.8,
+       449.4
+      ]
+     ]
+    }
+   ],
+   "exclude": [
+    [
+     35.5,
+     438.1,
+     518.4,
+     532.2
+    ],
+    [
+     411,
+     441,
+     427,
+     449
+    ],
+    [
+     427,
+     442,
+     429,
+     450
+    ]
+   ]
+  },
+  "4": {
+   "figures": [
+    {
+     "id": "p4-f1",
+     "bbox": [
+      72.8,
+      118.2,
+      561.1,
+      705.5
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "5": {
+   "figures": [
+    {
+     "id": "p5-f1",
+     "bbox": [
+      60.8,
+      262.6,
+      271.7,
+      400.3
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p5-f2",
+     "bbox": [
+      286.5,
+      406.0,
+      434.6,
+      489.1
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p5-f3",
+     "bbox": [
+      67.5,
+      407.2,
+      248.5,
+      487.6
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p5-f4",
+     "bbox": [
+      79.7,
+      525.1,
+      420.7,
+      769.7
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "doc_id": "ev-ss-en",
+ "pdf_sha256": "c79873ecf7438aaca1649c123e330d37d3ffda745cb4b01693e7a97ac6b7a2d6",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  64,
+  794
+ ],
+ "lines": [
+  "#.#",
+  "#August#",
+  "EVSeries(E#)BLDCMotorDriveDatasheet",
+  "Model:EV",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "SS-#-S#(PGNSS-#-#)",
+  "TEL:+#-#-#-#FAX:+#-#-#-#",
+  "TrummanTechnologyCorp",
+  "TrummanTechnologyCorp#F,No.#,LideSt.ZhongheDist.,NewTaipeiCity#,Taiwan",
+  "https://www.dexmart.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

@@ -1,0 +1,19 @@
+{
+ "doc_id": "ev-um",
+ "pdf_sha256": "a46f071a6eb8f160f1fc89e7ca09f554f5a649ec7a32c7d54d5c728f0d4e7a7d",
+ "gen_gates": "29152b7cc3fdeb87",
+ "docling": "2.140.0",
+ "crop": [
+  39,
+  796
+ ],
+ "lines": [
+  "#.#",
+  "#Jan#",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "TRUMMANTECHNOLOGYCORP"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

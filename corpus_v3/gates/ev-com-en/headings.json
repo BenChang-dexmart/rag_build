@@ -1,0 +1,325 @@
+{
+ "doc_id": "ev-com-en",
+ "pdf_sha256": "ec9ea296535fcffabdd444fb0477d2a3eb8fd66a7cc59c87dd1870ad213387fe",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "outline",
+ "toc_pages": [
+  1
+ ],
+ "check_page": true,
+ "entries": [
+  {
+   "level": 1,
+   "page": 2,
+   "title": "1. Overview",
+   "num": "1"
+  },
+  {
+   "level": 1,
+   "page": 3,
+   "title": "2. Standard Modbus communication mode",
+   "num": "2"
+  },
+  {
+   "level": 2,
+   "page": 4,
+   "title": "2.1 Query message",
+   "num": "2.1"
+  },
+  {
+   "level": 2,
+   "page": 5,
+   "title": "2.2 Response message format",
+   "num": "2.2"
+  },
+  {
+   "level": 3,
+   "page": 5,
+   "title": "2.2.1 Normal response",
+   "num": "2.2.1"
+  },
+  {
+   "level": 3,
+   "page": 5,
+   "title": "2.2.2 No response",
+   "num": "2.2.2"
+  },
+  {
+   "level": 3,
+   "page": 5,
+   "title": "2.2.3 Exception response",
+   "num": "2.2.3"
+  },
+  {
+   "level": 2,
+   "page": 7,
+   "title": "2.3 Modbus function code",
+   "num": "2.3"
+  },
+  {
+   "level": 3,
+   "page": 7,
+   "title": "2.3.1 Read holding register (03h)",
+   "num": "2.3.1"
+  },
+  {
+   "level": 3,
+   "page": 8,
+   "title": "2.3.2 Writing to a holding register (06h)",
+   "num": "2.3.2"
+  },
+  {
+   "level": 3,
+   "page": 9,
+   "title": "2.3.3 Writing to multiple holding registers (10h)",
+   "num": "2.3.3"
+  },
+  {
+   "level": 1,
+   "page": 11,
+   "title": "3. Registers, operation data, and parameters",
+   "num": "3"
+  },
+  {
+   "level": 2,
+   "page": 11,
+   "title": "3.1 Operation commands",
+   "num": "3.1"
+  },
+  {
+   "level": 2,
+   "page": 11,
+   "title": "3.2 Maintenance commands",
+   "num": "3.2"
+  },
+  {
+   "level": 2,
+   "page": 11,
+   "title": "3.3 Monitor commands",
+   "num": "3.3"
+  },
+  {
+   "level": 3,
+   "page": 11,
+   "title": "3.3.1 Dynamic data",
+   "num": "3.3.1"
+  },
+  {
+   "level": 3,
+   "page": 14,
+   "title": "3.3.2 Motor state description",
+   "num": "3.3.2"
+  },
+  {
+   "level": 3,
+   "page": 14,
+   "title": "3.3.3 Monitor data",
+   "num": "3.3.3"
+  },
+  {
+   "level": 3,
+   "page": 16,
+   "title": "3.3.4 Alarm history",
+   "num": "3.3.4"
+  },
+  {
+   "level": 2,
+   "page": 17,
+   "title": "3.4 Parameters and operation data",
+   "num": "3.4"
+  },
+  {
+   "level": 3,
+   "page": 17,
+   "title": "3.4.1 Operation data",
+   "num": "3.4.1"
+  },
+  {
+   "level": 3,
+   "page": 18,
+   "title": "3.4.2 Motor parameters",
+   "num": "3.4.2"
+  },
+  {
+   "level": 3,
+   "page": 18,
+   "title": "3.4.3 I/O parameters",
+   "num": "3.4.3"
+  },
+  {
+   "level": 3,
+   "page": 20,
+   "title": "3.4.4 Operation parameters",
+   "num": "3.4.4"
+  },
+  {
+   "level": 3,
+   "page": 21,
+   "title": "3.4.5 Analog and pulse input parameters",
+   "num": "3.4.5"
+  },
+  {
+   "level": 3,
+   "page": 22,
+   "title": "3.4.6 Protect parameters",
+   "num": "3.4.6"
+  },
+  {
+   "level": 3,
+   "page": 22,
+   "title": "3.4.7 Communication parameters",
+   "num": "3.4.7"
+  },
+  {
+   "level": 1,
+   "page": 24,
+   "title": "4. Multi-drive control",
+   "num": "4"
+  },
+  {
+   "level": 2,
+   "page": 24,
+   "title": "4.1 To use Multi-drive",
+   "num": "4.1"
+  },
+  {
+   "level": 2,
+   "page": 24,
+   "title": "4.2 Multi-drive communication mode",
+   "num": "4.2"
+  },
+  {
+   "level": 2,
+   "page": 25,
+   "title": "4.3 Multi-drive command data",
+   "num": "4.3"
+  },
+  {
+   "level": 2,
+   "page": 25,
+   "title": "4.4 Multi-drive Modbus function code (FC)",
+   "num": "4.4"
+  },
+  {
+   "level": 2,
+   "page": 26,
+   "title": "4.5 Multi-drive query format (65h)",
+   "num": "4.5"
+  },
+  {
+   "level": 2,
+   "page": 26,
+   "title": "4.6 Multi-drive response format (66h, 67h)",
+   "num": "4.6"
+  },
+  {
+   "level": 2,
+   "page": 27,
+   "title": "4.7 Multi-drive commands",
+   "num": "4.7"
+  },
+  {
+   "level": 2,
+   "page": 27,
+   "title": "4.8 I/O function in Multi-drive",
+   "num": "4.8"
+  },
+  {
+   "level": 2,
+   "page": 28,
+   "title": "4.9 Multi-drive message examples",
+   "num": "4.9"
+  },
+  {
+   "level": 3,
+   "page": 28,
+   "title": "4.9.1 Continuous (speed) operation",
+   "num": "4.9.1"
+  },
+  {
+   "level": 3,
+   "page": 30,
+   "title": "4.9.2 Positioning operation",
+   "num": "4.9.2"
+  },
+  {
+   "level": 1,
+   "page": 31,
+   "title": "5. Multi-drive lite control",
+   "num": "5"
+  },
+  {
+   "level": 2,
+   "page": 31,
+   "title": "5.1 To use Multi-drive lite",
+   "num": "5.1"
+  },
+  {
+   "level": 2,
+   "page": 31,
+   "title": "5.2 Multi-drive lite communication mode",
+   "num": "5.2"
+  },
+  {
+   "level": 2,
+   "page": 31,
+   "title": "5.3 Multi-drive lite command data",
+   "num": "5.3"
+  },
+  {
+   "level": 2,
+   "page": 31,
+   "title": "5.4 Multi-drive lite Modbus function code (FC)",
+   "num": "5.4"
+  },
+  {
+   "level": 2,
+   "page": 32,
+   "title": "5.5 Multi-drive lite query format (41h)",
+   "num": "5.5"
+  },
+  {
+   "level": 2,
+   "page": 33,
+   "title": "5.6 Multi-drive lite commands",
+   "num": "5.6"
+  },
+  {
+   "level": 2,
+   "page": 33,
+   "title": "5.7 Multi-drive lite Echo bit field",
+   "num": "5.7"
+  },
+  {
+   "level": 2,
+   "page": 34,
+   "title": "5.8 Multi-drive lite response format (42h, 43h)",
+   "num": "5.8"
+  },
+  {
+   "level": 2,
+   "page": 35,
+   "title": "5.9 Multi-drive let message examples",
+   "num": "5.9"
+  },
+  {
+   "level": 1,
+   "page": 37,
+   "title": "A1 - Protect and alarm code",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 38,
+   "title": "A2 - Operation data source setting",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 39,
+   "title": "Revision history",
+   "num": null
+  }
+ ]
+}

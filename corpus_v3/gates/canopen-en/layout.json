@@ -1,0 +1,19 @@
+{
+ "doc_id": "canopen-en",
+ "pdf_sha256": "fac131154b0b606f9748fd4a6bb2204cb3deeca611d0cd879aa5250a5ad4156e",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  52,
+  798
+ ],
+ "lines": [
+  "DEXMARTCANopen",
+  "DEXMARTTechnologyCorporation",
+  "Page#of#",
+  "ThisdocumentcontainsconfidentialandproprietaryinformationofDexmart.Unauthorizeddisclosure,copying,or",
+  "distributionisstrictlyprohibited.",
+  "創盟電子工業股份有限公司"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

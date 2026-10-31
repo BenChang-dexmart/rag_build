@@ -1,0 +1,24 @@
+{
+ "doc_id": "ev-ss-zh",
+ "pdf_sha256": "59955755522b1244c7cccfae86d31897533c9579a379b3fa82f1a9a6e8196339",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  61,
+  792
+ ],
+ "lines": [
+  "#.#",
+  "#October#",
+  "EV系列直流無刷馬達驅動器產品規格書",
+  "Model:EV",
+  "PGNSS-#(SS-#-S#)",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "創盟電子工業股份有限公司",
+  "創盟電子工業股份有限公司新北市中和區立德街#號#樓",
+  "電話:+#-#-#-#傳真:+#-#-#-#網址:https://www.dexmart.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

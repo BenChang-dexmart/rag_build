@@ -1,0 +1,25 @@
+{
+ "doc_id": "rms1-cal",
+ "pdf_sha256": "4a4e18ee57f0cbafd9120d2f03ef8a669e5180049c9cfb1709b28eef71b6462f",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  52,
+  788
+ ],
+ "lines": [
+  "#",
+  "#-#-#",
+  "DEXMARTTechnologyCorporation",
+  "Date:",
+  "Dexmart.Unauthorizeddisclosure,copying,ordistributionis",
+  "Model:RMS",
+  "Page#of#",
+  "RMS#校正手法",
+  "Revision:",
+  "Thisdocumentcontainsconfidentialandproprietaryinformationof",
+  "strictlyprohibited.",
+  "創盟電子工業股份有限公司"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

@@ -1,0 +1,21 @@
+{
+ "doc_id": "rms1-ss-en",
+ "pdf_sha256": "30581dce86beef6ce9cbd1cc7db160fe247309fabb1b1abef6fae398e1c2dfd4",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  44,
+  811
+ ],
+ "lines": [
+  "#.#",
+  "#May#",
+  "Page#of#",
+  "RMS#-JointMotorServoDrive",
+  "ReleaseDate:",
+  "Revision:",
+  "ThisdocumentcontainsconfidentialandproprietaryinformationofDexmart.Unauthorized",
+  "disclosure,copying,ordistributionisstrictlyprohibited."
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

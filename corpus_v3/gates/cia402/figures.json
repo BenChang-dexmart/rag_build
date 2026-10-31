@@ -1,0 +1,461 @@
+{
+ "doc_id": "cia402",
+ "pdf_sha256": "c29ddb125b8a7a533674e58236c096eb4d63a0eb50544a57dc591ec429902b07",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "pages": {
+  "5": {
+   "figures": [
+    {
+     "id": "p5-f1",
+     "bbox": [
+      28.0,
+      322.1,
+      465.5,
+      675.8
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     464,
+     667,
+     467,
+     678
+    ]
+   ]
+  },
+  "17": {
+   "figures": [
+    {
+     "id": "p17-f1",
+     "bbox": [
+      32.1,
+      124.9,
+      545.1,
+      747.3
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.89,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     497,
+     738,
+     500,
+     749
+    ]
+   ]
+  },
+  "22": {
+   "figures": [
+    {
+     "id": "p22-f1",
+     "bbox": [
+      31.9,
+      89.0,
+      560.6,
+      767.1
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.91,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     559,
+     321,
+     562,
+     332
+    ],
+    [
+     502,
+     756,
+     505,
+     767
+    ]
+   ]
+  },
+  "25": {
+   "figures": [
+    {
+     "id": "p25-f1",
+     "bbox": [
+      33.4,
+      292.5,
+      379.4,
+      383.4
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p25-f2",
+     "bbox": [
+      32.9,
+      433.0,
+      545.2,
+      596.1
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "26": {
+   "figures": [
+    {
+     "id": "p26-f1",
+     "bbox": [
+      32.9,
+      82.8,
+      545.7,
+      382.8
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "29": {
+   "figures": [
+    {
+     "id": "p29-f1",
+     "bbox": [
+      33.7,
+      515.9,
+      567.4,
+      763.0
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     567,
+     756,
+     570,
+     767
+    ]
+   ]
+  },
+  "30": {
+   "figures": [
+    {
+     "id": "p30-f1",
+     "bbox": [
+      37.1,
+      180.4,
+      509.5,
+      434.5
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     509,
+     428,
+     512,
+     439
+    ]
+   ]
+  },
+  "31": {
+   "figures": [
+    {
+     "id": "p31-f1",
+     "bbox": [
+      36.3,
+      63.5,
+      527.3,
+      493.8
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "32": {
+   "figures": [
+    {
+     "id": "p32-f1",
+     "bbox": [
+      35.7,
+      118.7,
+      528.3,
+      548.8
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "33": {
+   "figures": [
+    {
+     "id": "p33-f1",
+     "bbox": [
+      39.4,
+      61.4,
+      529.3,
+      598.3
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "34": {
+   "figures": [
+    {
+     "id": "p34-f1",
+     "bbox": [
+      35.0,
+      61.8,
+      497.0,
+      597.8
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "35": {
+   "figures": [
+    {
+     "id": "p35-f1",
+     "bbox": [
+      35.8,
+      126.4,
+      513.7,
+      341.1
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    },
+    {
+     "id": "p35-f2",
+     "bbox": [
+      28.2,
+      398.1,
+      511.0,
+      631.9
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.94,
+     "words": [
+      [
+       "動作大致如下圖所示",
+       28.3,
+       393.1,
+       118.2,
+       403.1
+      ]
+     ]
+    }
+   ],
+   "exclude": [
+    [
+     28.3,
+     393.1,
+     118.2,
+     403.1
+    ],
+    [
+     28,
+     393,
+     118,
+     403
+    ],
+    [
+     118,
+     392,
+     121,
+     403
+    ]
+   ]
+  },
+  "38": {
+   "figures": [
+    {
+     "id": "p38-f1",
+     "bbox": [
+      31.5,
+      89.8,
+      567.7,
+      479.2
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     567,
+     470,
+     570,
+     481
+    ]
+   ]
+  },
+  "42": {
+   "figures": [
+    {
+     "id": "p42-f1",
+     "bbox": [
+      32.6,
+      94.1,
+      529.8,
+      360.0
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     529,
+     350,
+     532,
+     361
+    ]
+   ]
+  },
+  "43": {
+   "figures": [
+    {
+     "id": "p43-f1",
+     "bbox": [
+      32.2,
+      62.5,
+      546.6,
+      497.1
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "47": {
+   "figures": [
+    {
+     "id": "p47-f1",
+     "bbox": [
+      32.3,
+      86.5,
+      568.4,
+      476.8
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.98,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     567,
+     468,
+     570,
+     479
+    ]
+   ]
+  },
+  "50": {
+   "figures": [
+    {
+     "id": "p50-f1",
+     "bbox": [
+      31.7,
+      239.4,
+      567.5,
+      708.3
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     567,
+     703,
+     570,
+     714
+    ]
+   ]
+  },
+  "54": {
+   "figures": [
+    {
+     "id": "p54-f1",
+     "bbox": [
+      32.3,
+      214.0,
+      567.7,
+      460.3
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 1.0,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     567,
+     456,
+     570,
+     467
+    ]
+   ]
+  }
+ }
+}

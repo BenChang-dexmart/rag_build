@@ -1,0 +1,26 @@
+{
+ "doc_id": "lc1-com",
+ "pdf_sha256": "78a63bcc68d974d7b252d6467a5c9014e3230879c07b9490cf70d42e145a1360",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  97,
+  792
+ ],
+ "lines": [
+  "#.#",
+  "#February#",
+  "*本手冊內容如有變更，恕不另行通知",
+  "DEXMARTTechnologyCorporation",
+  "LC#驅動器通訊說明書",
+  "Model:LC#",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "UM-#-S#",
+  "創盟電子工業股份有限公司",
+  "創盟電子工業股份有限公司新北市中和區板南路#號#樓-#",
+  "電話:+#-#-#-#傳真:+#-#-#-#網址:https://www.dexmart.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

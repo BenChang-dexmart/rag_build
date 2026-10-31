@@ -1,0 +1,25 @@
+{
+ "doc_id": "bvp",
+ "pdf_sha256": "cdf173f5d60cce247c9dd54e8bcc8c13a559f36fbcd1bff9297ea033be850125",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  61,
+  792
+ ],
+ "lines": [
+  "#.#",
+  "#December#",
+  "BVP系列(J#)直流無刷馬達驅動器產品規格書",
+  "Model:BVP",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "SS-#-S#",
+  "motors/drivers",
+  "創盟電子工業股份有限公司",
+  "創盟電子工業股份有限公司新北市中和區立德街#號#樓",
+  "電話:+#-#-#-#傳真:+#-#-#-#網址:http//www.trumman.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

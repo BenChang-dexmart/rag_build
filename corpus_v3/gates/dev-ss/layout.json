@@ -1,0 +1,25 @@
+{
+ "doc_id": "dev-ss",
+ "pdf_sha256": "3d0ca22df55574a6d57511e68ac2da71964743e73d259bc7374115cbdbb7958e",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  61,
+  792
+ ],
+ "lines": [
+  "#.#",
+  "#Dec#",
+  "DEV系列雙驅直流無刷馬達驅動器產品規格書",
+  "DEXMARTTechnologyCorporation",
+  "Model:DEV",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "SS-#-S#",
+  "創盟電子工業股份有限公司",
+  "創盟電子工業股份有限公司新北市中和區板南路#號#樓-#",
+  "電話:+#-#-#-#傳真:+#-#-#-#網址:https://www.dexmart.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

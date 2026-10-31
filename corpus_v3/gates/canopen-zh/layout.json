@@ -1,0 +1,19 @@
+{
+ "doc_id": "canopen-zh",
+ "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  52,
+  798
+ ],
+ "lines": [
+  "DEXMARTCANopen說明",
+  "DEXMARTTechnologyCorporation",
+  "Page#of#",
+  "ThisdocumentcontainsconfidentialandproprietaryinformationofDexmart.Unauthorizeddisclosure,copying,or",
+  "distributionisstrictlyprohibited.",
+  "創盟電子工業股份有限公司"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

@@ -1,0 +1,23 @@
+{
+ "doc_id": "bvp-ss-zh",
+ "pdf_sha256": "cb7e65dbba93d63a2e75976b93d9969506dd4c91dab9b45d35dd0c1bc072da23",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  58,
+  743
+ ],
+ "lines": [
+  "#.#",
+  "#July#",
+  "BVP系列直流無刷馬達驅動器產品規格書",
+  "Model:BVP",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "SS-#-S#",
+  "創盟電子工業股份有限公司新北市中和區板南路#號#樓之#",
+  "電話:+#-#-#-#傳真:+#-#-#-#網址:https://www.dexmart.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

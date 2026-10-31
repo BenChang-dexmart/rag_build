@@ -1,0 +1,740 @@
+{
+ "doc_id": "ev",
+ "pdf_sha256": "a46f071a6eb8f160f1fc89e7ca09f554f5a649ec7a32c7d54d5c728f0d4e7a7d",
+ "gen_gates": "29152b7cc3fdeb87",
+ "docling": "2.140.0",
+ "source": "outline",
+ "toc_pages": [
+  1,
+  2
+ ],
+ "check_page": true,
+ "entries": [
+  {
+   "level": 1,
+   "page": 2,
+   "title": "1. 安全注意事項",
+   "num": "1"
+  },
+  {
+   "level": 1,
+   "page": 3,
+   "title": "2. 準備",
+   "num": "2"
+  },
+  {
+   "level": 2,
+   "page": 3,
+   "title": "2.1. 產品確認",
+   "num": "2.1"
+  },
+  {
+   "level": 2,
+   "page": 3,
+   "title": "2.2. 產品型號識別",
+   "num": "2.2"
+  },
+  {
+   "level": 2,
+   "page": 3,
+   "title": "2.3. 驅動器與馬達的搭配",
+   "num": "2.3"
+  },
+  {
+   "level": 2,
+   "page": 3,
+   "title": "2.4. 機種與產品版本標示說明",
+   "num": "2.4"
+  },
+  {
+   "level": 2,
+   "page": 5,
+   "title": "2.5. 驅動器各部名稱與說明",
+   "num": "2.5"
+  },
+  {
+   "level": 1,
+   "page": 6,
+   "title": "3. 裝設與連接",
+   "num": "3"
+  },
+  {
+   "level": 2,
+   "page": 6,
+   "title": "3.1. 驅動器的裝設",
+   "num": "3.1"
+  },
+  {
+   "level": 2,
+   "page": 7,
+   "title": "3.2. 安裝尺寸圖 (Unit: mm)",
+   "num": "3.2"
+  },
+  {
+   "level": 2,
+   "page": 8,
+   "title": "3.3. 連接",
+   "num": "3.3"
+  },
+  {
+   "level": 3,
+   "page": 9,
+   "title": "3.3.1. 數位輸入信號回路",
+   "num": "3.3.1"
+  },
+  {
+   "level": 3,
+   "page": 10,
+   "title": "3.3.2. 數位輸出信號回路",
+   "num": "3.3.2"
+  },
+  {
+   "level": 3,
+   "page": 10,
+   "title": "3.3.3. 外部類比輸入(模擬量)信號連接",
+   "num": "3.3.3"
+  },
+  {
+   "level": 2,
+   "page": 11,
+   "title": "3.4. 連接圖 (例)",
+   "num": "3.4"
+  },
+  {
+   "level": 2,
+   "page": 12,
+   "title": "3.5. 數位輸入信號功能",
+   "num": "3.5"
+  },
+  {
+   "level": 2,
+   "page": 13,
+   "title": "3.6. 數位輸出信號功能",
+   "num": "3.6"
+  },
+  {
+   "level": 2,
+   "page": 15,
+   "title": "3.7. 電磁剎車(高電流)輸出功能",
+   "num": "3.7"
+  },
+  {
+   "level": 2,
+   "page": 15,
+   "title": "3.8. 輸出入信號作動準位",
+   "num": "3.8"
+  },
+  {
+   "level": 2,
+   "page": 15,
+   "title": "3.9. 試運轉",
+   "num": "3.9"
+  },
+  {
+   "level": 1,
+   "page": 16,
+   "title": "4. 控制模式與運轉資料選擇",
+   "num": "4"
+  },
+  {
+   "level": 2,
+   "page": 16,
+   "title": "4.1. 運轉資料No.選擇",
+   "num": "4.1"
+  },
+  {
+   "level": 2,
+   "page": 16,
+   "title": "4.2. 控制模式的切換",
+   "num": "4.2"
+  },
+  {
+   "level": 1,
+   "page": 17,
+   "title": "5. 速度控制模式 (閉環)",
+   "num": "5"
+  },
+  {
+   "level": 2,
+   "page": 17,
+   "title": "5.1. 速度控制模式概要",
+   "num": "5.1"
+  },
+  {
+   "level": 2,
+   "page": 17,
+   "title": "5.2. 運轉控制方法",
+   "num": "5.2"
+  },
+  {
+   "level": 3,
+   "page": 17,
+   "title": "5.2.1. 直接IO",
+   "num": "5.2.1"
+  },
+  {
+   "level": 3,
+   "page": 17,
+   "title": "5.2.2. RS-485 遙控IO (NET-IO)",
+   "num": "5.2.2"
+  },
+  {
+   "level": 3,
+   "page": 17,
+   "title": "5.2.3. RS-485 Multi-drive Lite D.00",
+   "num": "5.2.3"
+  },
+  {
+   "level": 2,
+   "page": 18,
+   "title": "5.3. 運轉資料設定方法選擇",
+   "num": "5.3"
+  },
+  {
+   "level": 3,
+   "page": 18,
+   "title": "5.3.1. 類比或數位調速時 運轉資料設定方法",
+   "num": "5.3.1"
+  },
+  {
+   "level": 3,
+   "page": 18,
+   "title": "5.3.2. PFM/PWM調速時 運轉資料設定方法",
+   "num": "5.3.2"
+  },
+  {
+   "level": 2,
+   "page": 19,
+   "title": "5.4. 轉速設定",
+   "num": "5.4"
+  },
+  {
+   "level": 3,
+   "page": 19,
+   "title": "5.4.1. 內部設定器VR調速",
+   "num": "5.4.1"
+  },
+  {
+   "level": 3,
+   "page": 19,
+   "title": "5.4.2. 外部類比(模擬量)A1調速",
+   "num": "5.4.2"
+  },
+  {
+   "level": 3,
+   "page": 20,
+   "title": "5.4.3. 數位設定調速 (RS-485 NET-IO)",
+   "num": "5.4.3"
+  },
+  {
+   "level": 3,
+   "page": 20,
+   "title": "5.4.4. 脈波頻率PFM調速",
+   "num": "5.4.4"
+  },
+  {
+   "level": 3,
+   "page": 20,
+   "title": "5.4.5. 脈波PWM調速",
+   "num": "5.4.5"
+  },
+  {
+   "level": 3,
+   "page": 21,
+   "title": "5.4.6. RS-485 Multi-Drive Lite調速 D.00",
+   "num": "5.4.6"
+  },
+  {
+   "level": 2,
+   "page": 21,
+   "title": "5.5. 加/減速時間設定",
+   "num": "5.5"
+  },
+  {
+   "level": 3,
+   "page": 21,
+   "title": "5.5.1. 加/減速時間 內部設定器VR設定",
+   "num": "5.5.1"
+  },
+  {
+   "level": 3,
+   "page": 21,
+   "title": "5.5.2. 外部類比(模擬量)A2調整加/減速時間",
+   "num": "5.5.2"
+  },
+  {
+   "level": 3,
+   "page": 22,
+   "title": "5.5.3. 加/減速時間 數位設定",
+   "num": "5.5.3"
+  },
+  {
+   "level": 2,
+   "page": 22,
+   "title": "5.6. 轉矩限制設定",
+   "num": "5.6"
+  },
+  {
+   "level": 3,
+   "page": 22,
+   "title": "5.6.1. 轉矩限制 內部設定器VR設定",
+   "num": "5.6.1"
+  },
+  {
+   "level": 3,
+   "page": 22,
+   "title": "5.6.2. 轉矩限制 外部類比(模擬量)設定",
+   "num": "5.6.2"
+  },
+  {
+   "level": 3,
+   "page": 23,
+   "title": "5.6.3. 轉矩限制 數位設定",
+   "num": "5.6.3"
+  },
+  {
+   "level": 2,
+   "page": 23,
+   "title": "5.7. 運轉功能說明",
+   "num": "5.7"
+  },
+  {
+   "level": 3,
+   "page": 23,
+   "title": "5.7.1. 運轉與停止",
+   "num": "5.7.1"
+  },
+  {
+   "level": 3,
+   "page": 24,
+   "title": "5.7.2. 停止與保持力",
+   "num": "5.7.2"
+  },
+  {
+   "level": 3,
+   "page": 24,
+   "title": "5.7.3. 旋轉方向",
+   "num": "5.7.3"
+  },
+  {
+   "level": 3,
+   "page": 24,
+   "title": "5.7.4. 多段運轉資料切換 (數位設定)",
+   "num": "5.7.4"
+  },
+  {
+   "level": 3,
+   "page": 24,
+   "title": "5.7.5. 運轉模式範例",
+   "num": "5.7.5"
+  },
+  {
+   "level": 1,
+   "page": 25,
+   "title": "6. Duty控制模式 (開環)",
+   "num": "6"
+  },
+  {
+   "level": 2,
+   "page": 25,
+   "title": "6.1. Duty控制模式概要",
+   "num": "6.1"
+  },
+  {
+   "level": 2,
+   "page": 25,
+   "title": "6.2. Duty模式運轉控制方法",
+   "num": "6.2"
+  },
+  {
+   "level": 2,
+   "page": 25,
+   "title": "6.3. Duty設定",
+   "num": "6.3"
+  },
+  {
+   "level": 3,
+   "page": 26,
+   "title": "6.3.1. 內部設定器VR調Duty",
+   "num": "6.3.1"
+  },
+  {
+   "level": 3,
+   "page": 26,
+   "title": "6.3.2. 外部類比(模擬量)調Duty",
+   "num": "6.3.2"
+  },
+  {
+   "level": 3,
+   "page": 27,
+   "title": "6.3.3. 脈波頻率PFM調Duty",
+   "num": "6.3.3"
+  },
+  {
+   "level": 3,
+   "page": 27,
+   "title": "6.3.4. 脈波PWM調速Duty",
+   "num": "6.3.4"
+  },
+  {
+   "level": 2,
+   "page": 27,
+   "title": "6.4. Duty模式 加/減速時間 與 轉矩限制設定",
+   "num": "6.4"
+  },
+  {
+   "level": 1,
+   "page": 28,
+   "title": "7. 位置控制模式Multi-drive (RS-485)通訊控制",
+   "num": "7"
+  },
+  {
+   "level": 2,
+   "page": 28,
+   "title": "7.1. Multi-drive通訊控制概要",
+   "num": "7.1"
+  },
+  {
+   "level": 2,
+   "page": 28,
+   "title": "7.2. 運轉資料與相關參數說明",
+   "num": "7.2"
+  },
+  {
+   "level": 2,
+   "page": 29,
+   "title": "7.3. Multi-drive 通訊方式",
+   "num": "7.3"
+  },
+  {
+   "level": 2,
+   "page": 29,
+   "title": "7.4. 通訊時序",
+   "num": "7.4"
+  },
+  {
+   "level": 2,
+   "page": 29,
+   "title": "7.5. 位置資料",
+   "num": "7.5"
+  },
+  {
+   "level": 3,
+   "page": 29,
+   "title": "7.5.1. 資料設定 (DATAn)",
+   "num": "7.5.1"
+  },
+  {
+   "level": 2,
+   "page": 30,
+   "title": "7.6. Multi-drive Modbus功能碼 (FC)",
+   "num": "7.6"
+  },
+  {
+   "level": 2,
+   "page": 30,
+   "title": "7.7. Multi-Drive詢問信息格式 (FC65h)",
+   "num": "7.7"
+  },
+  {
+   "level": 2,
+   "page": 30,
+   "title": "7.8. Multi-Drive應答信息格式 (FC 66h, 67h)",
+   "num": "7.8"
+  },
+  {
+   "level": 2,
+   "page": 31,
+   "title": "7.9. Multi-drive指令列表 (CMD)",
+   "num": "7.9"
+  },
+  {
+   "level": 2,
+   "page": 31,
+   "title": "7.10. Multi-drive可用的IO功能",
+   "num": "7.10"
+  },
+  {
+   "level": 2,
+   "page": 32,
+   "title": "7.11. Multi-Drive 通訊範例",
+   "num": "7.11"
+  },
+  {
+   "level": 3,
+   "page": 32,
+   "title": "7.11.1. 連續運轉指令範例",
+   "num": "7.11.1"
+  },
+  {
+   "level": 3,
+   "page": 33,
+   "title": "7.11.2. 連續運轉範例",
+   "num": "7.11.2"
+  },
+  {
+   "level": 3,
+   "page": 33,
+   "title": "7.11.3. 定位運轉指令範例",
+   "num": "7.11.3"
+  },
+  {
+   "level": 3,
+   "page": 33,
+   "title": "7.11.4. 定位運轉範例",
+   "num": "7.11.4"
+  },
+  {
+   "level": 1,
+   "page": 34,
+   "title": "8. Multi-drive Lite (RS-485)通訊控制功能 D.00",
+   "num": "8"
+  },
+  {
+   "level": 2,
+   "page": 34,
+   "title": "8.1. Multi-drive Lite通訊控制概要",
+   "num": "8.1"
+  },
+  {
+   "level": 2,
+   "page": 34,
+   "title": "8.2. 通訊方式與時序",
+   "num": "8.2"
+  },
+  {
+   "level": 2,
+   "page": 35,
+   "title": "8.3. Multi-drive Lite Modbus功能碼 (FC)",
+   "num": "8.3"
+  },
+  {
+   "level": 2,
+   "page": 35,
+   "title": "8.4. Multi-drive Lite 詢問信息格式 (FC 41h)",
+   "num": "8.4"
+  },
+  {
+   "level": 3,
+   "page": 36,
+   "title": "8.4.1. Multi-drive Lite 指令列表 (CMD)",
+   "num": "8.4.1"
+  },
+  {
+   "level": 3,
+   "page": 36,
+   "title": "8.4.2. Multi-drive Lite Echo-BITF 說明",
+   "num": "8.4.2"
+  },
+  {
+   "level": 2,
+   "page": 37,
+   "title": "8.5. Multi-drive Lite 應答信息格式 (FC 42h, 43h)",
+   "num": "8.5"
+  },
+  {
+   "level": 2,
+   "page": 37,
+   "title": "8.6. Multi-drive Lite 通訊範例",
+   "num": "8.6"
+  },
+  {
+   "level": 2,
+   "page": 38,
+   "title": "8.7. Multi-drive Lite 運轉說明",
+   "num": "8.7"
+  },
+  {
+   "level": 1,
+   "page": 39,
+   "title": "9. RS-485通訊功能",
+   "num": "9"
+  },
+  {
+   "level": 2,
+   "page": 39,
+   "title": "9.1. RS-485通訊控制概要",
+   "num": "9.1"
+  },
+  {
+   "level": 2,
+   "page": 40,
+   "title": "9.2. 通訊方式與時序",
+   "num": "9.2"
+  },
+  {
+   "level": 2,
+   "page": 40,
+   "title": "9.3. Modbus RTU信息格式",
+   "num": "9.3"
+  },
+  {
+   "level": 3,
+   "page": 40,
+   "title": "9.3.1. Modbus RTU詢問",
+   "num": "9.3.1"
+  },
+  {
+   "level": 3,
+   "page": 41,
+   "title": "9.3.2. Modbus RTU應答",
+   "num": "9.3.2"
+  },
+  {
+   "level": 2,
+   "page": 42,
+   "title": "9.4. Modbus 功能碼",
+   "num": "9.4"
+  },
+  {
+   "level": 3,
+   "page": 42,
+   "title": "9.4.1. 讀取寄存器 (03h)",
+   "num": "9.4.1"
+  },
+  {
+   "level": 3,
+   "page": 42,
+   "title": "9.4.2. 寫入寄存器 (06h)",
+   "num": "9.4.2"
+  },
+  {
+   "level": 3,
+   "page": 43,
+   "title": "9.4.3. 寫入數個寄存器 (10h)",
+   "num": "9.4.3"
+  },
+  {
+   "level": 2,
+   "page": 43,
+   "title": "9.5. RS-485 Modbus RTU通訊控制範例 (NET-IO)",
+   "num": "9.5"
+  },
+  {
+   "level": 3,
+   "page": 44,
+   "title": "9.5.1. RS-485 NET-IO多台廣播控制範例",
+   "num": "9.5.1"
+  },
+  {
+   "level": 1,
+   "page": 45,
+   "title": "10. 寄存器、參數與資料一覽表",
+   "num": "10"
+  },
+  {
+   "level": 2,
+   "page": 45,
+   "title": "10.1. 動作命令寄存器",
+   "num": "10.1"
+  },
+  {
+   "level": 2,
+   "page": 45,
+   "title": "10.2. 維修命令寄存器",
+   "num": "10.2"
+  },
+  {
+   "level": 2,
+   "page": 45,
+   "title": "10.3. 監視命令寄存器",
+   "num": "10.3"
+  },
+  {
+   "level": 3,
+   "page": 45,
+   "title": "10.3.1. Dynamic Data",
+   "num": "10.3.1"
+  },
+  {
+   "level": 3,
+   "page": 47,
+   "title": "10.3.2. Monitor Data",
+   "num": "10.3.2"
+  },
+  {
+   "level": 3,
+   "page": 48,
+   "title": "10.3.3. Alarm履歷",
+   "num": "10.3.3"
+  },
+  {
+   "level": 3,
+   "page": 48,
+   "title": "10.3.4. 通訊錯誤碼履歷 (COM Error)",
+   "num": "10.3.4"
+  },
+  {
+   "level": 2,
+   "page": 48,
+   "title": "10.4. 運轉資料",
+   "num": "10.4"
+  },
+  {
+   "level": 2,
+   "page": 49,
+   "title": "10.5. 參數",
+   "num": "10.5"
+  },
+  {
+   "level": 3,
+   "page": 49,
+   "title": "10.5.1. 馬達參數",
+   "num": "10.5.1"
+  },
+  {
+   "level": 3,
+   "page": 49,
+   "title": "10.5.2. IO參數",
+   "num": "10.5.2"
+  },
+  {
+   "level": 3,
+   "page": 51,
+   "title": "10.5.3. 運轉參數",
+   "num": "10.5.3"
+  },
+  {
+   "level": 3,
+   "page": 51,
+   "title": "10.5.4. 調整信號(模擬電壓|類比/PFM/PWM)參數",
+   "num": "10.5.4"
+  },
+  {
+   "level": 3,
+   "page": 52,
+   "title": "10.5.5. 保護參數",
+   "num": "10.5.5"
+  },
+  {
+   "level": 3,
+   "page": 52,
+   "title": "10.5.6. 通訊參數",
+   "num": "10.5.6"
+  },
+  {
+   "level": 1,
+   "page": 54,
+   "title": "11. 保護功能 (Alarm)",
+   "num": "11"
+  },
+  {
+   "level": 2,
+   "page": 54,
+   "title": "11.1. 錯誤碼與保護功能一覽表",
+   "num": "11.1"
+  },
+  {
+   "level": 2,
+   "page": 54,
+   "title": "11.2. 故障排除與對應處置",
+   "num": "11.2"
+  },
+  {
+   "level": 1,
+   "page": 55,
+   "title": "附錄 E.00的差異說明",
+   "num": null
+  }
+ ]
+}

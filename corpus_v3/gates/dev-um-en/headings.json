@@ -1,0 +1,295 @@
+{
+ "doc_id": "dev-um-en",
+ "pdf_sha256": "4c9ef9a1ff07efd82d617ccd0842eacc6201fb06f5c391f1b37c50aba71dfecc",
+ "gen_gates": "29152b7cc3fdeb87",
+ "docling": "2.140.0",
+ "source": "toc",
+ "toc_pages": [
+  1
+ ],
+ "page_offset": 0,
+ "check_page": true,
+ "offset_votes": 40,
+ "entries": [
+  {
+   "level": 1,
+   "printed_page": 2,
+   "title": "1. BEFORE USING THE PRODUCT",
+   "num": "1",
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 2,
+   "title": "1.1. Related documents",
+   "num": "1.1",
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 2,
+   "title": "1.2. Safety precautions",
+   "num": "1.2",
+   "page": 2
+  },
+  {
+   "level": 1,
+   "printed_page": 3,
+   "title": "2. CHECKING THE PRODUCT",
+   "num": "2",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "2.1. Package contents",
+   "num": "2.1",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "2.2. Product number code",
+   "num": "2.2",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "2.3. Motor and drive combination",
+   "num": "2.3",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 5,
+   "title": "2.4. Names and functions of parts",
+   "num": "2.4",
+   "page": 5
+  },
+  {
+   "level": 1,
+   "printed_page": 6,
+   "title": "3. INSTALLATION AND CONNECTION",
+   "num": "3",
+   "page": 6
+  },
+  {
+   "level": 2,
+   "printed_page": 6,
+   "title": "3.1. Drive installation",
+   "num": "3.1",
+   "page": 6
+  },
+  {
+   "level": 2,
+   "printed_page": 6,
+   "title": "3.2. Mounting dimension",
+   "num": "3.2",
+   "page": 6
+  },
+  {
+   "level": 2,
+   "printed_page": 7,
+   "title": "3.3. Connection",
+   "num": "3.3",
+   "page": 7
+  },
+  {
+   "level": 3,
+   "printed_page": 7,
+   "title": "3.3.2. Protective earth connection",
+   "num": "3.3.2",
+   "page": 7
+  },
+  {
+   "level": 3,
+   "printed_page": 7,
+   "title": "3.3.3. Magnetic brake connection (CN1)",
+   "num": "3.3.3",
+   "page": 7
+  },
+  {
+   "level": 3,
+   "printed_page": 8,
+   "title": "3.3.4. Regerative shunt resitor connection (CN4)",
+   "num": "3.3.4",
+   "page": 8
+  },
+  {
+   "level": 3,
+   "printed_page": 8,
+   "title": "3.3.5. I/O connection (CN7)",
+   "num": "3.3.5",
+   "page": 8
+  },
+  {
+   "level": 3,
+   "printed_page": 9,
+   "title": "3.3.6. Commnication connection (CN5 / CN6 /CN8)",
+   "num": "3.3.6",
+   "page": 9
+  },
+  {
+   "level": 3,
+   "printed_page": 9,
+   "title": "3.3.7. Motor feedback connection (CN2 / CN3)",
+   "num": "3.3.7",
+   "page": 9
+  },
+  {
+   "level": 2,
+   "printed_page": 10,
+   "title": "3.4. Wiring diagram",
+   "num": "3.4",
+   "page": 10
+  },
+  {
+   "level": 2,
+   "printed_page": 11,
+   "title": "3.5. Digital input",
+   "num": "3.5",
+   "page": 11
+  },
+  {
+   "level": 3,
+   "printed_page": 11,
+   "title": "3.5.1. Digital input parameters",
+   "num": "3.5.1",
+   "page": 11
+  },
+  {
+   "level": 3,
+   "printed_page": 12,
+   "title": "3.5.2. Digital input functions",
+   "num": "3.5.2",
+   "page": 12
+  },
+  {
+   "level": 2,
+   "printed_page": 14,
+   "title": "3.6. Digital output",
+   "num": "3.6",
+   "page": 14
+  },
+  {
+   "level": 3,
+   "printed_page": 14,
+   "title": "3.6.1. Digital output paremeters",
+   "num": "3.6.1",
+   "page": 14
+  },
+  {
+   "level": 3,
+   "printed_page": 15,
+   "title": "3.6.2. Digital output functions",
+   "num": "3.6.2",
+   "page": 15
+  },
+  {
+   "level": 1,
+   "printed_page": 16,
+   "title": "4. OPERATION",
+   "num": "4",
+   "page": 16
+  },
+  {
+   "level": 2,
+   "printed_page": 16,
+   "title": "4.1. Motor state description",
+   "num": "4.1",
+   "page": 16
+  },
+  {
+   "level": 2,
+   "printed_page": 16,
+   "title": "4.2. Operation data and Torque limit function",
+   "num": "4.2",
+   "page": 16
+  },
+  {
+   "level": 2,
+   "printed_page": 17,
+   "title": "4.3. Control mode setting",
+   "num": "4.3",
+   "page": 17
+  },
+  {
+   "level": 3,
+   "printed_page": 18,
+   "title": "4.3.1. Control mode setting parameters",
+   "num": "4.3.1",
+   "page": 18
+  },
+  {
+   "level": 2,
+   "printed_page": 19,
+   "title": "4.4. Speed mode",
+   "num": "4.4",
+   "page": 19
+  },
+  {
+   "level": 3,
+   "printed_page": 19,
+   "title": "4.4.1. Parameter setting to use speed mode",
+   "num": "4.4.1",
+   "page": 19
+  },
+  {
+   "level": 3,
+   "printed_page": 20,
+   "title": "4.4.2. Speed operation mode (OP mode)",
+   "num": "4.4.2",
+   "page": 20
+  },
+  {
+   "level": 2,
+   "printed_page": 23,
+   "title": "4.5. Duty mode",
+   "num": "4.5",
+   "page": 23
+  },
+  {
+   "level": 3,
+   "printed_page": 23,
+   "title": "4.5.1. Parameter setting to use duty mode",
+   "num": "4.5.1",
+   "page": 23
+  },
+  {
+   "level": 3,
+   "printed_page": 24,
+   "title": "4.5.2. Duty operation mode (OP mode)",
+   "num": "4.5.2",
+   "page": 24
+  },
+  {
+   "level": 2,
+   "printed_page": 27,
+   "title": "4.6. Position (Multi-drive) mode",
+   "num": "4.6",
+   "page": 27
+  },
+  {
+   "level": 3,
+   "printed_page": 27,
+   "title": "4.6.1. Parameter setting to use duty mode",
+   "num": "4.6.1",
+   "page": 27
+  },
+  {
+   "level": 1,
+   "printed_page": 28,
+   "title": "A1 - ALARM",
+   "num": null,
+   "page": 28
+  },
+  {
+   "level": 1,
+   "printed_page": 29,
+   "title": "REVISION HISTORY",
+   "num": null,
+   "page": 29
+  }
+ ]
+}

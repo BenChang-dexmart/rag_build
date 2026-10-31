@@ -12,3 +12,8 @@ gpu_job/
 # Deploy-1 item 10: state is never inside the repo (backstop; the app refuses such a state root anyway)
 deploy-state/
 *.dexrag-state
+
+# corpus_v3: regenerable by gen_gates.py
+corpus_v3/figs/
+corpus_v3/gates/*/docling.json
+corpus_v3/jobs/

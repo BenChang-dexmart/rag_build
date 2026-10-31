@@ -1,0 +1,134 @@
+{
+ "doc_id": "bvp-com-en",
+ "pdf_sha256": "5744e4eccc810d1807bd58145d8805d05d0753b53e62296debdbe4b5726b8450",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "pages": {
+  "3": {
+   "figures": [
+    {
+     "id": "p3-f1",
+     "bbox": [
+      58.3,
+      227.9,
+      399.3,
+      321.2
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": []
+  },
+  "29": {
+   "figures": [
+    {
+     "id": "p29-f1",
+     "bbox": [
+      91.8,
+      285.5,
+      408.5,
+      322.6
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.84,
+     "words": []
+    },
+    {
+     "id": "p29-f2",
+     "bbox": [
+      91.5,
+      373.6,
+      403.3,
+      404.9
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.97,
+     "words": []
+    },
+    {
+     "id": "p29-f3",
+     "bbox": [
+      91.3,
+      506.8,
+      462.4,
+      609.3
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     403,
+     397,
+     405,
+     406
+    ],
+    [
+     462,
+     602,
+     464,
+     612
+    ]
+   ]
+  },
+  "37": {
+   "figures": [
+    {
+     "id": "p37-f1",
+     "bbox": [
+      91.8,
+      267.8,
+      408.7,
+      302.3
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.91,
+     "words": []
+    },
+    {
+     "id": "p37-f2",
+     "bbox": [
+      91.6,
+      342.7,
+      403.0,
+      375.4
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.94,
+     "words": []
+    },
+    {
+     "id": "p37-f3",
+     "bbox": [
+      91.4,
+      477.7,
+      462.2,
+      580.3
+     ],
+     "source": "docling",
+     "raster": true,
+     "raster_cover": 0.99,
+     "words": []
+    }
+   ],
+   "exclude": [
+    [
+     462,
+     573,
+     464,
+     583
+    ]
+   ]
+  }
+ }
+}

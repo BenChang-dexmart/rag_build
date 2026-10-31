@@ -1,0 +1,65 @@
+{
+ "doc_id": "dev",
+ "pdf_sha256": "4de6188649d9193c293f48228e74954b7ac544565c14614ce87a3753ee5d8a5c",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "outline",
+ "toc_pages": [],
+ "check_page": true,
+ "entries": [
+  {
+   "level": 1,
+   "page": 1,
+   "title": "特點",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 1,
+   "title": "產品型號看法",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 1,
+   "title": "基本規格",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 1,
+   "title": "輸入輸出",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 2,
+   "title": "介面",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 5,
+   "title": "連接圖",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 6,
+   "title": "安裝尺寸圖 (單位: mm)",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 7,
+   "title": "保護功能 (Alarm)",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 8,
+   "title": "修訂紀錄",
+   "num": null
+  }
+ ]
+}

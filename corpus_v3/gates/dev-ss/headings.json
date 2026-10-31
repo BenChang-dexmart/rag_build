@@ -1,0 +1,11 @@
+{
+ "doc_id": "dev-ss",
+ "pdf_sha256": "3d0ca22df55574a6d57511e68ac2da71964743e73d259bc7374115cbdbb7958e",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "none",
+ "toc_pages": [],
+ "check_page": false,
+ "entries": [],
+ "reason": "no PDF outline and no TOC page (>= 3 dot-leader lines) in the first 10 pages"
+}

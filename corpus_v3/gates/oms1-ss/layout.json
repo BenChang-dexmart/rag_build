@@ -1,0 +1,21 @@
+{
+ "doc_id": "oms1-ss",
+ "pdf_sha256": "ac6fe83d1aa358ae1554306220100307dda1eb9edaa2eb6f0fa90b50eaaee2ed",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  44,
+  811
+ ],
+ "lines": [
+  "#.#",
+  "#October#",
+  "OMS#-JointMotorServoDrive",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "ThisdocumentcontainsconfidentialandproprietaryinformationofDexmart.Unauthorized",
+  "disclosure,copying,ordistributionisstrictlyprohibited."
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

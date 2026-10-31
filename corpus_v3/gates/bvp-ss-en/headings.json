@@ -1,0 +1,11 @@
+{
+ "doc_id": "bvp-ss-en",
+ "pdf_sha256": "396362584e3de38cc128fd378f12769fc91b0f05df29499afccc760a650438ed",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "none",
+ "toc_pages": [],
+ "check_page": false,
+ "entries": [],
+ "reason": "no PDF outline and no TOC page (>= 3 dot-leader lines) in the first 10 pages"
+}

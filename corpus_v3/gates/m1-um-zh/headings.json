@@ -1,0 +1,246 @@
+{
+ "doc_id": "m1-um-zh",
+ "pdf_sha256": "599d8142711fa92f2cd105827ef8c711b22d727b0161332059537962fe01769b",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "toc",
+ "toc_pages": [
+  1
+ ],
+ "page_offset": 0,
+ "check_page": true,
+ "offset_votes": 33,
+ "entries": [
+  {
+   "level": 1,
+   "printed_page": 2,
+   "title": "1. 使用產品前確認",
+   "num": "1",
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 2,
+   "title": "1.1. 相關文件",
+   "num": "1.1",
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 2,
+   "title": "1.2. 安全須知",
+   "num": "1.2",
+   "page": 2
+  },
+  {
+   "level": 1,
+   "printed_page": 3,
+   "title": "2. 準備",
+   "num": "2",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "2.1. 產品確認",
+   "num": "2.1",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "2.2. 產品型號識別",
+   "num": "2.2",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "2.3. 驅動器與馬達的搭配",
+   "num": "2.3",
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 5,
+   "title": "2.4. 驅動器各部名稱與說明",
+   "num": "2.4",
+   "page": 5
+  },
+  {
+   "level": 1,
+   "printed_page": 6,
+   "title": "3. 安裝與連接",
+   "num": "3",
+   "page": 6
+  },
+  {
+   "level": 2,
+   "printed_page": 6,
+   "title": "3.1. 驅動器的安裝",
+   "num": "3.1",
+   "page": 6
+  },
+  {
+   "level": 2,
+   "printed_page": 7,
+   "title": "3.2. 安裝尺寸",
+   "num": "3.2",
+   "page": 7
+  },
+  {
+   "level": 2,
+   "printed_page": 8,
+   "title": "3.3. 連接圖",
+   "num": "3.3",
+   "page": 8
+  },
+  {
+   "level": 2,
+   "printed_page": 9,
+   "title": "3.4. 數位輸入",
+   "num": "3.4",
+   "page": 9
+  },
+  {
+   "level": 3,
+   "printed_page": 9,
+   "title": "3.4.1. 數位輸入參數",
+   "num": "3.4.1",
+   "page": 9
+  },
+  {
+   "level": 3,
+   "printed_page": 10,
+   "title": "3.4.2. 數位輸入功能",
+   "num": "3.4.2",
+   "page": 10
+  },
+  {
+   "level": 2,
+   "printed_page": 11,
+   "title": "3.5. 數位輸出",
+   "num": "3.5",
+   "page": 11
+  },
+  {
+   "level": 3,
+   "printed_page": 11,
+   "title": "3.5.1. 數位輸出參數",
+   "num": "3.5.1",
+   "page": 11
+  },
+  {
+   "level": 3,
+   "printed_page": 12,
+   "title": "3.5.2. 數位輸出功能",
+   "num": "3.5.2",
+   "page": 12
+  },
+  {
+   "level": 1,
+   "printed_page": 13,
+   "title": "4. 操作",
+   "num": "4",
+   "page": 13
+  },
+  {
+   "level": 2,
+   "printed_page": 13,
+   "title": "4.1. 馬達狀態描述",
+   "num": "4.1",
+   "page": 13
+  },
+  {
+   "level": 2,
+   "printed_page": 14,
+   "title": "4.2. 運行數據和扭力限制功能",
+   "num": "4.2",
+   "page": 14
+  },
+  {
+   "level": 2,
+   "printed_page": 15,
+   "title": "4.3. 控制模式設定",
+   "num": "4.3",
+   "page": 15
+  },
+  {
+   "level": 3,
+   "printed_page": 15,
+   "title": "4.3.1. 控制方式設定參數",
+   "num": "4.3.1",
+   "page": 15
+  },
+  {
+   "level": 2,
+   "printed_page": 15,
+   "title": "4.4. 速度模式",
+   "num": "4.4",
+   "page": 15
+  },
+  {
+   "level": 3,
+   "printed_page": 15,
+   "title": "4.4.1. 使用速度模式的參數設定",
+   "num": "4.4.1",
+   "page": 15
+  },
+  {
+   "level": 3,
+   "printed_page": 16,
+   "title": "4.4.2. 速度運轉模式（ OP模式 ）",
+   "num": "4.4.2",
+   "page": 16
+  },
+  {
+   "level": 2,
+   "printed_page": 19,
+   "title": "4.5. Duty模式",
+   "num": "4.5",
+   "page": 19
+  },
+  {
+   "level": 3,
+   "printed_page": 19,
+   "title": "4.5.1. 使用Duty模式的參數設定",
+   "num": "4.5.1",
+   "page": 19
+  },
+  {
+   "level": 3,
+   "printed_page": 20,
+   "title": "4.5.2. Duty運作模式（ OP模式 ）",
+   "num": "4.5.2",
+   "page": 20
+  },
+  {
+   "level": 2,
+   "printed_page": 23,
+   "title": "4.6. 位置（Multi-drive）模式",
+   "num": "4.6",
+   "page": 23
+  },
+  {
+   "level": 3,
+   "printed_page": 23,
+   "title": "4.6.1. 使用Duty模式的參數設定",
+   "num": "4.6.1",
+   "page": 23
+  },
+  {
+   "level": 1,
+   "printed_page": 23,
+   "title": "A1 -警報",
+   "num": null,
+   "page": 23
+  },
+  {
+   "level": 1,
+   "printed_page": 24,
+   "title": "修訂記錄",
+   "num": null,
+   "page": 24
+  }
+ ]
+}

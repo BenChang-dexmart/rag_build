@@ -1,0 +1,25 @@
+{
+ "doc_id": "dev-um-zh",
+ "pdf_sha256": "951a885ff16d5e24a553e289c2d2418857e7902f6de98e156823a3e31c07b425",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  84,
+  791
+ ],
+ "lines": [
+  "#.#",
+  "DEV(I#)系列雙通道馬達驅動器使用手冊",
+  "DEXMARTTechnologyCorporation",
+  "January#,#",
+  "Model：DEV",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "UM-#-S#",
+  "創盟電子工業股份有限公司",
+  "新北市中和區板南路#號#樓-#",
+  "電話:+#-#-#-#傳真:+#-#-#-#網址:https://www.dexmart.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

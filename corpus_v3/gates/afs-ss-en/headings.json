@@ -1,0 +1,11 @@
+{
+ "doc_id": "afs-ss-en",
+ "pdf_sha256": "c932301572fe27df3a400bcbed518c4215345de5f66c120e1eeb046fe8f24a82",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "none",
+ "toc_pages": [],
+ "check_page": false,
+ "entries": [],
+ "reason": "no PDF outline and no TOC page (>= 3 dot-leader lines) in the first 10 pages"
+}

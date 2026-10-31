@@ -1,0 +1,20 @@
+{
+ "_comment": "Regression docs for test_verify_v3.py: corpus_v2's reviewed dev, bvp, ev (tech file/ PDFs; dev and bvp are older revisions than the \u9a45\u52d5\u5668\u624b\u518a copies). Paths relative to this file.",
+ "docs": {
+  "dev": {
+   "source_pdf": "../../tech file/DEV-SpecSheet_SS-01-S0571.pdf",
+   "pdf_sha256": "4de6188649d9193c293f48228e74954b7ac544565c14614ce87a3753ee5d8a5c",
+   "src": "../../corpus_v2/src/dev.md"
+  },
+  "bvp": {
+   "source_pdf": "../../tech file/BVP-SpecSheet_SS-01-S0595.pdf",
+   "pdf_sha256": "cdf173f5d60cce247c9dd54e8bcc8c13a559f36fbcd1bff9297ea033be850125",
+   "src": "../../corpus_v2/src/bvp.md"
+  },
+  "ev": {
+   "source_pdf": "../../tech file/EV-UserManual_UM-01-S0271.pdf",
+   "pdf_sha256": "a46f071a6eb8f160f1fc89e7ca09f554f5a649ec7a32c7d54d5c728f0d4e7a7d",
+   "src": "../../corpus_v2/src/ev.md"
+  }
+ }
+}

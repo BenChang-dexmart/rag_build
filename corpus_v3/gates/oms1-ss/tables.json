@@ -1,0 +1,121 @@
+{
+ "doc_id": "oms1-ss",
+ "pdf_sha256": "ac6fe83d1aa358ae1554306220100307dda1eb9edaa2eb6f0fa90b50eaaee2ed",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "pages": {
+  "1": [
+   {
+    "cols": 1,
+    "rows": 9,
+    "bbox": [
+     27.8,
+     100.0,
+     566.9,
+     202.5
+    ],
+    "check": false,
+    "why": "TOC page (the TOC is dropped, R3b)"
+   }
+  ],
+  "2": [
+   {
+    "cols": 3,
+    "rows": 6,
+    "bbox": [
+     27.5,
+     94.8,
+     568.8,
+     294.2
+    ],
+    "check": true
+   },
+   {
+    "cols": 2,
+    "rows": 8,
+    "bbox": [
+     27.7,
+     330.5,
+     569.2,
+     621.6
+    ],
+    "check": true
+   },
+   {
+    "cols": 2,
+    "rows": 3,
+    "bbox": [
+     27.3,
+     647.5,
+     571.4,
+     765.4
+    ],
+    "check": true
+   }
+  ],
+  "3": [
+   {
+    "cols": 3,
+    "rows": 13,
+    "bbox": [
+     27.5,
+     61.2,
+     565.3,
+     461.4
+    ],
+    "check": true
+   }
+  ],
+  "4": [
+   {
+    "cols": 2,
+    "rows": 7,
+    "bbox": [
+     27.8,
+     627.8,
+     287.8,
+     786.7
+    ],
+    "check": false,
+    "why": "overlaps a figure box"
+   }
+  ],
+  "5": [
+   {
+    "cols": 2,
+    "rows": 2,
+    "bbox": [
+     28.0,
+     41.0,
+     567.4,
+     88.1
+    ],
+    "check": true
+   },
+   {
+    "cols": 2,
+    "rows": 4,
+    "bbox": [
+     28.6,
+     98.7,
+     287.6,
+     189.7
+    ],
+    "check": true
+   }
+  ],
+  "6": [
+   {
+    "cols": 2,
+    "rows": 7,
+    "bbox": [
+     27.7,
+     260.3,
+     568.2,
+     430.9
+    ],
+    "check": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "doc_id": "lc1-ss",
+ "pdf_sha256": "7d70595b3a4c7ea6624246f825e4ce8ce57338c652503766d4ef632e4eb317de",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "none",
+ "toc_pages": [],
+ "check_page": false,
+ "entries": [],
+ "reason": "no PDF outline and no TOC page (>= 3 dot-leader lines) in the first 10 pages"
+}

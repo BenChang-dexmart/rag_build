@@ -1,0 +1,25 @@
+{
+ "doc_id": "omx-mit",
+ "pdf_sha256": "ef68f414c71a66495539b3f7224500ef53f82e8f527315971a2203ec6f66943b",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  52,
+  788
+ ],
+ "lines": [
+  "#-#-#:#:#",
+  "#.#",
+  "Date:",
+  "DexmartRobotics.Unauthorizeddisclosure,copying,or",
+  "DexmartRoboticsInc.",
+  "Model:OMXSeries",
+  "OMXMITMode",
+  "Page#of#",
+  "Revision:",
+  "Thisdocumentcontainsconfidentialandproprietaryinformationof",
+  "distributionisstrictlyprohibited.",
+  "創睿智能科技股份有限公司"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

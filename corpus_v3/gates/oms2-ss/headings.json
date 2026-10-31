@@ -1,0 +1,78 @@
+{
+ "doc_id": "oms2-ss",
+ "pdf_sha256": "981fc941a83806a7126736e50ef68c08ccf107be10ec9f2359a8a2e4a6405b59",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "toc",
+ "toc_pages": [
+  1
+ ],
+ "page_offset": 0,
+ "check_page": true,
+ "offset_votes": 8,
+ "entries": [
+  {
+   "level": 1,
+   "printed_page": 1,
+   "title": "Product Summary",
+   "num": null,
+   "page": 1
+  },
+  {
+   "level": 1,
+   "printed_page": 2,
+   "title": "Technical Data",
+   "num": null,
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 2,
+   "title": "Power Specifications",
+   "num": null,
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 2,
+   "title": "Control Specifications",
+   "num": null,
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 2,
+   "title": "Communication Specifications",
+   "num": null,
+   "page": 2
+  },
+  {
+   "level": 2,
+   "printed_page": 3,
+   "title": "General Specifications",
+   "num": null,
+   "page": 3
+  },
+  {
+   "level": 2,
+   "printed_page": 4,
+   "title": "Dimension (mm)",
+   "num": null,
+   "page": 4
+  },
+  {
+   "level": 2,
+   "printed_page": 5,
+   "title": "Interface",
+   "num": null,
+   "page": 5
+  },
+  {
+   "level": 2,
+   "printed_page": 7,
+   "title": "Encoder Magnet Arrangement Requirement",
+   "num": null,
+   "page": 7
+  }
+ ]
+}

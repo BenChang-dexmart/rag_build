@@ -1,0 +1,23 @@
+{
+ "doc_id": "ev-com-en",
+ "pdf_sha256": "ec9ea296535fcffabdd444fb0477d2a3eb8fd66a7cc59c87dd1870ad213387fe",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  69,
+  794
+ ],
+ "lines": [
+  "#.#",
+  "#December#",
+  "EVDriveCommunicationManual",
+  "Model:EV",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "TRUMMANTECHNOLOGYCORP.",
+  "UM-#-S#",
+  "http//www.trumman.com.tw"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

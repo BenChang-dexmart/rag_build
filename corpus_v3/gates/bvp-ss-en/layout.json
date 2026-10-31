@@ -1,0 +1,23 @@
+{
+ "doc_id": "bvp-ss-en",
+ "pdf_sha256": "396362584e3de38cc128fd378f12769fc91b0f05df29499afccc760a650438ed",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  58,
+  744
+ ],
+ "lines": [
+  "#.#",
+  "#July#",
+  "BVPSeriesBLDCMotorDriveSpecifications",
+  "DexmartTechnologyCorp.#F-#,No.#,BannanRd.,ZhongheDistrict,NewTaipeiCity",
+  "Model:BVP",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "SS-#-S#",
+  "TEL:+#-#-#-#FAX:+#-#-#-#WEBSITE:https://www.dexmart.com.tw/"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

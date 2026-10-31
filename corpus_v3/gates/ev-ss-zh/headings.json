@@ -1,0 +1,11 @@
+{
+ "doc_id": "ev-ss-zh",
+ "pdf_sha256": "59955755522b1244c7cccfae86d31897533c9579a379b3fa82f1a9a6e8196339",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "none",
+ "toc_pages": [],
+ "check_page": false,
+ "entries": [],
+ "reason": "no PDF outline and no TOC page (>= 3 dot-leader lines) in the first 10 pages"
+}

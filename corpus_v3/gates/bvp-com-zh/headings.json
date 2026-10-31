@@ -1,0 +1,379 @@
+{
+ "doc_id": "bvp-com-zh",
+ "pdf_sha256": "3be26c9355711a91403fad3f7475bd7c9a4a88554e94095c17fbc3adedfa0d37",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "toc",
+ "toc_pages": [
+  2
+ ],
+ "page_offset": 0,
+ "check_page": true,
+ "offset_votes": 52,
+ "entries": [
+  {
+   "level": 1,
+   "printed_page": 3,
+   "title": "1. 概述",
+   "num": "1",
+   "page": 3
+  },
+  {
+   "level": 1,
+   "printed_page": 4,
+   "title": "2. 標準 MODBUS 通訊協議",
+   "num": "2",
+   "page": 4
+  },
+  {
+   "level": 2,
+   "printed_page": 5,
+   "title": "2.1 Modbus RTU 詢問信息格式",
+   "num": "2.1",
+   "page": 5
+  },
+  {
+   "level": 2,
+   "printed_page": 6,
+   "title": "2.2 Modbus RTU 應答信息格式",
+   "num": "2.2",
+   "page": 6
+  },
+  {
+   "level": 3,
+   "printed_page": 6,
+   "title": "2.2.1 正常應答",
+   "num": "2.2.1",
+   "page": 6
+  },
+  {
+   "level": 3,
+   "printed_page": 6,
+   "title": "2.2.2 無應答",
+   "num": "2.2.2",
+   "page": 6
+  },
+  {
+   "level": 3,
+   "printed_page": 6,
+   "title": "2.2.3 例外應答",
+   "num": "2.2.3",
+   "page": 6
+  },
+  {
+   "level": 2,
+   "printed_page": 8,
+   "title": "2.3 Modbus 功能碼",
+   "num": "2.3",
+   "page": 8
+  },
+  {
+   "level": 3,
+   "printed_page": 8,
+   "title": "2.3.1 讀取寄存器 (03h)",
+   "num": "2.3.1",
+   "page": 8
+  },
+  {
+   "level": 3,
+   "printed_page": 9,
+   "title": "2.3.2 寫入寄存器 (06h)",
+   "num": "2.3.2",
+   "page": 9
+  },
+  {
+   "level": 3,
+   "printed_page": 10,
+   "title": "2.3.3 寫入數個寄存器 (10h)",
+   "num": "2.3.3",
+   "page": 10
+  },
+  {
+   "level": 1,
+   "printed_page": 12,
+   "title": "3. 寄存器, 運轉資料與參數",
+   "num": "3",
+   "page": 12
+  },
+  {
+   "level": 2,
+   "printed_page": 12,
+   "title": "3.1 運轉命令(NET-IO)",
+   "num": "3.1",
+   "page": 12
+  },
+  {
+   "level": 2,
+   "printed_page": 12,
+   "title": "3.2 維修/維護命令寄存器",
+   "num": "3.2",
+   "page": 12
+  },
+  {
+   "level": 2,
+   "printed_page": 12,
+   "title": "3.3 監視命令寄存器",
+   "num": "3.3",
+   "page": 12
+  },
+  {
+   "level": 3,
+   "printed_page": 12,
+   "title": "3.3.1 Dynamic data",
+   "num": "3.3.1",
+   "page": 12
+  },
+  {
+   "level": 3,
+   "printed_page": 15,
+   "title": "3.3.2 馬達狀態說明",
+   "num": "3.3.2",
+   "page": 15
+  },
+  {
+   "level": 3,
+   "printed_page": 16,
+   "title": "3.3.3 監視資料",
+   "num": "3.3.3",
+   "page": 16
+  },
+  {
+   "level": 3,
+   "printed_page": 18,
+   "title": "3.3.4 報警履歷",
+   "num": "3.3.4",
+   "page": 18
+  },
+  {
+   "level": 3,
+   "printed_page": 18,
+   "title": "3.3.5 通訊錯誤碼履歷",
+   "num": "3.3.5",
+   "page": 18
+  },
+  {
+   "level": 2,
+   "printed_page": 19,
+   "title": "3.4 參數與運轉資料",
+   "num": "3.4",
+   "page": 19
+  },
+  {
+   "level": 3,
+   "printed_page": 19,
+   "title": "3.4.1 運轉資料",
+   "num": "3.4.1",
+   "page": 19
+  },
+  {
+   "level": 3,
+   "printed_page": 20,
+   "title": "3.4.2 馬達參數",
+   "num": "3.4.2",
+   "page": 20
+  },
+  {
+   "level": 3,
+   "printed_page": 21,
+   "title": "3.4.3 運轉與調速參數",
+   "num": "3.4.3",
+   "page": 21
+  },
+  {
+   "level": 3,
+   "printed_page": 24,
+   "title": "3.4.4 保護參數",
+   "num": "3.4.4",
+   "page": 24
+  },
+  {
+   "level": 3,
+   "printed_page": 25,
+   "title": "3.4.5 I/O 參數",
+   "num": "3.4.5",
+   "page": 25
+  },
+  {
+   "level": 3,
+   "printed_page": 27,
+   "title": "3.4.6 控制 PID 參數",
+   "num": "3.4.6",
+   "page": 27
+  },
+  {
+   "level": 3,
+   "printed_page": 27,
+   "title": "3.4.7 通訊參數",
+   "num": "3.4.7",
+   "page": 27
+  },
+  {
+   "level": 1,
+   "printed_page": 30,
+   "title": "4. MULTI-DRIVE 控制通訊協議",
+   "num": "4",
+   "page": 30
+  },
+  {
+   "level": 2,
+   "printed_page": 30,
+   "title": "4.1 Multi-drive 參數設置",
+   "num": "4.1",
+   "page": 30
+  },
+  {
+   "level": 2,
+   "printed_page": 30,
+   "title": "4.2 Multi-drive 通訊方式",
+   "num": "4.2",
+   "page": 30
+  },
+  {
+   "level": 2,
+   "printed_page": 31,
+   "title": "4.3 Multi-drive 指令資料",
+   "num": "4.3",
+   "page": 31
+  },
+  {
+   "level": 3,
+   "printed_page": 32,
+   "title": "4.3.1 Multi-drive 指令資料設定 (DATAn)",
+   "num": "4.3.1",
+   "page": 32
+  },
+  {
+   "level": 2,
+   "printed_page": 32,
+   "title": "4.4 Multi-drive Modbus 功能碼 (FC)",
+   "num": "4.4",
+   "page": 32
+  },
+  {
+   "level": 2,
+   "printed_page": 33,
+   "title": "4.5 Multi-drive 詢問信息格式 (65h)",
+   "num": "4.5",
+   "page": 33
+  },
+  {
+   "level": 2,
+   "printed_page": 34,
+   "title": "4.6 Multi-drive 應答信息格式 (66h, 67h)",
+   "num": "4.6",
+   "page": 34
+  },
+  {
+   "level": 2,
+   "printed_page": 34,
+   "title": "4.7 Multi-drive 指令列表 (CMD)",
+   "num": "4.7",
+   "page": 34
+  },
+  {
+   "level": 2,
+   "printed_page": 35,
+   "title": "4.8 Multi-drive 通訊範例",
+   "num": "4.8",
+   "page": 35
+  },
+  {
+   "level": 3,
+   "printed_page": 35,
+   "title": "4.8.1 連續運轉指令範例",
+   "num": "4.8.1",
+   "page": 35
+  },
+  {
+   "level": 3,
+   "printed_page": 37,
+   "title": "4.8.2 定位運轉指令範例",
+   "num": "4.8.2",
+   "page": 37
+  },
+  {
+   "level": 1,
+   "printed_page": 38,
+   "title": "5. MULTI-DRIVE LITE 控制通訊協議",
+   "num": "5",
+   "page": 38
+  },
+  {
+   "level": 2,
+   "printed_page": 38,
+   "title": "5.1 Multi-drive lite 參數設置",
+   "num": "5.1",
+   "page": 38
+  },
+  {
+   "level": 2,
+   "printed_page": 38,
+   "title": "5.2 Multi-drive lite 通訊方式",
+   "num": "5.2",
+   "page": 38
+  },
+  {
+   "level": 2,
+   "printed_page": 38,
+   "title": "5.3 Multi-drive lite 指令資料",
+   "num": "5.3",
+   "page": 38
+  },
+  {
+   "level": 2,
+   "printed_page": 39,
+   "title": "5.4 Multi-drive lite Modbus 功能碼 (FC)",
+   "num": "5.4",
+   "page": 39
+  },
+  {
+   "level": 2,
+   "printed_page": 39,
+   "title": "5.5 Multi-drive lite 詢問信息格式 (41h)",
+   "num": "5.5",
+   "page": 39
+  },
+  {
+   "level": 2,
+   "printed_page": 40,
+   "title": "5.6 Multi-drive lite 指令列表 (CMD)",
+   "num": "5.6",
+   "page": 40
+  },
+  {
+   "level": 2,
+   "printed_page": 40,
+   "title": "5.7 Multi-drive lite Echo-BITF 說明",
+   "num": "5.7",
+   "page": 40
+  },
+  {
+   "level": 2,
+   "printed_page": 41,
+   "title": "5.8 Multi-drive lite 應答信息格式 (42h, 43h)",
+   "num": "5.8",
+   "page": 41
+  },
+  {
+   "level": 2,
+   "printed_page": 43,
+   "title": "5.9 Multi-drive lite 通訊範例",
+   "num": "5.9",
+   "page": 43
+  },
+  {
+   "level": 1,
+   "printed_page": 45,
+   "title": "A1 - 保護功能",
+   "num": null,
+   "page": 45
+  },
+  {
+   "level": 1,
+   "printed_page": 46,
+   "title": "REVISION HISTORY",
+   "num": null,
+   "page": 46
+  }
+ ]
+}

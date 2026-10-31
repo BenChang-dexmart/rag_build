@@ -1,0 +1,121 @@
+{
+ "_comment": "corpus_v3 products DRAFT (decision 22). Aliases are strings printed in the PDFs, zh + en documents share one product id; canopen and cia402 are protocol documents, not products. ASCII aliases match at word boundaries (unchanged behaviour); see NOTES.md for aliases that collide with ordinary words or signal names.",
+ "products": {
+  "afs": {
+   "aliases": [
+    "AFS",
+    "AFSDR",
+    "AFSDR-U400R",
+    "AFSDR-U500RA",
+    "AFSDR-U1K0RAE"
+   ],
+   "source": "AFS-SpecSheet-EN SS-01-S0340 p1-4"
+  },
+  "bvp": {
+   "aliases": [
+    "BVP",
+    "BVPC",
+    "BVP-F130CP",
+    "BVP-F190CP",
+    "BVPC-F130CE",
+    "BVPC-F190CE"
+   ],
+   "source": "BVP-SpecSheet SS-01-S0595 p1 (corpus_v2 aliases, BVPC-F190CE seen p1-4)"
+  },
+  "dev": {
+   "aliases": [
+    "DEV",
+    "DEV□-F050CE"
+   ],
+   "source": "corpus_v2 registry (DEV-SpecSheet SS-01-S0571)"
+  },
+  "ev": {
+   "aliases": [
+    "EV",
+    "EVDR",
+    "EVDR-K045CQ",
+    "EVDR-K045CQE",
+    "EVDR-N045CQ",
+    "EVDR-N045CQE",
+    "EVM5K150",
+    "EVM5K200",
+    "EVM5K350",
+    "EVM5N350",
+    "EVM5N500",
+    "EVM5N750"
+   ],
+   "source": "corpus_v2 registry (EV-UserManual UM-01-S0271 p3)"
+  },
+  "lc1": {
+   "aliases": [
+    "LC1",
+    "LC1R-L025R"
+   ],
+   "source": "LC1-SpecSheet SS-01-S0699 p1-4"
+  },
+  "m1": {
+   "aliases": [
+    "M1",
+    "M1A",
+    "M1B",
+    "M1C"
+   ],
+   "source": "M1-SpecSheet SS-01-S0647 p1-4"
+  },
+  "oms1": {
+   "aliases": [
+    "OMS1",
+    "OMS1C-N010RE"
+   ],
+   "source": "OMS1-SpecSheet 20261006 p1-4"
+  },
+  "oms2": {
+   "aliases": [
+    "OMS2",
+    "OMS2C-N015RE",
+    "OMS2C-N030RE",
+    "OMS2E-N015RE",
+    "OMS2E-N030RE"
+   ],
+   "source": "OMS2-SpecSheet 20260312 p1-4"
+  },
+  "omx": {
+   "aliases": [
+    "OMX",
+    "OMX Series",
+    "MIT Mode",
+    "MIT 模式"
+   ],
+   "source": "OMX_MIT_Mode v10.1 p1"
+  },
+  "rms1": {
+   "aliases": [
+    "RMS1",
+    "RMS",
+    "RMS1E-N012RE"
+   ],
+   "source": "RMS1-SpecSheet-EN 20260616 p1-4; RMS1校正手法 p1 (Model: RMS)"
+  },
+  "canopen": {
+   "aliases": [
+    "CANopen",
+    "CAN open",
+    "SDO",
+    "PDO",
+    "NMT"
+   ],
+   "source": "protocol document (DEXMART CANopen v8, zh + en)",
+   "kind": "protocol"
+  },
+  "cia402": {
+   "aliases": [
+    "CiA 402",
+    "CiA402",
+    "CIA402",
+    "DS402"
+   ],
+   "source": "protocol document (CIA402 v1 20260918)",
+   "kind": "protocol"
+  }
+ }
+}

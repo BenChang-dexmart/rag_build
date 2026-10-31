@@ -1,0 +1,53 @@
+{
+ "doc_id": "rms1-cal",
+ "pdf_sha256": "4a4e18ee57f0cbafd9120d2f03ef8a669e5180049c9cfb1709b28eef71b6462f",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "source": "outline",
+ "toc_pages": [],
+ "check_page": true,
+ "entries": [
+  {
+   "level": 1,
+   "page": 2,
+   "title": "1.1 參數確認",
+   "num": "1.1"
+  },
+  {
+   "level": 1,
+   "page": 2,
+   "title": "1.2 校正項目",
+   "num": "1.2"
+  },
+  {
+   "level": 1,
+   "page": 2,
+   "title": "1.3 NSC 校正",
+   "num": "1.3"
+  },
+  {
+   "level": 2,
+   "page": 3,
+   "title": "1.3.1 校正完成後畫面如下",
+   "num": "1.3.1"
+  },
+  {
+   "level": 2,
+   "page": 4,
+   "title": "1.3.2 Debug",
+   "num": "1.3.2"
+  },
+  {
+   "level": 1,
+   "page": 4,
+   "title": "1.4 OMX Encoder 對位校正",
+   "num": "1.4"
+  },
+  {
+   "level": 1,
+   "page": 5,
+   "title": "1.5 附錄: OMX 校正參數說明",
+   "num": "1.5"
+  }
+ ]
+}

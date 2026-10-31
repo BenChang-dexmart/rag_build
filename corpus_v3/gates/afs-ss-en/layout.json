@@ -1,0 +1,25 @@
+{
+ "doc_id": "afs-ss-en",
+ "pdf_sha256": "c932301572fe27df3a400bcbed518c4215345de5f66c120e1eeb046fe8f24a82",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  72,
+  794
+ ],
+ "lines": [
+  "#.#",
+  "#November#",
+  "AFSSeriesBLDCMotorDriveSpecifications",
+  "DEXMARTTechnologyCorporation",
+  "DexmartTechnologyCorporation.#thFloor,#LideStreet,ZhongheDistrict,NewTaipeiCity",
+  "Model:AFS",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "SS-#-S#",
+  "TEL:+#-#-#-#FAX:+#-#-#-#URL:http//www.dexmart.com.tw",
+  "創盟電子工業股份有限公司"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

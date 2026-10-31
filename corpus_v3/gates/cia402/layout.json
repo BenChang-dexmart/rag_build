@@ -1,0 +1,26 @@
+{
+ "doc_id": "cia402",
+ "pdf_sha256": "c29ddb125b8a7a533674e58236c096eb4d63a0eb50544a57dc591ec429902b07",
+ "gen_gates": "95274029479dd84b",
+ "docling": "2.140.0",
+ "crop": [
+  54,
+  788
+ ],
+ "lines": [
+  "#",
+  "#-#-#",
+  "CIA#說明手冊",
+  "DEXMARTTechnologyCorporation",
+  "Date:",
+  "Dexmart.Unauthorizeddisclosure,copying,ordistributionis",
+  "DexmartRoboticsInc.",
+  "Page#of#",
+  "Revision:",
+  "Thisdocumentcontainsconfidentialandproprietaryinformationof",
+  "strictlyprohibited.",
+  "創盟電子工業股份有限公司",
+  "創睿智能科技股份有限公司"
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}
