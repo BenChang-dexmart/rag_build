@@ -149,3 +149,6 @@ All true on the image:
 
 ## Fixes applied 2026-11-01 (claude_2)
 All 3 🔴 and 8 🟡 fixed in src after checking each on the page image; image-only additions and R6f carry-overs waived page by page (18 entries; old p129 C11 waiver replaced). verify PASS, figcheck 0.
+
+## Independent recheck of 🔴 fixes 2026-11-01
+A separate Sonnet checker compared the current src with the page images: canopen-zh all 6 🔴 fixed, canopen-en all 3 🔴 fixed; no new errors. Details kept locally (confidential).

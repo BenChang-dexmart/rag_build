@@ -1073,8 +1073,8 @@ Object Dictionary 描述了 CANOPEN 節點中所有的參數 ( 這邊用 Object 
 | 100Ah | VAR | Manufacturer software version 製造商軟件版本 |
 | 100Ch | VAR | Guard time 守護時間（單位 ms） |
 | 100Dh | VAR | Life time factor 壽命因子（單位 ms） |
-| 1010h | VAR | Store parameters 保存参數 |
-| 1011h | VAR | Restore default parameters 恢復默認参數 |
+| 1010h | VAR | Store parameters 保存參數 |
+| 1011h | VAR | Restore default parameters 恢復默認參數 |
 | 1012h | VAR | COB-ID time stamp 時間報文 COB 標示符（發送網路時間） |
 | 1013h | VAR | High resolution time stamp 高分辨率時間標示 |
 | 1014h | VAR | COB-ID emergency 緊急報文 COB 標示符 |
@@ -1155,10 +1155,10 @@ CANopen Object Dictionary of DEV drives.
 | 100Ah | Manufacturer software version 製造商軟件版本 | 00h | Read Only | String | "I04VDU1V0201a 2021092210 " |  |
 | 100Ch | Guard time 守護時間（單位 ms） | 00h | Read Only | unsigned16 | 0000h | 保留 |
 | 100Dh | Life time factor 壽命因子（單位 ms） | 00h | Read Only | unsigned8 | 00h | 保留 |
-| 1010h | Store parameters 保存参數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1010h | Store parameters 保存参數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
-| 1011h | Restore default parameters 恢復默認参數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1011h | Restore default parameters 恢復默認参數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1010h | Store parameters 保存參數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1010h | Store parameters 保存參數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1011h | Restore default parameters 恢復默認參數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1011h | Restore default parameters 恢復默認參數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
 | 1014h | COB-ID emergency 緊急報文 COB 標示符 | 00h | Read Only | unsigned32 | 00000080h + Node-ID<br>20000080h + Node-ID | 11Bits-ID : 00000080h + Node-ID<br>29Bits-ID : 20000080h + Node-ID |
 | 1017h | Producer heartbeat time 生產者心跳時間間隔（單位 ms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |
 
@@ -1702,10 +1702,10 @@ CANopen Object Dictionary of M0X drives.
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
 | 100Dh | Life time factor 壽命因子（單位 ms） | 00h | Read Only | unsigned8 | 00h | 保留 |
-| 1010h | Store parameters 保存参數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1010h | Store parameters 保存参數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
-| 1011h | Restore default parameters 恢復默認参數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1011h | Restore default parameters 恢復默認参數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1010h | Store parameters 保存參數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1010h | Store parameters 保存參數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1011h | Restore default parameters 恢復默認參數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1011h | Restore default parameters 恢復默認參數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
 | 1014h | COB-ID emergency 緊急報文 COB 標示符 | 00h | Read Only | unsigned32 | 00000080h + Node-ID<br>20000080h + Node-ID | 11Bits-ID : 00000080h + Node-ID<br>29Bits-ID : 20000080h + Node-ID |
 | 1017h | Producer heartbeat time 生產者心跳時間間隔（單位 ms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |
 

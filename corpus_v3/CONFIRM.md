@@ -445,6 +445,68 @@
 
 共 335 項。
 
+### 2b. 文字／文法疑點（不影響數值）
+
+| 文件 | 頁 | 印出內容 | 疑點 |
+|---|---|---|---|
+| bvp-ss-en | p6 | 代碼 20：The hall sequences no matching the drive’s setting. | 文法錯誤 |
+| canopen-en | p11 | isnoSuccessWriteCanCheckResponseFrameData 0（Remarks 欄） | 字串殘缺、連寫（malformed, concatenated） |
+| canopen-en | p17 | Access failed due to an hardware error. | 文法錯誤（an hardware） |
+| canopen-en | p17 | e.g.object dictionary is generated from file and generation fails because of an file error | 文法錯誤（an file） |
+| canopen-en | p37 | ErrorRegister = error_reg_m0 \\| error_reg_m1、IndicatesHistoryErrorCode、Write0IsClearHistoryErrorCode、HistoryErrorCode、IsLatestErrorCode | 連寫的物件描述（concatenated, kept as printed） |
+| canopen-en | p39/p40 | unsigne16、RPDO InNoneFunction、Parameterup value、PDO Mapping Parameterup value、up Aftercan SDO Modified PDO Mapping | 拼字或連寫（apparent misspellings or concatenation） |
+| canopen-en | p49–52 | WriteOperational HastimesnumberLimit、canWrite、ThisLimitcan、itsotherCMD | 連寫或拼字（retained as printed） |
+| canopen-en | p54 | DEV Rev A Parameter 09-19 toSetting、DEV ReV D+ | 連寫；版本名 ReV 與 Rev 不一致 |
+| canopen-en | p55–58 | unsigne16、Producer heartbeat timeProducer TimeInterval、up PDO Mapping Control Mode、up Aftercan SDO Modified PDO Mapping | 拼字或連寫（retained as printed） |
+| canopen-en | p103 | IdentifierIsis/no:、Settingnotsame Hasthat、Motorstaticstop = is、Motor staticstop = no | 連寫或字詞可疑（疑似有誤，依文字層保留） |
+| canopen-en | p103 | up OrResetAfter motionrotation、Drive andInitialization、Startfast StoppedFunction、Enable motionFunction ClearthatHasinternalset-points | 連寫（疑似有誤，依文字層保留） |
+| canopen-en | p104 | FaultReset:ifDriveNoneFaultthenClear controlword In fault reset Bit | 連寫（疑似有誤，依文字層保留） |
+| canopen-en | p109 | needImportant Notes、FunctionDescription（欄頭） | 連寫（疑似有誤） |
+| canopen-en | p109 | Use DefinitionUnit， Factor Group rotation Isinternal quantityvalue | 連寫（疑似有誤） |
+| canopen-en | p109 | SettingDriveAtPositionModebelow TargetPosition | 連寫（疑似有誤） |
+| canopen-en | p109 | EachnewTargetPositionallwillbe | 連寫（疑似有誤） |
+| canopen-en | p109 | use directiondirection；UseAnd | 連寫（疑似有誤） |
+| canopen-en | p109 | MotormostlargeSpeed | 連寫（疑似有誤） |
+| canopen-en | p109 | DefinitionEncoder quantityAndMotorrotationnumber close | 連寫（疑似有誤） |
+| canopen-en | p110 | rotationonerevolutions motion | 連寫（疑似有誤） |
+| canopen-en | p110 | Feedquantity，Use Unit | 連寫（疑似有誤） |
+| canopen-en | p111 | FunctionDescription、needImportant Notes（表頭） | header texts run together (notes) |
+| canopen-en | p114 | Controlword 表：0：etc Current Complete、1： i.e. new、1： CurrentVelocity ToCurrentTarget， After new | 字詞殘缺（notes） |
+| canopen-en | p114 | Statusword 表：0：etc newSettingclick、1：positiveAt Settingclick、1：alreadyTo TargetPosition、1： and | 字詞殘缺（notes） |
+| canopen-en | p114 | 17.3.8.1／17.3.8.2 虛線框：click：newCommandwill i.e.InbreakCurrent motion、click：newCommandwilletc Current CompleteAfter、1. WritetheoneTargetPosition | 字詞殘缺（notes） |
+| canopen-en | p114 | 6. Drivewill thatHasPositionclick | 字詞殘缺（notes） |
+| canopen-en | p115 | 607Dh 列：SettingDriveAtPositionModebelow TargetPosition；CommandExceededRange notwill, status wordInbit7 warnwillbe Is1 | 字詞殘缺（notes） |
+| canopen-en | p116 | 60F2h 列：00 = Relative BeforetimesTarget、01 = To oldTargetAfter combinenew、10 = canconnect newSetting motion、11 = most | 字詞殘缺（notes） |
+| canopen-en | p116 | 17.4.1.1 表：Driveinternal、Control、Updateddirection、timesTargetPosition、Cycle ContinuousUpdated | 字詞殘缺（notes） |
+| canopen-en | p117 | 17.4.1.1 續列：Velocity/AccelerationSetting、i.e. need、low、high（ Cycle） | 字詞殘缺（notes） |
+| canopen-en | p119 | 17.4.5 續列：0：Drive and、1：DrivepositiveAtand Command、1： and；60B0h Positionto；60B2h use/ | 字詞殘缺（notes） |
+| canopen-en | p121 | Following error window (and)、Following error time out (and)、Position window ()、Thisvaluewillopen、ThisvalueRangeinternalwillopen | 字詞殘缺（notes） |
+| canopen-en | p122 | Following error actual value (Actualand value)、Current and、PositionControl outputvalue、At ControlIn IsVelocity value、Usedirection（表頭）、connectwillCurrentPosition Is click | 字詞殘缺（notes） |
+| canopen-en | p122 | Onlyopenclose （None Z ） | 字詞殘缺（notes） |
+| canopen-en | p123 | PerformIn、beInbreakOr Start、alreadyComplete ，but To TargetPosition（Statusword 列） | 字詞殘缺（notes） |
+| canopen-en | p123 | againtimesTrigger、theone（17.6.5.1 code box） | 字詞殘缺（notes） |
+| canopen-en | p124 | againtimesTrigger、theone（17.6.5.2 code box） | 字詞殘缺（notes） |
+| canopen-en | p125 | TriggerHome Switch、Home SwitchagaintimesTrigger、Home SwitchTrigger、theone（17.6.5.3 code box） | 字詞殘缺（run-together words kept） |
+| canopen-en | p126 | 17.6.5.4 code box（同 p125 類字串） | 字詞殘缺（notes） |
+| canopen-en | p130 | 17.6.6.1：SelectionUse direction、clickAnd use click quantity、Standarddirection、itsother: Reserved、opencloseVelocity(fast）、clickVelocity(slow）Use | 字詞殘缺（notes） |
+| canopen-en | p130 | 17.6.6.2：outputDriveSupported thatHasdirection、eachdirection；17.6.6.3：ReadopencloseState、negativedirection openclose、positivedirection openclose、clickopenclose | 字詞殘缺（notes） |
+| canopen-en | p130 | 17.6.5.10 code box：connectSettingCurrentPositionIs click、notRequiredAt Operation Enabled State、CompleteAfter：、AbsoluteEncoderOr motion；表頭 needImportant Notes | 字詞殘缺（notes） |
+| canopen-en | p133 | Statusword 表：0：Target To (Halt=0) OrAxispositiveAt (Halt=1)、1：Targetalready To (Halt=0) OrAxisVelocityIs0 (Halt=1)、0：Velocitynotetc0、1：Velocityetc0、0： Tomostlarge | 字詞殘缺（notes） |
+| canopen-en | p133 | 1： Tomostlarge | 字詞殘缺（notes） |
+| canopen-en | p133 | Object 表：SettingMotor TargetVelocityvalue、Motor motiondirectiondirectionAndVelocity、EachCyclecanUpdated、ReadMotorCurrentActualVelocity、breakisnoTo TargetVelocity Range | 字詞殘缺（notes） |
+| canopen-en | p133 | Rangeinternalwillopen, TimeVelocity、VelocityAt internal Time、breakMotorisnostaticstop value、willopen, TimeVelocity threshold、Velocitylow value Time | 字詞殘缺（notes） |
+| canopen-en | p134 | Limitmostlarge Velocity、MotormostlargeVelocity、Motor Velocity；註記 Use DefinitionUnit、to Motor | 字詞殘缺（notes） |
+| canopen-zh | p18 | Access failed due to an hardware error. | 文法錯誤（an hardware） |
+| canopen-zh | p19 | an file error | 文法錯誤（an file） |
+| ev-ss-en | p13 | The operation data can be set are speed, ACC/DEC time, torque limit. | 文法（原樣） |
+| ev-ss-en | p13 | pulse signals depends on | 文法（原樣） |
+| ev-ss-en | p15 | The parameter setup value exceeds the its limit | 文法（原樣） |
+| ev-ss-en | p16 | There are 2 different digital input mode (SC or CC mode) can be selected | 文法（原樣） |
+| ev-ss-en | p16/p17 | the rated of deceleration time setting | 文法（原樣，p16、p17 同） |
+| rms1-ss-en | p1 | All specifications in this document are subjected to change without notifications to the related stakeholders.（NOTE） | 文法異常（subjected to change） |
+
+共 55 項。
+
 ## 3. 中英版數值不一致
 
 ### canopen zh/en

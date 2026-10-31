@@ -257,3 +257,6 @@ Pages checked: 87–173. Each page was rendered at 110 dpi and compared with src
 
 ## Fixes applied 2026-11-01 (claude_2)
 All 6 🔴 and 10 🟡 (both halves) fixed in src after checking each on the page image; image-only additions waived page by page (11 entries). Waiver reasons for C3 p37/40/41/59/60 and C10 p42/61/81 corrected as noted. verify PASS, figcheck 0.
+
+## Independent recheck of 🔴 fixes 2026-11-01
+A separate Sonnet checker compared the current src with the page images: canopen-zh all 6 🔴 fixed, canopen-en all 3 🔴 fixed; no new errors. Details kept locally (confidential).
