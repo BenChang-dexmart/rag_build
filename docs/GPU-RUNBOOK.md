@@ -354,3 +354,30 @@ claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPE
 # Generation-1（寫答案階段）主機操作
 
 步驟、session 指令與清理證明見 `docs/GEN1-HOST.md`（每次 session 一個本機指令 `./gen1_session.sh <boot1|dev2|dev3|cpu|l4|sealed> <截止時間>`；開關機與主機指令由操作員執行，決定 6）。開機前先做上面的「模型快取清理」。
+
+---
+
+# MVP3（決定 22.7：corpus_v3 索引、重排、產品辨識）
+
+目的：在 L40S 上把 corpus_v3 的 1844 段做 bge-m3 向量與 m3-colbert 分數、150 題 dev 跑 gemma 產品辨識、mxbai 重排每題前 50 段（規則路由與 gemma 路由的聯集）。包裡有 9 份機密手冊的段落（決定 22.9 允許上 AWS，用完刪除、關機）與圖檔 PNG（22.3）；沒有封存題。預計 1–1.5 小時（多半是下載模型與 vLLM 安裝）。
+
+- 第 0 步打包（本機）：`cd /data/Dexmart/rag && DEXRAG_MVP=3 python3 mvp3_gpu.py pack`（`gpu_job/mvp3_job.tgz`，約 76 MB）。
+- 第 1–4 步同 S1（開機由 claude_2 執行；終端機 A 進 shell、終端機 B 開 SSH 通道）。
+- 第 5 步上傳（終端機 C）：
+  ```
+  cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu -o ServerAliveInterval=30 gpu_job/mvp3_job.tgz ubuntu@localhost:
+  ```
+  執行（終端機 A，ubuntu 帳號；截止時間照當天改）：
+  ```
+  mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/mvp3.log && (nohup bash gpu_mvp3.sh 2026-11-02T23:00+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/mvp3.log
+  ```
+  看到 `== done` 後 Ctrl-C，貼回輸出。正常是 `== MVP3 OK`。
+- 第 6 步取回（終端機 C）：
+  ```
+  cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost:rag/gpu_job/mvp3_result.tgz gpu_job/ && DEXRAG_MVP=3 python3 mvp3_gpu.py merge
+  ```
+- 第 7 步刪除主機上的公司資料（終端機 A），保留 `.venv-gpu`、`.venv-llm` 與模型快取：
+  ```
+  find /home/ubuntu/rag -mindepth 1 -maxdepth 1 ! -name .venv-gpu ! -name .venv-llm -exec rm -rf {} + ; rm -f /home/ubuntu/mvp3_job.tgz ; ls -a /home/ubuntu/rag
+  ```
+- 第 8 步關機（claude_2 執行，確認 `stopped`）。

@@ -1,0 +1,75 @@
+{
+ "markdown_sha256": "66c9663306bd584554784a548b0a1a00d426a5e115b3c495476e7c914fe7f40f",
+ "figures": [
+  {
+   "id": "p2-f1",
+   "page": 2,
+   "kind": "other",
+   "lines": [
+    69,
+    77
+   ],
+   "image": "figs/bvp-ss-zh/p2-f1.png"
+  },
+  {
+   "id": "p3-f1",
+   "page": 3,
+   "kind": "wiring",
+   "lines": [
+    121,
+    124
+   ],
+   "image": "figs/bvp-ss-zh/p3-f1.png"
+  },
+  {
+   "id": "p3-f2",
+   "page": 3,
+   "kind": "wiring",
+   "lines": [
+    144,
+    147
+   ],
+   "image": "figs/bvp-ss-zh/p3-f2.png"
+  },
+  {
+   "id": "p3-f3",
+   "page": 3,
+   "kind": "wiring",
+   "lines": [
+    163,
+    166
+   ],
+   "image": "figs/bvp-ss-zh/p3-f3.png"
+  },
+  {
+   "id": "p3-f4",
+   "page": 3,
+   "kind": "wiring",
+   "lines": [
+    197,
+    200
+   ],
+   "image": "figs/bvp-ss-zh/p3-f4.png"
+  },
+  {
+   "id": "p4-f1",
+   "page": 4,
+   "kind": "wiring",
+   "lines": [
+    207,
+    276
+   ],
+   "image": "figs/bvp-ss-zh/p4-f1.png"
+  },
+  {
+   "id": "p5-f1",
+   "page": 5,
+   "kind": "dimension",
+   "lines": [
+    283,
+    299
+   ],
+   "image": "figs/bvp-ss-zh/p5-f1.png"
+  }
+ ]
+}

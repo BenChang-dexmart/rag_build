@@ -1,0 +1,35 @@
+{
+ "markdown_sha256": "8f446305fe28ce78ab0070957f2f56cd063c9a49b8100a4c298fa792c6b4cf88",
+ "figures": [
+  {
+   "id": "p2-f1",
+   "page": 2,
+   "kind": "other",
+   "lines": [
+    24,
+    33
+   ],
+   "image": "figs/lc1-com/p2-f1.png"
+  },
+  {
+   "id": "p2-f2",
+   "page": 2,
+   "kind": "waveform",
+   "lines": [
+    37,
+    48
+   ],
+   "image": "figs/lc1-com/p2-f2.png"
+  },
+  {
+   "id": "p22-f1",
+   "page": 22,
+   "kind": "other",
+   "lines": [
+    652,
+    673
+   ],
+   "image": "figs/lc1-com/p22-f1.png"
+  }
+ ]
+}

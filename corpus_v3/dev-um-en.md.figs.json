@@ -1,0 +1,305 @@
+{
+ "markdown_sha256": "1050ee65ea8baa313fef3d41c0fd17336e10af405a1c8d5bede1b5ec6b345419",
+ "figures": [
+  {
+   "id": "p2-f1",
+   "page": 2,
+   "kind": "other",
+   "lines": [
+    46,
+    46
+   ],
+   "image": "figs/dev-um-en/p2-f1.png"
+  },
+  {
+   "id": "p3-f1",
+   "page": 3,
+   "kind": "other",
+   "lines": [
+    71,
+    73
+   ],
+   "image": "figs/dev-um-en/p3-f1.png"
+  },
+  {
+   "id": "p5-f1",
+   "page": 5,
+   "kind": "other",
+   "lines": [
+    130,
+    142
+   ],
+   "image": "figs/dev-um-en/p5-f1.png"
+  },
+  {
+   "id": "p6-f1",
+   "page": 6,
+   "kind": "dimension",
+   "lines": [
+    160,
+    168
+   ],
+   "image": "figs/dev-um-en/p6-f1.png"
+  },
+  {
+   "id": "p6-f2",
+   "page": 6,
+   "kind": "dimension",
+   "lines": [
+    170,
+    175
+   ],
+   "image": "figs/dev-um-en/p6-f2.png"
+  },
+  {
+   "id": "p6-f3",
+   "page": 6,
+   "kind": "dimension",
+   "lines": [
+    177,
+    180
+   ],
+   "image": "figs/dev-um-en/p6-f3.png"
+  },
+  {
+   "id": "p6-f4",
+   "page": 6,
+   "kind": "dimension",
+   "lines": [
+    182,
+    192
+   ],
+   "image": "figs/dev-um-en/p6-f4.png"
+  },
+  {
+   "id": "p6-f5",
+   "page": 6,
+   "kind": "dimension",
+   "lines": [
+    194,
+    199
+   ],
+   "image": "figs/dev-um-en/p6-f5.png"
+  },
+  {
+   "id": "p6-f6",
+   "page": 6,
+   "kind": "dimension",
+   "lines": [
+    201,
+    209
+   ],
+   "image": "figs/dev-um-en/p6-f6.png"
+  },
+  {
+   "id": "p7-f1",
+   "page": 7,
+   "kind": "dimension",
+   "lines": [
+    235,
+    243
+   ],
+   "image": "figs/dev-um-en/p7-f1.png"
+  },
+  {
+   "id": "p8-f1",
+   "page": 8,
+   "kind": "wiring",
+   "lines": [
+    309,
+    310
+   ],
+   "image": "figs/dev-um-en/p8-f1.png"
+  },
+  {
+   "id": "p9-f1",
+   "page": 9,
+   "kind": "wiring",
+   "lines": [
+    353,
+    357
+   ],
+   "image": "figs/dev-um-en/p9-f1.png"
+  },
+  {
+   "id": "p9-f2",
+   "page": 9,
+   "kind": "wiring",
+   "lines": [
+    396,
+    402
+   ],
+   "image": "figs/dev-um-en/p9-f2.png"
+  },
+  {
+   "id": "p10-f1",
+   "page": 10,
+   "kind": "wiring",
+   "lines": [
+    406,
+    556
+   ],
+   "image": "figs/dev-um-en/p10-f1.png"
+  },
+  {
+   "id": "p15-f1",
+   "page": 15,
+   "kind": "waveform",
+   "lines": [
+    715,
+    722
+   ],
+   "image": "figs/dev-um-en/p15-f1.png"
+  },
+  {
+   "id": "p21-f1",
+   "page": 21,
+   "kind": "waveform",
+   "lines": [
+    929,
+    942
+   ],
+   "image": "figs/dev-um-en/p21-f1.png"
+  },
+  {
+   "id": "p21-f2",
+   "page": 21,
+   "kind": "waveform",
+   "lines": [
+    944,
+    957
+   ],
+   "image": "figs/dev-um-en/p21-f2.png"
+  },
+  {
+   "id": "p21-f3",
+   "page": 21,
+   "kind": "waveform",
+   "lines": [
+    959,
+    979
+   ],
+   "image": "figs/dev-um-en/p21-f3.png"
+  },
+  {
+   "id": "p22-f1",
+   "page": 22,
+   "kind": "waveform",
+   "lines": [
+    1011,
+    1020
+   ],
+   "image": "figs/dev-um-en/p22-f1.png"
+  },
+  {
+   "id": "p22-f2",
+   "page": 22,
+   "kind": "waveform",
+   "lines": [
+    1022,
+    1029
+   ],
+   "image": "figs/dev-um-en/p22-f2.png"
+  },
+  {
+   "id": "p22-f3",
+   "page": 22,
+   "kind": "waveform",
+   "lines": [
+    1031,
+    1051
+   ],
+   "image": "figs/dev-um-en/p22-f3.png"
+  },
+  {
+   "id": "p24-f1",
+   "page": 24,
+   "kind": "waveform",
+   "lines": [
+    1089,
+    1097
+   ],
+   "image": "figs/dev-um-en/p24-f1.png"
+  },
+  {
+   "id": "p24-f2",
+   "page": 24,
+   "kind": "waveform",
+   "lines": [
+    1128,
+    1136
+   ],
+   "image": "figs/dev-um-en/p24-f2.png"
+  },
+  {
+   "id": "p25-f1",
+   "page": 25,
+   "kind": "waveform",
+   "lines": [
+    1154,
+    1162
+   ],
+   "image": "figs/dev-um-en/p25-f1.png"
+  },
+  {
+   "id": "p25-f2",
+   "page": 25,
+   "kind": "waveform",
+   "lines": [
+    1180,
+    1189
+   ],
+   "image": "figs/dev-um-en/p25-f2.png"
+  },
+  {
+   "id": "p25-f3",
+   "page": 25,
+   "kind": "waveform",
+   "lines": [
+    1191,
+    1200
+   ],
+   "image": "figs/dev-um-en/p25-f3.png"
+  },
+  {
+   "id": "p26-f1",
+   "page": 26,
+   "kind": "waveform",
+   "lines": [
+    1204,
+    1219
+   ],
+   "image": "figs/dev-um-en/p26-f1.png"
+  },
+  {
+   "id": "p26-f2",
+   "page": 26,
+   "kind": "waveform",
+   "lines": [
+    1221,
+    1229
+   ],
+   "image": "figs/dev-um-en/p26-f2.png"
+  },
+  {
+   "id": "p26-f3",
+   "page": 26,
+   "kind": "waveform",
+   "lines": [
+    1231,
+    1238
+   ],
+   "image": "figs/dev-um-en/p26-f3.png"
+  },
+  {
+   "id": "p26-f4",
+   "page": 26,
+   "kind": "waveform",
+   "lines": [
+    1240,
+    1259
+   ],
+   "image": "figs/dev-um-en/p26-f4.png"
+  }
+ ]
+}

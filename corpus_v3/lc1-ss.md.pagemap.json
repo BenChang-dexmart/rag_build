@@ -1,0 +1,47 @@
+{
+ "markdown": "lc1-ss.md",
+ "markdown_sha256": "44e2e15ce3f50ce0f09b595e2128bbdceb32976d2308709eef32e7f7ab33fe8a",
+ "n_lines": 345,
+ "page_range": [
+  1,
+  7
+ ],
+ "generator": "corpus_v3/build.py (page markers, fig blocks)",
+ "runs": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   49,
+   2,
+   2
+  ],
+  [
+   108,
+   3,
+   3
+  ],
+  [
+   149,
+   4,
+   4
+  ],
+  [
+   223,
+   5,
+   5
+  ],
+  [
+   276,
+   6,
+   6
+  ],
+  [
+   326,
+   7,
+   7
+  ]
+ ]
+}

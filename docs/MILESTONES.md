@@ -3888,6 +3888,54 @@ Rows 2, 9, 10, 12, 17 and 20 above were superseded in rev 3 (see below).
   - 30(a) met: 547/547, 0 differences, recorded device Intel UHD (iGPU), code hashes bound. Tests 85 pass / 4 skip (install.sh users).
   - 1a stays unmarked until the 8-hour soak (item 34) and 33(d4) / 33(g3) after `install.sh`.
 
+## MVP-3（新題庫＋corpus_v3 索引）— the 300-question bank on corpus_v3 and the corpus_v3 index on the T48 path, toward the 11/9 MVP (spec 2026-11-01, written by claude_2 under COLLABORATION decision 12; operator brief 2026-11-01 「開始下一階段：新題庫 + corpus_v3 索引，目標 11/9 MVP」; stage acceptance 「claude_2 ACCEPTED（待最終驗收）」 after rag-reviewer)
+
+Sources (binding, quoted from `docs/COLLABORATION.md`, nothing added):
+- 21.5: 「驗收：Sonnet 出約 150 題、另一個代理驗證，一半開發、一半留到交付前盲測（不走 Benchmark-10 的封存與暗樁）。門檻放寬為 ≥ 90 % 回答、≤ 2 % 錯誤。」 The question source and count are replaced by 22.6; the split and the threshold stay.
+- 21.9: 「150 題以查規格為主：數值約 60 %、意思（LED、警報、開關、參數功能）約 25 %、簡單設定約 15 %；寫法照外部客戶原話（口語、錯字、型號寫法不一）；先只做繁中。」 and 「答案一句話加來源頁碼；手冊沒寫就說沒寫並建議轉工程部，不猜；沒說產品先反問…」. 「先只做繁中」 is replaced by 22.6 (中英各半); 「圖只留『[圖] 標題』」 is replaced by 22.3.
+- 22.3: 「圖轉文字＋尺寸表與接線表（結構化）＋附原圖…回答用到圖時顯示原圖與頁碼。」
+- 22.4: 「問什麼語言優先引用那個語言版；中英數值不一致時兩值都列、進工程部確認表。」
+- 22.6: 「題庫：Codex 出約 300 題，中英各半，一半封存；Opus 抽查答案與頁碼。舊 150 題作廢。」
+- 22.7: 「建索引（embedding）、重排、產品辨識都在 GPU 主機跑 T48」; 「筆電只跑清理」; GPU host commands by the operator (decision 6).
+- 22.9: the 9 confidential manuals may be used for Codex questions and indexed on AWS L40S, 「用完關機」.
+
+### Items
+
+1. **Question bank.** About 300 questions written by Codex (gpt-6-luna, effort max) from `corpus_v3/src/`, half zh, half en; half dev (`eval/mvp3_dev.jsonl`), half sealed outside the repository. `eval/mvp_dev.jsonl` (150) is void. Types per 21.9 plus clarify (no product named) and abstain (the manuals do not say).
+2. **zh / en conflicts (22.4).** Questions on a `corpus_v3/CONFIRM.md` §3 row carry its id; listing both values counts as correct.
+3. **Checker.** `eval/check_mvp_questions.py`: every evidence text appears verbatim on its page of `corpus_v3/src/<doc>.md` (fig blocks included); docs and page counts from `corpus_v3/docs.json`.
+4. **Spot check (22.6).** Opus checks answers and pages on a sample; errors are fixed by Codex and re-checked by the checker.
+5. **Sealed handling.** New name, outside the repository; the old sealed sets are not opened; agents that see retrieval output never read sealed questions.
+6. **Index switch (22.7).** `DEXRAG_MVP=3` selects corpus_v3 → `index_mvp3/`; `DEXRAG_MVP=1` (corpus_v2 → `index_mvp/`) is kept unchanged as the comparison baseline.
+7. **Build and chunking on the laptop; embedding, rerank, product ID on the GPU host (22.7).** One job script for the host; the job carries the figure PNGs (22.3).
+
+### Choices claude_2 makes (decision 12, 2026-11-01)
+
+- Counts: 300 = 240 answerable + 30 clarify + 30 abstain; per language 150 = value 72, meaning 30, setup 18, clarify 15, abstain 15 (60 / 25 / 15 % of answerable). Dev and sealed get 150 each; their (lang, category) counts differ by at most 1 (clarify and abstain cells of 15 are odd; the extra row goes to dev and sealed in turn).
+- Per-document answerable counts by the square root of the page count, at least 4 per document, 120 per language; an answerable question is written in the language of its first evidence document (`eval/mvp3_plan.json`). Six Codex batches by product family plus one for clarify / abstain (`eval/mvp3_QBRIEF.md`, `eval/mvp3_qjob.sh`).
+- About 15 value questions are conflict-tagged (bvp-com, bvp-ss, dev-com, dev-um, ev-ss, m1-um pairs; canopen has no §3 row).
+- Questions avoid CONFIRM.md §1 `[待確認]` and §2 items: engineering has not confirmed them, so they cannot be ground truth.
+- Clarify needs evidence from ≥ 2 products; abstain needs ≥ 2 search terms with 0 hits in every manual of that product (both languages).
+- Split: stratified by (lang, category, product), fixed seed; sealed file `/data/mvp3-sealed/mvp3_holdout.jsonl`.
+- Opus spot check: 60 questions stratified over both halves, by one fresh agent that has seen no retrieval output; its report lists ids and verdicts only.
+- Index visibility under `DEXRAG_MVP=3`: the MVP serves internal staff (21.2), so the 9 confidential-notice manuals are retrievable; serving them is on the operator list before go-live.
+- Measured in this stage: checker PASS, spot-check error rate, dev retrieval hit rates (first stage, after rerank) and product ID. The ≥ 90 % answered / ≤ 2 % error bar applies to the end-to-end answers on the sealed half before delivery; this stage does not claim it.
+
+### Out of scope
+
+Answer generation and the chat UI, Gate refit on index_mvp3, any sealed-half scoring, page-image retrieval (22.3: after the MVP), engineering's answers to CONFIRM.md (errata after they reply, 21.9).
+
+### Result
+
+- 2026-11-01 question bank: 7 Codex batches (gpt-6-luna, max), 300 rows; `eval/check_mvp_questions.py --final` PASS (300 rows, 0 problems). Dev `eval/mvp3_dev.jsonl` 150, sealed `/data/mvp3-sealed/mvp3_holdout.jsonl` 150 (mode 600, outside the repository); per language value 72, meaning 30, setup 18, clarify 15, abstain 15; 15 conflict-tagged rows; every one of the 27 documents has its planned count.
+- Opus spot check (60 rows, 29 dev + 31 sealed, `reviews/2026-11-01-MVP3-spot-check.md`): 53 OK, 5 FIX, 2 WRONG (1 ambiguous, 1 built on a CONFIRM.md §2 item); no wrong page, no answerable abstain row. Codex fixed all 7 and, in a sweep of all 300 rows for §1 / §2 items, replaced 1 more; checker PASS, dev / sealed membership unchanged (id, lang, category, product and first evidence doc kept). The spot check also found a PDF self-contradiction (ev-com-en p14 state 9 vs 8 in the register lists), added to CONFIRM.md §2. The checker gained a MARKUP rule (evidence with `#` heading markers never matches a chunk); 1 row fixed.
+- Index: `DEXRAG_MVP=3` → `index_mvp3/` (1844 chunks, all 27 manuals, the 9 confidential-notice ones included for internal staff); `index_mvp/` untouched; `test_mvp_index.py` 6 passed. All 492 figure blocks map to a chunk by doc, page and caption, so an answer can show the PNG (22.3).
+- CPU baseline (`eval/results/MVP3_bm25_dev.json`, BM25 only, not the T48 path): evidence hit @6 102/120, @50 119/120 (zh 52/60, en 50/60 @6); rule product route correct 150/150; 0 unreachable evidence items.
+- GPU job ready (`mvp3_gpu.py`, `gpu_mvp3.sh`, `docs/GPU-RUNBOOK.md` MVP3): bge-m3 + m3-colbert on CUDA, gemma product ID, then mxbai over the union of the rule-route and gemma-route top 50; package 76 MB with the figure PNGs and dev texts only. Code review `reviews/2026-11-01-MVP3-code-review.md`: 3 🟡 + 1 🟢, all fixed. Waiting for the operator's host session.
+- Not human-checked. The ≥ 90 % / ≤ 2 % bar is not measured here.
+- 2026-11-01 rag-reviewer `reviews/2026-11-01-MVP3.md`: 有條件通過, no 🔴 / 🟡; items 1–6 met; item 7 ⚠️ until the GPU session runs (after-rerank hits and gemma product ID are measured then, with a follow-up check). Follow-ups: `/data/mvp3-sealed/` set to owner-only (draft batches were 664); conflict-tagged rows fall 4 dev / 11 sealed because the split stratifies by (lang, category, product), kept (claude_2, decision 12: more conflict rows in the blind test is the stricter side).
+- Items 1–6: claude_2 ACCEPTED（待最終驗收）. Item 7: open until the host results are merged.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):

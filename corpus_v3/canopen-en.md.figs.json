@@ -1,0 +1,615 @@
+{
+ "markdown_sha256": "b41c79e35a48fc57c7befb77556e94bbd4466362f2913702263038d96020eed3",
+ "figures": [
+  {
+   "id": "p7-f1",
+   "page": 7,
+   "kind": "wiring",
+   "lines": [
+    38,
+    61
+   ],
+   "image": "figs/canopen-en/p7-f1.png"
+  },
+  {
+   "id": "p15-f1",
+   "page": 15,
+   "kind": "other",
+   "lines": [
+    391,
+    458
+   ],
+   "image": "figs/canopen-en/p15-f1.png"
+  },
+  {
+   "id": "p19-f1",
+   "page": 19,
+   "kind": "other",
+   "lines": [
+    555,
+    589
+   ],
+   "image": "figs/canopen-en/p19-f1.png"
+  },
+  {
+   "id": "p21-f1",
+   "page": 21,
+   "kind": "waveform",
+   "lines": [
+    675,
+    683
+   ],
+   "image": "figs/canopen-en/p21-f1.png"
+  },
+  {
+   "id": "p22-f1",
+   "page": 22,
+   "kind": "other",
+   "lines": [
+    687,
+    694
+   ],
+   "image": "figs/canopen-en/p22-f1.png"
+  },
+  {
+   "id": "p23-f1",
+   "page": 23,
+   "kind": "waveform",
+   "lines": [
+    704,
+    738
+   ],
+   "image": "figs/canopen-en/p23-f1.png"
+  },
+  {
+   "id": "p24-f1",
+   "page": 24,
+   "kind": "waveform",
+   "lines": [
+    746,
+    756
+   ],
+   "image": "figs/canopen-en/p24-f1.png"
+  },
+  {
+   "id": "p24-f2",
+   "page": 24,
+   "kind": "waveform",
+   "lines": [
+    764,
+    776
+   ],
+   "image": "figs/canopen-en/p24-f2.png"
+  },
+  {
+   "id": "p25-f1",
+   "page": 25,
+   "kind": "waveform",
+   "lines": [
+    794,
+    800
+   ],
+   "image": "figs/canopen-en/p25-f1.png"
+  },
+  {
+   "id": "p25-f2",
+   "page": 25,
+   "kind": "waveform",
+   "lines": [
+    806,
+    812
+   ],
+   "image": "figs/canopen-en/p25-f2.png"
+  },
+  {
+   "id": "p26-f1",
+   "page": 26,
+   "kind": "other",
+   "lines": [
+    849,
+    875
+   ],
+   "image": "figs/canopen-en/p26-f1.png"
+  },
+  {
+   "id": "p27-f1",
+   "page": 27,
+   "kind": "other",
+   "lines": [
+    898,
+    905
+   ],
+   "image": "figs/canopen-en/p27-f1.png"
+  },
+  {
+   "id": "p28-f1",
+   "page": 28,
+   "kind": "other",
+   "lines": [
+    940,
+    946
+   ],
+   "image": "figs/canopen-en/p28-f1.png"
+  },
+  {
+   "id": "p31-f1",
+   "page": 31,
+   "kind": "other",
+   "lines": [
+    1017,
+    1034
+   ],
+   "image": "figs/canopen-en/p31-f1.png"
+  },
+  {
+   "id": "p32-f1",
+   "page": 32,
+   "kind": "other",
+   "lines": [
+    1057,
+    1063
+   ],
+   "image": "figs/canopen-en/p32-f1.png"
+  },
+  {
+   "id": "p32-f2",
+   "page": 32,
+   "kind": "other",
+   "lines": [
+    1075,
+    1083
+   ],
+   "image": "figs/canopen-en/p32-f2.png"
+  },
+  {
+   "id": "p33-f1",
+   "page": 33,
+   "kind": "other",
+   "lines": [
+    1095,
+    1103
+   ],
+   "image": "figs/canopen-en/p33-f1.png"
+  },
+  {
+   "id": "p102-f1",
+   "page": 102,
+   "kind": "other",
+   "lines": [
+    3019,
+    3045
+   ],
+   "image": "figs/canopen-en/p102-f1.png"
+  },
+  {
+   "id": "p112-f1",
+   "page": 112,
+   "kind": "other",
+   "lines": [
+    3482,
+    3489
+   ],
+   "image": "figs/canopen-en/p112-f1.png"
+  },
+  {
+   "id": "p113-f1",
+   "page": 113,
+   "kind": "other",
+   "lines": [
+    3491,
+    3519
+   ],
+   "image": "figs/canopen-en/p113-f1.png"
+  },
+  {
+   "id": "p117-f1",
+   "page": 117,
+   "kind": "other",
+   "lines": [
+    3648,
+    3660
+   ],
+   "image": "figs/canopen-en/p117-f1.png"
+  },
+  {
+   "id": "p118-f1",
+   "page": 118,
+   "kind": "other",
+   "lines": [
+    3662,
+    3691
+   ],
+   "image": "figs/canopen-en/p118-f1.png"
+  },
+  {
+   "id": "p120-f1",
+   "page": 120,
+   "kind": "other",
+   "lines": [
+    3746,
+    3751
+   ],
+   "image": "figs/canopen-en/p120-f1.png"
+  },
+  {
+   "id": "p120-f2",
+   "page": 120,
+   "kind": "other",
+   "lines": [
+    3755,
+    3762
+   ],
+   "image": "figs/canopen-en/p120-f2.png"
+  },
+  {
+   "id": "p121-f1",
+   "page": 121,
+   "kind": "other",
+   "lines": [
+    3766,
+    3777
+   ],
+   "image": "figs/canopen-en/p121-f1.png"
+  },
+  {
+   "id": "p124-f1",
+   "page": 124,
+   "kind": "waveform",
+   "lines": [
+    3863,
+    3868
+   ],
+   "image": "figs/canopen-en/p124-f1.png"
+  },
+  {
+   "id": "p124-f2",
+   "page": 124,
+   "kind": "waveform",
+   "lines": [
+    3877,
+    3882
+   ],
+   "image": "figs/canopen-en/p124-f2.png"
+  },
+  {
+   "id": "p125-f1",
+   "page": 125,
+   "kind": "waveform",
+   "lines": [
+    3906,
+    3918
+   ],
+   "image": "figs/canopen-en/p125-f1.png"
+  },
+  {
+   "id": "p126-f1",
+   "page": 126,
+   "kind": "waveform",
+   "lines": [
+    3942,
+    3954
+   ],
+   "image": "figs/canopen-en/p126-f1.png"
+  },
+  {
+   "id": "p127-f1",
+   "page": 127,
+   "kind": "waveform",
+   "lines": [
+    3959,
+    3982
+   ],
+   "image": "figs/canopen-en/p127-f1.png"
+  },
+  {
+   "id": "p128-f1",
+   "page": 128,
+   "kind": "waveform",
+   "lines": [
+    3987,
+    4010
+   ],
+   "image": "figs/canopen-en/p128-f1.png"
+  },
+  {
+   "id": "p129-f1",
+   "page": 129,
+   "kind": "waveform",
+   "lines": [
+    4015,
+    4022
+   ],
+   "image": "figs/canopen-en/p129-f1.png"
+  },
+  {
+   "id": "p132-f1",
+   "page": 132,
+   "kind": "other",
+   "lines": [
+    4095,
+    4123
+   ],
+   "image": "figs/canopen-en/p132-f1.png"
+  },
+  {
+   "id": "p135-f1",
+   "page": 135,
+   "kind": "other",
+   "lines": [
+    4204,
+    4214
+   ],
+   "image": "figs/canopen-en/p135-f1.png"
+  },
+  {
+   "id": "p136-f1",
+   "page": 136,
+   "kind": "other",
+   "lines": [
+    4216,
+    4240
+   ],
+   "image": "figs/canopen-en/p136-f1.png"
+  },
+  {
+   "id": "p139-f1",
+   "page": 139,
+   "kind": "other",
+   "lines": [
+    4320,
+    4335
+   ],
+   "image": "figs/canopen-en/p139-f1.png"
+  },
+  {
+   "id": "p142-f1",
+   "page": 142,
+   "kind": "other",
+   "lines": [
+    4429,
+    4453
+   ],
+   "image": "figs/canopen-en/p142-f1.png"
+  },
+  {
+   "id": "p146-f1",
+   "page": 146,
+   "kind": "other",
+   "lines": [
+    4565,
+    4628
+   ],
+   "image": "figs/canopen-en/p146-f1.png"
+  },
+  {
+   "id": "p147-f1",
+   "page": 147,
+   "kind": "other",
+   "lines": [
+    4632,
+    4693
+   ],
+   "image": "figs/canopen-en/p147-f1.png"
+  },
+  {
+   "id": "p148-f1",
+   "page": 148,
+   "kind": "other",
+   "lines": [
+    4697,
+    4731
+   ],
+   "image": "figs/canopen-en/p148-f1.png"
+  },
+  {
+   "id": "p149-f1",
+   "page": 149,
+   "kind": "other",
+   "lines": [
+    4736,
+    4767
+   ],
+   "image": "figs/canopen-en/p149-f1.png"
+  },
+  {
+   "id": "p150-f1",
+   "page": 150,
+   "kind": "other",
+   "lines": [
+    4772,
+    4814
+   ],
+   "image": "figs/canopen-en/p150-f1.png"
+  },
+  {
+   "id": "p151-f1",
+   "page": 151,
+   "kind": "other",
+   "lines": [
+    4818,
+    4897
+   ],
+   "image": "figs/canopen-en/p151-f1.png"
+  },
+  {
+   "id": "p152-f1",
+   "page": 152,
+   "kind": "other",
+   "lines": [
+    4903,
+    4948
+   ],
+   "image": "figs/canopen-en/p152-f1.png"
+  },
+  {
+   "id": "p153-f1",
+   "page": 153,
+   "kind": "other",
+   "lines": [
+    4950,
+    4993
+   ],
+   "image": "figs/canopen-en/p153-f1.png"
+  },
+  {
+   "id": "p154-f1",
+   "page": 154,
+   "kind": "other",
+   "lines": [
+    4999,
+    5025
+   ],
+   "image": "figs/canopen-en/p154-f1.png"
+  },
+  {
+   "id": "p155-f1",
+   "page": 155,
+   "kind": "other",
+   "lines": [
+    5027,
+    5078
+   ],
+   "image": "figs/canopen-en/p155-f1.png"
+  },
+  {
+   "id": "p156-f1",
+   "page": 156,
+   "kind": "other",
+   "lines": [
+    5084,
+    5118
+   ],
+   "image": "figs/canopen-en/p156-f1.png"
+  },
+  {
+   "id": "p157-f1",
+   "page": 157,
+   "kind": "other",
+   "lines": [
+    5120,
+    5159
+   ],
+   "image": "figs/canopen-en/p157-f1.png"
+  },
+  {
+   "id": "p158-f1",
+   "page": 158,
+   "kind": "other",
+   "lines": [
+    5165,
+    5205
+   ],
+   "image": "figs/canopen-en/p158-f1.png"
+  },
+  {
+   "id": "p159-f1",
+   "page": 159,
+   "kind": "other",
+   "lines": [
+    5207,
+    5244
+   ],
+   "image": "figs/canopen-en/p159-f1.png"
+  },
+  {
+   "id": "p160-f1",
+   "page": 160,
+   "kind": "other",
+   "lines": [
+    5250,
+    5278
+   ],
+   "image": "figs/canopen-en/p160-f1.png"
+  },
+  {
+   "id": "p161-f1",
+   "page": 161,
+   "kind": "other",
+   "lines": [
+    5280,
+    5317
+   ],
+   "image": "figs/canopen-en/p161-f1.png"
+  },
+  {
+   "id": "p162-f1",
+   "page": 162,
+   "kind": "other",
+   "lines": [
+    5326,
+    5437
+   ],
+   "image": "figs/canopen-en/p162-f1.png"
+  },
+  {
+   "id": "p163-f1",
+   "page": 163,
+   "kind": "other",
+   "lines": [
+    5442,
+    5487
+   ],
+   "image": "figs/canopen-en/p163-f1.png"
+  },
+  {
+   "id": "p164-f1",
+   "page": 164,
+   "kind": "other",
+   "lines": [
+    5500,
+    5550
+   ],
+   "image": "figs/canopen-en/p164-f1.png"
+  },
+  {
+   "id": "p164-f2",
+   "page": 164,
+   "kind": "other",
+   "lines": [
+    5556,
+    5592
+   ],
+   "image": "figs/canopen-en/p164-f2.png"
+  },
+  {
+   "id": "p165-f1",
+   "page": 165,
+   "kind": "other",
+   "lines": [
+    5594,
+    5616
+   ],
+   "image": "figs/canopen-en/p165-f1.png"
+  },
+  {
+   "id": "p166-f1",
+   "page": 166,
+   "kind": "other",
+   "lines": [
+    5621,
+    5699
+   ],
+   "image": "figs/canopen-en/p166-f1.png"
+  },
+  {
+   "id": "p167-f1",
+   "page": 167,
+   "kind": "other",
+   "lines": [
+    5705,
+    5753
+   ],
+   "image": "figs/canopen-en/p167-f1.png"
+  },
+  {
+   "id": "p167-f2",
+   "page": 167,
+   "kind": "other",
+   "lines": [
+    5763,
+    5786
+   ],
+   "image": "figs/canopen-en/p167-f2.png"
+  }
+ ]
+}

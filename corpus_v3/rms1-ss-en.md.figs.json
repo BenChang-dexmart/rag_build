@@ -1,0 +1,145 @@
+{
+ "markdown_sha256": "056a41f4c98e4bfa892716b5ba99b1b70cac0ed4f1e5805f5f844aecd6aa34db",
+ "figures": [
+  {
+   "id": "p1-f1",
+   "page": 1,
+   "kind": "other",
+   "lines": [
+    9,
+    9
+   ],
+   "image": "figs/rms1-ss-en/p1-f1.png"
+  },
+  {
+   "id": "p4-f1",
+   "page": 4,
+   "kind": "dimension",
+   "lines": [
+    65,
+    69
+   ],
+   "image": "figs/rms1-ss-en/p4-f1.png"
+  },
+  {
+   "id": "p4-f2",
+   "page": 4,
+   "kind": "other",
+   "lines": [
+    71,
+    75
+   ],
+   "image": "figs/rms1-ss-en/p4-f2.png"
+  },
+  {
+   "id": "p4-f3",
+   "page": 4,
+   "kind": "dimension",
+   "lines": [
+    77,
+    80
+   ],
+   "image": "figs/rms1-ss-en/p4-f3.png"
+  },
+  {
+   "id": "p4-f4",
+   "page": 4,
+   "kind": "dimension",
+   "lines": [
+    82,
+    93
+   ],
+   "image": "figs/rms1-ss-en/p4-f4.png"
+  },
+  {
+   "id": "p5-f1",
+   "page": 5,
+   "kind": "wiring",
+   "lines": [
+    99,
+    99
+   ],
+   "image": "figs/rms1-ss-en/p5-f1.png"
+  },
+  {
+   "id": "p5-f2",
+   "page": 5,
+   "kind": "wiring",
+   "lines": [
+    110,
+    110
+   ],
+   "image": "figs/rms1-ss-en/p5-f2.png"
+  },
+  {
+   "id": "p5-f3",
+   "page": 5,
+   "kind": "wiring",
+   "lines": [
+    127,
+    128
+   ],
+   "image": "figs/rms1-ss-en/p5-f3.png"
+  },
+  {
+   "id": "p5-f4",
+   "page": 5,
+   "kind": "wiring",
+   "lines": [
+    140,
+    140
+   ],
+   "image": "figs/rms1-ss-en/p5-f4.png"
+  },
+  {
+   "id": "p6-f1",
+   "page": 6,
+   "kind": "wiring",
+   "lines": [
+    153,
+    159
+   ],
+   "image": "figs/rms1-ss-en/p6-f1.png"
+  },
+  {
+   "id": "p6-f2",
+   "page": 6,
+   "kind": "wiring",
+   "lines": [
+    172,
+    180
+   ],
+   "image": "figs/rms1-ss-en/p6-f2.png"
+  },
+  {
+   "id": "p6-f3",
+   "page": 6,
+   "kind": "wiring",
+   "lines": [
+    193,
+    194
+   ],
+   "image": "figs/rms1-ss-en/p6-f3.png"
+  },
+  {
+   "id": "p7-f1",
+   "page": 7,
+   "kind": "wiring",
+   "lines": [
+    212,
+    278
+   ],
+   "image": "figs/rms1-ss-en/p7-f1.png"
+  },
+  {
+   "id": "p8-f1",
+   "page": 8,
+   "kind": "other",
+   "lines": [
+    284,
+    286
+   ],
+   "image": "figs/rms1-ss-en/p8-f1.png"
+  }
+ ]
+}

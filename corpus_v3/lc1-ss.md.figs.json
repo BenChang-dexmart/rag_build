@@ -1,0 +1,85 @@
+{
+ "markdown_sha256": "44e2e15ce3f50ce0f09b595e2128bbdceb32976d2308709eef32e7f7ab33fe8a",
+ "figures": [
+  {
+   "id": "p1-f1",
+   "page": 1,
+   "kind": "other",
+   "lines": [
+    16,
+    18
+   ],
+   "image": "figs/lc1-ss/p1-f1.png"
+  },
+  {
+   "id": "p2-f1",
+   "page": 2,
+   "kind": "other",
+   "lines": [
+    51,
+    63
+   ],
+   "image": "figs/lc1-ss/p2-f1.png"
+  },
+  {
+   "id": "p2-f2",
+   "page": 2,
+   "kind": "other",
+   "lines": [
+    85,
+    86
+   ],
+   "image": "figs/lc1-ss/p2-f2.png"
+  },
+  {
+   "id": "p4-f1",
+   "page": 4,
+   "kind": "wiring",
+   "lines": [
+    151,
+    221
+   ],
+   "image": "figs/lc1-ss/p4-f1.png"
+  },
+  {
+   "id": "p5-f1",
+   "page": 5,
+   "kind": "dimension",
+   "lines": [
+    245,
+    252
+   ],
+   "image": "figs/lc1-ss/p5-f1.png"
+  },
+  {
+   "id": "p5-f3",
+   "page": 5,
+   "kind": "dimension",
+   "lines": [
+    254,
+    257
+   ],
+   "image": "figs/lc1-ss/p5-f3.png"
+  },
+  {
+   "id": "p5-f2",
+   "page": 5,
+   "kind": "dimension",
+   "lines": [
+    259,
+    263
+   ],
+   "image": "figs/lc1-ss/p5-f2.png"
+  },
+  {
+   "id": "p5-f4",
+   "page": 5,
+   "kind": "dimension",
+   "lines": [
+    267,
+    274
+   ],
+   "image": "figs/lc1-ss/p5-f4.png"
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "_comment": "MVP3 question plan (decision 22.6; counts chosen by claude_2 under decision 12). Answerable questions per doc are counted by the first evidence item's doc and written in that doc's language. conflict_tagged = value questions on a CONFIRM.md section 3 item (counted inside the value numbers).",
+ "batches": {
+  "b1": {
+   "docs": {
+    "canopen-zh": 21,
+    "canopen-en": 26,
+    "cia402": 11
+   },
+   "categories": {
+    "zh": {
+     "value": 19,
+     "meaning": 8,
+     "setup": 5
+    },
+    "en": {
+     "value": 16,
+     "meaning": 5,
+     "setup": 5
+    }
+   },
+   "conflict_tagged": {
+    "zh": 0,
+    "en": 0
+   }
+  },
+  "b2": {
+   "docs": {
+    "dev-ss": 4,
+    "dev-um-zh": 8,
+    "dev-com-zh": 10,
+    "dev-com-en": 13,
+    "dev-um-en": 10
+   },
+   "categories": {
+    "zh": {
+     "value": 13,
+     "meaning": 6,
+     "setup": 3
+    },
+    "en": {
+     "value": 14,
+     "meaning": 6,
+     "setup": 3
+    }
+   },
+   "conflict_tagged": {
+    "zh": 3,
+    "en": 3
+   }
+  },
+  "b3": {
+   "docs": {
+    "bvp-ss-zh": 4,
+    "bvp-com-zh": 10,
+    "bvp-ss-en": 5,
+    "bvp-com-en": 13
+   },
+   "categories": {
+    "zh": {
+     "value": 8,
+     "meaning": 4,
+     "setup": 2
+    },
+    "en": {
+     "value": 11,
+     "meaning": 4,
+     "setup": 3
+    }
+   },
+   "conflict_tagged": {
+    "zh": 3,
+    "en": 2
+   }
+  },
+  "b4": {
+   "docs": {
+    "ev-ss-zh": 6,
+    "ev-um": 12,
+    "ev-com-en": 13,
+    "ev-ss-en": 9
+   },
+   "categories": {
+    "zh": {
+     "value": 11,
+     "meaning": 4,
+     "setup": 3
+    },
+    "en": {
+     "value": 13,
+     "meaning": 6,
+     "setup": 3
+    }
+   },
+   "conflict_tagged": {
+    "zh": 2,
+    "en": 1
+   }
+  },
+  "b5": {
+   "docs": {
+    "lc1-ss": 4,
+    "lc1-com": 9,
+    "m1-ss": 4,
+    "m1-um-zh": 8,
+    "omx-mit": 5,
+    "rms1-cal": 4,
+    "m1-um-en": 9
+   },
+   "categories": {
+    "zh": {
+     "value": 21,
+     "meaning": 8,
+     "setup": 5
+    },
+    "en": {
+     "value": 5,
+     "meaning": 3,
+     "setup": 1
+    }
+   },
+   "conflict_tagged": {
+    "zh": 1,
+    "en": 0
+   }
+  },
+  "b6": {
+   "docs": {
+    "afs-ss-en": 7,
+    "oms1-ss": 5,
+    "oms2-ss": 5,
+    "rms1-ss-en": 5
+   },
+   "categories": {
+    "en": {
+     "value": 13,
+     "meaning": 6,
+     "setup": 3
+    }
+   },
+   "conflict_tagged": {
+    "zh": 0,
+    "en": 0
+   }
+  }
+ },
+ "b7": {
+  "clarify": {
+   "zh": 15,
+   "en": 15
+  },
+  "abstain": {
+   "zh": 15,
+   "en": 15
+  }
+ }
+}

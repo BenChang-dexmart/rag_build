@@ -1,0 +1,52 @@
+{
+ "markdown": "m1-ss.md",
+ "markdown_sha256": "d05844adbbde524d2796d81605a7e5ec692547ab4fa7a1c29898bad893af7821",
+ "n_lines": 572,
+ "page_range": [
+  1,
+  8
+ ],
+ "generator": "corpus_v3/build.py (page markers, fig blocks)",
+ "runs": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   59,
+   2,
+   2
+  ],
+  [
+   118,
+   3,
+   3
+  ],
+  [
+   217,
+   4,
+   4
+  ],
+  [
+   267,
+   5,
+   5
+  ],
+  [
+   367,
+   6,
+   6
+  ],
+  [
+   466,
+   7,
+   7
+  ],
+  [
+   542,
+   8,
+   8
+  ]
+ ]
+}

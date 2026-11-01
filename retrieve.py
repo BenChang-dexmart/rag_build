@@ -39,12 +39,14 @@ TOP_K = max(benchmark.KS)
 RESULTS = ROOT / "eval" / "results" / "B0.json"
 RESULTS_B1 = ROOT / "eval" / "results" / "B1.json"
 HOLDOUT = ROOT / "eval" / "holdout_v1.jsonl"  # sealed (MILESTONES BV1 rule 7): only aggregates are written
-MVP = os.environ.get("DEXRAG_MVP") == "1"  # decision 21: firmware MVP (corpus_v2 -> index_mvp/, mvp_index.py); unset = PJI index/
-INDEX = ROOT / ("index_mvp" if MVP else "index")  # retrieve / embed / cli follow it; lookup, gpu, gen1, llm1 stay on index/
-MVP_DEV = ROOT / "eval" / "mvp_dev.jsonl"
+MVP_VER = os.environ.get("DEXRAG_MVP") if os.environ.get("DEXRAG_MVP") in ("1", "3") else None  # firmware MVP: 1 = decision 21
+# (corpus_v2 -> index_mvp/, the comparison baseline), 3 = decision 22.7 (corpus_v3 -> index_mvp3/); unset = PJI index/
+MVP = MVP_VER is not None
+INDEX = ROOT / {"1": "index_mvp", "3": "index_mvp3"}.get(MVP_VER, "index")  # retrieve / embed / cli follow it; lookup, gpu, gen1, llm1 stay on index/
+MVP_DEV = ROOT / "eval" / ("mvp3_dev.jsonl" if MVP_VER == "3" else "mvp_dev.jsonl")
 if MVP:
     benchmark.CHUNKS = INDEX / "chunks.jsonl"  # eval/benchmark.py is frozen (test_bv9); its loaders read this attribute
-_CORPUS = ROOT / "corpus_v2" if MVP else ROOT  # the MVP registry and manifest
+_CORPUS = ROOT / {"1": "corpus_v2", "3": "corpus_v3"}.get(MVP_VER, "") if MVP else ROOT  # the MVP registry and manifest
 REGISTRY = _CORPUS / "product_registry.json"
 TERMS = ROOT / "terminology.json"
 MANIFEST = _CORPUS / "corpus.json"
@@ -256,11 +258,16 @@ def detect_short_refs(n: str, numbers: dict[str, str], word: re.Pattern, claimed
             "status": status, "words": sorted({w for w in words if w})}  # the words of the occurrences that look
 
 
+V3_DOC_TYPES = ("product_spec", "user_manual", "communication_manual", "protocol_manual", "procedure")  # corpus_v3/corpus.json
+
+
 def visible(chunks: list[dict], audience: str = "external") -> list[dict]:
     """S6.3 access control before retrieval; every index build goes through here. Fail closed:
     an external query sees only chunks marked external and not third_party."""
     if audience != "external":
         raise ValueError(f"only external queries exist so far, got {audience!r}")
+    if MVP_VER == "3":  # decision 22 / 21.2: internal staff only (客服, 工程師): the corpus_v3 doc types, internal (confidential-notice) docs too
+        return [c for c in chunks if c.get("audience") in ("external", "internal") and c.get("doc_type") in V3_DOC_TYPES]
     return [c for c in chunks if c.get("audience") == "external" and c.get("doc_type") in ("product_spec", "protocol")]
 
 

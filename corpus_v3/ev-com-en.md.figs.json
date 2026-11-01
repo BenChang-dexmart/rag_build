@@ -1,0 +1,35 @@
+{
+ "markdown_sha256": "03097aef1a0f8ae52e09be53365b5ea7314fdc8a31e902018fdf66747f64956f",
+ "figures": [
+  {
+   "id": "p3-f1",
+   "page": 3,
+   "kind": "other",
+   "lines": [
+    33,
+    33
+   ],
+   "image": "figs/ev-com-en/p3-f1.png"
+  },
+  {
+   "id": "p3-f2",
+   "page": 3,
+   "kind": "waveform",
+   "lines": [
+    41,
+    52
+   ],
+   "image": "figs/ev-com-en/p3-f2.png"
+  },
+  {
+   "id": "p24-f1",
+   "page": 24,
+   "kind": "waveform",
+   "lines": [
+    647,
+    658
+   ],
+   "image": "figs/ev-com-en/p24-f1.png"
+  }
+ ]
+}

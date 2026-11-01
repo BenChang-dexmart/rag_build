@@ -1,0 +1,37 @@
+{
+ "markdown": "rms1-cal.md",
+ "markdown_sha256": "47b3d5c6265ca28290a309f77f4db1709844c84b4664ff89cf0b0e0976b3a5cd",
+ "n_lines": 241,
+ "page_range": [
+  1,
+  5
+ ],
+ "generator": "corpus_v3/build.py (page markers, fig blocks)",
+ "runs": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   7,
+   2,
+   2
+  ],
+  [
+   33,
+   3,
+   3
+  ],
+  [
+   97,
+   4,
+   4
+  ],
+  [
+   175,
+   5,
+   5
+  ]
+ ]
+}

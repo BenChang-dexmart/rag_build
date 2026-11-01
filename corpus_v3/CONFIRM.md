@@ -363,6 +363,7 @@
 | ev-com-en | p29 | Data is 0 for ISTP command. | command name differs from ISTOP (notes) |
 | ev-com-en | p33 | Direct I/O status: Y2 and YH both bit9 | repeated bit (notes) |
 | ev-com-en | p35 | 5.9 Multi-drive let message examples | 'let' inconsistent with 'lite' (notes) |
+| ev-com-en | p14 | motor state table: 9 SLIGHT-POS-KEEPING | p11, p14 and p33 register lists give SLIGHT-POS-KEEPING as 8 (found by the MVP-3 spot check 2026-11-01) |
 | ev-ss-en | p3 | EERPOM error | 應為 EEPROM（原樣） |
 | ev-ss-en | p3 | gain and off set | PDF 有誤（off set，原樣） |
 | ev-ss-en | p6 | RS-485 Salve ID | Slave 拼成 Salve（表頭原樣） |

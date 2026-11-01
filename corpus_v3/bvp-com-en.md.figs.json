@@ -1,0 +1,75 @@
+{
+ "markdown_sha256": "7ec1a2ba57a2666f75f90a5f8916d51f24a16060b37d3ad59b360455eedd729a",
+ "figures": [
+  {
+   "id": "p3-f1",
+   "page": 3,
+   "kind": "waveform",
+   "lines": [
+    27,
+    38
+   ],
+   "image": "figs/bvp-com-en/p3-f1.png"
+  },
+  {
+   "id": "p29-f1",
+   "page": 29,
+   "kind": "other",
+   "lines": [
+    756,
+    757
+   ],
+   "image": "figs/bvp-com-en/p29-f1.png"
+  },
+  {
+   "id": "p29-f2",
+   "page": 29,
+   "kind": "other",
+   "lines": [
+    762,
+    763
+   ],
+   "image": "figs/bvp-com-en/p29-f2.png"
+  },
+  {
+   "id": "p29-f3",
+   "page": 29,
+   "kind": "waveform",
+   "lines": [
+    770,
+    771
+   ],
+   "image": "figs/bvp-com-en/p29-f3.png"
+  },
+  {
+   "id": "p37-f1",
+   "page": 37,
+   "kind": "other",
+   "lines": [
+    1043,
+    1044
+   ],
+   "image": "figs/bvp-com-en/p37-f1.png"
+  },
+  {
+   "id": "p37-f2",
+   "page": 37,
+   "kind": "other",
+   "lines": [
+    1049,
+    1050
+   ],
+   "image": "figs/bvp-com-en/p37-f2.png"
+  },
+  {
+   "id": "p37-f3",
+   "page": 37,
+   "kind": "waveform",
+   "lines": [
+    1057,
+    1058
+   ],
+   "image": "figs/bvp-com-en/p37-f3.png"
+  }
+ ]
+}

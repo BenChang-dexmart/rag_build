@@ -19,14 +19,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-os.environ["DEXRAG_MVP"] = "1"  # before retrieve / benchmark are imported
+os.environ["DEXRAG_MVP"] = "3" if os.environ.get("DEXRAG_MVP") == "3" else "1"  # before retrieve / benchmark are imported; 3 = corpus_v3 -> index_mvp3/
 ROOT = Path(__file__).resolve().parent
 import embed  # noqa: E402  (stdlib at import; torch is imported only inside the embedding functions)
 import ingest  # noqa: E402
 import retrieve  # noqa: E402
 from retrieve import benchmark  # noqa: E402
 
-RESULT = ROOT / "eval" / "results" / "MVP_retrieval_dev.json"
+V3 = retrieve.MVP_VER == "3"  # decision 22.7: corpus_v3 -> index_mvp3/, eval/mvp3_dev.jsonl (product = product_id, lang field)
+RESULT = ROOT / "eval" / "results" / ("MVP3_retrieval_dev.json" if V3 else "MVP_retrieval_dev.json")
 KS = (6, 50)
 VENV = ROOT / ".venv" / "bin" / "python"
 
@@ -38,7 +39,7 @@ def build() -> None:
     meta = retrieve.EMBEDDINGS / "bge-m3" / "meta.json"  # pin the revision the PJI lanes use (no hub call)
     meta.parent.mkdir(parents=True)
     meta.write_text(json.dumps({"revision": embed.M3["revision"], "license": "mit"}) + "\n", "utf-8")
-    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"} | {"DEXRAG_MVP": "1", "HF_HUB_OFFLINE": "1"}
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"} | {"DEXRAG_MVP": retrieve.MVP_VER, "HF_HUB_OFFLINE": "1"}
     for model in ("bge-m3", "m3"):  # in this order: the m3 pass checks itself against the bge-m3 vectors
         subprocess.run([str(VENV), str(ROOT / "embed.py"), "--model", model], env=env, check=True, cwd=ROOT)
 
@@ -79,7 +80,7 @@ def evaluate(label: str | None = None) -> dict:
     rows, routing = [], []
     for q in qs:
         route = router.route(q["question"])
-        want = [doc_pid[q["product"]]] if q["product"] else []  # CLARIFY: no product named -> no filter
+        want = ([q["product"]] if V3 else [doc_pid[q["product"]]]) if q["product"] else []  # CLARIFY: no product named -> no filter
         routing.append({"id": q["id"], "gate": q["expected_gate"], "want": want, "got": route, "ok": route == want})
         if q["expected_gate"] != "PASS":
             continue
@@ -90,7 +91,7 @@ def evaluate(label: str | None = None) -> dict:
             per = [first_rank(found, e) for e in q["evidence"]]
             ranks[name] = {"any": min((x for x in per if x), default=None),
                            "all": None if None in per else max(per), "per_evidence": per}
-        rows.append({"id": q["id"], "category": q["category"], "doc": q["product"], "route": route,
+        rows.append({"id": q["id"], "category": q["category"], "doc": q["product"], **({"lang": q["lang"]} if V3 else {}), "route": route,
                      "evidence_reachable": reach, "ranks": ranks})
 
     def table(rs: list[dict]) -> dict:
@@ -99,7 +100,8 @@ def evaluate(label: str | None = None) -> dict:
     by = lambda f: {v: table([r for r in rows if r[f] == v]) for v in sorted({r[f] for r in rows})}  # noqa: E731
     mis = [r for r in routing if not r["ok"]]
     out = {
-        "_comment": "decision 21 MVP retrieval on eval/mvp_dev.jsonl (75 dev questions), CPU, index_mvp/ from corpus_v2. "
+        "_comment": (f"decision 22.7 MVP retrieval on eval/mvp3_dev.jsonl ({len(qs)} dev questions), index_mvp3/ from corpus_v3. " if V3 else
+                     "decision 21 MVP retrieval on eval/mvp_dev.jsonl (75 dev questions), CPU, index_mvp/ from corpus_v2. ") +
                     "Hit = a top-k chunk of the evidence doc whose page range includes the evidence page and whose text "
                     "contains the evidence text (whitespace collapsed; table '|' and '<br>' count as whitespace). A question hits when ANY of its evidence items "
                     "hits ('all@6': every item within top 6). PASS questions only. Product filter on (registry aliases); "
@@ -109,7 +111,7 @@ def evaluate(label: str | None = None) -> dict:
         "index": {"chunks": len(chunks), "corpus_hash": retrieve.corpus_hash(chunks), "switches": list(sw),
                   "rrf_k": retrieve.RRF_K, "rrf_depth": retrieve.RRF_DEPTH},
         "evidence_unreachable": [{"id": r["id"], "item": i} for r in rows for i, ok in enumerate(r["evidence_reachable"]) if not ok],
-        "overall": table(rows), "by_category": by("category"), "by_document": by("doc"),
+        "overall": table(rows), "by_category": by("category"), "by_document": by("doc"), **({"by_lang": by("lang")} if V3 else {}),
         "routing": {"n": len(routing), "correct": len(routing) - len(mis),
                     "by_gate": {g: {"n": sum(r["gate"] == g for r in routing), "correct": sum(r["ok"] and r["gate"] == g for r in routing)}
                                 for g in sorted({r["gate"] for r in routing})},

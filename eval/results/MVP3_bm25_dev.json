@@ -1,0 +1,43 @@
+{
+ "_comment": "MVP-3 CPU baseline: BM25(B2-adopted) only, rule product route, eval/mvp3_dev.jsonl PASS questions; hit = evidence text in a top-k chunk of that doc and page (mvp_index.matches). Not the T48 path (dense, colbert, rerank need the GPU host).",
+ "corpus_hash": "f3fa74023a42a07d8826b11f9d6ca852553086fce56f7745ecef381a7a080c2c",
+ "chunks": 1844,
+ "hits": {
+  "all": {
+   "n": 120,
+   "@6": 102,
+   "@50": 119
+  },
+  "zh": {
+   "n": 60,
+   "@6": 52,
+   "@50": 59
+  },
+  "value": {
+   "n": 72,
+   "@6": 63,
+   "@50": 72
+  },
+  "meaning": {
+   "n": 30,
+   "@6": 24,
+   "@50": 30
+  },
+  "setup": {
+   "n": 18,
+   "@6": 15,
+   "@50": 17
+  },
+  "en": {
+   "n": 60,
+   "@6": 50,
+   "@50": 60
+  }
+ },
+ "rule_route": {
+  "ABSTAIN|ok": 16,
+  "CLARIFY|ok": 14,
+  "PASS|ok": 120
+ },
+ "evidence_unreachable": 0
+}

@@ -1,0 +1,85 @@
+{
+ "markdown_sha256": "76207e3c29728729ab0d0a0837f140da9804c62d6d1632a0fe9053e4041104da",
+ "figures": [
+  {
+   "id": "p3-f1",
+   "page": 3,
+   "kind": "other",
+   "lines": [
+    37,
+    46
+   ],
+   "image": "figs/dev-com-en/p3-f1.png"
+  },
+  {
+   "id": "p3-f2",
+   "page": 3,
+   "kind": "waveform",
+   "lines": [
+    50,
+    61
+   ],
+   "image": "figs/dev-com-en/p3-f2.png"
+  },
+  {
+   "id": "p31-f1",
+   "page": 31,
+   "kind": "other",
+   "lines": [
+    844,
+    855
+   ],
+   "image": "figs/dev-com-en/p31-f1.png"
+  },
+  {
+   "id": "p31-f2",
+   "page": 31,
+   "kind": "other",
+   "lines": [
+    861,
+    868
+   ],
+   "image": "figs/dev-com-en/p31-f2.png"
+  },
+  {
+   "id": "p31-f3",
+   "page": 31,
+   "kind": "waveform",
+   "lines": [
+    874,
+    885
+   ],
+   "image": "figs/dev-com-en/p31-f3.png"
+  },
+  {
+   "id": "p39-f1",
+   "page": 39,
+   "kind": "other",
+   "lines": [
+    1223,
+    1234
+   ],
+   "image": "figs/dev-com-en/p39-f1.png"
+  },
+  {
+   "id": "p39-f2",
+   "page": 39,
+   "kind": "other",
+   "lines": [
+    1240,
+    1247
+   ],
+   "image": "figs/dev-com-en/p39-f2.png"
+  },
+  {
+   "id": "p39-f3",
+   "page": 39,
+   "kind": "waveform",
+   "lines": [
+    1253,
+    1264
+   ],
+   "image": "figs/dev-com-en/p39-f3.png"
+  }
+ ]
+}

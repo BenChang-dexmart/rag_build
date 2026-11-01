@@ -37,6 +37,7 @@ from retrieve import benchmark  # noqa: E402
 
 OUT = retrieve.EMBEDDINGS  # DEXRAG_MVP=1: index_mvp/embeddings
 GB = 1024 ** 3
+DEVICE = os.environ.get("DEXRAG_DEVICE", "cpu")  # decision 22.7: "cuda" on the GPU host (gpu_mvp3.sh); the laptop stays on cpu
 # S8.1: precision fixed per model; max_seq_length covers the 3000-char hard limit plus the prefix.
 LOCAL = {
     "bge-m3": {"id": "BAAI/bge-m3", "dtype": "bfloat16", "max_seq_length": 4096, "need_gb": 1.8,
@@ -178,7 +179,7 @@ def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict, pro
     cfg = LOCAL[name]
     check_memory(name)
     rev, lic = pinned(cfg["id"], meta)
-    model = SentenceTransformer(cfg["id"], device="cpu", revision=rev,
+    model = SentenceTransformer(cfg["id"], device=DEVICE, revision=rev,
                                 model_kwargs={"torch_dtype": getattr(torch, cfg["dtype"])})
     model.max_seq_length = cfg["max_seq_length"]
     if cfg["prompts"] is not None:
@@ -301,7 +302,7 @@ def run_llama(name: str, todo: dict[str, list[str]], path: Path, meta: dict) -> 
 def m3_parts(tok, model, heads, text: str):
     """Dense-2.1: bge-m3 sparse weights {token id: weight} and normalized multi-vectors (FlagEmbedding method)."""
     import torch
-    enc = tok(text, return_tensors="pt", truncation=True, max_length=M3["max_seq_length"])
+    enc = tok(text, return_tensors="pt", truncation=True, max_length=M3["max_seq_length"]).to(model.device)
     with torch.inference_mode():
         h = model(**enc).last_hidden_state[0]
         w = torch.relu(heads["sparse"](h)).squeeze(-1)
@@ -312,7 +313,7 @@ def m3_parts(tok, model, heads, text: str):
     for i, x in zip(enc["input_ids"][0].tolist(), w.tolist()):
         if i not in skip and x > 0:
             sparse[i] = max(sparse.get(i, 0.0), x)
-    return sparse, cv.half(), dense
+    return sparse, cv.half().cpu(), dense.cpu()
 
 
 def sparse_score(q: dict, d: dict) -> float:
@@ -330,13 +331,13 @@ def run_m3(todo_q: list[str], meta: dict, out: Path = OUT, lanes: tuple = M3_LAN
     from transformers import AutoModel, AutoTokenizer
     check_memory("m3")
     tok = AutoTokenizer.from_pretrained(M3["id"], revision=M3["revision"])
-    model = AutoModel.from_pretrained(M3["id"], revision=M3["revision"], torch_dtype=torch.float32).eval()
+    model = AutoModel.from_pretrained(M3["id"], revision=M3["revision"], torch_dtype=torch.float32).eval().to(DEVICE)
     heads = {}
     for name, dim in (("sparse", 1), ("colbert", 1024)):  # `dim`, not `out`: `out` is the store path used below
         lin = torch.nn.Linear(1024, dim)
         lin.load_state_dict(torch.load(hf_hub_download(M3["id"], f"{name}_linear.pt", revision=M3["revision"]),
                                        map_location="cpu"))
-        heads[name] = lin.eval()
+        heads[name] = lin.eval().to(DEVICE)
     chunks = retrieve.load_chunks()
     docs = {key("document", t): m3_parts(tok, model, heads, t)
             for t in sorted({retrieve.prefix_text(c, c["text"]) for c in chunks})}
@@ -376,7 +377,7 @@ def run_m3(todo_q: list[str], meta: dict, out: Path = OUT, lanes: tuple = M3_LAN
 
 # Rerank.1: local cross-encoders; scores per (question, chunk) pair are cached by hash, never text.
 # Weights and custom code are pinned by sha; nothing here calls the network (HF_HUB_OFFLINE=1, local_files_only).
-RR_OUT = ROOT / "index" / "rerank"
+RR_OUT = retrieve.INDEX / "rerank"  # index/rerank unless DEXRAG_MVP (index_mvp3: the host mxbai pass)
 REVIEWS = ROOT / "reviews"
 RR_REVIEW = "2026-10-25-Rerank-code-review.md"  # one combined code review (gte-rr, jina-rr)
 RR_MAXLEN, RR_BATCH, RR_THREADS = 512, 16, 4  # constants (Rerank.0); RR_THREADS: torch threads of the converter only

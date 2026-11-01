@@ -95,3 +95,18 @@ def test_mvp_no_product_question_and_embed_guard():
     for flag in ("--v6", "--v5", "--live"):
         r = subprocess.run([sys.executable, str(ROOT / "embed.py"), "--model", "m3", flag], env=env, capture_output=True, text=True)
         assert r.returncode == 2 and "DEXRAG_MVP=1" in r.stderr  # refused before any holdout or PJI store is touched
+
+
+def test_mvp3_paths_and_visibility():
+    """Decision 22.7: DEXRAG_MVP=3 is corpus_v3 -> index_mvp3/ (index_mvp/ stays the baseline); rerank store follows INDEX."""
+    env = {k: v for k, v in os.environ.items() if k != "DEXRAG_MVP"} | {"DEXRAG_MVP": "3"}
+    code = (f"import sys, json; sys.path.insert(0, {str(ROOT)!r}); import retrieve, embed, mvp_index; "
+            "print(json.dumps([str(retrieve.INDEX), str(retrieve.MANIFEST), str(retrieve.MVP_DEV), str(embed.RR_OUT), "
+            "str(mvp_index.RESULT), retrieve.MVP, retrieve.visible([{'audience': 'internal', 'doc_type': 'user_manual'}, "
+            "{'audience': 'internal', 'doc_type': 'catalog'}, {'audience': None, 'doc_type': 'user_manual'}]) ]))")
+    i, m, dev, rr, res, mvp, vis = json.loads(subprocess.run([sys.executable, "-c", code], env=env, capture_output=True,
+                                                             text=True, check=True).stdout.splitlines()[-1])
+    assert (i, m, dev, rr) == (str(ROOT / "index_mvp3"), str(ROOT / "corpus_v3" / "corpus.json"),
+                               str(ROOT / "eval" / "mvp3_dev.jsonl"), str(ROOT / "index_mvp3" / "rerank"))
+    assert res.endswith("MVP3_retrieval_dev.json") and mvp is True
+    assert vis == [{"audience": "internal", "doc_type": "user_manual"}]  # unknown doc type and missing audience stay hidden
