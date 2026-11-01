@@ -409,7 +409,7 @@ It is suggested to use monitor data instead for the communication control.
 | 0005h | 06 | 0 to 2 | M1 CMD Speed | Target speed of the channel 1 motor. | 0 ~ 65535 r/min |
 | 0005h | 06 | 3 | M1 Op. Data No. | The current operation data No. of channel 1 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 0006h | 07 | 0 to 2 | Reserved | - | - |
-| 0006h | 07 | 3 | M1 Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts |
+| 0006h | 07 | 3 | M1 Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
 | 0007h | 08 | 0 to 3 | M1 Output PWR | The current output power of channel 1 motor. | 0 ~ 65535 W |
 | 0008h | 09 | 0 | Direct digital input status (Xn) low byte | Each digit as a digital input state (lower). Unit=X0, ten=X1, hundred=A0X, thousand=A1X, Ten thousand=XH0 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 1 | Direct digital output status (Yn) low byte | Each digit as a digital output state (lower). Unit=Y0, ten=Y1, hundred=YH0, thousand=YH1, Ten thousand=YH2 | 0 = OFF<br>1 = ON |
@@ -452,7 +452,7 @@ It is suggested to use monitor data instead for the communication control.
 | 0015h | 22 | 0 to 2 | M2 CMD Speed | Target speed of the channel 2 motor. | 0 ~ 65535 r/min |
 | 0015h | 22 | 3 | M2 Op. Data No. | The current operation data No. of channel 2 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 0016h | 23 | 0 to 2 | Reserved | - | - |
-| 0016h | 23 | 3 | M2 Hall count | The count for hall signal edge change which increases 1 in CW | -32767 ~+32768 |
+| 0016h | 23 | 3 | M2 Hall count | The count for hall signal edge change which increases 1 in CW | -32767 ~+32768[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
 
 <!-- page 14 -->
 
@@ -517,8 +517,8 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4600h | 1 | M1 Motor State | Channel 1 motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
 | 4061h[手冊疑似錯誤：PDF suspect monitor register address] | 2 | M1 Alarm No. | The present alarm code of channel 1 motor. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
 | 4602h | 3 | M1 Op. Data No. | The current operation data No. of channel 1 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
-| 4603h | 4 | M1 CMD Speed | Target speed of the channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
-| 4604h | 5 | M1 Speed | The current speed of channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
+| 4603h | 4 | M1 CMD Speed | Target speed of the channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
+| 4604h | 5 | M1 Speed | The current speed of channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
 | 4605h | 6 | Direct IO input status Bit | A binary bit field that each bit as an I/O state.Bit0=X0, Bit1=X2, Bit2=A0X, Bit3=A1X, Bit4=XH0, Bit5=XH1, Bit6=XH2, Bit7=XH3, Bit8=STO1, Bit9=STO2, Bit10~Bit15=Reserved. | 0 = OFF<br>1 = ON |
 | 4606h | 7 | M1 Output PWR | The current output power of channel 1 motor. | 0 ~ 65535 W |
 | 4607h | 8 | DC BUS Voltage | The current main power DC bus voltage. | 0 ~ 65535 (0.01VDC) |
@@ -548,8 +548,8 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4A00h | 1 | M2 motor state | Channel 2 motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
 | 4A61h[手冊疑似錯誤：PDF suspect monitor register address] | 2 | M2 Alarm No. | The present alarm code of channel 2 motor. | Refer to “A1 -Protect and alarm code |
 | 4A02h | 3 | M2 Op. Data No. | The current operation data No. of channel 2 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
-| 4A03h | 4 | M2 CMD Speed | Target speed of the channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
-| 4A04h | 5 | M2 Speed | The current speed of channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
+| 4A03h | 4 | M2 CMD Speed | Target speed of the channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
+| 4A04h | 5 | M2 Speed | The current speed of channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
 | 4A05h | 6 | Direct IO input status Bit | A binary bit field that each bit as an I/O state.Bit0=X0, Bit1=X2, Bit2=A0X, Bit3=A1X, Bit4=XH0, Bit5=XH1, Bit6=XH2, Bit7=XH3, Bit8=STO1, Bit9=STO2, Bit10~Bit15=Reserved. | 0 = OFF<br>1 = ON |
 | 4A06h | 7 | M2 Output PWR | The current output power of channel 2 motor. | 0 ~ 65535 W |
 | 4A07h | 8 | DC BUS Voltage | The current main power DC bus voltage. | 0 ~ 65535 (0.01VDC) |

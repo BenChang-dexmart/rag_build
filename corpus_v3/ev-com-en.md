@@ -334,7 +334,7 @@ Registers for standard Modbus to control the motor. These registers are RAM only
 | Register (hex) |  | Bit 7 | Bit 6 | Bit 5 | Bit 4 | Bit 3 | Bit 2 | Bit 1 | Bit 0 |
 |---|---|---|---|---|---|---|---|---|---|
 | 1400h | upper | - | - | - | - | - | - | - | - |
-| 1400h | lower | NET-X7 | NET-X6 | NET-X75 | NET-X4 | NET-X3 | NET-X2 | NET-X1 | NET-X0 |
+| 1400h | lower | NET-X7 | NET-X6 | NET-X75[手冊疑似錯誤：1400h bit 5 印 NET-X75；原文照留] | NET-X4 | NET-X3 | NET-X2 | NET-X1 | NET-X0 |
 
 ## 3.2 3.2 Maintenance commands
 Commands to reset alarm, clear alarm history and configure some parameters to be effective Write an one to the register to process the maintenance commands.
@@ -370,7 +370,7 @@ Register Hex ID 09-11 setting Field name Description Range
 | 0005h | 06 | 0 to 2 | Command speed | The target speed of the operation. | 0 ~ 65535 r/min |
 | 0005h | 06 | 3 | Operation data No. | The current operation data No. set by the M0, M1, M2 input. | 0~7 |
 | 0006h | 07 | 0 to 2 | Reserved | - | - |
-| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts |
+| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
 | 0007h | 08 | 0 to 3 | Output power | The current output power of the drive. | 0 ~ 65535 W |
 | 0008h | 09 | 0 | Direct digital input status | Each digit as a digital input state.<br>Unit=X1, ten=X2, hundred=X3, thousand=X4, Ten thousand=X5 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 1 | Direct digital output status | Each digit as a digital output state.<br>Unit=Y1, ten=Y2, hundred=YH | 0 = OFF<br>1 = ON |
@@ -421,7 +421,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4061h | Alarm code | The present alarm codes | Refer to “A1 -Protect and alarm code” |
 | 4602h | Operation data No. | The current operation data No. set by the M0, M1, M2 input. | 0~7 |
 | 4603h | Command speed | The target speed of the operation. | Positive for CW operation, negative for CCW operation. |
-| 4604h | Motor speed | The current speed of the motor. | -32767 ~ +32768 r/min<br>0 = stop |
+| 4604h | Motor speed | The current speed of the motor. | -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = stop |
 | 4605h | Direct I/O status | A binary bit field that each bit as an I/O state. | 0 = OFF |
 
 bit0=X1, bit1=X2, bit2=X3, bit3=X4, bit4=X5, bi5~bit7=NA, bit8=Y1, bit9=Y2, bit9=YH, bit10~15=NA.
@@ -441,7 +441,7 @@ bit0=X1, bit1=X2, bit2=X3, bit3=X4, bit4=X5, bi5~bit7=NA, bit8=Y1, bit9=Y2, bit9
 | 460Fh | X5(XH) duty | The PWM duty when X5 as PWM input. | 0 ~1000 (0.1%) |
 | 4610h | X5(XH) frequency | The pulse frequency when X5 as pulse input. | 0 ~1000 (0.1%) |
 | 4611h | Reserved | NA | NA |
-| 4612h | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts |
+| 4612h | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
 | 4613h | Target position upper (Multi-drive) | The current target position index/step H | Index or step H |
 | 4614h | Target position lower (Multi-drive) | The current target position step/step L | Step or step L |
 | 4615h | Motor position upper (Multi-drive) | The current encoder position Index/step H | Index or step H |
@@ -487,9 +487,9 @@ There are 8 data per operation data which can be selected by the operation data 
 |---|---|---|---|---|---|---|---|
 | 03-09 to 09-16 | Speed No.0n to Speed No.7 | 0308h to 030Fh | 3F08h to 3F0Fh | Target speed for speed mode.<br>Terminal speed for position mode. | 60 ~ 10000 r/min | 3000 | A |
 | 04-01 to 04-08 | ACC time No. 0 to ACC time No. 7 | 0400h to 0407h | 4000h to 4007h | Time to accelerate from 0 to 3000r/min<br>or<br>Time to accelerate from 0 to 100% duty. | 2 ~ 100 (1=0.1s) | 10 | A |
-| 04-09 to 04-16 | DEC time No. 0 to DEC time No. 7 | 0408h to 040Fh | 4009h to 400Fh | Time to decelerate from 3000 to 0r/min<br>or<br>Time to decelerate from 100% to % duty. | 2 ~ 100 (1=0.1s) | 10 | A |
+| 04-09 to 04-16 | DEC time No. 0 to DEC time No. 7 | 0408h to 040Fh | 4009h to 400Fh[手冊疑似錯誤：04-09~04-16 共 8 個 ID，RAM 印 4009h~400Fh 僅 7 個位址；原文照留] | Time to decelerate from 3000 to 0r/min<br>or<br>Time to decelerate from 100% to % duty. | 2 ~ 100 (1=0.1s) | 10 | A |
 | 07-01 to 07-08 | Tq limit No.0 to Tq limit No.7 | 0700h to 0707h | 4300h to 4307h | Current limit value for torque limit function. | 0 ~ 2000 (1=0.1%) | 2000 | A |
-| 07-09 to 07-16 | Duty No.0 to Duty No.7 | 0708h to 070Fh | 4308h to 430Fh | Output duty % for duty mode. | 0 ~ 1000 (1=0.1%) | 100<br>200<br>300<br>300<br>400<br>500<br>600<br>5800<br>1000 | A |
+| 07-09 to 07-16 | Duty No.0 to Duty No.7 | 0708h to 070Fh | 4308h to 430Fh | Output duty % for duty mode. | 0 ~ 1000 (1=0.1%) | 100<br>200<br>300<br>300<br>400<br>500<br>600<br>5800<br>1000[手冊疑似錯誤：07-09 to 07-16 共 8 個 ID，Default 欄卻列 9 個值，且 5800 超出 0 ~ 1000 範圍；原文照留] | A |
 
 Register (hex)
 Register (hex)
@@ -535,7 +535,7 @@ Register (hex)
 | 06-12 | OU1 output function | 060Bh | 420Bh | 13: MBRAKE (magnetic brake)<br>14: MBRAKE-RELEASE | 13 | C | S/D/P |
 | 06-13 | OU2 output function | 060Ch | 420Ch | 13: MBRAKE (magnetic brake)<br>14: MBRAKE-RELEASE | 0 | C | S/D/P |
 | 06-16 | I/O ON logic | 060Fh | 420Fh | The ON logic setup of the direct I/O.<br>0: open circuit as ON<br>1: short circuit as ON<br>Bit 0: X1 logic<br>Bit 1: X2 logic<br>Bit 2: X3 logic<br>Bit 3: X4 logic<br>Bit 4: X5(XH) logic<br>Bit 5: AOI1 logic<br>Bit 6: AOI2 logic<br>Bit 7: AOI3 logic<br>Bit 8: Y1 logic<br>Bit 9: Y2 logic<br>Bit 10: YH logic<br>Bit 11: OUT1 logic<br>Bit 12: OUT2 logic | 65535 | C | S/D/P |
-| 09-01 | NET-X0 | 0900h | 4500h | The function setup of remote input.<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT | 1 | C | S/D/P |
+| 09-01 | NET-X0 | 0900h | 4500h | The function setup of remote input.[手冊不一致：09-01~09-08 功能值定義 p19 列輸出功能（SPD-OUT、ALM-OUT…），p23 列輸入功能（START、STOP…）；各處照原文保留]<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT | 1 | C | S/D/P |
 | 09-02 | NET-X1 | 0901h | 4501h | The function setup of remote input.<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT | 2 | C | S/D/P |
 | 09-03 | NET-X2 | 0902h | 4502h | The function setup of remote input.<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT | 8 | C | S/D/P |
 | 09-04 | NET-X3 | 0903h | 4503h | The function setup of remote input.<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT | 6 | C | S/D/P |
@@ -579,7 +579,7 @@ Register (hex)
 | 03-06 | Analog torque limit min | 0305h | 3F05h | 0 ~ 2000 (1=0.1 %) | 100 | C | S/D/P |
 | 03-07 | Max duty | 0306h | 3F06h | Max duty when set by analog / pulse input. 0 ~ 1000 (1=0.1 %) | 1000 | C | D |
 | 03-08 | Min duty | 0307h | 3F07h | Min duty when set by analog / pulse input. 0 ~ 1000 (1=0.1 %) | 0 | C | D |
-| 08-09 | XH PWM offset | 0308h | 3F08h | Signal falling/raising time offset.<br>0 ~ 32767: 1 = +0.0167us<br>65535 ~ 32768: 1 = - 0.0167us | 0 | C | S/D |
+| 08-09 | XH PWM offset | 0308h | 3F08h[手冊不一致：p17 的 03-09 Speed No.0 也使用 0308h/3F08h；各處照原文保留] | Signal falling/raising time offset.<br>0 ~ 32767: 1 = +0.0167us<br>65535 ~ 32768: 1 = - 0.0167us | 0 | C | S/D |
 
 Register (hex)
 Register (hex)
