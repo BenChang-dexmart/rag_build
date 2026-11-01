@@ -49,7 +49,7 @@ CAUTION！
 - 驅動器 1台
 - CN1 馬達電磁煞車控制連接器 1個
 - CN4 回生電阻連接器 1個
-- CN7 I/O連接器 2個
+- CN7 I/O連接器 2個[中英版不一致：zh p3 = 2個 (2 units)；en p3 = 1 unit]
 ## 2.2. 產品型號識別
 
 [圖] 產品型號識別
@@ -182,7 +182,7 @@ A
 |  | 3.0 |
 |  | 35.7 ±0.3 |
 |  | 10.2 Max. |
-|  | 16.4 |
+|  | 16.4[中英版不一致：zh p7 = 16.4；en p6 = 16.35] |
 |  | 185 ±0.50 |
 |  | 172.50 ±0.20 |
 |  | 4.20 |
@@ -269,13 +269,13 @@ MB1- | MB1+ | MB2- | MB2+
 | 剝線長度 | 8至9毫米 |
 | 我插入電線 | 1. 將導線插入配合連接器，同時用螺絲起子按下橘色按鈕。<br>2. 插入後，鬆開紐扣以固定引線。<br>3. 將配合連接器連接至驅動器。 |
 | 拆除電線 | 1. 從驅動器上拆下配合連接器。<br>2. 用螺絲起子按下橘色按鈕，同時拆下引線。 |
-| 適用的回生電阻 | 最小電阻：5歐姆（for 48VDC）。<br>最小額定功率：60W（48V 400W）/200W（48V 800W）<br>調節最大電流：12A<br>額定功率可能會有所不同，具體取決於馬達功率和負載範圍。大慣性應用需要更大的額定功率。 |
+| 適用的回生電阻 | 最小電阻：5歐姆（for 48VDC）。<br>最小額定功率：60W[中英版不一致：zh p9 = 60W；en p8 = 100W]（48V 400W）/200W（48V 800W）<br>調節最大電流：12A<br>額定功率可能會有所不同，具體取決於馬達功率和負載範圍。大慣性應用需要更大的額定功率。 |
 
 PIN分配列表
 
 | PIN | 描述 |
 |---|---|
-| R+ | 連接大於 5 歐姆、50W 的電阻（實際所需電阻額定功率可能更大，取決於負載慣量）。 |
+| R+ | 連接大於 5 歐姆、50W[中英版不一致：zh p9 = > 5 ohm, 50W；en p8 = > 5 ohm, 40W] 的電阻（實際所需電阻額定功率可能更大，取決於負載慣量）。 |
 | R- | 連接大於 5 歐姆、50W 的電阻（實際所需電阻額定功率可能更大，取決於負載慣量）。 |
 
 R+ | R-
@@ -501,7 +501,7 @@ P: 位置模式
 
 | ID | 欄位名稱 | 暫存器（十六進位） / EEP | 暫存器（十六進位） / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
-| 06-01 | 輸入X0功能 | 0600h | 4200h | 直接輸入功能設定<br>0：NC（X0、X1、XH1、XH3）<br>0：A-IN（A0X、A1X）<br>0：PWM 輸入（XH0、XH2）<br>1：START/STOP (FWD)<br>2 : CCW/CW (REV)<br>5 : FREE<br>6 : STOP-MODE<br>7 : EBRAKE / ALM-RST<br>8 : ALM-RST<br>9 : STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>上述功能影響兩個頻道。<br>功能值+100：僅影響軸1。<br>功能值+200：僅影響軸2。<br>例如：101 僅適用於 M1 的 START/STOP(FWD)。 | 101 | C | S/D/P |
+| 06-01 | 輸入X0功能 | 0600h | 4200h | 直接輸入功能設定<br>0：NC（X0、X1、XH1、XH3）<br>0：A-IN（A0X、A1X）<br>0：PWM 輸入（XH0、XH2）[中英版不一致：zh p12 = NC (X0, X1, XH1, XH3); PWM 輸入 (XH0, XH2)；en p11 = NC (X0, X1); PWM-IN (XH0~XH3)]<br>1：START/STOP (FWD)<br>2 : CCW/CW (REV)<br>5 : FREE<br>6 : STOP-MODE<br>7 : EBRAKE / ALM-RST<br>8 : ALM-RST<br>9 : STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>上述功能影響兩個頻道。<br>功能值+100：僅影響軸1。<br>功能值+200：僅影響軸2。<br>例如：101 僅適用於 M1 的 START/STOP(FWD)。 | 101 | C | S/D/P |
 | 06-02 | 輸入X1功能 | 0601h | 4201h | 直接輸入功能設定<br>0：NC（X0、X1、XH1、XH3）<br>0：A-IN（A0X、A1X）<br>0：PWM 輸入（XH0、XH2）<br>1：START/STOP (FWD)<br>2 : CCW/CW (REV)<br>5 : FREE<br>6 : STOP-MODE<br>7 : EBRAKE / ALM-RST<br>8 : ALM-RST<br>9 : STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>上述功能影響兩個頻道。<br>功能值+100：僅影響軸1。<br>功能值+200：僅影響軸2。<br>例如：101 僅適用於 M1 的 START/STOP(FWD)。 | 201 | C | S/D/P |
 | 06-03 | 輸入X2(A0X)功能 | 0602h | 4202h | 直接輸入功能設定<br>0：NC（X0、X1、XH1、XH3）<br>0：A-IN（A0X、A1X）<br>0：PWM 輸入（XH0、XH2）<br>1：START/STOP (FWD)<br>2 : CCW/CW (REV)<br>5 : FREE<br>6 : STOP-MODE<br>7 : EBRAKE / ALM-RST<br>8 : ALM-RST<br>9 : STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>上述功能影響兩個頻道。<br>功能值+100：僅影響軸1。<br>功能值+200：僅影響軸2。<br>例如：101 僅適用於 M1 的 START/STOP(FWD)。 | 0 | C | S/D/P |
 | 06-04 | 輸入X3(A1X)功能 | 0603h | 4203h | 直接輸入功能設定<br>0：NC（X0、X1、XH1、XH3）<br>0：A-IN（A0X、A1X）<br>0：PWM 輸入（XH0、XH2）<br>1：START/STOP (FWD)<br>2 : CCW/CW (REV)<br>5 : FREE<br>6 : STOP-MODE<br>7 : EBRAKE / ALM-RST<br>8 : ALM-RST<br>9 : STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>上述功能影響兩個頻道。<br>功能值+100：僅影響軸1。<br>功能值+200：僅影響軸2。<br>例如：101 僅適用於 M1 的 START/STOP(FWD)。 | 0 | C | S/D/P |
@@ -589,7 +589,7 @@ EBRAKE / ALM-RST輸入在正常操作期間用作 EBRAKE 輸入。
 
 | ID | 欄位名稱 | 暫存器（十六進位） / EEP | 暫存器（十六進位） / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
-| 06-17 | 輸出Y0功能 | 0610h | 4210h | 直接輸出Y0~Y1 接點的功能設置。<br>高速直接輸出YH0~YH3 接點的功能設置。<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br>以上設定 +0 或+100 為軸1 輸出<br>設定 +200 為軸2 輸出<br>EX: 102 為軸1 的ALM-OUT | 102 | C | S/D/P |
+| 06-17 | 輸出Y0功能 | 0610h | 4210h | 直接輸出Y0~Y1 接點的功能設置。<br>高速直接輸出YH0~YH3 接點的功能設置。<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br>以上設定 +0 或+100 為軸1 輸出<br>設定 +200 為軸2 輸出<br>EX: 102 為軸1 的ALM-OUT[中英版不一致：zh p14 = EX: 102 = ALM-OUT of axis 1；en p14 = Ex: 202 = ALM-OUT for M2] | 102 | C | S/D/P |
 | 06-18 | 輸出Y1功能 | 0611h | 4211h | 直接輸出Y0~Y1 接點的功能設置。<br>高速直接輸出YH0~YH3 接點的功能設置。<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br>以上設定 +0 或+100 為軸1 輸出<br>設定 +200 為軸2 輸出<br>EX: 102 為軸1 的ALM-OUT | 202 | C | S/D/P |
 | 06-19 | 輸出Y2(YH0) 功能 | 0612h | 4212h | 直接輸出Y0~Y1 接點的功能設置。<br>高速直接輸出YH0~YH3 接點的功能設置。<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br>以上設定 +0 或+100 為軸1 輸出<br>設定 +200 為軸2 輸出<br>EX: 102 為軸1 的ALM-OUT | 0 | C | S/D/P |
 | 06-20 | 輸出Y3(YH1) 功能 | 0613h | 4213h | 直接輸出Y0~Y1 接點的功能設置。<br>高速直接輸出YH0~YH3 接點的功能設置。<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br>以上設定 +0 或+100 為軸1 輸出<br>設定 +200 為軸2 輸出<br>EX: 102 為軸1 的ALM-OUT | 101 | C | S/D/P |
@@ -679,7 +679,7 @@ DEV馬達驅動器可以透過直接 IO、RS485 或CANOpen進行控制，具體�
 
 | NO. | 馬達狀態 | 狀況 (參數M1/M2) | 電磁煞車輸出* 1 |
 |---|---|---|---|
-| 8 | SLIGHT-POSKEEPING | 簡易位置保持中，馬達以最大到50%額定輸出來保持位置。<br>(當01-15/01-31 設定為2 時) | 釋放(通電) |
+| 8[中英版不一致：zh p17 = state 8 (state 9 = STO)；en p16 = state 9 (no state 8 row; no STO row in the table)] | SLIGHT-POSKEEPING | 簡易位置保持中，馬達以最大到50%額定輸出來保持位置。<br>(當01-15/01-31[中英版不一致：zh p17 = 01-15/01-31；en p16 = 01-15/01-13] 設定為2 時) | 釋放(通電) |
 | 9 | STO | STO1/2任一未滿足時，馬達不激磁，驅動器不輸出: | 釋放(通電) |
 
 * 1. 電磁煞車輸出：釋放=閉路，鎖定=開路。
@@ -721,8 +721,8 @@ DEV馬達驅動器可以透過直接 IO、RS485 或CANOpen進行控制，具體�
 
 | ID | 欄位名稱 | 暫存器（十六進位） / EEP | 暫存器（十六進位） / RAM | 描述 | 範圍 | 預設 | 生效 |
 |---|---|---|---|---|---|---|---|
-| 04-05 ~ 04-08 | M1數位緩加速時間No.0~ M1數位緩加速時間No.3 | 0404h ~ 0407h | 4004h ~ 4007h | 軸1速度控制時，S曲線設定。加速度變化時間。<br>(位置控制無效) | 1 ~ 15000 (1=1ms)<br>設為1時無效 | 1 | A |
-| 04-13 ~ 04-16 | M1數位緩減速時間No.0~ M1數位緩減速時間No.3 | 040Ch ~ 040Fh | 400Ch ~ 400Fh | 軸1速度控制時，S曲線設定。減速度變化時間。<br>(位置控制無效) | 設為1時無效 | 1 | A |
+| 04-05 ~ 04-08 | M1數位緩加速時間No.0~ M1數位緩加速時間No.3 | 0404h ~ 0407h | 4004h ~ 4007h[中英版不一致：zh p18 = 04-05~04-08 / 0404h~0407h / 4004h~4007h；en p17 = 04-09~04-12 / 0408h~040Bh / 4008h~400Bh] | 軸1速度控制時，S曲線設定。加速度變化時間。<br>(位置控制無效) | 1 ~ 15000 (1=1ms)<br>設為1時無效 | 1 | A |
+| 04-13 ~ 04-16 | M1數位緩減速時間No.0~ M1數位緩減速時間No.3 | 040Ch ~ 040Fh | 400Ch ~ 400Fh | 軸1速度控制時，S曲線設定。減速度變化時間。<br>(位置控制無效) | 設為1時無效[中英版不一致：zh p18 = only "設為1時無效" (no 1 ~ 15000)；en p17 = 1 ~ 15000 (1ms), 1 = not in use] | 1 | A |
 | 04-21 ~ 04-24 | M2數位緩加速時間No.0~ M2數位緩加速時間No.3 | 0414h ~ 0417h | 4014h ~ 4017h | 軸2速度控制時，S曲線設定。加速度變化時間。<br>(位置控制無效) | 1 ~ 15000 (1=1ms)<br>設為1時無效 | 1 | A |
 | 04-29 ~ 04-32 | M2數位緩減速時間No.0~ M2數位緩減速時間No.3 | 041Ch ~ 041Fh | 401Ch ~ 401Fh | 軸2速度控制時，S曲線設定。減速度變化時間。<br>(位置控制無效) | 設為1時無效 | 1 | A |
 
@@ -734,7 +734,7 @@ DEV馬達驅動器可以透過直接 IO、RS485 或CANOpen進行控制，具體�
 |---|---|---|---|---|---|---|---|
 | 01-11 | M1 控制模式 | 010Ah | 3D0Ah | 0：速度（閉環）<br>1：Duty（開環）<br>2：位置（Multi-drive） | 0 | C | S/D/P |
 | 01-27 | M2 控制模式 | 011Ah | 3D1Ah | 0：速度（閉環）<br>1：Duty（開環）<br>2：位置（Multi-drive） | 0 | C | S/D/P |
-| 01-12 | M1 Duty /速度OP 模式 | 010Bh | 3D0Bh | Duty和速度運行模式（命令來源選擇）。<br>0 ：A0X/A1X（類比輸入）<br>1 ：數位（參數控制）<br>2 ：XH0 PFM（脈衝頻率）<br>3 ：XH0 PWM<br>4 ：Multi-Drive Lite<br>5 ：類比訊號油門<br>6 ：脈波訊號油門 | 0 | C | D/P |
+| 01-12 | M1 Duty /速度OP 模式 | 010Bh | 3D0Bh | Duty和速度運行模式（命令來源選擇）。<br>0 ：A0X/A1X（類比輸入）<br>1 ：數位（參數控制）<br>2 ：XH0 PFM（脈衝頻率）<br>3 ：XH0 PWM<br>4 ：Multi-Drive Lite<br>5 ：類比訊號油門<br>6 ：脈波訊號油門[中英版不一致：zh p18 = 0 = A0X/A1X; options 5, 6 listed；en p18 = 0 = A1X/A2X; options 0-4 only] | 0 | C | D/P[中英版不一致：zh p18 = D/P；en p18 = S/D] |
 | 01-28 | M2 Duty /速度OP 模式 | 011Bh | 3D1Bh | Duty和速度運行模式（命令來源選擇）。<br>0 ：A0X/A1X（類比輸入）<br>1 ：數位（參數控制）<br>2 ：XH0 PFM（脈衝頻率）<br>3 ：XH0 PWM<br>4 ：Multi-Drive Lite<br>5 ：類比訊號油門<br>6 ：脈波訊號油門 | 0 | C | D/P |
 
 控制模式設定方法
@@ -790,7 +790,7 @@ OP模式 1（數位運算資料）
 | OFF | ON | 1 | 03-02 | M1 轉速 No.1 | 0301h | 3F01h |
 | OFF | ON | 1 | 03-18 | M2 轉速 No.1 | 0311h | 3F11h |
 | ON | OFF | 2 | 03-03 | M1 轉速 No.2 | 0302h | 3F02h |
-| ON | OFF | 2 | 03-19 | M2 轉速 No.2 | 0312h | 3F12h |
+| ON | OFF | 2 | 03-19 | M2 轉速 No.2[中英版不一致：zh p20 = M2 轉速 No.2；en p20 = M2 Speed No.3] | 0312h | 3F12h |
 | ON | ON | 3 | 03-04 | M1 轉速 No.3 | 0303h | 3F03h |
 | ON | ON | 3 | 03-20 | M2 轉速 No.3 | 0313h | 3F13F |
 
@@ -803,7 +803,7 @@ ID: 02-11
 ID:02-10
 ID:02-12
 pulse_freq是來自 XH0/XH2 的脈衝訊號頻率 [單位=Hz] 。
-文_v[待確認：image shows Vin_v] 是映射的虛擬電壓[V]。
+文_v[手冊疑似錯誤：頁面影像即印為「文_v」，同頁其他處為「Vin_v」] 是映射的虛擬電壓[V]。
 注意 如果指令速度超出參數「02-01 最大速度或02-02 最小速度」設定的極限值，則設定為極限值。
 OP 模式 3（PWM Duty）
 當OP模式為3時，指令速度由來自輸入XH0（M1 ）和XH2（M2）的PWM Duty設定。
@@ -814,7 +814,7 @@ ID:02-10
 ID: 02-11
 ID:02-12
 pwm_duty是來自XH0/XH2 的pwmDuty訊號頻率[單位=1%]。
-文_v[待確認：image shows Vin_v] 是映射的虛擬電壓[V]。
+文_v[手冊疑似錯誤：頁面影像即印為「文_v」，同頁其他處為「Vin_v」] 是映射的虛擬電壓[V]。
 注意 如果指令速度超出參數「02-01 最大速度或02-02 最小速度」設定的極限值，則設定為極限值。
 OP 模式 4（Multi-drive Lite）
 當OP 模式為 4 時，指令速度由Multi-drive lite 指令「JG」中的通訊設定。
@@ -928,7 +928,7 @@ Vin [V]
 | ID | 欄位名稱 | 暫存器（十六進位） / EEP | 暫存器（十六進位） / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
 | 02-07 | Duty上限 | 0206h | 3E06h | 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。 | 1000 | C | D |
-| 02-08 | Duty下限 | 0207h | 3E07h | 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。 | 0 | C | D |
+| 02-08 | Duty下限[中英版不一致：zh p22 = 02-07 Duty上限, 02-08 Duty下限；en p23 = 02-01 Max duty, 02-02 Min duty] | 0207h | 3E07h | 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。 | 0 | C | D |
 | 02-09 | 類比輸入範圍 | 0208h | 3E08h | 0 ：0 ~ 5V （4.8 VDC ）<br>1 ：0 ~ 10V（9.8 VDC） | 0 | C | S/D |
 | 02-10 | 外部指令訊號增益（控制輸入增益） | 0209h | 3E09h | 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。<br>(單位：r/min) | 708 | C | S/D |
 

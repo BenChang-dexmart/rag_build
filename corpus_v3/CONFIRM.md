@@ -7,6 +7,15 @@
 
 機密手冊（canopen-zh/en、cia402、oms1-ss、oms2-ss、omx-mit、rms1-ss-en、rms1-cal、bvp-com-en）的項目也在本表，本檔只供內部確認，不外傳。
 
+## 0. 處理狀態（2026-11-01）
+
+依操作員 2026-11-01 規則處理：PDF 本身印錯不改原文，只加註記；轉檔／文字層錯誤只依頁面影像修正；被遮住的內容不推測。
+
+- §1：依 `CONFIRM_RESOLUTION_PASS1.md` 處理完畢，並逐頁對照影像。原 `[待確認]` 改為下列四種之一：依影像修正（無註記）、`[來源遮擋：…]`、`[手冊不一致：…]`、`[手冊疑似錯誤：…]`。DEV-UM-ZH p20 影像即印 `文_v`，改標 `[手冊疑似錯誤]`。M1-UM-EN p14 影像為 `SLIGHT-POSKEEPING`，原項目屬誤報，已從 §1、§2 刪除。
+- §2：高風險 112 筆（`CONFIRM_S2_HIGH_RISK.csv`）在原文加 `[手冊疑似錯誤]` 或 `[手冊不一致]` 註記；其餘錯字類照印、不加註。
+- §3：81 筆在中、英兩邊的頁面加 `[中英版不一致：zh p… = …；en p… = …]`，數值不改。
+- 仍待工程部回覆（原文保留 `[待確認]`，7 個標記）：LC1-SS 溫度規格、LC1-SS J6 pin 3/4（表格與接線圖不一致）、RMS1-CAL Limit `±256` vs 本文 `-255 ~ 255`。
+
 ## 1. [待確認] 項目
 
 | 文件 | 頁 | 待確認內容 | 所在行（節錄） |
@@ -93,7 +102,6 @@
 | lc1-ss | p4 | 表 1.4.5 pin 3 為 Y1_OUT | \| 3 \| Y0 \| R2 \| +5VDC<br>5 ~ 40VDC 15mA \| |
 | lc1-ss | p4 | 表 1.4.5 pin 4 為 Y0_OUT | \| 4 \| Y1 \| R2 \| \| |
 | lc1-ss | p5 | p1 1.2 工作溫度 -20 ~ 40 ℃ | \| 工作環境溫度 \| 0℃ ~ 40℃ \| |
-| m1-um-en | p14 | image shows SLIGHT-POKESKEEPING | \| 8 \| SLIGHT-<br>POSKEEPING  \| maintains the position at up to 50% of its rated output.<br>( When 01-15/01-31 is set to 2 ) \| Release ( energize ) \| |
 | oms2-ss | p2 | printed as 1Mp, possibly a unit typo; kept as printed | \| CANBUS<br>(CANBUS model only) \| CANOpen, 1Mp<br>CiA301 (Dexmart Multi-drive supported) / CiA402 device profile<br>ID set by parameter \| |
 | oms2-ss | p6 | printed beside pins 2 and 3; association unclear | 0 to 5V |
 | rms1-cal | p3 | figure p3-f1 shows Limit ±256 | Max 跟 Min 需在範圍內 ( -255 ~ 255 ) |
@@ -413,7 +421,6 @@
 | m1-ss | p7 | D.00 RS-485 Multi-drive Lite | 寫法異常／不完整（unusual/incomplete） |
 | m1-ss | p7 | 可透過計 PWR LED | 寫法異常／不完整（unusual/incomplete） |
 | m1-ss | p8 | 施加附載超過轉矩限制 | 與附近「施加負載」不一致 |
-| m1-um-en | p14 | SLIGHT-POSKEEPING（文字層）vs 影像 SLIGHT-POKESKEEPING | text layer and image disagree (notes: PDF discrepancy) |
 | m1-um-zh | p13 | 序號 0, 2, 3, 4, 5（無 1） | 序號跳號（照印） |
 | m1-um-zh | p16/p20 | 02-12 外部指令訊號OFFSET對英的轉速（偏移轉素）（p16）vs （偏移速度）（p20） | 同一參數說明用字不一致；p16 用字可疑 |
 | m1-um-zh | p17 | 02-25 表頭 生效（重複兩次，末欄應為 模式） | 表頭錯誤（照印） |

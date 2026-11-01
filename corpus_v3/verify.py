@@ -55,7 +55,7 @@ TOC_WORDS = {"目次", "目錄", "目录", "contents", "tableofcontents", "table
 # on TOC pages only: a numbered entry ending in its page number with short or no leader (`4.3.1 Title (DATAn)33`)
 TOC_ENTRY = re.compile(r"^\d+(?:\.\d+)*\.?\s+\S.*?\D\s*(?:\.\s?)*\s*\d{1,3}$")
 NUM_HEAD = re.compile(r"^(\d+(?:\.\d+)*)\.?(?:\s|$)")
-UNCERTAIN = re.compile(r"\[待確認[:：][^\]]*\]")
+UNCERTAIN = re.compile(r"\[(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：][^\]]*\]")  # CONFIRM pass 1 (2026-11-01): obscured source, in-manual inconsistency
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 SEP = re.compile(r"^\|(\s*:?-{3,}:?\s*\|)+$")
 FORBIDDEN = [re.compile(p) for p in (r"Page \d+ of \d+", r"\.{4,}", r"[-]", r"<!--(?! page \d+ -->)", r"\t")]

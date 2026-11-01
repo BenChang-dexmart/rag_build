@@ -60,7 +60,7 @@ Verify that the items listed below are included.
 | Motor drive | 1 unit |
 | CN1 Motor magnetic brake control connector | 1 unit |
 | CN4 Regenerative shunt resistor connector | 1 unit |
-| CN7 I/O connector | 1 unit |
+| CN7 I/O connector | 1 unit[中英版不一致：zh p3 = 2個 (2 units)；en p3 = 1 unit] |
 
 ### 2.2 2.2. Product number code
 DEV C - F 050 C E
@@ -176,7 +176,7 @@ Recommended bending direction for the motor feedback signal wire.
 |  | 185 ±0.50 |
 |  | 118 ±0.50 |
 |  | 120.80 ±0.50 |
-|  | 16.35 |
+|  | 16.35[中英版不一致：zh p7 = 16.4；en p6 = 16.35] |
 
 *1 B+, GND, U, V, W, are high current cables, a bending radius of 20~30 mm or larger is recommended.
 <!-- /fig -->
@@ -296,14 +296,14 @@ MB1- | MB1+ | MB2- | MB2+
 | Wire strip length | 8 to 9 mm |
 | Insert the wire | 1. Insert the lead wire to the matting connector while pushing the orange button with a screwdriver.<br>2. After having inserted, release the buttone to secure the lead wire.<br>3. Connect the matting connector the to drive. |
 | Removing the wire | 1. Remove the matting connector from the drive.<br>2. Removing the lead wire while pushing the orange button with a screwdriver.<br>3. After removing, release the buttone to secure the lead wire. |
-| Applicable shunt resistor | Miniumn resistance: 5ohm (for 48VDC).<br>Miniumn power rating : 100W (for 48V 400W) / 200W (for 48V 800W)<br>Shunt regulation max current: 12A<br>The actual power rating of the resistor might various is depends on the motor power and the load inera. A larger power rating is required for large inertia applications. |
+| Applicable shunt resistor | Miniumn resistance: 5ohm (for 48VDC).<br>Miniumn power rating : 100W[中英版不一致：zh p9 = 60W；en p8 = 100W] (for 48V 400W) / 200W (for 48V 800W)<br>Shunt regulation max current: 12A<br>The actual power rating of the resistor might various is depends on the motor power and the load inera. A larger power rating is required for large inertia applications. |
 
 Pin assignment list
 
 | Pin | Description |
 |---|---|
-| R+ | Connect to a resistor more than 5 ohm, 40W (actual required resistor power rating may be larger depends on the load inertia). |
-| R- | Connect to a resistor more than 5 ohm, 40W (actual required resistor power rating may be larger depends on the load inertia). |
+| R+ | Connect to a resistor more than 5 ohm, 40W[手冊疑似錯誤：inconsistent with resistor ratings stated earlier][中英版不一致：zh p9 = > 5 ohm, 50W；en p8 = > 5 ohm, 40W] (actual required resistor power rating may be larger depends on the load inertia). |
+| R- | Connect to a resistor more than 5 ohm, 40W[手冊疑似錯誤：inconsistent with resistor ratings stated earlier][中英版不一致：zh p9 = > 5 ohm, 50W；en p8 = > 5 ohm, 40W] (actual required resistor power rating may be larger depends on the load inertia). |
 
 R+ | R-
 
@@ -353,7 +353,7 @@ External 15 to 30VDC 25mA can be used when adding an external 2.4k resistor in s
 When using as single-ended input, connect the signal to the XHn- side.
 Please reference to “3.4Wiring diagram” for wiring information.
 
-Digital output (Y0/ X1)
+Digital output (Y0/ X1)[手冊疑似錯誤：printed heading; notes give no reason]
 Transistor output with internal 5VDC (25mA) pulled-up.
 Yn_P is short to Yn_N when active and disconnected when deactive.
 External 5 to 60VDC 100mA can be used when adding an external current limit resistor.
@@ -600,7 +600,7 @@ Function and active logic of each digital input can set through parameters. Plea
 #### 3.5.1 3.5.1. Digital input parameters
 | ID | Field name | Register (hex) EEP | Register (hex) RAM | Description | Default | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
-| 06-01 | Input X0 function | 0600h | 4200h | The function setup of direct inputs<br>0: NC (X0, X1)<br>0: A-IN (A0X, A1X)<br>0: PWM-IN (XH0~XH3)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br><br>The functions above affect both channels.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 101 is START/STOP(FWD) for M1 only. | 101 | C | S/D/P |
+| 06-01 | Input X0 function | 0600h | 4200h | The function setup of direct inputs<br>0: NC (X0, X1)<br>0: A-IN (A0X, A1X)<br>0: PWM-IN (XH0~XH3)[中英版不一致：zh p12 = NC (X0, X1, XH1, XH3); PWM 輸入 (XH0, XH2)；en p11 = NC (X0, X1); PWM-IN (XH0~XH3)]<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br><br>The functions above affect both channels.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 101 is START/STOP(FWD) for M1 only. | 101 | C | S/D/P |
 | 06-02 | Input X1 function | 0601h | 4201h | The function setup of direct inputs<br>0: NC (X0, X1)<br>0: A-IN (A0X, A1X)<br>0: PWM-IN (XH0~XH3)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br><br>The functions above affect both channels.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 101 is START/STOP(FWD) for M1 only. | 201 | C | S/D/P |
 | 06-03 | Input X2 (A0X) function | 0602h | 4202h | The function setup of direct inputs<br>0: NC (X0, X1)<br>0: A-IN (A0X, A1X)<br>0: PWM-IN (XH0~XH3)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br><br>The functions above affect both channels.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 101 is START/STOP(FWD) for M1 only. | 0 | C | S/D/P |
 | 06-04 | Input X3 (A1X) function | 0603h | 4203h | The function setup of direct inputs<br>0: NC (X0, X1)<br>0: A-IN (A0X, A1X)<br>0: PWM-IN (XH0~XH3)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br><br>The functions above affect both channels.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 101 is START/STOP(FWD) for M1 only. | 0 | C | S/D/P |
@@ -707,7 +707,7 @@ NOTE This is a hardware power off function. Certification is still in progress.
 #### 3.6.1 3.6.1. Digital output paremeters
 | ID | Field name | Register (hex) EEP | Register (hex) RAM | Description | Default | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
-| 06-17 | Output Y0 function | 0610h | 4210h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 102 | C | S/D/P |
+| 06-17 | Output Y0 function | 0610h | 4210h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only.[中英版不一致：zh p14 = EX: 102 = ALM-OUT of axis 1；en p14 = Ex: 202 = ALM-OUT for M2] | 102 | C | S/D/P |
 | 06-18 | Output Y1 function | 0611h | 4211h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 202 | C | S/D/P |
 | 06-19 | Output Y2 (YH0) function | 0612h | 4212h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 0 | C | S/D/P |
 | 06-20 | Output Y3 (YH1) function | 0613h | 4213h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 101 | C | S/D/P |
@@ -787,7 +787,7 @@ VA-EN-OUT output acts like, when the motor speed is larger than the value set by
 The DEV motor drive can be controlled by direct IO, RS485 or CANOpen depending on the control mode and user sernario.
 
 ### 4.1 4.1. Motor state description
-| No. | Motor State | Conditions (ParameterM1/M2) | Magnetic Brake Output* 1 |
+| No. | Motor State | Conditions (ParameterM1/M2[手冊疑似錯誤：reference as printed; notes give no reason]) | Magnetic Brake Output* 1 |
 |---|---|---|---|
 | 0 | STOP | The stop state of the motor when in speed or duty control mode (01-11/01-27=0 or 1) and the slight-position-keeping is not in use (08-11= 0: free or 1: phase short). The input signal of operation is OFF (S/S, FWD, REV etc.). | Lock |
 | 2 | RUN | Motor operation in CW or CCW when in speed or duty control mode. | Release |
@@ -796,7 +796,7 @@ The DEV motor drive can be controlled by direct IO, RS485 or CANOpen depending o
 | 5 | FAULT | When an alarm generates, the motor stops, and the state will be FAULT. There will be no output from the drive to the motor.<br>Priority lower than SERVO-OFF. | Release when the FREE is ON otherwise it locks. |
 | 6 | WAIT/INHIBIT (SERVO OFF) | The drive output is disabled when one of the follow conditions holds:<br>SERVO-ON (input or command) is OFF when parameter 01-10/01-26 is 1 or 2 (Enable by SERVO-ON input).<br>Main power (B+) is lower than the under-voltage protect value。 | Release when 01-10/01-26 is 2.<br>Release when 01-10/01-26 is 0 or 1 and FREE is ON |
 | 7 | MOVING(SERVO ON) | The motor is in position control mode when 01-11/01-27 is 2 and SERVO-ON is ON.<br>This is state is for encoder motor only. | Release. |
-| 9 | SLIGHT-POS-KEEPING | The drive holds the motor position when it stops with a max of 50% rated torque when 01-15/01-13 is set to 2 (slight-position-keeping). | Release. |
+| 9[中英版不一致：zh p17 = state 8 (state 9 = STO)；en p16 = state 9 (no state 8 row; no STO row in the table)] | SLIGHT-POS-KEEPING | The drive holds the motor position when it stops with a max of 50% rated torque when 01-15/01-13[中英版不一致：zh p17 = 01-15/01-31；en p16 = 01-15/01-13] is set to 2 (slight-position-keeping). | Release. |
 
 *1. Magnetic Brake Output: Release = closed circuit, Lock = open circuit.
 
@@ -835,10 +835,10 @@ Advanced operation data
 
 | ID | Field name | Register (hex) EEP | Register (hex) RAM | Description | Range | Default | Effective |
 |---|---|---|---|---|---|---|---|
-| 04-09 ~ 04-12 | M1 ACC Time Rate No.0 ~ M1 ACC Time Rate No.3 | 0408h ~ 040Bh | 4008h ~ 400Bh | Ch1 motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
-| 04-13 ~ 04-16 | M1 DEC Time Rate No.0 ~ M1 DEC Time Rate No.3 | 040Ch ~ 040Fh | 400Ch ~ 400Fh | Ch1 motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
+| 04-09 ~ 04-12 | M1 ACC Time Rate No.0 ~ M1 ACC Time Rate No.3 | 0408h ~ 040Bh | 4008h ~ 400Bh[中英版不一致：zh p18 = 04-05~04-08 / 0404h~0407h / 4004h~4007h；en p17 = 04-09~04-12 / 0408h~040Bh / 4008h~400Bh] | Ch1 motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
+| 04-13 ~ 04-16 | M1 DEC Time Rate No.0 ~ M1 DEC Time Rate No.3 | 040Ch ~ 040Fh | 400Ch ~ 400Fh | Ch1 motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use[中英版不一致：zh p18 = only "設為1時無效" (no 1 ~ 15000)；en p17 = 1 ~ 15000 (1ms), 1 = not in use] | 1 | A |
 | 04-21 ~ 04-24 | M2 ACC Time Rate No.0 ~ M2 ACC Time Rate No.3 | 0414h ~ 0417h | 4014h ~ 4017h | Ch2 motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
-| 04-29 ~ 04-32 | M2 DEC Time Rate No.0 ~ M2 DEC Time Rate No.3 | 041Ch ~ 041Fh | 401Ch ~ 401Fh | Ch2 motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
+| 04-29 ~ 04-32 | M2 DEC Time Rate No.0 ~ M2 DEC Time Rate No.3 | 041Ch ~ 041Fh | 401Ch ~ 401Fh | Ch2 motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use[中英版不一致：zh p18 = only "設為1時無效" (no 1 ~ 15000)；en p17 = 1 ~ 15000 (1ms), 1 = not in use] | 1 | A |
 
 ### 4.3 4.3. Control mode setting
 
@@ -849,7 +849,7 @@ There are 3 control modes (speed mode, duty mode, and position mode) which can b
 | ID | Field name | Register (hex) EEP | Register (hex) RAM | Description | Default | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
 | 01-11<br>01-27 | M1 Control mode<br>M2 Control mode | 010Ah<br>011Ah | 3D0Ah<br>3D1Ah | 0: Speed (closed-loop)<br>1: Duty (open-loop)<br>2: Position (Multi-drive) | 0 | C | S/D/P |
-| 01-12<br>01-28 | M1 Duty/Speed OP mode<br>M2 Duty/Speed OP mode | 010Bh<br>011Bh | 3D0Bh<br>3D1Bh | Duty and speed operation mode (command source selection).<br>0: A1X/A2X (Analog input)<br>1: Digital (Parameter Indexing)<br>2: XH0 PFM(Pulse frequency)<br>3: XH0 PWM<br>4: Multi-Drive Lite | 0 | C | S/D |
+| 01-12<br>01-28 | M1 Duty/Speed OP mode<br>M2 Duty/Speed OP mode | 010Bh<br>011Bh | 3D0Bh<br>3D1Bh | Duty and speed operation mode (command source selection).<br>0: A1X/A2X (Analog input)<br>1: Digital (Parameter Indexing)<br>2: XH0 PFM(Pulse frequency)<br>3: XH0 PWM<br>4: Multi-Drive Lite[中英版不一致：zh p18 = 0 = A0X/A1X; options 5, 6 listed；en p18 = 0 = A1X/A2X; options 0-4 only] | 0 | C | S/D[中英版不一致：zh p18 = D/P；en p18 = S/D] |
 
 Control mode setting method
 
@@ -871,7 +871,7 @@ Parameter of speed mode command
 |---|---|---|---|---|---|---|---|
 | 02-01 | Max speed | 0200h | 3E00h | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Speed upper limit when set by analog / pulse input. 100 ~ 10,000 r/min. | 3000 | C | S |
 | 02-02 | Min speed | 0201h | 3E01h | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Speed lower limit when set by analog / pulse input.<br>Encoder feedback: 1 ~ 10,000 r/min<br>Hall feedback: 60 ~ 10,000 r/min | 85 | C | S |
-| 02-09 | Analog input range | 0208h | 3E08h | 0: 0 to 5V<br>1: 0 to 10V | 0 | C | S/D |
+| 02-09 | Analog input range | 0208h | 3E08h | 0: 0 to 5V<br>1: 0 to 10V[手冊不一致：p19 gives 0 to 5V / 0 to 10V; p23 gives 4.8 VDC / 9.8 VDC] | 0 | C | S/D |
 | 02-10 | External command signal gain (control input gain) | 0209h | 3E09h | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Analog input 0 ~ 10,000 r/min(100%) per V | 708 | C | S/D |
 | 02-11 | External command signal threshold (control input offset) | 020Ah | 3E0Ah | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Analog input or pulse signal mapped virtual voltage threshold (unit: 0.01V). | 10 | C | S/D |
 | 02-12 | External command signal threshold speed (offset speed) | 020Bh | 3E0Bh | Only effective when parameter 01-12/01-28 is 0,2 or 3. The speed setting when command is at the threshold value. (unit: r/min) | 85 | C | S/D |
@@ -915,8 +915,8 @@ The data number can be selected by input D0/D1.
 |---|---|---|---|---|---|---|
 | OFF | OFF | 0 | 03-01<br>03-17 | M1 Speed No.0<br>M2 Speed No.0 | 0300h<br>0310h | 3F00h<br>3F10h |
 | OFF | ON | 1 | 03-02<br>03-18 | M1 Speed No.1<br>M2 Speed No.1 | 0301h<br>0311h | 3F01h<br>3F11h |
-| ON | OFF | 2 | 03-03<br>03-19 | M1 Speed No.2<br>M2 Speed No.3 | 0302h<br>0312h | 3F02h<br>3F12h |
-| ON | ON | 3 | 03-04<br>03-20 | M1 Speed No.3<br>M2 Speed No.3 | 0303h<br>0313h | 3F03h<br>3F13F |
+| ON | OFF | 2 | 03-03<br>03-19 | M1 Speed No.2<br>M2 Speed No.3[中英版不一致：zh p20 = M2 轉速 No.2；en p20 = M2 Speed No.3] | 0302h<br>0312h | 3F02h<br>3F12h |
+| ON | ON | 3 | 03-04<br>03-20 | M1 Speed No.3<br>M2 Speed No.3 | 0303h<br>0313h | 3F03h<br>3F13F[手冊疑似錯誤：5-character register value] |
 
 OP Mode 2 (PFM)
 
@@ -1127,8 +1127,8 @@ Parameter of duty mode command
 | ID | Field name | Register (hex) EEP | Register (hex) RAM | Description | Default | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
 | 02-01 | Max duty | 0206h | 3E06h | Only effective when parameter 01-12/01-28 is 0,2 or 3. The max setting for output duty set by analog input in 0.10%. | 1000 | C | D |
-| 02-02 | Min duty | 0207h | 3E07h | Only effective when parameter 01-12/01-28 is 0,2 or 3. The min setting for output duty set by analog input in 0.10%. | 0 | C | D |
-| 02-09 | Analog input range | 0208h | 3E08h | 0: 0 to 5V (4.8 VDC)<br>1: 0 to 10V (9.8 VDC) | 0 | C | S/D |
+| 02-02 | Min duty[中英版不一致：zh p22 = 02-07 Duty上限, 02-08 Duty下限；en p23 = 02-01 Max duty, 02-02 Min duty] | 0207h | 3E07h | Only effective when parameter 01-12/01-28 is 0,2 or 3. The min setting for output duty set by analog input in 0.10%. | 0 | C | D |
+| 02-09 | Analog input range | 0208h | 3E08h | 0: 0 to 5V (4.8 VDC)<br>1: 0 to 10V (9.8 VDC)[手冊不一致：p19 gives 0 to 5V / 0 to 10V; p23 gives 4.8 VDC / 9.8 VDC] | 0 | C | S/D |
 | 02-10 | External command signal gain (control input gain) | 0209h | 3E09h | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Analog input 0 ~ 10,000 r/min(100%) per V | 708 | C | S/D |
 | 02-11 | External command signal threshold (control input offset) | 020Ah | 3E0Ah | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Analog input or pulse signal mapped virtual voltage threshold (unit: 0.01V). | 10 | C | S/D |
 | 02-12 | External command signal threshold speed (offset speed) | 020Bh | 3E0Bh | Only effective when parameter 01-12/01-28 is 0,2 or 3. The speed setting when command is at the threshold value. (unit: r/min) | 85 | C | S/D |
@@ -1175,7 +1175,7 @@ The data number can be selected by input D0/D1.
 | OFF | OFF | 0 | 03-05<br>03-21 | M1 Duty No.0<br>M2 Duty No.0 | 0 to 1000 [0.1%] | 0304h<br>0314h | 3F04h<br>3F14h |
 | OFF | ON | 1 | 03-06<br>03-22 | M1 Duty No.1<br>M2 Duty No.1 | 0 to 1000 [0.1%] | 0305h<br>0315h | 3F05h<br>3F15h |
 | ON | OFF | 2 | 03-07<br>03-23 | M1 Duty No.2<br>M2 Duty No.3 | 0 to 1000 [0.1%] | 0306h<br>0316h | 3F06h<br>3F16h |
-| ON | ON | 3 | 03-08<br>03-24 | M1 Duty No.3<br>M2 Duty No.3 | 0 to 1000 [0.1%] | 0307h<br>0317h | 3F07h<br>3F17F |
+| ON | ON | 3 | 03-08<br>03-24 | M1 Duty No.3<br>M2 Duty No.3 | 0 to 1000 [0.1%] | 0307h<br>0317h | 3F07h<br>3F17F[手冊疑似錯誤：5-character register value] |
 
 OP Mode 2 (PFM)
 
@@ -1406,24 +1406,23 @@ The blink count of ALM-LED indicates the alarm error code.
 
 | Error code | Protection function | Description |
 |---|---|---|
-| 1 | Overcurrent | Excessive current has flown through the drive. Overload or rotor locked. |
-| 2 | Overload | Exceeding the rated load for more than 5 sec.<br>Exceeding the torque limit for X sec (X may vary depends on the parameter setting). |
-| 3 | Motor feedback fault | Hall or Encoder signal abnormal or disconnected. |
-| 4 | Overvoltage | The input voltage exceeds the upper limit of the drive. It may be caused by regenerative braking voltage. |
-| 5 | Under voltage | The input power supply voltage is under the low limit. |
-| 6 | Drive overheat | The temperature of the drive is over its maximum limit. |
-| 7 | Startup fault | The motor failed to start. The motor cable is not connected correctly. |
-| 8 | EEP data error | Error in EEPROM data. (Can NOT be reset by ALM_RST input). |
-| 10 | Motor overheat | The temperature of the motor is too high. (The MOT-OT terminal has been set to ON state.) |
-| 12 | Over speed | The motor speed exceeds the set upper limit. |
-| 13 | Encoder signal fault | (1) Encoder was not connected, cannot be reset with ALM-RST<br>(2) Encoder position exceeds the range (Overflow). Before using ALM-RST to clear the alarm, CS command should be used to reset the current position |
-| 14 | Prevention of operation at power on | The main power supply was cycled when the FWD input or REV input was set to ON. |
-| 15 | External stop | EXT-ERROR input is ON.<br>When parameter “05-32 Channel Alarm Mode” is set to 1, and the other channel alarms. |
-| 20 | Hall sequence fault | The hall sequence was incorrect. |
-| 21 | Communication error | RS232 or RS485 communication timeout. The parameter setup value exceeds its limit or the communication command was not supported. |
-| 22 | Parameter error | The parameter setup value was incorrect. |
-| Super-Fast Blink (30ms) | STO | STO1 or STO2 power not connected. |
-
+| 1 | Overcurrent[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | Excessive current has flown through the drive. Overload or rotor locked.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 2 | Overload[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | Exceeding the rated load for more than 5 sec.<br>Exceeding the torque limit for X sec (X may vary depends on the parameter setting).[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 3 | Motor feedback fault[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | Hall or Encoder signal abnormal or disconnected.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 4 | Overvoltage[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The input voltage exceeds the upper limit of the drive. It may be caused by regenerative braking voltage.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 5 | Under voltage[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The input power supply voltage is under the low limit.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 6 | Drive overheat[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The temperature of the drive is over its maximum limit.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 7 | Startup fault[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The motor failed to start. The motor cable is not connected correctly.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 8 | EEP data error[手冊疑似錯誤：listed as looks wrong (notes)][手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | Error in EEPROM data. (Can NOT be reset by ALM_RST input).[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 10 | Motor overheat[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The temperature of the motor is too high. (The MOT-OT terminal has been set to ON state.)[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 12 | Over speed[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The motor speed exceeds the set upper limit.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 13 | Encoder signal fault[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | (1) Encoder was not connected, cannot be reset with ALM-RST<br>(2) Encoder position exceeds the range (Overflow). Before using ALM-RST to clear the alarm, CS command should be used to reset the current position[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 14 | Prevention of operation at power on[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The main power supply was cycled when the FWD input or REV input was set to ON.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 15 | External stop[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | EXT-ERROR input is ON.<br>When parameter “05-32 Channel Alarm Mode” is set to 1, and the other channel alarms.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 20 | Hall sequence fault[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The hall sequence was incorrect.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 21 | Communication error[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | RS232 or RS485 communication timeout. The parameter setup value exceeds its limit or the communication command was not supported.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 22 | Parameter error[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The parameter setup value was incorrect.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| Super-Fast Blink (30ms) | STO[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | STO1 or STO2 power not connected.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
 <!-- page 29 -->
 ## Revision history
 

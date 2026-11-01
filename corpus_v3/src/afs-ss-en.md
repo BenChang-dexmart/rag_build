@@ -67,7 +67,7 @@ AFS Series is a 3-phase brushless DC (BLDC) motor drive for AC power source with
 | AFSDR-U500RA | Single/Three Phrase 100 ~ 240 VAC | 500 W | 9.6 A | 4.5 A | 5 | 1 | 3 | 1 | O | O | X |
 | AFSDR-U1K0RQ | Single/Three Phrase 100 ~ 240 VAC | 1000W* | 17.6 A | 8.8 A | 5 | 1 | 3 | 1 | O | O | X |
 | AFSDR-U1K0RT* | Single/Three Phrase 100 ~ 240 VAC | 1000W* | 17.6 A | 8.8 A | 5 | 1 | 3 | 2 | O | O | X |
-| AFSDR-U1K0RAE* | Single/Three Phrase 100 ~ 240 VAC | 1000W* | 17.6 A | 8.8 A | 5 | 1 | 3 | 1 | O | O | O |
+| AFSDR-U1K0RAE* [手冊不一致：p15 Revision History prints AFSD-U400RQ, AFSD-U500RA and AFSD-U1K0RAE] | Single/Three Phrase 100 ~ 240 VAC | 1000W* | 17.6 A | 8.8 A | 5 | 1 | 3 | 1 | O | O | O |
 
 *This model requires an MOQ.
 
@@ -83,7 +83,7 @@ Some Function is Updated in new Version as Following:
 
 | Ver. | Mark | New Function |
 |---|---|---|
-|  |  | FREE Input can release MBRAKE-OUT output when in alarm status. [待確認：Ver. and Mark cells empty in PDF] |
+|  |  | FREE Input can release MBRAKE-OUT output when in alarm status. |
 | D.00 | D.00 | Motor overheat protect function can be disabled. |
 | E.00 | E.00 | Connector position changed, LED position changed, and Earth/grounding configuration modified.<br>Control optimized. |
 | F.00 | F.00 | LED position adjusted.<br>Wiring clearance improved to meet the basic requirements of CE 61800-5-1.<br>CN4 motor feedback signals reserved for encoder functionality.<br>Parameter 01-06: Motor over-temperature sensor type; factory default value adjusted to 2 (protection disabled).<br>RS485 physical layer fixed and support for fixed ID (255).<br>Removed function: Clearing AL level upon communication timeout. |
@@ -987,7 +987,7 @@ IO signal logic can be programmed through parameter
 | Input | 1 | START/STOP (SC mode) | SC mode:<br>When START/STOP is “ON”, motor start operation.<br>When START/STOP is “OFF”, motor stops.<br>Operation direction set by CCW/CW, stop method set by STOP-MODE.<br>CC mode:<br>When FWD is “ON”, motor start CW operation.<br>When REV is “ON”, motor start CW operation.<br>When FWD and REV are both “ON” and parameter 08-07 is 1, motor stops.<br>When FWD and REV are both “OFF”, motor stops Stop method set by STOP-MODE. | Run | Stop |
 | Input | 1 | FWD (CC mode) | SC mode:<br>When START/STOP is “ON”, motor start operation.<br>When START/STOP is “OFF”, motor stops.<br>Operation direction set by CCW/CW, stop method set by STOP-MODE.<br>CC mode:<br>When FWD is “ON”, motor start CW operation.<br>When REV is “ON”, motor start CW operation.<br>When FWD and REV are both “ON” and parameter 08-07 is 1, motor stops.<br>When FWD and REV are both “OFF”, motor stops Stop method set by STOP-MODE. | CW operation | Stop |
 | Input | 2 | CCW/CW (SC mode) | SC mode:<br>When START/STOP is “ON”, motor start operation.<br>When START/STOP is “OFF”, motor stops.<br>Operation direction set by CCW/CW, stop method set by STOP-MODE.<br>CC mode:<br>When FWD is “ON”, motor start CW operation.<br>When REV is “ON”, motor start CW operation.<br>When FWD and REV are both “ON” and parameter 08-07 is 1, motor stops.<br>When FWD and REV are both “OFF”, motor stops Stop method set by STOP-MODE. | CCW | CW |
-| Input | 2 | REV (CC mode) | SC mode:<br>When START/STOP is “ON”, motor start operation.<br>When START/STOP is “OFF”, motor stops.<br>Operation direction set by CCW/CW, stop method set by STOP-MODE.<br>CC mode:<br>When FWD is “ON”, motor start CW operation.<br>When REV is “ON”, motor start CW operation.<br>When FWD and REV are both “ON” and parameter 08-07 is 1, motor stops.<br>When FWD and REV are both “OFF”, motor stops Stop method set by STOP-MODE. | CCW operation | Stop |
+| Input | 2 | REV (CC mode) | SC mode:<br>When START/STOP is “ON”, motor start operation.<br>When START/STOP is “OFF”, motor stops.<br>Operation direction set by CCW/CW, stop method set by STOP-MODE.<br>CC mode:<br>When FWD is “ON”, motor start CW operation.<br>When REV is “ON”, motor start CW operation. [手冊疑似錯誤：REV likely CCW; ON column says CCW operation]<br>When FWD and REV are both “ON” and parameter 08-07 is 1, motor stops.<br>When FWD and REV are both “OFF”, motor stops Stop method set by STOP-MODE. | CCW operation | Stop |
 | Input | 5 | FREE | When FREE is “ON” motor output is cut off. | FREE | FREE deactivate |
 | Input | 6 | STOP-MODE | Set the motor stop method:<br>“ON”: motor instant stop (brake).<br>“OFF” or not in use: motor decelerate to stop. | Instant stop | Deceleration stop |
 | Input | 7 | EBRAKE/ALM-RST | When normal operation, the function of EBRAKE/ALM-RST is the same as EBRAKE.<br>When alarm occurs, the function of EBRAKE/ALM-RST is the same as ALM-RST. | - | - |
@@ -1127,4 +1127,4 @@ Example of ALM-LED blinks 2 times in a cycle (error code 2: overload).
 | 1.0 | 20190405 | 1st Release |
 | 2.0 | 20190801 | Add wide range supply input model AFSD-U400RQ. |
 | 2.1 | 20231214 | Minor error modification. |
-| 3.0 | 20251101 | Added sub-models AFSD-U500RA and AFSD-U1K0RAE.<br>Removed sub-models AFSDR-A500R□ and AFSDR-C500R□. |
+| 3.0 | 20251101 | Added sub-models AFSD-U500RA and AFSD-U1K0RAE. [手冊不一致：p1 Product List prints AFSDR-U400RQ, AFSDR-U500RA and AFSDR-U1K0RAE]<br>Removed sub-models AFSDR-A500R□ and AFSDR-C500R□. |

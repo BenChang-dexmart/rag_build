@@ -448,7 +448,7 @@ d：Abort Code，中斷 SDO 的原因 ( 其中 Byte4 為 Least Significant Byte�
 | 0800<br>0021h | Data cannot be transferred or stored to the application because of local control. |
 | 0800<br>0022h | Data cannot be transferred or stored to the application because of the present device state. |
 | 0800<br>0023h | Object dictionary dynamic generation fails or no object dictionary is present (e.g.object dictionary is generated from file and generation fails because of an file error). |
-| 0800<br>0024h | 0800 0024h No data available |
+| 0800<br>0024h | 0800 0024h No data available[手冊疑似錯誤：疑點未說明；原文照印] |
 
 ex：讀取位址 Index = 3000h, Sub-Index = 21h
 
@@ -3100,7 +3100,7 @@ PDS (Power Drive System) 的行為取決於啟動的運作模式。
 <!-- page 108 -->
 | Bit 位置 | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 功能 | ms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso [待確認：表格列為 bit 2，下方說明為 bit 0] |  |  |
+| 功能 | ms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso [手冊不一致：本處印 rtso 列於 bit 2；下方位元說明列 rtso (bit 0)] |  |  |
 
 位元說明:
 
@@ -3297,7 +3297,7 @@ Feed Constant = Feed / Driving shaft revolutions
 | Object | Description | Data Type | 功能說明 | 重要注意事項 |
 |---|---|---|---|---|
 | 607Ah | Target position (目標位置) | Integer32(rw) | 設定驅動器在位置模式下的目標位置 | 使用者定義單位，需經過 Factor Group 轉換為內部增量值 |
-| 607Dh | Software position limit (軟體位置限制) | Array(rw) | 定義絕對位置的軟體限制範圍 | Sub-index 01h: Min position limit<br>Sub-index 02h: Max position limit<br>- 限制 position demand value 和 position actual value<br>- 每個新目標位置都會被檢查<br>- 若要停用需將 Min 和 Max 都設為 0； |
+| 607Dh | Software position limit (軟體位置限制) | Array(rw) | 定義絕對位置的軟體限制範圍 | Sub-index 01h: Min position limit<br>Sub-index 02h: Max position limit<br>- 限制 position demand value 和 position actual value<br>- 每個新目標位置都會被檢查<br>- 若要停用需將 Min 和 Max 都設為 0；[手冊疑似錯誤：607Dh 列末句未完，p112 無續文；原文照印] |
 
 <!-- page 112 -->
 
@@ -3507,9 +3507,9 @@ Position demand internal value (60FCh) or Position demand value (6062h)
 | Object | Description | Data Type | 功能說明 | 重要注意事項 |
 |---|---|---|---|---|
 | 6081h | Profile velocity (運動速度) | Unsigned32(rw) | 加速結束後的目標速度 | 使用者定義速度單位 |
-| 607Fh | Max profile velocity (最大運動速度) | Unsigned32(rw) | 運動速度的上限值 | 使用者定義加速度單位<br>用於限制 Profile velocity |
-| 6080h | Max motor speed (最大馬達轉速) | Unsigned32(rw) | 馬達允許的最大轉速 | 使用者定義加速度單位<br>從馬達規格取得的最大轉速 |
-| 6082h | End velocity (終點速度) | Unsigned32(rw) | 到達目標位置時的速度 | 使用者定義加速度單位<br>預設為 0 (停止) |
+| 607Fh | Max profile velocity (最大運動速度) | Unsigned32(rw) | 運動速度的上限值 | 使用者定義加速度單位[手冊疑似錯誤：速度物件說明寫成加速度單位；原文照印]<br>用於限制 Profile velocity |
+| 6080h | Max motor speed (最大馬達轉速) | Unsigned32(rw) | 馬達允許的最大轉速 | 使用者定義加速度單位[手冊疑似錯誤：速度物件說明寫成加速度單位；原文照印]<br>從馬達規格取得的最大轉速 |
+| 6082h | End velocity (終點速度) | Unsigned32(rw) | 到達目標位置時的速度 | 使用者定義加速度單位[手冊疑似錯誤：速度物件說明寫成加速度單位；原文照印]<br>預設為 0 (停止) |
 
 ##### 17.3.9.3 加減速相關物件
 
@@ -4278,7 +4278,7 @@ PT Mode 適合需要精確力量控制但不要求位置精度的應用，使用
 <!-- fig doc_id=canopen-zh page=143 id=p143-f1 kind=other -->
 [圖] 17.9.5 5. 控制架構
 Target torque (6071h)
-Target slope (6087h)
+Target slope (6087h)[手冊不一致：本處印 Target slope (6087h)；p144、p148 表列 Torque slope (6087h)]
 Torque profile type (6088h)
 Trajectory generator
 Torque demand (6074h)
@@ -4306,7 +4306,7 @@ DC link voltage (6079h)
 |---|---|---|
 | 10 | Target reached | 0：目標扭矩未達到 (Halt=0) 或軸正在減速 (Halt=1)<br>1：目標扭矩已達到 (Halt=0) 或軸速度為 0 (Halt=1) |
 
-#### 17.9.8 7. PT Mode 核心物件表格
+#### 17.9.8 7. PT Mode 核心物件表格[手冊疑似錯誤：本節編號 7 與前節 17.9.7 的編號重複；原樣保留]
 
 | Object | Description | Data Type | 功能說明 | 重要注意事項 |
 |---|---|---|---|---|
@@ -4317,7 +4317,7 @@ DC link voltage (6079h)
 | Object | Description | Data Type | 功能說明 | 重要注意事項 |
 |---|---|---|---|---|
 | 6077h | Torque actual value | Integer16(ro) | 扭矩實際值 | 千分之額定電流 |
-| 6087h | Torque slope | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
+| 6087h[手冊不一致：本處表列 Torque slope (6087h)；p143 圖標 Target slope (6087h)] | Torque slope | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
 | 6072h | Max torque | Unsigned16(rw) | 最大允許扭矩 | 千分之額定電流 |
 | 6073h | Max current | Unsigned16(rw) | 最大允許電流 | 千分之額定電流 |
 | 6074h | Torque demand | Integer16(ro) | 軌跡產生器輸出值 | 千分之額定電流 |
@@ -4397,7 +4397,7 @@ High velocity limit value (60C9h)
 Low velocity limit valuea(60C8h)
 Max motor speed (6080h)
 Max acceleration (60C5h)
-Torque slope (60B7h)[待確認：figure prints 60B7h; p148 table lists 6087h]
+Torque slope (60B7h)[手冊不一致：本處印 60B7h；p148 物件表為 6087h]
 Torque offset (60B2h)
 Target torque (6071h)
 +
@@ -4468,7 +4468,7 @@ Position actual value (6064h)
 | 60CCh | Torque limitation status (扭矩限制狀態) | Unsigned8(ro) | 限制功能狀態 | Bit 0: Torque demand = Ramp input<br>Bit 1: 高速限制啟動<br>Bit 2: 低速限制啟動<br>Bit 3: 加速度限制啟動<br>Bit 4: 減速度限制啟動 |
 | 60C5h | Max acceleration (最大加速度) | Unsigned32(rw) | 加速度上限 | 使用者定義加速度單位 |
 | 60C6h | Max deceleration (最大減速度) | Unsigned32(rw) | 減速度上限 | 使用者定義加速度單位 |
-| 6087h | Torque slope (扭矩斜率) | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
+| 6087h[手冊不一致：本處 Torque slope (6087h)；p143 圖標 Target slope (6087h)，p146 圖示 Torque slope (60B7h)] | Torque slope (扭矩斜率) | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
 
 Torque Limitation Option Code (60CAh) 詳細說明
 | 值 | 限制行為 |
@@ -4510,18 +4510,18 @@ Torque Limitation Option Code (60CAh) 詳細說明
     - SubIndex = 0x16 ( 22 )
     - 預設值 = 4
   - 參數設定完成後需要重新上電
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
 - 設定 Node ID
   - 參數 09-19: RS485/CAN ID
     - Index = 0x3009( 0x3000 + 09 )
     - SubIndex = 0x13 ( 19 )
     - 預設值 = 1
   - 參數設定完成後需要重新上電
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
 - TwinCAT3 開新專案
 - Scan
   - 找到裝置後設定 BaudRate = 1000K ( 1M )
@@ -4663,8 +4663,8 @@ TwinCAT
 <!-- fig doc_id=canopen-zh page=152 id=p152-f1 kind=other -->
 [圖] 17.11 TwinCAT3 使用 BeckHoff EK1100 + EL6751 與驅動器連線
 開啟舊檔
-EK1100_OMS1_Demo [待確認：faint text behind dialog]
-<Local> [待確認：faint text behind dialog]
+EK1100_OMS1_Demo [來源遮擋：背景標題被對話框遮住]
+<Local> [來源遮擋：背景工具列被對話框遮住]
 電腦
 本機磁碟 (D:)
 EtherCAT
@@ -4681,7 +4681,7 @@ EtherCAT
 電腦
 本機磁碟 (C:)
 本機磁碟 (D:)
-網路 [待確認：cut at pane edge]
+網路 [來源遮擋：視窗邊緣裁切]
 名稱
 修改日期
 類型
@@ -4690,7 +4690,7 @@ OMS1MD1_V0100_20251104_R10.eds 2025/11/4 下午 0... EDS 檔案
 CANopen EDS File (*.eds)
 開啟舊檔(O)
 取消
-EK1100_OMS1_Demo - TcXaeShell [待確認：faint text behind dialog]
+EK1100_OMS1_Demo - TcXaeShell [來源遮擋：背景視窗標題被對話框遮住]
 TcXaeShell
 Old PDOs will be deleted
 是(Y)
@@ -4724,7 +4724,7 @@ Hide MOTION Configuration
 Insert Motion Configuration
 Type:
 NC/PTP NCI Configuration
-Configuration [待確認：second Type entry, first word hidden by the red highlight box]
+Configuration [來源遮擋：前置名稱被紅框遮住]
 Ok
 Cancel
 Name:
@@ -4753,7 +4753,7 @@ ANALYTI
 I/O
 Devic
 De
-[待確認：row under the menu is not legible]
+[來源遮擋：選單遮住該列，無可辨識文字]
 Image-Info
 Add New Item... Ins
 Add Existing Item... Shift+Alt+A
@@ -4873,7 +4873,7 @@ Axis 1
 Enc
 Inputs
 In
-nData [待確認：names cut by the context menu; visible prefixes only]
+nData [來源遮擋：選單遮住名稱尾端]
 nData
 nState
 nState
@@ -4980,7 +4980,7 @@ nDataIn3
 nDataIn4
 nDataIn5
 nDataIn6
-nState5 [待確認：row cut at the figure edge, last digit uncertain]
+nState5[來源遮擋：部分遮擋，可辨識]
 Copy Ctrl+C
 Cut Ctrl+X
 Paste with Links
@@ -5058,7 +5058,7 @@ Inputs
 In
 Outputs
 Out
-nDat [待確認：names cut by the context menu; visible prefixes only]
+nDat [來源遮擋：選單遮住名稱尾端]
 nDat
 nCtrl
 nCtrl
@@ -5150,12 +5150,12 @@ nDataOut2
 nCtrl1
 nCtrl2
 …ataOu
-…NTA [待確認：last letter cut by the context menu]
+…NTA [來源遮擋：選單遮住末字母]
 …utputs
-) (0x [待確認：left character cut by the context menu]
+) (0x [來源遮擋：左側字元被選單遮住]
 …t: 50
 Full Name:
-TINC^N [待確認：cut at pane edge]
+TINCAN [來源遮擋：畫面邊緣裁切]
 Variable
 Flags
 Online…
@@ -5408,7 +5408,7 @@ Obj. idx Sub. idx Length Value (dec) Value (hex)
 <0x1402> 1 4 1025 0x401
 <0x1402> 2 1 254 0xFE
 <0x1403> 1 4 1281 0x501
-<0x1403> [待確認：row top covered by red highlight box] 2 1 254 0xFE
+<0x1403> [來源遮擋：部分遮擋，可辨識] 2 1 254 0xFE
 0x6060 0 1 8 0x8
 0x1600 0 1 0 0x0
 0x1600 2 4 8 0x8
@@ -5695,7 +5695,7 @@ Controller
 Feed Fw
 Feed Bw
 Set
-Controller Kv-Factor: [mm/s/mm] | [待確認：field shows cursor only, value not legible]
+Controller Kv-Factor: [mm/s/mm] | [來源遮擋：欄位值被游標遮住]
 Reference Velocity: [mm/s] | 25
 Target Position: [mm] | 0
 Target Velocity: [mm/s] | 0

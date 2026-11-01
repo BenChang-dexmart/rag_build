@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "66c9663306bd584554784a548b0a1a00d426a5e115b3c495476e7c914fe7f40f",
+ "markdown_sha256": "28bd3d8a2aae3338b59460f3b46ffa6c6808a240ba394f9b0f63eb98ce46ed43",
  "figures": [
   {
    "id": "p2-f1",
@@ -7,7 +7,7 @@
    "kind": "other",
    "lines": [
     69,
-    77
+    81
    ],
    "image": "figs/bvp-ss-zh/p2-f1.png"
   },
@@ -16,8 +16,8 @@
    "page": 3,
    "kind": "wiring",
    "lines": [
-    121,
-    124
+    125,
+    128
    ],
    "image": "figs/bvp-ss-zh/p3-f1.png"
   },
@@ -26,8 +26,8 @@
    "page": 3,
    "kind": "wiring",
    "lines": [
-    144,
-    147
+    148,
+    151
    ],
    "image": "figs/bvp-ss-zh/p3-f2.png"
   },
@@ -36,8 +36,8 @@
    "page": 3,
    "kind": "wiring",
    "lines": [
-    163,
-    166
+    167,
+    170
    ],
    "image": "figs/bvp-ss-zh/p3-f3.png"
   },
@@ -46,8 +46,8 @@
    "page": 3,
    "kind": "wiring",
    "lines": [
-    197,
-    200
+    201,
+    204
    ],
    "image": "figs/bvp-ss-zh/p3-f4.png"
   },
@@ -56,8 +56,8 @@
    "page": 4,
    "kind": "wiring",
    "lines": [
-    207,
-    276
+    211,
+    282
    ],
    "image": "figs/bvp-ss-zh/p4-f1.png"
   },
@@ -66,8 +66,8 @@
    "page": 5,
    "kind": "dimension",
    "lines": [
-    283,
-    299
+    289,
+    305
    ],
    "image": "figs/bvp-ss-zh/p5-f1.png"
   }

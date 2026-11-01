@@ -374,7 +374,7 @@ Register Hex ID 09-11 setting Field name Description Range
 | 0007h | 08 | 0 to 3 | Output power | The current output power of the drive. | 0 ~ 65535 W |
 | 0008h | 09 | 0 | Direct digital input status | Each digit as a digital input state.<br>Unit=X1, ten=X2, hundred=X3, thousand=X4, Ten thousand=X5 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 1 | Direct digital output status | Each digit as a digital output state.<br>Unit=Y1, ten=Y2, hundred=YH | 0 = OFF<br>1 = ON |
-| 0008h | 09 | 2 to 3 | Direct I/O status | A binary bit field that each bit as an I/O state.<br>bit0=X1, bit1=X2, bit2=X3, bit3=X4, bit4=X5, bi5~bit7=NA, bit8=Y1, bit9=Y2, bit9=YH, bit10~15=NA. | 0 = OFF<br>1 = ON |
+| 0008h | 09 | 2 to 3 | Direct I/O status | A binary bit field that each bit as an I/O state.<br>bit0=X1, bit1=X2, bit2=X3, bit3=X4, bit4=X5, bi5~bit7=NA, bit8=Y1, bit9=Y2, bit9=YH [手冊疑似錯誤：bit number repeated], bit10~15=NA. | 0 = OFF<br>1 = ON |
 | 0009h | 10 | 0/2 to 3 | DC BUS Voltage | The current DC bus voltage | 0 ~ 65535 (0.01VDC) |
 | 0009h | 10 | 1 | Acceleration time | The current acceleration time | 0 ~ 65535 (0.1sec) |
 | 000Ah | 11 | 0/2 | Reserved | - | - |
@@ -410,7 +410,7 @@ Register Hex ID 09-11 setting Field name Description Range
 | 5 | FAULT | When an alarm generates, the motor stops, and the state will be FAULT. There will be no output from the drive to the motor.<br>Priority lower than SERVO OFF | Releases when the FREE is ON otherwise it locks. |
 | 6 | WAIT/INHIBIT (SERVO OFF) | The drive output is disabled when one of the following conditions holds: SERVO-ON (input or command) is OFF when parameter 02-14 is 1 or 2 (Enable by SERVO ON mode).<br>Main power (B+) is under the under-voltage point. | Releases when parameter 02-14 is 2.<br>Releases when parameter 02-14 is 0 or 1 and the FREE is ON. |
 | 7 | MOVING(SERVO ON) | The motor is in position control mode when parameter 08-01 is set to 2 (position control mode).<br>This state is for encoder models only. | Release. |
-| 9 | SLIGHT-POS-KEEPING | The drive holds the motor position when it stops with a max of 50% rated torque when parameter 08-11 is set to 2 (slight-position-keeping). | Release. |
+| 9 [手冊疑似錯誤：motor state 9 conflicts with 8 in the monitor register] | SLIGHT-POS-KEEPING | The drive holds the motor position when it stops with a max of 50% rated torque when parameter 08-11 is set to 2 (slight-position-keeping). | Release. |
 
 ## 3.3.3 3.3.3 Monitor data
 Register for users to monitor the operation data through communication (RS232/RS485).
@@ -485,7 +485,7 @@ There are 8 data per operation data which can be selected by the operation data 
 
 | ID | Field name | EEP | RAM | Description | Range | Default | Effective |
 |---|---|---|---|---|---|---|---|
-| 03-09 to 09-16 | Speed No.0n to Speed No.7 | 0308h to 030Fh | 3F08h to 3F0Fh | Target speed for speed mode.<br>Terminal speed for position mode. | 60 ~ 10000 r/min | 3000 | A |
+| 03-09 to 09-16 | Speed No.0n [手冊疑似錯誤：unusual label] to Speed No.7 | 0308h to 030Fh | 3F08h to 3F0Fh | Target speed for speed mode.<br>Terminal speed for position mode. | 60 ~ 10000 r/min | 3000 | A |
 | 04-01 to 04-08 | ACC time No. 0 to ACC time No. 7 | 0400h to 0407h | 4000h to 4007h | Time to accelerate from 0 to 3000r/min<br>or<br>Time to accelerate from 0 to 100% duty. | 2 ~ 100 (1=0.1s) | 10 | A |
 | 04-09 to 04-16 | DEC time No. 0 to DEC time No. 7 | 0408h to 040Fh | 4009h to 400Fh | Time to decelerate from 3000 to 0r/min<br>or<br>Time to decelerate from 100% to % duty. | 2 ~ 100 (1=0.1s) | 10 | A |
 | 07-01 to 07-08 | Tq limit No.0 to Tq limit No.7 | 0700h to 0707h | 4300h to 4307h | Current limit value for torque limit function. | 0 ~ 2000 (1=0.1%) | 2000 | A |
@@ -557,7 +557,7 @@ Register (hex)
 | 08-02 | Speed gain P | 0801h | 4401h | Speed PID control P gain. 0 ~ 65535. | 10 | C | S |
 | 08-03 | Speed gain D | 0802h | 4402h | Speed PID control D gain. 0 ~ 65535. | 100 | C | S |
 | 08-07 | Direction mode | 0806h | 4406h | 0: Cannot change direction during operation (need a full stop before changing direction).<br>1: Can change direction during operation. | 1 | C | S/D |
-| 08-11 | Position keeping | 080Ah | 440Ah | Position keeping setting when stopped in speed/duty mode.<br>0: Free (position keeping disabled)<br>1: Servo-lock (encoder model)<br>1: short brake (hall model)<br>2: Slight-position-keeping (hall model) | 1 | C | S/D |
+| 08-11 | Position keeping | 080Ah | 440Ah | Position keeping setting when stopped in speed/duty mode.<br>0: Free (position keeping disabled)<br>1: Servo-lock (encoder model)<br>1: short brake (hall model) [手冊不一致：option number 1 is printed twice]<br>2: Slight-position-keeping (hall model) | 1 | C | S/D |
 | 08-15 | Position data type | 080Eh | 440Eh | Set the encoder position data type (in 16-bits):<br>Default: 10,000 steps per turn (0.036 deg)<br>0: Index(turns) + step<br>-32,768 ~ +32,767 index, 0 ~ 10,000 steps<br>1: step(upper) + step(lower)<br>-327,680,000 ~ +327,670,000 | 0 | C | S/D/P |
 
 Register (hex)
@@ -819,12 +819,12 @@ Master Query
 | Sub ID number | 02h | Number of slaves to query = 2 |
 | Sub ID 1 | 01h | Address of the first slave = 1 |
 | Command 1 | 00h | ISTOP command for the first slave. |
-| DATA1 upper | 00h<br>00h | Data is 0 for ISTP command. |
-| DATA1 lower | 00h<br>00h | Data is 0 for ISTP command. |
+| DATA1 upper | 00h<br>00h | Data is 0 for ISTP command. [手冊不一致：command name differs from ISTOP] |
+| DATA1 lower | 00h<br>00h | Data is 0 for ISTP command. [手冊不一致：command name differs from ISTOP] |
 | Sub ID 2 | 02h | Address of the second slave = 2 |
 | Command 2 | 00h | ISTOP command for the second slave. |
-| DATA2 upper | 00h<br>00h | Data is 0 for ISTP command. |
-| DATA2 lower | 00h<br>00h | Data is 0 for ISTP command. |
+| DATA2 upper | 00h<br>00h | Data is 0 for ISTP command. [手冊不一致：command name differs from ISTOP] |
+| DATA2 lower | 00h<br>00h | Data is 0 for ISTP command. [手冊不一致：command name differs from ISTOP] |
 | CRC (lower) | DEh | Calculated CRC-16. |
 | CRC (upper) | B9h | Calculated CRC-16. |
 
@@ -981,7 +981,7 @@ For example: set the echo bit field to 0064h to ask the slave to return speed, B
 | 1 | Motor position lower decimal | Hall : Hall Cnt lower decimal.<br>Encoder : Encoder Step or Encoder position lower decimal. |
 | 2 | Motor speed | The current speed of the motor. -32,767 to + 32,768 r/min. Positive as CW and negative as CCW. |
 | 3 | Alarm code | The present alarm codes. Refer to “A1 -Protect and alarm code”. |
-| 4 | Direct I/O status | A binary bit field that each bit as an I/O state.<br>bit0=X1, bit1=X2, bit2=X3, bit3=X4, bit4=X5, bi5~bit7=NA, bit8=Y1, bit9=Y2, bit9=YH, bit10~15=NA. |
+| 4 | Direct I/O status | A binary bit field that each bit as an I/O state.<br>bit0=X1, bit1=X2, bit2=X3, bit3=X4, bit4=X5, bi5~bit7=NA, bit8=Y1, bit9=Y2, bit9=YH [手冊疑似錯誤：bit number repeated], bit10~15=NA. |
 | 5 | BUS voltage | The current DC bus voltage. 0 ~ 65535 (1=0.01VDC). |
 | 6 | Output current | The output current of the drive. 0 ~ 65535 (0.01A) |
 

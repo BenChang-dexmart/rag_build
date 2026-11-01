@@ -31,7 +31,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 | Supported motor feedback | Motor: 12+ bit Magnetic Encoder<br>Reducer: 12+ bit Magnetic Encoder |
 | Supported motor type | BLDC / Servo |
 | Mode of operation | Duty, Speed, Position, Torque limit |
-| Digital input | 2 pts: STO1、STO2 (5~30VDC)<br>1 pt: MOTOR-OT (NTC: R25=10K, R25/100~=4000) |
+| Digital input | 2 pts: STO1、STO2 (5~30VDC)<br>1 pt: MOTOR-OT (NTC: R25=10K, R25/100~=4000)[手冊疑似錯誤：NTC B-value notation is usually written as B25/100; retained as printed] |
 | Digital output | 5 pts: ENC1-A、ENC1-B、ENC2-A、ENC2-B、STO-OUT<br>5V-single-ended |
 | Protect functions | Over-current, overload, overvoltage, undervoltage, overheat, motor-feedback error, init-inhibit, motor stall, external-error, communication-error, parameter-error |
 | Operation data | Speed (1 to 6,000 RPM, limited by encoder and motor speed)<br>ACC/DEC time (0.10 sec to 10.00 sec for 3kRPM)<br>Position (signed 32 bits max)<br>Torque limit (20.0% ~ 200.0%)<br>1kHz (internal control loop) |
@@ -40,7 +40,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 
 | Item | Specifications |
 |---|---|
-| CANBUS | CANOpen, 1Mps<br>CiA301 (Dexmart Multi-drive supported) / CiA402 device profile<br>ID set by parameter |
+| CANBUS | CANOpen, 1Mps[手冊疑似錯誤：unit may be Mbps; retained as printed]<br>CiA301 (Dexmart Multi-drive supported) / CiA402 device profile<br>ID set by parameter |
 | UART | Modbus RTU、115200bps (for parameter setting)<br>ID set by parameter |
 
 <!-- page 3 -->
@@ -54,7 +54,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 | Storage Environment | Ambient temperature | -25 to 70 degC |
 | Storage Environment | Ambient humidity | < 85% RH (non-condensing) |
 | Storage Environment | Altitude | < 3000 m |
-| Dimension | Dimension | < (50) * (56) * (15) |
+| Dimension | Dimension | < (50) * (56) * (15)[手冊疑似錯誤：leading < and parentheses look anomalous; retained as printed] |
 | Power connectors | Power connectors | XT30 |
 | Motor Power connectors | Motor Power connectors | Wire solder through holes |
 | MOTOR-OT connectors | MOTOR-OT connectors | Wire solder pad |

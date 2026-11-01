@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "60ae63ef386611fe37f35e804a7a22d9fd774e661a2065315d5f883a0b8d5ba3",
+ "markdown_sha256": "ed0c71bb1e4c1e855ed7222cacb628020177c7b1b3d403979e8bb346e66ae14a",
  "figures": [
   {
    "id": "p5-f1",
@@ -196,8 +196,8 @@
    "page": 54,
    "kind": "other",
    "lines": [
-    1313,
-    1332
+    1314,
+    1333
    ],
    "image": "figs/cia402/p54-f1.png"
   }

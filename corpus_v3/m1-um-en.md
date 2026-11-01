@@ -153,8 +153,8 @@ constant: 2
 | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
 |---|---|---|---|---|---|---|---|
 | 02-18 | Rated output % | 0211h | 3E11h | 500 ~ 1000 (unit: 0.1%)<br>For example: when using a 24 V 10 0W motor, please set this value to 500. | 1000 | D | S/D/P |
-| 05-10 | Overvoltage protection points | 0509h | 4109h | O VP alarm trigger voltage (should be set higher than overvoltage recovery).<br>1,500–63,000 ( 0.01V ) | 63 00 | C | S/D/P |
-| 05-11 | Overvoltage recovery point (RGN voltage) | 050Ah | 410Ah | It can reset the voltage of the OVP alarm.<br>(It should be set below the overvoltage protection point).<br>1,500–60,000 ( 0.01V )<br>The RGN output is active when the total voltage reaches this setting. | 60 00 | C | S/D/P |
+| 05-10 | Overvoltage protection points | 0509h | 4109h | O VP alarm trigger voltage (should be set higher than overvoltage recovery).<br>1,500–63,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default "63 00" (= 6300)] | 63 00 | C | S/D/P |
+| 05-11 | Overvoltage recovery point (RGN voltage) | 050Ah | 410Ah | It can reset the voltage of the OVP alarm.<br>(It should be set below the overvoltage protection point).<br>1,500–60,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6000 (0.01V); default 6000；en p4 = 1,500–60,000 (0.01V); default "60 00" (= 6000)]<br>The RGN output is active when the total voltage reaches this setting. | 60 00 | C | S/D/P |
 | 07-02 | PID parameters ] M1 Control constant Kp | 0701h | 4301h | Value: 1~ 65535 | 16 | C | S/D/P |
 | 07-03 | PID parameters ] M1 Speed control, constant: 1 | 0702h | 4302h | Value: 1~ 65535 | 1 024 | C | S/D/P |
 | 07-04 | PID parameters ] M1 speed control, constant: 2 | 0703h | 4303h | Value: 1~ 65535 | 0 | C | S/D/P |
@@ -760,7 +760,7 @@ EEP          RAM
 | 5 | FAULT | An alarm is triggered, the motor stops, and it is not energized.<br>It has lower priority than SERVO-OFF. | Released ( energized ) when FREE is ON.<br>FREE is OFF, it is locked ( no power ). |
 | 6 | WAIT/INHIBIT (SERVO OFF) | The motor will not be energized and the driver will not output anything if any of the following conditions occur:<br>SERVO-ON is OFF and 01-10/01-26 is 1 or 2 (SERVO-ON command is required to enable).<br>(B+) is lower than the undervoltage protection voltage during power-on (this situation will occur during power-on).<br>CTRL+ provides power, but B+ does not. | Released at time 2 on 01-10/01-26 (through electricity).<br>01-10/01-26 is 0 or 1 and FREE When ON, it is released (energized). |
 | 7 | MOVING (SERVO ON) | Position mode (01-11/01-27 is 2), and driver enabled (SERVO-ON is ON). | Release ( energize ) |
-| 8 | SLIGHT-<br>POSKEEPING [待確認：image shows SLIGHT-POKESKEEPING] | maintains the position at up to 50% of its rated output.<br>( When 01-15/01-31 is set to 2 ) | Release ( energize ) |
+| 8 | SLIGHT-<br>POSKEEPING | maintains the position at up to 50% of its rated output.<br>( When 01-15/01-31 is set to 2 ) | Release ( energize ) |
 | 9 | STO | If either STO1 or STO2 is not satisfied, the motor will not be energized, and the driver will not output: | Release ( energize ) |
 | * 1. Electromagnetic brake output: Release = Closed circuit, Lock = Open circuit. |  |  |  |
 

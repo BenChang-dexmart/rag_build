@@ -29,7 +29,7 @@ Release Date: 17 July 2025
 | 型號 | BVPC-F190CE |
 |---|---|
 | 動力電源 | 12VDC ~ 70VDC |
-| 過壓放電 | 73VDC (可調整)，2Amax，外接回生電阻依系統電源與慣量而定。 |
+| 過壓放電 | 73VDC (可調整)，2Amax[手冊不一致：同類電流值表述不一致]，外接回生電阻依系統電源與慣量而定。 |
 | 過壓報警電壓 | 80 VDC |
 | 低壓報警電壓 | 8 VDC |
 | 最大連續輸出電流 | 95 Arms |
@@ -44,7 +44,7 @@ Release Date: 17 July 2025
 | 型號 | BVPC-F190CE |
 |---|---|
 | 數位輸入規格 | 4 組電晶體輸入(X1 ~ X4)，SOURCE/SINK 邏輯(內部 pull-up 5V)可設定。<br>1 組電晶體輸入/輸出(DIO1)， SOURCE/SINK 邏輯(輸入輸出擇一使用，內部 pull-up 5V 設定與 X1~X4 共用)。<br>1 組電晶體輸入 SINK 邏輯。<br>內部電源動作: 5VDC \|外部電源 15 ~ 60VDC<br>低電平/高電平有效可設定(低電平電壓 0.5 VDC 以下) |
-| 數位輸入規格 | 2 組差動數位輸入 (XH1+/-, XH2+/-)，XH2 與 Y3 擇一使用<br>5V 差動信號 / 5V SINK 邏輯 / 外部 15 ~ 30VDC 25mA (需外接電阻 2.4K)<br>低電平/高電平有效可設定 |
+| 數位輸入規格 | 2 組差動數位輸入 (XH1+/-, XH2+/-)，XH2 與 Y3 擇一使用<br>5V 差動信號 / 5V SINK 邏輯 / 外部 15 ~ 30VDC 25mA (需外接電阻 2.4K)[中英版不一致：zh p1 = 外部 15 ~ 30VDC 25mA (需外接電阻 2.4K)；en p1 = External 24VDC (external resistor 2.4K required); no voltage range or 25mA]<br>低電平/高電平有效可設定 |
 | 輸入功能 | 可依需要定義功能如下: S/S(FWD)、DIR(REV)、FREE、STOP-MODE、EBRAKE/ALM-RST、ALM-RST、D0、D1、EBRAKE/RUN、SERVO-ON、E-FWD、E-REV、STOP、EXT-ERROR、CW-LIMIT、CCW-LIMIT |
 | STO | STO1, STO2, 5 ~ 30VDC PNP 輸入<br>(STO 皆需給電才能運轉馬達)。 |
 | 輸出規格 | 3 組數位輸出 SINK 邏輯 (Y1, Y2, Y3)，XH2 與 Y3 擇一使用<br>內部電源 5VDC 3mA \| 外部電源: 5 ~ 60VDC 25mA (導通電壓 < 0.5 VDC) |
@@ -59,7 +59,7 @@ Release Date: 17 July 2025
 | CAN BUS | CAN BUS: 1Mps, CANopen, 可做位置控制 |
 | 脈波差動輸入 | 功能保留 |
 | 保護功能 | 過電流保護、過負載保護、過電壓保護、低電壓保護、驅動器過溫保護、<br>馬達信號錯誤保護、馬達過速度保護、EEP 資料錯誤保護、通訊錯誤保護 |
-| 運轉功能 | 開環控制、轉速控制、位置控制、轉矩限制、簡易位置保持(霍爾機種)<br>過壓放電功能(電阻外接於 POUT2，3Amax) |
+| 運轉功能 | 開環控制、轉速控制、位置控制、轉矩限制、簡易位置保持(霍爾機種)<br>過壓放電功能(電阻外接於 POUT2，3Amax)[手冊不一致：同類電流值表述不一致] |
 | 馬達反饋信號 | 多線/簡線式增量差分編碼器(解析度可設定)、霍爾信號 |
 
 ## 介面
@@ -74,7 +74,11 @@ CN1 [ 馬達回授訊號 ]
 CN2 [通訊連接器]
 CN4 [ IO與控制電源連接器 ]
 CN3 [外部類比輸入連接器]
-[待確認：outlined labels B-, B+, U, V, W have no text layer]
+B-
+B+
+U
+V
+W
 
 LED
 
@@ -178,7 +182,7 @@ CN4 IO 與控制電源連接器
 | 1 | X1 | 數位輸入 X1 | START/STOP(FWD) |
 | 2 | X3 | 數位輸入 X3 | FREE |
 | 3 | X2 | 數位輸入 X2 | CCW/CW(REV) |
-| 4 | X4 | 數位輸入 X4 | ALM-RST |
+| 4 | X4 | 數位輸入 X4 | ALM-RST[手冊不一致：同一名稱兩種寫法] |
 | 5 | XH1- | 差動輸入 XH1- | 保留 |
 | 6 | DIO1 | 數位輸入/出 DIO1 (輸入或輸出擇一使用) | D0 (輸入) |
 | 7 | XH1+ | 差動輸入 XH1+ | 保留 |
@@ -244,10 +248,10 @@ CN4 IO 與控制電源連接器
 | CN3 | 2 | A2X | 5K or 20K ohm |
 | CN3 | 4 | GND |  |
 | CN3 | 6 |  | +5VDC |
-| CN3 | 5 | A1X | 0-5V or 0-10V |
+| CN3 | 5 | A1X | 0-5V or 0-10V[中英版不一致：zh p4 = 0-5V and 0 - 10 V (A1X, A2X)；en p4 = 0-5V only (A1X, A2X); no 0-10 V] |
 | CN3 | 4 | GND | 0V |
 | CN3 | 6 |  | +5VDC |
-| CN3 | 2 | A2X | 0-5V or 0-10V |
+| CN3 | 2 | A2X | 0-5V or 0-10V[中英版不一致：zh p4 = 0-5V and 0 - 10 V (A1X, A2X)；en p4 = 0-5V only (A1X, A2X); no 0-10 V] |
 | CN3 | 4 | GND | 0V |
 | X1~X4, X6, DIO1 |  | SINK/內部電源 |  |
 | CN4 | 1 | X1 | +5VDC; 可設定開/關; 0V |
@@ -273,7 +277,9 @@ CN4 IO 與控制電源連接器
 | CN3 | 1 | STO1 |  |
 | CN3 | 3 | STO2 |  |
 | CN3 | 6 |  | +5VDC |
-[待確認：outlined labels 驅動器, EM Brake, Motor1 have no text layer]
+驅動器
+EM Brake
+Motor1
 
 0V
 NOTE STO 須給電，否則會秀 STO Alarm
@@ -302,7 +308,7 @@ W
 
 當有異常發生，本驅動器將啟動異常保護功能(報警)。
 對應軸報警時，該軸馬達自然停止。對應的 ALM-OUT 輸出作動。驅動器面板上對應軸的 ALM LED 開始慢速閃爍。
-要解除報警，可在異常問題排除，確保安全後，以 ALM-RESET 輸入或是重新開啟電源解除。
+要解除報警，可在異常問題排除，確保安全後，以 ALM-RESET[手冊不一致：同一名稱兩種寫法] 輸入或是重新開啟電源解除。
 重新開啟電源，請切斷驅動器主電源，等待足夠的時間 (至少 30 秒或待 PWR LED 指示燈熄滅)，再重新給予電源。
 NOTE 若驅動器處在可運轉之狀態(例如 START/STOP 為 ON)，無法解除保護功能。請務必讓馬達停止後，再解除。
 NOTE 當 PWR-LED 出現急速閃爍的狀況，應注意 CN3 訊號線是否接上，STO 是否給電
@@ -326,10 +332,10 @@ NOTE 當 PWR-LED 出現急速閃爍的狀況，應注意 CN3 訊號線是否接�
 | 閃爍 5 次 | 5 | 低電壓 | 電源輸入電壓低於驅動器可接受的下限。 |
 | 閃爍 6 次 | 6 | 驅動器過溫 | 驅動器的溫度高於可承受的上限。 |
 | 閃爍 7 次 | 7 | 起動失敗 | 馬達無法起動。馬達動力 UVW 連接不良。 |
-| 閃爍 8 次 | 8 | EEP 資料錯誤 | EEP 內部資料錯誤(無法使用 ALM-RST 解除)。 |
+| 閃爍 8 次 | 8 | EEP 資料錯誤 | EEP 內部資料錯誤(無法使用 ALM-RST[手冊不一致：同一名稱兩種寫法] 解除)。 |
 | 閃爍 10 次 | 10 | 馬達過溫 | 馬達溫度過高(馬達過溫輸入端子為作動狀態)。 |
 | 閃爍 12 次 | 12 | 過速度 | 馬達轉速超過所設定的上限。 |
-| 閃爍 13 次 | 13 | Encoder 錯誤 | (1) Encoder 未連接，無法使用 ALM-RST 解除。<br>(2) Encoder 位置超過範圍(Overflow)。使用 ALM-RST 解除前須先下 CS 指令重置當前的位置。 |
+| 閃爍 13 次 | 13 | Encoder 錯誤 | (1) Encoder 未連接，無法使用 ALM-RST 解除。<br>(2) Encoder 位置超過範圍(Overflow)。使用 ALM-RST 解除前須先下 CS 指令重置當前的位置。[中英版不一致：zh p6 = 7 起動失敗: UVW 連接不良; 8 EEP 資料錯誤: EEP 內部資料錯誤; 10 馬達過溫: 馬達溫度過高; 12 過速度: 轉速超過設定上限; 13 Encoder 錯誤: Encoder 未連接 / 位置 Overflow；en p6 = 7 startup failed: "Error in EEPROM data"; 8 EEP data error: "motor temperature too high, or parameter 01-06 incorrect"; 10 Motor overheat: "speed over parameter 05-03"; 12 Over-speed: "Encoder not connected / overflow"; 13 Encoder error: "Error in EEPROM data"] |
 | 閃爍 14 次 | 14 | 初期運轉禁止 | FWD 輸入或 REV 輸入為作動時，重新接入主電源。 |
 | 閃爍 15 次 | 15 | 外部停止 | EXT-ERROR 輸入信號為作動狀態。 |
 | 閃爍 20 次 | 20 | 霍爾序列錯誤 | 霍爾序列參數設定錯誤。 |

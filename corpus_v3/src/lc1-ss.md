@@ -32,9 +32,9 @@ LC1 R - L 025 R
 | 峰值電流 | 50 A |
 | 反饋信號 | 霍爾信號 |
 | 冷卻方式 | 自然冷卻 |
-| 工作溫度 | -20 ~ 40 ℃[待確認：與 p5 3.1 工作環境溫度 0℃ ~ 40℃ 下限不同] |
+| 工作溫度 | -20 ~ 40 ℃[手冊不一致：下限不同（-20 vs 0）；各處照原文保留][待確認：與 p5 3.1 工作環境溫度 0℃ ~ 40℃ 下限不同] |
 | 保存溫度 | -20 ~ 70 ℃ |
-| 尺寸 | (80) * (55) * (26) mm[待確認：p5 3.2 圖中標註 25.36 mm] |
+| 尺寸 | (80) * (55) * (26) mm[手冊不一致：尺寸不一致；各處照原文保留] |
 
 ### 1.3. 基本規格
 
@@ -42,7 +42,7 @@ LC1 R - L 025 R
 |---|---|
 | 輸入規格 | 5 組數位輸入 SINK 邏輯 (X0, X1, X2, X3, X4)<br>內部電源動作: 5VDC (導通電壓 0.5 VDC 以下)<br>低電平/高電平有效可設定 |
 | 輸入功能 | 可依需要定義功能如下: START/STOP (FWD)、CCW/CW(REV)、FREE、STOP-MODE、EBRAKE/ALM-RST、ALM-RST、D0、D1、EBRAKE、SERVO-ON、STOP、EXT-ERROR、CW-LIMIT、CCW-LIMIT |
-| 輸出規格 | 2 組數位輸出 SINK 邏輯 (Y0, Y1) \| 內部電源 5VDC 3mA \| 外部電源: 5 ~ 40VDC 25mA max (導通電壓 < 0.5 VDC) |
+| 輸出規格 | 2 組數位輸出 SINK 邏輯 (Y0, Y1) \| 內部電源 5VDC 3mA \| 外部電源: 5 ~ 40VDC 25mA max[手冊疑似錯誤：Y0/Y1 外部供電電流 p1 為 25 mA max，p4 為 15 mA] (導通電壓 < 0.5 VDC) |
 | 輸出功能 | 可依需要定義功能如下: SPD-OUT、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT、VA-OUT2、VA-EN-OUT |
 | 類比輸入 | 1 組 0~5 VDC (轉速控制) |
 | 通訊功能 | UART: 115200 bps, Modbus ASCII, 可連接 PC 調試軟件或控制<br>RS485: 115200 bps, Modbus RTU/ASCII, (Multi-drive Lite/ Multi-drive 2.0) |
@@ -109,7 +109,7 @@ PIN1
 | 1 | GND | 信號電源 GND | |
 | 2 | A1X | 保留 | |
 | 3 | Y1_OUT[待確認：p4 2. 接線圖 pin 3 標示為 Y0] | 數位輸出 Y1 [ALM-OUT] | |
-| 4 | Y0_OUT[待確認：p4 2. 接線圖 pin 4 標示為 Y1] | 數位輸出 Y0 [SPD-OUT] | |
+| 4 | Y0_OUT[手冊不一致：pin 3/4 與 p4 接線圖相反；各處照原文保留][待確認：p4 2. 接線圖 pin 4 標示為 Y1] | 數位輸出 Y0 [SPD-OUT] | |
 | 5 | X4 | 數位輸入 X4 [D0] | |
 | 6 | 保留 | 保留(請勿使用) | |
 
@@ -119,7 +119,7 @@ PIN1
 | Pin | 名稱 | 說明 [預設功能] | 備註 |
 |---|---|---|---|
 | 1 | +5V | 信號電源 5V | |
-| 2 | A0X | 類比訊號 0 [SPD-IN][待確認：06-06 X5(A0X) 初始值 0 對應 A-IN (A0X)] | |
+| 2 | A0X | 類比訊號 0 [SPD-IN][手冊疑似錯誤：名稱不同；原文照印，未自行校正] | |
 | 3 | X0 | 數位輸入X0 [START/STOP(FWD) ] | |
 | 4 | X1 | 數位輸入X1 [CCW/CW(REV) ] | |
 | 5 | X2 | 數位輸入X2 [FREE ] | |
@@ -152,7 +152,7 @@ PIN1
 | Pin | 名稱 | 說明 [預設功能] | 備註 |
 |---|---|---|---|
 | 1 | RS485_B | RS485 B | |
-| 2 | RS485_A | RS485 A | |
+| 2 | RS485_A[手冊不一致：RS485 訊號名底線不一致；各處照原文保留] | RS485 A | |
 | 3 | GND | 信號電源 GND | |
 
 <!-- page 4 -->
@@ -191,8 +191,8 @@ J6 I/O
 |---|---|---|---|
 | 1 | GND | | |
 | 2 | A1X (Reserved) | | |
-| 3 | Y0[待確認：表 1.4.5 pin 3 為 Y1_OUT] | R2 | +5VDC<br>5 ~ 40VDC 15mA |
-| 4 | Y1[待確認：表 1.4.5 pin 4 為 Y0_OUT] | R2 | |
+| 3 | Y0[待確認：表 1.4.5 pin 3 為 Y1_OUT] | R2 | +5VDC<br>5 ~ 40VDC 15mA[手冊疑似錯誤：Y0/Y1 外部供電電流 p4 為 15 mA，p1 為 25 mA max] |
+| 4 | Y1[手冊不一致：pin 3/4 與 p2 表格相反；各處照原文保留][待確認：表 1.4.5 pin 4 為 Y0_OUT] | R2 | |
 | 5 | X4 | | |
 | 6 | (Reserved) | | |
 
@@ -213,7 +213,7 @@ J17
 | 端子 | 標示 | 線上零件與額定 | 另一端標示 |
 |---|---|---|---|
 | 1 | RS485B | | |
-| 2 | RS485A | | |
+| 2 | RS485A[手冊不一致：RS485 訊號名底線不一致；各處照原文保留] | | |
 | 3 | GND | | |
 
 RS485 HOST BUS
@@ -243,13 +243,13 @@ UART (3.3V/5V)
 
 | | |
 |---|---|
-| 工作環境溫度 | 0℃ ~ 40℃[待確認：p1 1.2 工作溫度 -20 ~ 40 ℃] |
+| 工作環境溫度 | 0℃ ~ 40℃[手冊不一致：下限不同（-20 vs 0）；各處照原文保留][待確認：p1 1.2 工作溫度 -20 ~ 40 ℃] |
 | 工作環境濕度 | < 85 % RH (不結霜) |
 
 安裝驅動器時，請確保所有的端子有穩固連接。金屬端子需加上絕緣保護套以避免短路。
 散熱面(Heat Sink Surface)請與其他機器或牆面距離 10 cm 以上，或緊貼外加散熱鋁片。
 NOTE 當工作環境溫度高於 40℃時，請加風扇強制通風散熱。
-NOTE 當工作效率達到 60%以上，請務必安裝至一定面積厚度(100*100*2mm)的鋁片上幫助散熱。
+NOTE 當工作效率達到 60%以上[手冊疑似錯誤：工作效率語意待確認；原文照印]，請務必安裝至一定面積厚度(100*100*2mm)的鋁片上幫助散熱。
 
 ### 3.2. 安裝尺寸圖(Unit: mm)
 
@@ -277,7 +277,7 @@ NOTE 當工作效率達到 60%以上，請務必安裝至一定面積厚度(100*
 [圖] 無外殼版本
 | 尺寸 | 值 |
 |---|---|
-| | 25.36 |
+| | 25.36[手冊不一致：尺寸不一致；各處照原文保留] |
 | | 55.0 |
 <!-- /fig -->
 
@@ -308,7 +308,7 @@ NOTE 當工作效率達到 60%以上，請務必安裝至一定面積厚度(100*
 | 06-03 | X2 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 5 |
 | 06-04 | X3 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 8 |
 | 06-05 | X4 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 10 |
-| 06-06 | X5(A0X) 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 |
+| 06-06 | X5(A0X) 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)[手冊疑似錯誤：名稱不同；原文照印，未自行校正]<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 |
 
 \* 可由「SC/CC 模式」參數(02-01) 選擇使用 FWD, REV 或 START/STOP, CCW/CW。
 
@@ -338,7 +338,7 @@ NOTE若驅動器處在可運轉之狀態(例如 START/STOP 為 ON)，無法解�
 | LED 狀態 | 錯誤碼 | 保護功能 | 說明 |
 |---|---|---|---|
 | 閃爍 1 次 | 1 | 過電流 | 驅動器輸出電流過大(硬體保護)。過載堵轉。 |
-| 閃爍 2 次 | 2 | 過負載 | 施加負載超過額定負載 5 秒以上。<br>施加附載超過轉矩限制 X 秒以上。(X 因參數設定而不同)。 |
+| 閃爍 2 次 | 2 | 過負載 | 施加負載超過額定負載 5 秒以上。<br>施加附載超過轉矩限制 X 秒以上[手冊不一致：「附載」與同列「施加負載」用字不同]。(X 因參數設定而不同)。 |
 | 閃爍 3 次 | 3 | 馬達回授訊號錯誤 | 霍爾或 Encoder 訊號異常或未連接。 |
 | 閃爍 4 次 | 4 | 過電壓 | 電源輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
 | 閃爍 5 次 | 5 | 低電壓 | 電源輸入電壓低於驅動器可接受的下限。 |

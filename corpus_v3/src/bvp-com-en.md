@@ -45,8 +45,8 @@ Response
 | Character | Name | Description |
 |---|---|---|
 | Tb1 | Timeout duration | If the slave does not receive any query over the interval set by the parameter 05-17, a timeout error is generated (default = no timeout monitor). |
-| Tb2 | Transmission waiting time | The time after the slave switches its communication line to the transmission mode upon receiving a query from the master. It is about 3 ~ 3ms.<br>In Modbus RTU, the actual transmission waiting time is the C3.5 + processing time + Tb2. |
-| Tb3 | Broadcasting interval | The minimum interval between the broadcasting query and the next query. A time equal to or longer than the silent interval (C3.5) plus 5ms is required. |
+| Tb2 | Transmission waiting time | The time after the slave switches its communication line to the transmission mode upon receiving a query from the master. It is about 3 ~ 3ms.[手冊疑似錯誤：stated range repeats 3][中英版不一致：zh p4 = about 3 ~ 5 ms；en p3 = "about 3 ~ 3ms"]<br>In Modbus RTU, the actual transmission waiting time is the C3.5 + processing time + Tb2. |
+| Tb3 | Broadcasting interval | The minimum interval between the broadcasting query and the next query. A time equal to or longer than the silent interval (C3.5) plus 5ms is required.[中英版不一致：zh p4 = C3.5 + 10 ms or more；en p3 = C3.5 plus 5ms] |
 | C3.5 | Silent interval | The interval between queries. If this time is less than 3.5 characters long, the drive may not respond.<br>The silent interval should be 1.75ms when the baud rate is over 19200 bps.<br>NOTE Silent interval can be set by parameter 09-21 to make it shorter than the standard Modbus protocol to a minimum of 0.5ms. |
 
 <!-- page 4 -->
@@ -67,9 +67,9 @@ The drive supports following Modbus function code:
 
 | FC (Function Code) | Description | Broadcast |
 |---|---|---|
-| 03h | Read from holding registers (1 to 16). | No |
+| 03h | Read from holding registers (1 to 16).[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16] | No |
 | 06h | Write to a holding register. | Yes |
-| 10h (16) | Write to multiple holding registers (1 to 16). | Yes |
+| 10h (16) | Write to multiple holding registers (1 to 16).[中英版不一致：zh p5, 10 = up to 32；en p4, 9 = up to 16] | Yes |
 
 Data
 Set data associated with the function code. The data length varies depending on the function code.
@@ -168,7 +168,7 @@ Slave
 ### 2.3 Modbus function code
 #### 2.3.1 Read holding register (03h)
 
-The function code to read holding registers. Up to 16 successive registers (16x16bits) can be read in one query.
+The function code to read holding registers. Up to 16 successive registers (16x16bits) can be read in one query.[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16]
 
 Example
 Read motor operation data for speed of No.0 and No.1 in the EEP.
@@ -191,7 +191,7 @@ Query
 | Data Data value (upper) | 00h | The number of holding registers to read. (2 = 0002h) |
 | Data Data value (lower) | 02h | The number of holding registers to read. (2 = 0002h) |
 | CRC (lower) | 45h | Calculated CRC-16. |
-| CRC (upper) | 8Dh | Calculated CRC-16. |
+| CRC (upper) | 8Dh[中英版不一致：zh p8 = 0300h / 0301h; CRC C4h 4Fh；en p7 = 0308h / 0309h; CRC 45h 8Dh] | Calculated CRC-16. |
 
 Response
 
@@ -231,7 +231,7 @@ Query
 | Data Written data value (upper) | 01h | Written value for the holding register. |
 | Data Written data value (lower) | 2Ch | Written value for the holding register. |
 | CRC (lower) | 04h | Calculated CRC-16. |
-| CRC (upper) | 51h | Calculated CRC-16. |
+| CRC (upper) | 51h[中英版不一致：zh p9 = 3F00h; CRC 85h 93h (query and response)；en p8 = 3F08h; CRC 04h 51h] | Calculated CRC-16. |
 
 Response
 
@@ -249,7 +249,7 @@ Response
 <!-- page 9 -->
 #### 2.3.3 Writing to multiple holding registers (10h)
 
-The function code to write data to up to 16 successive holding registers.
+The function code to write data to up to 16 successive holding registers.[中英版不一致：zh p5, 10 = up to 32；en p4, 9 = up to 16]
 
 Example
 Write to the RAM of operation dara for speed No.0 to No.3 to the slave with ID set to 2.
@@ -285,7 +285,7 @@ Query
 | Data Written value for holding register address+3 (upper) | 02h | Written value for holding register address 3F0Bh |
 | Data Written value for holding register address+3 (lower) | 58h | Written value for holding register address 3F0Bh |
 | CRC (lower) | 8Dh | Calculated CRC-16. |
-| CRC (upper) | D5h | Calculated CRC-16. |
+| CRC (upper) | D5h[中英版不一致：zh p10, 11 = 3F00h..3F03h (low bytes 00h..03h); query CRC 6Ch 0Ah; response CRC CDh EDh；en p9, 10 = 3F08h..3F0Bh (low bytes 08h..0Bh); query CRC 8Dh D5h; response CRC 4Ch 2Fh] | Calculated CRC-16. |
 
 <!-- page 10 -->
 Response
@@ -299,7 +299,7 @@ Response
 | Data Number of registers (upper) | 00h | Same as query |
 | Data Number of registers (lower) | 04h | Same as query |
 | CRC (lower) | 4Ch | Calculated CRC-16. |
-| CRC (upper) | 2Fh | Calculated CRC-16. |
+| CRC (upper) | 2Fh[中英版不一致：zh p10, 11 = 3F00h..3F03h (low bytes 00h..03h); query CRC 6Ch 0Ah; response CRC CDh EDh；en p9, 10 = 3F08h..3F0Bh (low bytes 08h..0Bh); query CRC 8Dh D5h; response CRC 4Ch 2Fh] | Calculated CRC-16. |
 
 <!-- page 11 -->
 ## 3. Registers, operation data, and parameters
@@ -315,7 +315,7 @@ Registers for standard Modbus to control the motor. These registers are RAM only
 | Register (hex) | | Bit 15 | Bit 14 | Bit 13 | Bit 12 | Bit 11 | Bit 10 | Bit 9 | Bit 8 |
 |---|---|---|---|---|---|---|---|---|---|
 | 1400h | Upper | Bit 15 | Bit 14 | Bit 13 | Bit 12 | Bit 11 | Bit 10 | Bit 9 | Bit 8 |
-| 1400h | Upper | NET-X15 | NET-X14 | NET-X13 | NET-X12 | NET-X11 | NET-X10 | NET-X9 | NET-X8 |
+| 1400h | Upper | NET-X15[中英版不一致：zh p12 = NA；en p11 = NET-X15] | NET-X14 | NET-X13 | NET-X12 | NET-X11 | NET-X10 | NET-X9 | NET-X8 |
 | 1400h | Lower | Bit 7 | Bit 6 | Bit 5 | Bit 4 | Bit 3 | Bit 2 | Bit 1 | Bit 0 |
 | 1400h | Lower | NET-X7 | NET-X6 | NET-X5 | NET-X4 | NET-X3 | NET-X2 | NET-X1 | NET-X0 |
 
@@ -361,7 +361,7 @@ It is suggested to use monitor data instead for the communication control.
 | 0008h | 09 | 0 | Direct digital input status (Xn) low byte | Each digit as a digital input state (lower).<br>Unit=X1, ten=X2, hundred=X3, thousand=X4, Ten thousand=X5 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 1 | Direct digital output status (Yn) low byte | Each digit as a digital output state (lower).<br>Unit=Y1, ten=Y2, hundred=Y3, thousand=Y4, Ten thousand=Y5 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 2 | Reserved | - | - |
-| 0008h | 09 | 3 | Direct IO input status Bit | A binary bit field that each bit as an I/O state.Bit0=X1, Bit1=X2, Bit2=A0X, Bit3=A1X, Bit4=XH0, Bit5=XH1, Bit6=XH2, Bit7=XH3, Bit8=STO1, Bit9=STO2, Bit10~Bit15=Reserved. | 0 = OFF<br>1 = ON |
+| 0008h | 09 | 3 | Direct IO input status Bit | A binary bit field that each bit as an I/O state.Bit0=X1, Bit1=X2, Bit2=A0X, Bit3=A1X, Bit4=XH0, Bit5=XH1, Bit6=XH2, Bit7=XH3, Bit8=STO1, Bit9=STO2, Bit10~Bit15=Reserved.[中英版不一致：zh p13 = Bit0=X1 ... Bit3=X4, Bit4=X5(DIO1), Bit5=X6(KEY-IN), Bit6=X7(A1X), Bit7=X8(A2X), Bit8=X9(XH1), Bit9=X10(XH2), Bit10=X11(STO1), Bit11=X12(STO2), Bit13~15 reserved；en p12 = Bit0=X1, Bit1=X2, Bit2=A0X, Bit3=A1X, Bit4=XH0, Bit5=XH1, Bit6=XH2, Bit7=XH3, Bit8=STO1, Bit9=STO2, Bit10~15 reserved] | 0 = OFF<br>1 = ON |
 | 0009h | 10 | 0/3 | DC BUS Voltage | The current main power DC bus voltage. | 0 ~ 65535 (0.01VDC) |
 | 0009h | 10 | 1 | ACC Time | Acceleration time (from 0 to 3000RPM). | 0 ~ 65535 (0.1sec) |
 | 0009h | 10 | 2 | Reserved | - | - |
@@ -379,11 +379,11 @@ It is suggested to use monitor data instead for the communication control.
 | 000Bh | 12 | 2 | CMD POS(L) | The target position Pos/Reg(L). | 0 ~ 65535 |
 | 000Ch | 13 | 0 | Avg Current | Averaged phase current. | 0 ~ 65535 (0.1A) |
 | 000Ch | 13 | 1 | A1X input voltage | The current voltage of analog input A1X. | 0 ~ 65535 (0.01V) |
-| 000Ch | 13 | 2 | Reserved | - | - |
+| 000Ch | 13 | 2 | Reserved | - | -[中英版不一致：zh p14 = "current command position Index" / "Pos", range 0 ~ 65535；en p13 = Reserved, range -] |
 | 000Ch | 13 | 3 | CMD pos(H) | The target position Index/Reg(H). Type set by parameter 02-14. | 0 ~ 65535 |
 | 000Dh | 14 | 0 | Tq limit | Torque limit current setting. | 0 ~ 65535 (0.1A) |
 | 000Dh | 14 | 1 | Reserved | - | - |
-| 000Dh | 14 | 2 | Reserved | - | - |
+| 000Dh | 14 | 2 | Reserved | - | -[中英版不一致：zh p14 = "current command position Index" / "Pos", range 0 ~ 65535；en p13 = Reserved, range -] |
 | 000Dh | 14 | 3 | CMD pos(L) | The target position Pos/Reg(L). Type set by parameter 02-14. | 0 ~ 65535 |
 | 000Eh | 15 | 0/1 | Reserved | - | - |
 | 000Eh | 15 | 2/3 | POS (H) | The position Index/Reg(H). Type set by parameter 02-14. | 0 ~ 65535 |
@@ -426,7 +426,7 @@ It is suggested to use monitor data instead for the communication control.
 | 6 | WAIT/INHIBIT (SERVO OFF) | The drive output is disabled when one of the follow conditions holds:<br>SERVO-ON (input or command) is OFF when parameter 01-10 is 1 or 2 (Enable by SERVO-ON input).<br>Main power (B+) is lower than the under-voltage protect value。 | Release when 01-10 is 2.<br>Release when 01-10 is 0 or 1 and FREE is ON |
 | 7 | MOVING(SERVO ON) | The motor is in position control mode when 01-11 is 2 and SERVO-ON is ON.<br>This is state is for encoder motor only. | Release. |
 | 8 | SLIGHT-POS-KEEPING | The drive holds the motor position when it stops with a max of 50% rated torque when 01-15 is set to 2 (slight-position-keeping). | Release. |
-| 9 | STO | If either one of the STO1 or STO2 input is OFF, the motor excitation is canceled. | Release when the FREE is ON otherwise it locks. |
+| 9 | STO[中英版不一致：zh p15 = state number 9 = SLIGHT-POS-KEEPING; no STO row；en p14 = 8 = SLIGHT-POS-KEEPING; 9 = STO (new row)] | If either one of the STO1 or STO2 input is OFF, the motor excitation is canceled. | Release when the FREE is ON otherwise it locks. |
 
 *1. Magnetic Brake Output: Release = closed circuit, Lock = open circuit.
 
@@ -438,7 +438,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | Register | No. | Field name | Description | Range |
 |---|---|---|---|---|
 | 4600h | 1 | Motor State | Motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
-| 4061h | 2 | Alarm No. | The present alarm code of motor. | Refer to “A1 -Alarm”. |
+| 4061h [手冊不一致：4061h is out of sequence between 4600h and 4602h] | 2 | Alarm No. | The present alarm code of motor. | Refer to “A1 -Alarm”. |
 | 4602h | 3 | Op. Data No. | The current operation data No. of motor set by D0/D1.<br>No. = D1*1 + D0 | 0~3 |
 | 4603h | 4 | CMD Speed | Target speed of the motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
 | 4604h | 5 | Speed | The current speed of motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
@@ -449,7 +449,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4609h | 10 | Avg Current | Motor averaged phase current. | 0 ~ 65535 (0.1A) |
 | 460Ah | 11 | Tq limit | Motor torque limit current setting. | 0 ~ 65535 (0.1A) |
 | 460Bh | 12 | ACC Time | Motor acceleration time (from 0 to 3000RPM). | 0 ~ 65535 (0.1sec) |
-| 460Ch | 13 | DEC Time | Motor acceleration time (from 3000 to 0 RPM). | 0 ~ 65535 (0.1sec) |
+| 460Ch | 13 | DEC Time | Motor acceleration time (from 3000 to 0 RPM).[手冊疑似錯誤：acceleration description is on a DEC Time row] | 0 ~ 65535 (0.1sec) |
 | 460Dh | 14 | A1X input voltage | The current voltage of analog input A1X. | 0 ~ 65535 (0.01V) |
 | 460Eh | 15 | A2X input voltage | The current voltage of analog input A2X. | 0 ~ 65535 (0.01V) |
 | 460Fh | 16 | XH1 Duty | The PWM duty when XH1 is PWM input. | 0 ~ 1000 (0.1%) |
@@ -538,7 +538,7 @@ There are 4 data per operation data which can be selected by the operation data 
 | 03-01 ~ 03-04 | Speed No.0 ~ Speed No.3 | 0300h ~ 0303h | 3F00h ~ 3F03h | Motor speed for digital indexing and position control. | 60 ~ 10000 r/min | 3000 | A |
 | 03-05 ~ 03-08 | Duty No.0 ~ Duty No.3 | 0304h ~ 0307h | 3F04h ~ 3F07h | Motor output duty for digital indexing for duty mode. | 0 ~ 1000 (1=0.01%) | 100 | A |
 | 03-09 ~ 03-12 | Tq Limit No.0 ~ Tq Limit No.3 | 0308h ~ 030Bh | 3F08h ~ 3F0Bh | Motor torque limit for digital indexing. | 0 ~ 2000 (1=0.01%) | 2000 | A |
-| 04-01 ~ 04-04 | ACC Time No.0 ~ ACC Time No.3 | 0400h ~ 0404h | 4000h ~ 4004h | Motor acceleration time.<br>Speed: 0 to 3000 RPM<br>Duty: 0 to 100.0% | 100 ~ 15000 (1=1ms) | 1000 | A |
+| 04-01 ~ 04-04 | ACC Time No.0 ~ ACC Time No.3 | 0400h ~ 0404h | 4000h ~ 4004h[手冊不一致：range overlaps next row starting at 0404h/4004h][中英版不一致：zh p19 = 0400h ~ 0403h / 4000h ~ 4003h；en p18 = 0400h ~ 0404h / 4000h ~ 4004h] | Motor acceleration time.<br>Speed: 0 to 3000 RPM<br>Duty: 0 to 100.0% | 100 ~ 15000 (1=1ms) | 1000 | A |
 | 04-05 ~ 04-08 | DEC Time No.0 ~ DEC Time No.3 | 0404h ~ 0407h | 4004h ~ 4007h | Motor deceleration time.<br>Speed: 3000 to 0 RPM<br>Duty: 100.0 to 0% | 100 ~ 15000 (1=1ms) | 1000 | A |
 
 Torque limit function
@@ -558,7 +558,7 @@ Advanced operation data
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Range | Default | Effective |
 |---|---|---|---|---|---|---|---|
-| 04-09 ~ 04-12 | ACC Time Rate No.0 ~ ACC Time Rate No.3 | 0408h ~ 040Bh | 4008h ~ 400Bh | Motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
+| 04-09 ~ 04-12 | ACC Time Rate No.0 ~ ACC Time Rate No.3 | 0408h ~ 040Bh | 4008h ~ 400Bh[中英版不一致：zh p19 = ID 04-05 ~ 04-08; 0404h ~ 0407h; 4004h ~ 4007h (same ID and addresses as DEC Time)；en p19 = ID 04-09 ~ 04-12; 0408h ~ 040Bh; 4008h ~ 400Bh] | Motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
 | 04-13 ~ 04-16 | DEC Time Rate No.0 ~ DEC Time Rate No.3 | 040Ch ~ 040Fh | 400Ch ~ 400Fh | Motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
 
 <!-- page 20 -->
@@ -569,7 +569,7 @@ Advanced operation data
 | 01-01 | Motor/Sensor type | 0100h | 3D00h | Bit Field:<br>Motor type(bit0,1): 0=BLDC, 1 =Brushed DC<br>Sensor type(bit2,3,4): 0=default, 1=Hall sensor, 2=INC ENC, 3=Hall+ENC<br><br>Brushed DC motor type can only support duty mode.<br>Bit2,3,4 is for encoder feedback only. | 0 | D | S/D/P |
 | 01-02 | Hall sequence | 0101h | 3D01h | Hall u edge to the motor back emf.<br>0: B sequence (rising edge)<br>1: A sequence (falling edge) | 1 | D | S/D/P |
 | 01-03 | Motor poles | 0102h | 3D02h | Number of rotor poles in 2/4/8/10 | 8 | D | S/D/P |
-| 01-04 | No load full speed | 0103h | 3D03h | Motor full speed when rated voltage is applied.<br>0 ~ 65535 r/min | 4188 | C | S |
+| 01-04 | No load full speed | 0103h | 3D03h[中英版不一致：zh p20 = 0103h and 0113h; 3D03h and 3D13h；en p20 = 0103h; 3D03h] | Motor full speed when rated voltage is applied.<br>0 ~ 65535 r/min | 4188 | C | S |
 | 01-05 | CW definition | 0104h | 3D04h | 0: view from motor shaft side<br>1: view from motor bottom side | 0 | C | S/D/P |
 | 01-06 | Encoder resolution (Encoder model) | 0105h | 3D05h | Pulse per revolution per channel.<br>0 ~ 65535 pulse per rev | 2500 | D | S/D/P |
 | 01-07 | Reserved | 0106h | 3D06h | Reserved | 0 | D | S/D/P |
@@ -586,7 +586,7 @@ Advanced operation data
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |
 |---|---|---|---|---|---|---|---|
 | 01-14 | Action when input under threshold. | 010Dh | 3D0Dh | Operation when analog / pulse input is smaller than threshold:<br>0: stop<br>1: run with min speed | 0 | C | S/D |
-| 01-15 | Position keeping | 010Eh | 3D0Eh | Position keeping setting when stopped in speed/duty mode.<br>0: Free (position keeping disabled)<br>1: Servo-lock (encoder model)<br>1: short brake (hall model)<br>2: Slight-position-keeping (hall model) | 1 | C | S/D |
+| 01-15 | Position keeping | 010Eh | 3D0Eh | Position keeping setting when stopped in speed/duty mode.<br>0: Free (position keeping disabled)<br>1: Servo-lock (encoder model)<br>1: short brake (hall model)[手冊不一致：Position keeping prints option number 1 twice]<br>2: Slight-position-keeping (hall model) | 1 | C | S/D |
 | 01-16 | Encoder offset | 010Fh | 3D0Fh | When using ENC+HALL type feedback.<br>The phase angle between ENC and HALL in 0 ~ 360deg. | 0 | C | S/D/P |
 | 01-17 ~ 01-32 | Reserved | 0110h ~ 011Fh | 3D10h ~ 3D1Fh | Reserved | 0 | - | - |
 
@@ -595,9 +595,9 @@ Advanced operation data
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |
 |---|---|---|---|---|---|---|---|
 | 02-01 | Max speed | 0200h | 3E00h | Only effective when parameter 01-12 is 0,2 or 3.<br>Speed upper limit when set by analog / pulse input.<br>100 ~ 10,000 r/min | 3000 | C | S/D |
-| 02-02 | Min speed | 0201h | 3E01h | Only effective when parameter 01-12 is 0,2,3,5 or 6.<br>Speed lower limit when set by analog / pulse input.<br>Encoder model: 1 ~ 10,000 r/min<br>Hall model: 60 ~ 10,000 r/min | 85 | C | S/D |
-| 02-03 | Analog ACC/DEC time max (Reserved) | 0202h | 3E02h | The max setting for ACC/DEC time set by analog input. Time in msec for 3000r/min or 100% duty change (Range 100 ~ 15,000 msec). | 1000 | C | S/D |
-| 02-04 | Analog ACC/DEC time min (Reserved) | 0203h | 3E03h | The min setting for ACC/DEC time set by analog input. Time in msec for 3000r/min or 100% duty change (Range 100 ~ 15,000 msec). | 1000 | C | S/D |
+| 02-02 | Min speed | 0201h | 3E01h | Only effective when parameter 01-12 is 0,2,3,5 or 6.<br>Speed lower limit when set by analog / pulse input.<br>Encoder model: 1 ~ 10,000 r/min<br>Hall model: 60 ~ 10,000 r/min[中英版不一致：zh p21 = 60 ~ 10,000 r/min；en p21 = Encoder model 1 ~ 10,000; Hall model 60 ~ 10,000 r/min] | 85 | C | S/D |
+| 02-03 | Analog ACC/DEC time max (Reserved) | 0202h | 3E02h | The max setting for ACC/DEC time set by analog input. Time in msec for 3000r/min or 100% duty change (Range 100 ~ 15,000 msec).[中英版不一致：zh p21 = 1 ~ 15,000 ms；en p21 = 100 ~ 15,000 msec] | 1000 | C | S/D |
+| 02-04 | Analog ACC/DEC time min (Reserved) | 0203h | 3E03h | The min setting for ACC/DEC time set by analog input. Time in msec for 3000r/min or 100% duty change (Range 100 ~ 15,000 msec).[中英版不一致：zh p21 = 1 ~ 15,000 ms；en p21 = 100 ~ 15,000 msec] | 1000 | C | S/D |
 | 02-05 | Analog torque limit max (Reserved) | 0204h | 3E04h | The max setting for torque limit set by analog input in 0.10%. | 2000 | C | S/D |
 | 02-06 | Analog torque limit min (Reserved) | 0205h | 3E05h | The min setting for torque limit set by analog input in 0.10%. | 100 | C | S/D |
 | 02-07 | Max duty | 0206h | 3E06h | Only effective when parameter 01-12 is 0,2 or 3.<br>The max setting for output duty set by analog input in 0.10%. | 1000 | C | D |
@@ -836,7 +836,7 @@ Each command data is divided into high byte (DATAn-1) and low byte (DATAn-2), ea
 
 Speed command data
 Singed int(16 bits) with low bytes (DATAn-2) only.
-Default range(unit) : -4000 to 4000 (r/min)
+Default range(unit) : -4000 to 4000 (r/min)[中英版不一致：zh p32 = unsigned int (16 bits), 0 ~ 4000 r/min；en p31 = signed int (16 bits), -4000 to 4000 r/min]
 
 Position command data (when 02-14 = 0)
 Upper DATAn : Position Index is signed int (16bits).
@@ -1173,8 +1173,8 @@ Data
 | 01h | 1 | JG | Speed or duty operation (DATA is speed or duty depends on the operation mode).<br>DATA > 0 for CW operation.<br>DATA < 0 for CCW operation.<br>DATA = 0 for stop (stop method is set by the STOP-MODE input<br>STOP-MODE = ON: Brake to stop<br>STOP-MODE = OFF: Decelerate to stop).<br>If DATA is less than 60 r/min but not 0, it is regard as 60 r/min. | Drive enable (Enable ON)<br>FREE = OFF<br>EBRAKE = OFF | Signed int (16bits)<br>+ : CW operation<br>- : CCW operation<br>0 : stop<br>Speed operation: speed r/min<br>Duty operation: PWM Duty 0.1% |
 | 05h | 5 | FREE | Motor is not energized. | Any operation | 0 |
 | 06h | 6 | SVON | Servo on (motor can be energized) | Any operation | 0 |
-| 07h | 7 | SVOFF | Servo off (can reset alarms) | Parameter 01-10 is not 0 | 0 |
-| 08h | 8 | ALM-RST | Reset alarm. | Parameter 01-10 is not 0 | 0 |
+| 07h | 7 | SVOFF | Servo off (can reset alarms) | Parameter 01-10 is not 0[中英版不一致：zh p40 = parameter 01-10 / 01-26 not 0；en p40 = parameter 01-10 not 0] | 0 |
+| 08h | 8 | ALM-RST | Reset alarm. | Parameter 01-10 is not 0[中英版不一致：zh p40 = parameter 01-10 / 01-26 not 0；en p40 = parameter 01-10 not 0] | 0 |
 | 09h | 9 | BRAKE | Motor 3 phase short brake to stop. | Drive enable (Enable ON)<br>FREE = OFF | 0 |
 | 63h | 99 | NULL | Commands to query the current position of the slave. | Any operation | 0 |
 
@@ -1188,7 +1188,7 @@ For example, 0000h indicates no data to return.
 
 | Bit | Data to return | Description of returned content |
 |---|---|---|
-| 0 | Motor status | Motor status<br>0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
+| 0 | Motor status | Motor status<br>0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO[中英版不一致：zh p40 = 0 ~ 8 (ends at 8: SLIGHT-POS-KEEPING)；en p41 = 0 ~ 9 (adds 9: STO)] |
 | 1 | Motor Hall/ENC count | Hall: Hall count. Signed int (16bits) -32767 to 32768.<br>Encoder: Encoder step or encoder position.<br>The count increased by 1 for CW operation and decreased by 1 for CCW operation. The count overflows. |
 | 2 | Motor speed | The current speed of the motor. Signed int (16bits) -32,767 to 32,768 r/min. Positive=CW operation, Negative=CCW operation. |
 | 3 | Error code | The present alarm codes. Refer to “A1 -Alarm”. |

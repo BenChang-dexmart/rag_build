@@ -119,7 +119,7 @@ Encoder狀態 (只有上電時偵測一次)
 校正參數
 運轉Duty(0.1%): 200
 運轉電流(A): 6
-[待確認：校正目標 field hidden by dialog]
+[來源遮擋：校正目標欄位被對話框遮擋]
 Raw Data Num: 8000
 Analog額外次數: 0
 校正結果
@@ -130,8 +130,8 @@ Analog額外次數: 0
 是(Y)
 否(N)
 Counts: 200 100 0 −100 −200 −300
-Position (deg): 0 50 100 150 200 250 300 350 [待確認：150, 200, 250 partly hidden by red annotation]
-圖中波形需佈滿 0 ~ 359[待確認：tilde may be covered by red line]
+Position (deg): 0 50 100 150 200 250 300 350 [來源遮擋：150、200、250 刻度被紅色標註部分遮擋，可辨識]
+圖中波形需佈滿 0 ~ 359
 校正結果: Pass
 Phase Margin Max: 170
 Min: -161

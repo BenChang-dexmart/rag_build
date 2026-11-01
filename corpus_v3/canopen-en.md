@@ -1741,13 +1741,13 @@ Slave response is as follows:
 
 |  | CAN ID | CAN ID | CAN ID | CAN ID |
 |---|---|---|---|---|
-| DEV Rev A | Parameter 09-19 toSetting | Parameter 09-19 toSetting | Parameter 09-19 toSetting | Parameter 09-19 toSetting |
+| DEV Rev A | Parameter 09-19 toSetting[手冊不一致：toSetting 連寫] | Parameter 09-19 toSetting | Parameter 09-19 toSetting | Parameter 09-19 toSetting |
 | DEV Rev B/C | ID1 (SW2-1) | ID2 (SW2-2) | Node ID (M1) | Node ID (M2) |
 | DEV Rev B/C | Off | Off | 1 | 2 |
 | DEV Rev B/C | Off | On | 3 | 4 |
 | DEV Rev B/C | On | Off | 5 | 6 |
 | DEV Rev B/C | On | On | 7 | 8 |
-| DEV ReV D+ | ID2 (SW2-2) | ID1 (SW2-1) | Node ID | Node ID (M2) |
+| DEV ReV D+[手冊不一致：本頁同時印 DEV Rev 與 DEV ReV] | ID2 (SW2-2) | ID1 (SW2-1) | Node ID | Node ID (M2) |
 | DEV ReV D+ | Off | Off | 1 | 2 |
 | DEV ReV D+ | Off | On | 3 | 4 |
 | DEV ReV D+ | On | Off | 5 | 6 |
@@ -1960,7 +1960,7 @@ CANopen Object Dictionary of BVP drives.
 | 1401h | RPDO2 parameter | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Synchronous：00 ~ F0h<br>Asynchronous：FEh ~ FFh<br>Power on default is set by parameter 09-28 CANOpen RPDO Trigger Type<br>0 : TransmissionType = FEh<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>other: TransmissionType = FEh |
 | 1402h | RPDO3 parameter | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Synchronous：00 ~ F0h<br>Asynchronous：FEh ~ FFh<br>Power on default is set by parameter 09-28 CANOpen RPDO Trigger Type<br>0 : TransmissionType = FEh<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>other: TransmissionType = FEh |
 | 1403h | RPDO4 parameter | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Synchronous：00 ~ F0h<br>Asynchronous：FEh ~ FFh<br>Power on default is set by parameter 09-28 CANOpen RPDO Trigger Type<br>0 : TransmissionType = FEh<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>other: TransmissionType = FEh |
-| 1400h | RPDO1 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1us )<br>No use for RPDO |
+| 1400h | RPDO1 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1us )[手冊不一致：p65 TPDO rows print unit 0.1ms]<br>No use for RPDO |
 | 1401h | RPDO2 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1us )<br>No use for RPDO |
 | 1402h | RPDO3 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1us )<br>No use for RPDO |
 | 1403h | RPDO4 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1us )<br>No use for RPDO |
@@ -1995,7 +1995,7 @@ CANopen Object Dictionary of BVP drives.
 | 1801h | TPDO2 parameter | 02h | Read/Write | unsigned8 | FEh | Power on default is set by parameter 09-27 CANOpen TPDO Trigger Type<br>0 : TransmissionType = FEh ( TPDOn is sent after RPDOn received )<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>5 : TransmissionType = FEh ( TPDO is sent after RPDO1 received )<br>6 : TransmissionType = FEh ( TPDO is sent after RPDO2 received )<br>7 : TransmissionType = FEh ( TPDO is sent after RPDO3 received )<br>8 : TransmissionType = FEh ( TPDO is sent after RPDO4 received )<br>9 : TransmissionType = FFh; EventTime = 10<br>10 : TransmissionType = FFh; EventTime = 25<br>11 : TransmissionType = FFh; EventTime = 50<br>12 : TransmissionType = FFh; EventTime = 100<br>13 : TransmissionType = FFh; EventTime = 250<br>14: TransmissionType = FFh; EventTime = 500<br>15 : TransmissionType = FFh; EventTime = 1000 |
 | 1802h | TPDO3 parameter | 02h | Read/Write | unsigned8 | FEh | Power on default is set by parameter 09-27 CANOpen TPDO Trigger Type<br>0 : TransmissionType = FEh ( TPDOn is sent after RPDOn received )<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>5 : TransmissionType = FEh ( TPDO is sent after RPDO1 received )<br>6 : TransmissionType = FEh ( TPDO is sent after RPDO2 received )<br>7 : TransmissionType = FEh ( TPDO is sent after RPDO3 received )<br>8 : TransmissionType = FEh ( TPDO is sent after RPDO4 received )<br>9 : TransmissionType = FFh; EventTime = 10<br>10 : TransmissionType = FFh; EventTime = 25<br>11 : TransmissionType = FFh; EventTime = 50<br>12 : TransmissionType = FFh; EventTime = 100<br>13 : TransmissionType = FFh; EventTime = 250<br>14: TransmissionType = FFh; EventTime = 500<br>15 : TransmissionType = FFh; EventTime = 1000 |
 | 1803h | TPDO4 parameter | 02h | Read/Write | unsigned8 | FEh | Power on default is set by parameter 09-27 CANOpen TPDO Trigger Type<br>0 : TransmissionType = FEh ( TPDOn is sent after RPDOn received )<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>5 : TransmissionType = FEh ( TPDO is sent after RPDO1 received )<br>6 : TransmissionType = FEh ( TPDO is sent after RPDO2 received )<br>7 : TransmissionType = FEh ( TPDO is sent after RPDO3 received )<br>8 : TransmissionType = FEh ( TPDO is sent after RPDO4 received )<br>9 : TransmissionType = FFh; EventTime = 10<br>10 : TransmissionType = FFh; EventTime = 25<br>11 : TransmissionType = FFh; EventTime = 50<br>12 : TransmissionType = FFh; EventTime = 100<br>13 : TransmissionType = FFh; EventTime = 250<br>14: TransmissionType = FFh; EventTime = 500<br>15 : TransmissionType = FFh; EventTime = 1000 |
-| 1800h | TPDO1 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1ms ) |
+| 1800h | TPDO1 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1ms )[手冊不一致：p64 RPDO rows print unit 0.1us] |
 | 1801h | TPDO2 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1ms ) |
 | 1802h | TPDO3 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1ms ) |
 | 1803h | TPDO4 parameter | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( unit:0.1ms ) |
@@ -2593,7 +2593,7 @@ Motors support hot-switching between speed and position modes.
 | Command | Code (Hex) / Echo | Code (Hex) / NoEcho | Description | motionCondition | DATA Definition。<br>0 = 0 / DATAn-1 | DATA Definition。<br>0 = 0 / DATAn-2 |
 |---|---|---|---|---|---|---|
 | ISTOP | 0 (00h) | 100 | i.e. (SpeedMode) | PositionControlMode<br>Motor State = Run or Motor State = Move | 0 | 0 |
-| JG | 10 (0Ah) | 110 | Start/StoppedAndSpeedSetting。(SpeedMode)<br>DATAn-2 IsSettingSpeed。<br>DATAn-2 > 0 MotorCW Operation。<br>DATAn-2 < 0 MotorCCW Operation。<br>DATAn-2 = 0 MotorStopped。(StoppeddirectionSTOP-MODE Setting)<br>STOP-MODE = ON:<br>STOP-MODE = OFF: Stopped | PositionControlMode<br>Motor State != Wait<br>Motor State != STO<br>Motor State != Fault<br>Motor State != Free | 0 | TargetSpeed r/min |
+| JG | 10 (0Ah) | 110 | Start/StoppedAndSpeedSetting。(SpeedMode)<br>DATAn-2 IsSettingSpeed。<br>DATAn-2 > 0 MotorCW Operation。<br>DATAn-2 < 0 MotorCCW Operation。<br>DATAn-2 = 0 MotorStopped。(StoppeddirectionSTOP-MODE Setting)[手冊疑似錯誤：疑為 Stopped direction]<br>STOP-MODE = ON:<br>STOP-MODE = OFF: Stopped | PositionControlMode<br>Motor State != Wait<br>Motor State != STO<br>Motor State != Fault<br>Motor State != Free | 0 | TargetSpeed r/min |
 | FREE | 5 (05h) | 105 | Motornot | PositionControlMode | 0 | 0 |
 | SVON | 6 (06h) | 106 | Motor/ (servo on) | PositionControlMode | 0 | 0 |
 | SVOFF | 7 (07h) | 107 | Motornot (Servo off)<br>canReset | PositionControlMode | 0 | 0 |
@@ -2602,7 +2602,7 @@ Motors support hot-switching between speed and position modes.
 
 | Command | Code (Hex) / Echo | Code (Hex) / NoEcho | Description | motionCondition | DATA Definition。<br>0 = 0 / DATAn-1 | DATA Definition。<br>0 = 0 / DATAn-2 |
 |---|---|---|---|---|---|---|
-| IMR | 11 (0Bh) | 111 | i.e. breakPerformRelative(PositionMode) CurrentlyPositionIsstartclick，motionSetting 。<br>Time = motionquantity x 2 / connect Command Speed | PositionControlMode<br>Motor State = Run or Motor State = Move<br>MotorSpeed != 0 | motion (up) | motion (below) |
+| IMR | 11 (0Bh) | 111 | i.e. breakPerformRelative(PositionMode) CurrentlyPositionIsstartclick，motionSetting 。<br>Time = motionquantity x 2 / connect Command Speed[手冊疑似錯誤：motionquantity 疑為 motion quantity] | PositionControlMode<br>Motor State = Run or Motor State = Move<br>MotorSpeed != 0 | motion (up) | motion (below) |
 | CS | 14 (0Eh) | 114 | ResetTargetPositionAndCurrentlyPosition (PositionMode) | PositionControlMode<br>Condition 1 or Condition 2<br>Condition 1：Motor State = Move and MotorSpeed < 30RPM<br>Condition 2：Motor State != Move | Position(up) Resetvalue | Position(below) Resetvalue |
 | CMR | 15 (0Fh) | 115 | ContinuousRelativePosition motion (PositionMode)<br>CurrentlyPositionIsstartclick，motionSetting 。<br>/TimeAndSpeed OperationDataSetting。 | PositionControlMode<br>Motor State = Move or Running<br>IMRCommandalready Complete | motion (up) | motion (below) |
 | CMA | 16 (10h) | 116 | ContinuousAbsolutePosition motion (PositionMode)<br>motionToSetting Position。/TimeAndSpeed OperationDataSetting。 | PositionControlMode<br>Motor State = Move or Running<br>IMRCommandalready Complete | Position(up) | Position(below) |
@@ -2617,7 +2617,7 @@ Note: When operating conditions are not met, the drive returns an exception resp
 | Command | Code (Hex) / Hex | Code (Hex) / Ded | Description | motionCondition | DATA Definition。<br>0 = 0 / DATAn-2 |
 |---|---|---|---|---|---|
 | ISTOP | 00h | 0 | i.e. (SpeedMode) | FREE = OFF<br>EBRAKE = OFF<br>Motor State != Wait<br>Motor State != STO | 0 |
-| JG | 01h | 1 | Start/StoppedAndSpeedSetting。<br>DATA > 0 MotorCW Operation，Speed/Duty IsDATA。<br>DATA < 0 MotorCCW Operation，SpeedIs/Duty DATA。<br>DATA = 0 MotorStopped。(StoppeddirectionSTOP-MODE Setting)<br>STOP-MODE = ON:<br>STOP-MODE = OFF: Stopped<br>VelocityControlModeifDATA SettingSpeedsmall60r/min(notIs0): Speedwill60r/min。 | FREE = OFF<br>EBRAKE = OFF<br>Motor State != Wait<br>Motor State != STO | Signed int (16bits)<br>+ : CW Operation<br>- : CCW Operation<br>0 : Stopped<br>VelocityMode: TargetSpeed r/min<br>Duty Mode:<br>PWM Duty 0.1% |
+| JG | 01h | 1 | Start/StoppedAndSpeedSetting。<br>DATA > 0 MotorCW Operation，Speed/Duty IsDATA。<br>DATA < 0 MotorCCW Operation，SpeedIs/Duty DATA。<br>DATA = 0 MotorStopped。(StoppeddirectionSTOP-MODE Setting)[手冊疑似錯誤：疑為 Stopped direction]<br>STOP-MODE = ON:<br>STOP-MODE = OFF: Stopped<br>VelocityControlModeifDATA SettingSpeedsmall60r/min(notIs0): Speedwill60r/min。 | FREE = OFF<br>EBRAKE = OFF<br>Motor State != Wait<br>Motor State != STO | Signed int (16bits)<br>+ : CW Operation<br>- : CCW Operation<br>0 : Stopped<br>VelocityMode: TargetSpeed r/min<br>Duty Mode:<br>PWM Duty 0.1% |
 | FREE | 05h | 5 | Motornot ， Stopped。 | can | 0 |
 | SVON | 06h | 6 | Motor(Enable ON)。 | Motor State != STO ( 9 ) | 0 |
 | SVOFF | 07h | 7 | Motor(Enable OFF)。 | Enable Mode / Servo-On Mode notetc0<br>IO Servo-On = OFF<br>Motor State != STO ( 9 ) | 0 |
@@ -2636,7 +2636,7 @@ Note: The drive must meet one of the following conditions to use Multi-Drive Lit
 ## 16 Dexmart PDO Mapping
 
 - 1. MultiCMD PDO Mapping
-- 2. CIA402 ECat PDO Mapping
+- 2. CIA402 ECat PDO Mapping[手冊不一致：p96 title prints CiA 402 EtherCAT PDO Mapping]
 - 3. CIA402 CAN PDO Mapping
 
 Currently supported PDOs include RPDO1, RPDO2, RPDO3, RPDO4, TPDO1, TPDO2, TPDO3, and TPDO4. The Mapping data varies according to the Control Mode and parameter 09-26 CANopen PDO Mapping settings. The drive determines which Mapping configuration to use based on these settings upon power-up.
@@ -2828,7 +2828,7 @@ When parameter 09-26 CANOpen PDO Mapping selection = 1, the PDO Mapping is as fo
 | 1A03h | TPDO4 Mapping | 07h | Read/Write | unsigned32 | 00000000h |  |
 | 1A03h | TPDO4 Mapping | 08h | Read/Write | unsigned32 | 00000000h |  |
 
-## 16.2 2. CiA 402 EtherCAT PDO Mapping
+## 16.2 2. CiA 402 EtherCAT PDO Mapping[手冊不一致：p91 prints CIA402 ECat PDO Mapping]
 
 When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows:
 
@@ -3174,7 +3174,7 @@ Statusword bit definitions:
 
 | Bit Position | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Function [待確認：bit columns differ from Bit descriptions below] | ms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso |  |  |
+| Function | ms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso[手冊不一致：printed rtso at bit 2; Bit descriptions give rtso at bit 0] |  |  |
 
 Bit descriptions:
 
@@ -4050,7 +4050,7 @@ click：
 | 6098h | Homing method (direction) | Integer8(rw) | SelectionUse direction | ValueRange：<br>0: direction<br>1~37: Standarddirection<br>itsother: Reserved |
 | 607Ch | Home offset (click) | Integer32(rw) | clickAnd use click quantity | Use DefinitionPositionUnit<br>Complete ：<br>Position actual = Home offset<br>canuse |
 | 6099h | Homing speeds (Velocity) | Array(Unsigned32)(rw) | VelocitySetting | Sub-index 01h: opencloseVelocity(fast）<br>Sub-index 02h: clickVelocity(slow）Use DefinitionVelocityUnit |
-| 609Ah | Homing acceleration (Acceleration) | Unsigned32(rw) | Deceleration [待確認：row is Homing acceleration; PDF prints Deceleration] | Use DefinitionAccelerationUnit |
+| 609Ah | Homing acceleration (Acceleration) | Unsigned32(rw) | Deceleration[手冊不一致：printed Deceleration; 609Ah row name says Homing acceleration] | Use DefinitionAccelerationUnit |
 
 ## 17.6.6.2 Supported methods query
 
@@ -4156,9 +4156,9 @@ Object Polarity (607Eh) is currently not supported. If direction reversal is req
 | 6085h | Quick stop deceleration (Deceleration) | Unsigned32(rw) | Use Deceleration | Use DefinitionAccelerationUnit<br>use EmergencyStopped<br>combine Quick stop option code Use |
 | 606Bh | Velocity demand value (Velocity value) | Integer32(ro) | outputvalue | Use DefinitionVelocityUnit |
 | 606Dh | Velocity window (Velocity) | Unsigned16(rw) | breakisnoTo TargetVelocity Range | Use DefinitionVelocityUnit<br>Velocity actual value At Target velocity ± Thisvalue Rangeinternalwillopen, TimeVelocity window time (Velocity Time), status word bit 10(target reach) = 1 |
-| 606Eh | Velocity window time (Velocity Time) | Unsigned16(rw) | VelocityAt internal Time | Unit: ms<br>up |
+| 606Eh | Velocity window time (Velocity Time) | Unsigned16(rw) | VelocityAt internal Time | Unit: ms<br>up[手冊疑似錯誤：註記欄末尾單獨印 up] |
 | 606Fh | Velocity threshold (Velocity value) | Unsigned16(rw) | breakMotorisnostaticstop value | Use DefinitionVelocityUnit<br>Velocity actual value < Thisvalue willopen, TimeVelocity threshold time (Velocity valueTime), status word bit 12 = 1 |
-| 6070h | Velocity threshold time (Velocity valueTime) | Unsigned16(rw) | Velocitylow value Time | Unit: ms<br>up |
+| 6070h | Velocity threshold time (Velocity valueTime) | Unsigned16(rw) | Velocitylow value Time | Unit: ms<br>up[手冊疑似錯誤：註記欄末尾單獨印 up] |
 
 | Object | Description | Data Type | FunctionDescription | needImportant Notes |
 |---|---|---|---|---|
@@ -4467,7 +4467,7 @@ Position actual value (6064h)
 
 | Bit |  | Description |
 |---|---|---|
-| 12 | Drive follows command value | Target torque be<br>1：Driveand Commandvalue<br>Target torque use TorqueControl input |
+| 12 | Drive follows command value | Target torque be[手冊疑似錯誤：句子截斷]<br>1：Driveand Commandvalue<br>Target torque use TorqueControl input |
 | 13 | Reserved | Reserved (CST Mode notUse) |
 
 ## 17.10.7 7. CST Mode Core Object Table
@@ -4547,7 +4547,7 @@ Torque Limitation Option Code (60CAh) Detailed Description
   - Power cycle is required after parameter configuration
   - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
   - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
-  - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
+  - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.[手冊疑似錯誤：警語每組重複印 3 次，共 6 行]
 - Set Node ID
   - Parameter 09-19: RS485/CAN ID
     - Index = 0x3009( 0x3000 + 09 )
@@ -4556,7 +4556,7 @@ Torque Limitation Option Code (60CAh) Detailed Description
   - Power cycle is required after parameter configuration
   - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
   - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
-  - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
+  - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.[手冊疑似錯誤：警語每組重複印 3 次，共 6 行]
 - Create New TwinCAT3 Project
 - Scan
   - After finding the device, set BaudRate = 1000K (1M)
@@ -4724,7 +4724,7 @@ OMS1MD1_V0100_20251104_R10.e
 CANopen EDS File (*.eds)
 開啟舊檔(O)
 取消
-EK1100_OMS1_Demo - TcXaeShell [待確認：faint taskbar text partly hidden by dialog]
+EK1100_OMS1_Demo - TcXaeShell [來源遮擋：對話框遮住淡化文字，部分可辨識]
 TcXaeShell
 Old PDOs will be deleted
 是(Y)
@@ -4760,7 +4760,7 @@ Hide MOTION Configuration
 Insert Motion Configuration
 Type:
 NC/PTP NCI Configuration
-Configuration [待確認：second Type item partly hidden by red box; only the end of the label is visible]
+Configuration [來源遮擋：紅框遮住第二項前段]
 Ok
 Cancel
 Name:
@@ -5103,7 +5103,7 @@ nCtrl
 nDat
 nDat
 Type:
-UIN [待確認：value cut at top edge]
+UIN [來源遮擋：數值頂端被截]
 Group:
 Outpu
 Address:
@@ -5248,7 +5248,7 @@ OK
 - Select Controlword and click OK
 
 [圖] Axes → Axis 1 → Drive → Outputs → Out → nCtrl1 and nCtrl2 (hold Shift to select both), right-click → Change Multi Link...
-Objects [待確認：cut off at the top edge of the screenshot]
+Objects [來源遮擋：截圖上緣裁切]
 Axes
 Axis 1
 Enc
@@ -5262,13 +5262,13 @@ Out
 nDataOut1
 nDataOut2
 nCtrl1
-nCtrl2 [待確認：partly covered by the context menu]
-nCtr [待確認：cut off by the context menu]
-nCtr [待確認：cut off by the context menu]
-nDa [待確認：cut off by the context menu]
-nDa [待確認：cut off by the context menu]
-nDa [待確認：cut off by the context menu]
-nDa [待確認：cut off by the context menu]
+nCtr [來源遮擋：內容選單遮住後續字元]
+nCtr [來源遮擋：內容選單遮住後續字元]
+nCtr [來源遮擋：內容選單遮住後續字元]
+nDa [來源遮擋：內容選單遮住後續字元]
+nDa [來源遮擋：內容選單遮住後續字元]
+nDa [來源遮擋：內容選單遮住後續字元]
+nDa [來源遮擋：內容選單遮住後續字元]
 Copy
 Ctrl+C
 Cut
@@ -5353,7 +5353,7 @@ Inputs
 Statusword
 Modes of Operation Display
 Position Actual Value
-[待確認：row cut off at the bottom edge of the screenshot]
+[來源遮擋：截圖下緣裁切]
 EK1100_OMS1_Demo
 General CAN Node SDOs ADS Diag Online
 
@@ -5369,7 +5369,7 @@ General CAN Node SDOs ADS Diag Online
 | <0x1803> | 2 | 1 | 254 | 0xFE |
 | <0x1400> | 1 | 4 | 513 | 0x201 |
 | <0x1400> | 2 | 1 | 254 | 0xFE |
-| <0x1401> | 1 | 4 | 769 | 0x301 [待確認：row cut off at the bottom edge of the table] |
+| <0x1401> | 1 | 4 | 769 | 0x301[來源遮擋：表格下緣裁切] |
 
 Restart Node when no TxPDOs are received for 10s after Start Node
 max. SDOs in Send Queue: 5
@@ -5390,7 +5390,7 @@ Value (dec): 8
 OK
 Cancel
 Build 4024.65 (Loaded)
-EK1100_OMS1x2_Dem [待確認：cut off at the combobox edge]
+EK1100_OMS1x2_Dem [來源遮擋：下拉框邊緣裁切]
 <Local>
 olution Explorer
 earch Solution Explorer (Ctrl+;)
@@ -5410,7 +5410,7 @@ Outputs
 TxPDO 1
 TxPDO 2
 TxPDO 3
-TxPDO 4 [待確認：cut off at the bottom edge of the screenshot]
+TxPDO 4 [來源遮擋：截圖下緣裁切]
 EK1100_OMS1x2_Demo
 General CAN Node SDOs ADS Diag Online
 
@@ -5421,7 +5421,7 @@ General CAN Node SDOs ADS Diag Online
 | <0x1402> | 1 | 4 | 1025 | 0x401 |
 | <0x1402> | 2 | 1 | 254 | 0xFE |
 | <0x1403> | 1 | 4 | 1281 | 0x501 |
-| <0x1403> | 2 | 1 | 254 | 0xFE [待確認：row edge covered by the red frame] |
+| <0x1403> | 2 | 1 | 254 | 0xFE[來源遮擋：紅框遮住列邊] |
 | 0x6060 | 0 | 1 | 8 | 0x8 |
 | 0x1600 | 0 | 1 | 0 | 0x0 |
 | 0x1600 | 2 | 4 | 8 | 0x8 |
@@ -5460,7 +5460,7 @@ Drive
 Inputs
 In
 Outputs
-Out [待確認：cut off at the bottom edge of the screenshot]
+Out [來源遮擋：截圖下緣裁切]
 EK1100_OMS1_Demo
 General NC-Encoder Parameter Time Compensation Online
 
@@ -5469,7 +5469,7 @@ General NC-Encoder Parameter Time Compensation Online
 | Encoder Evaluation: |  |
 | Invert Encoder Counting Direction | FALSE |
 | Scaling Factor Numerator | 0.00005 |
-| Scaling Factor Denominator defau [待確認：cut off by the value column] | 1.0 |
+| Scaling Factor Denominator defau[來源遮擋：值欄遮住後續文字] | 1.0 |
 | Position Bias | 0.0 |
 | Modulo Factor (e.g. 360.0°) | 360.0 |
 | Tolerance Window for Modulo ... | 0.0 |
@@ -5477,14 +5477,14 @@ General NC-Encoder Parameter Time Compensation Online
 | Noise level of simulation encoder | 0.0 |
 | Limit Switches: |  |
 | Soft Position Limit Minimum Monit... | FALSE |
-| Minimum Position [待確認：cut off at the bottom edge of the screenshot] | 0.0 |
+| Minimum Position[來源遮擋：截圖下緣裁切] | 0.0 |
 
 Download
 Upload
 Expand All
 Collapse All
 Select All
-Output [待確認：cut off at the bottom edge of the screenshot]
+Output [來源遮擋：截圖下緣裁切]
 
 - Set Axis Parameters
 - Reference Velocity = 25
@@ -5522,7 +5522,7 @@ nDataOut1
 nDataOut2
 nCtrl1
 nCtrl2
-nCtrl3 [待確認：cut off at the bottom edge of the screenshot]
+nCtrl3 [來源遮擋：截圖下緣裁切]
 General Settings Parameter Dynamics Online Functions Coupling Compensation
 
 | Parameter | Offline Value | Online Value |
@@ -5536,9 +5536,9 @@ General Settings Parameter Dynamics Online Functions Coupling Compensation
 | Default Acceleration | 25.0 |  |
 | Default Deceleration | 25.0 |  |
 | Default Jerk | 250.0 |  |
-| Manual Motion and Homing: [待確認：partly covered by the red frame] |  |  |
-| Homing Velocity (towards plc cam) [待確認：partly covered by the red frame] | 30.0 |  |
-| Homing Velocity (off plc cam) [待確認：partly covered by the red frame] | 30.0 |  |
+| Manual Motion and Homing: [來源遮擋：紅框部分遮住，可辨識] |  |  |
+| Homing Velocity (towards plc cam) [來源遮擋：紅框部分遮住，可辨識] | 30.0 |  |
+| Homing Velocity (off plc cam) [來源遮擋：紅框部分遮住，可辨識] | 30.0 |  |
 | Manual Velocity (Fast) | 25.0 |  |
 | Manual Velocity (Slow) | 10.0 |  |
 | Jog Increment (Forward) | 5.0 |  |
@@ -5574,9 +5574,9 @@ Axes
 Axis 1
 Enc
 Inputs
-Outputs [待確認：cut off at the bottom edge of the screenshot]
+Outputs [來源遮擋：截圖下緣裁切]
 EK1100_OMS1_Demo
-General Settings Parameter Dynamics Online Functions Coupling Co [待確認：cut off at the right edge of the screenshot]
+General Settings Parameter Dynamics Online Functions Coupling Co [來源遮擋：截圖右緣裁切]
 
 | Parameter | Offline Value |
 |---|---|
@@ -5589,7 +5589,7 @@ General Settings Parameter Dynamics Online Functions Coupling Co [待確認：cu
 | Default Acceleration | 25.0 |
 | Default Deceleration | 25.0 |
 | Default Jerk | 250.0 |
-| Manual Motion and Homing: [待確認：cut off at the bottom edge of the screenshot] |  |
+| Manual Motion and Homing: [來源遮擋：截圖下緣裁切] |  |
 
 [圖] Acticate Configuration
 Activate Configuration
@@ -5650,7 +5650,7 @@ nDataOut2
 nCtrl1
 nCtrl2
 nCtrl3
-nCtrl4 [待確認：cut off at the bottom edge of the screenshot]
+nCtrl4 [來源遮擋：截圖下緣裁切]
 EK1100_OMS1_Demo
 General Settings Parameter Dynamics Online Functions Coupling Compensation
 0.0000
@@ -5677,7 +5677,7 @@ Controller
 Feed Fw
 Feed Bw
 Set
-Controller Kv-Factor: [mm/s/mm] [待確認：value highlighted, not legible in the image]
+Controller Kv-Factor: [mm/s/mm] [來源遮擋：反白數值無法辨識]
 Reference Velocity: [mm/s] 25
 Target Position: [mm] 0
 Target Velocity: [mm/s] 0
@@ -5712,7 +5712,7 @@ H
 D
 485.080000ms
 T
-680mV [待確認：660 or 680 unclear]
+680mV
 < 15Hz
 水平
 週期
@@ -5741,7 +5741,7 @@ BY-AY: = -2.480 V
 1/ΔX: = 497.5 Hz
 Rise=*****
 Freq=*****
-Width=***** [待確認：asterisk count approximate]
+Width=*****
 1 ~20.0 V
 2 = 1.00 V
 3 = 20.0 V

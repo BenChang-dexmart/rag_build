@@ -33,7 +33,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 | Supported motor feedback | Motor: 12+ bit Magnetic Encoder<br>Reducer: 12+ bit Magnetic Encoder |
 | Supported motor type | BLDC / Servo |
 | Mode of operation | Duty, Speed, Position, Torque limit |
-| Digital input | 2 pts: STO1、STO2 (5~30VDC)<br>1 pt: MOTOR-OT (NTC: R25=10K, R25/100~=4000) |
+| Digital input | 2 pts: STO1、STO2 (5~30VDC)<br>1 pt: MOTOR-OT (NTC: R25=10K, R25/100~=4000)[手冊不一致：MOTOR-OT vs MOT-OT NTC] |
 | Digital output | 5 pts: ENC1-A、ENC1-B、ENC2-A、ENC2-B、STO-OUT<br>5V-single-ended |
 | Protect functions | Over-current, overload, overvoltage, undervoltage, overheat, motor-feedback error, init-inhibit, motor stall, external-error, communication-error, parameter-error |
 | Operation data | Speed (1 to 6,000 RPM, limited by encoder and motor speed)<br>ACC/DEC time (0.10 sec to 10.00 sec for 3kRPM)<br>Position (signed 32 bits max)<br>Torque limit (20.0% ~ 200.0%)<br>1kHz (internal control loop) |
@@ -42,14 +42,14 @@ NOTE: This is a preliminary specification. All specifications in this document a
 
 | Item | Specifications |
 |---|---|
-| CANBUS<br>(CANBUS model only) | CANOpen, 1Mp[待確認：printed as 1Mp, possibly a unit typo; kept as printed]<br>CiA301 (Dexmart Multi-drive supported) / CiA402 device profile<br>ID set by parameter |
+| CANBUS<br>(CANBUS model only) | CANOpen, 1Mp[手冊不一致：printed 1Mp; proposal lists 1 Mbps]<br>CiA301 (Dexmart Multi-drive supported) / CiA402 device profile<br>ID set by parameter[手冊疑似錯誤：ID set by parameter is printed twice] |
 | EtherCAT<br>(EtherCAT model only) | EtherCAT: CiA402<br>CSP, PP, PV, CST, PT, HM |
 | UART | Modbus RTU、115200bps (for parameter setting) |
 
 <!-- page 3 -->
 | Item | Specifications |
 |---|---|
-| CANBUS<br>(CANBUS model only) | ID set by parameter |
+| CANBUS<br>(CANBUS model only) | ID set by parameter[手冊疑似錯誤：ID set by parameter is printed twice] |
 
 ### General Specifications
 
@@ -61,7 +61,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 | Storage Environment | Ambient temperature | -25 to 70 degC |
 | Storage Environment | Ambient humidity | < 85% RH (non-condensing) |
 | Storage Environment | Altitude | < 3000 m |
-| Dimension | Dimension | < (75) * (62) * (18) |
+| Dimension | Dimension | < (75) * (62) * (18)[手冊疑似錯誤：dimension values differ across pages] |
 | Power connectors | Power connectors | XT30 |
 | Motor Power connectors | Motor Power connectors | Wire solder through holes |
 | MOTOR-OT connectors | MOTOR-OT connectors | Wire solder pad |
@@ -78,7 +78,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 |  | 60.98 |
 |  | 1.60 |
 |  | 75.00 |
-|  | 15.63 |
+|  | 15.63[手冊疑似錯誤：dimension values differ across pages] |
 |  | Ø2.25 |
 |  | 23.25 |
 |  | 21.25 |
@@ -193,7 +193,7 @@ Pin 8 7 6 5 4 3 2 1
 |---|---|---|---|
 | MOTOR CONNECT | TP1 | MB+ | EM BRAKE |
 |  | TP2 | MB- | EM BRAKE |
-|  | TP3 |  | 3.3VDC ; MOT-OT NTC |
+|  | TP3 |  | 3.3VDC ; MOT-OT NTC[手冊不一致：MOTOR-OT vs MOT-OT NTC] |
 |  | TP4 |  | MOT-OT NTC |
 |  | U |  | Motor |
 |  | V |  | Motor |
@@ -232,7 +232,7 @@ Supply
 RX
 TX
 GND
-0 to 5V[待確認：printed beside pins 2 and 3; association unclear]
+0 to 5V
 single-ended
 0V
 5 ~ 30VDC

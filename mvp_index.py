@@ -46,6 +46,8 @@ def build() -> None:
 
 def ws(s: str) -> str:
     """Whitespace collapsed; Markdown table markup (cell bars, <br>) counts as whitespace: evidence rows are plain cell text."""
+    if V3:  # corpus_v3 notes (CONFIRM pass 1) are not manual text: evidence quotes the manual around them
+        s = retrieve.NOTE_RX.sub("", s)  # the audit shows "" restores the printed text exactly
     return " ".join(s.replace("<br>", " ").replace("|", " ").split())
 
 

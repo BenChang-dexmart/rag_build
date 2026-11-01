@@ -55,10 +55,10 @@ The EV(E02) Series is a 3-phase BLDC motor drive with electromagnetic brake cont
 
 | Model | Voltage | Output Power | Max. Peak Output Current | Continuous Output Current | Function | Support Motor Part No. |
 |---|---|---|---|---|---|---|
-| EVDR-K045CQ | 12 VDC | 200 W | 45 A | 22.5 A | Standard Model (hall) | EVM5K150◇□<br>EVM5K200◇□ |
+| EVDR-K045CQ | 12 VDC | 200 W[中英版不一致：zh p1 = 24 VDC, 350 W；en p1 = 12 VDC, 200 W (K045CQE is 24 VDC, 350 W)] | 45 A | 22.5 A | Standard Model (hall) | EVM5K150◇□<br>EVM5K200◇□ |
 | EVDR-K045CQE | 24 VDC | 350 W | 45 A | 22.5 A | Encoder Model | EVM5K350◇□ |
 | EVDR-N045CQ | 48 VDC | 750 W | 45 A | 22.5 A | Standard Model (hall) | EVM5N350◇□<br>EVM5N500◇□ |
-| EVDR-N045CQE<br>EVER-N045CQE | 48 VDC | 750 W | 45 A | 22.5 A | Encoder Model | EVM5N750◇□ |
+| EVDR-N045CQE<br>EVER-N045CQE | 48 VDC | 750 W | 45 A | 22.5 A | Encoder Model | EVM5N750◇□[中英版不一致：zh p1 = K045CQ and K045CQE each: EVM5K150, K200, K350; N045CQ and N045CQE each: EVM5N350, N500, N750；en p1 = K045CQ: K150, K200; K045CQE: K350; N045CQ: N350, N500; N045CQE/EVER: N750] |
 
 ### Product Version
 
@@ -95,11 +95,11 @@ EVDR - K 045 C Q E
 | Power Source | DC Supply Rated Voltage | VDC | 24 | 12 | 48 |
 | Power Source | Permissible Voltage Range | - | ± 15% | ± 15% | ± 15% |
 | Power Source | DC BUS Over Voltage Limit *1 | VDC | 38 | 38 | 62 |
-| Power Source | DC BUS Under Voltage Limit *1 | VDC | 18 | 8 | 30 |
+| Power Source | DC BUS Under Voltage Limit *1 | VDC | 18 | 8[中英版不一致：zh p2 = none (only 24 V: 350 W, over 38, under 18 VDC; 48 V: 750 W, 62, 30)；en p2 = extra 12 V column: 200 W, 12 VDC, over-voltage 38, under-voltage 8 VDC] | 30 |
 | Max. Peak Output Current *2 | Max. Peak Output Current *2 | A | 45 | 45 | 45 |
 | Rated Continuous Output Current (rms) | Rated Continuous Output Current (rms) | A | 22.5 | 22.5 | 22.5 |
 | Low Voltage Supply Output (Control Power) *3 | Low Voltage Supply Output (Control Power) *3 | - | +5VDC (For I/O only) | +5VDC (For I/O only) | +5VDC (For I/O only) |
-| Internal Bus Capacitance | Internal Bus Capacitance | uF | 7500<br>4500 D.02 | 7500<br>4500 D.02 | 4000<br>3000 D.02 |
+| Internal Bus Capacitance | Internal Bus Capacitance | uF | 7500<br>4500 D.02 | 7500<br>4500 D.02 | 4000<br>3000 D.02[中英版不一致：zh p2 = not listed；en p2 = 24/12 V: 7500 (4500 D.02); 48 V: 4000 (3000 D.02)] |
 
 *1. DC BUS over voltage and under voltage protect can be set between the limit range.
 
@@ -120,7 +120,7 @@ NOTE The power specification is by the drive its self.
 
 | Mode of Operation / Item | Speed / Duty / Value | Position / Value |
 |---|---|---|
-| Digital Inputs | Photocoupler input. Input resistance 6.2kΩ<br>Operated by internal power supply: 5VDC (On voltage <= 0.5 VDC)<br>Connectible external power supply: (use internal 5VDC when supply voltage is 12VDC).<br>EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)<br>EVDR-N045CQ□ 30 ~ 53VDC 50mA min. (ON voltage < 2VDC)<br>SINK / SOURCE input: Supplied through external wiring.<br>Only SINK input can be applied when high speed digital input is in use.<br>Programmable digital input functions for X1 ~ X4<br>[ ]: Default<br>[ START/STOP(FWD) ]、[ CCW/CW(REV) ]、[ FREE ]、STOP-MODE、EBRAKE/ALM-RST、[ ALM-RST ]、M0、M1、M2、EBRAKE、STOP、EXT-ERROR | Photocoupler input. Input resistance 6.2kΩ<br>Operated by internal power supply: 5VDC (On voltage <= 0.5 VDC)<br>Connectible external power supply: (use internal 5VDC when supply voltage is 12VDC).<br>EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)<br>EVDR-N045CQ□ 30 ~ 53VDC 50mA min. (ON voltage < 2VDC)<br>SINK / SOURCE input: Supplied through external wiring.<br>Only SINK input can be applied when high speed digital input is in use.<br>Programmable digital input functions for X1 ~ X4<br>[ ]: Default<br>[ START/STOP(FWD) ]、[ CCW/CW(REV) ]、[ FREE ]、STOP-MODE、EBRAKE/ALM-RST、[ ALM-RST ]、M0、M1、M2、EBRAKE、STOP、EXT-ERROR |
+| Digital Inputs | Photocoupler input. Input resistance 6.2kΩ<br>Operated by internal power supply: 5VDC (On voltage <= 0.5 VDC)<br>Connectible external power supply: (use internal 5VDC when supply voltage is 12VDC).<br>EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)<br>EVDR-N045CQ□ 30 ~ 53VDC 50mA min. (ON voltage < 2VDC)[中英版不一致：zh p3 = not stated (only high-speed input: < 2VDC)；en p2 = ON voltage < 2VDC for both 24 V and 48 V]<br>SINK / SOURCE input: Supplied through external wiring.<br>Only SINK input can be applied when high speed digital input is in use.<br>Programmable digital input functions for X1 ~ X4<br>[ ]: Default<br>[ START/STOP(FWD) ]、[ CCW/CW(REV) ]、[ FREE ]、STOP-MODE、EBRAKE/ALM-RST、[ ALM-RST ]、M0、M1、M2、EBRAKE、STOP、EXT-ERROR | Photocoupler input. Input resistance 6.2kΩ<br>Operated by internal power supply: 5VDC (On voltage <= 0.5 VDC)<br>Connectible external power supply: (use internal 5VDC when supply voltage is 12VDC).<br>EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)<br>EVDR-N045CQ□ 30 ~ 53VDC 50mA min. (ON voltage < 2VDC)<br>SINK / SOURCE input: Supplied through external wiring.<br>Only SINK input can be applied when high speed digital input is in use.<br>Programmable digital input functions for X1 ~ X4<br>[ ]: Default<br>[ START/STOP(FWD) ]、[ CCW/CW(REV) ]、[ FREE ]、STOP-MODE、EBRAKE/ALM-RST、[ ALM-RST ]、M0、M1、M2、EBRAKE、STOP、EXT-ERROR |
 | High Speed Digital Inputs | Photocoupler input. Input resistance 6.2kΩ<br>Operated by internal power supply: 5VDC (On voltage <= 0.5 VDC)<br>Connectible external power supply: | Photocoupler input. Input resistance 6.2kΩ<br>Operated by internal power supply: 5VDC (On voltage <= 0.5 VDC)<br>Connectible external power supply: |
 
 <!-- page 3 -->
@@ -133,7 +133,7 @@ NOTE The power specification is by the drive its self.
 | Analog Inputs | The input voltage range (0 ~ 5VDC or 0 ~ 10VDC), gain and off set of A1, A2 can be set by parameter. | The input voltage range (0 ~ 5VDC or 0 ~ 10VDC), gain and off set of A1, A2 can be set by parameter. |
 | High Current Outputs | Internal Power: 24VDC 2A max.<br>Programmable digital input functions for OUT1, OUT2<br>[ ]: Default<br>[ MBRAKE ]、[ NC ] | Internal Power: 48VDC 2A max.<br>Programmable digital input functions for OUT1, OUT2<br>[ ]: Default<br>[ MBRAKE ]、[ NC ] |
 | Brake Function | Regenerative brake。(battery supply power only) | Regenerative brake。(battery supply power only) |
-| Protect Function | Over-voltage, Under-voltage, Over-current, Overload, Main circuit overheat, Motor overheat, Feedback sensor error, Over-speed, EERPOM error, Communication error | Over-voltage, Under-voltage, Over-current, Overload, Main circuit overheat, Motor overheat, Feedback sensor error, Over-speed, EERPOM error, Communication error |
+| Protect Function | Over-voltage, Under-voltage, Over-current, Overload, Main circuit overheat, Motor overheat, Feedback sensor error, Over-speed, EERPOM error[手冊疑似錯誤：possible typo for EEPROM], Communication error | Over-voltage, Under-voltage, Over-current, Overload, Main circuit overheat, Motor overheat, Feedback sensor error, Over-speed, EERPOM error[手冊疑似錯誤：possible typo for EEPROM], Communication error |
 
 *1. Extended function that only support product version C.2 or later version.
 
@@ -144,9 +144,9 @@ NOTE The power specification is by the drive its self.
 | Communication Protocol | Modbus protocol (Modbus RTU or Modbus ASCII set by switch) |
 | Electrical Characteristics | EIA-485. For use of Twisted-pair wire. |
 | Transmit/Receive Method | Half-duplex communication. |
-| Baud Rate | 9600 bps、19200 bps、38400 bps、57600 bps、115200 bps |
+| Baud Rate | 9600 bps、19200 bps、38400 bps、57600 bps、115200 bps[中英版不一致：zh p3 = 19200, 38400, 57600, 115200 bps；en p3 = 9600, 19200, 38400, 57600, 115200 bps] |
 | Physical Layer (default) | UART can be set by switch(Data: 8-bit、Stop-Bit: 1-bit、Parity: None) |
-| Number of Connection Units | 14 units max. |
+| Number of Connection Units | 14 units max.[中英版不一致：zh p3 = max 14 (Multi-drive protocol max 4)；en p3 = 14 units max] |
 
 ### Speed Control Mode Specifications
 
@@ -154,7 +154,7 @@ NOTE The power specification is by the drive its self.
 |---|---|---|
 | Speed Control Range *1 | 85 ~ 3500 r/min | 10 ~ 3500 r/min |
 | Speed Regulation *2 | ± 0.5 % | ± 0.2 % |
-| Speed Setting Method | Select one of the following methods:<br>[ ]: default<br>- Analog: [External analog input A1] or internal analog VR. *3<br>- 8 digital indexing: Operation data No. 0 ~ 7 select by M0, M1, M2.<br>- Pulse input frequency (50 ~ 2kHz)<br>- Pulse input PWM (50 ~ 500Hz, 1 ~ 99% duty) | Select one of the following methods:<br>[ ]: default<br>- Analog: [External analog input A1] or internal analog VR. *3<br>- 8 digital indexing: Operation data No. 0 ~ 7 select by M0, M1, M2.<br>- Pulse input frequency (50 ~ 2kHz)<br>- Pulse input PWM (50 ~ 500Hz, 1 ~ 99% duty) |
+| Speed Setting Method | Select one of the following methods:<br>[ ]: default<br>- Analog: [External analog input A1] or internal analog VR. *3<br>- 8 digital indexing: Operation data No. 0 ~ 7 select by M0, M1, M2.<br>- Pulse input frequency (50 ~ 2kHz)<br>- Pulse input PWM (50 ~ 500Hz, 1 ~ 99% duty)[中英版不一致：zh p2 = pulse 100 ~ 2kHz; PWM 100 ~ 500Hz, 1~99% duty；en p3 = pulse 50 ~ 2kHz; PWM 50 ~ 500Hz, 1~99% duty] | Select one of the following methods:<br>[ ]: default<br>- Analog: [External analog input A1] or internal analog VR. *3<br>- 8 digital indexing: Operation data No. 0 ~ 7 select by M0, M1, M2.<br>- Pulse input frequency (50 ~ 2kHz)<br>- Pulse input PWM (50 ~ 500Hz, 1 ~ 99% duty) |
 
 <!-- page 4 -->
 
@@ -175,7 +175,7 @@ NOTE The power specification is by the drive its self.
 |---|---|
 | Traveling Amount Setting Range | -327,680,000 ~ +327,670,000 step |
 | Resolution | Max. 5000 pulse per rev. |
-| Speed Setting Range | 2 ~ 3500 r/min |
+| Speed Setting Range | 2 ~ 3500 r/min[中英版不一致：zh p2 = no range given (speed limit by 8-step digital setting only; 10 ~ 3500 r/min is the encoder model's speed range)；en p4 = 2 ~ 3500 r/min] |
 | Operating Mode | Incremental or absolute |
 | Position Command Source | Communication RS485 Multi-Drive |
 | Speed Setting Method | 8 digital indexing: Operation data No. 0 ~ 7 select by M0, M1, M2. |
@@ -384,8 +384,8 @@ The function of VR can be set by parameter. The default function is speed settin
 | Pin | Name | Description | I/O | Connector |
 |---|---|---|---|---|
 | 1 | N.C. | Reserved. | - | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
-| 2 | RS232_TXD | Drive RS232 RXD | O | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
-| 3 | RS232_RXD | Drive RS232 TXD | I | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
+| 2 | RS232_TXD | Drive RS232 RXD[手冊不一致：description and signal direction appear reversed] | O | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
+| 3 | RS232_RXD | Drive RS232 TXD[中英版不一致：zh p6 = pin 2 RS232_TXD = drive TXD; pin 3 RS232_RXD = drive RXD；en p7 = pin 2 = "Drive RS232 RXD"; pin 3 = "Drive RS232 TXD"][手冊不一致：description and signal direction appear reversed] | I | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
 | 4 | N.C. | Reserved. | - | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
 | 5 | GND | Signal ground. | SGND | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
 | 6 | RS485_TR+ | RS-485 (+) | IO | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
@@ -473,7 +473,7 @@ NOTE It is recommended to use shielded twisted pair (STP) cable for noise proble
 | 2 | MOT-OT- | Motor over temperature - (signal ground) | SGND | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 3 | ENC-Z+ | Differential encoder index input Z+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 4 | ENC-B+ | Differential encoder channel B+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
-| 5 | ENA-A+ | Differential encoder channel A+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
+| 5 | ENA-A+[手冊不一致：table and figure names differ] | Differential encoder channel A+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 6 | GND | Signal ground | SGND | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 7 | N.C. | Reserved. | - | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 8 | MOT-OT+ | Motor over temperature + | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
@@ -491,7 +491,7 @@ NOTE It is recommended to use shielded twisted pair (STP) cable for noise proble
 | 2 | MOT-OT- |
 | 3 | ENC-Z+ |
 | 4 | ENC-B+ |
-| 5 | ENC-A+ |
+| 5 | ENC-A+[手冊不一致：table and figure names differ] |
 | 6 | GND |
 | 7 | NC |
 | 8 | MOT-OT+ |
@@ -718,7 +718,7 @@ The activate logic level (ON status) of each digital output can be set to closed
 | 6 | ALM-PULSE | The ALM-PULSE generates pulse signals depends on the alarm code when an alarm has generated. |
 | 7 | BUSY-ALM-PULSE | The function of BUSY-ALM-PULSE output is the same as BUSY-OUT output when normal operation.<br>The function of BUSY-ALM-PULSE output is the same as ALM-PULSE when an alarm has generated. |
 | 11 | RUN-OUT | The RUN-OUT is ON while the motor is in operation. |
-| 12 | DIR-OUT * | The DIR-OUT is OFF while the motor is in CW operation. The DIR-OUT is ON while the motor is in CCW operation. |
+| 12 | DIR-OUT * | The DIR-OUT is OFF while the motor is in CW operation. The DIR-OUT is ON while the motor is in CCW operation.[中英版不一致：zh p8 = ON = motor CW, OFF = CCW；en p13 = OFF in CW, ON in CCW] |
 | 15 | VA-OUT2 * | The VA-OUT2 is OFF when the motor is not rotating. The VA-OUT2 is ON when the motor rotating speed is in the set value. |
 | 16 | VA-EN-OUT * | When motor is in operation the function of VA-EN-OUT is the same as VA-OUT. After any stop command:<br>When the motor rotating speed is under the set value of EN-OUT speed, the VA-EN-OUT is OFF.<br>When the motor rotating speed is over the set value of EN-OUT speed, the function of VA-EN-OUT is the same as VA-OUT. |
 
@@ -740,7 +740,7 @@ The speed setting method can be set by 「Operation Data Command Source」parame
 
 | Setting Method | Operation Data Command Source (02-03) | Description |
 |---|---|---|
-| Internal Potentiometer VR (Default) | 0 | Turning the internal potentiometer VR by an insulated screwdrive in the clockwise direction will increase the speed.<br>The ACC/DEC time, torque limit can be set by operation data No. |
+| Internal Potentiometer VR (Default) | 0[中英版不一致：zh p9 = external analog A1 (default); p2 table also brackets external pot/DC as default；en p13 = table marks "Internal Potentiometer VR (Default)", 02-03 = 0; External Analog A1 = 4] | Turning the internal potentiometer VR by an insulated screwdrive in the clockwise direction will increase the speed.<br>The ACC/DEC time, torque limit can be set by operation data No. |
 
 <!-- fig doc_id=ev-ss-en page=13 id=p13-f1 kind=other -->
 [圖] Internal Potentiometer ( VR )
@@ -816,7 +816,7 @@ When an alarm generates, the motor coast to stop, the ALM-OUT will turn ON and t
 Before resetting an alarm, always remove the cause of the alarm and ensure safety, and perform one of the reset operations specified below.
 
 - Turn the ALM-RST input OFF for more than 0.5 sec then turn it to ON for more than 0.5 sec then turn it OFF.
-- Cycle the power. When cycling the power please turn the power off for at least 1 min or till the PWR LED off then turn the power on again.
+- Cycle the power. When cycling the power please turn the power off for at least 1 min or till the PWR LED off[中英版不一致：zh p10 = at least 30 s or until PWR LED off；en p15 = at least 1 min or until PWR LED off] then turn the power on again.
 
 NOTE Some alarms can only be reset by cycling the power.
 
@@ -828,12 +828,12 @@ When an alarm generates, the ALM LED blinks. The type of alarm can be confirmed 
 
 | LED Blink | Alarm Code | Protect Function | Description |
 |---|---|---|---|
-| Blink 1 time | 1 | Over current | Excessive current has flown through the drive. Or the load exceeds the rated value has applied to the motor more than 5 sec. (the time allowed for the load exceeds the rated value could be different depends on the parameter setup.) |
+| Blink 1 time | 1 | Over current | Excessive current has flown through the drive. Or the load exceeds the rated value has applied to the motor more than 5 sec.[中英版不一致：zh p10 = no 5 s figure；en p15 = adds: load over rated for more than 5 sec] (the time allowed for the load exceeds the rated value could be different depends on the parameter setup.) |
 | Blink 2 times | 2 | Over load | The load exceeds the rated value has applied to the motor more than 5 sec. (the time allowed for the load exceeds the rated value could be different depends on the parameter setup.) |
 | Blink 3 times | 3 | Motor feedback fault | The hall sensor or encoder wiring is bad or not connected. |
 | Blink 4 times | 4 | Over voltage | The input power supply voltage has exceeded the maximum Limit of the drive. Or the inertia of the load is too large. |
 | Blink 5 times | 5 | Under voltage | The input power supply voltage is under the low limit. |
-| Blink 4 times | 6 | Drive overheat | The drive’s temperature is over its maximum limit. |
+| Blink 4 times[中英版不一致：zh p10 = blink 6 times；en p15 = "Blink 4 times" (same as code 4)][手冊疑似錯誤：same blink count as code 4] | 6 | Drive overheat | The drive’s temperature is over its maximum limit. |
 | Blink 7 times | 7 | Startup fault | The motor failed to start.<br>The motor cable is not connected correctly. |
 | Blink 8 times | 8 | EEP data error | Error in EEPROM data. (Can NOT be reset by ALM-RST input) |
 | Blink 10 times | 10 | Motor overheat | The motor’s temperature is too high. (The MOT-OT terminal has been set to ON state.) |
@@ -1124,4 +1124,3 @@ Motor
 | 5.1 | 20190910 | Added 12VDC supply voltage specifications. |
 | 5.2 | 20230214 | Release the EMI CISPR22 Class B compatible model. |
 | 5.3 | 20240814 | Correct the EMI CISPR22 Class B compatible model. |
-

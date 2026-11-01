@@ -56,7 +56,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 | Motor Power connectors | Motor Power connectors | 1217057-1 |
 | MOTOR-OT connectors | MOTOR-OT connectors | Wire solder pad |
 | IO connectors | IO connectors | SSI/BISS/RS422: DF52-6S-0.8H(21)<br>RS485: DF52-5S-0.8H(21)<br>STO: BM08B-GHS-TBT(LF)(SN) |
-| Communication connectors | Communication connectors | EtherCAT: BM04B-GHS-TBT(LF)(SN) / M04B-SRSS-TB(LF)(SN)<br>UART: DF14A-3P-1.25H(52) |
+| Communication connectors | Communication connectors | EtherCAT: BM04B-GHS-TBT(LF)(SN) / M04B-SRSS-TB(LF)(SN)[手冊不一致：M04B lacks prefix B vs preceding BM04B]<br>UART: DF14A-3P-1.25H(52) |
 
 ## Dimension (mm)
 
@@ -202,7 +202,7 @@ Pin 1 2 3 4 5 6
 | 1 | 5V |
 | 2 | RS485_A |
 | 3 | RS485_B |
-| 4 | 3V3 |
+| 4 | 3V3[手冊不一致：3V3 here vs 3.3VDC in figure] |
 | 5 | GND |
 
 1 2 3 4 5

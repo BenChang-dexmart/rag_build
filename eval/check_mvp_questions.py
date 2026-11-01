@@ -20,6 +20,7 @@ _pages, _src = {}, {}
 
 
 def ws(s):  # same as mvp_index.ws, plus NFC
+    s = re.sub(r"[ \t]*\[(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：][^\]]*\]", "", s)  # inline notes are not manual text
     return " ".join(unicodedata.normalize("NFC", s).replace("<br>", " ").replace("|", " ").split())
 
 

@@ -67,10 +67,10 @@ EVDR - K 045 C Q E
 
 | 驅動器型號 | 額定電壓 | 額定功率 | 最大輸出電流 | 連續輸出電流 | 功能說明 | 建議搭配馬達 |
 |---|---|---|---|---|---|---|
-| EVDR-K045CQ | 24 VDC | 350 W | 45 A | 22.5 A | 一般機種(霍爾回授) | EVM5K150◇□<br>EVM5K200◇□<br>EVM5K350◇□ |
+| EVDR-K045CQ | 24 VDC | 350 W [中英版不一致：zh p1 = 24 VDC, 350 W；en p1 = 12 VDC, 200 W (K045CQE is 24 VDC, 350 W)] | 45 A | 22.5 A | 一般機種(霍爾回授) | EVM5K150◇□<br>EVM5K200◇□<br>EVM5K350◇□ |
 | EVDR-K045CQE | 24 VDC | 350 W | 45 A | 22.5 A | Encoder 位置控制功能 | EVM5K150◇□<br>EVM5K200◇□<br>EVM5K350◇□ |
 | EVDR-N045CQ | 48 VDC | 750 W | 45 A | 22.5 A | 一般機種(霍爾回授) | EVM5N350◇□<br>EVM5N500◇□<br>EVM5N750◇□ |
-| EVDR-N045CQE<br>EVER-N045CQE | 48 VDC | 750 W | 45 A | 22.5 A | Encoder 位置控制功能 | EVM5N350◇□<br>EVM5N500◇□<br>EVM5N750◇□ |
+| EVDR-N045CQE<br>EVER-N045CQE | 48 VDC | 750 W | 45 A | 22.5 A | Encoder 位置控制功能 | EVM5N350◇□<br>EVM5N500◇□<br>EVM5N750◇□[中英版不一致：zh p1 = K045CQ and K045CQE each: EVM5K150, K200, K350; N045CQ and N045CQE each: EVM5N350, N500, N750；en p1 = K045CQ: K150, K200; K045CQE: K350; N045CQ: N350, N500; N045CQE/EVER: N750] |
 
 ## 產品版本與功能
 
@@ -87,14 +87,14 @@ EVDR - K 045 C Q E
 
 | 機種 / 項目 | 機種 / 項目 | 機種 / 項目 | EVDR-K045CQ / EVDR-K045CQE / 規格 | EVDR-N045CQ / EVDR-N045CQE / 規格 |
 |---|---|---|---|---|
-| 額定輸出功率 | 額定輸出功率 | W | 350 | 750 |
+| 額定輸出功率 | 額定輸出功率 | W | 350 | 750[中英版不一致：zh p2 = none (only 24 V: 350 W, over 38, under 18 VDC; 48 V: 750 W, 62, 30)；en p2 = extra 12 V column: 200 W, 12 VDC, over-voltage 38, under-voltage 8 VDC] |
 | 電源輸入 | 額定輸入電壓 | VDC | 24 | 48 |
 | 電源輸入 | 輸入電壓容許範圍 | - | ± 15% | ± 15% |
 | 電源輸入 | DC BUS 高電壓上限 *1 | VDC | 38 | 62 |
 | 電源輸入 | DC BUS 低電壓下限 *1 | VDC | 18 | 30 |
 | 最大輸出電流 *2 | 最大輸出電流 *2 | A | 45 | 45 |
 | 額定輸出電流 (rms) | 額定輸出電流 (rms) | A | 22.5 | 22.5 |
-| 內部 DC 電源供應(控制電源) *3 | 內部 DC 電源供應(控制電源) *3 | VDC | +5VDC 僅供 I/O 使用. | +5VDC 僅供 I/O 使用. |
+| 內部 DC 電源供應(控制電源) *3 | 內部 DC 電源供應(控制電源) *3 | VDC | +5VDC 僅供 I/O 使用. | +5VDC 僅供 I/O 使用.[中英版不一致：zh p2 = not listed；en p2 = 24/12 V: 7500 (4500 D.02); 48 V: 4000 (3000 D.02)] |
 
 *1. DC BUS 過電壓及低電壓保護點可藉由參數設定於此範圍內調整.
 *2. 硬體保護上限.
@@ -107,7 +107,7 @@ NOTE 本電源電力規格為驅動器獨立規格，未考慮搭配馬達.
 |---|---|---|---|
 | 支援馬達回授信號 | 支援馬達回授信號 | 霍爾 | 相對型簡線式編碼器 |
 | 支援運轉模式 | 支援運轉模式 | 轉速、Duty。預設為: 速度控制模式 | 轉速、Duty、位置控制。預設為: 速度控制模式 |
-| 轉速 | 設定方法 *1 | 可由參數設定下列任一方式: [ ]: 預設<br>- [ 外部電位器(20k ohm) 或外部 DC 電壓(0 ~ 5VDC 或 0 ~ 10VDC) ]<br>- 內部類比設定 VR<br>- 數位 8 段設定由 M0、M1、M2 組合選擇 / RS-485 通訊<br>- RS-485 Multi-Drive Lite D.00<br>- XH 脈波頻率(100 ~ 2kHz)<br>- XH PWM (100 ~ 500Hz, 1 ~ 99% duty)*2 | 可由參數設定下列任一方式: [ ]: 預設<br>- [ 外部電位器(20k ohm) 或外部 DC 電壓(0 ~ 5VDC 或 0 ~ 10VDC) ]<br>- 內部類比設定 VR<br>- 數位 8 段設定由 M0、M1、M2 組合選擇 / RS-485 通訊<br>- RS-485 Multi-Drive<br>- RS-485 Multi-Drive Lite D.00<br>- XH 脈波頻率(100 ~ 2kHz)<br>- XH PWM (100 ~ 500Hz, 1 ~ 99% duty)*2 |
+| 轉速 | 設定方法 *1 | 可由參數設定下列任一方式: [ ]: 預設<br>- [ 外部電位器(20k ohm) 或外部 DC 電壓(0 ~ 5VDC 或 0 ~ 10VDC) ]<br>- 內部類比設定 VR<br>- 數位 8 段設定由 M0、M1、M2 組合選擇 / RS-485 通訊<br>- RS-485 Multi-Drive Lite D.00<br>- XH 脈波頻率(100 ~ 2kHz)<br>- XH PWM (100 ~ 500Hz, 1 ~ 99% duty)*2 | 可由參數設定下列任一方式: [ ]: 預設<br>- [ 外部電位器(20k ohm) 或外部 DC 電壓(0 ~ 5VDC 或 0 ~ 10VDC) ]<br>- 內部類比設定 VR<br>- 數位 8 段設定由 M0、M1、M2 組合選擇 / RS-485 通訊<br>- RS-485 Multi-Drive<br>- RS-485 Multi-Drive Lite D.00<br>- XH 脈波頻率(100 ~ 2kHz)<br>- XH PWM (100 ~ 500Hz, 1 ~ 99% duty)*2[中英版不一致：zh p2 = pulse 100 ~ 2kHz; PWM 100 ~ 500Hz, 1~99% duty；en p3 = pulse 50 ~ 2kHz; PWM 50 ~ 500Hz, 1~99% duty] |
 | 轉速 | 設定範圍 *3 | 85 ~ 3500 r/min | 10 ~ 3500 r/min |
 | 轉速 | 變動率 *4 | ± 0.5 % | ± 0.2 % |
 | 加/減速時間 | 設定方法 | 可由參數設定下列任一方式: [ ]: 預設<br>- 類比設定: 外部類比輸入 A2 或 內部類比設定 VR.<br>- [ 8 段數位設定: 數位設定 1 到 3 位元(M0, M1, M2). ] | 可由參數設定下列任一方式: [ ]: 預設<br>- 類比設定: 外部類比輸入 A2 或 內部類比設定 VR.<br>- [ 8 段數位設定: 數位設定 1 到 3 位元(M0, M1, M2). ] |
@@ -118,7 +118,7 @@ NOTE 本電源電力規格為驅動器獨立規格，未考慮搭配馬達.
 | 位置 | 控制範圍 | N/A | -327,680,000 ~ +327,670,000 step |
 | 位置 | 解析度 | N/A | Max. 5000 pulse per rev. |
 | 位置 | 模式 | N/A | 相對位置移動 或 絕對位置移動 |
-| 位置 | 轉速限制 | N/A | 8 段數位設定: 數位設定 1 到 3 位元(M0, M1, M2). |
+| 位置 | 轉速限制 | N/A | 8 段數位設定: 數位設定 1 到 3 位元(M0, M1, M2). [中英版不一致：zh p2 = no range given (speed limit by 8-step digital setting only; 10 ~ 3500 r/min is the encoder model's speed range)；en p4 = 2 ~ 3500 r/min]|
 | 位置 | 加/減速時間 | N/A | 8 段數位設定: 數位設定 1 到 3 位元(M0, M1, M2). |
 
 *1. 產品版本 C.02 以前出廠預設轉速設定方法為內部類比設定 VR.
@@ -132,7 +132,7 @@ NOTE 本電源電力規格為驅動器獨立規格，未考慮搭配馬達.
 | 項目 | 規格 |
 |---|---|
 | 數位輸入信號 | 光耦合輸入方式 輸入電阻 6.2kΩ<br>內部電源動作 : 5VDC (導通電壓 0.5VDC 以下)<br>可連接的外部直流電源:<br>EVDR-K045CQ□ 24VDC ± 15% 電流 50mA 以上<br>EVDR-N045CQ□ 30 ~ 53VDC 電流 50mA 以上<br>SINK / SOURCE 邏輯: 可利用外部接線切換.<br>使用內部電源或有使用高速數位輸入時僅支援 SINK.<br>可利用參數對 X1 ~ X4 配置信號功能 [ ]: 預設功能<br>NC、[ START/STOP(FWD) ]、[ CCW/CW(REV) ]、[ FREE ]、STOP-MODE、EBRAKE/ALM-RST、[ ALM-RST ]、M0、M1 、M2、EBRAKE、STOP、EXT-ERROR、STOP-MODE2 D.00 |
-| 高速數位輸入信號 | 光耦合輸入方式 輸入電阻 6.2kΩ<br>內部電源動作 : 5VDC (導通電壓 0.5VDC 以下)<br>可連接的外部直流電源:<br>EVDR-K045CQ□ 24VDC ± 15% 電流 50mA 以上(導通電壓 2VDC 以下)<br>EVDR-N045CQ□ 30 ~ 53VDC 電流 50mA 以上(導通電壓 2VDC 以下)<br>僅支援 SINK.<br>脈波輸入頻率控制: 100 ~ 2kHz ; PWM 輸入控制: 100 ~ 500Hz, 1 ~ 99% duty<br>NOTE PWM 輸入有效 duty 為對地導通(低電平)，導通電壓 0.5VDC 以下。<br>可利用參數對 X5(XH)配置信號功能 [ ]: 預設功能<br>PULSE-INPUT、START/STOP(FWD)、CCW/CW(REV)、FREE、STOP-MODE、EBRAKE/ALM-RST、ALM-RST、[ M0 ] 、M1 、M2、EBRAKE/RUN、STOP、EXT-ERROR、STOP-MODE2 D.00 |
+| 高速數位輸入信號 | 光耦合輸入方式 輸入電阻 6.2kΩ<br>內部電源動作 : 5VDC (導通電壓 0.5VDC 以下)<br>可連接的外部直流電源:<br>EVDR-K045CQ□ 24VDC ± 15% 電流 50mA 以上(導通電壓 2VDC 以下)<br>EVDR-N045CQ□ 30 ~ 53VDC 電流 50mA 以上(導通電壓 2VDC 以下)[中英版不一致：zh p3 = not stated (only high-speed input: < 2VDC)；en p2 = ON voltage < 2VDC for both 24 V and 48 V]<br>僅支援 SINK.<br>脈波輸入頻率控制: 100 ~ 2kHz ; PWM 輸入控制: 100 ~ 500Hz, 1 ~ 99% duty<br>NOTE PWM 輸入有效 duty 為對地導通(低電平)，導通電壓 0.5VDC 以下。<br>可利用參數對 X5(XH)配置信號功能 [ ]: 預設功能<br>PULSE-INPUT、START/STOP(FWD)、CCW/CW(REV)、FREE、STOP-MODE、EBRAKE/ALM-RST、ALM-RST、[ M0 ] 、M1 、M2、EBRAKE/RUN、STOP、EXT-ERROR、STOP-MODE2 D.00 |
 | 數位輸出信號 | 開集極輸出方式<br>外部電源: 5 ~ 60 VDC 電流 80mA 以下<br>ON 電壓: 最大 2.5VDC (最大 1.6VDC D.00)<br>SINK / SOURCE 邏輯: 可利用外部接線切換.<br>可利用參數對 Y1, Y2 配置的信號功能 [ ]: 預設功能<br>SPD-OUT、[ ALM-OUT ]、[ BUSY-OUT ]、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT C.02、VA-OUT2 C.02、VA-EN-OUT C.02 |
 | 高速數位輸出信號 | 開集極輸出方式<br>外部電源: 5 ~ 60 VDC 電流 80mA 以下<br>ON 電壓: 最大 0.8VDC<br>僅支援 SINK.<br>可利用對 YH 配置的信號功能 (ENC-A 需由撥碼 SW2-6, SW2-7 設定) [ ]: 預設功能<br>[ SPD-OUT \| ENC-A ]、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT C.02、VA-OUT2 C.02、VA-EN-OUT C.02 |
 | 類比輸入信號 | 可利用參數對 A1、A2 配置使用電壓範圍(0 ~ 5VDC 或 0 ~ 10VDC) 與電壓對應轉速的增益與 off set |
@@ -147,9 +147,9 @@ NOTE 本電源電力規格為驅動器獨立規格，未考慮搭配馬達.
 | 支援通訊協定 | Modbus 協定 (Modbus RTU 或 Modbus ASCII 可用參數設定) |
 | 電器特性 | EIA-485。建議採用雙絞線 |
 | 傳送接收方式 | 半雙工通訊 |
-| 支援傳送速度 | 19200 bps、38400 bps、57600 bps、115200 bps |
+| 支援傳送速度 | 19200 bps、38400 bps、57600 bps、115200 bps[中英版不一致：zh p3 = 19200, 38400, 57600, 115200 bps；en p3 = 9600, 19200, 38400, 57600, 115200 bps] |
 | 物理層(預設) | UART 可設定(資料: 8 位元、停止位元: 1 位元、同位元: 無) |
-| 連接台數 | 最多 14 台 (Multi-drive 協定最多 4 台) |
+| 連接台數 | 最多 14 台 (Multi-drive 協定最多 4 台)[中英版不一致：zh p3 = max 14 (Multi-drive protocol max 4)；en p3 = 14 units max] |
 
 ## 一般規格
 
@@ -334,7 +334,7 @@ AWG16 ~ 10 (1.25 ~ 6mm2)
 |---|---|---|
 | 1 | N.C. | 未使用 |
 | 2 | RS232_TXD | 驅動器 RS232 TXD |
-| 3 | RS232_RXD | 驅動器 RS232 RXD |
+| 3 | RS232_RXD | 驅動器 RS232 RXD[中英版不一致：zh p6 = pin 2 RS232_TXD = drive TXD; pin 3 RS232_RXD = drive RXD；en p7 = pin 2 = "Drive RS232 RXD"; pin 3 = "Drive RS232 TXD"] |
 | 4 | N.C. | 未使用 |
 | 5 | GND | 訊號地 |
 | 6 | RS485_TR+ | RS-485 通訊信號(+) |
@@ -460,7 +460,7 @@ SW2 設定
 | CN5 | 5 | X5/XH [M0] | — |
 | CN5 | 6 | IN-COM | *使用內部電源時 IN-COM接點不使用 |
 | CN5 | 7 | GND | 0V |
-| CN5 | — | +5VDC | [待確認：+5VDC 符號未標示接到哪一端子] |
+| CN5 | — | +5VDC | |
 | CN5 | 11 | VH | +5VDC / 20.0kΩ B Type ¼ W |
 | CN5 | 12 | A1 | 外部 0 - 10 VDC |
 | CN5 | 7 | GND | 0V |
@@ -473,8 +473,8 @@ SW2 設定
 | CN5 | 15 | Y2- | — |
 | CN5 | 8 | YH [SPD-OUT / ENC-A] | R2*1 / 5 - 60 VDC 80 mA max |
 | CN5 | 7 | GND | — |
-| CN5 | — | 0V | [待確認：0V 符號未標示接到哪一端子] |
-| CN5 | — | +5VDC | [待確認：+5VDC 符號未標示接到哪一端子] |
+| CN5 | — | 0V | |
+| CN5 | — | +5VDC | |
 
 ## 輸入外部電源 SOURCE 連接
 
@@ -537,8 +537,8 @@ SW2設定
 | CN5 | 15 | Y2- | — |
 | CN5 | 7 | GND | — |
 | CN5 | 8 | YH [SPD-OUT / ENC-A] | R2*1 / 5 - 60 VDC 80 mA max |
-| CN5 | — | 0V | [待確認：0V 符號未標示接到哪一端子] |
-| CN5 | — | +5VDC | [待確認：+5VDC 符號未標示接到哪一端子] |
+| CN5 | — | 0V | |
+| CN5 | — | +5VDC | |
 
 ## 基本功能
 
@@ -576,7 +576,7 @@ NOTE 其他擴充功能詳細資訊，請參閱使用說明書。
 | 輸出 | 6 | ALM-PULSE | 當 Alarm 發生時，ALM-PULSE 輸出產生與 Alarm 錯誤碼對應的脈波。 | - | - |
 | 輸出 | 7 | BUSY-ALM-PULSE | 當正常時，BUSY-ALM-PULSE 輸出功能與 BUSY OUT 輸出相同。<br>當 Alarm 發生時，BUSY-ALM-PULSE 輸出功能與 ALM-PULSE 輸出相同。 | - | - |
 | 輸出 | 11 | RUN-OUT | 當馬達運轉中 RUN-OUT 為「ON」，當馬達靜止，RUN-OU 為「OFF」。 | 馬達運轉中 | 馬達靜止 |
-| 輸出 | 12 | DIR-OUT C.02 | 輸出馬達轉向的信號。 | 馬達 CW 轉 | 馬達 CCW 轉 |
+| 輸出 | 12 | DIR-OUT C.02 | 輸出馬達轉向的信號。 | 馬達 CW 轉 | 馬達 CCW 轉[中英版不一致：zh p8 = ON = motor CW, OFF = CCW；en p13 = OFF in CW, ON in CCW] |
 | 輸出 | 15 | VA-OUT2 C.02 | 馬達停止時 VA-OUT2 輸出為「OFF」。當轉速到達所設定的範圍內時，VA-OUT2 輸出為「ON」。 | 轉速到達 | 馬達停止 |
 
 | I/O | 編號 | 名稱 | 說明 | 設定狀態說明 / ON | 設定狀態說明 / OFF |
@@ -609,7 +609,7 @@ NOTE 以下僅列出廠預設的設定方式，其他設定方式請參閱使用
 
 ## 轉速 設定
 
-預設轉速調整方式為使用外部類比 A1(電壓)調速。
+預設轉速調整方式為使用外部類比 A1(電壓)調速。[中英版不一致：zh p9 = external analog A1 (default); p2 table also brackets external pot/DC as default；en p13 = table marks "Internal Potentiometer VR (Default)", 02-03 = 0; External Analog A1 = 4]
 其他調整方式可使用「運轉資料來源設定」參數(ID:02-03)與
 「轉速調整方法」參數(ID:02-10)設定。
 
@@ -736,7 +736,7 @@ OFF
 
 當有異常發生，本驅動器將啟動異常保護功能。保護功能作動時，馬達自然停止。ALM-OUT 輸出作動。驅動器面板上的 ALM LED 開始慢速閃爍。
 要解除保護功能，可在異常問題排除，確保安全後，以 ALM-RESET 輸入或是重新開啟電源解除。
-重新開啟電源，請切斷驅動器主電源，等待足夠的時間 (至少 30 秒或待 PWR LED 指示燈熄滅)，再重新給予電源。
+重新開啟電源，請切斷驅動器主電源，等待足夠的時間 (至少 30 秒或待 PWR LED 指示燈熄滅)，再重新給予電源。[中英版不一致：zh p10 = at least 30 s or until PWR LED off；en p15 = at least 1 min or until PWR LED off]
 
 NOTE 若驅動器處在可運轉之狀態(例如 START/STOP 為 ON)，無法解除保護功能。請務必讓馬達停止後，再解除。
 
@@ -746,12 +746,12 @@ NOTE 若驅動器處在可運轉之狀態(例如 START/STOP 為 ON)，無法解�
 
 | LED 狀態 | 錯誤碼 | 保護功能 | 說明 |
 |---|---|---|---|
-| 閃爍 1 次 | 1 | 過電流 | 有大電流通過驅動器。過載堵轉。 |
+| 閃爍 1 次 | 1 | 過電流 | 有大電流通過驅動器。過載堵轉。[中英版不一致：zh p10 = no 5 s figure；en p15 = adds: load over rated for more than 5 sec] |
 | 閃爍 2 次 | 2 | 過負載 | 施加負載超過額定負載 5 秒以上。<br>施加附載超過轉矩限制 X 秒以上。(X 因參數設定而不同)。 |
 | 閃爍 3 次 | 3 | 馬達回授訊號錯誤 | 霍爾或 Encoder 訊號異常或未連接。 |
 | 閃爍 4 次 | 4 | 過電壓 | 電源輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
 | 閃爍 5 次 | 5 | 低電壓 | 電源輸入電壓低於驅動器可接受的下限。 |
-| 閃爍 6 次 | 6 | 驅動器過溫 | 驅動器的溫度高於可承受的上限。 |
+| 閃爍 6 次[中英版不一致：zh p10 = blink 6 times；en p15 = "Blink 4 times" (same as code 4)] | 6 | 驅動器過溫 | 驅動器的溫度高於可承受的上限。 |
 | 閃爍 7 次 | 7 | 起動失敗 | 馬達無法起動。馬達動力 UVW 連接不良。 |
 | 閃爍 8 次 | 8 | EEP 資料錯誤 | EEP 內部資料錯誤(無法使用 ALM-RST 解除)。 |
 | 閃爍 10 次 | 10 | 馬達過溫 | 馬達溫度過高(馬達過溫輸入端子為作動狀態)。 |

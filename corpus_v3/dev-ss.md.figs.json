@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "b9e92c17229e7278bf098098f4435d95bc25f2d139165385215ac8bb9307e22a",
+ "markdown_sha256": "9a804a43dbb56dd74f3d6d1c3413365d6dbdcb139ce7a684465725c3600e93b6",
  "figures": [
   {
    "id": "p1-f1",
@@ -57,7 +57,7 @@
    "kind": "wiring",
    "lines": [
     251,
-    403
+    405
    ],
    "image": "figs/dev-ss/p5-f1.png"
   },
@@ -66,8 +66,8 @@
    "page": 6,
    "kind": "dimension",
    "lines": [
-    411,
-    425
+    413,
+    427
    ],
    "image": "figs/dev-ss/p6-f1.png"
   },
@@ -76,8 +76,8 @@
    "page": 6,
    "kind": "dimension",
    "lines": [
-    429,
-    433
+    431,
+    435
    ],
    "image": "figs/dev-ss/p6-f2.png"
   },
@@ -86,8 +86,8 @@
    "page": 6,
    "kind": "dimension",
    "lines": [
-    440,
-    450
+    442,
+    452
    ],
    "image": "figs/dev-ss/p6-f3.png"
   },
@@ -96,8 +96,8 @@
    "page": 6,
    "kind": "dimension",
    "lines": [
-    452,
-    464
+    454,
+    466
    ],
    "image": "figs/dev-ss/p6-f4.png"
   }

@@ -258,6 +258,7 @@ def detect_short_refs(n: str, numbers: dict[str, str], word: re.Pattern, claimed
             "status": status, "words": sorted({w for w in words if w})}  # the words of the occurrences that look
 
 
+NOTE_RX = re.compile(r"[ \t]*\[(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：][^\]]*\]")  # corpus_v3 inline notes (verify.UNCERTAIN)
 V3_DOC_TYPES = ("product_spec", "user_manual", "communication_manual", "protocol_manual", "procedure")  # corpus_v3/corpus.json
 
 

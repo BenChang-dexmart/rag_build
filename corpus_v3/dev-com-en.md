@@ -63,8 +63,8 @@ Query
 | Character | Name | Description |
 |---|---|---|
 | Tb1 | Timeout duration | If the slave does not receive any query over the interval set by the parameter 05-17, a timeout error is generated (default = no timeout monitor). |
-| Tb2 | Transmission waiting time | The time after the slave switches its communication line to the transmission mode upon receiving a query from the master. It is about 3 ~ 3ms.<br>In Modbus RTU, the actual transmission waiting time is the C3.5 + processing time + Tb2. |
-| Tb3 | Broadcasting interval | The minimum interval between the broadcasting query and the next query. A time equal to or longer than the silent interval (C3.5) plus 5ms is required. |
+| Tb2 | Transmission waiting time | The time after the slave switches its communication line to the transmission mode upon receiving a query from the master. It is about 3 ~ 3ms[手冊疑似錯誤：appears wrong (notes)][中英版不一致：zh p3 = about 3 ~ 5 ms；en p3 = about 3 ~ 3ms].<br>In Modbus RTU, the actual transmission waiting time is the C3.5 + processing time + Tb2. |
+| Tb3 | Broadcasting interval | The minimum interval between the broadcasting query and the next query. A time equal to or longer than the silent interval (C3.5) plus 5ms[中英版不一致：zh p3 = C3.5 + 10 ms or more；en p3 = C3.5 + 5ms] is required. |
 | C3.5 | Silent interval | The interval between queries. If this time is less than 3.5 characters long, the drive may not respond.<br>The silent interval should be 1.75ms when the baud rate is over 19200 bps.<br>NOTE Silent interval can be set by parameter 09-21 to make it shorter than the standard Modbus protocol to a minimum of 0.5ms. |
 
 ## 2.1 2.1 Query message
@@ -87,9 +87,9 @@ The drive supports following Modbus function code:
 
 | FC (Function Code) | Description | Broadcast |
 |---|---|---|
-| 03h | Read from holding registers (1 to 16). | No |
+| 03h | Read from holding registers (1 to 16)[中英版不一致：zh p4 = up to 32；en p4 = 1 to 16]. | No |
 | 06h | Write to a holding register. | Yes |
-| 10h (16) | Write to multiple holding registers (1 to 16). | Yes |
+| 10h (16) | Write to multiple holding registers (1 to 16)[中英版不一致：zh p4 = up to 32；en p4 = 1 to 16]. | Yes |
 
 Data
 
@@ -191,7 +191,7 @@ Example of exception response
 
 ## 2.3.1 2.3.1 Read holding register (03h)
 
-The function code to read holding registers. Up to 16 successive registers (16x16bits) can be read in one query.
+The function code to read holding registers. Up to 16 successive registers (16x16bits)[中英版不一致：zh p7 = up to 32 consecutive (16 x 32 bits)；en p7 = up to 16 successive (16x16bits)] can be read in one query.
 
 Example
 
@@ -211,11 +211,11 @@ Query
 | Slave ID | Slave ID | 01h | Slave ID = 1 |
 | Function Code | Function Code | 03h | Read holding registers |
 | Data | Register address (upper) | 03h | The register address to start reading from. |
-| Data | Register address (lower) | 08h | The register address to start reading from. |
+| Data | Register address (lower) | 08h[中英版不一致：zh p7 = 0300h (addr bytes 03h 00h)；en p7 = 0308h (addr bytes 03h 08h)] | The register address to start reading from. |
 | Data | Data value (upper) | 00h | The number of holding registers to read. (2 = 0002h) |
 | Data | Data value (lower) | 02h | The number of holding registers to read. (2 = 0002h) |
 | CRC (lower) | CRC (lower) | 45h | Calculated CRC-16. |
-| CRC (upper) | CRC (upper) | 8Dh | Calculated CRC-16. |
+| CRC (upper) | CRC (upper) | 8Dh[中英版不一致：zh p7 = C4h (lower), 4Fh (upper)；en p7 = 45h (lower), 8Dh (upper)] | Calculated CRC-16. |
 
 Response
 
@@ -242,7 +242,7 @@ Write operation data for speed No.0 to the RAM address.
 | Description | Register address (hex) | Data value (hex) | Decimal value |
 |---|---|---|---|
 | Digital speed No.0 RAM (upper) | 3Fh | 01h | 300 |
-| Digital speed No.0 RAM (lower) | 08h | 2Ch | 300 |
+| Digital speed No.0 RAM (lower) | 08h[中英版不一致：zh p8 = 3F00h；en p8 = 3F08h] | 2Ch | 300 |
 
 Query
 
@@ -255,7 +255,7 @@ Query
 | Data | Written data value (upper) | 01h | Written value for the holding register. |
 | Data | Written data value (lower) | 2Ch | Written value for the holding register. |
 | CRC (lower) | CRC (lower) | 04h | Calculated CRC-16. |
-| CRC (upper) | CRC (upper) | 51h | Calculated CRC-16. |
+| CRC (upper) | CRC (upper) | 51h[中英版不一致：zh p8 = 85h / 93h；en p8 = 04h / 51h] | Calculated CRC-16. |
 
 Response
 
@@ -268,11 +268,11 @@ Response
 | Data | Written data value (upper) | 01h | Same as query |
 | Data | Written data value (lower) | 2Ch | Same as query |
 | CRC (lower) | CRC (lower) | 04h | Calculated CRC-16. |
-| CRC (upper) | CRC (upper) | 51h | Calculated CRC-16. |
+| CRC (upper) | CRC (upper) | 51h[中英版不一致：zh p8 = 85h / 93h；en p8 = 04h / 51h] | Calculated CRC-16. |
 
 ## 2.3.3 2.3.3 Writing to multiple holding registers (10h)
 
-The function code to write data to up to 16 successive holding registers.
+The function code to write data to up to 16 successive holding registers[中英版不一致：zh p9 = up to 32 addresses；en p9 = up to 16 successive registers].
 
 Example
 
@@ -296,7 +296,7 @@ Query
 | Slave ID | Slave ID | 02h | Slave ID = 2 |
 | Function Code | Function Code | 10h | Writing to holding registers |
 | Data | Register address (upper) | 3Fh | Register address to start writing from |
-| Data | Register address (lower) | 08h | Register address to start writing from |
+| Data | Register address (lower) | 08h[中英版不一致：zh p9 = 3F00h to 3F03h；en p9 = 3F08h to 3F0Bh] | Register address to start writing from |
 | Data | Number of registers (upper) | 00h | Number of registers to be written from the starting register address. |
 | Data | Number of registers (lower) | 04h | Number of registers to be written from the starting register address. |
 | Data | Daya byte count | 08h | 2 * the number of holding registers to write. |
@@ -309,7 +309,7 @@ Query
 | Data | Written value for holding register address+3 (upper) | 02h | Written value for holding register address 3F0Bh |
 | Data | Written value for holding register address+3 (lower) | 58h | Written value for holding register address 3F0Bh |
 | CRC (lower) | CRC (lower) | 8Dh | Calculated CRC-16. |
-| CRC (upper) | CRC (upper) | D5h | Calculated CRC-16. |
+| CRC (upper) | CRC (upper) | D5h[中英版不一致：zh p9 = 6Ch / 0Ah；en p9 = 8Dh / D5h] | Calculated CRC-16. |
 
 Response
 
@@ -322,7 +322,7 @@ Response
 | Data | Number of registers (upper) | 00h | Same as query |
 | Data | Number of registers (lower) | 04h | Same as query |
 | CRC (lower) | CRC (lower) | 4Ch | Calculated CRC-16. |
-| CRC (upper) | CRC (upper) | 2Fh | Calculated CRC-16. |
+| CRC (upper) | CRC (upper) | 2Fh[中英版不一致：zh p10 = CDh / EDh；en p10 = 4Ch / 2Fh] | Calculated CRC-16. |
 
 ## 3 3. Registers, operation data, and parameters
 
@@ -436,7 +436,7 @@ It is suggested to use monitor data instead for the communication control.
 | 0019h | 26 | 1 | M2 ACC Time | Channel 2 motor acceleration time (from 0 to 3000RPM). | 0 ~ 65535 (0.1sec) |
 | 0019h | 26 | 2 | Reserved | - | - |
 | 001Ah | 27 | 0 | M2 Current | Channel 2 motor phase current. | 0 ~ 65535 (0.01A) |
-| 001Ah | 27 | 1 | M2 DEC Time | Channel 2 motor acceleration time (from 3000 to 0 RPM). | 0 ~ 65535 (0.1sec) |
+| 001Ah | 27 | 1 | M2 DEC Time | Channel 2 motor acceleration time[手冊疑似錯誤：wrong term for a deceleration row (notes)] (from 3000 to 0 RPM). | 0 ~ 65535 (0.1sec) |
 | 001Ah | 27 | 2 | M2 CMD POS(H) | The target position Index/Reg(H) of channel 2 motor. | 0 ~ 65535 |
 | 001Ah | 27 | 3 | M2 Avg Current | Channel 2 motor averaged phase current. | 0 ~ 65535 (0.01A) |
 | 001Bh | 28 | 0/3 | M2 output % | Channel 2 motor output %<br>+: The output torque and the motor operation direction are the same.<br>-: The output torque and the motor operation direction are opposite. | -1000 ~ +1000 (0.1%) |
@@ -469,7 +469,7 @@ It is suggested to use monitor data instead for the communication control.
 | 5 | FAULT | When an alarm generates, the motor stops, and the state will be FAULT. There will be no output from the drive to the motor.<br>Priority lower than SERVO-OFF. | Release when the FREE is ON otherwise it locks. |
 | 6 | WAIT/INHIBIT (SERVO OFF) | The drive output is disabled when one of the follow conditions holds:<br>SERVO-ON (input or command) is OFF when parameter 01-10/01-26 is 1 or 2 (Enable by SERVO-ON input).<br>Main power (B+) is lower than the under-voltage protect value。 | Release when 01-10/01-26 is 2.<br>Release when 01-10/01-26 is 0 or 1 and FREE is ON |
 | 7 | MOVING(SERVO ON) | The motor is in position control mode when 01-11/01-27 is 2 and SERVO-ON is ON.<br>This is state is for encoder motor only. | Release. |
-| 9 | SLIGHT-POS-KEEPING | The drive holds the motor position when it stops with a max of 50% rated torque when 01-15/01-13 is set to 2 (slight-position-keeping). | Release. |
+| 9 | SLIGHT-POS-KEEPING | The drive holds the motor position when it stops with a max of 50% rated torque when 01-15/01-13[中英版不一致：zh p15 = 01-15/01-31；en p15 = 01-15/01-13] is set to 2 (slight-position-keeping). | Release. |
 | *1. Magnetic Brake Output: Release = closed circuit, Lock = open circuit. | *1. Magnetic Brake Output: Release = closed circuit, Lock = open circuit. | *1. Magnetic Brake Output: Release = closed circuit, Lock = open circuit. | *1. Magnetic Brake Output: Release = closed circuit, Lock = open circuit. |
 
 ## 3.3.3 3.3.3 Monitor data
@@ -479,7 +479,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | Register | No. | Field name | Description | Range |
 |---|---|---|---|---|
 | 4600h | 1 | M1 Motor State | Channel 1 motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
-| 4061h | 2 | M1 Alarm No. | The present alarm code of channel 1 motor. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
+| 4061h[手冊疑似錯誤：PDF suspect monitor register address] | 2 | M1 Alarm No. | The present alarm code of channel 1 motor. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
 | 4602h | 3 | M1 Op. Data No. | The current operation data No. of channel 1 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 4603h | 4 | M1 CMD Speed | Target speed of the channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
 | 4604h | 5 | M1 Speed | The current speed of channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
@@ -508,7 +508,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4618h | 25 | XH1 Frequency | The pulse frequency when XH1 as pulse input. | 0 ~ 65535 (Hz) |
 | 4619h ~ 461Fh | 26 ~ 32 | Reserved | - | - |
 | 4A00h | 1 | M2 motor state | Channel 2 motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
-| 4A61h | 2 | M2 Alarm No. | The present alarm code of channel 2 motor. | Refer to “A1 -Protect and alarm code |
+| 4A61h[手冊疑似錯誤：PDF suspect monitor register address] | 2 | M2 Alarm No. | The present alarm code of channel 2 motor. | Refer to “A1 -Protect and alarm code |
 | 4A02h | 3 | M2 Op. Data No. | The current operation data No. of channel 2 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 4A03h | 4 | M2 CMD Speed | Target speed of the channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
 | 4A04h | 5 | M2 Speed | The current speed of channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
@@ -527,12 +527,12 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4A0Eh | 15 | A1X input voltage | The current voltage of analog input A1X. | 0 ~ 65535 (0.01V) |
 | 4A0Fh | 16 | XH2 Duty | The PWM duty when XH2 is PWM input. | 0 ~ 1000 (0.1%) |
 | 4A10h | 17 | XH2 Frequency | The pulse frequency when XH2 as pulse input. | 0 ~ 65535 (Hz) |
-| 411h | 18 | Direct IO output status Bit | A binary bit field that each bit as an output state.<br>Bit0=Y0, Bit1=Y1, Bit2=YH0, Bit3=YH1, Bit4=YH2, Bit5=YH3, Bit6 ~Bit15=Reserved. | 0 = OFF<br>1 = ON |
-| 4612h | 19 | M2 Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32768 ~+32767 counts |
-| 4613h | 20 | M2 CMD POS(H) | The target position Index/Reg(H) of channel 2 motor. | 0 ~ 65535 |
-| 4614h | 21 | M2 CMD POS(L) | The target position Pos/Reg(L) of channel 2 motor. | 0 ~ 65535 |
-| 4615h | 22 | M2 POS (H) | The position Index/Reg(H) of channel 2 motor. | 0 ~ 65535 |
-| 4A616h | 23 | M2 POS(L) | The position Pos/Reg(L) of channel 2 motor. | 0 ~ 65535 |
+| 411h[手冊疑似錯誤：PDF suspect monitor register address] | 18 | Direct IO output status Bit | A binary bit field that each bit as an output state.<br>Bit0=Y0, Bit1=Y1, Bit2=YH0, Bit3=YH1, Bit4=YH2, Bit5=YH3, Bit6 ~Bit15=Reserved. | 0 = OFF<br>1 = ON |
+| 4612h[手冊疑似錯誤：PDF suspect monitor register address] | 19 | M2 Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32768 ~+32767 counts |
+| 4613h[手冊疑似錯誤：PDF suspect monitor register address] | 20 | M2 CMD POS(H) | The target position Index/Reg(H) of channel 2 motor. | 0 ~ 65535 |
+| 4614h[手冊疑似錯誤：PDF suspect monitor register address] | 21 | M2 CMD POS(L) | The target position Pos/Reg(L) of channel 2 motor. | 0 ~ 65535 |
+| 4615h[手冊疑似錯誤：PDF suspect monitor register address] | 22 | M2 POS (H) | The position Index/Reg(H) of channel 2 motor. | 0 ~ 65535 |
+| 4A616h[手冊疑似錯誤：PDF suspect monitor register address] | 23 | M2 POS(L) | The position Pos/Reg(L) of channel 2 motor. | 0 ~ 65535 |
 | 4A17h | 24 | XH3 Duty | The PWM duty when XH3 is PWM input. | 0 ~ 1000 (0.1%) |
 | 4A18h | 25 | XH3 Frequency | The pulse frequency when XH3 as pulse input. | 0 ~ 65535 (Hz) |
 | 4A19h ~ 4A1Fh | 26 ~ 32 | Reserved | - | - |
@@ -630,8 +630,8 @@ There are 4 data per operation data which can be selected by the operation data 
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Range | Default | Effective |
 |---|---|---|---|---|---|---|---|
-| 04-09 ~ 04-12 | M1 ACC Time Rate No.0 ~ M1 ACC Time Rate No.3 | 0408h ~ 040Bh | 4008h ~ 400Bh | Ch1 motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
-| 04-13 ~ 04-16 | M1 DEC Time Rate No.0 ~ M1 DEC Time Rate No.3 | 040Ch ~ 040Fh | 400Ch ~ 400Fh | Ch1 motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
+| 04-09 ~ 04-12 | M1 ACC Time Rate No.0 ~ M1 ACC Time Rate No.3 | 0408h ~ 040Bh | 4008h ~ 400Bh[中英版不一致：zh p21 = ID 04-05~04-08, EEP 0404h~0407h, RAM 4004h~4007h；en p21 = ID 04-09~04-12, EEP 0408h~040Bh, RAM 4008h~400Bh] | Ch1 motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
+| 04-13 ~ 04-16 | M1 DEC Time Rate No.0 ~ M1 DEC Time Rate No.3 | 040Ch ~ 040Fh | 400Ch ~ 400Fh | Ch1 motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)[中英版不一致：zh p21 = absent (only "1 = disabled")；en p21 = 1 ~ 15000 (1ms)]<br>1 = not in use | 1 | A |
 | 04-21 ~ 04-24 | M2 ACC Time Rate No.0 ~ M2 ACC Time Rate No.3 | 0414h ~ 0417h | 4014h ~ 4017h | Ch2 motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
 | 04-29 ~ 04-32 | M2 DEC Time Rate No.0 ~ M2 DEC Time Rate No.3 | 041Ch ~ 041Fh | 401Ch ~ 401Fh | Ch2 motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
 
@@ -650,7 +650,7 @@ There are 4 data per operation data which can be selected by the operation data 
 | 01-09<br>01-25 | Reserved | 0108h<br>0118h | 3D08h<br>3D18h | Reserved | 35 | D | S/D/P |
 | 01-10<br>01-26 | M1 Drive Enable<br>M2 Drive Enable | 0109h<br>0119h | 3D09h<br>3D19h | The drive can only output to the motor after enabled.<br>0: Enable when power up.<br>1: Enable by SERVO-ON input. MBRAKE is controlled by FREE input.<br>2: Enable by SERVO-ON input. MBRAKE is released in SERVO-OFF state. | 0 | C | S/D/P |
 | 01-11<br>01-27 | M1 Control mode<br>M2 Control mode | 010Ah<br>011Ah | 3D0Ah<br>3D1Ah | 0: Speed (closed-loop)<br>1: Duty (open-loop)<br>2: Position (Multi-drive) | 0 | C | S/D/P |
-| 01-12<br>01-28 | M1 Duty/Speed control source<br>M2 Duty/Speed control source | 010Bh<br>011Bh | 3D0Bh<br>3D1Bh | 0: A1X/A2X (Analog input)<br>1: Digital (Parameter Indexing)<br>2: XH0 PFM(Pulse frequency)<br>3: XH0 PWM<br>4: Multi-Drive Lite | 0 | C | S/D |
+| 01-12<br>01-28 | M1 Duty/Speed control source<br>M2 Duty/Speed control source | 010Bh<br>011Bh | 3D0Bh<br>3D1Bh | 0: A1X/A2X[中英版不一致：zh p22 = A0X/A1X；en p22 = A1X/A2X] (Analog input)<br>1: Digital (Parameter Indexing)<br>2: XH0 PFM(Pulse frequency)<br>3: XH0 PWM<br>4: Multi-Drive Lite | 0 | C | S/D |
 | 01-13<br>01-29 | M1 Position control method<br>M2 Position control method | 010Ch<br>011Ch | 3D0Ch<br>3D1Ch | 0: Multi-CMD | 0 | C | P |
 | 01-14<br>01-30 | M1 Action when input under threshold.<br>M2 Action when input under threshold. | 010Dh<br>011Dh | 3D0Dh<br>3D1Ch | Operation when analog / pulse input is smaller than threshold:<br>0: stop<br>1: run with min speed | 0 | C | S/D |
 
@@ -663,8 +663,8 @@ There are 4 data per operation data which can be selected by the operation data 
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Def. | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
-| 02-01 | Max speed | 0200h | 3E00h | Only effective when parameter 01-12/01-28 is 0,2 or 3. Speed upper limit when set by analog / pulse input.<br>100 ~ 10,000 r/min. | 3000 | C | S/D |
-| 02-02 | Min speed | 0201h | 3E01h | Only effective when parameter 01-12/01-28 is 0,2 or 3. Speed lower limit when set by analog / pulse input.<br>Encoder model: 1 ~ 10,000 r/min<br>Hall model: 60 ~ 10,000 r/min | 85 | C | S/D |
+| 02-01 | Max speed | 0200h | 3E00h | Only effective when parameter 01-12/01-28 is 0,2 or 3. Speed upper limit when set by analog / pulse input.<br>100 ~ 10,000 r/min.[中英版不一致：zh p23 = absent；en p23 = 100 ~ 10,000 r/min] | 3000 | C | S/D |
+| 02-02 | Min speed | 0201h | 3E01h | Only effective when parameter 01-12/01-28 is 0,2 or 3. Speed lower limit when set by analog / pulse input.<br>Encoder model: 1 ~ 10,000 r/min<br>Hall model: 60 ~ 10,000 r/min[中英版不一致：zh p23 = absent；en p23 = encoder 1 ~ 10,000; hall 60 ~ 10,000 r/min] | 85 | C | S/D |
 | 02-03 | Analog ACC/DEC time max (Reserved) | 0202h | 3E02h | The max setting for ACC/DEC time set by analog input. Time in msec for 3000r/min or 100% duty change (Range 100 ~ 15,000 msec). | 1000 | C | S/D |
 | 02-04 | Analog ACC/DEC time min (Reserved) | 0203h | 3E03h | The min setting for ACC/DEC time set by analog input. Time in msec for 3000r/min or 100% duty change (Range 100 ~ 15,000 msec). | 1000 | C | S/D |
 | 02-05 | Analog torque limit max (Reserved) | 0204h | 3E04h | The max setting for torque limit set by analog input in 0.10%. | 2000 | C | S/D |
@@ -684,7 +684,7 @@ There are 4 data per operation data which can be selected by the operation data 
 | 02-15 | Speed display data refresh rate | 020Eh | 3E0Eh | The update rate of motor speed register in dynamic data and monitor data (*does not affect control response).<br>0: 10Hz<br>1: 20Hz<br>2: 50Hz<br>3: 100Hz | 0 | C | S/D/P |
 | 02-16 | Reserved | 020Fh | 3E0Fh | Reserved | 0 | - | - |
 | 02-17 | Single / dual mode | 0210h | 3E10h | 0: Drive two independent motor. One by each ch.<br>1: Drive a single motor with two channel in parallel (feedback signal to M1 connector). | 0 | D | S/D/P |
-| 02-18 | Rated Output % | 0211h | 3E11h | Set the rated output ratio depends on the motor.<br>500 ~ 1000 (Unit:0.1%) | 1000 | D | S/D/P |
+| 02-18 | Rated Output % | 0211h | 3E11h | Set the rated output ratio depends on the motor.<br>500 ~ 1000 (Unit:0.1%) | 1000[中英版不一致：zh p24 = absent (default 1000 only)；en p24 = 500 ~ 1000 (0.1%), default 1000] | D | S/D/P |
 | 02-19 | PWM Freq | 0212h | 3E12h | The output PWM frequency. Do not change.<br>Please contact our support if you need to change this parameter. | 2 | D | S/D/P |
 | 02-20 ~ 02-32 | Reserved | 0213h ~ 021Fh | 3E13h ~ 3E1Fh | Reserved | - | - | - |
 
@@ -692,7 +692,7 @@ There are 4 data per operation data which can be selected by the operation data 
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Def. | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
-| 05-01 | Reserved | 0500h | 4100h | Reserved | 2 | C | S/D/P |
+| 05-01 | Reserved | 0500h | 4100h | Reserved | 2 | C | S/D/P[中英版不一致：zh p24 = - / - / -；en p24 = 2 / C / S/D/P] |
 | 05-02 | Initial operation error | 0501h | 4101h | Alarm when main power supply was cycled during START/STOP, FWD, REV input is ON.<br>0: initial operation error disabled<br>1: initial operation error enabled | 0 | C | S/D/P |
 | 05-03 | Motor feedback signal alarm | 0502h | 4102h | Hall model:<br>0: disabled<br>1, 2: enabled<br>Encoder model:<br>0,1: position overflow alarm enabled.<br>2: position overflow alarm disabled. | 2 | C | S/D/P |
 | 05-04 | Over speed alarm | 0503h | 4103h | Generates an alarm when the motor speed is higher than this value.<br>0: disabled<br>1 ~ 10,000 r/min | 4300 | C | S/D/P |
@@ -741,7 +741,7 @@ There are 4 data per operation data which can be selected by the operation data 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
 | 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 64767 | C | S/D/P |
-| 06-17 | Output Y0 function | 0610h | 4210h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 102 | C | S/D/P |
+| 06-17 | Output Y0 function | 0610h | 4210h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only.[中英版不一致：zh p27 = "102 is ALM-OUT of axis 1"; +0 or +100 = axis 1, +200 = axis 2；en p27 = "202 is ALM-OUT for M2 only"; +100 = M1, +200 = M2] | 102 | C | S/D/P |
 | 06-18 | Output Y1 function | 0611h | 4211h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 202 | C | S/D/P |
 | 06-19 | Output Y2 (YH0) function | 0612h | 4212h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 0 | C | S/D/P |
 | 06-20 | Output Y3 (YH1) function | 0613h | 4213h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 101 | C | S/D/P |
@@ -892,7 +892,7 @@ Query
 | Character | Name | Description |
 |---|---|---|
 | Tb3 | Broadcasting interval | The minimum interval between the broadcasting query and the next query. It takes about 10 msec to control two drives with response. |
-| C3.5 | Silent interval | The interval between queries. If this time is less than 3.5 characters long, the drive may not respond. The silent interval should be 1.75ms when the baud rate is 19200 bps. (Silent intervals can be set by parameter 09-21 to make it shorter). |
+| C3.5 | Silent interval | The interval between queries. If this time is less than 3.5 characters long, the drive may not respond. The silent interval should be 1.75ms when the baud rate is 19200 bps[中英版不一致：zh p31 = baud rate over 19200 bps；en p32 = baud rate is 19200 bps]. (Silent intervals can be set by parameter 09-21 to make it shorter). |
 
 ## 4.3 4.3 Multi-drive command data
 
@@ -908,7 +908,7 @@ There are two types of position command.
 | 0 / 1 | Speed (position operation) | Set by operation data register with standard Modbus protocol. | -4,000 to 4,000 r/min |
 | 0 / 1 | Acceleration time | Set by operation data register with standard Modbus protocol. | 0.1 to 10.0 sec (0 to 3000 r/min) |
 | 0 / 1 | Deceleration time | Set by operation data register with standard Modbus protocol. | 0.1 to 10.0 sec (3000 to 0 r/min) |
-| 0 / 1 | Torque limit | Set by operation data register with standard Modbus protocol. | 0 to 200.0 % |
+| 0 / 1 | Torque limit | Set by operation data register with standard Modbus protocol. | 0 to 200.0 %[中英版不一致：zh p31 = absent: acceleration time, deceleration time, torque limit；en p32 = 0.1 to 10.0 sec; 0.1 to 10.0 sec; 0 to 200.0 % (plus a speed (position operation) row, -4,000 to 4,000 r/min)] |
 
 ## 4.3.1 4.3.1 Multi-drive command data format (DATAn)
 
@@ -918,7 +918,7 @@ Speed command data
 
 Singed int(16 bits) with low bytes (DATAn-2) only.
 
-Default range(unit) : -4000 to 4000 (r/min)
+Default range(unit) : -4000 to 4000 (r/min)[中英版不一致：zh p32 = unsigned int (16 bits), range 0 ~ 4000 r/min；en p33 = signed int (16 bits), range -4000 to 4000 r/min]
 
 Position command data (when 02-14 = 0)
 
@@ -1281,7 +1281,7 @@ The speed (or duty in duty mode) can be set in the Multi-drive lite protocol. Ot
 |---|---|---|---|
 | 16 bits | Speed / Duty | The target speed or target duty for Multi-drive lite control. | -4000 to + 4000 r/min<br>-100.0% to 100.0% |
 | 16 bits | Acceleration time | Set by operation data register with standard Modbus protocol. | 0.1 to 10.0 sec<br>(0 to 3000r/min) |
-| 16 bits | Deceleration time | Set by operation data register with standard Modbus protocol. | 0.1 to 10.0 sec<br>(3000 to 0r/min) |
+| 16 bits | Deceleration time | Set by operation data register with standard Modbus protocol. | 0.1 to 10.0 sec[中英版不一致：zh p38 = "to 10.0 sec" (lower bound 0.1 not printed)；en p40 = 0.1 to 10.0 sec]<br>(3000 to 0r/min) |
 | 16 bits | Torque limit | Set by operation data register with standard Modbus protocol. | 0 to 200.0 % |
 
 ## 5.4 5.4 Multi-drive lite Modbus function code (FC)
@@ -1443,8 +1443,8 @@ Slave 2 (M2) response (send after slave 1/M1 response)
 |---|---|---|---|
 | Slave ID |  | 02h | Slave address = 2 |
 | Function code |  | 42h | Normal response. |
-| Data | Echo-BITF1 (upper) | 00h | 0000 0000 0011b[待確認：PDF 印 0000 0000 0011b，但 Data 為 23h（應為 0000 0010 0011b）]<br>Return motor state, hall count, and main voltage. |
-| Data | Echo-BITF1 (lower) | 23h | 0000 0000 0011b[待確認：PDF 印 0000 0000 0011b，但 Data 為 23h（應為 0000 0010 0011b）]<br>Return motor state, hall count, and main voltage. |
+| Data | Echo-BITF1 (upper) | 00h | 0000 0000 0011b[手冊疑似錯誤：PDF suspect Echo-BITF1 bit string][手冊不一致：printed 0000 0000 0011b; Data 23h gives 0000 0010 0011b]<br>Return motor state, hall count, and main voltage. |
+| Data | Echo-BITF1 (lower) | 23h | 0000 0000 0011b[手冊疑似錯誤：PDF suspect Echo-BITF1 bit string][手冊不一致：printed 0000 0000 0011b; Data 23h gives 0000 0010 0011b]<br>Return motor state, hall count, and main voltage. |
 | Data | DATA1 (upper) | 00h | The motor state was STOP at the time it received the command. |
 | Data | DATA1 (lower) | 00h | The motor state was STOP at the time it received the command. |
 | Data | DATA2 (upper) | FEh | The hall count was -500 at the time it received the command. |
@@ -1525,7 +1525,7 @@ NOTE The alarm cannot be reset if the drive operation command is ON (etc. START/
 | Channel | Dynamic data | Monitor data |
 |---|---|---|
 | M1 | 0003h | 4601h |
-| M2 | 0031h | 4A01h |
+| M2 | 0031h[中英版不一致：zh p45 = 0013h；en p46 = 0031h] | 4A01h[中英版不一致：zh p45 = absent (only 0003h / 0013h listed)；en p46 = M1 4601h, M2 4A01h] |
 
 ## ALM LED
 

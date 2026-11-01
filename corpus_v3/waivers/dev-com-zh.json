@@ -1,1 +1,14 @@
-[{"check": "C10", "page": 7, "match": "row 1 col 3 '資料' printed under column 1", "reason": "Header 網域名稱 is merged over two columns and copied into both (R6a); 資料 also starts field rows in column 1, so the column heuristic misplaces the header. Same pattern as lc1-com p5 (spot-checked correct)."}]
+[
+ {
+  "check": "C10",
+  "page": 7,
+  "match": "row 1 col 3 '資料' printed under column 1",
+  "reason": "Header 網域名稱 is merged over two columns and copied into both (R6a); 資料 also starts field rows in column 1, so the column heuristic misplaces the header. Same pattern as lc1-com p5 (spot-checked correct)."
+ },
+ {
+  "check": "C3",
+  "page": 5,
+  "match": "chars not on this PDF page outside figures: →",
+  "reason": "CONFIRM pass 1 (2026-11-01): the arrow between 詢問 03h and 例外應答 83h is a drawn glyph missing from the text layer; read on the page image."
+ }
+]
