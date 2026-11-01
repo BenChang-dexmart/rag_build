@@ -359,9 +359,9 @@ claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPE
 
 # MVP3（決定 22.7：corpus_v3 索引、重排、產品辨識）
 
-目的：在 L40S 上把 corpus_v3 的 1844 段做 bge-m3 向量與 m3-colbert 分數、150 題 dev 跑 gemma 產品辨識、mxbai 重排每題前 50 段（規則路由與 gemma 路由的聯集）。包裡有 9 份機密手冊的段落（決定 22.9 允許上 AWS，用完刪除、關機）與圖檔 PNG（22.3）；沒有封存題。預計 1–1.5 小時（多半是下載模型與 vLLM 安裝）。
+目的：在 L40S 上把 corpus_v3 的 1850 段（2026-11-01 清理後重建）做 bge-m3 向量與 m3-colbert 分數、150 題 dev 跑 gemma 產品辨識、mxbai 重排每題前 50 段（規則路由與 gemma 路由的聯集）。包裡有 9 份機密手冊的段落（決定 22.9 允許上 AWS，用完刪除、關機）與圖檔 PNG（22.3）；沒有封存題。預計 1–1.5 小時（多半是下載模型與 vLLM 安裝）。
 
-- 第 0 步打包（本機）：`cd /data/Dexmart/rag && DEXRAG_MVP=3 python3 mvp3_gpu.py pack`（`gpu_job/mvp3_job.tgz`，約 76 MB）。
+- 第 0 步打包（本機）：`cd /data/Dexmart/rag && DEXRAG_MVP=3 python3 mvp3_gpu.py pack`（`gpu_job/mvp3_job.tgz`，約 76 MB；2026-11-01 sha256 23ffb51b…）。
 - 第 1–4 步同 S1（開機由 claude_2 執行；終端機 A 進 shell、終端機 B 開 SSH 通道）。
 - 第 5 步上傳（終端機 C）：
   ```
