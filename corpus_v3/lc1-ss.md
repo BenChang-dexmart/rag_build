@@ -39,7 +39,7 @@ LC1 R - L 025 R
 |---|---|
 | 輸入規格 | 5 組數位輸入 SINK 邏輯 (X0, X1, X2, X3, X4)<br>內部電源動作: 5VDC (導通電壓 0.5 VDC 以下)<br>低電平/高電平有效可設定 |
 | 輸入功能 | 可依需要定義功能如下: START/STOP (FWD)、CCW/CW(REV)、FREE、STOP-MODE、EBRAKE/ALM-RST、ALM-RST、D0、D1、EBRAKE、SERVO-ON、STOP、EXT-ERROR、CW-LIMIT、CCW-LIMIT |
-| 輸出規格 | 2 組數位輸出 SINK 邏輯 (Y0, Y1) \| 內部電源 5VDC 3mA \| 外部電源: 5 ~ 40VDC 25mA max[手冊疑似錯誤：Y0/Y1 外部供電電流 p1 為 25 mA max，p4 為 15 mA] (導通電壓 < 0.5 VDC) |
+| 輸出規格 | 2 組數位輸出 SINK 邏輯 (Y0, Y1) \| 內部電源 5VDC 3mA \| 外部電源: 5 ~ 40VDC 25mA max[手冊不一致：Y0/Y1 外部供電電流 p1 為 25 mA max，p4 為 15 mA] (導通電壓 < 0.5 VDC) |
 | 輸出功能 | 可依需要定義功能如下: SPD-OUT、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT、VA-OUT2、VA-EN-OUT |
 | 類比輸入 | 1 組 0~5 VDC (轉速控制) |
 | 通訊功能 | UART: 115200 bps, Modbus ASCII, 可連接 PC 調試軟件或控制<br>RS485: 115200 bps, Modbus RTU/ASCII, (Multi-drive Lite/ Multi-drive 2.0) |
@@ -110,7 +110,7 @@ PIN1
 | Pin | 名稱 | 說明 [預設功能] | 備註 |
 |---|---|---|---|
 | 1 | +5V | 信號電源 5V | |
-| 2 | A0X | 類比訊號 0 [SPD-IN][手冊疑似錯誤：名稱不同；原文照印，未自行校正] | |
+| 2 | A0X | 類比訊號 0 [SPD-IN] | |
 | 3 | X0 | 數位輸入X0 [START/STOP(FWD) ] | |
 | 4 | X1 | 數位輸入X1 [CCW/CW(REV) ] | |
 | 5 | X2 | 數位輸入X2 [FREE ] | |
@@ -143,7 +143,7 @@ PIN1
 | Pin | 名稱 | 說明 [預設功能] | 備註 |
 |---|---|---|---|
 | 1 | RS485_B | RS485 B | |
-| 2 | RS485_A[手冊不一致：RS485 訊號名底線不一致；各處照原文保留] | RS485 A | |
+| 2 | RS485_A | RS485 A | |
 | 3 | GND | 信號電源 GND | |
 
 ## 2. 接線圖
@@ -180,7 +180,7 @@ J6 I/O
 |---|---|---|---|
 | 1 | GND | | |
 | 2 | A1X (Reserved) | | |
-| 3 | Y0[待確認：表 1.4.5 pin 3 為 Y1_OUT] | R2 | +5VDC<br>5 ~ 40VDC 15mA[手冊疑似錯誤：Y0/Y1 外部供電電流 p4 為 15 mA，p1 為 25 mA max] |
+| 3 | Y0[待確認：表 1.4.5 pin 3 為 Y1_OUT] | R2 | +5VDC<br>5 ~ 40VDC 15mA[手冊不一致：Y0/Y1 外部供電電流 p4 為 15 mA，p1 為 25 mA max] |
 | 4 | Y1[手冊不一致：pin 3/4 與 p2 表格相反；各處照原文保留][待確認：表 1.4.5 pin 4 為 Y0_OUT] | R2 | |
 | 5 | X4 | | |
 | 6 | (Reserved) | | |
@@ -202,7 +202,7 @@ J17
 | 端子 | 標示 | 線上零件與額定 | 另一端標示 |
 |---|---|---|---|
 | 1 | RS485B | | |
-| 2 | RS485A[手冊不一致：RS485 訊號名底線不一致；各處照原文保留] | | |
+| 2 | RS485A | | |
 | 3 | GND | | |
 
 RS485 HOST BUS
@@ -286,7 +286,7 @@ NOTE 當工作效率達到 60%以上[手冊疑似錯誤：工作效率語意待�
 | 06-03 | X2 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 5 |
 | 06-04 | X3 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 8 |
 | 06-05 | X4 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 10 |
-| 06-06 | X5(A0X) 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)[手冊疑似錯誤：名稱不同；原文照印，未自行校正]<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 |
+| 06-06 | X5(A0X) 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 設定編號 功能<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 |
 
 \* 可由「SC/CC 模式」參數(02-01) 選擇使用 FWD, REV 或 START/STOP, CCW/CW。
 
@@ -316,7 +316,7 @@ NOTE若驅動器處在可運轉之狀態(例如 START/STOP 為 ON)，無法解�
 | LED 狀態 | 錯誤碼 | 保護功能 | 說明 |
 |---|---|---|---|
 | 閃爍 1 次 | 1 | 過電流 | 驅動器輸出電流過大(硬體保護)。過載堵轉。 |
-| 閃爍 2 次 | 2 | 過負載 | 施加負載超過額定負載 5 秒以上。<br>施加附載超過轉矩限制 X 秒以上[手冊不一致：「附載」與同列「施加負載」用字不同]。(X 因參數設定而不同)。 |
+| 閃爍 2 次 | 2 | 過負載 | 施加負載超過額定負載 5 秒以上。<br>施加附載超過轉矩限制 X 秒以上。(X 因參數設定而不同)。 |
 | 閃爍 3 次 | 3 | 馬達回授訊號錯誤 | 霍爾或 Encoder 訊號異常或未連接。 |
 | 閃爍 4 次 | 4 | 過電壓 | 電源輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
 | 閃爍 5 次 | 5 | 低電壓 | 電源輸入電壓低於驅動器可接受的下限。 |

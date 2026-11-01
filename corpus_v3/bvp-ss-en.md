@@ -38,7 +38,7 @@ BVP C - F 190 C E
 | Cooling | Natural convection |
 | Operating Temperature | -20 ~ 45 degC |
 | Storage Temperature | -20 ~ 70 degC |
-| Dimension (mm) | (240.5) * (140.5) * (71) [手冊不一致：p5 drawing prints 240.50 max. and 140.50 max.; values retained] |
+| Dimension (mm) | (240.5) * (140.5) * (71) |
 
 ## Control Specifications
 
@@ -188,7 +188,7 @@ NOTE *1. When the PWR-LED is flashing rapidly, check whether the CN3 signal line
 | 6 | DIO1 | Programmable digital input/output DIO1 (either input or output at a time) | D0 (input) |
 | 7 | XH1+ | Differential digital input XH1+ | Reserved. |
 | 8 | X6-KEY-IN | Programmable digital input X6 / KEY-IN | Reserved. |
-| 9[手冊疑似錯誤：p4 wiring figure shows XH2- at pin 8] | XH2- | Differential digital input XH2- | Reserved. |
+| 9[手冊不一致：p3 表 XH2- 在 pin 9；p4 接線圖 XH2- 在 pin 8] | XH2- | Differential digital input XH2- | Reserved. |
 | 10 | Y1 | Programmable digital output Y1 | DIR-OUT |
 | 11 | Y3/XH2+ | Programmable digital output Y3 / Differential digital input XH2+ (either one) | ALM-OUT |
 | 12 | Y2 | Programmable digital output Y2 | SPD-OUT |
@@ -235,7 +235,7 @@ NOTE *1. When the PWR-LED is flashing rapidly, check whether the CN3 signal line
 | CN4 | 7 | XH1+ | 24V; 2.4kΩ |
 | CN4 | 5 | XH1- | |
 | CN4 | 11 | XH2+ | 24V; 2.4kΩ |
-| CN4 | 8[手冊疑似錯誤：p3 table shows XH2- at pin 9] | XH2- | |
+| CN4 | 8[手冊不一致：p3 表 XH2- 在 pin 9；p4 接線圖 XH2- 在 pin 8] | XH2- | |
 | XH1~XH2 Differential5V | | | |
 | CN4 | 7 | Differential +(5V) | |
 | CN4 | 5 | Differential- | |
@@ -285,7 +285,7 @@ NOTE STO must be powered
 | | 180.60 |
 | | 71 max. |
 | | 5 |
-| | 140.50 max. [手冊不一致：p1 prints 240.5 and 140.5; p5 prints 240.50 and 140.50] |
+| | 140.50 max. |
 | | 116 +/- 0.20 |
 | | 5-M5 |
 | | 4-phi5 |
@@ -296,8 +296,8 @@ When an alarm occurs, the motor coasts to stop, the ALM-OUT outputs ON and the A
 Before resetting an alarm, always remove the cause of the alarm and ensure safety then perform one of the reset operations specified below.
 - Set the ALM-RST input “OFF” for more than 0.5 sec then set it to “ON” for more than 0.5 sec then set it to “OFF”.
 - Cycle the power. When cycling the power please turn the power off for at least 30sec or till the PWR LED off then turn the power on again.
-NOTE Some alarm can only be rest[手冊疑似錯誤：rest should be reset] by cycling the power.
-NOTE The alarm cannot be reset if the drive operation command is “ON” (e.g. START/STOP input is ON). Please set all the operation command/signal to “OFF” before rest[手冊疑似錯誤：rest should be reset] the alarm.
+NOTE Some alarm can only be rest by cycling the power.
+NOTE The alarm cannot be reset if the drive operation command is “ON” (e.g. START/STOP input is ON). Please set all the operation command/signal to “OFF” before rest the alarm.
 NOTE When the PWR-LED is flashing rapidly, check whether the CN3 signal line is connected and if the STO is powered
 
 ## Alarm status register

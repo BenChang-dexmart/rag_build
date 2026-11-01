@@ -182,7 +182,7 @@ CN4 IO 與控制電源連接器
 | 1 | X1 | 數位輸入 X1 | START/STOP(FWD) |
 | 2 | X3 | 數位輸入 X3 | FREE |
 | 3 | X2 | 數位輸入 X2 | CCW/CW(REV) |
-| 4 | X4 | 數位輸入 X4 | ALM-RST[手冊不一致：同一名稱兩種寫法] |
+| 4 | X4 | 數位輸入 X4 | ALM-RST |
 | 5 | XH1- | 差動輸入 XH1- | 保留 |
 | 6 | DIO1 | 數位輸入/出 DIO1 (輸入或輸出擇一使用) | D0 (輸入) |
 | 7 | XH1+ | 差動輸入 XH1+ | 保留 |
@@ -308,7 +308,7 @@ W
 
 當有異常發生，本驅動器將啟動異常保護功能(報警)。
 對應軸報警時，該軸馬達自然停止。對應的 ALM-OUT 輸出作動。驅動器面板上對應軸的 ALM LED 開始慢速閃爍。
-要解除報警，可在異常問題排除，確保安全後，以 ALM-RESET[手冊不一致：同一名稱兩種寫法] 輸入或是重新開啟電源解除。
+要解除報警，可在異常問題排除，確保安全後，以 ALM-RESET 輸入或是重新開啟電源解除。
 重新開啟電源，請切斷驅動器主電源，等待足夠的時間 (至少 30 秒或待 PWR LED 指示燈熄滅)，再重新給予電源。
 NOTE 若驅動器處在可運轉之狀態(例如 START/STOP 為 ON)，無法解除保護功能。請務必讓馬達停止後，再解除。
 NOTE 當 PWR-LED 出現急速閃爍的狀況，應注意 CN3 訊號線是否接上，STO 是否給電
@@ -332,7 +332,7 @@ NOTE 當 PWR-LED 出現急速閃爍的狀況，應注意 CN3 訊號線是否接�
 | 閃爍 5 次 | 5 | 低電壓 | 電源輸入電壓低於驅動器可接受的下限。 |
 | 閃爍 6 次 | 6 | 驅動器過溫 | 驅動器的溫度高於可承受的上限。 |
 | 閃爍 7 次 | 7 | 起動失敗 | 馬達無法起動。馬達動力 UVW 連接不良。 |
-| 閃爍 8 次 | 8 | EEP 資料錯誤 | EEP 內部資料錯誤(無法使用 ALM-RST[手冊不一致：同一名稱兩種寫法] 解除)。 |
+| 閃爍 8 次 | 8 | EEP 資料錯誤 | EEP 內部資料錯誤(無法使用 ALM-RST 解除)。 |
 | 閃爍 10 次 | 10 | 馬達過溫 | 馬達溫度過高(馬達過溫輸入端子為作動狀態)。 |
 | 閃爍 12 次 | 12 | 過速度 | 馬達轉速超過所設定的上限。 |
 | 閃爍 13 次 | 13 | Encoder 錯誤 | (1) Encoder 未連接，無法使用 ALM-RST 解除。<br>(2) Encoder 位置超過範圍(Overflow)。使用 ALM-RST 解除前須先下 CS 指令重置當前的位置。[中英版不一致：zh p6 = 7 起動失敗: UVW 連接不良; 8 EEP 資料錯誤: EEP 內部資料錯誤; 10 馬達過溫: 馬達溫度過高; 12 過速度: 轉速超過設定上限; 13 Encoder 錯誤: Encoder 未連接 / 位置 Overflow；en p6 = 7 startup failed: "Error in EEPROM data"; 8 EEP data error: "motor temperature too high, or parameter 01-06 incorrect"; 10 Motor overheat: "speed over parameter 05-03"; 12 Over-speed: "Encoder not connected / overflow"; 13 Encoder error: "Error in EEPROM data"] |

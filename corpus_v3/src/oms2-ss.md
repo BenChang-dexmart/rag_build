@@ -42,14 +42,14 @@ NOTE: This is a preliminary specification. All specifications in this document a
 
 | Item | Specifications |
 |---|---|
-| CANBUS<br>(CANBUS model only) | CANOpen, 1Mp[手冊不一致：printed 1Mp; proposal lists 1 Mbps]<br>CiA301 (Dexmart Multi-drive supported) / CiA402 device profile<br>ID set by parameter[手冊疑似錯誤：ID set by parameter is printed twice] |
+| CANBUS<br>(CANBUS model only) | CANOpen, 1Mp[手冊疑似錯誤：PDF 印「CANOpen, 1Mp」，單位疑似不完整]<br>CiA301 (Dexmart Multi-drive supported) / CiA402 device profile<br>ID set by parameter |
 | EtherCAT<br>(EtherCAT model only) | EtherCAT: CiA402<br>CSP, PP, PV, CST, PT, HM |
 | UART | Modbus RTU、115200bps (for parameter setting) |
 
 <!-- page 3 -->
 | Item | Specifications |
 |---|---|
-| CANBUS<br>(CANBUS model only) | ID set by parameter[手冊疑似錯誤：ID set by parameter is printed twice] |
+| CANBUS<br>(CANBUS model only) | ID set by parameter |
 
 ### General Specifications
 
@@ -61,7 +61,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 | Storage Environment | Ambient temperature | -25 to 70 degC |
 | Storage Environment | Ambient humidity | < 85% RH (non-condensing) |
 | Storage Environment | Altitude | < 3000 m |
-| Dimension | Dimension | < (75) * (62) * (18)[手冊疑似錯誤：dimension values differ across pages] |
+| Dimension | Dimension | < (75) * (62) * (18) |
 | Power connectors | Power connectors | XT30 |
 | Motor Power connectors | Motor Power connectors | Wire solder through holes |
 | MOTOR-OT connectors | MOTOR-OT connectors | Wire solder pad |
@@ -78,7 +78,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 |  | 60.98 |
 |  | 1.60 |
 |  | 75.00 |
-|  | 15.63[手冊疑似錯誤：dimension values differ across pages] |
+|  | 15.63 |
 |  | Ø2.25 |
 |  | 23.25 |
 |  | 21.25 |

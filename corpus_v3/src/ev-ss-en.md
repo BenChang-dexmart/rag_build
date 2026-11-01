@@ -133,7 +133,7 @@ NOTE The power specification is by the drive its self.
 | Analog Inputs | The input voltage range (0 ~ 5VDC or 0 ~ 10VDC), gain and off set of A1, A2 can be set by parameter. | The input voltage range (0 ~ 5VDC or 0 ~ 10VDC), gain and off set of A1, A2 can be set by parameter. |
 | High Current Outputs | Internal Power: 24VDC 2A max.<br>Programmable digital input functions for OUT1, OUT2<br>[ ]: Default<br>[ MBRAKE ]、[ NC ] | Internal Power: 48VDC 2A max.<br>Programmable digital input functions for OUT1, OUT2<br>[ ]: Default<br>[ MBRAKE ]、[ NC ] |
 | Brake Function | Regenerative brake。(battery supply power only) | Regenerative brake。(battery supply power only) |
-| Protect Function | Over-voltage, Under-voltage, Over-current, Overload, Main circuit overheat, Motor overheat, Feedback sensor error, Over-speed, EERPOM error[手冊疑似錯誤：possible typo for EEPROM], Communication error | Over-voltage, Under-voltage, Over-current, Overload, Main circuit overheat, Motor overheat, Feedback sensor error, Over-speed, EERPOM error[手冊疑似錯誤：possible typo for EEPROM], Communication error |
+| Protect Function | Over-voltage, Under-voltage, Over-current, Overload, Main circuit overheat, Motor overheat, Feedback sensor error, Over-speed, EERPOM error, Communication error | Over-voltage, Under-voltage, Over-current, Overload, Main circuit overheat, Motor overheat, Feedback sensor error, Over-speed, EERPOM error, Communication error |
 
 *1. Extended function that only support product version C.2 or later version.
 

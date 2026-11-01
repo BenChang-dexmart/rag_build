@@ -448,7 +448,7 @@ d：Abort Code，中斷 SDO 的原因 ( 其中 Byte4 為 Least Significant Byte�
 | 0800<br>0021h | Data cannot be transferred or stored to the application because of local control. |
 | 0800<br>0022h | Data cannot be transferred or stored to the application because of the present device state. |
 | 0800<br>0023h | Object dictionary dynamic generation fails or no object dictionary is present (e.g.object dictionary is generated from file and generation fails because of an file error). |
-| 0800<br>0024h | 0800 0024h No data available[手冊疑似錯誤：疑點未說明；原文照印] |
+| 0800<br>0024h | 0800 0024h No data available |
 
 ex：讀取位址 Index = 3000h, Sub-Index = 21h
 
@@ -3297,7 +3297,7 @@ Feed Constant = Feed / Driving shaft revolutions
 | Object | Description | Data Type | 功能說明 | 重要注意事項 |
 |---|---|---|---|---|
 | 607Ah | Target position (目標位置) | Integer32(rw) | 設定驅動器在位置模式下的目標位置 | 使用者定義單位，需經過 Factor Group 轉換為內部增量值 |
-| 607Dh | Software position limit (軟體位置限制) | Array(rw) | 定義絕對位置的軟體限制範圍 | Sub-index 01h: Min position limit<br>Sub-index 02h: Max position limit<br>- 限制 position demand value 和 position actual value<br>- 每個新目標位置都會被檢查<br>- 若要停用需將 Min 和 Max 都設為 0；[手冊疑似錯誤：607Dh 列末句未完，p112 無續文；原文照印] |
+| 607Dh | Software position limit (軟體位置限制) | Array(rw) | 定義絕對位置的軟體限制範圍 | Sub-index 01h: Min position limit<br>Sub-index 02h: Max position limit<br>- 限制 position demand value 和 position actual value<br>- 每個新目標位置都會被檢查<br>- 若要停用需將 Min 和 Max 都設為 0； |
 
 <!-- page 112 -->
 
@@ -4510,18 +4510,18 @@ Torque Limitation Option Code (60CAh) 詳細說明
     - SubIndex = 0x16 ( 22 )
     - 預設值 = 4
   - 參數設定完成後需要重新上電
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
 - 設定 Node ID
   - 參數 09-19: RS485/CAN ID
     - Index = 0x3009( 0x3000 + 09 )
     - SubIndex = 0x13 ( 19 )
     - 預設值 = 1
   - 參數設定完成後需要重新上電
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
-  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用[手冊疑似錯誤：警語每組重複印 3 次（共 6 次）；原樣保留]
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
+  - 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用
 - TwinCAT3 開新專案
 - Scan
   - 找到裝置後設定 BaudRate = 1000K ( 1M )
@@ -5155,7 +5155,7 @@ nCtrl2
 ) (0x [來源遮擋：左側字元被選單遮住]
 …t: 50
 Full Name:
-TINCAN [來源遮擋：畫面邊緣裁切]
+TINC^N [來源遮擋：畫面邊緣裁切]
 Variable
 Flags
 Online…

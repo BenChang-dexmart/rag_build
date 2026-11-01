@@ -49,7 +49,7 @@ NOTE: This is a preliminary specification. All specifications in this document a
 | Storage Environment | Ambient temperature | -25 to 70 degC |
 | Storage Environment | Ambient humidity | < 85% RH (non-condensing) |
 | Storage Environment | Altitude | < 3000 m |
-| Dimension | Dimension | < (50) * (56) * (15)[手冊疑似錯誤：leading < and parentheses look anomalous; retained as printed] |
+| Dimension | Dimension | < (50) * (56) * (15) |
 | Power connectors | Power connectors | XT30 |
 | Motor Power connectors | Motor Power connectors | Wire solder through holes |
 | MOTOR-OT connectors | MOTOR-OT connectors | Wire solder pad |

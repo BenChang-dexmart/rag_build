@@ -586,7 +586,7 @@ Advanced operation data
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |
 |---|---|---|---|---|---|---|---|
 | 01-14 | Action when input under threshold. | 010Dh | 3D0Dh | Operation when analog / pulse input is smaller than threshold:<br>0: stop<br>1: run with min speed | 0 | C | S/D |
-| 01-15 | Position keeping | 010Eh | 3D0Eh | Position keeping setting when stopped in speed/duty mode.<br>0: Free (position keeping disabled)<br>1: Servo-lock (encoder model)<br>1: short brake (hall model)[手冊不一致：Position keeping prints option number 1 twice]<br>2: Slight-position-keeping (hall model) | 1 | C | S/D |
+| 01-15 | Position keeping | 010Eh | 3D0Eh | Position keeping setting when stopped in speed/duty mode.<br>0: Free (position keeping disabled)<br>1: Servo-lock (encoder model)<br>1: short brake (hall model)<br>2: Slight-position-keeping (hall model) | 1 | C | S/D |
 | 01-16 | Encoder offset | 010Fh | 3D0Fh | When using ENC+HALL type feedback.<br>The phase angle between ENC and HALL in 0 ~ 360deg. | 0 | C | S/D/P |
 | 01-17 ~ 01-32 | Reserved | 0110h ~ 011Fh | 3D10h ~ 3D1Fh | Reserved | 0 | - | - |
 

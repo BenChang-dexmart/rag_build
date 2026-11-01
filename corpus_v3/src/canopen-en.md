@@ -1830,13 +1830,13 @@ Slave response is as follows:
 
 |  | CAN ID | CAN ID | CAN ID | CAN ID |
 |---|---|---|---|---|
-| DEV Rev A | Parameter 09-19 toSetting[手冊不一致：toSetting 連寫] | Parameter 09-19 toSetting | Parameter 09-19 toSetting | Parameter 09-19 toSetting |
+| DEV Rev A | Parameter 09-19 toSetting | Parameter 09-19 toSetting | Parameter 09-19 toSetting | Parameter 09-19 toSetting |
 | DEV Rev B/C | ID1 (SW2-1) | ID2 (SW2-2) | Node ID (M1) | Node ID (M2) |
 | DEV Rev B/C | Off | Off | 1 | 2 |
 | DEV Rev B/C | Off | On | 3 | 4 |
 | DEV Rev B/C | On | Off | 5 | 6 |
 | DEV Rev B/C | On | On | 7 | 8 |
-| DEV ReV D+[手冊不一致：本頁同時印 DEV Rev 與 DEV ReV] | ID2 (SW2-2) | ID1 (SW2-1) | Node ID | Node ID (M2) |
+| DEV ReV D+ | ID2 (SW2-2) | ID1 (SW2-1) | Node ID | Node ID (M2) |
 | DEV ReV D+ | Off | Off | 1 | 2 |
 | DEV ReV D+ | Off | On | 3 | 4 |
 | DEV ReV D+ | On | Off | 5 | 6 |
@@ -2730,7 +2730,7 @@ Motors support hot-switching between speed and position modes.
 | Command | Code (Hex) / Echo | Code (Hex) / NoEcho | Description | motionCondition | DATA Definition。<br>0 = 0 / DATAn-1 | DATA Definition。<br>0 = 0 / DATAn-2 |
 |---|---|---|---|---|---|---|
 | ISTOP | 0 (00h) | 100 | i.e. (SpeedMode) | PositionControlMode<br>Motor State = Run or Motor State = Move | 0 | 0 |
-| JG | 10 (0Ah) | 110 | Start/StoppedAndSpeedSetting。(SpeedMode)<br>DATAn-2 IsSettingSpeed。<br>DATAn-2 > 0 MotorCW Operation。<br>DATAn-2 < 0 MotorCCW Operation。<br>DATAn-2 = 0 MotorStopped。(StoppeddirectionSTOP-MODE Setting)[手冊疑似錯誤：疑為 Stopped direction]<br>STOP-MODE = ON:<br>STOP-MODE = OFF: Stopped | PositionControlMode<br>Motor State != Wait<br>Motor State != STO<br>Motor State != Fault<br>Motor State != Free | 0 | TargetSpeed r/min |
+| JG | 10 (0Ah) | 110 | Start/StoppedAndSpeedSetting。(SpeedMode)<br>DATAn-2 IsSettingSpeed。<br>DATAn-2 > 0 MotorCW Operation。<br>DATAn-2 < 0 MotorCCW Operation。<br>DATAn-2 = 0 MotorStopped。(StoppeddirectionSTOP-MODE Setting)<br>STOP-MODE = ON:<br>STOP-MODE = OFF: Stopped | PositionControlMode<br>Motor State != Wait<br>Motor State != STO<br>Motor State != Fault<br>Motor State != Free | 0 | TargetSpeed r/min |
 | FREE | 5 (05h) | 105 | Motornot | PositionControlMode | 0 | 0 |
 | SVON | 6 (06h) | 106 | Motor/ (servo on) | PositionControlMode | 0 | 0 |
 | SVOFF | 7 (07h) | 107 | Motornot (Servo off)<br>canReset | PositionControlMode | 0 | 0 |
@@ -2740,7 +2740,7 @@ Motors support hot-switching between speed and position modes.
 
 | Command | Code (Hex) / Echo | Code (Hex) / NoEcho | Description | motionCondition | DATA Definition。<br>0 = 0 / DATAn-1 | DATA Definition。<br>0 = 0 / DATAn-2 |
 |---|---|---|---|---|---|---|
-| IMR | 11 (0Bh) | 111 | i.e. breakPerformRelative(PositionMode) CurrentlyPositionIsstartclick，motionSetting 。<br>Time = motionquantity x 2 / connect Command Speed[手冊疑似錯誤：motionquantity 疑為 motion quantity] | PositionControlMode<br>Motor State = Run or Motor State = Move<br>MotorSpeed != 0 | motion (up) | motion (below) |
+| IMR | 11 (0Bh) | 111 | i.e. breakPerformRelative(PositionMode) CurrentlyPositionIsstartclick，motionSetting 。<br>Time = motionquantity x 2 / connect Command Speed | PositionControlMode<br>Motor State = Run or Motor State = Move<br>MotorSpeed != 0 | motion (up) | motion (below) |
 | CS | 14 (0Eh) | 114 | ResetTargetPositionAndCurrentlyPosition (PositionMode) | PositionControlMode<br>Condition 1 or Condition 2<br>Condition 1：Motor State = Move and MotorSpeed < 30RPM<br>Condition 2：Motor State != Move | Position(up) Resetvalue | Position(below) Resetvalue |
 | CMR | 15 (0Fh) | 115 | ContinuousRelativePosition motion (PositionMode)<br>CurrentlyPositionIsstartclick，motionSetting 。<br>/TimeAndSpeed OperationDataSetting。 | PositionControlMode<br>Motor State = Move or Running<br>IMRCommandalready Complete | motion (up) | motion (below) |
 | CMA | 16 (10h) | 116 | ContinuousAbsolutePosition motion (PositionMode)<br>motionToSetting Position。/TimeAndSpeed OperationDataSetting。 | PositionControlMode<br>Motor State = Move or Running<br>IMRCommandalready Complete | Position(up) | Position(below) |
@@ -2756,7 +2756,7 @@ Note: When operating conditions are not met, the drive returns an exception resp
 | Command | Code (Hex) / Hex | Code (Hex) / Ded | Description | motionCondition | DATA Definition。<br>0 = 0 / DATAn-2 |
 |---|---|---|---|---|---|
 | ISTOP | 00h | 0 | i.e. (SpeedMode) | FREE = OFF<br>EBRAKE = OFF<br>Motor State != Wait<br>Motor State != STO | 0 |
-| JG | 01h | 1 | Start/StoppedAndSpeedSetting。<br>DATA > 0 MotorCW Operation，Speed/Duty IsDATA。<br>DATA < 0 MotorCCW Operation，SpeedIs/Duty DATA。<br>DATA = 0 MotorStopped。(StoppeddirectionSTOP-MODE Setting)[手冊疑似錯誤：疑為 Stopped direction]<br>STOP-MODE = ON:<br>STOP-MODE = OFF: Stopped<br>VelocityControlModeifDATA SettingSpeedsmall60r/min(notIs0): Speedwill60r/min。 | FREE = OFF<br>EBRAKE = OFF<br>Motor State != Wait<br>Motor State != STO | Signed int (16bits)<br>+ : CW Operation<br>- : CCW Operation<br>0 : Stopped<br>VelocityMode: TargetSpeed r/min<br>Duty Mode:<br>PWM Duty 0.1% |
+| JG | 01h | 1 | Start/StoppedAndSpeedSetting。<br>DATA > 0 MotorCW Operation，Speed/Duty IsDATA。<br>DATA < 0 MotorCCW Operation，SpeedIs/Duty DATA。<br>DATA = 0 MotorStopped。(StoppeddirectionSTOP-MODE Setting)<br>STOP-MODE = ON:<br>STOP-MODE = OFF: Stopped<br>VelocityControlModeifDATA SettingSpeedsmall60r/min(notIs0): Speedwill60r/min。 | FREE = OFF<br>EBRAKE = OFF<br>Motor State != Wait<br>Motor State != STO | Signed int (16bits)<br>+ : CW Operation<br>- : CCW Operation<br>0 : Stopped<br>VelocityMode: TargetSpeed r/min<br>Duty Mode:<br>PWM Duty 0.1% |
 | FREE | 05h | 5 | Motornot ， Stopped。 | can | 0 |
 | SVON | 06h | 6 | Motor(Enable ON)。 | Motor State != STO ( 9 ) | 0 |
 | SVOFF | 07h | 7 | Motor(Enable OFF)。 | Enable Mode / Servo-On Mode notetc0<br>IO Servo-On = OFF<br>Motor State != STO ( 9 ) | 0 |
@@ -2777,7 +2777,7 @@ Note: The drive must meet one of the following conditions to use Multi-Drive Lit
 ## 16 Dexmart PDO Mapping
 
 - 1. MultiCMD PDO Mapping
-- 2. CIA402 ECat PDO Mapping[手冊不一致：p96 title prints CiA 402 EtherCAT PDO Mapping]
+- 2. CIA402 ECat PDO Mapping
 - 3. CIA402 CAN PDO Mapping
 
 Currently supported PDOs include RPDO1, RPDO2, RPDO3, RPDO4, TPDO1, TPDO2, TPDO3, and TPDO4. The Mapping data varies according to the Control Mode and parameter 09-26 CANopen PDO Mapping settings. The drive determines which Mapping configuration to use based on these settings upon power-up.
@@ -2974,7 +2974,7 @@ When parameter 09-26 CANOpen PDO Mapping selection = 1, the PDO Mapping is as fo
 | 1A03h | TPDO4 Mapping | 07h | Read/Write | unsigned32 | 00000000h |  |
 | 1A03h | TPDO4 Mapping | 08h | Read/Write | unsigned32 | 00000000h |  |
 
-### 16.2 2. CiA 402 EtherCAT PDO Mapping[手冊不一致：p91 prints CIA402 ECat PDO Mapping]
+### 16.2 2. CiA 402 EtherCAT PDO Mapping
 
 When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows:
 
@@ -4374,9 +4374,9 @@ Object Polarity (607Eh) is currently not supported. If direction reversal is req
 | 6085h | Quick stop deceleration (Deceleration) | Unsigned32(rw) | Use Deceleration | Use DefinitionAccelerationUnit<br>use EmergencyStopped<br>combine Quick stop option code Use |
 | 606Bh | Velocity demand value (Velocity value) | Integer32(ro) | outputvalue | Use DefinitionVelocityUnit |
 | 606Dh | Velocity window (Velocity) | Unsigned16(rw) | breakisnoTo TargetVelocity Range | Use DefinitionVelocityUnit<br>Velocity actual value At Target velocity ± Thisvalue Rangeinternalwillopen, TimeVelocity window time (Velocity Time), status word bit 10(target reach) = 1 |
-| 606Eh | Velocity window time (Velocity Time) | Unsigned16(rw) | VelocityAt internal Time | Unit: ms<br>up[手冊疑似錯誤：註記欄末尾單獨印 up] |
+| 606Eh | Velocity window time (Velocity Time) | Unsigned16(rw) | VelocityAt internal Time | Unit: ms<br>up |
 | 606Fh | Velocity threshold (Velocity value) | Unsigned16(rw) | breakMotorisnostaticstop value | Use DefinitionVelocityUnit<br>Velocity actual value < Thisvalue willopen, TimeVelocity threshold time (Velocity valueTime), status word bit 12 = 1 |
-| 6070h | Velocity threshold time (Velocity valueTime) | Unsigned16(rw) | Velocitylow value Time | Unit: ms<br>up[手冊疑似錯誤：註記欄末尾單獨印 up] |
+| 6070h | Velocity threshold time (Velocity valueTime) | Unsigned16(rw) | Velocitylow value Time | Unit: ms<br>up |
 <!-- page 134 -->
 
 | Object | Description | Data Type | FunctionDescription | needImportant Notes |
@@ -4796,7 +4796,7 @@ Torque Limitation Option Code (60CAh) Detailed Description
   - Power cycle is required after parameter configuration
   - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
   - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
-  - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.[手冊疑似錯誤：警語每組重複印 3 次，共 6 行]
+  - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
 - Set Node ID
   - Parameter 09-19: RS485/CAN ID
     - Index = 0x3009( 0x3000 + 09 )
@@ -4805,7 +4805,7 @@ Torque Limitation Option Code (60CAh) Detailed Description
   - Power cycle is required after parameter configuration
   - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
   - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
-  - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.[手冊疑似錯誤：警語每組重複印 3 次，共 6 行]
+  - Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive. Please use with caution.
 - Create New TwinCAT3 Project
 - Scan
   - After finding the device, set BaudRate = 1000K (1M)

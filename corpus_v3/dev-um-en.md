@@ -274,8 +274,8 @@ Pin assignment list
 
 | Pin | Description |
 |---|---|
-| R+ | Connect to a resistor more than 5 ohm, 40W[手冊疑似錯誤：inconsistent with resistor ratings stated earlier][中英版不一致：zh p9 = > 5 ohm, 50W；en p8 = > 5 ohm, 40W] (actual required resistor power rating may be larger depends on the load inertia). |
-| R- | Connect to a resistor more than 5 ohm, 40W[手冊疑似錯誤：inconsistent with resistor ratings stated earlier][中英版不一致：zh p9 = > 5 ohm, 50W；en p8 = > 5 ohm, 40W] (actual required resistor power rating may be larger depends on the load inertia). |
+| R+ | Connect to a resistor more than 5 ohm, 40W[手冊不一致：同頁回生電阻規格為 48V/400W 最低 100W（800W 為 200W）；此列寫 >5Ω, 40W][中英版不一致：zh p9 = > 5 ohm, 50W；en p8 = > 5 ohm, 40W] (actual required resistor power rating may be larger depends on the load inertia). |
+| R- | Connect to a resistor more than 5 ohm, 40W[手冊不一致：同頁回生電阻規格為 48V/400W 最低 100W（800W 為 200W）；此列寫 >5Ω, 40W][中英版不一致：zh p9 = > 5 ohm, 50W；en p8 = > 5 ohm, 40W] (actual required resistor power rating may be larger depends on the load inertia). |
 
 R+ | R-
 
@@ -322,7 +322,7 @@ External 15 to 30VDC 25mA can be used when adding an external 2.4k resistor in s
 When using as single-ended input, connect the signal to the XHn- side.
 Please reference to “3.4Wiring diagram” for wiring information.
 
-Digital output (Y0/ X1)[手冊疑似錯誤：printed heading; notes give no reason]
+Digital output (Y0/ X1)[手冊不一致：p9 標題為 Y0 / X1；p8 腳位表、p14 輸出參數為 Y0/Y1]
 Transistor output with internal 5VDC (25mA) pulled-up.
 Yn_P is short to Yn_N when active and disconnected when deactive.
 External 5 to 60VDC 100mA can be used when adding an external current limit resistor.
@@ -741,7 +741,7 @@ VA-EN-OUT output acts like, when the motor speed is larger than the value set by
 The DEV motor drive can be controlled by direct IO, RS485 or CANOpen depending on the control mode and user sernario.
 
 ## 4.1 4.1. Motor state description
-| No. | Motor State | Conditions (ParameterM1/M2[手冊疑似錯誤：reference as printed; notes give no reason]) | Magnetic Brake Output* 1 |
+| No. | Motor State | Conditions (ParameterM1/M2) | Magnetic Brake Output* 1 |
 |---|---|---|---|
 | 0 | STOP | The stop state of the motor when in speed or duty control mode (01-11/01-27=0 or 1) and the slight-position-keeping is not in use (08-11= 0: free or 1: phase short). The input signal of operation is OFF (S/S, FWD, REV etc.). | Lock |
 | 2 | RUN | Motor operation in CW or CCW when in speed or duty control mode. | Release |
@@ -822,7 +822,7 @@ Parameter of speed mode command
 |---|---|---|---|---|---|---|---|
 | 02-01 | Max speed | 0200h | 3E00h | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Speed upper limit when set by analog / pulse input. 100 ~ 10,000 r/min. | 3000 | C | S |
 | 02-02 | Min speed | 0201h | 3E01h | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Speed lower limit when set by analog / pulse input.<br>Encoder feedback: 1 ~ 10,000 r/min<br>Hall feedback: 60 ~ 10,000 r/min | 85 | C | S |
-| 02-09 | Analog input range | 0208h | 3E08h | 0: 0 to 5V<br>1: 0 to 10V[手冊不一致：p19 gives 0 to 5V / 0 to 10V; p23 gives 4.8 VDC / 9.8 VDC] | 0 | C | S/D |
+| 02-09 | Analog input range | 0208h | 3E08h | 0: 0 to 5V<br>1: 0 to 10V | 0 | C | S/D |
 | 02-10 | External command signal gain (control input gain) | 0209h | 3E09h | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Analog input 0 ~ 10,000 r/min(100%) per V | 708 | C | S/D |
 | 02-11 | External command signal threshold (control input offset) | 020Ah | 3E0Ah | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Analog input or pulse signal mapped virtual voltage threshold (unit: 0.01V). | 10 | C | S/D |
 | 02-12 | External command signal threshold speed (offset speed) | 020Bh | 3E0Bh | Only effective when parameter 01-12/01-28 is 0,2 or 3. The speed setting when command is at the threshold value. (unit: r/min) | 85 | C | S/D |
@@ -1063,7 +1063,7 @@ Parameter of duty mode command
 |---|---|---|---|---|---|---|---|
 | 02-01 | Max duty | 0206h | 3E06h | Only effective when parameter 01-12/01-28 is 0,2 or 3. The max setting for output duty set by analog input in 0.10%. | 1000 | C | D |
 | 02-02 | Min duty[中英版不一致：zh p22 = 02-07 Duty上限, 02-08 Duty下限；en p23 = 02-01 Max duty, 02-02 Min duty] | 0207h | 3E07h | Only effective when parameter 01-12/01-28 is 0,2 or 3. The min setting for output duty set by analog input in 0.10%. | 0 | C | D |
-| 02-09 | Analog input range | 0208h | 3E08h | 0: 0 to 5V (4.8 VDC)<br>1: 0 to 10V (9.8 VDC)[手冊不一致：p19 gives 0 to 5V / 0 to 10V; p23 gives 4.8 VDC / 9.8 VDC] | 0 | C | S/D |
+| 02-09 | Analog input range | 0208h | 3E08h | 0: 0 to 5V (4.8 VDC)<br>1: 0 to 10V (9.8 VDC) | 0 | C | S/D |
 | 02-10 | External command signal gain (control input gain) | 0209h | 3E09h | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Analog input 0 ~ 10,000 r/min(100%) per V | 708 | C | S/D |
 | 02-11 | External command signal threshold (control input offset) | 020Ah | 3E0Ah | Only effective when parameter 01-12/01-28 is 0,2 or 3.<br>Analog input or pulse signal mapped virtual voltage threshold (unit: 0.01V). | 10 | C | S/D |
 | 02-12 | External command signal threshold speed (offset speed) | 020Bh | 3E0Bh | Only effective when parameter 01-12/01-28 is 0,2 or 3. The speed setting when command is at the threshold value. (unit: r/min) | 85 | C | S/D |
@@ -1318,23 +1318,23 @@ The blink count of ALM-LED indicates the alarm error code.
 
 | Error code | Protection function | Description |
 |---|---|---|
-| 1 | Overcurrent[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | Excessive current has flown through the drive. Overload or rotor locked.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 2 | Overload[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | Exceeding the rated load for more than 5 sec.<br>Exceeding the torque limit for X sec (X may vary depends on the parameter setting).[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 3 | Motor feedback fault[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | Hall or Encoder signal abnormal or disconnected.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 4 | Overvoltage[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The input voltage exceeds the upper limit of the drive. It may be caused by regenerative braking voltage.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 5 | Under voltage[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The input power supply voltage is under the low limit.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 6 | Drive overheat[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The temperature of the drive is over its maximum limit.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 7 | Startup fault[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The motor failed to start. The motor cable is not connected correctly.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 8 | EEP data error[手冊疑似錯誤：listed as looks wrong (notes)][手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | Error in EEPROM data. (Can NOT be reset by ALM_RST input).[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 10 | Motor overheat[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The temperature of the motor is too high. (The MOT-OT terminal has been set to ON state.)[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 12 | Over speed[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The motor speed exceeds the set upper limit.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 13 | Encoder signal fault[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | (1) Encoder was not connected, cannot be reset with ALM-RST<br>(2) Encoder position exceeds the range (Overflow). Before using ALM-RST to clear the alarm, CS command should be used to reset the current position[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 14 | Prevention of operation at power on[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The main power supply was cycled when the FWD input or REV input was set to ON.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 15 | External stop[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | EXT-ERROR input is ON.<br>When parameter “05-32 Channel Alarm Mode” is set to 1, and the other channel alarms.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 20 | Hall sequence fault[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The hall sequence was incorrect.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 21 | Communication error[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | RS232 or RS485 communication timeout. The parameter setup value exceeds its limit or the communication command was not supported.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| 22 | Parameter error[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | The parameter setup value was incorrect.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
-| Super-Fast Blink (30ms) | STO[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] | STO1 or STO2 power not connected.[手冊疑似錯誤：alarm terminology and all alarm descriptions listed as suspect] |
+| 1 | Overcurrent | Excessive current has flown through the drive. Overload or rotor locked. |
+| 2 | Overload | Exceeding the rated load for more than 5 sec.<br>Exceeding the torque limit for X sec (X may vary depends on the parameter setting). |
+| 3 | Motor feedback fault | Hall or Encoder signal abnormal or disconnected. |
+| 4 | Overvoltage | The input voltage exceeds the upper limit of the drive. It may be caused by regenerative braking voltage. |
+| 5 | Under voltage | The input power supply voltage is under the low limit. |
+| 6 | Drive overheat | The temperature of the drive is over its maximum limit. |
+| 7 | Startup fault | The motor failed to start. The motor cable is not connected correctly. |
+| 8 | EEP data error | Error in EEPROM data. (Can NOT be reset by ALM_RST input). |
+| 10 | Motor overheat | The temperature of the motor is too high. (The MOT-OT terminal has been set to ON state.) |
+| 12 | Over speed | The motor speed exceeds the set upper limit. |
+| 13 | Encoder signal fault | (1) Encoder was not connected, cannot be reset with ALM-RST<br>(2) Encoder position exceeds the range (Overflow). Before using ALM-RST to clear the alarm, CS command should be used to reset the current position |
+| 14 | Prevention of operation at power on | The main power supply was cycled when the FWD input or REV input was set to ON. |
+| 15 | External stop | EXT-ERROR input is ON.<br>When parameter “05-32 Channel Alarm Mode” is set to 1, and the other channel alarms. |
+| 20 | Hall sequence fault | The hall sequence was incorrect. |
+| 21 | Communication error | RS232 or RS485 communication timeout. The parameter setup value exceeds its limit or the communication command was not supported. |
+| 22 | Parameter error | The parameter setup value was incorrect. |
+| Super-Fast Blink (30ms) | STO | STO1 or STO2 power not connected. |
 
 ## Revision history
 

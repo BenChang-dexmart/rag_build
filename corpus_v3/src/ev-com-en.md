@@ -506,7 +506,7 @@ There are 8 data per operation data which can be selected by the operation data 
 
 | ID | Field name | EEP | RAM | Description | Range | Default | Effective |
 |---|---|---|---|---|---|---|---|
-| 03-09 to 09-16 | Speed No.0n [手冊疑似錯誤：unusual label] to Speed No.7 | 0308h to 030Fh | 3F08h to 3F0Fh | Target speed for speed mode.<br>Terminal speed for position mode. | 60 ~ 10000 r/min | 3000 | A |
+| 03-09 to 09-16 | Speed No.0n to Speed No.7 | 0308h to 030Fh | 3F08h to 3F0Fh | Target speed for speed mode.<br>Terminal speed for position mode. | 60 ~ 10000 r/min | 3000 | A |
 | 04-01 to 04-08 | ACC time No. 0 to ACC time No. 7 | 0400h to 0407h | 4000h to 4007h | Time to accelerate from 0 to 3000r/min<br>or<br>Time to accelerate from 0 to 100% duty. | 2 ~ 100 (1=0.1s) | 10 | A |
 | 04-09 to 04-16 | DEC time No. 0 to DEC time No. 7 | 0408h to 040Fh | 4009h to 400Fh | Time to decelerate from 3000 to 0r/min<br>or<br>Time to decelerate from 100% to % duty. | 2 ~ 100 (1=0.1s) | 10 | A |
 | 07-01 to 07-08 | Tq limit No.0 to Tq limit No.7 | 0700h to 0707h | 4300h to 4307h | Current limit value for torque limit function. | 0 ~ 2000 (1=0.1%) | 2000 | A |
@@ -581,7 +581,7 @@ Register (hex)
 | 08-02 | Speed gain P | 0801h | 4401h | Speed PID control P gain. 0 ~ 65535. | 10 | C | S |
 | 08-03 | Speed gain D | 0802h | 4402h | Speed PID control D gain. 0 ~ 65535. | 100 | C | S |
 | 08-07 | Direction mode | 0806h | 4406h | 0: Cannot change direction during operation (need a full stop before changing direction).<br>1: Can change direction during operation. | 1 | C | S/D |
-| 08-11 | Position keeping | 080Ah | 440Ah | Position keeping setting when stopped in speed/duty mode.<br>0: Free (position keeping disabled)<br>1: Servo-lock (encoder model)<br>1: short brake (hall model) [手冊不一致：option number 1 is printed twice]<br>2: Slight-position-keeping (hall model) | 1 | C | S/D |
+| 08-11 | Position keeping | 080Ah | 440Ah | Position keeping setting when stopped in speed/duty mode.<br>0: Free (position keeping disabled)<br>1: Servo-lock (encoder model)<br>1: short brake (hall model)<br>2: Slight-position-keeping (hall model) | 1 | C | S/D |
 | 08-15 | Position data type | 080Eh | 440Eh | Set the encoder position data type (in 16-bits):<br>Default: 10,000 steps per turn (0.036 deg)<br>0: Index(turns) + step<br>-32,768 ~ +32,767 index, 0 ~ 10,000 steps<br>1: step(upper) + step(lower)<br>-327,680,000 ~ +327,670,000 | 0 | C | S/D/P |
 
 <!-- page 21 -->
