@@ -349,7 +349,7 @@ Registers for standard Modbus to control the motor. These registers are RAM only
 | Register (hex) |  | Bit 7 | Bit 6 | Bit 5 | Bit 4 | Bit 3 | Bit 2 | Bit 1 | Bit 0 |
 |---|---|---|---|---|---|---|---|---|---|
 | 1400h | upper | - | - | - | - | - | - | - | - |
-| 1400h | lower | NET-X7 | NET-X6 | NET-X75 | NET-X4 | NET-X3 | NET-X2 | NET-X1 | NET-X0 |
+| 1400h | lower | NET-X7 | NET-X6 | NET-X75[手冊疑似錯誤：1400h bit 5 印 NET-X75；原文照留] | NET-X4 | NET-X3 | NET-X2 | NET-X1 | NET-X0 |
 
 ### 3.2 3.2 Maintenance commands
 Commands to reset alarm, clear alarm history and configure some parameters to be effective Write an one to the register to process the maintenance commands.
@@ -510,7 +510,7 @@ There are 8 data per operation data which can be selected by the operation data 
 | 04-01 to 04-08 | ACC time No. 0 to ACC time No. 7 | 0400h to 0407h | 4000h to 4007h | Time to accelerate from 0 to 3000r/min<br>or<br>Time to accelerate from 0 to 100% duty. | 2 ~ 100 (1=0.1s) | 10 | A |
 | 04-09 to 04-16 | DEC time No. 0 to DEC time No. 7 | 0408h to 040Fh | 4009h to 400Fh | Time to decelerate from 3000 to 0r/min<br>or<br>Time to decelerate from 100% to % duty. | 2 ~ 100 (1=0.1s) | 10 | A |
 | 07-01 to 07-08 | Tq limit No.0 to Tq limit No.7 | 0700h to 0707h | 4300h to 4307h | Current limit value for torque limit function. | 0 ~ 2000 (1=0.1%) | 2000 | A |
-| 07-09 to 07-16 | Duty No.0 to Duty No.7 | 0708h to 070Fh | 4308h to 430Fh | Output duty % for duty mode. | 0 ~ 1000 (1=0.1%) | 100<br>200<br>300<br>300<br>400<br>500<br>600<br>5800<br>1000 | A |
+| 07-09 to 07-16 | Duty No.0 to Duty No.7 | 0708h to 070Fh | 4308h to 430Fh | Output duty % for duty mode. | 0 ~ 1000 (1=0.1%) | 100<br>200<br>300<br>300<br>400<br>500<br>600<br>5800<br>1000[手冊疑似錯誤：07-09 to 07-16 共 8 個 ID，Default 欄卻列 9 個值，且 5800 超出 0 ~ 1000 範圍；原文照留] | A |
 
 <!-- page 18 -->
 Register (hex)
