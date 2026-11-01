@@ -3935,6 +3935,7 @@ Answer generation and the chat UI, Gate refit on index_mvp3, any sealed-half sco
 - Not human-checked. The ≥ 90 % / ≤ 2 % bar is not measured here.
 - 2026-11-01 rag-reviewer `reviews/2026-11-01-MVP3.md`: 有條件通過, no 🔴 / 🟡; items 1–6 met; item 7 ⚠️ until the GPU session runs (after-rerank hits and gemma product ID are measured then, with a follow-up check). Follow-ups: `/data/mvp3-sealed/` set to owner-only (draft batches were 664); conflict-tagged rows fall 4 dev / 11 sealed because the split stratifies by (lang, category, product), kept (claude_2, decision 12: more conflict rows in the blind test is the stricter side).
 - Items 1–6: claude_2 ACCEPTED（待最終驗收）. Item 7: open until the host results are merged.
+- 2026-11-01 operator (COLLABORATION 22.10, 「可以 那資料夾文件全部可以」): all 27 manuals, the 9 confidential-notice ones included, may be retrieved and cited in MVP answers for internal staff; the visibility choice above is confirmed. External customers: to be confirmed when 21.9 opens the system.
 
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
