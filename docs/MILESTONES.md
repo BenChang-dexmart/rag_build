@@ -3988,6 +3988,19 @@ Structural expansion, relation graph, exact lookup, required-claims model, promp
 - 2026-11-02 run3: sealed 147 / 150 answered, 0 errors, incomplete 3 → 2 (REG-123 fixed); dev pick 149 / 0, unchanged. Details and run2 in the root-cause report. REG-167 and REG-038 still open (PR2).
 - 2026-11-02 rag-reviewer `reviews/2026-11-02-PH1.md`: 有條件通過; 1 🟡 (identical notes on two matching rows were hidden) fixed, run3 unchanged. One judge split (gemma k10, not the pick) went to a third fresh judge: wrong_page, an error already in run1 that is now found. Run provenance files written. PH-1: claude_2 ACCEPTED（待最終驗收）.
 
+## PH-2（較新版次為準）— apply COLLABORATION decision 25 to replies (spec 2026-11-02, written by claude_2 under decisions 12 and 25; operator 「以較新版次為主」「回答層：只答新版，譯成問題語言」)
+
+### Items
+
+1. Revision table per zh/en pair from each document's own revision history, with a ruling: `docs/production-hardening/revision-pairs.md`. Pairs whose dates do not show a clear newer edition stay "both listed" until engineering answers.
+2. Render: for a decided pair, a claim on the newer side gets no conflict notice; a claim on the older side is replaced by the newer value with its page, only when that page holds the value (otherwise both versions stay listed).
+3. Measured offline (`rerender` into a new run); conflict replies on decided pairs re-judged by two judges under the decision 25 rule; error count does not rise.
+4. Later, with a GPU session: translation of the newer value into the question's language, and adding the newer twin's chunk to the context when only the older side was retrieved.
+
+### Out of scope
+
+Changing corpus text; deciding the undecided pairs (engineering).
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):

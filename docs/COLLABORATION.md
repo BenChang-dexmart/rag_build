@@ -430,3 +430,8 @@ The goal is to expose mistakes before they become production behavior.
     2. 封存 150 題（`/data/mvp3-sealed/mvp3_holdout.jsonl`）改為 official regression benchmark：claude_2 可讀逐題內容、trace、依失敗案例改進、反覆重跑。run1 的 147／0 是第一次分數（23.6），永久保留；run2 起的分數是回歸結果，不再當作未見過題目的證據（同決定 20 的原則）。每次 run 用新的 `--run run<N>`，不得覆寫舊 run，並保存 commit、設定、模型與結果。
     3. 題目文字仍留在 `/data/mvp3-sealed/`、不進 git（MVP-3 item 5 與 `test_sealed_guards.py` 不變）；回歸測試以題號引用該檔（claude_2 決定，2026-11-02）。
     4. 範圍：先追 3 題「不完整」的實際原因（`docs/production-hardening/root-cause-3-incomplete.md`），按證據做最小修正；GPT 計畫其餘項目（結構展開、關係圖、exact lookup 等）等資料證明需要再做。決定 23.6「只修通用原因、不針對單題」照舊。
+25. **中英版不一致以較新版次為準（操作員 2026-11-02）**：操作員「剛剛得知先以先版本為主」，確認選項為「以較新版次為主」，另一版的寫法「翻譯過去」。claude_2 解讀：
+    1. 同一份手冊的中英文版內容不同時，回答採用較新版次的內容；問題是另一種語言時，把較新版的內容譯成問題的語言回答，引用頁碼指向較新版那一頁。
+    2. 較新與較舊依各文件自己的改版紀錄（最後一筆的日期）判定；日期缺漏或互相矛盾的配對列為待確認，照現行做法兩版都列。判定表放 `docs/production-hardening/revision-pairs.md`。
+    3. 語料原文不改（PDF 印錯保留原文、只加標註的規則照舊）；這是回答時的規則，不是改寫手冊。`[手冊疑似錯誤]`、`[手冊不一致]`（同一份內部前後矛盾）、`[待確認]` 不受此規則影響。
+    4. 工程確認表回覆後，個別項目以工程部決定為準，高於本規則。
