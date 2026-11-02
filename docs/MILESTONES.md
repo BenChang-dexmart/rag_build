@@ -3986,6 +3986,7 @@ Structural expansion, relation graph, exact lookup, required-claims model, promp
 ### Result
 
 - 2026-11-02 run3: sealed 147 / 150 answered, 0 errors, incomplete 3 → 2 (REG-123 fixed); dev pick 149 / 0, unchanged. Details and run2 in the root-cause report. REG-167 and REG-038 still open (PR2).
+- 2026-11-02 rag-reviewer `reviews/2026-11-02-PH1.md`: 有條件通過; 1 🟡 (identical notes on two matching rows were hidden) fixed, run3 unchanged. One judge split (gemma k10, not the pick) went to a third fresh judge: wrong_page, an error already in run1 that is now found. Run provenance files written. PH-1: claude_2 ACCEPTED（待最終驗收）.
 
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 

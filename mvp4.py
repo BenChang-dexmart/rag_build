@@ -202,7 +202,8 @@ def notes(lg: str, claim: dict) -> list[str]:
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
     doc, a, b = claim["cite"]
     lines = [raw for p, norm, raw in src_lines(doc) if a <= p <= b and q in norm]  # the cited pages only
-    line = lines[0] if len(lines) == 1 else ""  # the quote on two rows (e.g. a repeated spec): unknown which note applies
+    tags = {tuple(m.group(0) for m in TAG_RX.finditer(x)) for x in lines}
+    line = lines[0] if len(tags) == 1 else ""  # the quote on rows with different notes: unknown which one applies
     said = q + " " + claim.get("text", "")
     own = (re.search(r"-(en|zh)$", doc) or [None, None])[1]
     out = []
@@ -388,6 +389,7 @@ def demo() -> None:
     assert not related("6040h", "6041h status word") and not related("C3.5 + 10 ms", "pin 3")
     xh = "EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)"  # rows on ev-ss-en p2 and p3; only p2 has the note
     assert notes("en", {"quote": xh, "text": "24VDC, < 2VDC.", "cite": ["ev-ss-en", 2, 3]}) == []
+    assert notes("zh", {"quote": "0-5V or 0-10V", "text": "0-5V 或 0-10V", "cite": ["bvp-ss-zh", 4, 4]}) != []  # same note on both rows
     print("mvp4 demo ok")
 
 

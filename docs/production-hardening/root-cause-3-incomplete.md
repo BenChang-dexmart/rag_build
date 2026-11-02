@@ -166,9 +166,12 @@ Rendering only: the same stored claims as run1 / the MVP-4 dev answers, no GPU, 
 | dev pick run1 (baseline) | 149 / 150 | 0 | 2 | — |
 | dev pick run3 | 149 / 150 | 0 | 2 | dev changed replies across all configs: 25 of 900 |
 
-- Judges on every changed reply: Codex gpt-6-luna (outside the repository) and a fresh Sonnet. One split
-  (c8d65d7ea60e, mvp3-138 gemma/qwen config: a claim citing ev-ss-en p2 for the XH supply, unchanged since run1):
-  claude_2 ruled correct (`eval/mvp4_judge/run3/adjudicated.jsonl`); listed for the operator.
+- Judges on every changed reply: Codex gpt-6-luna (outside the repository) and a fresh Sonnet. One split:
+  c8d65d7ea60e (mvp3-138, gemma4-26b-moe k10, not the pick). A third fresh judge ruled wrong_page: the claim about the
+  XH input cites ev-ss-en p2, where the values sit only in the general Digital Inputs row (the XH row is on p3). The
+  claim is unchanged since run1, where it was judged correct inside a different reply. So gemma k10 shows 2 errors
+  in run3, against 1 in run1: an error that was already there and is now found, not one the notice added. General
+  cause for later: `check()` cites the first page that holds the quote, even when the same text is on another row.
 - These are regression results on a benchmark claude_2 has now read (decision 24), not unseen evidence.
 - Still open: REG-167 (the note sits on a dropped claim's line) and REG-038 (sentence A omitted). Next: PR2
   candidates from section "First recommended change"; both need a GPU session to measure.
