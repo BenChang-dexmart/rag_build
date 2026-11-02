@@ -3947,7 +3947,7 @@ Sources (binding): decision 23 (error = wrong value, wrong meaning or a cited pa
 
 ### Items
 
-1. **Answer path.** `mvp4.py`: empty product route → clarify reply, no LLM; else T48 top k → the LLM writes up to 4 claims with an exact quote and a passage number (`mvp4_prompts/`, JSON schema); code drops a claim whose quote is not in its passage or whose numbers are not in its quote; no claim left → abstain reply; the reply and each claim's (document, page) are built by code from the surviving claims.
+1. **Answer path.** `mvp4.py`: empty product route → clarify reply, no LLM; else T48 top k → the LLM writes up to 4 claims with an exact quote and a passage number (`mvp4_prompts/`, JSON schema); code drops a claim whose quote is not in its passage or whose numbers are not in its quote (a number the question states, with the same unit, also passes — operator 2026-11-02 「同意改規格」); no claim left → abstain reply; the reply and each claim's (document, page) are built by code from the surviving claims.
 2. **Dev run on the GPU host.** `gpu_mvp4.sh`: the MVP-3 job, then the requests on the host, then three candidate LLMs (gemma4-26b-moe, qwen3-14b, qwen3.6-27b) × k ∈ {6, 10} on the 150 dev questions.
 3. **Judge.** Clarify and abstain rows are scored by status. Answered PASS rows are judged by an independent agent against answer_key and the cited pages; doubtful rows go to the operator.
 4. **Pick.** The (model, k) with the lowest dev error rate among those with dev answered ≥ 90 %; ties go to the smaller model, then k = 6.
