@@ -3941,6 +3941,26 @@ Answer generation and the chat UI, Gate refit on index_mvp3, any sealed-half sco
 - 2026-11-02 rag-reviewer `reviews/2026-11-02-MVP3-item7.md`: 有條件通過; item 7 requirements met; 1 🟡 (the MVP-3 sealed-name guard `SEALED_RX` was not in the guard inventory test, which had been failing since 0d540be), fixed with a test. Operator / adviser items: whether to loosen the evidence rule; mvp3-111 bank fix, and a check of the sealed half for questions on the 31 int16 notes by an agent that has not seen retrieval output.
 - Item 7: claude_2 ACCEPTED（待最終驗收）.
 
+## MVP-4（端到端答案）— answers on the T48 path for the 11/9 MVP, judged by decision 23 (spec 2026-11-02, written by claude_2 under COLLABORATION decision 12; operator 2026-11-02 「好 開始做筆電的部分…不要侷限於11/9才做完」)
+
+Sources (binding): decision 23 (error = wrong value, wrong meaning or a cited page that does not hold the answer; answered = answerable answered, no-product question asked back, not-in-manual question abstained, out of all questions; MVP bar on the sealed 150: answered ≥ 90 %, error ≤ 2 %; top 6 vs top 10 measured on dev; judge = an independent agent, doubtful rows to the operator; a failed sealed run is fixed only for general causes and rerun on the same set, both scores listed). 21.9: one-sentence answer with source page; manual silent → say so and suggest engineering; no product → ask back. 22.4: zh/en conflicts list both values.
+
+### Items
+
+1. **Answer path.** `mvp4.py`: empty product route → clarify reply, no LLM; else T48 top k → the LLM writes up to 4 claims with an exact quote and a passage number (`mvp4_prompts/`, JSON schema); code drops a claim whose quote is not in its passage or whose numbers are not in its quote; no claim left → abstain reply; the reply and each claim's (document, page) are built by code from the surviving claims.
+2. **Dev run on the GPU host.** `gpu_mvp4.sh`: the MVP-3 job, then the requests on the host, then three candidate LLMs (gemma4-26b-moe, qwen3-14b, qwen3.6-27b) × k ∈ {6, 10} on the 150 dev questions.
+3. **Judge.** Clarify and abstain rows are scored by status. Answered PASS rows are judged by an independent agent against answer_key and the cited pages; doubtful rows go to the operator.
+4. **Pick.** The (model, k) with the lowest dev error rate among those with dev answered ≥ 90 %; ties go to the smaller model, then k = 6.
+5. **Sealed run.** The pick on the sealed 150 in a later host session; decision 23 bar.
+
+### Out of scope
+
+Chat UI and deployment, the 2-week internal shadow run and go-live (decision 23.7), multi-turn, page-image display (22.3 shows figures with answers; the PNGs are mapped, display comes with the UI), any change of retrieval settings tuned on sealed rows.
+
+### Result
+
+- 2026-11-02 laptop part: `mvp4.py` (requests / merge / answers / demo), `mvp4_prompts/`, `gpu_mvp4.sh`, runbook MVP4. Code review `reviews/2026-11-02-MVP4-code-review.md`: 2 🟡 + 2 🟢, all fixed. Question-bank fix 2 (Codex gpt-6-luna max, brief `/data/mvp3-sealed/jobs/fix2/brief.md`): rows whose gold rests on a noted manual error or is ambiguous — dev mvp3-111, mvp3-120, mvp3-242, sealed mvp3-040 rewritten; id, lang, category, product, gate and first evidence doc kept; checker `--final` PASS (300 rows, 0 problems). Package sha256 4babcff2…; waiting for the host session.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):

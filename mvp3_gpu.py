@@ -33,7 +33,7 @@ RR, N, ID_MODEL = "mxbai-rr-large", 50, "gemma4-26b-moe"  # T48 verdict (eval/re
 LANES = ("bge-m3", "m3-colbert")
 GPU_STORE = retrieve.INDEX / "gpu"
 PROMPT = ROOT / "llm1_prompts" / "mvp3" / "id_system.txt"
-CODE = ["*.py", "eval/*.py", "gpu_boot.sh", "gpu_mvp3.sh", "requirements-gpu.txt", "requirements-llm.txt", "terminology.json",
+CODE = ["*.py", "eval/*.py", "gpu_boot.sh", "gpu_mvp3.sh", "gpu_mvp4.sh", "mvp4_prompts/*.txt", "requirements-gpu.txt", "requirements-llm.txt", "terminology.json",
         "short_refs.json", "product_registry.json", "corpus.json", "eval/results/GPU1_freeze.json"]
 DATA = ["corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/*.md.figs.json",
         "corpus_v3/figs/*/*.png", "index_mvp3/chunks.jsonl", "index_mvp3/blocks.jsonl", "index_mvp3/report.json",
@@ -164,12 +164,10 @@ def rerank(deadline: float) -> dict:
     return out
 
 
-def evaluate() -> dict:
-    """Laptop, after merge: the T48 path on the dev PASS questions (gemma route -> bm25 + bge-m3 + m3-colbert RRF top 50
-    -> mxbai rr), against the same first stage without rerank and the rule route. Writes eval/results/MVP3_T48_dev.json."""
+def t48_lanes(chunks: list[dict]) -> tuple[list, object, object]:
+    """The T48 path from stored scores: (forced, first stage, reranked). Set forced[0] to a product list to override the
+    route of every lane (None = the rule route); reset it after each question."""
     import gpu
-    import mvp_index
-    chunks = retrieve.load_chunks()
     sw = retrieve.DEFAULT
     inner = [retrieve.BM25(chunks, analyzer=retrieve.Analyzer(sw)),
              retrieve.Dense(chunks, retrieve.load_vectors("bge-m3"), prefix=True, switches=sw),
@@ -180,8 +178,16 @@ def evaluate() -> dict:
         lane.analyzer.route = lambda text, orig=orig: list(forced[0]) if forced[0] is not None else orig(text)
     fused = retrieve.Fused(*inner)
     store = gpu.load_gpu_scores(RR, chunks, d=gpu.gpu_dir(RR, root=GPU_STORE))
-    t48 = retrieve.Reranked(fused, retrieve.stored_scorer(store), "rr", N)
-    rule = retrieve.Analyzer(sw)
+    return forced, fused, retrieve.Reranked(fused, retrieve.stored_scorer(store), "rr", N)
+
+
+def evaluate() -> dict:
+    """Laptop, after merge: the T48 path on the dev PASS questions (gemma route -> bm25 + bge-m3 + m3-colbert RRF top 50
+    -> mxbai rr), against the same first stage without rerank and the rule route. Writes eval/results/MVP3_T48_dev.json."""
+    import mvp_index
+    chunks = retrieve.load_chunks()
+    forced, fused, t48 = t48_lanes(chunks)
+    rule = retrieve.Analyzer(retrieve.DEFAULT)
     gem = gemma_routes()
     if missing := [q["id"] for q in dev() if q["id"] not in gem]:
         sys.exit(f"mvp3 eval: no gemma output for {len(missing)} dev questions (e.g. {missing[:3]}); host product ID failed")

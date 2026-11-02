@@ -381,3 +381,28 @@ claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPE
   find /home/ubuntu/rag -mindepth 1 -maxdepth 1 ! -name .venv-gpu ! -name .venv-llm -exec rm -rf {} + ; rm -f /home/ubuntu/mvp3_job.tgz ; ls -a /home/ubuntu/rag
   ```
 - 第 8 步關機（claude_2 執行，確認 `stopped`）。
+
+# MVP4（決定 23：dev 端到端答案，3 個模型 × 前 6 / 前 10 段）
+
+目的：重跑 MVP3 的檢索部分（題庫 11-02 修正後 dev 題可能有改動），在主機上產生答案請求，再用 gemma4-26b-moe、qwen3-14b、qwen3.6-27b 各跑一次（dev 150 題，其中 14 題無產品直接反問，不送 LLM；共 816 個請求）。預計 1.5–2 小時。包裡沒有封存題。
+
+- 第 0 步打包（本機，claude_2）：`cd /data/Dexmart/rag && DEXRAG_MVP=3 python3 mvp3_gpu.py pack`（`gpu_job/mvp3_job.tgz`，2026-11-02 76.3 MB，sha256 4babcff2…）。
+- 第 1–4 步同 S1（開機由 claude_2 執行；終端機 A 進 shell、終端機 B 開 SSH 通道）。
+- 第 5 步上傳（終端機 C）：
+  ```
+  cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu -o ServerAliveInterval=30 gpu_job/mvp3_job.tgz ubuntu@localhost:
+  ```
+  執行（終端機 A，ubuntu 帳號；截止時間照當天改）：
+  ```
+  mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/mvp4.log && (nohup bash gpu_mvp4.sh 2026-11-03T23:00+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/mvp4.log
+  ```
+  看到 `== done` 後 Ctrl-C，貼回最後幾行。正常是 `== MVP4 OK`。
+- 第 6 步取回（終端機 C）：
+  ```
+  cd /data/Dexmart/rag && scp -P 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost:rag/gpu_job/mvp4_result.tgz gpu_job/ && DEXRAG_MVP=3 python3 mvp4.py merge
+  ```
+- 第 7 步刪除主機上的公司資料（終端機 A）：
+  ```
+  find /home/ubuntu/rag -mindepth 1 -maxdepth 1 ! -name .venv-gpu ! -name .venv-llm -exec rm -rf {} + ; rm -f /home/ubuntu/mvp3_job.tgz ; ls -a /home/ubuntu/rag
+  ```
+- 第 8 步關機（claude_2 執行，確認 `stopped`）。
