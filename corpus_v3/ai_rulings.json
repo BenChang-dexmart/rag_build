@@ -1,5 +1,5 @@
 {
-"_comment": "COLLABORATION decision 26 (operator 2026-11-02): GPT review values for annotated spots, Codex-checked (engineering-confirm-v2-ai-checked.xlsx); customer notices by Codex, checked by Codex and Sonnet. Engineering answers override. Sonnet check corrected rows 33, 58, 76, 78, 102 (Codex had passed them); row 83 (a 31-place summary, no single tag) is not mapped: those spots keep the generic notice.",
+"_comment": "COLLABORATION decision 26 (operator 2026-11-02): GPT review values for annotated spots, Codex-checked (engineering-confirm-v2-ai-checked.xlsx); customer notices by Codex, checked by Codex and Sonnet. Engineering answers override. Sonnet check corrected rows 33, 58, 76, 78, 102 (Codex had passed them); row 83 (a 31-place summary, no single tag) is not mapped: those spots keep the generic notice. Row 113 (ev-com-en p12, bit9 repeated) uses row 118's notice after the PH-5 review (its first notice was about a different typo on that row).",
 "rulings": [
 {
 "row": 8,
@@ -1032,8 +1032,8 @@
 "note": "bit number repeated",
 "excerpt": "0008h 09 2 to 3 Direct I/O status A bina",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "bit5~bit7 印作 bi5~bit7=NA；應為 bit5~bit7=N/A。",
-"en": "This entry prints bi5~bit7=NA; it should be bit5~bit7=N/A."
+"zh": "Direct I/O status 將 Y2、YH 都列為 bit9；序列為 bit9=Y2、bit10=YH。",
+"en": "Direct I/O status assigns both Y2 and YH to bit9; the sequence is bit9=Y2 and bit10=YH."
 },
 {
 "row": 114,

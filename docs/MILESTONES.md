@@ -4058,6 +4058,7 @@ Changing corpus text; engineering's answers (they override, decision 25.4); tran
 ### Result
 
 - 2026-11-02: 123 rulings (124 adoptable rows; row 83, a 31-place summary with no single note, is not mapped and keeps the generic notice). Notices written by Codex; numbers checked by script (rows 48 / 49 had a neighbour's values, fixed); Codex self-check 124 / 124 ok; independent Sonnet check found 5 more (rows 33, 58, 76, 78, 102: wrong printed value or zh / en mismatch), corrected. Coverage: 115 of 116 single-doc rows reach their notice when a claim quotes the annotated row (row 51: the quoted label `Motor1` is on two lines of the figure; 5 notes stand on their own line and attach to no quote). New rule `on_quote`: before it, a claim quoting a misprinted address (dev-com-zh 4061h) got no notice at all, because the note's numbers (4600h, 4602h) were not the claim's. Re-render of run7: 0 of 900 dev and 0 of 150 sealed replies change (no run8). Demo and `test_answer_check.py` (41) pass.
+- 2026-11-02 rag-reviewer `reviews/2026-11-02-PH5.md`: 有條件通過; 🟡 (row 113's notice was about another typo on that row) fixed with row 118's notice; rows 17 / 26 (bilingual) keep the pair notice, which already lists both values (spec narrowing accepted by claude_2). PH-5: claude_2 ACCEPTED（待最終驗收）.
 
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
