@@ -4041,6 +4041,8 @@ Changing the pipeline because of this set before it is scored; a dev half (the s
 
 ### Result
 
+- 2026-11-02 questions: h1 and h2 by Codex, 50 each, checker PASS for both. Overlap with MVP-3 (same doc, page and evidence text) dropped 26; `/data/mvp5-sealed/mvp5_holdout.jsonl` keeps 74 (zh value 18, meaning 7, setup 7, abstain 4; en value 20, meaning 6, setup 7, clarify 1, abstain 4). Clarify is short (7 of 8 dropped: they reuse common facts); a top-up batch is optional. Scored at the next GPU session.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
