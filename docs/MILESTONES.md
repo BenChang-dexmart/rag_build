@@ -4043,6 +4043,22 @@ Changing the pipeline because of this set before it is scored; a dev half (the s
 
 - 2026-11-02 questions: h1 and h2 by Codex, 50 each, checker PASS for both. Overlap with MVP-3 (same doc, page and evidence text) dropped 26; `/data/mvp5-sealed/mvp5_holdout.jsonl` keeps 74 (zh value 18, meaning 7, setup 7, abstain 4; en value 20, meaning 6, setup 7, clarify 1, abstain 4). Clarify is short (7 of 8 dropped: they reuse common facts); a top-up batch is optional. Scored at the next GPU session.
 
+## PH-5（MVP 先採用 AI 預審值）— apply COLLABORATION decision 26 to replies (spec 2026-11-02, written by claude_2 under decisions 12 and 26; operator 「我覺得都先採用反正只是MVP而已」)
+
+### Items
+
+1. `corpus_v3/ai_rulings.json`: one customer notice (zh, en) per adoptable row of `docs/engineering-confirm-v2/engineering-confirm-v2-ai-checked.xlsx`, keyed by doc, page, note kind and note text (excerpt when one page repeats a note); every printed and proposed value verbatim from the row; checked by two independent checkers.
+2. Render: a `[手冊疑似錯誤]` / `[手冊不一致]` note that applies to a claim shows the row's notice instead of the generic one; inferred rows add 「依手冊前後文推定，尚未經工程部確認」; engineering-required rows keep the current notice. A note placed on the quoted text itself always applies.
+3. Measured: dev and sealed re-render (replies may not change: the question sets avoid these spots by design); a coverage check that a claim quoting each annotated row gets its notice; demo asserts.
+
+### Out of scope
+
+Changing corpus text; engineering's answers (they override, decision 25.4); translating the printed value inside a notice beyond the zh / en notice pair.
+
+### Result
+
+- 2026-11-02: 123 rulings (124 adoptable rows; row 83, a 31-place summary with no single note, is not mapped and keeps the generic notice). Notices written by Codex; numbers checked by script (rows 48 / 49 had a neighbour's values, fixed); Codex self-check 124 / 124 ok; independent Sonnet check found 5 more (rows 33, 58, 76, 78, 102: wrong printed value or zh / en mismatch), corrected. Coverage: 115 of 116 single-doc rows reach their notice when a claim quotes the annotated row (row 51: the quoted label `Motor1` is on two lines of the figure; 5 notes stand on their own line and attach to no quote). New rule `on_quote`: before it, a claim quoting a misprinted address (dev-com-zh 4061h) got no notice at all, because the note's numbers (4600h, 4602h) were not the claim's. Re-render of run7: 0 of 900 dev and 0 of 150 sealed replies change (no run8). Demo and `test_answer_check.py` (41) pass.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):

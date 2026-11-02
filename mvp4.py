@@ -168,7 +168,9 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "pair": "注意：中英文手冊此處記載不同，尚待工程部確認。中文版：{zh}；英文版：{en}。",
                "absent": "注意：中英文手冊此處記載不同（其中一個版本沒有列出），尚待工程部確認。",
                "newer_pair": "注意：中英文手冊此處記載不同，以較新版為準。較新版（{nl}版）：{new}；較舊版（{ol}版）：{old}。",
-               "older": "注意：此手冊另有較新的{nl}版，此處內容可能不同，請以較新版為準。"},
+               "older": "注意：此手冊另有較新的{nl}版，此處內容可能不同，請以較新版為準。",
+               "ai": "注意：{}",
+               "ai_inferred": "注意：{}（依手冊前後文推定，尚未經工程部確認）"},
         "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
                "手冊疑似錯誤": "Note: this value may be a misprint in the manual (not confirmed); check with engineering before use.",
                "待確認": "Note: this point is awaiting engineering confirmation.",
@@ -176,7 +178,9 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "pair": "Note: the Chinese and English manuals differ here; awaiting engineering confirmation. Chinese: {zh}. English: {en}.",
                "absent": "Note: the Chinese and English manuals differ here (one version does not list this); awaiting engineering confirmation.",
                "newer_pair": "Note: the Chinese and English manuals differ here; the newer version applies. Newer ({nl}): {new}. Older ({ol}): {old}.",
-               "older": "Note: a newer {nl} edition of this manual exists and may differ here; the newer version applies."}}
+               "older": "Note: a newer {nl} edition of this manual exists and may differ here; the newer version applies.",
+               "ai": "Note: {}",
+               "ai_inferred": "Note: {} (inferred from the manual's context; not yet confirmed by engineering)"}}
 
 
 # decision 25 (2026-11-02): the newer version answers a [中英版不一致] note; pairs decided in
@@ -184,6 +188,23 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
 # bvp-ss is one edition (files a minute apart): both versions stay listed
 NEWER = {"bvp-com": "en", "dev-um": "en", "m1-um": "en", "dev-com": "en", "ev-ss": "zh"}
 LANG = {"zh": {"zh": "中文", "en": "英文"}, "en": {"zh": "Chinese", "en": "English"}}
+
+
+@functools.cache
+def rulings() -> list[dict]:
+    """COLLABORATION decision 26: GPT's reviewed values for annotated spots, checked by Codex (corpus_v3/ai_rulings.json)."""
+    f = ROOT / "corpus_v3" / "ai_rulings.json"
+    return json.loads(f.read_text("utf-8"))["rulings"] if f.exists() else []
+
+
+def ruling(doc: str, page: int, kind: str, note: str, line: str) -> dict | None:
+    """The ruling for one annotation: same doc, page, kind and note text ("多份" rows match any doc and page); when the
+    same note sits on several rows of a page with different rulings, the one whose excerpt is on this line."""
+    c = [r for r in rulings() if r["kind"] == kind and r["note"] == note.strip()
+         and (r["doc"] == "多份" or r["doc"] == doc and r["page"] == page)]
+    if len({r["zh"] for r in c}) > 1:
+        c = [r for r in c if r["excerpt"] and r["excerpt"] in mvp_index.ws(line)]
+    return c[0] if c and len({r["zh"] for r in c}) == 1 else None
 
 
 @functools.cache
@@ -244,9 +265,10 @@ def notes(lg: str, claim: dict) -> list[str]:
     concern what the claim states (adviser review 2026-11-02: a row's note may be about another column)."""
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
     doc, a, b = claim["cite"]
-    lines = [raw for p, norm, raw in src_lines(doc) if a <= p <= b and q in norm]  # the cited pages only
+    found = [(p, raw) for p, norm, raw in src_lines(doc) if a <= p <= b and q in norm]  # the cited pages only
+    lines = [raw for _, raw in found]
     tags = {tuple(m.group(0) for m in TAG_RX.finditer(x)) for x in lines}
-    line = lines[0] if len(tags) == 1 else ""  # the quote on rows with different notes: unknown which one applies
+    page, line = found[0] if len(tags) == 1 else (0, "")  # the quote on rows with different notes: unknown which one applies
     said = q + " " + claim.get("text", "")
     own = (re.search(r"-(en|zh)$", doc) or [None, None])[1]
     newer = NEWER.get(re.sub(r"-(en|zh)$", "", doc))
@@ -276,11 +298,21 @@ def notes(lg: str, claim: dict) -> list[str]:
                 continue
             if not NUM_RX.findall(m.group(2)) or related(m.group(2), said):
                 out.append(NOTE[lg]["手冊不一致"])
-        elif not NUM_RX.findall(m.group(2)) or related(m.group(2), said):  # a tag with no number cannot be tied: shown
-            out.append(NOTE[lg]["手冊不一致" if m.group(1) == "中英版不一致" else m.group(1)])
+        elif not NUM_RX.findall(m.group(2)) or related(m.group(2), said) or on_quote(line, m.start(), q):
+            r = ruling(doc, page, m.group(1), m.group(2), line)
+            out.append(NOTE[lg]["ai" if r and r["state"] == "VERIFIED_DOCUMENT_FACT" else "ai_inferred"].format(r[lg].rstrip("。. ")) if r else
+                       NOTE[lg]["手冊不一致" if m.group(1) == "中英版不一致" else m.group(1)])
     if older_side and pair_seen and not any(n.startswith(NOTE[lg]["newer_pair"][:12]) or n == NOTE[lg]["absent"] for n in out):
         out.append(NOTE[lg]["older"].format(nl=LANG[lg][newer]))  # rag-reviewer PH-2: the older side is never silent
     return out
+
+
+def on_quote(line: str, at: int, q: str) -> bool:
+    """The note at `at` sits inside or right after the quoted text (it annotates the quoted cell itself, e.g. a
+    misprinted address), so it applies even when its numbers are not the claim's."""
+    full, pre = mvp_index.ws(line), len(mvp_index.ws(line[:at]))
+    i = full.find(q)
+    return i >= 0 and i < pre <= i + len(q)
 
 
 def render(lg: str, kept: list[dict]) -> str:
@@ -421,6 +453,9 @@ def demo() -> None:
     xh = mvp_index.ws("EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)")
     assert best_page("ev-ss-en", [2, 3], xh, "EVDR-K045CQ 的 XH 高速輸入外接電源要用 24VDC ± 15%。") == 3
     assert best_page("ev-ss-en", [2, 3], xh, "EVDR-K045CQ 外接電源要用 24VDC ± 15%。") == 2  # a tie keeps the first page
+    addr = {"text": "M1 報警 No. 的 Modbus 位址是 4061h。", "quote": "4061h", "cite": ["dev-com-zh", 16, 16]}
+    assert any("4601h" in n and "尚未經工程部確認" in n for n in notes("zh", addr)), notes("zh", addr)  # decision 26
+    assert any("4601h" in n and "not yet confirmed" in n for n in notes("en", addr)), notes("en", addr)
     two_m = mvp_index.ws("為抑制雜訊影響，儘量以最短距離(2m 以內)配線。")  # p8 under RS-232 / RS-485 (CN4), p9 under CN5 I/O
     assert best_page("ev-um", [8, 9], two_m, "為抑制雜訊影響，RS-232 與 RS-485 通訊信號建議以最短距離 2m 以內配線。") == 8
     q = {"question": "EVDR 外接 DC 電壓要接哪兩點？"}
@@ -455,7 +490,7 @@ def demo() -> None:
                         "cite": ["bvp-com-en", 3, 3]}) == []
     tb2 = "It is about 3 ~ 3ms."
     n2 = notes("zh", {"quote": tb2, "cite": ["bvp-com-en", 3, 3]})
-    assert any("可能印錯（未經工程部確認）" in x for x in n2) and not any("確定" in x for x in n2), n2
+    assert any("3~5ms" in x and "尚未經工程部確認" in x for x in n2) and not any("確定" in x for x in n2), n2  # decision 26 value
     assert side("en", "bvp-com-en", "zh", "4", "C3.5 + 99 ms") == "C3.5 + 99 ms"  # value not on that page: no page cited
     assert side("en", "ev-um", "en", "3", "1 ms") == "1 ms"  # no English twin: no page cited
     assert "第 " in side("zh", "bvp-com-en", "zh", "5, 10", "up to 32")  # "zh p5, 10 = …": the first page that holds it
