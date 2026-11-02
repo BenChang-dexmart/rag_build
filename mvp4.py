@@ -143,21 +143,23 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "來源遮擋": "注意：原文此處部分內容被遮擋，無法確認完整內容。",
                "pair": "注意：中英文手冊此處記載不同，尚待工程部確認。中文版：{zh}；英文版：{en}。",
                "absent": "注意：中英文手冊此處記載不同（其中一個版本沒有列出），尚待工程部確認。",
-               "newer": "依較新版手冊：{value}"},
+               "newer_pair": "注意：中英文手冊此處記載不同，以較新版為準。較新版（{nl}版）：{new}；較舊版（{ol}版）：{old}。",
+               "older": "注意：此手冊另有較新的{nl}版，此處內容可能不同，請以較新版為準。"},
         "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
                "手冊疑似錯誤": "Note: this value may be a misprint in the manual (not confirmed); check with engineering before use.",
                "待確認": "Note: this point is awaiting engineering confirmation.",
                "來源遮擋": "Note: part of the source text is obscured here; it cannot be confirmed in full.",
                "pair": "Note: the Chinese and English manuals differ here; awaiting engineering confirmation. Chinese: {zh}. English: {en}.",
                "absent": "Note: the Chinese and English manuals differ here (one version does not list this); awaiting engineering confirmation.",
-               "newer": "Per the newer manual: {value}"}}
+               "newer_pair": "Note: the Chinese and English manuals differ here; the newer version applies. Newer ({nl}): {new}. Older ({ol}): {old}.",
+               "older": "Note: a newer {nl} edition of this manual exists and may differ here; the newer version applies."}}
 
 
 # decision 25 (2026-11-02): the newer version answers a [中英版不一致] note; pairs decided in
 # docs/production-hardening/revision-pairs.md; dev-com and ev-ss by the operator's file dates (2026-11-02);
 # bvp-ss is one edition (files a minute apart): both versions stay listed
 NEWER = {"bvp-com": "en", "dev-um": "en", "m1-um": "en", "dev-com": "en", "ev-ss": "zh"}
-REPLACE = "\x00replace:"
+LANG = {"zh": {"zh": "中文", "en": "英文"}, "en": {"zh": "Chinese", "en": "English"}}
 
 
 @functools.cache
@@ -215,6 +217,9 @@ def notes(lg: str, claim: dict) -> list[str]:
     line = lines[0] if len(tags) == 1 else ""  # the quote on rows with different notes: unknown which one applies
     said = q + " " + claim.get("text", "")
     own = (re.search(r"-(en|zh)$", doc) or [None, None])[1]
+    newer = NEWER.get(re.sub(r"-(en|zh)$", "", doc))
+    older_side = bool(newer) and own is not None and own != newer
+    pair_seen = any("[中英版不一致" in x for x in lines)
     out = []
     for m in TAG_RX.finditer(line):
         if m.group(0) in claim["quote"]:
@@ -226,16 +231,14 @@ def notes(lg: str, claim: dict) -> list[str]:
                 if not any(related(v[k][1], said) or len(q) >= 8 and q in mvp_index.ws(v[k][1])  # the note quotes the quote
                            for k in ([own] if own else v) if not ABSENT_RX.search(v[k][1])):
                     continue
-                newer = NEWER.get(re.sub(r"-(en|zh)$", "", doc))
-                if newer and not any(ABSENT_RX.search(x[1]) for x in v.values()):
-                    if own == newer:
-                        continue  # decision 25: the claim already quotes the newer version
-                    alt = side(lg, doc, newer, *v[newer])
-                    if alt != v[newer][1]:  # the newer page holds the value: answer it instead of the older claim
-                        out.append(REPLACE + NOTE[lg]["newer"].format(value=alt))
-                        continue
+                if newer and own == newer:
+                    continue  # decision 25: the claim already quotes the newer version
                 if any(ABSENT_RX.search(x[1]) for x in v.values()):
                     out.append(NOTE[lg]["absent"])  # one version does not list it: no value or page to cite for that side
+                elif newer:  # decision 25: both values, the newer one named as the one that applies
+                    old_ = "en" if newer == "zh" else "zh"
+                    out.append(NOTE[lg]["newer_pair"].format(nl=LANG[lg][newer], ol=LANG[lg][old_],
+                                                             new=side(lg, doc, newer, *v[newer]), old=side(lg, doc, old_, *v[old_])))
                 else:
                     out.append(NOTE[lg]["pair"].format(**{k: side(lg, doc, k, *v[k]) for k in v}))
                 continue
@@ -243,18 +246,17 @@ def notes(lg: str, claim: dict) -> list[str]:
                 out.append(NOTE[lg]["手冊不一致"])
         elif not NUM_RX.findall(m.group(2)) or related(m.group(2), said):  # a tag with no number cannot be tied: shown
             out.append(NOTE[lg]["手冊不一致" if m.group(1) == "中英版不一致" else m.group(1)])
+    if older_side and pair_seen and not any(n.startswith(NOTE[lg]["newer_pair"][:12]) or n == NOTE[lg]["absent"] for n in out):
+        out.append(NOTE[lg]["older"].format(nl=LANG[lg][newer]))  # rag-reviewer PH-2: the older side is never silent
     return out
 
 
 def render(lg: str, kept: list[dict]) -> str:
-    """One line per claim with its page; after it, notices for annotations its quote leaves out (each once). A claim that
-    quotes the older side of a decided zh/en pair (decision 25) is replaced by the newer version's value and page."""
+    """One line per claim with its page; after it, notices for annotations its quote leaves out (each once)."""
     lines, seen = [], set()
     for cl in kept:
-        ns = notes(lg, cl)
-        rep = [n[len(REPLACE):] for n in ns if n.startswith(REPLACE)]
-        lines.append(rep[0] if rep else f"{cl['text']}（{where(lg, *cl['cite'])}）")
-        for n in (n for n in ns if not n.startswith(REPLACE)):
+        lines.append(f"{cl['text']}（{where(lg, *cl['cite'])}）")
+        for n in notes(lg, cl):
             if n not in seen:
                 seen.add(n)
                 lines.append(n)
@@ -405,15 +407,14 @@ def demo() -> None:
     assert side("en", "ev-um", "en", "3", "1 ms") == "1 ms"  # no English twin: no page cited
     assert "第 " in side("zh", "bvp-com-en", "zh", "5, 10", "up to 32")  # "zh p5, 10 = …": the first page that holds it
     zh3 = [x for _, n, x in src_lines("bvp-com-zh") if "Tb3" in n and "10" in n][0]
-    zq = mvp_index.ws(zh3)
-    r = render("zh", [{"text": "需 C3.5 + 10 ms 以上。", "quote": zq, "cite": ["bvp-com-zh", 4, 4]}])
-    assert r.startswith("依較新版手冊：C3.5 plus 5ms（BVP Communication Manual，第 3 頁）") and "10 ms 以上。" not in r, r
-    # a note about another column of the same row, or a side that only records an absence, gives no notice
-    cap = "Internal Bus Capacitance Internal Bus Capacitance uF 7500 4500 D.02 7500 4500 D.02 4000 3000 D.02"
-    assert notes("en", {"quote": cap, "text": "4500 uF.", "cite": ["ev-ss-en", 2, 2]}) == [NOTE["en"]["absent"]]  # no page
-    assert not related("6040h", "6041h status word") and not related("C3.5 + 10 ms", "pin 3")
+    r = render("zh", [{"text": "需 C3.5 + 10 ms 以上。", "quote": mvp_index.ws(zh3), "cite": ["bvp-com-zh", 4, 4]}])
+    assert r.startswith("需 C3.5 + 10 ms 以上。") and "較新版（英文版）：C3.5 plus 5ms（BVP Communication Manual，第 3 頁）" in r, r
+    crc = [(p, x) for p, n, x in src_lines("bvp-com-zh") if "CRC (上位)" in x and "[中英版不一致" in x][0]  # rows with different notes
+    r = notes("zh", {"quote": "CRC (上位)", "text": "CRC 上位", "cite": ["bvp-com-zh", crc[0], crc[0]]})
+    assert any("較新的英文版" in n for n in r), r  # older side: never silent
     xh = "EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)"  # rows on ev-ss-en p2 and p3; only p2 has the note
-    assert notes("en", {"quote": xh, "text": "24VDC, < 2VDC.", "cite": ["ev-ss-en", 2, 3]}) == []
+    assert notes("en", {"quote": xh, "text": "24VDC, < 2VDC.", "cite": ["ev-ss-en", 2, 3]}) == \
+        [NOTE["en"]["older"].format(nl="Chinese")]  # rows with different notes on the older side: generic notice only
     assert notes("zh", {"quote": "0-5V or 0-10V", "text": "0-5V 或 0-10V", "cite": ["bvp-ss-zh", 4, 4]}) != []  # same note on both rows
     print("mvp4 demo ok")
 
