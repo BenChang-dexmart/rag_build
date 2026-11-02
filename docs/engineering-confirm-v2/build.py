@@ -21,6 +21,35 @@ def render(doc, page):
     """PNG of one PDF page (relative path from OUT), rendered once."""
     return None  # operator 2026-11-02: no page images, the PDFs are compared by hand
 
+import sys
+sys.path.insert(0, str(ROOT))
+import os
+os.environ.setdefault("DEXRAG_MVP", "3")
+import mvp_index  # noqa: E402
+
+
+def excerpt_pages(doc, text):
+    """PDF pages of the source doc whose text holds the excerpt (its first 40 normalized chars)."""
+    src = (ROOT / "corpus_v3" / "src" / f"{doc}.md")
+    if not src.exists() or not text:
+        return []
+    parts = re.split(r"<!-- page (\d+) -->", src.read_text("utf-8"))
+    key = mvp_index.ws(text)[:40]
+    return [int(parts[i]) for i in range(1, len(parts), 2) if key and key in mvp_index.ws(parts[i + 1])]
+
+
+def tagged(r):
+    """The excerpt prefixed with the page it is read from: the row's page when the excerpt is there (or cannot be
+    located), else the pages that hold it."""
+    t = r["原文節錄"]
+    if not t or not r["doc_id"] or r["doc_id"] not in docs:
+        return t
+    ps = excerpt_pages(r["doc_id"], t)
+    pg = int(r["頁"]) if r["頁"] else None
+    where = [pg] if pg and (pg in ps or not ps) else ps[:5]
+    return f"〔p{', '.join(map(str, where))}〕{t}" if where else t
+
+
 def related(r):
     """First other page named in the issue text: 'zh p9' / 'en p8' -> twin doc, 'p4' -> same doc."""
     for m in re.finditer(r"(?:(zh|en) )?p(\d+)", r["問題"]):
@@ -94,7 +123,7 @@ def sheet(title, data, fill_cols):
         img = render(r["doc_id"], r["頁"])
         od, op = related(r)
         oimg = render(od, op) if od else None
-        vals = [i - 1, r["優先級"], r["手冊"], r["doc_id"], int(r["頁"]) if r["頁"] else "", r["類別"], r["問題"], r["原文節錄"],
+        vals = [i - 1, r["優先級"], r["手冊"], r["doc_id"], int(r["頁"]) if r["頁"] else "", r["類別"], r["問題"], tagged(r),
                 docs[od]["source_pdf"].split("/")[-1] if od else "", int(op) if od else "", r["工程部回覆"], "", "", ""]
         for j, v in enumerate(vals, 1):
             c = ws.cell(row=i, column=j, value=v)
