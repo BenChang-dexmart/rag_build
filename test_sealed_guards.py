@@ -188,9 +188,22 @@ class WatchOpens(unittest.TestCase):
 KNOWN_GUARDS = {("gen1_sealed.py", "PATTERN"), ("gen1_sealed.py", "ALLOWED"), ("lookup.py", "SEALED"),
                 ("deploy/config.py", "SEALED"), ("package.py", "SEALED"), ("gen1.py", "SEALED_PATTERNS"), ("gen1.py", "SEALED"),
                 ("gen1_sets.py", "SEALED_STORES"), ("sealed_replay.py", "STORES"), ("gen1_host.py", "SEALED_KEYS"),
-                ("gen1_host.py", "SEALED_SET"), ("gen1_host.py", "QFILE_SEALED"), ("gen1_host.py", "SEALED_RE")}
+                ("gen1_host.py", "SEALED_SET"), ("gen1_host.py", "QFILE_SEALED"), ("gen1_host.py", "SEALED_RE"),
+                ("mvp3_gpu.py", "SEALED_RX")}
 NOT_PATH_GUARDS = {("gen1_judge.py", "SEALED_ROOT"), ("llm1.py", "SEALED_V6"), ("llm1_host.py", "SEALED_V6"),
                    ("gpu.py", "GPU_SEALED_V5"), ("sealed_replay.py", "NOT_SEALED")}  # store paths / message text, not guards
+
+
+class Mvp3PackCheck(unittest.TestCase):
+    def test_sealed_and_old_question_files_are_refused(self):
+        """mvp3_gpu exits on import without DEXRAG_MVP=3 (and package.py fails under it), so read SEALED_RX from source."""
+        src = (ROOT / "mvp3_gpu.py").read_text("utf-8")
+        rx = re.compile(ast.literal_eval(re.search(r"^SEALED_RX = re\.compile\((r\"[^\"]*\")\)", src, re.M).group(1)))
+        for n in ("eval/mvp3_holdout.jsonl", "x/mvp3-sealed/a.json", "eval/mvp_dev.jsonl", "eval/benchmark_v7.json",
+                  "eval/dev_v5.jsonl"):
+            self.assertTrue(rx.search(n), n)
+        self.assertIsNone(rx.search("eval/mvp3_dev.jsonl"))
+        self.assertIn('n.endswith((".json", ".jsonl")) and SEALED_RX.search(n)', src)  # pack_check still applies it
 
 
 class GuardInventory(unittest.TestCase):

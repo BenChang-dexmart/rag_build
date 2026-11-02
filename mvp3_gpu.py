@@ -183,10 +183,12 @@ def evaluate() -> dict:
     t48 = retrieve.Reranked(fused, retrieve.stored_scorer(store), "rr", N)
     rule = retrieve.Analyzer(sw)
     gem = gemma_routes()
+    if missing := [q["id"] for q in dev() if q["id"] not in gem]:
+        sys.exit(f"mvp3 eval: no gemma output for {len(missing)} dev questions (e.g. {missing[:3]}); host product ID failed")
     rows, route_ok = [], {"gemma": 0, "rule": 0}
     for q in dev():
         want = [q["product"]] if q["product"] else []
-        g = gem.get(q["id"], rule.route(q["question"]))
+        g = gem[q["id"]]
         route_ok["gemma"] += g == want
         route_ok["rule"] += rule.route(q["question"]) == want
         if q["expected_gate"] != "PASS":
