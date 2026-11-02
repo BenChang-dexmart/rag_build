@@ -90,14 +90,17 @@ def pages_of(doc: str) -> dict[int, str]:
     return {int(parts[i]): mvp_index.ws(parts[i + 1]) for i in range(1, len(parts), 2)}
 
 
-def check(claim: dict, chunks: list[dict]) -> tuple[str, int] | str:
-    """(doc_id, page) of a valid claim, else the reason it is dropped."""
+def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int] | str:
+    """(doc_id, page) of a valid claim, else the reason it is dropped. A number in the claim text must be in the quote, the
+    question (restating it adds no fact) or the cited passage's title / section title."""
     if not 1 <= claim["passage"] <= len(chunks):
         return "passage out of range"
-    c, quote = chunks[claim["passage"] - 1], mvp_index.ws(claim["quote"])
+    c = chunks[claim["passage"] - 1]
+    quote = mvp_index.ws(claim["quote"].replace("\\n", " "))  # models sometimes write a cell break as a literal \n
     if not quote or quote not in mvp_index.ws(c["text"]):
         return "quote not in passage"
-    if missing := set(NUM_RX.findall(claim["text"])) - set(NUM_RX.findall(quote)):
+    allowed = " ".join((quote, question, c["title"], c.get("section_title") or ""))
+    if missing := set(NUM_RX.findall(claim["text"])) - set(NUM_RX.findall(allowed)):
         return f"numbers not in quote: {sorted(missing)[:3]}"
     pages = pages_of(c["doc_id"])
     hit = [p for p in range(c["pages"][0], c["pages"][-1] + 1) if quote in pages.get(p, "")]
@@ -115,7 +118,7 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
         o, claims = None, []
     kept, dropped = [], []
     for cl in claims:
-        r = check(cl, chunks)
+        r = check(cl, chunks, q["question"])
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
     if not kept:
         return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
@@ -180,6 +183,10 @@ def demo() -> None:
     assert NUM_RX.findall("設定6040h為控制字 which") == ["6040h"]
     noted = [{"chunk_id": "y", "doc_id": "ev-um", "title": "T", "pages": [19, 19], "text": "額定 48V [手冊不一致：p3 印 24V]"}]
     assert check({"text": "額定 24V。", "passage": 1, "quote": "額定 48V [手冊不一致：p3 印 24V]"}, noted).startswith("numbers")
+    assert check({"text": "CiA 402 的 CST 值為 10。", "passage": 1, "quote": "外部直流電壓連接至 A1、GND。"}, ch, "CiA 402 CST 值？") \
+        .startswith("numbers")  # 10 is not in the quote
+    assert check({"text": "CiA 402 接 A1。", "passage": 1, "quote": "外部直流電壓連接至 A1、GND。"}, ch, "CiA 402 怎麼接？") == ("ev-um", 19)
+    assert check({"text": "x", "passage": 1, "quote": "外部直流電壓連接至\\nA1、GND。"}, ch) == ("ev-um", 19)
     print("mvp4 demo ok")
 
 

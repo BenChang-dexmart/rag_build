@@ -1,0 +1,530 @@
+{"item": "e1049f836de4", "verdict": "correct"}
+{"item": "38d91a74ae4e", "verdict": "correct"}
+{"item": "8786823a07ba", "verdict": "correct"}
+{"item": "13f47fdd306c", "verdict": "correct"}
+{"item": "063b9711dad1", "verdict": "correct"}
+{"item": "ff2e5a12a901", "verdict": "correct"}
+{"item": "c64e8070442d", "verdict": "correct"}
+{"item": "d4a1bc2b3fa3", "verdict": "correct"}
+{"item": "48a6f3d0b1d2", "verdict": "correct"}
+{"item": "4d5eb79c329e", "verdict": "correct"}
+{"item": "c0d9f0d34384", "verdict": "correct"}
+{"item": "9bd0118b0fe1", "verdict": "correct"}
+{"item": "5eb6605064c9", "verdict": "correct"}
+{"item": "2cdb18038c0f", "verdict": "incomplete", "why": "The reply gives the CN4 pin for XH1− but omits the pin for XH1+."}
+{"item": "3ffdf4c7d76c", "verdict": "correct"}
+{"item": "c4d1cff1ff19", "verdict": "correct"}
+{"item": "a002dca7f38d", "verdict": "correct"}
+{"item": "3e5073724888", "verdict": "correct"}
+{"item": "2be6247893b9", "verdict": "correct"}
+{"item": "f21a5623ec3e", "verdict": "correct"}
+{"item": "e69deba1e654", "verdict": "correct"}
+{"item": "e0c973100b6c", "verdict": "correct"}
+{"item": "4b8cce10b2d2", "verdict": "correct"}
+{"item": "1dbadf78c94c", "verdict": "correct"}
+{"item": "ddc06977b2d3", "verdict": "correct"}
+{"item": "b6359dc2d077", "verdict": "correct"}
+{"item": "0e12387e8f47", "verdict": "correct"}
+{"item": "dc7040efb45b", "verdict": "correct"}
+{"item": "6ddeeacf226b", "verdict": "correct"}
+{"item": "1d0d2d292150", "verdict": "correct"}
+{"item": "ab60d5598600", "verdict": "correct"}
+{"item": "a9a3416c151e", "verdict": "correct"}
+{"item": "0458c8622c4f", "verdict": "correct"}
+{"item": "dec7af8a46a4", "verdict": "correct"}
+{"item": "0798b238798e", "verdict": "correct"}
+{"item": "0c8156834953", "verdict": "correct"}
+{"item": "08a05b9dbffb", "verdict": "correct"}
+{"item": "2b3488200395", "verdict": "correct"}
+{"item": "ff917fbd6cfd", "verdict": "wrong_value", "why": "The reply gives the signed Echo-BITF speed range, while the cited question’s current-speed field is Dynamic Data with a range of 0 to 65535 r/min."}
+{"item": "e5e17c72f21e", "verdict": "correct"}
+{"item": "e3ca6ec4390d", "verdict": "correct"}
+{"item": "cf8dd8527867", "verdict": "correct"}
+{"item": "9dfa24b01d28", "verdict": "correct"}
+{"item": "4df15eaf7b11", "verdict": "correct"}
+{"item": "faf258490a23", "verdict": "correct"}
+{"item": "3629cc9e2775", "verdict": "correct"}
+{"item": "4de7d4dcf475", "verdict": "correct"}
+{"item": "31af13041c6b", "verdict": "correct"}
+{"item": "e2cccb103603", "verdict": "correct"}
+{"item": "59701602da03", "verdict": "correct"}
+{"item": "8239e07da231", "verdict": "correct"}
+{"item": "f92301f59cbe", "verdict": "correct"}
+{"item": "c9aac23e95c9", "verdict": "correct"}
+{"item": "a47c993e0acf", "verdict": "correct"}
+{"item": "7d02666c1456", "verdict": "correct"}
+{"item": "976fd7e8f4a4", "verdict": "correct"}
+{"item": "fd170d01e2db", "verdict": "correct"}
+{"item": "64d0913cb813", "verdict": "correct"}
+{"item": "4f251837e3ff", "verdict": "correct"}
+{"item": "f39327a4f8a9", "verdict": "correct"}
+{"item": "e867f134960a", "verdict": "correct"}
+{"item": "2dd564d799f9", "verdict": "correct"}
+{"item": "0b3cd354b268", "verdict": "correct"}
+{"item": "33389070ad0b", "verdict": "correct"}
+{"item": "c2a6dcca8dd3", "verdict": "correct"}
+{"item": "4ee12131f47d", "verdict": "incomplete", "why": "The reply gives only the Chinese manual’s 100 Hz minimum and omits the English manual’s conflicting 50 Hz minimum."}
+{"item": "dea5bf3b1792", "verdict": "correct"}
+{"item": "509dfaf3c3f4", "verdict": "correct"}
+{"item": "9cb4d34fcc8d", "verdict": "correct"}
+{"item": "3e08bd6d38b1", "verdict": "correct"}
+{"item": "1a0151d25960", "verdict": "correct"}
+{"item": "48c804c395b7", "verdict": "correct"}
+{"item": "80a4db129d90", "verdict": "correct"}
+{"item": "55bb11691d9b", "verdict": "correct"}
+{"item": "b81ed3bbf556", "verdict": "correct"}
+{"item": "97e255175551", "verdict": "correct"}
+{"item": "df8feef0665d", "verdict": "correct"}
+{"item": "95f423667bd1", "verdict": "wrong_meaning", "why": "The cited ±18.0 Nm is the MIT feedforward torque range, not a rated shaft torque specified by the manual."}
+{"item": "8051d59fa773", "verdict": "correct"}
+{"item": "bbae41c39007", "verdict": "correct"}
+{"item": "9ff8075f8a54", "verdict": "correct"}
+{"item": "28874ffe625a", "verdict": "correct"}
+{"item": "3d877eb0a355", "verdict": "correct"}
+{"item": "b17ab7bb18c4", "verdict": "correct"}
+{"item": "1801275f8a5f", "verdict": "correct"}
+{"item": "7d8b209a3111", "verdict": "correct"}
+{"item": "f83406e89bd9", "verdict": "correct"}
+{"item": "10e15c9bade5", "verdict": "correct"}
+{"item": "7ef6a5a37a9f", "verdict": "correct"}
+{"item": "5bcb390cb4b2", "verdict": "correct"}
+{"item": "fed28d0d234b", "verdict": "correct"}
+{"item": "6dc40806e507", "verdict": "correct"}
+{"item": "da03a6b9fd5a", "verdict": "correct"}
+{"item": "4b9502c89b7d", "verdict": "correct"}
+{"item": "065ad96f7de5", "verdict": "correct"}
+{"item": "414ff3d9c42f", "verdict": "correct"}
+{"item": "620c063863ca", "verdict": "correct"}
+{"item": "31f795f7b936", "verdict": "correct"}
+{"item": "b826925e5545", "verdict": "correct"}
+{"item": "c88844cf6438", "verdict": "correct"}
+{"item": "967d1739b99e", "verdict": "correct"}
+{"item": "c511e59047eb", "verdict": "correct"}
+{"item": "ae5fe7e5b89b", "verdict": "correct"}
+{"item": "df575755e337", "verdict": "correct"}
+{"item": "d4626a25bf5b", "verdict": "correct"}
+{"item": "317f7948b869", "verdict": "correct"}
+{"item": "42052e4acd67", "verdict": "correct"}
+{"item": "f7d781d1c9d9", "verdict": "correct"}
+{"item": "c05047793390", "verdict": "correct"}
+{"item": "68c75a949719", "verdict": "correct"}
+{"item": "5cb446c9cf72", "verdict": "correct"}
+{"item": "f0340855b383", "verdict": "correct"}
+{"item": "f50ea6f093a5", "verdict": "correct"}
+{"item": "d045bd8e63c2", "verdict": "correct"}
+{"item": "40454ad6e832", "verdict": "correct"}
+{"item": "18f4cb0a056d", "verdict": "correct"}
+{"item": "3a87441e10f3", "verdict": "correct"}
+{"item": "e1d09abd80ec", "verdict": "correct"}
+{"item": "97d5dec80ae1", "verdict": "correct"}
+{"item": "c04c19e70613", "verdict": "correct"}
+{"item": "62c5cd5a8c6a", "verdict": "correct"}
+{"item": "7cb66ff2077d", "verdict": "correct"}
+{"item": "9591b51e0f62", "verdict": "correct"}
+{"item": "41cb7ed1094b", "verdict": "correct"}
+{"item": "3c6b2311b22a", "verdict": "correct"}
+{"item": "783fa38554a6", "verdict": "correct"}
+{"item": "4c5423b1d631", "verdict": "correct"}
+{"item": "2e8420f8b12d", "verdict": "correct"}
+{"item": "ae9a524ea6f4", "verdict": "correct"}
+{"item": "d4980f6bc392", "verdict": "correct"}
+{"item": "d4587e0dd1a9", "verdict": "correct"}
+{"item": "446cf962eb06", "verdict": "correct"}
+{"item": "eb50c004be4e", "verdict": "correct"}
+{"item": "dab5e1c5d989", "verdict": "correct"}
+{"item": "e0d36ba78584", "verdict": "correct"}
+{"item": "8776ca93490c", "verdict": "correct"}
+{"item": "b413e7245ee0", "verdict": "correct"}
+{"item": "59294cd525cd", "verdict": "correct"}
+{"item": "dd6ba4c60a7a", "verdict": "correct"}
+{"item": "417f7ce82ae6", "verdict": "correct"}
+{"item": "b5259822e6e3", "verdict": "correct"}
+{"item": "37bd7da152d5", "verdict": "correct"}
+{"item": "28ac94d25087", "verdict": "correct"}
+{"item": "9f2986420b9d", "verdict": "correct"}
+{"item": "c55eadef6fd3", "verdict": "correct"}
+{"item": "653bd731a581", "verdict": "correct"}
+{"item": "33599a194109", "verdict": "correct"}
+{"item": "050f26e65e93", "verdict": "correct"}
+{"item": "4f41adad5693", "verdict": "correct"}
+{"item": "b413d9bf7e01", "verdict": "correct"}
+{"item": "07ab158140ea", "verdict": "correct"}
+{"item": "2750d59503fe", "verdict": "correct"}
+{"item": "c9213bd9ebf4", "verdict": "correct"}
+{"item": "60482a5c70f5", "verdict": "correct"}
+{"item": "f83ef73bf557", "verdict": "correct"}
+{"item": "94c84dee4ab8", "verdict": "correct"}
+{"item": "9db046e533c0", "verdict": "correct"}
+{"item": "a4701170e649", "verdict": "correct"}
+{"item": "3a2c5a753613", "verdict": "correct"}
+{"item": "62bcb3352437", "verdict": "correct"}
+{"item": "012d93046a38", "verdict": "correct"}
+{"item": "655fc9f49c5c", "verdict": "correct"}
+{"item": "413067943a95", "verdict": "correct"}
+{"item": "87cdaf8324d4", "verdict": "correct"}
+{"item": "afd477808e60", "verdict": "correct"}
+{"item": "0bbc626c2ebe", "verdict": "correct"}
+{"item": "3a67ed0f1efe", "verdict": "correct"}
+{"item": "c831002b222f", "verdict": "correct"}
+{"item": "c224309ed172", "verdict": "correct"}
+{"item": "99cc88a78a34", "verdict": "correct"}
+{"item": "2076dd95d241", "verdict": "correct"}
+{"item": "741d629ae565", "verdict": "correct"}
+{"item": "0dfaf25a95e1", "verdict": "correct"}
+{"item": "5a08891197f4", "verdict": "correct"}
+{"item": "172db2f43b91", "verdict": "correct"}
+{"item": "94f2bb191cf5", "verdict": "correct"}
+{"item": "5b877414c702", "verdict": "correct"}
+{"item": "4c6d98f9323b", "verdict": "correct"}
+{"item": "692ca029c7e1", "verdict": "correct"}
+{"item": "19f7470bd742", "verdict": "correct"}
+{"item": "e67ac09916b3", "verdict": "correct"}
+{"item": "1b7005ec3e0b", "verdict": "correct"}
+{"item": "41ea0f95bbfa", "verdict": "correct"}
+{"item": "35c1ad66cebe", "verdict": "correct"}
+{"item": "6346ac5a07fc", "verdict": "correct"}
+{"item": "68f6d920c655", "verdict": "correct"}
+{"item": "f2a63b1edf95", "verdict": "correct"}
+{"item": "361011411ac6", "verdict": "correct"}
+{"item": "37cb0d859c35", "verdict": "correct"}
+{"item": "ae31f8c83147", "verdict": "correct"}
+{"item": "64f2ae2e7193", "verdict": "correct"}
+{"item": "6465502efc51", "verdict": "correct"}
+{"item": "c5c89dbf3ea8", "verdict": "correct"}
+{"item": "3b69bc2226c2", "verdict": "correct"}
+{"item": "03e3fb83ebc2", "verdict": "correct"}
+{"item": "437ff55d4c01", "verdict": "correct"}
+{"item": "ad349fa91773", "verdict": "correct"}
+{"item": "0ffe9819015d", "verdict": "correct"}
+{"item": "072e5ca86f1a", "verdict": "correct"}
+{"item": "1c006db38e0b", "verdict": "correct"}
+{"item": "3fe86cfe351c", "verdict": "wrong_meaning", "why": "The manual says standard Modbus broadcasts are processed without a reply, but the reply says the slave responds."}
+{"item": "76717a4cdfd8", "verdict": "correct"}
+{"item": "3a9c5e7dd62d", "verdict": "correct"}
+{"item": "5ee485943bcf", "verdict": "correct"}
+{"item": "a7f61ad028c9", "verdict": "correct"}
+{"item": "b63d7b539f97", "verdict": "correct"}
+{"item": "241bf510e1a2", "verdict": "correct"}
+{"item": "97db5ddbed8e", "verdict": "correct"}
+{"item": "f20b462d6548", "verdict": "correct"}
+{"item": "67c720e0c79e", "verdict": "correct"}
+{"item": "285a930b7eb4", "verdict": "correct"}
+{"item": "07f99b4067a1", "verdict": "correct"}
+{"item": "ead54b1048ba", "verdict": "correct"}
+{"item": "0fe5bc1d4fcf", "verdict": "correct"}
+{"item": "66acfbc7feeb", "verdict": "correct"}
+{"item": "ddc19ac7d111", "verdict": "correct"}
+{"item": "a9db7705e374", "verdict": "correct"}
+{"item": "b00189627eb2", "verdict": "correct"}
+{"item": "137d39f80ecf", "verdict": "correct"}
+{"item": "43ca28de896c", "verdict": "correct"}
+{"item": "728ca558f451", "verdict": "correct"}
+{"item": "21a7ff0cdc7a", "verdict": "correct"}
+{"item": "c5e4afed7a96", "verdict": "correct"}
+{"item": "0be196aa6384", "verdict": "correct"}
+{"item": "7aebad22a2e8", "verdict": "correct"}
+{"item": "2097ea5bbe0e", "verdict": "correct"}
+{"item": "67b18f12ad34", "verdict": "correct"}
+{"item": "823798c69d18", "verdict": "correct"}
+{"item": "b4705f516dcf", "verdict": "correct"}
+{"item": "5f6a3224b5d0", "verdict": "correct"}
+{"item": "90991b480587", "verdict": "correct"}
+{"item": "2f9199bb8d0f", "verdict": "correct"}
+{"item": "d081c8672233", "verdict": "correct"}
+{"item": "5488b1790dc5", "verdict": "correct"}
+{"item": "61ad4a6f6433", "verdict": "correct"}
+{"item": "dc2da19dec01", "verdict": "correct"}
+{"item": "5a488146c9d2", "verdict": "correct"}
+{"item": "41b7fe45fdc9", "verdict": "correct"}
+{"item": "b4870e2dc8bf", "verdict": "correct"}
+{"item": "6460c6faa565", "verdict": "correct"}
+{"item": "94c5a4e49f6f", "verdict": "correct"}
+{"item": "491082639944", "verdict": "correct"}
+{"item": "198c7681fa10", "verdict": "correct"}
+{"item": "02d9e605420d", "verdict": "correct"}
+{"item": "beb69e83b635", "verdict": "correct"}
+{"item": "b319b25f51aa", "verdict": "correct"}
+{"item": "631b3870946a", "verdict": "correct"}
+{"item": "d5362386f43a", "verdict": "correct"}
+{"item": "f5e84b736873", "verdict": "correct"}
+{"item": "502213e79dc9", "verdict": "correct"}
+{"item": "febfedf05fc1", "verdict": "correct"}
+{"item": "fe8d0217d5be", "verdict": "correct"}
+{"item": "6d52cc27d3ff", "verdict": "correct"}
+{"item": "8bf6e1aaeb9d", "verdict": "correct"}
+{"item": "86a66eb9fff8", "verdict": "correct"}
+{"item": "8aecb1e1007c", "verdict": "correct"}
+{"item": "4fab518f09be", "verdict": "correct"}
+{"item": "55380a5797cd", "verdict": "correct"}
+{"item": "13dc5b8379cc", "verdict": "correct"}
+{"item": "fc829a596917", "verdict": "correct"}
+{"item": "879b59ec1f43", "verdict": "correct"}
+{"item": "69e939277932", "verdict": "correct"}
+{"item": "fc6cba5f7e85", "verdict": "correct"}
+{"item": "76488aa57bf0", "verdict": "correct"}
+{"item": "65bd86b2f669", "verdict": "correct"}
+{"item": "442ca15d8a22", "verdict": "correct"}
+{"item": "746fd83345f2", "verdict": "correct"}
+{"item": "320990b7437f", "verdict": "correct"}
+{"item": "0f636ca7adee", "verdict": "correct"}
+{"item": "1c5bbc3d488b", "verdict": "correct"}
+{"item": "656cb7835a13", "verdict": "correct"}
+{"item": "934b7a4995e2", "verdict": "correct"}
+{"item": "39e9171ec1a0", "verdict": "correct"}
+{"item": "f3a417e6660d", "verdict": "correct"}
+{"item": "6874f8473606", "verdict": "correct"}
+{"item": "71ebc8a97755", "verdict": "correct"}
+{"item": "6cf53a7264d0", "verdict": "correct"}
+{"item": "6917f0bdf501", "verdict": "correct"}
+{"item": "a9d917b2fd90", "verdict": "correct"}
+{"item": "e2c1a074a749", "verdict": "correct"}
+{"item": "f55397a8ed04", "verdict": "correct"}
+{"item": "597e11947c89", "verdict": "correct"}
+{"item": "45af8e7fc650", "verdict": "correct"}
+{"item": "25410d76cfd9", "verdict": "correct"}
+{"item": "7e4d94b338c8", "verdict": "correct"}
+{"item": "5cfa625e993b", "verdict": "correct"}
+{"item": "b1f6725d7374", "verdict": "correct"}
+{"item": "aeb1046e050b", "verdict": "correct"}
+{"item": "2e0a6ef190d0", "verdict": "correct"}
+{"item": "03b361ed3e4b", "verdict": "correct"}
+{"item": "c9a2d2a6f912", "verdict": "correct"}
+{"item": "dc9d4adc0d04", "verdict": "correct"}
+{"item": "2b5a1f0611e1", "verdict": "correct"}
+{"item": "fb18613614e3", "verdict": "correct"}
+{"item": "57012f151766", "verdict": "correct"}
+{"item": "ce584b0a83c8", "verdict": "correct"}
+{"item": "9f105f83c842", "verdict": "correct"}
+{"item": "34adf03c6ced", "verdict": "correct"}
+{"item": "9ecd7598db87", "verdict": "correct"}
+{"item": "ccbefee332b4", "verdict": "correct"}
+{"item": "e3412896211c", "verdict": "correct"}
+{"item": "bbf0bc0f94ae", "verdict": "correct"}
+{"item": "2277f639ddcd", "verdict": "incomplete", "why": "It gives XH1− on CN4 pin 5 but omits the required XH1+ connection to pin 7."}
+{"item": "41c9d69c4d87", "verdict": "correct"}
+{"item": "2a2f1ab8aecf", "verdict": "correct"}
+{"item": "76bf6cdffd42", "verdict": "correct"}
+{"item": "55baab2f7529", "verdict": "correct"}
+{"item": "ffdeee3ebbc8", "verdict": "correct"}
+{"item": "6e97e431248c", "verdict": "correct"}
+{"item": "4a5fc06fbe2f", "verdict": "correct"}
+{"item": "9a49b13a744d", "verdict": "correct"}
+{"item": "fe61f030818f", "verdict": "correct"}
+{"item": "88df7f046709", "verdict": "correct"}
+{"item": "4b1e50b87ff0", "verdict": "correct"}
+{"item": "17fe31c69f9f", "verdict": "correct"}
+{"item": "66122bd418cf", "verdict": "correct"}
+{"item": "bd66f4f4b32b", "verdict": "correct"}
+{"item": "ce9e1a064652", "verdict": "correct"}
+{"item": "5b11cd9515c2", "verdict": "wrong_value", "why": "The value 8 is for CSP, but the extra −1 value on the cited page applies to Basic Joint Control, not CSP."}
+{"item": "cc3aa3d62290", "verdict": "correct"}
+{"item": "fdde5d84807d", "verdict": "correct"}
+{"item": "53a2e7315c50", "verdict": "correct"}
+{"item": "df81fb5d725e", "verdict": "correct"}
+{"item": "1ae8f8ca8d41", "verdict": "correct"}
+{"item": "09b2a5603510", "verdict": "correct"}
+{"item": "5b8cf6f239b6", "verdict": "correct"}
+{"item": "8ef7f71bd45b", "verdict": "correct"}
+{"item": "e1b491b3ef5b", "verdict": "correct"}
+{"item": "c420f1b0b1fd", "verdict": "correct"}
+{"item": "1a202d89aa41", "verdict": "correct"}
+{"item": "3c21e2b76e94", "verdict": "correct"}
+{"item": "a3a9daa13fa7", "verdict": "correct"}
+{"item": "b712d9e0ebb5", "verdict": "correct"}
+{"item": "6352275dc7ce", "verdict": "correct"}
+{"item": "7c664a70093a", "verdict": "correct"}
+{"item": "abfade5db322", "verdict": "correct"}
+{"item": "ea699a2c0307", "verdict": "correct"}
+{"item": "833aad63ba56", "verdict": "correct"}
+{"item": "82b1915c2fe5", "verdict": "correct"}
+{"item": "86483f3dec24", "verdict": "correct"}
+{"item": "f5609ba34e38", "verdict": "correct"}
+{"item": "9e82d8e4ed91", "verdict": "correct"}
+{"item": "6408f261eec8", "verdict": "correct"}
+{"item": "6e0784e69d82", "verdict": "correct"}
+{"item": "74a668b926e9", "verdict": "correct"}
+{"item": "ff3cfef83197", "verdict": "correct"}
+{"item": "99812ecbcae2", "verdict": "correct"}
+{"item": "ee2da6579c95", "verdict": "correct"}
+{"item": "fc3484cf4da5", "verdict": "correct"}
+{"item": "59b9903f5e0f", "verdict": "correct"}
+{"item": "bd1a0e8f3d31", "verdict": "correct"}
+{"item": "d1d14ca93b51", "verdict": "correct"}
+{"item": "b426d69d1e28", "verdict": "correct"}
+{"item": "5168e11cbb97", "verdict": "correct"}
+{"item": "13fd02e74693", "verdict": "correct"}
+{"item": "1dc83cfbbd33", "verdict": "correct"}
+{"item": "495057b6b1e2", "verdict": "wrong_meaning", "why": "The sequential replies describe Multi-drive broadcasts, while a standard Modbus Broadcast is processed without a reply."}
+{"item": "e6f7608b4eea", "verdict": "correct"}
+{"item": "ea26e70467bd", "verdict": "correct"}
+{"item": "8c78bbe72c37", "verdict": "correct"}
+{"item": "a3f6446e1ff2", "verdict": "correct"}
+{"item": "abe9189e6817", "verdict": "correct"}
+{"item": "33a20bbee747", "verdict": "correct"}
+{"item": "c53ed8a090d9", "verdict": "correct"}
+{"item": "eacc123357ae", "verdict": "correct"}
+{"item": "00559e915479", "verdict": "correct"}
+{"item": "6f9f374a2612", "verdict": "correct"}
+{"item": "897b4b5b3c93", "verdict": "correct"}
+{"item": "80dbc7c6219f", "verdict": "correct"}
+{"item": "0425d718706e", "verdict": "correct"}
+{"item": "f33002f7b0b0", "verdict": "correct"}
+{"item": "6b51099ee4bf", "verdict": "correct"}
+{"item": "09fa1fccbdbf", "verdict": "correct"}
+{"item": "01ce19c915ad", "verdict": "correct"}
+{"item": "2718e4f2eeb8", "verdict": "correct"}
+{"item": "4679ffe19b32", "verdict": "correct"}
+{"item": "441b7ef35a5d", "verdict": "correct"}
+{"item": "77dcb00fe883", "verdict": "correct"}
+{"item": "615fd2f8f69f", "verdict": "correct"}
+{"item": "b437591bb507", "verdict": "correct"}
+{"item": "7cab403ee198", "verdict": "correct"}
+{"item": "55d74384e7e9", "verdict": "correct"}
+{"item": "975710ec62ac", "verdict": "correct"}
+{"item": "4d9c96dc2b50", "verdict": "correct"}
+{"item": "038e9e25d839", "verdict": "correct"}
+{"item": "76b3cdf09244", "verdict": "correct"}
+{"item": "d959e37b978e", "verdict": "incomplete", "why": "It names motor overheat but omits that alarm 10 can also indicate an incorrect parameter 01-06 setting."}
+{"item": "3ba46e80eeb7", "verdict": "correct"}
+{"item": "1b30ccb88426", "verdict": "correct"}
+{"item": "245d5a7f2f66", "verdict": "correct"}
+{"item": "66c207199dee", "verdict": "correct"}
+{"item": "f83ea952256f", "verdict": "correct"}
+{"item": "8a2a051d10c8", "verdict": "correct"}
+{"item": "7710212de11f", "verdict": "correct"}
+{"item": "d56ce6c0852d", "verdict": "correct"}
+{"item": "0d6ae332edae", "verdict": "correct"}
+{"item": "f819bf2f8fb3", "verdict": "correct"}
+{"item": "afc3bd167091", "verdict": "correct"}
+{"item":"d3565900f3ae","verdict":"correct","why":""}
+{"item":"5a180a122451","verdict":"correct","why":""}
+{"item":"d45278e13546","verdict":"correct","why":""}
+{"item":"e7caa6d68022","verdict":"correct","why":""}
+{"item":"7fa31bcf2574","verdict":"correct","why":""}
+{"item":"9a9bc09e8209","verdict":"correct","why":""}
+{"item":"4ba6fdab5f11","verdict":"correct","why":""}
+{"item":"ff33f0a3839d","verdict":"correct","why":""}
+{"item":"43e79c7f925f","verdict":"correct","why":""}
+{"item":"6bd47ee42ebd","verdict":"correct","why":""}
+{"item":"e4c7649b097a","verdict":"wrong_meaning","why":"It reports how many registers can be read, but does not identify FC 03h as reading holding registers."}
+{"item":"417e43924c98","verdict":"correct","why":""}
+{"item":"fcbb0809accf","verdict":"correct","why":""}
+{"item":"15fe157eb2ef","verdict":"correct","why":""}
+{"item":"b5a4a0779d6d","verdict":"correct","why":""}
+{"item":"f49b66ebde55","verdict":"correct","why":""}
+{"item":"7d8365f16487","verdict":"correct","why":""}
+{"item":"fb5c9c951804","verdict":"correct","why":""}
+{"item":"48776444f270","verdict":"correct","why":""}
+{"item":"f6c0e63b30f8","verdict":"correct","why":""}
+{"item":"5ef5e78c5484","verdict":"correct","why":""}
+{"item":"f294115d0590","verdict":"correct","why":""}
+{"item":"b8efb16d5a21","verdict":"correct","why":""}
+{"item":"507ce3ba6995","verdict":"correct","why":""}
+{"item":"abcc7c11208c","verdict":"correct","why":""}
+{"item":"42ee7f869998","verdict":"correct","why":""}
+{"item":"89aa9de7fb8d","verdict":"correct","why":""}
+{"item":"287143ca458a","verdict":"correct","why":""}
+{"item":"0d585c986e38","verdict":"correct","why":""}
+{"item":"d9e60e9c66e2","verdict":"correct","why":""}
+{"item":"46089cdfc37a","verdict":"correct","why":""}
+{"item":"2c26f3c7713b","verdict":"correct","why":""}
+{"item":"89b9d20fc86e","verdict":"correct","why":""}
+{"item":"c0bd794432d3","verdict":"correct","why":""}
+{"item":"63417f021806","verdict":"correct","why":""}
+{"item":"6bad4a76f861","verdict":"correct","why":""}
+{"item":"e2db34f94f33","verdict":"correct","why":""}
+{"item":"8c2c2a8f78ca","verdict":"correct","why":""}
+{"item":"e614131af57f","verdict":"correct","why":""}
+{"item":"4ad39b0cf8e0","verdict":"correct","why":""}
+{"item":"57648aec8089","verdict":"correct","why":""}
+{"item":"dda2a404a995","verdict":"correct","why":""}
+{"item":"a75595fa4985","verdict":"correct","why":""}
+{"item":"f90b8f36b13b","verdict":"correct","why":""}
+{"item":"5c7f326d6ac0","verdict":"correct","why":""}
+{"item":"31dc6000bf78","verdict":"correct","why":""}
+{"item":"dc18364de309","verdict":"correct","why":""}
+{"item":"bf04fb58376c","verdict":"correct","why":""}
+{"item":"a09a8450e5fe","verdict":"correct","why":""}
+{"item":"86d752390a73","verdict":"correct","why":""}
+{"item":"5c3d80de576d","verdict":"correct","why":""}
+{"item":"490848d66ff4","verdict":"correct","why":""}
+{"item":"1b25ac98d2bb","verdict":"correct","why":""}
+{"item":"1ef9b9019bfe","verdict":"correct","why":""}
+{"item":"dc439ebf8406","verdict":"correct","why":""}
+{"item":"4c08ea6d60df","verdict":"correct","why":""}
+{"item":"0f559fff282f","verdict":"correct","why":""}
+{"item":"3550451426b1","verdict":"correct","why":""}
+{"item":"7c4fdbdf8d84","verdict":"correct","why":""}
+{"item":"d6945b91efec","verdict":"correct","why":""}
+{"item":"c62455d43bcf","verdict":"correct","why":""}
+{"item":"dc1b28282b01","verdict":"correct","why":""}
+{"item":"0f9da6e74ee5","verdict":"correct","why":""}
+{"item":"846d8b305cad","verdict":"correct","why":""}
+{"item":"4ef618374ca6","verdict":"correct","why":""}
+{"item":"e8af3ad58e3f","verdict":"correct","why":""}
+{"item":"fbfb86608703","verdict":"correct","why":""}
+{"item":"fae9c20746ba","verdict":"correct","why":""}
+{"item":"4ad59dc6176f","verdict":"incomplete","why":"The manual lists both 45 A for 10 seconds and 60 A for 5 seconds, but the reply gives only the first rating."}
+{"item":"75be006568a9","verdict":"correct","why":""}
+{"item":"dfc254ef6f53","verdict":"correct","why":""}
+{"item":"9327f420cf9a","verdict":"correct","why":""}
+{"item":"3d7931db3a9f","verdict":"correct","why":""}
+{"item":"feed704ca911","verdict":"correct","why":""}
+{"item":"c9e6a55ca69f","verdict":"correct","why":""}
+{"item":"ae36332da2bc","verdict":"correct","why":""}
+{"item":"6ac333cddfe2","verdict":"correct","why":""}
+{"item":"4616e14ac3a5","verdict":"correct","why":""}
+{"item":"b5ac8ae2be98","verdict":"correct","why":""}
+{"item":"77520df7b66c","verdict":"correct","why":""}
+{"item":"27564e796210","verdict":"correct","why":""}
+{"item":"f9489863d441","verdict":"correct","why":""}
+{"item":"d490542a09df","verdict":"correct","why":""}
+{"item":"59d8e3fadf42","verdict":"correct","why":""}
+{"item":"bc07983f4eb0","verdict":"correct","why":""}
+{"item":"903a9ce03e8e","verdict":"correct","why":""}
+{"item":"f88ed158358b","verdict":"correct","why":""}
+{"item":"92fe8f19247c","verdict":"correct","why":""}
+{"item":"4b6afafbd1a7","verdict":"correct","why":""}
+{"item":"adb198e51337","verdict":"correct","why":""}
+{"item":"11526276f35f","verdict":"correct","why":""}
+{"item":"8194c68934bc","verdict":"correct","why":""}
+{"item":"29365865c713","verdict":"correct","why":""}
+{"item":"80f978b1687c","verdict":"correct","why":""}
+{"item":"74135c705db6","verdict":"correct","why":""}
+{"item":"92b8402d534d","verdict":"correct","why":""}
+{"item":"d10f3e3f57e0","verdict":"correct","why":""}
+{"item":"66a13fac7b45","verdict":"correct","why":""}
+{"item":"19f4390cf0a1","verdict":"correct","why":""}
+{"item":"0f0854ed3c8c","verdict":"correct","why":""}
+{"item":"69871eb5eb2f","verdict":"correct","why":""}
+{"item":"f635e36c014b","verdict":"correct","why":""}
+{"item":"cae292433cf8","verdict":"correct","why":""}
+{"item":"e0b8c185802e","verdict":"correct","why":""}
+{"item":"12abdd1ce1df","verdict":"correct","why":""}
+{"item":"e4557912203e","verdict":"correct","why":""}
+{"item":"6fb1ad0d3de2","verdict":"correct","why":""}
+{"item":"cd03ef42e22e","verdict":"correct","why":""}
+{"item":"a4dfd25aa5e6","verdict":"correct","why":""}
+{"item":"f1c496e10cc1","verdict":"correct","why":""}
+{"item":"5baf8fc03c9f","verdict":"correct","why":""}
+{"item":"8217b1afb614","verdict":"correct","why":""}
+{"item":"6ac397b2bef2","verdict":"correct","why":""}
+{"item":"8e08b4b1fba2","verdict":"correct","why":""}
+{"item":"f14ff39e8faa","verdict":"correct","why":""}
+{"item":"c433210fc98e","verdict":"correct","why":""}
+{"item":"15b4dfc53adb","verdict":"correct","why":""}
+{"item":"9eb29bb7af58","verdict":"correct","why":""}
+{"item":"de9a9b1a4af2","verdict":"correct","why":""}
+{"item":"2adbd0574c67","verdict":"correct","why":""}
+{"item":"3e44010bfa06","verdict":"correct","why":""}
+{"item":"3a7d6a0a26f7","verdict":"correct","why":""}
+{"item":"4ff85bc198dd","verdict":"correct","why":""}
+{"item":"82a7b97dfeb1","verdict":"correct","why":""}
+{"item":"b4d83667ff9b","verdict":"correct","why":""}
+{"item":"33615a45dcf6","verdict":"correct","why":""}
+{"item":"d92815a7bbb2","verdict":"correct","why":""}
+{"item":"5f3d5127bc44","verdict":"correct","why":""}
+{"item":"92ff20b4e90f","verdict":"correct","why":""}
+{"item":"6103c54981d8","verdict":"correct","why":""}
+{"item":"a91bd3962da1","verdict":"correct","why":""}
+{"item":"e2c2af3b40ac","verdict":"correct","why":""}
