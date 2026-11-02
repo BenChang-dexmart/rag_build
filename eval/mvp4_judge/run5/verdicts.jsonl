@@ -1,0 +1,55 @@
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"48a6f3d0b1d2","verdict":"correct"}
+{"item":"f55397a8ed04","verdict":"correct"}
+{"item":"ad349fa91773","verdict":"correct"}
+{"item":"92fe8f19247c","verdict":"correct"}
+{"item":"435e81928b76","verdict":"correct"}
+{"item":"267bdfc69f38","verdict":"correct"}
+{"item":"defbf4e6e0f0","verdict":"correct"}
+{"item":"8bbf829bb26b","verdict":"correct"}
+{"item": "8d223e67f9ca", "verdict": "correct"}
+{"item": "b413d9bf7e01", "verdict": "correct"}
+{"item": "4b00a099a265", "verdict": "correct"}
+{"item": "dc9944a2e971", "verdict": "correct"}
+{"item": "0dfaf25a95e1", "verdict": "correct"}
+{"item": "6465502efc51", "verdict": "correct"}
+{"item": "4ee12131f47d", "verdict": "correct"}
+{"item": "e13be575ba2b", "verdict": "correct"}
+{"item": "4b6afafbd1a7", "verdict": "correct"}
+{"item": "d6e19ffef5fb", "verdict": "correct"}
+{"item": "beb69e83b635", "verdict": "wrong_value", "why": "The 100–500 Hz range cited is for PWM input; the XH PFM pulse range is 100–2 kHz."}
+{"item": "7b461753da94", "verdict": "correct"}

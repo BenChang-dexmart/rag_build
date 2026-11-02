@@ -1,0 +1,3 @@
+{"run": "run5", "date": "2026-11-02", "code": "PH-2 render, NEWER adds dev-com=en and ev-ss=zh (operator file dates, decision 25.5)", "kind": "offline re-render of stored claims (mvp4.py rerender); no retrieval, no LLM call",
+ "source": "claims of MVP-4 run1, retrieval T48 top 10, model qwen3.6-27b (sealed) / all 6 configs (dev)",
+ "judges": "Codex gpt-6-luna (outside the repository) + fresh Sonnet on conflict replies of dev-com / ev-ss and new hashes; one split to a third fresh judge; other verdicts reused by item hash"}

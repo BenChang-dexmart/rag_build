@@ -10,13 +10,13 @@ last row of each document's own revision history. Source table: Codex gpt-6-sol 
 | bvp-com | en (2025-06-30 vs 2024-01-09) | 49 | **en wins** |
 | dev-um | en (2025-03-28 vs 2025-01-16; zh is 1.0 Preliminary) | 30 | **en wins** |
 | m1-um | en (2026-01-17 vs 2025-02-05; both 1.0 Preliminary) | 4 | **en wins** |
-| dev-com | en by one day, but en is "1.0 Preliminary" and zh 1.4 lists corrections | 58 | **undecided**: both listed; engineering |
-| ev-ss | same date 2024-08-14 (zh cover also says 2025-10-14) | 30 | **undecided**: both listed; engineering |
-| bvp-ss | en by 3 days, same change ("機種修訂" / "Model Revision") | 7 | **undecided**: both listed; engineering |
+| dev-com | en: operator 2026-11-02, file dates (en last year, zh the year before); revision tables differ by one day | 58 | **en wins** |
+| ev-ss | zh: operator 2026-11-02, file dates (zh last year, en the year before); zh cover says 2025-10-14 | 30 | **zh wins** |
+| bvp-ss | same edition: operator 2026-11-02, files a minute apart on the same day | 7 | **same edition**: both listed; the 7 differences are translation differences for engineering |
 | canopen | same revision 8.0, same date (en file name says 2026-06-11) | 0 | no notes; nothing to decide |
 
-Counts are notes in both files of a pair. 83 notes resolve by the rule; 95 stay "both listed" until engineering
-answers. A one-day or three-day gap is treated as the same edition: the date alone cannot show which text is the
+Counts are notes in both files of a pair. 171 notes resolve by the rule (operator file dates added 2026-11-02 for dev-com
+and ev-ss); 7 (bvp-ss) stay "both listed" until engineering answers. A one-day or three-day gap is treated as the same edition: the date alone cannot show which text is the
 corrected one.
 
 ## Codex table (verbatim)

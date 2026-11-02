@@ -4004,6 +4004,7 @@ Changing corpus text; deciding the undecided pairs (engineering).
 ### Result
 
 - 2026-11-02 run4 (offline re-render, items 1–3): sealed 147 / 150 answered, 0 errors, incomplete 2 (mvp3-038, 167; REG-123 is complete under decision 25); dev pick 149 / 0, incomplete 2 → 1. 14 conflict replies on decided pairs (dev 8, sealed 6) re-judged by Codex and Sonnet under the decision 25 rule: 14 / 14 correct for both. Item 4 waits for the next GPU session.
+- 2026-11-02 run5 (operator file dates, COLLABORATION 25.5: DEV communication manual en newer, EV spec sheet zh newer, BVP spec sheet one edition): 171 of 178 bilingual notes now resolve; bvp-ss 7 stay both listed. Sealed 147 / 0, incomplete 2; dev pick 149 / 0, incomplete 1. 17 conflict replies re-judged by Codex and Sonnet; one split (REG-167) to a third fresh judge: incomplete (its "before C.2: VR" sentence is true in both versions; the newer zh default A1 is missing).
 
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 

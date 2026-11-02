@@ -154,8 +154,9 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
 
 
 # decision 25 (2026-11-02): the newer version answers a [中英版不一致] note; pairs decided in
-# docs/production-hardening/revision-pairs.md (dev-com, ev-ss, bvp-ss undecided: both versions stay listed)
-NEWER = {"bvp-com": "en", "dev-um": "en", "m1-um": "en"}
+# docs/production-hardening/revision-pairs.md; dev-com and ev-ss by the operator's file dates (2026-11-02);
+# bvp-ss is one edition (files a minute apart): both versions stay listed
+NEWER = {"bvp-com": "en", "dev-um": "en", "m1-um": "en", "dev-com": "en", "ev-ss": "zh"}
 REPLACE = "\x00replace:"
 
 
@@ -394,7 +395,7 @@ def demo() -> None:
     tb3 = "Tb3 | Broadcasting interval | The minimum interval between the broadcasting query and the next query. A time equal to or longer than the silent interval (C3.5) plus 5ms is required."
     assert notes("en", {"quote": tb3, "cite": ["bvp-com-en", 3, 3]}) == []  # decision 25: en is the newer bvp-com
     n = notes("en", {"quote": "Internal Potentiometer VR (Default)", "text": "VR (Default)", "cite": ["ev-ss-en", 13, 14]})
-    assert len(n) == 1 and "A1" in n[0], n
+    assert len(n) == 1 and "A1" in n[0], n  # ev-ss zh is newer, but its value text is not on zh p9: both listed
     assert notes("en", {"quote": tb3 + "[中英版不一致：zh p4 = C3.5 + 10 ms or more；en p3 = C3.5 plus 5ms]",
                         "cite": ["bvp-com-en", 3, 3]}) == []
     tb2 = "It is about 3 ~ 3ms."

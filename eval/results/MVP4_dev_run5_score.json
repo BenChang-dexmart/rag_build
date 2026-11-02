@@ -1,0 +1,130 @@
+{
+ "_comment": "MVP-4 dev score (decision 23); first judge Codex gpt-6-luna, second judge Sonnet, rulings in adjudicated.jsonl; 未經人工核對.",
+ "configs": {
+  "gemma4-26b-moe|k10": {
+   "answered": 141,
+   "error": 2,
+   "n": 150,
+   "verdicts": {
+    "correct": 110,
+    "incomplete": 1,
+    "wrong_value": 1,
+    "wrong_page": 1
+   },
+   "errors": [
+    {
+     "id": "mvp3-125",
+     "why": "wrong_value: The reply gives the signed Echo-BITF speed range, while the cited question’s current-speed field is Dynamic Data with a range of 0 to 65535 r/min."
+    },
+    {
+     "id": "mvp3-138",
+     "why": "wrong_page: third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.94,
+   "error_rate": 0.0133
+  },
+  "gemma4-26b-moe|k6": {
+   "answered": 138,
+   "error": 1,
+   "n": 150,
+   "verdicts": {
+    "correct": 107,
+    "wrong_meaning": 1,
+    "incomplete": 1
+   },
+   "errors": [
+    {
+     "id": "mvp3-089",
+     "why": "wrong_meaning: It reports how many registers can be read, but does not identify FC 03h as reading holding registers."
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.92,
+   "error_rate": 0.0067
+  },
+  "qwen3-14b|k10": {
+   "answered": 140,
+   "error": 2,
+   "n": 150,
+   "verdicts": {
+    "correct": 111,
+    "wrong_meaning": 1
+   },
+   "errors": [
+    {
+     "id": "mvp3-153",
+     "why": "wrong_meaning: The sequential replies describe Multi-drive broadcasts, while a standard Modbus Broadcast is processed without a reply."
+    },
+    {
+     "id": "mvp3-297",
+     "why": "answered a ABSTAIN question"
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.9333,
+   "error_rate": 0.0133
+  },
+  "qwen3-14b|k6": {
+   "answered": 140,
+   "error": 3,
+   "n": 150,
+   "verdicts": {
+    "correct": 110,
+    "wrong_value": 1,
+    "wrong_meaning": 1,
+    "incomplete": 1
+   },
+   "errors": [
+    {
+     "id": "mvp3-029",
+     "why": "wrong_value: The value 8 is for CSP, but the extra −1 value on the cited page applies to Basic Joint Control, not CSP."
+    },
+    {
+     "id": "mvp3-153",
+     "why": "wrong_meaning: The manual says standard Modbus broadcasts are processed without a reply, but the reply says the slave responds."
+    },
+    {
+     "id": "mvp3-297",
+     "why": "answered a ABSTAIN question"
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.9333,
+   "error_rate": 0.02
+  },
+  "qwen3.6-27b|k10": {
+   "answered": 149,
+   "error": 0,
+   "n": 150,
+   "verdicts": {
+    "correct": 118,
+    "incomplete": 1
+   },
+   "errors": [],
+   "unsure": [],
+   "answered_rate": 0.9933,
+   "error_rate": 0.0
+  },
+  "qwen3.6-27b|k6": {
+   "answered": 147,
+   "error": 1,
+   "n": 150,
+   "verdicts": {
+    "correct": 116,
+    "wrong_value": 1,
+    "incomplete": 1
+   },
+   "errors": [
+    {
+     "id": "mvp3-136",
+     "why": "wrong_value: The 100–500 Hz range cited is for PWM input; the XH PFM pulse range is 100–2 kHz."
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.98,
+   "error_rate": 0.0067
+  }
+ }
+}
