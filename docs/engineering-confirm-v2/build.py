@@ -8,7 +8,6 @@ from openpyxl.worksheet.datavalidation import DataValidation
 ROOT = Path("/data/Dexmart/rag")
 OUT = ROOT / "docs" / "engineering-confirm-v2"
 IMG = OUT / "pages"
-IMG.mkdir(parents=True, exist_ok=True)
 DECIDED = {"bvp-com", "dev-um", "m1-um", "dev-com", "ev-ss"}
 docs = json.loads((ROOT / "corpus_v3" / "docs.json").read_text("utf-8"))["docs"]
 rows = list(csv.DictReader(open(ROOT / "docs" / "engineering-confirm-2026-11-02.csv", encoding="utf-8-sig")))
@@ -20,14 +19,7 @@ todo.sort(key=lambda r: (order[r["優先級"][0]], r["doc_id"], int(r["頁"] or 
 
 def render(doc, page):
     """PNG of one PDF page (relative path from OUT), rendered once."""
-    if not page or doc not in docs:
-        return None
-    name = f"{doc}_p{int(page):03d}.png"
-    if not (IMG / name).exists():
-        pdf = (ROOT / "corpus_v3" / docs[doc]["source_pdf"]).resolve()
-        subprocess.run(["pdftoppm", "-png", "-r", "110", "-f", str(page), "-l", str(page), "-singlefile", str(pdf),
-                        str(IMG / name[:-4])], check=True)
-    return f"pages/{name}"
+    return None  # operator 2026-11-02: no page images, the PDFs are compared by hand
 
 def related(r):
     """First other page named in the issue text: 'zh p9' / 'en p8' -> twin doc, 'p4' -> same doc."""
@@ -51,7 +43,7 @@ W = Alignment(wrap_text=True, vertical="top")
 wb = Workbook()
 info = wb.active
 info.title = "說明"
-cols = ["編號", "優先級", "手冊（PDF 檔名）", "doc_id", "頁", "類別", "問題", "原文節錄（系統讀到的文字）", "該頁圖", "對照頁圖",
+cols = ["編號", "優先級", "手冊（PDF 檔名）", "doc_id", "頁", "類別", "問題", "原文節錄（系統讀到的文字）", "對照手冊（PDF 檔名）", "對照頁",
         "工程部回覆", "正確值／說明", "回覆人", "日期"]
 lines = [
     ("驅動器手冊確認表 v2（2026-11-02）", True),
@@ -60,8 +52,8 @@ lines = [
     ("", False),
     ("怎麼比對", True),
     ("1. 在「確認表」分頁逐列看「問題」與「原文節錄」。", False),
-    ("2. 點「該頁圖」開 PDF 那一頁的圖片（docs/engineering-confirm-v2/pages/，和本檔放在同一個資料夾才點得開）；「對照頁圖」是問題裡提到的另一頁或另一語言版。", False),
-    ("3. 確認系統讀到的文字和圖片一致，再判斷哪個值才對。", False),
+    ("2. 打開「手冊（PDF 檔名）」翻到「頁」（PDF 閱讀器顯示的第幾頁）；「對照手冊／對照頁」是問題裡提到的另一頁或另一語言版。", False),
+    ("3. 確認系統讀到的文字和 PDF 一致，再判斷哪個值才對。PDF 在 驅動器手冊/驅動器手冊/。", False),
     ("", False),
     ("怎麼填（只填黃色欄）", True),
     ("工程部回覆：下拉選「照手冊」（原文正確）、「改為正確值」（在「正確值／說明」寫出正確值）、「兩者皆對」（不同條件，請在說明寫條件）、「不確定」。", False),
@@ -103,7 +95,7 @@ def sheet(title, data, fill_cols):
         od, op = related(r)
         oimg = render(od, op) if od else None
         vals = [i - 1, r["優先級"], r["手冊"], r["doc_id"], int(r["頁"]) if r["頁"] else "", r["類別"], r["問題"], r["原文節錄"],
-                f"{r['doc_id']} p{r['頁']}" if img else "", f"{od} p{op}" if oimg else "", r["工程部回覆"], "", "", ""]
+                docs[od]["source_pdf"].split("/")[-1] if od else "", int(op) if od else "", r["工程部回覆"], "", "", ""]
         for j, v in enumerate(vals, 1):
             c = ws.cell(row=i, column=j, value=v)
             c.font, c.alignment, c.border = F, W, B
