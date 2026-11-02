@@ -102,7 +102,8 @@ a relation graph and exact lookup are not supported as the first fix by this tra
      - `中英版不一致` / `手冊不一致`: "the manuals differ", both values verbatim from the annotation.
      - `手冊疑似錯誤`: "may be a misprint (not confirmed)". Never written as a confirmed error.
      - `待確認`: "awaiting engineering confirmation".
-   - Values are copied verbatim from the annotation. Internal cleaner notes are not copied.
+   - Values are copied verbatim from the annotation. Known limit (code review 🟢): a value that carries an editor's
+     parenthetical remark prints it too; the judged replies had none that misled.
    - The counterpart is cited on its own page. Parse `zh pN` / `en pN` from the annotation, map the doc to its
      other-language twin, and confirm the value on that page with `pages_of`. If the value cannot be confirmed there,
      no counterpart citation is printed; the notice still cites the quoted page.
@@ -173,5 +174,12 @@ Rendering only: the same stored claims as run1 / the MVP-4 dev answers, no GPU, 
   in run3, against 1 in run1: an error that was already there and is now found, not one the notice added. General
   cause for later: `check()` cites the first page that holds the quote, even when the same text is on another row.
 - These are regression results on a benchmark claude_2 has now read (decision 24), not unseen evidence.
-- Still open: REG-167 (the note sits on a dropped claim's line) and REG-038 (sentence A omitted). Next: PR2
-  candidates from section "First recommended change"; both need a GPU session to measure.
+- Still open: REG-167 (the note sits on a dropped claim's line) and REG-038 (sentence A omitted). Next:
+  - PR2a, offline: notices from lines quoted by claims dropped only by the number check (fixes REG-167 if it holds).
+  - PR2b, needs a GPU session: one bounded repair pass after drops. Targets: REG-038 and the 3 PASS abstains
+    (mvp3-177, 190, 214), which all had dropped claims.
+  - Citation page: `check()` cites the first page holding the quote. Count the claims whose quote is on more than one
+    page of its chunk, and have the judges re-check them.
+    Counted 2026-11-02 (pick, quote text on more than one page of the same doc): dev 13 of 158 kept claims in 11
+    replies; sealed 18 of 173 in 12 replies. Until these are re-checked, the 0-error result has a known blind spot
+    for a right value cited on the wrong row.

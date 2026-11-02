@@ -240,7 +240,10 @@ def render(lg: str, kept: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def answers(qs: list[dict], name: str) -> Path:
+def answers(qs: list[dict], name: str, run: str | None = None) -> Path:
+    path = ROOT / "eval" / "results" / (f"MVP4_{name}_{run}_answers.jsonl" if run else f"MVP4_{name}_answers.jsonl")
+    if path.exists():
+        sys.exit(f"REFUSED: {path.relative_to(ROOT)} exists; pass a new --run run<N> (earlier runs are never overwritten)")
     got = retrieved(qs)
     reqs = {r["key"]: r["chunk_ids"] for r in map(json.loads, REQ.read_text("utf-8").splitlines())}
     by_id = {c["chunk_id"]: c for c in retrieve.load_chunks()}
@@ -260,7 +263,6 @@ def answers(qs: list[dict], name: str) -> Path:
                 key = f"{mdl}|{q['id']}|k{k}"
                 chunks = None if got[q["id"]] is None else [by_id[c] for c in reqs[key]]
                 rows.append({"model": mdl, "k": k, "id": q["id"], "chunk_ids": reqs.get(key)} | answer(q, outs.get(key), chunks))
-    path = ROOT / "eval" / "results" / f"MVP4_{name}_answers.jsonl"
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     print(f"mvp4 answers: {len(rows)} rows -> {path.relative_to(ROOT)}")
     return path
@@ -399,7 +401,7 @@ def main() -> int:
     ap.add_argument("--questions", type=Path, default=retrieve.MVP_DEV)
     ap.add_argument("--models", nargs="+", default=list(MODELS), choices=MODELS)
     ap.add_argument("--ks", nargs="+", type=int, default=list(KS))
-    ap.add_argument("--run", help="merge-sealed: new run directory under /data/mvp3-sealed/, e.g. run2")
+    ap.add_argument("--run", help="merge-sealed: new run directory under /data/mvp3-sealed/, e.g. run2; answers: suffix of a new answers file")
     ap.add_argument("--src", type=Path, help="rerender: answers file to rebuild")
     ap.add_argument("--out", type=Path, help="rerender: new answers file (must not exist)")
     a = ap.parse_args()
@@ -416,7 +418,7 @@ def main() -> int:
     elif a.cmd == "requests":
         requests(questions(a.questions), models=tuple(a.models), ks=tuple(a.ks))
     else:
-        answers(questions(a.questions), "sealed" if os.environ.get("DEXRAG_QFILE") else "dev")
+        answers(questions(a.questions), "sealed" if os.environ.get("DEXRAG_QFILE") else "dev", a.run)
     return 0
 
 
