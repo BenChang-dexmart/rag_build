@@ -191,7 +191,8 @@ KNOWN_GUARDS = {("gen1_sealed.py", "PATTERN"), ("gen1_sealed.py", "ALLOWED"), ("
                 ("gen1_host.py", "SEALED_SET"), ("gen1_host.py", "QFILE_SEALED"), ("gen1_host.py", "SEALED_RE"),
                 ("mvp3_gpu.py", "SEALED_RX")}
 NOT_PATH_GUARDS = {("gen1_judge.py", "SEALED_ROOT"), ("llm1.py", "SEALED_V6"), ("llm1_host.py", "SEALED_V6"),
-                   ("gpu.py", "GPU_SEALED_V5"), ("sealed_replay.py", "NOT_SEALED")}  # store paths / message text, not guards
+                   ("gpu.py", "GPU_SEALED_V5"), ("sealed_replay.py", "NOT_SEALED"),
+                   ("mvp4.py", "SEALED_DIR"), ("mvp4.py", "SEALED_Q"), ("eval/mvp4_score.py", "SEALED")}  # store paths / message text, not guards
 
 
 class Mvp3PackCheck(unittest.TestCase):

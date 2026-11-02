@@ -1,0 +1,1 @@
+{"item": "beb69e83b635", "verdict": "wrong_value", "by": "claude_2 2026-11-02", "why": "Codex said correct, Sonnet second judge wrong_value; checked ev-um p20: the quoted 100 ~500 Hz is the XH PWM range, the XH pulse-frequency (PFM) range on the same page is 100 ~2k Hz; the en 50 Hz conflict value is missing."}

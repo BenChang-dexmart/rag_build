@@ -44,6 +44,8 @@ MVP_VER = os.environ.get("DEXRAG_MVP") if os.environ.get("DEXRAG_MVP") in ("1", 
 MVP = MVP_VER is not None
 INDEX = ROOT / {"1": "index_mvp", "3": "index_mvp3"}.get(MVP_VER, "index")  # retrieve / embed / cli follow it; lookup, gpu, gen1, llm1 stay on index/
 MVP_DEV = ROOT / "eval" / ("mvp3_dev.jsonl" if MVP_VER == "3" else "mvp_dev.jsonl")
+if MVP_VER == "3" and os.environ.get("DEXRAG_QFILE"):  # MVP-4 item 5: the sealed run on the host reads its packed question file
+    MVP_DEV = Path(os.environ["DEXRAG_QFILE"]).resolve()
 if MVP:
     benchmark.CHUNKS = INDEX / "chunks.jsonl"  # eval/benchmark.py is frozen (test_bv9); its loaders read this attribute
 _CORPUS = ROOT / {"1": "corpus_v2", "3": "corpus_v3"}.get(MVP_VER, "") if MVP else ROOT  # the MVP registry and manifest

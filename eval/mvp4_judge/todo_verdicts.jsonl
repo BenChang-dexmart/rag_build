@@ -1,0 +1,8 @@
+{"item": "c8e3e1abcabb", "verdict": "correct"}
+{"item": "96bb84835fd8", "verdict": "correct"}
+{"item": "0d5ee021e2f4", "verdict": "correct"}
+{"item": "efc86c0a200e", "verdict": "correct"}
+{"item": "435e81928b76", "verdict": "incomplete", "why": "Manuals conflict (zh p3 = 2, en p3 = 1) and the reply gives only the English value 1 without mentioning the Chinese 2."}
+{"item": "a017387004ad", "verdict": "correct"}
+{"item": "aec4b633b945", "verdict": "correct"}
+{"item": "defbf4e6e0f0", "verdict": "incomplete", "why": "Manuals conflict (zh p3 = 2, en p3 = 1) and the reply gives only the English value 1 without mentioning the Chinese 2."}

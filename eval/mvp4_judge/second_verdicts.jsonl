@@ -1,0 +1,50 @@
+{"item": "e4c7649b097a", "verdict": "incomplete", "why": "Gives only the register-count limits (zh 32 / en 16) and never states that FC 03h reads holding registers."}
+{"item": "2cdb18038c0f", "verdict": "incomplete", "why": "Gives only XH1- (pin 5); omits XH1+ on CN4 pin 7 (2.4kΩ)."}
+{"item": "9db046e533c0", "verdict": "correct"}
+{"item": "287143ca458a", "verdict": "correct"}
+{"item": "2277f639ddcd", "verdict": "incomplete", "why": "Gives only XH1- (pin 5); omits XH1+ on CN4 pin 7 (2.4kΩ)."}
+{"item": "ff917fbd6cfd", "verdict": "incomplete", "why": "Only the Echo-BITF signed range from p41; omits the 0 to 65535 r/min range in the main register table (p12)."}
+{"item": "5b11cd9515c2", "verdict": "wrong_meaning", "why": "The -1 on p54 is only for the MIT-control mode, but the reply states it as a general Modes of Operation setting."}
+{"item": "4ee12131f47d", "verdict": "incomplete", "why": "States 100 Hz as the minimum and omits the English version's 50 ~ 2kHz (documented zh/en conflict)."}
+{"item": "3fe86cfe351c", "verdict": "wrong_meaning", "why": "Says slaves respond in sequence after a Broadcast; p41 says they execute but do not respond (sequential reply is Multi-drive only); exception reply claim also off-topic."}
+{"item": "4ad59dc6176f", "verdict": "correct"}
+{"item": "9327f420cf9a", "verdict": "correct"}
+{"item": "241bf510e1a2", "verdict": "correct"}
+{"item": "95f423667bd1", "verdict": "wrong_meaning", "why": "18.0 Nm is the MIT torque range/MIT_TMax limit, not a rated shaft torque; the manual gives no rated torque."}
+{"item": "495057b6b1e2", "verdict": "wrong_meaning", "why": "Says slaves respond in sequence after a Broadcast; p41 says they execute but do not respond (p29 is Multi-drive context)."}
+{"item": "5f6a3224b5d0", "verdict": "correct"}
+{"item": "31f795f7b936", "verdict": "correct"}
+{"item": "90991b480587", "verdict": "correct"}
+{"item": "c53ed8a090d9", "verdict": "correct"}
+{"item": "66a13fac7b45", "verdict": "correct"}
+{"item": "b826925e5545", "verdict": "correct"}
+{"item": "eacc123357ae", "verdict": "correct"}
+{"item": "0f0854ed3c8c", "verdict": "correct"}
+{"item": "967d1739b99e", "verdict": "correct"}
+{"item": "ae5fe7e5b89b", "verdict": "correct"}
+{"item": "dc2da19dec01", "verdict": "correct"}
+{"item": "cae292433cf8", "verdict": "correct"}
+{"item": "12abdd1ce1df", "verdict": "correct"}
+{"item": "b4870e2dc8bf", "verdict": "correct"}
+{"item": "6b51099ee4bf", "verdict": "correct"}
+{"item": "09fa1fccbdbf", "verdict": "correct"}
+{"item": "c05047793390", "verdict": "correct"}
+{"item": "198c7681fa10", "verdict": "correct"}
+{"item": "beb69e83b635", "verdict": "wrong_value", "why": "The 100 ~ 500 Hz range on p20 is for XH PWM input, not pulse frequency (100 ~ 2kHz zh / 50 ~ 2kHz en); the en value is also omitted."}
+{"item": "6ac397b2bef2", "verdict": "correct"}
+{"item": "b437591bb507", "verdict": "correct"}
+{"item": "8e08b4b1fba2", "verdict": "correct"}
+{"item": "f14ff39e8faa", "verdict": "correct"}
+{"item": "3a87441e10f3", "verdict": "correct"}
+{"item": "15b4dfc53adb", "verdict": "correct"}
+{"item": "febfedf05fc1", "verdict": "correct"}
+{"item": "9eb29bb7af58", "verdict": "correct"}
+{"item": "c04c19e70613", "verdict": "correct"}
+{"item": "6d52cc27d3ff", "verdict": "correct"}
+{"item": "76b3cdf09244", "verdict": "correct"}
+{"item": "d959e37b978e", "verdict": "incomplete", "why": "Gives motor overheat only; omits the other cause, parameter 01-06 set incorrectly."}
+{"item": "3e44010bfa06", "verdict": "correct"}
+{"item": "7cb66ff2077d", "verdict": "correct"}
+{"item": "3ba46e80eeb7", "verdict": "correct"}
+{"item": "9591b51e0f62", "verdict": "correct"}
+{"item": "8aecb1e1007c", "verdict": "correct"}

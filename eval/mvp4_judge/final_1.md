@@ -1,0 +1,3 @@
+I read [ADVISER.md](/data/Dexmart/rag/docs/ADVISER.md) and [BRIEF.md](/data/Dexmart/rag/eval/mvp4_judge/BRIEF.md). I did not open `items_1.jsonl` or write `verdicts_1.jsonl`.
+
+The adviser rules require read-only work and prohibit opening sealed holdouts. The corpus-cleaning exception does not apply to this judging task. Please have the operator explicitly authorize this judging work and resolve whether the shard may be opened under the sealed-material rule before I proceed.

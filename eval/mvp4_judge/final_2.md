@@ -1,0 +1,3 @@
+I can’t complete the requested output under the current instructions. `ADVISER.md` §A2 requires read-only work and forbids creating or editing files; its only exception is for corpus cleaning jobs. Writing `verdicts_2.jsonl` would violate that rule.
+
+I confirmed `items_2.jsonl` contains 132 items and did not create or modify any shard files. Please explicitly override §A2 for this judging task or update the instructions, and I can proceed.

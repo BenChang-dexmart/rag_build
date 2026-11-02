@@ -29,7 +29,7 @@
 {"model": "gemma4-26b-moe", "k": 6, "id": "mvp3-053", "item": "d4a1bc2b3fa3"}
 {"model": "gemma4-26b-moe", "k": 6, "id": "mvp3-057", "item": "b5259822e6e3"}
 {"model": "gemma4-26b-moe", "k": 6, "id": "mvp3-059", "item": "f3a417e6660d"}
-{"model": "gemma4-26b-moe", "k": 6, "id": "mvp3-060", "item": "ff33f0a3839d"}
+{"model": "gemma4-26b-moe", "k": 6, "id": "mvp3-060", "item": "c8e3e1abcabb"}
 {"model": "gemma4-26b-moe", "k": 6, "id": "mvp3-063", "item": "48a6f3d0b1d2"}
 {"model": "gemma4-26b-moe", "k": 6, "id": "mvp3-064", "item": "37bd7da152d5"}
 {"model": "gemma4-26b-moe", "k": 6, "id": "mvp3-068", "item": "6874f8473606"}
@@ -149,9 +149,9 @@
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-081", "item": "0798b238798e"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-084", "item": "c831002b222f"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-087", "item": "6cf53a7264d0"}
-{"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-089", "item": "e3412896211c"}
+{"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-089", "item": "96bb84835fd8"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-090", "item": "63417f021806"}
-{"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-095", "item": "0c8156834953"}
+{"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-095", "item": "0d5ee021e2f4"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-096", "item": "c224309ed172"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-098", "item": "6917f0bdf501"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-099", "item": "417e43924c98"}
@@ -174,7 +174,6 @@
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-133", "item": "e5e17c72f21e"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-136", "item": "0dfaf25a95e1"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-138", "item": "76bf6cdffd42"}
-{"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-139", "item": "4ad39b0cf8e0"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-140", "item": "e3ca6ec4390d"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-141", "item": "5a08891197f4"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-144", "item": "55baab2f7529"}
@@ -186,7 +185,7 @@
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-156", "item": "dda2a404a995"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-157", "item": "9dfa24b01d28"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-159", "item": "94f2bb191cf5"}
-{"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-160", "item": "6e97e431248c"}
+{"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-160", "item": "efc86c0a200e"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-163", "item": "a75595fa4985"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-165", "item": "4df15eaf7b11"}
 {"model": "gemma4-26b-moe", "k": 10, "id": "mvp3-168", "item": "f6c0e63b30f8"}
@@ -230,7 +229,6 @@
 {"model": "qwen3-14b", "k": 6, "id": "mvp3-017", "item": "bd66f4f4b32b"}
 {"model": "qwen3-14b", "k": 6, "id": "mvp3-019", "item": "5c3d80de576d"}
 {"model": "qwen3-14b", "k": 6, "id": "mvp3-020", "item": "f92301f59cbe"}
-{"model": "qwen3-14b", "k": 6, "id": "mvp3-021", "item": "6346ac5a07fc"}
 {"model": "qwen3-14b", "k": 6, "id": "mvp3-022", "item": "ce9e1a064652"}
 {"model": "qwen3-14b", "k": 6, "id": "mvp3-023", "item": "490848d66ff4"}
 {"model": "qwen3-14b", "k": 6, "id": "mvp3-024", "item": "c9aac23e95c9"}
@@ -345,7 +343,6 @@
 {"model": "qwen3-14b", "k": 10, "id": "mvp3-017", "item": "bd66f4f4b32b"}
 {"model": "qwen3-14b", "k": 10, "id": "mvp3-019", "item": "5c3d80de576d"}
 {"model": "qwen3-14b", "k": 10, "id": "mvp3-020", "item": "b5ac8ae2be98"}
-{"model": "qwen3-14b", "k": 10, "id": "mvp3-021", "item": "6346ac5a07fc"}
 {"model": "qwen3-14b", "k": 10, "id": "mvp3-022", "item": "bbae41c39007"}
 {"model": "qwen3-14b", "k": 10, "id": "mvp3-023", "item": "ead54b1048ba"}
 {"model": "qwen3-14b", "k": 10, "id": "mvp3-024", "item": "c9aac23e95c9"}
@@ -482,7 +479,7 @@
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-057", "item": "dc2da19dec01"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-059", "item": "80dbc7c6219f"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-060", "item": "cae292433cf8"}
-{"model": "qwen3.6-27b", "k": 6, "id": "mvp3-063", "item": "df575755e337"}
+{"model": "qwen3.6-27b", "k": 6, "id": "mvp3-063", "item": "435e81928b76"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-068", "item": "5a488146c9d2"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-069", "item": "0425d718706e"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-073", "item": "e0b8c185802e"}
@@ -492,9 +489,9 @@
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-081", "item": "12abdd1ce1df"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-084", "item": "317f7948b869"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-087", "item": "b4870e2dc8bf"}
-{"model": "qwen3.6-27b", "k": 6, "id": "mvp3-089", "item": "6b51099ee4bf"}
+{"model": "qwen3.6-27b", "k": 6, "id": "mvp3-089", "item": "a017387004ad"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-090", "item": "e4557912203e"}
-{"model": "qwen3.6-27b", "k": 6, "id": "mvp3-095", "item": "42052e4acd67"}
+{"model": "qwen3.6-27b", "k": 6, "id": "mvp3-095", "item": "aec4b633b945"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-096", "item": "6460c6faa565"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-098", "item": "09fa1fccbdbf"}
 {"model": "qwen3.6-27b", "k": 6, "id": "mvp3-099", "item": "417e43924c98"}
@@ -601,7 +598,7 @@
 {"model": "qwen3.6-27b", "k": 10, "id": "mvp3-057", "item": "dc2da19dec01"}
 {"model": "qwen3.6-27b", "k": 10, "id": "mvp3-059", "item": "66c207199dee"}
 {"model": "qwen3.6-27b", "k": 10, "id": "mvp3-060", "item": "cae292433cf8"}
-{"model": "qwen3.6-27b", "k": 10, "id": "mvp3-063", "item": "b4d83667ff9b"}
+{"model": "qwen3.6-27b", "k": 10, "id": "mvp3-063", "item": "defbf4e6e0f0"}
 {"model": "qwen3.6-27b", "k": 10, "id": "mvp3-068", "item": "5a488146c9d2"}
 {"model": "qwen3.6-27b", "k": 10, "id": "mvp3-069", "item": "0425d718706e"}
 {"model": "qwen3.6-27b", "k": 10, "id": "mvp3-073", "item": "e0b8c185802e"}

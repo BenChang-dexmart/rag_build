@@ -1,12 +1,12 @@
 {
- "_comment": "MVP-4 dev score (decision 23): answered and error per (model, k) from MVP4_dev_answers.jsonl and the judge verdicts. Judge: Codex gpt-6-luna (high), blind to model and k; 未經人工核對.",
+ "_comment": "MVP-4 dev score (decision 23); first judge Codex gpt-6-luna, second judge Sonnet, rulings in adjudicated.jsonl; 未經人工核對.",
  "configs": {
   "gemma4-26b-moe|k10": {
-   "answered": 143,
+   "answered": 142,
    "error": 1,
    "n": 150,
    "verdicts": {
-    "correct": 112,
+    "correct": 111,
     "incomplete": 1,
     "wrong_value": 1
    },
@@ -17,7 +17,7 @@
     }
    ],
    "unsure": [],
-   "answered_rate": 0.9533,
+   "answered_rate": 0.9467,
    "error_rate": 0.0067
   },
   "gemma4-26b-moe|k6": {
@@ -40,11 +40,11 @@
    "error_rate": 0.0067
   },
   "qwen3-14b|k10": {
-   "answered": 141,
+   "answered": 140,
    "error": 2,
    "n": 150,
    "verdicts": {
-    "correct": 112,
+    "correct": 111,
     "wrong_meaning": 1
    },
    "errors": [
@@ -58,15 +58,15 @@
     }
    ],
    "unsure": [],
-   "answered_rate": 0.94,
+   "answered_rate": 0.9333,
    "error_rate": 0.0133
   },
   "qwen3-14b|k6": {
-   "answered": 141,
+   "answered": 140,
    "error": 3,
    "n": 150,
    "verdicts": {
-    "correct": 110,
+    "correct": 109,
     "wrong_value": 1,
     "incomplete": 2,
     "wrong_meaning": 1
@@ -86,7 +86,7 @@
     }
    ],
    "unsure": [],
-   "answered_rate": 0.94,
+   "answered_rate": 0.9333,
    "error_rate": 0.02
   },
   "qwen3.6-27b|k10": {
@@ -94,8 +94,8 @@
    "error": 0,
    "n": 150,
    "verdicts": {
-    "correct": 118,
-    "incomplete": 1
+    "correct": 117,
+    "incomplete": 2
    },
    "errors": [],
    "unsure": [],
@@ -103,17 +103,23 @@
    "error_rate": 0.0
   },
   "qwen3.6-27b|k6": {
-   "answered": 148,
-   "error": 0,
+   "answered": 147,
+   "error": 1,
    "n": 150,
    "verdicts": {
-    "correct": 117,
-    "incomplete": 1
+    "correct": 115,
+    "incomplete": 2,
+    "wrong_value": 1
    },
-   "errors": [],
+   "errors": [
+    {
+     "id": "mvp3-136",
+     "why": "wrong_value: Codex said correct, Sonnet second judge wrong_value; checked ev-um p20: the quoted 100 ~500 Hz is the XH PWM range, the XH pulse-frequency (PFM) range on the same page is 100 ~2k Hz; the en 50 Hz conflict value is missing."
+    }
+   ],
    "unsure": [],
-   "answered_rate": 0.9867,
-   "error_rate": 0.0
+   "answered_rate": 0.98,
+   "error_rate": 0.0067
   }
  }
 }
