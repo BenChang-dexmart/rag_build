@@ -132,13 +132,111 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
     if not kept:
         return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
-    title = {c["doc_id"]: c["title"] for c in chunks}
+    return {"status": "answer", "reply": render(lg, kept), "claims": kept, "dropped": dropped}
 
-    def where(doc: str, a: int, b: int) -> str:
-        span = str(a) if a == b else f"{a}–{b}"
-        return f"{title[doc]}，第 {span} 頁" if lg == "zh" else f"{title[doc]}，p. {span}"  # same text as the judged dev replies
-    reply = "\n".join(f"{cl['text']}（{where(*cl['cite'])}）" for cl in kept)
-    return {"status": "answer", "reply": reply, "claims": kept, "dropped": dropped}
+
+TAG_RX = re.compile(r"\[(中英版不一致|手冊不一致|手冊疑似錯誤|待確認|來源遮擋)[：:]([^\]]*)\]")
+PAIR_RX = re.compile(r"^\s*(zh|en) p(\d+(?:, ?\d+)*) = (.+?)\s*[；;]\s*(zh|en) p(\d+(?:, ?\d+)*) = (.+?)\s*$")
+NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，尚待工程部確認。",
+               "手冊疑似錯誤": "注意：此處數值手冊可能印錯（未經工程部確認），使用前請向工程部確認。",
+               "待確認": "注意：此處內容尚待工程部確認。",
+               "來源遮擋": "注意：原文此處部分內容被遮擋，無法確認完整內容。",
+               "pair": "注意：中英文手冊此處記載不同，尚待工程部確認。中文版：{zh}；英文版：{en}。",
+               "absent": "注意：中英文手冊此處記載不同（其中一個版本沒有列出），尚待工程部確認。"},
+        "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
+               "手冊疑似錯誤": "Note: this value may be a misprint in the manual (not confirmed); check with engineering before use.",
+               "待確認": "Note: this point is awaiting engineering confirmation.",
+               "來源遮擋": "Note: part of the source text is obscured here; it cannot be confirmed in full.",
+               "pair": "Note: the Chinese and English manuals differ here; awaiting engineering confirmation. Chinese: {zh}. English: {en}.",
+               "absent": "Note: the Chinese and English manuals differ here (one version does not list this); awaiting engineering confirmation."}}
+
+
+@functools.cache
+def titles() -> dict[str, str]:
+    return {c["doc_id"]: c["title"] for c in retrieve.load_chunks()}
+
+
+@functools.cache
+def src_lines(doc: str) -> list[tuple[int, str, str]]:
+    """(page, normalized, raw) per source line; ws() drops the annotations, so tags are read from the raw line."""
+    out, page = [], 0
+    for x in (ROOT / "corpus_v3" / "src" / f"{doc}.md").read_text("utf-8").splitlines():
+        if m := re.match(r"<!-- page (\d+) -->", x.strip()):
+            page = int(m[1])
+        out.append((page, mvp_index.ws(x), x))
+    return out
+
+
+def where(lg: str, doc: str, a: int, b: int) -> str:
+    span = str(a) if a == b else f"{a}–{b}"
+    return f"{titles()[doc]}，第 {span} 頁" if lg == "zh" else f"{titles()[doc]}，p. {span}"  # same text as the judged dev replies
+
+
+def side(lg: str, doc: str, lang_: str, pages: str, value: str) -> str:
+    """The value, with the first of its pages where the doc of that language holds it (the text, or all its numbers)."""
+    d = re.sub(r"-(en|zh)$", f"-{lang_}", doc)
+    if d == doc and not doc.endswith(f"-{lang_}") or d not in titles():
+        return value  # no doc of that language: no page to cite
+    nums = {n for n in NUM_RX.findall(value) if len(n) > 1}  # lone digits are on every page: only the text proves those
+    for page in map(int, re.findall(r"\d+", pages)):
+        text = pages_of(d).get(page, "")
+        if text and (mvp_index.ws(value) in text or (nums and nums <= set(NUM_RX.findall(text)))):
+            return f"{value}（{where(lg, d, page, page)}）"
+    return value
+
+
+ABSENT_RX = re.compile(r"not (listed|stated|shown|given|printed)|missing|omitted|absent|未列|未寫|未標|沒有|無此", re.I)
+
+
+def related(value: str, text: str) -> bool:
+    """The annotation value concerns this claim: its text is in the claim, or they share a number (one of more than one
+    digit when the value has any, so a lone 0 or 1 does not tie them)."""
+    nums = set(NUM_RX.findall(value))
+    nums = {n for n in nums if len(n) > 1} or nums
+    return mvp_index.ws(value) in text or bool(nums & set(NUM_RX.findall(text)))
+
+
+def notes(lg: str, claim: dict) -> list[str]:
+    """Notices for the annotations on the source line that holds the claim's quote, that the quote leaves out, and that
+    concern what the claim states (adviser review 2026-11-02: a row's note may be about another column)."""
+    q = mvp_index.ws(claim["quote"].replace("\\n", " "))
+    doc, a, b = claim["cite"]
+    lines = [raw for p, norm, raw in src_lines(doc) if a <= p <= b and q in norm]  # the cited pages only
+    line = lines[0] if len(lines) == 1 else ""  # the quote on two rows (e.g. a repeated spec): unknown which note applies
+    said = q + " " + claim.get("text", "")
+    own = (re.search(r"-(en|zh)$", doc) or [None, None])[1]
+    out = []
+    for m in TAG_RX.finditer(line):
+        if m.group(0) in claim["quote"]:
+            continue
+        p = PAIR_RX.match(m.group(2)) if m.group(1) == "中英版不一致" else None
+        if p:
+            v = {p[1]: (p[2], p[3]), p[4]: (p[5], p[6])}
+            if v.keys() == {"zh", "en"}:
+                if not any(related(v[k][1], said) for k in ([own] if own else v) if not ABSENT_RX.search(v[k][1])):
+                    continue
+                if any(ABSENT_RX.search(x[1]) for x in v.values()):
+                    out.append(NOTE[lg]["absent"])  # one version does not list it: no value or page to cite for that side
+                else:
+                    out.append(NOTE[lg]["pair"].format(**{k: side(lg, doc, k, *v[k]) for k in v}))
+                continue
+            if not NUM_RX.findall(m.group(2)) or related(m.group(2), said):
+                out.append(NOTE[lg]["手冊不一致"])
+        elif not NUM_RX.findall(m.group(2)) or related(m.group(2), said):  # a tag with no number cannot be tied: shown
+            out.append(NOTE[lg]["手冊不一致" if m.group(1) == "中英版不一致" else m.group(1)])
+    return out
+
+
+def render(lg: str, kept: list[dict]) -> str:
+    """One line per claim with its page; after it, notices for annotations its quote leaves out (each once)."""
+    lines, seen = [], set()
+    for cl in kept:
+        lines.append(f"{cl['text']}（{where(lg, *cl['cite'])}）")
+        for n in notes(lg, cl):
+            if n not in seen:
+                seen.add(n)
+                lines.append(n)
+    return "\n".join(lines)
 
 
 def answers(qs: list[dict], name: str) -> Path:
@@ -160,7 +258,7 @@ def answers(qs: list[dict], name: str) -> Path:
             for q in qs:
                 key = f"{mdl}|{q['id']}|k{k}"
                 chunks = None if got[q["id"]] is None else [by_id[c] for c in reqs[key]]
-                rows.append({"model": mdl, "k": k, "id": q["id"]} | answer(q, outs.get(key), chunks))
+                rows.append({"model": mdl, "k": k, "id": q["id"], "chunk_ids": reqs.get(key)} | answer(q, outs.get(key), chunks))
     path = ROOT / "eval" / "results" / f"MVP4_{name}_answers.jsonl"
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     print(f"mvp4 answers: {len(rows)} rows -> {path.relative_to(ROOT)}")
@@ -176,6 +274,19 @@ def merge(tgz: Path = m3.JOB / "mvp4_result.tgz") -> None:
             sys.exit(f"REFUSED: unexpected paths in the result: {bad[:5]}")
         t.extractall(ROOT, filter="data")
     print("merged", len(names), "entries")
+
+
+def rerender(src: Path, out: Path, qfile: Path) -> None:
+    """Offline: rebuild the replies of an answers file from its stored claims with the current render(); a new file only."""
+    if out.exists():
+        sys.exit(f"REFUSED: {out} exists; earlier runs are never overwritten")
+    lg = {q["id"]: lang(q["question"]) for q in questions(qfile)}
+    rows = [r | {"reply": render(lg[r["id"]], r["claims"])} if r["status"] == "answer" else r
+            for r in map(json.loads, src.read_text("utf-8").splitlines())]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
+    print(f"mvp4 rerender: {sum(a['reply'] != b['reply'] for a, b in zip(map(json.loads, src.read_text('utf-8').splitlines()), rows))}"
+          f" of {len(rows)} replies changed -> {out}")
 
 
 SEALED_DIR = Path("/data/mvp3-sealed")
@@ -255,16 +366,40 @@ def demo() -> None:
     assert check({"text": "x", "passage": 1, "quote": "甲乙丙"}, span) == ("ev-um", 19, 20)  # no single page holds it
     assert check({"text": "FC 10h writes registers.", "passage": 1, "quote": "外部直流電壓連接至 A1、GND。"}, ch, "FC 10 request?") \
         == ("ev-um", 19, 19)
+    # annotation notices (production hardening PR1): a bilingual pair cites each side on its own page; a suspected
+    # misprint is never stated as confirmed; a quote that already holds the tag gets no notice
+    tb3 = "Tb3 | Broadcasting interval | The minimum interval between the broadcasting query and the next query. A time equal to or longer than the silent interval (C3.5) plus 5ms is required."
+    n = notes("en", {"quote": tb3, "cite": ["bvp-com-en", 3, 3]})
+    assert len(n) == 1 and "C3.5 + 10 ms or more" in n[0] and "p. 4" in n[0] and "p. 3" in n[0], n
+    assert notes("en", {"quote": tb3 + "[中英版不一致：zh p4 = C3.5 + 10 ms or more；en p3 = C3.5 plus 5ms]",
+                        "cite": ["bvp-com-en", 3, 3]}) == []
+    tb2 = "It is about 3 ~ 3ms."
+    n2 = notes("zh", {"quote": tb2, "cite": ["bvp-com-en", 3, 3]})
+    assert any("可能印錯（未經工程部確認）" in x for x in n2) and not any("確定" in x for x in n2), n2
+    assert side("en", "bvp-com-en", "zh", "4", "C3.5 + 99 ms") == "C3.5 + 99 ms"  # value not on that page: no page cited
+    assert side("en", "ev-um", "en", "3", "1 ms") == "1 ms"  # no English twin: no page cited
+    assert "第 " in side("zh", "bvp-com-en", "zh", "5, 10", "up to 32")  # "zh p5, 10 = …": the first page that holds it
+    r = render("en", [{"text": "Wait C3.5 plus 5 ms.", "quote": tb3, "cite": ["bvp-com-en", 3, 3]}] * 2)
+    assert r.count("Note:") == 1, r
+    # a note about another column of the same row, or a side that only records an absence, gives no notice
+    assert notes("en", {"quote": tb3, "text": "Tb3 is 77 ms.", "cite": ["bvp-com-en", 3, 3]}) != []  # quote ties it
+    cap = "Internal Bus Capacitance Internal Bus Capacitance uF 7500 4500 D.02 7500 4500 D.02 4000 3000 D.02"
+    assert notes("en", {"quote": cap, "text": "4500 uF.", "cite": ["ev-ss-en", 2, 2]}) == [NOTE["en"]["absent"]]  # no page
+    assert not related("6040h", "6041h status word") and not related("C3.5 + 10 ms", "pin 3")
+    xh = "EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)"  # rows on ev-ss-en p2 and p3; only p2 has the note
+    assert notes("en", {"quote": xh, "text": "24VDC, < 2VDC.", "cite": ["ev-ss-en", 2, 3]}) == []
     print("mvp4 demo ok")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("requests", "merge", "answers", "demo", "pack-sealed", "merge-sealed"))
+    ap.add_argument("cmd", choices=("requests", "merge", "answers", "demo", "pack-sealed", "merge-sealed", "rerender"))
     ap.add_argument("--questions", type=Path, default=retrieve.MVP_DEV)
     ap.add_argument("--models", nargs="+", default=list(MODELS), choices=MODELS)
     ap.add_argument("--ks", nargs="+", type=int, default=list(KS))
     ap.add_argument("--run", help="merge-sealed: new run directory under /data/mvp3-sealed/, e.g. run2")
+    ap.add_argument("--src", type=Path, help="rerender: answers file to rebuild")
+    ap.add_argument("--out", type=Path, help="rerender: new answers file (must not exist)")
     a = ap.parse_args()
     if a.cmd == "demo":
         demo()
@@ -274,6 +409,8 @@ def main() -> int:
         pack_sealed()
     elif a.cmd == "merge-sealed":
         merge_sealed(a.run)
+    elif a.cmd == "rerender":
+        rerender(a.src, a.out, a.questions)
     elif a.cmd == "requests":
         requests(questions(a.questions), models=tuple(a.models), ks=tuple(a.ks))
     else:

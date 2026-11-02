@@ -4,6 +4,7 @@
   python3 eval/mvp4_score.py items [--set sealed]   unique answered replies -> <judge dir>/items.jsonl + map.jsonl;
                                                     prints how many still need a verdict (todo.jsonl)
   python3 eval/mvp4_score.py score [--set sealed]   -> <results>/MVP4_<set>_score.json (counts and ids only)
+  --run runN: sealed run directory; for dev, runN != run1 reads eval/results/MVP4_dev_<runN>_answers.jsonl
 
 dev: eval/mvp3_dev.jsonl, eval/results/MVP4_dev_answers.jsonl, eval/mvp4_judge/.
 sealed: /data/mvp3-sealed/mvp3_holdout.jsonl, /data/mvp3-sealed/run1/eval/results/MVP4_sealed_answers.jsonl,
@@ -28,8 +29,9 @@ SETS = {"dev": (ROOT / "eval" / "mvp3_dev.jsonl", ROOT / "eval" / "results" / "M
 
 
 def sets(name: str, run: str = "run1") -> tuple[Path, Path, Path, Path]:
-    if name == "dev":
-        return SETS["dev"]
+    if name == "dev":  # run1 = the MVP-4 dev answers; later runs are MVP4_dev_<run>_answers.jsonl, same judge dir (verdicts by hash)
+        q, a, j, r = SETS["dev"]
+        return (q, a, j, r) if run == "run1" else (q, r / f"MVP4_dev_{run}_answers.jsonl", j / run, r)
     r = SEALED / run
     return SEALED / "mvp3_holdout.jsonl", r / "eval" / "results" / "MVP4_sealed_answers.jsonl", r / "judge", r
 
@@ -61,7 +63,7 @@ def items(name: str, run: str = "run1") -> int:
                                                                     for c in r["claims"]]})
     write(jdir / "items.jsonl", list(out.values()))
     write(jdir / "map.jsonl", [{"model": r["model"], "k": r["k"], "id": r["id"], "item": item_id(r)} for r in rows])
-    done = {v["item"] for v in load(jdir / "verdicts.jsonl")}
+    done = {v["item"] for d in ([SETS["dev"][2]] if name == "dev" and run != "run1" else []) + [jdir] for v in load(d / "verdicts.jsonl")}
     todo = [v for k, v in out.items() if k not in done]
     write(jdir / "todo.jsonl", todo)
     print(f"{name}: {len(out)} unique answered replies, {len(todo)} without a verdict -> {jdir / 'todo.jsonl'}")
@@ -71,7 +73,8 @@ def items(name: str, run: str = "run1") -> int:
 def score(name: str, run: str = "run1") -> dict:
     qfile, afile, jdir, rdir = sets(name, run)
     qs = {q["id"]: q for q in load(qfile)}
-    verdict = {v["item"]: v for v in load(jdir / "verdicts.jsonl")} | {v["item"]: v for v in load(jdir / "adjudicated.jsonl")}
+    base = [SETS["dev"][2]] if name == "dev" and run != "run1" else []  # later dev runs reuse run1 verdicts by hash
+    verdict = {v["item"]: v for d in base + [jdir] for f in ("verdicts.jsonl", "adjudicated.jsonl") for v in load(d / f)}
     out = collections.defaultdict(lambda: {"answered": 0, "error": 0, "n": 0, "verdicts": collections.Counter(),
                                            "errors": [], "unsure": []})
     for r in load(afile):
@@ -98,7 +101,7 @@ def score(name: str, run: str = "run1") -> dict:
             c["errors"].append({"id": r["id"], "why": why})
     res = {k: v | {"verdicts": dict(v["verdicts"]), "answered_rate": round(v["answered"] / v["n"], 4),
                    "error_rate": round(v["error"] / v["n"], 4)} for k, v in sorted(out.items())}
-    path = rdir / f"MVP4_{name}_score.json"
+    path = rdir / (f"MVP4_{name}_score.json" if name == "sealed" or run == "run1" else f"MVP4_{name}_{run}_score.json")
     path.write_text(json.dumps({"_comment": f"MVP-4 {name} score (decision 23); first judge Codex gpt-6-luna, second judge "
                                 "Sonnet, rulings in adjudicated.jsonl; 未經人工核對.", "configs": res},
                                ensure_ascii=False, indent=1) + "\n", "utf-8")

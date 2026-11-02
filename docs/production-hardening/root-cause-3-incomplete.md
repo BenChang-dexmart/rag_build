@@ -62,12 +62,13 @@ What is proven: a chunk is in the context when a claim quotes it by passage numb
 
 ## Matrix
 
-PASS = proven by a quoted passage. UNKNOWN = not stored. N/A = not needed for this case.
+PASS = proven by a quoted passage (for Rerank: no loss seen in this case; ranks are UNKNOWN). UNKNOWN = not stored.
+N/A = not needed for this case.
 
 | Case | Retrieval | Rerank | Context packing | Structural expansion | Relation expansion | Generation | Conflict handling | Scope handling | Validator |
 |---|---|---|---|---|---|---|---|---|---|
 | REG-038 | PASS (A+B chunk at passage 3) | PASS | PASS | N/A (A and B in one chunk) | N/A | **FAIL**: A omitted; 3 of 4 claim slots used for unsupported details | N/A | PASS | PASS (drops correct); **missing**: no coverage check, no repair after drops |
-| REG-123 | PASS (EN chunk, ZH value inline) | PASS | PASS | N/A | Not needed for the value (annotation inline); ZH p4 page in top 10 UNKNOWN | **FAIL**: annotation ignored | **FAIL**: no deterministic disclosure | PASS (modes labelled); adds off-scope rows | PASS; **missing**: no conflict-disclosure check |
+| REG-123 | PASS (EN chunk, ZH value inline) | PASS | PASS | N/A | Not needed for the value (annotation inline); ZH p4 page in top 10 UNKNOWN | **FAIL**: annotation ignored | **FAIL**: no deterministic disclosure | PARTIAL: modes labelled, but two off-scope rows added | PASS; **missing**: no conflict-disclosure check |
 | REG-167 | PASS (EN p13 row, ZH value inline) | PASS | PASS | N/A | ZH p9 in top 10 UNKNOWN | **FAIL**: wrote unsupported "C.2 and later"; no ZH claim | **FAIL**: annotation only on a dropped claim's line | **FAIL**: version-conditioned evidence answers an unversioned question without a note | PASS (drop correct); **missing**: no disclosure / scope check |
 
 Correction to the first chat report: the number check did **not** drop correct sentences. Every dropped claim stated
@@ -143,3 +144,31 @@ These go to PR2, decided from data. The candidates:
 
 - The renderer change is one function behind no index or corpus change. Undo it with `git revert`.
 - run1 and the dev answers stay untouched. A re-render writes only `run<N>` and new dev result files.
+
+## PR1 result (2026-11-02)
+
+Rendering only: the same stored claims as run1 / the MVP-4 dev answers, no GPU, no LLM. run1 is untouched.
+
+- run2 (first notice version): sealed 147 / 0 (incomplete 3 → 2; REG-123 now correct). Dev pick 148 / 1: the notice
+  on mvp3-168 ("Chinese: not listed" with no page) was judged wrong_page by Codex. Kept as a record.
+- Fixes after run2, from the adviser review (Codex), the code review and the judges:
+  - A pair whose side only records an absence gets a short notice with no values and no page.
+  - A note is shown only when it concerns the claim: a pair value, or a numbered note, must share a number or text
+    with the claim. Notes without numbers are always shown; they cite no page.
+  - The counterpart page needs the value's text, or its numbers of two or more digits, on that page.
+  - No notice when the quote sits on two or more rows of the cited pages.
+- run3 (final PR1 code; `mvp4.py rerender` on the current code reproduces it byte for byte):
+
+| Set | Answered | Error | Incomplete | Replies with a new notice |
+|---|---|---|---|---|
+| sealed run1 (baseline) | 147 / 150 | 0 | 3 | — |
+| sealed run3 | 147 / 150 | 0 | 2 | 3 (mvp3-072, 108, 123) |
+| dev pick run1 (baseline) | 149 / 150 | 0 | 2 | — |
+| dev pick run3 | 149 / 150 | 0 | 2 | dev changed replies across all configs: 25 of 900 |
+
+- Judges on every changed reply: Codex gpt-6-luna (outside the repository) and a fresh Sonnet. One split
+  (c8d65d7ea60e, mvp3-138 gemma/qwen config: a claim citing ev-ss-en p2 for the XH supply, unchanged since run1):
+  claude_2 ruled correct (`eval/mvp4_judge/run3/adjudicated.jsonl`); listed for the operator.
+- These are regression results on a benchmark claude_2 has now read (decision 24), not unseen evidence.
+- Still open: REG-167 (the note sits on a dropped claim's line) and REG-038 (sentence A omitted). Next: PR2
+  candidates from section "First recommended change"; both need a GPU session to measure.

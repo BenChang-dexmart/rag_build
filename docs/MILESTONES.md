@@ -3970,6 +3970,23 @@ Chat UI and deployment, the 2-week internal shadow run and go-live (decision 23.
 - 2026-11-02 rag-reviewer `reviews/2026-11-02-MVP4-sealed.md`: 有條件通過, item 5 requirements met; 1 🟡 (a rerun would overwrite run1) fixed: `--run run<N>` refuses an existing run, run1 made read-only. Item 5: claude_2 ACCEPTED（待最終驗收）; PASSED needs the operator.
 - 2026-11-02 operator (COLLABORATION decision 24, 「兩項都核准」): MVP-4 **PASSED**. The sealed 150 become the official regression benchmark; run1 (147 / 0) stays the first score, run2 onward are regression results.
 
+## PH-1（Production Hardening：3 題不完整）— trace the 3 incomplete sealed replies and fix the general cause with the smallest change (spec 2026-11-02, written by claude_2 under COLLABORATION decisions 12 and 24; operator 「先 trace，按證據最小修」)
+
+### Items
+
+1. Root-cause report with a per-layer matrix, from stored evidence only: `docs/production-hardening/root-cause-3-incomplete.md`.
+2. PR1: answers rows keep `chunk_ids`; the reply shows a deterministic notice for an annotation on the quoted line that the quote leaves out; a bilingual pair cites each side only on a page that holds its value; a suspected misprint is never stated as confirmed.
+3. Measured offline by re-rendering stored claims into new runs (`mvp4.py rerender`); earlier runs never overwritten; every changed reply judged by two judges.
+4. Error count on dev pick and sealed does not rise.
+
+### Out of scope
+
+Structural expansion, relation graph, exact lookup, required-claims model, prompt or model changes (later stages, only when data shows the need).
+
+### Result
+
+- 2026-11-02 run3: sealed 147 / 150 answered, 0 errors, incomplete 3 → 2 (REG-123 fixed); dev pick 149 / 0, unchanged. Details and run2 in the root-cause report. REG-167 and REG-038 still open (PR2).
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
