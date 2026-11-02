@@ -1,0 +1,23 @@
+{"item": "r7-000", "old": "wrong_page", "new": "supports", "why": "Old quote sits under Digital Inputs X1-X4 and the High Speed row is cut off; new page has it under X5(XH)."}
+{"item": "r7-001", "old": "supports", "new": "supports", "why": "Both pages show master SDO ID 600h + Node-ID."}
+{"item": "r7-002", "old": "wrong_page", "new": "supports", "why": "Old page's EventTime 1ms is the RPDO row (TPDO row cut off); new page has the TPDO 05h row."}
+{"item": "r7-003", "old": "supports", "new": "supports", "why": "Both give RPDO Asynchronous FEh ~ FFh."}
+{"item": "r7-004", "old": "wrong_page", "new": "supports", "why": "Old quote is under Digital Inputs X1-X4, not XH; new page is the High Speed Digital Inputs X5(XH) row."}
+{"item": "r7-005", "old": "wrong_page", "new": "supports", "why": "Old EventTime 1ms row is RPDO only; new page has the TPDO row."}
+{"item": "r7-006", "old": "supports", "new": "supports", "why": "Both give RPDO Asynchronous FEh ~ FFh."}
+{"item": "r7-007", "old": "supports", "new": "supports", "why": "Both give RPDO Synchronous 00~F0h / Asynchronous FEh~FFh."}
+{"item": "r7-008", "old": "supports", "new": "supports", "why": "Old has the 02-25 table; new states 02-25 set to 2 (Wig-wag) in a note."}
+{"item": "r7-009", "old": "wrong_page", "new": "supports", "why": "Old quote is under Digital Inputs X1-X4, not XH; new page is the High Speed Digital Inputs X5(XH) row."}
+{"item": "r7-010", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-011", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-012", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-013", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-014", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-015", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-016", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-017", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-018", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-019", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-020", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-021", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}
+{"item": "r7-022", "old": "supports", "new": "supports", "why": "Quote and context match the claim on the page."}

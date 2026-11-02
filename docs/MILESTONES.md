@@ -4008,6 +4008,38 @@ Changing corpus text; deciding the undecided pairs (engineering).
 - 2026-11-02 rag-reviewer `reviews/2026-11-02-PH2.md`: 不通過 (🔴 the older-side replacement dropped the claim's content; 🟡 three older-side rows stayed silent). Fixed: no claim is replaced; a notice names the newer and older values with verified pages, and the older side always gets at least a general notice. run6: sealed 147 / 0, incomplete 2; dev pick 149 / 0, incomplete 1; 31 changed replies, Codex and Sonnet 31 / 31 correct. Item 2 wording now reads as "older-side claim kept, newer value named in a notice" (claude_2, under decision 12).
 - 2026-11-02 rag-reviewer follow-up (in `reviews/2026-11-02-PH2.md`): 有條件通過; previous 🔴 / 🟡 fixed; new 🟡 (a newer row flagged as a suspected misprint was still named as the one that applies) fixed, run6 unchanged. Items 1–3: claude_2 ACCEPTED（待最終驗收）. Item 2 spec wording change waits for the operator.
 
+## PH-3（引頁精準）— a quote printed on more than one page is cited on the page whose context matches the claim (spec 2026-11-02, written by claude_2 under COLLABORATION decisions 12 and 24; operator 「筆電事情做一做 盡量讓codex做事情」)
+
+### Items
+
+1. `check()` cites the page among those that hold the quote inside the chunk whose quote line (a prose line with its paragraph lines above it; a table row alone) shares the most claim words; a tie keeps the first page, so a page changes only on evidence.
+2. `rerender` applies the same rule to stored claims (candidate pages: the pages of every chunk that holds the quote; a tie keeps the stored page).
+3. Measured offline into a new run: every claim of the dev pick and sealed whose quote is on more than one page, plus every changed claim, judged by Codex and a fresh Sonnet on the cited page; error count does not rise; no reply outside those claims changes.
+
+### Out of scope
+
+Prompt or model changes; a claim whose quote is on one page only (a general quote cited for a specific claim, e.g. gemma k10 c8d65d7ea60e before this stage).
+
+### Result
+
+- 2026-11-02 run7 (offline re-render of run6): 41 claims judged per page by Codex gpt-6-luna and a fresh Sonnet (all 31 multi-page-quote claims of the dev pick and sealed, plus every changed claim); the two judges agree on all 41. All 31 pick claims cite a supporting page; no pick reply changes on dev, 1 sealed reply changes (mvp3-034, page now the one both judges support). 7 non-pick dev replies change to a supporting page; 4 of them (qwen3-14b mvp3-008 and mvp3-138, k6 and k10) had a wrong page that the run6 reply judges had marked correct, and c8d65d7ea60e (gemma k10, run6 wrong_page) is now correct (its claim names XH; the row is printed under both Digital Inputs p2 and High Speed Digital Inputs p3). A first version moved one sealed claim to a wrong page (the claim words sat on the paragraph line above the quote); fixed by the paragraph context, demo assert added, judged again. Scores: sealed 147 / 150 answered, 0 errors, incomplete 2 (unchanged); dev pick 149 / 0 (unchanged); gemma k10 errors 2 → 1.
+- 2026-11-02 corpus_v3 figure text (same day, not part of this stage's measurement): extraction spaces inside fig blocks removed by Codex (`corpus_v3/FIGSPACE.md`): ev-um 208 lines, ev-ss-zh 6, dev-um-zh 3; every changed line equals the old one with spaces removed (script check); `verify.py` exit 0 for all three. The index is rebuilt at the next GPU session; run7 replies are byte-identical to the trial render on the old text.
+
+## PH-4（高風險保留題）— a new sealed set on high-risk topics (wiring, ratings, protection) in customer wording, because the 150 sealed questions are now readable (decision 24) (spec 2026-11-02, written by claude_2 under COLLABORATION decisions 12 and 24)
+
+### Items
+
+1. 100 questions by Codex (gpt-6-luna, max): `eval/mvp5_QBRIEF.md` (on top of `eval/mvp3_QBRIEF.md`), batches h1 (zh) and h2 (en) of 50: high-risk 35 (value 20, setup 8, meaning 7), other 7, clarify 4, abstain 4; at least half in words that share few key words with the manual.
+2. Sealed: written and kept under `/data/mvp5-sealed/` (mode 700), never in git; claude_2 and agents that see retrieval output do not read question text. `eval/check_mvp_questions.py` PASS per batch.
+3. Overlap with the MVP-3 sets counted by a script that prints counts only (same doc and page and evidence text); overlapping questions are dropped.
+4. Scored end to end at the next GPU session (T48 + MVP-4 claims), judged as decision 23, before go-live.
+
+### Out of scope
+
+Changing the pipeline because of this set before it is scored; a dev half (the set is sealed only).
+
+### Result
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):

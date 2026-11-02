@@ -13,6 +13,7 @@ A question whose product route is empty gets the clarify reply without an LLM ca
 from __future__ import annotations
 
 import argparse
+import collections
 import functools
 import json
 import os
@@ -114,7 +115,30 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         return f"numbers not in quote: {sorted(missing)[:3]}"
     pages = pages_of(c["doc_id"])
     hit = [p for p in range(c["pages"][0], c["pages"][-1] + 1) if quote in pages.get(p, "")]
-    return (c["doc_id"], hit[0], hit[0]) if hit else (c["doc_id"], c["pages"][0], c["pages"][-1])
+    if not hit:
+        return c["doc_id"], c["pages"][0], c["pages"][-1]
+    p = best_page(c["doc_id"], hit, quote, claim["text"])
+    return c["doc_id"], p, p
+
+
+def best_page(doc: str, hit: list[int], quote: str, text: str) -> int:
+    """The page whose quote lines share the most claim words with the claim; a tie keeps the first page.
+    A quote printed on several pages (a repeated table row, a heading) is cited where its row matches the claim."""
+    if len(hit) == 1:
+        return hit[0]
+    words = set(re.findall(r"[A-Za-z0-9.+-]{2,}", text)) | {a + b for a, b in zip(text, text[1:]) if "一" <= a <= "鿿" and "一" <= b <= "鿿"}
+
+    def score(p: int) -> int:
+        sl = src_lines(doc)
+        ctx = []
+        for i, (pg, n, raw) in enumerate(sl):
+            if pg == p and quote in n:
+                j = i  # a prose line keeps the lines of its paragraph above it ("RS-485 ... CN4." then "... 2m 以內")
+                while not raw.startswith("|") and j > 0 and sl[j - 1][1] and not sl[j - 1][2].startswith(("|", "<!--")):
+                    j -= 1
+                ctx.append(" ".join(x[1] for x in sl[j:i + 1]))
+        return max(sum(w in n for w in words) for n in ctx or [pages_of(doc)[p]])
+    return max(hit, key=lambda p: (score(p), -hit.index(p)))
 
 
 def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
@@ -315,8 +339,23 @@ def rerender(src: Path, out: Path, qfile: Path) -> None:
     if out.exists():
         sys.exit(f"REFUSED: {out} exists; earlier runs are never overwritten")
     lg = {q["id"]: lang(q["question"]) for q in questions(qfile)}
-    rows = [r | {"reply": render(lg[r["id"]], r["claims"])} if r["status"] == "answer" else r
-            for r in map(json.loads, src.read_text("utf-8").splitlines())]
+    spans = collections.defaultdict(list)  # stored claims keep no chunk: the quote's chunks give the pages it may cite
+    for c in retrieve.load_chunks():
+        spans[c["doc_id"]].append((c["pages"], mvp_index.ws(c["text"])))
+
+    def recite(cl: dict) -> dict:
+        doc, a, b = cl["cite"]
+        q = mvp_index.ws(cl["quote"].replace("\\n", " "))
+        rng = {p for ps, t in spans[doc] if q in t for p in range(ps[0], ps[-1] + 1)}
+        hit = [a] + sorted(p for p in rng - {a} if q in pages_of(doc).get(p, ""))  # a tie keeps the stored page
+        p = best_page(doc, hit, q, cl["text"]) if a == b and q in pages_of(doc).get(a, "") else a
+        return cl | {"cite": [doc, p, p] if a == b else cl["cite"]}
+    rows = []
+    for r in map(json.loads, src.read_text("utf-8").splitlines()):
+        if r["status"] == "answer":
+            r = r | {"claims": [recite(cl) for cl in r["claims"]]}
+            r["reply"] = render(lg[r["id"]], r["claims"])
+        rows.append(r)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     print(f"mvp4 rerender: {sum(a['reply'] != b['reply'] for a, b in zip(map(json.loads, src.read_text('utf-8').splitlines()), rows))}"
@@ -378,6 +417,12 @@ def demo() -> None:
     assert check({"text": "接 A2。", "passage": 1, "quote": "外部直流電壓連接至 A1、GND。"}, ch).startswith("numbers")
     assert check({"text": "x", "passage": 1, "quote": "不存在的句子"}, ch) == "quote not in passage"
     assert check({"text": "x", "passage": 2, "quote": "外部直流電壓連接至 A1、GND。"}, ch) == "passage out of range"
+    # the same row is printed under Digital Inputs (p2) and High Speed Digital Inputs (p3): the claim decides
+    xh = mvp_index.ws("EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)")
+    assert best_page("ev-ss-en", [2, 3], xh, "EVDR-K045CQ 的 XH 高速輸入外接電源要用 24VDC ± 15%。") == 3
+    assert best_page("ev-ss-en", [2, 3], xh, "EVDR-K045CQ 外接電源要用 24VDC ± 15%。") == 2  # a tie keeps the first page
+    two_m = mvp_index.ws("為抑制雜訊影響，儘量以最短距離(2m 以內)配線。")  # p8 under RS-232 / RS-485 (CN4), p9 under CN5 I/O
+    assert best_page("ev-um", [8, 9], two_m, "為抑制雜訊影響，RS-232 與 RS-485 通訊信號建議以最短距離 2m 以內配線。") == 8
     q = {"question": "EVDR 外接 DC 電壓要接哪兩點？"}
     a = answer(q, {"text": json.dumps({"status": "answer", "claims": [{"text": "接 A1 與 GND。", "passage": 1, "quote": "外部直流電壓連接至 A1、GND。"}]})}, ch)
     assert a["status"] == "answer" and "第 19 頁" in a["reply"], a

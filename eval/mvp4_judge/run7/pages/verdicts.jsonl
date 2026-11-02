@@ -1,0 +1,23 @@
+{"item": "r7-000", "old": "wrong_page", "new": "supports", "why": "Page 2 places the voltage under general digital inputs X1–X4, while page 3 identifies it under X5(XH) high speed digital inputs."}
+{"item": "r7-001", "old": "supports", "new": "supports", "why": "Both pages identify 600h + Node-ID as the master SDO request ID, including the upload initiate on page 12."}
+{"item": "r7-002", "old": "wrong_page", "new": "supports", "why": "Page 80 gives this EventTime for RPDOs and says it has no RPDO function; page 42 gives it in the TPDO parameter table."}
+{"item": "r7-003", "old": "supports", "new": "supports", "why": "Both pages place the FEh–FFh range in the RPDO transmission type context."}
+{"item": "r7-004", "old": "wrong_page", "new": "supports", "why": "Page 2 places the voltage under general digital inputs X1–X4, while page 3 identifies it under X5(XH) high speed digital inputs."}
+{"item": "r7-005", "old": "wrong_page", "new": "supports", "why": "Page 80 gives this EventTime for RPDOs and says it has no RPDO function; page 42 gives it in the TPDO parameter table."}
+{"item": "r7-006", "old": "supports", "new": "supports", "why": "Both pages place the FEh–FFh range in the RPDO transmission type context."}
+{"item": "r7-007", "old": "supports", "new": "supports", "why": "Both pages place the FEh–FFh range in the RPDO transmission type context."}
+{"item": "r7-008", "old": "supports", "new": "supports", "why": "Both pages associate throttle type value 2 with Wig-wag."}
+{"item": "r7-009", "old": "wrong_page", "new": "supports", "why": "Page 2 places the voltage under general digital inputs X1–X4, while page 3 identifies it under X5(XH) high speed digital inputs."}
+{"item": "r7-010", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-011", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-012", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-013", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-014", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-015", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-016", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-017", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-018", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-019", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-020", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-021", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}
+{"item": "r7-022", "old": "supports", "new": "supports", "why": "The quote appears in the page context for the claim."}

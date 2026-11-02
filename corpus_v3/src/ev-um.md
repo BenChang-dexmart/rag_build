@@ -102,16 +102,16 @@ EVDR - K 045 C Q E
 產品型號 EVDR-K045CQE
 變更代碼 I J K L M
 或
-產品型號 EVD R-K045C QE Rev:C
-S/N:1643E02C1000 Ve r:0 2
+產品型號 EVDR-K045CQE Rev:C
+S/N:1643E02C1000 Ver:02
 變更代碼 I J K L M
 或
-BRUS HLES S DC MOTOR D RIVE
-產品型號 MODE L:EVDR-K04 5 CQE
-V er: D.00
-S/N :181 2E02 D17 21
-變更代碼 2018/ 03 L M N O P
-M ADE IN TAIWAN
+BRUSHLESS DC MOTOR DRIVE
+產品型號 MODEL:EVDR-K045CQE
+Ver: D.00
+S/N:1812E02D1721
+變更代碼 2018/03 L M N O P
+MADE IN TAIWAN
 <!-- /fig -->
 
 標籤 說明
@@ -169,10 +169,10 @@ NOTE 較新版本皆包含之前版本功能。
 
 <!-- fig doc_id=ev-um page=5 id=p5-f1 kind=other -->
 [圖] 2.5. 驅動器各部名稱與說明
-接地螺絲 內部設定器 SW2[IO 與通 訊設定 ] CN5 [ IO 連接 器]
-LED CN6[馬達回授訊號] SW1[通 訊站號設定]
+接地螺絲 內部設定器 SW2[IO與通訊設定] CN5 [IO連接器]
+LED CN6[馬達回授訊號] SW1[通訊站號設定]
 CN1[馬達連接器] CN3[電源連接器]
-CN2[電磁剎車連 接器] CN4[通訊連接器]
+CN2[電磁剎車連接器] CN4[通訊連接器]
 <!-- /fig -->
 
 E.00 的介面請參閱 [手冊疑似錯誤：「請參閱」後 PDF 未印出參照目標（頁面空白，非遮擋）]
@@ -293,11 +293,11 @@ E.00 的安裝尺寸請參閱 [手冊疑似錯誤：「請參閱」後 PDF 未�
 | Connection / label | Parts / values |
 |---|---|
 | *有雜訊問題時，建議使用 | |
-| 雙絞線+隔 離遮蔽的電纜 | |
+| 雙絞線+隔離遮蔽的電纜 | |
 | IO 信號 通訊( R S 4 8 5 / R S 2 3 2 ) | |
 | 連接至C N 5 連接至C N 4 | |
 | *有雜訊問題時，建議使用 | |
-| 雙絞線+隔 離遮蔽的電纜 | |
+| 雙絞線+隔離遮蔽的電纜 | |
 | 主電源/控制電源 | |
 | 連接至C N3 | |
 | 電磁剎車連接器 | |
@@ -325,8 +325,8 @@ E.00 的連接說明請參閱 [手冊疑似錯誤：「請參閱」後 PDF 未�
 | Connection / label | Parts / values |
 |---|---|
 | 1 控制電源+ | |
-| 2 主 電源+ | |
-| 3 主 電源 -, 控制 電源 - | |
+| 2 主電源+ | |
+| 3 主電源-, 控制電源 - | |
 <!-- /fig -->
 
 
@@ -442,10 +442,10 @@ CN6
 | Connection / label | Parts / values |
 |---|---|
 | MB - / OU T1 - 1 | |
-| M B + / OU T1 + 3 | |
-| OUT 2 + 4 電磁 剎車 連接器 | |
-| OU T2 - 2 | |
-| 連接 至CN2 | |
+| MB+/OUT1+ 3 | |
+| OUT2+ 4 電磁剎車連接器 | |
+| OUT2- 2 | |
+| 連接至CN2 | |
 <!-- /fig -->
 
 - 通訊信號連接 CN4
@@ -544,9 +544,9 @@ NOTE 有雜訊問題時，建議使用雙絞線+隔離遮蔽的電纜。
 1
 W2
 S ON
-S W2-8
-O N: 使用內部電源
-8 O FF: 使用外部電源
+SW2-8
+ON: 使用內部電源
+8 OFF: 使用外部電源
 <!-- /fig -->
 
 CN5 Pin No. 名稱 使用外部電源時
@@ -577,10 +577,10 @@ NOTE SOURCE 邏輯無法使用內部電源。請將開關設為 OFF 使用外部
 [圖] 3.3.1. 數位輸入信號回路
 | Connection / label | Parts / values |
 |---|---|
-| 上控 驅 動器 | |
+| 上控 驅動器 | |
 | CN5 | |
-| Pin N o. | |
-| 20 ~ 2 7 VDC | |
+| Pin No. | |
+| 20 ~ 27 VDC | |
 | 6.2kΩ | |
 | 6 | |
 | 1 to 4 | |
@@ -593,9 +593,9 @@ NOTE SOURCE 邏輯無法使用內部電源。請將開關設為 OFF 使用外部
 [圖] 3.3.1. 數位輸入信號回路
 | Connection / label | Parts / values |
 |---|---|
-| 上控 驅動 器 | |
+| 上控 驅動器 | |
 | CN5 | |
-| 20 ~ 2 7 VD C | |
+| 20 ~ 27 VDC | |
 | Pin No. | |
 | 6.2kΩ | |
 | 6 | |
@@ -617,10 +617,10 @@ NOTE SOURCE 邏輯無法使用內部電源。請將開關設為 OFF 使用外部
 [圖] 3.3.1. 數位輸入信號回路
 | Connection / label | Parts / values |
 |---|---|
-| 驅動 器 | |
+| 驅動器 | |
 | SW2 - 8 | |
-| CN 5 | |
-| Pi n No. | |
+| CN5 | |
+| Pin No. | |
 | 6.2k Ω | |
 | 6 | |
 | 1 to 4 | |
@@ -636,10 +636,10 @@ NOTE SOURCE 邏輯無法使用內部電源。請將開關設為 OFF 使用外部
 [圖] 3.3.1. 數位輸入信號回路
 | Connection / label | Parts / values |
 |---|---|
-| 驅 動器 | |
+| 驅動器 | |
 | SW2 - 8 | |
 | CN5 | |
-| Pin N o. | |
+| Pin No. | |
 | 6.2kΩ | |
 | 6 | |
 | 1 to 4 | |
@@ -666,15 +666,15 @@ NOTE 高速數位輸出 YH 僅能使用 SINK 連接。
 [圖] 3.3.2. 數位輸出信號回路
 | Connection / label | Parts / values |
 |---|---|
-| 上控 驅 動器 | |
+| 上控 驅動器 | |
 | SINK 連接 | |
-| 5 ~ 6 0 V DC | |
+| 5 ~ 60 VDC | |
 | CN5 | |
-| 8 0 mA max . Pin N o. | |
-| 9 , 14 | |
+| 80 mA max. Pin No. | |
+| 9, 14 | |
 | R1 | |
-| 1 0 , 1 5 | |
-| 8 0 mA max . | |
+| 10 , 15 | |
+| 80 mA max. | |
 | 8 | |
 | R1 | |
 | 7 | |
@@ -709,11 +709,11 @@ NOTE 高速數位輸出 YH 僅能使用 SINK 連接。
 [圖] 3.3.2. 數位輸出信號回路
 | Connection / label | Parts / values |
 |---|---|
-| 上控 驅 動器 | |
-| 5 ~ 60 V DC CN5 | |
-| 80 mA ma x . Pin N o. | |
+| 上控 驅動器 | |
+| 5 ~ 60 VDC CN5 | |
+| 80 mA max. Pin No. | |
 | 9 , 14 | |
-| 1 0 , 1 5 | |
+| 10 , 15 | |
 | R1 | |
 | 0V | |
 <!-- /fig -->
@@ -725,13 +725,13 @@ NOTE 高速數位輸出 YH 僅能使用 SINK 連接。
 | Connection / label | Parts / values |
 |---|---|
 | 驅動器 | |
-| C N5 | |
-| Pi n No . | |
-| VH (+ 5 V Ou t ) | |
+| CN5 | |
+| Pin No. | |
+| VH (+5V Out) | |
 | 11 | |
-| 1 2 , 13 類比 輸 入 A1 , A2 | |
-| 0 ~ + 1 0VD C | |
-| 7 GN D | |
+| 12 , 13 類比輸入 A1, A2 | |
+| 0 ~ +10VDC | |
+| 7 GND | |
 | 0V | |
 <!-- /fig -->
 
@@ -742,13 +742,13 @@ NOTE 高速數位輸出 YH 僅能使用 SINK 連接。
 |---|---|
 | 驅動器 | |
 | CN 5 | |
-| Pin N o . | |
-| VH (+ 5V Ou t ) | |
+| Pin No. | |
+| VH (+5V Out) | |
 | 11 | |
-| 12 , 1 3 類 比 輸入 A1 , A2 | |
-| 外 部 電位 器 ( VR ) | |
+| 12 , 13 類比輸入 A1, A2 | |
+| 外部電位器 (VR) | |
 | 20k, B Type | |
-| 7 G ND | |
+| 7 GND | |
 | 0V | |
 <!-- /fig -->
 
@@ -764,20 +764,20 @@ SOURCE 連接
 
 <!-- fig doc_id=ev-um page=11 id=p11-f1 kind=wiring -->
 [圖] SINK 連接 (低電平作動)
-| Connection / label | Parts / values |
+| Connection/ label | Parts/ values |
 |---|---|
 | 8 ON 1 | |
-| 主迴 路 CN2 | |
-| CN3 O UT - [MBR AKE] | |
-| DC + 1 | |
+| 主迴路 CN2 | |
+| CN3 OUT- [MBRAKE] | |
+| DC+ 1 | |
 | 1 | |
 | SW2 - 8 : ON 2 | |
 | B+ | |
-| 2 + [ M BRAKE ] | |
-| Pow er Fuse OUT | |
+| 2 + [ MBRAKE ] | |
+| Power Fuse OUT | |
 | B- 3 | |
-| DC Current R ati ng: 3 0A 3 | |
-| 電 源輸入 4 | |
+| DC Current Rating: 30A 3 | |
+| 電源輸入 4 | |
 | CN1 | |
 | U ( 紅 ) | |
 | 1 | |
@@ -785,57 +785,57 @@ SOURCE 連接
 | 2 | |
 | W ( 黑 ) | |
 | 3 | |
-| +5V DC 連接器 | |
-| ＊使 用內部電源 時 Fee dba ck | |
-| I N-COM接點不使 用 | |
+| +5VDC 連接器 | |
+| ＊使用內部電源時 Feedback | |
+| IN-COM接點不使用 | |
 | CN6 | |
-| C N5 | |
-| X1 [START/STOP] C OMM 連 接器 | |
+| CN5 | |
+| X1 [START/STOP] COMM 連接器 | |
 | 1 | |
-| X2 [C CW/CW] RS485 _TR+ | |
-| 2 CN 4 6 | |
+| X2 [CCW/CW] RS485_TR+ | |
+| 2 CN4 6 | |
 | RS485 _TR- 外部通訊裝置 | |
 | X3 [FREE] | |
 | 3 8 | |
 | RS - 4 85 | |
-| X4 [AL M-RST] GN D | |
+| X4 [ALM-RST] GND | |
 | 4 5 | |
 | X5 / XH [M0] | |
 | 5 | |
-| IN - COM | |
-| 6 RS232 _TXD | |
+| IN-COM | |
+| 6 RS232_TXD | |
 | 2 TXD 外部通訊 | |
 | GND | |
-| 7 R S2 32_ RXD 裝置 | |
+| 7 RS232_RXD 裝置 | |
 | 3 RXD | |
-| 0V GN D - | |
-| 5 GN D R S 23 2 | |
-| +5V DC | |
+| 0V GND - | |
+| 5 GND RS232 | |
+| +5VDC | |
 | CN5 CN5 | |
 | VH | |
 | 11 11 CN5 * 1 | |
-| Y1 + [BUSY-O UT ] R 1 | |
+| Y1+ [BUSY-OUT ] R1 | |
 | A1 A1 | |
 | 12 12 9 | |
 | Y1 - | |
-| GND GN D 10 5 - 60 VDC | |
-| [ALM -O UT] * 1 | |
+| GND GND 10 5 - 60 VDC | |
+| [ALM-OUT] * 1 | |
 | 7 7 Y2+ R1 | |
-| 外部 20 .0kΩ 14 8 0 mA max | |
+| 外部 20.0kΩ 14 80 mA max | |
 | 0 - 10 VDC 0V Y2- | |
-| B Typ e ¼W 15 | |
-| +5V DC | |
-| CN5 CN 5 | |
-| VH C N5 * 1 | |
+| B Type ¼W 15 | |
+| +5VDC | |
+| CN5 CN5 | |
+| VH CN5 * 1 | |
 | 11 11 GND R2 | |
 | A2 A2 7 5 - 60 VDC | |
-| 13 13 YH [SPD-OUT / E NC-A] | |
-| 8 8 0 mA max | |
-| GND GN D | |
+| 13 13 YH [SPD-OUT/ENC-A] | |
+| 8 80 mA max | |
+| GND GND | |
 | 7 7 | |
-| 外部 2 0.0kΩ | |
+| 外部 20.0kΩ | |
 | 0V 0V | |
-| 0 - 1 0 VDC B Type ¼W | |
+| 0 - 10 VDC B Type ¼W | |
 <!-- /fig -->
 
 NOTE XH、YH 僅能使用 SINK 連接。
@@ -848,20 +848,20 @@ SW2 設定
 
 <!-- fig doc_id=ev-um page=11 id=p11-f2 kind=wiring -->
 [圖] SOURCE 連接 (高電平作動)
-| Connection / label | Parts / values |
+| Connection/label | Parts/values |
 |---|---|
 | 8 ON 1 | |
 | 主迴路 CN 2 | |
-| CN3 OUT - [M BRAKE] | |
+| CN3 OUT- [MBRAKE] | |
 | SW2 - 8 : OFF DC + 1 | |
 | 1 | |
 | B+ 2 | |
-| 2 OUT + [ MBRAKE ] | |
-| Pow er Fuse B- 3 | |
-| DC Current R ating: 3 0A 3 | |
+| 2 OUT+ [ MBRAKE ] | |
+| Power Fuse B- 3 | |
+| DC Current Rating: 30A 3 | |
 | 4 | |
 | 電源輸入 | |
-| CN 1 | |
+| CN1 | |
 | U ( 紅 ) | |
 | 1 | |
 | V ( 白 ) | |
@@ -876,49 +876,49 @@ SW2 設定
 | X1 [START/STOP] 6.2kΩ COMM 連接器 | |
 | 1 | |
 | X2 [CCW/C W] RS48 5_TR + | |
-| 2 C N4 6 | |
+| 2 CN4 6 | |
 | 24VDC： 外部通訊裝置 | |
 | X3 [FREE] RS48 5_TR - | |
-| 20 - 27 VD C 8 | |
+| 20 - 27 VDC 8 | |
 | 3 - | |
 | GND RS 485 | |
 | X4 [ALM-RST] 5 | |
-| 48 VD C： 4 | |
+| 48 VDC： 4 | |
 | 30 - 53 VDC X5 / XH [M0] | |
 | 5 | |
-| IN - COM | |
-| 6 RS23 2_TXD | |
+| IN-COM | |
+| 6 RS232_TXD | |
 | 2 TXD 外部通訊 | |
-| GN D RS232 _RXD | |
+| GND RS232_RXD | |
 | 7 RXD 裝置 | |
 | 3 | |
 | 0V GND R S - 23 2 | |
-| 5 GN D | |
-| +5 VDC | |
+| 5 GND | |
+| +5VDC | |
 | CN5 CN5 | |
 | VH CN5 | |
-| 11 11 [BUSY-OUT ] | |
+| 11 11 [BUSY-OUT] | |
 | Y1+ | |
 | A1 A1 9 | |
 | 12 12 * 1 | |
 | Y1- R1 | |
 | 10 5 - 60 VDC | |
-| GND GN D Y2 + [ALM -O UT ] | |
-| 7 7 8 0 mA max | |
+| GND GND Y2+ [ALM-OUT ] | |
+| 7 7 80 mA max | |
 | 14 | |
-| 外部 2 0.0kΩ - * 1 | |
+| 外部 20.0kΩ - * 1 | |
 | 0V Y2 R1 | |
-| 0 - 10 VD C B Type ¼W 15 | |
-| +5 VDC | |
-| CN 5 C N5 | |
+| 0 - 10 VDC B Type ¼W 15 | |
+| +5VDC | |
+| CN5 CN5 | |
 | VH CN5 * 1 | |
 | 11 11 GND R2 | |
 | A2 A2 7 5 - 60 VDC | |
-| 13 13 YH [SPD-OUT / E NC-A] | |
-| 8 8 0 mA max | |
-| GND GN D | |
+| 13 13 YH [SPD-OUT/ENC-A] | |
+| 8 80 mA max | |
+| GND GND | |
 | 7 7 | |
-| 外部 20.0 kΩ | |
+| 外部 20.0kΩ | |
 | 0V | |
 | 0 - 10 VDC B Type ¼W 0V | |
 <!-- /fig -->
@@ -1159,29 +1159,29 @@ NOTE 請使用電池電源，
 
 <!-- fig doc_id=ev-um page=15 id=p15-f1 kind=waveform -->
 [圖] 3.9. 試運轉
-加速運 轉/減速停 止
-運 轉中切 換轉 速 瞬間 停止 運轉方 向切 換 減速 中瞬 間停止
+加速運轉/減速停止
+運轉中切換轉速 瞬間停止 運轉方向切換 減速中瞬間停止
 轉 速由 /
 3000 r min
-A1電壓 設定
-1000 r / min
+A1電壓設定
+1000 r/min
 CW
-馬 達 運 轉
+馬達運轉
 CCW
 保持
-電 磁 剎車 輸 出*
+電磁剎車輸出*
 解除
 ON
-START / STOP 輸入
+START/STOP 輸入
 OFF
 ON
-CCW / CW 輸入
+CCW/CW 輸入
 OFF
 ON
 STOP - MODE 輸入
 OFF
 ON
-EBRAKE / RUN 輸入
+EBRAKE/RUN 輸入
 OFF
 ON
 STOP 輸入
@@ -1369,7 +1369,7 @@ VR = 內部設定器 VR A1/A2 = 外部類比(電壓) D = 數位設定(參數/通
 | Connection / label | Parts / values |
 |---|---|
 | 內部設定器 | |
-| ( VR ) | |
+| (VR) | |
 | 外部電位器(VR) | |
 | 高速 | |
 | 驅動器 | |
@@ -1387,7 +1387,7 @@ VR = 內部設定器 VR A1/A2 = 外部類比(電壓) D = 數位設定(參數/通
 | 驅動器 | |
 | 或 | |
 | 0 ~ 10 VDC CN5 | |
-| 1 mA min . | |
+| 1 mA min. | |
 | + | |
 | A1 12 | |
 | GND | |
@@ -1426,10 +1426,10 @@ VR = 內部設定器 VR A1/A2 = 外部類比(電壓) D = 數位設定(參數/通
 
 <!-- fig doc_id=ev-um page=19 id=p19-f2 kind=waveform -->
 [圖] 5.4.2. 外部類比(模擬量)A1 調速
-調 速 上限
+調速上限
 ( I D : 03 - 0 1 )
 馬達轉速
-調 速 下限 OF FSET對 應 轉 速
+調速下限 OFFSET對應轉速
 ( I D : 03 - 0 2 ) ( ID : 02 - 07 )
 0 設定電壓 10
 <!-- /fig -->
@@ -1437,7 +1437,7 @@ VR = 內部設定器 VR A1/A2 = 外部類比(電壓) D = 數位設定(參數/通
 
 <!-- fig doc_id=ev-um page=19 id=p19-f3 kind=other -->
 [圖] 5.4.2. 外部類比(模擬量)A1 調速
-外 部 調 速信 號 OFFSET 電壓
+外部調速信號 OFFSET 電壓
 ( ID : 02 - 06 )
 <!-- /fig -->
 
@@ -1507,7 +1507,7 @@ NOTE 若目標轉速超過上限/下限設定，目標轉速會被強制設為�
 [圖] 5.4.4. 脈波頻率 PFM 調速
 | Connection / label | Parts / values |
 |---|---|
-| 驅動 器 | |
+| 驅動器 | |
 | CN5 | |
 | 開集極 XH | |
 | 5 | |
@@ -1519,16 +1519,16 @@ NOTE 若目標轉速超過上限/下限設定，目標轉速會被強制設為�
 
 <!-- fig doc_id=ev-um page=20 id=p20-f2 kind=waveform -->
 [圖] 5.4.4. 脈波頻率 PFM 調速
-調 速 上限
+調速上限
 ( ID : 03-01 )
 轉速
 馬達
 OFFSET 轉速
-調 速 下 限
+調速下限
 ( ID : 0 2 - 07 )
 ( ID : 03-02 )
 0 設定頻率 2000
-OFFSET 頻 率
+OFFSET 頻率
 ( ID : 0 2 - 0 6 )
 <!-- /fig -->
 
@@ -1561,7 +1561,7 @@ NOTE 與類比或數位調速、PWM 輸入調速共用參數，
 
 <!-- fig doc_id=ev-um page=20 id=p20-f3 kind=waveform -->
 [圖] 5.4.5. 脈波 PWM 調速
-驅動 器
+驅動器
 CN5
 開集極 XH
 5
@@ -1569,22 +1569,22 @@ GND
 7
 0 V
 O FF ( 不 導通)
-高 電平
+高電平
 ON(導通)
 TL
-低 電平
+低電平
 T
 <!-- /fig -->
 
 
 <!-- fig doc_id=ev-um page=20 id=p20-f4 kind=waveform -->
 [圖] 5.4.5. 脈波 PWM 調速
-調 速 上限
+調速上限
 ( ID : 03-01 )
 轉速
 馬達
 OFFSET 轉速
-調 速 下 限
+調速下限
 ( ID : 0 2 - 07 )
 ( ID : 03-02 )
 0 設定PWM 2000
@@ -1642,8 +1642,8 @@ Duty = 低電平脈寬(TL) / 脈波周期(T)。
 <!-- fig doc_id=ev-um page=21 id=p21-f1 kind=waveform -->
 [圖] 5.5. 加/減速時間設定
 3000
-r / min
-加速時 間 減速 時間
+r/min
+加速時間 減速時間
 <!-- /fig -->
 
 加速時間是指馬達自停止狀態到達 3000 r/min 為止的時間。
@@ -1665,7 +1665,7 @@ r / min
 <!-- fig doc_id=ev-um page=21 id=p21-f2 kind=other -->
 [圖] 5.5.1. 加/減速時間 內部設定器 VR 設定
 內部設定器
-( VR )
+(VR)
 <!-- /fig -->
 
 參數設置
@@ -1687,8 +1687,8 @@ VR 調整加減速。
 | 外部電位器(VR) | |
 | 時間長 | |
 | 驅動器 | |
-| CN 5 | |
-| 1 3 | |
+| CN5 | |
+| 13 | |
 | 20kΩ | |
 | VH | |
 | B Type ¼W 11 | |
@@ -1701,7 +1701,7 @@ VR 調整加減速。
 | 驅動器 | |
 | 或 | |
 | 0 ~ 10 VDC CN5 | |
-| 1 mA min . | |
+| 1 mA min. | |
 | + | |
 | A2 13 | |
 | GND | |
@@ -1712,12 +1712,12 @@ VR 調整加減速。
 <!-- fig doc_id=ev-um page=21 id=p21-f4 kind=waveform -->
 [圖] 5.5.2. 外部類比(模擬量)A2 調整加/減速時間
 類比加減速
-設 定上限
+設定上限
 ( ID : 03 - 03 )
 ID : 02 - 09 = 0
 加/減速時間 ID : 02 - 09 = 1
 類比加減速
-設定 下限
+設定下限
 ( ID : 03 - 04 )
 0 設定電壓 10
 類 輸 比 輸入 入信號OFFSET OFFSET 電壓
@@ -1791,7 +1791,7 @@ PFM/PWM 調速時請參閱「5.3.2 PFM/PWM 調速時 運轉資料設定方法」
 <!-- fig doc_id=ev-um page=22 id=p22-f1 kind=other -->
 [圖] 5.6.1. 轉矩限制 內部設定器 VR 設定
 內部設定器
-( VR )
+(VR)
 外部電位器(VR)
 <!-- /fig -->
 
@@ -1810,7 +1810,7 @@ VR 調整轉矩限制。
 <!-- fig doc_id=ev-um page=22 id=p22-f2 kind=waveform -->
 [圖] 5.6.2. 轉矩限制 外部類比(模擬量)設定
 轉矩
-限制 值
+限制值
 上升 驅動器
 1 CN 5
 3
@@ -1826,7 +1826,7 @@ GND
 驅動器
 或
 0 ~ 10 VDC CN5
-1 mA min .
+1 mA min.
 +
 A2 13
 GND
@@ -1888,23 +1888,23 @@ PFM/PWM 調速時請參閱「5.3.2 PFM/PWM 調速時 運轉資料設定方法」
 
 <!-- fig doc_id=ev-um page=23 id=p23-f1 kind=waveform -->
 [圖] 5.7.1. 運轉與停止
-減速停止 立即停止 減 速停止 立即 停止 立 即停止
-馬 達的 動作
+減速停止 立即停止 減速停止 立即停止 立即停止
+馬達的動作
 保持
-電 磁 剎車 輸出*
+電磁剎車輸出*
 解除
 ON
-START / STOP
-輸入 OF F
+START/STOP
+輸入 OFF
 ON
 STOP
-輸入 OF F
+輸入 OFF
 ON
 STOP-MODE
-輸入 OF F
+輸入 OFF
 ON
 EBRAKE
-輸入 OF F
+輸入 OFF
 <!-- /fig -->
 
 相關參數
@@ -1931,10 +1931,10 @@ EBRAKE 設為 ON，馬達無法運轉。
 
 <!-- fig doc_id=ev-um page=23 id=p23-f2 kind=waveform -->
 [圖] 5.7.1. 運轉與停止
-減速 停止 立即停止 減速 停止 立即停止 立即停止
-馬達 的動作
+減速停止 立即停止 減速停止 立即停止 立即停止
+馬達的動作
 保持
-電磁剎 車輸出*
+電磁剎車輸出*
 解除
 ON
 FWD
@@ -1992,15 +1992,15 @@ NOTE 馬達搭配減速機後，減速機出力軸方向定義會因不同減速
 
 <!-- fig doc_id=ev-um page=24 id=p24-f1 kind=waveform -->
 [圖] 5.7.4. 多段運轉資料切換 (數位設定)
-No . 7
-No . 6
-No . 5
-No . 4
-No . 3
-No . 2
-No . 1
-No . 0
-馬 達 的動 作
+No. 7
+No. 6
+No. 5
+No. 4
+No. 3
+No. 2
+No. 1
+No. 0
+馬達的動作
 FWD ON
 輸入
 OFF
@@ -2031,34 +2031,34 @@ OFF
 
 <!-- fig doc_id=ev-um page=24 id=p24-f2 kind=waveform -->
 [圖] 5.7.5. 運轉模式範例
-運 轉中 加速 運 轉/減 速停 止
-切 換轉 速 瞬間 停 止 運 轉 方向 切 換 減 速 中瞬 間 停 止
-3000 r / min
+運轉中 加速運轉/減速停止
+切換轉速 瞬間停止 運轉方向切換 減速中瞬間停止
+3000 r/min
 1000
-r / min
+r/min
 CW
-馬 達 運 轉
+馬達運轉
 CCW
 保持
-電 磁剎 車 輸 出*
+電磁剎車輸出*
 解除
 ON
-START / STOP 輸 入
+START/STOP 輸入
 OFF
 ON
-CCW / CW 輸 入
+CCW/CW 輸入
 OFF
 ON
 STOP - MODE 輸 入
 OFF
 ON
-M0 輸 入
+M0 輸入
 OFF
 ON
-EBRAKE 輸 入
+EBRAKE 輸入
 OFF
 ON
-STOP 輸 入
+STOP 輸入
 OFF
 <!-- /fig -->
 
@@ -2115,7 +2115,7 @@ NOTE 若 Duty 設定過小，馬達可能無法轉動。
 <!-- fig doc_id=ev-um page=26 id=p26-f1 kind=other -->
 [圖] 6.3.1. 內部設定器 VR 調 Duty
 內部設定器
-( VR )
+(VR)
 <!-- /fig -->
 
 參數設置
@@ -2140,7 +2140,7 @@ NOTE 若 Duty 設定過小，馬達可能無法轉動。
 | 外部電位器(VR) | |
 | 高速 | |
 | 驅動器 | |
-| CN 5 | |
+| CN5 | |
 | 1 3 | |
 | 20kΩ | |
 | VH | |
@@ -2154,7 +2154,7 @@ NOTE 若 Duty 設定過小，馬達可能無法轉動。
 | 驅動器 | |
 | 或 | |
 | 0 ~ 10 VDC CN5 | |
-| 1 mA min . | |
+| 1 mA min. | |
 | + | |
 | A1 12 | |
 | GND | |
@@ -2165,14 +2165,14 @@ NOTE 若 Duty 設定過小，馬達可能無法轉動。
 
 <!-- fig doc_id=ev-um page=26 id=p26-f3 kind=waveform -->
 [圖] 6.3.2. 外部類比(模擬量)調 Duty
-類比 Duty 上 限 (依 照 02 - 04 設定)
+類比 Duty 上限 (依照 02-04設定)
 ( ID : 03 - 07 )
 Duty [%]
 類比 Duty 下限
 ( ID : 03-08 )
-0 設 定電壓 10
+0 設定電壓 10
 輸入信號OFFSET
-類 比輸 入 OFFSET 電 壓
+類比輸入 OFFSET 電壓
 ( ID ( : : 02 - 06 ) )
 ID 02 - 06
 <!-- /fig -->
@@ -2229,7 +2229,7 @@ ID 02 - 06
 [圖] 6.3.3. 脈波頻率 PFM 調 Duty
 | Connection / label | Parts / values |
 |---|---|
-| 驅動 器 | |
+| 驅動器 | |
 | CN5 | |
 | 開集極 XH | |
 | 5 | |
@@ -2248,14 +2248,14 @@ Duty上限
 Duty
 Duty下限
 ( ID : 03-08 )
-0 外部輸入調 整信號
-( A1 /PFM / PWM)
+0 外部輸入調整信號
+(A1/PFM/PWM)
 <!-- /fig -->
 
 
 <!-- fig doc_id=ev-um page=27 id=p27-f3 kind=waveform -->
 [圖] 6.3.3. 脈波頻率 PFM 調 Duty
-驅動 器
+驅動器
 CN5
 開集極 XH
 5
@@ -2264,10 +2264,10 @@ GND
 7
 0V
 O FF ( 不 導通)
-高 電平
+高電平
 ON(導通)
 TL
-低 電平
+低電平
 T
 <!-- /fig -->
 
@@ -2316,8 +2316,8 @@ Duty上限
 Duty
 Duty下限
 ( ID : 03-08 )
-0 外部輸入調 整信號
-( A1 /PFM / PWM)
+0 外部輸入調整信號
+(A1/PFM/PWM)
 <!-- /fig -->
 
 
@@ -2409,11 +2409,11 @@ NOTE 運轉資料 No.可用 M0、M1、M2 切換，一般不需要切換，默認
 <!-- fig doc_id=ev-um page=29 id=p29-f1 kind=waveform -->
 [圖] 7.3. Multi-drive 通訊方式
 主站 詢問
-從站 從站 1 應答 從 站 2 應答 從 站 3 應答 從 站 4 應 答
+從站 從站1應答 從站2應答 從站3應答 從站4應答
 主站 詢問
-從站 從站 2 應答 從 站 4 應答
+從站 從站2應答 從站4應答
 主站 詢問
-從站 無 應答
+從站 無應答
 <!-- /fig -->
 
 採用 Modbus 協定為基礎。主站以廣播配合特殊功能碼對多個從站發送詢問信息(最多 4 個從站)。
@@ -2671,13 +2671,13 @@ DATA 定義。
 <!-- fig doc_id=ev-um page=33 id=p33-f1 kind=waveform -->
 [圖] 7.11.2. 連續運轉範例
 JGS運轉中切換轉速
-JG=0 與 STOP 輸入 瞬間停止
+JG=0與STOP輸入 瞬間停止
 IMR停止
-3000 r / min
+3000 r/min
 IMR停止距離
 Index 100
 Step 500
-1000 r / min
+1000 r/min
 馬達運轉
 CW
 CCW
@@ -2685,7 +2685,7 @@ ON
 STOP 輸入
 OFF
 ON
-STOP - MODE 輸入
+STOP-MODE 輸入
 OFF
 Multi-Drive 通訊指令
 JG
@@ -2826,17 +2826,17 @@ CCW 3000
 主站
 詢問
 從站
-從站 1 應答
-從站 2 應答
-從站 3 應答
-從站 4 應答
+從站1應答
+從站2應答
+從站3應答
+從站4應答
 範例 2
 4 台從站，僅 2、4 有應答
 主站
 詢問
 從站
-從站 2 應答
-從站 4 應答
+從站2應答
+從站4應答
 範例 3
 4 台從站，皆無應答
 主站
@@ -3061,10 +3061,10 @@ Multi-drive Lite 運轉方式與使用 IO 控制時相同。唯指令改由通�
 [圖] 8.7. Multi-drive Lite 運轉說明
 Multi-drive Lite 運轉方式與使用 IO 控制時相同。唯指令改由通訊下達。
 運轉中切換轉速
-BRAKE 與 ISTOP 瞬間停止
+BRAKE與ISTOP 瞬間停止
 滑行停止
-3000 r / min
-1000 r / min
+3000 r/min
+1000 r/min
 馬達運轉
 CW
 CCW
