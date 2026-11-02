@@ -4,6 +4,7 @@
 Laptop:  DEXRAG_MVP=3 python3 mvp3_gpu.py pack       index_mvp3/ chunks (built locally) + dev questions -> gpu_job/mvp3_job.tgz
 Host:    bash gpu_mvp3.sh <deadline>                  (runs embed.py, then `mvp3_gpu.py rerank`, then llm1_host.py requests)
 Laptop:  DEXRAG_MVP=3 python3 mvp3_gpu.py merge       unpack gpu_job/mvp3_result.tgz into index_mvp3/ and gpu_job/mvp3_out/
+Laptop:  DEXRAG_MVP=3 python3 mvp3_gpu.py eval        T48 on the dev questions -> eval/results/MVP3_T48_dev.json
 
 Only eval/mvp3_dev.jsonl question texts travel; the sealed half lives outside the repository and is never packed.
 """
@@ -163,6 +164,56 @@ def rerank(deadline: float) -> dict:
     return out
 
 
+def evaluate() -> dict:
+    """Laptop, after merge: the T48 path on the dev PASS questions (gemma route -> bm25 + bge-m3 + m3-colbert RRF top 50
+    -> mxbai rr), against the same first stage without rerank and the rule route. Writes eval/results/MVP3_T48_dev.json."""
+    import gpu
+    import mvp_index
+    chunks = retrieve.load_chunks()
+    sw = retrieve.DEFAULT
+    inner = [retrieve.BM25(chunks, analyzer=retrieve.Analyzer(sw)),
+             retrieve.Dense(chunks, retrieve.load_vectors("bge-m3"), prefix=True, switches=sw),
+             retrieve.Scored(chunks, retrieve.load_scores("m3-colbert", chunks), sw)]
+    forced: list = [None]
+    for lane in inner:
+        orig = lane.analyzer.route
+        lane.analyzer.route = lambda text, orig=orig: list(forced[0]) if forced[0] is not None else orig(text)
+    fused = retrieve.Fused(*inner)
+    store = gpu.load_gpu_scores(RR, chunks, d=gpu.gpu_dir(RR, root=GPU_STORE))
+    t48 = retrieve.Reranked(fused, retrieve.stored_scorer(store), "rr", N)
+    rule = retrieve.Analyzer(sw)
+    gem = gemma_routes()
+    rows, route_ok = [], {"gemma": 0, "rule": 0}
+    for q in dev():
+        want = [q["product"]] if q["product"] else []
+        g = gem.get(q["id"], rule.route(q["question"]))
+        route_ok["gemma"] += g == want
+        route_ok["rule"] += rule.route(q["question"]) == want
+        if q["expected_gate"] != "PASS":
+            continue
+        r = {"id": q["id"], "lang": q["lang"], "category": q["category"], "gemma_route_ok": g == want}
+        for name, lane, route in (("first_stage_rule", fused, None), ("first_stage_gemma", fused, g), ("t48", t48, g)):
+            forced[0] = route
+            found = [c for _, c in lane.search(q["question"], N)]
+            per = [mvp_index.first_rank(found, e) for e in q["evidence"]]
+            r[name] = min((x for x in per if x), default=None)
+        forced[0] = None
+        rows.append(r)
+    lanes = ("first_stage_rule", "first_stage_gemma", "t48")
+    at = lambda rs, lane, k: sum(1 for r in rs if r[lane] is not None and r[lane] <= k)
+    table = lambda rs: {lane: {f"@{k}": f"{at(rs, lane, k)}/{len(rs)}" for k in (1, 3, 6, 50)} for lane in lanes}
+    out = {"_comment": "decision 22.7 T48 on eval/mvp3_dev.jsonl PASS questions; hit = an evidence item in the top k "
+                       "(mvp_index.matches). Routing over all dev questions (CLARIFY wants no product).",
+           "chunks": len(chunks), "routing": {k: f"{v}/{len(dev())}" for k, v in route_ok.items()},
+           "overall": table(rows), "by_lang": {l: table([r for r in rows if r["lang"] == l]) for l in ("zh", "en")},
+           "by_category": {c: table([r for r in rows if r["category"] == c]) for c in ("value", "meaning", "setup")},
+           "t48_miss_at6": [r["id"] for r in rows if r["t48"] is None or r["t48"] > 6], "rows": rows}
+    path = ROOT / "eval" / "results" / "MVP3_T48_dev.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    print(json.dumps({k: out[k] for k in ("routing", "overall", "by_lang")}, ensure_ascii=False, indent=1))
+    return out
+
+
 def merge() -> None:
     """Laptop: the host's embeddings, rerank store and gemma outputs into index_mvp3/ and gpu_job/mvp3_out/."""
     with tarfile.open(RESULT) as t:
@@ -176,7 +227,7 @@ def merge() -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("pack", "rerank", "merge"))
+    ap.add_argument("cmd", choices=("pack", "rerank", "merge", "eval"))
     ap.add_argument("--deadline", help="rerank: stop time, e.g. 2026-11-02T21:30+08:00")
     a = ap.parse_args()
     if a.cmd == "pack":
@@ -185,6 +236,8 @@ def main() -> int:
         from datetime import datetime
         st = rerank(datetime.fromisoformat(a.deadline).timestamp() if a.deadline else float("inf"))
         return 0 if st["status"] == "run" else 1
+    elif a.cmd == "eval":
+        evaluate()
     else:
         merge()
     return 0
