@@ -209,14 +209,18 @@ def pack_sealed(out: Path = SEALED_DIR / "mvp4_sealed_job.tgz") -> None:
     print("sha256", hashlib.sha256(out.read_bytes()).hexdigest())
 
 
-def merge_sealed(tgz: Path = SEALED_DIR / "mvp4_sealed_result.tgz", dest: Path = SEALED_DIR / "run1") -> None:
+def merge_sealed(run: str, tgz: Path = SEALED_DIR / "mvp4_sealed_result.tgz") -> None:
+    """Unpack into /data/mvp3-sealed/<run>/; an existing run is never overwritten (decision 23.6 keeps run 1)."""
     import tarfile
+    dest = SEALED_DIR / run
+    if not re.fullmatch(r"run\d+", run) or dest.exists():
+        sys.exit(f"REFUSED: {dest} exists or is not run<N>; give a new --run")
     with tarfile.open(tgz) as t:
         names = t.getnames()
         ok = re.compile(r"(eval/results/MVP4_sealed_answers\.jsonl|gpu_job/(mvp3_out|out)(/.*)?)$")
         if bad := [n for n in names if not ok.match(n) or ".." in n]:
             sys.exit(f"REFUSED: unexpected paths in the result: {bad[:5]}")
-        dest.mkdir(mode=0o700, exist_ok=True)
+        dest.mkdir(mode=0o700)
         t.extractall(dest, filter="data")
     print("merged", len(names), "entries into", dest)
 
@@ -260,6 +264,7 @@ def main() -> int:
     ap.add_argument("--questions", type=Path, default=retrieve.MVP_DEV)
     ap.add_argument("--models", nargs="+", default=list(MODELS), choices=MODELS)
     ap.add_argument("--ks", nargs="+", type=int, default=list(KS))
+    ap.add_argument("--run", help="merge-sealed: new run directory under /data/mvp3-sealed/, e.g. run2")
     a = ap.parse_args()
     if a.cmd == "demo":
         demo()
@@ -268,7 +273,7 @@ def main() -> int:
     elif a.cmd == "pack-sealed":
         pack_sealed()
     elif a.cmd == "merge-sealed":
-        merge_sealed()
+        merge_sealed(a.run)
     elif a.cmd == "requests":
         requests(questions(a.questions), models=tuple(a.models), ks=tuple(a.ks))
     else:

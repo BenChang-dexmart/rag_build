@@ -424,11 +424,11 @@ claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPE
   看到 `== done` 後 Ctrl-C，貼回最後幾行（只有數量，沒有題目）。正常是 `== SEALED OK`。
 - 第 6 步取回（終端機 C）：
   ```
-  scp -P 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost:rag/gpu_job/mvp4_sealed_result.tgz /data/mvp3-sealed/ && chmod 600 /data/mvp3-sealed/mvp4_sealed_result.tgz && cd /data/Dexmart/rag && DEXRAG_MVP=3 python3 mvp4.py merge-sealed
+  scp -P 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost:rag/gpu_job/mvp4_sealed_result.tgz /data/mvp3-sealed/ && chmod 600 /data/mvp3-sealed/mvp4_sealed_result.tgz && cd /data/Dexmart/rag && DEXRAG_MVP=3 python3 mvp4.py merge-sealed --run run<N>   # 第一次是 run1；已存在的 run 不會被覆寫
   ```
 - 第 7 步刪除主機上的資料（終端機 A；`sealed/` 也在 `~/rag` 底下，一併刪除）：
   ```
   find /home/ubuntu/rag -mindepth 1 -maxdepth 1 ! -name .venv-gpu ! -name .venv-llm -exec rm -rf {} + ; rm -f /home/ubuntu/mvp4_sealed_job.tgz ; ls -a /home/ubuntu/rag
   ```
 - 第 8 步關機（claude_2 執行，確認 `stopped`）。
-- 判分（claude_2）：`python3 eval/mvp4_score.py items --set sealed`，`/data/mvp3-sealed/run1/judge/todo.jsonl` 交兩位沒看過檢索輸出的判分者（Codex 在 repo 外執行、Sonnet 子代理），各寫 verdicts；不一致的交第三位新的判分者（沒看過檢索輸出；claude_2 看過檢索輸出，依 MVP-3 第 5 項不能讀封存題，所以不自己裁決）寫入 `adjudicated.jsonl`，仍存疑的交操作員；`python3 eval/mvp4_score.py score --set sealed` 只印數量與 id。
+- 判分（claude_2）：`python3 eval/mvp4_score.py items --set sealed --run run<N>`，`/data/mvp3-sealed/run1/judge/todo.jsonl` 交兩位沒看過檢索輸出的判分者（Codex 在 repo 外執行、Sonnet 子代理），各寫 verdicts；不一致的交第三位新的判分者（沒看過檢索輸出；claude_2 看過檢索輸出，依 MVP-3 第 5 項不能讀封存題，所以不自己裁決）寫入 `adjudicated.jsonl`，仍存疑的交操作員；`python3 eval/mvp4_score.py score --set sealed --run run<N>` 只印數量與 id。

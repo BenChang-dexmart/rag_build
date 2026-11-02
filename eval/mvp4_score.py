@@ -24,8 +24,14 @@ ERR = {"wrong_value", "wrong_meaning", "wrong_page"}
 SEALED = Path("/data/mvp3-sealed")
 SETS = {"dev": (ROOT / "eval" / "mvp3_dev.jsonl", ROOT / "eval" / "results" / "MVP4_dev_answers.jsonl",
                 ROOT / "eval" / "mvp4_judge", ROOT / "eval" / "results"),
-        "sealed": (SEALED / "mvp3_holdout.jsonl", SEALED / "run1" / "eval" / "results" / "MVP4_sealed_answers.jsonl",
-                   SEALED / "run1" / "judge", SEALED / "run1")}
+        "sealed": None}  # per run: see sets()
+
+
+def sets(name: str, run: str = "run1") -> tuple[Path, Path, Path, Path]:
+    if name == "dev":
+        return SETS["dev"]
+    r = SEALED / run
+    return SEALED / "mvp3_holdout.jsonl", r / "eval" / "results" / "MVP4_sealed_answers.jsonl", r / "judge", r
 
 
 def load(p: Path) -> list[dict]:
@@ -41,8 +47,8 @@ def item_id(r: dict) -> str:
     return hashlib.sha256((r["id"] + "\x00" + r["reply"]).encode()).hexdigest()[:12]
 
 
-def items(name: str) -> int:
-    qfile, afile, jdir, _ = SETS[name]
+def items(name: str, run: str = "run1") -> int:
+    qfile, afile, jdir, _ = sets(name, run)
     qs = {q["id"]: q for q in load(qfile)}
     rows = [r for r in load(afile) if r["status"] == "answer"]
     out = {}
@@ -62,8 +68,8 @@ def items(name: str) -> int:
     return len(todo)
 
 
-def score(name: str) -> dict:
-    qfile, afile, jdir, rdir = SETS[name]
+def score(name: str, run: str = "run1") -> dict:
+    qfile, afile, jdir, rdir = sets(name, run)
     qs = {q["id"]: q for q in load(qfile)}
     verdict = {v["item"]: v for v in load(jdir / "verdicts.jsonl")} | {v["item"]: v for v in load(jdir / "adjudicated.jsonl")}
     out = collections.defaultdict(lambda: {"answered": 0, "error": 0, "n": 0, "verdicts": collections.Counter(),
@@ -105,5 +111,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("items", "score"))
     ap.add_argument("--set", default="dev", choices=SETS)
+    ap.add_argument("--run", default="run1", help="sealed run directory under /data/mvp3-sealed/")
     a = ap.parse_args()
-    items(a.set) if a.cmd == "items" else score(a.set)
+    items(a.set, a.run) if a.cmd == "items" else score(a.set, a.run)
