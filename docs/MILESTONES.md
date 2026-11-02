@@ -4001,6 +4001,10 @@ Structural expansion, relation graph, exact lookup, required-claims model, promp
 
 Changing corpus text; deciding the undecided pairs (engineering).
 
+### Result
+
+- 2026-11-02 run4 (offline re-render, items 1–3): sealed 147 / 150 answered, 0 errors, incomplete 2 (mvp3-038, 167; REG-123 is complete under decision 25); dev pick 149 / 0, incomplete 2 → 1. 14 conflict replies on decided pairs (dev 8, sealed 6) re-judged by Codex and Sonnet under the decision 25 rule: 14 / 14 correct for both. Item 4 waits for the next GPU session.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):

@@ -142,13 +142,21 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "待確認": "注意：此處內容尚待工程部確認。",
                "來源遮擋": "注意：原文此處部分內容被遮擋，無法確認完整內容。",
                "pair": "注意：中英文手冊此處記載不同，尚待工程部確認。中文版：{zh}；英文版：{en}。",
-               "absent": "注意：中英文手冊此處記載不同（其中一個版本沒有列出），尚待工程部確認。"},
+               "absent": "注意：中英文手冊此處記載不同（其中一個版本沒有列出），尚待工程部確認。",
+               "newer": "依較新版手冊：{value}"},
         "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
                "手冊疑似錯誤": "Note: this value may be a misprint in the manual (not confirmed); check with engineering before use.",
                "待確認": "Note: this point is awaiting engineering confirmation.",
                "來源遮擋": "Note: part of the source text is obscured here; it cannot be confirmed in full.",
                "pair": "Note: the Chinese and English manuals differ here; awaiting engineering confirmation. Chinese: {zh}. English: {en}.",
-               "absent": "Note: the Chinese and English manuals differ here (one version does not list this); awaiting engineering confirmation."}}
+               "absent": "Note: the Chinese and English manuals differ here (one version does not list this); awaiting engineering confirmation.",
+               "newer": "Per the newer manual: {value}"}}
+
+
+# decision 25 (2026-11-02): the newer version answers a [中英版不一致] note; pairs decided in
+# docs/production-hardening/revision-pairs.md (dev-com, ev-ss, bvp-ss undecided: both versions stay listed)
+NEWER = {"bvp-com": "en", "dev-um": "en", "m1-um": "en"}
+REPLACE = "\x00replace:"
 
 
 @functools.cache
@@ -214,8 +222,17 @@ def notes(lg: str, claim: dict) -> list[str]:
         if p:
             v = {p[1]: (p[2], p[3]), p[4]: (p[5], p[6])}
             if v.keys() == {"zh", "en"}:
-                if not any(related(v[k][1], said) for k in ([own] if own else v) if not ABSENT_RX.search(v[k][1])):
+                if not any(related(v[k][1], said) or len(q) >= 8 and q in mvp_index.ws(v[k][1])  # the note quotes the quote
+                           for k in ([own] if own else v) if not ABSENT_RX.search(v[k][1])):
                     continue
+                newer = NEWER.get(re.sub(r"-(en|zh)$", "", doc))
+                if newer and not any(ABSENT_RX.search(x[1]) for x in v.values()):
+                    if own == newer:
+                        continue  # decision 25: the claim already quotes the newer version
+                    alt = side(lg, doc, newer, *v[newer])
+                    if alt != v[newer][1]:  # the newer page holds the value: answer it instead of the older claim
+                        out.append(REPLACE + NOTE[lg]["newer"].format(value=alt))
+                        continue
                 if any(ABSENT_RX.search(x[1]) for x in v.values()):
                     out.append(NOTE[lg]["absent"])  # one version does not list it: no value or page to cite for that side
                 else:
@@ -229,11 +246,14 @@ def notes(lg: str, claim: dict) -> list[str]:
 
 
 def render(lg: str, kept: list[dict]) -> str:
-    """One line per claim with its page; after it, notices for annotations its quote leaves out (each once)."""
+    """One line per claim with its page; after it, notices for annotations its quote leaves out (each once). A claim that
+    quotes the older side of a decided zh/en pair (decision 25) is replaced by the newer version's value and page."""
     lines, seen = [], set()
     for cl in kept:
-        lines.append(f"{cl['text']}（{where(lg, *cl['cite'])}）")
-        for n in notes(lg, cl):
+        ns = notes(lg, cl)
+        rep = [n[len(REPLACE):] for n in ns if n.startswith(REPLACE)]
+        lines.append(rep[0] if rep else f"{cl['text']}（{where(lg, *cl['cite'])}）")
+        for n in (n for n in ns if not n.startswith(REPLACE)):
             if n not in seen:
                 seen.add(n)
                 lines.append(n)
@@ -372,8 +392,9 @@ def demo() -> None:
     # annotation notices (production hardening PR1): a bilingual pair cites each side on its own page; a suspected
     # misprint is never stated as confirmed; a quote that already holds the tag gets no notice
     tb3 = "Tb3 | Broadcasting interval | The minimum interval between the broadcasting query and the next query. A time equal to or longer than the silent interval (C3.5) plus 5ms is required."
-    n = notes("en", {"quote": tb3, "cite": ["bvp-com-en", 3, 3]})
-    assert len(n) == 1 and "C3.5 + 10 ms or more" in n[0] and "p. 4" in n[0] and "p. 3" in n[0], n
+    assert notes("en", {"quote": tb3, "cite": ["bvp-com-en", 3, 3]}) == []  # decision 25: en is the newer bvp-com
+    n = notes("en", {"quote": "Internal Potentiometer VR (Default)", "text": "VR (Default)", "cite": ["ev-ss-en", 13, 14]})
+    assert len(n) == 1 and "A1" in n[0], n
     assert notes("en", {"quote": tb3 + "[中英版不一致：zh p4 = C3.5 + 10 ms or more；en p3 = C3.5 plus 5ms]",
                         "cite": ["bvp-com-en", 3, 3]}) == []
     tb2 = "It is about 3 ~ 3ms."
@@ -382,10 +403,11 @@ def demo() -> None:
     assert side("en", "bvp-com-en", "zh", "4", "C3.5 + 99 ms") == "C3.5 + 99 ms"  # value not on that page: no page cited
     assert side("en", "ev-um", "en", "3", "1 ms") == "1 ms"  # no English twin: no page cited
     assert "第 " in side("zh", "bvp-com-en", "zh", "5, 10", "up to 32")  # "zh p5, 10 = …": the first page that holds it
-    r = render("en", [{"text": "Wait C3.5 plus 5 ms.", "quote": tb3, "cite": ["bvp-com-en", 3, 3]}] * 2)
-    assert r.count("Note:") == 1, r
+    zh3 = [x for _, n, x in src_lines("bvp-com-zh") if "Tb3" in n and "10" in n][0]
+    zq = mvp_index.ws(zh3)
+    r = render("zh", [{"text": "需 C3.5 + 10 ms 以上。", "quote": zq, "cite": ["bvp-com-zh", 4, 4]}])
+    assert r.startswith("依較新版手冊：C3.5 plus 5ms（BVP Communication Manual，第 3 頁）") and "10 ms 以上。" not in r, r
     # a note about another column of the same row, or a side that only records an absence, gives no notice
-    assert notes("en", {"quote": tb3, "text": "Tb3 is 77 ms.", "cite": ["bvp-com-en", 3, 3]}) != []  # quote ties it
     cap = "Internal Bus Capacitance Internal Bus Capacitance uF 7500 4500 D.02 7500 4500 D.02 4000 3000 D.02"
     assert notes("en", {"quote": cap, "text": "4500 uF.", "cite": ["ev-ss-en", 2, 2]}) == [NOTE["en"]["absent"]]  # no page
     assert not related("6040h", "6041h status word") and not related("C3.5 + 10 ms", "pin 3")
