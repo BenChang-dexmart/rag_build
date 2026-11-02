@@ -4,5 +4,5 @@
  "code": "PH-3 citation page (best_page in check() and rerender)",
  "kind": "offline re-render of run6 stored claims; no retrieval, no LLM call",
  "corpus": "corpus_v3 after FIGSPACE (ev-um 208, ev-ss-zh 6, dev-um-zh 3 lines, spaces only in fig blocks)",
- "judges": "41 claims (all multi-page-quote claims of the pick, every changed claim) judged per page by Codex gpt-6-luna and a fresh Sonnet; agree on all 41. Changed replies 8 dev + 1 sealed; c8d65d7ea60e (run6 wrong_page) is now correct. Run6 reply judges had missed 4 wrong pages on qwen3-14b (mvp3-008 x2, mvp3-138 x2), now fixed. Other verdicts reused by item hash"
+ "judges": "41 claims (all multi-page-quote claims of the pick, every changed claim) judged per page by Codex gpt-6-luna and a fresh Sonnet; agree on all 41. Changed replies 8 dev + 1 sealed; c8d65d7ea60e (run6 wrong_page) is now correct. Run6 reply judges had missed 4 wrong pages on qwen3-14b (mvp3-008 x2, mvp3-138 x2), now fixed. Other verdicts reused by item hash. Note (PH-3 review 🟡1): the page judging ran on a first version; item r7-034 (sealed mvp3-143) records old p8 -> new p9. The final run7 keeps p8 (the stored page), which both judges marked 'supports' in the same item's 'old' field; p9 is not cited in run7. No second judging round was run."
 }
