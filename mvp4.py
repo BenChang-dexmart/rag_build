@@ -207,6 +207,14 @@ def related(value: str, text: str) -> bool:
     return mvp_index.ws(value) in text or bool(nums & set(NUM_RX.findall(text)))
 
 
+def newer_flagged(doc: str, newer: str, pages: str, tag: str) -> bool:
+    """The newer side's own row carries a suspected-misprint or to-confirm note (decision 25.3: those stay out of the
+    newer-wins rule), found by the same bilingual note on the newer doc's pages."""
+    d = re.sub(r"-(en|zh)$", f"-{newer}", doc)
+    ps = set(map(int, re.findall(r"\d+", pages)))
+    return any(tag in raw and re.search(r"\[(手冊疑似錯誤|待確認)", raw) for p, _, raw in src_lines(d) if p in ps)
+
+
 def notes(lg: str, claim: dict) -> list[str]:
     """Notices for the annotations on the source line that holds the claim's quote, that the quote leaves out, and that
     concern what the claim states (adviser review 2026-11-02: a row's note may be about another column)."""
@@ -235,7 +243,7 @@ def notes(lg: str, claim: dict) -> list[str]:
                     continue  # decision 25: the claim already quotes the newer version
                 if any(ABSENT_RX.search(x[1]) for x in v.values()):
                     out.append(NOTE[lg]["absent"])  # one version does not list it: no value or page to cite for that side
-                elif newer:  # decision 25: both values, the newer one named as the one that applies
+                elif newer and not newer_flagged(doc, newer, v[newer][0], m.group(0)):  # decision 25: newer one applies
                     old_ = "en" if newer == "zh" else "zh"
                     out.append(NOTE[lg]["newer_pair"].format(nl=LANG[lg][newer], ol=LANG[lg][old_],
                                                              new=side(lg, doc, newer, *v[newer]), old=side(lg, doc, old_, *v[old_])))
@@ -416,6 +424,9 @@ def demo() -> None:
     assert notes("en", {"quote": xh, "text": "24VDC, < 2VDC.", "cite": ["ev-ss-en", 2, 3]}) == \
         [NOTE["en"]["older"].format(nl="Chinese")]  # rows with different notes on the older side: generic notice only
     assert notes("zh", {"quote": "0-5V or 0-10V", "text": "0-5V 或 0-10V", "cite": ["bvp-ss-zh", 4, 4]}) != []  # same note on both rows
+    tb2 = [x for _, n, x in src_lines("bvp-com-zh") if n.startswith("Tb2") and "[中英版不一致" in x][0]
+    r = notes("zh", {"quote": mvp_index.ws(tb2), "text": "約 3 ~ 5 ms", "cite": ["bvp-com-zh", 4, 4]})
+    assert any("尚待工程部確認" in n for n in r) and not any("以較新版為準。較新版" in n for n in r), r  # en row flagged
     print("mvp4 demo ok")
 
 
