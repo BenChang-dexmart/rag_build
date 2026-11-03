@@ -33,7 +33,7 @@ Broadcast 模式
 主站
 詢問
 從站
-無 應答
+無應答
 <!-- /fig -->
 
 通訊時序
@@ -697,7 +697,7 @@ NOTE Multi-drive lite 支援轉速模式或 Duty 模式。
 主站
 詢問
 從站
-無 應答
+無應答
 <!-- /fig -->
 
 ### 4.3 Multi-drive lite 指令資料

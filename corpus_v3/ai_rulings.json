@@ -1,5 +1,5 @@
 {
-"_comment": "COLLABORATION decision 26 (operator 2026-11-02): GPT review values for annotated spots, Codex-checked (engineering-confirm-v2-ai-checked.xlsx); customer notices by Codex, checked by Codex and Sonnet. Engineering answers override. Sonnet check corrected rows 33, 58, 76, 78, 102 (Codex had passed them); row 83 (a 31-place summary, no single tag) is not mapped: those spots keep the generic notice. Row 113 (ev-com-en p12, bit9 repeated) uses row 118's notice after the PH-5 review (its first notice was about a different typo on that row).",
+"_comment": "COLLABORATION decision 26 (operator 2026-11-02): GPT review values for annotated spots, Codex-checked (engineering-confirm-v2-ai-checked.xlsx); customer notices by Codex, checked by Codex and Sonnet. Engineering answers override. Sonnet check corrected rows 33, 58, 76, 78, 102 (Codex had passed them); row 83 (a 31-place summary) is mapped 2026-11-03 as one 多份 ruling on its shared note text: those spots keep the generic notice. Row 113 (ev-com-en p12, bit9 repeated) uses row 118's notice after the PH-5 review (its first notice was about a different typo on that row).",
 "rulings": [
 {
 "row": 8,
@@ -1353,6 +1353,17 @@
 "state": "DOCUMENT_INFERENCE_HIGH_RISK",
 "zh": "同一 NTC 輸入在規格表稱 MOTOR-OT，圖面標為 MOT-OT NTC。",
 "en": "The same NTC input is named MOTOR-OT in the specifications and MOT-OT NTC in the diagram."
+},
+{
+"row": 83,
+"doc": "多份",
+"page": 0,
+"kind": "手冊疑似錯誤",
+"note": "範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留",
+"excerpt": "",
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "手冊此處印 -32767 ~ +32768；16 位元有號整數的範圍是 -32768 ~ +32767。",
+"en": "The manual prints -32767 ~ +32768 here; a 16-bit signed integer ranges from -32768 to +32767."
 }
 ]
 }
