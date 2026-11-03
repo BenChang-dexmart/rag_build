@@ -394,8 +394,8 @@ def rerender(src: Path, out: Path, qfile: Path) -> None:
           f" of {len(rows)} replies changed -> {out}")
 
 
-SEALED_DIR = Path("/data/mvp3-sealed")
-SEALED_Q = SEALED_DIR / "mvp3_holdout.jsonl"
+SEALED_DIR = Path(os.environ.get("DEXRAG_SEALED_DIR", "/data/mvp3-sealed"))  # PH-4: /data/mvp5-sealed
+SEALED_Q = SEALED_DIR / f"{SEALED_DIR.name.split('-')[0]}_holdout.jsonl"
 
 
 def pack_sealed(out: Path = SEALED_DIR / "mvp4_sealed_job.tgz") -> None:
@@ -426,7 +426,7 @@ def pack_sealed(out: Path = SEALED_DIR / "mvp4_sealed_job.tgz") -> None:
 
 
 def merge_sealed(run: str, tgz: Path = SEALED_DIR / "mvp4_sealed_result.tgz") -> None:
-    """Unpack into /data/mvp3-sealed/<run>/; an existing run is never overwritten (decision 23.6 keeps run 1)."""
+    """Unpack into SEALED_DIR/<run>/; an existing run is never overwritten (decision 23.6 keeps run 1)."""
     import tarfile
     dest = SEALED_DIR / run
     if not re.fullmatch(r"run\d+", run) or dest.exists():

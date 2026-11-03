@@ -432,3 +432,18 @@ claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPE
   ```
 - 第 8 步關機（claude_2 執行，確認 `stopped`）。
 - 判分（claude_2）：`python3 eval/mvp4_score.py items --set sealed --run run<N>`，`/data/mvp3-sealed/run1/judge/todo.jsonl` 交兩位沒看過檢索輸出的判分者（Codex 在 repo 外執行、Sonnet 子代理），各寫 verdicts；不一致的交第三位新的判分者（沒看過檢索輸出；claude_2 看過檢索輸出，依 MVP-3 第 5 項不能讀封存題，所以不自己裁決）寫入 `adjudicated.jsonl`，仍存疑的交操作員；`python3 eval/mvp4_score.py score --set sealed --run run<N>` 只印數量與 id。
+
+# 2026-11-03 session（索引重建 + dev 選定組合 + PH-4 封存 74 題）
+
+兩個工作依序跑，同一次開機。合計約 2–2.5 小時（約 US$7–8）。
+
+- 第 0 步打包（本機，claude_2，已完成）：
+  - dev：`DEXRAG_MVP=3 python3 mvp3_gpu.py pack` → `gpu_job/mvp3_job.tgz`（76.3 MB，sha256 6c84fa24…）。索引已用 FIGSPACE 後的 corpus 重切（41 段文字改變）。
+  - PH-4：`DEXRAG_SEALED_DIR=/data/mvp5-sealed DEXRAG_MVP=3 python3 mvp4.py pack-sealed` → `/data/mvp5-sealed/mvp4_sealed_job.tgz`（76.7 MB，74 題，sha256 37a1c45e…）。
+- 第 1–4 步同 S1（開機 claude_2；終端機 A 進 shell 並 `sudo systemctl start ssh`；終端機 B 開通道）。
+- 工作 1（dev，只跑選定組合 qwen3.6-27b 前 10 段）：照上面「MVP4」第 5–7 步，執行指令改成
+  ```
+  mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/mvp4.log && (MODELS=qwen3.6-27b KS=10 nohup bash gpu_mvp4.sh 2026-11-03T23:00+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/mvp4.log
+  ```
+- 工作 2（PH-4）：照上面「MVP4 sealed」第 5–7 步，路徑 `/data/mvp3-sealed/` 全部換成 `/data/mvp5-sealed/`，merge 前加 `DEXRAG_SEALED_DIR=/data/mvp5-sealed`，`--run run1`。
+- 第 8 步關機（claude_2）。

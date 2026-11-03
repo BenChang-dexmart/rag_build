@@ -13,10 +13,11 @@ bash gpu_mvp3.sh "$DEADLINE" | tee gpu_job/out/mvp3_outer.log  # the pipe waits 
 grep -q "== MVP3 OK" gpu_job/out/mvp3_outer.log || { echo "== MVP4 STOPPED: the retrieval part had errors"; exit 1; }
 export PATH="$HOME/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 VLLM_USE_FLASHINFER_SAMPLER=0
 echo "== answer requests"
-DEXRAG_MVP=3 HF_HUB_OFFLINE=1 .venv-gpu/bin/python mvp4.py requests </dev/null 2>&1 | tee -a "$FULL" | grep --line-buffered -E '^mvp4 '
+MODELS=${MODELS:-gemma4-26b-moe qwen3-14b qwen3.6-27b} KS=${KS:-6 10}  # e.g. MODELS=qwen3.6-27b KS=10 for the pick only
+DEXRAG_MVP=3 HF_HUB_OFFLINE=1 .venv-gpu/bin/python mvp4.py requests --models $MODELS --ks $KS </dev/null 2>&1 | tee -a "$FULL" | grep --line-buffered -E '^mvp4 '
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "== MVP4 STOPPED: requests failed, see $FULL"; exit 1; }
 FAIL=0
-for m in gemma4-26b-moe qwen3-14b qwen3.6-27b; do
+for m in $MODELS; do
   echo "== answers $m"
   env -u DEXRAG_MVP .venv-llm/bin/python llm1_host.py requests --file gpu_job/mvp4_requests.jsonl --model "$m" \
     --out-dir gpu_job/mvp4_out --max-len 32768 --batch 8 --deadline "$DEADLINE" </dev/null 2>&1 | tee -a "$FULL" | grep --line-buffered -E '^llm1 '

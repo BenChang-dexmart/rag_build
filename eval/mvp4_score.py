@@ -18,11 +18,12 @@ import argparse
 import collections
 import hashlib
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ERR = {"wrong_value", "wrong_meaning", "wrong_page"}
-SEALED = Path("/data/mvp3-sealed")
+SEALED = Path(os.environ.get("DEXRAG_SEALED_DIR", "/data/mvp3-sealed"))  # PH-4: /data/mvp5-sealed
 SETS = {"dev": (ROOT / "eval" / "mvp3_dev.jsonl", ROOT / "eval" / "results" / "MVP4_dev_answers.jsonl",
                 ROOT / "eval" / "mvp4_judge", ROOT / "eval" / "results"),
         "sealed": None}  # per run: see sets()
@@ -33,7 +34,7 @@ def sets(name: str, run: str = "run1") -> tuple[Path, Path, Path, Path]:
         q, a, j, r = SETS["dev"]
         return (q, a, j, r) if run == "run1" else (q, r / f"MVP4_dev_{run}_answers.jsonl", j / run, r)
     r = SEALED / run
-    return SEALED / "mvp3_holdout.jsonl", r / "eval" / "results" / "MVP4_sealed_answers.jsonl", r / "judge", r
+    return SEALED / f"{SEALED.name.split('-')[0]}_holdout.jsonl", r / "eval" / "results" / "MVP4_sealed_answers.jsonl", r / "judge", r
 
 
 def load(p: Path) -> list[dict]:

@@ -30,7 +30,7 @@ Broadcast 模式
 主站
 詢問
 從站
-無 應答
+無應答
 
 通訊時序
 
@@ -670,7 +670,7 @@ NOTE Multi-drive lite 支援轉速模式或 Duty 模式。
 主站
 詢問
 從站
-無 應答
+無應答
 
 ## 4.3 Multi-drive lite 指令資料
 轉速與 Duty 支援使用 Multi-drive lite 指令時接設定，其他運轉資料則需要使用標準 Modbus 寫入設定。
