@@ -4223,6 +4223,25 @@ Buying hardware; CPU-only runs; models outside the Qwen / Gemma families already
   - Latency (item 4): after dev, the first 20 requests one at a time (p50 / p95) and 4 at a time (questions per second), prefix cache emptied before each call. Retrieval time is not re-measured: the live T48 first stage plus rerank is p50 1.23 s / p95 1.76 s (LLM-1 latency r2); it is added to the LLM time for the D1 check.
   - Not done (spec item 2 needs only the rule route): the agreed fallback (rule route, then the answer LLM names the product, then clarify). On dev the rule route leaves 14 questions without a product, and those are the 14 clarify questions of every earlier run.
 
+## DEMO-1（11/9 主管展示：即時問答網頁）— live question → answer on the AWS GPU for the 2026-11-09 manager demo (spec 2026-11-03, written by claude_2 under decision 12; operator 2026-11-03: DEMO decisions in memory `demo-1109-plan` and 「你可以用gemini argon medium把下禮拜一DEMO的系統處理好嗎 先不綁死模型等全部測試完再加上去」; developer: Gemini 4 Argon medium through `agy`, chosen by the operator; reviewer: rag-reviewer)
+
+### Items
+
+1. One process on the GPU host (`demo/server.py`, stdlib HTTP server or the FastAPI already in `deploy/requirements-deploy.txt`) serves a single web page and `POST /ask`; the operator opens it on the laptop through the SSH tunnel. No login, no logs written to disk, no public URL.
+2. Live answer path = the MVP-4 path of dev run12, unchanged: rule product route (`DEXRAG_ROUTE=rule` semantics), T48 live (BM25 + bge-m3 dense + m3-colbert, RRF top 50, mxbai-rr-large rerank, top 10), `mvp4.widen`, `mvp4.exact`, `mvp4.messages`, then the LLM, then `mvp4.answer` (claim check and render). Empty route → the clarify reply without an LLM call. No retrieval, prompt, check or render logic is copied or changed; the demo imports it.
+3. Model not fixed: the LLM is any OpenAI-compatible endpoint (`vllm serve`), set by `DEMO_LLM_URL` and `DEMO_LLM_MODEL`; a start script `gpu_demo.sh <model name> [tier GB]` starts `vllm serve` from `llm1_host.MODELS` (repo, revision, engine flags, chat template kwargs, `llm1_host.tier_util` when a tier is given) and then the demo server. Request settings as `llm1_host.vllm_backend`: temperature 0, seed 0, JSON schema `mvp4.SCHEMA`, `max_tokens` 2000, thinking off.
+4. Page: question box; the reply as rendered by `mvp4.answer`; under it the cited manual title and page per claim and, folded, each claim's quote; status (answer / clarify / abstain); timings (retrieval, LLM, total); a list of prepared questions to click (file `demo/questions.json`, filled later by claude_2). Traditional Chinese labels; English questions are answered in English as the path already does.
+5. Parity check (`demo/parity.py`, runs on the host): the dev questions through the live path with a replay LLM that returns the stored `gpu_job/mvp4_out/<model>.jsonl` text for the same key. Reported: per question whether the live top-10 chunk ids equal the stored request's, and whether the reply equals `eval/results/MVP4_dev_run12_answers.jsonl`. Target ≥ 95 % identical chunk lists (colbert runs in fp16 live, fp32 stored); every difference listed by id.
+6. Laptop smoke mode without a GPU: `--device cpu` and the replay LLM, so the page can be checked before the GPU session; chunk vectors computed once and cached under `index_mvp3/` (gitignored).
+
+### Out of scope
+
+Login, logging, feedback, tiers (Deploy-1); multi-turn; streaming; the slides; choosing the model (HW-1 decides; the demo takes a name); any change to `mvp4.py`, `retrieve.py`, `mvp4_prompts/`, `deploy/`.
+
+### Result
+
+- (pending)
+
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 
 ### Items
