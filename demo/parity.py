@@ -29,6 +29,7 @@ def run_parity(
     device: str = "cpu",
     model_name: str = "qwen3.6-27b",
     replay_path: Path | None = None,
+    requests_path: Path | None = None,
 ) -> dict:
     if replay_path is None:
         replay_path = mvp4.OUT / f"{model_name}.jsonl"
@@ -36,7 +37,7 @@ def run_parity(
 
     reqs = {
         r["key"]: r["chunk_ids"]
-        for r in _load_jsonl(mvp4.REQ)
+        for r in _load_jsonl(requests_path or mvp4.REQ)
         if r.get("key", "").startswith(f"{model_name}|")
     }
     run12 = {r["id"]: r for r in _load_jsonl(RUN12_ANSWERS)}
@@ -111,11 +112,13 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--device", choices=("cuda", "cpu"), default="cpu")
     ap.add_argument("--model", default="qwen3.6-27b")
     ap.add_argument("--replay", default=None, metavar="FILE")
+    ap.add_argument("--requests", default=None, metavar="FILE", help="stored dev requests (default mvp4.REQ)")
     args = ap.parse_args(argv)
     run_parity(
         device=args.device,
         model_name=args.model,
         replay_path=Path(args.replay) if args.replay else None,
+        requests_path=Path(args.requests) if args.requests else None,
     )
 
 

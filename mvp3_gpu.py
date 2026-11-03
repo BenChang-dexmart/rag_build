@@ -39,7 +39,7 @@ DATA = ["corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/d
         "corpus_v3/figs/*/*.png", "index_mvp3/chunks.jsonl", "index_mvp3/blocks.jsonl", "index_mvp3/report.json",
         "index_mvp3/embeddings/bge-m3/meta.json", "eval/mvp3_dev.jsonl", "gpu_job/mvp3_id_requests.jsonl",
         "eval/results/MVP4_dev_run12_answers.jsonl", "gpu_job/mvp4_out_run12/qwen3.6-27b.jsonl",
-        "index/lookup_v3.jsonl", "corpus_v3/src/*.md"]  # PH-11 lookup rows and the claim check need these on the host  # DEMO-1 parity (dev only)
+        "index/lookup_v3.jsonl", "corpus_v3/src/*.md", "gpu_job/mvp4_requests_run12.jsonl"]  # PH-11 lookup rows and the claim check need these on the host  # DEMO-1 parity (dev only)
 SEALED_RX = re.compile(r"holdout|sealed|mvp_dev\.jsonl|benchmark_v|dev_v5")
 
 
