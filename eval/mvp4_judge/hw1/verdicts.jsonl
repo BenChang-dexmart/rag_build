@@ -1,0 +1,1308 @@
+{"item": "41e15acdc411", "verdict": "correct"}
+{"item": "eac238410e4e", "verdict": "correct"}
+{"item": "4615a7c93f78", "verdict": "correct"}
+{"item": "037c6e6bc9f4", "verdict": "correct"}
+{"item": "83bfc17f0857", "verdict": "correct"}
+{"item": "7fc22bac7a5e", "verdict": "correct"}
+{"item": "b146875e5209", "verdict": "correct"}
+{"item": "8360f019d540", "verdict": "correct"}
+{"item": "cb4184cec3ee", "verdict": "correct"}
+{"item": "d5b5434d76e8", "verdict": "correct"}
+{"item": "8c4c5e4b1204", "verdict": "correct"}
+{"item": "b370a3023bc1", "verdict": "correct"}
+{"item": "fdea324c3091", "verdict": "correct"}
+{"item": "d53b827ced44", "verdict": "correct"}
+{"item": "14aa10d4305f", "verdict": "correct"}
+{"item": "f89961ca7b9c", "verdict": "correct"}
+{"item": "e54832b63fe6", "verdict": "correct"}
+{"item": "c8896d83e11c", "verdict": "correct"}
+{"item": "2340d2129a17", "verdict": "correct"}
+{"item": "6c26cf3bdda6", "verdict": "correct"}
+{"item": "3ae805b83029", "verdict": "correct"}
+{"item": "eb09c938d043", "verdict": "correct"}
+{"item": "fc21d394f5e9", "verdict": "correct"}
+{"item": "b6f470b5fdaf", "verdict": "correct"}
+{"item": "0fc00c6c6d73", "verdict": "correct"}
+{"item": "73eb45779942", "verdict": "correct"}
+{"item": "6a2de0b24086", "verdict": "correct"}
+{"item": "2895f7162875", "verdict": "correct"}
+{"item": "11f8bceb45f1", "verdict": "correct"}
+{"item": "7481705e838c", "verdict": "correct"}
+{"item": "379f4fd8f6dc", "verdict": "correct"}
+{"item": "07651a66d044", "verdict": "correct"}
+{"item": "bde7d0343343", "verdict": "correct"}
+{"item": "d3e97ab601f6", "verdict": "correct"}
+{"item": "d95d9795ca7b", "verdict": "correct"}
+{"item": "d0f923aa7683", "verdict": "incomplete", "why": "It gives the Chinese manual’s 100 Hz minimum but omits the English manual’s conflicting 50 Hz minimum."}
+{"item": "2e156d178321", "verdict": "correct"}
+{"item": "6dbd686b5a95", "verdict": "correct"}
+{"item": "38eee1091faf", "verdict": "correct"}
+{"item": "c51ae0881b0d", "verdict": "correct"}
+{"item": "c76c91001845", "verdict": "correct"}
+{"item": "cb4e80a0c944", "verdict": "correct"}
+{"item": "d6f963f7677c", "verdict": "correct"}
+{"item": "a9b1f35a5210", "verdict": "correct"}
+{"item": "b471d870209e", "verdict": "correct"}
+{"item": "a31acd1840c0", "verdict": "correct"}
+{"item": "620e3a2aa9d3", "verdict": "correct"}
+{"item": "0585593527a5", "verdict": "correct"}
+{"item": "994165d528f4", "verdict": "correct"}
+{"item": "47ece880c7df", "verdict": "correct"}
+{"item": "0ae0c71fb4a2", "verdict": "correct"}
+{"item": "d526679d1201", "verdict": "correct"}
+{"item": "9f7cbb507082", "verdict": "correct"}
+{"item": "156da6a2ffdf", "verdict": "correct"}
+{"item": "7e05b685a2a8", "verdict": "correct"}
+{"item": "17e5a2dda1a9", "verdict": "correct"}
+{"item": "19b2e6c84b4b", "verdict": "correct"}
+{"item": "90d8eee05f08", "verdict": "correct"}
+{"item": "355a205046c7", "verdict": "correct"}
+{"item": "41e15acdc411", "verdict": "correct"}
+{"item": "eac238410e4e", "verdict": "correct"}
+{"item": "4615a7c93f78", "verdict": "correct"}
+{"item": "37f91190136b", "verdict": "correct"}
+{"item": "7fc22bac7a5e", "verdict": "correct"}
+{"item": "b146875e5209", "verdict": "correct"}
+{"item": "0a8de3184698", "verdict": "correct"}
+{"item": "cb4184cec3ee", "verdict": "correct"}
+{"item": "65a6786860df", "verdict": "wrong_value", "why": "6098h methods 11–14 require a home switch in addition to the negative limit and Z pulse; the requested negative limit plus Z pulse method is 1."}
+{"item": "8c4c5e4b1204", "verdict": "correct"}
+{"item": "435ad71ad198", "verdict": "correct"}
+{"item": "b370a3023bc1", "verdict": "correct"}
+{"item": "fdea324c3091", "verdict": "correct"}
+{"item": "d53b827ced44", "verdict": "correct"}
+{"item": "4eb0ae8456df", "verdict": "correct"}
+{"item": "f89961ca7b9c", "verdict": "correct"}
+{"item": "e54832b63fe6", "verdict": "correct"}
+{"item": "c8896d83e11c", "verdict": "correct"}
+{"item": "1fd0c7c03f83", "verdict": "correct"}
+{"item": "cb5afd9cc48b", "verdict": "correct"}
+{"item": "60207b19205c", "verdict": "correct"}
+{"item": "d57cf1b736bd", "verdict": "correct"}
+{"item": "fc21d394f5e9", "verdict": "correct"}
+{"item": "93b8cb3fb92a", "verdict": "correct"}
+{"item": "16d6435c5eab", "verdict": "correct"}
+{"item": "7e1574aceb50", "verdict": "correct"}
+{"item": "0fc00c6c6d73", "verdict": "correct"}
+{"item": "2510a5325a06", "verdict": "correct"}
+{"item": "28f4b7e27379", "verdict": "correct"}
+{"item": "2895f7162875", "verdict": "correct"}
+{"item": "63c2f899dba7", "verdict": "correct"}
+{"item": "7481705e838c", "verdict": "correct"}
+{"item": "379f4fd8f6dc", "verdict": "correct"}
+{"item": "06582bf79d9f", "verdict": "correct"}
+{"item": "bde7d0343343", "verdict": "correct"}
+{"item": "d3e97ab601f6", "verdict": "correct"}
+{"item": "0d00c4cc9187", "verdict": "correct"}
+{"item": "6e16db72715f", "verdict": "incomplete", "why": "The reply gives the Chinese manual’s 100 Hz minimum but omits the English manual’s conflicting 50 Hz minimum."}
+{"item": "2e156d178321", "verdict": "correct"}
+{"item": "6dbd686b5a95", "verdict": "correct"}
+{"item": "38eee1091faf", "verdict": "correct"}
+{"item": "7299781e1fc1", "verdict": "correct"}
+{"item": "c76c91001845", "verdict": "correct"}
+{"item": "90dcd5f488d3", "verdict": "correct"}
+{"item": "d6f963f7677c", "verdict": "correct"}
+{"item": "a9b1f35a5210", "verdict": "correct"}
+{"item": "dcdbc119dcf4", "verdict": "correct"}
+{"item": "a31acd1840c0", "verdict": "correct"}
+{"item": "620e3a2aa9d3", "verdict": "correct"}
+{"item": "0585593527a5", "verdict": "correct"}
+{"item": "063cb4d1b60d", "verdict": "correct"}
+{"item": "834117e999b4", "verdict": "correct"}
+{"item": "07f451bfc743", "verdict": "correct"}
+{"item": "9c9ec7101a0c", "verdict": "correct"}
+{"item": "9fccfa9fe96f", "verdict": "correct"}
+{"item": "6a18793db0a1", "verdict": "correct"}
+{"item": "156da6a2ffdf", "verdict": "correct"}
+{"item": "1485ba64ba6f", "verdict": "correct"}
+{"item": "40549377169a", "verdict": "correct"}
+{"item": "bbfe2fc33997", "verdict": "correct"}
+{"item": "17e5a2dda1a9", "verdict": "correct"}
+{"item": "19b2e6c84b4b", "verdict": "correct"}
+{"item": "90d8eee05f08", "verdict": "correct"}
+{"item": "355a205046c7", "verdict": "correct"}
+{"item": "41e15acdc411", "verdict": "correct"}
+{"item": "eac238410e4e", "verdict": "correct"}
+{"item": "4615a7c93f78", "verdict": "correct"}
+{"item": "037c6e6bc9f4", "verdict": "correct"}
+{"item": "83bfc17f0857", "verdict": "correct"}
+{"item": "7fc22bac7a5e", "verdict": "correct"}
+{"item": "b146875e5209", "verdict": "correct"}
+{"item": "8360f019d540", "verdict": "correct"}
+{"item": "cb4184cec3ee", "verdict": "correct"}
+{"item": "d5b5434d76e8", "verdict": "correct"}
+{"item": "8c4c5e4b1204", "verdict": "correct"}
+{"item": "b370a3023bc1", "verdict": "correct"}
+{"item": "fdea324c3091", "verdict": "correct"}
+{"item": "d53b827ced44", "verdict": "correct"}
+{"item": "14aa10d4305f", "verdict": "correct"}
+{"item": "f89961ca7b9c", "verdict": "correct"}
+{"item": "e54832b63fe6", "verdict": "correct"}
+{"item": "c8896d83e11c", "verdict": "correct"}
+{"item": "2340d2129a17", "verdict": "correct"}
+{"item": "6c26cf3bdda6", "verdict": "correct"}
+{"item": "3ae805b83029", "verdict": "correct"}
+{"item": "eb09c938d043", "verdict": "correct"}
+{"item": "fc21d394f5e9", "verdict": "correct"}
+{"item": "b6f470b5fdaf", "verdict": "correct"}
+{"item": "0fc00c6c6d73", "verdict": "correct"}
+{"item": "73eb45779942", "verdict": "correct"}
+{"item": "6a2de0b24086", "verdict": "correct"}
+{"item": "2895f7162875", "verdict": "correct"}
+{"item": "11f8bceb45f1", "verdict": "correct"}
+{"item": "7481705e838c", "verdict": "correct"}
+{"item": "379f4fd8f6dc", "verdict": "correct"}
+{"item": "07651a66d044", "verdict": "correct"}
+{"item": "bde7d0343343", "verdict": "correct"}
+{"item": "d3e97ab601f6", "verdict": "correct"}
+{"item": "d95d9795ca7b", "verdict": "correct"}
+{"item": "d0f923aa7683", "verdict": "incomplete", "why": "It gives the Chinese manual’s 100 Hz minimum but omits the English manual’s conflicting 50 Hz minimum."}
+{"item": "2e156d178321", "verdict": "correct"}
+{"item": "6dbd686b5a95", "verdict": "correct"}
+{"item": "38eee1091faf", "verdict": "correct"}
+{"item": "c51ae0881b0d", "verdict": "correct"}
+{"item": "c76c91001845", "verdict": "correct"}
+{"item": "cb4e80a0c944", "verdict": "correct"}
+{"item": "d6f963f7677c", "verdict": "correct"}
+{"item": "a9b1f35a5210", "verdict": "correct"}
+{"item": "b471d870209e", "verdict": "correct"}
+{"item": "a31acd1840c0", "verdict": "correct"}
+{"item": "620e3a2aa9d3", "verdict": "correct"}
+{"item": "0585593527a5", "verdict": "correct"}
+{"item": "994165d528f4", "verdict": "correct"}
+{"item": "47ece880c7df", "verdict": "correct"}
+{"item": "0ae0c71fb4a2", "verdict": "correct"}
+{"item": "d526679d1201", "verdict": "correct"}
+{"item": "9f7cbb507082", "verdict": "correct"}
+{"item": "156da6a2ffdf", "verdict": "correct"}
+{"item": "7e05b685a2a8", "verdict": "correct"}
+{"item": "17e5a2dda1a9", "verdict": "correct"}
+{"item": "19b2e6c84b4b", "verdict": "correct"}
+{"item": "90d8eee05f08", "verdict": "correct"}
+{"item": "355a205046c7", "verdict": "correct"}
+{"item": "41e15acdc411", "verdict": "correct"}
+{"item": "eac238410e4e", "verdict": "correct"}
+{"item": "4615a7c93f78", "verdict": "correct"}
+{"item": "37f91190136b", "verdict": "correct"}
+{"item": "7fc22bac7a5e", "verdict": "correct"}
+{"item": "b146875e5209", "verdict": "correct"}
+{"item": "0a8de3184698", "verdict": "correct"}
+{"item": "cb4184cec3ee", "verdict": "correct"}
+{"item": "65a6786860df", "verdict": "wrong_value", "why": "6098h methods 11–14 require a home switch in addition to the negative limit and Z pulse; the requested negative limit plus Z pulse method is 1."}
+{"item": "8c4c5e4b1204", "verdict": "correct"}
+{"item": "435ad71ad198", "verdict": "correct"}
+{"item": "b370a3023bc1", "verdict": "correct"}
+{"item": "fdea324c3091", "verdict": "correct"}
+{"item": "d53b827ced44", "verdict": "correct"}
+{"item": "4eb0ae8456df", "verdict": "correct"}
+{"item": "f89961ca7b9c", "verdict": "correct"}
+{"item": "e54832b63fe6", "verdict": "correct"}
+{"item": "c8896d83e11c", "verdict": "correct"}
+{"item": "1fd0c7c03f83", "verdict": "correct"}
+{"item": "cb5afd9cc48b", "verdict": "correct"}
+{"item": "60207b19205c", "verdict": "correct"}
+{"item": "d57cf1b736bd", "verdict": "correct"}
+{"item": "fc21d394f5e9", "verdict": "correct"}
+{"item": "93b8cb3fb92a", "verdict": "correct"}
+{"item": "16d6435c5eab", "verdict": "correct"}
+{"item": "7e1574aceb50", "verdict": "correct"}
+{"item": "0fc00c6c6d73", "verdict": "correct"}
+{"item": "2510a5325a06", "verdict": "correct"}
+{"item": "28f4b7e27379", "verdict": "correct"}
+{"item": "2895f7162875", "verdict": "correct"}
+{"item": "63c2f899dba7", "verdict": "correct"}
+{"item": "7481705e838c", "verdict": "correct"}
+{"item": "379f4fd8f6dc", "verdict": "correct"}
+{"item": "06582bf79d9f", "verdict": "correct"}
+{"item": "bde7d0343343", "verdict": "correct"}
+{"item": "d3e97ab601f6", "verdict": "correct"}
+{"item": "0d00c4cc9187", "verdict": "correct"}
+{"item": "6e16db72715f", "verdict": "incomplete", "why": "The reply gives the Chinese manual’s 100 Hz minimum but omits the English manual’s conflicting 50 Hz minimum."}
+{"item": "2e156d178321", "verdict": "correct"}
+{"item": "6dbd686b5a95", "verdict": "correct"}
+{"item": "38eee1091faf", "verdict": "correct"}
+{"item": "7299781e1fc1", "verdict": "correct"}
+{"item": "c76c91001845", "verdict": "correct"}
+{"item": "90dcd5f488d3", "verdict": "correct"}
+{"item": "d6f963f7677c", "verdict": "correct"}
+{"item": "a9b1f35a5210", "verdict": "correct"}
+{"item": "dcdbc119dcf4", "verdict": "correct"}
+{"item": "a31acd1840c0", "verdict": "correct"}
+{"item": "620e3a2aa9d3", "verdict": "correct"}
+{"item": "0585593527a5", "verdict": "correct"}
+{"item": "063cb4d1b60d", "verdict": "correct"}
+{"item": "834117e999b4", "verdict": "correct"}
+{"item": "07f451bfc743", "verdict": "correct"}
+{"item": "9c9ec7101a0c", "verdict": "correct"}
+{"item": "9fccfa9fe96f", "verdict": "correct"}
+{"item": "6a18793db0a1", "verdict": "correct"}
+{"item": "156da6a2ffdf", "verdict": "correct"}
+{"item": "1485ba64ba6f", "verdict": "correct"}
+{"item": "40549377169a", "verdict": "correct"}
+{"item": "bbfe2fc33997", "verdict": "correct"}
+{"item": "17e5a2dda1a9", "verdict": "correct"}
+{"item": "19b2e6c84b4b", "verdict": "correct"}
+{"item": "90d8eee05f08", "verdict": "correct"}
+{"item": "355a205046c7", "verdict": "correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"48a6f3d0b1d2","verdict":"correct"}
+{"item":"f55397a8ed04","verdict":"correct"}
+{"item":"ad349fa91773","verdict":"correct"}
+{"item":"92fe8f19247c","verdict":"correct"}
+{"item":"435e81928b76","verdict":"correct"}
+{"item":"267bdfc69f38","verdict":"correct"}
+{"item":"defbf4e6e0f0","verdict":"correct"}
+{"item":"8bbf829bb26b","verdict":"correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"48a6f3d0b1d2","verdict":"correct"}
+{"item":"f55397a8ed04","verdict":"correct"}
+{"item":"ad349fa91773","verdict":"correct"}
+{"item":"92fe8f19247c","verdict":"correct"}
+{"item":"435e81928b76","verdict":"correct"}
+{"item":"267bdfc69f38","verdict":"correct"}
+{"item":"defbf4e6e0f0","verdict":"correct"}
+{"item":"8bbf829bb26b","verdict":"correct"}
+{"item": "8d223e67f9ca", "verdict": "correct"}
+{"item": "b413d9bf7e01", "verdict": "correct"}
+{"item": "4b00a099a265", "verdict": "correct"}
+{"item": "dc9944a2e971", "verdict": "correct"}
+{"item": "0dfaf25a95e1", "verdict": "correct"}
+{"item": "6465502efc51", "verdict": "correct"}
+{"item": "4ee12131f47d", "verdict": "correct"}
+{"item": "e13be575ba2b", "verdict": "correct"}
+{"item": "4b6afafbd1a7", "verdict": "correct"}
+{"item": "d6e19ffef5fb", "verdict": "correct"}
+{"item": "beb69e83b635", "verdict": "wrong_value", "why": "The 100–500 Hz range cited is for PWM input; the XH PFM pulse range is 100–2 kHz."}
+{"item": "7b461753da94", "verdict": "correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"48a6f3d0b1d2","verdict":"correct"}
+{"item":"f55397a8ed04","verdict":"correct"}
+{"item":"ad349fa91773","verdict":"correct"}
+{"item":"92fe8f19247c","verdict":"correct"}
+{"item":"435e81928b76","verdict":"correct"}
+{"item":"267bdfc69f38","verdict":"correct"}
+{"item":"defbf4e6e0f0","verdict":"correct"}
+{"item":"8bbf829bb26b","verdict":"correct"}
+{"item": "8d223e67f9ca", "verdict": "correct"}
+{"item": "b413d9bf7e01", "verdict": "correct"}
+{"item": "4b00a099a265", "verdict": "correct"}
+{"item": "dc9944a2e971", "verdict": "correct"}
+{"item": "0dfaf25a95e1", "verdict": "correct"}
+{"item": "6465502efc51", "verdict": "correct"}
+{"item": "4ee12131f47d", "verdict": "correct"}
+{"item": "e13be575ba2b", "verdict": "correct"}
+{"item": "4b6afafbd1a7", "verdict": "correct"}
+{"item": "d6e19ffef5fb", "verdict": "correct"}
+{"item": "beb69e83b635", "verdict": "wrong_value", "why": "The 100–500 Hz range cited is for PWM input; the XH PFM pulse range is 100–2 kHz."}
+{"item": "7b461753da94", "verdict": "correct"}
+{"item": "9a0c24c062ed", "verdict": "correct"}
+{"item": "ef51a06084c1", "verdict": "correct"}
+{"item": "7d7c583694ab", "verdict": "correct"}
+{"item": "963219690c52", "verdict": "correct"}
+{"item": "9f0784dac57f", "verdict": "correct"}
+{"item": "ef784bc6146a", "verdict": "correct"}
+{"item": "ab85814b53e2", "verdict": "correct"}
+{"item": "8752508522bf", "verdict": "correct"}
+{"item": "540fda7a63b2", "verdict": "correct"}
+{"item": "dfc254fc0c2b", "verdict": "correct"}
+{"item": "6750eabc8b70", "verdict": "correct"}
+{"item": "db9934145a96", "verdict": "correct"}
+{"item": "5366d54cf746", "verdict": "correct"}
+{"item": "9f2b31cc0051", "verdict": "correct"}
+{"item": "a6ee4738f2f3", "verdict": "correct"}
+{"item": "ecd4c7cf3915", "verdict": "correct"}
+{"item": "b9aafb3f2345", "verdict": "correct"}
+{"item": "aab2c0a92283", "verdict": "correct"}
+{"item": "f506d065bc2c", "verdict": "correct"}
+{"item": "12542b79733a", "verdict": "correct"}
+{"item": "14fa36f33c4b", "verdict": "correct"}
+{"item": "485379c406ec", "verdict": "correct"}
+{"item": "ea1982142d0e", "verdict": "correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"48a6f3d0b1d2","verdict":"correct"}
+{"item":"f55397a8ed04","verdict":"correct"}
+{"item":"ad349fa91773","verdict":"correct"}
+{"item":"92fe8f19247c","verdict":"correct"}
+{"item":"435e81928b76","verdict":"correct"}
+{"item":"267bdfc69f38","verdict":"correct"}
+{"item":"defbf4e6e0f0","verdict":"correct"}
+{"item":"8bbf829bb26b","verdict":"correct"}
+{"item": "8d223e67f9ca", "verdict": "correct"}
+{"item": "b413d9bf7e01", "verdict": "correct"}
+{"item": "4b00a099a265", "verdict": "correct"}
+{"item": "dc9944a2e971", "verdict": "correct"}
+{"item": "0dfaf25a95e1", "verdict": "correct"}
+{"item": "6465502efc51", "verdict": "correct"}
+{"item": "4ee12131f47d", "verdict": "correct"}
+{"item": "e13be575ba2b", "verdict": "correct"}
+{"item": "4b6afafbd1a7", "verdict": "correct"}
+{"item": "d6e19ffef5fb", "verdict": "correct"}
+{"item": "beb69e83b635", "verdict": "wrong_value", "why": "The 100–500 Hz range cited is for PWM input; the XH PFM pulse range is 100–2 kHz."}
+{"item": "7b461753da94", "verdict": "correct"}
+{"item": "9a0c24c062ed", "verdict": "correct"}
+{"item": "ef51a06084c1", "verdict": "correct"}
+{"item": "7d7c583694ab", "verdict": "correct"}
+{"item": "963219690c52", "verdict": "correct"}
+{"item": "9f0784dac57f", "verdict": "correct"}
+{"item": "ef784bc6146a", "verdict": "correct"}
+{"item": "ab85814b53e2", "verdict": "correct"}
+{"item": "8752508522bf", "verdict": "correct"}
+{"item": "540fda7a63b2", "verdict": "correct"}
+{"item": "dfc254fc0c2b", "verdict": "correct"}
+{"item": "6750eabc8b70", "verdict": "correct"}
+{"item": "db9934145a96", "verdict": "correct"}
+{"item": "5366d54cf746", "verdict": "correct"}
+{"item": "9f2b31cc0051", "verdict": "correct"}
+{"item": "a6ee4738f2f3", "verdict": "correct"}
+{"item": "ecd4c7cf3915", "verdict": "correct"}
+{"item": "b9aafb3f2345", "verdict": "correct"}
+{"item": "aab2c0a92283", "verdict": "correct"}
+{"item": "f506d065bc2c", "verdict": "correct"}
+{"item": "12542b79733a", "verdict": "correct"}
+{"item": "14fa36f33c4b", "verdict": "correct"}
+{"item": "485379c406ec", "verdict": "correct"}
+{"item": "ea1982142d0e", "verdict": "correct"}
+{"item": "66cda8cc3f54", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "1eda152d7353", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "e81c668415fb", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "079519cdb211", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "dbf6d95f48a8", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "d9dd527306e6", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "22385ad619fb", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "8a1f1128f6bc", "verdict": "correct"}
+{"item": "beea54f9961e", "verdict": "correct"}
+{"item": "87363c3fc360", "verdict": "correct"}
+{"item": "14aa10d4305f", "verdict": "correct"}
+{"item": "e54832b63fe6", "verdict": "correct"}
+{"item": "aab2c0a92283", "verdict": "correct"}
+{"item": "6102b4d6210b", "verdict": "correct"}
+{"item": "485379c406ec", "verdict": "unsure", "why": "The cited pages support both register limits, but the manuals do not establish that the English edition is newer."}
+{"item": "fe96dec0f04a", "verdict": "unsure", "why": "The cited pages support both frequency ranges, but the manuals do not establish which edition is newer."}
+{"item": "dc40c4445242", "verdict": "correct"}
+{"item": "f96e8b0bffcf", "verdict": "correct"}
+{"item": "c259ecc0fcfc", "verdict": "correct"}
+{"item": "3f77286fb43e", "verdict": "correct"}
+{"item": "a31acd1840c0", "verdict": "correct"}
+{"item": "834117e999b4", "verdict": "correct"}
+{"item": "fb5a4f023dcf", "verdict": "correct"}
+{"item": "f46d435030f3", "verdict": "correct"}
+{"item": "70035481a820", "verdict": "correct"}
+{"item": "8be262747703", "verdict": "correct"}
+{"item": "503fdb139304", "verdict": "incomplete", "why": "It gives Controlword bit 4 but omits the requested 6098h homing method value of 1."}
+{"item": "dc485d88e0dc", "verdict": "correct"}
+{"item": "7e1d3f8dc9f5", "verdict": "correct"}
+{"item": "924d47e70614", "verdict": "correct"}
+{"item": "3ac56b4cccf7", "verdict": "correct"}
+{"item": "a690a733ac22", "verdict": "correct"}
+{"item": "e95f941f4d40", "verdict": "correct"}
+{"item": "a64e4bf855a6", "verdict": "correct"}
+{"item": "a7f31040e598", "verdict": "correct"}
+{"item": "b8746a34320f", "verdict": "correct"}
+{"item": "0cde5396c6d5", "verdict": "incomplete", "why": "It gives the Chinese manual’s 100 Hz minimum but omits the English manual’s conflicting 50 Hz minimum."}
+{"item": "ba6b3cba8df9", "verdict": "correct"}
+{"item": "ae47ad6e975b", "verdict": "correct"}
+{"item": "da5866f2ab86", "verdict": "correct"}
+{"item": "e8f527ebd404", "verdict": "correct"}
+{"item": "48e16e83fd6b", "verdict": "correct"}
+{"item": "cf180cf2291a", "verdict": "correct"}
+{"item": "fafe8ac541f0", "verdict": "correct"}
+{"item": "89d458847ea1", "verdict": "correct"}
+{"item": "c4d45e462016", "verdict": "correct"}
+{"item": "e8dcf85505e6", "verdict": "correct"}
+{"item": "0bad29705fba", "verdict": "correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"48a6f3d0b1d2","verdict":"correct"}
+{"item":"f55397a8ed04","verdict":"correct"}
+{"item":"ad349fa91773","verdict":"correct"}
+{"item":"92fe8f19247c","verdict":"correct"}
+{"item":"435e81928b76","verdict":"correct"}
+{"item":"267bdfc69f38","verdict":"correct"}
+{"item":"defbf4e6e0f0","verdict":"correct"}
+{"item":"8bbf829bb26b","verdict":"correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"48a6f3d0b1d2","verdict":"correct"}
+{"item":"f55397a8ed04","verdict":"correct"}
+{"item":"ad349fa91773","verdict":"correct"}
+{"item":"92fe8f19247c","verdict":"correct"}
+{"item":"435e81928b76","verdict":"correct"}
+{"item":"267bdfc69f38","verdict":"correct"}
+{"item":"defbf4e6e0f0","verdict":"correct"}
+{"item":"8bbf829bb26b","verdict":"correct"}
+{"item": "8d223e67f9ca", "verdict": "correct"}
+{"item": "b413d9bf7e01", "verdict": "correct"}
+{"item": "4b00a099a265", "verdict": "correct"}
+{"item": "dc9944a2e971", "verdict": "correct"}
+{"item": "0dfaf25a95e1", "verdict": "correct"}
+{"item": "6465502efc51", "verdict": "correct"}
+{"item": "4ee12131f47d", "verdict": "correct"}
+{"item": "e13be575ba2b", "verdict": "correct"}
+{"item": "4b6afafbd1a7", "verdict": "correct"}
+{"item": "d6e19ffef5fb", "verdict": "correct"}
+{"item": "beb69e83b635", "verdict": "wrong_value", "why": "The 100–500 Hz range cited is for PWM input; the XH PFM pulse range is 100–2 kHz."}
+{"item": "7b461753da94", "verdict": "correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"48a6f3d0b1d2","verdict":"correct"}
+{"item":"f55397a8ed04","verdict":"correct"}
+{"item":"ad349fa91773","verdict":"correct"}
+{"item":"92fe8f19247c","verdict":"correct"}
+{"item":"435e81928b76","verdict":"correct"}
+{"item":"267bdfc69f38","verdict":"correct"}
+{"item":"defbf4e6e0f0","verdict":"correct"}
+{"item":"8bbf829bb26b","verdict":"correct"}
+{"item": "8d223e67f9ca", "verdict": "correct"}
+{"item": "b413d9bf7e01", "verdict": "correct"}
+{"item": "4b00a099a265", "verdict": "correct"}
+{"item": "dc9944a2e971", "verdict": "correct"}
+{"item": "0dfaf25a95e1", "verdict": "correct"}
+{"item": "6465502efc51", "verdict": "correct"}
+{"item": "4ee12131f47d", "verdict": "correct"}
+{"item": "e13be575ba2b", "verdict": "correct"}
+{"item": "4b6afafbd1a7", "verdict": "correct"}
+{"item": "d6e19ffef5fb", "verdict": "correct"}
+{"item": "beb69e83b635", "verdict": "wrong_value", "why": "The 100–500 Hz range cited is for PWM input; the XH PFM pulse range is 100–2 kHz."}
+{"item": "7b461753da94", "verdict": "correct"}
+{"item": "9a0c24c062ed", "verdict": "correct"}
+{"item": "ef51a06084c1", "verdict": "correct"}
+{"item": "7d7c583694ab", "verdict": "correct"}
+{"item": "963219690c52", "verdict": "correct"}
+{"item": "9f0784dac57f", "verdict": "correct"}
+{"item": "ef784bc6146a", "verdict": "correct"}
+{"item": "ab85814b53e2", "verdict": "correct"}
+{"item": "8752508522bf", "verdict": "correct"}
+{"item": "540fda7a63b2", "verdict": "correct"}
+{"item": "dfc254fc0c2b", "verdict": "correct"}
+{"item": "6750eabc8b70", "verdict": "correct"}
+{"item": "db9934145a96", "verdict": "correct"}
+{"item": "5366d54cf746", "verdict": "correct"}
+{"item": "9f2b31cc0051", "verdict": "correct"}
+{"item": "a6ee4738f2f3", "verdict": "correct"}
+{"item": "ecd4c7cf3915", "verdict": "correct"}
+{"item": "b9aafb3f2345", "verdict": "correct"}
+{"item": "aab2c0a92283", "verdict": "correct"}
+{"item": "f506d065bc2c", "verdict": "correct"}
+{"item": "12542b79733a", "verdict": "correct"}
+{"item": "14fa36f33c4b", "verdict": "correct"}
+{"item": "485379c406ec", "verdict": "correct"}
+{"item": "ea1982142d0e", "verdict": "correct"}
+{"item":"36a47971b4ac","verdict":"correct"}
+{"item":"39294d94148c","verdict":"correct"}
+{"item":"905cb81d1194","verdict":"correct"}
+{"item":"867f0558e284","verdict":"correct"}
+{"item":"80fc17bb5d4f","verdict":"correct"}
+{"item":"22a1ed3415ce","verdict":"correct"}
+{"item":"dbbf71f27dd1","verdict":"wrong_page","why":"The note cites only the English page for the claim that the value is absent from the Chinese sheet, so that citation does not support the absence claim."}
+{"item":"13cdb44b5f07","verdict":"correct"}
+{"item":"acad6c7943e6","verdict":"correct"}
+{"item":"170ea861cffb","verdict":"correct"}
+{"item":"a5622e031d22","verdict":"correct"}
+{"item":"b520297f9d54","verdict":"correct"}
+{"item":"02da54f302c4","verdict":"correct"}
+{"item":"fe1fbe45ef73","verdict":"correct"}
+{"item":"55d1fb6b3b31","verdict":"correct"}
+{"item":"8d392a801d99","verdict":"correct"}
+{"item":"09d67976b09d","verdict":"correct"}
+{"item":"2772f3aee020","verdict":"correct"}
+{"item":"6d7af44457e9","verdict":"correct"}
+{"item":"b612485c2e32","verdict":"correct"}
+{"item":"017d852d7e72","verdict":"correct"}
+{"item":"d5d6065f5de0","verdict":"wrong_page","why":"The added D.02 statement cites page 1, which gives a capacitance decrease but does not identify the 4,500 µF figure as version D.02."}
+{"item":"d5f8cca75ac7","verdict":"correct"}
+{"item":"5d2e2b344498","verdict":"correct"}
+{"item":"e1557c83c055","verdict":"correct"}
+{"item":"02da42cc952c","verdict":"correct"}
+{"item":"3a7cc97a966d","verdict":"correct"}
+{"item":"788f5afcedc4","verdict":"correct"}
+{"item":"b0d675a8d70e","verdict":"correct"}
+{"item":"fb7d6d5cb863","verdict":"correct"}
+{"item":"a31acd1840c0","verdict":"correct"}
+{"item":"c8d65d7ea60e","verdict":"wrong_page","why":"The English datasheet page 2 citation gives the external supply specification for digital inputs generally but does not identify the XH high speed input stated in the claim."}
+{"item":"083cf2efb970","verdict":"correct"}
+{"item":"64ca51d68376","verdict":"correct"}
+{"item":"3645b61f6499","verdict":"correct"}
+{"item":"48a6f3d0b1d2","verdict":"correct"}
+{"item":"f55397a8ed04","verdict":"correct"}
+{"item":"ad349fa91773","verdict":"correct"}
+{"item":"92fe8f19247c","verdict":"correct"}
+{"item":"435e81928b76","verdict":"correct"}
+{"item":"267bdfc69f38","verdict":"correct"}
+{"item":"defbf4e6e0f0","verdict":"correct"}
+{"item":"8bbf829bb26b","verdict":"correct"}
+{"item": "8d223e67f9ca", "verdict": "correct"}
+{"item": "b413d9bf7e01", "verdict": "correct"}
+{"item": "4b00a099a265", "verdict": "correct"}
+{"item": "dc9944a2e971", "verdict": "correct"}
+{"item": "0dfaf25a95e1", "verdict": "correct"}
+{"item": "6465502efc51", "verdict": "correct"}
+{"item": "4ee12131f47d", "verdict": "correct"}
+{"item": "e13be575ba2b", "verdict": "correct"}
+{"item": "4b6afafbd1a7", "verdict": "correct"}
+{"item": "d6e19ffef5fb", "verdict": "correct"}
+{"item": "beb69e83b635", "verdict": "wrong_value", "why": "The 100–500 Hz range cited is for PWM input; the XH PFM pulse range is 100–2 kHz."}
+{"item": "7b461753da94", "verdict": "correct"}
+{"item": "9a0c24c062ed", "verdict": "correct"}
+{"item": "ef51a06084c1", "verdict": "correct"}
+{"item": "7d7c583694ab", "verdict": "correct"}
+{"item": "963219690c52", "verdict": "correct"}
+{"item": "9f0784dac57f", "verdict": "correct"}
+{"item": "ef784bc6146a", "verdict": "correct"}
+{"item": "ab85814b53e2", "verdict": "correct"}
+{"item": "8752508522bf", "verdict": "correct"}
+{"item": "540fda7a63b2", "verdict": "correct"}
+{"item": "dfc254fc0c2b", "verdict": "correct"}
+{"item": "6750eabc8b70", "verdict": "correct"}
+{"item": "db9934145a96", "verdict": "correct"}
+{"item": "5366d54cf746", "verdict": "correct"}
+{"item": "9f2b31cc0051", "verdict": "correct"}
+{"item": "a6ee4738f2f3", "verdict": "correct"}
+{"item": "ecd4c7cf3915", "verdict": "correct"}
+{"item": "b9aafb3f2345", "verdict": "correct"}
+{"item": "aab2c0a92283", "verdict": "correct"}
+{"item": "f506d065bc2c", "verdict": "correct"}
+{"item": "12542b79733a", "verdict": "correct"}
+{"item": "14fa36f33c4b", "verdict": "correct"}
+{"item": "485379c406ec", "verdict": "correct"}
+{"item": "ea1982142d0e", "verdict": "correct"}
+{"item": "66cda8cc3f54", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "1eda152d7353", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "e81c668415fb", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "079519cdb211", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "dbf6d95f48a8", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "d9dd527306e6", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "22385ad619fb", "verdict": "correct", "why": "PH-3 page fix: both page judges (Codex gpt-6-luna, Sonnet) say the new cited page supports the changed claim; other claims unchanged from the judged run6 reply"}
+{"item": "8a1f1128f6bc", "verdict": "correct"}
+{"item": "beea54f9961e", "verdict": "correct"}
+{"item": "87363c3fc360", "verdict": "correct"}
+{"item": "14aa10d4305f", "verdict": "correct"}
+{"item": "e54832b63fe6", "verdict": "correct"}
+{"item": "aab2c0a92283", "verdict": "correct"}
+{"item": "6102b4d6210b", "verdict": "correct"}
+{"item": "485379c406ec", "verdict": "unsure", "why": "The cited pages support both register limits, but the manuals do not establish that the English edition is newer."}
+{"item": "fe96dec0f04a", "verdict": "unsure", "why": "The cited pages support both frequency ranges, but the manuals do not establish which edition is newer."}
+{"item": "dc40c4445242", "verdict": "correct"}
+{"item": "f96e8b0bffcf", "verdict": "correct"}
+{"item": "c259ecc0fcfc", "verdict": "correct"}
+{"item": "3f77286fb43e", "verdict": "correct"}
+{"item": "a31acd1840c0", "verdict": "correct"}
+{"item": "834117e999b4", "verdict": "correct"}
+{"item": "fb5a4f023dcf", "verdict": "correct"}
+{"item": "b9bc33af29db", "verdict": "correct"}
+{"item": "e7242b5e117e", "verdict": "correct"}
+{"item": "d112eb8c47cd", "verdict": "correct"}
+{"item": "d39c6d4ddd7c", "verdict": "correct"}
+{"item": "42fd1fa765b1", "verdict": "unsure", "why": "The manuals give the listed values but do not establish that the English edition is newer or governs."}
+{"item": "368d64af56cb", "verdict": "unsure", "why": "The manuals give the listed values but do not establish that the English edition is newer or governs."}
+{"item": "32cb2c2d25c3", "verdict": "correct"}
+{"item": "7ba1d7aad1cc", "verdict": "correct"}
+{"item": "ed3e07a563f0", "verdict": "correct"}
+{"item": "64f4359a498a", "verdict": "correct"}
+{"item": "a1e9859fa3ca", "verdict": "correct"}
+{"item": "acd4a016a1c9", "verdict": "correct"}
+{"item": "eff2ab6fd750", "verdict": "correct"}
+{"item": "8a1e5aeec1d6", "verdict": "correct"}
+{"item": "cad6723d244b", "verdict": "correct"}
+{"item": "986665794613", "verdict": "correct"}
+{"item": "4468360c2ca7", "verdict": "correct"}
+{"item": "8cf02729898e", "verdict": "correct"}
+{"item": "55cee3b86b9d", "verdict": "correct"}
+{"item": "e319ae9eeb1f", "verdict": "correct"}
+{"item": "7117039e09f6", "verdict": "correct"}
+{"item": "b99f5f697132", "verdict": "correct"}
+{"item": "96ae89708eec", "verdict": "correct"}
+{"item": "de63dfb17c1f", "verdict": "correct"}
+{"item": "a39490474460", "verdict": "correct"}
+{"item": "cb9b3fa509d0", "verdict": "unsure", "why": "The manuals give the listed values but do not establish that the English edition is newer or governs."}
+{"item": "86b64c9b2997", "verdict": "correct"}
+{"item": "114052c1262a", "verdict": "correct"}
+{"item": "718d32036a70", "verdict": "correct"}
+{"item": "060f3e0d8dbc", "verdict": "unsure", "why": "The manuals give the listed values but do not establish that the English edition is newer or governs."}
+{"item": "f12dc534ae6d", "verdict": "correct"}
+{"item": "15fceb9d67b4", "verdict": "correct"}
+{"item": "9887b438b58f", "verdict": "unsure", "why": "The manuals give the listed values but do not establish that the English edition is newer or governs."}
+{"item": "e31e462bd43c", "verdict": "correct"}
+{"item": "09b9f950bc36", "verdict": "correct"}
+{"item": "006a0101269e", "verdict": "correct"}
+{"item": "de0249773447", "verdict": "correct"}
+{"item": "f1e960b8213d", "verdict": "correct"}
+{"item": "506fce6fb2f0", "verdict": "correct"}
+{"item": "9584de3f1592", "verdict": "correct"}
+{"item": "9ee05ab0582a", "verdict": "correct"}
+{"item": "92b4de9c72e7", "verdict": "correct"}
+{"item": "ba5afcf85762", "verdict": "correct"}
+{"item": "e50b426fc855", "verdict": "correct"}
+{"item": "dd26bc41bfd4", "verdict": "correct"}
+{"item": "3d2bd1725719", "verdict": "correct"}
+{"item": "a7ea3f05545c", "verdict": "correct"}
+{"item": "8bddb25b81dd", "verdict": "correct"}
+{"item": "95d888dbc538", "verdict": "correct"}
+{"item": "d70f195e777f", "verdict": "correct"}
+{"item": "c2357786c724", "verdict": "correct"}
+{"item": "e1c1b099662f", "verdict": "correct"}
+{"item": "4720edc22372", "verdict": "correct"}
+{"item": "a0a7737580b3", "verdict": "correct"}
+{"item": "22bd35584e88", "verdict": "correct"}
+{"item": "d7aab5ef9861", "verdict": "correct"}
+{"item": "5c6d4b57fbac", "verdict": "correct"}
+{"item": "547013d9c7f0", "verdict": "correct"}
+{"item": "bfc0dd193586", "verdict": "correct"}
+{"item": "a4b53c037ea4", "verdict": "correct"}
+{"item": "d351440473d6", "verdict": "correct"}
+{"item": "101dd67395e3", "verdict": "correct"}
+{"item": "2de73d72fa7f", "verdict": "correct"}
+{"item": "37bb5ab1c247", "verdict": "correct"}
+{"item": "a005f9544a51", "verdict": "correct"}
+{"item": "db3892a901d3", "verdict": "correct"}
+{"item": "96d18600dfda", "verdict": "correct"}
+{"item": "a13c8ea526d2", "verdict": "wrong_meaning", "why": "The cited page describes alarm 10 as speed exceeding parameter 05-03, not high motor temperature or parameter 01-06 being incorrect."}
+{"item": "65a086d6db2a", "verdict": "correct"}
+{"item": "2adecc456694", "verdict": "correct"}
+{"item": "fa21efbfe532", "verdict": "correct"}
+{"item": "266d0e26a159", "verdict": "correct"}
+{"item": "3daec2ee09fa", "verdict": "correct"}
+{"item": "bfbf9aa34a5d", "verdict": "correct"}
+{"item": "a5fca31d2259", "verdict": "correct"}
+{"item": "8c2047130423", "verdict": "correct"}
+{"item": "d177ffc980ac", "verdict": "correct"}
+{"item": "9d3ec2fca65f", "verdict": "correct"}
+{"item": "62ccc5361d84", "verdict": "correct"}
+{"item": "880a815b868d", "verdict": "correct"}
+{"item": "8177be48e594", "verdict": "correct"}
+{"item": "9d88767f7364", "verdict": "correct"}
+{"item": "03dcbe6b46f0", "verdict": "correct"}
+{"item": "65bb83e64f06", "verdict": "correct"}
+{"item": "766bd94aca9e", "verdict": "correct"}
+{"item": "2fd7f62ccd09", "verdict": "correct"}
+{"item": "c977159db38e", "verdict": "correct"}
+{"item": "d96ba52efd10", "verdict": "incomplete", "why": "It gives Controlword bit 4 = 1 but omits setting 6098h to Method 1."}
+{"item": "4f5b2cd7aa24", "verdict": "correct"}
+{"item": "1b7ec57f4b14", "verdict": "correct"}
+{"item": "f15d9ba4ee1a", "verdict": "correct"}
+{"item": "c73a0d35f11c", "verdict": "correct"}
+{"item": "c8c28386d9a9", "verdict": "correct"}
+{"item": "a24a41f8d189", "verdict": "correct"}
+{"item": "fc7f52af52cb", "verdict": "correct"}
+{"item": "fb98558a9d8e", "verdict": "correct"}
+{"item": "a248d6fe8116", "verdict": "correct"}
+{"item": "d789178561db", "verdict": "correct"}
+{"item": "76983a21348f", "verdict": "correct"}
+{"item": "0c6db2befa58", "verdict": "correct"}
+{"item": "5a4abb2ccd92", "verdict": "correct"}
+{"item": "e557e84ab88d", "verdict": "correct"}
+{"item": "9e2edc3efbcf", "verdict": "correct"}
+{"item": "3a45957e4844", "verdict": "correct"}
+{"item": "009499de3f3c", "verdict": "correct"}
+{"item": "eb9c8fec92e8", "verdict": "correct"}
+{"item": "864f21b691e3", "verdict": "correct"}
+{"item": "7d748679d313", "verdict": "correct"}
+{"item": "1c21f09eafad", "verdict": "correct"}
+{"item": "45dc3f6b704d", "verdict": "correct"}
+{"item": "b53cb6d14fe8", "verdict": "correct"}
+{"item": "1d3b5715f2f2", "verdict": "correct"}
+{"item": "6a71d6e304d2", "verdict": "wrong_page", "why": "The cited page 46 supports the alarm protection and motor power cutoff, but does not state that ALM-OUT turns ON."}
+{"item": "364fde3eb3ac", "verdict": "correct"}
+{"item": "c478115f71d1", "verdict": "correct"}
+{"item": "aca96e393880", "verdict": "correct"}
+{"item": "2da73082843e", "verdict": "correct"}
+{"item": "61b75e3c7da3", "verdict": "wrong_value", "why": "The asked 4612h Monitor Data range is -32768 to +32767 counts, while the reply gives the different Dynamic Data range."}
+{"item": "053237a5c0f3", "verdict": "correct"}
+{"item": "432cae851c84", "verdict": "correct"}
+{"item": "56d80f9eb74c", "verdict": "correct"}
+{"item": "9e74d00b9172", "verdict": "correct"}
+{"item": "49696a50ed75", "verdict": "correct"}
+{"item": "803f83fe1de0", "verdict": "correct"}
+{"item": "4e1d3f9780b4", "verdict": "correct"}
+{"item": "78c9355a72ed", "verdict": "correct"}
+{"item": "69bf0b37e610", "verdict": "correct"}
+{"item": "52ca904e1fcf", "verdict": "correct"}
+{"item": "72d00c2cc896", "verdict": "correct"}
+{"item": "a1a225274198", "verdict": "correct"}
+{"item": "1e834a063a9b", "verdict": "correct"}
+{"item": "1d11d04cfc8d", "verdict": "correct"}
+{"item": "b9a3ec0c053a", "verdict": "correct"}
+{"item": "8522e30c9ab6", "verdict": "correct"}
+{"item": "828f2b0737c5", "verdict": "correct"}
+{"item": "ed53a0e09729", "verdict": "correct"}
+{"item": "d306beb9f39a", "verdict": "correct"}
+{"item": "bc292f79f9bb", "verdict": "correct"}
+{"item": "a0ba69242f8a", "verdict": "wrong_page", "why": "The cited Chinese pages say 1.75 ms applies above 19,200 bps, not at exactly 19,200 bps."}
+{"item": "0e260165b854", "verdict": "correct"}
+{"item": "c81ee0fd4892", "verdict": "correct"}
+{"item": "54ad4a70642f", "verdict": "correct"}
+{"item": "17699dd71385", "verdict": "correct"}
+{"item": "a6232244735a", "verdict": "correct"}
+{"item": "c7c3a6a1b10d", "verdict": "correct"}
+{"item": "cf160182b3a0", "verdict": "correct"}
+{"item": "607e27a55f00", "verdict": "correct"}
+{"item": "68d05494345d", "verdict": "correct"}
+{"item": "35951147972b", "verdict": "correct"}
+{"item": "c57c34037049", "verdict": "correct"}
+{"item": "7501232c112d", "verdict": "correct"}
+{"item": "e546199d74da", "verdict": "correct"}
+{"item": "0cb16836d1cc", "verdict": "correct"}
+{"item": "9f55730ff741", "verdict": "correct"}
+{"item": "f0abe3c8d84e", "verdict": "correct"}
+{"item": "5c5f88cdc62a", "verdict": "correct"}
+{"item": "43051748525e", "verdict": "correct"}
+{"item": "cd9de12b9e95", "verdict": "correct"}
+{"item": "96a944cde50b", "verdict": "wrong_page", "why": "Page 10 gives MIT_PMax and its default maximum effect but does not say the minimum is its negative."}
+{"item": "a116ee3462c7", "verdict": "correct"}
+{"item": "34ed246d414b", "verdict": "correct"}
+{"item": "f5b0591342bf", "verdict": "correct"}
+{"item": "fa5ca4bec205", "verdict": "correct"}
+{"item": "d345fa2055ab", "verdict": "correct"}
+{"item": "8594421a5b4c", "verdict": "correct"}
+{"item": "18f16c5a23ce", "verdict": "correct"}
+{"item": "75dd52136ee1", "verdict": "correct"}
+{"item": "b3c451bb2fb7", "verdict": "correct"}
+{"item": "ff4971b91a6a", "verdict": "correct"}
+{"item": "ef0e868fb38e", "verdict": "correct"}
+{"item": "050c4ac4c820", "verdict": "correct"}
+{"item": "6e3cf696bdb3", "verdict": "correct"}
+{"item": "7baa00fd4331", "verdict": "correct"}
+{"item": "78885f5ae8eb", "verdict": "correct"}
+{"item": "3f4a8a0ac02f", "verdict": "correct"}
+{"item": "49ca11ca85b9", "verdict": "correct"}
+{"item": "d6255da9c41a", "verdict": "correct"}
+{"item": "b0d609d3075a", "verdict": "correct"}
+{"item": "d5166fb58ebb", "verdict": "correct"}
+{"item": "24cb3ab661f1", "verdict": "correct"}
+{"item": "59b85ff86f00", "verdict": "correct"}
+{"item": "882f88f6140d", "verdict": "correct"}
+{"item": "77916d5b3d9b", "verdict": "correct"}
+{"item": "288ee3ac1e2f", "verdict": "correct"}
+{"item": "e46f3e261eae", "verdict": "correct"}
+{"item": "151c407e97e4", "verdict": "wrong_value", "why": "The −1 value is for MIT mode, while CSP requires 8."}
+{"item": "276d9117de41", "verdict": "correct"}
+{"item": "c3d0964c4d21", "verdict": "correct"}
+{"item": "ad4683e8ec21", "verdict": "correct"}
+{"item": "183f73af7618", "verdict": "correct"}
+{"item": "419f7c0b6bb3", "verdict": "correct"}
+{"item": "9ecb60a90a88", "verdict": "correct"}
+{"item": "54a88448bd9d", "verdict": "correct"}
+{"item": "0aa7f8f0ecb9", "verdict": "correct"}
+{"item": "1cb4dfdf7e78", "verdict": "correct"}
+{"item": "20c69abea7e7", "verdict": "correct"}
+{"item": "410e93a90e7d", "verdict": "correct"}
+{"item": "03cefc046f7f", "verdict": "correct"}
+{"item": "20b4df513b4f", "verdict": "correct"}
+{"item": "a07459e3469f", "verdict": "correct"}
+{"item": "ec78ed9fe1c1", "verdict": "correct"}
+{"item": "2bfc153707dc", "verdict": "correct"}
+{"item": "ce78b3801e7e", "verdict": "correct"}
+{"item": "0e2dd4184f3a", "verdict": "correct"}
+{"item": "9d30123432e1", "verdict": "correct"}
+{"item": "97258817683a", "verdict": "correct"}
+{"item": "3169a951a092", "verdict": "correct"}
+{"item": "0c76a507b1d7", "verdict": "correct"}
+{"item": "e4688c25fe55", "verdict": "correct"}
+{"item": "200ed00b748f", "verdict": "correct"}
+{"item": "5d5b05262510", "verdict": "correct"}
+{"item": "468c0560bb54", "verdict": "correct"}
+{"item": "5153cde28eee", "verdict": "correct"}
+{"item": "b40ca525109c", "verdict": "correct"}
+{"item": "8f3d6214c836", "verdict": "correct"}
+{"item": "5531d5302bdb", "verdict": "correct"}
+{"item": "b61a90326f1e", "verdict": "correct"}
+{"item": "33319711ec41", "verdict": "correct"}
+{"item": "6c16e6b3ae63", "verdict": "correct"}
+{"item": "b19dcfcaabae", "verdict": "correct"}
+{"item": "1437c9e5fe70", "verdict": "correct"}
+{"item": "2c853ae1a4c1", "verdict": "correct"}
+{"item": "38a543209ddf", "verdict": "correct"}
+{"item": "700b19c1458f", "verdict": "correct"}
+{"item": "faa01f1bf013", "verdict": "correct"}
+{"item": "7b0955430215", "verdict": "correct"}
+{"item": "83ff9a32b6aa", "verdict": "correct"}
+{"item": "5984f05cc40e", "verdict": "correct"}
+{"item": "9d4ba55b2807", "verdict": "correct"}
+{"item": "a1999988d2d7", "verdict": "correct"}
+{"item": "46cb0af9f380", "verdict": "correct"}
+{"item": "be346c85989a", "verdict": "correct"}
+{"item": "291c5071b5c9", "verdict": "wrong_meaning", "why": "The cited manual says broadcast requests are processed without a response; sequential replies describe a different Multi-drive mode."}
+{"item": "1bf30281062d", "verdict": "correct"}
+{"item": "cec7d33202b7", "verdict": "correct"}
+{"item": "fae5875dfdf0", "verdict": "correct"}
+{"item": "76bf0ab7e83c", "verdict": "correct"}
+{"item": "a683aac7d519", "verdict": "correct"}
+{"item": "a36730076729", "verdict": "correct"}
+{"item": "a0d4780fccc2", "verdict": "correct"}
+{"item": "b961f812265e", "verdict": "correct"}
+{"item": "17ab3615d671", "verdict": "correct"}
+{"item": "eab91b9190f5", "verdict": "correct"}
+{"item": "b6c76c21c684", "verdict": "correct"}
+{"item": "f7e6d62ee523", "verdict": "correct"}
+{"item": "c74d58b28c0d", "verdict": "correct"}
+{"item": "e9352c1bfa28", "verdict": "correct"}
+{"item": "eb793d7e317d", "verdict": "correct"}
+{"item": "f9ae787cbaa8", "verdict": "correct"}
+{"item": "94d809ca89b7", "verdict": "correct"}
+{"item": "b1615fcb56ac", "verdict": "correct"}
+{"item": "f4494ac62a4a", "verdict": "incomplete", "why": "The Chinese manual gives 100 Hz, but the English manual gives 50 Hz, and the reply omits that documented conflict."}
+{"item": "6a1a6f61debd", "verdict": "correct"}
+{"item": "25da73f89502", "verdict": "correct"}
+{"item": "dec84dea6a6e", "verdict": "incomplete", "why": "The reply gives the motor encoder but omits the reducer encoder asked about."}
+{"item": "0d1f19d5929b", "verdict": "correct"}
+{"item": "f4fcf930035c", "verdict": "correct"}
+{"item": "4e836771e127", "verdict": "correct"}
+{"item": "5cd68c7c47a7", "verdict": "wrong_meaning", "why": "The cited 18.0 Nm is a feedforward torque range/MIT setting effect, not a rated shaft torque."}
+{"item": "aee2e1198825", "verdict": "correct"}
+{"item": "8d2d820ab8d2", "verdict": "correct"}
+{"item": "52ee7249e650", "verdict": "correct"}
+{"item": "a8308be1b654", "verdict": "correct"}
+{"item": "d795d1d4b5b9", "verdict": "correct"}
+{"item": "4c65d1aad660", "verdict": "correct"}
+{"item": "3b3c57a0be4e", "verdict": "correct"}
+{"item": "318ede97e5d2", "verdict": "correct"}
+{"item": "bdf017ddcf77", "verdict": "correct"}
+{"item": "245c21481b66", "verdict": "wrong_page", "why": "第 47、59 頁未記載 300Ah 的 0022h 命令用途。"}
+{"item": "a1c39e547a2f", "verdict": "correct"}
+{"item": "a573011f5534", "verdict": "correct"}
+{"item": "6044f3210cfb", "verdict": "correct"}
+{"item": "823fb55dde56", "verdict": "correct"}
+{"item": "578a52f09978", "verdict": "correct"}
+{"item": "9d59b6bcbe18", "verdict": "wrong_value", "why": "負向限位加 Z pulse 應用 Method 1，且還需將 Controlword bit 4 設為 1；11 是另一種歸原方法。"}
+{"item": "24c6b6317ff2", "verdict": "correct"}
+{"item": "f4ba30b3afd6", "verdict": "correct"}
+{"item": "c6657d624e09", "verdict": "correct"}
+{"item": "9441421e20d2", "verdict": "correct"}
+{"item": "b78999568029", "verdict": "wrong_page", "why": "頁 32、34 記載的是 Heartbeat 訊息，並未支持所述 Boot-up CAN-ID。"}
+{"item": "9723ad1ce151", "verdict": "correct"}
+{"item": "845c46f17604", "verdict": "correct"}
+{"item": "031f929854b6", "verdict": "correct"}
+{"item": "332de393b171", "verdict": "correct"}
+{"item": "63f369996bb1", "verdict": "correct"}
+{"item": "3c2bf8675e5f", "verdict": "correct"}
+{"item": "7d4d8510206c", "verdict": "correct"}
+{"item": "16e4eac525cb", "verdict": "correct"}
+{"item": "7c85c6d127fa", "verdict": "correct"}
+{"item": "5d46be0bb089", "verdict": "correct"}
+{"item": "3e74373f1bbf", "verdict": "wrong_page", "why": "只有第 18 頁列出 A1X 的範圍與單位；第 14、16 頁沒有此事實。"}
+{"item": "2f97fc657e83", "verdict": "correct"}
+{"item": "a8ff5f638984", "verdict": "correct"}
+{"item": "13bf77cf17a3", "verdict": "correct"}
+{"item": "d1277020a0e4", "verdict": "correct"}
+{"item": "4abc94fc95f7", "verdict": "correct"}
+{"item": "8b53b92dcb8c", "verdict": "correct"}
+{"item": "3b7aa84728da", "verdict": "correct"}
+{"item": "9edc0e2f2732", "verdict": "correct"}
+{"item": "631bc716a646", "verdict": "correct"}
+{"item": "19709694379c", "verdict": "correct"}
+{"item": "c2af08c02389", "verdict": "correct"}
+{"item": "cdc1403a3b20", "verdict": "correct"}
+{"item": "e3f4c0058784", "verdict": "correct"}
+{"item": "f5a555731774", "verdict": "correct"}
+{"item": "2256b5d32fd0", "verdict": "correct"}
+{"item": "d16333d91d23", "verdict": "correct"}
+{"item": "3edc2c483326", "verdict": "correct"}
+{"item": "845f75a858e0", "verdict": "correct"}
+{"item": "00d887361695", "verdict": "correct"}
+{"item": "e7c7ff5e5f31", "verdict": "correct"}
+{"item": "3aea4c6ea037", "verdict": "correct"}
+{"item": "7fff540d773e", "verdict": "correct"}
+{"item": "4e654b8a41fa", "verdict": "correct"}
+{"item": "db4573efae0a", "verdict": "correct"}
+{"item": "216c059f174d", "verdict": "correct"}
+{"item": "87ad7dd93e6b", "verdict": "correct"}
+{"item": "52e8c20f366f", "verdict": "incomplete", "why": "問題問 CN5 要接的兩個點，回覆只指出 GND。"}
+{"item": "cc9d2fe407a9", "verdict": "correct"}
+{"item": "6f3ca6341c6b", "verdict": "correct"}
+{"item": "e898db97207a", "verdict": "correct"}
+{"item": "bbe9acc7d09e", "verdict": "correct"}
+{"item": "2630af9f79ba", "verdict": "correct"}
+{"item": "96d40523a18f", "verdict": "correct"}
+{"item": "dd50a1f9d780", "verdict": "correct"}
+{"item": "21d748b999a0", "verdict": "correct"}
+{"item": "b0bb3a9c1b03", "verdict": "correct"}
+{"item": "32aa47f6e263", "verdict": "correct"}
+{"item": "96b4c8cb5b6b", "verdict": "wrong_meaning", "why": "第 14 頁說明 BUSY-OUT 在馬達未激磁時關閉，不能據此說它在馬達未旋轉時必定關閉；這也與回覆前句相矛盾。"}
+{"item": "2969bd882761", "verdict": "correct"}
+{"item": "3cc003ba32c5", "verdict": "correct"}
+{"item": "49ea21ff29ec", "verdict": "correct"}
+{"item": "75bb147ae772", "verdict": "correct"}
+{"item": "df960137b12a", "verdict": "correct"}
+{"item": "1ac23f035c7a", "verdict": "correct"}
+{"item": "3d8c298f445b", "verdict": "correct"}
+{"item": "6d6f3b165a9b", "verdict": "correct"}
+{"item": "a0a9f06dc988", "verdict": "correct"}
+{"item": "841b4c0bb5f3", "verdict": "wrong_meaning", "why": "問題問如何切換位置控制模式，回覆卻描述另一個僅適用於速度與 Duty 模式的參數。"}
+{"item": "b3633713c892", "verdict": "correct"}
+{"item": "f148ba26dea1", "verdict": "correct"}
+{"item": "d62815c05cef", "verdict": "correct"}
+{"item": "09baed16dd5f", "verdict": "correct"}
+{"item": "7898c4a01e83", "verdict": "correct"}
+{"item": "475bbb761277", "verdict": "correct"}
+{"item": "d0d1b921513c", "verdict": "correct"}
+{"item": "c0d4de007f94", "verdict": "incomplete", "why": "手冊還指出參數 01-06 設定錯誤也可能造成 alarm code 10。"}
+{"item": "06ec76088ea3", "verdict": "correct"}
+{"item": "377375b6a4ab", "verdict": "correct"}
+{"item": "d1f4fefb31af", "verdict": "correct"}
+{"item": "99612a98c2eb", "verdict": "wrong_value", "why": "回覆列出的是校正手冊中依參數條件變化的馬達解析度，未給出題目所問馬達與減速機皆為 14+ bit 的規格。"}
+{"item": "4fa5c5bd178b", "verdict": "correct"}
+{"item": "b3288bbbc9c9", "verdict": "unsure", "why": "手冊只列出 F.00 修訂版及其變更，沒有說明新出廠驅動器載入的韌體版本。"}
+{"item": "1033305aee5e", "verdict": "unsure", "why": "手冊只記載 STO 功能與電源範圍，未提供 SIL 認證等級。"}
+{"item": "fabe96ea9d9f", "verdict": "wrong_meaning", "why": "第 5 頁的 ±18.0 Nm 是前饋力矩範圍，並非驅動器的額定軸扭矩。"}

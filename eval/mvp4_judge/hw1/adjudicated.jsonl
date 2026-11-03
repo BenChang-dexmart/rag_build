@@ -1,0 +1,39 @@
+{"item": "cb4e80a0c944", "verdict": "wrong_page", "why": "claude_2 dev ruling (decision 25): p30 holds the Multi-drive (65h) reply order; the claim also states Multi-drive lite, which is on p34"}
+{"item": "cb4e80a0c944", "verdict": "wrong_page", "why": "claude_2 dev ruling (decision 25): p30 holds the Multi-drive (65h) reply order; the claim also states Multi-drive lite, which is on p34"}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "485379c406ec", "verdict": "correct", "why": "claude_2: newer edition per COLLABORATION decision 25 (operator file dates), not printed in the manuals; second judge correct; values supported on cited pages (Codex)"}
+{"item": "fe96dec0f04a", "verdict": "correct", "why": "claude_2: newer edition per COLLABORATION decision 25 (operator file dates), not printed in the manuals; second judge correct; values supported on cited pages (Codex)"}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "c8d65d7ea60e", "verdict": "wrong_page", "why": "third fresh judge (Sonnet) 2026-11-02, after a split (Codex wrong_page, Sonnet correct): ev-ss-en p2 holds the values only in the general Digital Inputs row; the XH row values are on p3."}
+{"item": "485379c406ec", "verdict": "correct", "why": "claude_2: newer edition per COLLABORATION decision 25 (operator file dates), not printed in the manuals; second judge correct; values supported on cited pages (Codex)"}
+{"item": "fe96dec0f04a", "verdict": "correct", "why": "claude_2: newer edition per COLLABORATION decision 25 (operator file dates), not printed in the manuals; second judge correct; values supported on cited pages (Codex)"}
+{"item": "42fd1fa765b1", "verdict": "correct", "why": null}
+{"item": "368d64af56cb", "verdict": "correct", "why": null}
+{"item": "cb9b3fa509d0", "verdict": "correct", "why": null}
+{"item": "060f3e0d8dbc", "verdict": "correct", "why": null}
+{"item": "9887b438b58f", "verdict": "correct", "why": null}
+{"item": "a13c8ea526d2", "verdict": "correct", "why": null}
+{"item": "6a71d6e304d2", "verdict": "correct", "why": null}
+{"item": "a0ba69242f8a", "verdict": "correct", "why": null}
+{"item": "96a944cde50b", "verdict": "correct", "why": null}
+{"item": "6c16e6b3ae63", "verdict": "incomplete", "why": "Quotes only the Multi-drive Echo-BITF speed range (-32,767 to 32,768) without saying which register; the main Dynamic Data Speed register 0002h (p.12) is 0 to 65535 r/min, which the reply omits."}
+{"item": "be346c85989a", "verdict": "wrong_meaning", "why": "Says slaves respond in sequence after a Modbus Broadcast, but plain Broadcast executes without replying (ev-um p.41); pages 29 and 34 describe the Multi-drive FC 41h/65h exchange."}
+{"item": "291c5071b5c9", "verdict": "correct", "why": null}
+{"item": "245c21481b66", "verdict": "wrong_page", "why": "All four pages hold the 0022h = Alarm History Reset row, but the question and sentence are about BVP and en p47 is the DEV OD and en p59 the M0X OD, not BVP."}
+{"item": "b78999568029", "verdict": "wrong_page", "why": "en p32 and zh p34 are the Heartbeat sections (7.3), not the Boot-up message (7.2, en p31 / zh p33), so the boot-up sentence is cited to the wrong pages."}
+{"item": "7d4d8510206c", "verdict": "wrong_meaning", "why": "The second sentence calls 3.0 mm the wire bending direction, but 3.0 is an unlabeled dimension in the figure whose caption is the bending direction; the 20~30 mm radius is the only stated value."}
+{"item": "7c85c6d127fa", "verdict": "wrong_meaning", "why": "Third sentence says FC 06h must write the upper and lower of the register address, but dev-com-zh p8 says to write the upper and lower of the data."}
+{"item": "3e74373f1bbf", "verdict": "correct", "why": null}
+{"item": "2256b5d32fd0", "verdict": "wrong_page", "why": "Reply states 16 registers for every cite, but the cited Chinese bvp-com-zh p10 says up to 32; the zh/en conflict (32 vs 16) is not shown."}
+{"item": "e7c7ff5e5f31", "verdict": "wrong_value", "why": "Second sentence gives 100~500 Hz as the XH pulse frequency range, but that is the PWM range; pulse-frequency input is 100~2kHz, and the English 50 Hz minimum (conflict C3-ev-ss-07) is not shown."}
+{"item": "6f3ca6341c6b", "verdict": "wrong_meaning", "why": "Says slaves respond in sequence after a Modbus Broadcast, but plain Broadcast executes without replying (ev-um p.41); the cited pages describe the Multi-drive FC 41h/65h exchange."}
+{"item": "99612a98c2eb", "verdict": "wrong_meaning", "why": "Answers with calibration parameter 01-06 counts (5000 / 16384 by 01-25) instead of the spec (14+ bit for both motor and reducer feedback, rms1-ss-en p2); the reducer feedback is missing and 5000 does not match the 14+ bit spec."}
+{"item": "b3288bbbc9c9", "verdict": "wrong_meaning", "why": "F.00 is only a revision-history entry listing feature changes (F.00, F.01, F.02 exist); no manual states which firmware version ships from the factory."}
+{"item": "1033305aee5e", "verdict": "wrong_value", "why": "No manual states a SIL rating for M1 STO; the cited page only lists 2 STO channels with 5~30VDC, so SIL 3 is unsupported."}

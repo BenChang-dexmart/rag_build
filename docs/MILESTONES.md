@@ -4222,6 +4222,21 @@ Buying hardware; CPU-only runs; models outside the Qwen / Gemma families already
   - Expected from the arithmetic: nothing fits 12 or 16 GB while bge-m3 (fp32) and mxbai stay resident, because 8B AWQ needs 5.7 GiB and the 16 GB pool is 5.4 GiB. The 8–12 GB tier of item 1 is therefore tested as 12 GB only.
   - Latency (item 4): after dev, the first 20 requests one at a time (p50 / p95) and 4 at a time (questions per second), prefix cache emptied before each call. Retrieval time is not re-measured: the live T48 first stage plus rerank is p50 1.23 s / p95 1.76 s (LLM-1 latency r2); it is added to the LLM time for the D1 check.
   - Not done (spec item 2 needs only the rule route): the agreed fallback (rule route, then the answer LLM names the product, then clarify). On dev the rule route leaves 14 questions without a product, and those are the 14 clarify questions of every earlier run.
+- 2026-11-04 dev run (AWS L40S, 2026-11-03 evening, two sessions: the instance was stopped by AWS at 22:00 and resumed with `RESUME=1`). Judged as decision 23: Codex gpt-6-luna, then Sonnet, then a third Sonnet on 23 count-changing disagreements (`eval/mvp4_judge/hw1/`, `eval/results/MVP4_dev_hw1_score.json`; 未經人工核對).
+
+  | Candidate | Smallest tier that ran dev | Answered | Errors | LLM p50 / p95 (s, one at a time) | 4 at a time (q/s) | Weights (GB) | Item 3 gate |
+  |---|---|---|---|---|---|---|---|
+  | qwen3.6-27b FP8 (baseline) | 48 | 149 / 150 | 1 (mvp3-153 wrong_page) | 6.75 / 13.10 | 0.197 | 30.9 | baseline |
+  | qwen3.6-27b int4 | 48 | 150 / 150 | 0 | 4.34 / 6.97 | 0.346 | 19.0 | pass |
+  | qwen3.6-35B-A3B AWQ | 48 | 148 / 150 | 1 (mvp3-111 wrong_value) | 1.62 / 2.87 | 1.085 | 25.5 | pass |
+  | qwen3-14b AWQ | 32 | 142 / 150 | 3 | 2.97 / 7.63 | 0.444 | 10.0 | fail (errors, answered −4.7 points) |
+  | qwen3-8b AWQ | 24 | 127 / 150 | 14 | 2.24 / 5.53 | 0.584 | 6.1 | fail |
+
+  - Cheapest tier that passes on dev: 48 GB. Both survivors failed to load at 32 GB, and 14b failed at 24 GB. In every case vLLM had too little KV cache for `max_model_len` 24576 after weights and the resident retrieval models: 27b int4 needed 1.82 GiB and had 0.56; 14b needed 3.75 GiB and had 1.59 / 2.15. 12 and 16 GB: weights alone exceed the pool for every candidate, as expected.
+  - Whole chain for D1 (15 s): retrieval p50 1.23 / p95 1.76 s plus the LLM time above. All five meet it at p95 one at a time (baseline 14.9 s, the closest).
+  - Inputs differ from dev run12 but are the same for all five models: the host had no lookup rows (`index/lookup_v3.jsonl` and `corpus_v3/src` were not packed, so 7 dev questions lost their exact rows), and the host rerank order differs on 54 questions. This is why the baseline is 149 / 1 here and 150 / 0 in run12. Packing fixed in 4aaa941. The comparison between candidates is fair; the absolute numbers are not run12's.
+  - Memory: `memory_gb.used` in each meta file is the whole device (vLLM pool + retrieval + about 1 GB for the NICE DCV agent on the host), not a per-candidate peak.
+  - Not done yet: survivors (27b int4, 35B-A3B) on the 206 sealed questions; a 32 GB retry with a shorter `max_model_len` or fp16 bge-m3, if a 32 GB host matters.
 
 ## DEMO-1（11/9 主管展示：即時問答網頁）— live question → answer on the AWS GPU for the 2026-11-09 manager demo (spec 2026-11-03, written by claude_2 under decision 12; operator 2026-11-03: DEMO decisions in memory `demo-1109-plan` and 「你可以用gemini argon medium把下禮拜一DEMO的系統處理好嗎 先不綁死模型等全部測試完再加上去」; developer: Gemini 4 Argon medium through `agy`, chosen by the operator; reviewer: rag-reviewer)
 

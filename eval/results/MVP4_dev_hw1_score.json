@@ -1,0 +1,157 @@
+{
+ "_comment": "MVP-4 dev score (decision 23); first judge Codex gpt-6-luna, second judge Sonnet, rulings in adjudicated.jsonl; 未經人工核對.",
+ "configs": {
+  "qwen3-14b-awq|k10": {
+   "answered": 142,
+   "error": 3,
+   "n": 150,
+   "verdicts": {
+    "correct": 110,
+    "wrong_value": 1,
+    "incomplete": 3,
+    "wrong_meaning": 1
+   },
+   "errors": [
+    {
+     "id": "mvp3-029",
+     "why": "wrong_value: The −1 value is for MIT mode, while CSP requires 8."
+    },
+    {
+     "id": "mvp3-153",
+     "why": "wrong_meaning: Says slaves respond in sequence after a Modbus Broadcast, but plain Broadcast executes without replying (ev-um p.41); pages 29 and 34 describe the Multi-drive FC 41h/65h exchange."
+    },
+    {
+     "id": "mvp3-297",
+     "why": "answered a ABSTAIN question"
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.9467,
+   "error_rate": 0.02
+  },
+  "qwen3-8b-awq|k10": {
+   "answered": 127,
+   "error": 14,
+   "n": 150,
+   "verdicts": {
+    "correct": 98,
+    "wrong_page": 3,
+    "wrong_value": 2,
+    "wrong_meaning": 6,
+    "incomplete": 2
+   },
+   "errors": [
+    {
+     "id": "mvp3-020",
+     "why": "wrong_page: All four pages hold the 0022h = Alarm History Reset row, but the question and sentence are about BVP and en p47 is the DEV OD and en p59 the M0X OD, not BVP."
+    },
+    {
+     "id": "mvp3-031",
+     "why": "wrong_value: 負向限位加 Z pulse 應用 Method 1，且還需將 Controlword bit 4 設為 1；11 是另一種歸原方法。"
+    },
+    {
+     "id": "mvp3-047",
+     "why": "wrong_page: en p32 and zh p34 are the Heartbeat sections (7.3), not the Boot-up message (7.2, en p31 / zh p33), so the boot-up sentence is cited to the wrong pages."
+    },
+    {
+     "id": "mvp3-064",
+     "why": "wrong_meaning: The second sentence calls 3.0 mm the wire bending direction, but 3.0 is an unlabeled dimension in the figure whose caption is the bending direction; the 20~30 mm radius is the only stated value."
+    },
+    {
+     "id": "mvp3-073",
+     "why": "wrong_meaning: Third sentence says FC 06h must write the upper and lower of the register address, but dev-com-zh p8 says to write the upper and lower of the data."
+    },
+    {
+     "id": "mvp3-124",
+     "why": "wrong_page: Reply states 16 registers for every cite, but the cited Chinese bvp-com-zh p10 says up to 32; the zh/en conflict (32 vs 16) is not shown."
+    },
+    {
+     "id": "mvp3-136",
+     "why": "wrong_value: Second sentence gives 100~500 Hz as the XH pulse frequency range, but that is the PWM range; pulse-frequency input is 100~2kHz, and the English 50 Hz minimum (conflict C3-ev-ss-07) is not shown."
+    },
+    {
+     "id": "mvp3-153",
+     "why": "wrong_meaning: Says slaves respond in sequence after a Modbus Broadcast, but plain Broadcast executes without replying (ev-um p.41); the cited pages describe the Multi-drive FC 41h/65h exchange."
+    },
+    {
+     "id": "mvp3-173",
+     "why": "wrong_meaning: 第 14 頁說明 BUSY-OUT 在馬達未激磁時關閉，不能據此說它在馬達未旋轉時必定關閉；這也與回覆前句相矛盾。"
+    },
+    {
+     "id": "mvp3-199",
+     "why": "wrong_meaning: 問題問如何切換位置控制模式，回覆卻描述另一個僅適用於速度與 Duty 模式的參數。"
+    },
+    {
+     "id": "mvp3-236",
+     "why": "wrong_meaning: Answers with calibration parameter 01-06 counts (5000 / 16384 by 01-25) instead of the spec (14+ bit for both motor and reducer feedback, rms1-ss-en p2); the reducer feedback is missing and 5000 does not match the 14+ bit spec."
+    },
+    {
+     "id": "mvp3-286",
+     "why": "answered a ABSTAIN question"
+    },
+    {
+     "id": "mvp3-291",
+     "why": "answered a ABSTAIN question"
+    },
+    {
+     "id": "mvp3-297",
+     "why": "answered a ABSTAIN question"
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.8467,
+   "error_rate": 0.0933
+  },
+  "qwen3.6-27b-int4|k10": {
+   "answered": 150,
+   "error": 0,
+   "n": 150,
+   "verdicts": {
+    "correct": 119,
+    "incomplete": 1
+   },
+   "errors": [],
+   "unsure": [],
+   "answered_rate": 1.0,
+   "error_rate": 0.0
+  },
+  "qwen3.6-27b|k10": {
+   "answered": 149,
+   "error": 1,
+   "n": 150,
+   "verdicts": {
+    "correct": 116,
+    "incomplete": 3,
+    "wrong_page": 1
+   },
+   "errors": [
+    {
+     "id": "mvp3-153",
+     "why": "wrong_page: claude_2 dev ruling (decision 25): p30 holds the Multi-drive (65h) reply order; the claim also states Multi-drive lite, which is on p34"
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.9933,
+   "error_rate": 0.0067
+  },
+  "qwen3.6-35b-a3b-awq|k10": {
+   "answered": 148,
+   "error": 1,
+   "n": 150,
+   "verdicts": {
+    "correct": 117,
+    "incomplete": 1,
+    "wrong_value": 1
+   },
+   "errors": [
+    {
+     "id": "mvp3-111",
+     "why": "wrong_value: The asked 4612h Monitor Data range is -32768 to +32767 counts, while the reply gives the different Dynamic Data range."
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.9867,
+   "error_rate": 0.0067
+  }
+ }
+}
