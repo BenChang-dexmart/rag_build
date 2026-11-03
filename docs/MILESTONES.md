@@ -4118,6 +4118,41 @@ The 3 PH-7 non-answers that need a GPU rerun (2 LLM declines, 1 alarm-table row 
 - 2026-11-03 offline `recheck` (no GPU): PH-7 run1 → 2 of 74 replies gain claims (the two diagnosed false drops); PH-4 run5 0 / 74, MVP-3 sealed run7 0 / 150, dev run8 0 / 150. The 2 changed PH-7 replies judged as decision 23 (Codex and Sonnet both correct): **PH-7 after PH-8 71 / 74 answered (95.9 %), 0 errors** (`/data/mvp6-sealed/run2/`). Not blind: the rules came from these two failures.
 - 2026-11-03 rag-reviewer `reviews/2026-11-03-PH8.md`: 有條件通過. Fixed: 🟡 an accepted `...` quote is written back as its source-line span so the line's notes still show; VAC no longer counts as V; quote pieces must be whole (no `24` in `240`). Re-run unchanged (same 2 replies, same cites, 71 / 74, 0 errors). claude_2 ACCEPTED（待最終驗收）.
 
+## PH-9（第三批高風險保留題）— a fresh sealed set to measure PH-8 and PH-10 blind (spec 2026-11-03, written by claude_2 under decision 12)
+
+### Items
+
+1. 100 questions by Codex (gpt-6-luna, max): `eval/mvp7_QBRIEF.md` on top of `eval/mvp6_QBRIEF.md`, batches h5 (zh) and h6 (en), same counts as PH-4. The brief asks for customer wording (everyday words, not always the manual's term), so PH-9 is not like-for-like with PH-4 and PH-7.
+2. Sealed under `/data/mvp7-sealed/` (mode 700), never in git; claude_2 does not read question text. `eval/check_mvp_questions.py` PASS per batch.
+3. Overlap with MVP-3, PH-4 and PH-7 questions dropped by `eval/mvp5_overlap.py mvp7` (counts only).
+4. Scored once at the next GPU session with the PH-10 code, judged as decision 23; this first score is the record.
+
+### Out of scope
+
+Changing the pipeline because of this set before it is scored.
+
+### Result
+
+- (pending)
+
+## PH-10（回答格式＋口語對應＋同章節下一段）— the three changes for the 11/9 DEMO and the 3 PH-7 non-answers that need a GPU run (spec 2026-11-03, written by claude_2 under decision 12; operator 2026-11-03 DEMO decisions: the LLM decides concise or detailed; GPU today for format, the 3 remaining and the blind set)
+
+### Items
+
+1. `answer_type` (`concise` / `detailed`) in the same JSON call, after the claims; layout only. Concise: the claims in one paragraph, the notices under it. Detailed: numbered claims (a single claim is not numbered), one per line, each with its notices. Missing or unknown: detailed. Every kept claim and every notice appears in both layouts (demo assert).
+2. Prompt rule: customers use everyday words; when a passage names the manual's term for what the question describes, answer with that term. The `insufficient` rule is not loosened.
+3. Sibling chunk: a retrieved chunk of at most 300 characters also carries the next chunk of its section (one chunk; every chunk is under 3,000 characters, so a widened passage is at most about 3,300) unless that chunk is already in the list; written `a+b` in `chunk_ids`; switch `DEXRAG_SIBLING=0`.
+4. Measured: offline, gold evidence text inside the top-10 context before vs after item 3 (dev; PH-4 and PH-7 counts only). GPU (qwen3.6-27b, k10): dev, PH-4, PH-7 against their earlier runs (answered, errors, and every ABSTAIN-expected item stays abstained or clarified); PH-9 blind record; `answer_type` accuracy on dev (value → concise; meaning, setup → detailed; target ≥ 90 %), counts only on sealed sets.
+
+### Out of scope
+
+Deploy-1 (operator: 「今天先不做DEMO展示先把事情用完」); the slides; a separate dev arm per change (the prompt rule and `answer_type` are measured together).
+
+### Result
+
+- 2026-11-03 offline, item 3 (`eval/ph10_widen.py`, k10 contexts of the latest runs): dev 3 passages widened, gold evidence text in context 117 → 117 of 120; PH-4 0 widened, 64 → 64 of 65; PH-7 3 widened, 61 → 62 of 63. Mean added characters per question 0–59. Short chunks with a next chunk in their section are rare (33 of 549 short chunks). MVP-3 sealed run7 stores no chunk ids, so it is not measured offline.
+- 2026-11-03 rag-reviewer (before the GPU run) `reviews/2026-11-03-PH10.md`: 有條件通過. Fixed: 🟡 concise English claims were joined without a space (now one space; zh none); spec wording made exact (a single detailed claim is not numbered; a widened passage is at most about 3,300 characters); the offline measurement is `eval/ph10_widen.py`. Noted: the dev run8 rerender changes one cite (mvp3-020 p76 → p49) from the PH-6/PH-8 cite rules, not PH-10; the GPU run rebuilds every reply anyway.
+
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 
 ### Items

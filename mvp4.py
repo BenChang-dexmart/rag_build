@@ -31,12 +31,13 @@ REQ, OUT = m3.JOB / "mvp4_requests.jsonl", m3.JOB / "mvp4_out"
 KS = (6, 10)  # decision 23.3: measured on dev, the lower error rate wins
 MODELS = ("gemma4-26b-moe", "qwen3-14b", "qwen3.6-27b")  # the LLM1 candidates (llm1_host.MODELS)
 MAX_TOKENS = 2000
-SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "claims"],
+SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "claims", "answer_type"],
           "properties": {"status": {"type": "string", "enum": ["answer", "insufficient"]},
                          "claims": {"type": "array", "maxItems": 4, "items": {
                              "type": "object", "additionalProperties": False, "required": ["text", "passage", "quote"],
                              "properties": {"text": {"type": "string"}, "passage": {"type": "integer"},
-                                            "quote": {"type": "string"}}}}}}
+                                            "quote": {"type": "string"}}}},
+                         "answer_type": {"type": "string", "enum": ["concise", "detailed"]}}}  # PH-10: layout only
 CLARIFY = {"zh": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
            "en": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know."}
 ABSTAIN = {"zh": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
@@ -52,6 +53,30 @@ def lang(text: str) -> str:
 
 def questions(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text("utf-8").splitlines() if x.strip()]
+
+
+SIBLING = os.environ.get("DEXRAG_SIBLING", "1") == "1"  # PH-10 switch
+SHORT = 300
+
+
+def widen(ids: list[str], by_id: dict[str, dict]) -> list[str]:
+    """PH-10: a short retrieved chunk (<= 300 characters, often a section intro whose table is the next chunk) also
+    carries the next chunk of its section (at most one chunk, under 3,000 characters), unless it is already in the list.
+    A widened passage is written 'a+b'."""
+    out = []
+    for cid in ids:
+        m = re.fullmatch(r"(.*:s\d+:c)(\d+)", cid)
+        nxt = m and f"{m[1]}{int(m[2]) + 1:0{len(m[2])}d}"
+        if SIBLING and m and by_id[cid]["n_chars"] <= SHORT and nxt in by_id and nxt not in ids:
+            cid = f"{cid}+{nxt}"
+        out.append(cid)
+    return out
+
+
+def passage(cid: str, by_id: dict[str, dict]) -> dict:
+    """The chunk, or for 'a+b' chunk a with b's text appended and the page span of both."""
+    a, *b = (by_id[x] for x in cid.split("+"))
+    return a if not b else a | {"text": a["text"] + "\n" + b[0]["text"], "pages": [a["pages"][0], max(a["pages"][-1], b[0]["pages"][-1])]}
 
 
 def messages(question: str, chunks: list[dict]) -> list[dict]:
@@ -79,8 +104,10 @@ def retrieved(qs: list[dict]) -> dict[str, list[dict] | None]:
 
 def requests(qs: list[dict], path: Path = REQ, models=MODELS, ks=KS) -> int:
     got = retrieved(qs)
-    rows = [{"key": f"{mdl}|{q['id']}|k{k}", "model": mdl, "messages": messages(q["question"], got[q["id"]][:k]),
-             "schema": SCHEMA, "max_tokens": MAX_TOKENS, "chunk_ids": [c["chunk_id"] for c in got[q["id"]][:k]]}
+    by_id = {c["chunk_id"]: c for c in retrieve.load_chunks()}
+    ids = {(q["id"], k): widen([c["chunk_id"] for c in got[q["id"]][:k]], by_id) for k in ks for q in qs if got[q["id"]]}
+    rows = [{"key": f"{mdl}|{q['id']}|k{k}", "model": mdl, "messages": messages(q["question"], [passage(c, by_id) for c in ids[q["id"], k]]),
+             "schema": SCHEMA, "max_tokens": MAX_TOKENS, "chunk_ids": ids[q["id"], k]}
             for mdl in models for k in ks for q in qs if got[q["id"]]]
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     print(f"mvp4 requests: {len(rows)} ({sum(v is None for v in got.values())} clarify without LLM)", flush=True)
@@ -247,7 +274,8 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
     if not kept:
         return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
-    return {"status": "answer", "reply": render(lg, kept), "claims": kept, "dropped": dropped}
+    kind = "concise" if (o or {}).get("answer_type") == "concise" else "detailed"  # unsure or missing: detailed
+    return {"status": "answer", "reply": render(lg, kept, kind), "claims": kept, "dropped": dropped, "answer_type": kind}
 
 
 TAG_RX = re.compile(r"\[(中英版不一致|手冊不一致|手冊疑似錯誤|待確認|來源遮擋)[：:]([^\]]*)\]")
@@ -406,16 +434,19 @@ def on_quote(line: str, at: int, q: str) -> bool:
     return i >= 0 and i < pre <= i + len(q)
 
 
-def render(lg: str, kept: list[dict]) -> str:
-    """One line per claim with its page; after it, notices for annotations its quote leaves out (each once)."""
-    lines, seen = [], set()
-    for cl in kept:
-        lines.append(f"{cl['text']}（{where(lg, *cl['cite'])}）")
+def render(lg: str, kept: list[dict], kind: str = "detailed") -> str:
+    """Every claim with its page and the notices for annotations its quote leaves out (each once). PH-10 layout only:
+    concise puts the claims in one paragraph and the notices under it; detailed numbers the claims, one per line,
+    each followed by its notices. The claims and notices are the same either way."""
+    seen, body, extra = set(), [], []
+    for i, cl in enumerate(kept, 1):
+        line = f"{cl['text']}（{where(lg, *cl['cite'])}）"
+        body.append(line if kind == "concise" or len(kept) == 1 else f"{i}. {line}")
         for n in notes(lg, cl):
             if n not in seen:
                 seen.add(n)
-                lines.append(n)
-    return "\n".join(lines)
+                (extra if kind == "concise" else body).append(n)
+    return "\n".join([("" if lg == "zh" else " ").join(body) if kind == "concise" else "\n".join(body)] + extra)
 
 
 def answers(qs: list[dict], name: str, run: str | None = None) -> Path:
@@ -439,7 +470,7 @@ def answers(qs: list[dict], name: str, run: str | None = None) -> Path:
         for k in sorted({int(x.rsplit("|k", 1)[1]) for x in outs}):
             for q in qs:
                 key = f"{mdl}|{q['id']}|k{k}"
-                chunks = None if got[q["id"]] is None else [by_id[c] for c in reqs[key]]
+                chunks = None if got[q["id"]] is None else [passage(c, by_id) for c in reqs[key]]
                 rows.append({"model": mdl, "k": k, "id": q["id"], "chunk_ids": reqs.get(key)} | answer(q, outs.get(key), chunks))
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     print(f"mvp4 answers: {len(rows)} rows -> {path.relative_to(ROOT)}")
@@ -477,7 +508,7 @@ def rerender(src: Path, out: Path, qfile: Path) -> None:
     for r in map(json.loads, src.read_text("utf-8").splitlines()):
         if r["status"] == "answer":
             r = r | {"claims": [recite(cl) for cl in r["claims"]]}
-            r["reply"] = render(lg[r["id"]], r["claims"])
+            r["reply"] = render(lg[r["id"]], r["claims"], r.get("answer_type", "detailed"))
         rows.append(r)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
@@ -496,9 +527,9 @@ def recheck(src: Path, out: Path, qfile: Path) -> None:
     rows, changed = [], []
     for r in map(json.loads, src.read_text("utf-8").splitlines()):
         if r.get("dropped") and r.get("chunk_ids"):
-            chunks = [by_id[c] for c in r["chunk_ids"]]
+            chunks = [passage(c, by_id) for c in r["chunk_ids"]]
             claims = [{k: v for k, v in cl.items() if k not in strip} for cl in r["claims"] + r["dropped"]]
-            new = answer(qs[r["id"]], {"text": json.dumps({"status": "answer", "claims": claims}, ensure_ascii=False)}, chunks)
+            new = answer(qs[r["id"]], {"text": json.dumps({"status": "answer", "claims": claims, "answer_type": r.get("answer_type")}, ensure_ascii=False)}, chunks)
             if len(new["claims"]) > len(r["claims"]):
                 r = r | {k: new[k] for k in ("status", "reply", "claims", "dropped")}
                 changed.append(f'{r["model"]}|{r["id"]}|k{r["k"]}')
@@ -626,6 +657,19 @@ def demo() -> None:
     zh3 = [x for _, n, x in src_lines("bvp-com-zh") if "Tb3" in n and "10" in n][0]
     r = render("zh", [{"text": "需 C3.5 + 10 ms 以上。", "quote": mvp_index.ws(zh3), "cite": ["bvp-com-zh", 4, 4]}])
     assert r.startswith("需 C3.5 + 10 ms 以上。") and "較新版（英文版）：C3.5 plus 5ms（BVP Communication Manual，第 3 頁）" in r, r
+    two = [{"text": "需 C3.5 + 10 ms 以上。", "quote": mvp_index.ws(zh3), "cite": ["bvp-com-zh", 4, 4]},
+           {"text": "接 A1 與 GND。", "quote": "外部直流電壓連接至 A1、GND。", "cite": ["ev-um", 19, 19]}]
+    rc, rd = render("zh", two, "concise"), render("zh", two, "detailed")  # PH-10: same claims and notices, layout only
+    assert rd.startswith("1. 需") and "\n2. 接" in rd and rc.startswith("需") and "\n" in rc and "1. " not in rc, (rc, rd)
+    assert render("en", [{"text": "A.", "quote": "q", "cite": ["ev-um", 19, 19]}] * 2, "concise").count("A.（") == 2
+    assert " A.（" in render("en", [{"text": "A.", "quote": "q", "cite": ["ev-um", 19, 19]}] * 2, "concise")
+    assert sorted(rc.replace("\n", "")) == sorted(rd.replace("\n", "").replace("1. ", "").replace("2. ", "")), (rc, rd)
+    by = {c["chunk_id"]: c for c in retrieve.load_chunks()}
+    sh = next(c for c in by if by[c]["n_chars"] <= SHORT and c[:-3] + f"{int(c[-3:]) + 1:03d}" in by)
+    nx = sh[:-3] + f"{int(sh[-3:]) + 1:03d}"
+    assert widen([sh], by) == [f"{sh}+{nx}"] and widen([sh, nx], by) == [sh, nx]  # already listed: not added twice
+    long_ = next(c for c in by if by[c]["n_chars"] > SHORT)
+    assert widen([long_], by) == [long_] and passage(f"{sh}+{nx}", by)["text"].endswith(by[nx]["text"])
     crc = [(p, x) for p, n, x in src_lines("bvp-com-zh") if "CRC (上位)" in x and "[中英版不一致" in x][0]  # rows with different notes
     r = notes("zh", {"quote": "CRC (上位)", "text": "CRC 上位", "cite": ["bvp-com-zh", crc[0], crc[0]]})
     assert any("較新的英文版" in n for n in r), r  # older side: never silent
