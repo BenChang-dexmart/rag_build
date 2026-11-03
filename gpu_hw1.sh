@@ -9,18 +9,24 @@ mkdir -p gpu_job/out
 LOG=gpu_job/out/hw1.log
 FULL=gpu_job/out/hw1_full.log
 exec > >(tee "$LOG") 2>&1
-SKIP_ID=1 bash gpu_mvp3.sh "$DEADLINE" | tee gpu_job/out/mvp3_outer.log
-grep -q "== MVP3 OK" gpu_job/out/mvp3_outer.log || { echo "== HW1 STOPPED: the retrieval part had errors"; exit 1; }
-export PATH="$HOME/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 VLLM_USE_FLASHINFER_SAMPLER=0
-MODELS=${MODELS:-qwen3.6-27b qwen3.6-27b-int4 qwen3.6-35b-a3b-awq qwen3-14b-awq qwen3-8b-awq}
-echo "== downloads (pinned revisions)"
-.venv-llm/bin/python - $MODELS <<'PY' || { echo "DOWNLOAD FAILED"; exit 1; }
+dl() {  # the five LLMs, pinned revisions
+.venv-llm/bin/python - $MODELS <<'PY'
 import sys
 from huggingface_hub import snapshot_download
 import llm1_host as h
 for m in sys.argv[1:]:
     snapshot_download(h.MODELS[m]["repo"], revision=h.MODELS[m]["revision"]); print("ok", m, flush=True)
 PY
+}
+MODELS=${MODELS:-qwen3.6-27b qwen3.6-27b-int4 qwen3.6-35b-a3b-awq qwen3-14b-awq qwen3-8b-awq}
+DL=""  # downloads overlap the retrieval part when .venv-llm is already on the host (kept by the cleanup step)
+[ -x .venv-llm/bin/python ] && { dl > gpu_job/out/hw1_download.log 2>&1 & DL=$!; }
+SKIP_ID=1 bash gpu_mvp3.sh "$DEADLINE" | tee gpu_job/out/mvp3_outer.log
+grep -q "== MVP3 OK" gpu_job/out/mvp3_outer.log || { echo "== HW1 STOPPED: the retrieval part had errors"; exit 1; }
+export PATH="$HOME/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 VLLM_USE_FLASHINFER_SAMPLER=0
+echo "== downloads (pinned revisions)"
+if [ -n "$DL" ]; then wait "$DL"; else dl >> gpu_job/out/hw1_download.log 2>&1; fi || { echo "DOWNLOAD FAILED: see gpu_job/out/hw1_download.log"; exit 1; }
+grep -c '^ok ' gpu_job/out/hw1_download.log
 echo "== answer requests (rule route, k 10)"
 DEXRAG_MVP=3 DEXRAG_ROUTE=rule HF_HUB_OFFLINE=1 .venv-gpu/bin/python mvp4.py requests --models $MODELS --ks 10 </dev/null 2>&1 \
   | tee -a "$FULL" | grep --line-buffered -E '^mvp4 '
