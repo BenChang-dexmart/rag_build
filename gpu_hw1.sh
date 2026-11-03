@@ -21,7 +21,9 @@ PY
 MODELS=${MODELS:-qwen3.6-27b qwen3.6-27b-int4 qwen3.6-35b-a3b-awq qwen3-14b-awq qwen3-8b-awq}
 DL=""  # downloads overlap the retrieval part when .venv-llm is already on the host (kept by the cleanup step)
 [ -x .venv-llm/bin/python ] && { dl > gpu_job/out/hw1_download.log 2>&1 & DL=$!; }
+if [ "${RESUME:-0}" = 1 ]; then echo "== RESUME=1: retrieval kept from the earlier run"; else  # after a host stop: outputs are resumable
 SKIP_ID=1 bash gpu_mvp3.sh "$DEADLINE" | tee gpu_job/out/mvp3_outer.log
+fi
 grep -q "== MVP3 OK" gpu_job/out/mvp3_outer.log || { echo "== HW1 STOPPED: the retrieval part had errors"; exit 1; }
 export PATH="$HOME/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 VLLM_USE_FLASHINFER_SAMPLER=0
 echo "== downloads (pinned revisions)"
@@ -34,14 +36,16 @@ DEXRAG_MVP=3 DEXRAG_ROUTE=rule HF_HUB_OFFLINE=1 .venv-gpu/bin/python mvp4.py req
 FAIL=0
 for m in $MODELS; do
   for t in 12 16 24 32 48; do  # smallest tier first; exit 3 = weights alone exceed the pool (no load)
+    [ "$(date +%s)" -ge "$(date -d "$DEADLINE" +%s)" ] && { echo "== deadline reached before $m tier $t GB"; FAIL=1; break 2; }
     echo "== answers $m tier $t GB"
     env -u DEXRAG_MVP .venv-llm/bin/python llm1_host.py requests --file gpu_job/mvp4_requests.jsonl --model "$m" \
       --out-dir gpu_job/mvp4_out --max-len 24576 --batch 8 --tier "$t" --bench 20 --deadline "$DEADLINE" </dev/null 2>&1 \
       | tee -a "$FULL" | grep --line-buffered -E '^llm1 '
     rc=${PIPESTATUS[0]}
     [ "$rc" = 0 ] && break
-    [ -s "gpu_job/mvp4_out/$m.jsonl" ] && { echo "ANSWERS $m FAILED after outputs: see $FULL"; FAIL=1; break; }
-    [ "$rc" = 3 ] || echo "tier $t GB: did not load (see $FULL), next tier"
+    [ "$rc" = 3 ] && continue  # too small, nothing loaded (outputs of an earlier stopped run may exist)
+    grep -q '"tier_gb"' "gpu_job/mvp4_out/$m.meta.json" 2>/dev/null && { echo "ANSWERS $m FAILED after loading: see $FULL"; FAIL=1; break; }
+    echo "tier $t GB: did not load (see $FULL), next tier"
     [ "$t" = 48 ] && { echo "ANSWERS $m: no tier fits"; FAIL=1; }
   done
 done
