@@ -1,6 +1,6 @@
 [
  {
-  "question": "DEV 的 STO1 或 STO2 有一個輸入 OFF 會怎樣？"
+  "question": "DEV 的 CN7 第 13 腳是幾伏輸出？"
  },
  {
   "question": "How do I reset an alarm using the DEV ALM-RST input?"
@@ -21,10 +21,10 @@
   "question": "For an OMS2C-N015RE, what's the maximum output current and how long is it allowed?"
  },
  {
-  "question": "What happens when the M1 FREE input turns ON?"
+  "question": "What's the encoder magnet diameter specified for the OMS2?"
  },
  {
-  "question": "CANopen 的 SYNC 同步報文 ID 是多少？"
+  "question": "CANopen 要把歸原零點直接定在現在停的位置，該選 method 幾？"
  },
  {
   "question": "這台主電源輸入範圍是幾伏？"
