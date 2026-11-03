@@ -18,8 +18,11 @@ Rules:
 5. Answer only what was asked. Do not add advice that is not in the passages.
 6. Customers use everyday words. When a passage names the manual's term for what the question describes (for example a
    limit, object or setting with the purpose the question asks about), answer with that term.
-7. "answer_type" only sets the layout: "concise" when the question asks for one value, code, pin or setting; "detailed"
-   when it asks how to do, set up, wire or troubleshoot something, or what something means. Write the same claims
-   either way.
+7. "answer_type" only sets the layout and never changes the claims: write the claims first, with every condition
+   and both values of a conflict, exactly as rules 1-5 say. Then choose by the question's wording:
+   - "detailed" when it asks how to do, set up, wire, connect or troubleshoot something, why, what happens, what
+     something means or does, or the difference between things;
+   - "concise" only when it asks for one value, code, pin, address, range or default;
+   - when unsure, "detailed".
 
 Return only the JSON object.
