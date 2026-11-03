@@ -45,6 +45,10 @@ for m in $MODELS; do
     [ "$t" = 48 ] && { echo "ANSWERS $m: no tier fits"; FAIL=1; }
   done
 done
+echo "== DEMO-1 parity (live T48 on the GPU, replay of dev run12)"
+env DEXRAG_MVP=3 HF_HUB_OFFLINE=1 .venv-llm/bin/python demo/parity.py --device cuda --replay gpu_job/mvp4_out_run12/qwen3.6-27b.jsonl \
+  </dev/null 2>&1 | tee -a "$FULL" | grep --line-buffered -E '^parity'
+cp demo/parity_result.json gpu_job/out/demo_parity.json 2>/dev/null || echo "DEMO PARITY FAILED: see $FULL"
 tar czf gpu_job/mvp4_result.tgz index_mvp3/embeddings index_mvp3/gpu gpu_job/mvp3_out gpu_job/mvp4_out gpu_job/mvp4_requests.jsonl gpu_job/out
 [ "$FAIL" = 0 ] && echo "== HW1 OK" || echo "== HW1 HAD ERRORS"
 echo "== done: bring back gpu_job/mvp4_result.tgz"

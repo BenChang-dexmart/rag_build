@@ -1,0 +1,384 @@
+#!/usr/bin/env python3
+"""DEMO-1 HTTP server for the Dexmart customer-support RAG (MILESTONES ## DEMO-1)."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+os.environ.setdefault("DEXRAG_MVP", "3")
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("VLLM_NO_USAGE_STATS", "1")
+os.environ.setdefault("DO_NOT_TRACK", "1")
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+
+try:
+    import torch  # noqa: F401
+except ImportError:
+    for venv_dir in (".venv", ".venv-llm", ".venv-gpu"):
+        for sp in sorted((ROOT / venv_dir / "lib").glob("python*/site-packages")):
+            if sp.is_dir() and str(sp) not in sys.path:
+                sys.path.append(str(sp))
+    import torch  # noqa: F401
+
+import gpu  # noqa: E402
+import llm1_host  # noqa: E402
+import mvp3_gpu  # noqa: E402
+import mvp4  # noqa: E402
+import retrieve  # noqa: E402
+
+DEMO_DIR = Path(__file__).resolve().parent
+STATIC_INDEX = DEMO_DIR / "static" / "index.html"
+QUESTIONS_FILE = DEMO_DIR / "questions.json"
+MAX_QUESTION_CHARS = 500
+INSUFFICIENT_JSON = '{"status":"insufficient","claims":[],"answer_type":"concise"}'
+
+
+def load_replay(path: Path, model_name: str = "qwen3.6-27b") -> ReplayLLM:
+    return ReplayLLM(path, model_name=model_name)
+
+
+class ReplayLLM:
+    """Replay LLM from a stored gpu_job/mvp4_out/<model>.jsonl file."""
+
+    def __init__(self, path: Path, model_name: str = "qwen3.6-27b"):
+        self.path = Path(path)
+        self.model_name = model_name
+        self.dev_id_by_q = {q["question"]: q["id"] for q in mvp3_gpu.dev()}
+        self.by_key: dict[str, str] = {}
+        for line in self.path.read_text("utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if "key" in row and "text" in row:
+                self.by_key[row["key"]] = row["text"]
+
+    def __call__(self, question: str, messages: list[dict] | None = None) -> str:
+        dev_id = self.dev_id_by_q.get(question)
+        if dev_id is None:
+            return INSUFFICIENT_JSON
+        key = f"{self.model_name}|{dev_id}|k10"
+        return self.by_key.get(key, INSUFFICIENT_JSON)
+
+
+class DemoEngine:
+    """Single-process live T48 retrieval + MVP-4 claim verification engine."""
+
+    def __init__(
+        self,
+        device: str = "cuda",
+        replay: Path | str | ReplayLLM | None = None,
+        enc=None,
+        sc=None,
+        llm_url: str | None = None,
+        llm_model: str | None = None,
+        model_name: str | None = None,
+    ):
+        t0 = time.perf_counter()
+        self.device = device
+        self.model_name = model_name or os.environ.get("DEMO_MODEL_NAME") or "qwen3.6-27b"
+        default_repo = llm1_host.MODELS.get(self.model_name, {}).get("repo", self.model_name)
+        self.llm_model = llm_model or os.environ.get("DEMO_LLM_MODEL") or default_repo
+        self.llm_url = (llm_url or os.environ.get("DEMO_LLM_URL") or "http://127.0.0.1:8000").rstrip("/")
+        self.lock = threading.Lock()
+
+        if isinstance(replay, ReplayLLM):
+            self.replay: ReplayLLM | None = replay
+        elif replay is not None:
+            self.replay = ReplayLLM(Path(replay), model_name=self.model_name)
+        else:
+            self.replay = None
+
+        self.chunks = retrieve.load_chunks()
+        self.by_id = {c["chunk_id"]: c for c in self.chunks}
+        self.titles = mvp4.titles()
+        self.sw = retrieve.DEFAULT
+        self.rule = retrieve.Analyzer(self.sw)
+        self.dk = [retrieve.emb_key("document", retrieve.prefix_text(c, c["text"])) for c in self.chunks]
+
+        self.colb_vecs: list[torch.Tensor] | None = None
+        self.stored_colb: dict[str, dict[str, float]] = {}
+
+        if enc is not None:
+            self.enc = enc
+            docs = {k: self.enc(retrieve.prefix_text(c, c["text"])) for k, c in zip(self.dk, self.chunks)}
+            dense_store = {k: docs[k][0] for k in self.dk}
+            self.colb_vecs = [docs[k][1].to(device=device, dtype=torch.float16) for k in self.dk]
+        else:
+            self.enc = llm1_host.m3_live(device)
+            cache_path = retrieve.INDEX / "demo_m3_chunks.pt"
+            c_hash = retrieve.corpus_hash(self.chunks)
+            loaded_cache = False
+            if cache_path.exists():
+                try:
+                    saved = torch.load(cache_path, map_location=device, weights_only=True)
+                    if saved.get("corpus_hash") == c_hash and saved.get("keys") == self.dk:
+                        dense_store = dict(saved["dense"])
+                        self.colb_vecs = [v.to(device=device, dtype=torch.float16) for v in saved["colbert"]]
+                        loaded_cache = True
+                except Exception:
+                    loaded_cache = False
+            if not loaded_cache:
+                if device != "cpu" or os.environ.get("DEMO_ENCODE_CHUNKS") == "1":
+                    docs = {k: self.enc(retrieve.prefix_text(c, c["text"])) for k, c in zip(self.dk, self.chunks)}
+                    dense_store = {k: docs[k][0] for k in self.dk}
+                    self.colb_vecs = [docs[k][1].to(device=device, dtype=torch.float16) for k in self.dk]
+                    try:
+                        tmp = cache_path.with_suffix(".pt.tmp")
+                        torch.save(
+                            {
+                                "corpus_hash": c_hash,
+                                "keys": self.dk,
+                                "dense": dense_store,
+                                "colbert": [v.cpu() for v in self.colb_vecs],
+                            },
+                            tmp,
+                        )
+                        tmp.replace(cache_path)
+                    except OSError:
+                        pass
+                else:
+                    dense_store = dict(retrieve.load_vectors("bge-m3"))
+                    self.stored_colb = retrieve.load_scores("m3-colbert", self.chunks)
+
+        if sc is not None:
+            self.sc = sc
+        elif device != "cpu":
+            self.sc = gpu.scorer(mvp3_gpu.RR, device)
+        else:
+            try:
+                self.sc = gpu.scorer(mvp3_gpu.RR, device)
+            except (OSError, SystemExit):
+                rr_store = gpu.load_gpu_scores(
+                    mvp3_gpu.RR, self.chunks, d=gpu.gpu_dir(mvp3_gpu.RR, root=mvp3_gpu.GPU_STORE)
+                )
+                self.sc = lambda pairs, store=rr_store: [
+                    store.get(retrieve.pair_key(q, doc), (0.0, 0.0)) for q, doc in pairs
+                ]
+
+        self.bm = retrieve.BM25(self.chunks, analyzer=retrieve.Analyzer(self.sw))
+        self.dense = retrieve.Dense(self.chunks, dense_store, prefix=True, switches=self.sw)
+        self.colb = retrieve.Scored(self.chunks, {}, self.sw)
+        self.forced: list = [None]
+        for lane in (self.bm, self.dense, self.colb):
+            orig = lane.analyzer.route
+            lane.analyzer.route = lambda text, orig=orig: list(self.forced[0]) if self.forced[0] is not None else orig(text)
+        self.fused = retrieve.Fused(self.bm, self.dense, self.colb)
+        self.ix = retrieve.Reranked(
+            self.fused,
+            lambda q, cs: [s for s, _ in self.sc([(q, retrieve.prefix_text(c, c["text"])) for c in cs])],
+            "rr",
+            mvp3_gpu.N,
+        )
+        self.load_s = round(time.perf_counter() - t0, 2)
+
+    def retrieve_chunks(self, question: str) -> tuple[list[str], list[str], list[dict]]:
+        """Run rule routing, live T48 retrieval, widen, and exact prepending."""
+        route = self.rule.route(question)
+        if not route:
+            return [], [], []
+        qk = retrieve.emb_key("query", question)
+        self.forced[0] = route
+        try:
+            qd, qc = self.enc(question)
+            self.dense.store[qk] = qd
+            if self.colb_vecs is not None:
+                s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
+                self.colb.scores[qk] = dict(zip(self.dk, (round(x, 6) for x in s)))
+            elif qk in self.stored_colb:
+                self.colb.scores[qk] = self.stored_colb[qk]
+            else:
+                self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
+            hits = self.ix.search(question, 10)
+            top10 = [c["chunk_id"] for _, c in hits]
+            ids = mvp4.widen(top10, self.by_id)
+            ids = mvp4.exact(question, route, ids, self.by_id) + ids
+            passages = [mvp4.passage(c, self.by_id) for c in ids]
+            return route, ids, passages
+        finally:
+            self.forced[0] = None
+            self.dense.store.pop(qk, None)
+            self.colb.scores.pop(qk, None)
+
+    def call_llm(self, question: str, messages: list[dict]) -> str:
+        if self.replay is not None:
+            return self.replay(question, messages)
+        template_kwargs = llm1_host.MODELS.get(self.model_name, {}).get("template", {"enable_thinking": False})
+        payload = {
+            "model": self.llm_model,
+            "messages": messages,
+            "temperature": 0,
+            "seed": 0,
+            "max_tokens": 2000,
+            "response_format": {"type": "json_schema", "json_schema": {"name": "claims", "schema": mvp4.SCHEMA}},
+            "chat_template_kwargs": template_kwargs,
+        }
+        req = urllib.request.Request(
+            f"{self.llm_url}/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return data["choices"][0]["message"]["content"]
+
+    def ask(self, question: str) -> dict:
+        with self.lock:
+            t0 = time.perf_counter()
+            r0 = time.perf_counter()
+            route, _ids, passages = self.retrieve_chunks(question)
+            retrieval_s = time.perf_counter() - r0
+            if not route:
+                llm_s = 0.0
+                ans = mvp4.answer({"id": "live", "question": question}, None, None)
+            else:
+                messages = mvp4.messages(question, passages)
+                l0 = time.perf_counter()
+                llm_text = self.call_llm(question, messages)
+                llm_s = time.perf_counter() - l0
+                ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+            total_s = time.perf_counter() - t0
+
+            claims_out = []
+            for cl in ans.get("claims", []):
+                doc_id, page_a, page_b = cl["cite"]
+                claims_out.append(
+                    {
+                        "text": cl["text"],
+                        "title": self.titles.get(doc_id, doc_id),
+                        "doc_id": doc_id,
+                        "pages": [page_a, page_b],
+                        "quote": cl["quote"],
+                    }
+                )
+            return {
+                "status": ans["status"],
+                "reply": ans["reply"],
+                "claims": claims_out,
+                "timings": {
+                    "retrieval_s": round(retrieval_s, 4),
+                    "llm_s": round(llm_s, 4),
+                    "total_s": round(total_s, 4),
+                },
+                "model": self.model_name if self.replay is not None else self.llm_model,
+            }
+
+
+def make_handler(engine: DemoEngine):
+    class DemoHandler(BaseHTTPRequestHandler):
+        def log_message(self, fmt: str, *args) -> None:
+            # Never log question text; only method, path, and status code.
+            pass
+
+        def _send_json(self, status: int, obj: object) -> None:
+            body = (json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            path = self.path.split("?", 1)[0]
+            if path == "/":
+                if not STATIC_INDEX.exists():
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "index.html not found"})
+                    return
+                body = STATIC_INDEX.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif path == "/questions":
+                if QUESTIONS_FILE.exists():
+                    try:
+                        qs = json.loads(QUESTIONS_FILE.read_text("utf-8"))
+                    except Exception:
+                        qs = []
+                else:
+                    qs = []
+                self._send_json(HTTPStatus.OK, qs)
+            else:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+
+        def do_POST(self) -> None:
+            path = self.path.split("?", 1)[0]
+            if path != "/ask":
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length") or "0")
+            except ValueError:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid Content-Length"})
+                return
+            if length <= 0 or length > 65536:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid request body size"})
+                return
+            raw = self.rfile.read(length)
+            try:
+                payload = json.loads(raw.decode("utf-8"))
+            except Exception:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid JSON"})
+                return
+            if not isinstance(payload, dict) or not isinstance(payload.get("question"), str):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "question must be a string"})
+                return
+            question = payload["question"].strip()
+            if not question:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "question must not be empty"})
+                return
+            if len(payload["question"]) > MAX_QUESTION_CHARS or len(question) > MAX_QUESTION_CHARS:
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": f"question exceeds {MAX_QUESTION_CHARS} characters"},
+                )
+                return
+            try:
+                res = engine.ask(question)
+            except Exception as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+                return
+            self._send_json(HTTPStatus.OK, res)
+
+    return DemoHandler
+
+
+def create_server(host: str, port: int, engine: DemoEngine) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer((host, port), make_handler(engine))
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description="DEMO-1 HTTP server")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8800)
+    ap.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
+    ap.add_argument("--replay", default=None, metavar="FILE")
+    args = ap.parse_args(argv)
+
+    engine = DemoEngine(device=args.device, replay=args.replay)
+    srv = create_server(args.host, args.port, engine)
+    print(f"ready ({engine.load_s:.2f}s) on http://{args.host}:{args.port}", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+
+
+if __name__ == "__main__":
+    main()

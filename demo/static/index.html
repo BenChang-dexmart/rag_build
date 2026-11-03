@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dexmart 技術支援問答系統 (DEMO-1)</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #111827;
+    --muted: #374151;
+    --border: #1f2937;
+    --border-soft: #d1d5db;
+    --panel: #f9fafb;
+    --accent: #0f172a;
+    --accent-fg: #ffffff;
+    --ans-bg: #065f46;
+    --ans-fg: #ffffff;
+    --clar-bg: #92400e;
+    --clar-fg: #ffffff;
+    --abst-bg: #374151;
+    --abst-fg: #ffffff;
+    --err-bg: #991b1b;
+    --err-fg: #ffffff;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 28px 36px 56px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: 22px;
+    line-height: 1.6;
+  }
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  header {
+    border-bottom: 3px solid var(--border);
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .section-label {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .prepared-wrap {
+    margin-bottom: 22px;
+  }
+  .prepared-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .q-chip {
+    background: var(--panel);
+    color: var(--fg);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .q-chip:hover, .q-chip:focus {
+    background: #e5e7eb;
+    outline: none;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 14px 16px;
+    font-size: 22px;
+    line-height: 1.5;
+    font-family: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 3px solid var(--border);
+    border-radius: 10px;
+    resize: vertical;
+  }
+  .form-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .char-count {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  button[type="submit"] {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button[type="submit"]:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  #result-panel {
+    border: 3px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    background: var(--panel);
+  }
+  .hidden {
+    display: none !important;
+  }
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--border-soft);
+  }
+  .badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 8px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .badge-answer { background: var(--ans-bg); color: var(--ans-fg); }
+  .badge-clarify { background: var(--clar-bg); color: var(--clar-fg); }
+  .badge-abstain { background: var(--abst-bg); color: var(--abst-fg); }
+  .badge-error { background: var(--err-bg); color: var(--err-fg); }
+  .timings {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .reply-box {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 24px;
+    line-height: 1.65;
+    background: var(--bg);
+    border: 2px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+  }
+  .claims-header {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 12px;
+  }
+  .claims-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .claim-item {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .claim-cite {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .claim-text {
+    font-size: 21px;
+    margin-bottom: 8px;
+  }
+  details {
+    margin-top: 6px;
+    border-top: 1px solid var(--border-soft);
+    padding-top: 8px;
+  }
+  summary {
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .quote-body {
+    margin-top: 8px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border-left: 4px solid var(--border);
+    white-space: pre-wrap;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Dexmart 技術支援問答系統</h1>
+    <div class="subtitle">手冊檢索與引證回答 (DEMO-1)</div>
+  </header>
+
+  <section class="prepared-wrap" id="prepared-section">
+    <span class="section-label">預設範例問題（點擊直接帶入）：</span>
+    <div class="prepared-list" id="prepared-list"></div>
+  </section>
+
+  <form id="ask-form">
+    <label class="section-label" for="question-input">客戶問題（上限 500 字）：</label>
+    <textarea id="question-input" maxlength="500" placeholder="請輸入包含產品型號的技術問題，例如：CANopen 的 SYNC 同步報文 ID 是多少？" required></textarea>
+    <div class="form-bar">
+      <span class="char-count" id="char-count">0 / 500 字</span>
+      <button type="submit" id="submit-btn">送出查詢</button>
+    </div>
+  </form>
+
+  <section id="result-panel" class="hidden" aria-live="polite">
+    <div class="meta-bar">
+      <span id="status-badge" class="badge"></span>
+      <span id="meta-info" class="timings"></span>
+    </div>
+    <div id="reply-box" class="reply-box"></div>
+    <div id="claims-wrap" class="hidden">
+      <h2 class="claims-header">引證手冊與原文依據</h2>
+      <ol id="claims-list" class="claims-list"></ol>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const STATUS_LABELS = {
+    answer: { text: "回答", cls: "badge-answer" },
+    clarify: { text: "請客戶補充型號", cls: "badge-clarify" },
+    abstain: { text: "手冊查無", cls: "badge-abstain" }
+  };
+
+  const DEFAULT_QUESTIONS = [
+    "CANopen 的 SYNC 同步報文 ID 是多少？",
+    "請問你們的驅動器高度跟寬度大概幾公分？散熱空間要留多少？"
+  ];
+
+  const input = document.getElementById("question-input");
+  const countEl = document.getElementById("char-count");
+  const form = document.getElementById("ask-form");
+  const submitBtn = document.getElementById("submit-btn");
+  const preparedList = document.getElementById("prepared-list");
+  const resultPanel = document.getElementById("result-panel");
+  const statusBadge = document.getElementById("status-badge");
+  const metaInfo = document.getElementById("meta-info");
+  const replyBox = document.getElementById("reply-box");
+  const claimsWrap = document.getElementById("claims-wrap");
+  const claimsList = document.getElementById("claims-list");
+
+  function updateCount() {
+    countEl.textContent = input.value.length + " / 500 字";
+  }
+  input.addEventListener("input", updateCount);
+
+  function formatPages(pages) {
+    if (Array.isArray(pages)) {
+      if (pages.length >= 2) {
+        return pages[0] === pages[1] ? "p." + pages[0] : "p." + pages[0] + "-" + pages[1];
+      }
+      return pages.length === 1 ? "p." + pages[0] : "";
+    }
+    if (typeof pages === "number") {
+      return "p." + pages;
+    }
+    return String(pages || "");
+  }
+
+  function renderPrepared(items) {
+    preparedList.innerHTML = "";
+    const list = (Array.isArray(items) && items.length > 0) ? items : DEFAULT_QUESTIONS;
+    list.forEach(function (item) {
+      const q = typeof item === "string" ? item : (item.question || "");
+      const label = (typeof item === "object" && item.label) ? item.label : q;
+      if (!q) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "q-chip";
+      btn.textContent = label;
+      btn.addEventListener("click", function () {
+        input.value = q;
+        updateCount();
+        submitQuestion(q);
+      });
+      preparedList.appendChild(btn);
+    });
+  }
+
+  fetch("/questions")
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(renderPrepared)
+    .catch(function () { renderPrepared([]); });
+
+  async function submitQuestion(q) {
+    const question = (q !== undefined ? q : input.value).trim();
+    if (!question) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "查詢中…";
+    resultPanel.classList.remove("hidden");
+    statusBadge.className = "badge";
+    statusBadge.textContent = "處理中…";
+    metaInfo.textContent = "";
+    replyBox.textContent = "正在檢索手冊並生成回答，請稍候…";
+    claimsWrap.classList.add("hidden");
+    claimsList.innerHTML = "";
+
+    try {
+      const resp = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: question })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        statusBadge.className = "badge badge-error";
+        statusBadge.textContent = "錯誤";
+        replyBox.textContent = data.error || ("請求失敗 (HTTP " + resp.status + ")");
+        return;
+      }
+
+      const st = STATUS_LABELS[data.status] || { text: data.status || "未知", cls: "badge-abstain" };
+      statusBadge.className = "badge " + st.cls;
+      statusBadge.textContent = st.text;
+
+      const t = data.timings || {};
+      const rSec = typeof t.retrieval_s === "number" ? t.retrieval_s.toFixed(2) : "-";
+      const lSec = typeof t.llm_s === "number" ? t.llm_s.toFixed(2) : "-";
+      const totSec = typeof t.total_s === "number" ? t.total_s.toFixed(2) : "-";
+      const modelName = data.model || "-";
+      metaInfo.textContent = "模型：" + modelName + " ｜ 檢索 " + rSec + " 秒 ｜ 生成 " + lSec + " 秒 ｜ 總計 " + totSec + " 秒";
+
+      replyBox.textContent = data.reply || "";
+
+      const claims = Array.isArray(data.claims) ? data.claims : [];
+      if (claims.length > 0) {
+        claimsWrap.classList.remove("hidden");
+        claims.forEach(function (c) {
+          const li = document.createElement("li");
+          li.className = "claim-item";
+
+          const citeDiv = document.createElement("div");
+          citeDiv.className = "claim-cite";
+          const title = c.title || c.doc_id || "";
+          const docPart = (c.doc_id && c.title && c.doc_id !== c.title) ? " (" + c.doc_id + ")" : "";
+          citeDiv.textContent = title + docPart + " — " + formatPages(c.pages);
+          li.appendChild(citeDiv);
+
+          if (c.text) {
+            const textDiv = document.createElement("div");
+            textDiv.className = "claim-text";
+            textDiv.textContent = c.text;
+            li.appendChild(textDiv);
+          }
+
+          if (c.quote) {
+            const details = document.createElement("details");
+            const summary = document.createElement("summary");
+            summary.textContent = "展開原文引述";
+            const quoteDiv = document.createElement("div");
+            quoteDiv.className = "quote-body";
+            quoteDiv.textContent = c.quote;
+            details.appendChild(summary);
+            details.appendChild(quoteDiv);
+            li.appendChild(details);
+          }
+
+          claimsList.appendChild(li);
+        });
+      }
+    } catch (err) {
+      statusBadge.className = "badge badge-error";
+      statusBadge.textContent = "連線錯誤";
+      replyBox.textContent = "無法連線至伺服器：" + String(err);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "送出查詢";
+    }
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    submitQuestion();
+  });
+})();
+</script>
+</body>
+</html>

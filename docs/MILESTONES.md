@@ -4240,7 +4240,9 @@ Login, logging, feedback, tiers (Deploy-1); multi-turn; streaming; the slides; c
 
 ### Result
 
-- (pending)
+- 2026-11-03 code: written by Gemini 4 Argon medium (`agy`, run by the operator in their terminal), from `demo/BRIEF.md`. claude_2 then fixed `gpu_demo.sh`: the default pool is now the 48 GB tier, and it adds `--generation-config vllm`, `--seed 0` and `--tokenizer-revision`. claude_2 filled `demo/questions.json` with 10 dev questions and wired item 5 into the end of `gpu_hw1.sh`. Laptop tests pass: `demo.test_demo` 5 passed, 1 skipped (the real-model test).
+- The CPU parity (150/150) uses stored scores and is not item 5. Item 5 runs on the GPU in the HW-1 session.
+- rag-reviewer `reviews/2026-11-03-DEMO1.md`: 有條件通過. 🟡 questions.json missing from the pack: fixed. Item 6 CPU fallback: accepted by claude_2.
 
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 

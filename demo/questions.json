@@ -1,0 +1,32 @@
+[
+ {
+  "question": "DEV 的 STO1 或 STO2 有一個輸入 OFF 會怎樣？"
+ },
+ {
+  "question": "How do I reset an alarm using the DEV ALM-RST input?"
+ },
+ {
+  "question": "EVDR 的 ALM 燈閃 5 次是在報什麼？"
+ },
+ {
+  "question": "BVP-F190CE 主電源能吃幾到幾伏？"
+ },
+ {
+  "question": "M1 想切到位置控制模式，要改哪個參數、設幾？"
+ },
+ {
+  "question": "LC1 的 1400h NET-IN 裡，每個 bit 代表什麼？"
+ },
+ {
+  "question": "For an OMS2C-N015RE, what's the maximum output current and how long is it allowed?"
+ },
+ {
+  "question": "What happens when the M1 FREE input turns ON?"
+ },
+ {
+  "question": "CANopen 的 SYNC 同步報文 ID 是多少？"
+ },
+ {
+  "question": "這台主電源輸入範圍是幾伏？"
+ }
+]
