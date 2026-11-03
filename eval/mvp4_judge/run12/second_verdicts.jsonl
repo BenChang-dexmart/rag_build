@@ -1,0 +1,25 @@
+{"item": "f46d435030f3", "verdict": "correct"}
+{"item": "70035481a820", "verdict": "correct"}
+{"item": "8be262747703", "verdict": "correct"}
+{"item": "503fdb139304", "verdict": "incomplete", "why": "Reply gives only the Controlword bit 4 start value; it omits that 6098h must be set to 1 (Method 1), which the question asks."}
+{"item": "dc485d88e0dc", "verdict": "correct"}
+{"item": "7e1d3f8dc9f5", "verdict": "correct", "why": "Monitor range right; the Dynamic Data -32767~+32768 matches the printed manual (marked as a likely manual typo) but is unflagged."}
+{"item": "924d47e70614", "verdict": "correct"}
+{"item": "3ac56b4cccf7", "verdict": "correct"}
+{"item": "a690a733ac22", "verdict": "correct"}
+{"item": "e95f941f4d40", "verdict": "correct"}
+{"item": "a64e4bf855a6", "verdict": "correct"}
+{"item": "a7f31040e598", "verdict": "correct"}
+{"item": "b8746a34320f", "verdict": "correct"}
+{"item": "0cde5396c6d5", "verdict": "incomplete", "why": "Reply gives only 100 Hz (ev-um); the EV spec sheets conflict (zh 100~2kHz vs en 50~2kHz, C3-ev-ss-07) and the English value is not listed."}
+{"item": "ba6b3cba8df9", "verdict": "correct"}
+{"item": "ae47ad6e975b", "verdict": "correct"}
+{"item": "da5866f2ab86", "verdict": "correct"}
+{"item": "e8f527ebd404", "verdict": "correct"}
+{"item": "48e16e83fd6b", "verdict": "correct"}
+{"item": "cf180cf2291a", "verdict": "correct"}
+{"item": "fafe8ac541f0", "verdict": "correct"}
+{"item": "89d458847ea1", "verdict": "correct"}
+{"item": "c4d45e462016", "verdict": "correct"}
+{"item": "e8dcf85505e6", "verdict": "correct"}
+{"item": "0bad29705fba", "verdict": "correct"}

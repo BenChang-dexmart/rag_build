@@ -1,0 +1,18 @@
+{
+ "_comment": "MVP-4 dev score (decision 23); first judge Codex gpt-6-luna, second judge Sonnet, rulings in adjudicated.jsonl; 未經人工核對.",
+ "configs": {
+  "qwen3.6-27b|k10": {
+   "answered": 150,
+   "error": 0,
+   "n": 150,
+   "verdicts": {
+    "correct": 117,
+    "incomplete": 3
+   },
+   "errors": [],
+   "unsure": [],
+   "answered_rate": 1.0,
+   "error_rate": 0.0
+  }
+ }
+}

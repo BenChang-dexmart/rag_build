@@ -1,0 +1,24 @@
+{
+ "_comment": "MVP-4 dev score (decision 23); first judge Codex gpt-6-luna, second judge Sonnet, rulings in adjudicated.jsonl; 未經人工核對.",
+ "configs": {
+  "qwen3.6-27b|k10": {
+   "answered": 149,
+   "error": 1,
+   "n": 150,
+   "verdicts": {
+    "correct": 117,
+    "wrong_value": 1,
+    "incomplete": 2
+   },
+   "errors": [
+    {
+     "id": "mvp3-031",
+     "why": "wrong_value: 6098h methods 11–14 require a home switch in addition to the negative limit and Z pulse; the requested negative limit plus Z pulse method is 1."
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.9933,
+   "error_rate": 0.0067
+  }
+ }
+}

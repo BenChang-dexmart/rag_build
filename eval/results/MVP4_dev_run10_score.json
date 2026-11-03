@@ -1,0 +1,24 @@
+{
+ "_comment": "MVP-4 dev score (decision 23); first judge Codex gpt-6-luna, second judge Sonnet, rulings in adjudicated.jsonl; 未經人工核對.",
+ "configs": {
+  "qwen3.6-27b|k10": {
+   "answered": 149,
+   "error": 1,
+   "n": 150,
+   "verdicts": {
+    "correct": 117,
+    "incomplete": 2,
+    "wrong_page": 1
+   },
+   "errors": [
+    {
+     "id": "mvp3-153",
+     "why": "wrong_page: claude_2 dev ruling (decision 25): p30 holds the Multi-drive (65h) reply order; the claim also states Multi-drive lite, which is on p34"
+    }
+   ],
+   "unsure": [],
+   "answered_rate": 0.9933,
+   "error_rate": 0.0067
+  }
+ }
+}
