@@ -4082,6 +4082,23 @@ Prompt or model changes; loosening any other rule (a number still has to be prin
 - 2026-11-03 rag-reviewer `reviews/2026-11-03-PH6.md`: 不通過. Fixed: 🔴 space-dropped matching merged adjacent digit cells into a number the manual never prints (afs-ss-en `5 1` → `51`): spaces now drop only next to Chinese characters; 🟡 rule 3 could take a line from another manual or the 24 of `03-24`: same manual and number-with-unit only; 🟡 far pages became a page range: both pages only when the same or next page. The reviewer's three counter-examples are demo asserts.
 - 2026-11-03 rag-reviewer follow-up (appended to `reviews/2026-11-03-PH6.md`): 有條件通過, no 🔴. Its two residual cases closed by claude_2: header numbers need the same unit (`Bit 12` no longer supports `12 ms`); a supporting line must be on the quote's page or the next / previous one (an unrelated far line of the same manual no longer replaces the quote). Recheck after this: dev run7 / run8 and MVP-3 sealed run7 0 changes; PH-4 output byte-identical to run5, so the run5 verdicts stand. PH-6: claude_2 ACCEPTED（待最終驗收）.
 
+## PH-7（第二批高風險保留題）— a fresh sealed set to measure PH-6 blind, because PH-6 was designed from PH-4's failures (spec 2026-11-03, written by claude_2 under decision 12)
+
+### Items
+
+1. 100 questions by Codex (gpt-6-luna, max): `eval/mvp6_QBRIEF.md` on top of `eval/mvp5_QBRIEF.md`, batches h3 (zh) and h4 (en), same counts as PH-4.
+2. Sealed under `/data/mvp6-sealed/` (mode 700), never in git; claude_2 does not read question text. `eval/check_mvp_questions.py` PASS per batch.
+3. Overlap with MVP-3 and PH-4 questions (same doc, page and evidence text) dropped by a counts-only script.
+4. Scored once at the next GPU session with the PH-6 code, judged as decision 23; this first score is the record.
+
+### Out of scope
+
+Changing the pipeline because of this set before it is scored.
+
+### Result
+
+- (pending)
+
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 
 ### Items
