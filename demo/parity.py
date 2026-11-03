@@ -44,6 +44,7 @@ def run_parity(
     dev_qs = mvp3_gpu.dev()
 
     chunk_diff_ids: list[str] = []
+    live_ids: dict[str, list[str]] = {}  # differing questions only: the live list, for diagnosis
     reply_diff_ids: list[str] = []
     status_diff_ids: list[str] = []
     routed_n = 0
@@ -68,6 +69,7 @@ def run_parity(
                 routed_chunks_ok += 1
         if ids != want_ids:
             chunk_diff_ids.append(qid)
+            live_ids[qid] = ids
 
         want_ans = run12[qid]
         if ans["reply"] != want_ans["reply"]:
@@ -93,6 +95,8 @@ def run_parity(
         "target_rate": 0.95,
         "target_met": rate_all >= 0.95 and rate_routed >= 0.95,
         "chunk_diff_ids": chunk_diff_ids,
+        "chunk_diff_same_set": sum(set(live_ids[i]) == set(reqs.get(f"{model_name}|{i}|k10", [])) for i in live_ids),
+        "live_chunk_ids": live_ids,
         "replies_identical": replies_ok,
         "reply_diff_ids": reply_diff_ids,
         "status_diff_ids": status_diff_ids,
