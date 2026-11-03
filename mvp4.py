@@ -99,6 +99,34 @@ def num_tokens(text: str) -> set[str]:
     return {re.sub(r"\s+", "", m) for m in NUM_UNIT_RX.findall(text)}
 
 
+CJK_SPACE = re.compile(r"(?<=[\u3000-\u9fff\uff00-\uffef]) | (?=[\u3000-\u9fff\uff00-\uffef])")
+
+
+def has(q: str, text: str) -> bool:
+    """q is in text; else with the spaces next to a Chinese character dropped on both sides (a sentence broken across
+    lines gets a space where the line ends). Spaces between two digits or letters always stay: 5 1 never becomes 51."""
+    return q in text or CJK_SPACE.sub("", q) in CJK_SPACE.sub("", text)
+
+
+def tok_in(t: str, toks: set[str]) -> bool:
+    """Claim number token t (with its unit) is printed in toks: same token, or a longer unit (24V in 24VDC)."""
+    return any(x == t or x.startswith(t) and not (x[len(t)].isdigit() or x[len(t)] == ".") for x in toks)
+
+
+def head_toks(quote: str, text: str) -> set[str]:
+    """Number tokens (with units) of the header row of the table whose row the quote is (OMS2-015 / OMS2-030 columns)."""
+    lines = text.split("\n")
+    for i, ln in enumerate(lines):
+        if ln.startswith("|") and has(quote, mvp_index.ws(ln)):
+            j = i
+            while j > 0 and lines[j - 1].startswith("|"):
+                j -= 1
+            if j + 1 < len(lines) and re.match(r"^\|[\s:\-|]+\|\s*$", lines[j + 1]):
+                return num_tokens(mvp_index.ws(lines[j]))
+            break
+    return set()
+
+
 def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact).
@@ -107,18 +135,56 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         return "passage out of range"
     c = chunks[claim["passage"] - 1]
     quote = mvp_index.ws(claim["quote"].replace("\\n", " "))  # models sometimes write a cell break as a literal \n
-    if not quote or quote not in mvp_index.ws(c["text"]):
+    if not quote or not has(quote, mvp_index.ws(c["text"])):
         return "quote not in passage"
-    in_quote, in_q = set(NUM_RX.findall(quote)), num_tokens(question)
+    in_q = num_tokens(question)
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
-    if missing := {t for t in num_tokens(claim["text"]) if NUM_RX.findall(t)[0] not in in_quote and t not in in_q}:
+    want = {t for t in num_tokens(claim["text"]) if t not in in_q}
+    in_quote, head = set(NUM_RX.findall(quote)), head_toks(quote, c["text"])
+    if missing := {t for t in want if NUM_RX.findall(t)[0] not in in_quote and not tok_in(t, head)}:
+        # PH-6: the claim's numbers may stand on a nearby line the model was given (a spec line quoted, the wiring row
+        # on the next page holds the value): a line of the same manual, on the quote's page or the next / previous one,
+        # printing every number of the claim with its unit (24V, never the 24 of 03-24) is added to the quote
+        d, a0, b0 = cite_of(c, quote, claim["text"])
+        order = [claim["passage"] - 1] + [i for i in range(len(chunks)) if i != claim["passage"] - 1]
+        for i in order:
+            if chunks[i]["doc_id"] != d:
+                continue
+            for line in map(mvp_index.ws, chunks[i]["text"].split("\n")):
+                if line and all(tok_in(t, num_tokens(line)) for t in want):
+                    _, a1, b1 = cite_of(chunks[i], line, claim["text"])
+                    if max(a0, a1) - min(b0, b1) <= 1:
+                        claim["quote_extra"] = line
+                        return d, min(a0, a1), max(b0, b1)
         return f"numbers not in quote: {sorted(missing)[:3]}"
+    return cite_of(c, quote, claim["text"])
+
+
+def cite_of(c: dict, quote: str, text: str) -> tuple[str, int, int]:
+    """The single page of the chunk that holds the quote (best_page on a tie), else the chunk's page span."""
     pages = pages_of(c["doc_id"])
-    hit = [p for p in range(c["pages"][0], c["pages"][-1] + 1) if quote in pages.get(p, "")]
+    hit = [p for p in range(c["pages"][0], c["pages"][-1] + 1) if has(quote, pages.get(p, ""))]
     if not hit:
         return c["doc_id"], c["pages"][0], c["pages"][-1]
-    p = best_page(c["doc_id"], hit, quote, claim["text"])
-    return c["doc_id"], p, p
+    p = best_page(c["doc_id"], hit, quote, text)
+    return (c["doc_id"],) + split_row(c["doc_id"], p, quote)
+
+
+def split_row(doc: str, p: int, quote: str) -> tuple[int, int]:
+    """(first, last) page: a quoted table row that the PDF splits across a page break is cited on both pages. Split
+    means: the last data row of one page and the first data row of the next have the same key cell, and one leaves
+    empty a cell the other fills (a continued row, not two rows of one key)."""
+    sep = re.compile(r"^\|[\s:\-|]+\|\s*$")
+    sl = src_lines(doc)
+    rows = [(pg, n, [x.strip() for x in raw.split("|")[1:-1]]) for k, (pg, n, raw) in enumerate(sl)
+            if raw.startswith("|") and not sep.match(raw) and not (k + 1 < len(sl) and sep.match(sl[k + 1][2]))]
+    i = next((k for k, (pg, n, _) in enumerate(rows) if pg == p and has(quote, n)), None)
+    for a, b in ((i, i + 1), (i - 1, i)) if i is not None else ():
+        if 0 <= a and b < len(rows):
+            (pa, _, x), (pb, _, y) = rows[a], rows[b]
+            if pb == pa + 1 and x[0] and x[0] == y[0] and len(x) == len(y) and any(bool(u) != bool(v) for u, v in zip(x, y)):
+                return pa, pb
+    return p, p
 
 
 def best_page(doc: str, hit: list[int], quote: str, text: str) -> int:
@@ -381,7 +447,7 @@ def rerender(src: Path, out: Path, qfile: Path) -> None:
         rng = {p for ps, t in spans[doc] if q in t for p in range(ps[0], ps[-1] + 1)}
         hit = [a] + sorted(p for p in rng - {a} if q in pages_of(doc).get(p, ""))  # a tie keeps the stored page
         p = best_page(doc, hit, q, cl["text"]) if a == b and q in pages_of(doc).get(a, "") else a
-        return cl | {"cite": [doc, p, p] if a == b else cl["cite"]}
+        return cl | {"cite": [doc, *split_row(doc, p, q)] if a == b else cl["cite"]}
     rows = []
     for r in map(json.loads, src.read_text("utf-8").splitlines()):
         if r["status"] == "answer":
@@ -392,6 +458,29 @@ def rerender(src: Path, out: Path, qfile: Path) -> None:
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     print(f"mvp4 rerender: {sum(a['reply'] != b['reply'] for a, b in zip(map(json.loads, src.read_text('utf-8').splitlines()), rows))}"
           f" of {len(rows)} replies changed -> {out}")
+
+
+def recheck(src: Path, out: Path, qfile: Path) -> None:
+    """PH-6, offline: re-check every stored claim (kept and dropped) of an answers file with the current check();
+    a row changes only when a dropped claim now passes. A new file only; prints counts and ids."""
+    if out.exists():
+        sys.exit(f"REFUSED: {out} exists")
+    qs = {q["id"]: q for q in questions(qfile)}
+    by_id = {c["chunk_id"]: c for c in retrieve.load_chunks()}
+    strip = ("reason", "cite", "quote_extra")
+    rows, changed = [], []
+    for r in map(json.loads, src.read_text("utf-8").splitlines()):
+        if r.get("dropped") and r.get("chunk_ids"):
+            chunks = [by_id[c] for c in r["chunk_ids"]]
+            claims = [{k: v for k, v in cl.items() if k not in strip} for cl in r["claims"] + r["dropped"]]
+            new = answer(qs[r["id"]], {"text": json.dumps({"status": "answer", "claims": claims}, ensure_ascii=False)}, chunks)
+            if len(new["claims"]) > len(r["claims"]):
+                r = r | {k: new[k] for k in ("status", "reply", "claims", "dropped")}
+                changed.append(f'{r["model"]}|{r["id"]}|k{r["k"]}')
+        rows.append(r)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
+    print(f"mvp4 recheck: {len(changed)} of {len(rows)} replies gain claims -> {out}: {changed}")
 
 
 SEALED_DIR = Path(os.environ.get("DEXRAG_SEALED_DIR", "/data/mvp3-sealed"))  # PH-4: /data/mvp5-sealed
@@ -507,12 +596,33 @@ def demo() -> None:
     tb2 = [x for _, n, x in src_lines("bvp-com-zh") if n.startswith("Tb2") and "[中英版不一致" in x][0]
     r = notes("zh", {"quote": mvp_index.ws(tb2), "text": "約 3 ~ 5 ms", "cite": ["bvp-com-zh", 4, 4]})
     assert any("尚待工程部確認" in n for n in r) and not any("以較新版為準。較新版" in n for n in r), r  # en row flagged
+    # PH-6: line-break space, table-header numbers, the numbers on another line the model was given
+    assert has("「OFF」0.5 秒以上，再設定為", "「OFF」0.5 秒以上， 再設定為") and not has("15 至 31", "15 至 30")
+    assert not has("3.6 A 51", "3.6 A 5 1 3 1") and tok_in("24V", {"24VDC"}) and not tok_in("24V", {"24", "240V"})
+    tb = "| Item | Unit | OMS2-015 | OMS2-030 |\n|---|---|---|---|\n| Overvoltage | VDC | 63 | 63 |"
+    assert tok_in("015", head_toks("Overvoltage VDC 63 63", tb)) and not tok_in("12ms", head_toks("1400h Lower Bit 7", "| Register | Bit 15 | Bit 12 |\n|---|---|---|\n| 1400h Lower Bit 7 | x | y |"))
+    dz = [c for c in retrieve.load_chunks() if c["doc_id"] == "dev-um-zh" and c["pages"] in ([10, 10], [11, 11])]
+    spec = next(c for c in dz if "增加外部串聯2.4k電阻" in c["text"]); wire = next(c for c in dz if "XH0+ | 24V" in c["text"])
+    cl = {"text": "XH0+ 連接外部 24V 時需串聯 2.4kΩ 電阻。", "passage": 1, "quote": "增加外部串聯2.4k電阻時可使用外部 15 至30 VDC 25mA 。"}
+    assert check(dict(cl), [spec]).startswith("numbers not in quote")  # alone, the spec line does not hold 24V
+    assert check(cl, [spec, wire]) == ("dev-um-zh", 10, 11) and cl["passage"] == 1 and "24V" in cl["quote_extra"], cl
+    assert check({"text": "XH0+ 接 48V。", "passage": 1, "quote": cl["quote"]}, [spec, wire]).startswith("numbers not in quote")
+    afs = next(c for c in retrieve.load_chunks() if c["doc_id"] == "afs-ss-en" and c["pages"] == [1, 1] and "3.6 A" in c["text"])
+    assert isinstance(check({"text": "最大輸出電流 51 A。", "passage": 1, "quote": "7.2 A 3.6 A 51"}, [afs]), str)
+    cia = next(c for c in retrieve.load_chunks() if c["doc_id"] == "cia402" and "Bit 16-23" in c["text"])
+    p24 = next(c for c in retrieve.load_chunks() if c["doc_id"] == "dev-um-zh" and "03-24" in c["text"])
+    p3 = next(c for c in retrieve.load_chunks() if c["doc_id"] == "dev-um-zh" and "24V 400W" in c["text"])
+    for other in (cia, p24, p3):  # another manual, the 24 of a parameter number, a far page: never support 24V
+        assert isinstance(check({"text": "XH0+ 外部電源可用 24V。", "passage": 1, "quote": cl["quote"]}, [spec, other]), str)
+    assert split_row("bvp-com-en", 23, "05-15 Overload protect 050Eh 410Eh Bitfield") == (23, 24)
+    assert split_row("bvp-com-en", 24, "05-15 Overload protect 050Eh 410Eh 1: Alarm") == (23, 24)
+    assert split_row("bvp-com-en", 24, "05-16 Over power protect") == (24, 24)
     print("mvp4 demo ok")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("requests", "merge", "answers", "demo", "pack-sealed", "merge-sealed", "rerender"))
+    ap.add_argument("cmd", choices=("requests", "merge", "answers", "demo", "pack-sealed", "merge-sealed", "rerender", "recheck"))
     ap.add_argument("--questions", type=Path, default=retrieve.MVP_DEV)
     ap.add_argument("--models", nargs="+", default=list(MODELS), choices=MODELS)
     ap.add_argument("--ks", nargs="+", type=int, default=list(KS))
@@ -530,6 +640,8 @@ def main() -> int:
         merge_sealed(a.run)
     elif a.cmd == "rerender":
         rerender(a.src, a.out, a.questions)
+    elif a.cmd == "recheck":
+        recheck(a.src, a.out, a.questions)
     elif a.cmd == "requests":
         requests(questions(a.questions), models=tuple(a.models), ks=tuple(a.ks))
     else:

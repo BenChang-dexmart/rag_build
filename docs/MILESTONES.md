@@ -4062,6 +4062,26 @@ Changing corpus text; engineering's answers (they override, decision 25.4); tran
 - 2026-11-02 rag-reviewer `reviews/2026-11-02-PH5.md`: 有條件通過; 🟡 (row 113's notice was about another typo on that row) fixed with row 118's notice; rows 17 / 26 (bilingual) keep the pair notice, which already lists both values (spec narrowing accepted by claude_2). PH-5: claude_2 ACCEPTED（待最終驗收）.
 - 2026-11-03: row 83 (31 places printing -32767 ~ +32768) mapped as one 多份 ruling on its shared note text (commit 05b4354). Re-render of run7: 3 of 900 dev replies change, all mvp3-125 (gemma and qwen3-14b k-variants), notice line only (generic misprint notice → the range notice); 0 of 150 sealed.
 
+## PH-6（核對誤擋）— three generic fixes to the claim check after PH-4 showed correct claims dropped (spec 2026-11-03, written by claude_2 under decision 12; operator checked q3h1-010: 「兩個寫法我認為都沒錯一個是規格書 一個是實際接線」)
+
+### Items
+
+1. A quote matches when it equals the passage text with the spaces next to a Chinese character dropped (a Chinese sentence broken across lines gains a space at the line end); a space between two digits or letters always stays.
+2. A claim number may also be printed, with the same unit, in the header row of the quoted row's table (model columns such as OMS2-015 / OMS2-030; `Bit 12` never supports `12 ms`).
+3. When a claim's numbers are not all in its quote, one line of the passages the model was given from the same manual (its own passage first) that prints every number of the claim with its unit (question numbers excepted; `24V` matches `24VDC`, never the 24 of `03-24`) supports it only on the quote's page or the next / previous page: the quote stays, the line is added, both pages are cited. Otherwise the claim is dropped as before.
+4. A quoted table row that the PDF splits across a page break (last row of one page and first row of the next share the key cell and one leaves empty a cell the other fills) is cited on both pages, in `check()` and `rerender`.
+5. Measured offline with `mvp4.py recheck` (every stored claim re-checked; a row changes only when a dropped claim now passes) on dev run7 (900), dev run8 (150), MVP-3 sealed run7 (150) and PH-4 run1 (74); every reply that changes is judged by Codex and a fresh Sonnet, a disagreement by a third fresh judge.
+
+### Out of scope
+
+Prompt or model changes; loosening any other rule (a number still has to be printed in the manual text the model was given).
+
+### Result
+
+- 2026-11-03: `mvp4.py recheck` (stored claims re-checked, no LLM call) and `rerender` on dev run7 900, dev run8 150, MVP-3 sealed run7 150: no claim regained, no citation change from PH-6 (rerender also shows the 3 mvp3-125 Hall notices of PH-5 and dev run8 mvp3-020 p76 → p49 of the same repeated canopen-zh row, which HEAD's rerender does too). PH-4 run1 74: 4 replies regain claims (q3h1-010 rule 3: the dev-um-zh p11 wiring row prints 24V, cited p10–11; q3h1-031 rule 1; q3h2-018 rule 2: OMS2-015 / OMS2-030 header; q3h2-035 rules 3–4: the 05-15 row continues on p24). Judges Codex gpt-6-luna and a fresh Sonnet per version: the first version had 035 wrong_page (split row cited on p23 only), so rule 4 was added; after the review fixes 010 was re-judged. Final (`/data/mvp5-sealed/run5/`): **answered 74 / 74, error 0 / 74**, both judges correct on all 4. Caveat: PH-6 was designed from these four PH-4 failures (operator checked q3h1-010), so run5 is not blind; the first PH-4 score (70 / 74, 1 error) stays the record and a fresh sealed set is needed to confirm.
+- 2026-11-03 rag-reviewer `reviews/2026-11-03-PH6.md`: 不通過. Fixed: 🔴 space-dropped matching merged adjacent digit cells into a number the manual never prints (afs-ss-en `5 1` → `51`): spaces now drop only next to Chinese characters; 🟡 rule 3 could take a line from another manual or the 24 of `03-24`: same manual and number-with-unit only; 🟡 far pages became a page range: both pages only when the same or next page. The reviewer's three counter-examples are demo asserts.
+- 2026-11-03 rag-reviewer follow-up (appended to `reviews/2026-11-03-PH6.md`): 有條件通過, no 🔴. Its two residual cases closed by claude_2: header numbers need the same unit (`Bit 12` no longer supports `12 ms`); a supporting line must be on the quote's page or the next / previous one (an unrelated far line of the same manual no longer replaces the quote). Recheck after this: dev run7 / run8 and MVP-3 sealed run7 0 changes; PH-4 output byte-identical to run5, so the run5 verdicts stand. PH-6: claude_2 ACCEPTED（待最終驗收）.
+
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 
 ### Items
