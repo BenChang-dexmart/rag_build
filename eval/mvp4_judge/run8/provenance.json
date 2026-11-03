@@ -1,0 +1,6 @@
+{
+ "run": "run8",
+ "date": "2026-11-03",
+ "kind": "GPU run: index rebuilt after FIGSPACE (41 chunks changed), pick only (qwen3.6-27b, top 10), dev 150",
+ "judges": "16 new replies judged by Codex gpt-6-luna (verdicts copied from its final.md: the in-repo adviser rule blocked its file write) and a fresh Sonnet; other verdicts reused by item hash. 2 disagreements (Codex unsure: which edition is newer) ruled correct by claude_2 under COLLABORATION decision 25 (operator file dates); Sonnet had them correct."
+}
