@@ -4177,6 +4177,24 @@ Feeding Lookup-2 section records (long); dropping `answer_type` from the schema 
 - 2026-11-03 offline: item 2 drops claims in 1 dev reply (mvp3-031: the wrong 6098h claim; the reply keeps the correct Controlword bit 4 claim, wrong → incomplete) and 1 PH-4 reply (q3h1-017, judged correct by both judges, becomes ABSTAIN: PH-4 74 → 73 answered); none in PH-7 or PH-9. claude_2 keeps the rule: one wrong value avoided outweighs one answer lost under decision 23 (≤ 0.5 % error, 0 high-risk). Item 3 adds rows for dev 7, PH-4 1, PH-7 3, PH-9 2 questions; a gold-page row among them for 0, 0, 0, 1: retrieval already holds the gold page for almost every identifier question, so the branch mostly adds other rows of the same key (twin manuals, other tables); its effect on answers is measured at the next GPU run.
 - 2026-11-03 rag-reviewer `reviews/2026-11-03-PH11.md`: 通過. Its one open point (which rows when more than 3 match; corpus order put English rows first for a Chinese question and dropped later products) decided by claude_2: rows of the question's language first, then one row per product in turn (demo assert); offline counts unchanged. claude_2 ACCEPTED（待最終驗收）for items 1, 2; item 3 waits for the GPU run.
 
+## HW-1（主機規格對照：不同顯示卡 × 模型組合）— which local host runs the answer path without losing quality (spec 2026-11-03, written by claude_2 under decision 12; operator 2026-11-03: 「高機率之後會是使用主機直接用 所以要測試一下不同規格的電腦 跑不同組合的模型同時也不太降低品質」, 「24–32 GB 顯示卡的主機 或是更小規格的」)
+
+### Items
+
+1. Tiers by GPU memory, simulated on the AWS L40S by capping vLLM's share (`gpu_memory_utilization`) with every model of the path resident at once: 48 GB (baseline: qwen3.6-27b FP8), 32 GB, 24 GB, 16 GB, 8–12 GB.
+2. Candidates (4-bit builds pinned by revision at implementation; licence checked from the model card): qwen3.6-27b 4-bit (AWQ / int4), qwen3.6-35B-A3B 4-bit (MoE), qwen3-14b 4-bit, qwen3-8b 4-bit. Product routing by the rule route (dev 145 / 150 against gemma 144 / 150, `eval/results/MVP3_T48_dev.json`), so gemma is not resident; bge-m3 and mxbai rerank resident on every tier.
+3. Quality gate (no loss against the 48 GB baseline on the same code): dev 150, then only the dev survivors on the 206 sealed (PH-4, PH-7, PH-9); judged as decision 23. A tier keeps a candidate only when errors are 0 (or not above the baseline), no ABSTAIN-expected question is answered, and answered is within 2 points of the baseline.
+4. Measured per candidate: peak GPU memory, single-question latency (one question at a time, k10, median and p95; target D1 15 s for the whole chain), throughput at 4 parallel questions, disk size.
+5. Output: a table tier × candidate (quality, memory, latency) and the cheapest tier that passes item 3, for the cost slides.
+
+### Out of scope
+
+Buying hardware; CPU-only runs; models outside the Qwen / Gemma families already licensed for this project unless a tier has no passing candidate; changing retrieval or the claim check.
+
+### Result
+
+- (pending)
+
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 
 ### Items
