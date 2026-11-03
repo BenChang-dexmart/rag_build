@@ -4236,6 +4236,19 @@ Buying hardware; CPU-only runs; models outside the Qwen / Gemma families already
   - Whole chain for D1 (15 s): retrieval p50 1.23 / p95 1.76 s plus the LLM time above. All five meet it at p95 one at a time (baseline 14.9 s, the closest).
   - Inputs differ from dev run12 but are the same for all five models: the host had no lookup rows (`index/lookup_v3.jsonl` and `corpus_v3/src` were not packed, so 7 dev questions lost their exact rows), and the host rerank order differs on 54 questions. This is why the baseline is 149 / 1 here and 150 / 0 in run12. Packing fixed in 4aaa941. The comparison between candidates is fair; the absolute numbers are not run12's.
   - Memory: `memory_gb.used` in each meta file is the whole device (vLLM pool + retrieval + about 1 GB for the NICE DCV agent on the host), not a per-candidate peak.
+- 2026-11-04 sealed run (item 3, second part): PH-4 + PH-7 + PH-9, 206 questions in one pack (`/data/hw1-sealed/run1/`, outside git; claude_2 read counts and ids only).
+  - Setup: fixed pack 4aaa941 (lookup rows present), rule route, 48 GB tier, `max_model_len` 32768, the baseline rerun in the same session.
+  - Judging, decision 23: 166 replies reused earlier sealed verdicts by reply hash. Codex judged the other 267 (all correct); Sonnet judged them too (259 correct, 6 incomplete, 2 wrong_meaning). A third Sonnet judged both disagreements wrong_meaning.
+
+  | Candidate | Answered | Errors | Item 3 gate |
+  |---|---|---|---|
+  | qwen3.6-27b FP8 (baseline) | 196 / 206 (95.1 %) | 1 (q6h4-030) | baseline |
+  | qwen3.6-27b int4 | **199 / 206 (96.6 %)** | **0** | **pass** |
+  | qwen3.6-35B-A3B AWQ | 191 / 206 (92.7 %) | 2 (q6h4-030, q7h5-039) | fail: errors above the baseline, answered −2.4 points |
+
+  - HW-1 answer (item 5): **qwen3.6-27b int4 on a 48 GB card.** It passes dev and sealed with no loss against the FP8 baseline. It is also faster: LLM p50 4.3 s against 6.8 s. No candidate passes on 32 GB or below at `max_model_len` 24576 with bge-m3 and mxbai resident.
+  - The baseline here is 196 / 206 against PH-11's 198 / 206. This run uses the rule route, not gemma, and GPU retrieval order differs between sessions (DEMO-1 Result).
+  - Codex marked all 267 new replies correct, which is unusually lenient. The Sonnet cross-check and the third judge decided every count-changing case; no reply is still in dispute.
   - rag-reviewer `reviews/2026-11-04-HW1-dev.md`: 有條件通過. Third-judge rows lacked reasons: added. The one ruling that could flip the 35B gate (mvp3-102) was checked by claude_2: dev-com-en p46 says "The ALM-OUT turns ON", so correct stands. DEMO-1 item 5 failure recorded under DEMO-1.
   - Not done yet: survivors (27b int4, 35B-A3B) on the 206 sealed questions; a 32 GB retry with a shorter `max_model_len` or fp16 bge-m3, if a 32 GB host matters.
 

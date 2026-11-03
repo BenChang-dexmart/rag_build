@@ -461,3 +461,13 @@ claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPE
   每個模型由小到大試級距（12、16、24、32、48 GB）：權重放不下的級距直接略過，載入失敗就換下一級，跑完 dev 再量 20 題延遲。看到 `== done` 後 Ctrl-C，貼回最後幾行。正常是 `== HW1 OK`。
 - 第 6–8 步同 MVP4（取回 `gpu_job/mvp4_result.tgz`、刪資料、關機）。取回前 claude_2 先把本機 `gpu_job/mvp4_out` 改名保存，並備份 `index_mvp3/gpu/`：主機沒跑 gemma，取回的重排分數只有規則路由的候選，merge 會覆蓋本機的 gemma 路由分數。
 - 本機後處理一律加 `DEXRAG_ROUTE=rule`（`mvp4.py answers`、`mvp3_gpu.py eval`）；HW-1 結束後把備份的 `index_mvp3/gpu/` 放回。
+
+# HW-1 sealed（存活模型 × 206 封存題，加 DEMO-1 parity；2026-11-04 已執行）
+
+- 第 0 步打包（本機，claude_2）：`cat` 三個 holdout 成 `/data/hw1-sealed/hw1_holdout.jsonl`（206 題，不讀內容）；`DEXRAG_MVP=3 python3 mvp3_gpu.py pack`（dev 包，含 parity 需要的 `gpu_job/mvp4_requests_run12.jsonl`）；`DEXRAG_SEALED_DIR=/data/hw1-sealed DEXRAG_MVP=3 python3 mvp4.py pack-sealed`。
+- 上傳兩個包；先解 dev 包再解封存包，執行：
+  ```
+  mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && tar xzf ~/mvp4_sealed_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/mvp4_sealed.log && (PARITY=1 ROUTE=rule TIER=48 MODELS="qwen3.6-27b qwen3.6-27b-int4 qwen3.6-35b-a3b-awq" nohup bash gpu_mvp4_sealed.sh <截止時間> >/dev/null 2>&1 &) && tail -f gpu_job/out/mvp4_sealed.log
+  ```
+  約 1 小時 20 分。取回 `mvp4_sealed_result.tgz` 到 `/data/hw1-sealed/`，`DEXRAG_SEALED_DIR=/data/hw1-sealed DEXRAG_MVP=3 python3 mvp4.py merge-sealed --run run<N>`；parity 在 `run<N>/gpu_job/out/demo_parity.json`。
+- Codex 判分要加 `--skip-git-repo-check`（判分目錄不在 git 內）。
