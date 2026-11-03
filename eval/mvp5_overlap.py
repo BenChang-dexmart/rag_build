@@ -2,6 +2,7 @@
 
     python3 eval/mvp5_overlap.py            # writes /data/mvp5-sealed/mvp5_holdout.jsonl (refuses to overwrite)
     python3 eval/mvp5_overlap.py mvp6       # PH-7: /data/mvp6-sealed/mvp6_holdout.jsonl, also against the PH-4 set
+    python3 eval/mvp5_overlap.py mvp7       # PH-9: also against the PH-4 and PH-7 sets
 """
 import collections
 import json
@@ -10,7 +11,7 @@ from pathlib import Path
 
 SET = sys.argv[1] if len(sys.argv) > 1 else "mvp5"
 OLD = [Path("eval/mvp3_dev.jsonl"), Path("/data/mvp3-sealed/mvp3_holdout.jsonl")] + \
-    ([Path("/data/mvp5-sealed/mvp5_holdout.jsonl")] if SET == "mvp6" else [])
+    [Path(f"/data/mvp{n}-sealed/mvp{n}_holdout.jsonl") for n in range(5, int(SET[3:]))]
 NEW = sorted(Path(f"/data/{SET}-sealed/jobs").glob("h*/questions.jsonl"))
 OUT = Path(f"/data/{SET}-sealed/{SET}_holdout.jsonl")
 

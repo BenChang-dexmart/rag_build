@@ -57,7 +57,7 @@ def check_row(r, conf):
     if not isinstance(r, dict) or set(r) != KEYS:
         return [f"KEYS {sorted(set(r) ^ KEYS)}" if isinstance(r, dict) else "UNPARSEABLE"]
     cat, lang, prod, ev = r["category"], r["lang"], r["product"], r["evidence"]
-    if not re.fullmatch(r"q[36][a-z0-9]+-\d{3}|mvp3-\d{3}", str(r["id"])): e.append("BAD_ID")
+    if not re.fullmatch(r"q[367][a-z0-9]+-\d{3}|mvp3-\d{3}", str(r["id"])): e.append("BAD_ID")
     if lang not in ("zh", "en"): e.append("BAD_LANG")
     if cat not in GATE: e.append("BAD_CATEGORY")
     elif r["expected_gate"] != GATE[cat]: e.append("GATE_MISMATCH")
