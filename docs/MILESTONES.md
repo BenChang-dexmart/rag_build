@@ -4097,7 +4097,9 @@ Changing the pipeline because of this set before it is scored.
 
 ### Result
 
-- (pending)
+- 2026-11-03 GPU run (qwen3.6-27b, k10, PH-6 code, rebuilt `index_mvp3`; answers and judging in `/data/mvp6-sealed/run1/`): 74 questions after the overlap drop; 71 sent to the LLM, 3 CLARIFY without it. Judged as decision 23: Codex gpt-6-luna first, fresh Sonnet second (57 / 58 agree), one disagreement (wrong_value vs incomplete) to a third fresh Sonnet: incomplete. **Record: answered 69 / 74 (93.2 %), error 0 / 74** (56 correct, 2 incomplete, 8 ABSTAIN and 3 CLARIFY as expected). PH-4 first score for comparison: 70 / 74, 1 error.
+- The 5 not answered (all expected PASS): the gold page was in the LLM's top 10 for all 5 (ranks 1, 2, 7, 8, 8). 3 the LLM declined itself (gold at ranks 7, 8, 8); 2 the claim check dropped (one quote not in its passage, one number `48VDC` not in its quote).
+- Against decision 23: MVP internal targets met (≥ 90 % answered, ≤ 2 % error); external go-live target (≥ 95 % answered) not met. claude_2 ACCEPTED（待最終驗收）.
 
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 
