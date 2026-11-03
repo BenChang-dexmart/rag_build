@@ -4133,7 +4133,8 @@ Changing the pipeline because of this set before it is scored.
 
 ### Result
 
-- (pending)
+- 2026-11-03 Codex wrote 100 (h5 zh, h6 en; both checker PASS); the overlap script dropped 42 that repeat an MVP-3, PH-4 or PH-7 evidence span, leaving 58 (25 en, 33 zh; 8 ABSTAIN, 1 CLARIFY).
+- 2026-11-03 GPU run (qwen3.6-27b, k10, PH-10 code with the first rule 7; one pack with PH-4 and PH-7, `/data/ph10-sealed/`, answers split to `/data/mvp7-sealed/run1/`). Judged as decision 23 (Codex and Sonnet, 46 / 46 agree correct). **Record: answered 55 / 58 (94.8 %), error 0 / 58.** All 8 ABSTAIN and the CLARIFY as expected; 3 expected-PASS questions abstained. claude_2 ACCEPTED（待最終驗收）.
 
 ## PH-10（回答格式＋口語對應＋同章節下一段）— the three changes for the 11/9 DEMO and the 3 PH-7 non-answers that need a GPU run (spec 2026-11-03, written by claude_2 under decision 12; operator 2026-11-03 DEMO decisions: the LLM decides concise or detailed; GPU today for format, the 3 remaining and the blind set)
 
@@ -4155,6 +4156,7 @@ Deploy-1 (operator: 「今天先不做DEMO展示先把事情用完」); the slid
 - 2026-11-03 GPU dev run10 (qwen3.6-27b, k10, PH-10 code): status identical to run8 (120 answered, 16 ABSTAIN, 14 CLARIFY; no ABSTAIN-expected item answered); 3 passages widened. Judged as decision 23 (59 changed replies: Codex and Sonnet, 1 disagreement ruled by claude_2 under decision 25): **answered 149 / 150, error 1 / 150 (0.7 %)** against run8 150 / 0. The error: mvp3-153 adds a second claim (Multi-drive lite also replies in order) cited to ev-um p30, which holds only the Multi-drive (65h) rows; the lite fact is on p34 (wrong_page). New incomplete: mvp3-136 (zh / en conflict) now gives only the zh value, with answer_type concise; run8 gave both. One case, but it is the risk that a concise label makes the model write fewer claims.
 - answer_type on dev: 75 / 120 (62.5 %) against the target ≥ 90 %. The model labels most questions concise (107 of 120), including 40 of 48 meaning / setup questions. 92 of the 120 replies have one claim, where both layouts are the same text; the label changes what the reader sees in 28 replies.
 - 2026-11-03 operator 「改prompt比較直觀」: rule 7 rewritten (layout never changes the claims; write the claims first; detailed for how / why / setup / wiring / troubleshooting / meaning / difference, concise only for one value, code, pin, address, range or default; unsure → detailed). Measured by a second dev run in the same GPU session (run11).
+- 2026-11-03 GPU sealed, same session (PH-10 code with the first rule 7): PH-4 run6 **74 / 74 answered, 0 errors** (65 correct after a third Sonnet on 4 disagreements; 3 incomplete; PH-4 first score was 70 / 1); PH-7 run3 **71 / 74, 0 errors** (the same 3 expected-PASS abstains as before PH-8: the term-mapping rule and sibling chunks did not answer them; the 2 judge disagreements were correct vs incomplete, which does not change the count, so no third judge). No ABSTAIN-expected item answered in any set. answer_type against category labels: PH-4 42 / 65, PH-7 35 / 60, PH-9 19 / 46. A Sonnet second judge opened a Codex run.log by accident while searching (PH-4 run6) and says it did not use it.
 
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 
