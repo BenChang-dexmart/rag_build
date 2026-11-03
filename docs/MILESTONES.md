@@ -4159,6 +4159,24 @@ Deploy-1 (operator: 「今天先不做DEMO展示先把事情用完」); the slid
 - 2026-11-03 GPU sealed, same session (PH-10 code with the first rule 7): PH-4 run6 **74 / 74 answered, 0 errors** (65 correct after a third Sonnet on 4 disagreements; 3 incomplete; PH-4 first score was 70 / 1); PH-7 run3 **71 / 74, 0 errors** (the same 3 expected-PASS abstains as before PH-8: the term-mapping rule and sibling chunks did not answer them; the 2 judge disagreements were correct vs incomplete, which does not change the count, so no third judge). No ABSTAIN-expected item answered in any set. answer_type against category labels: PH-4 42 / 65, PH-7 35 / 60, PH-9 19 / 46. A Sonnet second judge opened a Codex run.log by accident while searching (PH-4 run6) and says it did not use it.
 - 2026-11-03 GPU dev run11 (rewritten rule 7, same session): status identical (120 / 16 / 14). answer_type 79 / 120 (66 %; 36 of 48 meaning / setup questions still concise): the rewrite moved it by 4 questions. Judged (64 changed replies, Codex and Sonnet agree on all): **149 / 150 answered, 1 error** — mvp3-031 now gives 6098h methods 11–14 (home switch + negative limit + Z, p33) instead of Method 1 (negative limit + Z, p28); run8 and run10 gave Method 1. mvp3-136 incomplete again (zh value only). mvp3-153 correct this time.
 
+## PH-11（排版依句數＋擋標題引文＋查表獨立檢索管道）— (spec 2026-11-03, written by claude_2 under decision 12; operator 2026-11-03: 「lookup那個資料數據表可以順手做好（Exact lookup 不應只是 BM25 的替代品，而應是獨立 retrieval branch）」 and 「所以prompt改其實也沒什麼用嗎？回答格式方面」 after the PH-10 answer_type results)
+
+### Items
+
+1. Layout by claim count: one kept claim → concise, more → detailed (numbered). The LLM's `answer_type` is stored but no longer sets the layout (it matched the category labels 62–66 %).
+2. A claim whose quote is a section title (a `#` line of its passage) is dropped (`quote is a heading`); prompt rule 1 already forbids it. Found by dev run11 mvp3-031 (a heading that names a different homing method).
+3. Exact-lookup branch: when the question names an identifier (`lookup_v3.keys`) and the gemma route names products, up to 3 Lookup-2 table rows of those products are added as passages of their own ahead of the retrieved ones (header row + row, cited on the row's page), skipping pages a retrieved chunk already holds for that manual; written `L#####` in `chunk_ids`; switch `DEXRAG_LOOKUP=0`.
+4. Measured offline (`eval/ph11_offline.py`, counts and ids only) on dev run11, PH-4 run6, PH-7 run3, PH-9 run1; item 3 needs the next GPU run (dev + the sealed sets against their PH-10 runs).
+
+### Out of scope
+
+Feeding Lookup-2 section records (long); dropping `answer_type` from the schema (next GPU run decides together with item 3).
+
+### Result
+
+- 2026-11-03 offline: item 2 drops claims in 1 dev reply (mvp3-031: the wrong 6098h claim; the reply keeps the correct Controlword bit 4 claim, wrong → incomplete) and 1 PH-4 reply (q3h1-017, judged correct by both judges, becomes ABSTAIN: PH-4 74 → 73 answered); none in PH-7 or PH-9. claude_2 keeps the rule: one wrong value avoided outweighs one answer lost under decision 23 (≤ 0.5 % error, 0 high-risk). Item 3 adds rows for dev 7, PH-4 1, PH-7 3, PH-9 2 questions; a gold-page row among them for 0, 0, 0, 1: retrieval already holds the gold page for almost every identifier question, so the branch mostly adds other rows of the same key (twin manuals, other tables); its effect on answers is measured at the next GPU run.
+- 2026-11-03 rag-reviewer `reviews/2026-11-03-PH11.md`: 通過. Its one open point (which rows when more than 3 match; corpus order put English rows first for a Chinese question and dropped later products) decided by claude_2: rows of the question's language first, then one row per product in turn (demo assert); offline counts unchanged. claude_2 ACCEPTED（待最終驗收）for items 1, 2; item 3 waits for the GPU run.
+
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 
 ### Items

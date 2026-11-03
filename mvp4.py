@@ -57,6 +57,29 @@ def questions(path: Path) -> list[dict]:
 
 SIBLING = os.environ.get("DEXRAG_SIBLING", "1") == "1"  # PH-10 switch
 SHORT = 300
+LOOKUP = os.environ.get("DEXRAG_LOOKUP", "1") == "1"  # PH-11 switch
+LOOKUP_MAX = 3
+
+
+@functools.cache
+def lookup_recs() -> dict[str, dict]:
+    import lookup_v3
+    return {r["id"]: r for r in lookup_v3.load() if r["kind"] == "table"}
+
+
+def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, dict]) -> list[str]:
+    """PH-11: the Lookup-2 rows the question names (routed products only), as passages of their own ahead of the
+    retrieved ones; at most 3, none on a page a retrieved chunk already holds for that manual."""
+    import lookup_v3
+    if not (LOOKUP and products and lookup_v3.keys(question)):
+        return []
+    held = {(by_id[c]["doc_id"], p) for x in ids for c in x.split("+") for p in range(by_id[c]["pages"][0], by_id[c]["pages"][-1] + 1)}
+    hits = [r for r in lookup_v3.lookup(question, list(lookup_recs().values()), set(products)) if (r["doc_id"], r["page"]) not in held]
+    other, seen, rank = "-en" if lang(question) == "zh" else "-zh", collections.Counter(), {}
+    for r in hits:  # rows of the question's language first, then one row per product in turn
+        rank[r["id"]] = (r["doc_id"].endswith(other), seen[r["product"]])
+        seen[r["product"]] += 1
+    return [r["id"] for r in sorted(hits, key=lambda r: rank[r["id"]])][:LOOKUP_MAX]
 
 
 def widen(ids: list[str], by_id: dict[str, dict]) -> list[str]:
@@ -75,6 +98,12 @@ def widen(ids: list[str], by_id: dict[str, dict]) -> list[str]:
 
 def passage(cid: str, by_id: dict[str, dict]) -> dict:
     """The chunk, or for 'a+b' chunk a with b's text appended and the page span of both."""
+    if cid.startswith("L"):  # a Lookup-2 row: its table header and the row, as the manual prints them
+        r = lookup_recs()[cid]
+        title = next(c["title"] for c in by_id.values() if c["doc_id"] == r["doc_id"])
+        text = "| " + " | ".join(r["header"]) + " |\n| " + " | ".join(r["row"]) + " |"
+        return {"chunk_id": cid, "doc_id": r["doc_id"], "title": title, "section_title": r["section"],
+                "pages": [r["page"], r["page"]], "text": text}
     a, *b = (by_id[x] for x in cid.split("+"))
     return a if not b else a | {"text": a["text"] + "\n" + b[0]["text"], "pages": [a["pages"][0], max(a["pages"][-1], b[0]["pages"][-1])]}
 
@@ -105,7 +134,13 @@ def retrieved(qs: list[dict]) -> dict[str, list[dict] | None]:
 def requests(qs: list[dict], path: Path = REQ, models=MODELS, ks=KS) -> int:
     got = retrieved(qs)
     by_id = {c["chunk_id"]: c for c in retrieve.load_chunks()}
-    ids = {(q["id"], k): widen([c["chunk_id"] for c in got[q["id"]][:k]], by_id) for k in ks for q in qs if got[q["id"]]}
+    gem = m3.gemma_routes()
+    ids = {}
+    for q in qs:
+        for k in ks:
+            if got[q["id"]]:
+                v = widen([c["chunk_id"] for c in got[q["id"]][:k]], by_id)
+                ids[q["id"], k] = exact(q["question"], gem.get(q["id"], []), v, by_id) + v
     rows = [{"key": f"{mdl}|{q['id']}|k{k}", "model": mdl, "messages": messages(q["question"], [passage(c, by_id) for c in ids[q["id"], k]]),
              "schema": SCHEMA, "max_tokens": MAX_TOKENS, "chunk_ids": ids[q["id"], k]}
             for mdl in models for k in ks for q in qs if got[q["id"]]]
@@ -189,6 +224,9 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
             claim["quote"] = quote  # the notes and the page lookup see the cells the model skipped
     if not quote or not has(quote, mvp_index.ws(c["text"])):
         return "quote not in passage"
+    if claim["quote"].lstrip().startswith("#") or any(  # PH-11: a section title is not evidence (prompt rule 1)
+            ln.startswith("#") and mvp_index.ws(ln.lstrip("# ")) in (quote, quote.lstrip("# ")) for ln in c["text"].split("\n")):
+        return "quote is a heading"
     in_q = {unit_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
     want = {t for t in num_tokens(claim["text"]) if t not in in_q and unit_key(t) not in in_q}
@@ -274,8 +312,9 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
     if not kept:
         return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
-    kind = "concise" if (o or {}).get("answer_type") == "concise" else "detailed"  # unsure or missing: detailed
-    return {"status": "answer", "reply": render(lg, kept, kind), "claims": kept, "dropped": dropped, "answer_type": kind}
+    kind = "concise" if len(kept) == 1 else "detailed"  # PH-11: layout by claim count (the LLM label was 62-66 % right)
+    return {"status": "answer", "reply": render(lg, kept, kind), "claims": kept, "dropped": dropped,
+            "answer_type": (o or {}).get("answer_type"), "layout": kind}
 
 
 TAG_RX = re.compile(r"\[(中英版不一致|手冊不一致|手冊疑似錯誤|待確認|來源遮擋)[：:]([^\]]*)\]")
@@ -508,7 +547,7 @@ def rerender(src: Path, out: Path, qfile: Path) -> None:
     for r in map(json.loads, src.read_text("utf-8").splitlines()):
         if r["status"] == "answer":
             r = r | {"claims": [recite(cl) for cl in r["claims"]]}
-            r["reply"] = render(lg[r["id"]], r["claims"], r.get("answer_type", "detailed"))
+            r["reply"] = render(lg[r["id"]], r["claims"], "concise" if len(r["claims"]) == 1 else "detailed")
         rows.append(r)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
@@ -668,6 +707,17 @@ def demo() -> None:
     sh = next(c for c in by if by[c]["n_chars"] <= SHORT and c[:-3] + f"{int(c[-3:]) + 1:03d}" in by)
     nx = sh[:-3] + f"{int(sh[-3:]) + 1:03d}"
     assert widen([sh], by) == [f"{sh}+{nx}"] and widen([sh, nx], by) == [sh, nx]  # already listed: not added twice
+    # PH-11: a quoted section title is dropped; a Lookup-2 row is a passage whose row quotes cite its page
+    hd = next(c for c in by.values() if c["text"].startswith("#"))
+    assert check({"text": "x", "passage": 1, "quote": hd["text"].split("\n")[0].lstrip("# ")}, [hd]) == "quote is a heading"
+    ex = exact("DEV 參數 01-01 是什麼", ["dev"], [], by)
+    assert ex and all(x.startswith("L") for x in ex) and len(ex) <= LOOKUP_MAX, ex
+    p0 = passage(ex[0], by)
+    row = p0["text"].split("\n")[1]
+    assert check({"text": "見表。", "passage": 1, "quote": row}, [p0]) == (p0["doc_id"], p0["pages"][0], p0["pages"][0])
+    mix = [lookup_recs()[x] for x in exact("01-01 參數是什麼", ["bvp", "dev", "ev", "lc1"], [], by)]
+    assert not any(r["doc_id"].endswith("-en") for r in mix) and len({r["product"] for r in mix}) == 3, mix
+    assert exact("DEV 參數 01-01 是什麼", [], [], by) == [] and exact("DEV 怎麼接線", ["dev"], [], by) == []
     long_ = next(c for c in by if by[c]["n_chars"] > SHORT)
     assert widen([long_], by) == [long_] and passage(f"{sh}+{nx}", by)["text"].endswith(by[nx]["text"])
     crc = [(p, x) for p, n, x in src_lines("bvp-com-zh") if "CRC (上位)" in x and "[中英版不一致" in x][0]  # rows with different notes
