@@ -3598,6 +3598,21 @@ No AI agent, claude_2 included, ever reads raw staff log text.
     - **Claim, narrowed to what these rules establish:** under the tested rules, the export suppresses single-request disclosure. No field derives from question text, and no row or cell reflects fewer than 5 requests. Each window is released once, so two releases never cover the same window.
     - It does **not** prevent inferring that at least 5 requests in a month hit a section. It does not prove resistance to every differencing strategy across different months.
     - **Pilot review counts are not in the export.** The exact k / n of the item 36 human sample go only to the RD view and to the milestone Result, which the human reviewer writes.
+
+    21c. **Suggested category per cluster: doc gap, unclear doc, or possible product problem** (operator 2026-11-03 「好」, relaying the manager: the customer-service system also collects customer questions; questions that keep recurring may point to a product problem or to documents that are unclear or silent).
+    - **Where:** an extra column in the RD view (21a) only, computed by `deploy/docgap.py` with the same deterministic run. Nothing new goes into the AI export (21b).
+    - **Rules, applied in this order; the first match wins:**
+      1. **Possible product problem (可能產品問題)**: the cluster is fault-type, and its count is unusual.
+         - Fault-type means at least half of the cluster's requests match the fault-term list. The list is `deploy/fault_terms.json` (error and alarm codes, 故障, 異常, 報警, 過電流, alarm, fault, error and similar). It is fixed and reviewed before go-live and changed only with a dated entry.
+         - Unusual means one of two things. A spike: this ISO week's count n ≥ 5, and P(X ≥ n) < 0.01 under a Poisson law with the mean of the 8 weeks before. Or concentration: at least 70 % of the cluster's 8-week requests name one product, and that product's share of all requests is below 30 %.
+      2. **Doc gap (文件沒寫)**: the abstain rate plus the `not_in_docs` / `missing_info` 👎 rate is at least 30 %.
+      3. **Unclear doc (文件不清楚)**: the 👎 rate plus the correction rate is at least 20 %; or the cluster is in the 「多人重複詢問」 table and the system answered.
+      4. Otherwise blank.
+    - **Labels are suggestions:**
+      - Every category cell carries 「建議，未經人工核對」.
+      - The curator or RD records the final call in the curator tool (item 22): doc gap, unclear doc, product problem, or none.
+      - Their call is kept beside the suggestion, so the rules can be measured later. The thresholds above are starting values. A change needs the operator's approval and a date.
+    - **Tests:** synthetic logs only, as item 21. Cover each rule; a spike just below and just above the threshold; a fault cluster that is concentrated but not spiking; first-match order; the same output from the same logs.
     - **Use:** claude_2 uses the export to plan documentation and benchmark work. RD-level detail goes through the human curator.
     - The export is generated only from closed, anchored day files (item 16).
 22. **Real questions → dev / regression items: human curator, local tool.**
