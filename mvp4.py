@@ -29,7 +29,8 @@ ROOT = m3.ROOT
 PROMPTS = ROOT / "mvp4_prompts"
 REQ, OUT = m3.JOB / "mvp4_requests.jsonl", m3.JOB / "mvp4_out"
 KS = (6, 10)  # decision 23.3: measured on dev, the lower error rate wins
-MODELS = ("gemma4-26b-moe", "qwen3-14b", "qwen3.6-27b")  # the LLM1 candidates (llm1_host.MODELS)
+MODELS = ("gemma4-26b-moe", "qwen3-14b", "qwen3.6-27b",  # the LLM1 candidates (llm1_host.MODELS)
+          "qwen3.6-27b-int4", "qwen3.6-35b-a3b-awq", "qwen3-14b-awq", "qwen3-8b-awq")  # HW-1 4-bit candidates
 MAX_TOKENS = 2000
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "claims", "answer_type"],
           "properties": {"status": {"type": "string", "enum": ["answer", "insufficient"]},
@@ -58,6 +59,15 @@ def questions(path: Path) -> list[dict]:
 SIBLING = os.environ.get("DEXRAG_SIBLING", "1") == "1"  # PH-10 switch
 SHORT = 300
 LOOKUP = os.environ.get("DEXRAG_LOOKUP", "1") == "1"  # PH-11 switch
+RULE = os.environ.get("DEXRAG_ROUTE") == "rule"  # HW-1: product route by the rule analyzer, no gemma
+
+
+def routes(qs: list[dict]) -> dict[str, list[str]]:
+    """Question id -> routed products: the rule analyzer (DEXRAG_ROUTE=rule) or the gemma ID outputs."""
+    if RULE:
+        rule = retrieve.Analyzer(retrieve.DEFAULT)
+        return {q["id"]: sorted(rule.route(q["question"]) or []) for q in qs}
+    return m3.gemma_routes()
 LOOKUP_MAX = 3
 
 
@@ -118,8 +128,8 @@ def messages(question: str, chunks: list[dict]) -> list[dict]:
 
 
 def retrieved(qs: list[dict]) -> dict[str, list[dict] | None]:
-    """Question id -> T48 top max(KS) chunks under the gemma route; None when the route is empty (clarify)."""
-    gem = m3.gemma_routes()
+    """Question id -> T48 top max(KS) chunks under the product route; None when the route is empty (clarify)."""
+    gem = routes(qs)
     if missing := [q["id"] for q in qs if q["id"] not in gem]:
         sys.exit(f"mvp4: no gemma route for {len(missing)} questions (e.g. {missing[:3]})")
     forced, _, t48 = m3.t48_lanes(retrieve.load_chunks())
@@ -134,7 +144,7 @@ def retrieved(qs: list[dict]) -> dict[str, list[dict] | None]:
 def requests(qs: list[dict], path: Path = REQ, models=MODELS, ks=KS) -> int:
     got = retrieved(qs)
     by_id = {c["chunk_id"]: c for c in retrieve.load_chunks()}
-    gem = m3.gemma_routes()
+    gem = routes(qs)
     ids = {}
     for q in qs:
         for k in ks:

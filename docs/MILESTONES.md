@@ -4200,7 +4200,13 @@ Buying hardware; CPU-only runs; models outside the Qwen / Gemma families already
 
 ### Result
 
-- (pending)
+- 2026-11-03 code (claude_2, no GPU run yet):
+  - Candidates pinned (Hugging Face API, apache-2.0, not gated): `Lorbus/Qwen3.6-27B-int4-AutoRound` c3aea2d (19.0 GB), `QuantTrio/Qwen3.6-35B-A3B-AWQ` 119886a (25.5 GB), `Qwen/Qwen3-14B-AWQ` 31c69ef (10.0 GB), `Qwen/Qwen3-8B-AWQ` 4da05a8 (6.1 GB); the baseline `qwen3.6-27b` FP8 runs on the same code at the 48 GB tier.
+  - Product route: `DEXRAG_ROUTE=rule` in `mvp4.py`; gemma is skipped on the host (`SKIP_ID=1`). On dev the rule-route requests are byte-identical to the run12 gemma-route requests (136 / 136; the routes differ on one question, mvp3-203, and its top 10 is the same).
+  - Tier cap: `llm1_host.py --tier T` sets vLLM's pool to T GB as GiB − 0.5 GiB (driver) − 9.0 GiB (live retrieval: 6.4 GiB resident + about 2.3 GiB peak, LLM-1 latency r2). On the L40S this gives 12 GB 1.7, 16 GB 5.4, 24 GB 12.9, 32 GB 20.3, 48 GB 34.9 GiB (capped at the device). A tier whose pool is smaller than the weights is skipped without loading. `gpu_hw1.sh` tries 12 → 48 per model and keeps the first that loads and finishes dev. `max_model_len` is 24576: the dev prompt maximum is 15,930 tokens, plus 2,000 output.
+  - Expected from the arithmetic: nothing fits 12 or 16 GB while bge-m3 (fp32) and mxbai stay resident, because 8B AWQ needs 5.7 GiB and the 16 GB pool is 5.4 GiB. The 8–12 GB tier of item 1 is therefore tested as 12 GB only.
+  - Latency (item 4): after dev, the first 20 requests one at a time (p50 / p95) and 4 at a time (questions per second), prefix cache emptied before each call. Retrieval time is not re-measured: the live T48 first stage plus rerank is p50 1.23 s / p95 1.76 s (LLM-1 latency r2); it is added to the LLM time for the D1 check.
+  - Not done (spec item 2 needs only the rule route): the agreed fallback (rule route, then the answer LLM names the product, then clarify). On dev the rule route leaves 14 questions without a product, and those are the 14 clarify questions of every earlier run.
 
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 

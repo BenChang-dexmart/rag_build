@@ -158,11 +158,11 @@ def test_cmd_pack_check_reads_the_tarball(tmp_path, monkeypatch):
 
 def test_keys_match_llm1():
     llm1 = pytest.importorskip("llm1")
-    assert h.qid({"key": llm1.key("qwen3-14b", "d1", "id")}) == "d1" and set(llm1.MODELS) == set(h.MODELS)
+    assert h.qid({"key": llm1.key("qwen3-14b", "d1", "id")}) == "d1" and set(llm1.MODELS) <= set(h.MODELS)  # HW-1 adds host-only 4-bit models
 
 
 def test_shell_scripts_parse():
-    for s in ("gpu_llm1.sh", "gpu_pack.sh"):
+    for s in ("gpu_llm1.sh", "gpu_pack.sh", "gpu_hw1.sh", "gpu_mvp3.sh"):
         subprocess.run(["bash", "-n", str(ROOT / s)], check=True)
 
 
@@ -314,3 +314,10 @@ def test_estimate_v6_guarded_with_bounds(tmp_path, monkeypatch):
         monkeypatch.setattr(h, k, tmp_path / f"absent_{k}")
     b = h.estimate_v6()["bounds"]
     assert b["rerank_pairs_max"] == 2 * 100 and b["llm_ans"]["qwen3-14b"]["requests"] == 2
+
+
+def test_hw1_tier_util():
+    # HW-1: pool = card GiB - driver - retrieval; a 48 GB tier on the 44.39 GiB L40S is capped at the device
+    assert h.tier_util(48, 44.39) == round((44.39 - 9.5) / 44.39, 4)
+    assert round(h.tier_util(24, 44.39) * 44.39, 1) == 12.9
+    assert all(h.tier_util(a, 44.39) < h.tier_util(b, 44.39) for a, b in zip(h.TIERS, h.TIERS[1:]))

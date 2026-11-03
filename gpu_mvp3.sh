@@ -29,9 +29,11 @@ echo "== product ID (gemma4-26b-moe)"
   || { echo "PYTHON3.12-DEV INSTALL FAILED"; FAIL=1; }
 uv venv -q --allow-existing --python 3.12 .venv-llm && uv pip install -q --python .venv-llm -r requirements-llm.txt --torch-backend auto \
   || { echo "LLM VENV FAILED"; FAIL=1; }
+if [ "${SKIP_ID:-0}" = 1 ]; then echo "skipped (SKIP_ID=1: rule route)"; else  # HW-1: no gemma
 env -u DEXRAG_MVP .venv-llm/bin/python llm1_host.py requests --file gpu_job/mvp3_id_requests.jsonl --model gemma4-26b-moe \
   --out-dir gpu_job/mvp3_out --deadline "$DEADLINE" </dev/null 2>&1 | tee -a "$FULL" | grep --line-buffered -E '^llm1 '
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "PRODUCT ID FAILED: see $FULL"; FAIL=1; }
+fi
 if [ -s index_mvp3/embeddings/m3-colbert/scores.jsonl ]; then  # gemma runs first: rerank scores the rule-route and gemma-route top 50
   echo "== rerank (mxbai-rr-large, top 50)"
   HF_HUB_OFFLINE=1 .venv-gpu/bin/python mvp3_gpu.py rerank --deadline "$DEADLINE" </dev/null 2>&1 | tee -a "$FULL" | grep --line-buffered -E '^mvp3 '

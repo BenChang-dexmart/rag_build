@@ -4,6 +4,7 @@ Host (.venv-llm, vLLM; see gpu_llm1.sh):
   python llm1_host.py models <requests.jsonl>                       model names in the file, in MODELS order
   python llm1_host.py requests --file <requests.jsonl> --model <m>  every request of one model -> gpu_job/llm1_out/<m>.jsonl
                                     [--out-dir gpu_job/llm1_out_v6]  holdout_v6 session (gpu_llm1.sh v6-id / v6-ans)
+  python llm1_host.py requests ... --tier 24 --bench 20               HW-1: vLLM pool of a 24 GB card, then latency sample
   python llm1_host.py latency --model <m>                           item 8: one process, live T48 path + LLM -> out/llm1_lat_<m>.json
 Host (.venv-gpu):
   python llm1_host.py rerank --deadline <iso>                       gpu_job/llm1_pairs.json scored by gpu.py (as S5a)
@@ -63,7 +64,28 @@ MODELS = {
                        "base": "google/gemma-4-26B-A4B-it", "licence": "apache-2.0", "quant": "FP8-dynamic (RedHatAI)",
                        "gb": 28.64, "template": {"enable_thinking": False}, "engine": {"language_model_only": True},
                        "prefill_tok_s": 6000, "decode_tok_s": 60},
+    # HW-1 4-bit candidates, checked 2026-11-03 on the Hugging Face API (licence apache-2.0, not gated); gb = safetensors.
+    "qwen3.6-27b-int4": {"repo": "Lorbus/Qwen3.6-27B-int4-AutoRound", "revision": "c3aea2d531678621989e5e2db034e32b22536e79",
+                         "base": "Qwen/Qwen3.6-27B", "licence": "apache-2.0", "quant": "int4 AutoRound (Lorbus)", "gb": 19.0,
+                         "template": {"enable_thinking": False}, "engine": {"language_model_only": True}},
+    "qwen3.6-35b-a3b-awq": {"repo": "QuantTrio/Qwen3.6-35B-A3B-AWQ", "revision": "119886a1072372348f73ef0df2d801cdcc0f455b",
+                            "base": "Qwen/Qwen3.6-35B-A3B", "licence": "apache-2.0", "quant": "AWQ 4-bit (QuantTrio)", "gb": 25.46,
+                            "template": {"enable_thinking": False}, "engine": {"language_model_only": True}},
+    "qwen3-14b-awq": {"repo": "Qwen/Qwen3-14B-AWQ", "revision": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+                      "base": "Qwen/Qwen3-14B", "licence": "apache-2.0", "quant": "AWQ 4-bit (official)", "gb": 9.98,
+                      "template": {"enable_thinking": False}, "engine": {}},
+    "qwen3-8b-awq": {"repo": "Qwen/Qwen3-8B-AWQ", "revision": "4da05a8edb55c6046cce958586c33b61da07bb79",
+                     "base": "Qwen/Qwen3-8B", "licence": "apache-2.0", "quant": "AWQ 4-bit (official)", "gb": 6.1,
+                     "template": {"enable_thinking": False}, "engine": {}},
 }
+# HW-1 item 1: a card of TIER GB holds the LLM plus the resident retrieval models. vLLM's pool for a tier =
+# card GiB - DRIVER_GIB - RETRIEVAL_GIB (live T48 path, LLM-1 latency r2: 6.4 GiB resident + about 2.3 GiB peak work).
+TIERS, DRIVER_GIB, RETRIEVAL_GIB = (12, 16, 24, 32, 48), 0.5, 9.0
+
+
+def tier_util(tier: int, total_gib: float) -> float:
+    """gpu_memory_utilization that leaves vLLM the pool of a `tier` GB card on a device of `total_gib`."""
+    return round((min(tier * 1e9 / 2 ** 30, total_gib) - DRIVER_GIB - RETRIEVAL_GIB) / total_gib, 4)
 
 
 def sha(b: bytes) -> str:
@@ -181,13 +203,41 @@ def runtime_meta(name: str, llm, util: float, max_len: int, batch: int) -> dict:
             "chat_template_sha256": sha(tmpl.encode())}
 
 
-def cmd_requests(path: Path, name: str, util: float, max_len: int, batch: int, end: float, out_dir: Path = LLM_OUT) -> dict:
+def bench(llm, gen, reqs: list[dict], n: int) -> dict:
+    """HW-1 item 4: the first n requests one at a time (seconds per question) and 4 at a time (questions per second),
+    prefix cache emptied before every call so repeats are not faster than a new question."""
+    one, four = [], []
+    for r in reqs[:n]:
+        llm.reset_prefix_cache()
+        t = time.perf_counter()
+        gen([r])
+        one.append(time.perf_counter() - t)
+    sample = reqs[:n]
+    for s in range(0, len(sample), 4):
+        llm.reset_prefix_cache()
+        t = time.perf_counter()
+        gen(sample[s:s + 4])
+        four.append((len(sample[s:s + 4]), time.perf_counter() - t))
+    return {"n": len(one), "batch1_s": {"p50": pct(one, 50), "p95": pct(one, 95)},
+            "batch4_q_per_s": round(sum(k for k, _ in four) / sum(t for _, t in four), 3)}
+
+
+def cmd_requests(path: Path, name: str, util: float, max_len: int, batch: int, end: float, out_dir: Path = LLM_OUT,
+                 tier: int | None = None, n_bench: int = 0) -> dict:
     reqs = [r for r in load_requests(path) if r["model"] == name]
+    if tier:
+        total = device_gb()["total"]
+        util = tier_util(tier, total)
+        if MODELS[name]["gb"] * 1e9 / 2 ** 30 >= util * total:
+            print("llm1", name, json.dumps({"tier": tier, "status": "too small: weights alone exceed the pool"}), flush=True)
+            return {"status": "too small"}
     llm, gen = vllm_backend(name, util, max_len, batch)
-    meta = runtime_meta(name, llm, util, max_len, batch)
+    meta = runtime_meta(name, llm, util, max_len, batch) | {"tier_gb": tier}
     out = out_dir / f"{name}.jsonl"
     t = time.time()
     st = run_requests(reqs, gen, out, batch, end)
+    if n_bench and st["status"] == "run":
+        meta["bench"] = bench(llm, gen, reqs, n_bench)
     mp = out_dir / f"{name}.meta.json"
     allm = json.loads(mp.read_text("utf-8")) if mp.exists() else {}
     allm[path.name] = meta | {"status": st, "seconds": round(time.time() - t, 1), "memory_gb": device_gb(),
@@ -535,6 +585,8 @@ def main() -> int:
     ap.add_argument("--gpu-util", type=float, help=f"vLLM pool share, default {GPU_UTIL}")
     ap.add_argument("--max-len", type=int, default=MAX_LEN)
     ap.add_argument("--batch", type=int, default=BATCH)
+    ap.add_argument("--tier", type=int, choices=TIERS, help="HW-1: cap vLLM at the pool of a card of this many GB")
+    ap.add_argument("--bench", type=int, default=0, help="HW-1: after the run, time the first N requests at batch 1 and 4")
     ap.add_argument("--gate-fit", type=Path, default=ROOT / "eval" / "results" / "Gate_fit_T48.json")
     ap.add_argument("--out-dir", type=Path, default=LLM_OUT, help="requests: output directory (holdout_v6: gpu_job/llm1_out_v6)")
     ap.add_argument("--v6", action="store_true", help="rerank: the holdout_v6 pairs into index/gpu-sealed-v6/; estimate: the llm1_v6_* files")
@@ -546,8 +598,9 @@ def main() -> int:
         have = {r["model"] for r in load_requests(Path(a.args[0]))}
         print(" ".join(m for m in MODELS if m in have))
     elif a.cmd == "requests":
-        st = cmd_requests(a.file, a.model, a.gpu_util or GPU_UTIL["requests"], a.max_len, a.batch, end, a.out_dir)
-        return 0 if st["status"] == "run" else 1
+        st = cmd_requests(a.file, a.model, a.gpu_util or GPU_UTIL["requests"], a.max_len, a.batch, end, a.out_dir,
+                          a.tier, a.bench)
+        return 0 if st["status"] == "run" else 3 if st["status"] == "too small" else 1
     elif a.cmd == "latency":
         latency(a.model, a.gpu_util or GPU_UTIL["latency"], a.max_len, a.gate_fit)
     elif a.cmd == "rerank":

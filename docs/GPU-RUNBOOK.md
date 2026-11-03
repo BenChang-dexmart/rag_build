@@ -447,3 +447,17 @@ claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPE
   ```
 - 工作 2（PH-4）：照上面「MVP4 sealed」第 5–7 步，路徑 `/data/mvp3-sealed/` 全部換成 `/data/mvp5-sealed/`，merge 前加 `DEXRAG_SEALED_DIR=/data/mvp5-sealed`，`--run run1`。
 - 第 8 步關機（claude_2）。
+
+# HW-1（主機規格對照：5 個模型 × 顯示卡級距，dev 150 題）
+
+只帶 dev 題；封存題留到 dev 選出合格模型後另一次執行。產品辨識用規則（不跑 gemma）。預計 1.5–2 小時。
+
+- 第 0 步打包（本機，claude_2）：`DEXRAG_MVP=3 python3 mvp3_gpu.py pack`（`gpu_job/mvp3_job.tgz`）。
+- 第 1–4 步同 S1（開機由 claude_2 執行；終端機 A 進 shell、終端機 B 開 SSH 通道），上傳同 MVP4。
+- 第 5 步執行（終端機 A，截止時間照當天改）：
+  ```
+  mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && cd ~/rag && mkdir -p gpu_job/out && : > gpu_job/out/hw1.log && (nohup bash gpu_hw1.sh 2026-11-04T20:00+08:00 >/dev/null 2>&1 &) && tail -f gpu_job/out/hw1.log
+  ```
+  每個模型由小到大試級距（12、16、24、32、48 GB）：權重放不下的級距直接略過，載入失敗就換下一級，跑完 dev 再量 20 題延遲。看到 `== done` 後 Ctrl-C，貼回最後幾行。正常是 `== HW1 OK`。
+- 第 6–8 步同 MVP4（取回 `gpu_job/mvp4_result.tgz`、刪資料、關機）。取回前 claude_2 先把本機 `gpu_job/mvp4_out` 改名保存，並備份 `index_mvp3/gpu/`：主機沒跑 gemma，取回的重排分數只有規則路由的候選，merge 會覆蓋本機的 gemma 路由分數。
+- 本機後處理一律加 `DEXRAG_ROUTE=rule`（`mvp4.py answers`、`mvp3_gpu.py eval`）；HW-1 結束後把備份的 `index_mvp3/gpu/` 放回。
