@@ -30,7 +30,7 @@ from demo.server import (  # noqa: E402
     torch,
 )
 
-REPLAY_FILE = ROOT / "gpu_job" / "mvp4_out" / "qwen3.6-27b.jsonl"
+REPLAY_FILE = ROOT / "gpu_job" / "mvp4_out_run12" / "qwen3.6-27b.jsonl"  # run12, not the latest host run
 RUN12_FILE = ROOT / "eval" / "results" / "MVP4_dev_run12_answers.jsonl"
 
 
@@ -44,7 +44,7 @@ class TestDemo(unittest.TestCase):
         cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
         cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
         cls.reqs_by_key = {
-            r["key"]: r for r in _load_jsonl(mvp4.REQ) if r.get("key", "").startswith("qwen3.6-27b|")
+            r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
         }
         cls.pass_qid = "mvp3-002"
         cls.pass_q = cls.dev_by_id[cls.pass_qid]["question"]

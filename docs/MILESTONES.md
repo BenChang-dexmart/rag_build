@@ -4250,7 +4250,7 @@ Buying hardware; CPU-only runs; models outside the Qwen / Gemma families already
   - The baseline here is 196 / 206 against PH-11's 198 / 206. This run uses the rule route, not gemma, and GPU retrieval order differs between sessions (DEMO-1 Result).
   - Codex marked all 267 new replies correct, which is unusually lenient. The Sonnet cross-check and the third judge decided every count-changing case; no reply is still in dispute.
   - rag-reviewer `reviews/2026-11-04-HW1-dev.md`: 有條件通過. Third-judge rows lacked reasons: added. The one ruling that could flip the 35B gate (mvp3-102) was checked by claude_2: dev-com-en p46 says "The ALM-OUT turns ON", so correct stands. DEMO-1 item 5 failure recorded under DEMO-1.
-  - Not done yet: survivors (27b int4, 35B-A3B) on the 206 sealed questions; a 32 GB retry with a shorter `max_model_len` or fp16 bge-m3, if a 32 GB host matters.
+  - Open: a 32 GB retry with a shorter `max_model_len` or fp16 bge-m3, only if a 32 GB host matters. The sealed run is done (below).
 
 ## DEMO-1（11/9 主管展示：即時問答網頁）— live question → answer on the AWS GPU for the 2026-11-09 manager demo (spec 2026-11-03, written by claude_2 under decision 12; operator 2026-11-03: DEMO decisions in memory `demo-1109-plan` and 「你可以用gemini argon medium把下禮拜一DEMO的系統處理好嗎 先不綁死模型等全部測試完再加上去」; developer: Gemini 4 Argon medium through `agy`, chosen by the operator; reviewer: rag-reviewer)
 
@@ -4278,6 +4278,7 @@ Login, logging, feedback, tiers (Deploy-1); multi-turn; streaming; the slides; c
   - `demo/parity.py` now also writes the live list and a same-set count for each differing question.
   - Before the demo, claude_2 replaces the prepared questions whose status changed (mvp3-215 is in `demo/questions.json`). On demo day, all 10 run live once before the managers arrive.
 - rag-reviewer `reviews/2026-11-03-DEMO1.md`: 有條件通過. 🟡 questions.json missing from the pack: fixed. Item 6 CPU fallback: accepted by claude_2.
+- 2026-11-04: the laptop test and README replay `gpu_job/mvp4_out_run12/` and `gpu_job/mvp4_requests_run12.jsonl` (the HW-1 run had replaced `gpu_job/mvp4_out`); `demo.test_demo` 5 passed, 1 skipped. rag-reviewer `reviews/2026-11-04-HW1-sealed-DEMO1.md`: 有條件通過.
 
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 

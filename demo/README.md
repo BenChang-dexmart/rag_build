@@ -7,7 +7,7 @@
 在無 GPU 的筆電上，可使用 `--device cpu` 搭配已儲存的 `qwen3.6-27b` 開發集輸出進行離線測試：
 
 ```bash
-DEXRAG_MVP=3 python3 demo/server.py --device cpu --replay gpu_job/mvp4_out/qwen3.6-27b.jsonl
+DEXRAG_MVP=3 python3 demo/server.py --device cpu --replay gpu_job/mvp4_out_run12/qwen3.6-27b.jsonl
 ```
 
 啟動並印出 `ready` 後，於瀏覽器開啟 `http://127.0.0.1:8800`，或使用 `curl` 測試：
