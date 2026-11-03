@@ -4101,6 +4101,23 @@ Changing the pipeline because of this set before it is scored.
 - The 5 not answered (all expected PASS): the gold page was in the LLM's top 10 for all 5 (ranks 1, 2, 7, 8, 8). 3 the LLM declined itself (gold at ranks 7, 8, 8); 2 the claim check dropped (one quote not in its passage, one number `48VDC` not in its quote).
 - Against decision 23: MVP internal targets met (≥ 90 % answered, ≤ 2 % error); external go-live target (≥ 95 % answered) not met. claude_2 ACCEPTED（待最終驗收）.
 
+## PH-8（PH-7 誤擋修正）— two generic claim-check rules found by the PH-7 diagnosis (spec 2026-11-03, written by claude_2 under decision 12; operator 「PH-7 結果 我們有辦法改善嗎」)
+
+### Items
+
+1. A quote that skips cells with `...` / `…` is accepted only when one line of its passage holds every piece, left to right, each piece whole (no `24` inside `240`); the span from the first to the last piece is then the quote (numbers and page checked against it).
+2. The rule that a claim may restate a number the question states matches case-insensitively and reads VDC as V (VAC stays apart) (`48v`, `48 V`, `48VDC` are one number). A bare question number (`48`) still does not cover a claim's `48VDC`.
+3. Measured offline with `mvp4.py recheck` (no GPU): PH-7 run1, PH-4 run5, MVP-3 sealed run7 and dev run8; a reply changes only by gaining claims; changed PH-7 replies judged as decision 23.
+
+### Out of scope
+
+The 3 PH-7 non-answers that need a GPU rerun (2 LLM declines, 1 alarm-table row in a sibling chunk outside the top 10): prompt wording and sibling-chunk expansion are a later stage. PH-7 is no longer blind after this stage; the next blind measurement is a fresh set or the go-live shadow run.
+
+### Result
+
+- 2026-11-03 offline `recheck` (no GPU): PH-7 run1 → 2 of 74 replies gain claims (the two diagnosed false drops); PH-4 run5 0 / 74, MVP-3 sealed run7 0 / 150, dev run8 0 / 150. The 2 changed PH-7 replies judged as decision 23 (Codex and Sonnet both correct): **PH-7 after PH-8 71 / 74 answered (95.9 %), 0 errors** (`/data/mvp6-sealed/run2/`). Not blind: the rules came from these two failures.
+- 2026-11-03 rag-reviewer `reviews/2026-11-03-PH8.md`: 有條件通過. Fixed: 🟡 an accepted `...` quote is written back as its source-line span so the line's notes still show; VAC no longer counts as V; quote pieces must be whole (no `24` in `240`). Re-run unchanged (same 2 replies, same cites, 71 / 74, 0 errors). claude_2 ACCEPTED（待最終驗收）.
+
 ## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
 
 ### Items

@@ -113,6 +113,26 @@ def tok_in(t: str, toks: set[str]) -> bool:
     return any(x == t or x.startswith(t) and not (x[len(t)].isdigit() or x[len(t)] == ".") for x in toks)
 
 
+NUM_UNIT_I = re.compile(NUM_UNIT_RX.pattern, re.I)
+
+
+def unit_key(t: str) -> str:
+    """A question number for the restating rule: case and spaces dropped, VDC read as V (VAC stays apart)."""
+    return re.sub(r"vdc$", "v", re.sub(r"\s+", "", t).lower())
+
+
+def in_order(segs: list[str], line: str) -> str:
+    """The span of line from the first to the last piece of a "..." quote, every piece whole (no 24 in 240) and left
+    to right; "" if not."""
+    i = a = 0
+    for n, x in enumerate(segs):
+        m = re.compile(r"(?<![0-9A-Za-z.])" + re.escape(x) + r"(?![0-9A-Za-z])").search(line, i)
+        if not m:
+            return ""
+        a, i = (m.start() if n == 0 else a), m.end()
+    return line[a:i]
+
+
 def head_toks(quote: str, text: str) -> set[str]:
     """Number tokens (with units) of the header row of the table whose row the quote is (OMS2-015 / OMS2-030 columns)."""
     lines = text.split("\n")
@@ -135,11 +155,16 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         return "passage out of range"
     c = chunks[claim["passage"] - 1]
     quote = mvp_index.ws(claim["quote"].replace("\\n", " "))  # models sometimes write a cell break as a literal \n
+    if (segs := [x for x in re.split(r"\s*(?:\.\.\.|…)\s*", quote) if x]) and len(segs) > 1:
+        # PH-8: a quote that skips cells with "..." stands for the one passage line holding every piece, in order
+        quote = next((q for ln in map(mvp_index.ws, c["text"].split("\n")) if (q := in_order(segs, ln))), "")
+        if quote:
+            claim["quote"] = quote  # the notes and the page lookup see the cells the model skipped
     if not quote or not has(quote, mvp_index.ws(c["text"])):
         return "quote not in passage"
-    in_q = num_tokens(question)
+    in_q = {unit_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
-    want = {t for t in num_tokens(claim["text"]) if t not in in_q}
+    want = {t for t in num_tokens(claim["text"]) if t not in in_q and unit_key(t) not in in_q}
     in_quote, head = set(NUM_RX.findall(quote)), head_toks(quote, c["text"])
     if missing := {t for t in want if NUM_RX.findall(t)[0] not in in_quote and not tok_in(t, head)}:
         # PH-6: the claim's numbers may stand on a nearby line the model was given (a spec line quoted, the wiring row
@@ -538,6 +563,21 @@ def demo() -> None:
     assert check({"text": "接 A2。", "passage": 1, "quote": "外部直流電壓連接至 A1、GND。"}, ch).startswith("numbers")
     assert check({"text": "x", "passage": 1, "quote": "不存在的句子"}, ch) == "quote not in passage"
     assert check({"text": "x", "passage": 2, "quote": "外部直流電壓連接至 A1、GND。"}, ch) == "passage out of range"
+    # PH-8: "..." quotes are one passage line, pieces in order; question numbers match across case and V / VDC
+    rows = [{"chunk_id": "y", "doc_id": "ev-um", "title": "T", "pages": [5, 5], "text": "| 48 V 型 | 欠壓 | 30 VDC | 告警 |\n| 24 V 型 | 欠壓 | 18 VDC | 告警 |"}]
+    assert check({"text": "欠壓告警 30 VDC。", "passage": 1, "quote": "48 V 型 | 欠壓 ... 30 VDC"}, rows) == ("ev-um", 5, 5)
+    assert check({"text": "欠壓 30 VDC。", "passage": 1, "quote": "30 VDC ... 48 V 型"}, rows) == "quote not in passage"
+    assert check({"text": "欠壓 18 VDC。", "passage": 1, "quote": "48 V 型 ... 18 VDC"}, rows) == "quote not in passage"
+    q48 = {"text": "48 VDC 版本欠壓 30 VDC。", "passage": 1, "quote": "| 欠壓 | 30 VDC |"}
+    assert check(dict(q48), rows, "48v 版本欠壓點？") == ("ev-um", 5, 5)
+    assert check(dict(q48), rows, "48V 版本欠壓點？") == ("ev-um", 5, 5)
+    assert check(dict(q48), rows, "版本欠壓點？").startswith("numbers")
+    assert check(dict(q48), rows, "48 版本欠壓點？").startswith("numbers")
+    assert check(dict(q48, text="48 VAC 版本欠壓 30 VDC。"), rows, "48VDC 版本？").startswith("numbers")
+    assert check({"text": "欠壓。", "passage": 1, "quote": "4 V ... 8 VDC"}, rows) == "quote not in passage"  # whole pieces only
+    cl = {"text": "欠壓告警 30 VDC。", "passage": 1, "quote": "48 V 型 ... 30 VDC"}
+    check(cl, rows)
+    assert cl["quote"] == "48 V 型 欠壓 30 VDC", cl  # the skipped cells come back for notes()
     # the same row is printed under Digital Inputs (p2) and High Speed Digital Inputs (p3): the claim decides
     xh = mvp_index.ws("EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)")
     assert best_page("ev-ss-en", [2, 3], xh, "EVDR-K045CQ 的 XH 高速輸入外接電源要用 24VDC ± 15%。") == 3
