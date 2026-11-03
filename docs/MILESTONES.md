@@ -4060,6 +4060,27 @@ Changing corpus text; engineering's answers (they override, decision 25.4); tran
 - 2026-11-02: 123 rulings (124 adoptable rows; row 83, a 31-place summary with no single note, is not mapped and keeps the generic notice). Notices written by Codex; numbers checked by script (rows 48 / 49 had a neighbour's values, fixed); Codex self-check 124 / 124 ok; independent Sonnet check found 5 more (rows 33, 58, 76, 78, 102: wrong printed value or zh / en mismatch), corrected. Coverage: 115 of 116 single-doc rows reach their notice when a claim quotes the annotated row (row 51: the quoted label `Motor1` is on two lines of the figure; 5 notes stand on their own line and attach to no quote). New rule `on_quote`: before it, a claim quoting a misprinted address (dev-com-zh 4061h) got no notice at all, because the note's numbers (4600h, 4602h) were not the claim's. Re-render of run7: 0 of 900 dev and 0 of 150 sealed replies change (no run8). Demo and `test_answer_check.py` (41) pass.
 - 2026-11-02 rag-reviewer `reviews/2026-11-02-PH5.md`: 有條件通過; 🟡 (row 113's notice was about another typo on that row) fixed with row 118's notice; rows 17 / 26 (bilingual) keep the pair notice, which already lists both values (spec narrowing accepted by claude_2). PH-5: claude_2 ACCEPTED（待最終驗收）.
 
+## Lookup-2（參數／位址查表，corpus_v3）— the identifier-keyed tables of the 27 firmware manuals as one lookup table (spec 2026-11-03, written by claude_2 under decision 12; operator 「幫我把資料數據表格做好」; Lookup-1 stays on the old `index/` corpus and is not reused)
+
+### Items
+
+1. `lookup_v3.py --build` writes `index/lookup_v3.jsonl` deterministically from `corpus_v3/src`: one record per table row whose key cell holds a parameter number (`06-01`), a hex address (`1400h`, `0x1400`) or a code (`0x3`), plus one record per heading that names an identifier (`6040h - Controlword`) with its section text. A row with an empty first cell (merged key cell in the PDF) is filed under the key above and marked `cont`. Keys are normalized (`0x1400` → `1400h`; `03-01 ~ 03-04` expands). Each record carries doc, product, page, section, header and cells verbatim.
+2. `lookup(question, records, products)` returns the records whose key the question names, only from the routed products when given. No LLM, no ranking.
+3. Measured: self-check asserts; on dev + MVP-3 sealed (decision 24), every question naming an identifier: does lookup return a record on a gold evidence page; PDF spot check of a stratified sample (every `cont` row, sections, 2–4 rows per document) by Codex against page text and image.
+4. `docs/lookup-v3.xlsx`: the same table for people.
+
+### Out of scope
+
+Feeding lookup records to the generator (needs a GPU run; decided after PH-4 scoring shows whether identifier questions fail); changing corpus text; Lookup-1.
+
+### Result
+
+- 2026-11-03 (first build, before review): 5,205 records; Codex PDF spot check 87 / 90 ok (`reviews/2026-11-03-Lookup2-pdfcheck*.jsonl`): 2 wrong keys were parser bugs, fixed (a `參考值` column read as a key column; identifiers inside cleaner notes became keys); 1 `wrong_page` (L01220, canopen-en 1603h on p67) was Codex's error, the page image shows the row on p67. Hex address ranges (`0408h ~ 040Bh`) expand (up to 64 values; a wider range keeps its two ends only).
+- 2026-11-03 rag-reviewer `reviews/2026-11-03-Lookup2.md`: 不通過. Fixed: 🔴 rows whose key sits only in a later key column (`ID`, `EEP`, `RAM`) were dropped, now kept (+101 records); 🟡 English words of hex letters plus h (`each`) read as addresses, now an address needs a digit; 🟡 `0x03` now equals `0x3`; 🟡 section text is no longer cut at 1,500 characters (longest 8,722).
+- After fixes: 5,306 records; PDF spot check of the 101 added rows (Codex, 34, up to 4 per document; `reviews/2026-11-03-Lookup2-pdfcheck2*.jsonl`): 34 / 34 ok.
+- 2026-11-03 rag-reviewer second pass (appended to `reviews/2026-11-03-Lookup2.md`): 有條件通過; the 4 findings fixed; 🟡 the fix keyed 22 rows by parameters their description columns only mention (`條件 (參數 M1/M2)`, `CAN ID`). Fixed: a later key column counts only when its cell holds identifiers alone.
+- Final: 5,284 records (canopen-en 1,519, canopen-zh 1,432, ev-um 307, dev-com-zh 301, dev-com-en 296, bvp-com-zh 274, bvp-com-en 267, lc1-com 199, ev-com-en 159, cia402 130, the rest ≤ 108; counts include the 52 section records; 12 `cont`). Dev + MVP-3 sealed: 35 questions name an identifier; lookup returns a record on a gold page for 26. The other 9: 8 ask how a parameter is used elsewhere (Multi-drive setup; an LC1 status row whose condition mentions 01-10), so lookup returns the parameter's own row; 1 (6040h) gets the object's own section on p8 while gold is the overview list on p7. claude_2 ACCEPTED（待最終驗收）.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
