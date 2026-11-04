@@ -234,6 +234,19 @@
     margin-top: 10px; padding: 12px 16px; background: #fffbea; border-left: 5px solid #e0b33a;
     border-radius: 0 10px 10px 0; white-space: pre-wrap; font-size: 19px; line-height: 1.55;
   }
+  .followup {
+    margin: 0 0 10px; padding: 8px 14px; border-radius: 10px; background: var(--warn-soft); color: var(--warn);
+    font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; align-items: center;
+  }
+  .followup button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; }
+  .history { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .history button {
+    width: 100%; text-align: left; background: #f8fafc; border: 2px solid var(--line); border-radius: 10px;
+    padding: 8px 12px; font: inherit; font-size: 17px; cursor: pointer; display: flex; gap: 10px; align-items: center;
+  }
+  .history button:hover { border-color: var(--accent); }
+  .history .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: currentColor; }
+  .history .q { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hidden { display: none !important; }
   footer { text-align: center; color: var(--muted); font-size: 15px; font-weight: 600; padding: 0 16px 24px; }
 </style>
@@ -253,6 +266,7 @@
   <section class="left">
     <form class="card" id="ask-form">
       <label class="label" for="question-input">客戶問題</label>
+      <div class="followup hidden" id="followup"><span id="followup-text"></span><button type="button" id="followup-cancel">改問新問題</button></div>
       <textarea id="question-input" maxlength="500" required
         placeholder="請輸入問題（含產品型號）"></textarea>
       <div class="form-bar">
@@ -260,6 +274,11 @@
         <button type="submit" class="primary" id="submit-btn">送出查詢</button>
       </div>
     </form>
+
+    <div class="card hidden" id="history-card">
+      <span class="label">前幾題（點一下看回答）</span>
+      <ol class="history" id="history-list"></ol>
+    </div>
 
     <div class="card">
       <span class="label">範例問題（點一下直接查詢）</span>
@@ -308,7 +327,17 @@
   const prepared = $("prepared-list"), empty = $("empty-panel"), panel = $("result-panel");
   const badge = $("status-badge"), echo = $("question-echo"), replyBox = $("reply-box");
   const claimsWrap = $("claims-wrap"), claimsList = $("claims-list"), toggle = $("toggle-quotes");
+  const followup = $("followup"), followupText = $("followup-text"), historyCard = $("history-card"), historyList = $("history-list");
   let timer = null;
+  let pending = "";  // question that got "clarify"; the next typed reply is appended to it (not real multi-turn)
+  const history = [];
+
+  function setPending(q) {
+    pending = q;
+    followupText.textContent = q ? "補充型號即可，會接在上一題後面：" + q : "";
+    followup.classList.toggle("hidden", !q);
+  }
+  $("followup-cancel").addEventListener("click", function () { setPending(""); input.focus(); });
 
   function updateCount() { countEl.textContent = input.value.length + " / 500 字 · Ctrl+Enter 送出"; }
   input.addEventListener("input", updateCount);
@@ -334,6 +363,7 @@
       b.addEventListener("click", function () {
         document.querySelectorAll(".chip.active").forEach(function (x) { x.classList.remove("active"); });
         b.classList.add("active");
+        setPending("");
         submitQuestion(q);
       });
       prepared.appendChild(b);
@@ -361,16 +391,47 @@
   }
 
   async function submitQuestion(q) {
-    const question = (q !== undefined ? q : input.value).trim();
+    let question = (q !== undefined ? q : input.value).trim();
     if (!question || timer) return;
+    if (q === undefined && pending) question = pending + " " + question;
+    setPending("");
     setBusy(question);
     try {
       const resp = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
                                          body: JSON.stringify({ question: question }) });
       const data = await resp.json().catch(function () { return {}; });
       done();
-      if (!resp.ok) return fail(data.error || ("請求失敗（HTTP " + resp.status + "）"));
-      const st = STATUS[data.status] || { text: data.status || "未知", cls: "badge-abstain" };
+      if (!resp.ok) { console.error(data.error || resp.status); return fail("系統暫時無法回答，請稍後再試一次。", "系統忙碌"); }
+      render(question, data);
+      addHistory(question, data);
+      if (data.status === "clarify") { setPending(question); input.focus(); }
+    } catch (err) {
+      done();
+      console.error(err);
+      fail("連線中斷，請稍後再試一次。", "連線錯誤");
+    }
+  }
+
+  function addHistory(question, data) {
+    history.unshift({ question: question, data: data });
+    history.length = Math.min(history.length, 8);
+    historyList.innerHTML = "";
+    history.slice(1).forEach(function (h) {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.style.color = "var(--" + ({ answer: "ok", clarify: "warn" }[h.data.status] || "muted") + ")";
+      b.innerHTML = '<span class="dot"></span><span class="q"></span>';
+      b.lastChild.textContent = h.question; b.title = h.question;
+      b.addEventListener("click", function () { if (!timer) render(h.question, h.data); });
+      li.appendChild(b); historyList.appendChild(li);
+    });
+    historyCard.classList.toggle("hidden", history.length < 2);
+  }
+
+  function render(question, data) {
+    empty.classList.add("hidden"); panel.classList.remove("hidden");
+    echo.textContent = question;
+    claimsList.innerHTML = "";
+    const st = STATUS[data.status] || { text: data.status || "未知", cls: "badge-abstain" };
       badge.className = "badge " + st.cls; badge.textContent = st.text;
       replyBox.textContent = data.reply || "";
       const claims = Array.isArray(data.claims) ? data.claims : [];
@@ -393,10 +454,6 @@
       });
       claimsWrap.classList.toggle("hidden", claims.length === 0);
       toggle.textContent = "全部展開原文";
-    } catch (err) {
-      done();
-      fail("無法連線到伺服器：" + String(err), "連線錯誤");
-    }
   }
 
   toggle.addEventListener("click", function () {
