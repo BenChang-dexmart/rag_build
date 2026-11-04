@@ -5,15 +5,11 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-04 18:00（台灣時間），操作員「先暫停晚點繼續」。GPU 主機已關機。所有 Codex／agy 已停。
-- 進行中的東西在分支 `wip/graph1-round7`（commit 4dc23a4，未合併 master）。下次直接在這個分支繼續；全部測試綠了再合併回 master。
-- 狀態：
-  - `graph1.py` 建圖＋查詢通用化：`test_graph1.py` 5 過；查詢通用化的 Codex 被中斷，沒寫報告，下次先看 `git diff master -- graph1.py` 是否完整（不應再寫死 EBRAKE／broadcast，已確認 0 處）。
-  - Reason-1 第 7 輪（`reason.py`）：做到一半，`test_reason1.py` 1 個失敗（`test_full_model_code_does_not_expand_shared_suffix`，型號對應那項）。用 `docs/briefs/2026-11-04/fix8_brief.md` 重跑 Codex。
-  - 抽關係：完成 4 組（DEV 使用手冊、DEV＋LC1 通訊、BVP＋AFS、LC1＋OMX＋OMS＋RMS1＋CiA402）；未完成 3 組：M1（m1-um-zh、m1-um-en、m1-ss）、EV（ev-um、ev-ss-zh、ev-ss-en、ev-com-en）、CANopen（canopen-zh、canopen-en）。用 `extract_brief.md` 把 {DOCS}／{FILES} 換成那組重跑（brief 已加「你是開發者，不是唯讀顧問」，否則 Codex 會因 docs/ADVISER.md 拒絕）。
-  - agy 第 6 輪第二評審：被中斷，用 `agyjudge6_brief.md` 經 `bash agy_run.sh <brief> <out>` 重跑。
-- 重跑一個 Codex：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`
-- 之後：`DEXRAG_MVP=3 python3 graph1.py --build`（丟掉引文不在原頁的關係）→ 離線查 12 題 → 開 GPU 跑 ai_dev（`DEXRAG_GRAPH=1`）與封存題 `/data/graph1-sealed/holdout_g1.jsonl`（只看數量與 id）→ 推論題正確頁 ≥ 22/26。
+最後更新：2026-11-04 晚（台灣時間）。GPU 主機已關機。沒有子代理在跑。全部在 master（d6389e9），分支 wip/graph1-round7 已合併。
+- 現況：Graph-1 七組手冊都抽完（1,840 條關係，引文全部在原頁）；查詢通用化完成；Reason-1 第 7 輪完成；測試全綠（test_reason1＋test_graph1 52 過，DEMO 等 34 過）。
+- 離線（只看圖找到的頁）：12 題目標 10/12、推論題 16/26。還沒加上原本檢索（原本 14/26），真正數字要 GPU 測。2 題沒中：ev-um p41（廣播、例外碼 02h）沒有關係，EV 通訊行為抽得不完整。
+- 下一步：開 GPU → `MODEL=qwen3.6-27b-int4 TIER=40 SHEET=0 DEXRAG_GRAPH=1` 跑 ai_dev think off（gpu_reason1.sh 會連跑 think on 和 dev150；只要 think off 就跑完停）→ 看推論題正確頁是否 ≥ 22/26 → 用封存題 `/data/graph1-sealed/holdout_g1.jsonl`（只看數量與 id）驗收。
+- 工作說明（brief）在 `docs/briefs/2026-11-04/`；重跑：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（brief 要寫「你是開發者，不是唯讀顧問」並引用操作員授權，否則 Codex 會因 docs/ADVISER.md 拒絕）。
 - DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
 
 ## 等你決定
@@ -27,18 +23,9 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
-- [ ] Reason-1 第 7 輪：型號對應 rd-029、路由 rd-037、推論講太滿 @Codex
-  只改 reason.py；EVDR／EVER 不可混；耐振等工程詞不進業務路由；可能原因必須保留「可能」。
-- [ ] Graph-1 查詢規則通用化 @Codex
-  只改 graph1.py；拿掉寫死的 12 題字詞，改用圖上節點與別名比對（中文數字、全形、英文、hex）。
-- [ ] 第 6 輪第二評審（獨立於 Codex）@agy
-  兩個不同模型評同一份答案，差異處由 claude_2 對原文判定。
-- [ ] Graph-1 擴到全部手冊（7 個 Codex 並行抽關係）@Codex
-  分組：M1／DEV 使用手冊／DEV 與 LC1 通訊／EV／BVP＋AFS／LC1 規格＋OMX＋OMS＋RMS1＋CiA402／CANopen。
-  每條關係附頁碼與短引文，交件前無效引文須為 0；之後建圖並把查詢規則通用化（目前寫死 EBRAKE、廣播等字）。
-
 ## 下一步
 - [ ] Graph-1 上 GPU 測（DEXRAG_GRAPH=1）@claude_2
+  離線圖單獨 16/26；要跟原本檢索合起來量。
   門檻：推論題正確頁 ≥ 22/26；agy 新題（/data/graph1-sealed，30 題）同比例。
 - [ ] dev150 不退步、sheet 測試、rag-reviewer 審核 @claude_2
 - [ ] DEMO 前重建 pack（DEXRAG_MVP=3 python3 mvp3_gpu.py pack）@claude_2
@@ -56,6 +43,14 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [ ] demo_purge（11/9 DEMO 結束後）@claude_2
 
 ## 今天完成
+- [x] Graph-1 七組手冊抽關係完成 @Codex 2026-11-04
+  1,840 條關係、0 條引文無效；M1、EV、CANopen 曾因 ADVISER.md 拒絕，附操作員授權後完成。
+- [x] Graph-1 查詢通用化與修正 @Codex 2026-11-04
+  不再寫死題目字詞；修產品大小寫、閃燈在目標端、雙向走圖、協定名正規化。離線 12 題 4→10/12，推論題 10→16/26（只算圖）。
+- [x] Reason-1 第 7 輪 @Codex 2026-11-04
+  EVDR／EVER 不混、耐振不進業務路由、可能原因保留「可能」；44 測試過；commit df39197。
+- [x] 第 6 輪第二評審 @agy 2026-11-04
+  兩邊都算事實錯誤：rd-029；agy 另算 rd-037（路由）；兩題第 7 輪已修。agy 判正確 24、Codex 10，agy 偏寬，事實錯誤以兩邊都認定為準。
 - [x] 第 6 輪評分（校正後標準）@Codex 2026-11-04
   正確 10、部分 22、錯 4、該不答而不答 8、該答沒答 4；事實錯誤 1（rd-029 型號對應）；太長 5、太保守 3。
   9→1 多半來自標準校正，不全是程式進步；部分正確偏多的主因是推論題正確頁 14/26。
