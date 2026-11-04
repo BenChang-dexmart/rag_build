@@ -18,7 +18,7 @@ import spec_v3
 ROOT = Path(__file__).resolve().parent
 ROUTING_REPLY = "價格、交期與保固請洽業務窗口確認。"
 HANDOFF = "手冊與案例查無資料，建議轉工程師"
-LABELS = ("fact", "selection", "reasoning", "no_data", "business")
+LABELS = ("fact", "selection", "reasoning", "business")
 TYPE_SCHEMA = {"type": "object", "properties": {"route": {"type": "string", "enum": list(LABELS)}}, "required": ["route"]}
 SELECT_SCHEMA = {"type": "object", "properties": {"field": {"type": "string", "enum": list(spec_v3.FIELDS)},
                "lo": {"type": ["number", "null"]}, "hi": {"type": ["number", "null"]}}, "required": ["field", "lo", "hi"]}
@@ -40,6 +40,9 @@ VERDICT_SCHEMA = {"type": "object", "properties": {"verdict": {"type": "string",
 BUSINESS = re.compile(r"價格|價位|報價|多少錢|交期|保固|warranty|price|lead\s*time", re.I)
 SELECT_WORD = re.compile(r"哪款|哪些|推薦|which|recommend|符合|適合|meet|suitable", re.I)
 FIELD_WORD = re.compile(r"溫度|極冷|極熱|\d+\s*度|temperature|電壓|voltage|電流|current|功率|power|IP|防護|feedback|回授|通訊|interface|儲存|CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
+NAMED_VALUE = re.compile(r"CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
+MASS = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:kg|公斤|千克)(?![A-Za-z0-9])", re.I)
+ARM = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(cm|公分|m|公尺|米)(?![A-Za-z0-9])", re.I)
 
 
 def parse(raw: str) -> dict:
@@ -57,12 +60,14 @@ def route(question: str, llm) -> tuple[str, bool]:
         return "fact", True
     if business:
         return "business", False
-    if SELECT_WORD.search(question) and FIELD_WORD.search(question):
+    if SELECT_WORD.search(question) and selection_params(question, lambda *_: "{}"):
         return "selection", False
     try:
-        o = parse(llm([{"role": "system", "content": "Classify the user's request as fact, selection, reasoning, no_data, or business. Use fact if uncertain. Return JSON only."},
+        o = parse(llm([{"role": "system", "content": "Classify the user's request as fact, selection, reasoning, or business. Use fact if uncertain. Return JSON only."},
                        {"role": "user", "content": question}], TYPE_SCHEMA))
         label = o.get("route")
+        if label == "selection" and not selection_params(question, lambda *_: "{}"):
+            label = "fact"
         return (label if label in LABELS else "fact"), False
     except Exception:
         return "fact", False
@@ -83,12 +88,14 @@ def selection_params(question: str, llm) -> dict | None:
     elif field and len(nums) == 1:
         lo = float(nums[0].replace("−", "-")) if re.search(r"至少|以上|>=|at.least", q) else None
         hi = float(nums[0].replace("−", "-")) if re.search(r"以下|<=|at.most", q) else None
-    if field and (lo is not None or hi is not None or spec_v3.FIELDS[field] is None):
+    named = field in ("interfaces", "feedback") and bool(NAMED_VALUE.search(question))
+    if field and (lo is not None or hi is not None or named):
         return {"field": field, "lo": lo, "hi": hi}
     try:
         o = parse(llm([{"role": "system", "content": "Map the selection question to one typed field and an inclusive numeric interval. Never use storage temperature for operating temperature. Return JSON."},
                        {"role": "user", "content": question}], SELECT_SCHEMA))
-        return o if o.get("field") in spec_v3.FIELDS and (o.get("lo") is not None or o.get("hi") is not None or spec_v3.FIELDS[o["field"]] is None) else None
+        return o if o.get("field") in spec_v3.FIELDS and (o.get("lo") is not None or o.get("hi") is not None or
+                   (o["field"] in ("interfaces", "feedback") and bool(NAMED_VALUE.search(question)))) else None
     except Exception:
         return None
 
@@ -130,6 +137,22 @@ def load_torque(mass_kg: float, arm_m: float) -> float:
     if not 0 <= mass_kg <= 100000 or not 0 <= arm_m <= 1000:
         raise ValueError("invalid geometry")
     return mass_kg * 9.80665 * arm_m
+
+
+def sizing_inputs(question: str) -> tuple[float, float] | None:
+    if not re.search(r"力矩|轉矩|torque", question, re.I):
+        return None
+    mass, arm = MASS.search(question), ARM.search(question)
+    if not mass or not arm:
+        return None
+    m, length = float(mass[1]), float(arm[1])
+    if arm[2].lower() in ("cm", "公分"):
+        length /= 100
+    try:
+        load_torque(m, length)
+    except ValueError:
+        return None
+    return m, length
 
 
 def case_passage(case: dict, fallback_doc: str) -> dict:
@@ -200,8 +223,12 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             kept.append(cl)
             by_index[fact_index] = cl
     calc = None
+    sized = sizing_inputs(question)
+    if sized:
+        mass, arm = sized
+        calc = {"mass_kg": mass, "arm_m": arm, "Nm": round(load_torque(mass, arm), 4)}
     c = obj.get("calc")
-    if isinstance(c, dict) and c.get("fn") == "load_torque":
+    if calc is None and isinstance(c, dict) and c.get("fn") == "load_torque":
         try:
             mass, arm = float(c["inputs"]["mass_kg"]), float(c["inputs"]["arm_m"])
             # Input assumptions must be supplied by the customer, never invented by the model.
@@ -322,29 +349,44 @@ def ask_live(engine, question: str) -> dict:
         return {"status": "answer", "route": kind, "reply": ROUTING_REPLY, "claims": [],
                 "timings": {"route_s": round(route_s, 4), "total_s": round(time.perf_counter() - t0, 4)},
                 "model": engine.model_name}
-    if kind == "no_data":
-        return {"status": "abstain", "route": kind, "reply": HANDOFF, "claims": [],
-                "timings": {"route_s": round(route_s, 4), "total_s": round(time.perf_counter() - t0, 4)},
-                "model": engine.model_name}
     with engine.lock:
         r0 = time.perf_counter()
         products, _ids, manual = engine.retrieve_chunks(question)
         retrieval_s = time.perf_counter() - r0
-        if kind == "reasoning" and not products:
-            return {"status": "clarify", "route": kind, "reply": mvp4.CLARIFY[mvp4.lang(question)],
-                    "claims": [], "timings": {"route_s": round(route_s, 4), "retrieval_s": round(retrieval_s, 4),
-                                              "total_s": round(time.perf_counter() - t0, 4)}, "model": engine.model_name}
+    fact = engine._ask_fact(question, retrieved=(products, _ids, manual))
+    if fact["status"] == "clarify":
+        ans = fact
+    else:
         a0 = time.perf_counter()
-        if kind == "selection":
-            ans = selection(question, llm, products)
-        else:
-            ans = reasoning(question, reason_llm, manual, products, thinking=think)
+        with engine.lock:
+            if kind == "selection":
+                ans = selection(question, llm, products)
+            else:
+                # The two GPU sizing rows timed out at 180 s with thinking enabled.
+                # Their numeric inputs are validated and calculated in code.
+                sizing = sizing_inputs(question) is not None
+                sizing_llm = llm if think and sizing else reason_llm
+                ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing)
         answer_s = time.perf_counter() - a0
+        meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
+                      (kind == "selection" and ans.get("coverage", {}).get("complete")))
+        if not meaningful:
+            ans = fact
+        elif kind == "reasoning" and fact.get("claims"):
+            seen = {(c["doc_id"], tuple(c["pages"]), c["text"]) if "doc_id" in c else
+                    (c["cite"][0], tuple(c["cite"][1:]), c["text"]) for c in ans.get("claims", [])}
+            extra = [c for c in fact["claims"] if (c["doc_id"], tuple(c["pages"]), c["text"]) not in seen]
+            if extra:
+                lines = [f"{c['text']}（{mvp4.where(mvp4.lang(question), c['doc_id'], *c['pages'])}）" for c in extra]
+                ans["reply"] = ans["reply"].replace("手冊依據\n", "手冊依據\n" + "\n".join(lines) + "\n", 1)
+                ans["claims"] = extra + ans["claims"]
     ans["route"] = kind
     ans["model"] = engine.model_name
     ans["timings"] = {"route_s": round(route_s, 4), "retrieval_s": round(retrieval_s, 4),
-                      "answer_s": round(answer_s, 4), "total_s": round(time.perf_counter() - t0, 4)}
-    ans["claims"] = [{"text": c["text"], "quote": c["quote"], "doc_id": c["cite"][0],
+                      "answer_s": round(answer_s, 4) if fact["status"] != "clarify" else 0,
+                      "total_s": round(time.perf_counter() - t0, 4)}
+    ans["claims"] = [c if "doc_id" in c else
+                     {"text": c["text"], "quote": c["quote"], "doc_id": c["cite"][0],
                       "title": c["cite"][0] if c["cite"][0].startswith("工程案例") else engine.titles.get(c["cite"][0], c["cite"][0]),
                       "pages": c["cite"][1:]} for c in ans.get("claims", [])]
     return ans

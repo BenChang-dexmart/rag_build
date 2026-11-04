@@ -241,11 +241,11 @@ class DemoEngine:
             return reason.ask_live(self, question)
         return self._ask_fact(question)
 
-    def _ask_fact(self, question: str) -> dict:
+    def _ask_fact(self, question: str, retrieved=None) -> dict:
         with self.lock:
             t0 = time.perf_counter()
             r0 = time.perf_counter()
-            route, _ids, passages = self.retrieve_chunks(question)
+            route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
             retrieval_s = time.perf_counter() - r0
             if not route:
                 llm_s = 0.0

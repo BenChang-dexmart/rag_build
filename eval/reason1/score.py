@@ -17,7 +17,7 @@ def rows(path: Path) -> list[dict]:
 
 
 def route_ok(expected: str, route: str) -> bool:
-    return route == {"sizing": "reasoning", "mixed": "fact"}.get(expected, expected)
+    return route == {"sizing": "reasoning", "mixed": "fact", "no_data": "fact"}.get(expected, expected)
 
 
 def outcome_ok(expected: str, row: dict) -> bool:

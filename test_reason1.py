@@ -12,6 +12,7 @@ import cases
 import mvp4
 import reason
 from eval.reason1 import score as reason_score
+from eval.reason1 import compare as reason_compare
 from demo.server import DemoEngine
 
 
@@ -25,6 +26,104 @@ class FakeLLM:
 
 
 class Reason1Test(unittest.TestCase):
+    def test_no_data_router_falls_back_to_fact(self):
+        self.assertEqual(reason.route("OMS2 為什麼報警", FakeLLM({"route": "no_data"})), ("fact", False))
+        self.assertTrue(reason_score.route_ok("no_data", "fact"))
+
+    def test_selection_needs_a_bound_or_named_value(self):
+        self.assertEqual(reason.route("哪款電壓適合?", FakeLLM({"route": "selection"}))[0], "fact")
+        self.assertEqual(reason.route("哪款有 EtherCAT 介面?", FakeLLM())[0], "selection")
+        self.assertEqual(reason.route("哪款有回授功能?", FakeLLM({"route": "selection"}))[0], "fact")
+
+    def test_fact_fallback_and_clarify_reuse_retrieval(self):
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+
+            def __init__(self, status):
+                self.status = status
+                self.retrievals = 0
+
+            def retrieve_chunks(self, question):
+                self.retrievals += 1
+                return ["bvp"], [], []
+
+            def _ask_fact(self, question, retrieved=None):
+                self.assert_retrieved = retrieved
+                return {"status": self.status, "reply": self.status, "claims": [], "model": "fake"}
+
+        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value={"status": "abstain", "reply": reason.HANDOFF, "claims": []}):
+            engine = Engine("answer")
+            ans = reason.ask_live(engine, "BVP 有什麼保護?")
+            self.assertEqual((ans["status"], ans["reply"], engine.retrievals), ("answer", "answer", 1))
+            self.assertEqual(engine.assert_retrieved[0], ["bvp"])
+            engine = Engine("clarify")
+            ans = reason.ask_live(engine, "額定電流多少?")
+            self.assertEqual((ans["status"], ans["reply"], engine.retrievals), ("clarify", "clarify", 1))
+        with patch.object(reason, "route", return_value=("selection", False)), patch.object(reason, "selection", return_value={"status": "abstain", "reply": reason.HANDOFF, "claims": []}):
+            engine = Engine("answer")
+            self.assertEqual(reason.ask_live(engine, "哪款符合 40 度?")["status"], "answer")
+            self.assertEqual(engine.retrievals, 1)
+
+    def test_thinking_sizing_calculates_after_empty_llm(self):
+        q = "OMS1C-N010RE 要托住 12 公斤夾具，重心離關節 0.40 公尺；靜態負載轉矩是多少？"
+        with patch.object(reason, "evidence", return_value=[]):
+            ans = reason.reasoning(q, FakeLLM({"facts": [], "advice": [], "calc": None}), [], ["oms1"], thinking=True)
+        self.assertEqual(ans["status"], "answer")
+        self.assertAlmostEqual(ans["calc"]["Nm"], 47.0719)
+
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+
+            def retrieve_chunks(self, question):
+                return ["oms1"], [], []
+
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "abstain", "reply": "none", "claims": []}
+
+        calls = []
+        def fake_endpoint(messages, schema, url, model, template=None, thinking=False):
+            calls.append(thinking)
+            return '{"facts": [], "advice": [], "calc": null}'
+
+        with patch.dict(os.environ, {"DEXRAG_REASON_THINK": "1"}), patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "evidence", return_value=[]), patch.object(reason, "endpoint_llm", side_effect=fake_endpoint):
+            live = reason.ask_live(Engine(), q)
+        self.assertEqual(live["status"], "answer")
+        self.assertEqual(calls, [False])
+
+    def test_reasoning_keeps_checked_fact_claims(self):
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {"doc": "Manual"}
+
+            def retrieve_chunks(self, question):
+                return ["bvp"], [], []
+
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "answer", "reply": "fact", "claims": [
+                    {"text": "Checked fact", "quote": "source", "doc_id": "doc", "pages": [2, 2]}]}
+
+        special = {"status": "answer", "reply": "手冊依據\nSpecial（Manual p3）\n工程建議（依據已核對）\n請確認。",
+                   "claims": [{"text": "Special", "quote": "source", "cite": ["doc", 3, 3]}]}
+        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value=special), patch.object(mvp4, "where", return_value="Manual p2"):
+            ans = reason.ask_live(Engine(), "BVP 接線怎麼查?")
+        self.assertEqual([c["text"] for c in ans["claims"]], ["Checked fact", "Special"])
+        self.assertIn("Checked fact（Manual p2）", ans["reply"])
+
+    def test_compare_citation_shape(self):
+        self.assertEqual(reason_compare.citation({"cite": ["doc", 2, 2]}),
+                         reason_compare.citation({"doc_id": "doc", "pages": [2, 2]}))
+
     def test_thinking_reply_and_request_scope(self):
         raw = '<think>analysis {not JSON}</think> {"verdict":"yes"}'
         self.assertEqual(reason.parse(raw), {"verdict": "yes"})
