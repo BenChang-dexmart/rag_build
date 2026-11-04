@@ -29,7 +29,7 @@ _SYNONYM_GROUPS=(('回生','regenerative'),('過壓','overvoltage'),('放電','d
                  ('急速閃爍','super-fast blink'))
 
 _BLINK_WORDS=r'(?:blink(?:ing|s)?|flash(?:ing|es)?)'
-_ALARM_NUMBER=r'(?:AL\s*[-_ ]?\s*|E\s*[-_ ]?\s*|(?:alarm|error|fault)(?:\s+error)?\s*(?:code\s*)?|(?:警報碼|異警|錯誤碼|故障碼|警報|報警)\s*)(\d{1,4})'
+_ALARM_NUMBER=r'(?:(?<![A-Za-z])AL\s*[-_ ]?\s*|(?<![A-Za-z])E-?|(?:alarm|error|fault)(?:\s+error)?\s*(?:code\s*)?|(?:警報碼|異警|錯誤碼|故障碼|警報|報警)\s*)(\d{1,4})'
 
 def _number(raw):
     raw=unicodedata.normalize('NFKC',raw).casefold()
@@ -179,7 +179,7 @@ def _quoted_table_labels(quote):
     for row in str(quote or '').replace('<br>','\n').splitlines():
         if '|' not in row:continue
         cells=[c.strip() for c in row.split('|') if c.strip()]
-        if cells and len(_lex_tokens(cells[0]))>=3:
+        if cells and len(_lex_tokens(cells[0]))>=2:
             labels.append(cells[0])
     return labels
 
@@ -196,6 +196,16 @@ def _lex_tokens(text):
     """Tokenize Latin identifiers/words and contiguous CJK terms after NFKC."""
     value=unicodedata.normalize('NFKC',str(text)).casefold()
     return re.findall(r'[a-z0-9]+|[\u3400-\u9fff]+',value)
+
+_LABEL_STOPWORDS={'a','an','the','and','or','but','if','is','are','was','were','be','been','being',
+                  'to','of','in','on','at','by','for','from','with','without','as','into','when',
+                  'what','which','who','this','that','these','those','set','use','drive','motor',
+                  'led','power','display','table','rate'}
+
+def _useful_label_ngram(tokens):
+    """Reject table-label n-grams made only of generic words."""
+    return any((token not in _LABEL_STOPWORDS and len(token)>=4) or
+               re.search(r'[\u3400-\u9fff]|\d',token) for token in tokens)
 
 def _entity_index(edges, products=None):
     allowed=list(products or []); index={}
@@ -232,18 +242,24 @@ def _entity_index(edges, products=None):
                 surfaces.extend(_values([s.get('text','') for s in _edge_sources(edge)]))
             for surface in surfaces:
                 folded=unicodedata.normalize('NFKC',str(surface)).casefold().strip()
+                label_tokens=_lex_tokens(surface)
+                is_quoted_label=surface in quoted_labels
+                if is_quoted_label and not _useful_label_ngram(label_tokens):continue
                 if folded:index.setdefault(folded,set()).add(node)
                 compact=_fold(surface)
                 if compact:index.setdefault(compact,set()).add(node)
                 token=_hex_token(surface)
                 if token:index.setdefault(token,set()).add(node)
-                lexical=_lex_tokens(surface)
+                lexical=label_tokens
                 if len(lexical)>1:
-                    index.setdefault('tokens:'+' '.join(lexical),set()).add(node)
-                    if surface in quoted_labels:
+                    if not is_quoted_label or _useful_label_ngram(lexical):
+                        index.setdefault('tokens:'+' '.join(lexical),set()).add(node)
+                    if is_quoted_label:
                         for size in range(2,min(6,len(lexical))+1):
                             for start in range(len(lexical)-size+1):
-                                index.setdefault('tokens:'+' '.join(lexical[start:start+size]),set()).add(node)
+                                gram=lexical[start:start+size]
+                                if _useful_label_ngram(gram):
+                                    index.setdefault('tokens:'+' '.join(gram),set()).add(node)
                 elif len(lexical)==1 and re.fullmatch(r'[\u3400-\u9fff]{2,}',lexical[0]):
                     index.setdefault('tokens:'+lexical[0],set()).add(node)
                 elif (len(lexical)==1 and str(surface).strip().isupper() and
@@ -351,6 +367,9 @@ def link(question, products):
     # every edge text for every query.
     for start in range(len(compact_text)):
         for end in range(start+3,min(len(compact_text),start+129)+1):
+            # Never match a node key or alias in the middle of a digit run.
+            if compact_text[start].isdigit() and start and compact_text[start-1].isdigit():continue
+            if end<len(compact_text) and compact_text[end-1].isdigit() and compact_text[end].isdigit():continue
             surface=compact_text[start:end]
             if len(surface)<4 and not re.search(r'\d',surface):continue
             if surface in _QUERY_STOPWORDS:continue

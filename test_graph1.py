@@ -35,6 +35,8 @@ def test_numeric_normalization():
     assert graph1.normalize('警報碼 4') == 'alarm:4'
     assert graph1.normalize('異警 15') == 'alarm:15'
     assert graph1.normalize('E-15') == 'alarm:15'
+    assert graph1.normalize('E15') == 'alarm:15'
+    assert graph1.normalize('E 15') == 'e15'
     assert graph1.normalize('blinking 20 times') == 'blink:20'
     assert graph1.normalize('flashing five times') == 'blink:5'
     assert graph1.normalize('03-13', 'parameter') == 'param:03-13'
@@ -159,6 +161,54 @@ def test_product_case_and_series_aliases(monkeypatch):
     assert graph1._product_matches('RMS1', 'rms1')
     assert graph1._product_matches('CANopen', 'canopen')
     assert graph1.pages('alarm 13', ['DEV']) == [('manual', 1, 'cause:over-voltage')]
+
+
+def test_alarm_prefix_does_not_match_english_word_endings(monkeypatch):
+    set_edges(monkeypatch,[edge(f'alarm:{n}',product='dev') for n in (1,2,3,4)])
+    for question in (
+        'I use 2 motors at 220 V',
+        'There are 3 LEDs on the front panel',
+        'How long is the time 3 sec delay',
+        'Use 4 wires for the brake',
+        'There are 2 axes on the drive',
+        'The drive shows E 15',
+    ):
+        assert graph1.link(question,['dev'])==[], question
+
+
+def test_alarm_number_surfaces_do_not_match_prefix_of_longer_codes(monkeypatch):
+    set_edges(monkeypatch,[edge(f'alarm:{n}',product='dev') for n in (1,2,10,12,21,24)])
+    for question,expected in (('alarm 24','alarm:24'),('alarm 21','alarm:21'),
+                              ('Alarm 10 on the drive','alarm:10'),('alarm 12','alarm:12')):
+        assert graph1.link(question,['dev'])==[expected], question
+
+
+def test_table_label_ngrams_skip_stopword_only_phrases(monkeypatch):
+    phrases=('on the','is on','when the','and the','to the','the motor','set the')
+    records=[]
+    for i,phrase in enumerate(phrases):
+        row=edge(f'param:label-{i}',product='dev')
+        row['quote']=f'| {phrase} | value |'
+        records.append(row)
+    set_edges(monkeypatch,records)
+    index=graph1._entity_index(records)
+    for phrase in phrases:
+        assert 'tokens:'+phrase not in index
+    probes=(
+        'Drive model N030 shows nothing on the display',
+        'The rate is 1000 rpm and the motor vibrates',
+        'The LED is on, what does that mean?',
+        'When the drive starts, the LED flashes once',
+        'What happens when the drive is on the table and the power is off?',
+    )
+    for question in probes:
+        assert graph1.link(question,['dev'])==[], question
+
+
+def test_same_node_key_in_excluded_product_is_not_linked(monkeypatch):
+    set_edges(monkeypatch,[edge('alarm:13',product='ev'),edge('alarm:13',product='dev')])
+    assert graph1.link('alarm 13',['ev'])==['alarm:13']
+    assert graph1.link('alarm 13',['m1'])==[]
 
 
 def test_destination_alias_walks_back_across_relation(monkeypatch):
