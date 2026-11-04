@@ -4,6 +4,14 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 格式：`- [ ] 標題 @負責人`，完成改 `- [x] 標題 @負責人 YYYY-MM-DD`；縮排兩格的行是點開後的詳細內容（做了什麼、結果數字）。
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
+## 斷點（隨時可停，下次從這裡接）
+最後更新：2026-11-04 晚（台灣時間）。GPU 主機已關機（stopped）。
+- 工作說明（brief）都在 `docs/briefs/2026-11-04/`；重跑一個 Codex：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（抽關係的 brief 要先把 {DOCS}／{FILES} 換成那組手冊）。
+- 下次開工先看 `git status`：未 commit 的 `reason.py`／`test_reason1.py`（第 7 輪）、`graph1.py`／`test_graph1.py`（查詢通用化）、`eval/graph1/parts/*.jsonl`（抽關係）可能是做到一半的。先跑 `DEXRAG_MVP=3 python3 -m pytest -q test_reason1.py test_graph1.py`；過了就 commit，沒過就用同一份 brief 重跑那個 Codex。
+- 抽關係可續做：每份手冊一個檔，brief 規定「保留已有有效關係再補」；`DEXRAG_MVP=3 python3 graph1.py --build` 會丟掉引文不在原頁的關係並列出每份手冊的數量。
+- 封存題：`/data/graph1-sealed/holdout_g1.jsonl`（30 題，只看數量與 id）。
+- 明天第一件：建圖 → 離線查 12 題 → 開 GPU 跑 ai_dev（`DEXRAG_GRAPH=1`）與封存題 → 看推論題正確頁是否 ≥ 22/26。
+
 ## 等你決定
 - [ ] 工程案例（真實故障處理紀錄）@操作員
   推論題的案例庫目前只有 8 個種子案例；越多真實案例推論越準。
@@ -15,12 +23,17 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
+- [ ] Reason-1 第 7 輪：型號對應 rd-029、路由 rd-037、推論講太滿 @Codex
+  只改 reason.py；EVDR／EVER 不可混；耐振等工程詞不進業務路由；可能原因必須保留「可能」。
+- [ ] Graph-1 查詢規則通用化 @Codex
+  只改 graph1.py；拿掉寫死的 12 題字詞，改用圖上節點與別名比對（中文數字、全形、英文、hex）。
+- [ ] 第 6 輪第二評審（獨立於 Codex）@agy
+  兩個不同模型評同一份答案，差異處由 claude_2 對原文判定。
 - [ ] Graph-1 擴到全部手冊（7 個 Codex 並行抽關係）@Codex
   分組：M1／DEV 使用手冊／DEV 與 LC1 通訊／EV／BVP＋AFS／LC1 規格＋OMX＋OMS＋RMS1＋CiA402／CANopen。
   每條關係附頁碼與短引文，交件前無效引文須為 0；之後建圖並把查詢規則通用化（目前寫死 EBRAKE、廣播等字）。
 
 ## 下一步
-- [ ] 修型號對應 rd-029、路由 rd-037、推論講太滿 @Codex
 - [ ] Graph-1 上 GPU 測（DEXRAG_GRAPH=1）@claude_2
   門檻：推論題正確頁 ≥ 22/26；agy 新題（/data/graph1-sealed，30 題）同比例。
 - [ ] dev150 不退步、sheet 測試、rag-reviewer 審核 @claude_2
