@@ -439,6 +439,59 @@ class Reason1Test(unittest.TestCase):
         self.assertEqual(got["status"], "answer")
         self.assertNotIn("請提供型號", got["reply"])
 
+    def test_verified_fact_claim_is_first_reasoning_premise(self):
+        verified = {"text": "Input is 12 A.", "quote": "Input range includes 12 A.",
+                    "doc_id": "doc", "pages": [2, 2]}
+        obj = {"facts": [], "advice": [{"text": "Check the 12 A supply.", "premises": [1],
+               "product": "bvp", "conditions": "customer's stated input", "kind": "check_item"}], "calc": None}
+        check_inputs = []
+        def checker(messages, schema):
+            check_inputs.append(json.loads(messages[1]["content"]))
+            return json.dumps({"verdict": "yes", "rationale": "supported check", "support": [
+                {"part": "check supply", "premises": [1], "supported": True}], "rewrite": ""})
+        with patch.object(reason, "evidence", return_value=[]), patch.object(mvp4, "where", return_value="Manual p2"):
+            got = reason.reasoning("BVP needs 12 A; what should I check?", FakeLLM(obj), [], ["bvp"],
+                                   verified_claims=[verified], check_llm=checker)
+        self.assertEqual(got["status"], "answer")
+        self.assertEqual(got["advice"][0]["premises"], [1])
+        self.assertEqual(got["advice_decisions"][0]["check"]["premises_available"], [1])
+        self.assertEqual(check_inputs[0]["premises"][0]["quote"], verified["quote"])
+
+    def test_echoed_schema_template_text_is_removed(self):
+        echoed = ("Fact 1, Principle 1, Case: 1, Calc: NA, Premise: 1, 2, "
+                  "Product: M1C-N016RE, Conditions: 倉庫搬運車, Action: 使用多用电表量測電源")
+        self.assertEqual(reason._clean_advice_text(echoed), "使用多用电表量測電源")
+
+    def test_question_numbers_are_allowed_in_advice(self):
+        self.assertEqual(reason._advice_numbers("Check [1, 2] and premise:3"), set())
+        passage = {"doc_id": "doc", "title": "Manual", "pages": [1, 1], "text": "Check the supply."}
+        obj = {"facts": [{"text": passage["text"], "passage": 1, "quote": passage["text"]}],
+               "advice": [{"text": "Check the 12 A supply.", "premises": [1], "product": "bvp",
+                           "conditions": "12 A customer supply", "kind": "check_item"}], "calc": None}
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("doc", 1, 1)), patch.object(mvp4, "where", return_value="Manual p1"):
+            got = reason.reasoning("BVP supply is 12 A; what should I check?", FakeLLM(obj, {"verdict": "yes"}),
+                                   [passage], ["bvp"], check_llm=FakeLLM({"verdict": "yes", "rationale": "check", "support": [
+                                       {"part": "check supply", "premises": [1], "supported": True}], "rewrite": ""}))
+        self.assertEqual(got["advice_decisions"][0]["status"], "kept")
+
+    def test_reasoning_fallback_preserves_dropped_diagnostics(self):
+        class Engine:
+            lock = threading.Lock()
+            model_name = llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+            def retrieve_chunks(self, question):
+                return ["bvp"], [], []
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "answer", "reply": "fact fallback", "claims": []}
+        dropped = [{"claim": {"text": "failed premise"}, "reason": "quote not verified"}]
+        reasoning_result = {"status": "abstain", "reply": reason.HANDOFF, "claims": [],
+                            "advice_decisions": [], "dropped": dropped}
+        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value=reasoning_result):
+            got = reason.ask_live(Engine(), "Why is BVP stopped?")
+        self.assertEqual(got["reply"], "fact fallback")
+        self.assertEqual(got["reason_dropped"], dropped)
+
     def test_case_leakage(self):
         self.assertEqual({r["from_id"] for r in cases.load()}, cases.SEED_IDS)
         self.assertTrue(all(r["from_id"] not in {"r1-010", "r1-012", "r1-014", "r1-017", "r1-022"} for r in cases.load()))

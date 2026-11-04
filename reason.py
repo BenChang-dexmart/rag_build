@@ -254,13 +254,15 @@ def evidence(question: str, manual: list[dict], products: list[str], llm=None) -
     return out
 
 
-def reasoning_messages(question: str, passages: list[dict], max_chars: int | None = None) -> list[dict]:
+def reasoning_messages(question: str, passages: list[dict], max_chars: int | None = None,
+                       verified_claims: list[dict] | None = None) -> list[dict]:
     per_passage = max(1, max_chars // max(len(passages), 1)) if max_chars else None
     blocks = "\n\n".join(f"[{i}] {c['title']} ({c['pages'][0]}-{c['pages'][-1]})" +
                          (f"\nCase product: {c['case']['product']}; conditions: {c['case']['conditions']}" if "case" in c else "") +
                          f"\n{c['text'][:per_passage] if per_passage else c['text']}" for i, c in enumerate(passages, 1))
-    return [{"role": "system", "content": "Return JSON facts, principles, advice, calc. Answer the question directly: at most 3 directly needed facts, 3 generic engineering principles, and 3 advice items, each one line. Preserve mandatory conditions and safety prerequisites before optional detail. No parameter dumps or promotion. Write in the question's language; quotes may stay in the manual's language. Each fact must cite a numbered passage and verbatim quote; never add an explanation absent from that quote. A principle must be a standard general electrical/mechanical/control principle, with no product-specific claim or number (symbols/formulas are fine). Advice premises are 1-based fact indices, principle:<1-based index>, case:<passage number>, or calc. Advice may infer beyond a quote but must follow only those premises; state product and conditions. Diagnose only as a possible cause with a verification step. Never instruct raising/disabling protection, exceeding ratings, increasing current/torque limits, or changing wiring/power; propose checks and engineering review instead. Optional calc only load_torque with mass_kg and arm_m; no suitability verdict."},
-            {"role": "user", "content": f"Question: {question}\nPassages:\n{blocks}"}]
+    checked = "\n".join(f"[{i}] {c.get('text', '')} (already quote-checked)" for i, c in enumerate(verified_claims or [], 1))
+    return [{"role": "system", "content": "Return JSON facts, principles, advice, calc. Answer the question directly: at most 3 directly needed facts, 3 generic engineering principles, and 3 advice items, each one line. Preserve mandatory conditions and safety prerequisites before optional detail. No parameter dumps or promotion. Write in the question's language (for Traditional Chinese questions, use Traditional Chinese); quotes may stay in the manual's language. Each fact must cite a numbered passage and verbatim quote; never add an explanation absent from that quote. A principle must be a standard general electrical/mechanical/control principle, with no product-specific claim or number (symbols/formulas are fine). Advice.text must contain only the concise customer-facing advice sentence, with no schema labels, field names, premise labels, or template/example text. Advice premises may cite supplied verified facts [1..N]; number any new facts starting N+1, then use principle:<1-based index>, case:<passage number>, or calc. Advice may infer beyond a quote but must follow only those premises; state product and conditions. Diagnose only as a possible cause with a verification step. Never instruct raising/disabling protection, exceeding ratings, increasing current/torque limits, or changing wiring/power; propose checks and engineering review instead. Optional calc only load_torque with mass_kg and arm_m; no suitability verdict."},
+            {"role": "user", "content": f"Question: {question}\nVerified fact premises (numbered first):\n{checked or '(none)'}\nPassages:\n{blocks}"}]
 
 
 def principle_check(llm, principle: str) -> bool:
@@ -310,8 +312,9 @@ def entails(llm, quote: str, claim: str, question: str, model: str | None = None
     return verdict == "yes"
 
 
-def generate_samples(question: str, passages: list[dict], llm, thinking: bool, sample_llm=None) -> list[dict]:
-    messages = reasoning_messages(question, passages, 7000 if thinking else None)
+def generate_samples(question: str, passages: list[dict], llm, thinking: bool, sample_llm=None,
+                     verified_claims: list[dict] | None = None) -> list[dict]:
+    messages = reasoning_messages(question, passages, 7000 if thinking else None, verified_claims)
     def one(fn):
         try:
             return parse(fn(messages, CLAIM_SCHEMA))
@@ -381,14 +384,38 @@ def normalize_premise(ref) -> int | str | None:
     return int(ref.split(":")[1]) if re.fullmatch(r"fact:\d+", ref) else ref
 
 
+def _clean_advice_text(text: str) -> str:
+    """Remove think-off models' occasional schema/template prefix from advice."""
+    text = re.sub(r"^\s*(?:Fact\s*\d+\s*,\s*)?(?:Principle\s*\d+\s*,\s*)?Case\s*:\s*[^,]*,\s*Calc\s*:\s*[^,]*,\s*Premise\s*:\s*.*?,\s*Product\s*:\s*[^,]*,\s*Conditions\s*:\s*[^,]*,\s*Action\s*:\s*", "", text, flags=re.I)
+    return text.strip()
+
+
+def _advice_numbers(text: str) -> list[str]:
+    # Citation / premise indices are identifiers, not technical quantities.
+    text = re.sub(r"\[\s*\d+(?:\s*,\s*\d+)*\s*\]", "", text)
+    text = re.sub(r"\b(?:fact|premise)\s*:?\s*\d+\b", "", text, flags=re.I)
+    return mvp4.num_tokens(text)
+
+
 def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False,
-              sample_llm=None, check_llm=None, use_only_manual: bool = False) -> dict:
+              sample_llm=None, check_llm=None, use_only_manual: bool = False,
+              verified_claims: list[dict] | None = None) -> dict:
     passages = manual if use_only_manual else evidence(question, manual, products, llm)
-    samples = generate_samples(question, passages, llm, thinking, sample_llm)
+    samples = generate_samples(question, passages, llm, thinking, sample_llm, verified_claims)
     obj = samples[0]
     votes = consistent_advice(samples, llm)
     checker = check_llm or llm
     kept, dropped, by_index = [], [], {}
+    # Fact-path claims already passed the quote and evidence checks. Make them
+    # the first numbered premises so advice can cite the verified answer.
+    for fact_index, source in enumerate(verified_claims or [], 1):
+        cl = dict(source)
+        if "cite" not in cl and "doc_id" in cl:
+            pages = cl.get("pages", [1, 1])
+            cl["cite"] = [cl["doc_id"], *pages]
+        if "cite" in cl:
+            kept.append(cl)
+            by_index[fact_index] = cl
     for fact_index, raw in enumerate(obj.get("facts", [])[:3], 1):
         if not isinstance(raw, dict) or not isinstance(raw.get("passage"), int) or not 1 <= raw["passage"] <= len(passages):
             dropped.append({"claim": raw, "reason": "invalid passage"}); continue
@@ -408,7 +435,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         else:
             cl["cite"] = list(result)
             kept.append(cl)
-            by_index[fact_index] = cl
+            by_index[len(verified_claims or []) + fact_index] = cl
     principles = {}
     for principle_index, item in enumerate(obj.get("principles", [])[:3], 1):
         if isinstance(item, str) and principle_check(checker, item):
@@ -447,6 +474,9 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         if advice_index not in votes:
             decide("dropped", "inconsistent conclusion", raw); continue
         original = raw
+        raw = dict(raw, text=_clean_advice_text(str(raw.get("text", ""))))
+        if not raw["text"]:
+            decide("dropped", "invalid advice", raw, original); continue
         if mvp4.lang(raw.get("text", "")) != mvp4.lang(question):
             translated = translate_advice(checker, raw.get("text", ""), question)
             if not translated:
@@ -490,8 +520,8 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             decide("dropped", "failed premise", raw); continue
         raw = dict(raw, premises=surviving_refs)
         quotes = [p["quote"] for p in premises]
-        nums = mvp4.num_tokens(raw.get("text", ""))
-        allowed = mvp4.num_tokens(" ".join(quotes))
+        nums = _advice_numbers(raw.get("text", ""))
+        allowed = mvp4.num_tokens(" ".join(quotes) + " " + question + (f" {calc['Nm']:g}" if calc else ""))
         if not all(mvp4.tok_in(n, allowed) for n in nums):
             decide("dropped", "unsupported number", raw); continue
         case_meta = [{"product": passages[p["passage"] - 1]["case"]["product"],
@@ -514,7 +544,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             rewrite = (rewrite if rewrite.startswith(prefix) else prefix + rewrite) if rewrite else ""
             if (not rewrite or mvp4.lang(rewrite) != mvp4.lang(question)
                     or re.search(r"夠用|足夠|適用於|一定|確定|suitable|enough|guarantee", rewrite, re.I)
-                    or not all(mvp4.tok_in(n, allowed) for n in mvp4.num_tokens(rewrite))):
+                    or not all(mvp4.tok_in(n, allowed) for n in _advice_numbers(rewrite))):
                 v = "no"
             else:
                 revised = dict(raw, text=rewrite, kind="possible_cause" if raw["kind"] == "possible_cause" else "check_item")
@@ -553,9 +583,10 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
                 "principles": principles, "advice_decisions": advice_decisions, "dropped": dropped}
     fact_lines = []
     for n, cl in by_index.items():
-        c = passages[cl["passage"] - 1]
-        cite = f"工程案例 #{c['case']['id']}" if "case" in c else mvp4.where(mvp4.lang(question), *cl["cite"])
-        fact_lines.append(f"[{n}] {cl['text']}（{cite}）")
+        c = passages[cl["passage"] - 1] if isinstance(cl.get("passage"), int) and 1 <= cl["passage"] <= len(passages) else None
+        cite = (f"工程案例 #{c['case']['id']}" if c and "case" in c else
+                mvp4.where(mvp4.lang(question), *cl["cite"]) if cl.get("cite") else "")
+        fact_lines.append(f"[{n}] {cl['text']}（{cite}）" if cite else f"[{n}] {cl['text']}")
     zh = mvp4.lang(question) == "zh"
     advice_lines = [("推論：因 " if zh else "Inference: because ") +
                     ("＋" if zh else " + ").join(a["premise_labels"]) +
@@ -734,15 +765,18 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                                                                        thinking=think and not sizing,
                                                                        temperature=.7, seed=i + 1)
                 ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing,
-                                sample_llm=sample_llm, check_llm=check_llm, use_only_manual=gold is not None)
+                                sample_llm=sample_llm, check_llm=check_llm, use_only_manual=gold is not None,
+                                verified_claims=fact.get("claims", []))
         answer_s = time.perf_counter() - a0
         meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
                       (kind == "selection" and ans.get("coverage")))
         if not meaningful:
             decisions = ans.get("advice_decisions", [])
+            reason_dropped = ans.get("dropped", [])
             ans = dict(fact) if fact["status"] != "clarify" else {"status": "abstain", "reply": handoff(question), "claims": []}
             if kind == "reasoning":
                 ans["advice_decisions"] = decisions
+                ans["reason_dropped"] = reason_dropped
     ans["route"] = kind
     ans["model"] = engine.model_name
     ans["timings"] = {"route_s": round(route_s, 4), "retrieval_s": round(retrieval_s, 4),
