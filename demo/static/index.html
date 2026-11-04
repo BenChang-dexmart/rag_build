@@ -200,6 +200,8 @@
     padding: 20px 26px;
     margin: 0 0 26px;
   }
+  .dots::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
+  @keyframes dots { 0% { content: ""; } 25% { content: "．"; } 50% { content: "．．"; } 75% { content: "．．．"; } }
   .busy-steps { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
   .busy-steps span {
     background: var(--accent-soft); color: var(--accent); border-radius: 999px;
@@ -243,12 +245,7 @@
     <div class="divider"></div>
     <div>
       <h1>技術支援 AI 助理</h1>
-      <p>只依據原廠工程手冊回答，每一句都附手冊頁碼</p>
     </div>
-  </div>
-  <div class="pills">
-    <span class="pill"><b>27</b> 本工程手冊（中／英）</span>
-    <span class="pill hidden" id="model-pill"></span>
   </div>
 </header>
 
@@ -284,7 +281,6 @@
     <div class="card hidden" id="result-panel" aria-live="polite">
       <div class="result-head">
         <span id="status-badge" class="badge"></span>
-        <div class="stats" id="stats"></div>
       </div>
       <p class="question-echo">問題：<span id="question-echo"></span></p>
       <div id="reply-box" class="reply"></div>
@@ -310,8 +306,8 @@
   const $ = function (id) { return document.getElementById(id); };
   const input = $("question-input"), countEl = $("char-count"), form = $("ask-form"), submitBtn = $("submit-btn");
   const prepared = $("prepared-list"), empty = $("empty-panel"), panel = $("result-panel");
-  const badge = $("status-badge"), stats = $("stats"), echo = $("question-echo"), replyBox = $("reply-box");
-  const claimsWrap = $("claims-wrap"), claimsList = $("claims-list"), toggle = $("toggle-quotes"), modelPill = $("model-pill");
+  const badge = $("status-badge"), echo = $("question-echo"), replyBox = $("reply-box");
+  const claimsWrap = $("claims-wrap"), claimsList = $("claims-list"), toggle = $("toggle-quotes");
   let timer = null;
 
   function updateCount() { countEl.textContent = input.value.length + " / 500 字 · Ctrl+Enter 送出"; }
@@ -324,15 +320,6 @@
     if (Array.isArray(p) && p.length) return p.length > 1 && p[0] !== p[1] ? "p." + p[0] + "–" + p[1] : "p." + p[0];
     return typeof p === "number" ? "p." + p : String(p || "");
   }
-  function shortModel(m) { return String(m || "—").split("/").pop(); }
-  function stat(k, v, cls) {
-    const d = document.createElement("div");
-    d.className = "stat" + (cls ? " " + cls : "");
-    d.innerHTML = '<span class="k"></span><span class="v"></span>';
-    d.firstChild.textContent = k; d.lastChild.textContent = v;
-    return d;
-  }
-  function sec(x) { return typeof x === "number" ? x.toFixed(1) + " 秒" : "—"; }
 
   function renderPrepared(items) {
     prepared.innerHTML = "";
@@ -347,7 +334,7 @@
       b.addEventListener("click", function () {
         document.querySelectorAll(".chip.active").forEach(function (x) { x.classList.remove("active"); });
         b.classList.add("active");
-        input.value = q; updateCount(); submitQuestion(q);
+        submitQuestion(q);
       });
       prepared.appendChild(b);
     });
@@ -359,17 +346,13 @@
     badge.className = "badge badge-busy"; badge.textContent = "處理中";
     echo.textContent = question;
     claimsWrap.classList.add("hidden"); claimsList.innerHTML = "";
-    replyBox.innerHTML = '正在處理，已經過 <b id="elapsed">0.0</b> 秒' +
-      '<div class="busy-steps"><span>① 檢索手冊</span><span>② 模型撰寫</span><span>③ 逐句核對原文</span></div>';
-    stats.innerHTML = "";
-    const t0 = performance.now();
-    timer = setInterval(function () {
-      const el = $("elapsed"); if (el) el.textContent = ((performance.now() - t0) / 1000).toFixed(1);
-    }, 100);
+    replyBox.innerHTML = '<span class="dots">正在查詢手冊</span>';
+    timer = true;
+    input.value = ""; updateCount();
     submitBtn.disabled = true; submitBtn.textContent = "查詢中…";
   }
   function done() {
-    clearInterval(timer); timer = null;
+    timer = null;
     submitBtn.disabled = false; submitBtn.textContent = "送出查詢";
   }
   function fail(msg, label) {
@@ -389,11 +372,6 @@
       if (!resp.ok) return fail(data.error || ("請求失敗（HTTP " + resp.status + "）"));
       const st = STATUS[data.status] || { text: data.status || "未知", cls: "badge-abstain" };
       badge.className = "badge " + st.cls; badge.textContent = st.text;
-      const t = data.timings || {};
-      stats.appendChild(stat("檢索", sec(t.retrieval_s)));
-      stats.appendChild(stat("生成", sec(t.llm_s)));
-      stats.appendChild(stat("總計", sec(t.total_s), "total"));
-      if (data.model) { modelPill.textContent = "模型 " + shortModel(data.model); modelPill.classList.remove("hidden"); }
       replyBox.textContent = data.reply || "";
       const claims = Array.isArray(data.claims) ? data.claims : [];
       claims.forEach(function (c, i) {
