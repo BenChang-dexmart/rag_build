@@ -4313,37 +4313,70 @@ Basis:
 
 ### Items
 
+Revised 2026-11-04 after the Codex design review `reviews/2026-11-04-Reason1-codexA.md` (PASS WITH EDITS). All six findings were applied.
+
 1. **Spec table** `index/spec_v3.jsonl`.
-   - Contents: one record per (model, field).
-   - Fields: supply voltage, rated current, peak current, rated power, operating temperature, storage temperature, IP rating, feedback type, communication interfaces.
-   - Each record holds the value, `doc_id`, page and a verbatim quote. The quote must pass `mvp4.has()` against that page's text, or the record is dropped. A field the manual does not state has no record, and nothing is estimated.
-   - A selection question ("which drive works at -40 °C", "which drive suits robot joints") is answered by filtering this table. "None meets it" is a sourced answer when every candidate model has a record for that field.
-   - People get a copy in `docs/spec-v3.xlsx`.
+   - **Records:** one per (model, field).
+   - **Candidate universe:** a listed set of models, with their variants, from the 27 corpus_v3 manuals. It is stored in the same file as `universe` records.
+   - **Typed fields, with units:**
+     - supply voltage (min/max V)
+     - rated current and peak current (A, with the peak duration where stated)
+     - rated power (W)
+     - **operating** temperature (min/max °C)
+     - **storage** temperature (min/max °C)
+     - IP rating
+     - feedback type
+     - communication interfaces
+   - **Operating vs storage temperature:** these are separate fields. One never stands in for the other.
+   - **Record content:** each record holds the value, its conditions, `doc_id`, page and a verbatim quote. The quote must pass `mvp4.has()` against that page's text, or the record is dropped.
+   - **Revisions:** where revisions differ, the newer one wins (decision 25).
+   - **Missing fields:** a field the manual does not state has no record. Nothing is estimated.
+   - **Selection answers:** a selection question is answered by filtering this table.
+   - **"None meets it":** this reply is given only when every model in the universe has a record for the asked field. Otherwise the reply names the qualifying models and says the comparison is incomplete, naming the models that lack the field.
+   - **Copy for people:** `docs/spec-v3.xlsx`.
 2. **Case library** `index/cases.jsonl`.
-   - Contents: engineer answers, one record per case: symptom, product (optional), the engineer's text verbatim, author role, date and source (`sheet-2026-11-04` for the first batch).
-   - Use: indexed and retrieved beside manual chunks. A claim citing a case is checked by the same quote rule. The reply cites it as 「工程案例 #id」.
-   - Leakage guard: the dev sheet rows are split in two halves. One half seeds the library and the other half is the test set. A test question's own engineer answer is never in the library.
+   - **Fields:** product, revision (optional), symptom, conditions, the engineer's text verbatim, author role, date, approval status, visibility, and source (`sheet-2026-11-04` for the first batch). Only `approved` cases are used.
+   - **Filtering:** cases are filtered by the question's routed product before retrieval.
+   - **Unmatched conditions:** a case whose product or conditions cannot be matched is cited only as a possibility, with a handoff to engineering. It never becomes a direct instruction.
+   - **Citation:** a claim citing a case is checked by the same quote rule. The reply cites it as 「工程案例 #id」.
+   - **Leakage guard:**
+     - The dev sheet is split by scenario family, not by row. Families: joint impact and overload; terrain and tuning; startup and wiring; AGV motion; power and voltage; environment ratings.
+     - Near-duplicate symptoms across the seed half and the test half are checked and reported.
+     - A test question's own engineer answer is never in the library.
 3. **Calculator.**
-   - Deterministic functions only. The model outputs `{fn, inputs}`, and code computes the result. The first function is load torque (m·g·L); others are added only when a question needs them.
-   - A number in a claim must equal a calculator output or appear in a quote. The existing number check rules apply.
+   - **Scope:** one labeled calculation, static load torque m·g·L. The reply shows units and assumptions, for example "static, ignores acceleration, gearing and duty cycle".
+   - **Model output:** the model outputs `{fn, inputs}`, and code computes the result.
+   - **Number rule:** a number in a claim must equal a calculator output or appear in a quote.
+   - **Suitability:** a verdict such as "OMS2 is enough" is not given. The reply compares the computed torque with the manual's rated and peak torque, then hands off.
+   - **New functions:** added only after an engineer-checked case needs them.
 4. **Question type and reply shape.**
-   - Question types: fact (current path, unchanged), selection, reasoning, no-data, business (price, lead time, warranty).
-   - Business questions get a routing reply, with no retrieval and no LLM answer.
-   - Reasoning and selection replies have two parts: 「手冊依據」 and 「工程建議」. Every sentence in both parts is a checked claim. Unsupported sentences are dropped.
-   - If nothing that answers the question survives, the reply says there is no data and offers a handoff, as the sheet asks.
-   - Replies are short: no product promotion and no spec dump the question did not ask for.
-5. **Measured, on dev.**
-   - Test half of the sheet:
-     - Judge: Codex, plus Sonnet against the engineer answer. Disagreements go to a third judge.
-     - Labels: correct, partial, wrong, and over-long (the colleagues' 「回答過多」).
-     - Counted: factual errors, defined as a value or claim contradicting the manual or the engineer.
-   - Selection and no-data rows: correct "none / no data" replies.
-   - Non-regression: the 150 dev questions with `DEXRAG_REASON=1` give the same answered count and no new errors as the HW-1 int4 run.
-   - Runs on the GPU host. Spec-table and case work needs no GPU.
+   - **Types:**
+     - fact: the current path, unchanged
+     - selection
+     - reasoning
+     - no-data
+     - business: price, lead time, warranty
+   - **Uncertain or mixed routing:** an uncertain route goes to the fact path. A mixed fact-plus-business question answers the fact part and adds the routing line.
+   - **Trace:** the route is recorded per question.
+   - **Business replies:** a routing reply, with no LLM answer.
+   - **Reply shape:** reasoning and selection replies have two parts, 「手冊依據」 and 「工程建議」.
+   - **Reasoning claims:** each one names its premises (the cited fact claims), the product and the conditions. A second pass by the local model checks that the conclusion follows from the premises and applies to the asked product and conditions.
+   - **Failed conclusions:** a conclusion that does not follow is rewritten as a check item (「可檢查：…」) or dropped. Diagnoses are worded as possible causes or check items, never as certain causes.
+   - **Nothing survives:** if no answering claim survives, the reply says there is no data and offers a handoff.
+   - **Length:** replies stay short. No promotion, and no spec dump the question did not ask for.
+5. **Measured, on dev.** Dev results are for debugging and are not an accuracy estimate.
+   - **Test half of the sheet:**
+     - Judges: Codex, plus Sonnet against the engineer answer, plus a third judge on disagreements.
+     - Labels: correct, partial, wrong, over-long.
+     - Factual errors are counted. Results are reported per question type.
+   - **Selection and no-data rows:** check the "none / no data / incomplete" replies.
+   - **Non-regression:** run the 150 dev questions with `DEXRAG_REASON=1`, paired per question against the HW-1 int4 run. Compare status, claims and citations. Every changed question is listed and judged.
+   - **Mixed-intent checks:** a few hand-written fact-plus-business questions.
+   - **Hardware:** the dev runs go on the GPU host. Spec-table and case work needs no GPU.
 6. **Holdout before PASSED.**
-   - Colleagues write at least 30 new reasoning, selection or troubleshooting questions with engineer answers. These are sealed like PH-9, and claude_2 sees counts and ids only.
-   - Bar: the operator's two criteria. No more than 0.5 % factual error. At least 95 % answered, where a correct "no data, hand off" counts as answered for no-data questions.
-   - An engineer grades a sample of the troubleshooting answers. LLM judges alone are not accepted for troubleshooting correctness.
+   - **Questions:** colleagues write at least 30 new reasoning, selection or troubleshooting questions with engineer answers. They are sealed like PH-9, and claude_2 sees counts and ids only.
+   - **Role of the holdout:** it is a safety screen. Zero errors in 30 questions cannot prove ≤0.5 %. The operator's two criteria are confirmed on the larger, human-checked release evaluation that Deploy-1's real questions provide.
+   - **Engineer grading:** an engineer grades the troubleshooting answers. LLM judges alone are not accepted for troubleshooting correctness.
 
 ### Out of scope
 
