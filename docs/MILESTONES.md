@@ -4364,6 +4364,10 @@ Revised 2026-11-04 after the Codex design review `reviews/2026-11-04-Reason1-cod
    - **Failed conclusions:** a conclusion that does not follow is rewritten as a check item (「可檢查：…」) or dropped. Diagnoses are worded as possible causes or check items, never as certain causes.
    - **Nothing survives:** if no answering claim survives, the reply says there is no data and offers a handoff.
    - **Length:** replies stay short. No promotion, and no spec dump the question did not ask for.
+4b. **Question sets** (operator 2026-11-04: 「目前題庫我覺得一樣可以項之前先用ai模擬出題 最後再用sheet的做最終測試」).
+   - **AI dev set:** `eval/reason1/ai_dev.jsonl`, written by Codex from the manuals. It holds scenario questions in customer wording. Each question carries gold evidence (doc, page, verbatim quote) and an expected outcome: answer, selection or no_data. All development and tuning use this set.
+   - **Final test:** the sheet's test families: r1-005–010, 012, 014, 017, 022, and the routing rows r1-001–004, 018, 019. The sheet runs once at the end. claude_2 has read the sheet, so no change is tuned on its results.
+
 5. **Measured, on dev.** Dev results are for debugging and are not an accuracy estimate.
    - **Test half of the sheet:**
      - Judges: Codex, plus Sonnet against the engineer answer, plus a third judge on disagreements.
