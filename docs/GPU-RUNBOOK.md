@@ -471,3 +471,36 @@ claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPE
   ```
   約 1 小時 20 分。取回 `mvp4_sealed_result.tgz` 到 `/data/hw1-sealed/`，`DEXRAG_SEALED_DIR=/data/hw1-sealed DEXRAG_MVP=3 python3 mvp4.py merge-sealed --run run<N>`；parity 在 `run<N>/gpu_job/out/demo_parity.json`。
 - Codex 判分要加 `--skip-git-repo-check`（判分目錄不在 git 內）。
+
+# DEMO-1 當天（11/9 主管展示，Google Meet 分享畫面）
+
+模型：`qwen3.6-27b-int4`，48 GB 級距（HW-1 選定）。主管開會前至少 40 分鐘開始；開機到頁面可用約 15 分鐘。費用約 US$3.3/小時。
+
+- 第 0 步（本機，claude_2，前一天）：`DEXRAG_MVP=3 python3 mvp3_gpu.py pack` → `gpu_job/mvp3_job.tgz`（含頁面、預設題、手冊原文、查表）。
+- 第 1–4 步同 S1：claude_2 開機；終端機 A 進 shell、`sudo -iu ubuntu`、`sudo systemctl start ssh`；終端機 B 開 2222 通道。
+- 第 5 步上傳（終端機 C，本機）：
+  ```
+  scp -P 2222 -i ~/.ssh/isaac_gpu -o ServerAliveInterval=30 /data/Dexmart/rag/gpu_job/mvp3_job.tgz ubuntu@localhost:
+  ```
+- 第 6 步啟動（終端機 A，遠端）。在背景跑，SSM 視窗斷了也不會停：
+  ```
+  mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && cd ~/rag && (nohup bash gpu_demo.sh qwen3.6-27b-int4 48 > ~/demo.log 2>&1 &) && tail -f ~/demo.log
+  ```
+  看到 `ready (… s) on http://127.0.0.1:8800` 就好了（約 5–10 分鐘：載入模型、手冊向量）。Ctrl-C 只停止顯示，不會停服務。
+- 第 7 步開頁面通道（終端機 D，本機，這個視窗整場都要開著）：
+  ```
+  aws ssm start-session --target i-0c69a8517c63b94f1 --profile isaac --region ap-northeast-1 --document-name AWS-StartPortForwardingSession --parameters 'portNumber=8800,localPortNumber=8800'
+  ```
+  瀏覽器開 `http://localhost:8800`。
+- 第 8 步暖機（會議前）：10 題範例各點一次。第一題會比較慢；看狀態都是「已回答」（第 10 題是「請客戶補充型號」）。有異常就截圖給 claude_2。
+- 第 9 步 Google Meet：
+  - 用 Chrome 開頁面，在 Meet 選「分享分頁」（比分享整個畫面清楚），瀏覽器縮放 100%。
+  - 視窗最大化或 F11 全螢幕。頁面為 1920×1080 設計，左邊問題、右邊答案與手冊依據。
+  - 「全部展開原文」按鈕可以一次展開每句的手冊原文。
+- 第 10 步結束：終端機 A `pkill -f gpu_demo.sh; pkill -f "vllm serve"; pkill -f demo/server.py`，再照 S1 第 7 步刪資料（保留 `.venv-gpu`、`.venv-llm`），claude_2 關機。
+
+備案（AWS 或網路出問題）：在筆電執行
+```
+cd /data/Dexmart/rag && DEXRAG_MVP=3 python3 demo/server.py --device cpu --replay gpu_job/mvp4_out_run12/qwen3.6-27b.jsonl
+```
+開 `http://localhost:8800`。只有範例題（開發集題目）有答案：這是事先在 GPU 上算好的答案，用 27b FP8 產生（不是 int4），要跟主管說明是預錄答案。其他問題會顯示「手冊查無」。

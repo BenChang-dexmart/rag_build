@@ -3,427 +3,431 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dexmart 技術支援問答系統 (DEMO-1)</title>
+<title>Dexmart 技術支援 AI 助理</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230d7c86%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22sans-serif%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22%3ED%3C/text%3E%3C/svg%3E">
 <style>
+  /* Built for a Google Meet screen share at 1080p: large type, solid fills, no thin lines or small grey text
+     (Meet compression blurs them). Self-contained: no CDN, no external fonts. */
   :root {
-    --bg: #ffffff;
-    --fg: #111827;
-    --muted: #374151;
-    --border: #1f2937;
-    --border-soft: #d1d5db;
-    --panel: #f9fafb;
-    --accent: #0f172a;
-    --accent-fg: #ffffff;
-    --ans-bg: #065f46;
-    --ans-fg: #ffffff;
-    --clar-bg: #92400e;
-    --clar-fg: #ffffff;
-    --abst-bg: #374151;
-    --abst-fg: #ffffff;
-    --err-bg: #991b1b;
-    --err-fg: #ffffff;
+    --bg: #eef1f5;
+    --card: #ffffff;
+    --ink: #0f1b2d;
+    --ink-2: #3b4a5e;
+    --line: #d5dce6;
+    --brand: #0b2545;
+    --brand-2: #13315c;
+    --accent: #0d7c86;
+    --accent-soft: #e2f3f4;
+    --ok: #12795a;
+    --ok-soft: #e3f4ec;
+    --warn: #a15c07;
+    --warn-soft: #fbefdc;
+    --muted: #4b5563;
+    --muted-soft: #eceff3;
+    --err: #b42318;
+    --err-soft: #fde8e6;
+    --radius: 16px;
+    --shadow: 0 2px 6px rgba(15, 27, 45, .08), 0 10px 28px rgba(15, 27, 45, .07);
   }
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
   body {
-    margin: 0;
-    padding: 28px 36px 56px;
     background: var(--bg);
-    color: var(--fg);
-    font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-    font-size: 22px;
+    color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    font-size: 21px;
     line-height: 1.6;
   }
-  main {
-    max-width: 1180px;
-    margin: 0 auto;
-  }
-  header {
-    border-bottom: 3px solid var(--border);
-    padding-bottom: 14px;
-    margin-bottom: 24px;
+  .topbar {
+    background: linear-gradient(100deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #fff;
+    padding: 22px 40px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: baseline;
+    gap: 20px;
     flex-wrap: wrap;
-    gap: 12px;
   }
-  h1 {
-    margin: 0;
-    font-size: 32px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .logo {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--accent); display: grid; place-items: center;
+    font-weight: 900; font-size: 26px; letter-spacing: -.02em;
   }
-  .subtitle {
-    font-size: 18px;
-    color: var(--muted);
+  .brand h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: .02em; line-height: 1.2; }
+  .brand p { margin: 2px 0 0; font-size: 17px; opacity: .85; font-weight: 500; }
+  .pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 16px;
     font-weight: 600;
+    white-space: nowrap;
   }
-  .section-label {
-    font-size: 20px;
-    font-weight: 700;
-    margin-bottom: 10px;
+  .pill b { font-weight: 800; }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(380px, 5fr) 8fr;
+    gap: 28px;
+    padding: 28px 40px 48px;
+    max-width: 1880px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 1fr; padding: 20px 16px 40px; }
+    .topbar { padding: 18px 16px; }
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 26px;
+  }
+  .left { display: flex; flex-direction: column; gap: 22px; }
+  .label {
     display: block;
-  }
-  .prepared-wrap {
-    margin-bottom: 22px;
-  }
-  .prepared-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .q-chip {
-    background: var(--panel);
-    color: var(--fg);
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 14px;
     font-size: 18px;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: left;
-    line-height: 1.4;
-  }
-  .q-chip:hover, .q-chip:focus {
-    background: #e5e7eb;
-    outline: none;
-  }
-  form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 28px;
+    font-weight: 800;
+    color: var(--ink-2);
+    letter-spacing: .04em;
+    margin-bottom: 12px;
   }
   textarea {
     width: 100%;
-    min-height: 110px;
-    padding: 14px 16px;
+    min-height: 130px;
+    padding: 16px 18px;
+    font: inherit;
     font-size: 22px;
-    line-height: 1.5;
-    font-family: inherit;
-    color: var(--fg);
-    background: var(--bg);
-    border: 3px solid var(--border);
-    border-radius: 10px;
-    resize: vertical;
-  }
-  .form-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .char-count {
-    font-size: 18px;
-    color: var(--muted);
-    font-weight: 600;
-  }
-  button[type="submit"] {
-    background: var(--accent);
-    color: var(--accent-fg);
-    border: none;
-    border-radius: 10px;
-    padding: 12px 28px;
-    font-size: 22px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  button[type="submit"]:disabled {
-    opacity: 0.55;
-    cursor: wait;
-  }
-  #result-panel {
-    border: 3px solid var(--border);
+    color: var(--ink);
+    background: #f8fafc;
+    border: 2px solid var(--line);
     border-radius: 12px;
-    padding: 24px 28px;
-    background: var(--panel);
+    resize: vertical;
+    transition: border-color .15s;
   }
-  .hidden {
-    display: none !important;
-  }
-  .meta-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-    padding-bottom: 16px;
-    margin-bottom: 18px;
-    border-bottom: 2px solid var(--border-soft);
-  }
-  .badge {
-    display: inline-block;
-    padding: 6px 16px;
-    border-radius: 8px;
-    font-size: 21px;
+  textarea:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .form-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 12px; }
+  .hint { font-size: 16px; color: var(--muted); font-weight: 600; }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 34px;
+    font: inherit;
+    font-size: 22px;
     font-weight: 800;
-    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: filter .15s, transform .05s;
   }
-  .badge-answer { background: var(--ans-bg); color: var(--ans-fg); }
-  .badge-clarify { background: var(--clar-bg); color: var(--clar-fg); }
-  .badge-abstain { background: var(--abst-bg); color: var(--abst-fg); }
-  .badge-error { background: var(--err-bg); color: var(--err-fg); }
-  .timings {
+  button.primary:hover { filter: brightness(1.08); }
+  button.primary:active { transform: translateY(1px); }
+  button.primary:disabled { background: #7a9ea3; cursor: wait; }
+  .chips { display: flex; flex-direction: column; gap: 10px; }
+  .chip {
+    display: flex; align-items: flex-start; gap: 12px;
+    text-align: left;
+    background: #f8fafc;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font: inherit;
     font-size: 18px;
-    color: var(--muted);
-    font-weight: 700;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.45;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
   }
-  .reply-box {
+  .chip:hover, .chip:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
+  .chip.active { border-color: var(--accent); background: var(--accent-soft); }
+  .chip .n {
+    flex: none; width: 30px; height: 30px; border-radius: 8px;
+    background: var(--brand); color: #fff; font-size: 16px; font-weight: 800;
+    display: grid; place-items: center; margin-top: 1px;
+  }
+  /* right column */
+  .empty { padding: 40px 36px; }
+  .empty h2 { margin: 0 0 8px; font-size: 28px; }
+  .empty > p { margin: 0 0 28px; color: var(--ink-2); font-size: 20px; }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 1400px) { .features { grid-template-columns: 1fr; } }
+  .feature { background: #f8fafc; border-radius: 14px; padding: 20px; border: 2px solid var(--line); }
+  .feature .icon {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); font-size: 24px; font-weight: 900; margin-bottom: 10px;
+  }
+  .feature h3 { margin: 0 0 4px; font-size: 21px; }
+  .feature p { margin: 0; font-size: 18px; color: var(--ink-2); line-height: 1.5; }
+  .result-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .question-echo { font-size: 20px; font-weight: 700; color: var(--ink-2); margin: 0 0 16px; }
+  .question-echo span { color: var(--ink); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 18px; border-radius: 999px;
+    font-size: 21px; font-weight: 800;
+  }
+  .badge::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+  .badge-answer { background: var(--ok-soft); color: var(--ok); }
+  .badge-clarify { background: var(--warn-soft); color: var(--warn); }
+  .badge-abstain { background: var(--muted-soft); color: var(--muted); }
+  .badge-error { background: var(--err-soft); color: var(--err); }
+  .badge-busy { background: var(--accent-soft); color: var(--accent); }
+  .badge-busy::before { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat {
+    background: #f8fafc; border: 2px solid var(--line); border-radius: 12px;
+    padding: 4px 14px; min-width: 104px; text-align: center;
+  }
+  .stat .k { display: block; font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
+  .stat .v { display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stat.total { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .stat.total .k { color: rgba(255, 255, 255, .8); }
+  .reply {
     white-space: pre-wrap;
     word-break: break-word;
-    font-size: 24px;
-    line-height: 1.65;
-    background: var(--bg);
-    border: 2px solid var(--border-soft);
-    border-radius: 10px;
-    padding: 18px 22px;
-    margin-bottom: 22px;
+    font-size: 25px;
+    line-height: 1.7;
+    background: #f8fafc;
+    border-left: 6px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 26px;
+    margin: 0 0 26px;
   }
-  .claims-header {
-    font-size: 22px;
-    font-weight: 800;
-    margin: 0 0 12px;
+  .busy-steps { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+  .busy-steps span {
+    background: var(--accent-soft); color: var(--accent); border-radius: 999px;
+    padding: 4px 14px; font-size: 18px; font-weight: 700;
   }
-  .claims-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+  .sources-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 14px; gap: 12px; }
+  .sources-head h2 { margin: 0; font-size: 23px; }
+  button.link {
+    background: none; border: 2px solid var(--line); border-radius: 10px;
+    padding: 6px 14px; font: inherit; font-size: 17px; font-weight: 700; color: var(--accent); cursor: pointer;
   }
-  .claim-item {
-    background: var(--bg);
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 18px;
+  button.link:hover { border-color: var(--accent); }
+  .sources { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .src {
+    border: 2px solid var(--line); border-radius: 14px; padding: 16px 20px;
+    display: grid; grid-template-columns: 40px 1fr; gap: 4px 14px;
   }
-  .claim-cite {
-    font-size: 20px;
-    font-weight: 800;
-    margin-bottom: 6px;
+  .src .num {
+    grid-row: span 3; width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: 19px; display: grid; place-items: center;
   }
-  .claim-text {
-    font-size: 21px;
-    margin-bottom: 8px;
+  .src .doc { font-size: 19px; font-weight: 800; color: var(--brand); }
+  .src .doc .page {
+    display: inline-block; margin-left: 8px; background: var(--brand); color: #fff;
+    border-radius: 6px; padding: 0 10px; font-size: 17px;
   }
-  details {
-    margin-top: 6px;
-    border-top: 1px solid var(--border-soft);
-    padding-top: 8px;
+  .src .text { font-size: 20px; }
+  details summary { cursor: pointer; font-size: 17px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+  .quote {
+    margin-top: 10px; padding: 12px 16px; background: #fffbea; border-left: 5px solid #e0b33a;
+    border-radius: 0 10px 10px 0; white-space: pre-wrap; font-size: 19px; line-height: 1.55;
   }
-  summary {
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
-    color: var(--muted);
-  }
-  .quote-body {
-    margin-top: 8px;
-    padding: 10px 14px;
-    background: var(--panel);
-    border-left: 4px solid var(--border);
-    white-space: pre-wrap;
-    font-size: 19px;
-    line-height: 1.5;
-  }
+  .hidden { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: 15px; font-weight: 600; padding: 0 16px 24px; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Dexmart 技術支援問答系統</h1>
-    <div class="subtitle">手冊檢索與引證回答 (DEMO-1)</div>
-  </header>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">D</div>
+    <div>
+      <h1>Dexmart 技術支援 AI 助理</h1>
+      <p>只依據原廠工程手冊回答，每一句都附手冊頁碼</p>
+    </div>
+  </div>
+  <div class="pills">
+    <span class="pill"><b>27</b> 本工程手冊（中／英）</span>
+    <span class="pill hidden" id="model-pill"></span>
+  </div>
+</header>
 
-  <section class="prepared-wrap" id="prepared-section">
-    <span class="section-label">預設範例問題（點擊直接帶入）：</span>
-    <div class="prepared-list" id="prepared-list"></div>
+<div class="layout">
+  <section class="left">
+    <form class="card" id="ask-form">
+      <label class="label" for="question-input">客戶問題</label>
+      <textarea id="question-input" maxlength="500" required
+        placeholder="輸入含產品型號的技術問題，例如：BVP-F190CE 主電源能吃幾到幾伏？"></textarea>
+      <div class="form-bar">
+        <span class="hint" id="char-count">0 / 500 字 · Ctrl+Enter 送出</span>
+        <button type="submit" class="primary" id="submit-btn">送出查詢</button>
+      </div>
+    </form>
+
+    <div class="card">
+      <span class="label">範例問題（點一下直接查詢）</span>
+      <div class="chips" id="prepared-list"></div>
+    </div>
   </section>
 
-  <form id="ask-form">
-    <label class="section-label" for="question-input">客戶問題（上限 500 字）：</label>
-    <textarea id="question-input" maxlength="500" placeholder="請輸入包含產品型號的技術問題，例如：CANopen 的 SYNC 同步報文 ID 是多少？" required></textarea>
-    <div class="form-bar">
-      <span class="char-count" id="char-count">0 / 500 字</span>
-      <button type="submit" id="submit-btn">送出查詢</button>
+  <section>
+    <div class="card empty" id="empty-panel">
+      <h2>從左邊選一題，或輸入客戶的問題</h2>
+      <p>系統先從手冊找出相關段落，再由模型整理成回答，最後逐句核對原文。</p>
+      <div class="features">
+        <div class="feature"><div class="icon">1</div><h3>只依手冊</h3><p>回答只來自原廠手冊，不用網路資料或模型記憶。</p></div>
+        <div class="feature"><div class="icon">2</div><h3>每句可查證</h3><p>每一句附上手冊名稱、頁碼與原文，可以直接翻手冊核對。</p></div>
+        <div class="feature"><div class="icon">3</div><h3>查無不亂答</h3><p>手冊沒寫就說查無；沒有型號就請客戶補充，不猜。</p></div>
+      </div>
     </div>
-  </form>
 
-  <section id="result-panel" class="hidden" aria-live="polite">
-    <div class="meta-bar">
-      <span id="status-badge" class="badge"></span>
-      <span id="meta-info" class="timings"></span>
-    </div>
-    <div id="reply-box" class="reply-box"></div>
-    <div id="claims-wrap" class="hidden">
-      <h2 class="claims-header">引證手冊與原文依據</h2>
-      <ol id="claims-list" class="claims-list"></ol>
+    <div class="card hidden" id="result-panel" aria-live="polite">
+      <div class="result-head">
+        <span id="status-badge" class="badge"></span>
+        <div class="stats" id="stats"></div>
+      </div>
+      <p class="question-echo">問題：<span id="question-echo"></span></p>
+      <div id="reply-box" class="reply"></div>
+      <div id="claims-wrap" class="hidden">
+        <div class="sources-head">
+          <h2>手冊依據</h2>
+          <button type="button" class="link" id="toggle-quotes">全部展開原文</button>
+        </div>
+        <ol id="claims-list" class="sources"></ol>
+      </div>
     </div>
   </section>
-</main>
+</div>
+<footer>DEMO · 回答僅供展示，實際規格以原廠手冊為準</footer>
 
 <script>
 (function () {
-  const STATUS_LABELS = {
-    answer: { text: "回答", cls: "badge-answer" },
+  const STATUS = {
+    answer: { text: "已回答", cls: "badge-answer" },
     clarify: { text: "請客戶補充型號", cls: "badge-clarify" },
-    abstain: { text: "手冊查無", cls: "badge-abstain" }
+    abstain: { text: "手冊查無，不作答", cls: "badge-abstain" }
   };
+  const $ = function (id) { return document.getElementById(id); };
+  const input = $("question-input"), countEl = $("char-count"), form = $("ask-form"), submitBtn = $("submit-btn");
+  const prepared = $("prepared-list"), empty = $("empty-panel"), panel = $("result-panel");
+  const badge = $("status-badge"), stats = $("stats"), echo = $("question-echo"), replyBox = $("reply-box");
+  const claimsWrap = $("claims-wrap"), claimsList = $("claims-list"), toggle = $("toggle-quotes"), modelPill = $("model-pill");
+  let timer = null;
 
-  const DEFAULT_QUESTIONS = [
-    "CANopen 的 SYNC 同步報文 ID 是多少？",
-    "請問你們的驅動器高度跟寬度大概幾公分？散熱空間要留多少？"
-  ];
-
-  const input = document.getElementById("question-input");
-  const countEl = document.getElementById("char-count");
-  const form = document.getElementById("ask-form");
-  const submitBtn = document.getElementById("submit-btn");
-  const preparedList = document.getElementById("prepared-list");
-  const resultPanel = document.getElementById("result-panel");
-  const statusBadge = document.getElementById("status-badge");
-  const metaInfo = document.getElementById("meta-info");
-  const replyBox = document.getElementById("reply-box");
-  const claimsWrap = document.getElementById("claims-wrap");
-  const claimsList = document.getElementById("claims-list");
-
-  function updateCount() {
-    countEl.textContent = input.value.length + " / 500 字";
-  }
+  function updateCount() { countEl.textContent = input.value.length + " / 500 字 · Ctrl+Enter 送出"; }
   input.addEventListener("input", updateCount);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitQuestion(); }
+  });
 
-  function formatPages(pages) {
-    if (Array.isArray(pages)) {
-      if (pages.length >= 2) {
-        return pages[0] === pages[1] ? "p." + pages[0] : "p." + pages[0] + "-" + pages[1];
-      }
-      return pages.length === 1 ? "p." + pages[0] : "";
-    }
-    if (typeof pages === "number") {
-      return "p." + pages;
-    }
-    return String(pages || "");
+  function pages(p) {
+    if (Array.isArray(p) && p.length) return p.length > 1 && p[0] !== p[1] ? "p." + p[0] + "–" + p[1] : "p." + p[0];
+    return typeof p === "number" ? "p." + p : String(p || "");
   }
+  function shortModel(m) { return String(m || "—").split("/").pop(); }
+  function stat(k, v, cls) {
+    const d = document.createElement("div");
+    d.className = "stat" + (cls ? " " + cls : "");
+    d.innerHTML = '<span class="k"></span><span class="v"></span>';
+    d.firstChild.textContent = k; d.lastChild.textContent = v;
+    return d;
+  }
+  function sec(x) { return typeof x === "number" ? x.toFixed(1) + " 秒" : "—"; }
 
   function renderPrepared(items) {
-    preparedList.innerHTML = "";
-    const list = (Array.isArray(items) && items.length > 0) ? items : DEFAULT_QUESTIONS;
-    list.forEach(function (item) {
+    prepared.innerHTML = "";
+    (Array.isArray(items) ? items : []).forEach(function (item, i) {
       const q = typeof item === "string" ? item : (item.question || "");
-      const label = (typeof item === "object" && item.label) ? item.label : q;
       if (!q) return;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "q-chip";
-      btn.textContent = label;
-      btn.addEventListener("click", function () {
-        input.value = q;
-        updateCount();
-        submitQuestion(q);
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip";
+      b.innerHTML = '<span class="n"></span><span></span>';
+      b.firstChild.textContent = i + 1;
+      b.lastChild.textContent = (typeof item === "object" && item.label) || q;
+      b.addEventListener("click", function () {
+        document.querySelectorAll(".chip.active").forEach(function (x) { x.classList.remove("active"); });
+        b.classList.add("active");
+        input.value = q; updateCount(); submitQuestion(q);
       });
-      preparedList.appendChild(btn);
+      prepared.appendChild(b);
     });
   }
+  fetch("/questions").then(function (r) { return r.ok ? r.json() : []; }).then(renderPrepared).catch(function () { renderPrepared([]); });
 
-  fetch("/questions")
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(renderPrepared)
-    .catch(function () { renderPrepared([]); });
+  function setBusy(question) {
+    empty.classList.add("hidden"); panel.classList.remove("hidden");
+    badge.className = "badge badge-busy"; badge.textContent = "處理中";
+    echo.textContent = question;
+    claimsWrap.classList.add("hidden"); claimsList.innerHTML = "";
+    replyBox.innerHTML = '正在處理，已經過 <b id="elapsed">0.0</b> 秒' +
+      '<div class="busy-steps"><span>① 檢索手冊</span><span>② 模型撰寫</span><span>③ 逐句核對原文</span></div>';
+    stats.innerHTML = "";
+    const t0 = performance.now();
+    timer = setInterval(function () {
+      const el = $("elapsed"); if (el) el.textContent = ((performance.now() - t0) / 1000).toFixed(1);
+    }, 100);
+    submitBtn.disabled = true; submitBtn.textContent = "查詢中…";
+  }
+  function done() {
+    clearInterval(timer); timer = null;
+    submitBtn.disabled = false; submitBtn.textContent = "送出查詢";
+  }
+  function fail(msg, label) {
+    badge.className = "badge badge-error"; badge.textContent = label || "錯誤";
+    replyBox.textContent = msg;
+  }
 
   async function submitQuestion(q) {
     const question = (q !== undefined ? q : input.value).trim();
-    if (!question) return;
-    submitBtn.disabled = true;
-    submitBtn.textContent = "查詢中…";
-    resultPanel.classList.remove("hidden");
-    statusBadge.className = "badge";
-    statusBadge.textContent = "處理中…";
-    metaInfo.textContent = "";
-    replyBox.textContent = "正在檢索手冊並生成回答，請稍候…";
-    claimsWrap.classList.add("hidden");
-    claimsList.innerHTML = "";
-
+    if (!question || timer) return;
+    setBusy(question);
     try {
-      const resp = await fetch("/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: question })
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        statusBadge.className = "badge badge-error";
-        statusBadge.textContent = "錯誤";
-        replyBox.textContent = data.error || ("請求失敗 (HTTP " + resp.status + ")");
-        return;
-      }
-
-      const st = STATUS_LABELS[data.status] || { text: data.status || "未知", cls: "badge-abstain" };
-      statusBadge.className = "badge " + st.cls;
-      statusBadge.textContent = st.text;
-
+      const resp = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                         body: JSON.stringify({ question: question }) });
+      const data = await resp.json().catch(function () { return {}; });
+      done();
+      if (!resp.ok) return fail(data.error || ("請求失敗（HTTP " + resp.status + "）"));
+      const st = STATUS[data.status] || { text: data.status || "未知", cls: "badge-abstain" };
+      badge.className = "badge " + st.cls; badge.textContent = st.text;
       const t = data.timings || {};
-      const rSec = typeof t.retrieval_s === "number" ? t.retrieval_s.toFixed(2) : "-";
-      const lSec = typeof t.llm_s === "number" ? t.llm_s.toFixed(2) : "-";
-      const totSec = typeof t.total_s === "number" ? t.total_s.toFixed(2) : "-";
-      const modelName = data.model || "-";
-      metaInfo.textContent = "模型：" + modelName + " ｜ 檢索 " + rSec + " 秒 ｜ 生成 " + lSec + " 秒 ｜ 總計 " + totSec + " 秒";
-
+      stats.appendChild(stat("檢索", sec(t.retrieval_s)));
+      stats.appendChild(stat("生成", sec(t.llm_s)));
+      stats.appendChild(stat("總計", sec(t.total_s), "total"));
+      if (data.model) { modelPill.textContent = "模型 " + shortModel(data.model); modelPill.classList.remove("hidden"); }
       replyBox.textContent = data.reply || "";
-
       const claims = Array.isArray(data.claims) ? data.claims : [];
-      if (claims.length > 0) {
-        claimsWrap.classList.remove("hidden");
-        claims.forEach(function (c) {
-          const li = document.createElement("li");
-          li.className = "claim-item";
-
-          const citeDiv = document.createElement("div");
-          citeDiv.className = "claim-cite";
-          const title = c.title || c.doc_id || "";
-          const docPart = (c.doc_id && c.title && c.doc_id !== c.title) ? " (" + c.doc_id + ")" : "";
-          citeDiv.textContent = title + docPart + " — " + formatPages(c.pages);
-          li.appendChild(citeDiv);
-
-          if (c.text) {
-            const textDiv = document.createElement("div");
-            textDiv.className = "claim-text";
-            textDiv.textContent = c.text;
-            li.appendChild(textDiv);
-          }
-
-          if (c.quote) {
-            const details = document.createElement("details");
-            const summary = document.createElement("summary");
-            summary.textContent = "展開原文引述";
-            const quoteDiv = document.createElement("div");
-            quoteDiv.className = "quote-body";
-            quoteDiv.textContent = c.quote;
-            details.appendChild(summary);
-            details.appendChild(quoteDiv);
-            li.appendChild(details);
-          }
-
-          claimsList.appendChild(li);
-        });
-      }
+      claims.forEach(function (c, i) {
+        const li = document.createElement("li");
+        li.className = "src";
+        li.innerHTML = '<div class="num"></div><div class="doc"><span class="t"></span><span class="page"></span></div>' +
+                       '<div class="text"></div>';
+        li.querySelector(".num").textContent = i + 1;
+        li.querySelector(".t").textContent = c.title || c.doc_id || "";
+        li.querySelector(".page").textContent = pages(c.pages);
+        li.querySelector(".text").textContent = c.text || "";
+        if (c.quote) {
+          const d = document.createElement("details");
+          d.innerHTML = '<summary>手冊原文</summary><div class="quote"></div>';
+          d.querySelector(".quote").textContent = c.quote;
+          li.appendChild(d);
+        }
+        claimsList.appendChild(li);
+      });
+      claimsWrap.classList.toggle("hidden", claims.length === 0);
+      toggle.textContent = "全部展開原文";
     } catch (err) {
-      statusBadge.className = "badge badge-error";
-      statusBadge.textContent = "連線錯誤";
-      replyBox.textContent = "無法連線至伺服器：" + String(err);
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "送出查詢";
+      done();
+      fail("無法連線到伺服器：" + String(err), "連線錯誤");
     }
   }
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    submitQuestion();
+  toggle.addEventListener("click", function () {
+    const all = claimsList.querySelectorAll("details");
+    const open = Array.prototype.some.call(all, function (d) { return !d.open; });
+    all.forEach(function (d) { d.open = open; });
+    toggle.textContent = open ? "全部收合原文" : "全部展開原文";
   });
+  form.addEventListener("submit", function (e) { e.preventDefault(); submitQuestion(); });
 })();
 </script>
 </body>
