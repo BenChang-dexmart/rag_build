@@ -231,10 +231,107 @@ class Reason1Test(unittest.TestCase):
         self.assertEqual(reason.route("OMS2 為什麼報警", FakeLLM({"route": "no_data"})), ("fact", False))
         self.assertTrue(reason_score.route_ok("no_data", "fact"))
 
+    def test_business_route_covers_unit_price_and_delivery_wording(self):
+        self.assertEqual(reason.route("單價多少？", FakeLLM()), ("business", False))
+        self.assertEqual(reason.route("下週交貨可以保證嗎？", FakeLLM()), ("business", False))
+
     def test_selection_needs_a_bound_or_named_value(self):
         self.assertEqual(reason.route("哪款電壓適合?", FakeLLM({"route": "selection"}))[0], "fact")
         self.assertEqual(reason.route("哪款有 EtherCAT 介面?", FakeLLM())[0], "selection")
         self.assertEqual(reason.route("哪款有回授功能?", FakeLLM({"route": "selection"}))[0], "fact")
+
+    def test_candidate_wide_selection_answers_from_full_table(self):
+        q = "Which models meet at least 100 A current?"
+        self.assertEqual(reason.route(q, FakeLLM())[0], "selection")
+        rows = [
+            {"kind": "universe", "product": "a", "model": "A1"},
+            {"kind": "spec", "product": "a", "model": "A1", "field": "rated_current",
+             "min": 30, "max": 30, "value": "30 A", "doc_id": "manual-a", "page": 2,
+             "quote": "Rated current 30 A"},
+            {"kind": "universe", "product": "b", "model": "B1"},
+            {"kind": "spec", "product": "b", "model": "B1", "field": "rated_current",
+             "min": 80, "max": 80, "value": "80 A", "doc_id": "manual-b", "page": 3,
+             "quote": "Rated current 80 A"},
+        ]
+        with patch.object(mvp4, "where", return_value="manual p3"):
+            got = reason.selection(q, FakeLLM({"verdict": "yes"}), [], rows)
+        self.assertEqual(got["status"], "answer")
+        self.assertIn("No listed model meets", got["reply"])
+        self.assertEqual(got["claims"][0]["cite"], ["manual-b", 3, 3])
+        self.assertTrue(got["coverage"]["complete"])
+
+    def test_selection_with_missing_candidate_field_reports_incomplete(self):
+        self.assertEqual(reason.route("Do all models meet at least 5 A current?", FakeLLM())[0], "selection")
+        self.assertEqual(reason.route("Does any listed model meet at least 5 A current?", FakeLLM())[0], "selection")
+        rows = [
+            {"kind": "universe", "product": "a", "model": "A1"},
+            {"kind": "spec", "product": "a", "model": "A1", "field": "rated_current",
+             "min": 10, "max": 10, "value": "10 A", "doc_id": "manual-a", "page": 2,
+             "quote": "Rated current 10 A"},
+            {"kind": "universe", "product": "b", "model": "B1"},
+        ]
+        with patch.object(mvp4, "where", return_value="manual p2"):
+            got = reason.selection("Do all models meet at least 5 A current?", FakeLLM({"verdict": "yes"}), [], rows)
+        self.assertEqual(got["status"], "answer")
+        self.assertIn("B1", got["reply"])
+        self.assertIn("without this field", got["reply"].lower())
+
+    def test_named_product_clarify_is_converted_to_no_data(self):
+        class Engine:
+            lock = threading.Lock()
+            model_name = llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+            def retrieve_chunks(self, question):
+                return ["oms2"], [], []
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "clarify", "reply": "Which model?", "claims": []}
+
+        universe = [{"kind": "universe", "product": "oms2", "model": "OMS2C-N030RE"}]
+        with patch.object(reason.spec_v3, "load", return_value=universe), \
+             patch.object(reason, "route", return_value=("fact", False)):
+            got = reason.ask_live(Engine(), "OMS2C-N030RE durability report?")
+        self.assertEqual(got["status"], "abstain")
+        self.assertNotIn("Which model", got["reply"])
+
+    def test_named_alias_is_detected_by_configured_product_router(self):
+        class Engine:
+            rule = type("Rule", (), {"route": lambda self, question: ["m1"]})()
+        with patch.object(reason.spec_v3, "load", return_value=[{"kind": "universe", "product": "m1", "model": "M1C"}]):
+            self.assertEqual(reason.named_products("the compact motor series", Engine()), ["m1"])
+        class ProtocolEngine:
+            rule = type("Rule", (), {"route": lambda self, question: ["canopen"]})()
+        with patch.object(reason.spec_v3, "load", return_value=[{"kind": "universe", "product": "m1", "model": "M1C"}]):
+            self.assertEqual(reason.named_products("CANopen 驅動器的額定電流是多少？", ProtocolEngine()), [])
+
+    def test_review_fixes_business_value_and_closest_gap(self):
+        self.assertIsNone(reason.BUSINESS.search("How much torque can the M1 motor deliver at 3000 rpm?"))
+        self.assertIsNotNone(reason.BUSINESS.search("What is the delivery time for OMS2?"))
+        self.assertIsNone(reason.selection_params("Which object sets how much current the drive outputs in CiA402 mode?", lambda *_: "{}"))
+
+    def test_mixed_question_keeps_manual_answer_and_business_handoff(self):
+        rows = [{"kind": "universe", "product": "oms2", "model": "OMS2C-N030RE"},
+                {"kind": "spec", "product": "oms2", "model": "OMS2C-N030RE", "field": "rated_current",
+                 "min": 30, "max": 30, "value": "30 A (with extra cooling)", "quote": "30A (with extra cooling)",
+                 "doc_id": "oms2-ss", "page": 2}]
+        class Engine:
+            lock = threading.Lock()
+            model_name = llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "abstain", "reply": "No manual answer.", "claims": []}
+
+        with patch.object(reason, "route", return_value=("fact", True)), \
+             patch.object(reason, "resolve_products", return_value=["oms2"]), \
+             patch.object(reason.spec_v3, "load", return_value=rows), \
+             patch.object(reason, "endpoint_llm", return_value='{"verdict":"yes"}'), \
+             patch.object(mvp4, "where", return_value="manual p2"):
+            got = reason.ask_live(Engine(), "OMS2C-N030RE 連續電流是多少？樣品能免費寄嗎？")
+        self.assertEqual(got["status"], "answer")
+        self.assertEqual(got["claims"][0]["cite"][0], "oms2-ss")
+        self.assertIn("30 A", got["reply"])
+        self.assertIn("樣品", got["reply"])
 
     def test_fact_fallback_and_clarify_reuse_retrieval(self):
         class Engine:
@@ -443,10 +540,11 @@ class Reason1Test(unittest.TestCase):
         with patch.object(mvp4, "where", return_value="manual p1"):
             exact_only = reason.selection("EVDR-N045CQE 的供電至少 48 V？", FakeLLM({"verdict": "yes"}), ["ev"], recs)
             exact = reason.selection("EVDR-N045CQE 與 EVDR-K045CQE 哪款供電不低於 24 V？", FakeLLM({"verdict": "yes"}, {"verdict": "yes"}), ["ev"], recs)
-            ambiguous = reason.selection("N045CQE 的電壓是多少？", FakeLLM(), ["ev"], recs)
+            ambiguous = reason.selection("N045CQE 的電壓是多少？", FakeLLM({"verdict": "yes"}, {"verdict": "yes"}), ["ev"], recs, loose=True)
         self.assertEqual([c["text"] for c in exact_only["claims"]], ["EVDR-N045CQE：48 V"])
         self.assertCountEqual([c["text"] for c in exact["claims"]], ["EVDR-N045CQE：48 V", "EVDR-K045CQE：24 V"])
-        self.assertEqual(ambiguous["status"], "clarify")
+        self.assertEqual(ambiguous["status"], "answer")
+        self.assertEqual(len(ambiguous["claims"]), 2)
 
     def test_possible_cause_requires_hedge_and_checks_cannot_assert_conclusions(self):
         self.assertFalse(reason.advice_wording_ok("possible_cause", "The motor is damaged."))

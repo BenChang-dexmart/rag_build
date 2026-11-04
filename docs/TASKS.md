@@ -11,6 +11,9 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - （原）在跑：9 個 Codex 審核邊（eval/graph1/audit_flags_2026-11-05.json 615 條可疑，brief docs/briefs/2026-11-05/audit_brief.md；審核前備份在工作暫存 parts_pre_audit）；1 個 Codex 排序＋事實路線（rank_brief.md）。
 - 完成後：graph1.py --build → eval/graph1/offline_check.py → 測試 → commit → 上傳 index/graph1.jsonl、graph1.py、reason.py → 主機 `touch ~/rag/AUDITED`；另派 agy 對審核後的圖再抽 100 條（門檻錯 ≤ 2 %）。
 - 02:20 更新：全面核對每條邊完成（留 2,053、修 464、刪 169；2,393 → 2,421 條，0 無效；離線推論題 hit@all 17/26、hit@4 15/26 不變；commit e2f1715），已上傳主機給封存題用（_g2b 啟動時已讀舊圖，不受影響）。_g1c 結果：推論題引用正確頁 16/26（_g1b 15），證據合併 19/19（_g1b 16/19）。
+- 03:02 GPU 主機已關機並確認 stopped（00:43 開機，約 2 小時 19 分，約 US$7.5）。結果在 gpu_job/reason1_out/night_2026-11-05/ 與 /data/graph*-sealed/runs/。
+- 夜間結果（推論題引用正確頁）：ai_dev _g1c 16/26、_g2b（Graph-2）20/26（目標 22）；封存 g1 30 題 16/30、封存 g2 30 題 21/30，兩種設定相同。封存題 24/30 走事實路線；g1 漏 14 題：7 題反問或不答、4 題證據有正確頁但沒引用、1 題證據沒有。ai_dev _g2b 漏 6 題全部證據有正確頁；rd-019 引用英文版同一張表（m1-um-en p24 ＝ m1-um-zh p23），評分只認 gold 頁 → 評審加「引用等價頁」欄位，交 rag-reviewer 與操作員判斷是否算對（不自己改 gold）。
+- 03:20 評審中：Codex＋agy 各判 ai_dev _g2b、封存 g1/g2 _g2b 的事實錯誤（brief docs/briefs/2026-11-05/judge_*）。沒有明確修法前不再開 GPU。
 - 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
 - 工作說明（brief）在 `docs/briefs/2026-11-04/`；重跑：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（brief 要寫「你是開發者，不是唯讀顧問」並引用操作員授權，否則 Codex 會因 docs/ADVISER.md 拒絕）。
 - DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。

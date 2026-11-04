@@ -19,6 +19,6 @@ systemctl --user is-active --quiet dexmart-ssh22 || { systemctl --user reset-fai
     --document-name AWS-StartPortForwardingSession --parameters 'portNumber=22,localPortNumber=2222'; }
 for i in $(seq 1 60); do ssh -p 2222 -i ~/.ssh/isaac_gpu -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 ubuntu@localhost true 2>/dev/null && break; sleep 5; done
 scp -P 2222 -i ~/.ssh/isaac_gpu gpu_job/mvp3_job.tgz ubuntu@localhost: || exit 1
-ssh -p 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost "mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && rm -f ~/mvp3_job.tgz ~/rag/.demo_pack \
+ssh -p 2222 -i ~/.ssh/isaac_gpu ubuntu@localhost "mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && rm -f ~/mvp3_job.tgz ~/rag/.demo_pack ~/chain.done \
   && sudo systemctl stop dexmart-demo && cd ~/rag \
-  && (MODEL=qwen3.6-27b-int4 TIER=40 SHEET=0 DEXRAG_GRAPH=${GRAPH:-0} ONLY_OFF=${ONLY_OFF:-0} TAG=${TAG:-} nohup bash gpu_reason1.sh > ~/reason1.log 2>&1 &) && echo started"
+  && (MODEL=qwen3.6-27b-int4 TIER=40 SHEET=0 DEXRAG_GRAPH=${GRAPH:-0} DEXRAG_GRAPH2=${GRAPH2:-0} ONLY_OFF=${ONLY_OFF:-0} TAG=${TAG:-} nohup bash gpu_reason1.sh > ~/reason1.log 2>&1 &) && echo started"

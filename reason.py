@@ -53,9 +53,9 @@ TRANSLATE_SCHEMA = {"type": "object", "properties": {"text": {"type": "string"}}
 SUBQUERY_SCHEMA = {"type": "object", "properties": {"queries": {"type": "array", "items": {"type": "string"}}},
                    "required": ["queries"]}
 PRINCIPLE_SCHEMA = {"type": "object", "properties": {"valid": {"type": "boolean"}}, "required": ["valid"]}
-BUSINESS = re.compile(r"價格|價位|報價|多少錢|交期|保固|免費|樣品|warranty|price|quote|lead\s*time|free\s+sample", re.I)
+BUSINESS = re.compile(r"價格|價位|單價|報價|多少錢|交期|交貨|保固|免費|樣品|warranty|price|quote|lead\s*time|delivery\s+(?:date|time)|free\s+sample", re.I)
 ENGINEERING = re.compile(r"保證.*相容|互通性測試報告|guarantee.*compatib|interoperability.*report", re.I)
-SELECT_WORD = re.compile(r"哪款|哪些|哪個|所有型號|推薦|which|recommend|符合|適合|meet|suitable|可否說", re.I)
+SELECT_WORD = re.compile(r"哪款|哪些|哪個|所有型號|推薦|which|recommend|符合|適合|meet|suitable|可否說|\b(?:all|every|any)\s+(?:listed\s+)?models?\b", re.I)
 FIELD_WORD = re.compile(r"溫度|極冷|極熱|\d+\s*度|temperature|temp\b|耐振|振動|震動|衝擊|震動試驗|振動試驗|vibration|shock|耐衝擊|測試|試驗|test(?:ing)?|電壓|電源|供電|voltage|supply|電流|current|功率|power|\bIP\s*\d*|防護|feedback|回授|通訊|interface|儲存|存放|倉庫|CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
 NAMED_VALUE = re.compile(r"CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
 ADVICE_HEDGE = re.compile(r"可能|或許|疑似|可能性|may\b|might\b|could\b|possible|possibly|potential(?:ly)?", re.I)
@@ -107,7 +107,7 @@ def route(question: str, llm) -> tuple[str, bool]:
         return "fact", False
 
 
-def selection_params(question: str, llm) -> dict | None:
+def selection_params(question: str, llm, loose: bool = False) -> dict | None:
     q = question.lower()
     # An alarm threshold or fault code is a fact, not a spec-table model comparison.
     if re.search(r"警報|報警|故障|錯誤|保護|低電壓|undervoltage|alarm|fault|exception|trip timing|閾值|threshold", q, re.I):
@@ -147,10 +147,13 @@ def selection_params(question: str, llm) -> dict | None:
             return {"field": field, "lo": None, "hi": None, "mode": "has_field", "value": (named or ip).group()}
         if field == "storage_temp" and re.search(r"缺欄|哪些.*列|which.*list|has.*field", q, re.I):
             return {"field": field, "lo": None, "hi": None, "mode": "has_field"}
+        # Value questions count only in the mixed-question fallback, not in routing (a fact question asking "how much" stays fact).
+        if loose and re.search(r"多少|是多少|幾度|what(?:'s| is)? the value|how much|what value", q, re.I):
+            return {"field": field, "lo": None, "hi": None, "mode": "has_field"}
     return None  # the model must not invent a bound absent from the question
 
 
-def selection(question: str, llm, products: list[str], recs: list[dict] | None = None) -> dict:
+def selection(question: str, llm, products: list[str], recs: list[dict] | None = None, loose: bool = False) -> dict:
     universe = recs if recs is not None else spec_v3.load()
     if products:
         universe = [r for r in universe if r["product"] in products]
@@ -159,11 +162,7 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         rf"(?<![A-Za-z0-9]){re.escape(r['model'])}(?![A-Za-z0-9])", question, re.I)}
     suffix_matches = {r["model"] for r in model_rows if re.search(
         rf"(?<![A-Za-z0-9]){re.escape(r['model'].rsplit('-', 1)[-1])}(?![A-Za-z0-9])", question, re.I)}
-    if not full_matches and len(suffix_matches) > 1:
-        return {"status": "clarify", "route": "selection",
-                "reply": ("Please provide the full model code so I can distinguish the product series." if
-                          mvp4.lang(question) == "en" else "請提供完整型號，以便區分產品系列。"), "claims": []}
-    p = selection_params(question, llm)
+    p = selection_params(question, llm, loose)
     if not p:
         return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
     if full_matches:
@@ -194,8 +193,45 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         claims.append({"text": claim_text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
     if result["meets"] and not claims:
         return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
+    if result["meets"] and result["fails"]:
+        lines.append(("Listed models that do not meet the condition: " if mvp4.lang(question) == "en" else
+                      "不符合條件的已列型號：") + "、".join(f["model"] for f in result["fails"]))
     if not result["meets"] and result["complete"]:
-        lines.append("No listed model meets the condition." if mvp4.lang(question) == "en" else "已列且欄位完整的型號中沒有符合條件者。")
+        best = None
+        for failure in result["fails"]:
+            for e in failure["evidence"]:
+                if p["mode"] == "at_least":
+                    observed = e.get("min")
+                    gap = p["lo"] - observed if observed is not None else None
+                elif p["mode"] == "at_most":
+                    observed = e.get("min" if p["field"] == "supply_voltage" else "max")
+                    gap = observed - p["hi"] if observed is not None else None
+                elif p["mode"] == "contains":
+                    observed = e.get("value")
+                    low, high = e.get("min"), e.get("max")
+                    if low is not None and high is not None and p.get("lo") is not None and p.get("hi") is not None:
+                        gap = max(low - p["lo"], 0) + max(p["hi"] - high, 0)
+                    else:
+                        gap = None
+                else:
+                    observed, gap = None, None
+                if gap is not None and (best is None or gap < best[0]):
+                    best = (gap, failure["model"], e, observed)
+        if best:
+            _, model, e, observed = best
+            value = e.get("value") or (f"{observed:g} {spec_v3.FIELDS[p['field']]}" if observed is not None else "")
+            claim_text = (f"Closest listed model is {model}: {value}" if mvp4.lang(question) == "en" else
+                          f"最接近條件的已列型號為 {model}：{value}")
+            if entails(llm, e["quote"], claim_text, question, model=model):
+                where = mvp4.where(mvp4.lang(question), e["doc_id"], e["page"], e["page"])
+                lines.append(("No listed model meets the condition; " if mvp4.lang(question) == "en" else
+                              "已列型號沒有符合條件者；") + f"{claim_text}（{where}）")
+                claims.append({"text": claim_text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
+            else:
+                lines.append("No listed model meets the condition." if mvp4.lang(question) == "en" else
+                             "已列且欄位完整的型號中沒有符合條件者。")
+        else:
+            lines.append("No listed model meets the condition." if mvp4.lang(question) == "en" else "已列且欄位完整的型號中沒有符合條件者。")
     if not result["complete"]:
         lines.append(("Comparison incomplete; models without this field: " if mvp4.lang(question) == "en" else
                       "比較不完整；缺少欄位的型號：") + "、".join(m for _, m in result["missing"]))
@@ -737,7 +773,20 @@ def resolve_products(question: str, recs: list[dict] | None = None) -> list[str]
     return sorted(families)
 
 
+def named_products(question: str, engine=None) -> list[str]:
+    """Resolve explicit model/family names, including configured query aliases."""
+    products = resolve_products(question)
+    if products or engine is None or not hasattr(engine, "rule"):
+        return products
+    # Only spec products count as named; protocol ids from the rule router (canopen, cia402, omx) do not.
+    spec = {r["product"].casefold(): r["product"] for r in spec_v3.load()}
+    return sorted({spec[p.casefold()] for p in engine.rule.route(question) if p.casefold() in spec})
+
+
 def routing_reply(question: str) -> str:
+    if re.search(r"免費|樣品|free\s+sample|sample\s+policy", question, re.I):
+        return ("Please ask sales to confirm sample availability and policy." if mvp4.lang(question) == "en" else
+                "樣品提供方式與政策請洽業務確認。")
     if ENGINEERING.search(question):
         return ("Please provide the drive and third-party controller models; engineering must confirm compatibility and test reports." if
                 mvp4.lang(question) == "en" else "請提供驅動器型號與第三方主站型號；相容性保證及互通性報告須由工程部確認。")
@@ -869,7 +918,15 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                 products = engine.rule.route(question)
             ans = engine._ask_fact(question, retrieved=(products, [], gold))
         ans["route"] = "fact"
+        if ans.get("status") == "clarify" and named_products(question, engine):
+            ans = {"status": "abstain", "route": "fact", "reply": handoff(question), "claims": []}
         if mixed:
+            if (ans.get("status") != "answer" or not ans.get("claims")) and selection_params(question, llm, loose=True):
+                products = named_products(question, engine)
+                if products:
+                    table_answer = selection(question, llm, products, loose=True)
+                    if table_answer.get("status") == "answer" and table_answer.get("claims"):
+                        ans = table_answer
             ans["reply"] += "\n" + routing_reply(question)
         ans.setdefault("timings", {})["route_s"] = round(route_s, 4)
         ans["timings"]["total_s"] = round(time.perf_counter() - t0, 4)
@@ -887,7 +944,7 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                 "model": engine.model_name}
     with engine.lock:
         r0 = time.perf_counter()
-        explicit = resolve_products(question)
+        explicit = named_products(question, engine)
         graph_passages = []
         graph_passages_loaded = False
         graph_route_used = False
@@ -944,7 +1001,10 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                         for f in chain_facts if f.get("doc_id") and f.get("page") is not None]
         retrieval_s = time.perf_counter() - r0
     fact = engine._ask_fact(question, retrieved=(products, _ids, manual))
-    if fact["status"] == "clarify" and not explicit and kind != "reasoning":
+    # A cross-candidate comparison can be answered from the spec table even
+    # though no single product was named. Product-specific facts still need
+    # clarification when no product can be resolved.
+    if fact["status"] == "clarify" and not explicit and kind not in ("reasoning", "selection"):
         ans = fact
     else:
         a0 = time.perf_counter()
@@ -980,6 +1040,10 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
             if kind == "reasoning":
                 ans["advice_decisions"] = decisions
                 ans["reason_dropped"] = reason_dropped
+    # Product identity is already present in the question. If the fact path
+    # nevertheless asks for it again, preserve the no-data outcome instead.
+    if ans.get("status") == "clarify" and explicit:
+        ans = {"status": "abstain", "reply": handoff(question), "claims": []}
     ans["route"] = kind
     if kind == "reasoning" or graph_route_used:
         ans["evidence"] = {"retrieved": _evidence_pages(retrieved_passages),
