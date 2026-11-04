@@ -1,0 +1,32 @@
+{
+  "7": {
+    "kind": "io",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "8": {
+    "kind": "io",
+    "edges_added": 6,
+    "none_reason": null
+  },
+  "9": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "接線示意圖與腳位表，未描述訊號的狀態效果。"
+  },
+  "10": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "接線示意圖與腳位表，未描述訊號的狀態效果。"
+  },
+  "11": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "接線示意圖與腳位表，未描述訊號的狀態效果。"
+  },
+  "12": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "外部繼電器接線圖，未描述訊號狀態對驅動器的影響。"
+  }
+}

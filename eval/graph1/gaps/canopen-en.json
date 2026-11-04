@@ -1,0 +1,112 @@
+{
+  "130": {
+    "kind": "io",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "12": {
+    "kind": "protocol",
+    "edges_added": 6,
+    "none_reason": null
+  },
+  "31": {
+    "kind": "protocol",
+    "edges_added": 6,
+    "none_reason": null
+  },
+  "32": {
+    "kind": "protocol",
+    "edges_added": 5,
+    "none_reason": null
+  },
+  "46": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "PDO mapping and Modbus register address assignments only."
+  },
+  "48": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Modbus register and multi-command address mappings only."
+  },
+  "58": {
+    "kind": "protocol",
+    "edges_added": 16,
+    "none_reason": null
+  },
+  "60": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Modbus register and multi-command address mappings only."
+  },
+  "65": {
+    "kind": "protocol",
+    "edges_added": 4,
+    "none_reason": null
+  },
+  "68": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "PDO object-to-data mapping assignments only."
+  },
+  "72": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Modbus register address mapping only."
+  },
+  "74": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Multi-command register address mapping only."
+  },
+  "78": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "81": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "PDO object-to-data mapping assignments only."
+  },
+  "84": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Modbus register mapping and command address list only."
+  },
+  "86": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Multi-command register address mapping only."
+  },
+  "87": {
+    "kind": "protocol",
+    "edges_added": 15,
+    "none_reason": null
+  },
+  "89": {
+    "kind": "protocol",
+    "edges_added": 13,
+    "none_reason": null
+  },
+  "96": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "PDO object-to-data mapping assignments only."
+  },
+  "99": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "CiA 402 PDO object-to-data mapping assignments only."
+  },
+  "102": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "106": {
+    "kind": "protocol",
+    "edges_added": 14,
+    "none_reason": null
+  }
+}

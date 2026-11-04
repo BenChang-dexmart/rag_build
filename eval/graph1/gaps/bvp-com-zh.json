@@ -1,0 +1,92 @@
+{
+  "7": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "8": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "15": {
+    "kind": "protection",
+    "edges_added": 8,
+    "none_reason": null
+  },
+  "24": {
+    "kind": "protection",
+    "edges_added": 10,
+    "none_reason": null
+  },
+  "25": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "本頁列出可設定 I/O 功能的代碼選項，但未說明各輸入狀態造成的運轉效果；不將純設定選項推成狀態效果。"
+  },
+  "32": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "33": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "本頁為詢問封包欄位格式與 CRC 欄位表，未增補額外故障檢查或回應行為。"
+  },
+  "34": {
+    "kind": "protocol",
+    "edges_added": 7,
+    "none_reason": null
+  },
+  "35": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "本頁為指令表續頁，僅列位置指令欄位，沒有新增獨立故障檢查或協定回應行為。"
+  },
+  "36": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "本頁為多軸封包範例續頁，重複已說明的詢問與應答格式。"
+  },
+  "37": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "本頁為多軸定位運轉封包範例，沒有新增診斷或錯誤處理行為。"
+  },
+  "38": {
+    "kind": "protocol",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "39": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "40": {
+    "kind": "protocol",
+    "edges_added": 8,
+    "none_reason": null
+  },
+  "41": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "42": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "本頁為 Multi-drive Lite 應答資料格式範例續頁，未增加新的行為或故障檢查。"
+  },
+  "43": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "本頁為 Multi-drive Lite 通訊範例，重複已述詢問與應答格式。"
+  },
+  "44": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "本頁為 Multi-drive Lite 通訊範例，重複已述詢問與應答格式."
+  }
+}

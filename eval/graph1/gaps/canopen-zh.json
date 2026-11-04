@@ -1,0 +1,102 @@
+{
+  "134": {
+    "kind": "io",
+    "edges_added": 6,
+    "none_reason": null
+  },
+  "33": {
+    "kind": "protocol",
+    "edges_added": 13,
+    "none_reason": null
+  },
+  "34": {
+    "kind": "protocol",
+    "edges_added": 5,
+    "none_reason": null
+  },
+  "48": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "50": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "61": {
+    "kind": "protocol",
+    "edges_added": 13,
+    "none_reason": null
+  },
+  "63": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "68": {
+    "kind": "protocol",
+    "edges_added": 11,
+    "none_reason": null
+  },
+  "71": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "75": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "77": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "81": {
+    "kind": "protocol",
+    "edges_added": 12,
+    "none_reason": null
+  },
+  "84": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "87": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "89": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "98": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "101": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "The listed content is object dictionary, Modbus register, PDO mapping, or parameter address data; it does not state troubleshooting protocol behaviour beyond lookup data."
+  },
+  "104": {
+    "kind": "protocol",
+    "edges_added": 17,
+    "none_reason": null
+  },
+  "107": {
+    "kind": "protocol",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "108": {
+    "kind": "protocol",
+    "edges_added": 8,
+    "none_reason": null
+  }
+}

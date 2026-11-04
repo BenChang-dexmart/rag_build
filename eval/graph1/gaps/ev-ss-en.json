@@ -1,0 +1,27 @@
+{
+  "8": {
+    "kind": "io",
+    "edges_added": 9,
+    "none_reason": null
+  },
+  "10": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Sink-logic wiring diagram and connection ratings only; no signal state effect."
+  },
+  "11": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Source-logic wiring diagram and connection ratings only; no signal state effect."
+  },
+  "4": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "Operating-mode and torque-limit specifications; no protection trigger or alarm threshold on this page."
+  },
+  "6": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  }
+}

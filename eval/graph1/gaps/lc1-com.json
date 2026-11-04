@@ -1,0 +1,42 @@
+{
+  "18": {
+    "kind": "protection",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "11": {
+    "kind": "io",
+    "edges_added": 6,
+    "none_reason": null
+  },
+  "14": {
+    "kind": "protection",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "15": {
+    "kind": "protection",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "17": {
+    "kind": "protection",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "28": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "本頁為功能碼/位址映射清單，沒有新的故障處理或協定錯誤行為。"
+  },
+  "30": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "本頁為回應封包欄位清單，沒有新的錯誤回應或逾時行為。"
+  },
+  "33": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": "本頁為封包範例與資料欄位，沒有新增協定故障行為。"
+  }
+}

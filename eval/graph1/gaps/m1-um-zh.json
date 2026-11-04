@@ -1,0 +1,32 @@
+{
+  "6": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Connector pin assignments and wiring specifications only; no signal-state troubleshooting behavior."
+  },
+  "8": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Connection/wiring diagram and electrical ratings only."
+  },
+  "9": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Input-function parameter assignments and register values; no troubleshooting behavior."
+  },
+  "3": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "Product identification and general motor setup parameters; no specific protection trigger behavior."
+  },
+  "4": {
+    "kind": "protection",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "14": {
+    "kind": "protection",
+    "edges_added": 1,
+    "none_reason": null
+  }
+}

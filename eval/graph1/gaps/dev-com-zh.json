@@ -1,0 +1,32 @@
+{
+  "20": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "本頁為一般運轉參數表，未見保護觸發或停止行為。"
+  },
+  "21": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "本頁提供轉矩限制相關參數設定，保護觸發條件已由既有保護表/警報邊涵蓋，未新增獨立事實。"
+  },
+  "24": {
+    "kind": "protection",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "25": {
+    "kind": "protection",
+    "edges_added": 5,
+    "none_reason": null
+  },
+  "46": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "修訂紀錄頁，沒有協定行為。"
+  },
+  "6": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "例外應答封包範例頁；代碼含義已在其他協定表頁，範例本身沒有新增行為。"
+  }
+}

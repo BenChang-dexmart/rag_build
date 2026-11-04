@@ -1,0 +1,127 @@
+{
+  "9": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "CN5 connector pinout and default function labels only; no signal state effects or troubleshooting behavior."
+  },
+  "10": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Output circuit electrical ratings and wiring diagrams only; no signal function or state-effect troubleshooting behavior."
+  },
+  "49": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "EEP/RAM register address lookup already covered by Lookup-2; no protocol behavior."
+  },
+  "52": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "Parameter lookup tables already covered by Lookup-2; no protection trigger beyond parameter descriptions."
+  },
+  "58": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "Revision history only."
+  },
+  "5": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "17": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Speed-control mode setup and parameter choices; no protocol troubleshooting behavior."
+  },
+  "21": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Analog speed and acceleration/deceleration setting descriptions; no protocol troubleshooting behavior."
+  },
+  "28": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Reviewed page contains examples, frame fields, parameter/register references, or other content without additional troubleshooting behavior."
+  },
+  "29": {
+    "kind": "protocol",
+    "edges_added": 5,
+    "none_reason": null
+  },
+  "30": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "31": {
+    "kind": "protocol",
+    "edges_added": 6,
+    "none_reason": null
+  },
+  "32": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Reviewed page contains examples, frame fields, parameter/register references, or other content without additional troubleshooting behavior."
+  },
+  "33": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Reviewed page contains examples, frame fields, parameter/register references, or other content without additional troubleshooting behavior."
+  },
+  "34": {
+    "kind": "protocol",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "35": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "36": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "37": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "38": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Reviewed page contains examples, frame fields, parameter/register references, or other content without additional troubleshooting behavior."
+  },
+  "39": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Reviewed page contains examples, frame fields, parameter/register references, or other content without additional troubleshooting behavior."
+  },
+  "40": {
+    "kind": "protocol",
+    "edges_added": 4,
+    "none_reason": null
+  },
+  "41": {
+    "kind": "protocol",
+    "edges_added": 5,
+    "none_reason": null
+  },
+  "42": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Reviewed page contains examples, frame fields, parameter/register references, or other content without additional troubleshooting behavior."
+  },
+  "43": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Reviewed page contains examples, frame fields, parameter/register references, or other content without additional troubleshooting behavior."
+  },
+  "44": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Reviewed page contains examples, frame fields, parameter/register references, or other content without additional troubleshooting behavior."
+  }
+}

@@ -137,3 +137,11 @@ def test_no_question_specific_literals_in_source():
     code = '\n'.join(line.split('#', 1)[0] for line in source.splitlines())
     assert 'EBRAKE' not in code
     assert 'broadcast' not in code
+
+
+def test_hex_token_ignores_ranges():
+    import graph1
+    assert graph1._hex_token('0x10') == 'hex:16'
+    assert graph1._hex_token('02h') == 'hex:2'
+    assert graph1._hex_token('01~0x0f') is None
+    assert graph1._hex_token('0xzz') is None

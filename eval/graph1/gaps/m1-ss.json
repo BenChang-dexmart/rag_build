@@ -1,0 +1,22 @@
+{
+  "3": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "The page contains connector pin assignments or wiring/ratings only; it states no troubleshooting signal function or state effect."
+  },
+  "4": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "The page contains connector pin assignments or wiring/ratings only; it states no troubleshooting signal function or state effect."
+  },
+  "6": {
+    "kind": "io",
+    "edges_added": 13,
+    "none_reason": null
+  },
+  "2": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "The page is a feature summary without a protection trigger, setting value, or timing."
+  }
+}

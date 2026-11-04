@@ -1,0 +1,67 @@
+{
+  "18": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "I/O parameter configuration table; no signal function or state effect on this page; parameter rows belong to Lookup-2."
+  },
+  "14": {
+    "kind": "protection",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "22": {
+    "kind": "protection",
+    "edges_added": 4,
+    "none_reason": null
+  },
+  "2": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Communication overview and setup table; no response, error, timeout, or troubleshooting behavior."
+  },
+  "4": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "6": {
+    "kind": "protocol",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "7": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Normal read-register example and register data; no error or troubleshooting behavior."
+  },
+  "28": {
+    "kind": "protocol",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "29": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "30": {
+    "kind": "protocol",
+    "edges_added": 0,
+    "none_reason": "Normal positioning transaction example; no fault, response error, timeout, or troubleshooting behavior."
+  },
+  "32": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "35": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "36": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  }
+}

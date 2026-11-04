@@ -1,0 +1,17 @@
+{
+  "2": {
+    "kind": "io",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "3": {
+    "kind": "io",
+    "edges_added": 4,
+    "none_reason": null
+  },
+  "1": {
+    "kind": "protection",
+    "edges_added": 2,
+    "none_reason": null
+  }
+}

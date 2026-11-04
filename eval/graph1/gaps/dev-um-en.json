@@ -1,0 +1,27 @@
+{
+  "8": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Wiring diagram and electrical ratings only."
+  },
+  "9": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Input function parameter/register table; no state effect beyond parameter assignments."
+  },
+  "14": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Output function assignments and channel mappings only; parameter mapping is not a state effect."
+  },
+  "15": {
+    "kind": "io",
+    "edges_added": 4,
+    "none_reason": null
+  },
+  "16": {
+    "kind": "protection",
+    "edges_added": 1,
+    "none_reason": null
+  }
+}

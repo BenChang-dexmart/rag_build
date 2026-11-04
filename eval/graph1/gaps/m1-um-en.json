@@ -1,0 +1,37 @@
+{
+  "5": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Connector pinout and wiring specifications only."
+  },
+  "6": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Connector pinout and wiring specifications only."
+  },
+  "8": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Wiring diagram and electrical ratings only."
+  },
+  "9": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Input-function parameter assignments/registers; no troubleshooting behavior."
+  },
+  "12": {
+    "kind": "io",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "14": {
+    "kind": "protection",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "15": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "Parameter table only; no alarm remedy or protection trigger fact was extracted."
+  }
+}

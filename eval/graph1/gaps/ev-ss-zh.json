@@ -1,0 +1,32 @@
+{
+  "6": {
+    "kind": "io",
+    "edges_added": 15,
+    "none_reason": null
+  },
+  "7": {
+    "kind": "io",
+    "edges_added": 0,
+    "none_reason": "Wiring diagram and connector/pin mapping only; no additional signal function or state-effect row."
+  },
+  "2": {
+    "kind": "protection",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "3": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "5": {
+    "kind": "protocol",
+    "edges_added": 6,
+    "none_reason": null
+  },
+  "3-protection": {
+    "kind": "protection",
+    "edges_added": 0,
+    "none_reason": "General specifications list protection types but give no trigger thresholds or times."
+  }
+}

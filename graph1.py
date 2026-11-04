@@ -61,11 +61,9 @@ def _product_matches(requested, actual):
 
 def _hex_token(surface):
     s=_fold(surface)
-    if s.startswith('0x'):return 'hex:'+str(int(s[2:],16))
-    if s.endswith('h'):
-        try:return 'hex:'+str(int(s[:-1],16))
-        except ValueError:return None
-    return None
+    digits=s[2:] if s.startswith('0x') else s[:-1] if s.endswith('h') else None
+    try:return 'hex:'+str(int(digits,16)) if digits else None
+    except ValueError:return None  # ranges like 01~0x0f are not one code
 
 def _entity_index(edges, products=None):
     allowed=list(products or []); index={}

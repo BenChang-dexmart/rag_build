@@ -1,0 +1,17 @@
+{
+  "15": {
+    "kind": "protection",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "24": {
+    "kind": "protection",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "6": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  }
+}

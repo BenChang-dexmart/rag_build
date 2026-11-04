@@ -1,0 +1,82 @@
+{
+  "24": {
+    "kind": "io",
+    "edges_added": 15,
+    "none_reason": null
+  },
+  "14": {
+    "kind": "protection",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "23": {
+    "kind": "protection",
+    "edges_added": 5,
+    "none_reason": null
+  },
+  "6": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "7": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "31": {
+    "kind": "protocol",
+    "edges_added": 3,
+    "none_reason": null
+  },
+  "32": {
+    "kind": "protocol",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "33": {
+    "kind": "protocol",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "34": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "35": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "36": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "39": {
+    "kind": "protocol",
+    "edges_added": 2,
+    "none_reason": null
+  },
+  "41": {
+    "kind": "protocol",
+    "edges_added": 4,
+    "none_reason": null
+  },
+  "42": {
+    "kind": "protocol",
+    "edges_added": 4,
+    "none_reason": null
+  },
+  "43": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  },
+  "45": {
+    "kind": "protocol",
+    "edges_added": 1,
+    "none_reason": null
+  }
+}
