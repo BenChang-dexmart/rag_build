@@ -10,6 +10,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - 02:00 更新：審核完成（2,593 → 2,393 條；修 289、刪 243、留 249），排序＋事實路線完成（64 測試），已上傳主機並設 AUDITED；agy 對審核後的圖再抽 100 條（eval/graph1/a4b_*）。
 - （原）在跑：9 個 Codex 審核邊（eval/graph1/audit_flags_2026-11-05.json 615 條可疑，brief docs/briefs/2026-11-05/audit_brief.md；審核前備份在工作暫存 parts_pre_audit）；1 個 Codex 排序＋事實路線（rank_brief.md）。
 - 完成後：graph1.py --build → eval/graph1/offline_check.py → 測試 → commit → 上傳 index/graph1.jsonl、graph1.py、reason.py → 主機 `touch ~/rag/AUDITED`；另派 agy 對審核後的圖再抽 100 條（門檻錯 ≤ 2 %）。
+- 02:20 更新：全面核對每條邊完成（留 2,053、修 464、刪 169；2,393 → 2,421 條，0 無效；離線推論題 hit@all 17/26、hit@4 15/26 不變；commit e2f1715），已上傳主機給封存題用（_g2b 啟動時已讀舊圖，不受影響）。_g1c 結果：推論題引用正確頁 16/26（_g1b 15），證據合併 19/19（_g1b 16/19）。
 - 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
 - 工作說明（brief）在 `docs/briefs/2026-11-04/`；重跑：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（brief 要寫「你是開發者，不是唯讀顧問」並引用操作員授權，否則 Codex 會因 docs/ADVISER.md 拒絕）。
 - DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
@@ -28,7 +29,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [ ] A6 GPU 驗收（00:43 開機）@claude_2
   第一輪 _g1a：原本 1,840 條的圖，ai_dev think off；接著 _g1b：補齊後 2,593 條的圖；≥ 22/26 再跑封存 30 題。
   _g1a 結果：推論題引用正確頁 15/26（第 6 輪 14）。11 題沒中：5 題證據裡已有正確頁但答案沒引用（rd-001/003/005/019/026）→ Graph-2；3 題走事實／選型路線，圖沒用上（rd-008/016/025）；3 題證據沒有正確頁（rd-002/006/018）。證據層：檢索 15/19、圖 10/19、合併 16/19。
-  _g1b（補齊後 2,593 條）：15/26，與 _g1a 相同。離線圖對 11 題中 10 題找得到正確頁；線上漏掉是因為只取前 4 頁（rd-002/006/018）和事實路線不用圖（rd-008/025）→ rank_brief.md。
+  _g1b（補齊後 2,593 條）：15/26，與 _g1a 相同。_g1c（審核後 2,393 條＋圖頁排序）：16/26，證據合併 19/19。離線圖對 11 題中 10 題找得到正確頁；線上漏掉是因為只取前 4 頁（rd-002/006/018）和事實路線不用圖（rd-008/025）→ rank_brief.md。
 - [ ] A4 抽樣 100 條對 PDF 頁圖 @agy
   第一次 91/100 正確（未達 ≤ 2 % 錯）：封包範例的 02h 被當例外碼 ×3、表格數值被當警報號、腳位寫錯、空的目標鍵、跨頁表格頁碼錯。→ 615 條可疑邊審核中；審核後再抽 100 條。
 - [ ] Graph-2 封存題 30 題 @agy
