@@ -1,0 +1,134 @@
+"""Reason-1 item 1: typed spec table from the drive spec sheets (corpus_v3).
+
+  DEXRAG_MVP=3 python3 spec_v3.py --build   index/spec_parts/*.jsonl -> index/spec_v3.jsonl (+ dropped report)
+  DEXRAG_MVP=3 python3 spec_v3.py --test    self-check
+
+The parts are drafted by an LLM from the Markdown manuals. Nothing in them is trusted: a record is kept only when its
+quote is on that page (mvp4.has, the claim check's rule) and its min/max numbers are printed in the quote.
+select() answers "which model meets X" and says when the comparison is incomplete (Codex review finding 2).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+import mvp4
+import mvp_index
+
+ROOT = Path(__file__).resolve().parent
+SRC, PARTS, OUT = ROOT / "corpus_v3/src", ROOT / "index/spec_parts", ROOT / "index/spec_v3.jsonl"
+FIELDS = {"supply_voltage": "V", "rated_current": "A", "peak_current": "A", "rated_power": "W",
+          "operating_temp": "°C", "storage_temp": "°C", "ip_rating": None, "feedback": None, "interfaces": None}
+PAGE_RX = re.compile(r"<!-- page (\d+) -->")
+
+
+def pages(doc_id: str, _cache: dict = {}) -> dict[int, str]:
+    if doc_id not in _cache:
+        parts = PAGE_RX.split((SRC / f"{doc_id}.md").read_text(encoding="utf-8"))
+        _cache[doc_id] = {int(parts[i]): mvp_index.ws(parts[i + 1]) for i in range(1, len(parts) - 1, 2)}
+    return _cache[doc_id]
+
+
+def num_in(x: float, text: str) -> bool:
+    """x is printed in text as a whole number (40 not in 400; 40 matches 40.0, -40 matches −40)."""
+    t = text.replace("−", "-").replace("－", "-").replace("～", "~")
+    s = f"{x:g}"
+    return re.search(rf"(?<![\d.]){re.escape(s.lstrip('-'))}(?:\.0+)?(?![\d.])", t) is not None
+
+
+def why_bad(r: dict) -> str:
+    """'' if the record holds; else the reason it is dropped."""
+    try:
+        text = pages(r["doc_id"]).get(r["page"])
+    except FileNotFoundError:
+        return "no such doc"
+    if text is None:
+        return "no such page"
+    if not mvp4.has(mvp_index.ws(r.get("quote", "")), text):
+        return "quote not on page"
+    if r["kind"] == "universe":
+        return "" if r.get("model") else "no model"
+    if r.get("field") not in FIELDS:
+        return "unknown field"
+    for k in ("min", "max"):
+        v = r.get(k)
+        if v is not None and not num_in(float(v), mvp_index.ws(r["quote"])):
+            return f"{k} {v} not in quote"
+    if FIELDS[r["field"]] and r.get("min") is None and r.get("max") is None:
+        return "numeric field without a number"
+    return ""
+
+
+def build() -> None:
+    keep, drop = [], []
+    for f in sorted(PARTS.glob("*.jsonl")):
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            (drop if (w := why_bad(r)) else keep).append({**r, "why": w} if w else r)
+    seen, out = set(), []
+    for r in keep:  # the en and zh sheets often print the same row; keep one per (model, field, value, doc)
+        k = (r["kind"], r["product"], r["model"], r.get("field"), r.get("min"), r.get("max"), r.get("value"), r["doc_id"])
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    OUT.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out), encoding="utf-8")
+    (OUT.with_suffix(".dropped.jsonl")).write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in drop), encoding="utf-8")
+    print(f"kept {len(out)} (universe {sum(r['kind'] == 'universe' for r in out)}), dropped {len(drop)}")
+    for r in drop:
+        print("  drop", r["product"], r.get("model"), r.get("field"), r["doc_id"], r["page"], "-", r["why"])
+
+
+def load(path: Path = OUT) -> list[dict]:
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def covers(rec: dict, model: str) -> bool:
+    return rec["model"] == model or rec["model"] == "all"
+
+
+def select(recs: list[dict], field: str, lo: float | None = None, hi: float | None = None) -> dict:
+    """Models whose stated [min, max] for field contains [lo, hi]. 'complete' is True only when every model in the
+    universe has a record for the field, so 'none meets it' is safe to say only then."""
+    universe = sorted({(r["product"], r["model"]) for r in recs if r["kind"] == "universe"})
+    meets, fails, missing = [], [], []
+    for prod, model in universe:
+        rs = [r for r in recs if r["kind"] == "spec" and r["product"] == prod and r["field"] == field and covers(r, model)]
+        if not rs:
+            missing.append((prod, model))
+            continue
+        ok = all((lo is None or (r["min"] is not None and r["min"] <= lo)) and
+                 (hi is None or (r["max"] is not None and r["max"] >= hi)) for r in rs)  # every stated version must pass
+        (meets if ok else fails).append({"product": prod, "model": model, "evidence": rs})
+    return {"meets": meets, "fails": fails, "missing": missing, "complete": not missing}
+
+
+def test() -> None:
+    assert num_in(40, "0 ~ 40 °C") and not num_in(40, "400 W") and num_in(-40, "−40 ~ 85") and num_in(24, "24.0V")
+    assert not num_in(4, "24V")
+    u = lambda p, m: {"kind": "universe", "product": p, "model": m}
+    s = lambda p, m, lo, hi: {"kind": "spec", "product": p, "model": m, "field": "operating_temp", "min": lo, "max": hi}
+    recs = [u("a", "A1"), u("a", "A2"), u("b", "B1"), s("a", "all", 0, 40), s("b", "B1", -40, 70)]
+    r = select(recs, "operating_temp", -40, 70)
+    assert [m["model"] for m in r["meets"]] == ["B1"] and r["complete"]
+    recs.append(u("c", "C1"))
+    r = select(recs, "operating_temp", -40, 70)
+    assert not r["complete"] and r["missing"] == [("c", "C1")]
+    if OUT.exists():  # every kept record still passes the build check
+        bad = [r for r in load() if why_bad(r)]
+        assert not bad, bad[:3]
+    print("ok")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--build", action="store_true")
+    ap.add_argument("--test", action="store_true")
+    a = ap.parse_args()
+    build() if a.build else test() if a.test else ap.print_help()
+    sys.exit(0)
