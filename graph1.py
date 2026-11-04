@@ -16,6 +16,7 @@ _NUM_WORDS={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight
 _NUM_PATTERN=r'(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|一|二|兩|两|三|四|五|六|七|八|九|十)'
 _INDEX_CACHE={}
 _LOADED_EDGES=None
+_QUERY_STOPWORDS={'the','and','for','with','does','when','what','that','from','this','have','will','then','which','after','before','into'}
 
 def _number(raw):
     raw=unicodedata.normalize('NFKC',raw).casefold()
@@ -42,6 +43,22 @@ def _values(value):
     if isinstance(value,(list,tuple,set)):return [str(x) for x in value if x is not None]
     return []
 
+_PRODUCT_ALIASES={
+    'evdr':'ev', 'ever':'ev',
+    'm1c':'m1', 'm1e':'m1',
+    'oms':'oms',
+}
+
+def _product_keys(product):
+    """Return normalized product names compatible with one registry value."""
+    value=_fold(product)
+    value=_PRODUCT_ALIASES.get(value,value)
+    if value=='oms':return {'oms','oms1','oms2'}
+    return {value} if value else set()
+
+def _product_matches(requested, actual):
+    return bool(_product_keys(requested) & _product_keys(actual))
+
 def _hex_token(surface):
     s=_fold(surface)
     if s.startswith('0x'):return 'hex:'+str(int(s[2:],16))
@@ -51,18 +68,37 @@ def _hex_token(surface):
     return None
 
 def _entity_index(edges, products=None):
-    allowed=set(products or []); index={}
+    allowed=list(products or []); index={}
     for edge in edges:
         src=edge.get('src') or {}
-        if allowed and src.get('product') not in allowed:continue
-        key=src.get('key')
-        if not key:continue
-        node=(key,src.get('product'))
-        for surface in [key,*_values(src.get('aliases')),*_values(edge.get('aliases'))]:
-            folded=unicodedata.normalize('NFKC',str(surface)).casefold().strip()
-            if folded:index.setdefault(folded,set()).add(node)
-            token=_hex_token(surface)
-            if token:index.setdefault(token,set()).add(node)
+        product=src.get('product')
+        if allowed and not any(_product_matches(p,product) for p in allowed):continue
+        for node_index,node_data in enumerate((src,edge.get('dst') or {})):
+            key=node_data.get('key')
+            if not key:continue
+            node=(key,product)
+            suffix=key.split(':',1)[1] if ':' in key else ''
+            surfaces=[key,*_values(node_data.get('aliases'))]
+            if key.startswith('protocol:') and len(suffix)>=3 and not suffix.isdigit():surfaces.append(suffix)
+            if node_index==0:
+                surfaces.extend(_values(edge.get('aliases')))
+                # Edge text is a search representation; quote remains evidence.
+                surfaces.extend(_values(edge.get('text')))
+            for surface in surfaces:
+                folded=unicodedata.normalize('NFKC',str(surface)).casefold().strip()
+                if folded:index.setdefault(folded,set()).add(node)
+                compact=_fold(surface)
+                if compact:index.setdefault(compact,set()).add(node)
+                token=_hex_token(surface)
+                if token:index.setdefault(token,set()).add(node)
+    return index
+
+def _index_for(edges):
+    cache_key=id(edges)
+    cached=_INDEX_CACHE.get(cache_key)
+    if cached is not None and cached[0] is edges:return cached[1]
+    index=_entity_index(edges)
+    _INDEX_CACHE[cache_key]=(edges,index)
     return index
 
 def valid(r):
@@ -96,7 +132,7 @@ def load():
     global _LOADED_EDGES
     if _LOADED_EDGES is None:
         _LOADED_EDGES=[json.loads(x) for x in OUT.read_text('utf8').splitlines() if x.strip()] if OUT.exists() else []
-        _INDEX_CACHE[id(_LOADED_EDGES)]=_entity_index(_LOADED_EDGES)
+        _index_for(_LOADED_EDGES)
     return _LOADED_EDGES
 
 def link(question, products):
@@ -121,35 +157,31 @@ def link(question, products):
             products=reason.resolve_products(question)
         except Exception:
             products=[]
-    prodset=set(products or [])
-    cache_key=id(edges)
-    index=_INDEX_CACHE.get(cache_key)
-    if index is None:
-        index=_entity_index(edges); _INDEX_CACHE[cache_key]=index
+    prodset=list(products or [])
+    index=_index_for(edges)
     found=[]
     indexed_keys={}
     for values in index.values():
         for key,product in values:indexed_keys.setdefault(key,set()).add(product)
+    def allowed_product(product):
+        return not prodset or any(_product_matches(p,product) for p in prodset)
     def add_nodes(nodes):
-        found.extend(key for key,product in nodes if not prodset or product in prodset)
+        found.extend(key for key,product in nodes if allowed_product(product))
     for typ,val in toks:
         if typ=='key':
-            if val in indexed_keys and (not prodset or indexed_keys[val] & prodset):found.append(val)
+            if val in indexed_keys and any(allowed_product(p) for p in indexed_keys[val]):found.append(val)
         else:add_nodes(index.get(val,()))
-    surface_text=unicodedata.normalize('NFKC',q).casefold()
-    for surface in sorted(index,key=lambda x:(-len(x),x)):
-        if surface.startswith('hex:'):continue
-        words=re.split(r'[\s\-‐‑‒–—]+',surface)
-        sep=r'[\s\-‐‑‒–—]*'
-        pieces=[]
-        for word in (w for w in words if w):
-            if re.search(r'[\u3400-\u9fff]',word):pieces.append(sep.join(re.escape(ch) for ch in word))
-            else:pieces.append(re.escape(word))
-        pattern=sep.join(pieces)
-        if not pattern:continue
-        latin=bool(re.search(r'[a-z0-9]',surface))
-        if latin:pattern=r'(?<![a-z0-9])'+pattern+r'(?![a-z0-9])'
-        if re.search(pattern,surface_text,re.I):add_nodes(index[surface])
+    compact_text=_fold(q)
+    # Generate query substrings once, then use the prebuilt alias/key index.
+    # This handles spacing, hyphens and case through _fold without scanning
+    # every edge text for every query.
+    for start in range(len(compact_text)):
+        for end in range(start+3,min(len(compact_text),start+129)+1):
+            surface=compact_text[start:end]
+            if len(surface)<4 and not re.search(r'\d',surface):continue
+            if surface in _QUERY_STOPWORDS:continue
+            nodes=index.get(surface)
+            if nodes:add_nodes(nodes)
     return list(dict.fromkeys(found))
 
 def pages(question, products, hops=2):
@@ -160,18 +192,23 @@ def pages(question, products, hops=2):
             products=reason.resolve_products(question)
         except Exception:
             products=[]
-    productset=set(products or [])
-    edges=load(); selected=[]
-    for e in edges:
-        if e['src']['key'] not in toks:continue
-        if productset and e['src'].get('product') not in productset:continue
-        selected.append(e)
-    frontier={e['dst']['key'] for e in selected}
-    for _ in range(max(0,min(int(hops),2)-1)):
-        more=[e for e in edges if e['src']['key'] in frontier and
-              (not productset or e['src'].get('product') in productset) and e not in selected]
-        selected.extend(more)
-        frontier={e['dst']['key'] for e in more}
+    productset=list(products or [])
+    edges=load(); selected=[]; seen_edges=set(); frontier=set(toks)
+    def allowed(e):
+        return not productset or any(_product_matches(p,e.get('src',{}).get('product')) for p in productset)
+    # Relations are traversable in either direction. This lets a query match a
+    # destination node (for example, a blink pattern) and reach its source node.
+    for _ in range(max(0,min(int(hops),2))):
+        next_frontier=set()
+        for i,e in enumerate(edges):
+            if i in seen_edges or not allowed(e):continue
+            src=(e.get('src') or {}).get('key'); dst=(e.get('dst') or {}).get('key')
+            if src not in frontier and dst not in frontier:continue
+            seen_edges.add(i); selected.append(e)
+            if src and src not in frontier:next_frontier.add(src)
+            if dst and dst not in frontier:next_frontier.add(dst)
+        frontier=next_frontier
+        if not frontier:break
     if not selected and re.search(r'\b\d{2}[-.]\d{2}\b',question):
         for r in lookup_v3.lookup(question,lookup_v3.load(),productset or None):
             selected.append({'doc_id':r['doc_id'],'page':r['page'],'text':' | '.join(r['row'])})

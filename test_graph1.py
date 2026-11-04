@@ -65,6 +65,60 @@ def test_numeric_families_require_indexed_nodes(monkeypatch):
     assert 'protocol:emcy-2310' in graph1.link('EMCY 2310h', ['p1'])
 
 
+def test_product_case_and_series_aliases(monkeypatch):
+    records = [
+        edge('alarm:13', product='dev', dst='cause:over-voltage'),
+        edge('signal:m1-ready', product='m1', dst='cause:ready'),
+        edge('protocol:canopen-sync', product='canopen', dst='cause:sync'),
+    ]
+    set_edges(monkeypatch, records)
+    assert graph1.link('alarm 13', ['DEV']) == ['alarm:13']
+    assert graph1._product_matches('EVDR', 'ev')
+    assert graph1._product_matches('EVER', 'ev')
+    assert graph1._product_matches('M1C', 'm1')
+    assert graph1._product_matches('M1E', 'm1')
+    assert graph1._product_matches('BVP', 'bvp')
+    assert graph1._product_matches('LC1', 'lc1')
+    assert graph1._product_matches('OMX', 'omx')
+    assert graph1._product_matches('OMS', 'oms2')
+    assert graph1._product_matches('AFS', 'afs')
+    assert graph1._product_matches('RMS1', 'rms1')
+    assert graph1._product_matches('CANopen', 'canopen')
+    assert graph1.pages('alarm 13', ['DEV']) == [('manual', 1, 'cause:over-voltage')]
+
+
+def test_destination_alias_walks_back_across_relation(monkeypatch):
+    records = [
+        edge('alarm:4', product='dev', aliases=['AL-04'], dst='blink:4',
+             doc='dev-manual', page=9, rel='indicated_by'),
+        edge('alarm:4', product='dev', dst='cause:overload',
+             doc='dev-manual', page=10, rel='caused_by'),
+        edge('cause:overload', product='dev', dst='check:load',
+             doc='dev-manual', page=11, rel='check'),
+    ]
+    set_edges(monkeypatch, records)
+    assert graph1.link('4 blinks', ['DEV']) == ['blink:4']
+    assert graph1.pages('4 blinks', ['DEV']) == [
+        ('dev-manual', 9, 'blink:4'),
+        ('dev-manual', 10, 'cause:overload'),
+    ]
+
+
+def test_key_text_and_alias_matching_without_resolved_product(monkeypatch):
+    records = [
+        edge('protocol:mit-mode', product='omx', aliases=['MIT Mode'],
+             dst='behavior:position-command', doc='omx-manual', page=7,
+             rel='protocol_behavior'),
+        edge('signal:stop-state', product='dev', aliases=['STOP MODE'],
+             dst='behavior:drive-stops', doc='dev-manual', page=20,
+             rel='has_behavior'),
+    ]
+    set_edges(monkeypatch, records)
+    assert graph1.link('OMX MIT-mode controller', []) == ['protocol:mit-mode']
+    assert graph1.link('STOP MODE behaviour', []) == ['signal:stop-state']
+    assert graph1.link('controller uses MIT mode', ['omx']) == ['protocol:mit-mode']
+
+
 def test_pages_direct_first_hop_and_dedupe(monkeypatch):
     records = [
         edge('alarm:5', dst='cause-a', doc='d1', page=2),
