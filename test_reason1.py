@@ -217,10 +217,12 @@ class Reason1Test(unittest.TestCase):
                 self.assert_retrieved = retrieved
                 return {"status": self.status, "reply": self.status, "claims": [], "model": "fake"}
 
-        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value={"status": "abstain", "reply": reason.HANDOFF, "claims": []}):
+        decisions = [{"status": "dropped", "reason": "failed premise", "check": {"raw": None, "verdict": "not_run"}}]
+        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value={"status": "abstain", "reply": reason.HANDOFF, "claims": [], "advice_decisions": decisions}):
             engine = Engine("answer")
             ans = reason.ask_live(engine, "BVP 有什麼保護?")
             self.assertEqual((ans["status"], ans["reply"], engine.retrievals), ("answer", "answer", 1))
+            self.assertEqual(ans["advice_decisions"], decisions)
             self.assertEqual(engine.assert_retrieved[0], ["bvp"])
             engine = Engine("clarify")
             ans = reason.ask_live(engine, "額定電流多少?")
@@ -347,6 +349,19 @@ class Reason1Test(unittest.TestCase):
                 reason_score.main()
             self.assertTrue(Path(str(out) + ".summary.json").exists())
             self.assertEqual(len(reason_score.rows(Path(str(out) + ".judge.jsonl"))), 2)
+
+    def test_run_persists_advice_check_in_output_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            qfile, out = Path(tmp) / "questions.jsonl", Path(tmp) / "out.jsonl"
+            qfile.write_text(json.dumps({"id": "q", "question": "Why?"}) + "\n", "utf-8")
+            answer = {"status": "answer", "route": "reasoning", "reply": "checked", "claims": [],
+                      "advice": [], "advice_decisions": [{"status": "kept", "reason": "premise verified",
+                                                     "check": {"raw": {"verdict": "yes", "rationale": "relevant"},
+                                                               "premises_available": [1], "premises_missing": []}}]}
+            with patch("demo.server.DemoEngine"), patch.object(reason, "ask_live", return_value=answer):
+                reason.run(qfile, out, "fake")
+            row = json.loads(out.read_text("utf-8"))
+            self.assertEqual(row["advice"][0]["check"]["raw"]["verdict"], "yes")
 
     def test_router_and_selection(self):
         self.assertEqual(reason.route("PJI 106價位多少", FakeLLM())[0], "business")
@@ -476,6 +491,93 @@ class Reason1Test(unittest.TestCase):
             ans = reason.reasoning("Why does BVP PWR flash five times?", FakeLLM(obj, {"verdict": "yes"}, {"verdict": "yes"}), [passage], ["bvp"])
         self.assertEqual(len(ans["advice"]), 1)
         self.assertIn("Inference: because [1] manual p3 → conclusion: Check the input supply.", ans["reply"])
+
+    def test_dangling_premises_recheck_survivors_and_audit(self):
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [3, 3], "text": "Overvoltage alarm means the DC bus is high."}
+        obj = {"facts": [{"text": passage["text"], "passage": 1, "quote": passage["text"]}],
+               "principles": ["BVP has a special circuit."],
+               "advice": [{"text": "Check DC bus voltage.",
+                           "premises": ["fact: 1", "principle:1", "case:2"],
+                           "product": "bvp", "conditions": "overvoltage alarm", "kind": "check_item"}], "calc": None}
+        checks = []
+        def checker(messages, schema):
+            if schema is reason.PRINCIPLE_SCHEMA:
+                return json.dumps({"valid": False})
+            payload = json.loads(messages[1]["content"])
+            checks.append(payload)
+            return json.dumps({"verdict": "yes", "rationale": "Relevant measurement",
+                               "support": [{"part": "measure DC bus", "premises": [1], "supported": True}], "rewrite": ""})
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 3, 3)), patch.object(mvp4, "where", return_value="manual p3"):
+            got = reason.reasoning("Why is BVP showing overvoltage?", FakeLLM(obj, {"verdict": "yes"}),
+                                   [passage], ["bvp"], check_llm=checker)
+        self.assertEqual(len(got["advice"]), 1)
+        self.assertEqual(got["advice"][0]["premises"], [1])
+        self.assertEqual(len(checks[0]["premises"]), 1)
+        audit = got["advice_decisions"][0]["check"]
+        self.assertEqual(audit["premises_available"], [1])
+        self.assertEqual(audit["premises_missing"], ["principle:1", "case:2"])
+        self.assertEqual(audit["raw"]["verdict"], "yes")
+        self.assertEqual(audit["rationale"], "Relevant measurement")
+
+    def test_kind_calibration_check_possible_cause_and_action(self):
+        payload = {"premises": [{"quote": "Overvoltage alarm", "citation": "manual p3"}],
+                   "advice": {"text": "Check the DC bus.", "kind": "check_item"}}
+        seen = []
+        def checker(messages, schema):
+            seen.append(messages[0]["content"])
+            return json.dumps({"verdict": "yes", "rationale": "relevant check",
+                               "support": [{"part": "check", "premises": [1], "supported": True}], "rewrite": ""})
+        got = reason.premise_check(checker, json.dumps(payload), 1)
+        self.assertEqual(got["verdict"], "yes")
+        self.assertIn("does not assert its suspected cause is true", seen[0])
+        self.assertIn("possible_cause", seen[0])
+        self.assertIn("action", seen[0])
+        self.assertEqual(got["raw"]["rationale"], "relevant check")
+
+    def test_partial_rewrite_after_missing_case(self):
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [3, 3], "text": "Overvoltage alarm means the DC bus is high."}
+        obj = {"facts": [{"text": passage["text"], "passage": 1, "quote": passage["text"]}],
+               "advice": [{"text": "Replace the brake resistor and check the DC bus.",
+                           "premises": ["fact:1", "case:2"], "product": "bvp", "conditions": "alarm", "kind": "action"}], "calc": None}
+        checks = FakeLLM({"verdict": "partial", "rationale": "replacement unsupported", "support": [
+            {"part": "replacement", "premises": [], "supported": False}], "rewrite": "Check the DC bus."},
+            {"verdict": "yes", "rationale": "safe check", "support": [
+                {"part": "check voltage", "premises": [1], "supported": True}], "rewrite": ""})
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 3, 3)), patch.object(mvp4, "where", return_value="manual p3"):
+            got = reason.reasoning("Why is BVP showing overvoltage?", FakeLLM(obj, {"verdict": "yes"}),
+                                   [passage], ["bvp"], check_llm=checks)
+        self.assertEqual(got["advice_decisions"][0]["status"], "rewritten")
+        self.assertEqual(got["advice"][0]["kind"], "check_item")
+        self.assertEqual(got["advice"][0]["text"], "Suggested check: Check the DC bus.")
+        self.assertEqual(got["advice_decisions"][0]["check"]["rewrite_check"]["verdict"], "yes")
+        self.assertNotIn("Replace", got["reply"])
+
+    def test_wrong_language_translation_and_semantic_vote(self):
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [3, 3], "text": "Overvoltage alarm means the DC bus is high."}
+        obj = {"facts": [{"text": passage["text"], "passage": 1, "quote": passage["text"]}],
+               "advice": [{"text": "檢查直流母線電壓。", "premises": ["fact:1"],
+                           "product": "bvp", "conditions": "overvoltage", "kind": "check_item"}], "calc": None}
+        samples = [obj, {"advice": [{"text": "Measure DC bus voltage.", "premises": [1],
+                                       "product": "bvp", "conditions": "overvoltage", "kind": "check_item"}]},
+                   {"advice": []}]
+        sample_llm = lambda messages, schema, i: json.dumps(samples[i])
+        prompts = []
+        def checker(messages, schema):
+            prompts.append((schema, messages[0]["content"]))
+            if schema is reason.TRANSLATE_SCHEMA:
+                return json.dumps({"text": "Check DC bus voltage."})
+            return json.dumps({"verdict": "yes", "rationale": "relevant", "support": [
+                {"part": "check bus", "premises": [1], "supported": True}], "rewrite": ""})
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 3, 3)), patch.object(mvp4, "where", return_value="manual p3"):
+            got = reason.reasoning("Why is BVP showing overvoltage?", FakeLLM({"matches": [1]}, {"verdict": "yes"}),
+                                   [passage], ["bvp"], sample_llm=sample_llm, check_llm=checker)
+        self.assertEqual(got["advice_decisions"][0]["status"], "rewritten")
+        self.assertIn("Check DC bus voltage.", got["reply"])
+        self.assertTrue(any(schema is reason.TRANSLATE_SCHEMA for schema, _ in prompts))
+        vote_prompts = []
+        reason.consistent_advice(samples, lambda messages, schema: vote_prompts.append(messages[0]["content"]) or '{"matches":[1]}')
+        self.assertIn("by meaning", vote_prompts[0])
+        self.assertIn("Paraphrases and different languages", vote_prompts[0])
 
     def test_load_torque(self):
         self.assertAlmostEqual(reason.load_torque(90, .2), 176.5197)

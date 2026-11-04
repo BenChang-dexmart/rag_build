@@ -42,12 +42,14 @@ VERDICT_SCHEMA = {"type": "object", "properties": {"verdict": {"type": "string",
 REWRITE_SCHEMA = {"type": "object", "properties": {
     "verdict": {"type": "string", "enum": ["yes", "no", "partial"]},
     "high_risk": {"type": "boolean"},
+    "rationale": {"type": "string"},
     "support": {"type": "array", "items": {"type": "object", "properties": {
         "part": {"type": "string"}, "premises": {"type": "array", "items": {"type": "integer"}},
         "supported": {"type": "boolean"}}, "required": ["part", "premises", "supported"]}},
-    "rewrite": {"type": "string"}}, "required": ["verdict", "support", "rewrite"]}
+    "rewrite": {"type": "string"}}, "required": ["verdict", "support", "rewrite", "rationale"]}
 VOTE_SCHEMA = {"type": "object", "properties": {"matches": {"type": "array", "items": {"type": "integer"}}},
                "required": ["matches"]}
+TRANSLATE_SCHEMA = {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}
 SUBQUERY_SCHEMA = {"type": "object", "properties": {"queries": {"type": "array", "items": {"type": "string"}}},
                    "required": ["queries"]}
 PRINCIPLE_SCHEMA = {"type": "object", "properties": {"valid": {"type": "boolean"}}, "required": ["valid"]}
@@ -328,7 +330,7 @@ def consistent_advice(samples: list[dict], llm) -> set[int]:
     payload = {"primary": primary, "other_samples": [s.get("advice", [])[:3] for s in samples[1:]]}
     try:
         result = parse(llm([
-            {"role": "system", "content": "For each numbered primary advice item, decide if at least one of the other TWO samples reaches the same conclusion for the same premises, product, conditions, and kind. Similar topic or kind alone is not enough. Return only matching 1-based primary indices in matches. JSON only."},
+            {"role": "system", "content": "For each numbered primary advice item, decide whether at least one of the other TWO samples proposes the same practical check, possible cause, or conclusion by meaning. Paraphrases and different languages count. Require compatible product and operating conditions, but premise index spelling and wording need not match. A shared topic alone is insufficient. Return only matching 1-based primary indices in matches. JSON only."},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}], VOTE_SCHEMA))
         return {n for n in result.get("matches", []) if isinstance(n, int) and 1 <= n <= len(primary)}
     except Exception:
@@ -338,19 +340,45 @@ def consistent_advice(samples: list[dict], llm) -> set[int]:
 def premise_check(llm, premise_input: str, n_premises: int) -> dict:
     try:
         obj = parse(llm([
-            {"role": "system", "content": "Check EVERY distinct assertion in the conclusion, including causal, usual/typical, wiring, and action claims. For each part, name the 1-based premise numbers that support it. A part with no premise is unsupported and forces partial. Product and conditions must match. Set high_risk=true if the advice raises/disables a protection threshold, exceeds a rating, raises a current/torque limit, changes wiring/power, or could damage hardware or injure someone. Return verdict yes only if all parts follow; partial if any part lacks support. For partial, return a concise supportable rewording as a possible cause or suggested check; omit all unsupported assertions. If none is supportable, return no with empty rewrite. JSON only."},
+            {"role": "system", "content": "Judge the advice according to its kind. For check_item, yes means a relevant, safe thing to inspect or measure given the surviving premises; a check does not assert its suspected cause is true. For possible_cause, yes means plausible from the premises AND explicitly worded as possible with a verification step; certainty is not required. For action or an asserted conclusion, yes requires entailment of every assertion. Check product and conditions for every kind. For each part give the 1-based premise numbers that make it relevant, plausible, or entailed. Set high_risk=true if the advice raises/disables protection, exceeds a rating, raises a current/torque limit, changes wiring/power, or could damage hardware or injure someone. Return partial when a safe, supportable portion remains and give a concise rewrite as a possible cause or suggested check, without unsupported assertions; return no if none remains. Explain the verdict in rationale. JSON only."},
             {"role": "user", "content": premise_input}], REWRITE_SCHEMA))
     except Exception:
-        return {"verdict": "no"}
+        return {"verdict": "no", "raw": {}, "rationale": "checker error"}
+    result = {**obj, "raw": dict(obj)}
     support = obj.get("support")
     valid = isinstance(support, list) and bool(support) and all(
         isinstance(p, dict) and isinstance(p.get("part"), str) and p["part"].strip()
         and isinstance(p.get("premises"), list) and p["premises"]
         and all(isinstance(n, int) and 1 <= n <= n_premises for n in p["premises"])
         and p.get("supported") is True for p in support)
-    if obj.get("verdict") == "yes" and not valid:
-        obj["verdict"] = "partial"
-    return obj
+    if result.get("verdict") == "yes" and not valid:
+        result["verdict"] = "partial"
+        result["rationale"] = (result.get("rationale", "") + "; missing valid support map").strip("; ")
+    return result
+
+
+def translate_advice(llm, text: str, question: str) -> str:
+    language = "Traditional Chinese" if mvp4.lang(question) == "zh" else "English"
+    try:
+        result = parse(llm([
+            {"role": "system", "content": f"Translate this engineering advice into {language}. Preserve meaning, product, conditions, numbers, uncertainty, and check wording. Add no new instructions or facts. Return JSON text only."},
+            {"role": "user", "content": text}], TRANSLATE_SCHEMA))
+        translated = result.get("text", "").strip()
+        if (translated and mvp4.lang(translated) == mvp4.lang(question)
+                and mvp4.num_tokens(translated) == mvp4.num_tokens(text)):
+            return translated
+    except Exception:
+        pass
+    return ""
+
+
+def normalize_premise(ref) -> int | str | None:
+    if isinstance(ref, int) and not isinstance(ref, bool):
+        return ref
+    if not isinstance(ref, str):
+        return None
+    ref = re.sub(r"\s+", "", ref).lower()
+    return int(ref.split(":")[1]) if re.fullmatch(r"fact:\d+", ref) else ref
 
 
 def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False,
@@ -406,64 +434,84 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             pass
     advice, advice_decisions = [], []
     for advice_index, raw in enumerate(obj.get("advice", [])[:3], 1):
+        audit = {"raw": None, "verdict": "not_run", "rationale": "", "premises_available": [], "premises_missing": []}
+        def decide(status: str, reason: str, claim: dict, original: dict | None = None) -> None:
+            audit["rationale"] = audit["rationale"] or reason
+            advice_decisions.append({"status": status, "reason": reason, "claim": claim,
+                                     "original": original, "check": dict(audit)})
+            if status == "dropped":
+                dropped.append({"claim": claim, "reason": reason})
         if not isinstance(raw, dict) or raw.get("kind") not in ("check_item", "possible_cause", "action"):
-            advice_decisions.append({"status": "dropped", "reason": "invalid advice", "claim": raw})
+            decide("dropped", "invalid advice", raw)
             continue
         if advice_index not in votes:
-            dropped.append({"claim": raw, "reason": "inconsistent conclusion"})
-            advice_decisions.append({"status": "dropped", "reason": "inconsistent conclusion", "claim": raw}); continue
+            decide("dropped", "inconsistent conclusion", raw); continue
+        original = raw
         if mvp4.lang(raw.get("text", "")) != mvp4.lang(question):
-            dropped.append({"claim": raw, "reason": "wrong answer language"})
-            advice_decisions.append({"status": "dropped", "reason": "wrong answer language", "claim": raw}); continue
+            translated = translate_advice(checker, raw.get("text", ""), question)
+            if not translated:
+                decide("dropped", "wrong answer language", raw); continue
+            raw = dict(raw, text=translated)
         if re.search(r"夠用|足夠|適用於|一定|確定|suitable|enough|guarantee", raw.get("text", ""), re.I):
-            dropped.append({"claim": raw, "reason": "unsupported suitability or certainty"})
-            advice_decisions.append({"status": "dropped", "reason": "unsupported suitability or certainty", "claim": raw}); continue
-        refs = raw.get("premises") or []
-        premises, case_refs, premise_labels = [], [], []
+            decide("dropped", "unsupported suitability or certainty", raw); continue
+        refs = raw.get("premises") if isinstance(raw.get("premises"), list) else []
+        premises, case_refs, premise_labels, surviving_refs = [], [], [], []
+        missing_refs = []
         for n in refs:
-            if isinstance(n, int) and n in by_index:
-                fact = by_index[n]
+            ref = normalize_premise(n)
+            if isinstance(ref, int) and ref in by_index:
+                fact = by_index[ref]
                 premises.append(fact)
-                premise_labels.append(f"[{n}] {mvp4.where(mvp4.lang(question), *fact['cite'])}" if
-                                      not fact['cite'][0].startswith("工程案例") else f"[{n}] {fact['cite'][0]}")
-            elif isinstance(n, str) and re.fullmatch(r"case:\d+", n):
-                ix = int(n.split(":")[1]) - 1
+                surviving_refs.append(ref)
+                premise_labels.append(f"[{ref}] {mvp4.where(mvp4.lang(question), *fact['cite'])}" if
+                                      not fact['cite'][0].startswith("工程案例") else f"[{ref}] {fact['cite'][0]}")
+            elif isinstance(ref, str) and re.fullmatch(r"case:\d+", ref):
+                ix = int(ref.split(":")[1]) - 1
                 if 0 <= ix < len(passages) and "case" in passages[ix]:
                     case_refs.append(passages[ix]["case"])
                     premises.append({"quote": passages[ix]["case"]["text"], "passage": ix + 1})
                     premise_labels.append(f"工程案例 #{passages[ix]['case']['id']}")
-            elif n == "calc" and calc:
+                    surviving_refs.append(ref)
+            elif ref == "calc" and calc:
                 premises.append({"quote": f"{calc['Nm']:g} N·m", "calc": calc})
                 premise_labels.append("計算")
-            elif isinstance(n, str) and re.fullmatch(r"principle:\d+", n):
-                principle = principles.get(int(n.split(":")[1]))
+                surviving_refs.append(ref)
+            elif isinstance(ref, str) and re.fullmatch(r"principle:\d+", ref):
+                principle = principles.get(int(ref.split(":")[1]))
                 if principle:
                     premises.append({"quote": principle, "principle": principle})
-                    premise_labels.append(f"原理 {n.split(':')[1]}")
-        if len(premises) != len(refs) or not premises:
-            dropped.append({"claim": raw, "reason": "failed premise"})
-            advice_decisions.append({"status": "dropped", "reason": "failed premise", "claim": raw}); continue
+                    premise_labels.append(f"原理 {ref.split(':')[1]}")
+                    surviving_refs.append(ref)
+            if ref not in surviving_refs:
+                missing_refs.append(n)
+        audit["premises_available"] = surviving_refs
+        audit["premises_missing"] = missing_refs
+        if not premises:
+            decide("dropped", "failed premise", raw); continue
+        raw = dict(raw, premises=surviving_refs)
         quotes = [p["quote"] for p in premises]
         nums = mvp4.num_tokens(raw.get("text", ""))
         allowed = mvp4.num_tokens(" ".join(quotes))
         if not all(mvp4.tok_in(n, allowed) for n in nums):
-            dropped.append({"claim": raw, "reason": "unsupported number"})
-            advice_decisions.append({"status": "dropped", "reason": "unsupported number", "claim": raw}); continue
+            decide("dropped", "unsupported number", raw); continue
         case_meta = [{"product": passages[p["passage"] - 1]["case"]["product"],
                       "conditions": passages[p["passage"] - 1]["case"]["conditions"]}
                      for p in premises if "passage" in p and "case" in passages[p["passage"] - 1]]
         premise_input = json.dumps({"premises": [{"fact": p.get("text"), "quote": p["quote"],
                                                    "citation": premise_labels[i]} for i, p in enumerate(premises)],
                                     "case_context": case_meta, "advice": raw, "question": question,
-                                    "routed_products": products}, ensure_ascii=False)
-        check = {"verdict": "no"} if len(premise_input) > 7000 else premise_check(checker, premise_input, len(premises))
+                                    "routed_products": products,
+                                    "missing_premises": audit["premises_missing"]}, ensure_ascii=False)
+        check = ({"verdict": "no", "raw": None, "rationale": "checker input too long"} if len(premise_input) > 7000
+                 else premise_check(checker, premise_input, len(premises)))
+        audit.update(raw=check.get("raw"), verdict=check.get("verdict", "no"),
+                     rationale=check.get("rationale") or "checker omitted rationale")
         v = check.get("verdict")
-        original = raw
         if v == "partial":
             rewrite = check.get("rewrite", "").strip()
             prefix = ("可能原因：" if raw["kind"] == "possible_cause" else "建議檢查：") if mvp4.lang(question) == "zh" else (
                 "Possible cause: " if raw["kind"] == "possible_cause" else "Suggested check: ")
-            rewrite = prefix + rewrite if rewrite else ""
+            rewrite = (rewrite if rewrite.startswith(prefix) else prefix + rewrite) if rewrite else ""
             if (not rewrite or mvp4.lang(rewrite) != mvp4.lang(question)
                     or re.search(r"夠用|足夠|適用於|一定|確定|suitable|enough|guarantee", rewrite, re.I)
                     or not all(mvp4.tok_in(n, allowed) for n in mvp4.num_tokens(rewrite))):
@@ -473,30 +521,33 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
                 recheck_input = json.dumps({"premises": json.loads(premise_input)["premises"],
                                             "case_context": case_meta, "advice": revised,
                                             "question": question, "routed_products": products}, ensure_ascii=False)
-                if premise_check(checker, recheck_input, len(premises)).get("verdict") == "yes":
+                recheck = premise_check(checker, recheck_input, len(premises))
+                audit["rewrite_check"] = recheck.get("raw")
+                if recheck.get("verdict") == "yes":
                     raw = revised
                     v = "yes"
                 else:
                     v = "no"
         if v != "yes":
             why = "premise verdict no" if v == "no" else "premise verdict partial/invalid"
-            dropped.append({"claim": raw, "reason": why})
-            advice_decisions.append({"status": "dropped", "reason": why, "claim": raw}); continue
+            decide("dropped", why, raw); continue
         if HIGH_RISK.search(raw["text"]) or check.get("high_risk") is True:
             raw = dict(raw, text=safe_high_risk_text(question, raw["text"]), kind="check_item")
         if case_refs:
             # A symptom match alone does not prove equal operating conditions.
-            raw = dict(raw, text="可能可檢查：" + raw["text"] + "；請工程師確認適用條件")
+            raw = dict(raw, text=("可能可檢查：" + raw["text"] + "；請工程師確認適用條件" if mvp4.lang(question) == "zh" else
+                                  "Possible check: " + raw["text"] + "; ask engineering to confirm applicability."))
         elif raw["kind"] == "possible_cause":
             cause = raw["text"]
             if not re.search(r"量測|確認|檢查|核對|測試|measure|verify|check|test", cause, re.I):
                 cause += ("；可先核對現場條件與手冊記載。" if mvp4.lang(question) == "zh" else
                           "; first verify the observed conditions against the manual.")
-            raw = dict(raw, text=("可能原因：" if mvp4.lang(question) == "zh" else "Possible cause: ") + cause)
+            prefix = "可能原因：" if mvp4.lang(question) == "zh" else "Possible cause: "
+            raw = dict(raw, text=cause if cause.startswith(prefix) else prefix + cause)
         advice.append(dict(raw, quotes=quotes, premise_labels=premise_labels))
-        advice_decisions.append({"status": "rewritten" if raw["text"] != original["text"] else "kept",
-                                 "reason": "safety wording" if raw["text"] != original["text"] else "premise verified",
-                                 "claim": raw, "original": original if raw["text"] != original["text"] else None})
+        changed = raw["text"] != original["text"]
+        decide("rewritten" if changed else "kept", "safety wording" if changed else "premise verified",
+               raw, original if changed else None)
     if not kept and not advice and not calc:
         return {"status": "abstain", "reply": handoff(question), "claims": [], "advice": [],
                 "principles": principles, "advice_decisions": advice_decisions, "dropped": dropped}
@@ -688,7 +739,10 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
         meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
                       (kind == "selection" and ans.get("coverage")))
         if not meaningful:
-            ans = fact if fact["status"] != "clarify" else {"status": "abstain", "reply": handoff(question), "claims": []}
+            decisions = ans.get("advice_decisions", [])
+            ans = dict(fact) if fact["status"] != "clarify" else {"status": "abstain", "reply": handoff(question), "claims": []}
+            if kind == "reasoning":
+                ans["advice_decisions"] = decisions
     ans["route"] = kind
     ans["model"] = engine.model_name
     ans["timings"] = {"route_s": round(route_s, 4), "retrieval_s": round(retrieval_s, 4),
