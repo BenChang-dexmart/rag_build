@@ -4277,6 +4277,7 @@ Login, logging, feedback, tiers (Deploy-1); multi-turn; streaming; the slides; c
   - So item 5's target (≥ 95 % identical ordered lists) measures run-to-run order noise, not a demo bug. The replay replies say nothing about live quality: live, the LLM reads the new passages.
   - `demo/parity.py` now also writes the live list and a same-set count for each differing question.
   - Before the demo, claude_2 replaces the prepared questions whose status changed (mvp3-215 is in `demo/questions.json`). On demo day, all 10 run live once before the managers arrive.
+- 2026-11-04 operator decision (「留到 DEMO 結束」): the demo program and its data stay on the AWS host as a boot service until the demo is over, instead of being deleted after each session; `demo_purge.sh` deletes them afterwards. One-click scripts `demo_up.sh` / `demo_down.sh` / `demo_purge.sh`.
 - rag-reviewer `reviews/2026-11-03-DEMO1.md`: 有條件通過. 🟡 questions.json missing from the pack: fixed. Item 6 CPU fallback: accepted by claude_2.
 - 2026-11-04: the laptop test and README replay `gpu_job/mvp4_out_run12/` and `gpu_job/mvp4_requests_run12.jsonl` (the HW-1 run had replaced `gpu_job/mvp4_out`); `demo.test_demo` 5 passed, 1 skipped. rag-reviewer `reviews/2026-11-04-HW1-sealed-DEMO1.md`: 有條件通過.
 
