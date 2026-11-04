@@ -236,6 +236,12 @@ class DemoEngine:
         return data["choices"][0]["message"]["content"]
 
     def ask(self, question: str) -> dict:
+        if os.environ.get("DEXRAG_REASON") == "1":
+            import reason
+            return reason.ask_live(self, question)
+        return self._ask_fact(question)
+
+    def _ask_fact(self, question: str) -> dict:
         with self.lock:
             t0 = time.perf_counter()
             r0 = time.perf_counter()
