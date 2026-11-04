@@ -4418,6 +4418,22 @@ Specs and selection (spec_v3 covers them); new corpus text; a graph database; Mi
 
 - 2026-11-04 G0 (agy, `eval/graph1/g0_audit.json`): 12 / 12 misses reachable by an entity (alarm edge 5, I/O edge 3, protocol edge 3, Lookup-2 already 1). Corpus tables found: alarm 32, I/O 62, protection 60, protocol 198, parameter 468 pages-or-sections across 27 documents. Go. Optimistic: agy judged reachability, not a retrieval run.
 
+## Graph-2（診斷鏈當前提、同事實合併）— spec 2026-11-05, written by claude_2; operator approved 2026-11-05 「核准提前」 (Graph-2 item 1 and node merge pulled forward before the DEMO; DEMO default unchanged)
+
+Why: Graph-1 run g1a (ai_dev think off, DEXRAG_GRAPH=1, 1,840 edges): reasoning gold page cited 15 / 26. In 5 of the 11 misses the gold page was already in the evidence (retrieval or graph) but the answer did not cite it; the fact path dropped claims whose quote did not match the passage. Graph edges already carry a quote checked on its page, so they can be premises without a second LLM extraction.
+
+### Items
+
+1. Node merge (GRAPH_ROADMAP A3): one fact = (product, src.key, rel, dst.key); edges from several documents or languages become one fact with a source list. dst.kind limited to the Graph-1 set; malformed kinds (`cause:xxx`) normalized at build. Offline graph-only numbers must not drop.
+2. Diagnostic chain as premises (flag `DEXRAG_GRAPH2=1`, default off): for reasoning questions, linked graph facts are ordered as a chain (alarm/blink/signal → meaning/cause → check → reset; protection → condition; protocol → behaviour), one source per fact in the question's language when available, capped, and given to Reason-1 as verified premises [n] with doc_id, page and quote, alongside the fact-path claims. The premise check and risk gate are unchanged.
+3. Measured on ai_dev think off against Graph-1 (same graph): reasoning gold page cited higher, factual errors (both judges) not higher, advice kept not lower; then the sealed /data/graph1-sealed set (counts and ids only). DEMO only if better than Graph-1 by 11/8 and parity passes.
+
+### Out of scope
+
+Symptom nodes, model hierarchy, rerank integration, fact-route use (Graph-2 later items, docs/GRAPH_ROADMAP.md stage B); multi-turn.
+
+### Result
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
