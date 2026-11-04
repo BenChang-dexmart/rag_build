@@ -92,18 +92,48 @@ def covers(rec: dict, model: str) -> bool:
     return rec["model"] == model or rec["model"] == "all"
 
 
-def select(recs: list[dict], field: str, lo: float | None = None, hi: float | None = None) -> dict:
-    """Models whose stated [min, max] for field contains [lo, hi]. 'complete' is True only when every model in the
-    universe has a record for the field, so 'none meets it' is safe to say only then."""
+def select(recs: list[dict], field: str, lo: float | None = None, hi: float | None = None,
+           mode: str = "contains", value: str | None = None, condition: str | None = None) -> dict:
+    """Filter stated specs. A missing field is never evidence that a model fails.
+
+    contains tests an operating interval; at_least/at_most test a rated bound;
+    has_field tests presence. Multiple applicable records must agree.
+    """
+    if mode not in {"contains", "at_least", "at_most", "has_field"}:
+        raise ValueError(f"unknown selection mode: {mode}")
     universe = sorted({(r["product"], r["model"]) for r in recs if r["kind"] == "universe"})
     meets, fails, missing = [], [], []
     for prod, model in universe:
         rs = [r for r in recs if r["kind"] == "spec" and r["product"] == prod and r["field"] == field and covers(r, model)]
+        if condition:
+            specific = [r for r in rs if condition.casefold() in (r.get("conditions", "") + " " + r.get("value", "")).casefold()]
+            if specific:
+                rs = specific
+            elif field == "rated_power":
+                rs = []  # another supply condition's rating is not evidence for this one
         if not rs:
             missing.append((prod, model))
             continue
-        ok = all((lo is None or (r["min"] is not None and r["min"] <= lo)) and
-                 (hi is None or (r["max"] is not None and r["max"] >= hi)) for r in rs)  # every stated version must pass
+        if mode == "contains" and any((lo is not None and r.get("min") is None) or
+                                      (hi is not None and r.get("max") is None) for r in rs) or (
+                mode == "at_least" and any(r.get("min") is None for r in rs)) or (
+                mode == "at_most" and any(r.get("min" if field == "supply_voltage" else "max") is None for r in rs)):
+            missing.append((prod, model))
+            continue
+        def passes(r: dict) -> bool:
+            if value is not None and value.casefold() not in r.get("value", "").casefold():
+                return False
+            if mode == "has_field":
+                return True
+            low, high = r.get("min"), r.get("max")
+            if mode == "contains":
+                return (lo is None or low is not None and low <= lo) and (hi is None or high is not None and high >= hi)
+            if mode == "at_least":
+                return lo is not None and low is not None and low >= lo
+            if field == "supply_voltage":
+                return hi is not None and low is not None and low <= hi
+            return hi is not None and high is not None and high <= hi
+        ok = any(passes(r) for r in rs) if value is not None else all(passes(r) for r in rs)
         (meets if ok else fails).append({"product": prod, "model": model, "evidence": rs})
     return {"meets": meets, "fails": fails, "missing": missing, "complete": not missing}
 
@@ -119,6 +149,19 @@ def test() -> None:
     recs.append(u("c", "C1"))
     r = select(recs, "operating_temp", -40, 70)
     assert not r["complete"] and r["missing"] == [("c", "C1")]
+    watts = [u("a", "A1"), u("a", "A2"),
+             {"kind": "spec", "product": "a", "model": "A1", "field": "rated_power", "min": 400, "max": 400, "value": "400 W"},
+             {"kind": "spec", "product": "a", "model": "A2", "field": "rated_power", "min": 500, "max": 500, "value": "500 W"}]
+    assert [x["model"] for x in select(watts, "rated_power", lo=450, mode="at_least")["meets"]] == ["A2"]
+    assert [x["model"] for x in select(watts, "rated_power", hi=450, mode="at_most")["meets"]] == ["A1"]
+    assert len(select(watts, "rated_power", mode="has_field")["meets"]) == 2
+    supply = [u("a", "A1"), u("a", "A2"),
+              {"kind": "spec", "product": "a", "model": "A1", "field": "supply_voltage", "min": 20, "max": 58},
+              {"kind": "spec", "product": "a", "model": "A2", "field": "supply_voltage", "min": 5, "max": 24}]
+    assert [x["model"] for x in select(supply, "supply_voltage", hi=10, mode="at_most")["meets"]] == ["A2"]
+    unknown_min = [u("a", "A1"), {"kind": "spec", "product": "a", "model": "A1",
+                                   "field": "supply_voltage", "min": None, "max": 24}]
+    assert not select(unknown_min, "supply_voltage", hi=10, mode="at_most")["complete"]
     if OUT.exists():  # every kept record still passes the build check
         bad = [r for r in load() if why_bad(r)]
         assert not bad, bad[:3]

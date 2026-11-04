@@ -117,8 +117,8 @@ class Reason1Test(unittest.TestCase):
                    "claims": [{"text": "Special", "quote": "source", "cite": ["doc", 3, 3]}]}
         with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value=special), patch.object(mvp4, "where", return_value="Manual p2"):
             ans = reason.ask_live(Engine(), "BVP 接線怎麼查?")
-        self.assertEqual([c["text"] for c in ans["claims"]], ["Checked fact", "Special"])
-        self.assertIn("Checked fact（Manual p2）", ans["reply"])
+        self.assertEqual([c["text"] for c in ans["claims"]], ["Special"])
+        self.assertNotIn("Checked fact", ans["reply"])
 
     def test_compare_citation_shape(self):
         self.assertEqual(reason_compare.citation({"cite": ["doc", 2, 2]}),
@@ -156,7 +156,7 @@ class Reason1Test(unittest.TestCase):
         passages = [{"doc_id": "bvp-ss-en", "title": "manual", "pages": [1, 1], "text": "檢查接線及電源。"}]
         obj = {"facts": [{"text": "檢查接線及電源。", "passage": 1, "quote": "檢查接線及電源。"}],
                "advice": [{"text": "檢查接線及電源。", "premises": [1], "product": "bvp", "conditions": "", "kind": "check_item"}], "calc": None}
-        llm = FakeLLM("<think>plan</think>" + json.dumps(obj), '<think>verify</think>{"verdict":"yes"}')
+        llm = FakeLLM("<think>plan</think>" + json.dumps(obj), '<think>verify</think>{"verdict":"yes"}', '{"verdict":"yes"}')
         with patch.object(reason, "evidence", return_value=passages), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="manual p1"):
             ans = reason.reasoning("BVP 電源異常", llm, passages, ["bvp"], thinking=True)
         self.assertEqual(ans["status"], "answer")
@@ -190,13 +190,76 @@ class Reason1Test(unittest.TestCase):
         q = "哪款驅動器符合-40~70度的工作環境?"
         self.assertEqual(reason.route(q, FakeLLM())[0], "selection")
         self.assertEqual(reason.selection_params("PJI 106 哪款符合-40~70度", FakeLLM()),
-                         {"field": "operating_temp", "lo": -40, "hi": 70})
+                         {"field": "operating_temp", "lo": -40, "hi": 70, "mode": "contains"})
         ans = reason.selection(q, FakeLLM(), [])
         self.assertIn("沒有符合", ans["reply"])
         self.assertTrue(ans["coverage"]["complete"])
         self.assertEqual(reason.route("OMS2額定電流是多少", FakeLLM({"route": "fact"}))[0], "fact")
         self.assertEqual(reason.route("OMS2額定電流與報價", FakeLLM()), ("fact", True))
         self.assertEqual(reason.route("不確定", FakeLLM({"route": "bad"}))[0], "fact")
+
+    def test_selection_modes_units_and_missing_fields(self):
+        q = "我們 220VAC 的機台至少要 450W，AFSDR-U400RQ 跟 U500RA 哪台符合？"
+        self.assertEqual(reason.selection_params(q, FakeLLM()),
+                         {"field": "rated_power", "lo": 450, "hi": None, "mode": "at_least"})
+        self.assertEqual(reason.selection_params("哪款有500W的額定輸出？", FakeLLM())["field"], "rated_power")
+        ans = reason.selection(q, FakeLLM({"verdict": "yes"}), ["afs"])
+        self.assertIn("AFSDR-U500RA", ans["reply"])
+        self.assertNotIn("AFSDR-U400RQ：", ans["reply"])
+        self.assertEqual(len(ans["claims"]), 1)
+        self.assertEqual(reason.selection_params("哪些驅動器可用 10V 供電？", FakeLLM())["lo"], 10)
+        self.assertEqual(reason.selection_params("哪些型號列有儲存溫度？", FakeLLM())["mode"], "has_field")
+        self.assertEqual(reason.selection_params("哪款有 EtherCAT 介面？", FakeLLM())["value"], "EtherCAT")
+        self.assertIsNone(reason.selection_params("哪個 18V 低電壓報警閾值適用？", FakeLLM()))
+        cold = reason.selection_params("備品放在 -20°C 到 +60°C 倉庫，所有型號能存放嗎？", FakeLLM())
+        self.assertEqual((cold["field"], cold["lo"], cold["hi"]), ("storage_temp", -20, 60))
+
+    def test_entailment_drops_partial_fact_and_selection(self):
+        passages = [{"doc_id": "bvp-ss-en", "title": "manual", "pages": [1, 1], "text": "Alarm 12 means overspeed."}]
+        obj = {"facts": [{"text": "Alarm 12 means overspeed because the load is light.", "passage": 1,
+                          "quote": "Alarm 12 means overspeed."}], "advice": [], "calc": None}
+        with patch.object(reason, "evidence", return_value=passages), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)):
+            got = reason.reasoning("What does alarm 12 mean?", FakeLLM(obj, {"verdict": "partial"}), passages, ["bvp"])
+        self.assertEqual(got["status"], "abstain")
+        self.assertEqual(got["dropped"][0]["reason"], "quote does not entail whole claim")
+        recs = [{"kind": "universe", "product": "x", "model": "X1"},
+                {"kind": "spec", "product": "x", "model": "X1", "field": "interfaces", "value": "EtherCAT",
+                 "doc_id": "bvp-ss-en", "page": 1, "quote": "EtherCAT"}]
+        with patch.object(mvp4, "where", return_value="manual p1"):
+            got = reason.selection("Which model has EtherCAT?", FakeLLM({"verdict": "partial"}), [], recs)
+        self.assertEqual(got["status"], "abstain")
+
+    def test_concise_and_question_language(self):
+        prompt = reason.reasoning_messages("為何過載？", [])[0]["content"]
+        self.assertIn("at most 3", prompt)
+        self.assertIn("question's language", prompt)
+        passages = [{"doc_id": "bvp-ss-en", "title": "manual", "pages": [1, 1], "text": "低電壓。"}]
+        obj = {"facts": [{"text": "低電壓。", "passage": 1, "quote": "低電壓。"}], "advice": [], "calc": None}
+        with patch.object(reason, "evidence", return_value=passages), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="手冊第1頁"):
+            got = reason.reasoning("為何低電壓？", FakeLLM(obj, {"verdict": "yes"}), passages, ["bvp"])
+        self.assertNotIn("請轉工程師確認", got["reply"])
+        obj["facts"][0]["text"] = "Low voltage."
+        with patch.object(reason, "evidence", return_value=passages), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)):
+            got = reason.reasoning("為何低電壓？", FakeLLM(obj), passages, ["bvp"])
+        self.assertEqual(got["dropped"][0]["reason"], "wrong answer language")
+
+    def test_explicit_model_bypasses_generic_clarify(self):
+        self.assertEqual(reason.resolve_products("M1E-N016RE 的 EBRAKE ON", None), ["m1"])
+        self.assertEqual(reason.resolve_products("M1E-N016RE的 EBRAKE ON", None), ["m1"])
+        class Engine:
+            lock = threading.Lock()
+            model_name = llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+            def retrieve_chunks(self, question):
+                return [], [], []
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "clarify", "reply": "請提供型號", "claims": []}
+        special = {"status": "answer", "reply": "手冊依據\n已核對", "claims": [{"text": "已核對", "quote": "已核對", "cite": ["doc", 1, 1]}]}
+        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value=special):
+            got = reason.ask_live(Engine(), "M1E-N016RE 的 EBRAKE ON 如何核對？")
+        self.assertEqual(got["status"], "answer")
+        self.assertNotIn("請提供型號", got["reply"])
 
     def test_case_leakage(self):
         self.assertEqual({r["from_id"] for r in cases.load()}, cases.SEED_IDS)
@@ -208,7 +271,7 @@ class Reason1Test(unittest.TestCase):
         obj = {"facts": [{"text": "可檢查接線。", "passage": 1, "quote": "檢查接線及電源。"}],
                "advice": [{"text": "電流提高至99A", "premises": [1], "product": "bvp", "conditions": "", "kind": "action"},
                           {"text": "立即更換馬達", "premises": [1], "product": "bvp", "conditions": "", "kind": "action"}], "calc": None}
-        llm = FakeLLM(obj, {"verdict": "no"})
+        llm = FakeLLM(obj, {"verdict": "yes"}, {"verdict": "no"})
         with patch.object(reason, "evidence", return_value=passages), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="manual p1"):
             ans = reason.reasoning("BVP 的接線有問題嗎", llm, passages, ["bvp"])
         self.assertEqual(ans["advice"], [])
@@ -219,9 +282,35 @@ class Reason1Test(unittest.TestCase):
         obj = {"facts": [{"text": "檢查接線及電源。", "passage": 1, "quote": "檢查接線及電源。"}],
                "advice": [{"text": "檢查接線及電源", "premises": [1], "product": "bvp", "conditions": "", "kind": "check_item"}], "calc": None}
         with patch.object(reason, "evidence", return_value=passages), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="manual p1"):
-            ans = reason.reasoning("BVP 電源異常", FakeLLM(obj, {"verdict": "no"}), passages, ["bvp"])
+            ans = reason.reasoning("BVP 電源異常", FakeLLM(obj, {"verdict": "yes"}, {"verdict": "partial"}), passages, ["bvp"])
         self.assertEqual(len(ans["advice"]), 1)
         self.assertTrue(ans["advice"][0]["text"].startswith("可檢查："))
+        self.assertIn("推論：因 [1] manual p1 → 結論：", ans["reply"])
+
+    def test_inference_uses_surviving_fact_and_calc_premises(self):
+        q = "BVP 要托住 10 kg，力臂 20 cm；靜態負載力矩是多少？"
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [2, 2], "text": "BVP 可檢查接線。"}
+        obj = {"facts": [{"text": "BVP 可檢查接線。", "passage": 1, "quote": "BVP 可檢查接線。"}],
+               "advice": [{"text": "先檢查接線。", "premises": [1], "product": "bvp", "conditions": "", "kind": "check_item"},
+                          {"text": "靜態力矩為 19.6133 N·m。", "premises": ["calc"], "product": "bvp", "conditions": "", "kind": "check_item"}],
+               "calc": None}
+        llm = FakeLLM(obj, {"verdict": "yes"}, {"verdict": "yes"}, {"verdict": "yes"})
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 2, 2)), patch.object(mvp4, "where", return_value="manual p2"):
+            ans = reason.reasoning(q, llm, [passage], ["bvp"])
+        self.assertEqual(len(ans["advice"]), 2)
+        self.assertIn("[1] manual p2", ans["reply"])
+        self.assertIn("推論：因 計算 → 結論：", ans["reply"])
+
+    def test_supported_inference_need_not_be_stated_in_quote(self):
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [3, 3], "text": "PWR flashes five times for low voltage."}
+        obj = {"facts": [{"text": "PWR flashes five times for low voltage.", "passage": 1,
+                          "quote": "PWR flashes five times for low voltage."}],
+               "advice": [{"text": "Check the input supply.", "premises": [1], "product": "bvp",
+                           "conditions": "PWR flashes five times", "kind": "check_item"}], "calc": None}
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 3, 3)), patch.object(mvp4, "where", return_value="manual p3"):
+            ans = reason.reasoning("Why does BVP PWR flash five times?", FakeLLM(obj, {"verdict": "yes"}, {"verdict": "yes"}), [passage], ["bvp"])
+        self.assertEqual(len(ans["advice"]), 1)
+        self.assertIn("Inference: because [1] manual p3 → conclusion: Check the input supply.", ans["reply"])
 
     def test_load_torque(self):
         self.assertAlmostEqual(reason.load_torque(90, .2), 176.5197)

@@ -37,9 +37,10 @@ CLAIM_SCHEMA = {"type": "object", "properties": {
     "required": ["facts", "advice", "calc"]}
 VERDICT_SCHEMA = {"type": "object", "properties": {"verdict": {"type": "string", "enum": ["yes", "no", "partial"]}},
                   "required": ["verdict"]}
-BUSINESS = re.compile(r"價格|價位|報價|多少錢|交期|保固|warranty|price|lead\s*time", re.I)
-SELECT_WORD = re.compile(r"哪款|哪些|推薦|which|recommend|符合|適合|meet|suitable", re.I)
-FIELD_WORD = re.compile(r"溫度|極冷|極熱|\d+\s*度|temperature|電壓|voltage|電流|current|功率|power|IP|防護|feedback|回授|通訊|interface|儲存|CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
+BUSINESS = re.compile(r"價格|價位|報價|多少錢|交期|保固|免費|樣品|warranty|price|lead\s*time|free\s+sample", re.I)
+ENGINEERING = re.compile(r"保證.*相容|互通性測試報告|guarantee.*compatib|interoperability.*report", re.I)
+SELECT_WORD = re.compile(r"哪款|哪些|哪個|所有型號|推薦|which|recommend|符合|適合|meet|suitable|可否說", re.I)
+FIELD_WORD = re.compile(r"溫度|極冷|極熱|\d+\s*度|temperature|電壓|電源|供電|voltage|supply|電流|current|功率|power|IP|防護|feedback|回授|通訊|interface|儲存|存放|倉庫|CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
 NAMED_VALUE = re.compile(r"CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
 MASS = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:kg|公斤|千克)(?![A-Za-z0-9])", re.I)
 ARM = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(cm|公分|m|公尺|米)(?![A-Za-z0-9])", re.I)
@@ -53,7 +54,13 @@ def parse(raw: str) -> dict:
         return {}
 
 
+def handoff(question: str) -> str:
+    return HANDOFF if mvp4.lang(question) == "zh" else "No support found in the manuals or cases; please ask engineering."
+
+
 def route(question: str, llm) -> tuple[str, bool]:
+    if ENGINEERING.search(question):
+        return "business", False
     business = bool(BUSINESS.search(question))
     mixed = business and bool(FIELD_WORD.search(question))
     if mixed:
@@ -75,60 +82,92 @@ def route(question: str, llm) -> tuple[str, bool]:
 
 def selection_params(question: str, llm) -> dict | None:
     q = question.lower()
-    field = ("storage_temp" if re.search(r"儲存|storage", q) else "operating_temp") if re.search(r"溫度|極冷|極熱|\d+\s*度|temperature|storage", q) else None
-    field = field or next((f for rx, f in ((r"電壓|voltage", "supply_voltage"), (r"峰值電流|peak.current", "peak_current"),
-                                       (r"電流|current", "rated_current"), (r"功率|power", "rated_power"),
+    # An alarm threshold or fault code is a fact, not a spec-table model comparison.
+    if re.search(r"警報|報警|故障|錯誤|保護|低電壓|undervoltage|alarm|fault|exception|trip timing|閾值|threshold", q, re.I):
+        return None
+    field = ("storage_temp" if re.search(r"儲存|存放|倉庫|storage", q) else "operating_temp") if re.search(r"溫度|極冷|極熱|\d+\s*度|temperature|storage|存放|倉庫", q) else None
+    field = field or next((f for rx, f in ((r"功率|power|\d\s*(?:w|瓦)(?![a-z])", "rated_power"),
+                                       (r"峰值電流|peak.current", "peak_current"),
+                                       (r"電流|current", "rated_current"),
+                                       (r"電壓|電源|供電|voltage|supply|\d\s*v(?:ac|dc)?(?![a-z])", "supply_voltage"),
                                        (r"IP|防護", "ip_rating"), (r"回授|feedback|Encoder|Hall|編碼器", "feedback"),
                                        (r"通訊|interface|CANopen|EtherCAT|Modbus|RS-485", "interfaces")) if re.search(rx, q, re.I)), None)
-    nums = re.findall(r"(?<![0-9A-Za-z.])[-−]?\d+(?:\.\d+)?", q)
-    lo = hi = None
-    span = re.search(r"(?<![0-9A-Za-z.])([−-]?\d+(?:\.\d+)?)\s*(?:~|～|到|至|－|to)\s*([−-]?\d+(?:\.\d+)?)", q)
-    if field and span:
-        lo, hi = sorted(float(n.replace("−", "-")) for n in span.groups())
-    elif field and len(nums) == 1:
-        lo = float(nums[0].replace("−", "-")) if re.search(r"至少|以上|>=|at.least", q) else None
-        hi = float(nums[0].replace("−", "-")) if re.search(r"以下|<=|at.most", q) else None
-    named = field in ("interfaces", "feedback") and bool(NAMED_VALUE.search(question))
-    if field and (lo is not None or hi is not None or named):
-        return {"field": field, "lo": lo, "hi": hi}
-    try:
-        o = parse(llm([{"role": "system", "content": "Map the selection question to one typed field and an inclusive numeric interval. Never use storage temperature for operating temperature. Return JSON."},
-                       {"role": "user", "content": question}], SELECT_SCHEMA))
-        return o if o.get("field") in spec_v3.FIELDS and (o.get("lo") is not None or o.get("hi") is not None or
-                   (o["field"] in ("interfaces", "feedback") and bool(NAMED_VALUE.search(question)))) else None
-    except Exception:
-        return None
+    if field:
+        units = {"rated_power": r"(?:w|瓦)", "rated_current": r"(?:a|安培)",
+                 "peak_current": r"(?:a|安培)", "supply_voltage": r"(?:v(?:ac|dc)?|伏)",
+                 "operating_temp": r"(?:°\s*c|℃|度|degrees?)", "storage_temp": r"(?:°\s*c|℃|度|degrees?)"}
+        values = []
+        if field in units:
+            values = [float(x.replace("−", "-")) for x in re.findall(
+                rf"(?<![0-9A-Za-z.])([+−-]?\d+(?:\.\d+)?)\s*{units[field]}(?![a-z])", q, re.I)]
+            # A range can print the unit once: -40~70 °C.
+            if len(values) < 2:
+                span = re.search(r"(?<![0-9A-Za-z.])([+−-]?\d+(?:\.\d+)?)\s*(?:~|～|到|至|to)\s*([+−-]?\d+(?:\.\d+)?)\s*" + units[field], q, re.I)
+                if span:
+                    values = [float(x.replace("−", "-")) for x in span.groups()]
+        named = NAMED_VALUE.search(question) if field in ("interfaces", "feedback") else None
+        ip = re.search(r"\bIP\s*\d{2}\b", question, re.I) if field == "ip_rating" else None
+        if values:
+            lower = bool(re.search(r"至少|以上|>=|at\s+least|minimum", q, re.I))
+            upper = bool(re.search(r"以下|不超過|<=|at\s+most|maximum|under|below", q, re.I))
+            if lower and len(values) == 1:
+                return {"field": field, "lo": values[0], "hi": None, "mode": "at_least"}
+            if upper and len(values) == 1:
+                return {"field": field, "lo": None, "hi": values[0], "mode": "at_most"}
+            lo, hi = (min(values), max(values)) if len(values) > 1 else (values[0], values[0])
+            return {"field": field, "lo": lo, "hi": hi, "mode": "contains"}
+        if named or ip:
+            return {"field": field, "lo": None, "hi": None, "mode": "has_field", "value": (named or ip).group()}
+        if field == "storage_temp" and re.search(r"缺欄|哪些.*列|which.*list|has.*field", q, re.I):
+            return {"field": field, "lo": None, "hi": None, "mode": "has_field"}
+    return None  # the model must not invent a bound absent from the question
 
 
 def selection(question: str, llm, products: list[str], recs: list[dict] | None = None) -> dict:
     p = selection_params(question, llm)
     if not p:
-        return {"status": "abstain", "reply": HANDOFF, "claims": []}
+        return {"status": "abstain", "reply": handoff(question), "claims": []}
     universe = recs if recs is not None else spec_v3.load()
     if products:
         universe = [r for r in universe if r["product"] in products]
+    named_models = {r["model"] for r in universe if r["kind"] == "universe" and r["model"] != "all"
+                    and any(re.search(rf"(?<![A-Za-z0-9]){re.escape(code)}(?![A-Za-z0-9])", question, re.I)
+                            for code in {r["model"], r["model"].rsplit("-", 1)[-1]})}
+    if named_models:
+        universe = [r for r in universe if r["model"] in named_models or r["model"] == "all"]
     if not any(r["kind"] == "universe" for r in universe):
-        return {"status": "abstain", "route": "selection", "reply": "比較不完整；此產品未列入規格表，建議轉工程師。", "claims": []}
-    result = spec_v3.select(universe, **p)
-    term = None
-    if p["field"] in ("interfaces", "feedback", "ip_rating"):
-        term = next((t for t in ("CANopen", "EtherCAT", "RS-485", "Modbus", "Hall", "Encoder", "IP65", "IP54") if t.casefold() in question.casefold()), None)
-        if term:
-            yes, no = [], []
-            for m in result["meets"]:
-                (yes if any(term.casefold() in r.get("value", "").casefold() for r in m["evidence"]) else no).append(m)
-            result["meets"], result["fails"] = yes, result["fails"] + no
+        reply = ("Comparison incomplete: this product is absent from the spec table; ask engineering." if mvp4.lang(question) == "en" else
+                 "比較不完整；此產品未列入規格表，建議轉工程師。")
+        return {"status": "abstain", "route": "selection", "reply": reply, "claims": []}
+    condition = "220VAC" if re.search(r"220\s*VAC", question, re.I) else None
+    result = spec_v3.select(universe, **p, condition=condition)
     lines, claims = [], []
-    for m in result["meets"]:
-        e = next((r for r in m["evidence"] if term and term.casefold() in r.get("value", "").casefold()), m["evidence"][0])
-        line = f"{m['model']}：{e['value']}（{mvp4.where(mvp4.lang(question), e['doc_id'], e['page'], e['page'])}；原文：{e['quote']}）"
+    for m in result["meets"][:3]:
+        e = next((r for r in m["evidence"] if p.get("value") and p["value"].casefold() in r["value"].casefold()),
+                 m["evidence"][0])
+        claim_text = f"{m['model']}：{e['value']}"
+        if not entails(llm, e["quote"], claim_text, question, model=m["model"]):
+            continue
+        line = f"{m['model']}：{e['value']}（{mvp4.where(mvp4.lang(question), e['doc_id'], e['page'], e['page'])}）"
         lines.append(line)
-        claims.append({"text": line, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
+        claims.append({"text": claim_text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
+    if result["meets"] and not claims:
+        return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
     if not result["meets"] and result["complete"]:
-        lines.append("已列且欄位完整的型號中沒有符合條件者。")
+        lines.append("No listed model meets the condition." if mvp4.lang(question) == "en" else "已列且欄位完整的型號中沒有符合條件者。")
     if not result["complete"]:
-        lines.append("比較不完整；缺少欄位的型號：" + "、".join(m for _, m in result["missing"]))
-    return {"status": "answer", "route": "selection", "reply": "手冊依據\n" + "\n".join(lines) + "\n工程建議（依據已核對）\n請向工程部確認適用條件。",
+        lines.append(("Comparison incomplete; models without this field: " if mvp4.lang(question) == "en" else
+                      "比較不完整；缺少欄位的型號：") + "、".join(m for _, m in result["missing"]))
+    if len(result["meets"]) > 3:
+        lines.append((f"Showing 3 of {len(result['meets'])} matching models; narrow the requirement to compare the rest." if
+                      mvp4.lang(question) == "en" else f"共有 {len(result['meets'])} 款符合，僅列前 3 款；請縮小條件以比較其餘型號。"))
+    incomplete = not result["complete"] or not claims and bool(result["meets"])
+    if not lines:
+        return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
+    head = "Manual evidence" if mvp4.lang(question) == "en" else "手冊依據"
+    closing = ("\nThe comparison is incomplete; please confirm with engineering." if mvp4.lang(question) == "en" else
+               "\n比較不完整，請向工程部確認。") if incomplete else ""
+    return {"status": "answer", "route": "selection", "reply": head + "\n" + "\n".join(lines) + closing,
             "claims": claims, "selection": p, "coverage": {"complete": result["complete"], "missing": result["missing"],
                                                        "candidate_n": len(result["meets"]) + len(result["fails"]) + len(result["missing"])}}
 
@@ -140,7 +179,7 @@ def load_torque(mass_kg: float, arm_m: float) -> float:
 
 
 def sizing_inputs(question: str) -> tuple[float, float] | None:
-    if not re.search(r"力矩|轉矩|torque", question, re.I):
+    if not re.search(r"力矩|轉矩|torque|負載|載重|托住|支撐|load|hold|suitab|夠用|足夠", question, re.I):
         return None
     mass, arm = MASS.search(question), ARM.search(question)
     if not mass or not arm:
@@ -183,7 +222,7 @@ def reasoning_messages(question: str, passages: list[dict], max_chars: int | Non
     blocks = "\n\n".join(f"[{i}] {c['title']} ({c['pages'][0]}-{c['pages'][-1]})" +
                          (f"\nCase product: {c['case']['product']}; conditions: {c['case']['conditions']}" if "case" in c else "") +
                          f"\n{c['text'][:per_passage] if per_passage else c['text']}" for i, c in enumerate(passages, 1))
-    return [{"role": "system", "content": "Return JSON facts, advice, calc. Each fact must cite a numbered passage and verbatim quote. Advice premises are 1-based fact indices or case passage numbers. Advice must follow only those premises; state product and conditions. Never assert a diagnosis or suitability. Optional calc only load_torque with mass_kg and arm_m; no suitability verdict."},
+    return [{"role": "system", "content": "Return JSON facts, advice, calc. Answer the question directly: at most 3 directly needed facts and 3 advice items. Preserve mandatory conditions and safety prerequisites before optional detail. No parameter dumps or promotion. Write fact and advice text in the question's language; quotes may stay in the manual's language. Each fact must cite a numbered passage and verbatim quote; never add an explanation absent from that quote. Advice premises are 1-based fact indices, case:<passage number>, or calc. Advice may infer beyond a quote but must follow only those premises; state product and conditions. Never assert a diagnosis or suitability. Optional calc only load_torque with mass_kg and arm_m; no suitability verdict."},
             {"role": "user", "content": f"Question: {question}\nPassages:\n{blocks}"}]
 
 
@@ -200,6 +239,20 @@ def _case_check(claim: dict, passages: list[dict], question: str) -> tuple | str
     return (f"工程案例 #{c['case']['id']}", 0, 0) if not isinstance(result, str) else result
 
 
+def entails(llm, quote: str, claim: str, question: str, model: str | None = None) -> bool:
+    """Fail closed when a structurally valid quote does not state the whole proposed claim."""
+    payload = {"quote": quote, "claim": claim, "question": question}
+    if model:
+        payload["model_from_verified_spec_row"] = model
+    try:
+        verdict = parse(llm([
+            {"role": "system", "content": "Given ONLY the quote and verified spec-row model (if supplied), does the quote state the ENTIRE claim? Return yes, partial, or no. Extra explanations are partial. If unsure, no."},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}], VERDICT_SCHEMA)).get("verdict")
+    except Exception:
+        return False
+    return verdict == "yes"
+
+
 def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False) -> dict:
     passages = evidence(question, manual, products)
     try:
@@ -207,7 +260,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
     except Exception:
         obj = {}
     kept, dropped, by_index = [], [], {}
-    for fact_index, raw in enumerate(obj.get("facts", [])[:4], 1):
+    for fact_index, raw in enumerate(obj.get("facts", [])[:3], 1):
         if not isinstance(raw, dict) or not isinstance(raw.get("passage"), int) or not 1 <= raw["passage"] <= len(passages):
             dropped.append({"claim": raw, "reason": "invalid passage"}); continue
         cl = dict(raw)
@@ -218,6 +271,11 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             result = "invalid claim"
         if isinstance(result, str):
             dropped.append({"claim": cl, "reason": result})
+        elif mvp4.lang(cl["text"]) != mvp4.lang(question):
+            dropped.append({"claim": cl, "reason": "wrong answer language"})
+        elif not entails(llm, cl["quote"] + ("\n" + cl["quote_extra"] if cl.get("quote_extra") else ""),
+                         cl["text"], question):
+            dropped.append({"claim": cl, "reason": "quote does not entail whole claim"})
         else:
             cl["cite"] = list(result)
             kept.append(cl)
@@ -244,33 +302,45 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         if not isinstance(raw, dict) or raw.get("kind") not in ("check_item", "possible_cause", "action"):
             advice_decisions.append({"status": "dropped", "reason": "invalid advice", "claim": raw})
             continue
+        if mvp4.lang(raw.get("text", "")) != mvp4.lang(question):
+            dropped.append({"claim": raw, "reason": "wrong answer language"})
+            advice_decisions.append({"status": "dropped", "reason": "wrong answer language", "claim": raw}); continue
         if re.search(r"夠用|足夠|適用於|一定|確定|suitable|enough|guarantee", raw.get("text", ""), re.I):
             dropped.append({"claim": raw, "reason": "unsupported suitability or certainty"})
             advice_decisions.append({"status": "dropped", "reason": "unsupported suitability or certainty", "claim": raw}); continue
         refs = raw.get("premises") or []
-        premises, case_refs = [], []
+        premises, case_refs, premise_labels = [], [], []
         for n in refs:
             if isinstance(n, int) and n in by_index:
-                premises.append(by_index[n])
+                fact = by_index[n]
+                premises.append(fact)
+                premise_labels.append(f"[{n}] {mvp4.where(mvp4.lang(question), *fact['cite'])}" if
+                                      not fact['cite'][0].startswith("工程案例") else f"[{n}] {fact['cite'][0]}")
             elif isinstance(n, str) and re.fullmatch(r"case:\d+", n):
                 ix = int(n.split(":")[1]) - 1
                 if 0 <= ix < len(passages) and "case" in passages[ix]:
                     case_refs.append(passages[ix]["case"])
                     premises.append({"quote": passages[ix]["case"]["text"], "passage": ix + 1})
+                    premise_labels.append(f"工程案例 #{passages[ix]['case']['id']}")
+            elif n == "calc" and calc:
+                premises.append({"quote": f"{calc['Nm']:g} N·m", "calc": calc})
+                premise_labels.append("計算")
         if len(premises) != len(refs) or not premises:
             dropped.append({"claim": raw, "reason": "failed premise"})
             advice_decisions.append({"status": "dropped", "reason": "failed premise", "claim": raw}); continue
         quotes = [p["quote"] for p in premises]
         nums = mvp4.num_tokens(raw.get("text", ""))
-        allowed = mvp4.num_tokens(" ".join(quotes)) | (mvp4.num_tokens(f"{calc['Nm']} N·m") if calc else set())
+        allowed = mvp4.num_tokens(" ".join(quotes))
         if not all(mvp4.tok_in(n, allowed) for n in nums):
             dropped.append({"claim": raw, "reason": "unsupported number"})
             advice_decisions.append({"status": "dropped", "reason": "unsupported number", "claim": raw}); continue
         case_meta = [{"product": passages[p["passage"] - 1]["case"]["product"],
                       "conditions": passages[p["passage"] - 1]["case"]["conditions"]}
-                     for p in premises if "case" in passages[p["passage"] - 1]]
-        premise_input = json.dumps({"quotes": quotes, "case_context": case_meta,
-                                    "advice": raw, "question": question}, ensure_ascii=False)
+                     for p in premises if "passage" in p and "case" in passages[p["passage"] - 1]]
+        premise_input = json.dumps({"premises": [{"fact": p.get("text"), "quote": p["quote"],
+                                                   "citation": premise_labels[i]} for i, p in enumerate(premises)],
+                                    "case_context": case_meta, "advice": raw, "question": question,
+                                    "routed_products": products}, ensure_ascii=False)
         try:
             v = "no" if thinking and len(premise_input) > 7000 else parse(llm([
                 {"role": "system", "content": "Given ONLY these premise quotes, does the proposed advice follow and apply to the specified product and conditions? Return verdict yes, no, or partial. If unsure, no."},
@@ -278,40 +348,48 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         except Exception:
             v = "no"
         original = raw
-        if v == "no":
-            source_text = mvp4.mvp_index.ws(" ".join(quotes))
-            check_text = mvp4.mvp_index.ws(raw["text"])
-            if raw["kind"] == "check_item" and check_text and mvp4.has(check_text, source_text):
-                raw = dict(raw, text="可檢查：" + raw["text"].lstrip("可檢查："))
-            else:
-                dropped.append({"claim": raw, "reason": "premise verdict no"})
-                advice_decisions.append({"status": "dropped", "reason": "premise verdict no", "claim": raw}); continue
+        if v == "partial" and raw["kind"] in ("check_item", "possible_cause"):
+            prefix = ("可檢查：" if raw["kind"] == "check_item" else "可能原因（待確認）：") if mvp4.lang(question) == "zh" else (
+                "Check: " if raw["kind"] == "check_item" else "Possible cause to check: ")
+            raw = dict(raw, text=prefix + raw["text"])
         elif v != "yes":
-            dropped.append({"claim": raw, "reason": "premise verdict partial/invalid"})
-            advice_decisions.append({"status": "dropped", "reason": "premise verdict partial/invalid", "claim": raw}); continue
-        case_refs += [passages[p["passage"] - 1]["case"] for p in premises if "case" in passages[p["passage"] - 1]]
+            why = "premise verdict no" if v == "no" else "premise verdict partial/invalid"
+            dropped.append({"claim": raw, "reason": why})
+            advice_decisions.append({"status": "dropped", "reason": why, "claim": raw}); continue
         if case_refs:
             # A symptom match alone does not prove equal operating conditions.
             raw = dict(raw, text="可能可檢查：" + raw["text"] + "；請工程師確認適用條件")
         elif raw["kind"] == "possible_cause":
             raw = dict(raw, text="可能原因（待工程師確認）：" + raw["text"])
-        advice.append(dict(raw, quotes=quotes))
+        advice.append(dict(raw, quotes=quotes, premise_labels=premise_labels))
         advice_decisions.append({"status": "rewritten" if raw["text"] != original["text"] else "kept",
                                  "reason": "safety wording" if raw["text"] != original["text"] else "premise verified",
                                  "claim": raw, "original": original if raw["text"] != original["text"] else None})
     if not kept and not advice and not calc:
-        return {"status": "abstain", "reply": HANDOFF, "claims": [], "advice": [],
+        return {"status": "abstain", "reply": handoff(question), "claims": [], "advice": [],
                 "advice_decisions": advice_decisions, "dropped": dropped}
     fact_lines = []
-    for cl in kept:
+    for n, cl in by_index.items():
         c = passages[cl["passage"] - 1]
         cite = f"工程案例 #{c['case']['id']}" if "case" in c else mvp4.where(mvp4.lang(question), *cl["cite"])
-        fact_lines.append(f"{cl['text']}（{cite}）")
-    advice_lines = [a["text"] + "（依據：" + "；".join(a["quotes"]) + "）" for a in advice]
+        fact_lines.append(f"[{n}] {cl['text']}（{cite}）")
+    zh = mvp4.lang(question) == "zh"
+    advice_lines = [("推論：因 " if zh else "Inference: because ") +
+                    ("＋" if zh else " + ").join(a["premise_labels"]) +
+                    (" → 結論：" if zh else " → conclusion: ") + a["text"] for a in advice]
     if calc:
-        advice_lines.append(f"靜態負載力矩 = {calc['mass_kg']:g} kg × 9.80665 m/s² × {calc['arm_m']:g} m = {calc['Nm']:g} N·m；未計加速度、傳動比與工作週期，請工程師確認。")
-    return {"status": "answer", "reply": "手冊依據\n" + ("\n".join(fact_lines) or "未找到可引用的手冊事實。") +
-            "\n工程建議（依據已核對）\n" + ("\n".join(advice_lines) or "請轉工程師確認。"),
+        if zh:
+            advice_lines.append(f"靜態負載力矩 = {calc['mass_kg']:g} kg × 9.80665 m/s² × {calc['arm_m']:g} m = {calc['Nm']:g} N·m；未計加速度、傳動比與工作週期，請工程師確認。")
+        else:
+            advice_lines.append(f"Static load torque = {calc['mass_kg']:g} kg × 9.80665 m/s² × {calc['arm_m']:g} m = {calc['Nm']:g} N·m. Acceleration, gearing, and duty cycle are excluded; ask engineering to confirm suitability.")
+    fact_head = "手冊依據" if zh else "Manual evidence"
+    advice_head = "工程建議（依據已核對）" if zh else "Engineering guidance (verified premises)"
+    reply = fact_head + "\n" + ("\n".join(fact_lines) or ("未找到可引用的手冊事實。" if zh else "No citable manual fact found."))
+    if advice_lines:
+        reply += "\n" + advice_head + "\n" + "\n".join(advice_lines)
+    elif not kept and not calc:
+        reply += "\n" + ("請轉工程師確認。" if zh else "Please ask engineering to confirm.")
+    return {"status": "answer", "reply": reply,
             "claims": kept, "advice": advice, "advice_decisions": advice_decisions, "calc": calc, "dropped": dropped}
 
 
@@ -325,6 +403,24 @@ def endpoint_llm(messages: list[dict], schema: dict, url: str, model: str, templ
                   headers={"Content-Type": "application/json"}, method="POST")
     with urlopen(req, timeout=180) as resp:
         return json.loads(resp.read())["choices"][0]["message"]["content"]
+
+
+def resolve_products(question: str, recs: list[dict] | None = None) -> list[str]:
+    """Resolve an explicit model or family from the verified spec universe, without editing the registry."""
+    universe = recs if recs is not None else spec_v3.load()
+    rows = [r for r in universe if r["kind"] == "universe" and r["model"] != "all"]
+    exact = {r["product"] for r in rows if re.search(rf"(?<![A-Za-z0-9]){re.escape(r['model'])}(?![A-Za-z0-9])", question, re.I)}
+    if exact:
+        return sorted(exact)
+    families = {r["product"] for r in rows if re.search(rf"(?<![A-Za-z0-9]){re.escape(r['product'])}(?![A-Za-z0-9])", question, re.I)}
+    return sorted(families)
+
+
+def routing_reply(question: str) -> str:
+    if ENGINEERING.search(question):
+        return ("Please provide the drive and third-party controller models; engineering must confirm compatibility and test reports." if
+                mvp4.lang(question) == "en" else "請提供驅動器型號與第三方主站型號；相容性保證及互通性報告須由工程部確認。")
+    return "Please ask sales to confirm price, lead time, and warranty." if mvp4.lang(question) == "en" else ROUTING_REPLY
 
 
 def ask_live(engine, question: str) -> dict:
@@ -341,20 +437,29 @@ def ask_live(engine, question: str) -> dict:
         ans = engine._ask_fact(question)
         ans["route"] = "fact"
         if mixed:
-            ans["reply"] += "\n" + ROUTING_REPLY
+            ans["reply"] += "\n" + routing_reply(question)
         ans.setdefault("timings", {})["route_s"] = round(route_s, 4)
         ans["timings"]["total_s"] = round(time.perf_counter() - t0, 4)
         return ans
     if kind == "business":
-        return {"status": "answer", "route": kind, "reply": ROUTING_REPLY, "claims": [],
+        return {"status": "answer", "route": kind, "reply": routing_reply(question), "claims": [],
                 "timings": {"route_s": round(route_s, 4), "total_s": round(time.perf_counter() - t0, 4)},
                 "model": engine.model_name}
     with engine.lock:
         r0 = time.perf_counter()
         products, _ids, manual = engine.retrieve_chunks(question)
+        explicit = resolve_products(question)
+        if explicit and not set(explicit) & set(products):
+            routed, ids, passages = engine.retrieve_chunks(question + " " + explicit[0])
+            if set(routed) & set(explicit):
+                products, _ids, manual = routed, ids, passages
+            else:
+                manual, _ids = [], []
+        if explicit:
+            products = explicit
         retrieval_s = time.perf_counter() - r0
     fact = engine._ask_fact(question, retrieved=(products, _ids, manual))
-    if fact["status"] == "clarify":
+    if fact["status"] == "clarify" and not explicit:
         ans = fact
     else:
         a0 = time.perf_counter()
@@ -369,17 +474,9 @@ def ask_live(engine, question: str) -> dict:
                 ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing)
         answer_s = time.perf_counter() - a0
         meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
-                      (kind == "selection" and ans.get("coverage", {}).get("complete")))
+                      (kind == "selection" and ans.get("coverage")))
         if not meaningful:
-            ans = fact
-        elif kind == "reasoning" and fact.get("claims"):
-            seen = {(c["doc_id"], tuple(c["pages"]), c["text"]) if "doc_id" in c else
-                    (c["cite"][0], tuple(c["cite"][1:]), c["text"]) for c in ans.get("claims", [])}
-            extra = [c for c in fact["claims"] if (c["doc_id"], tuple(c["pages"]), c["text"]) not in seen]
-            if extra:
-                lines = [f"{c['text']}（{mvp4.where(mvp4.lang(question), c['doc_id'], *c['pages'])}）" for c in extra]
-                ans["reply"] = ans["reply"].replace("手冊依據\n", "手冊依據\n" + "\n".join(lines) + "\n", 1)
-                ans["claims"] = extra + ans["claims"]
+            ans = fact if fact["status"] != "clarify" else {"status": "abstain", "reply": handoff(question), "claims": []}
     ans["route"] = kind
     ans["model"] = engine.model_name
     ans["timings"] = {"route_s": round(route_s, 4), "retrieval_s": round(retrieval_s, 4),
