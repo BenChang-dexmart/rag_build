@@ -2,6 +2,8 @@
 
 純檢索。沒有 LLM、向量資料庫。嵌入（dense）在 S8／S9 實驗中評分；答案路徑（`retrieve.retrieve()`、CLI）是 BM25＋granite 以 RRF 融合（S9.6，操作員 2026-10-24）。
 
+> 根目錄檔案很多：哪些是 DEMO／Reason-1 現行在用、哪些是舊階段，見 [`docs/FILEMAP.md`](docs/FILEMAP.md)。
+
 ## 目前狀態
 
 階段名稱 2026-10-24 改為「英文名-序號（中文說明）」，舊代號保留在括號與內文（對照見 `docs/PLAN.md`）。
