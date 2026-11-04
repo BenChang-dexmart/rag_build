@@ -18,6 +18,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - 03:25 修好再量：反問規則修正（commit 4019172，Codex 實作＋reviewer 5 項已修，72 測試）。GPU 03:25 開機：ai_dev _g2c → 封存 g1/g2 _g2c（~/chain3.sh），筆電 gpu_stop_when_done.sh 抓結果後關機並確認；主機 05:55 自動關機保險。
 - 04:09 GPU 第二次關機並確認 stopped（03:25–04:09，44 分）。今晚合計約 3 小時 3 分（約 US$10）。_g2c：ai_dev 結果正確 39 → 44/48（rd-032/033/037/045/046 修好），推論題引用 19/26（rd-002 生成變動）；封存 g1 16/30、g2 21/30 不變。MILESTONES Graph-1／Graph-2 Result 已寫入；Graph-1 第 5 項未達標（22/26 與 85 %）。
 - 下一步（早上給操作員）：(1) 等價頁是否算對（決定後 ai_dev 推論題 20 → 25/26）；(2) 封存 g1 主要缺口是「該答沒答」8 題與 1 題型號對應錯，claude_2 看不到題目，需新出一批同類開發題（agy 出、可看）找原因；(3) Graph-2 規格補「圖頁排序、事實路線用圖」兩項的核准。
+- 04:20–04:55：rag-reviewer 審核 Graph-1／Graph-2 不通過（1 🔴 fact／selection 用圖越界、3 🟡），修好後複查「有條件通過」（reviews/2026-11-05-Graph1-Graph2*.md，commit 4099d84）。新開發題 dev_g3 30 題（可看）只用圖 11/30 → 改實體連結 link3＋link3b（reviewer 抓到 3 種誤連已修）→ 18/30（commit 69258ee，88 測試）。
+- 04:56 GPU 第三次開機：ai_dev _g2d → dev_g3 _g2d → 封存 g1/g2 _g2d（~/chain4.sh），預計 06:00 前完成；筆電 gpu_stop_when_done.sh 抓結果後關機並確認；主機 07:26 自動關機保險。
 - 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
 - 工作說明（brief）在 `docs/briefs/2026-11-04/`；重跑：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（brief 要寫「你是開發者，不是唯讀顧問」並引用操作員授權，否則 Codex 會因 docs/ADVISER.md 拒絕）。
 - DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
