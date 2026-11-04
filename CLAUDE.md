@@ -14,4 +14,5 @@
 - 分工（操作員 2026-10-29）：Claude 開發、`rag-reviewer` 驗證實作、Codex 顧問審設計（`docs/ADVISER.md`）、操作員決定；交接格式與規則見 `docs/COLLABORATION.md`。
 - 回報操作員時分兩段：階段結果，以及審核原文。
 - 只有操作員核准後才能修改 `docs/MILESTONES.md` 的規格條文，並註明日期；各階段的 Result 段是紀錄，claude_2 可直接更新（操作員 2026-10-24）。
+- 任務清單 `docs/TASKS.md`（操作員 2026-11-04）：開始或完成一件事就更新（完成改 `- [x] … YYYY-MM-DD`，縮排行寫做了什麼與結果數字）；右側面板 mod `rag-tasks`（`/rag-tasks`）讀它。
 - git：只 stage 明確路徑；`index/` 已 gitignore；不 commit `tech file/*.step`。
