@@ -380,6 +380,49 @@ class Reason1Test(unittest.TestCase):
         self.assertEqual(reason.route("OMS2額定電流與報價", FakeLLM()), ("fact", True))
         self.assertEqual(reason.route("不確定", FakeLLM({"route": "bad"}))[0], "fact")
 
+    def test_engineering_test_terms_do_not_route_to_business(self):
+        for q in ("驅動器耐振測試標準是什麼？", "振動與衝擊試驗條件為何？", "What vibration and shock tests are specified?", "What is the IP rating and operating temperature?"):
+            self.assertNotEqual(reason.route(q, FakeLLM({"route": "business"}))[0], "business", q)
+        self.assertEqual(reason.route("請報價並說明耐振測試", FakeLLM())[0], "fact")
+
+    def test_full_model_code_does_not_expand_shared_suffix(self):
+        recs = [
+            {"kind": "universe", "product": "ev", "model": "EVDR-N045CQE"},
+            {"kind": "universe", "product": "ev", "model": "EVER-N045CQE"},
+            {"kind": "universe", "product": "ev", "model": "EVDR-K045CQE"},
+            {"kind": "spec", "product": "ev", "model": "EVDR-N045CQE", "field": "supply_voltage", "min": 48, "max": 48,
+             "value": "48 V", "quote": "EVDR-N045CQE 48 V", "doc_id": "ev", "page": 1},
+            {"kind": "spec", "product": "ev", "model": "EVER-N045CQE", "field": "supply_voltage", "min": 48, "max": 48,
+             "value": "48 V", "quote": "EVER-N045CQE 48 V", "doc_id": "ev", "page": 1},
+            {"kind": "spec", "product": "ev", "model": "EVDR-K045CQE", "field": "supply_voltage", "min": 24, "max": 24,
+             "value": "24 V", "quote": "EVDR-K045CQE 24 V", "doc_id": "ev", "page": 1},
+        ]
+        with patch.object(mvp4, "where", return_value="manual p1"):
+            exact_only = reason.selection("EVDR-N045CQE 的供電至少 48 V？", FakeLLM({"verdict": "yes"}), ["ev"], recs)
+            exact = reason.selection("EVDR-N045CQE 與 EVDR-K045CQE 哪款供電不低於 24 V？", FakeLLM({"verdict": "yes"}, {"verdict": "yes"}), ["ev"], recs)
+            ambiguous = reason.selection("N045CQE 的電壓是多少？", FakeLLM(), ["ev"], recs)
+        self.assertEqual([c["text"] for c in exact_only["claims"]], ["EVDR-N045CQE：48 V"])
+        self.assertCountEqual([c["text"] for c in exact["claims"]], ["EVDR-N045CQE：48 V", "EVDR-K045CQE：24 V"])
+        self.assertEqual(ambiguous["status"], "clarify")
+
+    def test_possible_cause_requires_hedge_and_checks_cannot_assert_conclusions(self):
+        self.assertFalse(reason.advice_wording_ok("possible_cause", "The motor is damaged."))
+        self.assertTrue(reason.advice_wording_ok("possible_cause", "Possible cause: motor damage may be present; inspect the motor."))
+        self.assertFalse(reason.advice_wording_ok("check_item", "The wiring caused the alarm."))
+        self.assertTrue(reason.advice_wording_ok("check_item", "Inspect the wiring for damage."))
+
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [1, 1], "text": "Overcurrent alarm."}
+        def run(kind, text):
+            obj = {"facts": [{"text": "Overcurrent alarm.", "passage": 1, "quote": "Overcurrent alarm."}],
+                   "advice": [{"text": text, "premises": [1], "product": "bvp", "conditions": "alarm", "kind": kind}],
+                   "calc": None}
+            with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="manual p1"):
+                return reason.reasoning("Why is BVP showing overcurrent?", FakeLLM(obj, {"verdict": "yes"}), [passage], ["bvp"])
+        unhedged = run("possible_cause", "The motor is damaged.")
+        conclusion = run("check_item", "The wiring caused the alarm.")
+        self.assertIn("unsafe advice wording", [x["reason"] for x in unhedged["dropped"]])
+        self.assertIn("unsafe advice wording", [x["reason"] for x in conclusion["dropped"]])
+
     def test_selection_modes_units_and_missing_fields(self):
         q = "我們 220VAC 的機台至少要 450W，AFSDR-U400RQ 跟 U500RA 哪台符合？"
         self.assertEqual(reason.selection_params(q, FakeLLM()),
@@ -534,9 +577,10 @@ class Reason1Test(unittest.TestCase):
         llm = FakeLLM(obj, {"verdict": "yes"}, {"verdict": "yes"}, {"verdict": "yes"})
         with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 2, 2)), patch.object(mvp4, "where", return_value="manual p2"):
             ans = reason.reasoning(q, llm, [passage], ["bvp"])
-        self.assertEqual(len(ans["advice"]), 2)
+        self.assertEqual(len(ans["advice"]), 1)
+        self.assertEqual(ans["advice_decisions"][1]["reason"], "unsafe advice wording")
         self.assertIn("[1] BVP 可檢查接線。（manual p2）", ans["reply"])
-        self.assertIn("推論：因 計算 →", ans["reply"])
+        self.assertIn("靜態負載力矩 = 10 kg × 9.80665", ans["reply"])
 
     def test_supported_inference_need_not_be_stated_in_quote(self):
         passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [3, 3], "text": "PWR flashes five times for low voltage."}

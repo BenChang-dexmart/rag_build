@@ -53,11 +53,14 @@ TRANSLATE_SCHEMA = {"type": "object", "properties": {"text": {"type": "string"}}
 SUBQUERY_SCHEMA = {"type": "object", "properties": {"queries": {"type": "array", "items": {"type": "string"}}},
                    "required": ["queries"]}
 PRINCIPLE_SCHEMA = {"type": "object", "properties": {"valid": {"type": "boolean"}}, "required": ["valid"]}
-BUSINESS = re.compile(r"價格|價位|報價|多少錢|交期|保固|免費|樣品|warranty|price|lead\s*time|free\s+sample", re.I)
+BUSINESS = re.compile(r"價格|價位|報價|多少錢|交期|保固|免費|樣品|warranty|price|quote|lead\s*time|free\s+sample", re.I)
 ENGINEERING = re.compile(r"保證.*相容|互通性測試報告|guarantee.*compatib|interoperability.*report", re.I)
 SELECT_WORD = re.compile(r"哪款|哪些|哪個|所有型號|推薦|which|recommend|符合|適合|meet|suitable|可否說", re.I)
-FIELD_WORD = re.compile(r"溫度|極冷|極熱|\d+\s*度|temperature|電壓|電源|供電|voltage|supply|電流|current|功率|power|IP|防護|feedback|回授|通訊|interface|儲存|存放|倉庫|CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
+FIELD_WORD = re.compile(r"溫度|極冷|極熱|\d+\s*度|temperature|temp\b|耐振|振動|震動|衝擊|震動試驗|振動試驗|vibration|shock|耐衝擊|測試|試驗|test(?:ing)?|電壓|電源|供電|voltage|supply|電流|current|功率|power|\bIP\s*\d*|防護|feedback|回授|通訊|interface|儲存|存放|倉庫|CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
 NAMED_VALUE = re.compile(r"CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
+ADVICE_HEDGE = re.compile(r"可能|或許|疑似|可能性|may\b|might\b|could\b|possible|possibly|potential(?:ly)?", re.I)
+CAUSE_ASSERTION = re.compile(r"(?:原因(?:是|為)|(?:是|乃)(?:造成|導致)|造成|導致|因為.{0,24}(?:所以|而)|(?:cause[sd]?|due to|results? in|leads? to|because))", re.I)
+CHECK_WORDING = re.compile(r"檢查|檢視|核對|確認|量測|測量|測試|觀察|查驗|check|inspect|verify|measure|test|monitor|examine", re.I)
 MASS = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:kg|公斤|千克)(?![A-Za-z0-9])", re.I)
 ARM = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(cm|公分|m|公尺|米)(?![A-Za-z0-9])", re.I)
 HIGH_RISK = re.compile(
@@ -82,8 +85,6 @@ def handoff(question: str) -> str:
 
 
 def route(question: str, llm) -> tuple[str, bool]:
-    if ENGINEERING.search(question):
-        return "business", False
     business = bool(BUSINESS.search(question))
     mixed = business and bool(FIELD_WORD.search(question))
     if mixed:
@@ -96,6 +97,9 @@ def route(question: str, llm) -> tuple[str, bool]:
         o = parse(llm([{"role": "system", "content": "Classify the user's request as fact, selection, reasoning, or business. Use fact if uncertain. Return JSON only."},
                        {"role": "user", "content": question}], TYPE_SCHEMA))
         label = o.get("route")
+        # The classifier cannot turn an engineering question into a sales request.
+        if label == "business" and not business:
+            label = "fact"
         if label == "selection" and not selection_params(question, lambda *_: "{}"):
             label = "fact"
         return (label if label in LABELS else "fact"), False
@@ -153,9 +157,25 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     universe = recs if recs is not None else spec_v3.load()
     if products:
         universe = [r for r in universe if r["product"] in products]
-    named_models = {r["model"] for r in universe if r["kind"] == "universe" and r["model"] != "all"
-                    and any(re.search(rf"(?<![A-Za-z0-9]){re.escape(code)}(?![A-Za-z0-9])", question, re.I)
-                            for code in {r["model"], r["model"].rsplit("-", 1)[-1]})}
+    model_rows = [r for r in universe if r["kind"] == "universe" and r["model"] != "all"]
+    full_matches = {r["model"] for r in model_rows if re.search(
+        rf"(?<![A-Za-z0-9]){re.escape(r['model'])}(?![A-Za-z0-9])", question, re.I)}
+    suffix_matches = {r["model"] for r in model_rows if re.search(
+        rf"(?<![A-Za-z0-9]){re.escape(r['model'].rsplit('-', 1)[-1])}(?![A-Za-z0-9])", question, re.I)}
+    if full_matches:
+        # A full code is authoritative; only an unambiguous extra suffix may add a model.
+        unique_suffixes = {}
+        for row in model_rows:
+            suffix = row["model"].rsplit("-", 1)[-1]
+            unique_suffixes.setdefault(suffix.casefold(), set()).add(row["model"])
+        named_models = full_matches | {model for model in suffix_matches
+                                       if len(unique_suffixes[model.rsplit("-", 1)[-1].casefold()]) == 1}
+    elif len(suffix_matches) > 1:
+        return {"status": "clarify", "route": "selection",
+                "reply": ("Please provide the full model code so I can distinguish the product series." if
+                          mvp4.lang(question) == "en" else "請提供完整型號，以便區分產品系列。"), "claims": []}
+    else:
+        named_models = suffix_matches
     if named_models:
         universe = [r for r in universe if r["model"] in named_models or r["model"] == "all"]
     if not any(r["kind"] == "universe" for r in universe):
@@ -390,6 +410,17 @@ def _clean_advice_text(text: str) -> str:
     return text.strip()
 
 
+def advice_wording_ok(kind: str, text: str) -> bool:
+    """Enforce that diagnostic hypotheses stay hedged and checks stay checks."""
+    if kind == "possible_cause":
+        if not ADVICE_HEDGE.search(text):
+            return False
+        return True
+    if kind == "check_item":
+        return bool(CHECK_WORDING.search(text)) and not CAUSE_ASSERTION.search(text)
+    return True
+
+
 def _strip_check_prefix(text: str) -> str:
     return re.sub(r"^\s*(?:建議檢查：|Suggested check:\s*)", "", text, flags=re.I).strip()
 
@@ -510,6 +541,8 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             raw = dict(raw, text=translated)
         if re.search(r"夠用|足夠|適用於|一定|確定|suitable|enough|guarantee", raw.get("text", ""), re.I):
             decide("dropped", "unsupported suitability or certainty", raw); continue
+        if not advice_wording_ok(raw["kind"], raw["text"]):
+            decide("dropped", "unsafe advice wording", raw); continue
         refs = raw.get("premises") if isinstance(raw.get("premises"), list) else []
         premises, case_refs, premise_labels, surviving_refs = [], [], [], []
         missing_refs = []
@@ -574,14 +607,17 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
                 v = "no"
             else:
                 revised = dict(raw, text=rewrite, kind="possible_cause" if raw["kind"] == "possible_cause" else "check_item")
-                recheck_input = json.dumps({"premises": json.loads(premise_input)["premises"],
-                                            "case_context": case_meta, "advice": revised,
-                                            "question": question, "routed_products": products}, ensure_ascii=False)
-                recheck = premise_check(checker, recheck_input, len(premises))
-                audit["rewrite_check"] = recheck.get("raw")
-                if recheck.get("verdict") == "yes":
-                    raw = revised
-                    v = "yes"
+                if advice_wording_ok(revised["kind"], revised["text"]):
+                    recheck_input = json.dumps({"premises": json.loads(premise_input)["premises"],
+                                                "case_context": case_meta, "advice": revised,
+                                                "question": question, "routed_products": products}, ensure_ascii=False)
+                    recheck = premise_check(checker, recheck_input, len(premises))
+                    audit["rewrite_check"] = recheck.get("raw")
+                    if recheck.get("verdict") == "yes":
+                        raw = revised
+                        v = "yes"
+                    else:
+                        v = "no"
                 else:
                     v = "no"
         if v != "yes":
@@ -600,6 +636,8 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
                 continue
         if HIGH_RISK.search(raw["text"]) or check.get("high_risk") is True:
             raw = dict(raw, text=safe_high_risk_text(question, raw["text"]), kind="check_item")
+        if not advice_wording_ok(raw["kind"], raw["text"]):
+            decide("dropped", "unsafe advice wording", raw); continue
         if raw["kind"] == "check_item":
             raw = dict(raw, text=_strip_check_prefix(raw["text"]))
         if case_refs:
@@ -805,6 +843,17 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                 products = explicit
             if kind == "reasoning" and sizing_inputs(question) is None:
                 manual = retrieve_reasoning(engine, question, llm, products, manual)
+                if os.environ.get("DEXRAG_GRAPH") == "1":
+                    import graph1
+                    chunks = retrieve.load_chunks()
+                    extra = graph1.passages(question, products, chunks, cap=4)
+                    seen = {p.get("chunk_id", (p.get("doc_id"), tuple(p.get("pages", [])), p.get("text")))
+                            for p in manual}
+                    for p in extra:
+                        key = p.get("chunk_id", (p.get("doc_id"), tuple(p.get("pages", [])), p.get("text")))
+                        if key not in seen:
+                            manual.append(p)
+                            seen.add(key)
         retrieval_s = time.perf_counter() - r0
     fact = engine._ask_fact(question, retrieved=(products, _ids, manual))
     if fact["status"] == "clarify" and not explicit and kind != "reasoning":

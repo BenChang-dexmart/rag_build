@@ -1,6 +1,6 @@
 # Codex worker: Graph-1 edge extraction for documents: {DOCS}
 
-**Role: data extractor. Write ONLY `eval/graph1/parts/<doc_id>.jsonl` for the documents listed above (one file per document; if the file exists, keep its valid edges and extend). Do not edit code or any other file. No git commit. Other workers handle other documents in parallel.**
+**Role: implementing developer for this task (same role as the Reason-1 rounds and the other Graph-1 workers), NOT the read-only adviser of docs/ADVISER.md; claude_2 assigned this work. Data extractor: data extractor. Write ONLY `eval/graph1/parts/<doc_id>.jsonl` for the documents listed above (one file per document; if the file exists, keep its valid edges and extend). Do not edit code or any other file. No git commit. Other workers handle other documents in parallel.**
 Never read /data/*-sealed, /data/graph1-sealed, eval/reason1/sheet_dev.jsonl.
 
 Spec: docs/MILESTONES.md "## Graph-1". Sources: `corpus_v3/<doc_id>.md` (cleaned manual text, tables as Markdown) and `corpus_v3/<doc_id>.md.pagemap.json` (line → PDF page). Table locations per document: `eval/graph1/g0_audit.json` "documents" (alarm / io / protection / protocol pages) — use as a starting map, but read the whole document's relevant chapters.

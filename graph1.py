@@ -1,0 +1,196 @@
+"""Rule based, quote checked entity graph for Reason-1."""
+from __future__ import annotations
+import argparse, json, re, unicodedata
+from pathlib import Path
+import mvp4, mvp_index, spec_v3, lookup_v3
+
+ROOT=Path(__file__).resolve().parent
+PARTS=ROOT/'eval/graph1/parts'; OUT=ROOT/'index/graph1.jsonl'
+
+def _fold(s: str) -> str:
+    s=unicodedata.normalize('NFKC',str(s)).casefold()
+    return re.sub(r'[\s\-‐‑‒–—]+','',s)
+
+_NUM_WORDS={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,
+            '一':1,'二':2,'兩':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10}
+_NUM_PATTERN=r'(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|一|二|兩|两|三|四|五|六|七|八|九|十)'
+_INDEX_CACHE={}
+_LOADED_EDGES=None
+
+def _number(raw):
+    raw=unicodedata.normalize('NFKC',raw).casefold()
+    return _NUM_WORDS.get(raw,int(raw) if raw.isdigit() else None)
+
+def normalize(s: str, kind: str|None=None) -> str:
+    """Normalize numeric entity forms; named entities come from the data index."""
+    t=unicodedata.normalize('NFKC',s).strip()
+    if kind in ('blink','blink_count') or re.search(r'閃|flash|blink',t,re.I):
+        m=re.search(rf'(閃(?:爍)?|flashes?|blinks?)\s*({_NUM_PATTERN})',t,re.I)
+        if m and _number(m[2]) is not None:return 'blink:'+str(_number(m[2]))
+        m=re.search(rf'({_NUM_PATTERN})\s*(?:閃(?:爍)?|flashes?|blinks?)',t,re.I)
+        if m and _number(m[1]) is not None:return 'blink:'+str(_number(m[1]))
+    if kind in ('alarm','alarm_code') or re.search(r'AL\s*[- ]?\s*\d+|alarm|警報|報警|錯誤碼|故障碼|\d+\s*號',t,re.I):
+        m=re.search(r'(?:AL\s*[- ]?\s*|alarm\s*[- ]?\s*|(?:警報|報警|錯誤碼|故障碼)\s*)(\d{1,4})(?:\s*號)?|(?<![\w])([0-9]{1,4})\s*號',t,re.I)
+        if m:return 'alarm:'+str(int(m[1] or m[2]))
+    if kind in ('parameter','parameter_number') or re.search(r'\b\d{2}[-.]\d{2}\b',t):
+        keys=lookup_v3.keys(t)
+        if keys:return 'param:'+str(keys[0]).casefold()
+    return _fold(t)
+
+def _values(value):
+    if isinstance(value,str):return [value]
+    if isinstance(value,(list,tuple,set)):return [str(x) for x in value if x is not None]
+    return []
+
+def _hex_token(surface):
+    s=_fold(surface)
+    if s.startswith('0x'):return 'hex:'+str(int(s[2:],16))
+    if s.endswith('h'):
+        try:return 'hex:'+str(int(s[:-1],16))
+        except ValueError:return None
+    return None
+
+def _entity_index(edges, products=None):
+    allowed=set(products or []); index={}
+    for edge in edges:
+        src=edge.get('src') or {}
+        if allowed and src.get('product') not in allowed:continue
+        key=src.get('key')
+        if not key:continue
+        node=(key,src.get('product'))
+        for surface in [key,*_values(src.get('aliases')),*_values(edge.get('aliases'))]:
+            folded=unicodedata.normalize('NFKC',str(surface)).casefold().strip()
+            if folded:index.setdefault(folded,set()).add(node)
+            token=_hex_token(surface)
+            if token:index.setdefault(token,set()).add(node)
+    return index
+
+def valid(r):
+    try: page=spec_v3.pages(r['doc_id']).get(int(r['page']))
+    except (OSError,KeyError,TypeError,ValueError): return False
+    return page is not None and mvp4.has(mvp_index.ws(r.get('quote','')),page)
+
+def build():
+    global _LOADED_EDGES
+    keep=[]; dropped=[]
+    for f in sorted(PARTS.glob('*.jsonl')):
+        for ln in f.read_text('utf8').splitlines():
+            if not ln.strip():continue
+            r=json.loads(ln)
+            (keep if valid(r) else dropped).append(r)
+    dedup=[]; seen=set()
+    for r in keep:
+        k=(r['src']['kind'],r['src']['key'],r['src']['product'],r['rel'],r['dst']['kind'],r['dst']['key'],r['doc_id'],r['page'],r['text'])
+        if k not in seen:seen.add(k);dedup.append(r)
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(''.join(json.dumps(x,ensure_ascii=False)+'\n' for x in dedup),'utf8')
+    _LOADED_EDGES=dedup
+    _INDEX_CACHE.clear()
+    from collections import Counter
+    a=Counter(x['doc_id'] for x in dedup); b=Counter(x.get('doc_id','unknown') for x in dropped)
+    for d in sorted(set(a)|set(b)): print(f'{d}: kept {a[d]}, dropped {b[d]}')
+    print(f'total kept {len(dedup)}, dropped {len(dropped)}')
+    return dedup
+
+def load():
+    global _LOADED_EDGES
+    if _LOADED_EDGES is None:
+        _LOADED_EDGES=[json.loads(x) for x in OUT.read_text('utf8').splitlines() if x.strip()] if OUT.exists() else []
+        _INDEX_CACHE[id(_LOADED_EDGES)]=_entity_index(_LOADED_EDGES)
+    return _LOADED_EDGES
+
+def link(question, products):
+    edges=load(); toks=[]
+    q=unicodedata.normalize('NFKC',question)
+    patterns=((rf'(?:閃(?:爍)?|flashes?|blinks?)\s*{_NUM_PATTERN}\s*(?:下|次|times?)?|{_NUM_PATTERN}\s*blinks?', 'blink'),
+              (r'(?:AL\s*[- ]?\s*\d{1,4}|alarm\s*[- ]?\s*\d{1,4}|(?:警報|報警|錯誤碼|故障碼)\s*\d{1,4}|\d{1,4}\s*號)', 'alarm'),
+              (r'\b\d{2}[-.]\d{2}\b','parameter'),
+              (r'(?<![\w])(?:0x[0-9a-f]{1,4}|[0-9a-f]{2,4}h)(?![\w])','hex'))
+    for pat,kind in patterns:
+        for m in re.finditer(pat,q,re.I):
+            if kind=='hex':
+                token=_hex_token(m.group())
+                if token:toks.append(('surface',token))
+            else:
+                key=normalize(m.group(),kind)
+                if ':' in key:toks.append(('key',key))
+    for key in lookup_v3.keys(q):toks.append(('key','param:'+str(key).casefold()))
+    if not products:
+        try:
+            import reason
+            products=reason.resolve_products(question)
+        except Exception:
+            products=[]
+    prodset=set(products or [])
+    cache_key=id(edges)
+    index=_INDEX_CACHE.get(cache_key)
+    if index is None:
+        index=_entity_index(edges); _INDEX_CACHE[cache_key]=index
+    found=[]
+    indexed_keys={}
+    for values in index.values():
+        for key,product in values:indexed_keys.setdefault(key,set()).add(product)
+    def add_nodes(nodes):
+        found.extend(key for key,product in nodes if not prodset or product in prodset)
+    for typ,val in toks:
+        if typ=='key':
+            if val in indexed_keys and (not prodset or indexed_keys[val] & prodset):found.append(val)
+        else:add_nodes(index.get(val,()))
+    surface_text=unicodedata.normalize('NFKC',q).casefold()
+    for surface in sorted(index,key=lambda x:(-len(x),x)):
+        if surface.startswith('hex:'):continue
+        words=re.split(r'[\s\-‐‑‒–—]+',surface)
+        sep=r'[\s\-‐‑‒–—]*'
+        pieces=[]
+        for word in (w for w in words if w):
+            if re.search(r'[\u3400-\u9fff]',word):pieces.append(sep.join(re.escape(ch) for ch in word))
+            else:pieces.append(re.escape(word))
+        pattern=sep.join(pieces)
+        if not pattern:continue
+        latin=bool(re.search(r'[a-z0-9]',surface))
+        if latin:pattern=r'(?<![a-z0-9])'+pattern+r'(?![a-z0-9])'
+        if re.search(pattern,surface_text,re.I):add_nodes(index[surface])
+    return list(dict.fromkeys(found))
+
+def pages(question, products, hops=2):
+    toks=set(link(question,products))
+    if not products:
+        try:
+            import reason
+            products=reason.resolve_products(question)
+        except Exception:
+            products=[]
+    productset=set(products or [])
+    edges=load(); selected=[]
+    for e in edges:
+        if e['src']['key'] not in toks:continue
+        if productset and e['src'].get('product') not in productset:continue
+        selected.append(e)
+    frontier={e['dst']['key'] for e in selected}
+    for _ in range(max(0,min(int(hops),2)-1)):
+        more=[e for e in edges if e['src']['key'] in frontier and
+              (not productset or e['src'].get('product') in productset) and e not in selected]
+        selected.extend(more)
+        frontier={e['dst']['key'] for e in more}
+    if not selected and re.search(r'\b\d{2}[-.]\d{2}\b',question):
+        for r in lookup_v3.lookup(question,lookup_v3.load(),productset or None):
+            selected.append({'doc_id':r['doc_id'],'page':r['page'],'text':' | '.join(r['row'])})
+    out=[]; seen=set()
+    for e in selected:
+        k=(e['doc_id'],int(e['page']))
+        if k not in seen:seen.add(k);out.append((k[0],k[1],e.get('text','')))
+    return out
+
+def passages(question,products,chunks,cap=4):
+    result=[]
+    for doc,page,text in pages(question,products):
+        c=next((c for c in chunks if c['doc_id']==doc and c.get('pages') and c['pages'][0]<=page<=c['pages'][-1]),None)
+        if c:
+            p=dict(c); p['text']=p['text']+'\n[Graph edge] '+text
+            if p.get('chunk_id') not in {x.get('chunk_id') for x in result}:result.append(p)
+        if len(result)>=cap:break
+    return result
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser();ap.add_argument('--build',action='store_true');ap.parse_args()
+    build()
