@@ -1,13 +1,17 @@
 """Reason-1 local safety checks; no GPU or network."""
 import json
 import os
+import tempfile
 import threading
 import unittest
+import sys
+from pathlib import Path
 from unittest.mock import patch
 
 import cases
 import mvp4
 import reason
+from eval.reason1 import score as reason_score
 from demo.server import DemoEngine
 
 
@@ -16,10 +20,72 @@ class FakeLLM:
         self.answers = iter(answers)
 
     def __call__(self, messages, schema):
-        return json.dumps(next(self.answers))
+        answer = next(self.answers)
+        return answer if isinstance(answer, str) else json.dumps(answer)
 
 
 class Reason1Test(unittest.TestCase):
+    def test_thinking_reply_and_request_scope(self):
+        raw = '<think>analysis {not JSON}</think> {"verdict":"yes"}'
+        self.assertEqual(reason.parse(raw), {"verdict": "yes"})
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                pass
+
+            def read(self):
+                return json.dumps({"choices": [{"message": {"content": raw}}]}).encode()
+
+        sent = []
+
+        def fake_open(req, timeout):
+            sent.append(json.loads(req.data))
+            return Response()
+
+        with patch.object(reason, "urlopen", side_effect=fake_open):
+            reason.endpoint_llm([], reason.VERDICT_SCHEMA, "http://localhost", "fake", thinking=True)
+            reason.endpoint_llm([], reason.TYPE_SCHEMA, "http://localhost", "fake")
+        self.assertEqual(sent[0]["chat_template_kwargs"], {"enable_thinking": True})
+        self.assertEqual(sent[0]["max_tokens"], 8192)
+        self.assertEqual(sent[1]["chat_template_kwargs"], {"enable_thinking": False})
+        self.assertEqual(sent[1]["max_tokens"], 2000)
+
+    def test_thinking_generation_and_premise_fake_llm(self):
+        passages = [{"doc_id": "bvp-ss-en", "title": "manual", "pages": [1, 1], "text": "檢查接線及電源。"}]
+        obj = {"facts": [{"text": "檢查接線及電源。", "passage": 1, "quote": "檢查接線及電源。"}],
+               "advice": [{"text": "檢查接線及電源。", "premises": [1], "product": "bvp", "conditions": "", "kind": "check_item"}], "calc": None}
+        llm = FakeLLM("<think>plan</think>" + json.dumps(obj), '<think>verify</think>{"verdict":"yes"}')
+        with patch.object(reason, "evidence", return_value=passages), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="manual p1"):
+            ans = reason.reasoning("BVP 電源異常", llm, passages, ["bvp"], thinking=True)
+        self.assertEqual(ans["status"], "answer")
+        self.assertEqual(ans["advice_decisions"][0]["status"], "kept")
+
+    def test_score_tiny_fixture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gold = Path(tmp) / "gold.jsonl"
+            out = Path(tmp) / "out.jsonl"
+            gold.write_text("\n".join(json.dumps(q) for q in [
+                {"id": "a", "question": "why", "type": "reasoning", "gold": [{"doc_id": "d", "page": 3, "quote": "q"}], "expected": "e"},
+                {"id": "b", "question": "price", "type": "business", "gold": [], "expected": "ask sales"},
+            ]) + "\n", "utf-8")
+            out.write_text("\n".join(json.dumps(r) for r in [
+                {"id": "a", "route": "reasoning", "status": "answer", "reply": "r", "claims": [{"doc_id": "d", "pages": [3, 3]}],
+                 "advice": [{"status": "rewritten", "reason": "safety wording"}, {"status": "dropped", "reason": "failed premise"}]},
+                {"id": "b", "route": "business", "status": "answer", "reply": "sales", "claims": [], "advice": []},
+            ]) + "\n", "utf-8")
+            result, judge = reason_score.score(out, gold)
+            self.assertEqual(result["by_type"]["reasoning"]["gold_page_hit"], 1)
+            self.assertEqual(result["by_type"]["reasoning"]["advice_rewritten"], 1)
+            self.assertEqual(result["by_type"]["reasoning"]["advice_dropped"], 1)
+            self.assertEqual(len(judge), 2)
+            with patch.object(sys, "argv", ["score.py", str(out), "--gold", str(gold)]):
+                reason_score.main()
+            self.assertTrue(Path(str(out) + ".summary.json").exists())
+            self.assertEqual(len(reason_score.rows(Path(str(out) + ".judge.jsonl"))), 2)
+
     def test_router_and_selection(self):
         self.assertEqual(reason.route("PJI 106價位多少", FakeLLM())[0], "business")
         q = "哪款驅動器符合-40~70度的工作環境?"

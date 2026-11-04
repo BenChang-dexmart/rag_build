@@ -21,7 +21,7 @@ def signature(r: dict) -> dict:
             "citations": [c.get("cite") or [c.get("doc_id"), c.get("pages")] for c in claims]}
 
 
-def compare(current: Path, sheet: Path) -> dict:
+def compare(current: Path, sheet: Path | None = None) -> dict:
     base = {r["id"]: r for r in rows(BASE) if r.get("model") == "qwen3.6-27b-int4" and r.get("k") == 10}
     now = {r["id"]: r for r in rows(current)}
     diffs = []
@@ -29,7 +29,7 @@ def compare(current: Path, sheet: Path) -> dict:
         a, b = base.get(id_), now.get(id_)
         if a is None or b is None or signature(a) != signature(b):
             diffs.append({"id": id_, "before": signature(a) if a else None, "after": signature(b) if b else None})
-    sh = rows(sheet)
+    sh = rows(sheet) if sheet is not None else []
     route = collections.defaultdict(lambda: collections.Counter())
     for r in sh:
         route[r.get("route", "unknown")][r.get("status", "unknown")] += 1
@@ -41,7 +41,7 @@ def compare(current: Path, sheet: Path) -> dict:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--current", type=Path, required=True)
-    ap.add_argument("--sheet", type=Path, required=True)
+    ap.add_argument("--sheet", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     result = compare(a.current, a.sheet)

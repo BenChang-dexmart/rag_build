@@ -38,9 +38,11 @@ CODE = ["*.py", "eval/*.py", "eval/reason1/*.py", "gpu_boot.sh", "gpu_mvp3.sh", 
 DATA = ["corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/*.md.figs.json",
         "corpus_v3/figs/*/*.png", "index_mvp3/chunks.jsonl", "index_mvp3/blocks.jsonl", "index_mvp3/report.json",
         "index_mvp3/embeddings/bge-m3/meta.json", "eval/mvp3_dev.jsonl", "gpu_job/mvp3_id_requests.jsonl",
-        "eval/results/MVP4_dev_run12_answers.jsonl", "gpu_job/mvp4_out_run12/qwen3.6-27b.jsonl",
+        "eval/results/MVP4_dev_run12_answers.jsonl", "eval/results/MVP4_dev_hw1_answers.jsonl",
+        "gpu_job/mvp4_out_run12/qwen3.6-27b.jsonl",
         "index/lookup_v3.jsonl", "index/spec_v3.jsonl", "index/cases.jsonl", "eval/reason1/cases_seed.jsonl",
-        "eval/reason1/sheet_dev.jsonl", "corpus_v3/src/*.md", "gpu_job/mvp4_requests_run12.jsonl"]  # PH-11 lookup rows and the claim check need these on the host  # DEMO-1 parity (dev only)
+        "eval/reason1/sheet_dev.jsonl", "eval/reason1/ai_dev.jsonl", "corpus_v3/src/*.md",
+        "gpu_job/mvp4_requests_run12.jsonl"]  # PH-11 lookup rows and the claim check need these on the host  # DEMO-1 parity (dev only)
 SEALED_RX = re.compile(r"holdout|sealed|mvp_dev\.jsonl|benchmark_v|dev_v5")
 
 

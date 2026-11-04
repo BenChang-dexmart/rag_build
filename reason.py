@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import time
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -43,7 +44,7 @@ FIELD_WORD = re.compile(r"溫度|極冷|極熱|\d+\s*度|temperature|電壓|volt
 
 def parse(raw: str) -> dict:
     try:
-        obj = json.loads(raw)
+        obj = json.loads(re.sub(r"<think>.*?</think>", "", raw, flags=re.S).strip())
         return obj if isinstance(obj, dict) else {}
     except (TypeError, ValueError):
         return {}
@@ -154,10 +155,11 @@ def evidence(question: str, manual: list[dict], products: list[str]) -> list[dic
     return out
 
 
-def reasoning_messages(question: str, passages: list[dict]) -> list[dict]:
+def reasoning_messages(question: str, passages: list[dict], max_chars: int | None = None) -> list[dict]:
+    per_passage = max(1, max_chars // max(len(passages), 1)) if max_chars else None
     blocks = "\n\n".join(f"[{i}] {c['title']} ({c['pages'][0]}-{c['pages'][-1]})" +
                          (f"\nCase product: {c['case']['product']}; conditions: {c['case']['conditions']}" if "case" in c else "") +
-                         f"\n{c['text']}" for i, c in enumerate(passages, 1))
+                         f"\n{c['text'][:per_passage] if per_passage else c['text']}" for i, c in enumerate(passages, 1))
     return [{"role": "system", "content": "Return JSON facts, advice, calc. Each fact must cite a numbered passage and verbatim quote. Advice premises are 1-based fact indices or case passage numbers. Advice must follow only those premises; state product and conditions. Never assert a diagnosis or suitability. Optional calc only load_torque with mass_kg and arm_m; no suitability verdict."},
             {"role": "user", "content": f"Question: {question}\nPassages:\n{blocks}"}]
 
@@ -175,10 +177,10 @@ def _case_check(claim: dict, passages: list[dict], question: str) -> tuple | str
     return (f"工程案例 #{c['case']['id']}", 0, 0) if not isinstance(result, str) else result
 
 
-def reasoning(question: str, llm, manual: list[dict], products: list[str]) -> dict:
+def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False) -> dict:
     passages = evidence(question, manual, products)
     try:
-        obj = parse(llm(reasoning_messages(question, passages), CLAIM_SCHEMA))
+        obj = parse(llm(reasoning_messages(question, passages, 7000 if thinking else None), CLAIM_SCHEMA))
     except Exception:
         obj = {}
     kept, dropped, by_index = [], [], {}
@@ -210,12 +212,14 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str]) -> di
                 calc = {"mass_kg": mass, "arm_m": arm, "Nm": round(load_torque(mass, arm), 4)}
         except (KeyError, TypeError, ValueError, OverflowError):
             pass
-    advice = []
+    advice, advice_decisions = [], []
     for raw in obj.get("advice", [])[:3]:
         if not isinstance(raw, dict) or raw.get("kind") not in ("check_item", "possible_cause", "action"):
+            advice_decisions.append({"status": "dropped", "reason": "invalid advice", "claim": raw})
             continue
         if re.search(r"夠用|足夠|適用於|一定|確定|suitable|enough|guarantee", raw.get("text", ""), re.I):
-            dropped.append({"claim": raw, "reason": "unsupported suitability or certainty"}); continue
+            dropped.append({"claim": raw, "reason": "unsupported suitability or certainty"})
+            advice_decisions.append({"status": "dropped", "reason": "unsupported suitability or certainty", "claim": raw}); continue
         refs = raw.get("premises") or []
         premises, case_refs = [], []
         for n in refs:
@@ -227,30 +231,37 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str]) -> di
                     case_refs.append(passages[ix]["case"])
                     premises.append({"quote": passages[ix]["case"]["text"], "passage": ix + 1})
         if len(premises) != len(refs) or not premises:
-            dropped.append({"claim": raw, "reason": "failed premise"}); continue
+            dropped.append({"claim": raw, "reason": "failed premise"})
+            advice_decisions.append({"status": "dropped", "reason": "failed premise", "claim": raw}); continue
         quotes = [p["quote"] for p in premises]
         nums = mvp4.num_tokens(raw.get("text", ""))
         allowed = mvp4.num_tokens(" ".join(quotes)) | (mvp4.num_tokens(f"{calc['Nm']} N·m") if calc else set())
         if not all(mvp4.tok_in(n, allowed) for n in nums):
-            dropped.append({"claim": raw, "reason": "unsupported number"}); continue
+            dropped.append({"claim": raw, "reason": "unsupported number"})
+            advice_decisions.append({"status": "dropped", "reason": "unsupported number", "claim": raw}); continue
         case_meta = [{"product": passages[p["passage"] - 1]["case"]["product"],
                       "conditions": passages[p["passage"] - 1]["case"]["conditions"]}
                      for p in premises if "case" in passages[p["passage"] - 1]]
+        premise_input = json.dumps({"quotes": quotes, "case_context": case_meta,
+                                    "advice": raw, "question": question}, ensure_ascii=False)
         try:
-            v = parse(llm([{"role": "system", "content": "Given ONLY these premise quotes, does the proposed advice follow and apply to the specified product and conditions? Return verdict yes, no, or partial. If unsure, no."},
-                           {"role": "user", "content": json.dumps({"quotes": quotes, "case_context": case_meta,
-                                                                      "advice": raw, "question": question}, ensure_ascii=False)}], VERDICT_SCHEMA)).get("verdict")
+            v = "no" if thinking and len(premise_input) > 7000 else parse(llm([
+                {"role": "system", "content": "Given ONLY these premise quotes, does the proposed advice follow and apply to the specified product and conditions? Return verdict yes, no, or partial. If unsure, no."},
+                {"role": "user", "content": premise_input}], VERDICT_SCHEMA)).get("verdict")
         except Exception:
             v = "no"
+        original = raw
         if v == "no":
             source_text = mvp4.mvp_index.ws(" ".join(quotes))
             check_text = mvp4.mvp_index.ws(raw["text"])
             if raw["kind"] == "check_item" and check_text and mvp4.has(check_text, source_text):
                 raw = dict(raw, text="可檢查：" + raw["text"].lstrip("可檢查："))
             else:
-                dropped.append({"claim": raw, "reason": "premise verdict no"}); continue
+                dropped.append({"claim": raw, "reason": "premise verdict no"})
+                advice_decisions.append({"status": "dropped", "reason": "premise verdict no", "claim": raw}); continue
         elif v != "yes":
-            dropped.append({"claim": raw, "reason": "premise verdict partial/invalid"}); continue
+            dropped.append({"claim": raw, "reason": "premise verdict partial/invalid"})
+            advice_decisions.append({"status": "dropped", "reason": "premise verdict partial/invalid", "claim": raw}); continue
         case_refs += [passages[p["passage"] - 1]["case"] for p in premises if "case" in passages[p["passage"] - 1]]
         if case_refs:
             # A symptom match alone does not prove equal operating conditions.
@@ -258,8 +269,12 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str]) -> di
         elif raw["kind"] == "possible_cause":
             raw = dict(raw, text="可能原因（待工程師確認）：" + raw["text"])
         advice.append(dict(raw, quotes=quotes))
+        advice_decisions.append({"status": "rewritten" if raw["text"] != original["text"] else "kept",
+                                 "reason": "safety wording" if raw["text"] != original["text"] else "premise verified",
+                                 "claim": raw, "original": original if raw["text"] != original["text"] else None})
     if not kept and not advice and not calc:
-        return {"status": "abstain", "reply": HANDOFF, "claims": [], "dropped": dropped}
+        return {"status": "abstain", "reply": HANDOFF, "claims": [], "advice": [],
+                "advice_decisions": advice_decisions, "dropped": dropped}
     fact_lines = []
     for cl in kept:
         c = passages[cl["passage"] - 1]
@@ -270,13 +285,15 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str]) -> di
         advice_lines.append(f"靜態負載力矩 = {calc['mass_kg']:g} kg × 9.80665 m/s² × {calc['arm_m']:g} m = {calc['Nm']:g} N·m；未計加速度、傳動比與工作週期，請工程師確認。")
     return {"status": "answer", "reply": "手冊依據\n" + ("\n".join(fact_lines) or "未找到可引用的手冊事實。") +
             "\n工程建議（依據已核對）\n" + ("\n".join(advice_lines) or "請轉工程師確認。"),
-            "claims": kept, "advice": advice, "calc": calc, "dropped": dropped}
+            "claims": kept, "advice": advice, "advice_decisions": advice_decisions, "calc": calc, "dropped": dropped}
 
 
-def endpoint_llm(messages: list[dict], schema: dict, url: str, model: str, template: dict | None = None) -> str:
-    payload = {"model": model, "messages": messages, "temperature": 0, "seed": 0, "max_tokens": 2000,
+def endpoint_llm(messages: list[dict], schema: dict, url: str, model: str, template: dict | None = None,
+                 thinking: bool = False) -> str:
+    payload = {"model": model, "messages": messages, "temperature": 0, "seed": 0,
+               "max_tokens": 8192 if thinking else 2000,
                "response_format": {"type": "json_schema", "json_schema": {"name": "reason1", "schema": schema}},
-               "chat_template_kwargs": template or {"enable_thinking": False}}
+               "chat_template_kwargs": {**(template or {}), "enable_thinking": thinking}}
     req = Request(url.rstrip("/") + "/v1/chat/completions", data=json.dumps(payload).encode(),
                   headers={"Content-Type": "application/json"}, method="POST")
     with urlopen(req, timeout=180) as resp:
@@ -285,31 +302,48 @@ def endpoint_llm(messages: list[dict], schema: dict, url: str, model: str, templ
 
 def ask_live(engine, question: str) -> dict:
     import llm1_host
+    t0 = time.perf_counter()
     template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
     llm = lambda messages, schema: endpoint_llm(messages, schema, engine.llm_url, engine.llm_model, template)
+    think = os.environ.get("DEXRAG_REASON_THINK") == "1"
+    reason_llm = lambda messages, schema: endpoint_llm(messages, schema, engine.llm_url,
+                                                       engine.llm_model, template, thinking=think)
     kind, mixed = route(question, llm)
+    route_s = time.perf_counter() - t0
     if kind == "fact":
         ans = engine._ask_fact(question)
         ans["route"] = "fact"
         if mixed:
             ans["reply"] += "\n" + ROUTING_REPLY
+        ans.setdefault("timings", {})["route_s"] = round(route_s, 4)
+        ans["timings"]["total_s"] = round(time.perf_counter() - t0, 4)
         return ans
     if kind == "business":
-        return {"status": "answer", "route": kind, "reply": ROUTING_REPLY, "claims": [], "timings": {}, "model": engine.model_name}
+        return {"status": "answer", "route": kind, "reply": ROUTING_REPLY, "claims": [],
+                "timings": {"route_s": round(route_s, 4), "total_s": round(time.perf_counter() - t0, 4)},
+                "model": engine.model_name}
     if kind == "no_data":
-        return {"status": "abstain", "route": kind, "reply": HANDOFF, "claims": [], "timings": {}, "model": engine.model_name}
+        return {"status": "abstain", "route": kind, "reply": HANDOFF, "claims": [],
+                "timings": {"route_s": round(route_s, 4), "total_s": round(time.perf_counter() - t0, 4)},
+                "model": engine.model_name}
     with engine.lock:
+        r0 = time.perf_counter()
         products, _ids, manual = engine.retrieve_chunks(question)
+        retrieval_s = time.perf_counter() - r0
         if kind == "reasoning" and not products:
             return {"status": "clarify", "route": kind, "reply": mvp4.CLARIFY[mvp4.lang(question)],
-                    "claims": [], "timings": {}, "model": engine.model_name}
+                    "claims": [], "timings": {"route_s": round(route_s, 4), "retrieval_s": round(retrieval_s, 4),
+                                              "total_s": round(time.perf_counter() - t0, 4)}, "model": engine.model_name}
+        a0 = time.perf_counter()
         if kind == "selection":
             ans = selection(question, llm, products)
         else:
-            ans = reasoning(question, llm, manual, products)
+            ans = reasoning(question, reason_llm, manual, products, thinking=think)
+        answer_s = time.perf_counter() - a0
     ans["route"] = kind
     ans["model"] = engine.model_name
-    ans.setdefault("timings", {})
+    ans["timings"] = {"route_s": round(route_s, 4), "retrieval_s": round(retrieval_s, 4),
+                      "answer_s": round(answer_s, 4), "total_s": round(time.perf_counter() - t0, 4)}
     ans["claims"] = [{"text": c["text"], "quote": c["quote"], "doc_id": c["cite"][0],
                       "title": c["cite"][0] if c["cite"][0].startswith("工程案例") else engine.titles.get(c["cite"][0], c["cite"][0]),
                       "pages": c["cite"][1:]} for c in ans.get("claims", [])]
@@ -325,6 +359,7 @@ def run(qfile: Path, out: Path, model: str) -> None:
     with out.open("w", encoding="utf-8") as stream:
         for q in (json.loads(s) for s in qfile.read_text("utf-8").splitlines() if s.strip()):
             ans = ask_live(engine, q["question"])
+            ans["advice"] = ans.pop("advice_decisions", [])
             stream.write(json.dumps({"id": q["id"], "model": model, **ans}, ensure_ascii=False) + "\n")
             stream.flush()
             print(q["id"], ans["route"], ans["status"], flush=True)

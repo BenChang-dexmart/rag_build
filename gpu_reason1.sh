@@ -41,10 +41,19 @@ until .venv-llm/bin/python -c "import urllib.request; urllib.request.urlopen('ht
   sleep 2
 done
 export DEMO_LLM_URL="http://127.0.0.1:${PORT}" DEMO_LLM_MODEL="$repo"
-.venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/reason1/sheet_dev.jsonl \
-  --out "gpu_job/reason1_out/sheet_${MODEL}.jsonl"
-.venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/mvp3_dev.jsonl \
+DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/reason1/ai_dev.jsonl \
+  --out "gpu_job/reason1_out/ai_dev_off_${MODEL}.jsonl"
+.venv-llm/bin/python eval/reason1/score.py "gpu_job/reason1_out/ai_dev_off_${MODEL}.jsonl"
+DEXRAG_REASON_THINK=1 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/reason1/ai_dev.jsonl \
+  --out "gpu_job/reason1_out/ai_dev_on_${MODEL}.jsonl"
+.venv-llm/bin/python eval/reason1/score.py "gpu_job/reason1_out/ai_dev_on_${MODEL}.jsonl"
+DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/mvp3_dev.jsonl \
   --out "gpu_job/reason1_out/dev_${MODEL}.jsonl"
+sheet_arg=()
+if [ "${SHEET:-0}" = 1 ]; then
+  DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/reason1/sheet_dev.jsonl \
+    --out "gpu_job/reason1_out/sheet_${MODEL}.jsonl"
+  sheet_arg=(--sheet "gpu_job/reason1_out/sheet_${MODEL}.jsonl")
+fi
 .venv-llm/bin/python eval/reason1/compare.py --current "gpu_job/reason1_out/dev_${MODEL}.jsonl" \
-  --sheet "gpu_job/reason1_out/sheet_${MODEL}.jsonl" \
-  --out "gpu_job/reason1_out/compare_${MODEL}.json"
+  "${sheet_arg[@]}" --out "gpu_job/reason1_out/compare_${MODEL}.json"
