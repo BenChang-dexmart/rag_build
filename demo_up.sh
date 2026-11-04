@@ -5,7 +5,11 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 . ./demo_lib.sh
-MODEL=${MODEL:-qwen3.6-27b-int4} TIER=${TIER:-48}
+MODEL=${MODEL:-qwen3.6-27b-int4}
+# 40, not 48: the live server (bge-m3, mxbai, every chunk's colbert vectors on the GPU) peaks above 9.7 GiB and the
+# host's DCV agent holds about 1 GiB, so the 48 tier left too little (CUDA OOM in rerank, 2026-11-04). 40 gives vLLM
+# 27.7 GiB on the L40S: weights 16.7 GiB plus KV cache for about 5 full-length questions at once.
+TIER=${TIER:-40}
 PACK=gpu_job/mvp3_job.tgz
 BOOTED=0
 fail() {
@@ -25,13 +29,13 @@ say "== 2/5 開 SSH 通道（本機 2222）"
 tunnel22 || fail "SSH 通道失敗"
 
 say "== 3/5 檢查主機上的 DEMO（已裝好就略過）"
-want=$(sha256sum "$PACK" | cut -d' ' -f1)
+want="$(sha256sum "$PACK" | cut -d' ' -f1) $MODEL $TIER"
 have=$("${SSH[@]}" "cat ~/rag/.demo_pack 2>/dev/null; systemctl cat dexmart-demo >/dev/null 2>&1 || echo no-service")
 if [ "$have" != "$want" ]; then
   say "   安裝或更新 DEMO（上傳約 2 分鐘）"
   scp -P 2222 -i "$KEY" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 "$PACK" ubuntu@localhost: \
     || fail "上傳失敗"
-  "${SSH[@]}" "sudo systemctl stop dexmart-demo 2>/dev/null; pkill -f '[g]pu_demo.sh'; pkill -f '[v]llm serve'; pkill -f '[d]emo/server.py'; sleep 3; mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && rm -f ~/mvp3_job.tgz && echo $want > ~/rag/.demo_pack
+  "${SSH[@]}" "sudo systemctl stop dexmart-demo 2>/dev/null; pkill -f '[g]pu_demo.sh'; pkill -f '[v]llm serve'; pkill -f '[d]emo/server.py'; sleep 3; mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && rm -f ~/mvp3_job.tgz && echo '$want' > ~/rag/.demo_pack
 sudo tee /etc/systemd/system/dexmart-demo.service >/dev/null <<UNIT
 [Unit]
 Description=Dexmart DEMO-1 (vLLM + demo/server.py on 127.0.0.1:8800)

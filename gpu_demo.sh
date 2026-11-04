@@ -5,6 +5,7 @@
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 DEXRAG_MVP=3 \
   VLLM_USE_FLASHINFER_SAMPLER=0  # as gpu_hw1.sh: the host has no nvcc for the flashinfer JIT sampler
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True  # demo/server.py: less fragmentation beside vLLM
 
 if [ $# -lt 1 ]; then
     echo "usage: bash gpu_demo.sh <model name> [tier GB]" >&2
