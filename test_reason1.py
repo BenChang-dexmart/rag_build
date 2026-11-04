@@ -28,6 +28,90 @@ class FakeLLM:
 
 
 class Reason1Test(unittest.TestCase):
+    def test_general_principle_checked_and_used_as_premise(self):
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [2, 2], "text": "欠壓警報表示輸入電壓不足。"}
+        obj = {"facts": [{"text": "欠壓警報表示輸入電壓不足。", "passage": 1, "quote": passage["text"]}],
+               "principles": ["導線電阻與長度成正比，電流越大壓降越大（V=I·R）。"],
+               "advice": [{"text": "可能是線路壓降，可先量測輸入端電壓。", "premises": [1, "principle:1"],
+                           "product": "bvp", "conditions": "欠壓警報", "kind": "possible_cause"}], "calc": None}
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 2, 2)), patch.object(mvp4, "where", return_value="manual p2"):
+            got = reason.reasoning("BVP 欠壓警報為什麼發生？", FakeLLM(obj, {"verdict": "yes"}),
+                                   [passage], ["bvp"], check_llm=FakeLLM({"valid": True}, {"verdict": "yes"}))
+        self.assertEqual(got["status"], "answer")
+        self.assertIn("原理 1：", got["reply"])
+        self.assertIn("原理 1", got["advice"][0]["premise_labels"])
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 2, 2)):
+            bad = reason.reasoning("BVP 欠壓警報為什麼發生？", FakeLLM(obj, {"verdict": "yes"}),
+                                   [passage], ["bvp"], check_llm=FakeLLM({"valid": False}))
+        self.assertEqual(bad["advice"], [])
+        self.assertIn("invalid general principle", [d["reason"] for d in bad["dropped"]])
+        self.assertFalse(reason.principle_check(FakeLLM({"valid": True}), "BVP 的額定電流是 9A"))
+
+    def test_high_risk_advice_becomes_measurement_and_engineer_review(self):
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [2, 2], "text": "OC protection occurs on overcurrent."}
+        obj = {"facts": [{"text": "OC protection occurs on overcurrent.", "passage": 1, "quote": passage["text"]}],
+               "advice": [{"text": "Raise the OC protection threshold", "premises": [1], "product": "bvp",
+                           "conditions": "OC alarm", "kind": "action"}], "calc": None}
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 2, 2)), patch.object(mvp4, "where", return_value="manual p2"):
+            got = reason.reasoning("Why is BVP showing OC?", FakeLLM(obj, {"verdict": "yes"}, {"verdict": "yes"}),
+                                   [passage], ["bvp"])
+        self.assertNotIn("Raise", got["reply"])
+        self.assertIn("measure current", got["reply"])
+        self.assertIn("engineer must assess", got["reply"])
+        self.assertEqual(got["advice_decisions"][0]["status"], "rewritten")
+        self.assertTrue(reason.HIGH_RISK.search("更改供電接線"))
+        self.assertTrue(reason.HIGH_RISK.search("提高轉矩限制"))
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 2, 2)), patch.object(mvp4, "where", return_value="manual p2"):
+            obj["advice"][0]["text"] = "Try a more aggressive setup"
+            semantic = reason.reasoning("Why is BVP showing OC?", FakeLLM(obj, {"verdict": "yes"},
+                {"verdict": "yes", "high_risk": True}), [passage], ["bvp"])
+        self.assertIn("engineer must assess", semantic["reply"])
+
+    def test_subquery_union_rerank_and_cap(self):
+        def p(n):
+            return {"chunk_id": str(n), "doc_id": "d", "pages": [n, n], "text": f"text {n}", "title": "manual"}
+        class Engine:
+            ix = type("Ix", (), {"score": lambda self, q, rows: [int(r["chunk_id"]) for r in rows]})()
+            def __init__(self):
+                self.queries = []
+            def retrieve_chunks(self, q):
+                self.queries.append(q)
+                return ["bvp"], [], [p(1), p(2)] if "current" in q else [p(n) for n in range(3, 13)]
+        engine = Engine()
+        got = reason.retrieve_reasoning(engine, "BVP UV", FakeLLM({"queries": ["current", "voltage"]}), ["bvp"], [p(0)])
+        self.assertEqual(len(engine.queries), 2)
+        self.assertEqual(len(got), 10)
+        self.assertEqual(got[0]["chunk_id"], "12")
+        self.assertEqual(len({r["chunk_id"] for r in got}), 10)
+
+    def test_gold_evidence_replaces_retrieval(self):
+        with patch.object(mvp4, "pages_of", return_value={4: "gold page text"}), patch.object(mvp4, "titles", return_value={"bvp-ss-en": "Manual"}):
+            gold = reason.gold_passages({"gold": [{"doc_id": "bvp-ss-en", "page": 4, "quote": "gold"}]})
+        self.assertEqual(gold[0]["text"], "gold page text")
+        class Engine:
+            lock = threading.Lock()
+            model_name = llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+            def retrieve_chunks(self, q):
+                raise AssertionError("retrieval called in gold mode")
+            def _ask_fact(self, q, retrieved=None):
+                return {"status": "abstain", "reply": "none", "claims": []}
+        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value={"status": "answer", "reply": "gold", "claims": [{"text": "x", "quote": "x", "cite": ["bvp-ss-en", 4, 4]}]}):
+            got = reason.ask_live(Engine(), "BVP UV", gold)
+        self.assertEqual(got["reply"], "gold")
+        with patch.object(reason, "route", return_value=("fact", False)):
+            with patch.object(Engine, "_ask_fact", return_value={"status": "answer", "reply": "gold fact", "claims": []}) as fact:
+                self.assertEqual(reason.ask_live(Engine(), "BVP UV", gold)["reply"], "gold fact")
+                self.assertEqual(fact.call_args.kwargs["retrieved"][2], gold)
+        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(Engine, "_ask_fact", return_value={"status": "clarify", "reply": "name product", "claims": []}):
+            self.assertEqual(reason.ask_live(Engine(), "why UV?", gold)["status"], "clarify")
+        with patch.object(reason, "evidence", side_effect=AssertionError("extra evidence")):
+            self.assertEqual(reason.reasoning("BVP UV", FakeLLM({"facts": [], "advice": [], "calc": None}),
+                                             gold, ["bvp"], use_only_manual=True)["status"], "abstain")
+        with self.assertRaises(SystemExit):
+            reason.run(Path("eval/reason1/sheet_dev.jsonl"), Path("/tmp/unused.jsonl"), "fake", True)
+
     def test_rd027_reaches_rated_current_threshold(self):
         q = "我們的轉盤要連續 12 A；只在 OMS1C-N010RE 與 OMS2C-N015RE 間選，哪個電流規格達到？"
         self.assertEqual(reason.selection_params(q, FakeLLM())["mode"], "at_least")
@@ -102,7 +186,7 @@ class Reason1Test(unittest.TestCase):
 
         with patch.dict(os.environ, {"DEXRAG_REASON_THINK": "0"}), patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", side_effect=fake_reasoning), patch.object(reason, "endpoint_llm", side_effect=fake_endpoint):
             reason.ask_live(Engine(), "Why is BVP stopped?")
-        self.assertEqual(calls, [True])
+        self.assertEqual(calls, [False, True])  # subquery split, then premise check
 
     def test_no_data_router_falls_back_to_fact(self):
         self.assertEqual(reason.route("OMS2 為什麼報警", FakeLLM({"route": "no_data"})), ("fact", False))

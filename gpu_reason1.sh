@@ -7,6 +7,7 @@ export PATH="$HOME/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB
   VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
   DEXRAG_MVP=3 DEXRAG_ROUTE=rule DEXRAG_REASON=1 HF_HUB_OFFLINE=1
 MODEL=${MODEL:-qwen3.6-27b-int4}
+[ "$MODEL" = qwen3.6-27b-int4 ] || { echo "Reason-1 round 4 requires qwen3.6-27b-int4" >&2; exit 1; }
 TIER=${TIER:-40}
 PORT=${DEMO_VLLM_PORT:-8000}
 mkdir -p gpu_job/reason1_out
@@ -41,12 +42,21 @@ until .venv-llm/bin/python -c "import urllib.request; urllib.request.urlopen('ht
   sleep 2
 done
 export DEMO_LLM_URL="http://127.0.0.1:${PORT}" DEMO_LLM_MODEL="$repo"
+gold_arg=()
+gold_suffix=""
+if [ "${GOLD:-0}" = 1 ]; then
+  gold_arg=(--gold-evidence)
+  gold_suffix="_gold"
+fi
 DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/reason1/ai_dev.jsonl \
-  --out "gpu_job/reason1_out/ai_dev_off_${MODEL}.jsonl"
-.venv-llm/bin/python eval/reason1/score.py "gpu_job/reason1_out/ai_dev_off_${MODEL}.jsonl"
+  "${gold_arg[@]}" --out "gpu_job/reason1_out/ai_dev_off_${MODEL}${gold_suffix}.jsonl"
+.venv-llm/bin/python eval/reason1/score.py "gpu_job/reason1_out/ai_dev_off_${MODEL}${gold_suffix}.jsonl"
 DEXRAG_REASON_THINK=1 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/reason1/ai_dev.jsonl \
-  --out "gpu_job/reason1_out/ai_dev_on_${MODEL}.jsonl"
-.venv-llm/bin/python eval/reason1/score.py "gpu_job/reason1_out/ai_dev_on_${MODEL}.jsonl"
+  "${gold_arg[@]}" --out "gpu_job/reason1_out/ai_dev_on_${MODEL}${gold_suffix}.jsonl"
+.venv-llm/bin/python eval/reason1/score.py "gpu_job/reason1_out/ai_dev_on_${MODEL}${gold_suffix}.jsonl"
+if [ "${GOLD:-0}" = 1 ]; then
+  exit 0
+fi
 DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/mvp3_dev.jsonl \
   --out "gpu_job/reason1_out/dev_${MODEL}.jsonl"
 sheet_arg=()

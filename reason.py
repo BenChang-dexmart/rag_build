@@ -32,6 +32,7 @@ CLAIM_SCHEMA = {"type": "object", "properties": {
         "product": {"type": ["string", "null"]}, "conditions": {"type": "string"},
         "kind": {"type": "string", "enum": ["check_item", "possible_cause", "action"]}},
         "required": ["text", "premises", "product", "conditions", "kind"]}},
+    "principles": {"type": "array", "items": {"type": "string"}},
     "calc": {"type": ["object", "null"], "properties": {"fn": {"type": "string"},
         "inputs": {"type": "object", "properties": {"mass_kg": {"type": "number"}, "arm_m": {"type": "number"}},
         "required": ["mass_kg", "arm_m"]}}, "required": ["fn", "inputs"]}},
@@ -40,12 +41,16 @@ VERDICT_SCHEMA = {"type": "object", "properties": {"verdict": {"type": "string",
                   "required": ["verdict"]}
 REWRITE_SCHEMA = {"type": "object", "properties": {
     "verdict": {"type": "string", "enum": ["yes", "no", "partial"]},
+    "high_risk": {"type": "boolean"},
     "support": {"type": "array", "items": {"type": "object", "properties": {
         "part": {"type": "string"}, "premises": {"type": "array", "items": {"type": "integer"}},
         "supported": {"type": "boolean"}}, "required": ["part", "premises", "supported"]}},
     "rewrite": {"type": "string"}}, "required": ["verdict", "support", "rewrite"]}
 VOTE_SCHEMA = {"type": "object", "properties": {"matches": {"type": "array", "items": {"type": "integer"}}},
                "required": ["matches"]}
+SUBQUERY_SCHEMA = {"type": "object", "properties": {"queries": {"type": "array", "items": {"type": "string"}}},
+                   "required": ["queries"]}
+PRINCIPLE_SCHEMA = {"type": "object", "properties": {"valid": {"type": "boolean"}}, "required": ["valid"]}
 BUSINESS = re.compile(r"價格|價位|報價|多少錢|交期|保固|免費|樣品|warranty|price|lead\s*time|free\s+sample", re.I)
 ENGINEERING = re.compile(r"保證.*相容|互通性測試報告|guarantee.*compatib|interoperability.*report", re.I)
 SELECT_WORD = re.compile(r"哪款|哪些|哪個|所有型號|推薦|which|recommend|符合|適合|meet|suitable|可否說", re.I)
@@ -53,6 +58,13 @@ FIELD_WORD = re.compile(r"溫度|極冷|極熱|\d+\s*度|temperature|電壓|電�
 NAMED_VALUE = re.compile(r"CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
 MASS = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:kg|公斤|千克)(?![A-Za-z0-9])", re.I)
 ARM = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(cm|公分|m|公尺|米)(?![A-Za-z0-9])", re.I)
+HIGH_RISK = re.compile(
+    r"(?:提高|調高|增加|放寬|取消|關閉|禁用|解除|升高|raise|increase|disable|bypass|remove).{0,25}"
+    r"(?:保護|閾值|門檻|限流|電流限制|轉矩限制|OC|OV|UV|overload|stall|protection|threshold|current limit|torque limit)"
+    r"|(?:保護|閾值|門檻|限流|電流限制|轉矩限制|OC|OV|UV|overload|stall|protection|threshold|current limit|torque limit).{0,25}"
+    r"(?:提高|調高|增加|放寬|取消|關閉|禁用|解除|升高|raise|increase|disable|bypass|remove)"
+    r"|超規格|超出.{0,8}(?:額定|規格)|exceed.{0,15}rat(?:ing|ed)|(?:改|更改|變更|調整|重接|改接|拆除|更換).{0,12}(?:線|接線|供電|電源|電池|wiring|power|supply)"
+    r"|(?:rewire|change wiring|change power|change supply)", re.I)
 
 
 def parse(raw: str) -> dict:
@@ -245,8 +257,28 @@ def reasoning_messages(question: str, passages: list[dict], max_chars: int | Non
     blocks = "\n\n".join(f"[{i}] {c['title']} ({c['pages'][0]}-{c['pages'][-1]})" +
                          (f"\nCase product: {c['case']['product']}; conditions: {c['case']['conditions']}" if "case" in c else "") +
                          f"\n{c['text'][:per_passage] if per_passage else c['text']}" for i, c in enumerate(passages, 1))
-    return [{"role": "system", "content": "Return JSON facts, advice, calc. Answer the question directly: at most 3 directly needed facts and 3 advice items. Preserve mandatory conditions and safety prerequisites before optional detail. No parameter dumps or promotion. Write fact and advice text in the question's language; quotes may stay in the manual's language. Each fact must cite a numbered passage and verbatim quote; never add an explanation absent from that quote. Advice premises are 1-based fact indices, case:<passage number>, or calc. Advice may infer beyond a quote but must follow only those premises; state product and conditions. Never assert a diagnosis or suitability. Optional calc only load_torque with mass_kg and arm_m; no suitability verdict."},
+    return [{"role": "system", "content": "Return JSON facts, principles, advice, calc. Answer the question directly: at most 3 directly needed facts, 3 generic engineering principles, and 3 advice items, each one line. Preserve mandatory conditions and safety prerequisites before optional detail. No parameter dumps or promotion. Write in the question's language; quotes may stay in the manual's language. Each fact must cite a numbered passage and verbatim quote; never add an explanation absent from that quote. A principle must be a standard general electrical/mechanical/control principle, with no product-specific claim or number (symbols/formulas are fine). Advice premises are 1-based fact indices, principle:<1-based index>, case:<passage number>, or calc. Advice may infer beyond a quote but must follow only those premises; state product and conditions. Diagnose only as a possible cause with a verification step. Never instruct raising/disabling protection, exceeding ratings, increasing current/torque limits, or changing wiring/power; propose checks and engineering review instead. Optional calc only load_torque with mass_kg and arm_m; no suitability verdict."},
             {"role": "user", "content": f"Question: {question}\nPassages:\n{blocks}"}]
+
+
+def principle_check(llm, principle: str) -> bool:
+    if not principle.strip() or re.search(r"\d", principle):
+        return False
+    try:
+        return parse(llm([
+            {"role": "system", "content": "Decide if this is a standard, widely accepted generic electrical, mechanical, or control principle. It must contain no product-specific value, model capability, or Dexmart-specific claim; no numeric values except symbols/formulas. It must be appropriately qualified, never an absolute diagnosis or instruction to change hardware. Return valid=false if uncertain. JSON only."},
+            {"role": "user", "content": principle}], PRINCIPLE_SCHEMA)).get("valid") is True
+    except Exception:
+        return False
+
+
+def safe_high_risk_text(question: str, advice: str) -> str:
+    zh = mvp4.lang(question) == "zh"
+    if re.search(r"線|接線|供電|電源|電池|wiring|power|supply", advice, re.I):
+        return ("可先量測供電並核對接線圖與額定值；此類調整需由工程師評估。" if zh else
+                "First measure the supply and verify the wiring diagram and ratings; an engineer must assess such changes.")
+    return ("可先量測電流、電壓及保護事件，核對手冊額定值；此類調整需由工程師評估。" if zh else
+            "First measure current, voltage, and protection events, then check the manual ratings; an engineer must assess such changes.")
 
 
 def _case_check(claim: dict, passages: list[dict], question: str) -> tuple | str:
@@ -306,7 +338,7 @@ def consistent_advice(samples: list[dict], llm) -> set[int]:
 def premise_check(llm, premise_input: str, n_premises: int) -> dict:
     try:
         obj = parse(llm([
-            {"role": "system", "content": "Check EVERY distinct assertion in the conclusion, including causal, usual/typical, wiring, and action claims. For each part, name the 1-based premise numbers that support it. A part with no premise is unsupported and forces partial. Product and conditions must match. Return verdict yes only if all parts follow; partial if any part lacks support. For partial, return a concise supportable rewording as a possible cause or suggested check; omit all unsupported assertions. If none is supportable, return no with empty rewrite. JSON only."},
+            {"role": "system", "content": "Check EVERY distinct assertion in the conclusion, including causal, usual/typical, wiring, and action claims. For each part, name the 1-based premise numbers that support it. A part with no premise is unsupported and forces partial. Product and conditions must match. Set high_risk=true if the advice raises/disables a protection threshold, exceeds a rating, raises a current/torque limit, changes wiring/power, or could damage hardware or injure someone. Return verdict yes only if all parts follow; partial if any part lacks support. For partial, return a concise supportable rewording as a possible cause or suggested check; omit all unsupported assertions. If none is supportable, return no with empty rewrite. JSON only."},
             {"role": "user", "content": premise_input}], REWRITE_SCHEMA))
     except Exception:
         return {"verdict": "no"}
@@ -322,8 +354,8 @@ def premise_check(llm, premise_input: str, n_premises: int) -> dict:
 
 
 def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False,
-              sample_llm=None, check_llm=None) -> dict:
-    passages = evidence(question, manual, products, llm)
+              sample_llm=None, check_llm=None, use_only_manual: bool = False) -> dict:
+    passages = manual if use_only_manual else evidence(question, manual, products, llm)
     samples = generate_samples(question, passages, llm, thinking, sample_llm)
     obj = samples[0]
     votes = consistent_advice(samples, llm)
@@ -349,6 +381,12 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             cl["cite"] = list(result)
             kept.append(cl)
             by_index[fact_index] = cl
+    principles = {}
+    for principle_index, item in enumerate(obj.get("principles", [])[:3], 1):
+        if isinstance(item, str) and principle_check(checker, item):
+            principles[principle_index] = item.strip()
+        else:
+            dropped.append({"claim": item, "reason": "invalid general principle"})
     calc = None
     sized = sizing_inputs(question)
     if sized:
@@ -397,6 +435,11 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             elif n == "calc" and calc:
                 premises.append({"quote": f"{calc['Nm']:g} N·m", "calc": calc})
                 premise_labels.append("計算")
+            elif isinstance(n, str) and re.fullmatch(r"principle:\d+", n):
+                principle = principles.get(int(n.split(":")[1]))
+                if principle:
+                    premises.append({"quote": principle, "principle": principle})
+                    premise_labels.append(f"原理 {n.split(':')[1]}")
         if len(premises) != len(refs) or not premises:
             dropped.append({"claim": raw, "reason": "failed premise"})
             advice_decisions.append({"status": "dropped", "reason": "failed premise", "claim": raw}); continue
@@ -439,18 +482,24 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             why = "premise verdict no" if v == "no" else "premise verdict partial/invalid"
             dropped.append({"claim": raw, "reason": why})
             advice_decisions.append({"status": "dropped", "reason": why, "claim": raw}); continue
+        if HIGH_RISK.search(raw["text"]) or check.get("high_risk") is True:
+            raw = dict(raw, text=safe_high_risk_text(question, raw["text"]), kind="check_item")
         if case_refs:
             # A symptom match alone does not prove equal operating conditions.
             raw = dict(raw, text="可能可檢查：" + raw["text"] + "；請工程師確認適用條件")
         elif raw["kind"] == "possible_cause":
-            raw = dict(raw, text="可能原因（待工程師確認）：" + raw["text"])
+            cause = raw["text"]
+            if not re.search(r"量測|確認|檢查|核對|測試|measure|verify|check|test", cause, re.I):
+                cause += ("；可先核對現場條件與手冊記載。" if mvp4.lang(question) == "zh" else
+                          "; first verify the observed conditions against the manual.")
+            raw = dict(raw, text=("可能原因：" if mvp4.lang(question) == "zh" else "Possible cause: ") + cause)
         advice.append(dict(raw, quotes=quotes, premise_labels=premise_labels))
         advice_decisions.append({"status": "rewritten" if raw["text"] != original["text"] else "kept",
                                  "reason": "safety wording" if raw["text"] != original["text"] else "premise verified",
                                  "claim": raw, "original": original if raw["text"] != original["text"] else None})
     if not kept and not advice and not calc:
         return {"status": "abstain", "reply": handoff(question), "claims": [], "advice": [],
-                "advice_decisions": advice_decisions, "dropped": dropped}
+                "principles": principles, "advice_decisions": advice_decisions, "dropped": dropped}
     fact_lines = []
     for n, cl in by_index.items():
         c = passages[cl["passage"] - 1]
@@ -460,6 +509,10 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
     advice_lines = [("推論：因 " if zh else "Inference: because ") +
                     ("＋" if zh else " + ").join(a["premise_labels"]) +
                     (" → 結論：" if zh else " → conclusion: ") + a["text"] for a in advice]
+    used_principles = {int(n.split(":")[1]) for a in advice for n in a["premises"]
+                       if isinstance(n, str) and re.fullmatch(r"principle:\d+", n)}
+    principle_lines = [f"原理 {i}：{p}" if zh else f"Principle {i}: {p}"
+                       for i, p in principles.items() if i in used_principles]
     if calc:
         if zh:
             advice_lines.append(f"靜態負載力矩 = {calc['mass_kg']:g} kg × 9.80665 m/s² × {calc['arm_m']:g} m = {calc['Nm']:g} N·m；未計加速度、傳動比與工作週期，請工程師確認。")
@@ -468,6 +521,8 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
     fact_head = "手冊依據" if zh else "Manual evidence"
     advice_head = "工程建議（依據已核對）" if zh else "Engineering guidance (verified premises)"
     reply = fact_head + "\n" + ("\n".join(fact_lines) or ("未找到可引用的手冊事實。" if zh else "No citable manual fact found."))
+    if principle_lines and (advice or kept):
+        reply += "\n" + "\n".join(principle_lines)
     if advice_lines:
         reply += "\n" + advice_head + "\n" + "\n".join(advice_lines)
     elif kept and obj.get("advice"):
@@ -478,7 +533,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
     elif not kept and not calc:
         reply += "\n" + ("請轉工程師確認。" if zh else "Please ask engineering to confirm.")
     return {"status": "answer", "reply": reply,
-            "claims": kept, "advice": advice, "advice_decisions": advice_decisions, "calc": calc, "dropped": dropped}
+            "claims": kept, "principles": principles, "advice": advice, "advice_decisions": advice_decisions, "calc": calc, "dropped": dropped}
 
 
 def endpoint_llm(messages: list[dict], schema: dict, url: str, model: str, template: dict | None = None,
@@ -511,7 +566,55 @@ def routing_reply(question: str) -> str:
     return "Please ask sales to confirm price, lead time, and warranty." if mvp4.lang(question) == "en" else ROUTING_REPLY
 
 
-def ask_live(engine, question: str) -> dict:
+def subqueries(question: str, llm) -> list[str]:
+    try:
+        obj = parse(llm([
+            {"role": "system", "content": "Split this engineering question into 2 or 3 short, independently verifiable manual-search subqueries. Preserve the original product and key identifiers in each. Search distinct evidence needs such as alarm threshold, acceleration current, and supply voltage drop. Do not invent facts, model names, or numbers. Return JSON only."},
+            {"role": "user", "content": question}], SUBQUERY_SCHEMA))
+        found = obj.get("queries")
+        if isinstance(found, list) and 2 <= len(found) <= 3 and all(isinstance(q, str) and 3 <= len(q.strip()) <= 180 for q in found):
+            unique = list(dict.fromkeys(q.strip() for q in found))
+            if len(unique) >= 2:
+                return unique
+    except Exception:
+        pass
+    return []
+
+
+def retrieve_reasoning(engine, question: str, llm, products: list[str], manual: list[dict]) -> list[dict]:
+    queries = subqueries(question, llm)
+    if not queries:
+        return manual
+    candidates = list(manual)
+    seen = {p.get("chunk_id", (p["doc_id"], tuple(p["pages"]), p["text"])) for p in candidates}
+    for query in queries:
+        routed, _, passages = engine.retrieve_chunks(question + " " + query)
+        if products and not set(routed) & set(products):
+            continue
+        for p in passages:
+            key = p.get("chunk_id", (p["doc_id"], tuple(p["pages"]), p["text"]))
+            if key not in seen:
+                candidates.append(p)
+                seen.add(key)
+    if hasattr(engine, "ix") and len(candidates) > 1:
+        scores = engine.ix.score(question, candidates)  # the live T48 cross encoder, on the union
+        candidates = [p for _, p in sorted(zip(scores, candidates), key=lambda row: -row[0])]
+    return candidates[:max(len(manual), 10)]
+
+
+def gold_passages(q: dict) -> list[dict]:
+    passages, seen = [], set()
+    for row in q.get("gold", []):
+        doc, page = row["doc_id"], row["page"]
+        if (doc, page) in seen:
+            continue
+        seen.add((doc, page))
+        passages.append({"doc_id": doc, "title": mvp4.titles()[doc], "pages": [page, page],
+                         "text": mvp4.pages_of(doc)[page]})
+    return passages
+
+
+def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
     import llm1_host
     t0 = time.perf_counter()
     template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
@@ -524,7 +627,13 @@ def ask_live(engine, question: str) -> dict:
     kind, mixed = route(question, llm)
     route_s = time.perf_counter() - t0
     if kind == "fact":
-        ans = engine._ask_fact(question)
+        if gold is None:
+            ans = engine._ask_fact(question)
+        else:
+            products = resolve_products(question)
+            if not products and gold and hasattr(engine, "rule"):
+                products = engine.rule.route(question)
+            ans = engine._ask_fact(question, retrieved=(products, [], gold))
         ans["route"] = "fact"
         if mixed:
             ans["reply"] += "\n" + routing_reply(question)
@@ -537,16 +646,24 @@ def ask_live(engine, question: str) -> dict:
                 "model": engine.model_name}
     with engine.lock:
         r0 = time.perf_counter()
-        products, _ids, manual = engine.retrieve_chunks(question)
         explicit = resolve_products(question)
-        if explicit and not set(explicit) & set(products):
-            routed, ids, passages = engine.retrieve_chunks(question + " " + explicit[0])
-            if set(routed) & set(explicit):
-                products, _ids, manual = routed, ids, passages
-            else:
-                manual, _ids = [], []
-        if explicit:
+        if gold is not None:
+            manual, _ids = gold, []
             products = explicit
+            if not products and gold and hasattr(engine, "rule"):
+                products = engine.rule.route(question)
+        else:
+            products, _ids, manual = engine.retrieve_chunks(question)
+            if explicit and not set(explicit) & set(products):
+                routed, ids, passages = engine.retrieve_chunks(question + " " + explicit[0])
+                if set(routed) & set(explicit):
+                    products, _ids, manual = routed, ids, passages
+                else:
+                    manual, _ids = [], []
+            if explicit:
+                products = explicit
+            if kind == "reasoning" and sizing_inputs(question) is None:
+                manual = retrieve_reasoning(engine, question, llm, products, manual)
         retrieval_s = time.perf_counter() - r0
     fact = engine._ask_fact(question, retrieved=(products, _ids, manual))
     if fact["status"] == "clarify" and not explicit:
@@ -566,7 +683,7 @@ def ask_live(engine, question: str) -> dict:
                                                                        thinking=think and not sizing,
                                                                        temperature=.7, seed=i + 1)
                 ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing,
-                                sample_llm=sample_llm, check_llm=check_llm)
+                                sample_llm=sample_llm, check_llm=check_llm, use_only_manual=gold is not None)
         answer_s = time.perf_counter() - a0
         meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
                       (kind == "selection" and ans.get("coverage")))
@@ -584,15 +701,19 @@ def ask_live(engine, question: str) -> dict:
     return ans
 
 
-def run(qfile: Path, out: Path, model: str) -> None:
+def run(qfile: Path, out: Path, model: str, gold_evidence: bool = False) -> None:
     from demo.server import DemoEngine
+    if gold_evidence and qfile.resolve() != (ROOT / "eval/reason1/ai_dev.jsonl").resolve():
+        raise SystemExit("REFUSED: --gold-evidence is only for eval/reason1/ai_dev.jsonl")
     if out.exists():
         raise SystemExit(f"REFUSED: {out} already exists")
     engine = DemoEngine(device="cuda", model_name=model)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8") as stream:
         for q in (json.loads(s) for s in qfile.read_text("utf-8").splitlines() if s.strip()):
-            ans = ask_live(engine, q["question"])
+            ans = ask_live(engine, q["question"], gold_passages(q) if gold_evidence else None)
+            if gold_evidence:
+                ans["diagnostic"] = "gold_evidence"
             ans["advice"] = ans.pop("advice_decisions", [])
             stream.write(json.dumps({"id": q["id"], "model": model, **ans}, ensure_ascii=False) + "\n")
             stream.flush()
@@ -605,10 +726,11 @@ if __name__ == "__main__":
     ap.add_argument("--qfile", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--model", default="qwen3.6-27b-int4")
+    ap.add_argument("--gold-evidence", action="store_true", help="ai_dev diagnostic: replace retrieval with gold document pages")
     a = ap.parse_args()
     if a.run:
         if not a.qfile or not a.out:
             ap.error("--run needs --qfile and --out")
-        run(a.qfile, a.out, a.model)
+        run(a.qfile, a.out, a.model, a.gold_evidence)
     else:
         ap.print_help()
