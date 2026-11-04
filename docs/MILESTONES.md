@@ -4417,6 +4417,8 @@ Specs and selection (spec_v3 covers them); new corpus text; a graph database; Mi
 ### Result
 
 - 2026-11-04 G0 (agy, `eval/graph1/g0_audit.json`): 12 / 12 misses reachable by an entity (alarm edge 5, I/O edge 3, protocol edge 3, Lookup-2 already 1). Corpus tables found: alarm 32, I/O 62, protection 60, protocol 198, parameter 468 pages-or-sections across 27 documents. Go. Optimistic: agy judged reachability, not a retrieval run.
+- 2026-11-05 build (Codex extraction, gap fill, audit of 615 flagged edges, then full verification of every edge): 2,421 edges, 0 invalid. agy page-image samples of 100: 91 (first build), 96 (after flagged-edge audit), 100 (after full verification; `eval/graph1/a4c_agy.jsonl`).
+- 2026-11-05 GPU (ai_dev think off, `gpu_job/reason1_out/night_2026-11-05/`): reasoning gold page cited g1a 15 / 26 (1,840 edges), g1b 15 / 26 (2,593), g1c 16 / 26 (audited 2,393 + graph page ranking); evidence union hit 19 / 19 on reasoning-routed rows (g1b 16 / 19). Sealed /data/graph1-sealed (30, counts only): 16 / 30 gold page cited (53 %); 24 / 30 routed to fact. **Item 5 not met** (≥ 22 / 26 and ≥ 85 %). Strict scoring counts only the gold page: both judges marked 5–6 of the ai_dev misses as citing an equivalent page (same table in the other-language manual or the spec sheet); whether equivalents count is an operator decision, gold not changed.
 
 ## Graph-2（診斷鏈當前提、同事實合併）— spec 2026-11-05, written by claude_2; operator approved 2026-11-05 「核准提前」 (Graph-2 item 1 and node merge pulled forward before the DEMO; DEMO default unchanged)
 
@@ -4433,6 +4435,9 @@ Why: Graph-1 run g1a (ai_dev think off, DEXRAG_GRAPH=1, 1,840 edges): reasoning 
 Symptom nodes, model hierarchy, rerank integration, fact-route use (Graph-2 later items, docs/GRAPH_ROADMAP.md stage B); multi-turn.
 
 ### Result
+
+- 2026-11-05 implemented behind `DEXRAG_GRAPH2=1` (items 1–2), plus graph page ranking and fact-route graph use behind the same flag (not in the items above; operator approval for the spec wording pending). ai_dev think off: reasoning gold page cited g2a 19 / 26 (unaudited graph), g2b 20 / 26 (audited graph) vs Graph-1 g1c 16 / 26. Judges on g2b (Codex / agy): correct 24 / 32, factual errors 1 / 0, none flagged by both. Sealed g1 (30): 16 / 30 cited, same as Graph-1; factual error flagged by both judges 1 (g1h-019, model mapping) of 22 answered; 8 / 30 should-have-answered (both judges). New sealed /data/graph2-sealed (30, agy-written): 21 / 30 cited (Graph-1 21 / 30), factual errors by both judges 0, should-have-answered 3.
+- 2026-11-05 g2c (after the clarify fix, commit 4019172): ai_dev outcome ok 39 → 44 / 48 (rd-032/033/037/045/046 fixed), reasoning cited 19 / 26 (rd-002 cited dev-um-zh p4 instead of p26-27, generation variance); sealed g1 16 / 30 and g2 21 / 30 unchanged.
 
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
