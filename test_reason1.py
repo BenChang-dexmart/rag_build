@@ -22,10 +22,88 @@ class FakeLLM:
 
     def __call__(self, messages, schema):
         answer = next(self.answers)
+        if schema is reason.REWRITE_SCHEMA and isinstance(answer, dict) and answer.get("verdict") == "yes" and "support" not in answer:
+            answer = {**answer, "support": [{"part": "supported conclusion", "premises": [1], "supported": True}], "rewrite": ""}
         return answer if isinstance(answer, str) else json.dumps(answer)
 
 
 class Reason1Test(unittest.TestCase):
+    def test_rd027_reaches_rated_current_threshold(self):
+        q = "我們的轉盤要連續 12 A；只在 OMS1C-N010RE 與 OMS2C-N015RE 間選，哪個電流規格達到？"
+        self.assertEqual(reason.selection_params(q, FakeLLM())["mode"], "at_least")
+        got = reason.selection(q, FakeLLM({"verdict": "yes"}), ["oms1", "oms2"])
+        self.assertIn("OMS2C-N015RE", got["reply"])
+        self.assertNotIn("沒有符合條件", got["reply"])
+
+    def test_irrelevant_case_filtered_before_generation(self):
+        manual = [{"doc_id": "dev-com-zh", "title": "manual", "pages": [2, 2],
+                   "text": "閃 4 下為過電壓。"}]
+        case = {"id": "case-005", "product": None, "symptom": "跳 OC 過電流保護", "conditions": "加速時",
+                "text": "提高過電流保護閾值"}
+        with patch.object(cases, "search", return_value=[case]), patch.object(reason.spec_v3, "load", return_value=[]):
+            got = reason.evidence("DEV 減速時閃 4 下", manual, ["dev"], FakeLLM({"verdict": "no"}))
+            matching = reason.evidence("DEV 減速時閃 4 下", manual, ["dev"], FakeLLM({"verdict": "yes"}))
+        self.assertEqual(got, manual)
+        self.assertEqual(matching[-1]["case"]["id"], "case-005")
+        self.assertFalse(reason.case_relevant("DEV 閃 4 下", {**case, "product": "bvp"}, ["dev"], FakeLLM()))
+
+    def test_consistency_vote_and_facts_only_fallback(self):
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [1, 1], "text": "Check the input supply."}
+        fact = {"text": "Check the input supply.", "passage": 1, "quote": "Check the input supply."}
+        advice = {"text": "Check the input supply.", "premises": [1], "product": "bvp", "conditions": "",
+                  "kind": "check_item"}
+        unsupported = {"text": "Replace the motor.", "premises": [1], "product": "bvp", "conditions": "",
+                       "kind": "action"}
+        samples = [{"facts": [fact], "advice": [advice, unsupported], "calc": None},
+                   {"facts": [], "advice": [advice], "calc": None},
+                   {"facts": [], "advice": [], "calc": None}]
+        sample_llm = lambda messages, schema, i: json.dumps(samples[i])
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="manual p1"):
+            got = reason.reasoning("Why is BVP stopped?", FakeLLM({"matches": [1]}, {"verdict": "yes"},
+                {"verdict": "yes"}), [passage], ["bvp"], sample_llm=sample_llm)
+            self.assertEqual(len(got["claims"]), 1)
+            self.assertEqual(len(got["advice"]), 1)
+            self.assertIn("inconsistent conclusion", [d["reason"] for d in got["dropped"]])
+            no_votes = reason.reasoning("Why is BVP stopped?", FakeLLM({"matches": []}, {"verdict": "yes"}),
+                                        [passage], ["bvp"], sample_llm=sample_llm)
+        self.assertEqual(len(no_votes["advice"]), 0)
+        self.assertIn("Suggested check:", no_votes["reply"])
+        self.assertEqual(len(no_votes["claims"]), 1)
+
+    def test_premise_support_required_for_every_part(self):
+        payload = json.dumps({"premises": [{"fact": "Overcurrent alarm", "quote": "Overcurrent alarm"}],
+                              "advice": {"text": "Uphill load is usually the cause"}})
+        check = reason.premise_check(FakeLLM({"verdict": "yes", "support": [
+            {"part": "uphill usually causes it", "premises": [], "supported": False}], "rewrite": "Check the overload alarm"}),
+            payload, 1)
+        self.assertEqual(check["verdict"], "partial")
+
+    def test_live_premise_checker_always_thinks(self):
+        class Engine:
+            lock = threading.Lock()
+            model_name = llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+
+            def retrieve_chunks(self, question):
+                return ["bvp"], [], []
+
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "abstain", "reply": "none", "claims": []}
+
+        calls = []
+        def fake_endpoint(messages, schema, url, model, template=None, thinking=False, **kwargs):
+            calls.append(thinking)
+            return '{"verdict":"yes","support":[{"part":"check","premises":[1],"supported":true}],"rewrite":""}'
+
+        def fake_reasoning(question, llm, manual, products, **kwargs):
+            kwargs["check_llm"]([], reason.REWRITE_SCHEMA)
+            return {"status": "abstain", "reply": reason.HANDOFF, "claims": []}
+
+        with patch.dict(os.environ, {"DEXRAG_REASON_THINK": "0"}), patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", side_effect=fake_reasoning), patch.object(reason, "endpoint_llm", side_effect=fake_endpoint):
+            reason.ask_live(Engine(), "Why is BVP stopped?")
+        self.assertEqual(calls, [True])
+
     def test_no_data_router_falls_back_to_fact(self):
         self.assertEqual(reason.route("OMS2 為什麼報警", FakeLLM({"route": "no_data"})), ("fact", False))
         self.assertTrue(reason_score.route_ok("no_data", "fact"))
@@ -89,14 +167,14 @@ class Reason1Test(unittest.TestCase):
                 return {"status": "abstain", "reply": "none", "claims": []}
 
         calls = []
-        def fake_endpoint(messages, schema, url, model, template=None, thinking=False):
+        def fake_endpoint(messages, schema, url, model, template=None, thinking=False, **kwargs):
             calls.append(thinking)
             return '{"facts": [], "advice": [], "calc": null}'
 
         with patch.dict(os.environ, {"DEXRAG_REASON_THINK": "1"}), patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "evidence", return_value=[]), patch.object(reason, "endpoint_llm", side_effect=fake_endpoint):
             live = reason.ask_live(Engine(), q)
         self.assertEqual(live["status"], "answer")
-        self.assertEqual(calls, [False])
+        self.assertEqual(calls, [False, False, False])
 
     def test_reasoning_keeps_checked_fact_claims(self):
         class Engine:
@@ -156,7 +234,8 @@ class Reason1Test(unittest.TestCase):
         passages = [{"doc_id": "bvp-ss-en", "title": "manual", "pages": [1, 1], "text": "檢查接線及電源。"}]
         obj = {"facts": [{"text": "檢查接線及電源。", "passage": 1, "quote": "檢查接線及電源。"}],
                "advice": [{"text": "檢查接線及電源。", "premises": [1], "product": "bvp", "conditions": "", "kind": "check_item"}], "calc": None}
-        llm = FakeLLM("<think>plan</think>" + json.dumps(obj), '<think>verify</think>{"verdict":"yes"}', '{"verdict":"yes"}')
+        llm = FakeLLM("<think>plan</think>" + json.dumps(obj), '<think>verify</think>{"verdict":"yes"}',
+                      {"verdict":"yes", "support":[{"part":"check wiring", "premises":[1], "supported":True}], "rewrite":""})
         with patch.object(reason, "evidence", return_value=passages), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="manual p1"):
             ans = reason.reasoning("BVP 電源異常", llm, passages, ["bvp"], thinking=True)
         self.assertEqual(ans["status"], "answer")
@@ -282,9 +361,11 @@ class Reason1Test(unittest.TestCase):
         obj = {"facts": [{"text": "檢查接線及電源。", "passage": 1, "quote": "檢查接線及電源。"}],
                "advice": [{"text": "檢查接線及電源", "premises": [1], "product": "bvp", "conditions": "", "kind": "check_item"}], "calc": None}
         with patch.object(reason, "evidence", return_value=passages), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="manual p1"):
-            ans = reason.reasoning("BVP 電源異常", FakeLLM(obj, {"verdict": "yes"}, {"verdict": "partial"}), passages, ["bvp"])
+            ans = reason.reasoning("BVP 電源異常", FakeLLM(obj, {"verdict": "yes"},
+                {"verdict": "partial", "support": [{"part": "unproven", "premises": [], "supported": False}], "rewrite": "檢查接線及電源"},
+                {"verdict": "yes"}), passages, ["bvp"])
         self.assertEqual(len(ans["advice"]), 1)
-        self.assertTrue(ans["advice"][0]["text"].startswith("可檢查："))
+        self.assertTrue(ans["advice"][0]["text"].startswith("建議檢查："))
         self.assertIn("推論：因 [1] manual p1 → 結論：", ans["reply"])
 
     def test_inference_uses_surviving_fact_and_calc_premises(self):

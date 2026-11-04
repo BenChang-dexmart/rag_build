@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
@@ -37,6 +38,14 @@ CLAIM_SCHEMA = {"type": "object", "properties": {
     "required": ["facts", "advice", "calc"]}
 VERDICT_SCHEMA = {"type": "object", "properties": {"verdict": {"type": "string", "enum": ["yes", "no", "partial"]}},
                   "required": ["verdict"]}
+REWRITE_SCHEMA = {"type": "object", "properties": {
+    "verdict": {"type": "string", "enum": ["yes", "no", "partial"]},
+    "support": {"type": "array", "items": {"type": "object", "properties": {
+        "part": {"type": "string"}, "premises": {"type": "array", "items": {"type": "integer"}},
+        "supported": {"type": "boolean"}}, "required": ["part", "premises", "supported"]}},
+    "rewrite": {"type": "string"}}, "required": ["verdict", "support", "rewrite"]}
+VOTE_SCHEMA = {"type": "object", "properties": {"matches": {"type": "array", "items": {"type": "integer"}}},
+               "required": ["matches"]}
 BUSINESS = re.compile(r"價格|價位|報價|多少錢|交期|保固|免費|樣品|warranty|price|lead\s*time|free\s+sample", re.I)
 ENGINEERING = re.compile(r"保證.*相容|互通性測試報告|guarantee.*compatib|interoperability.*report", re.I)
 SELECT_WORD = re.compile(r"哪款|哪些|哪個|所有型號|推薦|which|recommend|符合|適合|meet|suitable|可否說", re.I)
@@ -108,7 +117,7 @@ def selection_params(question: str, llm) -> dict | None:
         named = NAMED_VALUE.search(question) if field in ("interfaces", "feedback") else None
         ip = re.search(r"\bIP\s*\d{2}\b", question, re.I) if field == "ip_rating" else None
         if values:
-            lower = bool(re.search(r"至少|以上|>=|at\s+least|minimum", q, re.I))
+            lower = bool(re.search(r"至少|以上|達到|不低於|>=|at\s+least|minimum", q, re.I))
             upper = bool(re.search(r"以下|不超過|<=|at\s+most|maximum|under|below", q, re.I))
             if lower and len(values) == 1:
                 return {"field": field, "lo": values[0], "hi": None, "mode": "at_least"}
@@ -199,10 +208,24 @@ def case_passage(case: dict, fallback_doc: str) -> dict:
             "text": case["text"], "case": case}
 
 
-def evidence(question: str, manual: list[dict], products: list[str]) -> list[dict]:
+def case_relevant(question: str, case: dict, products: list[str], llm, manual: list[dict] | None = None) -> bool:
+    if case.get("product") is not None and case["product"] not in products:
+        return False
+    payload = {"question": question, "symptom": case["symptom"], "conditions": case["conditions"],
+               "manual_context": [p["text"][:600] for p in (manual or [])[:2]]}
+    try:
+        return parse(llm([
+            {"role": "system", "content": "Do the case symptom and conditions match the customer's symptom? Compare fault type and operating event. Use manual context only to identify the customer's fault, never to invent a match. An overcurrent case does not match an overvoltage alarm. Shared product words alone are insufficient. If the fault cannot be identified, return no. JSON only."},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}], VERDICT_SCHEMA)).get("verdict") == "yes"
+    except Exception:
+        return False
+
+
+def evidence(question: str, manual: list[dict], products: list[str], llm=None) -> list[dict]:
     out = list(manual)
     fallback_doc = manual[0]["doc_id"] if manual else next(iter(mvp4.titles()))
-    out += [case_passage(c, fallback_doc) for c in cases.search(question, products)]
+    out += [case_passage(c, fallback_doc) for c in cases.search(question, products)
+            if llm is not None and case_relevant(question, c, products, llm, manual)]
     # Add only matching product and field rows; every quote is already checked during spec_v3 build.
     f = selection_params(question, lambda *_: "{}")
     field = f["field"] if f else ("supply_voltage" if re.search(r"電壓|電池|UV|voltage|battery", question, re.I) else
@@ -253,12 +276,58 @@ def entails(llm, quote: str, claim: str, question: str, model: str | None = None
     return verdict == "yes"
 
 
-def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False) -> dict:
-    passages = evidence(question, manual, products)
+def generate_samples(question: str, passages: list[dict], llm, thinking: bool, sample_llm=None) -> list[dict]:
+    messages = reasoning_messages(question, passages, 7000 if thinking else None)
+    def one(fn):
+        try:
+            return parse(fn(messages, CLAIM_SCHEMA))
+        except Exception:
+            return {}
+    if sample_llm is None:
+        return [one(llm)]
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        return list(pool.map(lambda i: one(lambda m, s: sample_llm(m, s, i)), range(3)))
+
+
+def consistent_advice(samples: list[dict], llm) -> set[int]:
+    primary = samples[0].get("advice", [])[:3]
+    if len(samples) < 3 or not primary:
+        return set(range(1, len(primary) + 1))
+    payload = {"primary": primary, "other_samples": [s.get("advice", [])[:3] for s in samples[1:]]}
     try:
-        obj = parse(llm(reasoning_messages(question, passages, 7000 if thinking else None), CLAIM_SCHEMA))
+        result = parse(llm([
+            {"role": "system", "content": "For each numbered primary advice item, decide if at least one of the other TWO samples reaches the same conclusion for the same premises, product, conditions, and kind. Similar topic or kind alone is not enough. Return only matching 1-based primary indices in matches. JSON only."},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}], VOTE_SCHEMA))
+        return {n for n in result.get("matches", []) if isinstance(n, int) and 1 <= n <= len(primary)}
     except Exception:
-        obj = {}
+        return set()
+
+
+def premise_check(llm, premise_input: str, n_premises: int) -> dict:
+    try:
+        obj = parse(llm([
+            {"role": "system", "content": "Check EVERY distinct assertion in the conclusion, including causal, usual/typical, wiring, and action claims. For each part, name the 1-based premise numbers that support it. A part with no premise is unsupported and forces partial. Product and conditions must match. Return verdict yes only if all parts follow; partial if any part lacks support. For partial, return a concise supportable rewording as a possible cause or suggested check; omit all unsupported assertions. If none is supportable, return no with empty rewrite. JSON only."},
+            {"role": "user", "content": premise_input}], REWRITE_SCHEMA))
+    except Exception:
+        return {"verdict": "no"}
+    support = obj.get("support")
+    valid = isinstance(support, list) and bool(support) and all(
+        isinstance(p, dict) and isinstance(p.get("part"), str) and p["part"].strip()
+        and isinstance(p.get("premises"), list) and p["premises"]
+        and all(isinstance(n, int) and 1 <= n <= n_premises for n in p["premises"])
+        and p.get("supported") is True for p in support)
+    if obj.get("verdict") == "yes" and not valid:
+        obj["verdict"] = "partial"
+    return obj
+
+
+def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False,
+              sample_llm=None, check_llm=None) -> dict:
+    passages = evidence(question, manual, products, llm)
+    samples = generate_samples(question, passages, llm, thinking, sample_llm)
+    obj = samples[0]
+    votes = consistent_advice(samples, llm)
+    checker = check_llm or llm
     kept, dropped, by_index = [], [], {}
     for fact_index, raw in enumerate(obj.get("facts", [])[:3], 1):
         if not isinstance(raw, dict) or not isinstance(raw.get("passage"), int) or not 1 <= raw["passage"] <= len(passages):
@@ -298,10 +367,13 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         except (KeyError, TypeError, ValueError, OverflowError):
             pass
     advice, advice_decisions = [], []
-    for raw in obj.get("advice", [])[:3]:
+    for advice_index, raw in enumerate(obj.get("advice", [])[:3], 1):
         if not isinstance(raw, dict) or raw.get("kind") not in ("check_item", "possible_cause", "action"):
             advice_decisions.append({"status": "dropped", "reason": "invalid advice", "claim": raw})
             continue
+        if advice_index not in votes:
+            dropped.append({"claim": raw, "reason": "inconsistent conclusion"})
+            advice_decisions.append({"status": "dropped", "reason": "inconsistent conclusion", "claim": raw}); continue
         if mvp4.lang(raw.get("text", "")) != mvp4.lang(question):
             dropped.append({"claim": raw, "reason": "wrong answer language"})
             advice_decisions.append({"status": "dropped", "reason": "wrong answer language", "claim": raw}); continue
@@ -341,18 +413,29 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
                                                    "citation": premise_labels[i]} for i, p in enumerate(premises)],
                                     "case_context": case_meta, "advice": raw, "question": question,
                                     "routed_products": products}, ensure_ascii=False)
-        try:
-            v = "no" if thinking and len(premise_input) > 7000 else parse(llm([
-                {"role": "system", "content": "Given ONLY these premise quotes, does the proposed advice follow and apply to the specified product and conditions? Return verdict yes, no, or partial. If unsure, no."},
-                {"role": "user", "content": premise_input}], VERDICT_SCHEMA)).get("verdict")
-        except Exception:
-            v = "no"
+        check = {"verdict": "no"} if len(premise_input) > 7000 else premise_check(checker, premise_input, len(premises))
+        v = check.get("verdict")
         original = raw
-        if v == "partial" and raw["kind"] in ("check_item", "possible_cause"):
-            prefix = ("可檢查：" if raw["kind"] == "check_item" else "可能原因（待確認）：") if mvp4.lang(question) == "zh" else (
-                "Check: " if raw["kind"] == "check_item" else "Possible cause to check: ")
-            raw = dict(raw, text=prefix + raw["text"])
-        elif v != "yes":
+        if v == "partial":
+            rewrite = check.get("rewrite", "").strip()
+            prefix = ("可能原因：" if raw["kind"] == "possible_cause" else "建議檢查：") if mvp4.lang(question) == "zh" else (
+                "Possible cause: " if raw["kind"] == "possible_cause" else "Suggested check: ")
+            rewrite = prefix + rewrite if rewrite else ""
+            if (not rewrite or mvp4.lang(rewrite) != mvp4.lang(question)
+                    or re.search(r"夠用|足夠|適用於|一定|確定|suitable|enough|guarantee", rewrite, re.I)
+                    or not all(mvp4.tok_in(n, allowed) for n in mvp4.num_tokens(rewrite))):
+                v = "no"
+            else:
+                revised = dict(raw, text=rewrite, kind="possible_cause" if raw["kind"] == "possible_cause" else "check_item")
+                recheck_input = json.dumps({"premises": json.loads(premise_input)["premises"],
+                                            "case_context": case_meta, "advice": revised,
+                                            "question": question, "routed_products": products}, ensure_ascii=False)
+                if premise_check(checker, recheck_input, len(premises)).get("verdict") == "yes":
+                    raw = revised
+                    v = "yes"
+                else:
+                    v = "no"
+        if v != "yes":
             why = "premise verdict no" if v == "no" else "premise verdict partial/invalid"
             dropped.append({"claim": raw, "reason": why})
             advice_decisions.append({"status": "dropped", "reason": why, "claim": raw}); continue
@@ -387,6 +470,11 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
     reply = fact_head + "\n" + ("\n".join(fact_lines) or ("未找到可引用的手冊事實。" if zh else "No citable manual fact found."))
     if advice_lines:
         reply += "\n" + advice_head + "\n" + "\n".join(advice_lines)
+    elif kept and obj.get("advice"):
+        n = next(iter(by_index))
+        line = (f"建議檢查：核對現場情況是否符合 [{n}] 所述手冊條件。" if zh else
+                f"Suggested check: verify whether the observed condition matches manual fact [{n}].")
+        reply += "\n" + advice_head + "\n" + line
     elif not kept and not calc:
         reply += "\n" + ("請轉工程師確認。" if zh else "Please ask engineering to confirm.")
     return {"status": "answer", "reply": reply,
@@ -394,8 +482,8 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
 
 
 def endpoint_llm(messages: list[dict], schema: dict, url: str, model: str, template: dict | None = None,
-                 thinking: bool = False) -> str:
-    payload = {"model": model, "messages": messages, "temperature": 0, "seed": 0,
+                 thinking: bool = False, temperature: float = 0, seed: int = 0) -> str:
+    payload = {"model": model, "messages": messages, "temperature": temperature, "seed": seed,
                "max_tokens": 8192 if thinking else 2000,
                "response_format": {"type": "json_schema", "json_schema": {"name": "reason1", "schema": schema}},
                "chat_template_kwargs": {**(template or {}), "enable_thinking": thinking}}
@@ -431,6 +519,8 @@ def ask_live(engine, question: str) -> dict:
     think = os.environ.get("DEXRAG_REASON_THINK") == "1"
     reason_llm = lambda messages, schema: endpoint_llm(messages, schema, engine.llm_url,
                                                        engine.llm_model, template, thinking=think)
+    check_llm = lambda messages, schema: endpoint_llm(messages, schema, engine.llm_url,
+                                                       engine.llm_model, template, thinking=True)
     kind, mixed = route(question, llm)
     route_s = time.perf_counter() - t0
     if kind == "fact":
@@ -471,7 +561,12 @@ def ask_live(engine, question: str) -> dict:
                 # Their numeric inputs are validated and calculated in code.
                 sizing = sizing_inputs(question) is not None
                 sizing_llm = llm if think and sizing else reason_llm
-                ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing)
+                sample_llm = lambda messages, schema, i: endpoint_llm(messages, schema, engine.llm_url,
+                                                                       engine.llm_model, template,
+                                                                       thinking=think and not sizing,
+                                                                       temperature=.7, seed=i + 1)
+                ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing,
+                                sample_llm=sample_llm, check_llm=check_llm)
         answer_s = time.perf_counter() - a0
         meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
                       (kind == "selection" and ans.get("coverage")))
