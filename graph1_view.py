@@ -1,28 +1,76 @@
-"""Write index/graph1_view.html: local, interactive view of index/graph1.jsonl (open in a browser)."""
+"""Write index/graph1_view.html: local, Obsidian-style view of index/graph1.jsonl (open in a browser)."""
 import json
 
 E = [json.loads(l) for l in open('index/graph1.jsonl', encoding='utf-8')]
 rows = [[e['src']['product'], e['src']['kind'], e['src']['key'], e['rel'], e['dst']['kind'].split(':')[0], e['dst']['key'],
          e['text'], e['doc_id'], e['page'], e['quote'], ' '.join(e.get('aliases', []))] for e in E]
-html = '''<!doctype html><meta charset="utf-8"><title>Graph-1 關係圖</title>
-<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
-<style>body{margin:0;font:14px sans-serif;display:flex;height:100vh}#g{flex:1}#side{width:360px;padding:10px;overflow:auto;border-left:1px solid #ccc}
-#side pre{white-space:pre-wrap;background:#f4f4f4;padding:6px}</style>
-<div id="g"></div><div id="side">產品 <select id="p"></select><br>搜尋 <input id="q" placeholder="例：blink:5、EBRAKE、過電流" size="28"><br>
-<small>預設只顯示一個產品；點邊或節點看引文與頁碼。</small><div id="info"></div><div id="n"></div></div>
+html = r'''<!doctype html><meta charset="utf-8"><title>Graph-1 關係圖</title>
+<script src="https://unpkg.com/force-graph@1.43.5/dist/force-graph.min.js"></script>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--fg:#dcddde;--dim:#8a8a8a;--line:#3a3a3a}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.5 -apple-system,"Noto Sans TC",sans-serif;overflow:hidden}
+#g{position:absolute;inset:0}
+#bar{position:absolute;top:12px;left:12px;display:flex;gap:8px;align-items:center;background:rgba(37,37,38,.85);padding:8px 10px;border-radius:8px;backdrop-filter:blur(6px)}
+select,input{background:#2d2d2d;color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:4px 7px;outline:none}
+#n{color:var(--dim)}
+#legend{position:absolute;bottom:12px;left:12px;color:var(--dim);font-size:12px}
+#legend span{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 10px}
+#side{position:absolute;top:0;right:0;bottom:0;width:380px;background:var(--panel);border-left:1px solid var(--line);padding:14px 16px;overflow:auto;transform:translateX(100%);transition:transform .2s}
+#side.open{transform:none}
+#side h3{margin:0 0 8px;font-size:15px}
+.e{border-top:1px solid var(--line);padding:8px 0}.e b{color:#c9a7ff}.src{color:var(--dim);font-size:12px}
+pre{white-space:pre-wrap;background:#1b1b1b;padding:6px 8px;border-radius:5px;font-size:12px;color:#b5b5b5}
+#x{float:right;cursor:pointer;color:var(--dim)}
+</style>
+<div id="g"></div>
+<div id="bar">產品 <select id="p"></select><input id="q" placeholder="搜尋：blink:5、EBRAKE、過電流" size="26"><span id="n"></span></div>
+<div id="legend"></div>
+<div id="side"><span id="x">✕</span><div id="info"></div></div>
 <script>
-const R=DATA, C={alarm:'#e74c3c',blink:'#f39c12',signal:'#3498db',protection:'#9b59b6',protocol:'#16a085',param:'#7f8c8d',cause:'#c0392b'};
-const prods=[...new Set(R.map(r=>r[0]))]; p.innerHTML=prods.map(x=>`<option>${x}</option>`).join('');
-let net, shown=[];
-function draw(){const qs=q.value.trim().toLowerCase();
- shown=R.filter(r=>r[0]===p.value&&(!qs||r.join(' ').toLowerCase().includes(qs)));
- const N=new Map(), id=(k,kind)=>{if(!N.has(k))N.set(k,{id:k,label:k.replace(/^[a-z]+:/,'').slice(0,28),title:k,color:C[kind]||'#95a5a6',shape:'dot',size:kind in C?12:7});return k};
- const edges=shown.map((r,i)=>({id:i,from:id(r[0]+'|'+r[2],r[1]),to:id(r[0]+'|'+r[5],r[4]),label:r[3],arrows:'to',font:{size:9},color:'#bbb'}));
- n.textContent=`${N.size} 節點、${edges.length} 條關係`;
- net=new vis.Network(g,{nodes:[...N.values()],edges},{physics:{stabilization:{iterations:150}},interaction:{hover:true}});
- net.on('click',e=>{const es=e.edges.length&&!e.nodes.length?e.edges:net.getConnectedEdges(e.nodes[0]||'');
-  info.innerHTML=es.slice(0,30).map(i=>{const r=shown[i];return `<p><b>${r[2]} —${r[3]}→ ${r[5]}</b><br>${r[6]}<br><i>${r[7]} 第 ${r[8]} 頁</i><pre>${r[9].replace(/</g,'&lt;')}</pre>${r[10]?'別名：'+r[10]:''}</p>`}).join('')});}
-p.onchange=draw; q.onchange=draw; draw();
-</script>'''.replace('DATA', json.dumps(rows, ensure_ascii=False))
+const R=DATA;
+const C={alarm:'#e5534b',blink:'#e0a64b',signal:'#58a6ff',protection:'#b083f0',protocol:'#3fb950',param:'#8b949e',other:'#6e7681'};
+const col=k=>C[k]||C.other;
+legend.innerHTML=Object.entries({alarm:'警報',blink:'閃燈',signal:'I/O 訊號',protection:'保護',protocol:'協定',param:'參數',other:'原因／處理／說明'}).map(([k,v])=>`<span style="background:${C[k]}"></span>${v}`).join('');
+const prods=['全部',...new Set(R.map(r=>r[0]))];
+p.innerHTML=prods.map(x=>`<option${x==='ev'?' selected':''}>${x}</option>`).join('');
+let hover=null, near=new Set(), data, rowsOf=new Map();
+const G=ForceGraph()(g).backgroundColor('#1e1e1e').nodeId('id')
+ .linkColor(l=>!hover?'rgba(255,255,255,.12)':(l.source===hover||l.target===hover)?'rgba(201,167,255,.8)':'rgba(255,255,255,.03)')
+ .linkWidth(l=>hover&&(l.source===hover||l.target===hover)?1.4:.6)
+ .linkDirectionalParticles(l=>hover&&(l.source===hover||l.target===hover)?2:0).linkDirectionalParticleWidth(2)
+ .nodeCanvasObject((n,ctx,s)=>{
+   const on=!hover||near.has(n), r=Math.sqrt(n.deg)*1.6+1.5;
+   ctx.globalAlpha=on?1:.12;
+   if(n===hover){ctx.shadowColor=col(n.kind);ctx.shadowBlur=14}
+   ctx.beginPath();ctx.arc(n.x,n.y,r,0,2*Math.PI);ctx.fillStyle=n.hit?'#fff':col(n.kind);ctx.fill();ctx.shadowBlur=0;
+   if(on&&(s>2.2||n===hover||near.has(n)&&hover||n.hit||n.deg>8&&s>1.1)){
+     ctx.font=`${11/s}px sans-serif`;ctx.textAlign='center';ctx.fillStyle=n===hover?'#fff':'#bdbdbd';ctx.fillText(n.label,n.x,n.y+r+11/s)}
+   ctx.globalAlpha=1})
+ .nodePointerAreaPaint((n,c,ctx)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(n.x,n.y,Math.sqrt(n.deg)*1.6+4,0,2*Math.PI);ctx.fill()})
+ .onNodeHover(n=>{hover=n||null;near=new Set();if(n){near.add(n);data.links.forEach(l=>{if(l.source===n)near.add(l.target);if(l.target===n)near.add(l.source)})}g.style.cursor=n?'pointer':null})
+ .onNodeClick(n=>{G.centerAt(n.x,n.y,600);G.zoom(4,600);show(n)})
+ .onBackgroundClick(()=>side.classList.remove('open'))
+ .cooldownTicks(200).d3VelocityDecay(.3);
+G.d3Force('charge').strength(-25);G.d3Force('link').distance(28);
+const esc=s=>String(s).replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;');
+function show(n){const rs=rowsOf.get(n.id)||[];
+ info.innerHTML=`<h3 style="color:${col(n.kind)}">${esc(n.id.split('|')[1])}</h3><div class="src">${n.id.split('|')[0]} · ${rs.length} 條關係</div>`+
+  rs.slice(0,60).map(r=>`<div class="e"><b>${esc(r[2])}</b> —${r[3]}→ <b>${esc(r[5])}</b><br>${esc(r[6])}<div class="src">${r[7]} 第 ${r[8]} 頁</div><pre>${esc(r[9])}</pre>${r[10]?'<div class="src">別名：'+esc(r[10])+'</div>':''}</div>`).join('');
+ side.classList.add('open')}
+function build(){
+ const P=p.value, qs=q.value.trim().toLowerCase(), N=new Map(), L=[]; rowsOf=new Map();
+ const node=(k,kind,hit)=>{let n=N.get(k);if(!n)N.set(k,n={id:k,kind,label:k.split('|')[1].replace(/^[a-z]+:/,'').slice(0,24),deg:0});n.deg++;if(hit)n.hit=true;if(!rowsOf.has(k))rowsOf.set(k,[]);return n};
+ for(const r of R){if(P!=='全部'&&r[0]!==P)continue;
+  const has=t=>qs&&t.toLowerCase().includes(qs);
+  const a=node(r[0]+'|'+r[2],r[1],has(r[2]+' '+r[10])), b=node(r[0]+'|'+r[5],r[4],has(r[5]));
+  rowsOf.get(a.id).push(r);rowsOf.get(b.id).push(r);L.push({source:a.id,target:b.id})}
+ data={nodes:[...N.values()],links:L};hover=null;G.graphData(data);
+ const hits=data.nodes.filter(n=>n.hit);n.textContent=`${N.size} 節點 · ${L.length} 關係`+(qs?` · 符合 ${hits.length}`:'');
+ if(hits.length)setTimeout(()=>G.zoomToFit(600,80,n=>n.hit||hits.some(h=>(rowsOf.get(h.id)||[]).some(r=>n.id===r[0]+'|'+r[5]))),900);
+ else setTimeout(()=>G.zoomToFit(600,40),1500)}
+p.onchange=build;q.oninput=()=>{clearTimeout(q.t);q.t=setTimeout(build,300)};x.onclick=()=>side.classList.remove('open');
+addEventListener('resize',()=>G.width(innerWidth).height(innerHeight));
+build();
+</script>'''.replace('DATA', json.dumps(rows, ensure_ascii=False).replace('</', '<\\/'))
 open('index/graph1_view.html', 'w', encoding='utf-8').write(html)
 print('index/graph1_view.html', len(rows), 'edges')
