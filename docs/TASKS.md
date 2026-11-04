@@ -5,12 +5,16 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-04 晚（台灣時間）。GPU 主機已關機（stopped）。
-- 工作說明（brief）都在 `docs/briefs/2026-11-04/`；重跑一個 Codex：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（抽關係的 brief 要先把 {DOCS}／{FILES} 換成那組手冊）。
-- 下次開工先看 `git status`：未 commit 的 `reason.py`／`test_reason1.py`（第 7 輪）、`graph1.py`／`test_graph1.py`（查詢通用化）、`eval/graph1/parts/*.jsonl`（抽關係）可能是做到一半的。先跑 `DEXRAG_MVP=3 python3 -m pytest -q test_reason1.py test_graph1.py`；過了就 commit，沒過就用同一份 brief 重跑那個 Codex。
-- 抽關係可續做：每份手冊一個檔，brief 規定「保留已有有效關係再補」；`DEXRAG_MVP=3 python3 graph1.py --build` 會丟掉引文不在原頁的關係並列出每份手冊的數量。
-- 封存題：`/data/graph1-sealed/holdout_g1.jsonl`（30 題，只看數量與 id）。
-- 明天第一件：建圖 → 離線查 12 題 → 開 GPU 跑 ai_dev（`DEXRAG_GRAPH=1`）與封存題 → 看推論題正確頁是否 ≥ 22/26。
+最後更新：2026-11-04 18:00（台灣時間），操作員「先暫停晚點繼續」。GPU 主機已關機。所有 Codex／agy 已停。
+- 進行中的東西在分支 `wip/graph1-round7`（commit 4dc23a4，未合併 master）。下次直接在這個分支繼續；全部測試綠了再合併回 master。
+- 狀態：
+  - `graph1.py` 建圖＋查詢通用化：`test_graph1.py` 5 過；查詢通用化的 Codex 被中斷，沒寫報告，下次先看 `git diff master -- graph1.py` 是否完整（不應再寫死 EBRAKE／broadcast，已確認 0 處）。
+  - Reason-1 第 7 輪（`reason.py`）：做到一半，`test_reason1.py` 1 個失敗（`test_full_model_code_does_not_expand_shared_suffix`，型號對應那項）。用 `docs/briefs/2026-11-04/fix8_brief.md` 重跑 Codex。
+  - 抽關係：完成 4 組（DEV 使用手冊、DEV＋LC1 通訊、BVP＋AFS、LC1＋OMX＋OMS＋RMS1＋CiA402）；未完成 3 組：M1（m1-um-zh、m1-um-en、m1-ss）、EV（ev-um、ev-ss-zh、ev-ss-en、ev-com-en）、CANopen（canopen-zh、canopen-en）。用 `extract_brief.md` 把 {DOCS}／{FILES} 換成那組重跑（brief 已加「你是開發者，不是唯讀顧問」，否則 Codex 會因 docs/ADVISER.md 拒絕）。
+  - agy 第 6 輪第二評審：被中斷，用 `agyjudge6_brief.md` 經 `bash agy_run.sh <brief> <out>` 重跑。
+- 重跑一個 Codex：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`
+- 之後：`DEXRAG_MVP=3 python3 graph1.py --build`（丟掉引文不在原頁的關係）→ 離線查 12 題 → 開 GPU 跑 ai_dev（`DEXRAG_GRAPH=1`）與封存題 `/data/graph1-sealed/holdout_g1.jsonl`（只看數量與 id）→ 推論題正確頁 ≥ 22/26。
+- DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
 
 ## 等你決定
 - [ ] 工程案例（真實故障處理紀錄）@操作員
