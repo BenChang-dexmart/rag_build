@@ -791,6 +791,39 @@ def gold_passages(q: dict) -> list[dict]:
     return passages
 
 
+def _evidence_pages(passages: list[dict], page_key: str = "pages") -> list[list[object]]:
+    """Flatten passage page metadata to stable, de-duplicated document/page pairs."""
+    pages, seen = [], set()
+    for passage in passages:
+        doc = passage.get("doc_id")
+        values = passage.get(page_key, passage.get("pages", []))
+        if not doc or not isinstance(values, (list, tuple)) or not values:
+            continue
+        if len(values) == 2 and all(isinstance(page, int) for page in values):
+            values = range(values[0], values[1] + 1)
+        for page in values:
+            if not isinstance(page, int):
+                continue
+            pair = (doc, page)
+            if pair not in seen:
+                seen.add(pair)
+                pages.append([doc, page])
+    return pages
+
+
+def _merge_graph_passages(manual: list[dict], extra: list[dict]) -> list[dict]:
+    """Append unique graph passages without changing existing retrieval order."""
+    combined = list(manual)
+    seen = {p.get("chunk_id", (p.get("doc_id"), tuple(p.get("pages", [])), p.get("text")))
+            for p in combined}
+    for passage in extra:
+        key = passage.get("chunk_id", (passage.get("doc_id"), tuple(passage.get("pages", [])), passage.get("text")))
+        if key not in seen:
+            combined.append(passage)
+            seen.add(key)
+    return combined
+
+
 def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
     import llm1_host
     t0 = time.perf_counter()
@@ -824,8 +857,10 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
     with engine.lock:
         r0 = time.perf_counter()
         explicit = resolve_products(question)
+        graph_passages = []
         if gold is not None:
             manual, _ids = gold, []
+            retrieved_passages = list(manual)
             products = explicit
             if not products and gold and hasattr(engine, "rule"):
                 products = engine.rule.route(question)
@@ -841,17 +876,14 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                 products = explicit
             if kind == "reasoning" and sizing_inputs(question) is None:
                 manual = retrieve_reasoning(engine, question, llm, products, manual)
+                retrieved_passages = list(manual)
                 if os.environ.get("DEXRAG_GRAPH") == "1":
                     import graph1
                     chunks = retrieve.load_chunks()
-                    extra = graph1.passages(question, products, chunks, cap=4)
-                    seen = {p.get("chunk_id", (p.get("doc_id"), tuple(p.get("pages", [])), p.get("text")))
-                            for p in manual}
-                    for p in extra:
-                        key = p.get("chunk_id", (p.get("doc_id"), tuple(p.get("pages", [])), p.get("text")))
-                        if key not in seen:
-                            manual.append(p)
-                            seen.add(key)
+                    graph_passages = graph1.passages(question, products, chunks, cap=4)
+                    manual = _merge_graph_passages(manual, graph_passages)
+            else:
+                retrieved_passages = list(manual)
         retrieval_s = time.perf_counter() - r0
     fact = engine._ask_fact(question, retrieved=(products, _ids, manual))
     if fact["status"] == "clarify" and not explicit and kind != "reasoning":
@@ -890,6 +922,9 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                 ans["advice_decisions"] = decisions
                 ans["reason_dropped"] = reason_dropped
     ans["route"] = kind
+    if kind == "reasoning":
+        ans["evidence"] = {"retrieved": _evidence_pages(retrieved_passages),
+                            "graph": _evidence_pages(graph_passages, "_graph_pages")}
     ans["model"] = engine.model_name
     ans["timings"] = {"route_s": round(route_s, 4), "retrieval_s": round(retrieval_s, 4),
                       "answer_s": round(answer_s, 4) if fact["status"] != "clarify" else 0,

@@ -28,6 +28,43 @@ class FakeLLM:
 
 
 class Reason1Test(unittest.TestCase):
+    def test_reasoning_evidence_logging_does_not_change_model_passages(self):
+        manual = {"chunk_id": "retrieved", "doc_id": "d1", "pages": [2, 2], "text": "retrieved text"}
+        graph = {"chunk_id": "graph", "doc_id": "d2", "pages": [7, 7], "text": "graph text"}
+
+        class Engine:
+            lock = threading.Lock()
+            model_name = llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+            def retrieve_chunks(self, question):
+                return ["bvp"], [], [manual]
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "abstain", "reply": "none", "claims": []}
+
+        seen = []
+        def fake_reasoning(question, llm, passages, products, **kwargs):
+            seen.append(list(passages))
+            return {"status": "answer", "reply": "answer", "claims": [], "advice": [{"ok": True}]}
+
+        with patch.object(reason, "route", return_value=("reasoning", False)), \
+             patch.object(reason, "retrieve_reasoning", side_effect=lambda engine, question, llm, products, rows: rows), \
+             patch.object(reason, "reasoning", side_effect=fake_reasoning), \
+             patch("graph1.passages", return_value=[graph]), \
+             patch.dict(os.environ, {"DEXRAG_GRAPH": "1"}):
+            without = reason.ask_live(Engine(), "BVP 為什麼？")
+        with patch.object(reason, "route", return_value=("reasoning", False)), \
+             patch.object(reason, "retrieve_reasoning", side_effect=lambda engine, question, llm, products, rows: rows), \
+             patch.object(reason, "reasoning", side_effect=fake_reasoning), \
+             patch("graph1.passages", return_value=[graph]), \
+             patch.object(reason, "_evidence_pages", return_value=[]), \
+             patch.dict(os.environ, {"DEXRAG_GRAPH": "1"}):
+            with_graph = reason.ask_live(Engine(), "BVP 為什麼？")
+
+        self.assertEqual(seen, [[manual, graph], [manual, graph]])
+        self.assertEqual(without["evidence"], {"retrieved": [["d1", 2]], "graph": [["d2", 7]]})
+        self.assertEqual(with_graph["evidence"], {"retrieved": [], "graph": []})
+
     def test_general_principle_checked_and_used_as_premise(self):
         passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [2, 2], "text": "欠壓警報表示輸入電壓不足。"}
         obj = {"facts": [{"text": "欠壓警報表示輸入電壓不足。", "passage": 1, "quote": passage["text"]}],

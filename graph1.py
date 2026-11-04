@@ -223,8 +223,11 @@ def passages(question,products,chunks,cap=4):
     for doc,page,text in pages(question,products):
         c=next((c for c in chunks if c['doc_id']==doc and c.get('pages') and c['pages'][0]<=page<=c['pages'][-1]),None)
         if c:
-            p=dict(c); p['text']=p['text']+'\n[Graph edge] '+text
-            if p.get('chunk_id') not in {x.get('chunk_id') for x in result}:result.append(p)
+            p=next((x for x in result if x.get('chunk_id')==c.get('chunk_id')),None)
+            if p is None:
+                p=dict(c); p['text']=p['text']+'\n[Graph edge] '+text; p['_graph_pages']=[]
+                result.append(p)
+            if page not in p['_graph_pages']:p['_graph_pages'].append(page)
         if len(result)>=cap:break
     return result
 
