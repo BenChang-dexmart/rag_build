@@ -562,6 +562,62 @@ class Reason1Test(unittest.TestCase):
         self.assertEqual(got["advice_decisions"][0]["check"]["premises_available"], [1])
         self.assertEqual(check_inputs[0]["premises"][0]["quote"], verified["quote"])
 
+    def test_graph2_chain_is_prepended_as_verified_premises(self):
+        class Engine:
+            lock=threading.Lock()
+            model_name=llm_model='fake'
+            llm_url='http://localhost'
+            titles={}
+            def retrieve_chunks(self, question):return ['p1'],[],[]
+            def _ask_fact(self, question, retrieved=None):
+                return {'status':'answer','reply':'fact path','claims':[
+                    {'text':'Fact path claim.','quote':'Fact quote.','doc_id':'fact-doc','pages':[9,9]}]}
+        chain=[{'text':'Graph chain fact.','quote':'Graph quote.','doc_id':'graph-doc','page':3}]
+        seen={}
+        def fake_reasoning(question,llm,manual,products,**kwargs):
+            seen['claims']=kwargs['verified_claims']
+            return {'status':'answer','reply':'answer','claims':kwargs['verified_claims'],'advice':[]}
+        with patch.object(reason,'route',return_value=('reasoning',False)), \
+             patch.object(reason,'resolve_products',return_value=['p1']), \
+             patch.object(reason,'retrieve_reasoning',side_effect=lambda e,q,l,p,m:m), \
+             patch.object(reason,'reasoning',side_effect=fake_reasoning), \
+             patch('graph1.chain',return_value=chain), \
+             patch('graph1.passages',return_value=[]), \
+             patch('retrieve.load_chunks',return_value=[]), \
+             patch.dict(os.environ,{'DEXRAG_GRAPH2':'1'},clear=False):
+            os.environ.pop('DEXRAG_GRAPH',None)
+            got=reason.ask_live(Engine(),'Why does the alarm happen?')
+        self.assertEqual([c['text'] for c in seen['claims']],['Graph chain fact.','Fact path claim.'])
+        self.assertEqual(got['evidence']['chain'],[['graph-doc',3]])
+
+    def test_graph2_flag_off_output_identity(self):
+        class Engine:
+            lock=threading.Lock()
+            model_name=llm_model='fake'
+            llm_url='http://localhost'
+            titles={}
+            def retrieve_chunks(self, question):return ['p1'],[],[]
+            def _ask_fact(self, question, retrieved=None):
+                return {'status':'abstain','reply':'none','claims':[]}
+        answer={'status':'answer','reply':'answer','claims':[],
+                'advice':[{'text':'check','premises':[1]}]}
+        common=[patch.object(reason,'route',return_value=('reasoning',False)),
+                patch.object(reason,'resolve_products',return_value=['p1']),
+                patch.object(reason,'retrieve_reasoning',side_effect=lambda e,q,l,p,m:m),
+                patch.object(reason,'reasoning',return_value=answer),
+                patch.object(reason,'_evidence_pages',side_effect=lambda p,k='pages':[]),
+                patch('graph1.chain',side_effect=AssertionError('chain called with Graph-2 off')),
+                patch('graph1.passages',return_value=[]),
+                patch.dict(os.environ,{},clear=False),
+                patch.object(reason.time,'perf_counter',return_value=1)]
+        with common[0],common[1],common[2],common[3],common[4],common[5],common[6],common[7],common[8]:
+            os.environ.pop('DEXRAG_GRAPH2',None);os.environ.pop('DEXRAG_GRAPH',None)
+            baseline=reason.ask_live(Engine(),'Why does the alarm happen?')
+        with common[0],common[1],common[2],common[3],common[4],common[5],common[6],common[7],common[8]:
+            os.environ['DEXRAG_GRAPH2']='0';os.environ.pop('DEXRAG_GRAPH',None)
+            disabled=reason.ask_live(Engine(),'Why does the alarm happen?')
+        self.assertEqual(disabled,baseline)
+
     def test_echoed_schema_template_text_is_removed(self):
         echoed = ("Fact 1, Principle 1, Case: 1, Calc: NA, Premise: 1, 2, "
                   "Product: M1C-N016RE, Conditions: 倉庫搬運車, Action: 使用多用电表量測電源")

@@ -5,11 +5,12 @@ import graph1
 
 
 def edge(key, product='p1', aliases=(), dst='cause', doc='manual', page=1, rel='caused_by'):
+    dst_kind=dst.split(':', 1)[0] if ':' in dst else 'cause'
     return {
         'src': {'kind': key.split(':', 1)[0], 'key': key, 'product': product},
         'aliases': list(aliases),
         'rel': rel,
-        'dst': {'kind': 'cause', 'key': dst},
+        'dst': {'kind': dst_kind, 'key': dst},
         'text': dst,
         'doc_id': doc,
         'page': page,
@@ -145,3 +146,74 @@ def test_hex_token_ignores_ranges():
     assert graph1._hex_token('02h') == 'hex:2'
     assert graph1._hex_token('01~0x0f') is None
     assert graph1._hex_token('0xzz') is None
+
+
+def test_build_normalizes_destination_kind(tmp_path, monkeypatch):
+    parts=tmp_path/'parts';parts.mkdir()
+    row=edge('alarm:5',dst='cause:over-current',doc='manual-zh',page=4)
+    row['dst']['kind']='cause:over-current'
+    (parts/'one.jsonl').write_text(json.dumps(row,ensure_ascii=False)+'\n',encoding='utf8')
+    monkeypatch.setattr(graph1,'PARTS',parts)
+    monkeypatch.setattr(graph1,'OUT',tmp_path/'graph.jsonl')
+    monkeypatch.setattr(graph1,'valid',lambda r:True)
+    monkeypatch.setattr(graph1,'_LOADED_EDGES',None)
+    monkeypatch.setattr(graph1,'_INDEX_CACHE',{})
+    graph1.build()
+    built=json.loads((tmp_path/'graph.jsonl').read_text(encoding='utf8'))
+    assert built['dst']['kind']=='cause'
+
+
+def test_load_merges_sources_and_pages_keeps_every_page(tmp_path, monkeypatch):
+    a=edge('alarm:5',dst='cause:over-current',doc='manual-zh',page=4)
+    b=edge('alarm:5',dst='cause:over-current',doc='manual-en',page=8)
+    a['text']='過電流保護';a['quote']='過電流保護'
+    b['text']='Overcurrent protection';b['quote']='Overcurrent protection'
+    path=tmp_path/'graph.jsonl'
+    path.write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in (a,b)),encoding='utf8')
+    monkeypatch.setattr(graph1,'OUT',path)
+    monkeypatch.setattr(graph1,'_LOADED_EDGES',None)
+    monkeypatch.setattr(graph1,'_INDEX_CACHE',{})
+    facts=graph1.load()
+    assert len(facts)==1
+    assert facts[0]['sources']==[
+        {'doc_id':'manual-zh','page':4,'quote':'過電流保護','text':'過電流保護','lang':'zh'},
+        {'doc_id':'manual-en','page':8,'quote':'Overcurrent protection','text':'Overcurrent protection','lang':'en'}]
+    assert graph1.pages('alarm 5',['p1'])==[
+        ('manual-zh',4,'過電流保護'),('manual-en',8,'Overcurrent protection')]
+
+
+def test_chain_orders_relations_prefers_language_and_caps(monkeypatch):
+    records=[
+        edge('alarm:5',dst='blink:5',doc='d-en',page=1,rel='indicated_by'),
+        edge('alarm:5',dst='blink:5',doc='d-zh',page=2,rel='indicated_by'),
+        edge('alarm:5',dst='cause:over-current',doc='d-zh',page=3,rel='caused_by'),
+        edge('cause:over-current',dst='check:supply',doc='d-zh',page=4,rel='check'),
+        edge('cause:over-current',dst='state:reset',doc='d-zh',page=5,rel='reset'),
+    ]
+    records[0]['text']='LED blinks five times'
+    records[0]['quote']='LED blinks five times'
+    records[1]['text']='指示燈閃五次';records[1]['quote']='指示燈閃五次'
+    records[2]['text']='過電流可能造成此警報';records[2]['quote']=records[2]['text']
+    records[3]['text']='檢查電源';records[3]['quote']=records[3]['text']
+    records[4]['text']='重新啟動';records[4]['quote']=records[4]['text']
+    set_edges(monkeypatch,records)
+    zh=graph1.chain('閃 5 下的原因與檢查',['p1'])
+    assert [f['rel'] for f in zh]==['indicated_by','caused_by','check','reset']
+    assert zh[0]['doc_id']=='d-zh'
+    en=graph1.chain('5 blinks cause and check',['p1'])
+    assert en[0]['doc_id']=='d-en'
+    assert len(graph1.chain('閃 5 下',['p1'],cap=2))==2
+
+
+def test_chain_dedupes_identical_source_text(monkeypatch):
+    a=edge('alarm:5',dst='blink:5',doc='d1',page=1,rel='indicated_by')
+    b=edge('alarm:5',dst='blink:6',doc='d2',page=2,rel='means')
+    a['text']=b['text']='same fact text'
+    set_edges(monkeypatch,[a,b])
+    got=graph1.chain('alarm 5',['p1'])
+    assert len(got)==1
+
+
+def test_language_fallback_uses_cjk_share_of_quote():
+    assert graph1._source_lang('manual','閃爍五次表示通訊故障')=='zh'
+    assert graph1._source_lang('manual','The status means 故障')=='en'

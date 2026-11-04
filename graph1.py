@@ -17,6 +17,9 @@ _NUM_PATTERN=r'(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|ä¸€|ä
 _INDEX_CACHE={}
 _LOADED_EDGES=None
 _QUERY_STOPWORDS={'the','and','for','with','does','when','what','that','from','this','have','will','then','which','after','before','into'}
+_GRAPH_KINDS={'blink','cause','check','condition','state','behaviour','meaning','param','alarm'}
+_ENTITY_RELS={'indicated_by','means','function','triggers','state_effect','behaviour'}
+_REL_ORDER={**{r:0 for r in _ENTITY_RELS},'caused_by':1,'check':2,'reset':3}
 
 def _number(raw):
     raw=unicodedata.normalize('NFKC',raw).casefold()
@@ -42,6 +45,63 @@ def _values(value):
     if isinstance(value,str):return [value]
     if isinstance(value,(list,tuple,set)):return [str(x) for x in value if x is not None]
     return []
+
+def _normalize_kind(kind, key=''):
+    value=str(kind or '').casefold().strip()
+    if value in _GRAPH_KINDS:return value
+    if value.startswith('cause:') or value=='cause':return 'cause'
+    aliases={'behavior':'behaviour','protocol_behavior':'behaviour','function':'meaning',
+             'parameter':'param','parameter_number':'param','alarm_code':'alarm',
+             'blink_count':'blink','check_item':'check','protection_condition':'condition'}
+    value=aliases.get(value,value)
+    if value in _GRAPH_KINDS:return value
+    prefix=str(key or '').split(':',1)[0].casefold()
+    prefix=aliases.get(prefix,prefix)
+    return prefix if prefix in _GRAPH_KINDS else 'cause'
+
+def _source_lang(doc_id, quote):
+    doc=str(doc_id or '').casefold()
+    if re.search(r'(?:^|-)zh(?:-|$)',doc):return 'zh'
+    if re.search(r'(?:^|-)en(?:-|$)',doc):return 'en'
+    text=str(quote or '')
+    cjk=len(re.findall(r'[\u3400-\u9fff]',text)); letters=len(re.findall(r'[A-Za-z]',text))
+    return 'zh' if cjk and cjk>=letters else 'en'
+
+def _edge_sources(edge):
+    sources=edge.get('sources')
+    if isinstance(sources,list):return sources
+    return [{'doc_id':edge.get('doc_id',''),'page':edge.get('page'),
+             'quote':edge.get('quote',''),'text':edge.get('text',''),
+             'lang':edge.get('lang') or _source_lang(edge.get('doc_id'),edge.get('quote',''))}]
+
+def _merge_facts(edges):
+    facts=[]; by_key={}
+    for edge in edges:
+        src=dict(edge.get('src') or {}); dst=dict(edge.get('dst') or {})
+        if 'key' not in src or 'key' not in dst:continue
+        dst['kind']=_normalize_kind(dst.get('kind'),dst.get('key'))
+        key=(src.get('product') or edge.get('product') or '',src.get('key'),edge.get('rel'),dst.get('key'))
+        fact=by_key.get(key)
+        if fact is None:
+            fact={'src':src,'rel':edge.get('rel'),'dst':dst,'sources':[],
+                  'aliases':list(dict.fromkeys(_values(edge.get('aliases')))),'text':edge.get('text','')}
+            by_key[key]=fact; facts.append(fact)
+        else:
+            for alias in _values(edge.get('aliases')):
+                if alias not in fact['aliases']:fact['aliases'].append(alias)
+            if not fact.get('text') and edge.get('text'):fact['text']=edge['text']
+        known={(s.get('doc_id'),s.get('page'),s.get('quote'),s.get('text')) for s in fact['sources']}
+        for source in _edge_sources(edge):
+            item={'doc_id':source.get('doc_id',''),'page':source.get('page'),
+                  'quote':source.get('quote',''),'text':source.get('text',''),
+                  'lang':source.get('lang') or _source_lang(source.get('doc_id'),source.get('quote',''))}
+            sk=(item['doc_id'],item['page'],item['quote'],item['text'])
+            if sk not in known:known.add(sk);fact['sources'].append(item)
+    return facts
+
+def _preferred_source(fact, lang):
+    sources=fact.get('sources') or []
+    return next((s for s in sources if s.get('lang')==lang),sources[0] if sources else None)
 
 _PRODUCT_ALIASES={
     'evdr':'ev', 'ever':'ev',
@@ -82,6 +142,7 @@ def _entity_index(edges, products=None):
                 surfaces.extend(_values(edge.get('aliases')))
                 # Edge text is a search representation; quote remains evidence.
                 surfaces.extend(_values(edge.get('text')))
+                surfaces.extend(_values([s.get('text','') for s in _edge_sources(edge)]))
             for surface in surfaces:
                 folded=unicodedata.normalize('NFKC',str(surface)).casefold().strip()
                 if folded:index.setdefault(folded,set()).add(node)
@@ -111,6 +172,8 @@ def build():
         for ln in f.read_text('utf8').splitlines():
             if not ln.strip():continue
             r=json.loads(ln)
+            r['dst']=dict(r.get('dst') or {})
+            r['dst']['kind']=_normalize_kind(r['dst'].get('kind'),r['dst'].get('key'))
             (keep if valid(r) else dropped).append(r)
     dedup=[]; seen=set()
     for r in keep:
@@ -118,7 +181,7 @@ def build():
         if k not in seen:seen.add(k);dedup.append(r)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(''.join(json.dumps(x,ensure_ascii=False)+'\n' for x in dedup),'utf8')
-    _LOADED_EDGES=dedup
+    _LOADED_EDGES=_merge_facts(dedup)
     _INDEX_CACHE.clear()
     from collections import Counter
     a=Counter(x['doc_id'] for x in dedup); b=Counter(x.get('doc_id','unknown') for x in dropped)
@@ -129,7 +192,8 @@ def build():
 def load():
     global _LOADED_EDGES
     if _LOADED_EDGES is None:
-        _LOADED_EDGES=[json.loads(x) for x in OUT.read_text('utf8').splitlines() if x.strip()] if OUT.exists() else []
+        rows=[json.loads(x) for x in OUT.read_text('utf8').splitlines() if x.strip()] if OUT.exists() else []
+        _LOADED_EDGES=_merge_facts(rows)
         _index_for(_LOADED_EDGES)
     return _LOADED_EDGES
 
@@ -212,9 +276,47 @@ def pages(question, products, hops=2):
             selected.append({'doc_id':r['doc_id'],'page':r['page'],'text':' | '.join(r['row'])})
     out=[]; seen=set()
     for e in selected:
-        k=(e['doc_id'],int(e['page']))
-        if k not in seen:seen.add(k);out.append((k[0],k[1],e.get('text','')))
+        for source in _edge_sources(e):
+            if source.get('doc_id') is None or source.get('page') is None:continue
+            k=(source['doc_id'],int(source['page']))
+            if k not in seen:seen.add(k);out.append((k[0],k[1],source.get('text','') or e.get('text','')))
     return out
+
+def chain(question, products, cap=8):
+    """Return linked graph facts as an ordered, language-preferred premise chain."""
+    try:limit=max(0,int(cap))
+    except (TypeError,ValueError):limit=0
+    if limit==0:return []
+    toks=set(link(question,products)); productset=list(products or [])
+    edges=_merge_facts(load()); frontier=set(toks); selected=[]; seen=set()
+    def allowed(fact):
+        actual=(fact.get('src') or {}).get('product')
+        return not productset or any(_product_matches(p,actual) for p in productset)
+    for _ in range(4):
+        next_frontier=set()
+        for fact in edges:
+            if id(fact) in seen or not allowed(fact):continue
+            src=(fact.get('src') or {}).get('key');dst=(fact.get('dst') or {}).get('key')
+            if src not in frontier and dst not in frontier:continue
+            seen.add(id(fact));selected.append(fact)
+            if src and src not in frontier:next_frontier.add(src)
+            if dst and dst not in frontier:next_frontier.add(dst)
+        frontier=next_frontier
+        if not frontier:break
+    lang='zh' if re.search(r'[\u3400-\u9fff]',question) else 'en'
+    selected.sort(key=lambda f:_REL_ORDER.get(f.get('rel'),4))
+    result=[]; texts=set()
+    for fact in selected:
+        source=_preferred_source(fact,lang)
+        if not source:continue
+        text=source.get('text') or fact.get('text') or ''
+        if not text or text in texts:continue
+        texts.add(text)
+        result.append({'src':fact.get('src'),'rel':fact.get('rel'),'dst':fact.get('dst'),
+                       'doc_id':source.get('doc_id'),'page':source.get('page'),
+                       'quote':source.get('quote',''),'text':text,'lang':source.get('lang')})
+        if len(result)>=limit:break
+    return result
 
 def passages(question,products,chunks,cap=4):
     result=[]

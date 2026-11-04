@@ -454,7 +454,7 @@ def _general_followup(question: str) -> str:
 
 def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False,
               sample_llm=None, check_llm=None, use_only_manual: bool = False,
-              verified_claims: list[dict] | None = None) -> dict:
+              verified_claims: list[dict] | None = None, max_claims: int | None = None) -> dict:
     passages = manual if use_only_manual else evidence(question, manual, products, llm)
     samples = generate_samples(question, passages, llm, thinking, sample_llm, verified_claims)
     obj = samples[0]
@@ -471,7 +471,8 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         if "cite" in cl:
             kept.append(cl)
             by_index[fact_index] = cl
-    for fact_index, raw in enumerate(obj.get("facts", [])[:3], 1):
+    remaining_claim_slots = 3 if max_claims is None else max(0, max_claims - len(verified_claims or []))
+    for fact_index, raw in enumerate(obj.get("facts", [])[:min(3, remaining_claim_slots)], 1):
         if not isinstance(raw, dict) or not isinstance(raw.get("passage"), int) or not 1 <= raw["passage"] <= len(passages):
             dropped.append({"claim": raw, "reason": "invalid passage"}); continue
         cl = dict(raw)
@@ -858,6 +859,8 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
         r0 = time.perf_counter()
         explicit = resolve_products(question)
         graph_passages = []
+        graph_passages_loaded = False
+        chain_facts = []
         if gold is not None:
             manual, _ids = gold, []
             retrieved_passages = list(manual)
@@ -877,13 +880,27 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
             if kind == "reasoning" and sizing_inputs(question) is None:
                 manual = retrieve_reasoning(engine, question, llm, products, manual)
                 retrieved_passages = list(manual)
-                if os.environ.get("DEXRAG_GRAPH") == "1":
+                if os.environ.get("DEXRAG_GRAPH") == "1" or os.environ.get("DEXRAG_GRAPH2") == "1":
                     import graph1
                     chunks = retrieve.load_chunks()
                     graph_passages = graph1.passages(question, products, chunks, cap=4)
                     manual = _merge_graph_passages(manual, graph_passages)
+                    graph_passages_loaded = True
             else:
                 retrieved_passages = list(manual)
+        graph2_enabled = os.environ.get("DEXRAG_GRAPH2") == "1" and kind == "reasoning"
+        if graph2_enabled:
+            import graph1
+            chain_facts = graph1.chain(question, products, cap=8)
+            if not graph_passages_loaded:
+                chunks = retrieve.load_chunks()
+                graph_passages = graph1.passages(question, products, chunks, cap=4)
+                manual = _merge_graph_passages(manual, graph_passages)
+                graph_passages_loaded = True
+        chain_claims = [{"text": f["text"], "quote": f.get("quote", ""),
+                         "doc_id": f["doc_id"], "pages": [int(f["page"]), int(f["page"])],
+                         "cite": [f["doc_id"], int(f["page"]), int(f["page"])]}
+                        for f in chain_facts if f.get("doc_id") and f.get("page") is not None]
         retrieval_s = time.perf_counter() - r0
     fact = engine._ask_fact(question, retrieved=(products, _ids, manual))
     if fact["status"] == "clarify" and not explicit and kind != "reasoning":
@@ -902,9 +919,10 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                                                                        engine.llm_model, template,
                                                                        thinking=think and not sizing,
                                                                        temperature=.7, seed=i + 1)
+                verified = (chain_claims + fact.get("claims", []))[:12] if graph2_enabled else fact.get("claims", [])
                 ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing,
                                 sample_llm=sample_llm, check_llm=check_llm, use_only_manual=gold is not None,
-                                verified_claims=fact.get("claims", []))
+                                verified_claims=verified, max_claims=12 if graph2_enabled else None)
         answer_s = time.perf_counter() - a0
         meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
                       (kind == "selection" and ans.get("coverage")))
@@ -925,6 +943,9 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
     if kind == "reasoning":
         ans["evidence"] = {"retrieved": _evidence_pages(retrieved_passages),
                             "graph": _evidence_pages(graph_passages, "_graph_pages")}
+        if graph2_enabled:
+            ans["evidence"]["chain"] = [[f["doc_id"], int(f["page"])] for f in chain_facts
+                                          if f.get("doc_id") and f.get("page") is not None]
     ans["model"] = engine.model_name
     ans["timings"] = {"route_s": round(route_s, 4), "retrieval_s": round(retrieval_s, 4),
                       "answer_s": round(answer_s, 4) if fact["status"] != "clarify" else 0,
