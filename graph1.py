@@ -161,6 +161,8 @@ def _index_for(edges):
     return index
 
 def valid(r):
+    # A node key needs a name after its kind prefix ("protection:" alone names nothing).
+    if any(not str((r.get(side) or {}).get('key','')).split(':',1)[-1].strip() for side in ('src','dst')):return False
     try: page=spec_v3.pages(r['doc_id']).get(int(r['page']))
     except (OSError,KeyError,TypeError,ValueError): return False
     return page is not None and mvp4.has(mvp_index.ws(r.get('quote','')),page)

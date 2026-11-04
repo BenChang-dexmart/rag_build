@@ -1,0 +1,100 @@
+{"i": 0, "verdict": "ok", "pdf_says": "2 Over load The load exceeds the rated value has applied ...", "note": "頁面圖文與事實/引文一致"}
+{"i": 1, "verdict": "wrong_fact", "pdf_says": "Pin 2 (X1) START/STOP 控制馬達運轉停止，停止方式由 STOP-MODE 決定", "note": "fact 誤將 STOP-MODE 功能歸給 signal:STARTSTOP"}
+{"i": 2, "verdict": "ok", "pdf_says": "10 Motor overheat The motor temperature is too high. Or p...", "note": "頁面圖文與事實/引文一致"}
+{"i": 3, "verdict": "ok", "pdf_says": "SC Mode: START/STOP Input =[ON],Motor run.", "note": "頁面圖文與事實/引文一致"}
+{"i": 4, "verdict": "ok", "pdf_says": "4 Over voltage The input power supply voltage has exceede...", "note": "頁面圖文與事實/引文一致"}
+{"i": 5, "verdict": "ok", "pdf_says": "05-15 過電流保護 050Eh 410Eh 0: 持續額定輸出 1: 報警 0 C S/D/P", "note": "頁面圖文與事實/引文一致"}
+{"i": 6, "verdict": "ok", "pdf_says": "7 起動失敗 馬達無法起動。馬達動力 UVW 連接不良。", "note": "頁面圖文與事實/引文一致"}
+{"i": 7, "verdict": "ok", "pdf_says": "15 外部停止 EXT-ERROR 輸入信號為作動狀態。 報警狀態相依設定為 1 時，一軸報警，則另一軸觸發外部停...", "note": "頁面圖文與事實/引文一致"}
+{"i": 8, "verdict": "ok", "pdf_says": "12 Y2 數位輸出 Y2 SPD-OUT", "note": "頁面圖文與事實/引文一致"}
+{"i": 9, "verdict": "ok", "pdf_says": "20 Hall sequence fault The hall sequences no matching the...", "note": "頁面圖文與事實/引文一致"}
+{"i": 10, "verdict": "ok", "pdf_says": "2 馬達轉速 馬達當前轉速 r/min。Singed int (16 bits)，正 = CW 運轉，負 = CC...", "note": "頁面圖文與事實/引文一致"}
+{"i": 11, "verdict": "ok", "pdf_says": "8 EEP 資料錯誤 EEP 內部資料錯誤(無法使用 ALM-RST 解除)。", "note": "頁面圖文與事實/引文一致"}
+{"i": 12, "verdict": "ok", "pdf_says": "7 MOVING(SERVO ON) 位置模式(01-11 為 2 時)，且驅動器使能(SERVO-ON 為 ON...", "note": "頁面圖文與事實/引文一致"}
+{"i": 13, "verdict": "wrong_fact", "pdf_says": "警報 10 名稱為「馬達過溫」，說明欄為「馬達溫度過高(馬達過溫輸入端子為作動狀態)。」", "note": "fact 之保護節點為空 (protection:)，未填入保護名稱"}
+{"i": 14, "verdict": "ok", "pdf_says": "- 不需運動，直接設定當前位置為原點", "note": "頁面圖文與事實/引文一致"}
+{"i": 15, "verdict": "ok", "pdf_says": "60FDh Digital inputs (number input) Unsigned32(ro) Readop...", "note": "頁面圖文與事實/引文一致"}
+{"i": 16, "verdict": "ok", "pdf_says": "4Fh Read 1-byte data Normal response", "note": "頁面圖文與事實/引文一致"}
+{"i": 17, "verdict": "ok", "pdf_says": "Quick stop 0 X 0 1 X 7,10,11", "note": "頁面圖文與事實/引文一致"}
+{"i": 18, "verdict": "ok", "pdf_says": "xxxx xxxx x0xx 1111b Fault reaction active", "note": "頁面圖文與事實/引文一致"}
+{"i": 19, "verdict": "ok", "pdf_says": "Fault reset 0→1↑ X X X X 15 註: - X = don't care - ↑ = 上升沿觸發", "note": "頁面圖文與事實/引文一致"}
+{"i": 20, "verdict": "ok", "pdf_says": "With Multi-drive, one can control up to 4 different drives", "note": "頁面圖文與事實/引文一致"}
+{"i": 21, "verdict": "ok", "pdf_says": "閃爍20次 20 霍爾序列錯誤 霍爾序列參數設定錯誤。", "note": "頁面圖文與事實/引文一致"}
+{"i": 22, "verdict": "ok", "pdf_says": "The alarm cannot be reset if the drive operation command ...", "note": "頁面圖文與事實/引文一致"}
+{"i": 23, "verdict": "ok", "pdf_says": "09-01 NET-X0 function 0900h 4500h NET-X input function se...", "note": "頁面圖文與事實/引文一致"}
+{"i": 24, "verdict": "ok", "pdf_says": "The blink count of ALM-LED indicates the alarm error code...", "note": "頁面圖文與事實/引文一致"}
+{"i": 25, "verdict": "ok", "pdf_says": "02h 88h 不正確資料位址 資料位址不正確(不支援)，無法執行。", "note": "頁面圖文與事實/引文一致"}
+{"i": 26, "verdict": "ok", "pdf_says": "03-13 03-29 M1 Torque Limit Alarm M2 Torque Limit Alarm 0...", "note": "頁面圖文與事實/引文一致"}
+{"i": 27, "verdict": "ok", "pdf_says": "要解除報警，可在異常問題排除，確保安全後，以 ALM-RESET 輸入或是重新開啟電源解除。", "note": "頁面圖文與事實/引文一致"}
+{"i": 28, "verdict": "ok", "pdf_says": "While the motor is running, setting the EBRAKE input to ON", "note": "頁面圖文與事實/引文一致"}
+{"i": 29, "verdict": "ok", "pdf_says": "閃爍 7 次 7 起動失敗 馬達無法起動，馬達動力 UVW 連接不良或 STO 參數錯誤。", "note": "頁面圖文與事實/引文一致"}
+{"i": 30, "verdict": "ok", "pdf_says": "NOTE The slave sends response in sequence. If any of the ...", "note": "頁面圖文與事實/引文一致"}
+{"i": 31, "verdict": "ok", "pdf_says": "5 Under voltage", "note": "頁面圖文與事實/引文一致"}
+{"i": 32, "verdict": "ok", "pdf_says": "請洽經銷商。", "note": "頁面圖文與事實/引文一致"}
+{"i": 33, "verdict": "ok", "pdf_says": "7 BUSY-ALM-PULSE The function of BUSY-ALM-PULSE output is...", "note": "頁面圖文與事實/引文一致"}
+{"i": 34, "verdict": "ok", "pdf_says": "閃爍 7 次 7 起動失敗 馬達無法起動。馬達動力 UVW 連接不良。", "note": "頁面圖文與事實/引文一致"}
+{"i": 35, "verdict": "ok", "pdf_says": "02h 88h 不正確資料位址 資料位址不正確(不支援)，無法執行。", "note": "頁面圖文與事實/引文一致"}
+{"i": 36, "verdict": "ok", "pdf_says": "When the bit 5 of parameter 09-16 is 0, the EC is 16bits ...", "note": "頁面圖文與事實/引文一致"}
+{"i": 37, "verdict": "ok", "pdf_says": "閃爍 15 次 15 外部停止 EXT-ERROR 輸入信號為作動狀態。 O O", "note": "頁面圖文與事實/引文一致"}
+{"i": 38, "verdict": "ok", "pdf_says": "輸出 12 DIR-OUT C.02 輸出馬達轉向的信號。 馬達 CW 轉 馬達 CCW 轉[中英版不一致：zh ...", "note": "頁面圖文與事實/引文一致"}
+{"i": 39, "verdict": "ok", "pdf_says": "機種 / 項目 機種 / 項目 機種 / 項目 EVDR-K045CQ / EVDR-K045CQE / 規格 E...", "note": "頁面圖文與事實/引文一致"}
+{"i": 40, "verdict": "ok", "pdf_says": "從站位址 (ID) 00h 必需使用廣播模式。", "note": "頁面圖文與事實/引文一致"}
+{"i": 41, "verdict": "ok", "pdf_says": "7 起動失敗 馬達無法起動。馬達動力 UVW 連接不良。", "note": "頁面圖文與事實/引文一致"}
+{"i": 42, "verdict": "ok", "pdf_says": "閃爍 22 次 22 參數設定錯誤 參數設定值錯誤。", "note": "頁面圖文與事實/引文一致"}
+{"i": 43, "verdict": "ok", "pdf_says": "06-04 X3 輸入端子功能 輸入端子 X0 ~ X4 接點的功能設置。 設定編號 功能 0: NC (X1 ~...", "note": "頁面圖文與事實/引文一致"}
+{"i": 44, "verdict": "ok", "pdf_says": "閃爍 21 次 21 通訊指令錯誤 CAN BUS 或 RS485 通訊逾時。", "note": "頁面圖文與事實/引文一致"}
+{"i": 45, "verdict": "ok", "pdf_says": "02h 88h 不正確資料位址 資料位址不正確(不支援)，無法執行。", "note": "頁面圖文與事實/引文一致"}
+{"i": 46, "verdict": "ok", "pdf_says": "03-13 轉矩限制堵轉 Alarm 030Ch 3F0Ch 馬達因為轉矩限制啟動時的保護設定。 *需搭配參數”0...", "note": "頁面圖文與事實/引文一致"}
+{"i": 47, "verdict": "ok", "pdf_says": "13 Encoder 錯誤 (1) Encoder 未連接，無法使用 ALM-RST 解除。 (2) Encode...", "note": "頁面圖文與事實/引文一致"}
+{"i": 48, "verdict": "ok", "pdf_says": "位置模式(01-11 為 2 時)，且驅動器使能(SERVO-ON 為 ON)。", "note": "頁面圖文與事實/引文一致"}
+{"i": 49, "verdict": "ok", "pdf_says": "閃爍 4 次 4 過電壓 電源輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。", "note": "頁面圖文與事實/引文一致"}
+{"i": 50, "verdict": "ok", "pdf_says": "閃爍20次 20 霍爾序列錯誤 霍爾序列參數設定錯誤。", "note": "頁面圖文與事實/引文一致"}
+{"i": 51, "verdict": "ok", "pdf_says": "在重設警報之前，請務必消除警報原因以確保安全，並執行以下操作之一以重設警報。", "note": "頁面圖文與事實/引文一致"}
+{"i": 52, "verdict": "ok", "pdf_says": "06-01 X0 輸入端子功能 輸入端子 X0 ~ X2 接點的功能設置。 設定編號 功能 0: NC (X1.X...", "note": "頁面圖文與事實/引文一致"}
+{"i": 53, "verdict": "ok", "pdf_says": "Flash 10 times 10 Motor overheating Motor temperature is ...", "note": "頁面圖文與事實/引文一致"}
+{"i": 54, "verdict": "ok", "pdf_says": "將 ALM-RST 關閉 0.5 秒以上，然後再開啟 0.5 秒，然後再次關閉。", "note": "頁面圖文與事實/引文一致"}
+{"i": 55, "verdict": "ok", "pdf_says": "當馬達運轉時，將 STOP 輸入設定為 ON 將使馬達按照減速時間設定的速率停止。停止模式輸入可以更改馬達的停止方式。", "note": "頁面圖文與事實/引文一致"}
+{"i": 56, "verdict": "ok", "pdf_says": "When the EXT-ERROR input is ON, an external stop alarm wi...", "note": "頁面圖文與事實/引文一致"}
+{"i": 57, "verdict": "ok", "pdf_says": "8 STO-OUT", "note": "頁面圖文與事實/引文一致"}
+{"i": 58, "verdict": "ok", "pdf_says": "驅動器回應 CAN ID = 0x10 + motor_id", "note": "頁面圖文與事實/引文一致"}
+{"i": 59, "verdict": "ok", "pdf_says": "05-30: MIT Mode Protection 1 Bit Field Bit0 = Pos 超過 P_Ma...", "note": "頁面圖文與事實/引文一致"}
+{"i": 60, "verdict": "ok", "pdf_says": "0xE 過載 原版 MIT Mode 定義", "note": "頁面圖文與事實/引文一致"}
+{"i": 61, "verdict": "ok", "pdf_says": "07-25: MIT_TMax 0 單位: 0.1 Nm 注: 設定為0時效果 = 18.0 Nm ( 原生MIT...", "note": "頁面圖文與事實/引文一致"}
+{"i": 62, "verdict": "ok", "pdf_says": "05-30: MIT Mode Protection 1 Bit Field Bit0 = Pos 超過 P_Ma...", "note": "頁面圖文與事實/引文一致"}
+{"i": 63, "verdict": "ok", "pdf_says": "8 STO1-IN", "note": "頁面圖文與事實/引文一致"}
+{"i": 64, "verdict": "ok", "pdf_says": "01-06: M1: Encoder 解析度 根據參數 01-25 設定而有所不同 5000 (參數 01-25 ...", "note": "頁面圖文與事實/引文一致"}
+{"i": 65, "verdict": "ok", "pdf_says": "15 External stop EXT-ERROR input is ON.", "note": "頁面圖文與事實/引文一致"}
+{"i": 66, "verdict": "ok", "pdf_says": "Input 7 EBRAKE/ALM-RST When normal operation, the functio...", "note": "頁面圖文與事實/引文一致"}
+{"i": 67, "verdict": "ok", "pdf_says": "5 Under voltage The input power supply voltage is under t...", "note": "頁面圖文與事實/引文一致"}
+{"i": 68, "verdict": "ok", "pdf_says": "To run the motor please set this input to OFF.", "note": "頁面圖文與事實/引文一致"}
+{"i": 69, "verdict": "ok", "pdf_says": "8 EEP data error Error in EEPROM data (Can NOT be reset b...", "note": "頁面圖文與事實/引文一致"}
+{"i": 70, "verdict": "ok", "pdf_says": "Tb1 Timeout duration If the slave does not receive any qu...", "note": "頁面圖文與事實/引文一致"}
+{"i": 71, "verdict": "ok", "pdf_says": "20 Hall sequence fault The hall sequences no matching the...", "note": "頁面圖文與事實/引文一致"}
+{"i": 72, "verdict": "ok", "pdf_says": "閃爍 13 次 13 Encoder 錯誤 (1) Encoder 未連接，無法使用 ALM-RST 解除。 (2...", "note": "頁面圖文與事實/引文一致"}
+{"i": 73, "verdict": "ok", "pdf_says": "2 X3 數位輸入 X3 FREE", "note": "頁面圖文與事實/引文一致"}
+{"i": 74, "verdict": "ok", "pdf_says": "The blink count of ALM-LED indicates the alarm error code...", "note": "頁面圖文與事實/引文一致"}
+{"i": 75, "verdict": "ok", "pdf_says": "位置指令資料設定 (02-14 設為 1 時) 高位元(DATAn-1)與低位元(DATAn-2)組合出 32bi...", "note": "頁面圖文與事實/引文一致"}
+{"i": 76, "verdict": "ok", "pdf_says": "Cycle the power. When cycling the power please turn the p...", "note": "頁面圖文與事實/引文一致"}
+{"i": 77, "verdict": "ok", "pdf_says": "0 STOP 速度或 Duty 模式(01-11=0 或 1)，且簡易位置保持關閉(08-11=0 或 1)。馬達...", "note": "頁面圖文與事實/引文一致"}
+{"i": 78, "verdict": "ok", "pdf_says": "10 Motor overheat The temperature of the motor is too hig...", "note": "頁面圖文與事實/引文一致"}
+{"i": 79, "verdict": "ok", "pdf_says": "0 : TransmissionType = FEh ( TPDOn 在收到 RPDOn 後傳送 )", "note": "頁面圖文與事實/引文一致"}
+{"i": 80, "verdict": "ok", "pdf_says": "60FDh Digital inputs (number input) Unsigned32(ro) Readop...", "note": "頁面圖文與事實/引文一致"}
+{"i": 81, "verdict": "ok", "pdf_says": "0800 0024h 0800 0024h No data available", "note": "頁面圖文與事實/引文一致"}
+{"i": 82, "verdict": "ok", "pdf_says": "Switch on 0 0 1 1 1 3", "note": "頁面圖文與事實/引文一致"}
+{"i": 83, "verdict": "ok", "pdf_says": "xxxx xxxx x01x 0011b Switched on", "note": "頁面圖文與事實/引文一致"}
+{"i": 84, "verdict": "ok", "pdf_says": "If the slave ID is set to o, the master sends a query to ...", "note": "頁面圖文與事實/引文一致"}
+{"i": 85, "verdict": "ok", "pdf_says": "1 過電流 驅動器輸出電流過大(硬體保護)。過載堵轉。", "note": "頁面圖文與事實/引文一致"}
+{"i": 86, "verdict": "ok", "pdf_says": "Before resetting an alarm, always remove the cause of the...", "note": "頁面圖文與事實/引文一致"}
+{"i": 87, "verdict": "ok", "pdf_says": "06-02 輸入 X1 功能 0601h 4201h 直接輸入 X0~X1 接點的功能設置。 模擬量/類比直接輸入...", "note": "頁面圖文與事實/引文一致"}
+{"i": 88, "verdict": "ok", "pdf_says": "閃爍 10 次 10 馬達過溫 馬達溫度過高(馬達過溫輸入端子為作動狀態)。", "note": "頁面圖文與事實/引文一致"}
+{"i": 89, "verdict": "wrong_fact", "pdf_says": "p.6 僅為異常回應封包範例（含 Exception code: 04h），未包含意義定義", "note": "p.6 為封包範例未包含意義定義（定義在 p.5 且稱為 Slave error，非 server-device-failure）"}
+{"i": 90, "verdict": "ok", "pdf_says": "要解除報警，可在異常問題排除，確保安全後，以 ALM-RESET 輸入或是重新開啟電源解除。", "note": "頁面圖文與事實/引文一致"}
+{"i": 91, "verdict": "ok", "pdf_says": "When FREE (input or command) is ON, the drive turns off a...", "note": "頁面圖文與事實/引文一致"}
+{"i": 92, "verdict": "ok", "pdf_says": "閃爍22次 22 參數設定錯誤 參數設定值錯誤。", "note": "頁面圖文與事實/引文一致"}
+{"i": 93, "verdict": "ok", "pdf_says": "Broadcast If the query was broadcast (ID=0), the slave ex...", "note": "頁面圖文與事實/引文一致"}
+{"i": 94, "verdict": "ok", "pdf_says": "閃爍 15 次 15 外部停止 EXT-ERROR 輸入信號為作動狀態。 O O", "note": "頁面圖文與事實/引文一致"}
+{"i": 95, "verdict": "ok", "pdf_says": "請將 STOP 輸入設定為 OFF。", "note": "頁面圖文與事實/引文一致"}
+{"i": 96, "verdict": "wrong_fact", "pdf_says": "No. 1 為 START/STOP (SC Mode) / FWD (CC Mode)；No. 2 為 CCW/CW (SC Mode) / REV (CC Mode)", "note": "跨列表格錯置，fact 誤將 No. 1 (START/STOP) 之 SC mode 說明歸給 No. 2 REV"}
+{"i": 97, "verdict": "ok", "pdf_says": "8 EEP data error", "note": "頁面圖文與事實/引文一致"}
+{"i": 98, "verdict": "ok", "pdf_says": "01h 88h 不正確功能 功能碼不正確(不支援)，無法執行。", "note": "頁面圖文與事實/引文一致"}
+{"i": 99, "verdict": "ok", "pdf_says": "When the bit 5 of parameter 09-16 is 0, the EC is 16bits ...", "note": "頁面圖文與事實/引文一致"}

@@ -234,3 +234,10 @@ def test_chain_dedupes_identical_source_text(monkeypatch):
 def test_language_fallback_uses_cjk_share_of_quote():
     assert graph1._source_lang('manual','閃爍五次表示通訊故障')=='zh'
     assert graph1._source_lang('manual','The status means 故障')=='en'
+
+
+def test_valid_rejects_empty_key():
+    import graph1
+    r = {"src": {"kind": "protection", "key": "protection:", "product": "ev"}, "rel": "triggers",
+         "dst": {"kind": "condition", "key": "condition:over-heat"}, "doc_id": "x", "page": 1, "quote": "q"}
+    assert graph1.valid(r) is False
