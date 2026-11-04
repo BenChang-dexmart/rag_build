@@ -9,7 +9,7 @@ PARTS=ROOT/'eval/graph1/parts'; OUT=ROOT/'index/graph1.jsonl'
 
 def _fold(s: str) -> str:
     s=unicodedata.normalize('NFKC',str(s)).casefold()
-    return re.sub(r'[\s\-‐‑‒–—]+','',s)
+    return re.sub(r'[\W_]+','',s)
 
 _NUM_WORDS={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,
             '一':1,'二':2,'兩':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10}
@@ -17,9 +17,19 @@ _NUM_PATTERN=r'(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|一|�
 _INDEX_CACHE={}
 _LOADED_EDGES=None
 _QUERY_STOPWORDS={'the','and','for','with','does','when','what','that','from','this','have','will','then','which','after','before','into'}
+_COMMON_NODE_WORDS={'on','off','stop','free','run','state','error','fault','alarm','ready','hold','start','check','mode'}
 _GRAPH_KINDS={'blink','cause','check','condition','state','behaviour','meaning','param','alarm','protocol'}
 _ENTITY_RELS={'indicated_by','means','function','triggers','state_effect','behaviour'}
 _REL_ORDER={**{r:0 for r in _ENTITY_RELS},'caused_by':1,'check':2,'reset':3}
+
+# These are equivalences used in corpus_v3 manuals in both languages.
+# Keep this list small and corpus-derived; it is query normalization, not evidence.
+_SYNONYM_GROUPS=(('回生','regenerative'),('過壓','overvoltage'),('放電','discharge'),
+                 ('低電壓','undervoltage'),
+                 ('急速閃爍','super-fast blink'))
+
+_BLINK_WORDS=r'(?:blink(?:ing|s)?|flash(?:ing|es)?)'
+_ALARM_NUMBER=r'(?:AL\s*[-_ ]?\s*|E\s*[-_ ]?\s*|(?:alarm|error|fault)(?:\s+error)?\s*(?:code\s*)?|(?:警報碼|異警|錯誤碼|故障碼|警報|報警)\s*)(\d{1,4})'
 
 def _number(raw):
     raw=unicodedata.normalize('NFKC',raw).casefold()
@@ -29,12 +39,12 @@ def normalize(s: str, kind: str|None=None) -> str:
     """Normalize numeric entity forms; named entities come from the data index."""
     t=unicodedata.normalize('NFKC',s).strip()
     if kind in ('blink','blink_count') or re.search(r'閃|flash|blink',t,re.I):
-        m=re.search(rf'(閃(?:爍)?|flashes?|blinks?)\s*({_NUM_PATTERN})',t,re.I)
+        m=re.search(rf'(閃(?:爍)?|{_BLINK_WORDS})\s*({_NUM_PATTERN})',t,re.I)
         if m and _number(m[2]) is not None:return 'blink:'+str(_number(m[2]))
-        m=re.search(rf'({_NUM_PATTERN})\s*(?:閃(?:爍)?|flashes?|blinks?)',t,re.I)
+        m=re.search(rf'({_NUM_PATTERN})\s*(?:閃(?:爍)?|{_BLINK_WORDS})',t,re.I)
         if m and _number(m[1]) is not None:return 'blink:'+str(_number(m[1]))
-    if kind in ('alarm','alarm_code') or re.search(r'AL\s*[- ]?\s*\d+|alarm|警報|報警|錯誤碼|故障碼|\d+\s*號',t,re.I):
-        m=re.search(r'(?:AL\s*[- ]?\s*|alarm\s*[- ]?\s*|(?:警報|報警|錯誤碼|故障碼)\s*)(\d{1,4})(?:\s*號)?|(?<![\w])([0-9]{1,4})\s*號',t,re.I)
+    if kind in ('alarm','alarm_code') or re.search(rf'{_ALARM_NUMBER}|(?<![\w])\d{{1,4}}\s*號',t,re.I):
+        m=re.search(rf'{_ALARM_NUMBER}(?:\s*號)?|(?<![\w])([0-9]{{1,4}})\s*號',t,re.I)
         if m:return 'alarm:'+str(int(m[1] or m[2]))
     if kind in ('parameter','parameter_number') or re.search(r'\b\d{2}[-.]\d{2}\b',t):
         keys=lookup_v3.keys(t)
@@ -125,6 +135,68 @@ def _hex_token(surface):
     try:return 'hex:'+str(int(digits,16)) if digits else None
     except ValueError:return None  # ranges like 01~0x0f are not one code
 
+def _quoted_node_aliases(node_data, quote):
+    """Extract names explicitly printed beside a node in its own source quote."""
+    key=str(node_data.get('key') or '')
+    prefix,_,suffix=key.partition(':')
+    quote=str(quote or '').replace('<br>','\n')
+    aliases=[]
+    if prefix=='alarm' and suffix.isdigit():
+        # Manuals print alarm rows as | count | code | protection name | ...
+        for row in quote.splitlines():
+            if '|' not in row:continue
+            cells=[c.strip() for c in row.split('|') if c.strip()]
+            for i,cell in enumerate(cells):
+                if re.fullmatch(r'0*'+re.escape(suffix),cell):
+                    aliases.extend(c for c in (cells[i-1:i]+cells[i+1:i+2])
+                                   if c and not re.fullmatch(r'\d+',c))
+    if prefix in {'signal','blink'}:
+        # A signal edge can quote the LED condition that identifies that signal.
+        # Capture only phrases literally present in the quote.
+        patterns=(r'(?i:super[- ]fast|fast|slow)\s+blink(?:ing)?(?:\s*\(\s*\d+\s*ms\s*\))?',
+                  r'(?i:blink|flash)(?:ing)?\s+\d+\s+times?',
+                  r'(?:超快速|急速|高速|快速|慢速)閃爍(?:[（(]\s*\d+\s*ms\s*[)）])?',
+                  r'(?:恆亮|常亮|熄滅|steady\s+(?:on|off)|(?:always\s+)?(?:on|off))')
+        for pattern in patterns:
+            for match in re.finditer(pattern,quote,re.I):
+                value=match.group(0)
+                aliases.append(value)
+                aliases.append(re.sub(r'\s*[（(]\s*\d+\s*ms\s*[)）]','',value,flags=re.I))
+    if prefix in {'product','protocol','protection','param','parameter','function',
+                  'meaning','behaviour','behavior','condition','state','signal'}:
+        # Table cells in an edge's own cited quote are exact printed labels.
+        # Attach them to the edge endpoint so customer wording can reach the fact.
+        for row in quote.splitlines():
+            if '|' not in row:continue
+            for cell in (c.strip() for c in row.split('|')):
+                if cell and len(re.sub(r'[^A-Za-z\u3400-\u9fff]','',cell))>=3:
+                    aliases.append(cell)
+    return aliases
+
+def _quoted_table_labels(quote):
+    """Return first-cell labels from source tables for partial label matching."""
+    labels=[]
+    for row in str(quote or '').replace('<br>','\n').splitlines():
+        if '|' not in row:continue
+        cells=[c.strip() for c in row.split('|') if c.strip()]
+        if cells and len(_lex_tokens(cells[0]))>=3:
+            labels.append(cells[0])
+    return labels
+
+def _expand_query_synonyms(text):
+    variants=[text]
+    folded=unicodedata.normalize('NFKC',str(text)).casefold()
+    for group in _SYNONYM_GROUPS:
+        for term in group:
+            if term.casefold() in folded:
+                variants.extend(other for other in group if other.casefold()!=term.casefold())
+    return ' '.join(variants)
+
+def _lex_tokens(text):
+    """Tokenize Latin identifiers/words and contiguous CJK terms after NFKC."""
+    value=unicodedata.normalize('NFKC',str(text)).casefold()
+    return re.findall(r'[a-z0-9]+|[\u3400-\u9fff]+',value)
+
 def _entity_index(edges, products=None):
     allowed=list(products or []); index={}
     for edge in edges:
@@ -136,8 +208,23 @@ def _entity_index(edges, products=None):
             if not key:continue
             node=(key,product)
             suffix=key.split(':',1)[1] if ':' in key else ''
-            surfaces=[key,*_values(node_data.get('aliases'))]
-            if key.startswith('protocol:') and len(suffix)>=3 and not suffix.isdigit():surfaces.append(suffix)
+            surfaces=[key,*_values(node_data.get('aliases'))]; quoted_surfaces=[]; quoted_labels=[]
+            key_tokens=_lex_tokens(suffix)
+            if len(key_tokens)>1:
+                index.setdefault('tokens:'+' '.join(key_tokens),set()).add(node)
+            elif (len(key_tokens)==1 and
+                  ((re.fullmatch(r'[\u3400-\u9fff]{2,}',key_tokens[0])) or
+                   (len(key_tokens[0])>=4 and key_tokens[0] not in _COMMON_NODE_WORDS) or
+                   (str(suffix).isupper() and 2<=len(key_tokens[0])<=6 and
+                    key_tokens[0] not in _COMMON_NODE_WORDS))):
+                index.setdefault('tokens:'+key_tokens[0],set()).add(node)
+            for source in _edge_sources(edge):
+                quoted=_quoted_node_aliases(node_data,source.get('quote',''))
+                surfaces.extend(quoted);quoted_surfaces.extend(quoted)
+                quoted_labels.extend(_quoted_table_labels(source.get('quote','')))
+            if key.startswith('protocol:') and len(suffix)>=3 and not suffix.isdigit():
+                surfaces.append(suffix)
+                surfaces.extend(part for part in re.split(r'[-_]',suffix) if len(part)>=8)
             if node_index==0:
                 surfaces.extend(_values(edge.get('aliases')))
                 # Edge text is a search representation; quote remains evidence.
@@ -150,6 +237,18 @@ def _entity_index(edges, products=None):
                 if compact:index.setdefault(compact,set()).add(node)
                 token=_hex_token(surface)
                 if token:index.setdefault(token,set()).add(node)
+                lexical=_lex_tokens(surface)
+                if len(lexical)>1:
+                    index.setdefault('tokens:'+' '.join(lexical),set()).add(node)
+                    if surface in quoted_labels:
+                        for size in range(2,min(6,len(lexical))+1):
+                            for start in range(len(lexical)-size+1):
+                                index.setdefault('tokens:'+' '.join(lexical[start:start+size]),set()).add(node)
+                elif len(lexical)==1 and re.fullmatch(r'[\u3400-\u9fff]{2,}',lexical[0]):
+                    index.setdefault('tokens:'+lexical[0],set()).add(node)
+                elif (len(lexical)==1 and str(surface).strip().isupper() and
+                      2<=len(lexical[0])<=6 and lexical[0] not in _COMMON_NODE_WORDS):
+                    index.setdefault('tokens:'+lexical[0],set()).add(node)
     return index
 
 def _index_for(edges):
@@ -205,8 +304,8 @@ def load():
 def link(question, products):
     edges=load(); toks=[]
     q=unicodedata.normalize('NFKC',question)
-    patterns=((rf'(?:閃(?:爍)?|flashes?|blinks?)\s*{_NUM_PATTERN}\s*(?:下|次|times?)?|{_NUM_PATTERN}\s*blinks?', 'blink'),
-              (r'(?:AL\s*[- ]?\s*\d{1,4}|alarm\s*[- ]?\s*\d{1,4}|(?:警報|報警|錯誤碼|故障碼)\s*\d{1,4}|\d{1,4}\s*號)', 'alarm'),
+    patterns=((rf'(?:閃(?:爍)?|{_BLINK_WORDS})\s*{_NUM_PATTERN}\s*(?:下|次|times?)?|{_NUM_PATTERN}\s*{_BLINK_WORDS}(?:\s*times?)?', 'blink'),
+              (rf'{_ALARM_NUMBER}(?:\s*號)?|(?<![\w])\d{{1,4}}\s*號', 'alarm'),
               (r'\b\d{2}[-.]\d{2}\b','parameter'),
               (r'(?<![\w])(?:0x[0-9a-f]{1,4}|[0-9a-f]{2,4}h)(?![\w])','hex'))
     for pat,kind in patterns:
@@ -238,7 +337,15 @@ def link(question, products):
         if typ=='key':
             if val in indexed_keys and any(allowed_product(p) for p in indexed_keys[val]):found.append(val)
         else:add_nodes(index.get(val,()))
-    compact_text=_fold(q)
+    compact_text=_fold(_expand_query_synonyms(q))
+    query_tokens=_lex_tokens(_expand_query_synonyms(q))
+    for token in query_tokens:
+        nodes=index.get('tokens:'+token)
+        if nodes:add_nodes(nodes)
+    for size in range(2,min(8,len(query_tokens))+1):
+        for start in range(len(query_tokens)-size+1):
+            nodes=index.get('tokens:'+' '.join(query_tokens[start:start+size]))
+            if nodes:add_nodes(nodes)
     # Generate query substrings once, then use the prebuilt alias/key index.
     # This handles spacing, hyphens and case through _fold without scanning
     # every edge text for every query.

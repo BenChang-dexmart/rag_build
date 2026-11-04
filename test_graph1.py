@@ -30,19 +30,26 @@ def test_numeric_normalization():
     assert graph1.normalize('AL-05') == 'alarm:5'
     assert graph1.normalize('alarm 5') == 'alarm:5'
     assert graph1.normalize('錯誤碼 5') == 'alarm:5'
+    assert graph1.normalize('alarm error code 15') == 'alarm:15'
+    assert graph1.normalize('fault code 20') == 'alarm:20'
+    assert graph1.normalize('警報碼 4') == 'alarm:4'
+    assert graph1.normalize('異警 15') == 'alarm:15'
+    assert graph1.normalize('E-15') == 'alarm:15'
+    assert graph1.normalize('blinking 20 times') == 'blink:20'
+    assert graph1.normalize('flashing five times') == 'blink:5'
     assert graph1.normalize('03-13', 'parameter') == 'param:03-13'
 
 
 def test_generic_alias_matching_and_product_filter(monkeypatch):
     records = [
         edge('signal:brake-release', aliases=['制動解除', 'Brake Release'], product='p1'),
-        edge('signal:brake-release', aliases=['制動解除'], product='p2', doc='other'),
+        edge('signal:brake-release-other', aliases=['制動解除'], product='p2', doc='other'),
         edge('protocol:cyclic-sync', aliases=['Cyclic-Sync', '循環同步'], product='p1'),
     ]
     set_edges(monkeypatch, records)
     assert graph1.link('請檢查 制動 解除 訊號', ['p1']) == ['signal:brake-release']
     assert graph1.link('cyclic sync lost', ['p1']) == ['protocol:cyclic-sync']
-    assert graph1.link('制動解除', ['p2']) == ['signal:brake-release']
+    assert graph1.link('制動解除', ['p2']) == ['signal:brake-release-other']
     assert graph1.link('Brake Release', ['p2']) == []
     assert graph1.link('Brake Release', ['missing']) == []
 
@@ -64,6 +71,72 @@ def test_numeric_families_require_indexed_nodes(monkeypatch):
     assert 'protocol:exception-response' in graph1.link('exception 0x02', ['p1'])
     assert 'protocol:exception-response' in graph1.link('exception 02h', ['p1'])
     assert 'protocol:emcy-2310' in graph1.link('EMCY 2310h', ['p1'])
+
+
+def test_alarm_blink_and_hex_real_world_surface_variants(monkeypatch):
+    records=[edge('alarm:15'),edge('alarm:20'),edge('blink:20'),
+             edge('alarm:15',aliases=['E-15','AL_15']),
+             edge('protocol:exception-response',aliases=['0x0A','0Ah'])]
+    set_edges(monkeypatch,records)
+    assert 'alarm:15' in graph1.link('alarm error code 15', ['p1'])
+    assert 'alarm:20' in graph1.link('fault code 20', ['p1'])
+    assert 'alarm:15' in graph1.link('E-15', ['p1'])
+    assert 'alarm:15' in graph1.link('AL_15', ['p1'])
+    assert 'alarm:15' in graph1.link('異警 15', ['p1'])
+    assert 'blink:20' in graph1.link('blinking 20 times', ['p1'])
+    assert 'blink:20' in graph1.link('flashing 20 times', ['p1'])
+    assert 'protocol:exception-response' in graph1.link('exception 0x0A', ['p1'])
+
+
+def test_quote_derived_alarm_and_led_aliases_and_surface_variants(monkeypatch):
+    alarm=edge('alarm:15',dst='cause:ext-error',doc='dev',page=28)
+    alarm['quote']='| 15 | External stop | EXT-ERROR input is ON. |'
+    led=edge('signal:STO',dst='check:sto-supply',doc='dev',page=28,rel='check')
+    led['quote']='| Super-Fast Blink (30ms) | STO | STO1 or STO2 power not connected. |'
+    set_edges(monkeypatch,[alarm,led])
+    assert 'alarm:15' in graph1.link('external stop', ['p1'])
+    assert 'signal:STO' in graph1.link('super-fast blink (30 ms period)', ['p1'])
+    assert 'signal:STO' in graph1.link('急速閃爍', ['p1'])
+    assert 'signal:STO' in graph1.link('STO supply', ['p1'])
+
+
+def test_quote_derived_led_pattern_families(monkeypatch):
+    quotes=[('signal:FAST','Fast Blink'),('signal:SLOW','Slow Blink'),
+            ('signal:STEADY','Steady ON'),('signal:OFF','熄滅'),
+            ('signal:QUICK','快速閃爍'),('signal:SLOWZH','慢速閃爍')]
+    records=[]
+    for key,pattern in quotes:
+        row=edge(key,dst='state:led-state',rel='state_effect')
+        row['quote']=f'| ALM-LED | {pattern} | normal state |'
+        records.append(row)
+    set_edges(monkeypatch,records)
+    for question,key in [('fast blinking','signal:FAST'),('slow blink','signal:SLOW'),
+                         ('steady on','signal:STEADY'),('熄滅','signal:OFF'),
+                         ('快速閃爍','signal:QUICK'),('慢速閃爍','signal:SLOWZH')]:
+        assert key in graph1.link(question,['p1'])
+
+
+def test_quote_table_labels_link_peak_current_wording(monkeypatch):
+    row=edge('product:series',dst='condition:current-rating',rel='supports')
+    row['quote']='| Max. Peak Output Current | A | 45 |'
+    set_edges(monkeypatch,[row])
+    assert 'product:series' in graph1.link('peak output current', ['p1'])
+
+
+def test_manual_term_synonyms_and_identifier_separator_variants(monkeypatch):
+    records=[edge('protection:overvoltage-discharge',aliases=['過壓放電電壓']),
+             edge('cause:regenerative-braking',aliases=['回生制動']),
+             edge('protection:undervoltage',aliases=['低電壓']),
+             edge('signal:EXT-ERROR',aliases=['EXT-ERROR input'])]
+    set_edges(monkeypatch,records)
+    assert 'protection:overvoltage-discharge' in graph1.link('overvoltage discharge', ['p1'])
+    assert 'protection:overvoltage-discharge' in graph1.link('過壓放電', ['p1'])
+    assert 'cause:regenerative-braking' in graph1.link('回生制動', ['p1'])
+    assert 'cause:regenerative-braking' in graph1.link('regenerative braking', ['p1'])
+    assert 'protection:undervoltage' in graph1.link('undervoltage', ['p1'])
+    assert 'protection:undervoltage' in graph1.link('低電壓', ['p1'])
+    for q in ('EXT-ERROR input','EXT ERROR input','EXT_ERROR input'):
+        assert 'signal:EXT-ERROR' in graph1.link(q,['p1'])
 
 
 def test_product_case_and_series_aliases(monkeypatch):
