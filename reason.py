@@ -151,9 +151,6 @@ def selection_params(question: str, llm) -> dict | None:
 
 
 def selection(question: str, llm, products: list[str], recs: list[dict] | None = None) -> dict:
-    p = selection_params(question, llm)
-    if not p:
-        return {"status": "abstain", "reply": handoff(question), "claims": []}
     universe = recs if recs is not None else spec_v3.load()
     if products:
         universe = [r for r in universe if r["product"] in products]
@@ -162,18 +159,19 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         rf"(?<![A-Za-z0-9]){re.escape(r['model'])}(?![A-Za-z0-9])", question, re.I)}
     suffix_matches = {r["model"] for r in model_rows if re.search(
         rf"(?<![A-Za-z0-9]){re.escape(r['model'].rsplit('-', 1)[-1])}(?![A-Za-z0-9])", question, re.I)}
-    if full_matches:
-        # A full code is authoritative; only an unambiguous extra suffix may add a model.
-        unique_suffixes = {}
-        for row in model_rows:
-            suffix = row["model"].rsplit("-", 1)[-1]
-            unique_suffixes.setdefault(suffix.casefold(), set()).add(row["model"])
-        named_models = full_matches | {model for model in suffix_matches
-                                       if len(unique_suffixes[model.rsplit("-", 1)[-1].casefold()]) == 1}
-    elif len(suffix_matches) > 1:
+    if not full_matches and len(suffix_matches) > 1:
         return {"status": "clarify", "route": "selection",
                 "reply": ("Please provide the full model code so I can distinguish the product series." if
                           mvp4.lang(question) == "en" else "請提供完整型號，以便區分產品系列。"), "claims": []}
+    p = selection_params(question, llm)
+    if not p:
+        return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
+    if full_matches:
+        # A full code establishes the series, so a sibling suffix can expand
+        # within that series without pulling in another series sharing it.
+        named_series = {model.split("-", 1)[0].casefold() for model in full_matches}
+        named_models = full_matches | {model for model in suffix_matches
+                                       if model.split("-", 1)[0].casefold() in named_series}
     else:
         named_models = suffix_matches
     if named_models:

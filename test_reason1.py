@@ -384,18 +384,24 @@ class Reason1Test(unittest.TestCase):
         for q in ("驅動器耐振測試標準是什麼？", "振動與衝擊試驗條件為何？", "What vibration and shock tests are specified?", "What is the IP rating and operating temperature?"):
             self.assertNotEqual(reason.route(q, FakeLLM({"route": "business"}))[0], "business", q)
         self.assertEqual(reason.route("請報價並說明耐振測試", FakeLLM())[0], "fact")
+        for q in ("價格多少？", "請報價", "交期多久？", "保固多久？", "What is the price?",
+                  "Can I get a quote?", "What is the lead time?", "What is the warranty?"):
+            self.assertEqual(reason.route(q, FakeLLM())[0], "business", q)
 
     def test_full_model_code_does_not_expand_shared_suffix(self):
         recs = [
             {"kind": "universe", "product": "ev", "model": "EVDR-N045CQE"},
             {"kind": "universe", "product": "ev", "model": "EVER-N045CQE"},
             {"kind": "universe", "product": "ev", "model": "EVDR-K045CQE"},
+            {"kind": "universe", "product": "ev", "model": "EVER-K045CQE"},
             {"kind": "spec", "product": "ev", "model": "EVDR-N045CQE", "field": "supply_voltage", "min": 48, "max": 48,
              "value": "48 V", "quote": "EVDR-N045CQE 48 V", "doc_id": "ev", "page": 1},
             {"kind": "spec", "product": "ev", "model": "EVER-N045CQE", "field": "supply_voltage", "min": 48, "max": 48,
              "value": "48 V", "quote": "EVER-N045CQE 48 V", "doc_id": "ev", "page": 1},
             {"kind": "spec", "product": "ev", "model": "EVDR-K045CQE", "field": "supply_voltage", "min": 24, "max": 24,
              "value": "24 V", "quote": "EVDR-K045CQE 24 V", "doc_id": "ev", "page": 1},
+            {"kind": "spec", "product": "ev", "model": "EVER-K045CQE", "field": "supply_voltage", "min": 24, "max": 24,
+             "value": "24 V", "quote": "EVER-K045CQE 24 V", "doc_id": "ev", "page": 1},
         ]
         with patch.object(mvp4, "where", return_value="manual p1"):
             exact_only = reason.selection("EVDR-N045CQE 的供電至少 48 V？", FakeLLM({"verdict": "yes"}), ["ev"], recs)
@@ -422,6 +428,21 @@ class Reason1Test(unittest.TestCase):
         conclusion = run("check_item", "The wiring caused the alarm.")
         self.assertIn("unsafe advice wording", [x["reason"] for x in unhedged["dropped"]])
         self.assertIn("unsafe advice wording", [x["reason"] for x in conclusion["dropped"]])
+
+        # Partial premise-check rewrites must pass the same wording guard as model output.
+        for kind, safe_text, unsafe_rewrite in (
+                ("possible_cause", "A possible cause is motor damage; inspect the motor.",
+                 "The motor is damaged."),
+                ("check_item", "Inspect the wiring for damage.", "The wiring caused the alarm.")):
+            obj = {"facts": [{"text": "Overcurrent alarm.", "passage": 1, "quote": "Overcurrent alarm."}],
+                   "advice": [{"text": safe_text, "premises": [1], "product": "bvp",
+                               "conditions": "alarm", "kind": kind}], "calc": None}
+            with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 1, 1)), patch.object(mvp4, "where", return_value="manual p1"):
+                rewritten = reason.reasoning(
+                    "Why is BVP showing overcurrent?", FakeLLM(obj, {"verdict": "yes"}), [passage], ["bvp"],
+                    check_llm=FakeLLM({"verdict": "partial", "rewrite": unsafe_rewrite,
+                                       "support": [{"part": "check", "premises": [1], "supported": True}]}))
+            self.assertEqual(rewritten["advice"], [])
 
     def test_selection_modes_units_and_missing_fields(self):
         q = "我們 220VAC 的機台至少要 450W，AFSDR-U400RQ 跟 U500RA 哪台符合？"
