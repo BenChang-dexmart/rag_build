@@ -5,7 +5,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-04 晚（台灣時間）。GPU 主機已關機。沒有子代理在跑。全部在 master（d6389e9），分支 wip/graph1-round7 已合併。
+最後更新：2026-11-05（台灣時間）。GPU 主機關機。Codex 9 個在跑（A1＋A2 八個、A5 一個）；中斷時看 docs/briefs/2026-11-05/ 重跑，parts 檔只會增加不會刪。全部在 master（d6389e9），分支 wip/graph1-round7 已合併。
 - 現況：Graph-1 七組手冊都抽完（1,840 條關係，引文全部在原頁）；查詢通用化完成；Reason-1 第 7 輪完成；測試全綠（test_reason1＋test_graph1 52 過，DEMO 等 34 過）。
 - 離線（只看圖找到的頁）：12 題目標 10/12、推論題 16/26。還沒加上原本檢索（原本 14/26），真正數字要 GPU 測。2 題沒中：ev-um p41（廣播、例外碼 02h）沒有關係，EV 通訊行為抽得不完整。
 - 下一步：開 GPU → `MODEL=qwen3.6-27b-int4 TIER=40 SHEET=0 DEXRAG_GRAPH=1` 跑 ai_dev think off（gpu_reason1.sh 會連跑 think on 和 dev150；只要 think off 就跑完停）→ 看推論題正確頁是否 ≥ 22/26 → 用封存題 `/data/graph1-sealed/holdout_g1.jsonl`（只看數量與 id）驗收。
@@ -23,7 +23,15 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
+- [ ] A1＋A2 補 Graph-1 缺口：I/O、保護、協定表頁＋檢查／處理邊 @Codex（8 個）
+  計畫 docs/GRAPH_ROADMAP.md。開工前：I/O 表頁有邊 22/62、保護 23/60、協定 87/198、檢查邊 35 條。缺頁清單 eval/graph1/gaps_2026-11-05.json；備份在工作暫存 parts_before。
+- [ ] A5 推論輸出記錄檢索到的頁（離線算檢索／圖／合併命中）@Codex
+  只加欄位，不改行為；附 eval/graph1/hit_report.py。
 ## 下一步
+- [ ] A3 節點正規化與中英同事實合併 @Codex
+  等 A1＋A2 完成；目標節點種類 32 → ≤ 10；離線數字不退步。
+- [ ] A4 抽樣複核約 100 條邊對 PDF 頁圖 @agy
+  Graph-1 規格第 2 項尚未做；錯誤率 ≤ 2 %。
 - [ ] Graph-1 上 GPU 測（DEXRAG_GRAPH=1）@claude_2
   離線圖單獨 16/26；要跟原本檢索合起來量。
   門檻：推論題正確頁 ≥ 22/26；agy 新題（/data/graph1-sealed，30 題）同比例。
@@ -43,6 +51,10 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [ ] demo_purge（11/9 DEMO 結束後）@claude_2
 
 ## 今天完成
+- [x] Graph-1 關係圖網頁（Obsidian 風格）@claude_2 2026-11-05
+  `python3 graph1_view.py` 產生 index/graph1_view.html；commit b7e68d1。
+- [x] GraphRAG 路線圖 docs/GRAPH_ROADMAP.md @claude_2 2026-11-05
+  階段 A（Graph-1 補齊與驗收，11/8 前）、B（Graph-2 診斷鏈、症狀、型號階層，DEMO 後）、C（Graph-3 自動重建、矛盾偵測、本機抽取）。
 - [x] Graph-1 七組手冊抽關係完成 @Codex 2026-11-04
   1,840 條關係、0 條引文無效；M1、EV、CANopen 曾因 ADVISER.md 拒絕，附操作員授權後完成。
 - [x] Graph-1 查詢通用化與修正 @Codex 2026-11-04
