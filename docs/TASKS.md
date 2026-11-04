@@ -7,7 +7,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 ## 斷點（隨時可停，下次從這裡接）
 最後更新：2026-11-05 01:50（台灣時間）。GPU 主機開著（00:43 開機）；主機上 06:10 自動關機保險；筆電背景 `gpu_stop_when_done.sh` 在主機寫出 ~/chain.done 後抓回結果、關機、確認 stopped。操作員 11/5：沒用 GPU 一定關機並確認；Graph-2 核准提前；未達標就修好再量一次；「需要新題目可以自己出 你自己當PM」。
 - 主機排程（~/chain2.sh）：Graph-2 ai_dev（_g2a，未審核的圖，只當開發訊號）→ 等 ~/rag/AUDITED（最多 75 分）→ 審核後的圖：_g1c、_g2b ai_dev → 封存 g1、g2 各兩種設定。沒等到 AUDITED 就結束並關機。
-- 在跑：9 個 Codex 審核邊（eval/graph1/audit_flags_2026-11-05.json 615 條可疑，brief docs/briefs/2026-11-05/audit_brief.md；審核前備份在工作暫存 parts_pre_audit）；1 個 Codex 排序＋事實路線（rank_brief.md）。
+- 02:00 更新：審核完成（2,593 → 2,393 條；修 289、刪 243、留 249），排序＋事實路線完成（64 測試），已上傳主機並設 AUDITED；agy 對審核後的圖再抽 100 條（eval/graph1/a4b_*）。
+- （原）在跑：9 個 Codex 審核邊（eval/graph1/audit_flags_2026-11-05.json 615 條可疑，brief docs/briefs/2026-11-05/audit_brief.md；審核前備份在工作暫存 parts_pre_audit）；1 個 Codex 排序＋事實路線（rank_brief.md）。
 - 完成後：graph1.py --build → eval/graph1/offline_check.py → 測試 → commit → 上傳 index/graph1.jsonl、graph1.py、reason.py → 主機 `touch ~/rag/AUDITED`；另派 agy 對審核後的圖再抽 100 條（門檻錯 ≤ 2 %）。
 - 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
 - 工作說明（brief）在 `docs/briefs/2026-11-04/`；重跑：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（brief 要寫「你是開發者，不是唯讀顧問」並引用操作員授權，否則 Codex 會因 docs/ADVISER.md 拒絕）。
