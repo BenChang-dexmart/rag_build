@@ -1,0 +1,158 @@
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:1", "page": 35, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:2", "page": 35, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:3", "page": 35, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:4", "page": 35, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:5", "page": 35, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:6", "page": 35, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:7", "page": 35, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:8", "page": 35, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "reset", "dst_key": "reset:see-description", "page": 35, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:10", "page": 35, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:12", "page": 35, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:13", "page": 35, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "reset:see-description", "page": 35, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:14", "page": 35, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:15", "page": 35, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:20", "page": 35, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:21", "page": 35, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:22", "page": 35, "decision": "keep"}
+{"src_key": "alarm:any", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 2, "decision": "drop", "reason": "標題單獨不能證明廣播行為。"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 2, "decision": "fix", "reason": "這列定義 Tb3 間隔，原邊錯把它當成回應規則。"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 3, "decision": "fix", "reason": "依位址 0 的定義改正廣播行為。"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 3, "decision": "drop", "reason": "只有功能碼表頭，未列出任何功能碼行為。"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 4, "decision": "fix", "reason": "頁面明確說明廣播會處理要求但不回應。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 4, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 22, "decision": "fix", "reason": "改為頁面所述最多四台從站的廣播詢問。"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 23, "decision": "fix", "reason": "功能碼 41h 的表列明只能以 ID=0 廣播發送。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 23, "decision": "fix", "reason": "此表列的是 FC 41h 廣播詢問，非泛稱所有 Multi-drive 查詢。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 23, "decision": "fix", "reason": "FC 42h 是正常應答，多台時依序應答。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 23, "decision": "fix", "reason": "FC 43h 是例外應答，多台時依序應答。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 23, "decision": "drop", "reason": "章節標題沒有描述多台查詢使用廣播功能碼。"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 23, "decision": "fix", "reason": "封包範例值改引用 FC 41h 的定義列，該列明示廣播 ID=0。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 23, "decision": "fix", "reason": "封包範例值改引用 FC 41h 的定義列，該列明示廣播 ID=0。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 23, "decision": "fix", "reason": "改為此列實際說明的 FC 41h 功能。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 24, "decision": "fix", "reason": "此頁定義 Echo-BITF 各 bit 選擇要回傳的資料。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 25, "decision": "fix", "reason": "此頁定義依 Sub ID 排序與 Echo-BITF 依序回傳。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 25, "decision": "fix", "reason": "改為引用所述資料是在接收 FC 41h 時取得。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 25, "decision": "fix", "reason": "此註明確區分取樣時點與應答時點。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 25, "decision": "fix", "reason": "表格定義 FC 42h/43h 為正常／例外應答。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 25, "decision": "fix", "reason": "封包範例值改引用 bit 2 的欄位定義，避免把範例數值當成通用代碼。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 25, "decision": "fix", "reason": "封包範例值改引用 bit 2 的欄位定義，避免把範例數值當成通用代碼。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 26, "decision": "fix", "reason": "封包範例值改引用 bit 5 的電源電壓定義。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 26, "decision": "fix", "reason": "封包範例值改引用 bit 6 的輸出電流定義。"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 26, "decision": "fix", "reason": "封包範例中的 ID=0 改引用 FC 41h 的定義列。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 26, "decision": "fix", "reason": "封包範例中的 FC 41h 改引用其定義列。"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 27, "decision": "fix", "reason": "封包範例中的 ID=0 改引用 FC 41h 的定義列。"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 27, "decision": "fix", "reason": "封包範例中的 FC 41h 改引用其定義列。"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 19, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 19, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 19, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 19, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 19, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 19, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 19, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 19, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 19, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 19, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 19, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 19, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 19, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 19, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 19, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 19, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 19, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 19, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 19, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 19, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 19, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 19, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 19, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 19, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 20, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 20, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 20, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 20, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 20, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 20, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 20, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 20, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 20, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 20, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 20, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 20, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 20, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 20, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 20, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 20, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 20, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 20, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 20, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 20, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 20, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 20, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 20, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 20, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 21, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 21, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 21, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 21, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 21, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 21, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 21, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 21, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 21, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 21, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 21, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 21, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 21, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 21, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 21, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 21, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 21, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 21, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 21, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 21, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 21, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 21, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 21, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 21, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 21, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 21, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 21, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 21, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 21, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 21, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 21, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 21, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 21, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 21, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 21, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 21, "decision": "keep"}
+{"src_key": "signal:BRAKE", "rel": "state_effect", "dst_key": "ON", "page": 11, "decision": "keep"}
+{"src_key": "signal:BRAKE", "rel": "behaviour", "dst_key": "brake release before motor stops then lock after stopping", "page": 11, "decision": "keep"}
+{"src_key": "signal:FREE", "rel": "state_effect", "dst_key": "ON", "page": 11, "decision": "keep"}
+{"src_key": "signal:FAULT", "rel": "state_effect", "dst_key": "alarm active", "page": 11, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "OFF", "page": 11, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "ON", "page": 11, "decision": "keep"}
+{"src_key": "protection:over-voltage", "rel": "triggers", "dst_key": "05-10 threshold 1500–5800 (0.01V)", "page": 17, "decision": "keep"}
+{"src_key": "protection:under-voltage", "rel": "triggers", "dst_key": "05-12 threshold 1400–5600 (0.01V)", "page": 18, "decision": "keep"}
+{"src_key": "protection:overload", "rel": "triggers", "dst_key": "05-15 bit 0 selects continuous rated output or alarm", "page": 18, "decision": "keep"}
+{"src_key": "param:03-13", "rel": "related_param", "dst_key": "param:05-15", "page": 14, "decision": "keep"}
+{"src_key": "param:03-13", "rel": "triggers", "dst_key": "持續超過設定堵轉時間後啟動過載保護", "page": 15, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 35, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "check", "dst_key": "下 CS 指令重置當前位置後再使用 ALM-RST", "page": 35, "decision": "keep"}
+{"src_key": "protocol:multidrive2-id2", "rel": "behaviour", "dst_key": "no-response", "page": 33, "decision": "drop", "reason": "此行是 Multi-drive 2.0 封包範例標籤，沒有頁面定義 ID2 不回應的原因或規則。"}

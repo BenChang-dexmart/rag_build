@@ -1,0 +1,5 @@
+{"src_key": "signal:STO2", "rel": "function", "dst_key": "function:safe-torque-off-input", "page": 5, "decision": "drop", "reason": "The pin label only says STO2-IN; it does not expand STO to safe torque off."}
+{"src_key": "protocol:canopen", "rel": "behaviour", "dst_key": "behaviour:canopen-cia301-cia402", "page": 2, "decision": "fix", "reason": "The page states OMS2 supports CANopen; the source was incorrectly the protocol itself."}
+{"src_key": "signal:STO1", "rel": "function", "dst_key": "function:sto1", "page": 5, "decision": "fix", "reason": "The row defines a J3 pin assignment, not the signal function."}
+{"src_key": "signal:STO2", "rel": "function", "dst_key": "function:sto2", "page": 5, "decision": "fix", "reason": "The row defines a J3 pin assignment, not the signal function."}
+{"src_key": "signal:STO-OUT", "rel": "function", "dst_key": "function:sto-out", "page": 5, "decision": "fix", "reason": "The row defines a J3 pin assignment, not the signal function."}

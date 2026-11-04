@@ -1,0 +1,5 @@
+{"src_key": "protocol:ethercat", "rel": "behaviour", "dst_key": "behaviour:ethercat-cia402", "page": 2, "decision": "fix", "reason": "Corrected the source product key to RMS1."}
+{"src_key": "signal:STO1", "rel": "function", "dst_key": "function:sto1-pin8", "page": 5, "decision": "keep"}
+{"src_key": "signal:STO2", "rel": "function", "dst_key": "function:sto2-pin7", "page": 5, "decision": "keep"}
+{"src_key": "signal:STO-OUT", "rel": "function", "dst_key": "function:sto-out-pin1", "page": 5, "decision": "keep"}
+{"src_key": "signal:STO1", "rel": "function", "dst_key": "function:safe-torque-off-input", "page": 5, "decision": "drop", "reason": "Page 5 labels STO1-IN but does not define it as a safe-torque-off function."}

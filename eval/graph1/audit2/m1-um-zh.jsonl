@@ -1,0 +1,101 @@
+{"src_key": "blink:5", "rel": "caused_by", "dst_key": "alarm:2", "page": 23, "decision": "fix", "reason": "blink 5 is the low-voltage alarm (alarm 5), not alarm 2"}
+{"src_key": "blink:3", "rel": "caused_by", "dst_key": "alarm:3", "page": 23, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "related_param", "dst_key": "function:motor-stop", "page": 10, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "state_effect", "dst_key": "state:on", "page": 10, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "state_effect", "dst_key": "state:on", "page": 10, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "state_effect", "dst_key": "state:on", "page": 10, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 23, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:1", "page": 23, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-1", "page": 23, "decision": "fix", "reason": "page names this protection function as overcurrent"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 23, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:2", "page": 23, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-2", "page": 23, "decision": "fix", "reason": "page names this protection function as overload"}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 23, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:3", "page": 23, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-3", "page": 23, "decision": "fix", "reason": "page names this protection function as motor-feedback-signal-error"}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 23, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:4", "page": 23, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-4", "page": 23, "decision": "fix", "reason": "page names this protection function as overvoltage"}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 23, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:5", "page": 23, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-5", "page": 23, "decision": "fix", "reason": "page names this protection function as undervoltage"}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 23, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:6", "page": 23, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-6", "page": 23, "decision": "fix", "reason": "page names this protection function as drive-overtemperature"}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 23, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:7", "page": 23, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-7", "page": 23, "decision": "fix", "reason": "page names this protection function as start-failure"}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 23, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:8", "page": 23, "decision": "keep"}
+{"src_key": "protection:eep", "rel": "triggers", "dst_key": "condition:alarm-8", "page": 23, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 24, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:10", "page": 24, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-10", "page": 24, "decision": "fix", "reason": "page names this protection function as motor-overtemperature"}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 24, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:12", "page": 24, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-12", "page": 24, "decision": "fix", "reason": "page names this protection function as overspeed"}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 24, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:13", "page": 24, "decision": "keep"}
+{"src_key": "protection:encoder", "rel": "triggers", "dst_key": "condition:alarm-13", "page": 24, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 24, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:14", "page": 24, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-14", "page": 24, "decision": "fix", "reason": "page names this protection function as startup-prohibition"}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 24, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:15", "page": 24, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-15", "page": 24, "decision": "fix", "reason": "page names this protection function as external-stop"}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 24, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:20", "page": 24, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-20", "page": 24, "decision": "fix", "reason": "page names this protection function as hall-sequence-error"}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 24, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:21", "page": 24, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-21", "page": 24, "decision": "fix", "reason": "page names this protection function as communication-command-error"}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 24, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:22", "page": 24, "decision": "keep"}
+{"src_key": "protection:", "rel": "triggers", "dst_key": "condition:alarm-22", "page": 24, "decision": "fix", "reason": "page names this protection function as parameter-setting-error"}
+{"src_key": "signal:STOP", "rel": "state_effect", "dst_key": "described-stop-behaviour", "page": 11, "decision": "keep"}
+{"src_key": "signal:STOP", "rel": "state_effect", "dst_key": "motor-state", "page": 11, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "triggers", "dst_key": "external-stop-alarm", "page": 11, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "reset", "dst_key": "required-input-state", "page": 11, "decision": "keep"}
+{"src_key": "signal:CWLIMIT", "rel": "state_effect", "dst_key": "described-stop-behaviour", "page": 11, "decision": "keep"}
+{"src_key": "signal:CCWLIMIT", "rel": "state_effect", "dst_key": "described-stop-behaviour", "page": 11, "decision": "keep"}
+{"src_key": "signal:STO1", "rel": "state_effect", "dst_key": "motor-state", "page": 11, "decision": "keep"}
+{"src_key": "signal:STO1", "rel": "check", "dst_key": "required-input-state", "page": 11, "decision": "keep"}
+{"src_key": "protection:undervoltage", "rel": "triggers", "dst_key": "threshold-or-condition", "page": 14, "decision": "fix", "reason": "corrected to the condition and effect stated in the page 14 state table"}
+{"src_key": "protection:undervoltage", "rel": "triggers", "dst_key": "protection-condition-or-threshold", "page": 14, "decision": "drop", "reason": "duplicate of the same page 14 undervoltage condition edge"}
+{"src_key": "alarm:1", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "fix", "reason": "corrected the two Encoder reset conditions and cited their definition on page 24"}
+{"src_key": "alarm:14", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "fix", "reason": "page 23 explicitly says this alarm cannot be cleared with ALM-RST"}
+{"src_key": "blink:3", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "drop", "reason": "page 23 reset instructions name alarms, not blink-count nodes; duplicate alarm edges already carry this fact"}
+{"src_key": "blink:3", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "drop", "reason": "page 23 reset instructions name alarms, not blink-count nodes; duplicate alarm edges already carry this fact"}
+{"src_key": "blink:5", "rel": "check", "dst_key": "remove-alarm-cause", "page": 23, "decision": "drop", "reason": "page 23 reset instructions name alarms, not blink-count nodes; duplicate alarm edges already carry this fact"}
+{"src_key": "blink:5", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 23, "decision": "drop", "reason": "page 23 reset instructions name alarms, not blink-count nodes; duplicate alarm edges already carry this fact"}
+{"src_key": "protection:overvoltage", "rel": "triggers", "dst_key": "ovp-threshold-range", "page": 4, "decision": "keep"}

@@ -1,0 +1,2 @@
+{"src_key": "signal:STO1", "rel": "labelled_as", "dst_key": "label:STO1-IN (J2 pin 6)", "page": 4, "decision": "fix", "reason": "頁 4 只標示 J2 pin 6 為 STO1-IN，未定義其安全功能；改為頁面直接支持的接腳標示。"}
+{"src_key": "protocol:canopen", "rel": "behaviour", "dst_key": "behaviour:canopen-cia301-cia402", "page": 2, "decision": "keep"}

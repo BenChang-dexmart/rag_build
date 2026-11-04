@@ -1,0 +1,180 @@
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 46, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:1", "page": 46, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 46, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:2", "page": 46, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 46, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:3", "page": 46, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 46, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:4", "page": 46, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 46, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:5", "page": 46, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 46, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:6", "page": 46, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 46, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:7", "page": 46, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 46, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:8", "page": 46, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "reset", "dst_key": "reset:see-description", "page": 46, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 46, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:10", "page": 46, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 46, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:12", "page": 46, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 46, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:13", "page": 46, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "reset:see-description", "page": 46, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 46, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:14", "page": 46, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 46, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:15", "page": 46, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 46, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:20", "page": 46, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 46, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:21", "page": 46, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 46, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:22", "page": 46, "decision": "keep"}
+{"src_key": "alarm:any", "rel": "reset", "dst_key": "reset:alm-rst-or-power-cycle", "page": 46, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 3, "decision": "drop", "reason": "Standard broadcast section does not say response depends on function code."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 3, "decision": "drop", "reason": "Standard broadcast section does not say response depends on function code."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 3, "decision": "drop", "reason": "Standard broadcast section does not say response depends on function code."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 4, "decision": "drop", "reason": "Standard broadcast section does not say response depends on function code."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 4, "decision": "drop", "reason": "Standard broadcast section does not say response depends on function code."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 5, "decision": "drop", "reason": "Standard broadcast section does not say response depends on function code."}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 5, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 31, "decision": "drop", "reason": "This sentence states protocol basis, not function-code-dependent response behavior."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 31, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 32, "decision": "drop", "reason": "The cited interval entry does not state response behavior."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 33, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 33, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 33, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 33, "decision": "drop", "reason": "The cited row is a slave response, not a query using the broadcast function code."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 33, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 33, "decision": "drop", "reason": "The cited row is a slave response, not a query using the broadcast function code."}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 34, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 34, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 34, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 35, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 36, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 36, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 37, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 37, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 38, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 38, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 39, "decision": "drop", "reason": "The cited sentence does not state function-code-dependent response behavior."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 39, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 39, "decision": "drop", "reason": "The cited sentence does not state function-code-dependent response behavior."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 40, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 40, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 40, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 40, "decision": "drop", "reason": "The cited row is a slave response, not a query using the broadcast function code."}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 40, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 40, "decision": "drop", "reason": "The cited row is a slave response, not a query using the broadcast function code."}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 41, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 41, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 41, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 42, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 43, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 44, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 44, "decision": "keep"}
+{"src_key": "broadcast", "rel": "behaviour", "dst_key": "protocol:broadcast", "page": 45, "decision": "keep"}
+{"src_key": "custom-multidrive", "rel": "behaviour", "dst_key": "protocol:custom-multidrive", "page": 45, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:stop-mode", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:ebrake", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:alm-rst", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:ext-error", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:stop-mode", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:ebrake", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:alm-rst", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:ext-error", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:stop-mode", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:ebrake", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:alm-rst", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:ext-error", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:stop-mode", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:ebrake", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:alm-rst", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:ext-error", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:stop-mode", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:ebrake", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:alm-rst", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:ext-error", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:stop-mode", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:ebrake", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:alm-rst", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:ext-error", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X6", "rel": "function", "dst_key": "function:stop-mode", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X6", "rel": "function", "dst_key": "function:ebrake", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X6", "rel": "function", "dst_key": "function:alm-rst", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X6", "rel": "function", "dst_key": "function:ext-error", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X7", "rel": "function", "dst_key": "function:stop-mode", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X7", "rel": "function", "dst_key": "function:ebrake", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X7", "rel": "function", "dst_key": "function:alm-rst", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:X7", "rel": "function", "dst_key": "function:ext-error", "page": 26, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X0", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X0", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X0", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X0", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X1", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X1", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X1", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X1", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X2", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X2", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X2", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X2", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X3", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X3", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X3", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X3", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X4", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X4", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X4", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X4", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X5", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X5", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X5", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X5", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X6", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X6", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X6", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X6", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X7", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X7", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X7", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X7", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X8", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X8", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X8", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X8", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X9", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X9", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X9", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X9", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X10", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X10", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X10", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X10", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X11", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X11", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X11", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X11", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X12", "rel": "function", "dst_key": "function:stop-mode", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X12", "rel": "function", "dst_key": "function:ebrake", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X12", "rel": "function", "dst_key": "function:alm-rst", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:NET-X12", "rel": "function", "dst_key": "function:ext-error", "page": 28, "decision": "fix", "reason": "The table row names this input pin; the old source named a function option."}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 29, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 29, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 29, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 29, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "function:stop-mode", "page": 29, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "function:ebrake", "page": 29, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "function:alm-rst", "page": 29, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "function:ext-error", "page": 29, "decision": "keep"}
+{"src_key": "protocol:exception-04h", "rel": "means", "dst_key": "meaning:slave-error", "page": 5, "decision": "fix", "reason": "Page 6 is an example; the definition is on page 5 and identifies 04h as Slave error."}
+{"src_key": "protection:initial-operation-error", "rel": "triggers", "dst_key": "condition:power-cycle-while-run-input-on", "page": 24, "decision": "keep"}
+{"src_key": "protection:over-speed", "rel": "triggers", "dst_key": "condition:speed-above-parameter-05-04", "page": 24, "decision": "keep"}
+{"src_key": "signal:FREE", "rel": "state_effect", "dst_key": "state:free", "page": 15, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "state:wait-inhibit", "page": 15, "decision": "fix", "reason": "Replaced the unsupported parameter label with the page’s SERVO-ON wording."}
+{"src_key": "alarm:general", "rel": "check", "dst_key": "check:remove-alarm-cause", "page": 46, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "check", "dst_key": "check:turn-operation-command-off", "page": 46, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "reset", "dst_key": "behaviour:power-cycle-wait-30s", "page": 46, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "state_effect", "dst_key": "state:brake", "page": 15, "decision": "keep"}

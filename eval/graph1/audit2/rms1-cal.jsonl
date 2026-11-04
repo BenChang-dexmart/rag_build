@@ -1,0 +1,3 @@
+{"src_key": "param:01-25", "rel": "related_param", "dst_key": "param:01-06", "page": 2, "decision": "keep"}
+{"src_key": "param:01-25", "rel": "related_param", "dst_key": "behaviour:encoder-type", "page": 2, "decision": "keep"}
+{"src_key": "protocol:modbus-rtu", "rel": "behaviour", "dst_key": "behaviour:calibration-requires-unloaded-motor", "page": 5, "decision": "keep"}

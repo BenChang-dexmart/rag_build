@@ -1,0 +1,174 @@
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 54, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "過電流", "page": 54, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "有大電流通過驅動器。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "triggers", "dst_key": "有大電流通過驅動器。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 54, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "過負載", "page": 54, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "施加負載超過額定負載 5 秒以上。施加負載超過轉矩限制 X 秒以上(X 因參數設定而不同)。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "triggers", "dst_key": "施加負載超過額定負載 5 秒以上。施加負載超過轉矩限制 X 秒以上(X 因參數設定而不同)。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 54, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "馬達回授訊號錯誤", "page": 54, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "霍爾訊號異常或未連接。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "triggers", "dst_key": "霍爾訊號異常或未連接。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 54, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "過電壓", "page": 54, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "電源輸入電壓高過驅動器可接受的上限。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "triggers", "dst_key": "電源輸入電壓高過驅動器可接受的上限。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 54, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "低電壓", "page": 54, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "電源輸入電壓低於驅動器可接受的下限。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "triggers", "dst_key": "電源輸入電壓低於驅動器可接受的下限。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 54, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "驅動器過溫", "page": 54, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "驅動器的溫度高於可承受的上限。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "triggers", "dst_key": "驅動器的溫度高於可承受的上限。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 54, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "起動失敗", "page": 54, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "馬達無法起動。可能為馬達卡死或動力線鬆脫。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "triggers", "dst_key": "馬達無法起動。可能為馬達卡死或動力線鬆脫。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 54, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "EEP 資料錯誤", "page": 54, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "EEP 內部資料錯誤(無法使用 ALM-RST 解除); 請將參數回復出廠或洽原廠支援。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "triggers", "dst_key": "EEP 內部資料錯誤(無法使用 ALM-RST 解除); 請將參數回復出廠或洽原廠支援。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 54, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "馬達過溫", "page": 54, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "馬達溫度過高(馬達過溫輸入端子為作動狀態)。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "triggers", "dst_key": "馬達溫度過高(馬達過溫輸入端子為作動狀態)。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 54, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "過速度", "page": 54, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "馬達轉速超過所設定的上限。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "triggers", "dst_key": "馬達轉速超過所設定的上限。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 54, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "Encoder 錯誤", "page": 54, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "Encoder 訊號錯誤。有以下三種狀況:; (1) Encoder 未連接，無法使用 ALM-RST 解除。; (2) Encoder 位置超過範圍(Overflow)。使用 A", "page": 54, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "triggers", "dst_key": "Encoder 訊號錯誤。有以下三種狀況:; (1) Encoder 未連接，無法使用 ALM-RST 解除。; (2) Encoder 位置超過範圍(Overflow)。使用 A", "page": 54, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 54, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "初期運轉禁止", "page": 54, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "FWD 輸入或 REV 輸入為作動時，重新接入主電源。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "triggers", "dst_key": "FWD 輸入或 REV 輸入為作動時，重新接入主電源。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 54, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "外部停止", "page": 54, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "EXT-ERROR 輸入信號為作動狀態。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "triggers", "dst_key": "EXT-ERROR 輸入信號為作動狀態。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 54, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "霍爾序列錯誤", "page": 54, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "霍爾序列參數設定錯誤。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "triggers", "dst_key": "霍爾序列參數設定錯誤。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 54, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "通訊指令錯誤", "page": 54, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "設定參數超出範圍。通訊指令不支援。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "triggers", "dst_key": "設定參數超出範圍。通訊指令不支援。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 54, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "參數設定錯誤", "page": 54, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "參數設定值錯誤。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "triggers", "dst_key": "參數設定值錯誤。", "page": 54, "decision": "keep"}
+{"src_key": "signal:STARTSTOP", "rel": "function", "dst_key": "運轉啟停", "page": 12, "decision": "keep"}
+{"src_key": "signal:STARTSTOP", "rel": "state_effect", "dst_key": "OFF", "page": 12, "decision": "keep"}
+{"src_key": "signal:FWD", "rel": "state_effect", "dst_key": "ON", "page": 12, "decision": "keep"}
+{"src_key": "signal:REV", "rel": "state_effect", "dst_key": "ON", "page": 12, "decision": "keep"}
+{"src_key": "signal:FREE", "rel": "function", "dst_key": "自由停機並解除保持力", "page": 12, "decision": "keep"}
+{"src_key": "signal:FREE", "rel": "state_effect", "dst_key": "ON", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "選擇停止方式", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "state_effect", "dst_key": "ON", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "state_effect", "dst_key": "OFF", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "state_effect", "dst_key": "未配置", "page": 12, "decision": "keep"}
+{"src_key": "signal:EBRAKEALMRST", "rel": "function", "dst_key": "正常時為 EBRAKE，Alarm 停止時為 ALM-RST", "page": 12, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "解除可復歸的 Alarm", "page": 12, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "state_effect", "dst_key": "不可復歸條件", "page": 12, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "state_effect", "dst_key": "需重新上電", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOPMODE2", "rel": "function", "dst_key": "STOP-MODE 停止功能", "page": 12, "decision": "keep"}
+{"src_key": "signal:M0", "rel": "function", "dst_key": "選擇運轉資料", "page": 12, "decision": "keep"}
+{"src_key": "signal:M1", "rel": "function", "dst_key": "選擇運轉資料", "page": 12, "decision": "keep"}
+{"src_key": "signal:M2", "rel": "function", "dst_key": "選擇運轉資料", "page": 12, "decision": "keep"}
+{"src_key": "signal:EBRAKERUN", "rel": "state_effect", "dst_key": "ON", "page": 12, "decision": "keep"}
+{"src_key": "signal:EBRAKERUN", "rel": "state_effect", "dst_key": "OFF", "page": 12, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "function", "dst_key": "控制驅動器使能", "page": 13, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "OFF", "page": 13, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "ON", "page": 13, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "related_param", "dst_key": "param:02-14", "page": 13, "decision": "keep"}
+{"src_key": "signal:STOP", "rel": "state_effect", "dst_key": "ON", "page": 13, "decision": "keep"}
+{"src_key": "signal:STOP", "rel": "state_effect", "dst_key": "OFF", "page": 13, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "triggers", "dst_key": "alarm:15", "page": 54, "decision": "keep"}
+{"src_key": "signal:PULSEINPUT", "rel": "function", "dst_key": "PFM/PWM 脈波調速輸入", "page": 13, "decision": "keep"}
+{"src_key": "signal:ALMOUT", "rel": "state_effect", "dst_key": "Alarm=ON", "page": 14, "decision": "keep"}
+{"src_key": "signal:ALMPULSE", "rel": "function", "dst_key": "輸出 Alarm 碼對應脈波", "page": 14, "decision": "keep"}
+{"src_key": "signal:BUSYALMPULSE", "rel": "state_effect", "dst_key": "Alarm", "page": 14, "decision": "keep"}
+{"src_key": "signal:BUSYOUT", "rel": "state_effect", "dst_key": "運轉激磁中", "page": 14, "decision": "keep"}
+{"src_key": "signal:RUNOUT", "rel": "state_effect", "dst_key": "運轉", "page": 14, "decision": "keep"}
+{"src_key": "signal:DIROUT", "rel": "state_effect", "dst_key": "CCW", "page": 14, "decision": "keep"}
+{"src_key": "signal:DIROUT", "rel": "state_effect", "dst_key": "CW", "page": 14, "decision": "keep"}
+{"src_key": "signal:VAOUT", "rel": "state_effect", "dst_key": "速度到達", "page": 14, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "可配置為多種數位輸入功能", "page": 12, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "可配置為多種數位輸入功能", "page": 12, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "可配置為多種數位輸入功能", "page": 12, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "可配置為多種數位輸入功能", "page": 12, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "可配置為多種數位輸入功能", "page": 12, "decision": "keep"}
+{"src_key": "signal:SPDOUT", "rel": "function", "dst_key": "馬達轉速脈波輸出", "page": 14, "decision": "keep"}
+{"src_key": "signal:ENOUT", "rel": "state_effect", "dst_key": "超過ENOUT轉速", "page": 14, "decision": "keep"}
+{"src_key": "signal:VAOUT2", "rel": "state_effect", "dst_key": "速度到達", "page": 14, "decision": "keep"}
+{"src_key": "signal:VAENOUT", "rel": "state_effect", "dst_key": "停止命令", "page": 14, "decision": "keep"}
+{"src_key": "signal:MBRAKE", "rel": "state_effect", "dst_key": "ON", "page": 15, "decision": "keep"}
+{"src_key": "signal:MBRAKERELEASE", "rel": "function", "dst_key": "固定釋放電磁剎車", "page": 15, "decision": "keep"}
+{"src_key": "signal:Y1", "rel": "function", "dst_key": "可配置為多種數位輸出功能", "page": 13, "decision": "keep"}
+{"src_key": "signal:Y2", "rel": "function", "dst_key": "可配置為多種數位輸出功能", "page": 13, "decision": "keep"}
+{"src_key": "signal:YH", "rel": "function", "dst_key": "可配置為多種數位輸出功能", "page": 13, "decision": "keep"}
+{"src_key": "protocol:broadcast", "rel": "behaviour", "dst_key": "station id 0 selects broadcast", "page": 5, "decision": "keep"}
+{"src_key": "protocol:multi-drive", "rel": "behaviour", "dst_key": "broadcast to up to four slaves; slaves respond in sequence", "page": 29, "decision": "keep"}
+{"src_key": "protocol:multi-drive", "rel": "behaviour", "dst_key": "each slave response can be enabled or omitted", "page": 29, "decision": "keep"}
+{"src_key": "protocol:multi-drive-fc65h", "rel": "behaviour", "dst_key": "FC65h must be sent as broadcast ID 0", "page": 30, "decision": "keep"}
+{"src_key": "protocol:multi-drive-fc66h", "rel": "behaviour", "dst_key": "normal response after FC65h", "page": 30, "decision": "fix", "reason": "Quote now includes the stated response-order behavior."}
+{"src_key": "protocol:multi-drive-fc67h", "rel": "behaviour", "dst_key": "exception response after FC65h", "page": 30, "decision": "keep"}
+{"src_key": "protocol:multi-drive-timeout", "rel": "behaviour", "dst_key": "Tb1 exceeds parameter 09-12 causes communication timeout alarm", "page": 29, "decision": "keep"}
+{"src_key": "protocol:multi-drive-response-time", "rel": "behaviour", "dst_key": "RTU response wait is C3.5 plus command processing, about 3–5 ms", "page": 29, "decision": "keep"}
+{"src_key": "protocol:multi-drive-broadcast-interval", "rel": "behaviour", "dst_key": "broadcast query interval requires C3.5 plus about 10 ms", "page": 29, "decision": "keep"}
+{"src_key": "protocol:broadcast", "rel": "behaviour", "dst_key": "broadcast executes request but slave does not reply", "page": 40, "decision": "keep"}
+{"src_key": "protocol:rtu-timeout", "rel": "behaviour", "dst_key": "interval beyond configured 09-12 triggers communication timeout alarm", "page": 40, "decision": "keep"}
+{"src_key": "protocol:rtu-response-time", "rel": "behaviour", "dst_key": "RTU response wait C3.5 plus processing about 3–5 ms", "page": 40, "decision": "keep"}
+{"src_key": "protocol:rtu-broadcast-interval", "rel": "behaviour", "dst_key": "broadcast interval is C3.5 plus at least 10 ms", "page": 40, "decision": "keep"}
+{"src_key": "protocol:exception-response", "rel": "behaviour", "dst_key": "exception response includes code for main reason request cannot be processed", "page": 41, "decision": "keep"}
+{"src_key": "protocol:exception-01h", "rel": "means", "dst_key": "incorrect function", "page": 41, "decision": "keep"}
+{"src_key": "protocol:exception-02h", "rel": "means", "dst_key": "incorrect data address", "page": 41, "decision": "keep"}
+{"src_key": "protocol:exception-03h", "rel": "means", "dst_key": "incorrect data", "page": 41, "decision": "keep"}
+{"src_key": "protocol:exception-04h", "rel": "means", "dst_key": "slave error", "page": 41, "decision": "keep"}
+{"src_key": "cause:數位輸入(IO)直流電源可能不正常。", "rel": "check", "dst_key": "檢查數位輸入(IO)直流電源及接線。", "page": 54, "decision": "keep"}
+{"src_key": "cause:數位輸入(IO)直流電源可能不正常。", "rel": "check", "dst_key": "檢查數位輸入(IO)信號是否符合規格。", "page": 54, "decision": "keep"}
+{"src_key": "cause:EBRAKE/RUN 或 STOP 輸入為 ON 狀態。", "rel": "check", "dst_key": "將 EBRAKE/RUN 與 STOP 輸入設定為 OFF。", "page": 54, "decision": "keep"}
+{"src_key": "cause:沒有給予驅動器轉速命令。", "rel": "check", "dst_key": "A1 電壓設定高於 0.2 VDC 或 VR 順時針微調。", "page": 54, "decision": "fix", "reason": "Quote now includes both troubleshooting actions stated in the row."}
+{"src_key": "cause:FREE 輸入為 ON 狀態。", "rel": "check", "dst_key": "將 FREE 輸入設定為 OFF。", "page": 54, "decision": "keep"}
+{"src_key": "cause:STOP 輸入為 ON 狀態。", "rel": "check", "dst_key": "將 STOP 輸入設定為 OFF。", "page": 54, "decision": "keep"}
+{"src_key": "cause:霍爾訊號雜訊干擾嚴重或接觸不良。", "rel": "check", "dst_key": "檢查霍爾信號接線與端子；雜訊干擾時建議更換為隔離線。", "page": 54, "decision": "keep"}
+{"src_key": "cause:霍爾 sensor 類型不符或相序不正確。", "rel": "check", "dst_key": "洽經銷商。", "page": 54, "decision": "keep"}
+{"src_key": "cause:馬達動力線 UVW 接線不良。", "rel": "check", "dst_key": "檢查馬達動力 UVW 的接線。", "page": 54, "decision": "keep"}
+{"src_key": "cause:驅動器可能已經受損。", "rel": "check", "dst_key": "洽經銷商。", "page": 54, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:2", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:3", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:4", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:5", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:6", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:7", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:10", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:12", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:15", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:20", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:21", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:22", "rel": "reset", "dst_key": "ALM-RST or power cycle after fault removal and safety check", "page": 54, "decision": "fix", "reason": "The previous quote was an alarm-code row, not the reset instruction; replaced it with the page’s reset definition."}
+{"src_key": "alarm:14", "rel": "reset", "dst_key": "重新開啟電源：切斷主電源至少 1 分鐘或待 PWR LED 熄滅後重新供電", "page": 54, "decision": "fix", "reason": "Removed the unsupported FWD/REV remedy; kept the stated power-cycle procedure."}
+{"src_key": "alarm:8", "rel": "check", "dst_key": "restore parameters to factory defaults or contact manufacturer support", "page": 54, "decision": "keep"}
+{"src_key": "protocol:multi-drive-command-response", "rel": "behaviour", "dst_key": "Echo command responds; NoEcho command does not respond", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-noecho", "rel": "behaviour", "dst_key": "NoEcho command is accepted without a response", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-jg", "rel": "behaviour", "dst_key": "JG DATA positive runs CW, negative runs CCW, zero stops; STOP-MODE chooses braking or deceleration", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-command-stop", "rel": "behaviour", "dst_key": "ISTOP immediately stops a running motor", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-command-svoff", "rel": "behaviour", "dst_key": "SVOFF disables servo and can reset an alarm", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-command-null", "rel": "behaviour", "dst_key": "NULL is a no-op that can query drive position", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-response-order", "rel": "behaviour", "dst_key": "Replies follow configured slave order; a slave may be configured not to reply", "page": 34, "decision": "fix", "reason": "Added the per-slave response configuration definition to support the full edge text."}
+{"src_key": "protocol:multi-drive-lite-no-reply", "rel": "behaviour", "dst_key": "each slave response and response content individually configurable", "page": 34, "decision": "fix", "reason": "Replaced the example-page quote with the page’s explicit definition of per-slave response configuration."}
+{"src_key": "protocol:multi-drive-lite-fc41h", "rel": "behaviour", "dst_key": "FC41h request must use broadcast ID 0", "page": 35, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-fc42h", "rel": "behaviour", "dst_key": "FC42h is the normal response; multiple drives respond in sequence", "page": 35, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-fc43h", "rel": "behaviour", "dst_key": "FC43h is exception response when request cannot be executed", "page": 35, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-jg", "rel": "behaviour", "dst_key": "JG DATA positive runs CW, negative runs CCW, zero stops; STOP-MODE selects braking or deceleration", "page": 36, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-invalid-condition", "rel": "behaviour", "dst_key": "Failure to meet command operating conditions returns FC43h exception response", "page": 36, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-required-mode", "rel": "behaviour", "dst_key": "parameter 02-10 must equal 3 for all commands to be valid", "page": 36, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-sampled-response", "rel": "behaviour", "dst_key": "FC42h/FC43h response data is sampled on FC41h receipt and may not reflect response-time values", "page": 37, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "check", "dst_key": "for encoder position overflow, issue CS to reset current position before ALM-RST", "page": 54, "decision": "fix", "reason": "Added the Encoder-overflow row context to the reset instruction quote."}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "for Encoder position overflow, issue CS then ALM-RST; disconnected Encoder cannot be reset with ALM-RST", "page": 54, "decision": "keep"}

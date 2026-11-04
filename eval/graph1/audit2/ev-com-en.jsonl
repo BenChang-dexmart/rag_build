@@ -1,0 +1,91 @@
+{"src_key": "protocol:broadcast", "rel": "behaviour", "dst_key": "broadcast executes request and no response", "page": 5, "decision": "keep"}
+{"src_key": "protocol:exception-01h", "rel": "means", "dst_key": "The function code is not supported", "page": 5, "decision": "fix", "reason": "The exact exception row ties this code to its stated meaning."}
+{"src_key": "protocol:exception-02h", "rel": "means", "dst_key": "The register address is out of range,", "page": 5, "decision": "fix", "reason": "The exact exception row ties this code to its stated meaning."}
+{"src_key": "protocol:exception-04h", "rel": "means", "dst_key": "The slave cannot execute the request because one of the following status:; Timeout (85h); Parameter setting out of range (8Ch); The command cannot be executed during the motor running status (8Dh)", "page": 5, "decision": "fix", "reason": "The exact exception row ties this code to its stated meaning."}
+{"src_key": "protocol:exception-response", "rel": "behaviour", "dst_key": "Exception response is returned when the slave cannot execute a query properly", "page": 5, "decision": "keep"}
+{"src_key": "protocol:exception-response", "rel": "behaviour", "dst_key": "Exception function code equals query function code plus 80h", "page": 5, "decision": "fix", "reason": "The text also uses the example, so include both definition and example in the quote."}
+{"src_key": "protocol:exception-code-width", "rel": "related_param", "dst_key": "09-16", "page": 5, "decision": "fix", "reason": "The text states both bit settings; quote both defining lines."}
+{"src_key": "protocol:exception-code-width", "rel": "related_param", "dst_key": "09-16", "page": 5, "decision": "keep"}
+{"src_key": "protocol:response-timing", "rel": "behaviour", "dst_key": "Tb2 transmission wait is about 3 to 5 ms", "page": 3, "decision": "keep"}
+{"src_key": "protocol:broadcast-timing", "rel": "behaviour", "dst_key": "Next broadcast query waits at least silent interval plus 5 ms", "page": 3, "decision": "keep"}
+{"src_key": "protocol:silent-interval", "rel": "behaviour", "dst_key": "A query interval shorter than 3.5 characters may prevent a drive response", "page": 3, "decision": "keep"}
+{"src_key": "protocol:no-response", "rel": "behaviour", "dst_key": "Framing error can cause no response when the stop bit differs from the drive setting", "page": 5, "decision": "keep"}
+{"src_key": "protocol:no-response", "rel": "behaviour", "dst_key": "Parity error can cause no response when parity differs from the drive setting", "page": 5, "decision": "keep"}
+{"src_key": "protocol:no-response", "rel": "behaviour", "dst_key": "A CRC mismatch can cause no response", "page": 5, "decision": "keep"}
+{"src_key": "protocol:no-response", "rel": "behaviour", "dst_key": "An invalid message length over the limitation can cause no response", "page": 5, "decision": "keep"}
+{"src_key": "protocol:multi-drive", "rel": "behaviour", "dst_key": "The master broadcasts one message and up to four drives can respond in sequence", "page": 24, "decision": "keep"}
+{"src_key": "protocol:multi-drive-response", "rel": "behaviour", "dst_key": "Drives respond sequentially; a non-responding drive prevents later drives from responding", "page": 26, "decision": "keep"}
+{"src_key": "protocol:multi-drive-response", "rel": "behaviour", "dst_key": "A Multi-drive slave responds only when the command requests an echo", "page": 26, "decision": "keep"}
+{"src_key": "protocol:multi-drive-non-echo", "rel": "behaviour", "dst_key": "A non-echo Multi-drive command receives no response", "page": 27, "decision": "keep"}
+{"src_key": "protocol:multi-drive-function-65h", "rel": "behaviour", "dst_key": "Function 65h broadcasts a master query to up to four drives", "page": 25, "decision": "keep"}
+{"src_key": "protocol:multi-drive-function-67h", "rel": "behaviour", "dst_key": "Function 67h is the slave exception response", "page": 25, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite", "rel": "behaviour", "dst_key": "Multi-drive lite slaves respond sequentially or stay silent according to the query echo bit field", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-no-echo", "rel": "behaviour", "dst_key": "An echo bit value of zero means the corresponding data is not returned", "page": 33, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-no-response", "rel": "behaviour", "dst_key": "When the echo bit field is 0000h, the slave sends no response", "page": 33, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-response", "rel": "behaviour", "dst_key": "A Multi-drive lite slave responds with function 42h or 43h only when the query requires an echo", "page": 34, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-response", "rel": "behaviour", "dst_key": "If one Multi-drive lite slave does not respond, later slaves do not respond", "page": 34, "decision": "keep"}
+{"src_key": "protection:fault-state", "rel": "behaviour", "dst_key": "fault-stops-output", "page": 14, "decision": "keep"}
+{"src_key": "protection:wait-inhibit", "rel": "behaviour", "dst_key": "servo-off-or-undervoltage", "page": 14, "decision": "keep"}
+{"src_key": "protection:over-speed-alarm", "rel": "triggers", "dst_key": "motor-speed-above-configured-threshold-range-1-10-000-r-min", "page": 22, "decision": "fix", "reason": "The range and unit are in the parameter row, not in the original quote."}
+{"src_key": "protection:torque-limit-stall", "rel": "triggers", "dst_key": "motor-remains-stalled-for-configured-time-1-unit-1-ms", "page": 22, "decision": "fix", "reason": "The range and unit are in the parameter row, not in the original quote."}
+{"src_key": "protection:torque-overboost", "rel": "triggers", "dst_key": "output-over-torque-limit-current-for-configured-overboost-time-1-unit-0-1-s", "page": 22, "decision": "fix", "reason": "The range and unit are in the parameter row, not in the original quote."}
+{"src_key": "protection:overboost-recovery", "rel": "triggers", "dst_key": "output-below-torque-limit-current-for-recovery-time-before-another-overboost", "page": 22, "decision": "keep"}
+{"src_key": "protocol:broadcast", "rel": "behaviour", "dst_key": "broadcast-03h", "page": 4, "decision": "keep"}
+{"src_key": "protocol:broadcast", "rel": "behaviour", "dst_key": "broadcast-06h", "page": 4, "decision": "keep"}
+{"src_key": "protocol:broadcast", "rel": "behaviour", "dst_key": "broadcast-10h (16)", "page": 4, "decision": "keep"}
+{"src_key": "protocol:multi-drive", "rel": "behaviour", "dst_key": "broadcast-id-00h", "page": 28, "decision": "fix", "reason": "Cite the Multi-drive query definition instead of a packet example."}
+{"src_key": "protocol:multi-drive-response", "rel": "behaviour", "dst_key": "sequential-response", "page": 28, "decision": "fix", "reason": "Response order is defined in the response-format section, not the example."}
+{"src_key": "protocol:multi-drive-istop", "rel": "behaviour", "dst_key": "istop-immediate-stop", "page": 29, "decision": "fix", "reason": "The command meaning is defined in the command table, not the packet example."}
+{"src_key": "protocol:multi-drive-lite", "rel": "behaviour", "dst_key": "queries-always-broadcast", "page": 32, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite", "rel": "behaviour", "dst_key": "query-length-depends-on-slave-count", "page": 32, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite", "rel": "behaviour", "dst_key": "maximum-four-slaves", "page": 32, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-echo", "rel": "behaviour", "dst_key": "echo-0003-state-hall", "page": 35, "decision": "fix", "reason": "Cite the echo-bit definition rather than its packet example; the example’s 0003 value combines bits 0 and 1."}
+{"src_key": "protocol:multi-drive-lite-command", "rel": "behaviour", "dst_key": "zero-speed-stops", "page": 36, "decision": "fix", "reason": "The zero-speed meaning is defined in the JG command table, not the packet example."}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "alarm-name:1", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:1", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "alarm-name:2", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:2", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "alarm-name:3", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:3", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "alarm-name:4", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:4", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "alarm-name:5", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:5", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "alarm-name:6", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:6", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "alarm-name:7", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:7", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "alarm-name:8", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:8", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "alarm-name:10", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:10", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "alarm-name:12", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:12", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "alarm-name:13", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:13", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "alarm-name:14", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:14", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "alarm-name:15", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:15", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "alarm-name:20", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:20", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "alarm-name:21", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:21", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 37, "decision": "fix", "reason": "The exact alarm row is quoted; its blink-count column is defined by the page header."}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "alarm-name:22", "page": 37, "decision": "fix", "reason": "The row names the alarm function; it does not say the alarm causes that label."}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:22", "page": 37, "decision": "fix", "reason": "The full table row is needed to tie this description to the correct alarm code and function."}

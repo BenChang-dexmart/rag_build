@@ -1,0 +1,180 @@
+{"src_key":"alarm:1","rel":"indicated_by","dst_key":"blink:1","page":40,"decision":"drop","reason":"Page 40 row 1 is the motor Hall count parameter, not alarm 1."}
+{"src_key":"alarm:1","rel":"caused_by","dst_key":"cause:1","page":40,"decision":"drop","reason":"Page 40 row 1 is the motor Hall count parameter, not alarm 1."}
+{"src_key":"alarm:1","rel":"caused_by","dst_key":"cause:1","page":45,"decision":"keep"}
+{"src_key":"alarm:2","rel":"caused_by","dst_key":"cause:2","page":45,"decision":"keep"}
+{"src_key":"alarm:3","rel":"caused_by","dst_key":"cause:3","page":45,"decision":"keep"}
+{"src_key":"alarm:4","rel":"caused_by","dst_key":"cause:4","page":45,"decision":"keep"}
+{"src_key":"alarm:5","rel":"caused_by","dst_key":"cause:5","page":45,"decision":"keep"}
+{"src_key":"alarm:6","rel":"caused_by","dst_key":"cause:6","page":45,"decision":"keep"}
+{"src_key":"alarm:7","rel":"caused_by","dst_key":"cause:7","page":45,"decision":"keep"}
+{"src_key":"alarm:8","rel":"caused_by","dst_key":"cause:8","page":45,"decision":"keep"}
+{"src_key":"alarm:8","rel":"reset","dst_key":"reset:see-description","page":45,"decision":"keep"}
+{"src_key":"alarm:10","rel":"caused_by","dst_key":"cause:10","page":45,"decision":"keep"}
+{"src_key":"alarm:12","rel":"caused_by","dst_key":"cause:12","page":45,"decision":"keep"}
+{"src_key":"alarm:13","rel":"caused_by","dst_key":"cause:13","page":45,"decision":"keep"}
+{"src_key":"alarm:13","rel":"reset","dst_key":"reset:see-description","page":45,"decision":"keep"}
+{"src_key":"alarm:14","rel":"caused_by","dst_key":"cause:14","page":45,"decision":"keep"}
+{"src_key":"alarm:15","rel":"caused_by","dst_key":"cause:15","page":45,"decision":"keep"}
+{"src_key":"alarm:20","rel":"caused_by","dst_key":"cause:20","page":45,"decision":"keep"}
+{"src_key":"alarm:21","rel":"caused_by","dst_key":"cause:21","page":45,"decision":"keep"}
+{"src_key":"alarm:22","rel":"caused_by","dst_key":"cause:22","page":45,"decision":"keep"}
+{"src_key":"alarm:any","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":3,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":3,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":4,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":4,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":5,"decision":"fix","reason":"Replaced a generic claim with the explicit no-reply definition on page 5."}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":5,"decision":"keep"}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":30,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":31,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":32,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":32,"decision":"keep"}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":32,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":32,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":33,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":33,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":33,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":33,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":34,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":34,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":34,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":34,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":34,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":35,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":35,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":36,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":36,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":37,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":37,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":38,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":39,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":39,"decision":"keep"}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":39,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":39,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":39,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":39,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":39,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":39,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":40,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":41,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":41,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":41,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":41,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":41,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":41,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":41,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":42,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":43,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":43,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"broadcast","rel":"behaviour","dst_key":"protocol:broadcast","page":44,"decision":"drop","reason":"The cited row/example does not define broadcast reply behaviour."}
+{"src_key":"custom-multidrive","rel":"behaviour","dst_key":"protocol:custom-multidrive","page":44,"decision":"drop","reason":"Packet example/layout row does not define the general protocol behaviour."}
+{"src_key":"signal:X1","rel":"function","dst_key":"function:stop-mode","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X1","rel":"function","dst_key":"function:ebrake","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X1","rel":"function","dst_key":"function:alm-rst","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X1","rel":"function","dst_key":"function:ext-error","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X2","rel":"function","dst_key":"function:stop-mode","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X2","rel":"function","dst_key":"function:ebrake","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X2","rel":"function","dst_key":"function:alm-rst","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X2","rel":"function","dst_key":"function:ext-error","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X3","rel":"function","dst_key":"function:stop-mode","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X3","rel":"function","dst_key":"function:ebrake","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X3","rel":"function","dst_key":"function:alm-rst","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X3","rel":"function","dst_key":"function:ext-error","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X4","rel":"function","dst_key":"function:stop-mode","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X4","rel":"function","dst_key":"function:ebrake","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X4","rel":"function","dst_key":"function:alm-rst","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X4","rel":"function","dst_key":"function:ext-error","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X5","rel":"function","dst_key":"function:stop-mode","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X5","rel":"function","dst_key":"function:ebrake","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X5","rel":"function","dst_key":"function:alm-rst","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X5","rel":"function","dst_key":"function:ext-error","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X6","rel":"function","dst_key":"function:stop-mode","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X6","rel":"function","dst_key":"function:ebrake","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X6","rel":"function","dst_key":"function:alm-rst","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X6","rel":"function","dst_key":"function:ext-error","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X7","rel":"function","dst_key":"function:stop-mode","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X7","rel":"function","dst_key":"function:ebrake","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X7","rel":"function","dst_key":"function:alm-rst","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:X7","rel":"function","dst_key":"function:ext-error","page":26,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X0","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X0","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X0","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X0","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X1","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X1","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X1","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X1","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X2","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X2","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X2","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X2","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X3","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X3","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X3","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X3","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X4","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X4","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X4","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X4","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X5","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X5","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X5","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X5","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X6","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X6","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X6","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X6","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X7","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X7","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X7","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X7","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X8","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X8","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X8","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X8","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X9","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X9","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X9","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X9","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X10","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X10","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X10","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X10","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X11","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X11","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X11","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X11","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X12","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X12","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X12","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X12","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X13","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X13","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X13","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X13","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X14","rel":"function","dst_key":"function:stop-mode","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X14","rel":"function","dst_key":"function:ebrake","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X14","rel":"function","dst_key":"function:alm-rst","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"signal:NET-X14","rel":"function","dst_key":"function:ext-error","page":28,"decision":"fix","reason":"Corrected source signal and wording to match the named input row."}
+{"src_key":"protection:overspeed","rel":"triggers","dst_key":"speed exceeds 05-04 setting (0–10000 r/min)","page":24,"decision":"keep"}
+{"src_key":"protection:encoder-error","rel":"triggers","dst_key":"05-07: X consecutive errors triggers Alarm 13","page":24,"decision":"keep"}
+{"src_key":"protection:over-voltage","rel":"triggers","dst_key":"05-10 threshold 1500–9000 (0.01V)","page":24,"decision":"keep"}
+{"src_key":"protection:overload","rel":"triggers","dst_key":"05-15 bit 0 selects rated output or alarm","page":25,"decision":"keep"}
+{"src_key":"protection:communication-error","rel":"triggers","dst_key":"05-17: 1000 ms lost connection triggers communication protection","page":25,"decision":"keep"}
+{"src_key":"protection:communication-error","rel":"behaviour","dst_key":"05-21 value 0 stops with alarm; 1 clears remote virtual I/O; 2 does both","page":25,"decision":"keep"}
+{"src_key":"protection:regenerative-discharge","rel":"triggers","dst_key":"05-22: continuous discharge beyond configured milliseconds causes alarm","page":25,"decision":"keep"}
+{"src_key":"protection:regenerative-discharge","rel":"reset","dst_key":"power cycle required for reset","page":25,"decision":"fix","reason":"Page 25 ties the power-cycle reset requirement to parameter 05-22 regenerative-discharge protection, not Alarm 15."}
+{"src_key":"alarm:1","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:2","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:3","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:4","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:5","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:6","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:7","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:10","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:12","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:14","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:20","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:21","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:22","rel":"reset","dst_key":"reset:alm-rst-or-power-cycle","page":45,"decision":"keep"}
+{"src_key":"alarm:13","rel":"check","dst_key":"下 CS 指令重置當前位置後再使用 ALM-RST","page":45,"decision":"keep"}

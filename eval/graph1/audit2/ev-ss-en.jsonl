@@ -1,0 +1,135 @@
+{"src_key": "signal:NC", "rel": "function", "dst_key": "Not used. Or Pulse input function of HX1.", "page": 12, "decision": "keep"}
+{"src_key": "signal:STARTSTOPSCMODE", "rel": "function", "dst_key": "SC mode START/STOP ON runs in selected direction; OFF stops.", "page": 12, "decision": "fix", "reason": "Corrected the claim to match the named input row and mode."}
+{"src_key": "signal:STARTSTOPSCMODE", "rel": "state_effect", "dst_key": "ON=Operation; OFF=Stop", "page": 12, "decision": "keep"}
+{"src_key": "signal:FWDCCMODE", "rel": "function", "dst_key": "CC mode FWD ON commands CW rotation; OFF stops.", "page": 12, "decision": "fix", "reason": "Corrected the claim to match the named input row and mode."}
+{"src_key": "signal:FWDCCMODE", "rel": "state_effect", "dst_key": "ON=CW Operation; OFF=Stop", "page": 12, "decision": "keep"}
+{"src_key": "signal:CCWCWSCMODE", "rel": "function", "dst_key": "SC mode CCW/CW sets direction while START/STOP is ON.", "page": 12, "decision": "fix", "reason": "Corrected the claim to match the named input row and mode."}
+{"src_key": "signal:CCWCWSCMODE", "rel": "state_effect", "dst_key": "ON=Rotating Direction Set to CCW; OFF=Rotating Direction Set to CW", "page": 12, "decision": "keep"}
+{"src_key": "signal:REVCCMODE", "rel": "function", "dst_key": "CC mode REV ON commands CCW rotation; OFF stops.", "page": 12, "decision": "fix", "reason": "Corrected the claim to match the named input row and mode."}
+{"src_key": "signal:REVCCMODE", "rel": "state_effect", "dst_key": "ON=CCW Operation; OFF=Stop", "page": 12, "decision": "keep"}
+{"src_key": "signal:FREE", "rel": "function", "dst_key": "When FREE is activated the drive will cut off the power to the motor for the motor to coast to stop.", "page": 12, "decision": "keep"}
+{"src_key": "signal:FREE", "rel": "state_effect", "dst_key": "ON=FREE activate (MBRAKE OFF); OFF=FREE deactivate", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "Set how the motor stops:; The motor stops instantaneously when STOP-MODE input is ON.; The motor sto", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "state_effect", "dst_key": "ON=Instantaneous Stop; OFF=Decelerate Stop", "page": 12, "decision": "keep"}
+{"src_key": "signal:EBRAKEALMRST", "rel": "function", "dst_key": "The function of BRAKE/ALM-RST input is the same as EBRAKE input when the drive is in normal operatio", "page": 12, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "Resets the alarm:; Turn the ALM-RST input OFF for more than 0.5 sec then turn it to ON for more than", "page": 12, "decision": "keep"}
+{"src_key": "signal:M0", "rel": "function", "dst_key": "Operation data No. indexing select bit 0.", "page": 12, "decision": "keep"}
+{"src_key": "signal:M0", "rel": "state_effect", "dst_key": "ON=M0 ON; OFF=M0 OFF", "page": 12, "decision": "keep"}
+{"src_key": "signal:M1", "rel": "function", "dst_key": "Operation data No. indexing select bit 1.", "page": 12, "decision": "keep"}
+{"src_key": "signal:M1", "rel": "state_effect", "dst_key": "ON=M1 ON; OFF=M1 OFF", "page": 12, "decision": "keep"}
+{"src_key": "signal:M2", "rel": "function", "dst_key": "Operation data No. indexing select bit 2.", "page": 12, "decision": "keep"}
+{"src_key": "signal:M2", "rel": "state_effect", "dst_key": "ON=M2 ON; OFF=M2 OFF", "page": 12, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "function", "dst_key": "Emergency Brake:; Set the EBRAKE input ON while the motor is running will make the motor stop instan", "page": 12, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "state_effect", "dst_key": "ON=Instantaneous Stop /Motor Operation Disabled; OFF=Motor Operation Normal", "page": 12, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "function", "dst_key": "When SERVO-ON input is OFF, the drive cut off the power to the motor. The drive state become WAIT.", "page": 12, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "ON=SERVO ON; OFF=WAIT / SERVO-OFF", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOP", "rel": "function", "dst_key": "When the STOP input is ON, the motor stops.; Select how the motor should stop by the STOP-MODE input", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOP", "rel": "state_effect", "dst_key": "ON=Stop; OFF=Motor Operation Normal", "page": 12, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "When the EXT-ERROR input it ON, the External stop alarm activates.", "page": 12, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "state_effect", "dst_key": "ON=External Stop Alarm Activates; OFF=External Stop Alarm Can Be Reset", "page": 12, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 15, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "Over current", "page": 15, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "Excessive current has flown through the drive. Or the load exceeds the rated value has app", "page": 15, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "triggers", "dst_key": "Excessive current has flown through the drive. Or the load exceeds the rated value has app", "page": 15, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 15, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "Over load", "page": 15, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "The load exceeds the rated value has applied to the motor more than 5 sec. (the time allow", "page": 15, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "triggers", "dst_key": "The load exceeds the rated value has applied to the motor more than 5 sec. (the time allow", "page": 15, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 15, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "Motor feedback fault", "page": 15, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "The hall sensor or encoder wiring is bad or not connected.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "triggers", "dst_key": "The hall sensor or encoder wiring is bad or not connected.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 15, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "Over voltage", "page": 15, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "The input power supply voltage has exceeded the maximum Limit of the drive. Or the inertia", "page": 15, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "triggers", "dst_key": "The input power supply voltage has exceeded the maximum Limit of the drive. Or the inertia", "page": 15, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 15, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "Under voltage", "page": 15, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "The input power supply voltage is under the low limit.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "triggers", "dst_key": "The input power supply voltage is under the low limit.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:4", "page": 15, "decision": "fix", "reason": "Page 15 assigns Drive overheat to alarm code 6; its LED blink count is 4."}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "Drive overheat", "page": 15, "decision": "fix", "reason": "Page 15 assigns Drive overheat to alarm code 6; its LED blink count is 4."}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "The drive’s temperature is over its maximum limit.", "page": 15, "decision": "fix", "reason": "Page 15 assigns Drive overheat to alarm code 6; its LED blink count is 4."}
+{"src_key": "alarm:6", "rel": "triggers", "dst_key": "The drive’s temperature is over its maximum limit.", "page": 15, "decision": "fix", "reason": "Page 15 assigns Drive overheat to alarm code 6; its LED blink count is 4."}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 15, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "Startup fault", "page": 15, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "The motor failed to start.; The motor cable is not connected correctly.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "triggers", "dst_key": "The motor failed to start.; The motor cable is not connected correctly.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 15, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "EEP data error", "page": 15, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "Error in EEPROM data. (Can NOT be reset by ALM-RST input)", "page": 15, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "triggers", "dst_key": "Error in EEPROM data. (Can NOT be reset by ALM-RST input)", "page": 15, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 15, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "Motor overheat", "page": 15, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "The motor’s temperature is too high. (The MOT-OT terminal has been set to ON state.)", "page": 15, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "triggers", "dst_key": "The motor’s temperature is too high. (The MOT-OT terminal has been set to ON state.)", "page": 15, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 15, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "Over speed", "page": 15, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "The speed has exceeded the maximum setup of the drive.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "triggers", "dst_key": "The speed has exceeded the maximum setup of the drive.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 15, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "Encoder signal fault", "page": 15, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "Encoder signal error.; Encoder was not connected.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "triggers", "dst_key": "Encoder signal error.; Encoder was not connected.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 15, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "Prevention of operation at power on", "page": 15, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "The main power supply was cycled when the FWD input or REV input was set to ON.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "triggers", "dst_key": "The main power supply was cycled when the FWD input or REV input was set to ON.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 15, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "External stop", "page": 15, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "EXT-ERROR input is ON.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "triggers", "dst_key": "EXT-ERROR input is ON.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 15, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "Hall sequence fault", "page": 15, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "The hall sequence was incorrect.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "triggers", "dst_key": "The hall sequence was incorrect.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 15, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "Communication error", "page": 15, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "The parameter setup value exceeds the its limit or the communication command was not suppo", "page": 15, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "triggers", "dst_key": "The parameter setup value exceeds the its limit or the communication command was not suppo", "page": 15, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 15, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "Parameter error", "page": 15, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "The parameter setup value was incorrect.", "page": 15, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "triggers", "dst_key": "The parameter setup value was incorrect.", "page": 15, "decision": "keep"}
+{"src_key": "signal:NC", "rel": "function", "dst_key": "Not used.", "page": 13, "decision": "keep"}
+{"src_key": "signal:SPDOUT", "rel": "function", "dst_key": "Motor speed pulse output; 12 pulses per revolution for an 8-pole motor, or 6 pulses for a 4-pole motor.", "page": 13, "decision": "keep"}
+{"src_key": "signal:ALMOUT", "rel": "function", "dst_key": "Turns ON when an alarm has generated.", "page": 13, "decision": "keep"}
+{"src_key": "signal:BUSYOUT", "rel": "function", "dst_key": "Turns ON while the drive provides power to the motor, even if the motor is not rotating.", "page": 13, "decision": "keep"}
+{"src_key": "signal:VAOUT", "rel": "function", "dst_key": "Turns ON when motor speed is at the set value.", "page": 13, "decision": "keep"}
+{"src_key": "signal:ENOUT", "rel": "function", "dst_key": "Turns ON when motor speed is above the set value.", "page": 13, "decision": "keep"}
+{"src_key": "signal:ALMPULSE", "rel": "function", "dst_key": "Generates pulse signals based on the alarm code when an alarm has generated.", "page": 13, "decision": "keep"}
+{"src_key": "signal:BUSYALMPULSE", "rel": "function", "dst_key": "Acts as BUSY-OUT during normal operation and as ALM-PULSE when an alarm has generated.", "page": 13, "decision": "keep"}
+{"src_key": "signal:RUNOUT", "rel": "function", "dst_key": "Turns ON while the motor is operating.", "page": 13, "decision": "keep"}
+{"src_key": "signal:DIROUT", "rel": "function", "dst_key": "Is OFF during CW operation and ON during CCW operation.", "page": 13, "decision": "keep"}
+{"src_key": "signal:VAOUT2", "rel": "function", "dst_key": "Is OFF when the motor is not rotating and ON when its speed is at the set value.", "page": 13, "decision": "keep"}
+{"src_key": "signal:VAENOUT", "rel": "function", "dst_key": "During operation, acts as VA-OUT; after a stop command, it is OFF below the EN-OUT speed setting and acts as VA-OUT above it.", "page": 13, "decision": "keep"}
+{"src_key": "protocol:modbus", "rel": "behaviour", "dst_key": "Uses Modbus RTU or Modbus ASCII as selected by SW2-5.", "page": 3, "decision": "fix", "reason": "Corrected the claim to match the named input row and mode."}
+{"src_key": "protocol:modbus", "rel": "behaviour", "dst_key": "RS-485 communication is half-duplex.", "page": 3, "decision": "keep"}
+{"src_key": "protocol:modbus", "rel": "behaviour", "dst_key": "The RS-485 status LED blinks for a communication error such as a baud-rate or protocol problem and is off when there is no signal.", "page": 7, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "default-x1", "page": 8, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "default-x2", "page": 8, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "default-x3", "page": 8, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "default-x4", "page": 8, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "default-x5", "page": 8, "decision": "keep"}
+{"src_key": "signal:YH", "rel": "function", "dst_key": "default-yh", "page": 8, "decision": "keep"}
+{"src_key": "signal:Y1", "rel": "function", "dst_key": "default-y1", "page": 8, "decision": "keep"}
+{"src_key": "signal:A1", "rel": "function", "dst_key": "default-a1", "page": 8, "decision": "keep"}
+{"src_key": "signal:Y2", "rel": "function", "dst_key": "default-y2", "page": 8, "decision": "keep"}
+{"src_key": "protocol:broadcast", "rel": "behaviour", "dst_key": "slave-id-zero-broadcast", "page": 6, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "reset", "dst_key": "reset-method:8", "page": 15, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "ALM-RST pulse or power cycle after cause removed", "page": 15, "decision": "drop", "reason": "The generic reset paragraph and caveat do not assign methods to alarm 1."}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "reset-method:1", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 1."}
+{"src_key": "alarm:2", "rel": "reset", "dst_key": "reset-method:2", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 2."}
+{"src_key": "alarm:3", "rel": "reset", "dst_key": "reset-method:3", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 3."}
+{"src_key": "alarm:4", "rel": "reset", "dst_key": "reset-method:4", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 4."}
+{"src_key": "alarm:5", "rel": "reset", "dst_key": "reset-method:5", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 5."}
+{"src_key": "alarm:6", "rel": "reset", "dst_key": "reset-method:6", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 6."}
+{"src_key": "alarm:7", "rel": "reset", "dst_key": "reset-method:7", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 7."}
+{"src_key": "alarm:10", "rel": "reset", "dst_key": "reset-method:10", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 10."}
+{"src_key": "alarm:12", "rel": "reset", "dst_key": "reset-method:12", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 12."}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "reset-method:13", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 13."}
+{"src_key": "alarm:14", "rel": "reset", "dst_key": "reset-method:14", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 14."}
+{"src_key": "alarm:15", "rel": "reset", "dst_key": "reset-method:15", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 15."}
+{"src_key": "alarm:20", "rel": "reset", "dst_key": "reset-method:20", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 20."}
+{"src_key": "alarm:21", "rel": "reset", "dst_key": "reset-method:21", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 21."}
+{"src_key": "alarm:22", "rel": "reset", "dst_key": "reset-method:22", "page": 15, "decision": "drop", "reason": "The generic reset paragraph gives options but does not map them to alarm 22."}

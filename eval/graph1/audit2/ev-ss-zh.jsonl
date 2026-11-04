@@ -1,0 +1,174 @@
+{"src_key": "signal:NC", "rel": "function", "dst_key": "無功能，不使用該輸入端子時設定。", "page": 8, "decision": "keep"}
+{"src_key": "signal:STARTSTOPSC", "rel": "function", "dst_key": "behaviour:start-stop-sc-mode", "page": 8, "decision": "fix", "reason": "頁 8 的列是此信號／模式的內容；原邊誤用了 START/STOP 的 SC-mode 文字。"}
+{"src_key": "signal:STARTSTOPSC", "rel": "state_effect", "dst_key": "ON=運轉; OFF=停止", "page": 8, "decision": "keep"}
+{"src_key": "signal:FWDCC", "rel": "function", "dst_key": "behaviour:fwd-cc-mode", "page": 8, "decision": "fix", "reason": "頁 8 的列是此信號／模式的內容；原邊誤用了 START/STOP 的 SC-mode 文字。"}
+{"src_key": "signal:FWDCC", "rel": "state_effect", "dst_key": "ON=CW 方向運轉; OFF=停止", "page": 8, "decision": "keep"}
+{"src_key": "signal:CCWCWSC", "rel": "function", "dst_key": "behaviour:ccw-cw-sc-mode", "page": 8, "decision": "fix", "reason": "頁 8 的列是此信號／模式的內容；原邊誤用了 START/STOP 的 SC-mode 文字。"}
+{"src_key": "signal:CCWCWSC", "rel": "state_effect", "dst_key": "ON=逆時針方向 (CCW); OFF=順時針方向 (CW)", "page": 8, "decision": "keep"}
+{"src_key": "signal:REVCC", "rel": "function", "dst_key": "behaviour:rev-cc-mode", "page": 8, "decision": "fix", "reason": "頁 8 的列是此信號／模式的內容；原邊誤用了 START/STOP 的 SC-mode 文字。"}
+{"src_key": "signal:REVCC", "rel": "state_effect", "dst_key": "ON=CCW 方向運轉; OFF=停止", "page": 8, "decision": "keep"}
+{"src_key": "signal:FREE", "rel": "function", "dst_key": "FREE 啟動時，驅動器對馬達不激磁 (自然停止)。; MBRAKE OFF (電磁剎車釋放)。", "page": 8, "decision": "keep"}
+{"src_key": "signal:FREE", "rel": "state_effect", "dst_key": "ON=FREE 啟動 (MBRAKE OFF); OFF=FREE 解除", "page": 8, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "function", "dst_key": "設定馬達停止方式:; STOP-MODE 設為「ON」時，停止方式為瞬間停止(緊急減速時間)。; 變換運轉方向後，使用緊急加速時間。; STOP-MODE 設為「OFF」時，停止方式為減速停止(減速時", "page": 8, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "state_effect", "dst_key": "ON=瞬間停止; OFF=減速停止", "page": 8, "decision": "keep"}
+{"src_key": "signal:EBRAKEALMRST", "rel": "function", "dst_key": "馬達正常運轉時，EBRAKE/ALM-RST 功能與 EBRAKE 相同。; 當 Alarm 發生，馬達停止時，EBRAKE/ALM-RST 功能與 ALM-RST 相同。", "page": 8, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "Alarm 解除:; 當發生 Alarm 馬達停止時，將 ALM-RST 輸入為「OFF」0.5 秒以上，再設為「ON」0.5 秒以上。再次回到「OFF」時，就可解除 Alarm。; 若驅動器處在可運", "page": 8, "decision": "keep"}
+{"src_key": "signal:STOPMODE2D00", "rel": "function", "dst_key": "停止功能與 STOP-MODE 將同。但變換運轉方向後，使用一般加速時間。", "page": 8, "decision": "keep"}
+{"src_key": "signal:STOPMODE2D00", "rel": "state_effect", "dst_key": "ON=瞬間停止; OFF=減速停止", "page": 8, "decision": "keep"}
+{"src_key": "signal:M0", "rel": "function", "dst_key": "運轉資料 No.選擇信號。; 由 M0、M1、M2 輸入組合，可切換最多 8 個運轉資料(轉速、加/減速時間、轉矩限制)", "page": 8, "decision": "keep"}
+{"src_key": "signal:M0", "rel": "state_effect", "dst_key": "ON=M0 設為 1; OFF=M0 設為 0", "page": 8, "decision": "keep"}
+{"src_key": "signal:M1", "rel": "function", "dst_key": "運轉資料 No.選擇信號。; 由 M0、M1、M2 輸入組合，可切換最多 8 個運轉資料(轉速、加/減速時間、轉矩限制)", "page": 8, "decision": "keep"}
+{"src_key": "signal:M1", "rel": "state_effect", "dst_key": "ON=M1 設為 1; OFF=M1 設為 0", "page": 8, "decision": "keep"}
+{"src_key": "signal:M2", "rel": "function", "dst_key": "運轉資料 No.選擇信號。; 由 M0、M1、M2 輸入組合，可切換最多 8 個運轉資料(轉速、加/減速時間、轉矩限制)", "page": 8, "decision": "keep"}
+{"src_key": "signal:M2", "rel": "state_effect", "dst_key": "ON=M2 設為 1; OFF=M2 設為 0", "page": 8, "decision": "keep"}
+{"src_key": "signal:EBRAKERUN", "rel": "function", "dst_key": "當馬達運轉時，將 EBRAKE 設為「ON」，馬達將瞬間停止。; EBRAKE 設為「ON」時，馬達無法運轉。; EBRAKE 設為「OFF」時，馬達可運轉。要使馬達運轉，請確認 EBRAKE 設為「", "page": 8, "decision": "keep"}
+{"src_key": "signal:EBRAKERUN", "rel": "state_effect", "dst_key": "ON=緊急停止 / 不可運轉; OFF=可運轉", "page": 8, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "function", "dst_key": "當 SERVO-ON 為「OFF」驅動器對馬達不激磁(不使能)，狀態為 WAIT; 當 SERVO-ON 為「ON」驅動器對馬達激磁(使能)，可運轉", "page": 8, "decision": "keep"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "ON=SERVO-ON; OFF=WAIT", "page": 8, "decision": "keep"}
+{"src_key": "signal:STOP", "rel": "function", "dst_key": "當 STOP 設為「ON」時，馬達停止。當 STOP 設為「OFF」時，馬達可運轉。; 馬達停止方法，透過 STOP-MODE 設定。", "page": 8, "decision": "keep"}
+{"src_key": "signal:STOP", "rel": "state_effect", "dst_key": "ON=馬達停止; OFF=馬達可運轉", "page": 8, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "function", "dst_key": "外部強制停止馬達，外部停止 Alarm 保護作動，馬達停止。", "page": 8, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "state_effect", "dst_key": "ON=外部異常 Alarm; OFF=外部異常 Alarm 解除", "page": 8, "decision": "keep"}
+{"src_key": "signal:NC", "rel": "function", "dst_key": "無功能，不使用該輸出端子時設定。", "page": 8, "decision": "keep"}
+{"src_key": "signal:SPDOUT", "rel": "function", "dst_key": "轉速 Pulse 訊號輸出。; 8 極馬達將每轉輸出 12 個 Pulse 訊號。(4 極 6 個 pulse 訊號，以此類推)", "page": 8, "decision": "keep"}
+{"src_key": "signal:ALMOUT", "rel": "function", "dst_key": "當 Alarm 發生時，ALM-OUT 輸出「ON」，正常時 ALM-OUT 輸出「OFF」。", "page": 8, "decision": "keep"}
+{"src_key": "signal:ALMOUT", "rel": "state_effect", "dst_key": "ON=有 Alarm; OFF=無 Alarm", "page": 8, "decision": "keep"}
+{"src_key": "signal:BUSYOUT", "rel": "function", "dst_key": "當馬達為運轉激磁中，BUSY-OUT 輸出「ON」，馬達不激磁時 BUSY-OUT 輸出「OFF」。", "page": 8, "decision": "keep"}
+{"src_key": "signal:VAOUT", "rel": "function", "dst_key": "當轉速到達設定的範圍內時，VA-OUT 輸出「ON」。", "page": 8, "decision": "keep"}
+{"src_key": "signal:ENOUT", "rel": "function", "dst_key": "當轉速超過設定值時，EN-OUT 輸出「ON」。", "page": 8, "decision": "keep"}
+{"src_key": "signal:ALMPULSE", "rel": "function", "dst_key": "當 Alarm 發生時，ALM-PULSE 輸出產生與 Alarm 錯誤碼對應的脈波。", "page": 8, "decision": "keep"}
+{"src_key": "signal:BUSYALMPULSE", "rel": "function", "dst_key": "當正常時，BUSY-ALM-PULSE 輸出功能與 BUSY OUT 輸出相同。; 當 Alarm 發生時，BUSY-ALM-PULSE 輸出功能與 ALM-PULSE 輸出相同。", "page": 8, "decision": "keep"}
+{"src_key": "signal:RUNOUT", "rel": "function", "dst_key": "當馬達運轉中 RUN-OUT 為「ON」，當馬達靜止，RUN-OU 為「OFF」。", "page": 8, "decision": "keep"}
+{"src_key": "signal:RUNOUT", "rel": "state_effect", "dst_key": "ON=馬達運轉中; OFF=馬達靜止", "page": 8, "decision": "keep"}
+{"src_key": "signal:DIROUTC02", "rel": "function", "dst_key": "輸出馬達轉向的信號。", "page": 8, "decision": "keep"}
+{"src_key": "signal:DIROUTC02", "rel": "state_effect", "dst_key": "ON=馬達 CW 轉; OFF=馬達 CCW 轉[中英版不一致：zh p8 = ON = motor CW, OFF = CCW；en p13 = OFF in CW, ON in CCW]", "page": 8, "decision": "keep"}
+{"src_key": "signal:VAOUT2C02", "rel": "function", "dst_key": "馬達停止時 VA-OUT2 輸出為「OFF」。當轉速到達所設定的範圍內時，VA-OUT2 輸出為「ON」。", "page": 8, "decision": "keep"}
+{"src_key": "signal:VAOUT2C02", "rel": "state_effect", "dst_key": "ON=轉速到達; OFF=馬達停止", "page": 8, "decision": "keep"}
+{"src_key": "signal:VAENOUTC02", "rel": "function", "dst_key": "當馬達運轉中 VA-EN-OUT 輸出功能與 VA-OUT 相同。當接受到停止指令時:; 當轉速 < EN-OUT 轉速設定時，VA-EN-OUT 輸出為「OFF」。; 當轉速 > EN-OUT 轉速", "page": 9, "decision": "keep"}
+{"src_key": "signal:ENCA", "rel": "function", "dst_key": "編碼器 Channel A 信號。要使用此功能需將 SW2-6=OFF、SW2-7=ON。", "page": 9, "decision": "keep"}
+{"src_key": "signal:MBRAKE", "rel": "function", "dst_key": "控制電磁剎車。; MBRAKE-RELEASE 維持續導通釋放剎車，不會鎖住剎車。", "page": 9, "decision": "keep"}
+{"src_key": "signal:MBRAKE", "rel": "state_effect", "dst_key": "ON=釋放剎車; OFF=鎖住剎車", "page": 9, "decision": "keep"}
+{"src_key": "signal:MBRAKERELEASE", "rel": "function", "dst_key": "控制電磁剎車。; MBRAKE-RELEASE 維持續導通釋放剎車，不會鎖住剎車。", "page": 9, "decision": "keep"}
+{"src_key": "signal:MBRAKERELEASE", "rel": "state_effect", "dst_key": "ON=釋放剎車; OFF=-", "page": 9, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 10, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "過電流", "page": 10, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "有大電流通過驅動器。過載堵轉。[中英版不一致：zh p10 = no 5 s figure；en p15 = adds: load over rated for more than", "page": 10, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "triggers", "dst_key": "有大電流通過驅動器。過載堵轉。[中英版不一致：zh p10 = no 5 s figure；en p15 = adds: load over rated for more than", "page": 10, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 10, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "過負載", "page": 10, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "施加負載超過額定負載 5 秒以上。; 施加附載超過轉矩限制 X 秒以上。(X 因參數設定而不同)。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "triggers", "dst_key": "施加負載超過額定負載 5 秒以上。; 施加附載超過轉矩限制 X 秒以上。(X 因參數設定而不同)。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 10, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "馬達回授訊號錯誤", "page": 10, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "霍爾或 Encoder 訊號異常或未連接。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "triggers", "dst_key": "霍爾或 Encoder 訊號異常或未連接。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 10, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "過電壓", "page": 10, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "電源輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "triggers", "dst_key": "電源輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 10, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "低電壓", "page": 10, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "電源輸入電壓低於驅動器可接受的下限。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "triggers", "dst_key": "電源輸入電壓低於驅動器可接受的下限。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 10, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "驅動器過溫", "page": 10, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "驅動器的溫度高於可承受的上限。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "triggers", "dst_key": "驅動器的溫度高於可承受的上限。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 10, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "起動失敗", "page": 10, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "馬達無法起動。馬達動力 UVW 連接不良。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "triggers", "dst_key": "馬達無法起動。馬達動力 UVW 連接不良。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 10, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "EEP 資料錯誤", "page": 10, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "EEP 內部資料錯誤(無法使用 ALM-RST 解除)。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "triggers", "dst_key": "EEP 內部資料錯誤(無法使用 ALM-RST 解除)。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 10, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "馬達過溫", "page": 10, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "馬達溫度過高(馬達過溫輸入端子為作動狀態)。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "triggers", "dst_key": "馬達溫度過高(馬達過溫輸入端子為作動狀態)。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 10, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "過速度", "page": 10, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "馬達轉速超過所設定的上限。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "triggers", "dst_key": "馬達轉速超過所設定的上限。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 10, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "Encoder 錯誤", "page": 10, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "(1) Encoder 未連接，無法使用 ALM-RST 解除。; (2) Encoder 位置超過範圍(Overflow)。使用 ALM-RST 解除前須先下 CS 指令重置當前", "page": 10, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "triggers", "dst_key": "(1) Encoder 未連接，無法使用 ALM-RST 解除。; (2) Encoder 位置超過範圍(Overflow)。使用 ALM-RST 解除前須先下 CS 指令重置當前", "page": 10, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 10, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "初期運轉禁止", "page": 10, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "FWD 輸入或 REV 輸入為作動時，重新接入主電源。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "triggers", "dst_key": "FWD 輸入或 REV 輸入為作動時，重新接入主電源。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 10, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "外部停止", "page": 10, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "EXT-ERROR 輸入信號為作動狀態。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "triggers", "dst_key": "EXT-ERROR 輸入信號為作動狀態。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 10, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "霍爾序列錯誤", "page": 10, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "霍爾序列參數設定錯誤。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "triggers", "dst_key": "霍爾序列參數設定錯誤。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 10, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "通訊指令錯誤", "page": 10, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "設定參數超出範圍。通訊指令不支援。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "triggers", "dst_key": "設定參數超出範圍。通訊指令不支援。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 10, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "參數設定錯誤", "page": 10, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "參數設定值錯誤。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "triggers", "dst_key": "參數設定值錯誤。", "page": 10, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "ALM-RESET input or power cycle after cause removed", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:2", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:3", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:4", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:5", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:6", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:7", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:10", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:12", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:14", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:15", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:20", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:21", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:22", "rel": "reset", "dst_key": "排除異常並確保安全後，以 ALM-RESET 輸入或重新開啟電源解除。", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "Encoder 位置超過範圍時，使用 ALM-RST 解除前先下 CS 指令重置當前位置；Encoder 未連接時無法使用 ALM-RST 解除。", "page": 10, "decision": "keep"}
+{"src_key": "cause:數位輸入(IO)信號可能不正常。", "rel": "check", "dst_key": "檢查數位輸入(IO)直流電源及接線。", "page": 11, "decision": "keep"}
+{"src_key": "cause:數位輸入(IO)信號可能不正常。", "rel": "check", "dst_key": "檢查數位輸入(IO)信號是否符合規格。", "page": 11, "decision": "keep"}
+{"src_key": "cause:EBRAKE/RUN 或 STOP 輸入為 ON 狀態。", "rel": "check", "dst_key": "請將 EBRAKE/RUN 與 STOP 輸入設定為 OFF。", "page": 11, "decision": "keep"}
+{"src_key": "cause:沒有給予驅動器轉速命令。", "rel": "check", "dst_key": "外部輸入(模擬量)A1 電壓設定高於 0.2 VDC。", "page": 11, "decision": "keep"}
+{"src_key": "cause:沒有給予驅動器轉速命令。", "rel": "check", "dst_key": "內部調速時、VR 往順時針方向旋轉微調。", "page": 11, "decision": "keep"}
+{"src_key": "cause:FREE 輸入為 ON 狀態。", "rel": "check", "dst_key": "請將 FREE 輸入設定為 OFF。", "page": 11, "decision": "keep"}
+{"src_key": "cause:STOP 輸入為 ON 狀態。", "rel": "check", "dst_key": "請將 STOP 輸入設定為 OFF。", "page": 11, "decision": "keep"}
+{"src_key": "cause:霍爾訊號雜訊干擾嚴重或接觸不良。", "rel": "check", "dst_key": "檢查霍爾信號接線與端子，", "page": 11, "decision": "keep"}
+{"src_key": "cause:霍爾訊號雜訊干擾嚴重或接觸不良。", "rel": "check", "dst_key": "若確認為雜訊干擾，", "page": 11, "decision": "keep"}
+{"src_key": "cause:霍爾訊號雜訊干擾嚴重或接觸不良。", "rel": "check", "dst_key": "建議將訊號線更換為隔離線。", "page": 11, "decision": "keep"}
+{"src_key": "cause:霍爾 sensor 類型不符或相序不正確。", "rel": "check", "dst_key": "請洽經銷商。", "page": 11, "decision": "keep"}
+{"src_key": "cause:馬達動力線 UVW 接線不良。", "rel": "check", "dst_key": "檢查馬達動力 UVW 的接線。", "page": 11, "decision": "keep"}
+{"src_key": "cause:驅動器可能已經受損。", "rel": "check", "dst_key": "請洽經銷商。", "page": 11, "decision": "keep"}
+{"src_key": "signal:BUSYOUT", "rel": "state_effect", "dst_key": "ON=馬達運轉激磁中; OFF=馬達不激磁", "page": 8, "decision": "keep"}
+{"src_key": "signal:VAOUT", "rel": "state_effect", "dst_key": "ON=轉速到達設定範圍", "page": 8, "decision": "keep"}
+{"src_key": "signal:ENOUT", "rel": "state_effect", "dst_key": "ON=轉速超過設定值", "page": 8, "decision": "keep"}
+{"src_key": "signal:ALMPULSE", "rel": "state_effect", "dst_key": "Alarm 發生時輸出與錯誤碼對應的脈波", "page": 8, "decision": "keep"}
+{"src_key": "protection:dc-bus-overvoltage", "rel": "triggers", "dst_key": "38v-24v-62v-48v", "page": 2, "decision": "keep"}
+{"src_key": "protection:dc-bus-undervoltage", "rel": "triggers", "dst_key": "18v-24v-30v-48v", "page": 2, "decision": "keep"}
+{"src_key": "protocol:multi-drive", "rel": "behaviour", "dst_key": "maximum-four-units", "page": 3, "decision": "keep"}
+{"src_key": "protocol:sta-led", "rel": "behaviour", "dst_key": "sta-led-is-steady-when-rs-485-communication-is-normal", "page": 5, "decision": "keep"}
+{"src_key": "protocol:sta-led", "rel": "behaviour", "dst_key": "sta-led-blinks-when-rs-485-has-signal-but-it-cannot-be-recog", "page": 5, "decision": "keep"}
+{"src_key": "protocol:sta-led", "rel": "behaviour", "dst_key": "sta-led-is-off-when-there-is-no-rs-485-signal-not-connected", "page": 5, "decision": "keep"}
+{"src_key": "protocol:alm-led", "rel": "behaviour", "dst_key": "alm-led-blinks-when-protection-activates-and-an-alarm-occurs", "page": 5, "decision": "keep"}
+{"src_key": "protocol:pwr-led", "rel": "behaviour", "dst_key": "pwr-led-is-on-when-the-dc-main-power-is-connected-and-the-dr", "page": 5, "decision": "keep"}
+{"src_key": "protocol:pwr-led", "rel": "behaviour", "dst_key": "pwr-led-is-off-when-dc-main-power-is-disconnected-and-the-dr", "page": 5, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "default-function-x1", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "state_effect", "dst_key": "x1-state-effect", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "default-function-x2", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "state_effect", "dst_key": "x2-state-effect", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "default-function-x3", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "state_effect", "dst_key": "x3-state-effect", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "default-function-x4", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:select-operation-data-no", "page": 6, "decision": "fix", "reason": "頁 6 將 M0 [10] 列為配置，並明示預設無功能；原邊把配置項當成預設功能。"}
+{"src_key": "signal:YH", "rel": "function", "dst_key": "default-function-yh", "page": 6, "decision": "keep"}
+{"src_key": "signal:Y1", "rel": "function", "dst_key": "default-function-y1", "page": 6, "decision": "keep"}
+{"src_key": "signal:Y1", "rel": "state_effect", "dst_key": "y1-state-effect", "page": 6, "decision": "keep"}
+{"src_key": "signal:A1", "rel": "function", "dst_key": "default-function-a1", "page": 6, "decision": "keep"}
+{"src_key": "signal:A2", "rel": "function", "dst_key": "default-function-a2", "page": 6, "decision": "keep"}
+{"src_key": "signal:Y2", "rel": "function", "dst_key": "default-function-y2", "page": 6, "decision": "keep"}
+{"src_key": "signal:Y2", "rel": "state_effect", "dst_key": "y2-state-effect", "page": 6, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "reset", "dst_key": "reset-method-8", "page": 10, "decision": "fix", "reason": "補上同頁通用解除說明與對應警報列的連續原文，明確支持此警報的解除方式。"}

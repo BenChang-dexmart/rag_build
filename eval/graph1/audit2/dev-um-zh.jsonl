@@ -1,0 +1,114 @@
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:encoder-error", "page": 28, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:alarm-13", "page": 28, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 27, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:alarm-1", "page": 27, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 27, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:alarm-2", "page": 27, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "protection:alarm-2", "rel": "triggers", "dst_key": "alarm:2", "page": 27, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 27, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:alarm-3", "page": 27, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 27, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:alarm-4", "page": 27, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "protection:alarm-4", "rel": "triggers", "dst_key": "alarm:4", "page": 27, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 27, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:alarm-5", "page": 27, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "protection:alarm-5", "rel": "triggers", "dst_key": "alarm:5", "page": 27, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 27, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:alarm-6", "page": 27, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "protection:alarm-6", "rel": "triggers", "dst_key": "alarm:6", "page": 27, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 27, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:alarm-7", "page": 27, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "alarm:7", "rel": "check", "dst_key": "check:alarm-7", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "protection:alarm-7", "rel": "triggers", "dst_key": "alarm:7", "page": 27, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 27, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:alarm-8", "page": 27, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "alarm:8", "rel": "check", "dst_key": "check:alarm-8", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:8", "rel": "reset", "dst_key": "behaviour:alm-rst-not-available", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 28, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:alarm-10", "page": 28, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "protection:alarm-10", "rel": "triggers", "dst_key": "alarm:10", "page": 28, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 28, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:alarm-12", "page": 28, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "protection:alarm-12", "rel": "triggers", "dst_key": "alarm:12", "page": 28, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 28, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "check", "dst_key": "check:alarm-13", "page": 28, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "behaviour:alm-rst-not-available", "page": 28, "decision": "keep"}
+{"src_key": "protection:alarm-13", "rel": "triggers", "dst_key": "alarm:13", "page": 28, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 28, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:alarm-14", "page": 28, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "protection:alarm-14", "rel": "triggers", "dst_key": "alarm:14", "page": 28, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 28, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:alarm-15", "page": 28, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "alarm:15", "rel": "check", "dst_key": "check:alarm-15", "page": 28, "decision": "keep"}
+{"src_key": "protection:alarm-15", "rel": "triggers", "dst_key": "alarm:15", "page": 28, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 28, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:alarm-20", "page": 28, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "protection:alarm-20", "rel": "triggers", "dst_key": "alarm:20", "page": 28, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 28, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:alarm-21", "page": 28, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "alarm:21", "rel": "check", "dst_key": "check:alarm-21", "page": 28, "decision": "keep"}
+{"src_key": "protection:alarm-21", "rel": "triggers", "dst_key": "alarm:21", "page": 28, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 28, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:alarm-22", "page": 28, "decision": "fix", "reason": "The generic cause key did not name the condition described in the row."}
+{"src_key": "protection:alarm-22", "rel": "triggers", "dst_key": "alarm:22", "page": 28, "decision": "fix", "reason": "The source key names an alarm code, while the table names a protection function."}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:configurable-digital-input", "page": 12, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:configurable-digital-input", "page": 12, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "behaviour:configurable-digital-input", "page": 12, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "behaviour:configurable-digital-input", "page": 12, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "behaviour:configurable-digital-input", "page": 12, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "behaviour:configurable-digital-input", "page": 12, "decision": "keep"}
+{"src_key": "signal:X6", "rel": "function", "dst_key": "behaviour:configurable-digital-input", "page": 12, "decision": "keep"}
+{"src_key": "signal:X7", "rel": "function", "dst_key": "behaviour:configurable-digital-input", "page": 12, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "state_effect", "dst_key": "state:off-deceleration", "page": 13, "decision": "keep"}
+{"src_key": "signal:STOPMODE", "rel": "state_effect", "dst_key": "state:on-dynamic-brake", "page": 13, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "state_effect", "dst_key": "state:on-dynamic-brake", "page": 13, "decision": "keep"}
+{"src_key": "signal:EBRAKE", "rel": "state_effect", "dst_key": "state:on-disabled", "page": 13, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "state_effect", "dst_key": "state:reset-pulse", "page": 13, "decision": "fix", "reason": "Quote now includes the full OFF/ON reset timing stated on the page."}
+{"src_key": "alarm:all", "rel": "reset", "dst_key": "behaviour:alm-rst-pulse", "page": 27, "decision": "keep"}
+{"src_key": "alarm:some", "rel": "reset", "dst_key": "behaviour:power-cycle-only", "page": 27, "decision": "keep"}
+{"src_key": "param:03-13", "rel": "related_param", "dst_key": "param:05-15", "page": 17, "decision": "keep"}
+{"src_key": "protocol:multi-drive", "rel": "behaviour", "dst_key": "behaviour:multi-drive", "page": 27, "decision": "keep"}
+{"src_key": "signal:STOP", "rel": "state_effect", "dst_key": "described-stop-behaviour", "page": 14, "decision": "keep"}
+{"src_key": "signal:STOP", "rel": "check", "dst_key": "required-input-state", "page": 14, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "triggers", "dst_key": "external-stop-alarm", "page": 14, "decision": "keep"}
+{"src_key": "signal:EXTERROR", "rel": "reset", "dst_key": "required-input-state", "page": 14, "decision": "keep"}
+{"src_key": "signal:CWLIMIT", "rel": "state_effect", "dst_key": "described-stop-behaviour", "page": 14, "decision": "keep"}
+{"src_key": "signal:CCWLIMIT", "rel": "state_effect", "dst_key": "described-stop-behaviour", "page": 14, "decision": "keep"}
+{"src_key": "signal:STO1", "rel": "state_effect", "dst_key": "motor-state", "page": 14, "decision": "keep"}
+{"src_key": "signal:STO1", "rel": "check", "dst_key": "required-input-state", "page": 14, "decision": "keep"}
+{"src_key": "signal:ALMOUT", "rel": "state_effect", "dst_key": "motor-state", "page": 15, "decision": "keep"}
+{"src_key": "signal:BUSYOUT", "rel": "state_effect", "dst_key": "motor-state", "page": 15, "decision": "keep"}
+{"src_key": "signal:BUSYALMPULSE", "rel": "state_effect", "dst_key": "described-stop-behaviour", "page": 16, "decision": "keep"}
+{"src_key": "signal:SAFETYSTOPOUT", "rel": "state_effect", "dst_key": "described-stop-behaviour", "page": 16, "decision": "keep"}
+{"src_key": "protection:overvoltage", "rel": "triggers", "dst_key": "threshold-or-condition", "page": 4, "decision": "keep"}
+{"src_key": "protection:overvoltage", "rel": "reset", "dst_key": "threshold-or-condition", "page": 4, "decision": "keep"}
+{"src_key": "param:03-13", "rel": "triggers", "dst_key": "protection-condition-or-threshold", "page": 18, "decision": "keep"}
+{"src_key": "param:03-13", "rel": "triggers", "dst_key": "protection-condition-or-threshold", "page": 18, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:10", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:10", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:12", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:12", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:14", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:14", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:15", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:2", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:2", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:20", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:20", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:21", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:22", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:22", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:3", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:3", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:4", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:4", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:5", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:5", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:6", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:6", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:7", "rel": "reset", "dst_key": "alarm-reset-procedure", "page": 27, "decision": "drop", "reason": "Page 27 gives a general reset rule but does not map this procedure to this individual alarm; some alarms require power cycling."}
+{"src_key": "alarm:all", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "keep"}
+{"src_key": "alarm:some", "rel": "check", "dst_key": "remove-alarm-cause", "page": 27, "decision": "keep"}
+{"src_key": "protection:overvoltage", "rel": "triggers", "dst_key": "ovp-threshold-range", "page": 4, "decision": "keep"}

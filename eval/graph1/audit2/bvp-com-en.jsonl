@@ -1,0 +1,137 @@
+{"src_key": "protocol:tb1", "rel": "behaviour", "dst_key": "behaviour:timeout-duration", "page": 3, "decision": "keep"}
+{"src_key": "protocol:tb2", "rel": "behaviour", "dst_key": "behaviour:transmission-waiting-time", "page": 3, "decision": "keep"}
+{"src_key": "protocol:tb3", "rel": "behaviour", "dst_key": "behaviour:broadcasting-interval", "page": 3, "decision": "keep"}
+{"src_key": "protocol:c3-5", "rel": "behaviour", "dst_key": "behaviour:silent-interval", "page": 3, "decision": "keep"}
+{"src_key": "protocol:function-03h", "rel": "behaviour", "dst_key": "behaviour:read-from-holding-registers-1-to-16-zh-p5-8-up-to-32-en-p", "page": 4, "decision": "keep"}
+{"src_key": "protocol:function-06h", "rel": "behaviour", "dst_key": "behaviour:write-to-a-holding-register-yes", "page": 4, "decision": "keep"}
+{"src_key": "protocol:function-10h-16", "rel": "behaviour", "dst_key": "behaviour:write-to-multiple-holding-registers-1-to-16-zh-p5-10-up-t", "page": 4, "decision": "keep"}
+{"src_key": "protocol:exception-01h", "rel": "means", "dst_key": "meaning:invalid-function", "page": 5, "decision": "keep"}
+{"src_key": "protocol:exception-02h", "rel": "means", "dst_key": "meaning:invalid-register-address", "page": 5, "decision": "keep"}
+{"src_key": "protocol:exception-04h", "rel": "means", "dst_key": "meaning:slave-error", "page": 5, "decision": "keep"}
+{"src_key": "protocol:tb1", "rel": "behaviour", "dst_key": "behaviour:timeout-duration", "page": 29, "decision": "keep"}
+{"src_key": "protocol:tb2", "rel": "behaviour", "dst_key": "behaviour:transmission-waiting-time", "page": 29, "decision": "keep"}
+{"src_key": "protocol:tb3", "rel": "behaviour", "dst_key": "behaviour:broadcasting-interval", "page": 30, "decision": "keep"}
+{"src_key": "protocol:c3-5", "rel": "behaviour", "dst_key": "behaviour:silent-interval", "page": 30, "decision": "keep"}
+{"src_key": "protocol:tb1", "rel": "behaviour", "dst_key": "behaviour:timeout-duration", "page": 37, "decision": "keep"}
+{"src_key": "protocol:tb2", "rel": "behaviour", "dst_key": "behaviour:transmission-waiting-time", "page": 37, "decision": "keep"}
+{"src_key": "protocol:tb3", "rel": "behaviour", "dst_key": "behaviour:broadcasting-interval", "page": 37, "decision": "keep"}
+{"src_key": "protocol:c3-5", "rel": "behaviour", "dst_key": "behaviour:silent-interval", "page": 38, "decision": "keep"}
+{"src_key": "protocol:exception-01h", "rel": "means", "dst_key": "meaning:jg", "page": 40, "decision": "fix", "reason": "01h is the JG command code, not a Modbus exception."}
+{"src_key": "protocol:function-06h", "rel": "behaviour", "dst_key": "behaviour:6-svon-servo-on-motor-can-be-energized-any-operation-0", "page": 40, "decision": "fix", "reason": "06h is the SVON command code in the command table, not Modbus function 06h."}
+{"src_key": "protocol:broadcast", "rel": "behaviour", "dst_key": "behaviour:executes-without-reply", "page": 3, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:overcurrent", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:excessive-current-has-flown-through-the-drive-overload-or-rotor-locked", "page": 46, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "triggers", "dst_key": "alarm:1", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:overload", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:exceeding-the-rated-load-for-more-than-5-sec-br-exceeding-the-torque-limit-for-x", "page": 46, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "triggers", "dst_key": "alarm:2", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:motor-feedback-fault", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:hall-or-encoder-signal-abnormal-or-disconnected", "page": 46, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "triggers", "dst_key": "alarm:3", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:overvoltage", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:the-input-voltage-exceeds-the-upper-limit-of-the-drive-it-may-be-caused-by-regen", "page": 46, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "triggers", "dst_key": "alarm:4", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:under-voltage", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:the-input-power-supply-voltage-is-under-the-low-limit", "page": 46, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "triggers", "dst_key": "alarm:5", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:drive-overheat", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:the-temperature-of-the-drive-is-over-its-maximum-limit", "page": 46, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "triggers", "dst_key": "alarm:6", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:startup-fault", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:the-motor-failed-to-start-the-motor-cable-is-not-connected-correctly", "page": 46, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "triggers", "dst_key": "alarm:7", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:eep-data-error", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:error-in-eeprom-data-can-not-be-reset-by-alm-rst-input", "page": 46, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "triggers", "dst_key": "alarm:8", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:motor-overheat", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:the-temperature-of-the-motor-is-too-high-the-mot-ot-terminal-has-been-set-to-on-", "page": 46, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "triggers", "dst_key": "alarm:10", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:over-speed", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:the-motor-speed-exceeds-the-set-upper-limit", "page": 46, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "triggers", "dst_key": "alarm:12", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:encoder-signal-fault", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:1-encoder-was-not-connected-cannot-be-reset-with-alm-rst-br-2-encoder-position-e", "page": 46, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "triggers", "dst_key": "alarm:13", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:prevention-of-operation-at-power-on", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:the-main-power-supply-was-cycled-when-the-fwd-input-or-rev-input-was-set-to-on", "page": 46, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "triggers", "dst_key": "alarm:14", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:external-stop", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:ext-error-input-is-on", "page": 46, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "triggers", "dst_key": "alarm:15", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:hall-sequence-fault", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:the-hall-sequence-was-incorrect", "page": 46, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "triggers", "dst_key": "alarm:20", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:communication-error", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:rs232-or-rs485-communication-timeout-the-parameter-setup-value-exceeds-its-limit", "page": 46, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "triggers", "dst_key": "alarm:21", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:parameter-error", "page": 46, "decision": "fix", "reason": "The cited column names the protection function, not a cause."}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:the-parameter-setup-value-was-incorrect", "page": 46, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "triggers", "dst_key": "alarm:22", "page": 46, "decision": "drop", "reason": "Self-loop says the alarm triggers itself; the row instead gives its cause/description."}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 46, "decision": "fix", "reason": "The old quote had only the table header, not this alarm row."}
+{"src_key": "alarm:8", "rel": "reset", "dst_key": "behaviour:reset-method", "page": 46, "decision": "keep"}
+{"src_key": "protocol:exception-033", "rel": "means", "dst_key": "meaning:invalid-data", "page": 5, "decision": "keep"}
+{"src_key": "protocol:exception-04h", "rel": "means", "dst_key": "meaning:server-device-failure", "page": 6, "decision": "keep"}
+{"src_key": "protocol:read-holding-registers", "rel": "behaviour", "dst_key": "condition:max-16-registers", "page": 7, "decision": "keep"}
+{"src_key": "protocol:multi-drive-speed-command", "rel": "behaviour", "dst_key": "condition:signed-minus-4000-to-4000-rpm", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-position-command", "rel": "behaviour", "dst_key": "condition:position-step-ranges", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-position-command", "rel": "behaviour", "dst_key": "condition:signed-32-bit-position-step", "page": 31, "decision": "keep"}
+{"src_key": "protocol:multi-drive-command-format", "rel": "behaviour", "dst_key": "condition:up-to-four-slaves", "page": 32, "decision": "keep"}
+{"src_key": "protocol:multi-drive-command-format", "rel": "behaviour", "dst_key": "condition:broadcast-id-zero", "page": 32, "decision": "keep"}
+{"src_key": "protocol:multi-drive-response", "rel": "behaviour", "dst_key": "condition:responses-echo-only-when-required", "page": 33, "decision": "keep"}
+{"src_key": "protocol:multi-drive-normal-response", "rel": "means", "dst_key": "meaning:normal-response", "page": 34, "decision": "keep"}
+{"src_key": "protocol:multi-drive-stop", "rel": "behaviour", "dst_key": "condition:istop-data-zero", "page": 35, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-query", "rel": "behaviour", "dst_key": "condition:lite-up-to-four-slaves", "page": 39, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-query", "rel": "behaviour", "dst_key": "condition:lite-broadcast-id-zero", "page": 39, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-echo-bitfield", "rel": "behaviour", "dst_key": "condition:zero-means-no-return-data", "page": 41, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-echo-bitfield", "rel": "means", "dst_key": "meaning:bit-2-is-motor-speed", "page": 41, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-echo-bitfield", "rel": "behaviour", "dst_key": "condition:bit-0-motor-status-values", "page": 41, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-io-status", "rel": "behaviour", "dst_key": "condition:io-status-bit-values", "page": 41, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-response", "rel": "means", "dst_key": "meaning:42h-normal-43h-exception", "page": 42, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-response", "rel": "behaviour", "dst_key": "condition:response-data-selected-by-echo-bitfield", "page": 42, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-response", "rel": "behaviour", "dst_key": "condition:crc-16-appended-in-rtu", "page": 42, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-examples", "rel": "behaviour", "dst_key": "condition:responses-sent-in-slave-order", "page": 43, "decision": "fix", "reason": "The example only illustrates order; the definition is on page 37."}
+{"src_key": "protocol:multi-drive-lite-stop", "rel": "behaviour", "dst_key": "condition:jg-data-zero-stops", "page": 45, "decision": "fix", "reason": "The example value is defined in the JG command table on page 40."}
+{"src_key": "protection:motor-fault", "rel": "behaviour", "dst_key": "behaviour:drive-output-cut-and-fault-state", "page": 14, "decision": "keep"}
+{"src_key": "protection:servo-off-or-undervoltage", "rel": "triggers", "dst_key": "condition:servo-off-or-bus-below-undervoltage", "page": 14, "decision": "keep"}
+{"src_key": "protection:sto-input-off", "rel": "triggers", "dst_key": "condition:either-sto-input-off", "page": 14, "decision": "keep"}
+{"src_key": "protection:initial-operation-error", "rel": "triggers", "dst_key": "condition:power-cycle-while-run-input-on", "page": 23, "decision": "keep"}
+{"src_key": "protection:over-speed", "rel": "triggers", "dst_key": "condition:speed-above-parameter-05-04", "page": 23, "decision": "keep"}
+{"src_key": "protection:over-voltage", "rel": "triggers", "dst_key": "condition:voltage-above-05-10", "page": 23, "decision": "keep"}
+{"src_key": "protection:over-voltage-recovery", "rel": "behaviour", "dst_key": "condition:recovery-below-trigger-voltage", "page": 23, "decision": "keep"}
+{"src_key": "protection:overload", "rel": "behaviour", "dst_key": "behaviour:foldback-or-alarm-action", "page": 23, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:start-stop-fwd", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:ccw-cw-rev", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:free", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:stop-mode", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:ebrake-alm-rst", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:alm-rst", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:stop-mode2", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:ebrake", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:servo-en", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:e-fwd", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:e-rev", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:stop", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:ext-error", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:cw-limit", "page": 24, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:ccw-limit", "page": 24, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "check", "dst_key": "check:remove-alarm-cause", "page": 46, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "reset", "dst_key": "behaviour:alm-rst-pulse", "page": 46, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "reset", "dst_key": "behaviour:power-cycle-wait-30s", "page": 46, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "check", "dst_key": "check:turn-operation-command-off", "page": 46, "decision": "keep"}
+{"src_key": "protocol:multi-drive-response", "rel": "behaviour", "dst_key": "condition:later-slaves-silent-after-missing-response", "page": 33, "decision": "keep"}
+{"src_key": "protocol:multi-drive-lite-response", "rel": "behaviour", "dst_key": "condition:later-slaves-silent-after-missing-response", "page": 42, "decision": "keep"}

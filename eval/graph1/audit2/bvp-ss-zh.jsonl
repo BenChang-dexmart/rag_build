@@ -1,0 +1,79 @@
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:overload", "page": 6, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 6, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:alarm-1", "page": 6, "decision": "keep"}
+{"src_key": "protection:overcurrent", "rel": "triggers", "dst_key": "alarm:1", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 6, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:alarm-2", "page": 6, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:5-br-x-x", "page": 6, "decision": "keep"}
+{"src_key": "protection:overload", "rel": "triggers", "dst_key": "alarm:2", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 6, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:alarm-3", "page": 6, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:encoder", "page": 6, "decision": "keep"}
+{"src_key": "protection:motor-feedback-error", "rel": "triggers", "dst_key": "alarm:3", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 6, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:alarm-4", "page": 6, "decision": "keep"}
+{"src_key": "protection:overvoltage", "rel": "triggers", "dst_key": "alarm:4", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 6, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:alarm-5", "page": 6, "decision": "keep"}
+{"src_key": "protection:undervoltage", "rel": "triggers", "dst_key": "alarm:5", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 6, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:alarm-6", "page": 6, "decision": "keep"}
+{"src_key": "protection:drive-overheat", "rel": "triggers", "dst_key": "alarm:6", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 6, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:alarm-7", "page": 6, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:uvw", "page": 6, "decision": "keep"}
+{"src_key": "protection:startup-failure", "rel": "triggers", "dst_key": "alarm:7", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 6, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:eep", "page": 6, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:eep-alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "protection:eep", "rel": "triggers", "dst_key": "alarm:8", "page": 6, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 6, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:alarm-10", "page": 6, "decision": "keep"}
+{"src_key": "protection:motor-overheat", "rel": "triggers", "dst_key": "alarm:10", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 6, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:alarm-12", "page": 6, "decision": "keep"}
+{"src_key": "protection:overspeed", "rel": "triggers", "dst_key": "alarm:12", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 6, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:encoder", "page": 6, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:1-encoder-alm-rst-br-2-encoder-overflow-al", "page": 6, "decision": "keep"}
+{"src_key": "protection:encoder", "rel": "triggers", "dst_key": "alarm:13", "page": 6, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 6, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:alarm-14", "page": 6, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:fwd-rev", "page": 6, "decision": "keep"}
+{"src_key": "protection:init-inhibit", "rel": "triggers", "dst_key": "alarm:14", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 6, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:alarm-15", "page": 6, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:ext-error", "page": 6, "decision": "keep"}
+{"src_key": "protection:external-stop", "rel": "triggers", "dst_key": "alarm:15", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 6, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:alarm-20", "page": 6, "decision": "keep"}
+{"src_key": "protection:hall-sequence-error", "rel": "triggers", "dst_key": "alarm:20", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 6, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:alarm-21", "page": 6, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:rs232-rs485", "page": 6, "decision": "keep"}
+{"src_key": "protection:communication-command-error", "rel": "triggers", "dst_key": "alarm:21", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 6, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:alarm-22", "page": 6, "decision": "keep"}
+{"src_key": "protection:parameter-error", "rel": "triggers", "dst_key": "alarm:22", "page": 6, "decision": "fix", "reason": "頁 6 列出此警報的保護功能；原 src_key 為空名稱。"}
+{"src_key": "signal:STO", "rel": "function", "dst_key": "behaviour:sto1-sto2", "page": 4, "decision": "keep"}
+{"src_key": "signal:STO", "rel": "function", "dst_key": "behaviour:sto1-sto2", "page": 4, "decision": "keep"}
+{"src_key": "signal:STO", "rel": "function", "dst_key": "behaviour:sto1-sto2", "page": 4, "decision": "keep"}
+{"src_key": "signal:STO", "rel": "function", "dst_key": "behaviour:sto1-sto2", "page": 4, "decision": "keep"}
+{"src_key": "signal:STO", "rel": "function", "dst_key": "behaviour:sto1-sto2", "page": 4, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "behaviour:alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:ALMRST", "rel": "function", "dst_key": "behaviour:alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:STO", "rel": "function", "dst_key": "behaviour:sto1-sto2", "page": 4, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "behaviour:start-stop-fwd", "page": 3, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "behaviour:free", "page": 3, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "behaviour:ccw-cw-rev", "page": 3, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "behaviour:alm-rst", "page": 3, "decision": "keep"}
+{"src_key": "signal:DIO1", "rel": "function", "dst_key": "behaviour:d0", "page": 3, "decision": "keep"}
+{"src_key": "signal:Y1", "rel": "function", "dst_key": "behaviour:dir-out", "page": 3, "decision": "keep"}
+{"src_key": "signal:Y3XH2", "rel": "function", "dst_key": "behaviour:alm-out", "page": 3, "decision": "keep"}
+{"src_key": "signal:Y2", "rel": "function", "dst_key": "behaviour:spd-out", "page": 3, "decision": "keep"}
+{"src_key": "signal:POUT1", "rel": "function", "dst_key": "behaviour:relay", "page": 3, "decision": "keep"}
+{"src_key": "signal:POUT2", "rel": "function", "dst_key": "behaviour:external-brake-control-output", "page": 3, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "reset", "dst_key": "behaviour:alm-rst-not-available", "page": 6, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "check", "dst_key": "check:alarm-13", "page": 6, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "behaviour:cs-before-alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:STO", "rel": "check", "dst_key": "check:sto-supply-and-cn3", "page": 2, "decision": "keep"}

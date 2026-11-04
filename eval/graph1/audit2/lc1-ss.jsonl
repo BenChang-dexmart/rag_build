@@ -1,0 +1,171 @@
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 6, "decision": "keep"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:overcurrent", "page": 6, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 6, "decision": "keep"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:overload", "page": 6, "decision": "keep"}
+{"src_key": "protection:overload-duration", "rel": "triggers", "dst_key": "condition:load-over-rated-5s", "page": 6, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 6, "decision": "keep"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:feedback-signal-error", "page": 6, "decision": "keep"}
+{"src_key": "cause:feedback-signal-error", "rel": "check", "dst_key": "check:feedback-signal-error", "page": 6, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 6, "decision": "keep"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:overvoltage", "page": 6, "decision": "keep"}
+{"src_key": "protection:overvoltage", "rel": "triggers", "dst_key": "condition:input-voltage-above-limit", "page": 6, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 6, "decision": "keep"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:undervoltage", "page": 6, "decision": "keep"}
+{"src_key": "protection:undervoltage", "rel": "triggers", "dst_key": "condition:input-voltage-below-limit", "page": 6, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 6, "decision": "keep"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:drive-overheat", "page": 6, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 6, "decision": "keep"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:start-failure", "page": 6, "decision": "keep"}
+{"src_key": "cause:start-failure", "rel": "check", "dst_key": "check:start-failure", "page": 6, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 7, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:eeprom-data-error", "page": 7, "decision": "keep"}
+{"src_key": "alarm:8", "rel": "reset", "dst_key": "behaviour:cannot-reset-with-alm-rst", "page": 7, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 7, "decision": "keep"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:motor-overheat", "page": 7, "decision": "keep"}
+{"src_key": "cause:motor-overheat", "rel": "check", "dst_key": "check:motor-overheat", "page": 7, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 7, "decision": "keep"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:overspeed", "page": 7, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 7, "decision": "keep"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:encoder-error", "page": 7, "decision": "keep"}
+{"src_key": "cause:encoder-error", "rel": "check", "dst_key": "check:encoder-error", "page": 7, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "behaviour:reset-after-cs-position-reset", "page": 7, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 7, "decision": "keep"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:initial-operation-inhibit", "page": 7, "decision": "keep"}
+{"src_key": "cause:initial-operation-inhibit", "rel": "check", "dst_key": "check:initial-operation-inhibit", "page": 7, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 7, "decision": "keep"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:external-stop", "page": 7, "decision": "keep"}
+{"src_key": "cause:external-stop", "rel": "check", "dst_key": "check:external-stop", "page": 7, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 7, "decision": "keep"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:hall-sequence-error", "page": 7, "decision": "keep"}
+{"src_key": "cause:hall-sequence-error", "rel": "check", "dst_key": "check:hall-sequence-error", "page": 7, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 7, "decision": "keep"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:communication-command-error", "page": 7, "decision": "keep"}
+{"src_key": "cause:communication-command-error", "rel": "check", "dst_key": "check:communication-command-error", "page": 7, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 7, "decision": "keep"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:parameter-setting-error", "page": 7, "decision": "keep"}
+{"src_key": "cause:parameter-setting-error", "rel": "check", "dst_key": "check:parameter-setting-error", "page": 7, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:general", "rel": "reset", "dst_key": "behaviour:alm-reset-or-power-cycle", "page": 6, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "state_effect", "dst_key": "state:motor-stops-alm-out-active", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:nc", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:a-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:pulse-in", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:start-stop(fwd)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:ccw-cw(rev)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:free", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:stop-mode", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:ebrake-alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:stop-mode2", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:d0", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:d1", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:ebrake", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:servo-en", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:stop", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:ext-error", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:cw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:ccw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:nc", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:a-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:pulse-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:start-stop(fwd)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:ccw-cw(rev)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:free", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:stop-mode", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:ebrake-alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:stop-mode2", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:d0", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:d1", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:ebrake", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:servo-en", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:stop", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:ext-error", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:cw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:ccw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:nc", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:a-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:pulse-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:start-stop(fwd)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:ccw-cw(rev)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:free", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:stop-mode", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:ebrake-alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:stop-mode2", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:d0", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:d1", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:ebrake", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:servo-en", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:stop", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:ext-error", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:cw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:ccw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:nc", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:a-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:pulse-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:start-stop(fwd)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:ccw-cw(rev)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:free", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:stop-mode", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:ebrake-alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:stop-mode2", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:d0", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:d1", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:ebrake", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:servo-en", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:stop", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:ext-error", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:cw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:ccw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:nc", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:a-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:pulse-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:start-stop(fwd)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:ccw-cw(rev)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:free", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:stop-mode", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:ebrake-alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:stop-mode2", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:d0", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:d1", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:ebrake", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:servo-en", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:stop", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:ext-error", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:cw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:ccw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:nc", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:a-in", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:pulse-in", "page": 6, "decision": "drop", "reason": "The range lists this option only for a different input signal."}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:start-stop(fwd)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:ccw-cw(rev)", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:free", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:stop-mode", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:ebrake-alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:alm-rst", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:stop-mode2", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:d0", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:d1", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:ebrake", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:servo-en", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:stop", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:ext-error", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:cw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X5", "rel": "function", "dst_key": "function:ccw-limit", "page": 6, "decision": "keep"}
+{"src_key": "signal:X4", "rel": "function", "dst_key": "function:d0", "page": 2, "decision": "keep"}
+{"src_key": "signal:Y1", "rel": "function", "dst_key": "function:alm-out", "page": 2, "decision": "keep"}
+{"src_key": "signal:Y0", "rel": "function", "dst_key": "function:spd-out", "page": 2, "decision": "keep"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "function:start-stop-fwd", "page": 3, "decision": "keep"}
+{"src_key": "signal:X1", "rel": "function", "dst_key": "function:ccw-cw-rev", "page": 3, "decision": "keep"}
+{"src_key": "signal:X2", "rel": "function", "dst_key": "function:free", "page": 3, "decision": "keep"}
+{"src_key": "signal:X3", "rel": "function", "dst_key": "function:alm-rst", "page": 3, "decision": "keep"}
+{"src_key": "protection:over-voltage", "rel": "triggers", "dst_key": "condition:input-voltage-58vdc", "page": 1, "decision": "keep"}
+{"src_key": "protection:under-voltage", "rel": "triggers", "dst_key": "condition:input-voltage-18vdc", "page": 1, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "reset", "dst_key": "behaviour:alm-reset-or-power-cycle", "page": 6, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "check", "dst_key": "check:stop-motor-before-reset", "page": 6, "decision": "keep"}
+{"src_key": "alarm:general", "rel": "reset", "dst_key": "behaviour:power-cycle-wait", "page": 6, "decision": "keep"}
+{"src_key": "cause:motor-power-uvw-connection", "rel": "check", "dst_key": "check:motor-uvw-connection", "page": 6, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "cause:encoder-overflow", "rel": "check", "dst_key": "check:reset-position-with-cs", "page": 7, "decision": "drop", "reason": "The page gives an alarm description, not an instruction to inspect or check this item."}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "behaviour:reset-after-cs-position-reset", "page": 7, "decision": "keep"}
