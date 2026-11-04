@@ -34,9 +34,7 @@ boot() {
     sleep 5
   done
   [ "$out" = Online ] || { say "!! 5 分鐘內 SSM 沒有上線"; return 1; }
-  out=$("${AWS[@]}" ssm send-command --instance-ids "$ID" --document-name AWS-RunShellScript \
-        --parameters 'commands=["systemctl start ssh"]' --output text --query Command.CommandId 2>&1) \
-    || say "   （無法自動啟動 SSH：$out）"
+  # ssh starts at boot on this host; the SSO role may not call ssm:SendCommand (AccessDenied 2026-11-04)
 }
 
 tunnel22() {  # SSM port forward 22 -> localhost:2222, then wait for ssh (up to 5 minutes)

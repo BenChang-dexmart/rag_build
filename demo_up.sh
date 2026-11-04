@@ -30,9 +30,14 @@ have=$("${SSH[@]}" "sha256sum ~/mvp3_job.tgz 2>/dev/null | cut -d' ' -f1")
   "$PACK" ubuntu@localhost: || fail "上傳失敗"
 
 say "== 4/6 啟動 $MODEL（${TIER} GB 級距）"
-"${SSH[@]}" "if pgrep -f '[g]pu_demo.sh' >/dev/null; then echo '   已在執行'; else
-  mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && cd ~/rag && (nohup bash gpu_demo.sh $MODEL $TIER > ~/demo.log 2>&1 &); fi" \
-  || fail "啟動失敗"
+# Two calls: a check whose own command line holds the start command would match itself in pgrep.
+if "${SSH[@]}" "pgrep -f '[g]pu_demo.sh' >/dev/null"; then
+  say "   已在執行"
+else
+  "${SSH[@]}" "mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && cd ~/rag && (nohup bash gpu_demo.sh $MODEL $TIER > ~/demo.log 2>&1 &)" \
+    || fail "啟動失敗"
+  sleep 3
+fi
 
 say "== 5/6 等頁面就緒（通常 5–10 分鐘，最多 25 分鐘）"
 t0=$(date +%s) lost=0

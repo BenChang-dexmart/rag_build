@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DEMO-1 one-click stop (laptop): delete company data on the host (keeps .venv-gpu, .venv-llm and the model cache),
 # close the tunnels, stop the instance. Boots the host first when it is already stopped, so the data is always deleted.
-# Does not stop the instance when the deletion could not be confirmed.
+# Does not stop the instance when the deletion could not be confirmed (the SSO role cannot use ssm:SendCommand).
 set -uo pipefail
 cd "$(dirname "$0")"
 . ./demo_lib.sh
@@ -18,16 +18,10 @@ say "== 1/3 停止 DEMO 並刪除主機上的公司資料"
 if "${SSH[@]}" "$CLEAN" 2>/dev/null | grep -q CLEAN-OK; then
   say "   已刪除"
 else
-  say "   SSH 刪除失敗，改用 SSM 執行…"
-  cid=$("${AWS[@]}" ssm send-command --instance-ids "$ID" --document-name AWS-RunShellScript \
-        --parameters "$(python3 -c 'import json,sys; print(json.dumps({"commands": [sys.argv[1]]}))' "$CLEAN")" \
-        --query Command.CommandId --output text 2>&1)
-  sleep 8
-  out=$("${AWS[@]}" ssm get-command-invocation --command-id "$cid" --instance-id "$ID" --query StandardOutputContent --output text 2>&1)
-  case "$out" in
-    *CLEAN-OK*) say "   已刪除（SSM）" ;;
-    *) stop_tunnels; say "!! 無法確認資料已刪除，所以沒有關機：主機仍在計費。請聯絡 claude_2。($cid $out)"; exit 1 ;;
-  esac
+  stop_tunnels
+  say "!! 無法確認資料已刪除，所以沒有關機：主機仍在計費。"
+  say "!! 請重按「DEMO 關機」；仍失敗就聯絡 claude_2（SSM shell 手動刪 ~/rag 後再關機）。"
+  exit 1
 fi
 
 say "== 2/3 關閉本機通道"
