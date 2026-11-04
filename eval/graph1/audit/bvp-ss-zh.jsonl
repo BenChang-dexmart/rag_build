@@ -1,0 +1,17 @@
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:", "page": 6, "decision": "fix", "reason": "Destination and text now identify the cause description in the alarm table."}
+{"src_key": "signal:STO", "rel": "function", "dst_key": "behaviour:sto1-sto2", "page": 3, "decision": "fix", "reason": "Corrected the unsupported pin-table quote; the cited page 4 note says STO must be powered or an STO alarm appears."}
+{"src_key": "signal:STO", "rel": "function", "dst_key": "behaviour:sto1-sto2", "page": 4, "decision": "fix", "reason": "Corrected the unsupported pin-table quote; the cited page 4 note says STO must be powered or an STO alarm appears."}
+{"src_key": "signal:POUT2", "rel": "function", "dst_key": "behaviour:", "page": 3, "decision": "fix", "reason": "Destination key now names the external brake control output stated in the pin table."}

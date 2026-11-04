@@ -1,0 +1,91 @@
+{"src_key":"alarm:33","rel":"indicated_by","dst_key":"blink:33","page":5,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:33","rel":"caused_by","dst_key":"cause:33","page":5,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:2","rel":"indicated_by","dst_key":"blink:2","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:2","rel":"caused_by","dst_key":"cause:2","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:3","rel":"indicated_by","dst_key":"blink:3","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:3","rel":"caused_by","dst_key":"cause:3","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:4","rel":"indicated_by","dst_key":"blink:4","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:4","rel":"caused_by","dst_key":"cause:4","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:5","rel":"indicated_by","dst_key":"blink:5","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:5","rel":"caused_by","dst_key":"cause:5","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:6","rel":"indicated_by","dst_key":"blink:6","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:6","rel":"caused_by","dst_key":"cause:6","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:7","rel":"indicated_by","dst_key":"blink:7","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:7","rel":"caused_by","dst_key":"cause:7","page":15,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:1","rel":"indicated_by","dst_key":"blink:1","page":31,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:1","rel":"caused_by","dst_key":"cause:1","page":31,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:1","rel":"indicated_by","dst_key":"blink:1","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:1","rel":"caused_by","dst_key":"cause:1","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:2","rel":"indicated_by","dst_key":"blink:2","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:2","rel":"caused_by","dst_key":"cause:2","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:3","rel":"indicated_by","dst_key":"blink:3","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:3","rel":"caused_by","dst_key":"cause:3","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:4","rel":"indicated_by","dst_key":"blink:4","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:4","rel":"caused_by","dst_key":"cause:4","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:5","rel":"indicated_by","dst_key":"blink:5","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:5","rel":"caused_by","dst_key":"cause:5","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:6","rel":"indicated_by","dst_key":"blink:6","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:6","rel":"caused_by","dst_key":"cause:6","page":41,"decision":"drop","reason":"此頁是例外碼、馬達狀態、位置資料或監視資料，沒有此警報事實。"}
+{"src_key":"alarm:1","rel":"indicated_by","dst_key":"blink:1","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:1","rel":"caused_by","dst_key":"cause:1","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:2","rel":"indicated_by","dst_key":"blink:2","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:2","rel":"caused_by","dst_key":"cause:2","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:3","rel":"indicated_by","dst_key":"blink:3","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:4","rel":"indicated_by","dst_key":"blink:4","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:4","rel":"caused_by","dst_key":"cause:4","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:5","rel":"indicated_by","dst_key":"blink:5","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:5","rel":"caused_by","dst_key":"cause:5","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:6","rel":"indicated_by","dst_key":"blink:6","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:6","rel":"caused_by","dst_key":"cause:6","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:7","rel":"indicated_by","dst_key":"blink:7","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:7","rel":"caused_by","dst_key":"cause:7","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:8","rel":"indicated_by","dst_key":"blink:8","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:10","rel":"indicated_by","dst_key":"blink:10","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:10","rel":"caused_by","dst_key":"cause:10","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:12","rel":"indicated_by","dst_key":"blink:12","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:12","rel":"caused_by","dst_key":"cause:12","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:13","rel":"indicated_by","dst_key":"blink:13","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:14","rel":"indicated_by","dst_key":"blink:14","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:14","rel":"caused_by","dst_key":"cause:14","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:15","rel":"indicated_by","dst_key":"blink:15","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:20","rel":"indicated_by","dst_key":"blink:20","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:20","rel":"caused_by","dst_key":"cause:20","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:21","rel":"indicated_by","dst_key":"blink:21","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:21","rel":"caused_by","dst_key":"cause:21","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"alarm:22","rel":"indicated_by","dst_key":"blink:22","page":45,"decision":"drop","reason":"頁45列出錯誤碼與保護功能，但未列出錯誤碼對應的閃爍次數。"}
+{"src_key":"alarm:22","rel":"caused_by","dst_key":"cause:22","page":45,"decision":"keep","reason":"同頁內容支持此關係；旗標為誤報。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":5,"decision":"fix","reason":"頁5 的 EC 例外碼表明列 02h；修正文字貼合原文。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":7,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":9,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":9,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":9,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":9,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":9,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":9,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":10,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":33,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":33,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":35,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":35,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":35,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":36,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":36,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":36,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":37,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":37,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":37,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":39,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":39,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":43,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":43,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":43,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":44,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":44,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"exception-02h","rel":"means","dst_key":"protocol:exception-02h","page":44,"decision":"drop","reason":"此頁的 02h 是封包欄位值，不是例外碼。"}
+{"src_key":"protection:overspeed","rel":"triggers","dst_key":"speed exceeds 05-04 setting (0–10000 r/min)","page":24,"decision":"fix","reason":"補上同頁完整參數列，讓引文包含參數編號與設定值。"}
+{"src_key":"protection:encoder-error","rel":"triggers","dst_key":"05-07: X consecutive errors triggers Alarm 13","page":24,"decision":"fix","reason":"補上同頁完整參數列，讓引文包含參數編號與設定值。"}
+{"src_key":"protection:over-voltage","rel":"triggers","dst_key":"05-10 threshold 1500–9000 (0.01V)","page":24,"decision":"fix","reason":"補上同頁完整參數列，讓引文包含參數編號與設定值。"}
+{"src_key":"protection:overload","rel":"triggers","dst_key":"05-15 bit 0 selects rated output or alarm","page":25,"decision":"fix","reason":"補上同頁完整參數列，讓引文包含參數編號與設定值。"}
+{"src_key":"protection:communication-error","rel":"triggers","dst_key":"05-17: 1000 ms lost connection triggers communication protection","page":25,"decision":"fix","reason":"補上同頁完整參數列，讓引文包含參數編號與設定值。"}
+{"src_key":"protection:communication-error","rel":"behaviour","dst_key":"05-21 value 0 stops with alarm; 1 clears remote virtual I/O; 2 does both","page":25,"decision":"fix","reason":"補上同頁完整參數列，讓引文包含參數編號與設定值。"}
+{"src_key":"protection:regenerative-discharge","rel":"triggers","dst_key":"05-22: continuous discharge beyond configured milliseconds causes alarm","page":25,"decision":"fix","reason":"補上同頁完整參數列，讓引文包含參數編號與設定值。"}

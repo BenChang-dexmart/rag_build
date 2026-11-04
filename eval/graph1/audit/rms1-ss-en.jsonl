@@ -1,0 +1,4 @@
+{"src_key":"protocol:canopen","rel":"behaviour","dst_key":"behaviour:canopen-cia301-cia402","page":2,"decision":"fix","reason":"頁2 說明的是 EtherCAT/CiA402 與列出的模式，不是 CANopen。"}
+{"src_key":"signal:STO1","rel":"function","dst_key":"function:sto1","page":5,"decision":"fix","reason":"IO 表列 STO1-IN 在 pin 8。"}
+{"src_key":"signal:STO2","rel":"function","dst_key":"function:sto2","page":5,"decision":"fix","reason":"IO 表列 STO2-IN 在 pin 7。"}
+{"src_key":"signal:STO-OUT","rel":"function","dst_key":"function:sto-out","page":5,"decision":"fix","reason":"IO 表列 STO-OUT 在 pin 1。"}

@@ -1,0 +1,17 @@
+{"src_key": "protocol:exception-00h", "rel": "means", "dst_key": "meaning:mit-error-0", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-01h", "rel": "means", "dst_key": "meaning:mit-error-1", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-02h", "rel": "means", "dst_key": "meaning:mit-error-2", "page": 7, "decision": "fix", "reason": "同頁其他 MIT 碼也誤標為 Modbus exception，一併改正節點。"}
+{"src_key": "protocol:exception-03h", "rel": "means", "dst_key": "meaning:mit-error-3", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-06h", "rel": "means", "dst_key": "meaning:mit-error-6", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-07h", "rel": "means", "dst_key": "meaning:mit-error-7", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-08h", "rel": "means", "dst_key": "meaning:mit-error-8", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-09h", "rel": "means", "dst_key": "meaning:mit-error-9", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-0ah", "rel": "means", "dst_key": "meaning:mit-error-a", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-0bh", "rel": "means", "dst_key": "meaning:mit-error-b", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-0ch", "rel": "means", "dst_key": "meaning:mit-error-c", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-0dh", "rel": "means", "dst_key": "meaning:mit-error-d", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-0eh", "rel": "means", "dst_key": "meaning:mit-error-e", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:exception-0fh", "rel": "means", "dst_key": "meaning:mit-error-f", "page": 7, "decision": "fix", "reason": "來源是 MIT 錯誤碼表，改正被誤標為 Modbus exception 的節點。"}
+{"src_key": "protocol:mit-mode", "rel": "behaviour", "dst_key": "behaviour:response-frame-fields", "page": 7, "decision": "fix", "reason": "引用補齊 Byte[1]–[5] 欄位，避免只憑 Byte[0] 推出其餘欄位。"}
+{"src_key": "alarm:23", "rel": "check", "dst_key": "check:disable-position-protection-05-30", "page": 10, "decision": "fix", "reason": "引用補上 05-30 參數列與 Alarm Code 23 的選項，建立關聯。"}
+{"src_key": "alarm:23", "rel": "reset", "dst_key": "behaviour:set-zero-disable-enable", "page": 10, "decision": "fix", "reason": "引用補上 Alarm Code 23 的完整選項列，明確支撐重置步驟。"}

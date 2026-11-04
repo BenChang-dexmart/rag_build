@@ -1,0 +1,14 @@
+{"src_key": "alarm:general", "rel": "reset", "dst_key": "behaviour:power-cycle-wait-30s", "page": 7, "decision": "keep", "reason": "警報章節直接說明重新上電需等待至少 30 秒或 PWR LED 熄滅。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:start-stop-fwd", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:ccw-cw-rev", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:free", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:stop-mode", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:ebrake-alm-rst", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:alm-rst", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:stop-mode2", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:ebrake", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:servo-en", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:stop", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:ext-error", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:cw-limit", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}
+{"src_key": "signal:X0", "rel": "function", "dst_key": "behaviour:ccw-limit", "page": 6, "decision": "fix", "reason": "引用補上 06-01 的 X0 參數列，明確連結端子與功能。"}

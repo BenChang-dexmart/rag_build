@@ -102,6 +102,7 @@ def test_destination_alias_walks_back_across_relation(monkeypatch):
     assert graph1.pages('4 blinks', ['DEV']) == [
         ('dev-manual', 9, 'blink:4'),
         ('dev-manual', 10, 'cause:overload'),
+        ('dev-manual', 11, 'check:load'),
     ]
 
 
@@ -131,6 +132,22 @@ def test_pages_direct_first_hop_and_dedupe(monkeypatch):
     records[1]['dst']['key'] = 'cause:a'
     set_edges(monkeypatch, records)
     assert graph1.pages('alarm 5', ['p1'], hops=2) == [('d1', 2, 'cause-a'), ('d2', 4, 'check-a')]
+
+
+def test_pages_rank_source_hop_fact_count_language_and_stability(monkeypatch):
+    records = [
+        edge('alarm:5', dst='cause:shared', doc='z-direct-zh', page=9),
+        edge('cause:shared', dst='check:one', doc='a-hop-zh', page=2),
+        edge('cause:shared', dst='check:two', doc='b-hop-en', page=3),
+        edge('cause:shared', dst='check:three', doc='b-hop-en', page=3),
+        edge('check:two', dst='state:result', doc='c-hop2-zh', page=4),
+    ]
+    set_edges(monkeypatch, records)
+    first = graph1.pages('警報 5', ['p1'], hops=2)
+    second = graph1.pages('警報 5', ['p1'], hops=2)
+    assert first == second
+    assert [(doc, page) for doc, page, _ in first] == [
+        ('z-direct-zh', 9), ('b-hop-en', 3), ('a-hop-zh', 2), ('c-hop2-zh', 4)]
 
 
 def test_no_question_specific_literals_in_source():
@@ -179,7 +196,7 @@ def test_load_merges_sources_and_pages_keeps_every_page(tmp_path, monkeypatch):
         {'doc_id':'manual-zh','page':4,'quote':'過電流保護','text':'過電流保護','lang':'zh'},
         {'doc_id':'manual-en','page':8,'quote':'Overcurrent protection','text':'Overcurrent protection','lang':'en'}]
     assert graph1.pages('alarm 5',['p1'])==[
-        ('manual-zh',4,'過電流保護'),('manual-en',8,'Overcurrent protection')]
+        ('manual-en',8,'Overcurrent protection'),('manual-zh',4,'過電流保護')]
 
 
 def test_chain_orders_relations_prefers_language_and_caps(monkeypatch):

@@ -1,0 +1,63 @@
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:1", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:2", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:3", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:4", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:5", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:6", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:7", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:8", "rel": "caused_by", "dst_key": "cause:8", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:10", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:12", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:13", "rel": "caused_by", "dst_key": "cause:13", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:14", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:15", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:20", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:21", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 46, "decision": "fix", "reason": "補上 ALM-LED 次數與錯誤碼的通則及對應表列。"}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:22", "page": 46, "decision": "keep", "reason": "p46 ALM LED 說明及錯誤碼表支持此告警名稱/原因；僅表格行沒有 alarm 字樣。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 5, "decision": "keep", "reason": "p5 的 EC 表明列 02h 為 Invalid register address，是例外碼映射。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 7, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 9, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 9, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 9, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 9, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 9, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 10, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 34, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 34, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 36, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 36, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 36, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 37, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 37, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 37, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 38, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 38, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 38, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 41, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 41, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 44, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 44, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 44, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 45, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 45, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "exception-02h", "rel": "means", "dst_key": "protocol:exception-02h", "page": 45, "decision": "drop", "reason": "此頁的 02h 是資料值、從站位址或封包範例欄位，不是例外碼。"}
+{"src_key": "protection:initial-operation-error", "rel": "triggers", "dst_key": "condition:power-cycle-while-run-input-on", "page": 24, "decision": "fix", "reason": "換成 05-02 參數原文，包含啟用/停用條件。"}
+{"src_key": "protection:over-speed", "rel": "triggers", "dst_key": "condition:speed-above-parameter-05-04", "page": 24, "decision": "fix", "reason": "換成 05-04 參數原文，涵蓋門檻範圍與 0 停用。"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "state:wait-inhibit", "page": 15, "decision": "fix", "reason": "原邊把 B+ 欠壓條件併入 SERVO-ON 關係；縮窄為該輸入的明載效果並補足設定條件。"}
+{"src_key": "alarm:general", "rel": "reset", "dst_key": "behaviour:power-cycle-wait-30s", "page": 46, "decision": "keep", "reason": "p46 Alarm 章節明載此通用復歸方式，flag 為誤報。"}

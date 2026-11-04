@@ -618,6 +618,67 @@ class Reason1Test(unittest.TestCase):
             disabled=reason.ask_live(Engine(),'Why does the alarm happen?')
         self.assertEqual(disabled,baseline)
 
+    def test_graph2_fact_and_selection_routes_use_and_log_linked_pages(self):
+        graph = {"chunk_id": "graph", "doc_id": "graph-doc", "pages": [4, 4],
+                 "_graph_pages": [4], "text": "linked evidence"}
+        chain = [{"text": "linked fact", "doc_id": "graph-doc", "page": 4}]
+
+        class Engine:
+            lock = threading.Lock()
+            model_name = llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+            def __init__(self):
+                self.fact_inputs = []
+            def retrieve_chunks(self, question):
+                return ["p1"], ["retrieved-id"], [{"chunk_id": "retrieved", "doc_id": "base",
+                        "pages": [1, 1], "text": "base evidence"}]
+            def _ask_fact(self, question, retrieved=None):
+                self.fact_inputs.append(retrieved)
+                return {"status": "answer", "reply": "fact", "claims": []}
+
+        for route_kind in ("fact", "selection"):
+            with self.subTest(route=route_kind):
+                engine = Engine()
+                route_patch = patch.object(reason, "route", return_value=(route_kind, False))
+                with route_patch, patch.object(reason, "resolve_products", return_value=["p1"]), \
+                     patch.object(reason, "selection", return_value={"status": "answer", "reply": "selected",
+                         "claims": [], "coverage": {"complete": True}}), \
+                     patch("graph1.link", return_value=["alarm:5"]), \
+                     patch("graph1.passages", return_value=[graph]), \
+                     patch("graph1.chain", return_value=chain), \
+                     patch("retrieve.load_chunks", return_value=[]), \
+                     patch.dict(os.environ, {"DEXRAG_GRAPH2": "1"}, clear=False):
+                    got = reason.ask_live(engine, "alarm 5")
+                self.assertEqual([p["chunk_id"] for p in engine.fact_inputs[0][2]], ["retrieved", "graph"])
+                self.assertEqual(got["evidence"]["graph"], [["graph-doc", 4]])
+                self.assertEqual(got["evidence"]["chain"], [["graph-doc", 4]])
+
+    def test_graph2_flag_off_fact_route_output_identity(self):
+        class Engine:
+            lock = threading.Lock()
+            model_name = llm_model = "fake"
+            llm_url = "http://localhost"
+            titles = {}
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "answer", "reply": "unchanged", "claims": [],
+                        "timings": {"total_s": 0.01}}
+        common = [patch.object(reason, "route", return_value=("fact", False)),
+                  patch("graph1.link", side_effect=AssertionError("Graph-2 off")),
+                  patch("graph1.passages", side_effect=AssertionError("Graph-2 off")),
+                  patch("graph1.chain", side_effect=AssertionError("Graph-2 off")),
+                  patch.dict(os.environ, {}, clear=False),
+                  patch.object(reason.time, "perf_counter", return_value=1)]
+        outputs = []
+        for value in (None, "0"):
+            with common[0], common[1], common[2], common[3], common[4], common[5]:
+                if value is None:
+                    os.environ.pop("DEXRAG_GRAPH2", None)
+                else:
+                    os.environ["DEXRAG_GRAPH2"] = value
+                outputs.append(reason.ask_live(Engine(), "alarm 5"))
+        self.assertEqual(outputs[0], outputs[1])
+
     def test_echoed_schema_template_text_is_removed(self):
         echoed = ("Fact 1, Principle 1, Case: 1, Calc: NA, Premise: 1, 2, "
                   "Product: M1C-N016RE, Conditions: 倉庫搬運車, Action: 使用多用电表量測電源")

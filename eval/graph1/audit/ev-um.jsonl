@@ -1,0 +1,70 @@
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:6", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "輸入端子 X1 ~ X5(XH)接點的功能設置。", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "triggers", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:6", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "輸入端子 X1 ~ X5(XH)接點的功能設置。", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "triggers", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:6", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "輸入端子 X1 ~ X5(XH)接點的功能設置。", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:3", "rel": "triggers", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:6", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "輸入端子 X1 ~ X5(XH)接點的功能設置。", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:4", "rel": "triggers", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:6", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "輸入端子 X1 ~ X5(XH)接點的功能設置。", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:5", "rel": "triggers", "dst_key": "設定編號 功能; 0: NC (PULSE-INPUT) *; 1: START/STOP (FWD) **; 2: CCW/CW (REV) **; 5: FREE; 6: ST", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "M1", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "M0", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "triggers", "dst_key": "M0", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:6", "page": 13, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "輸出端子 Y1、Y2 接點的功能設置。", "page": 13, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "設定編號; 功能; 0: NC; 1: SPD-OUT; 2: ALM-OUT; 3: BUSY-OUT; 4: VA-OUT; 5: EN-OUT; 6: ALM-PULSE; ", "page": 13, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "triggers", "dst_key": "設定編號; 功能; 0: NC; 1: SPD-OUT; 2: ALM-OUT; 3: BUSY-OUT; 4: VA-OUT; 5: EN-OUT; 6: ALM-PULSE; ", "page": 13, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:6", "page": 13, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "輸出端子 Y1、Y2 接點的功能設置。", "page": 13, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "設定編號; 功能; 0: NC; 1: SPD-OUT; 2: ALM-OUT; 3: BUSY-OUT; 4: VA-OUT; 5: EN-OUT; 6: ALM-PULSE; ", "page": 13, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:2", "rel": "triggers", "dst_key": "設定編號; 功能; 0: NC; 1: SPD-OUT; 2: ALM-OUT; 3: BUSY-OUT; 4: VA-OUT; 5: EN-OUT; 6: ALM-PULSE; ", "page": 13, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:6", "page": 15, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "切換大電流輸出端子 OUT1 的接點功能(預設為電磁剎車控制)。", "page": 15, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "設定編號 功能; 13: MBRAKE; 14: MBRAKE-RELEASE", "page": 15, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "triggers", "dst_key": "設定編號 功能; 13: MBRAKE; 14: MBRAKE-RELEASE", "page": 15, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "ALM-RST input after cause removed", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "ALM-RST input after cause removed", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "ALM-RST input after cause removed", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "ALM-RST input after cause removed", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "ALM-RST input after cause removed", "page": 12, "decision": "drop", "reason": "此頁是 I/O 功能配置表，沒有 Alarm 編號或因果關係；此值屬欄位/設定值。"}
+{"src_key": "signal:STOPMODE2", "rel": "function", "dst_key": "STOP-MODE 停止功能", "page": 12, "decision": "fix", "reason": "補上原文小節標題，確認 STOP-MODE2 的停止功能與換向後一般加速時間。"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "OFF", "page": 13, "decision": "fix", "reason": "原文條件與輸入狀態同在此頁，更新 quote 以涵蓋數字條件。"}
+{"src_key": "signal:SERVOON", "rel": "state_effect", "dst_key": "ON", "page": 13, "decision": "fix", "reason": "原文條件與輸入狀態同在此頁，更新 quote 以涵蓋數字條件。"}
+{"src_key": "signal:EXTERROR", "rel": "triggers", "dst_key": "alarm:15", "page": 13, "decision": "fix", "reason": "p13 只稱外部停止 Alarm；p54 表格確認對應錯誤碼 15，改為該頁原文。"}
+{"src_key": "signal:ENOUT", "rel": "state_effect", "dst_key": "超過ENOUT轉速", "page": 14, "decision": "fix", "reason": "補用 02-16 參數表原文，支撐轉速門檻與輸出狀態。"}
+{"src_key": "protocol:multi-drive-fc65h", "rel": "behaviour", "dst_key": "FC65h must be sent as broadcast ID 0", "page": 30, "decision": "keep", "reason": "p30 表格明載僅能以廣播 (ID=0) 發送，為有效事實。"}
+{"src_key": "protocol:exception-response", "rel": "behaviour", "dst_key": "exception response includes code for main reason request cannot be processed", "page": 41, "decision": "keep", "reason": "p41 的 EC 例外碼表列出該碼及對應含義；一般表格語境足以確認為例外碼。"}
+{"src_key": "protocol:exception-01h", "rel": "means", "dst_key": "incorrect function", "page": 41, "decision": "keep", "reason": "p41 的 EC 例外碼表列出該碼及對應含義；一般表格語境足以確認為例外碼。"}
+{"src_key": "protocol:exception-02h", "rel": "means", "dst_key": "incorrect data address", "page": 41, "decision": "keep", "reason": "p41 的 EC 例外碼表列出該碼及對應含義；一般表格語境足以確認為例外碼。"}
+{"src_key": "protocol:exception-03h", "rel": "means", "dst_key": "incorrect data", "page": 41, "decision": "keep", "reason": "p41 的 EC 例外碼表列出該碼及對應含義；一般表格語境足以確認為例外碼。"}
+{"src_key": "protocol:exception-04h", "rel": "means", "dst_key": "slave error", "page": 41, "decision": "keep", "reason": "p41 的 EC 例外碼表列出該碼及對應含義；一般表格語境足以確認為例外碼。"}
+{"src_key": "alarm:1", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:2", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:3", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:4", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:5", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:6", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:7", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:10", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:12", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:15", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:20", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:21", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:22", "rel": "reset", "dst_key": "after fault removal and safety check, reset via ALM-RST or power cycle", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:14", "rel": "reset", "dst_key": "power cycle after disabling FWD/REV; wait at least 1 minute or until PWR LED is off", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}
+{"src_key": "alarm:8", "rel": "check", "dst_key": "restore parameters to factory defaults or contact manufacturer support", "page": 54, "decision": "fix", "reason": "加上 p54 對應 Alarm 8 的表格列，明確連結處置與 Alarm 編號。"}
+{"src_key": "protocol:multi-drive-command-response", "rel": "behaviour", "dst_key": "Echo command responds; NoEcho command does not respond", "page": 31, "decision": "fix", "reason": "quote 換為 p31 的 Echo/NoEcho 說明，涵蓋回應差異與碼值偏移。"}
+{"src_key": "protocol:multi-drive-jg", "rel": "behaviour", "dst_key": "JG DATA positive runs CW, negative runs CCW, zero stops; STOP-MODE chooses braking or deceleration", "page": 31, "decision": "fix", "reason": "p31 的 JG 指令表同時列出正負零資料行為及 STOP-MODE 停止方式。"}
+{"src_key": "protocol:multi-drive-lite-fc41h", "rel": "behaviour", "dst_key": "FC41h request must use broadcast ID 0", "page": 35, "decision": "keep", "reason": "p35 說明列明 FC41h 必須以廣播 ID=0 發送，flag 為誤報。"}
+{"src_key": "alarm:13", "rel": "reset", "dst_key": "for Encoder position overflow, issue CS then ALM-RST; disconnected Encoder cannot be reset with ALM-RST", "page": 54, "decision": "fix", "reason": "改用 p54 對應錯誤碼列，避免將一般復歸文字誤套到特定 Alarm。"}

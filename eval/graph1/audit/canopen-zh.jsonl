@@ -1,0 +1,53 @@
+{"src_key": "protocol:abort-05030000", "rel": "means", "dst_key": "meaning:togglebitnotalternated", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-05040000", "rel": "means", "dst_key": "meaning:sdoprotocoltimedout", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-05040001", "rel": "means", "dst_key": "meaning:client-servercommandspecifiernotvalidorunknown", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-05040002", "rel": "means", "dst_key": "meaning:invalidblocksize-blockmodeonly", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-05040003", "rel": "means", "dst_key": "meaning:invalidsequencenumber-blockmodeonly", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-05040004", "rel": "means", "dst_key": "meaning:crcerror-blockmodeonly", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-05040005", "rel": "means", "dst_key": "meaning:outofmemory", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06010000", "rel": "means", "dst_key": "meaning:unsupportedaccesstoanobject", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06010001", "rel": "means", "dst_key": "meaning:attempttoreadawriteonlyobject", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06010002", "rel": "means", "dst_key": "meaning:attempttowriteareadonlyobject", "page": 18, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06020000", "rel": "means", "dst_key": "meaning:objectdoesnotexistintheobjectdictionary", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06040041", "rel": "means", "dst_key": "meaning:objectcannotbemappedtothepdo", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06040042", "rel": "means", "dst_key": "meaning:thenumberandlengthoftheobjectstobemappedwouldexc", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06040043", "rel": "means", "dst_key": "meaning:generalparameterincompatibilityreason", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06040047", "rel": "means", "dst_key": "meaning:generalinternalincompatibilityinthedevice", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06060000", "rel": "means", "dst_key": "meaning:accessfailedduetoanhardwareerror", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06070010", "rel": "means", "dst_key": "meaning:datatypedoesnotmatch-lengthofserviceparameterdoe", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06070012", "rel": "means", "dst_key": "meaning:datatypedoesnotmatch-lengthofserviceparametertoo", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06070013", "rel": "means", "dst_key": "meaning:datatypedoesnotmatch-lengthofserviceparametertoo", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06090011", "rel": "means", "dst_key": "meaning:sub-indexdoesnotexist", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06090030", "rel": "means", "dst_key": "meaning:invalidvalueforparameter-downloadonly", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06090031", "rel": "means", "dst_key": "meaning:valueofparameterwrittentoohigh-downloadonly", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06090032", "rel": "means", "dst_key": "meaning:valueofparameterwrittentoolow-downloadonly", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-06090036", "rel": "means", "dst_key": "meaning:maximumvalueislessthanminimumvalue", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-060a0023", "rel": "means", "dst_key": "meaning:resourcenotavailable-sdoconnection", "page": 19, "decision": "fix", "reason": "同頁其他 abort code 的相同分行表示；補上兩組 byte 間隔並保留表格描述。"}
+{"src_key": "protocol:abort-08000000", "rel": "means", "dst_key": "meaning:generalerror", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-08000020", "rel": "means", "dst_key": "meaning:datacannotbetransferredorstoredtotheapplication", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-08000021", "rel": "means", "dst_key": "meaning:datacannotbetransferredorstoredtotheapplicationb", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-08000022", "rel": "means", "dst_key": "meaning:datacannotbetransferredorstoredtotheapplicationb", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-08000023", "rel": "means", "dst_key": "meaning:objectdictionarydynamicgenerationfailsornoobject", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:abort-08000024", "rel": "means", "dst_key": "meaning:08000024hnodataavailable", "page": 19, "decision": "fix", "reason": "表格把 abort code 分成兩行；文字改為頁面顯示的兩組 byte，描述與表格一致。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:fault", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:fault-reaction-active", "page": 104, "decision": "keep", "reason": "原文列出轉換編號 13 和目標 Fault reaction active；文字只陳述來源明確的內容。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:not-ready-to-switch-on", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:operation-enabled", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:operation-enabled", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:quick-stop-active", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:ready-to-switch-on", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:ready-to-switch-on", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:ready-to-switch-on", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:switch-on-disabled", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:switch-on-disabled", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:switch-on-disabled", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:switch-on-disabled", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:switch-on-disabled", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:switch-on-disabled", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:switched-on", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-state-transition", "rel": "behaviour", "dst_key": "state:switched-on", "page": 104, "decision": "fix", "reason": "補入原表格中的狀態轉換編號，文字與該列的起訖狀態相符。"}
+{"src_key": "protocol:cia402-controlword-fault-reset", "rel": "behaviour", "dst_key": "behaviour:fault-reset-rising-edge", "page": 107, "decision": "keep", "reason": "控制字表的命令列直接列出位元編碼與轉換路徑；原文引句包含其數值。"}
+{"src_key": "protocol:cia402-controlword-quick-stop", "rel": "behaviour", "dst_key": "behaviour:quick-stop-command", "page": 107, "decision": "keep", "reason": "控制字表的命令列直接列出位元編碼與轉換路徑；原文引句包含其數值。"}
+{"src_key": "protocol:homing-method-37", "rel": "behaviour", "dst_key": "behaviour:sets-current-position-as-home", "page": 134, "decision": "fix", "reason": "同頁說明 Method 35 與 Method 37 採相同實作；引用補上該等價關係及對應特點。"}
+{"src_key": "protocol:homing-method-37", "rel": "behaviour", "dst_key": "condition:operation-enabled-not-required", "page": 134, "decision": "fix", "reason": "同頁說明 Method 35 與 Method 37 採相同實作；引用補上該等價關係及對應特點。"}
+{"src_key": "protocol:homing-method-37", "rel": "behaviour", "dst_key": "state:position-actual-equals-home-offset", "page": 134, "decision": "fix", "reason": "同頁說明 Method 35 與 Method 37 採相同實作；引用補上該等價關係及對應特點。"}

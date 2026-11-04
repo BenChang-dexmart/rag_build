@@ -1,0 +1,4 @@
+{"src_key":"protocol:modbus","rel":"behaviour","dst_key":"Uses Modbus RTU or Modbus ASCII as selected by SW2-5.","page":3,"decision":"keep","reason":"頁3 明確記載 RS-485 傳送/接收為 half-duplex。"}
+{"src_key":"protocol:modbus","rel":"behaviour","dst_key":"RS-485 communication is half-duplex.","page":3,"decision":"keep","reason":"頁3 明確記載 RS-485 傳送/接收為 half-duplex。"}
+{"src_key":"protocol:broadcast","rel":"behaviour","dst_key":"slave-id-zero-broadcast","page":6,"decision":"keep","reason":"頁6 表格明確列出 slave ID 0 為 broadcast。"}
+{"src_key":"alarm:8","rel":"reset","dst_key":"reset-method:8","page":15,"decision":"fix","reason":"引文只支持不能用 ALM-RST 重置；未證明此列提供斷電重置方式。"}

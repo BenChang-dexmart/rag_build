@@ -260,27 +260,41 @@ def pages(question, products, hops=2):
         return not productset or any(_product_matches(p,e.get('src',{}).get('product')) for p in productset)
     # Relations are traversable in either direction. This lets a query match a
     # destination node (for example, a blink pattern) and reach its source node.
-    for _ in range(max(0,min(int(hops),2))):
+    for depth in range(max(0,min(int(hops),2))+1):
         next_frontier=set()
         for i,e in enumerate(edges):
             if i in seen_edges or not allowed(e):continue
             src=(e.get('src') or {}).get('key'); dst=(e.get('dst') or {}).get('key')
             if src not in frontier and dst not in frontier:continue
-            seen_edges.add(i); selected.append(e)
+            seen_edges.add(i)
+            # A directly matched source node is the strongest evidence. A
+            # matched destination is one link away from the fact's source.
+            fact_hop=depth if src in frontier else depth+1
+            selected.append((fact_hop,len(src or '') if src in toks else 0,e))
             if src and src not in frontier:next_frontier.add(src)
             if dst and dst not in frontier:next_frontier.add(dst)
         frontier=next_frontier
         if not frontier:break
     if not selected and re.search(r'\b\d{2}[-.]\d{2}\b',question):
         for r in lookup_v3.lookup(question,lookup_v3.load(),productset or None):
-            selected.append({'doc_id':r['doc_id'],'page':r['page'],'text':' | '.join(r['row'])})
-    out=[]; seen=set()
-    for e in selected:
+            selected.append((2,0,{'doc_id':r['doc_id'],'page':r['page'],'text':' | '.join(r['row'])}))
+    lang='zh' if re.search(r'[\u3400-\u9fff]',question) else 'en'
+    by_page={}
+    for fact_hop,specificity,e in selected:
         for source in _edge_sources(e):
             if source.get('doc_id') is None or source.get('page') is None:continue
             k=(source['doc_id'],int(source['page']))
-            if k not in seen:seen.add(k);out.append((k[0],k[1],source.get('text','') or e.get('text','')))
-    return out
+            entry=by_page.setdefault(k,{'hop':fact_hop,'specificity':specificity,'facts':set(),'text':source.get('text','') or e.get('text',''),
+                                         'lang':source.get('lang') or _source_lang(k[0],source.get('quote',''))})
+            entry['hop']=min(entry['hop'],fact_hop)
+            entry['specificity']=max(entry['specificity'],specificity)
+            entry['facts'].add(id(e))
+            if not entry['text']:
+                entry['text']=e.get('text','')
+    return [(doc,page,by_page[(doc,page)]['text']) for doc,page in sorted(
+        by_page,
+        key=lambda k:(by_page[k]['hop'], -by_page[k]['specificity'], -len(by_page[k]['facts']),
+                      0 if by_page[k]['lang']==lang else 1, k[0], k[1]))]
 
 def chain(question, products, cap=8):
     """Return linked graph facts as an ordered, language-preferred premise chain."""

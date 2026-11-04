@@ -838,7 +838,30 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
     kind, mixed = route(question, llm)
     route_s = time.perf_counter() - t0
     if kind == "fact":
-        if gold is None:
+        graph_passages = []
+        chain_facts = []
+        graph_used = False
+        if os.environ.get("DEXRAG_GRAPH2") == "1":
+            import graph1
+            if gold is None:
+                products, ids, retrieved_passages = engine.retrieve_chunks(question)
+            else:
+                products = resolve_products(question)
+                if not products and gold and hasattr(engine, "rule"):
+                    products = engine.rule.route(question)
+                ids, retrieved_passages = [], list(gold)
+            if products and graph1.link(question, products):
+                chunks = retrieve.load_chunks()
+                graph_passages = graph1.passages(question, products, chunks, cap=4)
+                retrieved_passages = _merge_graph_passages(retrieved_passages, graph_passages)
+                chain_facts = graph1.chain(question, products, cap=8)
+                graph_used = True
+                ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
+            elif gold is None:
+                ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
+            else:
+                ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
+        elif gold is None:
             ans = engine._ask_fact(question)
         else:
             products = resolve_products(question)
@@ -850,6 +873,13 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
             ans["reply"] += "\n" + routing_reply(question)
         ans.setdefault("timings", {})["route_s"] = round(route_s, 4)
         ans["timings"]["total_s"] = round(time.perf_counter() - t0, 4)
+        if graph_used:
+            ans["evidence"] = {
+                "retrieved": _evidence_pages(retrieved_passages),
+                "graph": _evidence_pages(graph_passages, "_graph_pages"),
+                "chain": [[f["doc_id"], int(f["page"])] for f in chain_facts
+                          if f.get("doc_id") and f.get("page") is not None],
+            }
         return ans
     if kind == "business":
         return {"status": "answer", "route": kind, "reply": routing_reply(question), "claims": [],
@@ -860,6 +890,7 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
         explicit = resolve_products(question)
         graph_passages = []
         graph_passages_loaded = False
+        graph_route_used = False
         chain_facts = []
         if gold is not None:
             manual, _ids = gold, []
@@ -888,8 +919,18 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                     graph_passages_loaded = True
             else:
                 retrieved_passages = list(manual)
-        graph2_enabled = os.environ.get("DEXRAG_GRAPH2") == "1" and kind == "reasoning"
-        if graph2_enabled:
+        graph2_enabled = os.environ.get("DEXRAG_GRAPH2") == "1"
+        graph2_reasoning = graph2_enabled and kind == "reasoning"
+        if graph2_enabled and kind == "selection" and products:
+            import graph1
+            if graph1.link(question, products):
+                graph_route_used = True
+                chunks = retrieve.load_chunks()
+                graph_passages = graph1.passages(question, products, chunks, cap=4)
+                manual = _merge_graph_passages(manual, graph_passages)
+                graph_passages_loaded = True
+                chain_facts = graph1.chain(question, products, cap=8)
+        if graph2_reasoning:
             import graph1
             chain_facts = graph1.chain(question, products, cap=8)
             if not graph_passages_loaded:
@@ -919,10 +960,10 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                                                                        engine.llm_model, template,
                                                                        thinking=think and not sizing,
                                                                        temperature=.7, seed=i + 1)
-                verified = (chain_claims + fact.get("claims", []))[:12] if graph2_enabled else fact.get("claims", [])
+                verified = (chain_claims + fact.get("claims", []))[:12] if graph2_reasoning else fact.get("claims", [])
                 ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing,
                                 sample_llm=sample_llm, check_llm=check_llm, use_only_manual=gold is not None,
-                                verified_claims=verified, max_claims=12 if graph2_enabled else None)
+                                verified_claims=verified, max_claims=12 if graph2_reasoning else None)
         answer_s = time.perf_counter() - a0
         meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
                       (kind == "selection" and ans.get("coverage")))
@@ -940,10 +981,10 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                 ans["advice_decisions"] = decisions
                 ans["reason_dropped"] = reason_dropped
     ans["route"] = kind
-    if kind == "reasoning":
+    if kind == "reasoning" or graph_route_used:
         ans["evidence"] = {"retrieved": _evidence_pages(retrieved_passages),
                             "graph": _evidence_pages(graph_passages, "_graph_pages")}
-        if graph2_enabled:
+        if graph2_reasoning or (kind == "selection" and graph_route_used):
             ans["evidence"]["chain"] = [[f["doc_id"], int(f["page"])] for f in chain_facts
                                           if f.get("doc_id") and f.get("page") is not None]
     ans["model"] = engine.model_name

@@ -1,0 +1,72 @@
+{"src_key": "protocol:tb1", "rel": "behaviour", "dst_key": "behaviour:", "page": 4, "decision": "fix", "reason": "Destination set to identify Tb1 communication timeout."}
+{"src_key": "protocol:tb2", "rel": "behaviour", "dst_key": "behaviour:", "page": 4, "decision": "fix", "reason": "Destination set to identify Tb2 transmission wait."}
+{"src_key": "protocol:c3-5", "rel": "behaviour", "dst_key": "behaviour:", "page": 4, "decision": "fix", "reason": "Destination set to identify C3.5 silence interval."}
+{"src_key": "protocol:exception-01h", "rel": "means", "dst_key": "meaning:", "page": 6, "decision": "keep", "reason": "The cited page states this fact; the flag is a context false alarm."}
+{"src_key": "protocol:exception-02h", "rel": "means", "dst_key": "meaning:", "page": 6, "decision": "keep", "reason": "The cited page states this fact; the flag is a context false alarm."}
+{"src_key": "protocol:exception-04h", "rel": "means", "dst_key": "meaning:", "page": 6, "decision": "keep", "reason": "The cited page states this fact; the flag is a context false alarm."}
+{"src_key": "protocol:tb1", "rel": "behaviour", "dst_key": "behaviour:", "page": 30, "decision": "fix", "reason": "Destination set to identify Tb1 communication timeout."}
+{"src_key": "protocol:tb2", "rel": "behaviour", "dst_key": "behaviour:", "page": 31, "decision": "fix", "reason": "Destination set to identify Tb2 transmission wait."}
+{"src_key": "protocol:c3-5", "rel": "behaviour", "dst_key": "behaviour:", "page": 31, "decision": "fix", "reason": "Destination set to identify C3.5 silence interval."}
+{"src_key": "alarm:1", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:1", "rel": "triggers", "dst_key": "alarm:1", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:1", "rel": "indicated_by", "dst_key": "blink:1", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:2", "rel": "caused_by", "dst_key": "cause:5-br-x-x", "page": 45, "decision": "keep", "reason": "The alarm table row states this condition."}
+{"src_key": "alarm:2", "rel": "triggers", "dst_key": "alarm:2", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:2", "rel": "indicated_by", "dst_key": "blink:2", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:3", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:4", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:4", "rel": "triggers", "dst_key": "alarm:4", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:4", "rel": "indicated_by", "dst_key": "blink:4", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:5", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:5", "rel": "triggers", "dst_key": "alarm:5", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:5", "rel": "indicated_by", "dst_key": "blink:5", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:6", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:6", "rel": "triggers", "dst_key": "alarm:6", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:6", "rel": "indicated_by", "dst_key": "blink:6", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:7", "rel": "caused_by", "dst_key": "cause:uvw", "page": 45, "decision": "keep", "reason": "The alarm table row states this condition."}
+{"src_key": "alarm:7", "rel": "triggers", "dst_key": "alarm:7", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:7", "rel": "indicated_by", "dst_key": "blink:7", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:10", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:10", "rel": "triggers", "dst_key": "alarm:10", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:10", "rel": "indicated_by", "dst_key": "blink:10", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:12", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:12", "rel": "triggers", "dst_key": "alarm:12", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:12", "rel": "indicated_by", "dst_key": "blink:12", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:14", "rel": "caused_by", "dst_key": "cause:fwd-rev", "page": 45, "decision": "keep", "reason": "The alarm table row states this condition."}
+{"src_key": "alarm:14", "rel": "triggers", "dst_key": "alarm:14", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:14", "rel": "indicated_by", "dst_key": "blink:14", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:15", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:20", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:20", "rel": "triggers", "dst_key": "alarm:20", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:20", "rel": "indicated_by", "dst_key": "blink:20", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:21", "rel": "caused_by", "dst_key": "cause:rs232-rs485", "page": 45, "decision": "keep", "reason": "The alarm table row states this condition."}
+{"src_key": "alarm:21", "rel": "triggers", "dst_key": "alarm:21", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:21", "rel": "indicated_by", "dst_key": "blink:21", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:22", "rel": "caused_by", "dst_key": "cause:", "page": 45, "decision": "fix", "reason": "Destination set to named protection function from page 45."}
+{"src_key": "alarm:22", "rel": "triggers", "dst_key": "alarm:22", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "alarm:22", "rel": "indicated_by", "dst_key": "blink:22", "page": 45, "decision": "drop", "reason": "Page 45 does not state this self-loop or per-code blink count."}
+{"src_key": "protocol:exception-03h", "rel": "means", "dst_key": "meaning:invalid-data", "page": 6, "decision": "fix", "reason": "Page 6 prints the exception table code as 033, not 03h."}
+{"src_key": "protocol:read-registers", "rel": "behaviour", "dst_key": "behaviour:max-read-32", "page": 8, "decision": "keep", "reason": "Page 8 explicitly states the 32-register maximum."}
+{"src_key": "protocol:multi-drive-response", "rel": "behaviour", "dst_key": "behaviour:responses-sequential", "page": 32, "decision": "fix", "reason": "Quote/text narrowed to the FC 66h row; FC 67h is a separate row."}
+{"src_key": "protocol:multi-drive-response-data", "rel": "behaviour", "dst_key": "behaviour:response-sampled-on-request", "page": 34, "decision": "fix", "reason": "Quote expanded to the page 34 paragraph naming FC 65h, 66h, and 67h."}
+{"src_key": "protocol:position-command-range", "rel": "means", "dst_key": "meaning:position-step-range", "page": 32, "decision": "fix", "reason": "Quote expanded to include the stated 02-14=1 signed 32-bit context."}
+{"src_key": "alarm:general", "rel": "check", "dst_key": "check:stop-motor-before-reset", "page": 45, "decision": "keep", "reason": "Page 45 states this alarm check/reset instruction."}
+{"src_key": "alarm:general", "rel": "reset", "dst_key": "behaviour:power-cycle-wait", "page": 45, "decision": "keep", "reason": "Page 45 states this alarm check/reset instruction."}
+{"src_key": "protocol:lite-broadcast", "rel": "behaviour", "dst_key": "behaviour:lite-fc41-broadcast-only", "page": 39, "decision": "fix", "reason": "Text narrowed to the ID=0 broadcast fact stated on page 39."}
+{"src_key": "protocol:lite-response-data", "rel": "behaviour", "dst_key": "behaviour:lite-data-sampled-on-request", "page": 41, "decision": "fix", "reason": "Text/quote limited to sampling and reply behavior stated on page 41."}
+{"src_key": "alarm:2", "rel": "check", "dst_key": "check:load-and-torque-limit", "page": 45, "decision": "keep", "reason": "Page 45 states this alarm check/reset instruction."}
+{"src_key": "alarm:7", "rel": "check", "dst_key": "check:motor-uvw-connection", "page": 45, "decision": "keep", "reason": "Page 45 states this alarm check/reset instruction."}
+{"src_key": "alarm:21", "rel": "check", "dst_key": "check:rs232-rs485-timeout", "page": 45, "decision": "keep", "reason": "Page 45 states this alarm check/reset instruction."}
+{"src_key": "alarm:22", "rel": "check", "dst_key": "check:parameter-setting-value", "page": 45, "decision": "keep", "reason": "Page 45 states this alarm check/reset instruction."}
+{"src_key": "alarm:3", "rel": "triggers", "dst_key": "alarm:3", "page": 45, "decision": "drop", "reason": "Same unsupported self-loop/per-code blink inference on the alarm table page."}
+{"src_key": "alarm:3", "rel": "indicated_by", "dst_key": "blink:3", "page": 45, "decision": "drop", "reason": "Same unsupported self-loop/per-code blink inference on the alarm table page."}
+{"src_key": "alarm:8", "rel": "triggers", "dst_key": "alarm:8", "page": 45, "decision": "drop", "reason": "Same unsupported self-loop/per-code blink inference on the alarm table page."}
+{"src_key": "alarm:8", "rel": "indicated_by", "dst_key": "blink:8", "page": 45, "decision": "drop", "reason": "Same unsupported self-loop/per-code blink inference on the alarm table page."}
+{"src_key": "alarm:13", "rel": "triggers", "dst_key": "alarm:13", "page": 45, "decision": "drop", "reason": "Same unsupported self-loop/per-code blink inference on the alarm table page."}
+{"src_key": "alarm:13", "rel": "indicated_by", "dst_key": "blink:13", "page": 45, "decision": "drop", "reason": "Same unsupported self-loop/per-code blink inference on the alarm table page."}
+{"src_key": "alarm:15", "rel": "triggers", "dst_key": "alarm:15", "page": 45, "decision": "drop", "reason": "Same unsupported self-loop/per-code blink inference on the alarm table page."}
+{"src_key": "alarm:15", "rel": "indicated_by", "dst_key": "blink:15", "page": 45, "decision": "drop", "reason": "Same unsupported self-loop/per-code blink inference on the alarm table page."}

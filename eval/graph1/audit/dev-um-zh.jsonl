@@ -1,0 +1,3 @@
+{"src_key": "param:03-13", "rel": "related_param", "dst_key": "param:05-15", "page": 17, "decision": "keep", "reason": "Page 17 parameter 03-13 row says it must be used with 05-15."}
+{"src_key": "param:03-13", "rel": "triggers", "dst_key": "protection-condition-or-threshold", "page": 18, "decision": "fix", "reason": "Quote expanded to include the preceding 05-15 Bit1=1 condition."}
+{"src_key": "param:03-13", "rel": "triggers", "dst_key": "protection-condition-or-threshold", "page": 18, "decision": "fix", "reason": "Quote expanded to include the preceding 05-15 Bit1=1 condition."}

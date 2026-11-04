@@ -1,0 +1,3 @@
+{"src_key": "signal:STO1", "rel": "function", "dst_key": "function:sto1", "page": 5, "decision": "keep", "reason": "Page 5 J3 IO table directly pairs this pin with the signal."}
+{"src_key": "signal:STO2", "rel": "function", "dst_key": "function:sto2", "page": 5, "decision": "keep", "reason": "Page 5 J3 IO table directly pairs this pin with the signal."}
+{"src_key": "signal:STO-OUT", "rel": "function", "dst_key": "function:sto-out", "page": 5, "decision": "keep", "reason": "Page 5 J3 IO table directly pairs this pin with the signal."}
