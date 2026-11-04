@@ -1,6 +1,6 @@
 """Reason-1 item 1: typed spec table from the drive spec sheets (corpus_v3).
 
-  DEXRAG_MVP=3 python3 spec_v3.py --build   index/spec_parts/*.jsonl -> index/spec_v3.jsonl (+ dropped report)
+  DEXRAG_MVP=3 python3 spec_v3.py --build   eval/reason1/spec_parts/*.jsonl -> index/spec_v3.jsonl (+ dropped report)
   DEXRAG_MVP=3 python3 spec_v3.py --test    self-check
 
 The parts are drafted by an LLM from the Markdown manuals. Nothing in them is trusted: a record is kept only when its
@@ -19,7 +19,7 @@ import mvp4
 import mvp_index
 
 ROOT = Path(__file__).resolve().parent
-SRC, PARTS, OUT = ROOT / "corpus_v3/src", ROOT / "index/spec_parts", ROOT / "index/spec_v3.jsonl"
+SRC, PARTS, OUT = ROOT / "corpus_v3/src", ROOT / "eval/reason1/spec_parts", ROOT / "index/spec_v3.jsonl"
 FIELDS = {"supply_voltage": "V", "rated_current": "A", "peak_current": "A", "rated_power": "W",
           "operating_temp": "°C", "storage_temp": "°C", "ip_rating": None, "feedback": None, "interfaces": None}
 PAGE_RX = re.compile(r"<!-- page (\d+) -->")
