@@ -1,0 +1,100 @@
+{"i": 0, "verdict": "ok", "pdf_says": "Error Code 5 Under voltage corresponding to 5 blinks", "note": "Table lists alarm 5 Under voltage with 5 blinks."}
+{"i": 1, "verdict": "ok", "pdf_says": "Output 7 BUSY-ALM-PULSE function definition", "note": "Normal: BUSY-OUT; Alarm: ALM-PULSE."}
+{"i": 2, "verdict": "ok", "pdf_says": "Input 11 M1 operation data No. select binary bit1", "note": "M0, M1, M2 select operation data No."}
+{"i": 3, "verdict": "ok", "pdf_says": "Output 5 EN-OUT ON when speed over set value", "note": "Directly defined in table."}
+{"i": 4, "verdict": "ok", "pdf_says": "Error Code 5 Under voltage description", "note": "Voltage under low limit triggers alarm 5."}
+{"i": 5, "verdict": "ok", "pdf_says": "Parameter 06-01 direct input function setup: 13 EBRAKE", "note": "X1 can be configured as EBRAKE."}
+{"i": 6, "verdict": "ok", "pdf_says": "Section 4.5 Multi-drive query: ID = 0 broadcast mode", "note": "Slave ID 00h broadcast mode."}
+{"i": 7, "verdict": "ok", "pdf_says": "Tb3 Broadcasting interval minimum interval specification", "note": "Tb3 takes ~10ms for two drives."}
+{"i": 8, "verdict": "ok", "pdf_says": "Alarm 13 Encoder signal fault causes and CS reset", "note": "Disconnect not resettable; overflow requires CS."}
+{"i": 9, "verdict": "ok", "pdf_says": "Section 4.6 Multi-drive response with 66h/67h if required", "note": "Echo response only when query requires."}
+{"i": 10, "verdict": "ok", "pdf_says": "A1 Protection function reset via ALM-RESET or power cycle", "note": "General alarm reset rule confirmed."}
+{"i": 11, "verdict": "ok", "pdf_says": "Error code 5: 低電壓 (input voltage under lower limit)", "note": "Alarm 5 matches 低電壓."}
+{"i": 12, "verdict": "ok", "pdf_says": "Position command setup (02-14=1): signed 32-bit range", "note": "Range -327,680,000 to 327,670,000 step."}
+{"i": 13, "verdict": "ok", "pdf_says": "Error code 22: 參數設定錯誤 (parameter setting error)", "note": "Table lists alarm 22 as 參數設定錯誤."}
+{"i": 14, "verdict": "ok", "pdf_says": "Error code 6: Drive main circuit overheat", "note": "Heat sink temp over maximum limit."}
+{"i": 15, "verdict": "ok", "pdf_says": "Error code 21: Communication error / timeout", "note": "Parameter exceeds limit or RS232/485 timeout."}
+{"i": 16, "verdict": "ok", "pdf_says": "Error code 13: Encoder error (13 blinks)", "note": "Blink count corresponds to error code 13."}
+{"i": 17, "verdict": "ok", "pdf_says": "錯誤碼 7: 起動失敗, 馬達無法起動 UVW 連接不良", "note": "Alarm 7 cause UVW connection."}
+{"i": 18, "verdict": "ok", "pdf_says": "閃爍 7 次對應錯誤碼 7", "note": "Blink count 7 for alarm 7."}
+{"i": 19, "verdict": "ok", "pdf_says": "錯誤碼 1: 過電流, 輸出電流過大硬體保護", "note": "Overcurrent triggers alarm 1."}
+{"i": 20, "verdict": "ok", "pdf_says": "Object 60FDh bit 0: negativedirection openclose", "note": "Negative limit switch digital input."}
+{"i": 21, "verdict": "ok", "pdf_says": "Section 4.2: only supports SDO Download Initiate", "note": "Download segment not supported."}
+{"i": 22, "verdict": "ok", "pdf_says": "SDO upload response 80h: Data read failed", "note": "Abort transfer protocol reference."}
+{"i": 23, "verdict": "ok", "pdf_says": "Abort code 0604 0042h: Objects length exceeds PDO length", "note": "Table lists 0604 0042h abort code."}
+{"i": 24, "verdict": "ok", "pdf_says": "Multi-drive command table: DATAn-2 < 0 MotorCCW Operation", "note": "Negative speed sets CCW."}
+{"i": 25, "verdict": "ok", "pdf_says": "Abort code 0607 0012h: length of service parameter too high", "note": "Table lists 0607 0012h abort code."}
+{"i": 26, "verdict": "ok", "pdf_says": "Figure shows Initializing arrow to Application Reset", "note": "State machine flow chart confirms transition."}
+{"i": 27, "verdict": "ok", "pdf_says": "13 : TransmissionType = FFh; EventTime = 250 (p.61)", "note": "EventTime 250ms setting in table."}
+{"i": 28, "verdict": "ok", "pdf_says": "EMCY 6200h: User software – generic", "note": "EMCY code table confirms."}
+{"i": 29, "verdict": "ok", "pdf_says": "EMCY 4000h: Temperature – generic error", "note": "EMCY code table confirms."}
+{"i": 30, "verdict": "ok", "pdf_says": "12 : TransmissionType = FFh; EventTime = 100 (p.81)", "note": "EventTime 100ms setting in table."}
+{"i": 31, "verdict": "ok", "pdf_says": "CiA 402 diagram shows transition 1: Not ready to switch on -> Switch on disabled", "note": "State machine diagram on p.104 confirms."}
+{"i": 32, "verdict": "ok", "pdf_says": "Disable voltage command bit pattern in Controlword table", "note": "Bits 0,1,2,3,7 match table."}
+{"i": 33, "verdict": "ok", "pdf_says": "Parameter 09-10 NET-X9 function includes 6: STOP-MODE", "note": "Table lists direct input functions."}
+{"i": 34, "verdict": "ok", "pdf_says": "Parameter 06-03 X2 function includes 13: EBRAKE", "note": "Table lists direct input functions."}
+{"i": 35, "verdict": "ok", "pdf_says": "Parameter 09-13 NET-X12 function includes 6: STOP-MODE", "note": "Table lists direct input functions."}
+{"i": 36, "verdict": "ok", "pdf_says": "Parameter 09-05 NET-X4 function includes 21: EXT-ERROR", "note": "Table lists direct input functions."}
+{"i": 37, "verdict": "ok", "pdf_says": "Alarm 6: Drive overheat (temperature over maximum limit)", "note": "Table lists code 6 Drive overheat."}
+{"i": 38, "verdict": "ok", "pdf_says": "Parameter 09-11 NET-X10 function includes 13: EBRAKE", "note": "Table lists direct input functions."}
+{"i": 39, "verdict": "ok", "pdf_says": "Alarm reset text: ALM-RESET or power cycle", "note": "General alarm reset instructions."}
+{"i": 40, "verdict": "ok", "pdf_says": "錯誤碼 14: 初期運轉禁止, FWD/REV 為作動時重新接入主電源", "note": "Alarm 14 cause confirmed."}
+{"i": 41, "verdict": "ok", "pdf_says": "Alarm reset text: ALM-RESET or power cycle", "note": "General alarm reset instructions."}
+{"i": 42, "verdict": "ok", "pdf_says": "Parameter 05-15 Bit0: 過電流保護機制設定 0:持續額定輸出 1:Alarm", "note": "Bit field parameter configuration confirmed."}
+{"i": 43, "verdict": "ok", "pdf_says": "Parameter 05-04: 過速報警轉速 0 ~ 10,000 r/min", "note": "Overspeed threshold setting confirmed."}
+{"i": 44, "verdict": "ok", "pdf_says": "錯誤碼 20: 霍爾序列錯誤, 霍爾序列參數設定錯誤", "note": "Alarm 20 cause confirmed."}
+{"i": 45, "verdict": "ok", "pdf_says": "閃爍 10 次對應錯誤碼 10 馬達過溫", "note": "Blink count 10 for alarm 10."}
+{"i": 46, "verdict": "ok", "pdf_says": "Troubleshooting note: eliminate alarm cause before resetting", "note": "Reset safety instruction confirmed."}
+{"i": 47, "verdict": "ok", "pdf_says": "Error code 7: Startup fault corresponds to 7 blinks", "note": "Blink count 7 for alarm 7."}
+{"i": 48, "verdict": "ok", "pdf_says": "Error code 13: Encoder not connected cannot be reset with ALM-RST", "note": "Reset constraint confirmed."}
+{"i": 49, "verdict": "ok", "pdf_says": "Error code 6: Drive overheat corresponds to 6 blinks", "note": "Blink count 6 for alarm 6."}
+{"i": 50, "verdict": "ok", "pdf_says": "閃爍 13 次: 13 Encoder錯誤, 未連接無法使用 ALM-RST 解除", "note": "Reset constraint confirmed."}
+{"i": 51, "verdict": "ok", "pdf_says": "閃爍 1 次: 1 過電流, 驅動器輸出電流過大過載堵轉", "note": "Alarm 1 cause confirmed."}
+{"i": 52, "verdict": "ok", "pdf_says": "SAFETY-STOP-OUT: Fault Reaction 延後警報時先輸出 ON", "note": "Signal behavior confirmed."}
+{"i": 53, "verdict": "ok", "pdf_says": "03-13 M1 轉矩限制堵轉 Alarm: 需搭配參數 05-15 使用", "note": "Related parameter dependency confirmed."}
+{"i": 54, "verdict": "ok", "pdf_says": "09-16 bit 5: 0=16bits non-standard, 1=8bits standard Modbus", "note": "Exception code width setting confirmed."}
+{"i": 55, "verdict": "ok", "pdf_says": "Multi-drive note: slaves respond in sequence, later ones stop if one fails", "note": "Sequential response rule confirmed."}
+{"i": 56, "verdict": "ok", "pdf_says": "Error code 8: EEP data error corresponds to 8 blinks", "note": "Blink count 8 for alarm 8."}
+{"i": 57, "verdict": "ok", "pdf_says": "Tb3 Broadcasting interval: silent interval (C3.5) plus 5ms", "note": "Timing requirement confirmed."}
+{"i": 58, "verdict": "ok", "pdf_says": "Pin 1 X1 Digital input default START/STOP (FWD)", "note": "Connector pin table confirmed."}
+{"i": 59, "verdict": "ok", "pdf_says": "Alarm 6 Drive overheat: temperature over maximum limit", "note": "Alarm 6 description confirmed."}
+{"i": 60, "verdict": "ok", "pdf_says": "Alarm 3 Motor feedback fault corresponds to 3 blinks", "note": "Blink count 3 for alarm 3."}
+{"i": 61, "verdict": "ok", "pdf_says": "Output 3 BUSY-OUT: ON while providing power even if not rotating", "note": "BUSY-OUT definition confirmed."}
+{"i": 62, "verdict": "ok", "pdf_says": "Alarm 6: Drive overheat protection", "note": "Alarm 6 name confirmed."}
+{"i": 63, "verdict": "ok", "pdf_says": "Input 5 FREE: ON=FREE 啟動(MBRAKE OFF), OFF=FREE 解除", "note": "State effect confirmed."}
+{"i": 64, "verdict": "ok", "pdf_says": "Output 7 BUSY-ALM-PULSE: normal=BUSY-OUT, alarm=ALM-PULSE", "note": "Dual function confirmed."}
+{"i": 65, "verdict": "ok", "pdf_says": "錯誤碼 22: 參數設定錯誤 (參數設定值錯誤)", "note": "Alarm 22 cause confirmed."}
+{"i": 66, "verdict": "ok", "pdf_says": "Troubleshooting: 未給予轉速命令且內部調速時 VR 順時針微調", "note": "Remedy check confirmed."}
+{"i": 67, "verdict": "ok", "pdf_says": "閃爍 4 次對應錯誤碼 4 過電壓", "note": "Blink count 4 for alarm 4."}
+{"i": 68, "verdict": "ok", "pdf_says": "Troubleshooting: 數位輸入信號不正常時檢查直流電源及接線", "note": "Remedy check confirmed."}
+{"i": 69, "verdict": "ok", "pdf_says": "Alarm 13 overflow: issue CS to reset position before ALM-RST", "note": "Remedy step confirmed."}
+{"i": 70, "verdict": "ok", "pdf_says": "FREE ON 時運轉輸入 ON 馬達仍不運轉", "note": "Interlock behavior confirmed."}
+{"i": 71, "verdict": "ok", "pdf_says": "EBRAKE/RUN 設定為 OFF 時馬達可運轉", "note": "Enable condition confirmed."}
+{"i": 72, "verdict": "ok", "pdf_says": "接收後不應答(NoEcho): 驅動器接收指令後不應答", "note": "NoEcho definition confirmed."}
+{"i": 73, "verdict": "ok", "pdf_says": "START/STOP 設為 OFF 時馬達停止", "note": "Stop command confirmed."}
+{"i": 74, "verdict": "ok", "pdf_says": "06-03 X3 輸入端子功能設置列表", "note": "Parameter definition confirmed."}
+{"i": 75, "verdict": "ok", "pdf_says": "FREE ON 切斷馬達電流並喪失保持力", "note": "FREE function confirmed."}
+{"i": 76, "verdict": "ok", "pdf_says": "錯誤碼 12: 過速度 (馬達轉速超過設定上限)", "note": "Alarm 12 description confirmed."}
+{"i": 77, "verdict": "ok", "pdf_says": "FC 42h: 正常應答，多台驅動器依序應答", "note": "Sequential response confirmed."}
+{"i": 78, "verdict": "ok", "pdf_says": "錯誤碼 10: 馬達過溫 (馬達溫度過高)", "note": "Alarm 10 description confirmed."}
+{"i": 79, "verdict": "ok", "pdf_says": "閃爍 12 次對應錯誤碼 12 過速度", "note": "Blink count 12 for alarm 12."}
+{"i": 80, "verdict": "ok", "pdf_says": "06-05 X4 輸入端子功能包含 9: STOP-MODE2", "note": "Input function mapping confirmed."}
+{"i": 81, "verdict": "ok", "pdf_says": "錯誤碼 5: 低電壓 (輸入電壓低於下限)", "note": "Alarm 5 description confirmed."}
+{"i": 82, "verdict": "ok", "pdf_says": "06-02 X1 輸入端子功能包含 8: ALM-RST", "note": "Input function mapping confirmed."}
+{"i": 83, "verdict": "ok", "pdf_says": "錯誤碼 22: 參數設定錯誤 (參數設定值錯誤)", "note": "Alarm 22 description confirmed."}
+{"i": 84, "verdict": "ok", "pdf_says": "閃爍 8 次對應錯誤碼 8 EEP 資料錯誤", "note": "Blink count 8 for alarm 8."}
+{"i": 85, "verdict": "ok", "pdf_says": "06-01 X0 輸入端子功能包含 1: START/STOP (FWD)", "note": "Input function mapping confirmed."}
+{"i": 86, "verdict": "ok", "pdf_says": "閃爍 10 次對應錯誤碼 10 馬達過溫", "note": "Blink count 10 for alarm 10."}
+{"i": 87, "verdict": "ok", "pdf_says": "Troubleshooting: eliminate cause before resetting", "note": "Reset safety instruction confirmed."}
+{"i": 88, "verdict": "ok", "pdf_says": "SERVO-EN OFF cancels excitation, causing inertia free stop", "note": "SERVO-EN behavior confirmed."}
+{"i": 89, "verdict": "ok", "pdf_says": "Flash 10 times corresponds to error code 10 Motor overheating", "note": "Flash count 10 for alarm 10."}
+{"i": 90, "verdict": "ok", "pdf_says": "EXT-ERROR ON triggers external stop alarm and cuts power", "note": "EXT-ERROR alarm behavior confirmed."}
+{"i": 91, "verdict": "ok", "pdf_says": "閃爍 13 次: 13 Encoder錯誤 (未連接或 Overflow)", "note": "Alarm 13 causes confirmed."}
+{"i": 92, "verdict": "ok", "pdf_says": "閃爍 1 次對應錯誤碼 1 過電流", "note": "Blink count 1 for alarm 1."}
+{"i": 93, "verdict": "ok", "pdf_says": "閃爍 2 次對應錯誤碼 2 過負載 (超過額定5秒或轉矩限制X秒)", "note": "Alarm 2 causes confirmed."}
+{"i": 94, "verdict": "ok", "pdf_says": "J2 connector pin 6 is labeled STO1-IN", "note": "Pin definition confirmed."}
+{"i": 95, "verdict": "ok", "pdf_says": "J3 IO connector pin 7 is labeled STO2-IN", "note": "Pin definition confirmed."}
+{"i": 96, "verdict": "ok", "pdf_says": "Section 4 Control formula with Kp position & Kd speed gains", "note": "MIT mode control law confirmed."}
+{"i": 97, "verdict": "ok", "pdf_says": "Error code 0x1: 啟動失敗( UVW 斷路 ) (OMX 擴充)", "note": "Status error code confirmed."}
+{"i": 98, "verdict": "ok", "pdf_says": "01-25: 41 = 外磁環 Encoder, 553 = 內磁環 Encoder", "note": "Sensor configuration confirmed."}
+{"i": 99, "verdict": "ok", "pdf_says": "EtherCAT specification: CiA402 CSP, PP, PV, CST, PT, HM", "note": "Supported modes confirmed."}
