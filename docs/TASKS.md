@@ -20,6 +20,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - 下一步（早上給操作員）：(1) 等價頁是否算對（決定後 ai_dev 推論題 20 → 25/26）；(2) 封存 g1 主要缺口是「該答沒答」8 題與 1 題型號對應錯，claude_2 看不到題目，需新出一批同類開發題（agy 出、可看）找原因；(3) Graph-2 規格補「圖頁排序、事實路線用圖」兩項的核准。
 - 04:20–04:55：rag-reviewer 審核 Graph-1／Graph-2 不通過（1 🔴 fact／selection 用圖越界、3 🟡），修好後複查「有條件通過」（reviews/2026-11-05-Graph1-Graph2*.md，commit 4099d84）。新開發題 dev_g3 30 題（可看）只用圖 11/30 → 改實體連結 link3＋link3b（reviewer 抓到 3 種誤連已修）→ 18/30（commit 69258ee，88 測試）。
 - 04:56 GPU 第三次開機：ai_dev _g2d → dev_g3 _g2d → 封存 g1/g2 _g2d（~/chain4.sh），預計 06:00 前完成；筆電 gpu_stop_when_done.sh 抓結果後關機並確認；主機 07:26 自動關機保險。
+- 05:56 GPU 第三次關機並確認 stopped（04:56–05:56）。今晚三段合計約 4 小時 3 分（00:43–03:02、03:25–04:09、04:56–05:56，約 US$13）。_g2d：ai_dev 推論題 20/26、結果正確 44/48；dev_g3 24/30（80 %）；封存 g1 16/30、g2 21/30（第四次不變：封存題 24/30 走事實路線，核准範圍內圖只用在推論路線）。
+- 早上給操作員的決定（依影響排序）：(1) 封存題主要走事實路線 → 要不要核准「事實路線也用圖」（已做好，旗標 DEXRAG_GRAPH2_FACT，預設關；g2b 開著量過，封存數字一樣，所以不是主因）；(2) 沒寫型號時：現在反問型號（g1 5 題、dev_g3 2 題），要不要改成「證據只指向一個產品就直接答並標明產品」；(3) 等價頁（中英對照同一張表）算不算對：ai_dev 20 → 25/26；(4) Graph-1 item 2 邊種類 spec 字句與實作不同；(5) DEXRAG_GRAPH2_FACT 保留當實驗旗標或移除。
 - 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
 - 工作說明（brief）在 `docs/briefs/2026-11-04/`；重跑：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（brief 要寫「你是開發者，不是唯讀顧問」並引用操作員授權，否則 Codex 會因 docs/ADVISER.md 拒絕）。
 - DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
