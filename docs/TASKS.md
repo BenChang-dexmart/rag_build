@@ -15,20 +15,18 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
-- [ ] Reason-1 第 6 輪 GPU 測試 @claude_2
-  驗證回答品質修正（短標籤推論鏈、去重、未用原理不列、沒型號先給一般檢查再追問一題）。
-  依序：ai_dev think off → think on → dev150＋回歸比對；結果 gpu_job/reason1_out/r6/。
-  比較基準 5b：事實錯誤 9（評分標準偏嚴，已校正）、建議保留 13/54、推論題正確頁 14/26。
-
-## 下一步
 - [ ] 第 6 輪評分（校正後標準）@Codex
   原理與措辭正確的「可能原因」不算錯；推測講成事實才算；每個錯誤分類。
+
+## 下一步
 - [ ] 修型號對應 rd-029、路由 rd-037、推論講太滿 @Codex
 - [ ] Graph-1 擴到全部手冊 @Codex
   目前只抽 13 條關係（剛好夠 12 題，不算數）；G0 盤點：警報 32、I/O 62、保護 60、協定 198 處。
 - [ ] Graph-1 上 GPU 測（DEXRAG_GRAPH=1）@claude_2
   門檻：推論題正確頁 ≥ 22/26；agy 新題（/data/graph1-sealed，30 題）同比例。
 - [ ] dev150 不退步、sheet 測試、rag-reviewer 審核 @claude_2
+- [ ] DEMO 前重建 pack（DEXRAG_MVP=3 python3 mvp3_gpu.py pack）@claude_2
+  主機上的 ~/rag/.demo_pack 已刪、dexmart-demo 已停；下次 DEMO 開機會從 pack 重裝，pack 必須與 DEMO 預設路徑一致。
 - [ ] DEMO 整合（11/8 截止）與彩排 @claude_2
   11/8 前 Graph-1 驗收通過才整合；否則 DEMO 用現行版本。
 
@@ -42,6 +40,11 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [ ] demo_purge（11/9 DEMO 結束後）@claude_2
 
 ## 今天完成
+- [x] GPU 主機關機 @claude_2 2026-11-04
+  13:39 開機、約 17:46 關機，約 4.1 小時（約 US$13）。
+- [x] Reason-1 第 6 輪 GPU 測試（只跑 ai_dev think off）@claude_2 2026-11-04
+  48 題約 25 分鐘；與 5b 幾乎相同：回答 35/48、推論題正確頁 14/26、建議保留 14/54（5b 13/54）、平均 199 字（5b 203）。
+  think on 與 dev150 依操作員指示不跑；結果 gpu_job/reason1_out/r6/。
 - [x] Reason-1 第 5b 輪：已驗證事實當前提、清掉照抄格式 @Codex 2026-11-04
   GOLD 前 13 題建議保留 18／丟 10（第 5 輪 48 題只保留 3）；commit e5d0980。
 - [x] Reason-1 第 6 輪程式（回答品質）@Codex 2026-11-04
