@@ -33,7 +33,7 @@ RR, N, ID_MODEL = "mxbai-rr-large", 50, "gemma4-26b-moe"  # T48 verdict (eval/re
 LANES = ("bge-m3", "m3-colbert")
 GPU_STORE = retrieve.INDEX / "gpu"
 PROMPT = ROOT / "llm1_prompts" / "mvp3" / "id_system.txt"
-CODE = ["*.py", "eval/*.py", "gpu_boot.sh", "gpu_mvp3.sh", "gpu_mvp4.sh", "gpu_mvp4_sealed.sh", "gpu_hw1.sh", "gpu_demo.sh", "demo/*.py", "demo/static/*.html", "demo/questions.json", "mvp4_prompts/*.txt", "requirements-gpu.txt", "requirements-llm.txt", "terminology.json",
+CODE = ["*.py", "eval/*.py", "gpu_boot.sh", "gpu_mvp3.sh", "gpu_mvp4.sh", "gpu_mvp4_sealed.sh", "gpu_hw1.sh", "gpu_demo.sh", "demo/*.py", "demo/*.sh", "demo/static/*.html", "demo/questions.json", "mvp4_prompts/*.txt", "requirements-gpu.txt", "requirements-llm.txt", "terminology.json",
         "short_refs.json", "product_registry.json", "corpus.json", "eval/results/GPU1_freeze.json"]
 DATA = ["corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/*.md.figs.json",
         "corpus_v3/figs/*/*.png", "index_mvp3/chunks.jsonl", "index_mvp3/blocks.jsonl", "index_mvp3/report.json",

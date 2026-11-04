@@ -35,21 +35,8 @@ if [ "$have" != "$want" ]; then
   say "   安裝或更新 DEMO（上傳約 2 分鐘）"
   scp -P 2222 -i "$KEY" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 "$PACK" ubuntu@localhost: \
     || fail "上傳失敗"
-  "${SSH[@]}" "sudo systemctl stop dexmart-demo 2>/dev/null; pkill -f '[g]pu_demo.sh'; pkill -f '[v]llm serve'; pkill -f '[d]emo/server.py'; sleep 3; mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag && rm -f ~/mvp3_job.tgz && echo '$want' > ~/rag/.demo_pack
-sudo tee /etc/systemd/system/dexmart-demo.service >/dev/null <<UNIT
-[Unit]
-Description=Dexmart DEMO-1 (vLLM + demo/server.py on 127.0.0.1:8800)
-After=network-online.target
-[Service]
-User=ubuntu
-WorkingDirectory=/home/ubuntu/rag
-ExecStart=/bin/bash gpu_demo.sh $MODEL $TIER
-StandardOutput=truncate:/home/ubuntu/demo.log
-StandardError=inherit
-[Install]
-WantedBy=multi-user.target
-UNIT
-sudo systemctl daemon-reload && sudo systemctl enable dexmart-demo" || fail "安裝失敗"
+  "${SSH[@]}" "mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag" || fail "解壓失敗"
+  "${SSH[@]}" "bash ~/rag/demo/install.sh '$want' $MODEL $TIER" || fail "安裝失敗"
 fi
 "${SSH[@]}" "sudo systemctl start dexmart-demo" || fail "啟動失敗"
 

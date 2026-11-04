@@ -53,6 +53,7 @@ echo "starting vllm serve $repo (revision $rev, gpu-memory-utilization $util) on
     --generation-config vllm \
     --port "$vllm_port" \
     --max-model-len 24576 \
+    --max-num-seqs 8 \
     --gpu-memory-utilization "$util" \
     "${extra_args[@]}" &
 vllm_pid=$!
