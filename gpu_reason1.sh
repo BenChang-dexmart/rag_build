@@ -48,13 +48,13 @@ if [ "${GOLD:-0}" = 1 ]; then
   gold_arg=(--gold-evidence)
   gold_suffix="_gold${TAG:-}"
 fi
-DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/reason1/ai_dev.jsonl \
-  "${gold_arg[@]}" --out "gpu_job/reason1_out/ai_dev_off_${MODEL}${gold_suffix}.jsonl"
-.venv-llm/bin/python eval/reason1/score.py "gpu_job/reason1_out/ai_dev_off_${MODEL}${gold_suffix}.jsonl"
+DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile "${QFILE:-eval/reason1/ai_dev.jsonl}" \
+  "${gold_arg[@]}" --out "gpu_job/reason1_out/${QNAME:-ai_dev}_off_${MODEL}${gold_suffix}.jsonl"
+.venv-llm/bin/python eval/reason1/score.py --gold "${QFILE:-eval/reason1/ai_dev.jsonl}" "gpu_job/reason1_out/${QNAME:-ai_dev}_off_${MODEL}${gold_suffix}.jsonl"
 [ "${ONLY_OFF:-0}" = 1 ] && exit 0  # one think-off ai_dev run only
-DEXRAG_REASON_THINK=1 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/reason1/ai_dev.jsonl \
-  "${gold_arg[@]}" --out "gpu_job/reason1_out/ai_dev_on_${MODEL}${gold_suffix}.jsonl"
-.venv-llm/bin/python eval/reason1/score.py "gpu_job/reason1_out/ai_dev_on_${MODEL}${gold_suffix}.jsonl"
+DEXRAG_REASON_THINK=1 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile "${QFILE:-eval/reason1/ai_dev.jsonl}" \
+  "${gold_arg[@]}" --out "gpu_job/reason1_out/${QNAME:-ai_dev}_on_${MODEL}${gold_suffix}.jsonl"
+.venv-llm/bin/python eval/reason1/score.py --gold "${QFILE:-eval/reason1/ai_dev.jsonl}" "gpu_job/reason1_out/${QNAME:-ai_dev}_on_${MODEL}${gold_suffix}.jsonl"
 if [ "${GOLD:-0}" = 1 ]; then
   exit 0
 fi
