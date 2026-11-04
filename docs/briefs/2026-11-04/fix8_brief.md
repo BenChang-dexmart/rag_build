@@ -1,6 +1,6 @@
 # Codex task: Reason-1 round 7 fixes (reason.py only)
 
-**Role: implementing developer. Edit reason.py and test_reason1.py only (another worker edits graph1.py in parallel; do not touch it). Run tests. No git commit.** Never read /data/*-sealed, /data/graph1-sealed, eval/reason1/sheet_dev.jsonl.
+**Role: implementing developer (same role as rounds 1–6), NOT the read-only adviser of docs/ADVISER.md. Work is on branch wip/graph1-round7; reason.py already holds a partial round-7 edit (one failing test: test_full_model_code_does_not_expand_shared_suffix) — finish it. Edit reason.py and test_reason1.py only (another worker edits graph1.py in parallel; do not touch it). Run tests. No git commit.** Never read /data/*-sealed, /data/graph1-sealed, eval/reason1/sheet_dev.jsonl.
 
 Evidence: gpu_job/reason1_out/r6/ai_dev_off_qwen3.6-27b-int4.jsonl and its .codex_verdicts.jsonl (calibrated judge). Also r5b verdicts for rd-004/rd-023.
 1. rd-029 model mapping: question names an EVDR model; reply listed EVER-N045CQE as a second model and missed comparing K045 (24 V). Find why resolve_products / selection widened the model family (EVDR vs EVER are different products sharing a suffix) and fix so a full model code maps only to its own series; a bare suffix (N045CQE) may stay ambiguous → clarify.
