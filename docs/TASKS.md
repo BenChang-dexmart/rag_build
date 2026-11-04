@@ -5,10 +5,11 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-05 01:30（台灣時間）。GPU 主機開著（00:43 開機；主機上設了 06:10 自動關機保險）。在跑：GPU 第二輪 _g1b、Codex Graph-2（docs/briefs/2026-11-05/graph2_brief.md）、agy A4。操作員 11/5：沒用 GPU 一定關機並確認；Graph-2 核准提前；未達標就修好再量一次。
-- 現況：Graph-1 七組手冊都抽完（1,840 條關係，引文全部在原頁）；查詢通用化完成；Reason-1 第 7 輪完成；測試全綠（test_reason1＋test_graph1 52 過，DEMO 等 34 過）。
-- 離線（只看圖找到的頁）：12 題目標 10/12、推論題 16/26。還沒加上原本檢索（原本 14/26），真正數字要 GPU 測。2 題沒中：ev-um p41（廣播、例外碼 02h）沒有關係，EV 通訊行為抽得不完整。
-- 下一步：開 GPU → `MODEL=qwen3.6-27b-int4 TIER=40 SHEET=0 DEXRAG_GRAPH=1` 跑 ai_dev think off（gpu_reason1.sh 會連跑 think on 和 dev150；只要 think off 就跑完停）→ 看推論題正確頁是否 ≥ 22/26 → 用封存題 `/data/graph1-sealed/holdout_g1.jsonl`（只看數量與 id）驗收。
+最後更新：2026-11-05 01:50（台灣時間）。GPU 主機開著（00:43 開機）；主機上 06:10 自動關機保險；筆電背景 `gpu_stop_when_done.sh` 在主機寫出 ~/chain.done 後抓回結果、關機、確認 stopped。操作員 11/5：沒用 GPU 一定關機並確認；Graph-2 核准提前；未達標就修好再量一次；「需要新題目可以自己出 你自己當PM」。
+- 主機排程（~/chain2.sh）：Graph-2 ai_dev（_g2a，未審核的圖，只當開發訊號）→ 等 ~/rag/AUDITED（最多 75 分）→ 審核後的圖：_g1c、_g2b ai_dev → 封存 g1、g2 各兩種設定。沒等到 AUDITED 就結束並關機。
+- 在跑：9 個 Codex 審核邊（eval/graph1/audit_flags_2026-11-05.json 615 條可疑，brief docs/briefs/2026-11-05/audit_brief.md；審核前備份在工作暫存 parts_pre_audit）；1 個 Codex 排序＋事實路線（rank_brief.md）。
+- 完成後：graph1.py --build → eval/graph1/offline_check.py → 測試 → commit → 上傳 index/graph1.jsonl、graph1.py、reason.py → 主機 `touch ~/rag/AUDITED`；另派 agy 對審核後的圖再抽 100 條（門檻錯 ≤ 2 %）。
+- 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
 - 工作說明（brief）在 `docs/briefs/2026-11-04/`；重跑：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（brief 要寫「你是開發者，不是唯讀顧問」並引用操作員授權，否則 Codex 會因 docs/ADVISER.md 拒絕）。
 - DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
 
@@ -26,14 +27,16 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [ ] A6 GPU 驗收（00:43 開機）@claude_2
   第一輪 _g1a：原本 1,840 條的圖，ai_dev think off；接著 _g1b：補齊後 2,593 條的圖；≥ 22/26 再跑封存 30 題。
   _g1a 結果：推論題引用正確頁 15/26（第 6 輪 14）。11 題沒中：5 題證據裡已有正確頁但答案沒引用（rd-001/003/005/019/026）→ Graph-2；3 題走事實／選型路線，圖沒用上（rd-008/016/025）；3 題證據沒有正確頁（rd-002/006/018）。證據層：檢索 15/19、圖 10/19、合併 16/19。
+  _g1b（補齊後 2,593 條）：15/26，與 _g1a 相同。離線圖對 11 題中 10 題找得到正確頁；線上漏掉是因為只取前 4 頁（rd-002/006/018）和事實路線不用圖（rd-008/025）→ rank_brief.md。
 - [ ] A4 抽樣 100 條對 PDF 頁圖 @agy
-  分層抽樣 eval/graph1/a4_sample.jsonl（27 份文件、10 種關係）；結果 eval/graph1/a4_agy.jsonl。
+  第一次 91/100 正確（未達 ≤ 2 % 錯）：封包範例的 02h 被當例外碼 ×3、表格數值被當警報號、腳位寫錯、空的目標鍵、跨頁表格頁碼錯。→ 615 條可疑邊審核中；審核後再抽 100 條。
+- [ ] Graph-2 封存題 30 題 @agy
+  /data/graph2-sealed/holdout_g2.jsonl：警報 10、I/O 6、保護 5、協定 6、參數 3；中 20 英 10；至少 6 題只描述症狀。claude_2 只看數量與題號。
 ## 下一步
 - [ ] Graph-2：診斷鏈當前提＋同事實合併 @Codex
-  操作員 11/5 核准提前；規格 MILESTONES「## Graph-2」（commit a02b431）；開關 DEXRAG_GRAPH2=1，DEMO 預設不變。
-- [ ] Graph-1 上 GPU 測（DEXRAG_GRAPH=1）@claude_2
-  離線圖單獨 16/26；要跟原本檢索合起來量。
-  門檻：推論題正確頁 ≥ 22/26；agy 新題（/data/graph1-sealed，30 題）同比例。
+  操作員 11/5 核准提前；規格 MILESTONES「## Graph-2」（commit a02b431）；開關 DEXRAG_GRAPH2=1，DEMO 預設不變。程式完成，61 測試過；5 題「有證據沒引用」中 3 題鏈上有正確頁。GPU 量測排在主機排程。
+- [ ] MILESTONES 待補（早上給操作員）@claude_2
+  Graph-2 規格加「圖頁排序、事實路線用圖」兩項（今晚以開關實作、只做開發量測）；Graph-1 Result 寫入今晚數字。
 - [ ] dev150 不退步、sheet 測試、rag-reviewer 審核 @claude_2
 - [ ] DEMO 前重建 pack（DEXRAG_MVP=3 python3 mvp3_gpu.py pack）@claude_2
   主機上的 ~/rag/.demo_pack 已刪、dexmart-demo 已停；下次 DEMO 開機會從 pack 重裝，pack 必須與 DEMO 預設路徑一致。
