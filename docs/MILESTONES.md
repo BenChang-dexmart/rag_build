@@ -4303,6 +4303,63 @@ Feeding lookup records to the generator (needs a GPU run; decided after PH-4 sco
 - 2026-11-03 rag-reviewer second pass (appended to `reviews/2026-11-03-Lookup2.md`): 有條件通過; the 4 findings fixed; 🟡 the fix keyed 22 rows by parameters their description columns only mention (`條件 (參數 M1/M2)`, `CAN ID`). Fixed: a later key column counts only when its cell holds identifiers alone.
 - Final: 5,284 records (canopen-en 1,519, canopen-zh 1,432, ev-um 307, dev-com-zh 301, dev-com-en 296, bvp-com-zh 274, bvp-com-en 267, lc1-com 199, ev-com-en 159, cia402 130, the rest ≤ 108; counts include the 52 section records; 12 `cont`). Dev + MVP-3 sealed: 35 questions name an identifier; lookup returns a record on a gold page for 26. The other 9: 8 ask how a parameter is used elsewhere (Multi-drive setup; an LC1 status row whose condition mentions 01-10), so lookup returns the parameter's own row; 1 (6040h) gets the object's own section on p8 while gold is the overview list on p7. claude_2 ACCEPTED（待最終驗收）.
 
+## Reason-1（推論題：規格表＋工程案例＋計算，每句有來源）— answer application, troubleshooting, selection and sizing questions without inventing facts (spec 2026-11-04, written by claude_2 under decision 12; operator 2026-11-04: 「目前demo 基本查詢數據完成了 接下來要可以根據問題或是情境推論給出正確的答案且不幻覺」, after sharing the colleagues' chat-bot test sheet `Chatbot Testing Record.xlsx` and asking 「這些需要去思考的是不是需要新增graphrag等技術」)
+
+Basis:
+- **The sheet.** 24 questions. 13 are troubleshooting or tuning, 2 need manual values plus reasoning, 4 are selection, 3 have no data, 1 is sizing and 1 is price. The colleagues' critique repeats two points: 「回答過多」 and 「沒有就說沒有，轉真人」. Four rows have no Human Response, and two say the engineer cannot confirm. About 18 rows hold an engineer answer. claude_2 has read every row, so the sheet is dev only.
+- **No hallucination means every sentence has a source.** A reasoning sentence is kept only if it rests on one of three sources: a manual quote, an engineer case quote, or a calculator result. The claim check covers all three. No reply section bypasses it. A label such as 「推論，請工程師確認」 does not replace a source.
+- **GraphRAG is not needed for this sheet.** The missing knowledge is not in the manuals, so graph links over the manuals cannot supply it. Selection needs a spec table, and troubleshooting needs engineer cases.
+- **DEMO-1 is untouched.** Its page, pack and host stay as they are. New behaviour sits behind `DEXRAG_REASON` (default off) until the operator accepts this stage.
+
+### Items
+
+1. **Spec table** `index/spec_v3.jsonl`.
+   - Contents: one record per (model, field).
+   - Fields: supply voltage, rated current, peak current, rated power, operating temperature, storage temperature, IP rating, feedback type, communication interfaces.
+   - Each record holds the value, `doc_id`, page and a verbatim quote. The quote must pass `mvp4.has()` against that page's text, or the record is dropped. A field the manual does not state has no record, and nothing is estimated.
+   - A selection question ("which drive works at -40 °C", "which drive suits robot joints") is answered by filtering this table. "None meets it" is a sourced answer when every candidate model has a record for that field.
+   - People get a copy in `docs/spec-v3.xlsx`.
+2. **Case library** `index/cases.jsonl`.
+   - Contents: engineer answers, one record per case: symptom, product (optional), the engineer's text verbatim, author role, date and source (`sheet-2026-11-04` for the first batch).
+   - Use: indexed and retrieved beside manual chunks. A claim citing a case is checked by the same quote rule. The reply cites it as 「工程案例 #id」.
+   - Leakage guard: the dev sheet rows are split in two halves. One half seeds the library and the other half is the test set. A test question's own engineer answer is never in the library.
+3. **Calculator.**
+   - Deterministic functions only. The model outputs `{fn, inputs}`, and code computes the result. The first function is load torque (m·g·L); others are added only when a question needs them.
+   - A number in a claim must equal a calculator output or appear in a quote. The existing number check rules apply.
+4. **Question type and reply shape.**
+   - Question types: fact (current path, unchanged), selection, reasoning, no-data, business (price, lead time, warranty).
+   - Business questions get a routing reply, with no retrieval and no LLM answer.
+   - Reasoning and selection replies have two parts: 「手冊依據」 and 「工程建議」. Every sentence in both parts is a checked claim. Unsupported sentences are dropped.
+   - If nothing that answers the question survives, the reply says there is no data and offers a handoff, as the sheet asks.
+   - Replies are short: no product promotion and no spec dump the question did not ask for.
+5. **Measured, on dev.**
+   - Test half of the sheet:
+     - Judge: Codex, plus Sonnet against the engineer answer. Disagreements go to a third judge.
+     - Labels: correct, partial, wrong, and over-long (the colleagues' 「回答過多」).
+     - Counted: factual errors, defined as a value or claim contradicting the manual or the engineer.
+   - Selection and no-data rows: correct "none / no data" replies.
+   - Non-regression: the 150 dev questions with `DEXRAG_REASON=1` give the same answered count and no new errors as the HW-1 int4 run.
+   - Runs on the GPU host. Spec-table and case work needs no GPU.
+6. **Holdout before PASSED.**
+   - Colleagues write at least 30 new reasoning, selection or troubleshooting questions with engineer answers. These are sealed like PH-9, and claude_2 sees counts and ids only.
+   - Bar: the operator's two criteria. No more than 0.5 % factual error. At least 95 % answered, where a correct "no data, hand off" counts as answered for no-data questions.
+   - An engineer grades a sample of the troubleshooting answers. LLM judges alone are not accepted for troubleshooting correctness.
+
+### Out of scope
+
+GraphRAG; multi-turn; changing retrieval, rerank or the fact path; editing `llm1.CODE` files; the DEMO-1 page and pack; a case-entry UI (Deploy-1 tickets feed the library later).
+
+### Operator items (raised together when blocked)
+
+- Who in engineering writes cases, and how many per week.
+- The fresh sealed set of at least 30 questions.
+- An engineer to grade troubleshooting answers.
+- Routing contacts for business questions.
+
+### Result
+
+(not started)
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
