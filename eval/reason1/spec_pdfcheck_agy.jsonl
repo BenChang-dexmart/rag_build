@@ -1,0 +1,243 @@
+{"i": 0, "verdict": "ok", "pdf_says": "Model AFSDR-U400RQ listed in table/code", "note": "Model code verified on page 1."}
+{"i": 1, "verdict": "ok", "pdf_says": "Model AFSDR-U400RT listed in table/code", "note": "Model code verified on page 1."}
+{"i": 2, "verdict": "ok", "pdf_says": "Model AFSDR-U500RA listed in table/code", "note": "Model code verified on page 1."}
+{"i": 3, "verdict": "ok", "pdf_says": "Model AFSDR-U1K0RQ listed in table/code", "note": "Model code verified on page 1."}
+{"i": 4, "verdict": "ok", "pdf_says": "Model AFSDR-U1K0RT listed in table/code", "note": "Model code verified on page 1."}
+{"i": 5, "verdict": "ok", "pdf_says": "Model AFSDR-U1K0RAE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 6, "verdict": "ok", "pdf_says": "Product List: Rated Power 400 W", "note": "Verified in Product List table on page 1."}
+{"i": 7, "verdict": "ok", "pdf_says": "Product List: Max. Output Current 7.2 A", "note": "Hardware max output current on page 1."}
+{"i": 8, "verdict": "ok", "pdf_says": "Product List: Continuous Output Current 3.6 A", "note": "Continuous output current on page 1."}
+{"i": 9, "verdict": "ok", "pdf_says": "Product List: Rated Power 400 W", "note": "Verified in Product List table on page 1."}
+{"i": 10, "verdict": "ok", "pdf_says": "Product List: Max. Output Current 7.2 A", "note": "Hardware max output current on page 1."}
+{"i": 11, "verdict": "ok", "pdf_says": "Product List: Continuous Output Current 3.6 A", "note": "Continuous output current on page 1."}
+{"i": 12, "verdict": "ok", "pdf_says": "Product List: Rated Power 500 W", "note": "Verified in Product List table on page 1."}
+{"i": 13, "verdict": "ok", "pdf_says": "Product List: Max. Output Current 9.6 A", "note": "Hardware max output current on page 1."}
+{"i": 14, "verdict": "ok", "pdf_says": "Product List: Continuous Output Current 4.5 A", "note": "Continuous output current on page 1."}
+{"i": 15, "verdict": "ok", "pdf_says": "Product List: Rated Power 1000W", "note": "Verified in Product List table on page 1."}
+{"i": 16, "verdict": "ok", "pdf_says": "Product List: Max. Output Current 17.6 A", "note": "Hardware max output current on page 1."}
+{"i": 17, "verdict": "ok", "pdf_says": "Product List: Continuous Output Current 8.8 A", "note": "Continuous output current on page 1."}
+{"i": 18, "verdict": "ok", "pdf_says": "Product List: Rated Power 1000W", "note": "Verified in Product List table on page 1."}
+{"i": 19, "verdict": "ok", "pdf_says": "Product List: Max. Output Current 17.6 A", "note": "Hardware max output current on page 1."}
+{"i": 20, "verdict": "ok", "pdf_says": "Product List: Continuous Output Current 8.8 A", "note": "Continuous output current on page 1."}
+{"i": 21, "verdict": "ok", "pdf_says": "Product List: Rated Power 1000W", "note": "Verified in Product List table on page 1."}
+{"i": 22, "verdict": "ok", "pdf_says": "Product List: Max. Output Current 17.6 A", "note": "Hardware max output current on page 1."}
+{"i": 23, "verdict": "ok", "pdf_says": "Product List: Continuous Output Current 8.8 A", "note": "Continuous output current on page 1."}
+{"i": 24, "verdict": "ok", "pdf_says": "Power Specs: Rated Voltage Supply VAC 單/三相 100 ~ 240", "note": "Permissible range -15% to +10%."}
+{"i": 25, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 400 (220VAC) W", "note": "Condition: Power Specifications table, Rated Output Power at 220VAC."}
+{"i": 26, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 200 (110VAC) W", "note": "Condition: Power Specifications table, Rated Output Power at 110VAC."}
+{"i": 27, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 400 (220VAC) W", "note": "Condition: Power Specifications table, Rated Output Power at 220VAC."}
+{"i": 28, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 200 (110VAC) W", "note": "Condition: Power Specifications table, Rated Output Power at 110VAC."}
+{"i": 29, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 500 (220VAC) W", "note": "Condition: Power Specifications table, Rated Output Power at 220VAC."}
+{"i": 30, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 250 (110VAC) W", "note": "Condition: Power Specifications table, Rated Output Power at 110VAC."}
+{"i": 31, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 1000 (3 Phase 220VAC) W", "note": "Condition: Power Specifications table, Rated Output Power 3 Phase 220VAC; column header AFSDR-U1K0R□□ assumed to cover all U1K0 models."}
+{"i": 32, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 350 (1 Phase 110VAC) W", "note": "Condition: Power Specifications table, Rated Output Power 1 Phase 110VAC; column header AFSDR-U1K0R□□ assumed to cover all U1K0 models."}
+{"i": 33, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 1000 (3 Phase 220VAC) W", "note": "Condition: Power Specifications table, Rated Output Power 3 Phase 220VAC; column header AFSDR-U1K0R□□ assumed to cover all U1K0 models."}
+{"i": 34, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 350 (1 Phase 110VAC) W", "note": "Condition: Power Specifications table, Rated Output Power 1 Phase 110VAC; column header AFSDR-U1K0R□□ assumed to cover all U1K0 models."}
+{"i": 35, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 1000 (3 Phase 220VAC) W", "note": "Condition: Power Specifications table, Rated Output Power 3 Phase 220VAC; column header AFSDR-U1K0R□□ assumed to cover all U1K0 models."}
+{"i": 36, "verdict": "ok", "pdf_says": "Power Specs: Rated Output Power 350 (1 Phase 110VAC) W", "note": "Condition: Power Specifications table, Rated Output Power 1 Phase 110VAC; column header AFSDR-U1K0R□□ assumed to cover all U1K0 models."}
+{"i": 37, "verdict": "ok", "pdf_says": "Power Specs: Peak Output Current 7.2 A", "note": "Hardware protection limit on page 2."}
+{"i": 38, "verdict": "ok", "pdf_says": "Power Specs: Continuous Output Current (rms) 3.6 A", "note": "Rated continuous rms current on page 2."}
+{"i": 39, "verdict": "ok", "pdf_says": "Power Specs: Peak Output Current 7.2 A", "note": "Hardware protection limit on page 2."}
+{"i": 40, "verdict": "ok", "pdf_says": "Power Specs: Continuous Output Current (rms) 3.6 A", "note": "Rated continuous rms current on page 2."}
+{"i": 41, "verdict": "ok", "pdf_says": "Power Specs: Peak Output Current 9.6 A", "note": "Hardware protection limit on page 2."}
+{"i": 42, "verdict": "ok", "pdf_says": "Power Specs: Continuous Output Current (rms) 4.5 A", "note": "Rated continuous rms current on page 2."}
+{"i": 43, "verdict": "ok", "pdf_says": "Power Specs: Peak Output Current 17.6 A", "note": "Hardware protection limit on page 2."}
+{"i": 44, "verdict": "ok", "pdf_says": "Power Specs: Continuous Output Current (rms) 8.8 A", "note": "Rated continuous rms current on page 2."}
+{"i": 45, "verdict": "ok", "pdf_says": "Power Specs: Peak Output Current 17.6 A", "note": "Hardware protection limit on page 2."}
+{"i": 46, "verdict": "ok", "pdf_says": "Power Specs: Continuous Output Current (rms) 8.8 A", "note": "Rated continuous rms current on page 2."}
+{"i": 47, "verdict": "ok", "pdf_says": "Power Specs: Peak Output Current 17.6 A", "note": "Hardware protection limit on page 2."}
+{"i": 48, "verdict": "ok", "pdf_says": "Power Specs: Continuous Output Current (rms) 8.8 A", "note": "Rated continuous rms current on page 2."}
+{"i": 49, "verdict": "ok", "pdf_says": "Control Specs: Feedback Support Hall", "note": "Feedback supported for AFSDR-U400RQ on page 2."}
+{"i": 50, "verdict": "ok", "pdf_says": "Control Specs: Feedback Support Hall", "note": "Feedback supported for AFSDR-U400RT on page 2."}
+{"i": 51, "verdict": "ok", "pdf_says": "Control Specs: Feedback Support Hall", "note": "Feedback supported for AFSDR-U500RA on page 2."}
+{"i": 52, "verdict": "ok", "pdf_says": "Control Specs: Feedback Support Hall", "note": "Feedback supported for AFSDR-U1K0RQ on page 2."}
+{"i": 53, "verdict": "ok", "pdf_says": "Control Specs: Feedback Support Hall", "note": "Feedback supported for AFSDR-U1K0RT on page 2."}
+{"i": 54, "verdict": "ok", "pdf_says": "Control Specs: Feedback Support Incremental Encoder", "note": "Feedback supported for AFSDR-U1K0RAE on page 2."}
+{"i": 55, "verdict": "ok", "pdf_says": "General Specs: Ambient Temperature 0℃ ~ +40℃", "note": "Cooling required above 40℃ on page 3."}
+{"i": 56, "verdict": "ok", "pdf_says": "RS-485 Specs: Modbus Protocol (Modbus RTU or Modbus ASCII)", "note": "Baud rates up to 115200 bps on page 3."}
+{"i": 57, "verdict": "ok", "pdf_says": "Model BVPC-F190CE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 58, "verdict": "ok", "pdf_says": "Power Specs: Power Supply Voltage 12VDC ~ 70VDC", "note": "Main power supply range on page 1."}
+{"i": 59, "verdict": "ok", "pdf_says": "Power Specs: Rated Continuous Output Current 95 Arms", "note": "Continuous current rating on page 1."}
+{"i": 60, "verdict": "ok", "pdf_says": "Power Specs: Peak Output Current 190 A", "note": "Peak current rating on page 1."}
+{"i": 61, "verdict": "ok", "pdf_says": "Power Specs: Operating Temperature -20 ~ 45 degC", "note": "Operating temp range on page 1."}
+{"i": 62, "verdict": "ok", "pdf_says": "Power Specs: Storage Temperature -20 ~ 70 degC", "note": "Storage temp range on page 1."}
+{"i": 63, "verdict": "ok", "pdf_says": "Power Specs: Motor Feedback Supported Incremental encoder, Hall", "note": "Feedback support on page 1."}
+{"i": 64, "verdict": "ok", "pdf_says": "Control Specs: RS232 115200 bps Modbus RTU/ASCII", "note": "RS232 interface on page 2."}
+{"i": 65, "verdict": "ok", "pdf_says": "Control Specs: RS485 115200 bps Modbus RTU/ASCII", "note": "RS485 interface on page 2."}
+{"i": 66, "verdict": "ok", "pdf_says": "Control Specs: CAN BUS 1Mps CANopen", "note": "CAN BUS interface on page 2."}
+{"i": 67, "verdict": "ok", "pdf_says": "Model BVPC-F190CE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 68, "verdict": "ok", "pdf_says": "電源規格: 動力電源 12VDC ~ 70VDC", "note": "主電源電壓範圍第1頁。"}
+{"i": 69, "verdict": "ok", "pdf_says": "電源規格: 最大連續輸出電流 95 Arms", "note": "額定連續輸出電流第1頁。"}
+{"i": 70, "verdict": "ok", "pdf_says": "電源規格: 峰值電流 190 A", "note": "最大峰值電流第1頁。"}
+{"i": 71, "verdict": "ok", "pdf_says": "電源規格: 工作溫度 -20 ~ 45 ℃", "note": "工作環境溫度範圍第1頁。"}
+{"i": 72, "verdict": "ok", "pdf_says": "電源規格: 保存溫度 -20 ~ 70 ℃", "note": "保存溫度範圍第1頁。"}
+{"i": 73, "verdict": "ok", "pdf_says": "輸入輸出: 馬達反饋信號 多線/簡線式增量差分編碼器、霍爾信號", "note": "馬達反饋規格第2頁。"}
+{"i": 74, "verdict": "ok", "pdf_says": "輸入輸出: RS232 115200 bps 可連接 PC 調試軟件或控制", "note": "RS232介面第1頁。"}
+{"i": 75, "verdict": "ok", "pdf_says": "輸入輸出: RS485 115200 bps Modbus RTU/ASCII", "note": "RS485通訊規格第2頁。"}
+{"i": 76, "verdict": "ok", "pdf_says": "輸入輸出: CAN BUS 1Mps CANopen", "note": "CAN通訊規格第2頁。"}
+{"i": 77, "verdict": "ok", "pdf_says": "Model DEV□-F050CE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 78, "verdict": "ok", "pdf_says": "基本規格: 動力電源 24VDC ~ 70VDC", "note": "主動力電源規格第1頁。"}
+{"i": 79, "verdict": "ok", "pdf_says": "特點: 寬電壓使用範圍 (20 ~ 70 VDC)", "note": "特點說明電壓使用範圍第1頁。"}
+{"i": 80, "verdict": "ok", "pdf_says": "產品型號看法: ③ 電源電壓 F : 20~70VDC", "note": "型號代碼定義電源電壓第1頁。"}
+{"i": 81, "verdict": "ok", "pdf_says": "CN7 I/O連接器: Pin 15 CTRL+ 控制電源輸入(20~70VDC)", "note": "控制電源輸入電壓規格第3頁。"}
+{"i": 82, "verdict": "ok", "pdf_says": "基本規格: 最大連續輸出電流 25 A (單路)", "note": "單路最大連續輸出電流第1頁。"}
+{"i": 83, "verdict": "ok", "pdf_says": "基本規格: 峰值電流 50 A (單路)", "note": "單路峰值電流第1頁。"}
+{"i": 84, "verdict": "ok", "pdf_says": "基本規格: 工作溫度 -20 ~ 45 ℃", "note": "工作溫度規格第1頁。"}
+{"i": 85, "verdict": "ok", "pdf_says": "基本規格: 保存溫度 -20 ~ 70 ℃", "note": "保存溫度規格第1頁。"}
+{"i": 86, "verdict": "ok", "pdf_says": "基本規格: 反饋信號 增量差分編碼器、霍爾信號", "note": "反饋信號規格第1頁。"}
+{"i": 87, "verdict": "ok", "pdf_says": "輸入規格: RS232 115200 bps 可連接 PC 調試軟件或控制", "note": "RS232規格第1頁。"}
+{"i": 88, "verdict": "ok", "pdf_says": "輸入規格: RS485 115200 bps Modbus RTU/ASCII", "note": "RS485通訊規格第1頁。"}
+{"i": 89, "verdict": "ok", "pdf_says": "輸入規格: RS485 115200 bps Modbus RTU/ASCII", "note": "RS485通訊規格第1頁。"}
+{"i": 90, "verdict": "ok", "pdf_says": "2.2 產品型號識別: ③ 電源電壓 F ：20~70VDC", "note": "型號識別編號第3頁。"}
+{"i": 91, "verdict": "ok", "pdf_says": "2.2 Product number code: ③ Power Supply Voltage F : 20~70VDC", "note": "Model code description on page 3."}
+{"i": 92, "verdict": "ok", "pdf_says": "3.1 工作環境: 工作環境溫度 0 ℃至+40 ℃", "note": "高於40℃請加風扇散熱第6頁。"}
+{"i": 93, "verdict": "ok", "pdf_says": "3.1 Environment: Operating ambient temperature 0℃ to +40℃", "note": "Operating ambient temperature on page 6."}
+{"i": 94, "verdict": "ok", "pdf_says": "Model EVDR-K045CQ listed in table/code", "note": "Model code verified on page 1."}
+{"i": 95, "verdict": "ok", "pdf_says": "Model EVDR-K045CQE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 96, "verdict": "ok", "pdf_says": "Model EVDR-N045CQ listed in table/code", "note": "Model code verified on page 1."}
+{"i": 97, "verdict": "ok", "pdf_says": "Model EVDR-N045CQE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 98, "verdict": "ok", "pdf_says": "Model EVER-N045CQE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 99, "verdict": "ok", "pdf_says": "Model EVDR-K045CQ listed in table/code", "note": "Model code verified on page 1."}
+{"i": 100, "verdict": "ok", "pdf_says": "Model EVDR-K045CQE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 101, "verdict": "ok", "pdf_says": "Model EVDR-N045CQ listed in table/code", "note": "Model code verified on page 1."}
+{"i": 102, "verdict": "ok", "pdf_says": "Model EVDR-N045CQE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 103, "verdict": "ok", "pdf_says": "Model EVER-N045CQE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 104, "verdict": "ok", "pdf_says": "Product Line: EVDR-K045CQ Voltage 12 VDC", "note": "Product Line table on page 1."}
+{"i": 105, "verdict": "ok", "pdf_says": "Product Line: EVDR-K045CQ Output Power 200 W", "note": "Product Line table on page 1."}
+{"i": 106, "verdict": "ok", "pdf_says": "Product Line: Max. Peak Output Current 45 A", "note": "Product Line table on page 1."}
+{"i": 107, "verdict": "ok", "pdf_says": "Product Line: Continuous Output Current 22.5 A", "note": "Product Line table on page 1."}
+{"i": 108, "verdict": "ok", "pdf_says": "Product Line: EVDR-K045CQE Voltage 24 VDC", "note": "Product Line table on page 1."}
+{"i": 109, "verdict": "ok", "pdf_says": "Product Line: EVDR-K045CQE Output Power 350 W", "note": "Product Line table on page 1."}
+{"i": 110, "verdict": "ok", "pdf_says": "Product Line: Max. Peak Output Current 45 A", "note": "Product Line table on page 1."}
+{"i": 111, "verdict": "ok", "pdf_says": "Product Line: Continuous Output Current 22.5 A", "note": "Product Line table on page 1."}
+{"i": 112, "verdict": "ok", "pdf_says": "Product Line: EVDR-N045CQ Voltage 48 VDC", "note": "Product Line table on page 1."}
+{"i": 113, "verdict": "ok", "pdf_says": "Product Line: EVDR-N045CQ Output Power 750 W", "note": "Product Line table on page 1."}
+{"i": 114, "verdict": "ok", "pdf_says": "Product Line: Max. Peak Output Current 45 A", "note": "Product Line table on page 1."}
+{"i": 115, "verdict": "ok", "pdf_says": "Product Line: Continuous Output Current 22.5 A", "note": "Product Line table on page 1."}
+{"i": 116, "verdict": "ok", "pdf_says": "Product Line: EVDR-N045CQE Voltage 48 VDC", "note": "Product Line table on page 1."}
+{"i": 117, "verdict": "ok", "pdf_says": "Product Line: EVDR-N045CQE Output Power 750 W", "note": "Product Line table on page 1."}
+{"i": 118, "verdict": "ok", "pdf_says": "Product Line: Max. Peak Output Current 45 A", "note": "Product Line table on page 1."}
+{"i": 119, "verdict": "ok", "pdf_says": "Product Line: Continuous Output Current 22.5 A", "note": "Product Line table on page 1."}
+{"i": 120, "verdict": "ok", "pdf_says": "Product Line: EVER-N045CQE Voltage 48 VDC", "note": "Product Line table on page 1."}
+{"i": 121, "verdict": "ok", "pdf_says": "Product Line: EVER-N045CQE Output Power 750 W", "note": "Product Line table on page 1."}
+{"i": 122, "verdict": "ok", "pdf_says": "Product Line: Max. Peak Output Current 45 A", "note": "Product Line table on page 1."}
+{"i": 123, "verdict": "ok", "pdf_says": "Product Line: Continuous Output Current 22.5 A", "note": "Product Line table on page 1."}
+{"i": 124, "verdict": "ok", "pdf_says": "產品列表: EVDR-K045CQ 額定電壓 24 VDC", "note": "產品列表額定電壓第1頁。"}
+{"i": 125, "verdict": "ok", "pdf_says": "產品列表: EVDR-K045CQ 額定功率 350 W", "note": "產品列表額定功率第1頁。"}
+{"i": 126, "verdict": "ok", "pdf_says": "產品列表: 最大輸出電流 45 A", "note": "產品列表最大輸出電流第1頁。"}
+{"i": 127, "verdict": "ok", "pdf_says": "產品列表: 連續輸出電流 22.5 A", "note": "產品列表連續輸出電流第1頁。"}
+{"i": 128, "verdict": "ok", "pdf_says": "產品列表: EVDR-K045CQE 額定電壓 24 VDC", "note": "產品列表額定電壓第1頁。"}
+{"i": 129, "verdict": "ok", "pdf_says": "產品列表: EVDR-K045CQE 額定功率 350 W", "note": "產品列表額定功率第1頁。"}
+{"i": 130, "verdict": "ok", "pdf_says": "產品列表: 最大輸出電流 45 A", "note": "產品列表最大輸出電流第1頁。"}
+{"i": 131, "verdict": "ok", "pdf_says": "產品列表: 連續輸出電流 22.5 A", "note": "產品列表連續輸出電流第1頁。"}
+{"i": 132, "verdict": "ok", "pdf_says": "產品列表: EVDR-N045CQ 額定電壓 48 VDC", "note": "產品列表額定電壓第1頁。"}
+{"i": 133, "verdict": "ok", "pdf_says": "產品列表: EVDR-N045CQ 額定功率 750 W", "note": "產品列表額定功率第1頁。"}
+{"i": 134, "verdict": "ok", "pdf_says": "產品列表: 最大輸出電流 45 A", "note": "產品列表最大輸出電流第1頁。"}
+{"i": 135, "verdict": "ok", "pdf_says": "產品列表: 連續輸出電流 22.5 A", "note": "產品列表連續輸出電流第1頁。"}
+{"i": 136, "verdict": "ok", "pdf_says": "產品列表: EVDR-N045CQE 額定電壓 48 VDC", "note": "產品列表額定電壓第1頁。"}
+{"i": 137, "verdict": "ok", "pdf_says": "產品列表: EVDR-N045CQE 額定功率 750 W", "note": "產品列表額定功率第1頁。"}
+{"i": 138, "verdict": "ok", "pdf_says": "產品列表: 最大輸出電流 45 A", "note": "產品列表最大輸出電流第1頁。"}
+{"i": 139, "verdict": "ok", "pdf_says": "產品列表: 連續輸出電流 22.5 A", "note": "產品列表連續輸出電流第1頁。"}
+{"i": 140, "verdict": "ok", "pdf_says": "產品列表: EVER-N045CQE 額定電壓 48 VDC", "note": "產品列表額定電壓第1頁。"}
+{"i": 141, "verdict": "ok", "pdf_says": "產品列表: EVER-N045CQE 額定功率 750 W", "note": "產品列表額定功率第1頁。"}
+{"i": 142, "verdict": "ok", "pdf_says": "產品列表: 最大輸出電流 45 A", "note": "產品列表最大輸出電流第1頁。"}
+{"i": 143, "verdict": "ok", "pdf_says": "產品列表: 連續輸出電流 22.5 A", "note": "產品列表連續輸出電流第1頁。"}
+{"i": 144, "verdict": "ok", "pdf_says": "Specifications: Rated Output Power 350 W W (under 24V column)", "note": "Combined K045CQ/K045CQE column header."}
+{"i": 145, "verdict": "ok", "pdf_says": "Specifications: DC Supply Rated Voltage 24 V VDC", "note": "Combined K045CQ/K045CQE column header."}
+{"i": 146, "verdict": "ok", "pdf_says": "General Specifications: Ambient Temperature 0℃ ~ +40℃", "note": "External cooling required above 40℃ on page 4."}
+{"i": 147, "verdict": "ok", "pdf_says": "一般規格: 環境溫度 0℃ ~ +40℃", "note": "高於40℃請加風扇散熱第3頁。"}
+{"i": 148, "verdict": "ok", "pdf_says": "工作環境: 工作環境溫度 0℃ – +40℃", "note": "工作環境溫度第6頁。"}
+{"i": 149, "verdict": "ok", "pdf_says": "Control Specifications: Feedback Supported Halls", "note": "Feedback specification for EVDR-K045CQ on page 2."}
+{"i": 150, "verdict": "ok", "pdf_says": "控制規格: 支援馬達回授信號 霍爾", "note": "EVDR-K045CQ馬達回授規格第2頁。"}
+{"i": 151, "verdict": "ok", "pdf_says": "Control Specifications: Feedback Supported Halls", "note": "Feedback specification for EVDR-N045CQ on page 2."}
+{"i": 152, "verdict": "ok", "pdf_says": "控制規格: 支援馬達回授信號 霍爾", "note": "EVDR-N045CQ馬達回授規格第2頁。"}
+{"i": 153, "verdict": "ok", "pdf_says": "Control Specifications: Feedback Supported Incremental encoder", "note": "Feedback specification for EVDR-K045CQE on page 2."}
+{"i": 154, "verdict": "ok", "pdf_says": "控制規格: 支援馬達回授信號 相對型簡線式編碼器", "note": "EVDR-K045CQE馬達回授規格第2頁。"}
+{"i": 155, "verdict": "ok", "pdf_says": "Control Specifications: Feedback Supported Incremental encoder", "note": "Feedback specification for EVDR-N045CQE on page 2."}
+{"i": 156, "verdict": "ok", "pdf_says": "控制規格: 支援馬達回授信號 相對型簡線式編碼器", "note": "EVDR-N045CQE馬達回授規格第2頁。"}
+{"i": 157, "verdict": "ok", "pdf_says": "Product Line: Function lists Encoder Model", "note": "Function column on page 1."}
+{"i": 158, "verdict": "ok", "pdf_says": "RS-485 Specs: Communication Protocol Modbus protocol", "note": "Modbus RTU or ASCII on page 3."}
+{"i": 159, "verdict": "ok", "pdf_says": "RS-485 Specs: Electrical Characteristics EIA-485", "note": "EIA-485 twisted-pair wire on page 3."}
+{"i": 160, "verdict": "ok", "pdf_says": "COMMAND SOURCE lists RS-485/RS-232 Communication", "note": "Command sources listed on page 1."}
+{"i": 161, "verdict": "ok", "pdf_says": "RS-485通訊規格: 支援通訊協定 Modbus 協定", "note": "Modbus RTU/ASCII第3頁。"}
+{"i": 162, "verdict": "ok", "pdf_says": "RS-485通訊規格: 電器特性 EIA-485", "note": "EIA-485雙絞線第3頁。"}
+{"i": 163, "verdict": "ok", "pdf_says": "CN4[通訊連接器]: RS-232 與 RS-485 通訊連接器", "note": "CN4連接器說明第5頁。"}
+{"i": 164, "verdict": "ok", "pdf_says": "Model LC1R-L025R listed in table/code", "note": "Model code verified on page 1."}
+{"i": 165, "verdict": "ok", "pdf_says": "1.2 基本規格: 動力電源 20 ~ 58 VDC", "note": "動力電源規格第1頁。"}
+{"i": 166, "verdict": "ok", "pdf_says": "1.2 基本規格: 最大連續輸出電流 25 A", "note": "基本規格連續電流第1頁。"}
+{"i": 167, "verdict": "ok", "pdf_says": "1.1 產品型號識別: 4 額定電流 025 : 25A", "note": "型號代碼定義額定電流第1頁。"}
+{"i": 168, "verdict": "ok", "pdf_says": "1.2 基本規格: 峰值電流 50 A", "note": "基本規格峰值電流第1頁。"}
+{"i": 169, "verdict": "ok", "pdf_says": "1.2 基本規格: 工作溫度 -20 ~ 40 ℃", "note": "基本規格表工作溫度第1頁。"}
+{"i": 170, "verdict": "ok", "pdf_says": "3.1 工作環境: 工作環境溫度 0℃ ~ 40℃", "note": "安裝工作環境溫度第5頁。"}
+{"i": 171, "verdict": "ok", "pdf_says": "1.2 基本規格: 保存溫度 -20 ~ 70 ℃", "note": "基本規格保存溫度第1頁。"}
+{"i": 172, "verdict": "ok", "pdf_says": "1.2 基本規格: 反饋信號 霍爾信號", "note": "反饋信號規格第1頁。"}
+{"i": 173, "verdict": "ok", "pdf_says": "1.1 產品型號識別: 2 通訊功能 R : UART/RS485", "note": "通訊功能代碼第1頁。"}
+{"i": 174, "verdict": "ok", "pdf_says": "Model M1C-N016RE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 175, "verdict": "ok", "pdf_says": "1.2 基本規格: 動力電源 20 ~ 58 VDC", "note": "動力電源規格第1頁。"}
+{"i": 176, "verdict": "ok", "pdf_says": "1.2 基本規格: 最大連續輸出電流 16 A", "note": "連續輸出電流第1頁。"}
+{"i": 177, "verdict": "ok", "pdf_says": "1.2 基本規格: 峰值電流 32 A", "note": "峰值電流規格第1頁。"}
+{"i": 178, "verdict": "ok", "pdf_says": "1.2 基本規格: 工作溫度 -20 ~ 45 ℃", "note": "基本規格工作溫度第1頁。"}
+{"i": 179, "verdict": "ok", "pdf_says": "1.2 基本規格: 保存溫度 -20 ~ 70 ℃", "note": "保存溫度規格第1頁。"}
+{"i": 180, "verdict": "ok", "pdf_says": "Model M1E-N016RE listed in table/code", "note": "Model code verified on page 1."}
+{"i": 181, "verdict": "ok", "pdf_says": "1.2 基本規格: 動力電源 20 ~ 58 VDC", "note": "動力電源規格第1頁。"}
+{"i": 182, "verdict": "ok", "pdf_says": "1.2 基本規格: 最大連續輸出電流 16 A", "note": "連續輸出電流第1頁。"}
+{"i": 183, "verdict": "ok", "pdf_says": "1.2 基本規格: 峰值電流 32 A", "note": "峰值電流規格第1頁。"}
+{"i": 184, "verdict": "ok", "pdf_says": "1.2 基本規格: 工作溫度 -20 ~ 45 ℃", "note": "基本規格工作溫度第1頁。"}
+{"i": 185, "verdict": "ok", "pdf_says": "1.2 基本規格: 保存溫度 -20 ~ 70 ℃", "note": "保存溫度規格第1頁。"}
+{"i": 186, "verdict": "ok", "pdf_says": "1.2 基本規格: 反饋信號 增量差分編碼器(解析度可設定)、霍爾信號", "note": "M1C-N016RE反饋信號規格第1頁。"}
+{"i": 187, "verdict": "ok", "pdf_says": "1.2 基本規格: 反饋信號 增量差分編碼器(解析度可設定)、霍爾信號、絕對型編碼器", "note": "M1E-N016RE反饋信號規格第1頁。"}
+{"i": 188, "verdict": "ok", "pdf_says": "1.3 通訊功能: UART: 115200 bps, Modbus ASCII", "note": "通訊介面規格第1頁。"}
+{"i": 189, "verdict": "ok", "pdf_says": "1.3 通訊功能: RS485: 115200 bps, Modbus RTU/ASCII", "note": "通訊介面規格第1頁。"}
+{"i": 190, "verdict": "ok", "pdf_says": "1.3 通訊功能: CAN BUS: 1Mps, CANopen", "note": "通訊介面規格第1頁。"}
+{"i": 191, "verdict": "ok", "pdf_says": "1.3 通訊功能: EtherCat : 100Mps,Cia402", "note": "通訊介面規格第1頁。"}
+{"i": 192, "verdict": "ok", "pdf_says": "3.1 工作環境: 工作環境溫度 0℃ ~ 40℃", "note": "安裝環境工作溫度第5頁。"}
+{"i": 193, "verdict": "ok", "pdf_says": "3.1 Work environment: Operating ambient temperature 0 ℃ to +40 ℃", "note": "Operating ambient temperature on page 6."}
+{"i": 194, "verdict": "ok", "pdf_says": "3.1 工作環境: 工作環境溫度 0 ℃至+40 ℃", "note": "工作環境溫度第6頁。"}
+{"i": 195, "verdict": "ok", "pdf_says": "Model OMS1C-N010RE listed in table/code", "note": "Model code verified on page 2."}
+{"i": 196, "verdict": "ok", "pdf_says": "Power Specs: Rated supply voltage VDC 24 ~ 48", "note": "Supply voltage on page 2."}
+{"i": 197, "verdict": "ok", "pdf_says": "Power Specs: Rated output current (rms) A 10", "note": "Rated output current on page 2."}
+{"i": 198, "verdict": "ok", "pdf_says": "Power Specs: Maximum output current (rms) A 20 for 10 sec", "note": "Max output current on page 2."}
+{"i": 199, "verdict": "ok", "pdf_says": "Operating Environment: Ambient temperature 0 to 40 degC", "note": "Operating temperature on page 3."}
+{"i": 200, "verdict": "ok", "pdf_says": "Storage Environment: Ambient temperature -25 to 70 degC", "note": "Storage temperature on page 3."}
+{"i": 201, "verdict": "ok", "pdf_says": "Control Specs: Motor: 12+ bit Mag Enc; Reducer: 12+ bit Mag Enc", "note": "Dual magnetic encoder feedback on page 2."}
+{"i": 202, "verdict": "ok", "pdf_says": "Comm Specs: CANOpen, 1Mps, CiA301 / CiA402 device profile", "note": "CANOpen interface on page 2."}
+{"i": 203, "verdict": "ok", "pdf_says": "Comm Specs: UART Modbus RTU, 115200bps", "note": "UART interface on page 2."}
+{"i": 204, "verdict": "ok", "pdf_says": "Model OMS2C-N015RE listed in table/code", "note": "Model code verified on page 2."}
+{"i": 205, "verdict": "ok", "pdf_says": "Power Specs: Rated supply voltage VDC 24 ~ 48", "note": "Supply voltage on page 2."}
+{"i": 206, "verdict": "ok", "pdf_says": "Operating Environment: Ambient temperature 0 to 40 degC", "note": "Operating temperature on page 3."}
+{"i": 207, "verdict": "ok", "pdf_says": "Storage Environment: Ambient temperature -25 to 70 degC", "note": "Storage temperature on page 3."}
+{"i": 208, "verdict": "ok", "pdf_says": "Control Specs: Motor: 12+ bit Mag Enc; Reducer: 12+ bit Mag Enc", "note": "Dual magnetic encoder on page 2."}
+{"i": 209, "verdict": "ok", "pdf_says": "Power Specs: Rated output current (rms) 15", "note": "Rated current for OMS2C-N015RE on page 2."}
+{"i": 210, "verdict": "ok", "pdf_says": "Power Specs: Maximum output current (rms) 45", "note": "Peak current for OMS2C-N015RE on page 2."}
+{"i": 211, "verdict": "ok", "pdf_says": "Model OMS2E-N015RE listed in table/code", "note": "Model code verified on page 2."}
+{"i": 212, "verdict": "ok", "pdf_says": "Power Specs: Rated supply voltage VDC 24 ~ 48", "note": "Supply voltage on page 2."}
+{"i": 213, "verdict": "ok", "pdf_says": "Operating Environment: Ambient temperature 0 to 40 degC", "note": "Operating temperature on page 3."}
+{"i": 214, "verdict": "ok", "pdf_says": "Storage Environment: Ambient temperature -25 to 70 degC", "note": "Storage temperature on page 3."}
+{"i": 215, "verdict": "ok", "pdf_says": "Control Specs: Motor: 12+ bit Mag Enc; Reducer: 12+ bit Mag Enc", "note": "Dual magnetic encoder on page 2."}
+{"i": 216, "verdict": "ok", "pdf_says": "Power Specs: Rated output current (rms) 15", "note": "Rated current for OMS2E-N015RE on page 2."}
+{"i": 217, "verdict": "ok", "pdf_says": "Power Specs: Maximum output current (rms) 45", "note": "Peak current for OMS2E-N015RE on page 2."}
+{"i": 218, "verdict": "ok", "pdf_says": "Model OMS2C-N030RE listed in table/code", "note": "Model code verified on page 2."}
+{"i": 219, "verdict": "ok", "pdf_says": "Power Specs: Rated supply voltage VDC 24 ~ 48", "note": "Supply voltage on page 2."}
+{"i": 220, "verdict": "ok", "pdf_says": "Operating Environment: Ambient temperature 0 to 40 degC", "note": "Operating temperature on page 3."}
+{"i": 221, "verdict": "ok", "pdf_says": "Storage Environment: Ambient temperature -25 to 70 degC", "note": "Storage temperature on page 3."}
+{"i": 222, "verdict": "ok", "pdf_says": "Control Specs: Motor: 12+ bit Mag Enc; Reducer: 12+ bit Mag Enc", "note": "Dual magnetic encoder on page 2."}
+{"i": 223, "verdict": "ok", "pdf_says": "Power Specs: Rated output current (rms) 30A", "note": "Rated current for OMS2C-N030RE on page 2."}
+{"i": 224, "verdict": "ok", "pdf_says": "Power Specs: Maximum output current (rms) 60", "note": "Peak current for OMS2C-N030RE on page 2."}
+{"i": 225, "verdict": "ok", "pdf_says": "Model OMS2E-N030RE listed in table/code", "note": "Model code verified on page 2."}
+{"i": 226, "verdict": "ok", "pdf_says": "Power Specs: Rated supply voltage VDC 24 ~ 48", "note": "Supply voltage on page 2."}
+{"i": 227, "verdict": "ok", "pdf_says": "Operating Environment: Ambient temperature 0 to 40 degC", "note": "Operating temperature on page 3."}
+{"i": 228, "verdict": "ok", "pdf_says": "Storage Environment: Ambient temperature -25 to 70 degC", "note": "Storage temperature on page 3."}
+{"i": 229, "verdict": "ok", "pdf_says": "Control Specs: Motor: 12+ bit Mag Enc; Reducer: 12+ bit Mag Enc", "note": "Dual magnetic encoder on page 2."}
+{"i": 230, "verdict": "ok", "pdf_says": "Power Specs: Rated output current (rms) 30A", "note": "Rated current for OMS2E-N030RE on page 2."}
+{"i": 231, "verdict": "ok", "pdf_says": "Power Specs: Maximum output current (rms) 60", "note": "Peak current for OMS2E-N030RE on page 2."}
+{"i": 232, "verdict": "ok", "pdf_says": "Comm Specs: UART Modbus RTU, 115200bps", "note": "UART interface on page 2."}
+{"i": 233, "verdict": "ok", "pdf_says": "Model RMS1E-N012RE listed in table/code", "note": "Model code verified on page 2."}
+{"i": 234, "verdict": "ok", "pdf_says": "Power Specs: Rated supply voltage VDC 24 ~ 48", "note": "Supply voltage on page 2."}
+{"i": 235, "verdict": "ok", "pdf_says": "Power Specs: Rated output current (rms) A 12", "note": "Rated current on page 2."}
+{"i": 236, "verdict": "ok", "pdf_says": "Power Specs: Maximum output current (rms) A 40 for 10 sec", "note": "Peak current on page 2."}
+{"i": 237, "verdict": "ok", "pdf_says": "Operating Environment: Ambient temperature 0 to 40 degC", "note": "Operating temperature on page 3."}
+{"i": 238, "verdict": "ok", "pdf_says": "Storage Environment: Ambient temperature -25 to 70 degC", "note": "Storage temperature on page 3."}
+{"i": 239, "verdict": "ok", "pdf_says": "Control Specs: off-axis ring Motor: 14+bit; Reducer: 14+bit", "note": "Dual off-axis ring encoders on page 2."}
+{"i": 240, "verdict": "ok", "pdf_says": "Control Specs: Auxiliary Encoder RS422 / RS485 / SSI / BiSS", "note": "Auxiliary encoder interface on page 2."}
+{"i": 241, "verdict": "ok", "pdf_says": "Comm Specs: EtherCAT CiA402 CSP, PP, PV, CST, PT, HM", "note": "EtherCAT interface on page 2."}
+{"i": 242, "verdict": "ok", "pdf_says": "Comm Specs: UART Modbus RTU, 115200bps", "note": "UART interface on page 2."}

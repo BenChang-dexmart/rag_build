@@ -20,3 +20,7 @@ corpus_v3/jobs/
 index_mvp3/
 docs/engineering-confirm-v2/pages/
 docs/engineering-confirm-v2.zip
+
+# local tool logs; source manual PDFs (same policy as tech file/*.pdf)
+.playwright-mcp/
+驅動器手冊/
