@@ -890,7 +890,7 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
         graph_passages = []
         chain_facts = []
         graph_used = False
-        if os.environ.get("DEXRAG_GRAPH2") == "1":
+        if os.environ.get("DEXRAG_GRAPH2_FACT") == "1":
             import graph1
             if gold is None:
                 products, ids, retrieved_passages = engine.retrieve_chunks(question)
@@ -978,7 +978,8 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                 retrieved_passages = list(manual)
         graph2_enabled = os.environ.get("DEXRAG_GRAPH2") == "1"
         graph2_reasoning = graph2_enabled and kind == "reasoning"
-        if graph2_enabled and kind == "selection" and products:
+        graph2_fact_enabled = os.environ.get("DEXRAG_GRAPH2_FACT") == "1"
+        if graph2_fact_enabled and kind == "selection" and products:
             import graph1
             if graph1.link(question, products):
                 graph_route_used = True

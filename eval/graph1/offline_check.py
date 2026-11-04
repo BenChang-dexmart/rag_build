@@ -20,12 +20,16 @@ TARGETS = {
 
 
 def main() -> None:
+    global RULE
+    import retrieve
+    RULE = retrieve.Analyzer(retrieve.DEFAULT)
     questions = [json.loads(line) for line in QUESTIONS.read_text("utf-8").splitlines() if line.strip()]
     rows = []
     for item in questions:
         if item.get("type") != "reasoning":
             continue
-        products = reason.resolve_products(item["question"])
+        # Same products as the live path: named products, else the rule router's routed products.
+        products = reason.resolve_products(item["question"]) or RULE.route(item["question"])
         pages = graph1.pages(item["question"], products)
         found = [(str(row[0]), int(row[1])) for row in pages]
         gold = {(str(row["doc_id"]), int(row["page"])) for row in item.get("gold", [])

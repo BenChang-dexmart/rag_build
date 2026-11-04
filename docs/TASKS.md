@@ -63,6 +63,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [ ] demo_purge（11/9 DEMO 結束後）@claude_2
 
 ## 今天完成
+- [x] Graph-1／Graph-2 rag-reviewer 修正 @Codex 2026-11-05
+  fact／selection 圖使用改由 `DEXRAG_GRAPH2_FACT=1` 控制；`DEXRAG_GRAPH2=1` 單獨只作用推論路線。無產品時不產生圖頁或 chain；chain 限兩跳、阻擋其他警報碼並保留可達 reset。kind 依 key prefix 正規化，未映射項目丟棄並計數。測試 79 passed、2 subtests；build 2,417 kept／4 dropped（kind 4）。離線檢查改用與線上相同的產品（具名產品，否則規則路由，例如 omx）後 reasoning 17/26 hit@all、15/26 hit@4，不變。新開發題 dev_g3（30 題，可看）只用圖 11/30：多數題目沒連到任何節點（「error code 15」「30 ms 急速閃爍」等說法），正確頁上其實有邊 → 下一步改實體連結。
 - [x] A1＋A2 補 Graph-1 缺口 @Codex 2026-11-05
   1,840 → 2,593 條（0 條引文無效）。表頁處理：I/O 61/62、保護 60/60、協定 196/198（其餘標「無故障知識」）；檢查邊 35 → 134、重置 → 222。離線只用圖：12 題 11/12、推論題 17/26。修 hex 範圍鍵當機。commit 4a87220。
 - [x] A5 推論輸出記錄檢索到的頁 @Codex 2026-11-05

@@ -17,7 +17,7 @@ _NUM_PATTERN=r'(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|ä¸€|ä
 _INDEX_CACHE={}
 _LOADED_EDGES=None
 _QUERY_STOPWORDS={'the','and','for','with','does','when','what','that','from','this','have','will','then','which','after','before','into'}
-_GRAPH_KINDS={'blink','cause','check','condition','state','behaviour','meaning','param','alarm'}
+_GRAPH_KINDS={'blink','cause','check','condition','state','behaviour','meaning','param','alarm','protocol'}
 _ENTITY_RELS={'indicated_by','means','function','triggers','state_effect','behaviour'}
 _REL_ORDER={**{r:0 for r in _ENTITY_RELS},'caused_by':1,'check':2,'reset':3}
 
@@ -48,16 +48,16 @@ def _values(value):
 
 def _normalize_kind(kind, key=''):
     value=str(kind or '').casefold().strip()
-    if value in _GRAPH_KINDS:return value
-    if value.startswith('cause:') or value=='cause':return 'cause'
     aliases={'behavior':'behaviour','protocol_behavior':'behaviour','function':'meaning',
              'parameter':'param','parameter_number':'param','alarm_code':'alarm',
-             'blink_count':'blink','check_item':'check','protection_condition':'condition'}
-    value=aliases.get(value,value)
-    if value in _GRAPH_KINDS:return value
+             'blink_count':'blink','check_item':'check','protection':'condition',
+             'protection_condition':'condition'}
     prefix=str(key or '').split(':',1)[0].casefold()
     prefix=aliases.get(prefix,prefix)
-    return prefix if prefix in _GRAPH_KINDS else 'cause'
+    if prefix in _GRAPH_KINDS:return prefix
+    value=aliases.get(value,value)
+    if value in _GRAPH_KINDS:return value
+    return None
 
 def _source_lang(doc_id, quote):
     doc=str(doc_id or '').casefold()
@@ -169,13 +169,16 @@ def valid(r):
 
 def build():
     global _LOADED_EDGES
-    keep=[]; dropped=[]
+    keep=[]; dropped=[]; dropped_kind=0
     for f in sorted(PARTS.glob('*.jsonl')):
         for ln in f.read_text('utf8').splitlines():
             if not ln.strip():continue
             r=json.loads(ln)
             r['dst']=dict(r.get('dst') or {})
             r['dst']['kind']=_normalize_kind(r['dst'].get('kind'),r['dst'].get('key'))
+            if r['dst']['kind'] is None:
+                dropped.append(r); dropped_kind+=1
+                continue
             (keep if valid(r) else dropped).append(r)
     dedup=[]; seen=set()
     for r in keep:
@@ -188,7 +191,7 @@ def build():
     from collections import Counter
     a=Counter(x['doc_id'] for x in dedup); b=Counter(x.get('doc_id','unknown') for x in dropped)
     for d in sorted(set(a)|set(b)): print(f'{d}: kept {a[d]}, dropped {b[d]}')
-    print(f'total kept {len(dedup)}, dropped {len(dropped)}')
+    print(f'total kept {len(dedup)}, dropped {len(dropped)} (kind {dropped_kind})')
     return dedup
 
 def load():
@@ -249,13 +252,8 @@ def link(question, products):
     return list(dict.fromkeys(found))
 
 def pages(question, products, hops=2):
+    if not products:return []
     toks=set(link(question,products))
-    if not products:
-        try:
-            import reason
-            products=reason.resolve_products(question)
-        except Exception:
-            products=[]
     productset=list(products or [])
     edges=load(); selected=[]; seen_edges=set(); frontier=set(toks)
     def allowed(e):
@@ -300,6 +298,7 @@ def pages(question, products, hops=2):
 
 def chain(question, products, cap=8):
     """Return linked graph facts as an ordered, language-preferred premise chain."""
+    if not products:return []
     try:limit=max(0,int(cap))
     except (TypeError,ValueError):limit=0
     if limit==0:return []
@@ -308,21 +307,44 @@ def chain(question, products, cap=8):
     def allowed(fact):
         actual=(fact.get('src') or {}).get('product')
         return not productset or any(_product_matches(p,actual) for p in productset)
-    for _ in range(4):
+    linked_codes={key for key in toks if key.split(':',1)[0] in ('alarm','blink','signal')}
+    # A directly linked blink/signal entity can name its corresponding alarm
+    # code in the same fact. Allow that paired code, but do not expand through
+    # shared cause/check nodes into other alarm codes.
+    for fact in edges:
+        if not allowed(fact):continue
+        src=(fact.get('src') or {}).get('key');dst=(fact.get('dst') or {}).get('key')
+        if src in toks and dst and dst.split(':',1)[0] in ('alarm','blink','signal'):
+            linked_codes.add(dst)
+        if dst in toks and src and src.split(':',1)[0] in ('alarm','blink','signal'):
+            linked_codes.add(src)
+    for depth in range(3):
         next_frontier=set()
         for fact in edges:
             if id(fact) in seen or not allowed(fact):continue
             src=(fact.get('src') or {}).get('key');dst=(fact.get('dst') or {}).get('key')
             if src not in frontier and dst not in frontier:continue
-            seen.add(id(fact));selected.append(fact)
+            if src and src.split(':',1)[0] in ('alarm','blink','signal') and src not in linked_codes:continue
+            seen.add(id(fact));selected.append((depth if src in frontier else depth+1,fact))
             if src and src not in frontier:next_frontier.add(src)
             if dst and dst not in frontier:next_frontier.add(dst)
         frontier=next_frontier
         if not frontier:break
     lang='zh' if re.search(r'[\u3400-\u9fff]',question) else 'en'
-    selected.sort(key=lambda f:_REL_ORDER.get(f.get('rel'),4))
+    selected.sort(key=lambda pair:(pair[0],
+                                   _REL_ORDER.get(pair[1].get('rel'),4),
+                                   0 if (_preferred_source(pair[1],lang) or {}).get('lang')==lang else 1))
+    if len(selected)>limit:
+        chosen=selected[:limit]
+        reset=next((pair for pair in selected[limit:] if pair[1].get('rel')=='reset'),None)
+        if reset is not None and limit:
+            chosen[-1]=reset
+            chosen.sort(key=lambda pair:(pair[0],
+                                         _REL_ORDER.get(pair[1].get('rel'),4),
+                                         0 if (_preferred_source(pair[1],lang) or {}).get('lang')==lang else 1))
+        selected=chosen
     result=[]; texts=set()
-    for fact in selected:
+    for _distance,fact in selected:
         source=_preferred_source(fact,lang)
         if not source:continue
         text=source.get('text') or fact.get('text') or ''
@@ -335,6 +357,7 @@ def chain(question, products, cap=8):
     return result
 
 def passages(question,products,chunks,cap=4):
+    if not products:return []
     result=[]
     for doc,page,text in pages(question,products):
         c=next((c for c in chunks if c['doc_id']==doc and c.get('pages') and c['pages'][0]<=page<=c['pages'][-1]),None)

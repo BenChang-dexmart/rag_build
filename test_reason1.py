@@ -746,7 +746,8 @@ class Reason1Test(unittest.TestCase):
                      patch("graph1.passages", return_value=[graph]), \
                      patch("graph1.chain", return_value=chain), \
                      patch("retrieve.load_chunks", return_value=[]), \
-                     patch.dict(os.environ, {"DEXRAG_GRAPH2": "1"}, clear=False):
+                     patch.dict(os.environ, {"DEXRAG_GRAPH2_FACT": "1"}, clear=False):
+                    os.environ.pop("DEXRAG_GRAPH2", None)
                     got = reason.ask_live(engine, "alarm 5")
                 self.assertEqual([p["chunk_id"] for p in engine.fact_inputs[0][2]], ["retrieved", "graph"])
                 self.assertEqual(got["evidence"]["graph"], [["graph-doc", 4]])
@@ -768,14 +769,39 @@ class Reason1Test(unittest.TestCase):
                   patch.dict(os.environ, {}, clear=False),
                   patch.object(reason.time, "perf_counter", return_value=1)]
         outputs = []
-        for value in (None, "0"):
+        for value in (None, "0", "1"):
             with common[0], common[1], common[2], common[3], common[4], common[5]:
                 if value is None:
                     os.environ.pop("DEXRAG_GRAPH2", None)
                 else:
                     os.environ["DEXRAG_GRAPH2"] = value
+                os.environ.pop("DEXRAG_GRAPH2_FACT", None)
                 outputs.append(reason.ask_live(Engine(), "alarm 5"))
         self.assertEqual(outputs[0], outputs[1])
+        self.assertEqual(outputs[0], outputs[2])
+
+    def test_graph2_alone_leaves_fact_route_byte_identical(self):
+        class Engine:
+            lock=threading.Lock()
+            model_name=llm_model='fake'
+            llm_url='http://localhost'
+            titles={}
+            def _ask_fact(self, question, retrieved=None):
+                return {'status':'answer','reply':'same','claims':[],'timings':{'total_s':0.01}}
+        outputs=[]
+        for graph2 in (None,'1'):
+            with patch.object(reason,'route',return_value=('fact',False)), \
+                 patch('graph1.link',side_effect=AssertionError('fact route graph must be behind GRAPH2_FACT')), \
+                 patch('graph1.passages',side_effect=AssertionError('fact route graph must be behind GRAPH2_FACT')), \
+                 patch('graph1.chain',side_effect=AssertionError('fact route graph must be behind GRAPH2_FACT')), \
+                 patch.dict(os.environ,{},clear=False), \
+                 patch.object(reason.time,'perf_counter',return_value=1):
+                if graph2 is None:os.environ.pop('DEXRAG_GRAPH2',None)
+                else:os.environ['DEXRAG_GRAPH2']=graph2
+                os.environ.pop('DEXRAG_GRAPH2_FACT',None)
+                outputs.append(reason.ask_live(Engine(),'LED 閃 5 下是什麼意思'))
+        self.assertEqual(outputs[0],outputs[1])
+        self.assertNotIn('evidence',outputs[1])
 
     def test_echoed_schema_template_text_is_removed(self):
         echoed = ("Fact 1, Principle 1, Case: 1, Calc: NA, Premise: 1, 2, "

@@ -180,6 +180,30 @@ def test_build_normalizes_destination_kind(tmp_path, monkeypatch):
     assert built['dst']['kind']=='cause'
 
 
+def test_kind_normalization_maps_semantic_prefixes_and_drops_unknown():
+    assert graph1._normalize_kind('protection', 'protection:overcurrent') == 'condition'
+    assert graph1._normalize_kind('unknown', 'protocol:canopen') == 'protocol'
+    assert graph1._normalize_kind('cause', 'protocol:canopen') == 'protocol'
+    assert graph1._normalize_kind('label', 'label:ready') is None
+
+
+def test_build_drops_unmapped_destination_kind_and_counts_it(tmp_path, monkeypatch, capsys):
+    parts=tmp_path/'parts';parts.mkdir()
+    supported=edge('alarm:5',dst='protocol:canopen')
+    unsupported=edge('alarm:5',dst='label:ready')
+    supported['dst']['kind']='protocol'
+    unsupported['dst']['kind']='label'
+    (parts/'one.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in (supported,unsupported)),encoding='utf8')
+    monkeypatch.setattr(graph1,'PARTS',parts)
+    monkeypatch.setattr(graph1,'OUT',tmp_path/'graph.jsonl')
+    monkeypatch.setattr(graph1,'valid',lambda r:True)
+    monkeypatch.setattr(graph1,'_LOADED_EDGES',None)
+    graph1.build()
+    built=[json.loads(line) for line in (tmp_path/'graph.jsonl').read_text(encoding='utf8').splitlines()]
+    assert len(built)==1 and built[0]['dst']['kind']=='protocol'
+    assert 'total kept 1, dropped 1 (kind 1)' in capsys.readouterr().out
+
+
 def test_load_merges_sources_and_pages_keeps_every_page(tmp_path, monkeypatch):
     a=edge('alarm:5',dst='cause:over-current',doc='manual-zh',page=4)
     b=edge('alarm:5',dst='cause:over-current',doc='manual-en',page=8)
@@ -229,6 +253,57 @@ def test_chain_dedupes_identical_source_text(monkeypatch):
     set_edges(monkeypatch,[a,b])
     got=graph1.chain('alarm 5',['p1'])
     assert len(got)==1
+
+
+def test_chain_stays_with_linked_alarm_codes_and_prefers_nearer_fact(monkeypatch):
+    records=[
+        edge('alarm:3',product='ev',dst='blink:3',doc='d3',page=1,rel='indicated_by'),
+        edge('alarm:3',product='ev',dst='condition:overload',doc='d3',page=2,rel='caused_by'),
+        edge('alarm:3',product='ev',dst='check:reset',doc='d3',page=3,rel='reset'),
+        edge('alarm:1',product='ev',dst='condition:overload',doc='d1',page=1,rel='indicated_by'),
+        edge('alarm:2',product='ev',dst='condition:overload',doc='d2',page=1,rel='indicated_by'),
+        edge('condition:overload',product='ev',dst='check:inspect',doc='d3',page=4,rel='check'),
+    ]
+    for r in records:r['text']=r['quote']=r['doc_id']+':'+str(r['page'])
+    set_edges(monkeypatch,records)
+    got=graph1.chain('EV 驅動器 ALM 燈閃 3 下的原因與檢查',['ev'])
+    assert not any(f['src']['key'] in ('alarm:1','alarm:2') for f in got)
+    assert any(f['src']['key']=='alarm:3' and f['rel']=='reset' for f in got)
+    assert [f['rel'] for f in got[:3]]==['indicated_by','caused_by','reset']
+
+
+def test_chain_sorts_distance_before_relation_order(monkeypatch):
+    direct=edge('alarm:5',dst='cause:shared',doc='direct',page=1,rel='reset')
+    farther=edge('cause:shared',dst='check:far',doc='farther',page=2,rel='indicated_by')
+    direct['text']=direct['quote']='direct reset'
+    farther['text']=farther['quote']='farther indicated'
+    set_edges(monkeypatch,[direct,farther])
+    got=graph1.chain('alarm 5',['p1'])
+    assert [f['rel'] for f in got]==['reset','indicated_by']
+
+
+def test_no_products_produces_no_graph_evidence_or_premises():
+    import reason
+    question='LED 閃 5 下是什麼意思'
+    assert reason.resolve_products(question)==[]
+    assert graph1.pages(question,[])==[]
+    assert graph1.passages(question,[],[],cap=4)==[]
+    assert graph1.chain(question,[])==[]
+
+
+def test_ev_alarm_three_chain_excludes_other_alarm_codes():
+    import reason
+    question='EV 驅動器 ALM 燈閃 3 下的原因與檢查'
+    products=reason.resolve_products(question)
+    assert products==['ev']
+    graph=graph1.load()
+    alarm_three_has_reset=any(f.get('src',{}).get('product')=='ev' and
+                              f.get('src',{}).get('key')=='alarm:3' and f.get('rel')=='reset'
+                              for f in graph)
+    got=graph1.chain(question,products)
+    assert not any(f['src']['key'] in ('alarm:1','alarm:2') for f in got)
+    if alarm_three_has_reset:
+        assert any(f['src']['key']=='alarm:3' and f['rel']=='reset' for f in got)
 
 
 def test_language_fallback_uses_cjk_share_of_quote():
