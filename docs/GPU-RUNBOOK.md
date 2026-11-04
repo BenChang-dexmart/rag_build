@@ -480,6 +480,7 @@ claude_2 關機並確認狀態是 `stopped`。之後（本機）：`llm1.V6_EXPE
 - 「DEMO 開機」= `./demo_up.sh`：開機、開通道；主機沒有這份包時才上傳並裝成開機服務 `dexmart-demo`；等頁面就緒（裝好之後約 3–5 分鐘）、開 8800 通道和瀏覽器。
 - 「DEMO 關機」= `./demo_down.sh`：關通道、關機，資料留著。
 - 「DEMO 結束刪資料」= `./demo_purge.sh`：DEMO 全部結束後執行一次：移除服務、刪主機資料（確認刪掉才關機）、關機。
+- 開機時間（2026-11-04 實測）：開機本身原本多等 4 分鐘，原因是 `systemd-networkd-wait-online` 兩次 2 分鐘逾時（網卡由 NetworkManager 管理，networkd 不管理任何網卡）。claude_2 已在主機上執行 `sudo systemctl mask systemd-networkd-wait-online.service`，要復原就用 `unmask`。模型權重 16.5 GiB 載入花 135 秒，約 125 MB/s，等於 gp3 預設吞吐量；要加快需要提高 EBS 吞吐量，但 SSO 角色沒有 ec2:DescribeVolumes／ModifyVolume 權限。
 下面是手動步驟，一鍵版失敗時照著做。主管開會前至少 40 分鐘開始；開機到頁面可用約 15 分鐘。費用約 US$3.3/小時。
 
 - 第 0 步（本機，claude_2，前一天）：`DEXRAG_MVP=3 python3 mvp3_gpu.py pack` → `gpu_job/mvp3_job.tgz`（含頁面、預設題、手冊原文、查表）。
