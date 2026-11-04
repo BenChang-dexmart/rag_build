@@ -4397,6 +4397,27 @@ GraphRAG; multi-turn; changing retrieval, rerank or the fact path; editing `llm1
 
 (not started)
 
+## Graph-1（故障知識圖：警報／參數／I/O／保護／協定 → 原因 → 檢查，每條邊有來源）— entity-keyed retrieval for reasoning questions (spec 2026-11-04, written by claude_2; operator 2026-11-04: 「我們先規劃graphrag好了」, chose 故障診斷為主「慢慢補齊」, 寫成 Graph-1 階段, and 「先努力趕趕看能不能在demo前處理完測試並整合」; operator approved 2026-11-04: acceptance on ai_dev plus a new agy set, gold page hit ≥ 22 / 26, DEMO cut-off 11/8; extraction model left to claude_2 「我不確定用哪個AI手冊抽關係比較好」)
+
+Why: Reason-1 round 5b, ai_dev think off. Gold page hit on reasoning questions is 23–24 / 26 when gold passages are given (GOLD=1) and 14 / 26 with live retrieval (`gpu_job/reason1_out/r5b/`). All 12 misses name an entity the manuals index in a table: alarm code or LED blink count (5), parameter or I/O signal or stop mode (4), protocol behaviour (3). Vector + BM25 retrieval does not follow 「閃 5 下」 to the alarm table page.
+
+### Items
+
+1. G0 coverage audit (go / no-go): count, per corpus_v3 document, the alarm, parameter, I/O, protection and protocol-behaviour tables, and estimate how many of the 12 misses an entity lookup would reach. Go only if at least 8 of 12 would reach a gold page.
+2. Graph build: `graph1.py --build` writes `index/graph1.jsonl`. Nodes: product/model, alarm (code, LED pattern), cause, check item, parameter, I/O signal, protection condition, protocol behaviour. Edges: has_alarm, indicated_by, caused_by, check, related_param, triggers. Every edge carries doc_id, page and a verbatim quote that is on that page (the `spec_v3.why_bad` / `mvp4.has` check); an edge that fails is dropped and counted. Parameter and address nodes reuse `index/lookup_v3.jsonl` (Lookup-2), not a new parse. Edges are drafted by Codex from the cleaned text (tables are text in corpus_v3) and kept only after the code check; agy checks a stratified sample against the PDF page images (a different model family from the drafter). Local-model extraction is not used (needs the GPU and is too slow for 11/8).
+3. Query: entity linking from the question (model code, alarm code, blink count, parameter number, signal name, protocol term; rules first, no LLM) → 1–2 hops in routed products only → the edge pages are added to Reason-1 evidence before the reasoning step. Fact route unchanged unless measured.
+4. Storage: JSONL loaded in memory. No graph database, no community summaries.
+5. Measured on ai_dev (think off, used for tuning): reasoning gold page hit with live retrieval ≥ 22 / 26; on a new agy-written set of about 30 troubleshooting questions (alarm, parameter, I/O, protection, protocol; claude_2 never reads the question or reply text, counts and ids only) the same rate (≥ 85 %), as the acceptance number; factual errors not above Reason-1's; dev150 no regressions against the Reason-1 baseline; then the Reason-1 sheet families once.
+6. DEMO: integrated only if items 5 pass before 2026-11-08 and the DEMO parity check passes; otherwise DEMO ships without the graph (DEXRAG_REASON / graph off by default).
+
+### Out of scope
+
+Specs and selection (spec_v3 covers them); new corpus text; a graph database; Microsoft GraphRAG community summaries; multi-turn.
+
+### Result
+
+- 2026-11-04 G0 (agy, `eval/graph1/g0_audit.json`): 12 / 12 misses reachable by an entity (alarm edge 5, I/O edge 3, protocol edge 3, Lookup-2 already 1). Corpus tables found: alarm 32, I/O 62, protection 60, protocol 198, parameter 468 pages-or-sections across 27 documents. Go. Optimistic: agy judged reachability, not a retrieval run.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):

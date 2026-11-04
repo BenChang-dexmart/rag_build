@@ -1,0 +1,1305 @@
+{
+  "questions": [
+    {
+      "id": "rd-001",
+      "entity": "閃 5 下",
+      "entity_kind": "blink_count",
+      "gold_doc": "m1-um-zh",
+      "gold_page": 23,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "alarm_edge",
+      "note": "LED blink count 5 maps directly to low voltage alarm on m1-um-zh p.23; lookup_v3 only covers parameters, not alarm tables."
+    },
+    {
+      "id": "rd-002",
+      "entity": "閃 4 下",
+      "entity_kind": "blink_count",
+      "gold_doc": "dev-um-zh",
+      "gold_page": 27,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "alarm_edge",
+      "note": "LED blink count 4 maps to overvoltage alarm (associated with regenerative braking) on dev-um-zh p.27; requires alarm table edge."
+    },
+    {
+      "id": "rd-003",
+      "entity": "2 號",
+      "entity_kind": "alarm_code",
+      "gold_doc": "bvp-ss-zh",
+      "gold_page": 6,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "alarm_edge",
+      "note": "Alarm code 2 / blink 2 times maps to overload protection conditions (exceeding rated load >5s or torque limit >Xs) in bvp-ss-zh p.6."
+    },
+    {
+      "id": "rd-005",
+      "entity": "EBRAKE",
+      "entity_kind": "io_signal",
+      "gold_doc": "m1-um-zh",
+      "gold_page": 10,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "io_edge",
+      "note": "Digital input function [13] EBRAKE defines motor stop and disallow-operation when ON in m1-um-zh p.10; needs I/O signal edge."
+    },
+    {
+      "id": "rd-006",
+      "entity": "STOP MODE",
+      "entity_kind": "io_signal",
+      "gold_doc": "dev-um-zh",
+      "gold_page": 13,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "io_edge",
+      "note": "Digital input function [6] STOP MODE defines ON=immediate stop (dynamic brake), OFF=deceleration ramp on dev-um-zh p.13."
+    },
+    {
+      "id": "rd-008",
+      "entity": "13 號",
+      "entity_kind": "alarm_code",
+      "gold_doc": "dev-um-zh",
+      "gold_page": 28,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "alarm_edge",
+      "note": "Alarm code 13 maps to Encoder error (unconnected or overflow requiring CS reset before ALM-RST) in dev-um-zh p.28."
+    },
+    {
+      "id": "rd-012",
+      "entity": "03-13",
+      "entity_kind": "parameter_number",
+      "gold_doc": "dev-um-zh",
+      "gold_page": 17,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": true,
+      "reachable_by_entity": true,
+      "needs": "lookup_v3",
+      "note": "Parameter 03-13 is already indexed in lookup_v3 on dev-um-zh p.17 and p.18; entity lookup reaches gold page directly without new parse."
+    },
+    {
+      "id": "rd-016",
+      "entity": "廣播",
+      "entity_kind": "protocol_term",
+      "gold_doc": "ev-um",
+      "gold_page": 41,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "protocol_edge",
+      "note": "Modbus RTU response rules table on ev-um p.41 specifies that slave executes but does not respond to Broadcast commands."
+    },
+    {
+      "id": "rd-018",
+      "entity": "02h",
+      "entity_kind": "protocol_term",
+      "gold_doc": "ev-um",
+      "gold_page": 41,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "protocol_edge",
+      "note": "Modbus exception response table on ev-um p.41 keys exception code 02h as incorrect data address, confirming it is not motor overload."
+    },
+    {
+      "id": "rd-019",
+      "entity": "flashes three times",
+      "entity_kind": "blink_count",
+      "gold_doc": "m1-um-zh",
+      "gold_page": 23,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "alarm_edge",
+      "note": "Blink count 3 maps to feedback signal error (abnormal or disconnected Hall/encoder) in m1-um-zh p.23 alarm table."
+    },
+    {
+      "id": "rd-025",
+      "entity": "MIT-mode",
+      "entity_kind": "protocol_term",
+      "gold_doc": "omx-mit",
+      "gold_page": 8,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "protocol_edge",
+      "note": "Section 4 on omx-mit p.8 defines the MIT mode control law formula and mode table specifying Kp (position gain) and Kd (damping gain)."
+    },
+    {
+      "id": "rd-026",
+      "entity": "STOP-MODE",
+      "entity_kind": "io_signal",
+      "gold_doc": "ev-um",
+      "gold_page": 12,
+      "gold_is_entity_keyed": true,
+      "lookup_v3_hit": false,
+      "reachable_by_entity": true,
+      "needs": "io_edge",
+      "note": "Digital input functions [6] STOP-MODE and [7] EBRAKE are defined on ev-um p.12, explaining ramp stop vs immediate stop."
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "afs-ss-en",
+      "alarm": [
+        15
+      ],
+      "parameter": [
+        14
+      ],
+      "io": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "protection": [
+        15
+      ],
+      "protocol": [
+        1,
+        3
+      ]
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "alarm": [
+        46
+      ],
+      "parameter": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        37,
+        46
+      ],
+      "io": [
+        24
+      ],
+      "protection": [
+        14,
+        23
+      ],
+      "protocol": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        45
+      ]
+    },
+    {
+      "doc_id": "bvp-com-zh",
+      "alarm": [
+        45
+      ],
+      "parameter": [
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        38,
+        45
+      ],
+      "io": [
+        25
+      ],
+      "protection": [
+        15,
+        24,
+        45
+      ],
+      "protocol": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "doc_id": "bvp-ss-en",
+      "alarm": [
+        6
+      ],
+      "parameter": [
+        6
+      ],
+      "io": [
+        3
+      ],
+      "protection": [
+        6
+      ],
+      "protocol": []
+    },
+    {
+      "doc_id": "bvp-ss-zh",
+      "alarm": [
+        6
+      ],
+      "parameter": [
+        6
+      ],
+      "io": [
+        3
+      ],
+      "protection": [
+        2,
+        6
+      ],
+      "protocol": []
+    },
+    {
+      "doc_id": "canopen-en",
+      "alarm": [
+        27,
+        28,
+        29
+      ],
+      "parameter": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        25,
+        28,
+        29,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        104,
+        105,
+        107,
+        108,
+        109,
+        110,
+        111,
+        113,
+        115,
+        116,
+        118,
+        119,
+        121,
+        122,
+        127,
+        128,
+        129,
+        130,
+        132,
+        133,
+        134,
+        136,
+        137,
+        139,
+        140,
+        143,
+        144,
+        162,
+        168,
+        169
+      ],
+      "io": [
+        130
+      ],
+      "protection": [],
+      "protocol": [
+        12,
+        27,
+        30,
+        31,
+        32,
+        46,
+        48,
+        58,
+        60,
+        65,
+        68,
+        72,
+        74,
+        78,
+        81,
+        84,
+        86,
+        87,
+        89,
+        96,
+        99,
+        102,
+        106
+      ]
+    },
+    {
+      "doc_id": "canopen-zh",
+      "alarm": [
+        29,
+        30,
+        31
+      ],
+      "parameter": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        18,
+        19,
+        20,
+        22,
+        27,
+        28,
+        30,
+        31,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        107,
+        109,
+        110,
+        111,
+        112,
+        113,
+        115,
+        117,
+        118,
+        120,
+        121,
+        123,
+        124,
+        131,
+        132,
+        133,
+        134,
+        136,
+        137,
+        138,
+        140,
+        141,
+        143,
+        144,
+        147,
+        148,
+        172,
+        173
+      ],
+      "io": [
+        134
+      ],
+      "protection": [],
+      "protocol": [
+        29,
+        32,
+        33,
+        34,
+        48,
+        50,
+        61,
+        63,
+        68,
+        71,
+        75,
+        77,
+        81,
+        84,
+        87,
+        89,
+        98,
+        101,
+        104,
+        107,
+        108
+      ]
+    },
+    {
+      "doc_id": "cia402",
+      "alarm": [],
+      "parameter": [
+        8,
+        10,
+        11,
+        13,
+        14,
+        15,
+        18,
+        19,
+        20,
+        23,
+        24,
+        26,
+        27,
+        33,
+        34,
+        35,
+        36,
+        38,
+        39,
+        40,
+        43,
+        44,
+        48,
+        51,
+        52,
+        55
+      ],
+      "io": [
+        36
+      ],
+      "protection": [],
+      "protocol": [
+        5,
+        8,
+        9
+      ]
+    },
+    {
+      "doc_id": "dev-com-en",
+      "alarm": [
+        46
+      ],
+      "parameter": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        39
+      ],
+      "io": [
+        26
+      ],
+      "protection": [
+        15,
+        24
+      ],
+      "protocol": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ]
+    },
+    {
+      "doc_id": "dev-com-zh",
+      "alarm": [
+        45
+      ],
+      "parameter": [
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        38
+      ],
+      "io": [],
+      "protection": [
+        15,
+        20,
+        21,
+        24,
+        25,
+        45,
+        46
+      ],
+      "protocol": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "doc_id": "dev-ss",
+      "alarm": [
+        7
+      ],
+      "parameter": [],
+      "io": [
+        3
+      ],
+      "protection": [
+        2,
+        7
+      ],
+      "protocol": []
+    },
+    {
+      "doc_id": "dev-um-en",
+      "alarm": [
+        28
+      ],
+      "parameter": [
+        3,
+        4,
+        11,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        23,
+        24,
+        25
+      ],
+      "io": [
+        8,
+        9,
+        11,
+        12,
+        14,
+        15
+      ],
+      "protection": [
+        16
+      ],
+      "protocol": [
+        27
+      ]
+    },
+    {
+      "doc_id": "dev-um-zh",
+      "alarm": [
+        27,
+        28
+      ],
+      "parameter": [
+        3,
+        4,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24,
+        25,
+        27
+      ],
+      "io": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "protection": [
+        4,
+        16,
+        17,
+        18,
+        27,
+        28
+      ],
+      "protocol": [
+        27
+      ]
+    },
+    {
+      "doc_id": "ev-com-en",
+      "alarm": [
+        37
+      ],
+      "parameter": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25
+      ],
+      "io": [
+        18
+      ],
+      "protection": [
+        14,
+        22,
+        37
+      ],
+      "protocol": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "doc_id": "ev-ss-en",
+      "alarm": [
+        15
+      ],
+      "parameter": [
+        14,
+        16
+      ],
+      "io": [
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "protection": [
+        4,
+        15
+      ],
+      "protocol": [
+        3,
+        6
+      ]
+    },
+    {
+      "doc_id": "ev-ss-zh",
+      "alarm": [
+        10,
+        11
+      ],
+      "parameter": [
+        9,
+        10
+      ],
+      "io": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "protection": [
+        2,
+        3,
+        10
+      ],
+      "protocol": [
+        3,
+        5
+      ]
+    },
+    {
+      "doc_id": "ev-um",
+      "alarm": [
+        54
+      ],
+      "parameter": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        34,
+        39,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53
+      ],
+      "io": [
+        9,
+        10,
+        12,
+        13
+      ],
+      "protection": [
+        14,
+        15,
+        49,
+        52,
+        54,
+        58
+      ],
+      "protocol": [
+        5,
+        17,
+        21,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "doc_id": "lc1-com",
+      "alarm": [
+        35
+      ],
+      "parameter": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        29,
+        32,
+        33
+      ],
+      "io": [
+        18
+      ],
+      "protection": [
+        11,
+        14,
+        15,
+        17,
+        18,
+        35
+      ],
+      "protocol": [
+        2,
+        3,
+        4,
+        5,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        30,
+        33
+      ]
+    },
+    {
+      "doc_id": "lc1-ss",
+      "alarm": [
+        6,
+        7
+      ],
+      "parameter": [
+        6
+      ],
+      "io": [
+        2,
+        3,
+        6
+      ],
+      "protection": [
+        1,
+        6,
+        7
+      ],
+      "protocol": []
+    },
+    {
+      "doc_id": "m1-ss",
+      "alarm": [
+        7,
+        8
+      ],
+      "parameter": [
+        6,
+        7
+      ],
+      "io": [
+        3,
+        4,
+        6
+      ],
+      "protection": [
+        2,
+        7,
+        8
+      ],
+      "protocol": []
+    },
+    {
+      "doc_id": "m1-um-en",
+      "alarm": [
+        23,
+        24
+      ],
+      "parameter": [
+        3,
+        4,
+        9,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ],
+      "io": [
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "protection": [
+        14,
+        15
+      ],
+      "protocol": [
+        23
+      ]
+    },
+    {
+      "doc_id": "m1-um-zh",
+      "alarm": [
+        23,
+        24
+      ],
+      "parameter": [
+        3,
+        4,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20,
+        21,
+        23
+      ],
+      "io": [
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "protection": [
+        3,
+        4,
+        14,
+        23,
+        24
+      ],
+      "protocol": [
+        23
+      ]
+    },
+    {
+      "doc_id": "oms1-ss",
+      "alarm": [],
+      "parameter": [],
+      "io": [
+        4
+      ],
+      "protection": [],
+      "protocol": [
+        2
+      ]
+    },
+    {
+      "doc_id": "oms2-ss",
+      "alarm": [],
+      "parameter": [],
+      "io": [
+        5
+      ],
+      "protection": [],
+      "protocol": [
+        2
+      ]
+    },
+    {
+      "doc_id": "omx-mit",
+      "alarm": [
+        7
+      ],
+      "parameter": [
+        7,
+        10
+      ],
+      "io": [],
+      "protection": [],
+      "protocol": [
+        5,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "doc_id": "rms1-cal",
+      "alarm": [],
+      "parameter": [
+        2,
+        5
+      ],
+      "io": [],
+      "protection": [],
+      "protocol": []
+    },
+    {
+      "doc_id": "rms1-ss-en",
+      "alarm": [],
+      "parameter": [],
+      "io": [
+        5
+      ],
+      "protection": [],
+      "protocol": [
+        2
+      ]
+    }
+  ],
+  "summary": {
+    "reachable": 12,
+    "of": 12,
+    "by_need": {
+      "alarm_edge": 5,
+      "io_edge": 3,
+      "lookup_v3": 1,
+      "protocol_edge": 3
+    }
+  }
+}
