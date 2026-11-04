@@ -390,11 +390,37 @@ def _clean_advice_text(text: str) -> str:
     return text.strip()
 
 
+def _strip_check_prefix(text: str) -> str:
+    return re.sub(r"^\s*(?:建議檢查：|Suggested check:\s*)", "", text, flags=re.I).strip()
+
+
 def _advice_numbers(text: str) -> list[str]:
     # Citation / premise indices are identifiers, not technical quantities.
     text = re.sub(r"\[\s*\d+(?:\s*,\s*\d+)*\s*\]", "", text)
     text = re.sub(r"\b(?:fact|premise)\s*:?\s*\d+\b", "", text, flags=re.I)
     return mvp4.num_tokens(text)
+
+
+def _same_advice_meaning(a: dict, b: dict) -> bool:
+    """Cheaply suppress near-duplicate advice that cites overlapping premises."""
+    ap, bp = set(a.get("premises", [])), set(b.get("premises", []))
+    if not ap or not bp or not (ap <= bp or bp <= ap):
+        return False
+    def chars(text):
+        text = re.sub(r"^(?:建議檢查|可能原因|可能可檢查|Suggested check|Possible cause):\s*", "", text, flags=re.I)
+        return set(re.findall(r"[a-z0-9\u3400-\u9fff]", text.casefold()))
+    ac, bc = chars(a.get("text", "")), chars(b.get("text", ""))
+    return bool(ac and bc) and len(ac & bc) / len(ac | bc) >= .68
+
+
+def _general_followup(question: str) -> str:
+    if mvp4.lang(question) == "zh":
+        if re.search(r"警報|報警|故障|錯誤|保護|alarm|fault|trip", question, re.I):
+            return "請問設備型號與警報代碼是什麼？"
+        return "請問設備型號或目前的警報代碼是什麼？"
+    if re.search(r"alarm|fault|trip|error", question, re.I):
+        return "What are the equipment model and alarm code?"
+    return "What is the equipment model or current alarm code?"
 
 
 def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False,
@@ -561,8 +587,21 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         if v != "yes":
             why = "premise verdict no" if v == "no" else "premise verdict partial/invalid"
             decide("dropped", why, raw); continue
+        if not products:
+            # Without a resolved product, offer only safe checks grounded solely
+            # in general principles; product facts and case analogies are not portable.
+            if raw["kind"] != "check_item" or not surviving_refs or any(
+                    not (isinstance(ref, str) and re.fullmatch(r"principle:\d+", ref))
+                    for ref in surviving_refs):
+                decide("dropped", "general question requires principle-based check", raw)
+                continue
+            if re.search(r"\b(?:OMS|BVP|DEV|M\d|PJI|LC\d|EV)[\w-]*\b", raw["text"], re.I):
+                decide("dropped", "product-specific advice on general question", raw)
+                continue
         if HIGH_RISK.search(raw["text"]) or check.get("high_risk") is True:
             raw = dict(raw, text=safe_high_risk_text(question, raw["text"]), kind="check_item")
+        if raw["kind"] == "check_item":
+            raw = dict(raw, text=_strip_check_prefix(raw["text"]))
         if case_refs:
             # A symptom match alone does not prove equal operating conditions.
             raw = dict(raw, text=("可能可檢查：" + raw["text"] + "；請工程師確認適用條件" if mvp4.lang(question) == "zh" else
@@ -574,12 +613,20 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
                           "; first verify the observed conditions against the manual.")
             prefix = "可能原因：" if mvp4.lang(question) == "zh" else "Possible cause: "
             raw = dict(raw, text=cause if cause.startswith(prefix) else prefix + cause)
-        advice.append(dict(raw, quotes=quotes, premise_labels=premise_labels))
+        candidate = dict(raw, quotes=quotes, premise_labels=premise_labels)
+        duplicate = next((old for old in advice if _same_advice_meaning(old, candidate)), None)
+        if duplicate:
+            decide("dropped", "duplicate advice", raw)
+            continue
+        advice.append(candidate)
         changed = raw["text"] != original["text"]
         decide("rewritten" if changed else "kept", "safety wording" if changed else "premise verified",
                raw, original if changed else None)
     if not kept and not advice and not calc:
-        return {"status": "abstain", "reply": handoff(question), "claims": [], "advice": [],
+        reply = handoff(question)
+        if not products:
+            reply += "\n" + _general_followup(question)
+        return {"status": "abstain", "reply": reply, "claims": [], "advice": [],
                 "principles": principles, "advice_decisions": advice_decisions, "dropped": dropped}
     fact_lines = []
     for n, cl in by_index.items():
@@ -588,9 +635,19 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
                 mvp4.where(mvp4.lang(question), *cl["cite"]) if cl.get("cite") else "")
         fact_lines.append(f"[{n}] {cl['text']}（{cite}）" if cite else f"[{n}] {cl['text']}")
     zh = mvp4.lang(question) == "zh"
+    def short_premise(ref):
+        if isinstance(ref, int):
+            return f"[{ref}]"
+        if isinstance(ref, str) and re.fullmatch(r"principle:\d+", ref):
+            return f"原理 {ref.split(':')[1]}" if zh else f"Principle {ref.split(':')[1]}"
+        if isinstance(ref, str) and re.fullmatch(r"case:\d+", ref):
+            return f"工程案例 #{passages[int(ref.split(':')[1]) - 1]['case']['id']}"
+        if ref == "calc":
+            return "計算" if zh else "Calculation"
+        return str(ref)
     advice_lines = [("推論：因 " if zh else "Inference: because ") +
-                    ("＋" if zh else " + ").join(a["premise_labels"]) +
-                    (" → 結論：" if zh else " → conclusion: ") + a["text"] for a in advice]
+                    ("＋" if zh else " + ").join(short_premise(n) for n in a["premises"]) +
+                    " → " + a["text"] for a in advice]
     used_principles = {int(n.split(":")[1]) for a in advice for n in a["premises"]
                        if isinstance(n, str) and re.fullmatch(r"principle:\d+", n)}
     principle_lines = [f"原理 {i}：{p}" if zh else f"Principle {i}: {p}"
@@ -614,6 +671,8 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         reply += "\n" + advice_head + "\n" + line
     elif not kept and not calc:
         reply += "\n" + ("請轉工程師確認。" if zh else "Please ask engineering to confirm.")
+    if not products:
+        reply += "\n" + _general_followup(question)
     return {"status": "answer", "reply": reply,
             "claims": kept, "principles": principles, "advice": advice, "advice_decisions": advice_decisions, "calc": calc, "dropped": dropped}
 
@@ -748,7 +807,7 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                 manual = retrieve_reasoning(engine, question, llm, products, manual)
         retrieval_s = time.perf_counter() - r0
     fact = engine._ask_fact(question, retrieved=(products, _ids, manual))
-    if fact["status"] == "clarify" and not explicit:
+    if fact["status"] == "clarify" and not explicit and kind != "reasoning":
         ans = fact
     else:
         a0 = time.perf_counter()
@@ -773,7 +832,13 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
         if not meaningful:
             decisions = ans.get("advice_decisions", [])
             reason_dropped = ans.get("dropped", [])
-            ans = dict(fact) if fact["status"] != "clarify" else {"status": "abstain", "reply": handoff(question), "claims": []}
+            if fact["status"] != "clarify":
+                ans = dict(fact)
+            else:
+                reply = handoff(question)
+                if kind == "reasoning" and not explicit:
+                    reply += "\n" + _general_followup(question)
+                ans = {"status": "abstain", "reply": reply, "claims": []}
             if kind == "reasoning":
                 ans["advice_decisions"] = decisions
                 ans["reason_dropped"] = reason_dropped

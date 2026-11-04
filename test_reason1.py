@@ -105,7 +105,9 @@ class Reason1Test(unittest.TestCase):
                 self.assertEqual(reason.ask_live(Engine(), "BVP UV", gold)["reply"], "gold fact")
                 self.assertEqual(fact.call_args.kwargs["retrieved"][2], gold)
         with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(Engine, "_ask_fact", return_value={"status": "clarify", "reply": "name product", "claims": []}):
-            self.assertEqual(reason.ask_live(Engine(), "why UV?", gold)["status"], "clarify")
+            general = reason.ask_live(Engine(), "why UV?", gold)
+            self.assertEqual(general["status"], "abstain")
+            self.assertTrue(general["reply"].endswith("What is the equipment model or current alarm code?"))
         with patch.object(reason, "evidence", side_effect=AssertionError("extra evidence")):
             self.assertEqual(reason.reasoning("BVP UV", FakeLLM({"facts": [], "advice": [], "calc": None}),
                                              gold, ["bvp"], use_only_manual=True)["status"], "abstain")
@@ -226,7 +228,9 @@ class Reason1Test(unittest.TestCase):
             self.assertEqual(engine.assert_retrieved[0], ["bvp"])
             engine = Engine("clarify")
             ans = reason.ask_live(engine, "額定電流多少?")
-            self.assertEqual((ans["status"], ans["reply"], engine.retrievals), ("clarify", "clarify", 1))
+            self.assertEqual(ans["status"], "abstain")
+            self.assertTrue(ans["reply"].endswith("請問設備型號或目前的警報代碼是什麼？"))
+            self.assertEqual(engine.retrievals, 1)
         with patch.object(reason, "route", return_value=("selection", False)), patch.object(reason, "selection", return_value={"status": "abstain", "reply": reason.HANDOFF, "claims": []}):
             engine = Engine("answer")
             self.assertEqual(reason.ask_live(engine, "哪款符合 40 度?")["status"], "answer")
@@ -517,8 +521,8 @@ class Reason1Test(unittest.TestCase):
                 {"verdict": "partial", "support": [{"part": "unproven", "premises": [], "supported": False}], "rewrite": "檢查接線及電源"},
                 {"verdict": "yes"}), passages, ["bvp"])
         self.assertEqual(len(ans["advice"]), 1)
-        self.assertTrue(ans["advice"][0]["text"].startswith("建議檢查："))
-        self.assertIn("推論：因 [1] manual p1 → 結論：", ans["reply"])
+        self.assertEqual(ans["advice"][0]["text"], "檢查接線及電源")
+        self.assertIn("推論：因 [1] → 檢查接線及電源", ans["reply"])
 
     def test_inference_uses_surviving_fact_and_calc_premises(self):
         q = "BVP 要托住 10 kg，力臂 20 cm；靜態負載力矩是多少？"
@@ -531,8 +535,8 @@ class Reason1Test(unittest.TestCase):
         with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 2, 2)), patch.object(mvp4, "where", return_value="manual p2"):
             ans = reason.reasoning(q, llm, [passage], ["bvp"])
         self.assertEqual(len(ans["advice"]), 2)
-        self.assertIn("[1] manual p2", ans["reply"])
-        self.assertIn("推論：因 計算 → 結論：", ans["reply"])
+        self.assertIn("[1] BVP 可檢查接線。（manual p2）", ans["reply"])
+        self.assertIn("推論：因 計算 →", ans["reply"])
 
     def test_supported_inference_need_not_be_stated_in_quote(self):
         passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [3, 3], "text": "PWR flashes five times for low voltage."}
@@ -543,7 +547,54 @@ class Reason1Test(unittest.TestCase):
         with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 3, 3)), patch.object(mvp4, "where", return_value="manual p3"):
             ans = reason.reasoning("Why does BVP PWR flash five times?", FakeLLM(obj, {"verdict": "yes"}, {"verdict": "yes"}), [passage], ["bvp"])
         self.assertEqual(len(ans["advice"]), 1)
-        self.assertIn("Inference: because [1] manual p3 → conclusion: Check the input supply.", ans["reply"])
+        self.assertIn("Inference: because [1] → Check the input supply.", ans["reply"])
+
+    def test_short_inference_citations_duplicate_advice_and_used_principles(self):
+        passage = {"doc_id": "bvp-ss-en", "title": "BVP manual", "pages": [4, 4],
+                   "text": "BVP alarm means the input supply is low."}
+        obj = {"facts": [{"text": passage["text"], "passage": 1, "quote": passage["text"]}],
+               "principles": ["A loose connection increases resistance.", "Unused principle."],
+               "advice": [
+                   {"text": "Check the input connection and measure its voltage.", "premises": [1, "principle:1"],
+                    "product": "bvp", "conditions": "alarm", "kind": "check_item"},
+                   {"text": "Measure the input voltage and check the connection.", "premises": [1, "principle:1"],
+                    "product": "bvp", "conditions": "alarm", "kind": "check_item"}], "calc": None}
+        def checker(messages, schema):
+            if schema is reason.PRINCIPLE_SCHEMA:
+                return '{"valid":true}'
+            return json.dumps({"verdict": "yes", "rationale": "safe check", "high_risk": False,
+                               "support": [{"part": "check connection and measure voltage", "premises": [1], "supported": True}],
+                               "rewrite": ""})
+        with patch.object(reason, "evidence", return_value=[passage]), \
+             patch.object(mvp4, "check", return_value=("bvp-ss-en", 4, 4)), \
+             patch.object(mvp4, "where", return_value="BVP manual p4"):
+            ans = reason.reasoning("Why is BVP alarm active?", FakeLLM(obj, {"verdict": "yes"}), [passage], ["bvp"], check_llm=checker)
+        self.assertEqual(len(ans["advice"]), 1)
+        self.assertIn("Inference: because [1] + Principle 1 →", ans["reply"])
+        self.assertNotIn("BVP manual p4", ans["reply"].split("Inference: because", 1)[1])
+        self.assertIn("BVP manual p4", ans["reply"].split("Engineering guidance", 1)[0])
+        self.assertIn("Principle 1:", ans["reply"])
+        self.assertNotIn("Unused principle", ans["reply"])
+        self.assertIn("duplicate advice", [d["reason"] for d in ans["dropped"]])
+
+    def test_general_reasoning_gives_principle_check_then_one_followup(self):
+        passage = {"doc_id": "bvp-ss-zh", "title": "手冊", "pages": [2, 2], "text": "輸入電壓不足可能觸發欠壓。"}
+        obj = {"facts": [], "principles": ["導線電阻會造成電壓降。"],
+               "advice": [{"text": "檢查接線是否鬆脫並量測輸入電壓。", "premises": ["principle:1"],
+                           "product": "", "conditions": "", "kind": "check_item"}], "calc": None}
+        def checker(messages, schema):
+            if schema is reason.PRINCIPLE_SCHEMA:
+                return '{"valid":true}'
+            return json.dumps({"verdict": "yes", "rationale": "general check", "high_risk": False,
+                               "support": [{"part": "check connection and measure voltage", "premises": [1], "supported": True}],
+                               "rewrite": ""})
+        with patch.object(reason, "evidence", return_value=[passage]):
+            ans = reason.reasoning("設備欠壓時可以先怎麼檢查？", FakeLLM(obj), [passage], [], check_llm=checker)
+        self.assertEqual(len(ans["advice"]), 1)
+        self.assertIn("推論：因 原理 1 →", ans["reply"])
+        self.assertTrue(ans["reply"].endswith("請問設備型號或目前的警報代碼是什麼？"))
+        self.assertEqual(ans["reply"].count("？"), 1)
+        self.assertNotRegex(ans["reply"], r"\b(?:BVP|OMS\d|DEV|M\d)\b")
 
     def test_dangling_premises_recheck_survivors_and_audit(self):
         passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [3, 3], "text": "Overvoltage alarm means the DC bus is high."}
@@ -601,7 +652,7 @@ class Reason1Test(unittest.TestCase):
                                    [passage], ["bvp"], check_llm=checks)
         self.assertEqual(got["advice_decisions"][0]["status"], "rewritten")
         self.assertEqual(got["advice"][0]["kind"], "check_item")
-        self.assertEqual(got["advice"][0]["text"], "Suggested check: Check the DC bus.")
+        self.assertEqual(got["advice"][0]["text"], "Check the DC bus.")
         self.assertEqual(got["advice_decisions"][0]["check"]["rewrite_check"]["verdict"], "yes")
         self.assertNotIn("Replace", got["reply"])
 
