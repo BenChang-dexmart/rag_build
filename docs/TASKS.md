@@ -43,8 +43,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   17:37 開機；ai_dev（思考關／開）→ dev150 比對 → sheet → dev_g3 → dev_g4 → 封存 g1、g2；跑完自動取回＋關機確認（tmp/stop7.sh），主機 5 h 強制關機。結果放 gpu_job/reason1_out/night_2026-11-06/。
 - [ ] Graph-1 item 5 驗收：等 g2g 結果 @claude_2 2026-11-05
   rag-reviewer 有條件通過（reviews/2026-11-05-Graph1-item5-acceptance.md）；g4 27/30、ai_dev 推論 25/26。差 dev150 不退步（g2g 量）→ 操作員決定 PASSED → 重建 DEMO 包。
-- [ ] Graph-R 收尾 @claude_2 2026-11-05
-  b 達成：終審 100 條全對（d8540c1）。剩：GRAPH_SCHEMA.md（PM 寫）、Result 段；ai_dev 不低於 g2f（d）要等 Graph-R 接進推論路線（DEMO 後，新旗標）才能量。
+- [ ] Graph-R：a、b、c 達成，d 待接上推論路線 @claude_2 2026-11-05
+  docs/GRAPH_SCHEMA.md 與 MILESTONES Result 已寫。終審 100 條全對；離線 ai_dev 17/15→19/18、dev_g3 19/18→20/19、dev_g4 9/8→16/13，無掉題。d（線上 ai_dev 不低於 g2f）要等 DEMO 後加旗標接進推論路線再上 GPU。
 
 ## 下一步
 - [x] 三個 AI 分工與模型（/grill-me）@claude_2 2026-11-05

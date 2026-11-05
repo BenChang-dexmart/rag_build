@@ -4470,6 +4470,45 @@ Out of scope: graph database, community summaries, agentic graph walk, fact-rout
 
 ### Result
 
+2026-11-05 (claude_2). Commits 78499d6, 88d0aa4, 6981fb9, a465ffa, 6401f42, d8540c1. Schema in docs/GRAPH_SCHEMA.md.
+
+a. Coverage (reported only):
+- Program-derived (Graph-R): 2,389 edges.
+  - maps_to 2,057, depends_on 167, assigned_by 89, mentions 48, has_model 28.
+- Manual-table extraction (Graph-R2): 817 edges.
+  - bit_meaning 479, may_indicate 184, effective_when 129, combined_with 15, check 10.
+  - 19 manuals have edges; 8 have none.
+
+b. Met.
+- Quote-on-page is 100 % for all 3,206 edges.
+- Audits by agy (image model against PDF pages):
+  - Round 1: 100 edges, 9 wrong, all Graph-R maps_to and assigned_by. Fixed in a465ffa.
+  - Round 2: 45 edges, 4 wrong. Fable decided a full-population invariant check plus a fresh final audit (reviews/2026-11-05-fable-GraphR-audit.md). Fixed in 6401f42.
+  - Final audit: 100 fresh edges, earlier audit edges excluded. 100 ok, 0 wrong (eval/graph1/r_audit3_agy.jsonl).
+
+c. Met. Graph-only offline, hit@all / hit@4.
+
+| Set | Graph-1 alone (g2f graph) | With Graph-R + Graph-R2 |
+|---|---|---|
+| ai_dev reasoning | 17/15 | 19/18 |
+| dev_g3 | 19/18 | 20/19 |
+| dev_g4 | 9/8 | 16/13 |
+
+No question was lost in either metric.
+
+d. Not measurable yet. Graph-R is not connected to the answer path: only new files before the DEMO, reasoning-route use behind a new flag after it. The g2g GPU run (2026-11-05) measures the current code without Graph-R. d runs at the first GPU run after the flag is added.
+
+dev_g4 (numbers only): offline 16/30 hit@all, 13/30 hit@4.
+
+Reviews:
+- reviews/2026-11-05-GraphR-item2.md
+- reviews/2026-11-05-GraphR-audit-fix.md
+- reviews/2026-11-05-GraphR-audit-fix3.md
+- reviews/2026-11-05-fable-GraphR.md
+- reviews/2026-11-05-fable-GraphR-audit.md
+
+Status: a, b, c done; d pending. Not marked PASSED; that needs the operator.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
