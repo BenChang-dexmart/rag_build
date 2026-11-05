@@ -1,0 +1,8 @@
+# Codex task: Graph-R audit fix 3 (graph_r.py, test_graph_r.py only; rebuild index/graph_r.jsonl + report + exports)
+Role: developer. No git commit. Never read /data/*-sealed, eval/reason1/sheet_dev.jsonl. Do not touch reason.py, demo/, graph1.py, graph_r2.py, parts_r2, eval/graph1/r_audit*.
+
+Decision: reviews/2026-11-05-fable-GraphR-audit.md (Fable), step 2. Audit 2 errors: eval/graph1/r_audit2_agy.jsonl.
+(a) assigned_by: targets only parameters inside the clause that carries the assignment wording (assigned / assign / 指定 / 分配 / 設定…功能). Other clauses of the same row stay depends_on. Example `1400h NET-IN`: "each bit can be assigned to an input function by parameter 09-01 ~ 09-15" → assigned_by 09-01..09-15; "The active logic state of each bit can be set by parameter 09-16" → depends_on 09-16, NOT assigned_by. Same for zh (每個 bit 的功能可由參數 09-01 ~ 09-15 設定 / 每個 bit 的邏輯可由參數 09-16 設定).
+(b) object loop (~graph_r.py L479-491): exclude the row's own source_params, like the parameter loop does (050Eh/410Eh are 05-15's own registers; must not depends_on 05-15).
+(c) test_graph_r.py: assert three invariants over the FULL build() output: no self-referencing depends_on/mentions (src is the param itself or one of its own address objects); no assigned_by target outside an assignment clause; no maps_to whose hex appears only inside an editorial note [...].
+Report: per-relation counts before/after; offline `graph_r.py --offline --combined` and `graph_r2.py --offline` per set with IDs lost/gained (no losses vs ai_dev 19/18, dev_g3 20/19, dev_g4 16/13 with r2); `DEXRAG_MVP=3 python3 -m pytest -q test_graph1.py test_graph_r.py test_graph_r2.py`; count of assigned_by→09-16 (must be 0) and self depends_on (must be 0).

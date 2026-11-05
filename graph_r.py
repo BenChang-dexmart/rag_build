@@ -49,6 +49,24 @@ def _without_notes(value: str) -> str:
     return re.sub(r"\[[^\]]*\]", " ", value)
 
 
+def _reference_clauses(text: str) -> list[str]:
+    return re.split(r"<br\s*/?>|[;；。\n]|\.(?!\d)", _without_notes(text), flags=re.I)
+
+
+def _assignment_parameters(text: str) -> set[str]:
+    """Only references in a function-assignment clause configure a signal.
+
+    Setting a bit's logic, format or default in another clause does not
+    assign its function. Chinese setting wording needs the function cue.
+    """
+    parameters = set()
+    for clause in _reference_clauses(text):
+        if (re.search(r"\bassign(?:ed|s|ing|ment)?\b|指定|分配", clause, re.I)
+                or ("設定" in clause and "功能" in clause)):
+            parameters.update(PARAM_RX.findall(clause))
+    return parameters
+
+
 def _object_parameter_refs(text: str) -> list[tuple[str, str]]:
     """Classify explicit row references, without borrowing table headers.
 
@@ -57,7 +75,7 @@ def _object_parameter_refs(text: str) -> list[tuple[str, str]]:
     number in the next sentence cannot inherit a mapping predicate.
     """
     refs = []
-    for clause in re.split(r"<br\s*/?>|[;；。\n]|\.(?!\d)", _without_notes(text), flags=re.I):
+    for clause in _reference_clauses(text):
         matches = list(PARAM_RX.finditer(clause))
         for i, match in enumerate(matches):
             start = matches[i - 1].end() if i else 0
@@ -478,6 +496,8 @@ def derive(lookup_rows: list[dict], spec_rows: list[dict]) -> tuple[list[dict], 
         mentioned_params = _object_parameter_refs(text)
         for object_key in object_keys:
             for target_param, rel in mentioned_params:
+                if target_param in source_params:
+                    continue
                 targets = targets_for(row, product, target_param)
                 if not targets:
                     drops.append({"doc_id": doc or "unknown", "rel": rel, "reason": "target parameter record missing"})
@@ -496,8 +516,11 @@ def derive(lookup_rows: list[dict], spec_rows: list[dict]) -> tuple[list[dict], 
         assignment = bool(label and (re.search(r"\b(?:assigned|assign|assignment|set by|parameter)\b|指定|分配|設定", text, re.I)))
         if assignment:
             targets = [p for p in own_params]
-            # Object-key rows may state the setting parameter directly.
-            targets += [parameter for parameter, _rel in mentioned_params]
+            # A separate clause that configures logic/defaults remains a
+            # dependence; only the assigning clause supplies signal targets.
+            assigned_params = _assignment_parameters(text)
+            targets += [parameter for parameter, _rel in mentioned_params
+                        if parameter in assigned_params]
             for target_param in dict.fromkeys(targets):
                 param_rows = targets_for(row, product, target_param)
                 if not param_rows:

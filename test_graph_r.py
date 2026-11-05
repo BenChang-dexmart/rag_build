@@ -1,3 +1,6 @@
+import json
+import re
+
 import pytest
 
 import graph_r
@@ -276,6 +279,126 @@ def test_assignment_range_shares_its_configuration_predicate(monkeypatch):
     edges, _ = graph_r.derive([row, *targets], [])
     assert {(e["rel"], e["dst"]["key"]) for e in edges} == {
         (rel, key) for rel in ("depends_on", "assigned_by") for key in ("param:01-01", "param:01-03")}
+
+
+@pytest.mark.parametrize("assignment,logic", [
+    ("Each bit can be assigned to an input function by parameter 01-01 ~ 01-03",
+     "The active logic state of each bit can be set by parameter 01-04"),
+    ("每個 bit 的功能可由參數 01-01 ~ 01-03 設定", "每個 bit 的邏輯可由參數 01-04 設定"),
+    ("由參數 01-01 ~ 01-03 指定輸入功能", "邏輯由參數 01-04 設定"),
+    ("由參數 01-01 ~ 01-03 分配輸入功能", "邏輯由參數 01-04 設定"),
+])
+@pytest.mark.parametrize("separator", [". ", "。", ";", "；", "<br>", "<br/>", "\n"])
+@pytest.mark.parametrize("logic_first", [False, True])
+def test_assignment_targets_stay_in_the_assigning_clause(monkeypatch, assignment, logic, separator, logic_first):
+    clauses = [logic, assignment] if logic_first else [assignment, logic]
+    row = _row("O", "p1", "manual", ["1400h"], ["1400h", "NET-IN", separator.join(clauses)])
+    targets = [_row(f"P{i}", "p1", "manual", [f"01-0{i}"], [f"01-0{i}", "Input selection", "Setting."])
+               for i in (1, 3, 4)]
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: graph_r.mvp_index.ws(" ".join(row["row"]))})
+    edges, drops = graph_r.derive([row, *targets], [])
+    assert not drops
+    assert {e["dst"]["key"] for e in edges if e["rel"] == "assigned_by"} == {"param:01-01", "param:01-03"}
+    assert {e["dst"]["key"] for e in edges if e["rel"] == "depends_on"} == {
+        "param:01-01", "param:01-03", "param:01-04"}
+
+
+@pytest.mark.parametrize("description", [
+    "The active logic can be set by parameter 01-04.",
+    "每個 bit 的邏輯可由參數 01-04 設定。",
+    "每個 bit 的邏輯可由參數 01-04 設定。[註記：由參數 01-04 指定功能]",
+])
+def test_logic_configuration_alone_does_not_assign_a_signal(monkeypatch, description):
+    row = _row("O", "p1", "manual", ["1400h"], ["1400h", "NET-IN", description])
+    target = _row("P", "p1", "manual", ["01-04"], ["01-04", "Logic", "Setting."])
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    edges, _ = graph_r.derive([row, target], [])
+    assert [(e["rel"], e["dst"]["key"]) for e in edges] == [("depends_on", "param:01-04")]
+
+
+def test_own_registers_do_not_depend_on_their_parameter(monkeypatch):
+    row = _row("P", "p1", "manual", ["01-01", "0100h", "3D00h"],
+               ["01-01", "Monitor", "0100h", "3D00h",
+                "Default set by parameter 01-01; format set by parameter 01-02."])
+    row["header"] = ["ID", "Name", "Register EEP", "Register RAM", "Description"]
+    target = _row("other", "p1", "manual", ["01-02"], ["01-02", "Format", "Setting."])
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    edges, drops = graph_r.derive([row, target], [])
+    assert not drops
+    assert {e["src"]["key"] for e in edges if e["rel"] == "maps_to"} == {"object:0100h", "object:3d00h"}
+    references = [e for e in edges if e["rel"] in {"depends_on", "mentions"}]
+    assert {e["src"]["key"] for e in references} == {"param:01-01", "object:0100h", "object:3d00h"}
+    assert {e["dst"]["key"] for e in references} == {"param:01-02"}
+
+
+@pytest.fixture(scope="module")
+def full_build(tmp_path_factory):
+    """Exercise the real corpus/build/export path without rewriting the index."""
+    output = tmp_path_factory.mktemp("graph_r_full_build")
+    assert graph_r.LOOKUP.is_file() and graph_r.SPEC.is_file()
+    lookup = graph_r._read_jsonl(graph_r.LOOKUP)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(graph_r, "OUT", output / "graph_r.jsonl")
+        patch.setattr(graph_r, "REPORT", output / "report.json")
+        patch.setattr(graph_r, "EXPORT", output / "export")
+        report = graph_r.build()
+        edges = [json.loads(line) for line in graph_r.OUT.read_text("utf-8").splitlines()]
+    assert edges and len(edges) == report["totals"]["kept"]
+    return edges, {row["id"]: row for row in lookup}
+
+
+def test_full_build_has_no_self_referencing_dependence_or_mention(full_build):
+    edges, lookup = full_build
+    for edge in edges:
+        if edge["rel"] not in {"depends_on", "mentions"}:
+            continue
+        source = lookup[edge["src"]["id"]]
+        # Inspect the source record, including parameter ranges and addresses;
+        # endpoint ids can differ for the same parameter in another manual.
+        own = {str(key).lower() for key in source["key"] if re.fullmatch(r"\d{2}-\d{2}", str(key))}
+        first_cell = re.sub(r"\[[^\]]*\]", " ", str(source["row"][0]))
+        own.update(re.findall(r"\d{2}-\d{2}", first_cell))
+        assert edge["dst"]["key"] not in {"param:" + p for p in own}, edge
+        assert edge["src"]["key"] != edge["dst"]["key"], edge
+
+
+def test_full_build_assignment_targets_have_clause_evidence(full_build):
+    edges, lookup = full_build
+    for edge in edges:
+        if edge["rel"] != "assigned_by":
+            continue
+        source = lookup[edge["src"]["id"]]
+        parameter = edge["dst"]["key"].removeprefix("param:")
+        quote = re.sub(r"\[[^\]]*\]", " ", edge["quote"])
+        # A parameter's ID/name cells can explicitly name its NET-X function,
+        # instead of referring to that parameter in a prose assignment clause.
+        named_function = re.fullmatch(
+            r"\|\s*(\d{2}-\d{2})\s*\|\s*(NET-X\d+)\s+(?:function|輸入功能)\s*\|", quote, re.I)
+        if named_function:
+            assert named_function.group(1) == parameter, edge
+            assert edge["src"]["key"] == "signal:" + named_function.group(2).lower(), edge
+            assert parameter in source["key"], edge
+            assert parameter in lookup[edge["dst"]["id"]]["key"], edge
+            continue
+        supported = set()
+        # This checks the emitted evidence independently of the extraction
+        # helper, so reintroducing whole-row target collection fails here.
+        for clause in re.split(r"<br\s*/?>|[;；。\n]|\.(?!\d)", quote, flags=re.I):
+            if (re.search(r"\bassign(?:ed|s|ing|ment)?\b|指定|分配", clause, re.I)
+                    or ("設定" in clause and "功能" in clause)):
+                supported.update(re.findall(r"\d{2}-\d{2}", clause))
+        assert parameter in supported, edge
+
+
+def test_full_build_mapping_hex_is_printed_outside_editorial_notes(full_build):
+    edges, _lookup = full_build
+    for edge in edges:
+        if edge["rel"] != "maps_to":
+            continue
+        address = edge["src"]["key"].removeprefix("object:")
+        quote = re.sub(r"\[[^\]]*\]", " ", edge["quote"])
+        printed = re.findall(r"(?<![A-Za-z0-9])(?:0x[0-9a-f]{1,4}|[0-9a-f]{3,4}h)(?![A-Za-z0-9])", quote, re.I)
+        assert address in {value.lower() for value in printed}, edge
 
 
 @pytest.mark.parametrize("label,name", [
