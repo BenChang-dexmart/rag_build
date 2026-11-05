@@ -41,9 +41,12 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 ## 進行中
 - [ ] Graph-R 關係擴充（規格 MILESTONES；Fable 挑戰 reviews/2026-11-05-fable-GraphR.md）@claude_2 2026-11-05
   操作員 11/5 核准門檻：數量只報、抽樣錯誤率 ≤ 2 %、離線不退步、ai_dev 不低於 g2f；不進 DEMO，DEMO 前只寫新檔。
-  進行中：agy 出 dev_g4 30 題（graphr_devg4_agy.md）；Codex 程式推導參數／訊號／協定／型號邊（graphr_step1_codex.md）。之後：LLM 抽症狀＋參數連動、agy 圖片抽樣、GRAPH_SCHEMA.md。
-- [ ] GPU g2f 重量（HEAD 9c817f4）@claude_2 2026-11-05
-  台灣 11:25 開機；ai_dev（關＋開思考＋dev150）→ sheet → dev_g3 → g1 → g2；跑完自動關機確認，主機 15:25 保險關機。
+  dev_g4 30 題完成（5 類×6，20 份手冊，引文 0 錯）。第 1 項程式推導邊完成：422 條（maps_to 175、depends_on 87、assigned_by 83、mentions 49、has_model 28），reviewer 兩輪後可合併。
+  離線（graph1→合併）：ai_dev 推論 17/15→19/17、dev_g3 19/18→20/19、dev_g4 9/8→12/10，無掉題。dev_g4 < 15 → 依 Fable 先修連結再抽取。
+  之後：修連結、LLM 抽症狀＋參數連動、agy 圖片抽樣、GRAPH_SCHEMA.md。
+- [x] GPU g2f 重量（HEAD 9c817f4），已關機確認 @claude_2 2026-11-05
+  11:25–13:27（約 2 h），state=stopped。dev_g3 30/30 有回答、2 題標產品；dev150 反問→回答 7、退步 6（分析中）。評分：ai_dev 推論 25/26（rd-012）、dev_g3 29/30（g3d-022；g3d-011/020 推論產品正確）、g1 24/30（事實錯誤 g1h-010、g1h-019）、g2 28/30。
+  dev150 不算不退步：7 題變差（大小寫 bug 3、推論後拒答 2、選型路由 1、031 待查）→ Codex g2f_fix_codex.md；推論推錯/漏家族 4 題 → Fable 決定（reviews/2026-11-05-fable-noproduct.md）。
 - [ ] Graph-1 item 5 驗收：rag-reviewer 有條件通過（reviews/2026-11-05-Graph1-item5-acceptance.md）@claude_2 2026-11-05
   g4 27/30（90%）、ai_dev 推論 25/26。操作員 11/5：修正後程式下次上 GPU 用開發題（ai_dev、dev_g3、g1、g2）重量；dev150＋sheet 一起補跑；沒型號反問規則維持。
   Codex 修兩項審核發現（前提表格頁引用沒作用、協定文件被當產品），brief accept_fix_brief.md。
