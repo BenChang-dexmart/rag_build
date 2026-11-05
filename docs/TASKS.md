@@ -22,6 +22,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - 04:56 GPU 第三次開機：ai_dev _g2d → dev_g3 _g2d → 封存 g1/g2 _g2d（~/chain4.sh），預計 06:00 前完成；筆電 gpu_stop_when_done.sh 抓結果後關機並確認；主機 07:26 自動關機保險。
 - 05:56 GPU 第三次關機並確認 stopped（04:56–05:56）。今晚三段合計約 4 小時 3 分（00:43–03:02、03:25–04:09、04:56–05:56，約 US$13）。_g2d：ai_dev 推論題 20/26、結果正確 44/48；dev_g3 24/30（80 %）；封存 g1 16/30、g2 21/30（第四次不變：封存題 24/30 走事實路線，核准範圍內圖只用在推論路線）。
 - 早上給操作員的決定（依影響排序）：(1) 封存題主要走事實路線 → 要不要核准「事實路線也用圖」（已做好，旗標 DEXRAG_GRAPH2_FACT，預設關；g2b 開著量過，封存數字一樣，所以不是主因）；(2) 沒寫型號時：現在反問型號（g1 5 題、dev_g3 2 題），要不要改成「證據只指向一個產品就直接答並標明產品」；(3) 等價頁（中英對照同一張表）算不算對：ai_dev 20 → 25/26；(4) Graph-1 item 2 邊種類 spec 字句與實作不同；(5) DEXRAG_GRAPH2_FACT 保留當實驗旗標或移除。
+- 08:00 操作員決定（MILESTONES Graph-1 item 5 已加修訂）：通過＝有引用且引文在該頁＋兩位評審都判正確或部分正確＋沒人判事實錯誤，不必引用 gold 頁；沒寫型號時證據指向一個產品就直接答並標明產品；最後驗收用新封存題 /data/graph4-sealed（agy 出題中）；事實路線用圖維持關閉。
+- 新標準重算 _g2b：ai_dev 推論題 25/26（目標 22 ✓）；封存 g1 20/30（67 %）；封存 g2 26/30（87 %）。g1 主要缺口是沒回答 → Codex 做「沒寫型號」處理＋引用前提表格頁（docs/briefs/2026-11-05/noproduct_brief.md）。之後：測試 → reviewer → GPU 量 ai_dev、dev_g3、g1、g2，最後 g4 一次 → 兩位評審。
 - 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
 - 工作說明（brief）在 `docs/briefs/2026-11-04/`；重跑：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（brief 要寫「你是開發者，不是唯讀顧問」並引用操作員授權，否則 Codex 會因 docs/ADVISER.md 拒絕）。
 - DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
