@@ -1,0 +1,4 @@
+# Codex task: finish Graph-R item 2 (agy started it, ran out of quota)
+
+Read docs/briefs/2026-11-05/graphr_step2_agy.md — that is the full task; follow it exactly (same rules, files, measurement, done condition). agy left partial work: graph_r2.py (521 lines) and test_graph_r2.py (181 lines); eval/graph1/parts_r2/ is empty (no edges extracted yet). Review that code, keep what is sound, finish the extraction (symptom → alarm/state/check/cause; parameter bit meaning / effective_when / combined_with) into eval/graph1/parts_r2/, build, measure, test.
+Another Codex is editing reason.py, demo/server.py, demo/static/index.html, test_reason1.py, demo/test_demo.py right now — do NOT touch those files; run only `DEXRAG_MVP=3 python3 -m pytest -q test_graph1.py test_graph_r.py test_graph_r2.py`. No git commit. Never read /data/*-sealed, eval/reason1/sheet_dev.jsonl.
