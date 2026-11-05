@@ -25,7 +25,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - 08:00 操作員決定（MILESTONES Graph-1 item 5 已加修訂）：通過＝有引用且引文在該頁＋兩位評審都判正確或部分正確＋沒人判事實錯誤，不必引用 gold 頁；沒寫型號時證據指向一個產品就直接答並標明產品；最後驗收用新封存題 /data/graph4-sealed（agy 出題中）；事實路線用圖維持關閉。
 - 新標準重算 _g2b：ai_dev 推論題 25/26（目標 22 ✓）；封存 g1 20/30（67 %）；封存 g2 26/30（87 %）。g1 主要缺口是沒回答 → Codex 做「沒寫型號」處理＋引用前提表格頁（docs/briefs/2026-11-05/noproduct_brief.md）。之後：測試 → reviewer → GPU 量 ai_dev、dev_g3、g1、g2，最後 g4 一次 → 兩位評審。
 - 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
-- 分工（操作員 2026-11-05）：Claude PM 不改程式；Codex 寫程式 `bash codex_run.sh <brief> <last.txt>`；agy `bash agy_run.sh <brief> <out> image|text|code`；封存題評審 agent `sealed-judge`；卡關叫 `fable-planner`。詳見 docs/COLLABORATION.md「現行分工」。
+- 分工（操作員 2026-11-05）：Claude PM 不改程式；Codex 寫程式 `bash codex_run.sh <brief> <last.txt> [dev|hard|bulk]`（PM 依任務選：dev 6.1-sol high 預設、hard astra high、bulk luna max，操作員 2026-11-05）；agy `bash agy_run.sh <brief> <out> image|text|code`；封存題評審 agent `sealed-judge`；卡關叫 `fable-planner`。詳見 docs/COLLABORATION.md「現行分工」。
 - DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
 
 ## 等你決定

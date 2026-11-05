@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Claude PM（主對話，claude_2） | Opus 5.5 medium | 規劃、拆工作、寫規格與 brief、評開發題、檢查評測計畫、跑 GPU、commit、TASKS、回報操作員 | 不改程式（含小修正），只改文件 |
 | Fable 計畫者（agent `fable-planner`） | Fable 5.1 high | (1) 新階段規格寫好、動工前挑戰規格與評測計畫；(2) 修一輪後指標仍未達標時決定下一步，PM 照做 | 不改過關標準 |
-| Codex（主要開發，`codex_run.sh`） | gpt-6-luna max + fast (operator 2026-11-05) | 寫程式與測試 | 不評自己的成果 |
+| Codex（主要開發，`codex_run.sh`） | 依任務選檔位（操作員 2026-11-05「好 你有辦法自己選擇模型切換嗎」）：dev = gpt-6.1-sol high（預設）、hard = gpt-6-astra high（卡關／難設計）、bulk = gpt-6-luna max（大量機械工作）；都加 fast。PM 每次派工自選 | 寫程式與測試 | 不評自己的成果 |
 | agy 看圖（`agy_run.sh image`） | Gemini 4 Argon high | 對照 PDF 頁圖、讀圖表 | — |
 | agy 出題／事實把關（`agy_run.sh text`） | Gemini 3.8 Flash high（Gemini Pro 額度組；agy 沒有可選的 Pro 型號） | 出題（含封存題）、整理資料、封存題事實錯誤把關 | — |
 | agy 寫程式（`agy_run.sh code`） | Claude Opus 5.5 high（agy 自己的額度） | Codex 忙或額度不夠時接程式 | 同一批檔案不與 Codex 同時改 |
