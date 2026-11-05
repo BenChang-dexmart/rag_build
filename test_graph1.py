@@ -75,6 +75,89 @@ def test_numeric_families_require_indexed_nodes(monkeypatch):
     assert 'protocol:emcy-2310' in graph1.link('EMCY 2310h', ['p1'])
 
 
+def test_hex_tokens_only_link_protocol_object_bit_or_exception(monkeypatch):
+    records = [edge(f'{kind}:code', aliases=['02h', '6041h', '0x02', 'E02h'])
+               for kind in ('protocol', 'object', 'bit', 'exception', 'alarm', 'blink', 'param', 'condition')]
+    # Numeric alarm aliases share the same hexadecimal search key.
+    records.extend([edge('alarm:2', aliases=['02h', '0x02']),
+                    edge('blink:2', aliases=['02h', '0x02'])])
+    set_edges(monkeypatch, records)
+    for token in ('02h', '6041h', '0x02', 'E02h', '０２ｈ'):
+        for prefix in ('Modbus exception ', 'alarm reports Modbus exception ', '例外碼'):
+            got = graph1.link(prefix + token + '回應', ['p1'])
+            assert set(got) == {f'{kind}:code' for kind in ('protocol', 'object', 'bit', 'exception')}
+    assert 'alarm:2' in graph1.link('警報 2，Modbus exception 02h', ['p1'])
+
+
+def test_bare_numbers_need_alarm_wording_but_named_aliases_still_link(monkeypatch):
+    set_edges(monkeypatch, [edge('alarm:2', aliases=['2', 'Overload']),
+                           edge('blink:3', aliases=['3']),
+                           edge('alarm:1234', aliases=['1234'])])
+    for question in ('2 motors', '3 axes', '第 2 號馬達', '1234 registers'):
+        assert graph1.link(question, ['p1']) == []
+    assert graph1.link('警報 2', ['p1']) == ['alarm:2']
+    assert graph1.link('閃 3 下', ['p1']) == ['blink:3']
+    assert graph1.link('Overload', ['p1']) == ['alarm:2']
+    for wording in ('alarm', '警報', '異警', '閃', 'blink', 'flash', 'ALM', 'AL-', '錯誤碼', '故障碼', '報警'):
+        assert 'alarm:1234' in graph1.link(f'{wording} 1234', ['p1'])
+
+
+def test_exception_chain_excludes_alarm_through_shared_nodes(monkeypatch):
+    records = [
+        edge('protocol:exception-response', aliases=['02h', '0x02'], dst='condition:bad-address'),
+        edge('alarm:2', aliases=['02h', '0x02', 'Over load'], dst='condition:bad-address'),
+        edge('alarm:2', dst='check:reset', rel='reset'),
+        edge('condition:bad-address', dst='check:register', rel='check'),
+    ]
+    set_edges(monkeypatch, records)
+    for token in ('02h', '0x02'):
+        question = f'Modbus exception {token} after a register read. Is this motor overload?'
+        linked = graph1.link(question, ['p1'])
+        assert 'protocol:exception-response' in linked
+        assert not any(key.startswith(('alarm:', 'blink:')) for key in linked)
+        got = graph1.chain(question, ['p1'])
+        assert got and not any(f['src']['key'].split(':',1)[0] in ('alarm','blink') for f in got)
+
+
+def test_number_followed_by_hao_links_only_that_alarm(monkeypatch):
+    set_edges(monkeypatch, [edge('alarm:2', aliases=['2', '02h', '0x02']),
+                           edge('alarm:7', aliases=['7']),
+                           edge('blink:2', aliases=['2', '02h', '0x02']),
+                           edge('alarm:1234')])
+    for wording in ('報 2 號', '跳出2號', '出現了 2 號', '顯示代碼2號',
+                    '2 號警報', '2號異警', '2 號   警報', '報２號'):
+        question = f'輸送帶連續跑了 7 秒才{wording}，保護條件是什麼？'
+        assert graph1.link(question, ['p1']) == ['alarm:2']
+        assert graph1.chain(question, ['p1'])[0]['src']['key'] == 'alarm:2'
+    assert graph1.link('顯示 1234 號', ['p1']) == ['alarm:1234']
+    for question in ('2號', '2 號腳位', '2 號軸', '第2號馬達', '第 2 號馬達', '顯示 12345 號',
+                     '顯示02h號', '報0x02號'):
+        assert graph1.link(question, ['p1']) == []
+    assert graph1.link('報 2 號，Modbus 02h', ['p1']) == ['alarm:2']
+
+
+def test_named_alarm_aliases_survive_words_and_hour_notation():
+    for question, alarm in (
+        ('BVP 驅動器出現 Overload，each axis 要檢查什麼？', 'alarm:2'),
+        ('What does overvoltage mean for each axis on BVP?', 'alarm:4'),
+        ('BVP 連續運轉 24h 後出現 Overload', 'alarm:2'),
+        ('BVP 連續運轉 12h 後出現 Overload', 'alarm:2'),
+        ('BVP Overload near the beach', 'alarm:2'),
+    ):
+        assert alarm in graph1.link(question, ['bvp'])
+
+
+def test_equipment_numbers_do_not_link_real_alarms():
+    for question in ('BVP CN1 的 3 號腳位接什麼', 'BVP 1 號軸和 2 號軸同時運轉'):
+        assert not any(key.startswith(('alarm:', 'blink:')) for key in graph1.link(question, ['bvp']))
+
+
+def test_numbered_alarm_three_links_real_alarm_not_equipment_numbers():
+    assert 'alarm:3' in graph1.link('BVP 第 3 號警報是什麼', ['bvp'])
+    for question in ('BVP CN1 的 3 號腳位接什麼', 'BVP 1 號軸和 2 號軸同時運轉'):
+        assert not any(key.startswith(('alarm:', 'blink:')) for key in graph1.link(question, ['bvp']))
+
+
 def test_alarm_blink_and_hex_real_world_surface_variants(monkeypatch):
     records=[edge('alarm:15'),edge('alarm:20'),edge('blink:20'),
              edge('alarm:15',aliases=['E-15','AL_15']),
@@ -405,6 +488,38 @@ def test_chain_sorts_distance_before_relation_order(monkeypatch):
     assert [f['rel'] for f in got]==['reset','indicated_by']
 
 
+def test_chain_pairing_promotes_only_through_identifier_kinds(monkeypatch):
+    # The linked node shares a fact with alarm:3; the code is promoted only
+    # when the linked node's raw key prefix is in graph1.PAIR_KINDS.
+    for linked, promotes in (('param:01-01', True), ('protection:overload', True),
+                             ('function:servo-on', True), ('state:servo-ready', True),
+                             ('meaning:overload', False), ('cause:overload', False),
+                             ('Over load', False)):
+        for forward in (True, False):
+            pair = (edge(linked, dst='alarm:3', rel='indicated_by') if forward
+                    else edge('alarm:3', dst=linked, rel='means'))
+            records = [pair, edge('alarm:3', dst='check:reset', rel='reset')]
+            set_edges(monkeypatch, records)
+            monkeypatch.setattr(graph1, 'link', lambda *_: [linked])
+            got = graph1.chain('diagnostic question', ['p1'])
+            alarm_facts = [f for f in got if 'alarm:3' in (f['src']['key'], f['dst']['key'])]
+            reset = any(f['src']['key'] == 'alarm:3' and f['rel'] == 'reset' for f in got)
+            assert reset is promotes, (linked, forward)
+            if promotes:
+                assert len(alarm_facts) == 2
+            else:
+                assert all(f['src']['key'] != 'alarm:3' for f in alarm_facts)
+
+
+def test_modbus_dev_question_keeps_zero_alarm_or_blink_premises():
+    import reason
+    rows = [json.loads(line) for line in (Path(__file__).parent / 'eval/reason1/ai_dev.jsonl').read_text().splitlines()]
+    question = next(row['question'] for row in rows if row['id'] == 'rd-018')
+    got = graph1.chain(question, reason.resolve_products(question))
+    assert got
+    assert all(not f[side]['key'].startswith(('alarm:', 'blink:')) for f in got for side in ('src', 'dst'))
+
+
 def test_no_products_produces_no_graph_evidence_or_premises():
     import reason
     question='LED 閃 5 下是什麼意思'
@@ -424,6 +539,7 @@ def test_ev_alarm_three_chain_excludes_other_alarm_codes():
                               f.get('src',{}).get('key')=='alarm:3' and f.get('rel')=='reset'
                               for f in graph)
     got=graph1.chain(question,products)
+    assert any(f['src']['key']=='alarm:3' for f in got)
     assert not any(f['src']['key'] in ('alarm:1','alarm:2') for f in got)
     if alarm_three_has_reset:
         assert any(f['src']['key']=='alarm:3' and f['rel']=='reset' for f in got)

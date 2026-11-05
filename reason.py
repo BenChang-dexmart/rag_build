@@ -63,10 +63,18 @@ ADVICE_HEDGE = re.compile(r"可能|或許|疑似|可能性|may\b|might\b|could\b
 CAUSE_ASSERTION = re.compile(r"(?:原因(?:是|為)|(?:是|乃)(?:造成|導致)|造成|導致|因為.{0,24}(?:所以|而)|(?:cause[sd]?|due to|results? in|leads? to|because))", re.I)
 CHECK_WORDING = re.compile(r"檢查|檢視|核對|確認|量測|測量|測試|觀察|查驗|check|inspect|verify|measure|test|monitor|examine", re.I)
 MASS = re.compile(r"(?<![A-Za-z0-9_.,+-])(\d+(?:\.\d+)?)\s*(?:kg|公斤|千克)(?![A-Za-z0-9])", re.I)
-# Only a nearby, preceding arm label makes a length a torque input.
+# A unit-bearing length needs an arm label within 30 characters on either side.
+# An unknown-word (未知, 還沒, unknown, ?) in the gap or within 8 characters
+# after the label means the customer did not give the arm length.
+_ARM_LABEL = r"(?:離關節|臂長|力臂|臂|半徑|(?<![螺間])距離?|(?<![A-Za-z])(?:from\s+the\s+joint|arm|lever|radius|distance)\b)"
+_ARM_UNK = r"(?:未知|不知|還沒|尚未|多少|待定|unknown|tbd|\?|？)"
+_ARM_GAP = rf"(?:(?!{_ARM_UNK})[^\d,，。;；!?！？\n]){{0,30}}?"
+_ARM_AFTER = rf"(?![^\d,，。;；!?！？\n]{{0,8}}{_ARM_UNK})"
+_ARM_LENGTH = (r"(?<![A-Za-z0-9_.,+-])\d+(?:\.\d+)?\s*"
+               r"(?:mm|cm|公分|m|公尺|米)(?![A-Za-z0-9²³/])")
 ARM = re.compile(
-    r"(?:臂長|力臂|臂|半徑|距離|(?<![A-Za-z])(?:arm|lever|radius|distance)\b)"
-    r"[^\d,，;；。!?\n]{0,8}(?<![A-Za-z0-9_.,+-])(\d+(?:\.\d+)?)\s*"
+    rf"(?:{_ARM_LABEL}{_ARM_AFTER}{_ARM_GAP}|(?={_ARM_LENGTH}{_ARM_GAP}{_ARM_LABEL}{_ARM_AFTER}))"
+    r"(?<![A-Za-z0-9_.,+-])(\d+(?:\.\d+)?)\s*"
     r"(mm|cm|公分|m|公尺|米)(?![A-Za-z0-9²³/])", re.I)
 HIGH_RISK = re.compile(
     r"(?:提高|調高|增加|放寬|取消|關閉|禁用|解除|升高|raise|increase|disable|bypass|remove).{0,25}"

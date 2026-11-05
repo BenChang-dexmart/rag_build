@@ -1421,13 +1421,43 @@ class Reason1Test(unittest.TestCase):
                 self.assertEqual(got["calc"], {"mass_kg": mass, "arm_m": arm, "Nm": torque})
                 self.assertIn("靜態負載力矩 =", got["reply"])
 
-    def test_calc_requires_nearby_preceding_arm_label(self):
+    def test_arm_sentences_sizing_inputs_given_and_unknown_lengths(self):
+        for question, want in (
+            ("負載 8 kg，馬達軸徑 14 mm 的 arm 長度未知", None),
+            ("負載 5 kg 馬達法蘭 60 mm 力臂還不知道", None),
+            ("負載 5 kg，臂長還沒決定 馬達法蘭 60 mm", None),
+            ("軸徑 14 mm，arm length unknown，負載 8 kg", None),
+            ("負載 5 kg，螺桿間距 10 mm", None),
+            ("OMS1C-N010RE 要托住 12 公斤夾具，重心離關節 0.40 公尺；不算加速時靜態負載轉矩是多少？", (12, 0.4)),
+            ("For an RMS1E-N012RE arm, a 6 kg tool acts 0.25 m from the joint. What is static load torque?", (6, 0.25)),
+            ("負載 5 kg，0.2 m 的力臂", (5, 0.2)),
+            ("負載 5 kg，力臂需要工程師確認後才決定為 0.2 m", (5, 0.2)),
+            ("負載 5 kg，力臂 300 mm", (5, 0.3)),
+            ("負載 5 kg，重心距關節 25 cm", (5, 0.25)),
+            ("負載 2.5 kg，lever arm of 150 mm", (2.5, 0.15)),
+            ("負載 5 kg，力臂約 0.3 m", (5, 0.3)),
+            ("5 kg payload, arm 0.3 m? torque", (5, 0.3)),
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(reason.sizing_inputs(question), want)
+
+    def test_calc_requires_nearby_arm_label(self):
         cases = (
             ("馬達 60 mm 法蘭，能托住 5 kg 負載嗎？", 5, .06),
             ("負載 10 kg，線徑 2.5 mm²，夠用嗎", 10, .0025),
             ("負載 10 kg，長度 0.2 m，夠用嗎", 10, .2),
-            ("負載 10 kg，0.2 m 的力臂", 10, .2),
-            ("負載 10 kg，力臂需要工程師確認後才決定為 0.2 m", 10, .2),
+            ("負載 10 kg，力臂" + "待" * 31 + "0.2 m", 10, .2),
+            ("負載 10 kg，0.2 m" + "待" * 31 + "的力臂", 10, .2),
+            ("負載 5 kg，力臂還不知道，馬達法蘭 60 mm", 5, .06),
+            ("負載 5 kg，馬達 60 mm 法蘭，臂長多少才安全？", 5, .06),
+            ("滾珠螺桿螺距 10 mm，負載 20 kg", 20, .01),
+            ("負載 5 kg，60 mm 法蘭，距離還沒量", 5, .06),
+            ("軸徑 14 mm，arm length unknown", 8, .014),
+            ("負載 8 kg，馬達軸徑 14 mm，arm length unknown", 8, .014),
+            ("負載 20 kg，導程 10 mm 的螺桿，要選哪一顆？", 20, .01),
+            ("負載 20 kg，間距 10 mm", 20, .01),
+            ("負載 20 kg，10 mm 螺距", 20, .01),
+            ("負載 20 kg，10 mm 間距", 20, .01),
         )
         for question, mass, arm in cases:
             for model_calc in (None, {"fn": "load_torque", "inputs": {"mass_kg": mass, "arm_m": arm}}):
@@ -1436,6 +1466,34 @@ class Reason1Test(unittest.TestCase):
                     got = reason.reasoning(question, FakeLLM({"facts": [], "advice": [], "calc": model_calc}),
                                            [], ["bvp"], use_only_manual=True)
                     self.assertIsNone(got.get("calc"))
+                    self.assertNotIn("靜態負載力矩 =", got["reply"])
+
+    def test_arm_window_does_not_cross_punctuation_or_other_digits(self):
+        for separator in (",", "，", "。", ";", "；", "!", "?", "！", "？", "\n", "2", "２"):
+            for quantity in (f"臂長未知{separator}法蘭 60 mm", f"60 mm 法蘭{separator}臂長未知"):
+                question = "負載 5 kg，" + quantity
+                for model_calc in (None, {"fn": "load_torque", "inputs": {"mass_kg": 5, "arm_m": .06}}):
+                    with self.subTest(question=question, model_calc=model_calc):
+                        self.assertIsNone(reason.ARM.search(question))
+                        self.assertIsNone(reason.sizing_inputs(question))
+                        got = reason.reasoning(question, FakeLLM({"facts": [], "advice": [], "calc": model_calc}),
+                                               [], ["bvp"], use_only_manual=True)
+                        self.assertIsNone(got.get("calc"))
+                        self.assertNotIn("靜態負載力矩 =", got["reply"])
+
+    def test_sizing_with_joint_distance_before_or_after_length(self):
+        for question, mass, arm, torque in (
+            ("要托住 12 公斤夾具，重心離關節 0.40 公尺；靜態負載轉矩是多少？", 12, .4, 47.0719),
+            ("A 6 kg tool acts 0.25 m from the joint. What is static load torque?", 6, .25, 14.71),
+            ("負載 10 kg，0.2 m 的力臂", 10, .2, 19.6133),
+            ("負載 10 kg，力臂需要工程師確認後才決定為 0.2 m", 10, .2, 19.6133),
+        ):
+            with self.subTest(question=question):
+                got = reason.reasoning(question, FakeLLM({"facts": [], "advice": [], "calc": None}),
+                                       [], ["bvp"], use_only_manual=True)
+                self.assertEqual(reason.sizing_inputs(question), (mass, arm))
+                self.assertEqual(got["calc"], {"mass_kg": mass, "arm_m": arm, "Nm": torque})
+                self.assertIn(f"= {torque:g} N·m", got["reply"])
 
     def test_calc_rejects_compound_units_and_partial_thousands(self):
         for quantity, mass, arm in (
@@ -1455,15 +1513,36 @@ class Reason1Test(unittest.TestCase):
                     self.assertIsNone(got.get("calc"))
 
     def test_calc_accepts_arm_keywords_in_both_branches(self):
-        for keyword in ("臂", "力臂", "臂長", "arm of", "lever", "半徑", "radius", "距離", "distance"):
+        for keyword in ("臂", "力臂", "臂長", "arm of", "lever", "半徑", "radius", "距離", "距", "離關節", "distance", "from the joint"):
             for prefix in ("負載 10 kg，", "輸入 10 kg，"):
-                question = f"{prefix}{keyword} 0.2 m"
-                with self.subTest(question=question):
-                    self.assertEqual(reason.sizing_inputs(question), (10, .2) if "負載" in prefix else None)
-                    obj = {"facts": [], "advice": [], "calc": {
-                        "fn": "load_torque", "inputs": {"mass_kg": 10, "arm_m": .2}}}
-                    got = reason.reasoning(question, FakeLLM(obj), [], ["bvp"], use_only_manual=True)
-                    self.assertEqual(got["calc"], {"mass_kg": 10, "arm_m": .2, "Nm": 19.6133})
+                for length in ("0.2 m", "20 cm", "200 mm"):
+                    for quantity in (f"{keyword} {length}", f"{length} {keyword}"):
+                        question = prefix + quantity
+                        with self.subTest(question=question):
+                            self.assertEqual(reason.sizing_inputs(question), (10, .2) if "負載" in prefix else None)
+                            obj = {"facts": [], "advice": [], "calc": {
+                                "fn": "load_torque", "inputs": {"mass_kg": 10, "arm_m": .2}}}
+                            got = reason.reasoning(question, FakeLLM(obj), [], ["bvp"], use_only_manual=True)
+                            self.assertEqual(got["calc"], {"mass_kg": 10, "arm_m": .2, "Nm": 19.6133})
+
+    def test_calc_arm_label_distance_boundary(self):
+        for gap in (" " * 30, "待" * 30):
+            for quantity in (f"臂長{gap}0.2 m", f"0.2 m{gap}臂長"):
+                self.assertEqual(reason.sizing_inputs("負載 10 kg，" + quantity), (10, .2))
+
+    def test_following_arm_label_still_rejects_zero_or_invented_inputs(self):
+        for question in ("負載 0 kg，0.2 m from the joint", "負載 10 kg，0 m from the joint",
+                         "負載 10 kg，-0.2 m from the joint", "負載 10 kg，0.2 from the joint",
+                         "負載 10 kg，0.2 m/s from the joint", "負載 10 kg，20 mm² 的力臂",
+                         "負載 10 kg，0.3 m from the joint", "輸入 11 kg，0.2 m from the joint"):
+            with self.subTest(question=question):
+                obj = {"facts": [], "advice": [], "calc": {
+                    "fn": "load_torque", "inputs": {"mass_kg": 10, "arm_m": .2}}}
+                # Exercise model-input validation without the deterministic sizing trigger.
+                question = question.replace("負載", "輸入")
+                got = reason.reasoning(question, FakeLLM(obj), [], ["bvp"], use_only_manual=True)
+                self.assertIsNone(got.get("calc"))
+                self.assertNotIn("靜態負載力矩 =", got["reply"])
 
     def test_model_calc_accepts_english_arm_and_converted_decimal(self):
         for question, arm, torque in (("10 kg at an arm of 0.2 m", .2, 19.6133),
