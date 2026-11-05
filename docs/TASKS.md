@@ -46,12 +46,16 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   22:26–23:50 跑完自己關機；02:42–02:51 開機抓結果。共約 1.55 h。結果 gpu_job/reason1_out/night_2026-11-06c/。
   dev150（新跑）：退步 6→1（mvp3-031：舊版答 11 本來就錯，現在不答「轉工程部」），沒改變 106、answer→abstain 1。零力矩行全部消失。
   sealed-judge：ai_dev 推論 25/26（事實錯誤 rd-018 routing；g2g 同題 partial 無錯）、dev_g3 28/30（事實錯誤 g3d-003 routing；g2g 同題正確）、dev_g4 28/30（g2g 27）。兩題 routing 錯誤是同程式下不同次跑出來的差異（警報規則套到別的情況）。
-- [ ] Graph-1 item 5 驗收：等操作員決定 PASSED @claude_2 2026-11-06
-  rag-reviewer 有條件通過（reviews/2026-11-05-Graph1-item5-acceptance.md）；條件 dev150 不退步：g2i 退步 1 題（mvp3-031 改為不答，不是答錯）。PASSED 後重建 DEMO 包。
+- [x] Graph-1 item 5 PASSED（操作員 2026-11-06「通過」）@claude_2 2026-11-06
+  DEMO 凍結在 c4ee2ec（包 sha256 ae2582fa…，已建）；11/9 前不改回答路線。已知退步：力矩 rd-035/036 變不答（DEMO 後 Guard-1 修）。
+- [ ] DEMO 彩排：11/8 開 GPU 約 1 h，等操作員「開 GPU」@claude_2 2026-11-06
+  操作員 11/6：DEMO 要示範思考模式。彩排：一般 10 題全跑；思考候選 8 題單題計時，留 ≤ 60 s 的 5 題（Fable 計畫 A3）；> 120 s 才做逾時回退（A4）。要在 21:45 前結束。
 - [ ] Graph-R：a、b、c 達成，d 待接上推論路線 @claude_2 2026-11-05
   docs/GRAPH_SCHEMA.md 與 MILESTONES Result 已寫。終審 100 條全對；離線 ai_dev 17/15→19/18、dev_g3 19/18→20/19、dev_g4 9/8→16/13，無掉題。d（線上 ai_dev 不低於 g2f）要等 DEMO 後加旗標接進推論路線再上 GPU。
 
 ## 下一步
+- DEMO 後（Fable reviews/2026-11-06-fable-next-steps.md，順序）：Eval-2 評審硬化（同文沿用判決、事實錯誤兩次確認，操作員 11/6 核准）→ 封存穩定缺口 5 題出可看開發題 dev_g5 → Guard-1（02h 不連警報 2、力矩臂長關鍵字前後）→ Graph-R d 接線 `DEXRAG_GRAPHR=1` → Case-1 → Agentic-0 只量需求。下次量測 GPU 約 11/10–11/11。
+- 案例資料：操作員 11/6「目前很多問題只能靠AI生成去當題目」——還沒有真實維修紀錄；Case-1 等資料，評測題暫以 AI 出題為主。
 - [x] 三個 AI 分工與模型（/grill-me）@claude_2 2026-11-05
   COLLABORATION.md「現行分工」、CLAUDE.md、AGENTS.md（Codex 改開發者角色，ADVISER.md 移到 archive/）、agents sealed-judge／fable-planner、agy_run.sh 依工作選模型、codex_run.sh、MILESTONES 評審字句。
 - [x] 測試＋reviewer 審核新程式 @claude_2 2026-11-05
