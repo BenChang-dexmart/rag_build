@@ -25,7 +25,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - 08:00 操作員決定（MILESTONES Graph-1 item 5 已加修訂）：通過＝有引用且引文在該頁＋兩位評審都判正確或部分正確＋沒人判事實錯誤，不必引用 gold 頁；沒寫型號時證據指向一個產品就直接答並標明產品；最後驗收用新封存題 /data/graph4-sealed（agy 出題中）；事實路線用圖維持關閉。
 - 新標準重算 _g2b：ai_dev 推論題 25/26（目標 22 ✓）；封存 g1 20/30（67 %）；封存 g2 26/30（87 %）。g1 主要缺口是沒回答 → Codex 做「沒寫型號」處理＋引用前提表格頁（docs/briefs/2026-11-05/noproduct_brief.md）。之後：測試 → reviewer → GPU 量 ai_dev、dev_g3、g1、g2，最後 g4 一次 → 兩位評審。
 - 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
-- 工作說明（brief）在 `docs/briefs/2026-11-04/`；重跑：`codex exec -m gpt-6-luna -c model_reasoning_effort='"high"' -s workspace-write -C /data/Dexmart/rag "$(cat docs/briefs/2026-11-04/<brief>.md)" < /dev/null`（brief 要寫「你是開發者，不是唯讀顧問」並引用操作員授權，否則 Codex 會因 docs/ADVISER.md 拒絕）。
+- 分工（操作員 2026-11-05）：Claude PM 不改程式；Codex 寫程式 `bash codex_run.sh <brief> <last.txt>`；agy `bash agy_run.sh <brief> <out> image|text|code`；封存題評審 agent `sealed-judge`；卡關叫 `fable-planner`。詳見 docs/COLLABORATION.md「現行分工」。
 - DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
 
 ## 等你決定
@@ -46,10 +46,12 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   30 題：警報 10、I/O 6、協定 6、保護 5、參數 3；中 20 英 10；13 份手冊；引文全部在原頁（程式檢查 0 錯）。
   操作員 11/5「再出新封存題驗收」；只在最後驗收用一次，claude_2 只看數量與題號。
 ## 下一步
+- [x] 三個 AI 分工與模型（/grill-me）@claude_2 2026-11-05
+  COLLABORATION.md「現行分工」、CLAUDE.md、AGENTS.md（Codex 改開發者角色，ADVISER.md 移到 archive/）、agents sealed-judge／fable-planner、agy_run.sh 依工作選模型、codex_run.sh、MILESTONES 評審字句。
 - [x] 測試＋reviewer 審核新程式 @claude_2 2026-11-05
   審核兩輪（必修 2、應修 3 已修），93 測試，commit be9eee4。
 - [ ] GPU 量測一次（09:45 開機，跑完關機並確認；主機 12:45 自動關機保險）@claude_2
-  _g2e：ai_dev → dev_g3 → 封存 g1 → g2 → 新封存 g4（只用一次）；之後兩位評審（brief judge_*_g2e.md）。
+  _g2e：ai_dev → dev_g3 → 封存 g1 → g2 → 新封存 g4（只用一次）。評分照新分工：開發題 Claude PM；封存題 sealed-judge＋agy 只查事實錯誤（judge_*_g2e.md 作廢）。
   ai_dev、dev_g3、封存 g1／g2，最後新封存 g4 一次；兩位評審用新標準判（有引用＋兩位都判對或部分對＋沒人判事實錯誤）。目標：ai_dev 推論題 ≥ 22/26、g4 ≥ 85 %。
 - [ ] rag-reviewer 驗收審核 → 操作員決定 PASSED @claude_2
 - [ ] dev150 不退步、sheet 測試 @claude_2

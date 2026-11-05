@@ -1,3 +1,27 @@
+# 現行分工（操作員 2026-11-05，取代下文第 1 節的角色與第 3–4 節的 GPT 顧問交接）
+
+> 操作員 2026-11-05 以 /grill-me 決定。下文 10/29 原文保留作紀錄；與本節衝突時以本節為準。
+
+| 角色 | 模型／effort | 負責 | 不做 |
+|---|---|---|---|
+| Claude PM（主對話，claude_2） | Opus 5.5 medium | 規劃、拆工作、寫規格與 brief、評開發題、檢查評測計畫、跑 GPU、commit、TASKS、回報操作員 | 不改程式（含小修正），只改文件 |
+| Fable 計畫者（agent `fable-planner`） | Fable 5.1 high | (1) 新階段規格寫好、動工前挑戰規格與評測計畫；(2) 修一輪後指標仍未達標時決定下一步，PM 照做 | 不改過關標準 |
+| Codex（主要開發，`codex_run.sh`） | gpt-6-luna high | 寫程式與測試 | 不評自己的成果 |
+| agy 看圖（`agy_run.sh image`） | Gemini 4 Argon high | 對照 PDF 頁圖、讀圖表 | — |
+| agy 出題／事實把關（`agy_run.sh text`） | Gemini 3.8 Flash high（Gemini Pro 額度組；agy 沒有可選的 Pro 型號） | 出題（含封存題）、整理資料、封存題事實錯誤把關 | — |
+| agy 寫程式（`agy_run.sh code`） | Claude Opus 5.5 high（agy 自己的額度） | Codex 忙或額度不夠時接程式 | 同一批檔案不與 Codex 同時改 |
+| 封存題評審（agent `sealed-judge`） | Opus 5.5 high | 唯一的驗收主評審；只回報數量與題號 | Claude PM 不看封存題文字 |
+| rag-reviewer | Fable 5.1 high（agent 定義） | 階段驗收前照規格審實作 | 不提新需求 |
+| reviewer | Opus | 每次改程式後審程式 | — |
+| 雜事 | Haiku max；需要判斷的 Sonnet high | 存檔、跑測試、計數 | — |
+| 操作員 | — | 過關標準（門檻、通過規則、封存題使用）、最後 PASSED | — |
+
+規則：
+- 開發題由 Claude PM 評；封存題由 `sealed-judge` 評，agy（text）只查事實錯誤，任一位判事實錯誤即算錯。
+- 規格：過關標準只有操作員能改；其他規格條文與做法，卡關時由 Fable 決定（每次註明日期與理由，PM 回報時列出）。
+- 寫程式的一方不評自己的成果；同一批檔案一次只交給一個實作者。
+- agy 的三個額度獨立（Gemini、Claude＋GPT-OSS、Argon 週額度最少），Argon 只用在看圖。
+
 # GPT–Claude 協作協議
 
 > 操作員 2026-10-29 提供，以下到「與現行規則的差異」之前為原文。本專案的「GPT」指 Codex 顧問（角色設定 `docs/ADVISER.md`，由 `rag/AGENTS.md` 載入），也包括操作員自己貼給 ChatGPT 的審查；兩者都用第 3 節的交接格式。
