@@ -49,22 +49,22 @@ if [ "${GOLD:-0}" = 1 ]; then
   gold_suffix="_gold${TAG:-}"
 fi
 DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile "${QFILE:-eval/reason1/ai_dev.jsonl}" \
-  "${gold_arg[@]}" --out "gpu_job/reason1_out/${QNAME:-ai_dev}_off_${MODEL}${gold_suffix}.jsonl"
+  "${gold_arg[@]}" --out "gpu_job/reason1_out/${QNAME:-ai_dev}_off_${MODEL}${gold_suffix}.jsonl" || exit 1
 .venv-llm/bin/python eval/reason1/score.py --gold "${QFILE:-eval/reason1/ai_dev.jsonl}" "gpu_job/reason1_out/${QNAME:-ai_dev}_off_${MODEL}${gold_suffix}.jsonl"
 [ "${ONLY_OFF:-0}" = 1 ] && exit 0  # one think-off ai_dev run only
 DEXRAG_REASON_THINK=1 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile "${QFILE:-eval/reason1/ai_dev.jsonl}" \
-  "${gold_arg[@]}" --out "gpu_job/reason1_out/${QNAME:-ai_dev}_on_${MODEL}${gold_suffix}.jsonl"
+  "${gold_arg[@]}" --out "gpu_job/reason1_out/${QNAME:-ai_dev}_on_${MODEL}${gold_suffix}.jsonl" || exit 1
 .venv-llm/bin/python eval/reason1/score.py --gold "${QFILE:-eval/reason1/ai_dev.jsonl}" "gpu_job/reason1_out/${QNAME:-ai_dev}_on_${MODEL}${gold_suffix}.jsonl"
 if [ "${GOLD:-0}" = 1 ]; then
   exit 0
 fi
 DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/mvp3_dev.jsonl \
-  --out "gpu_job/reason1_out/dev_${MODEL}.jsonl"
+  --out "gpu_job/reason1_out/dev_${MODEL}${TAG:-}.jsonl" || exit 1
 sheet_arg=()
 if [ "${SHEET:-0}" = 1 ]; then
   DEXRAG_REASON_THINK=0 .venv-llm/bin/python reason.py --run --model "$MODEL" --qfile eval/reason1/sheet_dev.jsonl \
-    --out "gpu_job/reason1_out/sheet_${MODEL}.jsonl"
-  sheet_arg=(--sheet "gpu_job/reason1_out/sheet_${MODEL}.jsonl")
+    --out "gpu_job/reason1_out/sheet_${MODEL}${TAG:-}.jsonl" || exit 1
+  sheet_arg=(--sheet "gpu_job/reason1_out/sheet_${MODEL}${TAG:-}.jsonl")
 fi
-.venv-llm/bin/python eval/reason1/compare.py --current "gpu_job/reason1_out/dev_${MODEL}.jsonl" \
-  "${sheet_arg[@]}" --out "gpu_job/reason1_out/compare_${MODEL}.json"
+.venv-llm/bin/python eval/reason1/compare.py --current "gpu_job/reason1_out/dev_${MODEL}${TAG:-}.jsonl" \
+  "${sheet_arg[@]}" --out "gpu_job/reason1_out/compare_${MODEL}${TAG:-}.json"
