@@ -35,30 +35,55 @@ PARAM_RX = re.compile(r"(?<![0-9.])([0-9]{2}-[0-9]{2})(?![0-9])")
 HEX_RX = re.compile(r"(?<![A-Za-z0-9])(?:0x[0-9a-f]{1,4}|[0-9a-f]{3,4}h)(?![A-Za-z0-9])", re.I)
 FAMILY_WIDE = {"canopen", "cia402"}
 _MAP_CUES = re.compile(
-    r"\b(?:map(?:s|ped|ping)?|correspond(?:s|ing)?|assign(?:ed|s|ing)?|"
-    r"set\s+by|read\s+from|write\s+to|suppl(?:y|ies|ied)|"
-    r"determin(?:e|es|ed|ing)|initial(?:ly)?|default)\b|"
-    r"對應|映射|映射至|設定|指定|分配|讀取|寫入|初始(?:值)?|預設(?:值)?",
-    re.I,
-)
+    r"(?:\b(?:maps?(?:\s+to)?|mapped\s+to|corresponds?\s+to|corresponding\s+to|"
+    r"is(?:\s+the)?(?:\s+value\s+of)?)\s+(?:parameter\s*)?|"
+    r"(?:對應|映射)(?:到|至)?\s*(?:參數\s*)?)$", re.I)
+_CONFIG_CUES = re.compile(
+    r"\b(?:assign(?:ed|s|ing)?|set\s+by|read\s+from|write\s+to|"
+    r"initial(?:ly)?|default)\b|設定|指定|分配|讀取|寫入|初始|預設", re.I)
+_PARAM_JOIN = re.compile(r"\s*(?:~|～|/|\bto\b|至)\s*", re.I)
 
 
-def _object_parameter_refs(quote: str) -> list[str]:
-    """Return parameters explicitly related to the object in this quoted row.
+def _without_notes(value: str) -> str:
+    """Exclude corpus editorial notes from extraction, keeping quotes intact."""
+    return re.sub(r"\[[^\]]*\]", " ", value)
 
-    Do not inspect lookup headers: they can carry neighboring table context and
-    caused unrelated object rows to inherit every parameter in a section.
-    A parameter mention must also sit near a mapping/configuration predicate.
+
+def _object_parameter_refs(text: str) -> list[tuple[str, str]]:
+    """Classify explicit row references, without borrowing table headers.
+
+    Configuration of a format, default, bit function or logic is dependence,
+    not identity. Limit predicates to the reference's clause so an unrelated
+    number in the next sentence cannot inherit a mapping predicate.
     """
     refs = []
-    for match in PARAM_RX.finditer(quote):
-        context = quote[max(0, match.start() - 42):min(len(quote), match.end() + 42)]
-        # Conditions and influence are relations, but they do not map an
-        # object to a parameter value/address.
-        if re.search(r"effective\s+when|affected\s+by|僅在|只有在|受.{0,8}影響", context, re.I):
-            continue
-        if _MAP_CUES.search(context):
-            refs.append(match.group(1).lower())
+    for clause in re.split(r"<br\s*/?>|[;；。\n]|\.(?!\d)", _without_notes(text), flags=re.I):
+        matches = list(PARAM_RX.finditer(clause))
+        for i, match in enumerate(matches):
+            start = matches[i - 1].end() if i else 0
+            end = matches[i + 1].start() if i + 1 < len(matches) else len(clause)
+            before = clause[start:match.start()]
+            # A range shares its predicate ("parameters A ~ B set ...").
+            # Unrelated references in the same clause still stay separate.
+            left, right = i, i
+            while left and _PARAM_JOIN.fullmatch(clause[matches[left - 1].end():matches[left].start()]):
+                left -= 1
+            while right + 1 < len(matches) and _PARAM_JOIN.fullmatch(clause[matches[right].end():matches[right + 1].start()]):
+                right += 1
+            start = matches[left - 1].end() if left else 0
+            end = matches[right + 1].start() if right + 1 < len(matches) else len(clause)
+            context = clause[start:end]
+            # Interplay conditions belong to the parameter relation pass;
+            # they do not identify the configuration source of an OD entry.
+            if re.search(r"effective\s+when|affected\s+by|僅在|只有在|受.{0,8}影響", context, re.I):
+                continue
+            if _CONFIG_CUES.search(context):
+                rel = "depends_on"
+            elif _MAP_CUES.search(before):
+                rel = "maps_to"
+            else:
+                continue
+            refs.append((match.group(1).lower(), rel))
     return list(dict.fromkeys(refs))
 
 
@@ -159,10 +184,13 @@ def _combined_link_edges(edges: list[dict], lookup_rows: list[dict], spec_rows: 
     result = [dict(edge) for edge in edges]
     model_names: dict[str, list[str]] = defaultdict(list)
     lookup_names: dict[str, list[str]] = defaultdict(list)
+    parameter_rows = set()
     for row in lookup_rows:
         identity, name = str(row.get("id", "")), _name_cell(row)
         if identity and name:
             lookup_names[identity].append(name)
+        if any(PARAM_RX.fullmatch(str(key)) for key in row.get("key", [])):
+            parameter_rows.add(identity)
     for row in spec_rows:
         if row.get("kind") == "universe" and row.get("model"):
             model_names[str(row.get("product", ""))].append(str(row["model"]))
@@ -184,7 +212,12 @@ def _combined_link_edges(edges: list[dict], lookup_rows: list[dict], spec_rows: 
             node = dict(edge.get(side) or {})
             aliases = list(node.get("aliases") or [])
             key = str(node.get("key", ""))
-            aliases.extend(lookup_names.get(str(node.get("id", "")), []))
+            identity = str(node.get("id", ""))
+            # An address of a parameter is linked by its address; its printed
+            # parameter name belongs to the parameter endpoint. Otherwise a
+            # name query links every EEP/RAM address as an independent entity.
+            if not (key.startswith("object:") and identity in parameter_rows):
+                aliases.extend(lookup_names.get(identity, []))
             if key.startswith("param:"):
                 aliases.extend(_parameter_surfaces(key.split(":", 1)[1]))
             elif key.startswith("object:"):
@@ -212,7 +245,7 @@ def _combined_link_edges(edges: list[dict], lookup_rows: list[dict], spec_rows: 
 def _name_cell(row: dict) -> str:
     cells = row.get("row", [])
     indexes = _column_indexes(row, _NAME_COLUMN)
-    return str(cells[indexes[0]]).strip() if indexes and indexes[0] < len(cells) else ""
+    return _without_notes(str(cells[indexes[0]])).strip() if indexes and indexes[0] < len(cells) else ""
 
 
 def _description_text(row: dict) -> str:
@@ -226,7 +259,7 @@ def _description_text(row: dict) -> str:
     # description candidate; the first cell remains the key/range cell.
     if not indexes and len(cells) > 1:
         indexes = [len(cells) - 1]
-    return " ".join(str(cells[i]) for i in dict.fromkeys(indexes))
+    return " ".join(_without_notes(str(cells[i])) for i in dict.fromkeys(indexes))
 
 
 def _reserved_parameter(row: dict) -> bool:
@@ -236,6 +269,7 @@ def _reserved_parameter(row: dict) -> bool:
 
 def _printed_parameter_name(text: str, parameter: str) -> str:
     """Return an explicit label attached to a parameter reference, if any."""
+    text = _without_notes(text)
     escaped = re.escape(parameter)
     patterns = (
         rf"{escaped}\s*\(([^)]{{2,100}})\)",
@@ -261,15 +295,112 @@ def _family_wide(doc_id: str) -> bool:
     return stem in FAMILY_WIDE or doc_id.casefold() == "cia402"
 
 
+def _chapter_products(doc_id: str) -> dict[int, str]:
+    """Read page scope from top-level chapters, resetting at general chapters.
+
+    Discover family names from the manual's own ``FAMILY OD`` headings, not
+    from the products for which a parameter number happens to exist.
+    """
+    protocol = doc_id.casefold().split("-", 1)[0]
+    path = spec_v3.SRC / f"{doc_id}.md"
+    if not path.exists():
+        return {}
+    lines = path.read_text("utf-8").splitlines()
+    families = set()
+    for line in lines:
+        match = re.match(r"^##\s+(?:\d+\s+)+([A-Z][A-Z0-9]*)\s+OD\b", line, re.I)
+        if match:
+            families.add(match.group(1).casefold())
+    products, product, page = {}, protocol, None
+    for line in lines:
+        marker = spec_v3.PAGE_RX.fullmatch(line.strip())
+        if marker:
+            page = int(marker.group(1))
+            products[page] = product
+        if line.startswith("## "):
+            named = [family for family in families
+                     if re.search(rf"\b{re.escape(family)}\b", line, re.I)]
+            product = named[0] if len(named) == 1 else protocol
+            if page is not None:
+                products[page] = product
+    return products
+
+
+_ADDRESS_COLUMN = re.compile(r"\b(?:register|address|index|EEP|RAM)\b|寄存器|暫存器|位址|地址|索引", re.I)
+_ID_COLUMN = re.compile(r"\bID\b|參數(?:編號)?|parameter(?:\s+(?:ID|number))?", re.I)
+
+
+def _parameter_addresses(row: dict) -> list[tuple[str, str]]:
+    """Pair parameter IDs with their own printed communication addresses.
+
+    Multiline ID/address cells are positional. Ambiguous ranges or mismatched
+    lists are skipped instead of creating a Cartesian product.
+    """
+    if _reserved_parameter(row):
+        return []
+    cells, headers = row.get("row", []), row.get("header", [])
+    id_indexes = _column_indexes(row, _ID_COLUMN)
+    if len(id_indexes) != 1 or id_indexes[0] >= len(cells):
+        return []
+    id_cell = _without_notes(str(cells[id_indexes[0]]))
+    params = PARAM_RX.findall(id_cell)
+    if not params or re.search(r"~|～|\bto\b|至", id_cell, re.I):
+        return []
+    pairs = []
+    for i, header in enumerate(headers):
+        if i >= len(cells) or not _ADDRESS_COLUMN.search(str(header)):
+            continue
+        cell = _without_notes(str(cells[i]))
+        if re.search(r"~|～|\bto\b|至", cell, re.I):
+            continue
+        addresses = HEX_RX.findall(cell)
+        if len(params) == 1:
+            pairs.extend((address, params[0]) for address in addresses)
+        elif len(params) == len(addresses):
+            pairs.extend(zip(addresses, params))
+    return list(dict.fromkeys(pairs))
+
+
+def _parameter_signal_quote(row: dict, parameter: str) -> str:
+    """Cite the ID/name cells that identify a parameter's configured signal.
+
+    Function choices in the description are not names of that signal; a
+    focused, verbatim table span also keeps them out of the entity linker.
+    """
+    cells = row.get("row", [])
+    ids = _column_indexes(row, _ID_COLUMN)
+    names = _column_indexes(row, _NAME_COLUMN)
+    if len(ids) == 1 and names and max(ids[0], names[0]) < len(cells):
+        if parameter in PARAM_RX.findall(_without_notes(str(cells[ids[0]]))):
+            start, end = sorted((ids[0], names[0]))
+            return _quote({"row": cells[start:end + 1]})
+    return _quote(row)
+
+
+_IO_NAME = re.compile(
+    r"^(?:NET[- ]?(?:IN|OUT|IO|X\d+|Y\d+)\b.*|"
+    r"(?:digital|analog|virtual)\s+(?:input|output)(?:\s+signal)?|"
+    r"(?:input|output)\s+(?:signal|function)|"
+    r"(?:數位|數字|類比|模擬|虛擬)(?:輸入|輸出)(?:訊號|信號)?|(?:輸入|輸出)功能)$", re.I)
+
+
 def derive(lookup_rows: list[dict], spec_rows: list[dict]) -> tuple[list[dict], list[dict]]:
     """Return candidate program edges and explicit drop records with reasons."""
+    chapter_products = {doc: _chapter_products(doc) for doc in
+                        {str(row.get("doc_id", "")) for row in lookup_rows}
+                        if _family_wide(doc)}
+
+    def row_product(row: dict) -> str:
+        doc = str(row.get("doc_id", ""))
+        if _family_wide(doc):
+            return chapter_products[doc].get(int(row["page"]), doc.casefold().split("-", 1)[0])
+        return str(row.get("product", ""))
+
     by_param: dict[tuple[str, str], list[dict]] = defaultdict(list)
-    by_param_any_product: dict[str, list[dict]] = defaultdict(list)
     for row in lookup_rows:
         for key in row.get("key", []):
             if PARAM_RX.fullmatch(str(key)):
-                by_param[(str(row.get("product", "")), str(key).lower())].append(row)
-                by_param_any_product[str(key).lower()].append(row)
+                by_param[(row_product(row), str(key).lower())].append(row)
 
     candidates: list[dict] = []
     drops: list[dict] = []
@@ -287,8 +418,8 @@ def derive(lookup_rows: list[dict], spec_rows: list[dict]) -> tuple[list[dict], 
             drops.append({"doc_id": edge.get("doc_id", "unknown"), "rel": relation, "reason": why})
 
     def targets_for(row: dict, product: str, parameter: str) -> list[dict]:
+        targets = by_param.get((product, parameter), [])
         if _family_wide(str(row.get("doc_id", ""))):
-            targets = by_param_any_product.get(parameter, [])
             printed_name = _printed_parameter_name(_quote(row), parameter)
             if printed_name:
                 targets = [target for target in targets
@@ -296,11 +427,10 @@ def derive(lookup_rows: list[dict], spec_rows: list[dict]) -> tuple[list[dict], 
                            and _same_name(printed_name, _name_cell(target))]
             else:
                 targets = [target for target in targets if not _reserved_parameter(target)]
-            return targets
-        return by_param.get((product, parameter), [])
+        return targets
 
     for row in lookup_rows:
-        product = str(row.get("product", ""))
+        product = row_product(row)
         doc = str(row.get("doc_id", ""))
         text = _description_text(row)
         quote = _quote(row)
@@ -310,7 +440,7 @@ def derive(lookup_rows: list[dict], spec_rows: list[dict]) -> tuple[list[dict], 
         source_params = set(own_params)
         cells = row.get("row", [])
         if cells:
-            source_params.update(m.group(1).lower() for m in PARAM_RX.finditer(str(cells[0])))
+            source_params.update(m.group(1).lower() for m in PARAM_RX.finditer(_without_notes(str(cells[0]))))
 
         # A parameter record that cites another parameter creates a directed
         # relation. Conditional wording is explicit; all other references are
@@ -329,52 +459,68 @@ def derive(lookup_rows: list[dict], spec_rows: list[dict]) -> tuple[list[dict], 
                         continue
                     for target in targets:
                         rel = "depends_on" if condition else "mentions"
-                        edge_product = str(target.get("product", product)) if _family_wide(doc) else product
+                        edge_product = product
                         offer(_edge(_node("param", _param_key(source_param), str(row.get("id", "")), edge_product),
                                     rel, _node("param", _param_key(target_param), str(target.get("id", "")), edge_product),
                                     row, f"Parameter {source_param} {rel.replace('_', ' ')} parameter {target_param}.", quote), rel)
 
-        # Protocol-object keyed records can explicitly map to parameter rows.
+        # A parameter's own address column is identity, independent of other
+        # parameters mentioned in its description.
+        # ponytail: before graph walk, add protocol prefixes to object keys
+        # here and below so CANopen and Modbus indexes cannot share a node.
+        for object_key, parameter in _parameter_addresses(row):
+            offer(_edge(_node("protocol", "object:" + object_key.casefold(), str(row.get("id", "")), product),
+                        "maps_to", _node("param", _param_key(parameter), str(row.get("id", "")), product),
+                        row, f"Protocol object {object_key} maps to parameter {parameter}.", quote), "maps_to")
+
+        # Other object references need an explicit identity/configuration cue.
         object_keys = [str(k) for k in row.get("key", []) if HEX_RX.fullmatch(str(k))]
-        # Object mappings must be supported by the actual row quote, not a
-        # repeated section/header field or mere co-occurrence in a passage.
-        # Parameter mentions need explicit mapping/configuration language in
-        # the quote (e.g. "initial value from parameter 09-29"). A row key on
-        # its own is not enough: expanded table ranges can cross-pair every
-        # address and parameter in the same row.
         mentioned_params = _object_parameter_refs(text)
         for object_key in object_keys:
-            for target_param in mentioned_params:
+            for target_param, rel in mentioned_params:
                 targets = targets_for(row, product, target_param)
                 if not targets:
-                    drops.append({"doc_id": doc or "unknown", "rel": "maps_to", "reason": "target parameter record missing"})
+                    drops.append({"doc_id": doc or "unknown", "rel": rel, "reason": "target parameter record missing"})
                     continue
                 for target in targets:
-                    edge_product = str(target.get("product", product)) if _family_wide(doc) else product
+                    edge_product = product
                     offer(_edge(_node("protocol", "object:" + object_key.casefold(), str(row.get("id", "")), edge_product),
-                                "maps_to", _node("param", _param_key(target_param), str(target.get("id", "")), edge_product),
-                                row, f"Protocol object {object_key} maps to parameter {target_param}.", quote), "maps_to")
+                                rel, _node("param", _param_key(target_param), str(target.get("id", "")), edge_product),
+                                row, f"Protocol object {object_key} {rel.replace('_', ' ')} parameter {target_param}.", quote), rel)
 
         # NET-IN / NET-OUT and similarly named assignment rows identify a
         # signal by its printed label and the parameter that configures it.
         label = _name_cell(row)
-        if not re.search(r"\b(?:NET[- ]?(?:IN|OUT)|signal|input function|output function)\b|訊號|信號|輸入功能|輸出功能", label, re.I):
+        if not _IO_NAME.search(label):
             label = ""
         assignment = bool(label and (re.search(r"\b(?:assigned|assign|assignment|set by|parameter)\b|指定|分配|設定", text, re.I)))
         if assignment:
             targets = [p for p in own_params]
             # Object-key rows may state the setting parameter directly.
-            targets += mentioned_params
+            targets += [parameter for parameter, _rel in mentioned_params]
             for target_param in dict.fromkeys(targets):
                 param_rows = targets_for(row, product, target_param)
                 if not param_rows:
                     drops.append({"doc_id": doc or "unknown", "rel": "assigned_by", "reason": "target parameter record missing"})
                     continue
+                # Compare every lookup name for this parameter (including
+                # the source language), not just the first target record.
+                signal_label = label
+                signal_quote = quote
+                if any(_same_name(label, _name_cell(p)) for p in param_rows):
+                    net_input = re.match(r"^(NET-X\d+)\b", label, re.I)
+                    if net_input:
+                        signal_label = net_input.group(1)
+                        signal_quote = _parameter_signal_quote(row, target_param)
+                    else:
+                        drops.append({"doc_id": doc or "unknown", "rel": "assigned_by",
+                                      "reason": "signal is parameter name"})
+                        continue
                 for target in param_rows:
-                    edge_product = str(target.get("product", product)) if _family_wide(doc) else product
-                    offer(_edge(_node("signal", "signal:" + _slug(label), str(row.get("id", "")), edge_product),
+                    edge_product = product
+                    offer(_edge(_node("signal", "signal:" + _slug(signal_label), str(row.get("id", "")), edge_product),
                                 "assigned_by", _node("param", _param_key(target_param), str(target.get("id", "")), edge_product),
-                                row, f"{label} is assigned by parameter {target_param}.", quote), "assigned_by")
+                                row, f"{signal_label} is assigned by parameter {target_param}.", signal_quote), "assigned_by")
 
     for row in spec_rows:
         if row.get("kind") != "universe":

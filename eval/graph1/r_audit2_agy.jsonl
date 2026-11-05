@@ -1,0 +1,45 @@
+{"i":0,"rel":"assigned_by","verdict":"ok","pdf_says":"1400h NET-IN (remote NET-IN): A bit field that each bit can be assigned to an input function by parameter 09-01 ~ 09-15.","note":"Matches PDF p11 register table row."}
+{"i":1,"rel":"depends_on","verdict":"ok","pdf_says":"Chapter 9 DEV OD (9.2.1 PDO Setting, pp.39-40): 1800h~1803h sub 02h 上電初始值由參數 09-27 CANOpen TPDO Trigger Type 設定","note":"Matches PDF p39-40 table row in Chapter 9 DEV OD."}
+{"i":2,"rel":"assigned_by","verdict":"ok","pdf_says":"1400h NET-IN (遠程虛擬輸入): 每個 bit 的功能可由參數 09-01 ~ 09-15 設定。","note":"Matches PDF p12 register table row."}
+{"i":3,"rel":"depends_on","verdict":"ok","pdf_says":"02-07 Max duty (0206h/3E06h): Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p23 table row."}
+{"i":4,"rel":"depends_on","verdict":"ok","pdf_says":"02-11 External command signal threshold (control input offset): Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p19 table row."}
+{"i":5,"rel":"depends_on","verdict":"ok","pdf_says":"02-27 Throttle mid output (021Ah/3E1Ah): Only effective when parameter 01-12 is 5,6 or 7.","note":"Matches PDF p22 table row."}
+{"i":6,"rel":"assigned_by","verdict":"wrong_fact","pdf_says":"1400h NET-IN (remote NET-IN): each bit can be assigned to an input function by parameter 09-01 ~ 09-15. The active logic state of each bit can be set by parameter 09-16.","note":"Parameter 09-16 sets the active logic state (polarity) of each bit, not the input function assignment (which is assigned by 09-01 ~ 09-15)."}
+{"i":7,"rel":"depends_on","verdict":"ok","pdf_says":"Chapter 9 DEV OD (p.40): 1017h Producer heartbeat time 初始數值 = 開機時從參數 09-29 讀取","note":"Matches PDF p40 table row in Chapter 9 DEV OD."}
+{"i":8,"rel":"maps_to","verdict":"ok","pdf_says":"09-05 NET-X5 輸入功能 | EEP 0904h | RAM 4504h","note":"Matches PDF p27 table row."}
+{"i":9,"rel":"maps_to","verdict":"ok","pdf_says":"01-06 M1 Encoder resolution | EEP 0105h | RAM 3D05h","note":"Matches PDF p22 table row."}
+{"i":10,"rel":"maps_to","verdict":"ok","pdf_says":"02-10 外部指令訊號增益（控制輸入增益） | EEP 0209h | RAM 3E09h","note":"Matches PDF p22 table row."}
+{"i":11,"rel":"assigned_by","verdict":"ok","pdf_says":"1400h NET-IO (remote NET-IN): A bit field that each bit can be assigned to an input function by parameter 09-01 ~ 09-08.","note":"Matches PDF p11 register table row."}
+{"i":12,"rel":"maps_to","verdict":"ok","pdf_says":"01-14 Action when input under threshold. | EEP 010Dh | RAM 3D0Dh","note":"Matches PDF p21 table row."}
+{"i":13,"rel":"depends_on","verdict":"ok","pdf_says":"02-12 外部指令訊號閾值速度（偏移速度）: 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p23 table row."}
+{"i":14,"rel":"depends_on","verdict":"ok","pdf_says":"02-08 Duty下限: 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p22 table row."}
+{"i":15,"rel":"assigned_by","verdict":"ok","pdf_says":"1400h NET-IN (remote NET-IN): A bit field that each bit can be assigned to an input function by parameter 09-01 ~ 09-15.","note":"Matches PDF p11 register table row."}
+{"i":16,"rel":"maps_to","verdict":"ok","pdf_says":"05-11 Over voltage recover (RGN voltage) | EEP 050Ah | RAM 410Ah","note":"Matches PDF p23 table row."}
+{"i":17,"rel":"depends_on","verdict":"ok","pdf_says":"Chapter 13 BVP OD (13.2.1 PDO Setting, pp.66-67): 1400h~1403h sub 02h Power on default is set by parameter 09-28 CANOpen RPDO Trigger Type","note":"Matches PDF p66-67 table row in Chapter 13 BVP OD."}
+{"i":18,"rel":"maps_to","verdict":"ok","pdf_says":"08-16 M1 : ENC-OUT 分頻器 | EEP 080Fh | RAM 440Fh","note":"Matches PDF p15 table row."}
+{"i":19,"rel":"assigned_by","verdict":"wrong_fact","pdf_says":"1400h NET-IN (remote NET-IN): each bit can be assigned to an input function by parameter 09-01 ~ 09-15. The active logic state of each bit can be set by parameter 09-16.","note":"Parameter 09-16 sets the active logic state (polarity) of each bit, not the input function assignment (which is assigned by 09-01 ~ 09-15)."}
+{"i":20,"rel":"depends_on","verdict":"ok","pdf_says":"02-01 Max duty (0206h/3E06h): Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p23 table row."}
+{"i":21,"rel":"depends_on","verdict":"ok","pdf_says":"02-01 Max speed (0200h/3E00h): Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p19 table row."}
+{"i":22,"rel":"maps_to","verdict":"ok","pdf_says":"09-17 WatchData 選擇 | EEP 0910h | RAM 4510h","note":"Matches PDF p28 table row."}
+{"i":23,"rel":"maps_to","verdict":"ok","pdf_says":"07-19 M2 Velocity Ctrl. Const. 1 | EEP 0712h | RAM 4312h","note":"Matches PDF p28 table row."}
+{"i":24,"rel":"maps_to","verdict":"ok","pdf_says":"05-19 RS232 通訊逾時 | EEP 0512h | RAM 4112h","note":"Matches PDF p25 table row."}
+{"i":25,"rel":"depends_on","verdict":"ok","pdf_says":"02-02 Min duty (0207h/3E07h): Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p23 table row."}
+{"i":26,"rel":"maps_to","verdict":"ok","pdf_says":"03-30 No.1 VR Min Duty CW | EEP 0315h | RAM 3F15h","note":"Matches PDF p23 table row."}
+{"i":27,"rel":"depends_on","verdict":"ok","pdf_says":"02-30 Pulse throttle min (021Dh/3E1Dh): Only effective when parameter 01-12 is 6.","note":"Matches PDF p23 table row."}
+{"i":28,"rel":"maps_to","verdict":"ok","pdf_says":"09-07 NET-X7 function | EEP 0906h | RAM 4506h","note":"Matches PDF p27 table row."}
+{"i":29,"rel":"maps_to","verdict":"ok","pdf_says":"06-07 Always ON input 2 (AOI1) | EEP 0606h | RAM 4206h","note":"Matches PDF p19 table row."}
+{"i":30,"rel":"maps_to","verdict":"ok","pdf_says":"03-03 M1 Speed No.2 | EEP 0302h | RAM 3F02h","note":"Matches PDF p20 table row."}
+{"i":31,"rel":"maps_to","verdict":"ok","pdf_says":"01-02 Hall sequence | EEP 0101h | RAM 3D01h","note":"Matches PDF p20 table row."}
+{"i":32,"rel":"depends_on","verdict":"wrong_fact","pdf_says":"05-15 過電流保護(過載保護) | EEP 050Eh | RAM 410Eh | ... (*搭配參數”03-13/03-29 轉矩限制堵轉 Alarm”使用) 05-15 Bit1 設定為 0 時...","note":"050Eh is the EEP register of parameter 05-15 itself (maps_to), not an object depending on another parameter; the description mentions 05-15 Bit1 (self-reference) and parameters 03-13/03-29."}
+{"i":33,"rel":"maps_to","verdict":"ok","pdf_says":"03-13 轉矩限制堵轉 Alarm | EEP 030Ch | RAM 3F0Ch","note":"Matches PDF p14 table row."}
+{"i":34,"rel":"assigned_by","verdict":"wrong_fact","pdf_says":"1400h NET-IN (遠程虛擬輸入): 每個 bit 的功能可由參數 09-01 ~ 09-15 設定。每個 bit 的邏輯可由參數 09-16 設定(預設 0=OFF, 1=ON)。","note":"Parameter 09-16 sets the active logic polarity of each bit, not the input function assignment (which is set by 09-01 ~ 09-15)."}
+{"i":35,"rel":"assigned_by","verdict":"ok","pdf_says":"1400h NET-IO 遙控數位輸入(NET-IN)指令: 先以參數 09-01 ~09-08 設定 NET-IO 每個點(NET-X0 to NET-X7)的功能","note":"Matches PDF p45 register table row."}
+{"i":36,"rel":"maps_to","verdict":"ok","pdf_says":"02-01 Max speed | EEP 0200h | RAM 3E00h","note":"Matches PDF p19 table row."}
+{"i":37,"rel":"maps_to","verdict":"ok","pdf_says":"02-06 Analog torque limit min (Reserved) | EEP 0205h | RAM 3E05h","note":"Matches PDF p21 table row."}
+{"i":38,"rel":"depends_on","verdict":"ok","pdf_says":"02-11 External command signal threshold (control input offset): Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p23 table row."}
+{"i":39,"rel":"depends_on","verdict":"ok","pdf_says":"Chapter 9 DEV OD (9.2.1 PDO Setting, pp.38-39): 1400h~1403h sub 02h 上電初始值由參數 09-28 CANOpen RPDO Trigger Type 設定","note":"Matches PDF p38-39 table row in Chapter 9 DEV OD."}
+{"i":40,"rel":"assigned_by","verdict":"ok","pdf_says":"1400h NET-IO 遙控數位輸入(NET-IN)指令: 先以參數 09-01 ~09-08 設定 NET-IO 每個點(NET-X0 to NET-X7)的功能","note":"Matches PDF p45 register table row."}
+{"i":41,"rel":"maps_to","verdict":"ok","pdf_says":"01-22 M2 Encoder resolution | EEP 0115h | RAM 3D15h","note":"Matches PDF p22 table row."}
+{"i":42,"rel":"maps_to","verdict":"ok","pdf_says":"01-13 M1 Position control method | EEP 010Ch | RAM 3D0Ch","note":"Matches PDF p22 table row."}
+{"i":43,"rel":"maps_to","verdict":"ok","pdf_says":"09-03 NET-X2 輸入功能 | EEP 0902h | RAM 4502h","note":"Matches PDF p28 table row."}
+{"i":44,"rel":"assigned_by","verdict":"ok","pdf_says":"1400h NET-IN (遠程虛擬輸入): 每個 bit 的功能可由參數 09-01 ~ 09-15 設定。","note":"Matches PDF p8 register table row."}

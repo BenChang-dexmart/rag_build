@@ -1,3 +1,5 @@
+import pytest
+
 import graph_r
 
 
@@ -19,7 +21,8 @@ def test_parameter_and_object_edges_keep_lookup_ids(monkeypatch):
     assert not dropped
     rels = {(e["rel"], e["src"]["id"], e["dst"]["id"]) for e in edges}
     assert ("mentions", "L1", "L2") in rels
-    assert ("maps_to", "L3", "L1") in rels
+    assert ("depends_on", "L3", "L1") in rels
+    assert ("maps_to", "L3", "L1") not in rels
     assert ("assigned_by", "L3", "L1") in rels
     assert all(e["quote"] and e["page"] == 1 for e in edges)
 
@@ -51,21 +54,26 @@ def test_edge_dedup_never_crosses_product_families():
     assert len(graph_r.graph1._merge_facts([a, b])) == 2
 
 
-def test_family_wide_manual_can_link_each_product_scope(monkeypatch):
+def test_general_protocol_chapter_never_borrows_family_parameter(monkeypatch, tmp_path):
+    monkeypatch.setattr(graph_r.spec_v3, "SRC", tmp_path)
     monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: "1400h NET-IN assigned by parameter 01-01"})
     rows = [_row("O1", "canopen", "canopen-en", ["1400h"], ["1400h", "NET-IN", "assigned by parameter 01-01"]),
             _row("P1", "family-a", "a-manual", ["01-01"], ["01-01", "Setting."]),
             _row("P2", "family-b", "b-manual", ["01-01"], ["01-01", "Setting."])]
+    # Even a lookup row labelled with protocol scope belongs to its chapter.
+    (tmp_path / "canopen-en.md").write_text(
+        "<!-- page 1 -->\n## 8 OD\n<!-- page 2 -->\n## 9 DEV OD\n", "utf-8")
+    rows.append(_row("chapter-target", "canopen", "canopen-en", ["01-01"], ["01-01", "Setting."], page=2))
     edges, _ = graph_r.derive(rows, [])
     mapped = [e for e in edges if e["rel"] == "maps_to"]
-    assert {e["src"]["product"] for e in mapped} == {"family-a", "family-b"}
+    assert not mapped
+    assert not edges
 
 
 def test_maps_to_requires_mapping_language_and_quoted_parameter(monkeypatch):
-    quote = "| 1400h | NET-IN | Assigned by parameter 01-01; unrelated note 01-02. |"
-    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: "1400h NET-IN Assigned by parameter 01-01; unrelated note 01-02."})
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: "1400h NET-IN Corresponds to parameter 01-01; unrelated note 01-02."})
     row = _row("O1", "p1", "protocol", ["1400h"],
-               ["1400h", "NET-IN", "Assigned by parameter 01-01; unrelated note 01-02."])
+               ["1400h", "NET-IN", "Corresponds to parameter 01-01; unrelated note 01-02."])
     # Header context contains an identifier that is not in the source quote.
     row["header"] = ["ID", "Name 01-99", "Description"]
     target = _row("P1", "p1", "protocol", ["01-01"], ["01-01", "Input function"])
@@ -104,7 +112,9 @@ def test_range_row_keys_and_first_cell_are_not_parameter_references(monkeypatch)
     assert all(e["src"]["id"] != e["dst"]["id"] for e in edges)
 
 
-def test_family_wide_targets_skip_reserved_and_match_printed_name(monkeypatch):
+def test_chapter_targets_skip_reserved_and_match_printed_name(monkeypatch, tmp_path):
+    monkeypatch.setattr(graph_r.spec_v3, "SRC", tmp_path)
+    (tmp_path / "canopen-en.md").write_text("<!-- page 1 -->\n## 9 9 P3 OD\n", "utf-8")
     quote = "Object 1400h maps parameter 01-01 (Speed)."
     source = _row("O", "canopen", "canopen-en", ["1400h"], ["1400h", "Name", quote])
     monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(source["row"])})
@@ -119,8 +129,9 @@ def test_family_wide_targets_skip_reserved_and_match_printed_name(monkeypatch):
 
 def test_signal_labels_come_only_from_name_column_and_keep_cjk(monkeypatch):
     rows = [
-        _row("named", "p1", "manual", ["01-01"], ["01-01", "數位輸入信號", "Assigned by parameter 01-01."]),
-        _row("description-only", "p1", "manual", ["01-01"], ["01-01", "", "NET-IN signal assigned by parameter 01-01."]),
+        _row("named", "p1", "manual", ["1400h"], ["1400h", "數位輸入信號", "Assigned by parameter 01-01."]),
+        _row("description-only", "p1", "manual", ["1400h"], ["1400h", "", "NET-IN signal assigned by parameter 01-01."]),
+        _row("parameter", "p1", "manual", ["01-01"], ["01-01", "Input selection", "Setting."]),
     ]
     monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(rows[0]["row"])})
     edges, _ = graph_r.derive(rows, [])
@@ -128,6 +139,160 @@ def test_signal_labels_come_only_from_name_column_and_keep_cjk(monkeypatch):
     assert assigned
     assert {e["src"]["key"] for e in assigned} == {"signal:數位輸入信號"}
     assert all(e["src"]["id"] == "named" for e in assigned)
+
+
+@pytest.mark.parametrize("doc", ["canopen-en", "canopen-zh"])
+def test_object_scope_follows_family_chapters_and_resets(monkeypatch, tmp_path, doc):
+    monkeypatch.setattr(graph_r.spec_v3, "SRC", tmp_path)
+    source = "1400h Register Corresponds to parameter 01-01."
+    chapters = {1: "## 8 OD (Object Dictionary)", 2: "## 9 9 DEV OD",
+                4: "## 12 12 M0X OD", 5: "## 13 BVP OD", 6: "## 14 OMSX OD",
+                7: "## 15 CMD Commands"}
+    (tmp_path / f"{doc}.md").write_text("\n".join(
+        f"<!-- page {page} -->\n{chapters.get(page, '### 9.2 General Communication Objects')}\n{source}"
+        for page in range(1, 8)), "utf-8")
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {p: source for p in range(1, 8)})
+    rows = [_row(f"O{p}", "canopen", doc, ["1400h"],
+                 ["1400h", "Register", "Corresponds to parameter 01-01."], page=p)
+            for p in range(1, 8)]
+    rows += [_row(product, product, f"{product}-manual", ["01-01"], ["01-01", "Setting."])
+             for product in ("canopen", "dev", "m0x", "bvp", "omsx", "unrelated")]
+    edges, _ = graph_r.derive(rows, [])
+    mapped = [e for e in edges if e["rel"] == "maps_to"]
+    assert [(e["page"], e["src"]["product"]) for e in mapped] == list(enumerate(
+        ["canopen", "dev", "dev", "m0x", "bvp", "omsx", "canopen"], 1))
+    assert all(e["src"]["product"] == e["dst"]["product"] == e["dst"]["id"] for e in mapped)
+
+
+def test_missing_chapter_target_is_dropped_instead_of_borrowing_family(monkeypatch, tmp_path):
+    monkeypatch.setattr(graph_r.spec_v3, "SRC", tmp_path)
+    (tmp_path / "canopen-en.md").write_text("<!-- page 1 -->\n## 12 M0X OD\n", "utf-8")
+    row = _row("object", "canopen", "canopen-en", ["1400h"],
+               ["1400h", "Register", "Power-on initial value set by parameter 01-01."])
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    edges, drops = graph_r.derive([row, _row("P", "dev", "manual", ["01-01"], ["01-01", "Setting."])], [])
+    assert not edges
+    assert drops and {d["reason"] for d in drops} == {"target parameter record missing"}
+
+
+@pytest.mark.parametrize("description", [
+    "由 01-01 設定格式。", "Format set by parameter 01-01.",
+    "Type set by parameter 01-01.", "Power-on initial value set by parameter 01-01.",
+    "Power on default is set by parameter 01-01.", "上電初始值由參數 01-01 設定。",
+    "初始數值 = 開機時從參數 01-01 讀取。", "Default = the value of parameter 01-01 when power on.",
+])
+def test_object_format_and_default_are_dependence(monkeypatch, description):
+    row = _row("O", "p1", "manual", ["1400h"], ["1400h", "Monitor", description])
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    target = _row("P", "p1", "manual", ["01-01"], ["01-01", "Setting."])
+    edges, drops = graph_r.derive([row, target], [])
+    assert not drops
+    assert [(e["rel"], e["dst"]["id"]) for e in edges] == [("depends_on", "P")]
+
+
+def test_parameter_address_columns_map_only_to_their_own_parameter(monkeypatch):
+    row = _row("P", "p1", "manual", ["01-01", "01-02", "0100h", "0101h", "3D00h", "3D01h"],
+               ["01-01<br>01-02", "Speed<br>Torque", "0100h<br>0101h", "3D00h<br>3D01h",
+                "Format set by parameter 02-01."])
+    row["header"] = ["ID", "Name", "Register EEP", "Register RAM", "Description"]
+    target = _row("other", "p1", "manual", ["02-01"], ["02-01", "Format", "Setting."])
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: graph_r.mvp_index.ws(" ".join(row["row"]))})
+    edges, _ = graph_r.derive([row, target], [])
+    mapped = {(e["src"]["key"], e["dst"]["key"]) for e in edges if e["rel"] == "maps_to"}
+    assert mapped == {("object:0100h", "param:01-01"), ("object:3d00h", "param:01-01"),
+                      ("object:0101h", "param:01-02"), ("object:3d01h", "param:01-02")}
+    assert all(e["dst"]["id"] == "P" for e in edges if e["rel"] == "maps_to")
+    row["row"][2] = "0100h"
+    assert ("0100h", "01-01") not in graph_r._parameter_addresses(row)
+
+
+@pytest.mark.parametrize("ids,addresses,expected", [
+    ("02-31", "201Eh[手冊疑似錯誤：相鄰 02-30 為 021Dh，RAM 為 3E1Fh]",
+     [("201Eh", "02-31")]),
+    ("02-31[中英版不一致：02-30]", "201Eh[註記：021Dh]", [("201Eh", "02-31")]),
+    ("02-31<br>02-32", "201Eh[註記：021Dh]<br>201Fh[註記：3E1Eh/3E1Fh]",
+     [("201Eh", "02-31"), ("201Fh", "02-32")]),
+    ("02-31", "201Eh[註記：021Dh ~ 021Fh]", [("201Eh", "02-31")]),
+    ("02-31", "[註記：021Dh]", []),
+])
+def test_parameter_addresses_ignore_editorial_notes(monkeypatch, ids, addresses, expected):
+    row = _row("P", "p1", "manual", ["02-31"], [ids, "Setting", addresses])
+    row["header"] = ["ID", "Name", "Register EEP"]
+    monkeypatch.setattr(graph_r.spec_v3, "pages",
+                        lambda _doc: {1: graph_r.mvp_index.ws(" ".join(row["row"]))})
+    assert graph_r._parameter_addresses(row) == expected
+    edges, _ = graph_r.derive([row], [])
+    mapped = [e for e in edges if e["rel"] == "maps_to"]
+    assert {(e["src"]["key"], e["dst"]["key"]) for e in mapped} == {
+        ("object:" + address.lower(), "param:" + parameter) for address, parameter in expected}
+    assert all(e["quote"] == graph_r._quote(row) for e in mapped)
+
+
+@pytest.mark.parametrize("key", ["07-03", "6040h"])
+def test_description_parameter_references_ignore_editorial_notes(monkeypatch, key):
+    row = _row("source", "p1", "manual", [key],
+               [key, "NET-IN", "Assigned by parameter 07-04. [註記：Assigned by parameter 07-05.]"])
+    targets = [_row(f"P{i}", "p1", "manual", [f"07-0{i}"], [f"07-0{i}", "Setting", "Value."])
+               for i in (4, 5)]
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    edges, _ = graph_r.derive([row, *targets], [])
+    assert edges
+    assert {e["dst"]["key"] for e in edges} == {"param:07-04"}
+
+
+def test_first_cell_note_does_not_suppress_real_parameter_reference(monkeypatch):
+    row = _row("source", "p1", "manual", ["07-03"],
+               ["07-03[註記：07-04]", "Setting", "Refers to parameter 07-04."])
+    target = _row("target", "p1", "manual", ["07-04"], ["07-04", "Setting", "Value."])
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    edges, _ = graph_r.derive([row, target], [])
+    assert [(e["rel"], e["dst"]["key"]) for e in edges] == [("mentions", "param:07-04")]
+
+
+@pytest.mark.parametrize("signal", ["NET-X0", "NET-X3", "NET-X14"])
+def test_net_x_parameter_name_keeps_assignment_with_signal_prefix(monkeypatch, signal):
+    row = _row("P", "p1", "manual", ["07-03"],
+               ["07-03", f"{signal} 輸入功能", "通訊虛擬輸入功能設置，配置的功能由寄存器 1400h 對應 bit 設定。 1: START/STOP 5: FREE"])
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    edges, drops = graph_r.derive([row], [])
+    assert not drops
+    assert [(e["src"]["key"], e["rel"], e["dst"]["key"]) for e in edges] == [
+        ("signal:" + signal.lower(), "assigned_by", "param:07-03")]
+    assert edges[0]["src"]["id"] == edges[0]["dst"]["id"] == "P"
+    assert edges[0]["quote"] == f"| 07-03 | {signal} 輸入功能 |"
+    enriched = graph_r._combined_link_edges(edges, [row], [])
+    monkeypatch.setattr(graph_r.graph1, "_LOADED_EDGES", enriched)
+    graph_r.graph1._INDEX_CACHE.clear()
+    assert "signal:" + signal.lower() in graph_r.graph1.link(signal, ["p1"])
+    assert "signal:" + signal.lower() not in graph_r.graph1.link("START/STOP FREE", ["p1"])
+
+
+def test_assignment_range_shares_its_configuration_predicate(monkeypatch):
+    row = _row("O", "p1", "manual", ["1400h"],
+               ["1400h", "NET-IN", "每個 bit 的功能可由參數 01-01 ~ 01-03 設定。"])
+    targets = [_row(f"P{i}", "p1", "manual", [f"01-0{i}"], [f"01-0{i}", "Input selection", "Setting."])
+               for i in (1, 3)]
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    edges, _ = graph_r.derive([row, *targets], [])
+    assert {(e["rel"], e["dst"]["key"]) for e in edges} == {
+        (rel, key) for rel in ("depends_on", "assigned_by") for key in ("param:01-01", "param:01-03")}
+
+
+@pytest.mark.parametrize("label,name", [
+    ("Digital input signal gain", "Digital input signal gain"),
+    ("Digital input signal", "Digital input signal gain"),
+    ("External command signal gain (control input gain)", "External command signal gain"),
+    ("外部輸入調整信號閥值", "外部輸入調整信號閥值"),
+    ("狀態信號", "Status selection"),  # A generic signal word is not an I/O name.
+])
+def test_parameter_names_and_non_io_labels_are_not_assigned_signals(monkeypatch, label, name):
+    row = _row("O", "p1", "manual", ["1400h"], ["1400h", label, "Assigned by parameter 01-01."])
+    # A different-language target comes first; rejection must inspect all names.
+    targets = [_row("english", "p1", "manual", ["01-01"], ["01-01", "Other language name", "Setting."]),
+               _row("P", "p1", "manual", ["01-01"], ["01-01", name, "Setting."])]
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    edges, _ = graph_r.derive([row, *targets], [])
+    assert not [e for e in edges if e["rel"] == "assigned_by"]
 
 
 def test_combined_linker_normalizes_parameter_object_and_model_surfaces(monkeypatch):
@@ -188,6 +353,19 @@ def test_combined_loader_keeps_family_edges_and_adds_protocol_copy(monkeypatch):
     # Both family edges remain independently addressable after fact merging.
     assert {f["src"]["product"] for f in merged if f["rel"] == "maps_to"} == {"family-a", "family-b", "canopen"}
     assert "object:6040h" in graph_r.graph1.link("Object 6040", ["canopen"])
+
+
+def test_parameter_name_links_parameter_without_matching_each_address(monkeypatch):
+    row = _row("P", "invented", "invented-manual", ["07-03", "6040h"],
+               ["07-03", "Invented input", "6040h"])
+    row["header"] = ["ID", "Name", "Register EEP"]
+    monkeypatch.setattr(graph_r.spec_v3, "pages", lambda _doc: {1: " ".join(row["row"])})
+    edges, _ = graph_r.derive([row], [])
+    enriched = graph_r._combined_link_edges(edges, [row], [])
+    monkeypatch.setattr(graph_r.graph1, "_LOADED_EDGES", enriched)
+    graph_r.graph1._INDEX_CACHE.clear()
+    assert graph_r.graph1.link("Invented input", ["invented"]) == ["param:07-03"]
+    assert "object:6040h" in graph_r.graph1.link("Object 6040", ["invented"])
 
 
 def test_offline_combined_measures_graph_r_edges(monkeypatch, tmp_path):

@@ -1,0 +1,100 @@
+{"i":0,"rel":"assigned_by","verdict":"ok","pdf_says":"09-04 NET-X4 輸入功能 (0903h/4503h): 通訊虛擬輸入(NET-X)功能設置","note":"Matches PDF p27 table row for 09-04."}
+{"i":1,"rel":"combined_with","verdict":"ok","pdf_says":"03-13/03-29 M1/M2 轉矩限制堵轉 Alarm: *需搭配參數”05-15 過電流保護設定”使用。","note":"Matches PDF p21 table row."}
+{"i":2,"rel":"effective_when","verdict":"ok","pdf_says":"02-28 Throttle threshold: Only effective when parameter 01-12 is 5,6 or 7.","note":"Matches PDF p22 table row."}
+{"i":3,"rel":"check","verdict":"ok","pdf_says":"馬達不轉動(且無異常警示發生) -> 檢查數位輸入(IO)直流電源及接線。","note":"Matches PDF p11 troubleshooting table."}
+{"i":4,"rel":"combined_with","verdict":"ok","pdf_says":"03-13 M1 轉矩限制堵轉Alarm: *需搭配參數”05-15 過電流保護設定”使用。","note":"Matches PDF p17 table row."}
+{"i":5,"rel":"depends_on","verdict":"ok","pdf_says":"02-12 External command signal threshold speed: Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p23 table row."}
+{"i":6,"rel":"combined_with","verdict":"ok","pdf_says":"03-13/03-29 M1/M2 Torque Limit Alarm: * The setting is affected by parameter “05-15 Overload Protect”","note":"Matches PDF p21 table row."}
+{"i":7,"rel":"combined_with","verdict":"ok","pdf_says":"05-15 過電流保護(過載保護) Bit1: 轉矩限制保護設定 (*搭配參數”03-13/03-29 轉矩限制堵轉 Alarm”使用)","note":"Matches PDF p25 table row."}
+{"i":8,"rel":"combined_with","verdict":"ok","pdf_says":"03-13 轉矩限制堵轉 Alarm: *需搭配參數”05-15 過電流保護設定”使用。","note":"Matches PDF p14 table row."}
+{"i":9,"rel":"bit_meaning","verdict":"ok","pdf_says":"09-28 CANOpen RPDO Trigger: Bit0~3: RPDO1","note":"Matches PDF p28 table row."}
+{"i":10,"rel":"combined_with","verdict":"ok","pdf_says":"03-13 Torque Limit Alarm: * The setting is affected by parameter “05-15 Overload Protect”","note":"Matches PDF p18 table row."}
+{"i":11,"rel":"may_indicate","verdict":"ok","pdf_says":"Blink 20 times | Code 20 | Hall sequence fault | The hall sequence was incorrect.","note":"Matches PDF p15 alarm table."}
+{"i":12,"rel":"bit_meaning","verdict":"ok","pdf_says":"09-30 CANOpen Mode: Bit0: 0=11Bit-ID, 1=29Bit-ID","note":"Matches PDF p28 table row."}
+{"i":13,"rel":"check","verdict":"ok","pdf_says":"馬達不轉動(且無異常警示發生) -> 檢查數位輸入(IO)信號是否符合規格。","note":"Matches PDF p54 troubleshooting table."}
+{"i":14,"rel":"bit_meaning","verdict":"ok","pdf_says":"0018h Direct IO output status Bit: Bit0=Y1","note":"Matches PDF p13 dynamic data table."}
+{"i":15,"rel":"bit_meaning","verdict":"ok","pdf_says":"05-15 Overload protect: Bit0: Over-current protect action.","note":"Matches PDF p23 table row."}
+{"i":16,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 2 次 | 代碼 2 | 過負載","note":"Matches PDF p6 alarm table."}
+{"i":17,"rel":"maps_to","verdict":"wrong_fact","pdf_says":"000Ch (ID 13, 09-17=3): 指令位置 Index / Reg(H)，由 02-14 設定格式。","note":"000Ch is the command position dynamic-data monitor register, not parameter 02-14 (020Dh/3E0Dh); parameter 02-14 only sets its data format (depends_on, not maps_to)."}
+{"i":18,"rel":"effective_when","verdict":"ok","pdf_says":"02-29 Pulse throttle max: Only effective when parameter 01-12 is 6.","note":"Matches PDF p22 table row."}
+{"i":19,"rel":"depends_on","verdict":"ok","pdf_says":"02-10 External command signal gain: Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p19 table row."}
+{"i":20,"rel":"check","verdict":"ok","pdf_says":"馬達起動，經過短暫的運轉後停止 -> 檢查馬達動力 UVW 的接線。","note":"Matches PDF p54 troubleshooting table."}
+{"i":21,"rel":"bit_meaning","verdict":"ok","pdf_says":"01-01/01-17 M1/M2 馬達/Sensor 類型: 馬達類型(bit0,1): 0=無刷, 1 =有刷","note":"Matches PDF p22 table row."}
+{"i":22,"rel":"bit_meaning","verdict":"ok","pdf_says":"4611h 直接 IO 輸出(Yn)點狀態 Bit: Bit0=Y0, Bit1=Y1","note":"Matches PDF p12 monitor table."}
+{"i":23,"rel":"depends_on","verdict":"ok","pdf_says":"02-02 調速上限: 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p19 table row."}
+{"i":24,"rel":"bit_meaning","verdict":"ok","pdf_says":"06-16 輸入作動邏輯: Bit 4: AX0 作動邏輯","note":"Matches PDF p19 table row."}
+{"i":25,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 1 次 | 代碼 1 | 過電流","note":"Matches PDF p7 alarm table."}
+{"i":26,"rel":"bit_meaning","verdict":"ok","pdf_says":"06-16 I/O ON logic: Bit 11: OUT1 logic","note":"Matches PDF p19 table row."}
+{"i":27,"rel":"bit_meaning","verdict":"ok","pdf_says":"06-32 Output logic: Bit 1: Y2 logic","note":"Matches PDF p26 table row."}
+{"i":28,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 14 次 | 代碼 14 | 初期運轉禁止","note":"Matches PDF p6 alarm table."}
+{"i":29,"rel":"check","verdict":"ok","pdf_says":"馬達起動，經過短暫的運轉後停止 -> 若確認為雜訊干擾，建議將訊號線更換為隔離線。","note":"Matches PDF p54 troubleshooting table."}
+{"i":30,"rel":"check","verdict":"ok","pdf_says":"馬達不轉動(且無異常警示發生) -> 檢查數位輸入(IO)直流電源及接線。","note":"Matches PDF p54 troubleshooting table."}
+{"i":31,"rel":"bit_meaning","verdict":"ok","pdf_says":"4611h Direct IO output status Bit: Bit2=YH0","note":"Matches PDF p16 monitor table."}
+{"i":32,"rel":"effective_when","verdict":"ok","pdf_says":"02-02 調速上限: 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p15 table row."}
+{"i":33,"rel":"bit_meaning","verdict":"ok","pdf_says":"0008h 直接 IO 輸入(Xn)點狀態 Bit: Bit4= X5(DIO1)","note":"Matches PDF p13 dynamic data table."}
+{"i":34,"rel":"bit_meaning","verdict":"ok","pdf_says":"06-32 輸出邏輯: Bit 5: YH3 作動邏輯","note":"Matches PDF p15 table row."}
+{"i":35,"rel":"combined_with","verdict":"ok","pdf_says":"05-15 Overload protect Bit1: torque limit protect action (action is related to parameter “03-13/03-29 torque limit alarm”)","note":"Matches PDF p25 table row."}
+{"i":36,"rel":"bit_meaning","verdict":"ok","pdf_says":"4605h Direct IO input status Bit: Bit6=XH2","note":"Matches PDF p16 monitor table."}
+{"i":37,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 15 次 | 代碼 15 | 外部停止","note":"Matches PDF p54 alarm table."}
+{"i":38,"rel":"bit_meaning","verdict":"ok","pdf_says":"0008h Direct I/O status: bi5~bit7=NA","note":"Matches PDF p12 dynamic data table."}
+{"i":39,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍14次 | 代碼 14 | 初期運轉禁止","note":"Matches PDF p24 alarm table."}
+{"i":40,"rel":"bit_meaning","verdict":"ok","pdf_says":"0008h 直接 IO 輸入(Xn)點狀態 Bit: Bit11=X12(STO2)","note":"Matches PDF p13 dynamic data table."}
+{"i":41,"rel":"check","verdict":"ok","pdf_says":"馬達起動，經過短暫的運轉後停止 -> 若確認為雜訊干擾，建議將訊號線更換為隔離線。","note":"Matches PDF p11 troubleshooting table."}
+{"i":42,"rel":"effective_when","verdict":"ok","pdf_says":"02-07 Duty upper limit: Only when parameters 01-12 It is valid when the value is 0, 2 or 3.","note":"Matches PDF p20 table row."}
+{"i":43,"rel":"assigned_by","verdict":"wrong_fact","pdf_says":"02-10 External command signal gain (control input gain): Only effective when parameter 01-12/01-28 is 0,2 or 3. Analog input 0 ~ 10,000 r/min(100%) per V","note":"'External command signal gain (control input gain)' is the parameter name of 02-10 (a numeric gain setting), not an I/O signal assigned by parameter 02-10."}
+{"i":44,"rel":"maps_to","verdict":"wrong_fact","pdf_says":"Chapter 9 DEV OD (9.2.1 PDO Setting, pp.39-40): 1800h~1803h sub 02h power-on initial value set by 09-27 CANOpen TPDO Trigger Type","note":"Wrong product: PDF p40 is in Chapter 9 'DEV OD' (product 'dev'), not 'bvp' (BVP OD is Chapter 13, pp.62-74)."}
+{"i":45,"rel":"bit_meaning","verdict":"ok","pdf_says":"06-16 I/O ON logic: Bit 12: OUT2 logic","note":"Matches PDF p19 table row."}
+{"i":46,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 12 次 | 代碼 12 | 過速度","note":"Matches PDF p54 alarm table."}
+{"i":47,"rel":"effective_when","verdict":"ok","pdf_says":"02-11 External command signal threshold: Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p23 table row."}
+{"i":48,"rel":"effective_when","verdict":"ok","pdf_says":"03-13/03-29 M1/M2 Torque Limit Alarm: When 05-15 Bit1 is 0 ... When 05-15 Bit1 is 1 ...","note":"Matches PDF p21 table row."}
+{"i":49,"rel":"effective_when","verdict":"ok","pdf_says":"02-10 External command signal gain: Only when parameters 01-12 / 01-28 is valid when it is 0, 2 or 3.","note":"Matches PDF p16 table row."}
+{"i":50,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 7 次 | 代碼 7 | 起動失敗","note":"Matches PDF p6 alarm table."}
+{"i":51,"rel":"may_indicate","verdict":"ok","pdf_says":"馬達不轉動(且無異常警示發生) | 可能原因: STOP 輸入為 ON 狀態。","note":"Matches PDF p54 troubleshooting table."}
+{"i":52,"rel":"maps_to","verdict":"wrong_fact","pdf_says":"Chapter 9 DEV OD (9.2.1 PDO Setting, pp.38-39): 1400h~1403h sub 02h power-on initial value set by 09-28 CANOpen RPDO Trigger Type","note":"Wrong product: PDF p39 is in Chapter 9 'DEV OD' (product 'dev'), not 'bvp' (BVP OD is Chapter 13, pp.62-74)."}
+{"i":53,"rel":"bit_meaning","verdict":"ok","pdf_says":"06-32 輸出邏輯: Bit 4: YH2 作動邏輯","note":"Matches PDF p15 table row."}
+{"i":54,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 20 次 | 代碼 20 | 霍爾序列錯誤","note":"Matches PDF p7 alarm table."}
+{"i":55,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 7 次 | 代碼 7 | 起動失敗","note":"Matches PDF p10 alarm table."}
+{"i":56,"rel":"combined_with","verdict":"ok","pdf_says":"03-13/03-29 M1/M2 轉矩限制堵轉 Alarm: *需搭配參數”05-15 過電流保護設定”使用。","note":"Matches PDF p21 table row."}
+{"i":57,"rel":"check","verdict":"ok","pdf_says":"馬達起動，經過短暫的運轉後停止 -> 檢查霍爾信號接線與端子","note":"Matches PDF p11 troubleshooting table."}
+{"i":58,"rel":"may_indicate","verdict":"ok","pdf_says":"馬達起動，經過短暫的運轉後停止 | 可能原因: 霍爾訊號雜訊干擾嚴重或接觸不良。","note":"Matches PDF p11 troubleshooting table."}
+{"i":59,"rel":"depends_on","verdict":"ok","pdf_says":"02-31 Throttle scale mode: Only effective when parameter 01-12 is 7.","note":"Matches PDF p23 table row."}
+{"i":60,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 20 次 | 代碼 20 | 霍爾序列錯誤","note":"Matches PDF p7 alarm table."}
+{"i":61,"rel":"maps_to","verdict":"wrong_fact","pdf_says":"Chapter 13 BVP OD (13.2.1 PDO Setting, p.64): 1401h sub 02h Power on default is set by parameter 09-28 CANOpen RPDO Trigger Type","note":"Wrong product: PDF p64 is in Chapter 13 'BVP OD' (product 'bvp'), not 'dev' (DEV OD is Chapter 9, pp.37-48)."}
+{"i":62,"rel":"has_model","verdict":"ok","pdf_says":"1.2 Model No. table lists AFSDR-U400RQ","note":"Matches PDF p1 model table."}
+{"i":63,"rel":"bit_meaning","verdict":"ok","pdf_says":"4A05h 直接 IO 輸入(Xn)點狀態 Bit: Bit5=XH1","note":"Matches PDF p17 monitor table."}
+{"i":64,"rel":"bit_meaning","verdict":"ok","pdf_says":"0008h 直接 IO 輸入(Xn)點狀態 Bit: Bit3=X4","note":"Matches PDF p13 dynamic data table."}
+{"i":65,"rel":"assigned_by","verdict":"wrong_fact","pdf_says":"02-11 外部輸入調整信號閥值: 僅在參數 01-12 設定為 0, 2,3 時有效。外部調整信號電壓/PFM/PWM 的閥值。","note":"'外部輸入調整信號閥值' is the parameter name of 02-11 (a threshold value setting), not an I/O signal assigned by parameter 02-11."}
+{"i":66,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 6 次 | 代碼 6 | 驅動器過溫","note":"Matches PDF p6 alarm table."}
+{"i":67,"rel":"may_indicate","verdict":"ok","pdf_says":"Blink 3 times | Code 3 | Motor feedback fault","note":"Matches PDF p15 alarm table."}
+{"i":68,"rel":"has_model","verdict":"ok","pdf_says":"1.2 Model No. table lists AFSDR-U400RT*","note":"Matches PDF p1 model table."}
+{"i":69,"rel":"effective_when","verdict":"ok","pdf_says":"02-08 Min duty: Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p23 table row."}
+{"i":70,"rel":"effective_when","verdict":"ok","pdf_says":"02-12 外部指令訊號OFFSET對英的轉速: 僅當參數 01-12 為 0,2 或 3 時有效。","note":"Matches PDF p20 table row."}
+{"i":71,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 21 次 | 代碼 21 | 通訊指令錯誤","note":"Matches PDF p7 alarm table."}
+{"i":72,"rel":"maps_to","verdict":"wrong_fact","pdf_says":"4615h (ID 22): 當前位置 Index / Reg(H)，由 02-14 設定格式。","note":"4615h is the current position monitor register, not parameter 02-14 (020Dh/3E0Dh); parameter 02-14 only sets its data format (depends_on, not maps_to)."}
+{"i":73,"rel":"effective_when","verdict":"ok","pdf_says":"02-26 油門信號最大值: 僅在參數 01-12 設定為油門類型 5,6,7 時有效。","note":"Matches PDF p22 table row."}
+{"i":74,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 15 次 | 代碼 15 | 外部停止","note":"Matches PDF p7 alarm table."}
+{"i":75,"rel":"check","verdict":"ok","pdf_says":"馬達起動，經過短暫的運轉後停止 -> 檢查馬達動力 UVW 的接線。","note":"Matches PDF p11 troubleshooting table."}
+{"i":76,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 10 次 | 代碼 10 | 馬達過溫","note":"Matches PDF p7 alarm table."}
+{"i":77,"rel":"combined_with","verdict":"ok","pdf_says":"03-13/03-29 M1/M2 Torque Limit Alarm: * The setting is affected by parameter “05-15 Overload Protect”","note":"Matches PDF p21 table row."}
+{"i":78,"rel":"bit_meaning","verdict":"ok","pdf_says":"411h Direct IO output status Bit: Bit3=YH1","note":"Matches PDF p18 monitor table."}
+{"i":79,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍4次 | 代碼 4 | 過電壓","note":"Matches PDF p27 alarm table."}
+{"i":80,"rel":"depends_on","verdict":"ok","pdf_says":"02-11 外部命令訊號閾值: 僅當參數01-12 / 01-28為0,2或3時有效。","note":"Matches PDF p23 table row."}
+{"i":81,"rel":"check","verdict":"ok","pdf_says":"馬達起動，經過短暫的運轉後停止 -> 檢查霍爾信號接線與端子","note":"Matches PDF p54 troubleshooting table."}
+{"i":82,"rel":"bit_meaning","verdict":"ok","pdf_says":"06-32 輸出作動邏輯: Bit 1: Y1 作動邏輯","note":"Matches PDF p27 table row."}
+{"i":83,"rel":"maps_to","verdict":"wrong_fact","pdf_says":"Chapter 12 M0X OD (12.2.1 PDO Setting, pp.59-60): 1800h~1803h sub 02h 上電初始值由參數 09-27 CANOpen TPDO Trigger Type 設定","note":"Wrong product: PDF p60 is in Chapter 12 'M0X OD' (product 'm0x'), not 'bvp' (BVP OD is Chapter 13, pp.65-77)."}
+{"i":84,"rel":"bit_meaning","verdict":"ok","pdf_says":"0008h 直接 IO 輸入(Xn)點狀態 Bit: Bit1=X1","note":"Matches PDF p10 dynamic data table."}
+{"i":85,"rel":"bit_meaning","verdict":"ok","pdf_says":"4A05h 直接 IO 輸入(Xn)點狀態 Bit: Bit10~Bit15=保留","note":"Matches PDF p17 monitor table."}
+{"i":86,"rel":"assigned_by","verdict":"ok","pdf_says":"1400h NET-IN (遠程虛擬輸入): 每個 bit 的功能可由參數 09-01 ~ 09-15 設定。","note":"Matches PDF p12 virtual input register table."}
+{"i":87,"rel":"effective_when","verdict":"ok","pdf_says":"02-31 油門限制模式: 僅在參數 01-12 設定為 7 “BV 油門”時有效。","note":"Matches PDF p22 table row."}
+{"i":88,"rel":"mentions","verdict":"ok","pdf_says":"03-29 M2 轉矩限制堵轉Alarm (spanning p17-18): 05-15 Bit1 設定為1 時...","note":"Matches PDF p18 continuation row of 03-29."}
+{"i":89,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 8 次 | 代碼 8 | EEP 資料錯誤","note":"Matches PDF p54 alarm table."}
+{"i":90,"rel":"maps_to","verdict":"wrong_fact","pdf_says":"4614h (ID 21): 指令位置 Pos / Reg(L)，由 02-14 設定格式。","note":"4614h is the command position monitor register, not parameter 02-14 (020Dh/3E0Dh); parameter 02-14 only sets its data format (depends_on, not maps_to)."}
+{"i":91,"rel":"bit_meaning","verdict":"ok","pdf_says":"09-27 CANOpen TPDO Trigger: Bit0~3: TPDO1","note":"Matches PDF p28 table row."}
+{"i":92,"rel":"mentions","verdict":"ok","pdf_says":"03-22 No.1 VR Min Spd. CW: 僅在參數 01-12 設定為 7 “BV 油門”時有效。","note":"Matches PDF p23 table row."}
+{"i":93,"rel":"check","verdict":"ok","pdf_says":"馬達不轉動(且無異常警示發生) -> 檢查數位輸入(IO)信號是否符合規格。","note":"Matches PDF p11 troubleshooting table."}
+{"i":94,"rel":"assigned_by","verdict":"ok","pdf_says":"09-01 NET-X0 輸入功能 (0900h/4500h): 通訊虛擬輸入(NET-X)功能設置","note":"Matches PDF p28 table row."}
+{"i":95,"rel":"effective_when","verdict":"ok","pdf_says":"02-12 External command signal threshold speed: Only effective when parameter 01-12 is 0,2 or 3.","note":"Matches PDF p22 table row."}
+{"i":96,"rel":"combined_with","verdict":"ok","pdf_says":"03-29 M2 轉矩限制堵轉Alarm: *需搭配參數”05-15 過電流保護設定”使用。","note":"Matches PDF p17 table row."}
+{"i":97,"rel":"effective_when","verdict":"ok","pdf_says":"02-10 外部指令訊號增益: 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p16 table row."}
+{"i":98,"rel":"bit_meaning","verdict":"ok","pdf_says":"09-27 CANOpen TPDO Trigger: Bit8~11: TPDO3","note":"Matches PDF p29 table row."}
+{"i":99,"rel":"effective_when","verdict":"ok","pdf_says":"02-01 調速上限: 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p19 table row."}
