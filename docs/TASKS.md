@@ -39,6 +39,9 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
+- [ ] Graph-1 item 5 驗收：rag-reviewer 有條件通過（reviews/2026-11-05-Graph1-item5-acceptance.md）@claude_2 2026-11-05
+  g4 27/30（90%）、ai_dev 推論 25/26。操作員 11/5：修正後程式下次上 GPU 用開發題（ai_dev、dev_g3、g1、g2）重量；dev150＋sheet 一起補跑；沒型號反問規則維持。
+  Codex 修兩項審核發現（前提表格頁引用沒作用、協定文件被當產品），brief accept_fix_brief.md。
 - [x] GPU g2e 跑完封存 g1/g2/g4，已關機確認 @claude_2 2026-11-05
   10:52 state=stopped，開機約 1.1 h。ai_dev 45/48、dev_g3 24/30（不變）。sealed-judge：g4 27/30（90%，事實錯誤 0），g2 27/30，g1 21/30（1 事實錯誤 g1h-019）；agy 查 g4 事實錯誤中。
 - [x] 修「沒寫型號時直接答」沒生效 @Codex 2026-11-05

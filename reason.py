@@ -788,6 +788,11 @@ def _all_product_ids() -> list[str]:
     return sorted(set(retrieve.doc_products().values()))
 
 
+# Rule-router destinations for protocol questions are not product families and
+# must never be inferred as the scope of a product manual.
+_NON_PRODUCT_FAMILIES = frozenset({"canopen", "cia402", "omx"})
+
+
 def _retrieve_all_products(engine, question: str):
     """Use the ordinary retriever across every registered product family."""
     products = _all_product_ids()
@@ -804,7 +809,7 @@ def _products_from_passages(passages: list[dict], limit: int = 5) -> list[str]:
     counts: dict[str, int] = {}
     for passage in passages[:limit]:
         product = doc_products.get(passage.get("doc_id"))
-        if product:
+        if product and product.casefold() not in _NON_PRODUCT_FAMILIES:
             counts[product] = counts.get(product, 0) + 1
     return [product for product, count in counts.items() if count >= 2]
 
@@ -852,12 +857,19 @@ def _prefer_graph_premise_citations(claims: list[dict], premises: list[dict]) ->
         claim = dict(source)
         key = re.sub(r"\W+", "", str(claim.get("text", "")).casefold())
         premise = by_text.get(key)
-        if premise and premise.get("doc_id") and premise.get("page") is not None:
+        premise_pages = premise.get("pages") if premise else None
+        premise_cite = premise.get("cite") if premise else None
+        premise_page = (premise.get("page") if premise else None)
+        if premise_page is None and premise_pages:
+            premise_page = premise_pages[0]
+        if premise_page is None and premise_cite and len(premise_cite) >= 2:
+            premise_page = premise_cite[1]
+        if premise and premise.get("doc_id") and premise_page is not None:
             old = claim.get("cite") or ([claim.get("doc_id"), *(claim.get("pages") or [])]
                                           if claim.get("doc_id") else None)
-            if old and old[0] != premise["doc_id"] or old and old[1] != int(premise["page"]):
+            if old and (old[0] != premise["doc_id"] or old[1] != int(premise_page)):
                 claim["other_citations"] = [old]
-            page = int(premise["page"])
+            page = int(premise_page)
             claim.update({"quote": premise.get("quote", claim.get("quote", "")),
                           "doc_id": premise["doc_id"], "pages": [page, page],
                           "cite": [premise["doc_id"], page, page]})

@@ -691,9 +691,16 @@ class Reason1Test(unittest.TestCase):
         self.assertEqual(got['evidence']['chain'],[['graph-doc',3]])
 
     def test_no_product_evidence_inference_threshold(self):
-        with patch.object(reason.retrieve, "doc_products", return_value={"a-doc": "a", "b-doc": "b"}):
+        mapping = {"a-doc": "a", "b-doc": "b", "can-doc": "canopen",
+                   "cia-doc": "cia402", "omx-doc": "omx"}
+        with patch.object(reason.retrieve, "doc_products", return_value=mapping):
             self.assertEqual(reason._products_from_passages([
                 {"doc_id": "a-doc"}, {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], 5), ["a"])
+            self.assertEqual(reason._products_from_passages([
+                {"doc_id": "can-doc"}, {"doc_id": "can-doc"},
+                {"doc_id": "cia-doc"}, {"doc_id": "cia-doc"},
+                {"doc_id": "omx-doc"}, {"doc_id": "omx-doc"}], 6), [])
+            self.assertEqual(reason._all_product_ids(), ["a", "b", "canopen", "cia402", "omx"])
             self.assertEqual(reason._products_from_passages([
                 {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], 1), [])
             self.assertFalse(reason._inference_evidence_ok([{"doc_id": "a-doc"}], ["a"]))
@@ -732,10 +739,14 @@ class Reason1Test(unittest.TestCase):
             (["a", "b"], [{"doc_id": "a-doc"}, {"doc_id": "a-doc"}, {"doc_id": "b-doc"},
                            {"doc_id": "b-doc"}, {"doc_id": "c-doc"}], "answer", 2),
             (["a", "b", "c", "d", "e"], [{"doc_id": f"{p}-doc"} for p in "abcde"], "clarify", 0),
+            (["canopen", "cia402", "omx"],
+             [{"doc_id": "can-doc"}, {"doc_id": "cia-doc"}, {"doc_id": "can-doc"},
+              {"doc_id": "omx-doc"}, {"doc_id": "cia-doc"}], "clarify", 0),
         ]
         for products, passages, status, call_count in cases:
             engine = Engine(products, passages)
             mapping = {f"{p}-doc": p for p in "abcde"}
+            mapping.update({"can-doc": "canopen", "cia-doc": "cia402", "omx-doc": "omx"})
             with patch.dict(os.environ, {}, clear=False), \
                     patch.object(reason, "route", return_value=("fact", False)), \
                     patch.object(reason, "named_products", return_value=[]), \
@@ -819,8 +830,10 @@ class Reason1Test(unittest.TestCase):
     def test_graph_premise_table_citation_takes_priority_and_keeps_other_cite(self):
         claim = {"text": "Overcurrent alarm is indicated.", "quote": "topic mention",
                  "doc_id": "overview", "pages": [2, 2], "cite": ["overview", 2, 2]}
+        # This is the shape ask_live builds from graph1.chain(): pages and cite,
+        # rather than a singular page field.
         premise = {"text": "Overcurrent alarm is indicated.", "quote": "| OC | Overcurrent alarm |",
-                   "doc_id": "alarm-table", "page": 8}
+                   "doc_id": "alarm-table", "pages": [8, 8], "cite": ["alarm-table", 8, 8]}
         got = reason._prefer_graph_premise_citations([claim], [premise])[0]
         self.assertEqual(got["cite"], ["alarm-table", 8, 8])
         self.assertEqual(got["quote"], premise["quote"])
