@@ -39,21 +39,16 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
-- [ ] A6 GPU 驗收（00:43 開機）@claude_2
-  第一輪 _g1a：原本 1,840 條的圖，ai_dev think off；接著 _g1b：補齊後 2,593 條的圖；≥ 22/26 再跑封存 30 題。
-  _g1a 結果：推論題引用正確頁 15/26（第 6 輪 14）。11 題沒中：5 題證據裡已有正確頁但答案沒引用（rd-001/003/005/019/026）→ Graph-2；3 題走事實／選型路線，圖沒用上（rd-008/016/025）；3 題證據沒有正確頁（rd-002/006/018）。證據層：檢索 15/19、圖 10/19、合併 16/19。
-  _g1b（補齊後 2,593 條）：15/26，與 _g1a 相同。_g1c（審核後 2,393 條＋圖頁排序）：16/26，證據合併 19/19。離線圖對 11 題中 10 題找得到正確頁；線上漏掉是因為只取前 4 頁（rd-002/006/018）和事實路線不用圖（rd-008/025）→ rank_brief.md。
-- [ ] A4 抽樣 100 條對 PDF 頁圖 @agy
-  第一次 91/100 正確（未達 ≤ 2 % 錯）：封包範例的 02h 被當例外碼 ×3、表格數值被當警報號、腳位寫錯、空的目標鍵、跨頁表格頁碼錯。→ 615 條可疑邊審核中；審核後再抽 100 條。
-  A4b（審核 615 條後）96/100；全面核對每條邊後 A4c 100/100（eval/graph1/a4c_*，同方法、新抽樣），達 ≤ 2 % 錯的門檻。
-- [ ] Graph-2 封存題 30 題 @agy
-  /data/graph2-sealed/holdout_g2.jsonl：警報 10、I/O 6、保護 5、協定 6、參數 3；中 20 英 10；至少 6 題只描述症狀。claude_2 只看數量與題號。
+- [ ] 沒寫型號時直接答＋引用前提表格頁 @Codex
+  操作員 11/5：證據指向一個產品就直接答並標明產品。封存 g1 有 7 題反問／拒答，是最大缺口。brief docs/briefs/2026-11-05/noproduct_brief.md。
+- [ ] 新封存驗收題 30 題（/data/graph4-sealed）@agy
+  操作員 11/5「再出新封存題驗收」；只在最後驗收用一次，claude_2 只看數量與題號。
 ## 下一步
-- [ ] Graph-2：診斷鏈當前提＋同事實合併 @Codex
-  操作員 11/5 核准提前；規格 MILESTONES「## Graph-2」（commit a02b431）；開關 DEXRAG_GRAPH2=1，DEMO 預設不變。程式完成，61 測試過；5 題「有證據沒引用」中 3 題鏈上有正確頁。GPU 量測排在主機排程。
-- [ ] MILESTONES 待補（早上給操作員）@claude_2
-  Graph-2 規格加「圖頁排序、事實路線用圖」兩項（今晚以開關實作、只做開發量測）；Graph-1 Result 寫入今晚數字。
-- [ ] dev150 不退步、sheet 測試、rag-reviewer 審核 @claude_2
+- [ ] 測試＋reviewer 審核新程式 @claude_2
+- [ ] GPU 量測一次（約 1.5 小時，跑完關機並確認）@claude_2
+  ai_dev、dev_g3、封存 g1／g2，最後新封存 g4 一次；兩位評審用新標準判（有引用＋兩位都判對或部分對＋沒人判事實錯誤）。目標：ai_dev 推論題 ≥ 22/26、g4 ≥ 85 %。
+- [ ] rag-reviewer 驗收審核 → 操作員決定 PASSED @claude_2
+- [ ] dev150 不退步、sheet 測試 @claude_2
 - [ ] DEMO 前重建 pack（DEXRAG_MVP=3 python3 mvp3_gpu.py pack）@claude_2
   主機上的 ~/rag/.demo_pack 已刪、dexmart-demo 已停；下次 DEMO 開機會從 pack 重裝，pack 必須與 DEMO 預設路徑一致。
 - [ ] DEMO 整合（11/8 截止）與彩排 @claude_2
@@ -69,6 +64,16 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [ ] demo_purge（11/9 DEMO 結束後）@claude_2
 
 ## 今天完成
+- [x] A6 GPU 量測（三次開機，共約 4 小時，05:56 關機確認）@claude_2 2026-11-05
+  ai_dev 推論題引用正確頁 g1a 15 → g1c 16 → Graph-2 g2b 20/26；修反問規則後 ai_dev 整體答對 39 → 44/48；新開發題 dev_g3 24/30；封存 g1 16/30、g2 21/30。新標準重算 g2b：ai_dev 25/26、g1 20/30、g2 26/30。
+- [x] Graph-1 全面核對每條邊＋A4c 抽樣 100/100 @Codex/agy 2026-11-05
+  2,417 條；A4 91 → A4b 96 → A4c 100/100。
+- [x] Graph-2 程式（診斷鏈當前提、同事實合併）＋rag-reviewer 審核修正 @Codex 2026-11-05
+  審核不通過 → 修 → 複查有條件通過（reviews/2026-11-05-Graph1-Graph2*.md）；事實路線用圖移到 DEXRAG_GRAPH2_FACT（預設關）。
+- [x] 實體連結 link3／link3b @Codex 2026-11-05
+  dev_g3 只用圖 11 → 18/30；reviewer 抓到 3 種誤連已修；88 測試。
+- [x] Graph-2 封存題 30 題、開發題 dev_g3 30 題 @agy 2026-11-05
+- [x] MILESTONES：Graph-1 第 5 項依操作員決定修訂；Graph-1／Graph-2 Result 寫入 @claude_2 2026-11-05
 - [x] Graph-1／Graph-2 rag-reviewer 修正 @Codex 2026-11-05
   fact／selection 圖使用改由 `DEXRAG_GRAPH2_FACT=1` 控制；`DEXRAG_GRAPH2=1` 單獨只作用推論路線。無產品時不產生圖頁或 chain；chain 限兩跳、阻擋其他警報碼並保留可達 reset。kind 依 key prefix 正規化，未映射項目丟棄並計數。測試 79 passed、2 subtests；build 2,417 kept／4 dropped（kind 4）。離線檢查改用與線上相同的產品（具名產品，否則規則路由，例如 omx）後 reasoning 17/26 hit@all、15/26 hit@4，不變。新開發題 dev_g3（30 題，可看）只用圖 11/30：多數題目沒連到任何節點（「error code 15」「30 ms 急速閃爍」等說法），正確頁上其實有邊 → 下一步改實體連結。
 - [x] A1＋A2 補 Graph-1 缺口 @Codex 2026-11-05
