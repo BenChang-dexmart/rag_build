@@ -4442,6 +4442,31 @@ Symptom nodes, model hierarchy, rerank integration, fact-route use (Graph-2 late
 - 2026-11-05 g2c (after the clarify fix, commit 4019172): ai_dev outcome ok 39 → 44 / 48 (rd-032/033/037/045/046 fixed), reasoning cited 19 / 26 (rd-002 cited dev-um-zh p4 instead of p26-27, generation variance); sealed g1 16 / 30 and g2 21 / 30 unchanged.
 - 2026-11-05 rag-reviewer: not passed (🔴 fact/selection graph use out of scope; 3 🟡), fixed in 4099d84 (fact/selection graph use moved to `DEXRAG_GRAPH2_FACT`, default off and unset in all scripts), re-check conditional pass (`reviews/2026-11-05-Graph1-Graph2*.md`). Linking for customer wording (link3/link3b, 69258ee). g2d (DEXRAG_GRAPH2=1 only): ai_dev reasoning cited 20 / 26, outcome ok 44 / 48; new visible dev set `eval/graph1/dev_g3.jsonl` (30, agy) 24 / 30 cited (80 %); sealed g1 16 / 30, g2 21 / 30, unchanged for the fourth time: 24 / 30 sealed questions route to fact, where the graph is not used under the approved scope; sealed g1 has 5 clarify and 2 abstain. dev_g3 misses: 2 clarify when no product is named, 2 cite the other-language twin page, 2 other.
 
+## Graph-R（關係擴充：參數、訊號、症狀、型號、跨手冊）— spec 2026-11-05, written by claude_2; operator 2026-11-05: 「反正也是閒著你把graphrag的圖 關係抽取用的更完善一點 對於未來的數據中台也有幫助」. Challenged by Fable 2026-11-05 (reviews/2026-11-05-fable-GraphR.md, 11 wording changes applied below); pass criteria approved by the operator 2026-11-05.
+
+Purpose: completeness and reuse of the knowledge graph (future data platform), not a score fix. Measured failures (ai_dev g2e rd-012, dev_g3 g2e misses) are generation, ranking or Graph-1 scope; none is caused by a missing parameter, signal, symptom, model or cross-manual relation (Fable 2026-11-05, corrected the earlier attribution of rd-012).
+
+Items:
+0. Dev set first: agy text writes eval/graph1/dev_g4.jsonl (~30 visible questions, ~6 per new relation class) before extraction; baseline measured graph-only offline (offline_check) on the current graph.
+1. Program-derived edges (no LLM): from index/lookup_v3.jsonl rows → param mentions / depends_on param, protocol object maps_to param, signal assigned_by param; from spec_v3 → family has_model model. Node ids reuse lookup_v3 `id` / spec_v3 model; range / default / unit stay in lookup_v3 (linked by id, not copied).
+2. LLM extraction, two types only: symptom → possible alarm / state / check (troubleshooting chapters, worded as possibilities); parameter interplay semantics (bit fields, "only when X > 0"). applies_to models only when the quote names them.
+3. Merges never cross product families (family-wide manuals excepted); test required.
+4. docs/GRAPH_SCHEMA.md (node kinds, relation types, required fields, id rules; written by claude_2) and a build report per manual; version = git hash + date; jsonl + CSV export (no threshold).
+
+Rules: every edge keeps doc_id, page and a quote checked on that page by program; no edges from general knowledge; no hard-coded dev or sealed question words; extraction by Codex / agy (services that do not train on company data); sample audit against PDF page images by agy image. Until the DEMO (11/9) Codex writes only new files (graph_r.py, new parts directory); graph1.py / reason.py untouched; the DEMO does not include Graph-R. Reasoning-route use behind a new flag; fact-route use stays off; DEMO default unchanged.
+
+Pass (operator 2026-11-05):
+a. Coverage: reported only, separately for program-derived and LLM-extracted edges (no threshold).
+b. Quality: quote-on-page check 100 %; stratified audit (~100 edges of new relation types) error rate ≤ 2 %.
+c. No regression offline: graph-only gold-page hit on ai_dev reasoning and dev_g3, both hit@all and hit@4, not lower than the graph used in run g2f.
+d. Online, folded into the next GPU run (no separate boot; sealed sets not run): ai_dev reasoning not lower than g2f (each drop explained per question); factual errors not higher than g2f; dev_g3 not lower; dev150 no regression. dev_g4: numbers reported only.
+
+Change course (Fable): after item 1, dev_g4 offline < ~15/30 → fix linking before more extraction; hit@4 drops → per-kind page quotas, do not cut edges; audit errors > 2 % of the "invented relation" kind → re-extract that type.
+
+Out of scope: graph database, community summaries, agentic graph walk, fact-route graph use, local-model extraction, multi-turn.
+
+### Result
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):

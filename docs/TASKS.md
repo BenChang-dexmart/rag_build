@@ -39,6 +39,11 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
+- [ ] Graph-R 關係擴充（規格 MILESTONES；Fable 挑戰 reviews/2026-11-05-fable-GraphR.md）@claude_2 2026-11-05
+  操作員 11/5 核准門檻：數量只報、抽樣錯誤率 ≤ 2 %、離線不退步、ai_dev 不低於 g2f；不進 DEMO，DEMO 前只寫新檔。
+  進行中：agy 出 dev_g4 30 題（graphr_devg4_agy.md）；Codex 程式推導參數／訊號／協定／型號邊（graphr_step1_codex.md）。之後：LLM 抽症狀＋參數連動、agy 圖片抽樣、GRAPH_SCHEMA.md。
+- [ ] GPU g2f 重量（HEAD 9c817f4）@claude_2 2026-11-05
+  台灣 11:25 開機；ai_dev（關＋開思考＋dev150）→ sheet → dev_g3 → g1 → g2；跑完自動關機確認，主機 15:25 保險關機。
 - [ ] Graph-1 item 5 驗收：rag-reviewer 有條件通過（reviews/2026-11-05-Graph1-item5-acceptance.md）@claude_2 2026-11-05
   g4 27/30（90%）、ai_dev 推論 25/26。操作員 11/5：修正後程式下次上 GPU 用開發題（ai_dev、dev_g3、g1、g2）重量；dev150＋sheet 一起補跑；沒型號反問規則維持。
   Codex 修兩項審核發現（前提表格頁引用沒作用、協定文件被當產品），brief accept_fix_brief.md。
