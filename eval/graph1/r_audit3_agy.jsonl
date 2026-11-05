@@ -1,0 +1,100 @@
+{"i":0,"rel":"bit_meaning","verdict":"ok","pdf_says":"06-16 Input logic (060Fh/420Fh): Bit 1: X1 logic","note":"Matches PDF p27 table row."}
+{"i":1,"rel":"maps_to","verdict":"ok","pdf_says":"02-32 內部邏輯電源控制 | EEP 201Fh | RAM 3E1Fh","note":"Matches PDF p22 table row."}
+{"i":2,"rel":"effective_when","verdict":"ok","pdf_says":"02-01 Max speed (0200h/3E00h): Only effective when parameter 01-12 is 0,2 or 3.","note":"Matches PDF p21 table row."}
+{"i":3,"rel":"assigned_by","verdict":"ok","pdf_says":"09-02 NET-X2 輸入功能 | EEP 0901h | RAM 4501h","note":"Matches PDF p27 table row."}
+{"i":4,"rel":"mentions","verdict":"ok","pdf_says":"03-30 No.1 VR Min Duty CW (0315h/3F15h, spanning pp.23-24): 僅在參數 01-12 設定為 7 “BV 油門”時有效。油門調整，第 1 段正轉最低 Duty 輸出。","note":"Matches PDF pp.23-24 table row."}
+{"i":5,"rel":"mentions","verdict":"ok","pdf_says":"03-25 No.0 VR Max Duty CW (0310h/3F10h): 僅在參數 01-12 設定為 7 “BV 油門”時有效。","note":"Matches PDF p23 table row."}
+{"i":6,"rel":"has_model","verdict":"ok","pdf_says":"Product Line table lists EVDR-N045CQ | 48 VDC | 750 W","note":"Matches PDF p1 Product Line table."}
+{"i":7,"rel":"depends_on","verdict":"ok","pdf_says":"02-11 外部命令訊號OFFSET（控制輸入偏移） (020Ah/3E0Ah): 僅當參數 01-12 為0,2或3時有效。","note":"Matches PDF p19 table row."}
+{"i":8,"rel":"depends_on","verdict":"ok","pdf_says":"02-02 Min speed (0201h/3E01h): Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p19 table row."}
+{"i":9,"rel":"maps_to","verdict":"ok","pdf_says":"02-10 外部指令訊號增益（控制輸入增益） | EEP 0209h | RAM 3E09h","note":"Matches PDF p19 table row."}
+{"i":10,"rel":"depends_on","verdict":"ok","pdf_says":"000Bh (ID 12, 09-17=2, spanning pp.13-14): 指令位置 Pos / Reg(L)，由 02-14 設定格式。","note":"Matches PDF pp.13-14 dynamic data table row."}
+{"i":11,"rel":"bit_meaning","verdict":"ok","pdf_says":"01-01 馬達/Sensor 類型 (0100h/3D00h): 馬達類型(bit0,1): 0=無刷, 1 =有刷","note":"Matches PDF p15 table row."}
+{"i":12,"rel":"has_model","verdict":"ok","pdf_says":"基本規格 table lists 型號 | DEV□-F050CE","note":"Matches PDF p1 spec table."}
+{"i":13,"rel":"depends_on","verdict":"ok","pdf_says":"03-29 M2 轉矩限制堵轉Alarm (031Ch/3F1Ch, spanning pp.17-18): 05-15 Bit1 設定為1 時...","note":"Matches PDF pp.17-18 table row."}
+{"i":14,"rel":"assigned_by","verdict":"ok","pdf_says":"09-06 NET-X5 輸入功能 | EEP 0905h | RAM 4505h","note":"Matches PDF p28 table row."}
+{"i":15,"rel":"effective_when","verdict":"ok","pdf_says":"02-10 External command signal gain (0209h/3E09h): Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p23 table row."}
+{"i":16,"rel":"depends_on","verdict":"ok","pdf_says":"4613h (ID 20) 指令位置 Index: 指令位置 Index / Reg(H)，由 02-14 設定格式。","note":"Matches PDF p17 monitor table row."}
+{"i":17,"rel":"maps_to","verdict":"ok","pdf_says":"02-11 外部命令訊號OFFSET（控制輸入偏移） | EEP 020Ah | RAM 3E0Ah (spanning pp.19-20)","note":"Matches PDF pp.19-20 table row."}
+{"i":18,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 5 次 | 錯誤碼 5 | 低電壓 | 電源輸入電壓低於驅動器可接受的下限。","note":"Matches PDF p54 alarm table."}
+{"i":19,"rel":"bit_meaning","verdict":"ok","pdf_says":"4619h (ID 26) 馬達 CBA 信號: 馬達回授信號 Bit Field, Bit2=C, Bit1=B, Bit0=A。","note":"Matches PDF p17 monitor table row."}
+{"i":20,"rel":"assigned_by","verdict":"ok","pdf_says":"09-10 NET-X10 function | EEP 0909h | RAM 4509h","note":"Matches PDF p27 table row."}
+{"i":21,"rel":"depends_on","verdict":"ok","pdf_says":"02-12 外部指令訊號閾值速度（偏移速度） (020Bh/3E0Bh): 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p19 table row."}
+{"i":22,"rel":"assigned_by","verdict":"ok","pdf_says":"09-14 NET-X14 function | EEP 090Dh | RAM 450Dh","note":"Matches PDF p27 table row."}
+{"i":23,"rel":"depends_on","verdict":"ok","pdf_says":"02-01 Max duty (0206h/3E06h): Only effective when parameter 01-12/01-28 is 0,2 or 3.","note":"Matches PDF p23 table row."}
+{"i":24,"rel":"maps_to","verdict":"ok","pdf_says":"06-19 輸出 Y2 (YH0)功能 | EEP 0612h | RAM 4212h (spanning pp.26-27)","note":"Matches PDF pp.26-27 table row."}
+{"i":25,"rel":"depends_on","verdict":"ok","pdf_says":"02-07 Max duty (0206h/3E06h): Only effective when parameter 01-12 is 0,2 or 3.","note":"Matches PDF p21 table row."}
+{"i":26,"rel":"depends_on","verdict":"ok","pdf_says":"02-11 外部命令訊號OFFSET（控制輸入偏移） (020Ah/3E0Ah): 僅當參數01-12 / 01-28 為0,2或3時有效。","note":"Matches PDF p16 table row."}
+{"i":27,"rel":"maps_to","verdict":"ok","pdf_says":"運轉資料 No. 6 | ID 04-07 | 加速時間 RAM 4006h | 加速時間 EEP 0406h","note":"Matches PDF p22 table row."}
+{"i":28,"rel":"assigned_by","verdict":"ok","pdf_says":"09-12 NET-X11 輸入功能 | EEP 090Bh | RAM 450Bh","note":"Matches PDF p28 table row."}
+{"i":29,"rel":"assigned_by","verdict":"ok","pdf_says":"1400h NET-IN (遠程虛擬輸入): 每個 bit 的功能可由參數 09-01 ~ 09-15 設定。","note":"Matches PDF p8 register table row."}
+{"i":30,"rel":"assigned_by","verdict":"ok","pdf_says":"09-01 NET-X1 輸入功能 | EEP 0900h | RAM 4500h","note":"Matches PDF p27 table row."}
+{"i":31,"rel":"mentions","verdict":"ok","pdf_says":"03-17 No.0 VR Max Spd. CW (0310h/3F10h): 僅在參數 01-12 設定為 7 “BV 油門”時有效。","note":"Matches PDF p23 table row."}
+{"i":32,"rel":"mentions","verdict":"ok","pdf_says":"03-21 No.1 VR Max Spd. CW (0314h/3F14h): 僅在參數 01-12 設定為 7 “BV 油門”時有效。","note":"Matches PDF p23 table row."}
+{"i":33,"rel":"maps_to","verdict":"ok","pdf_says":"01-19 M2 馬達極數 | EEP 0112h | RAM 3D12h","note":"Matches PDF p3 table row."}
+{"i":34,"rel":"maps_to","verdict":"ok","pdf_says":"02-11 外部輸入調整信號閥值 | EEP 020Ah | RAM 3E0Ah","note":"Matches PDF p23 table row."}
+{"i":35,"rel":"effective_when","verdict":"ok","pdf_says":"02-30 Pulse throttle min (021Dh/3E1Dh): Only effective when parameter 01-12 is 6.","note":"Matches PDF p23 table row."}
+{"i":36,"rel":"mentions","verdict":"ok","pdf_says":"03-13 M1 轉矩限制堵轉Alarm (030Ch/3F0Ch): *需搭配參數”05-15 過電流保護設定”使用。","note":"Matches PDF p17 table row."}
+{"i":37,"rel":"mentions","verdict":"ok","pdf_says":"02-01 調速上限 (0200h/3E00h): 僅在參數 01-12 設定為 0, 2,3 時有效。","note":"Matches PDF p21 table row."}
+{"i":38,"rel":"may_indicate","verdict":"ok","pdf_says":"Blink 8 times | Alarm Code 8 | EEP data error","note":"Matches PDF p15 alarm table."}
+{"i":39,"rel":"depends_on","verdict":"ok","pdf_says":"1400h NET-IN (遠程虛擬輸入): 每個 bit 的邏輯可由參數 09-16 設定(預設 0=OFF, 1=ON)。","note":"Matches PDF p8 register table row."}
+{"i":40,"rel":"maps_to","verdict":"ok","pdf_says":"06-22 Output Y6(POUT2) function | EEP 0615h | RAM 4215h","note":"Matches PDF p25 table row."}
+{"i":41,"rel":"depends_on","verdict":"ok","pdf_says":"02-23 Analog input scale max (0216h/3E16h): Only effective when parameter 01-12 is 7.","note":"Matches PDF p22 table row."}
+{"i":42,"rel":"maps_to","verdict":"ok","pdf_says":"02-12 External command signal threshold speed | EEP 020Bh | RAM 3E0Bh (spanning pp.23-24)","note":"Matches PDF pp.23-24 table row."}
+{"i":43,"rel":"maps_to","verdict":"ok","pdf_says":"06-09 X8 (STO1) | EEP 0608h | RAM 4208h","note":"Matches PDF p26 table row."}
+{"i":44,"rel":"maps_to","verdict":"ok","pdf_says":"02-05 Analog / Pulse input gain | EEP 0204h | RAM 3E04h","note":"Matches PDF p21 table row."}
+{"i":45,"rel":"depends_on","verdict":"ok","pdf_says":"03-13 M1 轉矩限制堵轉Alarm (030Ch/3F0Ch, spanning pp.17-18): 05-15 Bit1 設定為1 時...","note":"Matches PDF pp.17-18 table row."}
+{"i":46,"rel":"bit_meaning","verdict":"ok","pdf_says":"01-01 馬達/Sensor 類型 (0100h/3D00h): Sensor 類型(bit2,3,4): 0=預設 Sensor, 1=Hall sensor,2=簡線式增量編碼器,3=Hall+ENC; Bit2,3,4 只有 ENC 機種有效。","note":"Matches PDF p15 table row."}
+{"i":47,"rel":"depends_on","verdict":"ok","pdf_says":"Chapter 9 DEV OD (9.2.1 PDO Setting, pp.39-40): 1800h~1803h sub 02h 上電初始值由參數 09-27 CANOpen TPDO Trigger Type 設定","note":"Matches PDF pp.39-40 table row in Chapter 9 DEV OD."}
+{"i":48,"rel":"depends_on","verdict":"ok","pdf_says":"02-12 外部指令訊號OFFSET對英的轉速（偏移轉素） (020Bh/3E0Bh): 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p16 table row."}
+{"i":49,"rel":"assigned_by","verdict":"ok","pdf_says":"09-10 NET-X9 輸入功能 | EEP 0909h | RAM 4509h","note":"Matches PDF p28 table row."}
+{"i":50,"rel":"maps_to","verdict":"ok","pdf_says":"02-27 Throttle mid output | EEP 021Ah | RAM 3E1Ah","note":"Matches PDF p22 table row."}
+{"i":51,"rel":"depends_on","verdict":"ok","pdf_says":"02-11 External command signal threshold (020Ah/3E0Ah): Only effective when parameter 01-12 is 0,2 or 3.","note":"Matches PDF p22 table row."}
+{"i":52,"rel":"may_indicate","verdict":"ok","pdf_says":"2.2.2 No response -> Transmission error: Framing error | Stop bit is not the same as the setting of the drive.","note":"Matches PDF p5 section 2.2.2 table."}
+{"i":53,"rel":"assigned_by","verdict":"ok","pdf_says":"09-09 NET-X9 function | EEP 0908h | RAM 4508h","note":"Matches PDF p27 table row."}
+{"i":54,"rel":"has_model","verdict":"ok","pdf_says":"Product Line table lists EVDR-K045CQ | 12 VDC | 200 W","note":"Matches PDF p1 Product Line table."}
+{"i":55,"rel":"maps_to","verdict":"ok","pdf_says":"06-19 Output Y3 function | EEP 0612h | RAM 4212h","note":"Matches PDF p25 table row."}
+{"i":56,"rel":"maps_to","verdict":"ok","pdf_says":"09-02 NET-X2 輸入功能 | EEP 0901h | RAM 4501h","note":"Matches PDF p27 table row."}
+{"i":57,"rel":"depends_on","verdict":"ok","pdf_says":"02-12 External command signal threshold speed (020Bh/3E0Bh): Only effective when parameter 01-12 is 0,2 or 3.","note":"Matches PDF p22 table row."}
+{"i":58,"rel":"maps_to","verdict":"ok","pdf_says":"06-10 Input X10(XH2) function | EEP 0609h | RAM 4209h (spanning pp.24-25)","note":"Matches PDF pp.24-25 table row."}
+{"i":59,"rel":"depends_on","verdict":"ok","pdf_says":"Chapter 13 BVP OD (p.63): 1017h Producer heartbeat time | Default = the value of parameter 09-29 when power on.","note":"Matches PDF p63 table row in Chapter 13 BVP OD."}
+{"i":60,"rel":"depends_on","verdict":"ok","pdf_says":"02-24 Analog input scale min (0217h/3E17h): Only effective when parameter 01-12 is 7.","note":"Matches PDF p22 table row."}
+{"i":61,"rel":"effective_when","verdict":"ok","pdf_says":"02-10 外部指令訊號增益（控制輸入增益） (0209h/3E09h): 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p19 table row."}
+{"i":62,"rel":"assigned_by","verdict":"ok","pdf_says":"09-11 NET-X11 輸入功能 | EEP 090Ah | RAM 450Ah","note":"Matches PDF p27 table row."}
+{"i":63,"rel":"depends_on","verdict":"ok","pdf_says":"02-01 調速上限 (0200h/3E00h): 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。","note":"Matches PDF p19 table row."}
+{"i":64,"rel":"maps_to","verdict":"ok","pdf_says":"09-07 NET-X7 輸入功能 | EEP 0906h | RAM 4506h","note":"Matches PDF p27 table row."}
+{"i":65,"rel":"maps_to","verdict":"ok","pdf_says":"06-08 Input X7 (XH3) function | EEP 0607h | RAM 4207h","note":"Matches PDF p26 table row."}
+{"i":66,"rel":"maps_to","verdict":"ok","pdf_says":"08-09 (0808h) | XH PWM 信號 OFFSET","note":"Matches PDF p52 table row."}
+{"i":67,"rel":"maps_to","verdict":"ok","pdf_says":"01-27 M2 控制模式 | EEP 011Ah | RAM 3D1Ah","note":"Matches PDF p22 table row."}
+{"i":68,"rel":"may_indicate","verdict":"ok","pdf_says":"2.2.2 No response -> Other than transmission error: Broadcast | If the query was broadcast (ID=0), the slave executes the request but does not return a response.","note":"Matches PDF p5 section 2.2.2 table."}
+{"i":69,"rel":"maps_to","verdict":"ok","pdf_says":"02-31 油門限制模式 | EEP 201Eh | RAM 3E1Eh","note":"Matches PDF p22 table row."}
+{"i":70,"rel":"combined_with","verdict":"ok","pdf_says":"05-15 過電流保護(過載保護) (050Eh/410Eh): Bit1: 轉矩限制保護設定 (*搭配參數”03-13 轉矩限制堵轉 Alarm”使用)","note":"Matches PDF p18 table row."}
+{"i":71,"rel":"assigned_by","verdict":"ok","pdf_says":"09-13 NET-X13 輸入功能 | EEP 090Ch | RAM 450Ch","note":"Matches PDF p27 table row."}
+{"i":72,"rel":"assigned_by","verdict":"ok","pdf_says":"09-09 NET-X8 輸入功能 | EEP 0908h | RAM 4508h","note":"Matches PDF p28 table row."}
+{"i":73,"rel":"maps_to","verdict":"ok","pdf_says":"01-14 信號低於閥值行為 | EEP 010Dh | RAM 3D0Dh","note":"Matches PDF p16 table row."}
+{"i":74,"rel":"bit_meaning","verdict":"ok","pdf_says":"0008h (ID 09, 09-17=3) 直接 IO 輸入(Xn)點狀態 Bit: Bit5= X6(KEY-IN)","note":"Matches PDF p13 dynamic data table row."}
+{"i":75,"rel":"has_model","verdict":"ok","pdf_says":"Power Specifications table lists Model OMS2C-N015RE / OMS2E-N015RE","note":"Matches PDF p2 Power Specifications table."}
+{"i":76,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 12 次 | 錯誤碼 12 | 過速度 | 馬達轉速超過所設定的上限。","note":"Matches PDF p7 alarm table."}
+{"i":77,"rel":"bit_meaning","verdict":"ok","pdf_says":"09-28 CANOpen RPDO Trigger (091Bh/451Bh): Bit0~3: RPDO1","note":"Matches PDF p29 table row."}
+{"i":78,"rel":"mentions","verdict":"ok","pdf_says":"03-24 No.1 VR Min Spd. CCW (0317h/3F17h): 僅在參數 01-12 設定為 7 “BV 油門”時有效。","note":"Matches PDF p23 table row."}
+{"i":79,"rel":"depends_on","verdict":"ok","pdf_says":"05-15 Overload protect (050Eh/410Eh): Bit1: torque limit protect action (action is related to parameter “03-13/03-29 torque limit alarm”)","note":"Matches PDF p25 table row."}
+{"i":80,"rel":"maps_to","verdict":"ok","pdf_says":"OP Mode 1 table Data No. 2: 03-23 M2 Duty No.3 | EEP 0316h | RAM 3F16h","note":"Matches PDF p24 table row."}
+{"i":81,"rel":"mentions","verdict":"ok","pdf_says":"6.3.2 外部類比(模擬量)調 Duty: 外部輸入調整信號 OFFSET(ID:02-06) | 參數 03-08「Duty 輸出下限」","note":"Matches PDF p26 table row."}
+{"i":82,"rel":"mentions","verdict":"ok","pdf_says":"03-19 No.0 VR Max Spd. CCW (0312h/3F12h): 僅在參數 01-12 設定為 7 “BV 油門”時有效。","note":"Matches PDF p23 table row."}
+{"i":83,"rel":"depends_on","verdict":"ok","pdf_says":"03-13/03-29 M1/M2 Torque Limit Alarm (030Ch/3F0Ch): * The setting is affected by parameter “05-15 Overload Protect”","note":"Matches PDF p17 table row."}
+{"i":84,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 20 次 | 錯誤碼 20 | 霍爾序列錯誤 | 霍爾序列參數設定錯誤。","note":"Matches PDF p54 alarm table."}
+{"i":85,"rel":"assigned_by","verdict":"ok","pdf_says":"09-01 NET-X0 輸入功能 | EEP 0900h | RAM 4500h","note":"Matches PDF p20 table row."}
+{"i":86,"rel":"depends_on","verdict":"ok","pdf_says":"Chapter 13 BVP OD (13.2.1 PDO Setting, pp.66-67): 1400h~1403h sub 02h Power on default is set by parameter 09-28 CANOpen RPDO Trigger Type","note":"Matches PDF pp.66-67 table row in Chapter 13 BVP OD."}
+{"i":87,"rel":"maps_to","verdict":"ok","pdf_says":"06-05 X5(XH) input function | EEP 0604h | RAM 4204h","note":"Matches PDF p18 table row."}
+{"i":88,"rel":"maps_to","verdict":"ok","pdf_says":"03-14 M1 Tq Limit Overboost Time | EEP 030Dh | RAM 3F0Dh","note":"Matches PDF p21 table row."}
+{"i":89,"rel":"combined_with","verdict":"ok","pdf_says":"03-13/03-29 M1/M2 Torque Limit Alarm (030Ch/3F0Ch): * The setting is affected by parameter “05-15 Overload Protect”","note":"Matches PDF p17 table row."}
+{"i":90,"rel":"mentions","verdict":"ok","pdf_says":"02-02 調速下限 (0201h/3E01h): 僅在參數 01-12 設定為 0, 2,3,5,6 時有效。","note":"Matches PDF p21 table row."}
+{"i":91,"rel":"depends_on","verdict":"ok","pdf_says":"Chapter 13 BVP OD (13.2.1 PDO Setting, pp.63-64): 1400h~1403h sub 02h Power on default is set by parameter 09-28 CANOpen RPDO Trigger Type","note":"Matches PDF pp.63-64 table row in Chapter 13 BVP OD."}
+{"i":92,"rel":"depends_on","verdict":"ok","pdf_says":"05-15 Overload protect (050Eh/410Eh): Bit1: torque limit protect action (action is related to parameter “03-13/03-29 torque limit alarm”)","note":"Matches PDF p25 table row."}
+{"i":93,"rel":"assigned_by","verdict":"ok","pdf_says":"09-13 NET-X13 function | EEP 090Ch | RAM 450Ch","note":"Matches PDF p27 table row."}
+{"i":94,"rel":"assigned_by","verdict":"ok","pdf_says":"09-03 NET-X2 輸入功能 | EEP 0902h | RAM 4502h","note":"Matches PDF p28 table row."}
+{"i":95,"rel":"maps_to","verdict":"ok","pdf_says":"03-29 M2 轉矩限制堵轉Alarm | EEP 031Ch | RAM 3F1Ch (spanning pp.17-18)","note":"Matches PDF pp.17-18 table row."}
+{"i":96,"rel":"has_model","verdict":"ok","pdf_says":"Product List table lists AFSDR-U500RA | Single/Three Phrase 100 ~ 240 VAC | 500 W","note":"Matches PDF p1 Product List table."}
+{"i":97,"rel":"depends_on","verdict":"ok","pdf_says":"1400h NET-IN (遠程虛擬輸入): 每個 bit 的邏輯可由參數 09-16 設定(預設 0=OFF, 1=ON)。","note":"Matches PDF p11 register table row."}
+{"i":98,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 8 次 | 錯誤碼 8 | EEP 資料錯誤 | EEP 內部資料錯誤(無法使用 ALM-RST 解除)。","note":"Matches PDF p10 alarm table."}
+{"i":99,"rel":"may_indicate","verdict":"ok","pdf_says":"閃爍 6 次 | 錯誤碼 6 | 驅動器過溫 | 驅動器的溫度高於可承受的上限。","note":"Matches PDF p6 alarm table."}
