@@ -1,0 +1,8 @@
+# Codex task: reviewer findings on the follow-up change (reason.py, demo/server.py, demo/static/index.html, tests)
+
+Role: developer. No git commit. Never read /data/*-sealed, eval/reason1/sheet_dev.jsonl. Do not touch graph_r.py.
+1. 🔴 demo/server.py:414-417 + index.html:400-401: follow-up resolution uses mvp_answer.resolve whose ALIASES only know afs-enc/bvp/dev/elv/ev; m1, rms1, lc1, oms1, oms2 replies ("M1") lose the pending question (regression: before, the page concatenated). Decide "names a product" with reason.named_products / the product registry used by the reasoning path (all T48 families); if server-side resolve does not apply, fall back to the page's previous concatenation. Tests with real named_products (no mock) for "M1", "RMS1", "我用的是 LC1".
+2. 🟡 reason.py ~1137-1143: fact branch returns before writing evidence; `evidence.retrieved` only set on the selection→fact fallback. Write `_evidence_trace` for inferred fact answers before return; test asserts evidence.retrieved present with doc_id/page/family/ce_score.
+3. 🟡 demo/server.py:254-265: `mvp4.passage(cid, self.by_id)` returns the shared chunk object; writing family/_retrieval_hit/ce_score mutates it across requests. Use a copy (`dict(...)`); make the fallback trace use the marked passages. Test: two sequential requests do not leak markers.
+4. 🟡 demo/server.py: MAX_QUESTION_CHARS checked before resolve; re-check after resolve (pending can be huge); default server path must reject over-long resolved questions the same way as long questions.
+Default DEMO path byte-identical when no state is sent. Done: `DEXRAG_MVP=3 python3 -m pytest -q test_graph1.py test_reason1.py demo/test_demo.py` passes. Final message: per item change, tests.

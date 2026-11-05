@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -44,6 +45,51 @@ STATIC_INDEX = DEMO_DIR / "static" / "index.html"
 QUESTIONS_FILE = DEMO_DIR / "questions.json"
 MAX_QUESTION_CHARS = 500
 INSUFFICIENT_JSON = '{"status":"insufficient","claims":[],"answer_type":"concise"}'
+
+
+def _product_only_turn(turn: str, products: list[str], reason) -> bool:
+    """Whether a named product plus conversational filler is the whole turn."""
+    aliases = {product for product in products if isinstance(product, str) and product}
+    product_ids = {product.casefold() for product in aliases}
+    try:
+        for row in reason.spec_v3.load():
+            product = row.get("product")
+            if isinstance(product, str) and product.casefold() in product_ids:
+                model = row.get("model")
+                if isinstance(model, str) and model and model.casefold() != "all" and "□" not in model:
+                    aliases.add(model)
+    except (AttributeError, OSError, ValueError):
+        pass
+
+    rest = turn
+    for alias in sorted(aliases, key=len, reverse=True):
+        rest = re.sub(rf"(?<![A-Za-z0-9]){re.escape(alias)}(?![A-Za-z0-9])", "", rest, flags=re.I)
+    import mvp_answer
+    rest = re.sub(
+        r"\b(?:i\s+use|we\s+use|i\s+am\s+using|we\s+are\s+using|i'm\s+using|we're\s+using|"
+        r"our\s+(?:model|unit)\s+is|the\s+model\s+is|model|series|motor|drive|driver|unit)\b",
+        "",
+        rest,
+        flags=re.I,
+    )
+    rest = mvp_answer._FILLER.sub("", rest)
+    return not rest.strip()
+
+
+def resolve_followup_question(question: str, state, engine) -> str:
+    """Apply the pending-question rule shared by clarify and inferred replies."""
+    if not isinstance(state, dict) or not isinstance(state.get("pending"), str):
+        return question
+    pending = state["pending"].strip()
+    if not pending:
+        return question
+    if state.get("inferred") is True:
+        import reason
+        products = reason.named_products(question, engine)
+        if products and _product_only_turn(question, products, reason):
+            return f"{question} {pending}"
+        return question
+    return f"{question} {pending}"
 
 
 def load_replay(path: Path, model_name: str = "qwen3.6-27b") -> ReplayLLM:
@@ -242,9 +288,29 @@ class DemoEngine:
             else:
                 self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
             hits = self.ix.search(question, 10)
+            hit_meta = {c["chunk_id"]: c.get("ce_score") for _, c in hits}
+            page_scores = {}
+            for score, chunk in hits:
+                for page in chunk.get("pages") or []:
+                    page_scores.setdefault((chunk.get("doc_id"), page), chunk.get("ce_score", score))
             ids = mvp4.widen([c["chunk_id"] for _, c in hits], self.by_id)
             ids = mvp4.exact(question, route, ids, self.by_id) + ids
-            return route, ids, [mvp4.passage(c, self.by_id) for c in ids]
+            products = retrieve.doc_products()
+            passages = []
+            for cid in ids:
+                passage = dict(mvp4.passage(cid, self.by_id))
+                passage["family"] = products.get(passage.get("doc_id"))
+                passage["_retrieval_hit"] = cid in hit_meta
+                if cid in hit_meta:
+                    passage["ce_score"] = hit_meta[cid]
+                else:
+                    scores = [page_scores[(passage.get("doc_id"), page)]
+                              for page in passage.get("pages", [])
+                              if (passage.get("doc_id"), page) in page_scores]
+                    if scores:
+                        passage["ce_score"] = scores[0]
+                passages.append(passage)
+            return route, ids, passages
         finally:
             self.dense.store.pop(qk, None)
             self.colb.scores.pop(qk, None)
@@ -272,7 +338,10 @@ class DemoEngine:
             data = json.loads(resp.read().decode("utf-8"))
         return data["choices"][0]["message"]["content"]
 
-    def ask(self, question: str) -> dict:
+    def ask(self, question: str, mode: str | None = None) -> dict:
+        if mode == "think":
+            import reason
+            return reason.ask_live(self, question, graph2_enabled=True)
         if os.environ.get("DEXRAG_REASON") == "1":
             import reason
             return reason.ask_live(self, question)
@@ -391,7 +460,14 @@ def make_handler(engine: DemoEngine):
                 )
                 return
             try:
-                res = engine.ask(question)
+                question = resolve_followup_question(question, payload.get("state"), engine)
+                if len(question) > MAX_QUESTION_CHARS:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": f"question exceeds {MAX_QUESTION_CHARS} characters"},
+                    )
+                    return
+                res = engine.ask(question, mode=payload.get("mode"))
             except Exception as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
                 return

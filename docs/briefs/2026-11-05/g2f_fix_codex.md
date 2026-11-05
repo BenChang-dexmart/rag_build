@@ -1,0 +1,9 @@
+# Codex task: three bugs found in run g2f dev150 (reason.py)
+
+Role: developer. No git commit. Never read /data/*-sealed, eval/reason1/sheet_dev.jsonl. reason.py may be edited (Graph-1 item 5 path; not Graph-R). Default DEMO path (no DEXRAG_* flags) must stay unchanged.
+Evidence: gpu_job/reason1_out/night_2026-11-05/ai_dev_off_qwen3.6-27b-int4_g2f_dev150.jsonl and ai_dev_off_qwen3.6-27b-int4_g2f_compare.json (baseline eval/results/MVP4_dev_hw1_answers.jsonl, model qwen3.6-27b-int4 k=10); questions eval/mvp3_dev.jsonl.
+1. Product case mismatch: reason.py ~1115 and ~913 (`retrieve_reasoning`) intersect `set(explicit) & set(products)`; `named_products` returns 'DEV', `engine.rule.route` returns 'dev' → empty → manual cleared, sub-queries skipped, `evidence.retrieved=[]`. mvp3-060, -064, -096 abstain (baseline correct); -068, -103 survived only via graph pages. Normalise product ids (casefold) at the source so every comparison agrees; grep all product-set comparisons in reason.py.
+2. Inferred product + LLM abstain → must fall back to clarify (「請問您使用哪一個產品？」/ "Which product's manual should I use?"), on fact and reasoning paths. mvp3-241, -260 (gold: clarify) became abstain.
+3. mvp3-239 (RMS1 auxiliary encoder interface, "which" question) routed to selection → "No listed model meets the condition." although the RMS1 manual lists RS422/RS485/SSI/BiSS; baseline answered correctly. Find why (SELECT_WORD on "which" with a named product?) and fix generally: a question that names one product should not go to model selection; selection "no match" must not be stated when a named product's manual answers it.
+Also check mvp3-031 (cia402 homing, answer→abstain, fact path via _ask_fact): any code reason, or LLM variance?
+Tests for 1–3 (fake engine as in test_reason1.py). Done: `DEXRAG_MVP=3 python3 -m pytest -q test_graph1.py test_reason1.py test_graph_r.py` passes. Final message: per item cause, diff summary, tests.

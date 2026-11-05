@@ -121,6 +121,15 @@ class Reason1Test(unittest.TestCase):
         self.assertEqual(got[0]["chunk_id"], "12")
         self.assertEqual(len({r["chunk_id"] for r in got}), 10)
 
+    def test_product_ids_are_casefolded_for_subquery_routing(self):
+        passage = {"chunk_id": "p", "doc_id": "dev-doc", "pages": [1, 1], "text": "manual"}
+        class Engine:
+            def retrieve_chunks(self, query):
+                return ["DEV"], [], [passage]
+        got = reason.retrieve_reasoning(Engine(), "DEV question", FakeLLM({"queries": ["one", "two"]}),
+                                        ["dev"], [])
+        self.assertEqual(got, [passage])
+
     def test_gold_evidence_replaces_retrieval(self):
         with patch.object(mvp4, "pages_of", return_value={4: "gold page text"}), patch.object(mvp4, "titles", return_value={"bvp-ss-en": "Manual"}):
             gold = reason.gold_passages({"gold": [{"doc_id": "bvp-ss-en", "page": 4, "quote": "gold"}]})
@@ -760,6 +769,186 @@ class Reason1Test(unittest.TestCase):
             if status == "answer":
                 self.assertIn("manual; tell me if you use another model", got["reply"])
                 self.assertEqual(got["model"], "fake-model")
+                self.assertEqual(got["state"], {"pending": "generic question", "candidates": products,
+                                                 "inferred": True})
+            else:
+                if len(products) >= 4:
+                    self.assertEqual(got["state"], {"pending": "generic question", "candidates": products,
+                                                     "inferred": False})
+                    self.assertTrue("Which product" in got["reply"] or "請問是哪一個產品？" in got["reply"])
+
+    def test_product_only_followup_resolves_and_does_not_scope_answer(self):
+        import mvp_answer
+        state = {"pending": "額定轉矩是多少？", "candidates": ["ev"], "inferred": True}
+        question = mvp_answer.resolve("DEV", state)
+        self.assertEqual(question, "DEV 額定轉矩是多少？")
+        self.assertEqual(mvp_answer.resolve("這個呢？", state), "這個呢？")
+
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            rule = type("Rule", (), {"route": lambda self, q: ["dev"]})()
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "answer", "reply": "DEV 額定轉矩答案。", "claims": []}
+            def retrieve_chunks(self, question): return ["dev"], [], [{"doc_id": "dev-doc", "pages": [1, 1]}]
+
+        with patch.object(reason, "route", return_value=("fact", False)), \
+                patch.object(reason, "named_products", return_value=["dev"]):
+            got = reason.ask_live(Engine(), question)
+        self.assertEqual(got["status"], "answer")
+        self.assertNotIn("以下依", got["reply"])
+
+    def test_inferred_product_abstain_falls_back_to_clarify_on_fact_and_reasoning(self):
+        passages = [{"doc_id": "rms1-doc", "pages": [2, 2], "text": "supporting manual"}] * 2
+        class Rule:
+            def route(self, question): return []
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            llm_url = llm_model = "unused"
+            titles = {}
+            rule = Rule()
+            def retrieve_chunks(self, question): return [], [], []
+            def retrieve_chunks_for_products(self, question, products): return products, [], passages
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "abstain", "reply": "no answer", "claims": []}
+        mapping = {"rms1-doc": "RMS1"}
+        for route_kind in ("fact", "reasoning"):
+            with patch.object(reason, "route", return_value=(route_kind, False)), \
+                    patch.object(reason, "named_products", return_value=[]), \
+                    patch.object(reason, "retrieve_reasoning", side_effect=lambda e, q, l, p, m: m), \
+                    patch.object(reason, "reasoning", return_value={"status": "abstain", "reply": "no answer", "claims": []}), \
+                    patch.object(reason.retrieve, "doc_products", return_value=mapping), \
+                    patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("DEXRAG_GRAPH", None)
+                os.environ.pop("DEXRAG_GRAPH2", None)
+                got = reason.ask_live(Engine(), "generic question")
+            self.assertEqual(got["status"], "clarify")
+            self.assertEqual(got["reply"], "Which product's manual should I use?")
+
+    def test_inferred_fact_answer_includes_retrieval_trace(self):
+        passages = [
+            {"doc_id": "rms1-doc", "pages": [2, 2], "text": "supporting manual",
+             "family": "rms1", "_retrieval_hit": True, "ce_score": 0.91},
+            {"doc_id": "rms1-doc", "pages": [3, 3], "text": "another hit",
+             "family": "rms1", "_retrieval_hit": True, "ce_score": 0.82},
+        ]
+
+        class Rule:
+            def route(self, question): return []
+
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            rule = Rule()
+            def retrieve_chunks(self, question): return [], [], []
+            def retrieve_chunks_for_products(self, question, products): return products, ["a", "b"], passages
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "answer", "reply": "Grounded fact.", "claims": []}
+
+        with patch.object(reason, "route", return_value=("fact", False)), \
+                patch.object(reason, "named_products", return_value=[]), \
+                patch.object(reason, "_can_infer", return_value=True), \
+                patch.object(reason, "_products_from_passages", return_value=["rms1"]), \
+                patch.object(reason, "_families_in_top", return_value=["rms1"]), \
+                patch.object(reason, "_inference_evidence_ok", return_value=True), \
+                patch.object(reason.retrieve, "doc_products", return_value={"rms1-doc": "rms1"}):
+            got = reason.ask_live(Engine(), "generic fact question")
+        self.assertEqual(got["evidence"]["retrieved"], [
+            {"doc_id": "rms1-doc", "page": 2, "family": "rms1", "ce_score": 0.91},
+            {"doc_id": "rms1-doc", "page": 3, "family": "rms1", "ce_score": 0.82},
+        ])
+
+    def test_fact_answer_with_claims_survives_inferred_reasoning_abstain(self):
+        passages = [{"doc_id": "rms1-doc", "pages": [2, 2], "text": "supporting manual"}] * 2
+        class Rule:
+            def route(self, question): return []
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            llm_url = llm_model = "unused"
+            titles = {}
+            rule = Rule()
+            def retrieve_chunks(self, question): return [], [], []
+            def retrieve_chunks_for_products(self, question, products): return products, [], passages
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "answer", "reply": "The manual lists an alarm output.",
+                        "claims": [{"text": "Alarm output is listed.", "quote": passages[0]["text"],
+                                    "doc_id": "rms1-doc", "pages": [2, 2]}]}
+        mapping = {"rms1-doc": "RMS1"}
+        with patch.object(reason, "route", return_value=("reasoning", False)), \
+                patch.object(reason, "named_products", return_value=[]), \
+                patch.object(reason, "retrieve_reasoning", side_effect=lambda e, q, l, p, m: m), \
+                patch.object(reason, "reasoning", return_value={"status": "abstain", "reply": "no answer", "claims": []}), \
+                patch.object(reason.retrieve, "doc_products", return_value=mapping), \
+                patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DEXRAG_GRAPH", None)
+            os.environ.pop("DEXRAG_GRAPH2", None)
+            got = reason.ask_live(Engine(), "Why is the motor alarming?")
+        self.assertEqual(got["status"], "answer")
+        self.assertEqual(len(got["claims"]), 1)
+        self.assertIn("Based on the RMS1 series manual", got["reply"])
+        self.assertIn("alarm output", got["reply"].lower())
+
+    def test_two_named_models_in_one_family_stay_on_selection(self):
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            llm_url = llm_model = "unused"
+            titles = {}
+            def retrieve_chunks(self, question): return ["m1"], [], [passage]
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "abstain", "reply": "no fact answer", "claims": []}
+        passage = {"doc_id": "m1-doc", "pages": [2, 2], "text": "model manual"}
+        universe = [
+            {"kind": "universe", "product": "m1", "model": "M1C-N016RE"},
+            {"kind": "universe", "product": "m1", "model": "M1E-N016RE"},
+        ]
+        selection_answer = {"status": "answer", "route": "selection", "reply": "Compared models.",
+                            "claims": [{"text": "comparison", "quote": "model manual",
+                                        "cite": ["m1-doc", 2, 2]}],
+                            "coverage": {"candidate_n": 2}}
+        question = "Compare M1C-N016RE and M1E-N016RE by rated current."
+        with patch.object(reason, "route", return_value=("selection", False)), \
+                patch.object(reason, "selection", return_value=selection_answer) as select, \
+                patch.object(reason.spec_v3, "load", return_value=universe):
+            self.assertEqual(reason.named_products(question, Engine()), ["m1"])
+            got = reason.ask_live(Engine(), question)
+        select.assert_called_once()
+        self.assertEqual(got["status"], "answer")
+        self.assertEqual(got["route"], "selection")
+        self.assertEqual(got["reply"], "Compared models.")
+
+    def test_single_family_selection_no_match_falls_back_to_fact(self):
+        passage = {"doc_id": "rms1-ss-en", "pages": [2, 2],
+                   "text": "Auxiliary Encoder: RS422 / RS485 / SSI / BiSS"}
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            llm_url = llm_model = "unused"
+            titles = {}
+            def retrieve_chunks(self, question): return ["rms1"], [], [passage]
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "answer", "reply": "RS422, RS485, SSI, and BiSS.",
+                        "claims": [{"text": "Interfaces supported.", "quote": passage["text"],
+                                    "doc_id": "rms1-ss-en", "pages": [2, 2]}]}
+        universe = [
+            {"kind": "universe", "product": "RMS1", "model": "M1C-N016RE"},
+            {"kind": "universe", "product": "RMS1", "model": "M1E-N016RE"},
+        ]
+        question = "Which interfaces does the RMS1 auxiliary encoder support?"
+        no_match = {"status": "answer", "route": "selection",
+                    "reply": "Manual evidence\nNo listed model meets the condition.", "claims": [],
+                    "coverage": {"candidate_n": 2}}
+        with patch.object(reason, "route", return_value=("selection", False)), \
+                patch.object(reason, "selection", return_value=no_match) as select, \
+                patch.object(reason.spec_v3, "load", return_value=universe):
+            self.assertEqual(reason.named_products(question, Engine()), ["rms1"])
+            got = reason.ask_live(Engine(), question)
+        select.assert_called_once()
+        self.assertEqual(got["status"], "answer")
+        self.assertEqual(got["route"], "fact")
+        self.assertIn("RS422", got["reply"])
 
     def test_ask_live_inferred_reasoning_one_two_and_four_products(self):
         class Rule:
