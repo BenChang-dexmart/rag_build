@@ -53,3 +53,13 @@ Plus one two-turn demo: a question without a product, the system asks back, then
 - Any 思考 question > 120 s or timeout: keep only the ≤ 60 s ones. If fewer than 3 qualify, the DEMO shows 一般 mode only and 思考 mode is explained with screenshots.
 - Think-timeout fallback in `demo/server.py` (A4) is written only if the rehearsal shows > 120 s.
 - If the GPU host fails on 11/9, show the screenshots from step 2–3 in order.
+
+## Result (run early, 2026-11-06 03:33–03:54 台灣時間, host stopped and verified)
+
+- `demo_up.sh` is blocked by the global CAN guard (command names come from variables). Boot step by step with the literal `/home/ben/.local/bin/aws`, `ssh`, `scp` commands instead (same steps as `demo_lib.sh`). The host now holds pack ae2582fa… with the `dexmart-demo` service installed, so 11/9 needs only boot, tunnel 2222, `sudo systemctl start dexmart-demo`, tunnel 8800.
+- Page ready 148 s after the service start.
+- 一般: 10/10 as expected (9 answers, 1 clarify), 4–13 s each.
+- 思考: 8/8 answered, 38.0–59.2 s. Kept for the DEMO: g3d-002 (42.5 s), g3d-012 (40.5 s), rd-019 (38.0 s), rd-001 (43.5 s), rd-023 (47.4 s). Dropped: rd-009 (advice too thin), rd-014 (59 s), rd-026 (spare).
+- Two-turn demo: clarify, then 「我用 DEV」 answered. The answer lists both 24–70 VDC and 20–70 VDC (the manual itself conflicts; see TASKS 手冊矛盾). Avoid it or explain it in the DEMO.
+- Server errors 0. A4 timeout fallback not needed.
+- Full replies: `docs/demo/rehearsal_2026-11-06.jsonl`. Screenshots: `docs/demo/shots/`.

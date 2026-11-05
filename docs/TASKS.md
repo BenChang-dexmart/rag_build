@@ -5,28 +5,11 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-05 01:50（台灣時間）。GPU 主機開著（00:43 開機）；主機上 06:10 自動關機保險；筆電背景 `gpu_stop_when_done.sh` 在主機寫出 ~/chain.done 後抓回結果、關機、確認 stopped。操作員 11/5：沒用 GPU 一定關機並確認；Graph-2 核准提前；未達標就修好再量一次；「需要新題目可以自己出 你自己當PM」。
-- 主機排程（~/chain2.sh）：Graph-2 ai_dev（_g2a，未審核的圖，只當開發訊號）→ 等 ~/rag/AUDITED（最多 75 分）→ 審核後的圖：_g1c、_g2b ai_dev → 封存 g1、g2 各兩種設定。沒等到 AUDITED 就結束並關機。
-- 02:00 更新：審核完成（2,593 → 2,393 條；修 289、刪 243、留 249），排序＋事實路線完成（64 測試），已上傳主機並設 AUDITED；agy 對審核後的圖再抽 100 條（eval/graph1/a4b_*）。
-- （原）在跑：9 個 Codex 審核邊（eval/graph1/audit_flags_2026-11-05.json 615 條可疑，brief docs/briefs/2026-11-05/audit_brief.md；審核前備份在工作暫存 parts_pre_audit）；1 個 Codex 排序＋事實路線（rank_brief.md）。
-- 完成後：graph1.py --build → eval/graph1/offline_check.py → 測試 → commit → 上傳 index/graph1.jsonl、graph1.py、reason.py → 主機 `touch ~/rag/AUDITED`；另派 agy 對審核後的圖再抽 100 條（門檻錯 ≤ 2 %）。
-- 02:20 更新：全面核對每條邊完成（留 2,053、修 464、刪 169；2,393 → 2,421 條，0 無效；離線推論題 hit@all 17/26、hit@4 15/26 不變；commit e2f1715），已上傳主機給封存題用（_g2b 啟動時已讀舊圖，不受影響）。_g1c 結果：推論題引用正確頁 16/26（_g1b 15），證據合併 19/19（_g1b 16/19）。
-- 03:02 GPU 主機已關機並確認 stopped（00:43 開機，約 2 小時 19 分，約 US$7.5）。結果在 gpu_job/reason1_out/night_2026-11-05/ 與 /data/graph*-sealed/runs/。
-- 夜間結果（推論題引用正確頁）：ai_dev _g1c 16/26、_g2b（Graph-2）20/26（目標 22）；封存 g1 30 題 16/30、封存 g2 30 題 21/30，兩種設定相同。封存題 24/30 走事實路線；g1 漏 14 題：7 題反問或不答、4 題證據有正確頁但沒引用、1 題證據沒有。ai_dev _g2b 漏 6 題全部證據有正確頁；rd-019 引用英文版同一張表（m1-um-en p24 ＝ m1-um-zh p23），評分只認 gold 頁 → 評審加「引用等價頁」欄位，交 rag-reviewer 與操作員判斷是否算對（不自己改 gold）。
-- 03:20 評審中：Codex＋agy 各判 ai_dev _g2b、封存 g1/g2 _g2b 的事實錯誤（brief docs/briefs/2026-11-05/judge_*）。沒有明確修法前不再開 GPU。
-- Codex 評審（ai_dev _g2b）：正確 24、部分 9、錯 4、該答沒答 1，事實錯誤 1（rd-048）；6 題「引用等價頁」（rd-001/002/008/016/018/019）→ 推論題算等價頁是 25/26。錯 4 題全是「不必要的反問」（rd-032/033/034/037），第 6 輪就有。封存 g1：正確 18、部分 4、該答沒答 8、事實錯誤 3；封存 g2：正確 22、部分 4、錯 1、該答沒答 3、事實錯誤 1。agy 第二評審：ai_dev 正確 32、事實錯誤 0；封存 g1 正確 19、該答沒答 8、事實錯誤 1；封存 g2 正確 26、該答沒答 3、事實錯誤 0。兩邊都認定的事實錯誤：只有封存 g1h-019（型號對應），22 題有答的 1 題，仍高於 ≤ 0.5 % 目標。封存題「該答沒答」g1 8/30、g2 3/30 兩位評審一致。
-- 03:25 修好再量：反問規則修正（commit 4019172，Codex 實作＋reviewer 5 項已修，72 測試）。GPU 03:25 開機：ai_dev _g2c → 封存 g1/g2 _g2c（~/chain3.sh），筆電 gpu_stop_when_done.sh 抓結果後關機並確認；主機 05:55 自動關機保險。
-- 04:09 GPU 第二次關機並確認 stopped（03:25–04:09，44 分）。今晚合計約 3 小時 3 分（約 US$10）。_g2c：ai_dev 結果正確 39 → 44/48（rd-032/033/037/045/046 修好），推論題引用 19/26（rd-002 生成變動）；封存 g1 16/30、g2 21/30 不變。MILESTONES Graph-1／Graph-2 Result 已寫入；Graph-1 第 5 項未達標（22/26 與 85 %）。
-- 下一步（早上給操作員）：(1) 等價頁是否算對（決定後 ai_dev 推論題 20 → 25/26）；(2) 封存 g1 主要缺口是「該答沒答」8 題與 1 題型號對應錯，claude_2 看不到題目，需新出一批同類開發題（agy 出、可看）找原因；(3) Graph-2 規格補「圖頁排序、事實路線用圖」兩項的核准。
-- 04:20–04:55：rag-reviewer 審核 Graph-1／Graph-2 不通過（1 🔴 fact／selection 用圖越界、3 🟡），修好後複查「有條件通過」（reviews/2026-11-05-Graph1-Graph2*.md，commit 4099d84）。新開發題 dev_g3 30 題（可看）只用圖 11/30 → 改實體連結 link3＋link3b（reviewer 抓到 3 種誤連已修）→ 18/30（commit 69258ee，88 測試）。
-- 04:56 GPU 第三次開機：ai_dev _g2d → dev_g3 _g2d → 封存 g1/g2 _g2d（~/chain4.sh），預計 06:00 前完成；筆電 gpu_stop_when_done.sh 抓結果後關機並確認；主機 07:26 自動關機保險。
-- 05:56 GPU 第三次關機並確認 stopped（04:56–05:56）。今晚三段合計約 4 小時 3 分（00:43–03:02、03:25–04:09、04:56–05:56，約 US$13）。_g2d：ai_dev 推論題 20/26、結果正確 44/48；dev_g3 24/30（80 %）；封存 g1 16/30、g2 21/30（第四次不變：封存題 24/30 走事實路線，核准範圍內圖只用在推論路線）。
-- 早上給操作員的決定（依影響排序）：(1) 封存題主要走事實路線 → 要不要核准「事實路線也用圖」（已做好，旗標 DEXRAG_GRAPH2_FACT，預設關；g2b 開著量過，封存數字一樣，所以不是主因）；(2) 沒寫型號時：現在反問型號（g1 5 題、dev_g3 2 題），要不要改成「證據只指向一個產品就直接答並標明產品」；(3) 等價頁（中英對照同一張表）算不算對：ai_dev 20 → 25/26；(4) Graph-1 item 2 邊種類 spec 字句與實作不同；(5) DEXRAG_GRAPH2_FACT 保留當實驗旗標或移除。
-- 08:00 操作員決定（MILESTONES Graph-1 item 5 已加修訂）：通過＝有引用且引文在該頁＋兩位評審都判正確或部分正確＋沒人判事實錯誤，不必引用 gold 頁；沒寫型號時證據指向一個產品就直接答並標明產品；最後驗收用新封存題 /data/graph4-sealed（agy 出題中）；事實路線用圖維持關閉。
-- 新標準重算 _g2b：ai_dev 推論題 25/26（目標 22 ✓）；封存 g1 20/30（67 %）；封存 g2 26/30（87 %）。g1 主要缺口是沒回答 → Codex 做「沒寫型號」處理＋引用前提表格頁（docs/briefs/2026-11-05/noproduct_brief.md）。之後：測試 → reviewer → GPU 量 ai_dev、dev_g3、g1、g2，最後 g4 一次 → 兩位評審。
-- 教訓：不要覆寫正在執行的 bash 腳本（bash 邊跑邊讀檔）；新版用新檔名。
-- 分工（操作員 2026-11-05）：Claude PM 不改程式；Codex 寫程式 `bash codex_run.sh <brief> <last.txt> [dev|hard|bulk]`（PM 依任務選：dev 6.1-sol high 預設、hard astra high、bulk luna max，操作員 2026-11-05）；agy `bash agy_run.sh <brief> <out> image|text|code`；封存題評審 agent `sealed-judge`；卡關叫 `fable-planner`。詳見 docs/COLLABORATION.md「現行分工」。
-- DEMO 前要重建 pack（主機 `.demo_pack` 已刪）。
+最後更新：2026-11-06 04:05（台灣時間）。GPU 主機已關機並確認 stopped（03:33–03:54 彩排）。
+- DEMO：彩排已過（見「進行中」）；回答路線凍結在 c4ee2ec，包 ae2582fa…（備份 gpu_job/mvp3_job_demo_c4ee2ec.tgz）。主機已裝好此包，11/9 直接開機即可（demo_up.sh 會被 CAN guard 擋：指令名來自變數，要用字面指令逐步開，見 docs/demo/2026-11-08-rehearsal.md）。
+- DEMO 後工作全部在分支 post-demo（worktree /data/Dexmart/rag-post，index 等大檔用 symlink 共用，不可在那邊重建 index）。未 commit：Guard-1（graph1.py、reason.py、測試；reviewer 複審中）、Eval-2（eval/verdict_cache.py；reviewer 審核中）、dev_g5 21 題（引文 21/21 在手冊）。
+- 審核原文：rag-post/reviews/2026-11-06-guard1.md（第一輪 2 🔴 1 🟡 1 🟢，已交 Codex hard 修）。
+- 下次 GPU（C1，約 11/10–11/11）：Guard-1＋Graph-R d，ai_dev、dev_g3、dev_g4、dev_g5、dev150、sheet 各跑 GRAPHR 開／關；封存 g1／g2 一次；評分照 Eval-2（同文沿用、事實錯誤兩次確認）。
 
 ## 等你決定
 - [ ] 工程案例（真實故障處理紀錄）@操作員
@@ -48,8 +31,16 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   sealed-judge：ai_dev 推論 25/26（事實錯誤 rd-018 routing；g2g 同題 partial 無錯）、dev_g3 28/30（事實錯誤 g3d-003 routing；g2g 同題正確）、dev_g4 28/30（g2g 27）。兩題 routing 錯誤是同程式下不同次跑出來的差異（警報規則套到別的情況）。
 - [x] Graph-1 item 5 PASSED（操作員 2026-11-06「通過」）@claude_2 2026-11-06
   DEMO 凍結在 c4ee2ec（包 sha256 ae2582fa…，已建）；11/9 前不改回答路線。已知退步：力矩 rd-035/036 變不答（DEMO 後 Guard-1 修）。
-- [ ] DEMO 彩排：11/8 開 GPU 約 1 h，等操作員「開 GPU」@claude_2 2026-11-06
-  操作員 11/6：DEMO 要示範思考模式。彩排：一般 10 題全跑；思考候選 8 題單題計時，留 ≤ 60 s 的 5 題（Fable 計畫 A3）；> 120 s 才做逾時回退（A4）。要在 21:45 前結束。
+- [x] DEMO 彩排（提前到 11/6，操作員「開gpu記得關」）@claude_2 2026-11-06
+  03:33–03:54 開機約 21 分（≈ US$1.2），state=stopped。一般 10/10（9 答＋1 反問，與事實路線紀錄一致）4–13 秒；思考 8/8 都回答，38–59 秒；兩輪「我用 DEV」追問通過；server error 0。不需要逾時回退（A4 不做）。
+  思考示範用 5 題：g3d-002、g3d-012、rd-019、rd-001、rd-023（rd-009 建議太薄、rd-014 59 秒、rd-026 備用）。全文 docs/demo/rehearsal_2026-11-06.jsonl；截圖 docs/demo/shots/；彩排單 docs/demo/2026-11-08-rehearsal.md；經理一頁 docs/demo/2026-11-09-manager-brief.md。
+  注意：兩輪追問的答案同時列出 DEV 24–70 V 與 20–70 V（手冊本身矛盾，已在「手冊矛盾」待辦），DEMO 時避開或先說明。
+- [ ] Guard-1（post-demo 分支）@Codex 2026-11-06
+  02h 不連警報 2、「報 N 號」才算警報、閃燈鏈前提保留、力矩臂長關鍵字前後 30 字（不跨標點／數字）。122 測試過；離線 hit@all 17/26 不變；rd-035/036 力矩恢復。reviewer 第一輪 2 🔴 已修，複審中。
+- [ ] Eval-2 評審工具（post-demo 分支）@Codex 2026-11-06
+  eval/verdict_cache.py：同文沿用判決、事實錯誤兩次確認、噪音帶報告。重放 g2g→g2i：沿用 79、同文翻盤 5→0、需重判 7。sealed-judge 指示修改稿 docs/briefs/2026-11-06/sealed_judge_patch.md（未套用）。reviewer 審核中。
+- [x] 封存穩定缺口分層（sealed-judge）＋dev_g5 出題（agy）@claude_2 2026-11-06
+  5 題：生成 2（EV 參數、M1 警報原因）、型號對應 2（DEV 參數，同一原因）、路線 1（M1 程序）。dev_g5 21 題（A 6、B 7、C 4、D 4），引文 0 錯。
 - [ ] Graph-R：a、b、c 達成，d 待接上推論路線 @claude_2 2026-11-05
   docs/GRAPH_SCHEMA.md 與 MILESTONES Result 已寫。終審 100 條全對；離線 ai_dev 17/15→19/18、dev_g3 19/18→20/19、dev_g4 9/8→16/13，無掉題。d（線上 ai_dev 不低於 g2f）要等 DEMO 後加旗標接進推論路線再上 GPU。
 
