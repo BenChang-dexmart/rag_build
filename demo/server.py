@@ -172,9 +172,10 @@ class DemoEngine:
         self.dense = retrieve.Dense(self.chunks, dense_store, prefix=True, switches=self.sw)
         self.colb = retrieve.Scored(self.chunks, {}, self.sw)
         self.forced: list = [None]
+        self._route_local = threading.local()
         for lane in (self.bm, self.dense, self.colb):
             orig = lane.analyzer.route
-            lane.analyzer.route = lambda text, orig=orig: list(self.forced[0]) if self.forced[0] is not None else orig(text)
+            lane.analyzer.route = lambda text, orig=orig: list(getattr(self._route_local, "products", self.forced[0])) if getattr(self._route_local, "products", self.forced[0]) is not None else orig(text)
         self.fused = retrieve.Fused(self.bm, self.dense, self.colb)
         self.ix = retrieve.Reranked(
             self.fused,
@@ -190,6 +191,7 @@ class DemoEngine:
         if not route:
             return [], [], []
         qk = retrieve.emb_key("query", question)
+        previous_route = self.forced[0]
         self.forced[0] = route
         try:
             qd, qc = self.enc(question)
@@ -208,7 +210,42 @@ class DemoEngine:
             passages = [mvp4.passage(c, self.by_id) for c in ids]
             return route, ids, passages
         finally:
-            self.forced[0] = None
+            self.forced[0] = previous_route
+            self.dense.store.pop(qk, None)
+            self.colb.scores.pop(qk, None)
+
+    def retrieve_chunks_for_products(self, question: str, products: list[str]) -> tuple[list[str], list[str], list[dict]]:
+        """Retrieve with an explicit product filter, bypassing query product routing."""
+        route = list(dict.fromkeys(products))
+        if not route:
+            return [], [], []
+        previous = getattr(self._route_local, "products", None)
+        self._route_local.products = route
+        try:
+            return self._retrieve_routed_chunks(question, route)
+        finally:
+            if previous is None:
+                self._route_local.__dict__.pop("products", None)
+            else:
+                self._route_local.products = previous
+
+    def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
+        qk = retrieve.emb_key("query", question)
+        try:
+            qd, qc = self.enc(question)
+            self.dense.store[qk] = qd
+            if self.colb_vecs is not None:
+                s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
+                self.colb.scores[qk] = dict(zip(self.dk, (round(x, 6) for x in s)))
+            elif qk in self.stored_colb:
+                self.colb.scores[qk] = self.stored_colb[qk]
+            else:
+                self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
+            hits = self.ix.search(question, 10)
+            ids = mvp4.widen([c["chunk_id"] for _, c in hits], self.by_id)
+            ids = mvp4.exact(question, route, ids, self.by_id) + ids
+            return route, ids, [mvp4.passage(c, self.by_id) for c in ids]
+        finally:
             self.dense.store.pop(qk, None)
             self.colb.scores.pop(qk, None)
 

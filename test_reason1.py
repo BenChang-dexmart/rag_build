@@ -686,7 +686,141 @@ class Reason1Test(unittest.TestCase):
             os.environ.pop('DEXRAG_GRAPH',None)
             got=reason.ask_live(Engine(),'Why does the alarm happen?')
         self.assertEqual([c['text'] for c in seen['claims']],['Graph chain fact.','Fact path claim.'])
+        self.assertEqual(got['claims'][0]['cite'], ['graph-doc', 3, 3])
+        self.assertEqual(got['claims'][0]['quote'], 'Graph quote.')
         self.assertEqual(got['evidence']['chain'],[['graph-doc',3]])
+
+    def test_no_product_evidence_inference_threshold(self):
+        with patch.object(reason.retrieve, "doc_products", return_value={"a-doc": "a", "b-doc": "b"}):
+            self.assertEqual(reason._products_from_passages([
+                {"doc_id": "a-doc"}, {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], 5), ["a", "b"])
+            self.assertEqual(reason._products_from_passages([
+                {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], 1), ["a"])
+            self.assertFalse(reason._inference_evidence_ok([{"doc_id": "a-doc"}], ["a"]))
+            self.assertTrue(reason._inference_evidence_ok([{"doc_id": "a-doc"}, {"doc_id": "a-doc"}], ["a"]))
+            self.assertTrue(reason._inference_evidence_ok([
+                {"doc_id": "a-doc"}, {"doc_id": "a-doc"},
+                {"doc_id": "b-doc"}, {"doc_id": "b-doc"}], ["a", "b"]))
+
+    def test_ask_live_inferred_fact_one_two_and_four_products(self):
+        class Rule:
+            def route(self, question): return []
+
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake-model"
+            rule = Rule()
+
+            def __init__(self, products, passages):
+                self.products, self.passages = products, passages
+                self.calls = []
+
+            def retrieve_chunks_for_products(self, question, products):
+                self.calls.append(list(products))
+                return products, [], self.passages
+
+            def _ask_fact(self, question, retrieved=None):
+                products, _, passages = retrieved
+                return {"status": "answer", "reply": " / ".join(products),
+                        "claims": [{"text": f"Rated current is {i * 10} A."} for i, _ in enumerate(products, 1)]}
+
+        cases = [
+            (["a"], [{"doc_id": "a-doc"}, {"doc_id": "a-doc"}], "answer", 1),
+            (["a", "b"], [{"doc_id": "a-doc"}, {"doc_id": "b-doc"},
+                             {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], "answer", 2),
+            (["a", "b", "c", "d"], [{"doc_id": f"{p}-doc"} for p in "abcd"], "clarify", 0),
+        ]
+        for products, passages, status, call_count in cases:
+            engine = Engine(products, passages)
+            mapping = {f"{p}-doc": p for p in "abcd"}
+            with patch.dict(os.environ, {}, clear=False), \
+                    patch.object(reason, "route", return_value=("fact", False)), \
+                    patch.object(reason, "named_products", return_value=[]), \
+                    patch.object(reason, "_product_display_name", side_effect=lambda p, lang="zh": f"{p.upper()} 系列"), \
+                    patch.object(reason.retrieve, "doc_products", return_value=mapping):
+                os.environ.pop("DEXRAG_GRAPH2_FACT", None)
+                got = reason.ask_live(engine, "generic question")
+            self.assertEqual(got["status"], status)
+            self.assertEqual(len(engine.calls), 1)
+            self.assertEqual(len([c for c in got.get("claims", []) if "Rated current" in c["text"]]), call_count)
+            if status == "answer":
+                self.assertIn("manual; tell me if you use another model", got["reply"])
+                self.assertEqual(got["model"], "fake-model")
+
+    def test_ask_live_inferred_reasoning_one_two_and_four_products(self):
+        class Rule:
+            def route(self, question): return []
+
+        class Engine:
+            model_name = "fake-model"
+            llm_url = llm_model = "unused"
+            rule = Rule()
+
+            def __init__(self, products, passages):
+                self.products, self.passages = products, passages
+                self.calls = []
+                self.lock = threading.Lock()
+                self.titles = {}
+
+            def retrieve_chunks(self, question): return [], [], []
+
+            def retrieve_chunks_for_products(self, question, products):
+                self.calls.append(list(products))
+                return products, [], self.passages
+
+            def _ask_fact(self, question, retrieved=None):
+                _, _, passages = retrieved
+                if not passages:
+                    return {"status": "clarify", "reply": "Which product?", "claims": []}
+                return {"status": "answer", "reply": "grounded", "claims": []}
+
+        cases = [
+            (["a"], [{"doc_id": "a-doc"}, {"doc_id": "a-doc"}], "answer", 1),
+            (["a", "b"], [{"doc_id": "a-doc"}, {"doc_id": "b-doc"},
+                             {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], "answer", 2),
+            (["a", "b", "c", "d"], [{"doc_id": f"{p}-doc"} for p in "abcd"], "clarify", 0),
+        ]
+        for products, passages, status, answer_count in cases:
+            engine = Engine(products, passages)
+            answers = []
+
+            def fake_reasoning(question, llm, manual, routed, **kwargs):
+                answers.append(list(routed))
+                return {"status": "answer", "reply": "Grounded answer.",
+                        "claims": [{"text": "Supported.", "quote": "Supported.",
+                                    "doc_id": routed[0], "cite": [routed[0], 1, 1]}]}
+
+            mapping = {f"{p}-doc": p for p in "abcd"}
+            with patch.dict(os.environ, {}, clear=False), \
+                    patch.object(reason, "route", return_value=("reasoning", False)), \
+                    patch.object(reason, "named_products", return_value=[]), \
+                    patch.object(reason, "retrieve_reasoning", side_effect=lambda engine, q, llm, products, manual: manual), \
+                    patch.object(reason, "reasoning", side_effect=fake_reasoning), \
+                    patch.object(reason, "_product_display_name", side_effect=lambda p, lang="zh": f"{p.upper()} 系列"), \
+                    patch.object(reason.retrieve, "doc_products", return_value=mapping):
+                os.environ.pop("DEXRAG_GRAPH2", None)
+                got = reason.ask_live(engine, "Why does the alarm happen?")
+            self.assertEqual(got["status"], status)
+            self.assertEqual(len(answers), answer_count)
+            if status == "answer":
+                self.assertIn("系列", got["reply"])
+
+    def test_product_scope_line_is_language_specific(self):
+        self.assertEqual(reason._scope_reply("Answer.", "bvp", "en"),
+                         "Based on the BVP series manual; tell me if you use another model.\nAnswer.")
+        self.assertEqual(reason._scope_reply("答案。", "bvp", "zh"),
+                         "以下依 BVP 系列手冊；若您使用其他型號請告知。\n答案。")
+        self.assertNotIn("系列 系列", reason._scope_reply("x", "dev", "zh"))
+
+    def test_graph_premise_table_citation_takes_priority_and_keeps_other_cite(self):
+        claim = {"text": "Overcurrent alarm is indicated.", "quote": "topic mention",
+                 "doc_id": "overview", "pages": [2, 2], "cite": ["overview", 2, 2]}
+        premise = {"text": "Overcurrent alarm is indicated.", "quote": "| OC | Overcurrent alarm |",
+                   "doc_id": "alarm-table", "page": 8}
+        got = reason._prefer_graph_premise_citations([claim], [premise])[0]
+        self.assertEqual(got["cite"], ["alarm-table", 8, 8])
+        self.assertEqual(got["quote"], premise["quote"])
+        self.assertEqual(got["other_citations"], [["overview", 2, 2]])
 
     def test_graph2_flag_off_output_identity(self):
         class Engine:
@@ -1039,13 +1173,13 @@ class Reason1Test(unittest.TestCase):
         engine.model_name = "fake"
         engine.llm_model = "fake"
         engine.replay = None
-        q = "額定電流多少?"
-        with patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("DEXRAG_REASON", None)
-            with patch("demo.server.time.perf_counter", return_value=0):
-                expected = engine._ask_fact(q)
-                got = engine.ask(q)
-        self.assertEqual(got, expected)
+        for q in ("BVP 額定電流多少?", "額定電流多少?"):
+            with patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("DEXRAG_REASON", None)
+                with patch("demo.server.time.perf_counter", return_value=0):
+                    expected = engine._ask_fact(q)
+                    got = engine.ask(q)
+            self.assertEqual(got, expected)
 
 
 if __name__ == "__main__":

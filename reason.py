@@ -783,6 +783,87 @@ def named_products(question: str, engine=None) -> list[str]:
     return sorted({spec[p.casefold()] for p in engine.rule.route(question) if p.casefold() in spec})
 
 
+def _all_product_ids() -> list[str]:
+    """Current product families, used only for an unfiltered evidence search."""
+    return sorted(set(retrieve.doc_products().values()))
+
+
+def _retrieve_all_products(engine, question: str):
+    """Use the ordinary retriever across every registered product family."""
+    products = _all_product_ids()
+    if not products:
+        return [], [], []
+    if hasattr(engine, "retrieve_chunks_for_products"):
+        return engine.retrieve_chunks_for_products(question, products)
+    return [], [], []
+
+
+def _products_from_passages(passages: list[dict], limit: int = 5) -> list[str]:
+    doc_products = retrieve.doc_products()
+    found = []
+    for passage in passages[:limit]:
+        product = doc_products.get(passage.get("doc_id"))
+        if product and product not in found:
+            found.append(product)
+    return found
+
+
+def _inference_evidence_ok(passages: list[dict], products: list[str]) -> bool:
+    """Require at least two of the top five passages to support inferred families."""
+    mapping = retrieve.doc_products()
+    top = [mapping.get(p.get("doc_id")) for p in passages[:5]]
+    if not products:
+        return False
+    counts = [top.count(product) for product in products]
+    return all(count >= 2 for count in counts)
+
+
+def _product_display_name(product: str, lang: str = "zh") -> str:
+    # Registry aliases mix series names and single model codes, so the family id is the stable label.
+    return f"{product.upper()} series" if lang == "en" else f"{product.upper()} 系列"
+
+
+def _can_infer(engine, question: str) -> bool:
+    if named_products(question, engine):
+        return False
+    rule = getattr(engine, "rule", None)
+    return not rule or not rule.route(question)
+
+
+def _passages_for_products(passages: list[dict], products: list[str]) -> list[dict]:
+    mapping = retrieve.doc_products()
+    wanted = set(products)
+    return [p for p in passages if mapping.get(p.get("doc_id")) in wanted]
+
+
+def _scope_reply(reply: str, product: str, lang: str) -> str:
+    display = _product_display_name(product, lang)
+    scope = (f"Based on the {display} manual; tell me if you use another model." if lang == "en" else
+             f"以下依 {display}手冊；若您使用其他型號請告知。")
+    return scope + ("\n" + reply if reply else "")
+
+
+def _prefer_graph_premise_citations(claims: list[dict], premises: list[dict]) -> list[dict]:
+    """For exact statement matches, cite the verified table premise first and retain the passage cite."""
+    by_text = {re.sub(r"\W+", "", str(p.get("text", "")).casefold()): p for p in premises}
+    out = []
+    for source in claims:
+        claim = dict(source)
+        key = re.sub(r"\W+", "", str(claim.get("text", "")).casefold())
+        premise = by_text.get(key)
+        if premise and premise.get("doc_id") and premise.get("page") is not None:
+            old = claim.get("cite") or ([claim.get("doc_id"), *(claim.get("pages") or [])]
+                                          if claim.get("doc_id") else None)
+            if old and old[0] != premise["doc_id"] or old and old[1] != int(premise["page"]):
+                claim["other_citations"] = [old]
+            page = int(premise["page"])
+            claim.update({"quote": premise.get("quote", claim.get("quote", "")),
+                          "doc_id": premise["doc_id"], "pages": [page, page],
+                          "cite": [premise["doc_id"], page, page]})
+        out.append(claim)
+    return out
+
+
 def routing_reply(question: str) -> str:
     if re.search(r"免費|樣品|free\s+sample|sample\s+policy", question, re.I):
         return ("Please ask sales to confirm sample availability and policy." if mvp4.lang(question) == "en" else
@@ -890,33 +971,73 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
         graph_passages = []
         chain_facts = []
         graph_used = False
-        if os.environ.get("DEXRAG_GRAPH2_FACT") == "1":
-            import graph1
-            if gold is None:
-                products, ids, retrieved_passages = engine.retrieve_chunks(question)
+        explicit = named_products(question, engine)
+        inferred = []
+        products, ids, retrieved_passages = list(explicit), [], []
+        if gold is None and _can_infer(engine, question) and hasattr(engine, "retrieve_chunks_for_products"):
+            with engine.lock:  # lanes share last_route / dense state with locked requests
+                products, ids, retrieved_passages = _retrieve_all_products(engine, question)
+            inferred = _products_from_passages(retrieved_passages)
+            if inferred and (len(inferred) > 3 or _inference_evidence_ok(retrieved_passages, inferred)):
+                products = inferred
+                retrieved_passages = _passages_for_products(retrieved_passages, inferred)
+                ids = []
+            else:
+                products, ids, retrieved_passages = [], [], []
+        if inferred and len(inferred) > 1:
+            if len(inferred) > 3:
+                per_product = []
+                ans = {"status": "clarify", "route": "fact", "reply": "", "claims": []}
+            else:
+                per_product = []
+                for product in inferred:
+                    ps = _passages_for_products(retrieved_passages, [product])
+                    if ps:
+                        per_product.append((product, engine._ask_fact(question, retrieved=([product], [], ps))))
+                if len(per_product) == len(inferred) and all(a.get("status") == "answer" for _, a in per_product):
+                    blocks = [f"{_product_display_name(product, mvp4.lang(question))}: {a['reply']}"
+                              for product, a in per_product]
+                    ans = {"status": "answer", "route": "fact", "reply": "\n\n".join(
+                               _scope_reply(block, product, mvp4.lang(question))
+                               for (product, a), block in zip(per_product, blocks)),
+                           "claims": [c for _, a in per_product for c in a.get("claims", [])]}
+                else:
+                    ans = {"status": "clarify", "route": "fact", "reply": "", "claims": []}
+            if ans["status"] == "clarify":
+                ans["reply"] = ("Which product's manual should I use?" if mvp4.lang(question) == "en" else
+                                "請問您使用哪一個產品？")
+        else:
+            if inferred and len(inferred) == 1:
+                products = inferred
+            if os.environ.get("DEXRAG_GRAPH2_FACT") == "1" and (gold is not None or products):
+                import graph1
+                if gold is None and not inferred:
+                    products, ids, retrieved_passages = engine.retrieve_chunks(question)
+                if gold is not None:
+                    products = resolve_products(question)
+                    if not products and gold and hasattr(engine, "rule"):
+                        products = engine.rule.route(question)
+                    ids, retrieved_passages = [], list(gold)
+                if products and graph1.link(question, products):
+                    chunks = retrieve.load_chunks()
+                    graph_passages = graph1.passages(question, products, chunks, cap=4)
+                    retrieved_passages = _merge_graph_passages(retrieved_passages, graph_passages)
+                    chain_facts = graph1.chain(question, products, cap=8)
+                    graph_used = True
+                    ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
+                elif gold is None:
+                    ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
+                else:
+                    ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
+            elif gold is None and not inferred:
+                ans = engine._ask_fact(question)
+            elif gold is None:
+                ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
             else:
                 products = resolve_products(question)
                 if not products and gold and hasattr(engine, "rule"):
                     products = engine.rule.route(question)
-                ids, retrieved_passages = [], list(gold)
-            if products and graph1.link(question, products):
-                chunks = retrieve.load_chunks()
-                graph_passages = graph1.passages(question, products, chunks, cap=4)
-                retrieved_passages = _merge_graph_passages(retrieved_passages, graph_passages)
-                chain_facts = graph1.chain(question, products, cap=8)
-                graph_used = True
-                ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
-            elif gold is None:
-                ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
-            else:
-                ans = engine._ask_fact(question, retrieved=(products, ids, retrieved_passages))
-        elif gold is None:
-            ans = engine._ask_fact(question)
-        else:
-            products = resolve_products(question)
-            if not products and gold and hasattr(engine, "rule"):
-                products = engine.rule.route(question)
-            ans = engine._ask_fact(question, retrieved=(products, [], gold))
+                ans = engine._ask_fact(question, retrieved=(products, [], gold))
         ans["route"] = "fact"
         if ans.get("status") == "clarify" and named_products(question, engine):
             ans = {"status": "abstain", "route": "fact", "reply": handoff(question), "claims": []}
@@ -928,8 +1049,11 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                     if table_answer.get("status") == "answer" and table_answer.get("claims"):
                         ans = table_answer
             ans["reply"] += "\n" + routing_reply(question)
+        if inferred and len(inferred) == 1 and ans.get("status") == "answer":
+            ans["reply"] = _scope_reply(ans.get("reply", ""), inferred[0], mvp4.lang(question))
         ans.setdefault("timings", {})["route_s"] = round(route_s, 4)
         ans["timings"]["total_s"] = round(time.perf_counter() - t0, 4)
+        ans.setdefault("model", engine.model_name)
         if graph_used:
             ans["evidence"] = {
                 "retrieved": _evidence_pages(retrieved_passages),
@@ -945,6 +1069,8 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
     with engine.lock:
         r0 = time.perf_counter()
         explicit = named_products(question, engine)
+        inferred_reason_products = []
+        inferred_reason_clarify = False
         graph_passages = []
         graph_passages_loaded = False
         graph_route_used = False
@@ -957,6 +1083,22 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                 products = engine.rule.route(question)
         else:
             products, _ids, manual = engine.retrieve_chunks(question)
+            if not explicit and kind == "reasoning" and not products and hasattr(engine, "retrieve_chunks_for_products") and _can_infer(engine, question):
+                products, _ids, manual = _retrieve_all_products(engine, question)
+                inferred = _products_from_passages(manual)
+                if inferred and (len(inferred) > 3 or _inference_evidence_ok(manual, inferred)) and len(inferred) == 1:
+                    products = inferred
+                    inferred_reason_products = inferred
+                    manual = _passages_for_products(manual, inferred)
+                elif inferred and (len(inferred) > 3 or _inference_evidence_ok(manual, inferred)) and 2 <= len(inferred) <= 3:
+                    # Reasoning answers are generated per family below so each
+                    # answer remains tied to its own evidence set.
+                    products = inferred
+                    inferred_reason_products = inferred
+                    manual = _passages_for_products(manual, inferred)
+                else:
+                    products, _ids, manual = [], [], []
+                    inferred_reason_clarify = True
             if explicit and not set(explicit) & set(products):
                 routed, ids, passages = engine.retrieve_chunks(question + " " + explicit[0])
                 if set(routed) & set(explicit):
@@ -1005,7 +1147,7 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
     # A cross-candidate comparison can be answered from the spec table even
     # though no single product was named. Product-specific facts still need
     # clarification when no product can be resolved.
-    if fact["status"] == "clarify" and not explicit and kind not in ("reasoning", "selection"):
+    if fact["status"] == "clarify" and not explicit and (kind not in ("reasoning", "selection") or inferred_reason_clarify):
         ans = fact
     else:
         a0 = time.perf_counter()
@@ -1022,9 +1164,30 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
                                                                        thinking=think and not sizing,
                                                                        temperature=.7, seed=i + 1)
                 verified = (chain_claims + fact.get("claims", []))[:12] if graph2_reasoning else fact.get("claims", [])
-                ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing,
-                                sample_llm=sample_llm, check_llm=check_llm, use_only_manual=gold is not None,
-                                verified_claims=verified, max_claims=12 if graph2_reasoning else None)
+                if len(inferred_reason_products) > 1:
+                    mapping = retrieve.doc_products()
+                    parts = []
+                    for product in inferred_reason_products:
+                        pmanual = _passages_for_products(manual, [product])
+                        pverified = [c for c in verified if mapping.get(c.get("doc_id")) == product]
+                        part = reasoning(question, sizing_llm, pmanual, [product], thinking=think and not sizing,
+                                         sample_llm=sample_llm, check_llm=check_llm,
+                                         use_only_manual=gold is not None, verified_claims=pverified,
+                                         max_claims=12 if graph2_reasoning else None)
+                        parts.append((product, part))
+                    if all(p.get("status") == "answer" for _, p in parts):
+                        ans = {"status": "answer", "reply": "\n\n".join(
+                            f"{_product_display_name(product, mvp4.lang(question))}: " + (p.get("reply", ""))
+                            for product, p in parts),
+                               "claims": [c for _, p in parts for c in p.get("claims", [])],
+                               "advice": [c for _, p in parts for c in p.get("advice", [])]}
+                    else:
+                        ans = {"status": "clarify", "reply": ("Which product's manual should I use?" if mvp4.lang(question) == "en" else
+                               "請問您使用哪一個產品？"), "claims": []}
+                else:
+                    ans = reasoning(question, sizing_llm, manual, products, thinking=think and not sizing,
+                                    sample_llm=sample_llm, check_llm=check_llm, use_only_manual=gold is not None,
+                                    verified_claims=verified, max_claims=12 if graph2_reasoning else None)
         answer_s = time.perf_counter() - a0
         meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
                       (kind == "selection" and ans.get("coverage")))
@@ -1045,6 +1208,10 @@ def ask_live(engine, question: str, gold: list[dict] | None = None) -> dict:
     # nevertheless asks for it again, preserve the no-data outcome instead.
     if ans.get("status") == "clarify" and explicit:
         ans = {"status": "abstain", "reply": handoff(question), "claims": []}
+    if graph2_reasoning and ans.get("claims"):
+        ans["claims"] = _prefer_graph_premise_citations(ans["claims"], chain_claims)
+    if kind == "reasoning" and not explicit and len(inferred_reason_products) == 1 and ans.get("status") == "answer":
+        ans["reply"] = _scope_reply(ans.get("reply", ""), inferred_reason_products[0], mvp4.lang(question))
     ans["route"] = kind
     if kind == "reasoning" or graph_route_used:
         ans["evidence"] = {"retrieved": _evidence_pages(retrieved_passages),
