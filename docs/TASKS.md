@@ -39,11 +39,17 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
+- [ ] 沒型號：猜系列後客人可更正（「我用 DEV」）@Codex 2026-11-05
+  操作員 11/5：標明系列的猜測可接受，客人更正後要答對；≥ 4 系列反問列出。Fable 收緊版不採用。brief noproduct_followup_codex.md。g2f 修正第二輪（選型先跑、fact 答案不被反問蓋掉）已完成，98 測試過，待一起審。
+- [ ] DEMO 改成聊天框 @Codex 2026-11-05
+  操作員 11/5：「這是我想要的 DEMO版本」，11/9 前做。brief demo_chat_codex.md；等「客人可更正型號」做完再開工（同檔案）。
+  加：輸入框「一般／思考」切換（操作員 11/5）：一般＝現在 DEMO 查資料，思考＝推論路線（圖、沒型號推論、多產品分開答）。
 - [ ] Graph-R 關係擴充（規格 MILESTONES；Fable 挑戰 reviews/2026-11-05-fable-GraphR.md）@claude_2 2026-11-05
   操作員 11/5 核准門檻：數量只報、抽樣錯誤率 ≤ 2 %、離線不退步、ai_dev 不低於 g2f；不進 DEMO，DEMO 前只寫新檔。
   dev_g4 30 題完成（5 類×6，20 份手冊，引文 0 錯）。第 1 項程式推導邊完成：422 條（maps_to 175、depends_on 87、assigned_by 83、mentions 49、has_model 28），reviewer 兩輪後可合併。
   離線（graph1→合併）：ai_dev 推論 17/15→19/17、dev_g3 19/18→20/19、dev_g4 9/8→12/10，無掉題。dev_g4 < 15 → 依 Fable 先修連結再抽取。
-  之後：修連結、LLM 抽症狀＋參數連動、agy 圖片抽樣、GRAPH_SCHEMA.md。
+  連結修正完成（參數／物件寫法、協定副本不改原產品、不收純數字、拿掉寫死的「系列」別名），reviewer 複審可合併。離線 graph1→合併：ai_dev 17/15→19/17、dev_g3 19/18→20/19、dev_g4 9/8→15/11，無掉題。
+  之後：LLM 抽症狀＋參數連動、agy 圖片抽樣、GRAPH_SCHEMA.md。
 - [x] GPU g2f 重量（HEAD 9c817f4），已關機確認 @claude_2 2026-11-05
   11:25–13:27（約 2 h），state=stopped。dev_g3 30/30 有回答、2 題標產品；dev150 反問→回答 7、退步 6（分析中）。評分：ai_dev 推論 25/26（rd-012）、dev_g3 29/30（g3d-022；g3d-011/020 推論產品正確）、g1 24/30（事實錯誤 g1h-010、g1h-019）、g2 28/30。
   dev150 不算不退步：7 題變差（大小寫 bug 3、推論後拒答 2、選型路由 1、031 待查）→ Codex g2f_fix_codex.md；推論推錯/漏家族 4 題 → Fable 決定（reviews/2026-11-05-fable-noproduct.md）。

@@ -130,6 +130,66 @@ def test_signal_labels_come_only_from_name_column_and_keep_cjk(monkeypatch):
     assert all(e["src"]["id"] == "named" for e in assigned)
 
 
+def test_combined_linker_normalizes_parameter_object_and_model_surfaces(monkeypatch):
+    edges = [
+        {"src": {"kind": "param", "key": "param:07-03", "id": "signal-row", "product": "invented"},
+         "dst": {"kind": "param", "key": "param:07-04", "id": "p2", "product": "invented"},
+         "rel": "mentions", "doc_id": "invented-manual", "page": 1, "quote": "P07-03 Pr07.04", "text": "", "aliases": []},
+        {"src": {"kind": "protocol", "key": "object:6040h", "id": "o", "product": "invented"},
+         "dst": {"kind": "param", "key": "param:07-03", "id": "signal-row", "product": "invented"},
+         "rel": "maps_to", "doc_id": "invented-manual", "page": 1, "quote": "6040h", "text": "", "aliases": []},
+        {"src": {"kind": "family", "key": "family:invented", "id": "invented", "product": "invented"},
+         "dst": {"kind": "model", "key": "model:ZXQ-7A", "id": "ZXQ-7A", "product": "invented"},
+         "rel": "has_model", "doc_id": "invented-manual", "page": 1, "quote": "ZXQ-7A", "text": "", "aliases": []},
+    ]
+    lookup = [_row("signal-row", "invented", "invented-manual", ["07-03"],
+                   ["07-03", "Invented input", "Assigned by parameter 07-03."])]
+    lookup[0]["header"] = ["Parameter", "Signal Name", "Description"]
+    spec = [{"kind": "universe", "product": "invented", "model": "ZXQ-7A"}]
+    enriched = graph_r._combined_link_edges(edges, lookup, spec)
+    monkeypatch.setattr(graph_r.graph1, "_LOADED_EDGES", enriched)
+    graph_r.graph1._INDEX_CACHE.clear()
+
+    assert "param:07-03" in graph_r.graph1.link("07-03", ["invented"])
+    assert "param:07-03" in graph_r.graph1.link("07.03", ["invented"])
+    assert "param:07-03" in graph_r.graph1.link("P07-03", ["invented"])
+    assert "param:07-03" in graph_r.graph1.link("Pr07.03", ["invented"])
+    assert "object:6040h" in graph_r.graph1.link("0x6040", ["invented"])
+    assert "object:6040h" in graph_r.graph1.link("Object 6040", ["invented"])
+    assert "object:6040h" not in graph_r.graph1.link("motor speed 6040 rpm", ["invented"])
+    assert "param:07-03" not in graph_r.graph1.link("motor speed 0703 rpm", ["invented"])
+    model_node = next(e["src"] for e in enriched if e["src"]["kind"] == "family")
+    assert "INVENTED series" not in model_node["aliases"]
+    assert "INVENTED 系列" not in model_node["aliases"]
+    assert "model:ZXQ-7A" in graph_r.graph1.link("ZXQ-7A", ["invented"])
+    assert "param:07-03" in graph_r.graph1.link("Invented input", ["invented"])
+
+
+def test_combined_loader_keeps_family_edges_and_adds_protocol_copy(monkeypatch):
+    edges = []
+    for family, identity in (("family-a", "P1"), ("family-b", "P2")):
+        edges.append({"src": {"kind": "protocol", "key": "object:6040h", "id": "O1", "product": family},
+                      "dst": {"kind": "param", "key": "param:07-03", "id": identity, "product": family},
+                      "rel": "maps_to", "doc_id": "canopen-zh", "page": 1,
+                      "quote": "6040h", "text": "", "aliases": []})
+    enriched = graph_r._combined_link_edges(edges, [], [])
+    family_edges = [e for e in enriched if e["src"]["product"] in {"family-a", "family-b"}]
+    protocol_edges = [e for e in enriched if e["src"]["product"] == "canopen"]
+    assert {e["src"]["product"] for e in family_edges} == {"family-a", "family-b"}
+    assert len(protocol_edges) == 2
+    assert all(e["src"]["product"] == e["dst"]["product"] == "canopen" for e in protocol_edges)
+    assert all(e["src"]["product"] == "family-a" for e in edges[:1])
+
+    merged = graph_r.graph1._merge_facts(enriched)
+    monkeypatch.setattr(graph_r.graph1, "_LOADED_EDGES", merged)
+    graph_r.graph1._INDEX_CACHE.clear()
+    assert "object:6040h" in graph_r.graph1.link("Object 6040", ["family-a"])
+    assert "object:6040h" in graph_r.graph1.link("Object 6040", ["family-b"])
+    # Both family edges remain independently addressable after fact merging.
+    assert {f["src"]["product"] for f in merged if f["rel"] == "maps_to"} == {"family-a", "family-b", "canopen"}
+    assert "object:6040h" in graph_r.graph1.link("Object 6040", ["canopen"])
+
+
 def test_offline_combined_measures_graph_r_edges(monkeypatch, tmp_path):
     import retrieve
 

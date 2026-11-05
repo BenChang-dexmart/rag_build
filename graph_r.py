@@ -124,6 +124,91 @@ _DESCRIPTION_COLUMN = re.compile(
 )
 
 
+def _parameter_surfaces(value: str) -> list[str]:
+    """Search spellings for a canonical parameter number."""
+    match = re.fullmatch(r"\s*(?:p(?:r)?\s*)?(\d{2})[-.]?(\d{2})\s*", value, re.I)
+    if not match:
+        return []
+    a, b = match.groups()
+    # Keep identifier-like spellings and explicitly named forms. A bare
+    # 0901 alias would also match unrelated values such as 0901 rpm.
+    return [f"P{a}-{b}", f"Pr{a}.{b}", f"parameter {a}-{b}", f"參數 {a}-{b}"]
+
+
+def _object_surfaces(value: str) -> list[str]:
+    """Search spellings for an object dictionary index."""
+    token = value.strip()
+    match = re.fullmatch(r"(?:0x([0-9a-f]{1,4})|([0-9a-f]{3,4})h)", token, re.I)
+    if not match:
+        return []
+    digits = next(part for part in match.groups() if part is not None).lower()
+    surfaces = [f"{digits}h", f"0x{digits}"]
+    if len(digits) == 4:
+        # Four-digit bare indexes are useful only when query text identifies
+        # them as object-dictionary indexes. graph1 matches aliases as spans,
+        # so include the cue and number together in either order.
+        surfaces.extend((f"object {digits}", f"object index {digits}", f"index {digits}",
+                         f"{digits} object", f"{digits} index", f"物件 {digits}",
+                         f"物件{digits}", f"索引 {digits}", f"索引{digits}",
+                         f"{digits} 物件", f"{digits} 索引"))
+    return list(dict.fromkeys(surfaces))
+
+
+def _combined_link_edges(edges: list[dict], lookup_rows: list[dict], spec_rows: list[dict]) -> list[dict]:
+    """Add searchable aliases sourced from verified lookup/spec rows."""
+    result = [dict(edge) for edge in edges]
+    model_names: dict[str, list[str]] = defaultdict(list)
+    lookup_names: dict[str, list[str]] = defaultdict(list)
+    for row in lookup_rows:
+        identity, name = str(row.get("id", "")), _name_cell(row)
+        if identity and name:
+            lookup_names[identity].append(name)
+    for row in spec_rows:
+        if row.get("kind") == "universe" and row.get("model"):
+            model_names[str(row.get("product", ""))].append(str(row["model"]))
+
+    protocol_copies = []
+    for edge in result:
+        doc = str(edge.get("doc_id", ""))
+        protocol_scope = doc.casefold().split("-", 1)[0] if _family_wide(doc) else None
+        if protocol_scope and (edge.get("src") or {}).get("product") != protocol_scope:
+            # Preserve the family edge for product-named questions. Add a
+            # shared protocol copy so protocol-only routing can also find it.
+            copy = dict(edge)
+            copy["src"] = dict(edge.get("src") or {})
+            copy["dst"] = dict(edge.get("dst") or {})
+            copy["src"]["product"] = protocol_scope
+            copy["dst"]["product"] = protocol_scope
+            protocol_copies.append(copy)
+        for side in ("src", "dst"):
+            node = dict(edge.get(side) or {})
+            aliases = list(node.get("aliases") or [])
+            key = str(node.get("key", ""))
+            aliases.extend(lookup_names.get(str(node.get("id", "")), []))
+            if key.startswith("param:"):
+                aliases.extend(_parameter_surfaces(key.split(":", 1)[1]))
+            elif key.startswith("object:"):
+                aliases.extend(_object_surfaces(key.split(":", 1)[1]))
+            elif node.get("kind") == "family":
+                aliases.extend(model_names.get(str(node.get("product", "")), []))
+            node["aliases"] = list(dict.fromkeys(str(alias) for alias in aliases if alias))
+            edge[side] = node
+
+    for edge in protocol_copies:
+        for side in ("src", "dst"):
+            node = dict(edge.get(side) or {})
+            aliases = list(node.get("aliases") or [])
+            key = str(node.get("key", ""))
+            aliases.extend(lookup_names.get(str(node.get("id", "")), []))
+            if key.startswith("param:"):
+                aliases.extend(_parameter_surfaces(key.split(":", 1)[1]))
+            elif key.startswith("object:"):
+                aliases.extend(_object_surfaces(key.split(":", 1)[1]))
+            node["aliases"] = list(dict.fromkeys(str(alias) for alias in aliases if alias))
+            edge[side] = node
+    return result + protocol_copies
+
+
 def _name_cell(row: dict) -> str:
     cells = row.get("row", [])
     indexes = _column_indexes(row, _NAME_COLUMN)
@@ -381,7 +466,9 @@ def load(combined: bool = False, graph1_only: bool = False) -> list[dict]:
     else:
         rows = _read_jsonl(OUT)
         if combined:
-            rows = _read_jsonl(GRAPH1) + rows
+            rows = _combined_link_edges(_read_jsonl(GRAPH1) + rows,
+                                        _read_jsonl(LOOKUP) or lookup_v3.load(),
+                                        _read_jsonl(SPEC) or spec_v3.load())
     merged = graph1._merge_facts(rows)
     graph1._LOADED_EDGES = merged
     graph1._INDEX_CACHE.clear()
