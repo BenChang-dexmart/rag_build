@@ -39,8 +39,11 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
-- [ ] GPU g2g 重量（HEAD d8540c1）@claude_2 2026-11-05
-  17:37 開機；ai_dev（思考關／開）→ dev150 比對 → sheet → dev_g3 → dev_g4 → 封存 g1、g2；跑完自動取回＋關機確認（tmp/stop7.sh），主機 5 h 強制關機。結果放 gpu_job/reason1_out/night_2026-11-06/。
+- [x] GPU g2g 重量，已關機確認 @claude_2 2026-11-05
+  17:35–19:19（約 1.75 h），state=stopped。sealed-judge：ai_dev 推論 26/26（g2f 25）、dev_g3 29/30（g3d-022）、dev_g4 27/30、封存 g1 26/30（g2f 24；事實錯誤 g1h-019）、g2 27/30（g2f 28；事實錯誤 0）。
+  dev150 沒量到：未加 TAG 的舊檔留在主機，reason.py 拒絕、chain 比對舊檔 → 修 27554b2（檔名加 TAG）。零輸入力矩計算被判事實錯誤（g4d-001、g3d-022）→ 修 c4ee2ec。
+- [ ] GPU g2h：補量 dev150＋確認力矩修正，等操作員「開 GPU」@claude_2 2026-11-05
+  包已重建（HEAD c4ee2ec）；tmp/chain8.sh（ai_dev 關／開 → dev150 帶標記 → sheet＋比對 → dev_g3、dev_g4，不跑封存）、tmp/stop8.sh；約 1 h、約 US$3。
 - [ ] Graph-1 item 5 驗收：等 g2g 結果 @claude_2 2026-11-05
   rag-reviewer 有條件通過（reviews/2026-11-05-Graph1-item5-acceptance.md）；g4 27/30、ai_dev 推論 25/26。差 dev150 不退步（g2g 量）→ 操作員決定 PASSED → 重建 DEMO 包。
 - [ ] Graph-R：a、b、c 達成，d 待接上推論路線 @claude_2 2026-11-05
