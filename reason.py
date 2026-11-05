@@ -799,13 +799,14 @@ def _retrieve_all_products(engine, question: str):
 
 
 def _products_from_passages(passages: list[dict], limit: int = 5) -> list[str]:
+    """Infer only families supported by at least two of the top passages."""
     doc_products = retrieve.doc_products()
-    found = []
+    counts: dict[str, int] = {}
     for passage in passages[:limit]:
         product = doc_products.get(passage.get("doc_id"))
-        if product and product not in found:
-            found.append(product)
-    return found
+        if product:
+            counts[product] = counts.get(product, 0) + 1
+    return [product for product, count in counts.items() if count >= 2]
 
 
 def _inference_evidence_ok(passages: list[dict], products: list[str]) -> bool:

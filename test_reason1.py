@@ -693,9 +693,9 @@ class Reason1Test(unittest.TestCase):
     def test_no_product_evidence_inference_threshold(self):
         with patch.object(reason.retrieve, "doc_products", return_value={"a-doc": "a", "b-doc": "b"}):
             self.assertEqual(reason._products_from_passages([
-                {"doc_id": "a-doc"}, {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], 5), ["a", "b"])
+                {"doc_id": "a-doc"}, {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], 5), ["a"])
             self.assertEqual(reason._products_from_passages([
-                {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], 1), ["a"])
+                {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], 1), [])
             self.assertFalse(reason._inference_evidence_ok([{"doc_id": "a-doc"}], ["a"]))
             self.assertTrue(reason._inference_evidence_ok([{"doc_id": "a-doc"}, {"doc_id": "a-doc"}], ["a"]))
             self.assertTrue(reason._inference_evidence_ok([
@@ -720,19 +720,22 @@ class Reason1Test(unittest.TestCase):
                 return products, [], self.passages
 
             def _ask_fact(self, question, retrieved=None):
+                if retrieved is None:
+                    return {"status": "clarify", "reply": "Which product?", "claims": []}
                 products, _, passages = retrieved
                 return {"status": "answer", "reply": " / ".join(products),
                         "claims": [{"text": f"Rated current is {i * 10} A."} for i, _ in enumerate(products, 1)]}
 
         cases = [
-            (["a"], [{"doc_id": "a-doc"}, {"doc_id": "a-doc"}], "answer", 1),
-            (["a", "b"], [{"doc_id": "a-doc"}, {"doc_id": "b-doc"},
-                             {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], "answer", 2),
-            (["a", "b", "c", "d"], [{"doc_id": f"{p}-doc"} for p in "abcd"], "clarify", 0),
+            (["a"], [{"doc_id": "a-doc"}, {"doc_id": "a-doc"}, {"doc_id": "a-doc"},
+                     {"doc_id": "b-doc"}, {"doc_id": "c-doc"}], "answer", 1),
+            (["a", "b"], [{"doc_id": "a-doc"}, {"doc_id": "a-doc"}, {"doc_id": "b-doc"},
+                           {"doc_id": "b-doc"}, {"doc_id": "c-doc"}], "answer", 2),
+            (["a", "b", "c", "d", "e"], [{"doc_id": f"{p}-doc"} for p in "abcde"], "clarify", 0),
         ]
         for products, passages, status, call_count in cases:
             engine = Engine(products, passages)
-            mapping = {f"{p}-doc": p for p in "abcd"}
+            mapping = {f"{p}-doc": p for p in "abcde"}
             with patch.dict(os.environ, {}, clear=False), \
                     patch.object(reason, "route", return_value=("fact", False)), \
                     patch.object(reason, "named_products", return_value=[]), \
@@ -775,10 +778,11 @@ class Reason1Test(unittest.TestCase):
                 return {"status": "answer", "reply": "grounded", "claims": []}
 
         cases = [
-            (["a"], [{"doc_id": "a-doc"}, {"doc_id": "a-doc"}], "answer", 1),
-            (["a", "b"], [{"doc_id": "a-doc"}, {"doc_id": "b-doc"},
-                             {"doc_id": "a-doc"}, {"doc_id": "b-doc"}], "answer", 2),
-            (["a", "b", "c", "d"], [{"doc_id": f"{p}-doc"} for p in "abcd"], "clarify", 0),
+            (["a"], [{"doc_id": "a-doc"}, {"doc_id": "a-doc"}, {"doc_id": "a-doc"},
+                     {"doc_id": "b-doc"}, {"doc_id": "c-doc"}], "answer", 1),
+            (["a", "b"], [{"doc_id": "a-doc"}, {"doc_id": "a-doc"}, {"doc_id": "b-doc"},
+                           {"doc_id": "b-doc"}, {"doc_id": "c-doc"}], "answer", 2),
+            (["a", "b", "c", "d", "e"], [{"doc_id": f"{p}-doc"} for p in "abcde"], "clarify", 0),
         ]
         for products, passages, status, answer_count in cases:
             engine = Engine(products, passages)
@@ -790,7 +794,7 @@ class Reason1Test(unittest.TestCase):
                         "claims": [{"text": "Supported.", "quote": "Supported.",
                                     "doc_id": routed[0], "cite": [routed[0], 1, 1]}]}
 
-            mapping = {f"{p}-doc": p for p in "abcd"}
+            mapping = {f"{p}-doc": p for p in "abcde"}
             with patch.dict(os.environ, {}, clear=False), \
                     patch.object(reason, "route", return_value=("reasoning", False)), \
                     patch.object(reason, "named_products", return_value=[]), \
