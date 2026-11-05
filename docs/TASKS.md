@@ -5,10 +5,10 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-06 04:05（台灣時間）。GPU 主機已關機並確認 stopped（03:33–03:54 彩排）。
+最後更新：2026-11-06 05:10（台灣時間）。GPU 主機已關機並確認 stopped（03:33–03:54 彩排）。
 - DEMO：彩排已過（見「進行中」）；回答路線凍結在 c4ee2ec，包 ae2582fa…（備份 gpu_job/mvp3_job_demo_c4ee2ec.tgz）。主機已裝好此包，11/9 直接開機即可（demo_up.sh 會被 CAN guard 擋：指令名來自變數，要用字面指令逐步開，見 docs/demo/2026-11-08-rehearsal.md）。
-- DEMO 後工作全部在分支 post-demo（worktree /data/Dexmart/rag-post，index 等大檔用 symlink 共用，不可在那邊重建 index）。未 commit：Guard-1（graph1.py、reason.py、測試；reviewer 複審中）、Eval-2（eval/verdict_cache.py；reviewer 審核中）、dev_g5 21 題（引文 21/21 在手冊）。
-- 審核原文：rag-post/reviews/2026-11-06-guard1.md（第一輪 2 🔴 1 🟡 1 🟢，已交 Codex hard 修）。
+- DEMO 後工作全部在分支 post-demo（worktree /data/Dexmart/rag-post，index 等大檔用 symlink 共用，不可在那邊重建 index）。已 commit edfe535：Guard-1、Eval-2、dev_g5 21 題。C1 前：操作員核准 Guard-1 門檻（提案）與 MILESTONES:4412 判決規則；套用 sealed-judge 修改稿。Codex 額度 08:30 恢復；agy 額度用完（約 6 天後恢復）。
+- 審核原文：rag-post/reviews/2026-11-06-{guard1,guard1-followup,fable-guard1,eval2,eval2-followup}.md。
 - 下次 GPU（C1，約 11/10–11/11）：Guard-1＋Graph-R d，ai_dev、dev_g3、dev_g4、dev_g5、dev150、sheet 各跑 GRAPHR 開／關；封存 g1／g2 一次；評分照 Eval-2（同文沿用、事實錯誤兩次確認）。
 
 ## 等你決定
@@ -35,10 +35,11 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   03:33–03:54 開機約 21 分（≈ US$1.2），state=stopped。一般 10/10（9 答＋1 反問，與事實路線紀錄一致）4–13 秒；思考 8/8 都回答，38–59 秒；兩輪「我用 DEV」追問通過；server error 0。不需要逾時回退（A4 不做）。
   思考示範用 5 題：g3d-002、g3d-012、rd-019、rd-001、rd-023（rd-009 建議太薄、rd-014 59 秒、rd-026 備用）。全文 docs/demo/rehearsal_2026-11-06.jsonl；截圖 docs/demo/shots/；彩排單 docs/demo/2026-11-08-rehearsal.md；經理一頁 docs/demo/2026-11-09-manager-brief.md。
   注意：兩輪追問的答案同時列出 DEV 24–70 V 與 20–70 V（手冊本身矛盾，已在「手冊矛盾」待辦），DEMO 時避開或先說明。
-- [ ] Guard-1（post-demo 分支）@Codex 2026-11-06
-  02h 不連警報 2、「報 N 號」才算警報、閃燈鏈前提保留、力矩臂長關鍵字前後 30 字（不跨標點／數字）。122 測試過；離線 hit@all 17/26 不變；rd-035/036 力矩恢復。reviewer 第一輪 2 🔴 已修，複審中。
-- [ ] Eval-2 評審工具（post-demo 分支）@Codex 2026-11-06
-  eval/verdict_cache.py：同文沿用判決、事實錯誤兩次確認、噪音帶報告。重放 g2g→g2i：沿用 79、同文翻盤 5→0、需重判 7。sealed-judge 指示修改稿 docs/briefs/2026-11-06/sealed_judge_patch.md（未套用）。reviewer 審核中。
+- [x] Guard-1（post-demo 分支 edfe535）@claude_2 2026-11-06
+  審核兩輪都有必修 → Fable 決定（rag-post/reviews/2026-11-06-fable-guard1.md）：撤回 B3「鏈前提 src 類別須一致」，改成「碼只能經實體／功能／狀態類節點配對進鏈」。109 題比對只 rd-018 變（警報前提 3→0）；力矩臂長前後 30 字、不跨標點數字、有「未知／還沒／多少」不算；rd-035/036 恢復。離線 17/26、15/26 不變；123 測試。Codex 額度用完後由 agy、haiku-worker 接手。線上效果等 C1。
+- [x] Eval-2 評審工具（post-demo 分支 edfe535）@claude_2 2026-11-06
+  同文沿用判決、事實錯誤兩次確認（舊單評列改待確認）、second-todo、封存題 --no-band、缺 factual_error 欄位就報錯。重放 g2g→g2i 同文翻盤 5→0。22 測試。審核兩輪（最後一輪的必修已修）。sealed-judge 指示修改稿未套用（rag-post/docs/briefs/2026-11-06/sealed_judge_patch.md），C1 前套用。
+  文件差異待操作員：MILESTONES:4412「任一評審判事實錯誤就不通過」vs 11/6 核准「兩次判決才算」。
 - [x] 封存穩定缺口分層（sealed-judge）＋dev_g5 出題（agy）@claude_2 2026-11-06
   5 題：生成 2（EV 參數、M1 警報原因）、型號對應 2（DEV 參數，同一原因）、路線 1（M1 程序）。dev_g5 21 題（A 6、B 7、C 4、D 4），引文 0 錯。
 - [ ] Graph-R：a、b、c 達成，d 待接上推論路線 @claude_2 2026-11-05
