@@ -42,10 +42,10 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [x] GPU g2g 重量，已關機確認 @claude_2 2026-11-05
   17:35–19:19（約 1.75 h），state=stopped。sealed-judge：ai_dev 推論 26/26（g2f 25）、dev_g3 29/30（g3d-022）、dev_g4 27/30、封存 g1 26/30（g2f 24；事實錯誤 g1h-019）、g2 27/30（g2f 28；事實錯誤 0）。
   dev150 沒量到：未加 TAG 的舊檔留在主機，reason.py 拒絕、chain 比對舊檔 → 修 27554b2（檔名加 TAG）。零輸入力矩計算被判事實錯誤（g4d-001、g3d-022）→ 修 c4ee2ec。
-- [ ] GPU g2h：被 22:00 自動關機切斷，待補跑 @claude_2 2026-11-05
-  20:57–22:01（約 1.1 h），state=stopped。主機每天台灣 22:00 自動關機（操作員 11/5「10點自己關機的」）。
-  完成：ai_dev 思考關 48 題；思考開到 21:35 為 35/48。未跑：dev150、sheet、dev_g3、dev_g4。結果在主機硬碟，下次開機取回。
-  下次：新標記（例 _g2i）只跑 dev150＋sheet 比對＋dev_g3＋dev_g4，約 1 h，要在 21:45 前結束；等操作員「開 GPU」。
+- [ ] GPU g2i（補 g2h）：主機跑完自己關機，結果在主機硬碟，待取回 @claude_2 2026-11-05
+  22:26 開機；ai_dev 思考關 → dev150（dev150_off_*_g2i）→ sheet＋比對（ai_dev_off_*_g2i_compare.json）→ dev_g3、dev_g4。22:59 dev150 60/150。
+  主機上 chain.done 後 30 s 自己 shutdown（~/selfstop.log），另 00:56 強制關機。操作員 23:0x 關筆電，取回腳本 tmp/stop9.sh 沒跑完。
+  下次：確認 state=stopped 並回報時數 → 開機約 10 分抓 ~/rag/gpu_job/reason1_out/*g2h* *g2i* 與 ~/run_*_g2i.log → 關機確認 → sealed-judge 評 ai_dev／dev_g3／dev_g4、看 dev150 比對 → 操作員決定 Graph-1 PASSED → 重建 DEMO 包。
 - [ ] Graph-1 item 5 驗收：等 g2g 結果 @claude_2 2026-11-05
   rag-reviewer 有條件通過（reviews/2026-11-05-Graph1-item5-acceptance.md）；g4 27/30、ai_dev 推論 25/26。差 dev150 不退步（g2g 量）→ 操作員決定 PASSED → 重建 DEMO 包。
 - [ ] Graph-R：a、b、c 達成，d 待接上推論路線 @claude_2 2026-11-05
