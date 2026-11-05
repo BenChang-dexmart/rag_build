@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import math
 import os
 import re
 import time
@@ -61,8 +62,12 @@ NAMED_VALUE = re.compile(r"CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器
 ADVICE_HEDGE = re.compile(r"可能|或許|疑似|可能性|may\b|might\b|could\b|possible|possibly|potential(?:ly)?", re.I)
 CAUSE_ASSERTION = re.compile(r"(?:原因(?:是|為)|(?:是|乃)(?:造成|導致)|造成|導致|因為.{0,24}(?:所以|而)|(?:cause[sd]?|due to|results? in|leads? to|because))", re.I)
 CHECK_WORDING = re.compile(r"檢查|檢視|核對|確認|量測|測量|測試|觀察|查驗|check|inspect|verify|measure|test|monitor|examine", re.I)
-MASS = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:kg|公斤|千克)(?![A-Za-z0-9])", re.I)
-ARM = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(cm|公分|m|公尺|米)(?![A-Za-z0-9])", re.I)
+MASS = re.compile(r"(?<![A-Za-z0-9_.,+-])(\d+(?:\.\d+)?)\s*(?:kg|公斤|千克)(?![A-Za-z0-9])", re.I)
+# Only a nearby, preceding arm label makes a length a torque input.
+ARM = re.compile(
+    r"(?:臂長|力臂|臂|半徑|距離|(?<![A-Za-z])(?:arm|lever|radius|distance)\b)"
+    r"[^\d,，;；。!?\n]{0,8}(?<![A-Za-z0-9_.,+-])(\d+(?:\.\d+)?)\s*"
+    r"(mm|cm|公分|m|公尺|米)(?![A-Za-z0-9²³/])", re.I)
 HIGH_RISK = re.compile(
     r"(?:提高|調高|增加|放寬|取消|關閉|禁用|解除|升高|raise|increase|disable|bypass|remove).{0,25}"
     r"(?:保護|閾值|門檻|限流|電流限制|轉矩限制|OC|OV|UV|overload|stall|protection|threshold|current limit|torque limit)"
@@ -277,15 +282,19 @@ def load_torque(mass_kg: float, arm_m: float) -> float:
     return mass_kg * 9.80665 * arm_m
 
 
+def _arm_metres(arm: re.Match) -> float:
+    return float(arm[1]) / {"cm": 100, "公分": 100, "mm": 1000}.get(arm[2].lower(), 1)
+
+
 def sizing_inputs(question: str) -> tuple[float, float] | None:
     if not re.search(r"力矩|轉矩|torque|負載|載重|托住|支撐|load|hold|suitab|夠用|足夠", question, re.I):
         return None
     mass, arm = MASS.search(question), ARM.search(question)
     if not mass or not arm:
         return None
-    m, length = float(mass[1]), float(arm[1])
-    if arm[2].lower() in ("cm", "公分"):
-        length /= 100
+    m, length = float(mass[1]), _arm_metres(arm)
+    if not (m > 0 and length > 0):
+        return None
     try:
         load_torque(m, length)
     except ValueError:
@@ -566,10 +575,10 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         try:
             mass, arm = float(c["inputs"]["mass_kg"]), float(c["inputs"]["arm_m"])
             # Input assumptions must be supplied by the customer, never invented by the model.
-            qnums = mvp4.num_tokens(question)
-            mass_given = mvp4.tok_in(f"{mass:g}", qnums)
-            arm_given = mvp4.tok_in(f"{arm:g}", qnums) or bool(re.search(rf"(?<!\d){arm * 100:g}\s*(?:公分|cm)(?!\w)", question, re.I))
-            if mass_given and arm_given:
+            mass_given = any(float(match[1]) == mass for match in MASS.finditer(question))
+            arm_given = any(math.isclose(_arm_metres(match), arm, rel_tol=1e-9)
+                            for match in ARM.finditer(question))
+            if mass > 0 and arm > 0 and mass_given and arm_given:
                 calc = {"mass_kg": mass, "arm_m": arm, "Nm": round(load_torque(mass, arm), 4)}
         except (KeyError, TypeError, ValueError, OverflowError):
             pass
