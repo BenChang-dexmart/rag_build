@@ -4540,6 +4540,24 @@ Out of scope: think mode, Graph, Case data; the manual conflicts (operator task 
 ### Result
 
 - 2026-11-06 item 2 (Codex gpt-6.1-sol high, post-demo 1a7cb56): rules (a) and (b) in `mvp4.py`; (a) also treats `0x80` and `80h` as the same value (claude_2 accepts: same hex number, whole-token match kept). Offline recheck: dev run12 0 / 150 and HW-1 int4 dev 0 / 150 replies change; HW-1 int4 sealed 3 / 206 gain one claim each (q3h2-013, q3h2-024, q7h5-032), 0 claims lost (159 / 157 / 238 claims compared with the HEAD check). Two independent sealed-judge instances (`/data/hw1-sealed/run1/fact2_recheck/judge_A.jsonl`, `judge_B.jsonl`): all 3 correct, gained claims correct, factual errors 0; before, q3h2-013 and q7h5-032 were incomplete and q3h2-024 unanswered. Offline estimate for the 206: 200 / 206 answered (97.1 %), 0 errors; the GPU run in C1 decides. q3h1-011 gains nothing (the two cells are on different passage lines, not a table row): recorded, not fixed. rag-reviewer `rag-post/reviews/2026-11-06-Fact2-item2.md`: 有條件通過 (the ⚠️ judging record is now in this line and in `rag-post/gpu_job/fact2_recheck/README.md`). Noted by the reviewer, not in this stage: the PH-6 neighbouring-line rule can let a claim through with a number from the wrong row (item for a later stage); `rag-post/gpu_job` is now a directory of per-file links, so new files in the main checkout's gpu_job do not appear there.
+## Fact-3（新舊版只答新版＋引文不跨表格列）— spec 2026-11-06, written by claude_2 under operator 2026-11-06 「你幫我把查資料做到最好 你是PM你自己最清楚什麼品質是好的」; opened by Fact-2 items 2b and 2c. Branch post-demo.
+
+Evidence (Fact-2 items 2b / 2c, `rag-post/gpu_job/fact2_recheck/error_class_counts.md`, Codex, counts and ids):
+- 2b: replies citing both language twins of one product: dev run12 6 / 150, HW-1 int4 dev 6 / 150, sealed 11 / 206 (5.34 %, over the 5 % trigger); with a differing number for the same quantity: 5, 5, 9. Dev examples: mvp3-081 / 089 / 124 give FC 03h / 10h register limits 32 (dev-com-zh) and 16 (dev-com-en); mvp3-063 gives CN7 count 2 (dev-um-zh) and 1 (dev-um-en). Decision 25 and `docs/production-hardening/revision-pairs.md` say en wins for both dev-com and dev-um, so these replies break decision 25 although judges graded them correct.
+- 2c: kept claims that pass only through the PH-6 neighbouring-line rule: 1, 2, 6; taking the number from a different table row: 0, 1 (mvp3-138), 3 (q3h2-039, q6h3-030, q6h4-002). In mvp3-138 the number check reads the `5` of the identifier `X5` as a number, and PH-6 then borrows `5VDC` from the row above.
+
+Items:
+1. Decision 25 at claim level: when kept claims of one reply cite both language twins of one doc pair and give different values for the same quantity, keep only the claim from the winning revision in `revision-pairs.md` (the reply is written in the question's language, citation to the winner's page). Pairs marked same version (BVP spec sheet) or pending, `[手冊不一致]`, `[待確認]` notes and engineering-confirm rulings (decisions 25.4, 26) keep today's behaviour. Different document kinds (for example dev-ss vs dev-um-en, mvp3-095) are not twins and are not changed.
+2. Identifier digits: in the number check, digits that are part of an identifier token (connector, pin or terminal names such as `CN3`, `X5`, `P1`, `XH`, object indices already handled stay as they are) are not required to appear as numbers in the quote. 
+3. PH-6 neighbouring line may supply a missing number only from the same table row (including its continuation on the next page) or from a heading / prose line; never from another table row.
+4. Measured offline (`mvp4.py recheck`, no GPU) on dev run12, HW-1 int4 dev and the 206 after Fact-2 item 2: per set, replies changed and their ids; claims dropped by items 1 and 3 and claims gained by item 2. Every changed sealed reply judged by two independent `sealed-judge` instances (decision-23 fact rubric, Eval-2); every changed dev reply judged by claude_2.
+
+Pass (claude_2 under the operator's 2026-11-06 hand-over): no changed reply gains a confirmed factual error; answered on the 206 not lower than after Fact-2 item 2 minus 1 (a reply that keeps one correct claim is still answered); every item 1 change keeps the winning-revision value; tests for items 1–3 including negative cases. Then the C1 GPU run (Fact-2 item 4) measures the combined code.
+
+Out of scope: changing manual text; deciding which revision wins beyond `revision-pairs.md` (operator or engineering); conflicts between different document kinds; the LLM prompt.
+
+### Result
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
