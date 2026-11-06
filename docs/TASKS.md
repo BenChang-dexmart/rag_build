@@ -7,7 +7,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 ## 斷點（隨時可停，下次從這裡接）
 最後更新：2026-11-06 05:10（台灣時間）。GPU 主機已關機並確認 stopped（03:33–03:54 彩排）。
 - DEMO：彩排已過（見「進行中」）；回答路線凍結在 c4ee2ec，包 ae2582fa…（備份 gpu_job/mvp3_job_demo_c4ee2ec.tgz）。主機已裝好此包，11/9 直接開機即可（demo_up.sh 會被 CAN guard 擋：指令名來自變數，要用字面指令逐步開，見 docs/demo/2026-11-08-rehearsal.md）。
-- DEMO 後工作全部在分支 post-demo（worktree /data/Dexmart/rag-post，index 等大檔用 symlink 共用，不可在那邊重建 index）。已 commit edfe535：Guard-1、Eval-2、dev_g5 21 題。C1 前：操作員核准 Guard-1 門檻（提案）與 MILESTONES:4412 判決規則；套用 sealed-judge 修改稿。Codex 額度 08:30 恢復；agy 額度用完（約 6 天後恢復）。
+- DEMO 後工作全部在分支 post-demo（worktree /data/Dexmart/rag-post，index 等大檔用 symlink 共用，不可在那邊重建 index）。已 commit edfe535：Guard-1、Eval-2、dev_g5 21 題。操作員 11/6 已核准 Guard-1 門檻（ai_dev 推論 ≥25/26、sizing 2/2、事實錯誤 0 兩次確認；其餘提案項未核准）並「照 11/6」改 MILESTONES 判決規則。C1 前：套用 sealed-judge 修改稿。Codex 額度 08:30 恢復；agy 額度用完（約 6 天後恢復）。
 - 審核原文：rag-post/reviews/2026-11-06-{guard1,guard1-followup,fable-guard1,eval2,eval2-followup}.md。
 - 下次 GPU（C1，約 11/10–11/11）：Guard-1＋Graph-R d，ai_dev、dev_g3、dev_g4、dev_g5、dev150、sheet 各跑 GRAPHR 開／關；封存 g1／g2 一次；評分照 Eval-2（同文沿用、事實錯誤兩次確認）。
 
