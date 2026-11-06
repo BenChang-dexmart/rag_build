@@ -22,6 +22,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
+- [ ] Fact-2 一般模式查資料（操作員 11/6「幫我把一般查數據的能力做好」）@claude_2
+  起點：DEMO 設定 int4 封存 206 題 199/206、0 錯（HW-1），已達 23.7 數字但題目用過多次。規格寫入 MILESTONES；Fable 挑戰中。項目：新盲測 F2 200 題、7 題沒答 trace、檢索順序穩定；GPU 併入 C1。
 - [x] GPU g2g 重量，已關機確認 @claude_2 2026-11-05
   17:35–19:19（約 1.75 h），state=stopped。sealed-judge：ai_dev 推論 26/26（g2f 25）、dev_g3 29/30（g3d-022）、dev_g4 27/30、封存 g1 26/30（g2f 24；事實錯誤 g1h-019）、g2 27/30（g2f 28；事實錯誤 0）。
   dev150 沒量到：未加 TAG 的舊檔留在主機，reason.py 拒絕、chain 比對舊檔 → 修 27554b2（檔名加 TAG）。零輸入力矩計算被判事實錯誤（g4d-001、g3d-022）→ 修 c4ee2ec。

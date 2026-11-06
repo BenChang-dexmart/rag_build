@@ -4514,6 +4514,25 @@ Reviews:
 
 Status: a, b, c done; d pending. Not marked PASSED; that needs the operator.
 
+## Fact-2（一般模式查資料：新盲測＋固定沒答的題＋檢索順序穩定）— spec 2026-11-06, written by claude_2 under decision 12; operator 2026-11-06: 「幫我把一般查數據的能力做好」. Work on branch post-demo (`/data/Dexmart/rag-post`); the DEMO pack c4ee2ec stays frozen until 11/9.
+
+Starting point (measured, not assumed):
+- 一般 mode = the fact path (`demo/server.py` `_ask_fact`, `mvp4.answer`), qwen3.6-27b int4, rule route. Its code (`mvp4.py`, `retrieve.py`, `mvp4_prompts/`) has not changed since PH-11 / HW-1 (diff 43d7865..post-demo HEAD: only the HW-1 model list and the rule-route switch).
+- HW-1 2026-11-04: dev 150 / 150, 0 errors; sealed PH-4 + PH-7 + PH-9 199 / 206 (96.6 %), 0 errors. Both numbers meet decision 23.7 (≥ 95 % answered, ≤ 0.5 % errors).
+- Gaps: (a) the 206 sealed questions have been run 4–7 times and dev150 is tuned on, so no blind number exists for 一般 mode now; (b) 7 of the 206 are not answered, 3 of them (PH-7) in every run since PH-8; (c) GPU retrieval order differs between sessions (DEMO-1 Result: 54 / 136 lists differ), so one run can move answers; (d) decision 23.7 needs real customer questions for go-live, which only the operator can supply.
+
+Items:
+1. New sealed fact set F2: 200 questions, customer wording (zh and en as in PH-9), spread over all 27 manuals in corpus_v3 by page count, with at least 60 high-risk questions (wiring, voltage, current, protection settings) and the ABSTAIN / CLARIFY shares of PH-9. Written by Codex from a brief based on `eval/mvp7_QBRIEF.md`; sealed under `/data/fact2-sealed/` (mode 700, never in git); claude_2 does not read question text; `eval/check_mvp_questions.py` PASS; overlap with MVP-3, PH-4, PH-7, PH-9 dropped by `eval/mvp5_overlap.py` (counts only); every quote checked on its page before sealing.
+2. Offline trace of the 7 unanswered of the HW-1 int4 sealed run, by Codex (counts, ids and cause class only back to claude_2). A fix is allowed only for a general cause (decision 23.6), with dev150 and the 206 replayed offline where possible.
+3. Retrieval order: measure whether the order differences change the evidence given to the LLM (same top-10 set vs different set); if a different set occurs, fix the cause (for example tie-breaking or a stable sort) so two GPU sessions give the same top-10 set for the same question. Target: same top-10 set on ≥ 98 % of dev150 across two sessions.
+4. GPU (joins C1, 11/10–11/11, no extra boot): F2 once (first score kept for good, decision 23.6), dev150 and the 206 on the fact path only (no `DEXRAG_REASON`, no `mode=think`), the same int4 model and 40 GB tier as the DEMO.
+
+Pass (decision 23.7 numbers, already approved by the operator; not new thresholds): F2 answered ≥ 95 % and errors ≤ 0.5 % (at most 1 of 200), high-risk errors 0; dev150 and the 206 no new error and answered not below HW-1 minus 1. Judged by `sealed-judge` under the Eval-2 rule (same reply keeps its verdict; a factual error counts after two judgements, MILESTONES 2026-11-06). This is the internal proxy; go-live still needs decision 23.7's two-week shadow on real customer questions.
+
+Out of scope: think mode, Graph, Case data; the manual conflicts (operator task 手冊矛盾); real customer questions (operator supplies; when they arrive they become the go-live measure); any per-question or per-topic rule (decision 23.6); model change.
+
+### Result
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
