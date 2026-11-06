@@ -4564,6 +4564,8 @@ Out of scope: changing manual text; deciding which revision wins beyond `revisio
 
 ### Result
 
+- 2026-11-06 first build (Codex gpt-6.1-sol high, post-demo, uncommitted; `rag-post/gpu_job/fact3/report.md`): doc-pair-only 2b: dev 5 / 150, sealed 9 / 206; wrong-row cases: same table mvp3-138, q3h2-039, other table q6h3-030, q6h4-002, so item 3 built. `recheck --full`: dev run12 4 changed (mvp3-063 / 081 / 089 / 124, item 1, −5 claims), HW-1 int4 dev 4 changed (−4), sealed 10 changed (item 1 −4, 2(b) −5, 2(a) +1 removed again by 2(b), item 3 0); answered dev 120 → 120, sealed 171 → 170 (q3h2-012). Every item 1 survivor is the winner. Two independent sealed-judge instances (`/data/hw1-sealed/run1/fact3/judge_A.jsonl`, `judge_B.jsonl`): 10 / 10 no factual error; 8 correct, q3h2-012 now an unanswered high-risk reply, q6h3-030 incomplete — both from 2(b), whose 5 dropped claims were all correct (RS485 vs RS-485, model prefix, bit0 vs bit 0 spellings). rag-reviewer `rag-post/reviews/2026-11-06-Fact3.md`: 有條件通過 (🟡 2(b) drops correct claims; 🟡 FileNotFoundError without a src file; ⚠️ q3h2-012).
+- 2026-11-06 claude_2 decision (under the operator's hand-over; Fable direction rule for 2(b)): item 2(b) removed — it dropped 5 correct claims and caught no error; normalising spellings would add rules for no measured gain. Fix round also: src-file fallback, one decision-25 notice per pair and value (mvp3-089 showed two).
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
