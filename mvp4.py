@@ -46,6 +46,7 @@ ABSTAIN = {"zh": "手冊裡沒有找到這個問題的答案，建議轉給工�
 NUM_RX = re.compile(r"(?<![0-9A-Za-z])\d[0-9A-Fa-f]*h(?![0-9A-Za-z])|\d+(?:\.\d+)?")
 UNITS = r"(?:kHz|Hz|mA|A|kW|W|mV|V|VDC|VAC|ms|us|µs|s|rpm|r/min|mm|N·m|Nm|kΩ|Ω|°C|%|bits?|bps|pulses?|counts?)"
 NUM_UNIT_RX = re.compile(r"(?:(?<![0-9A-Za-z])\d[0-9A-Fa-f]*h(?![0-9A-Za-z])|\d+(?:\.\d+)?)(?:\s?" + UNITS + r"(?![A-Za-z]))?")
+HEX_RX = re.compile(r"(?<![0-9A-Za-z])(?:0x[0-9a-f]+|\d[0-9a-f]*h)(?![0-9A-Za-z])", re.I)
 
 
 def lang(text: str) -> str:
@@ -205,6 +206,40 @@ def in_order(segs: list[str], line: str) -> str:
     return line[a:i]
 
 
+def table_quote(raw: str, text: str) -> str:
+    """An ordered cell quote on one source line; return the actual source span, never synthesised evidence."""
+    if "|" not in raw:
+        return ""
+    cells = [mvp_index.ws(x) for x in raw.replace(r"\|", "|").split("|") if mvp_index.ws(x)]
+    if len(cells) < 2:
+        return ""
+
+    def pattern(cell: str) -> str:
+        parts, start = [], 0
+        for m in NUM_UNIT_I.finditer(cell):
+            parts.append(re.escape(cell[start:m.start()]))
+            # PH-8 unit key: ignore number/unit spacing and case; VDC == V, VAC stays apart.
+            number = NUM_RX.match(m[0])[0]
+            unit = re.sub(r"\s+", "", m[0][len(number):]).lower()
+            parts.append(re.escape(number) + (r"\s*(?i:v(?:dc)?)" if unit in ("v", "vdc")
+                                              else r"\s*(?i:" + re.escape(unit) + ")" if unit else ""))
+            start = m.end()
+        parts.append(re.escape(cell[start:]))
+        return r"(?<![0-9A-Za-z.])" + "".join(parts) + r"(?![0-9A-Za-z])"
+
+    patterns = [re.compile(pattern(cell)) for cell in cells]
+    for line in map(mvp_index.ws, text.split("\n")):
+        i = a = 0
+        for n, rx in enumerate(patterns):
+            m = rx.search(line, i)
+            if not m:
+                break
+            a, i = (m.start() if n == 0 else a), m.end()
+        else:
+            return line[a:i]
+    return ""
+
+
 def head_toks(quote: str, text: str) -> set[str]:
     """Number tokens (with units) of the header row of the table whose row the quote is (OMS2-015 / OMS2-030 columns)."""
     lines = text.split("\n")
@@ -232,6 +267,8 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         quote = next((q for ln in map(mvp_index.ws, c["text"].split("\n")) if (q := in_order(segs, ln))), "")
         if quote:
             claim["quote"] = quote  # the notes and the page lookup see the cells the model skipped
+    if quote and not has(quote, mvp_index.ws(c["text"])) and (matched := table_quote(claim["quote"], c["text"])):
+        quote = claim["quote"] = matched
     if not quote or not has(quote, mvp_index.ws(c["text"])):
         return "quote not in passage"
     if claim["quote"].lstrip().startswith("#") or any(  # PH-11: a section title is not evidence (prompt rule 1)
@@ -241,7 +278,15 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
     want = {t for t in num_tokens(claim["text"]) if t not in in_q and unit_key(t) not in in_q}
     in_quote, head = set(NUM_RX.findall(quote)), head_toks(quote, c["text"])
-    if missing := {t for t in want if NUM_RX.findall(t)[0] not in in_quote and not tok_in(t, head)}:
+    missing = {t for t in want if NUM_RX.findall(t)[0] not in in_quote and not tok_in(t, head)}
+    if missing:
+        # Additive fallback: remove only whole hex literals supported by an equal hex value in the quote.
+        # Re-tokenising the remainder keeps a decimal occurrence checked even when it shares a hex digit run.
+        value = lambda t: int(t[:-1] if t[-1].lower() == "h" else t[2:], 16)
+        hex_values = {value(m[0]) for m in HEX_RX.finditer(quote)}
+        remaining = HEX_RX.sub(lambda m: " " if value(m[0]) in hex_values else m[0], claim["text"])
+        missing &= num_tokens(remaining)
+    if missing:
         # PH-6: the claim's numbers may stand on a nearby line the model was given (a spec line quoted, the wiring row
         # on the next page holds the value): a line of the same manual, on the quote's page or the next / previous one,
         # printing every number of the claim with its unit (24V, never the 24 of 03-24) is added to the quote
