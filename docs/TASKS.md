@@ -24,7 +24,9 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 ## 進行中
 - [ ] 11/7 驗收前最後衝刺（操作員 11/7 13:30「星期一要驗收…交給你了…GPU一定要記得關機」）@claude_2
   原則：週一預設用彩排過的凍結版 c4ee2ec；新版在 GPU 實測（dev150、206 無新錯誤、DEMO 10 題相同或更好、網頁重新彩排）才換，舊版留主機備援。
-  進度：GPU 13:44 開機（DEMO 自動起來）。備援截圖已拍（2d8a0d8）：一般 10/10 與彩排相同（9 答＋1 反問，2–13 秒）、思考 5/5 都回答（39–49 秒）。C1 腳本審核兩輪（rag-post/reviews/2026-11-07-C1-fix.md 有條件通過，兩個 🟡 已修，67 測試），提交 c0917fe。13:57 停 DEMO、C1 開跑，第一段生成時停（離線模式下記錄模型版本要連 HuggingFace），修 b899ee3，14:09 在新目錄 /home/ubuntu/fact2-c1b 重跑（舊目錄保留，截止 21:30）。F2 正式分數＝TWIN 關那一次；TWIN 開只是比較，不算第二次分數。
+  進度：GPU 13:44 開機（DEMO 自動起來）。備援截圖已拍（2d8a0d8）：一般 10/10 與彩排相同（9 答＋1 反問，2–13 秒）、思考 5/5 都回答（39–49 秒）。C1 腳本審核兩輪（rag-post/reviews/2026-11-07-C1-fix.md 有條件通過，兩個 🟡 已修，67 測試），提交 c0917fe。13:57 停 DEMO、C1 開跑，第一段生成時停（離線模式下記錄模型版本要連 HuggingFace），修 b899ee3，14:09 在新目錄 /home/ubuntu/fact2-c1b 重跑（舊目錄保留，截止 21:30）。7 段全部完成（每段約 13 分）。主機 16:36 由主機內部關機（原因未明，工作已完成）；17:05 開機抓結果、DEMO 驗 2 題正確，17:18 關機確認 stopped。GPU 共約 3.1 h（≈ US$10）。
+  初步數字（未評分）：dev150 答 120／反問 14／不答 16；DEMO 10 題與彩排逐字相同（1 題詞序不同）。206：答 171／不答 29／反問 6（TWIN 開 172）。F2：答 160／不答 48／反問 3；網頁實問 159 答、0 server error。TWIN 開與關只差 dev 8 題。推論 Guard-1 今天不上 GPU（要動 DEMO 目錄，風險不值得），週一思考模式用彩排過的 c4ee2ec。
+  評分中：F2 兩位獨立 sealed-judge（A／B）、206＋TWIN／網頁差異兩位（A／B）、dev150 一位。F2 正式分數＝TWIN 關那一次；TWIN 開只是比較，不算第二次分數。
   步驟：(1) Codex 修 C1 腳本 3 點＋主機安全檢查（13:39 完成，65 測試過，rag-reviewer 審核中；評分沿用 Fact-3 的兩位獨立 sealed-judge A/B，不套 verdict_cache 修改稿）→ (2) 約 17:00 開 GPU：先拍 DEMO 備援截圖 → 一般模式 C1（TWIN 關＝正式、TWIN 開＝比較、F2 網頁實問）→ 有時間跑推論 Guard-1 → 重起 DEMO 驗 2 題 → 抓回結果 → 關機確認 stopped → (3) 評分、決定換不換版 → (4) 11/8 報告與驗收資料。
 - [ ] PH-2 item 4（補新版那頁）＋C1 一般模式腳本 gpu_fact2.sh @claude_2（操作員 11/6 15:50 暫停）
   Codex 完成未提交（rag-post 工作區：mvp4.py、mvp3_gpu.py、gpu_pack.sh、llm1_host.py、gpu_fact2.sh、fact2_gpu.py、test_fact2_gpu.py）；dev 24/150 題多 36 段。rag-reviewer 有條件通過 rag-post/reviews/2026-11-06-PH2i4-C1.md。恢復時交 Codex：notice 依問題語言、tier/max-len 照 DEMO 實際設定、F2 正式成績用 DEXRAG_TWIN=0、TWIN=1 同場比較；ABSENT 側跳過可接受。
