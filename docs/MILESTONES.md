@@ -4547,6 +4547,7 @@ Out of scope: think mode, Graph, Case data; the manual conflicts (operator task 
   - TWIN=1 (comparison only): 206 → 201 (+q3h1-011, +q7h6-018), dev 8 replies differ (0 worse), F2 → q8h8-052 becomes a wrong abstain, 0 errors. Net neutral; TWIN stays off.
   - Live F2 through `demo/server.py` general mode: 211 / 211 returned, 0 server errors; 37 replies differ from batch, answered 1 lower (q8h8-052 abstains), 0 errors (both judges).
   - Decision (claude_2): Monday 11/9 keeps the frozen DEMO c4ee2ec (no measured fact gain worth a re-deploy and re-rehearsal; DEMO 10 already identical). Next: trace the 12 wrong abstains by layer (counts and ids only), then a fix round measured on a new blind set.
+  - Layer trace of the 15 not-correct PASS ids (sealed-judge, `/data/mvp8-sealed/fact2_c1/layer_trace.jsonl`): llm_decline 7 (gold text in context), claim_check 3 (heading quote 1, numbers-not-in-quote 2), retrieval 2 (T48 ranks past 10 not stored; BM25 stand-in 70 and 178/274), route 1 (wrong product), other 2 (off-target answer q8h8-046; page tie in `cite_of`/`best_page` kept the first page, q8h8-052). Repeated causes: figure block 6, question restates value 3, vocabulary gap 3, heading 2, extra number in claim 2, table cell list 2, en question / zh manual 2.
 ## Fact-3（新舊版只答新版＋引文不跨表格列）— spec 2026-11-06, written by claude_2 under operator 2026-11-06 「你幫我把查資料做到最好 你是PM你自己最清楚什麼品質是好的」; opened by Fact-2 items 2b and 2c. Branch post-demo.
 
 Evidence (Fact-2 items 2b / 2c, `rag-post/gpu_job/fact2_recheck/error_class_counts.md`, Codex, counts and ids):
