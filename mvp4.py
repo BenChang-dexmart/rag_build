@@ -49,6 +49,9 @@ NUM_RX = re.compile(r"(?<![0-9A-Za-z])\d[0-9A-Fa-f]*h(?![0-9A-Za-z])|" + DECIMAL
 NUM_UNIT_RX = re.compile(r"(?:(?<![0-9A-Za-z])\d[0-9A-Fa-f]*h(?![0-9A-Za-z])|" + DECIMAL + r")(?:\s?" + UNITS + r"(?![A-Za-z]))?")
 HEX_RX = re.compile(r"(?<![0-9A-Za-z])(?:0x[0-9a-f]+|\d[0-9a-f]*h)(?![0-9A-Za-z])", re.I)
 IDENTIFIER_RX = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z][A-Za-z0-9]*(?:[_.-][A-Za-z0-9]+)*\+?(?![A-Za-z0-9_])")
+DIGIT_RUN_RX = re.compile(r"\d+(?:\.\d+)?")
+SECTION_NUMBER_RX = re.compile(r"^\d+(?:\.\d+)*(?:[.)])?(?:\s+|$)")
+SPACED_IDENTIFIER_RX = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z]+)\s+(\d+(?:\.\d+)?(?:h)?)(?![A-Za-z0-9_.])", re.I)
 
 
 def lang(text: str) -> str:
@@ -64,6 +67,8 @@ SHORT = 300
 LOOKUP = os.environ.get("DEXRAG_LOOKUP", "1") == "1"  # PH-11 switch
 TWIN = os.environ.get("DEXRAG_TWIN", "1") == "1"  # PH-2 item 4 (post-demo)
 RULE = os.environ.get("DEXRAG_ROUTE") == "rule"  # HW-1: product route by the rule analyzer, no gemma
+FACT4_HEADING = os.environ.get("DEXRAG_FACT4_HEADING", "1") == "1"
+FACT4_IDENTIFIER = os.environ.get("DEXRAG_FACT4_IDENTIFIER", "1") == "1"
 
 
 def routes(qs: list[dict]) -> dict[str, list[str]]:
@@ -373,6 +378,44 @@ def identifiers(text: str) -> set[str]:
             and not re.fullmatch(r"[A-Za-z]*\d+(?:\.\d+)?" + UNITS, m[0], re.I)}
 
 
+def heading_numbers(quote: str) -> set[str]:
+    """Fact-4 B(i): values only; discard all section prefixes and identifier digits."""
+    content = quote.lstrip("# ").strip()
+    while prefix := SECTION_NUMBER_RX.match(content):
+        content = content[prefix.end():]
+    ids = identifiers(content)
+    content = IDENTIFIER_RX.sub(lambda m: " " if m[0].lower() in ids else m[0], content)
+    return set(DIGIT_RUN_RX.findall(content))
+
+
+def identifier_number_text(text: str, quote: str, question: str, headings: list[str]) -> tuple[str, set[str]]:
+    """Fact-4 B(ii): exempt only spaced identifiers grounded in an allowed context.
+
+    Unsupported pairs stay numeric. A conflicting pair in the quote cannot borrow
+    its number from passage prose (Bit 7 against Bit 5). Ordinary prose before a
+    number, and quantities followed by a unit, keep the existing PH-6 fallback.
+    """
+    contexts = [s.casefold() for s in (quote, question)]
+    unsupported = set()
+
+    def replace(m: re.Match) -> str:
+        if re.match(r"\s*" + UNITS + r"(?![A-Za-z])", text[m.end():], re.I):
+            return m[0]
+        pair = re.sub(r"\s+", "", m[0]).casefold()
+        pattern = r"(?<![A-Za-z0-9_])" + r"\s*".join(map(re.escape, pair)) + r"(?![A-Za-z0-9_.])"
+        conflicting = (r"(?<![A-Za-z0-9_])" + re.escape(m[1])
+                       + r"\s*(\d+(?:\.\d+)?h?)(?![A-Za-z0-9_.])")
+        conflict = any(q[1].casefold() != m[2].casefold() for q in re.finditer(conflicting, quote, re.I))
+        if (any(re.search(pattern, s) for s in contexts) or
+                (not conflict and any(re.search(pattern, s, re.I) for s in headings))):
+            return m[1] + " "  # erase this occurrence only; another occurrence remains checked
+        if conflict:
+            unsupported.update(num_tokens(m[2]))
+        return m[0]
+
+    return SPACED_IDENTIFIER_RX.sub(replace, text), unsupported
+
+
 def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact).
@@ -392,11 +435,16 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         return "quote not in passage"
     if claim["quote"].lstrip().startswith("#") or any(  # PH-11: a section title is not evidence (prompt rule 1)
             ln.startswith("#") and mvp_index.ws(ln.lstrip("# ")) in (quote, quote.lstrip("# ")) for ln in c["text"].split("\n")):
+        numbers = set(DIGIT_RUN_RX.findall(claim["text"]))
+        if FACT4_HEADING and numbers and numbers <= heading_numbers(quote):
+            return cite_of(c, quote, claim["text"])
         return "quote is a heading"
     in_q = {unit_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
     in_q |= {m[0].lower() for m in HEX_RX.finditer(question)}
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
-    want = {t for t in num_tokens(claim["text"]) if t not in in_q and unit_key(t) not in in_q}
+    number_text, unsupported = (identifier_number_text(claim["text"], quote, question, c.get("section_headings") or [])
+                                if FACT4_IDENTIFIER else (claim["text"], set()))
+    want = {t for t in num_tokens(number_text) if t not in in_q and unit_key(t) not in in_q}
     in_quote = set(NUM_RX.findall(quote)) | {m[0] for m in HEX_RX.finditer(quote)}
     head = head_toks(quote, c["text"])
     missing = {t for t in want if (t if t.lower().startswith("0x") else NUM_RX.findall(t)[0]) not in in_quote and not tok_in(t, head)}
@@ -405,8 +453,10 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         # Re-tokenising the remainder keeps a decimal occurrence checked even when it shares a hex digit run.
         value = lambda t: int(t[:-1] if t[-1].lower() == "h" else t[2:], 16)
         hex_values = {value(m[0]) for m in HEX_RX.finditer(quote)}
-        remaining = HEX_RX.sub(lambda m: " " if value(m[0]) in hex_values else m[0], claim["text"])
+        remaining = HEX_RX.sub(lambda m: " " if value(m[0]) in hex_values else m[0], number_text)
         missing &= num_tokens(remaining)
+    if missing & unsupported:
+        return f"numbers not in quote: {sorted(missing)[:3]}"
     if missing:
         # PH-6: the claim's numbers may stand on a nearby line the model was given (a spec line quoted, the wiring row
         # on the next page holds the value): a line of the same manual, on the quote's page or the next / previous one,

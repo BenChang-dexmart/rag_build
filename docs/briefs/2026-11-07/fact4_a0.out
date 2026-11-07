@@ -1,0 +1,20 @@
+Implemented the tooling and generated the worklist. No commits or index writes.
+
+Files changed:
+
+- `eval/fact4/`: `dim_rows.py`, `dim_questions.py`, `worklist.py`, `merge_labels.py`, `test_tools.py`
+- `corpus_v3/dimlabels/`: `worklist.json`, `VOCAB.md`, `READ_BRIEF.md`
+- [corpus_v3/verify.py](/data/Dexmart/rag-post/corpus_v3/verify.py)
+
+Current counts:
+
+| Input | Tables | Rows | Unlabelled |
+|---|---:|---:|---:|
+| Source fig blocks | 55 | 404 | 391 |
+| Frozen index | 56 | 413 | 400 |
+
+The nine-row difference is a table outside a fig block in `ev-ss-en.md`; it remains unchanged. The worklist contains **55 tables / 404 rows / 52 distinct crops found / 0 rendered**.
+
+Dev150 returns exactly **mvp3-064, -095, -139, -148**. Index question counting expands its 26 distinct page ranges to 30 concrete pages.
+
+Validation: **35 new tests passed**; all **27 manuals passed** verification, exit 0. Real PNG fallback passed. Legacy verifier tests: **6 passed, 7 failed**, all because their older `tech file/` PDFs are missing.

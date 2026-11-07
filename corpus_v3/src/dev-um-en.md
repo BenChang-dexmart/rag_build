@@ -173,10 +173,10 @@ Recommended bending direction for the motor feedback signal wire.
 [圖] Mounting dimension
 | Dimension | Value |
 |---|---|
-|  | 185 ±0.50 |
-|  | 118 ±0.50 |
+| [判讀] overall width | 185 ±0.50 |
+| [判讀] body depth | 118 ±0.50 |
 |  | 120.80 ±0.50 |
-|  | 16.35[中英版不一致：zh p7 = 16.4；en p6 = 16.35] |
+| [判讀] connector protrusion | 16.35[中英版不一致：zh p7 = 16.4；en p6 = 16.35] |
 
 *1 B+, GND, U, V, W, are high current cables, a bending radius of 20~30 mm or larger is recommended.
 <!-- /fig -->
@@ -186,29 +186,29 @@ Recommended bending direction for the motor feedback signal wire.
 | Dimension | Value |
 |---|---|
 |  | 35.70 ±0.30 |
-|  | 3 |
-|  | 3 |
+| [判讀] plate thickness | 3 |
+| [判讀] plate thickness | 3 |
 <!-- /fig -->
 
 <!-- fig doc_id=dev-um-en page=6 id=p6-f3 kind=dimension -->
 [圖] Mounting dimension
 | Dimension | Value |
 |---|---|
-|  | 45.60 |
+| [判讀] overall height | 45.60 |
 <!-- /fig -->
 
 <!-- fig doc_id=dev-um-en page=6 id=p6-f4 kind=dimension -->
 [圖] Mounting dimension
 | Dimension | Value |
 |---|---|
-|  | 185 ±0.50 |
-|  | 172.50 ±0.20 |
-|  | 17 |
-|  | 78 ±0.20 |
-|  | 118 ±0.50 |
+| [判讀] overall width | 185 ±0.50 |
+| [判讀] mounting hole pitch | 172.50 ±0.20 |
+| [判讀] edge distance | 17 |
+| [判讀] mounting hole pitch | 78 ±0.20 |
+| [判讀] body depth | 118 ±0.50 |
 |  | 120.80 ±0.50 |
-|  | 8 |
-|  | 4.20 |
+| [判讀] mounting slot length | 8 |
+| [判讀] mounting slot width | 4.20 |
 <!-- /fig -->
 
 <!-- fig doc_id=dev-um-en page=6 id=p6-f5 kind=dimension -->
@@ -216,20 +216,20 @@ Recommended bending direction for the motor feedback signal wire.
 | Dimension | Value |
 |---|---|
 |  | 35.70 ±0.30 |
-|  | 3 |
-|  | 3 |
+| [判讀] plate thickness | 3 |
+| [判讀] plate thickness | 3 |
 <!-- /fig -->
 
 <!-- fig doc_id=dev-um-en page=6 id=p6-f6 kind=dimension -->
 [圖] Mounting dimension
 | Dimension | Value |
 |---|---|
-|  | 4.20 |
-|  | 12 |
-|  | 14.10 |
-|  | 172.50 ±0.20 |
-|  | 45.60 |
-|  | 21.60 |
+| [判讀] mounting slot width | 4.20 |
+| [判讀] mounting slot length | 12 |
+| [判讀] edge distance | 14.10 |
+| [判讀] mounting hole pitch | 172.50 ±0.20 |
+| [判讀] overall height | 45.60 |
+| [判讀] edge distance | 21.60 |
 <!-- /fig -->
 
 <!-- page 7 -->
@@ -261,7 +261,7 @@ Use a ring type terminal to connect the protetive earth to the system earth. If 
 [圖] Protective earth connection
 | Dimension | Value |
 |---|---|
-|  | 118.00 |
+| [判讀] body depth | 118.00 |
 |  | 2.8mm Max. |
 | Proportion | 2:1 |
 

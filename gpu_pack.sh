@@ -8,6 +8,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 S=${1:-s1}
+if [ "$S" = fact4 ]; then
+  shift
+  exec bash gpu_fact4.sh --pack "$@"
+fi
 if [ "$S" = fact2 ]; then
   shift
   exec env DEXRAG_MVP=3 python3 mvp3_gpu.py pack-fact2 "$@"

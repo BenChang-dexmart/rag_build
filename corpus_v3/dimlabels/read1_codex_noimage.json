@@ -1,0 +1,2426 @@
+[
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 1,
+    "label": "overall width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 2,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 3,
+    "label": "edge distance"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 4,
+    "label": "body depth"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 5,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 6,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 7,
+    "label": null
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 8,
+    "label": "body width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 9,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 10,
+    "label": "body depth"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 11,
+    "label": "overall height"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f1",
+    "row": 12,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f3",
+    "row": 1,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f3",
+    "row": 2,
+    "label": "overall height"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f3",
+    "row": 3,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f2",
+    "row": 1,
+    "label": null
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f2",
+    "row": 2,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f2",
+    "row": 3,
+    "label": "body height"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f2",
+    "row": 4,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f2",
+    "row": 5,
+    "label": "body depth"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p4-f2",
+    "row": 6,
+    "label": "overall width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 1,
+    "label": "overall width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 2,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 3,
+    "label": "edge distance"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 4,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 5,
+    "label": "body depth"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 6,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 7,
+    "label": null
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 8,
+    "label": "body width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 9,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 10,
+    "label": "body depth"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 11,
+    "label": "overall height"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 12,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 13,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 14,
+    "label": null
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 15,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 16,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 17,
+    "label": "overall height"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 18,
+    "label": "body height"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 19,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 20,
+    "label": "body depth"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p5-f1",
+    "row": 21,
+    "label": "overall width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f1",
+    "row": 1,
+    "label": "overall width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f1",
+    "row": 2,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f1",
+    "row": 3,
+    "label": "edge distance"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f1",
+    "row": 4,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f1",
+    "row": 5,
+    "label": "body depth"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f1",
+    "row": 6,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f1",
+    "row": 7,
+    "label": null
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f1",
+    "row": 8,
+    "label": "body width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f2",
+    "row": 1,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f2",
+    "row": 2,
+    "label": "body depth"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f2",
+    "row": 3,
+    "label": "overall height"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f2",
+    "row": 4,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f3",
+    "row": 1,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f3",
+    "row": 2,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f3",
+    "row": 3,
+    "label": null
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f3",
+    "row": 4,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f3",
+    "row": 5,
+    "label": "overall height"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f3",
+    "row": 6,
+    "label": "body height"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f3",
+    "row": 7,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f3",
+    "row": 8,
+    "label": "body depth"
+  },
+  {
+    "doc": "afs-ss-en",
+    "fig": "p6-f3",
+    "row": 9,
+    "label": "overall width"
+  },
+  {
+    "doc": "bvp-ss-en",
+    "fig": "p5-f1",
+    "row": 1,
+    "label": "overall width"
+  },
+  {
+    "doc": "bvp-ss-en",
+    "fig": "p5-f1",
+    "row": 2,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "bvp-ss-en",
+    "fig": "p5-f1",
+    "row": 3,
+    "label": "body width"
+  },
+  {
+    "doc": "bvp-ss-en",
+    "fig": "p5-f1",
+    "row": 4,
+    "label": "body depth"
+  },
+  {
+    "doc": "bvp-ss-en",
+    "fig": "p5-f1",
+    "row": 5,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "bvp-ss-en",
+    "fig": "p5-f1",
+    "row": 6,
+    "label": "overall height"
+  },
+  {
+    "doc": "bvp-ss-en",
+    "fig": "p5-f1",
+    "row": 7,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "bvp-ss-en",
+    "fig": "p5-f1",
+    "row": 8,
+    "label": null
+  },
+  {
+    "doc": "bvp-ss-en",
+    "fig": "p5-f1",
+    "row": 9,
+    "label": "hole diameter"
+  },
+  {
+    "doc": "bvp-ss-zh",
+    "fig": "p5-f1",
+    "row": 1,
+    "label": "全寬"
+  },
+  {
+    "doc": "bvp-ss-zh",
+    "fig": "p5-f1",
+    "row": 2,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "bvp-ss-zh",
+    "fig": "p5-f1",
+    "row": 3,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "bvp-ss-zh",
+    "fig": "p5-f1",
+    "row": 4,
+    "label": "全高"
+  },
+  {
+    "doc": "bvp-ss-zh",
+    "fig": "p5-f1",
+    "row": 5,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "bvp-ss-zh",
+    "fig": "p5-f1",
+    "row": 6,
+    "label": "本體深度"
+  },
+  {
+    "doc": "bvp-ss-zh",
+    "fig": "p5-f1",
+    "row": 7,
+    "label": "板厚"
+  },
+  {
+    "doc": "bvp-ss-zh",
+    "fig": "p5-f1",
+    "row": 8,
+    "label": null
+  },
+  {
+    "doc": "bvp-ss-zh",
+    "fig": "p5-f1",
+    "row": 9,
+    "label": "孔徑"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p2-f1",
+    "row": 1,
+    "label": "本體深度"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p2-f1",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f1",
+    "row": 1,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f1",
+    "row": 2,
+    "label": "邊距"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f1",
+    "row": 3,
+    "label": "本體深度"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f1",
+    "row": 4,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f1",
+    "row": 5,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f1",
+    "row": 6,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f1",
+    "row": 7,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f1",
+    "row": 8,
+    "label": "全高"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f2",
+    "row": 1,
+    "label": null
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f2",
+    "row": 2,
+    "label": "本體高度"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f3",
+    "row": 1,
+    "label": "安裝槽長"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f3",
+    "row": 2,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f3",
+    "row": 3,
+    "label": "邊距"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f3",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f3",
+    "row": 5,
+    "label": "邊距"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f3",
+    "row": 6,
+    "label": null
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f3",
+    "row": 7,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f3",
+    "row": 8,
+    "label": "本體深度"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 1,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 2,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 3,
+    "label": null
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 5,
+    "label": null
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 6,
+    "label": "安裝槽長"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 7,
+    "label": "邊距"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 8,
+    "label": "全高"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 9,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "dev-ss",
+    "fig": "p6-f4",
+    "row": 10,
+    "label": "本體高度"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f1",
+    "row": 1,
+    "label": "overall width"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f1",
+    "row": 2,
+    "label": "body depth"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f1",
+    "row": 3,
+    "label": null
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f1",
+    "row": 4,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f2",
+    "row": 1,
+    "label": "body height"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f2",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f2",
+    "row": 3,
+    "label": null
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f3",
+    "row": 1,
+    "label": "overall height"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f4",
+    "row": 1,
+    "label": "overall width"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f4",
+    "row": 2,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f4",
+    "row": 3,
+    "label": "edge distance"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f4",
+    "row": 4,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f4",
+    "row": 5,
+    "label": "body depth"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f4",
+    "row": 6,
+    "label": null
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f4",
+    "row": 7,
+    "label": "mounting slot length"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f4",
+    "row": 8,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f5",
+    "row": 1,
+    "label": "body height"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f5",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f5",
+    "row": 3,
+    "label": null
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f6",
+    "row": 1,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f6",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f6",
+    "row": 3,
+    "label": null
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f6",
+    "row": 4,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f6",
+    "row": 5,
+    "label": "overall height"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p6-f6",
+    "row": 6,
+    "label": "edge distance"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p7-f1",
+    "row": 1,
+    "label": "body depth"
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p7-f1",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "dev-um-en",
+    "fig": "p7-f1",
+    "row": 3,
+    "label": null
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 1,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 2,
+    "label": "本體深度"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 3,
+    "label": "邊距"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 4,
+    "label": "全寬"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 5,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 6,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 7,
+    "label": null
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 8,
+    "label": "全高"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 9,
+    "label": null
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 10,
+    "label": "本體高度"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 11,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 12,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 13,
+    "label": "全寬"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 14,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 15,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 16,
+    "label": null
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 17,
+    "label": null
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 18,
+    "label": null
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 19,
+    "label": "本體高度"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 20,
+    "label": null
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 21,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 22,
+    "label": "全高"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 23,
+    "label": "邊距"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 24,
+    "label": "邊距"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 25,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 26,
+    "label": "本體深度"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 27,
+    "label": null
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 28,
+    "label": "安裝槽長"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p7-f1",
+    "row": 29,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p8-f1",
+    "row": 1,
+    "label": "本體深度"
+  },
+  {
+    "doc": "dev-um-zh",
+    "fig": "p8-f1",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 1,
+    "label": "overall width"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 3,
+    "label": "body width"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 5,
+    "label": "body depth"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 6,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 7,
+    "label": "connector position"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 8,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 9,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 10,
+    "label": "overall height"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 11,
+    "label": "edge distance"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 12,
+    "label": "overall width"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 13,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 14,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 15,
+    "label": "body width"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 16,
+    "label": "edge distance"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 17,
+    "label": "body depth"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 18,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 19,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 20,
+    "label": "connector position"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p5-f1",
+    "row": 21,
+    "label": "overall height"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p19-f1",
+    "row": 1,
+    "label": "overall width"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p19-f1",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p19-f1",
+    "row": 3,
+    "label": "body width"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p19-f1",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p19-f1",
+    "row": 5,
+    "label": "body depth"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p19-f1",
+    "row": 6,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p19-f1",
+    "row": 7,
+    "label": "mounting slot width"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p19-f1",
+    "row": 8,
+    "label": "overall height"
+  },
+  {
+    "doc": "ev-ss-en",
+    "fig": "p19-f1",
+    "row": 9,
+    "label": "edge distance"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 1,
+    "label": "全寬"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 3,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 5,
+    "label": "本體深度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 6,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 7,
+    "label": "接頭位置"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 8,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 9,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 10,
+    "label": "全高"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f1",
+    "row": 11,
+    "label": "邊距"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 1,
+    "label": "全寬"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 2,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 3,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 5,
+    "label": "邊距"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 6,
+    "label": "本體深度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 7,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 8,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 9,
+    "label": "接頭位置"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p4-f2",
+    "row": 10,
+    "label": "全高"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f1",
+    "row": 1,
+    "label": "全寬"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f1",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f1",
+    "row": 3,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f1",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f1",
+    "row": 5,
+    "label": "本體深度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f1",
+    "row": 6,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f2",
+    "row": 1,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f2",
+    "row": 2,
+    "label": "全高"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f2",
+    "row": 3,
+    "label": "邊距"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f4",
+    "row": 1,
+    "label": "全寬"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f4",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f4",
+    "row": 3,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f4",
+    "row": 4,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f4",
+    "row": 5,
+    "label": "邊距"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f4",
+    "row": 6,
+    "label": "本體深度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f4",
+    "row": 7,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f4",
+    "row": 8,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "ev-ss-zh",
+    "fig": "p13-f5",
+    "row": 1,
+    "label": "全高"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p6-f1",
+    "row": 1,
+    "label": "間隙"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 1,
+    "label": "全寬"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 2,
+    "label": null
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 3,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 5,
+    "label": "本體深度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 6,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 7,
+    "label": "接頭位置"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 8,
+    "label": "邊距"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 9,
+    "label": "全高"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 10,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 11,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 12,
+    "label": "全寬"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 13,
+    "label": null
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 14,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 15,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 16,
+    "label": "本體深度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 17,
+    "label": "邊距"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 18,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 19,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 20,
+    "label": "接頭位置"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p7-f1",
+    "row": 21,
+    "label": "全高"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p8-f8",
+    "row": 1,
+    "label": null
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p8-f8",
+    "row": 2,
+    "label": "孔徑"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 1,
+    "label": null
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 2,
+    "label": "全寬"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 3,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 5,
+    "label": "本體深度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 6,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 7,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 8,
+    "label": "全高"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 9,
+    "label": "邊距"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 10,
+    "label": null
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 11,
+    "label": "全寬"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 12,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 13,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 14,
+    "label": "邊距"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 15,
+    "label": "本體深度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 16,
+    "label": "接頭突出長度"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 17,
+    "label": "安裝槽寬"
+  },
+  {
+    "doc": "ev-um",
+    "fig": "p56-f1",
+    "row": 18,
+    "label": "全高"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f1",
+    "row": 1,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f1",
+    "row": 2,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f1",
+    "row": 3,
+    "label": "邊距"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f1",
+    "row": 4,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f1",
+    "row": 5,
+    "label": "邊距"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f3",
+    "row": 1,
+    "label": "全寬"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f2",
+    "row": 1,
+    "label": "全高"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f2",
+    "row": 2,
+    "label": "全深"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f4",
+    "row": 1,
+    "label": null
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f4",
+    "row": 2,
+    "label": "全深"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f4",
+    "row": 3,
+    "label": null
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f4",
+    "row": 4,
+    "label": "本體高度"
+  },
+  {
+    "doc": "lc1-ss",
+    "fig": "p5-f4",
+    "row": 5,
+    "label": "全寬"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 1,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 2,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 3,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 4,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 5,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 6,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 7,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 8,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 9,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 10,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 11,
+    "label": "本體深度"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f1",
+    "row": 12,
+    "label": null
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f3",
+    "row": 1,
+    "label": "本體高度"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f3",
+    "row": 2,
+    "label": "全高"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f3",
+    "row": 3,
+    "label": "本體深度"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f3",
+    "row": 4,
+    "label": "全深"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f4",
+    "row": 1,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p5-f4",
+    "row": 2,
+    "label": "全寬"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f1",
+    "row": 1,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f1",
+    "row": 2,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f1",
+    "row": 3,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f1",
+    "row": 4,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f1",
+    "row": 5,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f1",
+    "row": 6,
+    "label": null
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f1",
+    "row": 7,
+    "label": "全深"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f3",
+    "row": 1,
+    "label": "本體深度"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f3",
+    "row": 2,
+    "label": "全深"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f3",
+    "row": 3,
+    "label": "本體高度"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f3",
+    "row": 4,
+    "label": "全高"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f4",
+    "row": 1,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "m1-ss",
+    "fig": "p6-f4",
+    "row": 2,
+    "label": "全寬"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 1,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 2,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 3,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 4,
+    "label": "edge distance"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 5,
+    "label": "edge distance"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 6,
+    "label": "edge distance"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 7,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 8,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 9,
+    "label": "edge distance"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 10,
+    "label": null
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 11,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 12,
+    "label": "body depth"
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 13,
+    "label": null
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 14,
+    "label": null
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 15,
+    "label": null
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 16,
+    "label": null
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 17,
+    "label": null
+  },
+  {
+    "doc": "m1-um-en",
+    "fig": "p7-f1",
+    "row": 18,
+    "label": null
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 1,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 2,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 3,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 4,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 5,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 6,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 7,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 8,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 9,
+    "label": "邊距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 10,
+    "label": "安裝孔距"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 11,
+    "label": "本體深度"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 12,
+    "label": null
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 13,
+    "label": "本體寬度"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 14,
+    "label": "全寬"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 15,
+    "label": "本體深度"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 16,
+    "label": "全深"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 17,
+    "label": "本體高度"
+  },
+  {
+    "doc": "m1-um-zh",
+    "fig": "p7-f1",
+    "row": 18,
+    "label": "全高"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 1,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 2,
+    "label": "overall width"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 3,
+    "label": null
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 4,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 5,
+    "label": "connector protrusion"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 6,
+    "label": null
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 7,
+    "label": "hole diameter"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 8,
+    "label": "edge distance"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 9,
+    "label": "hole diameter"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 10,
+    "label": null
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 11,
+    "label": "overall depth"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 12,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 13,
+    "label": null
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 14,
+    "label": null
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 15,
+    "label": "edge distance"
+  },
+  {
+    "doc": "oms1-ss",
+    "fig": "p4-f3",
+    "row": 16,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 1,
+    "label": "overall depth"
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 2,
+    "label": "plate thickness"
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 3,
+    "label": "overall width"
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 4,
+    "label": "overall height"
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 5,
+    "label": "hole diameter"
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 6,
+    "label": null
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 7,
+    "label": null
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 8,
+    "label": null
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 9,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 10,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 11,
+    "label": null
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 12,
+    "label": null
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 13,
+    "label": null
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 14,
+    "label": "mounting hole pitch"
+  },
+  {
+    "doc": "oms2-ss",
+    "fig": "p4-f1",
+    "row": 15,
+    "label": null
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f1",
+    "row": 1,
+    "label": "overall width"
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f1",
+    "row": 2,
+    "label": "hole diameter"
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f3",
+    "row": 1,
+    "label": "overall height"
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f4",
+    "row": 1,
+    "label": null
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f4",
+    "row": 2,
+    "label": "hole diameter"
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f4",
+    "row": 3,
+    "label": "hole diameter"
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f4",
+    "row": 4,
+    "label": null
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f4",
+    "row": 5,
+    "label": null
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f4",
+    "row": 6,
+    "label": null
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f4",
+    "row": 7,
+    "label": null
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f4",
+    "row": 8,
+    "label": null
+  },
+  {
+    "doc": "rms1-ss-en",
+    "fig": "p4-f4",
+    "row": 9,
+    "label": "hole diameter"
+  }
+]

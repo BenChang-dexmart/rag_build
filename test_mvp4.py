@@ -12,10 +12,11 @@ class ClaimCheck(unittest.TestCase):
         self.cite.start()
         self.addCleanup(self.cite.stop)
 
-    def check(self, text, quote, passage=None):
+    def check(self, text, quote, passage=None, question="", headings=()):
         claim = {"text": text, "passage": 1, "quote": quote}
-        chunks = [{"doc_id": "manual", "pages": [7, 7], "text": passage if passage is not None else quote}]
-        return M.check(claim, chunks), claim
+        chunks = [{"doc_id": "manual", "pages": [7, 7], "text": passage if passage is not None else quote,
+                   "section_headings": list(headings)}]
+        return M.check(claim, chunks, question), claim
 
     def test_hex_leading_zeros_both_directions(self):
         for a, b in itertools.product(("0080h", "080h", "80h", "0x0080", "0x80"), repeat=2):
@@ -77,6 +78,100 @@ class ClaimCheck(unittest.TestCase):
 
     def test_heading_still_rejected(self):
         self.assertEqual(self.check("Alarm", "# Alarm | 30 V", "# Alarm code 30 V")[0], "quote is a heading")
+
+    def test_heading_dimension_digit_runs(self):
+        for quote in ("## 17.11 Dimensions 180x77x22mm", "17.11 Dimensions 180x77x22mm"):
+            with self.subTest(quote=quote):
+                self.assertEqual(self.check("Dimensions: 180 x 77 x 22 mm", quote,
+                                            "## 17.11 Dimensions 180x77x22mm")[0], ("manual", 7, 7))
+
+    def test_heading_section_number_is_not_a_value(self):
+        for prefix in ("3.3", "17.11", "3", "3.3.1"):
+            with self.subTest(prefix=prefix):
+                self.assertEqual(self.check(prefix + " V", "## " + prefix + " Wiring")[0], "quote is a heading")
+
+    def test_heading_checks_every_claim_number(self):
+        for text in ("Dimensions 180x78x22mm", "Dimensions 180 x 77 x 23 mm", "Voltage 3.3 V"):
+            with self.subTest(text=text):
+                self.assertEqual(self.check(text, "## 3.3 Dimensions 180x77x22mm")[0], "quote is a heading")
+        self.assertEqual(self.check("Voltage 3.3 V", "## 17.11 Voltage 3.3 V")[0], ("manual", 7, 7))
+
+    def test_heading_strips_all_leading_section_numbers(self):
+        for heading, claim in (
+                ("## 4 4. Multi-drive control protocol", "Multi-drive control protocol supports up to 4 drives"),
+                ("## 3.4.6 3.4.6 Wiring", "Voltage 3.4 V"),
+                ("## 10.3 10.3 3. Encoder Motor 1 Speed Control", "Encoder motor 1 speed control is mode 3")):
+            with self.subTest(heading=heading):
+                self.assertEqual(self.check(claim, heading)[0], "quote is a heading")
+        self.assertEqual(M.heading_numbers("## 4 4. Voltage 24 V"), {"24"})
+
+    def test_heading_identifiers_do_not_supply_values(self):
+        for token, number in (("CN3", "3"), ("RS485", "485"), ("M5", "5"), ("X5", "5")):
+            with self.subTest(token=token):
+                self.assertEqual(self.check(number + " V", "## " + token + " pin assignment")[0], "quote is a heading")
+                self.assertEqual(self.check(token + " pin assignment", "## " + token + " pin assignment")[0], "quote is a heading")
+        self.assertEqual(M.heading_numbers("## CN3 Power DC24V"), {"24"})
+
+    def test_heading_without_numeric_claim_stays_rejected(self):
+        self.assertEqual(self.check("Wiring", "## 3.3 Wiring")[0], "quote is a heading")
+
+    def test_spaced_identifier_supported_in_each_allowed_context(self):
+        for pair, compact in (("CiA 402", "cia402"), ("FC 03", "fc03"), ("FC 03h", "fc03h")):
+            for context in ("quote", "question", "headings"):
+                with self.subTest(pair=pair, context=context):
+                    kwargs = {"question": "Use " + compact} if context == "question" else {}
+                    if context == "headings": kwargs["headings"] = ["Protocol " + compact]
+                    quote = "Protocol " + compact if context == "quote" else "Protocol supported"
+                    result, claim = self.check("Use " + pair, quote, **kwargs)
+                    self.assertEqual(result, ("manual", 7, 7))
+                    self.assertNotIn("quote_extra", claim)
+
+    def test_spaced_identifier_elsewhere_in_passage_cannot_supply_number(self):
+        result, claim = self.check("Bit 7", "Bit 5", "Bit 5\nBit 7")
+        self.assertTrue(result.startswith("numbers not in quote"))
+        self.assertNotIn("quote_extra", claim)
+
+    def test_heading_pair_cannot_override_conflicting_quote(self):
+        for quote in ("Method 2: Positive Limit Switch", "mEtHoD2: Positive Limit Switch"):
+            with self.subTest(quote=quote):
+                result, claim = self.check("Use Method 1 for homing", quote,
+                                           quote + "\nMethod 1: other procedure", headings=("6.5.1 Method 1",))
+                self.assertTrue(result.startswith("numbers not in quote"))
+                self.assertNotIn("quote_extra", claim)
+
+    def test_question_or_quote_pair_still_counts_with_conflict(self):
+        for quote, question in (("Method 2: limit switch", "Use Method 1"),
+                                ("Method 1 or Method 2", "")):
+            with self.subTest(quote=quote, question=question):
+                self.assertEqual(self.check("Use Method 1", quote, question=question)[0], ("manual", 7, 7))
+
+    def test_spaced_identifier_requires_whole_pair(self):
+        for headings in (("Bit 70",), ("XBit7",), ("Bit 5; channel 7",)):
+            with self.subTest(headings=headings):
+                result, _ = self.check("Bit 7", "Bit 5", headings=headings)
+                self.assertTrue(result.startswith("numbers not in quote"))
+
+    def test_spaced_identifier_keeps_other_number_occurrences_checked(self):
+        for text in ("Use CiA 402 at 24 V", "Use CiA 402 and decimal 402"):
+            with self.subTest(text=text):
+                result, _ = self.check(text, "Protocol supported", headings=("CiA 402",))
+                self.assertTrue(result.startswith("numbers not in quote"))
+
+    def test_spaced_quantity_keeps_numeric_unit_check(self):
+        result, _ = self.check("Use 24 V", "Power 48 V", question="Use24")
+        self.assertTrue(result.startswith("numbers not in quote"))
+
+    def test_ordinary_prose_keeps_numeric_neighbouring_line_fallback(self):
+        result, claim = self.check("Capacity is 128", "Capacity limit", "Capacity limit\nMaximum: 128")
+        self.assertEqual(result, ("manual", 7, 7))
+        self.assertEqual(claim["quote_extra"], "Maximum: 128")
+
+    def test_fact4_switches_restore_baseline_checks(self):
+        with patch.object(M, "FACT4_HEADING", False):
+            self.assertEqual(self.check("24 V", "## Power 24 V")[0], "quote is a heading")
+        with patch.object(M, "FACT4_IDENTIFIER", False):
+            result, _ = self.check("Use CiA 402", "Protocol supported", headings=("CiA 402",))
+            self.assertTrue(result.startswith("numbers not in quote"))
 
 
 class ExistingChecks(unittest.TestCase):

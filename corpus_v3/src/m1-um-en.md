@@ -352,18 +352,18 @@ Unit: millimeters
 [圖] 3.2. Installation dimensions
 | Dimension | Value |
 |---|---|
-|  | 75.0 |
-|  | 54.8 |
+| [判讀] mounting hole pitch | 75.0 |
+| [判讀] mounting hole pitch | 54.8 |
 |  | 4.8 |
-|  | 4.1 |
-|  | 7.8 |
-|  | 3.5 |
-|  | 74.0 |
-|  | 83.0 |
-|  | 4.1 |
-|  | 4.0 |
-|  | 50.0 |
-|  | 62.9 |
+| [判讀] edge distance | 4.1 |
+| [判讀] edge distance | 7.8 |
+| [判讀] edge distance | 3.5 |
+| [判讀] mounting hole pitch | 74.0 |
+| [判讀] mounting hole pitch | 83.0 |
+| [判讀] edge distance | 4.1 |
+| [判讀] edge distance | 4.0 |
+| [判讀] mounting hole pitch | 50.0 |
+| [判讀] body depth | 62.9 |
 |  | 65.9 |
 |  | 90.0 |
 |  | 23.46 |
