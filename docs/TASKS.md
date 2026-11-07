@@ -22,6 +22,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
+- [ ] PH-2 item 4（補新版那頁）＋C1 一般模式腳本 gpu_fact2.sh @claude_2（操作員 11/6 15:50 暫停）
+  Codex 完成未提交（rag-post 工作區：mvp4.py、mvp3_gpu.py、gpu_pack.sh、llm1_host.py、gpu_fact2.sh、fact2_gpu.py、test_fact2_gpu.py）；dev 24/150 題多 36 段。rag-reviewer 有條件通過 rag-post/reviews/2026-11-06-PH2i4-C1.md。恢復時交 Codex：notice 依問題語言、tier/max-len 照 DEMO 實際設定、F2 正式成績用 DEXRAG_TWIN=0、TWIN=1 同場比較；ABSENT 側跳過可接受。
 - [x] Fact-3 新舊版只答新版＋端子名數字＋補數字不借同表別列 @claude_2 2026-11-06
   post-demo e8b69d9。離線：練習題 120→120（4 題拿掉舊版句、附一句舊值說明）；封存 206 171→171，10 題變動，兩評審 0 錯，q3h1-005 不完整→正確。2(b) 端子名整字比對刪了 5 句正確內容、抓到 0 錯 → 拿掉。rag-reviewer 有條件通過。上線效果等 C1。
 - [ ] Fact-2 一般模式查資料（操作員 11/6「幫我把一般查數據的能力做好」）@claude_2
