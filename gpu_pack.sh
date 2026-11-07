@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # GPU-1: pack a session job for the host (code, chunks, inputs). ./gpu_pack.sh [s1|s2|s3|s4|s5a|s5b|llm1-id|llm1-ans|llm1-lat|llm1-v6-id|llm1-v6-ans]  (default s1)
 # LLM-1: dev question texts only (llm1_host.py pack-check: v2 dev, en dev, eval/dev_v5.jsonl; no holdout file or text).
+# C1: ./gpu_pack.sh fact2 --list (no sealed reads), or fact2 --out <private archive> [--hw1 FILE --f2 FILE].
 # llm1-v6-*: only after both LLM1_freeze.json parts are committed; exactly the holdout_v6 texts of the picked model's job.
 # No holdout_v4 before the freeze: question texts travel only in gpu_job/queries.json, written by gpu.py --s2-inputs
 # from embed.queries(), which adds holdout_v4 only once eval/results/GPU1_freeze.json exists.
 set -euo pipefail
 cd "$(dirname "$0")"
 S=${1:-s1}
+if [ "$S" = fact2 ]; then
+  shift
+  exec env DEXRAG_MVP=3 python3 mvp3_gpu.py pack-fact2 "$@"
+fi
 BASE=(*.py eval/*.py corpus.json product_registry.json terminology.json requirements-gpu.txt gpu_boot.sh
   index/chunks.jsonl index/blocks.jsonl index/report.json index/rerank/gte-rr/meta.json index/rerank/gte-rr/ov/ir_sha256.json
   index/rerank/gte-rr/code reviews/2026-10-25-Rerank-code-review.md)

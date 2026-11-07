@@ -1,0 +1,9 @@
+Fixed both findings.
+
+- [fact2_gpu.py](/data/Dexmart/rag-post/fact2_gpu.py): live failures write `status: "error"` plus `error_class`, without retry; summaries count errors.
+- [gpu_fact2.sh](/data/Dexmart/rag-post/gpu_fact2.sh): failed live stages clean up and continue twin1. Model stdout/stderr append to each `$part/stderr.log`; `fact2.log` retains counts/progress only.
+- Updated [tests](/data/Dexmart/rag-post/test_fact2_gpu.py), [report.md](/data/Dexmart/rag-post/gpu_job/fact2_c1_prep/report.md), and [RUNBOOK.md](/data/Dexmart/rag-post/gpu_job/fact2_c1_prep/RUNBOOK.md).
+
+Validation: **29 tests passed** in the full test file. `bash -n`, Python compilation, runbook syntax, and `git diff --check` passed.
+
+No commit or GPU-host commands.

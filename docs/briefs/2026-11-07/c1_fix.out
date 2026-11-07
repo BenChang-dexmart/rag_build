@@ -1,0 +1,9 @@
+Implemented; no commit.
+
+- Changed `gpu_fact2.sh`, `fact2_gpu.py`, `mvp4.py`, tests, and preparation docs/logs.
+- Seven stages run in the requested order with separate TWIN outputs and saved completion markers.
+- Safety checks refuse an active DEMO, isolate C1 writes, reuse absolute venv paths without installs, and clean up live servers on ports 8801/8001.
+- **73 tests passed**; CPU dry-run, deadline shutdown, syntax checks, and the **174-file pack listing** passed. No sealed inputs or GPU host accessed.
+- Settings remain **40 / 24576**; the report records HW-1’s **48 / 32768** difference.
+
+[Report](/data/Dexmart/rag-post/gpu_job/fact2_c1_prep/report.md) · [Runbook with today’s 21:30 deadline](/data/Dexmart/rag-post/gpu_job/fact2_c1_prep/RUNBOOK.md)

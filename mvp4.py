@@ -62,6 +62,7 @@ def questions(path: Path) -> list[dict]:
 SIBLING = os.environ.get("DEXRAG_SIBLING", "1") == "1"  # PH-10 switch
 SHORT = 300
 LOOKUP = os.environ.get("DEXRAG_LOOKUP", "1") == "1"  # PH-11 switch
+TWIN = os.environ.get("DEXRAG_TWIN", "1") == "1"  # PH-2 item 4 (post-demo)
 RULE = os.environ.get("DEXRAG_ROUTE") == "rule"  # HW-1: product route by the rule analyzer, no gemma
 
 
@@ -98,7 +99,7 @@ def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, d
 def widen(ids: list[str], by_id: dict[str, dict]) -> list[str]:
     """PH-10: a short retrieved chunk (<= 300 characters, often a section intro whose table is the next chunk) also
     carries the next chunk of its section (at most one chunk, under 3,000 characters), unless it is already in the list.
-    A widened passage is written 'a+b'."""
+    A widened passage is written 'a+b'. PH-2 newer twins follow as extra passages."""
     out = []
     for cid in ids:
         m = re.fullmatch(r"(.*:s\d+:c)(\d+)", cid)
@@ -106,6 +107,51 @@ def widen(ids: list[str], by_id: dict[str, dict]) -> list[str]:
         if SIBLING and m and by_id[cid]["n_chars"] <= SHORT and nxt in by_id and nxt not in ids:
             cid = f"{cid}+{nxt}"
         out.append(cid)
+    return out + twins(out, by_id)
+
+
+def twins(ids: list[str], by_id: dict[str, dict]) -> list[str]:
+    """Append newer-edition page chunks named by older-side bilingual annotations.
+
+    Read only the supplied passages, without recursively expanding added twins. Prefer the
+    chunk carrying the same annotation when a page has several chunks; otherwise include
+    that page's chunks. Used by widen so batch and the live fact path share the expansion.
+    """
+    if not TWIN:
+        return []
+    held = {part for cid in ids for part in cid.split("+")}
+    docs = {x["doc_id"] for x in by_id.values()}
+    out = []
+    for cid in ids:
+        c = passage(cid, by_id)
+        doc = c["doc_id"]
+        pair = re.sub(r"-(en|zh)$", "", doc)
+        newer = NEWER.get(pair)
+        if not newer or doc != pair + ("-zh" if newer == "en" else "-en"):
+            continue
+        for tag in TAG_RX.finditer(c["text"]):
+            p = PAIR_RX.match(tag[2]) if tag[1] == "中英版不一致" else None
+            if not p:
+                continue
+            sides = {p[1]: (p[2], p[3]), p[4]: (p[5], p[6])}
+            # PM 2026-11-07: an ABSENT value on either side skips the twin;
+            # retain the existing one-version-missing notice, without adding a chunk.
+            if sides.keys() != {"zh", "en"} or any(ABSENT_RX.search(v[1]) for v in sides.values()):
+                continue
+            target = pair + "-" + newer
+            if target not in docs:
+                continue
+            if newer_flagged(doc, newer, sides[newer][0], tag[0]):
+                continue
+            for page in map(int, re.findall(r"\d+", sides[newer][0])):
+                candidates = sorted((x for x in by_id.values() if x["doc_id"] == target
+                                     and x["pages"][0] <= page <= x["pages"][-1]), key=lambda x: x["chunk_id"])
+                annotated = [x for x in candidates if tag[0] in x["text"]]
+                for twin in annotated or candidates:
+                    key = twin["chunk_id"]
+                    if key not in held:
+                        held.add(key)
+                        out.append(key)
     return out
 
 
@@ -155,7 +201,8 @@ def requests(qs: list[dict], path: Path = REQ, models=MODELS, ks=KS) -> int:
                 v = widen([c["chunk_id"] for c in got[q["id"]][:k]], by_id)
                 ids[q["id"], k] = exact(q["question"], gem.get(q["id"], []), v, by_id) + v
     rows = [{"key": f"{mdl}|{q['id']}|k{k}", "model": mdl, "messages": messages(q["question"], [passage(c, by_id) for c in ids[q["id"], k]]),
-             "schema": SCHEMA, "max_tokens": MAX_TOKENS, "chunk_ids": ids[q["id"], k]}
+             "schema": SCHEMA, "max_tokens": MAX_TOKENS, "chunk_ids": ids[q["id"], k],
+             "topk_ids": [c["chunk_id"] for c in got[q["id"]][:k]]}
             for mdl in models for k in ks for q in qs if got[q["id"]]]
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     print(f"mvp4 requests: {len(rows)} ({sum(v is None for v in got.values())} clarify without LLM)", flush=True)
@@ -555,7 +602,9 @@ def newer_flagged(doc: str, newer: str, pages: str, tag: str) -> bool:
 
 def notes(lg: str, claim: dict, pair_keys: dict | None = None) -> list[str]:
     """Notices for the annotations on the source line that holds the claim's quote, that the quote leaves out, and that
-    concern what the claim states (adviser review 2026-11-02: a row's note may be about another column)."""
+    concern what the claim states (adviser review 2026-11-02: a row's note may be about another column).
+    Decision 25 notice templates follow the question's lg; values stay as printed (PM 2026-11-07).
+    """
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
     doc = claim["cite"][0]
     page, line, lines = annotation_line(claim)

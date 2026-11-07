@@ -80,7 +80,7 @@ MODELS = {
 }
 # HW-1 item 1: a card of TIER GB holds the LLM plus the resident retrieval models. vLLM's pool for a tier =
 # card GiB - DRIVER_GIB - RETRIEVAL_GIB (live T48 path, LLM-1 latency r2: 6.4 GiB resident + about 2.3 GiB peak work).
-TIERS, DRIVER_GIB, RETRIEVAL_GIB = (12, 16, 24, 32, 48), 0.5, 9.0
+TIERS, DRIVER_GIB, RETRIEVAL_GIB = (12, 16, 24, 32, 40, 48), 0.5, 9.0
 
 
 def tier_util(tier: int, total_gib: float) -> float:
