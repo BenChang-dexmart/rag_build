@@ -34,7 +34,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   A 補標籤：工具 rag-reviewer 有條件通過（reviews/2026-11-07-Fact4-A0.md）。Claude 讀圖 1（Opus）302 標／102 空、讀圖 2（Sonnet）310／94，都開了 52 張圖；兩讀一致 259 列、不一致 62、都空 70。claude_2 對圖抽查 10 列：10 對。第三位讀圖（Opus）看 71 列分歧中（與其中一位一致才留）。
   B／D 修正輪（章節號重複、型號數字、識別碼更嚴、traceback、watcher 重試上限、三讀合併）排 11/8 01:05 Codex 自動開跑。B 兩評審：多答 2 題都算答、0 錯 → F2 修正後 198/211＝93.8 %。D rag-reviewer 有條件通過（reviews/2026-11-07-Fact4-D.md）。主機自己關機＝stopped（11/7 實測）。
   B 兩條核對規則：完成，離線重查 206／dev 三份 0 變動、F2 多答 2 題（q8h7-001、q8h9-026）、0 刪除；兩評審＋rag-reviewer 中。D GPU 腳本：完成 14 測試，rag-reviewer 中。Codex 讀圖兩份沒有實際開圖（2 分鐘做完、紀錄無看圖）→ 作廢，改兩位 Claude 讀圖員（Opus／Sonnet）重讀。Codex 額度用完，11/8 01:03 恢復。
-  操作員 11/7：「10點前先不要開gpu」→ GPU 11/8 10:00 後才開。C 出 F3：brief eval/mvp9_QBRIEF.md 已寫，等 A 定案。
+  操作員 11/7：「10點前先不要開gpu」＝晚上 10 點；22:05「現在可以開了 要可以自動關機」→ F3 封存後（約 11/8 03:00–05:00）開機，job＋watcher 自動抓回並自動關機。第三讀 56 列與前兩讀之一一致 → 共 316 列補標籤、剩 75 列無標籤（目標 ≤ 100）。C 出 F3：brief eval/mvp9_QBRIEF.md 已寫，等 A 定案。
   GPU 規則（操作員 11/7）：工作跑完自動抓回結果並關機，不靠 PM 監控；下次開 GPU 前請 Codex 寫進腳本。F2 正式分數＝TWIN 關那一次；TWIN 開只是比較，不算第二次分數。
   步驟：(1) Codex 修 C1 腳本 3 點＋主機安全檢查（13:39 完成，65 測試過，rag-reviewer 審核中；評分沿用 Fact-3 的兩位獨立 sealed-judge A/B，不套 verdict_cache 修改稿）→ (2) 約 17:00 開 GPU：先拍 DEMO 備援截圖 → 一般模式 C1（TWIN 關＝正式、TWIN 開＝比較、F2 網頁實問）→ 有時間跑推論 Guard-1 → 重起 DEMO 驗 2 題 → 抓回結果 → 關機確認 stopped → (3) 評分、決定換不換版 → (4) 11/8 報告與驗收資料。
 - [ ] PH-2 item 4（補新版那頁）＋C1 一般模式腳本 gpu_fact2.sh @claude_2（操作員 11/6 15:50 暫停）
