@@ -1,0 +1,3 @@
+Changed `llm1_host.py` and `test_llm1_host.py`: +37/−4 lines; added one regression test.
+`runtime_meta()` catches Hub exceptions, keeps the pinned revision, records `{}` hashes and `hub_check: skipped: <class>`; offline mode preserved.
+Tests: **63 passed, 1 skipped, 15 subtests passed** across both requested files; diff check passed. No commit.

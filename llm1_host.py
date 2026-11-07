@@ -187,12 +187,18 @@ def runtime_meta(name: str, llm, util: float, max_len: int, batch: int) -> dict:
     import vllm
     from huggingface_hub import HfApi
     m = MODELS[name]
-    info = HfApi().model_info(m["repo"], revision=m["revision"], files_metadata=True)
-    files = {s.rfilename: s.lfs.sha256 for s in info.siblings if s.lfs}  # LFS sha256 of every weight file
+    hub_check = {}
+    try:
+        info = HfApi().model_info(m["repo"], revision=m["revision"], files_metadata=True)
+        revision = info.sha
+        files = {s.rfilename: s.lfs.sha256 for s in info.siblings if s.lfs}  # LFS sha256 of every weight file
+    except Exception as exc:
+        revision, files = m["revision"], {}
+        hub_check = {"hub_check": f"skipped: {type(exc).__name__}"}
     tmpl = llm.get_tokenizer().chat_template or ""
     smi = subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"],
                          capture_output=True, text=True).stdout.strip()
-    return {"model": name, "repo": m["repo"], "revision": info.sha, "base": m["base"], "licence": m["licence"],
+    return {"model": name, "repo": m["repo"], "revision": revision, "base": m["base"], "licence": m["licence"],
             "quant": m["quant"], "file_sha256": files, "runtime": "vllm", "versions": {
                 "vllm": vllm.__version__, "torch": torch.__version__, "cuda": torch.version.cuda,
                 "transformers": transformers.__version__, "python": sys.version.split()[0]}, "gpu": smi,
@@ -200,7 +206,7 @@ def runtime_meta(name: str, llm, util: float, max_len: int, batch: int) -> dict:
                          "max_num_seqs": batch, "batch": batch, "generation_config": "vllm", "prefix_caching": True,
                          "chat_template_kwargs": m["template"], "engine": m["engine"],
                          "structured_outputs": "json schema (StructuredOutputsParams)"},
-            "chat_template_sha256": sha(tmpl.encode())}
+            "chat_template_sha256": sha(tmpl.encode())} | hub_check
 
 
 def bench(llm, gen, reqs: list[dict], n: int) -> dict:

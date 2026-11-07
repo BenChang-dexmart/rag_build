@@ -57,6 +57,33 @@ def test_telemetry_off():
     assert "VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1" in (ROOT / "gpu_llm1.sh").read_text()
 
 
+def test_runtime_meta_hub_failure_keeps_pinned_revision(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    class OfflineModeIsEnabled(Exception):
+        pass
+
+    class HfApi:
+        def model_info(self, *args, **kwargs):
+            raise OfflineModeIsEnabled("offline")
+
+    for name, module in {
+        "torch": SimpleNamespace(__version__="stub", version=SimpleNamespace(cuda="stub")),
+        "transformers": SimpleNamespace(__version__="stub"),
+        "vllm": SimpleNamespace(__version__="stub"),
+        "huggingface_hub": SimpleNamespace(HfApi=HfApi),
+    }.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    monkeypatch.setattr(h.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(stdout="stub"))
+    llm = SimpleNamespace(get_tokenizer=lambda: SimpleNamespace(chat_template="template"))
+    meta = h.runtime_meta("qwen3-14b", llm, 0.9, 4096, 1)
+    assert meta["revision"] == h.MODELS["qwen3-14b"]["revision"]
+    assert meta["file_sha256"] == {}
+    assert meta["hub_check"] == "skipped: OfflineModeIsEnabled"
+    assert meta["chat_template_sha256"] == h.sha(b"template")
+
+
 def test_requests_deadline_stops_and_resumes(tmp_path):
     reqs, out = [req(f"q{i}") for i in range(3)], tmp_path / "m.jsonl"
     assert h.run_requests(reqs, stub([]), out, end=0)["status"].startswith("not run")
