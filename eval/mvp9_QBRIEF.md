@@ -11,3 +11,7 @@ changes (this file wins):
   `/data/Dexmart/rag/corpus_v3/`. Quotes are copied exactly from the rag-post src page.
 - Read nothing else under `/data/Dexmart/rag-post/` (only `corpus_v3/src/`). The other read limits of mvp8 still
   apply, plus: do not read `/data/mvp8-sealed/`.
+- Extra batch (2026-11-08, after the overlap drop left 171 < 200): `h13`, general set like `h10`/`h11` but zh and en
+  docs about half each, ids `q9h13-NNN`, 100 questions, same counts and spread rules. Prefer manual passages and
+  pages that earlier question sets are less likely to have used (any topic); the overlap check against all earlier
+  sealed sets still runs afterwards.
