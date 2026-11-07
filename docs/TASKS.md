@@ -22,6 +22,9 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
+- [ ] 11/7 驗收前最後衝刺（操作員 11/7 13:30「星期一要驗收…交給你了…GPU一定要記得關機」）@claude_2
+  原則：週一預設用彩排過的凍結版 c4ee2ec；新版在 GPU 實測（dev150、206 無新錯誤、DEMO 10 題相同或更好、網頁重新彩排）才換，舊版留主機備援。
+  步驟：(1) Codex 修 C1 腳本 3 點＋主機安全檢查（進行中）→ (2) 約 17:00 開 GPU：先拍 DEMO 備援截圖 → 一般模式 C1（TWIN 關＝正式、TWIN 開＝比較、F2 網頁實問）→ 有時間跑推論 Guard-1 → 重起 DEMO 驗 2 題 → 抓回結果 → 關機確認 stopped → (3) 評分、決定換不換版 → (4) 11/8 報告與驗收資料。
 - [ ] PH-2 item 4（補新版那頁）＋C1 一般模式腳本 gpu_fact2.sh @claude_2（操作員 11/6 15:50 暫停）
   Codex 完成未提交（rag-post 工作區：mvp4.py、mvp3_gpu.py、gpu_pack.sh、llm1_host.py、gpu_fact2.sh、fact2_gpu.py、test_fact2_gpu.py）；dev 24/150 題多 36 段。rag-reviewer 有條件通過 rag-post/reviews/2026-11-06-PH2i4-C1.md。恢復時交 Codex：notice 依問題語言、tier/max-len 照 DEMO 實際設定、F2 正式成績用 DEXRAG_TWIN=0、TWIN=1 同場比較；ABSENT 側跳過可接受。
 - [x] Fact-3 新舊版只答新版＋端子名數字＋補數字不借同表別列 @claude_2 2026-11-06
