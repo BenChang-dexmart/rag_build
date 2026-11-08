@@ -529,6 +529,8 @@
     }
     String(data.reply || "").split("\n").forEach(function (line) {
       if (!line.trim()) return;
+      // Bilingual-manual notices carry their own citations; keep them whole as notices, not evidence.
+      if (/^(注意|Note)[：:]/.test(line.trim())) { rows.push({ type: "note", text: line.trim() }); return; }
       const m = line.match(CITE_RX);
       if (m) {
         let body = line.replace(m[0], "");
@@ -665,12 +667,10 @@
     head.appendChild(who);
     if (selectedMode === "think") head.appendChild(node("span", "tag tag-think", "思考模式"));
     if (status === "answer") {
-      if (verified > 0) {
-        const tag = node("span", "tag tag-verified");
-        tag.innerHTML = CHECK_SVG;
-        tag.appendChild(document.createTextNode("已核對 " + verified + " 處引用"));
-        head.appendChild(tag);
-      }
+      const tag = node("span", "tag tag-verified");
+      tag.innerHTML = CHECK_SVG;
+      tag.appendChild(document.createTextNode(verified > 0 ? "已核對 " + verified + " 處引用" : "已回答"));
+      head.appendChild(tag);
     } else {
       const info = STATUS[status] || { text: status || "未知", cls: "tag-abstain" };
       head.appendChild(node("span", "tag " + info.cls + " status-tag", info.text));
