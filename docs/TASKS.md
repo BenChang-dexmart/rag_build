@@ -29,7 +29,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   評分完成（MILESTONES Fact-2 Result 11/7）：F2 正式答題 196/211＝92.9 %（未達 95 %），錯誤 1 題 0.47 %（q8h8-052，兩評審有爭議），高風險 78 題 0 錯。206：200/206＝97.1 %、0 錯、無退步。dev150：150/150、0 錯。網頁實問 0 server error。TWIN 開淨效果 0 → 維持關。
   決定：週一用凍結版 c4ee2ec（DEMO 10 題已相同，換版沒有可量到的好處）。下一步：12 題錯誤不答逐層追查（完成：模型拒答 7、核對規則刪 3、檢索 2、路由 1、其他 2；6 題是手冊尺寸圖無欄位名）→ Fable 決定（reviews/2026-11-07-fable-Fact2-next.md）：週一前不開 GPU，週一照實報 92.9 %；Fact-4 週一後開（尺寸圖補標籤、兩條核對規則、新盲測 F3、GPU 一次）。q8h8-023／-046 第三位評審：兩題都不是事實錯誤 → F2 錯誤維持 1 題 0.47 %。
   操作員 11/7「你全部接手 我只看結果」→ claude_2 決定：(1) 尺寸圖補標籤（只指向圖不算答）；(2) 驗收看 F3 第一分，F2 修正後只列參考；(3) 看圖用 Codex，不等 agy。
-- [ ] 週一 DEMO 換成 rag-post 2997be4（F3 97.0 % 版）@claude_2
+- [x] 週一 DEMO 換成 rag-post 2997be4（F3 97.0 % 版）@claude_2 2026-11-08
+  14:11–14:53 彩排（主機已關機確認，約 0.7 h＋抓結果 0.2 h）：一般 10/10 同 11/6，思考 8/8 無事實錯誤，反問正常，server error 0 → 定案 2997be4（docs/demo/2026-11-08-rehearsal.md Result 2）。
   操作員 11/8 12:2x「我要讓demo是97%的那版」。Codex 寫打包＋主機切換（舊版留 ~/rag_c4ee2ec 可一鍵切回）＋自動關機彩排（一般 10 題、思考 8 題、兩輪追問）＋watcher（brief rag-post/docs/briefs/2026-11-08/demo_switch.md）→ rag-reviewer → 今晚 21:30 前開機彩排、自動關機確認 stopped。
   11/8 12:15 操作員「先暫停吧 我要出門了晚點再用」→ Codex 中途停止（半成品未提交：rag-post demo_switch*.sh／.py、gpu_demo_rehearsal.sh、eval/fact4/test_tools.py），GPU 未開（stopped）。恢復時：重跑 brief（Codex 會接著現有檔案做）→ rag-reviewer → 彩排。
 - [x] Fact-4 尺寸圖補標籤＋兩條核對規則＋新盲測 F3 @claude_2 2026-11-08（數字達到，PASSED 待操作員）

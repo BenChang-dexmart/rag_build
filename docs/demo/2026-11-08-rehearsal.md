@@ -63,3 +63,15 @@ Plus one two-turn demo: a question without a product, the system asks back, then
 - Two-turn demo: clarify, then 「我用 DEV」 answered. The answer lists both 24–70 VDC and 20–70 VDC (the manual itself conflicts; see TASKS 手冊矛盾). Avoid it or explain it in the DEMO.
 - Server errors 0. A4 timeout fallback not needed.
 - Full replies: `docs/demo/rehearsal_2026-11-06.jsonl`. Screenshots: `docs/demo/shots/`.
+
+## Result 2 — DEMO switched to rag-post 2997be4 (2026-11-08 14:11–14:53 台灣時間, host stopped and verified)
+
+Operator 2026-11-08 「我要讓demo是97%的那版」. Scripts rag-post d3cd92d (`demo_switch.sh`, rag-reviewer 有條件通過 `rag-post/reviews/2026-11-08-demo-switch.md`, three 🟡 fixed). Host: `~/rag` = pack b180faac… (2997be4), `~/rag_c4ee2ec` kept for rollback (`demo_switch_RUNBOOK.md`); dexmart-demo enabled with `DEXRAG_TWIN=0`, `DEXRAG_ROUTE=rule`, int4 tier 40 (same as the Fact-4 F3 run); index proof: chunks identical to the Fact-4 index (1,850, sha 66c766a7…). Disk 425 GB free.
+
+- 一般 10: all match the expected lines and the 11-06 replies (9 answers + 1 clarify, citations present), 3–11 s.
+- 思考 8: all answered, no factual error (Opus check against the manuals); 33–49 s, rd-001 79 s (first think call). rd-014 and rd-023 incomplete. Advice line is the generic 「建議檢查：核對現場情況是否符合 [1]」 in 6 of 8 — same as c4ee2ec on 11-06 (not a regression); rd-019 now gives concrete advice (CN4 pins).
+- Kept 5 for live 思考 (order): rd-019, g3d-002, rd-026, g3d-012, rd-009. Tell managers the engineering-advice line is still being developed.
+- Two-turn clarify: asks the product, 「我用 DEV」 continues and answers (manual itself gives 24–70 VDC in the spec table and 20–70 VDC in the feature list).
+- Server errors 0. Reboot test skipped; Monday boot = service auto-start.
+- Known issue (no effect on Monday): `shutdown -h +2` blocks SSH logins, so the watcher could not fetch and stopped the host after 20 min; results fetched by a 10-min manual boot. Fix later (fetch before shutdown or longer delay).
+- Decision (claude_2, operator 11-08): the 11/9 DEMO runs 2997be4. Fallback: rollback command in `rag-post/docs/briefs/2026-11-08/demo_switch_RUNBOOK.md`, or the 11-07 screenshots.
