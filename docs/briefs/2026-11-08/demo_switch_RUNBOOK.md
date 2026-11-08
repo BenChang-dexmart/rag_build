@@ -101,3 +101,9 @@ ssh -p 2222 -i ~/.ssh/isaac_gpu ubuntu@127.0.0.1 'bash /home/ubuntu/demo_2997be4
 - 頁面退回（主機開著、2222 通道已通，一個指令）：
   `ssh -p 2222 -i ~/.ssh/isaac_gpu ubuntu@127.0.0.1 'cp -p ~/rag/demo/static/index.html.2997be4 ~/rag/demo/static/index.html'`
 - 模式切換會記在瀏覽器（localStorage）；展示前確認輸入框下方是「一般」。思考題約 80 秒。
+
+## 11/8 21:20 更新：頁面 commit 20d2724
+
+- 主機頁面 sha256 `642d0ba0adc8929e…`（等待計時、依據摺疊）；範例題 `demo/questions.json` 重排（舊檔 `questions.json.2997be4`）。
+- 退回上一版新頁面：`cp -p ~/rag/demo/static/index.html.c2362fb ~/rag/demo/static/index.html`；退回原頁面仍用 `index.html.2997be4`。
+- 展示講稿：`docs/demo/2026-11-09-DEMO-SCRIPT.md`。
