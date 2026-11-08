@@ -1,6 +1,6 @@
 # 11/9 主管 DEMO 講稿（一頁）
 
-主機：問答 2997be4；頁面 commit 20d2724（sha256 `642d0ba0…`）。開機與關機照 `docs/briefs/2026-11-08/demo_switch_RUNBOOK.md`。
+主機：問答 2997be4；頁面 commit 20d2724（sha256 `642d0ba0…`）。開機按桌面「DEMO 開機」（11/9 已改成只開新版、不會重裝；最後會顯示「頁面是新版」），關機按「DEMO 關機」。**不要按「DEMO 結束刪資料」**。手動步驟見 `docs/briefs/2026-11-08/demo_switch_RUNBOOK.md`。
 建議會議前 40 分鐘開機。開 http://localhost:8800，先確認：模式選「一般」、範例問題 10 題都在、先點 1 題暖機。
 
 ## 1. 開場（30 秒）

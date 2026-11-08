@@ -4,7 +4,7 @@
 
 ## 11/8：先完成 rehearsal
 
-新 pack 已在 `gpu_job/mvp3_job_demo_2997be4.tgz`；不要用舊的 `demo_up.sh`，它仍指向原來的 `mvp3_job.tgz`，可能重新安裝 c4ee2ec。
+新 pack 已在 `gpu_job/mvp3_job_demo_2997be4.tgz`；不要用舊的 `demo_up.sh`，它仍指向原來的 `mvp3_job.tgz`，可能重新安裝 c4ee2ec。 **11/9 更新：桌面「DEMO 開機」（`/data/Dexmart/rag/demo_up.sh`）已改指向 2997be4 pack，版本不符直接停止、不重裝，並檢查頁面 sha256。**
 
 ```bash
 cd /data/Dexmart/rag-post
