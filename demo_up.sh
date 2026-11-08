@@ -10,7 +10,10 @@ MODEL=${MODEL:-qwen3.6-27b-int4}
 # host's DCV agent holds about 1 GiB, so the 48 tier left too little (CUDA OOM in rerank, 2026-11-04). 40 gives vLLM
 # 27.7 GiB on the L40S: weights 16.7 GiB plus KV cache for about 5 full-length questions at once.
 TIER=${TIER:-40}
-PACK=gpu_job/mvp3_job.tgz
+# 2026-11-09 DEMO: the host already runs the 2997be4 pack plus the new page (rag-post 20d2724). Never reinstall here:
+# reinstalling would overwrite the new page. A mismatch stops with a message instead.
+PACK=/data/Dexmart/rag-post/gpu_job/mvp3_job_demo_2997be4.tgz
+PAGE_SHA=642d0ba0adc8929e
 BOOTED=0
 fail() {
   say "!! $*"
@@ -31,13 +34,7 @@ tunnel22 || fail "SSH 通道失敗"
 say "== 3/5 檢查主機上的 DEMO（已裝好就略過）"
 want="$(sha256sum "$PACK" | cut -d' ' -f1) $MODEL $TIER"
 have=$("${SSH[@]}" "cat ~/rag/.demo_pack 2>/dev/null; systemctl cat dexmart-demo >/dev/null 2>&1 || echo no-service")
-if [ "$have" != "$want" ]; then
-  say "   安裝或更新 DEMO（上傳約 2 分鐘）"
-  scp -P 2222 -i "$KEY" -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 "$PACK" ubuntu@localhost: \
-    || fail "上傳失敗"
-  "${SSH[@]}" "mkdir -p ~/rag && tar xzf ~/mvp3_job.tgz -C ~/rag" || fail "解壓失敗"
-  "${SSH[@]}" "bash ~/rag/demo/install.sh '$want' $MODEL $TIER" || fail "安裝失敗"
-fi
+[ "$have" = "$want" ] || fail "主機上的版本不是 2997be4（$have），不自動重裝。請聯絡 claude_2"
 "${SSH[@]}" "sudo systemctl start dexmart-demo" || fail "啟動失敗"
 
 say "== 4/5 等頁面就緒（通常 3–5 分鐘，最多 25 分鐘）"
@@ -62,6 +59,8 @@ systemctl --user is-active --quiet dexmart-web || systemd-run --user --quiet --u
 ok=0
 for i in $(seq 1 20); do curl -fs -o /dev/null http://localhost:8800/questions && { ok=1; break; }; sleep 1; done
 [ "$ok" = 1 ] || fail "頁面通道沒有通（systemctl --user status dexmart-web）"
+page=$(curl -fs http://localhost:8800/ | sha256sum | cut -c1-16)
+[ "$page" = "$PAGE_SHA" ] && say "   頁面是新版（$page）" || say "!! 頁面不是新版（$page）。可以照講稿退回步驟處理，或聯絡 claude_2"
 xdg-open http://localhost:8800 >/dev/null 2>&1 || true
 say "== 完成：http://localhost:8800 。先把 10 題範例各點一次暖機。這個視窗可以關掉，通道會繼續開著。"
 say "== 結束請按桌面「DEMO 關機」。"
