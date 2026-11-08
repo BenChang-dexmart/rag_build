@@ -130,6 +130,11 @@
     margin: 8px 0; padding: 9px 13px; border: 1px solid var(--warn-line); border-left-width: 3px; border-radius: 8px;
     background: var(--warn-soft); color: #5c4310; font-size: 15px; line-height: 1.6;
   }
+  .more-toggle {
+    display: inline-flex; align-items: center; margin: 2px 0 4px; padding: 3px 10px; border: 1px solid var(--line);
+    border-radius: 7px; background: var(--surface); color: var(--accent); font-size: 14px; font-weight: 600;
+  }
+  .more-toggle:hover { background: var(--accent-soft); border-color: var(--accent-line); }
   .cite {
     display: inline-flex; align-items: center; justify-content: center; min-width: 21px; height: 21px; margin: 0 2px;
     padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--subtle);
@@ -593,6 +598,30 @@
     });
   }
   const KIND_LABEL = { principle: "工程原理", inference: "工程推論", check: "建議檢查" };
+  function collapseRuns(reply) {
+    // Runs of more than 5 cited lines show the first 4; the rest stay one click away (and in the evidence panel).
+    const kids = Array.prototype.slice.call(reply.children);
+    let run = [];
+    function flush() {
+      if (run.length > 5) {
+        const extra = run.slice(4);
+        extra.forEach(function (el) { el.classList.add("hidden"); });
+        const more = node("button", "more-toggle", "顯示其餘 " + extra.length + " 句手冊依據");
+        more.type = "button";
+        more.setAttribute("aria-expanded", "false");
+        more.addEventListener("click", function () {
+          const open = more.getAttribute("aria-expanded") !== "true";
+          extra.forEach(function (el) { el.classList.toggle("hidden", !open); });
+          more.setAttribute("aria-expanded", open ? "true" : "false");
+          more.textContent = open ? "收合手冊依據" : "顯示其餘 " + extra.length + " 句手冊依據";
+        });
+        run[run.length - 1].after(more);
+      }
+      run = [];
+    }
+    kids.forEach(function (el) { if (el.dataset.cited) run.push(el); else flush(); });
+    flush();
+  }
   function renderAnswer(answer) {
     const reply = node("div", "reply");
     answer.rows.forEach(function (row) {
@@ -606,10 +635,12 @@
         appendRich(body, row.text, answer);
         body.appendChild(citeButton(answer, row.label));
         el.appendChild(body);
+        el.dataset.cited = "1";
       } else if (row.type === "cited") {
         el = node("div", "row");
         appendRich(el, row.text, answer);
         el.appendChild(citeButton(answer, row.label));
+        el.dataset.cited = "1";
       } else if (KIND_LABEL[row.type]) {
         el = node("div", "row kind " + row.type);
         const no = row.type === "principle" ? (row.text.match(/^[^：:\d]*(\d+)/) || [])[1] : null;
@@ -623,6 +654,7 @@
       }
       reply.appendChild(el);
     });
+    collapseRuns(reply);
     return reply;
   }
   function renderSources(answer) {
@@ -687,8 +719,17 @@
     const dots = node("span", "dots");
     dots.appendChild(node("span")); dots.appendChild(node("span")); dots.appendChild(node("span"));
     indicator.appendChild(dots);
-    indicator.appendChild(document.createTextNode(selectedMode === "think" ? "正在查閱手冊並推論，約需 1 分鐘" : "正在查閱手冊"));
+    const label = selectedMode === "think" ? "正在查閱手冊並推論" : "正在查閱手冊";
+    const hint = selectedMode === "think" ? "（思考模式約需 1–2 分鐘）" : "";
+    const text = document.createTextNode(label + hint);
+    indicator.appendChild(text);
     view.bubble.appendChild(indicator);
+    const started = Date.now();
+    const timer = window.setInterval(function () {
+      if (!document.body.contains(view.article)) { window.clearInterval(timer); return; }
+      const s = Math.floor((Date.now() - started) / 1000);
+      text.nodeValue = label + "，已等待 " + s + " 秒" + hint;
+    }, 1000);
     scrollNewest(view.article);
     return view.article;
   }
