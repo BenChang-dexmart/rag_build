@@ -92,3 +92,12 @@ ssh -p 2222 -i ~/.ssh/isaac_gpu ubuntu@127.0.0.1 'bash /home/ubuntu/demo_2997be4
 會停止服務、將新目錄保留成 `~/rag_2997be4_rollback`、把 `~/rag_c4ee2ec` 放回 `~/rag`，移除本次 service override，執行舊版 `demo/install.sh` 後 reset/start。不要刪除 `rag_2997be4_rollback`：它保留新安裝的 venv symlink；還原後原 venv 路徑正常。只適用於 switch 已移動舊目錄之後；若在解壓前失敗，舊 `~/rag` 本來就未改動。rollback 不取消 rehearsal 正在執行的關機 timer；應在 rehearsal 已結束後執行。此操作不是關機流程，使用完仍須 stop/wait。
 
 本機 `gpu_job/mvp3_job_demo_c4ee2ec.tgz` 保持原樣（sha256 `ae2582fa5ed808f0f0fff44351e2b58d6835c18cf012788aa6e9030b40fa30e3`）。
+
+## 11/8 晚：新版頁面已上主機（commit c2362fb）
+
+- 只換了主機 `~/rag/demo/static/index.html`（server 每次請求重讀，不需重啟）；問答程式仍是 2997be4。
+- sha256 `ffc431136732e47156b5046998fc0bb1db72ca57192499bcd2b8b4bf021b12b0`；舊頁面保留在同目錄 `index.html.2997be4`（sha256 `9a89a662…`）。
+- 11/9 檢查：`curl -s http://127.0.0.1:8800/ | sha256sum` 應等於上面的值。
+- 頁面退回（主機開著、2222 通道已通，一個指令）：
+  `ssh -p 2222 -i ~/.ssh/isaac_gpu ubuntu@127.0.0.1 'cp -p ~/rag/demo/static/index.html.2997be4 ~/rag/demo/static/index.html'`
+- 模式切換會記在瀏覽器（localStorage）；展示前確認輸入框下方是「一般」。思考題約 80 秒。
