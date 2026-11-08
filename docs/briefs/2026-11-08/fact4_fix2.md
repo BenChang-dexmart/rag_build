@@ -1,0 +1,13 @@
+# Fact-4 fix 2 — older-claim drop also when the older row is flagged (Codex dev)
+
+Read first: /data/Dexmart/rag/reviews/2026-11-08-fable-Fact4-next.md (the decision), /data/Dexmart/rag/docs/MILESTONES.md "## Fact-4" and Fact-3 item 1. Work in /data/Dexmart/rag-post (branch post-demo). Do not commit; claude_2 commits after review.
+
+Sealed rule: files under /data/*-sealed hold sealed questions and replies. You may run scripts over them and write outputs there, but never print, copy or summarise question, reply, quote or claim text. Report ids and counts only.
+
+## Tasks
+1. Local chunks for the Fact-4 index: rag-post/index_mvp3 is a symlink to the frozen DEMO index, so recheck would resolve old chunk text. Build chunks only (no embedding) from the current corpus_v3/src with the same ingest/build path the host used (gpu_fact4.sh / mvp_index), into rag-post/index_fact4/ (gitignored or outside git). Verify every chunk_id in the four Fact-4 answers files resolves: /data/mvp9-sealed/fact4/f3/answers.jsonl, /data/mvp8-sealed/fact4/f2/answers.jsonl, /data/hw1-sealed/fact4/hw1/answers.jsonl, rag-post/gpu_job/fact4/dev/answers.jsonl. Print counts (total, resolved, missing). Add `--index DIR` to `mvp4.py recheck` (default unchanged).
+2. Fix in mvp4.py `revision_pairs()`: delete the early return on `[手冊不一致|手冊疑似錯誤|待確認]` in the older-side row (Fable 11-08: those flags mark the older cell itself as wrong, so the newer claim must win). Keep `newer_flagged()` and `ruling()` as they are. Tests in test_mvp4.py: positive (older row carries both `[中英版不一致]` and `[手冊不一致：…]`, older claim dropped, newer kept); negative (newer side flagged → nothing dropped; ruling row → nothing dropped). Full test suite passes.
+3. Offline recheck with `--full --index rag-post/index_fact4` on the four Fact-4 sets (outputs next to each input, e.g. /data/hw1-sealed/fact4/hw1_fix2/answers.jsonl, /data/mvp8-sealed/fact4/f2_fix2/, /data/mvp9-sealed/fact4/f3_fix2/, rag-post/gpu_job/fact4/dev_fix2/). Questions: /data/mvp9-sealed/mvp9_holdout.jsonl, /data/mvp8-sealed/mvp8_holdout.jsonl, /data/hw1-sealed/hw1_holdout.jsonl, eval/mvp3_dev.jsonl. First, a control: recheck with the fix reverted must reproduce the stored replies (count of rows that differ must be 0, or report which ids and why).
+4. Report per set: ids whose status or claims changed, claims dropped / gained per id (counts only), and whether q6h4-030 lost a claim. Also count over all four sets: replies citing a row with an older-side flag, and among them replies with two claims of different values.
+
+Write the report to docs/briefs/2026-11-08/fact4_fix2.out (ids and counts only).

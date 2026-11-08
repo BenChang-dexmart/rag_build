@@ -711,15 +711,13 @@ def annotation_line(claim: dict) -> tuple[int, str, list[str]]:
 
 
 def revision_pairs(claim: dict) -> list[dict]:
-    """Only the annotated, unflagged older-side PH-2 newer_pair cases qualify."""
+    """Annotated older-side PH-2 newer_pair cases qualify, even when that older row is flagged."""
     doc = claim["cite"][0]
     pair = re.sub(r"-(en|zh)$", "", doc)
     newer = NEWER.get(pair)
     if not newer or doc != pair + ("-zh" if newer == "en" else "-en"):
         return []
     page, line, _ = annotation_line(claim)
-    if re.search(r"\[(手冊不一致|手冊疑似錯誤|待確認)", line):
-        return []
     q = mvp_index.ws(claim["quote"])
     older = "zh" if newer == "en" else "en"
     out = []
@@ -1111,6 +1109,7 @@ def main() -> int:
     ap.add_argument("--src", type=Path, help="rerender: answers file to rebuild")
     ap.add_argument("--out", type=Path, help="rerender: new answers file (must not exist)")
     ap.add_argument("--full", action="store_true", help="recheck every row and accept both gains and losses")
+    ap.add_argument("--index", type=Path, default=retrieve.INDEX, help="recheck: chunk index directory")
     a = ap.parse_args()
     if a.cmd == "demo":
         demo()
@@ -1123,6 +1122,7 @@ def main() -> int:
     elif a.cmd == "rerender":
         rerender(a.src, a.out, a.questions)
     elif a.cmd == "recheck":
+        retrieve.benchmark.CHUNKS = a.index / "chunks.jsonl"
         recheck(a.src, a.out, a.questions, full=a.full)
     elif a.cmd == "requests":
         requests(questions(a.questions), models=tuple(a.models), ks=tuple(a.ks))

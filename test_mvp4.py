@@ -1,5 +1,8 @@
 """Fact-2 claim checks: synthetic evidence only, no model or index writes."""
 import itertools
+import json
+from pathlib import Path
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -177,6 +180,74 @@ class ClaimCheck(unittest.TestCase):
 class ExistingChecks(unittest.TestCase):
     def test_mvp4_self_checks(self):
         M.demo()
+
+
+class FlaggedRevision(unittest.TestCase):
+    def setUp(self):
+        self.tag = "[中英版不一致：zh p1 = 32 registers；en p1 = 16 registers]"
+        self.sources = {}
+        for target, kwargs in (
+                ("src_lines", {"side_effect": lambda doc: self.sources[doc]}),
+                ("pages_of", {"return_value": {1: "32 registers 16 registers"}}),
+                ("titles", {"return_value": {"dev-com-zh": "Chinese", "dev-com-en": "English"}}),
+                ("rulings", {"return_value": []})):
+            mock = patch.object(M, target, **kwargs)
+            mock.start()
+            self.addCleanup(mock.stop)
+        M.table_rows.cache_clear()
+        self.addCleanup(M.table_rows.cache_clear)
+
+    def response(self, older_flag="", newer_flag="", winner=True):
+        chunks, claims = [], []
+        for doc, value, flag in (("dev-com-zh", "32 registers", older_flag),
+                                 ("dev-com-en", "16 registers", newer_flag)):
+            raw = "| Limit | " + value + " " + self.tag + flag + " |"
+            self.sources[doc] = [(1, M.mvp_index.ws(raw), raw)]
+            chunks.append({"doc_id": doc, "text": raw, "pages": [1, 1]})
+            claims.append({"text": "Limit " + value + ".", "quote": value, "passage": len(chunks)})
+        return M.answer({"question": "What is the limit?"},
+                        {"text": json.dumps({"status": "answer", "claims": claims if winner else claims[:1]})}, chunks)
+
+    def test_flag_on_older_row_drops_old_claim_and_notices_winner(self):
+        for flag in ("手冊不一致", "手冊疑似錯誤", "待確認"):
+            with self.subTest(flag=flag):
+                result = self.response(older_flag="[" + flag + "：32 registers]")
+                self.assertEqual([c["text"] for c in result["claims"]], ["Limit 16 registers."])
+                self.assertEqual([c["text"] for c in result["dropped"]], ["Limit 32 registers."])
+                self.assertEqual(result["dropped"][0]["reason"], "superseded by kept winning-revision claim")
+                self.assertEqual(len(result["claims"][0]["revision_notices"]), 1)
+                self.assertIn("older (Chinese)", result["reply"])
+
+    def test_flagged_old_claim_stays_without_winner(self):
+        result = self.response(older_flag="[手冊不一致：32 registers]", winner=False)
+        self.assertEqual(len(result["claims"]), 1)
+        self.assertEqual(result["dropped"], [])
+
+    def test_newer_flag_keeps_both_claims(self):
+        for flag in ("手冊疑似錯誤", "待確認"):
+            with self.subTest(flag=flag):
+                result = self.response(older_flag="[手冊不一致：32 registers]",
+                                       newer_flag="[" + flag + "：16 registers]")
+                self.assertEqual(len(result["claims"]), 2)
+                self.assertEqual(result["dropped"], [])
+
+    def test_pair_ruling_keeps_both_claims(self):
+        ruling = {"state": "VERIFIED_DOCUMENT_FACT", "en": "Reviewed value", "zh": "審核值"}
+        with patch.object(M, "ruling", side_effect=lambda doc, page, kind, note, line:
+                          ruling if kind == "中英版不一致" else None):
+            result = self.response(older_flag="[手冊不一致：32 registers]")
+        self.assertEqual(len(result["claims"]), 2)
+        self.assertEqual(result["dropped"], [])
+
+
+class RecheckIndex(unittest.TestCase):
+    def test_cli_uses_selected_index_and_preserves_default(self):
+        for option, expected in (([], M.retrieve.INDEX), (["--index", "/tmp/synthetic-index"], Path("/tmp/synthetic-index"))):
+            with self.subTest(option=option), patch.object(sys, "argv", ["mvp4.py", "recheck", *option]), \
+                    patch.object(M.retrieve.benchmark, "CHUNKS"), patch.object(M, "recheck") as recheck:
+                M.main()
+                recheck.assert_called_once()
+                self.assertEqual(M.retrieve.benchmark.CHUNKS, expected / "chunks.jsonl")
 
 
 if __name__ == "__main__":
