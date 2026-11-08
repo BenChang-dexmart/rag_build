@@ -4602,6 +4602,13 @@ claude_2 2026-11-07 on Fable's two open items (operator handover 「你全部接
 
 ### Result
 
+- 2026-11-08 GPU (post-demo 4a387df + fix round, `gpu_fact4.sh`, int4 tier 40 / max-len 24576): host 03:15–04:29 台灣時間 (≈ 1.25 h, ≈ US$4); the host shut itself down, the watcher fetched results and confirmed state=stopped. All 5 stages complete (index 1,850 chunks, F3 231, F2 修正後 211, the 206, dev150). Labels: 300 rows labelled, 91 unlabelled (target ≤ 100 met).
+  - **F3 first score (mvp9, n = 231, high-risk 88):** judge A 223 / 231 = 96.5 % with 1 factual error (q9h11-039); judge B 224 / 231 = 97.0 %, 0 errors; judge C (tie-break) q9h11-039 correct → 2 of 3 no error. **Answered 224 / 231 = 97.0 %, confirmed factual errors 0, high-risk errors 0: F3 pass numbers met.** Not answered (7): claim_check 3 (q9h12-040 page-split table row, q9h13-010 bare vs `h` hex, q9h13-028 identifier only in heading), llm 3 (q9h10-048 off-target, q9h10-081 title-line quote, q9h11-057 twin passage named), route 1 (q9h10-026 clarify). No dimension question among them. Files `/data/mvp9-sealed/fact4/judge_{A,B}_f3.jsonl`, `judge_C_f3.jsonl`, `layer_trace.jsonl`.
+  - **F2 修正後 (reported, not the pass; first score 92.9 % kept):** both judges 203 / 211 = 96.2 % (was 196); 55 replies changed; the 5 dimension abstains plus q8h9-026 now answered correctly; q8h8-052 wrong_page fixed; worse none. Errors: judge B 0; judge A keeps its single-judge q8h7-041 / q8h8-023 from C1 (q8h8-023 cleared by judge C 11/7) → confirmed 0.
+  - **dev150:** 150 / 150, 0 errors, 21 wording changes, no verdict change (both judges).
+  - **206:** both judges 198 / 206 = 96.1 % (C1 200). Worse: q3h1-012 (answer → abstain, llm quote stitched from two table lines, top-10 same), q3h2-027 (correct → incomplete, still answered), **q6h4-030 new factual error, high-risk wiring, wrong_value, confirmed by judges A, B and C.** Layer: llm / claim check — a cell the corpus marks `[手冊不一致]` passes the claim check and the Fact-3 item 1 older-claim drop skips such rows, so contradictory claims stay; top-10 set same (ranks 7/8 swapped, one `[判讀]` chunk, not gold). No `[判讀]` label found wrong. Better: q6h3-003. **Regression rule not met (new confirmed error on the 206).**
+  - Verdict: F3 pass numbers met; Fact-4 not passed because of the 206 regression. Next: Fable decides the fix (same failure mechanism class, generic rule only).
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
