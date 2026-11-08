@@ -1,0 +1,24 @@
+{
+  "chunks": 1850,
+  "reference_chunks_sha256": "66c766a754e3247299ac50f0a4b1406a10bb2c492fa1c76e0485286a0a0d7d68",
+  "candidate_chunks_sha256": "66c766a754e3247299ac50f0a4b1406a10bb2c492fa1c76e0485286a0a0d7d68",
+  "text_sha256": "9a195bde4521f62235d0833709c719941f85247ba39ecbbf6d5e2d323d0cc577",
+  "corpus_hash": "b88b64a9da91803075b190cc9784d39ac2f956e18fbbff682dcfadd13ffa58c1",
+  "full_rows_equal": true,
+  "ordered_keys_equal": true,
+  "full_blocks_equal": true,
+  "fact4_dense_document_keys": 1847,
+  "fact4_dense_sha256": "dd88dbe5aa2f61e5956de4f3e883aafa20a36e939f3aa9962868511876ea2b55",
+  "cache": "built live fp32 cache; Fact-4 has scores, no document ColBERT tensors",
+  "dense_check_min_cos": 0.9999997019767761,
+  "cache_sha256": "7bd482366520550fe26d46cda0ed69e9b8e3e326e4d0decb6378aa73183fdc26",
+  "graph_edges": 2417,
+  "graph_sha256": "524abc1075d051758fbbd22f3643882be49d1cb90be20cd28743516a40efc3c2",
+  "installed_index": "index_mvp3",
+  "reused_index_files": [
+    "chunks.jsonl",
+    "blocks.jsonl",
+    "report.json"
+  ],
+  "query_scores_copied": false
+}
