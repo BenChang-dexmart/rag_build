@@ -31,6 +31,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   操作員 11/7「你全部接手 我只看結果」→ claude_2 決定：(1) 尺寸圖補標籤（只指向圖不算答）；(2) 驗收看 F3 第一分，F2 修正後只列參考；(3) 看圖用 Codex，不等 agy。
 - [ ] 週一 DEMO 換成 rag-post 2997be4（F3 97.0 % 版）@claude_2
   操作員 11/8 12:2x「我要讓demo是97%的那版」。Codex 寫打包＋主機切換（舊版留 ~/rag_c4ee2ec 可一鍵切回）＋自動關機彩排（一般 10 題、思考 8 題、兩輪追問）＋watcher（brief rag-post/docs/briefs/2026-11-08/demo_switch.md）→ rag-reviewer → 今晚 21:30 前開機彩排、自動關機確認 stopped。
+  11/8 12:15 操作員「先暫停吧 我要出門了晚點再用」→ Codex 中途停止（半成品未提交：rag-post demo_switch*.sh／.py、gpu_demo_rehearsal.sh、eval/fact4/test_tools.py），GPU 未開（stopped）。恢復時：重跑 brief（Codex 會接著現有檔案做）→ rag-reviewer → 彩排。
 - [x] Fact-4 尺寸圖補標籤＋兩條核對規則＋新盲測 F3 @claude_2 2026-11-08（數字達到，PASSED 待操作員）
   規格 MILESTONES「## Fact-4」（Fable 挑戰後 673c47f）。操作員 11/7 20:10「希望星期一前可以做完所有事情」→ 改並行，目標週日 GPU、週日晚報告。
   A 補標籤：工具 rag-reviewer 有條件通過（reviews/2026-11-07-Fact4-A0.md）。Claude 讀圖 1（Opus）302 標／102 空、讀圖 2（Sonnet）310／94，都開了 52 張圖；兩讀一致 259 列、不一致 62、都空 70。claude_2 對圖抽查 10 列：10 對。第三位讀圖（Opus）看 71 列分歧中（與其中一位一致才留）。
