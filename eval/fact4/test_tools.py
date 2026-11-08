@@ -101,7 +101,7 @@ def test_dev_ids_cli():
 
 def test_current_corpus_counts():
     src, idx = [dim_rows.summarize(ts) for ts in (dim_rows.source_tables(), dim_rows.index_tables())]
-    assert (src["tables"], src["rows"], src["unlabelled"]) == (55, 404, 391)
+    assert (src["tables"], src["rows"], src["unlabelled"]) == (55, 404, 91)
     assert (idx["chunks"], idx["tables"], idx["rows"], idx["unlabelled"]) == (32, 56, 413, 400)
 
 
