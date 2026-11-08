@@ -25,6 +25,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [x] DEMO 頁面改版（企業風格、引用標號＋證據面板），已上 GPU 主機並實機驗證 @claude_2 2026-11-08
   操作員 11/8 決定：兩欄、淺色＋深藍、適中密度、面板點引用才開、「已核對 N 處引用」、不顯示秒數與模型、標題「技術支援助理」。rag-post commit 4469064 → 1251f43 → c2362fb；Codex 2 輪（第 2 輪 PASS）、rag-reviewer 有條件通過（3 項已修）。審查原文 rag-post reviews/2026-11-08-DEMO-UI.md、截圖 reviews/2026-11-08-demo-ui/。
   主機只換 index.html（sha256 ffc43113…），問答仍 2997be4；舊頁 index.html.2997be4 可一行退回（RUNBOOK）。GPU 19:47–20:32 約 45 分，已確認 stopped。
+  21:11–21:23 第二輪（commit 20d2724）：等待計時、思考依據超過 5 句先顯示 4 句、範例題重排；Codex 第 3 輪 PASS；實機確認後 GPU 已 stopped。講稿 rag-post docs/demo/2026-11-09-DEMO-SCRIPT.md。
   已知（DEMO 後）：思考模式 g3d-002 的 reply 行內引用與 claims 記錄頁碼不一致（後端 reason.py）。
 - [ ] 11/7 驗收前最後衝刺（操作員 11/7 13:30「星期一要驗收…交給你了…GPU一定要記得關機」）@claude_2
   原則：週一預設用彩排過的凍結版 c4ee2ec；新版在 GPU 實測（dev150、206 無新錯誤、DEMO 10 題相同或更好、網頁重新彩排）才換，舊版留主機備援。
