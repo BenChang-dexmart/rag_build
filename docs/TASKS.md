@@ -92,6 +92,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   11/8 前 Graph-1 驗收通過才整合；否則 DEMO 用現行版本。
 
 ## 未來計畫
+- [ ] UI-1 工程技術助理網頁：第一輪規劃完成，等操作員 D1–D5 @claude_2
+  規劃 rag-post docs/UI-1-PLAN.md（2026-11-08）：推薦 Vite+React+TS+Tailwind+shadcn 靜態建置、由 Python 送出；階段串流（SSE）不做 token 串流；缺口：矛盾 notes 沒有結構欄位、多輪狀態只有一格 pending。DEMO 後開工。
 - [ ] 資料夾搬家（DEMO 後）@claude_2
   依 docs/FILEMAP.md 提案搬進 archive/，同步凍結清單與測試。
 - [ ] 多輪對話（漸進式診斷多輪版）@claude_2
