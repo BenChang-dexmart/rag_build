@@ -343,7 +343,7 @@
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
     </button>
   </div>
-  <ol class="ev-list" id="ev-list"></ol>
+  <ol class="ev-list" id="ev-list" tabindex="0" aria-label="引用清單"></ol>
 </aside>
 
 <script>
@@ -439,6 +439,7 @@
   function cleanQuote(text) {
     // Manual tables arrive as "| a | b |" rows; show the cells separated by " · ".
     return String(text || "").replace(/<!--[\s\S]*?-->/g, "").replace(/<br\s*\/?>/gi, "；")
+      .replace(/\|\s+\|(?=\s*\S)/g, "|\n|")
       .split("\n").map(function (line) {
         const t = line.trim();
         if (!/^\|.*\|$/.test(t)) return t;
@@ -507,13 +508,23 @@
     const used = new Set();
     const evidence = [];
     const rows = [];
-    function findClaim(text, label) {
+    function claimPage(c) {
+      if (Array.isArray(c.pages) && c.pages.length) return String(c.pages[0]);
+      return Array.isArray(c.cite) ? String(c.cite[1]) : "";
+    }
+    // A claim belongs to a reply line when its text is in the line and it cites the same page (and title, when known).
+    // The same sentence can come from two manuals, so text alone is not enough.
+    function fits(j, text, title, page) {
+      const c = claims[j];
+      const t = c && c.text ? c.text.trim() : "";
+      if (!t || used.has(j) || text.indexOf(t) === -1) return false;
+      if (page && claimPage(c) && claimPage(c) !== page) return false;
+      return !(title && c.title && c.title !== title);
+    }
+    function findClaim(text, label, title, page) {
       const k = label ? Number(label) - 1 : -1;
-      if (k >= 0 && claims[k] && claims[k].text && text.indexOf(claims[k].text.trim()) !== -1 && !used.has(k)) return k;
-      for (let j = 0; j < claims.length; j++) {
-        const t = claims[j] && claims[j].text ? claims[j].text.trim() : "";
-        if (t && !used.has(j) && text.indexOf(t) !== -1) return j;
-      }
+      if (k >= 0 && k < claims.length && fits(k, text, title, page)) return k;
+      for (let j = 0; j < claims.length; j++) if (fits(j, text, title, page)) return j;
       return -1;
     }
     String(data.reply || "").split("\n").forEach(function (line) {
@@ -527,7 +538,7 @@
         const nm = !lm && body.match(/^(\d+)\.\s+/);
         if (nm) { num = nm[1]; body = body.slice(nm[0].length); }
         if (!label) label = String(evidence.length + 1);
-        const j = findClaim(body, lm ? label : null);
+        const j = findClaim(body, lm ? label : null, m[1], (m[2] || m[3]).split("–")[0]);
         if (j >= 0) used.add(j);
         const claim = j >= 0 ? claims[j] : null;
         evidence.push({
@@ -599,7 +610,8 @@
         el.appendChild(citeButton(answer, row.label));
       } else if (KIND_LABEL[row.type]) {
         el = node("div", "row kind " + row.type);
-        el.appendChild(node("span", "label", KIND_LABEL[row.type]));
+        const no = row.type === "principle" ? (row.text.match(/^[^：:\d]*(\d+)/) || [])[1] : null;
+        el.appendChild(node("span", "label", KIND_LABEL[row.type] + (no ? " " + no : "")));
         const body = node("span");
         appendRich(body, row.text.replace(/^[^：:]*[：:]\s*/, ""), answer);
         el.appendChild(body);

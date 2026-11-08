@@ -1,0 +1,5 @@
+demo/static/index.html:604: must-fix: Rendering strips principle numbers: recorded rows 11 and 14 lose “原理 2/3” and “Principle 2” while inferences still reference them. Preserve the numbers in the displayed labels.
+demo/static/index.html:534: must-fix: Recorded row 17’s markers [2] and [5] label quotes from dev-um-zh page 28 as dev-ss page 7. The parser combines reply citation metadata with the matched claim’s quote. Use the matched claim’s document/page metadata for its quote.
+demo/static/index.html:346: should-fix: The evidence list cannot receive keyboard focus in older browsers; focus lands on the heading outside its scroll container, leaving long evidence inaccessible through normal keyboard scrolling. Add tabindex="0" and an accessible label to the list.
+
+VERDICT: FAIL
