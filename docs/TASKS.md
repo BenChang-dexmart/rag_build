@@ -101,6 +101,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - [ ] UI-1 工程技術助理網頁：第一輪規劃完成，等操作員 D1–D5 @claude_2
   規劃 rag-post docs/UI-1-PLAN.md（2026-11-08）：推薦 Vite+React+TS+Tailwind+shadcn 靜態建置、由 Python 送出；階段串流（SSE）不做 token 串流；缺口：矛盾 notes 沒有結構欄位、多輪狀態只有一格 pending。DEMO 後開工。
 - [ ] HW-2 低成本主機實測（DEMO 後）@claude_2
+  操作員 11/9：「直接定案A 不用等實測」→ 部署報告定案方案 A（二手 RTX 3090 24 GB 整機 NT$4.5–7 萬），B 32 GB／C 48 GB 為備案。HW-2 改為到貨驗收（同 HW-1 標準）；AWS 上的事前實測可選做。
   操作員 11/9：檢索全放 CPU／RAM（手冊側已離線算好），GPU 只放 27B int4 回答模型；測 24 GB 與 32 GB，重排放 CPU 或留 GPU 兩種；主要組合＝24 GB＋重排留 GPU（最省方案 A：二手 RTX 3090 整機 NT$4.5–7 萬，也要量同時處理題數）。過關照 HW-1 item 3（dev150＋206 對 48 GB 基準不退步，錯誤不增、回答率差 ≤ 2 點）＋一般問答 ≤ 15 秒。約 1–2 h、US$5 內、自動關機。通過則部署報告改推 24／32 GB 卡（報告 https://claude.ai/artifact/SejqfPXPhQirfccidrK43U）。
 - [ ] 資料夾搬家（DEMO 後）@claude_2
   依 docs/FILEMAP.md 提案搬進 archive/，同步凍結清單與測試。
