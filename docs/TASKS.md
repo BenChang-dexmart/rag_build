@@ -102,6 +102,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   規劃 rag-post docs/UI-1-PLAN.md（2026-11-08）：推薦 Vite+React+TS+Tailwind+shadcn 靜態建置、由 Python 送出；階段串流（SSE）不做 token 串流；缺口：矛盾 notes 沒有結構欄位、多輪狀態只有一格 pending。DEMO 後開工。
 - [ ] 資料夾搬家（DEMO 後）@claude_2
   依 docs/FILEMAP.md 提案搬進 archive/，同步凍結清單與測試。
+  2026-11-09 操作員「整理一下rag資料夾吧 非常凌亂」→ 開分支 tidy（worktree /data/Dexmart/rag-tidy，從 post-demo）交 Codex；master／rag-post 不動，DEMO 後併回。brief rag-tidy/docs/briefs/2026-11-09/tidy.md。
 - [ ] 多輪對話（漸進式診斷多輪版）@claude_2
 - [ ] Deploy-1：T48 主機＋路由＋工單、公司 Google 登入 @claude_2
 - [ ] 數據中台：手冊單一來源＋版本 @claude_2
