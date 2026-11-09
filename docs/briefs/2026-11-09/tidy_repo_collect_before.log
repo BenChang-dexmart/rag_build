@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_ ERROR collecting .venv/lib/python3.14/site-packages/accelerate/test_utils/scripts/external_deps/test_checkpointing.py _
+ImportError while importing test module '/data/Dexmart/rag-tidy/.venv/lib/python3.14/site-packages/accelerate/test_utils/scripts/external_deps/test_checkpointing.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../rag/.venv/lib/python3.14/site-packages/accelerate/test_utils/scripts/external_deps/test_checkpointing.py:18: in <module>
+    import evaluate
+E   ModuleNotFoundError: No module named 'evaluate'
+=========================== short test summary info ============================
+ERROR .venv/lib/python3.14/site-packages/accelerate/test_utils/scripts/external_deps/test_checkpointing.py
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+no tests collected, 1 error in 9.66s

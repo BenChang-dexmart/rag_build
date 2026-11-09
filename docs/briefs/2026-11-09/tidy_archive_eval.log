@@ -1,0 +1,46 @@
+.....................F....                                               [100%]
+=================================== FAILURES ===================================
+_______ test_gen6_briefs_pass_the_selfcheck_and_a_dirty_plan_is_refused ________
+
+gen6 = <module 'gen6' from '/home/ben/dexmart-rag-sealed/bv6/gen6.py'>
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1080/test_gen6_briefs_pass_the_self0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72d4b59b6810>
+
+    def test_gen6_briefs_pass_the_selfcheck_and_a_dirty_plan_is_refused(gen6, tmp_path, monkeypatch):
+        monkeypatch.setattr(gen6, "R", str(HERE))
+        plan = [{"batch": "ho6-H01", "set": "holdout", "kind": "product", "doc": "pji57", "lang": "zh", "ref": "short",
+                 "quotas": {"exact_spec": 1}, "slots": {"pji57:1": 1}, "phrasing": bv2.BV6_PHRASING["zh"], "roles": ["a", "b"]},
+                {"batch": "ho6-H02", "set": "holdout", "kind": "product", "doc": "pji", "lang": "en", "ref": "compare",
+                 "quotas": {"cross_product_disambiguation": 1}, "slots": {"pji57:1": 1}, "phrasing": bv2.BV6_PHRASING["en"], "roles": ["a", "b"]}]
+        for ref, kind, doc in (("none", "product", "pji"), ("alias", "product", "pji78"), ("probe", "canopen", "canopen"), ("", "cross", "cross"),
+                               ("", "mit", "mit"), ("", "nonanswerable", "-"), ("", "canopen", "canopen")):
+            plan.append({**plan[0], "batch": f"ho6-H{len(plan) + 1:02d}", "kind": kind, "doc": doc, "ref": ref, "angle": "x"})
+        (tmp_path / "plan.json").write_text(json.dumps(plan), "utf-8")
+        for r in plan:
+>           text = gen6.build("writer", [r["batch"]])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+archive/eval/test_bv6.py:489: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:190: in build
+    return selfcheck({"writer": lambda: writer(args[0]), "verifier": lambda: verifier(args[0], args[1:] or None),
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:190: in <lambda>
+    return selfcheck({"writer": lambda: writer(args[0]), "verifier": lambda: verifier(args[0], args[1:] or None),
+                                        ^^^^^^^^^^^^^^^
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:117: in writer
+    {rules(r)}
+     ^^^^^^^^
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:51: in rules
+    als, doc, ref, kind = _aliases(), b["doc"], b["ref"], b["kind"]
+                          ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _aliases():
+>       reg = json.load(open(R + "/product_registry.json"))["products"]
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/archive/eval/product_registry.json'
+
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:42: FileNotFoundError
+=========================== short test summary info ============================
+FAILED archive/eval/test_bv6.py::test_gen6_briefs_pass_the_selfcheck_and_a_dirty_plan_is_refused
+1 failed, 25 passed in 3.88s

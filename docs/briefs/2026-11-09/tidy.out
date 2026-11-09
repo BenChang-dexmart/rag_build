@@ -1,0 +1,22 @@
+完成：42 檔封存，內容不變；根目錄 `.py/.sh` **106 → 65**。[完整逐檔搬移表](/data/Dexmart/rag-tidy/docs/briefs/2026-11-09/tidy_report.md:7)
+
+| 原檔案群 | 去向 |
+|---|---|
+| pipeline／qc／convert_pdf | `archive/Parsing/` |
+| Generation-1 專用工具與測試 | `archive/Generation-1/` |
+| 舊 GPU／Filter／LLM／MVP／HW 工具 | `archive/<stage>/` |
+| bv10、早期回歸測試 | `archive/eval/` |
+| 一次性關機 watcher | `archive/Reason-1/` |
+
+測試結果（pass／fail／error／skip，JUnit 案例數）：
+
+| 範圍 | 搬前 | 搬後 |
+|---|---|---|
+| live 824 題 | 727／63／27／7 | 相同 |
+| 便宜歷史回歸 90 題 | 85／1／0／4 | 相同 |
+
+**914 個案例結果逐一相同，新增 live 失敗 0。** 其餘 575 個案例列為 archived, not run；BV6 的舊 root 綁定限制已記錄。
+
+Pack **183 → 151**：只移除 32 個封存路徑，新增 0。共享 symlink 未變動。[FILEMAP](/data/Dexmart/rag-tidy/docs/FILEMAP.md) 與 README 已更新；`bv2/gen1_sets`、`generate/g1a/replies`、`gpu_pack` 因現行引用而保留。
+
+未 commit。搬移使用暫存 Git index，變更尚未 stage。

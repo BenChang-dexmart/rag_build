@@ -1,125 +1,160 @@
 # 專案檔案地圖
 
-盤點依據：`demo/server.py` 的執行 imports、Reason-1 開關路徑、`mvp3_gpu.py` 的 `CODE`／`DATA` pack 清單、GPU 與 demo shell 腳本、`deploy/` 的 imports，以及測試 imports。特別注意：pack 用 `*.py` 收入根目錄檔案，因此「隨包上傳」不代表「DEMO 執行依賴」。以下不列出或讀取任何 sealed holdout 的內容。
+2026-11-09，操作員核准後於 `tidy` worktree 整理。盤點追查 `demo/server.py`、Reason／Fact、Deploy 的 imports、函式內 imports、shell／subprocess／字串路徑與 pack glob；未讀取 sealed 題目或 `eval/reason1/sheet_dev.jsonl`。
 
-## 現行在用
+根目錄追蹤檔由 **119 → 78**，其中 `.py/.sh` 由 **106 → 65**。共以 `git mv` 封存 42 檔（41 個原根目錄檔、1 個舊 eval 工具），42 檔內容均逐位元組不變。逐檔搬移表、測試前後比較與封包差異見 [整理報告](briefs/2026-11-09/tidy_report.md)；搬移前的逐檔測試結果見 [tidy_baseline.txt](briefs/2026-11-09/tidy_baseline.txt)。
 
-### DEMO／服務
+## 現行根目錄（逐檔保留理由）
 
-- `demo/server.py`：HTTP 問答入口、即時 T48 檢索及 MVP-4 回答檢查；由 `gpu_demo.sh` 啟動，使用者透過 `demo_up.sh` 開頁。
-- `demo/static/index.html`：聊天頁面；由 `demo/server.py` 提供。
-- `demo/questions.json`：頁面範例問題；由 `demo/server.py` 提供給瀏覽器。
-- `demo/install.sh`：GPU 主機安裝／更新 DEMO 啟動服務；由 `demo_up.sh` 遠端呼叫。
-- `demo/README.md`、`demo/BRIEF.md`、`demo/NOTES.md`：DEMO 操作、規格及已知事項，供維護者與操作員查閱。
-- `demo_lib.sh`：共用 AWS／SSM／SSH 通道函式；由 `demo_up.sh`、`demo_down.sh`、`demo_purge.sh` source。
-- `demo_up.sh`：開啟主機、上傳 `gpu_job/mvp3_job.tgz`、啟動 DEMO 並開本機頁面；操作員啟動展示時使用。
-- `demo_down.sh`：關閉通道及 GPU 主機，保留主機 DEMO 資料；操作員展示暫停時使用。
-- `demo_purge.sh`：展示結束後移除主機上的 DEMO 與資料並關機；操作員清理時使用。
-- `gpu_demo.sh`：GPU 主機啟動 vLLM 與 `demo/server.py`；由 `demo/install.sh` 設定的主機服務呼叫。
-- `llm1_host.py`：模型設定、vLLM 呼叫及 BGE-M3／ColBERT 編碼器；由 `demo/server.py`、Reason-1 推論路徑及 `gpu_demo.sh` 使用。
-- `gpu.py`：GPU rerank／分數儲存讀取；由 `demo/server.py` 和 `mvp3_gpu.py` 使用。
-- `mvp3_gpu.py`：MVP-3 GPU pack、merge、T48 rerank 常數及 Demo 開發題載入；被 `demo/server.py`、`mvp4.py` 與 GPU pack 流程直接引用。
-- `mvp4.py`：MVP-4 claims、證據檢查、引用與回覆格式；由 `demo/server.py` 及 Reason-1 事實路徑使用。
-- `requirements-gpu.txt`、`requirements-llm.txt`：GPU／LLM 主機環境依賴；安裝及 pack 主機環境使用。
+### 規範與環境
 
-### 推論 Reason-1
+| 檔案 | 保留理由 |
+|---|---|
+| `.gitignore` | 排除本機索引、模型、GPU 暫存與可重建快取。 |
+| `AGENTS.md` | Codex 工作範圍、禁止事項與交付規則。 |
+| `CLAUDE.md` | 專案 session 入口與 milestone／協作規則。 |
+| `README.md` | 現行入口、測試命令與早期檢索流程的歷史說明。 |
+| `requirements-convert.txt` | requirements-embed.txt 明列的基底 constraints；保留本機 embedding 環境依賴。 |
+| `requirements-embed.txt` | 本機檢索與 Deploy embedding／rerank 環境版本。 |
+| `requirements-gpu.txt` | 現行 DEMO／Fact pack 與主機 embedding 環境依賴。 |
+| `requirements-llm.txt` | 現行 DEMO／Reason／Fact 的 vLLM 主機環境依賴。 |
 
-- `reason.py`：Reason-1 路由、證據、推論與安全檢查；由 `demo/server.py` 在 `DEXRAG_REASON=1` 時載入，也由 `gpu_reason1.sh` 執行。
-- `cases.py`：工程案例搜尋與產品／條件相關性；由 `reason.py` 使用。
-- `spec_v3.py`：讀取 corpus_v3 規格表並提供型號選擇／篩選；由 `reason.py` 使用。
-- `index/spec_v3.jsonl`、`index/cases.jsonl`：Reason-1 規格紀錄與核准案例索引；執行時由 `spec_v3.py`、`cases.py` 載入（本機生成索引，不追蹤）。
-- `eval/reason1/ai_dev.jsonl`、`eval/reason1/cases_seed.jsonl`：Reason-1 開發題與案例種子；GPU runner 與案例整理流程使用，不是線上請求資料。
-- `gpu_reason1.sh`：在操作員控制的 GPU 主機跑 Reason-1 dev 與對照；依賴 `reason.py`、`eval/reason1/score.py`、`eval/reason1/compare.py`。
-- `reason1_gpu_up.sh`、`reason1_gpu_fetch.sh`：Reason-1 GPU 主機工作目錄上傳／輸出取回輔助腳本；由操作員配合 `gpu_reason1.sh` 使用。
-- `eval/reason1/score.py`、`eval/reason1/compare.py`：Reason-1 結果評分及兩路輸出比較；由 `gpu_reason1.sh` 呼叫。
+### 現行程式、設定與操作入口
 
-### 檢索與索引
+| 檔案 | 保留理由 |
+|---|---|
+| `agy_run.sh` | COLLABORATION 現行看圖、出題與備援開發入口；本次未執行。 |
+| `answer_check.py` | mvp_answer 使用的 claims 規則檢查；仍引用 generate、g1a、lookup、package2。 |
+| `cases.py` | reason 的工程案例載入、產品與條件篩選。 |
+| `cli.py` | 現行 retrieve 檢索 CLI；保留人工檢查入口。 |
+| `codex_run.sh` | COLLABORATION 現行開發派工入口；綁原工作目錄，本次未執行。 |
+| `corpus.json` | 舊檢索／Deploy corpus 設定，且仍列在 DEMO pack。 |
+| `demo_down.sh` | 操作員停止展示與通道的入口。 |
+| `demo_lib.sh` | demo_up／down／purge 共用通道函式。 |
+| `demo_purge.sh` | 操作員展示結束後清理主機的入口。 |
+| `demo_switch.py` | 現行展示版本切換、固定版本 pack 與彩排驗證工具。 |
+| `demo_switch.sh` | 呼叫 demo_switch_host、watch 與 gpu_demo_rehearsal 的切換入口。 |
+| `demo_switch_host.sh` | 切換主機展示版本及回復版本的腳本。 |
+| `demo_switch_watch.sh` | 展示切換工作結果取回與完成狀態監看。 |
+| `demo_up.sh` | 操作員展示啟動入口，呼叫 demo/install.sh。 |
+| `embed.py` | retrieve／gpu／llm1_host／Deploy 共用 embedding 與 rerank 支援。 |
+| `errata.json` | mvp_answer 讀取的勘誤設定。 |
+| `fact2_gpu.py` | 現行 Fact-2／Fact-4 的請求、回覆與摘要工具。 |
+| `fact4_watch.sh` | 現行 Fact-4 工作結果監看與取回入口。 |
+| `gen1_sets.py` | answer_check → eval/bv2 共用 normalizer 的間接依賴；只載入設定，不執行舊出題工作。 |
+| `g1a.py` | answer_check／generate 仍引用的回答協議支援，不能隨 Generation-1 執行器搬走。 |
+| `generate.py` | answer_check／g1a／replies 仍引用的生成協議與重播支援。 |
+| `gpu.py` | Demo、mvp3_gpu、embed、Deploy 共用 GPU 分數與 rerank 支援。 |
+| `gpu_demo.sh` | demo/install.sh 設定的展示主機服務入口。 |
+| `gpu_demo_rehearsal.sh` | demo_switch.sh 仍呼叫的展示彩排父程序。 |
+| `gpu_fact2.sh` | 現行 Fact-2 主機 runner。 |
+| `gpu_fact4.sh` | 現行 Fact-4 pack、重建索引與主機 runner；本次只檢查程式，未執行工作。 |
+| `gpu_pack.sh` | Fact-2／Fact-4 仍使用的 pack 分派入口；舊模式的檔案路徑指向 archive。 |
+| `gpu_reason1.sh` | 現行 Reason-1 runner，使用 reason 與 eval/reason1 評分器。 |
+| `graph1.py` | reason 的故障圖檢索與索引建置。 |
+| `graph1_view.py` | 現行故障圖檢視頁產生工具。 |
+| `graph_r.py` | Graph-R 現行離線擴充、建圖與比較工具；線上採用狀態依 milestone。 |
+| `graph_r2.py` | Graph-R2 現行抽取結果重建、驗證與比較工具。 |
+| `ingest.py` | mvp_index 及 corpus_v3/build.py、verify.py 共用清理、分塊與頁碼處理。 |
+| `llm1.py` | llm1_host、gpu、embed、package 及 Deploy 仍引用的模型／路由協議。 |
+| `llm1_host.py` | Demo／Reason 的 vLLM 呼叫、模型設定與即時編碼器。 |
+| `lookup.py` | answer_check／package2 仍引用的 Lookup-1 相容層，供 Deploy 使用。 |
+| `lookup_v3.py` | mvp4／graph1／Graph-R 的 Lookup-2 查表支援與離線建表入口。 |
+| `mvp3_gpu.py` | Demo／mvp4 直接引用的 T48 常數、dev 載入及 pack／rerank 入口。 |
+| `mvp4.py` | Demo／Reason／Fact 的 claims、證據檢查、引用與回覆格式。 |
+| `mvp_answer.py` | demo/server.py 仍引用的答案格式／勘誤支援。 |
+| `mvp_index.py` | mvp4／spec_v3／cases 的 corpus_v3 載入與索引支援。 |
+| `package.py` | deploy.answer 與 package2 使用的 evidence package。 |
+| `package2.py` | answer_check／generate／replies 仍引用的新版 evidence package。 |
+| `product_registry.json` | 舊檢索／Deploy 產品設定，且仍列在 DEMO pack。 |
+| `reason.py` | Demo 思考模式與 Reason-1 路由、證據、推論與安全檢查。 |
+| `reason1_gpu_fetch.sh` | Reason-1 runner 的進度／輸出取回入口。 |
+| `reason1_gpu_up.sh` | Reason-1 runner 的主機工作上傳與啟動入口。 |
+| `replies.py` | answer_check／generate 仍引用的回覆格式與檢查支援。 |
+| `retrieve.py` | Demo／Reason／Fact／Deploy 共用 BM25、dense、融合及 rerank。 |
+| `short_refs.json` | retrieve／llm1 的短代號與產品路由設定，列在 pack。 |
+| `spec_v3.py` | reason／graph1 的規格表、型號選擇及篩選。 |
+| `terminology.json` | retrieve 的詞彙正規化設定，列在 pack。 |
+| `tokenizer.py` | retrieve／answer_check 的正規化與斷詞。 |
 
-- `retrieve.py`：BM25、向量／ColBERT、融合、重排及 corpus/index 載入；由 Demo、MVP-4、GPU 與 Deploy 搜尋路徑共用。
-- `tokenizer.py`：檢索正規化與斷詞；由 `retrieve.py`、`answer_check.py` 使用。
-- `benchmark.py`：檢索基準資料載入與評量工具；由 `retrieve.py`、`gpu.py` 使用。
-- `embed.py`：建立及載入 embedding；由 `gpu.py`、索引建置及 Deploy 輸入處理使用。
-- `mvp_index.py`：corpus_v3 chunk／頁碼／標題資料載入及索引建置；由 `mvp4.py`、`spec_v3.py`、`cases.py` 使用。
-- `corpus_v3/corpus.json`、`corpus_v3/docs.json`、`corpus_v3/product_registry.json`：現行語料清單、文件資訊及產品登錄；由 `mvp_index.py`、MVP GPU pack 使用。
-- `index_mvp3/`：DEMO 使用的 corpus_v3 chunks、blocks、report、embedding 與快取；由 `retrieve.py`、`mvp_index.py`、`demo/server.py` 使用。整個資料夾被忽略且可重建，GPU 產生物需另行保留時不可只靠重建。
-- `index/lookup_v3.jsonl`：Lookup-2 查表資料；Reason-1 及 MVP-4 對應路徑讀取，為本機產物。
-- `product_registry.json`、`terminology.json`、`short_refs.json`、`corpus.json`：現行或歷史檢索的產品、詞彙、短代號和語料設定；DEMO pack 會帶入，部分亦供基準與舊路徑使用。
-- `gpu_job/`：GPU job tarball、主機結果及請求暫存；被 `.gitignore` 排除，按各 milestone 產生，不等同長期結果保存。
+### 現行根目錄測試
 
-### 資料轉檔管線
+| 檔案 | 保留理由 |
+|---|---|
+| `test_answer_check.py` | 現行 claims 與回覆檢查的本機測試。 |
+| `test_demo_switch.py` | 展示切換／彩排與 mock runner的本機測試。 |
+| `test_fact2_gpu.py` | 現行 Fact-2／Fact-4 共用工具的本機測試。 |
+| `test_fact4_gpu.py` | 現行 Fact-4 runner 與 pack的本機測試。 |
+| `test_graph1.py` | Reason 使用的故障圖的本機測試。 |
+| `test_graph_r.py` | 現行 Graph-R 建圖／比較的本機測試。 |
+| `test_graph_r2.py` | 現行 Graph-R2 驗證／重建的本機測試。 |
+| `test_llm1.py` | 共用模型／路由協議的本機測試。 |
+| `test_llm1_host.py` | 現行模型呼叫與主機協議；讀取舊 shell 的路徑已更新的本機測試。 |
+| `test_lookup.py` | Deploy 相容查表的本機測試。 |
+| `test_mvp4.py` | 現行事實回答檢查的本機測試。 |
+| `test_mvp_answer.py` | Demo 答案支援的本機測試。 |
+| `test_mvp_index.py` | 現行 corpus/index 切換的本機測試。 |
+| `test_package.py` | Deploy evidence package的本機測試。 |
+| `test_package2.py` | 新版 evidence package的本機測試。 |
+| `test_reason1.py` | 現行 Reason-1 安全與推論的本機測試。 |
+| `test_verify_v3.py` | 現行 corpus_v3 清理驗證的本機測試。 |
 
-- `pipeline.py`：舊來源文件 manifest、轉換與索引管線控制；重建舊 `index/` 時使用，DEMO 已改用 `corpus_v3`。
-- `ingest.py`：舊來源 Markdown 清理／分段與 chunk 輸出；由 `pipeline.py` 使用。
-- `convert_pdf.py`：PDF 轉 Markdown 及頁碼／結構資料；由舊 intake 流程使用，不是 DEMO 啟動依賴。
-- `qc.py`：舊資料轉檔品質檢查；由舊管線及資料維護者使用。
-- `corpus_v3/verify.py`、`corpus_v3/figcheck.py`：檢查 corpus_v3 清理結果與圖文註記；資料清理流程使用。
-- `corpus_v3/*.md`、`*.pagemap.json`、`*.sections.json`、`*.figs.json`：清理後原文、頁碼映射、結構與圖註記；DEMO pack 取用其索引來源，語料重新建索引時使用。
-- `corpus_v3/figs/`：圖像抽取物；目前被忽略，缺少時需依清理來源／流程重建或重新取回，不可由索引本身還原。
+## 現行資料夾
 
-### GPU 主機腳本
+- `demo/`：現行 HTTP 問答服務、網頁、範例、安裝、parity 與本機測試；`gpu_demo.sh` 提供主機入口。
+- `deploy/`：Deploy-1 已完成但暫停的服務支線，保留整個子專案與測試；`search/tiers → retrieve`、`inputs → embed`、`answer → package`，所以共用根模組仍在。
+- `corpus_v3/`：現行清理後手冊、文件／產品設定、頁碼／結構／圖註記、`src/`、build／verify／figcheck 與清理流程；本次不搬語料、不重建索引。`figs/`、工作快取的重建仍需原始 PDF。
+- `eval/reason1/`、`eval/graph1/`、`eval/fact2/`、`eval/fact3/`、`eval/fact4/`：現行開發／評測工具與結果；整個 eval 不是可任意讀取的題庫。
+- `eval/benchmark.py`：retrieve／gpu 共用 benchmark 模組；它原本就在 eval，不是根目錄的 benchmark.py。其餘題目、評分器、舊結果保留原位，僅 `bv10.py` 工具搬到 archive/eval；`eval/bv2.py` 因 answer_check 引用其 normalizer 而保留。
+- `llm1_prompts/`、`mvp4_prompts/`：現行模型／事實路線 prompt；`gen1_prompts/` 仍由保留的 generate 讀取，因此保留。
+- `corpus_v2/`、`sources/`：舊語料、人工修正、頁碼及審核證據快照；本次不搬。仍有回歸資料與歷史 manifest 綁定路徑。
+- `docs/`、`reviews/`：規格、決策、brief、報告與審核原文；保留原有歷史命令文字。
+- `gpu_job/`：此 worktree 的封包、暫存及結果，非長期保存保證；本次未建立封包、上傳或取回主機檔案。
+- `index/`、`index_mvp/`、`index_mvp3/`、`驅動器手冊/`、`.venv/`：本 worktree 的共享資料 symlink；本次不搬、不重建、不寫入，連結目標未改。
+- `tech file/`、`驅動器手冊/` 的原始 PDF／STEP 不可由索引還原；原始來源仍須另存備份。
 
-- `gpu_boot.sh`：舊 GPU 主機環境啟動設定；GPU-1／早期實驗使用。
-- `gpu_mvp3.sh`、`gpu_mvp4.sh`、`gpu_mvp4_sealed.sh`：MVP-3／4 GPU 工作批次；主要是歷史量測入口，`mvp3_gpu.py` 會隨 pack 收入。
-- `gpu_hw1.sh`：HW-1 主機規格比較工作入口；為已記錄的比較階段保留。
-- `gpu_pack.sh`、`gpu_s1.sh`、`gpu_s2.sh`、`gpu_s3.sh`、`gpu_s4.sh`、`gpu_s5a.sh`、`gpu_s5b.sh`：GPU-1／Filter-2 分階段打包及主機執行腳本；保留重現早期 GPU 實驗。
-- `gpu_llm1.sh`、`gpu_gen1.sh`、`gen1_session.sh`、`agy_run.sh`：LLM-1／Generation-1 或 Gemini 輔助工作入口；不屬 11/9 DEMO 啟動鏈。
+## 舊階段封存
 
-### 評測
+`archive/` 是歷史紀錄；不是現行 import 路徑。封存程式仍綁定原先目錄、freeze／hash 或歷史資料，不保證直接從 archive 執行。重現完整舊階段請使用對應歷史版本與資料，不替換現行依賴。
 
-- `gpu_mvp4.sh`、`gpu_mvp4_sealed.sh`：MVP-4 GPU 輸出工作入口；由評測／重現流程使用，非 `demo/server.py` 的直接 import。
-- `mvp_answer.py`、`answer_check.py`：答案解析與 claims 規則檢查；供 MVP-4／PH 評測、Deploy 答案準備及其測試使用。
-- `package.py`、`package2.py`：舊版及新版 evidence package 組裝／重播；Deploy 答案與多個回歸工具引用，屬 Deploy-1 暫停支線依賴。
-- `lookup_v3.py`：Lookup-2 資料抽取／檢查命令；離線建表流程使用。
-- `eval/`：開發題、已用回歸題、評分器及歷史結果；檔案逐一受 milestone 與 ignore 規則管理，不能把目錄當成全可讀評測集。
+| 目錄 | 內容 |
+|---|---|
+| `archive/Parsing/` | pipeline、qc、convert_pdf；ingest 因現行 corpus_v3 仍引用而留在根目錄。 |
+| `archive/GPU-1/` | gpu_boot、gpu_s1–s4、test_gpu1。 |
+| `archive/Filter-2/` | gpu_s5a、gpu_s5b、test_filter2。 |
+| `archive/LLM-1/` | 舊 gpu_llm1 runner；llm1、llm1_host 仍是現行依賴。 |
+| `archive/Generation-1/` | gen1 專用執行器、host／judge／readiness／sealed、live_backend、sealed_replay、chatbot_h2h 與該階段測試。 |
+| `archive/MVP-3/`、`archive/MVP-4/`、`archive/HW-1/` | 舊主機量測 runner；共用 mvp3_gpu、mvp4 保留根目錄。 |
+| `archive/Reason-1/` | 綁 11/5 日期與絕對路徑的一次性 gpu_stop_when_done；現行 Reason runner 與 up／fetch 保留。 |
+| `archive/eval/` | bv10 舊出題工具、BV5–10 與 test_rag 舊階段回歸。題目及結果原路徑保留。 |
+| `archive/ADVISER-2026-10-29.md` | 原有協作角色歷史文件，未改。 |
 
-### 測試
+## 測試與 pack
 
-- `demo/test_demo.py`：Demo 頁面與本機行為測試；測 `demo/server.py`。
-- `test_reason1.py`：Reason-1 安全、證據與推論測試；載入 `reason.py`、`cases.py`、`mvp4.py`、Demo engine 與評分器。
-- `test_mvp_answer.py`、`test_answer_check.py`：MVP 回答與 claims 檢查測試；測 `mvp_answer.py`、`answer_check.py`。
-- `test_mvp_index.py`、`test_verify_v3.py`：corpus_v3 索引與清理驗證測試；測 `mvp_index.py`、`corpus_v3/verify.py`。
-- `test_package.py`、`test_package2.py`、`test_live_backend.py`：套件格式、回放及 live backend 相容性測試；會引用 `package.py`、`package2.py`、`llm1.py`、`retrieve.py`。
-- `test_lookup.py`：舊 Lookup-1 查詢測試；不是 Lookup-2 的唯一驗證。
-- `test_bv5.py`、`test_bv6.py`、`test_bv7.py`、`test_bv8.py`、`test_bv9.py`、`test_bv10.py`、`test_filter2.py`、`test_gpu1.py`、`test_rag.py`：早期檢索／評測 milestone 測試，供歷史回歸；不全屬 DEMO 測試。
-- `test_sealed_guards.py`：sealed 資料路徑防護測試；只檢查防護規則，不代表可讀 sealed 資料。
+現行 suite 可用同一個命令執行（明列路徑，避免 pytest 走進共享 `.venv` 或封存測試）：
 
-## 舊階段（保留以重現舊審核）
+```bash
+python3 -m pytest -q test_*.py demo/test_demo.py deploy/tests eval
+```
 
-依 `docs/MILESTONES.md` 階段標題及 `git log` 歷史分組；資料夾中仍有後續共用模組，以下分類是用途，不代表檔案完全無現行引用。
+便宜的歷史合成測試另可執行：
 
-- **Parsing／M1-ING、P1、C1、S4、S5**：`convert_pdf.py`、`ingest.py`、`pipeline.py`、`qc.py`、`cli.py`、`corpus_v2/`、`sources/`；P1 原始轉換與 C1 清理結果仍作舊語料證據保存。
-- **BM25／BV0、BV1、BV2、S6–S9、B2、B3、G、Dense-2、Rerank、Gate、BV4／BV5**：`test_rag.py`、`test_bv5.py`–`test_bv10.py`、`test_filter2.py`、`test_gpu1.py`、`gpu_pack.sh`、`gpu_s1.sh`–`gpu_s5b.sh`，以及 `gpu_boot.sh`、`gpu_llm1.sh`；各 milestone 腳本與結果是歷史工具，`retrieve.py`、`embed.py`、`gpu.py` 等被新路徑引用的模組不因此視為可移除。
-- **LLM-1／Package-1／Benchmark-8／Generation-1／Lookup-1**：`llm1.py`、`package.py`、`gen1.py`、`gen1_host.py`、`gen1_judge.py`、`gen1_readiness.py`、`gen1_sealed.py`、`gen1_sets.py`、`gen1_session.sh`、`generate.py`、`g1a.py`、`chatbot_h2h.py`、`sealed_replay.py`、`replies.py`、`test_g1a.py`、`test_gen1.py`、`test_gen1_host.py`、`test_generate.py`、`test_llm1.py`、`test_llm1_host.py`；對應歷史審核、結果重播或 Deploy 相容路徑，移動前須追完其引用。
-- **MVP-3／MVP-4／Production Hardening**：舊 GPU run、`eval/results/` 與評測命令保存於 milestone 記錄；`mvp3_gpu.py`、`mvp4.py`、`mvp_index.py`、`reason.py` 雖源自這些階段，仍在當前 DEMO／Reason-1 呼叫鏈上。
-- **Deploy-1**：整個 `deploy/`、`deploy/install/`、`deploy/tests/` 是完成後暫停的本機服務支線；`docs/MILESTONES.md` 記錄完成狀態，但目前 11/9 DEMO 使用 `demo/server.py`。`deploy/` 的 `search.py`、`tiers.py` 會 import `retrieve.py`，`inputs.py` 會 import `embed.py`；`answer.py` 引用 `package.py`，故這些共用根模組仍有路徑依賴。
-- **Spike**：`spike/` 為 2026-10-20 快速原型，整個目錄忽略，不納入現行 DEMO，也無法由正式索引重建其實驗快照。
-- **用途未足以判定或跨階段**：`live_backend.py`、`sealed_replay.py`、`replies.py`、`gen1_prompts/`、`llm1_prompts/`、`mvp4_prompts/`、`errata.json`、`requirements-convert.txt`、`requirements-embed.txt`；移動前以 import／prompt 路徑／歷史結果 manifest 再核對，不單憑檔名決定。
+```bash
+python3 -m pytest -q archive/GPU-1/test_gpu1.py archive/Filter-2/test_filter2.py archive/eval/test_bv5.py
+```
 
-## 資料夾
+BV5 只需 archive/eval/conftest.py 插入 root／eval import 路徑，原測試內容不改。其餘封存測試明列為「archived, not run」於整理報告；不為舊 root 假設、freeze 清單或缺少資料改寫測試。現行測試留在根目錄，因為搬到 tests/ 會使 pack 清單出現非封存檔案的路徑增刪。
 
-- `corpus_v2/`：MVP-3 前的五份產品手冊清理及中間產物；29 個追蹤檔案。多數 Markdown 可從來源 PDF 轉檔重建，但人工校正、核對與版本記錄不可當成可丟棄快取。
-- `corpus_v3/`：現行 27 份韌體文件清理、頁碼／結構／圖註記、驗證程式及清理工作區；主要內容受 Git 追蹤（711 檔），`figs/`、`gates/*/docling.json`、`jobs/` 有忽略產物。文字／索引可重建的前提是來源 PDF 與轉檔規則齊全；原始圖像與人工清理工作成果應保留。
-- `sources/`：較早 PJI、CANopen 等原文轉換結果、版本紀錄、QC 與頁碼資料；追蹤保存（573 檔）。可由 PDF 再轉出，但修改軌跡與已審核快照不可無損重建。
-- `index/`、`index_mvp/`、`index_mvp3/`：`.gitignore` 排除的本機索引及模型向量／分數。可依各自 corpus 與工具重建；GPU 評測輸出若作為審核證據，需另存並保留 run／設定／版本。
-- `eval/`：追蹤的 benchmark 題目、評分器及結果（258 檔）；部分生成回歸集可重跑，歷史原始結果與首次分數不可覆寫。遵守各文件與 milestone 的存取界線，不以目錄存在推定內容可讀。
-- `gpu_job/`：`.gitignore` 排除的 GPU 封包、暫存請求與輸出；多可由工具重跑，但若是已記錄評測輸出，需先歸檔，不能視為可再生快取。
-- `reviews/`：追蹤的審核原文與歷史決策證據（222 檔）；不可由程式重建，應保留。
-- `docs/`：追蹤的規格、操作手冊、milestone、決策與報告（目前 30 個追蹤檔，含子目錄）；屬人工維護的專案紀錄，不可由程式重建。
-- `spike/`：忽略的原型程式、題目及舊索引快照；非現行產物，快照不保證可重建。
-- `tech file/`：被 `.gitignore` 排除的早期規格 PDF／STEP 原始檔，追蹤數 0；原始來源不可由轉檔輸出還原，需保留外部備份。
-- `驅動器手冊/驅動器手冊/`：被 `.gitignore` 排除的工程部完整手冊 PDF，追蹤數 0；是 corpus_v3 來源，非可再生資料，必須保留原檔及備份。
-- `deploy/`：Deploy-1 服務程式、systemd 範本與合成資料測試；程式碼受追蹤，`deploy/.venv/` 忽略且可重建。屬已完成但暫停的服務支線。
+一般 pack 無純清單模式，故僅以 AST 取得 CODE／DATA，再展開 glob 比較檔名，未 import runner 或開啟題目。**183 → 151，只有 32 個封存檔案移除，新增 0，其他檔案全保留**；見 [pack diff](briefs/2026-11-09/tidy_pack.diff)。CODE 移除舊 shell 項目，DATA 不改。
 
-## DEMO 後整理提案
+`gpu_pack.sh` 的 Fact-2／Fact-4 分派仍在；舊分支只更新到封存路徑，不代表舊 GPU 工作可直接重跑。`gpu.F2_CODE`、`llm1.CODE` 的原路徑是舊 freeze 的 commit 紀錄，`ingest` 的舊 pipeline 修復提示及 `demo_switch.REV` 的固定版本封包亦屬歷史綁定，本次未改判定／freeze 規則。
 
-以下均為 DEMO 後的候選整理；先保留目前路徑到 2026-11-09 DEMO 完成。任何移動 `mvp3_gpu.py` pack 涵蓋檔、GPU 主機腳本或共享根模組的項目，均需操作員核准，並同步修改 pack manifest、部署腳本及文件後才可執行。
+## DEMO 後整理提案（2026-11-09 執行狀態）
 
-| 提案 | 可能破壞的引用／路徑 | 移動後確認命令 | 核准 |
-|---|---|---|---|
-| 把早期 `gpu_s1.sh`–`gpu_s5b.sh`、`gpu_pack.sh`、`gpu_boot.sh`、`gpu_llm1.sh` 移到 `archive/GPU-1/`、`archive/Filter-2/`、`archive/LLM-1/` | `mvp3_gpu.py` 的 `CODE` glob、腳本內相對路徑、舊 runbook／審核中的命令 | `python3 -m unittest test_gpu1 test_filter2 test_llm1_host` | 需操作員核准 |
-| 把 `gen1*`、`g1a.py`、`generate.py`、`chatbot_h2h.py`、Generation-1 專用 `gpu_gen1.sh` 收至 `archive/Generation-1/` | `gpu_mvp3.py` pack 的 `*.py`／`eval/*.py` glob、prompts 與 `eval/results` 讀取路徑、`test_gen1*` imports | `python3 -m unittest test_gen1 test_gen1_host test_g1a test_generate` | 需操作員核准 |
-| 把舊題庫測試及工作腳本按 milestone 收至 `archive/eval/`，保留題目／結果原路徑或先固定唯讀引用 | `mvp3_gpu.py` 的 `eval/*.py`、`eval/reason1/*.py` pack glob；評分器 import 路徑及歷史記錄命令 | `python3 -m unittest test_bv5 test_bv6 test_bv7 test_bv8 test_bv9 test_bv10 test_rag` | 需操作員核准 |
-| 將 `deploy/` 明確隔離為服務子專案，或延後歸檔；共用根模組不得直接搬走 | `deploy.search`／`tiers` → `retrieve.py`，`deploy.inputs` → `embed.py`，`deploy.answer` → `package.py`；安裝服務單位與 `deploy/.venv` | `deploy/.venv/bin/python -m pytest deploy/tests` | 需操作員核准；先決定是否恢復 Deploy-1 |
-| 將已替代的 `corpus_v2/` 及 `sources/` 快照改放 `archive/corpus-v2/`，保留來源／頁碼與審核證據 | 舊 `pipeline.py`／`ingest.py` manifest、`corpus_v2` 測試與歷史索引重建；`mvp3_gpu.py` 目前 pack 仍使用根目錄 `*.py`，但 DATA 讀取 corpus_v3 | `python3 -m unittest test_rag test_mvp_index test_verify_v3` | 需操作員核准 |
-
-目前不提議搬動 `demo/`、`gpu_demo.sh`、`demo_*.sh`、`reason.py`、`mvp3_gpu.py`、`mvp4.py`、`retrieve.py` 或 `corpus_v3/`：DEMO／Reason-1 的直接 import 與 pack 路徑都依賴它們。若日後要改目錄，需先改 `mvp3_gpu.py` 的明確 `CODE`／`DATA` 規則（尤其目前寬泛的 `*.py`），再檢查 `demo/install.sh`、`demo_up.sh` 與 host service 路徑，跑表列回歸命令並重做 DEMO parity。
+| 提案 | 本次結果 | 確認 |
+|---|---|
+| 舊 GPU／LLM runner 分階段封存 | 已搬；gpu_pack 因仍分派現行 Fact 工作而保留。 | shell 語法、現行測試、pack 差異。 |
+| Generation-1 專用工具封存 | 已搬；generate／g1a／replies 因 answer_check 引用而保留。 | import 閉包與現行 claims／package 測試。 |
+| 舊題庫工具及測試封存 | bv10 與舊測試已搬；bv2／gen1_sets 是共用 normalizer 依賴，保留；題目／結果未搬。 | 逐檔基線、可重跑測試與 archived-not-run 清單。 |
+| Deploy-1 隔離或歸檔 | 本次保留整個 deploy 與共用依賴。 | 獨立跑 deploy/tests，記錄原有環境失敗。 |
+| corpus_v2／sources 快照封存 | 本次不搬，保留證據與歷史相對路徑。 | 未變動。 |

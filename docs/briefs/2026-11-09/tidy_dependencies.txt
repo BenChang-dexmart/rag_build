@@ -1,0 +1,94 @@
+Retained Python import audit (including imports inside functions):
+Simple names resolved against root AND eval/; package-qualified imports checked against tracked module paths.
+
+answer_check.py -> eval/bv2.py, g1a.py, generate.py, lookup.py, package2.py, retrieve.py, tokenizer.py
+cases.py -> mvp_index.py, retrieve.py
+cli.py -> retrieve.py
+corpus_v2/build.py -> ingest.py
+corpus_v2/verify.py -> ingest.py
+corpus_v3/build.py -> ingest.py
+corpus_v3/verify.py -> ingest.py
+demo/parity.py -> demo/server.py
+demo/server.py -> gpu.py, llm1_host.py, mvp3_gpu.py, mvp4.py, mvp_answer.py, reason.py, retrieve.py
+demo/test_demo.py -> demo/server.py, reason.py
+demo_switch.py -> embed.py, llm1_host.py, retrieve.py
+deploy/acceptance.py -> deploy/config.py, deploy/parity.py, gpu.py, llm1.py
+deploy/anchor.py -> deploy/config.py
+deploy/answer.py -> deploy/config.py, package.py
+deploy/app.py -> deploy/auth.py, deploy/config.py
+deploy/auth.py -> deploy/config.py
+deploy/curate.py -> deploy/config.py
+deploy/docgap.py -> deploy/config.py, retrieve.py
+deploy/inputs.py -> embed.py
+deploy/load.py -> deploy/auth.py, deploy/config.py, deploy/tests/test_e2e.py, llm1.py, retrieve.py
+deploy/logstore.py -> deploy/config.py
+deploy/ops.py -> deploy/config.py, embed.py
+deploy/parity.py -> deploy/config.py, embed.py, llm1.py, retrieve.py
+deploy/redact.py -> deploy/config.py
+deploy/release.py -> deploy/answer.py, deploy/auth.py, deploy/config.py, embed.py, retrieve.py
+deploy/search.py -> embed.py, retrieve.py
+deploy/tests/helpers.py -> deploy/config.py
+deploy/tests/test_answer.py -> deploy/auth.py, llm1.py, package.py, retrieve.py
+deploy/tests/test_app.py -> deploy/auth.py, deploy/config.py
+deploy/tests/test_curate.py -> deploy/config.py, deploy/tests/test_docgap.py
+deploy/tests/test_docgap.py -> deploy/config.py
+deploy/tests/test_e2e.py -> deploy/auth.py, deploy/config.py, deploy/tests/test_answer.py, llm1.py
+deploy/tests/test_logstore.py -> deploy/auth.py, deploy/config.py
+deploy/tests/test_ops.py -> deploy/auth.py, deploy/config.py, embed.py, llm1.py
+deploy/tests/test_tiers.py -> deploy/auth.py, deploy/config.py, embed.py, retrieve.py
+deploy/tiers.py -> deploy/config.py, retrieve.py
+deploy/worker.py -> deploy/answer.py, deploy/config.py, embed.py
+docs/engineering-confirm-v2/build.py -> mvp_index.py
+embed.py -> gpu.py, llm1.py, retrieve.py
+eval/bv2.py -> gen1_sets.py, lookup.py, retrieve.py, tokenizer.py
+eval/fact2/count_errors.py -> mvp4.py
+eval/fact3/audit.py -> mvp4.py
+eval/fact3/test_fact3.py -> mvp4.py
+eval/g_measure.py -> retrieve.py
+eval/gemini_v2.py -> eval/benchmark.py, retrieve.py
+eval/graph1/offline_check.py -> graph1.py, reason.py, retrieve.py
+eval/ph10_widen.py -> mvp4.py, mvp_index.py, retrieve.py
+eval/ph11_offline.py -> mvp4.py, retrieve.py
+eval/test_check_mvp_questions.py -> eval/check_mvp_questions.py
+eval/test_verdict_cache.py -> eval/verdict_cache.py
+fact2_gpu.py -> demo/server.py, mvp4.py
+g1a.py -> generate.py, llm1.py, package.py, package2.py, retrieve.py
+gen1_sets.py -> eval/benchmark.py
+generate.py -> answer_check.py, g1a.py, llm1.py, package.py, package2.py, replies.py
+gpu.py -> embed.py, eval/bv2.py, retrieve.py
+graph1.py -> lookup_v3.py, mvp4.py, mvp_index.py, reason.py, spec_v3.py
+graph_r.py -> graph1.py, lookup_v3.py, mvp4.py, mvp_index.py, reason.py, retrieve.py, spec_v3.py
+graph_r2.py -> graph1.py, graph_r.py, lookup_v3.py, mvp4.py, mvp_index.py, reason.py, retrieve.py, spec_v3.py
+llm1.py -> embed.py, gpu.py, retrieve.py
+llm1_host.py -> embed.py, gpu.py, llm1.py, retrieve.py
+lookup.py -> llm1.py, retrieve.py
+mvp3_gpu.py -> embed.py, gpu.py, mvp_index.py, retrieve.py
+mvp4.py -> lookup_v3.py, mvp3_gpu.py, mvp_index.py, retrieve.py
+mvp_answer.py -> answer_check.py
+mvp_index.py -> embed.py, ingest.py, retrieve.py
+package.py -> gpu.py, llm1.py, retrieve.py
+package2.py -> gpu.py, llm1.py, lookup.py, package.py, retrieve.py
+reason.py -> cases.py, demo/server.py, graph1.py, llm1_host.py, mvp4.py, retrieve.py, spec_v3.py
+replies.py -> answer_check.py, package2.py
+retrieve.py -> embed.py, eval/benchmark.py, gpu.py, tokenizer.py
+spec_v3.py -> mvp4.py, mvp_index.py
+test_answer_check.py -> answer_check.py, g1a.py, generate.py, package2.py, replies.py, test_package.py
+test_demo_switch.py -> demo_switch.py, embed.py, llm1_host.py, retrieve.py
+test_fact2_gpu.py -> fact2_gpu.py, mvp3_gpu.py, mvp4.py
+test_graph1.py -> graph1.py, reason.py
+test_graph_r.py -> graph_r.py, retrieve.py
+test_graph_r2.py -> graph_r2.py
+test_llm1.py -> embed.py, gpu.py, llm1.py, retrieve.py
+test_llm1_host.py -> gpu.py, llm1_host.py, retrieve.py
+test_lookup.py -> lookup.py, retrieve.py
+test_mvp4.py -> mvp4.py
+test_mvp_answer.py -> mvp_answer.py
+test_package.py -> llm1.py, package.py, retrieve.py
+test_package2.py -> gpu.py, llm1.py, lookup.py, package.py, package2.py, retrieve.py, test_package.py
+test_reason1.py -> cases.py, demo/server.py, mvp4.py, mvp_answer.py, reason.py
+
+Retained imports of moved modules: none.
+Cross-stage chain retained: demo/server.py -> mvp_answer.py -> answer_check.py -> eval/bv2.py -> gen1_sets.py.
+Shell/string-path audit: gpu_pack historical manifest and test_llm1_host file reads point to archive; mvp3 CODE drops old runners.
+Historical non-runtime references retained: gpu.F2_CODE, llm1.CODE, ingest repair hints and pinned demo_switch REV.
+The first post-move check found the bv2 indirection; bv2 and gen1_sets were restored via git mv without source edits.

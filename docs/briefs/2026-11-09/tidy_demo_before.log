@@ -1,0 +1,604 @@
+EEEEEEEEEEEEEEE.......                                             [100%]
+==================================== ERRORS ====================================
+_____ ERROR at setup of TestDemo.test_ask_dev_pass_question_matches_run12 ______
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+________ ERROR at setup of TestDemo.test_ask_no_product_returns_clarify ________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+________ ERROR at setup of TestDemo.test_ask_overlong_question_refused _________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+___ ERROR at setup of TestDemo.test_clarify_followup_always_joins_the_reply ____
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+____ ERROR at setup of TestDemo.test_general_mode_matches_the_default_path _____
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__________________ ERROR at setup of TestDemo.test_get_routes __________________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_inferred_followup_joins_only_a_product_and_filler _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_inferred_followup_with_a_new_question_does_not_join _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__________________ ERROR at setup of TestDemo.test_real_path ___________________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_reason_environment_still_forces_reasoning_for_general_requests _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__________________ ERROR at setup of TestDemo.test_replay_llm __________________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_resolved_pending_question_is_length_checked __
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_retrieval_markers_do_not_leak_between_requests _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__ ERROR at setup of TestDemo.test_think_mode_keeps_operator_enabled_thinking __
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_think_mode_routes_to_reason_with_graph2_for_one_request _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+=========================== short test summary info ============================
+ERROR demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12
+ERROR demo/test_demo.py::TestDemo::test_ask_no_product_returns_clarify - File...
+ERROR demo/test_demo.py::TestDemo::test_ask_overlong_question_refused - FileN...
+ERROR demo/test_demo.py::TestDemo::test_clarify_followup_always_joins_the_reply
+ERROR demo/test_demo.py::TestDemo::test_general_mode_matches_the_default_path
+ERROR demo/test_demo.py::TestDemo::test_get_routes - FileNotFoundError: [Errn...
+ERROR demo/test_demo.py::TestDemo::test_inferred_followup_joins_only_a_product_and_filler
+ERROR demo/test_demo.py::TestDemo::test_inferred_followup_with_a_new_question_does_not_join
+ERROR demo/test_demo.py::TestDemo::test_real_path - FileNotFoundError: [Errno...
+ERROR demo/test_demo.py::TestDemo::test_reason_environment_still_forces_reasoning_for_general_requests
+ERROR demo/test_demo.py::TestDemo::test_replay_llm - FileNotFoundError: [Errn...
+ERROR demo/test_demo.py::TestDemo::test_resolved_pending_question_is_length_checked
+ERROR demo/test_demo.py::TestDemo::test_retrieval_markers_do_not_leak_between_requests
+ERROR demo/test_demo.py::TestDemo::test_think_mode_keeps_operator_enabled_thinking
+ERROR demo/test_demo.py::TestDemo::test_think_mode_routes_to_reason_with_graph2_for_one_request
+7 passed, 15 errors, 6 subtests passed in 3.63s

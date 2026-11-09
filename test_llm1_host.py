@@ -54,7 +54,7 @@ def test_rerun_keys_run_like_any_other(tmp_path):
 def test_telemetry_off():
     import os
     assert all(os.environ[k] == "1" for k in ("VLLM_NO_USAGE_STATS", "DO_NOT_TRACK", "HF_HUB_DISABLE_TELEMETRY"))
-    assert "VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1" in (ROOT / "gpu_llm1.sh").read_text()
+    assert "VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1" in (ROOT / "archive/LLM-1/gpu_llm1.sh").read_text()
 
 
 def test_runtime_meta_hub_failure_keeps_pinned_revision(monkeypatch):
@@ -189,7 +189,7 @@ def test_keys_match_llm1():
 
 
 def test_shell_scripts_parse():
-    for s in ("gpu_llm1.sh", "gpu_pack.sh", "gpu_hw1.sh", "gpu_mvp3.sh"):
+    for s in ("archive/LLM-1/gpu_llm1.sh", "gpu_pack.sh", "archive/HW-1/gpu_hw1.sh", "archive/MVP-3/gpu_mvp3.sh"):
         subprocess.run(["bash", "-n", str(ROOT / s)], check=True)
 
 
@@ -322,7 +322,7 @@ def test_v6_paths_match_llm1():
     assert (h.V6_QUERIES, h.V6_PAIRS, h.SEALED_V6, h.V6_ID, h.V6_ANS) == (llm1.V6["queries"], llm1.V6["pairs"], llm1.SEALED_V6,
                                                                        llm1.V6["id"], llm1.V6["ans"])
     assert llm1.V6["llm_back"].name == "llm1_out_v6" and llm1.V6["rr_back"].name == "llm1_gpu_v6"  # gpu_llm1.sh v6-* names
-    s = (ROOT / "gpu_llm1.sh").read_text()
+    s = (ROOT / "archive/LLM-1/gpu_llm1.sh").read_text()
     assert 'V=_v6; RR=index/gpu-sealed-v6' in s and 's,^$RR,gpu_job/llm1_gpu$V,' in s and '"gpu_job/llm1_out$V"' in s
 
 

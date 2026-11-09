@@ -1,0 +1,3364 @@
+........................................................................ [  7%]
+............................................................................................................... [ 20%]
+........................................................................ [ 28%]
+........................................................................ [ 36%]
+.......................FF............................................... [ 44%]
+...............F...........................F.................. [ 50%]
+.........................F.............................................F...............................F.........F................FFFFFF..F....EEEEEEEEEEEEEEE.......FF.FFFFFFFFFFFFF..F [ 71%]
+..............EEEEEFFFFFFFFFFFFFFFFFFFFFFFFFFFFssss............EEEEEEE.. [ 79%]
+......F....................FF................................. [ 86%]
+..........................................sss........................... [ 94%]
+...................................ssss.F.............                   [100%]
+==================================== ERRORS ====================================
+_____ ERROR at setup of TestDemo.test_ask_dev_pass_question_matches_run12 ______
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+________ ERROR at setup of TestDemo.test_ask_no_product_returns_clarify ________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+________ ERROR at setup of TestDemo.test_ask_overlong_question_refused _________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+___ ERROR at setup of TestDemo.test_clarify_followup_always_joins_the_reply ____
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+____ ERROR at setup of TestDemo.test_general_mode_matches_the_default_path _____
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__________________ ERROR at setup of TestDemo.test_get_routes __________________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_inferred_followup_joins_only_a_product_and_filler _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_inferred_followup_with_a_new_question_does_not_join _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__________________ ERROR at setup of TestDemo.test_real_path ___________________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_reason_environment_still_forces_reasoning_for_general_requests _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__________________ ERROR at setup of TestDemo.test_replay_llm __________________
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_resolved_pending_question_is_length_checked __
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_retrieval_markers_do_not_leak_between_requests _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__ ERROR at setup of TestDemo.test_think_mode_keeps_operator_enabled_thinking __
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TestDemo.test_think_mode_routes_to_reason_with_graph2_for_one_request _
+
+cls = <class 'test_demo.TestDemo'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+>           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_______ ERROR at setup of E2E.test_0_plain_http_refused_and_tls_verified _______
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpi48ozozl/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpi48ozozl/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__ ERROR at setup of E2E.test_30b_30f_end_to_end_over_https_30_dev_questions ___
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpmx8xc2q8/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpmx8xc2q8/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____ ERROR at setup of E2E.test_30g_docgap_and_curate_open_no_sealed_path _____
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp4k6hoex1/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp4k6hoex1/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___________________ ERROR at setup of E2E.test_30j_smoke_set ___________________
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp4b004sgi/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp4b004sgi/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ ERROR at setup of E2E.test_33e_search_replay_20_logged_requests ________
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp673umf_a/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp673umf_a/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32a_no_higher_tier_bytes_for_any_level_and_question _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpbduyyz0k/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpbduyyz0k/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32b_instrumented_chunk_lists_and_opens_stay_in_tier _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpmtacgu6x/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpmtacgu6x/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32c_no_existence_signal_hidden_vs_unknown_name _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpuwgbjug9/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpuwgbjug9/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32d_higher_tier_asker_record_level_not_in_lower_views _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpm2g0v_52/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpm2g0v_52/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+________ ERROR at setup of TierTest.test_32f_doc_missing_from_map_is_l4 ________
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpjquebk42/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpjquebk42/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32g_tier_map_change_without_release_refused_at_start _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpd8nevl30/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpd8nevl30/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____ ERROR at setup of TierTest.test_32h_v1_single_tier_and_l3_equals_full _____
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpzvjpnht7/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpzvjpnht7/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+=================================== FAILURES ===================================
+__________________________ test_estimate_upper_bound ___________________________
+
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1079/test_estimate_upper_bound0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e020d1c9390>
+
+    def test_estimate_upper_bound(tmp_path, monkeypatch):
+        p = tmp_path / "r.jsonl"
+        p.write_text(json.dumps(req("問題")) + "\n")
+        monkeypatch.setattr(h, "RR_PAIRS", tmp_path / "none.json")
+>       e = h.estimate((p,))["qwen3-14b"]
+            ^^^^^^^^^^^^^^^^
+
+test_llm1_host.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+llm1_host.py:451: in estimate
+    spp = json.loads((OUT / "s2.json").read_text("utf-8"))["rerank"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/out/s2.json'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/out/s2.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+____________________ test_estimate_bounds_from_id_requests _____________________
+
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1079/test_estimate_bounds_from_id_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e020babbee0>
+
+    def test_estimate_bounds_from_id_requests(tmp_path, monkeypatch):
+        import retrieve
+        p = tmp_path / "id.jsonl"
+        p.write_text("\n".join(json.dumps(req("dev one", model=m)) for m in ("qwen3-14b", "gemma4-26b-moe")) + "\n")
+        monkeypatch.setattr(h, "ID_REQ", p)
+        monkeypatch.setattr(h, "RR_PAIRS", tmp_path / "none.json")
+        monkeypatch.setattr(h, "dev_questions", lambda: {"d1": {"question": "dev one"}})
+>       b = h.estimate((p,))["bounds"]
+            ^^^^^^^^^^^^^^^^
+
+test_llm1_host.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+llm1_host.py:451: in estimate
+    spp = json.loads((OUT / "s2.json").read_text("utf-8"))["rerank"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/out/s2.json'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/out/s2.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__________________________ Sealed.test_no_sealed_path __________________________
+
+self = <test_lookup.Sealed testMethod=test_no_sealed_path>
+
+    def test_no_sealed_path(self):
+        """Item 20: an audit hook on open during --build, --validate, --spot-sample, package2 --replay-dev [--lookup]."""
+        res = subprocess.run([sys.executable, "-c", HOOK, str(L.ROOT)], cwd=L.ROOT, capture_output=True, text=True, timeout=900)
+>       self.assertEqual(res.returncode, 0, res.stderr[-2000:])
+E       AssertionError: 1 != 0 : Traceback (most recent call last):
+E         File "<string>", line 9, in <module>
+E           import lookup, package2, retrieve
+E         File "/data/Dexmart/rag-tidy/package2.py", line 20, in <module>
+E           import llm1
+E         File "/data/Dexmart/rag-tidy/llm1.py", line 71, in <module>
+E           NUMBERS = {re.search(r"[0-9]+", p)[0]: p for p in REGISTRY}  # as Analyzer._numbers: pji57 -> 57
+E                      ~~~~~~~~~~~~~~~~~~~~~~~^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+test_lookup.py:340: AssertionError
+_____________________ ExistingChecks.test_mvp4_self_checks _____________________
+
+self = <test_mvp4.ExistingChecks testMethod=test_mvp4_self_checks>
+
+    def test_mvp4_self_checks(self):
+>       M.demo()
+
+test_mvp4.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mvp4.py:1006: in demo
+    a = answer(q, {"text": json.dumps({"status": "answer", "claims": [{"text": "接 A1 與 GND。", "passage": 1, "quote": "外部直流電壓連接至 A1、GND。"}]})}, ch)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mvp4.py:544: in answer
+    return {"status": "answer", "reply": render(lg, kept, kind), "claims": kept, "dropped": dropped,
+                                         ^^^^^^^^^^^^^^^^^^^^^^
+mvp4.py:785: in render
+    line = f"{cl['text']}（{where(lg, *cl['cite'])}）"
+                           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'zh', doc = 'ev-um', a = 19, b = 19
+
+    def where(lg: str, doc: str, a: int, b: int) -> str:
+        span = str(a) if a == b else f"{a}–{b}"
+>       return f"{titles()[doc]}，第 {span} 頁" if lg == "zh" else f"{titles()[doc]}，p. {span}"  # same text as the judged dev replies
+                  ^^^^^^^^^^^^^
+E       KeyError: 'ev-um'
+
+mvp4.py:616: KeyError
+_________________ Sealed.test_replay_dev_opens_no_sealed_path __________________
+
+self = <test_package.Sealed testMethod=test_replay_dev_opens_no_sealed_path>
+
+    def test_replay_dev_opens_no_sealed_path(self):
+        """Item 11 / 15: an audit hook on open (installed before `import package`) during --replay-dev, in a subprocess;
+        the output goes to a temporary file. Also: a second run in this process gives the same bytes (item 12)."""
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "p.json"
+            res = subprocess.run([sys.executable, "-c", HOOK, str(P.ROOT), str(out)], cwd=P.ROOT, capture_output=True, text=True, timeout=600)
+>           self.assertEqual(res.returncode, 0, res.stderr[-2000:])
+E           AssertionError: 1 != 0 : Traceback (most recent call last):
+E             File "<string>", line 9, in <module>
+E               import package
+E             File "/data/Dexmart/rag-tidy/package.py", line 20, in <module>
+E               import llm1
+E             File "/data/Dexmart/rag-tidy/llm1.py", line 71, in <module>
+E               NUMBERS = {re.search(r"[0-9]+", p)[0]: p for p in REGISTRY}  # as Analyzer._numbers: pji57 -> 57
+E                          ~~~~~~~~~~~~~~~~~~~~~~~^^^
+E           TypeError: 'NoneType' object is not subscriptable
+
+test_package.py:381: AssertionError
+________ Reason1Test.test_general_principle_checked_and_used_as_premise ________
+
+self = <test_reason1.Reason1Test testMethod=test_general_principle_checked_and_used_as_premise>
+
+    def test_general_principle_checked_and_used_as_premise(self):
+        passage = {"doc_id": "bvp-ss-en", "title": "manual", "pages": [2, 2], "text": "欠壓警報表示輸入電壓不足。"}
+        obj = {"facts": [{"text": "欠壓警報表示輸入電壓不足。", "passage": 1, "quote": passage["text"]}],
+               "principles": ["導線電阻與長度成正比，電流越大壓降越大（V=I·R）。"],
+               "advice": [{"text": "可能是線路壓降，可先量測輸入端電壓。", "premises": [1, "principle:1"],
+                           "product": "bvp", "conditions": "欠壓警報", "kind": "possible_cause"}], "calc": None}
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 2, 2)), patch.object(mvp4, "where", return_value="manual p2"):
+            got = reason.reasoning("BVP 欠壓警報為什麼發生？", FakeLLM(obj, {"verdict": "yes"}),
+                                   [passage], ["bvp"], check_llm=FakeLLM({"valid": True}, {"verdict": "yes"}))
+        self.assertEqual(got["status"], "answer")
+        self.assertIn("原理 1：", got["reply"])
+        self.assertIn("原理 1", got["advice"][0]["premise_labels"])
+        with patch.object(reason, "evidence", return_value=[passage]), patch.object(mvp4, "check", return_value=("bvp-ss-en", 2, 2)):
+>           bad = reason.reasoning("BVP 欠壓警報為什麼發生？", FakeLLM(obj, {"verdict": "yes"}),
+                                   [passage], ["bvp"], check_llm=FakeLLM({"valid": False}))
+
+test_reason1.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+reason.py:629: in reasoning
+    premise_labels.append(f"[{ref}] {mvp4.where(mvp4.lang(question), *fact['cite'])}" if
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'zh', doc = 'bvp-ss-en', a = 2, b = 2
+
+    def where(lg: str, doc: str, a: int, b: int) -> str:
+        span = str(a) if a == b else f"{a}–{b}"
+>       return f"{titles()[doc]}，第 {span} 頁" if lg == "zh" else f"{titles()[doc]}，p. {span}"  # same text as the judged dev replies
+                  ^^^^^^^^^^^^^
+E       KeyError: 'bvp-ss-en'
+
+mvp4.py:616: KeyError
+____________ Reason1Test.test_rd027_reaches_rated_current_threshold ____________
+
+self = <test_reason1.Reason1Test testMethod=test_rd027_reaches_rated_current_threshold>
+
+    def test_rd027_reaches_rated_current_threshold(self):
+        q = "我們的轉盤要連續 12 A；只在 OMS1C-N010RE 與 OMS2C-N015RE 間選，哪個電流規格達到？"
+        self.assertEqual(reason.selection_params(q, FakeLLM())["mode"], "at_least")
+>       got = reason.selection(q, FakeLLM({"verdict": "yes"}), ["oms1", "oms2"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_reason1.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+reason.py:226: in selection
+    line = f"{m['model']}：{e['value']}（{mvp4.where(mvp4.lang(question), e['doc_id'], e['page'], e['page'])}）"
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'zh', doc = 'oms2-ss', a = 2, b = 2
+
+    def where(lg: str, doc: str, a: int, b: int) -> str:
+        span = str(a) if a == b else f"{a}–{b}"
+>       return f"{titles()[doc]}，第 {span} 頁" if lg == "zh" else f"{titles()[doc]}，p. {span}"  # same text as the judged dev replies
+                  ^^^^^^^^^^^^^
+E       KeyError: 'oms2-ss'
+
+mvp4.py:616: KeyError
+__________ Reason1Test.test_selection_modes_units_and_missing_fields ___________
+
+self = <test_reason1.Reason1Test testMethod=test_selection_modes_units_and_missing_fields>
+
+    def test_selection_modes_units_and_missing_fields(self):
+        q = "我們 220VAC 的機台至少要 450W，AFSDR-U400RQ 跟 U500RA 哪台符合？"
+        self.assertEqual(reason.selection_params(q, FakeLLM()),
+                         {"field": "rated_power", "lo": 450, "hi": None, "mode": "at_least"})
+        self.assertEqual(reason.selection_params("哪款有500W的額定輸出？", FakeLLM())["field"], "rated_power")
+>       ans = reason.selection(q, FakeLLM({"verdict": "yes"}), ["afs"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_reason1.py:596: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+reason.py:226: in selection
+    line = f"{m['model']}：{e['value']}（{mvp4.where(mvp4.lang(question), e['doc_id'], e['page'], e['page'])}）"
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lg = 'zh', doc = 'afs-ss-en', a = 2, b = 2
+
+    def where(lg: str, doc: str, a: int, b: int) -> str:
+        span = str(a) if a == b else f"{a}–{b}"
+>       return f"{titles()[doc]}，第 {span} 頁" if lg == "zh" else f"{titles()[doc]}，p. {span}"  # same text as the judged dev replies
+                  ^^^^^^^^^^^^^
+E       KeyError: 'afs-ss-en'
+
+mvp4.py:616: KeyError
+_______________________ test_regression_v2_sources[dev] ________________________
+
+doc = 'dev'
+
+    @pytest.mark.parametrize("doc", ["dev", "bvp", "ev"])
+    def test_regression_v2_sources(doc):
+        if not HAVE(doc):
+            pytest.skip(f"no regression gates for {doc}")
+>       fails, info = V.check_doc(doc)
+                      ^^^^^^^^^^^^^^^^
+
+test_verify_v3.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+corpus_v3/verify.py:407: in check_doc
+    n = n_pages(pdf)
+        ^^^^^^^^^^^^
+corpus_v3/verify.py:226: in n_pages
+    out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf'],)
+kwargs = {'stderr': -1, 'stdout': -1, 'text': True}
+process = <Popen: returncode: 1 args: ['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DE...>
+stdout = ''
+stderr = "I/O Error: Couldn't open file '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf': No such file or directory.\n"
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf']' returned non-zero exit status 1.
+
+/usr/lib/python3.14/subprocess.py:578: CalledProcessError
+_______________________ test_regression_v2_sources[bvp] ________________________
+
+doc = 'bvp'
+
+    @pytest.mark.parametrize("doc", ["dev", "bvp", "ev"])
+    def test_regression_v2_sources(doc):
+        if not HAVE(doc):
+            pytest.skip(f"no regression gates for {doc}")
+>       fails, info = V.check_doc(doc)
+                      ^^^^^^^^^^^^^^^^
+
+test_verify_v3.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+corpus_v3/verify.py:407: in check_doc
+    n = n_pages(pdf)
+        ^^^^^^^^^^^^
+corpus_v3/verify.py:226: in n_pages
+    out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['pdfinfo', '/data/Dexmart/rag-tidy/tech file/BVP-SpecSheet_SS-01-S0595.pdf'],)
+kwargs = {'stderr': -1, 'stdout': -1, 'text': True}
+process = <Popen: returncode: 1 args: ['pdfinfo', '/data/Dexmart/rag-tidy/tech file/BV...>
+stdout = ''
+stderr = "I/O Error: Couldn't open file '/data/Dexmart/rag-tidy/tech file/BVP-SpecSheet_SS-01-S0595.pdf': No such file or directory.\n"
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['pdfinfo', '/data/Dexmart/rag-tidy/tech file/BVP-SpecSheet_SS-01-S0595.pdf']' returned non-zero exit status 1.
+
+/usr/lib/python3.14/subprocess.py:578: CalledProcessError
+________________________ test_regression_v2_sources[ev] ________________________
+
+doc = 'ev'
+
+    @pytest.mark.parametrize("doc", ["dev", "bvp", "ev"])
+    def test_regression_v2_sources(doc):
+        if not HAVE(doc):
+            pytest.skip(f"no regression gates for {doc}")
+>       fails, info = V.check_doc(doc)
+                      ^^^^^^^^^^^^^^^^
+
+test_verify_v3.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+corpus_v3/verify.py:407: in check_doc
+    n = n_pages(pdf)
+        ^^^^^^^^^^^^
+corpus_v3/verify.py:226: in n_pages
+    out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['pdfinfo', '/data/Dexmart/rag-tidy/tech file/EV-UserManual_UM-01-S0271.pdf'],)
+kwargs = {'stderr': -1, 'stdout': -1, 'text': True}
+process = <Popen: returncode: 1 args: ['pdfinfo', '/data/Dexmart/rag-tidy/tech file/EV...>
+stdout = ''
+stderr = "I/O Error: Couldn't open file '/data/Dexmart/rag-tidy/tech file/EV-UserManual_UM-01-S0271.pdf': No such file or directory.\n"
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['pdfinfo', '/data/Dexmart/rag-tidy/tech file/EV-UserManual_UM-01-S0271.pdf']' returned non-zero exit status 1.
+
+/usr/lib/python3.14/subprocess.py:578: CalledProcessError
+___________________________ test_planted_table_cell ____________________________
+
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1079/test_planted_table_cell0')
+
+    @pytest.mark.skipif(not HAVE("dev"), reason="no regression gates for dev")
+    def test_planted_table_cell(tmp_path):
+>       fails = plant(tmp_path, lambda s: s.replace("|④|最大電流|050 :|50A|", "|④|最大電流|050 :|57A|"))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_verify_v3.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_verify_v3.py:81: in plant
+    return V.check_doc("dev")[0]
+           ^^^^^^^^^^^^^^^^^^
+corpus_v3/verify.py:407: in check_doc
+    n = n_pages(pdf)
+        ^^^^^^^^^^^^
+corpus_v3/verify.py:226: in n_pages
+    out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf'],)
+kwargs = {'stderr': -1, 'stdout': -1, 'text': True}
+process = <Popen: returncode: 1 args: ['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DE...>
+stdout = ''
+stderr = "I/O Error: Couldn't open file '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf': No such file or directory.\n"
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf']' returned non-zero exit status 1.
+
+/usr/lib/python3.14/subprocess.py:578: CalledProcessError
+____________________________ test_planted_fig_block ____________________________
+
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1079/test_planted_fig_block0')
+
+    @pytest.mark.skipif(not HAVE("dev"), reason="no regression gates for dev")
+    def test_planted_fig_block(tmp_path):
+        block = ("<!-- fig doc_id=dev page=5 id=p5-f1 kind=wiring -->\n[圖] 連接圖\n\n| 項目 | 值 |\n|---|---|\n"
+                 "| Fuse | 40A |\n| MBRAKE | 98765 |\n<!-- /fig -->")
+>       fails = plant(tmp_path, lambda s: s.replace("## 連接圖\n[圖] 連接圖", "## 連接圖\n" + block))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_verify_v3.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_verify_v3.py:81: in plant
+    return V.check_doc("dev")[0]
+           ^^^^^^^^^^^^^^^^^^
+corpus_v3/verify.py:407: in check_doc
+    n = n_pages(pdf)
+        ^^^^^^^^^^^^
+corpus_v3/verify.py:226: in n_pages
+    out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf'],)
+kwargs = {'stderr': -1, 'stdout': -1, 'text': True}
+process = <Popen: returncode: 1 args: ['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DE...>
+stdout = ''
+stderr = "I/O Error: Couldn't open file '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf': No such file or directory.\n"
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf']' returned non-zero exit status 1.
+
+/usr/lib/python3.14/subprocess.py:578: CalledProcessError
+_________________________ test_fig_block_id_and_shape __________________________
+
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1079/test_fig_block_id_and_shape0')
+
+    @pytest.mark.skipif(not HAVE("dev"), reason="no regression gates for dev")
+    def test_fig_block_id_and_shape(tmp_path):
+        bad = "<!-- fig doc_id=dev page=5 id=p5-f9 kind=wiring -->\n[圖] 連接圖\n<!-- /fig -->"
+>       fails = plant(tmp_path, lambda s: s.replace("[圖] 連接圖\n<!-- page 6 -->", bad + "\n<!-- page 6 -->"))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_verify_v3.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_verify_v3.py:81: in plant
+    return V.check_doc("dev")[0]
+           ^^^^^^^^^^^^^^^^^^
+corpus_v3/verify.py:407: in check_doc
+    n = n_pages(pdf)
+        ^^^^^^^^^^^^
+corpus_v3/verify.py:226: in n_pages
+    out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf'],)
+kwargs = {'stderr': -1, 'stdout': -1, 'text': True}
+process = <Popen: returncode: 1 args: ['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DE...>
+stdout = ''
+stderr = "I/O Error: Couldn't open file '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf': No such file or directory.\n"
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf']' returned non-zero exit status 1.
+
+/usr/lib/python3.14/subprocess.py:578: CalledProcessError
+__________________________ test_fig_near_miss_values ___________________________
+
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1079/test_fig_near_miss_values0')
+
+    @pytest.mark.skipif(not HAVE("dev"), reason="no regression gates for dev")
+    def test_fig_near_miss_values(tmp_path):
+        """Review 🔴: a value that is only a piece of a printed one (72.5 of 172.5, pin 12 of `1 25`, CN1 of CN12)."""
+        blk = lambda p, fid, rows: (f"<!-- fig doc_id=dev page={p} id={fid} kind=dimension -->\n[圖] x\n\n| a | b |\n|---|---|\n"
+                                    + "".join(f"| {r} | v |\n" for r in rows) + "<!-- /fig -->\n")
+>       fails = plant(tmp_path, lambda s: s.replace("<!-- page 7 -->", blk(6, "p6-f1", ["172.5", "±0.20", "72.5", "85.0", "0.6", "5118"])
+                                                    + "<!-- page 7 -->").replace("<!-- page 4 -->", blk(3, "p3-f1", ["2", "26", "61", "12", "22"]) + "<!-- page 4 -->"))
+
+test_verify_v3.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_verify_v3.py:81: in plant
+    return V.check_doc("dev")[0]
+           ^^^^^^^^^^^^^^^^^^
+corpus_v3/verify.py:407: in check_doc
+    n = n_pages(pdf)
+        ^^^^^^^^^^^^
+corpus_v3/verify.py:226: in n_pages
+    out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf'],)
+kwargs = {'stderr': -1, 'stdout': -1, 'text': True}
+process = <Popen: returncode: 1 args: ['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DE...>
+stdout = ''
+stderr = "I/O Error: Couldn't open file '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf': No such file or directory.\n"
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['pdfinfo', '/data/Dexmart/rag-tidy/tech file/DEV-SpecSheet_SS-01-S0571.pdf']' returned non-zero exit status 1.
+
+/usr/lib/python3.14/subprocess.py:578: CalledProcessError
+________ AnswerTest.test_30c_33f_stub_generator_over_replay_through_web ________
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30c_33f_stub_generator_over_replay_through_web>
+
+    def test_30c_33f_stub_generator_over_replay_through_web(self):
+>       cfg, d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_answer.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpx5s3t9uf/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpx5s3t9uf/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________________ AnswerTest.test_30c_enabling_refusals _____________________
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30c_enabling_refusals>
+
+    def test_30c_enabling_refusals(self):
+        self.assertEqual(answer.answer_allowed(manifest(), milestones_text=ACCEPTED_MD), (True, None))
+        self.assertEqual(answer.answer_allowed(manifest())[1], "generation_not_accepted", "the real MILESTONES has none yet")
+        self.assertEqual(answer.answer_allowed(manifest(), dev_class="x86_64|other|ram64g|igpu:no", milestones_text=ACCEPTED_MD)[1],
+                         "device_class_mismatch")
+        self.assertEqual(answer.answer_allowed(manifest(flags={"gate2": True, "lookup": False}), milestones_text=ACCEPTED_MD)[1],
+                         "flag_not_adopted:gate2")
+        self.assertEqual(answer.answer_allowed(manifest(flags={"gate2": False, "lookup": True}), milestones_text=ACCEPTED_MD)[1],
+                         "flag_not_adopted:lookup")
+        self.assertEqual(answer.answer_allowed(manifest(mode="search"))[1], "no_generation_config")
+        not_yet = ACCEPTED_MD.replace("claude_2 ACCEPTED（待最終驗收）", "pending")
+        self.assertIsNone(answer.generation_status("stub-gen-cfg", not_yet))
+        loose = ACCEPTED_MD.replace("- `stub-gen-cfg`: claude_2", "- stub-gen-cfg is not yet claude_2")
+        self.assertIsNone(answer.generation_status("stub-gen-cfg", loose), "only the exact marker line counts")
+        # the production factory never enables answer mode today (falls back to search with a banner)
+>       cfg, d = H.tmp_cfg()
+                 ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpuige84tz/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpuige84tz/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard (guard='3a') _
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard>
+
+    def test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard(self):
+        src = {"freeze": llm1.FREEZE, "result": llm1.RESULT}
+        for g in ("3a", "3b", "3c", "3d"):
+            with self.subTest(guard=g):
+>               cfg, d = H.tmp_cfg()
+                         ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpzerhya8d/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpzerhya8d/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard (guard='3b') _
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard>
+
+    def test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard(self):
+        src = {"freeze": llm1.FREEZE, "result": llm1.RESULT}
+        for g in ("3a", "3b", "3c", "3d"):
+            with self.subTest(guard=g):
+>               cfg, d = H.tmp_cfg()
+                         ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpea3johy_/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpea3johy_/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard (guard='3c') _
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard>
+
+    def test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard(self):
+        src = {"freeze": llm1.FREEZE, "result": llm1.RESULT}
+        for g in ("3a", "3b", "3c", "3d"):
+            with self.subTest(guard=g):
+>               cfg, d = H.tmp_cfg()
+                         ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp7d8qvzfs/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp7d8qvzfs/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard (guard='3d') _
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard>
+
+    def test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard(self):
+        src = {"freeze": llm1.FREEZE, "result": llm1.RESULT}
+        for g in ("3a", "3b", "3c", "3d"):
+            with self.subTest(guard=g):
+>               cfg, d = H.tmp_cfg()
+                         ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpa1260tvv/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpa1260tvv/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__ TestLogCompleteness.test_33a_500_scripted_requests_one_outcome_each_schema __
+
+self = <deploy.tests.test_app.TestLogCompleteness testMethod=test_33a_500_scripted_requests_one_outcome_each_schema>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpnx646f0y/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpnx646f0y/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ TestApp.test_10_body_cap_and_cited_wrong_limited_to_own_evidence _______
+
+self = <deploy.tests.test_app.TestApp testMethod=test_10_body_cap_and_cited_wrong_limited_to_own_evidence>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmppfk5rk1a/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmppfk5rk1a/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______________ TestApp.test_10_lockout_csrf_logout_idle_expiry ________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_10_lockout_csrf_logout_idle_expiry>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpq8b4dk8b/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpq8b4dk8b/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+________ TestApp.test_15_level_change_needs_second_admin_and_is_chained ________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_15_level_change_needs_second_admin_and_is_chained>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp8332uq93/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp8332uq93/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ TestApp.test_18_feedback_own_requests_only_and_errata_candidate ________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_18_feedback_own_requests_only_and_errata_candidate>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpcxyfuzau/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpcxyfuzau/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____________________ TestApp.test_20_pii_flag_and_notice ______________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_20_pii_flag_and_notice>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpaldxrd56/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpaldxrd56/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___________________ TestApp.test_25_admin_metrics_and_roles ____________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_25_admin_metrics_and_roles>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpl66jqff5/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpl66jqff5/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______ TestApp.test_30e_systemexit_at_boundary_one_record_web_stays_ready ______
+
+self = <deploy.tests.test_app.TestApp testMethod=test_30e_systemexit_at_boundary_one_record_web_stays_ready>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpi_yskcbd/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpi_yskcbd/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+________ TestApp.test_30h_input_limits_255_vs_256_tokens_and_1001_chars ________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_30h_input_limits_255_vs_256_tokens_and_1001_chars>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpnainoidi/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpnainoidi/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______ TestApp.test_32e_forged_level_fields_and_session_fixation_rejected ______
+
+self = <deploy.tests.test_app.TestApp testMethod=test_32e_forged_level_fields_and_session_fixation_rejected>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpgr3lpjhn/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpgr3lpjhn/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____________ TestApp.test_6_rate_limit_20_per_minute_300_per_day ______________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_6_rate_limit_20_per_minute_300_per_day>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmphqvf4qiq/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmphqvf4qiq/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_________________ TestApp.test_8_headers_and_rendering_safety __________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_8_headers_and_rendering_safety>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpj3nsyi1l/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpj3nsyi1l/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+________ TestStateRoot.test_2_web_process_imports_no_torch_or_openvino _________
+
+self = <deploy.tests.test_app.TestStateRoot testMethod=test_2_web_process_imports_no_torch_or_openvino>
+
+    def test_2_web_process_imports_no_torch_or_openvino(self):
+        code = ("import sys; from pathlib import Path; from deploy import app, inputs; from deploy.config import Config;"
+                "c = inputs.Checker(Config().hf_cache); c.check('CANopen 0x6041 狀態字是什麼？');"
+                "print(sorted(m for m in ('torch','openvino','transformers','sentence_transformers') if m in sys.modules))")
+        p = subprocess.run([sys.executable, "-c", code], cwd=str(REPO), capture_output=True, text=True, timeout=120)
+>       self.assertEqual(p.stdout.strip(), "[]", p.stderr[-500:])
+E       AssertionError: '' != '[]'
+E       + []
+E        :                                                              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+E         File "/data/Dexmart/rag-tidy/deploy/inputs.py", line 63, in __init__
+E           self.rr = _tok(str(_snapshot(hf_cache, RR["id"], RR["revision"]) / "tokenizer.json"))
+E                     ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         File "/data/Dexmart/rag-tidy/deploy/inputs.py", line 52, in _tok
+E           from tokenizers import Tokenizer
+E       ModuleNotFoundError: No module named 'tokenizers'
+
+deploy/tests/test_app.py:371: AssertionError
+_______ TestCandidates.test_22_candidate_masked_and_labelled_outside_git _______
+
+self = <deploy.tests.test_curate.TestCandidates testMethod=test_22_candidate_masked_and_labelled_outside_git>
+
+    def test_22_candidate_masked_and_labelled_outside_git(self):
+        day = dt.date(2026, 10, 20)
+        write_days(self.cfg, {day: [req("c1", day, "u9", question="問 0x6041 call 0912-345-678 Name u9", display="Name u9")]})
+>       c = curate.add(self.cfg, "c1", "L3")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_curate.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/curate.py:116: in add
+    cands = load_candidates(cfg)
+            ^^^^^^^^^^^^^^^^^^^^
+deploy/curate.py:90: in load_candidates
+    p = _cand_path(cfg)
+        ^^^^^^^^^^^^^^^
+deploy/curate.py:84: in _cand_path
+    check_state_root(cfg.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-docgap-gogv6hxp/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-docgap-gogv6hxp/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ LogTest.test_16_33d3_redaction_repeated_on_the_same_closed_file ________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_33d3_redaction_repeated_on_the_same_closed_file>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpina09pqz/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpina09pqz/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___ LogTest.test_16_33d3_tampering_with_an_already_redacted_record_is_caught ___
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_33d3_tampering_with_an_already_redacted_record_is_caught>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpufzc2u8n/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpufzc2u8n/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__ LogTest.test_16_handoff_failure_removes_the_new_file_and_a_rerun_finishes ___
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_handoff_failure_removes_the_new_file_and_a_rerun_finishes>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp1dl_f40t/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp1dl_f40t/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____ LogTest.test_16_orphan_without_digest_is_removed_on_the_next_redaction ____
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_orphan_without_digest_is_removed_on_the_next_redaction>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpmykzmt48/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpmykzmt48/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____ LogTest.test_16_paused_redaction_then_retried_leaves_no_redacted_text _____
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_paused_redaction_then_retried_leaves_no_redacted_text>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpatdb_u34/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpatdb_u34/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_________ LogTest.test_16_production_path_anchor_timeout_then_retried __________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_production_path_anchor_timeout_then_retried>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpn2it40uv/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpn2it40uv/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______ LogTest.test_16_redaction_aborts_on_a_target_record_without_nonce _______
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_redaction_aborts_on_a_target_record_without_nonce>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpz71zymnq/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpz71zymnq/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__ LogTest.test_16_unclosed_day_reported_and_next_file_references_last_anchor __
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_unclosed_day_reported_and_next_file_references_last_anchor>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp3lc4u1tx/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp3lc4u1tx/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______ LogTest.test_33b_kill9_mid_request_orphan_reported_chain_verifies _______
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33b_kill9_mid_request_orphan_reported_chain_verifies>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmphr3nugqs/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmphr3nugqs/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__________________ LogTest.test_33c_single_byte_edit_detected __________________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33c_single_byte_edit_detected>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpj2a9hlun/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpj2a9hlun/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____ LogTest.test_33d2_close_day_refuses_existing_target_without_writing ______
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d2_close_day_refuses_existing_target_without_writing>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp2_n5pti8/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp2_n5pti8/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__________ LogTest.test_33d2_crash_after_each_closure_step_recovered ___________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d2_crash_after_each_closure_step_recovered>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpqqr98_a7/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpqqr98_a7/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ LogTest.test_33d3_redacted_record_other_fields_bound_by_its_redaction_record _
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d3_redacted_record_other_fields_bound_by_its_redaction_record>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpmhrf0kmm/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpmhrf0kmm/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_________________________ LogTest.test_33d3_redaction __________________________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d3_redaction>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpokpdqnwg/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpokpdqnwg/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___ LogTest.test_33d5_redaction_aborts_on_unapproved_field_or_unnamed_record ___
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d5_redaction_aborts_on_unapproved_field_or_unnamed_record>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpkxzmbj8h/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpkxzmbj8h/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ LogTest.test_33d6_active_day_redaction_closes_day_first_and_reaches_every_store _
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d6_active_day_redaction_closes_day_first_and_reaches_every_store>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp7zvj4ikr/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp7zvj4ikr/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__________ LogTest.test_33d6_person_erasure_reaches_every_real_store ___________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d6_person_erasure_reaches_every_real_store>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpzh4r3yic/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpzh4r3yic/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________ LogTest.test_33d_closed_file_renamed_unclosed_detected ____________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d_closed_file_renamed_unclosed_detected>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp55e75q28/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp55e75q28/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ LogTest.test_33d_fully_recomputed_chain_detected_against_anchor ________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d_fully_recomputed_chain_detected_against_anchor>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpob6wl8zb/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpob6wl8zb/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ LogTest.test_33d_rewrite_inside_unanchored_window_not_detected_documented_limit _
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d_rewrite_inside_unanchored_window_not_detected_documented_limit>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpea4sfupp/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpea4sfupp/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___________ LogTest.test_33d_truncated_tail_detected_against_anchor ____________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d_truncated_tail_detected_against_anchor>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp_y0n5vj5/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp_y0n5vj5/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________________ Ops.test_25_daily_summary_numbers_only ____________________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_25_daily_summary_numbers_only>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpndbrkadg/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpndbrkadg/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____________________ Ops.test_27_backup_retention_35_days _____________________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_27_backup_retention_35_days>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpfx0qwu35/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpfx0qwu35/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________ Ops.test_29_prompt_path_refuses_start_and_hmac_rotates ____________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_29_prompt_path_refuses_start_and_hmac_rotates>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpyvvhrpym/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpyvvhrpym/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________ Ops.test_35_refused_start_while_non_desktop_holds_igpu ____________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_35_refused_start_while_non_desktop_holds_igpu>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpib7o2l2o/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpib7o2l2o/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___________ Ops.test_35_restore_drill_verifies_chain_against_anchors ___________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_35_restore_drill_verifies_chain_against_anchors>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp1pcg72qv/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp1pcg72qv/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____________ Ops.test_35_rollback_under_10_minutes_with_smoke_set _____________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_35_rollback_under_10_minutes_with_smoke_set>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp5ta8jiu2/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp5ta8jiu2/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______________ Ops.test_35_window_stop_2240_and_scheduler_closure ______________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_35_window_stop_2240_and_scheduler_closure>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpeqmlztgn/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpeqmlztgn/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______ Evidence.test_copied_bilingual_note_does_not_bypass_revision_rule _______
+
+self = <test_fact3.Evidence testMethod=test_copied_bilingual_note_does_not_bypass_revision_rule>
+
+    def test_copied_bilingual_note_does_not_bypass_revision_rule(self):
+        chunks, claims = self.pair(copied=True)
+        self.assertEqual(len(self.response(chunks, claims)['claims']), 1)
+        older = claims[0] | {'cite': ['dev-com-zh', 1, 1]}
+>       self.assertTrue(any('Newer (English)' in n for n in M.notes('en', older)))
+E       AssertionError: False is not true
+
+eval/fact3/test_fact3.py:189: AssertionError
+_ PublicRegression.test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim _
+
+self = <test_fact3.PublicRegression testMethod=test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim>
+
+    def test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim(self):
+>       rows = M.questions(M.ROOT / 'gpu_job/fact2_recheck/dev_hw1_int4_answers.jsonl')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+eval/fact3/test_fact3.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mvp4.py:62: in questions
+    return [json.loads(x) for x in path.read_text("utf-8").splitlines() if x.strip()]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/fact2_recheck/dev_hw1_int4_answers.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/fact2_recheck/dev_hw1_int4_answers.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+___________ PublicRegression.test_operator_approved_cross_table_case ___________
+
+self = <test_fact3.PublicRegression testMethod=test_operator_approved_cross_table_case>
+
+    def test_operator_approved_cross_table_case(self):
+        by = [c for c in M.retrieve.load_chunks() if c['doc_id'] == 'dev-um-zh' and c['pages'] in ([10, 10], [11, 11])]
+>       spec = next(c for c in by if '增加外部串聯2.4k電阻' in c['text'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+eval/fact3/test_fact3.py:260: StopIteration
+______________________________ test_s5a_pairs_toy ______________________________
+
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1079/test_s5a_pairs_toy0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e020be9de80>
+capsys = <_pytest.capture.CaptureFixture object at 0x7e01e02a2c50>
+
+    def test_s5a_pairs_toy(tmp_path, monkeypatch, capsys):
+        monkeypatch.setattr(gpu, "S5A_QUERIES", tmp_path / "q.json")
+        monkeypatch.setattr(gpu, "S5A_PAIRS", tmp_path / "p.json")
+        monkeypatch.setattr(gpu, "f2_committed", lambda *p, **k: False)
+        with pytest.raises(SystemExit, match="part 1 committed"):
+            gpu.s5a_pairs()
+        assert not (tmp_path / "p.json").exists()
+        monkeypatch.setattr(gpu, "f2_committed", lambda *p, **k: p == ("part1",))
+        monkeypatch.setattr(gpu, "f2_check_part1", lambda *a: None)
+        qs = [{"question": "x 那顆"}, {"question": "y"}]
+        monkeypatch.setattr(gpu, "s5a_questions", lambda: qs)
+        calls = []
+    
+        def need(tiers, got, sw):
+            (name, x), = tiers.items()
+            calls.append((name, x["verdict"], sw, got))
+            m = gpu.parse_config(x["verdict"])[1][0]
+            return {m: {("q" * 64, ("on" + "c" * 62) if "short_ref" in sw else "offccc" + "c" * 59), ("q" * 64, "s" * 64)}}
+        monkeypatch.setattr(gpu, "s4_need", need)
+        monkeypatch.setattr(gpu, "load_gpu_scores", lambda m, ch, **k: {"q" * 64 + "s" * 64: (1.0, False)})  # already stored
+>       out = gpu.s5a_pairs()
+              ^^^^^^^^^^^^^^^
+
+archive/Filter-2/test_filter2.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gpu.py:1369: in s5a_pairs
+    spp = {m: x.get("s_per_pair") for m, x in json.loads((OUT / "s2.json").read_text("utf-8"))["rerank"].items()}
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/out/s2.json'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/out/s2.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+=============================== warnings summary ===============================
+../../../home/ben/.local/lib/python3.14/site-packages/starlette/testclient.py:53
+  Warning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_llm1_host.py::test_estimate_upper_bound - FileNotFoundError: [Err...
+FAILED test_llm1_host.py::test_estimate_bounds_from_id_requests - FileNotFoun...
+FAILED test_lookup.py::Sealed::test_no_sealed_path - AssertionError: 1 != 0 :...
+FAILED test_mvp4.py::ExistingChecks::test_mvp4_self_checks - KeyError: 'ev-um'
+FAILED test_package.py::Sealed::test_replay_dev_opens_no_sealed_path - Assert...
+FAILED test_reason1.py::Reason1Test::test_general_principle_checked_and_used_as_premise
+FAILED test_reason1.py::Reason1Test::test_rd027_reaches_rated_current_threshold
+FAILED test_reason1.py::Reason1Test::test_selection_modes_units_and_missing_fields
+FAILED test_verify_v3.py::test_regression_v2_sources[dev] - subprocess.Called...
+FAILED test_verify_v3.py::test_regression_v2_sources[bvp] - subprocess.Called...
+FAILED test_verify_v3.py::test_regression_v2_sources[ev] - subprocess.CalledP...
+FAILED test_verify_v3.py::test_planted_table_cell - subprocess.CalledProcessE...
+FAILED test_verify_v3.py::test_planted_fig_block - subprocess.CalledProcessEr...
+FAILED test_verify_v3.py::test_fig_block_id_and_shape - subprocess.CalledProc...
+FAILED test_verify_v3.py::test_fig_near_miss_values - subprocess.CalledProces...
+FAILED deploy/tests/test_answer.py::AnswerTest::test_30c_33f_stub_generator_over_replay_through_web
+FAILED deploy/tests/test_answer.py::AnswerTest::test_30c_enabling_refusals - ...
+SUBFAILED(guard='3a') deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+SUBFAILED(guard='3b') deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+SUBFAILED(guard='3c') deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+SUBFAILED(guard='3d') deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+FAILED deploy/tests/test_app.py::TestLogCompleteness::test_33a_500_scripted_requests_one_outcome_each_schema
+FAILED deploy/tests/test_app.py::TestApp::test_10_body_cap_and_cited_wrong_limited_to_own_evidence
+FAILED deploy/tests/test_app.py::TestApp::test_10_lockout_csrf_logout_idle_expiry
+FAILED deploy/tests/test_app.py::TestApp::test_15_level_change_needs_second_admin_and_is_chained
+FAILED deploy/tests/test_app.py::TestApp::test_18_feedback_own_requests_only_and_errata_candidate
+FAILED deploy/tests/test_app.py::TestApp::test_20_pii_flag_and_notice - deplo...
+FAILED deploy/tests/test_app.py::TestApp::test_25_admin_metrics_and_roles - d...
+FAILED deploy/tests/test_app.py::TestApp::test_30e_systemexit_at_boundary_one_record_web_stays_ready
+FAILED deploy/tests/test_app.py::TestApp::test_30h_input_limits_255_vs_256_tokens_and_1001_chars
+FAILED deploy/tests/test_app.py::TestApp::test_32e_forged_level_fields_and_session_fixation_rejected
+FAILED deploy/tests/test_app.py::TestApp::test_6_rate_limit_20_per_minute_300_per_day
+FAILED deploy/tests/test_app.py::TestApp::test_8_headers_and_rendering_safety
+FAILED deploy/tests/test_app.py::TestStateRoot::test_2_web_process_imports_no_torch_or_openvino
+FAILED deploy/tests/test_curate.py::TestCandidates::test_22_candidate_masked_and_labelled_outside_git
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_33d3_redaction_repeated_on_the_same_closed_file
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_33d3_tampering_with_an_already_redacted_record_is_caught
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_handoff_failure_removes_the_new_file_and_a_rerun_finishes
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_orphan_without_digest_is_removed_on_the_next_redaction
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_paused_redaction_then_retried_leaves_no_redacted_text
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_production_path_anchor_timeout_then_retried
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_redaction_aborts_on_a_target_record_without_nonce
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_unclosed_day_reported_and_next_file_references_last_anchor
+FAILED deploy/tests/test_logstore.py::LogTest::test_33b_kill9_mid_request_orphan_reported_chain_verifies
+FAILED deploy/tests/test_logstore.py::LogTest::test_33c_single_byte_edit_detected
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d2_close_day_refuses_existing_target_without_writing
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d2_crash_after_each_closure_step_recovered
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d3_redacted_record_other_fields_bound_by_its_redaction_record
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d3_redaction - deploy.c...
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d5_redaction_aborts_on_unapproved_field_or_unnamed_record
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d6_active_day_redaction_closes_day_first_and_reaches_every_store
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d6_person_erasure_reaches_every_real_store
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d_closed_file_renamed_unclosed_detected
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d_fully_recomputed_chain_detected_against_anchor
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d_rewrite_inside_unanchored_window_not_detected_documented_limit
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d_truncated_tail_detected_against_anchor
+FAILED deploy/tests/test_ops.py::Ops::test_25_daily_summary_numbers_only - de...
+FAILED deploy/tests/test_ops.py::Ops::test_27_backup_retention_35_days - depl...
+FAILED deploy/tests/test_ops.py::Ops::test_29_prompt_path_refuses_start_and_hmac_rotates
+FAILED deploy/tests/test_ops.py::Ops::test_35_refused_start_while_non_desktop_holds_igpu
+FAILED deploy/tests/test_ops.py::Ops::test_35_restore_drill_verifies_chain_against_anchors
+FAILED deploy/tests/test_ops.py::Ops::test_35_rollback_under_10_minutes_with_smoke_set
+FAILED deploy/tests/test_ops.py::Ops::test_35_window_stop_2240_and_scheduler_closure
+FAILED eval/fact3/test_fact3.py::Evidence::test_copied_bilingual_note_does_not_bypass_revision_rule
+FAILED eval/fact3/test_fact3.py::PublicRegression::test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim
+FAILED eval/fact3/test_fact3.py::PublicRegression::test_operator_approved_cross_table_case
+FAILED archive/Filter-2/test_filter2.py::test_s5a_pairs_toy - FileNotFoundErr...
+ERROR demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12
+ERROR demo/test_demo.py::TestDemo::test_ask_no_product_returns_clarify - File...
+ERROR demo/test_demo.py::TestDemo::test_ask_overlong_question_refused - FileN...
+ERROR demo/test_demo.py::TestDemo::test_clarify_followup_always_joins_the_reply
+ERROR demo/test_demo.py::TestDemo::test_general_mode_matches_the_default_path
+ERROR demo/test_demo.py::TestDemo::test_get_routes - FileNotFoundError: [Errn...
+ERROR demo/test_demo.py::TestDemo::test_inferred_followup_joins_only_a_product_and_filler
+ERROR demo/test_demo.py::TestDemo::test_inferred_followup_with_a_new_question_does_not_join
+ERROR demo/test_demo.py::TestDemo::test_real_path - FileNotFoundError: [Errno...
+ERROR demo/test_demo.py::TestDemo::test_reason_environment_still_forces_reasoning_for_general_requests
+ERROR demo/test_demo.py::TestDemo::test_replay_llm - FileNotFoundError: [Errn...
+ERROR demo/test_demo.py::TestDemo::test_resolved_pending_question_is_length_checked
+ERROR demo/test_demo.py::TestDemo::test_retrieval_markers_do_not_leak_between_requests
+ERROR demo/test_demo.py::TestDemo::test_think_mode_keeps_operator_enabled_thinking
+ERROR demo/test_demo.py::TestDemo::test_think_mode_routes_to_reason_with_graph2_for_one_request
+ERROR deploy/tests/test_e2e.py::E2E::test_0_plain_http_refused_and_tls_verified
+ERROR deploy/tests/test_e2e.py::E2E::test_30b_30f_end_to_end_over_https_30_dev_questions
+ERROR deploy/tests/test_e2e.py::E2E::test_30g_docgap_and_curate_open_no_sealed_path
+ERROR deploy/tests/test_e2e.py::E2E::test_30j_smoke_set - deploy.config.State...
+ERROR deploy/tests/test_e2e.py::E2E::test_33e_search_replay_20_logged_requests
+ERROR deploy/tests/test_tiers.py::TierTest::test_32a_no_higher_tier_bytes_for_any_level_and_question
+ERROR deploy/tests/test_tiers.py::TierTest::test_32b_instrumented_chunk_lists_and_opens_stay_in_tier
+ERROR deploy/tests/test_tiers.py::TierTest::test_32c_no_existence_signal_hidden_vs_unknown_name
+ERROR deploy/tests/test_tiers.py::TierTest::test_32d_higher_tier_asker_record_level_not_in_lower_views
+ERROR deploy/tests/test_tiers.py::TierTest::test_32f_doc_missing_from_map_is_l4
+ERROR deploy/tests/test_tiers.py::TierTest::test_32g_tier_map_change_without_release_refused_at_start
+ERROR deploy/tests/test_tiers.py::TierTest::test_32h_v1_single_tier_and_l3_equals_full
+67 failed, 804 passed, 11 skipped, 1 warning, 27 errors, 513 subtests passed in 150.41s (0:02:30)
