@@ -40,6 +40,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   11/10 Fable 挑戰完成：修改後可開工（reviews/2026-11-10-fable-Prod1.md，20 處修改已寫入規格，過關條件未動）。規格與分工文件已提交 6a4538a。刪掉空的 /data/tmp/.git（它讓 deploy 測試全部拒絕啟動）。
   開發分三段，每段審核：(a) 測試基準＋項目 1–4、6、7＋路徑等價測試；(b) 項目 5、8、10；(c) 安裝、壓測、GPU 腳本。
   11/10 (a) 開發回報（未 commit）：基準恢復 85 過／4 略過；改完 deploy 測試 100 過／4 略過、DEMO 22 過；路徑等價一般 150/150、思考 10/10、追問來回 4/4；四種模型故障都回固定訊息（503／503／500／504），逾時後下一題正常。demo/server.py 沒動。開發者自報弱點：思考等價題 9/10 走查資料且都不答、重試會重跑整題、reason.py 自己吞掉部分模型錯誤、排程仍用服務時段。
+  11/10 (a) 審核完成：rag-reviewer 通過（reviews/2026-11-10-Prod1-a.md）；程式審查 3 應修＋2 可選（reviews/2026-11-10-Prod1-a-code.md：逾時後排隊中的題目仍會跑、輸入含壞字元會讓紀錄寫入當掉、release 覆寫把整個預算表換掉）。(a) 已提交；五項修正併入 (b) 的第 0 部分，同一位開發者（Opus high）接續，brief docs/briefs/2026-11-10/prod1_b.md。
   (a) 審核中：rag-reviewer（照規格）＋reviewer（Opus，找錯），各一輪。
   (a) 已派：Opus high（general-purpose），brief docs/briefs/2026-11-10/prod1_a.md，CPU、不 commit。
   操作員 11/10「可以」：兩項都確認。
