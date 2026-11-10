@@ -230,7 +230,7 @@ class Reason1Test(unittest.TestCase):
 
         def fake_reasoning(question, llm, manual, products, **kwargs):
             kwargs["check_llm"]([], reason.REWRITE_SCHEMA)
-            return {"status": "abstain", "reply": reason.HANDOFF, "claims": []}
+            return {"status": "abstain", "reply": reason.handoff(question), "claims": []}
 
         with patch.dict(os.environ, {"DEXRAG_REASON_THINK": "0"}), patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", side_effect=fake_reasoning), patch.object(reason, "endpoint_llm", side_effect=fake_endpoint):
             reason.ask_live(Engine(), "Why is BVP stopped?")
@@ -363,7 +363,7 @@ class Reason1Test(unittest.TestCase):
                 return {"status": self.status, "reply": self.status, "claims": [], "model": "fake"}
 
         decisions = [{"status": "dropped", "reason": "failed premise", "check": {"raw": None, "verdict": "not_run"}}]
-        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value={"status": "abstain", "reply": reason.HANDOFF, "claims": [], "advice_decisions": decisions}):
+        with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value={"status": "abstain", "reply": reason.handoff("BVP 有什麼保護?"), "claims": [], "advice_decisions": decisions}):
             engine = Engine("answer")
             ans = reason.ask_live(engine, "BVP 有什麼保護?")
             self.assertEqual((ans["status"], ans["reply"], engine.retrievals), ("answer", "answer", 1))
@@ -374,7 +374,7 @@ class Reason1Test(unittest.TestCase):
             self.assertEqual(ans["status"], "abstain")
             self.assertTrue(ans["reply"].endswith("請問設備型號或目前的警報代碼是什麼？"))
             self.assertEqual(engine.retrievals, 1)
-        with patch.object(reason, "route", return_value=("selection", False)), patch.object(reason, "selection", return_value={"status": "abstain", "reply": reason.HANDOFF, "claims": []}):
+        with patch.object(reason, "route", return_value=("selection", False)), patch.object(reason, "selection", return_value={"status": "abstain", "reply": reason.handoff("哪款符合 40 度?"), "claims": []}):
             engine = Engine("answer")
             self.assertEqual(reason.ask_live(engine, "哪款符合 40 度?")["status"], "answer")
             self.assertEqual(engine.retrievals, 1)
@@ -1171,7 +1171,7 @@ class Reason1Test(unittest.TestCase):
             def _ask_fact(self, question, retrieved=None):
                 return {"status": "answer", "reply": "fact fallback", "claims": []}
         dropped = [{"claim": {"text": "failed premise"}, "reason": "quote not verified"}]
-        reasoning_result = {"status": "abstain", "reply": reason.HANDOFF, "claims": [],
+        reasoning_result = {"status": "abstain", "reply": reason.handoff("Why is BVP stopped?"), "claims": [],
                             "advice_decisions": [], "dropped": dropped}
         with patch.object(reason, "route", return_value=("reasoning", False)), patch.object(reason, "reasoning", return_value=reasoning_result):
             got = reason.ask_live(Engine(), "Why is BVP stopped?")
@@ -1585,6 +1585,94 @@ class Reason1Test(unittest.TestCase):
                     expected = engine._ask_fact(q)
                     got = engine.ask(q, mode="general")  # Flow-1: no mode = the flow controller
             self.assertEqual(got, expected)
+
+
+class Flow1Item17Test(unittest.TestCase):
+    """Flow-1 step 2 item 17: decision 25 (revision filter and notes) and one hand-off wording on the further steps."""
+    # g4d-011 (step 1, think:reasoning), stored claims 1 and 4: the same Modbus 03h limit from both editions
+    NEWER = {"text": "Modbus function 03h: Read from holding registers (1 to 16).[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16] No",
+             "quote": "| 03h | Read from holding registers (1 to 16).[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16] | No |",
+             "doc_id": "bvp-com-en", "pages": [4, 4], "cite": ["bvp-com-en", 4, 4]}
+    OLDER = {"text": "Modbus function 03h: 讀取器存器資料(最多 32 筆[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16]) X",
+             "quote": "| 03h | 讀取器存器資料(最多 32 筆[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16]) | X |",
+             "doc_id": "bvp-com-zh", "pages": [5, 5], "cite": ["bvp-com-zh", 5, 5]}
+    SURVIVING = "Note: the older (Chinese) edition gives up to 32 here; the newer (English) edition applies."
+    # rd-011 (step 1, think:reasoning): dev-um-zh is the older edition, its row carries a 中英版不一致 note
+    RD011 = [{"text": "若要讓輸入功能僅影響軸 1，需將功能值加上 100。", "doc_id": "dev-um-zh", "pages": [12, 12],
+              "quote": "功能值+100：僅影響軸1。", "cite": ["dev-um-zh", 12, 12]},
+             {"text": "若要讓輸入功能僅影響軸 2，需將功能值加上 200。", "doc_id": "dev-um-zh", "pages": [12, 12],
+              "quote": "功能值+200：僅影響軸2。", "cite": ["dev-um-zh", 12, 12]}]
+    OLDER_NOTE = {"zh": "注意：此手冊另有較新的英文版，此處內容可能不同，請以較新版為準。",
+                  "ev": "注意：此手冊另有較新的中文版，此處內容可能不同，請以較新版為準。"}
+
+    def test_reasoning_drops_superseded_claim_and_advice_resting_on_it(self):
+        obj = {"facts": [], "calc": None, "advice": [
+            {"text": "Check that each read request asks for no more registers than the manual allows.",
+             "premises": ["fact:2"], "product": "bvp", "conditions": "Modbus master", "kind": "check_item"},
+            {"text": "Check the register count of each read request.",
+             "premises": ["fact:1"], "product": "bvp", "conditions": "Modbus master", "kind": "check_item"}]}
+        source = [dict(self.NEWER), dict(self.OLDER)]
+        with patch.object(reason, "evidence", return_value=[]), patch.object(mvp4, "where", return_value="manual p"):
+            got = reason.reasoning("Which Modbus function codes does the BVP support?",
+                                   FakeLLM(obj, {"verdict": "yes"}), [], ["bvp"], verified_claims=source)
+        self.assertEqual(got["status"], "answer")
+        self.assertNotIn("最多 32 筆", got["reply"])
+        self.assertNotIn("[2]", got["reply"])
+        self.assertEqual(got["reply"].count(self.SURVIVING), 1)
+        self.assertIn("No（manual p）\n" + self.SURVIVING, got["reply"])
+        self.assertEqual([c["doc_id"] for c in got["claims"]], ["bvp-com-en"])
+        self.assertEqual([d["reason"] for d in got["dropped"]][:1], ["superseded by kept winning-revision claim"])
+        self.assertEqual([(d["status"], d["reason"]) for d in got["advice_decisions"]],
+                         [("dropped", "premise superseded by the newer revision"), ("kept", "premise verified")])
+        self.assertEqual([a["premises"] for a in got["advice"]], [[1]])
+        self.assertNotIn("revision_notices", source[0])  # the fact reply's own claim is not changed
+
+    def test_reasoning_prints_claim_notes_once(self):
+        obj = {"facts": [], "advice": [], "calc": None}
+        with patch.object(reason, "evidence", return_value=[]), patch.object(mvp4, "where", return_value="手冊 p12"):
+            got = reason.reasoning("DEV 的輸入功能怎麼只影響軸 1？", FakeLLM(obj), [], ["dev"], verified_claims=self.RD011)
+        self.assertIn("[1] " + self.RD011[0]["text"] + "（手冊 p12）\n" + self.OLDER_NOTE["zh"] + "\n[2] ", got["reply"])
+        self.assertEqual(got["reply"].count(self.OLDER_NOTE["zh"]), 1)
+
+    def selection_rows(self, *specs):
+        rows = []
+        for model, value, doc, quote in specs:
+            rows += [{"kind": "universe", "product": "ev", "model": model},
+                     {"kind": "spec", "product": "ev", "model": model, "field": "supply_voltage", "min": float(value),
+                      "max": float(value), "value": f"{value} V", "doc_id": doc, "page": 1, "quote": quote}]
+        return rows
+
+    def test_selection_prints_claim_notes(self):
+        # rd-029 (step 1, think:selection): EVDR-N045CQE 48 V from ev-ss-en, the older edition of the EV datasheet
+        rows = self.selection_rows(("EVDR-N045CQE", "48", "ev-ss-en", "| EVDR-N045CQE<br>EVER-N045CQE | 48 VDC | 750 W"),
+                                   ("EVDR-K045CQE", "24", "ev-ss-en", "| EVDR-K045CQE | 24 VDC |"))
+        p = {"field": "supply_voltage", "lo": 48.0, "hi": 48.0, "mode": "contains"}
+        with patch.object(reason, "selection_params", return_value=p), patch.object(mvp4, "where", return_value="手冊 p1"):
+            got = reason.selection("哪款 EV 驅動器支援 48V 供電？", FakeLLM({"verdict": "yes"}), [], rows)
+        self.assertEqual(got["status"], "answer")
+        self.assertIn("EVDR-N045CQE：48 V（手冊 p1）\n" + self.OLDER_NOTE["ev"] + "\n不符合條件的已列型號：EVDR-K045CQE",
+                      got["reply"])
+
+    def test_selection_applies_revision_filter(self):
+        # synthetic rows: each selection claim is one model, so here the "winner" is another model's newer-edition row
+        tag = "[中英版不一致：zh p1 = 24 VDC；en p1 = 48 VDC]"
+        lines = {"ev-ss-en": "| A1 | 48 VDC " + tag + " |", "ev-ss-zh": "| B1 | 24 VDC |"}
+        rows = self.selection_rows(("A1", "48", "ev-ss-en", "| A1 | 48 VDC"), ("B1", "24", "ev-ss-zh", "| B1 | 24 VDC"))
+        p = {"field": "supply_voltage", "lo": 20.0, "hi": None, "mode": "at_least"}
+        with patch.object(reason, "selection_params", return_value=p), patch.object(mvp4, "where", return_value="p1"), \
+                patch.object(mvp4, "rulings", return_value=[]), \
+                patch.object(mvp4, "src_lines", side_effect=lambda d: [(1, mvp4.mvp_index.ws(lines[d]), lines[d])]):
+            got = reason.selection("哪款 EV 驅動器至少 20V？", FakeLLM({"verdict": "yes"}, {"verdict": "yes"}), [], rows)
+        self.assertEqual([c["text"] for c in got["claims"]], ["B1：24 V"])
+        self.assertEqual(got["reply"], "手冊依據\nB1：24 V（p1）\n注意：較舊（英文版）此處寫 48 VDC，以較新（中文版）為準。")
+
+    def test_one_handoff_wording(self):
+        self.assertEqual(reason.handoff("BVP 為什麼停機？"), mvp4.ABSTAIN["zh"])
+        self.assertEqual(reason.handoff("Why is the BVP stopped?"), mvp4.ABSTAIN["en"])
+        self.assertFalse(hasattr(reason, "HANDOFF"))
+        with patch.object(reason, "evidence", return_value=[]):
+            got = reason.reasoning("BVP 為什麼停機？", FakeLLM({"facts": [], "advice": [], "calc": None}), [], ["bvp"])
+        self.assertEqual((got["status"], got["reply"]), ("abstain", mvp4.ABSTAIN["zh"]))
 
 
 if __name__ == "__main__":

@@ -19,7 +19,6 @@ import spec_v3
 
 ROOT = Path(__file__).resolve().parent
 ROUTING_REPLY = "價格、交期與保固請洽業務窗口確認。"
-HANDOFF = "手冊與案例查無資料，建議轉工程師"
 LABELS = ("fact", "selection", "reasoning", "business")
 TYPE_SCHEMA = {"type": "object", "properties": {"route": {"type": "string", "enum": list(LABELS)}}, "required": ["route"]}
 SELECT_SCHEMA = {"type": "object", "properties": {"field": {"type": "string", "enum": list(spec_v3.FIELDS)},
@@ -94,7 +93,31 @@ def parse(raw: str) -> dict:
 
 
 def handoff(question: str) -> str:
-    return HANDOFF if mvp4.lang(question) == "zh" else "No support found in the manuals or cases; please ask engineering."
+    return mvp4.ABSTAIN[mvp4.lang(question)]  # Flow-1 item 17: one hand-off wording on every path
+
+
+def _manual(cl: dict) -> bool:
+    """The claim cites a page of a corpus manual (not an engineering case)."""
+    return bool(cl.get("cite")) and (mvp4.ROOT / "corpus_v3" / "src" / f"{cl['cite'][0]}.md").exists()
+
+
+def _supersede(claims: list[dict], lg: str) -> tuple[list[dict], list[dict]]:
+    """Decision 25 on a further step's claims: mvp4.filter_revisions over the manual ones.
+    Returns the claims without the superseded ones (same objects, same order) and the superseded ones."""
+    manual = [cl for cl in claims if _manual(cl)]
+    survivors, superseded = mvp4.filter_revisions(manual, lg)
+    gone = {id(cl) for cl in manual} - {id(cl) for cl in survivors}
+    return [cl for cl in claims if id(cl) not in gone], superseded
+
+
+def _notice_lines(lg: str, cl: dict, seen: set) -> list[str]:
+    """The notices of one manual claim not yet printed in this reply (mvp4.render's de-duplication key)."""
+    out = []
+    for key, text in mvp4.claim_notices(lg, cl) if _manual(cl) else []:
+        if key not in seen:
+            seen.add(key)
+            out.append(text)
+    return out
 
 
 def route(question: str, llm) -> tuple[str, bool]:
@@ -216,7 +239,7 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         return {"status": "abstain", "route": "selection", "reply": reply, "claims": []}
     condition = "220VAC" if re.search(r"220\s*VAC", question, re.I) else None
     result = spec_v3.select(universe, **p, condition=condition)
-    lines, claims = [], []
+    lines, claims, line_of = [], [], []
     for m in result["meets"][:3]:
         e = next((r for r in m["evidence"] if p.get("value") and p["value"].casefold() in r["value"].casefold()),
                  m["evidence"][0])
@@ -226,6 +249,7 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         line = f"{m['model']}：{e['value']}（{mvp4.where(mvp4.lang(question), e['doc_id'], e['page'], e['page'])}）"
         lines.append(line)
         claims.append({"text": claim_text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
+        line_of.append(len(lines) - 1)
     if result["meets"] and not claims:
         return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
     if result["meets"] and result["fails"]:
@@ -262,6 +286,7 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
                 lines.append(("No listed model meets the condition; " if mvp4.lang(question) == "en" else
                               "已列型號沒有符合條件者；") + f"{claim_text}（{where}）")
                 claims.append({"text": claim_text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
+                line_of.append(len(lines) - 1)
             else:
                 lines.append("No listed model meets the condition." if mvp4.lang(question) == "en" else
                              "已列且欄位完整的型號中沒有符合條件者。")
@@ -273,6 +298,16 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     if len(result["meets"]) > 3:
         lines.append((f"Showing 3 of {len(result['meets'])} matching models; narrow the requirement to compare the rest." if
                       mvp4.lang(question) == "en" else f"共有 {len(result['meets'])} 款符合，僅列前 3 款；請縮小條件以比較其餘型號。"))
+    # Flow-1 item 17: decision 25 on the spec-table claims; a superseded claim loses its line, notices follow theirs
+    lg, at = mvp4.lang(question), dict(zip(line_of, claims))
+    claims, _ = _supersede(claims, lg)
+    live, seen, shown = {id(cl) for cl in claims}, set(), []
+    for i, line in enumerate(lines):
+        if i not in at:
+            shown.append(line)
+        elif id(at[i]) in live:
+            shown += [line, *_notice_lines(lg, at[i], seen)]
+    lines = shown
     incomplete = not result["complete"] or not claims and bool(result["meets"])
     if not lines:
         return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
@@ -540,6 +575,8 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
     # the first numbered premises so advice can cite the verified answer.
     for fact_index, source in enumerate(verified_claims or [], 1):
         cl = dict(source)
+        if "revision_notices" in cl:
+            cl["revision_notices"] = list(cl["revision_notices"])  # filter_revisions appends; keep the fact reply's list
         if "cite" not in cl and "doc_id" in cl:
             pages = cl.get("pages", [1, 1])
             cl["cite"] = [cl["doc_id"], *pages]
@@ -567,6 +604,13 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             cl["cite"] = list(result)
             kept.append(cl)
             by_index[len(verified_claims or []) + fact_index] = cl
+    # Flow-1 item 17 (decision 25): a manual claim superseded by a kept claim from the newer revision leaves the
+    # reply; kept is final here, so this runs before the advice loop and an advice item resting on it is dropped there
+    kept, superseded = _supersede(kept, mvp4.lang(question))
+    live = {id(cl) for cl in kept}
+    superseded_refs = {n for n, cl in by_index.items() if id(cl) not in live}
+    by_index = {n: cl for n, cl in by_index.items() if id(cl) in live}
+    dropped += [{"claim": cl, "reason": cl.pop("reason")} for cl in superseded]
     principles = {}
     for principle_index, item in enumerate(obj.get("principles", [])[:3], 1):
         if isinstance(item, str) and principle_check(checker, item):
@@ -618,6 +662,8 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         if not advice_wording_ok(raw["kind"], raw["text"]):
             decide("dropped", "unsafe advice wording", raw); continue
         refs = raw.get("premises") if isinstance(raw.get("premises"), list) else []
+        if any(normalize_premise(n) in superseded_refs for n in refs):
+            decide("dropped", "premise superseded by the newer revision", raw); continue
         premises, case_refs, premise_labels, surviving_refs = [], [], [], []
         missing_refs = []
         for n in refs:
@@ -740,12 +786,13 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             reply += "\n" + _general_followup(question)
         return {"status": "abstain", "reply": reply, "claims": [], "advice": [],
                 "principles": principles, "advice_decisions": advice_decisions, "dropped": dropped}
-    fact_lines = []
+    fact_lines, seen = [], set()
     for n, cl in by_index.items():
         c = passages[cl["passage"] - 1] if isinstance(cl.get("passage"), int) and 1 <= cl["passage"] <= len(passages) else None
         cite = (f"工程案例 #{c['case']['id']}" if c and "case" in c else
                 mvp4.where(mvp4.lang(question), *cl["cite"]) if cl.get("cite") else "")
         fact_lines.append(f"[{n}] {cl['text']}（{cite}）" if cite else f"[{n}] {cl['text']}")
+        fact_lines += _notice_lines(mvp4.lang(question), cl, seen)
     zh = mvp4.lang(question) == "zh"
     def short_premise(ref):
         if isinstance(ref, int):
