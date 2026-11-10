@@ -4674,7 +4674,9 @@ Work rules while Complete-1 runs on master (Fable 11-10): Prod-1's Codex touches
 
 claude_2 2026-11-10 after the Fable challenge (verdict: start after changes; all 20 wording changes kept):
 - Developer: the operator said the same day 「我之後想要改成全使用claude工作 除非我特別指派」 and 「fable5.2主控 由你去指派模型跟effort工作」, so where this spec says 「Codex」 read 「the Claude developer agent the PM assigns」 (COLLABORATION 「現行分工」 2026-11-10). Work is handed out in three steps, each reviewed: (a) test baseline plus items 1–4, 6, 7 with their tests and the path equivalence; (b) items 5, 8, 10 with their tests; (c) install, `load.py` `t48` mode and the GPU job script.
-- The two operator items Fable added are not decided by claude_2. Both keep what is already approved (the 206 as a regression set under the Fact-2 rule, as Fact-4 item D ran it; no new threshold), so work starts; they are put to the operator in the stage report, before the GPU session of item 9.
+- Operator 2026-11-10 「可以」 to both items Fable added: item 9b runs the 206 once more as a regression (not a new score), and 「answers unchanged」 under the Fact-2 regression rule is the bar of this stage.
+- Operator 2026-11-10, same message: 「我之後不想要分一般跟思考 我需要類似agentic去幫我做判斷走哪個流程 目前先用已有的資源來完善整個客服系統 可以重新設計整套流程也沒關係 但我需要達到可以讓企業上線的客服系統」. Effect on Prod-1: none on the items — the API keeps `mode` (`general` / `think`) as an internal switch so the regression can be compared with the baseline, and the page keeps its toggle until the routing stage replaces it. The single entry changes answers, so it is its own stage (spec written next, after a fact-finding pass on `reason.ask_live` and the stored route outputs), placed before Prod-2.
+- (Superseded by the line above) The two operator items Fable added are not decided by claude_2. Both keep what is already approved (the 206 as a regression set under the Fact-2 rule, as Fact-4 item D ran it; no new threshold), so work starts; they are put to the operator in the stage report, before the GPU session of item 9.
 - `/data/tmp/.git` (empty directory) removed 2026-11-10.
 
 ### Result
