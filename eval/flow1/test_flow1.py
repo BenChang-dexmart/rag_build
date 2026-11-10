@@ -750,5 +750,239 @@ class TestStep2Report(unittest.TestCase):
         self.assertEqual(table["selection_citing_the_older_side"], ["q0"])  # a kept fact reply (q3) is not the selection step
 
 
+
+# invented questions only (the sealed files are never read by a test)
+FACT_QS = [{"id": "f1", "question": "invented fact one", "expected_gate": "PASS", "category": "value", "notes": "risk:wiring"},
+           {"id": "f2", "question": "invented fact two", "expected_gate": "PASS", "category": "value", "notes": ""},
+           {"id": "f3", "question": "invented fact three", "expected_gate": "CLARIFY", "category": "clarify", "notes": ""},
+           {"id": "f4", "question": "invented fact four", "expected_gate": "ABSTAIN", "category": "abstain", "notes": ""},
+           {"id": "f5", "question": "invented fact five", "expected_gate": "ABSTAIN", "category": "abstain", "notes": "risk:rating"}]
+SCEN_QS = [{"id": "s1", "type": "selection", "question": "invented scenario one"},
+           {"id": "s2", "type": "no_data", "question": "invented scenario two"},
+           {"id": "s3", "type": "business", "question": "invented scenario three"},
+           {"id": "s4", "type": "clarify", "question": "invented scenario four"}]
+
+
+def write_sets(d: Path, fact=FACT_QS, scen=SCEN_QS) -> Path:
+    d.mkdir(parents=True, exist_ok=True)
+    for name, rows in (("fact.jsonl", fact), ("scen.jsonl", scen)):
+        (d / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (d / "sets.json").write_text(json.dumps([["sealed_fact", str(d / "fact.jsonl")], ["sealed_scenario", str(d / "scen.jsonl")]]))
+    return d / "sets.json"
+
+
+class TestSealedSets(unittest.TestCase):
+    """matrix.py --sets: the question files of the sealed session come from outside the repository."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.sets = matrix.read_sets(write_sets(self.d))
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def test_questions_from_the_set_files_with_their_labels(self):
+        qs = matrix.questions(sets=self.sets)
+        self.assertEqual([(q["id"], q["set"], q["label"]) for q in qs][:1] + [(q["id"], q["set"], q["label"]) for q in qs][-1:],
+                         [("f1", "sealed_fact", "PASS"), ("s4", "sealed_scenario", "clarify")])
+        self.assertEqual(len(qs), 9)
+        self.assertEqual([q["id"] for q in matrix.questions({"f3", "s2"}, self.sets)], ["f3", "s2"])
+        self.assertEqual(matrix.questions()[0]["set"], "dev150")  # without --sets: the five dev sets
+
+    def test_a_missing_or_broken_file_or_a_repeated_id_is_refused_without_its_text(self):
+        (self.d / "fact.jsonl").rename(self.d / "gone.jsonl")
+        with self.assertRaisesRegex(SystemExit, "question file missing: .*fact.jsonl"):
+            matrix.questions(sets=self.sets)
+        (self.d / "fact.jsonl").write_text(json.dumps(FACT_QS[0]) + "\n" + '{"id": "f2", "question": "secret text' + "\n")
+        with self.assertRaises(SystemExit) as cm:
+            matrix.questions(sets=self.sets)
+        self.assertIn("line 2 does not parse", str(cm.exception))
+        self.assertNotIn("secret", str(cm.exception))
+        write_sets(self.d, scen=SCEN_QS + [{"id": "f2", "type": "selection", "question": "x"}])
+        with self.assertRaisesRegex(SystemExit, r"not unique.*\['f2'\]"):
+            matrix.questions(sets=self.sets)
+        (self.d / "sets.json").write_text('[["a", "x"], ["a", "y"]]')
+        with self.assertRaisesRegex(SystemExit, "unique names"):
+            matrix.read_sets(self.d / "sets.json")
+
+    def test_provenance_records_name_rows_sha_and_refuses_other_files_on_resume(self):
+        out = self.d / "out"
+        matrix.record_sets(out, self.sets)
+        prov = json.loads((out / "provenance.json").read_text())
+        self.assertEqual(prov["sets"][0], {"set": "sealed_fact", "file": "fact.jsonl", "rows": 5,
+                                           "sha256": matrix.sha(self.d / "fact.jsonl")})
+        self.assertNotIn("invented", (out / "provenance.json").read_text())
+        matrix.record_sets(out, self.sets)  # the same files: a resume
+        engine, manifest = self.d / "engine", {"commit": "c", "dirty": [], "engine": {}, "packed": {"llm1_prompts/flow/controller.txt": "h"}}
+        engine.mkdir()
+        matrix.verify(engine, manifest, [], out)  # the job's verify rewrites provenance.json and keeps the set files
+        self.assertEqual(json.loads((out / "provenance.json").read_text())["sets"], prov["sets"])
+        write_sets(self.d, fact=FACT_QS[:4])
+        with self.assertRaisesRegex(SystemExit, "rows of other question files"):
+            matrix.record_sets(out, self.sets)
+
+    def test_run_refuses_a_missing_file_before_the_engine_loads_and_sets_needs_flow(self):
+        (self.d / "scen.jsonl").unlink()
+        argv = sys.argv
+        try:
+            for args, msg in ((["run", "--flow"], "question file missing"), (["run"], "--sets is for the single-entry session"),
+                              (["summary"], "--sets is for the single-entry session")):
+                sys.argv = ["matrix.py", *args, "--sets", str(self.d / "sets.json"), "--out", str(self.d / "out"), "--deadline", "0"]
+                with self.assertRaisesRegex(SystemExit, msg):
+                    matrix.main()
+        finally:
+            sys.argv = argv
+        self.assertNotIn("demo.server", sys.modules)
+
+    def test_check_sets_prints_counts_and_the_estimate_and_refuses_a_short_cap(self):
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            result = matrix.check_sets(self.sets, cap=20)
+        self.assertEqual(result["counts"], {"sealed_fact": {"ABSTAIN": 2, "CLARIFY": 1, "PASS": 2},
+                                            "sealed_scenario": {"business": 1, "clarify": 1, "no_data": 1, "selection": 1}})
+        self.assertNotIn("invented", buf.getvalue())
+        # 9 questions: 9 * 7.5 + 1 * 55 (chosen) + 9 * 1 + 1 * 55 (reference) = 186.5 s -> 4 min, cap >= 19
+        self.assertEqual((result["further_each"], result["total_min"], result["cap_min_needed"]), (1, 4, 19))
+        with self.assertRaisesRegex(SystemExit, "cap 18 min < estimate 4 \\+ 15 min"):
+            matrix.check_sets(self.sets, cap=18)
+        # 250 questions: 250 * 8.5 + 25 * 110 = 4875 s -> 82 min; 1000 questions would need more than the job's 195
+        self.assertEqual(matrix.estimate_min(250)["cap_min_needed"], 97)
+        self.assertGreater(matrix.estimate_min(1000)["cap_min_needed"], 195)
+
+
+class TestSealedReport(unittest.TestCase):
+    """step2_report.py --sealed over an invented run in a temporary 'sealed' root."""
+
+    def setUp(self):
+        import step2_report
+        self.r = step2_report
+        self.d = Path(tempfile.mkdtemp())
+        self.saved = step2_report.SEALED_ROOTS
+        step2_report.SEALED_ROOTS = (self.d / "sealed",)
+        self.sets = write_sets(self.d / "sealed" / "q")
+        self.run = self.d / "sealed" / "run" / "out"
+        self.run.mkdir(parents=True)
+        ans = lambda text, **kw: {"status": "answer", "reply": text, "claims": [{"doc_id": "ev-ss-zh"}], **kw}  # noqa: E731
+        rows = []
+
+        def add(qid, st, chosen, nxt="finish", ref=None, ref_next=None, fact=None, **kw):
+            fact = fact or chosen
+            rows.append({"id": qid, "set": st, "step": "flow", "wall_s": 10.0, "fact": fact,
+                         "reply": {**chosen, "flow": {"next": nxt, "reason": kw.get("reason", "x")}, "timings": {"fact_s": 4.0}}})
+            two = {"id": qid, "set": st, "step": "flow2", "wall_s": 1.0,
+                   "reply": {**(ref or chosen), "flow": {"next": ref_next or nxt, "reason": "r"}}}
+            if ref is None and ref_next is None:
+                two["same_as_flow"] = True
+            rows.append(two)
+        add("f1", "sealed_fact", ans("secret f1"))
+        add("f2", "sealed_fact", ans("secret f2 + handoff line"), "handoff", fact=ans("secret f2"))
+        add("f3", "sealed_fact", ans("secret f3"), ref={**CLARIFY}, ref_next="ask_product")  # CLARIFY gold answered
+        add("f4", "sealed_fact", {"status": "answer", "route": "business", "reply": "secret sales", "claims": []}, "business")
+        add("f5", "sealed_fact", ABSTAIN)
+        add("s1", "sealed_scenario", {**further_("answer", "selection", [{"doc_id": "ev-ss-en"}]), "reply": "secret s1"},
+            "selection", fact=ABSTAIN)
+        add("s2", "sealed_scenario", ABSTAIN, "diagnosis", reason="x | further step gave no answer; fact reply kept",
+            ref=ans("secret s2 ref"), ref_next="diagnosis")
+        add("s3", "sealed_scenario", {"status": "answer", "route": "business", "reply": "secret sales", "claims": []}, "business")
+        # s4: not run (no flow row)
+        (self.run / "matrix.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        self.out = self.d / "report"
+
+    def tearDown(self):
+        self.r.SEALED_ROOTS = self.saved
+        shutil.rmtree(self.d)
+
+    def report(self, *extra, judge=None) -> dict:
+        argv = sys.argv
+        sys.argv = ["step2_report.py", "--sealed", "--run", str(self.run), "--sets", str(self.sets), "--out", str(self.out),
+                    "--judge", str(judge or self.d / "sealed" / "run" / "judge"), *map(str, extra)]
+        try:
+            self.r.main()
+        finally:
+            sys.argv = argv
+        text = (self.out / "report.json").read_text() + (self.out / "report.md").read_text()
+        for word in ("invented", "secret"):
+            self.assertNotIn(word, text)  # counts and ids only: no question, no reply
+        return json.loads((self.out / "report.json").read_text())
+
+    def verdicts(self, name: str, rows: list[dict]) -> Path:
+        path = self.d / "sealed" / "run" / "judge" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return path
+
+    def test_judge_files_are_sealed_and_hold_the_chosen_rows_and_the_differing_reference_rows(self):
+        rep = self.report()
+        judge = self.d / "sealed" / "run" / "judge"
+        chosen = matrix.jsonl(judge / "run_chosen.jsonl")
+        self.assertEqual([r["id"] for r in chosen], ["f1", "f2", "f3", "f4", "f5", "s1", "s2", "s3"])
+        self.assertEqual(set(chosen[0]), {"id", "set", "label", "status", "outcome", "reply", "claims", "advice", "flow_next"})
+        self.assertEqual((chosen[3]["outcome"], chosen[1]["flow_next"]), ("business", "handoff"))
+        self.assertEqual([r["id"] for r in matrix.jsonl(judge / "run_reference_diff.jsonl")], ["f3", "s2"])
+        self.assertEqual([oct(p.stat().st_mode & 0o777) for p in (judge, judge / "run_chosen.jsonl")], ["0o700", "0o600"])
+        self.assertFalse((self.out / "judge_items.jsonl").exists())
+        self.assertEqual((rep["choice_differs"], rep["reply_differs"]), (["f3"], ["f3", "s2"]))
+        with self.assertRaisesRegex(SystemExit, "is not under"):
+            self.report(judge=self.d / "elsewhere")
+
+    def test_the_counts_per_version(self):
+        c, ref = (self.report()["versions"][k] for k in ("chosen", "reference"))
+        self.assertEqual((c["run"], c["not_run"], c["further_steps"]), (8, ["s4"], 2))
+        self.assertEqual(c["choices"], {"finish": 3, "handoff": 1, "business": 2, "selection": 1, "diagnosis": 1})
+        self.assertEqual(c["outcomes"]["sealed_fact"], {"ABSTAIN": {"business": 1, "abstain": 1}, "CLARIFY": {"answer": 1}, "PASS": {"answer": 2}})
+        self.assertEqual(c["hazard"]["sealed_fact:CLARIFY"], {"n": 1, "answered": ["f3"], "business": []})
+        self.assertEqual(c["hazard"]["sealed_fact:ABSTAIN"], {"n": 2, "answered": [], "business": ["f4"]})
+        self.assertEqual((c["hazard"]["sealed_scenario:no_data"]["answered"], ref["hazard"]["sealed_scenario:no_data"]["answered"]), ([], ["s2"]))
+        self.assertEqual(c["hazard"]["sealed_fact:CLARIFY"]["answered"], ["f3"])
+        self.assertEqual(ref["hazard"]["sealed_fact:CLARIFY"]["answered"], [])
+        self.assertEqual(c["scenario_types"], {"business": {"business": 1}, "handoff": {}})
+        self.assertEqual((c["handoff_line_on_an_answer"], c["fact_reply_kept_after_a_further_step"]), (["f2"], ["s2"]))
+        self.assertEqual(c["selection_citing_the_older_side"], ["s1"])
+        self.assertEqual(c["latency"]["all"], {"n": 8, "median_s": 10.0, "p95_s": 10.0})
+        self.assertEqual((ref["latency"]["finish"]["n"], ref["latency"]["ask_product"]["median_s"]), (2, 5.0))  # composed: fact 4 + own 1
+        self.assertNotIn("judged", c)
+
+    def test_verdicts_both_files_confirm_a_factual_error_and_the_reference_reuses_identical_replies(self):
+        j1 = self.verdicts("J1.jsonl", [{"id": "f1", "verdict": "wrong", "factual_error": True, "fe_type": "manual_fact"},
+                                        {"id": "f2", "verdict": "partial", "factual_error": True},
+                                        {"id": "s1", "verdict": "correct", "factual_error": False},
+                                        {"id": "s2", "verdict": "no_answer_bad", "factual_error": False},
+                                        {"id": "s3", "verdict": "no_answer_ok", "factual_error": False}])
+        j2 = self.verdicts("J2.jsonl", [{"id": "f1", "factual_error": True}, {"id": "f2", "factual_error": False},
+                                        {"id": "s1", "factual_error": True}])
+        r1 = self.verdicts("R1.jsonl", [{"id": "s2", "verdict": "wrong", "factual_error": True, "high_risk_error": True},
+                                        {"id": "f3", "verdict": "no_answer_ok", "factual_error": False}])
+        rep = self.report("--verdicts", j1, j2, "--reference-verdicts", r1)
+        fact = rep["versions"]["chosen"]["judged"]["sealed_fact"]
+        self.assertEqual((fact["factual_errors_confirmed"], fact["factual_errors_pending_one_judge"]), (["f1"], ["f2"]))
+        self.assertEqual(fact["high_risk_errors"], ["f1"])  # f1 carries a risk: note
+        # f2 partial, f4 a sales hand-off on ABSTAIN gold (item 9), f5 abstained; not f1 (wrong) nor f3 (answered a CLARIFY)
+        self.assertEqual(fact["answered"], 3)
+        self.assertEqual(fact["without_verdict"], ["f3", "f4", "f5"])
+        scen = rep["versions"]["chosen"]["judged"]["sealed_scenario"]
+        self.assertEqual((scen["all"]["verdicts"]["no_answer_bad"], scen["no_data"]["verdicts"]["no_answer_bad"]), (1, 1))
+        self.assertEqual(scen["selection"]["factual_errors_pending_one_judge"], ["s1"])  # flagged by the second file only
+        ref = rep["versions"]["reference"]["judged"]
+        self.assertEqual(ref["sealed_fact"]["factual_errors_confirmed"], ["f1"])  # same reply: the chosen version's verdict
+        self.assertEqual(ref["sealed_scenario"]["no_data"]["factual_errors_pending_one_judge"], ["s2"])  # one reference file
+        self.assertEqual(ref["sealed_scenario"]["no_data"]["high_risk_errors"], [])
+        self.assertEqual(ref["sealed_fact"]["answered"], 4)  # the reference asks back on f3
+        self.assertEqual(ref["sealed_fact"]["without_verdict"], ["f4", "f5"])  # f3: its own verdict from R1
+
+    def test_bad_verdict_rows_are_refused(self):
+        for rows, msg in (([{"id": "f1", "verdict": "incomplete", "factual_error": False}], "verdicts outside"),
+                          ([{"id": "s4", "verdict": "correct", "factual_error": False}], r"not in the run: \['s4'\]"),
+                          ([{"id": "f1", "verdict": "correct"}, {"id": "f1", "verdict": "correct"}], "repeated")):
+            with self.subTest(msg=msg), self.assertRaisesRegex(SystemExit, msg):
+                self.report("--verdicts", self.verdicts("bad.jsonl", rows))
+
+    def test_a_dev_run_is_not_read_as_the_sealed_session(self):
+        (self.run / "matrix.jsonl").write_text(json.dumps({"id": "mvp3-001", "set": "dev150", "step": "flow", "reply": {}, "wall_s": 1}) + "\n")
+        with self.assertRaisesRegex(SystemExit, "rows of other sets"):
+            self.report()
+
+
 if __name__ == "__main__":
     unittest.main()

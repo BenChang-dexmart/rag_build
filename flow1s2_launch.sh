@@ -1,67 +1,115 @@
 #!/usr/bin/env bash
-# Flow-1 step 2 item 18, local launcher (the PM runs it from the flow1 worktree; the instance is freshly booted and the
-# SSM tunnel is on 127.0.0.1:2222).
-#   bash flow1s2_launch.sh --dry-run
-#   bash flow1s2_launch.sh --local          pack + engine archive + matrix.py verify against an unpacked copy here; no host
-#   bash flow1s2_launch.sh [HH:MM deadline, 21:15] [cap minutes, 150]
-# The engine of this session is the flow1 commit itself, unpacked on the host beside the job (/home/ubuntu/flow1s2/engine)
-# with the index directories of the restored 2997be4 tree linked in; the installed tree /home/ubuntu/rag is not changed
-# (its venv runs the job). gpu_flow1.sh runs with FLOW1_ROOT / FLOW1_ENGINE / FLOW1_FLOW=1: only the single entry
-# (matrix.py run --flow: v1 over all questions, then v2 on v1's fact replies). The job shuts the host down itself.
+# Flow-1 step 2, local launcher (the PM runs it from the flow1 worktree; the instance is freshly booted and the
+# SSM tunnel is on 127.0.0.1:2222). Two sessions, one script:
+#   item 18, the dev sets (host root /home/ubuntu/flow1s2, fetched to /data/Dexmart/rag/gpu_job/flow1s2/):
+#     bash flow1s2_launch.sh --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 150]
+#   the stage's sealed set (--sealed; host root /home/ubuntu/flow1s3, fetched to /data/flow1-sealed/run/, never
+#   under the repository): the two question files are copied to /home/ubuntu/flow1s3/sealed/ (mode 600) with a
+#   sets.json beside them, and the job runs matrix.py --flow --sets on them instead of the dev sets.
+#     bash flow1s2_launch.sh --sealed --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 195]
+#   --local: pack + engine archive + matrix.py verify against an unpacked copy here, no host; with --sealed also the
+#   question files: they exist, parse, ids unique across both; prints counts per set and label only, and the session
+#   estimate. --sealed refuses a cap below the estimate + 15 min (matrix.py sets).
+# The engine of the session is the flow1 commit itself, unpacked on the host beside the job (<root>/engine) with the
+# index directories of the restored 2997be4 tree linked in; the installed tree /home/ubuntu/rag is not changed (its
+# venv runs the job). gpu_flow1.sh runs with FLOW1_ROOT / FLOW1_ENGINE / FLOW1_FLOW=1 (+ FLOW1_SETS when sealed):
+# only the single entry (matrix.py run --flow: the chosen version over all questions, then the reference on its fact
+# replies). The job shuts the host down itself.
+# FLOW1_TMP / FLOW1_PY / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH are for the CPU tests only.
 set -euo pipefail
 cd /data/Dexmart/rag-flow1
-TMPD=/data/tmp/flow1s2
+SEALED=
+if [ "${1:-}" = --sealed ]; then
+  SEALED=1
+  shift
+fi
+PY=${FLOW1_PY:-/data/Dexmart/rag/.venv/bin/python}
+FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
+SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
+if [ -n "$SEALED" ]; then
+  NAME=flow1s3 FETCH=${FLOW1_FETCH:-/data/flow1-sealed/run} CAP_DEFAULT=195
+else
+  NAME=flow1s2 FETCH=gpu_job/flow1s2 CAP_DEFAULT=150  # relative: flow1_watch.sh runs in /data/Dexmart/rag
+fi
+TMPD=${FLOW1_TMP:-/data/tmp/$NAME}  # job and engine archives and the sets files (paths only); never a question file
+HOST=/home/ubuntu/$NAME
+case "$FETCH" in /*) WATCHLOG=$FETCH/watch.log ;; *) WATCHLOG=/data/Dexmart/rag/$FETCH/watch.log ;; esac
 if [ "${1:-}" = --dry-run ]; then
+  [ -z "$SEALED" ] || echo "sealed: matrix.py sets on $FACT and $SCEN (exist, parse, ids unique; counts and estimate only; cap >= estimate + 15)"
   echo "pack: matrix.py pack -> $TMPD/flow1_job.tgz (+ manifest); git archive HEAD -> $TMPD/engine.tgz"
   echo 'local check: engine.tgz unpacked, index_mvp3 and index linked, matrix.py verify against the manifest'
   echo 'host (ssh -p 2222 ubuntu@127.0.0.1): venv, index_mvp3/chunks.jsonl and index/ of /home/ubuntu/rag present; no'
   echo '  job lock held; no dexmart-rag-vllm / dexmart-demo unit active (they hold the GPU and port 8000)'
-  echo 'host: /home/ubuntu/flow1s2/{job,engine} replaced; engine/index_mvp3 and engine/index -> /home/ubuntu/rag/...'
-  echo 'host: FLOW1_ROOT=/home/ubuntu/flow1s2 FLOW1_ENGINE=/home/ubuntu/flow1s2/engine FLOW1_FLOW=1 setsid nohup bash gpu_flow1.sh <deadline> <cap>'
-  echo 'local: FLOW1_LOCAL=gpu_job/flow1s2 FLOW1_HOST_OUT=/home/ubuntu/flow1s2/out bash flow1_watch.sh (fetch only; results under /data/Dexmart/rag/gpu_job/flow1s2/)'
+  echo "host: $HOST/{job,engine} replaced; engine/index_mvp3 and engine/index -> /home/ubuntu/rag/..."
+  [ -z "$SEALED" ] || echo "host: the two question files and sets.json -> $HOST/sealed/ (dir 700, files 600)"
+  echo "host: FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1${SEALED:+ FLOW1_SETS=$HOST/sealed/sets.json} setsid nohup bash gpu_flow1.sh <deadline> <cap>"
+  echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
   exit 0
 fi
+if [ "${1:-}" != --local ]; then
+  DEADLINE=${1:-21:15}
+  CAP=${2:-$CAP_DEFAULT}
+  if ! [[ "$DEADLINE" =~ ^[0-9]{2}:[0-9]{2}$ ]] || [[ "$DEADLINE" > 21:15 ]]; then
+    echo "$NAME launch refused: deadline is HH:MM (Taiwan), 21:15 at the latest"
+    exit 2
+  fi
+  if ! [[ "$CAP" =~ ^[0-9]{2,3}$ ]] || [ "$((10#$CAP))" -lt 10 ] || [ "$((10#$CAP))" -gt 195 ]; then
+    echo "$NAME launch refused: cap is minutes, 10 to 195"
+    exit 2
+  fi
+fi
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-  echo 'flow1s2 launch refused: uncommitted changes (the session must be one recorded commit)'
+  echo "$NAME launch refused: uncommitted changes (the session must be one recorded commit)"
   exit 1
 fi
-COMMIT=$(git rev-parse HEAD)
 mkdir -p "$TMPD"
-DEXRAG_MVP=3 /data/Dexmart/rag/.venv/bin/python eval/flow1/matrix.py pack --out "$TMPD/flow1_job.tgz"
+if [ -n "$SEALED" ]; then
+  printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$FACT" "$SCEN" >"$TMPD/sets.local.json"
+  printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$HOST/sealed/mvp10_holdout.jsonl" \
+    "$HOST/sealed/questions.jsonl" >"$TMPD/sets.json"
+  if ! "$PY" eval/flow1/matrix.py sets --sets "$TMPD/sets.local.json" ${CAP:+--cap "$((10#$CAP))"}; then
+    echo "$NAME launch refused: the question files (above: missing, unreadable, ids not unique) or the cap"
+    exit 1
+  fi
+fi
+COMMIT=$(git rev-parse HEAD)
+DEXRAG_MVP=3 "$PY" eval/flow1/matrix.py pack --out "$TMPD/flow1_job.tgz"
 git archive --format=tar.gz -o "$TMPD/engine.tgz" "$COMMIT"
-grep -q "\"commit\": \"$COMMIT\"" "$TMPD/flow1_job.manifest.json" || { echo 'flow1s2 launch refused: the pack is not HEAD'; exit 1; }
+grep -q "\"commit\": \"$COMMIT\"" "$TMPD/flow1_job.manifest.json" || { echo "$NAME launch refused: the pack is not HEAD"; exit 1; }
 # local proof that an engine directory built this way passes the job's own check (what the host will run first)
 rm -rf "$TMPD/check" && mkdir -p "$TMPD/check/engine" "$TMPD/check/out"
 tar xzf "$TMPD/engine.tgz" -C "$TMPD/check/engine"
 ln -s /data/Dexmart/rag/index_mvp3 "$TMPD/check/engine/index_mvp3"
 ln -s /data/Dexmart/rag/index "$TMPD/check/engine/index"
-DEXRAG_MVP=3 /data/Dexmart/rag/.venv/bin/python eval/flow1/matrix.py verify --engine "$TMPD/check/engine" \
+DEXRAG_MVP=3 "$PY" eval/flow1/matrix.py verify --engine "$TMPD/check/engine" \
   --manifest "$TMPD/flow1_job.manifest.json" --out "$TMPD/check/out" --allow-diff index_mvp3/chunks.jsonl
 # (allowed here only: this machine's index is not the host's 2997be4 index, eval/complete1/local_index_diff.json; the
 # host run has no --allow-diff, so the index there must be the proven one)
 if [ "${1:-}" = --local ]; then
-  echo "flow1s2 local check passed (commit $COMMIT)"
+  echo "$NAME local check passed (commit $COMMIT)"
   exit 0
 fi
-DEADLINE=${1:-21:15}
-CAP=${2:-150}
-if ! [[ "$DEADLINE" =~ ^[0-9]{2}:[0-9]{2}$ ]] || [[ "$DEADLINE" > 21:15 ]]; then
-  echo 'flow1s2 launch refused: deadline is HH:MM (Taiwan), 21:15 at the latest'
-  exit 2
-fi
-if ! [[ "$CAP" =~ ^[0-9]{2,3}$ ]]; then
-  echo 'flow1s2 launch refused: cap is minutes, 10 to 195'
-  exit 2
-fi
+SSH=(-i ~/.ssh/isaac_gpu -o BatchMode=yes -o ConnectTimeout=15)
 # read-only: what the job needs is there and nothing else holds the GPU
-if ! ssh -p 2222 -i ~/.ssh/isaac_gpu -o BatchMode=yes -o ConnectTimeout=15 ubuntu@127.0.0.1 \
-    'test -x /home/ubuntu/rag/.venv-llm/bin/python && test -s /home/ubuntu/rag/index_mvp3/chunks.jsonl && test -s /home/ubuntu/rag/index/graph1.jsonl && { test ! -e /home/ubuntu/flow1s2/out/job.lock || flock -n /home/ubuntu/flow1s2/out/job.lock true; } && ! systemctl is-active --quiet dexmart-rag-vllm.service && ! systemctl is-active --quiet dexmart-demo'; then
-  echo 'flow1s2 launch refused: no connection, no venv or index on the host, a job is running, or a service holds the GPU (nothing changed on the host)'
+if ! ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
+    "test -x /home/ubuntu/rag/.venv-llm/bin/python && test -s /home/ubuntu/rag/index_mvp3/chunks.jsonl && test -s /home/ubuntu/rag/index/graph1.jsonl && { test ! -e $HOST/out/job.lock || flock -n $HOST/out/job.lock true; } && ! systemctl is-active --quiet dexmart-rag-vllm.service && ! systemctl is-active --quiet dexmart-demo"; then
+  echo "$NAME launch refused: no connection, no venv or index on the host, a job is running, or a service holds the GPU (nothing changed on the host)"
   exit 1
 fi
-scp -P 2222 -i ~/.ssh/isaac_gpu -o BatchMode=yes -o ConnectTimeout=15 "$TMPD/flow1_job.tgz" "$TMPD/engine.tgz" ubuntu@127.0.0.1:/home/ubuntu/
+UP=("$TMPD/flow1_job.tgz" "$TMPD/engine.tgz")
+PUT= ENVS="FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1"
+if [ -n "$SEALED" ]; then  # straight from the sealed folders; on the host only under sealed/ (700, files 600), not in out/
+  UP+=("$FACT" "$SCEN" "$TMPD/sets.json")
+  PUT="rm -rf sealed; mkdir -m 700 sealed; mv /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl /home/ubuntu/sets.json sealed/; chmod 600 sealed/*; test -s sealed/mvp10_holdout.jsonl; test -s sealed/questions.jsonl; "
+  ENVS="$ENVS FLOW1_SETS=$HOST/sealed/sets.json"
+fi
+if ! scp -P 2222 "${SSH[@]}" "${UP[@]}" ubuntu@127.0.0.1:/home/ubuntu/; then
+  echo "$NAME launch refused: the upload failed (nothing unpacked, no job started)"
+  exit 1
+fi
 # unpack, link the index, check the commit and the index, and only then start the detached job (set -e on the host)
-ssh -p 2222 -i ~/.ssh/isaac_gpu -o BatchMode=yes -o ConnectTimeout=15 ubuntu@127.0.0.1 \
-  "set -e; mkdir -p /home/ubuntu/flow1s2; cd /home/ubuntu/flow1s2; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo 'flow1s2 launch refused: a job is running'; exit 1; fi; rm -rf job engine; mkdir job engine; tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; ln -s /home/ubuntu/rag/index_mvp3 engine/index_mvp3; ln -s /home/ubuntu/rag/index engine/index; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh; cd job; FLOW1_ROOT=/home/ubuntu/flow1s2 FLOW1_ENGINE=/home/ubuntu/flow1s2/engine FLOW1_FLOW=1 setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 /home/ubuntu/flow1s2/out/job.log || true"
-FLOW1_LOCAL=gpu_job/flow1s2 FLOW1_HOST_OUT=/home/ubuntu/flow1s2/out setsid nohup bash /data/Dexmart/rag-flow1/flow1_watch.sh </dev/null >/dev/null 2>&1 &
-echo "flow1s2 launched (commit $COMMIT, deadline $DEADLINE Taiwan, cap $CAP min); watcher log: /data/Dexmart/rag/gpu_job/flow1s2/watch.log"
+ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
+  "set -e; mkdir -p $HOST; cd $HOST; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo '$NAME launch refused: a job is running'; exit 1; fi; rm -rf job engine; mkdir job engine; ${PUT}tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; ln -s /home/ubuntu/rag/index_mvp3 engine/index_mvp3; ln -s /home/ubuntu/rag/index engine/index; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh; cd job; $ENVS setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 $HOST/out/job.log || true"
+case "$FETCH" in /*) mkdir -p "$FETCH" && chmod 700 "$FETCH" ;; esac
+FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out setsid nohup bash /data/Dexmart/rag-flow1/flow1_watch.sh </dev/null >/dev/null 2>&1 &
+echo "$NAME launched (commit $COMMIT, deadline $DEADLINE Taiwan, cap $CAP min); watcher log: $WATCHLOG"

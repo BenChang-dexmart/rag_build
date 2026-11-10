@@ -11,7 +11,8 @@
 # (glibc then reads a zone name as UTC without a word): every time below is computed with the fixed offset TZ=UTC-8.
 # FLOW1_ROOT and FLOW1_ENGINE are for the CPU tests, and for step 2 (item 18): there the engine is the flow1 commit
 # unpacked beside the job (FLOW1_ENGINE), the results go to a root of their own (FLOW1_ROOT), and FLOW1_FLOW=1 runs
-# only the single entry (matrix.py run --flow).
+# only the single entry (matrix.py run --flow). FLOW1_SETS (the sealed session): the question-set file, passed as --sets
+# to matrix.py run and summary; the job is refused before anything starts when it is not there.
 set -euo pipefail
 ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
 export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
@@ -27,6 +28,8 @@ if [ "${1:-}" = --dry-run ]; then
 fi
 SESSION="$(date +%Y%m%dT%H%M%S)-$$"
 VPID=
+SETS=()
+[ -z "${FLOW1_SETS:-}" ] || SETS=(--sets "$FLOW1_SETS")
 tw_seconds() { echo $(( $(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S') )); }
 log() { echo "$(TZ=UTC-8 date +%T) $1" >>"$OUT/job.log"; }
 finish() {
@@ -40,7 +43,7 @@ finish() {
   fi
   if [ -s "$OUT/matrix.jsonl" ]; then  # the run writes it itself unless it was killed
     timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT" \
-      --engine "$FLOW1_ENGINE" ${FLOW1_FLOW:+--flow} >>"$OUT/log/driver.out" 2>&1 || log 'summary.json not written (log/driver.out)'
+      --engine "$FLOW1_ENGINE" ${FLOW1_FLOW:+--flow} "${SETS[@]}" >>"$OUT/log/driver.out" 2>&1 || log 'summary.json not written (log/driver.out)'
   fi
   log "finish: exit status $status"
   # written beside out/, not inside it: tar fails on a directory that changes while it is read
@@ -77,6 +80,7 @@ for path in "${@:3}"; do ALLOW+=(--allow-diff "$path"); done
 if [[ "$DEADLINE" > 21:15 ]]; then refuse 'deadline is HH:MM (Taiwan), 21:15 at the latest'; fi
 [[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le 195 ] || refuse 'cap is 10 to 195 minutes'
 [ "$PWD" = "$ROOT/job" ] && [ -s flow1_manifest.json ] && [ -s eval/flow1/matrix.py ] || refuse "run from the unpacked job archive in $ROOT/job"
+[ -z "${FLOW1_SETS:-}" ] || [ -s "$FLOW1_SETS" ] || refuse "the question-set file $FLOW1_SETS is not there"
 # hard stop: the smaller of the cap and the time to the absolute deadline
 LIMIT=$(( 10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - $(tw_seconds) ))
 LIMIT=$(( LIMIT < 10#$CAP*60 ? LIMIT : 10#$CAP*60 ))
@@ -136,5 +140,5 @@ T=$(( END - $(date +%s) ))
 [ "$T" -ge 300 ] || refuse 'less than 5 min left after the model load'
 log "vLLM ready; matrix.py run with ${T}s to the hard stop"
 timeout --signal=TERM --kill-after=60s "${T}s" /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py run --out "$OUT" \
-  --engine "$FLOW1_ENGINE" --manifest flow1_manifest.json --deadline "$(( END - 180 ))" ${FLOW1_FLOW:+--flow} \
+  --engine "$FLOW1_ENGINE" --manifest flow1_manifest.json --deadline "$(( END - 180 ))" ${FLOW1_FLOW:+--flow} "${SETS[@]}" \
   </dev/null >>"$OUT/log/driver.out" 2>&1
