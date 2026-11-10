@@ -29,7 +29,7 @@ from markupsafe import Markup, escape
 
 from deploy import docgap, inputs, logstore, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, Config, iso, level_rank, t48_conf, utcnow
+from deploy.config import LEVELS, REPO, Config, iso, level_rank, T48_MODES, t48_conf, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -48,7 +48,7 @@ MSG = {"rejected_input": "問題太長，請縮短", "empty": "請輸入問題",
        # Prod-1 (t48) fixed messages, zh only (item 6); nothing from an exception reaches the client
        "invalid": "輸入格式不正確", "level": "您的帳號權限無法使用此服務",
        "error_llm": "語言模型暫時無法連線，請稍後再試", "error_timeout": "回答逾時，請稍後再試", "error_internal": "系統錯誤，請稍後再試"}
-T48_SCHEMA = 2  # the t48 response / record schema (item 5 completes the record)
+T48_SCHEMA = 3  # the t48 response / record schema (item 5 completes the record; 3: Flow-1 adds `flow`)
 T48_HTTP = {"error_llm": 503, "error_timeout": 504, "error_internal": 500}
 # item 17: every request record carries all of these keys (None when not applicable)
 REQUEST_FIELDS = ("request_id", "user", "user_level", "role", "client_ip", "ts_start", "ts_end", "question", "question_nfkc",
@@ -423,7 +423,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             return 503, base | {"status": "outside_hours", "message": MSG["outside_hours"]}, {"Retry-After": "60"}
         data = data if isinstance(data, dict) else {}
         raw, st = data.get("question"), data.get("state")
-        mode = "general" if data.get("mode") is None else data["mode"]  # absent = general, as the DEMO does with None
+        mode = "auto" if data.get("mode") is None else data["mode"]  # Flow-1 item 7: absent = auto (engine.ask(q, None))
         enc_ok = inputs.utf8_ok([raw, mode, st])  # review fix 2: lone surrogates cannot be logged or sent on
         raw_text = (raw if enc_ok else inputs.utf8_safe(raw)) if isinstance(raw, str) else ""
         q = inputs.clean(raw_text)
@@ -431,17 +431,18 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         mx = t48c["max_chars"]
         why = ("encoding" if not enc_ok else "empty" if inputs.is_empty(n)
                else "chars" if max(len(n), len(raw_text.strip())) > mx
-               else "mode" if mode not in ("general", "think") else "state" if not state_ok(st) else None)
-        mode_log = mode if mode in ("general", "think") else None  # review fix 4: never the client's other text
+               else "mode" if mode not in T48_MODES else "state" if not state_ok(st) else None)
+        mode_log = mode if mode in T48_MODES else None  # review fix 4: never the client's other text
         store.append({"kind": "request_start", "request_id": rid, "user": who, "user_level": lv, "role": u["role"],
                       "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log, "release_id": release["release_id"]})
-        # item 5, schema 2. Text fields (redactable whole): question, question_nfkc, question_asked, state, reply, claims.
+        # item 5, schema 3. Text fields (redactable whole): question, question_nfkc, question_asked, state, reply, claims,
+        # flow (Flow-1: {"next", "reason"}; reason is model-written text about the question).
         rec = {"kind": "request", "request_id": rid, "schema_version": T48_SCHEMA, "user": who, "user_level": lv,
                "role": u["role"], "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log,
                "release_id": release["release_id"], "record_level": lv, "question": q[:mx], "question_nfkc": n[:mx],
                "question_truncated": True if why == "chars" else None, "pii_flag": inputs.pii_flag(n),
                "state": st if why is None else None, "question_asked": None, "route_kind": None, "outcome": None,
-               "reply": None, "claims": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None}
+               "reply": None, "claims": None, "flow": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None}
         lat = {"input_check_ms": round((time.perf_counter() - pt0) * 1000, 1)}
         code, body, hdr = 200, dict(base), {}
         if why:
@@ -476,7 +477,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                         "reply": reply.get("reply"),
                         "claims": [{k: c.get(k) for k in ("text", "doc_id", "pages", "quote")} for c in reply.get("claims") or []],
                         "dropped_claims": resp.get("dropped_claims"), "chunk_ids": resp.get("chunk_ids"),
-                        "timings": reply.get("timings"), "model": reply.get("model")}
+                        "timings": reply.get("timings"), "model": reply.get("model"), "flow": reply.get("flow")}
                 body = reply | base | {"question": resp["question"]}
             elif s_ == "rejected_input":  # the merged question is over the limit (checked in the worker)
                 code, body = 413, body | {"status": s_, "message": MSG["rejected_input"]}
