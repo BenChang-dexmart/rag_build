@@ -4778,6 +4778,38 @@ Out of scope: multi-turn memory beyond the existing one follow-up; new data (rep
   - claude_2 decisions: the twin fact runs cover the 28 questions for which `ask_live` infers a product (item 2 says 19 — an undercount; about one minute more); the hand-off wording used when composing B offline stays as it is until step 2; a step whose every LLM request was refused but for which the engine still returned a fallback is kept as a row marked `llm_unreachable`, counts toward the cut and is redone on a resume (the developer's choice, accepted: otherwise an outage leaves wrong 「fact」 classifier rows as results).
   - Session plan: about 3 h 15 min, start by 18:00 Taiwan time, `bash flow1_launch.sh 21:15 195 mvp3_gpu.py demo_switch.py`; cut order phase 7, then 6, then the tail of 5. Unverified until the host: service name, venv paths, that the instance stops on shutdown.
 
+## Prod-2（工單與回饋：答不了的問題有人接、答錯的有人改）— tickets, hand-off and feedback on the Prod-1 service (spec 2026-11-10, written by claude_2 (main thread Fable 5.2) under the operator's 2026-11-10 productization instruction and the 2026-11-07 handover; basis: operator 2026-11-04 「加工單…系統內清單＋寄信給工程部…答案之後回饋知識庫」, recorded in Prod-1's Basis)
+
+Status: draft, before the `fable-planner` challenge. No engine file is edited. Work starts after Prod-1's release commit for its GPU session is fixed (the session uses a commit, so later `deploy/` changes do not disturb it).
+
+Why this stage: today a reply that says 「轉給工程部」 or 「請洽業務窗口」 ends in text. Nobody is told, nothing is tracked, and the staff member has to chase it by hand. A wrong or incomplete answer has no route back either. An internal service that staff rely on needs both loops closed.
+
+Scope note on routing: which questions go to sales or to an engineer is decided by the engine, and the single entry of Flow-1 owns that decision (its controller has 「business」 and 「handoff」). Prod-2 does not add routing rules. It acts on the outcome the engine already reports and on what the user clicks.
+
+Items:
+1. Ticket. A ticket is created (a) by the user from any reply — one click, with a category and an optional note; (b) automatically offered, not automatically created, when the reply's outcome is abstain / hand-off or business: the page shows 「建立工單」 beside the fixed wording. One ticket per `request_id`. Fields: id, created time, asker, `request_id` (the link to the logged question, reply, claims and `chunk_ids`), category (engineering / sales / wrong answer / missing in manual), status (open → answered → closed; reopened allowed), handler, the handler's answer text, times of each change.
+2. Storage. Ticket changes are appended as events in the existing hash-chained log (so they are tamper-evident and anchored like requests); the current state of a ticket is derived from its events. No second database.
+3. Pages, in the existing page style: 「我的工單」 for the asker (own tickets, status, the handler's answer); a queue for handlers (role `rd` for engineering, wrong answer and missing in manual; a new role `sales` for sales) showing the question, the system's reply, the cited evidence and the note, with answer and close actions. Counts of open tickets on the page header for handlers.
+4. Access. An asker sees only their own tickets; a handler sees the categories of their role; admin sees all. The L3 rule of Prod-1 applies. Every view of a ticket by someone other than the asker is an audit event.
+5. Notification by mail, off by default. When enabled in the release, creating a ticket sends one mail to the mailbox configured for its category with the ticket id, category and a link — no question text, no reply text, no names beyond the asker's account id (the company mail is an outside service; decision 2026-10-23 「正式系統不外傳」). Mail is sent by a separate unit and OS user whose outbound traffic is allowed only to the configured relay; the answer service's own egress block is unchanged. Tickets work fully without mail.
+6. The answer comes back in the system: the asker sees it on the ticket and gets a badge on the page. It is not added to the knowledge base automatically. Closed engineering tickets can be exported by a curator as case candidates in the format of `docs/CASE_DATA_FORMAT.md`; adding a case to the library stays a human step (operator 2026-11-06: no real repair records yet — this export is the first source).
+7. Feedback. The page gets 👍 / 👎 and 「引用有誤」 wired to the existing `/api/feedback`; 👎 and 「引用有誤」 offer a wrong-answer ticket prefilled with the request.
+8. Redaction and retention cover ticket notes and answers exactly as request text (Prod-1 item 5); a redaction of a request redacts its ticket text.
+9. Numbers for the admin page: open tickets by category and age, median time to answer, share of requests that became a ticket, top `chunk_ids` / documents behind wrong-answer and missing-in-manual tickets (ids and counts only; this feeds the doc-gap report).
+10. Tests on CPU with the replay LLM in `deploy/tests` (one engine-loading run at a time on this machine): the full loop — ask → abstain → create ticket → handler answers → asker sees it → close → reopen; each access rule, including a handler of the wrong role and another asker; one ticket per request; events verify in the chain; redaction; mail off sends nothing, mail on calls the mailer with a body that contains no question or reply text (stub relay); the `search` backend and all Prod-1 tests stay green.
+
+Pass (engineering acceptance proposed by claude_2; no answer-quality number is involved): every test of item 10 passes; `rag-reviewer` passes; one walkthrough of the full loop on the installed service (it needs no GPU beyond what Prod-1's install already has; it may ride on a later session); the operator says PASSED.
+
+Operator items (none blocks the build; each blocks the part named):
+- the mail relay and one mailbox per category (item 5 stays off until then);
+- who gets the roles `rd` and `sales` (the queues are empty of handlers until then);
+- the sales contact line shown on a business reply (today's fixed wording stays until then);
+- whether mail may ever carry question text (default: no).
+
+Out of scope: routing rules (Flow-1); adding handler answers to the knowledge base automatically; service-level targets and reminders; tickets for external customers; Google login (Prod-3); the page redesign (Prod-4); attachments; ticket search.
+
+### Result
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
