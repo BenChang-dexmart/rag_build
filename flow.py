@@ -2,9 +2,10 @@
 """Flow-1: the single entry (MILESTONES ## Flow-1, step 2).
 
 The fact route runs first. One controller call then reads the question, the fact reply and its verified claims and
-picks at most one further step from a closed list (candidate B, measured 2026-11-11: on dev150 it changed no fact
-answer and turned no correct non-answer into an answer). Anything that goes wrong in the controller keeps the fact
-route's reply: the approved path is the fallback, never the further step.
+picks at most one further step from a closed list. The default is the chosen version (Fable 11-11, item 16 (c)):
+controller v2 (PROMPT_V2 + the alarm_lookup rule) with item 13's non-answer rule; v1 (PROMPT, candidate B as step 1
+measured it) stays callable as the reference (`reference=True`). Anything that goes wrong in the controller keeps the
+fact route's reply: the approved path is the fallback, never the further step.
 """
 from __future__ import annotations
 
@@ -18,9 +19,8 @@ CHOICES = ("finish", "selection", "sizing", "diagnosis", "ask_product", "handoff
 # The route of reason.ask_live each choice runs. sizing and diagnosis are both its reasoning route (it calculates when
 # sizing_inputs finds a mass and an arm).
 FURTHER = {"selection": "selection", "sizing": "reasoning", "diagnosis": "reasoning"}
-PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "controller.txt"  # the version step 1 measured
-# Step 2 item 16, tuned on dev and measured beside PROMPT before it may replace it: selection and sizing need no
-# product. With it goes one rule (alarm_lookup). Whichever version loses the measurement is deleted.
+PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "controller.txt"  # v1: the reference, as step 1 measured it
+# v2, the chosen version (item 16, tuned on dev): selection and sizing need no product; with it goes alarm_lookup.
 PROMPT_V2 = PROMPT.with_name("controller_v2.txt")
 SCHEMA = {"type": "object", "additionalProperties": False,
           "properties": {"reason": {"type": "string"}, "next": {"type": "string", "enum": list(CHOICES)}},
@@ -86,17 +86,19 @@ def alarm_lookup(engine, question: str, fact: dict) -> bool:
         return False
 
 
-def choose(engine, question: str, fact: dict, v2: bool = False) -> dict:
-    """The controller's choice for this fact reply: {"next", "reason", ...}; v2 adds the alarm_lookup rule."""
-    ctl = control(engine, question, fact, PROMPT_V2 if v2 else PROMPT)
-    if v2 and ctl["next"] == "finish" and alarm_lookup(engine, question, fact):
+def choose(engine, question: str, fact: dict, reference: bool = False) -> dict:
+    """The controller's choice for this fact reply: {"next", "reason", ...}. v2 with the alarm_lookup rule; reference:
+    v1, the prompt step 1 measured, without the rule."""
+    ctl = control(engine, question, fact, PROMPT if reference else PROMPT_V2)
+    if not reference and ctl["next"] == "finish" and alarm_lookup(engine, question, fact):
         ctl = {"next": "diagnosis", "reason": ctl["reason"] + " | rule: alarm number with a graph row, fact route gave no answer"}
     return ctl
 
 
-def ask(engine, question: str, v2: bool = False, fact: dict | None = None, ctl: dict | None = None) -> dict:
-    """The single entry. fact / ctl: a fact reply and a choice the caller already has (the step 2 measurement replays
-    v1's fact reply under v2); either one absent is computed as the service does."""
+def ask(engine, question: str, reference: bool = False, fact: dict | None = None, ctl: dict | None = None) -> dict:
+    """The single entry: the chosen version (v2), or v1 with reference=True; item 13's rule holds for both. fact / ctl:
+    a fact reply and a choice the caller already has (the step 2 measurement and its replay); either one absent is
+    computed as the service does."""
     t0 = time.perf_counter()
     if fact is None:
         fact = engine._ask_fact(question)
@@ -104,7 +106,7 @@ def ask(engine, question: str, v2: bool = False, fact: dict | None = None, ctl: 
         return fact
     c0 = time.perf_counter()
     if ctl is None:
-        ctl = choose(engine, question, fact, v2)
+        ctl = choose(engine, question, fact, reference)
     controller_s = time.perf_counter() - c0
     choice = ctl["next"]
     if choice in FURTHER:
@@ -114,8 +116,10 @@ def ask(engine, question: str, v2: bool = False, fact: dict | None = None, ctl: 
             further, ctl = None, {**ctl, "reason": ctl["reason"] + f" | further step failed ({type(exc).__name__}); fact reply kept"}
         if further is None:
             reply = dict(fact)
-        elif further.get("status") != "answer" and fact.get("status") == "answer":
-            # item 10: a further step that found nothing never costs the customer the facts already verified
+        elif further.get("status") != "answer" and fact.get("status") in ("answer", "clarify"):
+            # item 13: a further step that found nothing changes nothing when the fact route answered (item 10: the
+            # customer never loses verified facts) or asked back (Fable 11-11: the ask-back, with the fact route's state,
+            # is the more useful message); after a fact abstain the further step's reply stands (it may say what is missing)
             reply, ctl = dict(fact), {**ctl, "reason": ctl["reason"] + " | further step gave no answer; fact reply kept"}
         else:
             reply = {**further, "fact": {k: fact.get(k) for k in ("status", "reply", "claims")}}  # item 9

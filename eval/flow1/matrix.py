@@ -3,8 +3,9 @@
 
 One row per (question, step) in <out>/matrix.jsonl, flushed as written; a step whose row exists is skipped, so a
 run can be resumed. Steps: fact (general mode), class (reason.route), ctrl (candidate B's call), think:fact /
-think:reasoning / think:selection (engine.ask(mode="think") with reason.route forced from outside). The engine is
-driven from outside; no engine file is edited.
+think:reasoning / think:selection (engine.ask(mode="think") with reason.route forced from outside). Step 2 (--flow):
+flow (engine.ask(question), the chosen version as the service calls it) and flow2 (the reference controller v1 on the
+flow row's fact reply). The engine is driven from outside; no engine file is edited.
 
   matrix.py run      --out DIR --deadline EPOCH [--engine DIR] [--manifest FILE] [--ids a,b]   host: all phases
   matrix.py summary  --out DIR [--engine DIR] [--ids a,b]  what the plan wanted and what was not run (no model)
@@ -167,7 +168,7 @@ def summary(qs: list[dict], rows: dict, out: Path, flow_only: bool = False) -> d
     session's own engine and index can say: B0's and C's choices (the composer uses these, it does not recompute), why
     the run was cut, the rows that hold failed LLM sub-requests, and the state of the six Complete-1 files."""
     import controller
-    if flow_only:  # step 2: one row per question and controller version; nothing is composed
+    if flow_only:  # step 2: one row per question and controller version (flow = chosen, flow2 = reference)
         result = {"questions": len(qs), "rows": len(rows), "flow_only": True,
                   "not_run": [{"phase": 8, "id": q["id"], "step": s} for s in ("flow", "flow2") for q in qs
                               if (q["id"], s) not in rows],
@@ -280,13 +281,13 @@ class Runner:
             finally:
                 engine._ask_fact = saved
             return reply, ({"fact": facts[0]} if facts else {})  # a further step may call the fact route again
-        if name == "flow2":  # step 2 items 16 + 18: v2's controller over v1's fact reply; the fact route is not run again
+        if name == "flow2":  # step 2 items 16 + 18: the reference (v1) over the flow row's fact reply; no second fact route
             import flow
-            v1 = self.rows[(q["id"], "flow")]
-            ctl = flow.choose(engine, question, v1["fact"], v2=True)
-            if ctl["next"] == v1["reply"].get("flow", {}).get("next"):
-                return {**v1["reply"], "flow": {"next": ctl["next"], "reason": ctl["reason"]}}, {"same_as_flow": True}
-            return flow.ask(engine, question, v2=True, fact=v1["fact"], ctl=ctl), {}
+            base = self.rows[(q["id"], "flow")]
+            ctl = flow.choose(engine, question, base["fact"], reference=True)
+            if ctl["next"] == base["reply"].get("flow", {}).get("next"):
+                return {**base["reply"], "flow": {"next": ctl["next"], "reason": ctl["reason"]}}, {"same_as_flow": True}
+            return flow.ask(engine, question, reference=True, fact=base["fact"], ctl=ctl), {}
         if name == "class":
             label, mixed = self.route(question, self.llm)
             return {"route": label, "mixed": mixed}, {}
@@ -351,9 +352,9 @@ class Runner:
 
     def run(self, qs: list[dict], flow_only: bool = False) -> None:
         if flow_only:  # step 2 item 18: one row per question, nothing composed
-            for q in qs:  # all of v1 first: it is the shipped path and the comparison's base
+            for q in qs:  # the chosen version first: it is the shipped path and the comparison's base
                 self.do(q, "flow", 8)
-            for q in qs:  # v2 needs v1's fact reply: without the flow row it is not run (summary: not_run)
+            for q in qs:  # the reference needs the flow row's fact reply: without it it is not run (summary: not_run)
                 if "fact" in self.rows.get((q["id"], "flow"), {}):
                     self.do(q, "flow2", 8)
             return
@@ -475,7 +476,7 @@ def pack(out: Path, allow_dirty: bool, demo_manifest: Path | None) -> None:
 
 def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time, flow_only: bool = False) -> dict:
     """Phase 1 (Complete-1), then phases 2-7; the summary is written however the run ends. flow_only (step 2):
-    the single entry end to end, both controller versions, nothing else."""
+    the single entry end to end (the chosen version), the reference controller beside it, nothing else."""
     out.mkdir(parents=True, exist_ok=True)
     if not flow_only:
         try:
@@ -524,7 +525,7 @@ def main() -> None:
     ap.add_argument("--manifest", type=Path)
     ap.add_argument("--deadline")
     ap.add_argument("--ids")
-    ap.add_argument("--flow", action="store_true", help="step 2: run only the single entry (flow, flow2)")
+    ap.add_argument("--flow", action="store_true", help="step 2: run only the single entry (flow = chosen, flow2 = reference)")
     ap.add_argument("--allow-diff", action="append", default=[])
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--demo-manifest", type=Path)

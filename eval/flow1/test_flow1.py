@@ -327,12 +327,12 @@ class TestRunner(unittest.TestCase):
             raise AssertionError("the endpoint was probed although no five steps in a row found it unreachable")
         return matrix.Runner(self.engine, self.d, deadline, self.clock, probe or no_probe)
 
-    def flow_run(self, v1: dict, v2: dict, fact_route=None, further=None) -> list[dict]:
+    def flow_run(self, chosen: dict, reference: dict, fact_route=None, further=None) -> list[dict]:
         """Step 2 (--flow) over the fake engine with the single entry wired as demo/server.py wires it: no mode is
-        flow.ask, whose fact route is engine._ask_fact. v1 / v2: question index -> the controller's choice (else
-        finish). Returns the rows written; the further steps run are in self.further."""
+        flow.ask, whose fact route is engine._ask_fact. chosen (v2's prompt) / reference (v1's prompt): question index
+        -> that controller's choice (else finish). Returns the rows written; the further steps run are in self.further."""
         import flow
-        engine, prompt_v2 = self.engine, flow.PROMPT_V2.read_text("utf-8")
+        engine, prompt_v1 = self.engine, flow.PROMPT.read_text("utf-8")
         self.facts, self.further = [], []
 
         def ask_fact(question, retrieved=None):  # the fact route, counted
@@ -346,8 +346,8 @@ class TestRunner(unittest.TestCase):
             assert schema is flow.SCHEMA
             q = messages[1]["content"].split("\n", 1)[0].removeprefix("Question: ")
             i = [x["question"] for x in self.qs].index(q)
-            v = v2 if messages[0]["content"] == prompt_v2 else v1
-            return json.dumps({"reason": "v2" if v is v2 else "v1", "next": v.get(i, "finish")})
+            v = reference if messages[0]["content"] == prompt_v1 else chosen
+            return json.dumps({"reason": "reference" if v is reference else "chosen", "next": v.get(i, "finish")})
 
         def ask_live(eng, question, **kw):
             self.further.append((question, kw["forced"][0]))
@@ -365,25 +365,26 @@ class TestRunner(unittest.TestCase):
             reason.ask_live, flow.alarm_lookup = saved
         return matrix.jsonl(self.d / "matrix.jsonl")
 
-    def test_step2_runs_the_fact_route_once_per_question_and_v2_over_v1s_fact_reply(self):
-        rows = self.flow_run(v1={}, v2={1: "selection"})
+    def test_step2_runs_the_fact_route_once_per_question_and_the_reference_over_the_chosen_versions_fact_reply(self):
+        rows = self.flow_run(chosen={}, reference={1: "selection"})
         self.assertEqual([x["step"] for x in rows], ["flow"] * 4 + ["flow2"] * 4)
         self.assertEqual(self.facts, [q["question"] for q in self.qs])  # once per question over both steps
         flows = {x["id"]: x for x in rows if x["step"] == "flow"}
         for x in flows.values():
             self.assertEqual({k: x["reply"][k] for k in ("status", "reply", "claims")},
-                             {k: x["fact"][k] for k in ("status", "reply", "claims")})  # v1 finished on the fact reply
+                             {k: x["fact"][k] for k in ("status", "reply", "claims")})  # the chosen version finished
+            self.assertEqual(x["reply"]["flow"]["reason"], "chosen")  # the service entry asked v2's prompt
         two = {x["id"]: x for x in rows if x["step"] == "flow2"}
         diff = self.qs[1]["id"]
         for qid, x in two.items():
-            if qid == diff:  # v2 chose otherwise: its further step runs on the stored fact reply
+            if qid == diff:  # the reference chose otherwise: its further step runs on the stored fact reply
                 self.assertNotIn("same_as_flow", x)
                 self.assertEqual(x["reply"]["fact"], {k: flows[qid]["fact"][k] for k in ("status", "reply", "claims")})
-                self.assertEqual((x["reply"]["reply"], x["reply"]["flow"]), ("further", {"next": "selection", "reason": "v2"}))
+                self.assertEqual((x["reply"]["reply"], x["reply"]["flow"]), ("further", {"next": "selection", "reason": "reference"}))
             else:  # the same choice: v1's reply with v2's choice and reason, no further step
                 self.assertTrue(x["same_as_flow"])
-                self.assertEqual(x["reply"], {**flows[qid]["reply"], "flow": {"next": "finish", "reason": "v2"}})
-            self.assertEqual(x["llm_calls"], 1)  # what v2 added: its controller call only
+                self.assertEqual(x["reply"], {**flows[qid]["reply"], "flow": {"next": "finish", "reason": "reference"}})
+            self.assertEqual(x["llm_calls"], 1)  # what the reference added: its controller call only
         self.assertEqual(self.further, [(self.qs[1]["question"], "selection")])
         result = matrix.summary(self.qs, matrix.read_rows(self.d / "matrix.jsonl"), self.d, flow_only=True)
         self.assertEqual((result["rows"], result["not_run"], result["flow_only"]), (8, [], True))
@@ -394,7 +395,7 @@ class TestRunner(unittest.TestCase):
                 raise RuntimeError("fact route failed")
             return self.engine.fact(question, self.engine.retrieve_chunks(question)[0])
 
-        rows = self.flow_run(v1={}, v2={}, fact_route=fact_route)
+        rows = self.flow_run(chosen={}, reference={}, fact_route=fact_route)
         self.assertEqual(sum(x["step"] == "flow2" for x in rows), 3)
         result = matrix.summary(self.qs, matrix.read_rows(self.d / "matrix.jsonl"), self.d, flow_only=True)
         self.assertEqual(result["not_run"], [{"phase": 8, "id": self.qs[2]["id"], "step": s} for s in ("flow", "flow2")])
@@ -410,7 +411,7 @@ class TestRunner(unittest.TestCase):
             eng._ask_fact(question)
             return {"status": "answer", "reply": "further", "claims": []}
 
-        rows = self.flow_run(v1={0: "diagnosis"}, v2={0: "diagnosis"}, fact_route=fact_route, further=further)
+        rows = self.flow_run(chosen={0: "diagnosis"}, reference={0: "diagnosis"}, fact_route=fact_route, further=further)
         first = next(x for x in rows if x["id"] == self.qs[0]["id"])
         self.assertEqual(calls[:2], [self.qs[0]["question"]] * 2)
         self.assertEqual((first["fact"]["reply"], first["reply"]["fact"]["reply"]), ("fact call 1", "fact call 1"))
@@ -660,6 +661,93 @@ class TestVerify(unittest.TestCase):
                 self.assertIn("rows of another engine version or controller prompt", matrix.verify(engine, other, [], out)[0])
         finally:
             shutil.rmtree(d)
+
+
+DEV_RUN = Path("/data/Dexmart/rag/gpu_job/flow1s2/out/matrix.jsonl")
+
+
+def q_(i: int) -> dict:
+    return {"id": f"q{i}", "set": "dev150", "question": "q", "label": "ANSWER"}
+
+
+def further_(status: str, route: str = "selection", claims=()) -> dict:
+    return {"status": status, "route": route, "reply": f"{route} {status}", "claims": list(claims)}
+
+
+class TestStep2Replay(unittest.TestCase):
+    """step2_replay: the dev run (flow = v1, flow2 = v2) through the real flow.ask with the stored further steps."""
+
+    @staticmethod
+    def rows() -> dict:
+        def r(i, step, reply, **kw):
+            return {(f"q{i}", step): {"id": f"q{i}", "set": "dev150", "step": step, "reply": reply, "wall_s": 1.0 + i,
+                                      "llm_calls": 1, **kw}}
+
+        def ran(fact, nxt, f):  # what flow.ask stored for a further step: its reply plus fact and flow
+            return {**f, "fact": {k: fact[k] for k in ("status", "reply", "claims")}, "flow": {"next": nxt, "reason": "x"}}
+        asked = {**CLARIFY, "state": {"candidates": ["M1"]}}
+        out = {}
+        # q0: fact asked back, v2 chose selection, which abstained -> the rule: the ask-back
+        out.update(r(0, "flow", {**asked, "flow": {"next": "ask_product", "reason": "x"}}, fact=asked))
+        out.update(r(0, "flow2", ran(asked, "selection", further_("abstain"))))
+        # q1: fact abstained, v1 and v2 chose selection (same_as_flow), which abstained -> the further step's reply stands
+        out.update(r(1, "flow", ran(ABSTAIN, "selection", further_("abstain")), fact=ABSTAIN))
+        out.update(r(1, "flow2", ran(ABSTAIN, "selection", further_("abstain")), same_as_flow=True))
+        # q2: fact answered, both finish
+        out.update(r(2, "flow", {**ANSWER, "flow": {"next": "finish", "reason": "x"}}, fact=ANSWER))
+        out.update(r(2, "flow2", {**ANSWER, "flow": {"next": "finish", "reason": "y"}}, same_as_flow=True))
+        # q3: fact asked back, v2's diagnosis answered -> the answer
+        out.update(r(3, "flow", {**CLARIFY, "flow": {"next": "ask_product", "reason": "x"}}, fact=CLARIFY))
+        out.update(r(3, "flow2", ran(CLARIFY, "diagnosis", further_("answer", "reasoning"))))
+        return out
+
+    def test_the_rule_rows_take_the_fact_reply_and_every_other_row_equals_v2(self):
+        import step2_replay
+        flow3, result = step2_replay.replay(self.rows(), [q_(i) for i in range(4)])
+        self.assertEqual((result["rule_rows"], result["differs"], result["missing"], result["equal"]), (["q0"], [], [], 4))
+        got = {r["id"]: r for r in flow3}
+        self.assertEqual((got["q0"]["reply"]["status"], got["q0"]["reply"]["state"]), ("clarify", {"candidates": ["M1"]}))
+        self.assertEqual((got["q1"]["reply"]["reply"], got["q3"]["reply"]["status"]), ("selection abstain", "answer"))
+        self.assertEqual([(r["step"], r["wall_s"], r.get("same_as_flow")) for r in flow3],
+                         [("flow3", 1.0, None), ("flow3", 2.0, True), ("flow3", 3.0, True), ("flow3", 4.0, None)])
+        self.assertTrue(result["flow_py"].startswith(str(HERE.parent.parent)))  # this checkout's flow.py
+
+    def test_a_row_that_differs_or_cannot_be_served_is_reported(self):
+        import step2_replay
+        rows = self.rows()
+        rows[("q2", "flow2")]["reply"]["reply"] = "another text"  # v2's stored reply != what flow.ask makes of the fact reply
+        rows[("q1", "flow")]["reply"].pop("fact")  # a kept fact reply is not a further step's reply
+        _, result = step2_replay.replay(rows, [q_(i) for i in range(4)])
+        self.assertEqual(result["missing"], ["q1"])
+        self.assertEqual([d["id"] for d in result["differs"]], ["q2"])
+
+    @unittest.skipUnless(DEV_RUN.exists(), "the 11-11 dev run is not on this machine")
+    def test_the_dev_run(self):
+        import step2_replay
+        _, result = step2_replay.replay(matrix.read_rows(DEV_RUN), matrix.questions())
+        self.assertEqual((result["rows"], result["differs"], result["missing"]), (279, [], []))
+        self.assertEqual(result["rule_rows"], ["mvp3-246", "mvp3-247", "mvp3-257", "mvp3-258", "rd-034"])
+
+
+class TestStep2Report(unittest.TestCase):
+    def test_labels_per_layout(self):
+        import step2_report
+        self.assertEqual(step2_report.LAYOUT["chosen"], (("flow", "chosen (v2 + rule)"), ("flow2", "reference (v1)")))
+        self.assertEqual(step2_report.LAYOUT["dev-run"], (("flow", "v1"), ("flow2", "v2 as measured"), ("flow3", "v2 + rule")))
+        self.assertEqual(step2_report.COMPARE, {"chosen": ("flow2", "flow"), "dev-run": ("flow", "flow2")})  # v1 -> v2
+
+    def test_selection_replies_citing_the_older_side_of_a_pair(self):
+        import step2_report
+        older, newer = {"doc_id": "ev-ss-en", "text": "a"}, {"doc_id": "ev-ss-zh", "text": "b"}
+        self.assertEqual([step2_report.older_side(c) for c in (older, newer, {"doc_id": "dev-um-zh"}, {"doc_id": "bvp-ss-en"}, {})],
+                         [True, False, True, False, False])
+        replies = [further_("answer", "selection", [newer, older]), further_("answer", "selection", [newer]),
+                   further_("answer", "reasoning", [older]), {**ANSWER, "claims": [older]}]
+        rows = {(f"q{i}", "flow"): {"id": f"q{i}", "step": "flow", "wall_s": 1.0, "fact": ANSWER,
+                                    "reply": {**reply, "flow": {"next": "selection", "reason": "x"}}}
+                for i, reply in enumerate(replies)}
+        table, _ = step2_report.version([q_(i) for i in range(4)], rows, "flow", ({}, {}, {}))
+        self.assertEqual(table["selection_citing_the_older_side"], ["q0"])  # a kept fact reply (q3) is not the selection step
 
 
 if __name__ == "__main__":
