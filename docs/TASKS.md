@@ -5,11 +5,13 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-06 05:10（台灣時間）。GPU 主機已關機並確認 stopped（03:33–03:54 彩排）。
-- DEMO：彩排已過（見「進行中」）；回答路線凍結在 c4ee2ec，包 ae2582fa…（備份 gpu_job/mvp3_job_demo_c4ee2ec.tgz）。主機已裝好此包，11/9 直接開機即可（demo_up.sh 會被 CAN guard 擋：指令名來自變數，要用字面指令逐步開，見 docs/demo/2026-11-08-rehearsal.md）。
-- DEMO 後工作全部在分支 post-demo（worktree /data/Dexmart/rag-post，index 等大檔用 symlink 共用，不可在那邊重建 index）。已 commit edfe535：Guard-1、Eval-2、dev_g5 21 題。操作員 11/6 已核准 Guard-1 門檻（ai_dev 推論 ≥25/26、sizing 2/2、事實錯誤 0 兩次確認；其餘提案項未核准）並「照 11/6」改 MILESTONES 判決規則。C1 前：套用 sealed-judge 修改稿。Codex 額度 08:30 恢復；agy 額度用完（約 6 天後恢復）。
-- 審核原文：rag-post/reviews/2026-11-06-{guard1,guard1-followup,fable-guard1,eval2,eval2-followup}.md。
-- 下次 GPU（C1，約 11/10–11/11）：Guard-1＋Graph-R d，ai_dev、dev_g3、dev_g4、dev_g5、dev150、sheet 各跑 GRAPHR 開／關；封存 g1／g2 一次；評分照 Eval-2（同文沿用、事實錯誤兩次確認）。
+最後更新：2026-11-10 18:25（台灣時間）。操作員「晚點再繼續 我要回家了」→ 三個背景 agent 已停，GPU 今天沒開過（stopped）。
+- 分工：全 Claude，主對話 Fable 5.2 主控並指派模型與 effort（docs/COLLABORATION.md「現行分工」2026-11-10 版）。
+- Prod-1（規格 MILESTONES「## Prod-1」）：(a) 已提交 86278be、審核通過。(b) 開發完成但**未提交、未審核**——改動在工作樹：deploy/{app,config,worker,inputs,logstore,redact,release}.py、deploy/tests/{test_t48,engine_t48}.py、demo/static/index.html。開發者回報 121 跑／117 過／4 略過。接續：重派 (b) 的 rag-reviewer＋reviewer（提示見本次對話紀錄；審核寫 reviews/2026-11-10-Prod1-b.md）→ 有必修退回修 → 提交 → 派 (c)（install、load.py t48 模式、GPU 工作腳本）。
+- Flow-1（規格 MILESTONES「## Flow-1」）：步驟 0 完成（Result 已寫）。步驟 1 量測程式半成品、未提交：eval/flow1/{controller.py,controller_b.txt,matrix.py,compose.py}；還缺單元測試、完整性-1 主機量測、GPU 工作腳本、本機 watcher、CPU 試跑。接續：重派開發（Fable high），brief docs/briefs/2026-11-10/flow1_step1.md，先檢查這 4 檔 → 審核 → 提交 → 11/11 白天開 GPU（約 3 小時 15 分，21:30 前結束並確認 stopped）。
+- 完整性-1：追查報告 eval/complete1/diag.md（未提交，eval/complete1/ 整個資料夾未追蹤）；重排層與模型原始輸出併入 Flow-1 的 GPU 場次量。
+- 等操作員：Flow-1 計分題——沒寫型號時猜型號並答對，(a) 算有回答 或 (b) 該反問卻回答算錯。不擋量測，擋量測後選候選。
+- 注意：18:18 電腦當機重開過一次，當時有兩個 agent 同時跑會載入模型的 6 分鐘測試（原因未證實）。重測試一次只讓一個 agent 跑；測試暫存路徑用短路徑 `DEXRAG_TEST_TMP=/data/tmp/dx`。
 
 ## 等你決定
 - [ ] 工程案例（真實故障處理紀錄）@操作員
