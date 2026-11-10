@@ -381,6 +381,9 @@ class DemoEngine:
                         "doc_id": doc_id,
                         "pages": [page_a, page_b],
                         "quote": cl["quote"],
+                        # Flow-1 item 17: a further step prints this claim again; the notice mvp4.answer attached
+                        # when it dropped the older revision's claim must travel with it
+                        **({"revision_notices": cl["revision_notices"]} if cl.get("revision_notices") else {}),
                     }
                 )
             return {
