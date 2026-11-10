@@ -298,15 +298,11 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     if len(result["meets"]) > 3:
         lines.append((f"Showing 3 of {len(result['meets'])} matching models; narrow the requirement to compare the rest." if
                       mvp4.lang(question) == "en" else f"共有 {len(result['meets'])} 款符合，僅列前 3 款；請縮小條件以比較其餘型號。"))
-    # Flow-1 item 17: decision 25 on the spec-table claims; a superseded claim loses its line, notices follow theirs
-    lg, at = mvp4.lang(question), dict(zip(line_of, claims))
-    claims, _ = _supersede(claims, lg)
-    live, seen, shown = {id(cl) for cl in claims}, set(), []
+    # Flow-1 item 17: decision 25 notices follow each claim's line. No revision filter: the claims are one per model,
+    # so two claims on one quantity from both editions are two models and a "winner" would be another model's row.
+    at, seen, shown = dict(zip(line_of, claims)), set(), []
     for i, line in enumerate(lines):
-        if i not in at:
-            shown.append(line)
-        elif id(at[i]) in live:
-            shown += [line, *_notice_lines(lg, at[i], seen)]
+        shown += [line, *(_notice_lines(mvp4.lang(question), at[i], seen) if i in at else [])]
     lines = shown
     incomplete = not result["complete"] or not claims and bool(result["meets"])
     if not lines:
