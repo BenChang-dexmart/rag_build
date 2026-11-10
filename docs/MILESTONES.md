@@ -4625,6 +4625,7 @@ Basis:
 
 Productization order (only Prod-1 is specified now; each later stage gets its own spec when it starts, so nothing below is built early):
 1. Prod-1: the DEMO answer path inside the Deploy-1 shell, answers unchanged.
+1b. Flow-1 (added 2026-11-10 on the operator's single-entry decision): one entry, the system picks the flow; spec below.
 2. Prod-2: out-of-manual routing in general mode, tickets (in-system list + mail to engineering), feedback into the doc-gap report.
 3. Prod-3: company Google login (needs IT), local accounts kept as the fallback.
 4. Prod-4: UI-1 (`docs/UI-1-PLAN.md`), stage progress over SSE.
@@ -4678,6 +4679,57 @@ claude_2 2026-11-10 after the Fable challenge (verdict: start after changes; all
 - Operator 2026-11-10, same message: 「我之後不想要分一般跟思考 我需要類似agentic去幫我做判斷走哪個流程 目前先用已有的資源來完善整個客服系統 可以重新設計整套流程也沒關係 但我需要達到可以讓企業上線的客服系統」. Effect on Prod-1: none on the items — the API keeps `mode` (`general` / `think`) as an internal switch so the regression can be compared with the baseline, and the page keeps its toggle until the routing stage replaces it. The single entry changes answers, so it is its own stage (spec written next, after a fact-finding pass on `reason.ask_live` and the stored route outputs), placed before Prod-2.
 - (Superseded by the line above) The two operator items Fable added are not decided by claude_2. Both keep what is already approved (the 206 as a regression set under the Fact-2 rule, as Fact-4 item D ran it; no new threshold), so work starts; they are put to the operator in the stage report, before the GPU session of item 9.
 - `/data/tmp/.git` (empty directory) removed 2026-11-10.
+
+### Result
+
+## Flow-1（單一入口：系統自己決定走哪個流程）— one entry point; the 一般／思考 toggle is removed and a controller picks the flow from evidence (spec 2026-11-10, written by claude_2 (main thread Fable 5.2); operator 2026-11-10 「我之後不想要分一般跟思考 我需要類似agentic去幫我做判斷走哪個流程 目前先用已有的資源來完善整個客服系統 可以重新設計整套流程也沒關係 但我需要達到可以讓企業上線的客服系統」)
+
+Status: draft, before the `fable-planner` challenge. Step 1 (measurement) edits no engine file and may run beside Prod-1. Step 2 (implementation) changes answers; it starts only after Prod-1's release commit for item 9 is fixed, or on a branch.
+
+Facts this spec stands on (fact-finding agent 2026-11-10, read-only; run g2i = `gpu_job/reason1_out/night_2026-11-06c/`, code of 11/5):
+- Every approved number (F3 224 / 231 = 97.0 %, 0 confirmed errors; dev150 150 / 150; the 206 199 / 206) was measured on `DemoEngine._ask_fact` alone. `reason.ask_live` ran on dev150 once (g2i); its 44 changed replies were never judged.
+- Today's entry for 思考 is `reason.route()`: a classifier that sees the question text only (`reason.py:100-120`). On dev150 (150 fact questions) it sent 21 away from the fact route (reasoning 16, selection 5 — the business 1 was right). The reasoning route costs 33–79 s and 10–24 LLM calls against 3–11 s and 1 call for the fact route.
+- Going the other way costs little: of the reasoning-set questions the classifier sent to the fact route, 48 of 56 judged were correct (ai_dev 9 / 9, dev_g3 17 / 17, dev_g4 22 / 26).
+- Every reasoning or selection request already runs `_ask_fact` first (`reason.py:1254`) and then discards it or uses it as a premise.
+- The two routes disagree in ways a single product cannot keep: with no product named the fact route asks back and the reasoning entry infers the product and answers (operator 2026-11-05: 「證據指向一個產品就直接答並標明產品」); three clarify wordings and two abstain wordings; reasoning replies skip `mvp4.filter_revisions` and the 手冊不一致 / newer-edition notes (decision 25 is not applied there); claim keys, the `model` field and the advice fields differ by route.
+- Open defects on the reasoning route: unrelated manual lines cited when no evidence exists (OMS2 90 kg case), an alarm rule attached to the wrong case (rd-018, g3d-003), reply and claim pages that disagree (g3d-002), torque 0 / 2 at g2i (Guard-1 fixed offline, never run on GPU). dev_g5 has never been run.
+
+Design direction (what the measurement must confirm or reject, not yet a decision): evidence first, not question first. The fact route runs for every question because it is cheap, measured and already paid for. A controller then looks at the question together with the fact result and picks the next step from a closed list — finish, selection (spec table), sizing (calculation), diagnosis (graph, cases, reasoning), ask for the product, hand off, business reply — with at most one further step. Rules that need no model stay rules (business words, spec-table parameters, identifier lookup; PROJECT_CONTEXT 「確定解決的問題，不要優先交給 LLM」).
+
+### Step 1 — measure the candidates (no engine edit)
+
+1. Candidates, compared side by side (operator 2026-10-25: 「幫我多方比較各種可能」):
+   - A. Classifier first: today's `reason.ask_live` for every question (the 思考 path as the only path).
+   - B. Evidence first with a controller: fact route, then one LLM call that reads the question, the fact reply and its claims and returns one of the closed list above (JSON enum, temperature 0, thinking off); the next step runs only when it is not 「finish」.
+   - C. Evidence first, escalate on a non-answer only: the reasoning route runs only when the fact route abstained or asked back and the question names or implies a product.
+   - Reference: fact route only (today's 一般).
+2. One GPU session produces a matrix from which every candidate is computed offline: for each question the fact reply, the classifier's class, the controller's choice, and — for every question that any candidate would send further — the reasoning or selection reply. Eval-only code in `eval/flow1/` drives the engine from outside (wrapping `reason.route`, never editing `reason.py`, `mvp4.py` or `demo/server.py`); the controller prompt lives there too until step 2. Code at the session: master with Guard-1 as merged; the commit is recorded.
+3. Sets (all readable; no sealed set in step 1): dev150 (`eval/mvp3_dev.jsonl`), ai_dev 48, dev_g3 30, dev_g4 30, dev_g5 21. Judging: fact replies whose text equals an already judged reply keep the verdict (Eval-2); everything else is judged by a Claude judge agent that did not write the code, on the existing dev-judge brief; a factual error counts only when two independent judgements agree (rule of 2026-11-06).
+4. Reported per candidate: on dev150 — answered, errors, replies that differ from the fact route and their verdicts, questions sent past the fact route; on the reasoning sets — correct, partial, wrong, factual errors; latency median and p95 and LLM calls per question, split by the path taken; the controller's choices against the set labels as a confusion table.
+5. The same session also takes the Complete-1 measurement left open on 2026-11-10 (`eval/complete1/diag.md`): the six phrasings on the host with the reranker order, the final context and the raw model output.
+6. Session rules: one self-stopping session of ≤ 3.5 h, results fetched by the job, host state checked afterwards; order — fact route and the cheap calls for all sets first, then the further steps, dev150 first, cut by the deadline.
+
+Choice rule for step 1 (claude_2 decides, then `fable-planner` checks the evidence): a candidate is eligible only when dev150 has no new error and no answered question lost against the fact route; among the eligible, the most correct on the reasoning sets with the fewest factual errors; a tie goes to the lower median latency. If none is eligible the result goes to `fable-planner` as a stuck stage.
+
+### Step 2 — build the chosen flow (written in full after step 1; fixed already)
+
+7. One entry: `engine.ask(question)` picks the flow; `mode` stays only as an evaluation switch that forces a path, and the page loses the toggle.
+8. One policy when no product is named: the operator's 2026-11-05 rule (infer when the evidence points to one product and say which, ask back with candidates otherwise) on every path.
+9. One reply schema and one set of fixed wordings (clarify, abstain / hand-off, business) on every path; the revision filter and the notes of decision 25 apply to every reply that states a manual fact.
+10. A reply never states more than its evidence: when the further step finds no related evidence it says what is missing and keeps the verified facts, instead of citing unrelated lines (the open think-mode defect).
+11. Waiting: a question that takes the further step returns the verified facts first and the analysis second (two responses, or stage progress if Prod-4's SSE exists by then), so no one waits 40 s for a lookup that was done in 6.
+
+Pass for the stage (measured after step 2 on a fresh sealed set written by an independent Claude agent that sees only manuals and the brief, fact and scenario questions mixed, n ≥ 200, judged by two `sealed-judge` instances):
+- fact questions: the approved numbers, unchanged — answered ≥ 95 %, factual errors ≤ 0.5 % (two judgements agree), high-risk errors 0;
+- regression: dev150 and the 206 under the Fact-2 rule;
+- scenario questions: operator item below;
+- `rag-reviewer` passes; the operator says PASSED.
+
+Operator items:
+- the scenario-question threshold on the new sealed set. claude_2 proposes: correct or partly correct with no factual error ≥ 85 % (the number approved for the Graph sealed set on 2026-11-05), factual errors 0 after two judgements. Not needed for step 1.
+- dev150 marks 6–7 no-product questions as 「must ask back」; under the 2026-11-05 rule an answer that names the inferred product is accepted. claude_2 reads the 2026-11-05 decision as covering the single entry and scores such a reply as answered when it is correct for the product it names; the operator is told in the step 1 report.
+
+Out of scope: multi-turn memory beyond the existing one follow-up; new data (repair records) and new models; a planner that chains more than one further step; Graph-R d; tickets and routing contacts (Prod-2); SSE (Prod-4); changing the fact route's retrieval or claim check; the Complete-1 fix (its own spec after item 5's measurement).
 
 ### Result
 
