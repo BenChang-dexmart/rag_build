@@ -1,0 +1,473 @@
+#!/usr/bin/env python3
+"""Flow-1 step 1: the job, launcher and watcher scripts themselves, run against temporary directories with PATH stubs
+(sudo / timeout / setsid / sleep / date / ssh / scp / rsync / aws). No GPU, no network, no host.
+  python3 -m unittest discover -s eval/flow1 -p 'test_*.py'"""
+from __future__ import annotations
+
+import datetime as dt
+import fcntl
+import json
+import os
+import shutil
+import signal
+import subprocess
+import tarfile
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+TW = dt.timezone(dt.timedelta(hours=8))
+
+
+def tw(h: int, m: int, s: int = 0) -> int:
+    return int(dt.datetime(2026, 11, 11, h, m, s, tzinfo=TW).timestamp())
+
+
+def stubs(d: Path, **bodies: str) -> dict:
+    """Commands on a PATH in front of the system's: each logs '<name> <args>' (one line) to $STUB_LOG, then its body."""
+    b = d / "bin"
+    b.mkdir(exist_ok=True)
+    for name, body in bodies.items():
+        f = b / name
+        f.write_text(f'#!/bin/bash\necho "{name} ${{*//$\'\\n\'/ }}" >> "$STUB_LOG"\n{body}\n')
+        f.chmod(0o755)
+    return {"PATH": f"{b}:/usr/bin:/bin", "STUB_LOG": str(d / "stub.log"), "HOME": str(d)}
+
+
+# honours TZ=... and the format, at a chosen instant. NO_TZDATA=1 is a host without tzdata: glibc then reads a zone
+# name such as Asia/Taipei as UTC without a word, while a POSIX offset such as UTC-8 needs no data
+DATE = r'''[ -z "${NO_TZDATA:-}" ] || case "${TZ:-}" in */*) export TZ=UTC;; esac
+exec /usr/bin/date -d "@$(cat "$FAKE_NOW_FILE")" "$@"'''
+VLLM = "exec /usr/bin/setsid /usr/bin/sleep 300"  # the vLLM this job starts: alive, in its own process group
+SLEEP = 'echo $(( $(cat "$FAKE_NOW_FILE") + ${1%.*} )) > "$FAKE_NOW_FILE"'  # sleeping moves the clock
+
+
+def calls(d: Path, skip=("date",)) -> list[str]:
+    f = d / "stub.log"
+    return [x for x in f.read_text().splitlines() if x.split()[0] not in skip] if f.exists() else []
+
+
+def gone(pid: int) -> bool:
+    for _ in range(50):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        if Path(f"/proc/{pid}/stat").read_text().split(") ")[-1][0] == "Z":
+            return True
+        time.sleep(0.1)
+    return False
+
+
+TIMEOUT = r'''case "$*" in
+  *"tar czf"*) [ "${TAR_RC:-0}" = 0 ] || exit "$TAR_RC"; shift 2; exec "$@";;
+  *"matrix.py verify"*) exit "${VERIFY_RC:-0}";;
+  *"systemctl stop"*) exit "${STOP_RC:-0}";;
+  *llm1_host*) echo "${MODEL_LINE-org/model rev1 0.61 --language-model-only}"; exit "${MODEL_RC:-0}";;
+  *urlopen*) [ -z "${READY_ADVANCE:-}" ] || echo $(( $(cat "$FAKE_NOW_FILE") + READY_ADVANCE )) > "$FAKE_NOW_FILE"
+    [ -z "${WAIT_FOR:-}" ] || while [ "$(wc -l < "$WAIT_FOR" 2>/dev/null || echo 0)" -lt 2 ]; do /usr/bin/sleep 0.05; done
+    if [ -n "${WAIT_GONE:-}" ]; then  # answer only once the process named there has ended
+      while [ ! -s "$WAIT_GONE" ]; do /usr/bin/sleep 0.05; done
+      while kill -0 "$(cat "$WAIT_GONE")" 2>/dev/null; do /usr/bin/sleep 0.05; done
+    fi
+    exit "${READY_RC:-0}";;
+  *"matrix.py run"*) echo '{"id":"a","step":"fact"}' >> "$FLOW1_ROOT/out/matrix.jsonl"; exit "${RUN_RC:-0}";;
+  *"matrix.py summary"*) [ "${SUMMARY_RC:-0}" = 0 ] || exit "$SUMMARY_RC"; echo '{}' > "$FLOW1_ROOT/out/summary.json";;
+esac'''
+
+
+class TestJob(unittest.TestCase):
+    """gpu_flow1.sh itself."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.root = self.d / "flow1"
+        (self.root / "job" / "eval" / "flow1").mkdir(parents=True)
+        (self.root / "job" / "flow1_manifest.json").write_text("{}\n")
+        (self.root / "job" / "eval" / "flow1" / "matrix.py").write_text("#\n")
+        (self.d / "engine").mkdir()
+        self.out = self.root / "out"
+        self.env = os.environ | stubs(self.d, sudo="", sleep=SLEEP, timeout=TIMEOUT, date=DATE, setsid=VLLM) | {
+            "FLOW1_ROOT": str(self.root), "FLOW1_ENGINE": str(self.d / "engine"), "FAKE_NOW_FILE": str(self.d / "now")}
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def job(self, *args, now=(18, 0), cwd=None, **env):
+        (self.d / "stub.log").unlink(missing_ok=True)
+        (self.d / "now").write_text(str(tw(*now)))
+        return subprocess.run(["bash", str(REPO / "gpu_flow1.sh"), *args], cwd=cwd or self.root / "job", env=self.env | env,
+                              capture_output=True, text=True, timeout=60)
+
+    def done(self) -> dict:
+        return json.loads((self.out / "DONE").read_text())
+
+    def log(self) -> str:
+        return (self.out / "job.log").read_text()
+
+    def test_a_full_run_in_order_then_done_wait_and_shutdown_at_once(self):
+        r = self.job("21:15", "195", "mvp3_gpu.py", "demo_switch.py")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        c = [x for x in calls(self.d) if not x.startswith("setsid")]  # vLLM starts in the background: its line may come late
+        py = "/home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py"
+        self.assertEqual(c[0], f"timeout --kill-after=10s 300s {py} verify --engine {self.d}/engine --manifest flow1_manifest.json "
+                               f"--out {self.out} --allow-diff mvp3_gpu.py --allow-diff demo_switch.py")
+        self.assertEqual(c[1], "timeout --kill-after=10s 120s sudo systemctl stop dexmart-demo")  # after the verification
+        self.assertIn("llm1_host", c[2])
+        self.assertIn("urlopen", c[3])
+        self.assertEqual(c[4], f"timeout --signal=TERM --kill-after=60s 11700s {py} run --out {self.out} --engine {self.d}/engine "
+                               f"--manifest flow1_manifest.json --deadline {tw(18, 0) + 11700 - 180}")  # 18:00: the 3h15m cap
+        self.assertEqual(c[5], "sleep 10")  # finish: vLLM's group gets TERM, then KILL
+        self.assertTrue(c[6].startswith(f"timeout --kill-after=10s 120s {py} summary --out {self.out}"))
+        self.assertTrue(c[7].startswith("timeout --kill-after=10s 120s tar czf"))
+        self.assertEqual(c[8:], ["sleep 150", "sudo shutdown -h now"])  # DONE first, two watcher rounds, then at once
+        vllm = [x for x in calls(self.d) if x.startswith("setsid")]
+        self.assertEqual(vllm, ["setsid /home/ubuntu/rag/.venv-llm/bin/vllm serve org/model --revision rev1 --tokenizer-revision rev1 "
+                                "--seed 0 --generation-config vllm --port 8000 --max-model-len 24576 --max-num-seqs 8 "
+                                "--gpu-memory-utilization 0.61 --language-model-only"])
+        self.assertEqual((self.done()["session"], self.done()["exit_status"]), ((self.out / "STARTED").read_text().strip(), 0))
+        with tarfile.open(self.out / "flow1_result.tgz") as t:
+            names = set(t.getnames())
+        self.assertLessEqual({"./matrix.jsonl", "./summary.json", "./job.log", "./STARTED"}, names)
+        self.assertFalse({n for n in names if "DONE" in n or "lock" in n or n.startswith("./log") or "tgz" in n})
+        text = (REPO / "gpu_flow1.sh").read_text()
+        self.assertNotIn("shutdown -h +", text)  # no scheduled shutdown: its nologin blocks the watcher's logins
+        self.assertLess(text.index("trap finish EXIT"), text.index("flock -n 9"))
+        self.assertLess(text.index("trap finish EXIT"), text.index("DEADLINE=${1"))
+
+    def test_the_time_limit_is_the_smaller_of_the_cap_and_the_time_to_the_deadline_on_any_host_clock(self):
+        for now, args, limit in (((18, 0), (), 11700), ((20, 0), (), 4500), ((20, 0), ("21:00",), 3600),
+                                 ((18, 0), ("21:15", "60"), 3600), ((8, 30), ("21:15", "090"), 5400), ((21, 5), (), 600)):
+            for zone in ("UTC", "America/New_York", "Asia/Taipei"):
+                with self.subTest(now=now, args=args, zone=zone):
+                    self.assertEqual(self.job(*args, now=now, TZ=zone).returncode, 0)
+                    run = [x for x in calls(self.d) if "matrix.py run" in x][0]
+                    self.assertIn(f" {limit}s ", run)
+                    self.assertTrue(run.endswith(f"--deadline {tw(*now) + limit - 180}"))  # no step starts in the last 180 s
+
+    def test_refusals_write_done_and_shut_down_and_the_early_ones_leave_the_demo_alone(self):
+        for args, kw, msg in ((("21:20",), {}, "21:15 at the latest"), (("9:15",), {}, "21:15 at the latest"),
+                              (("21:15", "5"), {}, "cap is 10 to 195"), (("21:15", "x"), {}, "cap is 10 to 195"),
+                              ((), {"now": (21, 6)}, "less than 10 min before the 21:15 deadline"),
+                              ((), {"now": (23, 0)}, "less than 10 min"), ((), {"cwd": self.d}, "run from the unpacked job archive"),
+                              ((), {"VERIFY_RC": "1"}, "not the packed commit")):
+            with self.subTest(msg=msg, args=args):
+                r = self.job(*args, **kw)
+                self.assertEqual(r.returncode, 1)
+                c = calls(self.d)
+                self.assertFalse([x for x in c if "systemctl" in x or "setsid" in x or "matrix.py run" in x])
+                self.assertEqual(c[-1], "sudo shutdown -h now")
+                self.assertTrue(c[-2].startswith("sleep "))
+                self.assertEqual(self.done()["exit_status"], 1)
+                self.assertIn(msg, self.log())
+        for args, kw, msg in (((), {"STOP_RC": "1"}, "dexmart-demo did not stop"),
+                              ((), {"MODEL_RC": "1"}, "model settings could not be read"),
+                              ((), {"MODEL_LINE": ""}, "model settings are incomplete"),
+                              ((), {"READY_RC": "1", "VLLM_EXITS": "1"}, "vLLM exited before it was ready"),
+                              (("21:15", "10"), {"READY_ADVANCE": "400"}, "less than 5 min left after the model load")):
+            with self.subTest(msg=msg):
+                stubs(self.d, setsid="exit 0" if kw.pop("VLLM_EXITS", "") else VLLM)
+                r = self.job(*args, **kw)
+                self.assertEqual(r.returncode, 1)
+                c = calls(self.d)
+                self.assertFalse([x for x in c if "matrix.py run" in x])
+                self.assertEqual((c[-1], self.done()["exit_status"]), ("sudo shutdown -h now", 1))
+                self.assertIn(msg, self.log())
+
+    def test_fix3_the_wait_for_vllm_ends_five_minutes_before_the_hard_stop(self):
+        # vLLM hangs while loading (alive, connection refused): 10 min plan -> the wait may last 5 min, not 180 tries
+        r = self.job("21:15", "10", READY_RC="1")
+        self.assertEqual((r.returncode, calls(self.d)[-1]), (1, "sudo shutdown -h now"))
+        self.assertEqual(calls(self.d).count("sleep 5"), 60)
+        self.assertIn("vLLM was not ready 5 min before the hard stop", self.log())
+        self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x])
+        # the port is bound but silent: each try costs its 10 s as well; the wait still ends at the same time
+        r = self.job("21:15", "10", now=(21, 5), READY_RC="1", READY_ADVANCE="10")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(calls(self.d).count("sleep 5"), 20)
+        self.assertIn("vLLM was not ready 5 min before the hard stop", self.log().splitlines()[-2])
+        ended = dt.datetime.fromisoformat(self.done()["ended_taiwan"]).replace(tzinfo=TW)
+        self.assertLess(ended.timestamp() + 150, tw(21, 30))  # DONE, the watcher wait, and the shutdown before 21:30
+
+    def test_fix3_a_foreign_service_on_the_port_does_not_pass_for_the_vllm_this_job_started(self):
+        pid = self.d / "vllm.pid"
+        stubs(self.d, setsid=f'echo $$ > "{pid}"; exit 1')  # this job's vLLM dies at once (the port is taken)
+        r = self.job(WAIT_GONE=str(pid))  # ... and something else answers /v1/models
+        self.assertEqual((r.returncode, calls(self.d)[-1]), (1, "sudo shutdown -h now"))
+        self.assertIn("port 8000 answers but the vLLM this job started is not running", self.log())
+        self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x])  # nothing was measured on the foreign service
+        self.assertEqual(self.done()["exit_status"], 1)
+
+    def test_fix9_times_do_not_depend_on_tzdata(self):
+        for zone in ("UTC", "Asia/Taipei"):
+            r = self.job(now=(20, 0), TZ=zone, NO_TZDATA="1")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            run = [x for x in calls(self.d) if "matrix.py run" in x][0]
+            self.assertIn(" 4500s ", run)  # 21:15 - 20:00 Taiwan; read as UTC it would be the full 11700 s cap
+            self.assertTrue(self.done()["ended_taiwan"].startswith("2026-11-11T20:0"), self.done())
+            self.assertRegex(self.log().splitlines()[0], r"^20:00:00 start: ")
+            self.job(now=(21, 29, 0), TZ=zone, NO_TZDATA="1")
+            self.assertEqual(calls(self.d)[-2:], ["sleep 60", "sudo shutdown -h now"])
+            (self.out / "job.log").unlink()
+        self.assertNotIn("Asia/Taipei", (REPO / "gpu_flow1.sh").read_text())
+
+    def test_nothing_runs_past_21_30(self):
+        for now, wait in (((21, 29, 0), "sleep 60"), ((21, 40), "sleep 0"), ((21, 20), "sleep 150")):
+            self.job(now=now)  # refused: the deadline has passed
+            self.assertEqual(calls(self.d)[-2:], [wait, "sudo shutdown -h now"])
+        # the latest start that runs: hard stop 21:15, kill grace 60 s, vLLM 10 s, summary and pack 130 s each, 150 s wait
+        self.assertLess(tw(21, 15) + 60 + 10 + 130 + 130 + 150, tw(21, 30))
+
+    def test_a_failed_or_killed_run_and_failed_packing_still_end_in_done_and_shutdown(self):
+        r = self.job(RUN_RC="124")  # timeout's status when the hard stop ends the run
+        self.assertEqual((r.returncode, self.done()["exit_status"], calls(self.d)[-1]), (124, 124, "sudo shutdown -h now"))
+        self.assertTrue((self.out / "summary.json").exists())  # written by finish when the run could not
+        self.assertIn("finish: exit status 124", self.log())
+        (self.out / "flow1_result.tgz").unlink()
+        (self.out / "summary.json").unlink()
+        r = self.job(TAR_RC="2", SUMMARY_RC="1")
+        self.assertEqual((r.returncode, self.done()["exit_status"], calls(self.d)[-1]), (0, 0, "sudo shutdown -h now"))
+        self.assertEqual([p.name for p in self.root.rglob("flow1_result*")], [])  # no empty or half archive is left
+        self.assertIn("flow1_result.tgz not written", self.log())
+        self.assertIn("summary.json not written", self.log())
+
+    def test_a_second_start_leaves_the_running_job_alone(self):
+        (self.out / "log").mkdir(parents=True)
+        fd = os.open(self.out / "job.lock", os.O_CREAT | os.O_WRONLY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            for args in ((), ("25:99",)):  # the lock is checked before anything else can refuse
+                r = self.job(*args)
+                self.assertEqual(r.returncode, 1)
+                self.assertEqual(calls(self.d), [])  # no DEMO stop, no shutdown under the running job
+                self.assertFalse((self.out / "DONE").exists())
+                self.assertIn("a job is already running", self.log())
+        finally:
+            os.close(fd)
+
+    def test_a_rerun_after_a_reboot_starts_everything_again_and_appends(self):
+        self.job()
+        first = self.done()["session"]
+        r = self.job(now=(19, 0))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        c = calls(self.d)
+        for part in ("matrix.py verify", "systemctl stop dexmart-demo", "vllm serve", "matrix.py run"):
+            self.assertEqual(len([x for x in c if part in x]), 1, part)
+        self.assertNotEqual(self.done()["session"], first)
+        self.assertEqual(self.done()["session"], (self.out / "STARTED").read_text().strip())
+        self.assertEqual(len((self.out / "matrix.jsonl").read_text().splitlines()), 2)  # appended, never truncated
+
+    def test_vllm_and_its_children_are_killed_as_a_group(self):
+        pids = self.d / "pids"
+        setsid = f'echo $$ > "{pids}"; exec /usr/bin/setsid /bin/bash -c \'/usr/bin/sleep 300 & echo $! >> "{pids}"; wait\''
+        stubs(self.d, setsid=setsid)
+        try:
+            r = self.job(RUN_RC="1", WAIT_FOR=str(pids))  # "ready" once vLLM and its worker are up
+            self.assertEqual((r.returncode, calls(self.d)[-1]), (1, "sudo shutdown -h now"))
+            parent, child = (int(x) for x in pids.read_text().split())
+            self.assertTrue(gone(parent) and gone(child))
+        finally:
+            for pid in pids.read_text().split() if pids.exists() else ():
+                try:
+                    os.kill(int(pid), signal.SIGKILL)
+                except OSError:
+                    pass
+
+
+PACK = r'''case "$*" in
+  *"matrix.py pack"*) [ "${PACK_RC:-0}" = 0 ] || exit "$PACK_RC"; echo tgz > "$FLOW1_TMP/flow1_job.tgz"
+    printf '{\n "commit": "%s"\n}\n' "${FAKE_COMMIT-0123456789abcdef0123456789abcdef01234567}" > "$FLOW1_TMP/flow1_job.manifest.json"; exit 0;;
+esac
+exec /usr/bin/python3 "$@"'''
+SSH = 'n=$(grep -c "^ssh " "$STUB_LOG"); if [ "$n" = 1 ]; then exit "${SSH1_RC:-0}"; fi; exit "${SSH2_RC:-0}"'
+
+
+class TestLauncher(unittest.TestCase):
+    """flow1_launch.sh itself: local checks, read-only host check, upload, and only then anything on the host."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.env = os.environ | stubs(self.d, ssh=SSH, scp='exit "${SCP_RC:-0}"', setsid="", date=DATE, python3=PACK) | {
+            "FLOW1_TMP": str(self.d / "tmp"), "FAKE_NOW_FILE": str(self.d / "now")}
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def launch(self, *args, now=(17, 0), **env):
+        (self.d / "stub.log").unlink(missing_ok=True)
+        (self.d / "now").write_text(str(tw(*now)))
+        r = subprocess.run(["bash", str(REPO / "flow1_launch.sh"), *args], env=self.env | env, capture_output=True, text=True,
+                           timeout=60)
+        if r.returncode == 0:
+            for _ in range(50):  # the watcher is started in the background
+                if [x for x in calls(self.d) if x.startswith("setsid")]:
+                    break
+                time.sleep(0.1)
+        return r, calls(self.d, skip=("date", "python3"))
+
+    def test_refused_when_the_plan_does_not_fit_before_21_30_unless_a_shorter_plan_is_given(self):
+        r, c = self.launch(now=(18, 1))  # 209 min left; the full plan needs 3 h 30 min
+        self.assertEqual((r.returncode, c), (1, []))
+        self.assertIn("209 min left before 21:30 Taiwan; a 195 min plan needs 210", r.stdout)
+        self.assertFalse((self.d / "tmp").exists())  # refused before the pack
+        r, c = self.launch(now=(18, 0))
+        self.assertEqual((r.returncode, len(c)), (0, 4), r.stderr)
+        r, c = self.launch("21:15", "120", now=(19, 16))  # 134 min left, the 120 min plan needs 135
+        self.assertEqual((r.returncode, c), (1, []))
+        r, c = self.launch("21:15", "120", now=(19, 15))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("bash gpu_flow1.sh '21:15' '120' ", c[2])
+        r, c = self.launch("--check", "60", now=(20, 0))
+        self.assertEqual((r.returncode, c), (0, []))  # --check: no host contact
+
+    def test_fix9_the_launch_rule_does_not_depend_on_tzdata(self):
+        r, c = self.launch(now=(18, 1), NO_TZDATA="1")  # read as UTC it would be 10:01 and the launch would go ahead
+        self.assertEqual((r.returncode, c), (1, []))
+        self.assertIn("209 min left before 21:30 Taiwan", r.stdout)
+
+    def test_bad_arguments_and_a_failed_pack_never_reach_the_host(self):
+        for args, kw, rc in ((("21:30",), {}, 2), (("21:15", "500"), {}, 2), (("21:15", "195", "a;reboot"), {}, 2),
+                             ((), {"PACK_RC": "1"}, 1), ((), {"FAKE_COMMIT": ""}, 1)):
+            with self.subTest(args=args, kw=kw):
+                r, c = self.launch(*args, **kw)
+                self.assertEqual((r.returncode, c), (rc, []))
+
+    def test_nothing_changes_on_the_host_until_the_checks_and_the_upload_succeeded(self):
+        r, c = self.launch(SSH1_RC="1")
+        self.assertEqual((r.returncode, [x.split()[0] for x in c]), (1, ["ssh"]))  # nothing uploaded, nothing started
+        self.assertIn("nothing changed on the host", r.stdout)
+        for word in ("mkdir", "rm ", "tar ", "gpu_flow1.sh", "systemctl", ">"):
+            self.assertNotIn(word, c[0])  # the first contact only reads
+        r, c = self.launch(SCP_RC="1")
+        self.assertEqual((r.returncode, [x.split()[0] for x in c]), (1, ["ssh", "scp"]))  # nothing unpacked, no job, no watcher
+        r, c = self.launch(SSH2_RC="1")
+        self.assertEqual((r.returncode, [x.split()[0] for x in c]), (1, ["ssh", "scp", "ssh"]))  # no watcher for a job that did not start
+
+    def test_the_job_is_unpacked_checked_and_started_last_and_the_demo_is_never_touched_here(self):
+        r, c = self.launch("21:15", "195", "mvp3_gpu.py", "demo_switch.py")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual([x.split()[0] for x in c], ["ssh", "scp", "ssh", "setsid"])
+        self.assertTrue(c[1].endswith(f"{self.d}/tmp/flow1_job.tgz ubuntu@127.0.0.1:/home/ubuntu/flow1_job.tgz"))
+        start = c[2]
+        order = ["set -e;", "flock -n out/job.lock true", "rm -rf job", "tar xzf /home/ubuntu/flow1_job.tgz -C job",
+                 'grep -q \'"commit": "0123456789abcdef0123456789abcdef01234567"\' job/flow1_manifest.json',
+                 "setsid nohup bash gpu_flow1.sh '21:15' '195' mvp3_gpu.py demo_switch.py </dev/null"]
+        self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
+        self.assertFalse([x for x in c if "dexmart-demo" in x or "shutdown" in x])  # the job does both, under its trap
+        self.assertIn("flow1_watch.sh", c[3])
+
+
+RSYNC = r'''[ -n "${RSYNC_HOLD:-}" ] && { touch "$RSYNC_HOLD"; /usr/bin/sleep 30; }
+[ "${RSYNC_RC:-0}" = 0 ] || exit "$RSYNC_RC"
+cp -a "$FAKE_HOST/." "${@: -1}"'''
+WATCH_SLEEP = SLEEP + r'''
+[ -z "${DONE_ON_SLEEP:-}" ] || printf '{"session":"%s","exit_status":0}\n' "$(cat "$FAKE_HOST/STARTED")" > "$FAKE_HOST/DONE"'''
+AWS = r'''[ "${AWS_RC:-0}" = 0 ] || { echo "Error when retrieving token from sso: Token has expired" >&2; exit "$AWS_RC"; }
+n=$(grep -c "^aws " "$STUB_LOG")
+if [ "$n" -ge "${STOPPED_AT:-1}" ]; then echo stopped; else echo stopping; fi'''
+
+
+class TestWatcher(unittest.TestCase):
+    """flow1_watch.sh itself: it fetches, reports the instance state, and never changes the host."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.host = self.d / "host"
+        (self.host / "complete1").mkdir(parents=True)
+        (self.host / "matrix.jsonl").write_text('{"id":"a"}\n')
+        (self.host / "STARTED").write_text("20261111T180000-22\n")
+        self.local = self.d / "local"
+        self.env = os.environ | stubs(self.d, rsync=RSYNC, sleep=WATCH_SLEEP, date=DATE, aws=AWS) | {
+            "FAKE_HOST": str(self.host), "FAKE_NOW_FILE": str(self.d / "now"), "FLOW1_LOCAL": str(self.local)}
+        (self.d / "now").write_text(str(tw(19, 0)))
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def watch(self, *args, **env):
+        return subprocess.run(["bash", str(REPO / "flow1_watch.sh"), *args], env=self.env | env, capture_output=True, text=True,
+                              timeout=60)
+
+    def wlog(self) -> str:
+        return (self.local / "watch.log").read_text()
+
+    def test_a_done_of_an_earlier_session_does_not_end_it_and_the_state_is_reported_until_stopped(self):
+        (self.local / "out").mkdir(parents=True)
+        (self.local / "out" / "DONE").write_text('{"session":"20261110T180000-11","exit_status":0}\n')  # the last session's
+        r = self.watch(DONE_ON_SLEEP="1", STOPPED_AT="3")
+        self.assertEqual(r.returncode, 0, self.wlog())
+        c = calls(self.d)
+        self.assertEqual(c.count("sleep 60"), 1)  # one more round: the fetch that brought this session's DONE
+        self.assertEqual(json.loads((self.local / "out" / "DONE").read_text())["session"], "20261111T180000-22")
+        self.assertEqual((self.local / "out" / "matrix.jsonl").read_text(), '{"id":"a"}\n')
+        log = self.wlog()
+        self.assertEqual((log.count("instance state: stopping"), log.count("instance state: stopped")), (2, 1))
+        aws = [x for x in c if x.startswith("aws")]
+        self.assertTrue(len(aws) == 3 and all(" ec2 describe-instances " in x for x in aws))  # it reads the state, nothing else
+        self.assertTrue(all("--exclude=job.lock" in x and x.endswith(f"{self.local}/out/") for x in c if x.startswith("rsync")))
+
+    def test_an_unreadable_or_running_state_is_never_reported_as_stopped(self):
+        (self.host / "DONE").write_text('{"session":"20261111T180000-22"}\n')
+        r = self.watch(AWS_RC="255")
+        self.assertEqual(r.returncode, 2)
+        log = self.wlog()
+        self.assertEqual(log.count("instance state UNKNOWN (aws failed: Error when retrieving token from sso: Token has expired)"), 20)
+        self.assertNotIn("instance state: ", log)
+        self.assertIn("HOST NOT CONFIRMED STOPPED after 10 min", log)
+        (self.local / "watch.log").unlink()
+        r = self.watch(STOPPED_AT="999")
+        self.assertEqual((r.returncode, self.wlog().count("instance state: stopping")), (2, 20))
+        self.assertNotIn("instance state: stopped", self.wlog())
+
+    def test_a_dropped_tunnel_is_retried_and_given_up_after_30_minutes_or_at_22_05(self):
+        r = self.watch(RSYNC_RC="255")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(calls(self.d).count("sleep 60"), 30)
+        self.assertIn("no connection for 30 min", self.wlog())
+        self.assertIn("instance state: stopped", self.wlog())  # what AWS says, so the PM knows whether to boot for the fetch
+        (self.d / "now").write_text(str(tw(22, 4)))
+        (self.d / "stub.log").unlink()
+        r = self.watch(NO_TZDATA="1")  # connected, the job never finishes: the schedule has stopped the host
+        self.assertEqual((r.returncode, calls(self.d).count("sleep 60")), (1, 1))
+        self.assertIn("past 22:05 Taiwan", self.wlog())
+
+    def test_once_fetches_what_is_on_the_host_disk_and_says_when_it_could_not(self):
+        r = self.watch("--once", STOPPED_AT="999")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn(f"fetched to {self.local}/out/", r.stdout)
+        self.assertIn("instance state: stopping", r.stdout)
+        self.assertTrue((self.local / "out" / "matrix.jsonl").exists())
+        r = self.watch("--once", RSYNC_RC="12")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("fetch failed", r.stdout)
+        self.assertNotIn("fetched to", r.stdout)
+        self.assertEqual(self.watch("--bogus").returncode, 2)
+
+    def test_a_killed_watcher_does_not_block_the_next_one(self):
+        (self.host / "DONE").write_text('{"session":"20261111T180000-22"}\n')
+        hold = self.d / "holding"
+        first = subprocess.Popen(["bash", str(REPO / "flow1_watch.sh")], env=self.env | {"RSYNC_HOLD": str(hold)},
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            for _ in range(100):
+                if hold.exists():
+                    break
+                time.sleep(0.1)
+            self.assertTrue(hold.exists())
+            r = self.watch()
+            self.assertEqual((r.returncode, r.stdout.strip()), (1, "flow1 watcher already running"))  # a live one holds the lock
+            os.kill(first.pid, signal.SIGKILL)  # kill -9: no exit trap runs; its rsync child is still running
+            first.wait(10)
+            r = self.watch()
+            self.assertEqual(r.returncode, 0, r.stdout)
+        finally:
+            try:
+                os.killpg(first.pid, signal.SIGKILL)
+            except OSError:
+                pass
+
+
+if __name__ == "__main__":
+    unittest.main()

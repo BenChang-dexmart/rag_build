@@ -1,0 +1,510 @@
+#!/usr/bin/env python3
+"""Flow-1 step 1: the measurement matrix (MILESTONES ## Flow-1, step 1 items 2, 5, 6).
+
+One row per (question, step) in <out>/matrix.jsonl, flushed as written; a step whose row exists is skipped, so a
+run can be resumed. Steps: fact (general mode), class (reason.route), ctrl (candidate B's call), think:fact /
+think:reasoning / think:selection (engine.ask(mode="think") with reason.route forced from outside). The engine is
+driven from outside; no engine file is edited.
+
+  matrix.py run      --out DIR --deadline EPOCH [--engine DIR] [--manifest FILE] [--ids a,b]   host: all phases
+  matrix.py summary  --out DIR [--engine DIR] [--ids a,b]  what the plan wanted and what was not run (no model)
+  matrix.py verify   --engine DIR --manifest FILE --out DIR [--allow-diff PATH ...]   installed engine == packed commit
+  matrix.py pack     --out FILE [--allow-dirty] [--demo-manifest FILE]                laptop: the job archive
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import fnmatch
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+JOB = HERE.parent.parent  # the repository locally, the unpacked job directory on the host
+SETS = (("dev150", "eval/mvp3_dev.jsonl"), ("ai_dev", "eval/reason1/ai_dev.jsonl"),
+        ("dev_g3", "eval/graph1/dev_g3.jsonl"), ("dev_g4", "eval/graph1/dev_g4.jsonl"),
+        ("dev_g5", "eval/graph1/dev_g5.jsonl"))
+COMPLETE1 = "eval/complete1/queries.json"
+PHASE2 = ("fact", "class", "ctrl", "think:fact")
+B_CAP = 40  # spec item 2: B's extra further steps
+TW = dt.timezone(dt.timedelta(hours=8))
+# Tracked files the engine runs on; the job proves the installed copies equal the packed commit's (the index-build
+# side files corpus_v3/*.md.*.json are not read when answering and are left out).
+ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "eval/reason1/*.py", "mvp4_prompts/*.txt", "llm1_prompts/mvp3/*",
+                "terminology.json", "short_refs.json", "product_registry.json", "corpus.json",
+                "eval/results/GPU1_freeze.json", "eval/reason1/cases_seed.jsonl", "eval/reason1/spec_parts/*.jsonl",
+                "eval/graph1/parts/*.jsonl", "corpus_v3/src/*.md",  # of corpus_v3 only what is read at answer time
+                "corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/ai_rulings.json")
+INDEX_FILES = ("index_mvp3/chunks.jsonl", "index/graph1.jsonl", "index/spec_v3.jsonl", "index/lookup_v3.jsonl",
+               "index/cases.jsonl")
+PACKED = ("gpu_flow1.sh", "eval/flow1/matrix.py", "eval/flow1/controller.py", "eval/flow1/controller_b.txt",
+          *(f for _, f in SETS))
+
+
+def jsonl(path: Path) -> list[dict]:
+    """The rows of a JSONL file. A last line without its newline that does not parse is a write cut by a kill: it is
+    left out here and said on stderr (Runner cuts it off before it appends). A broken line anywhere else is an error."""
+    raw = Path(path).read_bytes()
+    lines = [s for s in raw.split(b"\n") if s.strip()]
+    rows = []
+    for i, s in enumerate(lines):
+        try:
+            rows.append(json.loads(s))
+        except ValueError:  # JSONDecodeError, or UnicodeDecodeError for a cut inside a character
+            if i < len(lines) - 1 or raw.endswith(b"\n"):
+                raise
+            print(f"{path}: half-written last line left out ({len(s)} bytes)", file=sys.stderr)
+    return rows
+
+
+def repair(path: Path) -> int:
+    """Cut a file that does not end in a newline back to its last complete line; returns the bytes removed."""
+    raw = path.read_bytes() if path.exists() else b""
+    if not raw or raw.endswith(b"\n"):
+        return 0
+    keep = raw.rfind(b"\n") + 1
+    with path.open("r+b") as stream:
+        stream.truncate(keep)
+    return len(raw) - keep
+
+
+def note(out: Path, text: str) -> None:
+    """One line for whoever reads the run: stdout (log/driver.out on the host) and out/job.log."""
+    print(text, flush=True)
+    with (out / "job.log").open("a", encoding="utf-8") as stream:
+        stream.write(f"{dt.datetime.now(TW):%H:%M:%S} matrix: {text}\n")
+
+
+def unreachable(exc: BaseException) -> bool:
+    """The endpoint could not be reached at all (refused, reset, closed): not a timeout and not an HTTP status."""
+    return isinstance(getattr(exc, "reason", exc), ConnectionError) and not isinstance(exc, urllib.error.HTTPError)
+
+
+def probe_models(url: str) -> str | None:
+    """None when GET <url>/v1/models answers, else the error."""
+    try:
+        with urllib.request.urlopen(url.rstrip("/") + "/v1/models", timeout=10) as resp:
+            resp.read()
+        return None
+    except Exception as exc:
+        return f"{type(exc).__name__}: {exc}"[:200]
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def atomic(path: Path, value) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    tmp.replace(path)
+
+
+def questions(ids: set[str] | None = None) -> list[dict]:
+    """The five sets in order; label = dev150's expected gate, the other sets' type."""
+    out = []
+    for name, rel in SETS:
+        for q in jsonl(JOB / rel):
+            if ids is None or q["id"] in ids:
+                out.append({"id": q["id"], "set": name, "question": q["question"],
+                            "label": q.get("expected_gate") or q.get("type")})
+    return out
+
+
+def read_rows(path: Path) -> dict[tuple[str, str], dict]:
+    """(id, step) -> row. A row with an error, or whose every LLM request found the endpoint unreachable, is a record,
+    not a result: the step runs again on resume."""
+    return {(r["id"], r["step"]): r for r in (jsonl(path) if path.exists() else [])
+            if "error" not in r and not r.get("llm_unreachable")}
+
+
+def by_step(rows: dict, qid: str) -> dict[str, dict]:
+    return {step: row for (i, step), row in rows.items() if i == qid}
+
+
+def plan(qs: list[dict], rows: dict, b_cap: int = B_CAP) -> tuple[list[tuple[int, dict, str]], list[dict]]:
+    """Phases 3-7 of item 6 from the phase 2 rows: (phase, question, step) in running order, each step once, and
+    B's picks beyond the cap. A capped pick stays available to a later phase."""
+    import controller
+    ready = [(q, by_step(rows, q["id"])) for q in qs if (q["id"], "fact") in rows]
+    out, seen, capped = [], set(), []
+
+    def add(phase: int, q: dict, step: str | None) -> None:
+        if not step or (q["id"], step) in seen:
+            return
+        if phase == 4 and sum(p == 4 for p, _, _ in out) >= b_cap:
+            capped.append({"id": q["id"], "step": step})
+            return
+        seen.add((q["id"], step))
+        out.append((phase, q, step))
+
+    for cand, phase in (("A", 3), ("B", 4)):
+        for q, r in ready:
+            add(phase, q, controller.FURTHER.get(controller.choice(cand, q["question"], r)))
+    # C: the ABSTAIN hazard first (dev150 gold ABSTAIN, then gold CLARIFY), then the rest in set order.
+    c = [(q, r) for q, r in ready if controller.choice("C", q["question"], r) == "diagnosis"]
+    for q, _ in sorted(c, key=lambda t: {"ABSTAIN": 0, "CLARIFY": 1}.get(t[0]["label"], 2)):
+        add(5, q, "think:reasoning")
+    for q, r in ready:
+        add(6, q, controller.FURTHER.get(controller.choice("B0", q["question"], r)))
+    for q, _ in ready:
+        if q["set"] != "dev150":
+            add(7, q, "think:reasoning")
+    return out, capped
+
+
+def summary(qs: list[dict], rows: dict, out: Path) -> dict:
+    """What was wanted and what is missing; `not_run` is what the report lists as 「not run」. Also what only the
+    session's own engine and index can say: B0's and C's choices (the composer uses these, it does not recompute), why
+    the run was cut, the rows that hold failed LLM sub-requests, and the state of the six Complete-1 files."""
+    import controller
+    wanted, capped = plan(qs, rows)
+    choices = {cand: {q["id"]: controller.choice(cand, q["question"], by_step(rows, q["id"]))
+                      for q in qs if (q["id"], "fact") in rows} for cand in ("B0", "C")}
+    cut = json.loads((out / "cut.json").read_text("utf-8")) if (out / "cut.json").exists() else None
+    done = {p.stem: "error" if "error" in json.loads(p.read_text("utf-8")) else "ok" for p in (out / "complete1").glob("*.json")}
+    complete = {q["id"]: done.get(q["id"], "not run") for q in json.loads((JOB / COMPLETE1).read_text("utf-8"))}
+    missing = [{"phase": 2, "id": q["id"], "step": s} for q in qs for s in PHASE2
+               if (q["id"], s) not in rows and (s != "think:fact" or rows.get((q["id"], "fact"), {}).get("twin"))]
+    missing += [{"phase": p, "id": q["id"], "step": s} for p, q, s in wanted if (q["id"], s) not in rows]
+    phases = {}
+    for r in rows.values():
+        n = phases.setdefault(str(r.get("phase")), {"rows": 0, "wall_s": 0.0, "llm_calls": 0})
+        n["rows"] += 1
+        n["wall_s"] = round(n["wall_s"] + r["wall_s"], 1)
+        n["llm_calls"] += r["llm_calls"]
+    result = {"questions": len(qs), "rows": len(rows), "by_phase": phases,
+              "planned": {str(p): sum(x == p for x, _, _ in wanted) for p in range(3, 8)},
+              "not_run": missing, "b_capped": capped, "cut": cut, "complete1": complete, "choices": choices,
+              "llm_failed": [{"id": r["id"], "step": r["step"], "failed": len(r["llm_failed"]), "of": r["llm_calls"]}
+                             for r in rows.values() if r.get("llm_failed")]}
+    atomic(out / "summary.json", result)
+    return result
+
+
+class Runner:
+    """Wraps the engine from outside: counts LLM calls, forces the route, keeps the no-product retrieval."""
+
+    def __init__(self, engine, out: Path, deadline: float, clock=time.time, probe=None):
+        import llm1_host
+        import reason
+        self.engine, self.reason, self.deadline, self.clock, self.out = engine, reason, deadline, clock, out
+        self.probe = probe or (lambda: probe_models(engine.llm_url))
+        self.path = out / "matrix.jsonl"
+        if removed := repair(self.path):  # the job was killed inside a write: the next row must not join that line
+            note(out, f"matrix.jsonl: {removed} bytes of a half-written last line removed; that step runs again")
+        (out / "cut.json").unlink(missing_ok=True)  # the last session's reason
+        self.rows = read_rows(self.path)
+        self.stream = self.path.open("a", encoding="utf-8")
+        # per step in progress: one entry per LLM request, and the requests that raised (list.append is thread-safe)
+        self.calls: list[int] = []
+        self.errors: list[BaseException] = []
+        self.dead: list[dict] = []  # steps in a row whose every LLM request found the endpoint unreachable
+        self.forced, self.pool, self.cut = None, None, False
+        self.saved = (reason.endpoint_llm, reason.route, reason._retrieve_all_products, engine.call_llm)
+        endpoint, self.route, retrieve_all, call = self.saved
+
+        def counted(fn):
+            def wrapper(*args, **kwargs):
+                self.calls.append(1)
+                try:
+                    return fn(*args, **kwargs)
+                except Exception as exc:  # reason.route and other helpers swallow this and fall back
+                    self.errors.append(exc)
+                    raise
+            return wrapper
+
+        def kept(eng, question):
+            found = retrieve_all(eng, question)
+            self.pool = found[2]
+            return found
+
+        reason.endpoint_llm, engine.call_llm = counted(endpoint), counted(call)
+        reason.route = lambda question, llm: self.forced or self.route(question, llm)
+        reason._retrieve_all_products = kept
+        template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
+        # As ask_live builds it: temperature 0, seed 0, thinking off.
+        self.llm = lambda messages, schema: reason.endpoint_llm(messages, schema, engine.llm_url, engine.llm_model, template)
+
+    def close(self) -> None:
+        r = self.reason
+        r.endpoint_llm, r.route, r._retrieve_all_products, self.engine.call_llm = self.saved
+        self.stream.close()
+
+    def mixed(self, question: str) -> bool:
+        return bool(self.reason.BUSINESS.search(question)) and bool(self.reason.FIELD_WORD.search(question))
+
+    def inferred(self) -> list[str]:
+        """The product families ask_live infers from the retrieval it just ran (its own three lines)."""
+        r, passages = self.reason, self.pool
+        found = r._products_from_passages(passages)
+        if len(r._families_in_top(passages)) > 3:
+            found = r._families_in_top(passages)
+        return found if found and (len(found) > 3 or r._inference_evidence_ok(passages, found)) else []
+
+    def step(self, q: dict, name: str) -> tuple[dict, dict]:
+        import controller
+        question, engine, r = q["question"], self.engine, self.reason
+        if name == "fact":
+            # twin: where ask_live's fact branch is not the general fact step (no product routed, or a sales line).
+            return engine.ask(question), {"named": r.named_products(question, engine),
+                                          "twin": not engine.rule.route(question) or self.mixed(question)}
+        if name == "class":
+            label, mixed = self.route(question, self.llm)
+            return {"route": label, "mixed": mixed}, {}
+        if name == "ctrl":
+            fact = self.rows[(q["id"], "fact")]["reply"]
+            return controller.b_parse(self.llm(controller.b_messages(question, fact), controller.B_SCHEMA)), {}
+        kind = name.split(":", 1)[1]
+        self.forced = (kind, kind == "fact" and self.mixed(question))
+        try:
+            reply = engine.ask(question, mode="think")
+        finally:
+            self.forced = None
+        return reply, ({"inferred": self.inferred()} if self.pool is not None else {})
+
+    def stop(self, reason: str, rows: list[dict] | None = None) -> None:
+        """No further step is started; why is kept for the summary (cut.json) and said in the log."""
+        self.cut = True
+        atomic(self.out / "cut.json", {"reason": reason, "at": dt.datetime.now(TW).isoformat(timespec="seconds"),
+                                       "rows": rows or []})
+        note(self.out, f"run cut: {reason}")
+
+    def do(self, q: dict, name: str, phase: int) -> dict | None:
+        key = (q["id"], name)
+        if key in self.rows:
+            return self.rows[key]
+        if self.cut:
+            return None
+        if self.clock() >= self.deadline:
+            return self.stop("deadline: no step is started in the last 180 s before the hard stop")
+        if len(self.dead) >= 5:  # not in the spec, so narrow: only unreachable-endpoint steps count, and the probe decides
+            if error := self.probe():
+                return self.stop(f"LLM endpoint unreachable: {len(self.dead)} steps in a row without one successful LLM "
+                                 f"request (connection errors), and /v1/models failed too ({error})", list(self.dead))
+            note(self.out, f"{len(self.dead)} steps in a row found the LLM endpoint unreachable, but /v1/models answers: going on")
+            self.dead.clear()
+        self.calls.clear()
+        self.errors.clear()
+        self.pool = None
+        row = {"id": q["id"], "set": q["set"], "step": name, "phase": phase}
+        t0 = self.clock()
+        try:
+            reply, extra = self.step(q, name)
+            row.update(reply=reply, **extra)  # the engine's reply is the row, whatever sub-request failed on the way
+        except Exception as exc:  # one failed step must not end a three-hour session
+            row["error"] = f"{type(exc).__name__}: {exc}"[:500]
+        if self.errors:
+            row["llm_failed"] = [f"{type(exc).__name__}: {exc}"[:200] for exc in self.errors]
+        if self.calls and len(self.errors) == len(self.calls) and all(unreachable(exc) for exc in self.errors):
+            row["llm_unreachable"] = True  # no request got through: an outage, not the engine's answer (run again on resume)
+            self.dead.append({"id": q["id"], "step": name})
+        elif len(self.errors) < len(self.calls):  # a request succeeded: the endpoint is there
+            self.dead.clear()
+        row.update(wall_s=round(self.clock() - t0, 3), llm_calls=len(self.calls),
+                   at=dt.datetime.now(TW).isoformat(timespec="seconds"))
+        self.stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+        self.stream.flush()
+        os.fsync(self.stream.fileno())
+        if "error" in row or row.get("llm_unreachable"):
+            return None
+        self.rows[key] = row
+        return row
+
+    def run(self, qs: list[dict]) -> None:
+        for q in qs:  # phase 2: fact route, classifier, controller label, and the fact twin where it differs
+            fact = self.do(q, "fact", 2)
+            self.do(q, "class", 2)
+            if fact:
+                self.do(q, "ctrl", 2)
+                if fact.get("twin"):
+                    self.do(q, "think:fact", 2)
+        for phase, q, name in plan(qs, self.rows)[0]:  # phases 3-7
+            self.do(q, name, phase)
+
+
+def complete1(engine, queries: list[dict], out: Path, deadline: float, clock=time.time) -> None:
+    """Item 5: per phrasing the reranker's order of the pool of 50, the final context, the raw model output before
+    the claim check, and the reply after it. One file per phrasing; a finished file is kept. Each phrasing is tried
+    on its own: a failure writes an error record (a resume tries it again) and the next one runs."""
+    out.mkdir(parents=True, exist_ok=True)
+    saved = engine.ix.score, engine.retrieve_chunks, engine.call_llm
+    score, chunks, call = saved
+    seen: dict = {}
+
+    def scored(question, hits):  # the reranker's own input: the chunks themselves, so the ids are theirs
+        scores = score(question, hits)
+        seen["pool"] = [{"base_rank": i, "chunk_id": c["chunk_id"], "score": x} for i, (c, x) in enumerate(zip(hits, scores), 1)]
+        return scores
+
+    def retrieve_chunks(question):
+        seen["route"], seen["context_ids"], seen["passages"] = chunks(question)
+        return seen["route"], seen["context_ids"], seen["passages"]
+
+    def call_llm(question, messages):
+        seen["messages"] = messages
+        seen["raw"] = call(question, messages)
+        return seen["raw"]
+
+    engine.ix.score, engine.retrieve_chunks, engine.call_llm = scored, retrieve_chunks, call_llm
+    try:
+        for q in queries:
+            path = out / f"{q['id']}.json"
+            if clock() >= deadline or (path.exists() and "error" not in json.loads(path.read_text("utf-8"))):
+                continue
+            seen.clear()
+            t0 = clock()
+            try:
+                reply = engine.ask(q["question"])
+                pool = seen.get("pool", [])
+                record = {**q, "route": seen.get("route"), "rr_pool": pool,
+                          "reranked": sorted(pool, key=lambda p: (-p["score"], p["base_rank"])),  # as retrieve.Reranked
+                          "context_ids": seen.get("context_ids"), "passages": seen.get("passages"),
+                          "messages": seen.get("messages"), "raw": seen.get("raw"), "reply": reply}
+            except Exception as exc:  # one phrasing must not end the session before the matrix starts
+                record = {**q, "error": f"{type(exc).__name__}: {exc}"[:500]}
+                note(out.parent, f"Complete-1 {q['id']} failed ({record['error'][:150]}); a resume tries it again")
+            atomic(path, {**record, "wall_s": round(clock() - t0, 3)})
+    finally:
+        engine.ix.score, engine.retrieve_chunks, engine.call_llm = saved
+
+
+def verify(engine: Path, manifest: dict, allow: list[str], out: Path) -> list[str]:
+    """Installed engine files against the packed commit, byte for byte. Returns the differences not allowed.
+    Rows made with other engine files or another controller prompt are never resumed: refused before any write."""
+    pinned = {"engine_sha256": hashlib.sha256(json.dumps(manifest["engine"], sort_keys=True).encode()).hexdigest(),
+              "controller_b_sha256": manifest["packed"]["eval/flow1/controller_b.txt"]}
+    old = json.loads((out / "provenance.json").read_text()) if (out / "provenance.json").exists() else {}
+    if old and any(old.get(k) != v for k, v in pinned.items()):
+        return [f"{out}: rows of another engine version or controller prompt (move the folder away to start again)"]
+    differs = sorted(p for p, h in manifest["engine"].items() if (engine / p).is_file() and sha(engine / p) != h)
+    index = {p: sha(engine / p) for p in INDEX_FILES if (engine / p).is_file()}
+    if manifest.get("chunks_sha256") and index.get(INDEX_FILES[0]) != manifest["chunks_sha256"]:
+        differs.append(INDEX_FILES[0])
+    demo = engine / "demo_manifest.json"
+    out.mkdir(parents=True, exist_ok=True)
+    atomic(out / "provenance.json", {
+        "commit": manifest["commit"], "commits": sorted({*old.get("commits", []), manifest["commit"]}), **pinned,
+        "engine_files": manifest["engine"],
+        "dirty": manifest["dirty"], "packed": manifest["packed"],
+        "engine_root": str(engine), "engine_files_checked": len(manifest["engine"]), "differs": differs,
+        "allowed": sorted(allow), "missing_on_host": sorted(p for p in manifest["engine"] if not (engine / p).is_file()),
+        "index": index, "installed_pack": (engine / ".demo_pack").read_text().strip() if (engine / ".demo_pack").exists() else None,
+        "installed_revision": json.loads(demo.read_text()).get("revision") if demo.exists() else None,
+        "env": {k: v for k, v in os.environ.items() if k.startswith(("DEXRAG_", "DEMO_"))}})
+    return sorted(set(differs) - set(allow))
+
+
+def tracked(patterns) -> list[str]:
+    names = subprocess.check_output(["git", "ls-files"], cwd=JOB, text=True).splitlines()
+    return [n for n in names if not Path(n).name.startswith("test_") and any(
+        n.count("/") == p.count("/") and fnmatch.fnmatchcase(n, p) for p in patterns)]
+
+
+def pack(out: Path, allow_dirty: bool, demo_manifest: Path | None) -> None:
+    """The job archive: this stage's code, the five question files, the six Complete-1 phrasings and the manifest
+    that ties the run to a commit. No engine file, no index and no sealed file travels."""
+    engine = tracked(ENGINE_FILES)
+    paths = list(PACKED) + engine
+    dirty = subprocess.check_output(["git", "status", "--porcelain", "--", *paths], cwd=JOB, text=True).splitlines()
+    if dirty and not allow_dirty:
+        raise SystemExit("REFUSED: commit these first (the run must be one recorded version):\n" + "\n".join(dirty))
+    proof = JOB / "gpu_job/demo_2997be4/index_proof.json"
+    manifest = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=JOB, text=True).strip(),
+                "dirty": dirty, "packed": {p: sha(JOB / p) for p in (*PACKED, COMPLETE1)},
+                "engine": {p: sha(JOB / p) for p in engine},
+                "chunks_sha256": json.loads(proof.read_text())["candidate_chunks_sha256"] if proof.exists() else None}
+    if demo_manifest:  # what the installed pack holds: tells before the boot which --allow-diff the launch needs
+        installed = json.loads(demo_manifest.read_text())["files"]
+        print("differs from the installed pack:", sorted(p for p, h in manifest["engine"].items()
+                                                         if p in installed and installed[p] != h) or "nothing")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    atomic(out.with_suffix(".manifest.json"), manifest)
+    with tarfile.open(out, "w:gz") as archive:
+        for p in (*PACKED, COMPLETE1):
+            archive.add(JOB / p, arcname=p, recursive=False)
+        archive.add(out.with_suffix(".manifest.json"), arcname="flow1_manifest.json")
+    print(f"{out} {out.stat().st_size} bytes sha256 {sha(out)} commit {manifest['commit'][:7]}"
+          f"{' DIRTY' if dirty else ''}; engine files listed: {len(engine)}")
+
+
+def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time) -> dict:
+    """Phase 1 (Complete-1), then phases 2-7; the summary is written however the run ends."""
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        complete1(engine, json.loads((JOB / COMPLETE1).read_text("utf-8")), out / "complete1", deadline, clock)
+    except Exception as exc:  # whatever happens to the side measurement, the matrix runs
+        note(out, f"Complete-1 not measured ({type(exc).__name__}: {exc}); the matrix runs")
+    runner = Runner(engine, out, deadline, clock)
+    try:
+        runner.run(qs)
+    finally:
+        runner.close()
+        result = summary(qs, runner.rows, out)
+        print(f"matrix: {result['rows']} rows, not run {len(result['not_run'])}, cut {runner.cut}", flush=True)
+    return result
+
+
+def run(a) -> None:
+    """Host: load the engine once, then the session."""
+    os.environ["FLOW1_ENGINE"] = str(a.engine)
+    sys.path.insert(0, str(a.engine))
+    if os.environ.get("DEXRAG_REASON") == "1" or os.environ.get("DEXRAG_GRAPH2_FACT") == "1":
+        raise SystemExit("REFUSED: DEXRAG_REASON / DEXRAG_GRAPH2_FACT must be unset (the DEMO service environment)")
+    import controller  # noqa: F401  (imports reason and mvp4 from the engine)
+    from demo.server import DemoEngine
+    engine = DemoEngine(device="cuda")
+    if a.manifest:  # every engine module actually loaded is a file the manifest covers
+        listed = json.loads(a.manifest.read_text())["engine"]
+        files = [Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)]
+        loaded = sorted({str(f.relative_to(a.engine)) for f in files if f.is_relative_to(a.engine)
+                         and not f.is_relative_to(HERE) and not any(part.startswith(".venv") for part in f.parts)})
+        if unlisted := [p for p in loaded if p not in listed]:
+            raise SystemExit(f"REFUSED: engine modules outside the manifest: {unlisted}")
+        prov = json.loads((a.out / "provenance.json").read_text())
+        if sha(HERE / "controller_b.txt") != prov["controller_b_sha256"]:
+            raise SystemExit("REFUSED: controller_b.txt is not the packed one")
+        atomic(a.out / "provenance.json", {**prov, "loaded_modules": loaded, "llm_model": engine.llm_model,
+                                           "model_name": engine.model_name, "load_s": engine.load_s})
+    session(engine, questions(set(a.ids.split(",")) if a.ids else None), a.out, a.deadline)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=("run", "summary", "verify", "pack"))
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--engine", type=Path, default=JOB)
+    ap.add_argument("--manifest", type=Path)
+    ap.add_argument("--deadline")
+    ap.add_argument("--ids")
+    ap.add_argument("--allow-diff", action="append", default=[])
+    ap.add_argument("--allow-dirty", action="store_true")
+    ap.add_argument("--demo-manifest", type=Path)
+    a = ap.parse_args()
+    a.engine = a.engine.resolve()
+    if a.cmd == "verify":
+        if bad := verify(a.engine, json.loads(a.manifest.read_text()), a.allow_diff, a.out):
+            raise SystemExit("REFUSED: the installed engine differs from the packed commit in:\n" + "\n".join(bad)
+                             + "\n(--allow-diff PATH accepts a named difference and records it)")
+        print("engine files equal the packed commit" + (f" except allowed {a.allow_diff}" if a.allow_diff else ""))
+    elif a.cmd == "pack":
+        pack(a.out.resolve(), a.allow_dirty, a.demo_manifest)
+    elif a.cmd == "summary":
+        os.environ["FLOW1_ENGINE"] = str(a.engine)
+        result = summary(questions(set(a.ids.split(",")) if a.ids else None), read_rows(a.out / "matrix.jsonl"), a.out)
+        print(f"rows {result['rows']}, not run {len(result['not_run'])}, B capped {len(result['b_capped'])}")
+    else:
+        a.deadline = float(a.deadline)
+        run(a)
+
+
+if __name__ == "__main__":
+    main()

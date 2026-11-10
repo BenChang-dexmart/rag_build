@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# Flow-1 step 1 (MILESTONES ## Flow-1 items 2, 5, 6): the host side of the one GPU session. flow1_launch.sh starts it
+# detached from the unpacked job archive:
+#   cd /home/ubuntu/flow1/job && setsid nohup bash gpu_flow1.sh [HH:MM deadline, 21:15] [cap minutes, 195] \
+#       [engine file allowed to differ ...] </dev/null >/dev/null 2>&1 &
+# It survives the tunnel or the local machine going away. Every run: checks the installed engine against the packed
+# commit, stops the DEMO service, starts vLLM, runs eval/flow1/matrix.py (rows are appended to out/matrix.jsonl, a
+# row that exists is skipped). On success, error, refusal or deadline: stops vLLM, writes out/summary.json, packs
+# out/flow1_result.tgz, writes out/DONE, waits up to 150 s (two watcher rounds, while logins still work) and shuts the
+# host down at once. Nothing runs past 21:30 Taiwan time. The host clock may be UTC and the host may have no tzdata
+# (glibc then reads a zone name as UTC without a word): every time below is computed with the fixed offset TZ=UTC-8.
+# FLOW1_ROOT and FLOW1_ENGINE are for the CPU tests only.
+set -euo pipefail
+ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
+export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
+OUT=$ROOT/out
+if [ "${1:-}" = --dry-run ]; then
+  echo "Flow-1 step 1 from $ROOT/job; engine $FLOW1_ENGINE (verified against flow1_manifest.json); results in $OUT"
+  echo 'stops dexmart-demo, starts vLLM qwen3.6-27b-int4 (tier 40, max-model-len 24576), then matrix.py run'
+  echo 'hard stop: the smaller of the cap (195 min default) and the time to the deadline (21:15 Taiwan default, never later)'
+  echo 'matrix.py starts no step in the last 180 s before the hard stop'
+  echo 'on exit / error / refusal / deadline: vLLM group killed, summary.json, flow1_result.tgz, DONE,'
+  echo '  sleep 150 (less when 21:30 is nearer), then sudo shutdown -h now'
+  exit 0
+fi
+SESSION="$(date +%Y%m%dT%H%M%S)-$$"
+VPID=
+tw_seconds() { echo $(( $(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S') )); }
+log() { echo "$(TZ=UTC-8 date +%T) $1" >>"$OUT/job.log"; }
+finish() {
+  status=$?
+  trap - EXIT INT TERM
+  set +e
+  if [ -n "$VPID" ]; then  # vLLM and its workers, as a process group (the bare pid: it had not started its group yet)
+    kill -TERM -- "-$VPID" 2>/dev/null || kill -TERM "$VPID" 2>/dev/null
+    sleep 10
+    kill -KILL -- "-$VPID" 2>/dev/null || kill -KILL "$VPID" 2>/dev/null
+  fi
+  if [ -s "$OUT/matrix.jsonl" ]; then  # the run writes it itself unless it was killed
+    timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT" \
+      --engine "$FLOW1_ENGINE" >>"$OUT/log/driver.out" 2>&1 || log 'summary.json not written (log/driver.out)'
+  fi
+  log "finish: exit status $status"
+  # written beside out/, not inside it: tar fails on a directory that changes while it is read
+  if timeout --kill-after=10s 120s tar czf "$ROOT/flow1_result.tgz.tmp" -C "$OUT" --exclude=./flow1_result.tgz \
+      --exclude=./job.lock --exclude=./log --exclude=./DONE . 2>>"$OUT/log/driver.out"; then
+    mv "$ROOT/flow1_result.tgz.tmp" "$OUT/flow1_result.tgz"
+  else
+    rm -f "$ROOT/flow1_result.tgz.tmp"
+    log 'flow1_result.tgz not written; the files in out/ are the result'
+  fi
+  printf '{"session":"%s","ended_taiwan":"%s","exit_status":%s}\n' "$SESSION" "$(TZ=UTC-8 date +%FT%T)" "$status" \
+    >"$OUT/DONE.tmp"
+  mv "$OUT/DONE.tmp" "$OUT/DONE"
+  # the watcher (60 s rounds) fetches DONE while logins still work; a scheduled shutdown would block them (nologin)
+  wait_s=$(( 21*3600 + 30*60 - $(tw_seconds) ))
+  wait_s=$(( wait_s < 0 ? 0 : (wait_s > 150 ? 150 : wait_s) ))
+  sleep "$wait_s"
+  sudo shutdown -h now >>"$OUT/log/shutdown.log" 2>&1 || sudo poweroff >>"$OUT/log/shutdown.log" 2>&1
+  exit "$status"
+}
+trap finish EXIT  # before every argument, path and lock check: no path below leaves the host running
+trap 'exit 143' TERM
+trap 'exit 130' INT
+refuse() { log "refused: $1"; exit 1; }
+mkdir -p "$OUT/log"
+exec 9>"$OUT/job.lock"
+# a running job owns the host and its shutdown: a second start only leaves (no DONE, no shutdown)
+flock -n 9 || { trap - EXIT; refuse 'a job is already running'; }
+DEADLINE=${1:-21:15}
+CAP=${2:-195}
+ALLOW=()
+for path in "${@:3}"; do ALLOW+=(--allow-diff "$path"); done
+[[ "$DEADLINE" =~ ^[0-9]{2}:[0-9]{2}$ ]] || refuse 'deadline is HH:MM (Taiwan), 21:15 at the latest'
+if [[ "$DEADLINE" > 21:15 ]]; then refuse 'deadline is HH:MM (Taiwan), 21:15 at the latest'; fi
+[[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le 195 ] || refuse 'cap is 10 to 195 minutes'
+[ "$PWD" = "$ROOT/job" ] && [ -s flow1_manifest.json ] && [ -s eval/flow1/matrix.py ] || refuse "run from the unpacked job archive in $ROOT/job"
+# hard stop: the smaller of the cap and the time to the absolute deadline
+LIMIT=$(( 10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - $(tw_seconds) ))
+LIMIT=$(( LIMIT < 10#$CAP*60 ? LIMIT : 10#$CAP*60 ))
+[ "$LIMIT" -ge 600 ] || refuse "less than 10 min before the $DEADLINE deadline"
+END=$(( $(date +%s) + LIMIT ))
+rm -f "$OUT/DONE"
+echo "$SESSION" >"$OUT/STARTED"  # the watcher ends only on a DONE of this session
+log "start: session $SESSION, deadline $DEADLINE, cap $CAP min, hard stop in ${LIMIT}s"
+export PATH="${HOME:-/home/ubuntu}/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 \
+  VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+  DEXRAG_MVP=3 DEXRAG_ROUTE=rule DEXRAG_TWIN=0 DEMO_MODEL_NAME=qwen3.6-27b-int4 DEMO_LLM_URL=http://127.0.0.1:8000
+unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT
+# 1. the installed engine is the packed commit (changes nothing on the host; refused before the DEMO is touched)
+timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
+  --manifest flow1_manifest.json --out "$OUT" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1 \
+  || refuse 'the installed engine is not the packed commit, or out/ holds rows of another version (log/driver.out)'
+# 2. the DEMO starts at every boot and holds the GPU and port 8000: stopped here, under the shutdown trap
+timeout --kill-after=10s 120s sudo systemctl stop dexmart-demo || refuse 'dexmart-demo did not stop'
+# 3. vLLM as the DEMO starts it (gpu_demo.sh qwen3.6-27b-int4 40), in its own process group; started on every run
+MODEL=$(cd "$FLOW1_ENGINE" && timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python -c '
+import llm1_host as h
+c = h.MODELS["qwen3.6-27b-int4"]
+print(c["repo"], c["revision"], h.tier_util(40, h.device_gb()["total"]),
+      "--language-model-only" if (c.get("engine") or {}).get("language_model_only") else "")' 2>>"$OUT/log/driver.out") \
+  || refuse 'the model settings could not be read from llm1_host.py'
+read -r REPO REV UTIL LMO <<<"$MODEL"
+[ -n "$REPO" ] && [ -n "$REV" ] && [ -n "$UTIL" ] || refuse 'the model settings are incomplete'
+EXTRA=()
+[ -z "$LMO" ] || EXTRA+=("$LMO")
+export DEMO_LLM_MODEL="$REPO"
+( cd "$FLOW1_ENGINE" && exec setsid /home/ubuntu/rag/.venv-llm/bin/vllm serve "$REPO" --revision "$REV" \
+    --tokenizer-revision "$REV" --seed 0 --generation-config vllm --port 8000 --max-model-len 24576 --max-num-seqs 8 \
+    --gpu-memory-utilization "$UTIL" "${EXTRA[@]}" </dev/null >>"$OUT/log/vllm.log" 2>&1 9>&- ) &
+VPID=$!
+ready=0
+for _ in $(seq 1 180); do  # 15 min of refused connections (the 16.5 GiB of weights load in about 135 s)
+  # the wait ends 5 min before the hard stop whatever the tries took (a bound port that does not answer costs 10 s each)
+  [ "$(date +%s)" -lt $(( END - 300 )) ] || refuse 'vLLM was not ready 5 min before the hard stop (log/vllm.log)'
+  if timeout --kill-after=5s 10s /home/ubuntu/rag/.venv-llm/bin/python -c \
+      "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/models', timeout=5).read()" >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  kill -0 "$VPID" 2>/dev/null || refuse 'vLLM exited before it was ready (log/vllm.log)'
+  sleep 5
+done
+[ "$ready" = 1 ] || refuse 'vLLM was not ready after 180 tries (log/vllm.log)'
+# port 8000 answers: it must be the vLLM this job started, not a service that was already there
+kill -0 "$VPID" 2>/dev/null || refuse 'port 8000 answers but the vLLM this job started is not running (log/vllm.log)'
+# 4. the matrix; it starts no step in the last 180 s, and timeout ends it (and its children) at the hard stop
+T=$(( END - $(date +%s) ))
+[ "$T" -ge 300 ] || refuse 'less than 5 min left after the model load'
+log "vLLM ready; matrix.py run with ${T}s to the hard stop"
+timeout --signal=TERM --kill-after=60s "${T}s" /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py run --out "$OUT" \
+  --engine "$FLOW1_ENGINE" --manifest flow1_manifest.json --deadline "$(( END - 180 ))" </dev/null >>"$OUT/log/driver.out" 2>&1
