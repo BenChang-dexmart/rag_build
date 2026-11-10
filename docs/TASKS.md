@@ -7,7 +7,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 ## 斷點（隨時可停，下次從這裡接）
 最後更新：2026-11-10 18:25（台灣時間）。操作員「晚點再繼續 我要回家了」→ 三個背景 agent 已停，GPU 今天沒開過（stopped）。
 - 分工：全 Claude，主對話 Fable 5.2 主控並指派模型與 effort（docs/COLLABORATION.md「現行分工」2026-11-10 版）。
-- Prod-1（規格 MILESTONES「## Prod-1」）：(a) 已提交 86278be、審核通過。(b) 開發完成但**未提交、未審核**——改動在工作樹：deploy/{app,config,worker,inputs,logstore,redact,release}.py、deploy/tests/{test_t48,engine_t48}.py、demo/static/index.html。開發者回報 121 跑／117 過／4 略過。接續：重派 (b) 的 rag-reviewer＋reviewer（提示見本次對話紀錄；審核寫 reviews/2026-11-10-Prod1-b.md）→ 有必修退回修 → 提交 → 派 (c)（install、load.py t48 模式、GPU 工作腳本）。
+- Prod-1（規格 MILESTONES「## Prod-1」）：(a) 86278be、(b) 940794f 已提交。(b) 審核：rag-reviewer 有條件通過（1 應修）、程式審查 2 應修＋3 可選（reviews/2026-11-10-Prod1-b.md、-b-code.md）。(c) 已派（19:40，同一位開發者 Opus high，brief docs/briefs/2026-11-10/prod1_c.md）：先修這六項，再做 install.sh 的 t48 路徑、load.py t48 模式、item 9 的 GPU 工作與 watcher。回來後審核 → 提交 → 排 GPU 場次。
 - Flow-1（規格 MILESTONES「## Flow-1」）：步驟 0 完成（Result 已寫）。步驟 1 量測程式半成品、未提交：eval/flow1/{controller.py,controller_b.txt,matrix.py,compose.py}；還缺單元測試、完整性-1 主機量測、GPU 工作腳本、本機 watcher、CPU 試跑。接續：重派開發（Fable high），brief docs/briefs/2026-11-10/flow1_step1.md，先檢查這 4 檔 → 審核 → 提交 → 11/11 白天開 GPU（約 3 小時 15 分，21:30 前結束並確認 stopped）。
 - 完整性-1：追查報告 eval/complete1/diag.md（未提交，eval/complete1/ 整個資料夾未追蹤）；重排層與模型原始輸出併入 Flow-1 的 GPU 場次量。
 - 等操作員：Flow-1 計分題——沒寫型號時猜型號並答對，(a) 算有回答 或 (b) 該反問卻回答算錯。不擋量測，擋量測後選候選。
