@@ -25,6 +25,8 @@ PROMPT_V2 = PROMPT.with_name("controller_v2.txt")
 SCHEMA = {"type": "object", "additionalProperties": False,
           "properties": {"reason": {"type": "string"}, "next": {"type": "string", "enum": list(CHOICES)}},
           "required": ["reason", "next"]}
+# handoff chosen while the fact route answered: appended to the answer, as business appends the sales line
+HANDOFF_LINE = {"zh": "這部分需要工程部確認，建議轉給工程部。", "en": "This part needs confirmation from our engineering team."}
 
 
 def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
@@ -47,12 +49,15 @@ def parse(raw: str) -> dict:
 
 def fixed(choice: str, question: str, fact: dict) -> dict:
     """business / ask_product / handoff run no engine step: the fact route's own wordings and reason.routing_reply.
-    A non-answer the fact route already gave is kept; a sales line is added to a fact answer as ask_live does."""
+    A non-answer the fact route already gave is kept. A fact answer is never replaced (item 13, Fable 11-11): business
+    adds the sales line as ask_live does, handoff adds HANDOFF_LINE, ask_product keeps it as it is."""
     if choice == "business":
         line = reason.routing_reply(question)
         if fact.get("status") == "answer":
             return {**fact, "reply": fact["reply"] + "\n" + line}
         return {"status": "answer", "route": "business", "reply": line, "claims": []}
+    if fact.get("status") == "answer":
+        return fact if choice == "ask_product" else {**fact, "reply": fact["reply"] + "\n" + HANDOFF_LINE[mvp4.lang(question)]}
     status, wording = ("clarify", mvp4.CLARIFY) if choice == "ask_product" else ("abstain", mvp4.ABSTAIN)
     return fact if fact.get("status") == status else {"status": status, "reply": wording[mvp4.lang(question)], "claims": []}
 
@@ -81,15 +86,25 @@ def alarm_lookup(engine, question: str, fact: dict) -> bool:
         return False
 
 
-def ask(engine, question: str, v2: bool = False) -> dict:
-    t0 = time.perf_counter()
-    fact = engine._ask_fact(question)
-    if getattr(engine, "replay", None) is not None:  # a replay engine has stored fact replies and no model to ask
-        return fact
-    c0 = time.perf_counter()
+def choose(engine, question: str, fact: dict, v2: bool = False) -> dict:
+    """The controller's choice for this fact reply: {"next", "reason", ...}; v2 adds the alarm_lookup rule."""
     ctl = control(engine, question, fact, PROMPT_V2 if v2 else PROMPT)
     if v2 and ctl["next"] == "finish" and alarm_lookup(engine, question, fact):
         ctl = {"next": "diagnosis", "reason": ctl["reason"] + " | rule: alarm number with a graph row, fact route gave no answer"}
+    return ctl
+
+
+def ask(engine, question: str, v2: bool = False, fact: dict | None = None, ctl: dict | None = None) -> dict:
+    """The single entry. fact / ctl: a fact reply and a choice the caller already has (the step 2 measurement replays
+    v1's fact reply under v2); either one absent is computed as the service does."""
+    t0 = time.perf_counter()
+    if fact is None:
+        fact = engine._ask_fact(question)
+    if getattr(engine, "replay", None) is not None:  # a replay engine has stored fact replies and no model to ask
+        return fact
+    c0 = time.perf_counter()
+    if ctl is None:
+        ctl = choose(engine, question, fact, v2)
     controller_s = time.perf_counter() - c0
     choice = ctl["next"]
     if choice in FURTHER:

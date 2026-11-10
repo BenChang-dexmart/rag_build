@@ -128,14 +128,38 @@ class FlowTest(unittest.TestCase):
         self.assertEqual((reply["status"], reply.get("route"), reply["reply"], reply["claims"]),
                          ("answer", "business", reason.routing_reply(q), []))
 
-    def test_ask_product_and_handoff_use_the_fact_routes_wordings(self):
-        reply, _ = run(ANSWER, ctl("ask_product"))
+    def test_ask_product_and_handoff_on_a_non_answer_use_the_fact_routes_wordings(self):
+        reply, _ = run(ABSTAIN, ctl("ask_product"))
         self.assertEqual((reply["status"], reply["reply"], reply["claims"]), ("clarify", mvp4.CLARIFY["zh"], []))
-        reply, _ = run(ANSWER, ctl("handoff"), "Can you guarantee EMC certification?")
+        reply, _ = run(CLARIFY, ctl("handoff"), "Can you guarantee EMC certification?")
         self.assertEqual((reply["status"], reply["reply"]), ("abstain", mvp4.ABSTAIN["en"]))
+        reply, _ = run(ABSTAIN, ctl("handoff"))
+        self.assertEqual((reply["status"], reply["reply"]), ("abstain", ABSTAIN["reply"]))
         kept = {**CLARIFY, "state": {"pending": "q", "candidates": ["M1", "DEV"]}}
         reply, _ = run(kept, ctl("ask_product"))
         self.assertEqual(reply["state"], kept["state"])  # the fact route's own ask-back, with its candidates, is kept
+
+    def test_ask_product_and_handoff_never_replace_an_answered_fact_reply(self):
+        reply, _ = run(ANSWER, ctl("ask_product"))
+        self.assertEqual((reply["status"], reply["reply"], reply["claims"], reply["flow"]["next"]),
+                         ("answer", ANSWER["reply"], ANSWER["claims"], "ask_product"))
+        for q, lg in (("M1 額定電流多少？", "zh"), ("What is the M1 rated current?", "en")):
+            reply, _ = run(ANSWER, ctl("handoff"), q)
+            self.assertEqual((reply["status"], reply["reply"], reply["claims"], reply["flow"]["next"]),
+                             ("answer", ANSWER["reply"] + "\n" + flow.HANDOFF_LINE[lg], ANSWER["claims"], "handoff"))
+        self.assertEqual(flow.HANDOFF_LINE, {"zh": "這部分需要工程部確認，建議轉給工程部。",
+                                             "en": "This part needs confirmation from our engineering team."})
+
+    def test_a_given_fact_reply_and_choice_are_used_as_they_are(self):
+        engine = Engine(ANSWER)
+        engine._ask_fact = lambda q: self.fail("the fact route ran again")
+        with patch.object(reason, "endpoint_llm", side_effect=AssertionError("the controller was asked again")):
+            reply = flow.ask(engine, "q", v2=True, fact=ABSTAIN, ctl={"next": "handoff", "reason": "given", "raw": "x"})
+        self.assertEqual((reply["status"], reply["reply"], reply["flow"]), ("abstain", ABSTAIN["reply"], {"next": "handoff", "reason": "given"}))
+        with patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("handoff")):
+            self.assertEqual(flow.choose(Engine(ANSWER), "q", ANSWER), {"next": "handoff", "reason": "because"})
+            reply = flow.ask(engine, "q", fact=ANSWER)  # no choice given: the controller runs on the given fact reply
+        self.assertEqual(reply["flow"], {"next": "handoff", "reason": "because"})
 
     def test_a_replay_engine_answers_from_the_fact_route_alone(self):
         engine = Engine(ANSWER)

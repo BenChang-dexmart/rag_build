@@ -268,10 +268,25 @@ class Runner:
             return engine.ask(question, mode="general"), {"named": r.named_products(question, engine),
                                           "twin": not engine.rule.route(question) or self.mixed(question)}
         if name == "flow":  # step 2: the single entry end to end (flow.ask), as the service calls it
-            return engine.ask(question), {}
-        if name == "flow2":  # step 2 item 16: the revised controller, beside the measured one
+            facts, saved = [], engine._ask_fact
+
+            def kept_fact(*args, **kwargs):  # eval-only: the fact reply the controller saw, for flow2 (item 18)
+                facts.append(saved(*args, **kwargs))
+                return facts[-1]
+
+            engine._ask_fact = kept_fact
+            try:
+                reply = engine.ask(question)
+            finally:
+                engine._ask_fact = saved
+            return reply, ({"fact": facts[0]} if facts else {})  # a further step may call the fact route again
+        if name == "flow2":  # step 2 items 16 + 18: v2's controller over v1's fact reply; the fact route is not run again
             import flow
-            return flow.ask(engine, question, v2=True), {}
+            v1 = self.rows[(q["id"], "flow")]
+            ctl = flow.choose(engine, question, v1["fact"], v2=True)
+            if ctl["next"] == v1["reply"].get("flow", {}).get("next"):
+                return {**v1["reply"], "flow": {"next": ctl["next"], "reason": ctl["reason"]}}, {"same_as_flow": True}
+            return flow.ask(engine, question, v2=True, fact=v1["fact"], ctl=ctl), {}
         if name == "class":
             label, mixed = self.route(question, self.llm)
             return {"route": label, "mixed": mixed}, {}
@@ -336,9 +351,11 @@ class Runner:
 
     def run(self, qs: list[dict], flow_only: bool = False) -> None:
         if flow_only:  # step 2 item 18: one row per question, nothing composed
-            for name in ("flow", "flow2"):  # all of v1 first: it is the shipped path and the comparison's base
-                for q in qs:
-                    self.do(q, name, 8)
+            for q in qs:  # all of v1 first: it is the shipped path and the comparison's base
+                self.do(q, "flow", 8)
+            for q in qs:  # v2 needs v1's fact reply: without the flow row it is not run (summary: not_run)
+                if "fact" in self.rows.get((q["id"], "flow"), {}):
+                    self.do(q, "flow2", 8)
             return
         for q in qs:  # phase 2: fact route, classifier, controller label, and the fact twin where it differs
             fact = self.do(q, "fact", 2)

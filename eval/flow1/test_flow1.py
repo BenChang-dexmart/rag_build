@@ -20,6 +20,7 @@ os.environ.setdefault("DEXRAG_MVP", "3")
 import compose  # noqa: E402
 import controller  # noqa: E402
 import dryrun  # noqa: E402
+import flow  # noqa: E402  (on the path controller set)
 import matrix  # noqa: E402
 import mvp4  # noqa: E402
 import reason  # noqa: E402
@@ -153,7 +154,8 @@ class TestCompose(unittest.TestCase):
 
     def test_handoff_and_business_on_an_answer(self):
         rows = {"fact": row("a", "fact", ANSWER, named=["zx"], twin=False), "ctrl": row("a", "ctrl", {"next": "handoff", "reason": "r"})}
-        self.assertEqual(controller.compose("B", "Can you guarantee it?", rows)["reply"]["status"], "abstain")
+        out = controller.compose("B", "Can you guarantee it?", rows)  # item 13 (Fable 11-11): the answer stays, a line is added
+        self.assertEqual((out["reply"]["status"], out["reply"]["reply"]), ("answer", "the value is 5\n" + flow.HANDOFF_LINE["en"]))
         rows["ctrl"]["reply"]["next"] = "business"
         out = controller.compose("B", "What is the rated speed and the price?", rows)
         self.assertEqual((out["outcome"], out["reply"]["reply"].splitlines()[0]), ("answer", "the value is 5"))
@@ -325,25 +327,94 @@ class TestRunner(unittest.TestCase):
             raise AssertionError("the endpoint was probed although no five steps in a row found it unreachable")
         return matrix.Runner(self.engine, self.d, deadline, self.clock, probe or no_probe)
 
-    def test_step2_flow_only_runs_both_controller_versions_and_nothing_else(self):
+    def flow_run(self, v1: dict, v2: dict, fact_route=None, further=None) -> list[dict]:
+        """Step 2 (--flow) over the fake engine with the single entry wired as demo/server.py wires it: no mode is
+        flow.ask, whose fact route is engine._ask_fact. v1 / v2: question index -> the controller's choice (else
+        finish). Returns the rows written; the further steps run are in self.further."""
         import flow
-        real = flow.ask
-        flow.ask = lambda engine, question, v2=False: {"status": "answer", "reply": f"v2 {v2}", "claims": []}
+        engine, prompt_v2 = self.engine, flow.PROMPT_V2.read_text("utf-8")
+        self.facts, self.further = [], []
+
+        def ask_fact(question, retrieved=None):  # the fact route, counted
+            self.facts.append(question)
+            return engine.fact(question, engine.retrieve_chunks(question)[0])
+
+        def entry(question, mode=None):
+            return flow.ask(engine, question) if mode is None else dryrun.FakeEngine.ask(engine, question, mode)
+
+        def controller_llm(messages, schema, *a, **kw):
+            assert schema is flow.SCHEMA
+            q = messages[1]["content"].split("\n", 1)[0].removeprefix("Question: ")
+            i = [x["question"] for x in self.qs].index(q)
+            v = v2 if messages[0]["content"] == prompt_v2 else v1
+            return json.dumps({"reason": "v2" if v is v2 else "v1", "next": v.get(i, "finish")})
+
+        def ask_live(eng, question, **kw):
+            self.further.append((question, kw["forced"][0]))
+            return further(eng, question) if further else {"status": "answer", "reply": "further", "claims": []}
+
+        engine._ask_fact, engine.ask = fact_route or ask_fact, entry
+        reason.endpoint_llm, saved = controller_llm, (reason.ask_live, flow.alarm_lookup)
+        reason.ask_live, flow.alarm_lookup = ask_live, lambda *a: False
         try:
             r = self.runner()
             r.run(self.qs, flow_only=True)
             r.close()
+            self.assertEqual(engine._ask_fact, fact_route or ask_fact)  # the runner's wrapper is gone
         finally:
-            flow.ask = real
-        rows = matrix.jsonl(self.d / "matrix.jsonl")
+            reason.ask_live, flow.alarm_lookup = saved
+        return matrix.jsonl(self.d / "matrix.jsonl")
+
+    def test_step2_runs_the_fact_route_once_per_question_and_v2_over_v1s_fact_reply(self):
+        rows = self.flow_run(v1={}, v2={1: "selection"})
         self.assertEqual([x["step"] for x in rows], ["flow"] * 4 + ["flow2"] * 4)
-        self.assertEqual({x["reply"]["reply"] for x in rows if x["step"] == "flow2"}, {"v2 True"})
-        self.assertEqual([m for m, _ in self.engine.asked], ["general"] * 4)  # the entry is called without a mode
+        self.assertEqual(self.facts, [q["question"] for q in self.qs])  # once per question over both steps
+        flows = {x["id"]: x for x in rows if x["step"] == "flow"}
+        for x in flows.values():
+            self.assertEqual({k: x["reply"][k] for k in ("status", "reply", "claims")},
+                             {k: x["fact"][k] for k in ("status", "reply", "claims")})  # v1 finished on the fact reply
+        two = {x["id"]: x for x in rows if x["step"] == "flow2"}
+        diff = self.qs[1]["id"]
+        for qid, x in two.items():
+            if qid == diff:  # v2 chose otherwise: its further step runs on the stored fact reply
+                self.assertNotIn("same_as_flow", x)
+                self.assertEqual(x["reply"]["fact"], {k: flows[qid]["fact"][k] for k in ("status", "reply", "claims")})
+                self.assertEqual((x["reply"]["reply"], x["reply"]["flow"]), ("further", {"next": "selection", "reason": "v2"}))
+            else:  # the same choice: v1's reply with v2's choice and reason, no further step
+                self.assertTrue(x["same_as_flow"])
+                self.assertEqual(x["reply"], {**flows[qid]["reply"], "flow": {"next": "finish", "reason": "v2"}})
+            self.assertEqual(x["llm_calls"], 1)  # what v2 added: its controller call only
+        self.assertEqual(self.further, [(self.qs[1]["question"], "selection")])
         result = matrix.summary(self.qs, matrix.read_rows(self.d / "matrix.jsonl"), self.d, flow_only=True)
         self.assertEqual((result["rows"], result["not_run"], result["flow_only"]), (8, [], True))
-        one = matrix.summary(self.qs, {k: v for k, v in matrix.read_rows(self.d / "matrix.jsonl").items() if k[1] == "flow"},
-                             self.d, flow_only=True)
-        self.assertEqual({m["step"] for m in one["not_run"]}, {"flow2"})
+
+    def test_step2_a_question_without_its_flow_row_does_not_run_flow2(self):
+        def fact_route(question, retrieved=None):
+            if question == self.qs[2]["question"]:
+                raise RuntimeError("fact route failed")
+            return self.engine.fact(question, self.engine.retrieve_chunks(question)[0])
+
+        rows = self.flow_run(v1={}, v2={}, fact_route=fact_route)
+        self.assertEqual(sum(x["step"] == "flow2" for x in rows), 3)
+        result = matrix.summary(self.qs, matrix.read_rows(self.d / "matrix.jsonl"), self.d, flow_only=True)
+        self.assertEqual(result["not_run"], [{"phase": 8, "id": self.qs[2]["id"], "step": s} for s in ("flow", "flow2")])
+
+    def test_step2_the_flow_row_keeps_the_fact_reply_the_controller_saw(self):
+        calls = []
+
+        def fact_route(question, retrieved=None):  # each call's reply says which call it was
+            calls.append(question)
+            return {"status": "answer", "reply": f"fact call {len(calls)}", "claims": []}
+
+        def further(eng, question):  # a further step that calls the fact route itself
+            eng._ask_fact(question)
+            return {"status": "answer", "reply": "further", "claims": []}
+
+        rows = self.flow_run(v1={0: "diagnosis"}, v2={0: "diagnosis"}, fact_route=fact_route, further=further)
+        first = next(x for x in rows if x["id"] == self.qs[0]["id"])
+        self.assertEqual(calls[:2], [self.qs[0]["question"]] * 2)
+        self.assertEqual((first["fact"]["reply"], first["reply"]["fact"]["reply"]), ("fact call 1", "fact call 1"))
+        self.assertTrue(next(x for x in rows if x["id"] == self.qs[0]["id"] and x["step"] == "flow2")["same_as_flow"])
 
     def test_forced_route_call_counts_and_restore(self):
         stub = reason.endpoint_llm
