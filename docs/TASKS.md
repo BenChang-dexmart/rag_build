@@ -5,7 +5,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-10 18:25（台灣時間）。操作員「晚點再繼續 我要回家了」→ 三個背景 agent 已停，GPU 今天沒開過（stopped）。
+最後更新：2026-11-10 23:58（台灣時間）。GPU 主機 23:45–23:53 開了約 9 分鐘只做檢查、沒啟動任何工作，已確認 stopped。
+- **11/10 深夜發現（docs/briefs/2026-11-11/host_facts.md）**：主機上的 DEMO 安裝已被清掉（/home/ubuntu/rag 只剩兩個虛擬環境，沒有程式、索引、編碼快取；dexmart-demo 服務不存在）。兩個 GPU 工作照現狀一啟動就會結束。另外三個會讓 Prod-1 失敗的事實：遠端桌面程式永遠佔著 GPU（工作的「GPU 要空」檢查會拒絕）、8443 埠被遠端桌面佔用、編碼快取要重建且雜湊不會等於舊證明。主機上還留著 2997be4 的程式包（demo_2997be4_upload/mvp3_job_demo_2997be4.tgz）與索引證明，可以還原。修正已派：Prod-1 開發者（Opus high，brief docs/briefs/2026-11-11/prod1_host_fix.md，含共用的還原腳本 gpu_restore_2997be4.sh）；Flow-1 的工作等還原腳本好了再修。過了午夜啟動腳本的時限檢查會通過（下一次排程關機是隔天 22:00），所以修完、審完可以在夜間或白天跑。
 - 分工：全 Claude，主對話 Fable 5.2 主控並指派模型與 effort（docs/COLLABORATION.md「現行分工」2026-11-10 版）。
 - Prod-1（規格 MILESTONES「## Prod-1」）：(a) 86278be、(b) 940794f、(c) 已提交（見 git log「Prod-1 step (c)」）。(c) 修正輪後 rag-reviewer 複審通過（reviews/2026-11-10-Prod1-c-followup.md）；deploy 測試 161 跑／157 過／4 略過。**程式部分做完，剩 item 9 的 GPU 場次**（主機上完全沒跑過）。
   11/10 (c) 審核：rag-reviewer 不通過（1 必修、1 應修，reviews/2026-11-10-Prod1-c.md）；程式審查有阻擋問題（同一個必修＋5 應修＋3 可選，reviews/2026-11-10-Prod1-c-code.md）。必修＝install.sh 把版本紀錄檔清空，worker 拒絕啟動，GPU 場次每次白跑約 50 分鐘。其餘多是「結果抓不回來／主機不關機／續跑失敗」。修正輪已派（同一位開發者 Opus high，brief docs/briefs/2026-11-10/prod1_c_fix.md，11 項＋事前檢查）。修完 rag-reviewer 複審一次（只看修正）才提交、才排 GPU。
