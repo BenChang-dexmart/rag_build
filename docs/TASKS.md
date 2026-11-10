@@ -11,6 +11,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 - Flow-1（規格 MILESTONES「## Flow-1」）：步驟 0 完成（Result 已寫）。步驟 1 量測程式半成品、未提交：eval/flow1/{controller.py,controller_b.txt,matrix.py,compose.py}；還缺單元測試、完整性-1 主機量測、GPU 工作腳本、本機 watcher、CPU 試跑。接續：重派開發（Fable high），brief docs/briefs/2026-11-10/flow1_step1.md，先檢查這 4 檔 → 審核 → 提交 → 11/11 白天開 GPU（約 3 小時 15 分，21:30 前結束並確認 stopped）。
 - 完整性-1：追查報告 eval/complete1/diag.md（未提交，eval/complete1/ 整個資料夾未追蹤）；重排層與模型原始輸出併入 Flow-1 的 GPU 場次量。
 - 等操作員：Flow-1 計分題——沒寫型號時猜型號並答對，(a) 算有回答 或 (b) 該反問卻回答算錯。不擋量測，擋量測後選候選。
+- 11/10 19:10 操作員「繼續」→ 三個 agent 從紀錄續跑：(b) 階段審核（唯一允許載入引擎跑測試）、(b) 程式審查（只讀）、Flow-1 量測程式（用替身引擎試跑，不載入模型）。本機記憶體只有 6 GB，18:18 當機應是兩個載入引擎的測試同時跑；規則：同一時間只允許一個程序載入引擎。
 - 注意：18:18 電腦當機重開過一次，當時有兩個 agent 同時跑會載入模型的 6 分鐘測試（原因未證實）。重測試一次只讓一個 agent 跑；測試暫存路徑用短路徑 `DEXRAG_TEST_TMP=/data/tmp/dx`。
 
 ## 等你決定
