@@ -1,0 +1,131 @@
+DEMO switch 2997be4 — Codex implementation handoff, 2026-11-08
+
+READY FOR PM/OPERATOR EXECUTION. No commit/push. No AWS, SSH, GPU host, external network or hardware commands executed by Codex. The host switch/rehearsal has NOT been launched; live answers, host free disk, Fact-4 equality proof and boot behavior remain pending host execution. AGENTS.md assigns GPU execution to claude_2 and prohibits Codex host/AWS commands. No sealed stores or sheet_dev.jsonl were read.
+
+Files changed/added:
+- demo_switch.py
+- demo_switch.sh
+- demo_switch_host.sh
+- gpu_demo_rehearsal.sh
+- demo_switch_watch.sh
+- test_demo_switch.py
+- eval/fact4/test_tools.py
+- docs/briefs/2026-11-08/demo_switch_RUNBOOK.md
+- docs/briefs/2026-11-08/demo_switch.out
+
+Artifacts (gitignored, available in this workspace):
+- gpu_job/mvp3_job_demo_2997be4.tgz
+- gpu_job/mvp3_job_demo_2997be4.manifest.json
+- gpu_job/demo_2997be4_pack_check.json
+- gpu_job/demo_2997be4_pack.log
+The incomplete 12:11 pack/manifest were preserved as *.partial-1211. A corrected intermediate without persisted lookup was preserved as *.before-lookup-fix. The final pack supersedes these; no answering application source was edited.
+
+How to run NOW (after reviewer; in time for the requested ~15:30 Taiwan boot):
+  cd /data/Dexmart/rag-post
+  aws sso login --profile isaac
+  bash demo_switch.sh --dry-run
+  systemctl --user reset-failed dexmart-demo2997-start
+  systemd-run --user --unit=dexmart-demo2997-start --setenv=PATH="$PATH" /bin/bash /data/Dexmart/rag-post/demo_switch.sh 2026-11-08T21:30:00+08:00
+Run scripts as files. Literal aws/ssh/scp commands are used throughout; no executable comes from a shell variable. Orchestrator starts the independent watcher before upload, waits for SSM Online before starting the SSH tunnel, and stops the instance if launch fails.
+
+Pack/revision:
+- Runtime is git revision 2997be499f93630fe8fa299d5debad9505664e12 (sources extracted from git, independent of uncommitted workspace edits).
+- Pack SHA256 b180faacbbd0d30238275894773592d44bf0e5160fe0c450b662511430261b4a
+- Compressed bytes 81,784,689; unpacked regular-file bytes 102,827,182.
+- 787 manifest file hashes verified after extracting the FINAL archive; 492 PNG assets included and hashed. All three packaged host helper hashes match their current local files.
+- Rollback pack gpu_job/mvp3_job_demo_c4ee2ec.tgz untouched: 81,534,793 bytes; SHA256 ae2582fa5ed808f0f0fff44351e2b58d6835c18cf012788aa6e9030b40fa30e3.
+
+Disk numbers:
+- Host free_bytes is NOT measured locally; host switch writes the real value to ~/demo_2997be4/disk.txt BEFORE extraction or directory moves.
+- Cache reserve 8,589,934,592 bytes (8 GiB).
+- Required host free space after upload = 102,827,182 + 8,589,934,592 = 8,692,761,774 bytes (8.0958 GiB).
+- No venv duplication: old directory is renamed and new venv paths link to it. Reused document vectors are filtered; no entire embedding/query-score tree is copied.
+- Insufficient space refuses before stopping the service or moving ~/rag; tested with synthetic disk values.
+
+Index proof / embedding reuse:
+- Pinned-source rebuild: 1850 chunks, full chunk records include provenance/source_sha256/pages/search metadata.
+- Reference chunks.jsonl SHA256 66c766a754e3247299ac50f0a4b1406a10bb2c492fa1c76e0485286a0a0d7d68
+- Concatenated ordered text SHA256 9a195bde4521f62235d0833709c719941f85247ba39ecbbf6d5e2d323d0cc577
+- corpus_hash b88b64a9da91803075b190cc9784d39ac2f956e18fbbff682dcfadd13ffa58c1
+- These are LOCAL REFERENCE numbers, NOT a claim that the host has already been compared.
+- On host, prepare-index requires full ordered chunk-row equality AND block-row equality with ~/fact4/index_fact4. Then it checks the pinned bge-m3 revision and complete document keys, and installs the proven Fact-4 chunks/blocks/report at ~/rag/index_mvp3 (the actual DEMO retrieve.INDEX under DEXRAG_MVP=3). It writes index_proof.json with both file hashes, text/corpus hashes and reuse/build evidence. Any mismatch fails and triggers the parent's shutdown.
+- Fact-4 embed.run_m3 saves question-to-document scores; its document ColBERT tensors are not persisted. Such scores cannot answer arbitrary new questions. Only a validated demo_m3_chunks.pt can be reused directly. Otherwise the fixed DEMO m3_live fp32 encoder builds one live dense/ColBERT cache, comparing EVERY dense document to Fact-4 (cosine >=0.99), not rerunning the batch embedding/evaluation job. Filtered Fact-4 document dense vectors are also installed; query vectors and sealed query-score caches are not copied.
+
+Think-mode check:
+- demo/server.py ask(mode='think') calls reason.ask_live(..., graph2_enabled=True); general remains fact-only. Service drop-in explicitly unsets global reason/graph flags and sets TWIN=0, ROUTE=rule (2997be4 defaults TWIN=1; Fact-4 97.0% was measured with TWIN=0). Rollback removes only this drop-in before reinstalling the original service.
+- graph1.py and reason.py are pinned to 2997be4, including protocol-code/alarm linking/chain guards and the revised arm-length parsing. No frozen-runtime file is patched.
+- Rebuilt from pinned parts/current source: 5284 lookup rows in index/lookup_v3.jsonl, 243 specs, 8 approved seed cases, 2417 raw graph edges / 1889 merged facts. cases.build is not called; only cases_seed is copied. Graph-R is not added.
+- Graph SHA256 524abc1075d051758fbbd22f3643882be49d1cb90be20cd28743516a40efc3c2; graph/spec/cases byte hashes equal the c4ee2ec pack's same assets. Source-quote validation was rerun against the updated source; 4 invalid-kind edges dropped by the pinned builder. New graph linking and reason behavior run from 2997be4 code.
+- Final archive CPU graph-only dev check: 17/26 hit@all; 15/26 hit@4 (unchanged 17/26, 15/26). This is not a live think correctness score.
+
+Host/watcher guarantees and pending evidence:
+- Parent owns DONE and shutdown on successful completion/error/TERM/deadline; timeout leaves 140 seconds, shutdown -h +2 (now if near deadline), independent systemd deadline <=21:30 Taiwan. Watcher requests EC2 stop at deadline minus 60 seconds even without DONE.
+- Page <=15min; 10 general + 8 think sequential + 2 clarify turns = 20 HTTP asks. Full reply/claims/status/HTTP status/total_s/wall_s saved. is-enabled and service environment are captured. Reboot deliberately skipped under the brief's minimum allowance; actual boot still must be checked Monday. No 206 live check.
+- Watcher fetches ~/demo_2997be4/ to gpu_job/demo_2997be4/, always stop/wait even on fetch failure, and stops on 20min continuous SSH failure. WATCH_DONE requires confirmed stopped; WATCH_FAILED means shutdown confirmation exhausted. Check exit_status AND fetch_status, not marker presence alone.
+- Results are intentionally absent until PM executes: disk.txt, index_proof.json, service-enabled.txt, service-environment.txt, answers.jsonl, summary.json, DONE, WATCH_DONE.
+
+Comparison command after collection:
+  python3 demo_switch.py compare gpu_job/demo_2997be4/answers.jsonl
+Uses rehearsal expected lines plus the 11/6 general answers; prints status-vs-expected/status-vs-11/6, key values for both, citations for both, seconds. It returns nonzero for a missing row or regression/review condition. A self-comparison with the 11/6 baseline passed all 10 rows (9 answers + clarify; citations n/a on clarify). Numeric/lexical checks are smoke checks; PM reviews units, conditions, truth and think advice.
+
+Rollback (one command with 2222 tunnel active):
+  ssh -p 2222 -i ~/.ssh/isaac_gpu ubuntu@127.0.0.1 'bash /home/ubuntu/demo_2997be4_upload/demo_switch_host.sh --rollback'
+Preserves new installation, restores ~/rag_c4ee2ec -> ~/rag, removes demo2997.conf, reinstalls/enables original demo service, resets failure and starts. Does not cancel an in-progress rehearsal's shutdown timer. Monday literal boot/tunnels/URL/stop steps are in demo_switch_RUNBOOK.md. Avoid old demo_up.sh because its default pack is still the c4ee2ec alias.
+
+Tests and checks:
+1. New no-network suite with synthetic data, mocked HTTP/GPU encoder and command stubs: 23 passed. Tests cover full provenance drift refusal, cache reuse/build and exclusion of query scores, HTTP order/state/error recording, host disk refusal, switch+rollback/service configuration, watcher fetch/stop failure and 20min SSH outage, host error/deadline shutdown, pure dry-run.
+2. Full relevant regression command (offline dependencies exposed through existing venv, no installation):
+   PYTHONPATH=/data/Dexmart/rag/.venv/lib/python3.14/site-packages DEXRAG_MVP=3 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q test_demo_switch.py test_mvp4.py eval/fact3 eval/fact2 eval/fact4 test_fact2_gpu.py test_fact4_gpu.py test_mvp_index.py test_reason1.py test_graph1.py demo/test_demo.py::TestFollowupAndModes
+   RESULT: 317 passed, 434 subtests passed, 0 failed (52.04s). Includes the previous Fact-4 suite's stale assertion, now 91 unlabelled source rows (55 tables / 404 rows).
+3. Legacy import mode (separate process, no DEXRAG_MVP):
+   PYTHONPATH=/data/Dexmart/rag/.venv/lib/python3.14/site-packages HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q test_llm1_host.py
+   RESULT: 35 passed (3.89s).
+4. bash -n for all four shell scripts and git diff --check: passed. Baseline compare CLI: passed. Final archive extraction/hash/runtime-data/graph-only check: passed (pack_check.json).
+5. LIMITATION: unfiltered whole-repository pytest is NOT green and is not represented as green. System Python initially lacked torch/httpx; exposing the existing venv fixes those imports. A combined all-repo collection then conflicts with modules that globally set DEXRAG_MVP=3 versus legacy PJI-only llm1/tiers. A mixed extended suite also demonstrated sandbox EPERM for the 15 socket-based demo TestDemo setup cases. Relevant MVP suites and legacy llm1_host pass when isolated as above. Existing socket tests cannot run under this task's no-network/sandbox constraint, and unrelated runtime/test files were not edited to hide those failures.
+
+Dry-run output (no AWS/network effects):
+Offline dry-run: pack= gpu_job/mvp3_job_demo_2997be4.tgz; rollback pack untouched
+/home/ben/.local/bin/aws --profile isaac --region ap-northeast-1 ec2 start-instances --instance-ids i-0c69a8517c63b94f1
+Literal aws wait instance-running; systemd-run dexmart-ssh22 using literal /home/ben/.local/bin/aws ssm start-session
+Start independent watcher via systemd-run before upload; wait SSH; scp new pack + host scripts; nohup host rehearsal
+Host: reserve disk; verify 2997be4 pack + Fact-4 chunks/keys; retain ~/rag_c4ee2ec; build/reuse live cache; install demo
+Independent UTC systemd deadline <= 21:30 Taiwan; job timeout leaves 140s; every exit -> DONE + shutdown -h +2 (now near deadline)
+Start dexmart-demo; page <=15min; HTTP: general10, think8 sequential, clarify2; is-enabled (reboot skipped); no 206
+Watcher: SSH every 15s for ~/demo_2997be4/DONE; fetch only rehearsal results -> gpu_job/demo_2997be4/
+On DONE/error/20min continuous SSH failure/deadline: literal aws stop-instances; wait instance-stopped; WATCH_DONE only after confirmed stop
+
+fix1 — 2026-11-08
+
+Files changed: demo_switch.py, demo_switch_host.sh, gpu_demo_rehearsal.sh,
+test_demo_switch.py, and this report. All three review findings addressed.
+
+- Per-question timeout/HTTP/invalid-status/clarify errors now stay in their own
+  answers.jsonl rows (error, status, HTTP status, wall_s, total_s); the remaining
+  questions run. Summary includes general/think/clarify planned/completed/
+  succeeded/failed counts, failure details, completed and abort_reason. It is
+  persisted initially, after every row, and on exit. A failed request stops the
+  run only if page/connection probes stay down for >60s, or the existing total
+  deadline expires. Initial page allowance remains 15min; request cap 180s and
+  shutdown reserve 140s remain unchanged.
+- Switch errors after the original directory move automatically invoke the
+  existing --rollback. The parent also rolls back on later service start/page/
+  rehearsal errors before DONE/shutdown. rollback.txt records rollback=done|failed;
+  DONE includes rollback (not_needed on success). Tests verify c4ee2ec is restored
+  and enabled before shutdown; successful completion keeps 2997be4. Rollback also
+  handles failure of the second directory move, when ~/rag is absent.
+- deadline_epoch rejects past/equal-now deadlines and dates other than today's
+  Taiwan date, retaining the 21:30 Taiwan cap.
+- No repack required: the parent runs the newly uploaded demo_switch.py client,
+  not the obsolete copy inside the existing archive. Existing runtime pack,
+  manifest and rollback pack are untouched; the prior helper-hash claim above
+  describes the pre-fix1 archive, not these newly uploaded helpers.
+
+Offline validation (same relevant suite command recorded above):
+  332 passed, 434 subtests passed, 0 failed (56.61s).
+  Includes 38 demo-switch tests: >180s think timeout, HTTP 500, unexpected status,
+  both clarify mismatches, 30s recovery / >60s dead server, page timeout/deadline
+  summaries, directory-move/prepare/install/start/page rollback, rollback failure,
+  success preserving 2997be4, and deterministic Taiwan-date/past validation.
+  bash -n all four scripts, Python AST syntax, whitespace checks: passed.
+No AWS/SSH/host/network/GPU commands, sealed data, commit or push. Live rehearsal
+and actual service boot validation remain for claude_2/operator execution.

@@ -1,0 +1,63 @@
+Tidy final comparison (JUnit collected cases; subtests reported separately in raw pytest summaries).
+
+Final main command: python3 -m pytest -q test_*.py demo/test_demo.py deploy/tests eval archive/GPU-1/test_gpu1.py archive/Filter-2/test_filter2.py
+Environment and 600-second cap: same as tidy_baseline.txt; finished exit 1 in 150.41 s.
+Additional cheap regression: archive/eval/test_bv5.py, 9 passed (from tidy_archive_eval.xml).
+All 914 compared cases have exactly the baseline outcome; new live failures: 0.
+
+file	before pass/fail/error/skip	after pass/fail/error/skip	disposition
+demo/test_demo.py	7/0/15/0	7/0/15/0	live
+deploy/tests/test_answer.py	0/3/0/0	0/3/0/0	live
+deploy/tests/test_app.py	1/13/0/0	1/13/0/0	live
+deploy/tests/test_curate.py	1/1/0/0	1/1/0/0	live
+deploy/tests/test_docgap.py	14/0/0/0	14/0/0/0	live
+deploy/tests/test_e2e.py	0/0/5/0	0/0/5/0	live
+deploy/tests/test_logstore.py	0/21/0/0	0/21/0/0	live
+deploy/tests/test_ops.py	0/7/0/0	0/7/0/0	live
+deploy/tests/test_os_users.py	7/0/0/4	7/0/0/4	live
+deploy/tests/test_parity_device.py	5/0/0/0	5/0/0/0	live
+deploy/tests/test_tiers.py	0/0/7/0	0/0/7/0	live
+eval/fact2/test_count_errors.py	8/0/0/0	8/0/0/0	live
+eval/fact3/test_fact3.py	22/3/0/0	22/3/0/0	live
+eval/fact4/test_tools.py	47/0/0/0	47/0/0/0	live
+eval/test_check_mvp_questions.py	7/0/0/0	7/0/0/0	live
+eval/test_verdict_cache.py	19/0/0/3	19/0/0/3	live
+test_answer_check.py	41/0/0/0	41/0/0/0	live
+test_bv10.py	118/0/0/0	archived, not run	archive/eval/test_bv10.py
+test_bv5.py	9/0/0/0	9/0/0/0	archive/eval/test_bv5.py
+test_bv6.py	17/0/0/0	archived, not run	archive/eval/test_bv6.py
+test_bv7.py	12/0/0/0	archived, not run	archive/eval/test_bv7.py
+test_bv8.py	66/0/0/0	archived, not run	archive/eval/test_bv8.py
+test_bv9.py	41/0/0/0	archived, not run	archive/eval/test_bv9.py
+test_demo_switch.py	38/0/0/0	38/0/0/0	live
+test_fact2_gpu.py	29/0/0/0	29/0/0/0	live
+test_fact4_gpu.py	16/0/0/0	16/0/0/0	live
+test_filter2.py	46/1/0/4	46/1/0/4	archive/Filter-2/test_filter2.py
+test_g1a.py	6/0/0/0	archived, not run	archive/Generation-1/test_g1a.py
+test_gen1.py	43/0/0/0	archived, not run	archive/Generation-1/test_gen1.py
+test_gen1_host.py	27/2/0/0	archived, not run	archive/Generation-1/test_gen1_host.py
+test_generate.py	16/0/0/0	archived, not run	archive/Generation-1/test_generate.py
+test_gpu1.py	30/0/0/0	30/0/0/0	archive/GPU-1/test_gpu1.py
+test_graph1.py	40/0/0/0	40/0/0/0	live
+test_graph_r.py	107/0/0/0	107/0/0/0	live
+test_graph_r2.py	21/0/0/0	21/0/0/0	live
+test_live_backend.py	13/0/0/0	archived, not run	archive/Generation-1/test_live_backend.py
+test_llm1.py	52/0/0/0	52/0/0/0	live
+test_llm1_host.py	33/2/0/0	33/2/0/0	live
+test_lookup.py	35/1/0/0	35/1/0/0	live
+test_mvp4.py	32/1/0/0	32/1/0/0	live
+test_mvp_answer.py	10/0/0/0	10/0/0/0	live
+test_mvp_index.py	6/0/0/0	6/0/0/0	live
+test_package.py	24/1/0/0	24/1/0/0	live
+test_package2.py	19/0/0/0	19/0/0/0	live
+test_rag.py	196/1/0/7	archived, not run	archive/eval/test_rag.py
+test_reason1.py	80/3/0/0	80/3/0/0	live
+test_sealed_guards.py	10/0/0/0	archived, not run	archive/Generation-1/test_sealed_guards.py
+test_verify_v3.py	6/7/0/0	6/7/0/0	live
+
+Archived BV6 pilot: 16 passed / 1 failed because the external brief self-check resolves its corpus from the test HERE path. It needs more than the small import-path insert; its bytes are frozen and the file is excluded from final comparison as archived, not run. This pilot is preserved in tidy_archive_eval.log/xml.
+No live logic changed; no pre-existing failure fixed. Demo standalone and Deploy standalone have identical testcase outcomes before/after.
+Live: 824 cases, 727 passed / 63 failed / 27 errors / 7 skipped before and after.
+Cheap archived regressions: 90 cases, 85 passed / 1 failed / 0 errors / 4 skipped before and after.
+Archived, not run: 575 baseline cases; 565 passed / 3 failed / 0 errors / 7 skipped in baseline.
+Main pytest terminal summary: 804 passed / 67 failed / 27 errors / 11 skipped; 513 passed subtests. JUnit main: 803 passed / 64 failed / 27 errors / 11 skipped (905 cases).

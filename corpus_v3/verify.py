@@ -22,6 +22,8 @@ Body checks C3/C4/C7(body)/C9/C10 skip block content. C11: every number, ASCII t
 header rows: numbers only) of a vector figure block must be printed inside that figure's box (same page; whole
 numbers/tokens, split label fragments joined); raster figure blocks must carry the same multiset of
 numbers as figs/<doc>/<id>.read2.json (an independent second read). C12: every gate figure has a block.
+Fact-4: a dimension table's `[判讀]` first cell is exempt from label provenance;
+all numbers, including numbers in that cell, still undergo the original C11 check.
 Usage: python3 corpus_v3/verify.py [doc_id ...]  |  python3 corpus_v3/verify.py --show <doc_id> <page>
 """
 import collections
@@ -286,6 +288,26 @@ def tables_of(lines: list[str]) -> list[list[str]]:
     return tables
 
 
+def interpreted_labels_out(lines: list[str], kind: str) -> list[str]:
+    """Fact-4 exempts only marked first cells of two-column dimension tables.
+
+    Called for the label check only, after the unchanged number check. Markers
+    in values, plain text, other tables and other figure kinds confer no waiver.
+    """
+    if kind != "dimension":
+        return lines
+    out, dimension_table = [], False
+    for i, ln in enumerate(lines):
+        if i + 1 < len(lines) and SEP.match(lines[i + 1].strip()):
+            dimension_table = tuple(cells(ln)) in {("Dimension", "Value"), ("尺寸", "值")}
+        elif not ln.startswith("|"):
+            dimension_table = False
+        elif dimension_table and len(cells(ln)) == 2 and cells(ln)[0].startswith("[判讀]"):
+            ln = re.sub(r"^(\|)[^|]*(\|)", r"\1 \2", ln, count=1)
+        out.append(ln)
+    return out
+
+
 def check_fig_block(doc: str, p: int, b: dict, figs: dict, here: str, heads: list, fails: list) -> None:
     """C7 (block shape, caption) and C11 (block content) for one fig block of page p."""
     content = [ln for ln in b["lines"] if ln.strip()]
@@ -329,8 +351,10 @@ def check_fig_block(doc: str, p: int, b: dict, figs: dict, here: str, heads: lis
         if x not in nums:
             fails.append(f"C11 p{p}: number {x!r} in fig block {b['id']} is not printed in that figure")
     # labels: table header rows may name the columns (`尺寸`, `Pin`), so only the other lines' words are checked
-    heads = {t[0] for t in tables_of(rest + [""]) if t}
-    body = UNCERTAIN.sub("", "\n".join(ln for ln in rest if ln not in heads)).replace("<br>", " ").replace("\\|", " ")
+    labelled_rest = [ln for ln in interpreted_labels_out(content[1:], b["kind"])
+                     if not SEP.match(ln.strip())]
+    heads = {t[0] for t in tables_of(labelled_rest + [""]) if t}
+    body = UNCERTAIN.sub("", "\n".join(ln for ln in labelled_rest if ln not in heads)).replace("<br>", " ").replace("\\|", " ")
     for x in sorted({x for x in TOKEN.findall(body) if len(x) >= 2 and x.isascii() and not x.isdigit()}):
         if fold(x) not in toks:
             fails.append(f"C11 p{p}: token {x!r} in fig block {b['id']} is not printed in that figure")

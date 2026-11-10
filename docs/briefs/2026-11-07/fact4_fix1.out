@@ -1,0 +1,23 @@
+Implemented all seven fixes. No commit and no merge `--write`.
+
+Files changed: [mvp4.py](/data/Dexmart/rag-post/mvp4.py), [test_mvp4.py](/data/Dexmart/rag-post/test_mvp4.py), [dim_questions.py](/data/Dexmart/rag-post/eval/fact4/dim_questions.py), [merge_labels.py](/data/Dexmart/rag-post/eval/fact4/merge_labels.py), [test_tools.py](/data/Dexmart/rag-post/eval/fact4/test_tools.py), [gpu_fact4.sh](/data/Dexmart/rag-post/gpu_fact4.sh), [fact4_watch.sh](/data/Dexmart/rag-post/fact4_watch.sh), [test_fact4_gpu.py](/data/Dexmart/rag-post/test_fact4_gpu.py), and [recheck_runs.py](/data/Dexmart/rag-post/gpu_job/fact4_b/recheck_runs.py).
+
+Tests passed:
+
+- Requested combined suites: **115 tests, 99 subtests**.
+- Final orchestration rerun with added `SystemExit` coverage: **16 tests, 18 subtests**.
+- Syntax and whitespace checks passed.
+
+All five offline rechecks completed, covering **867 replies**. Cells below show **changed replies / gained claims / lost claims**.
+
+| Run | Rule i | Rule ii | Both |
+|---|---:|---:|---:|
+| dev_run12 | 0/0/0 | 0/0/0 | 0/0/0 |
+| dev_hw1_int4 | 0/0/0 | 0/0/0 | 0/0/0 |
+| dev_c1_twin0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| hw1_c1_twin0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| f2_c1_twin0 | 1/1/0 | 1/1/0 | 2/2/0 |
+
+F2 changed/gained IDs: rule i `q8h7-001`; rule ii `q8h9-026`; both contains those two IDs. All other ID lists are empty; every lost-ID list is empty.
+
+Disabled-baseline and deterministic replay checks passed for every run. Outputs retain `_fix1` suffixes; details are in [report_fix1.md](/data/Dexmart/rag-post/gpu_job/fact4_b/report_fix1.md).

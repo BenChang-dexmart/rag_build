@@ -1,47 +1,56 @@
 #!/usr/bin/env bash
 # GPU-1: pack a session job for the host (code, chunks, inputs). ./gpu_pack.sh [s1|s2|s3|s4|s5a|s5b|llm1-id|llm1-ans|llm1-lat|llm1-v6-id|llm1-v6-ans]  (default s1)
 # LLM-1: dev question texts only (llm1_host.py pack-check: v2 dev, en dev, eval/dev_v5.jsonl; no holdout file or text).
+# C1: ./gpu_pack.sh fact2 --list (no sealed reads), or fact2 --out <private archive> [--hw1 FILE --f2 FILE].
 # llm1-v6-*: only after both LLM1_freeze.json parts are committed; exactly the holdout_v6 texts of the picked model's job.
 # No holdout_v4 before the freeze: question texts travel only in gpu_job/queries.json, written by gpu.py --s2-inputs
 # from embed.queries(), which adds holdout_v4 only once eval/results/GPU1_freeze.json exists.
 set -euo pipefail
 cd "$(dirname "$0")"
 S=${1:-s1}
-BASE=(*.py eval/*.py corpus.json product_registry.json terminology.json requirements-gpu.txt gpu_boot.sh
+if [ "$S" = fact4 ]; then
+  shift
+  exec bash gpu_fact4.sh --pack "$@"
+fi
+if [ "$S" = fact2 ]; then
+  shift
+  exec env DEXRAG_MVP=3 python3 mvp3_gpu.py pack-fact2 "$@"
+fi
+BASE=(*.py eval/*.py corpus.json product_registry.json terminology.json requirements-gpu.txt archive/GPU-1/gpu_boot.sh
   index/chunks.jsonl index/blocks.jsonl index/report.json index/rerank/gte-rr/meta.json index/rerank/gte-rr/ov/ir_sha256.json
   index/rerank/gte-rr/code reviews/2026-10-25-Rerank-code-review.md)
 case "$S" in
   s1) [ -f gpu_job/anchor_ref.json ] || { echo "run: python gpu.py --anchor-ref"; exit 1; }
-      EXTRA=(gpu_s1.sh index/embeddings/granite/meta.json index/embeddings/bge-m3/meta.json gpu_job/anchor_ref.json) ;;
+      EXTRA=(archive/GPU-1/gpu_s1.sh index/embeddings/granite/meta.json index/embeddings/bge-m3/meta.json gpu_job/anchor_ref.json) ;;
   s2) for f in gpu_job/queries.json gpu_job/timing.json; do [ -f "$f" ] || { echo "run: python gpu.py --s2-inputs"; exit 1; }; done
-      EXTRA=(gpu_s2.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/timing.json) ;;
+      EXTRA=(archive/GPU-1/gpu_s2.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/timing.json) ;;
   s3) for f in gpu_job/queries.json gpu_job/pairs.json gpu_job/out/s2.json; do [ -f "$f" ] || { echo "missing $f (S2 result, then python gpu.py --pairs)"; exit 1; }; done
-      EXTRA=(gpu_s3.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/pairs.json gpu_job/out/s2.json)
+      EXTRA=(archive/GPU-1/gpu_s3.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/pairs.json gpu_job/out/s2.json)
       [ -f gpu_job/pairs_extra.json ] && EXTRA+=(gpu_job/pairs_extra.json) ;;
   s4) for f in gpu_job/queries.json gpu_job/timing.json gpu_job/s4_queries.json gpu_job/s4_pairs.json gpu_job/out/s2.json; do [ -f "$f" ] || { echo "missing $f (python gpu.py --s4-pairs)"; exit 1; }; done
-      EXTRA=(gpu_s4.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/timing.json gpu_job/s4_queries.json gpu_job/s4_pairs.json gpu_job/out/s2.json) ;;
+      EXTRA=(archive/GPU-1/gpu_s4.sh index/embeddings/*/meta.json gpu_job/queries.json gpu_job/timing.json gpu_job/s4_queries.json gpu_job/s4_pairs.json gpu_job/out/s2.json) ;;
   s5a) for f in gpu_job/s5a_queries.json gpu_job/s5a_pairs.json gpu_job/out/s2.json; do [ -f "$f" ] || { echo "missing $f (python gpu.py --s5a-pairs)"; exit 1; }; done
-      EXTRA=(gpu_s5a.sh index/embeddings/*/meta.json gpu_job/s5a_queries.json gpu_job/s5a_pairs.json gpu_job/out/s2.json
+      EXTRA=(archive/Filter-2/gpu_s5a.sh index/embeddings/*/meta.json gpu_job/s5a_queries.json gpu_job/s5a_pairs.json gpu_job/out/s2.json
         eval/results/GPU1_freeze.json) ;;  # retrieve.PATHS reads it at import (config names and hashes only)
   s5b) for f in gpu_job/s5b_queries.json gpu_job/s5b_pairs.json gpu_job/out/s2.json; do [ -f "$f" ] || { echo "missing $f (python gpu.py --s5b-pairs)"; exit 1; }; done
-      EXTRA=(gpu_s5b.sh index/embeddings/*/meta.json gpu_job/s5b_queries.json gpu_job/s5b_pairs.json gpu_job/out/s2.json
+      EXTRA=(archive/Filter-2/gpu_s5b.sh index/embeddings/*/meta.json gpu_job/s5b_queries.json gpu_job/s5b_pairs.json gpu_job/out/s2.json
         eval/results/GPU1_freeze.json) ;;
   llm1-id) [ -f gpu_job/llm1_id_requests.jsonl ] || { echo "missing gpu_job/llm1_id_requests.jsonl (llm1.py)"; exit 1; }
-      BASE=(llm1_host.py gpu_boot.sh requirements-gpu.txt)  # requests mode needs no corpus, no retrieval code
-      EXTRA=(gpu_llm1.sh requirements-llm.txt gpu_job/llm1_id_requests.jsonl) ;;
-  llm1-ans) EXTRA=(gpu_llm1.sh requirements-llm.txt gpu_job/out/s2.json eval/results/GPU1_freeze.json)
+      BASE=(llm1_host.py archive/GPU-1/gpu_boot.sh requirements-gpu.txt)  # requests mode needs no corpus, no retrieval code
+      EXTRA=(archive/LLM-1/gpu_llm1.sh requirements-llm.txt gpu_job/llm1_id_requests.jsonl) ;;
+  llm1-ans) EXTRA=(archive/LLM-1/gpu_llm1.sh requirements-llm.txt gpu_job/out/s2.json eval/results/GPU1_freeze.json)
       [ -f gpu_job/llm1_pairs.json ] && EXTRA+=(gpu_job/llm1_pairs.json gpu_job/llm1_queries.json)
       [ -f gpu_job/llm1_ans_requests.jsonl ] && EXTRA+=(gpu_job/llm1_ans_requests.jsonl)
       [ ${#EXTRA[@]} -gt 4 ] || { echo "missing gpu_job/llm1_pairs.json and gpu_job/llm1_ans_requests.jsonl (llm1.py)"; exit 1; } ;;
   llm1-v6-id) [ -f gpu_job/llm1_v6_id_requests.jsonl ] || { echo "missing gpu_job/llm1_v6_id_requests.jsonl (llm1.py --v6-requests)"; exit 1; }
-      BASE=(llm1_host.py gpu_boot.sh requirements-gpu.txt)
-      EXTRA=(gpu_llm1.sh requirements-llm.txt gpu_job/llm1_v6_id_requests.jsonl) ;;
-  llm1-v6-ans) EXTRA=(gpu_llm1.sh requirements-llm.txt gpu_job/out/s2.json eval/results/GPU1_freeze.json)
+      BASE=(llm1_host.py archive/GPU-1/gpu_boot.sh requirements-gpu.txt)
+      EXTRA=(archive/LLM-1/gpu_llm1.sh requirements-llm.txt gpu_job/llm1_v6_id_requests.jsonl) ;;
+  llm1-v6-ans) EXTRA=(archive/LLM-1/gpu_llm1.sh requirements-llm.txt gpu_job/out/s2.json eval/results/GPU1_freeze.json)
       [ -f gpu_job/llm1_v6_pairs.json ] && EXTRA+=(gpu_job/llm1_v6_pairs.json gpu_job/llm1_v6_queries.json)
       [ -f gpu_job/llm1_v6_ans_requests.jsonl ] && EXTRA+=(gpu_job/llm1_v6_ans_requests.jsonl)
       [ ${#EXTRA[@]} -gt 4 ] || { echo "missing gpu_job/llm1_v6_pairs.json and gpu_job/llm1_v6_ans_requests.jsonl (llm1.py --v6-requests)"; exit 1; } ;;
   llm1-lat) for f in gpu_job/llm1_lat.json llm1.py eval/results/Gate_fit_T48.json; do [ -f "$f" ] || { echo "missing $f (python3 llm1_host.py lat-file <ids.json>)"; exit 1; }; done
-      EXTRA=(gpu_llm1.sh requirements-llm.txt llm1_prompts short_refs.json eval/results/GPU1_freeze.json eval/results/Gate_fit_T48.json gpu_job/llm1_lat.json) ;;
+      EXTRA=(archive/LLM-1/gpu_llm1.sh requirements-llm.txt llm1_prompts short_refs.json eval/results/GPU1_freeze.json eval/results/Gate_fit_T48.json gpu_job/llm1_lat.json) ;;
   *) echo "usage: $0 [s1|s2|s3|s4|s5a|s5b|llm1-id|llm1-ans|llm1-lat|llm1-v6-id|llm1-v6-ans]"; exit 1 ;;
 esac
 OUTF=gpu_job/${S}_job.tgz

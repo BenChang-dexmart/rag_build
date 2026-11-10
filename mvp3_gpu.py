@@ -33,7 +33,7 @@ RR, N, ID_MODEL = "mxbai-rr-large", 50, "gemma4-26b-moe"  # T48 verdict (eval/re
 LANES = ("bge-m3", "m3-colbert")
 GPU_STORE = retrieve.INDEX / "gpu"
 PROMPT = ROOT / "llm1_prompts" / "mvp3" / "id_system.txt"
-CODE = ["*.py", "eval/*.py", "eval/reason1/*.py", "gpu_boot.sh", "gpu_mvp3.sh", "gpu_mvp4.sh", "gpu_mvp4_sealed.sh", "gpu_hw1.sh", "gpu_demo.sh", "gpu_reason1.sh", "demo/*.py", "demo/*.sh", "demo/static/*.html", "demo/questions.json", "mvp4_prompts/*.txt", "requirements-gpu.txt", "requirements-llm.txt", "terminology.json",
+CODE = ["*.py", "eval/*.py", "eval/reason1/*.py", "gpu_demo.sh", "gpu_fact2.sh", "gpu_reason1.sh", "demo/*.py", "demo/*.sh", "demo/static/*.html", "demo/questions.json", "mvp4_prompts/*.txt", "requirements-gpu.txt", "requirements-llm.txt", "terminology.json",
         "short_refs.json", "product_registry.json", "corpus.json", "eval/results/GPU1_freeze.json"]
 DATA = ["corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/*.md.figs.json",
         "corpus_v3/figs/*/*.png", "index_mvp3/chunks.jsonl", "index_mvp3/blocks.jsonl", "index_mvp3/report.json",
@@ -44,6 +44,57 @@ DATA = ["corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/d
         "eval/reason1/sheet_dev.jsonl", "eval/reason1/ai_dev.jsonl", "corpus_v3/src/*.md",
         "gpu_job/mvp4_requests_run12.jsonl"]  # PH-11 lookup rows and the claim check need these on the host  # DEMO-1 parity (dev only)
 SEALED_RX = re.compile(r"holdout|sealed|mvp_dev\.jsonl|benchmark_v|dev_v5")
+
+
+def fact2_names() -> list[str]:
+    """C1 manifest: fact path assets only; no reasoning question files are opened."""
+    skip = {"index/graph1.jsonl", "index/cases.jsonl", "gpu_reason1.sh", "gpu_job/mvp3_id_requests.jsonl",
+            "eval/results/MVP4_dev_run12_answers.jsonl", "eval/results/MVP4_dev_hw1_answers.jsonl",
+            "gpu_job/mvp4_out_run12/qwen3.6-27b.jsonl", "gpu_job/mvp4_requests_run12.jsonl"}
+    patterns = [g for g in CODE + DATA + ["corpus_v3/ai_rulings.json"]
+                if not (g.startswith("eval/reason1/") or g in skip)]
+    names = sorted({str(p.relative_to(ROOT)) for g in patterns for p in ROOT.glob(g)})
+    if bad := [n for n in names if n.endswith((".json", ".jsonl")) and SEALED_RX.search(n)]:
+        sys.exit(f"REFUSED: sealed / old question files in the job: {bad[:5]}")
+    return names
+
+
+def pack_fact2(out: Path | None, hw1: Path, f2: Path, list_only: bool = False) -> None:
+    """Explicit sealed additions, as mvp4.pack_sealed; listing never reads sealed inputs.
+
+    Only the operator runs the real pack. The archive stays outside the repository and
+    dereferences this worktree's per-file links so it is self-contained on the host.
+    """
+    import io
+    names = fact2_names()
+    extra = {"sealed/questions.jsonl": hw1, "sealed/mvp8_questions.jsonl": f2,
+             "baseline/dev_hw1_int4_answers.jsonl": ROOT / "gpu_job/fact2_recheck/dev_hw1_int4_source.jsonl"}
+    if list_only:
+        for n in names + list(extra):
+            print(n)
+        print(f"fact2 pack listing: {len(names) + len(extra)} files; sealed inputs not opened")
+        return
+    if out is None or out.resolve().is_relative_to(ROOT.resolve()):
+        sys.exit("REFUSED: --out must be outside the repository")
+    # Validate counts without exposing ids or texts. Never silently accept the wrong set.
+    sizes = []
+    for p, count in ((hw1, 206), (f2, None)):
+        qs = [json.loads(x) for x in p.read_text("utf-8").splitlines() if x.strip()]
+        if (count is not None and len(qs) != count or count is None and len(qs) < 200
+                or len({q["id"] for q in qs}) != len(qs)):
+            sys.exit("REFUSED: invalid C1 question counts / duplicate ids")
+        sizes.append(len(qs))
+    with out.open("xb") as stream:
+        out.chmod(0o600)
+        with tarfile.open(fileobj=stream, mode="w:gz", dereference=True) as t:
+            for n in names:
+                t.add(ROOT / n, arcname=n)
+            for n, p in extra.items():
+                b = p.read_bytes()
+                ti = tarfile.TarInfo(n)
+                ti.size, ti.mode = len(b), 0o600
+                t.addfile(ti, io.BytesIO(b))
+    print(f"fact2 packed: {len(names) + len(extra)} files; hw1={sizes[0]}; F2={sizes[1]}")
 
 
 def dev() -> list[dict]:
@@ -240,11 +291,17 @@ def merge() -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("pack", "rerank", "merge", "eval"))
+    ap.add_argument("cmd", choices=("pack", "pack-fact2", "rerank", "merge", "eval"))
+    ap.add_argument("--list", action="store_true", help="pack-fact2: manifest only, no sealed reads")
+    ap.add_argument("--out", type=Path, help="pack-fact2: new archive outside the repository")
+    ap.add_argument("--hw1", type=Path, default=Path("/data/hw1-sealed/hw1_holdout.jsonl"))
+    ap.add_argument("--f2", type=Path, default=Path("/data/mvp8-sealed/mvp8_holdout.jsonl"))
     ap.add_argument("--deadline", help="rerank: stop time, e.g. 2026-11-02T21:30+08:00")
     a = ap.parse_args()
     if a.cmd == "pack":
         pack()
+    elif a.cmd == "pack-fact2":
+        pack_fact2(a.out, a.hw1, a.f2, a.list)
     elif a.cmd == "rerank":
         from datetime import datetime
         st = rerank(datetime.fromisoformat(a.deadline).timestamp() if a.deadline else float("inf"))

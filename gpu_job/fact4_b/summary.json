@@ -1,0 +1,457 @@
+[
+  {
+    "run": "dev_run12",
+    "reply_count": 150,
+    "baseline_refresh": {
+      "replies_changed": 4,
+      "claims_gained": 0,
+      "claims_lost": 5,
+      "changed_ids": [
+        "mvp3-063",
+        "mvp3-081",
+        "mvp3-089",
+        "mvp3-124"
+      ],
+      "gained_ids": [],
+      "lost_ids": [
+        "mvp3-063",
+        "mvp3-081",
+        "mvp3-089",
+        "mvp3-124"
+      ],
+      "answer_status_before": 120,
+      "answer_status_after": 120
+    },
+    "rules": {
+      "rule_i": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 120,
+        "answer_status_after": 120
+      },
+      "rule_ii": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 120,
+        "answer_status_after": 120
+      },
+      "both": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 120,
+        "answer_status_after": 120
+      }
+    },
+    "rule_ii_after_i": {
+      "replies_changed": 0,
+      "claims_gained": 0,
+      "claims_lost": 0,
+      "changed_ids": [],
+      "gained_ids": [],
+      "lost_ids": [],
+      "answer_status_before": 120,
+      "answer_status_after": 120
+    },
+    "stored_to_both": {
+      "replies_changed": 4,
+      "claims_gained": 0,
+      "claims_lost": 5,
+      "changed_ids": [
+        "mvp3-063",
+        "mvp3-081",
+        "mvp3-089",
+        "mvp3-124"
+      ],
+      "gained_ids": [],
+      "lost_ids": [
+        "mvp3-063",
+        "mvp3-081",
+        "mvp3-089",
+        "mvp3-124"
+      ],
+      "answer_status_before": 120,
+      "answer_status_after": 120
+    },
+    "claimless_clarify_placeholder_ids": [],
+    "disabled_matches_saved_baseline": true,
+    "confirmed_replay_equal": true,
+    "sha256": {
+      "/data/Dexmart/rag-post/eval/results/MVP4_dev_run12_answers.jsonl": "1a44274e8011c328bc9202e30c255afcc4ee696eb71c3f0c945778552113cff0",
+      "/data/Dexmart/rag-post/eval/mvp3_dev.jsonl": "6e2144668af1e556d7c854f9d389023d88449ea6f0cb42e97f20f2ffcae61df8",
+      "/data/Dexmart/rag-post/mvp4.py": "1de5436675992f7e75eadb0ffb7d907ce74b1af611d5bc5b37b793bcb4b7033c",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/baseline_mvp4.py": "ae09d899264116266f8d8110a6adb0467b80ad393199b17ba7131824e0a222ff",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/recheck_runs.py": "724428152a68ee33489886af9e20e60f6d938beb62494de3552e186237dd4ea3"
+    }
+  },
+  {
+    "run": "dev_hw1_int4",
+    "reply_count": 150,
+    "baseline_refresh": {
+      "replies_changed": 4,
+      "claims_gained": 0,
+      "claims_lost": 4,
+      "changed_ids": [
+        "mvp3-063",
+        "mvp3-081",
+        "mvp3-089",
+        "mvp3-124"
+      ],
+      "gained_ids": [],
+      "lost_ids": [
+        "mvp3-063",
+        "mvp3-081",
+        "mvp3-089",
+        "mvp3-124"
+      ],
+      "answer_status_before": 120,
+      "answer_status_after": 120
+    },
+    "rules": {
+      "rule_i": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 120,
+        "answer_status_after": 120
+      },
+      "rule_ii": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 120,
+        "answer_status_after": 120
+      },
+      "both": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 120,
+        "answer_status_after": 120
+      }
+    },
+    "rule_ii_after_i": {
+      "replies_changed": 0,
+      "claims_gained": 0,
+      "claims_lost": 0,
+      "changed_ids": [],
+      "gained_ids": [],
+      "lost_ids": [],
+      "answer_status_before": 120,
+      "answer_status_after": 120
+    },
+    "stored_to_both": {
+      "replies_changed": 4,
+      "claims_gained": 0,
+      "claims_lost": 4,
+      "changed_ids": [
+        "mvp3-063",
+        "mvp3-081",
+        "mvp3-089",
+        "mvp3-124"
+      ],
+      "gained_ids": [],
+      "lost_ids": [
+        "mvp3-063",
+        "mvp3-081",
+        "mvp3-089",
+        "mvp3-124"
+      ],
+      "answer_status_before": 120,
+      "answer_status_after": 120
+    },
+    "claimless_clarify_placeholder_ids": [],
+    "disabled_matches_saved_baseline": true,
+    "confirmed_replay_equal": true,
+    "sha256": {
+      "/data/Dexmart/rag-post/gpu_job/fact2_recheck/dev_hw1_int4_answers.jsonl": "fa40ef51bdd54701cab4d17f5c3d0bd6942a3107dacbc641ed7c31e2f5d7cc88",
+      "/data/Dexmart/rag-post/eval/mvp3_dev.jsonl": "6e2144668af1e556d7c854f9d389023d88449ea6f0cb42e97f20f2ffcae61df8",
+      "/data/Dexmart/rag-post/mvp4.py": "1de5436675992f7e75eadb0ffb7d907ce74b1af611d5bc5b37b793bcb4b7033c",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/baseline_mvp4.py": "ae09d899264116266f8d8110a6adb0467b80ad393199b17ba7131824e0a222ff",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/recheck_runs.py": "724428152a68ee33489886af9e20e60f6d938beb62494de3552e186237dd4ea3"
+    }
+  },
+  {
+    "run": "dev_c1_twin0",
+    "reply_count": 150,
+    "baseline_refresh": {
+      "replies_changed": 0,
+      "claims_gained": 0,
+      "claims_lost": 0,
+      "changed_ids": [],
+      "gained_ids": [],
+      "lost_ids": [],
+      "answer_status_before": 120,
+      "answer_status_after": 120
+    },
+    "rules": {
+      "rule_i": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 120,
+        "answer_status_after": 120
+      },
+      "rule_ii": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 120,
+        "answer_status_after": 120
+      },
+      "both": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 120,
+        "answer_status_after": 120
+      }
+    },
+    "rule_ii_after_i": {
+      "replies_changed": 0,
+      "claims_gained": 0,
+      "claims_lost": 0,
+      "changed_ids": [],
+      "gained_ids": [],
+      "lost_ids": [],
+      "answer_status_before": 120,
+      "answer_status_after": 120
+    },
+    "stored_to_both": {
+      "replies_changed": 0,
+      "claims_gained": 0,
+      "claims_lost": 0,
+      "changed_ids": [],
+      "gained_ids": [],
+      "lost_ids": [],
+      "answer_status_before": 120,
+      "answer_status_after": 120
+    },
+    "claimless_clarify_placeholder_ids": [],
+    "disabled_matches_saved_baseline": true,
+    "confirmed_replay_equal": true,
+    "sha256": {
+      "/data/Dexmart/rag-post/gpu_job/fact2_c1/twin0/dev/answers.jsonl": "9e8d4ab4f872861b8bca5b022188ae34f1652c0bb91af83c44791fe22dcec0a0",
+      "/data/Dexmart/rag-post/eval/mvp3_dev.jsonl": "6e2144668af1e556d7c854f9d389023d88449ea6f0cb42e97f20f2ffcae61df8",
+      "/data/Dexmart/rag-post/mvp4.py": "1de5436675992f7e75eadb0ffb7d907ce74b1af611d5bc5b37b793bcb4b7033c",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/baseline_mvp4.py": "ae09d899264116266f8d8110a6adb0467b80ad393199b17ba7131824e0a222ff",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/recheck_runs.py": "724428152a68ee33489886af9e20e60f6d938beb62494de3552e186237dd4ea3"
+    }
+  },
+  {
+    "run": "hw1_c1_twin0",
+    "reply_count": 206,
+    "baseline_refresh": {
+      "replies_changed": 0,
+      "claims_gained": 0,
+      "claims_lost": 0,
+      "changed_ids": [],
+      "gained_ids": [],
+      "lost_ids": [],
+      "answer_status_before": 171,
+      "answer_status_after": 171
+    },
+    "rules": {
+      "rule_i": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 171,
+        "answer_status_after": 171
+      },
+      "rule_ii": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 171,
+        "answer_status_after": 171
+      },
+      "both": {
+        "replies_changed": 0,
+        "claims_gained": 0,
+        "claims_lost": 0,
+        "changed_ids": [],
+        "gained_ids": [],
+        "lost_ids": [],
+        "answer_status_before": 171,
+        "answer_status_after": 171
+      }
+    },
+    "rule_ii_after_i": {
+      "replies_changed": 0,
+      "claims_gained": 0,
+      "claims_lost": 0,
+      "changed_ids": [],
+      "gained_ids": [],
+      "lost_ids": [],
+      "answer_status_before": 171,
+      "answer_status_after": 171
+    },
+    "stored_to_both": {
+      "replies_changed": 0,
+      "claims_gained": 0,
+      "claims_lost": 0,
+      "changed_ids": [],
+      "gained_ids": [],
+      "lost_ids": [],
+      "answer_status_before": 171,
+      "answer_status_after": 171
+    },
+    "claimless_clarify_placeholder_ids": [
+      "q3h2-046",
+      "q6h3-022",
+      "q6h3-046",
+      "q6h4-043",
+      "q6h4-045",
+      "q7h5-043"
+    ],
+    "disabled_matches_saved_baseline": true,
+    "confirmed_replay_equal": true,
+    "sha256": {
+      "/data/hw1-sealed/fact2_c1/twin0/hw1/answers.jsonl": "7420ef5b4364edf91c94a7da80f637e35c1388662907178361a6d3cdf00942b3",
+      "/data/hw1-sealed/fact2_c1/twin0/hw1/fact4_b/questions_from_requests.jsonl": "33685b605d451d751a806e8ca6c90782022f2d896e3c4b3d2c6032350edaacdf",
+      "/data/Dexmart/rag-post/mvp4.py": "1de5436675992f7e75eadb0ffb7d907ce74b1af611d5bc5b37b793bcb4b7033c",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/baseline_mvp4.py": "ae09d899264116266f8d8110a6adb0467b80ad393199b17ba7131824e0a222ff",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/recheck_runs.py": "724428152a68ee33489886af9e20e60f6d938beb62494de3552e186237dd4ea3"
+    }
+  },
+  {
+    "run": "f2_c1_twin0",
+    "reply_count": 211,
+    "baseline_refresh": {
+      "replies_changed": 0,
+      "claims_gained": 0,
+      "claims_lost": 0,
+      "changed_ids": [],
+      "gained_ids": [],
+      "lost_ids": [],
+      "answer_status_before": 160,
+      "answer_status_after": 160
+    },
+    "rules": {
+      "rule_i": {
+        "replies_changed": 1,
+        "claims_gained": 1,
+        "claims_lost": 0,
+        "changed_ids": [
+          "q8h7-001"
+        ],
+        "gained_ids": [
+          "q8h7-001"
+        ],
+        "lost_ids": [],
+        "answer_status_before": 160,
+        "answer_status_after": 161
+      },
+      "rule_ii": {
+        "replies_changed": 1,
+        "claims_gained": 1,
+        "claims_lost": 0,
+        "changed_ids": [
+          "q8h9-026"
+        ],
+        "gained_ids": [
+          "q8h9-026"
+        ],
+        "lost_ids": [],
+        "answer_status_before": 160,
+        "answer_status_after": 161
+      },
+      "both": {
+        "replies_changed": 2,
+        "claims_gained": 2,
+        "claims_lost": 0,
+        "changed_ids": [
+          "q8h7-001",
+          "q8h9-026"
+        ],
+        "gained_ids": [
+          "q8h7-001",
+          "q8h9-026"
+        ],
+        "lost_ids": [],
+        "answer_status_before": 160,
+        "answer_status_after": 162
+      }
+    },
+    "rule_ii_after_i": {
+      "replies_changed": 1,
+      "claims_gained": 1,
+      "claims_lost": 0,
+      "changed_ids": [
+        "q8h9-026"
+      ],
+      "gained_ids": [
+        "q8h9-026"
+      ],
+      "lost_ids": [],
+      "answer_status_before": 161,
+      "answer_status_after": 162
+    },
+    "stored_to_both": {
+      "replies_changed": 2,
+      "claims_gained": 2,
+      "claims_lost": 0,
+      "changed_ids": [
+        "q8h7-001",
+        "q8h9-026"
+      ],
+      "gained_ids": [
+        "q8h7-001",
+        "q8h9-026"
+      ],
+      "lost_ids": [],
+      "answer_status_before": 160,
+      "answer_status_after": 162
+    },
+    "claimless_clarify_placeholder_ids": [
+      "q8h8-086",
+      "q8h8-087",
+      "q8h9-098"
+    ],
+    "disabled_matches_saved_baseline": true,
+    "confirmed_replay_equal": true,
+    "sha256": {
+      "/data/mvp8-sealed/fact2_c1/twin0/f2/answers.jsonl": "e451f2a116453a1ef2181a168e0910769959861ec1a8d8a79526bfac493d99e6",
+      "/data/mvp8-sealed/fact2_c1/twin0/f2/fact4_b/questions_from_requests.jsonl": "4e8b95db43c6a715ad3f83c5ed1935c80f094d367b3c0242996f163e42f2c2ad",
+      "/data/Dexmart/rag-post/mvp4.py": "1de5436675992f7e75eadb0ffb7d907ce74b1af611d5bc5b37b793bcb4b7033c",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/baseline_mvp4.py": "ae09d899264116266f8d8110a6adb0467b80ad393199b17ba7131824e0a222ff",
+      "/data/Dexmart/rag-post/gpu_job/fact4_b/recheck_runs.py": "724428152a68ee33489886af9e20e60f6d938beb62494de3552e186237dd4ea3"
+    }
+  }
+]

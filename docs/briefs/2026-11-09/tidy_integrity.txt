@@ -1,0 +1,12 @@
+PASS: 42/42 archived files are byte-identical to their pre-move hashes.
+PASS: mvp3_gpu AST differs only in CODE manifest. DATA and all functions unchanged.
+PASS: test_llm1_host AST differs only in moved shell path strings.
+PASS: gpu_pack.sh is byte-identical after reversing the archived path strings.
+PASS: 5/5 shared symlink targets unchanged.
+PASS: no retained Python import resolves to a moved module (root, eval and qualified package paths checked).
+PASS: all 42 private-index changes are R100 renames; no tracked file deleted.
+PASS: changed tracked paths are exactly the 42 move sources plus the 6 allowed code/docs edits.
+PASS: FILEMAP gives exactly one table row for each of 78 retained tracked root files.
+PASS: final pack snapshot re-expanded identically (151 paths, 32 archived paths removed, no additions).
+PASS: git diff --check; edited shell and conftest Python syntax.
+Cleanup: private Git index and this worktree root __pycache__/.pytest_cache removed; shared symlinks untouched.

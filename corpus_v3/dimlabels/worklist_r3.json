@@ -1,0 +1,2159 @@
+[
+ {
+  "doc": "afs-ss-en",
+  "page": 4,
+  "fig": "p4-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/afs-ss-en/p4-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "190 max."
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "180.80 ±0.30"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "60"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "120 max."
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "6"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "1.20"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "2 max."
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "160 max."
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "15.60 max."
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "120 max."
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "46 max."
+   },
+   {
+    "row": 12,
+    "label": "",
+    "value": "1.20"
+   }
+  ],
+  "ask_rows": [
+   3,
+   4,
+   10
+  ]
+ },
+ {
+  "doc": "afs-ss-en",
+  "page": 4,
+  "fig": "p4-f2",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/afs-ss-en/p4-f2.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "2 max."
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "1.20"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "160 max."
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "15.60 max."
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "120 max."
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "46 max."
+   }
+  ],
+  "ask_rows": [
+   5,
+   6
+  ]
+ },
+ {
+  "doc": "afs-ss-en",
+  "page": 5,
+  "fig": "p5-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/afs-ss-en/p5-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "213 max."
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "203.80 ±0.30"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "60"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "6"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "120 max."
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "1.20"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "2 max."
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "183 max."
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "(17.75)"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "120 max."
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "46 max."
+   },
+   {
+    "row": 12,
+    "label": "",
+    "value": "1.20"
+   }
+  ],
+  "ask_rows": [
+   3,
+   5,
+   10
+  ]
+ },
+ {
+  "doc": "afs-ss-en",
+  "page": 5,
+  "fig": "p5-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/afs-ss-en/p5-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 13,
+    "label": "",
+    "value": "6"
+   },
+   {
+    "row": 14,
+    "label": "",
+    "value": "2 max."
+   },
+   {
+    "row": 15,
+    "label": "",
+    "value": "1.20"
+   },
+   {
+    "row": 16,
+    "label": "",
+    "value": "203.80 ±0.30"
+   },
+   {
+    "row": 17,
+    "label": "",
+    "value": "213 max."
+   },
+   {
+    "row": 18,
+    "label": "",
+    "value": "183 max."
+   },
+   {
+    "row": 19,
+    "label": "",
+    "value": "(17.75)"
+   },
+   {
+    "row": 20,
+    "label": "",
+    "value": "120 max."
+   },
+   {
+    "row": 21,
+    "label": "",
+    "value": "46 max."
+   }
+  ],
+  "ask_rows": [
+   20,
+   21
+  ]
+ },
+ {
+  "doc": "afs-ss-en",
+  "page": 6,
+  "fig": "p6-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/afs-ss-en/p6-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "213 max."
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "203.80 ±0.30"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "60"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "6"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "120 max."
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "1.20"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "2 max."
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "183 max."
+   }
+  ],
+  "ask_rows": [
+   3,
+   5
+  ]
+ },
+ {
+  "doc": "afs-ss-en",
+  "page": 6,
+  "fig": "p6-f2",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/afs-ss-en/p6-f2.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "(17.75)"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "120 max."
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "68 Max."
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "1.20"
+   }
+  ],
+  "ask_rows": [
+   2
+  ]
+ },
+ {
+  "doc": "afs-ss-en",
+  "page": 6,
+  "fig": "p6-f3",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/afs-ss-en/p6-f3.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "6"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "1.20"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "2 max."
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "203.80 ±0.30"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "213 max."
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "183 max."
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "(17.75)"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "120 max."
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "68 Max."
+   }
+  ],
+  "ask_rows": [
+   8,
+   9
+  ]
+ },
+ {
+  "doc": "bvp-ss-en",
+  "page": 5,
+  "fig": "p5-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/bvp-ss-en/p5-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "240.50 max."
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "226 +/- 0.20"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "180.60"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "71 max."
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "5"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "140.50 max."
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "116 +/- 0.20"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "5-M5"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "4-phi5"
+   }
+  ],
+  "ask_rows": [
+   4,
+   5
+  ]
+ },
+ {
+  "doc": "bvp-ss-zh",
+  "page": 5,
+  "fig": "p5-f1",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/bvp-ss-zh/p5-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "240.50 max."
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "226 +/- 0.20"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "180.60"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "140.50 max."
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "116 +/- 0.20"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "71 max."
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "5"
+   },
+   {
+    "row": 8,
+    "label": "5-M5",
+    "value": ""
+   },
+   {
+    "row": 9,
+    "label": "4-phi5",
+    "value": ""
+   }
+  ],
+  "ask_rows": [
+   6,
+   7
+  ]
+ },
+ {
+  "doc": "dev-ss",
+  "page": 6,
+  "fig": "p6-f1",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/dev-ss/p6-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "172.5"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "10.6"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "118.0"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "88.5"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "18.9"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "16.4"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "10.2 Max."
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "45.6"
+   }
+  ],
+  "ask_rows": [
+   6,
+   7
+  ]
+ },
+ {
+  "doc": "dev-ss",
+  "page": 6,
+  "fig": "p6-f2",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/dev-ss/p6-f2.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "3.0"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "35.7 ±0.3"
+   }
+  ],
+  "ask_rows": [
+   2
+  ]
+ },
+ {
+  "doc": "dev-ss",
+  "page": 6,
+  "fig": "p6-f4",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/dev-ss/p6-f4.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "10.20"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "172.50 ±0.20"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "3.00"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "3.00"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "12.00"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "7.80"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "17.71"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "45.60"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "4.20"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "35.70 ±0.30"
+   }
+  ],
+  "ask_rows": [
+   1,
+   7,
+   10
+  ]
+ },
+ {
+  "doc": "dev-um-en",
+  "page": 6,
+  "fig": "p6-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/dev-um-en/p6-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "185 ±0.50"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "118 ±0.50"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "120.80 ±0.50"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "16.35[中英版不一致：zh p7 = 16.4；en p6 = 16.35]"
+   }
+  ],
+  "ask_rows": [
+   3,
+   4
+  ]
+ },
+ {
+  "doc": "dev-um-en",
+  "page": 6,
+  "fig": "p6-f2",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/dev-um-en/p6-f2.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "35.70 ±0.30"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "3"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "3"
+   }
+  ],
+  "ask_rows": [
+   1
+  ]
+ },
+ {
+  "doc": "dev-um-en",
+  "page": 6,
+  "fig": "p6-f4",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/dev-um-en/p6-f4.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "185 ±0.50"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "172.50 ±0.20"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "17"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "78 ±0.20"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "118 ±0.50"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "120.80 ±0.50"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "8"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "4.20"
+   }
+  ],
+  "ask_rows": [
+   6,
+   7
+  ]
+ },
+ {
+  "doc": "dev-um-en",
+  "page": 6,
+  "fig": "p6-f5",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/dev-um-en/p6-f5.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "35.70 ±0.30"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "3"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "3"
+   }
+  ],
+  "ask_rows": [
+   1
+  ]
+ },
+ {
+  "doc": "dev-um-en",
+  "page": 6,
+  "fig": "p6-f6",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/dev-um-en/p6-f6.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "4.20"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "12"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "14.10"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "172.50 ±0.20"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "45.60"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "21.60"
+   }
+  ],
+  "ask_rows": [
+   3,
+   6
+  ]
+ },
+ {
+  "doc": "dev-um-zh",
+  "page": 7,
+  "fig": "p7-f1",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/dev-um-zh/p7-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "88.5"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "118.0"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "10.6"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "185.0"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "172.5"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "18.9"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "3.0"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "(45.6)"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "3.0"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "35.7 ±0.3"
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "10.2 Max."
+   },
+   {
+    "row": 12,
+    "label": "",
+    "value": "16.4[中英版不一致：zh p7 = 16.4；en p6 = 16.35]"
+   },
+   {
+    "row": 13,
+    "label": "",
+    "value": "185 ±0.50"
+   },
+   {
+    "row": 14,
+    "label": "",
+    "value": "172.50 ±0.20"
+   },
+   {
+    "row": 15,
+    "label": "",
+    "value": "4.20"
+   },
+   {
+    "row": 16,
+    "label": "",
+    "value": "12"
+   },
+   {
+    "row": 17,
+    "label": "",
+    "value": "3"
+   },
+   {
+    "row": 18,
+    "label": "",
+    "value": "3"
+   },
+   {
+    "row": 19,
+    "label": "",
+    "value": "35.70 ±0.30"
+   },
+   {
+    "row": 20,
+    "label": "",
+    "value": "14.10"
+   },
+   {
+    "row": 21,
+    "label": "",
+    "value": "172.50 ±0.20"
+   },
+   {
+    "row": 22,
+    "label": "",
+    "value": "(45.60)"
+   },
+   {
+    "row": 23,
+    "label": "",
+    "value": "(21.60)"
+   },
+   {
+    "row": 24,
+    "label": "",
+    "value": "17"
+   },
+   {
+    "row": 25,
+    "label": "",
+    "value": "78 ±0.20"
+   },
+   {
+    "row": 26,
+    "label": "",
+    "value": "118 ±0.50"
+   },
+   {
+    "row": 27,
+    "label": "",
+    "value": "120.80 ±0.50"
+   },
+   {
+    "row": 28,
+    "label": "",
+    "value": "8"
+   },
+   {
+    "row": 29,
+    "label": "",
+    "value": "4.20"
+   }
+  ],
+  "ask_rows": [
+   10,
+   11,
+   12,
+   19,
+   20,
+   23,
+   27,
+   28
+  ]
+ },
+ {
+  "doc": "ev-ss-en",
+  "page": 5,
+  "fig": "p5-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-ss-en/p5-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "3.10"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "2.00 max."
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "(27.80)"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "(6.00)"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "167.20 ±0.30"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "Ø 6.00"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "45.50"
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "22.50 ±0.20"
+   }
+  ],
+  "ask_rows": [
+   9
+  ]
+ },
+ {
+  "doc": "ev-ss-en",
+  "page": 5,
+  "fig": "p5-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-ss-en/p5-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 12,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 13,
+    "label": "",
+    "value": "2.00 max."
+   },
+   {
+    "row": 14,
+    "label": "",
+    "value": "167.20 ±0.30"
+   },
+   {
+    "row": 15,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 16,
+    "label": "",
+    "value": "49.30 ±0.30"
+   },
+   {
+    "row": 17,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 18,
+    "label": "",
+    "value": "Ø 6.00"
+   },
+   {
+    "row": 19,
+    "label": "",
+    "value": "(27.80)"
+   },
+   {
+    "row": 20,
+    "label": "",
+    "value": "(6.00)"
+   },
+   {
+    "row": 21,
+    "label": "",
+    "value": "45.50"
+   }
+  ],
+  "ask_rows": [
+   16,
+   18
+  ]
+ },
+ {
+  "doc": "ev-ss-en",
+  "page": 19,
+  "fig": "p19-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-ss-en/p19-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "3.10"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "(2.00)"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "(28.90)"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "Ø 6.00"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "45.50"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "22.50 ±0.20"
+   }
+  ],
+  "ask_rows": [
+   7
+  ]
+ },
+ {
+  "doc": "ev-ss-zh",
+  "page": 4,
+  "fig": "p4-f1",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-ss-zh/p4-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "3.10"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "2.00 max."
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "(27.80)"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "(6.00)"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "167.20 ±0.30"
+   },
+   {
+    "row": 9,
+    "label": "Ø",
+    "value": "6.00"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "45.50"
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "22.50 ±0.20"
+   }
+  ],
+  "ask_rows": [
+   9
+  ]
+ },
+ {
+  "doc": "ev-ss-zh",
+  "page": 4,
+  "fig": "p4-f2",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-ss-zh/p4-f2.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "167.20 ±0.30"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "2.00 max."
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "49.30 ±0.30"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 7,
+    "label": "Ø",
+    "value": "6.00"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "(27.80)"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "(6.00)"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "45.50"
+   }
+  ],
+  "ask_rows": [
+   5,
+   7
+  ]
+ },
+ {
+  "doc": "ev-ss-zh",
+  "page": 13,
+  "fig": "p13-f2",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-ss-zh/p13-f2.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "Ø",
+    "value": "6.00"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "45.50"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "22.50 ±0.20"
+   }
+  ],
+  "ask_rows": [
+   1
+  ]
+ },
+ {
+  "doc": "ev-ss-zh",
+  "page": 13,
+  "fig": "p13-f4",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-ss-zh/p13-f4.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "(2.00)"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "167.20 ±0.30"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "49.30 ±0.30"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 7,
+    "label": "Ø",
+    "value": "6.00"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "(28.90)"
+   }
+  ],
+  "ask_rows": [
+   5,
+   7
+  ]
+ },
+ {
+  "doc": "ev-um",
+  "page": 7,
+  "fig": "p7-f1",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-um/p7-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "3.10"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "2.00 max."
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "27.80"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "6.00"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "22.50±0.20"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "45.50"
+   },
+   {
+    "row": 10,
+    "label": "Ø",
+    "value": "6.00"
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "167.20±0.30"
+   },
+   {
+    "row": 12,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 13,
+    "label": "",
+    "value": "2.00 max."
+   },
+   {
+    "row": 14,
+    "label": "",
+    "value": "167.20±0.30"
+   },
+   {
+    "row": 15,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 16,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 17,
+    "label": "",
+    "value": "49.30±0.30"
+   },
+   {
+    "row": 18,
+    "label": "Ø",
+    "value": "6.00"
+   },
+   {
+    "row": 19,
+    "label": "",
+    "value": "27.80"
+   },
+   {
+    "row": 20,
+    "label": "",
+    "value": "6.00"
+   },
+   {
+    "row": 21,
+    "label": "",
+    "value": "45.50"
+   }
+  ],
+  "ask_rows": [
+   10,
+   17,
+   18
+  ]
+ },
+ {
+  "doc": "ev-um",
+  "page": 8,
+  "fig": "p8-f8",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-um/p8-f8.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "Ø",
+    "value": "12 max."
+   },
+   {
+    "row": 2,
+    "label": "Ø",
+    "value": "6.40 max."
+   }
+  ],
+  "ask_rows": [
+   2
+  ]
+ },
+ {
+  "doc": "ev-um",
+  "page": 56,
+  "fig": "p56-f1",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-um/p56-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "3.10"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "(2.00)"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "(28.90)"
+   },
+   {
+    "row": 7,
+    "label": "Ø",
+    "value": "Ø6.00"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "45.50"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "22.50±0.20"
+   }
+  ],
+  "ask_rows": [
+   7
+  ]
+ },
+ {
+  "doc": "ev-um",
+  "page": 56,
+  "fig": "p56-f1",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/ev-um/p56-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 10,
+    "label": "",
+    "value": "(2.00)"
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "176.50"
+   },
+   {
+    "row": 12,
+    "label": "",
+    "value": "167.20±0.30"
+   },
+   {
+    "row": 13,
+    "label": "",
+    "value": "145.70"
+   },
+   {
+    "row": 14,
+    "label": "",
+    "value": "49.30±0.30"
+   },
+   {
+    "row": 15,
+    "label": "",
+    "value": "102.80"
+   },
+   {
+    "row": 16,
+    "label": "",
+    "value": "(28.90)"
+   },
+   {
+    "row": 17,
+    "label": "Ø",
+    "value": "Ø6.00"
+   },
+   {
+    "row": 18,
+    "label": "",
+    "value": "45.50"
+   }
+  ],
+  "ask_rows": [
+   14,
+   17
+  ]
+ },
+ {
+  "doc": "lc1-ss",
+  "page": 5,
+  "fig": "p5-f4",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/lc1-ss/p5-f4.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "27.3"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "59.0"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "25.4"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "19.6"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "84.0"
+   }
+  ],
+  "ask_rows": [
+   1
+  ]
+ },
+ {
+  "doc": "m1-ss",
+  "page": 5,
+  "fig": "p5-f1",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/m1-ss/p5-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "75.0"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "54.8"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "4.8"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "4.1"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "7.8"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "3.5"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "74.0"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "83.0"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "4.1"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "50.0"
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "62.9"
+   },
+   {
+    "row": 12,
+    "label": "",
+    "value": "4.0"
+   }
+  ],
+  "ask_rows": [
+   1
+  ]
+ },
+ {
+  "doc": "m1-um-en",
+  "page": 7,
+  "fig": "p7-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/m1-um-en/p7-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "75.0"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "54.8"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "4.8"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "4.1"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "7.8"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "3.5"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "74.0"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "83.0"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "4.1"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "4.0"
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "50.0"
+   },
+   {
+    "row": 12,
+    "label": "",
+    "value": "62.9"
+   },
+   {
+    "row": 13,
+    "label": "",
+    "value": "65.9"
+   },
+   {
+    "row": 14,
+    "label": "",
+    "value": "90.0"
+   },
+   {
+    "row": 15,
+    "label": "",
+    "value": "23.46"
+   },
+   {
+    "row": 16,
+    "label": "",
+    "value": "32.62"
+   },
+   {
+    "row": 17,
+    "label": "",
+    "value": "62.9"
+   },
+   {
+    "row": 18,
+    "label": "",
+    "value": "72.3"
+   }
+  ],
+  "ask_rows": [
+   1,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18
+  ]
+ },
+ {
+  "doc": "m1-um-zh",
+  "page": 7,
+  "fig": "p7-f1",
+  "language": "zh",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/m1-um-zh/p7-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "75.0"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "54.8"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "4.8"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "4.1"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "7.8"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "3.5"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "74.0"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "83.0"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "4.1"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "50.0"
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "62.9"
+   },
+   {
+    "row": 12,
+    "label": "",
+    "value": "4.0"
+   },
+   {
+    "row": 13,
+    "label": "",
+    "value": "65.9"
+   },
+   {
+    "row": 14,
+    "label": "",
+    "value": "90.0"
+   },
+   {
+    "row": 15,
+    "label": "",
+    "value": "62.9"
+   },
+   {
+    "row": 16,
+    "label": "",
+    "value": "72.3"
+   },
+   {
+    "row": 17,
+    "label": "",
+    "value": "23.46"
+   },
+   {
+    "row": 18,
+    "label": "",
+    "value": "32.62"
+   }
+  ],
+  "ask_rows": [
+   1
+  ]
+ },
+ {
+  "doc": "oms2-ss",
+  "page": 4,
+  "fig": "p4-f1",
+  "language": "en",
+  "images": [
+   "/data/Dexmart/rag/corpus_v3/figs/oms2-ss/p4-f1.png"
+  ],
+  "image_kind": "crop",
+  "rows": [
+   {
+    "row": 1,
+    "label": "",
+    "value": "60.98"
+   },
+   {
+    "row": 2,
+    "label": "",
+    "value": "1.60"
+   },
+   {
+    "row": 3,
+    "label": "",
+    "value": "75.00"
+   },
+   {
+    "row": 4,
+    "label": "",
+    "value": "15.63"
+   },
+   {
+    "row": 5,
+    "label": "",
+    "value": "Ø2.25"
+   },
+   {
+    "row": 6,
+    "label": "",
+    "value": "23.25"
+   },
+   {
+    "row": 7,
+    "label": "",
+    "value": "21.25"
+   },
+   {
+    "row": 8,
+    "label": "",
+    "value": "28.00"
+   },
+   {
+    "row": 9,
+    "label": "",
+    "value": "42.50"
+   },
+   {
+    "row": 10,
+    "label": "",
+    "value": "46.24"
+   },
+   {
+    "row": 11,
+    "label": "",
+    "value": "21.23"
+   },
+   {
+    "row": 12,
+    "label": "",
+    "value": "21.98"
+   },
+   {
+    "row": 13,
+    "label": "",
+    "value": "23.25"
+   },
+   {
+    "row": 14,
+    "label": "",
+    "value": "44.81"
+   },
+   {
+    "row": 15,
+    "label": "",
+    "value": "54.76"
+   }
+  ],
+  "ask_rows": [
+   10,
+   14,
+   15
+  ]
+ }
+]

@@ -76,8 +76,8 @@ NOTE: This is a preliminary specification. All specifications in this document a
 [圖] Dimension (mm)
 | Dimension | Value |
 |---|---|
-| | 57 |
-| | 18 |
+| [判讀] overall width | 57 |
+| [判讀] hole diameter | 18 |
 <!-- /fig -->
 
 <!-- fig doc_id=rms1-ss-en page=4 id=p4-f2 kind=other -->
@@ -92,7 +92,7 @@ ENC Port
 [圖] Dimension (mm)
 | Dimension | Value |
 |---|---|
-| | 22.57 |
+| [判讀] overall height | 22.57 |
 <!-- /fig -->
 
 <!-- fig doc_id=rms1-ss-en page=4 id=p4-f4 kind=dimension -->
@@ -100,14 +100,14 @@ ENC Port
 | Dimension | Value |
 |---|---|
 | | 130° |
-| | Ø2.7 |
-| | Ø2.4 |
+| [判讀] hole diameter | Ø2.7 |
+| [判讀] hole diameter | Ø2.4 |
 | | 20.85 |
 | | 26 |
 | | 13.48 |
 | | 79° |
 | | 151° |
-| | Ø2.4 |
+| [判讀] hole diameter | Ø2.4 |
 <!-- /fig -->
 
 <!-- page 5 -->

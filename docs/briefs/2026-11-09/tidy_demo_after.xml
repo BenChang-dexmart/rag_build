@@ -1,0 +1,884 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="15" failures="7" skipped="0" tests="28" time="3.997" timestamp="2026-11-09T10:07:25.728064+08:00" hostname="BenChang"><testcase classname="demo.test_demo.TestDemo" name="test_ask_dev_pass_question_matches_run12" time="0.018"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_ask_no_product_returns_clarify" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_ask_overlong_question_refused" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_clarify_followup_always_joins_the_reply" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_general_mode_matches_the_default_path" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_get_routes" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_inferred_followup_joins_only_a_product_and_filler" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_inferred_followup_with_a_new_question_does_not_join" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_real_path" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_reason_environment_still_forces_reasoning_for_general_requests" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_replay_llm" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_resolved_pending_question_is_length_checked" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_retrieval_markers_do_not_leak_between_requests" time="0.000"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_think_mode_keeps_operator_enabled_thinking" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestDemo" name="test_think_mode_routes_to_reason_with_graph2_for_one_request" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'&quot;">cls = &lt;class 'test_demo.TestDemo'&gt;
+
+    @classmethod
+    def setUpClass(cls) -&gt; None:
+        cls.dev_by_id = {q["id"]: q for q in mvp3_gpu.dev()}
+        cls.run12_by_id = {r["id"]: r for r in _load_jsonl(RUN12_FILE)}
+        cls.reqs_by_key = {
+&gt;           r["key"]: r for r in _load_jsonl(ROOT / "gpu_job" / "mvp4_requests_run12.jsonl") if r.get("key", "").startswith("qwen3.6-27b|")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+
+demo/test_demo.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/test_demo.py:42: in _load_jsonl
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/mvp4_requests_run12.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError</error></testcase><testcase classname="demo.test_demo.TestFollowupAndModes" name="test_clarify_always_joins_any_reply" time="0.012" /><testcase classname="demo.test_demo.TestFollowupAndModes" name="test_general_request_completes_while_think_request_is_in_progress" time="0.006" /><testcase classname="demo.test_demo.TestFollowupAndModes" name="test_inferred_followup_requires_only_product_and_filler" time="0.452"><failure message="ModuleNotFoundError: No module named 'bv2'">self = &lt;test_demo.TestFollowupAndModes testMethod=test_inferred_followup_requires_only_product_and_filler&gt;
+
+    def test_inferred_followup_requires_only_product_and_filler(self) -&gt; None:
+        pending = "額定轉矩是多少？"
+        state = {"pending": pending, "candidates": ["m1"], "inferred": True}
+        for turn in ("M1", "我用的是 M1", "是 RMS1 的", "I use DEV", "we use M1", "our model is RMS1"):
+            with self.subTest(turn=turn):
+                self.assertTrue(reason.named_products(turn, self.engine), turn)
+&gt;               self.assertEqual(resolve_followup_question(turn, state, self.engine), f"{turn} {pending}")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+demo/test_demo.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/server.py:89: in resolve_followup_question
+    if products and _product_only_turn(question, products, reason):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/server.py:67: in _product_only_turn
+    import mvp_answer
+mvp_answer.py:14: in &lt;module&gt;
+    import answer_check as AC
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Generation-1 items 6-8 (MILESTONES): deterministic answer checks on step-1 claims. No LLM, no network.
+    
+    check(claims, package, setting=..., g1a_record=..., lookup_index=...) -&gt; {"ok", "codes", "failures", "parsed"}
+      C1 citation, C2 support span, C3 product, C4 lookup restrictions, C5 lookup authorisation, C6 policy, C7 form.
+    Any failed claim fails the whole answer (no partial answers, G-3). Failure details carry codes, claim ids and the failing
+    tokens (for the one D9 rewrite); never question text.
+    
+    What these checks cannot catch (item 8, stated in every report): co-location in one span does not prove the value answers
+    the asked attribute or condition; negation and unsupported paraphrase without numbers or identifiers can pass; D9 helps
+    only when a check fires; semantic faithfulness is judge-assessed; the judges are not independent ground truth.
+    """
+    from __future__ import annotations
+    
+    import json
+    import re
+    import sys
+    import unicodedata
+    from pathlib import Path
+    
+    import retrieve as r
+    import tokenizer
+    
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval"))
+&gt;   import bv2  # noqa: E402  Benchmark-8 item 10 normaliser (_prov_forms, _alias_re): the same value forms the answer keys use
+    ^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'bv2'
+
+answer_check.py:24: ModuleNotFoundError</failure><failure message="ModuleNotFoundError: No module named 'bv2'">self = &lt;test_demo.TestFollowupAndModes testMethod=test_inferred_followup_requires_only_product_and_filler&gt;
+
+    def test_inferred_followup_requires_only_product_and_filler(self) -&gt; None:
+        pending = "額定轉矩是多少？"
+        state = {"pending": pending, "candidates": ["m1"], "inferred": True}
+        for turn in ("M1", "我用的是 M1", "是 RMS1 的", "I use DEV", "we use M1", "our model is RMS1"):
+            with self.subTest(turn=turn):
+                self.assertTrue(reason.named_products(turn, self.engine), turn)
+&gt;               self.assertEqual(resolve_followup_question(turn, state, self.engine), f"{turn} {pending}")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+demo/test_demo.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/server.py:89: in resolve_followup_question
+    if products and _product_only_turn(question, products, reason):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/server.py:67: in _product_only_turn
+    import mvp_answer
+mvp_answer.py:14: in &lt;module&gt;
+    import answer_check as AC
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Generation-1 items 6-8 (MILESTONES): deterministic answer checks on step-1 claims. No LLM, no network.
+    
+    check(claims, package, setting=..., g1a_record=..., lookup_index=...) -&gt; {"ok", "codes", "failures", "parsed"}
+      C1 citation, C2 support span, C3 product, C4 lookup restrictions, C5 lookup authorisation, C6 policy, C7 form.
+    Any failed claim fails the whole answer (no partial answers, G-3). Failure details carry codes, claim ids and the failing
+    tokens (for the one D9 rewrite); never question text.
+    
+    What these checks cannot catch (item 8, stated in every report): co-location in one span does not prove the value answers
+    the asked attribute or condition; negation and unsupported paraphrase without numbers or identifiers can pass; D9 helps
+    only when a check fires; semantic faithfulness is judge-assessed; the judges are not independent ground truth.
+    """
+    from __future__ import annotations
+    
+    import json
+    import re
+    import sys
+    import unicodedata
+    from pathlib import Path
+    
+    import retrieve as r
+    import tokenizer
+    
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval"))
+&gt;   import bv2  # noqa: E402  Benchmark-8 item 10 normaliser (_prov_forms, _alias_re): the same value forms the answer keys use
+    ^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'bv2'
+
+answer_check.py:24: ModuleNotFoundError</failure><failure message="ModuleNotFoundError: No module named 'bv2'">self = &lt;test_demo.TestFollowupAndModes testMethod=test_inferred_followup_requires_only_product_and_filler&gt;
+
+    def test_inferred_followup_requires_only_product_and_filler(self) -&gt; None:
+        pending = "額定轉矩是多少？"
+        state = {"pending": pending, "candidates": ["m1"], "inferred": True}
+        for turn in ("M1", "我用的是 M1", "是 RMS1 的", "I use DEV", "we use M1", "our model is RMS1"):
+            with self.subTest(turn=turn):
+                self.assertTrue(reason.named_products(turn, self.engine), turn)
+&gt;               self.assertEqual(resolve_followup_question(turn, state, self.engine), f"{turn} {pending}")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+demo/test_demo.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/server.py:89: in resolve_followup_question
+    if products and _product_only_turn(question, products, reason):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/server.py:67: in _product_only_turn
+    import mvp_answer
+mvp_answer.py:14: in &lt;module&gt;
+    import answer_check as AC
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Generation-1 items 6-8 (MILESTONES): deterministic answer checks on step-1 claims. No LLM, no network.
+    
+    check(claims, package, setting=..., g1a_record=..., lookup_index=...) -&gt; {"ok", "codes", "failures", "parsed"}
+      C1 citation, C2 support span, C3 product, C4 lookup restrictions, C5 lookup authorisation, C6 policy, C7 form.
+    Any failed claim fails the whole answer (no partial answers, G-3). Failure details carry codes, claim ids and the failing
+    tokens (for the one D9 rewrite); never question text.
+    
+    What these checks cannot catch (item 8, stated in every report): co-location in one span does not prove the value answers
+    the asked attribute or condition; negation and unsupported paraphrase without numbers or identifiers can pass; D9 helps
+    only when a check fires; semantic faithfulness is judge-assessed; the judges are not independent ground truth.
+    """
+    from __future__ import annotations
+    
+    import json
+    import re
+    import sys
+    import unicodedata
+    from pathlib import Path
+    
+    import retrieve as r
+    import tokenizer
+    
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval"))
+&gt;   import bv2  # noqa: E402  Benchmark-8 item 10 normaliser (_prov_forms, _alias_re): the same value forms the answer keys use
+    ^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'bv2'
+
+answer_check.py:24: ModuleNotFoundError</failure><failure message="ModuleNotFoundError: No module named 'bv2'">self = &lt;test_demo.TestFollowupAndModes testMethod=test_inferred_followup_requires_only_product_and_filler&gt;
+
+    def test_inferred_followup_requires_only_product_and_filler(self) -&gt; None:
+        pending = "額定轉矩是多少？"
+        state = {"pending": pending, "candidates": ["m1"], "inferred": True}
+        for turn in ("M1", "我用的是 M1", "是 RMS1 的", "I use DEV", "we use M1", "our model is RMS1"):
+            with self.subTest(turn=turn):
+                self.assertTrue(reason.named_products(turn, self.engine), turn)
+&gt;               self.assertEqual(resolve_followup_question(turn, state, self.engine), f"{turn} {pending}")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+demo/test_demo.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/server.py:89: in resolve_followup_question
+    if products and _product_only_turn(question, products, reason):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/server.py:67: in _product_only_turn
+    import mvp_answer
+mvp_answer.py:14: in &lt;module&gt;
+    import answer_check as AC
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Generation-1 items 6-8 (MILESTONES): deterministic answer checks on step-1 claims. No LLM, no network.
+    
+    check(claims, package, setting=..., g1a_record=..., lookup_index=...) -&gt; {"ok", "codes", "failures", "parsed"}
+      C1 citation, C2 support span, C3 product, C4 lookup restrictions, C5 lookup authorisation, C6 policy, C7 form.
+    Any failed claim fails the whole answer (no partial answers, G-3). Failure details carry codes, claim ids and the failing
+    tokens (for the one D9 rewrite); never question text.
+    
+    What these checks cannot catch (item 8, stated in every report): co-location in one span does not prove the value answers
+    the asked attribute or condition; negation and unsupported paraphrase without numbers or identifiers can pass; D9 helps
+    only when a check fires; semantic faithfulness is judge-assessed; the judges are not independent ground truth.
+    """
+    from __future__ import annotations
+    
+    import json
+    import re
+    import sys
+    import unicodedata
+    from pathlib import Path
+    
+    import retrieve as r
+    import tokenizer
+    
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval"))
+&gt;   import bv2  # noqa: E402  Benchmark-8 item 10 normaliser (_prov_forms, _alias_re): the same value forms the answer keys use
+    ^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'bv2'
+
+answer_check.py:24: ModuleNotFoundError</failure><failure message="ModuleNotFoundError: No module named 'bv2'">self = &lt;test_demo.TestFollowupAndModes testMethod=test_inferred_followup_requires_only_product_and_filler&gt;
+
+    def test_inferred_followup_requires_only_product_and_filler(self) -&gt; None:
+        pending = "額定轉矩是多少？"
+        state = {"pending": pending, "candidates": ["m1"], "inferred": True}
+        for turn in ("M1", "我用的是 M1", "是 RMS1 的", "I use DEV", "we use M1", "our model is RMS1"):
+            with self.subTest(turn=turn):
+                self.assertTrue(reason.named_products(turn, self.engine), turn)
+&gt;               self.assertEqual(resolve_followup_question(turn, state, self.engine), f"{turn} {pending}")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+demo/test_demo.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/server.py:89: in resolve_followup_question
+    if products and _product_only_turn(question, products, reason):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/server.py:67: in _product_only_turn
+    import mvp_answer
+mvp_answer.py:14: in &lt;module&gt;
+    import answer_check as AC
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Generation-1 items 6-8 (MILESTONES): deterministic answer checks on step-1 claims. No LLM, no network.
+    
+    check(claims, package, setting=..., g1a_record=..., lookup_index=...) -&gt; {"ok", "codes", "failures", "parsed"}
+      C1 citation, C2 support span, C3 product, C4 lookup restrictions, C5 lookup authorisation, C6 policy, C7 form.
+    Any failed claim fails the whole answer (no partial answers, G-3). Failure details carry codes, claim ids and the failing
+    tokens (for the one D9 rewrite); never question text.
+    
+    What these checks cannot catch (item 8, stated in every report): co-location in one span does not prove the value answers
+    the asked attribute or condition; negation and unsupported paraphrase without numbers or identifiers can pass; D9 helps
+    only when a check fires; semantic faithfulness is judge-assessed; the judges are not independent ground truth.
+    """
+    from __future__ import annotations
+    
+    import json
+    import re
+    import sys
+    import unicodedata
+    from pathlib import Path
+    
+    import retrieve as r
+    import tokenizer
+    
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval"))
+&gt;   import bv2  # noqa: E402  Benchmark-8 item 10 normaliser (_prov_forms, _alias_re): the same value forms the answer keys use
+    ^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'bv2'
+
+answer_check.py:24: ModuleNotFoundError</failure><failure message="ModuleNotFoundError: No module named 'bv2'">self = &lt;test_demo.TestFollowupAndModes testMethod=test_inferred_followup_requires_only_product_and_filler&gt;
+
+    def test_inferred_followup_requires_only_product_and_filler(self) -&gt; None:
+        pending = "額定轉矩是多少？"
+        state = {"pending": pending, "candidates": ["m1"], "inferred": True}
+        for turn in ("M1", "我用的是 M1", "是 RMS1 的", "I use DEV", "we use M1", "our model is RMS1"):
+            with self.subTest(turn=turn):
+                self.assertTrue(reason.named_products(turn, self.engine), turn)
+&gt;               self.assertEqual(resolve_followup_question(turn, state, self.engine), f"{turn} {pending}")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+demo/test_demo.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/server.py:89: in resolve_followup_question
+    if products and _product_only_turn(question, products, reason):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/server.py:67: in _product_only_turn
+    import mvp_answer
+mvp_answer.py:14: in &lt;module&gt;
+    import answer_check as AC
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Generation-1 items 6-8 (MILESTONES): deterministic answer checks on step-1 claims. No LLM, no network.
+    
+    check(claims, package, setting=..., g1a_record=..., lookup_index=...) -&gt; {"ok", "codes", "failures", "parsed"}
+      C1 citation, C2 support span, C3 product, C4 lookup restrictions, C5 lookup authorisation, C6 policy, C7 form.
+    Any failed claim fails the whole answer (no partial answers, G-3). Failure details carry codes, claim ids and the failing
+    tokens (for the one D9 rewrite); never question text.
+    
+    What these checks cannot catch (item 8, stated in every report): co-location in one span does not prove the value answers
+    the asked attribute or condition; negation and unsupported paraphrase without numbers or identifiers can pass; D9 helps
+    only when a check fires; semantic faithfulness is judge-assessed; the judges are not independent ground truth.
+    """
+    from __future__ import annotations
+    
+    import json
+    import re
+    import sys
+    import unicodedata
+    from pathlib import Path
+    
+    import retrieve as r
+    import tokenizer
+    
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval"))
+&gt;   import bv2  # noqa: E402  Benchmark-8 item 10 normaliser (_prov_forms, _alias_re): the same value forms the answer keys use
+    ^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'bv2'
+
+answer_check.py:24: ModuleNotFoundError</failure></testcase><testcase classname="demo.test_demo.TestFollowupAndModes" name="test_inferred_full_question_stays_new" time="0.012"><failure message="ModuleNotFoundError: No module named 'bv2'">self = &lt;test_demo.TestFollowupAndModes testMethod=test_inferred_full_question_stays_new&gt;
+
+    def test_inferred_full_question_stays_new(self) -&gt; None:
+        turn = "M1 的 CAN 鮑率怎麼設？"
+        self.assertTrue(reason.named_products(turn, self.engine), turn)
+        self.assertEqual(
+&gt;           resolve_followup_question(turn, {"pending": "額定轉矩是多少？", "inferred": True}, self.engine),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            turn,
+        )
+
+demo/test_demo.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/server.py:89: in resolve_followup_question
+    if products and _product_only_turn(question, products, reason):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demo/server.py:67: in _product_only_turn
+    import mvp_answer
+mvp_answer.py:14: in &lt;module&gt;
+    import answer_check as AC
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Generation-1 items 6-8 (MILESTONES): deterministic answer checks on step-1 claims. No LLM, no network.
+    
+    check(claims, package, setting=..., g1a_record=..., lookup_index=...) -&gt; {"ok", "codes", "failures", "parsed"}
+      C1 citation, C2 support span, C3 product, C4 lookup restrictions, C5 lookup authorisation, C6 policy, C7 form.
+    Any failed claim fails the whole answer (no partial answers, G-3). Failure details carry codes, claim ids and the failing
+    tokens (for the one D9 rewrite); never question text.
+    
+    What these checks cannot catch (item 8, stated in every report): co-location in one span does not prove the value answers
+    the asked attribute or condition; negation and unsupported paraphrase without numbers or identifiers can pass; D9 helps
+    only when a check fires; semantic faithfulness is judge-assessed; the judges are not independent ground truth.
+    """
+    from __future__ import annotations
+    
+    import json
+    import re
+    import sys
+    import unicodedata
+    from pathlib import Path
+    
+    import retrieve as r
+    import tokenizer
+    
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval"))
+&gt;   import bv2  # noqa: E402  Benchmark-8 item 10 normaliser (_prov_forms, _alias_re): the same value forms the answer keys use
+    ^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'bv2'
+
+answer_check.py:24: ModuleNotFoundError</failure></testcase><testcase classname="demo.test_demo.TestFollowupAndModes" name="test_mode_dispatch_passes_parameters_without_mutating_environment" time="0.005" /><testcase classname="demo.test_demo.TestFollowupAndModes" name="test_reason_environment_forces_reasoning_on_general_mode" time="0.005" /><testcase classname="demo.test_demo.TestFollowupAndModes" name="test_think_mode_passes_operator_enabled_thinking" time="0.005" /></testsuite></testsuites>

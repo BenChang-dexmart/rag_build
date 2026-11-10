@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "passed": 1377,
+    "skipped": 18,
+    "failure": 67,
+    "error": 27
+  },
+  "final_main": {
+    "passed": 803,
+    "failure": 64,
+    "error": 27,
+    "skipped": 11
+  },
+  "final_compared": {
+    "passed": 812,
+    "failure": 64,
+    "error": 27,
+    "skipped": 11
+  },
+  "matched_cases": 914,
+  "changed_outcomes": 0,
+  "archived_not_run_cases": 575
+}

@@ -1,0 +1,1682 @@
+FF.FFFFFFFFFFFFF..F..............EEEEEFFFFFFFFFFFFFFFFFFFFFFFFFFFFss [ 76%]
+ss............EEEEEEE                                                    [100%]
+==================================== ERRORS ====================================
+_______ ERROR at setup of E2E.test_0_plain_http_refused_and_tls_verified _______
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpeiwlikla/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpeiwlikla/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__ ERROR at setup of E2E.test_30b_30f_end_to_end_over_https_30_dev_questions ___
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmponi8bmc4/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmponi8bmc4/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____ ERROR at setup of E2E.test_30g_docgap_and_curate_open_no_sealed_path _____
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpledxvdox/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpledxvdox/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___________________ ERROR at setup of E2E.test_30j_smoke_set ___________________
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp9adyhqb9/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp9adyhqb9/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ ERROR at setup of E2E.test_33e_search_replay_20_logged_requests ________
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_e2e.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpsv1t04l0/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpsv1t04l0/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32a_no_higher_tier_bytes_for_any_level_and_question _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpzo_lw3w4/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpzo_lw3w4/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32b_instrumented_chunk_lists_and_opens_stay_in_tier _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpv2o2oumv/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpv2o2oumv/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32c_no_existence_signal_hidden_vs_unknown_name _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpbhfjiaqc/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpbhfjiaqc/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32d_higher_tier_asker_record_level_not_in_lower_views _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpum2v3_gn/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpum2v3_gn/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+________ ERROR at setup of TierTest.test_32f_doc_missing_from_map_is_l4 ________
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpj6tionen/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpj6tionen/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ ERROR at setup of TierTest.test_32g_tier_map_change_without_release_refused_at_start _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpyy9o4z1e/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpyy9o4z1e/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____ ERROR at setup of TierTest.test_32h_v1_single_tier_and_l3_equals_full _____
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+>       cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpr42z_jq1/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpr42z_jq1/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+=================================== FAILURES ===================================
+________ AnswerTest.test_30c_33f_stub_generator_over_replay_through_web ________
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30c_33f_stub_generator_over_replay_through_web>
+
+    def test_30c_33f_stub_generator_over_replay_through_web(self):
+>       cfg, d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_answer.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpj96dfile/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpj96dfile/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________________ AnswerTest.test_30c_enabling_refusals _____________________
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30c_enabling_refusals>
+
+    def test_30c_enabling_refusals(self):
+        self.assertEqual(answer.answer_allowed(manifest(), milestones_text=ACCEPTED_MD), (True, None))
+        self.assertEqual(answer.answer_allowed(manifest())[1], "generation_not_accepted", "the real MILESTONES has none yet")
+        self.assertEqual(answer.answer_allowed(manifest(), dev_class="x86_64|other|ram64g|igpu:no", milestones_text=ACCEPTED_MD)[1],
+                         "device_class_mismatch")
+        self.assertEqual(answer.answer_allowed(manifest(flags={"gate2": True, "lookup": False}), milestones_text=ACCEPTED_MD)[1],
+                         "flag_not_adopted:gate2")
+        self.assertEqual(answer.answer_allowed(manifest(flags={"gate2": False, "lookup": True}), milestones_text=ACCEPTED_MD)[1],
+                         "flag_not_adopted:lookup")
+        self.assertEqual(answer.answer_allowed(manifest(mode="search"))[1], "no_generation_config")
+        not_yet = ACCEPTED_MD.replace("claude_2 ACCEPTED（待最終驗收）", "pending")
+        self.assertIsNone(answer.generation_status("stub-gen-cfg", not_yet))
+        loose = ACCEPTED_MD.replace("- `stub-gen-cfg`: claude_2", "- stub-gen-cfg is not yet claude_2")
+        self.assertIsNone(answer.generation_status("stub-gen-cfg", loose), "only the exact marker line counts")
+        # the production factory never enables answer mode today (falls back to search with a banner)
+>       cfg, d = H.tmp_cfg()
+                 ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp_kx5k0ox/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp_kx5k0ox/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard (guard='3a') _
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard>
+
+    def test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard(self):
+        src = {"freeze": llm1.FREEZE, "result": llm1.RESULT}
+        for g in ("3a", "3b", "3c", "3d"):
+            with self.subTest(guard=g):
+>               cfg, d = H.tmp_cfg()
+                         ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpqjivath_/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpqjivath_/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard (guard='3b') _
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard>
+
+    def test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard(self):
+        src = {"freeze": llm1.FREEZE, "result": llm1.RESULT}
+        for g in ("3a", "3b", "3c", "3d"):
+            with self.subTest(guard=g):
+>               cfg, d = H.tmp_cfg()
+                         ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp16t10zit/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp16t10zit/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard (guard='3c') _
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard>
+
+    def test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard(self):
+        src = {"freeze": llm1.FREEZE, "result": llm1.RESULT}
+        for g in ("3a", "3b", "3c", "3d"):
+            with self.subTest(guard=g):
+>               cfg, d = H.tmp_cfg()
+                         ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpv_irjahi/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpv_irjahi/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard (guard='3d') _
+
+self = <deploy.tests.test_answer.AnswerTest testMethod=test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard>
+
+    def test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard(self):
+        src = {"freeze": llm1.FREEZE, "result": llm1.RESULT}
+        for g in ("3a", "3b", "3c", "3d"):
+            with self.subTest(guard=g):
+>               cfg, d = H.tmp_cfg()
+                         ^^^^^^^^^^^
+
+deploy/tests/test_answer.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpcqqsx_gs/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpcqqsx_gs/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__ TestLogCompleteness.test_33a_500_scripted_requests_one_outcome_each_schema __
+
+self = <deploy.tests.test_app.TestLogCompleteness testMethod=test_33a_500_scripted_requests_one_outcome_each_schema>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmppub4bdjd/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmppub4bdjd/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ TestApp.test_10_body_cap_and_cited_wrong_limited_to_own_evidence _______
+
+self = <deploy.tests.test_app.TestApp testMethod=test_10_body_cap_and_cited_wrong_limited_to_own_evidence>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmphf317gjl/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmphf317gjl/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______________ TestApp.test_10_lockout_csrf_logout_idle_expiry ________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_10_lockout_csrf_logout_idle_expiry>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp_8s7iieb/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp_8s7iieb/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+________ TestApp.test_15_level_change_needs_second_admin_and_is_chained ________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_15_level_change_needs_second_admin_and_is_chained>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp38nmmrym/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp38nmmrym/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ TestApp.test_18_feedback_own_requests_only_and_errata_candidate ________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_18_feedback_own_requests_only_and_errata_candidate>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp8gtpcaom/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp8gtpcaom/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____________________ TestApp.test_20_pii_flag_and_notice ______________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_20_pii_flag_and_notice>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpzs95zubo/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpzs95zubo/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___________________ TestApp.test_25_admin_metrics_and_roles ____________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_25_admin_metrics_and_roles>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmppqv209ix/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmppqv209ix/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______ TestApp.test_30e_systemexit_at_boundary_one_record_web_stays_ready ______
+
+self = <deploy.tests.test_app.TestApp testMethod=test_30e_systemexit_at_boundary_one_record_web_stays_ready>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpvds83mo3/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpvds83mo3/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+________ TestApp.test_30h_input_limits_255_vs_256_tokens_and_1001_chars ________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_30h_input_limits_255_vs_256_tokens_and_1001_chars>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpt1nni48p/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpt1nni48p/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______ TestApp.test_32e_forged_level_fields_and_session_fixation_rejected ______
+
+self = <deploy.tests.test_app.TestApp testMethod=test_32e_forged_level_fields_and_session_fixation_rejected>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp0whvacfk/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp0whvacfk/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____________ TestApp.test_6_rate_limit_20_per_minute_300_per_day ______________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_6_rate_limit_20_per_minute_300_per_day>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpb6fhluzq/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpb6fhluzq/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_________________ TestApp.test_8_headers_and_rendering_safety __________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_8_headers_and_rendering_safety>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpdeeb4i5t/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpdeeb4i5t/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+________ TestStateRoot.test_2_web_process_imports_no_torch_or_openvino _________
+
+self = <deploy.tests.test_app.TestStateRoot testMethod=test_2_web_process_imports_no_torch_or_openvino>
+
+    def test_2_web_process_imports_no_torch_or_openvino(self):
+        code = ("import sys; from pathlib import Path; from deploy import app, inputs; from deploy.config import Config;"
+                "c = inputs.Checker(Config().hf_cache); c.check('CANopen 0x6041 狀態字是什麼？');"
+                "print(sorted(m for m in ('torch','openvino','transformers','sentence_transformers') if m in sys.modules))")
+        p = subprocess.run([sys.executable, "-c", code], cwd=str(REPO), capture_output=True, text=True, timeout=120)
+>       self.assertEqual(p.stdout.strip(), "[]", p.stderr[-500:])
+E       AssertionError: '' != '[]'
+E       + []
+E        :                                                              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+E         File "/data/Dexmart/rag-tidy/deploy/inputs.py", line 63, in __init__
+E           self.rr = _tok(str(_snapshot(hf_cache, RR["id"], RR["revision"]) / "tokenizer.json"))
+E                     ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         File "/data/Dexmart/rag-tidy/deploy/inputs.py", line 52, in _tok
+E           from tokenizers import Tokenizer
+E       ModuleNotFoundError: No module named 'tokenizers'
+
+deploy/tests/test_app.py:371: AssertionError
+_______ TestCandidates.test_22_candidate_masked_and_labelled_outside_git _______
+
+self = <deploy.tests.test_curate.TestCandidates testMethod=test_22_candidate_masked_and_labelled_outside_git>
+
+    def test_22_candidate_masked_and_labelled_outside_git(self):
+        day = dt.date(2026, 10, 20)
+        write_days(self.cfg, {day: [req("c1", day, "u9", question="問 0x6041 call 0912-345-678 Name u9", display="Name u9")]})
+>       c = curate.add(self.cfg, "c1", "L3")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_curate.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/curate.py:116: in add
+    cands = load_candidates(cfg)
+            ^^^^^^^^^^^^^^^^^^^^
+deploy/curate.py:90: in load_candidates
+    p = _cand_path(cfg)
+        ^^^^^^^^^^^^^^^
+deploy/curate.py:84: in _cand_path
+    check_state_root(cfg.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-docgap-4by4assp/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-docgap-4by4assp/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ LogTest.test_16_33d3_redaction_repeated_on_the_same_closed_file ________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_33d3_redaction_repeated_on_the_same_closed_file>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmptnh7n1zu/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmptnh7n1zu/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___ LogTest.test_16_33d3_tampering_with_an_already_redacted_record_is_caught ___
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_33d3_tampering_with_an_already_redacted_record_is_caught>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpk065duim/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpk065duim/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__ LogTest.test_16_handoff_failure_removes_the_new_file_and_a_rerun_finishes ___
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_handoff_failure_removes_the_new_file_and_a_rerun_finishes>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpntys9_fs/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpntys9_fs/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____ LogTest.test_16_orphan_without_digest_is_removed_on_the_next_redaction ____
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_orphan_without_digest_is_removed_on_the_next_redaction>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpe1xts1bb/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpe1xts1bb/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____ LogTest.test_16_paused_redaction_then_retried_leaves_no_redacted_text _____
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_paused_redaction_then_retried_leaves_no_redacted_text>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmptksvgfn1/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmptksvgfn1/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_________ LogTest.test_16_production_path_anchor_timeout_then_retried __________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_production_path_anchor_timeout_then_retried>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmppx4wcks7/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmppx4wcks7/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______ LogTest.test_16_redaction_aborts_on_a_target_record_without_nonce _______
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_redaction_aborts_on_a_target_record_without_nonce>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpjnn4ruqq/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpjnn4ruqq/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__ LogTest.test_16_unclosed_day_reported_and_next_file_references_last_anchor __
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_16_unclosed_day_reported_and_next_file_references_last_anchor>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpw9ytcfit/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpw9ytcfit/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______ LogTest.test_33b_kill9_mid_request_orphan_reported_chain_verifies _______
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33b_kill9_mid_request_orphan_reported_chain_verifies>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpfpl7k484/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpfpl7k484/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__________________ LogTest.test_33c_single_byte_edit_detected __________________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33c_single_byte_edit_detected>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpbejfaocr/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpbejfaocr/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____ LogTest.test_33d2_close_day_refuses_existing_target_without_writing ______
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d2_close_day_refuses_existing_target_without_writing>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpkg1toge9/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpkg1toge9/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__________ LogTest.test_33d2_crash_after_each_closure_step_recovered ___________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d2_crash_after_each_closure_step_recovered>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpjymy5m2r/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpjymy5m2r/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ LogTest.test_33d3_redacted_record_other_fields_bound_by_its_redaction_record _
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d3_redacted_record_other_fields_bound_by_its_redaction_record>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpb6z7vztt/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpb6z7vztt/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_________________________ LogTest.test_33d3_redaction __________________________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d3_redaction>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpkyxkj6y0/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpkyxkj6y0/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___ LogTest.test_33d5_redaction_aborts_on_unapproved_field_or_unnamed_record ___
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d5_redaction_aborts_on_unapproved_field_or_unnamed_record>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpqryz_3dg/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpqryz_3dg/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ LogTest.test_33d6_active_day_redaction_closes_day_first_and_reaches_every_store _
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d6_active_day_redaction_closes_day_first_and_reaches_every_store>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmphgjxpwsa/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmphgjxpwsa/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+__________ LogTest.test_33d6_person_erasure_reaches_every_real_store ___________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d6_person_erasure_reaches_every_real_store>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpsd_rtykk/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpsd_rtykk/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________ LogTest.test_33d_closed_file_renamed_unclosed_detected ____________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d_closed_file_renamed_unclosed_detected>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmphnhwijor/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmphnhwijor/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_______ LogTest.test_33d_fully_recomputed_chain_detected_against_anchor ________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d_fully_recomputed_chain_detected_against_anchor>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpby4l64hf/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpby4l64hf/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_ LogTest.test_33d_rewrite_inside_unanchored_window_not_detected_documented_limit _
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d_rewrite_inside_unanchored_window_not_detected_documented_limit>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpu133cpgz/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpu133cpgz/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___________ LogTest.test_33d_truncated_tail_detected_against_anchor ____________
+
+self = <deploy.tests.test_logstore.LogTest testMethod=test_33d_truncated_tail_detected_against_anchor>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_logstore.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpos7s1xgt/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpos7s1xgt/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________________ Ops.test_25_daily_summary_numbers_only ____________________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_25_daily_summary_numbers_only>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpvvy8hb_q/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpvvy8hb_q/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____________________ Ops.test_27_backup_retention_35_days _____________________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_27_backup_retention_35_days>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp4p2qawa_/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp4p2qawa_/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________ Ops.test_29_prompt_path_refuses_start_and_hmac_rotates ____________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_29_prompt_path_refuses_start_and_hmac_rotates>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp09f4ojp3/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp09f4ojp3/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+____________ Ops.test_35_refused_start_while_non_desktop_holds_igpu ____________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_35_refused_start_while_non_desktop_holds_igpu>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmpbum32gs0/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmpbum32gs0/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+___________ Ops.test_35_restore_drill_verifies_chain_against_anchors ___________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_35_restore_drill_verifies_chain_against_anchors>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmp__dlqlfb/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmp__dlqlfb/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+_____________ Ops.test_35_rollback_under_10_minutes_with_smoke_set _____________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_35_rollback_under_10_minutes_with_smoke_set>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmphxqq3n1f/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmphxqq3n1f/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+______________ Ops.test_35_window_stop_2240_and_scheduler_closure ______________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_35_window_stop_2240_and_scheduler_closure>
+
+    def setUp(self):
+>       self.cfg, self.d = H.tmp_cfg()
+                           ^^^^^^^^^^^
+
+deploy/tests/test_ops.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tests/helpers.py:23: in tmp_cfg
+    cfg.ensure()
+deploy/config.py:131: in ensure
+    check_state_root(self.state)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/data/tmp/claude-1000/dexrag-tests/tmprcxfc5ap/state')
+
+    def check_state_root(path: Path) -> Path:
+        """Item 10 / 30(i): refuse a state root that resolves inside any git work tree."""
+        tree = inside_git_tree(path)
+        if tree is not None:
+>           raise StateRootRefused(f"state root {path} resolves inside the git work tree {tree}; refusing to start")
+E           deploy.config.StateRootRefused: state root /data/tmp/claude-1000/dexrag-tests/tmprcxfc5ap/state resolves inside the git work tree /data/tmp; refusing to start
+
+deploy/config.py:59: StateRootRefused
+=============================== warnings summary ===============================
+../../../home/ben/.local/lib/python3.14/site-packages/starlette/testclient.py:53
+  Warning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED deploy/tests/test_answer.py::AnswerTest::test_30c_33f_stub_generator_over_replay_through_web
+FAILED deploy/tests/test_answer.py::AnswerTest::test_30c_enabling_refusals - ...
+SUBFAILED(guard='3a') deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+SUBFAILED(guard='3b') deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+SUBFAILED(guard='3c') deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+SUBFAILED(guard='3d') deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+FAILED deploy/tests/test_app.py::TestLogCompleteness::test_33a_500_scripted_requests_one_outcome_each_schema
+FAILED deploy/tests/test_app.py::TestApp::test_10_body_cap_and_cited_wrong_limited_to_own_evidence
+FAILED deploy/tests/test_app.py::TestApp::test_10_lockout_csrf_logout_idle_expiry
+FAILED deploy/tests/test_app.py::TestApp::test_15_level_change_needs_second_admin_and_is_chained
+FAILED deploy/tests/test_app.py::TestApp::test_18_feedback_own_requests_only_and_errata_candidate
+FAILED deploy/tests/test_app.py::TestApp::test_20_pii_flag_and_notice - deplo...
+FAILED deploy/tests/test_app.py::TestApp::test_25_admin_metrics_and_roles - d...
+FAILED deploy/tests/test_app.py::TestApp::test_30e_systemexit_at_boundary_one_record_web_stays_ready
+FAILED deploy/tests/test_app.py::TestApp::test_30h_input_limits_255_vs_256_tokens_and_1001_chars
+FAILED deploy/tests/test_app.py::TestApp::test_32e_forged_level_fields_and_session_fixation_rejected
+FAILED deploy/tests/test_app.py::TestApp::test_6_rate_limit_20_per_minute_300_per_day
+FAILED deploy/tests/test_app.py::TestApp::test_8_headers_and_rendering_safety
+FAILED deploy/tests/test_app.py::TestStateRoot::test_2_web_process_imports_no_torch_or_openvino
+FAILED deploy/tests/test_curate.py::TestCandidates::test_22_candidate_masked_and_labelled_outside_git
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_33d3_redaction_repeated_on_the_same_closed_file
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_33d3_tampering_with_an_already_redacted_record_is_caught
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_handoff_failure_removes_the_new_file_and_a_rerun_finishes
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_orphan_without_digest_is_removed_on_the_next_redaction
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_paused_redaction_then_retried_leaves_no_redacted_text
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_production_path_anchor_timeout_then_retried
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_redaction_aborts_on_a_target_record_without_nonce
+FAILED deploy/tests/test_logstore.py::LogTest::test_16_unclosed_day_reported_and_next_file_references_last_anchor
+FAILED deploy/tests/test_logstore.py::LogTest::test_33b_kill9_mid_request_orphan_reported_chain_verifies
+FAILED deploy/tests/test_logstore.py::LogTest::test_33c_single_byte_edit_detected
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d2_close_day_refuses_existing_target_without_writing
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d2_crash_after_each_closure_step_recovered
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d3_redacted_record_other_fields_bound_by_its_redaction_record
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d3_redaction - deploy.c...
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d5_redaction_aborts_on_unapproved_field_or_unnamed_record
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d6_active_day_redaction_closes_day_first_and_reaches_every_store
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d6_person_erasure_reaches_every_real_store
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d_closed_file_renamed_unclosed_detected
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d_fully_recomputed_chain_detected_against_anchor
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d_rewrite_inside_unanchored_window_not_detected_documented_limit
+FAILED deploy/tests/test_logstore.py::LogTest::test_33d_truncated_tail_detected_against_anchor
+FAILED deploy/tests/test_ops.py::Ops::test_25_daily_summary_numbers_only - de...
+FAILED deploy/tests/test_ops.py::Ops::test_27_backup_retention_35_days - depl...
+FAILED deploy/tests/test_ops.py::Ops::test_29_prompt_path_refuses_start_and_hmac_rotates
+FAILED deploy/tests/test_ops.py::Ops::test_35_refused_start_while_non_desktop_holds_igpu
+FAILED deploy/tests/test_ops.py::Ops::test_35_restore_drill_verifies_chain_against_anchors
+FAILED deploy/tests/test_ops.py::Ops::test_35_rollback_under_10_minutes_with_smoke_set
+FAILED deploy/tests/test_ops.py::Ops::test_35_window_stop_2240_and_scheduler_closure
+ERROR deploy/tests/test_e2e.py::E2E::test_0_plain_http_refused_and_tls_verified
+ERROR deploy/tests/test_e2e.py::E2E::test_30b_30f_end_to_end_over_https_30_dev_questions
+ERROR deploy/tests/test_e2e.py::E2E::test_30g_docgap_and_curate_open_no_sealed_path
+ERROR deploy/tests/test_e2e.py::E2E::test_30j_smoke_set - deploy.config.State...
+ERROR deploy/tests/test_e2e.py::E2E::test_33e_search_replay_20_logged_requests
+ERROR deploy/tests/test_tiers.py::TierTest::test_32a_no_higher_tier_bytes_for_any_level_and_question
+ERROR deploy/tests/test_tiers.py::TierTest::test_32b_instrumented_chunk_lists_and_opens_stay_in_tier
+ERROR deploy/tests/test_tiers.py::TierTest::test_32c_no_existence_signal_hidden_vs_unknown_name
+ERROR deploy/tests/test_tiers.py::TierTest::test_32d_higher_tier_asker_record_level_not_in_lower_views
+ERROR deploy/tests/test_tiers.py::TierTest::test_32f_doc_missing_from_map_is_l4
+ERROR deploy/tests/test_tiers.py::TierTest::test_32g_tier_map_change_without_release_refused_at_start
+ERROR deploy/tests/test_tiers.py::TierTest::test_32h_v1_single_tier_and_l3_equals_full
+48 failed, 29 passed, 4 skipped, 1 warning, 12 errors in 20.38s

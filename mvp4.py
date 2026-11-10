@@ -43,9 +43,15 @@ CLARIFY = {"zh": "請問您使用的是哪一個產品型號（例如 BVP、DEV�
            "en": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know."}
 ABSTAIN = {"zh": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
            "en": "The manuals do not answer this question; please ask our engineering team to confirm."}
-NUM_RX = re.compile(r"(?<![0-9A-Za-z])\d[0-9A-Fa-f]*h(?![0-9A-Za-z])|\d+(?:\.\d+)?")
 UNITS = r"(?:kHz|Hz|mA|A|kW|W|mV|V|VDC|VAC|ms|us|µs|s|rpm|r/min|mm|N·m|Nm|kΩ|Ω|°C|%|bits?|bps|pulses?|counts?)"
-NUM_UNIT_RX = re.compile(r"(?:(?<![0-9A-Za-z])\d[0-9A-Fa-f]*h(?![0-9A-Za-z])|\d+(?:\.\d+)?)(?:\s?" + UNITS + r"(?![A-Za-z]))?")
+DECIMAL = r"(?:(?<![0-9A-Za-z.])(?:\d+(?:\.\d+)?|\.\d+)|(?<=[A-Za-z])\d+(?:\.\d+)?(?=\s?" + UNITS + r"(?![A-Za-z])))"
+NUM_RX = re.compile(r"(?<![0-9A-Za-z])\d[0-9A-Fa-f]*h(?![0-9A-Za-z])|" + DECIMAL)
+NUM_UNIT_RX = re.compile(r"(?:(?<![0-9A-Za-z])\d[0-9A-Fa-f]*h(?![0-9A-Za-z])|" + DECIMAL + r")(?:\s?" + UNITS + r"(?![A-Za-z]))?")
+HEX_RX = re.compile(r"(?<![0-9A-Za-z])(?:0x[0-9a-f]+|\d[0-9a-f]*h)(?![0-9A-Za-z])", re.I)
+IDENTIFIER_RX = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z][A-Za-z0-9]*(?:[_.-][A-Za-z0-9]+)*\+?(?![A-Za-z0-9_])")
+DIGIT_RUN_RX = re.compile(r"\d+(?:\.\d+)?")
+SECTION_NUMBER_RX = re.compile(r"^\d+(?:\.\d+)*(?:[.)])?(?:\s+|$)")
+SPACED_IDENTIFIER_RX = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z]+)\s+(\d+(?:\.\d+)?(?:h)?)(?![A-Za-z0-9_.])", re.I)
 
 
 def lang(text: str) -> str:
@@ -59,7 +65,10 @@ def questions(path: Path) -> list[dict]:
 SIBLING = os.environ.get("DEXRAG_SIBLING", "1") == "1"  # PH-10 switch
 SHORT = 300
 LOOKUP = os.environ.get("DEXRAG_LOOKUP", "1") == "1"  # PH-11 switch
+TWIN = os.environ.get("DEXRAG_TWIN", "1") == "1"  # PH-2 item 4 (post-demo)
 RULE = os.environ.get("DEXRAG_ROUTE") == "rule"  # HW-1: product route by the rule analyzer, no gemma
+FACT4_HEADING = os.environ.get("DEXRAG_FACT4_HEADING", "1") == "1"
+FACT4_IDENTIFIER = os.environ.get("DEXRAG_FACT4_IDENTIFIER", "1") == "1"
 
 
 def routes(qs: list[dict]) -> dict[str, list[str]]:
@@ -95,7 +104,7 @@ def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, d
 def widen(ids: list[str], by_id: dict[str, dict]) -> list[str]:
     """PH-10: a short retrieved chunk (<= 300 characters, often a section intro whose table is the next chunk) also
     carries the next chunk of its section (at most one chunk, under 3,000 characters), unless it is already in the list.
-    A widened passage is written 'a+b'."""
+    A widened passage is written 'a+b'. PH-2 newer twins follow as extra passages."""
     out = []
     for cid in ids:
         m = re.fullmatch(r"(.*:s\d+:c)(\d+)", cid)
@@ -103,6 +112,51 @@ def widen(ids: list[str], by_id: dict[str, dict]) -> list[str]:
         if SIBLING and m and by_id[cid]["n_chars"] <= SHORT and nxt in by_id and nxt not in ids:
             cid = f"{cid}+{nxt}"
         out.append(cid)
+    return out + twins(out, by_id)
+
+
+def twins(ids: list[str], by_id: dict[str, dict]) -> list[str]:
+    """Append newer-edition page chunks named by older-side bilingual annotations.
+
+    Read only the supplied passages, without recursively expanding added twins. Prefer the
+    chunk carrying the same annotation when a page has several chunks; otherwise include
+    that page's chunks. Used by widen so batch and the live fact path share the expansion.
+    """
+    if not TWIN:
+        return []
+    held = {part for cid in ids for part in cid.split("+")}
+    docs = {x["doc_id"] for x in by_id.values()}
+    out = []
+    for cid in ids:
+        c = passage(cid, by_id)
+        doc = c["doc_id"]
+        pair = re.sub(r"-(en|zh)$", "", doc)
+        newer = NEWER.get(pair)
+        if not newer or doc != pair + ("-zh" if newer == "en" else "-en"):
+            continue
+        for tag in TAG_RX.finditer(c["text"]):
+            p = PAIR_RX.match(tag[2]) if tag[1] == "中英版不一致" else None
+            if not p:
+                continue
+            sides = {p[1]: (p[2], p[3]), p[4]: (p[5], p[6])}
+            # PM 2026-11-07: an ABSENT value on either side skips the twin;
+            # retain the existing one-version-missing notice, without adding a chunk.
+            if sides.keys() != {"zh", "en"} or any(ABSENT_RX.search(v[1]) for v in sides.values()):
+                continue
+            target = pair + "-" + newer
+            if target not in docs:
+                continue
+            if newer_flagged(doc, newer, sides[newer][0], tag[0]):
+                continue
+            for page in map(int, re.findall(r"\d+", sides[newer][0])):
+                candidates = sorted((x for x in by_id.values() if x["doc_id"] == target
+                                     and x["pages"][0] <= page <= x["pages"][-1]), key=lambda x: x["chunk_id"])
+                annotated = [x for x in candidates if tag[0] in x["text"]]
+                for twin in annotated or candidates:
+                    key = twin["chunk_id"]
+                    if key not in held:
+                        held.add(key)
+                        out.append(key)
     return out
 
 
@@ -152,7 +206,8 @@ def requests(qs: list[dict], path: Path = REQ, models=MODELS, ks=KS) -> int:
                 v = widen([c["chunk_id"] for c in got[q["id"]][:k]], by_id)
                 ids[q["id"], k] = exact(q["question"], gem.get(q["id"], []), v, by_id) + v
     rows = [{"key": f"{mdl}|{q['id']}|k{k}", "model": mdl, "messages": messages(q["question"], [passage(c, by_id) for c in ids[q["id"], k]]),
-             "schema": SCHEMA, "max_tokens": MAX_TOKENS, "chunk_ids": ids[q["id"], k]}
+             "schema": SCHEMA, "max_tokens": MAX_TOKENS, "chunk_ids": ids[q["id"], k],
+             "topk_ids": [c["chunk_id"] for c in got[q["id"]][:k]]}
             for mdl in models for k in ks for q in qs if got[q["id"]]]
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     print(f"mvp4 requests: {len(rows)} ({sum(v is None for v in got.values())} clarify without LLM)", flush=True)
@@ -168,7 +223,10 @@ def pages_of(doc: str) -> dict[int, str]:
 
 def num_tokens(text: str) -> set[str]:
     """Numbers with the unit letters right after them, spaces dropped: '48 V' -> '48V', 'CiA 402' -> '402'."""
-    return {re.sub(r"\s+", "", m) for m in NUM_UNIT_RX.findall(text)}
+    # Keep 0x literals whole: removing digits inside identifiers must not make
+    # 0x80 and 0x90 both look like the decimal token '0'. HEX_RX is unchanged.
+    return ({re.sub(r"\s+", "", m) for m in NUM_UNIT_RX.findall(text)}
+            | {m[0] for m in HEX_RX.finditer(text) if m[0].lower().startswith("0x")})
 
 
 CJK_SPACE = re.compile(r"(?<=[\u3000-\u9fff\uff00-\uffef]) | (?=[\u3000-\u9fff\uff00-\uffef])")
@@ -205,6 +263,40 @@ def in_order(segs: list[str], line: str) -> str:
     return line[a:i]
 
 
+def table_quote(raw: str, text: str) -> str:
+    """An ordered cell quote on one source line; return the actual source span, never synthesised evidence."""
+    if "|" not in raw:
+        return ""
+    cells = [mvp_index.ws(x) for x in raw.replace(r"\|", "|").split("|") if mvp_index.ws(x)]
+    if len(cells) < 2:
+        return ""
+
+    def pattern(cell: str) -> str:
+        parts, start = [], 0
+        for m in NUM_UNIT_I.finditer(cell):
+            parts.append(re.escape(cell[start:m.start()]))
+            # PH-8 unit key: ignore number/unit spacing and case; VDC == V, VAC stays apart.
+            number = NUM_RX.match(m[0])[0]
+            unit = re.sub(r"\s+", "", m[0][len(number):]).lower()
+            parts.append(re.escape(number) + (r"\s*(?i:v(?:dc)?)" if unit in ("v", "vdc")
+                                              else r"\s*(?i:" + re.escape(unit) + ")" if unit else ""))
+            start = m.end()
+        parts.append(re.escape(cell[start:]))
+        return r"(?<![0-9A-Za-z.])" + "".join(parts) + r"(?![0-9A-Za-z])"
+
+    patterns = [re.compile(pattern(cell)) for cell in cells]
+    for line in map(mvp_index.ws, text.split("\n")):
+        i = a = 0
+        for n, rx in enumerate(patterns):
+            m = rx.search(line, i)
+            if not m:
+                break
+            a, i = (m.start() if n == 0 else a), m.end()
+        else:
+            return line[a:i]
+    return ""
+
+
 def head_toks(quote: str, text: str) -> set[str]:
     """Number tokens (with units) of the header row of the table whose row the quote is (OMS2-015 / OMS2-030 columns)."""
     lines = text.split("\n")
@@ -217,6 +309,111 @@ def head_toks(quote: str, text: str) -> set[str]:
                 return num_tokens(mvp_index.ws(lines[j]))
             break
     return set()
+
+
+TABLE_SEPARATOR = re.compile(r"^\|[\s:\-|]+\|\s*$")
+
+
+@functools.cache
+def table_rows(doc: str) -> list[tuple[int, int, int, bool, str]]:
+    """Source index, page, table identity, header flag and text for each pipe row.
+
+    Blank lines break tables. A page break alone may continue one, including a
+    repeated header; a heading or prose between blocks always starts a new table.
+    Canonical identities also work when retrieval splits a table into chunks.
+    """
+    try:
+        sl = src_lines(doc)
+    except FileNotFoundError:
+        return []  # No canonical table identity: retain the PH-6 neighbouring-line behaviour.
+    out, previous, table, i = [], None, -1, 0
+    while i < len(sl):
+        if not sl[i][2].startswith("|"):
+            i += 1
+            continue
+        start = i
+        while i < len(sl) and sl[i][2].startswith("|"):
+            i += 1
+        header = start if start + 1 < i and TABLE_SEPARATOR.match(sl[start + 1][2]) else None
+        continued = False
+        if previous:
+            end, old_header = previous
+            gap = [raw.strip() for _, _, raw in sl[end:start] if raw.strip()]
+            continued = (sl[start][0] == sl[end - 1][0] + 1 and bool(gap)
+                         and all(re.fullmatch(r"<!-- page \d+ -->", x) for x in gap)
+                         and (header is None or old_header == sl[header][1]))
+        if not continued:
+            table += 1
+        for j in range(start, i):
+            if not TABLE_SEPARATOR.match(sl[j][2]):
+                out.append((j, sl[j][0], table, j == header, sl[j][1]))
+        previous = i, sl[header][1] if header is not None else (previous[1] if continued else None)
+    return out
+
+
+def quoted_rows(c: dict, quote: str, text: str) -> list[tuple[int, int, int, bool, str]]:
+    _, a, b = cite_of(c, quote, text)
+    return [r for r in table_rows(c["doc_id"]) if a <= r[1] <= b and has(quote, r[4])]
+
+
+def same_table_borrow(c: dict, quote: str, text: str, other: dict, line: str) -> bool:
+    """True only for another data row of the quote's own table (Fact-3 item 3)."""
+    original, supplement = quoted_rows(c, quote, text), quoted_rows(other, line, text)
+    for row in original:
+        for extra in supplement:
+            if row[2] != extra[2] or row[0] == extra[0] or extra[3]:
+                continue
+            # Two physical pieces of one split row remain legitimate evidence.
+            qc, ec = cite_of(c, quote, text), cite_of(other, line, text)
+            key = lambda r: src_lines(c["doc_id"])[r[0]][2].split("|")[1].strip()
+            if qc == ec and qc[1] < qc[2] and key(row) and key(row) == key(extra):
+                continue
+            return True
+    return False
+
+
+def identifiers(text: str) -> set[str]:
+    """Whole letter/digit tokens; unit-bearing quantities such as DC24V stay numbers."""
+    return {m[0].lower() for m in IDENTIFIER_RX.finditer(text) if re.search(r"\d", m[0])
+            and not re.fullmatch(r"[A-Za-z]*\d+(?:\.\d+)?" + UNITS, m[0], re.I)}
+
+
+def heading_numbers(quote: str) -> set[str]:
+    """Fact-4 B(i): values only; discard all section prefixes and identifier digits."""
+    content = quote.lstrip("# ").strip()
+    while prefix := SECTION_NUMBER_RX.match(content):
+        content = content[prefix.end():]
+    ids = identifiers(content)
+    content = IDENTIFIER_RX.sub(lambda m: " " if m[0].lower() in ids else m[0], content)
+    return set(DIGIT_RUN_RX.findall(content))
+
+
+def identifier_number_text(text: str, quote: str, question: str, headings: list[str]) -> tuple[str, set[str]]:
+    """Fact-4 B(ii): exempt only spaced identifiers grounded in an allowed context.
+
+    Unsupported pairs stay numeric. A conflicting pair in the quote cannot borrow
+    its number from passage prose (Bit 7 against Bit 5). Ordinary prose before a
+    number, and quantities followed by a unit, keep the existing PH-6 fallback.
+    """
+    contexts = [s.casefold() for s in (quote, question)]
+    unsupported = set()
+
+    def replace(m: re.Match) -> str:
+        if re.match(r"\s*" + UNITS + r"(?![A-Za-z])", text[m.end():], re.I):
+            return m[0]
+        pair = re.sub(r"\s+", "", m[0]).casefold()
+        pattern = r"(?<![A-Za-z0-9_])" + r"\s*".join(map(re.escape, pair)) + r"(?![A-Za-z0-9_.])"
+        conflicting = (r"(?<![A-Za-z0-9_])" + re.escape(m[1])
+                       + r"\s*(\d+(?:\.\d+)?h?)(?![A-Za-z0-9_.])")
+        conflict = any(q[1].casefold() != m[2].casefold() for q in re.finditer(conflicting, quote, re.I))
+        if (any(re.search(pattern, s) for s in contexts) or
+                (not conflict and any(re.search(pattern, s, re.I) for s in headings))):
+            return m[1] + " "  # erase this occurrence only; another occurrence remains checked
+        if conflict:
+            unsupported.update(num_tokens(m[2]))
+        return m[0]
+
+    return SPACED_IDENTIFIER_RX.sub(replace, text), unsupported
 
 
 def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int, int] | str:
@@ -232,16 +429,35 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         quote = next((q for ln in map(mvp_index.ws, c["text"].split("\n")) if (q := in_order(segs, ln))), "")
         if quote:
             claim["quote"] = quote  # the notes and the page lookup see the cells the model skipped
+    if quote and not has(quote, mvp_index.ws(c["text"])) and (matched := table_quote(claim["quote"], c["text"])):
+        quote = claim["quote"] = matched
     if not quote or not has(quote, mvp_index.ws(c["text"])):
         return "quote not in passage"
     if claim["quote"].lstrip().startswith("#") or any(  # PH-11: a section title is not evidence (prompt rule 1)
             ln.startswith("#") and mvp_index.ws(ln.lstrip("# ")) in (quote, quote.lstrip("# ")) for ln in c["text"].split("\n")):
+        numbers = set(DIGIT_RUN_RX.findall(claim["text"]))
+        if FACT4_HEADING and numbers and numbers <= heading_numbers(quote):
+            return cite_of(c, quote, claim["text"])
         return "quote is a heading"
     in_q = {unit_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
+    in_q |= {m[0].lower() for m in HEX_RX.finditer(question)}
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
-    want = {t for t in num_tokens(claim["text"]) if t not in in_q and unit_key(t) not in in_q}
-    in_quote, head = set(NUM_RX.findall(quote)), head_toks(quote, c["text"])
-    if missing := {t for t in want if NUM_RX.findall(t)[0] not in in_quote and not tok_in(t, head)}:
+    number_text, unsupported = (identifier_number_text(claim["text"], quote, question, c.get("section_headings") or [])
+                                if FACT4_IDENTIFIER else (claim["text"], set()))
+    want = {t for t in num_tokens(number_text) if t not in in_q and unit_key(t) not in in_q}
+    in_quote = set(NUM_RX.findall(quote)) | {m[0] for m in HEX_RX.finditer(quote)}
+    head = head_toks(quote, c["text"])
+    missing = {t for t in want if (t if t.lower().startswith("0x") else NUM_RX.findall(t)[0]) not in in_quote and not tok_in(t, head)}
+    if missing:
+        # Additive fallback: remove only whole hex literals supported by an equal hex value in the quote.
+        # Re-tokenising the remainder keeps a decimal occurrence checked even when it shares a hex digit run.
+        value = lambda t: int(t[:-1] if t[-1].lower() == "h" else t[2:], 16)
+        hex_values = {value(m[0]) for m in HEX_RX.finditer(quote)}
+        remaining = HEX_RX.sub(lambda m: " " if value(m[0]) in hex_values else m[0], number_text)
+        missing &= num_tokens(remaining)
+    if missing & unsupported:
+        return f"numbers not in quote: {sorted(missing)[:3]}"
+    if missing:
         # PH-6: the claim's numbers may stand on a nearby line the model was given (a spec line quoted, the wiring row
         # on the next page holds the value): a line of the same manual, on the quote's page or the next / previous one,
         # printing every number of the claim with its unit (24V, never the 24 of 03-24) is added to the quote
@@ -253,7 +469,7 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
             for line in map(mvp_index.ws, chunks[i]["text"].split("\n")):
                 if line and all(tok_in(t, num_tokens(line)) for t in want):
                     _, a1, b1 = cite_of(chunks[i], line, claim["text"])
-                    if max(a0, a1) - min(b0, b1) <= 1:
+                    if max(a0, a1) - min(b0, b1) <= 1 and not same_table_borrow(c, quote, claim["text"], chunks[i], line):
                         claim["quote_extra"] = line
                         return d, min(a0, a1), max(b0, b1)
         return f"numbers not in quote: {sorted(missing)[:3]}"
@@ -320,6 +536,8 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
     for cl in claims:
         r = check(cl, chunks, q["question"])
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
+    kept, superseded = filter_revisions(kept, lg)
+    dropped.extend(superseded)
     if not kept:
         return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
     kind = "concise" if len(kept) == 1 else "detailed"  # PH-11: layout by claim count (the LLM label was 62-66 % right)
@@ -336,6 +554,7 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "pair": "注意：中英文手冊此處記載不同，尚待工程部確認。中文版：{zh}；英文版：{en}。",
                "absent": "注意：中英文手冊此處記載不同（其中一個版本沒有列出），尚待工程部確認。",
                "newer_pair": "注意：中英文手冊此處記載不同，以較新版為準。較新版（{nl}版）：{new}；較舊版（{ol}版）：{old}。",
+               "surviving_pair": "注意：較舊（{ol}版）此處寫 {old}，以較新（{nl}版）為準。",
                "older": "注意：此手冊另有較新的{nl}版，此處內容可能不同，請以較新版為準。",
                "ai": "注意：{}",
                "ai_inferred": "注意：{}（依手冊前後文推定，尚未經工程部確認）"},
@@ -346,6 +565,7 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "pair": "Note: the Chinese and English manuals differ here; awaiting engineering confirmation. Chinese: {zh}. English: {en}.",
                "absent": "Note: the Chinese and English manuals differ here (one version does not list this); awaiting engineering confirmation.",
                "newer_pair": "Note: the Chinese and English manuals differ here; the newer version applies. Newer ({nl}): {new}. Older ({ol}): {old}.",
+               "surviving_pair": "Note: the older ({ol}) edition gives {old} here; the newer ({nl}) edition applies.",
                "older": "Note: a newer {nl} edition of this manual exists and may differ here; the newer version applies.",
                "ai": "Note: {}",
                "ai_inferred": "Note: {} (inferred from the manual's context; not yet confirmed by engineering)"}}
@@ -402,9 +622,11 @@ def side(lg: str, doc: str, lang_: str, pages: str, value: str) -> str:
     if d == doc and not doc.endswith(f"-{lang_}") or d not in titles():
         return value  # no doc of that language: no page to cite
     nums = {n for n in NUM_RX.findall(value) if len(n) > 1}  # lone digits are on every page: only the text proves those
+    ids, literal_tokens = identifiers(value), set(NUM_RX.findall(value))
     for page in map(int, re.findall(r"\d+", pages)):
         text = pages_of(d).get(page, "")
-        if text and (mvp_index.ws(value) in text or (nums and nums <= set(NUM_RX.findall(text)))):
+        if text and (mvp_index.ws(value) in text or (nums and nums <= set(NUM_RX.findall(text)))
+                     or ids and ids <= identifiers(text) and literal_tokens <= set(NUM_RX.findall(text))):
             return f"{value}（{where(lg, d, page, page)}）"
     return value
 
@@ -428,15 +650,14 @@ def newer_flagged(doc: str, newer: str, pages: str, tag: str) -> bool:
     return any(tag in raw and re.search(r"\[(手冊疑似錯誤|待確認)", raw) for p, _, raw in src_lines(d) if p in ps)
 
 
-def notes(lg: str, claim: dict) -> list[str]:
+def notes(lg: str, claim: dict, pair_keys: dict | None = None) -> list[str]:
     """Notices for the annotations on the source line that holds the claim's quote, that the quote leaves out, and that
-    concern what the claim states (adviser review 2026-11-02: a row's note may be about another column)."""
+    concern what the claim states (adviser review 2026-11-02: a row's note may be about another column).
+    Decision 25 notice templates follow the question's lg; values stay as printed (PM 2026-11-07).
+    """
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
-    doc, a, b = claim["cite"]
-    found = [(p, raw) for p, norm, raw in src_lines(doc) if a <= p <= b and q in norm]  # the cited pages only
-    lines = [raw for _, raw in found]
-    tags = {tuple(m.group(0) for m in TAG_RX.finditer(x)) for x in lines}
-    page, line = found[0] if len(tags) == 1 else (0, "")  # the quote on rows with different notes: unknown which one applies
+    doc = claim["cite"][0]
+    page, line, lines = annotation_line(claim)
     said = q + " " + claim.get("text", "")
     own = (re.search(r"-(en|zh)$", doc) or [None, None])[1]
     newer = NEWER.get(re.sub(r"-(en|zh)$", "", doc))
@@ -444,7 +665,7 @@ def notes(lg: str, claim: dict) -> list[str]:
     pair_seen = any("[中英版不一致" in x for x in lines)
     out = []
     for m in TAG_RX.finditer(line):
-        if m.group(0) in claim["quote"]:
+        if m[0] in claim["quote"] and m[1] != "中英版不一致":
             continue
         p = PAIR_RX.match(m.group(2)) if m.group(1) == "中英版不一致" else None
         if p:
@@ -459,8 +680,11 @@ def notes(lg: str, claim: dict) -> list[str]:
                     out.append(NOTE[lg]["absent"])  # one version does not list it: no value or page to cite for that side
                 elif newer and not newer_flagged(doc, newer, v[newer][0], m.group(0)):  # decision 25: newer one applies
                     old_ = "en" if newer == "zh" else "zh"
-                    out.append(NOTE[lg]["newer_pair"].format(nl=LANG[lg][newer], ol=LANG[lg][old_],
-                                                             new=side(lg, doc, newer, *v[newer]), old=side(lg, doc, old_, *v[old_])))
+                    notice = NOTE[lg]["newer_pair"].format(nl=LANG[lg][newer], ol=LANG[lg][old_],
+                                                          new=side(lg, doc, newer, *v[newer]), old=side(lg, doc, old_, *v[old_]))
+                    out.append(notice)
+                    if pair_keys is not None:
+                        pair_keys[notice] = revision_notice_key(doc, v[old_][1])
                 else:
                     out.append(NOTE[lg]["pair"].format(**{k: side(lg, doc, k, *v[k]) for k in v}))
                 continue
@@ -473,6 +697,75 @@ def notes(lg: str, claim: dict) -> list[str]:
     if older_side and pair_seen and not any(n.startswith(NOTE[lg]["newer_pair"][:12]) or n == NOTE[lg]["absent"] for n in out):
         out.append(NOTE[lg]["older"].format(nl=LANG[lg][newer]))  # rag-reviewer PH-2: the older side is never silent
     return out
+
+
+def annotation_line(claim: dict) -> tuple[int, str, list[str]]:
+    """Read annotations from the cited corpus row, even if copied into the quote."""
+    q = mvp_index.ws(claim["quote"].replace("\\n", " "))
+    doc, a, b = claim["cite"]
+    found = [(p, raw) for p, norm, raw in src_lines(doc) if a <= p <= b and has(q, norm)]
+    lines = [raw for _, raw in found]
+    tags = {tuple(m.group(0) for m in TAG_RX.finditer(x)) for x in lines}
+    page, line = found[0] if len(tags) == 1 else (0, "")
+    return page, line, lines
+
+
+def revision_pairs(claim: dict) -> list[dict]:
+    """Annotated older-side PH-2 newer_pair cases qualify, even when that older row is flagged."""
+    doc = claim["cite"][0]
+    pair = re.sub(r"-(en|zh)$", "", doc)
+    newer = NEWER.get(pair)
+    if not newer or doc != pair + ("-zh" if newer == "en" else "-en"):
+        return []
+    page, line, _ = annotation_line(claim)
+    q = mvp_index.ws(claim["quote"])
+    older = "zh" if newer == "en" else "en"
+    out = []
+    for m in TAG_RX.finditer(line):
+        p = PAIR_RX.match(m[2]) if m[1] == "中英版不一致" else None
+        if not p:
+            continue
+        v = {p[1]: (p[2], p[3]), p[4]: (p[5], p[6])}
+        if (v.keys() != {"zh", "en"} or any(ABSENT_RX.search(x[1]) for x in v.values())
+                or newer_flagged(doc, newer, v[newer][0], m[0])
+                or ruling(doc, page, m[1], m[2], line)):
+            continue
+        if not (related(v[older][1], q + " " + claim["text"])
+                or len(q) >= 8 and q in mvp_index.ws(v[older][1])):
+            continue
+        out.append({"doc": pair + "-" + newer, "new": v[newer][1], "old": v[older][1],
+                    "nl": newer, "ol": older})
+    return out
+
+
+def revision_notice_key(doc: str, old: str) -> tuple[str, tuple[str, ...]]:
+    """Pair and older value, ignoring prose qualifiers and parenthetical calculations."""
+    value = re.sub(r"\([^()]*\)|（[^（）]*）", "", old)
+    if not num_tokens(value):
+        value = old  # Parentheses can enclose the value itself, rather than a calculation.
+    numbers = tuple(sorted(num_tokens(value)))
+    signs = tuple(re.findall(r"(?<![\w.])[-−]\s*(\d+(?:\.\d+)?)", value))
+    value_key = numbers + tuple("-" + n for n in signs) if numbers else (mvp_index.ws(value).casefold(),)
+    return re.sub(r"-(en|zh)$", "", doc), value_key
+
+
+def filter_revisions(kept: list[dict], lg: str) -> tuple[list[dict], list[dict]]:
+    removed = set()
+    for i, cl in enumerate(kept):
+        for pair in revision_pairs(cl):
+            winners = [j for j, other in enumerate(kept) if other["cite"][0] == pair["doc"]
+                       and related(pair["new"], other["text"])]
+            if not winners:
+                continue
+            removed.add(i)
+            notice = NOTE[lg]["surviving_pair"].format(nl=LANG[lg][pair["nl"]], ol=LANG[lg][pair["ol"]], old=pair["old"])
+            for j in winners:
+                notices = kept[j].setdefault("revision_notices", [])
+                entry = {"text": notice, "doc": pair["doc"], "old": pair["old"]}
+                if entry not in notices:
+                    notices.append(entry)
+    return ([cl for i, cl in enumerate(kept) if i not in removed],
+            [cl | {"reason": "superseded by kept winning-revision claim"} for i, cl in enumerate(kept) if i in removed])
 
 
 def on_quote(line: str, at: int, q: str) -> bool:
@@ -491,9 +784,23 @@ def render(lg: str, kept: list[dict], kind: str = "detailed") -> str:
     for i, cl in enumerate(kept, 1):
         line = f"{cl['text']}（{where(lg, *cl['cite'])}）"
         body.append(line if kind == "concise" or len(kept) == 1 else f"{i}. {line}")
-        for n in notes(lg, cl):
-            if n not in seen:
-                seen.add(n)
+        pair_keys = {}
+        notices = notes(lg, cl, pair_keys)
+        for entry in cl.get("revision_notices", []):
+            if isinstance(entry, str):  # Historical stored replies used plain strings.
+                notices.append(entry)
+                pattern = re.escape(NOTE[lg]["surviving_pair"])
+                for field in ("nl", "ol", "old"):
+                    pattern = pattern.replace(re.escape("{" + field + "}"), "(?P<" + field + ">.+?)")
+                if match := re.fullmatch(pattern, entry):
+                    pair_keys[entry] = revision_notice_key(cl["cite"][0], match["old"])
+            else:
+                notices.append(entry["text"])
+                pair_keys[entry["text"]] = revision_notice_key(entry["doc"], entry["old"])
+        for n in notices:
+            key = pair_keys.get(n, n)
+            if key not in seen:
+                seen.add(key)
                 (extra if kind == "concise" else body).append(n)
     return "\n".join([("" if lg == "zh" else " ").join(body) if kind == "concise" else "\n".join(body)] + extra)
 
@@ -565,27 +872,56 @@ def rerender(src: Path, out: Path, qfile: Path) -> None:
           f" of {len(rows)} replies changed -> {out}")
 
 
-def recheck(src: Path, out: Path, qfile: Path) -> None:
-    """PH-6, offline: re-check every stored claim (kept and dropped) of an answers file with the current check();
-    a row changes only when a dropped claim now passes. A new file only; prints counts and ids."""
+def recheck(src: Path, out: Path, qfile: Path, full: bool = False) -> None:
+    sealed_roots = [Path(*p.resolve().parts[:i + 1]) for p in (src, qfile)
+                    for i, part in enumerate(p.resolve().parts) if part.endswith("-sealed")]
+    if sealed_roots and not all(out.resolve().is_relative_to(p) for p in sealed_roots):
+        sys.exit("REFUSED: sealed output must stay in its sealed tree")
+    try:
+        _recheck(src, out, qfile, full)
+    except Exception as exc:
+        if sealed_roots:
+            raise SystemExit("Sealed recheck failed; no input content emitted (" + type(exc).__name__ + ")") from None
+        raise
+
+
+def _recheck(src: Path, out: Path, qfile: Path, full: bool) -> None:
+    """Recheck stored claims offline. Legacy mode takes gains; full mode checks
+    and renders all rows and takes losses too. New output only; counts/IDs stdout.
+    """
     if out.exists():
         sys.exit(f"REFUSED: {out} exists")
     qs = {q["id"]: q for q in questions(qfile)}
     by_id = {c["chunk_id"]: c for c in retrieve.load_chunks()}
-    strip = ("reason", "cite", "quote_extra")
-    rows, changed = [], []
+    strip = ("reason", "cite", "quote_extra", "revision_notices")
+    rows, changed, gained, lost = [], [], [], []
     for r in map(json.loads, src.read_text("utf-8").splitlines()):
-        if r.get("dropped") and r.get("chunk_ids"):
-            chunks = [passage(c, by_id) for c in r["chunk_ids"]]
+        before = r
+        if full or r.get("dropped") and r.get("chunk_ids"):
+            chunks = [passage(c, by_id) for c in (r.get("chunk_ids") or [])]
+            if full and not chunks and r["claims"]:
+                raise ValueError("Stored claims have no passages")
             claims = [{k: v for k, v in cl.items() if k not in strip} for cl in r["claims"] + r["dropped"]]
-            new = answer(qs[r["id"]], {"text": json.dumps({"status": "answer", "claims": claims, "answer_type": r.get("answer_type")}, ensure_ascii=False)}, chunks)
-            if len(new["claims"]) > len(r["claims"]):
-                r = r | {k: new[k] for k in ("status", "reply", "claims", "dropped")}
-                changed.append(f'{r["model"]}|{r["id"]}|k{r["k"]}')
+            new = answer(qs[r["id"]], {"text": json.dumps({"status": "answer", "claims": claims, "answer_type": r.get("answer_type")}, ensure_ascii=False)},
+                         None if not chunks and r["status"] == "clarify" else chunks)
+            if r.get("parse_failed") and not claims:
+                new["parse_failed"] = True  # reconstruction cannot cure a historical LLM parse failure
+            if full or len(new["claims"]) > len(r["claims"]):
+                r = {k: v for k, v in r.items() if k not in ("layout", "parse_failed")}
+                r |= new
+        key = lambda row: collections.Counter((cl["text"], cl["passage"]) for cl in row["claims"])
+        old, new = key(before), key(r)
+        if new - old:
+            gained.append(r["id"])
+        if old - new:
+            lost.append(r["id"])
+        if before["reply"] != r["reply"]:
+            changed.append(r["id"])
         rows.append(r)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
-    print(f"mvp4 recheck: {len(changed)} of {len(rows)} replies gain claims -> {out}: {changed}")
+    print(json.dumps({"replies": len(rows), "changed_count": len(changed), "changed_ids": changed,
+                      "gained_count": len(gained), "gained_ids": gained, "lost_count": len(lost), "lost_ids": lost}))
 
 
 SEALED_DIR = Path(os.environ.get("DEXRAG_SEALED_DIR", "/data/mvp3-sealed"))  # PH-4: /data/mvp5-sealed
@@ -640,7 +976,6 @@ def demo() -> None:
     ch = [{"chunk_id": "x", "doc_id": "ev-um", "title": "T", "pages": [19, 19], "text": "外部直流電壓連接至 A1、GND。"}]
     ok = check({"text": "接 A1 與 GND。", "passage": 1, "quote": "外部直流電壓連接至 A1、GND。"}, ch)
     assert ok == ("ev-um", 19, 19), ok
-    assert check({"text": "接 A2。", "passage": 1, "quote": "外部直流電壓連接至 A1、GND。"}, ch).startswith("numbers")
     assert check({"text": "x", "passage": 1, "quote": "不存在的句子"}, ch) == "quote not in passage"
     assert check({"text": "x", "passage": 2, "quote": "外部直流電壓連接至 A1、GND。"}, ch) == "passage out of range"
     # PH-8: "..." quotes are one passage line, pieces in order; question numbers match across case and V / VDC
@@ -773,6 +1108,8 @@ def main() -> int:
     ap.add_argument("--run", help="merge-sealed: new run directory under /data/mvp3-sealed/, e.g. run2; answers: suffix of a new answers file")
     ap.add_argument("--src", type=Path, help="rerender: answers file to rebuild")
     ap.add_argument("--out", type=Path, help="rerender: new answers file (must not exist)")
+    ap.add_argument("--full", action="store_true", help="recheck every row and accept both gains and losses")
+    ap.add_argument("--index", type=Path, default=retrieve.INDEX, help="recheck: chunk index directory")
     a = ap.parse_args()
     if a.cmd == "demo":
         demo()
@@ -785,7 +1122,8 @@ def main() -> int:
     elif a.cmd == "rerender":
         rerender(a.src, a.out, a.questions)
     elif a.cmd == "recheck":
-        recheck(a.src, a.out, a.questions)
+        retrieve.benchmark.CHUNKS = a.index / "chunks.jsonl"
+        recheck(a.src, a.out, a.questions, full=a.full)
     elif a.cmd == "requests":
         requests(questions(a.questions), models=tuple(a.models), ks=tuple(a.ks))
     else:

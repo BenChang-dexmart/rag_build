@@ -1,0 +1,28 @@
+{
+  "requests": 20,
+  "server_errors": 0,
+  "failures": [],
+  "sections": {
+    "general": {
+      "planned": 10,
+      "completed": 10,
+      "succeeded": 10,
+      "failed": 0
+    },
+    "think": {
+      "planned": 8,
+      "completed": 8,
+      "succeeded": 8,
+      "failed": 0
+    },
+    "clarify": {
+      "planned": 2,
+      "completed": 2,
+      "succeeded": 2,
+      "failed": 0
+    }
+  },
+  "abort_reason": null,
+  "completed": true,
+  "reboot_test": "skipped; minimum enabled check recorded by host job"
+}

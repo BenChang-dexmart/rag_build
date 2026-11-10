@@ -1,0 +1,61 @@
+..............................................................ssss.F.... [ 88%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+______________________________ test_s5a_pairs_toy ______________________________
+
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1078/test_s5a_pairs_toy0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75aaec2461a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x75aaeca3d6a0>
+
+    def test_s5a_pairs_toy(tmp_path, monkeypatch, capsys):
+        monkeypatch.setattr(gpu, "S5A_QUERIES", tmp_path / "q.json")
+        monkeypatch.setattr(gpu, "S5A_PAIRS", tmp_path / "p.json")
+        monkeypatch.setattr(gpu, "f2_committed", lambda *p, **k: False)
+        with pytest.raises(SystemExit, match="part 1 committed"):
+            gpu.s5a_pairs()
+        assert not (tmp_path / "p.json").exists()
+        monkeypatch.setattr(gpu, "f2_committed", lambda *p, **k: p == ("part1",))
+        monkeypatch.setattr(gpu, "f2_check_part1", lambda *a: None)
+        qs = [{"question": "x 那顆"}, {"question": "y"}]
+        monkeypatch.setattr(gpu, "s5a_questions", lambda: qs)
+        calls = []
+    
+        def need(tiers, got, sw):
+            (name, x), = tiers.items()
+            calls.append((name, x["verdict"], sw, got))
+            m = gpu.parse_config(x["verdict"])[1][0]
+            return {m: {("q" * 64, ("on" + "c" * 62) if "short_ref" in sw else "offccc" + "c" * 59), ("q" * 64, "s" * 64)}}
+        monkeypatch.setattr(gpu, "s4_need", need)
+        monkeypatch.setattr(gpu, "load_gpu_scores", lambda m, ch, **k: {"q" * 64 + "s" * 64: (1.0, False)})  # already stored
+>       out = gpu.s5a_pairs()
+              ^^^^^^^^^^^^^^^
+
+test_filter2.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gpu.py:1369: in s5a_pairs
+    spp = {m: x.get("s_per_pair") for m, x in json.loads((OUT / "s2.json").read_text("utf-8"))["rerank"].items()}
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/Dexmart/rag-tidy/gpu_job/out/s2.json'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/gpu_job/out/s2.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+=========================== short test summary info ============================
+FAILED test_filter2.py::test_s5a_pairs_toy - FileNotFoundError: [Errno 2] No ...
+1 failed, 76 passed, 4 skipped in 11.44s

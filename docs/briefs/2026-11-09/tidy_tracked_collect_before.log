@@ -1,0 +1,1496 @@
+test_answer_check.py::C1::test_no_citation
+test_answer_check.py::C1::test_not_in_citations
+test_answer_check.py::C1::test_pass
+test_answer_check.py::C1::test_support_not_in_evidence
+test_answer_check.py::C2::test_attribute_in_other_cell_fails
+test_answer_check.py::C2::test_attribute_only_in_heading
+test_answer_check.py::C2::test_condition_in_span_passes
+test_answer_check.py::C2::test_condition_term_absent_fails
+test_answer_check.py::C2::test_hex_and_param_forms
+test_answer_check.py::C2::test_quote_form
+test_answer_check.py::C2::test_quote_only_in_title_or_section_path
+test_answer_check.py::C2::test_statement_token_missing
+test_answer_check.py::C2::test_sub_index_form
+test_answer_check.py::C2::test_table_header_other_column_fails
+test_answer_check.py::C2::test_table_header_own_column_passes
+test_answer_check.py::C2::test_value_not_in_quote
+test_answer_check.py::C2::test_value_unit_split_across_quotes
+test_answer_check.py::C3::test_null_product_citing_product_chunk
+test_answer_check.py::C3::test_product_not_in_route
+test_answer_check.py::C3::test_protocol_claim_naming_product_fails
+test_answer_check.py::C67::test_lang_rule
+test_answer_check.py::C67::test_parse_lang_dup
+test_answer_check.py::C67::test_policy
+test_answer_check.py::C45::test_c5_blocked
+test_answer_check.py::C45::test_condition_other_family_or_section
+test_answer_check.py::C45::test_default_keyword_and_reference
+test_answer_check.py::C45::test_every_restriction_code_requires_qualification
+test_answer_check.py::C45::test_field_by_header_and_index_duplicate_header
+test_answer_check.py::C45::test_g1a_digest_binding
+test_answer_check.py::C45::test_lookup_quote_not_row_text
+test_answer_check.py::C45::test_pass_with_valid_g1a
+test_answer_check.py::C45::test_qualification_from_record
+test_answer_check.py::C45::test_unqualified_and_product
+test_answer_check.py::C45::test_variants_one_record_and_same_context
+test_answer_check.py::R5::test_no_claim_text_only_checked_fields
+test_answer_check.py::GenericList::test_pinned_to_bm25_5_list
+test_answer_check.py::WholeSegment::test_bv0_001_negation_fragment_fails
+test_answer_check.py::WholeSegment::test_bv0_001_range_cell_value
+test_answer_check.py::WholeSegment::test_long_sentence_clause
+test_answer_check.py::WholeSegment::test_row_and_sentence_whole
+test_answer_check.py::WholeSegment::test_unit_from_label_cell
+test_bv10.py::LookupInventory::test_cap_ceiling_monotone
+test_bv10.py::LookupInventory::test_icond_split_and_scope
+test_bv10.py::LookupInventory::test_spec_counts
+test_bv10.py::ToyKeys::test_key_identity_and_exclusions
+test_bv10.py::Extraction::test_agreement_and_wilson
+test_bv10.py::Extraction::test_inv_check_refuses_text_not_in_section
+test_bv10.py::Extraction::test_pdf_mismatch_is_excluded_from_gold
+test_bv10.py::Extraction::test_proposal_volume
+test_bv10.py::Relay::test_grammar
+test_bv10.py::Relay::test_main_routes_refusals_and_errors_through_the_filter
+test_bv10.py::Relay::test_say_and_relay_withhold_and_count
+test_bv10.py::Lock::test_lock_covers_spec_inputs
+test_bv10.py::Lock::test_refusal_code_absent_and_unlock
+test_bv10.py::Ledger::test_compare_requires_canaries_and_void
+test_bv10.py::Ledger::test_drop_is_status_and_undrop
+test_bv10.py::Ledger::test_family_key_unique
+test_bv10.py::Ledger::test_novelty_drop_needs_matched_ref
+test_bv10.py::Ledger::test_rewrite_limit_becomes_drop
+test_bv10.py::Ledger::test_tripwire
+test_bv10.py::Canaries::test_merge_and_non_compare_refuse_canary_ids
+test_bv10.py::Canaries::test_register_judge_void_stop
+test_bv10.py::Marking::test_assignable_double_marker_third_marker_and_icond
+test_bv10.py::Marking::test_candidate_refs
+test_bv10.py::Marking::test_marker_b_sees_only_a_unused
+test_bv10.py::Marking::test_used_needs_valid_ref_reserved_and_self_exclusion
+test_bv10.py::Assign::test_allocate_formula
+test_bv10.py::Assign::test_pilot_slots_are_prefixed
+test_bv10.py::Assign::test_seeded_caps_and_exclusivity
+test_bv10.py::Assign::test_unassignable_and_non_gold_never_drawn
+test_bv10.py::Checks::test_condition_rule
+test_bv10.py::Checks::test_gate_labels
+test_bv10.py::Checks::test_icond_inverse
+test_bv10.py::Checks::test_lang_and_notes
+test_bv10.py::Reconcile::test_cases
+test_bv10.py::Hf8::test_binding_constant_and_refusal
+test_bv10.py::Hf8::test_hf8_condition_failures
+test_bv10.py::Hf8::test_pool_manifest_and_pool_check
+test_bv10.py::Hf8::test_sealed_replay_v7b_refuses_a_mismatching_digest
+test_bv10.py::Gate2::test_gen10_item17_is_the_restated_rule
+test_bv10.py::Gate2::test_gen1_gate2_rule_agrees
+test_bv10.py::Gate2::test_order_and_bounds
+test_bv10.py::Gen10::test_bench10_sealed_stat_only
+test_bv10.py::Gen10::test_bv10_bound_unbound_before_assign
+test_bv10.py::Gen10::test_hash_and_spec_guard
+test_bv10.py::Gen10::test_installed_gen10_matches_h1
+test_bv10.py::ReviewFixes::test_allocate_counts_pji_once
+test_bv10.py::ReviewFixes::test_canary_body_id_stripped_and_shaped_like_the_batch
+test_bv10.py::ReviewFixes::test_drop_only_files_leave_negative_canaries_out
+test_bv10.py::ReviewFixes::test_iabstain_key_resolved_to_the_lookup_identity
+test_bv10.py::ReviewFixes::test_icond_needs_every_value_fact_gold
+test_bv10.py::ReviewFixes::test_marker_b_sees_reserved_and_c_sees_double_unused
+test_bv10.py::ReviewFixes::test_merge_reconciles_only_its_own_set
+test_bv10.py::ReviewFixes::test_pdf_paths_paired_per_document
+test_bv10.py::ReviewFixes::test_relay_refuses_words_and_content_labels
+test_bv10.py::ReviewFixes::test_released_reserve_ids_are_stable
+test_bv10.py::ReviewFixes::test_relock_over_a_mismatch_needs_unlock
+test_bv10.py::ReviewFixes::test_reserve_draw_keeps_key_exclusivity
+test_bv10.py::ReviewFixes::test_unsettled_is_a_terminal_drop
+test_bv10.py::ReviewFixes2::test_canary_ids_follow_the_alphabet_of_the_real_ids
+test_bv10.py::ReviewFixes2::test_caps_ok_applies_the_f_cell_share
+test_bv10.py::ReviewFixes2::test_caps_ok_one_clarify_abstain_item_per_topic_key
+test_bv10.py::ReviewFixes2::test_every_say_label_and_kind_value_passes_the_relay
+test_bv10.py::ReviewFixes2::test_id_token_admits_only_minted_id_forms
+test_bv10.py::ReviewFixes2::test_novelty_kinds_refuse_unsettled
+test_bv10.py::ReviewFixes2::test_pdf_apply_output_passes_the_grammar_for_every_verdict
+test_bv10.py::ReviewFixes2::test_replace_of_a_drawn_reserve_slot_keeps_lang_and_role
+test_bv10.py::ReviewFixes2::test_set_batches_include_held_and_the_tripwire_counts_it
+test_bv10.py::ReviewFixes3::test_error_names_pass_from_a_fixed_allowlist
+test_bv10.py::ReviewFixes3::test_every_refused_and_systemexit_message_passes_the_relay
+test_bv10.py::ReviewFixes3::test_id_widths_are_the_minted_ones
+test_bv10.py::ReviewFixes3::test_tripwire_stop_carries_counts_through_main
+test_bv10.py::PilotGen10::test_full_mode_is_unchanged
+test_bv10.py::PilotGen10::test_gen10_carries_the_tool_targets_and_a_spec_equal_to_it
+test_bv10.py::PilotGen10::test_pilot_briefs_name_no_path_outside_the_pilot_dir
+test_bv10.py::PilotGen10::test_the_installed_gen10_is_the_pilot_aware_one
+test_bv10.py::PilotCoverage::test_full_mode_used_topics_is_unchanged
+test_bv10.py::PilotCoverage::test_pilot_agreement_below_the_floor_reports_double_all
+test_bv10.py::PilotCoverage::test_pilot_agreement_covers_only_the_extracted_batches
+test_bv10.py::PilotCoverage::test_pilot_agreement_refuses_with_no_extraction_or_a_missing_second_run
+test_bv10.py::PilotCoverage::test_pilot_inv_merge_covers_only_the_extracted_batches_full_mode_needs_all
+test_bv10.py::PilotCoverage::test_pilot_inv_merge_double_all_needs_two_runs_of_its_batches_only
+test_bv10.py::PilotCoverage::test_pilot_used_topics_prefers_the_hashed_pilot_inventory_and_needs_inv_merge
+test_bv10.py::PilotCoverage::test_pilot_used_topics_reads_the_pilot_inventory_after_inv_merge
+test_bv10.py::PilotCoverage::test_pilot_without_its_own_sections_refuses_by_name
+test_bv10.py::ProposalTargets::test_a_scope_counts_only_rows_taken_from_its_own_proposal_file
+test_bv10.py::ProposalTargets::test_command_computes_the_full_round_count_per_scope_from_the_pilot_yield
+test_bv10.py::ProposalTargets::test_command_refuses_outside_the_pilot_missing_proposals_and_unmarked_items
+test_bv10.py::ProposalTargets::test_i_abstain_scopes_are_computed_when_the_pilot_proposed_them
+test_bv10.py::ProposalTargets::test_more_assignable_than_proposed_is_refused
+test_bv10.py::ProposalTargets::test_nothing_proposed_prints_proposed_zero_and_exhausted_only_for_yield_zero
+test_bv10.py::ProposalTargets::test_pool_refuses_in_the_pilot_before_any_write
+test_bv10.py::ProposalTargets::test_targets_are_each_scopes_share_of_the_item_7d_quotas_rounded_up
+test_bv10.py::ProposalTargets::test_volume_formula_is_exact_capped_and_none_when_exhausted
+test_bv10.py::ProposalTargets::test_volume_plan_from_yields
+test_bv10.py::CanaryBriefAndSpotCheck::test_absence_brief_names_all_five_documents_for_every_scope
+test_bv10.py::CanaryBriefAndSpotCheck::test_all_gate_batch_canary_brief_allows_gate_refs
+test_bv10.py::CanaryBriefAndSpotCheck::test_audit_apply_attributes_a_void_to_the_writer_or_the_marker
+test_bv10.py::CanaryBriefAndSpotCheck::test_canary_register_and_cmd_mark_accept_a_gate_positive
+test_bv10.py::CanaryBriefAndSpotCheck::test_cmd_canary_registers_a_gate_positive_file
+test_bv10.py::CanaryBriefAndSpotCheck::test_cmd_mark_void_passes_the_misjudged_canaries_to_the_record
+test_bv10.py::CanaryBriefAndSpotCheck::test_fact_and_trap_pass_batches_keep_the_fact_brief_and_mixed_batches_pick_per_item
+test_bv10.py::CanaryBriefAndSpotCheck::test_marker_b_brief_follows_the_items_the_first_marker_left_unused
+test_bv10.py::CanaryBriefAndSpotCheck::test_missing_batch_data_falls_back_to_the_fact_brief
+test_bv10.py::CanaryBriefAndSpotCheck::test_negative_canary_must_match_no_ref_in_the_candidate_list
+test_bv10.py::CanaryBriefAndSpotCheck::test_other_comparison_canary_briefs_are_unchanged
+test_bv10.py::CanaryBriefAndSpotCheck::test_positive_canary_is_restricted_to_refs_that_have_an_answer
+test_bv10.py::CanaryBriefAndSpotCheck::test_void_records_the_misjudged_canaries_and_audit_sample_targets_them
+test_bv10.py::CanaryBriefAndSpotCheck::test_voided_audit_brief_is_a_separate_mode
+test_bv10.py::StepsG::test_gate_rows_need_topic
+test_bv10.py::SameFactRule::test_an_ambiguous_span_does_not_position_pair
+test_bv10.py::SameFactRule::test_inv_merge_uses_the_union_under_the_rule
+test_bv10.py::SameFactRule::test_label_wording_does_not_split_one_fact
+test_bv10.py::SameFactRule::test_pairs_are_one_to_one_and_exact_keys_always_pair
+test_bv10.py::SameFactRule::test_same_value_elsewhere_in_the_section_is_another_fact
+test_bv10.py::KindAuditBriefs::test_audit_and_recall_briefs_carry_the_gate_rule
+test_bv10.py::KindAuditBriefs::test_neardup_negative_canary_excludes_draft_rows
+test_bv10.py::PassCategory::test_brief_lists_every_pass_category_and_check_agrees
+test_bv10.py::NotesType::test_list_notes_is_a_problem_not_a_crash
+test_bv5.py::test_bv5_dev_plan_quotas_prefix_and_refusal
+test_bv5.py::test_bv5_holdout_plan_shares_english_and_fresh_canopen_pool
+test_bv5.py::test_bv5_reference_split_en_against_v2_dev_holdout_against_both
+test_bv5.py::test_lexical_overlap_per_language_on_a_toy
+test_bv5.py::test_bv5_merge_shuffle_shortfall_lexical_and_sealed_output
+test_bv5.py::test_bv5_brief_prints_the_language_rule
+test_bv5.py::test_bv5_files_validate_and_holdout_prints_ids_only
+test_bv5.py::test_bv5_language_note_rule
+test_bv5.py::test_embed_includes_new_files_when_present_and_v2_counts_unchanged
+test_bv6.py::test_bv6_plan_quotas_prefix_and_refusals
+test_bv6.py::test_bv6_deal_slots_cap_and_cut_on_toy_sections
+test_bv6.py::test_bv6_ref_short_rules
+test_bv6.py::test_bv6_ref_compare_none_probe_rules
+test_bv6.py::test_bv6_ref_note_escalation_and_batch_rules
+test_bv6.py::test_bv6_cap_in_merge
+test_bv6.py::test_bv6_alt_sections_skip_the_cap_and_are_checked
+test_bv6.py::test_bv6_overlap_pji_only_inside_v5_the_rest_against_dev
+test_bv6.py::test_bv6_check_and_merge_write_the_file_and_the_count_table
+test_bv6.py::test_bv6_check_global_cap_counts_other_batches_and_writes_the_reason_file
+test_bv6.py::test_bv6_global_cap_skips_unsettled_and_unreadable_batches
+test_bv6.py::test_gen6_selfcheck_refuses_number_plus_reference_word
+test_bv6.py::test_gen6_briefs_pass_the_selfcheck_and_a_dirty_plan_is_refused
+test_bv6.py::test_bv6_apply_refuses_malformed_keep
+test_bv6.py::test_bv6_apply_refuses_malformed_rewrite
+test_bv6.py::test_bv6_apply_refuses_keep_without_evidence
+test_bv6.py::test_bv6_apply_keep_may_change_alt_notes_only
+test_bv7.py::test_bv7_plan_composition_prefix_and_dev_v5_refusal
+test_bv7.py::test_bv7_dev_v5_must_be_the_committed_holdout_v5
+test_bv7.py::test_bv7_merge_refuses_unsupported_batch_without_neardup
+test_bv7.py::test_bv7_samefact_refuses_without_dev_v5
+test_bv7.py::test_bv7_pji_questions_are_not_exempt
+test_bv7.py::test_bv7_merge_writes_holdout_v6_ho7_ids_and_v6_expect
+test_bv7.py::test_bv7_compare_needs_one_product_by_number_only
+test_bv7.py::test_gen7_writer_brief_is_gen6_plus_one_compare_sentence
+test_bv7.py::test_gen7_samefact_and_neardup_need_dev_v5_and_cover_pji
+test_bv7.py::test_bv7_merge_refuses_an_unjudged_flagged_row
+test_bv7.py::test_bv7_flagged_but_different_fact_is_kept
+test_bv7.py::test_bv7_flagged_same_fact_is_dropped
+test_bv8.py::test_bv8_stage_prefixes_and_targets
+test_bv8.py::test_pipeline_update_covers_the_v7_files
+test_bv8.py::test_gen8_plan_matches_items_3_9_14
+test_bv8.py::test_gen8_plan_changes_are_refused[<lambda>-lang]
+test_bv8.py::test_gen8_plan_changes_are_refused[<lambda>-partial]
+test_bv8.py::test_gen8_plan_changes_are_refused[<lambda>-generic]
+test_bv8.py::test_gen8_plan_changes_are_refused[<lambda>-angle]
+test_bv8.py::test_gen8_plan_changes_are_refused[<lambda>-split]
+test_bv8.py::test_gen8_plan_changes_are_refused[<lambda>-plan says pji78]
+test_bv8.py::test_gen8_plan_changes_are_refused[<lambda>-spare]
+test_bv8.py::test_gen8_plan_changes_are_refused[<lambda>-part B plan totals]
+test_bv8.py::test_gen8_plan_changes_are_refused[<lambda>-outside item 14]
+test_bv8.py::test_bv8_plan_on_the_real_corpus_records_gen8_hash_and_refuses_with_drafts
+test_bv8.py::test_gen8_briefs_pass_the_selfcheck_and_hold_no_leak
+test_bv8.py::test_gen8_sha256_recorded_in_bv2
+test_bv8.py::test_bv8_check_passes_the_toy_batches
+test_bv8.py::test_bv8_check_rules[hg8-G01-0-<lambda>-every row of this batch is partial:yes]
+test_bv8.py::test_bv8_check_rules[hg8-G01-0-<lambda>-CLARIFY questions name no product0]
+test_bv8.py::test_bv8_check_rules[hg8-G01-0-<lambda>-CLARIFY questions name no product1]
+test_bv8.py::test_bv8_check_rules[hg8-G05-0-<lambda>-generic:yes questions name no product]
+test_bv8.py::test_bv8_check_rules[hg8-G05-0-<lambda>-family note not written by the family step]
+test_bv8.py::test_bv8_check_rules[hg8-G09-0-<lambda>-forbidden_products is non-empty]
+test_bv8.py::test_bv8_check_rules[hg8-G09-0-<lambda>-name the slot's PJI product and no other]
+test_bv8.py::test_bv8_check_rules[hg8-G09-1-<lambda>-not a slot of the batch]
+test_bv8.py::test_bv8_check_rules[hg8-G09-1-<lambda>-class note is not the batch's class]
+test_bv8.py::test_bv8_check_rules[hg8-G13-0-<lambda>-lang note]
+test_bv8.py::test_bv8_check_rules[hg8-G13-0-<lambda>-role note]
+test_bv8.py::test_bv8_check_rules[hf8-F01-0-<lambda>-lookup notes belong to the lookup batches]
+test_bv8.py::test_bv8_check_rules[hf8-F01-0-<lambda>-canopen / mit only]
+test_bv8.py::test_bv8_per_batch_language_quota
+test_bv8.py::test_bv8_caps_family_keys_and_sections_on_toy_data
+test_bv8.py::test_bv8_family_command_and_check_cap
+test_bv8.py::test_bv8_check_section_cap_across_batches
+test_bv8.py::test_provenance_values_and_notation[0x6040-\u63a7\u5236\u5b57\u7269\u4ef6 6040h \u5b50\u7d22\u5f15-True]
+test_bv8.py::test_provenance_values_and_notation[6040h-\u63a7\u5236\u5b57\u7269\u4ef6 0x6040-True]
+test_bv8.py::test_provenance_values_and_notation[0x80-COB-ID 0080h-True]
+test_bv8.py::test_provenance_values_and_notation[0x00-\u5b50\u7d22\u5f15 00h-True]
+test_bv8.py::test_provenance_values_and_notation[01h-\u5b50\u7d22\u5f15 0x01-True]
+test_bv8.py::test_provenance_values_and_notation[02h-\u5b50\u7d22\u5f15 00h-False]
+test_bv8.py::test_provenance_values_and_notation[0x6041-\u63a7\u5236\u5b57\u7269\u4ef6 6040h-False]
+test_bv8.py::test_provenance_values_and_notation[09-22-\u53c3\u6578 0922 \u8a2d\u5b9a-True]
+test_bv8.py::test_provenance_values_and_notation[P09.22-\u53c3\u6578 09-22-True]
+test_bv8.py::test_provenance_values_and_notation[09-23-\u53c3\u6578 09-22-False]
+test_bv8.py::test_provenance_values_and_notation[3000 rpm-\u984d\u5b9a\u8f49\u901f 3000 rpm-True]
+test_bv8.py::test_provenance_values_and_notation[3500 rpm-\u984d\u5b9a\u8f49\u901f 3000 rpm-False]
+test_bv8.py::test_provenance_values_and_notation[3000 rpm-\u984d\u5b9a\u8f49\u901f 3000 Hz-False]
+test_bv8.py::test_provenance_values_and_notation[1000 kbps-\u901f\u7387 1,000 kbps-True]
+test_bv8.py::test_provenance_values_and_notation[OMS2-PJI106 \u4f7f\u7528\u7269\u4ef6-False]
+test_bv8.py::test_provenance_values_and_notation[PJI-57-PJI57 \u4f7f\u7528-True]
+test_bv8.py::test_provenance_back_once_then_dropped
+test_bv8.py::test_jaccard_threshold_flags_at_and_above_half
+test_bv8.py::test_jaccard_command_prints_counts_only
+test_bv8.py::test_spare_rules_and_mix
+test_bv8.py::test_spare_command_runs_once_from_counts
+test_bv8.py::test_merge_gate_writes_shuffled_ids_and_expect_table
+test_bv8.py::test_merge_fact_and_its_expect_table
+test_bv8.py::test_merge_refuses_and_writes_nothing
+test_bv8.py::test_merge_stops_on_a_short_hard_floor
+test_bv8.py::test_merge_refuses_when_a_needed_spare_has_not_run
+test_bv8.py::test_merge_stops_on_class_language_imbalance
+test_bv8.py::test_neardup_marker_goes_stale_when_flags_change
+test_bv8.py::test_neardup_marker_survives_a_dropped_partner
+test_bv8.py::test_comparison_agents_only_keep_or_drop
+test_bv8.py::test_gen8_change_after_plan_is_refused
+test_bv8.py::test_validate_on_toy_v7_files_prints_ids_only
+test_bv8.py::test_earlier_sets_and_tests_unchanged
+test_bv9.py::test_bv9_stage_prefix_and_target
+test_bv9.py::test_pipeline_update_covers_the_v8_file
+test_bv9.py::test_gen9_plan_matches_item_15
+test_bv9.py::test_gen9_plan_changes_are_refused[<lambda>-lang]
+test_bv9.py::test_gen9_plan_changes_are_refused[<lambda>-n 12]
+test_bv9.py::test_gen9_plan_changes_are_refused[<lambda>-cond]
+test_bv9.py::test_gen9_plan_changes_are_refused[<lambda>-no spare]
+test_bv9.py::test_gen9_plan_changes_are_refused[<lambda>-set is not ident]
+test_bv9.py::test_gen9_plan_changes_are_refused[<lambda>-outside item 15]
+test_bv9.py::test_gen9_plan_changes_are_refused[<lambda>-missing]
+test_bv9.py::test_gen9_and_plan_hashes_recorded_in_gen1_sets
+test_bv9.py::test_bv9_bound_is_false_for_other_files
+test_bv9.py::test_bv9_plan_on_the_real_corpus_records_gen9_hash_and_refuses
+test_bv9.py::test_gen9_briefs_pass_the_selfcheck
+test_bv9.py::test_bv9_check_passes_the_toy_batches
+test_bv9.py::test_bv9_check_rules[hi9-I01-0-<lambda>-entities.identifiers is empty]
+test_bv9.py::test_bv9_check_rules[hi9-I01-0-<lambda>-identifiers not written in the question]
+test_bv9.py::test_bv9_check_rules[hi9-I01-0-<lambda>-CANopen / MIT only]
+test_bv9.py::test_bv9_check_rules[hi9-I01-0-<lambda>-I-ABSTAIN rows are unsupported]
+test_bv9.py::test_bv9_check_rules[hi9-I01-0-<lambda>-table note]
+test_bv9.py::test_bv9_check_rules[hi9-I01-0-<lambda>-lang note]
+test_bv9.py::test_bv9_check_rules[hi9-I01-1-<lambda>-cond notes belong to I-COND rows]
+test_bv9.py::test_bv9_check_rules[hi9-I01-1-<lambda>-unknown or empty note token]
+test_bv9.py::test_bv9_check_rules[hi9-I03-0-<lambda>-names a drive family]
+test_bv9.py::test_bv9_check_rules[hi9-I03-0-<lambda>-at least two]
+test_bv9.py::test_bv9_check_rules[hi9-I03-0-<lambda>-fewer than two drive families]
+test_bv9.py::test_bv9_check_rules[hi9-I03-1-<lambda>-condition kind family]
+test_bv9.py::test_bv9_check_rules[hi9-I03-1-<lambda>-I-COND rows are answerable / PASS]
+test_bv9.py::test_bv9_check_rules[hi9-I03-1-<lambda>-class note]
+test_bv9.py::test_bv9_per_batch_language_quota
+test_bv9.py::test_bv9_provenance_on_i_cond_only
+test_bv9.py::test_bv9_novelty_needs_benchmark8_part_b_not_part_a
+test_bv9.py::test_bv9_comparison_agents_only_keep_or_drop
+test_bv9.py::test_merge_ident_writes_shuffled_ids_and_expect_table
+test_bv9.py::test_merge_lists_the_shortfall
+test_bv9.py::test_merge_refuses_and_writes_nothing
+test_bv9.py::test_merge_refuses_an_unjudged_overlap
+test_bv9.py::test_gen9_change_after_plan_is_refused
+test_bv9.py::test_v9_expect_check_stops_a_scorer
+test_bv9.py::test_lang_problems_for_hi9_ids
+test_bv9.py::test_earlier_sets_and_tests_unchanged
+test_demo_switch.py::test_deadline_converts_and_caps_taiwan
+test_demo_switch.py::test_document_keys_match_runtime_and_bind_order
+test_demo_switch.py::test_proof_refuses_text_provenance_or_search_drift[text-changed]
+test_demo_switch.py::test_proof_refuses_text_provenance_or_search_drift[source_sha256-bad]
+test_demo_switch.py::test_proof_refuses_text_provenance_or_search_drift[pages-value2]
+test_demo_switch.py::test_proof_refuses_text_provenance_or_search_drift[title-changed]
+test_demo_switch.py::test_verify_pack_refuses_tamper_or_wrong_revision
+test_demo_switch.py::test_key_and_citation_checks_detect_regressions
+test_demo_switch.py::test_compare_reference_baseline_and_missing_results
+test_demo_switch.py::test_http_sequence_and_pending_state_without_network
+test_demo_switch.py::test_rehearsal_records_failure_and_continues[timeout]
+test_demo_switch.py::test_rehearsal_records_failure_and_continues[http]
+test_demo_switch.py::test_rehearsal_records_failure_and_continues[status]
+test_demo_switch.py::test_rehearsal_records_failure_and_continues[clarify_first]
+test_demo_switch.py::test_rehearsal_records_failure_and_continues[clarify_second]
+test_demo_switch.py::test_rehearsal_only_stops_for_sustained_dead_server[30]
+test_demo_switch.py::test_rehearsal_only_stops_for_sustained_dead_server[70]
+test_demo_switch.py::test_rehearsal_deadline_still_writes_summary
+test_demo_switch.py::test_initial_page_timeout_still_writes_summary
+test_demo_switch.py::test_prepare_installs_only_proven_documents_and_live_tensors[False]
+test_demo_switch.py::test_prepare_installs_only_proven_documents_and_live_tensors[True]
+test_demo_switch.py::test_watcher_continuous_ssh_failure_stops_after_twenty_minutes
+test_demo_switch.py::test_host_switch_and_rollback_with_stubbed_service[1]
+test_demo_switch.py::test_host_switch_and_rollback_with_stubbed_service[21474836480]
+test_demo_switch.py::test_automatic_rollback_before_done_and_shutdown[second-mv]
+test_demo_switch.py::test_automatic_rollback_before_done_and_shutdown[prepare-index]
+test_demo_switch.py::test_automatic_rollback_before_done_and_shutdown[install]
+test_demo_switch.py::test_automatic_rollback_before_done_and_shutdown[service-start]
+test_demo_switch.py::test_automatic_rollback_before_done_and_shutdown[page-timeout]
+test_demo_switch.py::test_automatic_rollback_before_done_and_shutdown[rollback-failed]
+test_demo_switch.py::test_automatic_rollback_before_done_and_shutdown[success]
+test_demo_switch.py::test_dry_run_is_pure[demo_switch.sh]
+test_demo_switch.py::test_dry_run_is_pure[gpu_demo_rehearsal.sh]
+test_demo_switch.py::test_dry_run_is_pure[demo_switch_watch.sh]
+test_demo_switch.py::test_watcher_fetch_failure_still_stops_and_waits
+test_demo_switch.py::test_watcher_never_claims_done_without_confirmed_stop
+test_demo_switch.py::test_host_error_marks_done_and_schedules_shutdown[switch]
+test_demo_switch.py::test_host_error_marks_done_and_schedules_shutdown[deadline]
+test_fact2_gpu.py::Twins::test_absent_on_either_side_skips_even_when_newer_chunk_exists
+test_fact2_gpu.py::Twins::test_decision25_notice_follows_question_language_and_preserves_values
+test_fact2_gpu.py::Twins::test_duplicate_notes_do_not_duplicate_chunks_or_expand_recursively
+test_fact2_gpu.py::Twins::test_flags_and_absent_side_keep_existing_behaviour
+test_fact2_gpu.py::Twins::test_multiple_page_chunks_select_annotation_then_fallback
+test_fact2_gpu.py::Twins::test_newer_side_already_present_including_sibling
+test_fact2_gpu.py::Twins::test_no_note_and_other_note_kinds
+test_fact2_gpu.py::Twins::test_no_other_document_kind_or_page_matches
+test_fact2_gpu.py::Twins::test_note_in_sibling_is_seen
+test_fact2_gpu.py::Twins::test_old_only_appends_numbered_passage_without_changing_topk
+test_fact2_gpu.py::Twins::test_requests_preserve_raw_topk_and_append_twin
+test_fact2_gpu.py::Twins::test_same_edition_and_pending_pairs
+test_fact2_gpu.py::Twins::test_switch_off_is_previous_context
+test_fact2_gpu.py::Twins::test_zh_can_be_the_newer_side
+test_fact2_gpu.py::Packing::test_listing_never_opens_sealed_inputs_and_omits_reason_data
+test_fact2_gpu.py::Packing::test_pack_is_self_contained_private_and_never_overwrites
+test_fact2_gpu.py::Packing::test_sealed_rx_still_rejects_accidental_inputs
+test_fact2_gpu.py::HostHelpers::test_comparison_uses_raw_topk_without_twins
+test_fact2_gpu.py::HostHelpers::test_live_deadline_preserves_partial_first_pass
+test_fact2_gpu.py::HostHelpers::test_live_is_sequential_explicit_general_no_retry_or_resume
+test_fact2_gpu.py::HostHelpers::test_live_records_errors_once_and_continues_with_counts_only_stdout
+test_fact2_gpu.py::HostHelpers::test_preflight_rejects_demo_tree_links_and_demo_port
+test_fact2_gpu.py::HostHelpers::test_render_keeps_clarify_and_uses_request_passage_order
+test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch
+test_fact2_gpu.py::HostHelpers::test_script_live_failure_cleans_up_and_runs_all_twin1_stages
+test_fact2_gpu.py::HostHelpers::test_script_refuses_active_demo_and_preserves_partial_run
+test_fact2_gpu.py::HostHelpers::test_script_seven_stages_and_40gb_on_cpu_stubs
+test_fact2_gpu.py::HostHelpers::test_serve_delegates_real_handler_and_engine_and_records_raw_hits
+test_fact2_gpu.py::HostHelpers::test_summary_preserves_completed_stages_and_marks_partial_live
+test_fact4_gpu.py::Fact4Tests::test_deadline_kills_workers_and_finalizes
+test_fact4_gpu.py::Fact4Tests::test_driver_system_exit_keeps_private_traceback
+test_fact4_gpu.py::Fact4Tests::test_error_preserves_first_pass_and_shutdown
+test_fact4_gpu.py::Fact4Tests::test_expired_deadline_and_missing_venv_finalize
+test_fact4_gpu.py::Fact4Tests::test_failed_shutdown_retains_done
+test_fact4_gpu.py::Fact4Tests::test_five_stages_and_isolated_index
+test_fact4_gpu.py::Fact4Tests::test_incomplete_rerank_does_not_generate_or_complete
+test_fact4_gpu.py::Fact4Tests::test_pack_list_does_not_open_question_files
+test_fact4_gpu.py::Fact4Tests::test_pack_self_contained_regular_files_private_no_overwrite
+test_fact4_gpu.py::Fact4Tests::test_preflight_refuses_demo_links_and_prior_job
+test_fact4_gpu.py::Fact4Tests::test_shell_syntax_and_side_effect_free_dry_runs
+test_fact4_gpu.py::Fact4Tests::test_watcher_bounds_aws_stop_and_wait_failures
+test_fact4_gpu.py::Fact4Tests::test_watcher_fetch_failure_still_stops_and_records_partial
+test_fact4_gpu.py::Fact4Tests::test_watcher_fetches_private_stages_then_stop_wait_done
+test_fact4_gpu.py::Fact4Tests::test_watcher_recovers_ssh_and_retries_aws
+test_fact4_gpu.py::Fact4Tests::test_watcher_stops_after_20min_ssh_failure_without_fetch
+test_filter2.py::test_positives[57 \u90a3\u9846-want0]
+test_filter2.py::test_positives[78 \u7684\u9a45\u52d5\u677f-want1]
+test_filter2.py::test_positives[the 106 drive-want2]
+test_filter2.py::test_positives[the 78 and 57 joint modules-want3]
+test_filter2.py::test_positives[the 78 and 57 drives-want4]
+test_filter2.py::test_positives[PJI78 \u8ddf 57 \u90a3\u9846-want5]
+test_filter2.py::test_positives[\u6211\u60f3\u5916\u63a5\u96fb\u78c1\u715e\u8eca\uff0c57 \u90a3\u9846\u7684\u715e\u8eca\u7dda-want6]
+test_filter2.py::test_positives[57, 78 \u99ac\u9054-want7]
+test_filter2.py::test_negatives[57 mm-None]
+test_filter2.py::test_negatives[0x57-None]
+test_filter2.py::test_negatives[ISO-78-None]
+test_filter2.py::test_negatives[57-None]
+test_filter2.py::test_negatives[Node ID \u8a2d\u6210 57 \u7684\u6642\u5019-None]
+test_filter2.py::test_negatives[1 \u5230 106 \u7684\u7bc4\u570d-None]
+test_filter2.py::test_negatives[57\u7684\u8a71-None]
+test_filter2.py::test_negatives[the 57 drivers-None]
+test_filter2.py::test_negatives[0.57 \u90a3\u9846-abandoned]
+test_filter2.py::test_negatives[0x57 \u7684-abandoned]
+test_filter2.py::test_negatives[15,106 \u7684-abandoned]
+test_filter2.py::test_negatives[1,57 \u90a3\u9846-abandoned]
+test_filter2.py::test_negatives[57\uff0c78 \u99ac\u9054-abandoned]
+test_filter2.py::test_abandoned[How does the 78 differ from the 57 joint?-route0-words0]
+test_filter2.py::test_abandoned[the 78 and 0x57 drive-route1-words1]
+test_filter2.py::test_abandoned[57 \u548c PJI78 \u90a3\u9846-route2-words2]
+test_filter2.py::test_abandoned[57 and pji78 joint-route3-words3]
+test_filter2.py::test_abandoned_keeps_alias_routes_and_closure_chains
+test_filter2.py::test_alias_routes_unchanged_without_a_firing_short_ref
+test_filter2.py::test_names_product_depends_on_the_switch
+test_filter2.py::test_paths_outside_configs
+test_filter2.py::test_route_counts_on_a_toy
+test_filter2.py::test_freeze_committed_keys
+test_filter2.py::test_freeze_part1
+test_filter2.py::test_b1_byte_identical
+test_filter2.py::test_gate_byte_identical
+test_filter2.py::test_gpu1_hash_equals_freeze
+test_filter2.py::test_gpu1_v4_byte_identical
+test_filter2.py::test_registry_product_without_alias_fails_the_index_build
+test_filter2.py::test_s5a_pairs_toy
+test_filter2.py::test_s5a_merge_toy
+test_filter2.py::test_v5_sealed_guard
+test_filter2.py::test_s5b_refuses_before_part2
+test_filter2.py::test_s5b_embed_only_dev_met_lanes
+test_filter2.py::test_s5b_pairs_toy
+test_filter2.py::test_s5b_host_and_merge_target_gpu_sealed_v5
+test_filter2.py::test_filter2_targets_and_stop_rule_toy
+test_filter2.py::test_freeze_part2_and_v5_toy
+test_filter2.py::test_v5_neither_met_stays_sealed
+test_filter2.py::test_named_share_judged_on_every_named_product
+test_filter2.py::test_part1_check_refuses_another_detector
+test_filter2.py::test_s5a_merge_interrupted_records_keys
+test_filter2.py::test_detector_recall_only_on_bare_numbers
+test_g1a.py::Record::test_needed
+test_g1a.py::Record::test_parse_failure
+test_g1a.py::Record::test_passages_are_the_full_binding
+test_g1a.py::Record::test_valid_only_answers_within_rows_and_bound
+test_g1a.py::Sealing::test_dry_run_opens_no_sealed_path
+test_g1a.py::Sealing::test_pattern
+test_gen1.py::Stats::test_bootstrap_deterministic
+test_gen1.py::Stats::test_kappa_known
+test_gen1.py::Stats::test_mcnemar_exact_known
+test_gen1.py::Stats::test_newcombe_phi_zero_equals_mover_with_independent_wilson
+test_gen1.py::Stats::test_newcombe_symmetry_and_containment
+test_gen1.py::Stats::test_verdict_n0_not_met
+test_gen1.py::Stats::test_wilson_table_equals_benchmark8_item16
+test_gen1.py::Screen::test_s1_threshold
+test_gen1.py::Screen::test_s2_one_sided_error_counts_abstention_does_not
+test_gen1.py::Screen::test_s3_disputed_blocks
+test_gen1.py::Pick::test_eligibility_pd1
+test_gen1.py::Pick::test_first_passer_wins_later_not_selected
+test_gen1.py::Pick::test_order_ascending_cost_ties_params_then_gpu
+test_gen1.py::Pick::test_recommendation_gate_any_set
+test_gen1.py::Pick::test_ref_anchor_and_no_recommendation
+test_gen1.py::Pick::test_substitution_in_order_then_ref
+test_gen1.py::G1a::test_benefit_threshold
+test_gen1.py::G1a::test_floors_separate
+test_gen1.py::G1a::test_icond_counts_only_authorised_final_pass
+test_gen1.py::G1a::test_order_hard_violation_then_benefit
+test_gen1.py::G1a::test_positive_floor_needs_five_authorised
+test_gen1.py::Gate2::test_feasibility_first
+test_gen1.py::Gate2::test_hard_then_benefit
+test_gen1.py::Gate2::test_listing_ids_only
+test_gen1.py::Gate2::test_part_a_not_sealed
+test_gen1.py::Gate2::test_part_a_present_is_scored
+test_gen1.py::Freeze::test_freeze1_refuses_without_host_meta
+test_gen1.py::Freeze::test_freeze2_refuses_without_part1
+test_gen1.py::Freeze::test_freezes_still_ok
+test_gen1.py::Freeze::test_gate2_freeze_content_never_fabricates_part_a
+test_gen1.py::Freeze::test_guards_refuse_without_freezes
+test_gen1.py::Freeze::test_part1_records_render_rule_and_latency_ids
+test_gen1.py::Freeze::test_v7a_needs_gate2_even_with_part2
+test_gen1.py::Definitions::test_ceiling
+test_gen1.py::Definitions::test_score_rows
+test_gen1.py::Definitions::test_severity_confirmed_disputed
+test_gen1.py::Judge::test_blinding_no_system_ids_and_deterministic
+test_gen1.py::Judge::test_disputes_and_adjudication
+test_gen1.py::Judge::test_reuse_only_when_identical
+test_gen1.py::Judge::test_sealed_batches_refused_outside_sealed_dir_and_without_part2
+test_gen1.py::Judge::test_subset_100_seeded
+test_gen1.py::Prices::test_stream_filter_and_monthly
+test_gen1.py::Sealing::test_cli_paths_never_open_sealed
+test_gen1_host.py::DeadlineAndMarkers::test_deadline_refusal
+test_gen1_host.py::DeadlineAndMarkers::test_markers_and_resume
+test_gen1_host.py::DeadlineAndMarkers::test_sessions_phases_and_default_deadline
+test_gen1_host.py::DeadlineAndMarkers::test_shell_scripts
+test_gen1_host.py::StatusCountsOnly::test_counts_only_status_accepted
+test_gen1_host.py::StatusCountsOnly::test_decision_or_verdict_rejected
+test_gen1_host.py::StatusCountsOnly::test_show_status_cli_refuses
+test_gen1_host.py::PackCheck::test_deny_rules
+test_gen1_host.py::PackCheck::test_dev_only_ok
+test_gen1_host.py::PackCheck::test_sealed_only_when_allowed_and_own_set
+test_gen1_host.py::CleanupProof::test_parser
+test_gen1_host.py::P3P7Refusals::test_p3_refused_without_benchmark10_commit
+test_gen1_host.py::P3P7Refusals::test_p3_refused_without_gate2_freeze
+test_gen1_host.py::P3P7Refusals::test_p7_refused_without_part2
+test_gen1_host.py::P3P7Refusals::test_records_missing_part_a_not_run
+test_gen1_host.py::SealedGuards::test_diagnostics_refuses_part_b_before_part2
+test_gen1_host.py::SealedGuards::test_missing_part_a_reported_not_failed
+test_gen1_host.py::SealedGuards::test_part_a_loader_refuses_other_keys
+test_gen1_host.py::SealedGuards::test_real_repo_guards_refuse_now
+test_gen1_host.py::SealedGuards::test_v7a_needs_gate2
+test_gen1_host.py::SealedGuards::test_v7a_needs_part2_even_with_gate2
+test_gen1_host.py::SealedGuards::test_v7b_v8_need_part2
+test_gen1_host.py::Routing::test_route_member
+test_gen1_host.py::Generation::test_agreement_rule
+test_gen1_host.py::Generation::test_early_stop
+test_gen1_host.py::Generation::test_resume_and_deadline
+test_gen1_host.py::Generation::test_unverified_builds_refuse
+test_gen1_host.py::SealedPathAudit::test_cli_status_opens_nothing_sealed
+test_gen1_host.py::SealedPathAudit::test_local_functions_open_nothing_sealed
+test_generate.py::D9::test_hit_max_reported
+test_generate.py::D9::test_rewrite_carries_failures
+test_generate.py::D9::test_truth_table
+test_generate.py::NonPass::test_escalate_unreachable
+test_generate.py::NonPass::test_never_calls_generator_and_templates
+test_generate.py::NonPass::test_products_all_three_when_no_product_evidence
+test_generate.py::Input::test_allow_list
+test_generate.py::Input::test_g0_has_no_rows_and_refuses_row_packages
+test_generate.py::Input::test_rows_context_marking
+test_generate.py::Input::test_untruncated_six_chunks
+test_generate.py::Render::test_model_render_and_fallback
+test_generate.py::Render::test_render_check
+test_generate.py::Render::test_template_is_default_and_has_no_model_call
+test_generate.py::Replay::test_replay_reproduces_and_refuses_changed_input
+test_generate.py::G1aRun::test_g1a_call_only_with_rows_and_pass
+test_generate.py::MergeGeneration::test_replay_identity_and_refusal
+test_gpu1.py::test_causal_ids_use_the_table_and_cut_only_the_chunk
+test_gpu1.py::test_causal_table_rows_are_complete
+test_gpu1.py::test_cuda_store_never_writes_index_rerank
+test_gpu1.py::test_store_meta_refuses_other_settings
+test_gpu1.py::test_rr_gpu_settings_change_with_the_template
+test_gpu1.py::test_smoke_marks_a_model_whose_relevant_scores_fall_below
+test_gpu1.py::test_cost_sums_distinct_models_plus_one_context_and_tiers
+test_gpu1.py::test_first_stage_configs_follow_dense2_item4
+test_gpu1.py::test_eligible_lanes_drop_lanes_in_no_tier
+test_gpu1.py::test_budget_drops_models_that_do_not_fit_and_tries_later_ones
+test_gpu1.py::test_s3_skips_a_suspect_model_and_marks_unfinished
+test_gpu1.py::test_selection_cascade_guards_cap_and_tiebreaks
+test_gpu1.py::test_paired_counts_and_interval
+test_gpu1.py::test_optimism_on_a_toy_matrix
+test_gpu1.py::test_target_label
+test_gpu1.py::test_seal_cats_hide_small_groups
+test_gpu1.py::test_usable_models_exclude_partly_scored_and_ceiling
+test_gpu1.py::test_tmax_has_no_limit_and_does_not_set_the_pair_list
+test_gpu1.py::test_fast_scorer_matches_stored_scorer_and_refuses_missing
+test_gpu1.py::test_tigpu_and_tcpu_tier_rules
+test_gpu1.py::test_sealed_store_refused_without_committed_freeze
+test_gpu1.py::test_q_metrics_evidence_hit_beyond_benchmark_ks
+test_gpu1.py::test_dense_maxlen_respects_a_model_limit
+test_gpu1.py::test_half_written_line_is_dropped_and_reader_tolerates_it
+test_gpu1.py::test_s3_model_error_is_reported_and_next_model_runs
+test_gpu1.py::test_gpu1_leaves_the_answer_path_alone
+test_gpu1.py::test_parse_config_reads_every_frozen_name
+test_gpu1.py::test_s4_writes_only_the_sealed_store_and_checks_one_process
+test_gpu1.py::test_v4_labels_are_checked_before_any_metric
+test_gpu1.py::test_run_v4_aggregates_seal_split_and_finding
+test_graph1.py::test_numeric_normalization
+test_graph1.py::test_generic_alias_matching_and_product_filter
+test_graph1.py::test_numeric_families_require_indexed_nodes
+test_graph1.py::test_hex_tokens_only_link_protocol_object_bit_or_exception
+test_graph1.py::test_bare_numbers_need_alarm_wording_but_named_aliases_still_link
+test_graph1.py::test_exception_chain_excludes_alarm_through_shared_nodes
+test_graph1.py::test_number_followed_by_hao_links_only_that_alarm
+test_graph1.py::test_named_alarm_aliases_survive_words_and_hour_notation
+test_graph1.py::test_equipment_numbers_do_not_link_real_alarms
+test_graph1.py::test_numbered_alarm_three_links_real_alarm_not_equipment_numbers
+test_graph1.py::test_alarm_blink_and_hex_real_world_surface_variants
+test_graph1.py::test_quote_derived_alarm_and_led_aliases_and_surface_variants
+test_graph1.py::test_quote_derived_led_pattern_families
+test_graph1.py::test_quote_table_labels_link_peak_current_wording
+test_graph1.py::test_manual_term_synonyms_and_identifier_separator_variants
+test_graph1.py::test_product_case_and_series_aliases
+test_graph1.py::test_alarm_prefix_does_not_match_english_word_endings
+test_graph1.py::test_alarm_number_surfaces_do_not_match_prefix_of_longer_codes
+test_graph1.py::test_table_label_ngrams_skip_stopword_only_phrases
+test_graph1.py::test_same_node_key_in_excluded_product_is_not_linked
+test_graph1.py::test_destination_alias_walks_back_across_relation
+test_graph1.py::test_key_text_and_alias_matching_without_resolved_product
+test_graph1.py::test_pages_direct_first_hop_and_dedupe
+test_graph1.py::test_pages_rank_source_hop_fact_count_language_and_stability
+test_graph1.py::test_no_question_specific_literals_in_source
+test_graph1.py::test_hex_token_ignores_ranges
+test_graph1.py::test_build_normalizes_destination_kind
+test_graph1.py::test_kind_normalization_maps_semantic_prefixes_and_drops_unknown
+test_graph1.py::test_build_drops_unmapped_destination_kind_and_counts_it
+test_graph1.py::test_load_merges_sources_and_pages_keeps_every_page
+test_graph1.py::test_chain_orders_relations_prefers_language_and_caps
+test_graph1.py::test_chain_dedupes_identical_source_text
+test_graph1.py::test_chain_stays_with_linked_alarm_codes_and_prefers_nearer_fact
+test_graph1.py::test_chain_sorts_distance_before_relation_order
+test_graph1.py::test_chain_pairing_promotes_only_through_identifier_kinds
+test_graph1.py::test_modbus_dev_question_keeps_zero_alarm_or_blink_premises
+test_graph1.py::test_no_products_produces_no_graph_evidence_or_premises
+test_graph1.py::test_ev_alarm_three_chain_excludes_other_alarm_codes
+test_graph1.py::test_language_fallback_uses_cjk_share_of_quote
+test_graph1.py::test_valid_rejects_empty_key
+test_graph_r.py::test_parameter_and_object_edges_keep_lookup_ids
+test_graph_r.py::test_conditional_parameter_reference_is_depends_on
+test_graph_r.py::test_family_models_use_model_id_and_page_quote
+test_graph_r.py::test_edge_dedup_never_crosses_product_families
+test_graph_r.py::test_general_protocol_chapter_never_borrows_family_parameter
+test_graph_r.py::test_maps_to_requires_mapping_language_and_quoted_parameter
+test_graph_r.py::test_maps_to_does_not_join_object_and_parameter_by_cooccurrence
+test_graph_r.py::test_bad_quote_is_dropped_with_reason
+test_graph_r.py::test_range_row_keys_and_first_cell_are_not_parameter_references
+test_graph_r.py::test_chapter_targets_skip_reserved_and_match_printed_name
+test_graph_r.py::test_signal_labels_come_only_from_name_column_and_keep_cjk
+test_graph_r.py::test_object_scope_follows_family_chapters_and_resets[canopen-en]
+test_graph_r.py::test_object_scope_follows_family_chapters_and_resets[canopen-zh]
+test_graph_r.py::test_missing_chapter_target_is_dropped_instead_of_borrowing_family
+test_graph_r.py::test_object_format_and_default_are_dependence[\u7531 01-01 \u8a2d\u5b9a\u683c\u5f0f\u3002]
+test_graph_r.py::test_object_format_and_default_are_dependence[Format set by parameter 01-01.]
+test_graph_r.py::test_object_format_and_default_are_dependence[Type set by parameter 01-01.]
+test_graph_r.py::test_object_format_and_default_are_dependence[Power-on initial value set by parameter 01-01.]
+test_graph_r.py::test_object_format_and_default_are_dependence[Power on default is set by parameter 01-01.]
+test_graph_r.py::test_object_format_and_default_are_dependence[\u4e0a\u96fb\u521d\u59cb\u503c\u7531\u53c3\u6578 01-01 \u8a2d\u5b9a\u3002]
+test_graph_r.py::test_object_format_and_default_are_dependence[\u521d\u59cb\u6578\u503c = \u958b\u6a5f\u6642\u5f9e\u53c3\u6578 01-01 \u8b80\u53d6\u3002]
+test_graph_r.py::test_object_format_and_default_are_dependence[Default = the value of parameter 01-01 when power on.]
+test_graph_r.py::test_parameter_address_columns_map_only_to_their_own_parameter
+test_graph_r.py::test_parameter_addresses_ignore_editorial_notes[02-31-201Eh[\u624b\u518a\u7591\u4f3c\u932f\u8aa4\uff1a\u76f8\u9130 02-30 \u70ba 021Dh\uff0cRAM \u70ba 3E1Fh]-expected0]
+test_graph_r.py::test_parameter_addresses_ignore_editorial_notes[02-31[\u4e2d\u82f1\u7248\u4e0d\u4e00\u81f4\uff1a02-30]-201Eh[\u8a3b\u8a18\uff1a021Dh]-expected1]
+test_graph_r.py::test_parameter_addresses_ignore_editorial_notes[02-31<br>02-32-201Eh[\u8a3b\u8a18\uff1a021Dh]<br>201Fh[\u8a3b\u8a18\uff1a3E1Eh/3E1Fh]-expected2]
+test_graph_r.py::test_parameter_addresses_ignore_editorial_notes[02-31-201Eh[\u8a3b\u8a18\uff1a021Dh ~ 021Fh]-expected3]
+test_graph_r.py::test_parameter_addresses_ignore_editorial_notes[02-31-[\u8a3b\u8a18\uff1a021Dh]-expected4]
+test_graph_r.py::test_description_parameter_references_ignore_editorial_notes[07-03]
+test_graph_r.py::test_description_parameter_references_ignore_editorial_notes[6040h]
+test_graph_r.py::test_first_cell_note_does_not_suppress_real_parameter_reference
+test_graph_r.py::test_net_x_parameter_name_keeps_assignment_with_signal_prefix[NET-X0]
+test_graph_r.py::test_net_x_parameter_name_keeps_assignment_with_signal_prefix[NET-X3]
+test_graph_r.py::test_net_x_parameter_name_keeps_assignment_with_signal_prefix[NET-X14]
+test_graph_r.py::test_assignment_range_shares_its_configuration_predicate
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-. -Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-. -\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-. -\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-. -\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\u3002-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\u3002-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\u3002-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\u3002-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-;-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-;-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-;-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-;-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\uff1b-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\uff1b-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\uff1b-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\uff1b-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-<br>-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-<br>-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-<br>-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-<br>-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-<br/>-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-<br/>-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-<br/>-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-<br/>-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\n-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\n-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\n-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[False-\n-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-. -Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-. -\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-. -\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-. -\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\u3002-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\u3002-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\u3002-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\u3002-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-;-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-;-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-;-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-;-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\uff1b-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\uff1b-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\uff1b-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\uff1b-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-<br>-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-<br>-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-<br>-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-<br>-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-<br/>-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-<br/>-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-<br/>-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-<br/>-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\n-Each bit can be assigned to an input function by parameter 01-01 ~ 01-03-The active logic state of each bit can be set by parameter 01-04]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\n-\u6bcf\u500b bit \u7684\u529f\u80fd\u53ef\u7531\u53c3\u6578 01-01 ~ 01-03 \u8a2d\u5b9a-\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\n-\u7531\u53c3\u6578 01-01 ~ 01-03 \u6307\u5b9a\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_assignment_targets_stay_in_the_assigning_clause[True-\n-\u7531\u53c3\u6578 01-01 ~ 01-03 \u5206\u914d\u8f38\u5165\u529f\u80fd-\u908f\u8f2f\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a]
+test_graph_r.py::test_logic_configuration_alone_does_not_assign_a_signal[The active logic can be set by parameter 01-04.]
+test_graph_r.py::test_logic_configuration_alone_does_not_assign_a_signal[\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a\u3002]
+test_graph_r.py::test_logic_configuration_alone_does_not_assign_a_signal[\u6bcf\u500b bit \u7684\u908f\u8f2f\u53ef\u7531\u53c3\u6578 01-04 \u8a2d\u5b9a\u3002[\u8a3b\u8a18\uff1a\u7531\u53c3\u6578 01-04 \u6307\u5b9a\u529f\u80fd]]
+test_graph_r.py::test_own_registers_do_not_depend_on_their_parameter
+test_graph_r.py::test_full_build_has_no_self_referencing_dependence_or_mention
+test_graph_r.py::test_full_build_assignment_targets_have_clause_evidence
+test_graph_r.py::test_full_build_mapping_hex_is_printed_outside_editorial_notes
+test_graph_r.py::test_parameter_names_and_non_io_labels_are_not_assigned_signals[Digital input signal gain-Digital input signal gain]
+test_graph_r.py::test_parameter_names_and_non_io_labels_are_not_assigned_signals[Digital input signal-Digital input signal gain]
+test_graph_r.py::test_parameter_names_and_non_io_labels_are_not_assigned_signals[External command signal gain (control input gain)-External command signal gain]
+test_graph_r.py::test_parameter_names_and_non_io_labels_are_not_assigned_signals[\u5916\u90e8\u8f38\u5165\u8abf\u6574\u4fe1\u865f\u95a5\u503c-\u5916\u90e8\u8f38\u5165\u8abf\u6574\u4fe1\u865f\u95a5\u503c]
+test_graph_r.py::test_parameter_names_and_non_io_labels_are_not_assigned_signals[\u72c0\u614b\u4fe1\u865f-Status selection]
+test_graph_r.py::test_combined_linker_normalizes_parameter_object_and_model_surfaces
+test_graph_r.py::test_combined_loader_keeps_family_edges_and_adds_protocol_copy
+test_graph_r.py::test_parameter_name_links_parameter_without_matching_each_address
+test_graph_r.py::test_offline_combined_measures_graph_r_edges
+test_graph_r2.py::test_bit_meaning_uses_lookup_id_and_owner_scoped_bit_key
+test_graph_r2.py::test_bit_text_is_regenerated_from_the_dst_bit_cell
+test_graph_r2.py::test_bit_text_rejects_other_bit_labels_and_corpus_notes
+test_graph_r2.py::test_bit_meaning_quote_must_name_the_source_parameter_and_bit
+test_graph_r2.py::test_quote_must_be_on_the_cited_page
+test_graph_r2.py::test_only_two_types_of_relations_are_accepted
+test_graph_r2.py::test_effective_when_needs_both_parameters_in_quote
+test_graph_r2.py::test_parameters_resolve_only_inside_the_manual_family
+test_graph_r2.py::test_symptom_edges_are_possibilities_with_printed_aliases
+test_graph_r2.py::test_alarm_table_edges_reuse_blink_and_alarm_keys
+test_graph_r2.py::test_check_edges_need_check_nodes
+test_graph_r2.py::test_split_conditional_check_keeps_the_action_with_its_condition
+test_graph_r2.py::test_cause_check_condition_dst_name_or_alias_must_be_in_quote[may_indicate-cause:encoder-failure-When EBRAKE is ON-The motor may stop when EBRAKE is ON.-When EBRAKE is ON the motor cannot run.]
+test_graph_r2.py::test_cause_check_condition_dst_name_or_alias_must_be_in_quote[check-check:encoder-failure-Check that EBRAKE is OFF.-Check that EBRAKE is OFF.-When EBRAKE is ON the motor cannot run. Check that EBRAKE is OFF.]
+test_graph_r2.py::test_cause_check_condition_dst_name_or_alias_must_be_in_quote[effective_when-condition:encoder-enabled-parameter 01-12 is set to 7-The scale depends on this condition.-| 02-23 | Scale max | Only effective when parameter 01-12 is set to 7. |]
+test_graph_r2.py::test_applies_to_only_when_the_quote_names_the_model
+test_graph_r2.py::test_family_wide_manuals_keep_protocol_scope
+test_graph_r2.py::test_validate_deduplicates_and_reports_reasons
+test_graph_r2.py::test_merged_facts_never_cross_families
+test_graph_r2.py::test_loader_includes_graph_r2_only_when_asked
+test_graph_r2.py::test_extracted_parts_all_pass_the_page_check
+test_live_backend.py::LiveBackendTest::test_build_live_digest_matches
+test_live_backend.py::LiveBackendTest::test_contract_members
+test_live_backend.py::LiveBackendTest::test_llm_id_called_when_needed
+test_live_backend.py::LiveBackendTest::test_rule_route_no_llm_call
+test_live_backend.py::LiveBackendTest::test_scoring_policy_is_ans_free
+test_live_backend.py::LiveBackendTest::test_top6_explicit_last_route_and_filter
+test_live_backend.py::LiveBackendTest::test_validated_uses_llm1_gemma_fit
+test_live_backend.py::RecordsReplayTest::test_round_trip_and_tamper
+test_live_backend.py::CompareTest::test_digest_mismatch_zero
+test_live_backend.py::CompareTest::test_final_threshold_98
+test_live_backend.py::CompareTest::test_identical_is_deploy_ready
+test_live_backend.py::CompareTest::test_short_run_not_ready
+test_live_backend.py::CompareTest::test_top6_threshold_97
+test_llm1.py::test_coverage_check
+test_llm1.py::test_route_cases[PJI78 \u8ddf 57 \u6709\u4ec0\u9ebc\u4e0d\u540c-o0-named-products0]
+test_llm1.py::test_route_cases[PJI78 \u8ddf 57 \u6709\u4ec0\u9ebc\u4e0d\u540c-o1-abandoned-products1]
+test_llm1.py::test_route_cases[PJI78 \u8ddf 57 \u6709\u4ec0\u9ebc\u4e0d\u540c-o2-abandoned-products2]
+test_llm1.py::test_route_cases[PJI78 \u7684 Node ID \u8a2d\u6210 57-o3-named-products3]
+test_llm1.py::test_route_cases[PJI78 \u7684 Node ID \u8a2d\u6210 57-o4-none-products4]
+test_llm1.py::test_route_cases[PJI78 \u7684 Node ID \u8a2d\u6210 57-o5-abandoned-products5]
+test_llm1.py::test_route_cases[\u984d\u5b9a\u96fb\u6d41\u662f\u591a\u5c11-o6-none-products6]
+test_llm1.py::test_route_cases[\u984d\u5b9a\u96fb\u6d41\u662f\u591a\u5c11-o7-unsure-products7]
+test_llm1.py::test_route_cases[57 \u8ddf 78 \u5dee\u5728\u54ea-o8-named-products8]
+test_llm1.py::test_route_cases[57 \u8ddf 78 \u5dee\u5728\u54ea-o9-unsure-products9]
+test_llm1.py::test_route_cases[57 \u8ddf 78 \u5dee\u5728\u54ea-o10-unsure-products10]
+test_llm1.py::test_route_cases[57 \u8ddf 78 \u5dee\u5728\u54ea-o11-unsure-products11]
+test_llm1.py::test_route_exclusion[PJI106 \u7684\u578b\u9304\uff0c\u4e0d\u662f PJI57 \u7684-o0-named-products0-excluded0]
+test_llm1.py::test_route_exclusion[PJI106 \u7684\u578b\u9304\uff0c\u4e0d\u662f PJI57 \u7684-o1-named-products1-excluded1]
+test_llm1.py::test_route_exclusion[PJI57 \u8ddf PJI78 \u5dee\u5728\u54ea-o2-rule_kept-products2-excluded2]
+test_llm1.py::test_route_exclusion[PJI57 \u8ddf PJI78 \u5dee\u5728\u54ea-o3-rule_kept-products3-excluded3]
+test_llm1.py::test_route_exclusion[PJI57 \u8ddf PJI78 \u5dee\u5728\u54ea-o4-rule_kept-products4-excluded4]
+test_llm1.py::test_route_exclusion[PJI57 \u8ddf PJI78 \u5dee\u5728\u54ea-o5-rule_kept-products5-excluded5]
+test_llm1.py::test_route_exclusion[PJI57 \u8ddf PJI78 \u5dee\u5728\u54ea-o6-rule_kept-products6-excluded6]
+test_llm1.py::test_route_exclusion[PJI57 \u8ddf PJI78 \u5dee\u5728\u54ea-o7-named-products7-excluded7]
+test_llm1.py::test_route_exclusion[PJI78 \u8ddf 57 \u6709\u4ec0\u9ebc\u4e0d\u540c-o8-named-products8-excluded8]
+test_llm1.py::test_exclusion_reaches_rows_and_is_not_a_reroute
+test_llm1.py::test_multi_product_rule_route_calls_llm
+test_llm1.py::test_route_not_called_and_reasons
+test_llm1.py::test_parse_fallbacks
+test_llm1.py::test_schemas_and_messages
+test_llm1.py::test_sweep_matches_decide_with_ans_flags
+test_llm1.py::test_ans_no_turns_pass_into_abstain_in_fit_and_folds
+test_llm1.py::test_pick_rule
+test_llm1.py::test_dev_v5_no_holdout_handling
+test_llm1.py::test_holdout_v5_keeps_guard
+test_llm1.py::test_make_dev_v5_toy
+test_llm1.py::test_s5a_keys_reads_both_files
+test_llm1.py::test_v6_guards
+test_llm1.py::test_v6_report_refresh_keeps_scores
+test_llm1.py::test_freeze_parts
+test_llm1.py::test_latency_ids_deterministic
+test_llm1.py::test_latency_reader
+test_llm1.py::test_id_requests_and_merge
+test_llm1.py::test_run_score_toy_byte_identical
+test_llm1.py::test_label_gaps_only_filter2_ids
+test_llm1.py::test_rule_route_with_bare_number_counts
+test_llm1.py::test_rerun_requests_merge_and_report
+test_llm1.py::test_part1_code_hash_stale
+test_llm1.py::test_merge_copies_latency
+test_llm1.py::test_v6_lanes_are_t48_dense
+test_llm1.py::test_v6_embed_refuses_before_freeze_then_only_t48_lanes
+test_llm1.py::test_v6_embed_main_writes_only_the_sealed_store
+test_llm1.py::test_routed_takes_v6_queries_and_never_prints_text
+test_llm1.py::test_v6_requests_phases_use_v6_queries
+test_llm1.py::test_v6_embed_m3_writes_only_sealed_colbert
+test_llm1_host.py::test_requests_output_format_and_resume
+test_llm1_host.py::test_rerun_keys_run_like_any_other
+test_llm1_host.py::test_telemetry_off
+test_llm1_host.py::test_runtime_meta_hub_failure_keeps_pinned_revision
+test_llm1_host.py::test_requests_deadline_stops_and_resumes
+test_llm1_host.py::test_load_requests_refuses_duplicates_and_unknown_models
+test_llm1_host.py::test_estimate_upper_bound
+test_llm1_host.py::test_estimate_bounds_from_id_requests
+test_llm1_host.py::test_pct_nearest_rank
+test_llm1_host.py::test_pack_check_accepts_dev_only
+test_llm1_host.py::test_pack_check_refuses[key]
+test_llm1_host.py::test_pack_check_refuses[text]
+test_llm1_host.py::test_pack_check_refuses[deny]
+test_llm1_host.py::test_pack_check_refuses[name]
+test_llm1_host.py::test_pack_check_refuses[lat]
+test_llm1_host.py::test_pack_check_refuses[queries]
+test_llm1_host.py::test_cmd_pack_check_reads_the_tarball
+test_llm1_host.py::test_keys_match_llm1
+test_llm1_host.py::test_shell_scripts_parse
+test_llm1_host.py::test_latency_wiring_with_stubs
+test_llm1_host.py::test_pack_check_v6_accepts_the_needed_v6_texts
+test_llm1_host.py::test_pack_check_v6_refuses[dev_text]
+test_llm1_host.py::test_pack_check_v6_refuses[model]
+test_llm1_host.py::test_pack_check_v6_refuses[step]
+test_llm1_host.py::test_pack_check_v6_refuses[extra_text]
+test_llm1_host.py::test_pack_check_v6_refuses[missing_text]
+test_llm1_host.py::test_pack_check_v6_refuses[reranker]
+test_llm1_host.py::test_pack_check_v6_refuses[dev_file]
+test_llm1_host.py::test_pack_check_v6_refuses[deny]
+test_llm1_host.py::test_pack_check_v6_refuses[name]
+test_llm1_host.py::test_pack_check_dev_phase_refuses_v6
+test_llm1_host.py::test_cmd_pack_check_v6_needs_the_committed_freeze
+test_llm1_host.py::test_v6_paths_match_llm1
+test_llm1_host.py::test_estimate_v6_guarded_with_bounds
+test_llm1_host.py::test_hw1_tier_util
+test_lookup.py::Parser::test_abort_inner_space
+test_lookup.py::Parser::test_context_rows_and_area_rows
+test_lookup.py::Parser::test_continued_table_cites_own_chunk
+test_lookup.py::Parser::test_ellipsis_not_expanded
+test_lookup.py::Parser::test_escaped_pipe_kept
+test_lookup.py::Parser::test_lookup11_merged_header_split
+test_lookup.py::Parser::test_merged_cell_value_cells_whole
+test_lookup.py::Parser::test_overlap_dedupe
+test_lookup.py::Parser::test_ranges_and_sub_ranges
+test_lookup.py::Normaliser::test_item5_forms
+test_lookup.py::Normaliser::test_never_keys
+test_lookup.py::GateTruthTable::test_claim_order
+test_lookup.py::GateTruthTable::test_cue_word_boundaries
+test_lookup.py::GateTruthTable::test_cues
+test_lookup.py::GateTruthTable::test_two_digit
+test_lookup.py::Matching::test_area_rows_never_match
+test_lookup.py::Matching::test_labels_and_no_derived_number
+test_lookup.py::Matching::test_no_record
+test_lookup.py::Matching::test_order_cia402_overview_first
+test_lookup.py::Matching::test_range_only_without_exact
+test_lookup.py::Matching::test_round_robin_and_caps
+test_lookup.py::Matching::test_value_conflict_6071
+test_lookup.py::Item7::test_a
+test_lookup.py::Item7::test_b
+test_lookup.py::Item7::test_c
+test_lookup.py::Item7::test_clean
+test_lookup.py::Item7::test_d
+test_lookup.py::Item7::test_e
+test_lookup.py::Item7::test_f
+test_lookup.py::Item7::test_g_stale_load
+test_lookup.py::Item7::test_stored_index_matches_rebuild
+test_lookup.py::Eligible::test_file_reproduces
+test_lookup.py::Eligible::test_forms_independent
+test_lookup.py::SpotSample::test_fixtures
+test_lookup.py::SpotSample::test_strata_and_merged
+test_lookup.py::Sealed::test_no_sealed_path
+test_mvp4.py::ClaimCheck::test_existing_verbatim_and_ellipsis_matches_unchanged
+test_mvp4.py::ClaimCheck::test_fact4_switches_restore_baseline_checks
+test_mvp4.py::ClaimCheck::test_heading_checks_every_claim_number
+test_mvp4.py::ClaimCheck::test_heading_dimension_digit_runs
+test_mvp4.py::ClaimCheck::test_heading_identifiers_do_not_supply_values
+test_mvp4.py::ClaimCheck::test_heading_pair_cannot_override_conflicting_quote
+test_mvp4.py::ClaimCheck::test_heading_section_number_is_not_a_value
+test_mvp4.py::ClaimCheck::test_heading_still_rejected
+test_mvp4.py::ClaimCheck::test_heading_strips_all_leading_section_numbers
+test_mvp4.py::ClaimCheck::test_heading_without_numeric_claim_stays_rejected
+test_mvp4.py::ClaimCheck::test_hex_does_not_exempt_decimal_occurrence
+test_mvp4.py::ClaimCheck::test_hex_leading_zeros_both_directions
+test_mvp4.py::ClaimCheck::test_hex_whole_token_and_different_values
+test_mvp4.py::ClaimCheck::test_hex_zero_and_letter_digits
+test_mvp4.py::ClaimCheck::test_ordinary_prose_keeps_numeric_neighbouring_line_fallback
+test_mvp4.py::ClaimCheck::test_question_or_quote_pair_still_counts_with_conflict
+test_mvp4.py::ClaimCheck::test_single_cell_and_prose_do_not_gain_skipping
+test_mvp4.py::ClaimCheck::test_spaced_identifier_elsewhere_in_passage_cannot_supply_number
+test_mvp4.py::ClaimCheck::test_spaced_identifier_keeps_other_number_occurrences_checked
+test_mvp4.py::ClaimCheck::test_spaced_identifier_requires_whole_pair
+test_mvp4.py::ClaimCheck::test_spaced_identifier_supported_in_each_allowed_context
+test_mvp4.py::ClaimCheck::test_spaced_quantity_keeps_numeric_unit_check
+test_mvp4.py::ClaimCheck::test_table_cells_on_different_lines
+test_mvp4.py::ClaimCheck::test_table_cells_out_of_order
+test_mvp4.py::ClaimCheck::test_table_cells_skip_cells_and_keep_source_span
+test_mvp4.py::ClaimCheck::test_table_cells_whole_tokens_and_no_fuzzy_match
+test_mvp4.py::ClaimCheck::test_table_whitespace_and_units
+test_mvp4.py::ExistingChecks::test_mvp4_self_checks
+test_mvp4.py::FlaggedRevision::test_flag_on_older_row_drops_old_claim_and_notices_winner
+test_mvp4.py::FlaggedRevision::test_flagged_old_claim_stays_without_winner
+test_mvp4.py::FlaggedRevision::test_newer_flag_keeps_both_claims
+test_mvp4.py::FlaggedRevision::test_pair_ruling_keeps_both_claims
+test_mvp4.py::RecheckIndex::test_cli_uses_selected_index_and_preserves_default
+test_mvp_answer.py::Rules::test_1_clarify_when_no_product_and_many
+test_mvp_answer.py::Rules::test_2_product_only_followup
+test_mvp_answer.py::Rules::test_3_not_found
+test_mvp_answer.py::Rules::test_4_answer_format_and_prompt
+test_mvp_answer.py::Rules::test_4_bad_page_or_id
+test_mvp_answer.py::Rules::test_4_number_check_fails
+test_mvp_answer.py::Rules::test_5_conflict_lists_both
+test_mvp_answer.py::Rules::test_5_unrelated_answer_on_conflict_page_kept
+test_mvp_answer.py::Rules::test_6_errata_uses_confirmed_value
+test_mvp_answer.py::Rules::test_real_issue_table_parses
+test_mvp_index.py::test_default_paths_unchanged
+test_mvp_index.py::test_mvp_paths_questions_and_no_holdout
+test_mvp_index.py::test_mvp_router
+test_mvp_index.py::test_hit_rule
+test_mvp_index.py::test_mvp_no_product_question_and_embed_guard
+test_mvp_index.py::test_mvp3_paths_and_visibility
+test_package.py::AllowList::test_answer_view_fields
+test_package.py::AllowList::test_schema_version_rejected
+test_package.py::TruthTable::test_build_and_transform_agree
+test_package.py::TruthTable::test_missing_required_ans_refuses
+test_package.py::TruthTable::test_no_hits
+test_package.py::TruthTable::test_replay_rejects_non_dev_without_echo
+test_package.py::TruthTable::test_stored_package_without_question_refused
+test_package.py::TruthTable::test_table
+test_package.py::TruthTable::test_warnings
+test_package.py::Binding::test_any_change_changes_binding
+test_package.py::MutatedPackage::test_mutations_refused
+test_package.py::Boundary::test_manifest_records_synthetic
+test_package.py::Boundary::test_stale_freeze_refuses_backend
+test_package.py::Boundary::test_thresholds_must_be_frozen
+test_package.py::Boundary::test_unvalidated_backend_refused
+test_package.py::ParityStop::test_parity_failure_writes_nothing
+test_package.py::TraceOnly::test_trace_fields_leave_ans_input
+test_package.py::Guards::test_3a_freeze_part1
+test_package.py::Guards::test_3b_llm1_json
+test_package.py::Guards::test_3c_outputs
+test_package.py::Guards::test_3d_corpus
+test_package.py::Guards::test_guard_ok
+test_package.py::Sealed::test_replay_dev_opens_no_sealed_path
+test_package.py::Parity::test_self_consistency_all_dev
+test_package.py::Parity::test_small_subset
+test_package2.py::AllowList::test_lookup_off_empty
+test_package2.py::AllowList::test_lookup_view_fields
+test_package2.py::ClaimRestrictions::test_codes
+test_package2.py::Binding::test_full_ans_input
+test_package2.py::Binding::test_full_binding_iff_empty
+test_package2.py::Binding::test_mutation_refused
+test_package2.py::Binding::test_verdict_rules
+test_package2.py::LookupViewIntegrity::test_field_mutations
+test_package2.py::LookupViewIntegrity::test_removal_and_reorder_with_consistent_digests
+test_package2.py::LookupViewIntegrity::test_rows_added_to_lookup_off_package
+test_package2.py::IndexCache::test_changed_source_refuses_then_reloads
+test_package2.py::IndexCache::test_rebuilt_index_files_reload
+test_package2.py::IndexCache::test_supplied_index_checked_each_use
+test_package2.py::Versions::test_v1_rejects_v2
+test_package2.py::Versions::test_v2_rejects_v1
+test_package2.py::Freeze::test_freezes_ok
+test_package2.py::Parity::test_g0_lookup_on_changes_no_decision
+test_package2.py::Parity::test_lookup_off_subset_equals_package1
+test_package2.py::Parity::test_stored_files
+test_rag.py::test_cleaning_preserves_technical_values
+test_rag.py::test_repeated_heading_keeps_first_occurrence
+test_rag.py::test_toc_rows_only_with_dot_leaders
+test_rag.py::test_blocks_separate_paragraphs_and_tables
+test_rag.py::test_small_table_stays_atomic
+test_rag.py::test_oversized_table_splits_by_rows_with_header_and_lineage
+test_rag.py::test_oversized_single_row_falls_back_to_marked_overflow
+test_rag.py::test_oversized_paragraph_split_and_lineage
+test_rag.py::test_chunk_hard_limit_with_heading_and_overlap
+test_rag.py::test_overlap_is_previous_last_block
+test_rag.py::test_manifest_fails_fast
+test_rag.py::test_disabled_revision_skipped_and_duplicates_kept
+test_rag.py::test_corpus_every_source_block_in_some_chunk
+test_rag.py::test_corpus_hard_limit_and_ids
+test_rag.py::test_corpus_tables_keep_header_and_rows
+test_rag.py::test_corpus_deterministic_byte_for_byte
+test_rag.py::test_corpus_section_identity_and_page_granularity
+test_rag.py::test_pagemap_duplicate_tables_and_merged_cells
+test_rag.py::test_pagemap_intervals_and_chunk_pages
+test_rag.py::test_identifiers_atomic[PJI57-expected0]
+test_rag.py::test_identifiers_atomic[PJI106-expected1]
+test_rag.py::test_identifiers_atomic[3009h-expected2]
+test_rag.py::test_identifiers_atomic[300Ah-expected3]
+test_rag.py::test_identifiers_atomic[0x706-expected4]
+test_rag.py::test_identifiers_atomic[07-23-expected5]
+test_rag.py::test_identifiers_atomic[CANopen SDO CSP-expected6]
+test_rag.py::test_identifiers_atomic[15.5-expected7]
+test_rag.py::test_identifiers_atomic[E07 UVW-expected8]
+test_rag.py::test_real_queries
+test_rag.py::test_query_and_document_forms_meet
+test_rag.py::test_cjk_bigrams_and_singletons
+test_rag.py::test_decimal_and_param_boundaries
+test_rag.py::test_tokenizer_deterministic_on_corpus
+test_rag.py::test_empty_heading_run_merges_into_next_section
+test_rag.py::test_trailing_heading_only_section_kept
+test_rag.py::test_heading_only_in_first_chunk_and_preamble_not_injected
+test_rag.py::test_corpus_every_heading_line_exactly_once_and_none_synthesized
+test_rag.py::test_benchmark_validates_against_current_index
+test_rag.py::test_bv2_files_validate_against_current_index
+test_rag.py::test_metrics_oracle_and_miss
+test_rag.py::test_s5_evidence_metric
+test_rag.py::test_run_is_deterministic_and_skips_non_answerable_in_hit
+test_rag.py::test_split_sections_keeps_page_ranges_and_rebuilds_text
+test_rag.py::test_qc_helpers
+test_rag.py::test_check_rows_flags_merged_and_shifted_cells
+test_rag.py::test_stale_qc_report_detected
+test_rag.py::test_source_registry_checked
+test_rag.py::test_only_listed_people_approve
+test_rag.py::test_check_rows_acceptance_on_prefix_canopen
+test_rag.py::test_benchmark_remap_moves_unique_and_grouped_evidence_and_reports_ambiguous
+test_rag.py::test_benchmark_remap_checks_section_title_not_only_evidence
+test_rag.py::test_bm25_toy_corpus_ranking_idf_and_ties
+test_rag.py::test_b0_b1_results_files_are_byte_identical
+test_rag.py::test_b1_concepts_are_added_on_both_sides_never_replacing
+test_rag.py::test_b1_ascii_aliases_match_on_token_boundaries
+test_rag.py::test_b1_doc_product_tags_chunks_once
+test_rag.py::test_b1_list_validation
+test_rag.py::test_b1_real_lists_load
+test_rag.py::test_pagemap_committed_matches_generator_and_cross_check
+test_rag.py::test_pagemap_hand_set_pages
+test_rag.py::test_pagemap_hand_set_pages_checked
+test_rag.py::test_structure_bound_to_raw
+test_rag.py::test_qc_log_mismatches_catch_unapplied_fixes
+test_rag.py::test_qc_fake_spaces_and_token_hyphens
+test_rag.py::test_qc_uncovered_pages_and_page_tokens
+test_rag.py::test_c1_inline_rules_mask_bullet_entities_and_keep_pages
+test_rag.py::test_c1_apply_clean_drops_headers_removes_spaces_and_checks
+test_rag.py::test_c1_running_headers_need_top_band_and_two_pages
+test_rag.py::test_c1_sidecars_current_and_rules_on_real_corpus
+test_rag.py::test_c1_orphan_table_separator_dropped_real_tables_kept
+test_rag.py::test_s4_heading_levels_tags_toc_and_untagged_children
+test_rag.py::test_s4_section_path_stack_and_relined_keeps_level
+test_rag.py::test_s4_levels_and_paths_on_real_corpus
+test_rag.py::test_s4_image_between_headings_ends_heading_run
+test_rag.py::test_s4_toc_list_excluded_and_empty_section_has_no_chunk
+test_rag.py::test_s4_preamble_split_roles_and_joins
+test_rag.py::test_s4_continued_tables_merge_only_on_same_header_and_adjacent_pages
+test_rag.py::test_s4_letter_items_nest_and_code_fence_is_atomic
+test_rag.py::test_s4_cross_references_metadata_only
+test_rag.py::test_s4_preamble_toc_title_excluded_not_drawing
+test_rag.py::test_s4_review_round1_regressions
+test_rag.py::test_s4_level_mismatches_reach_report
+test_rag.py::test_s4_fence_side_effects
+test_rag.py::test_s5_table_glue_and_tail
+test_rag.py::test_s5_page_split
+test_rag.py::test_s5_real_corpus_glue
+test_rag.py::test_s5_parent_child_units
+test_rag.py::test_s5_section_units_repeated_blocks
+test_rag.py::test_bv1_holdout_sealed_in_results
+test_rag.py::test_s6_access_control_fail_closed
+test_rag.py::test_s6_every_index_build_is_filtered
+test_rag.py::test_s6_product_filter
+test_rag.py::test_s6_prefix_search_only
+test_rag.py::test_s6_metadata_on_real_chunks
+test_rag.py::test_s6_registry_product_id_rule
+test_rag.py::test_s7_retrieve_matches_benchmark_path_and_trace_adds_up
+test_rag.py::test_s7_cli_output_and_prompt
+test_rag.py::test_s7_cli_never_calls_network
+test_rag.py::test_s8_dense_cosine_ties_and_filter
+test_rag.py::test_s8_dense_access_control
+test_rag.py::test_s8_embed_cache_skips_stored_texts
+test_rag.py::test_s8_parent_child_dense_lane_reports_route
+test_rag.py::test_s9_rrf_order_ties_and_single_lane_hits
+test_rag.py::test_s9_fusion_keeps_filter_and_access_control
+test_rag.py::test_s9_tie_group_bootstrap
+test_rag.py::test_s8_models_pinned
+test_rag.py::test_s96_retrieve_default_is_the_benchmarked_fused_lane
+test_rag.py::test_s96_new_question_uses_the_local_encoder_only_when_not_stored
+test_rag.py::test_s96_live_encoder_matches_stored_vectors
+test_rag.py::test_s96_new_question_without_torch_says_use_venv
+test_rag.py::test_live_encoder_refuses_when_memory_is_short
+test_rag.py::test_bv2_overlap_is_per_section_with_min_length
+test_rag.py::test_bv2_problems_and_sealed_validate_output
+test_rag.py::test_bv2_holdout_sealed_in_results
+test_rag.py::test_bv2_status_flow
+test_rag.py::test_b3_extractor_patterns_and_boundaries
+test_rag.py::test_b3_contains_whole_tokens_and_whole_byte_groups
+test_rag.py::test_b3_exact_lane_order_and_ties
+test_rag.py::test_b3_promotion_over_full_ranking_before_cut
+test_rag.py::test_b3_exact_lane_keeps_filter_and_access_control
+test_rag.py::test_b3_no_identifier_ranks_and_scores_exactly_as_base
+test_rag.py::test_b3_retrieve_bm25_alone_unchanged_and_trace
+test_rag.py::test_b3_guard_on_toy_rows
+test_rag.py::test_b3_lane_size_on_real_chunks_within_rrf_depth
+test_rag.py::test_b3_results_sealed_and_default_is_the_verdict
+test_rag.py::test_b3_and_earlier_results_byte_identical
+test_rag.py::test_b2_hex_family_on_toy_vocabulary
+test_rag.py::test_b2_param_family_on_toy_vocabulary
+test_rag.py::test_b2_index_and_chunks_unchanged_on_real_chunks
+test_rag.py::test_b2_switches_off_is_the_answer_path_and_unaffected_questions_score_identically
+test_rag.py::test_b2_model_variants_route_and_registry_validation
+test_rag.py::test_b2_bare_model_fires_only_alone_and_on_a_clean_boundary
+test_rag.py::test_b2_every_lane_routes_alike_and_fused_raises_on_mismatch
+test_rag.py::test_b2_retrieve_with_model_in_default_is_the_fused_lane_and_trace
+test_rag.py::test_b2_adoption_rule_on_toy_rows
+test_rag.py::test_b2_run_b3_default_tuple_is_s7_adopted
+test_rag.py::test_b2_results_sealed_and_defaults_are_the_verdicts
+test_rag.py::test_gemini_guard_sends_only_benchmark_questions
+test_rag.py::test_dense2_scored_lane_ties_filter_and_missing_question
+test_rag.py::test_dense2_scored_lane_access_control
+test_rag.py::test_dense2_three_lane_rrf_and_cache
+test_rag.py::test_dense2_sparse_and_colbert_scores_on_toy_vectors
+test_rag.py::test_dense2_eligibility_and_simplest
+test_rag.py::test_dense2_select_base_first_and_ineligible_never_selected
+test_rag.py::test_dense2_base_and_bge_m3_reproduce_b2_results
+test_rag.py::test_dense2_paired_interval
+test_rag.py::test_dense2_scored_lane_drops_zero_and_negative_scores
+test_rag.py::test_dense2_stale_scores_refused
+test_rag.py::test_dense2_results_sealed_and_earlier_results_unchanged
+test_rag.py::test_rerank_rr_order_ties_by_base_rank_and_fields
+test_rag.py::test_rerank_rrf_on_toy_rankings_and_exact_tie
+test_rag.py::test_rerank_smaller_n_reuses_first_scores_and_outside_n_keeps_place
+test_rag.py::test_rerank_k_at_most_n_and_pool_smaller_than_n
+test_rag.py::test_rerank_keeps_product_filter_and_access_control
+test_rag.py::test_rerank_eligibility_tiers_and_none_category_guard
+test_rag.py::test_rerank_eligibility_early_stop_says_over_the_limit_at_a_smaller_n
+test_rag.py::test_rerank_category_guard_gates_only_large_categories_and_skips_none
+test_rag.py::test_rerank_select_base_first_cost_order_and_best_by_name
+test_rag.py::test_rerank_reranker_refuses_ir_without_passed_conversion_check
+test_rag.py::test_rerank_live_memory_gate_refuses_below_need_gb
+test_rag.py::test_rerank_ir_missing_or_changed_is_refused_and_ov_is_write_once
+test_rag.py::test_rerank_stored_scores_work_without_openvino
+test_rag.py::test_rerank_stamped_meta_has_the_openvino_keys_and_no_threads_or_dtype
+test_rag.py::test_rerank_store_made_under_the_old_cpu_settings_is_refused
+test_rag.py::test_rerank_non_finite_logit_is_refused_and_nothing_is_stored
+test_rag.py::test_rerank_need_gb_is_the_larger_of_peak_and_memavailable_drop
+test_rag.py::test_rerank_conversion_check_passes_a_good_case_and_fails_corrupted_ones
+test_rag.py::test_rerank_truncation_cuts_only_the_chunk_and_counts_and_unsorts
+test_rag.py::test_rerank_store_refuses_other_settings_or_corpus
+test_rag.py::test_rerank_custom_code_needs_review_and_reviewed_hashes
+test_rag.py::test_rerank_pins_are_full_shas_and_get_extended_attention_mask_shim
+test_rag.py::test_rerank_retrieve_and_cli_show_base_rank_rrf_and_ce_score
+test_rag.py::test_rerank_results_sealed_and_default_is_the_verdict
+test_rag.py::test_rerank_result_byte_identical_on_rerun
+test_rag.py::test_gate_decide_at_below_above_each_threshold_and_reasons
+test_rag.py::test_gate_b_two_products_one_product_protocol_only_and_hit_counts
+test_rag.py::test_gate_names_product_bare_number_protocol_unregistered_family_alias
+test_rag.py::test_gate_grid_has_the_off_value_and_midpoints
+test_rag.py::test_gate_fit_constrained_differs_from_mean_of_three_and_ties
+test_rag.py::test_gate_sweep_equals_decide_on_random_toy_rows
+test_rag.py::test_gate_escalation_and_errata_are_not_fitted
+test_rag.py::test_gate_wilson_known_values
+test_rag.py::test_gate_stratified_interval_cv_and_auc_are_deterministic
+test_rag.py::test_gate_fit_report_selection_and_adopt_block
+test_rag.py::test_gate_candidate_with_pass_095_and_recall_zero_is_not_adopted
+test_rag.py::test_gate_d_needs_stored_scores_live_path_and_handles_negative_logits
+test_rag.py::test_gate_live_unavailable_on_other_path_stale_corpus_and_no_fit
+test_rag.py::test_gate_path_signature_follows_the_live_arguments
+test_rag.py::test_gate_fused_records_each_lanes_top_score_and_hits_do_not_change
+test_rag.py::test_gate_retrieve_hits_unchanged_k_independent_and_escalate_checked_false
+test_rag.py::test_gate_adopted_without_usable_fit_is_unavailable_not_absent
+test_rag.py::test_gate_cli_prints_the_decision_first_and_on_stderr_in_prompt_mode
+test_rag.py::test_gate_reranked_records_the_best_pool_score
+test_rag.py::test_gate_results_two_files_fit_is_never_rewritten_byte_identical_and_counts_only
+test_rag.py::test_gate_collect_run_and_offline_live_parity_on_a_few_dev_questions
+test_rag.py::test_gate_d_and_rerank_path_offline_and_live_agree
+test_rag.py::test_gate_results_files_are_counts_only_and_agree
+test_rag.py::test_bench4_json_sealed_n_lt_8_and_byte_identical
+test_rag.py::test_bench4_findings_definitions_on_toy_numbers
+test_rag.py::test_bench4_missing_vectors_or_scores_reported_as_not_run
+test_rag.py::test_bench4_specs_equal_to_base_no_rerank_pending_and_gate_fit_commit
+test_rag.py::test_bench4_by_document_splits_canopen_and_lists_small_groups
+test_rag.py::test_gpu1_anchor_judgements_refuse_perturbed_and_label_near_miss
+test_rag.py::test_gpu1_anchors_report_systemexit_and_stop
+test_reason1.py::Reason1Test::test_arm_sentences_sizing_inputs_given_and_unknown_lengths
+test_reason1.py::Reason1Test::test_arm_window_does_not_cross_punctuation_or_other_digits
+test_reason1.py::Reason1Test::test_ask_live_inferred_fact_one_two_and_four_products
+test_reason1.py::Reason1Test::test_ask_live_inferred_reasoning_one_two_and_four_products
+test_reason1.py::Reason1Test::test_business_route_covers_unit_price_and_delivery_wording
+test_reason1.py::Reason1Test::test_calc_accepts_arm_keywords_in_both_branches
+test_reason1.py::Reason1Test::test_calc_arm_label_distance_boundary
+test_reason1.py::Reason1Test::test_calc_rejects_compound_units_and_partial_thousands
+test_reason1.py::Reason1Test::test_calc_requires_nearby_arm_label
+test_reason1.py::Reason1Test::test_candidate_wide_selection_answers_from_full_table
+test_reason1.py::Reason1Test::test_case_leakage
+test_reason1.py::Reason1Test::test_compare_citation_shape
+test_reason1.py::Reason1Test::test_concise_and_question_language
+test_reason1.py::Reason1Test::test_consistency_vote_and_facts_only_fallback
+test_reason1.py::Reason1Test::test_dangling_premises_recheck_survivors_and_audit
+test_reason1.py::Reason1Test::test_echoed_schema_template_text_is_removed
+test_reason1.py::Reason1Test::test_engineering_test_terms_do_not_route_to_business
+test_reason1.py::Reason1Test::test_entailment_drops_partial_fact_and_selection
+test_reason1.py::Reason1Test::test_explicit_model_bypasses_generic_clarify
+test_reason1.py::Reason1Test::test_fact_answer_with_claims_survives_inferred_reasoning_abstain
+test_reason1.py::Reason1Test::test_fact_fallback_and_clarify_reuse_retrieval
+test_reason1.py::Reason1Test::test_failed_check_can_rewrite_only_supported_item
+test_reason1.py::Reason1Test::test_following_arm_label_still_rejects_zero_or_invented_inputs
+test_reason1.py::Reason1Test::test_full_model_code_does_not_expand_shared_suffix
+test_reason1.py::Reason1Test::test_general_principle_checked_and_used_as_premise
+test_reason1.py::Reason1Test::test_general_reasoning_gives_principle_check_then_one_followup
+test_reason1.py::Reason1Test::test_gold_evidence_replaces_retrieval
+test_reason1.py::Reason1Test::test_graph2_alone_leaves_fact_route_byte_identical
+test_reason1.py::Reason1Test::test_graph2_chain_is_prepended_as_verified_premises
+test_reason1.py::Reason1Test::test_graph2_fact_and_selection_routes_use_and_log_linked_pages
+test_reason1.py::Reason1Test::test_graph2_flag_off_fact_route_output_identity
+test_reason1.py::Reason1Test::test_graph2_flag_off_output_identity
+test_reason1.py::Reason1Test::test_graph_premise_table_citation_takes_priority_and_keeps_other_cite
+test_reason1.py::Reason1Test::test_high_risk_advice_becomes_measurement_and_engineer_review
+test_reason1.py::Reason1Test::test_inference_uses_surviving_fact_and_calc_premises
+test_reason1.py::Reason1Test::test_inferred_fact_answer_includes_retrieval_trace
+test_reason1.py::Reason1Test::test_inferred_product_abstain_falls_back_to_clarify_on_fact_and_reasoning
+test_reason1.py::Reason1Test::test_irrelevant_case_filtered_before_generation
+test_reason1.py::Reason1Test::test_kind_calibration_check_possible_cause_and_action
+test_reason1.py::Reason1Test::test_live_premise_checker_always_thinks
+test_reason1.py::Reason1Test::test_load_torque
+test_reason1.py::Reason1Test::test_mixed_question_keeps_manual_answer_and_business_handoff
+test_reason1.py::Reason1Test::test_model_calc_accepts_english_arm_and_converted_decimal
+test_reason1.py::Reason1Test::test_model_calc_accepts_matching_mass_and_length_quantities
+test_reason1.py::Reason1Test::test_model_calc_rejects_numbers_without_matching_units
+test_reason1.py::Reason1Test::test_named_alias_is_detected_by_configured_product_router
+test_reason1.py::Reason1Test::test_named_product_clarify_is_converted_to_no_data
+test_reason1.py::Reason1Test::test_no_data_router_falls_back_to_fact
+test_reason1.py::Reason1Test::test_no_product_evidence_inference_threshold
+test_reason1.py::Reason1Test::test_partial_rewrite_after_missing_case
+test_reason1.py::Reason1Test::test_possible_cause_requires_hedge_and_checks_cannot_assert_conclusions
+test_reason1.py::Reason1Test::test_premise_support_required_for_every_part
+test_reason1.py::Reason1Test::test_product_ids_are_casefolded_for_subquery_routing
+test_reason1.py::Reason1Test::test_product_only_followup_resolves_and_does_not_scope_answer
+test_reason1.py::Reason1Test::test_product_scope_line_is_language_specific
+test_reason1.py::Reason1Test::test_question_numbers_are_allowed_in_advice
+test_reason1.py::Reason1Test::test_rd027_reaches_rated_current_threshold
+test_reason1.py::Reason1Test::test_reason_unset_is_exact_fact_path
+test_reason1.py::Reason1Test::test_reasoning_evidence_logging_does_not_change_model_passages
+test_reason1.py::Reason1Test::test_reasoning_fallback_preserves_dropped_diagnostics
+test_reason1.py::Reason1Test::test_reasoning_keeps_checked_fact_claims
+test_reason1.py::Reason1Test::test_rejected_calc_keeps_verified_facts
+test_reason1.py::Reason1Test::test_review_fixes_business_value_and_closest_gap
+test_reason1.py::Reason1Test::test_router_and_selection
+test_reason1.py::Reason1Test::test_run_persists_advice_check_in_output_row
+test_reason1.py::Reason1Test::test_score_tiny_fixture
+test_reason1.py::Reason1Test::test_selection_modes_units_and_missing_fields
+test_reason1.py::Reason1Test::test_selection_needs_a_bound_or_named_value
+test_reason1.py::Reason1Test::test_selection_with_missing_candidate_field_reports_incomplete
+test_reason1.py::Reason1Test::test_short_inference_citations_duplicate_advice_and_used_principles
+test_reason1.py::Reason1Test::test_single_family_selection_no_match_falls_back_to_fact
+test_reason1.py::Reason1Test::test_sizing_calc_keeps_real_load_quantities
+test_reason1.py::Reason1Test::test_sizing_with_joint_distance_before_or_after_length
+test_reason1.py::Reason1Test::test_subquery_union_rerank_and_cap
+test_reason1.py::Reason1Test::test_supported_inference_need_not_be_stated_in_quote
+test_reason1.py::Reason1Test::test_thinking_generation_and_premise_fake_llm
+test_reason1.py::Reason1Test::test_thinking_reply_and_request_scope
+test_reason1.py::Reason1Test::test_thinking_sizing_calculates_after_empty_llm
+test_reason1.py::Reason1Test::test_two_named_models_in_one_family_stay_on_selection
+test_reason1.py::Reason1Test::test_unsupported_number_and_failed_premise
+test_reason1.py::Reason1Test::test_verified_fact_claim_is_first_reasoning_premise
+test_reason1.py::Reason1Test::test_wrong_language_translation_and_semantic_vote
+test_reason1.py::Reason1Test::test_zero_torque_inputs_do_not_emit_calc
+test_sealed_guards.py::EveryGuardEveryPath::test_expected_table
+test_sealed_guards.py::EveryGuardEveryPath::test_new_names_are_the_gen1_sets_constants
+test_sealed_guards.py::EveryGuardEveryPath::test_old_ident_name_was_outside_two_guards
+test_sealed_guards.py::EveryGuardEveryPath::test_package_exception_is_only_the_v7_files
+test_sealed_guards.py::Stores::test_single_source_and_derivations
+test_sealed_guards.py::WatchOpens::test_bv9_files_are_no_longer_exempt
+test_sealed_guards.py::WatchOpens::test_every_new_sealed_path_is_recorded
+test_sealed_guards.py::WatchOpens::test_gen10_brief_and_plan_are_the_only_exceptions
+test_sealed_guards.py::Mvp3PackCheck::test_sealed_and_old_question_files_are_refused
+test_sealed_guards.py::GuardInventory::test_no_unlisted_guard
+test_verify_v3.py::test_regression_v2_sources[dev]
+test_verify_v3.py::test_regression_v2_sources[bvp]
+test_verify_v3.py::test_regression_v2_sources[ev]
+test_verify_v3.py::test_planted_table_cell
+test_verify_v3.py::test_planted_fig_block
+test_verify_v3.py::test_fig_block_id_and_shape
+test_verify_v3.py::test_raster_second_read
+test_verify_v3.py::test_vector_fig_tokens
+test_verify_v3.py::test_fig_near_miss_values
+test_verify_v3.py::test_english_compare
+test_verify_v3.py::test_c10_header_band
+test_verify_v3.py::test_waivers
+test_verify_v3.py::test_build_fig_sidecar
+demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12
+demo/test_demo.py::TestDemo::test_ask_no_product_returns_clarify
+demo/test_demo.py::TestDemo::test_ask_overlong_question_refused
+demo/test_demo.py::TestDemo::test_clarify_followup_always_joins_the_reply
+demo/test_demo.py::TestDemo::test_general_mode_matches_the_default_path
+demo/test_demo.py::TestDemo::test_get_routes
+demo/test_demo.py::TestDemo::test_inferred_followup_joins_only_a_product_and_filler
+demo/test_demo.py::TestDemo::test_inferred_followup_with_a_new_question_does_not_join
+demo/test_demo.py::TestDemo::test_real_path
+demo/test_demo.py::TestDemo::test_reason_environment_still_forces_reasoning_for_general_requests
+demo/test_demo.py::TestDemo::test_replay_llm
+demo/test_demo.py::TestDemo::test_resolved_pending_question_is_length_checked
+demo/test_demo.py::TestDemo::test_retrieval_markers_do_not_leak_between_requests
+demo/test_demo.py::TestDemo::test_think_mode_keeps_operator_enabled_thinking
+demo/test_demo.py::TestDemo::test_think_mode_routes_to_reason_with_graph2_for_one_request
+demo/test_demo.py::TestFollowupAndModes::test_clarify_always_joins_any_reply
+demo/test_demo.py::TestFollowupAndModes::test_general_request_completes_while_think_request_is_in_progress
+demo/test_demo.py::TestFollowupAndModes::test_inferred_followup_requires_only_product_and_filler
+demo/test_demo.py::TestFollowupAndModes::test_inferred_full_question_stays_new
+demo/test_demo.py::TestFollowupAndModes::test_mode_dispatch_passes_parameters_without_mutating_environment
+demo/test_demo.py::TestFollowupAndModes::test_reason_environment_forces_reasoning_on_general_mode
+demo/test_demo.py::TestFollowupAndModes::test_think_mode_passes_operator_enabled_thinking
+deploy/tests/test_answer.py::AnswerTest::test_30c_33f_stub_generator_over_replay_through_web
+deploy/tests/test_answer.py::AnswerTest::test_30c_enabling_refusals
+deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+deploy/tests/test_app.py::TestLogCompleteness::test_33a_500_scripted_requests_one_outcome_each_schema
+deploy/tests/test_app.py::TestApp::test_10_body_cap_and_cited_wrong_limited_to_own_evidence
+deploy/tests/test_app.py::TestApp::test_10_lockout_csrf_logout_idle_expiry
+deploy/tests/test_app.py::TestApp::test_15_level_change_needs_second_admin_and_is_chained
+deploy/tests/test_app.py::TestApp::test_18_feedback_own_requests_only_and_errata_candidate
+deploy/tests/test_app.py::TestApp::test_20_pii_flag_and_notice
+deploy/tests/test_app.py::TestApp::test_25_admin_metrics_and_roles
+deploy/tests/test_app.py::TestApp::test_30e_systemexit_at_boundary_one_record_web_stays_ready
+deploy/tests/test_app.py::TestApp::test_30h_input_limits_255_vs_256_tokens_and_1001_chars
+deploy/tests/test_app.py::TestApp::test_32e_forged_level_fields_and_session_fixation_rejected
+deploy/tests/test_app.py::TestApp::test_6_rate_limit_20_per_minute_300_per_day
+deploy/tests/test_app.py::TestApp::test_8_headers_and_rendering_safety
+deploy/tests/test_app.py::TestStateRoot::test_2_web_process_imports_no_torch_or_openvino
+deploy/tests/test_app.py::TestStateRoot::test_30i_state_root_inside_git_refused
+deploy/tests/test_curate.py::TestDeidentify::test_33h_deidentify
+deploy/tests/test_curate.py::TestCandidates::test_22_candidate_masked_and_labelled_outside_git
+deploy/tests/test_docgap.py::TestRDView::test_32d_l4_record_not_in_l3_rd_view_or_curator_view
+deploy/tests/test_docgap.py::TestRDView::test_33g_rd_view_byte_identical_and_hand_computed
+deploy/tests/test_docgap.py::TestAIExport::test_21b_late_records_go_to_next_month
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_allowlisted_columns_schema
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_bucket_edge_9_to_10
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_canaries_absent
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_cell_4_to_5_changes_only_that_cell
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_cells_below_5_blank_zero_equals_three_no_totals
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_only_anchored_closed_files
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_rerun_identical_and_reissue_refused
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_row_4_to_5_creates_row_only
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_three_monthly_releases_with_and_without_lone_canary
+deploy/tests/test_docgap.py::TestAIExport::test_33g2_zero_to_one_lone_request_no_row
+deploy/tests/test_docgap.py::TestErrata::test_23_errata_candidate_no_correction_text
+deploy/tests/test_e2e.py::E2E::test_0_plain_http_refused_and_tls_verified
+deploy/tests/test_e2e.py::E2E::test_30b_30f_end_to_end_over_https_30_dev_questions
+deploy/tests/test_e2e.py::E2E::test_30g_docgap_and_curate_open_no_sealed_path
+deploy/tests/test_e2e.py::E2E::test_30j_smoke_set
+deploy/tests/test_e2e.py::E2E::test_33e_search_replay_20_logged_requests
+deploy/tests/test_logstore.py::LogTest::test_16_33d3_redaction_repeated_on_the_same_closed_file
+deploy/tests/test_logstore.py::LogTest::test_16_33d3_tampering_with_an_already_redacted_record_is_caught
+deploy/tests/test_logstore.py::LogTest::test_16_handoff_failure_removes_the_new_file_and_a_rerun_finishes
+deploy/tests/test_logstore.py::LogTest::test_16_orphan_without_digest_is_removed_on_the_next_redaction
+deploy/tests/test_logstore.py::LogTest::test_16_paused_redaction_then_retried_leaves_no_redacted_text
+deploy/tests/test_logstore.py::LogTest::test_16_production_path_anchor_timeout_then_retried
+deploy/tests/test_logstore.py::LogTest::test_16_redaction_aborts_on_a_target_record_without_nonce
+deploy/tests/test_logstore.py::LogTest::test_16_unclosed_day_reported_and_next_file_references_last_anchor
+deploy/tests/test_logstore.py::LogTest::test_33b_kill9_mid_request_orphan_reported_chain_verifies
+deploy/tests/test_logstore.py::LogTest::test_33c_single_byte_edit_detected
+deploy/tests/test_logstore.py::LogTest::test_33d2_close_day_refuses_existing_target_without_writing
+deploy/tests/test_logstore.py::LogTest::test_33d2_crash_after_each_closure_step_recovered
+deploy/tests/test_logstore.py::LogTest::test_33d3_redacted_record_other_fields_bound_by_its_redaction_record
+deploy/tests/test_logstore.py::LogTest::test_33d3_redaction
+deploy/tests/test_logstore.py::LogTest::test_33d5_redaction_aborts_on_unapproved_field_or_unnamed_record
+deploy/tests/test_logstore.py::LogTest::test_33d6_active_day_redaction_closes_day_first_and_reaches_every_store
+deploy/tests/test_logstore.py::LogTest::test_33d6_person_erasure_reaches_every_real_store
+deploy/tests/test_logstore.py::LogTest::test_33d_closed_file_renamed_unclosed_detected
+deploy/tests/test_logstore.py::LogTest::test_33d_fully_recomputed_chain_detected_against_anchor
+deploy/tests/test_logstore.py::LogTest::test_33d_rewrite_inside_unanchored_window_not_detected_documented_limit
+deploy/tests/test_logstore.py::LogTest::test_33d_truncated_tail_detected_against_anchor
+deploy/tests/test_ops.py::Ops::test_25_daily_summary_numbers_only
+deploy/tests/test_ops.py::Ops::test_27_backup_retention_35_days
+deploy/tests/test_ops.py::Ops::test_29_prompt_path_refuses_start_and_hmac_rotates
+deploy/tests/test_ops.py::Ops::test_35_refused_start_while_non_desktop_holds_igpu
+deploy/tests/test_ops.py::Ops::test_35_restore_drill_verifies_chain_against_anchors
+deploy/tests/test_ops.py::Ops::test_35_rollback_under_10_minutes_with_smoke_set
+deploy/tests/test_ops.py::Ops::test_35_window_stop_2240_and_scheduler_closure
+deploy/tests/test_os_users.py::OsUsers::test_26_systemd_units_installed
+deploy/tests/test_os_users.py::OsUsers::test_33d4_anchor_cannot_read_state_root
+deploy/tests/test_os_users.py::OsUsers::test_33g3_ben_cannot_read_state_root_or_rd_view
+deploy/tests/test_os_users.py::OsUsers::test_9_dexrag_not_in_dialout_can_sudo
+deploy/tests/test_os_users.py::StaticInstallFiles::test_anchor_cannot_reach_state_root
+deploy/tests/test_os_users.py::StaticInstallFiles::test_no_af_can_anywhere
+deploy/tests/test_os_users.py::StaticInstallFiles::test_scripts_parse
+deploy/tests/test_os_users.py::StaticInstallFiles::test_stop_and_kill_times
+deploy/tests/test_os_users.py::StaticInstallFiles::test_units_parse
+deploy/tests/test_os_users.py::StaticInstallFiles::test_web_no_gpu
+deploy/tests/test_os_users.py::StaticInstallFiles::test_worker_unix_only_and_gated
+deploy/tests/test_parity_device.py::ParityDeviceTest::test_30a_merge_uses_the_recorded_device_not_a_gpu_holder_check
+deploy/tests/test_parity_device.py::ParityDeviceTest::test_30a_met_needs_recorded_code_hashes_equal_to_the_current_files
+deploy/tests/test_parity_device.py::ParityDeviceTest::test_30a_only_an_intel_gpu_counts_as_the_iGPU
+deploy/tests/test_parity_device.py::ParityDeviceTest::test_30a_parity_records_the_device_of_the_reranker_it_loads
+deploy/tests/test_parity_device.py::ParityDeviceTest::test_30a_reused_parity_without_device_field_is_null_with_reason
+deploy/tests/test_tiers.py::TierTest::test_32a_no_higher_tier_bytes_for_any_level_and_question
+deploy/tests/test_tiers.py::TierTest::test_32b_instrumented_chunk_lists_and_opens_stay_in_tier
+deploy/tests/test_tiers.py::TierTest::test_32c_no_existence_signal_hidden_vs_unknown_name
+deploy/tests/test_tiers.py::TierTest::test_32d_higher_tier_asker_record_level_not_in_lower_views
+deploy/tests/test_tiers.py::TierTest::test_32f_doc_missing_from_map_is_l4
+deploy/tests/test_tiers.py::TierTest::test_32g_tier_map_change_without_release_refused_at_start
+deploy/tests/test_tiers.py::TierTest::test_32h_v1_single_tier_and_l3_equals_full
+eval/fact2/test_count_errors.py::OfflineCounter::test_ablation_removes_only_neighbouring_line_path
+eval/fact2/test_count_errors.py::OfflineCounter::test_numeric_screen_preserves_sign_and_equates_hex
+eval/fact2/test_count_errors.py::OfflineCounter::test_other_acceptance_paths_survive_ablation
+eval/fact2/test_count_errors.py::OfflineCounter::test_prose_supplement_is_not_a_different_table_row
+eval/fact2/test_count_errors.py::OfflineCounter::test_rejections_are_preserved
+eval/fact2/test_count_errors.py::OfflineCounter::test_row_association_and_split_row_continuation
+eval/fact2/test_count_errors.py::OfflineCounter::test_sealed_exception_never_emits_input_details
+eval/fact2/test_count_errors.py::OfflineCounter::test_twins_require_same_product_and_two_languages
+eval/fact3/test_fact3.py::Evidence::test_copied_bilingual_note_does_not_bypass_revision_rule
+eval/fact3/test_fact3.py::Evidence::test_dc24v_still_requires_numeric_support
+eval/fact3/test_fact3.py::Evidence::test_decision26_ruling_excludes_revision_filter
+eval/fact3/test_fact3.py::Evidence::test_different_document_kinds_are_not_pairs
+eval/fact3/test_fact3.py::Evidence::test_different_tables_and_header_rows_stay_allowed
+eval/fact3/test_fact3.py::Evidence::test_flagged_newer_and_same_edition_pairs_keep_both
+eval/fact3/test_fact3.py::Evidence::test_full_recheck_applies_losses_and_equal_count_swap
+eval/fact3/test_fact3.py::Evidence::test_hex_and_equal_hex_fallback_remain
+eval/fact3/test_fact3.py::Evidence::test_identifier_digits_are_not_numbers
+eval/fact3/test_fact3.py::Evidence::test_missing_source_keeps_ph6_neighbouring_line_behaviour
+eval/fact3/test_fact3.py::Evidence::test_old_only_notices_deduplicate_but_keep_distinct_values_and_pairs
+eval/fact3/test_fact3.py::Evidence::test_only_old_side_is_kept_with_existing_notice
+eval/fact3/test_fact3.py::Evidence::test_other_quantity_newer_claim_does_not_remove_older
+eval/fact3/test_fact3.py::Evidence::test_page_break_repeated_header_continues_table
+eval/fact3/test_fact3.py::Evidence::test_prose_quote_can_borrow_other_table_number
+eval/fact3/test_fact3.py::Evidence::test_revision_notice_deduplicates_value_across_wording_and_layout
+eval/fact3/test_fact3.py::Evidence::test_revision_removes_only_old_and_keeps_winner_text_with_notice
+eval/fact3/test_fact3.py::Evidence::test_same_logical_row_across_pages_is_allowed
+eval/fact3/test_fact3.py::Evidence::test_same_table_across_chunks_cannot_supply_number
+eval/fact3/test_fact3.py::Evidence::test_same_table_other_row_cannot_supply_number
+eval/fact3/test_fact3.py::Evidence::test_x5_does_not_need_other_row_voltage
+eval/fact3/test_fact3.py::PublicRegression::test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim
+eval/fact3/test_fact3.py::PublicRegression::test_operator_approved_cross_table_case
+eval/fact3/test_fact3.py::PublicRegression::test_sealed_failure_never_prints_exception_content
+eval/fact3/test_fact3.py::PublicRegression::test_sealed_output_boundary_precedes_read
+eval/fact4/test_tools.py::test_parser_rows_and_whitespace[| Dimension | Value |]
+eval/fact4/test_tools.py::test_parser_rows_and_whitespace[|\u5c3a\u5bf8|\u503c|]
+eval/fact4/test_tools.py::test_parser_ignores_nonfig_and_other_headers
+eval/fact4/test_tools.py::test_parser_multiple_tables_in_figure
+eval/fact4/test_tools.py::test_parser_rejects_bad_data[|---|---|]
+eval/fact4/test_tools.py::test_parser_rejects_bad_data[| bad | 3 | extra |]
+eval/fact4/test_tools.py::test_index_counts_repeated_tables_and_page_ranges
+eval/fact4/test_tools.py::test_questions_match_doc_and_page_once_only
+eval/fact4/test_tools.py::test_questions_duplicate_ids_fail
+eval/fact4/test_tools.py::test_questions_missing_evidence_fails_with_count_and_no_text
+eval/fact4/test_tools.py::test_dev_ids_cli
+eval/fact4/test_tools.py::test_current_corpus_counts
+eval/fact4/test_tools.py::test_merge_dry_run_apply_idempotence
+eval/fact4/test_tools.py::test_merge_missing_or_null_clears_previous_inference
+eval/fact4/test_tools.py::test_merge_invalid_inputs_never_write[vocab]
+eval/fact4/test_tools.py::test_merge_invalid_inputs_never_write[language]
+eval/fact4/test_tools.py::test_merge_invalid_inputs_never_write[number]
+eval/fact4/test_tools.py::test_merge_invalid_inputs_never_write[unknown]
+eval/fact4/test_tools.py::test_merge_invalid_inputs_never_write[duplicate]
+eval/fact4/test_tools.py::test_merge_invalid_inputs_never_write[extra]
+eval/fact4/test_tools.py::test_merge_invalid_inputs_never_write[bool]
+eval/fact4/test_tools.py::test_merge_number_assertion_per_row
+eval/fact4/test_tools.py::test_merge_chinese
+eval/fact4/test_tools.py::test_merge_tiebreak_routes[overall width-overall height-overall width-tiebreak]
+eval/fact4/test_tools.py::test_merge_tiebreak_routes[overall width-overall height-overall height-tiebreak]
+eval/fact4/test_tools.py::test_merge_tiebreak_routes[overall width-None-overall width-tiebreak]
+eval/fact4/test_tools.py::test_merge_tiebreak_routes[None-overall height-overall height-tiebreak]
+eval/fact4/test_tools.py::test_merge_tiebreak_routes[overall width-overall height-overall depth-empty]
+eval/fact4/test_tools.py::test_merge_tiebreak_routes[overall width-overall height-None-empty]
+eval/fact4/test_tools.py::test_merge_tiebreak_routes[overall width-None-None-empty]
+eval/fact4/test_tools.py::test_merge_tiebreak_routes[None-None-overall width-empty]
+eval/fact4/test_tools.py::test_merge_tiebreak_routes[overall width-overall width-overall height-agree12]
+eval/fact4/test_tools.py::test_merge_invalid_tiebreak_validated_before_any_write
+eval/fact4/test_tools.py::test_merge_tiebreak_cli_is_dry_run
+eval/fact4/test_tools.py::test_worklist_existing_crop
+eval/fact4/test_tools.py::test_worklist_render_fallback_and_cache
+eval/fact4/test_tools.py::test_c11_inferred_labels_pass[[\u5224\u8b80] overall width]
+eval/fact4/test_tools.py::test_c11_inferred_labels_pass[[\u5224\u8b80] \u5168\u5bec]
+eval/fact4/test_tools.py::test_c11_vector_numbers_still_checked[kwargs0]
+eval/fact4/test_tools.py::test_c11_vector_numbers_still_checked[kwargs1]
+eval/fact4/test_tools.py::test_c11_other_text_still_checked[kwargs0]
+eval/fact4/test_tools.py::test_c11_other_text_still_checked[kwargs1]
+eval/fact4/test_tools.py::test_c11_other_text_still_checked[kwargs2]
+eval/fact4/test_tools.py::test_c11_other_text_still_checked[kwargs3]
+eval/fact4/test_tools.py::test_c11_other_text_still_checked[kwargs4]
+eval/fact4/test_tools.py::test_c11_raster_number_multiset_unchanged
+eval/fact4/test_tools.py::test_c11_only_dimension_label_cell_exempt
+eval/test_check_mvp_questions.py::test_good_value
+eval/test_check_mvp_questions.py::test_not_verbatim_and_wrong_page
+eval/test_check_mvp_questions.py::test_clarify_single_product
+eval/test_check_mvp_questions.py::test_abstain_hit
+eval/test_check_mvp_questions.py::test_conflicts
+eval/test_check_mvp_questions.py::test_conflict_count
+eval/test_check_mvp_questions.py::test_markup_in_evidence_fails
+eval/test_verdict_cache.py::test_carry_reuses_exact_reply_and_lists_changed_ids
+eval/test_verdict_cache.py::test_carry_sends_ids_without_previous_verdict_to_judge
+eval/test_verdict_cache.py::test_merge_confirms_only_two_fe_votes_and_lists_pending
+eval/test_verdict_cache.py::test_merge_with_only_non_error_primary_has_no_pending_fe
+eval/test_verdict_cache.py::test_report_uses_30_item_noise_band_and_shows_reply_change
+eval/test_verdict_cache.py::test_report_ai_dev_reasoning_26_uses_one_item_noise_band
+eval/test_verdict_cache.py::test_report_reads_type_counts_from_adjacent_summary
+eval/test_verdict_cache.py::test_report_ignores_folder_summary_json
+eval/test_verdict_cache.py::test_carried_single_judge_fe_is_never_confirmed_and_is_pending
+eval/test_verdict_cache.py::test_merge_normalises_legacy_rows_in_an_old_carried_file
+eval/test_verdict_cache.py::test_pending_fe_full_path_second_judgement_confirms_or_clears
+eval/test_verdict_cache.py::test_merge_second_rejects_unknown_or_non_pending_carried_ids
+eval/test_verdict_cache.py::test_merge_second_row_without_factual_error_is_rejected[id-only-fe-a]
+eval/test_verdict_cache.py::test_merge_second_row_without_factual_error_is_rejected[id-only-new-fe]
+eval/test_verdict_cache.py::test_merge_second_row_without_factual_error_is_rejected[wrong-key-fe-fe-a]
+eval/test_verdict_cache.py::test_merge_second_row_without_factual_error_is_rejected[wrong-key-fe-new-fe]
+eval/test_verdict_cache.py::test_merge_judged_row_without_factual_error_is_rejected
+eval/test_verdict_cache.py::test_judged_fe_cleared_by_second_judge_is_not_confirmed
+eval/test_verdict_cache.py::test_report_no_band_counts_every_change
+eval/test_verdict_cache.py::test_optional_g2g_to_g2i_replay[ai_dev-gpu_job/reason1_out/night_2026-11-06/ai_dev_off_qwen3.6-27b-int4_g2g.jsonl-gpu_job/reason1_out/night_2026-11-06/ai_dev_g2g.verdict.jsonl-gpu_job/reason1_out/night_2026-11-06c/ai_dev_off_qwen3.6-27b-int4_g2i.jsonl-gpu_job/reason1_out/night_2026-11-06c/ai_dev_g2i.verdict.jsonl-eval/reason1/ai_dev.jsonl]
+eval/test_verdict_cache.py::test_optional_g2g_to_g2i_replay[dev_g3-gpu_job/reason1_out/night_2026-11-06/dev_g3_off_qwen3.6-27b-int4_g2g.jsonl-gpu_job/reason1_out/night_2026-11-06/dev_g3_g2g.verdict.jsonl-gpu_job/reason1_out/night_2026-11-06c/dev_g3_off_qwen3.6-27b-int4_g2i.jsonl-gpu_job/reason1_out/night_2026-11-06c/dev_g3_g2i.verdict.jsonl-eval/graph1/dev_g3.jsonl]
+eval/test_verdict_cache.py::test_optional_g2g_to_g2i_replay[dev_g4-gpu_job/reason1_out/night_2026-11-06/dev_g4_off_qwen3.6-27b-int4_g2g.jsonl-gpu_job/reason1_out/night_2026-11-06/dev_g4_g2g.verdict.jsonl-gpu_job/reason1_out/night_2026-11-06c/dev_g4_off_qwen3.6-27b-int4_g2i.jsonl-gpu_job/reason1_out/night_2026-11-06c/dev_g4_g2i.verdict.jsonl-eval/graph1/dev_g4.jsonl]
+
+=============================== warnings summary ===============================
+../../../home/ben/.local/lib/python3.14/site-packages/starlette/testclient.py:53
+  Warning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1489 tests collected in 4.07s

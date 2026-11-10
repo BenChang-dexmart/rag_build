@@ -1,15 +1,15 @@
 [
  {
-  "question": "DEV 的 CN7 第 13 腳是幾伏輸出？"
- },
- {
-  "question": "How do I reset an alarm using the DEV ALM-RST input?"
+  "question": "BVP-F190CE 主電源能吃幾到幾伏？"
  },
  {
   "question": "EVDR 的 ALM 燈閃 5 次是在報什麼？"
  },
  {
-  "question": "BVP-F190CE 主電源能吃幾到幾伏？"
+  "question": "CANopen 要把歸原零點直接定在現在停的位置，該選 method 幾？"
+ },
+ {
+  "question": "DEV 的 CN7 第 13 腳是幾伏輸出？"
  },
  {
   "question": "M1 想切到位置控制模式，要改哪個參數、設幾？"
@@ -24,7 +24,7 @@
   "question": "What's the encoder magnet diameter specified for the OMS2?"
  },
  {
-  "question": "CANopen 要把歸原零點直接定在現在停的位置，該選 method 幾？"
+  "question": "How do I reset an alarm using the DEV ALM-RST input?"
  },
  {
   "question": "這台主電源輸入範圍是幾伏？"

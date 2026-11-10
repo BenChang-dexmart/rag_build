@@ -1,0 +1,97 @@
+--- before
++++ after
+@@ -1,8 +1,6 @@
+ answer_check.py
+ cases.py
+-chatbot_h2h.py
+ cli.py
+-convert_pdf.py
+ corpus.json
+ corpus_v3/afs-ss-en.md.figs.json
+ corpus_v3/bvp-com-en.md.figs.json
+@@ -70,7 +68,6 @@
+ demo_switch.py
+ embed.py
+ eval/benchmark.py
+-eval/bv10.py
+ eval/bv2.py
+ eval/check_mvp_questions.py
+ eval/g_measure.py
+@@ -94,21 +91,11 @@
+ eval/verdict_cache.py
+ fact2_gpu.py
+ g1a.py
+-gen1.py
+-gen1_host.py
+-gen1_judge.py
+-gen1_readiness.py
+-gen1_sealed.py
+ gen1_sets.py
+ generate.py
+ gpu.py
+-gpu_boot.sh
+ gpu_demo.sh
+ gpu_fact2.sh
+-gpu_hw1.sh
+-gpu_mvp3.sh
+-gpu_mvp4.sh
+-gpu_mvp4_sealed.sh
+ gpu_reason1.sh
+ graph1.py
+ graph1_view.py
+@@ -123,7 +110,6 @@
+ index_mvp3/embeddings/bge-m3/meta.json
+ index_mvp3/report.json
+ ingest.py
+-live_backend.py
+ llm1.py
+ llm1_host.py
+ lookup.py
+@@ -136,38 +122,22 @@
+ mvp_index.py
+ package.py
+ package2.py
+-pipeline.py
+ product_registry.json
+-qc.py
+ reason.py
+ replies.py
+ requirements-gpu.txt
+ requirements-llm.txt
+ retrieve.py
+-sealed_replay.py
+ short_refs.json
+ spec_v3.py
+ terminology.json
+ test_answer_check.py
+-test_bv10.py
+-test_bv5.py
+-test_bv6.py
+-test_bv7.py
+-test_bv8.py
+-test_bv9.py
+ test_demo_switch.py
+ test_fact2_gpu.py
+ test_fact4_gpu.py
+-test_filter2.py
+-test_g1a.py
+-test_gen1.py
+-test_gen1_host.py
+-test_generate.py
+-test_gpu1.py
+ test_graph1.py
+ test_graph_r.py
+ test_graph_r2.py
+-test_live_backend.py
+ test_llm1.py
+ test_llm1_host.py
+ test_lookup.py
+@@ -176,8 +146,6 @@
+ test_mvp_index.py
+ test_package.py
+ test_package2.py
+-test_rag.py
+ test_reason1.py
+-test_sealed_guards.py
+ test_verify_v3.py
+ tokenizer.py

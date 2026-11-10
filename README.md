@@ -1,21 +1,29 @@
 # Dexmart 客服 RAG — Retrieval
 
-純檢索。沒有 LLM、向量資料庫。嵌入（dense）在 S8／S9 實驗中評分；答案路徑（`retrieve.retrieve()`、CLI）是 BM25＋granite 以 RRF 融合（S9.6，操作員 2026-10-24）。
+現行 DEMO／Reason-1、Fact 與 Deploy 的入口與依賴見 [`docs/FILEMAP.md`](docs/FILEMAP.md)，展示操作見 [`demo/README.md`](demo/README.md)。下文保留早期檢索階段的使用與設計紀錄。
 
-> 根目錄檔案很多：哪些是 DEMO／Reason-1 現行在用、哪些是舊階段，見 [`docs/FILEMAP.md`](docs/FILEMAP.md)。
+> 2026-11-09：舊階段工具已收至 `archive/<stage>/`，逐檔搬移與測試結果見 [`整理報告`](docs/briefs/2026-11-09/tidy_report.md)。封存程式保留原內容，仍綁定舊 root／freeze／資料；下方歷史命令不保證從 archive 直接執行，完整重現請使用對應歷史版本的獨立工作目錄。
 
-## 目前狀態
+## 現行測試
+
+```bash
+python3 -m pytest -q test_*.py demo/test_demo.py deploy/tests eval
+```
+
+明列測試路徑可避免 pytest 走進共享 `.venv` 與封存程式。便宜的歷史合成回歸另跑 `python3 -m pytest -q archive/GPU-1/test_gpu1.py archive/Filter-2/test_filter2.py archive/eval/test_bv5.py`；其他封存測試與原有失敗見整理報告。本次不重建索引、不寫入共享資料 symlink。
+
+## 早期檢索階段狀態
 
 階段名稱 2026-10-24 改為「英文名-序號（中文說明）」，舊代號保留在括號與內文（對照見 `docs/PLAN.md`）。
 
-已完成：corpus manifest、markdown ingestion（Cleaning／Structuring／Chunking：清理、結構化、分塊、metadata、版本選擇）、Tokenizer（舊 R1）、Benchmark-1（舊 BV0）、Parsing（舊 P1）文件匯入流程（`pipeline.py`、`qc.py`；當時 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准；reBot 2026-10-21 移除，現行 5 份；canopen、pji106 的轉檔修正為 `-p2`，操作員 2026-10-21 核准）、BM25-1（舊 B0）plain BM25 baseline（操作員 2026-10-20 核准）、BM25-2（舊 B1）別名／用語 ablation（操作員 2026-10-20 核准，保留 aliases + doc_product）。
+已完成：corpus manifest、markdown ingestion（Cleaning／Structuring／Chunking：清理、結構化、分塊、metadata、版本選擇）、Tokenizer（舊 R1）、Benchmark-1（舊 BV0）、Parsing（舊 P1）文件匯入流程（`archive/Parsing/pipeline.py`、`archive/Parsing/qc.py`；當時 6 份文件已用新流程重轉為 `-p1` 版本，操作員 2026-10-20 核准；reBot 2026-10-21 移除，現行 5 份；canopen、pji106 的轉檔修正為 `-p2`，操作員 2026-10-21 核准）、BM25-1（舊 B0）plain BM25 baseline（操作員 2026-10-20 核准）、BM25-2（舊 B1）別名／用語 ablation（操作員 2026-10-20 核准，保留 aliases + doc_product）。
 待做：順序以 `docs/MILESTONES.md` Planned order（2026-10-21 修訂）為準：Benchmark-2（舊 BV1）題庫擴充 → Filter（舊 S6／B4）依產品過濾 → Trace（舊 S7）CLI → Dense-1（舊 S8，PASSED 2026-10-24）→ Fusion（舊 S9，RRF，PASSED 2026-10-24，已接上答案路徑）→ Benchmark-3（舊 BV2，dev 300、holdout 298，PASSED 2026-10-24）→ BM25-3（舊 B3，PASSED 2026-10-24，規則不採用）→ BM25-4（舊 B2，PASSED 2026-10-24，採用 hex + model）→ BM25-5（舊 G，PASSED 2026-10-24，量測後不採用）→ Dense-2 → Rerank → Benchmark-4（新保留題）→ Gate（舊 B5）→ 生成端 → 圖片描述（多模態模型，進向量庫；P1 決定 37）。
 
 ## 使用
 
 ```bash
 python ingest.py              # 讀 corpus.json，輸出 index/
-pytest test_rag.py            # ingestion 不變量
+pytest archive/eval/test_rag.py            # ingestion 不變量
 ```
 
 `index/` 內容（已 gitignore）：
@@ -34,28 +42,28 @@ pytest test_rag.py            # ingestion 不變量
 python3 -m venv .venv && env -u PYTHONPATH .venv/bin/pip install -r requirements-convert.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
 # 1. PDF → 新 revision 目錄（raw docling 輸出、工作 Markdown、QC_REPORT.md、CONVERSION_LOG.md 範本）
-python3 pipeline.py convert --doc-id pji78 --version A0-20260507-p1 \
+python3 archive/Parsing/pipeline.py convert --doc-id pji78 --version A0-20260507-p1 \
     --pdf "tech file/PJI78-....pdf" --title "PJI78 ... 規格"            # 單檔
 #   --sections '^## (\d+|17\.\d+) '   依章節切檔並保留頁碼；--sections '' 單檔加頁碼檔頭
-#   --from-raw DIR                    重用先前 convert_pdf.py 的輸出（CANopen 173 頁約 45 分鐘）
+#   --from-raw DIR                    重用先前 archive/Parsing/convert_pdf.py 的輸出（CANopen 173 頁約 45 分鐘）
 
 # 2. 人工（或 agent）對照 PDF 看 QC_REPORT.md，修 Markdown，逐筆記入 CONVERSION_LOG.md
-python3 qc.py "tech file/X.pdf" sources/<doc>/<ver>/*.md --out sources/<doc>/<ver>/QC_REPORT.md   # 修完重跑
+python3 archive/Parsing/qc.py "tech file/X.pdf" sources/<doc>/<ver>/*.md --out sources/<doc>/<ver>/QC_REPORT.md   # 修完重跑
 #    再由人（不是 agent）把 CONVERSION_LOG.md 的 Approved 行改成 `Approved: YYYY-MM-DD 姓名`；姓名須列在 corpus.json 的 "approvers"
 
 # 3. 把 update 印出的 entry 貼進 corpus.json（舊版 is_current 改 false），然後：
-python3 pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest → B0／B1 跑分
+python3 archive/Parsing/pipeline.py update    # 驗 manifest → 驗 QC 核准 → ingest → benchmark remap/validate → pytest → B0／B1 跑分
 ```
 
-頁碼對照檔：每個現行 Markdown 旁有 `<檔名>.pagemap.json`，記每一行在 PDF 的頁碼範圍（docling 逐頁輸出依序對齊，再用 pdftotext 文字層驗證並以 pdftotext -layout 再對齊一次交叉檢查，兩邊不一致的行會擋，要在 `<檔名>.pages.manual.json` 人工指定頁碼（該頁 PDF 文字層須有這一行，且落在 docling 與 pdftotext 兩者區間的聯集內，並附證據）；MILESTONES P1 決定 24–34）。Markdown 改過後要跑 `python3 pipeline.py pages <版本目錄>` 重產，否則 `update` 會擋。chunk 的 `pages` 是該段實際涵蓋的頁，`page_granularity` = `page`。
+頁碼對照檔：每個現行 Markdown 旁有 `<檔名>.pagemap.json`，記每一行在 PDF 的頁碼範圍（docling 逐頁輸出依序對齊，再用 pdftotext 文字層驗證並以 pdftotext -layout 再對齊一次交叉檢查，兩邊不一致的行會擋，要在 `<檔名>.pages.manual.json` 人工指定頁碼（該頁 PDF 文字層須有這一行，且落在 docling 與 pdftotext 兩者區間的聯集內，並附證據）；MILESTONES P1 決定 24–34）。Markdown 改過後要跑 `python3 archive/Parsing/pipeline.py pages <版本目錄>` 重產，否則 `update` 會擋。chunk 的 `pages` 是該段實際涵蓋的頁，`page_granularity` = `page`。
 
-轉檔來源：`convert_pdf.py` 把 docling 相關套件版本、OCR 設定與 Hugging Face 模型 snapshot 寫進 `raw/*.pages.json` 的 `models`，頁碼對照檔以 `docling_models` 帶出；2026-10-21 以前轉的檔記為 `unrecorded`（MILESTONES P1 決定 36）。另存 `raw/<stem>.structure.json`（完整 DoclingDocument：區塊類型、頁碼、座標），以 `markdown_sha256` 綁定 raw Markdown，`update` 檢查（決定 39）。
+轉檔來源：`archive/Parsing/convert_pdf.py` 把 docling 相關套件版本、OCR 設定與 Hugging Face 模型 snapshot 寫進 `raw/*.pages.json` 的 `models`，頁碼對照檔以 `docling_models` 帶出；2026-10-21 以前轉的檔記為 `unrecorded`（MILESTONES P1 決定 36）。另存 `raw/<stem>.structure.json`（完整 DoclingDocument：區塊類型、頁碼、座標），以 `markdown_sha256` 綁定 raw Markdown，`update` 檢查（決定 39）。
 
-清理（step 3，MILESTONES C1）：`python3 pipeline.py clean <版本目錄>` 對照 PDF 產生每個 Markdown 旁的 `<檔名>.clean.json`（綁定 Markdown／PDF／docling 結構檔 sha256 與 poppler 版本，`update` 檢查），記錄要刪的頁首重複標題（docling 結構檔顯示同一文字在兩頁以上的頁面頂端同一位置）與 PDF 文字層證實的假空格；沒證實的空格保留並列在 `spaces_not_verified`。ingest 套用對照檔，另以固定規則遮蔽內部網址為 `[內部連結]`、把 `- o` 項目符號改為第 2 層清單、還原 HTML 實體（表格內轉成 `|` 的實體保留）、刪除目錄列被刪後留下的孤立表格分隔線。來源 Markdown 不改；各規則次數在 `report.json` 的 `cleaning`。Markdown 改過後要重跑 `pages` 再跑 `clean`。
+清理（step 3，MILESTONES C1）：`python3 archive/Parsing/pipeline.py clean <版本目錄>` 對照 PDF 產生每個 Markdown 旁的 `<檔名>.clean.json`（綁定 Markdown／PDF／docling 結構檔 sha256 與 poppler 版本，`update` 檢查），記錄要刪的頁首重複標題（docling 結構檔顯示同一文字在兩頁以上的頁面頂端同一位置）與 PDF 文字層證實的假空格；沒證實的空格保留並列在 `spaces_not_verified`。ingest 套用對照檔，另以固定規則遮蔽內部網址為 `[內部連結]`、把 `- o` 項目符號改為第 2 層清單、還原 HTML 實體（表格內轉成 `|` 的實體保留）、刪除目錄列被刪後留下的孤立表格分隔線。來源 Markdown 不改；各規則次數在 `report.json` 的 `cleaning`。Markdown 改過後要重跑 `pages` 再跑 `clean`。
 
-結構化（step 4，MILESTONES S4）：`python3 pipeline.py sections <版本目錄>` 產生 `<檔名>.sections.json`（綁定 Markdown／PDF／docling 結構檔／清理對照檔 sha256 與 poppler 版本，`update` 檢查；CANopen 約需 5 分鐘，因為 `pdfinfo -struct-text` 很慢）。內容：標題層級（有 PDF H 標籤用標籤，沒有用目錄縮排，兩者都沒有就是前一個有層級標題的子節）與 docling 文件前言區的角色（規格表／前言標題／圖面）。清理對照檔改過後要重跑 `sections`。ingest 依此給每個 chunk `section_path`、把 PJI 前言拆成規格表、前言標題、「圖面」三種節，另以固定規則：圖片夾在兩個標題中間時拆成獨立節（`has_figure`）、章首目錄清單排除（`report.json` `excluded_blocks`）、空節不產生 chunk（`headings_without_chunk`，標題留在子節路徑）、合併跨頁續表、`- a.` 子項縮排到前一個編號項下、程式碼區塊不拆、`參考 X`／`見 X` 記成 `references`（只是 metadata，不進搜尋；對不到的列在 `unmatched_references`）。`section_path` 經 ablation 未採用進搜尋（`eval/results/S4-analysis.md`）。前言區緊接目錄列的那一行（目錄標題）也以 `toc` 排除；PDF 標籤與編號深度不一致時列在 `report.json` `level_mismatches`；檔案中 ``` 行數為奇數（未閉合的程式碼區塊）時 ingest 發出警告。各規則次數在 `report.json` 的 `structuring`。
+結構化（step 4，MILESTONES S4）：`python3 archive/Parsing/pipeline.py sections <版本目錄>` 產生 `<檔名>.sections.json`（綁定 Markdown／PDF／docling 結構檔／清理對照檔 sha256 與 poppler 版本，`update` 檢查；CANopen 約需 5 分鐘，因為 `pdfinfo -struct-text` 很慢）。內容：標題層級（有 PDF H 標籤用標籤，沒有用目錄縮排，兩者都沒有就是前一個有層級標題的子節）與 docling 文件前言區的角色（規格表／前言標題／圖面）。清理對照檔改過後要重跑 `sections`。ingest 依此給每個 chunk `section_path`、把 PJI 前言拆成規格表、前言標題、「圖面」三種節，另以固定規則：圖片夾在兩個標題中間時拆成獨立節（`has_figure`）、章首目錄清單排除（`report.json` `excluded_blocks`）、空節不產生 chunk（`headings_without_chunk`，標題留在子節路徑）、合併跨頁續表、`- a.` 子項縮排到前一個編號項下、程式碼區塊不拆、`參考 X`／`見 X` 記成 `references`（只是 metadata，不進搜尋；對不到的列在 `unmatched_references`）。`section_path` 經 ablation 未採用進搜尋（`eval/results/S4-analysis.md`）。前言區緊接目錄列的那一行（目錄標題）也以 `toc` 排除；PDF 標籤與編號深度不一致時列在 `report.json` `level_mismatches`；檔案中 ``` 行數為奇數（未閉合的程式碼區塊）時 ingest 發出警告。各規則次數在 `report.json` 的 `structuring`。
 
-QC 關卡（`qc.py`）：Markdown 有而 PDF 沒有的數值與中文字、PDF 有而 Markdown 沒有的文字、表格列與 PDF 欄位對不上（疑似錯位），以及必須人工核對的表格頁與圖片頁；另有逐頁數值 token（需頁碼對照檔）、CONVERSION_LOG 修改後文字是否真的在 Markdown（`update` 會擋，被後版取代的列寫在「## 已被取代的舊紀錄」）、PDF 沒有的字間空格、Markdown 頁範圍外（封面、目錄）的遺漏文字（MILESTONES P1 決定 40）。程式只負責標出問題，核准前仍須人工對照 PDF。
+QC 關卡（`archive/Parsing/qc.py`）：Markdown 有而 PDF 沒有的數值與中文字、PDF 有而 Markdown 沒有的文字、表格列與 PDF 欄位對不上（疑似錯位），以及必須人工核對的表格頁與圖片頁；另有逐頁數值 token（需頁碼對照檔）、CONVERSION_LOG 修改後文字是否真的在 Markdown（`update` 會擋，被後版取代的列寫在「## 已被取代的舊紀錄」）、PDF 沒有的字間空格、Markdown 頁範圍外（封面、目錄）的遺漏文字（MILESTONES P1 決定 40）。程式只負責標出問題，核准前仍須人工對照 PDF。
 
 ## corpus.json
 
@@ -82,7 +90,7 @@ manifest 驗證失敗（來源不存在、格式不支援、重複實體路徑�
 
 ## TODO
 
-- PDF 不進 git（`tech file/*.pdf` 已 gitignore）。原檔在 `/data/Dexmart/tech file/`；`rag/tech file/` 是工作副本，兩者以 corpus.json `pdf_sha256` 對應（同一顆硬碟，不算異地備份）。`pipeline.py update` 檢查每個現行 revision 的 PDF sha256 與登錄欄位（MILESTONES P1 決定 14–17）。
+- PDF 不進 git（`tech file/*.pdf` 已 gitignore）。原檔在 `/data/Dexmart/tech file/`；`rag/tech file/` 是工作副本，兩者以 corpus.json `pdf_sha256` 對應（同一顆硬碟，不算異地備份）。`archive/Parsing/pipeline.py update` 檢查每個現行 revision 的 PDF sha256 與登錄欄位（MILESTONES P1 決定 14–17）。
 - `.step` CAD 檔不進語料。
 
 ## Tokenizer（斷詞，舊 R1）
@@ -108,7 +116,7 @@ python3 eval/benchmark.py --fill       # ingestion 改變後重算 relevant_chun
 python3 retrieve.py --bench   # 跑 benchmark，寫 eval/results/B0.json（兩次執行逐位元組相同）
 ```
 
-`retrieve.py`：只索引 chunk `text`，R1 tokenizer，BM25 k1=1.2、b=0.75（固定值，不依 benchmark 調整），IDF `ln(1+(N−n+0.5)/(n+0.5))`，同分依 `chunk_id` 排序，取前 6。沒有正規化、加權、過濾。（reBot 原本在搜尋範圍內以量測污染，2026-10-21 已從語料移除。）`pipeline.py update` 最後一步會自動跑分並印出，低分不會讓 update 失敗。
+`retrieve.py`：只索引 chunk `text`，R1 tokenizer，BM25 k1=1.2、b=0.75（固定值，不依 benchmark 調整），IDF `ln(1+(N−n+0.5)/(n+0.5))`，同分依 `chunk_id` 排序，取前 6。沒有正規化、加權、過濾。（reBot 原本在搜尋範圍內以量測污染，2026-10-21 已從語料移除。）`archive/Parsing/pipeline.py update` 最後一步會自動跑分並印出，低分不會讓 update 失敗。
 
 失敗分析：`eval/results/B0-analysis.md`（每題原因代碼，只分析不修）。
 
@@ -121,5 +129,5 @@ python3 retrieve.py --bench   # 同時寫 eval/results/B0.json 與 B1.json，印
 - `product_registry.json`：產品 id → 別名（PJI57↔OMJ1…）。corpus.json 的產品文件填 `product_id`（新 revision 的 entry 要手動加上）。
 - `terminology.json`：中英／簡體同義詞組，每組註明文件出處。改清單後要重跑 ablation，且需要新的盲測題。
 - 開關：`aliases`、`terms`、`doc_product`；組合定義在 `retrieve.CONFIGS`，採用的組合是 `retrieve.DEFAULT`（aliases + doc_product；terms 關）。只在搜尋層加「概念記號」（`#product:pji57`、`#term:torque`），原文與 R1 token 不變。
-- 盲測題：`eval/holdout_v1.jsonl`（50 題，BV1 由 agent 出題與盲驗，主線不讀題目；封存規則見 MILESTONES BV1 rule 7）。`pipeline.py update` 會一併 remap／驗證，錯誤只印題號；結果檔只寫 holdout 總分與分類分數，不寫逐題結果。結果檔的題組名為 `dev`、`holdout`。
+- 盲測題：`eval/holdout_v1.jsonl`（50 題，BV1 由 agent 出題與盲驗，主線不讀題目；封存規則見 MILESTONES BV1 rule 7）。`archive/Parsing/pipeline.py update` 會一併 remap／驗證，錯誤只印題號；結果檔只寫 holdout 總分與分類分數，不寫逐題結果。結果檔的題組名為 `dev`、`holdout`。
 - 分析：`eval/results/B1-analysis.md`。

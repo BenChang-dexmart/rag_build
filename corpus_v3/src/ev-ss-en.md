@@ -214,32 +214,32 @@ Please refer to the difference description of E.00 in p.19
 
 | Dimension | Value |
 |---|---|
-|  | 176.50 |
+| [判讀] overall width | 176.50 |
 |  | 3.10 |
-|  | 145.70 |
+| [判讀] body width | 145.70 |
 |  | 2.00 max. |
-|  | 102.80 |
-|  | (27.80) |
+| [判讀] body depth | 102.80 |
+| [判讀] connector protrusion | (27.80) |
 |  | (6.00) |
-|  | 167.20 ±0.30 |
-|  | Ø 6.00 |
-|  | 45.50 |
-|  | 22.50 ±0.20 |
+| [判讀] mounting hole pitch | 167.20 ±0.30 |
+| [判讀] mounting slot width | Ø 6.00 |
+| [判讀] overall height | 45.50 |
+| [判讀] edge distance | 22.50 ±0.20 |
 
 Horizontal Installation
 
 | Dimension | Value |
 |---|---|
-|  | 176.50 |
+| [判讀] overall width | 176.50 |
 |  | 2.00 max. |
-|  | 167.20 ±0.30 |
-|  | 145.70 |
-|  | 49.30 ±0.30 |
-|  | 102.80 |
-|  | Ø 6.00 |
-|  | (27.80) |
+| [判讀] mounting hole pitch | 167.20 ±0.30 |
+| [判讀] body width | 145.70 |
+| [判讀] edge distance | 49.30 ±0.30 |
+| [判讀] body depth | 102.80 |
+| [判讀] mounting slot width | Ø 6.00 |
+| [判讀] connector protrusion | (27.80) |
 |  | (6.00) |
-|  | 45.50 |
+| [判讀] overall height | 45.50 |
 
 <!-- /fig -->
 
@@ -995,15 +995,15 @@ OFF
 
 | Dimension | Value |
 |---|---|
-|  | 176.50 |
+| [判讀] overall width | 176.50 |
 |  | 3.10 |
-|  | 145.70 |
+| [判讀] body width | 145.70 |
 |  | (2.00) |
-|  | 102.80 |
-|  | (28.90) |
-|  | Ø 6.00 |
-|  | 45.50 |
-|  | 22.50 ±0.20 |
+| [判讀] body depth | 102.80 |
+| [判讀] connector protrusion | (28.90) |
+| [判讀] mounting slot width | Ø 6.00 |
+| [判讀] overall height | 45.50 |
+| [判讀] edge distance | 22.50 ±0.20 |
 
 CN6 FEEDBACK
 SW2 8 ON 1

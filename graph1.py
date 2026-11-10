@@ -320,18 +320,35 @@ def load():
 def link(question, products):
     edges=load(); toks=[]
     q=unicodedata.normalize('NFKC',question)
+    # Hex codes have their own entity family. Remove them from the other
+    # matching paths so an alias such as 02h cannot also identify alarm 2.
+    # Suffix hex needs a digit; short unpadded decimal forms (12h, 24h)
+    # denote hours. Keep padded exception codes (02h) and object ids (6041h).
+    hex_pattern=(r'(?<![A-Za-z0-9_])(?:0x[0-9a-f]{1,4}|'
+                 r'(?![1-9]\d?h(?![A-Za-z0-9_]))(?=[0-9a-f]*\d)[0-9a-f]{2,4}h)(?![A-Za-z0-9_])')
+    for match in re.finditer(hex_pattern,q,re.I):
+        token=_hex_token(match.group())
+        if token:toks.append(('hex',token))
+    has_hex=bool(toks)
+    q=re.sub(hex_pattern,lambda m:' '*len(m.group()),q,flags=re.I)
+    alarm_wording=bool(re.search(
+        r'alarm|警報|異警|閃|blink|flash|\bALM\b|(?<![A-Za-z])AL[-_ ]|錯誤碼|故障碼|報警|(?:error|fault)\s+code',q,re.I))
+    # 「N 號」 needs a reporting verb before it or an alarm label after it.
+    # Authorize that code only, excluding ordinal equipment labels (第 N 號)
+    # unless the alarm label follows the number (第 3 號警報).
+    numbered_alarms={'alarm:'+str(int(m[1]))
+                     for m in re.finditer(r'(?<![A-Za-z0-9_])(\d{1,4})\s*號(?:\s*(警報|異警))?',q)
+                     if m[2] or
+                     (not re.search(r'第\s*$',q[:m.start()]) and
+                      re.search(r'(?:報|跳|出現|顯示)(?:\s|出|了|代碼)*$',q[:m.start()]))}
+    toks.extend(('key',key) for key in sorted(numbered_alarms))
     patterns=((rf'(?:閃(?:爍)?|{_BLINK_WORDS})\s*{_NUM_PATTERN}\s*(?:下|次|times?)?|{_NUM_PATTERN}\s*{_BLINK_WORDS}(?:\s*times?)?', 'blink'),
-              (rf'{_ALARM_NUMBER}(?:\s*號)?|(?<![\w])\d{{1,4}}\s*號', 'alarm'),
-              (r'\b\d{2}[-.]\d{2}\b','parameter'),
-              (r'(?<![\w])(?:0x[0-9a-f]{1,4}|[0-9a-f]{2,4}h)(?![\w])','hex'))
+              (rf'{_ALARM_NUMBER}(?:\s*號)?', 'alarm'),
+              (r'\b\d{2}[-.]\d{2}\b','parameter'))
     for pat,kind in patterns:
         for m in re.finditer(pat,q,re.I):
-            if kind=='hex':
-                token=_hex_token(m.group())
-                if token:toks.append(('surface',token))
-            else:
-                key=normalize(m.group(),kind)
-                if ':' in key:toks.append(('key',key))
+            key=normalize(m.group(),kind)
+            if ':' in key:toks.append(('key',key))
     for key in lookup_v3.keys(q):toks.append(('key','param:'+str(key).casefold()))
     if not products:
         try:
@@ -347,21 +364,29 @@ def link(question, products):
         for key,product in values:indexed_keys.setdefault(key,set()).add(product)
     def allowed_product(product):
         return not prodset or any(_product_matches(p,product) for p in prodset)
-    def add_nodes(nodes):
-        found.extend(key for key,product in nodes if allowed_product(product))
+    def add_nodes(nodes, surface='', hex_only=False):
+        for key,product in nodes:
+            kind=key.split(':',1)[0]
+            if not allowed_product(product):continue
+            if hex_only and kind not in ('protocol','object','bit','exception'):continue
+            # A protocol-code question may ask whether an alarm's named
+            # condition applies; that comparison is not an alarm identifier.
+            if kind in ('alarm','blink') and not alarm_wording and key not in numbered_alarms:
+                if has_hex or surface.isdigit():continue
+            found.append(key)
     for typ,val in toks:
         if typ=='key':
             if val in indexed_keys and any(allowed_product(p) for p in indexed_keys[val]):found.append(val)
-        else:add_nodes(index.get(val,()))
+        else:add_nodes(index.get(val,()),hex_only=typ=='hex')
     compact_text=_fold(_expand_query_synonyms(q))
     query_tokens=_lex_tokens(_expand_query_synonyms(q))
     for token in query_tokens:
         nodes=index.get('tokens:'+token)
-        if nodes:add_nodes(nodes)
+        if nodes:add_nodes(nodes,surface=token)
     for size in range(2,min(8,len(query_tokens))+1):
         for start in range(len(query_tokens)-size+1):
             nodes=index.get('tokens:'+' '.join(query_tokens[start:start+size]))
-            if nodes:add_nodes(nodes)
+            if nodes:add_nodes(nodes,surface=' '.join(query_tokens[start:start+size]))
     # Generate query substrings once, then use the prebuilt alias/key index.
     # This handles spacing, hyphens and case through _fold without scanning
     # every edge text for every query.
@@ -374,7 +399,7 @@ def link(question, products):
             if len(surface)<4 and not re.search(r'\d',surface):continue
             if surface in _QUERY_STOPWORDS:continue
             nodes=index.get(surface)
-            if nodes:add_nodes(nodes)
+            if nodes:add_nodes(nodes,surface=surface)
     return list(dict.fromkeys(found))
 
 def pages(question, products, hops=2):
@@ -422,6 +447,11 @@ def pages(question, products, hops=2):
         key=lambda k:(by_page[k]['hop'], -by_page[k]['specificity'], -len(by_page[k]['facts']),
                       0 if by_page[k]['lang']==lang else 1, k[0], k[1]))]
 
+# Linked nodes that may pair a code into the chain (raw key prefix). Descriptive
+# nodes (meaning/cause/check/reset, raw text without ':') never promote a code.
+PAIR_KINDS={'alarm','blink','signal','param','protection','protocol','object','bit',
+            'exception','function','behaviour','state','condition'}
+
 def chain(question, products, cap=8):
     """Return linked graph facts as an ordered, language-preferred premise chain."""
     if not products:return []
@@ -440,9 +470,9 @@ def chain(question, products, cap=8):
     for fact in edges:
         if not allowed(fact):continue
         src=(fact.get('src') or {}).get('key');dst=(fact.get('dst') or {}).get('key')
-        if src in toks and dst and dst.split(':',1)[0] in ('alarm','blink','signal'):
+        if src in toks and src.split(':',1)[0] in PAIR_KINDS and dst and dst.split(':',1)[0] in ('alarm','blink','signal'):
             linked_codes.add(dst)
-        if dst in toks and src and src.split(':',1)[0] in ('alarm','blink','signal'):
+        if dst in toks and dst.split(':',1)[0] in PAIR_KINDS and src and src.split(':',1)[0] in ('alarm','blink','signal'):
             linked_codes.add(src)
     for depth in range(3):
         next_frontier=set()

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="26" time="3.876" timestamp="2026-11-09T10:12:24.369888+08:00" hostname="BenChang"><testcase classname="archive.eval.test_bv5" name="test_bv5_dev_plan_quotas_prefix_and_refusal" time="0.049" /><testcase classname="archive.eval.test_bv5" name="test_bv5_holdout_plan_shares_english_and_fresh_canopen_pool" time="0.058" /><testcase classname="archive.eval.test_bv5" name="test_bv5_reference_split_en_against_v2_dev_holdout_against_both" time="0.002" /><testcase classname="archive.eval.test_bv5" name="test_lexical_overlap_per_language_on_a_toy" time="0.000" /><testcase classname="archive.eval.test_bv5" name="test_bv5_merge_shuffle_shortfall_lexical_and_sealed_output" time="0.007" /><testcase classname="archive.eval.test_bv5" name="test_bv5_brief_prints_the_language_rule" time="0.002" /><testcase classname="archive.eval.test_bv5" name="test_bv5_files_validate_and_holdout_prints_ids_only" time="0.003" /><testcase classname="archive.eval.test_bv5" name="test_bv5_language_note_rule" time="0.000" /><testcase classname="archive.eval.test_bv5" name="test_embed_includes_new_files_when_present_and_v2_counts_unchanged" time="0.044" /><testcase classname="archive.eval.test_bv6" name="test_bv6_plan_quotas_prefix_and_refusals" time="0.050" /><testcase classname="archive.eval.test_bv6" name="test_bv6_deal_slots_cap_and_cut_on_toy_sections" time="0.000" /><testcase classname="archive.eval.test_bv6" name="test_bv6_ref_short_rules" time="0.002" /><testcase classname="archive.eval.test_bv6" name="test_bv6_ref_compare_none_probe_rules" time="0.002" /><testcase classname="archive.eval.test_bv6" name="test_bv6_ref_note_escalation_and_batch_rules" time="0.001" /><testcase classname="archive.eval.test_bv6" name="test_bv6_cap_in_merge" time="0.000" /><testcase classname="archive.eval.test_bv6" name="test_bv6_alt_sections_skip_the_cap_and_are_checked" time="0.001" /><testcase classname="archive.eval.test_bv6" name="test_bv6_overlap_pji_only_inside_v5_the_rest_against_dev" time="0.014" /><testcase classname="archive.eval.test_bv6" name="test_bv6_check_and_merge_write_the_file_and_the_count_table" time="0.015" /><testcase classname="archive.eval.test_bv6" name="test_bv6_check_global_cap_counts_other_batches_and_writes_the_reason_file" time="0.009" /><testcase classname="archive.eval.test_bv6" name="test_bv6_global_cap_skips_unsettled_and_unreadable_batches" time="0.009" /><testcase classname="archive.eval.test_bv6" name="test_gen6_selfcheck_refuses_number_plus_reference_word" time="0.004" /><testcase classname="archive.eval.test_bv6" name="test_gen6_briefs_pass_the_selfcheck_and_a_dirty_plan_is_refused" time="0.002"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/archive/eval/product_registry.json'">gen6 = &lt;module 'gen6' from '/home/ben/dexmart-rag-sealed/bv6/gen6.py'&gt;
+tmp_path = PosixPath('/data/tmp/pytest-of-ben/pytest-1080/test_gen6_briefs_pass_the_self0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x72d4b59b6810&gt;
+
+    def test_gen6_briefs_pass_the_selfcheck_and_a_dirty_plan_is_refused(gen6, tmp_path, monkeypatch):
+        monkeypatch.setattr(gen6, "R", str(HERE))
+        plan = [{"batch": "ho6-H01", "set": "holdout", "kind": "product", "doc": "pji57", "lang": "zh", "ref": "short",
+                 "quotas": {"exact_spec": 1}, "slots": {"pji57:1": 1}, "phrasing": bv2.BV6_PHRASING["zh"], "roles": ["a", "b"]},
+                {"batch": "ho6-H02", "set": "holdout", "kind": "product", "doc": "pji", "lang": "en", "ref": "compare",
+                 "quotas": {"cross_product_disambiguation": 1}, "slots": {"pji57:1": 1}, "phrasing": bv2.BV6_PHRASING["en"], "roles": ["a", "b"]}]
+        for ref, kind, doc in (("none", "product", "pji"), ("alias", "product", "pji78"), ("probe", "canopen", "canopen"), ("", "cross", "cross"),
+                               ("", "mit", "mit"), ("", "nonanswerable", "-"), ("", "canopen", "canopen")):
+            plan.append({**plan[0], "batch": f"ho6-H{len(plan) + 1:02d}", "kind": kind, "doc": doc, "ref": ref, "angle": "x"})
+        (tmp_path / "plan.json").write_text(json.dumps(plan), "utf-8")
+        for r in plan:
+&gt;           text = gen6.build("writer", [r["batch"]])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+archive/eval/test_bv6.py:489: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:190: in build
+    return selfcheck({"writer": lambda: writer(args[0]), "verifier": lambda: verifier(args[0], args[1:] or None),
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:190: in &lt;lambda&gt;
+    return selfcheck({"writer": lambda: writer(args[0]), "verifier": lambda: verifier(args[0], args[1:] or None),
+                                        ^^^^^^^^^^^^^^^
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:117: in writer
+    {rules(r)}
+     ^^^^^^^^
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:51: in rules
+    als, doc, ref, kind = _aliases(), b["doc"], b["ref"], b["kind"]
+                          ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _aliases():
+&gt;       reg = json.load(open(R + "/product_registry.json"))["products"]
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/Dexmart/rag-tidy/archive/eval/product_registry.json'
+
+/home/ben/dexmart-rag-sealed/bv6/gen6.py:42: FileNotFoundError</failure></testcase><testcase classname="archive.eval.test_bv6" name="test_bv6_apply_refuses_malformed_keep" time="0.001" /><testcase classname="archive.eval.test_bv6" name="test_bv6_apply_refuses_malformed_rewrite" time="0.001" /><testcase classname="archive.eval.test_bv6" name="test_bv6_apply_refuses_keep_without_evidence" time="0.001" /><testcase classname="archive.eval.test_bv6" name="test_bv6_apply_keep_may_change_alt_notes_only" time="0.002" /></testsuite></testsuites>

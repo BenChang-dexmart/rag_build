@@ -123,9 +123,10 @@ class TestDemo(unittest.TestCase):
         with urllib.request.urlopen(f"{self.base_url}/", timeout=10) as resp:
             html = resp.read().decode("utf-8")
             self.assertEqual(resp.status, 200)
-            self.assertIn("請客戶補充型號", html)
+            self.assertIn("需要補充型號", html)
             self.assertIn("手冊查無", html)
-            self.assertIn("details", html)
+            self.assertIn("已核對", html)
+            self.assertIn("手冊原文", html)
 
         with urllib.request.urlopen(f"{self.base_url}/questions", timeout=10) as resp:
             qs = json.loads(resp.read().decode("utf-8"))

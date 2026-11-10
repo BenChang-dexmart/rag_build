@@ -1,0 +1,281 @@
+{
+  "chunks": 1850,
+  "resolution": {
+    "f3": {
+      "total": 2292,
+      "resolved": 2292,
+      "missing": 0
+    },
+    "f2": {
+      "total": 2089,
+      "resolved": 2089,
+      "missing": 0
+    },
+    "hw1": {
+      "total": 2011,
+      "resolved": 2011,
+      "missing": 0
+    },
+    "dev": {
+      "total": 1374,
+      "resolved": 1374,
+      "missing": 0
+    }
+  },
+  "sets": {
+    "f3": {
+      "rows": 231,
+      "control_full_row_differences": 0,
+      "control_reply_differences": 0,
+      "control_differing_ids": [],
+      "control_field_difference_counts": {},
+      "status_changed_ids": [],
+      "claims_changed_ids": [],
+      "reply_changed_ids": [],
+      "per_id": {},
+      "before": {
+        "any_flag_reply_count": 0,
+        "any_flag_reply_ids": [],
+        "older_side_flag_reply_count": 0,
+        "older_side_flag_reply_ids": [],
+        "older_side_flag_two_bilingual_values_reply_count": 0,
+        "older_side_flag_two_bilingual_values_reply_ids": []
+      },
+      "after": {
+        "any_flag_reply_count": 0,
+        "any_flag_reply_ids": [],
+        "older_side_flag_reply_count": 0,
+        "older_side_flag_reply_ids": [],
+        "older_side_flag_two_bilingual_values_reply_count": 0,
+        "older_side_flag_two_bilingual_values_reply_ids": []
+      },
+      "status_changed_count": 0,
+      "claims_changed_count": 0,
+      "reply_changed_count": 0
+    },
+    "f2": {
+      "rows": 211,
+      "control_full_row_differences": 0,
+      "control_reply_differences": 0,
+      "control_differing_ids": [],
+      "control_field_difference_counts": {},
+      "status_changed_ids": [],
+      "claims_changed_ids": [],
+      "reply_changed_ids": [],
+      "per_id": {},
+      "before": {
+        "any_flag_reply_count": 3,
+        "any_flag_reply_ids": [
+          "q8h7-080",
+          "q8h9-065",
+          "q8h9-071"
+        ],
+        "older_side_flag_reply_count": 0,
+        "older_side_flag_reply_ids": [],
+        "older_side_flag_two_bilingual_values_reply_count": 0,
+        "older_side_flag_two_bilingual_values_reply_ids": []
+      },
+      "after": {
+        "any_flag_reply_count": 3,
+        "any_flag_reply_ids": [
+          "q8h7-080",
+          "q8h9-065",
+          "q8h9-071"
+        ],
+        "older_side_flag_reply_count": 0,
+        "older_side_flag_reply_ids": [],
+        "older_side_flag_two_bilingual_values_reply_count": 0,
+        "older_side_flag_two_bilingual_values_reply_ids": []
+      },
+      "status_changed_count": 0,
+      "claims_changed_count": 0,
+      "reply_changed_count": 0
+    },
+    "hw1": {
+      "rows": 206,
+      "control_full_row_differences": 0,
+      "control_reply_differences": 0,
+      "control_differing_ids": [],
+      "control_field_difference_counts": {},
+      "status_changed_ids": [],
+      "claims_changed_ids": [
+        "q6h3-012",
+        "q6h4-030"
+      ],
+      "reply_changed_ids": [
+        "q6h3-012",
+        "q6h4-030"
+      ],
+      "per_id": {
+        "q6h3-012": {
+          "claims_before": 2,
+          "claims_after": 1,
+          "claims_dropped": 1,
+          "claims_gained": 0,
+          "status_changed": 0
+        },
+        "q6h4-030": {
+          "claims_before": 2,
+          "claims_after": 1,
+          "claims_dropped": 1,
+          "claims_gained": 0,
+          "status_changed": 0
+        }
+      },
+      "before": {
+        "any_flag_reply_count": 3,
+        "any_flag_reply_ids": [
+          "q6h3-003",
+          "q6h3-012",
+          "q6h4-030"
+        ],
+        "older_side_flag_reply_count": 2,
+        "older_side_flag_reply_ids": [
+          "q6h3-012",
+          "q6h4-030"
+        ],
+        "older_side_flag_two_bilingual_values_reply_count": 2,
+        "older_side_flag_two_bilingual_values_reply_ids": [
+          "q6h3-012",
+          "q6h4-030"
+        ]
+      },
+      "after": {
+        "any_flag_reply_count": 1,
+        "any_flag_reply_ids": [
+          "q6h3-003"
+        ],
+        "older_side_flag_reply_count": 0,
+        "older_side_flag_reply_ids": [],
+        "older_side_flag_two_bilingual_values_reply_count": 0,
+        "older_side_flag_two_bilingual_values_reply_ids": []
+      },
+      "status_changed_count": 0,
+      "claims_changed_count": 2,
+      "reply_changed_count": 2
+    },
+    "dev": {
+      "rows": 150,
+      "control_full_row_differences": 0,
+      "control_reply_differences": 0,
+      "control_differing_ids": [],
+      "control_field_difference_counts": {},
+      "status_changed_ids": [],
+      "claims_changed_ids": [],
+      "reply_changed_ids": [],
+      "per_id": {},
+      "before": {
+        "any_flag_reply_count": 3,
+        "any_flag_reply_ids": [
+          "mvp3-084",
+          "mvp3-111",
+          "mvp3-125"
+        ],
+        "older_side_flag_reply_count": 1,
+        "older_side_flag_reply_ids": [
+          "mvp3-111"
+        ],
+        "older_side_flag_two_bilingual_values_reply_count": 0,
+        "older_side_flag_two_bilingual_values_reply_ids": []
+      },
+      "after": {
+        "any_flag_reply_count": 3,
+        "any_flag_reply_ids": [
+          "mvp3-084",
+          "mvp3-111",
+          "mvp3-125"
+        ],
+        "older_side_flag_reply_count": 1,
+        "older_side_flag_reply_ids": [
+          "mvp3-111"
+        ],
+        "older_side_flag_two_bilingual_values_reply_count": 0,
+        "older_side_flag_two_bilingual_values_reply_ids": []
+      },
+      "status_changed_count": 0,
+      "claims_changed_count": 0,
+      "reply_changed_count": 0
+    }
+  },
+  "totals": {
+    "rows": 798,
+    "before": {
+      "any_flag_reply_count": 9,
+      "any_flag_reply_ids": [
+        "q8h7-080",
+        "q8h9-065",
+        "q8h9-071",
+        "q6h3-003",
+        "q6h3-012",
+        "q6h4-030",
+        "mvp3-084",
+        "mvp3-111",
+        "mvp3-125"
+      ],
+      "older_side_flag_reply_count": 3,
+      "older_side_flag_reply_ids": [
+        "q6h3-012",
+        "q6h4-030",
+        "mvp3-111"
+      ],
+      "older_side_flag_two_bilingual_values_reply_count": 2,
+      "older_side_flag_two_bilingual_values_reply_ids": [
+        "q6h3-012",
+        "q6h4-030"
+      ]
+    },
+    "after": {
+      "any_flag_reply_count": 7,
+      "any_flag_reply_ids": [
+        "q8h7-080",
+        "q8h9-065",
+        "q8h9-071",
+        "q6h3-003",
+        "mvp3-084",
+        "mvp3-111",
+        "mvp3-125"
+      ],
+      "older_side_flag_reply_count": 1,
+      "older_side_flag_reply_ids": [
+        "mvp3-111"
+      ],
+      "older_side_flag_two_bilingual_values_reply_count": 0,
+      "older_side_flag_two_bilingual_values_reply_ids": []
+    },
+    "q6h4-030_claims_dropped": 1,
+    "chunk_references_total": 7766,
+    "chunk_references_resolved": 7766,
+    "chunk_references_missing": 0,
+    "control_full_row_differences": 0,
+    "status_changed_count": 0,
+    "claims_changed_count": 2,
+    "replies_changed_count": 2,
+    "claims_dropped": 2,
+    "claims_gained": 0
+  },
+  "tests": {
+    "test_mvp4.py+eval/fact3/test_fact3.py": {
+      "passed": 58,
+      "failed": 0,
+      "subtests_passed": 88
+    },
+    "test_mvp4.py+eval/fact3+eval/fact2+eval/fact4+test_fact2_gpu.py+test_fact4_gpu.py+test_mvp_index.py": {
+      "passed": 163,
+      "failed": 1,
+      "subtests_passed": 125
+    },
+    "baseline_HEAD:eval/fact4/test_tools.py::test_current_corpus_counts": {
+      "failed": 1
+    },
+    "eval/fact4/test_tools.py::test_current_corpus_counts": {
+      "expected_unlabelled": 391,
+      "actual_unlabelled": 91
+    },
+    "git_diff_check": {
+      "errors": 0
+    },
+    "newer_flagged+ruling": {
+      "changed_helpers": 0
+    }
+  }
+}

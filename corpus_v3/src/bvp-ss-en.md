@@ -293,15 +293,15 @@ NOTE STO must be powered
 [圖] Dimension (Unit: mm)
 | Dimension | Value |
 |---|---|
-| | 240.50 max. |
-| | 226 +/- 0.20 |
+| [判讀] overall width | 240.50 max. |
+| [判讀] mounting hole pitch | 226 +/- 0.20 |
 | | 180.60 |
-| | 71 max. |
-| | 5 |
-| | 140.50 max. |
-| | 116 +/- 0.20 |
+| [判讀] overall depth | 71 max. |
+| [判讀] plate thickness | 5 |
+| [判讀] overall height | 140.50 max. |
+| [判讀] mounting hole pitch | 116 +/- 0.20 |
 | | 5-M5 |
-| | 4-phi5 |
+| [判讀] hole diameter | 4-phi5 |
 <!-- /fig -->
 
 <!-- page 6 -->
