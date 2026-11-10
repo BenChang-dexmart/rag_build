@@ -5,21 +5,21 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-11 04:35（台灣時間）。
-- **Prod-1 驗證在 GPU 主機上跑（第三次啟動，commit 7053d43）**：03:26 啟動，預計 06:26 前結束並自己關機（另有 06:45 保險關機）。已過：前置檢查、安裝、啟動服務、對外連線封鎖（服務帳號連不出去）、150 題回歸、206 題回歸。150 題經服務外殼的回覆與同一晚直接跑引擎的回覆逐字相同（0 則不同）；與 Fact-4 基準文字不同 28 則，其中 mvp3-031 由回答變拒答（這 28 則今晚 Flow-1 評審已判：無錯誤）。206 題：回答 170／拒答 30／反問 6（只看計數，內容待評審）。
-  - **故障演練中斷**（04:06）：`systemctl kill -s KILL` 在主機的 systemd 255 上殺掉 worker、systemd 也在 25 秒後重啟完成，但指令回報 1，階段因此結束；後面的演練（超時 504 等）沒跑。已修（9681aed，改成只對主行程送訊號）。
-  - **負載測試未達標是演練中斷的連帶結果**：1 人階段開始時 worker 還在重啟，2,429 個請求立即得到 500（`error_internal`），之後 2／4／8 人與混合階段都達標（8 人時 531 個被正常拒絕為忙碌）。觀察：worker 重啟期間使用者看到的是 500「系統錯誤」，紀錄裡的類別是 WorkerUnavailable。
-  - 這一場結束後：確認主機 `stopped`、記時數；**用 9681aed 之後的 commit 完整重跑一場**（約 2 小時 45 分），結果才對應單一版本。重跑前把這一場發現的問題一次修完。
-- 今晚在主機上修掉的問題（都已提交）：啟動腳本時限檢查寫法；主機沒有 python3-venv、vLLM 環境沒有 pip、首次切換版本時狀態目錄未建；換 commit 重啟時舊階段被當成已完成；演練指令；一個會在專案目錄留下檔案的測試（我自己加的）。
-- **Flow-1 步驟 1 完成**：選 B（先查資料，再由 LLM 控制器決定下一步），`fable-planner` 複核在兩種計分下都成立（reviews/2026-11-11-fable-Flow1-step1-choice.md）；結果在 MILESTONES「## Flow-1」Result 11-11。
-- **Flow-1 步驟 2 在分支 `flow1`（工作目錄 `/data/Dexmart/rag-flow1`），可以上主機驗證**：`flow.py`（核心，主對話寫）、服務端與頁面（Opus 開發）、控制器第二版＋警報查表規則（主對話）、上機前修改三項（Opus 開發）。審核：程式審查兩輪（第一輪 3 個必修已修；第二輪可以合併）、`rag-reviewer` 有條件通過（缺的啟動腳本已補）、`fable-planner` 挑戰後裁定「可以開始 GPU 驗證」。測試：`test_flow` 17、`eval/flow1` 52、`test_reason1`＋`test_mvp4` 120、`demo.test_demo` 22、`deploy.tests.test_t48` 42（含載入真引擎）。
-  - 上機指令（主機剛開機、通道已建）：`cd /data/Dexmart/rag-flow1 && bash flow1s2_launch.sh --local`（本機演練）→ `bash flow1s2_launch.sh 21:15 150`。結果取回到 `/data/Dexmart/rag/gpu_job/flow1s2/`。約 2 小時。
-  - 跑完要做：照 MILESTONES 條文 18 的報告欄位比較 v1 與步驟 1 的 B、v1 與 v2；文字相同沿用評審結果，不同的派兩位評審；在開發題上決定 v1／v2；之後才是新的封存題組。
-- 等操作員（不擋進度）：(1) 沒寫型號時推論型號並答對，算有回答還是算錯（我建議算有回答；決定條文 15）；(2) 「請洽業務」答在該拒答的題目上算不算正確的不答；(3) rd-023（查資料路線把推論寫成事實，所有候選都有）另開小項修；(4) 新封存題組的題型配額（Fable 建議值在 reviews/2026-11-11-fable-Flow1-step2.md）；(5) 主對話自己寫核心程式是否符合你的意思（Fable 指出與「PM 不改產品程式」衝突；目前做法：主對話寫的都送獨立審查）。
+最後更新：2026-11-11 06:50（台灣時間）。
+- **Prod-1 完整重跑在 GPU 主機上跑**（commit d0ef4e9，06:13 啟動，預計 09:13 前結束並自己關機）。已過：前置檢查、安裝、啟動、對外連線封鎖、150 題回歸（150 題全部本場重跑，回覆與上一場逐字相同）；正在跑 206 題。上一場（7053d43，03:26–05:00）的結果在 MILESTONES「## Prod-1」Result 11-11：除故障演練因指令問題中斷（連帶 1 人負載階段不達標）外全部通過。這一場跑完要做：確認主機 `stopped`、記時數；206 題中與基準不同的回覆交 `sealed-judge`；寫 Result；`rag-reviewer`；交操作員。
+  - 注意：工作會沿用主機上既有的答案檔續跑（不分 commit）；這一場啟動時我手動把舊答案檔改名移開了（`*.7053d43`）。待修：答案檔也要跟 commit 綁定。
+- **Flow-1 步驟 2（分支 `flow1`，工作目錄 `/data/Dexmart/rag-flow1`）開發題驗證完成**（GPU 05:11–06:02，約 1.0 小時，結果 `gpu_job/flow1s2/`，紀錄在 flow1 分支的 MILESTONES Result）：
+  - 第一版（量測過的控制器，走 `engine.ask` 端到端）：279 題的查資料回覆、控制器選擇與步驟 1 逐題相同；150 題 149、該拒答卻回答 0、情境題 120／129、確認事實錯誤只有 rd-023；實測中位 7.06 秒、p95 15.07 秒。
+  - 第二版（選型／計算不需要型號＋警報查表規則）：4 題目標全修好（情境題 124／129），但 4 題該反問的題目變成轉工程部（150 題掉到 145）。
+  - `fable-planner` 裁定：照量到的是第一版；**「第二版＋再走一步沒答就回到查資料回覆」可以進封存題**（標示：看過開發題後調的）。已實作並設為預設（032ad72），用真的 `flow.ask` 重播 279 題全部吻合：150 題 149、該拒答卻回答 0、情境題 124／129。程式審查三輪、`rag-reviewer` 有條件通過（已補）、`deploy.tests.test_t48` 42 個（含真引擎）通過。
+  - **新封存題組出題中**（06:50 派出 6 個獨立 Opus agent，主對話不讀題目）：事實題四批各 100 題在 `/data/mvp10-sealed/jobs/h14..h17/`（說明 `eval/mvp10_QBRIEF.md`，出完跑 `python3 eval/mvp5_overlap.py mvp10` 去重，目標 ≥ 200）；情境題 115 題在 `/data/flow1-sealed/scenario/{a,b}/`（說明 `eval/flow1/SCENARIO_QBRIEF.md`；題型配額用 Fable 建議值加 20 題診斷：選型 15、計算 5、反問 15、業務 10、轉工程 10、警報 20、推論 20、手冊沒寫 20）。
+  - 出題完成後：去重與格式檢查 → 寫封存題的 GPU 工作（採用版跑全部題目，第一版當參考列）→ 兩位 `sealed-judge` → Result → `rag-reviewer` → 操作員。
+- 等操作員（不擋進度）：(1) 沒寫型號時推論型號並答對，算有回答還是算錯；(2) 「請洽業務」答在該拒答的題目上算不算正確的不答；(3) rd-023 另開小項修；(4) 情境題過關門檻（我提 ≥ 85 %、事實錯誤 0）；(5) 封存題題型配額如上，要改請說；(6) 主對話自己寫核心程式是否符合你的意思（Fable 指出與「PM 不改產品程式」衝突；目前主對話寫的都送獨立審查，後續修改已改派開發 agent）。
 - 分工：全 Claude，主對話 Fable 5.2 主控。
-- Prod-2（規格 MILESTONES「## Prod-2」）：規格已挑戰並提交；等 Prod-1 主機驗證過了再開工。Fable 11-11 補一條：控制器選「轉工程部」而查資料已回答時，工單要能提供轉工程部。
-- 完整性-1：原因是每則回覆最多 4 條的上限；**不併入 Flow-1 步驟 2 的驗證**（Fable 11-11：會改到查資料回覆，混在一起分不出原因），另開規格。
-- 待補小事：`deploy/tests/test_e2e` 受時鐘影響；deploy 測試要用 `deploy/.venv/bin/python`；EV 英文規格書 p3／p13 不一致加進手冊問題表；通道在主機重開後要重建（`systemd-run --user --unit=dexmart-ssh22 /home/ben/.local/bin/aws --profile isaac --region ap-northeast-1 ssm start-session --target i-0c69a8517c63b94f1 --document-name AWS-StartPortForwardingSession --parameters portNumber=22,localPortNumber=2222`）。
+- Prod-2：規格已挑戰並提交；等 Prod-1 主機驗證過了再開工。Fable 11-11 補一條：控制器選「轉工程部」而查資料已回答時，工單要能提供轉工程部。
+- 完整性-1：不併入 Flow-1（Fable 11-11），另開規格。
+- 待補小事：`deploy/tests/test_e2e` 受時鐘影響；deploy 測試要用 `deploy/.venv/bin/python`；EV 英文規格書 p3／p13 不一致加進手冊問題表；worker 重啟期間使用者看到 500「系統錯誤」；通道在主機重開後要重建（`systemd-run --user --unit=dexmart-ssh22 /home/ben/.local/bin/aws --profile isaac --region ap-northeast-1 ssm start-session --target i-0c69a8517c63b94f1 --document-name AWS-StartPortForwardingSession --parameters portNumber=22,localPortNumber=2222`）。
+- GPU 時數（11/11）：Flow-1 步驟 1 約 3.0 小時；Prod-1 第一場約 2.2 小時；Flow-1 步驟 2 約 1.0 小時；Prod-1 重跑進行中（預計約 3 小時）。
 - 本機限制：記憶體約 6 GB，同一時間只跑一個會載入引擎的程序；測試暫存路徑 `DEXRAG_TEST_TMP=/data/tmp/dx`。
 
 ## 等你決定
