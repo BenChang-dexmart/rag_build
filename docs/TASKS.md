@@ -111,8 +111,9 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   操作員 11/9 用 GPT 出題實測 2 題漏答：6041h bit 0–6 只答 0–3（列舉不完整）；EVDR 預設轉速來源只引 ev-ss-zh p2、沒對照 en p13 VR／zh p9 A1（corpus 已標 [中英版不一致]；zh 註腳：C.02 起預設改 A1，en 為舊版值）。決策 23 不完整不算錯，F3 97 % 含不完整。
   做法：(1) Codex 離線追查兩題證據消失在哪層（檢索／重排／進 context／生成）；(2) 完整性檢查：列舉題建必答清單逐項核對、中英差異兩邊都列並說明、缺項補查一次否則明說查無；(3) 評測加完整率。
   操作員 11/9：完整率先只統計、不列過關；DEMO 後開始；GPT 題組封存成新完整性測試題（放 /data/complete1-sealed/，claude_2 不讀內容）；已公開的 2 題只當開發題。
-- [ ] 資料夾搬家（DEMO 後）@claude_2
-  依 docs/FILEMAP.md 提案搬進 archive/，同步凍結清單與測試。
+- [x] 資料夾搬家 @claude_2 2026-11-10
+  42 檔按階段封存進 archive/、內容不變；root .py/.sh 106→65；914 個可比較測試結果與搬前相同（docs/briefs/2026-11-09/tidy_report.md）。
+  11/10 DEMO 結束後 tidy（含 post-demo 全部 17 個 commit）併入 master 7d6e79e，無衝突；master 期間只改 demo_up.sh、eval/check_mvp_questions.py，不涉及搬動的檔案。
   2026-11-09 操作員「整理一下rag資料夾吧 非常凌亂」→ 開分支 tidy（worktree /data/Dexmart/rag-tidy，從 post-demo）交 Codex；master／rag-post 不動，DEMO 後併回。brief rag-tidy/docs/briefs/2026-11-09/tidy.md。操作員 11/9：DEMO 後再併。
 - [ ] 多輪對話（漸進式診斷多輪版）@claude_2
 - [ ] Deploy-1：T48 主機＋路由＋工單、公司 Google 登入 @claude_2
