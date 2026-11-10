@@ -45,7 +45,7 @@ ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "eval/reason1/*.py", "mvp4_pro
                 "corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/ai_rulings.json")
 INDEX_FILES = ("index_mvp3/chunks.jsonl", "index/graph1.jsonl", "index/spec_v3.jsonl", "index/lookup_v3.jsonl",
                "index/cases.jsonl")
-PACKED = ("gpu_flow1.sh", "eval/flow1/matrix.py", "eval/flow1/controller.py", "eval/flow1/controller_b.txt",
+PACKED = ("gpu_flow1.sh", "eval/flow1/matrix.py", "eval/flow1/controller.py", "llm1_prompts/flow/controller.txt",
           *(f for _, f in SETS))
 
 
@@ -255,7 +255,7 @@ class Runner:
         question, engine, r = q["question"], self.engine, self.reason
         if name == "fact":
             # twin: where ask_live's fact branch is not the general fact step (no product routed, or a sales line).
-            return engine.ask(question), {"named": r.named_products(question, engine),
+            return engine.ask(question, mode="general"), {"named": r.named_products(question, engine),
                                           "twin": not engine.rule.route(question) or self.mixed(question)}
         if name == "class":
             label, mixed = self.route(question, self.llm)
@@ -363,7 +363,7 @@ def complete1(engine, queries: list[dict], out: Path, deadline: float, clock=tim
             seen.clear()
             t0 = clock()
             try:
-                reply = engine.ask(q["question"])
+                reply = engine.ask(q["question"], mode="general")
                 pool = seen.get("pool", [])
                 record = {**q, "route": seen.get("route"), "rr_pool": pool,
                           "reranked": sorted(pool, key=lambda p: (-p["score"], p["base_rank"])),  # as retrieve.Reranked
@@ -381,7 +381,7 @@ def verify(engine: Path, manifest: dict, allow: list[str], out: Path) -> list[st
     """Installed engine files against the packed commit, byte for byte. Returns the differences not allowed.
     Rows made with other engine files or another controller prompt are never resumed: refused before any write."""
     pinned = {"engine_sha256": hashlib.sha256(json.dumps(manifest["engine"], sort_keys=True).encode()).hexdigest(),
-              "controller_b_sha256": manifest["packed"]["eval/flow1/controller_b.txt"]}
+              "controller_b_sha256": manifest["packed"]["llm1_prompts/flow/controller.txt"]}
     old = json.loads((out / "provenance.json").read_text()) if (out / "provenance.json").exists() else {}
     if old and any(old.get(k) != v for k, v in pinned.items()):
         return [f"{out}: rows of another engine version or controller prompt (move the folder away to start again)"]
@@ -470,7 +470,7 @@ def run(a) -> None:
         if unlisted := [p for p in loaded if p not in listed]:
             raise SystemExit(f"REFUSED: engine modules outside the manifest: {unlisted}")
         prov = json.loads((a.out / "provenance.json").read_text())
-        if sha(HERE / "controller_b.txt") != prov["controller_b_sha256"]:
+        if sha(JOB / "llm1_prompts" / "flow" / "controller.txt") != prov["controller_b_sha256"]:
             raise SystemExit("REFUSED: controller_b.txt is not the packed one")
         atomic(a.out / "provenance.json", {**prov, "loaded_modules": loaded, "llm_model": engine.llm_model,
                                            "model_name": engine.model_name, "load_s": engine.load_s})

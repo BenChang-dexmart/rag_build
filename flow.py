@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Flow-1: the single entry (MILESTONES ## Flow-1, step 2).
+
+The fact route runs first. One controller call then reads the question, the fact reply and its verified claims and
+picks at most one further step from a closed list (candidate B, measured 2026-11-11: on dev150 it changed no fact
+answer and turned no correct non-answer into an answer). Anything that goes wrong in the controller keeps the fact
+route's reply: the approved path is the fallback, never the further step.
+"""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+import mvp4
+import reason
+
+CHOICES = ("finish", "selection", "sizing", "diagnosis", "ask_product", "handoff", "business")
+# The route of reason.ask_live each choice runs. sizing and diagnosis are both its reasoning route (it calculates when
+# sizing_inputs finds a mass and an arm).
+FURTHER = {"selection": "selection", "sizing": "reasoning", "diagnosis": "reasoning"}
+PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "controller.txt"
+SCHEMA = {"type": "object", "additionalProperties": False,
+          "properties": {"reason": {"type": "string"}, "next": {"type": "string", "enum": list(CHOICES)}},
+          "required": ["reason", "next"]}
+
+
+def messages(question: str, fact: dict) -> list[dict]:
+    """The controller's single request: the question, the fact reply and its claims."""
+    claims = "\n".join(
+        f"{i}. {c.get('text', '')} [{c.get('title') or c.get('doc_id') or ''} p.{'-'.join(map(str, c.get('pages') or []))}]"
+        for i, c in enumerate(fact.get("claims") or [], 1)) or "(none)"
+    user = (f"Question: {question}\nFact route status: {fact.get('status')}\n"
+            f"Fact route reply:\n{(fact.get('reply') or '')[:1500]}\nVerified claims:\n{claims}")
+    return [{"role": "system", "content": PROMPT.read_text("utf-8")}, {"role": "user", "content": user}]
+
+
+def parse(raw: str) -> dict:
+    """An unreadable or out-of-list reply keeps the fact reply (finish) and says so."""
+    o = reason.parse(raw)
+    if o.get("next") not in CHOICES:
+        return {"next": "finish", "reason": "parse_failed", "raw": raw}
+    return {"next": o["next"], "reason": str(o.get("reason", ""))}
+
+
+def fixed(choice: str, question: str, fact: dict) -> dict:
+    """business / ask_product / handoff run no engine step: the fact route's own wordings and reason.routing_reply.
+    A non-answer the fact route already gave is kept; a sales line is added to a fact answer as ask_live does."""
+    if choice == "business":
+        line = reason.routing_reply(question)
+        if fact.get("status") == "answer":
+            return {**fact, "reply": fact["reply"] + "\n" + line}
+        return {"status": "answer", "route": "business", "reply": line, "claims": []}
+    status, wording = ("clarify", mvp4.CLARIFY) if choice == "ask_product" else ("abstain", mvp4.ABSTAIN)
+    return fact if fact.get("status") == status else {"status": status, "reply": wording[mvp4.lang(question)], "claims": []}
+
+
+def control(engine, question: str, fact: dict) -> dict:
+    """{"next", "reason"}: temperature 0, thinking off, as the measurement ran it. A failed call is finish."""
+    import llm1_host
+    template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
+    try:
+        return parse(reason.endpoint_llm(messages(question, fact), SCHEMA, engine.llm_url, engine.llm_model, template))
+    except (OSError, ValueError, KeyError, IndexError) as exc:  # endpoint down, timeout, or a body that is not a completion
+        return {"next": "finish", "reason": "controller_failed", "error": type(exc).__name__}
+
+
+def ask(engine, question: str) -> dict:
+    t0 = time.perf_counter()
+    fact = engine._ask_fact(question)
+    if getattr(engine, "replay", None) is not None:  # a replay engine has stored fact replies and no model to ask
+        return fact
+    c0 = time.perf_counter()
+    ctl = control(engine, question, fact)
+    controller_s = time.perf_counter() - c0
+    choice = ctl["next"]
+    if choice in FURTHER:
+        reply = reason.ask_live(engine, question, graph2_enabled=True, forced=(FURTHER[choice], False))
+        reply = {**reply, "fact": {k: fact.get(k) for k in ("status", "reply", "claims")}}  # item 9: what was verified first
+    elif choice == "finish":
+        reply = dict(fact)
+    else:
+        reply = dict(fixed(choice, question, fact))
+    reply.setdefault("model", fact.get("model"))
+    reply["flow"] = {"next": choice, "reason": ctl["reason"]}
+    # the last step's own timings, plus the two steps before it; total_s is the whole request
+    reply["timings"] = {**reply.get("timings", {}), "fact_s": fact.get("timings", {}).get("total_s"),
+                        "controller_s": round(controller_s, 4), "total_s": round(time.perf_counter() - t0, 4)}
+    return reply

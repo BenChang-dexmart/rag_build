@@ -1583,7 +1583,7 @@ class Reason1Test(unittest.TestCase):
                 os.environ.pop("DEXRAG_REASON", None)
                 with patch("demo.server.time.perf_counter", return_value=0):
                     expected = engine._ask_fact(q)
-                    got = engine.ask(q)
+                    got = engine.ask(q, mode="general")  # Flow-1: no mode = the flow controller
             self.assertEqual(got, expected)
 
 

@@ -339,13 +339,20 @@ class DemoEngine:
         return data["choices"][0]["message"]["content"]
 
     def ask(self, question: str, mode: str | None = None) -> dict:
+        """Flow-1 item 7: without a mode the flow controller picks the path. `mode` is an evaluation switch that
+        forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry."""
         if mode == "think":
             import reason
             return reason.ask_live(self, question, graph2_enabled=True)
+        if mode == "general":
+            return self._ask_fact(question)
+        if mode is not None:
+            raise ValueError(f"unknown mode {mode!r}")
         if os.environ.get("DEXRAG_REASON") == "1":
             import reason
             return reason.ask_live(self, question)
-        return self._ask_fact(question)
+        import flow
+        return flow.ask(self, question)
 
     def _ask_fact(self, question: str, retrieved=None) -> dict:
         with self.lock:

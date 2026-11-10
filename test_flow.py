@@ -1,0 +1,152 @@
+"""Flow-1 step 2, CPU: the single entry (flow.py). No model, no network: the controller call and the further step are
+replaced; what is tested is which step runs, what reply comes back, and that every controller failure keeps the fact
+reply."""
+from __future__ import annotations
+
+import json
+import os
+import unittest
+from unittest.mock import patch
+
+os.environ.setdefault("DEXRAG_MVP", "3")
+
+import flow  # noqa: E402
+import mvp4  # noqa: E402
+import reason  # noqa: E402
+
+ANSWER = {"status": "answer", "reply": "額定電流為 8 A。", "model": "m",
+          "claims": [{"text": "額定電流為 8 A。", "title": "M1 手冊", "doc_id": "m1-um-zh", "pages": [12, 12], "quote": "8 A"}],
+          "timings": {"retrieval_s": 1.0, "llm_s": 2.0, "total_s": 3.0}}
+ABSTAIN = {"status": "abstain", "reply": mvp4.ABSTAIN["zh"], "claims": [], "model": "m", "timings": {"total_s": 1.0}}
+CLARIFY = {"status": "clarify", "reply": mvp4.CLARIFY["zh"], "claims": [], "model": "m", "timings": {"total_s": 0.1}}
+
+
+class Engine:
+    model_name = llm_model = "m"
+    llm_url = "http://127.0.0.1:1"
+    replay = None
+
+    def __init__(self, fact: dict):
+        self.fact = fact
+
+    def _ask_fact(self, question: str) -> dict:
+        return dict(self.fact)
+
+
+def run(fact: dict, controller, question: str = "M1 額定電流多少？"):
+    """flow.ask with the controller's raw output (a str, or an exception to raise) and a recording further step."""
+    seen = {}
+
+    def endpoint(messages, schema, url, model, template=None, **kw):
+        seen["messages"], seen["schema"], seen["kw"] = messages, schema, kw
+        if isinstance(controller, BaseException):
+            raise controller
+        return controller
+
+    def ask_live(engine, q, gold=None, **kw):
+        seen["live"] = kw
+        return {"status": "answer", "route": kw["forced"][0], "reply": "further", "claims": [],
+                "timings": {"route_s": 0.0, "total_s": 40.0}, "model": "m"}
+
+    with patch.object(reason, "endpoint_llm", endpoint), patch.object(reason, "ask_live", ask_live):
+        return flow.ask(Engine(fact), question), seen
+
+
+def ctl(nxt: str) -> str:
+    return json.dumps({"reason": "because", "next": nxt})
+
+
+class FlowTest(unittest.TestCase):
+    def test_finish_is_the_fact_reply_with_the_choice_recorded(self):
+        reply, seen = run(ANSWER, ctl("finish"))
+        self.assertEqual({k: reply[k] for k in ("status", "reply", "claims")}, {k: ANSWER[k] for k in ("status", "reply", "claims")})
+        self.assertEqual(reply["flow"], {"next": "finish", "reason": "because"})
+        self.assertNotIn("live", seen)
+        self.assertEqual(reply["timings"]["fact_s"], 3.0)
+        self.assertEqual(seen["kw"], {})  # as measured: temperature 0, seed 0, thinking off are endpoint_llm's defaults
+        self.assertEqual(seen["schema"]["properties"]["next"]["enum"], list(flow.CHOICES))
+
+    def test_the_controller_sees_the_question_the_status_and_the_claims(self):
+        _, seen = run(ANSWER, ctl("finish"))
+        user = seen["messages"][1]["content"]
+        for part in ("Question: M1 額定電流多少？", "Fact route status: answer", "1. 額定電流為 8 A。 [M1 手冊 p.12-12]"):
+            self.assertIn(part, user)
+        self.assertIn("(none)", flow.messages("q", ABSTAIN)[1]["content"])
+
+    def test_each_further_choice_runs_its_route_once_and_keeps_the_fact_result(self):
+        for choice, route in (("diagnosis", "reasoning"), ("sizing", "reasoning"), ("selection", "selection")):
+            reply, seen = run(ANSWER, ctl(choice))
+            self.assertEqual(seen["live"], {"graph2_enabled": True, "forced": (route, False)})
+            self.assertEqual((reply["reply"], reply["flow"]["next"]), ("further", choice))
+            self.assertEqual(reply["fact"], {k: ANSWER[k] for k in ("status", "reply", "claims")})
+            self.assertEqual(reply["timings"]["fact_s"], 3.0)
+
+    def test_a_controller_that_fails_keeps_the_fact_reply(self):
+        for bad, why in (("not json", "parse_failed"), (json.dumps({"reason": "x", "next": "escalate"}), "parse_failed"),
+                         (OSError("refused"), "controller_failed"), (TimeoutError(), "controller_failed"),
+                         (KeyError("choices"), "controller_failed")):
+            reply, seen = run(ANSWER, bad)
+            self.assertEqual((reply["status"], reply["reply"], reply["flow"]["reason"]), ("answer", ANSWER["reply"], why))
+            self.assertNotIn("live", seen)
+
+    def test_business_adds_the_sales_line_to_an_answer_and_replaces_a_non_answer(self):
+        q = "M1 額定電流多少？報價多少？"
+        reply, _ = run(ANSWER, ctl("business"), q)
+        self.assertEqual((reply["status"], reply["reply"]), ("answer", ANSWER["reply"] + "\n" + reason.routing_reply(q)))
+        self.assertEqual(reply["claims"], ANSWER["claims"])
+        reply, _ = run(ABSTAIN, ctl("business"), q)
+        self.assertEqual((reply["status"], reply.get("route"), reply["reply"], reply["claims"]),
+                         ("answer", "business", reason.routing_reply(q), []))
+
+    def test_ask_product_and_handoff_use_the_fact_routes_wordings(self):
+        reply, _ = run(ANSWER, ctl("ask_product"))
+        self.assertEqual((reply["status"], reply["reply"], reply["claims"]), ("clarify", mvp4.CLARIFY["zh"], []))
+        reply, _ = run(ANSWER, ctl("handoff"), "Can you guarantee EMC certification?")
+        self.assertEqual((reply["status"], reply["reply"]), ("abstain", mvp4.ABSTAIN["en"]))
+        kept = {**CLARIFY, "state": {"pending": "q", "candidates": ["M1", "DEV"]}}
+        reply, _ = run(kept, ctl("ask_product"))
+        self.assertEqual(reply["state"], kept["state"])  # the fact route's own ask-back, with its candidates, is kept
+
+    def test_a_replay_engine_answers_from_the_fact_route_alone(self):
+        engine = Engine(ANSWER)
+        engine.replay = object()
+        with patch.object(reason, "endpoint_llm", side_effect=AssertionError("no model behind a replay engine")):
+            self.assertEqual(flow.ask(engine, "q"), ANSWER)
+
+    def test_the_prompt_is_the_measured_version(self):
+        import hashlib
+        self.assertEqual(hashlib.sha256(flow.PROMPT.read_bytes()).hexdigest(),
+                         "6d3499baa9447eb0134bc726d6a78eba3cf29f9897f4b29c321f611da15dd4d4")
+
+
+class ForcedRouteTest(unittest.TestCase):
+    def test_ask_live_with_a_forced_route_does_not_ask_the_classifier(self):
+        class Stop(Exception):
+            pass
+
+        def boom(question, llm):
+            raise AssertionError("the classifier was asked")
+
+        def routing(question):
+            raise Stop
+
+        with patch.object(reason, "route", boom), patch.object(reason, "routing_reply", routing):
+            with self.assertRaises(Stop):  # the business branch is the first thing after the route is known
+                reason.ask_live(Engine(ANSWER), "報價多少？", forced=("business", False))
+
+
+class EntryTest(unittest.TestCase):
+    def test_no_mode_is_the_flow_and_a_mode_forces_a_path(self):
+        from demo.server import DemoEngine
+        engine = DemoEngine.__new__(DemoEngine)
+        engine._ask_fact = lambda q: {"path": "fact"}
+        with patch.dict(os.environ), patch.object(flow, "ask", lambda e, q: {"path": "flow"}), \
+                patch.object(reason, "ask_live", lambda e, q, **kw: {"path": "think"}):
+            os.environ.pop("DEXRAG_REASON", None)
+            self.assertEqual([engine.ask("q", mode=m)["path"] for m in (None, "general", "think")], ["flow", "fact", "think"])
+            with self.assertRaises(ValueError):
+                engine.ask("q", mode="auto")
+
+
+if __name__ == "__main__":
+    unittest.main()

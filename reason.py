@@ -1043,7 +1043,9 @@ def _merge_graph_passages(manual: list[dict], extra: list[dict]) -> list[dict]:
 
 
 def ask_live(engine, question: str, gold: list[dict] | None = None, *,
-             graph2_enabled: bool | None = None, thinking: bool | None = None) -> dict:
+             graph2_enabled: bool | None = None, thinking: bool | None = None,
+             forced: tuple[str, bool] | None = None) -> dict:
+    """forced = (route, mixed): the caller already chose the route (flow.ask), so the classifier is not asked."""
     import llm1_host
     t0 = time.perf_counter()
     template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
@@ -1058,7 +1060,7 @@ def ask_live(engine, question: str, gold: list[dict] | None = None, *,
                                                        engine.llm_model, template, thinking=think)
     check_llm = lambda messages, schema: endpoint_llm(messages, schema, engine.llm_url,
                                                        engine.llm_model, template, thinking=check_think)
-    kind, mixed = route(question, llm)
+    kind, mixed = forced or route(question, llm)
     route_s = time.perf_counter() - t0
     if kind == "fact":
         graph_passages = []

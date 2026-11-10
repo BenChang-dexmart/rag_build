@@ -550,7 +550,7 @@ class TestVerify(unittest.TestCase):
             engine.mkdir()
             (engine / "mvp4.py").write_text("x = 1\n")
             (engine / "reason.py").write_text("y = 1\n")
-            manifest = {"commit": "c1", "dirty": [], "packed": {"eval/flow1/controller_b.txt": "p1"}, "chunks_sha256": None,
+            manifest = {"commit": "c1", "dirty": [], "packed": {"llm1_prompts/flow/controller.txt": "p1"}, "chunks_sha256": None,
                         "engine": {"mvp4.py": matrix.sha(engine / "mvp4.py"), "reason.py": matrix.sha(engine / "reason.py"),
                                    "new_tool.py": "0" * 64}}
             self.assertEqual(matrix.verify(engine, manifest, [], out), [])
@@ -564,7 +564,7 @@ class TestVerify(unittest.TestCase):
             later = {**manifest, "commit": "c2"}  # a job-script fix: same engine, same prompt -> resume allowed
             self.assertEqual(matrix.verify(engine, later, [], out), [])
             self.assertEqual(json.loads((out / "provenance.json").read_text())["commits"], ["c1", "c2"])
-            for other in ({**manifest, "packed": {"eval/flow1/controller_b.txt": "p2"}},
+            for other in ({**manifest, "packed": {"llm1_prompts/flow/controller.txt": "p2"}},
                           {**manifest, "engine": {**manifest["engine"], "mvp4.py": "1" * 64}}):
                 self.assertIn("rows of another engine version or controller prompt", matrix.verify(engine, other, [], out)[0])
         finally:
