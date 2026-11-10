@@ -40,7 +40,9 @@ COMMIT=$(git rev-parse --verify "${1:?usage: prod1_launch.sh <commit> <206 file 
 SEALED=${2:?host path of the 206 question file}
 DEADLINE=${3:-21:15}
 [[ "$SEALED" =~ ^/home/ubuntu/[A-Za-z0-9_./-]+$ ]] || { echo 'prod1 launch refused: the 206 file path'; exit 2; }
-[[ "$DEADLINE" =~ ^[0-9]{2}:[0-9]{2}$ && ! "$DEADLINE" > 21:15 ]] || { echo 'prod1 launch refused: deadline is HH:MM, 21:15 at the latest'; exit 2; }
+if ! [[ "$DEADLINE" =~ ^[0-9]{2}:[0-9]{2}$ ]] || [[ "$DEADLINE" > 21:15 ]]; then
+  echo 'prod1 launch refused: deadline is HH:MM, 21:15 at the latest'; exit 2
+fi
 check "$COMMIT"
 mkdir -p "$TMPD"
 PACK=$TMPD/pack-$COMMIT.tar
