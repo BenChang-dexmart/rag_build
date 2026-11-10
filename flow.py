@@ -75,7 +75,11 @@ def ask(engine, question: str) -> dict:
     choice = ctl["next"]
     if choice in FURTHER:
         reply = reason.ask_live(engine, question, graph2_enabled=True, forced=(FURTHER[choice], False))
-        reply = {**reply, "fact": {k: fact.get(k) for k in ("status", "reply", "claims")}}  # item 9: what was verified first
+        if reply.get("status") != "answer" and fact.get("status") == "answer":
+            # item 10: a further step that found nothing never costs the customer the facts already verified
+            reply, ctl = dict(fact), {**ctl, "reason": ctl["reason"] + " | further step gave no answer; fact reply kept"}
+        else:
+            reply = {**reply, "fact": {k: fact.get(k) for k in ("status", "reply", "claims")}}  # item 9
     elif choice == "finish":
         reply = dict(fact)
     else:

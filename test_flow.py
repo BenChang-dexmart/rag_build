@@ -81,6 +81,20 @@ class FlowTest(unittest.TestCase):
             self.assertEqual(reply["fact"], {k: ANSWER[k] for k in ("status", "reply", "claims")})
             self.assertEqual(reply["timings"]["fact_s"], 3.0)
 
+    def test_a_further_step_without_an_answer_keeps_an_answered_fact_reply(self):
+        seen = {}
+
+        def ask_live(engine, q, gold=None, **kw):
+            seen["ran"] = True
+            return {"status": "abstain", "route": "reasoning", "reply": reason.handoff(q), "claims": []}
+
+        for fact, want in ((ANSWER, ("answer", ANSWER["reply"])), (ABSTAIN, ("abstain", reason.handoff("q")))):
+            with patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("diagnosis")), patch.object(reason, "ask_live", ask_live):
+                reply = flow.ask(Engine(fact), "q")
+            self.assertEqual((reply["status"], reply["reply"]), want)
+            self.assertEqual(reply["flow"]["next"], "diagnosis")
+        self.assertTrue(seen["ran"])
+
     def test_a_controller_that_fails_keeps_the_fact_reply(self):
         for bad, why in (("not json", "parse_failed"), (json.dumps({"reason": "x", "next": "escalate"}), "parse_failed"),
                          (OSError("refused"), "controller_failed"), (TimeoutError(), "controller_failed"),
