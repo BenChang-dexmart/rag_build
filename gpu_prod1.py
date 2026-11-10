@@ -585,7 +585,9 @@ class Session:
         # 2. the worker is killed -> systemd restarts it (start check included) and the next request succeeds
         n0 = self.h.run(["systemctl", "show", "-p", "NRestarts", "--value", "dexmart-rag-worker@L3.service"]).stdout.strip()
         t0 = self.h.now()
-        self.h.sudo("systemctl", "kill", "-s", "KILL", "dexmart-rag-worker@L3.service")
+        # host run 2026-11-11: without --kill-whom=main systemd 255 killed the main process, restarted the unit, and
+        # still exited 1 ("Failed to send signal SIGKILL to auxiliary processes: Invalid argument"), ending the phase
+        self.h.sudo("systemctl", "kill", "--kill-whom=main", "-s", "KILL", "dexmart-rag-worker@L3.service")
         self.h.sleep(3)
         back = self.wait_ready(900)
         n1 = self.h.run(["systemctl", "show", "-p", "NRestarts", "--value", "dexmart-rag-worker@L3.service"]).stdout.strip()
