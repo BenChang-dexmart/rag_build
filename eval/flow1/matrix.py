@@ -38,7 +38,7 @@ B_CAP = 40  # spec item 2: B's extra further steps
 TW = dt.timezone(dt.timedelta(hours=8))
 # Tracked files the engine runs on; the job proves the installed copies equal the packed commit's (the index-build
 # side files corpus_v3/*.md.*.json are not read when answering and are left out).
-ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "eval/reason1/*.py", "mvp4_prompts/*.txt", "llm1_prompts/mvp3/*",
+ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "eval/reason1/*.py", "mvp4_prompts/*.txt", "llm1_prompts/mvp3/*", "llm1_prompts/flow/*",
                 "terminology.json", "short_refs.json", "product_registry.json", "corpus.json",
                 "eval/results/GPU1_freeze.json", "eval/reason1/cases_seed.jsonl", "eval/reason1/spec_parts/*.jsonl",
                 "eval/graph1/parts/*.jsonl", "corpus_v3/src/*.md",  # of corpus_v3 only what is read at answer time
@@ -46,6 +46,7 @@ ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "eval/reason1/*.py", "mvp4_pro
 INDEX_FILES = ("index_mvp3/chunks.jsonl", "index/graph1.jsonl", "index/spec_v3.jsonl", "index/lookup_v3.jsonl",
                "index/cases.jsonl")
 PACKED = ("gpu_flow1.sh", "eval/flow1/matrix.py", "eval/flow1/controller.py", "llm1_prompts/flow/controller.txt",
+          "llm1_prompts/flow/controller_v2.txt",
           *(f for _, f in SETS))
 
 
@@ -521,8 +522,8 @@ def main() -> None:
         pack(a.out.resolve(), a.allow_dirty, a.demo_manifest)
     elif a.cmd == "summary":
         os.environ["FLOW1_ENGINE"] = str(a.engine)
-        result = summary(questions(set(a.ids.split(",")) if a.ids else None), read_rows(a.out / "matrix.jsonl"), a.out)
-        print(f"rows {result['rows']}, not run {len(result['not_run'])}, B capped {len(result['b_capped'])}")
+        result = summary(questions(set(a.ids.split(",")) if a.ids else None), read_rows(a.out / "matrix.jsonl"), a.out, a.flow)
+        print(f"rows {result['rows']}, not run {len(result['not_run'])}, B capped {len(result.get('b_capped', []))}")
     else:
         a.deadline = float(a.deadline)
         run(a)

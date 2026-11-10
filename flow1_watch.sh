@@ -10,6 +10,7 @@
 set -euo pipefail
 cd /data/Dexmart/rag
 OUT=${FLOW1_LOCAL:-gpu_job/flow1}
+HOST_OUT=${FLOW1_HOST_OUT:-/home/ubuntu/flow1/out}  # step 2 fetches from a root of its own
 MODE=${1:-loop}
 if [ "$MODE" = --dry-run ]; then
   echo "every 60 s: rsync ubuntu@127.0.0.1:2222 /home/ubuntu/flow1/out/ -> $OUT/out/ (log: $OUT/watch.log)"
@@ -34,7 +35,7 @@ fi
 now() { TZ=UTC-8 date +%T; }
 fetch() {
   rsync -a --timeout=60 --exclude=job.lock -e 'ssh -p 2222 -i /home/ben/.ssh/isaac_gpu -o BatchMode=yes -o ConnectTimeout=10' \
-    ubuntu@127.0.0.1:/home/ubuntu/flow1/out/ "$OUT/out/" 8>&-
+    "ubuntu@127.0.0.1:$HOST_OUT/" "$OUT/out/" 8>&-
 }
 # the state as AWS reports it, or that it could not be read; never a guess. Returns 0 only for `stopped`.
 state() {

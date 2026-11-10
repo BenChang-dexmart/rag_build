@@ -9,7 +9,9 @@
 # out/flow1_result.tgz, writes out/DONE, waits up to 150 s (two watcher rounds, while logins still work) and shuts the
 # host down at once. Nothing runs past 21:30 Taiwan time. The host clock may be UTC and the host may have no tzdata
 # (glibc then reads a zone name as UTC without a word): every time below is computed with the fixed offset TZ=UTC-8.
-# FLOW1_ROOT and FLOW1_ENGINE are for the CPU tests only.
+# FLOW1_ROOT and FLOW1_ENGINE are for the CPU tests, and for step 2 (item 18): there the engine is the flow1 commit
+# unpacked beside the job (FLOW1_ENGINE), the results go to a root of their own (FLOW1_ROOT), and FLOW1_FLOW=1 runs
+# only the single entry (matrix.py run --flow).
 set -euo pipefail
 ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
 export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
@@ -38,7 +40,7 @@ finish() {
   fi
   if [ -s "$OUT/matrix.jsonl" ]; then  # the run writes it itself unless it was killed
     timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT" \
-      --engine "$FLOW1_ENGINE" >>"$OUT/log/driver.out" 2>&1 || log 'summary.json not written (log/driver.out)'
+      --engine "$FLOW1_ENGINE" ${FLOW1_FLOW:+--flow} >>"$OUT/log/driver.out" 2>&1 || log 'summary.json not written (log/driver.out)'
   fi
   log "finish: exit status $status"
   # written beside out/, not inside it: tar fails on a directory that changes while it is read
@@ -134,4 +136,5 @@ T=$(( END - $(date +%s) ))
 [ "$T" -ge 300 ] || refuse 'less than 5 min left after the model load'
 log "vLLM ready; matrix.py run with ${T}s to the hard stop"
 timeout --signal=TERM --kill-after=60s "${T}s" /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py run --out "$OUT" \
-  --engine "$FLOW1_ENGINE" --manifest flow1_manifest.json --deadline "$(( END - 180 ))" </dev/null >>"$OUT/log/driver.out" 2>&1
+  --engine "$FLOW1_ENGINE" --manifest flow1_manifest.json --deadline "$(( END - 180 ))" ${FLOW1_FLOW:+--flow} \
+  </dev/null >>"$OUT/log/driver.out" 2>&1
