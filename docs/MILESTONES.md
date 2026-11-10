@@ -4741,6 +4741,20 @@ Out of scope: multi-turn memory beyond the existing one follow-up; new data (rep
 
 ### Result
 
+- 2026-11-10 step 0 (CPU; two independent judges, Opus high, `eval/flow1/step0/judge_A.jsonl`, `judge_B.jsonl`, brief `JUDGE_BRIEF.md`). Candidate A on dev150 = the stored g2i run (code of 11/5). 53 rows judged by each (43 that differ from the HW-1 int4 reference in status or claims, plus the 10 reasoning / selection rows that do not); 97 keep the reference verdict.
+
+  | scoring | answered | errors |
+  |---|---|---|
+  | reference (fact route) | 150 / 150 | 0 |
+  | strict (`mvp4_score.py`), judge A / B | 140 / 141 | 9 / 8 |
+  | 2026-11-05 reading, judge A / B | 147 / 148 | 2 / 1 |
+
+  - Both judges: the 7 inferred-product answers to CLARIFY questions (mvp3-247, -252, -255, -264, -265, -266, -269) are correct for the product they name; the named product differs from the gold product in 252, 264, 265 (half in 247). mvp3-031 loses its answer under both scorings (abstains on a PASS question). mvp3-271 is a correct hand-off to sales that fails only because a business reply is stored as `status: "answer"` (item 9 gives it its own status).
+  - Factual error beyond the labelled 8: judge A 1 (mvp3-127, reasoning route: an extra line gives 「encoder not connected」 to alarm 12 from the misprint on bvp-ss-en p6; bvp-ss-zh p6 and bvp-com-en p46 say alarm 13; the reply carries the 手冊不一致 note), judge B 0 (faithful to the page, off-topic). One judgement only → 「待確認」 under the 2026-11-06 rule, not a confirmed error. Confirmed factual errors beyond the labelled 8: 0, so A is not removed by step 0's 「≥ 2」 rule and its dev150 further steps stay in the matrix.
+  - Open between the judges, not affecting the counts: mvp3-020 / -019 cite canopen-zh p87 (the OMSX table) for a value that is also on the BVP table p76.
+  - Process note: both judges used the shared scratchpad; judge B read part of judge A's input dump (inputs only, no verdicts) before moving to a private folder. Later judge briefs give each judge its own folder.
+  - What this means for the choice: A loses one answered question (031) under either scoring, and adds 16 reasoning-route replies of 28–57 s on fact questions. Whether its 7 inferred-product answers count for or against it is operator item 1.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
