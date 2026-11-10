@@ -7,7 +7,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 ## 斷點（隨時可停，下次從這裡接）
 最後更新：2026-11-10 18:25（台灣時間）。操作員「晚點再繼續 我要回家了」→ 三個背景 agent 已停，GPU 今天沒開過（stopped）。
 - 分工：全 Claude，主對話 Fable 5.2 主控並指派模型與 effort（docs/COLLABORATION.md「現行分工」2026-11-10 版）。
-- Prod-1（規格 MILESTONES「## Prod-1」）：(a) 86278be、(b) 940794f 已提交。(c) 開發完成、**未提交**（20:20 回報）：六項審查修正各有測試（還原就失敗）；install.sh t48 路徑＋deploy/install/t48/ 兩個 unit、load.py --t48、GPU 工作 gpu_prod1.py／gpu_prod1.sh、本機 prod1_launch.sh／prod1_watch.sh。deploy 測試 143 跑／139 過／4 略過，路徑等價不變。主機與 GPU 上的行為都未驗證。(c) 審核中：rag-reviewer（唯一跑測試）＋reviewer（只讀，重點查「主機沒關機」的路徑）。
+- Prod-1（規格 MILESTONES「## Prod-1」）：(a) 86278be、(b) 940794f、(c) 已提交（見 git log「Prod-1 step (c)」）。(c) 修正輪後 rag-reviewer 複審通過（reviews/2026-11-10-Prod1-c-followup.md）；deploy 測試 161 跑／157 過／4 略過。**程式部分做完，剩 item 9 的 GPU 場次**（主機上完全沒跑過）。
   11/10 (c) 審核：rag-reviewer 不通過（1 必修、1 應修，reviews/2026-11-10-Prod1-c.md）；程式審查有阻擋問題（同一個必修＋5 應修＋3 可選，reviews/2026-11-10-Prod1-c-code.md）。必修＝install.sh 把版本紀錄檔清空，worker 拒絕啟動，GPU 場次每次白跑約 50 分鐘。其餘多是「結果抓不回來／主機不關機／續跑失敗」。修正輪已派（同一位開發者 Opus high，brief docs/briefs/2026-11-10/prod1_c_fix.md，11 項＋事前檢查）。修完 rag-reviewer 複審一次（只看修正）才提交、才排 GPU。
   11/10 (c) 修正輪回報（未提交）：11 項全修，每項有測試；25 次「還原一項修正」的檢查都至少讓一個測試變紅；shell 的錯用真腳本對暫存目錄測。deploy 測試 161 跑／157 過／4 略過，路徑等價不變。改動：啟動腳本不再停 DEMO，改由主機上的工作在關機保護下停；install.sh 第 3 步兩條路線共用、一起改。另掃出兩個同類錯（髒樹檢查把 git 失敗當成乾淨、模型清單讀失敗時靜默不複製）已修。rag-reviewer 複審中（只看修正）。
   GPU 場次（Prod-1 item 9）：計畫 160 分鐘；完整跑要 18:30 前啟動，18:33–18:50 啟動會縮短長時間測試，18:50 後啟動腳本拒絕；21:26 前強制結束、21:30 前關機；啟動順序在開發回報與 prod1_launch.sh。基準回覆檔不在主 checkout：dev150 在 /data/Dexmart/rag-post/gpu_job/fact4/dev_fix2/answers.jsonl（2997be4 修正 2），206 在封存資料夾（recheck_runs.py 的 SEALED）；評分前先確認。
