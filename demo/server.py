@@ -344,13 +344,13 @@ class DemoEngine:
         if mode == "think":
             import reason
             return reason.ask_live(self, question, graph2_enabled=True)
-        if mode == "general":
-            return self._ask_fact(question)
-        if mode is not None:
+        if mode not in (None, "general"):
             raise ValueError(f"unknown mode {mode!r}")
-        if os.environ.get("DEXRAG_REASON") == "1":
+        if os.environ.get("DEXRAG_REASON") == "1":  # the evaluation environment of Reason-1, as before
             import reason
             return reason.ask_live(self, question)
+        if mode == "general":
+            return self._ask_fact(question)
         import flow
         return flow.ask(self, question)
 

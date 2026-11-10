@@ -332,8 +332,12 @@ class TestFollowupAndModes(unittest.TestCase):
                                  _ask_fact=lambda question: (calls.append(("general", question)) or expected))
         with patch.dict(os.environ, {"DEXRAG_REASON": "0", "DEXRAG_GRAPH2": "0",
                                      "DEXRAG_REASON_THINK": "0"}, clear=False):
-            self.assertEqual(DemoEngine.ask(engine, "M1"), expected)
+            import flow  # Flow-1 item 12: no mode = the flow controller; "general" = the fact route alone
+            with patch.object(flow, "ask", side_effect=lambda e, q: (calls.append(("flow", q)) or expected)):
+                self.assertEqual(DemoEngine.ask(engine, "M1"), expected)
             self.assertEqual(DemoEngine.ask(engine, "M1", mode="general"), expected)
+            with self.assertRaises(ValueError):
+                DemoEngine.ask(engine, "M1", mode="auto")
             observed = []
 
             def fake_ask_live(target_engine, question, **kwargs):
@@ -345,7 +349,7 @@ class TestFollowupAndModes(unittest.TestCase):
                 self.assertEqual(DemoEngine.ask(engine, "M1", mode="think"), expected)
             self.assertEqual((os.environ["DEXRAG_REASON"], os.environ["DEXRAG_GRAPH2"],
                               os.environ["DEXRAG_REASON_THINK"]), ("0", "0", "0"))
-        self.assertEqual(calls, [("general", "M1"), ("general", "M1")])
+        self.assertEqual(calls, [("flow", "M1"), ("general", "M1")])
         self.assertEqual(observed, [(engine, "M1", {"graph2_enabled": True}, "0")])
 
     def test_reason_environment_forces_reasoning_on_general_mode(self) -> None:

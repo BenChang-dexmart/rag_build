@@ -63,7 +63,8 @@ def control(engine, question: str, fact: dict, prompt: Path = PROMPT) -> dict:
     template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
     try:
         return parse(reason.endpoint_llm(messages(question, fact, prompt), SCHEMA, engine.llm_url, engine.llm_model, template))
-    except (OSError, ValueError, KeyError, IndexError) as exc:  # endpoint down, timeout, or a body that is not a completion
+    except Exception as exc:  # noqa: BLE001 — endpoint down, timeout, a body cut short, a reply that is no completion:
+        # whatever it is, the fact reply stands (review 2026-11-11: http.client errors and TypeError are not OSError)
         return {"next": "finish", "reason": "controller_failed", "error": type(exc).__name__}
 
 
@@ -72,9 +73,12 @@ def alarm_lookup(engine, question: str, fact: dict) -> bool:
     graph has a row for: the graph step can look it up (step 1: g5d-017, the only question of the 279 it fires on)."""
     if fact.get("status") == "answer":
         return False
-    import graph1
-    named = reason.named_products(question, engine)
-    return bool(named) and any(key.split(":", 1)[0] in ("alarm", "blink") for key in graph1.link(question, named))
+    try:
+        import graph1
+        named = reason.named_products(question, engine)
+        return bool(named) and any(key.split(":", 1)[0] in ("alarm", "blink") for key in graph1.link(question, named))
+    except Exception:  # noqa: BLE001 — a rule that cannot be evaluated does not fire; the controller's choice stands
+        return False
 
 
 def ask(engine, question: str, v2: bool = False) -> dict:
@@ -89,12 +93,17 @@ def ask(engine, question: str, v2: bool = False) -> dict:
     controller_s = time.perf_counter() - c0
     choice = ctl["next"]
     if choice in FURTHER:
-        reply = reason.ask_live(engine, question, graph2_enabled=True, forced=(FURTHER[choice], False))
-        if reply.get("status") != "answer" and fact.get("status") == "answer":
+        try:
+            further = reason.ask_live(engine, question, graph2_enabled=True, forced=(FURTHER[choice], False))
+        except Exception as exc:  # noqa: BLE001 — its LLM calls can time out or fail: the fact route's reply stands
+            further, ctl = None, {**ctl, "reason": ctl["reason"] + f" | further step failed ({type(exc).__name__}); fact reply kept"}
+        if further is None:
+            reply = dict(fact)
+        elif further.get("status") != "answer" and fact.get("status") == "answer":
             # item 10: a further step that found nothing never costs the customer the facts already verified
             reply, ctl = dict(fact), {**ctl, "reason": ctl["reason"] + " | further step gave no answer; fact reply kept"}
         else:
-            reply = {**reply, "fact": {k: fact.get(k) for k in ("status", "reply", "claims")}}  # item 9
+            reply = {**further, "fact": {k: fact.get(k) for k in ("status", "reply", "claims")}}  # item 9
     elif choice == "finish":
         reply = dict(fact)
     else:

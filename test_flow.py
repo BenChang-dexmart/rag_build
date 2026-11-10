@@ -95,10 +95,26 @@ class FlowTest(unittest.TestCase):
             self.assertEqual(reply["flow"]["next"], "diagnosis")
         self.assertTrue(seen["ran"])
 
+    def test_a_further_step_that_raises_keeps_the_fact_reply_whatever_it_was(self):
+        def ask_live(engine, q, gold=None, **kw):
+            raise TimeoutError("the further step's LLM call timed out")
+
+        for fact in (ANSWER, ABSTAIN):
+            with patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("diagnosis")), patch.object(reason, "ask_live", ask_live):
+                reply = flow.ask(Engine(fact), "q")
+            self.assertEqual((reply["status"], reply["reply"]), (fact["status"], fact["reply"]))
+            self.assertIn("further step failed (TimeoutError)", reply["flow"]["reason"])
+            self.assertNotIn("fact", reply)
+
+    def test_a_rule_that_cannot_be_evaluated_does_not_fire(self):
+        with patch.object(reason, "named_products", side_effect=RuntimeError("graph file unreadable")):
+            self.assertFalse(flow.alarm_lookup(Engine(ABSTAIN), "M1 警報 4", ABSTAIN))
+
     def test_a_controller_that_fails_keeps_the_fact_reply(self):
         for bad, why in (("not json", "parse_failed"), (json.dumps({"reason": "x", "next": "escalate"}), "parse_failed"),
                          (OSError("refused"), "controller_failed"), (TimeoutError(), "controller_failed"),
-                         (KeyError("choices"), "controller_failed")):
+                         (KeyError("choices"), "controller_failed"), (TypeError("content is None"), "controller_failed"),
+                         (__import__("http.client").client.IncompleteRead(b""), "controller_failed")):
             reply, seen = run(ANSWER, bad)
             self.assertEqual((reply["status"], reply["reply"], reply["flow"]["reason"]), ("answer", ANSWER["reply"], why))
             self.assertNotIn("live", seen)

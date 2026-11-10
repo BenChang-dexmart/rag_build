@@ -349,7 +349,7 @@ class TestFailures(EngineBase):
 
     def test_6_stub_llm_hangs_504_then_the_queue_recovers(self):
         self.svc.close()
-        self.svc = H.T48Service(self.eng, t48={"budget_s": {"general": 3, "think": 240}})
+        self.svc = H.T48Service(self.eng, t48={"budget_s": {"general": 3, "think": 240, "auto": 3}})  # no mode = auto
         stub = StubLLM("hang")
         try:
             with live_llm(self.eng, stub):
