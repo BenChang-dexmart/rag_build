@@ -63,11 +63,11 @@ Verified claims:
 (none)
 {"reason": "It asks which models meet a supply-voltage requirement.", "next": "selection"}
 
-Question: 有沒有哪一款驅動器可以直接接 12 V 的電源？
+Question: 有沒有防護等級達到 IP65 的機種？
 Fact route status: clarify
 Verified claims:
 (none)
-{"reason": "It asks which models meet a supply-voltage requirement; a selection needs no product.", "next": "selection"}
+{"reason": "It asks which models meet an IP-rating requirement; a selection needs no product.", "next": "selection"}
 
 Question: 手臂末端負載 3 公斤、離關節 0.4 公尺，ZX-100 撐得住嗎？
 Fact route status: abstain
