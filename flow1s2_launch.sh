@@ -36,7 +36,9 @@ tar xzf "$TMPD/engine.tgz" -C "$TMPD/check/engine"
 ln -s /data/Dexmart/rag/index_mvp3 "$TMPD/check/engine/index_mvp3"
 ln -s /data/Dexmart/rag/index "$TMPD/check/engine/index"
 DEXRAG_MVP=3 /data/Dexmart/rag/.venv/bin/python eval/flow1/matrix.py verify --engine "$TMPD/check/engine" \
-  --manifest "$TMPD/flow1_job.manifest.json" --out "$TMPD/check/out"
+  --manifest "$TMPD/flow1_job.manifest.json" --out "$TMPD/check/out" --allow-diff index_mvp3/chunks.jsonl
+# (allowed here only: this machine's index is not the host's 2997be4 index, eval/complete1/local_index_diff.json; the
+# host run has no --allow-diff, so the index there must be the proven one)
 if [ "${1:-}" = --local ]; then
   echo "flow1s2 local check passed (commit $COMMIT)"
   exit 0
