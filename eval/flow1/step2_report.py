@@ -22,7 +22,7 @@ counts and ids only. Verdict files: rows as the sealed-judge agent definition wr
 correct|partial|wrong|no_answer_ok|no_answer_bad, "factual_error", "fe_type", ...}); a second file may hold only
 {"id", "factual_error"} (the second judgement of Eval-2). A factual error counts only when both files flag it; high-risk
 = a confirmed factual error on a question whose notes carry a `risk:` mark (Fact-2 practice; the agent's rows have no
-high-risk field, a `high_risk_error` true in either row counts as well). The reference's rows equal to the chosen
+high-risk field; a `high_risk_error` flag on a question without the mark is listed apart, not counted). The reference's rows equal to the chosen
 version's keep its verdict (Eval-2); its differing rows take --reference-verdicts.
 """
 from __future__ import annotations
@@ -257,7 +257,8 @@ def judged_table(recs: list[dict], fact: bool) -> dict:
          "verdicts": {v: sum(r["judged"]["verdict"] == v for r in j) for v in VERDICTS},
          "factual_errors_confirmed": [r["id"] for r in j if r["judged"]["fe"]],
          "factual_errors_pending_one_judge": [r["id"] for r in j if r["judged"]["fe_pending"]],
-         "high_risk_errors": [r["id"] for r in j if r["judged"]["fe"] and (r["risk"] or r["judged"]["high_risk_flag"])]}
+         "high_risk_errors": [r["id"] for r in j if r["judged"]["fe"] and r["risk"]],
+         "high_risk_flag_without_risk_mark": [r["id"] for r in j if r["judged"]["high_risk_flag"] and not r["risk"]]}
     if fact:
         t["answered"] = sum(map(answered, recs))
     return t
@@ -331,7 +332,8 @@ def sealed_markdown(report: dict) -> str:
                 out.append(f"- judged {st}{' ' + part if part else ''}: n {v['n']} (not run {v['not_run']}), judged {v['judged']}"
                            + (f", answered {v['answered']}" if "answered" in v else "") + f"; {v['verdicts']}; "
                            f"factual errors confirmed {v['factual_errors_confirmed']}, pending (one judge) "
-                           f"{v['factual_errors_pending_one_judge']}; high-risk errors {v['high_risk_errors']}; "
+                           f"{v['factual_errors_pending_one_judge']}; high-risk errors {v['high_risk_errors']} (judge flag without a risk: "
+                           f"mark, not counted: {v['high_risk_flag_without_risk_mark']}); "
                            f"without verdict {len(v['without_verdict'])}")
         out += ["", "| path | n | median s | p95 s |", "|---|---|---|---|"]
         out += [f"| {p} | {v['n']} | {v['median_s']} | {v['p95_s']} |" for p, v in t["latency"].items()] + [""]
@@ -345,7 +347,14 @@ def sealed(a) -> None:
     qs = matrix.questions(sets=sets)
     risk = {q["id"] for _, path in sets for q in matrix.question_file(path) if "risk:" in str(q.get("notes") or "")}
     judge = sealed_dir(a.judge)
-    rows = matrix.read_rows(sealed_dir(a.run) / "matrix.jsonl")
+    run = sealed_dir(a.run)
+    if not (run / "matrix.jsonl").is_file():
+        raise SystemExit(f"REFUSED: {run} has no matrix.jsonl (not the fetched run folder?)")
+    prov = json.loads((run / "provenance.json").read_text("utf-8")) if (run / "provenance.json").is_file() else {}
+    if prov.get("sets") != matrix.set_info(sets):  # the files the run answered: name, rows, sha256
+        raise SystemExit(f"REFUSED: the question files given are not the ones the run recorded in {run}/provenance.json "
+                         "(edited after the run, or another run)")
+    rows = matrix.read_rows(run / "matrix.jsonl")
     if any(r["set"] not in {n for n, _ in sets} for r in rows.values()):
         raise SystemExit("REFUSED: the run holds rows of other sets (a dev run?)")
     chosen = {q["id"]: rows[(q["id"], "flow")]["reply"] for q in qs if (q["id"], "flow") in rows}
@@ -359,7 +368,7 @@ def sealed(a) -> None:
         (judge / fname).chmod(0o600)
     v_chosen = merge_verdicts(a.verdicts, set(chosen))
     v_ref = {**{i: v for i, v in v_chosen.items() if i not in diff}, **merge_verdicts(a.reference_verdicts, diff)}
-    report = {"layout": "sealed", "verdict_files": {"chosen": len(a.verdicts), "reference": len(a.reference_verdicts)},
+    report = {"layout": "sealed", "commit": prov.get("commit"), "verdict_files": {"chosen": len(a.verdicts), "reference": len(a.reference_verdicts)},
               "versions": {}}
     for (name, label), v in zip(SEALED_VERSIONS, (v_chosen, v_ref)):
         report["versions"][label] = sealed_version(qs, rows, name, v, risk)[0]

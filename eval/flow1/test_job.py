@@ -413,15 +413,16 @@ class TestLauncherS2(unittest.TestCase):
         self.scen.write_text(json.dumps({"id": "s1", "question": "invented scenario", "type": "no_data"}) + "\n")
         self.fetch = self.d / "fetch"
         self.env = os.environ | stubs(self.d, ssh=SSH, scp='exit "${SCP_RC:-0}"', setsid=SETSID_ENV, git=GIT, tar="", ln="",
-                                      py=PY_S2) | {
-            "FLOW1_TMP": str(self.d / "tmp"), "FLOW1_PY": str(self.d / "bin" / "py"), "FLOW1_FACT": str(self.fact),
+                                      py=PY_S2, date=DATE) | {
+            "FAKE_NOW_FILE": str(self.d / "now"), "FLOW1_TMP": str(self.d / "tmp"), "FLOW1_PY": str(self.d / "bin" / "py"), "FLOW1_FACT": str(self.fact),
             "FLOW1_SCENARIO": str(self.scen), "FLOW1_FETCH": str(self.fetch)}
 
     def tearDown(self):
         shutil.rmtree(self.d)
 
-    def launch(self, *args, **env):
+    def launch(self, *args, now=(17, 0), **env):
         (self.d / "stub.log").unlink(missing_ok=True)
+        (self.d / "now").write_text(str(tw(*now)))
         r = subprocess.run(["bash", str(REPO / "flow1s2_launch.sh"), *args], env=self.env | env, capture_output=True,
                            text=True, timeout=60)
         if r.returncode == 0 and "--local" not in args and "--dry-run" not in args:
@@ -474,6 +475,21 @@ class TestLauncherS2(unittest.TestCase):
                 r, c = self.launch(*args, **kw)
                 self.assertEqual(r.returncode, rc)
                 self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
+
+    def test_sealed_launch_checks_the_estimate_against_the_hard_stop_not_only_the_cap(self):
+        # 4 questions need 18 min; cap 60, but at 20:58 only 17 min are left before 21:15: the job would be cut
+        r, c = self.launch("--sealed", "21:15", "60", now=(20, 58))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("cap 17 min < estimate 3 + 15 min", r.stderr)
+        self.assertIn("17 min = the smaller of cap 60 and the 17 min left before 21:15 Taiwan", r.stdout)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp") or "matrix.py pack" in x])
+        for zone in ("UTC", "Asia/Taipei"):  # one rule on any local clock
+            r, _ = self.launch("--sealed", "21:15", "60", now=(20, 57), TZ=zone)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("--cap 18", [x for x in calls(self.d) if "matrix.py sets" in x][0])
+        r, c = self.launch("21:15", "150", now=(21, 6))  # the dev session too: less than 10 min left
+        self.assertEqual((r.returncode, c), (1, []))
+        self.assertIn("9 min left before the 21:15 deadline", r.stdout)
 
     def test_sealed_launch_uploads_the_question_files_into_a_closed_folder_and_passes_the_sets_file(self):
         r, c = self.launch("--sealed", "21:15", "60")

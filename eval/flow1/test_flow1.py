@@ -890,6 +890,8 @@ class TestSealedReport(unittest.TestCase):
         # f6, s4: not run (no flow row)
         (self.run / "matrix.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
         self.out = self.d / "report"
+        sets = matrix.read_sets(self.sets)
+        (self.run / "provenance.json").write_text(json.dumps({"commit": "c0ffee", "sets": matrix.set_info(sets)}))
 
     def tearDown(self):
         self.r.SEALED_ROOTS = self.saved
@@ -972,7 +974,9 @@ class TestSealedReport(unittest.TestCase):
         ref = rep["versions"]["reference"]["judged"]
         self.assertEqual(ref["sealed_fact"]["factual_errors_confirmed"], ["f1"])  # same reply: the chosen version's verdict
         self.assertEqual(ref["sealed_scenario"]["no_data"]["factual_errors_pending_one_judge"], ["s2"])  # one reference file
-        self.assertEqual(ref["sealed_scenario"]["no_data"]["high_risk_errors"], [])
+        # s2: a judge's high-risk flag on a question without a risk: mark is listed apart, not counted
+        self.assertEqual((ref["sealed_scenario"]["no_data"]["high_risk_errors"],
+                          ref["sealed_scenario"]["no_data"]["high_risk_flag_without_risk_mark"]), ([], ["s2"]))
         self.assertEqual(ref["sealed_fact"]["answered"], 4)  # the reference asks back on f3
         self.assertEqual(ref["sealed_fact"]["without_verdict"], ["f4", "f5"])  # f3: its own verdict from R1
 
@@ -982,6 +986,22 @@ class TestSealedReport(unittest.TestCase):
                           ([{"id": "f1", "verdict": "correct"}, {"id": "f1", "verdict": "correct"}], "repeated")):
             with self.subTest(msg=msg), self.assertRaisesRegex(SystemExit, msg):
                 self.report("--verdicts", self.verdicts("bad.jsonl", rows))
+
+    def test_the_question_files_must_be_the_ones_the_run_recorded_and_the_commit_is_reported(self):
+        self.assertEqual(self.report()["commit"], "c0ffee")
+        scen = self.d / "sealed" / "q" / "scen.jsonl"
+        scen.write_text(scen.read_text().replace("invented scenario four", "invented scenario 4"))  # edited after the run
+        with self.assertRaisesRegex(SystemExit, "not the ones the run recorded"):
+            self.report()
+        (self.run / "provenance.json").unlink()
+        with self.assertRaisesRegex(SystemExit, "not the ones the run recorded"):
+            self.report()
+
+    def test_a_folder_without_matrix_jsonl_is_refused_and_no_judge_file_is_written(self):
+        (self.run / "matrix.jsonl").unlink()
+        with self.assertRaisesRegex(SystemExit, "has no matrix.jsonl"):
+            self.report()
+        self.assertFalse((self.d / "sealed" / "run" / "judge").exists())
 
     def test_a_dev_run_is_not_read_as_the_sealed_session(self):
         (self.run / "matrix.jsonl").write_text(json.dumps({"id": "mvp3-001", "set": "dev150", "step": "flow", "reply": {}, "wall_s": 1}) + "\n")

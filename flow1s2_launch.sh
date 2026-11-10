@@ -57,6 +57,13 @@ if [ "${1:-}" != --local ]; then
     echo "$NAME launch refused: cap is minutes, 10 to 195"
     exit 2
   fi
+  # the job's hard stop is the smaller of the cap and the time left to the deadline (gpu_flow1.sh, Taiwan = UTC-8)
+  LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 ))
+  STOP=$(( LEFT < 10#$CAP ? LEFT : 10#$CAP ))
+  if [ "$STOP" -lt 10 ]; then
+    echo "$NAME launch refused: $LEFT min left before the $DEADLINE deadline (Taiwan); the job needs 10 at least"
+    exit 1
+  fi
 fi
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "$NAME launch refused: uncommitted changes (the session must be one recorded commit)"
@@ -67,8 +74,8 @@ if [ -n "$SEALED" ]; then
   printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$FACT" "$SCEN" >"$TMPD/sets.local.json"
   printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$HOST/sealed/mvp10_holdout.jsonl" \
     "$HOST/sealed/questions.jsonl" >"$TMPD/sets.json"
-  if ! "$PY" eval/flow1/matrix.py sets --sets "$TMPD/sets.local.json" ${CAP:+--cap "$((10#$CAP))"}; then
-    echo "$NAME launch refused: the question files (above: missing, unreadable, ids not unique) or the cap"
+  if ! "$PY" eval/flow1/matrix.py sets --sets "$TMPD/sets.local.json" ${STOP:+--cap "$STOP"}; then
+    echo "$NAME launch refused: the question files (above: missing, unreadable, ids not unique) or the hard stop${STOP:+ ($STOP min = the smaller of cap $CAP and the $LEFT min left before $DEADLINE Taiwan)}"
     exit 1
   fi
 fi
