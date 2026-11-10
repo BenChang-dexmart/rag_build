@@ -27,7 +27,7 @@ from pathlib import Path
 os.environ["HF_HUB_OFFLINE"] = "1"  # item 29, before any model import
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
-from deploy.config import Config, sha256_file, t48_conf  # noqa: E402
+from deploy.config import Config, apply_env, sha256_file, t48_conf  # noqa: E402
 
 DISPLAY_N = 6  # the evidence list shows the Gate's top 6 (item 36 judges relevant-in-top-6); the log keeps every hit
 
@@ -104,6 +104,40 @@ def _connection_error(e: BaseException) -> bool:
     return isinstance(e, ConnectionError) or isinstance(getattr(e, "reason", None), ConnectionError)
 
 
+# Item 5: what the engine retrieved and dropped for the request being run, recorded around the engine (no engine edit).
+# ponytail: one module-level dict, valid because the executor runs one request at a time (item 7); make it per request
+# if execution is ever made concurrent.
+_CAPTURE: dict = {}
+
+
+def _instrument(engine) -> None:
+    """Wrap the engine's two retrieval entry points (demo/server.py retrieve_chunks, retrieve_chunks_for_products) and
+    mvp4.answer once; the wrappers return what they are given and only note chunk ids and dropped-claim counts."""
+    if getattr(engine, "_t48_capture", False):
+        return
+    for name in ("retrieve_chunks", "retrieve_chunks_for_products"):
+        orig = getattr(engine, name, None)
+        if orig is not None:
+            def wrapped(*a, _orig=orig, **k):
+                out = _orig(*a, **k)
+                if _CAPTURE.get("ids") is not None:
+                    _CAPTURE["ids"].extend(out[1])
+                return out
+            setattr(engine, name, wrapped)
+    engine._t48_capture = True
+    mvp4 = sys.modules.get("mvp4")  # loaded with the real engine only
+    if mvp4 is not None and not getattr(mvp4.answer, "_t48_capture", False):
+        orig_answer = mvp4.answer
+
+        def answer(*a, **k):
+            out = orig_answer(*a, **k)
+            if _CAPTURE.get("dropped") is not None:
+                _CAPTURE["dropped"].append(len(out.get("dropped") or []))
+            return out
+        answer._t48_capture = True
+        mvp4.answer = answer
+
+
 class T48Pipeline:
     """Prod-1 item 2: the DEMO's DemoEngine (demo/server.py) behind the worker queue. The engine gets exactly what the
     DEMO /ask hands it (server.py:452-470): the question .strip()-ed, merged by resolve_followup_question, then the
@@ -115,6 +149,7 @@ class T48Pipeline:
             from demo.server import resolve_followup_question as resolve
         self.engine, self.resolve, self.max_chars = engine, resolve, max_chars
         self.model = model or engine.llm_model
+        _instrument(engine)
 
     def warmup(self) -> None:
         pass  # DemoEngine loads its models and index at construction
@@ -129,20 +164,35 @@ class T48Pipeline:
             return {"llm_ok": False}
 
     def run_request(self, req: dict) -> dict:
-        for attempt in (1, 2):
-            try:
-                q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
-                if len(q) > self.max_chars:
-                    return {"status": "rejected_input", "error_class": "chars"}
-                return {"reply": self.engine.ask(q, req.get("mode") or "general"), "question": q}
-            except Exception as e:  # noqa: BLE001 — SystemExit / KeyboardInterrupt stay with the executor (item 7)
-                if attempt == 1 and _connection_error(e):
-                    continue
-                # item 6: the traceback goes to the service log only, every line tagged with the request_id
-                rid = req.get("request_id")
-                sys.stderr.write("".join(f"[{rid}] {ln}\n" for ln in traceback.format_exc().splitlines()))
-                sys.stderr.flush()
-                return {"status": "error", "error_class": t48_error_class(e)}
+        try:
+            for attempt in (1, 2):
+                _CAPTURE.update(ids=[], dropped=[])
+                try:
+                    q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
+                    if len(q) > self.max_chars:
+                        return {"status": "rejected_input", "error_class": "chars"}
+                    reply = self.engine.ask(q, req.get("mode") or "general")
+                    d = reply.get("dropped")  # think replies carry their own list; general: counted around mvp4.answer
+                    return {"reply": reply, "question": q, "chunk_ids": list(dict.fromkeys(_CAPTURE["ids"])),
+                            "dropped_claims": len(d) if isinstance(d, list) else sum(_CAPTURE["dropped"]) if _CAPTURE["dropped"] else None}
+                except Exception as e:  # noqa: BLE001 — SystemExit / KeyboardInterrupt stay with the executor (item 7)
+                    cls = t48_error_class(e)
+                    if attempt == 1 and _connection_error(e):
+                        if not _past(req):
+                            continue
+                        cls = "error_timeout"  # review fix 1: no retry once the web side's deadline has passed
+                    # item 6: the traceback goes to the service log only, every line tagged with the request_id
+                    rid = req.get("request_id")
+                    sys.stderr.write("".join(f"[{rid}] {ln}\n" for ln in traceback.format_exc().splitlines()))
+                    sys.stderr.flush()
+                    return {"status": "error", "error_class": cls}
+        finally:
+            _CAPTURE.clear()
+
+
+def _past(req: dict) -> bool:
+    """The web side's deadline for this request (wall clock, set by deploy/app.py) has passed."""
+    return req.get("deadline") is not None and time.time() > req["deadline"]
 
 
 class Worker:
@@ -252,7 +302,10 @@ class Worker:
             t0 = time.perf_counter()
             try:
                 run_request = getattr(self.pipeline, "run_request", None)  # t48 takes the whole request (mode, state)
-                out = run_request(req) if run_request else self.pipeline.run(req["question"], req["user_level"])
+                if _past(req):  # review fix 1: the web side already answered 504; never start an abandoned job
+                    out = {"status": "error", "error_class": "error_timeout"}
+                else:
+                    out = run_request(req) if run_request else self.pipeline.run(req["question"], req["user_level"])
                 out = {"status": "ok", "error_class": None} | out
             except KeyboardInterrupt:
                 raise
@@ -344,9 +397,13 @@ def build_t48_factory(rel: dict):
     # run shows general p95 > 15 s behind a think request (item 7).
 
     def factory():
-        os.environ.update(conf["env"])  # item 1: set before the engine's modules import (retrieve picks its index then)
+        from deploy import release
+        release.t48_start_check(rel)  # item 8: commit and pinned files; SystemExit -> state "refused"
+        apply_env(conf["env"])  # items 1, 8: before the engine's modules import (retrieve picks its index then)
         from demo.server import DemoEngine
-        return T48Pipeline(DemoEngine(device=conf["device"]), conf["llm_model"], max_chars=conf["max_chars"])
+        # item 8: the pinned ids, not DEMO_LLM_MODEL / DEMO_MODEL_NAME from the host environment
+        engine = DemoEngine(device=conf["device"], llm_model=conf["llm_model"], model_name=conf["model_name"])
+        return T48Pipeline(engine, conf["llm_model"], max_chars=conf["max_chars"])
     return factory
 
 

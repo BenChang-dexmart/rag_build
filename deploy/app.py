@@ -29,7 +29,7 @@ from markupsafe import Markup, escape
 
 from deploy import docgap, inputs, logstore, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, Config, iso, level_rank, t48_conf, utcnow
+from deploy.config import LEVELS, REPO, Config, iso, level_rank, t48_conf, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -161,7 +161,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     store = store or logstore.LogStore(cfg, clock=clock)
     auth = auth or Auth(cfg)
     t48 = release.get("backend", "search") == "t48"  # Prod-1 item 2; the search path below is unchanged
-    t48c = t48_conf(release)
+    t48c = t48_conf(release) if t48 else None  # refuses a release without a budget per mode or DEXRAG_MVP=3 (review fix 3)
     # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
     checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
     enabled = release["config"]["enabled_levels"]
@@ -252,7 +252,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 st = worker.ask(sp, {"op": "status"}, timeout=5)
             except (OSError, ValueError):
                 st = {"state": "down"}
-            out["workers"][lv] = {k: st.get(k) for k in ("state", "reason", "warm", "manifest_ok", "mode", "queue", "llm_ok")}
+            keys = ("state", "reason", "warm", "manifest_ok", "mode", "queue") + (("llm_ok",) if t48 else ())  # review fix 5
+            out["workers"][lv] = {k: st.get(k) for k in keys}
             ok &= st.get("state") == "ready" and bool(st.get("warm")) and bool(st.get("manifest_ok"))
             ok &= not t48 or st.get("llm_ok") is True  # item 6: the worker probes the LLM endpoint
         out["ready"] = bool(ok)
@@ -339,7 +340,11 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                                                "tier_map_sha256": rel["access_levels_sha256"],
                                                "tier_corpus_sha256": (rel["tiers"].get(lv) or {}).get("tier_corpus_sha256"),
                                                "record_level": lv}
-        chk = checker.check(raw)
+        if inputs.utf8_ok(raw):
+            chk = checker.check(raw)
+        else:  # review fix 2: lone surrogates are rejected at the trust boundary, the record keeps a loggable copy
+            q_bad = inputs.clean(inputs.utf8_safe(raw))
+            chk = {"question": q_bad, "question_nfkc": inputs.nfkc(q_bad), "n_tokens_rr": None, "ok": False, "reason": "encoding"}
         q_log, n_log = chk["question"], chk["question_nfkc"]
         if chk["reason"] == "chars":  # an over-long rejected input is not stored whole
             q_log, n_log = q_log[:cfg.max_chars], n_log[:cfg.max_chars]
@@ -350,8 +355,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         code, body, hdr = 200, {"request_id": rid, "evidence": [], "banner": banner}, {}
         if not chk["ok"]:
             rec |= {"status": "rejected_input", "error_class": chk["reason"]}
-            code, body = (400 if chk["reason"] == "empty" else 413), body | {"status": "rejected_input",
-                                                                           "message": MSG["empty" if chk["reason"] == "empty" else "rejected_input"]}
+            code, body = (400 if chk["reason"] in ("empty", "encoding") else 413), body | {
+                "status": "rejected_input", "message": MSG[{"empty": "empty", "encoding": "invalid"}.get(chk["reason"], "rejected_input")]}
         elif not limiter.allow(u["username"]):
             rec |= {"status": "rejected_rate", "error_class": "RateLimit"}
             code, body, hdr = 429, body | {"status": "rejected_rate", "message": MSG["rate"]}, {"Retry-After": "60"}
@@ -396,8 +401,12 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 and all(isinstance(c, str) for c in st.get("candidates", []))
                 and len(json.dumps(st, ensure_ascii=False).encode("utf-8")) <= t48c["state_max_bytes"])
 
+    def outcome(reply: dict) -> str | None:
+        """Item 5: answer / clarify / abstain / business (the think route's hand-off is status "answer")."""
+        return "business" if reply.get("route") == "business" else reply.get("status")
+
     def handle_t48(u: dict, data, client_ip: str) -> tuple[int, dict, dict]:
-        """Prod-1 items 2-4, 6: checks here, the follow-up merge and the engine in the worker. The raw question goes to
+        """Prod-1 items 2-6: checks here, the follow-up merge and the engine in the worker. The raw question goes to
         the worker (it applies .strip() like demo/server.py); clean / NFKC serve the checks and the log only."""
         rid = str(uuid.uuid4())
         t0 = clock()
@@ -413,19 +422,24 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         data = data if isinstance(data, dict) else {}
         raw, st = data.get("question"), data.get("state")
         mode = "general" if data.get("mode") is None else data["mode"]  # absent = general, as the DEMO does with None
-        q = inputs.clean(raw) if isinstance(raw, str) else ""
+        enc_ok = inputs.utf8_ok([raw, mode, st])  # review fix 2: lone surrogates cannot be logged or sent on
+        raw_text = (raw if enc_ok else inputs.utf8_safe(raw)) if isinstance(raw, str) else ""
+        q = inputs.clean(raw_text)
         n = inputs.nfkc(q)
         mx = t48c["max_chars"]
-        why = ("empty" if inputs.is_empty(n) else "chars" if max(len(n), len(raw.strip())) > mx
+        why = ("encoding" if not enc_ok else "empty" if inputs.is_empty(n)
+               else "chars" if max(len(n), len(raw_text.strip())) > mx
                else "mode" if mode not in ("general", "think") else "state" if not state_ok(st) else None)
+        mode_log = mode if mode in ("general", "think") else None  # review fix 4: never the client's other text
         store.append({"kind": "request_start", "request_id": rid, "user": who, "user_level": lv, "role": u["role"],
-                      "client_ip": client_ip, "ts_start": iso(t0), "mode": mode if why != "mode" else None,
-                      "release_id": release["release_id"]})
-        # item 5 (schema 2) completes this record; old-path fields are not written on t48
+                      "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log, "release_id": release["release_id"]})
+        # item 5, schema 2. Text fields (redactable whole): question, question_nfkc, question_asked, state, reply, claims.
         rec = {"kind": "request", "request_id": rid, "schema_version": T48_SCHEMA, "user": who, "user_level": lv,
-               "role": u["role"], "client_ip": client_ip, "ts_start": iso(t0), "mode": mode if why != "mode" else None,
+               "role": u["role"], "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log,
                "release_id": release["release_id"], "record_level": lv, "question": q[:mx], "question_nfkc": n[:mx],
-               "question_truncated": True if why == "chars" else None, "pii_flag": inputs.pii_flag(n)}
+               "question_truncated": True if why == "chars" else None, "pii_flag": inputs.pii_flag(n),
+               "state": st if why is None else None, "question_asked": None, "route_kind": None, "outcome": None,
+               "reply": None, "claims": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None}
         lat = {"input_check_ms": round((time.perf_counter() - pt0) * 1000, 1)}
         code, body, hdr = 200, dict(base), {}
         if why:
@@ -440,9 +454,10 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             code, body, hdr = 429, body | {"status": "rejected_rate", "message": MSG["rate"]}, {"Retry-After": "60"}
         else:
             budget = t48c["budget_s"][mode]
-            try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply)
-                resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode,
-                                                  "state": st, "user_level": lv}, timeout=budget + 10)
+            try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply); the worker drops the job
+                # once `deadline` has passed (review fix 1)
+                resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode, "state": st,
+                                                  "user_level": lv, "deadline": time.time() + budget}, timeout=budget + 10)
             except TimeoutError:
                 resp = {"status": "error", "error_class": "error_timeout"}
             except (OSError, ValueError, KeyError):
@@ -455,7 +470,11 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                     "error_class": resp.get("error_class")}
             if s_ == "ok":
                 reply = resp["reply"]
-                rec |= {"question_asked": resp["question"], "reply_status": reply.get("status"), "models": reply.get("model")}
+                rec |= {"question_asked": resp["question"], "route_kind": reply.get("route"), "outcome": outcome(reply),
+                        "reply": reply.get("reply"),
+                        "claims": [{k: c.get(k) for k in ("text", "doc_id", "pages", "quote")} for c in reply.get("claims") or []],
+                        "dropped_claims": resp.get("dropped_claims"), "chunk_ids": resp.get("chunk_ids"),
+                        "timings": reply.get("timings"), "model": reply.get("model")}
                 body = reply | base | {"question": resp["question"]}
             elif s_ == "rejected_input":  # the merged question is over the limit (checked in the worker)
                 code, body = 413, body | {"status": s_, "message": MSG["rejected_input"]}
@@ -466,17 +485,32 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             else:
                 cls = resp.get("error_class") if resp.get("error_class") in T48_HTTP else "error_internal"
                 code, body = T48_HTTP[cls], body | {"status": cls, "message": MSG[cls]}
+        if rec["status"] not in ("ok",):
+            rec["outcome"] = rec["error_class"] if rec["status"] == "error" else rec["status"]
         lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)
         rec |= {"ts_end": iso(clock()), "latency_ms": lat}
         store.append(rec)
         index.add(rec)
         return code, body, hdr
 
+    page_html = (REPO / "demo" / "static" / "index.html").read_text("utf-8") if t48 else None
+    examples = (REPO / "demo" / "questions.json").read_bytes() if t48 else None
+
+    def questions(request: Request):
+        """Item 10: the page's example list, a static JSON file of the release's code (demo/questions.json)."""
+        u, s = current(request)
+        return Response(examples, media_type="application/json") if u else JSONResponse({"error": "login"}, status_code=401)
+    if t48:
+        app.get("/questions")(questions)
+
     @app.get("/")
     def home(request: Request):
         u, s = current(request)
         if u is None:
             return RedirectResponse("/login", status_code=303)
+        if t48:  # item 10: the DEMO page; its inline style / script carry the CSP nonce of this response
+            n = request.state.nonce
+            return HTMLResponse(page_html.replace("<style>", f'<style nonce="{n}">').replace("<script>", f'<script nonce="{n}">'))
         extra = MSG["outside_hours"] if not t48 and not cfg.in_window(clock()) else worker_banner(u["level"])
         return page(request, "ask.html", user=u, csrf=s["csrf"], banner=banner, notice=NOTICE, categories=CATEGORIES,
                     extra_banner=extra)
@@ -605,7 +639,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         return page(request, "rd.html", user=u, csrf=s["csrf"], level=lv, views=views)
 
     if scheduler:
-        threading.Thread(target=_scheduler, args=(cfg, store, clock), daemon=True).start()
+        threading.Thread(target=_scheduler, args=(cfg, store, clock, t48), daemon=True).start()
     return app
 
 
@@ -651,10 +685,20 @@ def metrics(cfg: Config, store: logstore.LogStore, workers: dict, clock=utcnow, 
             "down_rate": round(down / len(fb), 4) if fb else None, "chain_ok": chain["ok"], "alerts": alerts}
 
 
-def scheduler_tick(cfg: Config, store: logstore.LogStore, now: dt.datetime, state: dict) -> list[str]:
-    """One scheduler step: an hourly digest in the window; the day closure once the window stop has passed (item 16)."""
+def scheduler_tick(cfg: Config, store: logstore.LogStore, now: dt.datetime, state: dict, t48: bool = False) -> list[str]:
+    """One scheduler step: an hourly digest in the window; the day closure once the window stop has passed (item 16).
+    t48 (no service window, claude_2 2026-11-10): an hourly digest around the clock; the day closes at local midnight."""
     from deploy.config import TZ
     loc, done = now.astimezone(TZ), []
+    if t48:
+        if loc.hour != state.get("hour"):
+            store.digest("hourly")
+            state["hour"] = loc.hour
+            done.append("digest")
+        if store.active is not None and store.active.name[4:14] < loc.date().isoformat():
+            store.close_day()
+            done.append("close_day")
+        return done
     if cfg.in_window(now) and loc.hour != state.get("hour"):
         store.digest("hourly")
         state["hour"] = loc.hour
@@ -667,11 +711,11 @@ def scheduler_tick(cfg: Config, store: logstore.LogStore, now: dt.datetime, stat
     return done
 
 
-def _scheduler(cfg: Config, store: logstore.LogStore, clock) -> None:
+def _scheduler(cfg: Config, store: logstore.LogStore, clock, t48: bool = False) -> None:
     state: dict = {}
     while True:
         try:
-            scheduler_tick(cfg, store, clock(), state)
+            scheduler_tick(cfg, store, clock(), state, t48)
         except BaseException:  # noqa: BLE001 — incl. SystemExit from a refusal; the next tick retries, recover() at start
             pass
         time.sleep(30)

@@ -286,6 +286,7 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   }
+.ev-head-text { min-width: 0; }  /* was an inline style attribute, which the service's CSP blocks (Prod-1 item 10) */
 </style>
 </head>
 <body>
@@ -340,7 +341,7 @@
 <div class="scrim hidden" id="scrim"></div>
 <aside class="evidence" id="evidence" role="complementary" aria-labelledby="ev-title" aria-hidden="true">
   <div class="ev-head">
-    <div style="min-width:0">
+    <div class="ev-head-text">
       <h2 id="ev-title" tabindex="-1">手冊依據</h2>
       <p class="ev-sub" id="ev-sub"></p>
     </div>
@@ -782,6 +783,11 @@
     });
     updateExamples();
   }
+  // Prod-1 item 10: behind the service (after login) the page asks /api/ask with the session's CSRF token;
+  // served by demo/server.py (no /api/session) it keeps asking /ask.
+  let csrfToken = null;
+  const sessionReady = fetch("/api/session").then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (session) { csrfToken = session && session.csrf ? session.csrf : null; }).catch(function () {});
   fetch("/questions").then(function (response) { return response.ok ? response.json() : []; })
     .then(renderPrepared).catch(function () { renderPrepared([]); });
 
@@ -808,17 +814,25 @@
     setBusy(true);
     try {
       controller = new AbortController();
-      const response = await fetch("/ask", {
+      await sessionReady;
+      const headers = { "Content-Type": "application/json" };
+      if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+      const response = await fetch(csrfToken ? "/api/ask" : "/ask", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: headers,
         body: JSON.stringify({ question: turn, state: requestState, mode: selectedMode }),
         signal: controller.signal
       });
       const data = await response.json().catch(function () { return {}; });
       if (requestId !== conversationId) return;
       typing.remove();
-      if (!response.ok) {
-        appendError("系統暫時無法回答，請稍後再試一次。", "系統忙碌", selectedMode);
+      if (response.status === 401 && csrfToken) {  // the session expired: log in again
+        window.location.href = "/login";
+        return;
+      }
+      if (!response.ok) {  // the service's fixed message when it sends one (Prod-1 item 6)
+        appendError(typeof data.message === "string" && data.message ? data.message : "系統暫時無法回答，請稍後再試一次。",
+                    "系統忙碌", selectedMode);
         return;
       }
       const assistantMessage = appendAssistant(data, selectedMode, turn);

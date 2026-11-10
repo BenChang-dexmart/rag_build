@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import os
+import sys
 import threading
 import time
 import unittest
@@ -25,11 +26,11 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from deploy.config import REPO, T48
+from deploy.config import REPO, T48, apply_env
 
 if os.environ.get("DEXRAG_MVP") != T48["env"]["DEXRAG_MVP"]:
     raise unittest.SkipTest("run with DEXRAG_MVP=3 in its own process (see the module docstring)")
-os.environ.update(T48["env"])  # what worker.build_t48_factory sets before the engine imports
+apply_env(T48["env"] | {"DEXRAG_DEVICE": "cpu"})  # what worker.build_t48_factory sets before the engine imports; CPU here
 
 from deploy import app as A  # noqa: E402
 from deploy.tests import helpers as H  # noqa: E402
@@ -273,6 +274,40 @@ class TestEquivalence(EngineBase):
         self.assertEqual(diffs, [])
         self.assertEqual([r["question_asked"] for r in self.svc.records()][-2:],
                          ["M1 的 CAN 鮑率怎麼設？", "EC550 EC550 的過電流保護怎麼設定？"])
+
+
+class TestItem5And8(EngineBase):
+    def test_5_chunk_ids_and_dropped_claims_recorded_around_the_engine(self):
+        import mvp3_gpu
+        q = next(x["question"] for x in mvp3_gpu.dev() if x["id"] == "mvp3-002")
+        c, body, _ = self.svc.ask({"question": q})
+        rec = self.svc.records()[-1]
+        _route, ids, _p = self.eng.retrieve_chunks(q)  # the same call outside a request (the wrapper only notes ids)
+        self.assertEqual((c, rec["chunk_ids"]), (200, list(dict.fromkeys(ids))))
+        self.assertIsInstance(rec["dropped_claims"], int)
+        self.assertEqual(len(rec["claims"]), len(body["claims"]))
+        think = {}
+        stub = StubLLM()
+        try:
+            with live_llm(self.eng, stub):
+                for g in [json.loads(ln) for ln in DEV_G3.read_text("utf-8").splitlines() if ln.strip()][:3]:
+                    self.svc.ask({"question": g["question"], "mode": "think"})
+                    r = self.svc.records()[-1]
+                    think[g["id"]] = [r["route_kind"], r["outcome"], len(r["chunk_ids"] or []), r["dropped_claims"]]
+        finally:
+            stub.close()
+        result("item5_capture", {"general_chunk_ids": len(rec["chunk_ids"]), "general_dropped": rec["dropped_claims"],
+                                 "think": think})
+        self.assertTrue(all(v[2] > 0 for v in think.values()), think)
+
+    def test_8_dirty_check_covers_every_repository_module_the_engine_loaded(self):
+        from deploy import release
+        loaded = {Path(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
+        loaded = {p.resolve() for p in loaded if p.is_absolute()}  # some torch modules carry a relative __file__
+        mine = {p.relative_to(REPO) for p in loaded if p.is_relative_to(REPO) and not any(s.startswith(".venv") for s in p.parts)}
+        uncovered = sorted(str(p) for p in mine if not any(str(p) == c or str(p).startswith(c + "/") for c in release.T48_CODE))
+        result("item8_code_paths", {"engine_modules": len(mine), "uncovered": uncovered})
+        self.assertEqual(uncovered, [])
 
 
 class TestFailures(EngineBase):

@@ -12,13 +12,14 @@ the Package-1 guard inputs when answer mode is on, the mode, gate2 / lookup flag
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
 import sys
 from pathlib import Path
 
-from deploy.config import ACCESS_LEVELS, DEPLOY, REPO, Config, canon, sha256_file, sha256_obj
+from deploy.config import ACCESS_LEVELS, DEPLOY, REPO, Config, canon, sha256_file, sha256_obj, t48_conf
 
 REQUIREMENTS = DEPLOY / "requirements-deploy.txt"
 WORKER_NEED_GB = 3.4  # index/rerank/gte-rr/meta.json live.need_gb (granite + gte-rr process, path ['granite']); item 26 adds 1 GB
@@ -52,15 +53,110 @@ def model_manifest(cfg: Config) -> list[dict]:
     ]
 
 
-def git_commit() -> str:
-    """HEAD (+dirty when deploy/ or the search code differ); in the service copy without .git, deploy/.source_commit
-    written by install.sh."""
+# Prod-1 item 8 (backend t48). The dirty check covers the spec's list plus every repository module the engine imports
+# (deploy/tests/engine_t48.py checks that against sys.modules) and the corpus files mvp4 reads at run time.
+T48_CODE = ("deploy", "retrieve.py", "embed.py", "mvp4.py", "reason.py", "mvp3_gpu.py", "llm1_host.py", "gpu.py",
+            "mvp_index.py", "demo", "mvp4_prompts", "llm1_prompts", "answer_check.py", "eval/benchmark.py", "eval/bv2.py",
+            "cases.py", "graph1.py", "graph_r.py", "graph_r2.py", "llm1.py", "lookup_v3.py", "mvp_answer.py",
+            "spec_v3.py", "tokenizer.py", "gen1_sets.py", "ingest.py", "corpus_v3")
+T48_DATA = ("index_mvp3", "index/spec_v3.jsonl", "index/graph1.jsonl", "index/graph_r2.jsonl", "index/cases.jsonl",
+            "index/lookup_v3.jsonl")  # gitignored files the engine reads; the commit pin covers the rest
+T48_PROMPTS = ("mvp4_prompts", "llm1_prompts/mvp3/id_system.txt")  # mvp4.py:29, mvp3_gpu.py:35
+CACHE_FILES = ("demo_m3_chunks.pt",)  # the engine's own encode cache (demo/server.py:167), validated by the engine
+EDGE = 1 << 20  # start check of a large weight file: size + sha256 of its first and last MiB (Fable 11-10)
+LARGE = 64 << 20
+
+
+def _path(s: str) -> Path:
+    p = Path(s)
+    return p if p.is_absolute() else REPO / p
+
+
+def _files(root: Path) -> list[Path]:
+    if not root.is_dir():
+        return [root]
+    return [x for x in sorted(root.rglob("*")) if x.is_file() and x.name not in CACHE_FILES and not x.name.endswith(".tmp")]
+
+
+def _edge_sha256(p: Path, size: int) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        h.update(f.read(EDGE))
+        if size > EDGE:
+            f.seek(max(EDGE, size - EDGE))
+            h.update(f.read())
+    return h.hexdigest()
+
+
+def pin_paths(paths, base: Path | None = None) -> dict[str, dict]:
+    """{path: {size, sha256, edge_sha256}} for every file under `paths` (keys relative to `base`, else as given / to
+    the repository). A missing path refuses the build."""
+    out = {}
+    for s in paths:
+        root = _path(str(s))
+        if not root.exists():
+            raise SystemExit(f"release: pinned path {s} does not exist")
+        for f in _files(root):
+            size = f.stat().st_size
+            key = str(f.relative_to(base)) if base else (str(f.relative_to(REPO)) if f.is_relative_to(REPO) else str(f))
+            out[key] = {"size": size, "sha256": sha256_file(f), "edge_sha256": _edge_sha256(f, size)}
+    return out
+
+
+def check_pins(pins: dict, full: bool) -> list[str]:
+    """Differences between the files on disk and the release pins. Data, prompts and requirements are hashed fully;
+    model files larger than LARGE are checked by size + first / last MiB unless `full` (deploy.release verify)."""
+    errs = []
+
+    def one(path: Path, want: dict, sample: bool):
+        if not path.is_file():
+            return errs.append(f"{path}: missing")
+        size = path.stat().st_size
+        if size != want["size"]:
+            return errs.append(f"{path}: size")
+        ok = _edge_sha256(path, size) == want["edge_sha256"] if sample and size > LARGE else sha256_file(path) == want["sha256"]
+        if not ok:
+            errs.append(f"{path}: sha256")
+    for group in ("data", "prompts", "requirements"):
+        for k, v in (pins.get(group) or {}).items():
+            one(_path(k), v, False)
+    for m in pins.get("models") or []:
+        for k, v in m["files"].items():
+            one(Path(m["path"]) / k, v, not full)
+        extra = {str(f.relative_to(m["path"])) for f in _files(Path(m["path"]))} - set(m["files"]) if Path(m["path"]).is_dir() else set()
+        errs += [f"{m['path']}/{k}: not in the release" for k in sorted(extra)]
+    for group in ("data", "prompts"):  # a file added under a pinned directory changes what the engine reads
+        for root in (pins.get(f"{group}_roots") or []):
+            have = {str(f.relative_to(REPO)) if f.is_relative_to(REPO) else str(f) for f in _files(_path(root))}
+            errs += [f"{k}: not in the release" for k in sorted(have - set(pins[group]))]
+    return errs
+
+
+def t48_start_check(rel: dict, commit: str | None = None) -> None:
+    """Item 8, worker start on t48: a clean commit equal to the running code, every pinned file as in the release.
+    SystemExit refuses the start (the worker reports state "refused")."""
+    c = rel.get("git_commit") or "unknown"
+    if c.endswith("+dirty") or c == "unknown":
+        raise SystemExit(f"release commit {c} is not a clean commit; refusing to start (item 8)")
+    now = git_commit(T48_CODE) if commit is None else commit
+    if now != c:
+        raise SystemExit(f"running code {now} is not the release commit {c}; refusing to start (item 8)")
+    if not rel.get("pins"):
+        raise SystemExit("t48 release without pins; refusing to start (item 8)")
+    errs = check_pins(rel["pins"], full=False)
+    if errs:
+        raise SystemExit(f"{len(errs)} pinned file(s) differ from the release, e.g. {errs[:3]}; refusing to start (item 8)")
+
+
+def git_commit(paths=("deploy", "retrieve.py", "embed.py")) -> str:
+    """HEAD (+dirty when deploy/ or the search code differ; on t48 T48_CODE); in the service copy without .git,
+    deploy/.source_commit written by install.sh."""
     src = DEPLOY / ".source_commit"
     if not (REPO / ".git").exists() and not (REPO.parent / ".git").exists() and src.exists():
         return src.read_text().strip()
     try:
         c = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-        dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", "deploy", "retrieve.py", "embed.py"],
+        dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", *paths],
                                capture_output=True, text=True).stdout.strip()
         return c + ("+dirty" if dirty else "")
     except (OSError, subprocess.CalledProcessError):
@@ -85,8 +181,32 @@ def manifest(cfg: Config, mode: str = "search", flags: dict | None = None, answe
                        "rr_token_cap": cfg.rr_token_cap, "worker_need_gb": WORKER_NEED_GB}}
 
 
-def build(cfg: Config, amap_path: Path = ACCESS_LEVELS, **kw) -> str:
-    m = manifest(cfg, amap_path=amap_path, **kw)
+def manifest_t48(cfg: Config, conf: dict, amap_path: Path = ACCESS_LEVELS) -> dict:
+    """Item 8. conf (JSON, written per host): llm_model (the id vLLM serves; /readyz checks it), model_name (the
+    llm1_host.MODELS key: chat template and the reply's model field; gpu_demo.sh passes it as DEMO_MODEL_NAME), models [{role, id,
+    revision, path}] (answer, embedding, reranker; path = the snapshot directory), vllm_args {flag: value} (the launch
+    arguments that change answers or capacity), optional data / requirements path lists and t48 overrides
+    (queue_depth, budget_s, env, device, max_chars, state_max_bytes)."""
+    keys = ("queue_depth", "budget_s", "env", "device", "llm_model", "model_name", "max_chars", "state_max_bytes")
+    t = t48_conf({"t48": {k: conf[k] for k in keys if k in conf}})
+    if not t["llm_model"] or not t["model_name"] or not conf.get("models") or not conf.get("vllm_args"):
+        raise SystemExit("t48 config needs llm_model, model_name, models and vllm_args")
+    data, extra_req = conf.get("data", T48_DATA), conf.get("requirements", [])
+    pins = {"data": pin_paths(data), "data_roots": [str(d) for d in data if _path(str(d)).is_dir()],
+            "prompts": pin_paths(T48_PROMPTS), "prompts_roots": [p for p in T48_PROMPTS if _path(p).is_dir()],
+            "requirements": pin_paths([REQUIREMENTS, *extra_req]),
+            "models": [{k: m[k] for k in ("role", "id", "revision", "path")} | {"files": pin_paths([m["path"]], base=Path(m["path"]))}
+                       for m in conf["models"]]}
+    return {"schema": 2, "backend": "t48", "mode": "t48", "git_commit": git_commit(T48_CODE),
+            "requirements_sha256": sha256_file(REQUIREMENTS),
+            "access_levels": json.loads(amap_path.read_text("utf-8")), "access_levels_sha256": sha256_file(amap_path),
+            "t48": {k: t[k] for k in keys}, "pins": pins, "vllm_args": conf["vllm_args"],
+            "config": {"enabled_levels": ["L3"], "queue_depth": t["queue_depth"],
+                       "rate": {"per_min": cfg.rate_per_min, "per_day": cfg.rate_per_day}, "max_chars": t["max_chars"]}}
+
+
+def build(cfg: Config, amap_path: Path = ACCESS_LEVELS, t48_config: dict | None = None, **kw) -> str:
+    m = manifest_t48(cfg, t48_config, amap_path) if t48_config is not None else manifest(cfg, amap_path=amap_path, **kw)
     rid = sha256_obj(m)
     d = cfg.releases / rid
     if d.exists():
@@ -122,8 +242,12 @@ def switch(cfg: Config, rid: str) -> str | None:
 def verify(cfg: Config, rid: str) -> dict:
     d = cfg.releases / rid
     m = json.loads((d / "manifest.json").read_text("utf-8"))
-    return {"release_id_ok": sha256_obj(m) == rid,
-            "access_levels_ok": sha256_file(d / "access_levels.json") == m["access_levels_sha256"]}
+    out = {"release_id_ok": sha256_obj(m) == rid,
+           "access_levels_ok": sha256_file(d / "access_levels.json") == m["access_levels_sha256"]}
+    if m.get("backend") == "t48":  # item 8: every pinned file hashed in full, the weights included
+        errs = check_pins(m["pins"], full=True)
+        out |= {"pins_ok": not errs, "pin_errors": errs}
+    return out
 
 
 def main() -> int:
@@ -131,13 +255,24 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--mode", default="search", choices=("search", "answer"))
+    b.add_argument("--backend", default="search", choices=("search", "t48"))
+    b.add_argument("--t48-config", metavar="JSON", help="t48 only: models, llm_model, vllm_args (see manifest_t48)")
+    v = sub.add_parser("verify")
+    v.add_argument("release_id")
     s = sub.add_parser("switch")
     s.add_argument("release_id")
     sub.add_parser("list")
     a = ap.parse_args()
     cfg = Config.from_env()
     if a.cmd == "build":
-        print(build(cfg, mode=a.mode))
+        if a.backend == "t48":
+            if not a.t48_config:
+                raise SystemExit("--backend t48 needs --t48-config")
+            print(build(cfg, t48_config=json.loads(Path(a.t48_config).read_text("utf-8"))))
+        else:
+            print(build(cfg, mode=a.mode))
+    elif a.cmd == "verify":
+        print(json.dumps(verify(cfg, a.release_id)))
     elif a.cmd == "switch":
         from deploy.auth import rotate_key
         prev = switch(cfg, a.release_id)

@@ -15,8 +15,12 @@ import sys
 import threading
 import time
 import unittest
+import re
 import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
+
+from fastapi.testclient import TestClient
 
 from deploy import app as A
 from deploy.config import REPO, T48, TZ
@@ -33,8 +37,20 @@ class FakeEngine:
     def __init__(self, llm_url: str = "http://127.0.0.1:9"):
         self.llm_url, self.calls, self.gate = llm_url, [], threading.Event()
 
+    def retrieve_chunks(self, q: str):
+        return ["m1"], ["syn-c1", "syn-c2", "syn-c1"], []
+
     def ask(self, q: str, mode: str | None = None) -> dict:
         self.calls.append((q, mode))
+        self.retrieve_chunks(q)  # as DemoEngine._ask_fact does; the pipeline records the ids (item 5)
+        if "LATEREFUSED" in q:
+            time.sleep(0.3)
+            raise urllib.error.URLError(ConnectionRefusedError(111, "synthetic refused"))
+        if "CLAIMS" in q:
+            return {"status": "answer", "route": "fact", "model": "fake", "timings": {"total_s": 0.1},
+                    "reply": f"合成回覆甲乙丙丁戊己庚辛 {q}", "dropped": [{"claim": "x"}, {"claim": "y"}],
+                    "claims": [{"text": "合成主張子丑寅卯辰巳午未", "doc_id": "syn-doc", "title": "T", "pages": [3, 3],
+                                "quote": "合成引文申酉戌亥天地玄黃"}]}
         if "SLOW" in q:
             self.gate.wait(10)
         if "SLEEP" in q:
@@ -239,6 +255,317 @@ class TestT48Ready(T48Base):
                 stub.close()
 
 
+class TestReviewFixes(T48Base):
+    """reviews/2026-11-10-Prod1-a-code.md: each test fails without its fix."""
+
+    def worker_ask(self, q: str, deadline: float, out: list):
+        out.append(A.worker.ask(self.svc.cfg.socket("L3"), {"op": "ask", "request_id": q, "question": q, "mode": "general",
+                                                            "state": None, "user_level": "L3", "deadline": deadline}, 30))
+
+    def test_r1_queued_job_past_its_deadline_is_not_run(self):
+        out: list = []
+        ts = [threading.Thread(target=self.worker_ask, args=("SLOW head", time.time() + 60, out))]
+        ts[0].start()
+        time.sleep(0.3)
+        ts += [threading.Thread(target=self.worker_ask, args=(f"queued {i}", time.time() + 0.3, out)) for i in range(2)]
+        for t in ts[1:]:
+            t.start()
+        time.sleep(1.0)  # the queued jobs' deadline passes while the head runs
+        self.eng.gate.set()
+        for t in ts:
+            t.join(10)
+        self.assertEqual([q for q, _ in self.eng.calls], ["SLOW head"])
+        self.assertEqual(sorted(str(r.get("error_class")) for r in out), ["None", "error_timeout", "error_timeout"])
+
+    def test_r1_no_retry_after_the_deadline_and_the_record_is_error_timeout(self):
+        self.svc.close()
+        self.svc = H.T48Service(self.eng, resolve=fake_resolve, t48={"budget_s": {"general": 0.2}})
+        c, body, _ = self.svc.ask({"question": "LATEREFUSED"})
+        self.assertEqual((c, body["status"]), (504, "error_timeout"))
+        self.assertEqual(len(self.eng.calls), 1)
+        self.assertEqual((self.svc.records()[-1]["status"], self.svc.records()[-1]["error_class"]), ("error", "error_timeout"))
+
+    def test_r2_lone_surrogates_are_rejected_input_with_a_record(self):
+        bodies = [b'{"question": "M1 \\ud800"}', b'{"question": "M1", "mode": "\\udfff"}',
+                  b'{"question": "M1", "state": {"pending": "\\ud800"}}', b'{"question": "M1", "state": {"candidates": ["\\ud800"]}}']
+        for raw in bodies:
+            r = self.svc.c.post("/api/ask", content=raw, headers={"content-type": "application/json"})
+            self.assertEqual((r.status_code, r.json()["status"], r.json()["message"]), (400, "rejected_input", A.MSG["invalid"]), raw)
+        self.assertEqual(self.eng.calls, [])
+        recs = self.svc.records()
+        self.assertEqual([(x["status"], x["error_class"]) for x in recs], [("rejected_input", "encoding")] * 4)
+        self.assertTrue(A.logstore.verify(self.svc.cfg)["ok"])
+
+    def test_r3_nested_overrides_merge_key_by_key_and_bad_tables_refuse(self):
+        from deploy.config import t48_conf
+        c = t48_conf({"t48": {"budget_s": {"general": 3}, "env": {"DEXRAG_REASON": "1"}}})
+        self.assertEqual((c["budget_s"], c["env"]["DEXRAG_MVP"], c["env"]["DEXRAG_REASON"]), ({"general": 3, "think": 240}, "3", "1"))
+        for bad in ({"budget_s": {"think": 0}}, {"budget_s": {"think": None}}, {"env": {"DEXRAG_MVP": None}}, {"env": {"DEXRAG_MVP": "1"}}):
+            with self.assertRaises(SystemExit, msg=bad):
+                t48_conf({"t48": bad})
+        with self.assertRaises(SystemExit):
+            A.create_app(self.svc.cfg, H.stub_release(self.svc.cfg) | {"backend": "t48", "t48": {"budget_s": {"think": -1}}},
+                         store=self.svc.store, auth=self.svc.auth)
+        with self.assertRaises(SystemExit):
+            A.worker.build_t48_factory({"t48": {"env": {"DEXRAG_MVP": None}}})
+        self.svc.close()
+        self.svc = H.T48Service(self.eng, resolve=fake_resolve, t48={"budget_s": {"general": 3}})
+        self.assertEqual(self.svc.ask({"question": "M1", "mode": "think"})[0], 200)  # was a KeyError -> plain-text 500
+
+    def test_r4_mode_is_logged_only_when_valid(self):
+        self.svc.ask({"question": "", "mode": "client text " * 50})
+        self.svc.ask({"question": "M1", "mode": {"x": "y"}})
+        recs = [x for sg in A.logstore.segments(self.svc.cfg.logs) for x in A.logstore.read_records(sg.path)[0]
+                if x["kind"] in ("request_start", "request")]
+        self.assertEqual([x["mode"] for x in recs], [None] * 4)
+
+    def test_r5_search_readyz_keeps_its_old_shape(self):
+        cfg, d = H.tmp_cfg()
+        w = H.start_worker(cfg, "L3", H.StubPipeline)
+        st = H.store(cfg)
+        try:
+            app = A.create_app(cfg, H.stub_release(cfg), store=st, checker=object())
+            r = TestClient(app, base_url="https://testserver").get("/readyz")
+            self.assertEqual(set(r.json()["workers"]["L3"]), {"state", "reason", "warm", "manifest_ok", "mode", "queue"})
+        finally:
+            w.stop()
+            st.close()
+            H.cleanup(d)
+
+
+class TestSearchSurrogate(unittest.TestCase):
+    def test_r2_search_rejects_lone_surrogates_with_a_record(self):
+        from deploy.auth import Auth
+        cfg, d = H.tmp_cfg()
+        clock = H.Clock()
+        w = H.start_worker(cfg, "L3", H.StubPipeline)
+        auth = Auth(cfg, clock=lambda: clock().timestamp())
+        pw = H.users(auth)
+        st = H.store(cfg, clock)
+        try:
+            c = TestClient(A.create_app(cfg, H.stub_release(cfg), clock=clock, store=st, auth=auth), base_url="https://testserver")
+            c.headers["x-csrf-token"] = H.login(c, "alice", pw["alice"])
+            r = c.post("/api/ask", content=b'{"question": "M1 \\ud800 x"}', headers={"content-type": "application/json"})
+            self.assertEqual((r.status_code, r.json()["status"], r.json()["message"]), (400, "rejected_input", A.MSG["invalid"]))
+            rec = [x for sg in A.logstore.segments(cfg.logs) for x in A.logstore.read_records(sg.path)[0] if x["kind"] == "request"]
+            self.assertEqual((rec[-1]["status"], rec[-1]["error_class"], rec[-1]["question"]), ("rejected_input", "encoding", "M1 ? x"))
+        finally:
+            w.stop()
+            st.close()
+            H.cleanup(d)
+
+
+class TestItem5Log(T48Base):
+    def test_5_schema2_record(self):
+        c, body, _ = self.svc.ask({"question": "M1 CLAIMS", "mode": "think", "state": {"pending": "p", "inferred": False}})
+        self.assertEqual(c, 200)
+        rec = self.svc.records()[-1]
+        want = {"schema_version": 2, "mode": "think", "user_level": "L3", "route_kind": "fact", "outcome": "answer",
+                "question_asked": "M1 CLAIMS p", "reply": body["reply"], "dropped_claims": 2, "chunk_ids": ["syn-c1", "syn-c2"],
+                "model": "fake", "release_id": "test-release", "state": {"pending": "p", "inferred": False},
+                "claims": [{"text": "合成主張子丑寅卯辰巳午未", "doc_id": "syn-doc", "pages": [3, 3], "quote": "合成引文申酉戌亥天地玄黃"}]}
+        self.assertEqual({k: rec[k] for k in want}, want)
+        self.assertEqual(rec["user"]["username"], "u0")
+        self.assertEqual(rec["timings"], {"total_s": 0.1})
+        self.assertFalse(set(rec) & {"hits", "query_tokens", "hit_terms", "gate_nonfrozen", "citations", "tier_corpus_sha256",
+                                     "tier_map_sha256", "n_tokens_rr", "package_id", "decision", "answer"})
+        self.svc.ask({"question": "HTTP500"})
+        self.assertEqual(self.svc.records()[-1]["outcome"], "error_llm")
+
+    def test_5_redaction_leaves_no_8_char_substring_in_any_service_store(self):
+        from deploy import curate, redact
+        q = "CLAIMS 請問合成型號零壹貳參的額定電流與保護設定為何"
+        pending = "合成待問題目肆伍陸柒捌玖拾佰仟"
+        c, body, _ = self.svc.ask({"question": q, "state": {"pending": pending, "candidates": ["m1"], "inferred": False}})
+        self.assertEqual(c, 200)
+        other = self.svc.client("top")
+        self.svc.ask({"question": "M1 another user's synthetic question"}, other)
+        cfg = self.svc.cfg
+        curate.add(cfg, body["request_id"], "L3")  # a curation candidate holds the masked question
+        self.svc.store.close_day()
+        H.anchor_now(cfg)
+        res = redact.redact_person(cfg, self.svc.store, "u0", "erasure (test)", "admin1", "operator", lambda: H.anchor_now(cfg))
+        self.assertGreater(res["targets"], 0)
+        self.assertTrue(A.logstore.verify(cfg)["ok"])
+        texts = [q, body["reply"], body["question"], pending, "合成主張子丑寅卯辰巳午未", "合成引文申酉戌亥天地玄黃"]
+        windows = {t[i:i + 8] for t in texts for i in range(len(t) - 7)}
+        stores = [p for root in (cfg.state, cfg.handoff, cfg.anchor, cfg.export) if root.exists() for p in root.rglob("*") if p.is_file()]
+        self.assertTrue(any(p.parent == cfg.logs for p in stores))
+        for p in stores:
+            data = p.read_bytes().decode("utf-8", "replace")
+            self.assertFalse([w for w in windows if w in data], p.name)
+        idx = A.Index()
+        idx.load(cfg.logs)  # the web process rebuilds its history index from the log at start
+        self.assertFalse([w for w in windows if w in json.dumps(idx.history, ensure_ascii=False)])
+        self.assertIn("another user's synthetic", json.dumps(idx.history, ensure_ascii=False))  # others untouched
+
+    def test_5_mixed_schema_1_and_2_log_feeds_every_reader(self):
+        from deploy import docgap
+        from deploy.tests.test_docgap import req
+        day = dt.date(2026, 10, 29)
+        for i in range(3):
+            self.svc.store.append(req(f"s1-{i}", day, user="u0"))
+        self.svc.ask({"question": "M1 CLAIMS", "mode": "think"})
+        self.svc.ask({"question": "M1"})
+        self.svc.ask({"question": "HTTP500"})
+        self.svc.auth.add_user("adm", "pw-adm-correct-horse", "Display Adm", "admin", "L3")
+        self.svc.pw["adm"] = "pw-adm-correct-horse"
+        adm = self.svc.client("adm")
+        self.assertEqual(self.svc.c.get("/history").status_code, 200)
+        idx = A.Index()
+        idx.load(self.svc.cfg.logs)  # the history index as the web process rebuilds it at start
+        self.assertEqual(len(idx.history["u0"]), 6)
+        m = adm.get("/api/admin/metrics").json()
+        self.assertEqual((m["count"], m["status"]), (6, {"ok": 5, "error": 1}))
+        self.svc.store.close_day()
+        H.anchor_now(self.svc.cfg)
+        self.assertTrue(A.logstore.verify(self.svc.cfg)["ok"])
+        self.assertIsInstance(docgap.rd_data(self.svc.cfg, "L3", day), dict)  # docgap.py:86-101 reads hits / mode / route
+
+    def test_5_t48_log_day_closes_at_midnight_and_digests_around_the_clock(self):
+        st, state = self.svc.store, {}
+        self.assertEqual(A.scheduler_tick(self.svc.cfg, st, dt.datetime(2026, 10, 29, 23, 0, tzinfo=TZ), state, t48=True), ["digest"])
+        self.assertEqual(A.scheduler_tick(self.svc.cfg, st, dt.datetime(2026, 10, 30, 0, 5, tzinfo=TZ), state, t48=True),
+                         ["digest", "close_day"])
+        self.assertTrue((self.svc.cfg.logs / "req-2026-10-29.closed.jsonl").exists())
+        self.assertEqual(A.scheduler_tick(self.svc.cfg, st, dt.datetime(2026, 10, 30, 3, 0, tzinfo=TZ), state, t48=True), ["digest"])
+        self.assertEqual(A.scheduler_tick(self.svc.cfg, st, dt.datetime(2026, 10, 30, 3, 30, tzinfo=TZ), {}, t48=False), [])
+
+
+class TestItem8Release(unittest.TestCase):
+    def setUp(self):
+        from deploy import release
+        self.R = release
+        self.cfg, self.d = H.tmp_cfg()
+        self.data = self.d / "standin-index"
+        (self.data / "embeddings").mkdir(parents=True)
+        (self.data / "chunks.jsonl").write_text('{"chunk_id": "c1"}\n')
+        (self.data / "embeddings" / "vectors.bin").write_bytes(b"\0" * 4096)
+        self.model = self.d / "standin-model"
+        self.model.mkdir()
+        (self.model / "config.json").write_text("{}")
+        (self.model / "model.safetensors").write_bytes(bytes(range(256)) * (3 * 4096))  # 3 MiB: "large" below
+        self.conf = {"llm_model": "stub/model-int4", "model_name": "stub-model", "models": [{"role": "answer", "id": "stub/model-int4", "revision": "r1",
+                                                                  "path": str(self.model)}],
+                     "vllm_args": {"--max-model-len": "24576", "--max-num-seqs": "8", "--gpu-memory-utilization": "0.8"},
+                     "data": [str(self.data)]}
+        self.large = mock.patch.object(release, "LARGE", 2 << 20)
+        self.large.start()
+
+    def tearDown(self):
+        self.large.stop()
+        H.cleanup(self.d)
+
+    def built(self) -> tuple[str, dict]:
+        rid = self.R.build(self.cfg, t48_config=self.conf)
+        return rid, A.worker.load_release(self.cfg, rid)
+
+    def test_8_manifest_pins(self):
+        rid, rel = self.built()
+        self.assertEqual((rel["backend"], rel["t48"]["llm_model"], rel["t48"]["queue_depth"], rel["t48"]["budget_s"]),
+                         ("t48", "stub/model-int4", 4, {"general": 60, "think": 240}))
+        env = rel["t48"]["env"]
+        self.assertEqual((env["DEXRAG_MVP"], env["DEXRAG_TWIN"], env["DEXRAG_ROUTE"], env["HF_HUB_OFFLINE"]), ("3", "0", "rule", "1"))
+        from deploy.config import ENGINE_ENV_ABSENT
+        self.assertTrue(all(k in env and env[k] is None for k in ENGINE_ENV_ABSENT))
+        self.assertEqual(rel["vllm_args"]["--max-num-seqs"], "8")
+        pins = rel["pins"]
+        self.assertEqual(set(pins["data"]), {str(self.data / "chunks.jsonl"), str(self.data / "embeddings" / "vectors.bin")})
+        self.assertIn("mvp4_prompts/claims_system.txt", pins["prompts"])
+        self.assertIn("llm1_prompts/mvp3/id_system.txt", pins["prompts"])
+        self.assertEqual(set(pins["models"][0]["files"]), {"config.json", "model.safetensors"})
+        self.assertIn("deploy/requirements-deploy.txt", pins["requirements"])
+        self.assertEqual(self.R.verify(self.cfg, rid), {"release_id_ok": True, "access_levels_ok": True, "pins_ok": True, "pin_errors": []})
+        self.assertEqual(self.R.build(self.cfg, t48_config=self.conf), rid)  # immutable: the same manifest is the same release
+
+    def test_8_changed_pinned_file_refuses_the_start(self):
+        rid, rel = self.built()
+        rel = rel | {"git_commit": "c0ffee"}
+        self.R.t48_start_check(rel, commit="c0ffee")  # as built: starts
+        w = self.model / "model.safetensors"
+        b = bytearray(w.read_bytes())
+        b[len(b) // 2] ^= 1  # middle byte of a large weight file: only the full check sees it
+        w.write_bytes(bytes(b))
+        self.R.t48_start_check(rel, commit="c0ffee")
+        self.assertFalse(self.R.verify(self.cfg, rid)["pins_ok"])
+        b[-1] ^= 1
+        w.write_bytes(bytes(b))
+        with self.assertRaisesRegex(SystemExit, "pinned file"):
+            self.R.t48_start_check(rel, commit="c0ffee")
+        b[-1] ^= 1
+        b[len(b) // 2] ^= 1
+        w.write_bytes(bytes(b))
+        self.R.t48_start_check(rel, commit="c0ffee")
+        (self.data / "chunks.jsonl").write_text('{"chunk_id": "c2"}\n')  # same size, other content
+        with self.assertRaisesRegex(SystemExit, "pinned file"):
+            self.R.t48_start_check(rel, commit="c0ffee")
+        (self.data / "chunks.jsonl").write_text('{"chunk_id": "c1"}\n')
+        (self.data / "embeddings" / "extra.bin").write_bytes(b"x")  # an added file changes what the engine reads
+        with self.assertRaisesRegex(SystemExit, "pinned file"):
+            self.R.t48_start_check(rel, commit="c0ffee")
+        (self.data / "embeddings" / "extra.bin").unlink()
+        for commit, now in (("c0ffee+dirty", "c0ffee+dirty"), ("unknown", "unknown"), ("c0ffee", "beef")):
+            with self.assertRaisesRegex(SystemExit, "commit|running code"):
+                self.R.t48_start_check(rel | {"git_commit": commit}, commit=now)
+
+    def test_8_worker_reports_refused_and_the_web_answers_refused_guard(self):
+        rid, rel = self.built()
+        (self.data / "chunks.jsonl").write_text('{"chunk_id": "c2"}\n')
+        before = os.environ.get("DEXRAG_TWIN")
+        with mock.patch.object(self.R, "git_commit", return_value=rel["git_commit"].replace("+dirty", "")):
+            rel = rel | {"git_commit": rel["git_commit"].replace("+dirty", "")}
+            w = A.worker.Worker("L3", A.worker.build_t48_factory(rel), self.cfg.socket("L3"))
+            w.start()
+        self.assertEqual(w.state, "refused")
+        self.assertIn("pinned file", w.detail)
+        self.assertEqual(os.environ.get("DEXRAG_TWIN"), before)  # refused before the engine environment is applied
+
+    def test_8_factory_applies_the_env_pin_and_the_pinned_model_ids(self):
+        rid, rel = self.built()
+        seen = {}
+
+        class Engine(FakeEngine):
+            def __init__(self, **kw):
+                seen.update(kw, twin=os.environ.get("DEXRAG_TWIN"), reason=os.environ.get("DEXRAG_REASON"))
+                super().__init__()
+        fake = type(sys)("demo.server")
+        fake.DemoEngine = Engine
+        fake.resolve_followup_question = lambda q, state: q
+        with mock.patch.dict(os.environ, {"DEXRAG_REASON": "1", "DEMO_MODEL_NAME": "other", "DEMO_LLM_MODEL": "other/id"}), \
+                mock.patch.dict(sys.modules, {"demo.server": fake}), mock.patch.object(self.R, "t48_start_check"):
+            A.worker.build_t48_factory(rel)()
+        self.assertEqual(seen, {"device": "cuda", "llm_model": "stub/model-int4", "model_name": "stub-model",
+                                "twin": "0", "reason": None})
+        with self.assertRaisesRegex(SystemExit, "model_name"):
+            self.R.build(self.cfg, t48_config={k: v for k, v in self.conf.items() if k != "model_name"})
+
+    def test_8_t48_dirty_check_covers_the_engine_paths(self):
+        for p in ("mvp4.py", "reason.py", "mvp3_gpu.py", "llm1_host.py", "gpu.py", "mvp_index.py", "demo", "mvp4_prompts",
+                  "llm1_prompts", "deploy", "retrieve.py", "embed.py"):
+            self.assertIn(p, self.R.T48_CODE)
+        self.assertTrue(all((REPO / p).exists() for p in self.R.T48_CODE))
+
+
+class TestItem10Page(T48Base):
+    def test_10_page_served_after_login_with_nonces_and_the_api_call(self):
+        anon = TestClient(self.svc.app, base_url="https://testserver")
+        r = anon.get("/", follow_redirects=False)
+        self.assertEqual((r.status_code, r.headers["location"]), (303, "/login"))
+        self.assertEqual(anon.get("/questions").status_code, 401)
+        r = self.svc.c.get("/")
+        self.assertEqual(r.status_code, 200)
+        nonce = re.search(r"script-src 'nonce-([^']+)'", r.headers["content-security-policy"])[1]
+        tags = re.findall(r"<(script|style)([^>]*)>", r.text)
+        self.assertTrue(tags)
+        self.assertTrue(all(f'nonce="{nonce}"' in attrs for _, attrs in tags), tags)
+        self.assertNotIn('style="', r.text)  # inline style attributes are blocked by the CSP
+        self.assertIn('"/api/ask"', r.text)
+        self.assertIn("X-CSRF-Token", r.text)
+        self.assertIn("/api/session", r.text)
+        q = self.svc.c.get("/questions")
+        self.assertEqual((q.status_code, q.json()), (200, json.loads((REPO / "demo" / "questions.json").read_text("utf-8"))))
+
+
 class TestT48Process(unittest.TestCase):
     def test_2_web_process_on_t48_imports_no_engine_or_torch(self):
         code = ("import sys; from deploy.tests import helpers as H; from deploy import app;"
@@ -253,7 +580,8 @@ class TestT48Process(unittest.TestCase):
         it cannot share this process with the search tests)."""
         if importlib.util.find_spec("torch") is None:
             self.skipTest("the engine needs torch; run: DEXRAG_MVP=3 <python with torch> -m unittest deploy.tests.engine_t48 -v")
-        env = dict(os.environ) | T48["env"]
+        env = {k: v for k, v in os.environ.items() if T48["env"].get(k, v) is not None}
+        env |= {k: v for k, v in T48["env"].items() if v is not None} | {"DEXRAG_DEVICE": "cpu"}  # this machine
         p = subprocess.run([sys.executable, "-m", "unittest", "deploy.tests.engine_t48", "-v"], cwd=str(REPO), env=env,
                            capture_output=True, text=True, timeout=3600)
         summary = [ln for ln in p.stdout.splitlines() if ln.startswith("T48-RESULT ")]

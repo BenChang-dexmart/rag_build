@@ -20,16 +20,40 @@ STATUSES = ("ok", "error", "rejected_busy", "rejected_rate", "rejected_input", "
 SEALED = ("holdout_v3", "holdout_v4", "holdout_v6", "holdout_v7", "gpu-sealed", "dexmart-rag-sealed")  # 30(g); Benchmark-8 = holdout_v7_* + the sealed dir; package.SEALED lacks holdout_v7 (reported, not edited)
 
 
-# Prod-1 backend `t48` (items 2, 3, 6, 7). Item 8 pins these in the release; a release field "t48" overrides them.
+# Prod-1 backend `t48` (items 2, 3, 6, 7, 8). The release pins these (deploy.release build --backend t48); a release
+# field "t48" overrides them key by key, the tables `budget_s` and `env` too.
+ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DEXRAG_GRAPH2", "DEXRAG_GRAPH2_FACT",
+                     "DEXRAG_SIBLING", "DEXRAG_LOOKUP", "DEXRAG_FACT4_HEADING", "DEXRAG_FACT4_IDENTIFIER", "DEXRAG_QFILE",
+                     "DEXRAG_SEALED_DIR")  # item 8: every DEXRAG_* the engine reads, pinned absent unless set below
 T48 = {"queue_depth": 4, "budget_s": {"general": 60, "think": 240}, "max_chars": 500,  # 500 = demo/server.py MAX_QUESTION_CHARS
-       "state_max_bytes": 2048, "device": "cuda", "llm_model": None,  # None: the engine's own default model id
-       # the values demo/server.py sets with os.environ.setdefault before the engine imports (item 1)
-       "env": {"DEXRAG_MVP": "3", "HF_HUB_OFFLINE": "1", "VLLM_NO_USAGE_STATS": "1", "DO_NOT_TRACK": "1",
-               "HF_HUB_DISABLE_TELEMETRY": "1"}}
+       "state_max_bytes": 2048, "device": "cuda", "llm_model": None, "model_name": None,  # both required in a t48 release (manifest_t48)
+       # item 8: the DEMO / Fact-4 baseline environment (gpu_demo.sh:6, demo_switch.py:197, test_fact4_gpu.py:143);
+       # None = must be absent (the worker removes it)
+       "env": {"DEXRAG_MVP": "3", "DEXRAG_TWIN": "0", "DEXRAG_ROUTE": "rule", "DEXRAG_DEVICE": "cuda",
+               "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "VLLM_NO_USAGE_STATS": "1", "DO_NOT_TRACK": "1",
+               "HF_HUB_DISABLE_TELEMETRY": "1"} | dict.fromkeys(ENGINE_ENV_ABSENT)}
 
 
 def t48_conf(release: dict) -> dict:
-    return T48 | (release.get("t48") or {})
+    """The release's t48 values over the defaults (nested tables merged key by key); refuses a table the service
+    cannot run with (a mode without a budget, an engine not on index_mvp3)."""
+    over = release.get("t48") or {}
+    conf = T48 | over | {k: T48[k] | (over.get(k) or {}) for k in ("budget_s", "env")}
+    bad = [m for m in ("general", "think") if not (isinstance(conf["budget_s"].get(m), (int, float)) and conf["budget_s"][m] > 0)]
+    if bad:
+        raise SystemExit(f"t48 release: no budget for mode(s) {bad}; refusing to start")
+    if conf["env"].get("DEXRAG_MVP") != "3":
+        raise SystemExit("t48 release: DEXRAG_MVP must be 3 (the engine's index_mvp3); refusing to start")
+    return conf
+
+
+def apply_env(env: dict) -> None:
+    """Set the pinned engine environment; a None value removes the variable."""
+    for k, v in env.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
 
 
 def level_rank(level: str) -> int:

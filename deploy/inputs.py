@@ -34,6 +34,27 @@ def clean(text: str) -> str:
     return "".join(out).strip()
 
 
+def utf8_ok(obj) -> bool:
+    """Every string in obj (dict keys and values, lists) encodes as UTF-8: JSON may carry lone surrogates ("\\ud800"),
+    which the log cannot store (Prod-1 review fix 2; the trust-boundary check of both backends)."""
+    if isinstance(obj, str):
+        try:
+            obj.encode("utf-8")
+            return True
+        except UnicodeEncodeError:
+            return False
+    if isinstance(obj, dict):
+        return all(utf8_ok(k) and utf8_ok(v) for k, v in obj.items())
+    if isinstance(obj, list):
+        return all(utf8_ok(v) for v in obj)
+    return True
+
+
+def utf8_safe(text: str) -> str:
+    """Text that can be logged: characters UTF-8 cannot encode become '?'."""
+    return text.encode("utf-8", "replace").decode("utf-8")
+
+
 def is_empty(text: str) -> bool:
     """Empty after removing format characters (Cf, e.g. U+200B) and whitespace (decision 16)."""
     return not any(not ch.isspace() and unicodedata.category(ch) != "Cf" for ch in text)

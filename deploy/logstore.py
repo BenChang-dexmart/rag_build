@@ -38,7 +38,8 @@ STEPS = (1, 2, 3, 4, 5)  # day closure (item 16)
 # hashing (decision 16). A redacted record carries only `redacted_by` and `content_sha256` (item 16 step 3); it no longer
 # reproduces its sha256 and is accepted through its redaction record and the earlier anchored digest.
 REDACTABLE = ("question", "question_nfkc", "user.display_name", "correction_text", "answer", "query_tokens", "identifiers",
-              "hit_terms", "package_id", "reason")
+              "hit_terms", "package_id", "reason",
+              "question_asked", "state", "reply", "claims")  # Prod-1 item 5: the t48 (schema 2) text fields
 NONCE = "nonce"
 
 
