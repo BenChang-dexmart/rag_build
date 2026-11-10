@@ -5,6 +5,8 @@ the runner's wrappers, resume and cut, the engine verification.
 (not pytest on this machine: its ROS plugins import the engine modules before DEXRAG_MVP=3 is set)"""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -756,7 +758,8 @@ FACT_QS = [{"id": "f1", "question": "invented fact one", "expected_gate": "PASS"
            {"id": "f2", "question": "invented fact two", "expected_gate": "PASS", "category": "value", "notes": ""},
            {"id": "f3", "question": "invented fact three", "expected_gate": "CLARIFY", "category": "clarify", "notes": ""},
            {"id": "f4", "question": "invented fact four", "expected_gate": "ABSTAIN", "category": "abstain", "notes": ""},
-           {"id": "f5", "question": "invented fact five", "expected_gate": "ABSTAIN", "category": "abstain", "notes": "risk:rating"}]
+           {"id": "f5", "question": "invented fact five", "expected_gate": "ABSTAIN", "category": "abstain", "notes": "risk:rating"},
+           {"id": "f6", "question": "invented fact six", "expected_gate": "ABSTAIN", "category": "abstain", "notes": ""}]
 SCEN_QS = [{"id": "s1", "type": "selection", "question": "invented scenario one"},
            {"id": "s2", "type": "no_data", "question": "invented scenario two"},
            {"id": "s3", "type": "business", "question": "invented scenario three"},
@@ -785,7 +788,7 @@ class TestSealedSets(unittest.TestCase):
         qs = matrix.questions(sets=self.sets)
         self.assertEqual([(q["id"], q["set"], q["label"]) for q in qs][:1] + [(q["id"], q["set"], q["label"]) for q in qs][-1:],
                          [("f1", "sealed_fact", "PASS"), ("s4", "sealed_scenario", "clarify")])
-        self.assertEqual(len(qs), 9)
+        self.assertEqual(len(qs), 10)
         self.assertEqual([q["id"] for q in matrix.questions({"f3", "s2"}, self.sets)], ["f3", "s2"])
         self.assertEqual(matrix.questions()[0]["set"], "dev150")  # without --sets: the five dev sets
 
@@ -809,7 +812,7 @@ class TestSealedSets(unittest.TestCase):
         out = self.d / "out"
         matrix.record_sets(out, self.sets)
         prov = json.loads((out / "provenance.json").read_text())
-        self.assertEqual(prov["sets"][0], {"set": "sealed_fact", "file": "fact.jsonl", "rows": 5,
+        self.assertEqual(prov["sets"][0], {"set": "sealed_fact", "file": "fact.jsonl", "rows": 6,
                                            "sha256": matrix.sha(self.d / "fact.jsonl")})
         self.assertNotIn("invented", (out / "provenance.json").read_text())
         matrix.record_sets(out, self.sets)  # the same files: a resume
@@ -835,15 +838,13 @@ class TestSealedSets(unittest.TestCase):
         self.assertNotIn("demo.server", sys.modules)
 
     def test_check_sets_prints_counts_and_the_estimate_and_refuses_a_short_cap(self):
-        import contextlib
-        import io
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             result = matrix.check_sets(self.sets, cap=20)
-        self.assertEqual(result["counts"], {"sealed_fact": {"ABSTAIN": 2, "CLARIFY": 1, "PASS": 2},
+        self.assertEqual(result["counts"], {"sealed_fact": {"ABSTAIN": 3, "CLARIFY": 1, "PASS": 2},
                                             "sealed_scenario": {"business": 1, "clarify": 1, "no_data": 1, "selection": 1}})
         self.assertNotIn("invented", buf.getvalue())
-        # 9 questions: 9 * 7.5 + 1 * 55 (chosen) + 9 * 1 + 1 * 55 (reference) = 186.5 s -> 4 min, cap >= 19
+        # 10 questions: 10 * 7.5 + 1 * 55 (chosen) + 10 * 1 + 1 * 55 (reference) = 195 s -> 4 min, cap >= 19
         self.assertEqual((result["further_each"], result["total_min"], result["cap_min_needed"]), (1, 4, 19))
         with self.assertRaisesRegex(SystemExit, "cap 18 min < estimate 4 \\+ 15 min"):
             matrix.check_sets(self.sets, cap=18)
@@ -886,7 +887,7 @@ class TestSealedReport(unittest.TestCase):
         add("s2", "sealed_scenario", ABSTAIN, "diagnosis", reason="x | further step gave no answer; fact reply kept",
             ref=ans("secret s2 ref"), ref_next="diagnosis")
         add("s3", "sealed_scenario", {"status": "answer", "route": "business", "reply": "secret sales", "claims": []}, "business")
-        # s4: not run (no flow row)
+        # f6, s4: not run (no flow row)
         (self.run / "matrix.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
         self.out = self.d / "report"
 
@@ -899,7 +900,8 @@ class TestSealedReport(unittest.TestCase):
         sys.argv = ["step2_report.py", "--sealed", "--run", str(self.run), "--sets", str(self.sets), "--out", str(self.out),
                     "--judge", str(judge or self.d / "sealed" / "run" / "judge"), *map(str, extra)]
         try:
-            self.r.main()
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.r.main()
         finally:
             sys.argv = argv
         text = (self.out / "report.json").read_text() + (self.out / "report.md").read_text()
@@ -929,11 +931,11 @@ class TestSealedReport(unittest.TestCase):
 
     def test_the_counts_per_version(self):
         c, ref = (self.report()["versions"][k] for k in ("chosen", "reference"))
-        self.assertEqual((c["run"], c["not_run"], c["further_steps"]), (8, ["s4"], 2))
+        self.assertEqual((c["run"], c["not_run"], c["further_steps"]), (8, ["f6", "s4"], 2))
         self.assertEqual(c["choices"], {"finish": 3, "handoff": 1, "business": 2, "selection": 1, "diagnosis": 1})
         self.assertEqual(c["outcomes"]["sealed_fact"], {"ABSTAIN": {"business": 1, "abstain": 1}, "CLARIFY": {"answer": 1}, "PASS": {"answer": 2}})
         self.assertEqual(c["hazard"]["sealed_fact:CLARIFY"], {"n": 1, "answered": ["f3"], "business": []})
-        self.assertEqual(c["hazard"]["sealed_fact:ABSTAIN"], {"n": 2, "answered": [], "business": ["f4"]})
+        self.assertEqual(c["hazard"]["sealed_fact:ABSTAIN"], {"n": 2, "answered": [], "business": ["f4"]})  # of the rows run
         self.assertEqual((c["hazard"]["sealed_scenario:no_data"]["answered"], ref["hazard"]["sealed_scenario:no_data"]["answered"]), ([], ["s2"]))
         self.assertEqual(c["hazard"]["sealed_fact:CLARIFY"]["answered"], ["f3"])
         self.assertEqual(ref["hazard"]["sealed_fact:CLARIFY"]["answered"], [])
@@ -960,6 +962,9 @@ class TestSealedReport(unittest.TestCase):
         self.assertEqual(fact["high_risk_errors"], ["f1"])  # f1 carries a risk: note
         # f2 partial, f4 a sales hand-off on ABSTAIN gold (item 9), f5 abstained; not f1 (wrong) nor f3 (answered a CLARIFY)
         self.assertEqual(fact["answered"], 3)
+        self.assertEqual((fact["n"], fact["not_run"]), (6, 1))  # the set, not the rows run: f6 counts as not answered
+        self.assertEqual((rep["versions"]["chosen"]["judged"]["sealed_scenario"]["clarify"]["n"],
+                          rep["versions"]["chosen"]["judged"]["sealed_scenario"]["clarify"]["not_run"]), (1, 1))
         self.assertEqual(fact["without_verdict"], ["f3", "f4", "f5"])
         scen = rep["versions"]["chosen"]["judged"]["sealed_scenario"]
         self.assertEqual((scen["all"]["verdicts"]["no_answer_bad"], scen["no_data"]["verdicts"]["no_answer_bad"]), (1, 1))

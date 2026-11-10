@@ -242,14 +242,18 @@ def answered(rec: dict) -> bool:
     """Fact part, the Fact-2 definition of eval/mvp4_score.py on the reply's outcome: PASS answered with a correct or
     partial verdict, CLARIFY asked back, ABSTAIN abstained — or handed to sales (item 9, Fable 11-10: a sales hand-off on
     an ABSTAIN-gold question is a correct non-answer; mvp4_score reads status, where business is "answer")."""
+    if not rec["run"]:
+        return False
     if rec["label"] == "PASS":
         return rec["outcome"] == "answer" and (rec["judged"] or {}).get("verdict") in ("correct", "partial")
     return rec["outcome"] in {"CLARIFY": ("clarify",), "ABSTAIN": ("abstain", "business")}.get(rec["label"], ())
 
 
 def judged_table(recs: list[dict], fact: bool) -> dict:
-    j = [r for r in recs if r["judged"]]
-    t = {"n": len(recs), "judged": len(j), "without_verdict": [r["id"] for r in recs if not r["judged"]],
+    """recs: every question of the set or type, run or not (a question not run counts as not answered)."""
+    j = [r for r in recs if r.get("judged")]
+    t = {"n": len(recs), "not_run": sum(not r["run"] for r in recs), "judged": len(j),
+         "without_verdict": [r["id"] for r in recs if r["run"] and not r["judged"]],
          "verdicts": {v: sum(r["judged"]["verdict"] == v for r in j) for v in VERDICTS},
          "factual_errors_confirmed": [r["id"] for r in j if r["judged"]["fe"]],
          "factual_errors_pending_one_judge": [r["id"] for r in j if r["judged"]["fe_pending"]],
@@ -295,11 +299,12 @@ def sealed_version(qs: list[dict], rows: dict, name: str, verdict: dict, risk: s
         "latency": {path: {"n": len(w), "median_s": round(statistics.median(w), 2), "p95_s": p95(w)}
                     for path, w in sorted(paths.items()) if w},
     }
-    if verdict:
-        table["judged"] = {"sealed_fact": judged_table(of("sealed_fact"), True),
-                           "sealed_scenario": {"all": judged_table(of("sealed_scenario"), False),
-                                               **{str(lab): judged_table(of("sealed_scenario", lab), False)
-                                                  for lab in sorted({str(r["label"]) for r in of("sealed_scenario")})}}}
+    if verdict:  # over the whole set: a question not run is in the denominator
+        every = lambda st, lab=None: [r for r in recs if r["set"] == st and lab in (None, str(r["label"]))]  # noqa: E731
+        table["judged"] = {"sealed_fact": judged_table(every("sealed_fact"), True),
+                           "sealed_scenario": {"all": judged_table(every("sealed_scenario"), False),
+                                               **{lab: judged_table(every("sealed_scenario", lab), False)
+                                                  for lab in sorted({str(r["label"]) for r in every("sealed_scenario")})}}}
     return table, recs
 
 
@@ -323,7 +328,7 @@ def sealed_markdown(report: dict) -> str:
                 f"- selection replies citing the older side of a paired sheet: {len(t['selection_citing_the_older_side'])} {t['selection_citing_the_older_side']}"]
         for st, j in (t.get("judged") or {}).items():
             for part, v in ({"": j} if st == "sealed_fact" else j).items():
-                out.append(f"- judged {st}{' ' + part if part else ''}: n {v['n']}, judged {v['judged']}"
+                out.append(f"- judged {st}{' ' + part if part else ''}: n {v['n']} (not run {v['not_run']}), judged {v['judged']}"
                            + (f", answered {v['answered']}" if "answered" in v else "") + f"; {v['verdicts']}; "
                            f"factual errors confirmed {v['factual_errors_confirmed']}, pending (one judge) "
                            f"{v['factual_errors_pending_one_judge']}; high-risk errors {v['high_risk_errors']}; "
