@@ -135,8 +135,7 @@ class TestSession(unittest.TestCase):
 
     def test_host_a_phase_completed_by_another_commit_runs_again(self):
         s = self.session(G.plan_minutes() + 5)
-        (s.src / "deploy").mkdir(parents=True, exist_ok=True)
-        (s.src / "deploy" / ".source_commit").write_text("new\n")
+        s.commit = lambda: "new"  # not a file under s.src: that is the repository itself
         for p, commit in (("preflight", "old"), ("install", "new")):
             (s.pub / p).mkdir(parents=True)
             (s.pub / p / "COMPLETE").write_text(commit + "\n")
@@ -278,7 +277,7 @@ class TestHostPhasesSmoke(unittest.TestCase):
             self.assertTrue((s.pub / "load" / "mixed.json").exists())
             cmds = [" ".join(c) for c in s.h.cmds]
             self.assertTrue(any("systemctl stop dexmart-rag-vllm.service" in c for c in cmds))
-            self.assertTrue(any("systemctl kill -s KILL dexmart-rag-worker@L3.service" in c for c in cmds))
+            self.assertTrue(any("systemctl kill --kill-whom=main -s KILL dexmart-rag-worker@L3.service" in c for c in cmds))
             self.assertTrue(any(c.startswith("asd -m deploy.release switch rid-main") for c in cmds))  # back on the session release
             public = "".join(p.read_text() for p in s.pub.rglob("*") if p.is_file())
             self.assertNotIn("M1 s", public)  # no question of the sealed set in a fetched file
