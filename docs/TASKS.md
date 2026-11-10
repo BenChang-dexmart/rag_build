@@ -5,16 +5,21 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-11 03:30（台灣時間）。
-- **Prod-1 驗證正在 GPU 主機上跑**：03:26 啟動（commit 7053d43，預計 06:26 前結束並自己關機；另排了 06:45 的保險關機）。03:27 安裝完成，進入啟動服務階段。本機 watcher 取回到 `gpu_job/prod1/` 與 `/data/hw1-sealed/prod1/`（紀錄 `gpu_job/prod1/watch.log`）。通道是 systemd user unit `dexmart-ssh22`（主機重開後要重建：`systemd-run --user --unit=dexmart-ssh22 aws … ssm start-session … portNumber=22,localPortNumber=2222`）。跑完要做：確認主機 `stopped`、記時數；只評有變的回覆（對基準）；寫 Result；rag-reviewer；交操作員。
-- 11/11 03:05–03:26 在主機上手動排查安裝，修了五處（都已提交）：啟動腳本的時限檢查寫法（8790fe3）；主機沒有 python3-venv、vLLM 環境沒有 pip、第一次切換版本時狀態目錄還沒建（8a11f78）；換 commit 重新啟動時舊 commit 的階段被當成已完成（7053d43）。安裝腳本在主機上跑兩次都 exit 0，三個服務能起來。
-- **Flow-1 步驟 1 量測完成**（00:00–02:49，主機 02:57 已停，約 3.0 小時）：結果在 MILESTONES「## Flow-1」Result 11-11。我選 **B（先查資料，再由 LLM 控制器決定下一步）**：dev150 與查資料路線相同（149／150，本場查資料路線自己少答 mvp3-031）、沒有把該拒答的題目變成回答、情境題 120／129（查資料路線 116、A 123）、p95 15 秒（A 54 秒）。B0、C 不合格（把 3 題該拒答的答錯）。A 只在 11-05 計分下合格，多 1 個確認的事實錯誤。`fable-planner` 複核中（reviews/2026-11-11-fable-Flow1-step1-choice.md）。下一步：複核後寫步驟 2 規格並由主對話自己實作。
-- 評審檔：`gpu_job/flow1/judge/`（J1 三份＋補 4 則、J2 複判 101 則、`scored_final.json`）；評審說明 `docs/briefs/2026-11-11/flow1_step1_judge.md`。
-- 等操作員：Flow-1 計分題——沒寫型號時推論型號並答對，(a) 算有回答 或 (b) 該反問卻回答算錯。量測資料：A 這樣答了 8 題，兩位評審都判「對它講明的型號而言正確」。這題決定步驟 2 的沒寫型號規則，不擋選 B。
-- 分工：全 Claude，主對話 Fable 5.2 主控；難的、卡住的、一行修正由主對話自己動手（操作員 11/11）；有風險的改動仍送獨立審查。
-- Prod-2（規格 MILESTONES「## Prod-2」）：規格已挑戰並提交（b642aa4）；等 Prod-1 主機驗證過了再開工。
-- 完整性-1：主機量測確認列舉題不完整的原因是每則回覆最多 4 條的上限；修正併入 Flow-1 步驟 2。`eval/complete1/` 仍未追蹤。
-- 待補小事：`deploy/tests/test_e2e` 受時鐘影響（夜間 3 個失敗）；deploy 測試要用 `deploy/.venv/bin/python` 跑（系統 python 缺 tokenizers）；EV 英文規格書 p3／p13 不一致要加進手冊問題表；第二次安裝時編碼快取顯示 before=absent（安裝的程式複製把快取刪掉，每次安裝都重建，約 1 分鐘）。
+最後更新：2026-11-11 04:35（台灣時間）。
+- **Prod-1 驗證在 GPU 主機上跑（第三次啟動，commit 7053d43）**：03:26 啟動，預計 06:26 前結束並自己關機（另有 06:45 保險關機）。已過：前置檢查、安裝、啟動服務、對外連線封鎖（服務帳號連不出去）、150 題回歸、206 題回歸。150 題經服務外殼的回覆與同一晚直接跑引擎的回覆逐字相同（0 則不同）；與 Fact-4 基準文字不同 28 則，其中 mvp3-031 由回答變拒答（這 28 則今晚 Flow-1 評審已判：無錯誤）。206 題：回答 170／拒答 30／反問 6（只看計數，內容待評審）。
+  - **故障演練中斷**（04:06）：`systemctl kill -s KILL` 在主機的 systemd 255 上殺掉 worker、systemd 也在 25 秒後重啟完成，但指令回報 1，階段因此結束；後面的演練（超時 504 等）沒跑。已修（9681aed，改成只對主行程送訊號）。
+  - **負載測試未達標是演練中斷的連帶結果**：1 人階段開始時 worker 還在重啟，2,429 個請求立即得到 500（`error_internal`），之後 2／4／8 人與混合階段都達標（8 人時 531 個被正常拒絕為忙碌）。觀察：worker 重啟期間使用者看到的是 500「系統錯誤」，紀錄裡的類別是 WorkerUnavailable。
+  - 這一場結束後：確認主機 `stopped`、記時數；**用 9681aed 之後的 commit 完整重跑一場**（約 2 小時 45 分），結果才對應單一版本。重跑前把這一場發現的問題一次修完。
+- 今晚在主機上修掉的問題（都已提交）：啟動腳本時限檢查寫法；主機沒有 python3-venv、vLLM 環境沒有 pip、首次切換版本時狀態目錄未建；換 commit 重啟時舊階段被當成已完成；演練指令；一個會在專案目錄留下檔案的測試（我自己加的）。
+- **Flow-1 步驟 1 完成**：選 B（先查資料，再由 LLM 控制器決定下一步），`fable-planner` 複核在兩種計分下都成立（reviews/2026-11-11-fable-Flow1-step1-choice.md）；結果在 MILESTONES「## Flow-1」Result 11-11。
+- **Flow-1 步驟 2 在分支 `flow1`（工作目錄 `/data/Dexmart/rag-flow1`），可以上主機驗證**：`flow.py`（核心，主對話寫）、服務端與頁面（Opus 開發）、控制器第二版＋警報查表規則（主對話）、上機前修改三項（Opus 開發）。審核：程式審查兩輪（第一輪 3 個必修已修；第二輪可以合併）、`rag-reviewer` 有條件通過（缺的啟動腳本已補）、`fable-planner` 挑戰後裁定「可以開始 GPU 驗證」。測試：`test_flow` 17、`eval/flow1` 52、`test_reason1`＋`test_mvp4` 120、`demo.test_demo` 22、`deploy.tests.test_t48` 42（含載入真引擎）。
+  - 上機指令（主機剛開機、通道已建）：`cd /data/Dexmart/rag-flow1 && bash flow1s2_launch.sh --local`（本機演練）→ `bash flow1s2_launch.sh 21:15 150`。結果取回到 `/data/Dexmart/rag/gpu_job/flow1s2/`。約 2 小時。
+  - 跑完要做：照 MILESTONES 條文 18 的報告欄位比較 v1 與步驟 1 的 B、v1 與 v2；文字相同沿用評審結果，不同的派兩位評審；在開發題上決定 v1／v2；之後才是新的封存題組。
+- 等操作員（不擋進度）：(1) 沒寫型號時推論型號並答對，算有回答還是算錯（我建議算有回答；決定條文 15）；(2) 「請洽業務」答在該拒答的題目上算不算正確的不答；(3) rd-023（查資料路線把推論寫成事實，所有候選都有）另開小項修；(4) 新封存題組的題型配額（Fable 建議值在 reviews/2026-11-11-fable-Flow1-step2.md）；(5) 主對話自己寫核心程式是否符合你的意思（Fable 指出與「PM 不改產品程式」衝突；目前做法：主對話寫的都送獨立審查）。
+- 分工：全 Claude，主對話 Fable 5.2 主控。
+- Prod-2（規格 MILESTONES「## Prod-2」）：規格已挑戰並提交；等 Prod-1 主機驗證過了再開工。Fable 11-11 補一條：控制器選「轉工程部」而查資料已回答時，工單要能提供轉工程部。
+- 完整性-1：原因是每則回覆最多 4 條的上限；**不併入 Flow-1 步驟 2 的驗證**（Fable 11-11：會改到查資料回覆，混在一起分不出原因），另開規格。
+- 待補小事：`deploy/tests/test_e2e` 受時鐘影響；deploy 測試要用 `deploy/.venv/bin/python`；EV 英文規格書 p3／p13 不一致加進手冊問題表；通道在主機重開後要重建（`systemd-run --user --unit=dexmart-ssh22 /home/ben/.local/bin/aws --profile isaac --region ap-northeast-1 ssm start-session --target i-0c69a8517c63b94f1 --document-name AWS-StartPortForwardingSession --parameters portNumber=22,localPortNumber=2222`）。
 - 本機限制：記憶體約 6 GB，同一時間只跑一個會載入引擎的程序；測試暫存路徑 `DEXRAG_TEST_TMP=/data/tmp/dx`。
 
 ## 等你決定
