@@ -3,6 +3,7 @@ workers. Prints ids and counts only, never question text."""
 from __future__ import annotations
 
 import datetime as dt
+import os
 import shutil
 import tempfile
 import threading
@@ -12,7 +13,7 @@ from pathlib import Path
 from deploy import logstore, worker
 from deploy.config import TZ, Config
 
-TMP_BASE = Path("/data/tmp/claude-1000/dexrag-tests")  # outside the git tree (/data/Dexmart)
+TMP_BASE = Path(os.environ.get("DEXRAG_TEST_TMP", "/data/tmp/claude-1000/dexrag-tests"))  # outside the git tree (/data/Dexmart)
 
 
 def tmp_cfg(**over) -> tuple[Config, Path]:
@@ -145,3 +146,44 @@ def report(item: str, data: dict) -> None:
     if d:
         Path(d).mkdir(parents=True, exist_ok=True)
         (Path(d) / f"{item}.json").write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False))
+
+
+class T48Service:
+    """Prod-1: a `t48` web app plus an in-process worker around `engine`; ask(payload) -> (code, body, headers).
+    `t48` overrides the release's t48 defaults (deploy.config.T48), e.g. {"budget_s": {"general": 1, "think": 240}}."""
+
+    def __init__(self, engine, resolve=None, depth: int = 4, t48: dict | None = None,
+                 accounts=(("u0", "staff", "L3"),), clock=None):
+        from deploy import app as A
+        from deploy.auth import Auth
+        self.cfg, self.d = tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = clock or Clock()
+        self.pipe = worker.T48Pipeline(engine, resolve=resolve)
+        self.w = start_worker(self.cfg, "L3", lambda: self.pipe, depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = users(self.auth, accounts)
+        self.store = store(self.cfg, self.clock)
+        self.release = stub_release(self.cfg) | {"backend": "t48", "t48": t48 or {}}
+        self.app = A.create_app(self.cfg, self.release, clock=self.clock, store=self.store, auth=self.auth)
+        self.c = self.client(accounts[0][0])
+
+    def client(self, user: str):
+        from fastapi.testclient import TestClient
+        c = TestClient(self.app, base_url="https://testserver")
+        c.headers["x-csrf-token"] = login(c, user, self.pw[user])
+        return c
+
+    def ask(self, payload, client=None) -> tuple[int, dict, dict]:
+        r = (client or self.c).post("/api/ask", json=payload)
+        return r.status_code, r.json(), dict(r.headers)
+
+    def records(self) -> list[dict]:
+        out = []
+        for sg in logstore.segments(self.cfg.logs):
+            out += logstore.read_records(sg.path)[0]
+        return [x for x in out if x.get("kind") == "request"]
+
+    def close(self) -> None:
+        self.w.stop()
+        self.store.close()
+        cleanup(self.d)

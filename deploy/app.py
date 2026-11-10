@@ -29,7 +29,7 @@ from markupsafe import Markup, escape
 
 from deploy import docgap, inputs, logstore, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, Config, iso, level_rank, utcnow
+from deploy.config import LEVELS, Config, iso, level_rank, t48_conf, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -44,7 +44,12 @@ class BodyTooLarge(Exception):
 
 MSG = {"rejected_input": "問題太長，請縮短", "empty": "請輸入問題", "outside_hours": "服務時間外",
        "rejected_busy": "系統忙碌中，請稍後再試", "rate": "提問次數過多，請稍後再試", "refused_guard": "服務暫停，請稍後再試",
-       "error": "系統錯誤，請稍後再試"}
+       "error": "系統錯誤，請稍後再試",
+       # Prod-1 (t48) fixed messages, zh only (item 6); nothing from an exception reaches the client
+       "invalid": "輸入格式不正確", "level": "您的帳號權限無法使用此服務",
+       "error_llm": "語言模型暫時無法連線，請稍後再試", "error_timeout": "回答逾時，請稍後再試", "error_internal": "系統錯誤，請稍後再試"}
+T48_SCHEMA = 2  # the t48 response / record schema (item 5 completes the record)
+T48_HTTP = {"error_llm": 503, "error_timeout": 504, "error_internal": 500}
 # item 17: every request record carries all of these keys (None when not applicable)
 REQUEST_FIELDS = ("request_id", "user", "user_level", "role", "client_ip", "ts_start", "ts_end", "question", "question_nfkc",
                   "n_tokens_rr", "pii_flag", "mode", "release_id", "tier_map_sha256", "tier_corpus_sha256", "query_tokens",
@@ -155,7 +160,10 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     cfg.ensure()
     store = store or logstore.LogStore(cfg, clock=clock)
     auth = auth or Auth(cfg)
-    checker = checker or inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap)
+    t48 = release.get("backend", "search") == "t48"  # Prod-1 item 2; the search path below is unchanged
+    t48c = t48_conf(release)
+    # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
     enabled = release["config"]["enabled_levels"]
     workers = workers if workers is not None else {lv: cfg.socket(lv) for lv in enabled}
     limiter = RateLimiter(cfg.rate_per_min, cfg.rate_per_day, clock=lambda: clock().timestamp())
@@ -166,8 +174,11 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store, app.state.auth, app.state.index, app.state.release = store, auth, index, release
 
-    from deploy import search as S
-    banner = S.BANNER
+    if t48:
+        banner = None
+    else:
+        from deploy import search as S
+        banner = S.BANNER
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
@@ -241,8 +252,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 st = worker.ask(sp, {"op": "status"}, timeout=5)
             except (OSError, ValueError):
                 st = {"state": "down"}
-            out["workers"][lv] = {k: st.get(k) for k in ("state", "reason", "warm", "manifest_ok", "mode", "queue")}
+            out["workers"][lv] = {k: st.get(k) for k in ("state", "reason", "warm", "manifest_ok", "mode", "queue", "llm_ok")}
             ok &= st.get("state") == "ready" and bool(st.get("warm")) and bool(st.get("manifest_ok"))
+            ok &= not t48 or st.get("llm_ok") is True  # item 6: the worker probes the LLM endpoint
         out["ready"] = bool(ok)
         return JSONResponse(out, status_code=200 if ok else 503)
 
@@ -375,17 +387,104 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         index.add(rec)
         return code, body, hdr
 
+    def state_ok(st) -> bool:
+        """Item 3: null, or an object with only the engine's keys and types (reason.py:1105, 1155, 1332, 1338), <= 2 KB."""
+        if st is None:
+            return True
+        types = {"pending": str, "candidates": list, "inferred": bool}
+        return (isinstance(st, dict) and all(k in types and isinstance(v, types[k]) for k, v in st.items())
+                and all(isinstance(c, str) for c in st.get("candidates", []))
+                and len(json.dumps(st, ensure_ascii=False).encode("utf-8")) <= t48c["state_max_bytes"])
+
+    def handle_t48(u: dict, data, client_ip: str) -> tuple[int, dict, dict]:
+        """Prod-1 items 2-4, 6: checks here, the follow-up merge and the engine in the worker. The raw question goes to
+        the worker (it applies .strip() like demo/server.py); clean / NFKC serve the checks and the log only."""
+        rid = str(uuid.uuid4())
+        t0 = clock()
+        pt0 = time.perf_counter()
+        who = {"username": u["username"], "display_name": u["display_name"]}
+        lv = u["level"]
+        base = {"request_id": rid, "schema_version": T48_SCHEMA, "release_id": release["release_id"]}
+        if not store.accepting:  # only during a day closure (no service window on t48)
+            rec = {"kind": "request", "request_id": rid, "user": who, "ts": iso(t0), "status": "outside_hours"}
+            store.append(rec)
+            index.add(rec)
+            return 503, base | {"status": "outside_hours", "message": MSG["outside_hours"]}, {"Retry-After": "60"}
+        data = data if isinstance(data, dict) else {}
+        raw, st = data.get("question"), data.get("state")
+        mode = "general" if data.get("mode") is None else data["mode"]  # absent = general, as the DEMO does with None
+        q = inputs.clean(raw) if isinstance(raw, str) else ""
+        n = inputs.nfkc(q)
+        mx = t48c["max_chars"]
+        why = ("empty" if inputs.is_empty(n) else "chars" if max(len(n), len(raw.strip())) > mx
+               else "mode" if mode not in ("general", "think") else "state" if not state_ok(st) else None)
+        store.append({"kind": "request_start", "request_id": rid, "user": who, "user_level": lv, "role": u["role"],
+                      "client_ip": client_ip, "ts_start": iso(t0), "mode": mode if why != "mode" else None,
+                      "release_id": release["release_id"]})
+        # item 5 (schema 2) completes this record; old-path fields are not written on t48
+        rec = {"kind": "request", "request_id": rid, "schema_version": T48_SCHEMA, "user": who, "user_level": lv,
+               "role": u["role"], "client_ip": client_ip, "ts_start": iso(t0), "mode": mode if why != "mode" else None,
+               "release_id": release["release_id"], "record_level": lv, "question": q[:mx], "question_nfkc": n[:mx],
+               "question_truncated": True if why == "chars" else None, "pii_flag": inputs.pii_flag(n)}
+        lat = {"input_check_ms": round((time.perf_counter() - pt0) * 1000, 1)}
+        code, body, hdr = 200, dict(base), {}
+        if why:
+            rec |= {"status": "rejected_input", "error_class": why}
+            code = 413 if why == "chars" else 400
+            body |= {"status": "rejected_input", "message": MSG[{"empty": "empty", "chars": "rejected_input"}.get(why, "invalid")]}
+        elif level_rank(lv) < level_rank("L3"):  # item 4: t48 serves L3 only
+            rec |= {"status": "refused_level", "error_class": None}
+            code, body = 403, body | {"status": "refused_level", "message": MSG["level"]}
+        elif not limiter.allow(u["username"]):
+            rec |= {"status": "rejected_rate", "error_class": "RateLimit"}
+            code, body, hdr = 429, body | {"status": "rejected_rate", "message": MSG["rate"]}, {"Retry-After": "60"}
+        else:
+            budget = t48c["budget_s"][mode]
+            try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply)
+                resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode,
+                                                  "state": st, "user_level": lv}, timeout=budget + 10)
+            except TimeoutError:
+                resp = {"status": "error", "error_class": "error_timeout"}
+            except (OSError, ValueError, KeyError):
+                resp = {"status": "error", "error_class": "WorkerUnavailable"}
+            if resp.get("status") == "ok" and time.perf_counter() - pt0 > budget:
+                resp = {"status": "error", "error_class": "error_timeout"}  # answered, but over the budget
+            s_ = resp.get("status", "error")
+            lat |= resp.get("timing") or {}
+            rec |= {"status": s_ if s_ in ("ok", "rejected_input", "rejected_busy", "refused_guard") else "error",
+                    "error_class": resp.get("error_class")}
+            if s_ == "ok":
+                reply = resp["reply"]
+                rec |= {"question_asked": resp["question"], "reply_status": reply.get("status"), "models": reply.get("model")}
+                body = reply | base | {"question": resp["question"]}
+            elif s_ == "rejected_input":  # the merged question is over the limit (checked in the worker)
+                code, body = 413, body | {"status": s_, "message": MSG["rejected_input"]}
+            elif s_ == "rejected_busy":
+                code, body, hdr = 503, body | {"status": s_, "message": MSG["rejected_busy"]}, {"Retry-After": "5"}
+            elif s_ == "refused_guard":
+                code, body = 503, body | {"status": s_, "message": MSG["refused_guard"]}
+            else:
+                cls = resp.get("error_class") if resp.get("error_class") in T48_HTTP else "error_internal"
+                code, body = T48_HTTP[cls], body | {"status": cls, "message": MSG[cls]}
+        lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)
+        rec |= {"ts_end": iso(clock()), "latency_ms": lat}
+        store.append(rec)
+        index.add(rec)
+        return code, body, hdr
+
     @app.get("/")
     def home(request: Request):
         u, s = current(request)
         if u is None:
             return RedirectResponse("/login", status_code=303)
-        extra = MSG["outside_hours"] if not cfg.in_window(clock()) else worker_banner(u["level"])
+        extra = MSG["outside_hours"] if not t48 and not cfg.in_window(clock()) else worker_banner(u["level"])
         return page(request, "ask.html", user=u, csrf=s["csrf"], banner=banner, notice=NOTICE, categories=CATEGORIES,
                     extra_banner=extra)
 
     @app.post("/ask")
     async def ask_form(request: Request):
+        if t48:  # the t48 page uses /api/ask (item 10)
+            return JSONResponse({"error": "not found"}, status_code=404)
         f = await form(request)
         u, s, err = need(request, f.get("csrf"))
         if err:
@@ -405,6 +504,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             data = json.loads(await read_body(request))
         except ValueError:
             return JSONResponse({"error": "bad json"}, status_code=400)
+        if t48:
+            code, body, hdr = await run_in_threadpool(handle_t48, u, data, ip(request))
+            return JSONResponse(body, status_code=code, headers=hdr)
         code, body, hdr = await run_in_threadpool(handle_ask, u, str(data.get("question", "")), ip(request))
         return JSONResponse(body, status_code=code, headers=hdr)
 
@@ -485,12 +587,12 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         u, s, err = need(request, roles=("admin",))
         if err:
             return err
-        return page(request, "admin.html", user=u, csrf=s["csrf"], metrics=json.dumps(metrics(cfg, store, workers, clock), ensure_ascii=False, indent=1))
+        return page(request, "admin.html", user=u, csrf=s["csrf"], metrics=json.dumps(metrics(cfg, store, workers, clock, t48), ensure_ascii=False, indent=1))
 
     @app.get("/api/admin/metrics")
     def admin_api(request: Request):
         u, s, err = need(request, roles=("admin",))
-        return err or metrics(cfg, store, workers, clock)
+        return err or metrics(cfg, store, workers, clock, t48)
 
     # --- RD view (item 21a): curator / rd only, the view of the user's own level ---
     @app.get("/rd")
@@ -514,8 +616,8 @@ def _pct(v: list[float], q: float) -> float | None:
     return v[min(len(v) - 1, int(round(q * (len(v) - 1))))]
 
 
-def metrics(cfg: Config, store: logstore.LogStore, workers: dict, clock=utcnow) -> dict:
-    """Item 25: numbers only, from today's records."""
+def metrics(cfg: Config, store: logstore.LogStore, workers: dict, clock=utcnow, t48: bool = False) -> dict:
+    """Item 25: numbers only, from today's records. t48 (Prod-1 item 2): no service window, so no window alerts."""
     recs = [x for x in store.records_today() if x.get("kind") == "request"]
     st = collections.Counter(x["status"] for x in recs)
     lat = collections.defaultdict(list)
@@ -537,11 +639,11 @@ def metrics(cfg: Config, store: logstore.LogStore, workers: dict, clock=utcnow) 
     alerts = []
     if reached and (st["error"] + st["refused_guard"]) / reached > 0.02:
         alerts.append("error rate > 2 %")
-    if cfg.in_window(now) and any(w.get("state") != "ready" for w in wst.values()):
+    if (t48 or cfg.in_window(now)) and any(w.get("state") != "ready" for w in wst.values()):
         alerts.append("worker down in the window")
     if not chain["ok"]:
         alerts.append("chain or anchor mismatch")
-    if cfg.past_kill(now) and any(w.get("state") not in ("down", None) for w in wst.values()):
+    if not t48 and cfg.past_kill(now) and any(w.get("state") not in ("down", None) for w in wst.values()):
         alerts.append("iGPU window violation: worker up after the hard stop")
     return {"count": len(recs), "status": dict(st), "error_rate": round((st["error"] + st["refused_guard"]) / reached, 4) if reached else None,
             "latency_ms": {k: {"p50": _pct(v, .5), "p95": _pct(v, .95), "max": max(v)} for k, v in sorted(lat.items())},

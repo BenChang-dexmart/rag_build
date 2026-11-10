@@ -14,7 +14,7 @@ from pathlib import Path
 from deploy import anchor, docgap, logstore
 from deploy.config import TZ, Config
 
-TMP_BASE = Path("/data/tmp/claude-1000")
+from deploy.tests.helpers import TMP_BASE  # noqa: E402  (env DEXRAG_TEST_TMP)
 SECTIONS = {f"sec{x}": {"title": f"Manual {x}", "section_path": [f"Chapter {x}"], "pages": [1, 2]} for x in "ABCDEFGHIJ"}
 
 

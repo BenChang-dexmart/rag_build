@@ -18,12 +18,16 @@ import socket
 import sys
 import threading
 import time
+import traceback
+import urllib.error
+import urllib.request
+from http.client import HTTPException
 from pathlib import Path
 
 os.environ["HF_HUB_OFFLINE"] = "1"  # item 29, before any model import
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
-from deploy.config import Config, sha256_file  # noqa: E402
+from deploy.config import Config, sha256_file, t48_conf  # noqa: E402
 
 DISPLAY_N = 6  # the evidence list shows the Gate's top 6 (item 36 judges relevant-in-top-6); the log keeps every hit
 
@@ -80,6 +84,65 @@ class SearchPipeline:
         rl = self.classifier.record_level(question, user_level, ev)
         return {"display": display, "log": log, "record_level": rl,
                 "timing": {"search_ms": round((t1 - t0) * 1000, 1)}}
+
+
+def t48_error_class(e: BaseException) -> str:
+    """Prod-1 item 6: LLM unreachable / HTTP 5xx -> error_llm; a timed-out call -> error_timeout; else error_internal."""
+    if isinstance(e, urllib.error.HTTPError):
+        return "error_llm" if e.code >= 500 else "error_internal"
+    if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
+        return "error_timeout"
+    if isinstance(e, (urllib.error.URLError, ConnectionError, HTTPException)):
+        return "error_llm"
+    return "error_internal"
+
+
+def _connection_error(e: BaseException) -> bool:
+    """Item 6: only these are retried (once): refused / reset / closed before a response."""
+    if isinstance(e, urllib.error.HTTPError):
+        return False
+    return isinstance(e, ConnectionError) or isinstance(getattr(e, "reason", None), ConnectionError)
+
+
+class T48Pipeline:
+    """Prod-1 item 2: the DEMO's DemoEngine (demo/server.py) behind the worker queue. The engine gets exactly what the
+    DEMO /ask hands it (server.py:452-470): the question .strip()-ed, merged by resolve_followup_question, then the
+    500-character check, then engine.ask(question, mode). Returns the DEMO reply JSON nested under "reply"."""
+    mode = "t48"
+
+    def __init__(self, engine, model: str | None = None, resolve=None, max_chars: int = 500):
+        if resolve is None:
+            from demo.server import resolve_followup_question as resolve
+        self.engine, self.resolve, self.max_chars = engine, resolve, max_chars
+        self.model = model or engine.llm_model
+
+    def warmup(self) -> None:
+        pass  # DemoEngine loads its models and index at construction
+
+    def probe(self) -> dict:
+        """Item 6 /readyz: the LLM endpoint answers /v1/models with the pinned model id (the web's status call waits 2 s)."""
+        try:
+            with urllib.request.urlopen(self.engine.llm_url.rstrip("/") + "/v1/models", timeout=1.0) as r:
+                ids = {m.get("id") for m in json.loads(r.read()).get("data", [])}
+            return {"llm_ok": self.model in ids}
+        except Exception:  # noqa: BLE001
+            return {"llm_ok": False}
+
+    def run_request(self, req: dict) -> dict:
+        for attempt in (1, 2):
+            try:
+                q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
+                if len(q) > self.max_chars:
+                    return {"status": "rejected_input", "error_class": "chars"}
+                return {"reply": self.engine.ask(q, req.get("mode") or "general"), "question": q}
+            except Exception as e:  # noqa: BLE001 — SystemExit / KeyboardInterrupt stay with the executor (item 7)
+                if attempt == 1 and _connection_error(e):
+                    continue
+                # item 6: the traceback goes to the service log only, every line tagged with the request_id
+                rid = req.get("request_id")
+                sys.stderr.write("".join(f"[{rid}] {ln}\n" for ln in traceback.format_exc().splitlines()))
+                sys.stderr.flush()
+                return {"status": "error", "error_class": t48_error_class(e)}
 
 
 class Worker:
@@ -146,9 +209,10 @@ class Worker:
             pass
 
     def status(self) -> dict:
+        probe = getattr(self.pipeline, "probe", None)  # t48: the LLM endpoint check (item 6)
         return {"state": self.state, "reason": self.reason, "warm": self.warm, "level": self.level, "mode": self.mode,
                 "banner": self.banner, "queue": self.q.qsize(), "queue_depth": self.q.maxsize, "served": self.served,
-                "manifest_ok": self.state == "ready"}
+                "manifest_ok": self.state == "ready"} | (probe() if probe else {})
 
     def _handle(self, conn: socket.socket) -> None:
         try:
@@ -187,8 +251,9 @@ class Worker:
             req = job["req"]
             t0 = time.perf_counter()
             try:
-                out = self.pipeline.run(req["question"], req["user_level"])
-                out |= {"status": "ok", "error_class": None}
+                run_request = getattr(self.pipeline, "run_request", None)  # t48 takes the whole request (mode, state)
+                out = run_request(req) if run_request else self.pipeline.run(req["question"], req["user_level"])
+                out = {"status": "ok", "error_class": None} | out
             except KeyboardInterrupt:
                 raise
             except SystemExit:
@@ -270,6 +335,21 @@ def build_factory(cfg: Config, rel: dict, level: str, live_rr: bool = True):
     return factory, banner
 
 
+def build_t48_factory(rel: dict):
+    """Prod-1 item 2: the t48 pipeline. None of the search path's gates apply (tier stores, token caps, retrieve parity,
+    the Generation-1 answer-mode refusal); they are skipped here, not deleted."""
+    conf = t48_conf(rel)
+    # ponytail: one executor thread runs the engine, so a think request (<= 240 s) delays the general requests queued
+    # behind it (the DEMO's ThreadingHTTPServer overlapped them). Narrow this so vLLM batches requests only if 9d's mixed
+    # run shows general p95 > 15 s behind a think request (item 7).
+
+    def factory():
+        os.environ.update(conf["env"])  # item 1: set before the engine's modules import (retrieve picks its index then)
+        from demo.server import DemoEngine
+        return T48Pipeline(DemoEngine(device=conf["device"]), conf["llm_model"], max_chars=conf["max_chars"])
+    return factory
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--level", default="L3")
@@ -282,7 +362,8 @@ def main() -> int:
     rel = load_release(cfg, a.release)
     if a.level not in rel["config"]["enabled_levels"]:
         raise SystemExit(f"level {a.level} is not enabled in this release (v1: L3 only)")
-    if not a.no_gates:
+    t48 = rel.get("backend", "search") == "t48"
+    if not a.no_gates and not t48:  # t48: no window, iGPU or memory gate; it runs whenever the host is up (item 2)
         from deploy.config import utcnow
         if not cfg.in_window(utcnow()):
             raise SystemExit("outside the service window; not starting")
@@ -295,8 +376,12 @@ def main() -> int:
         cur = os.nice(0)
         if cur < 10:
             os.nice(10 - cur)  # item 26: nice 10 (systemd Nice=10 already sets it)
-    factory, banner = build_factory(cfg, rel, a.level)
-    w = Worker(a.level, factory, cfg.socket(a.level), rel["config"]["queue_depth"], rel.get("mode", "search"), banner)
+    if t48:
+        factory, banner, depth = build_t48_factory(rel), None, t48_conf(rel)["queue_depth"]
+    else:
+        factory, banner = build_factory(cfg, rel, a.level)
+        depth = rel["config"]["queue_depth"]
+    w = Worker(a.level, factory, cfg.socket(a.level), depth, rel.get("mode", "search"), banner)
     w.start()
     print(json.dumps(w.status()), flush=True)
     w.serve()
