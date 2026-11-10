@@ -1,0 +1,8 @@
+[
+  {"id":"q1a","question":"CANopen 6041h Statusword 的 bit 0～6 各代表什麼？","group":"Q1"},
+  {"id":"q1b","question":"請逐一說明 CANopen 6041h 狀態字 bit 0 到 bit 6 的意義。","group":"Q1"},
+  {"id":"q1c","question":"CANopen 的 Statusword（6041h）位元 0、1、2、3、4、5、6 分別是什麼？","group":"Q1"},
+  {"id":"q2a","question":"EVDR 預設的轉速命令來源是什麼？請比較中英文手冊。","group":"Q2"},
+  {"id":"q2b","question":"請對照 EVDR 中文與英文手冊，轉速命令來源的出廠預設值各是什麼？","group":"Q2"},
+  {"id":"q2c","question":"EVDR 的速度設定來源預設為何？中英文版手冊的說法有何不同？","group":"Q2"}
+]
