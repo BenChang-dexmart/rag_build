@@ -166,7 +166,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
     enabled = release["config"]["enabled_levels"]
     workers = workers if workers is not None else {lv: cfg.socket(lv) for lv in enabled}
-    limiter = RateLimiter(cfg.rate_per_min, cfg.rate_per_day, clock=lambda: clock().timestamp())
+    rate = release["config"].get("rate") if t48 else None  # t48: the release's pinned limits (item 8); search: cfg
+    limiter = RateLimiter(*((rate["per_min"], rate["per_day"]) if rate else (cfg.rate_per_min, cfg.rate_per_day)),
+                          clock=lambda: clock().timestamp())
     index = Index()
     index.load(cfg.logs)
     env = Environment(loader=DictLoader(TEMPLATES), autoescape=True)
@@ -695,8 +697,7 @@ def scheduler_tick(cfg: Config, store: logstore.LogStore, now: dt.datetime, stat
             store.digest("hourly")
             state["hour"] = loc.hour
             done.append("digest")
-        if store.active is not None and store.active.name[4:14] < loc.date().isoformat():
-            store.close_day()
+        if store.close_if_before(loc.date().isoformat()):  # compared and closed under the store lock (review fix 4)
             done.append("close_day")
         return done
     if cfg.in_window(now) and loc.hour != state.get("hour"):

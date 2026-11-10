@@ -250,6 +250,10 @@ class Worker:
     def stop(self) -> None:
         self._stop.set()
         try:
+            self.sock.shutdown(socket.SHUT_RDWR)  # wakes a blocked accept() (close alone does not, from another thread)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
             self.sock.close()
         except Exception:  # noqa: BLE001
             pass
@@ -321,6 +325,7 @@ class Worker:
             except Exception:  # noqa: BLE001
                 pass
             job["done"].set()
+            self.q.task_done()
 
 
 def ask(socket_path: Path, payload: dict, timeout: float = 180.0) -> dict:
@@ -439,9 +444,15 @@ def main() -> int:
         factory, banner = build_factory(cfg, rel, a.level)
         depth = rel["config"]["queue_depth"]
     w = Worker(a.level, factory, cfg.socket(a.level), depth, rel.get("mode", "search"), banner)
+    if t48:  # item 9: `systemctl stop` (SIGTERM) stops accepting, lets the queued and running jobs finish, then exits;
+        # the unit's TimeoutStopSec (300 s) is above the think budget
+        import signal
+        signal.signal(signal.SIGTERM, lambda *_: w.stop())
     w.start()
     print(json.dumps(w.status()), flush=True)
     w.serve()
+    if t48:
+        w.q.join()
     return 0
 
 

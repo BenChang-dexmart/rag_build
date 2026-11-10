@@ -62,7 +62,8 @@ T48_CODE = ("deploy", "retrieve.py", "embed.py", "mvp4.py", "reason.py", "mvp3_g
 T48_DATA = ("index_mvp3", "index/spec_v3.jsonl", "index/graph1.jsonl", "index/graph_r2.jsonl", "index/cases.jsonl",
             "index/lookup_v3.jsonl")  # gitignored files the engine reads; the commit pin covers the rest
 T48_PROMPTS = ("mvp4_prompts", "llm1_prompts/mvp3/id_system.txt")  # mvp4.py:29, mvp3_gpu.py:35
-CACHE_FILES = ("demo_m3_chunks.pt",)  # the engine's own encode cache (demo/server.py:167), validated by the engine
+T48_ROLES = ("answer", "embedding", "reranker")  # item 8: exactly one model each (review fix 1)
+T48_RERANKER = "mxbai-rr-large"  # mvp3_gpu.RR (importing mvp3_gpu needs DEXRAG_MVP=3; engine_t48 asserts they are equal)
 EDGE = 1 << 20  # start check of a large weight file: size + sha256 of its first and last MiB (Fable 11-10)
 LARGE = 64 << 20
 
@@ -73,9 +74,12 @@ def _path(s: str) -> Path:
 
 
 def _files(root: Path) -> list[Path]:
+    """Every file under root except dot paths (.venv, .pytest_cache, .source_commit), __pycache__, *.pyc and *.tmp.
+    The engine's encode cache index_mvp3/demo_m3_chunks.pt is included (review fix 3)."""
     if not root.is_dir():
         return [root]
-    return [x for x in sorted(root.rglob("*")) if x.is_file() and x.name not in CACHE_FILES and not x.name.endswith(".tmp")]
+    return [x for x in sorted(root.rglob("*")) if x.is_file() and not x.name.endswith((".tmp", ".pyc"))
+            and not any(s.startswith(".") or s == "__pycache__" for s in x.relative_to(root).parts)]
 
 
 def _edge_sha256(p: Path, size: int) -> str:
@@ -104,8 +108,9 @@ def pin_paths(paths, base: Path | None = None) -> dict[str, dict]:
 
 
 def check_pins(pins: dict, full: bool) -> list[str]:
-    """Differences between the files on disk and the release pins. Data, prompts and requirements are hashed fully;
-    model files larger than LARGE are checked by size + first / last MiB unless `full` (deploy.release verify)."""
+    """Differences between the files on disk and the release pins. Code, prompts, requirements and data files
+    (index_mvp3 with the engine's encode cache included) are hashed fully at every start (PM 2026-11-10); only model
+    weight files larger than LARGE are checked by size + first / last MiB, unless `full` (deploy.release verify)."""
     errs = []
 
     def one(path: Path, want: dict, sample: bool):
@@ -117,7 +122,7 @@ def check_pins(pins: dict, full: bool) -> list[str]:
         ok = _edge_sha256(path, size) == want["edge_sha256"] if sample and size > LARGE else sha256_file(path) == want["sha256"]
         if not ok:
             errs.append(f"{path}: sha256")
-    for group in ("data", "prompts", "requirements"):
+    for group in ("code", "data", "prompts", "requirements"):
         for k, v in (pins.get(group) or {}).items():
             one(_path(k), v, False)
     for m in pins.get("models") or []:
@@ -125,7 +130,7 @@ def check_pins(pins: dict, full: bool) -> list[str]:
             one(Path(m["path"]) / k, v, not full)
         extra = {str(f.relative_to(m["path"])) for f in _files(Path(m["path"]))} - set(m["files"]) if Path(m["path"]).is_dir() else set()
         errs += [f"{m['path']}/{k}: not in the release" for k in sorted(extra)]
-    for group in ("data", "prompts"):  # a file added under a pinned directory changes what the engine reads
+    for group in ("code", "data", "prompts"):  # a file added under a pinned directory changes what the engine reads
         for root in (pins.get(f"{group}_roots") or []):
             have = {str(f.relative_to(REPO)) if f.is_relative_to(REPO) else str(f) for f in _files(_path(root))}
             errs += [f"{k}: not in the release" for k in sorted(have - set(pins[group]))]
@@ -135,7 +140,9 @@ def check_pins(pins: dict, full: bool) -> list[str]:
 def t48_start_check(rel: dict, commit: str | None = None) -> None:
     """Item 8, worker start on t48: a clean commit equal to the running code, every pinned file as in the release.
     SystemExit refuses the start (the worker reports state "refused")."""
-    c = rel.get("git_commit") or "unknown"
+    if not rel.get("git_commit"):
+        raise SystemExit("release has an empty git commit (deploy/.source_commit missing or empty); refusing to start (item 8)")
+    c = rel["git_commit"]
     if c.endswith("+dirty") or c == "unknown":
         raise SystemExit(f"release commit {c} is not a clean commit; refusing to start (item 8)")
     now = git_commit(T48_CODE) if commit is None else commit
@@ -181,18 +188,54 @@ def manifest(cfg: Config, mode: str = "search", flags: dict | None = None, answe
                        "rr_token_cap": cfg.rr_token_cap, "worker_need_gb": WORKER_NEED_GB}}
 
 
+def hf_hub() -> Path:
+    """The Hugging Face cache this process (and the service, whose env file sets HF_HOME) loads models from."""
+    if os.environ.get("HF_HUB_CACHE"):
+        return Path(os.environ["HF_HUB_CACHE"])
+    return Path(os.environ.get("HF_HOME") or Path.home() / ".cache" / "huggingface") / "hub"
+
+
+def engine_models(model_name: str) -> dict[str, tuple[str, str]]:
+    """role -> (repository id, revision) the engine and vLLM load: llm1_host.MODELS (answer), embed.M3 (llm1_host.m3_live),
+    embed.CAUSAL[mvp3_gpu.RR] (gpu.scorer -> causal_scorer)."""
+    import embed
+    import llm1_host
+    if model_name not in llm1_host.MODELS:
+        raise SystemExit(f"t48 config: model_name {model_name!r} is not in llm1_host.MODELS")
+    a, rr = llm1_host.MODELS[model_name], embed.CAUSAL[T48_RERANKER]
+    return {"answer": (a["repo"], a["revision"]), "embedding": (embed.M3["id"], embed.M3["revision"]),
+            "reranker": (rr["id"], rr["revision"])}
+
+
 def manifest_t48(cfg: Config, conf: dict, amap_path: Path = ACCESS_LEVELS) -> dict:
     """Item 8. conf (JSON, written per host): llm_model (the id vLLM serves; /readyz checks it), model_name (the
-    llm1_host.MODELS key: chat template and the reply's model field; gpu_demo.sh passes it as DEMO_MODEL_NAME), models [{role, id,
-    revision, path}] (answer, embedding, reranker; path = the snapshot directory), vllm_args {flag: value} (the launch
-    arguments that change answers or capacity), optional data / requirements path lists and t48 overrides
-    (queue_depth, budget_s, env, device, max_chars, state_max_bytes)."""
+    llm1_host.MODELS key: chat template and the reply's model field; gpu_demo.sh passes it as DEMO_MODEL_NAME), models
+    [{role, id, revision, path}] (exactly answer, embedding, reranker; path = the snapshot directory in the cache the
+    service loads from), vllm_args {flag: value} (the launch arguments that change answers or capacity), optional data /
+    requirements path lists, rate {per_min, per_day} and t48 overrides (queue_depth, budget_s, env, device, max_chars,
+    state_max_bytes)."""
     keys = ("queue_depth", "budget_s", "env", "device", "llm_model", "model_name", "max_chars", "state_max_bytes")
     t = t48_conf({"t48": {k: conf[k] for k in keys if k in conf}})
     if not t["llm_model"] or not t["model_name"] or not conf.get("models") or not conf.get("vllm_args"):
         raise SystemExit("t48 config needs llm_model, model_name, models and vllm_args")
+    roles = sorted(m.get("role") for m in conf["models"])
+    if roles != sorted(T48_ROLES):  # review fix 1
+        raise SystemExit(f"t48 config: models must be exactly one each of {T48_ROLES}, got {roles}")
+    # review fix 6: each pin is the snapshot the engine / vLLM really load (id + revision in the service's cache)
+    hub, want = hf_hub(), engine_models(t["model_name"])
+    for m in conf["models"]:
+        if (m["id"], m["revision"]) != want[m["role"]]:
+            raise SystemExit(f"t48 config: {m['role']} {m['id']}@{m['revision']} is not what the engine loads, {want[m['role']]}")
+        snap = hub / ("models--" + m["id"].replace("/", "--")) / "snapshots" / m["revision"]
+        if Path(m["path"]).resolve() != snap.resolve() or not snap.is_dir():
+            raise SystemExit(f"t48 config: {m['role']} path {m['path']} is not the cache snapshot {snap}")
+    if t["llm_model"] != want["answer"][0]:
+        raise SystemExit(f"t48 config: llm_model {t['llm_model']} is not the answer model {want['answer'][0]}")
+    t["env"] |= {"HF_HOME": str(hub.parent), "HF_HUB_CACHE": str(hub)}
+    rate = conf.get("rate") or {"per_min": cfg.rate_per_min, "per_day": cfg.rate_per_day}
     data, extra_req = conf.get("data", T48_DATA), conf.get("requirements", [])
-    pins = {"data": pin_paths(data), "data_roots": [str(d) for d in data if _path(str(d)).is_dir()],
+    pins = {"code": pin_paths(T48_CODE), "code_roots": [c for c in T48_CODE if _path(c).is_dir()],  # review fix 2
+            "data": pin_paths(data), "data_roots": [str(d) for d in data if _path(str(d)).is_dir()],
             "prompts": pin_paths(T48_PROMPTS), "prompts_roots": [p for p in T48_PROMPTS if _path(p).is_dir()],
             "requirements": pin_paths([REQUIREMENTS, *extra_req]),
             "models": [{k: m[k] for k in ("role", "id", "revision", "path")} | {"files": pin_paths([m["path"]], base=Path(m["path"]))}
@@ -202,7 +245,7 @@ def manifest_t48(cfg: Config, conf: dict, amap_path: Path = ACCESS_LEVELS) -> di
             "access_levels": json.loads(amap_path.read_text("utf-8")), "access_levels_sha256": sha256_file(amap_path),
             "t48": {k: t[k] for k in keys}, "pins": pins, "vllm_args": conf["vllm_args"],
             "config": {"enabled_levels": ["L3"], "queue_depth": t["queue_depth"],
-                       "rate": {"per_min": cfg.rate_per_min, "per_day": cfg.rate_per_day}, "max_chars": t["max_chars"]}}
+                       "rate": {"per_min": int(rate["per_min"]), "per_day": int(rate["per_day"])}, "max_chars": t["max_chars"]}}
 
 
 def build(cfg: Config, amap_path: Path = ACCESS_LEVELS, t48_config: dict | None = None, **kw) -> str:

@@ -16,6 +16,8 @@ import threading
 import time
 import unittest
 import re
+import shutil
+from pathlib import Path
 import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
@@ -431,29 +433,89 @@ class TestItem5Log(T48Base):
         self.assertEqual(A.scheduler_tick(self.svc.cfg, st, dt.datetime(2026, 10, 30, 3, 0, tzinfo=TZ), state, t48=True), ["digest"])
         self.assertEqual(A.scheduler_tick(self.svc.cfg, st, dt.datetime(2026, 10, 30, 3, 30, tzinfo=TZ), {}, t48=False), [])
 
+    def test_rb4_midnight_close_is_decided_under_the_store_lock(self):
+        """A request's append rolls the day over between the scheduler's look at the active segment and its close: the
+        scheduler must then close nothing (before the fix it closed the new day's segment and pushed day D to D+1)."""
+        st, cfg = self.svc.store, self.svc.cfg
+        self.svc.ask({"question": "M1"})  # day 2026-10-29
+        self.svc.clock.set(dt.datetime(2026, 10, 30, 0, 1, tzinfo=TZ))
+        real, fired = st.lock, []
+
+        class RacingLock:  # the request thread wins the lock first, once
+            def __enter__(self):
+                if not fired:
+                    fired.append(1)
+                    st.lock = real
+                    try:
+                        st.append({"kind": "request", "request_id": "race", "status": "ok"})
+                    finally:
+                        st.lock = self
+                return real.__enter__()
+
+            def __exit__(self, *exc):
+                return real.__exit__(*exc)
+        st.lock = RacingLock()
+        try:
+            done = A.scheduler_tick(cfg, st, dt.datetime(2026, 10, 30, 0, 1, tzinfo=TZ), {"hour": 0}, t48=True)
+        finally:
+            st.lock = real
+        self.assertEqual((fired, done), ([1], []))
+        self.assertEqual(st.active.name, "req-2026-10-30.jsonl")
+        self.assertFalse((cfg.logs / "req-2026-10-30.closed.jsonl").exists())
+        self.assertTrue((cfg.logs / "req-2026-10-29.closed.jsonl").exists())
+
+    def test_rb_t48_rate_limits_come_from_the_release(self):
+        rel = self.svc.release | {"config": self.svc.release["config"] | {"rate": {"per_min": 1, "per_day": 5}}}
+        app = A.create_app(self.svc.cfg, rel, clock=self.svc.clock, store=self.svc.store, auth=self.svc.auth)
+        c = TestClient(app, base_url="https://testserver")
+        c.headers["x-csrf-token"] = H.login(c, "u0", self.svc.pw["u0"])
+        self.assertEqual([c.post("/api/ask", json={"question": "M1"}).status_code for _ in range(2)], [200, 429])
+        self.assertEqual(self.svc.ask({"question": "M1"})[0], 200)  # the service built without a release rate uses cfg
+
+
+def install_step3(src: Path, app: Path) -> subprocess.CompletedProcess:
+    """install.sh step 3's own lines (between its source-commit markers) against SRC / APP (Prod-1 step c fix 1)."""
+    text = (REPO / "deploy" / "install" / "install.sh").read_text()
+    block = text.split("# source-commit begin\n")[1].split("# source-commit end\n")[0]
+    die = next(x for x in text.splitlines() if x.startswith("die() "))
+    return subprocess.run(["bash", "-c", f'set -euo pipefail\n{die}\nSRC="$1"; APP="$2"\n{block}', "_", str(src), str(app)],
+                          capture_output=True, text=True)
+
 
 class TestItem8Release(unittest.TestCase):
     def setUp(self):
         from deploy import release
         self.R = release
+        self.real_code = release.T48_CODE
         self.cfg, self.d = H.tmp_cfg()
         self.data = self.d / "standin-index"
         (self.data / "embeddings").mkdir(parents=True)
         (self.data / "chunks.jsonl").write_text('{"chunk_id": "c1"}\n')
         (self.data / "embeddings" / "vectors.bin").write_bytes(b"\0" * 4096)
-        self.model = self.d / "standin-model"
-        self.model.mkdir()
-        (self.model / "config.json").write_text("{}")
-        (self.model / "model.safetensors").write_bytes(bytes(range(256)) * (3 * 4096))  # 3 MiB: "large" below
-        self.conf = {"llm_model": "stub/model-int4", "model_name": "stub-model", "models": [{"role": "answer", "id": "stub/model-int4", "revision": "r1",
-                                                                  "path": str(self.model)}],
+        # stand-in snapshots of the three models the engine loads, in a stand-in Hugging Face cache (review fixes 1, 6)
+        self.hub = self.d / "hub"
+        self.conf = {"llm_model": "Lorbus/Qwen3.6-27B-int4-AutoRound", "model_name": "qwen3.6-27b-int4", "models": [],
                      "vllm_args": {"--max-model-len": "24576", "--max-num-seqs": "8", "--gpu-memory-utilization": "0.8"},
                      "data": [str(self.data)]}
-        self.large = mock.patch.object(release, "LARGE", 2 << 20)
-        self.large.start()
+        for role, (repo, rev) in release.engine_models("qwen3.6-27b-int4").items():
+            snap = self.hub / ("models--" + repo.replace("/", "--")) / "snapshots" / rev
+            snap.mkdir(parents=True)
+            (snap / "config.json").write_text("{}")
+            self.conf["models"].append({"role": role, "id": repo, "revision": rev, "path": str(snap)})
+        self.model = Path(self.conf["models"][0]["path"])  # the answer model
+        (self.model / "model.safetensors").write_bytes(bytes(range(256)) * (3 * 4096))  # 3 MiB: "large" below
+        # stand-in engine code (review fix 2): the real T48_CODE is checked by test_8_t48_dirty_check_covers_the_engine_paths
+        self.code = self.d / "standin-code"
+        (self.code / "__pycache__").mkdir(parents=True)
+        (self.code / "reason.py").write_text("X = 1\n")
+        self.patches = [mock.patch.object(release, "LARGE", 2 << 20), mock.patch.object(release, "T48_CODE", (str(self.code),)),
+                        mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(self.hub)})]
+        for x in self.patches:
+            x.start()
 
     def tearDown(self):
-        self.large.stop()
+        for x in self.patches:
+            x.stop()
         H.cleanup(self.d)
 
     def built(self) -> tuple[str, dict]:
@@ -463,7 +525,7 @@ class TestItem8Release(unittest.TestCase):
     def test_8_manifest_pins(self):
         rid, rel = self.built()
         self.assertEqual((rel["backend"], rel["t48"]["llm_model"], rel["t48"]["queue_depth"], rel["t48"]["budget_s"]),
-                         ("t48", "stub/model-int4", 4, {"general": 60, "think": 240}))
+                         ("t48", "Lorbus/Qwen3.6-27B-int4-AutoRound", 4, {"general": 60, "think": 240}))
         env = rel["t48"]["env"]
         self.assertEqual((env["DEXRAG_MVP"], env["DEXRAG_TWIN"], env["DEXRAG_ROUTE"], env["HF_HUB_OFFLINE"]), ("3", "0", "rule", "1"))
         from deploy.config import ENGINE_ENV_ABSENT
@@ -474,6 +536,10 @@ class TestItem8Release(unittest.TestCase):
         self.assertIn("mvp4_prompts/claims_system.txt", pins["prompts"])
         self.assertIn("llm1_prompts/mvp3/id_system.txt", pins["prompts"])
         self.assertEqual(set(pins["models"][0]["files"]), {"config.json", "model.safetensors"})
+        self.assertEqual(sorted(m["role"] for m in pins["models"]), ["answer", "embedding", "reranker"])
+        self.assertEqual(set(pins["code"]), {str(self.code / "reason.py")})
+        self.assertEqual((env["HF_HUB_CACHE"], env["HF_HOME"]), (str(self.hub), str(self.d)))  # review fix 6
+        self.assertEqual(rel["config"]["rate"], {"per_min": self.cfg.rate_per_min, "per_day": self.cfg.rate_per_day})
         self.assertIn("deploy/requirements-deploy.txt", pins["requirements"])
         self.assertEqual(self.R.verify(self.cfg, rid), {"release_id_ok": True, "access_levels_ok": True, "pins_ok": True, "pin_errors": []})
         self.assertEqual(self.R.build(self.cfg, t48_config=self.conf), rid)  # immutable: the same manifest is the same release
@@ -534,7 +600,7 @@ class TestItem8Release(unittest.TestCase):
         with mock.patch.dict(os.environ, {"DEXRAG_REASON": "1", "DEMO_MODEL_NAME": "other", "DEMO_LLM_MODEL": "other/id"}), \
                 mock.patch.dict(sys.modules, {"demo.server": fake}), mock.patch.object(self.R, "t48_start_check"):
             A.worker.build_t48_factory(rel)()
-        self.assertEqual(seen, {"device": "cuda", "llm_model": "stub/model-int4", "model_name": "stub-model",
+        self.assertEqual(seen, {"device": "cuda", "llm_model": "Lorbus/Qwen3.6-27B-int4-AutoRound", "model_name": "qwen3.6-27b-int4",
                                 "twin": "0", "reason": None})
         with self.assertRaisesRegex(SystemExit, "model_name"):
             self.R.build(self.cfg, t48_config={k: v for k, v in self.conf.items() if k != "model_name"})
@@ -542,11 +608,133 @@ class TestItem8Release(unittest.TestCase):
     def test_8_t48_dirty_check_covers_the_engine_paths(self):
         for p in ("mvp4.py", "reason.py", "mvp3_gpu.py", "llm1_host.py", "gpu.py", "mvp_index.py", "demo", "mvp4_prompts",
                   "llm1_prompts", "deploy", "retrieve.py", "embed.py"):
-            self.assertIn(p, self.R.T48_CODE)
-        self.assertTrue(all((REPO / p).exists() for p in self.R.T48_CODE))
+            self.assertIn(p, self.real_code)
+        self.assertTrue(all((REPO / p).exists() for p in self.real_code))
+        self.assertFalse([p for p in self.real_code if p == "eval" or p.startswith("eval/") and not p.endswith(".py")])
+
+    def test_rb1_build_needs_exactly_answer_embedding_and_reranker(self):
+        models = self.conf["models"]
+        for bad in (models[:2], models + models[:1], [models[0], models[1], models[1] | {"role": "rerank"}]):
+            with self.subTest(roles=[m["role"] for m in bad]), self.assertRaisesRegex(SystemExit, "exactly one each"):
+                self.R.build(self.cfg, t48_config=self.conf | {"models": bad})
+
+    def test_rb2_changed_or_added_engine_code_refuses_the_start_without_git(self):
+        rid, rel = self.built()
+        rel = rel | {"git_commit": "c0ffee"}  # a copy without .git: the commit reads the same before and after a change
+        (self.code / "__pycache__" / "reason.cpython-314.pyc").write_bytes(b"x")  # compiled files are not pinned
+        self.R.t48_start_check(rel, commit="c0ffee")
+        (self.code / "reason.py").write_text("X = 2\n")  # same size, other code
+        with self.assertRaisesRegex(SystemExit, "pinned file"):
+            self.R.t48_start_check(rel, commit="c0ffee")
+        (self.code / "reason.py").write_text("X = 1\n")
+        (self.code / "graph9.py").write_text("")  # a module added beside the pinned ones
+        with self.assertRaisesRegex(SystemExit, "pinned file"):
+            self.R.t48_start_check(rel, commit="c0ffee")
+
+    def test_rb3_engine_encode_cache_is_pinned(self):
+        cache = self.data / "demo_m3_chunks.pt"
+        cache.write_bytes(bytes(range(256)) * (3 * 4096))  # 3 MiB: over LARGE, still hashed fully (PM 2026-11-10)
+        rid, rel = self.built()
+        rel = rel | {"git_commit": "c0ffee"}
+        self.assertIn(str(cache), rel["pins"]["data"])
+        self.R.t48_start_check(rel, commit="c0ffee")
+        orig = cache.read_bytes()
+        b = bytearray(orig)
+        b[len(b) // 2] ^= 1  # a middle byte: outside the first / last MiB that a weight file's start check reads
+        cache.write_bytes(bytes(b))
+        with self.assertRaisesRegex(SystemExit, "pinned file"):
+            self.R.t48_start_check(rel, commit="c0ffee")
+        w = self.model / "model.safetensors"  # a weight file over LARGE keeps the size + edges start check
+        wb = bytearray(w.read_bytes())
+        wb[len(wb) // 2] ^= 1
+        w.write_bytes(bytes(wb))
+        cache.write_bytes(orig)
+        self.R.t48_start_check(rel, commit="c0ffee")
+        self.assertTrue(self.R.check_pins(rel["pins"], full=True))  # release verify hashes it fully
+        with self.assertRaisesRegex(SystemExit, "empty git commit"):
+            self.R.t48_start_check(rel | {"git_commit": ""}, commit="")
+        b[len(b) // 2] ^= 1
+        b[-1] ^= 1
+        cache.write_bytes(bytes(b))
+        with self.assertRaisesRegex(SystemExit, "pinned file"):
+            self.R.t48_start_check(rel, commit="c0ffee")
+        cache.unlink()
+        rid2, rel2 = self.built()  # built before the engine wrote its cache: a cache that appears later is refused
+        cache.write_bytes(bytes(b))
+        with self.assertRaisesRegex(SystemExit, "pinned file"):
+            self.R.t48_start_check(rel2 | {"git_commit": "c0ffee"}, commit="c0ffee")
+
+    def test_fix1_a_release_built_in_the_installed_copy_of_a_pack_starts(self):
+        """Prod-1 step (c) fix 1: the pack (git archive + deploy/.source_commit, no .git) through step 3, then build and
+        start check in that copy, the commit read from its .source_commit on both sides."""
+        pack, app = self.d / "pack", self.d / "app"
+        (pack / "deploy").mkdir(parents=True)
+        (pack / "deploy" / ".source_commit").write_text("c1d1241feedc0ffee\n")
+        shutil.copytree(pack, app)  # what step 3's rsync leaves (.git excluded)
+        for x in ("mvp4_prompts", "llm1_prompts"):  # the prompts the release pins, relative to the copy
+            (app / x).symlink_to(REPO / x)
+        r = install_step3(pack, app)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((app / "deploy" / ".source_commit").read_text(), "c1d1241feedc0ffee\n")
+        with mock.patch.object(self.R, "REPO", app), mock.patch.object(self.R, "DEPLOY", app / "deploy"):
+            rid, rel = self.built()
+            self.assertEqual(rel["git_commit"], "c1d1241feedc0ffee")
+            self.R.t48_start_check(rel)  # commit=None: the running copy's own commit
+            (app / "deploy" / ".source_commit").write_text("")  # what the old line left: the start is refused
+            with self.assertRaisesRegex(SystemExit, "empty git commit|not the release commit"):
+                self.R.t48_start_check(self.R.manifest_t48(self.cfg, self.conf))
+
+    def test_rb6_model_pins_are_the_snapshots_the_engine_loads(self):
+        other = self.d / "copy-elsewhere"
+        shutil.copytree(self.conf["models"][1]["path"], other)
+        bad_path = [m | {"path": str(other)} if m["role"] == "embedding" else m for m in self.conf["models"]]
+        bad_rev = [m | {"revision": "0" * 40} if m["role"] == "reranker" else m for m in self.conf["models"]]
+        for models, msg in ((bad_path, "not the cache snapshot"), (bad_rev, "not what the engine loads")):
+            with self.subTest(msg=msg), self.assertRaisesRegex(SystemExit, msg):
+                self.R.build(self.cfg, t48_config=self.conf | {"models": models})
+        with self.assertRaisesRegex(SystemExit, "not the answer model"):
+            self.R.build(self.cfg, t48_config=self.conf | {"llm_model": "other/model"})
+        with mock.patch.dict(os.environ, {"HF_HUB_CACHE": str(self.d / "other-hub")}), \
+                self.assertRaisesRegex(SystemExit, "not the cache snapshot"):  # the service's cache is another one
+            self.R.build(self.cfg, t48_config=self.conf)
 
 
 class TestItem10Page(T48Base):
+    def test_rb5_page_refetches_the_csrf_token_once_after_a_403(self):
+        """Runs the page's ask-service block under node with a stub fetch (review fix 5)."""
+        import shutil as sh
+        if not sh.which("node"):
+            self.skipTest("node is not installed")
+        html = (REPO / "demo" / "static" / "index.html").read_text("utf-8")
+        block = re.search(r"// ask-service begin.*?// ask-service end", html, re.S)
+        self.assertIsNotNone(block, "the page has no ask-service block")
+        harness = """
+let csrfToken = "old"; const calls = []; const seq = JSON.parse(process.argv[1]);
+global.fetch = async function (url, opts) {
+  calls.push([url, opts && opts.headers ? opts.headers["X-CSRF-Token"] || null : null]);
+  const r = seq.shift();
+  return { ok: r[0] < 400, status: r[0], json: async function () { return r[1]; } };
+};
+""" + block[0] + """
+askService({ question: "q" }).then(function (out) {
+  console.log(JSON.stringify({ status: out.status, login: out.login, calls: calls, token: csrfToken }));
+});
+"""
+        def run(seq):
+            r = subprocess.run(["node", "-e", harness, json.dumps(seq)], capture_output=True, text=True, timeout=30)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return json.loads(r.stdout)
+        csrf, ok, sess = [403, {"error": "csrf"}], [200, {"reply": "r"}], [200, {"csrf": "new"}]
+        self.assertEqual(run([csrf, sess, ok]), {"status": 200, "login": False, "token": "new", "calls": [
+            ["/api/ask", "old"], ["/api/session", None], ["/api/ask", "new"]]})
+        out = run([csrf, sess, csrf])
+        self.assertEqual((out["status"], out["login"], len(out["calls"])), (403, True, 3))  # one retry, then /login
+        out = run([csrf, [401, {"error": "login"}]])
+        self.assertEqual((out["login"], len(out["calls"])), (True, 2))  # the session itself is gone
+        out = run([[403, {"status": "refused_level"}]])
+        self.assertEqual((out["status"], out["login"], len(out["calls"])), (403, False, 1))  # a refusal is shown, not retried
+        self.assertEqual(run([[401, {}]])["login"], True)
+
     def test_10_page_served_after_login_with_nonces_and_the_api_call(self):
         anon = TestClient(self.svc.app, base_url="https://testserver")
         r = anon.get("/", follow_redirects=False)

@@ -4,23 +4,68 @@
 #
 #   sudo deploy/install/install.sh --host <LAN hostname> --ip <LAN IP> --subnet <office LAN CIDR> [--src /data/Dexmart/rag]
 #
+# Prod-1 item 9, backend t48 (the GPU host; the search path above is unchanged):
+#   sudo deploy/install/install.sh --backend t48 --t48-config FILE --llm-venv DIR --hf-from HUB \
+#        --host <name> --ip <IP> --subnet <CIDR> --src <clean checkout, or a pack with deploy/.source_commit> [--dry-run]
+#
 set -euo pipefail
 
 SRC=/data/Dexmart/rag
-HOST=""; IP=""; SUBNET=""
+HOST=""; IP=""; SUBNET=""; BACKEND=search; T48_CONFIG=""; LLM_VENV=""; HF_FROM=""; DRY=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --host) HOST="$2"; shift 2;;
     --ip) IP="$2"; shift 2;;
     --subnet) SUBNET="$2"; shift 2;;
     --src) SRC="$2"; shift 2;;
+    --backend) BACKEND="$2"; shift 2;;
+    --t48-config) T48_CONFIG="$2"; shift 2;;
+    --llm-venv) LLM_VENV="$2"; shift 2;;
+    --hf-from) HF_FROM="$2"; shift 2;;
+    --dry-run) DRY=1; shift;;
     *) echo "unknown argument $1" >&2; exit 2;;
   esac
 done
 
 step() { echo; echo "== $*"; }
 die() { echo "REFUSED: $*" >&2; exit 1; }
+[[ "$BACKEND" == search || "$BACKEND" == t48 ]] || die "--backend is search or t48"
+if [[ "$BACKEND" == t48 ]]; then
+  [[ -f "$T48_CONFIG" && -x "$LLM_VENV/bin/python" && -d "$HF_FROM" ]] || die "t48 needs --t48-config FILE, --llm-venv DIR, --hf-from DIR"
+fi
+if [[ $DRY -eq 1 ]]; then
+  if [[ "$BACKEND" == t48 ]]; then
+    cat <<PLAN
+dry run, backend t48, source $SRC (nothing is changed)
+ 1. users dexrag / dexrag-anchor (no login shell); no render group
+ 2. state, handoff, anchor, export, backup, releases directories; /var/lib/dexmart-rag/vllm
+ 3. refuse a dirty tree under deploy.release.T48_CODE (git checkout) or a copy without deploy/.source_commit; rsync to /opt/dexmart-rag/app
+ 4. copy $LLM_VENV to /opt/dexmart-rag/venv-llm (and its interpreter when it lives under /home); web venv on it; pip freeze -> /opt/dexmart-rag/venv-llm.freeze.txt
+ 5. model snapshots named in $T48_CONFIG, from $HF_FROM -> /var/lib/dexmart-rag/hf-cache/hub (snapshots/<revision> only)
+ 6. /etc/dexmart-rag.env (+ HF_HUB_CACHE); /etc/dexmart-rag-vllm.env from llm_model + vllm_args; /opt/dexmart-rag/t48-config.json
+ 7. TLS for $HOST / $IP
+ 8. firewall: 8443 from $SUBNET; nftables: dexrag outbound loopback only
+ 9. warm load of the engine as dexrag (writes index_mvp3/demo_m3_chunks.pt), then release build --backend t48 + switch
+10. units: web, vLLM, t48 worker, anchor / backup / daily / docgap timers; started, not enabled at boot
+PLAN
+  else
+    echo "dry run, backend search, source $SRC: steps 1-10 as written below (nothing is changed)"
+  fi
+  exit 0
+fi
 
+if [[ "$BACKEND" == t48 ]]; then  # review fix 2 (Prod-1 step b): uncommitted engine code never reaches the
+  # service copy (step 3); checked first, it needs no root
+  if [[ -e "$SRC/.git" ]]; then
+    mapfile -t CODE < <(cd "$SRC" && python3 -B -c 'from deploy.release import T48_CODE; print("\n".join(T48_CODE))')
+    [[ ${#CODE[@]} -gt 0 ]] || die "cannot read deploy.release.T48_CODE from $SRC"
+    # an assignment keeps git's exit status (inside [[ ]] a failed git read as clean); safe.directory: root, ben's tree
+    dirty=$(git -c safe.directory="$SRC" -C "$SRC" status --porcelain -- "${CODE[@]}") || die "git status failed in $SRC"
+    [[ -z "$dirty" ]] || die "uncommitted changes under deploy.release.T48_CODE in $SRC"
+  else
+    [[ -s "$SRC/deploy/.source_commit" ]] || die "$SRC has no .git and no deploy/.source_commit (pack it from a commit)"
+  fi
+fi
 [[ $EUID -eq 0 ]] || die "run as root"
 [[ -n "$HOST" && -n "$IP" && -n "$SUBNET" ]] || die "--host, --ip and --subnet (office LAN CIDR, e.g. 192.168.1.0/24) are required"
 [[ -f "$SRC/deploy/config.py" ]] || die "$SRC is not the rag repo"
@@ -45,7 +90,8 @@ getent group dexrag-anchor >/dev/null || groupadd --system dexrag-anchor
 id dexrag >/dev/null 2>&1 || useradd --system --gid dexrag --home-dir "$STATE" --no-create-home --shell /usr/sbin/nologin dexrag
 id dexrag-anchor >/dev/null 2>&1 || useradd --system --gid dexrag-anchor --home-dir "$ANCHOR" --no-create-home --shell /usr/sbin/nologin dexrag-anchor
 # iGPU for the reranker (R1): group render only. Never dialout / can / sudo / plugdev (bench machine, item 9).
-getent group render >/dev/null && usermod -aG render dexrag
+# t48: no iGPU, no render group (Prod-1 item 9)
+if [[ "$BACKEND" == search ]] && getent group render >/dev/null; then usermod -aG render dexrag; fi
 for g in dialout can sudo plugdev adm; do
   if id -nG dexrag | tr ' ' '\n' | grep -qx "$g"; then die "dexrag is in group $g; remove it (item 9)"; fi
 done
@@ -66,6 +112,7 @@ install -d -o root -g root -m 0755 /var/lib/dexmart-rag-export
 install -d -o dexrag -g dexrag -m 0755 "$EXPORT"   # item 21b: the only log-derived path ben may read
 install -d -o root -g root -m 0755 "$OPT"
 install -d -o dexrag -g dexrag -m 0755 "$RELEASES" # dexrag builds releases; each release dir is made read-only (0555/0444)
+if [[ "$BACKEND" == t48 ]]; then install -d -o dexrag -g dexrag -m 0700 /var/lib/dexmart-rag/vllm /var/lib/dexmart-rag/vllm/cache; fi
 
 step "3. code copy at $APP (sealed sets, reviews, PDFs, git history excluded)"
 rsync -a --delete \
@@ -73,13 +120,43 @@ rsync -a --delete \
   --exclude '.venv/' --exclude 'deploy/.venv/' --exclude 'gpu_job/' --exclude '__pycache__/' --exclude 'index/gpu-sealed*' \
   "$SRC/" "$APP/"
 chown -R root:root "$APP"; chmod -R go-w "$APP"
-# deploy/release.py reads the git commit; record it in the copy since .git is excluded
-git -C "$SRC" rev-parse HEAD > "$APP/deploy/.source_commit" 2>/dev/null || true
+# deploy/release.py reads the git commit and .git is not copied: write it from a real checkout only (a failed git
+# stops here, set -e); a pack keeps the deploy/.source_commit it came with; none or an empty one refuses (step c fix 1)
+# source-commit begin
+if [[ -e "$SRC/.git" ]]; then
+  commit=$(git -c safe.directory="$SRC" -C "$SRC" rev-parse HEAD)
+  echo "$commit" > "$APP/deploy/.source_commit"
+fi
+[[ -s "$APP/deploy/.source_commit" ]] || die "no commit in $APP/deploy/.source_commit"
+# source-commit end
 
 step "4. Python environments (same layout as deploy/.venv: a base copy + a .pth + the hashed web deps)"
-if [[ ! -x "$VENV_BASE/bin/python" ]]; then
+if [[ "$BACKEND" == t48 ]]; then
+  # The worker and vLLM run in a copy of the DEMO's vLLM venv (CUDA torch). The web process gets its own venv whose
+  # .pth points at that copy (fastapi, uvicorn, jinja2 come with vLLM; the web imports no torch). requirements-deploy.txt
+  # holds cp314 wheel hashes of the office machine, so instead the copy's exact package set is frozen and pinned.
+  if [[ ! -x /opt/dexmart-rag/venv-llm/bin/python ]]; then
+    PYBASE=$("$LLM_VENV/bin/python" -c 'import sys; print(sys.base_prefix)')
+    rsync -a "$LLM_VENV/" /opt/dexmart-rag/venv-llm/
+    if [[ "$PYBASE" == /home/* ]]; then  # an interpreter under /home is hidden by ProtectHome=yes: copy it as well
+      rsync -a "$PYBASE/" /opt/dexmart-rag/python/
+      sed -i "s#^home = .*#home = /opt/dexmart-rag/python/bin#" /opt/dexmart-rag/venv-llm/pyvenv.cfg
+      for f in /opt/dexmart-rag/venv-llm/bin/python*; do
+        if [[ -L "$f" ]]; then ln -sfn "/opt/dexmart-rag/python/bin/$(basename "$(readlink "$f")")" "$f"; fi
+      done
+    fi
+  fi
+  [[ -x /opt/dexmart-rag/venv/bin/python ]] || /opt/dexmart-rag/venv-llm/bin/python -m venv /opt/dexmart-rag/venv
+  SP=$(/opt/dexmart-rag/venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+  /opt/dexmart-rag/venv-llm/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])' > "$SP/_rag_base.pth"
+  /opt/dexmart-rag/venv-llm/bin/python -m pip freeze --all > /opt/dexmart-rag/venv-llm.freeze.txt
+  /opt/dexmart-rag/venv/bin/python -c 'import fastapi, uvicorn, jinja2' || die "the web venv cannot import fastapi / uvicorn / jinja2"
+  chown -R root:root /opt/dexmart-rag/venv-llm /opt/dexmart-rag/venv; chmod -R go-w /opt/dexmart-rag/venv-llm /opt/dexmart-rag/venv
+  chmod 0644 /opt/dexmart-rag/venv-llm.freeze.txt
+elif [[ ! -x "$VENV_BASE/bin/python" ]]; then
   rsync -a "$SRC/.venv/" "$VENV_BASE/"       # torch CPU, sentence-transformers, transformers, openvino, tokenizers, psutil
 fi
+if [[ "$BACKEND" == search ]]; then
 if [[ ! -x "$VENV/bin/python" ]]; then
   python3 -m venv "$VENV"
 fi
@@ -88,9 +165,21 @@ BSP=$(ls -d "$VENV_BASE"/lib/python3*/site-packages | head -1)
 echo "$BSP" > "$SP/_rag_base.pth"
 "$VENV/bin/pip" install --require-hashes -r "$APP/deploy/requirements-deploy.txt"
 chown -R root:root "$VENV" "$VENV_BASE"; chmod -R go-w "$VENV" "$VENV_BASE"
+fi
 
 step "5. pinned model snapshots for dexrag (offline cache)"
+if [[ "$BACKEND" == t48 ]]; then  # only snapshots/<revision>/, dereferenced (no copy of the blob store)
+  # an assignment, not < <(…): a config python cannot read stops here instead of copying no model (step c fix 1 sweep)
+  SNAPS=$(python3 -c 'import json, sys; [print("models--" + m["id"].replace("/", "--"), m["revision"]) for m in json.load(open(sys.argv[1]))["models"]]' "$T48_CONFIG")
+  [[ $(wc -l <<<"$SNAPS") -eq 3 ]] || die "$T48_CONFIG does not name the three models"
+  while read -r d rev; do
+    install -d -o dexrag -g dexrag -m 0700 "$STATE/hf-cache/hub" "$STATE/hf-cache/hub/$d" "$STATE/hf-cache/hub/$d/snapshots"
+    rsync -aL "$HF_FROM/$d/snapshots/$rev/" "$STATE/hf-cache/hub/$d/snapshots/$rev/"
+  done <<<"$SNAPS"
+  chown -R dexrag:dexrag "$STATE/hf-cache"
+fi
 for repo in ibm-granite--granite-embedding-311m-multilingual-r2 Alibaba-NLP--gte-multilingual-reranker-base Alibaba-NLP--new-impl; do
+  [[ "$BACKEND" == search ]] || break
   srcd="/home/$OPERATOR/.cache/huggingface/hub/models--$repo"
   [[ -d "$srcd" ]] || die "missing HF cache $srcd"
   rsync -aL "$srcd/" "$STATE/hf-cache/hub/models--$repo/"
@@ -111,6 +200,13 @@ HF_HUB_OFFLINE=1
 TRANSFORMERS_OFFLINE=1
 PYTHONDONTWRITEBYTECODE=1
 EOF
+if [[ "$BACKEND" == t48 ]]; then
+  echo "HF_HUB_CACHE=$STATE/hf-cache/hub" >> /etc/dexmart-rag.env
+  # the vLLM unit's model id and launch arguments, from the t48 config that the release pins (vllm_args)
+  python3 -c 'import json, sys; c = json.load(open(sys.argv[1])); print("VLLM_MODEL=" + c["llm_model"]); print("VLLM_ARGS=" + " ".join((k + " " + str(v)).strip() for k, v in c["vllm_args"].items()))' "$T48_CONFIG" > /etc/dexmart-rag-vllm.env
+  chmod 0644 /etc/dexmart-rag-vllm.env
+  install -m 0644 "$T48_CONFIG" /opt/dexmart-rag/t48-config.json
+fi
 chmod 0644 /etc/dexmart-rag.env
 
 step "7. TLS: local CA + server certificate for $HOST / $IP (keys 0600 under the state root)"
@@ -139,13 +235,44 @@ EOF
 nft -f /etc/nftables.d/dexmart-rag.nft
 grep -q dexmart-rag.nft /etc/nftables.conf 2>/dev/null || echo 'include "/etc/nftables.d/dexmart-rag.nft"' >> /etc/nftables.conf
 
+if [[ "$BACKEND" == t48 ]]; then
+step "9. warm load (the engine writes its encode cache), then the t48 release, current symlink"
+# Under ProtectSystem=strict the worker cannot write $APP, so the engine's encode cache (index_mvp3/demo_m3_chunks.pt) is
+# written here by one engine load, before vLLM holds the GPU; the release built next pins it (review fix 3).
+CACHE="$APP/index_mvp3/demo_m3_chunks.pt"
+before=$(sha256sum "$CACHE" 2>/dev/null | cut -d' ' -f1 || true)
+chown -R dexrag:dexrag "$APP/index_mvp3"
+(cd "$APP" && asd /opt/dexmart-rag/venv-llm/bin/python -c 'from deploy.config import T48, apply_env; apply_env(T48["env"]); from demo.server import DemoEngine; DemoEngine(device="cuda")')
+chown -R root:root "$APP/index_mvp3"; chmod -R go-w "$APP/index_mvp3"
+after=$(sha256sum "$CACHE" | cut -d' ' -f1)
+echo "cache before=${before:-absent} after=$after"
+RID=$(cd "$APP" && asd /opt/dexmart-rag/venv/bin/python -m deploy.release build --backend t48 --t48-config /opt/dexmart-rag/t48-config.json)
+(cd "$APP" && asd /opt/dexmart-rag/venv/bin/python -m deploy.release switch "$RID")
+echo "release $RID"
+else
 step "9. tier stores, first release, current symlink"
 (cd "$APP" && asd "$PY" -m deploy.tiers build)
 RID=$(cd "$APP" && asd "$PY" -m deploy.release build)
 (cd "$APP" && asd "$PY" -m deploy.release switch "$RID")
 echo "release $RID"
+fi
 
 step "10. systemd units and timers"
+if [[ "$BACKEND" == t48 ]]; then
+  # No worker start / stop / kill timers (no service window); the t48 worker unit replaces the search one; vLLM added.
+  # Started, not enabled: the GPU host is shared (the DEMO service starts at boot); enabling is a go-live step.
+  for f in "$APP"/deploy/install/*.service "$APP"/deploy/install/*.timer; do
+    case "$(basename "$f")" in dexmart-rag-worker-*) continue;; esac
+    install -m 0644 "$f" /etc/systemd/system/
+  done
+  install -m 0644 "$APP"/deploy/install/t48/*.service /etc/systemd/system/
+  install -m 0755 "$APP/deploy/install/dexrag-ctl" /usr/local/bin/dexrag-ctl
+  systemctl daemon-reload
+  systemctl start dexmart-rag-vllm.service dexmart-rag-web.service dexmart-rag-worker@L3.service dexmart-rag-anchor.timer \
+    dexmart-rag-backup.timer dexmart-rag-daily.timer dexmart-rag-docgap-rd.timer dexmart-rag-docgap-export.timer
+  step "done (t48)"
+  exit 0
+fi
 install -m 0644 "$APP"/deploy/install/*.service "$APP"/deploy/install/*.timer /etc/systemd/system/
 install -m 0755 "$APP/deploy/install/dexrag-ctl" /usr/local/bin/dexrag-ctl
 systemctl daemon-reload

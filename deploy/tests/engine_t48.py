@@ -309,6 +309,11 @@ class TestItem5And8(EngineBase):
         result("item8_code_paths", {"engine_modules": len(mine), "uncovered": uncovered})
         self.assertEqual(uncovered, [])
 
+    def test_8_release_reranker_name_is_the_engines(self):
+        import mvp3_gpu
+        from deploy import release
+        self.assertEqual(release.T48_RERANKER, mvp3_gpu.RR)  # review fix 6: release.py cannot import mvp3_gpu itself
+
 
 class TestFailures(EngineBase):
     @classmethod

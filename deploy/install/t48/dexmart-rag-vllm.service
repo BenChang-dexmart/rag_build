@@ -1,0 +1,37 @@
+# Prod-1 item 9 (backend t48): vLLM serving the answer model on 127.0.0.1:8000 as the service user (the nftables rule
+# for dexrag then covers it; weights load offline from the service's Hugging Face cache). The model id and the launch
+# arguments come from /etc/dexmart-rag-vllm.env, which install.sh writes from the release's t48 config (vllm_args):
+# the same flags gpu_demo.sh gives `vllm serve` for the DEMO service.
+[Unit]
+Description=Dexmart RAG vLLM (Prod-1 t48, loopback only)
+After=network-online.target
+
+[Service]
+User=dexrag
+Group=dexrag
+EnvironmentFile=/etc/dexmart-rag.env
+EnvironmentFile=/etc/dexmart-rag-vllm.env
+Environment=HOME=/var/lib/dexmart-rag/vllm XDG_CACHE_HOME=/var/lib/dexmart-rag/vllm/cache VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1 VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+WorkingDirectory=/var/lib/dexmart-rag/vllm
+# `vllm serve` is vllm.entrypoints.cli.main:main; the copied venv's script shebangs point at the old path
+ExecStart=/opt/dexmart-rag/venv-llm/bin/python -c "import sys; from vllm.entrypoints.cli.main import main; sys.argv[0] = 'vllm'; sys.exit(main())" serve ${VLLM_MODEL} --host 127.0.0.1 --port 8000 $VLLM_ARGS
+Restart=on-failure
+RestartSec=10
+UMask=0077
+TimeoutStopSec=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/nvidiactl rw
+DeviceAllow=/dev/nvidia0 rw
+DeviceAllow=/dev/nvidia-uvm rw
+DeviceAllow=/dev/nvidia-uvm-tools rw
+ReadWritePaths=/var/lib/dexmart-rag/vllm
+ReadOnlyPaths=/var/lib/dexmart-rag/hf-cache
+InaccessiblePaths=-/var/lib/dexmart-rag/logs -/var/lib/dexmart-rag-handoff -/var/lib/dexmart-rag-export -/data/backup/dexmart-rag
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+AmbientCapabilities=

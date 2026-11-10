@@ -1,0 +1,35 @@
+# Prod-1 item 9 (backend t48): the worker %i runs the DEMO engine on CUDA in the vLLM venv (CUDA torch) and reaches the
+# answer model on loopback only (AF_INET; the nftables rule drops every non-loopback packet of user dexrag).
+# No start gate (no window, iGPU or memory gate on t48), no worker timers; install.sh puts this file in place of the
+# search worker unit of the same name.
+[Unit]
+Description=Dexmart RAG worker %i (Prod-1 t48)
+After=dexmart-rag-web.service dexmart-rag-vllm.service
+
+[Service]
+User=dexrag
+Group=dexrag
+EnvironmentFile=/etc/dexmart-rag.env
+Environment=PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+WorkingDirectory=/opt/dexmart-rag/app
+ExecStart=/opt/dexmart-rag/venv-llm/bin/python -m deploy.worker --level %i
+Restart=on-failure
+RestartSec=5
+UMask=0077
+# above the think budget (240 s): on SIGTERM the worker stops accepting and finishes its queue first
+TimeoutStopSec=300
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/nvidiactl rw
+DeviceAllow=/dev/nvidia0 rw
+DeviceAllow=/dev/nvidia-uvm rw
+DeviceAllow=/dev/nvidia-uvm-tools rw
+ReadWritePaths=/var/lib/dexmart-rag
+ReadOnlyPaths=/var/lib/dexmart-rag-anchor
+InaccessiblePaths=-/var/lib/dexmart-rag-export -/data/backup/dexmart-rag
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=

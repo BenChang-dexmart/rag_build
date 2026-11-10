@@ -261,6 +261,14 @@ class LogStore:
             return write_handoff(self.cfg.handoff, {"kind": kind, "segment": self.segment, "file": self.active.name,
                                                     "seq": self.seq - 1, "sha256": self.prev, "count": self.count}, self.clock)
 
+    def close_if_before(self, date: str) -> dict | None:
+        """Close the active segment when its day is before `date` (ISO), checked under the lock: an append that rolled
+        the day over first leaves nothing to close."""
+        with self.lock:
+            if self.active is not None and self.active.name[4:14] < date:
+                return self.close_day()
+            return None
+
     def close_day(self, out_of_cycle: bool = False) -> dict:
         """Item 16 steps 1-5 on the open segment (out_of_cycle: into .s<k>.closed.jsonl, then a new segment)."""
         with self.lock:
