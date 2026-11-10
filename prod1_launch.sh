@@ -6,7 +6,8 @@
 # Refuses when fewer minutes remain before 21:30 Taiwan than the session plan (gpu_prod1.py plan), or when an engine
 # file differs from the 2997be4 baseline beyond the tidy's one CODE line in mvp3_gpu.py (MILESTONES Prod-1 9b).
 # Order (review fix 4): the 206 file is checked on the host, the pack uploaded, unpacked and verified, and only then the
-# job starts; the job stops the DEMO itself under its shutdown trap. A failure here leaves the host as it was (DEMO up).
+# job starts; the job stops a DEMO unit itself (when one exists) under its shutdown trap. A failure here changes nothing
+# on the host but /home/ubuntu/prod1.
 # PROD1_TMP is for the CPU tests only.
 set -euo pipefail
 cd /data/Dexmart/rag
@@ -16,7 +17,7 @@ if [ "${1:-}" = --dry-run ]; then
   echo 'check: python3 gpu_prod1.py check-launch (plan vs minutes left before 21:30 Taiwan); git diff 2997be4..<commit> on the engine files'
   echo "pack: git archive <commit> + deploy/.source_commit -> $TMPD/pack-<commit>.tar.gz"
   echo 'host (ssh -p 2222 ubuntu@127.0.0.1): test -s <206 file>; upload; unpack to /home/ubuntu/prod1/pack and verify its commit'
-  echo 'host: setsid nohup bash gpu_prod1.sh <206 file> <deadline> (detached; stops the DEMO, shuts the host down itself)'
+  echo 'host: setsid nohup bash gpu_prod1.sh <206 file> <deadline> (detached; stops a DEMO unit if any, restores the 2997be4 tree, shuts the host down itself)'
   echo 'local: setsid nohup bash prod1_watch.sh (fetch only; restart it any time)'
   exit 0
 fi

@@ -33,6 +33,12 @@ die() { echo "REFUSED: $*" >&2; exit 1; }
 if [[ "$BACKEND" == t48 ]]; then
   [[ -f "$T48_CONFIG" && -x "$LLM_VENV/bin/python" && -d "$HF_FROM" ]] || die "t48 needs --t48-config FILE, --llm-venv DIR, --hf-from DIR"
 fi
+# the web port: 8443 (search); on t48 the config's web_port when it has one (Prod-1 host fix 5: 8443 is the GPU host's
+# remote desktop). An assignment: a config python cannot read stops here.
+PORT=8443
+if [[ "$BACKEND" == t48 ]]; then
+  PORT=$(python3 -c 'import json, sys; print(int(json.load(open(sys.argv[1])).get("web_port", 8443)))' "$T48_CONFIG")
+fi
 if [[ $DRY -eq 1 ]]; then
   if [[ "$BACKEND" == t48 ]]; then
     cat <<PLAN
@@ -44,7 +50,7 @@ dry run, backend t48, source $SRC (nothing is changed)
  5. model snapshots named in $T48_CONFIG, from $HF_FROM -> /var/lib/dexmart-rag/hf-cache/hub (snapshots/<revision> only)
  6. /etc/dexmart-rag.env (+ HF_HUB_CACHE); /etc/dexmart-rag-vllm.env from llm_model + vllm_args; /opt/dexmart-rag/t48-config.json
  7. TLS for $HOST / $IP
- 8. firewall: 8443 from $SUBNET; nftables: dexrag outbound loopback only
+ 8. firewall: $PORT from $SUBNET; nftables: dexrag outbound loopback only (web port $PORT: DEXRAG_PORT)
  9. warm load of the engine as dexrag (writes index_mvp3/demo_m3_chunks.pt), then release build --backend t48 + switch
 10. units: web, vLLM, t48 worker, anchor / backup / daily / docgap timers; started, not enabled at boot
 PLAN
@@ -119,7 +125,9 @@ rsync -a --delete \
   --exclude '.git' --exclude 'eval/holdout*' --exclude 'reviews/' --exclude 'tech file/' --exclude 'spike/' \
   --exclude '.venv/' --exclude 'deploy/.venv/' --exclude 'gpu_job/' --exclude '__pycache__/' --exclude 'index/gpu-sealed*' \
   "$SRC/" "$APP/"
-chown -R root:root "$APP"; chmod -R go-w "$APP"
+# a+rX: the pack and the staged index may arrive 700/600 (the GPU job runs under umask 077) and the services read
+# $APP as dexrag and dexrag-anchor (host-fix review)
+chown -R root:root "$APP"; chmod -R a+rX,go-w "$APP"
 # deploy/release.py reads the git commit and .git is not copied: write it from a real checkout only (a failed git
 # stops here, set -e); a pack keeps the deploy/.source_commit it came with; none or an empty one refuses (step c fix 1)
 # source-commit begin
@@ -202,6 +210,7 @@ PYTHONDONTWRITEBYTECODE=1
 EOF
 if [[ "$BACKEND" == t48 ]]; then
   echo "HF_HUB_CACHE=$STATE/hf-cache/hub" >> /etc/dexmart-rag.env
+  echo "DEXRAG_PORT=$PORT" >> /etc/dexmart-rag.env
   # the vLLM unit's model id and launch arguments, from the t48 config that the release pins (vllm_args)
   python3 -c 'import json, sys; c = json.load(open(sys.argv[1])); print("VLLM_MODEL=" + c["llm_model"]); print("VLLM_ARGS=" + " ".join((k + " " + str(v)).strip() for k, v in c["vllm_args"].items()))' "$T48_CONFIG" > /etc/dexmart-rag-vllm.env
   chmod 0644 /etc/dexmart-rag-vllm.env
@@ -215,10 +224,10 @@ if [[ ! -f "$STATE/tls/server.crt" ]]; then
 fi
 install -m 0644 "$STATE/tls/ca.crt" "$OPT/dexmart-rag-ca.crt"   # hand this file to the pilot users (README)
 
-step "8. firewall: 8443/tcp from $SUBNET only; dexrag outbound: loopback + replies only"
+step "8. firewall: $PORT/tcp from $SUBNET only; dexrag outbound: loopback + replies only"
 if command -v ufw >/dev/null; then
-  ufw allow from "$SUBNET" to any port 8443 proto tcp
-  ufw deny 8443/tcp
+  ufw allow from "$SUBNET" to any port "$PORT" proto tcp
+  ufw deny "$PORT/tcp"
 fi
 # ufw cannot match by uid, so the outbound rule for dexrag uses nftables (item 29)
 mkdir -p /etc/nftables.d
@@ -243,7 +252,7 @@ CACHE="$APP/index_mvp3/demo_m3_chunks.pt"
 before=$(sha256sum "$CACHE" 2>/dev/null | cut -d' ' -f1 || true)
 chown -R dexrag:dexrag "$APP/index_mvp3"
 (cd "$APP" && asd /opt/dexmart-rag/venv-llm/bin/python -c 'from deploy.config import T48, apply_env; apply_env(T48["env"]); from demo.server import DemoEngine; DemoEngine(device="cuda")')
-chown -R root:root "$APP/index_mvp3"; chmod -R go-w "$APP/index_mvp3"
+chown -R root:root "$APP/index_mvp3"; chmod -R a+rX,go-w "$APP/index_mvp3"
 after=$(sha256sum "$CACHE" | cut -d' ' -f1)
 echo "cache before=${before:-absent} after=$after"
 RID=$(cd "$APP" && asd /opt/dexmart-rag/venv/bin/python -m deploy.release build --backend t48 --t48-config /opt/dexmart-rag/t48-config.json)
@@ -260,7 +269,7 @@ fi
 step "10. systemd units and timers"
 if [[ "$BACKEND" == t48 ]]; then
   # No worker start / stop / kill timers (no service window); the t48 worker unit replaces the search one; vLLM added.
-  # Started, not enabled: the GPU host is shared (the DEMO service starts at boot); enabling is a go-live step.
+  # Started, not enabled: the GPU host is a shared workstation; enabling is a go-live step.
   for f in "$APP"/deploy/install/*.service "$APP"/deploy/install/*.timer; do
     case "$(basename "$f")" in dexmart-rag-worker-*) continue;; esac
     install -m 0644 "$f" /etc/systemd/system/

@@ -129,6 +129,8 @@ class Config:
         env = {"state": "DEXRAG_STATE", "handoff": "DEXRAG_HANDOFF", "anchor": "DEXRAG_ANCHOR", "export": "DEXRAG_EXPORT",
                "backup": "DEXRAG_BACKUP", "releases": "DEXRAG_RELEASES", "hf_cache": "DEXRAG_HF_CACHE"}
         kw = {k: Path(os.environ[v]) for k, v in env.items() if os.environ.get(v)}
+        if os.environ.get("DEXRAG_PORT"):  # Prod-1 host fix 5: install.sh writes it on t48
+            kw["port"] = int(os.environ["DEXRAG_PORT"])
         return cls(**(kw | over))
 
     # --- paths under the state root ---

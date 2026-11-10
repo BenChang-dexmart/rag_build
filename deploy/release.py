@@ -59,8 +59,9 @@ T48_CODE = ("deploy", "retrieve.py", "embed.py", "mvp4.py", "reason.py", "mvp3_g
             "mvp_index.py", "demo", "mvp4_prompts", "llm1_prompts", "answer_check.py", "eval/benchmark.py", "eval/bv2.py",
             "cases.py", "graph1.py", "graph_r.py", "graph_r2.py", "llm1.py", "lookup_v3.py", "mvp_answer.py",
             "spec_v3.py", "tokenizer.py", "gen1_sets.py", "ingest.py", "corpus_v3")
-T48_DATA = ("index_mvp3", "index/spec_v3.jsonl", "index/graph1.jsonl", "index/graph_r2.jsonl", "index/cases.jsonl",
+T48_DATA = ("index_mvp3", "index/spec_v3.jsonl", "index/graph1.jsonl", "index/cases.jsonl",
             "index/lookup_v3.jsonl")  # gitignored files the engine reads; the commit pin covers the rest
+# (no index/graph_r2.jsonl: read only with DEXRAG_GRAPH2=1, which t48 pins absent, and not in the 2997be4 pack)
 T48_PROMPTS = ("mvp4_prompts", "llm1_prompts/mvp3/id_system.txt")  # mvp4.py:29, mvp3_gpu.py:35
 T48_ROLES = ("answer", "embedding", "reranker")  # item 8: exactly one model each (review fix 1)
 T48_RERANKER = "mxbai-rr-large"  # mvp3_gpu.RR (importing mvp3_gpu needs DEXRAG_MVP=3; engine_t48 asserts they are equal)

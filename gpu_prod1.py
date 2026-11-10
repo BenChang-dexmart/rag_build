@@ -28,6 +28,7 @@ import re
 import secrets
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -37,8 +38,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Asia/Taipei")
-PLAN = (("preflight", 4), ("install", 25), ("start", 10), ("egress", 1), ("regress_dev", 16), ("regress_sealed", 22),
-        ("drills", 20), ("load", 22), ("soak", 30), ("log", 10))  # minutes; item 9's estimate + the copies / warm load
+# minutes; item 9's estimate + the copies / warm load. Host fix 2026-11-11: preflight +1 for the 2997be4 restore that
+# gpu_prod1.sh runs first; install +5 for the encode-cache rebuild in the warm load (1,850 chunks through bge-m3 on
+# CUDA; not measured on this host: the session reports the real install minutes)
+PLAN = (("preflight", 5), ("install", 30), ("start", 10), ("egress", 1), ("regress_dev", 16), ("regress_sealed", 22),
+        ("drills", 20), ("load", 22), ("soak", 30), ("log", 10))
 LOG_RESERVE_MIN = 10
 LAUNCH_LIMIT = dt.time(21, 30)  # operator 2026-11-10: the launcher refuses when less than the plan remains before 21:30
 LOAD_STEPS = ((1, 3.0), (2, 3.0), (4, 3.0), (8, 3.0))  # (general users, minutes); then the mixed run
@@ -47,15 +51,23 @@ SOAK = (2, 30.0)
 
 OPT = Path("/opt/dexmart-rag")
 APP = OPT / "app"
-BASE = "https://127.0.0.1:8443"
+# host fix 5: 8443 is the shared workstation's remote desktop (DCV); the session's web port goes into the t48 config
+# (web_port), install.sh writes it to DEXRAG_PORT, and every phase reaches the web there (Session.base)
+WEB_PORT = 8800
 CA = str(OPT / "dexmart-rag-ca.crt")
 HUB = "/var/lib/dexmart-rag/hf-cache/hub"
 MODEL_NAME = "qwen3.6-27b-int4"  # the DEMO service's model (demo_switch_host.sh: demo/install.sh ... qwen3.6-27b-int4 40)
 TIER_GB = 40
-# The DEMO host's index, proven equal to the Fact-4 index (gpu_job/demo_2997be4/index_proof.json).
+# host fix 4: the GPU memory the session needs is the tier-40 card (gpu_demo.sh tier 40; llm1_host.tier_util: vLLM pool
+# + 9 GiB retrieval + 0.5 GiB driver = 40e9 bytes = 38,147 MiB); the remote-desktop agent is always on the GPU
+GPU_NEED_MIB = round(TIER_GB * 1e9 / 2 ** 20)
+ALLOWED_GPU_APPS = ("dcvagent",)  # host_facts 2026-11-11: /usr/lib/x86_64-linux-gnu/dcv/dcvagent, about 927 MiB
+# The DEMO host's index, proven equal to the Fact-4 index (gpu_job/demo_2997be4/index_proof.json). The encode cache of
+# that proof is gone (host_facts 2026-11-11); install.sh's warm load rebuilds it and the release pins the rebuilt one.
+# The proof's cache hash is recorded beside it, not compared (host fix 6).
 CHUNKS_SHA = "66c766a754e3247299ac50f0a4b1406a10bb2c492fa1c76e0485286a0a0d7d68"
-CACHE_SHA = "7bd482366520550fe26d46cda0ed69e9b8e3e326e4d0decb6378aa73183fdc26"
-INDEX_FILES = ("index/spec_v3.jsonl", "index/graph1.jsonl", "index/graph_r2.jsonl", "index/cases.jsonl", "index/lookup_v3.jsonl")
+PROOF_CACHE_SHA = "7bd482366520550fe26d46cda0ed69e9b8e3e326e4d0decb6378aa73183fdc26"
+INDEX_FILES = ("index/spec_v3.jsonl", "index/graph1.jsonl", "index/cases.jsonl", "index/lookup_v3.jsonl")  # = the pack's
 USERS = ["regress", "redacttest", "think0"] + [f"load{i}" for i in range(8)]
 UNITS = ("dexmart-rag-vllm.service", "dexmart-rag-web.service", "dexmart-rag-worker@L3.service", "dexmart-rag-anchor.timer",
          "dexmart-rag-backup.timer", "dexmart-rag-daily.timer", "dexmart-rag-docgap-rd.timer",
@@ -239,19 +251,32 @@ class Host:
                 "same_fs": os.stat("/var/lib").st_dev == os.stat("/opt").st_dev,
                 "nft": bool(shutil.which("nft") or Path("/usr/sbin/nft").exists()),
                 "devices_missing": [d for d in devices if not Path(d).exists()],
+                "devices_present_not_allowed": sorted(str(x) for x in Path("/dev").glob("nvidia*")
+                                                      if not x.is_dir() and str(x) not in devices)
+                + sorted(str(x) for x in Path("/dev").glob("nvidia-caps/*")),  # reported only
                 "home_paths": [f"{f.name}: {x.strip()[:80]}" for f in marks
                                for x in f.read_text(errors="replace").splitlines() if "/home/" in x]}
 
-    def client(self):
+    def client(self, base: str):
         sys.path.insert(0, str(self.src))
         from deploy import load
-        return load.Client(BASE, CA, timeout=330)
+        return load.Client(base, CA, timeout=330)
 
-    def readyz(self) -> int:
+    def readyz(self, base: str) -> int:
         try:
-            return self.client().get("/readyz").status_code
+            return self.client(base).get("/readyz").status_code
         except OSError:
             return 0
+
+    def port_in_use(self, port: int) -> bool:
+        """Something listens on the port (the web binds 0.0.0.0, deploy.config.Config.host)."""
+        with socket.socket() as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                s.bind(("0.0.0.0", port))
+            except OSError:
+                return True
+        return False
 
     def sleep(self, s: float) -> None:
         time.sleep(s)
@@ -342,7 +367,7 @@ class Session:
     def wait_ready(self, limit_s: float) -> float:
         t0 = self.h.now()
         while self.h.now() - t0 < limit_s and self.h.now() < self.end:  # never past the session end (review fix 5)
-            if self.h.readyz() == 200:
+            if self.h.readyz(self.base()) == 200:
                 return round(self.h.now() - t0, 1)
             n = self.h.run(["systemctl", "show", "-p", "NRestarts", "--value", "dexmart-rag-vllm.service"], check=False)
             if int(n.stdout.strip() or 0) > 3:  # e.g. CUDA devices not reachable from the unit: fail now, not in 20 min
@@ -353,10 +378,17 @@ class Session:
     def creds(self) -> dict:
         return json.loads((self.priv / "creds.json").read_text())
 
+    def port(self) -> int:
+        """The configured web port: the session's t48 config once preflight wrote it, before that the one it will write."""
+        return json.loads(self.conf_path.read_text())["web_port"] if self.conf_path.exists() else WEB_PORT
+
+    def base(self) -> str:
+        return f"https://127.0.0.1:{self.port()}"
+
     def client(self, user: str):
         sys.path.insert(0, str(self.src))
         from deploy import load
-        c = self.h.client()
+        c = self.h.client(self.base())
         load.login(c, user, self.creds()[user])
         return c
 
@@ -368,11 +400,20 @@ class Session:
         r = self.h.run(["systemctl", "is-active", "dexmart-demo"], check=False)
         if r.stdout.strip() in ("active", "activating", "reloading"):
             raise Refused("dexmart-demo is running")
-        for _ in range(6):  # gpu_prod1.sh stopped the DEMO a moment ago: its GPU memory may still be in release
-            if not self.h.run(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"]).stdout.strip():
+        if self.h.port_in_use(self.port()):  # host fix 5: before the install and before a resumed start
+            raise Refused(f"port {self.port()} is already in use")
+        for _ in range(6):  # a DEMO stopped a moment ago may still be releasing its GPU memory
+            apps = self.h.run(["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory",
+                               "--format=csv,noheader,nounits"]).stdout
+            other = sorted({Path(x.split(",")[1].strip()).name for x in apps.splitlines() if x.strip()} - set(ALLOWED_GPU_APPS))
+            total, free = (float(v) for v in self.h.run(["nvidia-smi", "--query-gpu=memory.total,memory.free",
+                                                         "--format=csv,noheader,nounits"]).stdout.splitlines()[0].split(","))
+            need = min(GPU_NEED_MIB, total)
+            if not other and free >= need:
                 return
             self.h.sleep(5)
-        raise Refused("the GPU has compute processes")
+        raise Refused(f"the GPU has other compute processes: {', '.join(other)}" if other
+                      else f"GPU memory free {free:.0f} MiB < {need:.0f} MiB (tier {TIER_GB} GB)")
 
     def start_units(self) -> float:
         self.h.sudo("bash", "-c", "nft list table inet dexmart_rag >/dev/null 2>&1 || nft -f /etc/nftables.d/dexmart-rag.nft")
@@ -381,6 +422,8 @@ class Session:
 
     # --- phases ---
     def p_preflight(self) -> dict:
+        if not (self.sealed_q.is_file() and self.sealed_q.stat().st_size):  # host fix 7
+            raise Refused("the 206 question file is missing or empty")
         sys.path.insert(0, str(self.src))
         from deploy import release
         snaps = {}
@@ -397,10 +440,8 @@ class Session:
         n_sealed = len([r for r in rows(self.sealed_q) if r.get("id") and r.get("question")])
         n_dev = len(rows(self.dev_q))
         if sha256_file(self.index_from / "index_mvp3" / "chunks.jsonl") != CHUNKS_SHA:
-            raise Refused("the DEMO index is not the proven Fact-4 index")
-        cache = self.index_from / "index_mvp3" / "demo_m3_chunks.pt"
-        cache_ok = cache.exists() and sha256_file(cache) == CACHE_SHA  # absent or other: install.sh's warm load writes it
-        # stage the DEMO's index into the pack before install.sh copies it (its rsync --delete would drop a later copy)
+            raise Refused("the restored index is not the proven Fact-4 index")
+        # stage the restored index into the pack before install.sh copies it (its rsync --delete would drop a later copy)
         shutil.rmtree(self.src / "index_mvp3", ignore_errors=True)
         shutil.copytree(self.index_from / "index_mvp3", self.src / "index_mvp3")
         (self.src / "index").mkdir(exist_ok=True)
@@ -418,10 +459,11 @@ class Session:
                               "--generation-config": "vllm", "--max-model-len": "24576", "--max-num-seqs": "8",
                               "--gpu-memory-utilization": util, "--language-model-only": ""},
                 "rate": {"per_min": 10 ** 6, "per_day": 10 ** 6},  # item 9d: a test release whose limits do not trigger
+                "web_port": WEB_PORT,  # host fix 5: install.sh -> DEXRAG_PORT
                 "requirements": [str(OPT / "venv-llm.freeze.txt")]}
         self.conf_path.write_text(json.dumps(conf, indent=1) + "\n")
-        return {"sealed_rows": n_sealed, "dev_rows": n_dev, "index_chunks_sha_ok": True, "demo_cache_sha_ok": cache_ok,
-                "gpu_memory_utilization": util, "host_facts_gb": {k: round(v / 2 ** 30, 1) for k, v in facts.items()
+        return {"sealed_rows": n_sealed, "dev_rows": n_dev, "index_chunks_sha_ok": True, "web_port": WEB_PORT,
+                "gpu_memory_utilization": util, "devices_present_not_allowed": facts["devices_present_not_allowed"], "host_facts_gb": {k: round(v / 2 ** 30, 1) for k, v in facts.items()
                                                                   if k.startswith(("need", "free"))}}
 
     def p_install(self) -> dict:
@@ -433,7 +475,10 @@ class Session:
         lines = [x for x in r.stdout.splitlines() if x.startswith(("release ", "cache "))]
         rid = next(x.split()[1] for x in lines if x.startswith("release "))
         (self.priv / "release_id").write_text(rid)
-        return {"release_id": rid, "cache": [x for x in lines if x.startswith("cache ")], "minutes": round((self.h.now() - t0) / 60, 1)}
+        cache = dict(kv.split("=", 1) for x in lines if x.startswith("cache ") for kv in x.split()[1:])
+        # host fix 6: the rebuilt cache (pinned in the release) beside the proof's, recorded, not compared
+        return {"release_id": rid, "cache_before": cache.get("before"), "cache_rebuilt_sha256": cache.get("after"),
+                "proof_cache_sha256": PROOF_CACHE_SHA, "minutes": round((self.h.now() - t0) / 60, 1)}
 
     def p_start(self) -> dict:
         cr = self.creds() if (self.priv / "creds.json").exists() else {}
@@ -519,7 +564,7 @@ class Session:
             t.join(400)
             r = box.get("r")
             b = r.json() if r is not None else {}
-            ready_while_down = self.h.readyz()
+            ready_while_down = self.h.readyz(self.base())
             t0 = self.h.now()
             self.h.sudo("systemctl", "start", "dexmart-rag-vllm.service")
             back = self.wait_ready(1200)
@@ -576,7 +621,7 @@ class Session:
             raise Refused(f"load {name}: the current release is not the session's release")
         cr = self.creds()
         accounts = ([("think0", cr["think0"])] if think_users else []) + [(f"load{i}", cr[f"load{i}"]) for i in range(general_users)]
-        res = load.t48_load(self.h.client, accounts, minutes, load.questions(self.dev_q), load.questions(load.DEV_G3),
+        res = load.t48_load(lambda: self.h.client(self.base()), accounts, minutes, load.questions(self.dev_q), load.questions(load.DEV_G3),
                             think_users, rss=load.unit_rss_mb, clock=self.h.now)
         d = self.pub / "load"
         d.mkdir(exist_ok=True)
@@ -649,7 +694,7 @@ def main() -> int:
     r.add_argument("--dev-questions", type=Path, default=Path("eval/mvp3_dev.jsonl"))
     r.add_argument("--deadline", default="21:15", help="HH:MM Taiwan today, or ISO with zone")
     r.add_argument("--cap-min", type=float, default=180)
-    r.add_argument("--index-from", type=Path, default=Path("/home/ubuntu/rag"), help="the DEMO install (index_mvp3, index/)")
+    r.add_argument("--index-from", type=Path, default=Path("/home/ubuntu/rag"), help="the 2997be4 tree gpu_restore_2997be4.sh restored (index_mvp3, index/)")
     r.add_argument("--hf-from", type=Path, default=Path("/home/ubuntu/.cache/huggingface/hub"))
     r.add_argument("--llm-venv", type=Path, default=Path("/home/ubuntu/rag/.venv-llm"))
     a = ap.parse_args()

@@ -33,6 +33,13 @@ spec.loader.exec_module(G)
 EST = dict(G.PLAN)
 
 
+DCV = "4242, /usr/lib/x86_64-linux-gnu/dcv/dcvagent, 927\n"  # host_facts 2026-11-11: always on the GPU
+
+
+def gpu_out(cmd, apps=DCV, mem="46068, 44969\n") -> str:
+    return mem if "--query-gpu=memory.total,memory.free" in cmd else apps
+
+
 class StubHost:
     """Clock in seconds from 0; every command recorded; nothing runs."""
 
@@ -47,12 +54,15 @@ class StubHost:
 
     def run(self, cmd, input=None, timeout=None, cwd=None, check=True):
         self.cmds.append(list(cmd))
-        return SimpleNamespace(stdout="" if cmd[0] == "nvidia-smi" else "0\n", returncode=0)  # GPU free, DEMO inactive
+        return SimpleNamespace(stdout=gpu_out(cmd) if cmd[0] == "nvidia-smi" else "0\n", returncode=0)  # DEMO inactive
+
+    def port_in_use(self, port):
+        return False
 
     def sudo(self, *cmd, **kw):
         return self.run(["sudo", *cmd], **kw)
 
-    def readyz(self):
+    def readyz(self, base=None):
         return 200
 
 
@@ -104,13 +114,13 @@ class TestSession(unittest.TestCase):
         self.assertTrue(all((s.pub / p / "COMPLETE").exists() for p in EST))
 
     def test_9_deadline_cuts_the_late_phases_and_the_soak_but_keeps_the_log(self):
-        s = self.session(100)  # 78 min to the end of the regression; 22 left: drills / load do not fit, soak gets 10
+        s = self.session(106)  # 84 min to the end of the regression; 22 left: drills / load do not fit, soak gets 10
         summary = s.run()
         self.assertEqual(summary["phases"]["drills"], "cut: deadline")
         self.assertEqual(summary["phases"]["load"], "cut: deadline")
         self.assertIn("loadrun:soak:10.0", s.calls)
         self.assertEqual(s.calls[-1], "log")
-        self.assertLessEqual(self.host.t, 100 * 60)
+        self.assertLessEqual(self.host.t, 106 * 60)
         r = json.loads((s.pub / "soak" / "result.json").read_text())
         self.assertEqual((r["minutes"], r["cut"]), (10.0, True))
 
@@ -195,7 +205,7 @@ class ShellHost(StubHost):
     def sleep(self, s):
         pass
 
-    def client(self):
+    def client(self, base=None):
         return TestClient(self.svc.app, base_url="https://testserver")
 
     current = "rid-main"
@@ -210,7 +220,7 @@ class ShellHost(StubHost):
             self.current = cmd[-1]
         out = ('{"public": "blocked", "loopback": "ok"}' if "socket.create_connection" in s else
                '{"files_scanned": 3, "entries_of_the_request": 1, "fields_left": [], "passed": true}'
-               if "entries_of_the_request" in s else "" if cmd[0] == "nvidia-smi" else
+               if "entries_of_the_request" in s else gpu_out(cmd) if cmd[0] == "nvidia-smi" else
                '{"ok": true, "n_records": 9} 0 errors' if "dexrag-ctl verify" in s else
                '{"release_id_ok": true, "access_levels_ok": true, "pins_ok": true, "pin_errors": []}' if "release verify" in s else
                "drill-rid" if "release build" in s else "0")
@@ -241,7 +251,7 @@ class TestHostPhasesSmoke(unittest.TestCase):
             s = G.Session(d / "work", ShellHost(svc), time.time() + 3600, d / "sealed.jsonl", d / "dev.jsonl", d, d, d, REPO)
             (s.priv / "creds.json").write_text(json.dumps(svc.pw))
             (s.priv / "release_id").write_text("rid-main")
-            s.conf_path.write_text("{}")
+            s.conf_path.write_text('{"web_port": 8800}')
             for p in ("preflight", "install"):
                 (s.pub / p).mkdir(parents=True)
                 (s.pub / p / "COMPLETE").touch()
@@ -526,8 +536,14 @@ class TestFix2To5JobShell(unittest.TestCase):
         self.d = H.tmp_cfg()[1]
         self.root = self.d / "prod1"
         (self.root / "pack").mkdir(parents=True)
-        self.env = os.environ | stubs(self.d, sudo="", sleep="", timeout='exit "${TIMEOUT_RC:-0}"', date=FAKE_DATE) | {
-            "PROD1_ROOT": str(self.root)}
+        self.env = os.environ | stubs(
+            self.d, sudo='[ "$*" = "systemctl stop dexmart-demo" ] && exit "${STOP_RC:-0}"; exit 0',
+            systemctl='echo "${DEMO_LOADSTATE:-not-found}"',  # host_facts 2026-11-11: no dexmart-demo unit
+            sleep="",  # the bounded restore runs the pack's restore script; every other timeout is the driver
+            timeout='case "$*" in *gpu_restore_2997be4.sh*) shift 3; exec "$@";; esac; exit "${TIMEOUT_RC:-0}"',
+            date=FAKE_DATE) | {"PROD1_ROOT": str(self.root)}
+        restore = self.root / "pack" / "gpu_restore_2997be4.sh"  # the pack's own copy; tested by TestHostFix1Restore
+        restore.write_text('echo "restore $*" >> "$STUB_LOG"; echo "restore 2997be4: present"; exit "${RESTORE_RC:-0}"\n')
         self.sealed = self.d / "s.jsonl"
         self.sealed.write_text('{"id": "a"}\n')
         self.pub = self.root / "out" / "public"
@@ -543,18 +559,32 @@ class TestFix2To5JobShell(unittest.TestCase):
     def done(self) -> dict:
         return json.loads((self.pub / "DONE").read_text())
 
+    def jc(self) -> list:
+        """The job's calls without the line of the bounded-restore wrapper (asserted on its own)."""
+        return [x for x in calls(self.d) if "gpu_restore_2997be4.sh" not in x]
+
+    def test_host_review_the_restore_is_bounded_and_the_limit_is_taken_after_it(self):
+        self.assertEqual(self.job().returncode, 0)
+        c = calls(self.d)
+        self.assertEqual(c[1], "timeout --signal=TERM --kill-after=30s 600s bash gpu_restore_2997be4.sh "
+                               "/home/ubuntu/demo_2997be4_upload/mvp3_job_demo_2997be4.tgz /home/ubuntu/rag")
+        text = (REPO / "gpu_prod1.sh").read_text()
+        self.assertGreater(text.rindex("LIMIT=$(( 21*3600"), text.index("gpu_restore_2997be4.sh \\"))  # recomputed after it
+
     def test_fix2_4_5_the_job_stops_the_demo_waits_for_the_watcher_and_shuts_down_now(self):
         r = self.job()
         self.assertEqual(r.returncode, 0, r.stderr)
-        c = calls(self.d)
-        self.assertEqual(c[0], "sudo systemctl stop dexmart-demo")
-        self.assertTrue(c[1].startswith("timeout --signal=TERM --kill-after=60s 11700s "), c[1])  # 18:00: the 3h15m cap
-        self.assertEqual(c[2:], ["sleep 150", "sudo shutdown -h now"])  # DONE first, two watcher rounds, then at once
+        c = self.jc()
+        self.assertEqual(c[:2], ["systemctl show -p LoadState --value dexmart-demo",  # not found: nothing to stop
+                                 "restore /home/ubuntu/demo_2997be4_upload/mvp3_job_demo_2997be4.tgz /home/ubuntu/rag"])
+        self.assertTrue(c[2].startswith("timeout --signal=TERM --kill-after=60s 11700s "), c[2])  # 18:00: the 3h15m cap
+        self.assertEqual(c[3:], ["sleep 150", "sudo shutdown -h now"])  # DONE first, two watcher rounds, then at once
+        self.assertIn("restore 2997be4: present", (self.pub / "job.log").read_text())
         self.assertEqual((self.done()["session"], self.done()["exit_status"]), ((self.pub / "STARTED").read_text().strip(), 0))
         self.assertNotIn("+5", (REPO / "gpu_prod1.sh").read_text())  # no scheduled shutdown (its nologin blocks ssh)
         self.job(now=(20, 0), TIMEOUT_RC="124")
-        self.assertTrue(calls(self.d)[1].startswith("timeout --signal=TERM --kill-after=60s 5190s "))  # 21:30 - 210 s
-        self.assertEqual((self.done()["exit_status"], calls(self.d)[-1]), (124, "sudo shutdown -h now"))
+        self.assertTrue(self.jc()[2].startswith("timeout --signal=TERM --kill-after=60s 5190s "))  # 21:30 - 210 s
+        self.assertEqual((self.done()["exit_status"], self.jc()[-1]), (124, "sudo shutdown -h now"))
 
     def test_fix4_5_refusals_write_done_and_shut_down_without_touching_the_demo(self):
         for sealed, now, args, msg in ((self.d / "missing.jsonl", (18, 0), (), "sealed question file missing"),
@@ -566,6 +596,21 @@ class TestFix2To5JobShell(unittest.TestCase):
                 self.assertEqual(calls(self.d), ["sleep 150", "sudo shutdown -h now"])
                 self.assertEqual(self.done()["exit_status"], 1)
                 self.assertIn(msg, (self.pub / "job.log").read_text())
+
+    def test_host_fix2_3_a_demo_unit_that_exists_is_stopped_and_a_failed_stop_or_restore_ends_the_session(self):
+        r = self.job(DEMO_LOADSTATE="loaded")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.jc()[1:3], ["sudo systemctl stop dexmart-demo",
+                                              "restore /home/ubuntu/demo_2997be4_upload/mvp3_job_demo_2997be4.tgz /home/ubuntu/rag"])
+        for env, last in (({"DEMO_LOADSTATE": "loaded", "STOP_RC": "1"}, "sudo systemctl stop dexmart-demo"),
+                          ({"RESTORE_RC": "1"}, "restore /home/ubuntu/demo_2997be4_upload/mvp3_job_demo_2997be4.tgz /home/ubuntu/rag")):
+            with self.subTest(env=env):
+                r = self.job(**env)
+                self.assertNotEqual(r.returncode, 0)
+                c = self.jc()
+                self.assertEqual(c[-3:], [last, "sleep 150", "sudo shutdown -h now"])  # nothing runs on a half host
+                self.assertFalse([x for x in c if x.startswith("timeout")])
+                self.assertNotEqual(self.done()["exit_status"], 0)
 
     def test_fix4_a_second_start_leaves_the_running_job_alone(self):
         (self.root / "out" / "private").mkdir(parents=True)
@@ -697,9 +742,11 @@ class TestFix3Resume(unittest.TestCase):
         s = self.session(h, ("preflight", "install", "start", "egress"))
         summary = s.run()
         cmds = [" ".join(c) for c in h.cmds]
-        self.assertEqual(cmds[:2], ["systemctl is-active dexmart-demo", "nvidia-smi --query-compute-apps=pid --format=csv,noheader"])
-        self.assertIn("nft -f /etc/nftables.d/dexmart-rag.nft", cmds[2])  # the egress rule does not survive the reboot
-        self.assertEqual(cmds[3], "sudo systemctl start " + " ".join(G.UNITS))
+        self.assertEqual(cmds[:3], ["systemctl is-active dexmart-demo",
+                                    "nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader,nounits",
+                                    "nvidia-smi --query-gpu=memory.total,memory.free --format=csv,noheader,nounits"])
+        self.assertIn("nft -f /etc/nftables.d/dexmart-rag.nft", cmds[3])  # the egress rule does not survive the reboot
+        self.assertEqual(cmds[4], "sudo systemctl start " + " ".join(G.UNITS))
         self.assertEqual((s.calls[0], summary["resumed_ready_after_s"]), ("regress_dev", 0))
         h2 = StubHost()
         self.session(h2, work="work2").run()  # a first run: the same host checks, the install starts the units
@@ -786,7 +833,7 @@ class TestFix5Kill(unittest.TestCase):
                 self.reaped.append(p)
                 return ""
 
-            def readyz(self):
+            def readyz(self, base=None):
                 return 0
         h = Hung()
         s = G.Session(self.d / "work", h, 8 * 60, self.d / "s", self.d / "d", self.d, self.d, self.d, REPO)
@@ -857,7 +904,7 @@ class TestFix8And9(unittest.TestCase):
             h = ShellHost(None)
             s = G.Session(d / "work", h, time.time() + 3600, d / "s.jsonl", d / "dev.jsonl", d, d, d, REPO)
             (s.priv / "release_id").write_text("rid-main")
-            s.conf_path.write_text("{}")
+            s.conf_path.write_text('{"web_port": 8800}')
             ok = SimpleNamespace(status_code=200, json=lambda: {"status": "answer"})
             s.client = lambda user: SimpleNamespace(post=lambda *a, **k: ok)
             seen = []
@@ -912,6 +959,7 @@ class TestPreflightHostFacts(unittest.TestCase):
                 (hub / ("models--" + repo.replace("/", "--")) / "snapshots" / rev).mkdir(parents=True)
             h = StubHost()
             h.facts = lambda *a: good | {"nft": False}
+            (d / "s").write_text('{"id": "a"}\n')
             s = Recording(d / "work", h, (G.plan_minutes() + 5) * 60, d / "s", d / "d", d, hub, venv, d / "src")
             s.calls = []
             s.p_preflight = G.Session.p_preflight.__get__(s)
@@ -921,6 +969,232 @@ class TestPreflightHostFacts(unittest.TestCase):
             self.assertIn("no nft command", (s.pub / "job.log").read_text())
         finally:
             H.cleanup(d)
+
+
+# --- host fix round (2026-11-11, docs/briefs/2026-11-11/prod1_host_fix.md) ------------------------------------------
+
+PACK_2997 = Path("/data/Dexmart/rag-post/gpu_job/mvp3_job_demo_2997be4.tgz")  # a local copy of the host's pack
+MANIFEST_2997 = Path("/data/Dexmart/rag-post/gpu_job/mvp3_job_demo_2997be4.manifest.json")
+REV_2997 = "2997be499f93630fe8fa299d5debad9505664e12"
+
+
+def tiny_pack(path: Path, files: dict, manifest: dict | None = None, link: str | None = None) -> None:
+    """A small tgz in the pack's layout (demo_switch.pack: files + demo_manifest.json with their sha256)."""
+    import hashlib
+    import tarfile
+    m = manifest or {"revision": REV_2997, "files": {k: hashlib.sha256(v).hexdigest() for k, v in files.items()}}
+    with tarfile.open(path, "w:gz") as t:
+        for name, data in list(files.items()) + [("demo_manifest.json", json.dumps(m).encode())]:
+            ti = tarfile.TarInfo(name)
+            ti.size = len(data)
+            t.addfile(ti, io.BytesIO(data))
+        if link:
+            ti = tarfile.TarInfo(link)
+            ti.type, ti.linkname = tarfile.SYMTYPE, "/etc/passwd"
+            t.addfile(ti)
+
+
+class TestHostFix1Restore(unittest.TestCase):
+    """gpu_restore_2997be4.sh itself, against temporary install directories."""
+
+    def setUp(self):
+        self.d = H.tmp_cfg()[1]
+        self.dest = self.d / "rag"
+        for v in (".venv-llm/bin/python", ".venv-gpu/bin/python"):
+            (self.dest / v).parent.mkdir(parents=True)
+            (self.dest / v).write_text("venv " + v)
+        self.venv_ino = {v: (self.dest / v).stat().st_ino for v in (".venv-llm/bin/python", ".venv-gpu/bin/python")}
+
+    def test_host_review_a_restore_under_umask_077_stays_readable_for_the_service_user(self):
+        """The GPU job runs under umask 077; a 700/600 tree made the install's release build (as dexrag) fail."""
+        tgz = Path("/data/Dexmart/rag-post/gpu_job/mvp3_job_demo_2997be4.tgz")
+        if not tgz.exists():
+            self.skipTest("the 2997be4 pack is not on this machine")
+        r = subprocess.run(["bash", "-c", 'umask 077; exec bash "$0" "$1" "$2"', str(REPO / "gpu_restore_2997be4.sh"), str(tgz),
+                            str(self.dest)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(oct((self.dest / "index_mvp3").stat().st_mode & 0o777), "0o755")
+        self.assertEqual(oct((self.dest / "index_mvp3" / "chunks.jsonl").stat().st_mode & 0o044), "0o44")
+        text = (REPO / "deploy/install/install.sh").read_text()
+        self.assertEqual(text.count('chmod -R a+rX,go-w "$APP"'), 1)  # the copy, whatever modes the pack arrived with
+        self.assertEqual(text.count('chmod -R a+rX,go-w "$APP/index_mvp3"'), 1)  # after the warm load
+
+    def tearDown(self):
+        H.cleanup(self.d)
+
+    def restore(self, tgz) -> subprocess.CompletedProcess:
+        return subprocess.run(["bash", str(REPO / "gpu_restore_2997be4.sh"), str(tgz), str(self.dest)], capture_output=True,
+                              text=True, timeout=600)
+
+    def venvs_untouched(self):
+        for v, ino in self.venv_ino.items():
+            self.assertEqual(((self.dest / v).read_text(), (self.dest / v).stat().st_ino), ("venv " + v, ino))
+
+    def test_host_fix1_restore_verify_and_refusals_on_the_real_pack(self):
+        if not PACK_2997.exists():
+            self.skipTest("no local copy of the 2997be4 pack")
+        r = self.restore(PACK_2997)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.split(",")[:2], ["restore 2997be4: restored", " 787 files verified"])
+        self.assertTrue((self.dest / "index_mvp3" / "chunks.jsonl").is_file() and (self.dest / "reason.py").is_file())
+        self.assertFalse((self.dest / "index_mvp3" / "demo_m3_chunks.pt").exists())  # the pack has no encode cache
+        self.venvs_untouched()
+        r = self.restore(self.d / "gone.tgz")  # complete: no pack needed, everything verified again
+        self.assertEqual((r.returncode, r.stdout.split(",")[0]), (0, "restore 2997be4: present"))
+        f = self.dest / "corpus_v3" / "docs.json"
+        f.write_bytes(f.read_bytes() + b" ")
+        r = self.restore(PACK_2997)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("restore refused: a file differs from demo_manifest.json", r.stderr)
+        # an interrupted restore: chunks.jsonl there, no completion mark -> never taken for complete
+        (self.dest / ".restore-2997be4.done").unlink()
+        (self.dest / "reason.py").unlink()
+        r = self.restore(self.d / "gone.tgz")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("restore refused: the 2997be4 pack is missing or empty", r.stderr)
+        r = self.restore(PACK_2997)  # the next run with the pack repairs it
+        self.assertEqual((r.returncode, r.stdout.split(",")[0]), (0, "restore 2997be4: restored"), r.stderr)
+        self.venvs_untouched()
+
+    def test_host_fix1_a_failed_unpack_leaves_nothing_that_counts_as_complete(self):
+        if not PACK_2997.exists():
+            self.skipTest("no local copy of the 2997be4 pack")
+        cut = self.d / "cut.tgz"
+        cut.write_bytes(PACK_2997.read_bytes()[: 40 << 20])
+        r = self.restore(cut)
+        self.assertEqual(r.returncode, 1)
+        self.assertTrue(r.stderr.startswith("restore refused: "), r.stderr)
+        self.assertFalse((self.dest / ".restore-2997be4.done").exists())
+        self.assertFalse((self.dest / "index_mvp3").exists())
+        self.venvs_untouched()
+
+    def test_host_fix1_wrong_index_unsafe_members_and_the_venvs(self):
+        for name, kw, msg in (
+                ("wrong.tgz", {"files": {"index_mvp3/chunks.jsonl": b"{}\n", "reason.py": b"X = 1\n"}},
+                 "not the proven index"),
+                ("rev.tgz", {"files": {"reason.py": b"X\n"}, "manifest": {"revision": "0" * 40, "files": {}}},
+                 "does not verify"),
+                ("venv.tgz", {"files": {".venv-llm/bin/python": b"evil\n"}}, "unsafe member"),
+                ("dots.tgz", {"files": {"../escape.py": b"evil\n"}}, "unsafe member"),
+                ("link.tgz", {"files": {"reason.py": b"X\n"}, "link": "index_mvp3"}, "unsafe member")):
+            with self.subTest(name=name):
+                tiny_pack(self.d / name, **kw)
+                r = self.restore(self.d / name)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn(msg, r.stderr)
+                self.assertFalse((self.dest / ".restore-2997be4.done").exists())
+                self.assertFalse((self.d / "escape.py").exists())
+                self.venvs_untouched()
+        self.assertEqual(self.restore(self.d / "x.tgz").returncode, 1)
+        r = subprocess.run(["bash", str(REPO / "gpu_restore_2997be4.sh"), str(self.d / "x.tgz")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)  # the interface: exactly <pack tgz> <install dir>
+
+
+class TestHostFix4To7(unittest.TestCase):
+    def setUp(self):
+        self.d = H.tmp_cfg()[1]
+
+    def tearDown(self):
+        H.cleanup(self.d)
+
+    def session(self, host) -> G.Session:
+        return G.Session(self.d / "work", host, 3600, self.d / "s.jsonl", self.d / "d.jsonl", self.d, self.d, self.d, REPO)
+
+    def test_host_fix4_the_desktop_agent_is_allowed_another_process_or_too_little_memory_is_not(self):
+        self.assertEqual(G.GPU_NEED_MIB, 38147)  # 40e9 bytes: the tier-40 card of gpu_demo.sh / llm1_host.tier_util
+        from llm1_host import DRIVER_GIB, RETRIEVAL_GIB, tier_util
+        total = 46068 / 1024  # the L40S, host_facts
+        self.assertAlmostEqual(tier_util(40, total) * total + RETRIEVAL_GIB + DRIVER_GIB, G.GPU_NEED_MIB / 1024, places=2)
+
+        class Gpu(StubHost):
+            apps, mem = DCV, "46068, 44969\n"
+
+            def run(self, cmd, **kw):
+                r = super().run(cmd, **kw)
+                return SimpleNamespace(stdout=gpu_out(cmd, self.apps, self.mem), returncode=0) if cmd[0] == "nvidia-smi" else r
+        h = Gpu()
+        self.session(h).guard()  # the host at idle: dcvagent, 44,969 MiB free
+        h.apps = DCV + "77, /usr/bin/python3, 20000\n"
+        with self.assertRaisesRegex(G.Refused, "other compute processes: python3"):
+            self.session(h).guard()
+        h.apps, h.mem = DCV, "46068, 30000\n"
+        with self.assertRaisesRegex(G.Refused, "GPU memory free 30000 MiB < 38147 MiB"):
+            self.session(h).guard()
+        self.assertEqual(h.t, 2 * 6 * 5)  # each refusal polled for 30 s first
+
+    def test_host_fix5_the_web_port_comes_from_the_configuration(self):
+        import socket
+        h = G.Host(REPO, self.d)
+        with socket.socket() as s:
+            s.bind(("0.0.0.0", 0))
+            s.listen()
+            port = s.getsockname()[1]
+            self.assertTrue(h.port_in_use(port))
+        self.assertFalse(h.port_in_use(port))
+
+        class Busy(StubHost):
+            seen = []
+
+            def port_in_use(self, p):
+                self.seen.append(p)
+                return True
+        with self.assertRaisesRegex(G.Refused, "port 8800 is already in use"):
+            self.session(Busy()).guard()  # first run: the port preflight will configure
+        s = self.session(Busy())
+        s.conf_path.write_text(json.dumps({"web_port": 8811}))
+        with self.assertRaisesRegex(G.Refused, "port 8811 is already in use"):
+            s.guard()  # a resumed run: the configured one
+        bases = []
+
+        class Ready(StubHost):
+            def readyz(self, base=None):
+                bases.append(base)
+                return 200
+        s = self.session(Ready())
+        s.conf_path.write_text(json.dumps({"web_port": 8811}))
+        s.wait_ready(10)
+        self.assertEqual(bases, ["https://127.0.0.1:8811"])
+        code = [x.split("#")[0] for x in (REPO / "gpu_prod1.py").read_text().splitlines()]
+        self.assertFalse([x for x in code if "8443" in x])  # no literal port in the job
+        with mock.patch.dict(os.environ, {"DEXRAG_PORT": "8800"}):
+            from deploy.config import Config
+            self.assertEqual(Config.from_env().port, 8800)
+        text = (REPO / "deploy" / "install" / "install.sh").read_text()
+        block = text.split("\nPORT=8443\n")[1].split("\nfi\n")[0]
+        for conf, want in (({"web_port": 8800}, "8800"), ({}, "8443")):
+            (self.d / "c.json").write_text(json.dumps(conf))
+            r = subprocess.run(["bash", "-c", f'set -euo pipefail\nBACKEND=t48; T48_CONFIG="$1"\nPORT=8443\n{block}\nfi\necho "$PORT"',
+                                "_", str(self.d / "c.json")], capture_output=True, text=True)
+            self.assertEqual(r.stdout.strip(), want, r.stderr)
+        self.assertIn('echo "DEXRAG_PORT=$PORT" >> /etc/dexmart-rag.env', text)
+        self.assertIn('ufw allow from "$SUBNET" to any port "$PORT" proto tcp', text)
+
+    def test_host_fix6_the_rebuilt_cache_is_recorded_beside_the_proof_not_compared(self):
+        class Inst(StubHost):
+            def run(self, cmd, **kw):
+                super().run(cmd, **kw)
+                return SimpleNamespace(stdout="== 9.\ncache before=absent after=abc123\nrelease rid1\n", returncode=0)
+        s = self.session(Inst())
+        res = s.p_install()
+        self.assertEqual((res["release_id"], res["cache_before"], res["cache_rebuilt_sha256"], res["proof_cache_sha256"]),
+                         ("rid1", "absent", "abc123", "7bd482366520550fe26d46cda0ed69e9b8e3e326e4d0decb6378aa73183fdc26"))
+
+    def test_host_fix8_the_pinned_index_files_are_the_packs(self):
+        from deploy import release
+        if not MANIFEST_2997.exists():
+            self.skipTest("no local copy of the 2997be4 manifest")
+        files = set(json.loads(MANIFEST_2997.read_text())["files"])
+        self.assertEqual(json.loads(MANIFEST_2997.read_text())["index"]["candidate_chunks_sha256"], G.CHUNKS_SHA)
+        self.assertEqual([f for f in G.INDEX_FILES if f not in files], [])  # every staged file is in the pack
+        self.assertEqual([f for f in release.T48_DATA if f != "index_mvp3" and f not in files], [])  # and every pinned one
+
+    def test_host_fix7_preflight_refuses_a_missing_206_file_or_snapshot_before_anything_else(self):
+        s = self.session(StubHost())
+        with self.assertRaisesRegex(G.Refused, "the 206 question file is missing or empty"):
+            s.p_preflight()
+        (self.d / "s.jsonl").write_text('{"id": "a"}\n')
+        with self.assertRaisesRegex(G.Refused, "no answer snapshot in the host cache"):
+            s.p_preflight()
 
 
 if __name__ == "__main__":
