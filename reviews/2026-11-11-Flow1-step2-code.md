@@ -29,3 +29,15 @@
 
 ## 修正後測試（claude_2）
 `test_flow` 15 過；`eval/flow1` 50 過；`demo.test_demo` 21 過 1 略過；`deploy.tests.test_t48 -k test_11_engine_part`（載入真引擎，8 個子測試）過。
+
+## 第二輪（reviewer，Opus，commits 34aad89、fae4859、652a86e）
+
+結論：可以合併。兩項可選：
+1. `flow.ask(ctl=…)` 與 `flow2` 列的 `timings`：傳入選擇時 `controller_s≈0`、`total_s` 不含查資料步驟；`same_as_flow` 列沿用 v1 的 `timings`。量測報告不可用 `reply["timings"]` 算 v2 的延遲。處理：報告規則定為「v2 端到端時間＝v1 的查資料時間＋`flow2` 列的 `wall_s`」（`eval/flow1/` 目前只讀 `wall_s`）。
+2. 線上查資料回覆的條文不帶 `revision_notices`，進一步分析重印該條文時，「舊版已被取代」的提示會消失。處理：已修（8781ac4，`_ask_fact` 的條文帶上該欄位，有測試；之後重跑載入真引擎的等價測試通過）。
+
+文件與程式不一致（審核者不選邊）：條文 17 寫過濾器跑過進一步步驟的每一條條文，但 `selection()` 只印提示、不跑過濾（652a86e 的理由：每個型號一條，過濾器的勝出判定不看型號，會把別的型號那一列當成勝出）。交 `fable-planner` 裁定條文。
+
+檢查過、沒有發現問題：`reasoning()` 的編號與建議的前提在過濾後仍指向印出的條文；共用物件沒有被改到；工程案例條文不過濾也不印提示；`claim_notices` 與原 `render()` 區塊逐行相同；`selection()` 的提示印在對應型號下；全 repo 沒有其他地方用舊的轉介句；`matrix.py` 的 `flow`／`flow2` 步驟（還原、執行緒、存下的是控制器看到的那份查資料回覆、續跑）；`flow.ask(fact=, ctl=)`。測試：`test_flow` 17、`eval/flow1` 52、`test_reason1`＋`test_mvp4` 120 通過。
+
+審核者提醒需上機確認：220 列重播數字與 3,112 組 `render` 逐字相同是開發者自報，審核者未重跑；圖譜鏈條條文的 `quote` 可能為空字串，此時 `notes()` 會掃整頁，是否印出多餘提示要用實際資料確認。
