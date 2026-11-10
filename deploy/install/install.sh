@@ -154,10 +154,16 @@ if [[ "$BACKEND" == t48 ]]; then
       done
     fi
   fi
-  [[ -x /opt/dexmart-rag/venv/bin/python ]] || /opt/dexmart-rag/venv-llm/bin/python -m venv /opt/dexmart-rag/venv
+  # Host as found 2026-11-11: the system python has no ensurepip (no python3-venv) and the vLLM venv was made by uv,
+  # so it has no pip. The web venv needs no pip (its packages come through the .pth); the package list is read from
+  # the installed metadata.
+  [[ -x /opt/dexmart-rag/venv/bin/python ]] || /opt/dexmart-rag/venv-llm/bin/python -m venv --without-pip /opt/dexmart-rag/venv
   SP=$(/opt/dexmart-rag/venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
   /opt/dexmart-rag/venv-llm/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])' > "$SP/_rag_base.pth"
-  /opt/dexmart-rag/venv-llm/bin/python -m pip freeze --all > /opt/dexmart-rag/venv-llm.freeze.txt
+  /opt/dexmart-rag/venv-llm/bin/python -c 'import importlib.metadata as m
+names = sorted({f"{d.name}=={d.version}" for d in m.distributions()}, key=str.lower)
+assert len(names) > 50, "the vLLM venv lists too few packages"
+print("\n".join(names))' > /opt/dexmart-rag/venv-llm.freeze.txt
   /opt/dexmart-rag/venv/bin/python -c 'import fastapi, uvicorn, jinja2' || die "the web venv cannot import fastapi / uvicorn / jinja2"
   chown -R root:root /opt/dexmart-rag/venv-llm /opt/dexmart-rag/venv; chmod -R go-w /opt/dexmart-rag/venv-llm /opt/dexmart-rag/venv
   chmod 0644 /opt/dexmart-rag/venv-llm.freeze.txt

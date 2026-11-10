@@ -181,6 +181,7 @@ class Auth:
 
 def rotate_key(cfg: Config) -> None:
     """Item 29: a new session HMAC key on each release (every session ends; users log in again)."""
+    cfg.ensure()  # the first switch on a fresh host runs before any service has created the state tree
     write_private(cfg.state / "secret" / "hmac.key", secrets.token_bytes(32))
     write_private(cfg.state / "sessions.json", b"{}")
 
