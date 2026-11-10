@@ -67,7 +67,10 @@ def replay(rows: dict, qs: list[dict]) -> tuple[list[dict], dict]:
         got = (reply.get("status"), reply.get("reply"))
         if is_rule:
             rule.append(q["id"])
-        if got != (want.get("status"), want.get("reply")) or "further step failed" in reply["flow"]["reason"]:
+        # the `fact` field tells a further step's reply from a kept fact reply even when the two texts are equal
+        # (g4d-023: fact abstain and further abstain with the same sentence; code review round 3)
+        if (got != (want.get("status"), want.get("reply")) or ("fact" in reply) != (not is_rule and "fact" in want)
+                or "further step failed" in reply["flow"]["reason"]):
             differs.append({"id": q["id"], "got": got[0], "want": want.get("status"), "rule": is_rule})
         out.append({"id": q["id"], "set": q["set"], "step": "flow3", "phase": 8, "reply": reply, "replay": True,
                     "rule": is_rule, "wall_s": v2["wall_s"], "llm_calls": v2["llm_calls"],  # latency as flow2's: same steps
