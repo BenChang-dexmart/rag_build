@@ -325,6 +325,26 @@ class TestRunner(unittest.TestCase):
             raise AssertionError("the endpoint was probed although no five steps in a row found it unreachable")
         return matrix.Runner(self.engine, self.d, deadline, self.clock, probe or no_probe)
 
+    def test_step2_flow_only_runs_both_controller_versions_and_nothing_else(self):
+        import flow
+        real = flow.ask
+        flow.ask = lambda engine, question, v2=False: {"status": "answer", "reply": f"v2 {v2}", "claims": []}
+        try:
+            r = self.runner()
+            r.run(self.qs, flow_only=True)
+            r.close()
+        finally:
+            flow.ask = real
+        rows = matrix.jsonl(self.d / "matrix.jsonl")
+        self.assertEqual([x["step"] for x in rows], ["flow"] * 4 + ["flow2"] * 4)
+        self.assertEqual({x["reply"]["reply"] for x in rows if x["step"] == "flow2"}, {"v2 True"})
+        self.assertEqual([m for m, _ in self.engine.asked], ["general"] * 4)  # the entry is called without a mode
+        result = matrix.summary(self.qs, matrix.read_rows(self.d / "matrix.jsonl"), self.d, flow_only=True)
+        self.assertEqual((result["rows"], result["not_run"], result["flow_only"]), (8, [], True))
+        one = matrix.summary(self.qs, {k: v for k, v in matrix.read_rows(self.d / "matrix.jsonl").items() if k[1] == "flow"},
+                             self.d, flow_only=True)
+        self.assertEqual({m["step"] for m in one["not_run"]}, {"flow2"})
+
     def test_forced_route_call_counts_and_restore(self):
         stub = reason.endpoint_llm
         r = self.runner()

@@ -133,6 +133,36 @@ class FlowTest(unittest.TestCase):
                          "6d3499baa9447eb0134bc726d6a78eba3cf29f9897f4b29c321f611da15dd4d4")
 
 
+class V2Test(unittest.TestCase):
+    def test_v2_uses_its_own_prompt_and_v1_stays_the_measured_one(self):
+        seen = []
+        with patch.object(reason, "endpoint_llm", lambda m, *a, **k: seen.append(m[0]["content"]) or ctl("finish")), \
+                patch.object(flow, "alarm_lookup", lambda *a: False):
+            flow.ask(Engine(ANSWER), "q")
+            flow.ask(Engine(ANSWER), "q", v2=True)
+        self.assertEqual(seen, [flow.PROMPT.read_text("utf-8"), flow.PROMPT_V2.read_text("utf-8")])
+        self.assertIn("It needs no product", seen[1])
+        self.assertNotIn("It needs no product", seen[0])
+
+    def test_v2_sends_an_unanswered_alarm_lookup_to_the_graph_step_and_v1_does_not(self):
+        import graph1
+        q = "M1 的 ALM-LED 閃 4 次是什麼原因？"
+        with patch.object(reason, "named_products", lambda question, engine=None: ["M1"]), \
+                patch.object(graph1, "link", lambda question, products: ["blink:4", "alarm:4"]):
+            self.assertEqual(run(ABSTAIN, ctl("finish"), q)[0]["flow"]["next"], "finish")  # v1: as measured
+            for fact, choice, want in ((ABSTAIN, "finish", "diagnosis"), (ANSWER, "finish", "finish"),
+                                       (ABSTAIN, "handoff", "handoff")):
+                with patch.object(reason, "endpoint_llm", lambda *a, **k: ctl(choice)), \
+                        patch.object(reason, "ask_live", lambda e, question, **kw: {"status": "answer", "reply": "x", "claims": []}):
+                    self.assertEqual(flow.ask(Engine(fact), q, v2=True)["flow"]["next"], want)
+        with patch.object(reason, "named_products", lambda question, engine=None: []), \
+                patch.object(graph1, "link", lambda question, products: ["alarm:4"]):
+            self.assertFalse(flow.alarm_lookup(Engine(ABSTAIN), q, ABSTAIN))  # no product named: not a lookup
+        with patch.object(reason, "named_products", lambda question, engine=None: ["M1"]), \
+                patch.object(graph1, "link", lambda question, products: ["param:01-10"]):
+            self.assertFalse(flow.alarm_lookup(Engine(ABSTAIN), q, ABSTAIN))
+
+
 class ForcedRouteTest(unittest.TestCase):
     def test_ask_live_with_a_forced_route_does_not_ask_the_classifier(self):
         class Stop(Exception):

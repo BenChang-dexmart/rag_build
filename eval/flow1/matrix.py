@@ -161,11 +161,20 @@ def plan(qs: list[dict], rows: dict, b_cap: int = B_CAP) -> tuple[list[tuple[int
     return out, capped
 
 
-def summary(qs: list[dict], rows: dict, out: Path) -> dict:
+def summary(qs: list[dict], rows: dict, out: Path, flow_only: bool = False) -> dict:
     """What was wanted and what is missing; `not_run` is what the report lists as 「not run」. Also what only the
     session's own engine and index can say: B0's and C's choices (the composer uses these, it does not recompute), why
     the run was cut, the rows that hold failed LLM sub-requests, and the state of the six Complete-1 files."""
     import controller
+    if flow_only:  # step 2: one row per question and controller version; nothing is composed
+        result = {"questions": len(qs), "rows": len(rows), "flow_only": True,
+                  "not_run": [{"phase": 8, "id": q["id"], "step": s} for s in ("flow", "flow2") for q in qs
+                              if (q["id"], s) not in rows],
+                  "cut": json.loads((out / "cut.json").read_text("utf-8")) if (out / "cut.json").exists() else None,
+                  "llm_failed": [{"id": r["id"], "step": r["step"], "failed": len(r["llm_failed"]), "of": r["llm_calls"]}
+                                 for r in rows.values() if r.get("llm_failed")]}
+        atomic(out / "summary.json", result)
+        return result
     wanted, capped = plan(qs, rows)
     choices = {cand: {q["id"]: controller.choice(cand, q["question"], by_step(rows, q["id"]))
                       for q in qs if (q["id"], "fact") in rows} for cand in ("B0", "C")}
@@ -257,6 +266,11 @@ class Runner:
             # twin: where ask_live's fact branch is not the general fact step (no product routed, or a sales line).
             return engine.ask(question, mode="general"), {"named": r.named_products(question, engine),
                                           "twin": not engine.rule.route(question) or self.mixed(question)}
+        if name == "flow":  # step 2: the single entry end to end (flow.ask), as the service calls it
+            return engine.ask(question), {}
+        if name == "flow2":  # step 2 item 16: the revised controller, beside the measured one
+            import flow
+            return flow.ask(engine, question, v2=True), {}
         if name == "class":
             label, mixed = self.route(question, self.llm)
             return {"route": label, "mixed": mixed}, {}
@@ -319,7 +333,12 @@ class Runner:
         self.rows[key] = row
         return row
 
-    def run(self, qs: list[dict]) -> None:
+    def run(self, qs: list[dict], flow_only: bool = False) -> None:
+        if flow_only:  # step 2 item 18: one row per question, nothing composed
+            for name in ("flow", "flow2"):  # all of v1 first: it is the shipped path and the comparison's base
+                for q in qs:
+                    self.do(q, name, 8)
+            return
         for q in qs:  # phase 2: fact route, classifier, controller label, and the fact twin where it differs
             fact = self.do(q, "fact", 2)
             self.do(q, "class", 2)
@@ -436,19 +455,21 @@ def pack(out: Path, allow_dirty: bool, demo_manifest: Path | None) -> None:
           f"{' DIRTY' if dirty else ''}; engine files listed: {len(engine)}")
 
 
-def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time) -> dict:
-    """Phase 1 (Complete-1), then phases 2-7; the summary is written however the run ends."""
+def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time, flow_only: bool = False) -> dict:
+    """Phase 1 (Complete-1), then phases 2-7; the summary is written however the run ends. flow_only (step 2):
+    the single entry end to end, both controller versions, nothing else."""
     out.mkdir(parents=True, exist_ok=True)
-    try:
-        complete1(engine, json.loads((JOB / COMPLETE1).read_text("utf-8")), out / "complete1", deadline, clock)
-    except Exception as exc:  # whatever happens to the side measurement, the matrix runs
-        note(out, f"Complete-1 not measured ({type(exc).__name__}: {exc}); the matrix runs")
+    if not flow_only:
+        try:
+            complete1(engine, json.loads((JOB / COMPLETE1).read_text("utf-8")), out / "complete1", deadline, clock)
+        except Exception as exc:  # whatever happens to the side measurement, the matrix runs
+            note(out, f"Complete-1 not measured ({type(exc).__name__}: {exc}); the matrix runs")
     runner = Runner(engine, out, deadline, clock)
     try:
-        runner.run(qs)
+        runner.run(qs, flow_only)
     finally:
         runner.close()
-        result = summary(qs, runner.rows, out)
+        result = summary(qs, runner.rows, out, flow_only)
         print(f"matrix: {result['rows']} rows, not run {len(result['not_run'])}, cut {runner.cut}", flush=True)
     return result
 
@@ -474,7 +495,7 @@ def run(a) -> None:
             raise SystemExit("REFUSED: controller_b.txt is not the packed one")
         atomic(a.out / "provenance.json", {**prov, "loaded_modules": loaded, "llm_model": engine.llm_model,
                                            "model_name": engine.model_name, "load_s": engine.load_s})
-    session(engine, questions(set(a.ids.split(",")) if a.ids else None), a.out, a.deadline)
+    session(engine, questions(set(a.ids.split(",")) if a.ids else None), a.out, a.deadline, flow_only=a.flow)
 
 
 def main() -> None:
@@ -485,6 +506,7 @@ def main() -> None:
     ap.add_argument("--manifest", type=Path)
     ap.add_argument("--deadline")
     ap.add_argument("--ids")
+    ap.add_argument("--flow", action="store_true", help="step 2: run only the single entry (flow, flow2)")
     ap.add_argument("--allow-diff", action="append", default=[])
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--demo-manifest", type=Path)
