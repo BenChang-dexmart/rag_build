@@ -307,14 +307,21 @@ class Session:
     def left_min(self) -> float:
         return (self.end - self.h.now()) / 60
 
+    def commit(self) -> str:
+        f = self.src / "deploy" / ".source_commit"
+        return f.read_text().strip() if f.exists() else ""
+
     def done(self, phase: str) -> bool:
-        return (self.pub / phase / "COMPLETE").exists()
+        # host run 2026-11-11: a relaunch with a new commit replaced the pack, the earlier commit's preflight counted
+        # as done, and install found no staged index. A phase is done only for the commit that ran it.
+        f = self.pub / phase / "COMPLETE"
+        return f.exists() and f.read_text().strip() == self.commit()
 
     def save(self, phase: str, result: dict) -> None:
         d = self.pub / phase
         d.mkdir(exist_ok=True)
         (d / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
-        (d / "COMPLETE").touch()
+        (d / "COMPLETE").write_text(self.commit() + "\n")
 
     def failed(self, e: Exception) -> str:
         """The class name only (the traceback stays private); a Refused host check adds its fixed-text message."""

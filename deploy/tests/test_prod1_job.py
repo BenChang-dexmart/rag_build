@@ -133,6 +133,15 @@ class TestSession(unittest.TestCase):
         self.assertEqual(s.calls[0], "regress_dev")
         self.assertEqual(summary["phases"]["install"], "complete (earlier run)")
 
+    def test_host_a_phase_completed_by_another_commit_runs_again(self):
+        s = self.session(G.plan_minutes() + 5)
+        (s.src / "deploy").mkdir(parents=True, exist_ok=True)
+        (s.src / "deploy" / ".source_commit").write_text("new\n")
+        for p, commit in (("preflight", "old"), ("install", "new")):
+            (s.pub / p).mkdir(parents=True)
+            (s.pub / p / "COMPLETE").write_text(commit + "\n")
+        self.assertEqual((s.done("preflight"), s.done("install")), (False, True))
+
     def test_9_fatal_failure_stops_and_the_traceback_stays_private(self):
         class Failing(Recording):
             def p_install(self):
