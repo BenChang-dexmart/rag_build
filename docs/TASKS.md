@@ -25,6 +25,11 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   測試、rag-reviewer 審核之後交你決定是否 PASSED。
 
 ## 進行中
+- [ ] Prod-1 產品化（企業級內部服務）@claude_2
+  操作員 11/10「幫我把這RAG系統流程做好 達到企業級 用fable5.2去產品化這專案」。主對話改由 Fable 5.2 主導；產品內模型仍為本地端。
+  11/10 17:20 分工改全 Claude（COLLABORATION.md「現行分工」2026-11-10 版、CLAUDE.md）：開工不等 Codex，fable-planner 回報後即派 Claude 開發 agent。
+  11/10 17:00 盤點完成；Prod-1 規格草案寫入 MILESTONES「## Prod-1」（現行回答路線接進 deploy/ 服務外殼，回答內容不變；後續 Prod-2 分流＋工單、Prod-3 Google 登入、Prod-4 UI-1、Prod-5 採購主機到貨驗收、Prod-6 內部影子運轉）。fable-planner 挑戰中（reviews/2026-11-10-fable-Prod1.md）。
+  11/10 16:25 開始：唯讀盤點 demo/server.py（現行回答路線）與 deploy/（10/29 舊路線的登入、稽核、release）的接合缺口 → 寫規格 → fable-planner 挑戰 → Codex 開工。
 - [x] DEMO 頁面改版（企業風格、引用標號＋證據面板），已上 GPU 主機並實機驗證 @claude_2 2026-11-08
   操作員 11/8 決定：兩欄、淺色＋深藍、適中密度、面板點引用才開、「已核對 N 處引用」、不顯示秒數與模型、標題「技術支援助理」。rag-post commit 4469064 → 1251f43 → c2362fb；Codex 2 輪（第 2 輪 PASS）、rag-reviewer 有條件通過（3 項已修）。審查原文 rag-post reviews/2026-11-08-DEMO-UI.md、截圖 reviews/2026-11-08-demo-ui/。
   主機只換 index.html（sha256 ffc43113…），問答仍 2997be4；舊頁 index.html.2997be4 可一行退回（RUNBOOK）。GPU 19:47–20:32 約 45 分，已確認 stopped。
@@ -108,6 +113,12 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
   操作員 11/9 稍後：改推薦 B（全新 RTX PRO 4500 32 GB＋DDR4 整機 NT$15–18 萬）；報告只留一個表格（方案／價錢／回本／優缺點）。建議採購前在 AWS 先測 32 GB（檢索放 CPU，< US$5），待操作員決定。B 主機板／電源預留第二張卡（報告已加表）。Mac Studio 評估後不採用（讀證據慢、vLLM 不支援要重驗、不能加卡），操作員：「那就維持B」。
   操作員 11/9：檢索全放 CPU／RAM（手冊側已離線算好），GPU 只放 27B int4 回答模型；測 24 GB 與 32 GB，重排放 CPU 或留 GPU 兩種；主要組合＝24 GB＋重排留 GPU（最省方案 A：二手 RTX 3090 整機 NT$4.5–7 萬，也要量同時處理題數）。過關照 HW-1 item 3（dev150＋206 對 48 GB 基準不退步，錯誤不增、回答率差 ≤ 2 點）＋一般問答 ≤ 15 秒。約 1–2 h、US$5 內、自動關機。通過則部署報告改推 24／32 GB 卡（報告 https://claude.ai/artifact/SejqfPXPhQirfccidrK43U）。
 - [ ] 完整性-1 @claude_2
+  11/10 追查報告完成（Opus high 接手，eval/complete1/diag.md）。兩題的目標證據在量得到的各層都沒掉；重排層本機沒權重、未量測，所以原因都還是推論。
+  Q1（6041h bit 0–6）：兩份 CANopen 手冊各一個 chunk 就含 bit 0–6 全部，融合後排 1–2 名。推論原因＝回答格式：`mvp4.SCHEMA` 的 claims 上限 4 條、提示詞要求一條一個事實，7 個 bit 最多放 4 個，DEMO 回覆正好是 bit 0–3。核對規則不是原因（7 條直接送核對 21/21 保留）。
+  Q2（EVDR 預設轉速來源）：en p13 融合後排 20–24 名（在重排的前 50 內、前 10 外），zh p9 排 2／2／19，zh p2 排 1。主機重排後有沒有進前 10 未知。推論：模型只用 p2 作答，或 en p13 沒進前 10。新舊版過濾不太可能是原因（3/3 保留）。
+  下一步：下次開 GPU 時在主機上量這 6 個問法的重排排名與模型原始輸出，量到再寫修正規格（動到回答格式，排在 Prod-1 之後，不混進 Prod-1）。
+  11/10 17:20 操作員「全使用claude工作 除非我特別指派」→ 不等 Codex，報告交 Claude 開發 agent（Opus）接手；trace.py 已跑完（trace.json、6 題 context 檔已產生）。
+  11/10 16:35 Codex 額度用完（20:41 恢復），報告未寫；編碼 863 段已完成，trace.py 仍在跑查詢，中間檔在 eval/complete1/。本機沒有重排模型權重（LIVE RERANK UNAVAILABLE），重排層只能標未量測。20:41 後重跑同一 brief 接續。
   11/10 開始：(1) 追查交 Codex（brief docs/briefs/2026-11-10/complete1_diag.md，CPU 離線、只量測不改流程）。等操作員放 /data/complete1-sealed/。
   操作員 11/9 用 GPT 出題實測 2 題漏答：6041h bit 0–6 只答 0–3（列舉不完整）；EVDR 預設轉速來源只引 ev-ss-zh p2、沒對照 en p13 VR／zh p9 A1（corpus 已標 [中英版不一致]；zh 註腳：C.02 起預設改 A1，en 為舊版值）。決策 23 不完整不算錯，F3 97 % 含不完整。
   做法：(1) Codex 離線追查兩題證據消失在哪層（檢索／重排／進 context／生成）；(2) 完整性檢查：列舉題建必答清單逐項核對、中英差異兩邊都列並說明、缺項補查一次否則明說查無；(3) 評測加完整率。

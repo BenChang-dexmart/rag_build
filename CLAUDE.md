@@ -11,7 +11,7 @@
 - 不跳 milestone。需求不清楚時列為操作員決定，不自行補需求。
 - 每個 milestone 的流程：測試 → `rag-reviewer` 審核 → 審核原文存 `reviews/YYYY-MM-DD-<stage>.md` → 操作員決定。
 - 操作員 2026-10-25（「1B」）：Dense-2 → Rerank → Benchmark-4（新保留題）→ Gate 連跑，最後一次驗收，取代 10-24「我希望是每個Section驗收」；階段內的測試、審核、修正全自動；審核未通過先修好；標 PASSED 要操作員的話。
-- 分工（操作員 2026-11-05，取代 10-29）：Claude 當 PM 不改程式、Codex 寫程式、agy 看圖／出題／備援開發、Fable 卡關時決定下一步、`sealed-judge` 評封存題、`rag-reviewer` 驗證實作、操作員決定過關標準與 PASSED；模型與規則見 `docs/COLLABORATION.md` 開頭「現行分工」。
+- 分工（操作員 2026-11-10「全使用claude工作 除非我特別指派」，取代 11-05）：主對話當 PM 不改產品程式；寫程式、看圖、出題都由 Claude agent 做（開發預設 Opus，難題 Fable，例行 `haiku-worker`）；`fable-planner` 卡關時決定下一步；`sealed-judge` 評封存題；`rag-reviewer` 驗證實作；Codex、agy 只在操作員點名時用；操作員決定過關標準與 PASSED。模型與規則見 `docs/COLLABORATION.md` 開頭「現行分工」。
 - 回報操作員時分兩段：階段結果，以及審核原文。
 - 過關標準（門檻、通過規則、封存題使用）只有操作員能改；其他規格條文由操作員或卡關時的 Fable（`fable-planner`，操作員 2026-11-05）修改，都註明日期與理由；各階段的 Result 段是紀錄，claude_2 可直接更新（操作員 2026-10-24）。
 - 任務清單 `docs/TASKS.md`（操作員 2026-11-04）：開始或完成一件事就更新（完成改 `- [x] … YYYY-MM-DD`，縮排行寫做了什麼與結果數字）；右側面板 mod `rag-tasks`（`/rag-tasks`）讀它。
