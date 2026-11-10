@@ -7,7 +7,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 ## 斷點（隨時可停，下次從這裡接）
 最後更新：2026-11-10 18:25（台灣時間）。操作員「晚點再繼續 我要回家了」→ 三個背景 agent 已停，GPU 今天沒開過（stopped）。
 - 分工：全 Claude，主對話 Fable 5.2 主控並指派模型與 effort（docs/COLLABORATION.md「現行分工」2026-11-10 版）。
-- Prod-1（規格 MILESTONES「## Prod-1」）：(a) 86278be、(b) 940794f 已提交。(b) 審核：rag-reviewer 有條件通過（1 應修）、程式審查 2 應修＋3 可選（reviews/2026-11-10-Prod1-b.md、-b-code.md）。(c) 已派（19:40，同一位開發者 Opus high，brief docs/briefs/2026-11-10/prod1_c.md）：先修這六項，再做 install.sh 的 t48 路徑、load.py t48 模式、item 9 的 GPU 工作與 watcher。回來後審核 → 提交 → 排 GPU 場次。
+- Prod-1（規格 MILESTONES「## Prod-1」）：(a) 86278be、(b) 940794f 已提交。(c) 開發完成、**未提交**（20:20 回報）：六項審查修正各有測試（還原就失敗）；install.sh t48 路徑＋deploy/install/t48/ 兩個 unit、load.py --t48、GPU 工作 gpu_prod1.py／gpu_prod1.sh、本機 prod1_launch.sh／prod1_watch.sh。deploy 測試 143 跑／139 過／4 略過，路徑等價不變。主機與 GPU 上的行為都未驗證。(c) 審核中：rag-reviewer（唯一跑測試）＋reviewer（只讀，重點查「主機沒關機」的路徑）。
+  GPU 場次（Prod-1 item 9）：計畫 160 分鐘，最晚 18:50 啟動；啟動順序在開發回報與 prod1_launch.sh。基準回覆檔不在主 checkout：dev150 在 /data/Dexmart/rag-post/gpu_job/fact4/dev_fix2/answers.jsonl（2997be4 修正 2），206 在封存資料夾（recheck_runs.py 的 SEALED）；評分前先確認。
 - Flow-1（規格 MILESTONES「## Flow-1」）：步驟 0 完成（Result 已寫）。步驟 1 量測程式半成品、未提交：eval/flow1/{controller.py,controller_b.txt,matrix.py,compose.py}；還缺單元測試、完整性-1 主機量測、GPU 工作腳本、本機 watcher、CPU 試跑。接續：重派開發（Fable high），brief docs/briefs/2026-11-10/flow1_step1.md，先檢查這 4 檔 → 審核 → 提交 → 11/11 白天開 GPU（約 3 小時 15 分，21:30 前結束並確認 stopped）。
 - 完整性-1：追查報告 eval/complete1/diag.md（未提交，eval/complete1/ 整個資料夾未追蹤）；重排層與模型原始輸出併入 Flow-1 的 GPU 場次量。
 - 等操作員：Flow-1 計分題——沒寫型號時猜型號並答對，(a) 算有回答 或 (b) 該反問卻回答算錯。不擋量測，擋量測後選候選。
