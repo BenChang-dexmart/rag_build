@@ -27,6 +27,10 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 ## 進行中
 - [ ] Prod-1 產品化（企業級內部服務）@claude_2
   操作員 11/10「幫我把這RAG系統流程做好 達到企業級 用fable5.2去產品化這專案」。主對話改由 Fable 5.2 主導；產品內模型仍為本地端。
+  11/10 Fable 挑戰完成：修改後可開工（reviews/2026-11-10-fable-Prod1.md，20 處修改已寫入規格，過關條件未動）。規格與分工文件已提交 6a4538a。刪掉空的 /data/tmp/.git（它讓 deploy 測試全部拒絕啟動）。
+  開發分三段，每段審核：(a) 測試基準＋項目 1–4、6、7＋路徑等價測試；(b) 項目 5、8、10；(c) 安裝、壓測、GPU 腳本。
+  (a) 已派：Opus high（general-purpose），brief docs/briefs/2026-11-10/prod1_a.md，CPU、不 commit。
+  開 GPU 前要問操作員兩項（Fable 提出）：9b 再跑一次 206 題當回歸（不算新分數）；Prod-1 沒有自己的品質門檻，用 Fact-2 回歸規則衡量「回答不變」。
   11/10 17:20 分工改全 Claude（COLLABORATION.md「現行分工」2026-11-10 版、CLAUDE.md）：開工不等 Codex，fable-planner 回報後即派 Claude 開發 agent。
   11/10 17:00 盤點完成；Prod-1 規格草案寫入 MILESTONES「## Prod-1」（現行回答路線接進 deploy/ 服務外殼，回答內容不變；後續 Prod-2 分流＋工單、Prod-3 Google 登入、Prod-4 UI-1、Prod-5 採購主機到貨驗收、Prod-6 內部影子運轉）。fable-planner 挑戰中（reviews/2026-11-10-fable-Prod1.md）。
   11/10 16:25 開始：唯讀盤點 demo/server.py（現行回答路線）與 deploy/（10/29 舊路線的登入、稽核、release）的接合缺口 → 寫規格 → fable-planner 挑戰 → Codex 開工。
