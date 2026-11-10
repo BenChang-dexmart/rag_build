@@ -107,6 +107,17 @@ class TestJob(unittest.TestCase):
     def log(self) -> str:
         return (self.out / "job.log").read_text()
 
+    def test_host_fix_a_demo_unit_that_does_not_exist_is_nothing_to_stop(self):
+        """host_facts 2026-11-10: the DEMO install was purged; `systemctl stop` of a missing unit fails with status 5."""
+        stubs(self.d, systemctl="exit 1")  # systemctl cat: no such unit
+        r = self.job("21:15", "195", "mvp3_gpu.py", "demo_switch.py", STOP_RC="5")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        c = calls(self.d)
+        self.assertIn("systemctl cat dexmart-demo", c)
+        self.assertTrue([x for x in c if "matrix.py run" in x])  # the session went on
+        self.assertIn("no such unit on this host", self.log())
+        self.assertNotIn("refused", self.log())
+
     def test_a_full_run_in_order_then_done_wait_and_shutdown_at_once(self):
         r = self.job("21:15", "195", "mvp3_gpu.py", "demo_switch.py")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -168,7 +179,7 @@ class TestJob(unittest.TestCase):
                               ((), {"READY_RC": "1", "VLLM_EXITS": "1"}, "vLLM exited before it was ready"),
                               (("21:15", "10"), {"READY_ADVANCE": "400"}, "less than 5 min left after the model load")):
             with self.subTest(msg=msg):
-                stubs(self.d, setsid="exit 0" if kw.pop("VLLM_EXITS", "") else VLLM)
+                stubs(self.d, setsid="exit 0" if kw.pop("VLLM_EXITS", "") else VLLM, systemctl="exit 0")  # the unit exists
                 r = self.job(*args, **kw)
                 self.assertEqual(r.returncode, 1)
                 c = calls(self.d)

@@ -91,8 +91,13 @@ unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2
 timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
   --manifest flow1_manifest.json --out "$OUT" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1 \
   || refuse 'the installed engine is not the packed commit, or out/ holds rows of another version (log/driver.out)'
-# 2. the DEMO starts at every boot and holds the GPU and port 8000: stopped here, under the shutdown trap
-timeout --kill-after=10s 120s sudo systemctl stop dexmart-demo || refuse 'dexmart-demo did not stop'
+# 2. a DEMO service, when installed, starts at every boot and holds the GPU and port 8000: stopped here, under the
+# shutdown trap. The unit may not exist (the DEMO install was purged from the host, host_facts 2026-11-10): a failed
+# stop of a unit that does not exist is nothing to stop; a failed stop of a unit that exists is a refusal.
+if ! timeout --kill-after=10s 120s sudo systemctl stop dexmart-demo; then
+  if systemctl cat dexmart-demo >/dev/null 2>&1; then refuse 'dexmart-demo did not stop'; fi
+  log 'dexmart-demo: no such unit on this host, nothing to stop'
+fi
 # 3. vLLM as the DEMO starts it (gpu_demo.sh qwen3.6-27b-int4 40), in its own process group; started on every run
 MODEL=$(cd "$FLOW1_ENGINE" && timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python -c '
 import llm1_host as h
