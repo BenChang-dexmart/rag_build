@@ -220,6 +220,8 @@ class TestSession(unittest.TestCase):
         self.assertEqual(asked, ["0", "1", "2"])
         self.assertEqual(G.rows(s.sealed / "answers.jsonl.oldcomm"), [{"id": "q0", "status": "answer", "commit": "oldcommit12"}])
         self.assertEqual({r["commit"] for r in G.rows(ans)}, {"newcommit99"})
+        self.assertEqual([r.get("chunk_ids", "absent") for r in G.rows(ans)], [None] * 3)  # no request id: null, no read
+        self.assertFalse([c for c in self.host.cmds if c[:2] == ["asd", "-c"]])
         log = (s.pub / "job.log").read_text()
         self.assertIn("answers.jsonl is from another commit, set aside as answers.jsonl.oldcomm", log)
         self.assertNotIn("SEALEDTEXT", log)

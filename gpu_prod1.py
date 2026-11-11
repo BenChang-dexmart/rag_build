@@ -561,8 +561,8 @@ class Session:
                 n_new += 1
         got = rows(out)
         todo = [r["request_id"] for r in got if r.get("chunk_ids") is None and r.get("request_id")]
-        if todo:
-            ids = self.chunk_ids(todo)
+        if todo or any("chunk_ids" not in r for r in got):
+            ids = self.chunk_ids(todo) if todo else {}
             for r in got:
                 if r.get("chunk_ids") is None:
                     r["chunk_ids"] = ids.get(r.get("request_id"))
