@@ -65,6 +65,12 @@ class StubHost:
     def readyz(self, base=None):
         return 200
 
+    asd_out = "{}"
+
+    def asd(self, *args, **kw):
+        self.cmds.append(["asd", *args, "input=" + (kw.get("input") or "")])
+        return SimpleNamespace(stdout=self.asd_out + "\n", returncode=0)
+
 
 class Recording(G.Session):
     """Every phase records its name and spends its planned minutes; soak keeps the real cut logic."""
@@ -178,6 +184,7 @@ class TestSession(unittest.TestCase):
                 return SimpleNamespace(status_code=200, json=lambda q=json["question"]: {
                     "status": "answer", "reply": "R " + q[-1], "claims": [], "request_id": "rid-" + q[-1], "question": q})
         s.client = lambda user: (logins.append(user), C(not logins[1:]))[1]
+        self.host.asd_out = json.dumps({"rid-1": ["c1"], "rid-2": ["c2", "L00007"]})  # rid-3's record not found
         res = s.p_regress_sealed()
         self.assertEqual(asked, ["SEALEDTEXT 1", "SEALEDTEXT 2", "SEALEDTEXT 2", "SEALEDTEXT 3"])
         self.assertEqual(len(logins), 2)
@@ -185,7 +192,49 @@ class TestSession(unittest.TestCase):
         got = G.rows(s.sealed / "answers.jsonl")
         self.assertEqual([r["id"] for r in got], ["q0", "q1", "q2", "q3"])
         self.assertEqual(got[2]["reply"], "R 2")
-        self.assertNotIn("SEALEDTEXT", json.dumps(res) + (s.sealed / "counts.json").read_text())
+        # Fable 11-11 (9b): chunk ids of each request record, read as the service user; null when not found (q0: none)
+        self.assertEqual([r["chunk_ids"] for r in got], [None, ["c1"], ["c2", "L00007"], None])
+        self.assertEqual(res["chunk_ids_missing"], 2)
+        reads = [c for c in self.host.cmds if c[:2] == ["asd", "-c"]]
+        self.assertEqual(len(reads), 1)
+        self.assertEqual(json.loads(reads[0][-1].removeprefix("input=")), ["rid-1", "rid-2", "rid-3"])
+        public = "".join(p.read_text() for p in s.pub.rglob("*") if p.is_file())
+        self.assertNotIn("SEALEDTEXT", json.dumps(res) + (s.sealed / "counts.json").read_text() + public)
+
+    def test_9b_answers_are_bound_to_the_commit(self):
+        qs = [{"id": f"q{i}", "question": f"SEALEDTEXT {i}"} for i in range(3)]
+        self.d.joinpath("sealed.jsonl").write_text("".join(json.dumps(q) + "\n" for q in qs))
+        s = self.session(G.plan_minutes(), G.Session)
+        s.commit = lambda: "newcommit99"  # not a file under s.src: that is the repository itself
+        ans = s.sealed / "answers.jsonl"
+        asked = []
+
+        class C:
+            def post(self, path, json=None, **kw):
+                asked.append(json["question"][-1])
+                return SimpleNamespace(status_code=200, json=lambda: {"status": "answer", "reply": "R", "request_id": None})
+        s.client = lambda user: C()
+        # another commit's file is set aside whole, then every question is asked
+        ans.write_text(json.dumps({"id": "q0", "status": "answer", "commit": "oldcommit12"}) + "\n")
+        s.regress(s.sealed_q, ans)
+        self.assertEqual(asked, ["0", "1", "2"])
+        self.assertEqual(G.rows(s.sealed / "answers.jsonl.oldcomm"), [{"id": "q0", "status": "answer", "commit": "oldcommit12"}])
+        self.assertEqual({r["commit"] for r in G.rows(ans)}, {"newcommit99"})
+        log = (s.pub / "job.log").read_text()
+        self.assertIn("answers.jsonl is from another commit, set aside as answers.jsonl.oldcomm", log)
+        self.assertNotIn("SEALEDTEXT", log)
+        # the same commit resumes by id: nothing is set aside, only the missing question is asked
+        ans.write_text("".join(x for x in ans.read_text().splitlines(True) if '"q1"' not in x))
+        asked.clear()
+        s.regress(s.sealed_q, ans)
+        self.assertEqual(asked, ["1"])
+        self.assertEqual(sorted(p.name for p in s.sealed.iterdir()), ["answers.jsonl", "answers.jsonl.oldcomm"])
+        # rows written before rows carried a commit are set aside as "nocommit"
+        ans.write_text(json.dumps({"id": "q0"}) + "\n")
+        asked.clear()
+        s.regress(s.sealed_q, ans)
+        self.assertEqual(asked, ["0", "1", "2"])
+        self.assertTrue((s.sealed / "answers.jsonl.nocommit").exists())
 
     def test_9_launch_check_against_21_30(self):
         plan = G.plan_minutes()
@@ -235,6 +284,10 @@ class ShellHost(StubHost):
         return SimpleNamespace(stdout=out + "\n", returncode=0)
 
     def asd(self, *args, **kw):
+        if args[0] == "-c":  # a script as the service user: runs for real against the shell's log store
+            self.cmds.append(["asd", *args[:2]])
+            return subprocess.run([sys.executable, *args], input=kw.get("input"), capture_output=True, text=True, check=True,
+                                  cwd=REPO, env=os.environ | {"DEXRAG_STATE": str(self.svc.cfg.state)})
         return self.run(["asd", *args], **kw)
 
     def asd_bg(self, limit_s, *args):
@@ -272,6 +325,14 @@ class TestHostPhasesSmoke(unittest.TestCase):
             self.assertTrue(res["egress"]["passed"])
             self.assertEqual((res["regress_dev"]["answered_rows"], res["regress_dev"]["http"]), (14, {"200": 14}))
             self.assertEqual(len(G.rows(s.sealed / "answers.jsonl")), 3)
+            # 9b chunk ids: the read script against the shell's real request log equals each request's record
+            recs = {x["request_id"]: x["chunk_ids"] for x in svc.records() if x.get("kind") == "request"}
+            for f in (s.pub / "dev" / "answers.jsonl", s.sealed / "answers.jsonl"):
+                got = G.rows(f)
+                self.assertTrue(all(r["chunk_ids"] for r in got))
+                self.assertEqual([r["chunk_ids"] for r in got], [recs[r["request_id"]] for r in got])
+            self.assertEqual((res["regress_dev"]["chunk_ids_missing"], json.loads((s.sealed / "counts.json").read_text())
+                              ["chunk_ids_missing"]), (0, 0))
             self.assertEqual(res["drills"]["over_budget"]["drill_release"], "drill-rid")
             self.assertTrue(res["log"]["passed"])
             self.assertTrue((s.pub / "load" / "mixed.json").exists())

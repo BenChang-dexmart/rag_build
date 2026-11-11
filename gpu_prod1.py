@@ -112,6 +112,18 @@ out["passed"] = out["entries_of_the_request"] > 0 and not out["fields_left"] and
 print(json.dumps(out))
 """
 
+# 9b (Fable 11-11): the chunk ids of the regression's requests, run as the service user (Session.chunk_ids). Request ids
+# in on stdin; prints {request_id: [chunk id, ...]} for the `request` records found, ids only (no question or reply text).
+CHUNK_IDS_READ = r"""
+import json, sys
+from deploy import logstore
+from deploy.config import Config
+want = set(json.load(sys.stdin))
+out = {x["request_id"]: [str(c) for c in x.get("chunk_ids") or []] for _, x in logstore._all_records(Config.from_env())
+       if x.get("kind") == "request" and x.get("request_id") in want}
+print(json.dumps(out))
+"""
+
 
 class Refused(RuntimeError):
     """A host check that stops the session; its message is fixed text, so it goes to the public job log."""
@@ -513,7 +525,16 @@ class Session:
                 "passed": svc["public"] == "blocked" and svc["loopback"] == "ok"}
 
     def regress(self, qfile: Path, out: Path) -> dict:
-        """9b: every question through POST /api/ask as the logged-in test user, one at a time; resumes by id."""
+        """9b: every question through POST /api/ask as the logged-in test user, one at a time; resumes by id within the
+        same commit (host run 2026-11-11: a relaunch with a new commit resumed from the earlier commit's file). Then each
+        row gets the `chunk_ids` of its request record (Fable 11-11, item 9b)."""
+        old = rows(out) if out.exists() else []
+        if old and {r.get("commit") or "" for r in old} != {self.commit()}:
+            aside = out.with_name(f"{out.name}.{(old[0].get('commit') or '')[:7] or 'nocommit'}")
+            while aside.exists():  # never over an earlier set-aside file
+                aside = aside.with_name(aside.name + "_")
+            out.rename(aside)
+            self.say(f"regress: {out.name} is from another commit, set aside as {aside.name}")
         have = {r["id"] for r in rows(out)} if out.exists() else set()
         c, n_new = self.client("regress"), 0
         with open(out, "a") as f:
@@ -534,14 +555,35 @@ class Session:
                     c = self.client("regress")  # a restarted web process: log in again, ask the same question once more
                 f.write(json.dumps({"id": q["id"], "http_status": code, "status": b.get("status"), "reply": b.get("reply"),
                                     "claims": b.get("claims"), "route": b.get("route"), "model": b.get("model"),
-                                    "request_id": b.get("request_id"), "wall_s": round(self.h.now() - t0, 3)},
-                                   ensure_ascii=False) + "\n")
+                                    "request_id": b.get("request_id"), "wall_s": round(self.h.now() - t0, 3),
+                                    "commit": self.commit()}, ensure_ascii=False) + "\n")
                 f.flush()
                 n_new += 1
         got = rows(out)
+        todo = [r["request_id"] for r in got if r.get("chunk_ids") is None and r.get("request_id")]
+        if todo:
+            ids = self.chunk_ids(todo)
+            for r in got:
+                if r.get("chunk_ids") is None:
+                    r["chunk_ids"] = ids.get(r.get("request_id"))
+            tmp = out.with_name(out.name + ".tmp")
+            tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in got))
+            os.replace(tmp, out)
         count = lambda k: dict(sorted(collections.Counter(str(r[k]) for r in got).items()))  # noqa: E731
         return {"total": len(rows(qfile)), "answered_rows": len(got), "this_run": n_new, "http": count("http_status"),
-                "status": count("status"), "complete": len(got) == len(rows(qfile))}
+                "status": count("status"), "complete": len(got) == len(rows(qfile)),
+                "chunk_ids_missing": sum(r.get("chunk_ids") is None for r in got)}
+
+    def chunk_ids(self, request_ids: list[str]) -> dict:
+        """{request_id: [chunk id, ...]} from the service's request records, read as the service user (self.h.asd, as the
+        log phase runs deploy.release verify); ids in on stdin, ids out. A record not found is absent; a failed read
+        leaves every row null (counted as chunk_ids_missing; the next run of the phase reads again)."""
+        try:
+            out = self.h.asd("-c", CHUNK_IDS_READ, input=json.dumps(request_ids), timeout=600).stdout
+            return json.loads(out.splitlines()[-1])
+        except (RuntimeError, OSError, ValueError, IndexError, subprocess.TimeoutExpired) as e:
+            self.say(f"regress: chunk_ids read failed ({type(e).__name__})")
+            return {}
 
     def p_regress_dev(self) -> dict:
         (self.pub / "dev").mkdir(exist_ok=True)
