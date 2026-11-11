@@ -5,18 +5,19 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-最後更新：2026-11-11 08:20（台灣時間）。
-- **新封存題組的盲測在 GPU 主機上跑**（Flow-1 過關量測；08:04 啟動，commit 2527c31（flow1 分支），365 題：事實題 250＋情境題 115；採用版＋參考版；上限 180 分鐘，預計 10:10 前後結束並自己關機）。結果取回到 `/data/flow1-sealed/run/`（封存，主對話不讀內容）。跑完要做：確認主機 `stopped`、記時數；`cd /data/Dexmart/rag-flow1 && DEXRAG_MVP=3 /data/Dexmart/rag/.venv/bin/python eval/flow1/step2_report.py --sealed …`（先 `--help`）產生評審檔與只含計數的報告；派兩位 `sealed-judge`（說明 `docs/briefs/2026-11-11/flow1_sealed_judge.md`，輸出放 `/data/flow1-sealed/run/judge/`）；帶 `--verdicts` 重出報告；寫 Result；`rag-reviewer`；交操作員。
-  - 封存題組：事實題 `/data/mvp10-sealed/mvp10_holdout.jsonl`（四批 400 題 → 對舊題組去重 277 → 題組內去重 250；可回答 201、手冊沒寫 48、反問 1；高風險 70），情境題 `/data/flow1-sealed/scenario/questions.jsonl`（選型 15、計算 5、反問 15、業務 10、轉工程 10、警報 20、推論 20、手冊沒寫 20；其中 19 題與開發題共用一行佐證，多為規格表列）。兩檔已設唯讀。計算題的標準答案：手冊沒有印額定扭矩，所以是「算出扭矩、說明沒有額定值、是否可用交工程部」。
-- **Prod-1 完整重跑完成**（commit d0ef4e9，06:13–07:53，主機 08:02 已停）：十個階段全部跑完；故障演練、負載、長時間測試、紀錄檢查全部通過；150 題 149／150、0 錯誤。**206 題 197／206、1 個確認的事實錯誤（q6h3-037，兩位 `sealed-judge` 一致）→ 回歸規則未達**（規則：回答數 ±2 內、不得有新的確認事實錯誤）。不是服務外殼造成的（同晚外殼與直接跑引擎逐字相同；兩場 356 則回覆完全相同）；我的判讀是基準為批次產生、上線為即時服務。結果在 MILESTONES「## Prod-1」Result 11-11。**`fable-planner` 正在決定下一步**（reviews/2026-11-11-fable-Prod1-regression.md）；過關標準是操作員的。
-- **Flow-1 步驟 2（分支 `flow1`，`/data/Dexmart/rag-flow1`）**：採用版＝控制器第二版＋「再走一步沒答就回到查資料回覆」，開發題上 150 題 149、該拒答卻回答 0、情境題 124／129、中位 7.2 秒（重播驗證，非重新量測）；程式審查四輪、`rag-reviewer` 有條件通過（已補）。細節在 flow1 分支的 MILESTONES Result。
-- 等操作員（不擋進度）：(1) 沒寫型號時推論型號並答對，算有回答還是算錯；(2) 「請洽業務」答在該拒答的題目上算不算正確的不答；(3) rd-023 另開小項修；(4) 情境題過關門檻（我提 ≥ 85 %、事實錯誤 0）；(5) 封存題題型配額（已照 Fable 建議值出題並開跑）；(6) 主對話自己寫核心程式是否符合你的意思；(7) Prod-1 的 206 題回歸未達規則（等 Fable 的建議一起呈報）。
-- 分工：全 Claude，主對話 Fable 5.2 主控。
-- Prod-2：規格已挑戰並提交；等 Prod-1 過關再開工。
-- 完整性-1：不併入 Flow-1，另開規格。
-- 待修小事：Prod-1 工作的答案檔續跑不分 commit；`deploy/tests/test_e2e` 受時鐘影響；deploy 測試要用 `deploy/.venv/bin/python`；EV 英文規格書 p3／p13 不一致加進手冊問題表；worker 重啟期間使用者看到 500；通道在主機重開後要重建（`systemd-run --user --unit=dexmart-ssh22 /home/ben/.local/bin/aws --profile isaac --region ap-northeast-1 ssm start-session --target i-0c69a8517c63b94f1 --document-name AWS-StartPortForwardingSession --parameters portNumber=22,localPortNumber=2222`）。
-- GPU 時數（11/11）：Flow-1 步驟 1 約 3.0；Prod-1 第一場約 2.2；Flow-1 步驟 2 開發題約 1.0；Prod-1 重跑約 1.85；封存題盲測進行中（預計約 2.2）。合計約 10 小時。
-- 本機限制：記憶體約 6 GB，同一時間只跑一個會載入引擎的程序；測試暫存路徑 `DEXRAG_TEST_TMP=/data/tmp/dx`。
+最後更新：2026-11-11 09:25（台灣時間）。操作員：「你做一個段落 fable5.2用量快沒了」→ 在此停。GPU 主機已停（`stopped`），沒有工作在主機上。
+- **下一步第一件事：收封存題評審結果**。4 位 `sealed-judge` 在 09:18 派出（背景 agent；若本對話結束它們可能沒跑完，檢查下列檔案是否齊全，缺的重派，說明檔 `/data/Dexmart/rag-flow1/docs/briefs/2026-11-11/flow1_sealed_judge.md`）：
+  - `/data/flow1-sealed/run/judge/A_fact.jsonl`、`B_fact.jsonl`（各 250 列）；`A_scenario.jsonl`、`B_scenario.jsonl`（各 115 列）；`A_reference.jsonl`、`B_reference.jsonl`（各 9 列）。
+  - 齊了之後出完整報告（先 `--help` 確認參數）：`cd /data/Dexmart/rag-flow1 && DEXRAG_MVP=3 /data/Dexmart/rag/.venv/bin/python eval/flow1/step2_report.py --sealed --run /data/flow1-sealed/run/out --judge /data/flow1-sealed/run/judge --out /data/Dexmart/rag/gpu_job/flow1s3/report --verdicts <A 檔> <B 檔> --reference-verdicts <A_reference> <B_reference>`（事實題與情境題的評審檔是分開的，可能要先各自合併成一個 A 檔、一個 B 檔）。然後寫 flow1 分支 MILESTONES 的 Result、`rag-reviewer`、交操作員。
+- **新封存題盲測已跑完**（Flow-1 過關量測；08:04–08:57，commit 2527c31（flow1），365 題 × 採用版＋參考版 = 730 筆，無中斷、0 次模型呼叫失敗）。結果在 `/data/flow1-sealed/run/`（封存，主對話不讀內容）；只含計數的報告 `gpu_job/flow1s3/report/report.md`。評審前的計數（採用版）：中位 5.63 秒、p95 13.17 秒；可回答事實題 201：回答 188、反問 9、拒答 4；手冊沒寫 48：正確不答 46、反問 1、回答 1（q10h16-092）；情境「手冊沒寫」20：回答 3（f1s-b-046、048、056）；情境「需反問」15 全反問；再走一步 30 題。**提醒：事實題回答率上限約 94 %，可能低於 95 % 門檻**；參考版在那 13 題上相同，所以是查資料路線在新題上的表現，不是單一入口造成的。
+  - 題組：事實題 `/data/mvp10-sealed/mvp10_holdout.jsonl` 250 題、情境題 `/data/flow1-sealed/scenario/questions.jsonl` 115 題（都已設唯讀）。
+- **Prod-1**：完整重跑（d0ef4e9）十個階段全過，但 **206 題回歸未達規則**（197／206、1 個確認事實錯誤 q6h3-037；150 題 149／150、0 錯誤）。`fable-planner` 裁定（reviews/2026-11-11-fable-Prod1-regression.md）：原因在外殼之外（基準是離線批次、服務是一次一題）；52 則變動多為生成差異（46 則引用頁相同）；那 1 題是「引文支持但敘述錯、核對沒擋下」。答案檔小修已完成並審查通過（540af1c、35e8ac8；可選項未做：紀錄有但 `chunk_ids` 為 null 時應保留 null）。結果與待決事項在 MILESTONES「## Prod-1」Result 11-11。
+- **Flow-1 步驟 2（分支 `flow1`，工作目錄 `/data/Dexmart/rag-flow1`，尚未併回 master）**：採用版＝控制器第二版＋「再走一步沒答就回到查資料回覆」；開發題 150 題 149、該拒答卻回答 0、情境題 124／129。程式審查四輪、`rag-reviewer` 有條件通過（已補）。
+- **等操作員決定**：(1) Prod-1：正式數字改以即時服務為基準，還是先對上批次數字；能否以「206 回歸未達、原因在外殼外」結案；之後修正只在新盲測量；(2) 沒寫型號時推論型號並答對，算有回答還是算錯；(3) 「請洽業務」答在該拒答的題目上算不算正確的不答；(4) 情境題過關門檻（我提 ≥ 85 %、事實錯誤 0）；(5) rd-023 與 q6h3-037（查資料路線把推論寫成事實／核對漏擋）另開一項修；(6) 主對話自己寫核心程式是否符合你的意思。
+- 待修小事：`flow1_watch.sh` 取回程式遇到通道斷線不會恢復（09:11 手動取回）；`deploy/tests/test_e2e` 受時鐘影響；deploy 測試要用 `deploy/.venv/bin/python`；EV 英文規格書 p3／p13 不一致加進手冊問題表；worker 重啟期間使用者看到 500。
+- 主機操作備忘：通道在主機重開後要重建（`systemd-run --user --unit=dexmart-ssh22 /home/ben/.local/bin/aws --profile isaac --region ap-northeast-1 ssm start-session --target i-0c69a8517c63b94f1 --document-name AWS-StartPortForwardingSession --parameters portNumber=22,localPortNumber=2222`）；主機沒有 python3-venv、vLLM 環境沒有 pip。
+- GPU 時數（11/11）：Flow-1 步驟 1 約 3.0；Prod-1 第一場 2.2；Flow-1 步驟 2 開發題 1.0；Prod-1 重跑 1.85；封存題盲測 1.0＋取回 0.1。合計約 9.2 小時。
+- 分工：全 Claude，主對話 Fable 5.2 主控。本機記憶體約 6 GB，同一時間只跑一個會載入引擎的程序；測試暫存路徑 `DEXRAG_TEST_TMP=/data/tmp/dx`。
 
 ## 等你決定
 - [ ] 工程案例（真實故障處理紀錄）@操作員
