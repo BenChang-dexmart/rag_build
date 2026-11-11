@@ -6,7 +6,7 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 
 ## 斷點（隨時可停，下次從這裡接）
 最後更新：2026-11-11 09:25（台灣時間）。操作員：「你做一個段落 fable5.2用量快沒了」→ 在此停。GPU 主機已停（`stopped`），沒有工作在主機上。
-- 09:40 已回：評審 B 事實題（`B_fact.jsonl`）250 題通過 236（94.4 %）、事實錯誤 0、該答卻沒答 13、錯答 1（q10h16-092，手冊沒寫卻回答）。其餘三位未回。
+- 09:40 已回：評審 B 事實題（`B_fact.jsonl`）250 題通過 236（94.4 %）、事實錯誤 0、該答卻沒答 13、錯答 1（q10h16-092，手冊沒寫卻回答）。評審 A 事實題（`A_fact.jsonl`）也回了，與 B 完全一致：236／250、事實錯誤 0、同樣的 13 題與 q10h16-092。**事實題：94.4 %（門檻 95 %，未達）、事實錯誤 0、高風險錯誤 0。** 情境題兩位未回。
 - **下一步第一件事：收封存題評審結果**。4 位 `sealed-judge` 在 09:18 派出（背景 agent；若本對話結束它們可能沒跑完，檢查下列檔案是否齊全，缺的重派，說明檔 `/data/Dexmart/rag-flow1/docs/briefs/2026-11-11/flow1_sealed_judge.md`）：
   - `/data/flow1-sealed/run/judge/A_fact.jsonl`、`B_fact.jsonl`（各 250 列）；`A_scenario.jsonl`、`B_scenario.jsonl`（各 115 列）；`A_reference.jsonl`、`B_reference.jsonl`（各 9 列）。
   - 齊了之後出完整報告（先 `--help` 確認參數）：`cd /data/Dexmart/rag-flow1 && DEXRAG_MVP=3 /data/Dexmart/rag/.venv/bin/python eval/flow1/step2_report.py --sealed --run /data/flow1-sealed/run/out --judge /data/flow1-sealed/run/judge --out /data/Dexmart/rag/gpu_job/flow1s3/report --verdicts <A 檔> <B 檔> --reference-verdicts <A_reference> <B_reference>`（事實題與情境題的評審檔是分開的，可能要先各自合併成一個 A 檔、一個 B 檔）。然後寫 flow1 分支 MILESTONES 的 Result、`rag-reviewer`、交操作員。
