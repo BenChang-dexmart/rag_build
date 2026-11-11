@@ -6,7 +6,8 @@ claude_2 開始或完成一件事就更新這個檔；右側面板（mod `rag-ta
 
 ## 斷點（隨時可停，下次從這裡接）
 最後更新：2026-11-11 09:25（台灣時間）。操作員：「你做一個段落 fable5.2用量快沒了」→ 在此停。GPU 主機已停（`stopped`），沒有工作在主機上。
-- 09:40 已回：評審 B 事實題（`B_fact.jsonl`）250 題通過 236（94.4 %）、事實錯誤 0、該答卻沒答 13、錯答 1（q10h16-092，手冊沒寫卻回答）。評審 A 事實題（`A_fact.jsonl`）也回了，與 B 完全一致：236／250、事實錯誤 0、同樣的 13 題與 q10h16-092。**事實題：94.4 %（門檻 95 %，未達）、事實錯誤 0、高風險錯誤 0。** 情境題兩位未回。
+- 09:40 已回：評審 B 事實題（`B_fact.jsonl`）250 題通過 236（94.4 %）、事實錯誤 0、該答卻沒答 13、錯答 1（q10h16-092，手冊沒寫卻回答）。評審 A 事實題（`A_fact.jsonl`）也回了，與 B 完全一致：236／250、事實錯誤 0、同樣的 13 題與 q10h16-092。**事實題：94.4 %（門檻 95 %，未達）、事實錯誤 0、高風險錯誤 0。** 情境題評審 A 已回（`A_scenario.jsonl`、`A_reference.jsonl`），B 未回。
+  - 情境題（評審 A，單一評審，事實錯誤要等 B 一致才算確認）：通過 97／115（84.3 %）。按題型通過數：選型 4／15、計算 3／5、反問 15／15、業務 10／10、轉工程 10／10、警報 19／20、推論 18／20、手冊沒寫 18／20。評審 A 標的事實錯誤 6：f1s-a-003、004、014、015（選型，型號對應錯）、f1s-b-016（警報）、f1s-b-046（手冊沒寫卻把推論當事實）。該答卻沒答 7、錯答 10（選型佔 7）。**選型是最弱的一塊。** 參考版不同的 9 則：通過 3、事實錯誤 0。
 - **下一步第一件事：收封存題評審結果**。4 位 `sealed-judge` 在 09:18 派出（背景 agent；若本對話結束它們可能沒跑完，檢查下列檔案是否齊全，缺的重派，說明檔 `/data/Dexmart/rag-flow1/docs/briefs/2026-11-11/flow1_sealed_judge.md`）：
   - `/data/flow1-sealed/run/judge/A_fact.jsonl`、`B_fact.jsonl`（各 250 列）；`A_scenario.jsonl`、`B_scenario.jsonl`（各 115 列）；`A_reference.jsonl`、`B_reference.jsonl`（各 9 列）。
   - 齊了之後出完整報告（先 `--help` 確認參數）：`cd /data/Dexmart/rag-flow1 && DEXRAG_MVP=3 /data/Dexmart/rag/.venv/bin/python eval/flow1/step2_report.py --sealed --run /data/flow1-sealed/run/out --judge /data/flow1-sealed/run/judge --out /data/Dexmart/rag/gpu_job/flow1s3/report --verdicts <A 檔> <B 檔> --reference-verdicts <A_reference> <B_reference>`（事實題與情境題的評審檔是分開的，可能要先各自合併成一個 A 檔、一個 B 檔）。然後寫 flow1 分支 MILESTONES 的 Result、`rag-reviewer`、交操作員。
