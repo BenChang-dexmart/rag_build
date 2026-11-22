@@ -27,6 +27,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - 分工：全 Claude，主對話 Fable 5.2 主控。本機記憶體約 6 GB，同一時間只跑一個會載入引擎的程序；測試暫存路徑 `DEXRAG_TEST_TMP=/data/tmp/dx`。
 
 ## 等你決定
+- [ ] 封存題答案鍵要不要隨新版手冊改 @操作員
+  新版手冊讓幾組封存題的標準答案變舊（mvp10 事實題 7 題、flow1 情境 2、hw1 5；題號在 docs/manual-update-2026-11-22-sealed-impact.md）。選項：(A) 由 sealed-judge 依新版改答案鍵（先備份），之後所有量測都用新版；(B) 答案鍵不動，下次量測把這些題號另列、不計入通過率。我建議 A。
 - [ ] 工程案例（真實故障處理紀錄）@操作員
   推論題的案例庫目前只有 8 個種子案例；越多真實案例推論越準。
 - [ ] 手冊矛盾給產品部確認 @操作員
@@ -45,7 +47,9 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - [x] 對照確認表 2026-11-22（4a852a8，`docs/manual-update-2026-11-22.md`）
     30 列：已修正 14、改了但仍不一致 3（列 4、26 EEP 改 0403h 但 RAM 仍 4004h；列 29 規格書改 24 V、使用手冊仍 20 V）、未修正 2（列 6、23）、文件未改版 11。確認表外的實質改動 13 條；新版的新問題 24 條（最重要：dev-com-zh p20 減速時間 ID 改 04-09~04-12 但位址仍 0404h~0407h，與 p21 緩加速時間衝突；「請參閱 0 保護功能」壞參照 6 頁；cia402 頁首 `Model: [Subject]`）。已抽查 dev-com-zh p20–21 與 bvp-com-en p18，屬實。OMJ1E：9 頁英文、每頁機密聲明、OMS 系列。
   - [ ] 重建 corpus（Opus，說明 `docs/briefs/2026-11-22/corpus_update.md`；docs.json 改指新資料夾、9 份重跑 gates＋新增 omj1e-ss、清理、不一致註記更新、verify/figcheck/抽查；不含索引與 GPU）
-  - [ ] 答案鍵影響：非封存題（Sonnet，→ `docs/manual-update-2026-11-22-keys.md`）、封存題（sealed-judge，只回題號 → `docs/manual-update-2026-11-22-sealed-impact.md`）
+  - [x] 答案鍵影響 2026-11-22
+    非封存（`docs/manual-update-2026-11-22-keys.md`）：現行題組只命中 3 題——rd-032 的 dev-ss 三條引文 20→24 V（結論不變）、mvp3-181 lc1-com p5→p4、mvp3-186 p11→p10–11；修改交 haiku-worker。附帶：`eval/reason1/spec_parts/dev.jsonl`、`lc1.jsonl` 帶舊值，`spec_v3.py --build` 會丟掉引文不在頁上的紀錄但不會補新值 → corpus 重建後要重出 spec_parts（含 omj1e）與 graph1 parts。
+    封存（sealed-judge，只有題號，`docs/manual-update-2026-11-22-sealed-impact.md`）：mvp10 事實題 7（舊值 3／頁碼 4）、flow1 情境題 2（頁碼）、hw1 5（3／2）、ph10 5、其他舊封存組 0–8。改不改封存答案鍵 → 等你決定。
   順序：對照確認表 → 改答案鍵中已改的事實 → 只重建改版的文件＋OMJ1E（gates 先備份）→ verify/figcheck → 重建索引 → 回歸。確認表 xlsx 不動（有未 commit 的修改、檔案可能開著）。
 - [ ] 單一入口自動分流（取消「一般／思考」切換）@claude_2
   操作員 11/10：「我之後不想要分一般跟思考 我需要類似agentic去幫我做判斷走哪個流程 目前先用已有的資源來完善整個客服系統 可以重新設計整套流程也沒關係 但我需要達到可以讓企業上線的客服系統」。
