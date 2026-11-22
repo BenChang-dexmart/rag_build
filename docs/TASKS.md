@@ -5,6 +5,23 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
+**2026-11-22 晚（操作員：「corpus 重建做完先暫停，明天上班再繼續」）**：Corpus-Update-1（Opus 背景，說明 docs/briefs/2026-11-22/corpus_update.md）跑完就停。明天依下面順序接（全部只在新版手冊 `驅動器手冊2/` 上）：
+1. 收 Corpus-Update-1：看 `corpus_v3/UPDATE-2026-11-22.md` 與 agent 回報（verify 10 份 PASS、figcheck 0 行、pytest、抽查 🔴、commit）；未完成的補完；`rag-reviewer` 審（範圍：docs.json、10 份 src、waivers、verify.py 改動、CONFIRM.md／ai_rulings 改動）。
+2. 本機衍生資料（都讀 corpus_v3/src，不重建會留舊值或缺 OMJ1E）：
+   a. 根目錄 `product_registry.json`、`terminology.json`、`short_refs.json`、`corpus.json`：補 OMJ1E（型號、別名），比照 OMS1／OMS2。
+   b. `eval/reason1/spec_parts/`：重出 dev（dev-ss 24~70 V、0~40 ℃）、lc1（0~40 ℃）、新增 omj1e → `DEXRAG_MVP=3 python3 spec_v3.py --build`，看 `index/spec_v3.dropped.jsonl` 有無舊紀錄被丟而沒補。
+   c. `eval/graph1/parts/`：找引用改版頁的列重出 → `graph1.py --build`。
+   d. `python3 lookup_v3.py --build`（位址 0403h、4A01h／4A11h／4A16h、狀態碼都在這）＋ self-check。
+   e. `cases.py` build（若讀 chunks）；`index_mvp3/` chunks／blocks 本機重建。
+   f. Complete-1：`eval/complete1/trace.py` 重出 targets（6041h 那題頁碼）。
+   g. 本機測試：各 `--test`／self-check、pytest、dev 題組引文都在頁上（rd-032、mvp3-181 這次改過）。
+3. GPU（AWS，要花錢，跑完自己關機）：`mvp3_gpu.py pack` → 主機 embed（bge-m3＋colbert）、rerank store、gemma 產品辨識 → merge；接著用 Flow-1 matrix 跑開發題回歸（dev150、ai_dev、dev_g3/4/5、Complete-1），對照上一次（commit 2527c31 的數字）。預估 2–3 GPU 小時（未量測，依 11/11 各段時數推估）。
+4. 封存量測：等操作員決定封存答案鍵 A／B（見「等你決定」）→ 新版 corpus 跑 mvp10 事實題＋flow1 情境題 → sealed-judge 評。
+5. 上線：回歸沒退步才把新索引裝進 Prod-1 服務（install.sh），舊索引留著可回退。
+6. 給工程部的回覆表（新檔，不動原確認表）：新版新問題 24 條＋仍不一致／未修正 5 列（4、26、29、6、23）。
+7. 全部完成後 `rag-reviewer` 一次、回報操作員（結果＋審核原文路徑）。
+另一件沒做完的（與新手冊無關，舊語料基準）：Flow-1 封存題完整報告與 Result（下面 11-11 斷點），建議在第 3 步前收掉，讓新舊語料的數字分開。
+
 最後更新：2026-11-11 09:25（台灣時間）。操作員：「你做一個段落 fable5.2用量快沒了」→ 在此停。GPU 主機已停（`stopped`），沒有工作在主機上。
 - 09:40 已回：評審 B 事實題（`B_fact.jsonl`）250 題通過 236（94.4 %）、事實錯誤 0、該答卻沒答 13、錯答 1（q10h16-092，手冊沒寫卻回答）。評審 A 事實題（`A_fact.jsonl`）也回了，與 B 完全一致：236／250、事實錯誤 0、同樣的 13 題與 q10h16-092。**事實題：94.4 %（門檻 95 %，未達）、事實錯誤 0、高風險錯誤 0。** 情境題評審 A 已回（`A_scenario.jsonl`、`A_reference.jsonl`），B 未回。
   - 情境題（評審 A，單一評審，事實錯誤要等 B 一致才算確認）：通過 97／115（84.3 %）。按題型通過數：選型 4／15、計算 3／5、反問 15／15、業務 10／10、轉工程 10／10、警報 19／20、推論 18／20、手冊沒寫 18／20。評審 A 標的事實錯誤 6：f1s-a-003、004、014、015（選型，型號對應錯）、f1s-b-016（警報）、f1s-b-046（手冊沒寫卻把推論當事實）。該答卻沒答 7、錯答 10（選型佔 7）。**選型是最弱的一塊。** 參考版不同的 9 則：通過 3、事實錯誤 0。
