@@ -5,6 +5,12 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
+**2026-11-22 23:05 停（操作員去打遊戲）**：Corpus-Update-1 agent 與 gates 串列已手動停止，GPU 沒開。停的時候的狀態（都沒 commit，留在工作區）：
+- 已完成步驟 1–2：`corpus_v3/docs.json` 改指 `驅動器手冊2/`（另有 corpus.json、product_registry.json〔omj1e〕、.gitignore〔gates_bak〕、CLAUDE.md 的改動）；備份在 `corpus_v3/gates_bak_2026-11-22/`。紀錄 `corpus_v3/UPDATE-2026-11-22.md`。
+- 步驟 3 gates：canopen-zh 的 docling 跑到 166–173 頁時被停，**10 份 gates 都要重跑**（canopen-zh 先，再 lc1-ss dev-ss bvp-ss-en bvp-ss-zh omj1e-ss lc1-com dev-com-zh bvp-com-en cia402；一次一份：`.venv/bin/python corpus_v3/gen_gates.py <doc> >> corpus_v3/gates/gen.log 2>&1`）。
+- 步驟 4–5 已開始：14 份 src 有未 commit 的改動（canopen-zh、cia402、dev-ss、dev-com-zh、lc1-ss 等改版內容；canopen-en、dev-um-zh/en、bvp-com-zh、dev-com-en 是新的中英版不一致註記），要在新 gates 上 verify 後再 commit。
+- 明天：開新的 Opus agent，同一份說明 `docs/briefs/2026-11-22/corpus_update.md`，加一句「步驟 1–2 已做、src 已部分修改，從步驟 3 接續；等待 gates 只用一個迴圈」。然後照下面 1–7。
+
 **2026-11-22 晚（操作員：「corpus 重建做完先暫停，明天上班再繼續」）**：Corpus-Update-1（Opus 背景，說明 docs/briefs/2026-11-22/corpus_update.md）跑完就停。明天依下面順序接（全部只在新版手冊 `驅動器手冊2/` 上）：
 1. 收 Corpus-Update-1：看 `corpus_v3/UPDATE-2026-11-22.md` 與 agent 回報（verify 10 份 PASS、figcheck 0 行、pytest、抽查 🔴、commit）；未完成的補完；`rag-reviewer` 審（範圍：docs.json、10 份 src、waivers、verify.py 改動、CONFIRM.md／ai_rulings 改動）。
 2. 本機衍生資料（都讀 corpus_v3/src，不重建會留舊值或缺 OMJ1E）：
