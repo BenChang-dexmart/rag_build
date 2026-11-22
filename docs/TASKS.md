@@ -41,7 +41,11 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 ## 進行中
 - [ ] 工程部更新版手冊 `驅動器手冊2/驅動器手冊/`（操作員 2026-11-22 交付）：比對 → 重建 corpus → 重跑回歸 @claude_2
-  11-22 比對：28 份＝舊 27 份＋新增 `OMJ1E-SpecSheet-20260414.pdf`；內容有改 10 份（bvp-com-en、bvp-ss-en、bvp-ss-zh、cia402、dev-ss、dev-com-zh、canopen-zh、lc1-ss、lc1-com；檔案 sha 不同但文字相同的另計），其餘 17 份 sha 相同。修訂紀錄只有 dev-com-zh（1.5）、lc1-ss（1.4）有寫。逐列對照確認表 30 列＋改動清單交 Opus agent（說明 `docs/briefs/2026-11-22/manual_update_diff.md`），結果寫 `docs/manual-update-2026-11-22.md`。
+  11-22 比對：28 份＝舊 27 份＋新增 `OMJ1E-SpecSheet-20260414.pdf`；內容有改 9 份（bvp-com-en、bvp-ss-en、bvp-ss-zh、cia402、dev-ss、dev-com-zh、canopen-zh、lc1-ss、lc1-com；檔案 sha 不同但文字相同的另計），其餘 17 份 sha 相同。修訂紀錄只有 dev-com-zh（1.5）、lc1-ss（1.4）有寫。逐列對照確認表 30 列＋改動清單交 Opus agent（說明 `docs/briefs/2026-11-22/manual_update_diff.md`），結果寫 `docs/manual-update-2026-11-22.md`。
+  - [x] 對照確認表 2026-11-22（4a852a8，`docs/manual-update-2026-11-22.md`）
+    30 列：已修正 14、改了但仍不一致 3（列 4、26 EEP 改 0403h 但 RAM 仍 4004h；列 29 規格書改 24 V、使用手冊仍 20 V）、未修正 2（列 6、23）、文件未改版 11。確認表外的實質改動 13 條；新版的新問題 24 條（最重要：dev-com-zh p20 減速時間 ID 改 04-09~04-12 但位址仍 0404h~0407h，與 p21 緩加速時間衝突；「請參閱 0 保護功能」壞參照 6 頁；cia402 頁首 `Model: [Subject]`）。已抽查 dev-com-zh p20–21 與 bvp-com-en p18，屬實。OMJ1E：9 頁英文、每頁機密聲明、OMS 系列。
+  - [ ] 重建 corpus（Opus，說明 `docs/briefs/2026-11-22/corpus_update.md`；docs.json 改指新資料夾、9 份重跑 gates＋新增 omj1e-ss、清理、不一致註記更新、verify/figcheck/抽查；不含索引與 GPU）
+  - [ ] 答案鍵影響：非封存題（Sonnet，→ `docs/manual-update-2026-11-22-keys.md`）、封存題（sealed-judge，只回題號 → `docs/manual-update-2026-11-22-sealed-impact.md`）
   順序：對照確認表 → 改答案鍵中已改的事實 → 只重建改版的文件＋OMJ1E（gates 先備份）→ verify/figcheck → 重建索引 → 回歸。確認表 xlsx 不動（有未 commit 的修改、檔案可能開著）。
 - [ ] 單一入口自動分流（取消「一般／思考」切換）@claude_2
   操作員 11/10：「我之後不想要分一般跟思考 我需要類似agentic去幫我做判斷走哪個流程 目前先用已有的資源來完善整個客服系統 可以重新設計整套流程也沒關係 但我需要達到可以讓企業上線的客服系統」。
