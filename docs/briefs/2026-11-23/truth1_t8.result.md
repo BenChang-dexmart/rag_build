@@ -21,3 +21,14 @@
 只記錄不判：延遲中位／p95 增量；出現推論行的題數。
 
 ## 結果（跑完填）
+### 本機關機時的狀態與明早取回步驟（2026-11-23 17:12 寫）
+
+- GPU 第 3 場：17:08:36 開機（台灣），17:10:30 工作開始（session 20261123T091030-2405）。啟動指令 `FLOW1_REPO=/data/tmp/dx/gpu3 bash flow1s2_launch.sh --upd1 --truth1-t8 21:15 150`，commit ed130d5（從乾淨 worktree `/data/tmp/dx/gpu3` 打包；主 repo 裡別的 agent 未提交的 `deploy/` 檔沒有動）。提示詞 v2（verify.txt sha256 713cf475…；v1 存為 verify.v1.txt）。
+- 主機上的 job 不依賴本機：`setsid nohup` 的 `gpu_flow1.sh`、主機自己的 vLLM，硬停在 cap 150 分鐘（最晚約 19:40），結束時自己 `sudo shutdown -h now`；22:00 另有自動停機保險。順序：T7'（v2 重播）→ `replay.py gate`（規則 (i)(ii)＋221 則全跑完）→ 過才跑 matrix 開關關（`out/`，用剩餘時間的一半）→ 開關開 lenient（`out/t8_on/`）。gate 不過就不跑 matrix、直接關機。
+- 本機約 18:05 關機：本機的取回程式（flow1_watch.sh）與 SSH tunnel 會中斷，結果留在主機磁碟 `/home/ubuntu/truth1t8/out/`（含 `flow1_result.tgz`、`truth1/verdicts.jsonl`、`t8_on/`），沒有上傳到別處。
+- 明早取回（本機開機後）：
+  1. `aws --profile isaac --region ap-northeast-1 ec2 describe-instances --instance-ids i-0c69a8517c63b94f1 --query 'Reservations[0].Instances[0].State.Name' --output text`，確認是 `stopped`（若不是，記下並先讓它停）；EC2 主控台的 StateTransitionReason 可看關機時間，算開機時數。
+  2. 開機＋SSM tunnel（同今天：`ec2 start-instances`、等 SSM Online、`systemd-run --user --unit=dexmart-ssh22 … ssm start-session … localPortNumber=2222`）。
+  3. `cd /data/Dexmart/rag && FLOW1_LOCAL=gpu_job/truth1t8 FLOW1_HOST_OUT=/home/ubuntu/truth1t8/out bash flow1_watch.sh --once`（只取回）；取回後關機並確認 `stopped`，記下這次取回的開機時數。
+  4. 本機：`python3 eval/truth1/replay.py report --verdicts gpu_job/truth1t8/out/out/truth1/verdicts.jsonl --out gpu_job/truth1t8/t7report`（T7' 四條）；`step2_report.py --run gpu_job/truth1t8/out/out --step1 gpu_job/flow1 --out gpu_job/truth1t8/report_off --verdicts gpu_job/truth1/judge/J1_all.jsonl gpu_job/truth1/judge/J2_all.jsonl`，`t8_on` 同樣出 `report_on`；文字有變的回覆兩位 Opus 盲評後，依上面過關與退回條件判定，填入本檔。
+  5. `git worktree remove /data/tmp/dx/gpu3`（先移除 worktree 內的 `index`、`index_mvp3`、`gpu_job/upd1` symlink）。
