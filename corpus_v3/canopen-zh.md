@@ -2938,7 +2938,7 @@ PDS (Power Drive System) 的行為取決於啟動的運作模式。
 
 | Bit 位置 | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 功能 | ms | ms | oms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso[中英版不一致：zh p108 = Function row ms ms oms oms ila tr rm ms w sod qs ve f oe so rtso (rtso at bit 0)；en p105 = ms oms ila tr rm ms w sod qs ve f oe so rtso (rtso at bit 2, bits 1/0 blank)] |
+| 功能 | ms | ms | oms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso |
 
 位元說明:
 
@@ -4153,7 +4153,7 @@ High velocity limit value (60C9h)
 Low velocity limit valuea(60C8h)
 Max motor speed (6080h)
 Max acceleration (60C5h)
-Torque slope (60B7h)[手冊不一致：本處印 60B7h；p148 物件表為 6087h]
+Torque slope (6087h)[原印 60B7h，依同頁與 p144、p148 表 Torque slope = 6087h 修正]
 Torque offset (60B2h)
 Target torque (6071h)
 +
@@ -4219,7 +4219,7 @@ Position actual value (6064h)
 | 60CCh | Torque limitation status (扭矩限制狀態) | Unsigned8(ro) | 限制功能狀態 | Bit 0: Torque demand = Ramp input<br>Bit 1: 高速限制啟動<br>Bit 2: 低速限制啟動<br>Bit 3: 加速度限制啟動<br>Bit 4: 減速度限制啟動 |
 | 60C5h | Max acceleration (最大加速度) | Unsigned32(rw) | 加速度上限 | 使用者定義加速度單位 |
 | 60C6h | Max deceleration (最大減速度) | Unsigned32(rw) | 減速度上限 | 使用者定義加速度單位 |
-| 6087h[手冊不一致：本處 Torque slope (6087h)；p146 圖示 Torque slope (60B7h)] | Torque slope (扭矩斜率) | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
+| 6087h | Torque slope (扭矩斜率) | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
 
 Torque Limitation Option Code (60CAh) 詳細說明
 | 值 | 限制行為 |

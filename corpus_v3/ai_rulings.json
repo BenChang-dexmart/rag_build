@@ -46,17 +46,6 @@
 "en": "This entry prints 4061h; adjacent addresses and the monitor table indicate 4601h."
 },
 {
-"row": 12,
-"doc": "bvp-com-en",
-"page": 18,
-"kind": "手冊不一致",
-"note": "range overlaps next row starting at 0404h/4004h",
-"excerpt": "04-01 ~ 04-04 ACC Time No.0 ~ ACC Time N",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處印至 0404h、4004h；04-01~04-04 應止於 0403h、4003h。",
-"en": "This entry prints 0400h~0404h and 4000h~4004h; 04-01~04-04 correspond to 0400h~0403h and 4000h~4003h."
-},
-{
 "row": 13,
 "doc": "bvp-com-en",
 "page": 23,
@@ -110,28 +99,6 @@
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "此處印 inputs、Y1/Y2/3；同頁列 outputs、Y1/Y2/Y3。",
 "en": "This entry prints “3 SINK logic digital inputs (Y1, Y2, 3)”; the page identifies these as outputs Y1, Y2, Y3."
-},
-{
-"row": 19,
-"doc": "bvp-ss-en",
-"page": 3,
-"kind": "手冊不一致",
-"note": "p3 表 XH2- 在 pin 9；p4 接線圖 XH2- 在 pin 8",
-"excerpt": "9 XH2- Differential digital input XH2- R",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "表格列 XH2- 為 pin 9；接線圖另標為 pin 8。",
-"en": "The pin table lists XH2- as pin 9; the wiring diagram labels it pin 8."
-},
-{
-"row": 20,
-"doc": "bvp-ss-en",
-"page": 4,
-"kind": "手冊不一致",
-"note": "p3 表 XH2- 在 pin 9；p4 接線圖 XH2- 在 pin 8",
-"excerpt": "CN4 8 XH2-",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "接線圖印作 pin 8 XH2-；pin 表列 XH2- 為 pin 9。",
-"en": "The wiring diagram prints pin 8 XH2-; the pin table lists XH2- as pin 9."
 },
 {
 "row": 22,
@@ -222,28 +189,6 @@
 "en": "The TPDO transmission InhibitTime entry prints 0.1ms; the RPDO entry’s 0.1us is marked unused for RPDO."
 },
 {
-"row": 30,
-"doc": "canopen-en",
-"page": 105,
-"kind": "手冊不一致",
-"note": "printed rtso at bit 2; Bit descriptions give rtso at bit 0",
-"excerpt": "Function ms oms ila tr rm ms w sod qs ve",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "位元表排列可能造成混淆；逐位說明列 bit0=rtso、bit1=so、bit2=oe。",
-"en": "The bit table layout may be unclear; the bit descriptions list bit0=rtso, bit1=so, bit2=oe."
-},
-{
-"row": 31,
-"doc": "canopen-en",
-"page": 130,
-"kind": "手冊不一致",
-"note": "printed Deceleration; 609Ah row name says Homing acceleration",
-"excerpt": "609Ah Homing acceleration (Acceleration)",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "609Ah 名稱 Homing acceleration；描述卻印 Deceleration。",
-"en": "Object 609Ah is named “Homing acceleration (Acceleration),” but its description says “Deceleration.”"
-},
-{
 "row": 34,
 "doc": "canopen-zh",
 "page": 143,
@@ -253,28 +198,6 @@
 "state": "VERIFIED_DOCUMENT_FACT",
 "zh": "章節標題印作 “17.9.8 7. PT Mode”；本章其他編號脈絡指向章節標號格式異常。",
 "en": "The heading prints “17.9.8 7. PT Mode”; the surrounding numbering indicates a section numbering issue."
-},
-{
-"row": 36,
-"doc": "canopen-zh",
-"page": 146,
-"kind": "手冊不一致",
-"note": "本處印 60B7h；p148 物件表為 6087h",
-"excerpt": "Torque slope (60B7h)",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處印作 Torque slope (60B7h)；同文件將 Torque slope 列為 6087h。",
-"en": "This entry prints “Torque slope (60B7h)”; the same manual lists Torque slope as 6087h."
-},
-{
-"row": 37,
-"doc": "canopen-zh",
-"page": 148,
-"kind": "手冊不一致",
-"note": "本處 Torque slope (6087h)；p143 圖標 Target slope (6087h)，p146 圖示 Torque slope (60B7h)",
-"excerpt": "6087h Torque slope (扭矩斜率) Unsigned32(rw)",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "6087h 是 Torque slope；本頁表格亦印作 Torque slope。",
-"en": "6087h is Torque slope; the table also identifies it as Torque slope."
 },
 {
 "row": 41,
@@ -319,17 +242,6 @@
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "印 0000 0000 0011b；合成值 0000 0000 0010 0011b。",
 "en": "The BITF1 bit string prints 0000 0000 0011b; with upper 00h and lower 23h it should be 0000 0000 0010 0011b."
-},
-{
-"row": 45,
-"doc": "dev-com-zh",
-"page": 16,
-"kind": "手冊不一致",
-"note": "與 4600h、4602h 序列不一致；各處照原文保留",
-"excerpt": "4061h 2 M1 報警 No. 目前軸 1 作動異常保護的錯誤碼。 請參閱”",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處印作 4061h；相鄰位址及監測表指向 4601h。",
-"en": "This entry prints 4061h; adjacent addresses and the monitor table indicate 4601h."
 },
 {
 "row": 47,
@@ -585,28 +497,6 @@
 "en": "Parameter 02-02 is printed as 「調速上限」; it should be 「調速下限」 (Speed Lower Limit / Minimum Speed)."
 },
 {
-"row": 79,
-"doc": "m1-um-zh",
-"page": 16,
-"kind": "手冊不一致",
-"note": "同一參數說明用字不一致；p16 用字可疑",
-"excerpt": "02-12 外部指令訊號OFFSET對英的轉速（偏移轉素） 020Bh 3E0B",
-"state": "VERIFIED_DOCUMENT_FACT",
-"zh": "此處印作「外部指令訊號OFFSET對英的轉速」；應為「外部指令訊號 OFFSET 對應的轉速（偏移速度）」。",
-"en": "This entry prints “外部指令訊號OFFSET對英的轉速”; the description indicates “外部指令訊號 OFFSET 對應的轉速（偏移速度）.”"
-},
-{
-"row": 80,
-"doc": "m1-um-zh",
-"page": 20,
-"kind": "手冊不一致",
-"note": "同一參數說明用字不一致；p16 用字可疑",
-"excerpt": "02-12 外部指令訊號OFFSET對英的轉速（偏移速度） 020Bh 3E0B",
-"state": "VERIFIED_DOCUMENT_FACT",
-"zh": "此處印作「外部指令訊號OFFSET對英的轉速」；應為「外部指令訊號 OFFSET 對應的轉速（偏移速度）」。",
-"en": "This entry prints “外部指令訊號OFFSET對英的轉速”; the description indicates “外部指令訊號 OFFSET 對應的轉速（偏移速度）.”"
-},
-{
 "row": 81,
 "doc": "oms1-ss",
 "page": 2,
@@ -838,17 +728,6 @@
 "en": "0012h is listed as M1 current speed; the same address is defined as M2 current speed."
 },
 {
-"row": 106,
-"doc": "dev-com-zh",
-"page": 23,
-"kind": "手冊不一致",
-"note": "與相鄰序列不一致；各處照原文保留",
-"excerpt": "01-14 01-30 M1 信號低於閥值行為 M2 信號低於閥值行為 010D",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "M2 RAM 位址印作 3D1Ch；參數序列指向 3D1Dh。",
-"en": "The M2 RAM address prints 3D1Ch; the parameter sequence indicates 3D1Dh."
-},
-{
 "row": 107,
 "doc": "dev-ss",
 "page": 2,
@@ -959,50 +838,6 @@
 "en": "Direct I/O status assigns both Y2 and YH to bit9; the sequence is bit9=Y2 and bit10=YH."
 },
 {
-"row": 119,
-"doc": "ev-ss-en",
-"page": 7,
-"kind": "手冊不一致",
-"note": "description and signal direction appear reversed",
-"excerpt": "2 RS232_TXD Drive RS232 RXD O Connector ",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "pin2 RS232_TXD 的描述印作 Drive RS232 RXD；應為 Drive RS232 TXD (O)。",
-"en": "pin2 RS232_TXD is described as Drive RS232 RXD; it should be Drive RS232 TXD (O)."
-},
-{
-"row": 120,
-"doc": "ev-ss-en",
-"page": 7,
-"kind": "手冊不一致",
-"note": "description and signal direction appear reversed",
-"excerpt": "3 RS232_RXD Drive RS232 TXD I Connector ",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "pin3 RS232_RXD 的描述印作 Drive RS232 TXD；應為 Drive RS232 RXD (I)。",
-"en": "pin3 RS232_RXD is described as Drive RS232 TXD; it should be Drive RS232 RXD (I)."
-},
-{
-"row": 121,
-"doc": "ev-ss-en",
-"page": 8,
-"kind": "手冊不一致",
-"note": "table and figure names differ",
-"excerpt": "5 ENA-A+ Differential encoder channel A+",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "表格印作 ENA-A+；同頁圖及新版手冊使用 ENC-A+。",
-"en": "The table prints ENA-A+; the figure on the same page and the newer manual use ENC-A+."
-},
-{
-"row": 122,
-"doc": "ev-ss-en",
-"page": 8,
-"kind": "手冊不一致",
-"note": "table and figure names differ",
-"excerpt": "5 ENC-A+",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "同一訊號名稱為 ENC-A+；表格另一處拼作 ENA-A+。",
-"en": "The signal name is ENC-A+; another table entry spells it ENA-A+."
-},
-{
 "row": 123,
 "doc": "ev-um",
 "page": 3,
@@ -1100,17 +935,6 @@
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "此處 Bit1 印作 X2；同手冊排列為 Bit1=X1。",
 "en": "This entry prints Bit1=X2; the sequence in the manual is Bit1=X1."
-},
-{
-"row": 132,
-"doc": "lc1-com",
-"page": 14,
-"kind": "手冊不一致",
-"note": "RAM 範圍印至 4004h，與下一列 04-05 起始位址 4004h 重疊（EEP 範圍已印至 0403h）",
-"excerpt": "04-01 ~ 04-04 數位加速時間 No.0 ~數位加速時間 No.3 0",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處 RAM 印至 4004h；04-01~04-04 應止於 4003h（EEP 已印至 0403h）。",
-"en": "This entry prints RAM 4000h~4004h; 04-01~04-04 correspond to 4000h~4003h (EEP is already printed as 0400h~0403h)."
 },
 {
 "row": 134,

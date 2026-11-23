@@ -538,7 +538,7 @@ There are 4 data per operation data which can be selected by the operation data 
 | 03-01 ~ 03-04 | Speed No.0 ~ Speed No.3 | 0300h ~ 0303h | 3F00h ~ 3F03h | Motor speed for digital indexing and position control. | 60 ~ 10000 r/min | 3000 | A |
 | 03-05 ~ 03-08 | Duty No.0 ~ Duty No.3 | 0304h ~ 0307h | 3F04h ~ 3F07h | Motor output duty for digital indexing for duty mode. | 0 ~ 1000 (1=0.01%) | 100 | A |
 | 03-09 ~ 03-12 | Tq Limit No.0 ~ Tq Limit No.3 | 0308h ~ 030Bh | 3F08h ~ 3F0Bh | Motor torque limit for digital indexing. | 0 ~ 2000 (1=0.01%) | 2000 | A |
-| 04-01 ~ 04-04 | ACC Time No.0 ~ ACC Time No.3 | 0400h ~ 0403h | 4000h ~ 4004h[手冊不一致：RAM range ends at 4004h, which overlaps the next row starting at 4004h (EEP ends at 0403h)][中英版不一致：zh p19 = 0400h ~ 0403h / 4000h ~ 4003h；en p18 = 0400h ~ 0403h / 4000h ~ 4004h] | Motor acceleration time.<br>Speed: 0 to 3000 RPM<br>Duty: 0 to 100.0% | 100 ~ 15000 (1=1ms) | 1000 | A |
+| 04-01 ~ 04-04 | ACC Time No.0 ~ ACC Time No.3 | 0400h ~ 0403h | 4000h ~ 4003h[原印 4000h ~ 4004h，依中文版 p19 與同表 RAM = EEP + 3C00h 修正] | Motor acceleration time.<br>Speed: 0 to 3000 RPM<br>Duty: 0 to 100.0% | 100 ~ 15000 (1=1ms) | 1000 | A |
 | 04-05 ~ 04-08 | DEC Time No.0 ~ DEC Time No.3 | 0404h ~ 0407h | 4004h ~ 4007h | Motor deceleration time.<br>Speed: 3000 to 0 RPM<br>Duty: 100.0 to 0% | 100 ~ 15000 (1=1ms) | 1000 | A |
 
 Torque limit function

@@ -1,38 +1,9 @@
 [
- {
-  "check": "C11",
-  "page": 2,
-  "match": "in fig block p2-f2 is not printed in that figure",
-  "reason": "Pin numbers Pin1–Pin6 are drawn inside the raster connector image within vector figure box p2-f2 (no text layer). Block checked against the crop: Pin1 DC+ … Pin6 U."
- },
- {
-  "check": "C3",
-  "page": 2,
-  "match": "chars missing: 剝壓度接格線規長",
-  "reason": "Labels 壓接端子接線規格 / 適用導線 / 剝線長度 are printed beside the CN1 connector graphic; kept with their values inside block p2-f2 (spot check 🟡4: label and value must stay together)."
- },
- {
-  "check": "C10",
-  "page": 3,
-  "match": "row 29 col 2 'RXD' printed under column 1",
-  "reason": "Two side-by-side halves of the CN6 pin table merged into one table (R6e); the column heuristic reads the right half as the left half's columns. Pilot spot check confirmed p3 tables cell by cell."
- },
- {
-  "check": "C2",
-  "page": 6,
-  "match": "table without header + separator row",
-  "reason": "PDF prints only the header row of the 3.4 parameter table at the bottom of p6; data starts on p7, which repeats the header (R6f)."
- },
- {
-  "check": "C3",
-  "page": 7,
-  "match": "chars missing: ■",
-  "reason": "Decorative ■ before the PWR LED heading, dropped under R3e."
- },
- {
-  "check": "C11",
-  "page": 4,
-  "match": "raster figure p4-f1: numbers differ from the second read: block only ['485', '6']",
-  "reason": "Three independent second reads each had a different error (Codex 1: X0-X2 listed twice; Codex 2: 6Ω read as 62 and labels dropped; Claude Sonnet: one CN6 and 'RS485 HOST BUS' missed). Claude counted on the 1815x2725 crop: CN6 printed 9 times (groups 1-3, 4/6, 5/7, 9/11, 17-21, 18/20, 13/15, 23/25 twice; none above 8/10 or 27/28), '485' printed 5 times (RS485 HOST BUS, RS485A/B twice). Block matches; read2.json kept as the Sonnet read (6Ω confirmed by zoom)."
- }
+ {"check": "C11", "page": 2, "match": "in fig block p2-f2 is not printed in that figure", "reason": "Pin numbers Pin1–Pin6 are drawn inside the raster connector image within vector figure box p2-f2 (no text layer). Block checked against the crop: Pin1 DC+ … Pin6 U."},
+ {"check": "C3", "page": 2, "match": "chars missing: 剝壓度接格線規長", "reason": "Labels 壓接端子接線規格 / 適用導線 / 剝線長度 are printed beside the CN1 connector graphic; kept with their values inside block p2-f2 (spot check 🟡4: label and value must stay together)."},
+ {"check": "C10", "page": 3, "match": "row 29 col 2 'RXD' printed under column 1", "reason": "Two side-by-side halves of the CN6 pin table merged into one table (R6e); the column heuristic reads the right half as the left half's columns. Pilot spot check confirmed p3 tables cell by cell."},
+ {"check": "C2", "page": 6, "match": "table without header + separator row", "reason": "PDF prints only the header row of the 3.4 parameter table at the bottom of p6; data starts on p7, which repeats the header (R6f)."},
+ {"check": "C3", "page": 7, "match": "chars missing: ■", "reason": "Decorative ■ before the PWR LED heading, dropped under R3e."},
+ {"check": "C11", "page": 4, "match": "raster figure p4-f1: numbers differ from the second read: block only ['485', '6']", "reason": "Three independent second reads each had a different error (Codex 1: X0-X2 listed twice; Codex 2: 6Ω read as 62 and labels dropped; Claude Sonnet: one CN6 and 'RS485 HOST BUS' missed). Claude counted on the 1815x2725 crop: CN6 printed 9 times (groups 1-3, 4/6, 5/7, 9/11, 17-21, 18/20, 13/15, 23/25 twice; none above 8/10 or 27/28), '485' printed 5 times (RS485 HOST BUS, RS485A/B twice). Block matches; read2.json kept as the Sonnet read (6Ω confirmed by zoom)."},
+ {"check": "C4", "page": 1, "match": "PDF number '45' missing", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 27 條（工作溫度 -20 ~ 45 ℃→0 ~ 40 ℃，依同份 p5；原印寫在 [原印 …] 註記）"}
 ]

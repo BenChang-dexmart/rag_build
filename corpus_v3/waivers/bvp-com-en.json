@@ -1,0 +1,5 @@
+[
+ {"check": "C3", "page": 18, "match": "1 chars missing: 4", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 4 條（ACC Time RAM 4000h ~ 4004h→4000h ~ 4003h；原印寫在 [原印 …] 註記）"},
+ {"check": "C4", "page": 18, "match": "number '4003' in cleaned text", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 4 條"},
+ {"check": "C9", "page": 18, "match": "token '4003h' is not printed", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 4 條"}
+]

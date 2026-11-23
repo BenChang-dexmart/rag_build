@@ -62,7 +62,7 @@ DEV C - F 050 C E
 | ① | Series | DEVC : DEV series dual channel BLDC motor drive. |  |
 |---|---|---|---|
 | ② | Communication | R: RS485 | C: RS485/CANBUS |
-| ③ | Power Supply Voltage | F : 20~70VDC[手冊不一致：dev-ss p1 = 電源電壓 F : 24~70VDC and 寬電壓使用範圍 (24 ~ 70 VDC), p3 = CTRL+ 控制電源輸入(24~70VDC); dev-um-zh p3 / dev-um-en p3 = F : 20~70VDC, dev-um-zh p9 / dev-um-en p8 = CTRL+ (20~70VDC)] |  |
+| ③ | Power Supply Voltage | F : 24~70VDC[原印 20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正] |  |
 | ④ | Max Output Current | 050 : 50A |  |
 | ⑤ | Reserved |  |  |
 |  | ○ |  |  |
@@ -268,14 +268,14 @@ MB1- | MB1+ | MB2- | MB2+
 | Wire strip length | 8 to 9 mm |
 | Insert the wire | 1. Insert the lead wire to the matting connector while pushing the orange button with a screwdriver.<br>2. After having inserted, release the buttone to secure the lead wire.<br>3. Connect the matting connector the to drive. |
 | Removing the wire | 1. Remove the matting connector from the drive.<br>2. Removing the lead wire while pushing the orange button with a screwdriver.<br>3. After removing, release the buttone to secure the lead wire. |
-| Applicable shunt resistor | Miniumn resistance: 5ohm (for 48VDC).<br>Miniumn power rating : 100W[中英版不一致：zh p9 = 60W；en p8 = 100W] (for 48V 400W) / 200W (for 48V 800W)<br>Shunt regulation max current: 12A<br>The actual power rating of the resistor might various is depends on the motor power and the load inera. A larger power rating is required for large inertia applications. |
+| Applicable shunt resistor | Miniumn resistance: 5ohm (for 48VDC).<br>Miniumn power rating : 100W[依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] (for 48V 400W) / 200W (for 48V 800W)<br>Shunt regulation max current: 12A<br>The actual power rating of the resistor might various is depends on the motor power and the load inera. A larger power rating is required for large inertia applications. |
 
 Pin assignment list
 
 | Pin | Description |
 |---|---|
-| R+ | Connect to a resistor more than 5 ohm, 40W[手冊不一致：同頁回生電阻規格為 48V/400W 最低 100W（800W 為 200W）；此列寫 >5Ω, 40W][中英版不一致：zh p9 = > 5 ohm, 50W；en p8 = > 5 ohm, 40W] (actual required resistor power rating may be larger depends on the load inertia). |
-| R- | Connect to a resistor more than 5 ohm, 40W[手冊不一致：同頁回生電阻規格為 48V/400W 最低 100W（800W 為 200W）；此列寫 >5Ω, 40W][中英版不一致：zh p9 = > 5 ohm, 50W；en p8 = > 5 ohm, 40W] (actual required resistor power rating may be larger depends on the load inertia). |
+| R+ | Connect to a resistor more than 5 ohm, 40W[依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] (actual required resistor power rating may be larger depends on the load inertia). |
+| R- | Connect to a resistor more than 5 ohm, 40W[依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] (actual required resistor power rating may be larger depends on the load inertia). |
 
 R+ | R-
 
@@ -299,7 +299,7 @@ Pin assignment list
 | 9 | A1X | Analog input1 | M2 speed control | 10 | YH0 | High speed digital output YH0 | Reserved |
 | 11 | GND | Signal ground | - | 12 | YH1 | High speed digital output YH1 | M1 SPD-OUT |
 | 13 | 5V | 5V (For I/O) | - | 14 | YH2 | High speed digital output YH2 | Reserved |
-| 15 | CTRL+ | Control supply input (20~70VDC)[手冊不一致：dev-ss p1 = 電源電壓 F : 24~70VDC and 寬電壓使用範圍 (24 ~ 70 VDC), p3 = CTRL+ 控制電源輸入(24~70VDC); dev-um-zh p3 / dev-um-en p3 = F : 20~70VDC, dev-um-zh p9 / dev-um-en p8 = CTRL+ (20~70VDC)] | - | 16 | YH3 | High speed digital output YH3 | M2 SPD-OUT |
+| 15 | CTRL+ | Control supply input (24~70VDC)[原印 20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正] | - | 16 | YH3 | High speed digital output YH3 | M2 SPD-OUT |
 | 17 | XH0+ | Differential input XH0.<br>Connect to XH0- when use SINK connection. | M1 CCW/CW | 18 | XH2+ | Differential input XH2.<br>Connect to XH2- when use SINK connection. | M2 CCW/CW |
 | 19 | XH0- | Differential input XH0.<br>Connect to XH0- when use SINK connection. | M1 CCW/CW | 20 | XH2- | Differential input XH2.<br>Connect to XH2- when use SINK connection. | M2 CCW/CW |
 | 21 | XH1+ | Differential input XH1.<br>Connect to XH1- when use SINK connection. | Reserved | 22 | XH3+ | Differential input XH3.<br>Connect to XH3- when use SINK connection. | ALM-RST |

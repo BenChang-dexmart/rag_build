@@ -58,5 +58,8 @@
   "page": 10,
   "match": "in fig block p10-f3 is not printed in that figure",
   "reason": "Pin labels 1 and 8 above the RJ45 jack are part of the drawing's image (no text layer); read on the crop after spot check 2026-11-01."
- }
+ },
+ {"check": "C9", "page": 9, "match": "text '依新版規格書' is not printed on this page", "reason": "依操作員 2026-11-23 判定，見 manual-fixes-2026-11-23.json 第 R3 條（kind=ruling）：正文保留原印，註記 [依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] 不是頁面文字"},
+ {"check": "C9", "page": 9, "match": "text '至少' is not printed on this page", "reason": "依操作員 2026-11-23 判定，見 manual-fixes-2026-11-23.json 第 R3 條（kind=ruling）：正文保留原印，註記 [依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] 不是頁面文字"},
+ {"check": "C9", "page": 9, "match": "text '依慣量而定' is not printed on this page", "reason": "依操作員 2026-11-23 判定，見 manual-fixes-2026-11-23.json 第 R3 條（kind=ruling）：正文保留原印，註記 [依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] 不是頁面文字"}
 ]

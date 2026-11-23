@@ -334,7 +334,7 @@ AWG16 ~ 10 (1.25 ~ 6mm2)
 |---|---|---|
 | 1 | N.C. | 未使用 |
 | 2 | RS232_TXD | 驅動器 RS232 TXD |
-| 3 | RS232_RXD | 驅動器 RS232 RXD[中英版不一致：zh p6 = pin 2 RS232_TXD = drive TXD; pin 3 RS232_RXD = drive RXD；en p7 = pin 2 = "Drive RS232 RXD"; pin 3 = "Drive RS232 TXD"] |
+| 3 | RS232_RXD | 驅動器 RS232 RXD |
 | 4 | N.C. | 未使用 |
 | 5 | GND | 訊號地 |
 | 6 | RS485_TR+ | RS-485 通訊信號(+) |

@@ -10,5 +10,21 @@
   "page": 25,
   "match": "tables.json lists 2 tables (columns [8, 8]), page has 1 (columns [8])",
   "reason": "2026-11-23 regen: the 3.4.5 I/O 參數 table prints only its two-row header at the bottom of p25; every data row (06-01 on) is on p26. A Markdown table needs a data row (C2), so the header words are a text line on p25 and the header is repeated on p26 (R6f)."
- }
+ },
+ {"check": "C4", "page": 16, "match": "number '4601' in cleaned text", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 37 條（M1 報警 No. 4061h→4601h，依 DEV-COM-EN p46 與同頁 4600h、4602h；原印寫在 [原印 …] 註記）"},
+ {"check": "C4", "page": 16, "match": "PDF number '4061' missing", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 37 條（M1 報警 No. 4061h→4601h，依 DEV-COM-EN p46 與同頁 4600h、4602h；原印寫在 [原印 …] 註記）"},
+ {"check": "C9", "page": 16, "match": "token '4601h' is not printed", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 37 條（M1 報警 No. 4061h→4601h，依 DEV-COM-EN p46 與同頁 4600h、4602h；原印寫在 [原印 …] 註記）"},
+ {"check": "C3", "page": 23, "match": "1 chars missing: c", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 X1 條（01-30 RAM 3D1Ch→3D1Dh，依同份 RAM = EEP + 3C00h；原印寫在 [原印 …] 註記）"},
+ {"check": "C9", "page": 23, "match": "token '3D1Dh' is not printed", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 X1 條（01-30 RAM 3D1Ch→3D1Dh，依同份 RAM = EEP + 3C00h；原印寫在 [原印 …] 註記）"},
+ {"check": "C3", "page": 20, "match": "2 chars missing: 77", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C4", "page": 20, "match": "number '0408' in cleaned text", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C4", "page": 20, "match": "number '4008' in cleaned text", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C4", "page": 20, "match": "PDF number '0404' missing", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C4", "page": 20, "match": "PDF number '0407' missing", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C4", "page": 20, "match": "PDF number '4004' missing", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C4", "page": 20, "match": "PDF number '4007' missing", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C9", "page": 20, "match": "token '0408h' is not printed", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C9", "page": 20, "match": "token '040Bh' is not printed", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C9", "page": 20, "match": "token '4008h' is not printed", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"},
+ {"check": "C9", "page": 20, "match": "token '400Bh' is not printed", "reason": "依操作員 2026-11-23 判定修正，見 manual-fixes-2026-11-23.json 第 R4 條（DEV M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；原印寫在 [原印 …] 註記）"}
 ]

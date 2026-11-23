@@ -193,7 +193,7 @@ NOTE *1. When the PWR-LED is flashing rapidly, check whether the CN3 signal line
 | 6 | DIO1 | Programmable digital input/output DIO1 (either input or output at a time) | D0 (input) |
 | 7 | XH1+ | Differential digital input XH1+ | Reserved. |
 | 8 | X6-KEY-IN | Programmable digital input X6 / KEY-IN | Reserved. |
-| 9[手冊不一致：p3 表 XH2- 在 pin 9；p4 接線圖 XH2- 在 pin 8] | XH2- | Differential digital input XH2- | Reserved. |
+| 9 | XH2- | Differential digital input XH2- | Reserved. |
 | 10 | Y1 | Programmable digital output Y1 | DIR-OUT |
 | 11 | Y3/XH2+ | Programmable digital output Y3 / Differential digital input XH2+ (either one) | ALM-OUT |
 | 12 | Y2 | Programmable digital output Y2 | SPD-OUT |
@@ -242,12 +242,12 @@ NOTE *1. When the PWR-LED is flashing rapidly, check whether the CN3 signal line
 | CN4 | 7 | XH1+ | 24V; 2.4kΩ |
 | CN4 | 5 | XH1- | |
 | CN4 | 11 | XH2+ | 24V; 2.4kΩ |
-| CN4 | 8[手冊不一致：p3 表 XH2- 在 pin 9；p4 接線圖 XH2- 在 pin 8] | XH2- | |
+| CN4 | 9[原印 8，依同份 p3 表 9 = XH2-、8 = X6-KEY-IN 修正] | XH2- | |
 | XH1~XH2 Differential5V | | | |
 | CN4 | 7 | Differential +(5V) | |
 | CN4 | 5 | Differential- | |
 | CN4 | 11 | Differential +(5V) | |
-| CN4 | 8 | Differential- | |
+| CN4 | 9[原印 8，依同份 p3 表 9 = XH2- 修正] | Differential- | |
 | CN3 | 6 | | +5VDC |
 | CN3 | 5 | A1X | 5K or 20K ohm |
 | CN3 | 4 | GND | 0V |

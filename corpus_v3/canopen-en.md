@@ -3174,7 +3174,7 @@ Statusword bit definitions:
 
 | Bit Position | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Function | ms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso[手冊不一致：printed rtso at bit 2; Bit descriptions give rtso at bit 0][中英版不一致：zh p108 = Function row ms ms oms oms ila tr rm ms w sod qs ve f oe so rtso (rtso at bit 0)；en p105 = ms oms ila tr rm ms w sod qs ve f oe so rtso (rtso at bit 2, bits 1/0 blank)] |  |  |
+| Function[原印 ms oms ila tr rm ms w sod qs ve f oe so rtso（rtso 在 bit 2、bit 1/0 空白），依中文版 p108 與同頁 rtso (bit 0) 修正] | ms | ms | oms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso |
 
 Bit descriptions:
 
@@ -4050,7 +4050,7 @@ click：
 | 6098h | Homing method (direction) | Integer8(rw) | SelectionUse direction | ValueRange：<br>0: direction<br>1~37: Standarddirection<br>itsother: Reserved |
 | 607Ch | Home offset (click) | Integer32(rw) | clickAnd use click quantity | Use DefinitionPositionUnit<br>Complete ：<br>Position actual = Home offset<br>canuse |
 | 6099h | Homing speeds (Velocity) | Array(Unsigned32)(rw) | VelocitySetting | Sub-index 01h: opencloseVelocity(fast）<br>Sub-index 02h: clickVelocity(slow）Use DefinitionVelocityUnit |
-| 609Ah | Homing acceleration (Acceleration) | Unsigned32(rw) | Deceleration[手冊不一致：printed Deceleration; 609Ah row name says Homing acceleration] | Use DefinitionAccelerationUnit |
+| 609Ah | Homing acceleration (Acceleration) | Unsigned32(rw) | Acceleration/Deceleration[原印 Deceleration，依中文版 canopen-zh 609Ah「歸原時的加減速度」與同列名稱 Homing acceleration 修正] | Use DefinitionAccelerationUnit |
 
 ## 17.6.6.2 Supported methods query
 

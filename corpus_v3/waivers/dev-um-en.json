@@ -4,5 +4,10 @@
   "page": 10,
   "match": "p10-f1: numbers differ from the second read: block only ['10', '12', '14', '16', '2', '4', '6', '8']",
   "reason": "CN7 output pins 2 4 / 6 8 / 10 12 14 16 are printed in two boxes (driver side and load side), checked on the crop; the second read lists them once. Second read redone 2026-11-01 by an independent reader with the label-listing READ2 rule (old read2 listed few labels)."
- }
+ },
+ {"check": "C3", "page": 8, "match": "chars not on this PDF page outside figures: ω上以依定少慣新書格版而至規量", "reason": "依操作員 2026-11-23 判定，見 manual-fixes-2026-11-23.json 第 R3 條（kind=ruling）：正文保留原印，註記 [依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] 不是頁面文字"},
+ {"check": "C9", "page": 8, "match": "text '依新版規格書' is not printed on this page", "reason": "依操作員 2026-11-23 判定，見 manual-fixes-2026-11-23.json 第 R3 條（kind=ruling）：正文保留原印，註記 [依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] 不是頁面文字"},
+ {"check": "C9", "page": 8, "match": "text '以上' is not printed on this page", "reason": "依操作員 2026-11-23 判定，見 manual-fixes-2026-11-23.json 第 R3 條（kind=ruling）：正文保留原印，註記 [依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] 不是頁面文字"},
+ {"check": "C9", "page": 8, "match": "text '至少' is not printed on this page", "reason": "依操作員 2026-11-23 判定，見 manual-fixes-2026-11-23.json 第 R3 條（kind=ruling）：正文保留原印，註記 [依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] 不是頁面文字"},
+ {"check": "C9", "page": 8, "match": "text '依慣量而定' is not printed on this page", "reason": "依操作員 2026-11-23 判定，見 manual-fixes-2026-11-23.json 第 R3 條（kind=ruling）：正文保留原印，註記 [依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] 不是頁面文字"}
 ]

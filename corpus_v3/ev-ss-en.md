@@ -354,8 +354,8 @@ The function of VR can be set by parameter. The default function is speed settin
 | Pin | Name | Description | I/O | Connector |
 |---|---|---|---|---|
 | 1 | N.C. | Reserved. | - | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
-| 2 | RS232_TXD | Drive RS232 RXD[手冊不一致：description and signal direction appear reversed] | O | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
-| 3 | RS232_RXD | Drive RS232 TXD[中英版不一致：zh p6 = pin 2 RS232_TXD = drive TXD; pin 3 RS232_RXD = drive RXD；en p7 = pin 2 = "Drive RS232 RXD"; pin 3 = "Drive RS232 TXD"][手冊不一致：description and signal direction appear reversed] | I | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
+| 2 | RS232_TXD | Drive RS232 TXD[原印 Drive RS232 RXD，依中文版 p6 與同頁 I/O 欄 pin 2 = O 修正] | O | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
+| 3 | RS232_RXD | Drive RS232 RXD[原印 Drive RS232 TXD，依中文版 p6 與同頁 I/O 欄 pin 3 = I 修正] | I | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
 | 4 | N.C. | Reserved. | - | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
 | 5 | GND | Signal ground. | SGND | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
 | 6 | RS485_TR+ | RS-485 (+) | IO | Connector Info.: 9-pin (female), D-sub<br>Mating Connector: 9-pin (male), D-sub [Optional] |
@@ -435,7 +435,7 @@ NOTE It is recommended to use shielded twisted pair (STP) cable for noise proble
 | 2 | MOT-OT- | Motor over temperature - (signal ground) | SGND | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 3 | ENC-Z+ | Differential encoder index input Z+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 4 | ENC-B+ | Differential encoder channel B+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
-| 5 | ENA-A+[手冊不一致：table and figure names differ] | Differential encoder channel A+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
+| 5 | ENC-A+[原印 ENA-A+，依同頁圖 pin 5 ENC-A+ 修正] | Differential encoder channel A+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 6 | GND | Signal ground | SGND | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 7 | N.C. | Reserved. | - | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 8 | MOT-OT+ | Motor over temperature + | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
@@ -452,7 +452,7 @@ NOTE It is recommended to use shielded twisted pair (STP) cable for noise proble
 | 2 | MOT-OT- |
 | 3 | ENC-Z+ |
 | 4 | ENC-B+ |
-| 5 | ENC-A+[手冊不一致：table and figure names differ] |
+| 5 | ENC-A+ |
 | 6 | GND |
 | 7 | NC |
 | 8 | MOT-OT+ |
