@@ -188,6 +188,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   docs/GRAPH_SCHEMA.md 與 MILESTONES Result 已寫。終審 100 條全對；離線 ai_dev 17/15→19/18、dev_g3 19/18→20/19、dev_g4 9/8→16/13，無掉題。d（線上 ai_dev 不低於 g2f）要等 DEMO 後加旗標接進推論路線再上 GPU。
 
 ## 下一步
+- **上線路線 `docs/PLAN-golive-2026-11-23.md`（2026-11-23）**：Update-1 → Truth-1（推論寫成事實）→ Select-1（選型規格表）→ Answer-1（該答沒答）→ Gate-2（新封存題最終驗收，操作員 PASSED）→ Cloud-Trial-1（公司 AWS 試用一個月，操作員核准費用）→ 試用期間 Update-2 自動化與真實問題改進。每階段先寫規格、fable-planner 挑戰後動工。
 - DEMO 後（Fable reviews/2026-11-06-fable-next-steps.md，順序）：Eval-2 評審硬化（同文沿用判決、事實錯誤兩次確認，操作員 11/6 核准）→ 封存穩定缺口 5 題出可看開發題 dev_g5 → Guard-1（02h 不連警報 2、力矩臂長關鍵字前後）→ Graph-R d 接線 `DEXRAG_GRAPHR=1` → Case-1 → Agentic-0 只量需求。下次量測 GPU 約 11/10–11/11。
 - 案例資料：操作員 11/6「目前很多問題只能靠AI生成去當題目」——還沒有真實維修紀錄；Case-1 等資料，評測題暫以 AI 出題為主。
 - [x] 三個 AI 分工與模型（/grill-me）@claude_2 2026-11-05
