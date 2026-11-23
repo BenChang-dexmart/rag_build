@@ -33,7 +33,7 @@ UPD1=
 if [ "${1:-}" = --upd1 ]; then
   UPD1=1
   shift
-  cd /data/Dexmart/rag
+  cd "${FLOW1_REPO:-/data/Dexmart/rag}"  # a clean worktree of master may stand in (GPU session 3, 2026-11-23)
 else
   cd /data/Dexmart/rag-flow1
 fi
