@@ -57,7 +57,7 @@ TOC_WORDS = {"目次", "目錄", "目录", "contents", "tableofcontents", "table
 # on TOC pages only: a numbered entry ending in its page number with short or no leader (`4.3.1 Title (DATAn)33`)
 TOC_ENTRY = re.compile(r"^\d+(?:\.\d+)*\.?\s+\S.*?\D\s*(?:\.\s?)*\s*\d{1,3}$")
 NUM_HEAD = re.compile(r"^(\d+(?:\.\d+)*)\.?(?:\s|$)")
-UNCERTAIN = re.compile(r"\[(?:(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：]|原印 )[^\]]*\]")  # CONFIRM pass 1 (2026-11-01): obscured source, in-manual inconsistency; operator 2026-11-23: "[原印 …，依 … 修正]" marks a corrected misprint
+UNCERTAIN = re.compile(r"\[(?:(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：]|原印 |截圖印 |依新版規格書 )[^\]]*\]")  # CONFIRM pass 1 (2026-11-01): obscured source, in-manual inconsistency; operator 2026-11-23: "[原印 …，依 … 修正]" marks a corrected misprint; "[截圖印 …]" / "[依新版規格書 …]" are operator rulings (e8c6c8e, same alternatives as retrieve.NOTE_RX)
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 SEP = re.compile(r"^\|(\s*:?-{3,}:?\s*\|)+$")
 FORBIDDEN = [re.compile(p) for p in (r"Page \d+ of \d+", r"\.{4,}", r"[-]", r"<!--(?! page \d+ -->)", r"\t")]

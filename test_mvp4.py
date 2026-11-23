@@ -333,5 +333,35 @@ class PrintedReading(unittest.TestCase):
                 self.assertEqual(bool(M.mvp_index.matches(c, e | {"text": quote})), ok)
 
 
+class NewerSpecNotice(unittest.TestCase):
+    """PM 2026-11-23 (pm_pending.md decision 4): a claim that states the old printed regen-resistor wattage next to an
+    R3 [依新版規格書 …] note gets the newer spec sheet's value as a notice; the current 60 W gets none. Real corpus_v3 src."""
+    ZH = "注意：此為舊版印刷值；以新版規格書為準：5 Ω 以上、至少 60 W，實際功率依慣量而定。"
+    EN = "Note: this is the older printed value; the newer spec sheet applies: 5 Ω or more, at least 60 W; the actual power rating depends on the load inertia."
+
+    def notes(self, lg, text, quote, doc, page):
+        return M.notes(lg, {"text": text, "quote": quote, "cite": [doc, page, page]})
+
+    def test_old_wattage_gets_the_notice(self):
+        for lg, text, quote, doc, page, want in (
+                ("en", "Use a resistor over 5 ohm, 40W.", "Connect to a resistor more than 5 ohm, 40W", "dev-um-en", 8, self.EN),
+                ("zh", "R+ 接 5 Ω 以上、40W 的電阻。", "Connect to a resistor more than 5 ohm, 40W", "dev-um-en", 8, self.ZH),
+                ("zh", "最小額定功率 100W。", "Miniumn power rating : 100W", "dev-um-en", 8, self.ZH),
+                ("zh", "R+ 接大於 5 歐姆、50W 的電阻。", "連接大於 5 歐姆、50W", "dev-um-zh", 9, self.ZH),
+                ("zh", "回生電阻 50 ~ 100W。", "50 ~ 100W", "dev-ss", 5, self.ZH),  # the note stands alone under the figure line
+                ("zh", "回生電阻 R>=5ohm、50 ~ 100W。", "R>=5ohm 50 ~ 100W", "dev-ss", 5, self.ZH)):  # quote across lines
+            with self.subTest(doc=doc, quote=quote, lg=lg):
+                self.assertEqual(self.notes(lg, text, quote, doc, page), [want])
+
+    def test_current_value_and_other_cells_get_none(self):
+        for text, quote, doc, page in (
+                ("最小額定功率 60W。", "最小額定功率：60W", "dev-um-zh", 9),  # 60 W is what the new spec sheet gives
+                ("至少 60 W。", "依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定", "dev-um-en", 8),
+                ("調節最大電流 12A。", "調節最大電流：12A", "dev-um-zh", 9),  # same row, another value
+                ("Shunt max current 12A.", "Shunt regulation max current: 12A", "dev-um-en", 8)):
+            with self.subTest(quote=quote):
+                self.assertEqual(self.notes("zh", text, quote, doc, page), [])
+
+
 if __name__ == "__main__":
     unittest.main()

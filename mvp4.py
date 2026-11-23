@@ -568,7 +568,8 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "surviving_pair": "注意：較舊（{ol}版）此處寫 {old}，以較新（{nl}版）為準。",
                "older": "注意：此手冊另有較新的{nl}版，此處內容可能不同，請以較新版為準。",
                "ai": "注意：{}",
-               "ai_inferred": "注意：{}（依手冊前後文推定，尚未經工程部確認）"},
+               "ai_inferred": "注意：{}（依手冊前後文推定，尚未經工程部確認）",
+               "newer_spec": "注意：此為舊版印刷值；以新版規格書為準：{}。"},
         "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
                "手冊疑似錯誤": "Note: this value may be a misprint in the manual (not confirmed); check with engineering before use.",
                "待確認": "Note: this point is awaiting engineering confirmation.",
@@ -579,7 +580,14 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "surviving_pair": "Note: the older ({ol}) edition gives {old} here; the newer ({nl}) edition applies.",
                "older": "Note: a newer {nl} edition of this manual exists and may differ here; the newer version applies.",
                "ai": "Note: {}",
-               "ai_inferred": "Note: {} (inferred from the manual's context; not yet confirmed by engineering)"}}
+               "ai_inferred": "Note: {} (inferred from the manual's context; not yet confirmed by engineering)",
+               "newer_spec": "Note: this is the older printed value; the newer spec sheet applies: {}."}}
+# PM 2026-11-23 (pm_pending.md decision 4): wording for the R3 note (DEV regen resistor); en is claude_2's translation.
+# Any other [依新版規格書 …] note body is shown as written.
+NEWER_SPEC = {"p2：5 Ω 以上、至少 60 W、依慣量而定": {
+    "zh": "5 Ω 以上、至少 60 W，實際功率依慣量而定",
+    "en": "5 Ω or more, at least 60 W; the actual power rating depends on the load inertia"}}
+WATT_RX = re.compile(r"(\d+(?:\.\d+)?)\s*(?:[~～-]\s*(\d+(?:\.\d+)?)\s*)?(?:W|w|瓦)(?![A-Za-z])")
 
 
 # decision 25 (2026-11-02): the newer version answers a [中英版不一致] note; pairs decided in
@@ -705,6 +713,7 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None) -> list[str]:
             r = ruling(doc, page, m.group(1), m.group(2), line)
             out.append(NOTE[lg]["ai" if r and r["state"] == "VERIFIED_DOCUMENT_FACT" else "ai_inferred"].format(r[lg].rstrip("。. ")) if r else
                        NOTE[lg]["手冊不一致" if m.group(1) == "中英版不一致" else m.group(1)])
+    out.extend(newer_spec_notes(lg, claim, said))
     if older_side and pair_seen and not any(n.startswith(NOTE[lg]["newer_pair"][:12]) or n == NOTE[lg]["absent"] for n in out):
         out.append(NOTE[lg]["older"].format(nl=LANG[lg][newer]))  # rag-reviewer PH-2: the older side is never silent
     return out
@@ -719,6 +728,38 @@ def annotation_line(claim: dict) -> tuple[int, str, list[str]]:
     tags = {tuple(m.group(0) for m in TAG_RX.finditer(x)) for x in lines}
     page, line = found[0] if len(tags) == 1 else (0, "")
     return page, line, lines
+
+
+def newer_spec_notes(lg: str, claim: dict, said: str) -> list[str]:
+    """PM 2026-11-23: a [依新版規格書 …] ruling note keeps the printed wattage in the text (R3); a claim that states
+    that printed value gets the newer spec sheet's value as a notice. The printed value is the wattage (or range)
+    right before the note, or the last one on the line above when the note stands alone (a figure block); the quote
+    holds that line or that wattage. Numbers the note itself gives (60 W) are current and get no notice."""
+    q = mvp_index.ws(claim["quote"].replace("\\n", " "))
+    doc, a, b = claim["cite"]
+    rows = [r for r in src_lines(doc) if a <= r[0] <= b]
+    said_nums = set(re.findall(r"\d+(?:\.\d+)?", said))
+    out = []
+    for i, (_, norm, raw) in enumerate(rows):
+        alone = retrieve.NEWER_RX.fullmatch(raw.strip())
+        if alone:
+            prev = next((r for r in reversed(rows[:i]) if r[2].strip()), None)
+            if prev is None:
+                continue
+            norm, cands = prev[1], [(prev[2], alone)]
+        else:
+            cands = [(raw[:m.start()], m) for m in retrieve.NEWER_RX.finditer(raw)]
+        for before, m in cands:
+            body = m[1].removeprefix("依新版規格書 ").strip()
+            watts = list(WATT_RX.finditer(retrieve.NOTE_RX.sub("", before)))
+            if not watts or not q or not (has(q, norm) or has(mvp_index.ws(watts[-1][0]), q)):
+                continue
+            printed = {n for n in watts[-1].groups() if n} - set(re.findall(r"\d+(?:\.\d+)?", body))
+            if printed & said_nums and re.search(r"\d\s*(?:W|w|瓦)", said):
+                text = NOTE[lg]["newer_spec"].format(NEWER_SPEC.get(body, {}).get(lg, body))
+                if text not in out:
+                    out.append(text)
+    return out
 
 
 def revision_pairs(claim: dict) -> list[dict]:

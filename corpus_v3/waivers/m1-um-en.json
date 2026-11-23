@@ -46,5 +46,9 @@
   "page": 18,
   "match": "p18-f3: numbers differ from the second read: block only [], read2 only ['2']",
   "reason": "Checked on the crop: the formula divisor '/ 2' is printed once per Throttle Map V formula (p18-f1/f2 once, p18-f3 twice) and the block carries each; the second read lists one extra '2'."
- }
+ },
+ {"check": "C4", "page": 14, "match": "number '0403' in cleaned text", "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"},
+ {"check": "C4", "page": 14, "match": "number '4003' in cleaned text", "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"},
+ {"check": "C9", "page": 14, "match": "token '0403h' is not printed", "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"},
+ {"check": "C9", "page": 14, "match": "token '4003h' is not printed", "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"}
 ]
