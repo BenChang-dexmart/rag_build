@@ -25,6 +25,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 **斷點 2026-11-23 17:30（操作員 18:00 下班）**：在跑 (1) Truth-1 提示詞修訂一次＋今晚 GPU 第 3 場（T7' → T8 開關關／開；主機自己關機，22:00 自動停）；(2) Cloud-Trial-1 web＋營運（tickets、讚倒讚、trace 剝除、trial-report、set-password、make_accounts）。若這台機器中途關機：GPU 主機會自己關或 22:00 停，回來先查 `aws ec2 describe-instances` 確認 stopped，再看 `gpu_job/truth1/` 有沒有結果；兩個 agent 的工作從 git log 看 commit 接續。明天：打包線 CT-c（gpu_prod1.py／install.sh／pack.sh，讀 `docs/briefs/2026-11-23/ct_fields.md`）、封存答案鍵對齊 R1–R7（sealed-judge）、11/25 GPU：舊封存組回歸＋安裝演練、11/26 Gate-2。
 
+- [x] Cloud-Trial-1 web＋營運 2026-11-23（f7788d4、80de0c4、919e552、7b13dda；CPU／FakeEngine）：轉人工（tickets、/tickets、/rd/tickets 稽核）、讚倒讚＋試用 NOTICE、worker 未就緒回 503＋Retry-After、回應剝除 trace／truth、trial-report／unanswered／uptime 單元、set-password、make_accounts.sh。新測試 23 個過、既有 deploy 測試無新紅；reviewer 無 🔴（🟡 已修）。待：engine_t48 150／150 等價要在 GPU 主機驗證（本機記憶體不夠）；打包線 install.sh 要啟用 uptime 單元；價格環境變數由 CT-12 填；瀏覽器實點在 features 階段。欄位契約 `docs/briefs/2026-11-23/ct_fields.md`。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
