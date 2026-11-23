@@ -21,6 +21,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] GPU 第 2 場 2026-11-23（提前一天；15:21–16:27，1.09 h）：開發題 master（Answer-1＋選型修正，Truth-1 關）——dev150 149、情境 125／129（+1）、hazard 0、ai_dev 47／48（+1）、g3 28／30、g4 29／30、g5 21／21、確認事實錯誤 0（rd-023 回覆變了、兩位盲評判 correct；不是 Truth-1 修的）。變壞只有 rd-019 correct→partial（仍算答對）。dev150 沒變是預期：開發題裡沒有 Answer-1 要救的那類題，效果要看封存題。
   Truth-1 T7（221 則／335 claim）：(i) rd-023 錯句判 partial ✓；(ii) 答對的回覆被判 no 2 條（上限 2）✓；(iii) strict 會讓 61 題答對的變拒答 → T8 用 lenient；(iv) 答對回覆判 partial 29.9 %（標籤過嚴，不擋）。lenient 仍會讓 g3d-026 變拒答，T8 前先看。結果 `docs/briefs/2026-11-23/{truth1_t7,gpu2}.result.md`；commits d7d4beb、a2a04da、2352b80。
 
+- [x] Gate-2 封存題出題 2026-11-23（Opus，只看 corpus_v3 與 PDF；PM 未讀內容）：`/data/gate2-sealed/` facts 200（answer 184／abstain 10／clarify 6）、simple 100（81／15／4）、advanced 40（36／2／2，只量測不算過關）；check.py 340／340 題、906／906 引文逐字相符；PDF 原頁抽查 30 題 0 修正。sha256 facts 102a33bc…、simple 11a9c40f…、advanced 13cbe01c…（全文在 README）。注意：出題 agent 的對話紀錄 `/data/tmp/claude-1000/.../tasks/*.output` 含題目，主對話不讀。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
