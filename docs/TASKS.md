@@ -41,7 +41,12 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] 2026-11-24 00:22 舊封存鍵對齊 R1–R7（sealed-judge，ids-only `docs/sealed-keys-update-2026-11-24.md`，8d1056a）：mvp10 2 題、hw1／ph10 各 5 題、flow1 0 題；引文檢查 mvp10 215／216、flow1 191／191、hw1／ph10 204／206（3 題對不上與修正清單無關）。
 - [x] 2026-11-24 00:40 單一條件規格判斷解析（6925159，CPU／假 LLM）：spec_v3.value_tags 兩端共用，介面 6、回授 5、相數 2、AC／DC 2 筆對照；電壓落在範圍判斷；表上無此值回「手冊未列」；test_reason1 93、test_flow 18、test_answer1 18；reviewer 3 🔴 已修、複查可合併。行為變化：假分類器下 42 題從選型改走 fact（CAN ID／接腳／物件類，原誤判）。未做：DEV 拆 DEVR／DEVC、超過 3 款只列 3。
 - 01:10 事先寫定（評分前）：主機上改了順序，沒有重啟——開發題 → Gate-2 三組思考關（約 02:10）→ 情境組思考關／開 → Gate-2 simple 思考開（03:58 上限前大多跑不完）；mvp10 事實組這場不跑。Gate-2 正式數字＝思考關。若情境組思考開符合採用規則、但 Gate-2 simple 思考開沒跑完，報告只把思考模式列為「已在舊題證實、待在新題量測」的候選，不用部分結果拼正式數字。
-- [ ] 2026-11-24 00:45 驗收 GPU 場（Opus）：凍結 HEAD → 開發回歸＋舊封存（思考關／開）＋Gate-2（思考關）＋Gate-2 simple 思考開；結果 `docs/briefs/2026-11-24/gate2_run.md`。評分：sealed-judge 先評舊封存組，PM 依事先寫定規則定思考設定，再評 Gate-2。
+- [x] 2026-11-24 00:45 驗收 GPU 場（Opus）：凍結 HEAD → 開發回歸＋舊封存（思考關／開）＋Gate-2（思考關）＋Gate-2 simple 思考開；結果 `docs/briefs/2026-11-24/gate2_run.md`。評分：sealed-judge 先評舊封存組，PM 依事先寫定規則定思考設定，再評 Gate-2。
+
+  - 04:05 跑完（commit 4219575，引擎同 6925159；`docs/briefs/2026-11-24/gate2_run.md`，79345fa）：主機 00:41–04:04 約 3.39 小時（約 US$11，估計），已 stopped。開發題與第 2 場完全相同（dev150 149、情境 125／129、hazard 0、ai_dev 47／48、g3 28／30、g4 29／30、g5 21／21；文字有變 3 題，Opus 盲評皆 correct）。Gate-2 思考關 340／340；舊情境組思考關／開 115／115；Gate-2 simple 思考開 42／100（到上限被截）；mvp10 未跑。
+  - 思考模式依事先寫定規則**不採用**：舊情境組思考開 p95 70.09 秒 > 30 秒（`mode="think"` 是 DEMO 思考模式＝生成不思考、核對器開）。g2_simple_on 不評分。
+  - 延遲（中位／p95 秒）：Gate-2 facts 7.48／12.96、simple 7.92／53.83、advanced 8.46／63.12。simple 的 p95 超過 30 秒工作上限，報告要寫。
+- [ ] 2026-11-24 04:20 Gate-2 評分：sealed-judge A、B（`docs/briefs/2026-11-24/gate2_judge.md`），輸出 `/data/gate2-sealed/run/grades/{A,B}/`。
 
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
