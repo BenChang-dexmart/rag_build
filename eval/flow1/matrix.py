@@ -443,6 +443,8 @@ class Runner:
         if flow_only:  # step 2 item 18: one row per question, nothing composed
             for q in qs:  # the chosen version first: it is the shipped path and the comparison's base
                 self.do(q, "flow", 8)
+            if os.environ.get("FLOW1_NO_REF") == "1":  # Update-1 (2026-11-23): the chosen version only
+                return
             for q in qs:  # the reference needs the flow row's fact reply: without it it is not run (summary: not_run)
                 if "fact" in self.rows.get((q["id"], "flow"), {}):
                     self.do(q, "flow2", 8)
@@ -537,7 +539,7 @@ def tracked(patterns) -> list[str]:
         n.count("/") == p.count("/") and fnmatch.fnmatchcase(n, p) for p in patterns)]
 
 
-def pack(out: Path, allow_dirty: bool, demo_manifest: Path | None) -> None:
+def pack(out: Path, allow_dirty: bool, demo_manifest: Path | None, index_proof: Path | None = None) -> None:
     """The job archive: this stage's code, the five question files, the six Complete-1 phrasings and the manifest
     that ties the run to a commit. No engine file, no index and no sealed file travels."""
     engine = tracked(ENGINE_FILES)
@@ -545,7 +547,9 @@ def pack(out: Path, allow_dirty: bool, demo_manifest: Path | None) -> None:
     dirty = subprocess.check_output(["git", "status", "--porcelain", "--", *paths], cwd=JOB, text=True).splitlines()
     if dirty and not allow_dirty:
         raise SystemExit("REFUSED: commit these first (the run must be one recorded version):\n" + "\n".join(dirty))
-    proof = JOB / "gpu_job/demo_2997be4/index_proof.json"
+    proof = index_proof or JOB / "gpu_job/demo_2997be4/index_proof.json"  # Update-1 (2026-11-23): the new corpus's proof
+    if index_proof and not (proof.exists() and json.loads(proof.read_text()).get("candidate_chunks_sha256")):
+        raise SystemExit(f"REFUSED: {proof} is missing or holds no candidate_chunks_sha256")
     manifest = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=JOB, text=True).strip(),
                 "dirty": dirty, "packed": {p: sha(JOB / p) for p in (*PACKED, COMPLETE1)},
                 "engine": {p: sha(JOB / p) for p in engine},
@@ -623,6 +627,7 @@ def main() -> None:
     ap.add_argument("--allow-diff", action="append", default=[])
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--demo-manifest", type=Path)
+    ap.add_argument("--index-proof", type=Path, help="pack: the index proof whose candidate_chunks_sha256 the host must hold")
     ap.add_argument("--sets", type=Path, help="question files of a sealed session: JSON [[name, path], ...] (with --flow)")
     ap.add_argument("--cap", type=int, help="sets: the session cap in minutes, refused when shorter than the estimate + 15")
     a = ap.parse_args()
@@ -635,7 +640,7 @@ def main() -> None:
                              + "\n(--allow-diff PATH accepts a named difference and records it)")
         print("engine files equal the packed commit" + (f" except allowed {a.allow_diff}" if a.allow_diff else ""))
     elif a.cmd == "pack":
-        pack(a.out.resolve(), a.allow_dirty, a.demo_manifest)
+        pack(a.out.resolve(), a.allow_dirty, a.demo_manifest, a.index_proof)
     elif a.cmd == "sets":
         if not a.sets:
             raise SystemExit("REFUSED: sets needs --sets FILE")

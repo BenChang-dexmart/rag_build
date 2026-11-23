@@ -15,18 +15,33 @@
 # venv runs the job). gpu_flow1.sh runs with FLOW1_ROOT / FLOW1_ENGINE / FLOW1_FLOW=1 (+ FLOW1_SETS when sealed):
 # only the single entry (matrix.py run --flow: the chosen version over all questions, then the reference on its fact
 # replies). The job shuts the host down itself.
-# FLOW1_TMP / FLOW1_PY / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH are for the CPU tests only.
+#   Update-1 (--upd1, 2026-11-23; the dev sets on the new corpus, from master in /data/Dexmart/rag): host root
+#   /home/ubuntu/upd1, fetched to gpu_job/upd1/; the pack pins the new chunks (gpu_job/upd1/index_proof.json); the new
+#   index_mvp3 (chunks, blocks, report, cleaned) and index/*.json[l] travel and are unpacked under
+#   /home/ubuntu/upd1/index_src, which engine/index_mvp3 and engine/index link to (the installed /home/ubuntu/rag and its
+#   index are not touched); vectors and rerank are computed live on the GPU; FLOW1_NO_REF=1: the chosen version only.
+#     bash flow1s2_launch.sh --upd1 --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 150]
+# FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH are for the CPU tests only.
 set -euo pipefail
-cd /data/Dexmart/rag-flow1
+UPD1=
+if [ "${1:-}" = --upd1 ]; then
+  UPD1=1
+  shift
+  cd /data/Dexmart/rag
+else
+  cd /data/Dexmart/rag-flow1
+fi
 SEALED=
 if [ "${1:-}" = --sealed ]; then
   SEALED=1
   shift
 fi
-PY=${FLOW1_PY:-/data/Dexmart/rag/.venv/bin/python}
+# matrix.py runs under python3 by name (the CAN guard refuses a program name taken from a variable; 2026-11-23)
 FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
 SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
-if [ -n "$SEALED" ]; then
+if [ -n "$UPD1" ]; then
+  NAME=upd1 FETCH=gpu_job/upd1 CAP_DEFAULT=150
+elif [ -n "$SEALED" ]; then
   NAME=flow1s3 FETCH=${FLOW1_FETCH:-/data/flow1-sealed/run} CAP_DEFAULT=195
 else
   NAME=flow1s2 FETCH=gpu_job/flow1s2 CAP_DEFAULT=150  # relative: flow1_watch.sh runs in /data/Dexmart/rag
@@ -74,13 +89,13 @@ if [ -n "$SEALED" ]; then
   printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$FACT" "$SCEN" >"$TMPD/sets.local.json"
   printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$HOST/sealed/mvp10_holdout.jsonl" \
     "$HOST/sealed/questions.jsonl" >"$TMPD/sets.json"
-  if ! "$PY" eval/flow1/matrix.py sets --sets "$TMPD/sets.local.json" ${STOP:+--cap "$STOP"}; then
+  if ! python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.json" ${STOP:+--cap "$STOP"}; then
     echo "$NAME launch refused: the question files (above: missing, unreadable, ids not unique) or the hard stop${STOP:+ ($STOP min = the smaller of cap $CAP and the $LEFT min left before $DEADLINE Taiwan)}"
     exit 1
   fi
 fi
 COMMIT=$(git rev-parse HEAD)
-DEXRAG_MVP=3 "$PY" eval/flow1/matrix.py pack --out "$TMPD/flow1_job.tgz"
+DEXRAG_MVP=3 python3 eval/flow1/matrix.py pack --out "$TMPD/flow1_job.tgz" ${UPD1:+--index-proof gpu_job/upd1/index_proof.json}
 git archive --format=tar.gz -o "$TMPD/engine.tgz" "$COMMIT"
 grep -q "\"commit\": \"$COMMIT\"" "$TMPD/flow1_job.manifest.json" || { echo "$NAME launch refused: the pack is not HEAD"; exit 1; }
 # local proof that an engine directory built this way passes the job's own check (what the host will run first)
@@ -88,8 +103,13 @@ rm -rf "$TMPD/check" && mkdir -p "$TMPD/check/engine" "$TMPD/check/out"
 tar xzf "$TMPD/engine.tgz" -C "$TMPD/check/engine"
 ln -s /data/Dexmart/rag/index_mvp3 "$TMPD/check/engine/index_mvp3"
 ln -s /data/Dexmart/rag/index "$TMPD/check/engine/index"
-DEXRAG_MVP=3 "$PY" eval/flow1/matrix.py verify --engine "$TMPD/check/engine" \
-  --manifest "$TMPD/flow1_job.manifest.json" --out "$TMPD/check/out" --allow-diff index_mvp3/chunks.jsonl
+DEXRAG_MVP=3 python3 eval/flow1/matrix.py verify --engine "$TMPD/check/engine" \
+  --manifest "$TMPD/flow1_job.manifest.json" --out "$TMPD/check/out" \
+  $([ -n "$UPD1" ] || echo --allow-diff index_mvp3/chunks.jsonl)
+if [ -n "$UPD1" ]; then  # the index that travels: what the local check just proved
+  tar czf "$TMPD/upd1_index.tgz" index_mvp3/chunks.jsonl index_mvp3/blocks.jsonl index_mvp3/report.json \
+    index_mvp3/cleaned index/*.jsonl index/*.json
+fi
 # (allowed here only: this machine's index is not the host's 2997be4 index, eval/complete1/local_index_diff.json; the
 # host run has no --allow-diff, so the index there must be the proven one)
 if [ "${1:-}" = --local ]; then
@@ -105,6 +125,12 @@ if ! ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
 fi
 UP=("$TMPD/flow1_job.tgz" "$TMPD/engine.tgz")
 PUT= ENVS="FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1"
+LINK="ln -s /home/ubuntu/rag/index_mvp3 engine/index_mvp3; ln -s /home/ubuntu/rag/index engine/index"
+if [ -n "$UPD1" ]; then
+  UP+=("$TMPD/upd1_index.tgz")
+  LINK="rm -rf index_src; mkdir index_src; tar xzf /home/ubuntu/upd1_index.tgz -C index_src; ln -s $HOST/index_src/index_mvp3 engine/index_mvp3; ln -s $HOST/index_src/index engine/index; test \"\$(sha256sum < engine/index_mvp3/chunks.jsonl | cut -c1-64)\" = $(sha256sum < index_mvp3/chunks.jsonl | cut -c1-64)"
+  ENVS="$ENVS FLOW1_NO_REF=1"
+fi
 if [ -n "$SEALED" ]; then  # straight from the sealed folders; on the host only under sealed/ (700, files 600), not in out/
   UP+=("$FACT" "$SCEN" "$TMPD/sets.json")
   PUT="rm -rf sealed; mkdir -m 700 sealed; mv /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl /home/ubuntu/sets.json sealed/; chmod 600 sealed/*; test -s sealed/mvp10_holdout.jsonl; test -s sealed/questions.jsonl; "
@@ -116,7 +142,7 @@ if ! scp -P 2222 "${SSH[@]}" "${UP[@]}" ubuntu@127.0.0.1:/home/ubuntu/; then
 fi
 # unpack, link the index, check the commit and the index, and only then start the detached job (set -e on the host)
 ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
-  "set -e; mkdir -p $HOST; cd $HOST; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo '$NAME launch refused: a job is running'; exit 1; fi; rm -rf job engine; mkdir job engine; ${PUT}tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; ln -s /home/ubuntu/rag/index_mvp3 engine/index_mvp3; ln -s /home/ubuntu/rag/index engine/index; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh; cd job; $ENVS setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 $HOST/out/job.log || true"
+  "set -e; mkdir -p $HOST; cd $HOST; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo '$NAME launch refused: a job is running'; exit 1; fi; rm -rf job engine; mkdir job engine; ${PUT}tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; $LINK; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh; cd job; $ENVS setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 $HOST/out/job.log || true"
 case "$FETCH" in /*) mkdir -p "$FETCH" && chmod 700 "$FETCH" ;; esac
-FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out setsid nohup bash /data/Dexmart/rag-flow1/flow1_watch.sh </dev/null >/dev/null 2>&1 &
+FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out setsid nohup bash "$PWD/flow1_watch.sh" </dev/null >/dev/null 2>&1 &
 echo "$NAME launched (commit $COMMIT, deadline $DEADLINE Taiwan, cap $CAP min); watcher log: $WATCHLOG"

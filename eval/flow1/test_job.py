@@ -413,8 +413,8 @@ class TestLauncherS2(unittest.TestCase):
         self.scen.write_text(json.dumps({"id": "s1", "question": "invented scenario", "type": "no_data"}) + "\n")
         self.fetch = self.d / "fetch"
         self.env = os.environ | stubs(self.d, ssh=SSH, scp='exit "${SCP_RC:-0}"', setsid=SETSID_ENV, git=GIT, tar="", ln="",
-                                      py=PY_S2, date=DATE) | {
-            "FAKE_NOW_FILE": str(self.d / "now"), "FLOW1_TMP": str(self.d / "tmp"), "FLOW1_PY": str(self.d / "bin" / "py"), "FLOW1_FACT": str(self.fact),
+                                      python3=PY_S2, date=DATE) | {
+            "FAKE_NOW_FILE": str(self.d / "now"), "FLOW1_TMP": str(self.d / "tmp"), "FLOW1_FACT": str(self.fact),
             "FLOW1_SCENARIO": str(self.scen), "FLOW1_FETCH": str(self.fetch)}
 
     def tearDown(self):
@@ -438,7 +438,7 @@ class TestLauncherS2(unittest.TestCase):
         self.assertIn(f"flow1s2 local check passed (commit {COMMIT})", r.stdout)
         self.assertFalse([x for x in c if "matrix.py sets" in x or x.split()[0] in ("ssh", "scp", "setsid", "env")])
         self.assertEqual([x.split()[:3] for x in c if x.startswith("py")],
-                         [["py", "eval/flow1/matrix.py", "pack"], ["py", "eval/flow1/matrix.py", "verify"]])
+                         [["python3", "eval/flow1/matrix.py", "pack"], ["python3", "eval/flow1/matrix.py", "verify"]])
 
     def test_sealed_local_checks_the_question_files_and_prints_counts_only(self):
         r, c = self.launch("--sealed", "--local")
