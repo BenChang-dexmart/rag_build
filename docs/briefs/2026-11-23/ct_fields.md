@@ -105,3 +105,11 @@ UTF-8，第一列是表頭：`username,display_name,role`（`role` 可空，預�
 ### 開機時數 `<state>/run/uptime.jsonl`
 
 每行一個 JSON：`{"event":"boot"|"shutdown","ts":"…Z"}`（`dexrag-uptime` 由單元寫）、`{"event":"web_ready","ts":"…Z","pid":N}`（web 程序第一次就緒時寫一次）。`boot` 之後沒有 `shutdown`（當機或斷電）時，算到下一次 `boot` 前的最後一筆事件；最後一次開機未關則算到產報時間；跨午夜依台灣日切開。
+
+## 進度斷點（2026-11-23 17:30，CT-a／CT-b 開發者）
+
+- **已完成並 commit（f7788d4）**：CT-7'（`deploy/tickets.py`、`ticket_offer`、`/tickets`、`/rd/tickets`）、CT-8'（頁面讚／倒讚）、CT-9（紀錄欄位測試）、CT-11(b)（頁面 `NOTICE`）、CT-15（503＋`Retry-After: 15`）、`trace`／`truth` 不送使用者端（紀錄保留，`trace` 可遮蔽）、CT-10'（`trial-report`、`unanswered`、`dexmart-rag-uptime.service`、web_ready）、CT-6'（`set-password`、`cloudtrial/make_accounts.sh`）。
+- **測試（本機 CPU、FakeEngine）**：新增 `test_tickets` 14、`test_trial_ops` 8 全過；`test_app`、`test_t48`（略過 test_11 引擎）、`test_logstore`、`test_docgap`、`test_curate`、`test_os_users`、`test_answer`、`test_parity_device` 與基準相同。基準原本就紅：`test_ops` test_35、`test_prod1_job` fix4、`test_tiers`／`test_e2e`（本機記憶體不足拒載模型）。
+- **改了既有測試**：`test_t48.ADDED` 加 `ticket_offer`；`engine_t48.same()` 比對時去掉 `trace`／`truth`（demo 端）與 `ticket_offer`（服務端）。
+- **未驗證**：`engine_t48.py` 150／150 等價（要載入引擎，本機不能跑；下次 GPU 場或有記憶體時跑）；頁面按鈕只做語法檢查（`node --check`）與字串測試，沒有在瀏覽器實際點過。
+- **下一步**：`reviewer` 審核結果（進行中）有 🔴 就修；CT-c 在 install.sh `--enable-at-boot` 加 `dexmart-rag-uptime.service`；`gpu_prod1.py` 的 `features` 階段依本文件第 5 節端點走一遍。
