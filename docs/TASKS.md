@@ -18,6 +18,9 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] 語料收尾 2026-11-23（484fc4c、97084aa＋m1-um-en 原文層註記）：R7 M1-UM 04-04 結尾位址 0403h／4003h；M1-UM 減速／緩加速同址加 [手冊不一致]（不外推判定 B）；R3 舊瓦數引用時附「以新版規格書為準」提醒；verify.UNCERTAIN 補兩種新註記、拿掉多餘 waiver；MILESTONES 補 Corpus-Update-1。修正清單 54 筆、verify 28/28、test_mvp4 42 passed。index_mvp3 chunks 本機要在 GPU 第 2 場打包前重切一次（含 m1-um-en 原文層註記）。
 - [x] Answer-1 開發 2026-11-23（571a625、db1002c；本機 CPU／假 LLM，GPU 量測待 11/24）：registry 補 14 個型號／系列寫法、移除 M1A／M1B；中英空格不影響比對；未辨識產品時，證據只指向 CANopen／CiA402／MIT 手冊就依該手冊回答；回答紀錄存檢索段落與被擋原因。PM 決定：單一產品推論預設關（`DEXRAG_INFER_PRODUCT`，舊紀錄 mvp3-252／264 推錯產品，8 題目標都用不到）；EVER 不加別名（會誤判 "ever"，反問是安全結果）。test_answer1 18、test_flow 18、test_mvp4 42、test_reason1 87 通過；開發題辨識只有 rd-005、rd-037 變化（變對）。交 Cloud-Trial-1：`trace` 經 deploy/app.py 原樣送到使用者端，外部試用前要剝除。
 
+- [x] GPU 第 2 場 2026-11-23（提前一天；15:21–16:27，1.09 h）：開發題 master（Answer-1＋選型修正，Truth-1 關）——dev150 149、情境 125／129（+1）、hazard 0、ai_dev 47／48（+1）、g3 28／30、g4 29／30、g5 21／21、確認事實錯誤 0（rd-023 回覆變了、兩位盲評判 correct；不是 Truth-1 修的）。變壞只有 rd-019 correct→partial（仍算答對）。dev150 沒變是預期：開發題裡沒有 Answer-1 要救的那類題，效果要看封存題。
+  Truth-1 T7（221 則／335 claim）：(i) rd-023 錯句判 partial ✓；(ii) 答對的回覆被判 no 2 條（上限 2）✓；(iii) strict 會讓 61 題答對的變拒答 → T8 用 lenient；(iv) 答對回覆判 partial 29.9 %（標籤過嚴，不擋）。lenient 仍會讓 g3d-026 變拒答，T8 前先看。結果 `docs/briefs/2026-11-23/{truth1_t7,gpu2}.result.md`；commits d7d4beb、a2a04da、2352b80。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
