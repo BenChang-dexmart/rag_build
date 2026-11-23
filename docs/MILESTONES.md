@@ -4881,6 +4881,24 @@ Out of scope: routing rules (Flow-1); adding handler answers to the knowledge ba
 
 ### Result
 
+## Corpus-Update-1（換新版手冊＋手冊誤植修正清單）— spec 2026-11-23, written by claude_2 (PM) from `docs/briefs/2026-11-22/corpus_update.md` and the operator's 2026-11-23 rule in `docs/TASKS.md`; recorded here after the work (pm_pending.md 2026-11-23 decision 6)
+
+### Items
+1. Rebuild corpus_v3 on engineering's updated manuals (`驅動器手冊2/驅動器手冊/`): `docs.json` / `corpus.json` point all 28 docs there with sha256 and page counts recomputed; revised docs rerun gates and cleaning; new doc `omj1e-ss` (product `omj1e`). Each revised doc passes `verify.py`, figcheck prints nothing, `build.py` runs, full verify 28/28.
+2. Manual-fix list (operator 2026-11-23; exception to PROJECT_CONTEXT principle 5): a misprint whose correct value is clear from an older edition, the other-language edition, or a rule / other page of the same manual (one reasonable reading) is corrected in the canonical evidence with `[原印 X，依 Y 修正]` at the same spot, and recorded in `docs/manual-fixes-2026-11-23.json` (doc, page, printed, correct, basis). Not decidable → text as printed with `[手冊不一致]`. Operator rulings that keep the printed text carry a ruling note (`[截圖印 …]`, `[依新版規格書 …]`). Waivers cite the list entry. `corpus_v3/check_manual_fixes.py` proves every entry is in effect and every note is on the list.
+3. The answer path keeps the notes: a quote matches with the corrected or the printed value; a claim that states an old printed wattage next to an R3 `[依新版規格書]` note gets 「此為舊版印刷值；以新版規格書為準：5 Ω 以上、至少 60 W，實際功率依慣量而定」 (PM 2026-11-23).
+4. No regression on the dev sets on the new corpus (GPU run, judged results).
+
+### Out of scope
+Sealed answer keys (aligned to R1–R6 by sealed-judge before the 11/25 sealed regression, pm_pending.md decision 7); vectors and GPU index rebuild after this closeout (GPU session 2, 11/24).
+
+### Result
+- Commits: 8c83e81 (new manuals, 10 docs rerun, omj1e-ss), e8c6c8e (fix list dfd2821 + operator rulings R1–R4), 38af7cb (R5, R6), 484fc4c (R7 M1-UM 04-01~04-04 end 0403h／4003h; M1-UM p14/p15 減速／緩加速 same ID and address → `[手冊不一致]` with two readings, ruling B not carried to M1; R3 old-wattage notice in mvp4; `截圖印`／`依新版規格書` in verify.UNCERTAIN and their waivers removed). Log: `corpus_v3/UPDATE-2026-11-22.md` steps 1–17.
+- Checks (484fc4c): verify 28/28 docs PASS (`build + ingest` only C6 duplicate-content warnings, 14, unchanged); figcheck 0 lines on changed docs; `check_manual_fixes.py` 54 entries (48 fixes, 6 rulings; 20 list numbers 3–37, X1, X2, R1–R7), 55 notes, all claimed, PASS; test_verify_v3 13 passed; test_mvp4 42 passed.
+- Reviews: `reviews/2026-11-23-Corpus-Update-1.md` (8c83e81) 有條件通過; `reviews/2026-11-23-Corpus-Update-1-fixes.md` (e8c6c8e, 38af7cb) 有條件通過 (🟡 consumers of CONFIRM.md / ai_rulings expected values; fixed in the Update-1 merge: test_conflict_count 76, mvp4 self-check 4601h).
+- GPU session 1 (2026-11-23, 0.95 h, host stopped; `docs/briefs/2026-11-23/update1_gpu.result.md`): new corpus (1874 chunks) vs the 11-11 baseline — dev150 strict 149/150 (baseline 149), hazard 0/0/0, scenario 124/129 (baseline 124/129), confirmed factual error rd-023 only (same as baseline); regressions 0. Complete-1 not run (GPU session 2).
+- Open: M1-UM-EN keeps a pdftotext layer that still prints 0404h／4004h without a note (index_mvp3 chunk s018:c000); embeddings, GPU index and `gpu_prod1.py` CHUNKS_SHA are stale until GPU session 2. PASSED is the operator's.
+
 ## Planned order (operator approved 2026-10-20, revised 2026-10-21; details in `docs/RETRIEVAL_ROADMAP.md`; each stage's spec is written here when it starts)
 
 Decision (2026-10-21, operator, after enabling Gemini API billing):
