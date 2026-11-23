@@ -36,6 +36,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 **斷點 2026-11-23 17:50（操作員下班，「我希望明天就可以做完」）**：11/24 一天的時間表與事先寫定的規則在 `docs/PLAN-golive-2026-11-23.md` 末段。明早 09:00 同時開 (a) sealed-judge 封存鍵對齊、(b) CAN BUS 等解析缺口、(c) haiku-worker 測試與 index proof；11:30 凍結、13:00 GPU、17:45 報告。主機 17:27 已 stopped。
 
+**2026-11-24 00:10 開工（操作員到家，電腦整晚開著）**：00:00 後主機 22:00 停機不擋，改成整晚跑完 11/24 計畫（時間表與事先寫定規則照 PLAN 末段，只把時鐘往前移）。00:10 開 (a) sealed-judge 舊封存鍵對齊 R1–R7、(b) Opus 單一條件規格判斷解析缺口；兩者完成 → 凍結驗收 commit → 一場 GPU（開發回歸＋舊封存思考關／開＋Gate-2）→ 兩位 sealed-judge 評分 → 報告。AWS 登入可能在夜裡過期：過期就停在那一步，早上請操作員 `aws sso login`。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
