@@ -5,6 +5,15 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
+**2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
+- A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
+- B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
+- C. 給工程部的回覆表（新檔 `docs/engineering-confirm-v2/新版手冊問題-2026-11-23.xlsx`，原確認表不動）：新問題 24 條＋未解 5 列；能從規則或英文版推出的附「建議正確值」（例如 DEV 減速時間 04-05~04-08／0404h、緩加速時間 04-09~04-12／0408h~040Bh；BVP、LC1 RAM 4003h；M1 報警 4601h）。
+下午（A 完成後）：
+- D. 衍生資料重出＋本機測試（下面 2a–2g）。
+- E. GPU：建索引＋開發題回歸，一個會自己關機的工作，要在主機 22:00 自動停機前跑完；開跑前先看剩餘時間。
+等操作員：封存答案鍵 A／B（卡第 4 步）；上線換索引（第 5 步，回歸結果出來後再問）；回覆表寄給工程部。
+
 **2026-11-22 23:05 停（操作員去打遊戲）**：Corpus-Update-1 agent 與 gates 串列已手動停止，GPU 沒開。停的時候的狀態（都沒 commit，留在工作區）：
 - 已完成步驟 1–2：`corpus_v3/docs.json` 改指 `驅動器手冊2/`（另有 corpus.json、product_registry.json〔omj1e〕、.gitignore〔gates_bak〕、CLAUDE.md 的改動）；備份在 `corpus_v3/gates_bak_2026-11-22/`。紀錄 `corpus_v3/UPDATE-2026-11-22.md`。
 - 步驟 3 gates：canopen-zh 的 docling 跑到 166–173 頁時被停，**10 份 gates 都要重跑**（canopen-zh 先，再 lc1-ss dev-ss bvp-ss-en bvp-ss-zh omj1e-ss lc1-com dev-com-zh bvp-com-en cia402；一次一份：`.venv/bin/python corpus_v3/gen_gates.py <doc> >> corpus_v3/gates/gen.log 2>&1`）。
