@@ -23,7 +23,7 @@
 
 ## 定義（跑之前寫定）
 
-- **correct 回覆**：Update-1 場該題 flow 回覆的合併判決（`step2_report` 規則：第一位評審的 verdict；兩位都標才算事實錯誤；文字與 step 1 已評回覆相同者沿用）＝ `correct` 且沒有確認事實錯誤。註：step 1 的第二位評審只給 `factual_error`，沒有逐題 verdict，所以「兩位都判 correct」無法逐題計算，以此合併判決代替（claude_2 2026-11-23；這是對 Fable T7「兩位評審都判 correct」的替代定義，待 PM／fable-planner 確認）。
+- **correct 回覆**：Update-1 場該題 flow 回覆的合併判決（`step2_report` 規則：第一位評審的 verdict；兩位都標才算事實錯誤；文字與 step 1 已評回覆相同者沿用）＝ `correct` 且沒有確認事實錯誤。註：step 1 的第二位評審只給 `factual_error`，沒有逐題 verdict，所以「兩位都判 correct」無法逐題計算，以此合併判決代替（PM 2026-11-23 定：代替 Fable T7「兩位評審都判 correct」，評分規則屬 PM 授權範圍）。
 - **PASS 題**：dev150 標籤 PASS 的題，加上情境組（ai_dev、dev_g3/4/5）合併判決為 correct 或 partial 且沒有確認事實錯誤的題。
 - **PASS-to-abstain（strict）**：PASS 題中，查資料回覆的 claim 沒有任何一條判 `yes`。
 - **rd-023 目標 claim**：rd-023 查資料回覆中文字含「02-01」的那條（現為第 2 條）。
