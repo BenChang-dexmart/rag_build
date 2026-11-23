@@ -1,0 +1,194 @@
+[
+ {
+  "no": 4,
+  "doc_id": "bvp-com-en",
+  "page": 18,
+  "printed": "0403h 4004h",
+  "correct": "0403h 4003h",
+  "basis": "(b) 中文版 BVP-通訊手冊 p19 同列 0403h／4003h；(c) 同表 RAM = EEP + 3C00h"
+ },
+ {
+  "no": 6,
+  "doc_id": "bvp-ss-en",
+  "page": 4,
+  "printed": "XH2- 8",
+  "correct": "XH2- 9",
+  "basis": "圖；External 24V 群組的 XH2-；(c) 同份 p3 表 9 = XH2-，8 = X6-KEY-IN"
+ },
+ {
+  "no": 6,
+  "doc_id": "bvp-ss-en",
+  "page": 4,
+  "printed": "Differential- 8",
+  "correct": "Differential- 9",
+  "basis": "圖；Differential 5V 群組第二個 Differential-（XH2-）；(c) 同份 p3 表 9 = XH2-"
+ },
+ {
+  "no": 7,
+  "doc_id": "canopen-en",
+  "page": 39,
+  "printed": "InhibitTime( Unit:0.1us )",
+  "correct": "InhibitTime( Unit:0.1ms )",
+  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
+ },
+ {
+  "no": 7,
+  "doc_id": "canopen-en",
+  "page": 58,
+  "printed": "InhibitTime( Unit:0.1us )",
+  "correct": "InhibitTime( Unit:0.1ms )",
+  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
+ },
+ {
+  "no": 7,
+  "doc_id": "canopen-en",
+  "page": 64,
+  "printed": "InhibitTime( unit:0.1us )",
+  "correct": "InhibitTime( unit:0.1ms )",
+  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
+ },
+ {
+  "no": 7,
+  "doc_id": "canopen-en",
+  "page": 78,
+  "printed": "InhibitTime( Unit:0.1us )",
+  "correct": "InhibitTime( Unit:0.1ms )",
+  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
+ },
+ {
+  "no": 7,
+  "doc_id": "canopen-zh",
+  "page": 41,
+  "printed": "InhibitTime( 單位:0.1us )",
+  "correct": "InhibitTime( 單位:0.1ms )",
+  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
+ },
+ {
+  "no": 7,
+  "doc_id": "canopen-zh",
+  "page": 61,
+  "printed": "InhibitTime( 單位:0.1us )",
+  "correct": "InhibitTime( 單位:0.1ms )",
+  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
+ },
+ {
+  "no": 7,
+  "doc_id": "canopen-zh",
+  "page": 67,
+  "printed": "InhibitTime( unit:0.1us )",
+  "correct": "InhibitTime( unit:0.1ms )",
+  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
+ },
+ {
+  "no": 7,
+  "doc_id": "canopen-zh",
+  "page": 81,
+  "printed": "InhibitTime( 單位:0.1us )",
+  "correct": "InhibitTime( 單位:0.1ms )",
+  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
+ },
+ {
+  "no": 8,
+  "doc_id": "canopen-en",
+  "page": 105,
+  "printed": "Function ms oms ila tr rm ms w sod qs ve f oe so rtso",
+  "correct": "Function ms ms oms oms ila tr rm ms w sod qs ve f oe so rtso",
+  "basis": "(b) canopen-zh p108 Function 列；(c) 同頁 rtso (bit 0)"
+ },
+ {
+  "no": 20,
+  "doc_id": "m1-um-zh",
+  "page": 16,
+  "printed": "OFFSET對英",
+  "correct": "OFFSET對應",
+  "basis": "(c) 同欄下一行 外部調整信號OFFSET對應轉速"
+ },
+ {
+  "no": 20,
+  "doc_id": "m1-um-zh",
+  "page": 16,
+  "printed": "偏移轉素",
+  "correct": "偏移轉速",
+  "basis": "(c) 同欄下一行 OFFSET對應轉速(單位r/min)"
+ },
+ {
+  "no": 20,
+  "doc_id": "m1-um-zh",
+  "page": 20,
+  "printed": "OFFSET對英",
+  "correct": "OFFSET對應",
+  "basis": "(c) p16 同列說明 OFFSET對應轉速"
+ },
+ {
+  "no": 24,
+  "doc_id": "ev-ss-en",
+  "page": 7,
+  "printed": "RS232_TXD Drive RS232 RXD",
+  "correct": "RS232_TXD Drive RS232 TXD",
+  "basis": "(b) 中文版 EV-SpecSheet_SS-01-S0264 p6；(c) 同頁 I/O 欄 pin 2 為 O"
+ },
+ {
+  "no": 24,
+  "doc_id": "ev-ss-en",
+  "page": 7,
+  "printed": "RS232_RXD Drive RS232 TXD",
+  "correct": "RS232_RXD Drive RS232 RXD",
+  "basis": "(b) 中文版 EV-SpecSheet_SS-01-S0264 p6；(c) 同頁 I/O 欄 pin 3 為 I"
+ },
+ {
+  "no": 25,
+  "doc_id": "ev-ss-en",
+  "page": 8,
+  "printed": "ENA-A+",
+  "correct": "ENC-A+",
+  "basis": "(c) 同頁圖 pin 5 為 ENC-A+，同表其他腳位皆為 ENC- 開頭"
+ },
+ {
+  "no": 26,
+  "doc_id": "lc1-com",
+  "page": 14,
+  "printed": "~4004h",
+  "correct": "~4003h",
+  "basis": "(c) 同份 RAM = EEP + 3C00h：04-01 0400h→4000h、04-09 0408h→4008h；p15 04-05 0404h→4004h"
+ },
+ {
+  "no": 27,
+  "doc_id": "m1-ss",
+  "page": 1,
+  "printed": "-20 ~ 45 ℃",
+  "correct": "0 ~ 40 ℃",
+  "basis": "(c) 同份 p5 工作環境溫度 0℃ ~ 40℃"
+ },
+ {
+  "no": 34,
+  "doc_id": "dev-com-zh",
+  "page": 15,
+  "printed": "當 BRAKE 為 ON",
+  "correct": "當 EBRAKE 為 ON",
+  "basis": "(b) DEV-COM-EN p15 When EBRAKE (input or command) is ON；(c) 同份狀態名為 EBRAKE"
+ },
+ {
+  "no": 37,
+  "doc_id": "dev-com-zh",
+  "page": 16,
+  "printed": "4061h",
+  "correct": "4601h",
+  "basis": "(b) DEV-COM-EN p46 M1 監視資料 4601h；(c) 同頁前後 4600h、4602h"
+ },
+ {
+  "no": "X1",
+  "doc_id": "dev-com-zh",
+  "page": 23,
+  "printed": "3D1Ch",
+  "correct": "3D1Dh",
+  "basis": "(c) 同份規則：RAM＝EEP＋3C00h（011Dh→3D1Dh），p18–p29 其餘參數皆符合；01-31 為 011Eh／3D1Eh"
+ },
+ {
+  "no": "X2",
+  "doc_id": "canopen-zh",
+  "page": 146,
+  "printed": "60B7h",
+  "correct": "6087h",
+  "basis": "圖；(c) 同頁與 p144、p148 表格：Torque slope＝6087h（60B7h 不是 Torque slope）"
+ }
+]
