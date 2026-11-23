@@ -1161,6 +1161,25 @@ class Reason1Test(unittest.TestCase):
                                        {"part": "check supply", "premises": [1], "supported": True}], "rewrite": ""}))
         self.assertEqual(got["advice_decisions"][0]["status"], "kept")
 
+    def test_computed_fact_result_is_allowed_in_advice(self):
+        # c2: advice may repeat the result of a premise fact that mvp4.check recomputed; an unrelated number still fails
+        passage = {"doc_id": "doc", "title": "Manual", "pages": [1, 1], "text": "RPDO1 | 200h + Node-ID"}
+        def computed_check(claim, passages, question):
+            claim["computed"] = [{"formula": "0x200 + 0x05 = 0x205", "value": 517}]
+            return ("doc", 1, 1)
+        for text, status in (("Check that the drive receives RPDO1 on 0x205.", "kept"),
+                             ("Check that the drive receives RPDO1 on 0x206.", "dropped")):
+            obj = {"facts": [{"text": "RPDO1 COB-ID = 0x200 + 0x05 = 0x205.", "passage": 1, "quote": passage["text"]}],
+                   "advice": [{"text": text, "premises": [1], "product": "bvp", "conditions": "node 0x05",
+                               "kind": "check_item"}], "calc": None}
+            with self.subTest(text=text), patch.object(reason, "evidence", return_value=[passage]), \
+                    patch.object(mvp4, "check", side_effect=computed_check), patch.object(mvp4, "where", return_value="Manual p1"):
+                got = reason.reasoning("BVP node ID 0x05 does not react to RPDO1; what should I check?",
+                                       FakeLLM(obj, {"verdict": "yes"}), [passage], ["bvp"],
+                                       check_llm=FakeLLM({"verdict": "yes", "rationale": "check", "support": [
+                                           {"part": "check", "premises": [1], "supported": True}], "rewrite": ""}))
+                self.assertEqual(got["advice_decisions"][0]["status"], status)
+
     def test_reasoning_fallback_preserves_dropped_diagnostics(self):
         class Engine:
             lock = threading.Lock()

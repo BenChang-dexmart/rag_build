@@ -11,7 +11,9 @@ Rules:
 1. "quote" is copied exactly from the text of the passage named in "passage": one whole line, one whole sentence or one whole
    table row, at most 300 characters. Never quote a passage title.
 2. Every number, unit, hex value, object index, sub-index, parameter number, pin number and model name in "text" must also
-   appear in "quote".
+   appear in "quote". One exception: a value you calculate (a sum, an address such as base + node ID, a raw value times
+   its unit scale) must be written in "text" as its formula and result, for example "0x200 + 0x05 = 0x205" or
+   "7300 × 0.01 V = 73 V"; every number in the formula must appear in "quote" or in the question.
 3. If the answer depends on a condition the question does not give (model, mode, voltage, motor), state each value with its
    condition as separate claims.
 4. If the passages give two different values for the same thing, give both as separate claims.

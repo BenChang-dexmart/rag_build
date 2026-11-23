@@ -769,7 +769,9 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         raw = dict(raw, premises=surviving_refs)
         quotes = [p["quote"] for p in premises]
         nums = _advice_numbers(raw.get("text", ""))
-        allowed = mvp4.num_tokens(" ".join(quotes) + " " + question + (f" {calc['Nm']:g}" if calc else ""))
+        # c2: a premise fact's recomputed formula (mvp4.check "computed") supports its result, as sizing's calc does
+        computed = " ".join(f["formula"] for p in premises for f in p.get("computed") or [])
+        allowed = mvp4.num_tokens(" ".join(quotes) + " " + question + (f" {calc['Nm']:g}" if calc else "") + " " + computed)
         if not all(mvp4.tok_in(n, allowed) for n in nums):
             decide("dropped", "unsupported number", raw); continue
         case_meta = [{"product": passages[p["passage"] - 1]["case"]["product"],

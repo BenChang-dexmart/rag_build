@@ -363,5 +363,103 @@ class NewerSpecNotice(unittest.TestCase):
                 self.assertEqual(self.notes("zh", text, quote, doc, page), [])
 
 
+
+class ComputedRelease(unittest.TestCase):
+    """c2 (Fable 2026-11-24): a written formula from quote / question numbers that recomputes is kept; nothing else."""
+    Q = "Node ID 為 0x05 時，RPDO1 與 EMCY 的 CAN-ID 是多少？"
+    QUOTE = "RPDO1 | 200h + Node-ID"
+
+    def setUp(self):
+        self.cite = patch.object(M, "cite_of", return_value=("manual", 7, 7))
+        self.cite.start()
+        self.addCleanup(self.cite.stop)
+
+    def check(self, text, quote=QUOTE, question=Q, other=None):
+        claim = {"text": text, "passage": 1, "quote": quote}
+        chunks = [{"doc_id": "manual", "pages": [7, 7], "text": quote, "section_headings": []}]
+        if other:
+            chunks.append({"doc_id": "manual", "pages": [7, 7], "text": other, "section_headings": []})
+        return M.check(claim, chunks, question), claim
+
+    def test_address_and_unit_conversion_are_kept_and_marked(self):
+        for text, quote, question in (
+                ("RPDO1 的 CAN-ID = 200h + 0x05 = 0x205。", self.QUOTE, self.Q),
+                ("RPDO1 COB-ID: 0x200 + 5 = 205h.", self.QUOTE, "Node ID 5: RPDO1 COB-ID?"),
+                ("預設值 7300 × 0.01 V = 73 V。", "05-11 | 過電壓回復 | 7300 | 0.01V", "過電壓回復預設幾伏？"),
+                ("1 / 3 = 0.33 rev.", "1 count = 1/3 rev", ""),
+                ("RPDO1 COB-ID (0x200 + 5 = 0x205).", self.QUOTE, "Node ID 5: RPDO1 COB-ID?"),
+                ("7300 × 0.01 V = 73 VDC。", "05-11 | 過電壓回復 | 7300 | 0.01V", "")):
+            with self.subTest(text=text):
+                result, claim = self.check(text, quote, question)
+                self.assertEqual(result, ("manual", 7, 7))
+                self.assertEqual(len(claim["computed"]), 1)
+
+    def test_counterexamples_stay_dropped(self):
+        for text, other in (
+                ("RPDO1 的 CAN-ID 為 0x205。", None),  # result with no formula
+                ("RPDO1 的 CAN-ID = 0x200 + 0x05 = 0x206。", None),  # recomputed value differs
+                ("RPDO1 的 CAN-ID = 0x200 + 0x06 = 0x206。", None),  # operand in neither quote nor question
+                ("RPDO2 的 CAN-ID = 0x300 + 0x05 = 0x305。", "RPDO2 | 300h + Node-ID"),  # operand only in another passage
+                ("RPDO1 的 CAN-ID = 0x200 + 0x05 = 0x205，上限 127。", None),  # correct formula plus a stray number
+                ("RPDO1 的 CAN-ID = 0x200 + 0x05 = 0x205.5。", None),  # a hex result must be an exact integer
+                ("CAN-ID = 0x200 + 0x05 = 0x205，0x80 + 0x05 = 0x85。", None),  # every formula must recompute
+                ("0x200 / 0 = 0x205", None)):
+            with self.subTest(text=text):
+                result, claim = self.check(text, other=other)
+                self.assertTrue(result.startswith("numbers not in quote"), result)
+                self.assertNotIn("computed", claim)
+
+    def test_review_counterexamples_stay_dropped(self):
+        # reviewer round 1: parameter numbers, signs, unit changes, small decimals, thousands separators
+        for text, quote in (("參數 05-03 = 2 s。", "| 05-03 | 加速時間 | 10 s |"),
+                            ("溫度 −20 + 60 = 80 °C。", "範圍 −20 °C，溫升 60 °C"),
+                            ("溫度 20 + 60 = 80 °C。", "範圍 −20 °C，溫升 60 °C"),
+                            ("週期 2 × 0.5 ms = 1 s。", "週期 0.5 ms，2 次"),
+                            ("5 / 10000 = 0.005 mm。", "導程 5 mm，每轉 10000 pulses"),
+                            ("3 × 2 = 6,000 rpm。", "1,000 rpm 3 2"),
+                            # reviewer round 2: a spaced leading minus, a unit only on the result, a rounded-away zero
+                            ("溫度 - 20 + 60 = 80 °C。", "範圍 -20 °C ~ 60 °C，20 %"),
+                            ("溫度 − 20 + 60 = 80 °C。", "範圍 − 20 °C ~ 60 °C，20 %"),
+                            ("2 × 0.5 = 1 s。", "週期 0.5 ms，2 次"),
+                            ("1 / 1000 = 0 mm。", "導程 1 mm，1000 pulses")):
+            with self.subTest(text=text):
+                result, claim = self.check(text, quote, "")
+                self.assertTrue(result.startswith("numbers not in quote"), result)
+                self.assertNotIn("computed", claim)
+
+    def test_decimal_results_round_to_two_places(self):
+        quote = "| 7301 | 0.01V |"
+        self.assertEqual(self.check("7301 × 0.01 V = 73.01 V", quote, "")[0], ("manual", 7, 7))
+        self.assertTrue(self.check("7301 × 0.01 V = 73.02 V", quote, "")[0].startswith("numbers not in quote"))
+        self.assertTrue(self.check("7301 × 0.01 V = 73 V", quote, "")[0].startswith("numbers not in quote"))
+
+    def test_claims_that_already_pass_are_unchanged(self):
+        result, claim = self.check("RPDO1 的 CAN-ID 是 200h + Node-ID。")
+        self.assertEqual(result, ("manual", 7, 7))
+        self.assertNotIn("computed", claim)
+
+    def test_real_predefined_connection_rows(self):
+        # constructed claims on the canopen-zh predefined connection set rows (the dev_g3 Node ID 0x05 question shape)
+        src = (M.ROOT / "corpus_v3" / "src" / "canopen-zh.md").read_text("utf-8").splitlines()
+        rpdo1 = next(x for x in src if "(200h+Node ID)" in x and "RPDO1" in x)
+        emcy = next(x for x in src if "(080h+Node ID)" in x)
+        passage = rpdo1 + "\n" + emcy
+        for text, quote, kept in (("RPDO1 的 CAN-ID = 200h + 0x05 = 205h。", rpdo1, True),
+                                  ("EMCY 的 CAN-ID = 080h + 0x05 = 0x085。", emcy, True),
+                                  ("EMCY 的 CAN-ID = 080h + 0x05 = 0x205。", emcy, False),  # wrong row's result
+                                  ("RPDO1 的 CAN-ID = 080h + 0x05 = 0x085。", rpdo1, False),  # operand from the other row
+                                  ("RPDO1 的 CAN-ID 為 205h。", rpdo1, False)):
+            with self.subTest(text=text):
+                claim = {"text": text, "passage": 1, "quote": quote.replace("<br>", " ")}
+                result = M.check(claim, [{"doc_id": "canopen-zh", "pages": [7, 7], "text": passage}], self.Q)
+                self.assertEqual(result == ("manual", 7, 7), kept, result)
+
+    def test_formula_parsing_ignores_ranges_pins_and_parameter_numbers(self):
+        for text in ("bit 0-1 設成 01", "A1 (Pin 12) 與 GND (Pin 7)", "參數 03-01 與 03-02", "24-48 VDC",
+                     "05-03 = 2", "03-01=2"):
+            with self.subTest(text=text):
+                self.assertEqual(M.formulas(text), [])
+
+
 if __name__ == "__main__":
     unittest.main()

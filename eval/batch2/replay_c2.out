@@ -1,0 +1,19 @@
+## gpu_job/gate2/dev/out/matrix.jsonl
+dev150	mvp3-149	fact	numbers not in quote: ['12', '7']	no written formula -> still dropped	將外部直流電壓連接至 CN5 的 A1 (Pin 12) 與 GND (Pin 7) 可進行轉速的類比設定。
+ai_dev	rd-015	fact	numbers not in quote: ['01', '02', '03']	no written formula -> still dropped	參數 03-01「調速上限」與 03-02「調速下限」限制映射後的轉速範圍。
+ai_dev	rd-019	reasoning	numbers not in quote: ['1']	no written formula -> still dropped	Passage [1] states: "Flash 3 times ... Motor feedback signal error ... Hall or Encoder sig
+ai_dev	rd-020	reasoning	numbers not in quote: ['1']	no written formula -> still dropped	The OMS2C-N015RE overvoltage protection limit is 63 VDC [1] "Overvoltage | VDC | 63".
+ai_dev	rd-020	reasoning	numbers not in quote: ['2']	no written formula -> still dropped	Overvoltage is a listed protection function [2] "Protect functions | Over-current, overloa
+ai_dev	rd-020	reasoning	numbers not in quote: ['2']	no written formula -> still dropped	The manual does not provide diagnostic information to prove the cause of the overvoltage [
+dev_g3	g3d-017	fact	numbers not in quote: ['73VDC']	no written formula -> still dropped	根據通訊說明書，參數 05-11 過電壓回復(放電電壓) 的預設值為 7300 (單位 0.01V)，即 73 VDC。
+dev_g3	g3d-018	reasoning	numbers not in quote: ['24V', '48V']	no written formula -> still dropped	24V 機種 DC BUS 低電壓下限預設為 18 VDC，48V 機種為 30 VDC。
+dev_g3	g3d-022	fact	numbers not in quote: ['0x205']	no written formula -> still dropped	當 Node ID 為 0x05 時，RPDO1 的 11 位元 CAN-ID 為 0x205。
+dev_g3	g3d-022	fact	numbers not in quote: ['0x085']	no written formula -> still dropped	當 Node ID 為 0x05 時，Emergency (EMCY) 的 CAN-ID 為 0x085。
+## gpu_job/upd1/out/matrix.jsonl
+ai_dev	rd-020	reasoning	numbers not in quote: ['1']	no written formula -> still dropped	The OMS2C-N015RE overvoltage protection limit is 63 VDC [1] "Overvoltage | VDC | 63".
+ai_dev	rd-020	reasoning	numbers not in quote: ['2']	no written formula -> still dropped	Overvoltage is a listed protection function [2] "Protect functions | Over-current, overloa
+ai_dev	rd-020	reasoning	numbers not in quote: ['2']	no written formula -> still dropped	The manual does not provide diagnostic information to prove the cause of the overvoltage [
+ai_dev	rd-023	reasoning	numbers not in quote: ['2']	no written formula -> still dropped	Alarm 12 indicates the motor speed exceeds the set upper limit [2].
+dev_g3	g3d-018	reasoning	numbers not in quote: ['24V', '48V']	no written formula -> still dropped	24V 機種 DC BUS 低電壓下限預設為 18 VDC，48V 機種為 30 VDC。
+
+number drops: 15; dropped -> released: 0

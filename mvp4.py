@@ -13,9 +13,12 @@ A question whose product route is empty gets the clarify reply without an LLM ca
 from __future__ import annotations
 
 import argparse
+import ast
 import collections
 import functools
 import json
+import math
+import operator
 import os
 import re
 import sys
@@ -424,6 +427,152 @@ def identifier_number_text(text: str, quote: str, question: str, headings: list[
     return SPACED_IDENTIFIER_RX.sub(replace, text), unsupported
 
 
+CALC_NUM = r"(?:0x[0-9A-Fa-f]+|\d[0-9A-Fa-f]*h|\d+(?:\.\d+)?)"
+# A formula number: never right after a letter, digit, '.' or a minus sign (05-03 is a parameter number and -20 a
+# signed value, neither is an operand), never a piece of 6,000; a minus is an operator only with spaces on both sides.
+CALC_TOKEN_RX = re.compile(r"\s+|(?P<num>(?<![0-9A-Za-z.\-−])" + CALC_NUM + r")(?:\s?(?P<unit>" + UNITS
+                           + r"))?(?![0-9A-Za-z]|\.\d|,\d{3}(?!\d))|(?P<op>[+＋×*/÷()]|(?<=\s)[-−xX](?=\s))|(?P<eq>[=＝])")
+CALC_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+
+def calc_value(t: str) -> int | float:
+    """A formula number: 0x1F and 1Fh are hex integers, everything else decimal."""
+    if t[:2].lower() == "0x":
+        return int(t[2:], 16)
+    if t[-1].lower() == "h":
+        return int(t[:-1], 16)
+    return float(t) if "." in t else int(t)
+
+
+def _calc_eval(node):
+    if isinstance(node, ast.Expression):
+        return _calc_eval(node.body)
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        return node.value
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        return -_calc_eval(node.operand)
+    if isinstance(node, ast.BinOp) and type(node.op) in CALC_OPS:
+        return CALC_OPS[type(node.op)](_calc_eval(node.left), _calc_eval(node.right))
+    raise ValueError("not arithmetic")
+
+
+def formulas(text: str) -> list[dict]:
+    """The written formulas of a claim: runs of numbers, + - × / ( ) and = with at least one operator and one =.
+    Each is {span, start, end, operands, results, segments}; a segment is the list of (kind, value) tokens between two =."""
+    toks, pos = [], 0
+    while pos < len(text):
+        m = CALC_TOKEN_RX.match(text, pos)
+        if not m:
+            toks.append(("other", text[pos], pos, pos + 1, ""))
+            pos += 1
+            continue
+        kind = next((k for k in ("num", "op", "eq") if m[k]), "space")
+        toks.append((kind, m["num"] or m[0], m.start(), m.end(), unit_key(m["unit"]) if m["unit"] else ""))
+        pos = m.end()
+    out, run = [], []
+    for t in toks + [("other", "", len(text), len(text), "")]:
+        if t[0] != "other":
+            run.append(t)
+            continue
+        while run and (run[0][0] in ("space", "eq") or run[0][0] == "op" and run[0][1] not in "("):
+            if run.pop(0)[1] in "-−":
+                run = []  # "- 20 + 60 = 80": a leading minus is a sign; dropping it would check another formula
+        while run and (run[-1][0] in ("space", "eq") or run[-1][0] == "op" and run[-1][1] not in ")"):
+            run.pop()
+        body = [x for x in run if x[0] != "space"]
+        if any(x[0] == "eq" for x in body) and any(x[0] == "op" and x[1] not in "()" for x in body):
+            segs, cur = [], []
+            for x in body:
+                if x[0] == "eq":
+                    segs.append(cur)
+                    cur = []
+                else:
+                    cur.append(x)
+            segs.append(cur)
+            for seg in segs:  # "(0x200 + 5 = 0x205)": a parenthesis left unmatched on its side of = is prose
+                while seg and seg[0][1] == "(" and sum(x[1] == "(" for x in seg) > sum(x[1] == ")" for x in seg):
+                    seg.pop(0)
+                while seg and seg[-1][1] == ")" and sum(x[1] == ")" for x in seg) > sum(x[1] == "(" for x in seg):
+                    seg.pop()
+            out.append({"span": text[run[0][2]:run[-1][3]], "start": run[0][2], "end": run[-1][3], "segments": segs})
+        run = []
+    return out
+
+
+def formula_check(f: dict, grounded: set) -> dict | str:
+    """Recompute one written formula. Every operand must be a value of the quote or the question (grounded, by value);
+    every bare-number segment is a stated result and must equal each computed segment: integers (any hex) exactly,
+    decimals after rounding to 2 places. Returns {formula, value} or the reason it fails."""
+    values, results = [], []
+    if len({x[4] for seg in f["segments"] for x in seg if x[0] == "num" and x[4]}) > 1:
+        return "mixed units"  # 2 × 0.5 ms = 1 s: no unit conversion is checked, so differing units never pass
+    result_units = {x[4] for seg in f["segments"] if len(seg) == 1 for x in seg if x[0] == "num" and x[4]}
+    operand_units = {x[4] for seg in f["segments"] if len(seg) > 1 for x in seg if x[0] == "num" and x[4]}
+    if result_units - operand_units:
+        return "result unit on no operand"  # 2 × 0.5 = 1 s: the unit must come with an operand
+    for seg in f["segments"]:
+        if not seg:
+            return "empty side"
+        if len(seg) == 1 and seg[0][0] == "num":
+            results.append((seg[0][1], calc_value(seg[0][1])))
+            continue
+        expr = []
+        for kind, v, *_ in seg:
+            if kind == "num":
+                n = calc_value(v)
+                if n not in grounded:
+                    return f"operand {v} not in quote or question"
+                expr.append(repr(n))
+            else:
+                expr.append({"×": "*", "x": "*", "X": "*", "÷": "/", "−": "-", "＋": "+"}.get(v, v))
+        try:
+            values.append(_calc_eval(ast.parse(" ".join(expr), mode="eval")))
+        except (SyntaxError, ValueError, ZeroDivisionError, RecursionError):
+            return "not a formula"
+    if not values or not results:
+        return "no computed side and stated result"
+    v0 = values[0]
+    if any(not math.isclose(v, v0, rel_tol=1e-12, abs_tol=1e-12) for v in values[1:]):
+        return "recomputed value differs"
+    for t, r in results:
+        if t[:2].lower() == "0x" or t[-1].lower() == "h" or isinstance(r, int) and float(v0).is_integer():
+            if not (float(v0).is_integer() and int(v0) == r):
+                return "recomputed value differs"
+        else:  # the stated decimal is v0 rounded to the places written, at least 2: 0.33 for 1/3, never 0.005 for 0.0005
+            places = max(2, len(t.split(".")[1]) if "." in t else 0)
+            if not math.isclose(round(v0, places), r, abs_tol=10 ** -(places + 3)) or r == 0 != v0:
+                return "recomputed value differs"
+    return {"formula": f["span"], "value": v0}
+
+
+def computed_release(claim: dict, number_text: str, quote: str, question: str, keep) -> list[dict] | None:
+    """c2 (Fable 2026-11-24): a claim number missing from the quote may be the result of a formula the claim writes out.
+    Every formula in the claim must recompute; after removing them, every number left must still pass keep (the
+    ordinary quote / question rule). Operands come only from this claim's quote and the question."""
+    fs = formulas(number_text)
+    if not fs:
+        return None
+    grounded = set()
+    for src in (quote, question):
+        for m in [*NUM_RX.finditer(src), *HEX_RX.finditer(src)]:
+            if src[max(0, m.start() - 1):m.start()] in ("-", "−"):
+                continue  # -20 (or the 03 of 05-03) is not the value 20 (3)
+            try:
+                grounded.add(calc_value(m[0]))
+            except ValueError:
+                pass
+    done = []
+    for f in fs:
+        r = formula_check(f, grounded)
+        if isinstance(r, str):
+            return None
+        done.append(r)
+    rest = number_text
+    for f in reversed(fs):
+        rest = rest[:f["start"]] + " " + rest[f["end"]:]
+    return done if keep(rest) else None
+
+
 def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact).
@@ -453,17 +602,22 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
     number_text, unsupported = (identifier_number_text(claim["text"], quote, question, c.get("section_headings") or [])
                                 if FACT4_IDENTIFIER else (claim["text"], set()))
-    want = {t for t in num_tokens(number_text) if t not in in_q and unit_key(t) not in in_q}
     in_quote = set(NUM_RX.findall(quote)) | {m[0] for m in HEX_RX.finditer(quote)}
     head = head_toks(quote, c["text"])
-    missing = {t for t in want if (t if t.lower().startswith("0x") else NUM_RX.findall(t)[0]) not in in_quote and not tok_in(t, head)}
-    if missing:
-        # Additive fallback: remove only whole hex literals supported by an equal hex value in the quote.
-        # Re-tokenising the remainder keeps a decimal occurrence checked even when it shares a hex digit run.
-        value = lambda t: int(t[:-1] if t[-1].lower() == "h" else t[2:], 16)
-        hex_values = {value(m[0]) for m in HEX_RX.finditer(quote)}
-        remaining = HEX_RX.sub(lambda m: " " if value(m[0]) in hex_values else m[0], number_text)
-        missing &= num_tokens(remaining)
+
+    def missing_of(text: str) -> tuple[set[str], set[str]]:
+        want = {t for t in num_tokens(text) if t not in in_q and unit_key(t) not in in_q}
+        missing = {t for t in want if (t if t.lower().startswith("0x") else NUM_RX.findall(t)[0]) not in in_quote and not tok_in(t, head)}
+        if missing:
+            # Additive fallback: remove only whole hex literals supported by an equal hex value in the quote.
+            # Re-tokenising the remainder keeps a decimal occurrence checked even when it shares a hex digit run.
+            value = lambda t: int(t[:-1] if t[-1].lower() == "h" else t[2:], 16)
+            hex_values = {value(m[0]) for m in HEX_RX.finditer(quote)}
+            remaining = HEX_RX.sub(lambda m: " " if value(m[0]) in hex_values else m[0], text)
+            missing &= num_tokens(remaining)
+        return want, missing
+
+    want, missing = missing_of(number_text)
     if missing & unsupported:
         return f"numbers not in quote: {sorted(missing)[:3]}"
     if missing:
@@ -481,6 +635,11 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
                     if max(a0, a1) - min(b0, b1) <= 1 and not same_table_borrow(c, quote, claim["text"], chunks[i], line):
                         claim["quote_extra"] = line
                         return d, min(a0, a1), max(b0, b1)
+        # c2 (Fable 2026-11-24): a number the claim computes by a written formula from this quote's or the question's
+        # numbers, and that recomputes, is kept and marked; any other missing number still drops the claim
+        if computed := computed_release(claim, number_text, quote, question, lambda rest: not missing_of(rest)[1]):
+            claim["computed"] = computed
+            return cite_of(c, quote, claim["text"])
         return f"numbers not in quote: {sorted(missing)[:3]}"
     return cite_of(c, quote, claim["text"])
 
@@ -950,7 +1109,7 @@ def _recheck(src: Path, out: Path, qfile: Path, full: bool) -> None:
         sys.exit(f"REFUSED: {out} exists")
     qs = {q["id"]: q for q in questions(qfile)}
     by_id = {c["chunk_id"]: c for c in retrieve.load_chunks()}
-    strip = ("reason", "cite", "quote_extra", "revision_notices")
+    strip = ("reason", "cite", "quote_extra", "revision_notices", "computed")
     rows, changed, gained, lost = [], [], [], []
     for r in map(json.loads, src.read_text("utf-8").splitlines()):
         before = r
