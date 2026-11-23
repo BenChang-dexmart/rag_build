@@ -39,7 +39,7 @@ STEPS = (1, 2, 3, 4, 5)  # day closure (item 16)
 # reproduces its sha256 and is accepted through its redaction record and the earlier anchored digest.
 REDACTABLE = ("question", "question_nfkc", "user.display_name", "correction_text", "answer", "query_tokens", "identifiers",
               "hit_terms", "package_id", "reason",
-              "question_asked", "state", "reply", "claims")  # Prod-1 item 5: the t48 (schema 2) text fields
+              "question_asked", "state", "reply", "claims", "flow")  # Prod-1 item 5: the t48 (schema 2) text fields; Flow-1: flow (3)
 NONCE = "nonce"
 
 

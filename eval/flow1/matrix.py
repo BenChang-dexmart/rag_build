@@ -3,11 +3,16 @@
 
 One row per (question, step) in <out>/matrix.jsonl, flushed as written; a step whose row exists is skipped, so a
 run can be resumed. Steps: fact (general mode), class (reason.route), ctrl (candidate B's call), think:fact /
-think:reasoning / think:selection (engine.ask(mode="think") with reason.route forced from outside). The engine is
-driven from outside; no engine file is edited.
+think:reasoning / think:selection (engine.ask(mode="think") with reason.route forced from outside). Step 2 (--flow):
+flow (engine.ask(question), the chosen version as the service calls it) and flow2 (the reference controller v1 on the
+flow row's fact reply). The engine is driven from outside; no engine file is edited.
 
   matrix.py run      --out DIR --deadline EPOCH [--engine DIR] [--manifest FILE] [--ids a,b]   host: all phases
   matrix.py summary  --out DIR [--engine DIR] [--ids a,b]  what the plan wanted and what was not run (no model)
+  (run / summary --flow --sets FILE: the questions come from the files FILE names, JSON [["name", "path"], ...],
+   instead of the five dev sets: the sealed session; provenance.json records each file's name, rows and sha256)
+  matrix.py sets     --sets FILE [--cap MIN]   the files parse, ids unique; counts per set and label and the
+                                               session estimate only (no question text); refuses a cap too short
   matrix.py verify   --engine DIR --manifest FILE --out DIR [--allow-diff PATH ...]   installed engine == packed commit
   matrix.py pack     --out FILE [--allow-dirty] [--demo-manifest FILE]                laptop: the job archive
 """
@@ -18,6 +23,7 @@ import datetime as dt
 import fnmatch
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -25,6 +31,7 @@ import tarfile
 import time
 import urllib.error
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -38,14 +45,15 @@ B_CAP = 40  # spec item 2: B's extra further steps
 TW = dt.timezone(dt.timedelta(hours=8))
 # Tracked files the engine runs on; the job proves the installed copies equal the packed commit's (the index-build
 # side files corpus_v3/*.md.*.json are not read when answering and are left out).
-ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "eval/reason1/*.py", "mvp4_prompts/*.txt", "llm1_prompts/mvp3/*",
+ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "eval/reason1/*.py", "mvp4_prompts/*.txt", "llm1_prompts/mvp3/*", "llm1_prompts/flow/*",
                 "terminology.json", "short_refs.json", "product_registry.json", "corpus.json",
                 "eval/results/GPU1_freeze.json", "eval/reason1/cases_seed.jsonl", "eval/reason1/spec_parts/*.jsonl",
                 "eval/graph1/parts/*.jsonl", "corpus_v3/src/*.md",  # of corpus_v3 only what is read at answer time
                 "corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/ai_rulings.json")
 INDEX_FILES = ("index_mvp3/chunks.jsonl", "index/graph1.jsonl", "index/spec_v3.jsonl", "index/lookup_v3.jsonl",
                "index/cases.jsonl")
-PACKED = ("gpu_flow1.sh", "eval/flow1/matrix.py", "eval/flow1/controller.py", "eval/flow1/controller_b.txt",
+PACKED = ("gpu_flow1.sh", "eval/flow1/matrix.py", "eval/flow1/controller.py", "llm1_prompts/flow/controller.txt",
+          "llm1_prompts/flow/controller_v2.txt",
           *(f for _, f in SETS))
 
 
@@ -108,15 +116,98 @@ def atomic(path: Path, value) -> None:
     tmp.replace(path)
 
 
-def questions(ids: set[str] | None = None) -> list[dict]:
-    """The five sets in order; label = dev150's expected gate, the other sets' type."""
+def read_sets(path: Path) -> list[tuple[str, Path]]:
+    """--sets FILE: JSON [["name", "path"], ...], names unique."""
+    try:
+        value = json.loads(Path(path).read_text("utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"REFUSED: the sets file {path} cannot be read ({type(exc).__name__})")
+    if not (isinstance(value, list) and value and all(isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) for x in v)
+                                                      for v in value) and len({v[0] for v in value}) == len(value)):
+        raise SystemExit(f'REFUSED: the sets file {path} is not [["name", "path"], ...] with unique names')
+    return [(name, Path(rel)) for name, rel in value]
+
+
+def question_file(path: Path) -> list[dict]:
+    """A question file outside the repository (sealed), strictly: missing, a line that does not parse, or a row
+    without id / question is a refusal that names the path and the line number, never the line."""
+    if not path.is_file():
+        raise SystemExit(f"REFUSED: question file missing: {path}")
+    rows = []
+    for i, line in enumerate(path.read_bytes().split(b"\n"), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            raise SystemExit(f"REFUSED: {path} line {i} does not parse") from None
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str) or "question" not in row:
+            raise SystemExit(f"REFUSED: {path} line {i} has no id or question")
+        rows.append(row)
+    return rows
+
+
+def questions(ids: set[str] | None = None, sets: list[tuple[str, Path]] | None = None) -> list[dict]:
+    """The five sets in order; label = dev150's expected gate, the other sets' type. sets: the files of a sealed
+    session instead (read strictly; ids must be unique across them, rows are keyed by id)."""
     out = []
-    for name, rel in SETS:
-        for q in jsonl(JOB / rel):
+    for name, rel in sets or SETS:
+        for q in question_file(JOB / rel) if sets else jsonl(JOB / rel):
             if ids is None or q["id"] in ids:
                 out.append({"id": q["id"], "set": name, "question": q["question"],
                             "label": q.get("expected_gate") or q.get("type")})
+    if sets and len({q["id"] for q in out}) < len(out):
+        seen = Counter(q["id"] for q in out)
+        raise SystemExit(f"REFUSED: question ids not unique across the set files: {sorted(i for i, n in seen.items() if n > 1)}")
     return out
+
+
+def set_info(sets: list[tuple[str, Path]]) -> list[dict]:
+    """What provenance.json records of a sealed session's files: name, rows, sha256 (no path, no content)."""
+    return [{"set": name, "file": Path(rel).name, "rows": len(question_file(JOB / rel)), "sha256": sha(JOB / rel)}
+            for name, rel in sets]
+
+
+def record_sets(out: Path, sets: list[tuple[str, Path]]) -> None:
+    """The set files into provenance.json; rows made with other set files are never resumed."""
+    info = set_info(sets)
+    prov = json.loads((out / "provenance.json").read_text("utf-8")) if (out / "provenance.json").exists() else {}
+    if prov.get("sets") not in (None, info):
+        raise SystemExit(f"REFUSED: {out} holds rows of other question files (move the folder away to start again)")
+    out.mkdir(parents=True, exist_ok=True)
+    atomic(out / "provenance.json", {**prov, "sets": info})
+
+
+ESTIMATE = {"chosen_s": 7.5, "reference_s": 1.0, "further_s": 55.0, "further_share": 0.10}  # brief 2026-11-11
+
+
+def estimate_min(n: int) -> dict:
+    """The sealed session's length from its row count: the chosen version ~7.5 s per question, the reference ~1 s (its
+    controller call), and ~55 s for each further step of each version on an assumed 10 % of the questions (the reference's
+    share, where its choice differs from the chosen version's, is not known before the run: 10 % assumed as well)."""
+    e, further = ESTIMATE, math.ceil(n * ESTIMATE["further_share"])
+    chosen = n * e["chosen_s"] + further * e["further_s"]
+    reference = n * e["reference_s"] + further * e["further_s"]
+    total = math.ceil((chosen + reference) / 60)
+    return {"questions": n, "further_each": further, "chosen_min": round(chosen / 60, 1),
+            "reference_min": round(reference / 60, 1), "total_min": total, "cap_min_needed": total + 15}
+
+
+def check_sets(sets: list[tuple[str, Path]], cap: int | None = None) -> dict:
+    """matrix.py sets: counts per set and label, and the estimate; a cap below estimate + 15 min is refused."""
+    qs = questions(sets=sets)
+    counts = {name: dict(sorted(Counter(str(q["label"]) for q in qs if q["set"] == name).items())) for name, _ in sets}
+    for name, labels in counts.items():
+        print(f"{name}: {sum(labels.values())} questions; {labels}")
+    est = estimate_min(len(qs))
+    print(f"ids unique across {len(sets)} files ({len(qs)} questions); estimate {est['total_min']} min (chosen "
+          f"{est['chosen_min']} + reference {est['reference_min']}, {est['further_each']} further steps each assumed); "
+          f"a cap needs >= {est['cap_min_needed']} min")
+    if est["cap_min_needed"] > 195:
+        raise SystemExit(f"REFUSED: the session needs a {est['cap_min_needed']} min cap; the job allows 195 at most")
+    if cap is not None and cap < est["cap_min_needed"]:
+        raise SystemExit(f"REFUSED: cap {cap} min < estimate {est['total_min']} + 15 min")
+    return {"counts": counts, **est}
 
 
 def read_rows(path: Path) -> dict[tuple[str, str], dict]:
@@ -161,11 +252,20 @@ def plan(qs: list[dict], rows: dict, b_cap: int = B_CAP) -> tuple[list[tuple[int
     return out, capped
 
 
-def summary(qs: list[dict], rows: dict, out: Path) -> dict:
+def summary(qs: list[dict], rows: dict, out: Path, flow_only: bool = False) -> dict:
     """What was wanted and what is missing; `not_run` is what the report lists as 「not run」. Also what only the
     session's own engine and index can say: B0's and C's choices (the composer uses these, it does not recompute), why
     the run was cut, the rows that hold failed LLM sub-requests, and the state of the six Complete-1 files."""
     import controller
+    if flow_only:  # step 2: one row per question and controller version (flow = chosen, flow2 = reference)
+        result = {"questions": len(qs), "rows": len(rows), "flow_only": True,
+                  "not_run": [{"phase": 8, "id": q["id"], "step": s} for s in ("flow", "flow2") for q in qs
+                              if (q["id"], s) not in rows],
+                  "cut": json.loads((out / "cut.json").read_text("utf-8")) if (out / "cut.json").exists() else None,
+                  "llm_failed": [{"id": r["id"], "step": r["step"], "failed": len(r["llm_failed"]), "of": r["llm_calls"]}
+                                 for r in rows.values() if r.get("llm_failed")]}
+        atomic(out / "summary.json", result)
+        return result
     wanted, capped = plan(qs, rows)
     choices = {cand: {q["id"]: controller.choice(cand, q["question"], by_step(rows, q["id"]))
                       for q in qs if (q["id"], "fact") in rows} for cand in ("B0", "C")}
@@ -255,8 +355,28 @@ class Runner:
         question, engine, r = q["question"], self.engine, self.reason
         if name == "fact":
             # twin: where ask_live's fact branch is not the general fact step (no product routed, or a sales line).
-            return engine.ask(question), {"named": r.named_products(question, engine),
+            return engine.ask(question, mode="general"), {"named": r.named_products(question, engine),
                                           "twin": not engine.rule.route(question) or self.mixed(question)}
+        if name == "flow":  # step 2: the single entry end to end (flow.ask), as the service calls it
+            facts, saved = [], engine._ask_fact
+
+            def kept_fact(*args, **kwargs):  # eval-only: the fact reply the controller saw, for flow2 (item 18)
+                facts.append(saved(*args, **kwargs))
+                return facts[-1]
+
+            engine._ask_fact = kept_fact
+            try:
+                reply = engine.ask(question)
+            finally:
+                engine._ask_fact = saved
+            return reply, ({"fact": facts[0]} if facts else {})  # a further step may call the fact route again
+        if name == "flow2":  # step 2 items 16 + 18: the reference (v1) over the flow row's fact reply; no second fact route
+            import flow
+            base = self.rows[(q["id"], "flow")]
+            ctl = flow.choose(engine, question, base["fact"], reference=True)
+            if ctl["next"] == base["reply"].get("flow", {}).get("next"):
+                return {**base["reply"], "flow": {"next": ctl["next"], "reason": ctl["reason"]}}, {"same_as_flow": True}
+            return flow.ask(engine, question, reference=True, fact=base["fact"], ctl=ctl), {}
         if name == "class":
             label, mixed = self.route(question, self.llm)
             return {"route": label, "mixed": mixed}, {}
@@ -319,7 +439,14 @@ class Runner:
         self.rows[key] = row
         return row
 
-    def run(self, qs: list[dict]) -> None:
+    def run(self, qs: list[dict], flow_only: bool = False) -> None:
+        if flow_only:  # step 2 item 18: one row per question, nothing composed
+            for q in qs:  # the chosen version first: it is the shipped path and the comparison's base
+                self.do(q, "flow", 8)
+            for q in qs:  # the reference needs the flow row's fact reply: without it it is not run (summary: not_run)
+                if "fact" in self.rows.get((q["id"], "flow"), {}):
+                    self.do(q, "flow2", 8)
+            return
         for q in qs:  # phase 2: fact route, classifier, controller label, and the fact twin where it differs
             fact = self.do(q, "fact", 2)
             self.do(q, "class", 2)
@@ -363,7 +490,7 @@ def complete1(engine, queries: list[dict], out: Path, deadline: float, clock=tim
             seen.clear()
             t0 = clock()
             try:
-                reply = engine.ask(q["question"])
+                reply = engine.ask(q["question"], mode="general")
                 pool = seen.get("pool", [])
                 record = {**q, "route": seen.get("route"), "rr_pool": pool,
                           "reranked": sorted(pool, key=lambda p: (-p["score"], p["base_rank"])),  # as retrieve.Reranked
@@ -381,7 +508,7 @@ def verify(engine: Path, manifest: dict, allow: list[str], out: Path) -> list[st
     """Installed engine files against the packed commit, byte for byte. Returns the differences not allowed.
     Rows made with other engine files or another controller prompt are never resumed: refused before any write."""
     pinned = {"engine_sha256": hashlib.sha256(json.dumps(manifest["engine"], sort_keys=True).encode()).hexdigest(),
-              "controller_b_sha256": manifest["packed"]["eval/flow1/controller_b.txt"]}
+              "controller_b_sha256": manifest["packed"]["llm1_prompts/flow/controller.txt"]}
     old = json.loads((out / "provenance.json").read_text()) if (out / "provenance.json").exists() else {}
     if old and any(old.get(k) != v for k, v in pinned.items()):
         return [f"{out}: rows of another engine version or controller prompt (move the folder away to start again)"]
@@ -399,7 +526,8 @@ def verify(engine: Path, manifest: dict, allow: list[str], out: Path) -> list[st
         "allowed": sorted(allow), "missing_on_host": sorted(p for p in manifest["engine"] if not (engine / p).is_file()),
         "index": index, "installed_pack": (engine / ".demo_pack").read_text().strip() if (engine / ".demo_pack").exists() else None,
         "installed_revision": json.loads(demo.read_text()).get("revision") if demo.exists() else None,
-        "env": {k: v for k, v in os.environ.items() if k.startswith(("DEXRAG_", "DEMO_"))}})
+        "env": {k: v for k, v in os.environ.items() if k.startswith(("DEXRAG_", "DEMO_"))},
+        **({"sets": old["sets"]} if "sets" in old else {})})  # record_sets compares them on a resume
     return sorted(set(differs) - set(allow))
 
 
@@ -436,19 +564,21 @@ def pack(out: Path, allow_dirty: bool, demo_manifest: Path | None) -> None:
           f"{' DIRTY' if dirty else ''}; engine files listed: {len(engine)}")
 
 
-def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time) -> dict:
-    """Phase 1 (Complete-1), then phases 2-7; the summary is written however the run ends."""
+def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time, flow_only: bool = False) -> dict:
+    """Phase 1 (Complete-1), then phases 2-7; the summary is written however the run ends. flow_only (step 2):
+    the single entry end to end (the chosen version), the reference controller beside it, nothing else."""
     out.mkdir(parents=True, exist_ok=True)
-    try:
-        complete1(engine, json.loads((JOB / COMPLETE1).read_text("utf-8")), out / "complete1", deadline, clock)
-    except Exception as exc:  # whatever happens to the side measurement, the matrix runs
-        note(out, f"Complete-1 not measured ({type(exc).__name__}: {exc}); the matrix runs")
+    if not flow_only:
+        try:
+            complete1(engine, json.loads((JOB / COMPLETE1).read_text("utf-8")), out / "complete1", deadline, clock)
+        except Exception as exc:  # whatever happens to the side measurement, the matrix runs
+            note(out, f"Complete-1 not measured ({type(exc).__name__}: {exc}); the matrix runs")
     runner = Runner(engine, out, deadline, clock)
     try:
-        runner.run(qs)
+        runner.run(qs, flow_only)
     finally:
         runner.close()
-        result = summary(qs, runner.rows, out)
+        result = summary(qs, runner.rows, out, flow_only)
         print(f"matrix: {result['rows']} rows, not run {len(result['not_run'])}, cut {runner.cut}", flush=True)
     return result
 
@@ -456,6 +586,10 @@ def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time)
 def run(a) -> None:
     """Host: load the engine once, then the session."""
     os.environ["FLOW1_ENGINE"] = str(a.engine)
+    sets = read_sets(a.sets) if a.sets else None
+    if sets:  # before the engine loads: a missing or changed question file is refused at once
+        questions(sets=sets)
+        record_sets(a.out, sets)
     sys.path.insert(0, str(a.engine))
     if os.environ.get("DEXRAG_REASON") == "1" or os.environ.get("DEXRAG_GRAPH2_FACT") == "1":
         raise SystemExit("REFUSED: DEXRAG_REASON / DEXRAG_GRAPH2_FACT must be unset (the DEMO service environment)")
@@ -470,26 +604,31 @@ def run(a) -> None:
         if unlisted := [p for p in loaded if p not in listed]:
             raise SystemExit(f"REFUSED: engine modules outside the manifest: {unlisted}")
         prov = json.loads((a.out / "provenance.json").read_text())
-        if sha(HERE / "controller_b.txt") != prov["controller_b_sha256"]:
+        if sha(JOB / "llm1_prompts" / "flow" / "controller.txt") != prov["controller_b_sha256"]:
             raise SystemExit("REFUSED: controller_b.txt is not the packed one")
         atomic(a.out / "provenance.json", {**prov, "loaded_modules": loaded, "llm_model": engine.llm_model,
                                            "model_name": engine.model_name, "load_s": engine.load_s})
-    session(engine, questions(set(a.ids.split(",")) if a.ids else None), a.out, a.deadline)
+    session(engine, questions(set(a.ids.split(",")) if a.ids else None, sets), a.out, a.deadline, flow_only=a.flow)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("run", "summary", "verify", "pack"))
+    ap.add_argument("cmd", choices=("run", "summary", "verify", "pack", "sets"))
     ap.add_argument("--out", type=Path)
     ap.add_argument("--engine", type=Path, default=JOB)
     ap.add_argument("--manifest", type=Path)
     ap.add_argument("--deadline")
     ap.add_argument("--ids")
+    ap.add_argument("--flow", action="store_true", help="step 2: run only the single entry (flow = chosen, flow2 = reference)")
     ap.add_argument("--allow-diff", action="append", default=[])
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--demo-manifest", type=Path)
+    ap.add_argument("--sets", type=Path, help="question files of a sealed session: JSON [[name, path], ...] (with --flow)")
+    ap.add_argument("--cap", type=int, help="sets: the session cap in minutes, refused when shorter than the estimate + 15")
     a = ap.parse_args()
     a.engine = a.engine.resolve()
+    if a.sets and a.cmd in ("run", "summary") and not a.flow:
+        raise SystemExit("REFUSED: --sets is for the single-entry session (--flow)")
     if a.cmd == "verify":
         if bad := verify(a.engine, json.loads(a.manifest.read_text()), a.allow_diff, a.out):
             raise SystemExit("REFUSED: the installed engine differs from the packed commit in:\n" + "\n".join(bad)
@@ -497,10 +636,15 @@ def main() -> None:
         print("engine files equal the packed commit" + (f" except allowed {a.allow_diff}" if a.allow_diff else ""))
     elif a.cmd == "pack":
         pack(a.out.resolve(), a.allow_dirty, a.demo_manifest)
+    elif a.cmd == "sets":
+        if not a.sets:
+            raise SystemExit("REFUSED: sets needs --sets FILE")
+        check_sets(read_sets(a.sets), a.cap)
     elif a.cmd == "summary":
         os.environ["FLOW1_ENGINE"] = str(a.engine)
-        result = summary(questions(set(a.ids.split(",")) if a.ids else None), read_rows(a.out / "matrix.jsonl"), a.out)
-        print(f"rows {result['rows']}, not run {len(result['not_run'])}, B capped {len(result['b_capped'])}")
+        result = summary(questions(set(a.ids.split(",")) if a.ids else None, read_sets(a.sets) if a.sets else None),
+                         read_rows(a.out / "matrix.jsonl"), a.out, a.flow)
+        print(f"rows {result['rows']}, not run {len(result['not_run'])}, B capped {len(result.get('b_capped', []))}")
     else:
         a.deadline = float(a.deadline)
         run(a)

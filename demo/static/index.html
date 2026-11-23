@@ -202,14 +202,6 @@
   textarea:focus-visible { outline: 0; }
   textarea::placeholder { color: #8a94a5; }
   .form-bar { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 4px; }
-  .mode-switch { display: inline-flex; flex: none; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--subtle); }
-  .mode-option {
-    border: 0; border-radius: 6px; background: transparent; color: var(--muted);
-    padding: 4px 12px; font-size: 14px; font-weight: 600;
-  }
-  .mode-option[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(17, 26, 43, .12); }
-  .mode-option:disabled { cursor: wait; }
-  .mode-option:disabled:not([aria-pressed="true"]) { opacity: .55; }
   .hint { margin-left: auto; min-width: 0; color: var(--muted); font-size: 12px; white-space: nowrap; }
   button.primary {
     flex: none; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 9px;
@@ -278,7 +270,6 @@
     .reply { font-size: 17px; }
     .composer-dock { padding: 18px 10px max(10px, env(safe-area-inset-bottom)); }
     .form-bar { gap: 6px; }
-    .mode-option { padding: 4px 9px; }
     .hint { display: none; }
     .evidence { width: 100%; }
     .source-chip .doc { max-width: 190px; }
@@ -307,7 +298,7 @@
     <p>回答依據 Dexmart 產品手冊整理，每一句都附上可核對的文件與頁碼。</p>
     <div class="features" aria-hidden="true">
       <div class="feature"><b>規格與參數</b><span>電壓、電流、腳位、參數設定與通訊位址</span></div>
-      <div class="feature"><b>警報與故障排除</b><span>切換到「思考」模式，取得原因分析與檢查建議</span></div>
+      <div class="feature"><b>警報與故障排除</b><span>描述警報或現象，取得原因分析與檢查建議</span></div>
       <div class="feature"><b>來源可核對</b><span>點選引用標號，即可查看手冊原文與頁碼</span></div>
     </div>
   </section>
@@ -326,10 +317,6 @@
       <textarea id="question-input" maxlength="500" rows="2" required
         placeholder="輸入問題，例如：M1 的過電流警報代表什麼？" aria-label="問題"></textarea>
       <div class="form-bar">
-        <div class="mode-switch" role="group" aria-label="回答模式">
-          <button type="button" class="mode-option" data-mode="general" aria-pressed="true" title="查詢手冊事實">一般</button>
-          <button type="button" class="mode-option" data-mode="think" aria-pressed="false" title="故障排除與推論，需要較長時間">思考</button>
-        </div>
         <span class="hint" id="char-count">0 / 500 · Enter 送出，Shift+Enter 換行</span>
         <button type="submit" class="primary" id="submit-btn">送出</button>
       </div>
@@ -367,35 +354,12 @@
   const messages = $("messages"), welcome = $("welcome"), prepared = $("prepared-list");
   const examplesPanel = $("examples-panel"), examplesToggle = $("examples-toggle"), examplesLabel = $("examples-label");
   const panel = $("evidence"), panelList = $("ev-list"), panelSub = $("ev-sub"), panelTitle = $("ev-title"), scrim = $("scrim");
-  const modeButtons = Array.prototype.slice.call(document.querySelectorAll(".mode-option"));
   let pendingState = null;
   let busy = false;
   let conversationId = 0;
   let controller = null;
   let examplesExpanded = true;
-  let mode = "general";
   let panelReturn = null;
-  try {
-    const savedMode = window.localStorage.getItem("dexmart-demo-mode");
-    if (savedMode === "think" || savedMode === "general") mode = savedMode;
-  } catch (err) { /* Storage can be disabled in private or embedded browsers. */ }
-
-  function updateModeButtons() {
-    modeButtons.forEach(function (button) {
-      const selected = button.dataset.mode === mode;
-      button.setAttribute("aria-pressed", selected ? "true" : "false");
-      button.disabled = busy;
-    });
-  }
-  function chooseMode(value) {
-    mode = value === "think" ? "think" : "general";
-    try { window.localStorage.setItem("dexmart-demo-mode", mode); } catch (err) { /* Keep the in-page choice. */ }
-    updateModeButtons();
-  }
-  modeButtons.forEach(function (button) {
-    button.addEventListener("click", function () { chooseMode(button.dataset.mode); });
-  });
-
   function updateCount() {
     countEl.textContent = input.value.length + " / 500 · Enter 送出，Shift+Enter 換行";
     submitBtn.disabled = busy || !input.value.trim();
@@ -689,7 +653,7 @@
     updateExamples();
     scrollNewest(article);
   }
-  function assistantBase(status, selectedMode, busyBubble, verified) {
+  function assistantBase(status, analyzed, busyBubble, verified) {
     const article = node("article", "message assistant" + (busyBubble ? " typing" : ""));
     article.setAttribute("aria-label", "助理回覆");
     const bubble = node("div", "bubble");
@@ -698,7 +662,7 @@
     who.appendChild(node("span", "mark", "D"));
     who.appendChild(document.createTextNode("技術支援助理"));
     head.appendChild(who);
-    if (selectedMode === "think") head.appendChild(node("span", "tag tag-think", "思考模式"));
+    if (analyzed) head.appendChild(node("span", "tag tag-think", "已進一步分析"));
     if (status === "answer") {
       const tag = node("span", "tag tag-verified");
       tag.innerHTML = CHECK_SVG;
@@ -713,15 +677,15 @@
     messages.appendChild(article);
     return { article: article, bubble: bubble };
   }
-  function appendTyping(selectedMode) {
-    const view = assistantBase("busy", selectedMode, true);
+  function appendTyping() {
+    const view = assistantBase("busy", false, true);
     const indicator = node("div", "typing-indicator");
     indicator.setAttribute("role", "status");
     const dots = node("span", "dots");
     dots.appendChild(node("span")); dots.appendChild(node("span")); dots.appendChild(node("span"));
     indicator.appendChild(dots);
-    const label = selectedMode === "think" ? "正在查閱手冊並推論" : "正在查閱手冊";
-    const hint = selectedMode === "think" ? "（思考模式約需 1–2 分鐘）" : "";
+    const label = "正在查閱手冊";
+    const hint = "（複雜問題可能需要 1–2 分鐘）";
     const text = document.createTextNode(label + hint);
     indicator.appendChild(text);
     view.bubble.appendChild(indicator);
@@ -734,9 +698,12 @@
     scrollNewest(view.article);
     return view.article;
   }
-  function appendAssistant(data, selectedMode, question) {
+  function appendAssistant(data, question) {
     const answer = parseAnswer(data, question);
-    const view = assistantBase(data.status, selectedMode, false, data.status === "answer" ? answer.verified : 0);
+    // Flow-1: the tag shows only when the engine took a further step after the fact route
+    const next = data.flow && typeof data.flow === "object" ? data.flow.next : null;
+    const analyzed = next === "selection" || next === "sizing" || next === "diagnosis";
+    const view = assistantBase(data.status, analyzed, false, data.status === "answer" ? answer.verified : 0);
     view.bubble.appendChild(renderAnswer(answer));
     const sources = renderSources(answer);
     if (sources) view.bubble.appendChild(sources);
@@ -744,8 +711,8 @@
     scrollNewest(view.article, "start");
     return view.article;
   }
-  function appendError(message, label, selectedMode) {
-    const view = assistantBase("error", selectedMode, false);
+  function appendError(message, label) {
+    const view = assistantBase("error", false, false);
     view.bubble.querySelector(".status-tag").textContent = label;
     view.bubble.appendChild(node("div", "reply", message));
     scrollNewest(view.article);
@@ -816,7 +783,6 @@
   function setBusy(value) {
     busy = value;
     submitBtn.textContent = busy ? "查詢中…" : "送出";
-    updateModeButtons();
     updateCount();
   }
   async function submitQuestion(preparedQuestion) {
@@ -825,11 +791,10 @@
     if (!turn || busy) return;
     if (turn.length > 500) return;
     const requestState = fromInput ? pendingState : null;
-    const selectedMode = mode;
     const requestId = conversationId;
     setPending(null);
     appendUser(turn);
-    const typing = appendTyping(selectedMode);
+    const typing = appendTyping();
     input.value = "";
     input.style.height = "";
     updateCount();
@@ -837,7 +802,7 @@
     try {
       controller = new AbortController();
       await sessionReady;
-      const response = await askService({ question: turn, state: requestState, mode: selectedMode }, controller.signal);
+      const response = await askService({ question: turn, state: requestState }, controller.signal);
       const data = response.data;
       if (requestId !== conversationId) return;
       typing.remove();
@@ -847,10 +812,10 @@
       }
       if (!response.ok) {  // the service's fixed message when it sends one (Prod-1 item 6)
         appendError(typeof data.message === "string" && data.message ? data.message : "系統暫時無法回答，請稍後再試一次。",
-                    "系統忙碌", selectedMode);
+                    "系統忙碌");
         return;
       }
-      const assistantMessage = appendAssistant(data, selectedMode, turn);
+      const assistantMessage = appendAssistant(data, turn);
       if (data.state && data.state.pending) {
         setPending(data.state, assistantMessage);
       } else if (data.status === "clarify") {
@@ -862,7 +827,7 @@
       if (requestId !== conversationId) return;
       typing.remove();
       if (error && error.name === "AbortError") return;
-      appendError("連線中斷，請稍後再試一次。", "連線錯誤", selectedMode);
+      appendError("連線中斷，請稍後再試一次。", "連線錯誤");
     } finally {
       if (requestId === conversationId) {
         controller = null;
@@ -887,7 +852,6 @@
     input.focus();
     scrollNewest(welcome);
   });
-  updateModeButtons();
   updateCount();
   updateExamples();
 })();

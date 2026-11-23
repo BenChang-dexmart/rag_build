@@ -332,8 +332,12 @@ class TestFollowupAndModes(unittest.TestCase):
                                  _ask_fact=lambda question: (calls.append(("general", question)) or expected))
         with patch.dict(os.environ, {"DEXRAG_REASON": "0", "DEXRAG_GRAPH2": "0",
                                      "DEXRAG_REASON_THINK": "0"}, clear=False):
-            self.assertEqual(DemoEngine.ask(engine, "M1"), expected)
+            import flow  # Flow-1 item 12: no mode = the flow controller; "general" = the fact route alone
+            with patch.object(flow, "ask", side_effect=lambda e, q: (calls.append(("flow", q)) or expected)):
+                self.assertEqual(DemoEngine.ask(engine, "M1"), expected)
             self.assertEqual(DemoEngine.ask(engine, "M1", mode="general"), expected)
+            with self.assertRaises(ValueError):
+                DemoEngine.ask(engine, "M1", mode="auto")
             observed = []
 
             def fake_ask_live(target_engine, question, **kwargs):
@@ -345,8 +349,21 @@ class TestFollowupAndModes(unittest.TestCase):
                 self.assertEqual(DemoEngine.ask(engine, "M1", mode="think"), expected)
             self.assertEqual((os.environ["DEXRAG_REASON"], os.environ["DEXRAG_GRAPH2"],
                               os.environ["DEXRAG_REASON_THINK"]), ("0", "0", "0"))
-        self.assertEqual(calls, [("general", "M1"), ("general", "M1")])
+        self.assertEqual(calls, [("flow", "M1"), ("general", "M1")])
         self.assertEqual(observed, [(engine, "M1", {"graph2_enabled": True}, "0")])
+
+    def test_fact_claims_keep_the_revision_notice_for_a_further_step(self) -> None:
+        notice = [{"text": "注意：較舊版記載 32。", "doc": "bvp-com-zh", "old": "32"}]
+        answer = {"status": "answer", "reply": "r", "claims": [
+            {"text": "up to 16", "cite": ["bvp-com-en", 4, 4], "quote": "16", "revision_notices": notice},
+            {"text": "plain", "cite": ["bvp-com-en", 5, 5], "quote": "p"}]}
+        engine = SimpleNamespace(lock=threading.RLock(), retrieve_chunks=lambda q: (["BVP"], [], [{}]),
+                                 call_llm=lambda q, m: "{}", titles={}, replay=None, llm_model="m", model_name="m")
+        import mvp4
+        with patch.object(mvp4, "messages", return_value=[]), patch.object(mvp4, "answer", return_value=answer):
+            got = DemoEngine._ask_fact(engine, "q")
+        self.assertEqual(got["claims"][0]["revision_notices"], notice)
+        self.assertNotIn("revision_notices", got["claims"][1])  # the reply shape is unchanged where there is none
 
     def test_reason_environment_forces_reasoning_on_general_mode(self) -> None:
         expected = {"status": "answer", "reply": "forced", "claims": []}

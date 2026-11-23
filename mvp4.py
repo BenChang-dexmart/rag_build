@@ -787,6 +787,25 @@ def on_quote(line: str, at: int, q: str) -> bool:
     return i >= 0 and i < pre <= i + len(q)
 
 
+def claim_notices(lg: str, cl: dict) -> list[tuple]:
+    """(de-duplication key, text) of every notice for one claim: its decision 25 notes and its revision notices.
+    A reply prints each key once (render(), and the further steps in reason.py)."""
+    pair_keys = {}
+    notices = notes(lg, cl, pair_keys)
+    for entry in cl.get("revision_notices", []):
+        if isinstance(entry, str):  # Historical stored replies used plain strings.
+            notices.append(entry)
+            pattern = re.escape(NOTE[lg]["surviving_pair"])
+            for field in ("nl", "ol", "old"):
+                pattern = pattern.replace(re.escape("{" + field + "}"), "(?P<" + field + ">.+?)")
+            if match := re.fullmatch(pattern, entry):
+                pair_keys[entry] = revision_notice_key(cl["cite"][0], match["old"])
+        else:
+            notices.append(entry["text"])
+            pair_keys[entry["text"]] = revision_notice_key(entry["doc"], entry["old"])
+    return [(pair_keys.get(n, n), n) for n in notices]
+
+
 def render(lg: str, kept: list[dict], kind: str = "detailed") -> str:
     """Every claim with its page and the notices for annotations its quote leaves out (each once). PH-10 layout only:
     concise puts the claims in one paragraph and the notices under it; detailed numbers the claims, one per line,
@@ -795,21 +814,7 @@ def render(lg: str, kept: list[dict], kind: str = "detailed") -> str:
     for i, cl in enumerate(kept, 1):
         line = f"{cl['text']}（{where(lg, *cl['cite'])}）"
         body.append(line if kind == "concise" or len(kept) == 1 else f"{i}. {line}")
-        pair_keys = {}
-        notices = notes(lg, cl, pair_keys)
-        for entry in cl.get("revision_notices", []):
-            if isinstance(entry, str):  # Historical stored replies used plain strings.
-                notices.append(entry)
-                pattern = re.escape(NOTE[lg]["surviving_pair"])
-                for field in ("nl", "ol", "old"):
-                    pattern = pattern.replace(re.escape("{" + field + "}"), "(?P<" + field + ">.+?)")
-                if match := re.fullmatch(pattern, entry):
-                    pair_keys[entry] = revision_notice_key(cl["cite"][0], match["old"])
-            else:
-                notices.append(entry["text"])
-                pair_keys[entry["text"]] = revision_notice_key(entry["doc"], entry["old"])
-        for n in notices:
-            key = pair_keys.get(n, n)
+        for key, n in claim_notices(lg, cl):
             if key not in seen:
                 seen.add(key)
                 (extra if kind == "concise" else body).append(n)

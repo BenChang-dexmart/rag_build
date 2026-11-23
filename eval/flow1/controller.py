@@ -18,6 +18,7 @@ if str(ENGINE) not in sys.path:
     sys.path.insert(0, str(ENGINE))
 os.environ.setdefault("DEXRAG_MVP", "3")
 
+import flow  # noqa: E402
 import mvp4  # noqa: E402
 import reason  # noqa: E402
 
@@ -28,10 +29,7 @@ CANDIDATES = ("ref", "A", "B0", "B", "C")
 FURTHER = {"selection": "think:selection", "sizing": "think:reasoning", "diagnosis": "think:reasoning",
            "reasoning": "think:reasoning"}
 DIAG_KINDS = ("alarm", "blink", "symptom")  # graph1.link key prefixes; no symptom key exists in today's graph
-B_PROMPT = HERE / "controller_b.txt"
-B_SCHEMA = {"type": "object", "additionalProperties": False,
-            "properties": {"reason": {"type": "string"}, "next": {"type": "string", "enum": list(CHOICES)}},
-            "required": ["reason", "next"]}
+B_PROMPT, B_SCHEMA = flow.PROMPT, flow.SCHEMA  # step 2: the controller is the engine's (flow.py); one source
 
 
 def b0(question: str, fact: dict, products: list[str], link=None) -> str:
@@ -52,22 +50,7 @@ def b0(question: str, fact: dict, products: list[str], link=None) -> str:
     return "finish"
 
 
-def b_messages(question: str, fact: dict) -> list[dict]:
-    """Candidate B's single request: the question, the fact reply and its claims."""
-    claims = "\n".join(
-        f"{i}. {c.get('text', '')} [{c.get('title') or c.get('doc_id') or ''} p.{'-'.join(map(str, c.get('pages') or []))}]"
-        for i, c in enumerate(fact.get("claims") or [], 1)) or "(none)"
-    user = (f"Question: {question}\nFact route status: {fact.get('status')}\n"
-            f"Fact route reply:\n{(fact.get('reply') or '')[:1500]}\nVerified claims:\n{claims}")
-    return [{"role": "system", "content": B_PROMPT.read_text("utf-8")}, {"role": "user", "content": user}]
-
-
-def b_parse(raw: str) -> dict:
-    """An unreadable or out-of-list reply keeps the fact reply (finish) and says so."""
-    o = reason.parse(raw)
-    if o.get("next") not in CHOICES:
-        return {"next": "finish", "reason": "parse_failed", "raw": raw}
-    return {"next": o["next"], "reason": str(o.get("reason", ""))}
+b_messages, b_parse = flow.messages, flow.parse  # candidate B is the engine's controller
 
 
 def products(rows: dict) -> list[str]:
@@ -112,17 +95,7 @@ def outcome(reply: dict) -> str:
     return "business" if reply.get("route") == "business" else reply.get("status")
 
 
-def fixed(ch: str, question: str, fact: dict) -> dict:
-    """business / ask_product / handoff have no engine step: the fact route's own wordings and reason.routing_reply.
-    A non-answer the fact route already gave is kept; a business line is added to a fact answer as ask_live does."""
-    lg = mvp4.lang(question)
-    if ch == "business":
-        line = reason.routing_reply(question)
-        if fact.get("status") == "answer":
-            return {**fact, "reply": fact["reply"] + "\n" + line}
-        return {"status": "answer", "route": "business", "reply": line, "claims": []}
-    status, wording = ("clarify", mvp4.CLARIFY) if ch == "ask_product" else ("abstain", mvp4.ABSTAIN)
-    return fact if fact.get("status") == status else {"status": status, "reply": wording[lg], "claims": []}
+fixed = flow.fixed
 
 
 RECOMPUTE = object()

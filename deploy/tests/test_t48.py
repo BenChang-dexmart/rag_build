@@ -31,6 +31,7 @@ from deploy.tests import helpers as H
 ANSWER = {"status": "answer", "reply": "synthetic", "claims": [], "timings": {"total_s": 0.0}, "model": "fake"}
 ADDED = {"request_id", "schema_version", "release_id", "question"}  # item 3: added to the DEMO /ask JSON
 ERROR_KEYS = {"request_id", "schema_version", "release_id", "status", "message"}
+FLOW_REASON = "合成控制理由甲子乙丑丙寅丁卯"  # Flow-1: the controller's model-written reason (a text field)
 
 
 class FakeEngine:
@@ -44,6 +45,12 @@ class FakeEngine:
 
     def ask(self, q: str, mode: str | None = None) -> dict:
         self.calls.append((q, mode))
+        reply = self._ask(q)
+        if mode is None:  # Flow-1: the single entry (flow.ask) carries the controller's choice
+            reply["flow"] = {"next": "diagnosis" if "DIAG" in q else "fact", "reason": FLOW_REASON}
+        return reply
+
+    def _ask(self, q: str) -> dict:
         self.retrieve_chunks(q)  # as DemoEngine._ask_fact does; the pipeline records the ids (item 5)
         if "LATEREFUSED" in q:
             time.sleep(0.3)
@@ -120,7 +127,10 @@ class TestT48Shell(T48Base):
             self.assertEqual(c, 200, st)
             self.assertEqual(body["question"], fake_resolve("M1", st, None))
         self.svc.ask({"question": "M1", "mode": "think"})
-        self.assertEqual([m for _, m in self.eng.calls], ["general"] * 4 + ["think"])
+        self.svc.ask({"question": "M1", "mode": "general"})
+        self.svc.ask({"question": "M1", "mode": "auto"})
+        self.assertEqual([m for _, m in self.eng.calls], [None] * 4 + ["think", "general", None])  # Flow-1: absent = auto
+        self.assertEqual([r["mode"] for r in self.svc.records()], ["auto"] * 4 + ["think", "general", "auto"])
 
     def test_3_response_is_the_reply_plus_four_fields_and_the_engine_gets_strip_only(self):
         typed = " 　ＥＣ５５０ 的參數\t"  # full-width: NFKC would fold it; the engine must get it as typed
@@ -128,7 +138,7 @@ class TestT48Shell(T48Base):
         self.assertEqual(c, 200)
         self.assertEqual(self.eng.calls, [(typed.strip(), "general")])
         self.assertEqual({k: v for k, v in body.items() if k not in ADDED}, ANSWER)
-        self.assertEqual((body["schema_version"], body["release_id"], body["question"]), (2, "test-release", typed.strip()))
+        self.assertEqual((body["schema_version"], body["release_id"], body["question"]), (3, "test-release", typed.strip()))
         rec = self.svc.records()[-1]
         self.assertEqual((rec["request_id"], rec["status"], rec["mode"]), (body["request_id"], "ok", "general"))
         self.assertEqual(rec["question_nfkc"], "EC550 的參數")
@@ -185,7 +195,7 @@ class TestT48Shell(T48Base):
 
 
 class TestT48Budget(T48Base):
-    t48 = {"budget_s": {"general": 0.2, "think": 240}}
+    t48 = {"budget_s": {"auto": 0.3, "general": 0.2, "think": 240}}
 
     def test_6_answer_over_the_budget_is_error_timeout_504(self):
         c, body, _ = self.svc.ask({"question": "SLEEP"})
@@ -198,10 +208,11 @@ class TestT48Budget(T48Base):
         A.worker.ask = lambda sp, payload, timeout=180.0: (seen.append(timeout), orig(sp, payload, timeout))[1]
         try:
             self.svc.ask({"question": "M1"})
+            self.svc.ask({"question": "M1", "mode": "general"})
             self.svc.ask({"question": "M1", "mode": "think"})
         finally:
             A.worker.ask = orig
-        self.assertEqual(seen, [10.2, 250])
+        self.assertEqual(seen, [10.3, 10.2, 250])  # Flow-1: no mode = auto budget
 
 
 class TestT48Queue(T48Base):
@@ -281,7 +292,7 @@ class TestReviewFixes(T48Base):
 
     def test_r1_no_retry_after_the_deadline_and_the_record_is_error_timeout(self):
         self.svc.close()
-        self.svc = H.T48Service(self.eng, resolve=fake_resolve, t48={"budget_s": {"general": 0.2}})
+        self.svc = H.T48Service(self.eng, resolve=fake_resolve, t48={"budget_s": {"auto": 0.2}})
         c, body, _ = self.svc.ask({"question": "LATEREFUSED"})
         self.assertEqual((c, body["status"]), (504, "error_timeout"))
         self.assertEqual(len(self.eng.calls), 1)
@@ -301,8 +312,8 @@ class TestReviewFixes(T48Base):
     def test_r3_nested_overrides_merge_key_by_key_and_bad_tables_refuse(self):
         from deploy.config import t48_conf
         c = t48_conf({"t48": {"budget_s": {"general": 3}, "env": {"DEXRAG_REASON": "1"}}})
-        self.assertEqual((c["budget_s"], c["env"]["DEXRAG_MVP"], c["env"]["DEXRAG_REASON"]), ({"general": 3, "think": 240}, "3", "1"))
-        for bad in ({"budget_s": {"think": 0}}, {"budget_s": {"think": None}}, {"env": {"DEXRAG_MVP": None}}, {"env": {"DEXRAG_MVP": "1"}}):
+        self.assertEqual((c["budget_s"], c["env"]["DEXRAG_MVP"], c["env"]["DEXRAG_REASON"]), ({"auto": 240, "general": 3, "think": 240}, "3", "1"))
+        for bad in ({"budget_s": {"think": 0}}, {"budget_s": {"think": None}}, {"budget_s": {"auto": 0}}, {"budget_s": {"auto": None}}, {"env": {"DEXRAG_MVP": None}}, {"env": {"DEXRAG_MVP": "1"}}):
             with self.assertRaises(SystemExit, msg=bad):
                 t48_conf({"t48": bad})
         with self.assertRaises(SystemExit):
@@ -362,7 +373,7 @@ class TestItem5Log(T48Base):
         c, body, _ = self.svc.ask({"question": "M1 CLAIMS", "mode": "think", "state": {"pending": "p", "inferred": False}})
         self.assertEqual(c, 200)
         rec = self.svc.records()[-1]
-        want = {"schema_version": 2, "mode": "think", "user_level": "L3", "route_kind": "fact", "outcome": "answer",
+        want = {"schema_version": 3, "flow": None, "mode": "think", "user_level": "L3", "route_kind": "fact", "outcome": "answer",
                 "question_asked": "M1 CLAIMS p", "reply": body["reply"], "dropped_claims": 2, "chunk_ids": ["syn-c1", "syn-c2"],
                 "model": "fake", "release_id": "test-release", "state": {"pending": "p", "inferred": False},
                 "claims": [{"text": "合成主張子丑寅卯辰巳午未", "doc_id": "syn-doc", "pages": [3, 3], "quote": "合成引文申酉戌亥天地玄黃"}]}
@@ -373,6 +384,9 @@ class TestItem5Log(T48Base):
                                      "tier_map_sha256", "n_tokens_rr", "package_id", "decision", "answer"})
         self.svc.ask({"question": "HTTP500"})
         self.assertEqual(self.svc.records()[-1]["outcome"], "error_llm")
+        c, body, _ = self.svc.ask({"question": "M1 DIAG"})  # Flow-1: the single entry's choice is in the body and the record
+        self.assertEqual((c, body["flow"]), (200, {"next": "diagnosis", "reason": FLOW_REASON}))
+        self.assertEqual((self.svc.records()[-1]["flow"], self.svc.records()[-1]["mode"]), (body["flow"], "auto"))
 
     def test_5_redaction_leaves_no_8_char_substring_in_any_service_store(self):
         from deploy import curate, redact
@@ -381,7 +395,7 @@ class TestItem5Log(T48Base):
         c, body, _ = self.svc.ask({"question": q, "state": {"pending": pending, "candidates": ["m1"], "inferred": False}})
         self.assertEqual(c, 200)
         other = self.svc.client("top")
-        self.svc.ask({"question": "M1 another user's synthetic question"}, other)
+        self.svc.ask({"question": "M1 another user's synthetic question", "mode": "general"}, other)  # no FLOW_REASON
         cfg = self.svc.cfg
         curate.add(cfg, body["request_id"], "L3")  # a curation candidate holds the masked question
         self.svc.store.close_day()
@@ -389,7 +403,8 @@ class TestItem5Log(T48Base):
         res = redact.redact_person(cfg, self.svc.store, "u0", "erasure (test)", "admin1", "operator", lambda: H.anchor_now(cfg))
         self.assertGreater(res["targets"], 0)
         self.assertTrue(A.logstore.verify(cfg)["ok"])
-        texts = [q, body["reply"], body["question"], pending, "合成主張子丑寅卯辰巳午未", "合成引文申酉戌亥天地玄黃"]
+        self.assertEqual(body["flow"]["reason"], FLOW_REASON)  # no mode: the reply carries flow (Flow-1)
+        texts = [q, body["reply"], body["question"], pending, "合成主張子丑寅卯辰巳午未", "合成引文申酉戌亥天地玄黃", FLOW_REASON]
         windows = {t[i:i + 8] for t in texts for i in range(len(t) - 7)}
         stores = [p for root in (cfg.state, cfg.handoff, cfg.anchor, cfg.export) if root.exists() for p in root.rglob("*") if p.is_file()]
         self.assertTrue(any(p.parent == cfg.logs for p in stores))
@@ -525,7 +540,7 @@ class TestItem8Release(unittest.TestCase):
     def test_8_manifest_pins(self):
         rid, rel = self.built()
         self.assertEqual((rel["backend"], rel["t48"]["llm_model"], rel["t48"]["queue_depth"], rel["t48"]["budget_s"]),
-                         ("t48", "Lorbus/Qwen3.6-27B-int4-AutoRound", 4, {"general": 60, "think": 240}))
+                         ("t48", "Lorbus/Qwen3.6-27B-int4-AutoRound", 4, {"auto": 240, "general": 60, "think": 240}))
         env = rel["t48"]["env"]
         self.assertEqual((env["DEXRAG_MVP"], env["DEXRAG_TWIN"], env["DEXRAG_ROUTE"], env["HF_HUB_OFFLINE"]), ("3", "0", "rule", "1"))
         from deploy.config import ENGINE_ENV_ABSENT
@@ -752,6 +767,24 @@ askService({ question: "q" }).then(function (out) {
         self.assertIn("/api/session", r.text)
         q = self.svc.c.get("/questions")
         self.assertEqual((q.status_code, q.json()), (200, json.loads((REPO / "demo" / "questions.json").read_text("utf-8"))))
+
+    def test_flow1_page_has_no_mode_switch_and_sends_no_mode(self):
+        """Flow-1 item 7: one entry; the tag reads 已進一步分析 only after a further step (flow.next)."""
+        html = (REPO / "demo" / "static" / "index.html").read_text("utf-8")
+        for gone in ("mode-switch", "mode-option", "dexmart-demo-mode", "localStorage", "思考", "mode:", "selectedMode"):
+            self.assertNotIn(gone, html)
+        self.assertIn("正在查閱手冊", html)
+        self.assertIn("（複雜問題可能需要 1–2 分鐘）", html)
+        self.assertEqual(html.count("已進一步分析"), 1)
+        self.assertIn('next === "selection" || next === "sizing" || next === "diagnosis"', html)
+
+    def test_flow1_worker_auto_is_no_mode_and_absent_stays_general(self):
+        eng = FakeEngine()
+        pipe = A.worker.T48Pipeline(eng, resolve=fake_resolve)
+        for m in ("auto", None, "general", "think"):
+            out = pipe.run_request({"question": "M1", "mode": m})
+            self.assertEqual(out["reply"]["status"], "answer")
+        self.assertEqual([m for _, m in eng.calls], [None, "general", "general", "think"])
 
 
 class TestT48Process(unittest.TestCase):

@@ -25,7 +25,10 @@ SEALED = ("holdout_v3", "holdout_v4", "holdout_v6", "holdout_v7", "gpu-sealed", 
 ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DEXRAG_GRAPH2", "DEXRAG_GRAPH2_FACT",
                      "DEXRAG_SIBLING", "DEXRAG_LOOKUP", "DEXRAG_FACT4_HEADING", "DEXRAG_FACT4_IDENTIFIER", "DEXRAG_QFILE",
                      "DEXRAG_SEALED_DIR")  # item 8: every DEXRAG_* the engine reads, pinned absent unless set below
-T48 = {"queue_depth": 4, "budget_s": {"general": 60, "think": 240}, "max_chars": 500,  # 500 = demo/server.py MAX_QUESTION_CHARS
+# Flow-1 item 7: no mode = auto (the engine picks the flow; it may escalate, so it gets the think budget);
+# general / think stay as evaluation switches that force a path.
+T48_MODES = ("auto", "general", "think")
+T48 = {"queue_depth": 4, "budget_s": {"auto": 240, "general": 60, "think": 240}, "max_chars": 500,  # 500 = demo/server.py MAX_QUESTION_CHARS
        "state_max_bytes": 2048, "device": "cuda", "llm_model": None, "model_name": None,  # both required in a t48 release (manifest_t48)
        # item 8: the DEMO / Fact-4 baseline environment (gpu_demo.sh:6, demo_switch.py:197, test_fact4_gpu.py:143);
        # None = must be absent (the worker removes it)
@@ -39,7 +42,7 @@ def t48_conf(release: dict) -> dict:
     cannot run with (a mode without a budget, an engine not on index_mvp3)."""
     over = release.get("t48") or {}
     conf = T48 | over | {k: T48[k] | (over.get(k) or {}) for k in ("budget_s", "env")}
-    bad = [m for m in ("general", "think") if not (isinstance(conf["budget_s"].get(m), (int, float)) and conf["budget_s"][m] > 0)]
+    bad = [m for m in T48_MODES if not (isinstance(conf["budget_s"].get(m), (int, float)) and conf["budget_s"][m] > 0)]
     if bad:
         raise SystemExit(f"t48 release: no budget for mode(s) {bad}; refusing to start")
     if conf["env"].get("DEXRAG_MVP") != "3":

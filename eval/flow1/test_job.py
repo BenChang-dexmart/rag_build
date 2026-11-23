@@ -148,6 +148,22 @@ class TestJob(unittest.TestCase):
         self.assertLess(text.index("trap finish EXIT"), text.index("flock -n 9"))
         self.assertLess(text.index("trap finish EXIT"), text.index("DEADLINE=${1"))
 
+    def test_the_sealed_session_passes_its_sets_file_to_run_and_summary_and_a_missing_one_is_refused_first(self):
+        sets = self.d / "sealed" / "sets.json"
+        sets.parent.mkdir()
+        sets.write_text("[]\n")
+        r = self.job(FLOW1_FLOW="1", FLOW1_SETS=str(sets))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        run, summary = ([x for x in calls(self.d) if f"matrix.py {cmd}" in x][0] for cmd in ("run", "summary"))
+        self.assertTrue(run.endswith(f"--flow --sets {sets}"), run)
+        self.assertTrue(summary.endswith(f"--flow --sets {sets}"), summary)
+        sets.unlink()
+        r = self.job(FLOW1_FLOW="1", FLOW1_SETS=str(sets))
+        self.assertEqual((r.returncode, calls(self.d)[-1]), (1, "sudo shutdown -h now"))
+        # before the verification, the DEMO stop and vLLM (finish still summarises the rows of the first run)
+        self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x or "matrix.py verify" in x or "systemctl" in x or "setsid" in x])
+        self.assertIn(f"the question-set file {sets} is not there", self.log())
+
     def test_the_time_limit_is_the_smaller_of_the_cap_and_the_time_to_the_deadline_on_any_host_clock(self):
         for now, args, limit in (((18, 0), (), 11700), ((20, 0), (), 4500), ((20, 0), ("21:00",), 3600),
                                  ((18, 0), ("21:15", "60"), 3600), ((8, 30), ("21:15", "090"), 5400), ((21, 5), (), 600)):
@@ -368,6 +384,152 @@ class TestLauncher(unittest.TestCase):
         self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
         self.assertFalse([x for x in c if "dexmart-demo" in x or "shutdown" in x])  # the job does both, under its trap
         self.assertIn("flow1_watch.sh", c[3])
+
+
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
+GIT = r'''case "$1" in
+  status) [ -z "${GIT_DIRTY:-}" ] || echo " M flow.py";;
+  rev-parse) echo 0123456789abcdef0123456789abcdef01234567;;
+  archive) echo tgz > "$4";;
+esac'''
+PY_S2 = r'''case "$*" in
+  *"matrix.py pack"*) echo tgz > "$FLOW1_TMP/flow1_job.tgz"
+    printf '{\n "commit": "0123456789abcdef0123456789abcdef01234567"\n}\n' > "$FLOW1_TMP/flow1_job.manifest.json";;
+  *"matrix.py verify"*) exit "${VERIFY_RC:-0}";;
+  *) exec /data/Dexmart/rag/.venv/bin/python "$@";;
+esac'''
+SETSID_ENV = 'echo "env FLOW1_LOCAL=$FLOW1_LOCAL FLOW1_HOST_OUT=$FLOW1_HOST_OUT" >> "$STUB_LOG"'
+
+
+class TestLauncherS2(unittest.TestCase):
+    """flow1s2_launch.sh itself, both sessions: the dev sets and --sealed (invented question files)."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.fact, self.scen = self.d / "sealed" / "mvp10_holdout.jsonl", self.d / "sealed" / "questions.jsonl"
+        self.fact.parent.mkdir()
+        self.fact.write_text("".join(json.dumps({"id": f"f{i}", "question": "invented fact", "expected_gate": g}) + "\n"
+                                     for i, g in enumerate(("PASS", "PASS", "ABSTAIN"))))
+        self.scen.write_text(json.dumps({"id": "s1", "question": "invented scenario", "type": "no_data"}) + "\n")
+        self.fetch = self.d / "fetch"
+        self.env = os.environ | stubs(self.d, ssh=SSH, scp='exit "${SCP_RC:-0}"', setsid=SETSID_ENV, git=GIT, tar="", ln="",
+                                      py=PY_S2, date=DATE) | {
+            "FAKE_NOW_FILE": str(self.d / "now"), "FLOW1_TMP": str(self.d / "tmp"), "FLOW1_PY": str(self.d / "bin" / "py"), "FLOW1_FACT": str(self.fact),
+            "FLOW1_SCENARIO": str(self.scen), "FLOW1_FETCH": str(self.fetch)}
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def launch(self, *args, now=(17, 0), **env):
+        (self.d / "stub.log").unlink(missing_ok=True)
+        (self.d / "now").write_text(str(tw(*now)))
+        r = subprocess.run(["bash", str(REPO / "flow1s2_launch.sh"), *args], env=self.env | env, capture_output=True,
+                           text=True, timeout=60)
+        if r.returncode == 0 and "--local" not in args and "--dry-run" not in args:
+            for _ in range(50):  # the watcher is started in the background
+                if [x for x in calls(self.d) if x.startswith("env ")]:
+                    break
+                time.sleep(0.1)
+        return r, calls(self.d)
+
+    def test_dev_local_check_is_unchanged_and_never_reads_question_files_or_the_host(self):
+        r, c = self.launch("--local")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f"flow1s2 local check passed (commit {COMMIT})", r.stdout)
+        self.assertFalse([x for x in c if "matrix.py sets" in x or x.split()[0] in ("ssh", "scp", "setsid", "env")])
+        self.assertEqual([x.split()[:3] for x in c if x.startswith("py")],
+                         [["py", "eval/flow1/matrix.py", "pack"], ["py", "eval/flow1/matrix.py", "verify"]])
+
+    def test_sealed_local_checks_the_question_files_and_prints_counts_only(self):
+        r, c = self.launch("--sealed", "--local")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("sealed_fact: 3 questions; {'ABSTAIN': 1, 'PASS': 2}", r.stdout)
+        self.assertIn("sealed_scenario: 1 questions; {'no_data': 1}", r.stdout)
+        self.assertIn("ids unique across 2 files (4 questions); estimate", r.stdout)
+        self.assertIn("flow1s3 local check passed", r.stdout)
+        self.assertNotIn("invented", r.stdout + r.stderr)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "env")])
+        self.assertEqual(sorted(p.name for p in (self.d / "tmp").iterdir() if p.is_file()),
+                         ["engine.tgz", "flow1_job.manifest.json", "flow1_job.tgz", "sets.json", "sets.local.json"])
+        self.fact.unlink()
+        r, c = self.launch("--sealed", "--local")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(f"question file missing: {self.fact}", r.stderr)
+        self.assertFalse([x for x in c if "matrix.py pack" in x])  # refused before the pack
+        self.fact.write_text("{}\n")
+        r, _ = self.launch("--sealed", "--local")
+        self.assertIn("line 1 has no id or question", r.stderr)
+        self.fact.write_text(json.dumps({"id": "s1", "question": "x", "expected_gate": "PASS"}) + "\n")
+        r, _ = self.launch("--sealed", "--local")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not unique across the set files: ['s1']", r.stderr)
+
+    def test_sealed_launch_refuses_a_cap_below_the_estimate_and_a_dirty_tree_before_the_host(self):
+        r, c = self.launch("--sealed", "21:15", "17")  # 4 questions: 4 * 8.5 + 2 * 55 s = 144 s -> 3 min + 15
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("cap 17 min < estimate 3 + 15 min", r.stderr)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp") or "matrix.py pack" in x])
+        for args, kw, rc in ((("--sealed", "21:30"), {}, 2), (("--sealed", "21:15", "500"), {}, 2), (("21:15", "9"), {}, 2),
+                             (("--sealed",), {"GIT_DIRTY": "1"}, 1), ((), {"GIT_DIRTY": "1"}, 1)):
+            with self.subTest(args=args, kw=kw):
+                r, c = self.launch(*args, **kw)
+                self.assertEqual(r.returncode, rc)
+                self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
+
+    def test_sealed_launch_checks_the_estimate_against_the_hard_stop_not_only_the_cap(self):
+        # 4 questions need 18 min; cap 60, but at 20:58 only 17 min are left before 21:15: the job would be cut
+        r, c = self.launch("--sealed", "21:15", "60", now=(20, 58))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("cap 17 min < estimate 3 + 15 min", r.stderr)
+        self.assertIn("17 min = the smaller of cap 60 and the 17 min left before 21:15 Taiwan", r.stdout)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp") or "matrix.py pack" in x])
+        for zone in ("UTC", "Asia/Taipei"):  # one rule on any local clock
+            r, _ = self.launch("--sealed", "21:15", "60", now=(20, 57), TZ=zone)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("--cap 18", [x for x in calls(self.d) if "matrix.py sets" in x][0])
+        r, c = self.launch("21:15", "150", now=(21, 6))  # the dev session too: less than 10 min left
+        self.assertEqual((r.returncode, c), (1, []))
+        self.assertIn("9 min left before the 21:15 deadline", r.stdout)
+
+    def test_sealed_launch_uploads_the_question_files_into_a_closed_folder_and_passes_the_sets_file(self):
+        r, c = self.launch("--sealed", "21:15", "60")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual([x.split()[0] for x in c if x.split()[0] in ("ssh", "scp", "env")], ["ssh", "scp", "ssh", "env"])
+        check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertIn("/home/ubuntu/flow1s3/out/job.lock", check)
+        tmp = self.d / "tmp"
+        self.assertTrue(scp.endswith(f"{tmp}/flow1_job.tgz {tmp}/engine.tgz {self.fact} {self.scen} {tmp}/sets.json "
+                                     "ubuntu@127.0.0.1:/home/ubuntu/"), scp)
+        order = ["cd /home/ubuntu/flow1s3;", "flock -n out/job.lock true", "rm -rf job engine", "mkdir -m 700 sealed",
+                 "mv /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl /home/ubuntu/sets.json sealed/",
+                 "chmod 600 sealed/*", "tar xzf /home/ubuntu/flow1_job.tgz -C job", f'grep -q \'"commit": "{COMMIT}"\'',
+                 "FLOW1_ROOT=/home/ubuntu/flow1s3 FLOW1_ENGINE=/home/ubuntu/flow1s3/engine FLOW1_FLOW=1 "
+                 "FLOW1_SETS=/home/ubuntu/flow1s3/sealed/sets.json setsid nohup bash gpu_flow1.sh '21:15' '60' </dev/null"]
+        self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
+        self.assertEqual(json.loads((tmp / "sets.json").read_text()),
+                         [["sealed_fact", "/home/ubuntu/flow1s3/sealed/mvp10_holdout.jsonl"],
+                          ["sealed_scenario", "/home/ubuntu/flow1s3/sealed/questions.jsonl"]])
+        self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/flow1s3/out", c)
+        self.assertEqual(oct(self.fetch.stat().st_mode & 0o777), "0o700")
+        self.assertIn(f"watcher log: {self.fetch}/watch.log", r.stdout)
+        self.assertFalse([p for p in tmp.rglob("*.jsonl")])  # no question file is staged in /data/tmp
+        r, c = self.launch("--sealed", "21:15", "60", SCP_RC="1")
+        self.assertEqual((r.returncode, [x.split()[0] for x in c if x.split()[0] in ("ssh", "scp", "env")]), (1, ["ssh", "scp"]))
+
+    def test_dev_launch_has_no_sealed_part(self):
+        r, c = self.launch("21:15", "150")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertTrue(scp.endswith(f"{self.d}/tmp/flow1_job.tgz {self.d}/tmp/engine.tgz ubuntu@127.0.0.1:/home/ubuntu/"), scp)
+        self.assertNotIn("sealed", start)
+        self.assertIn("FLOW1_ROOT=/home/ubuntu/flow1s2 FLOW1_ENGINE=/home/ubuntu/flow1s2/engine FLOW1_FLOW=1 setsid nohup bash "
+                      "gpu_flow1.sh '21:15' '150' </dev/null", start)
+        self.assertIn("env FLOW1_LOCAL=gpu_job/flow1s2 FLOW1_HOST_OUT=/home/ubuntu/flow1s2/out", c)
+        self.assertFalse([x for x in c if "matrix.py sets" in x])
+        r, _ = self.launch("--dry-run")
+        self.assertNotIn("sealed", r.stdout)
+        r, _ = self.launch("--sealed", "--dry-run")
+        self.assertIn("FLOW1_SETS=/home/ubuntu/flow1s3/sealed/sets.json", r.stdout)
 
 
 RSYNC = r'''[ -n "${RSYNC_HOLD:-}" ] && { touch "$RSYNC_HOLD"; /usr/bin/sleep 30; }

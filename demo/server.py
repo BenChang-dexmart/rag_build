@@ -339,13 +339,20 @@ class DemoEngine:
         return data["choices"][0]["message"]["content"]
 
     def ask(self, question: str, mode: str | None = None) -> dict:
+        """Flow-1 item 7: without a mode the flow controller picks the path. `mode` is an evaluation switch that
+        forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry."""
         if mode == "think":
             import reason
             return reason.ask_live(self, question, graph2_enabled=True)
-        if os.environ.get("DEXRAG_REASON") == "1":
+        if mode not in (None, "general"):
+            raise ValueError(f"unknown mode {mode!r}")
+        if os.environ.get("DEXRAG_REASON") == "1":  # the evaluation environment of Reason-1, as before
             import reason
             return reason.ask_live(self, question)
-        return self._ask_fact(question)
+        if mode == "general":
+            return self._ask_fact(question)
+        import flow
+        return flow.ask(self, question)
 
     def _ask_fact(self, question: str, retrieved=None) -> dict:
         with self.lock:
@@ -374,6 +381,9 @@ class DemoEngine:
                         "doc_id": doc_id,
                         "pages": [page_a, page_b],
                         "quote": cl["quote"],
+                        # Flow-1 item 17: a further step prints this claim again; the notice mvp4.answer attached
+                        # when it dropped the older revision's claim must travel with it
+                        **({"revision_notices": cl["revision_notices"]} if cl.get("revision_notices") else {}),
                     }
                 )
             return {

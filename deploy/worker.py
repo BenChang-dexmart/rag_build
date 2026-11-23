@@ -171,7 +171,8 @@ class T48Pipeline:
                     q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
                     if len(q) > self.max_chars:
                         return {"status": "rejected_input", "error_class": "chars"}
-                    reply = self.engine.ask(q, req.get("mode") or "general")
+                    m = req.get("mode") or "general"  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
+                    reply = self.engine.ask(q, None if m == "auto" else m)
                     d = reply.get("dropped")  # think replies carry their own list; general: counted around mvp4.answer
                     return {"reply": reply, "question": q, "chunk_ids": list(dict.fromkeys(_CAPTURE["ids"])),
                             "dropped_claims": len(d) if isinstance(d, list) else sum(_CAPTURE["dropped"]) if _CAPTURE["dropped"] else None}

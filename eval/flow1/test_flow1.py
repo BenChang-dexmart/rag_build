@@ -5,6 +5,8 @@ the runner's wrappers, resume and cut, the engine verification.
 (not pytest on this machine: its ROS plugins import the engine modules before DEXRAG_MVP=3 is set)"""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -20,6 +22,7 @@ os.environ.setdefault("DEXRAG_MVP", "3")
 import compose  # noqa: E402
 import controller  # noqa: E402
 import dryrun  # noqa: E402
+import flow  # noqa: E402  (on the path controller set)
 import matrix  # noqa: E402
 import mvp4  # noqa: E402
 import reason  # noqa: E402
@@ -153,7 +156,8 @@ class TestCompose(unittest.TestCase):
 
     def test_handoff_and_business_on_an_answer(self):
         rows = {"fact": row("a", "fact", ANSWER, named=["zx"], twin=False), "ctrl": row("a", "ctrl", {"next": "handoff", "reason": "r"})}
-        self.assertEqual(controller.compose("B", "Can you guarantee it?", rows)["reply"]["status"], "abstain")
+        out = controller.compose("B", "Can you guarantee it?", rows)  # item 13 (Fable 11-11): the answer stays, a line is added
+        self.assertEqual((out["reply"]["status"], out["reply"]["reply"]), ("answer", "the value is 5\n" + flow.HANDOFF_LINE["en"]))
         rows["ctrl"]["reply"]["next"] = "business"
         out = controller.compose("B", "What is the rated speed and the price?", rows)
         self.assertEqual((out["outcome"], out["reply"]["reply"].splitlines()[0]), ("answer", "the value is 5"))
@@ -324,6 +328,96 @@ class TestRunner(unittest.TestCase):
         def no_probe():
             raise AssertionError("the endpoint was probed although no five steps in a row found it unreachable")
         return matrix.Runner(self.engine, self.d, deadline, self.clock, probe or no_probe)
+
+    def flow_run(self, chosen: dict, reference: dict, fact_route=None, further=None) -> list[dict]:
+        """Step 2 (--flow) over the fake engine with the single entry wired as demo/server.py wires it: no mode is
+        flow.ask, whose fact route is engine._ask_fact. chosen (v2's prompt) / reference (v1's prompt): question index
+        -> that controller's choice (else finish). Returns the rows written; the further steps run are in self.further."""
+        import flow
+        engine, prompt_v1 = self.engine, flow.PROMPT.read_text("utf-8")
+        self.facts, self.further = [], []
+
+        def ask_fact(question, retrieved=None):  # the fact route, counted
+            self.facts.append(question)
+            return engine.fact(question, engine.retrieve_chunks(question)[0])
+
+        def entry(question, mode=None):
+            return flow.ask(engine, question) if mode is None else dryrun.FakeEngine.ask(engine, question, mode)
+
+        def controller_llm(messages, schema, *a, **kw):
+            assert schema is flow.SCHEMA
+            q = messages[1]["content"].split("\n", 1)[0].removeprefix("Question: ")
+            i = [x["question"] for x in self.qs].index(q)
+            v = reference if messages[0]["content"] == prompt_v1 else chosen
+            return json.dumps({"reason": "reference" if v is reference else "chosen", "next": v.get(i, "finish")})
+
+        def ask_live(eng, question, **kw):
+            self.further.append((question, kw["forced"][0]))
+            return further(eng, question) if further else {"status": "answer", "reply": "further", "claims": []}
+
+        engine._ask_fact, engine.ask = fact_route or ask_fact, entry
+        reason.endpoint_llm, saved = controller_llm, (reason.ask_live, flow.alarm_lookup)
+        reason.ask_live, flow.alarm_lookup = ask_live, lambda *a: False
+        try:
+            r = self.runner()
+            r.run(self.qs, flow_only=True)
+            r.close()
+            self.assertEqual(engine._ask_fact, fact_route or ask_fact)  # the runner's wrapper is gone
+        finally:
+            reason.ask_live, flow.alarm_lookup = saved
+        return matrix.jsonl(self.d / "matrix.jsonl")
+
+    def test_step2_runs_the_fact_route_once_per_question_and_the_reference_over_the_chosen_versions_fact_reply(self):
+        rows = self.flow_run(chosen={}, reference={1: "selection"})
+        self.assertEqual([x["step"] for x in rows], ["flow"] * 4 + ["flow2"] * 4)
+        self.assertEqual(self.facts, [q["question"] for q in self.qs])  # once per question over both steps
+        flows = {x["id"]: x for x in rows if x["step"] == "flow"}
+        for x in flows.values():
+            self.assertEqual({k: x["reply"][k] for k in ("status", "reply", "claims")},
+                             {k: x["fact"][k] for k in ("status", "reply", "claims")})  # the chosen version finished
+            self.assertEqual(x["reply"]["flow"]["reason"], "chosen")  # the service entry asked v2's prompt
+        two = {x["id"]: x for x in rows if x["step"] == "flow2"}
+        diff = self.qs[1]["id"]
+        for qid, x in two.items():
+            if qid == diff:  # the reference chose otherwise: its further step runs on the stored fact reply
+                self.assertNotIn("same_as_flow", x)
+                self.assertEqual(x["reply"]["fact"], {k: flows[qid]["fact"][k] for k in ("status", "reply", "claims")})
+                self.assertEqual((x["reply"]["reply"], x["reply"]["flow"]), ("further", {"next": "selection", "reason": "reference"}))
+            else:  # the same choice: v1's reply with v2's choice and reason, no further step
+                self.assertTrue(x["same_as_flow"])
+                self.assertEqual(x["reply"], {**flows[qid]["reply"], "flow": {"next": "finish", "reason": "reference"}})
+            self.assertEqual(x["llm_calls"], 1)  # what the reference added: its controller call only
+        self.assertEqual(self.further, [(self.qs[1]["question"], "selection")])
+        result = matrix.summary(self.qs, matrix.read_rows(self.d / "matrix.jsonl"), self.d, flow_only=True)
+        self.assertEqual((result["rows"], result["not_run"], result["flow_only"]), (8, [], True))
+
+    def test_step2_a_question_without_its_flow_row_does_not_run_flow2(self):
+        def fact_route(question, retrieved=None):
+            if question == self.qs[2]["question"]:
+                raise RuntimeError("fact route failed")
+            return self.engine.fact(question, self.engine.retrieve_chunks(question)[0])
+
+        rows = self.flow_run(chosen={}, reference={}, fact_route=fact_route)
+        self.assertEqual(sum(x["step"] == "flow2" for x in rows), 3)
+        result = matrix.summary(self.qs, matrix.read_rows(self.d / "matrix.jsonl"), self.d, flow_only=True)
+        self.assertEqual(result["not_run"], [{"phase": 8, "id": self.qs[2]["id"], "step": s} for s in ("flow", "flow2")])
+
+    def test_step2_the_flow_row_keeps_the_fact_reply_the_controller_saw(self):
+        calls = []
+
+        def fact_route(question, retrieved=None):  # each call's reply says which call it was
+            calls.append(question)
+            return {"status": "answer", "reply": f"fact call {len(calls)}", "claims": []}
+
+        def further(eng, question):  # a further step that calls the fact route itself
+            eng._ask_fact(question)
+            return {"status": "answer", "reply": "further", "claims": []}
+
+        rows = self.flow_run(chosen={0: "diagnosis"}, reference={0: "diagnosis"}, fact_route=fact_route, further=further)
+        first = next(x for x in rows if x["id"] == self.qs[0]["id"])
+        self.assertEqual(calls[:2], [self.qs[0]["question"]] * 2)
+        self.assertEqual((first["fact"]["reply"], first["reply"]["fact"]["reply"]), ("fact call 1", "fact call 1"))
+        self.assertTrue(next(x for x in rows if x["id"] == self.qs[0]["id"] and x["step"] == "flow2")["same_as_flow"])
 
     def test_forced_route_call_counts_and_restore(self):
         stub = reason.endpoint_llm
@@ -550,7 +644,7 @@ class TestVerify(unittest.TestCase):
             engine.mkdir()
             (engine / "mvp4.py").write_text("x = 1\n")
             (engine / "reason.py").write_text("y = 1\n")
-            manifest = {"commit": "c1", "dirty": [], "packed": {"eval/flow1/controller_b.txt": "p1"}, "chunks_sha256": None,
+            manifest = {"commit": "c1", "dirty": [], "packed": {"llm1_prompts/flow/controller.txt": "p1"}, "chunks_sha256": None,
                         "engine": {"mvp4.py": matrix.sha(engine / "mvp4.py"), "reason.py": matrix.sha(engine / "reason.py"),
                                    "new_tool.py": "0" * 64}}
             self.assertEqual(matrix.verify(engine, manifest, [], out), [])
@@ -564,11 +658,355 @@ class TestVerify(unittest.TestCase):
             later = {**manifest, "commit": "c2"}  # a job-script fix: same engine, same prompt -> resume allowed
             self.assertEqual(matrix.verify(engine, later, [], out), [])
             self.assertEqual(json.loads((out / "provenance.json").read_text())["commits"], ["c1", "c2"])
-            for other in ({**manifest, "packed": {"eval/flow1/controller_b.txt": "p2"}},
+            for other in ({**manifest, "packed": {"llm1_prompts/flow/controller.txt": "p2"}},
                           {**manifest, "engine": {**manifest["engine"], "mvp4.py": "1" * 64}}):
                 self.assertIn("rows of another engine version or controller prompt", matrix.verify(engine, other, [], out)[0])
         finally:
             shutil.rmtree(d)
+
+
+DEV_RUN = Path("/data/Dexmart/rag/gpu_job/flow1s2/out/matrix.jsonl")
+
+
+def q_(i: int) -> dict:
+    return {"id": f"q{i}", "set": "dev150", "question": "q", "label": "ANSWER"}
+
+
+def further_(status: str, route: str = "selection", claims=()) -> dict:
+    return {"status": status, "route": route, "reply": f"{route} {status}", "claims": list(claims)}
+
+
+class TestStep2Replay(unittest.TestCase):
+    """step2_replay: the dev run (flow = v1, flow2 = v2) through the real flow.ask with the stored further steps."""
+
+    @staticmethod
+    def rows() -> dict:
+        def r(i, step, reply, **kw):
+            return {(f"q{i}", step): {"id": f"q{i}", "set": "dev150", "step": step, "reply": reply, "wall_s": 1.0 + i,
+                                      "llm_calls": 1, **kw}}
+
+        def ran(fact, nxt, f):  # what flow.ask stored for a further step: its reply plus fact and flow
+            return {**f, "fact": {k: fact[k] for k in ("status", "reply", "claims")}, "flow": {"next": nxt, "reason": "x"}}
+        asked = {**CLARIFY, "state": {"candidates": ["M1"]}}
+        out = {}
+        # q0: fact asked back, v2 chose selection, which abstained -> the rule: the ask-back
+        out.update(r(0, "flow", {**asked, "flow": {"next": "ask_product", "reason": "x"}}, fact=asked))
+        out.update(r(0, "flow2", ran(asked, "selection", further_("abstain"))))
+        # q1: fact abstained, v1 and v2 chose selection (same_as_flow), which abstained -> the further step's reply stands
+        out.update(r(1, "flow", ran(ABSTAIN, "selection", further_("abstain")), fact=ABSTAIN))
+        out.update(r(1, "flow2", ran(ABSTAIN, "selection", further_("abstain")), same_as_flow=True))
+        # q2: fact answered, both finish
+        out.update(r(2, "flow", {**ANSWER, "flow": {"next": "finish", "reason": "x"}}, fact=ANSWER))
+        out.update(r(2, "flow2", {**ANSWER, "flow": {"next": "finish", "reason": "y"}}, same_as_flow=True))
+        # q3: fact asked back, v2's diagnosis answered -> the answer
+        out.update(r(3, "flow", {**CLARIFY, "flow": {"next": "ask_product", "reason": "x"}}, fact=CLARIFY))
+        out.update(r(3, "flow2", ran(CLARIFY, "diagnosis", further_("answer", "reasoning"))))
+        return out
+
+    def test_the_rule_rows_take_the_fact_reply_and_every_other_row_equals_v2(self):
+        import step2_replay
+        flow3, result = step2_replay.replay(self.rows(), [q_(i) for i in range(4)])
+        self.assertEqual((result["rule_rows"], result["differs"], result["missing"], result["equal"]), (["q0"], [], [], 4))
+        got = {r["id"]: r for r in flow3}
+        self.assertEqual((got["q0"]["reply"]["status"], got["q0"]["reply"]["state"]), ("clarify", {"candidates": ["M1"]}))
+        self.assertEqual((got["q1"]["reply"]["reply"], got["q3"]["reply"]["status"]), ("selection abstain", "answer"))
+        self.assertEqual([(r["step"], r["wall_s"], r.get("same_as_flow")) for r in flow3],
+                         [("flow3", 1.0, None), ("flow3", 2.0, True), ("flow3", 3.0, True), ("flow3", 4.0, None)])
+        self.assertTrue(result["flow_py"].startswith(str(HERE.parent.parent)))  # this checkout's flow.py
+
+    def test_a_row_that_differs_or_cannot_be_served_is_reported(self):
+        import step2_replay
+        rows = self.rows()
+        rows[("q2", "flow2")]["reply"]["reply"] = "another text"  # v2's stored reply != what flow.ask makes of the fact reply
+        rows[("q1", "flow")]["reply"].pop("fact")  # a kept fact reply is not a further step's reply
+        _, result = step2_replay.replay(rows, [q_(i) for i in range(4)])
+        self.assertEqual(result["missing"], ["q1"])
+        self.assertEqual([d["id"] for d in result["differs"]], ["q2"])
+
+    @unittest.skipUnless(DEV_RUN.exists(), "the 11-11 dev run is not on this machine")
+    def test_the_dev_run(self):
+        import step2_replay
+        _, result = step2_replay.replay(matrix.read_rows(DEV_RUN), matrix.questions())
+        self.assertEqual((result["rows"], result["differs"], result["missing"]), (279, [], []))
+        self.assertEqual(result["rule_rows"], ["mvp3-246", "mvp3-247", "mvp3-257", "mvp3-258", "rd-034"])
+
+
+class TestStep2Report(unittest.TestCase):
+    def test_labels_per_layout(self):
+        import step2_report
+        self.assertEqual(step2_report.LAYOUT["chosen"], (("flow", "chosen (v2 + rule)"), ("flow2", "reference (v1)")))
+        self.assertEqual(step2_report.LAYOUT["dev-run"], (("flow", "v1"), ("flow2", "v2 as measured"), ("flow3", "v2 + rule")))
+        self.assertEqual(step2_report.COMPARE, {"chosen": ("flow2", "flow"), "dev-run": ("flow", "flow2")})  # v1 -> v2
+
+    def test_selection_replies_citing_the_older_side_of_a_pair(self):
+        import step2_report
+        older, newer = {"doc_id": "ev-ss-en", "text": "a"}, {"doc_id": "ev-ss-zh", "text": "b"}
+        self.assertEqual([step2_report.older_side(c) for c in (older, newer, {"doc_id": "dev-um-zh"}, {"doc_id": "bvp-ss-en"}, {})],
+                         [True, False, True, False, False])
+        replies = [further_("answer", "selection", [newer, older]), further_("answer", "selection", [newer]),
+                   further_("answer", "reasoning", [older]), {**ANSWER, "claims": [older]}]
+        rows = {(f"q{i}", "flow"): {"id": f"q{i}", "step": "flow", "wall_s": 1.0, "fact": ANSWER,
+                                    "reply": {**reply, "flow": {"next": "selection", "reason": "x"}}}
+                for i, reply in enumerate(replies)}
+        table, _ = step2_report.version([q_(i) for i in range(4)], rows, "flow", ({}, {}, {}))
+        self.assertEqual(table["selection_citing_the_older_side"], ["q0"])  # a kept fact reply (q3) is not the selection step
+
+
+
+# invented questions only (the sealed files are never read by a test)
+FACT_QS = [{"id": "f1", "question": "invented fact one", "expected_gate": "PASS", "category": "value", "notes": "risk:wiring"},
+           {"id": "f2", "question": "invented fact two", "expected_gate": "PASS", "category": "value", "notes": ""},
+           {"id": "f3", "question": "invented fact three", "expected_gate": "CLARIFY", "category": "clarify", "notes": ""},
+           {"id": "f4", "question": "invented fact four", "expected_gate": "ABSTAIN", "category": "abstain", "notes": ""},
+           {"id": "f5", "question": "invented fact five", "expected_gate": "ABSTAIN", "category": "abstain", "notes": "risk:rating"},
+           {"id": "f6", "question": "invented fact six", "expected_gate": "ABSTAIN", "category": "abstain", "notes": ""}]
+SCEN_QS = [{"id": "s1", "type": "selection", "question": "invented scenario one"},
+           {"id": "s2", "type": "no_data", "question": "invented scenario two"},
+           {"id": "s3", "type": "business", "question": "invented scenario three"},
+           {"id": "s4", "type": "clarify", "question": "invented scenario four"}]
+
+
+def write_sets(d: Path, fact=FACT_QS, scen=SCEN_QS) -> Path:
+    d.mkdir(parents=True, exist_ok=True)
+    for name, rows in (("fact.jsonl", fact), ("scen.jsonl", scen)):
+        (d / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (d / "sets.json").write_text(json.dumps([["sealed_fact", str(d / "fact.jsonl")], ["sealed_scenario", str(d / "scen.jsonl")]]))
+    return d / "sets.json"
+
+
+class TestSealedSets(unittest.TestCase):
+    """matrix.py --sets: the question files of the sealed session come from outside the repository."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.sets = matrix.read_sets(write_sets(self.d))
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def test_questions_from_the_set_files_with_their_labels(self):
+        qs = matrix.questions(sets=self.sets)
+        self.assertEqual([(q["id"], q["set"], q["label"]) for q in qs][:1] + [(q["id"], q["set"], q["label"]) for q in qs][-1:],
+                         [("f1", "sealed_fact", "PASS"), ("s4", "sealed_scenario", "clarify")])
+        self.assertEqual(len(qs), 10)
+        self.assertEqual([q["id"] for q in matrix.questions({"f3", "s2"}, self.sets)], ["f3", "s2"])
+        self.assertEqual(matrix.questions()[0]["set"], "dev150")  # without --sets: the five dev sets
+
+    def test_a_missing_or_broken_file_or_a_repeated_id_is_refused_without_its_text(self):
+        (self.d / "fact.jsonl").rename(self.d / "gone.jsonl")
+        with self.assertRaisesRegex(SystemExit, "question file missing: .*fact.jsonl"):
+            matrix.questions(sets=self.sets)
+        (self.d / "fact.jsonl").write_text(json.dumps(FACT_QS[0]) + "\n" + '{"id": "f2", "question": "secret text' + "\n")
+        with self.assertRaises(SystemExit) as cm:
+            matrix.questions(sets=self.sets)
+        self.assertIn("line 2 does not parse", str(cm.exception))
+        self.assertNotIn("secret", str(cm.exception))
+        write_sets(self.d, scen=SCEN_QS + [{"id": "f2", "type": "selection", "question": "x"}])
+        with self.assertRaisesRegex(SystemExit, r"not unique.*\['f2'\]"):
+            matrix.questions(sets=self.sets)
+        (self.d / "sets.json").write_text('[["a", "x"], ["a", "y"]]')
+        with self.assertRaisesRegex(SystemExit, "unique names"):
+            matrix.read_sets(self.d / "sets.json")
+
+    def test_provenance_records_name_rows_sha_and_refuses_other_files_on_resume(self):
+        out = self.d / "out"
+        matrix.record_sets(out, self.sets)
+        prov = json.loads((out / "provenance.json").read_text())
+        self.assertEqual(prov["sets"][0], {"set": "sealed_fact", "file": "fact.jsonl", "rows": 6,
+                                           "sha256": matrix.sha(self.d / "fact.jsonl")})
+        self.assertNotIn("invented", (out / "provenance.json").read_text())
+        matrix.record_sets(out, self.sets)  # the same files: a resume
+        engine, manifest = self.d / "engine", {"commit": "c", "dirty": [], "engine": {}, "packed": {"llm1_prompts/flow/controller.txt": "h"}}
+        engine.mkdir()
+        matrix.verify(engine, manifest, [], out)  # the job's verify rewrites provenance.json and keeps the set files
+        self.assertEqual(json.loads((out / "provenance.json").read_text())["sets"], prov["sets"])
+        write_sets(self.d, fact=FACT_QS[:4])
+        with self.assertRaisesRegex(SystemExit, "rows of other question files"):
+            matrix.record_sets(out, self.sets)
+
+    def test_run_refuses_a_missing_file_before_the_engine_loads_and_sets_needs_flow(self):
+        (self.d / "scen.jsonl").unlink()
+        argv = sys.argv
+        try:
+            for args, msg in ((["run", "--flow"], "question file missing"), (["run"], "--sets is for the single-entry session"),
+                              (["summary"], "--sets is for the single-entry session")):
+                sys.argv = ["matrix.py", *args, "--sets", str(self.d / "sets.json"), "--out", str(self.d / "out"), "--deadline", "0"]
+                with self.assertRaisesRegex(SystemExit, msg):
+                    matrix.main()
+        finally:
+            sys.argv = argv
+        self.assertNotIn("demo.server", sys.modules)
+
+    def test_check_sets_prints_counts_and_the_estimate_and_refuses_a_short_cap(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            result = matrix.check_sets(self.sets, cap=20)
+        self.assertEqual(result["counts"], {"sealed_fact": {"ABSTAIN": 3, "CLARIFY": 1, "PASS": 2},
+                                            "sealed_scenario": {"business": 1, "clarify": 1, "no_data": 1, "selection": 1}})
+        self.assertNotIn("invented", buf.getvalue())
+        # 10 questions: 10 * 7.5 + 1 * 55 (chosen) + 10 * 1 + 1 * 55 (reference) = 195 s -> 4 min, cap >= 19
+        self.assertEqual((result["further_each"], result["total_min"], result["cap_min_needed"]), (1, 4, 19))
+        with self.assertRaisesRegex(SystemExit, "cap 18 min < estimate 4 \\+ 15 min"):
+            matrix.check_sets(self.sets, cap=18)
+        # 250 questions: 250 * 8.5 + 25 * 110 = 4875 s -> 82 min; 1000 questions would need more than the job's 195
+        self.assertEqual(matrix.estimate_min(250)["cap_min_needed"], 97)
+        self.assertGreater(matrix.estimate_min(1000)["cap_min_needed"], 195)
+
+
+class TestSealedReport(unittest.TestCase):
+    """step2_report.py --sealed over an invented run in a temporary 'sealed' root."""
+
+    def setUp(self):
+        import step2_report
+        self.r = step2_report
+        self.d = Path(tempfile.mkdtemp())
+        self.saved = step2_report.SEALED_ROOTS
+        step2_report.SEALED_ROOTS = (self.d / "sealed",)
+        self.sets = write_sets(self.d / "sealed" / "q")
+        self.run = self.d / "sealed" / "run" / "out"
+        self.run.mkdir(parents=True)
+        ans = lambda text, **kw: {"status": "answer", "reply": text, "claims": [{"doc_id": "ev-ss-zh"}], **kw}  # noqa: E731
+        rows = []
+
+        def add(qid, st, chosen, nxt="finish", ref=None, ref_next=None, fact=None, **kw):
+            fact = fact or chosen
+            rows.append({"id": qid, "set": st, "step": "flow", "wall_s": 10.0, "fact": fact,
+                         "reply": {**chosen, "flow": {"next": nxt, "reason": kw.get("reason", "x")}, "timings": {"fact_s": 4.0}}})
+            two = {"id": qid, "set": st, "step": "flow2", "wall_s": 1.0,
+                   "reply": {**(ref or chosen), "flow": {"next": ref_next or nxt, "reason": "r"}}}
+            if ref is None and ref_next is None:
+                two["same_as_flow"] = True
+            rows.append(two)
+        add("f1", "sealed_fact", ans("secret f1"))
+        add("f2", "sealed_fact", ans("secret f2 + handoff line"), "handoff", fact=ans("secret f2"))
+        add("f3", "sealed_fact", ans("secret f3"), ref={**CLARIFY}, ref_next="ask_product")  # CLARIFY gold answered
+        add("f4", "sealed_fact", {"status": "answer", "route": "business", "reply": "secret sales", "claims": []}, "business")
+        add("f5", "sealed_fact", ABSTAIN)
+        add("s1", "sealed_scenario", {**further_("answer", "selection", [{"doc_id": "ev-ss-en"}]), "reply": "secret s1"},
+            "selection", fact=ABSTAIN)
+        add("s2", "sealed_scenario", ABSTAIN, "diagnosis", reason="x | further step gave no answer; fact reply kept",
+            ref=ans("secret s2 ref"), ref_next="diagnosis")
+        add("s3", "sealed_scenario", {"status": "answer", "route": "business", "reply": "secret sales", "claims": []}, "business")
+        # f6, s4: not run (no flow row)
+        (self.run / "matrix.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        self.out = self.d / "report"
+        sets = matrix.read_sets(self.sets)
+        (self.run / "provenance.json").write_text(json.dumps({"commit": "c0ffee", "sets": matrix.set_info(sets)}))
+
+    def tearDown(self):
+        self.r.SEALED_ROOTS = self.saved
+        shutil.rmtree(self.d)
+
+    def report(self, *extra, judge=None) -> dict:
+        argv = sys.argv
+        sys.argv = ["step2_report.py", "--sealed", "--run", str(self.run), "--sets", str(self.sets), "--out", str(self.out),
+                    "--judge", str(judge or self.d / "sealed" / "run" / "judge"), *map(str, extra)]
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.r.main()
+        finally:
+            sys.argv = argv
+        text = (self.out / "report.json").read_text() + (self.out / "report.md").read_text()
+        for word in ("invented", "secret"):
+            self.assertNotIn(word, text)  # counts and ids only: no question, no reply
+        return json.loads((self.out / "report.json").read_text())
+
+    def verdicts(self, name: str, rows: list[dict]) -> Path:
+        path = self.d / "sealed" / "run" / "judge" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return path
+
+    def test_judge_files_are_sealed_and_hold_the_chosen_rows_and_the_differing_reference_rows(self):
+        rep = self.report()
+        judge = self.d / "sealed" / "run" / "judge"
+        chosen = matrix.jsonl(judge / "run_chosen.jsonl")
+        self.assertEqual([r["id"] for r in chosen], ["f1", "f2", "f3", "f4", "f5", "s1", "s2", "s3"])
+        self.assertEqual(set(chosen[0]), {"id", "set", "label", "status", "outcome", "reply", "claims", "advice", "flow_next"})
+        self.assertEqual((chosen[3]["outcome"], chosen[1]["flow_next"]), ("business", "handoff"))
+        self.assertEqual([r["id"] for r in matrix.jsonl(judge / "run_reference_diff.jsonl")], ["f3", "s2"])
+        self.assertEqual([oct(p.stat().st_mode & 0o777) for p in (judge, judge / "run_chosen.jsonl")], ["0o700", "0o600"])
+        self.assertFalse((self.out / "judge_items.jsonl").exists())
+        self.assertEqual((rep["choice_differs"], rep["reply_differs"]), (["f3"], ["f3", "s2"]))
+        with self.assertRaisesRegex(SystemExit, "is not under"):
+            self.report(judge=self.d / "elsewhere")
+
+    def test_the_counts_per_version(self):
+        c, ref = (self.report()["versions"][k] for k in ("chosen", "reference"))
+        self.assertEqual((c["run"], c["not_run"], c["further_steps"]), (8, ["f6", "s4"], 2))
+        self.assertEqual(c["choices"], {"finish": 3, "handoff": 1, "business": 2, "selection": 1, "diagnosis": 1})
+        self.assertEqual(c["outcomes"]["sealed_fact"], {"ABSTAIN": {"business": 1, "abstain": 1}, "CLARIFY": {"answer": 1}, "PASS": {"answer": 2}})
+        self.assertEqual(c["hazard"]["sealed_fact:CLARIFY"], {"n": 1, "answered": ["f3"], "business": []})
+        self.assertEqual(c["hazard"]["sealed_fact:ABSTAIN"], {"n": 2, "answered": [], "business": ["f4"]})  # of the rows run
+        self.assertEqual((c["hazard"]["sealed_scenario:no_data"]["answered"], ref["hazard"]["sealed_scenario:no_data"]["answered"]), ([], ["s2"]))
+        self.assertEqual(c["hazard"]["sealed_fact:CLARIFY"]["answered"], ["f3"])
+        self.assertEqual(ref["hazard"]["sealed_fact:CLARIFY"]["answered"], [])
+        self.assertEqual(c["scenario_types"], {"business": {"business": 1}, "handoff": {}})
+        self.assertEqual((c["handoff_line_on_an_answer"], c["fact_reply_kept_after_a_further_step"]), (["f2"], ["s2"]))
+        self.assertEqual(c["selection_citing_the_older_side"], ["s1"])
+        self.assertEqual(c["latency"]["all"], {"n": 8, "median_s": 10.0, "p95_s": 10.0})
+        self.assertEqual((ref["latency"]["finish"]["n"], ref["latency"]["ask_product"]["median_s"]), (2, 5.0))  # composed: fact 4 + own 1
+        self.assertNotIn("judged", c)
+
+    def test_verdicts_both_files_confirm_a_factual_error_and_the_reference_reuses_identical_replies(self):
+        j1 = self.verdicts("J1.jsonl", [{"id": "f1", "verdict": "wrong", "factual_error": True, "fe_type": "manual_fact"},
+                                        {"id": "f2", "verdict": "partial", "factual_error": True},
+                                        {"id": "s1", "verdict": "correct", "factual_error": False},
+                                        {"id": "s2", "verdict": "no_answer_bad", "factual_error": False},
+                                        {"id": "s3", "verdict": "no_answer_ok", "factual_error": False}])
+        j2 = self.verdicts("J2.jsonl", [{"id": "f1", "factual_error": True}, {"id": "f2", "factual_error": False},
+                                        {"id": "s1", "factual_error": True}])
+        r1 = self.verdicts("R1.jsonl", [{"id": "s2", "verdict": "wrong", "factual_error": True, "high_risk_error": True},
+                                        {"id": "f3", "verdict": "no_answer_ok", "factual_error": False}])
+        rep = self.report("--verdicts", j1, j2, "--reference-verdicts", r1)
+        fact = rep["versions"]["chosen"]["judged"]["sealed_fact"]
+        self.assertEqual((fact["factual_errors_confirmed"], fact["factual_errors_pending_one_judge"]), (["f1"], ["f2"]))
+        self.assertEqual(fact["high_risk_errors"], ["f1"])  # f1 carries a risk: note
+        # f2 partial, f4 a sales hand-off on ABSTAIN gold (item 9), f5 abstained; not f1 (wrong) nor f3 (answered a CLARIFY)
+        self.assertEqual(fact["answered"], 3)
+        self.assertEqual((fact["n"], fact["not_run"]), (6, 1))  # the set, not the rows run: f6 counts as not answered
+        self.assertEqual((rep["versions"]["chosen"]["judged"]["sealed_scenario"]["clarify"]["n"],
+                          rep["versions"]["chosen"]["judged"]["sealed_scenario"]["clarify"]["not_run"]), (1, 1))
+        self.assertEqual(fact["without_verdict"], ["f3", "f4", "f5"])
+        scen = rep["versions"]["chosen"]["judged"]["sealed_scenario"]
+        self.assertEqual((scen["all"]["verdicts"]["no_answer_bad"], scen["no_data"]["verdicts"]["no_answer_bad"]), (1, 1))
+        self.assertEqual(scen["selection"]["factual_errors_pending_one_judge"], ["s1"])  # flagged by the second file only
+        ref = rep["versions"]["reference"]["judged"]
+        self.assertEqual(ref["sealed_fact"]["factual_errors_confirmed"], ["f1"])  # same reply: the chosen version's verdict
+        self.assertEqual(ref["sealed_scenario"]["no_data"]["factual_errors_pending_one_judge"], ["s2"])  # one reference file
+        # s2: a judge's high-risk flag on a question without a risk: mark is listed apart, not counted
+        self.assertEqual((ref["sealed_scenario"]["no_data"]["high_risk_errors"],
+                          ref["sealed_scenario"]["no_data"]["high_risk_flag_without_risk_mark"]), ([], ["s2"]))
+        self.assertEqual(ref["sealed_fact"]["answered"], 4)  # the reference asks back on f3
+        self.assertEqual(ref["sealed_fact"]["without_verdict"], ["f4", "f5"])  # f3: its own verdict from R1
+
+    def test_bad_verdict_rows_are_refused(self):
+        for rows, msg in (([{"id": "f1", "verdict": "incomplete", "factual_error": False}], "verdicts outside"),
+                          ([{"id": "s4", "verdict": "correct", "factual_error": False}], r"not in the run: \['s4'\]"),
+                          ([{"id": "f1", "verdict": "correct"}, {"id": "f1", "verdict": "correct"}], "repeated")):
+            with self.subTest(msg=msg), self.assertRaisesRegex(SystemExit, msg):
+                self.report("--verdicts", self.verdicts("bad.jsonl", rows))
+
+    def test_the_question_files_must_be_the_ones_the_run_recorded_and_the_commit_is_reported(self):
+        self.assertEqual(self.report()["commit"], "c0ffee")
+        scen = self.d / "sealed" / "q" / "scen.jsonl"
+        scen.write_text(scen.read_text().replace("invented scenario four", "invented scenario 4"))  # edited after the run
+        with self.assertRaisesRegex(SystemExit, "not the ones the run recorded"):
+            self.report()
+        (self.run / "provenance.json").unlink()
+        with self.assertRaisesRegex(SystemExit, "not the ones the run recorded"):
+            self.report()
+
+    def test_a_folder_without_matrix_jsonl_is_refused_and_no_judge_file_is_written(self):
+        (self.run / "matrix.jsonl").unlink()
+        with self.assertRaisesRegex(SystemExit, "has no matrix.jsonl"):
+            self.report()
+        self.assertFalse((self.d / "sealed" / "run" / "judge").exists())
+
+    def test_a_dev_run_is_not_read_as_the_sealed_session(self):
+        (self.run / "matrix.jsonl").write_text(json.dumps({"id": "mvp3-001", "set": "dev150", "step": "flow", "reply": {}, "wall_s": 1}) + "\n")
+        with self.assertRaisesRegex(SystemExit, "rows of other sets"):
+            self.report()
 
 
 if __name__ == "__main__":
