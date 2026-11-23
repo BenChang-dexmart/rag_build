@@ -73,6 +73,7 @@ TIMEOUT = r'''case "$*" in
       while kill -0 "$(cat "$WAIT_GONE")" 2>/dev/null; do /usr/bin/sleep 0.05; done
     fi
     exit "${READY_RC:-0}";;
+  *"replay.py gate"*) exit "${GATE_RC:-0}";;
   *"matrix.py run"*) echo '{"id":"a","step":"fact"}' >> "$FLOW1_ROOT/out/matrix.jsonl"; exit "${RUN_RC:-0}";;
   *"matrix.py summary"*) [ "${SUMMARY_RC:-0}" = 0 ] || exit "$SUMMARY_RC"; echo '{}' > "$FLOW1_ROOT/out/summary.json";;
 esac'''
@@ -188,6 +189,31 @@ class TestJob(unittest.TestCase):
         self.assertFalse([x for x in c if "matrix.py run" in x])
         self.assertEqual(c[-1], "sudo shutdown -h now")
         self.assertIn("Truth-1 only: no matrix", self.log())
+
+    def test_truth1_t8_runs_the_matrix_off_then_on_only_when_the_gate_holds(self):
+        (self.d / "engine" / "eval" / "truth1").mkdir(parents=True)
+        (self.d / "engine" / "eval" / "truth1" / "dev_input.jsonl").write_text('{"id": "a"}\n')
+        r = self.job("21:15", "150", FLOW1_FLOW="1", FLOW1_TRUTH1="t8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        c = calls(self.d)
+        first = lambda key: next(i for i, x in enumerate(c) if key in x)  # noqa: E731
+        self.assertLess(first("replay.py run"), first("replay.py gate"))
+        self.assertLess(first("replay.py gate"), first("matrix.py run"))
+        runs = [x for x in c if "matrix.py run" in x]
+        self.assertEqual(len(runs), 2)
+        self.assertIn(f"--out {self.out} ", runs[0])
+        self.assertIn(f"--out {self.out}/t8_on ", runs[1])
+        self.assertTrue(any(f"matrix.py verify --engine {self.d}/engine --manifest flow1_manifest.json --out {self.out}/t8_on" in x for x in c))
+        self.assertTrue(any(f"matrix.py summary --out {self.out}/t8_on" in x for x in c))
+        first_stop = int(runs[0].split("--deadline ")[1].split()[0])
+        self.assertLess(first_stop, int(runs[1].split("--deadline ")[1].split()[0]))  # the off row gets half the time
+        self.assertIn("T8 switch on (lenient)", self.log())
+        self.assertIn("DEXRAG_TRUTH1=1 DEXRAG_TRUTH1_RULE=lenient", (REPO / "gpu_flow1.sh").read_text())
+        r = self.job("21:15", "150", FLOW1_FLOW="1", FLOW1_TRUTH1="t8", GATE_RC="3")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x])
+        self.assertIn("no T8", self.log())
+        self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
 
     def test_the_time_limit_is_the_smaller_of_the_cap_and_the_time_to_the_deadline_on_any_host_clock(self):
         for now, args, limit in (((18, 0), (), 11700), ((20, 0), (), 4500), ((20, 0), ("21:00",), 3600),

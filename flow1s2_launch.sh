@@ -41,6 +41,7 @@ TRUTH1=
 case "${1:-}" in
   --truth1) TRUTH1=1; shift ;;
   --truth1-only) TRUTH1=only; shift ;;
+  --truth1-t8) TRUTH1=t8; shift ;;  # T7, then (rules (i) and (ii) holding) the matrix switch off and on (lenient)
 esac
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
   echo "launch refused: --truth1 runs with --upd1 only (bash flow1s2_launch.sh --upd1 --truth1 ...)"
@@ -62,7 +63,9 @@ fi
 # matrix.py runs under python3 by name (the CAN guard refuses a program name taken from a variable; 2026-11-23)
 FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
 SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
-if [ -n "$TRUTH1" ]; then
+if [ "$TRUTH1" = t8 ]; then  # a root of its own: no verdict or matrix row of the T7 session is resumed
+  NAME=truth1t8 FETCH=gpu_job/truth1t8 CAP_DEFAULT=150
+elif [ -n "$TRUTH1" ]; then
   NAME=truth1 FETCH=gpu_job/truth1 CAP_DEFAULT=150
 elif [ -n "$UPD1" ]; then
   NAME=upd1 FETCH=gpu_job/upd1 CAP_DEFAULT=150

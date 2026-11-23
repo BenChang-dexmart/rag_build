@@ -183,6 +183,31 @@ def report(a) -> None:
         print(f"rule ({k}):", json.dumps(v, ensure_ascii=False))
 
 
+def gate(a) -> None:
+    """On the host, between T7 and T8: rules (i) and (ii) from the replay and the ids of the correct replies (made
+    locally by `correct-ids`, the report's definition). Exit 0 = both hold, T8 may run; 3 = not."""
+    last = {r["id"]: r for r in jsonl(a.verdicts)}
+    correct = set(json.loads(a.correct.read_text()))
+    target = last.get(TARGET[0])
+    t = [target["verdicts"][i - 1] for i in target["target"]] if target and target["status"] == "ok" else []
+    rule_i = bool(t) and all(v in ("no", "partial") for v in t)
+    no = [f"{r['id']}#{n}" for r in last.values() if r["id"] in correct and r["status"] == "ok"
+          for n, v in enumerate(r["verdicts"], 1) if v == "no"]
+    failed = sum(r["status"] != "ok" for r in last.values())
+    rows = len(jsonl(a.input))
+    ok_rows = sum(r["status"] == "ok" for r in last.values())
+    print(json.dumps({"rule_i": rule_i, "rd023": t, "rule_ii": len(no) <= 2, "no_in_correct": no, "failed": failed,
+                      "ok_rows": ok_rows, "input_rows": rows}))
+    raise SystemExit(0 if rule_i and len(no) <= 2 and ok_rows == rows else 3)  # an unfinished replay is no pass
+
+
+def correct_ids(a) -> None:
+    v = verdicts_by_id(a.matrix, a.judge, a.step1)
+    ids = sorted(i for i, x in v.items() if x["verdict"] == "correct" and not x["fe"])
+    a.out.write_text(json.dumps(ids) + "\n")
+    print(f"{a.out}: {len(ids)} ids")
+
+
 def verdicts_by_id(matrix_path: Path, judge: Path, step1: Path) -> dict[str, dict]:
     """id -> {"verdict", "fe"}: the Update-1 session's merged verdict of its flow reply, by step2_report's own rule
     (the first judge's verdict, a factual error only when both flag it; a reply equal to a judged step 1 reply keeps
@@ -231,10 +256,19 @@ def main() -> None:
     t.add_argument("--matrix", type=Path, default=ROOT / "gpu_job/upd1/out/flow1_result.tgz")
     t.add_argument("--judge", type=Path, default=ROOT / "gpu_job/upd1/judge")
     t.add_argument("--step1", type=Path, default=ROOT / "gpu_job/flow1")
+    g = sub.add_parser("gate")
+    g.add_argument("--verdicts", type=Path, required=True)
+    g.add_argument("--correct", type=Path, default=ROOT / "eval/truth1/correct_ids.json")
+    g.add_argument("--input", type=Path, default=ROOT / "eval/truth1/dev_input.jsonl")
+    c = sub.add_parser("correct-ids")
+    c.add_argument("--out", type=Path, default=ROOT / "eval/truth1/correct_ids.json")
+    c.add_argument("--matrix", type=Path, default=ROOT / "gpu_job/upd1/out/flow1_result.tgz")
+    c.add_argument("--judge", type=Path, default=ROOT / "gpu_job/upd1/judge")
+    c.add_argument("--step1", type=Path, default=ROOT / "gpu_job/flow1")
     a = ap.parse_args()
     if a.cmd == "run" and not (a.fake or a.model):
         ap.error("run needs --model (or --fake)")
-    {"prepare": prepare, "run": run, "report": report}[a.cmd](a)
+    {"prepare": prepare, "run": run, "report": report, "gate": gate, "correct-ids": correct_ids}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -154,10 +154,40 @@ if [ -n "${FLOW1_TRUTH1:-}" ]; then
       </dev/null >>"$OUT/log/driver.out" 2>&1 || log "Truth-1 $side replay ended with an error (log/driver.out)"
   done
   if [ "$FLOW1_TRUTH1" = only ]; then log 'Truth-1 only: no matrix'; exit 0; fi
+  # =t8: T8 runs only when T7 rules (i) and (ii) hold (replay.py gate); then the matrix twice, switch off (out/) and
+  # on with the lenient rule (out/t8_on/), each with half of the time left at its start
+  if [ "$FLOW1_TRUTH1" = t8 ]; then
+    if ! timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python "$FLOW1_ENGINE/eval/truth1/replay.py" gate \
+        --verdicts "$OUT/truth1/verdicts.jsonl" --correct "$FLOW1_ENGINE/eval/truth1/correct_ids.json" >>"$OUT/log/driver.out" 2>&1; then
+      log 'Truth-1 T7 rules (i)/(ii) do not hold (log/driver.out): no T8'
+      exit 0
+    fi
+    log 'Truth-1 T7 rules (i) and (ii) hold: T8 off, then on'
+  fi
   T=$(( END - $(date +%s) ))
   [ "$T" -ge 300 ] || refuse 'less than 5 min left after the Truth-1 replay'
 fi
+STOP1=$END
+[ "${FLOW1_TRUTH1:-}" != t8 ] || STOP1=$(( $(date +%s) + T / 2 ))
+T=$(( STOP1 - $(date +%s) ))
 log "vLLM ready; matrix.py run with ${T}s to the hard stop"
 timeout --signal=TERM --kill-after=60s "${T}s" /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py run --out "$OUT" \
-  --engine "$FLOW1_ENGINE" --manifest flow1_manifest.json --deadline "$(( END - 180 ))" ${FLOW1_FLOW:+--flow} "${SETS[@]}" \
-  </dev/null >>"$OUT/log/driver.out" 2>&1
+  --engine "$FLOW1_ENGINE" --manifest flow1_manifest.json --deadline "$(( STOP1 - 180 ))" ${FLOW1_FLOW:+--flow} "${SETS[@]}" \
+  </dev/null >>"$OUT/log/driver.out" 2>&1 || RC=$?
+if [ "${RC:-0}" != 0 ]; then  # as before: the run's status is the job's; in t8 the switch-on row still runs
+  [ "${FLOW1_TRUTH1:-}" = t8 ] || exit "$RC"
+  log "T8 off row ended with status $RC (log/driver.out)"
+fi
+if [ "${FLOW1_TRUTH1:-}" = t8 ]; then
+  T=$(( END - $(date +%s) ))
+  [ "$T" -ge 600 ] || refuse 'less than 10 min left for the T8 switch-on row'
+  ON=$OUT/t8_on
+  DEXRAG_TRUTH1=1 DEXRAG_TRUTH1_RULE=lenient timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
+    --manifest flow1_manifest.json --out "$ON" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1 || refuse 'T8 on: verify failed (log/driver.out)'
+  log "T8 switch on (lenient): matrix.py run with ${T}s to the hard stop"
+  DEXRAG_TRUTH1=1 DEXRAG_TRUTH1_RULE=lenient timeout --signal=TERM --kill-after=60s "${T}s" /home/ubuntu/rag/.venv-llm/bin/python \
+    eval/flow1/matrix.py run --out "$ON" --engine "$FLOW1_ENGINE" --manifest flow1_manifest.json --deadline "$(( END - 180 ))" \
+    ${FLOW1_FLOW:+--flow} "${SETS[@]}" </dev/null >>"$OUT/log/driver.out" 2>&1 || log 'T8 on row ended with an error or at the hard stop'
+  timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$ON" \
+    --engine "$FLOW1_ENGINE" ${FLOW1_FLOW:+--flow} "${SETS[@]}" >>"$OUT/log/driver.out" 2>&1 || log 'T8 on: summary.json not written'
+fi
