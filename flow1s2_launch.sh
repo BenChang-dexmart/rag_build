@@ -21,6 +21,12 @@
 #   /home/ubuntu/upd1/index_src, which engine/index_mvp3 and engine/index link to (the installed /home/ubuntu/rag and its
 #   index are not touched); vectors and rerank are computed live on the GPU; FLOW1_NO_REF=1: the chosen version only.
 #     bash flow1s2_launch.sh --upd1 --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 150]
+#   Truth-1 T7 (--upd1 --truth1 | --upd1 --truth1-only, 2026-11-23): the same session under its own root
+#   /home/ubuntu/truth1 (fetched to gpu_job/truth1/); before the matrix (or instead of it, --truth1-only) gpu_flow1.sh
+#   replays the meaning check on eval/truth1/dev_input.jsonl (FLOW1_TRUTH1). TRUTH1_SEALED=FILE (a sealed input the
+#   sealed-judge made with eval/truth1/replay.py prepare) travels to /home/ubuntu/truth1/sealed/ (dir 700, file 600);
+#   its result holds ids and verdicts only. --local also runs the replay with a fake verdict on the unpacked engine.
+#     bash flow1s2_launch.sh --upd1 --truth1[-only] --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 150]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH are for the CPU tests only.
 set -euo pipefail
 UPD1=
@@ -31,6 +37,23 @@ if [ "${1:-}" = --upd1 ]; then
 else
   cd /data/Dexmart/rag-flow1
 fi
+TRUTH1=
+case "${1:-}" in
+  --truth1) TRUTH1=1; shift ;;
+  --truth1-only) TRUTH1=only; shift ;;
+esac
+if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
+  echo "launch refused: --truth1 runs with --upd1 only (bash flow1s2_launch.sh --upd1 --truth1 ...)"
+  exit 2
+fi
+if [ -n "$TRUTH1" ] && [ "${1:-}" = --sealed ]; then
+  echo "launch refused: --truth1 has no --sealed session (the sealed replay input goes in TRUTH1_SEALED)"
+  exit 2
+fi
+if [ -n "${TRUTH1_SEALED:-}" ] && { [ -z "$TRUTH1" ] || [ ! -s "$TRUTH1_SEALED" ]; }; then
+  echo "launch refused: TRUTH1_SEALED needs --truth1 and a file that is there"
+  exit 2
+fi
 SEALED=
 if [ "${1:-}" = --sealed ]; then
   SEALED=1
@@ -39,7 +62,9 @@ fi
 # matrix.py runs under python3 by name (the CAN guard refuses a program name taken from a variable; 2026-11-23)
 FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
 SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
-if [ -n "$UPD1" ]; then
+if [ -n "$TRUTH1" ]; then
+  NAME=truth1 FETCH=gpu_job/truth1 CAP_DEFAULT=150
+elif [ -n "$UPD1" ]; then
   NAME=upd1 FETCH=gpu_job/upd1 CAP_DEFAULT=150
 elif [ -n "$SEALED" ]; then
   NAME=flow1s3 FETCH=${FLOW1_FETCH:-/data/flow1-sealed/run} CAP_DEFAULT=195
@@ -57,6 +82,7 @@ if [ "${1:-}" = --dry-run ]; then
   echo '  job lock held; no dexmart-rag-vllm / dexmart-demo unit active (they hold the GPU and port 8000)'
   echo "host: $HOST/{job,engine} replaced; engine/index_mvp3 and engine/index -> /home/ubuntu/rag/..."
   [ -z "$SEALED" ] || echo "host: the two question files and sets.json -> $HOST/sealed/ (dir 700, files 600)"
+  [ -z "$TRUTH1" ] || echo "host: FLOW1_TRUTH1=$TRUTH1: replay.py run on engine/eval/truth1/dev_input.jsonl -> out/truth1/${TRUTH1_SEALED:+; $TRUTH1_SEALED -> $HOST/sealed/truth1_input.jsonl -> out/truth1_sealed/}"
   echo "host: FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1${SEALED:+ FLOW1_SETS=$HOST/sealed/sets.json} setsid nohup bash gpu_flow1.sh <deadline> <cap>"
   echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
   exit 0
@@ -110,6 +136,12 @@ if [ -n "$UPD1" ]; then  # the index that travels: what the local check just pro
   tar czf "$TMPD/upd1_index.tgz" index_mvp3/chunks.jsonl index_mvp3/blocks.jsonl index_mvp3/report.json \
     index_mvp3/cleaned index/*.jsonl index/*.json
 fi
+if [ -n "$TRUTH1" ]; then  # the replay runs on the unpacked engine as on the host (a fake verdict, no endpoint)
+  DEXRAG_MVP=3 python3 "$TMPD/check/engine/eval/truth1/replay.py" run --input "$TMPD/check/engine/eval/truth1/dev_input.jsonl" \
+    --out "$TMPD/check/truth1" --fake yes
+  [ -z "${TRUTH1_SEALED:-}" ] || DEXRAG_MVP=3 python3 "$TMPD/check/engine/eval/truth1/replay.py" run --input "$TRUTH1_SEALED" \
+    --out "$TMPD/check/truth1_sealed" --fake yes >/dev/null
+fi
 # (allowed here only: this machine's index is not the host's 2997be4 index, eval/complete1/local_index_diff.json; the
 # host run has no --allow-diff, so the index there must be the proven one)
 if [ "${1:-}" = --local ]; then
@@ -130,6 +162,13 @@ if [ -n "$UPD1" ]; then
   UP+=("$TMPD/upd1_index.tgz")
   LINK="rm -rf index_src; mkdir index_src; tar xzf /home/ubuntu/upd1_index.tgz -C index_src; ln -s $HOST/index_src/index_mvp3 engine/index_mvp3; ln -s $HOST/index_src/index engine/index; test \"\$(sha256sum < engine/index_mvp3/chunks.jsonl | cut -c1-64)\" = $(sha256sum < index_mvp3/chunks.jsonl | cut -c1-64)"
   ENVS="$ENVS FLOW1_NO_REF=1"
+fi
+if [ -n "$TRUTH1" ]; then
+  ENVS="$ENVS FLOW1_TRUTH1=$TRUTH1"
+  if [ -n "${TRUTH1_SEALED:-}" ]; then  # only under sealed/ (700, file 600); the result has ids and verdicts only
+    UP+=("$TRUTH1_SEALED")
+    PUT="rm -rf sealed; mkdir -m 700 sealed; mv /home/ubuntu/$(basename "$TRUTH1_SEALED") sealed/truth1_input.jsonl; chmod 600 sealed/*; test -s sealed/truth1_input.jsonl; "
+  fi
 fi
 if [ -n "$SEALED" ]; then  # straight from the sealed folders; on the host only under sealed/ (700, files 600), not in out/
   UP+=("$FACT" "$SCEN" "$TMPD/sets.json")

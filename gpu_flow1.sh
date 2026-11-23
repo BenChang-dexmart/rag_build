@@ -138,6 +138,25 @@ kill -0 "$VPID" 2>/dev/null || refuse 'port 8000 answers but the vLLM this job s
 # 4. the matrix; it starts no step in the last 180 s, and timeout ends it (and its children) at the hard stop
 T=$(( END - $(date +%s) ))
 [ "$T" -ge 300 ] || refuse 'less than 5 min left after the model load'
+# Truth-1 T7 (FLOW1_TRUTH1=1, or =only for no matrix): the meaning check replayed on the stored dev fact replies of the
+# engine (eval/truth1/dev_input.jsonl), and on $ROOT/sealed/truth1_input.jsonl when the launcher placed one; results
+# (ids and verdicts only) in out/truth1/ and out/truth1_sealed/. At most 25 min; a failure is logged, the matrix runs.
+if [ -n "${FLOW1_TRUTH1:-}" ]; then
+  for side in dev sealed; do
+    if [ "$side" = dev ]; then IN=$FLOW1_ENGINE/eval/truth1/dev_input.jsonl TO=$OUT/truth1; else IN=$ROOT/sealed/truth1_input.jsonl TO=$OUT/truth1_sealed; fi
+    [ -s "$IN" ] || { [ "$side" = sealed ] || log 'Truth-1: no dev input in the engine'; continue; }
+    TT=$(( END - $(date +%s) - 180 ))
+    TT=$(( TT < 1500 ? TT : 1500 ))
+    [ "$TT" -ge 60 ] || { log "Truth-1 $side: no time left"; continue; }
+    log "Truth-1 T7 $side replay, ${TT}s at most"
+    timeout --signal=TERM --kill-after=30s "${TT}s" /home/ubuntu/rag/.venv-llm/bin/python "$FLOW1_ENGINE/eval/truth1/replay.py" run \
+      --input "$IN" --out "$TO" --url http://127.0.0.1:8000 --model "$REPO" --deadline "$(( $(date +%s) + TT - 30 ))" \
+      </dev/null >>"$OUT/log/driver.out" 2>&1 || log "Truth-1 $side replay ended with an error (log/driver.out)"
+  done
+  if [ "$FLOW1_TRUTH1" = only ]; then log 'Truth-1 only: no matrix'; exit 0; fi
+  T=$(( END - $(date +%s) ))
+  [ "$T" -ge 300 ] || refuse 'less than 5 min left after the Truth-1 replay'
+fi
 log "vLLM ready; matrix.py run with ${T}s to the hard stop"
 timeout --signal=TERM --kill-after=60s "${T}s" /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py run --out "$OUT" \
   --engine "$FLOW1_ENGINE" --manifest flow1_manifest.json --deadline "$(( END - 180 ))" ${FLOW1_FLOW:+--flow} "${SETS[@]}" \

@@ -164,6 +164,31 @@ class TestJob(unittest.TestCase):
         self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x or "matrix.py verify" in x or "systemctl" in x or "setsid" in x])
         self.assertIn(f"the question-set file {sets} is not there", self.log())
 
+    def test_truth1_replays_before_the_matrix_and_only_skips_it(self):
+        """Truth-1 T7: FLOW1_TRUTH1 replays the dev input (and a sealed one under <root>/sealed) after vLLM is ready."""
+        (self.d / "engine" / "eval" / "truth1").mkdir(parents=True)
+        (self.d / "engine" / "eval" / "truth1" / "dev_input.jsonl").write_text('{"id": "a"}\n')
+        py = "/home/ubuntu/rag/.venv-llm/bin/python"
+        r = self.job("21:15", "195", FLOW1_FLOW="1", FLOW1_TRUTH1="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        c = calls(self.d)
+        replay = [i for i, x in enumerate(c) if "replay.py run" in x]
+        self.assertEqual(len(replay), 1)  # no sealed input: the dev side only
+        self.assertTrue(c[replay[0]].startswith(f"timeout --signal=TERM --kill-after=30s 1500s {py} {self.d}/engine/eval/truth1/replay.py run "
+                                                f"--input {self.d}/engine/eval/truth1/dev_input.jsonl --out {self.out}/truth1 "
+                                                "--url http://127.0.0.1:8000 --model org/model --deadline "), c[replay[0]])
+        run = [i for i, x in enumerate(c) if "matrix.py run" in x]
+        self.assertTrue(run and replay[0] < run[0] and max(i for i, x in enumerate(c) if "urlopen" in x) < replay[0])
+        (self.root / "sealed").mkdir()
+        (self.root / "sealed" / "truth1_input.jsonl").write_text('{"id": "s"}\n')
+        r = self.job("21:15", "195", FLOW1_FLOW="1", FLOW1_TRUTH1="only")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        c = calls(self.d)
+        self.assertEqual([x.split("--out ")[1].split()[0] for x in c if "replay.py run" in x], [f"{self.out}/truth1", f"{self.out}/truth1_sealed"])
+        self.assertFalse([x for x in c if "matrix.py run" in x])
+        self.assertEqual(c[-1], "sudo shutdown -h now")
+        self.assertIn("Truth-1 only: no matrix", self.log())
+
     def test_the_time_limit_is_the_smaller_of_the_cap_and_the_time_to_the_deadline_on_any_host_clock(self):
         for now, args, limit in (((18, 0), (), 11700), ((20, 0), (), 4500), ((20, 0), ("21:00",), 3600),
                                  ((18, 0), ("21:15", "60"), 3600), ((8, 30), ("21:15", "090"), 5400), ((21, 5), (), 600)):
@@ -396,6 +421,7 @@ PY_S2 = r'''case "$*" in
   *"matrix.py pack"*) echo tgz > "$FLOW1_TMP/flow1_job.tgz"
     printf '{\n "commit": "0123456789abcdef0123456789abcdef01234567"\n}\n' > "$FLOW1_TMP/flow1_job.manifest.json";;
   *"matrix.py verify"*) exit "${VERIFY_RC:-0}";;
+  *"replay.py run"*) exit "${REPLAY_RC:-0}";;
   *) exec /data/Dexmart/rag/.venv/bin/python "$@";;
 esac'''
 SETSID_ENV = 'echo "env FLOW1_LOCAL=$FLOW1_LOCAL FLOW1_HOST_OUT=$FLOW1_HOST_OUT" >> "$STUB_LOG"'
@@ -515,6 +541,37 @@ class TestLauncherS2(unittest.TestCase):
         self.assertFalse([p for p in tmp.rglob("*.jsonl")])  # no question file is staged in /data/tmp
         r, c = self.launch("--sealed", "21:15", "60", SCP_RC="1")
         self.assertEqual((r.returncode, [x.split()[0] for x in c if x.split()[0] in ("ssh", "scp", "env")]), (1, ["ssh", "scp"]))
+
+    def test_truth1_launch_runs_under_its_own_root_and_carries_a_sealed_input_into_a_closed_folder(self):
+        r, c = self.launch("--truth1", "--dry-run")
+        self.assertEqual((r.returncode, c), (2, []))  # --truth1 only with --upd1
+        r, c = self.launch("--upd1", "--truth1", "--sealed", "--dry-run")
+        self.assertEqual((r.returncode, c), (2, []))  # no sealed matrix under the repository's gpu_job/truth1
+        r, c = self.launch("--upd1", "--truth1", "--dry-run", TRUTH1_SEALED=str(self.d / "missing.jsonl"))
+        self.assertEqual((r.returncode, c), (2, []))
+        sealed = self.d / "sealed" / "truth1_input.jsonl"
+        sealed.write_text('{"id": "s1"}\n')
+        r, c = self.launch("--upd1", "--truth1", "21:15", "150", TRUTH1_SEALED=str(sealed))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertIn("/home/ubuntu/truth1/out/job.lock", check)
+        self.assertIn(f" {sealed} ubuntu@127.0.0.1:/home/ubuntu/", scp)
+        order = ["cd /home/ubuntu/truth1;", "mkdir -m 700 sealed", "mv /home/ubuntu/truth1_input.jsonl sealed/truth1_input.jsonl",
+                 "chmod 600 sealed/*", "FLOW1_ROOT=/home/ubuntu/truth1 FLOW1_ENGINE=/home/ubuntu/truth1/engine FLOW1_FLOW=1 "
+                 "FLOW1_NO_REF=1 FLOW1_TRUTH1=1 setsid nohup bash gpu_flow1.sh '21:15' '150' </dev/null"]
+        self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
+        self.assertIn("env FLOW1_LOCAL=gpu_job/truth1 FLOW1_HOST_OUT=/home/ubuntu/truth1/out", c)
+        replays = [x for x in c if "replay.py run" in x]  # the fake replay on the unpacked engine, before the host
+        self.assertEqual([x.split("--input ")[1].split()[0] for x in replays],
+                         [f"{self.d}/tmp/check/engine/eval/truth1/dev_input.jsonl", str(sealed)])
+        self.assertLess(c.index(replays[-1]), c.index(check))
+        r, c = self.launch("--upd1", "--truth1", "21:15", "150", REPLAY_RC="1")
+        self.assertEqual((r.returncode, [x for x in c if x.split()[0] in ("ssh", "scp")]), (1, []))
+        r, c = self.launch("--upd1", "--truth1-only", "21:15", "150")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        start = [x for x in c if x.split()[0] == "ssh"][-1]
+        self.assertIn("FLOW1_NO_REF=1 FLOW1_TRUTH1=only setsid nohup bash gpu_flow1.sh", start)
+        self.assertNotIn("sealed", start)
 
     def test_dev_launch_has_no_sealed_part(self):
         r, c = self.launch("21:15", "150")

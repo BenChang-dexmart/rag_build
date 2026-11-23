@@ -39,6 +39,7 @@ import llm1_host  # noqa: E402
 import mvp3_gpu  # noqa: E402
 import mvp4  # noqa: E402
 import retrieve  # noqa: E402
+import truth_check  # noqa: E402
 
 DEMO_DIR = Path(__file__).resolve().parent
 STATIC_INDEX = DEMO_DIR / "static" / "index.html"
@@ -375,6 +376,7 @@ class DemoEngine:
                 llm_text = self.call_llm(question, messages)
                 llm_s = time.perf_counter() - l0
                 ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+                ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
             # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
             trace = {"route": list(route), "gate": inferred["gate"] if inferred else (None if route else "no_route"),
                      "searched": inferred["searched"] if inferred else None,
@@ -403,6 +405,7 @@ class DemoEngine:
                         # Flow-1 item 17: a further step prints this claim again; the notice mvp4.answer attached
                         # when it dropped the older revision's claim must travel with it
                         **({"revision_notices": cl["revision_notices"]} if cl.get("revision_notices") else {}),
+                        **({"inferred": True} if cl.get("inferred") else {}),  # Truth-1: printed as an inference
                     }
                 )
             return {
@@ -416,6 +419,7 @@ class DemoEngine:
                 },
                 "model": self.model_name if self.replay is not None else self.llm_model,
                 "trace": trace,
+                **({"truth": ans["truth"]} if ans.get("truth") else {}),
                 **({"state": ans["state"]} if ans.get("state") else {}),
             }
 

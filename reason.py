@@ -561,6 +561,9 @@ def _general_followup(question: str) -> str:
 def reasoning(question: str, llm, manual: list[dict], products: list[str], thinking: bool = False,
               sample_llm=None, check_llm=None, use_only_manual: bool = False,
               verified_claims: list[dict] | None = None, max_claims: int | None = None) -> dict:
+    # Truth-1 T4: a fact-route claim the meaning check marked as an inference is no manual evidence and no advice
+    # premise (dropped before the prompt numbers the verified premises, so the numbering stays one list)
+    verified_claims = [cl for cl in verified_claims or [] if not cl.get("inferred")]
     passages = manual if use_only_manual else evidence(question, manual, products, llm)
     samples = generate_samples(question, passages, llm, thinking, sample_llm, verified_claims)
     obj = samples[0]
