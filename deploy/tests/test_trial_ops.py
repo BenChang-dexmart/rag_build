@@ -106,6 +106,12 @@ class TrialReport(unittest.TestCase):
         self.assertIn(self.texts[16], u.read_text("utf-8"))
         self.assertEqual(oct(stat.S_IMODE(os.stat(u).st_mode)), "0o600")
 
+    def test_unanswered_quotes_formula_cells(self):
+        self.st.append({"kind": "request", "request_id": "f1", "user": {"username": "a"}, "ts_start": iso(t(DAY, 10)),
+                        "status": "ok", "outcome": "abstain", "question": '=HYPERLINK("http://x","y")', "flow": None})
+        data = ops.unanswered(self.cfg, DAY.isoformat()).read_text("utf-8")
+        self.assertIn("'=HYPERLINK", data)
+
     def test_ct10_returning_users_and_weeks(self):
         # 4 users; a and b ask on 2 days of the week, c and d on one; a also on a third day of the next week
         mon = DAY - dt.timedelta(days=1)

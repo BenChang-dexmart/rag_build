@@ -424,6 +424,12 @@ def _report_text(rep: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _cell(v) -> str:
+    """A user-typed CSV cell: a leading = + - @ tab or CR is quoted so a spreadsheet does not run it as a formula."""
+    v = "" if v is None else str(v)
+    return "'" + v if v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
+
+
 def unanswered(cfg: Config, date: str) -> Path:
     """CT-10': the day's questions without a usable answer, WITH their text: <state>/reports/unanswered-<date>.csv, 0600.
     abstain / clarify, an answer the flow handed off, and the system failures (UNANSWERED_STATUS)."""
@@ -436,8 +442,8 @@ def unanswered(cfg: Config, date: str) -> Path:
             continue
         claims = x.get("claims") if isinstance(x.get("claims"), list) else []
         docs = sorted({c.get("doc_id") for c in claims if isinstance(c, dict) and c.get("doc_id")})
-        rows.append([x["request_id"], x.get("ts_start") or x.get("ts"), (x.get("user") or {}).get("username"),
-                     oc or x.get("error_class") or st, nxt, " ".join(docs), x.get("question") or ""])
+        rows.append([x["request_id"], x.get("ts_start") or x.get("ts"), _cell((x.get("user") or {}).get("username")),
+                     oc or x.get("error_class") or st, nxt, " ".join(docs), _cell(x.get("question"))])
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["request_id", "ts_start", "username", "outcome", "flow_next", "doc_ids", "question"])

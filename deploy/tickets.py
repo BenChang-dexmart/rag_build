@@ -145,8 +145,12 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
             T.add(rec)
         return 200, {"ok": True}, {}
 
+    OWN_KEYS = ("ticket", "request_id", "ts", "category", "state", "ticket_note", "answer", "answered_ts")  # ct_fields §5
+
     def own(u: dict) -> list[dict]:
-        out = [x | {"question": question_of(x["request_id"], x["username"])} for x in T.t.values() if x["username"] == u["username"]]
+        """The asker's tickets (contract keys only: never the handler's username)."""
+        out = [{k: x[k] for k in OWN_KEYS} | {"question": question_of(x["request_id"], x["username"])}
+               for x in T.t.values() if x["username"] == u["username"]]
         return sorted(out, key=lambda x: x["ts"] or "", reverse=True)
 
     def queue(u: dict) -> list[dict]:

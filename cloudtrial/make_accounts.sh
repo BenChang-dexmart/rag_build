@@ -18,7 +18,7 @@ PY=${PY:-/opt/dexmart-rag/venv/bin/python}
 APP=${APP:-/opt/dexmart-rag/app}
 [[ -r "$ROSTER" ]] || { echo "roster not readable: $ROSTER" >&2; exit 2; }
 [[ -e "$OUT" ]] && { echo "refusing to overwrite $OUT" >&2; exit 2; }
-: > "$OUT" && chmod 600 "$OUT"
+: > "$OUT" && chmod 600 "$OUT" || { echo "cannot write $OUT; no account created" >&2; exit 2; }
 ok=0; bad=0; line=0
 # the header line is skipped; CR (a CSV saved on Windows) and surrounding spaces are stripped
 while IFS=, read -r user name role _rest || [[ -n "$user" ]]; do
@@ -29,8 +29,12 @@ while IFS=, read -r user name role _rest || [[ -n "$user" ]]; do
   [[ -z "$user" ]] && continue
   pw=$(openssl rand -hex 12)
   if err=$(cd "$APP" && printf '%s\n' "$pw" | "$PY" -m deploy.auth add "$user" --display-name "${name:-$user}" --role "$role" --level L3 2>&1 >/dev/null); then
-    printf '%s,%s\n' "$user" "$pw" >> "$OUT"
-    ok=$((ok + 1))
+    if printf '%s,%s\n' "$user" "$pw" >> "$OUT"; then
+      ok=$((ok + 1))
+    else  # the account exists but its password was not saved: reset it with deploy.auth set-password
+      echo "row $line ($user): created, but the password could not be written to $OUT" >&2
+      bad=$((bad + 1))
+    fi
   else
     echo "row $line ($user): failed: $(printf '%s' "$err" | tail -n 1)" >&2
     bad=$((bad + 1))
