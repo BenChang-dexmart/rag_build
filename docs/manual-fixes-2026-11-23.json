@@ -24,70 +24,6 @@
   "basis": "圖；Differential 5V 群組第二個 Differential-（XH2-）；(c) 同份 p3 表 9 = XH2-"
  },
  {
-  "no": 7,
-  "doc_id": "canopen-en",
-  "page": 39,
-  "printed": "InhibitTime( Unit:0.1us )",
-  "correct": "InhibitTime( Unit:0.1ms )",
-  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
- },
- {
-  "no": 7,
-  "doc_id": "canopen-en",
-  "page": 58,
-  "printed": "InhibitTime( Unit:0.1us )",
-  "correct": "InhibitTime( Unit:0.1ms )",
-  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
- },
- {
-  "no": 7,
-  "doc_id": "canopen-en",
-  "page": 64,
-  "printed": "InhibitTime( unit:0.1us )",
-  "correct": "InhibitTime( unit:0.1ms )",
-  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
- },
- {
-  "no": 7,
-  "doc_id": "canopen-en",
-  "page": 78,
-  "printed": "InhibitTime( Unit:0.1us )",
-  "correct": "InhibitTime( Unit:0.1ms )",
-  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
- },
- {
-  "no": 7,
-  "doc_id": "canopen-zh",
-  "page": 41,
-  "printed": "InhibitTime( 單位:0.1us )",
-  "correct": "InhibitTime( 單位:0.1ms )",
-  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
- },
- {
-  "no": 7,
-  "doc_id": "canopen-zh",
-  "page": 61,
-  "printed": "InhibitTime( 單位:0.1us )",
-  "correct": "InhibitTime( 單位:0.1ms )",
-  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
- },
- {
-  "no": 7,
-  "doc_id": "canopen-zh",
-  "page": 67,
-  "printed": "InhibitTime( unit:0.1us )",
-  "correct": "InhibitTime( unit:0.1ms )",
-  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
- },
- {
-  "no": 7,
-  "doc_id": "canopen-zh",
-  "page": 81,
-  "printed": "InhibitTime( 單位:0.1us )",
-  "correct": "InhibitTime( 單位:0.1ms )",
-  "basis": "(c) 同份手冊 PDO 參數說明「Inhibit time … unit/單位 0.1ms」；1015h 緊急報文禁止時間單位 100us（=0.1ms）；同格式的另一組 PDO 參數印 0.1ms"
- },
- {
   "no": 8,
   "doc_id": "canopen-en",
   "page": 105,
@@ -190,5 +126,14 @@
   "printed": "60B7h",
   "correct": "6087h",
   "basis": "圖；(c) 同頁與 p144、p148 表格：Torque slope＝6087h（60B7h 不是 Torque slope）"
+ },
+ {
+  "no": 3,
+  "doc_id": "rms1-cal",
+  "page": 3,
+  "printed": "Limit ±256",
+  "correct": "-255 ~ 255",
+  "basis": "操作員 2026-11-23 判定：範圍用內文 -255~255（截圖 Limit ±256 為軟體畫面）。圖；內文不改，只把該處「手冊不一致」改成此判定",
+  "kind": "ruling"
  }
 ]
