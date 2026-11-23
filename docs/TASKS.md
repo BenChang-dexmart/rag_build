@@ -23,6 +23,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 - [x] Gate-2 封存題出題 2026-11-23（Opus，只看 corpus_v3 與 PDF；PM 未讀內容）：`/data/gate2-sealed/` facts 200（answer 184／abstain 10／clarify 6）、simple 100（81／15／4）、advanced 40（36／2／2，只量測不算過關）；check.py 340／340 題、906／906 引文逐字相符；PDF 原頁抽查 30 題 0 修正。sha256 facts 102a33bc…、simple 11a9c40f…、advanced 13cbe01c…（全文在 README）。注意：出題 agent 的對話紀錄 `/data/tmp/claude-1000/.../tasks/*.output` 含題目，主對話不讀。
 
+**斷點 2026-11-23 17:30（操作員 18:00 下班）**：在跑 (1) Truth-1 提示詞修訂一次＋今晚 GPU 第 3 場（T7' → T8 開關關／開；主機自己關機，22:00 自動停）；(2) Cloud-Trial-1 web＋營運（tickets、讚倒讚、trace 剝除、trial-report、set-password、make_accounts）。若這台機器中途關機：GPU 主機會自己關或 22:00 停，回來先查 `aws ec2 describe-instances` 確認 stopped，再看 `gpu_job/truth1/` 有沒有結果；兩個 agent 的工作從 git log 看 commit 接續。明天：打包線 CT-c（gpu_prod1.py／install.sh／pack.sh，讀 `docs/briefs/2026-11-23/ct_fields.md`）、封存答案鍵對齊 R1–R7（sealed-judge）、11/25 GPU：舊封存組回歸＋安裝演練、11/26 Gate-2。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
