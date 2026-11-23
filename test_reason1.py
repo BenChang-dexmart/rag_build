@@ -1574,6 +1574,7 @@ class Reason1Test(unittest.TestCase):
         engine = DemoEngine.__new__(DemoEngine)
         engine.lock = threading.Lock()
         engine.retrieve_chunks = lambda question: ([], [], [])
+        engine.retrieve_chunks_for_products = lambda question, products: (products, [], [])  # Answer-1 A3 search
         engine.titles = {}
         engine.model_name = "fake"
         engine.llm_model = "fake"

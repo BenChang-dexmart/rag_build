@@ -359,6 +359,12 @@ class DemoEngine:
             t0 = time.perf_counter()
             r0 = time.perf_counter()
             route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
+            inferred = None
+            if not route and retrieved is None:  # Answer-1 A3: no product named -> search all, maybe one scope
+                import infer_scope
+                inferred = infer_scope.infer(self, question)
+                if inferred["scope"]:
+                    route, passages = [inferred["scope"]], inferred["passages"]
             retrieval_s = time.perf_counter() - r0
             if not route:
                 llm_s = 0.0
@@ -369,6 +375,19 @@ class DemoEngine:
                 llm_text = self.call_llm(question, messages)
                 llm_s = time.perf_counter() - l0
                 ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+            # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
+            trace = {"route": list(route), "gate": inferred["gate"] if inferred else (None if route else "no_route"),
+                     "searched": inferred["searched"] if inferred else None,
+                     "chunk_ids": [p.get("chunk_id") for p in passages] if route else [], "status": ans["status"],
+                     "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text")}
+                                 for d in ans.get("dropped") or []]}
+            if inferred and inferred["scope"]:
+                if ans["status"] == "answer":
+                    ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
+                           + "\n" + ans["reply"],  # as reason.ask_live: a "我用 X" reply finds the question again
+                           "state": {"pending": question, "candidates": [inferred["scope"]], "inferred": True}}
+                else:  # the inferred scope gave no answer: the ask-back as before
+                    ans = mvp4.answer({"id": "live", "question": question}, None, None)
             total_s = time.perf_counter() - t0
 
             claims_out = []
@@ -396,6 +415,8 @@ class DemoEngine:
                     "total_s": round(total_s, 4),
                 },
                 "model": self.model_name if self.replay is not None else self.llm_model,
+                "trace": trace,
+                **({"state": ans["state"]} if ans.get("state") else {}),
             }
 
 

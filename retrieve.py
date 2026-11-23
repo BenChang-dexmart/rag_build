@@ -78,12 +78,40 @@ DEFAULT_DENSE = "bge-m3" if MVP else "granite"  # MVP: the T48 dense lane (index
 def _phrase(p: str) -> str:
     """Regex for one listed phrase; ASCII edges must sit on a token boundary."""
     p = normalize(p)
-    rx = re.escape(p)
+    rx = "".join(_join_rx(*t) for t in _phrase_parts(p))
     if p[0].isascii() and p[0].isalnum():
         rx = r"(?<![0-9a-z])" + rx
     if p[-1].isascii() and p[-1].isalnum():
         rx += r"(?![0-9a-z])"
     return rx
+
+
+def _script(c: str) -> str | None:
+    return None if not c.isalnum() else "latin" if c.isascii() else "cjk"
+
+
+def _phrase_parts(p: str) -> list[tuple[str, bool]]:
+    """Answer-1 A2: (text, optional space after it) pieces of p. A space between a Latin and a CJK letter, or no space
+    there, both match either way ('MIT 模式' = 'MIT模式'); other characters match as written."""
+    parts: list[tuple[str, bool]] = []
+    buf, i = "", 0
+    while i < len(p):
+        c = p[i]
+        nxt = p[i + 1] if i + 1 < len(p) else ""
+        if c == " " and buf and nxt and {_script(buf[-1]), _script(nxt)} == {"latin", "cjk"}:
+            parts.append((buf, True))
+            buf = ""
+        else:
+            buf += c
+            if nxt and {_script(c), _script(nxt)} == {"latin", "cjk"}:
+                parts.append((buf, True))
+                buf = ""
+        i += 1
+    return parts + [(buf, False)]
+
+
+def _join_rx(text: str, space: bool) -> str:
+    return re.escape(text) + (" ?" if space else "")
 
 
 _MODEL = re.compile(r"([a-z]+)([0-9]+[a-z]*)")

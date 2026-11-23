@@ -7,9 +7,19 @@
     "AFSDR",
     "AFSDR-U400R",
     "AFSDR-U500RA",
-    "AFSDR-U1K0RAE"
+    "AFSDR-U1K0RAE",
+    "AFSDR-U400RQ",
+    "AFSDR-U400RT",
+    "AFSDR-U1K0RQ",
+    "AFSDR-U1K0RT"
    ],
-   "source": "AFS-SpecSheet-EN SS-01-S0340 p1-4"
+   "source": "AFS-SpecSheet-EN SS-01-S0340 p1-4",
+   "answer1_sources": {
+    "AFSDR-U400RQ": "corpus_v3/afs-ss-en.md:63",
+    "AFSDR-U400RT": "corpus_v3/afs-ss-en.md:64",
+    "AFSDR-U1K0RQ": "corpus_v3/afs-ss-en.md:66",
+    "AFSDR-U1K0RT": "corpus_v3/afs-ss-en.md:67"
+   }
   },
   "bvp": {
    "aliases": [
@@ -42,32 +52,50 @@
     "EVM5K350",
     "EVM5N350",
     "EVM5N500",
-    "EVM5N750"
+    "EVM5N750",
+    "EVER-N045CQE"
    ],
-   "source": "corpus_v2 registry (EV-UserManual UM-01-S0271 p3)"
+   "source": "corpus_v2 registry (EV-UserManual UM-01-S0271 p3)",
+   "answer1_sources": {
+    "EVER-N045CQE": "corpus_v3/ev-ss-en.md:59"
+   }
   },
   "lc1": {
    "aliases": [
     "LC1",
-    "LC1R-L025R"
+    "LC1R-L025R",
+    "LC1R"
    ],
-   "source": "LC1-SpecSheet SS-01-S0699 p1-4"
+   "source": "LC1-SpecSheet SS-01-S0699 p1-4",
+   "answer1_sources": {
+    "LC1R": "corpus_v3/lc1-ss.md:24"
+   }
   },
   "m1": {
    "aliases": [
     "M1",
-    "M1A",
-    "M1B",
-    "M1C"
+    "M1C",
+    "M1C-N016RE",
+    "M1E-N016RE",
+    "M1E"
    ],
-   "source": "M1-SpecSheet SS-01-S0647 p1-4"
+   "source": "M1-SpecSheet SS-01-S0647 p1-4",
+   "answer1_sources": {
+    "M1C-N016RE": "corpus_v3/m1-ss.md:30",
+    "M1E-N016RE": "corpus_v3/m1-ss.md:30",
+    "M1E": "corpus_v3/m1-ss.md:30"
+   }
   },
   "oms1": {
    "aliases": [
     "OMS1",
-    "OMS1C-N010RE"
+    "OMS1C-N010RE",
+    "OMS1C"
    ],
-   "source": "OMS1-SpecSheet 20261006 p1-4"
+   "source": "OMS1-SpecSheet 20261006 p1-4",
+   "answer1_sources": {
+    "OMS1C": "corpus_v3/canopen-en.md:2295"
+   }
   },
   "oms2": {
    "aliases": [
@@ -75,16 +103,26 @@
     "OMS2C-N015RE",
     "OMS2C-N030RE",
     "OMS2E-N015RE",
-    "OMS2E-N030RE"
+    "OMS2E-N030RE",
+    "OMS2C",
+    "OMS2E"
    ],
-   "source": "OMS2-SpecSheet 20260312 p1-4"
+   "source": "OMS2-SpecSheet 20260312 p1-4",
+   "answer1_sources": {
+    "OMS2C": "corpus_v3/oms2-ss.md:17",
+    "OMS2E": "corpus_v3/oms2-ss.md:17"
+   }
   },
   "omj1e": {
    "aliases": [
     "OMJ1",
-    "OMJ1E-N006RE"
+    "OMJ1E-N006RE",
+    "OMJ1E"
    ],
-   "source": "OMJ1E-SpecSheet 20260414 p1-2 (OMJ1 printed in the p1 header; model OMJ1E-N006RE printed on p2, not p1)"
+   "source": "OMJ1E-SpecSheet 20260414 p1-2 (OMJ1 printed in the p1 header; model OMJ1E-N006RE printed on p2, not p1)",
+   "answer1_sources": {
+    "OMJ1E": "corpus_v3/omj1e-ss.md:15"
+   }
   },
   "omx": {
    "aliases": [
@@ -99,9 +137,13 @@
    "aliases": [
     "RMS1",
     "RMS",
-    "RMS1E-N012RE"
+    "RMS1E-N012RE",
+    "RMS1E"
    ],
-   "source": "RMS1-SpecSheet-EN 20260616 p1-4; RMS1校正手法 p1 (Model: RMS)"
+   "source": "RMS1-SpecSheet-EN 20260616 p1-4; RMS1校正手法 p1 (Model: RMS)",
+   "answer1_sources": {
+    "RMS1E": "corpus_v3/rms1-ss-en.md:17"
+   }
   },
   "canopen": {
    "aliases": [
