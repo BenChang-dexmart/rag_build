@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import collections
+import difflib
 import functools
 import hashlib
 import itertools
@@ -260,7 +261,75 @@ def detect_short_refs(n: str, numbers: dict[str, str], word: re.Pattern, claimed
             "status": status, "words": sorted({w for w in words if w})}  # the words of the occurrences that look
 
 
-NOTE_RX = re.compile(r"[ \t]*\[(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：][^\]]*\]")  # corpus_v3 inline notes (verify.UNCERTAIN)
+NOTE_RX = re.compile(r"[ \t]*\[(?:(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：]|原印 )[^\]]*\]")  # corpus_v3 inline notes (verify.UNCERTAIN)
+ORIG_RX = re.compile(r"\[原印 ([^\]]*?)(?:[，,]\s*依[^\]]*)?\]")  # operator 2026-11-23: "[原印 X，依 Y 修正]" after a corrected value
+
+
+@functools.lru_cache(maxsize=4096)
+def printed_reading(line: str) -> str:
+    """The line as the manual prints it: before each [原印 X，…] note, the corrected value is put back to X (each 「…」
+    piece of X on its own), notes dropped. The corrected value is in the cell text before the note: the whole cell
+    when X is printed inside it (the fix added words), else the span closest to X by edit distance (<br> read as a
+    space; no space or tag piece at either end; on a tie the length nearest X's, then the nearest to the note); no
+    span of a usable length: the whole cell. Operator 2026-11-23: a quote may give either reading."""
+    out, pos = "", 0
+    for m in ORIG_RX.finditer(line):
+        before = line[pos:m.start()]
+        cut = max(before.rfind("|") + 1, before.rfind("]") + 1)
+        head, cell = before[:cut], before[cut:]
+        for x in re.findall(r"「([^」]*)」", m[1]) or [m[1].strip()]:
+            cell = _put_back(cell, x)
+        out, pos = out + head + cell, m.end()
+    return NOTE_RX.sub("", out + line[pos:])
+
+
+def _edits(a: str, b: str) -> int:
+    row = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        prev, row[0] = row[0], i
+        for j, cb in enumerate(b, 1):
+            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (ca != cb))
+    return row[-1]
+
+
+def _put_back(cell: str, x: str) -> str:
+    core = cell.strip()
+    if not x or not core:
+        return cell
+    whole = cell.replace(core, x, 1)
+    if x in cell:
+        return whole
+    tag = {i for m in re.finditer(r"<br>", cell) for i in range(m.start(), m.end())}
+    best = None
+    for a in range(len(cell)):
+        if cell[a].isspace() or a in tag:
+            continue
+        for b in range(a + max(1, len(x) // 2), len(cell) + 1):
+            span = cell[a:b].replace("<br>", " ")
+            if len(span) > 2 * len(x) + 2:
+                break
+            if cell[b - 1].isspace() or b - 1 in tag:
+                continue
+            key = (_edits(span, x), abs(len(span) - len(x)), -b)
+            if best is None or key < best[0]:
+                best = (key, a, b)
+    return cell[:best[1]] + x + cell[best[2]:] if best else whole
+
+
+def printed(text: str) -> str:
+    """text with every line that holds a [原印 …] note read as the manual prints it."""
+    return "\n".join(printed_reading(ln) if "[原印 " in ln else ln for ln in text.split("\n"))
+
+
+READING_SEP = "\n\x00\n"  # a quote never holds NUL, so no quote spans the two readings
+
+
+def with_printed(text: str) -> str:
+    """text, then its printed reading (only when it holds a [原印 …] note), so a quote matches whether it gives the
+    corrected or the printed values; the two readings are whole texts, a quote that runs across lines works in both."""
+    return text + READING_SEP + printed(text) if "[原印 " in text else text
+
+
 V3_DOC_TYPES = ("product_spec", "user_manual", "communication_manual", "protocol_manual", "procedure")  # corpus_v3/corpus.json
 
 

@@ -54,7 +54,8 @@ def ws(s: str) -> str:
 def matches(c: dict, e: dict) -> bool:
     """A hit: same doc, the chunk's pages include the evidence page, the chunk text holds the evidence text."""
     p = c.get("pages") or []
-    return c["doc_id"] == e["doc_id"] and p and p[0] <= e["page"] <= p[-1] and ws(e["text"]) in ws(c["text"])
+    return (c["doc_id"] == e["doc_id"] and p and p[0] <= e["page"] <= p[-1]
+            and ws(e["text"]) in ws(retrieve.with_printed(c["text"])))  # [原印 X]: corrected or printed reading
 
 
 def first_rank(found: list[dict], e: dict) -> int | None:

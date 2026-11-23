@@ -9,6 +9,9 @@ usage: check_mvp_questions.py [--quiet] FILE [FILE ...]        # schema + eviden
 import json, re, sys, unicodedata, collections
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import retrieve  # noqa: E402  NOTE_RX and the [原印 …] printed reading, shared with mvp_index.ws / mvp4
+
 ROOT = Path(__file__).resolve().parent.parent / "corpus_v3"
 DOCS = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))["docs"]
 GATE = {"value": "PASS", "meaning": "PASS", "setup": "PASS", "clarify": "CLARIFY", "abstain": "ABSTAIN"}
@@ -20,7 +23,7 @@ _pages, _src = {}, {}
 
 
 def ws(s):  # same as mvp_index.ws, plus NFC
-    s = re.sub(r"[ \t]*\[(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：][^\]]*\]", "", s)  # inline notes are not manual text
+    s = retrieve.NOTE_RX.sub("", s)  # inline notes are not manual text
     return " ".join(unicodedata.normalize("NFC", s).replace("<br>", " ").replace("|", " ").split())
 
 
@@ -32,7 +35,7 @@ def src(doc):
 def page(doc, n):  # normalised text between `<!-- page n -->` and the next page marker
     if (doc, n) not in _pages:
         m = re.search(rf"^<!-- page {n} -->\n(.*?)(?=^<!-- page \d+ -->|\Z)", src(doc), re.S | re.M)
-        _pages[(doc, n)] = ws(m.group(1)) if m else ""
+        _pages[(doc, n)] = ws(retrieve.with_printed(m.group(1))) if m else ""  # [原印 X]: corrected or printed reading
     return _pages[(doc, n)]
 
 

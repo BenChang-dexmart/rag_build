@@ -250,5 +250,70 @@ class RecheckIndex(unittest.TestCase):
                 self.assertEqual(M.retrieve.benchmark.CHUNKS, expected / "chunks.jsonl")
 
 
+
+class PrintedReading(unittest.TestCase):
+    """Operator 2026-11-23: a corrected misprint keeps its [原印 X，依 … 修正] note in the evidence the answer model
+    reads, and a quote matches whether it gives the corrected value or the printed one."""
+    ROW = "| 04-01 ~ 04-04 | ACC Time | 0400h ~ 0403h | 4000h ~ 4003h[原印 4000h ~ 4004h，依英文版修正] |"
+
+    def test_chunk_text_keeps_the_note(self):
+        import ingest
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "x.md").write_text("## ACC\n\n| ID | Name | EEP | RAM |\n|---|---|---|---|\n" + self.ROW + "\n", "utf-8")
+            (d / "product_registry.json").write_text(json.dumps({"products": {"x": {"aliases": ["X1"]}}}), "utf-8")
+            entry = {"doc_id": "x", "product_id": "x", "version": "v1", "title": "X", "markdown": "x.md", "is_current": True,
+                     "enabled": True, "format": "docling", "repeated_headings": [], "audience": "internal",
+                     "doc_type": "communication_manual", "language": "en"}
+            (d / "corpus.json").write_text(json.dumps({"documents": [entry]}), "utf-8")
+            ingest.ingest(d / "corpus.json", d / "out")
+            chunks = [json.loads(x) for x in (d / "out" / "chunks.jsonl").read_text("utf-8").splitlines()]
+        self.assertTrue(any("4003h[原印 4000h ~ 4004h，依英文版修正]" in c["text"] for c in chunks))
+
+    def check(self, claim_text, quote):
+        chunks = [{"doc_id": "manual", "pages": [7, 7], "text": self.ROW, "section_headings": []}]
+        with patch.object(M, "cite_of", return_value=("manual", 7, 7)):
+            return M.check({"text": claim_text, "passage": 1, "quote": quote}, chunks)
+
+    def test_quote_with_the_corrected_value_passes(self):
+        self.assertEqual(self.check("RAM 4000h ~ 4003h.", "0400h ~ 0403h | 4000h ~ 4003h"), ("manual", 7, 7))
+
+    def test_quote_with_the_printed_value_passes(self):
+        self.assertEqual(self.check("RAM 4000h ~ 4004h as printed.", "0400h ~ 0403h | 4000h ~ 4004h"), ("manual", 7, 7))
+
+    def test_quote_with_another_value_fails(self):
+        self.assertEqual(self.check("RAM 4000h ~ 4005h.", "0400h ~ 0403h | 4000h ~ 4005h"), "quote not in passage")
+
+    def test_printed_reading(self):
+        r = M.retrieve.printed_reading  # note shapes from corpus_v3/src (2026-11-23)
+        for line, want in (
+                ("Torque slope (6087h)[原印 60B7h，依 p148 修正]", "Torque slope (60B7h)"),
+                ("| 工作溫度 | 0 ~ 40 ℃[原印 -20 ~ 45 ℃，依 p5 修正] |", "| 工作溫度 | -20 ~ 45 ℃ |"),
+                ("| 9[原印 8，依 p3 修正] | XH2- |", "| 8 | XH2- |"),
+                ("| 外部指令訊號OFFSET對應的轉速（偏移轉速）[原印 「OFFSET對英」「偏移轉素」，依下一行修正] |",
+                 "| 外部指令訊號OFFSET對英的轉速（偏移轉素） |"),
+                ("| 3 | 當 EBRAKE 為 ON[原印 當 BRAKE 為 ON，依英文版修正]，馬達處於制動剎車狀態。 |",
+                 "| 3 | 當 BRAKE 為 ON，馬達處於制動剎車狀態。 |"),
+                ("| 609Ah | Acceleration/Deceleration[原印 Deceleration，依中文版修正] |", "| 609Ah | Deceleration |"),
+                ("| 0408h ~<br>040Bh[原印 0404h ~ 0407h，依 M2 編排修正] |", "| 0404h ~ 0407h |"),
+                ("| 3D0Dh<br>3D1Dh[原印 3D1Ch，依 RAM = EEP + 3C00h 修正] |", "| 3D0Dh<br>3D1Ch |"),
+                ("| F : 24~70VDC[原印 20~70VDC，依新版規格書修正] |", "| F : 20~70VDC |"),
+                ("| 15 | CTRL+ | 控制電源輸入(24~70VDC)[原印 20~70VDC，依新版規格書修正] | - |",
+                 "| 15 | CTRL+ | 控制電源輸入(20~70VDC) | - |")):
+            with self.subTest(line=line):
+                self.assertEqual(r(line), want)
+        self.assertEqual(M.mvp_index.ws(self.ROW), "04-01 ~ 04-04 ACC Time 0400h ~ 0403h 4000h ~ 4003h")
+
+    def test_quote_across_lines_in_either_reading(self):
+        text = "| 2 | TXD | Drive RS232 TXD[原印 Drive RS232 RXD，依中文版修正] | O |\n| 3 | RXD | Drive RS232 RXD | I |"
+        e = {"doc_id": "d", "page": 7}
+        c = {"doc_id": "d", "pages": [7, 7], "text": text}
+        for quote, ok in (("2 TXD Drive RS232 TXD O 3 RXD", True), ("2 TXD Drive RS232 RXD O 3 RXD", True),
+                          ("Drive RS232 TXD O Drive RS232 RXD O", False)):  # never the two readings joined
+            with self.subTest(quote=quote):
+                self.assertEqual(bool(M.mvp_index.matches(c, e | {"text": quote})), ok)
+
+
 if __name__ == "__main__":
     unittest.main()
