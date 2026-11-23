@@ -391,6 +391,20 @@ class TestRunner(unittest.TestCase):
         result = matrix.summary(self.qs, matrix.read_rows(self.d / "matrix.jsonl"), self.d, flow_only=True)
         self.assertEqual((result["rows"], result["not_run"], result["flow_only"]), (8, [], True))
 
+    def test_gate2_think_row_asks_the_think_mode_once_per_question_and_nothing_else(self):
+        """Gate-2 (2026-11-24): run --flow --think writes one think row per question, from engine.ask(mode="think")."""
+        r = self.runner()
+        r.run(self.qs, flow_only=True, think=True)
+        r.close()
+        rows = matrix.jsonl(self.d / "matrix.jsonl")
+        self.assertEqual([(x["id"], x["step"]) for x in rows], [(q["id"], "think") for q in self.qs])
+        self.assertEqual([m for m, _ in self.engine.asked], ["think"] * len(self.qs))
+        self.assertTrue(all("reply" in x and "wall_s" in x for x in rows))
+        result = matrix.summary(self.qs, matrix.read_rows(self.d / "matrix.jsonl"), self.d, flow_only=True, think=True)
+        self.assertEqual((result["rows"], result["not_run"], result["think"]), (4, [], True))
+        result = matrix.summary(self.qs, {}, self.d, flow_only=True, think=True)
+        self.assertEqual({x["step"] for x in result["not_run"]}, {"think"})
+
     def test_step2_a_question_without_its_flow_row_does_not_run_flow2(self):
         def fact_route(question, retrieved=None):
             if question == self.qs[2]["question"]:

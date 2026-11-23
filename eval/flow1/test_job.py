@@ -165,6 +165,24 @@ class TestJob(unittest.TestCase):
         self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x or "matrix.py verify" in x or "systemctl" in x or "setsid" in x])
         self.assertIn(f"the question-set file {sets} is not there", self.log())
 
+    def test_gate2_runs_each_row_in_its_own_folder_off_rows_first(self):
+        r = self.job("21:15", "195", FLOW1_FLOW="1", FLOW1_GATE2="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        py = "/home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py"
+        runs = [x for x in calls(self.d) if f"{py} run" in x]
+        verifies = [x for x in calls(self.d) if f"{py} verify" in x]
+        names = ["dev", "old_off", "g2_off", "old_scen_on", "g2_simple_on", "old_fact_on"]
+        self.assertEqual([x.split("--out ")[1].split()[0] for x in runs], [f"{self.out}/{n}" for n in names])
+        self.assertEqual([x.split("--out ")[1].split()[0] for x in verifies], [str(self.out)] + [f"{self.out}/{n}" for n in names])
+        sealed = self.root / "sealed"
+        self.assertTrue(runs[0].endswith("--flow"), runs[0])
+        self.assertTrue(runs[1].endswith(f"--flow --sets {sealed}/old.json"), runs[1])
+        self.assertTrue(runs[2].endswith(f"--flow --sets {sealed}/g2.json"), runs[2])
+        self.assertTrue(runs[3].endswith(f"--flow --sets {sealed}/old_scen.json --think"), runs[3])
+        self.assertTrue(runs[4].endswith(f"--flow --sets {sealed}/g2_simple.json --think"), runs[4])
+        self.assertTrue(runs[5].endswith(f"--flow --sets {sealed}/old_fact.json --think"), runs[5])
+        self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
+
     def test_truth1_replays_before_the_matrix_and_only_skips_it(self):
         """Truth-1 T7: FLOW1_TRUTH1 replays the dev input (and a sealed one under <root>/sealed) after vLLM is ready."""
         (self.d / "engine" / "eval" / "truth1").mkdir(parents=True)

@@ -27,7 +27,12 @@
 #   sealed-judge made with eval/truth1/replay.py prepare) travels to /home/ubuntu/truth1/sealed/ (dir 700, file 600);
 #   its result holds ids and verdicts only. --local also runs the replay with a fake verdict on the unpacked engine.
 #     bash flow1s2_launch.sh --upd1 --truth1[-only] --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 150]
-# FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH are for the CPU tests only.
+#   Gate-2 acceptance session (--upd1 --gate2, 2026-11-24): root /home/ubuntu/gate2, fetched to /data/gate2-sealed/run/; the
+#   old sealed pair (FACT, SCEN below) and /data/gate2-sealed/{facts,simple,advanced}.jsonl go to $HOST/sealed/ (700,
+#   files 600) with five sets files; gpu_flow1.sh runs FLOW1_GATE2 rows (dev, old off, Gate-2 off, then think mode:
+#   old scenario, Gate-2 simple, old fact). --local also parses the sealed files (counts only).
+#     bash flow1s2_launch.sh --upd1 --gate2 --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 195]
+# FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH / FLOW1_GATE2_DIR are for the CPU tests only.
 set -euo pipefail
 UPD1=
 if [ "${1:-}" = --upd1 ]; then
@@ -43,6 +48,15 @@ case "${1:-}" in
   --truth1-only) TRUTH1=only; shift ;;
   --truth1-t8) TRUTH1=t8; shift ;;  # T7, then (rules (i) and (ii) holding) the matrix switch off and on (lenient)
 esac
+GATE2=
+if [ "${1:-}" = --gate2 ]; then
+  if [ -z "$UPD1" ] || [ -n "$TRUTH1" ]; then
+    echo "launch refused: --gate2 runs with --upd1 only (bash flow1s2_launch.sh --upd1 --gate2 ...)"
+    exit 2
+  fi
+  GATE2=1
+  shift
+fi
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
   echo "launch refused: --truth1 runs with --upd1 only (bash flow1s2_launch.sh --upd1 --truth1 ...)"
   exit 2
@@ -63,7 +77,10 @@ fi
 # matrix.py runs under python3 by name (the CAN guard refuses a program name taken from a variable; 2026-11-23)
 FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
 SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
-if [ "$TRUTH1" = t8 ]; then  # a root of its own: no verdict or matrix row of the T7 session is resumed
+G2=${FLOW1_GATE2_DIR:-/data/gate2-sealed}
+if [ -n "$GATE2" ]; then
+  NAME=gate2 FETCH=${FLOW1_FETCH:-/data/gate2-sealed/run} CAP_DEFAULT=195  # sealed replies: never under the repository
+elif [ "$TRUTH1" = t8 ]; then  # a root of its own: no verdict or matrix row of the T7 session is resumed
   NAME=truth1t8 FETCH=gpu_job/truth1t8 CAP_DEFAULT=150
 elif [ -n "$TRUTH1" ]; then
   NAME=truth1 FETCH=gpu_job/truth1 CAP_DEFAULT=150
@@ -123,6 +140,22 @@ if [ -n "$SEALED" ]; then
     exit 1
   fi
 fi
+if [ -n "$GATE2" ]; then  # the sets files (host paths) and the local parse of every sealed file (counts only)
+  mkdir -p "$TMPD/sets"
+  S=$HOST/sealed
+  printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$S/mvp10_holdout.jsonl" "$S/questions.jsonl" >"$TMPD/sets/old.json"
+  printf '[["sealed_scenario", "%s"]]\n' "$S/questions.jsonl" >"$TMPD/sets/old_scen.json"
+  printf '[["sealed_fact", "%s"]]\n' "$S/mvp10_holdout.jsonl" >"$TMPD/sets/old_fact.json"
+  printf '[["g2_facts", "%s"], ["g2_simple", "%s"], ["g2_advanced", "%s"]]\n' "$S/facts.jsonl" "$S/simple.jsonl" \
+    "$S/advanced.jsonl" >"$TMPD/sets/g2.json"
+  printf '[["g2_simple", "%s"]]\n' "$S/simple.jsonl" >"$TMPD/sets/g2_simple.json"
+  printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$FACT" "$SCEN" >"$TMPD/sets.local.old.json"
+  printf '[["g2_facts", "%s"], ["g2_simple", "%s"], ["g2_advanced", "%s"]]\n' "$G2/facts.jsonl" "$G2/simple.jsonl" \
+    "$G2/advanced.jsonl" >"$TMPD/sets.local.g2.json"
+  for f in "$TMPD/sets.local.old.json" "$TMPD/sets.local.g2.json"; do
+    python3 eval/flow1/matrix.py sets --sets "$f" || { echo "$NAME launch refused: a sealed question file (above)"; exit 1; }
+  done
+fi
 COMMIT=$(git rev-parse HEAD)
 DEXRAG_MVP=3 python3 eval/flow1/matrix.py pack --out "$TMPD/flow1_job.tgz" ${UPD1:+--index-proof gpu_job/upd1/index_proof.json}
 git archive --format=tar.gz -o "$TMPD/engine.tgz" "$COMMIT"
@@ -172,6 +205,12 @@ if [ -n "$TRUTH1" ]; then
     UP+=("$TRUTH1_SEALED")
     PUT="rm -rf sealed; mkdir -m 700 sealed; mv /home/ubuntu/$(basename "$TRUTH1_SEALED") sealed/truth1_input.jsonl; chmod 600 sealed/*; test -s sealed/truth1_input.jsonl; "
   fi
+fi
+if [ -n "$GATE2" ]; then  # as --sealed: on the host only under sealed/ (700, files 600), not in out/
+  UP+=("$FACT" "$SCEN" "$G2/facts.jsonl" "$G2/simple.jsonl" "$G2/advanced.jsonl" "$TMPD/sets/old.json" "$TMPD/sets/old_scen.json"
+    "$TMPD/sets/old_fact.json" "$TMPD/sets/g2.json" "$TMPD/sets/g2_simple.json")
+  PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv mvp10_holdout.jsonl questions.jsonl facts.jsonl simple.jsonl advanced.jsonl old.json old_scen.json old_fact.json g2.json g2_simple.json $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in mvp10_holdout.jsonl questions.jsonl facts.jsonl simple.jsonl advanced.jsonl old.json old_scen.json old_fact.json g2.json g2_simple.json; do test -s sealed/\$f; done; "
+  ENVS="$ENVS FLOW1_GATE2=1"
 fi
 if [ -n "$SEALED" ]; then  # straight from the sealed folders; on the host only under sealed/ (700, files 600), not in out/
   UP+=("$FACT" "$SCEN" "$TMPD/sets.json")

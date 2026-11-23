@@ -167,6 +167,38 @@ if [ -n "${FLOW1_TRUTH1:-}" ]; then
   T=$(( END - $(date +%s) ))
   [ "$T" -ge 300 ] || refuse 'less than 5 min left after the Truth-1 replay'
 fi
+# Gate-2 session (FLOW1_GATE2=1, 2026-11-24): rows one after the other, each in out/<row>/ (verify, then run; run writes
+# its summary), all against the one hard stop; a row with less than 4 min left is logged and not started. Row = name,
+# sets file under $ROOT/sealed (none: the five dev sets, with Complete-1 first), think (run --think: engine.ask(mode=
+# "think")). The thinking-off rows come first: they hold the official numbers.
+if [ -n "${FLOW1_GATE2:-}" ]; then
+  for row in dev:: old_off:old.json: g2_off:g2.json: old_scen_on:old_scen.json:think g2_simple_on:g2_simple.json:think \
+      old_fact_on:old_fact.json:think; do
+    IFS=: read -r name sets think <<<"$row"
+    T=$(( END - $(date +%s) ))
+    if [ "$T" -lt 240 ]; then log "gate2 $name: ${T}s left, not started"; continue; fi
+    ARGS=(--flow)
+    [ -z "$sets" ] || ARGS+=(--sets "$ROOT/sealed/$sets")
+    [ -z "$think" ] || ARGS+=(--think)
+    if ! timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
+        --manifest flow1_manifest.json --out "$OUT/$name" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1; then
+      log "gate2 $name: verify failed (log/driver.out), not run"
+      continue
+    fi
+    T=$(( END - $(date +%s) ))  # after the verify
+    if [ "$T" -lt 240 ]; then log "gate2 $name: ${T}s left after verify, not started"; continue; fi
+    log "gate2 $name: matrix.py run ${ARGS[*]} with ${T}s to the hard stop"
+    FLOW1_COMPLETE1=$([ "$name" != dev ] || echo 1) timeout --signal=TERM --kill-after=60s "${T}s" \
+      /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py run --out "$OUT/$name" --engine "$FLOW1_ENGINE" \
+      --manifest flow1_manifest.json --deadline "$(( END - 180 ))" "${ARGS[@]}" </dev/null >>"$OUT/log/driver.out" 2>&1 \
+      || log "gate2 $name: run ended with status $? (log/driver.out)"
+    if [ ! "$OUT/$name/summary.json" -nt "$OUT/$name/matrix.jsonl" ]; then  # a killed run writes none
+      timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT/$name" \
+        --engine "$FLOW1_ENGINE" "${ARGS[@]}" >>"$OUT/log/driver.out" 2>&1 || log "gate2 $name: summary.json not written"
+    fi
+  done
+  exit 0
+fi
 STOP1=$END
 [ "${FLOW1_TRUTH1:-}" != t8 ] || STOP1=$(( $(date +%s) + T / 2 ))
 T=$(( STOP1 - $(date +%s) ))

@@ -11,6 +11,8 @@ flow row's fact reply). The engine is driven from outside; no engine file is edi
   matrix.py summary  --out DIR [--engine DIR] [--ids a,b]  what the plan wanted and what was not run (no model)
   (run / summary --flow --sets FILE: the questions come from the files FILE names, JSON [["name", "path"], ...],
    instead of the five dev sets: the sealed session; provenance.json records each file's name, rows and sha256)
+  (run / summary --flow --think, Gate-2 session 2026-11-24: step think = engine.ask(question, mode="think"), the
+   classifier-first reasoning entry, instead of flow; one row per question, no reference)
   matrix.py sets     --sets FILE [--cap MIN]   the files parse, ids unique; counts per set and label and the
                                                session estimate only (no question text); refuses a cap too short
   matrix.py verify   --engine DIR --manifest FILE --out DIR [--allow-diff PATH ...]   installed engine == packed commit
@@ -252,14 +254,15 @@ def plan(qs: list[dict], rows: dict, b_cap: int = B_CAP) -> tuple[list[tuple[int
     return out, capped
 
 
-def summary(qs: list[dict], rows: dict, out: Path, flow_only: bool = False) -> dict:
+def summary(qs: list[dict], rows: dict, out: Path, flow_only: bool = False, think: bool = False) -> dict:
     """What was wanted and what is missing; `not_run` is what the report lists as 「not run」. Also what only the
     session's own engine and index can say: B0's and C's choices (the composer uses these, it does not recompute), why
     the run was cut, the rows that hold failed LLM sub-requests, and the state of the six Complete-1 files."""
     import controller
     if flow_only:  # step 2: one row per question and controller version (flow = chosen, flow2 = reference)
-        result = {"questions": len(qs), "rows": len(rows), "flow_only": True,
-                  "not_run": [{"phase": 8, "id": q["id"], "step": s} for s in ("flow", "flow2") for q in qs
+        steps = ("think",) if think else ("flow",) if os.environ.get("FLOW1_NO_REF") == "1" else ("flow", "flow2")
+        result = {"questions": len(qs), "rows": len(rows), "flow_only": True, "think": think,
+                  "not_run": [{"phase": 8, "id": q["id"], "step": s} for s in steps for q in qs
                               if (q["id"], s) not in rows],
                   "cut": json.loads((out / "cut.json").read_text("utf-8")) if (out / "cut.json").exists() else None,
                   "llm_failed": [{"id": r["id"], "step": r["step"], "failed": len(r["llm_failed"]), "of": r["llm_calls"]}
@@ -370,6 +373,8 @@ class Runner:
             finally:
                 engine._ask_fact = saved
             return reply, ({"fact": facts[0]} if facts else {})  # a further step may call the fact route again
+        if name == "think":  # Gate-2 (2026-11-24): the reasoning entry as the DEMO's think mode calls it, no route forced
+            return engine.ask(question, mode="think"), {}
         if name == "flow2":  # step 2 items 16 + 18: the reference (v1) over the flow row's fact reply; no second fact route
             import flow
             base = self.rows[(q["id"], "flow")]
@@ -439,7 +444,11 @@ class Runner:
         self.rows[key] = row
         return row
 
-    def run(self, qs: list[dict], flow_only: bool = False) -> None:
+    def run(self, qs: list[dict], flow_only: bool = False, think: bool = False) -> None:
+        if think:  # Gate-2 (2026-11-24): the think-mode row, one step per question, no reference
+            for q in qs:
+                self.do(q, "think", 8)
+            return
         if flow_only:  # step 2 item 18: one row per question, nothing composed
             for q in qs:  # the chosen version first: it is the shipped path and the comparison's base
                 self.do(q, "flow", 8)
@@ -568,21 +577,22 @@ def pack(out: Path, allow_dirty: bool, demo_manifest: Path | None, index_proof: 
           f"{' DIRTY' if dirty else ''}; engine files listed: {len(engine)}")
 
 
-def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time, flow_only: bool = False) -> dict:
+def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time, flow_only: bool = False,
+            think: bool = False) -> dict:
     """Phase 1 (Complete-1), then phases 2-7; the summary is written however the run ends. flow_only (step 2):
     the single entry end to end (the chosen version), the reference controller beside it, nothing else."""
     out.mkdir(parents=True, exist_ok=True)
-    if not flow_only:
+    if not flow_only or os.environ.get("FLOW1_COMPLETE1") == "1":  # Gate-2: also before the dev flow row
         try:
             complete1(engine, json.loads((JOB / COMPLETE1).read_text("utf-8")), out / "complete1", deadline, clock)
         except Exception as exc:  # whatever happens to the side measurement, the matrix runs
             note(out, f"Complete-1 not measured ({type(exc).__name__}: {exc}); the matrix runs")
     runner = Runner(engine, out, deadline, clock)
     try:
-        runner.run(qs, flow_only)
+        runner.run(qs, flow_only, think)
     finally:
         runner.close()
-        result = summary(qs, runner.rows, out, flow_only)
+        result = summary(qs, runner.rows, out, flow_only, think)
         print(f"matrix: {result['rows']} rows, not run {len(result['not_run'])}, cut {runner.cut}", flush=True)
     return result
 
@@ -612,7 +622,8 @@ def run(a) -> None:
             raise SystemExit("REFUSED: controller_b.txt is not the packed one")
         atomic(a.out / "provenance.json", {**prov, "loaded_modules": loaded, "llm_model": engine.llm_model,
                                            "model_name": engine.model_name, "load_s": engine.load_s})
-    session(engine, questions(set(a.ids.split(",")) if a.ids else None, sets), a.out, a.deadline, flow_only=a.flow)
+    session(engine, questions(set(a.ids.split(",")) if a.ids else None, sets), a.out, a.deadline, flow_only=a.flow,
+            think=a.think)
 
 
 def main() -> None:
@@ -624,6 +635,7 @@ def main() -> None:
     ap.add_argument("--deadline")
     ap.add_argument("--ids")
     ap.add_argument("--flow", action="store_true", help="step 2: run only the single entry (flow = chosen, flow2 = reference)")
+    ap.add_argument("--think", action="store_true", help="with --flow: step think = engine.ask(mode=\"think\") (Gate-2)")
     ap.add_argument("--allow-diff", action="append", default=[])
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--demo-manifest", type=Path)
@@ -634,6 +646,8 @@ def main() -> None:
     a.engine = a.engine.resolve()
     if a.sets and a.cmd in ("run", "summary") and not a.flow:
         raise SystemExit("REFUSED: --sets is for the single-entry session (--flow)")
+    if a.think and not a.flow:
+        raise SystemExit("REFUSED: --think is a single-entry session row (--flow --think)")
     if a.cmd == "verify":
         if bad := verify(a.engine, json.loads(a.manifest.read_text()), a.allow_diff, a.out):
             raise SystemExit("REFUSED: the installed engine differs from the packed commit in:\n" + "\n".join(bad)
@@ -648,7 +662,7 @@ def main() -> None:
     elif a.cmd == "summary":
         os.environ["FLOW1_ENGINE"] = str(a.engine)
         result = summary(questions(set(a.ids.split(",")) if a.ids else None, read_sets(a.sets) if a.sets else None),
-                         read_rows(a.out / "matrix.jsonl"), a.out, a.flow)
+                         read_rows(a.out / "matrix.jsonl"), a.out, a.flow, a.think)
         print(f"rows {result['rows']}, not run {len(result['not_run'])}, B capped {len(result.get('b_capped', []))}")
     else:
         a.deadline = float(a.deadline)
