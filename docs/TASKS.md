@@ -32,6 +32,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 **明早第一件事**：確認主機 `stopped`（17:27 是 stopping）；fable-planner 決定 Truth-1 下一步；開打包線 CT-c；sealed-judge 對齊舊封存鍵 R1–R7。
 
+- [x] Truth-1 結案「量測完成、未採用」2026-11-23（fable-planner 裁定 `reviews/2026-11-23-fable-Truth1-next.md`）：同一 27B 判官改一次提示詞翻 8 % 判決、唯一訊號 rd-023 也翻；開發題確認錯誤已 0（rd-023 現在 correct 不是 Truth-1 修的）；封存類別 (d) 推論寫成事實＝0。開關 `DEXRAG_TRUTH1` 維持關、release 不設；11/25 GPU 刪 T8；v1／v2 提示詞凍結留檔。Gate-2 報告照實寫「此類只靠評審抓、無自動核對」，並分列 inference_as_fact 計數。Gate-2 若兩位評審都標 ≥1 → 照實報差距，11/27 後提「Truth-2 換判官」（更強本地模型，與 Reason-R 同場量；基準＝dev_input 335 條＋v1／v2 判決，答對回覆 no ≤2、partial ≤5 % 才採用）。待辦（11/24，haiku-worker）：開關未設跑 test_truth_check／test_mvp4／test_reason1／test_flow／demo/test_demo 記通過數。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
