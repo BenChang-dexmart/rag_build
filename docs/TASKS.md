@@ -27,6 +27,11 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 - [x] Cloud-Trial-1 web＋營運 2026-11-23（f7788d4、80de0c4、919e552、7b13dda；CPU／FakeEngine）：轉人工（tickets、/tickets、/rd/tickets 稽核）、讚倒讚＋試用 NOTICE、worker 未就緒回 503＋Retry-After、回應剝除 trace／truth、trial-report／unanswered／uptime 單元、set-password、make_accounts.sh。新測試 23 個過、既有 deploy 測試無新紅；reviewer 無 🔴（🟡 已修）。待：engine_t48 150／150 等價要在 GPU 主機驗證（本機記憶體不夠）；打包線 install.sh 要啟用 uptime 單元；價格環境變數由 CT-12 填；瀏覽器實點在 features 階段。欄位契約 `docs/briefs/2026-11-23/ct_fields.md`。
 
+- [x] GPU 第 3 場 2026-11-23 17:08–17:18（約 0.2 h，主機自己關機）：Truth-1 T7'（提示詞 v2）規則 (i)(ii) 都不過——rd-023 的錯句改判 yes（變太鬆）、答對回覆被判 no 3 條（上限 2）；依事先寫定的停損，T8 沒跑。結果 `docs/briefs/2026-11-23/truth1_t7.result.md`「T7'」段，commit e712861。
+  依裁定停損：LLM 語意核對路線兩次不過 → **11/24 早上交 fable-planner** 決定：「確定性名稱核對（同語言）」或「生成提示詞加規則」，或 Truth-1 以「量測完成、未採用」結案。Gate-2 前 Truth-1 開關維持關。
+
+**明早第一件事**：確認主機 `stopped`（17:27 是 stopping）；fable-planner 決定 Truth-1 下一步；開打包線 CT-c；sealed-judge 對齊舊封存鍵 R1–R7。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
