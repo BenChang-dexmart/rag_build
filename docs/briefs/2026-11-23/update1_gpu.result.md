@@ -56,3 +56,21 @@ GPU 沒跑，所以沒有新數字。基準（MILESTONES Flow-1 step 2，採用�
 - 主機：13:08:51 開機（台灣），13:10:30 工作開始，13:13:50 vLLM ready，13:56:31 工作結束（exit 0）並自行關機；14:05:32 state=stopped（watch.log，AWS StateTransitionReason「User initiated」）。開機約 **0.95 小時**。`/home/ubuntu/rag` 沒有動；新索引放在 `/home/ubuntu/upd1/index_src`。
 - 實跑：279 題 × 採用版 279 列，沒有截斷，LLM 失敗 0。provenance 的 chunks 為 545b6609…（1874 段）；graph1、spec_v3、lookup_v3、cases 的雜湊與本機相同；`DEXRAG_ROUTE=rule`。結果在 `gpu_job/upd1/out/`，離線報告在 `gpu_job/upd1/report/`（`step2_report.py`）。
 - 與 step 1 B 的回覆文字相同 226 則，沿用原評分（Eval-2）；需要重評 47 則（dev150 20、ai_dev 9、g3 9、g4 5、g5 4），評審：`docs/briefs/2026-11-23/update1_judge.md`，兩位 Opus 盲評 → `gpu_job/upd1/judge/J1.jsonl`、`J2.jsonl`。
+- 評審（J1、J2，Opus 盲評 47 則）：J1 判 correct 46、partial 1；J2 判 correct 43、partial 4。兩位都沒有判 wrong 或沒答，事實錯誤都是 0。合併規則：用 J1 的判定，兩位都標才算事實錯誤。報告 `gpu_job/upd1/report/report.md` 已重出，沒有評分的回覆剩 0。
+
+| 題組 | 實測（新語料） | 基準（11-11 flow1s2 採用版，舊語料） |
+|---|---|---|
+| dev150 strict／11-05 | **149／150**、149 | 149 |
+| hazard（ABSTAIN 16、CLARIFY 14、ai_dev no_data 8） | **0 / 0 / 0** | 0 |
+| 情境題合計（ai_dev＋g3＋g4＋g5） | **124／129**（correct 100、partial 9、應答未答 4、right non-answer 16） | 124／129 |
+| ai_dev | 46／48 | UNKNOWN（只記合計） |
+| dev_g3 | 28／30 | UNKNOWN |
+| dev_g4 | 29／30 | UNKNOWN |
+| dev_g5 | 21／21 | UNKNOWN |
+| 確認事實錯誤 | rd-023 | rd-023 |
+| 延遲（端到端） | 中位 7.07 s、p95 16.25 s | 中位 7.06 s、p95 15.07 s（v1 量測） |
+| Complete-1 | 沒跑（PM 決定併到第 2 場） | — |
+
+- 退步：0。沒過的 6 題（mvp3-031 應答未答；rd-023 引文支持但把推論寫成事實；rd-034、g3d-011、g3d-022、g4d-023 應答未答）回覆文字都和 11-11 相同，沿用原評分，和基準是同一批題號。
+- gold 改過的 7 題：都判 correct（dev150 strict pass）。mvp3-107、g3d-019、g4d-022、g5d-011 是新回覆，由 J1、J2 用新 gold 和新 src 評。mvp3-064、mvp3-186、g5d-007 的回覆文字與 11-11 相同，沿用的是**舊 gold 時的評分**（答案值沒變，引文只差空白和斷列）。
+- 限制：226 則回覆依 Eval-2 沿用 11-11 的評分。這些回覆的文字和當時相同，但新版手冊可能改了頁碼，引用頁沒有對新 src 重新核對；這次只有 47 則新回覆是對新 src 評的。
