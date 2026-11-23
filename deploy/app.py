@@ -27,7 +27,7 @@ from starlette.concurrency import run_in_threadpool
 from jinja2 import DictLoader, Environment
 from markupsafe import Markup, escape
 
-from deploy import docgap, inputs, logstore, worker
+from deploy import docgap, inputs, logstore, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
 from deploy.config import LEVELS, REPO, Config, iso, level_rank, T48_MODES, t48_conf, utcnow
 
@@ -47,9 +47,15 @@ MSG = {"rejected_input": "問題太長，請縮短", "empty": "請輸入問題",
        "error": "系統錯誤，請稍後再試",
        # Prod-1 (t48) fixed messages, zh only (item 6); nothing from an exception reaches the client
        "invalid": "輸入格式不正確", "level": "您的帳號權限無法使用此服務",
-       "error_llm": "語言模型暫時無法連線，請稍後再試", "error_timeout": "回答逾時，請稍後再試", "error_internal": "系統錯誤，請稍後再試"}
+       "error_llm": "語言模型暫時無法連線，請稍後再試", "error_timeout": "回答逾時，請稍後再試", "error_internal": "系統錯誤，請稍後再試",
+       "WorkerUnavailable": "系統啟動中，請稍後再試"}  # Cloud-Trial-1 CT-15
 T48_SCHEMA = 3  # the t48 response / record schema (item 5 completes the record; 3: Flow-1 adds `flow`)
-T48_HTTP = {"error_llm": 503, "error_timeout": 504, "error_internal": 500}
+T48_HTTP = {"error_llm": 503, "error_timeout": 504, "error_internal": 500, "WorkerUnavailable": 503}
+# CT-15: the worker cannot be reached (restarting) or answers that it is not ready yet (WorkerNot<State>, worker.py) ->
+# 503 + Retry-After, never 500; the record keeps the original error_class
+WORKER_RETRY_AFTER = "15"
+# Cloud-Trial-1 (Answer-1 review): engine-internal reply keys, kept in the record and never sent to the user
+INTERNAL_REPLY_KEYS = ("trace", "truth")
 # item 17: every request record carries all of these keys (None when not applicable)
 REQUEST_FIELDS = ("request_id", "user", "user_level", "role", "client_ip", "ts_start", "ts_end", "question", "question_nfkc",
                   "n_tokens_rr", "pii_flag", "mode", "release_id", "tier_map_sha256", "tier_corpus_sha256", "query_tokens",
@@ -65,7 +71,8 @@ TEMPLATES = {
 td{border:1px solid #ccc;padding:2px 4px}.notice{color:#555;font-size:.9rem}.hidden{display:none}</style></head><body>
 {% if user %}<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}">{{ user.display_name }}（{{ user.role }}）
 <a href="/">查詢</a> <a href="/history">我的紀錄</a>{% if user.role == 'admin' %} <a href="/admin">管理</a>{% endif %}
-{% if user.role in ('curator','rd') %} <a href="/rd">文件缺口</a>{% endif %} <button>登出</button></form>{% endif %}
+{% if user.role in ('curator','rd') %} <a href="/rd">文件缺口</a>{% endif %} <a href="/tickets">我的工單</a>
+{% if user.role in ('rd','admin') %} <a href="/rd/tickets">轉人工佇列</a>{% endif %} <button>登出</button></form>{% endif %}
 {% block body %}{% endblock %}</body></html>""",
     "login.html": """{% extends "base.html" %}{% block body %}<h1>登入</h1>{% if error %}<p>{{ error }}</p>{% endif %}
 <form method="post" action="/login"><input type="hidden" name="csrf" value="{{ pre }}"><label>帳號 <input name="username"></label>
@@ -171,7 +178,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                           clock=lambda: clock().timestamp())
     index = Index()
     index.load(cfg.logs)
-    env = Environment(loader=DictLoader(TEMPLATES), autoescape=True)
+    env = Environment(loader=DictLoader(TEMPLATES | tickets.TEMPLATES), autoescape=True)
     env.globals["render"] = render_text
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store, app.state.auth, app.state.index, app.state.release = store, auth, index, release
@@ -241,8 +248,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     def healthz():
         return {"ok": True}
 
-    @app.get("/readyz")
-    def readyz():
+    def ready_status() -> tuple[dict, bool]:
         out, ok = {"log_writable": False, "workers": {}}, True
         try:
             out["log_writable"] = store.fd is not None and store.active.exists()
@@ -259,7 +265,22 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             ok &= st.get("state") == "ready" and bool(st.get("warm")) and bool(st.get("manifest_ok"))
             ok &= not t48 or st.get("llm_ok") is True  # item 6: the worker probes the LLM endpoint
         out["ready"] = bool(ok)
+        return out, bool(ok)
+
+    @app.get("/readyz")
+    def readyz():
+        out, ok = ready_status()
         return JSONResponse(out, status_code=200 if ok else 503)
+
+    def mark_ready_once(state: dict) -> bool:
+        """CT-10': the first time this process is ready, one `web_ready` line in <state>/run/uptime.jsonl (boot -> usable)."""
+        if state.get("done") or not ready_status()[1]:
+            return False
+        from deploy import ops
+        ops.uptime_append(cfg, "web_ready", clock(), pid=os.getpid())
+        state["done"] = True
+        return True
+    app.state.mark_ready_once = mark_ready_once
 
     # --- login ---
     @app.get("/login")
@@ -442,7 +463,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                "release_id": release["release_id"], "record_level": lv, "question": q[:mx], "question_nfkc": n[:mx],
                "question_truncated": True if why == "chars" else None, "pii_flag": inputs.pii_flag(n),
                "state": st if why is None else None, "question_asked": None, "route_kind": None, "outcome": None,
-               "reply": None, "claims": None, "flow": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None}
+               "reply": None, "claims": None, "flow": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None,
+               "trace": None, "truth": None}  # Cloud-Trial-1: engine-internal, record only (INTERNAL_REPLY_KEYS)
         lat = {"input_check_ms": round((time.perf_counter() - pt0) * 1000, 1)}
         code, body, hdr = 200, dict(base), {}
         if why:
@@ -477,8 +499,10 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                         "reply": reply.get("reply"),
                         "claims": [{k: c.get(k) for k in ("text", "doc_id", "pages", "quote")} for c in reply.get("claims") or []],
                         "dropped_claims": resp.get("dropped_claims"), "chunk_ids": resp.get("chunk_ids"),
-                        "timings": reply.get("timings"), "model": reply.get("model"), "flow": reply.get("flow")}
-                body = reply | base | {"question": resp["question"]}
+                        "timings": reply.get("timings"), "model": reply.get("model"), "flow": reply.get("flow"),
+                        "trace": reply.get("trace"), "truth": reply.get("truth")}
+                body = ({k: v for k, v in reply.items() if k not in INTERNAL_REPLY_KEYS} | base
+                        | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])})
             elif s_ == "rejected_input":  # the merged question is over the limit (checked in the worker)
                 code, body = 413, body | {"status": s_, "message": MSG["rejected_input"]}
             elif s_ == "rejected_busy":
@@ -486,14 +510,19 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             elif s_ == "refused_guard":
                 code, body = 503, body | {"status": s_, "message": MSG["refused_guard"]}
             else:
-                cls = resp.get("error_class") if resp.get("error_class") in T48_HTTP else "error_internal"
+                raw_cls = resp.get("error_class") or ""
+                cls = ("WorkerUnavailable" if raw_cls.startswith("WorkerNot") else raw_cls) if raw_cls in T48_HTTP \
+                    or raw_cls.startswith("WorkerNot") else "error_internal"
                 code, body = T48_HTTP[cls], body | {"status": cls, "message": MSG[cls]}
+                if cls == "WorkerUnavailable":
+                    hdr = {"Retry-After": WORKER_RETRY_AFTER}
         if rec["status"] not in ("ok",):
             rec["outcome"] = rec["error_class"] if rec["status"] == "error" else rec["status"]
         lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)
         rec |= {"ts_end": iso(clock()), "latency_ms": lat}
         store.append(rec)
         index.add(rec)
+        ticket_state.add(rec)  # the reply's ticket_offer, recorded with the ticket when the asker opens one
         return code, body, hdr
 
     page_html = (REPO / "demo" / "static" / "index.html").read_text("utf-8") if t48 else None
@@ -641,8 +670,12 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         views = [(p.name, p.read_text("utf-8")) for p in sorted(cfg.rd.glob(f"*{lv}*"))] if cfg.rd.exists() else []
         return page(request, "rd.html", user=u, csrf=s["csrf"], level=lv, views=views)
 
+    ticket_state = tickets.mount(app, store=store, index=index, clock=clock, need=need, page=page, form=form,
+                                 read_body=read_body, notice=NOTICE)
+
     if scheduler:
         threading.Thread(target=_scheduler, args=(cfg, store, clock, t48), daemon=True).start()
+        threading.Thread(target=_ready_watch, args=(mark_ready_once,), daemon=True).start()
     return app
 
 
@@ -711,6 +744,16 @@ def scheduler_tick(cfg: Config, store: logstore.LogStore, now: dt.datetime, stat
         store.close_day()
         done.append("close_day")
     return done
+
+
+def _ready_watch(mark_ready_once, every_s: float = 5.0) -> None:
+    state: dict = {}
+    while not state.get("done"):
+        try:
+            mark_ready_once(state)
+        except Exception:  # noqa: BLE001 — a failed write is retried on the next tick
+            pass
+        time.sleep(every_s)
 
 
 def _scheduler(cfg: Config, store: logstore.LogStore, clock, t48: bool = False) -> None:

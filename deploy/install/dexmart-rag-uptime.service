@@ -1,0 +1,25 @@
+# Cloud-Trial-1 CT-10': host up time for the trial report (boot line at start, shutdown line at stop). Not started by
+# install.sh: `systemctl enable --now dexmart-rag-uptime.service` (install.sh --enable-at-boot, CT-3').
+[Unit]
+Description=Dexmart RAG up-time log (boot / shutdown lines)
+RequiresMountsFor=/var/lib/dexmart-rag
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=dexrag
+Group=dexrag
+EnvironmentFile=/etc/dexmart-rag.env
+ExecStart=/bin/sh /opt/dexmart-rag/app/deploy/install/dexrag-uptime boot
+ExecStop=/bin/sh /opt/dexmart-rag/app/deploy/install/dexrag-uptime shutdown
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ReadWritePaths=/var/lib/dexmart-rag
+
+[Install]
+WantedBy=multi-user.target

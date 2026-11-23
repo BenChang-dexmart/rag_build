@@ -29,7 +29,7 @@ from deploy.config import REPO, T48, TZ
 from deploy.tests import helpers as H
 
 ANSWER = {"status": "answer", "reply": "synthetic", "claims": [], "timings": {"total_s": 0.0}, "model": "fake"}
-ADDED = {"request_id", "schema_version", "release_id", "question"}  # item 3: added to the DEMO /ask JSON
+ADDED = {"request_id", "schema_version", "release_id", "question", "ticket_offer"}  # item 3 (+ Cloud-Trial-1 CT-7')
 ERROR_KEYS = {"request_id", "schema_version", "release_id", "status", "message"}
 FLOW_REASON = "合成控制理由甲子乙丑丙寅丁卯"  # Flow-1: the controller's model-written reason (a text field)
 

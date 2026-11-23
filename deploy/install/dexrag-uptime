@@ -1,0 +1,10 @@
+#!/bin/sh
+# Cloud-Trial-1 CT-10': one line per boot / shutdown in <state>/run/uptime.jsonl (dexmart-rag-uptime.service).
+# deploy.ops trial-report turns the lines into hours per Taiwan day; the web process adds `web_ready` itself.
+#   dexrag-uptime boot|shutdown
+set -eu
+case "${1:-}" in boot|shutdown) ;; *) echo "usage: dexrag-uptime boot|shutdown" >&2; exit 2;; esac
+d="${DEXRAG_STATE:-/var/lib/dexmart-rag}/run"
+mkdir -p "$d"
+umask 077
+printf '{"event":"%s","ts":"%s"}\n' "$1" "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)" >> "$d/uptime.jsonl"

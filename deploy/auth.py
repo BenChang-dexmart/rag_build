@@ -3,6 +3,7 @@ lockout, CSRF, roles, user levels and the chained user-level audit (audit_tiers.
 
   python3 -m deploy.auth add <username> --display-name N --role staff|curator|rd|admin --level L3   (password on stdin)
   python3 -m deploy.auth set-level <username> L3 --actor A --confirmed-by B --reason TEXT
+  python3 -m deploy.auth set-password <username> [--actor A]   (password on stdin; Cloud-Trial-1 CT-6': reset + unlock)
 """
 from __future__ import annotations
 
@@ -89,6 +90,20 @@ class Auth:
             u[username] = {"display_name": display_name, "role": role, "level": level, "scrypt": hash_password(password),
                            "failed": 0, "locked_until": 0, "created": iso(utcnow())}
             self._save_users(u)
+
+    def set_password(self, username: str, password: str, actor: str) -> dict:
+        """CT-6' (Fable 11-23): an admin resets a password (forgotten or locked out); the lock and failure count are
+        cleared. Sessions already open stay open (the web process holds them). Recorded in audit_tiers.jsonl."""
+        if len(password) < self.cfg.password_min:
+            raise AuthError(f"password must have at least {self.cfg.password_min} characters")
+        with self._locked():
+            u = self.users()
+            if username not in u:
+                raise AuthError("unknown user")
+            u[username] |= {"scrypt": hash_password(password), "failed": 0, "locked_until": 0}
+            rec = audit_append(self.cfg, {"kind": "user_password_reset", "actor": actor, "ts": iso(utcnow()), "target": username})
+            self._save_users(u)
+            return rec
 
     def user(self, username: str) -> dict | None:
         x = self.users().get(username)
@@ -231,6 +246,9 @@ def main() -> int:
     a2.add_argument("--actor", required=True)
     a2.add_argument("--confirmed-by", required=True)
     a2.add_argument("--reason", required=True)
+    a3 = sub.add_parser("set-password")
+    a3.add_argument("username")
+    a3.add_argument("--actor", default=os.environ.get("SUDO_USER") or os.environ.get("USER") or "unknown")
     a = ap.parse_args()
     cfg = Config.from_env()
     cfg.ensure()
@@ -239,6 +257,10 @@ def main() -> int:
         pw = getpass.getpass("password: ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
         au.add_user(a.username, pw, a.display_name, a.role, a.level)
         print(json.dumps({"added": a.username, "role": a.role, "level": a.level}))
+    elif a.cmd == "set-password":
+        pw = getpass.getpass("new password: ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
+        r = au.set_password(a.username, pw, a.actor)
+        print(json.dumps({"password_reset": a.username, "seq": r["seq"]}))
     else:
         r = au.set_level(a.username, a.level, a.actor, a.confirmed_by, a.reason)
         print(json.dumps({"seq": r["seq"], "old": r["old_level"], "new": r["new_level"]}))

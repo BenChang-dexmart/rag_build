@@ -278,6 +278,19 @@
     *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   }
 .ev-head-text { min-width: 0; }  /* was an inline style attribute, which the service's CSP blocks (Prod-1 item 10) */
+/* trial-actions style (Cloud-Trial-1): notice bar, feedback and hand-off row under each reply */
+.trial-notice { position: sticky; top: var(--top); z-index: 5; background: var(--warn-soft); border-bottom: 1px solid var(--warn-line);
+  color: var(--warn); font-size: 13px; padding: 6px 16px; text-align: center; }
+.trial-notice a { color: var(--info); margin-left: 8px; }
+.trial-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.trial-actions button { font: inherit; font-size: 13px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2);
+  border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+.trial-actions button.picked { background: var(--accent-soft); border-color: var(--accent-line); }
+.trial-actions button.offer { background: var(--info-soft); border-color: var(--info); color: var(--info); font-weight: 600; }
+.trial-box { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.trial-box select, .trial-box textarea { font: inherit; font-size: 13px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 4px 6px; }
+.trial-box .trial-note { color: var(--warn); font-size: 12px; }
+.trial-msg { color: var(--muted); font-size: 12px; }
 </style>
 </head>
 <body>
@@ -291,6 +304,7 @@
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke-linecap="round"/></svg>新對話
   </button>
 </header>
+<div class="trial-notice hidden" id="trial-notice">提問會連同您的姓名記錄，用於改善技術文件；請勿貼上客戶個人資料。<a href="/tickets">我的工單</a></div>
 
 <main class="conversation" id="conversation">
   <section class="welcome" id="welcome">
@@ -707,6 +721,7 @@
     view.bubble.appendChild(renderAnswer(answer));
     const sources = renderSources(answer);
     if (sources) view.bubble.appendChild(sources);
+    trialActions(view.bubble, data);  // Cloud-Trial-1: feedback and hand-off (trial-actions block)
     // Long answers are read from the top, so bring the answer's start into view.
     scrollNewest(view.article, "start");
     return view.article;
@@ -779,6 +794,88 @@
     }
   }
   // ask-service end
+
+  // trial-actions begin (Cloud-Trial-1 CT-8', CT-7', CT-11(b); deploy/tests/test_tickets.py checks it). Shown only behind
+  // the service (a session CSRF token): demo/server.py serves this page without /api/session, /api/feedback or /api/tickets.
+  const TRIAL_NOTICE = "提問會連同您的姓名記錄，用於改善技術文件；請勿貼上客戶個人資料。";
+  const FEEDBACK_CATEGORIES = [["wrong_fact", "內容有誤"], ["wrong_product", "產品不對"], ["missing_info", "缺少資訊"],
+    ["not_in_docs", "手冊沒有"], ["outdated_doc", "資料過舊"], ["bad_citation", "引用不對"], ["unclear", "看不懂"], ["other", "其他"]];
+  const TICKET_CATEGORIES = [["engineering", "技術（工程）"], ["sales", "業務"]];
+  sessionReady.then(function () { if (csrfToken) $("trial-notice").classList.remove("hidden"); });
+  async function postJSON(url, body) {
+    const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+                                        body: JSON.stringify(body) });
+    const data = await response.json().catch(function () { return {}; });
+    return { status: response.status, data: data };
+  }
+  function selectOf(options, value, blank) {
+    const sel = document.createElement("select");
+    if (blank) sel.appendChild(new Option(blank, ""));
+    options.forEach(function (o) { sel.appendChild(new Option(o[1], o[0], false, o[0] === value)); });
+    return sel;
+  }
+  function trialActions(bubble, data) {
+    if (!csrfToken || !data || !data.request_id) return;
+    const rid = data.request_id;
+    const row = node("div", "trial-actions");
+    const up = node("button", "", "👍");
+    const down = node("button", "", "👎");
+    const hand = node("button", data.ticket_offer ? "offer" : "", data.ticket_offer ? "建議轉人工" : "轉人工");
+    const msg = node("span", "trial-msg", "");
+    [up, down, hand].forEach(function (b) { b.type = "button"; row.appendChild(b); });
+    up.title = "有幫助"; down.title = "沒幫助或有錯";
+    row.appendChild(msg);
+    let box = null;
+    function close() { if (box) { box.remove(); box = null; } }
+    async function rate(rating, category, text) {
+      const r = await postJSON("/api/feedback", { request_id: rid, rating: rating, category: category || null,
+                                                  correction_text: text || null });
+      msg.textContent = r.status === 200 ? "已收到回饋，謝謝。" : (r.status === 413 ? "意見太長（上限 2000 字）。" : "回饋未送出，請稍後再試。");
+      if (r.status === 200) { up.classList.toggle("picked", rating === "up"); down.classList.toggle("picked", rating === "down"); close(); }
+    }
+    function ticketBox(source) {
+      close();
+      box = node("div", "trial-box");
+      box.appendChild(node("div", "trial-note", "轉給同仁處理。" + TRIAL_NOTICE));
+      const cat = selectOf(TICKET_CATEGORIES, data.ticket_offer || "engineering");
+      const note = document.createElement("textarea");
+      note.maxLength = 2000; note.rows = 2; note.placeholder = "補充說明（選填）";
+      const send = node("button", "", "建立工單");
+      send.type = "button";
+      send.addEventListener("click", async function () {
+        send.disabled = true;
+        const r = await postJSON("/api/tickets", { request_id: rid, category: cat.value, ticket_note: note.value || null, source: source });
+        send.disabled = false;
+        if (r.status === 200 || r.status === 409) {
+          msg.textContent = (r.status === 200 ? "已建立工單 " : "這一題已有工單 ") + (r.data.ticket || "") + "，回覆會出現在「我的工單」。";
+          hand.disabled = true;
+          close();
+        } else {
+          msg.textContent = typeof r.data.message === "string" ? r.data.message : "工單未建立，請稍後再試。";
+        }
+      });
+      [cat, note, send].forEach(function (el) { box.appendChild(el); });
+      row.appendChild(box);
+    }
+    up.addEventListener("click", function () { rate("up"); });
+    down.addEventListener("click", function () {
+      close();
+      box = node("div", "trial-box");
+      const cat = selectOf(FEEDBACK_CATEGORIES, "", "問題類別（選填）");
+      const text = document.createElement("textarea");
+      text.maxLength = 2000; text.rows = 2; text.placeholder = "哪裡不對？（選填，請勿貼上客戶個人資料）";
+      const send = node("button", "", "送出");
+      const toHand = node("button", "", "轉人工");
+      send.type = "button"; toHand.type = "button";
+      send.addEventListener("click", function () { rate("down", cat.value, text.value); });
+      toHand.addEventListener("click", function () { rate("down", cat.value, text.value).then(function () { ticketBox("feedback"); }); });
+      [cat, text, send, toHand].forEach(function (el) { box.appendChild(el); });
+      row.appendChild(box);
+    });
+    hand.addEventListener("click", function () { ticketBox("reply"); });
+    bubble.appendChild(row);
+  }
+  // trial-actions end
 
   function setBusy(value) {
     busy = value;

@@ -207,8 +207,11 @@ class EngineBase(unittest.TestCase):
         return ca, a, ha, cb, b, list(seen)
 
     def same(self, ca, a, ha, cb, b, hb, want_q: str) -> bool:
-        return (ca == cb == 200 and ha == hb and core(a) == core({k: v for k, v in b.items() if k not in
-                                                                  ("request_id", "schema_version", "release_id", "question")})
+        # Cloud-Trial-1: the service strips the engine-internal keys (A.INTERNAL_REPLY_KEYS) and adds ticket_offer
+        return (ca == cb == 200 and ha == hb
+                and core({k: v for k, v in a.items() if k not in A.INTERNAL_REPLY_KEYS})
+                == core({k: v for k, v in b.items() if k not in ("request_id", "schema_version", "release_id", "question",
+                                                                 "ticket_offer")})
                 and b.get("question") == want_q)
 
 

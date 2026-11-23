@@ -23,7 +23,8 @@ from deploy import logstore
 from deploy.config import Config, write_private
 
 FIELDS = ["question", "question_nfkc", "user.display_name", "correction_text", "answer", "query_tokens", "identifiers", "hit_terms", "package_id",
-          "question_asked", "state", "reply", "claims", "flow"]  # Prod-1 item 5: schema 2 (t48) text fields; Flow-1: flow (schema 3)
+          "question_asked", "state", "reply", "claims", "flow",  # Prod-1 item 5: schema 2 (t48) text fields; Flow-1: flow (schema 3)
+          "trace", "ticket_note", "ticket_answer"]  # Cloud-Trial-1: engine trace, ticket texts
 
 
 def request_ids_of(cfg: Config, username: str) -> set[str]:

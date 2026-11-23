@@ -1,4 +1,4 @@
-# Deploy-1 item 25: daily summary (numbers and the anchor line only) for the operator.
+# Deploy-1 item 25: daily summary (numbers and the anchor line only) for the operator; Cloud-Trial-1: the trial report.
 [Unit]
 Description=Dexmart RAG daily summary
 
@@ -9,6 +9,9 @@ Group=dexrag
 EnvironmentFile=/etc/dexmart-rag.env
 WorkingDirectory=/opt/dexmart-rag/app
 ExecStart=/opt/dexmart-rag/venv/bin/python -m deploy.ops daily
+# Cloud-Trial-1 CT-10': the whole trial report from DEXRAG_TRIAL_START to yesterday, rebuilt every run (a day the host
+# was off is never missed). "-": a host without DEXRAG_TRIAL_START (exit 2) does not fail the daily summary above.
+ExecStart=-/opt/dexmart-rag/venv/bin/python -m deploy.ops trial-report
 UMask=0077
 NoNewPrivileges=yes
 ProtectSystem=strict
