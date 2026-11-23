@@ -49,3 +49,11 @@
 - 注意（不是規則，給 T8）：lenient 下 g3d-026 仍會變拒答（唯一一條 claim 判 no），這會觸發 T8 退回條件 (a)，T8 前要看這一條。
 - 封存側：今晚沒跑（PM：TRUTH1_SEALED 不設）。
 - 原始檔：`gpu_job/truth1/out/truth1/`（verdicts.jsonl、provenance.json），報告 `gpu_job/truth1/t7report/report.json`。
+
+## T7'（提示詞 v2，GPU 第 3 場，2026-11-23）
+
+- 修訂（唯一一次，tuned on dev）：`llm1_prompts/truth/verify.txt` v2（sha256 713cf475…），v1 存為 `verify.v1.txt`（3c0bf682…）。看了 2 條 no（g3d-026#1、rd-013#3）與隨機抽 10 條「correct 回覆裡的 partial」（seed 7）。共同原因：判官把「同一件事的另一種說法」當成多出來的內容——否定改寫（「除 PDO 外都可通訊」↔「PDO 被禁止」）、單位／記號換寫（mm2／mm²、msec）、依表格欄名讀格子（「Maximum」欄讀成最大值）、重述題目自己給的主詞（產品、模式、參數設定）。v2 把這四類明列為 yes，連結規則保留。
+- 場次：commit ed130d5（從乾淨 worktree 打包），17:08:36 開機、17:13:50–17:18:07 T7'、gate 不過，17:18:17 工作結束、主機自行關機。
+- 判決：yes 253、partial 79、no 3；失敗 0；221／221。
+- 規則：**(i) 不過**——rd-023 的 02-01 那條 v1 判 partial、v2 判 **yes**（「重述題目的主詞」那條讓「題目說的上限＝02-01」被放行）。**(ii) 不過**——correct 回覆裡 no 3 條（rd-013#3、rd-016#2、rd-016#3；rd-016 兩條是「若使用 Multi-drive（Lite）功能碼…」，引文是功能碼表的列，v1 判 partial）。(iii) strict 50 題變拒答／lenient 0；(iv) partial 23.6 %。g3d-026#1 由 no 變 yes。
+- 依規則 (i)(ii)：提示詞修訂已用掉且不過 → **T8 不跑**（主機 gate 判定，matrix 沒跑），交 `fable-planner` 決定備案（確定性名稱核對，或生成提示詞加規則），或依裁定「開關維持關，Truth-1 以量測完成、未採用結案」。

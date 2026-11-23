@@ -20,7 +20,9 @@
 
 只記錄不判：延遲中位／p95 增量；出現推論行的題數。
 
-## 結果（跑完填）
+## 結果（2026-11-23）
+
+**T8 沒有跑。** GPU 第 3 場的 T7'（提示詞 v2）規則 (i)(ii) 都不過（rd-023 的 02-01 判 yes；correct 回覆裡 no 3 條），主機上的 gate 依事先寫定的規則停在 T7'，沒有跑 matrix，17:18:17 工作結束並自行關機。細節見 `truth1_t7.result.md`「T7'」段。下一步交 `fable-planner`。下面「明早取回步驟」不再需要（結果已在本機關機前取回 `gpu_job/truth1t8/`）。
 ### 本機關機時的狀態與明早取回步驟（2026-11-23 17:12 寫）
 
 - GPU 第 3 場：17:08:36 開機（台灣），17:10:30 工作開始（session 20261123T091030-2405）。啟動指令 `FLOW1_REPO=/data/tmp/dx/gpu3 bash flow1s2_launch.sh --upd1 --truth1-t8 21:15 150`，commit ed130d5（從乾淨 worktree `/data/tmp/dx/gpu3` 打包；主 repo 裡別的 agent 未提交的 `deploy/` 檔沒有動）。提示詞 v2（verify.txt sha256 713cf475…；v1 存為 verify.v1.txt）。
