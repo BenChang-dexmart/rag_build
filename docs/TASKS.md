@@ -11,6 +11,10 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 - 11-23 11:20 狀態：語料 R5／R6（38af7cb）與衍生資料最後建置（0ffeace，spec 252、graph 2380、lookup 5281、chunks 1874）完成。進行中：flow1↔master 合併＋GPU 第 1 場（Opus，一個 agent）；Truth-1、Cloud-Trial-1 規格挑戰（fable-planner）；語料修正審核。Select-1（7 條）與 Answer-1（6 條）草稿已到，範圍由 PM 併成一條「產品辨識＋反問條件＋選型比對」開發線，不另開挑戰（操作員 11-23「省一點 token」）。待辦：衍生資料審核第 4 輪剩 1 點（R3 註記旁的舊瓦數被引用時要附「以新版規格書為準」提醒）；`verify.UNCERTAIN` 補兩種新註記；封存答案鍵對齊 R1–R6（11/25 封存回歸前）。
 
+- [x] flow1↔master 合併 2026-11-23：合併 commit 584000d（訊息誤寫成審核檔，內容是合併；沒改寫歷史）、後續修正 8cf3b52；無文字衝突；註記處理保留；沒有因合併才失敗的測試（原本就失敗的清單在 `docs/briefs/2026-11-23/update1_gpu.result.md`：fact3 12 個、fact4 語料計數、test_prod1_job fix4、test_t48 test_11 等，多數是舊索引期望值，重建索引後再看）；7 題 gold 引文改成新版寫法（答案值不變），gold 全數對得上（mvp3_dev 150、ai_dev 108、g3 36、g4 30、g5 21）。本機離線結果。
+- [ ] GPU 第 1 場 2026-11-23 13:05 改道：現成啟動器把舊索引（1850 段）寫死，新索引 1874 段會被拒跑。PM 決定最小改動：新 chunks 與 index/*.jsonl 傳到主機獨立目錄 `/home/ubuntu/upd1/`、主機即時重算向量與重排，只跑開發題回歸；不動主機原安裝目錄。建索引接回打包與 Complete-1 併到 11/24 打包線與第 2 場。
+- 11/24 上午一批的 PM 待辦與三份規格裁定摘要：`docs/briefs/2026-11-23/pm_pending.md`（M1-UM 位址收尾、R3 提醒文字、verify.UNCERTAIN、MILESTONES 補 Corpus-Update-1、封存鍵對齊 R1–R6；Truth-1 與 Cloud-Trial-1 裁定；Answer-1＋Select-1 併一條線）。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
