@@ -30,7 +30,7 @@
 | 項目 | 數量 |
 |---|---|
 | 正例（`expected_gate: PASS`、`type: fact`） | 68 |
-| — 不寫產品、也不寫協定名稱（不含 CANopen／CiA 402／CIA402／MIT） | 35 |
+| — 不寫產品、也不寫協定名稱（不含 `corpus_v3/product_registry.json` 裡 canopen／cia402／omx 的任何別名，包括 SDO／PDO／NMT，也不含 MIT） | 35 |
 | — 不寫產品，但寫了協定名稱 | 17 |
 | — 寫了產品型號，答案在共用 CANopen 手冊 | 16 |
 | ABSTAIN（`type: no_data`，手冊沒寫） | 5 |
@@ -38,10 +38,14 @@
 | 英文題（canopen-en 10 題＋負例 2 題） | 12 |
 
 - **寫了產品的 16 題**：都來自 canopen 手冊的產品章節（DEV／M0X／BVP／OMSX OD 與 DEV 範例）。題目用手冊裡實際出現的名稱：`DEV`、`M0X`、`BVP`、`BVPC-F190CE`、`OMS1`、`OMS1C-N010RE`。
+  - 除了 `M0X`，其餘都在 `corpus_v3/product_registry.json` 的別名表裡，checker 會印出 `products_not_in_registry`。
   - 這些物件（例如 1017h、3033h、1A02h、300Ah、3046h、305Bh）以 grep 確認只出現在 canopen-zh／en，產品自己的手冊裡沒有，所以答案只在共用手冊。
 - **不寫產品的題目**：只從與產品無關的章節出，包括 ch 2–8、15–17 與 cia402。產品章節的頁面一律寫產品名，不會出成沒寫產品卻其實要反問的題。
+  - 第 16 章 3 題（dp-024／025／026）引用的列，已用程式逐列比對 DEV／BVP／OMSX 章節同一個 index、sub-index、09-26 子表，內容一致。
+  - 但 DEV 的 RPDO3 多一項，所以 dp-024 問的是「前兩個項目」。
 - **twin 引文**：canopen-zh 第 17 章與 cia402 內容重複。若引文逐字出現在另一本，會把那一頁一併列入 gold，共 34 筆，避免引用另一本被算成沒命中。
 - **ABSTAIN**：題目是 LSS、CAN FD、EtherCAT Distributed Clock、SDO block transfer、匯流排長度。`abstain_terms` 的每個詞都已確認不出現在全部 28 份 `corpus_v3/src/*.md`，不分大小寫，由 checker 自動驗證。
+  - 另外人工看過近似詞：「線長」只出現在剝線長度；canopen 手冊只在 abort code 表提到「block mode only」，沒有 block transfer 的段數。
 - **CLARIFY**：題目是 1008h 設備名稱、1002h 參考值、1003h 錯誤碼格式、100Ah 韌體版本字串、09-26=1 時 1601h 的第一項。`gold` 列出每個候選產品各自的引文，至少來自 2 個不同頁面，內容也不同。
 - 欄位：`id, question, lang, type, products, gold[{doc_id,page,quote}], expected, expected_gate, notes`，ABSTAIN 題另有 `abstain_terms`。
   - 欄位沿用 `eval/graph1/dev_g3.jsonl`／`dev_g5.jsonl`（`type: fact`），`products` 與 `no_data` 沿用 `eval/reason1/ai_dev.jsonl`。
@@ -69,4 +73,6 @@
 
 - 題目與答案鍵（`expected`）是出題者自己寫的，還沒有經過另一位審核。
 - 刻意避開手冊前後不一致的地方，因此沒出 Inhibit time 單位的題（0.1 ms 與 0.1 us 混用），也沒出 PT 模式 6071h 的單位題（千分之額定電流與額定扭矩混用）。
-- `M0X` 是手冊的章節名稱（「M0X OD」），不在 `product_registry.json` 的別名表裡；系統能不能把它辨識成產品，這裡沒有驗證。
+- `M0X` 是手冊的章節名稱（「M0X OD」），不在 `corpus_v3/product_registry.json` 的別名表裡。
+  - 它的 1008h 範例是 "01-M1S-K010R"，可能就是 M1，但手冊沒有明說，所以沒有改名。
+  - 因此 dp-015、dp-016、dp-048 這 3 題同時在測路由能不能辨識這個名稱，不只是測共用手冊的檢索。

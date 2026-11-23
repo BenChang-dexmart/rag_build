@@ -18,7 +18,9 @@ from check_mvp_questions import DOCS, ROOT, page, ws  # noqa: E402
 
 PROTO = {"canopen-zh", "canopen-en", "cia402"}
 CJK = re.compile(r"[㐀-鿿豈-﫿]")
-PROTO_NAME = re.compile(r"CANopen|CiA ?402|CIA402|\bMIT\b", re.I)
+_REG = json.loads((ROOT / "product_registry.json").read_text(encoding="utf-8"))["products"]
+_PROTO_ALIASES = [a for k in ("canopen", "cia402", "omx") for a in _REG[k]["aliases"]]  # incl. SDO/PDO/NMT
+PROTO_NAME = re.compile(r"(?<![0-9A-Za-z])(?:" + "|".join(map(re.escape, _PROTO_ALIASES)) + r"|MIT)(?![0-9A-Za-z])", re.I)
 KEYS = {"id", "question", "lang", "type", "products", "gold", "expected", "expected_gate", "notes"}
 
 
@@ -63,6 +65,8 @@ def main(path):
         "pass_with_product": sum(bool(r["products"]) for r in pos),
         "pass_no_product_no_protocol_name": sum(not r["products"] and not PROTO_NAME.search(r["question"]) for r in pos),
         "pass_no_product_with_protocol_name": sum(not r["products"] and bool(PROTO_NAME.search(r["question"])) for r in pos),
+        "products_not_in_registry": sorted({p for r in rows for p in r["products"]
+                                            if not any(p.lower() == a.lower() for v in _REG.values() for a in v["aliases"])}),
         "gold_quotes": sum(len(r["gold"]) for r in rows),
         "twin_gold_added": sum(1 for r in pos for g in r["gold"][1:] if g["doc_id"] != r["gold"][0]["doc_id"]),
     }
