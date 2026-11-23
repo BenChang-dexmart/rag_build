@@ -239,7 +239,6 @@
 | dev-um-en | p16 | user sernario | misspelled (notes) |
 | dev-um-en | p16 | ParameterM1/M2 | reference as printed; notes give no reason |
 | dev-um-en | p16 | slight-position-keeping | reference as printed; notes give no reason |
-| dev-um-en | p17 | 04-01~04-04 EEP 0400h ~ 0404h；04-05~04-08 EEP 0404h ~ 0407h | overlapping register ranges (notes) |
 | dev-um-en | p20 | Accelration | misspelled (notes) |
 | dev-um-en | p20 | votlage | misspelled (notes) |
 | dev-um-en | p20 | M2 Speed No.3 register 3F13F | 5-character register value; notes give no reason |
@@ -561,7 +560,7 @@ Page numbers are PDF pages (zh / en). All rows confirmed with pdftotext on both 
 | A1 alarm code register, monitor-data column | 45 | absent (only 0003h / 0013h listed) | 46 | M1 4601h, M2 4A01h | |
 
 ### dev-um zh/en
-Tables compared: 34; mismatches: 14
+Tables compared: 34; mismatches: 13（M1 緩加速 04-05~04-08／ACC Time Rate 列已依 2026-11-23 修正清單 R5 移除）
 
 Editions differ in revision (zh UM-01-S0700 Rev 1.0, en UM-01-S0631 Rev 1.1); every row below was checked in both PDFs with pdftotext -layout and both print it this way (no cleaning errors found).
 
@@ -572,7 +571,6 @@ Editions differ in revision (zh UM-01-S0700 Rev 1.0, en UM-01-S0631 Rev 1.1); ev
 | 3.3.4 CN4 pin R+ / R- resistor spec | 9 | > 5 ohm, 50W | 8 | > 5 ohm, 40W | wiring diagram (3.4) says 50 ~ 100W in both. 以新版規格書 DEV-SS p2 為準（R3），註記同上 |
 | 4.1 motor state number for SLIGHT-POSKEEPING | 17 | state 8 (state 9 = STO) | 16 | state 9 (no state 8 row; no STO row in the table) | en 3.5.2 still calls STO "state 9" |
 | 4.1 parameter that selects slight position keeping (set to 2) | 17 | 01-15/01-31 | 16 | 01-15/01-13 | |
-| 4.2 advanced op data, M1 acceleration rate (ID / EEP / RAM) | 18 | 04-05~04-08 / 0404h~0407h / 4004h~4007h | 17 | 04-09~04-12 / 0408h~040Bh / 4008h~400Bh | zh ID/address duplicate the DEC Time rows (04-05~08, 0404h~0407h); M2 and M1 DEC rows match |
 | 4.2 advanced op data, M1/M2 deceleration-rate rows, range column | 18 | only "設為1時無效" (no 1 ~ 15000) | 17 | 1 ~ 15000 (1ms), 1 = not in use | zh ACC-rate rows do print 1 ~ 15000 |
 | 4.3.1 01-12/01-28 Duty/Speed OP mode, Mode column | 18 | D/P | 18 | S/D | |
 | 4.3.1 01-12/01-28 option list | 18 | 0 = A0X/A1X; options 5, 6 listed | 18 | 0 = A1X/A2X; options 0-4 only | en 4.4.2 / 4.5.2 tables still describe OP modes 5 and 6 |
@@ -632,3 +630,4 @@ Checked and equal (zh vs en): voltage 12-70 VDC, regen 73 VDC / 2A, over-voltage
 - 改寫：LC1-COM p14 04-01~04-04（新版 EEP 已改為 0403h，RAM 仍印至 4004h）→ 2026-11-23 依修正清單第 26 條修正為 4003h。
 - 新增註記：DEV-COM-ZH p20/p21 減速時間與緩加速時間位址重複（兩種讀法並列，待工程部確認）及 DEV-COM-EN p20 中英版對照（2026-11-23 操作員判定 B，依修正清單 R4 改為修正）；DEV-COM-ZH p15 狀態名 EBRAKE vs 條件說明 BRAKE（2026-11-23 依修正清單第 34 條改為修正）；DEV-COM-ZH p45 附錄標題「保護功能」無 A1 編號；DEV-SS／DEV-UM-ZH／DEV-UM-EN 控制電源 24 vs 20 V（2026-11-23 依修正清單 R1 改為修正）；BVP-SS-ZH p4 接線圖 XH2- pin 8/9；OMJ1E-SS p7 接線圖 IO 與 EtherCAT IN 都標 J6。
 - 操作員 2026-11-23 規則（`docs/manual-fixes-2026-11-23.json`，定案 dfd2821 的 18 筆加操作員判定 R1–R4，共 35 筆）已全部套用：修正（正文為正確值，同處 `[原印 X，依 Y 修正]`）：第 4、6、8、20、24、25、26、27、34、37、X1、X2 條與 R1（DEV-UM 主電源／控制電源 24~70VDC）、R2（CANopen-EN 609Ah Acceleration/Deceleration）、R4（DEV-COM M1 減速時間 04-09~04-12＝0408h~040Bh／4008h~400Bh、緩加速時間 04-05~04-08＝0404h~0407h／4004h~4007h，依 M2 編排；操作員判定 B，尚未經工程部確認；zh p20、en p20/p21 改，zh p21 原本正確）；判定（正文照印、註記改寫）：第 3 條 RMS1-CAL、R3 DEV 回生電阻。第 7 條（InhibitTime）已由操作員撤回，canopen-en/zh 照印（DEV/M0X/OMSX 各節照原文，BVP 節 RPDO 0.1us、TPDO 0.1ms 兩處 `[手冊不一致]` 保留）。對應的 §1–§3 列：已修正者刪除（canopen-en p105、p130；canopen-zh p146、p146/p148；bvp-com-en p18 與 §3 04-01~04-04；dev-com-zh p16、p23；ev-ss-en p7、p8 與 §3 CN4 pin 2/3；lc1-com p14；m1-um-zh p16/p20；bvp-ss-en p3 vs p4），判定者改寫（rms1-cal p3 兩列、dev-ss p2/p5 回生電阻、dev-um-en CN4 40W、§3 dev-um 回生電阻兩列）；§3 dev-com M1 緩加速／ACC Time Rate 列刪除（R4）。比對：`python3 corpus_v3/check_manual_fixes.py`。
+- 2026-11-23 追加 R5、R6（PM 判定，套法同 R4，`docs/manual-fixes-2026-11-23.json` 共 50 筆）：R5（操作員判定 B 套到 DEV-UM）：DEV-UM-ZH p17 M1 數位減速時間改 04-09~04-12＝0408h~040Bh／4008h~400Bh；DEV-UM-EN p16 M1 DEC Time 同改，p17 M1 ACC Time Rate 改 04-05~04-08＝0404h~0407h／4004h~4007h；DEV-UM-ZH p18 緩加速原本即為 B，正文不動，兩邊 `[中英版不一致]` 註記移除。R6（M1 加速時間 04-01~04-04 結尾位址 0404h／4004h → 0403h／4003h，依新版 DEV-通訊手冊 p20 與 4 個 ID 的規則）：DEV-COM-EN p20、DEV-UM-ZH p17、DEV-UM-EN p16。對應的 §2 dev-um-en「p17」位址重疊列與 §3 dev-um M1 緩加速列刪除。M1-UM-ZH/EN 也印 0400h ~ 0404h／4000h ~ 4004h，不在 R6 範圍，未改。
