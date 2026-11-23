@@ -23,6 +23,63 @@ SRC, PARTS, OUT = ROOT / "corpus_v3/src", ROOT / "eval/reason1/spec_parts", ROOT
 FIELDS = {"supply_voltage": "V", "rated_current": "A", "peak_current": "A", "rated_power": "W",
           "operating_temp": "°C", "storage_temp": "°C", "ip_rating": None, "feedback": None, "interfaces": None}
 PAGE_RX = re.compile(r"<!-- page (\d+) -->")
+# Value words printed in spec_parts, with the spellings customers type for them. The question and the record go
+# through the same value_tags(), so "CANBUS" and "CANOpen" meet on one tag. Most specific alias first: its matched
+# text is the value shown in replies, so "絕對型編碼器" stays whole instead of becoming "編碼器".
+VALUE_TAGS = {
+    "interfaces": (
+        ("CAN", r"CAN[\s-]?BUS|CAN[\s-]?open|(?-i:(?<![A-Za-z])CAN(?![A-Za-z]))"),  # bare "can" is an English verb
+        ("RS485", r"RS[\s-]?485|EIA[\s-]?485"),
+        ("RS232", r"RS[\s-]?232"),
+        ("EtherCAT", r"Ether[\s-]?CAT|(?<![A-Za-z])ECAT(?![A-Za-z])"),
+        ("Modbus", r"Modbus"),
+        ("UART", r"(?<![A-Za-z])UART(?![A-Za-z])"),
+    ),
+    "feedback": (
+        ("ABS_ENC", r"absolute[\s-]+encoders?|絕對[型式]?編碼器"),
+        ("INC_ENC", r"incremental[\s-]+encoders?|增量(?:差分|型|式)?編碼器|相對型簡線式編碼器|相對[型式]編碼器"),
+        ("MAG_ENC", r"magnetic[\s-]+encoders?|磁[性式]?編碼器"),
+        ("HALL", r"(?<![A-Za-z])Halls?(?![A-Za-z])|霍爾"),
+        ("ENC", r"encoders?|編碼器"),
+    ),
+    "supply_voltage": (
+        ("1PH", r"單相|單/三相|single[\s-]*(?:/\s*three[\s-]*)?phase|(?<![\d.])1[\s-]*phase"),
+        ("3PH", r"三相|three[\s-]*phase|(?<![\d.])3[\s-]*phase"),
+        ("AC", r"\d\s*VAC|交流|(?<![A-Za-z])AC(?![A-Za-z])"),
+        ("DC", r"\d\s*VDC|直流|(?<![A-Za-z])DC(?![A-Za-z])"),
+    ),
+}
+CURRENT_KIND = {"AC", "DC"}
+
+
+def value_tags(text: str, field: str) -> list[tuple[str, str]]:
+    """(tag, matched text) for each value word of field in text, in VALUE_TAGS order; a phase implies AC."""
+    out = []
+    for tag, rx in VALUE_TAGS.get(field, ()):
+        m = re.search(rx, text or "", re.I)
+        if m:
+            out.append((tag, m.group()))
+    if field == "supply_voltage" and {"1PH", "3PH"} & {t for t, _ in out} and all(t != "AC" for t, _ in out):
+        out.append(("AC", ""))
+    return out
+
+
+def record_tags(r: dict) -> set[str]:
+    """Tags a spec record states, read from its value. An interface quote's first cell may add the port it names
+    ("| RS232 | 115200 bps"), but only when it names one port: DEV's "RS485 or CAN BUS* (擇一使用)" is a choice,
+    not both. A feedback quote can span several models' columns, so feedback reads value only. conditions is
+    drafted text (the M1 notes name both C and E ports), so only AC/DC may fall back to it."""
+    field = r.get("field", "")
+    text = r.get("value", "") + (" " + r.get("quote", "") if field == "supply_voltage" else "")
+    tags = {t for t, _ in value_tags(text, field)}
+    if field == "interfaces":
+        cells = [c for c in r.get("quote", "").split("|") if c.strip()]
+        head = {t for t, _ in value_tags(cells[0], field)} if cells else set()
+        if len(head) == 1:
+            tags |= head
+    if field == "supply_voltage" and not tags & CURRENT_KIND:
+        tags |= {t for t, _ in value_tags(r.get("conditions", ""), "supply_voltage") if t in CURRENT_KIND}
+    return tags
 
 
 def pages(doc_id: str, _cache: dict = {}) -> dict[int, str]:
@@ -93,16 +150,21 @@ def covers(rec: dict, model: str) -> bool:
 
 
 def select(recs: list[dict], field: str, lo: float | None = None, hi: float | None = None,
-           mode: str = "contains", value: str | None = None, condition: str | None = None) -> dict:
+           mode: str = "contains", value: str | None = None, condition: str | None = None,
+           tags: list[str] | None = None) -> dict:
     """Filter stated specs. A missing field is never evidence that a model fails.
 
     contains tests an operating interval; at_least/at_most test a rated bound;
     has_field tests presence. Multiple applicable records must agree.
+    tags (value_tags of the question) must all be in a record's record_tags. An interface or feedback model whose
+    records lack the tag is "unlisted", not a failure: the manual not printing a port is not a statement that the
+    model lacks it. A supply record of the other kind (AC vs DC) fails, with "current" naming the record's kind.
     """
     if mode not in {"contains", "at_least", "at_most", "has_field"}:
         raise ValueError(f"unknown selection mode: {mode}")
     universe = sorted({(r["product"], r["model"]) for r in recs if r["kind"] == "universe"})
-    meets, fails, missing = [], [], []
+    meets, fails, missing, unlisted = [], [], [], []
+    want = set(tags or ())
     for prod, model in universe:
         rs = [r for r in recs if r["kind"] == "spec" and r["product"] == prod and r["field"] == field and covers(r, model)]
         if condition:
@@ -120,8 +182,15 @@ def select(recs: list[dict], field: str, lo: float | None = None, hi: float | No
                 mode == "at_most" and any(r.get("min" if field == "supply_voltage" else "max") is None for r in rs)):
             missing.append((prod, model))
             continue
+        if field == "supply_voltage" and want & CURRENT_KIND and not any(record_tags(r) & CURRENT_KIND for r in rs):
+            missing.append((prod, model))  # AC or DC not stated: cannot judge
+            continue
+
         def passes(r: dict) -> bool:
-            if value is not None and value.casefold() not in r.get("value", "").casefold():
+            if want:
+                if not want <= record_tags(r):
+                    return False
+            elif value is not None and value.casefold() not in r.get("value", "").casefold():
                 return False
             if mode == "has_field":
                 return True
@@ -133,9 +202,17 @@ def select(recs: list[dict], field: str, lo: float | None = None, hi: float | No
             if field == "supply_voltage":
                 return hi is not None and low is not None and low <= hi
             return hi is not None and high is not None and high <= hi
-        ok = any(passes(r) for r in rs) if value is not None else all(passes(r) for r in rs)
-        (meets if ok else fails).append({"product": prod, "model": model, "evidence": rs})
-    return {"meets": meets, "fails": fails, "missing": missing, "complete": not missing}
+        ok = any(passes(r) for r in rs) if value is not None or want else all(passes(r) for r in rs)
+        row = {"product": prod, "model": model, "evidence": rs}
+        if not ok and want and field in ("interfaces", "feedback"):
+            unlisted.append(row)
+            continue
+        if not ok and want & CURRENT_KIND:
+            kinds = set().union(*(record_tags(r) & CURRENT_KIND for r in rs))
+            if not kinds & want:
+                row["current"] = "/".join(sorted(kinds))
+        (meets if ok else fails).append(row)
+    return {"meets": meets, "fails": fails, "missing": missing, "unlisted": unlisted, "complete": not missing}
 
 
 def test() -> None:

@@ -11,6 +11,7 @@ from unittest.mock import patch
 import cases
 import mvp4
 import reason
+import spec_v3
 from eval.reason1 import score as reason_score
 from eval.reason1 import compare as reason_compare
 from demo.server import DemoEngine
@@ -1661,6 +1662,108 @@ class Flow1Item17Test(unittest.TestCase):
         with patch.object(reason, "evidence", return_value=[]):
             got = reason.reasoning("BVP 為什麼停機？", FakeLLM({"facts": [], "advice": [], "calc": None}), [], ["bvp"])
         self.assertEqual((got["status"], got["reply"]), ("abstain", mvp4.ABSTAIN["zh"]))
+
+
+
+class SingleSpecConditionTest(unittest.TestCase):
+    """One interface, feedback, supply-voltage or phase condition, parsed and matched by spec_v3.value_tags (real table)."""
+    yes = staticmethod(lambda messages, schema: json.dumps({"verdict": "yes"}))
+    route_fact = staticmethod(lambda messages, schema: json.dumps({"route": "fact"}))
+
+    def ask(self, question, products):
+        got = reason.selection(question, self.yes, products)
+        self.assertEqual(got["status"], "answer", got)
+        return got, {c["text"].split("：", 1)[0] for c in got["claims"]}
+
+    def test_interfaces(self):
+        for q in ("OMS2 哪個支援 CANBUS？", "Which OMS2 model supports CAN bus?"):
+            got, models = self.ask(q, ["oms2"])
+            self.assertEqual(models, {"OMS2C-N015RE", "OMS2C-N030RE"}, q)
+            self.assertEqual(set(got["coverage"]["unlisted"]), {"OMS2E-N015RE", "OMS2E-N030RE"}, q)
+        for q in ("M1 哪個支援 CAN BUS？", "Which M1 model supports CANopen?"):
+            got, models = self.ask(q, ["m1"])
+            self.assertEqual(models, {"M1C-N016RE"}, q)
+            self.assertEqual(got["coverage"]["unlisted"], ["M1E-N016RE"], q)
+        got, _ = self.ask("M1 哪個支援 CAN BUS？", ["m1"])
+        self.assertIn("手冊未列下列型號支援 CAN BUS：M1E-N016RE", got["reply"])
+        self.assertNotIn("不符合", got["reply"])
+        self.assertNotIn("沒有符合", got["reply"])
+        for q in ("M1 哪個支援 EtherCAT？", "Which M1 model supports EtherCat?", "M1 哪款有 ECAT？"):
+            got, models = self.ask(q, ["m1"])
+            self.assertEqual(models, {"M1E-N016RE"}, q)
+            self.assertEqual(got["coverage"]["unlisted"], ["M1C-N016RE"], q)
+        for q in ("M1 哪個支援 RS-485？", "Which M1 supports RS485?"):
+            self.assertEqual(self.ask(q, ["m1"])[1], {"M1C-N016RE"}, q)
+        # The cited row states the asked port: BVPC's first interface row is RS232.
+        got, _ = self.ask("BVP 哪款支援 CANopen？", ["bvp"])
+        self.assertTrue(all("CAN BUS" in c["text"] for c in got["claims"]), got["claims"])
+
+    def test_interface_words_need_a_support_question(self):
+        self.assertEqual(reason.selection_params("Which M1 can run EtherCAT?", None)["tags"], ["EtherCAT"])
+        self.assertNotIn("tags", reason.selection_params("Can the DEV take 48V?", None))
+        for q in ("驅動器的 CAN ID 要怎麼設定？", "Which pin gets CANH on the OMS2 CAN connector?", "RS485 支援哪些通訊模式？",
+                  "CANopen 主站送 SDO 封包要用哪個 ID？"):
+            self.assertEqual(reason.route(q, self.route_fact), ("fact", False), q)
+        # Reviewer 2026-11-24: protocol details, part voltages and two-port questions are not one table condition.
+        for q in ("OMS2 是否支援 CANopen 的 0x6040 物件？", "DEV 有沒有支援 CANopen 的 SDO？", "M1 能不能用 EtherCAT 的 CSP 模式？",
+                  "M1 的 DI 可以接 24V 嗎？", "Can the M1 digital input take 24V?", "DEV 的煞車可以接 24V 嗎？",
+                  "OMS2 的編碼器可以接 5V 嗎？", "How long can the DEV run at 48V?",
+                  "DEV 哪款同時支援 RS485 和 CAN BUS？", "Which DEV supports both RS485 and CAN bus?"):
+            self.assertEqual(reason.route(q, self.route_fact), ("fact", False), q)
+        self.assertIsNone(reason.selection_params("M1 哪個同時支援 RS485 和 CAN BUS？", None))
+        # DEV's "RS485 or CAN BUS* (擇一使用)" cell is a choice: its RS485 row must not carry CAN.
+        dev_rs485 = next(r for r in spec_v3.load() if r.get("field") == "interfaces" and r["product"] == "DEV"
+                         and r["value"].startswith("RS485"))
+        self.assertEqual(spec_v3.record_tags(dev_rs485), {"RS485", "Modbus"})
+        for q in ("哪些型號是 EtherCAT 版？", "Which models are CANopen?"):
+            self.assertEqual(reason.route(q, self.route_fact), ("selection", False), q)
+
+    def test_feedback(self):
+        for q in ("M1 哪個支援絕對型編碼器？", "Which M1 supports an absolute encoder?"):
+            got, models = self.ask(q, ["m1"])
+            self.assertEqual(models, {"M1E-N016RE"}, q)
+            self.assertEqual(got["coverage"]["unlisted"], ["M1C-N016RE"], q)
+        self.assertEqual(reason.selection_params("M1 哪個支援絕對型編碼器？", None)["value"], "絕對型編碼器")
+        for q in ("EV 哪款支援霍爾？", "Which EV models support Hall sensors?"):
+            self.assertEqual(self.ask(q, ["ev"])[1], {"EVDR-K045CQ", "EVDR-N045CQ"}, q)
+        for q in ("EV 哪款支援增量型編碼器？", "Which EV model supports an incremental encoder?"):
+            self.assertEqual(self.ask(q, ["ev"])[1], {"EVDR-K045CQE", "EVDR-N045CQE"}, q)
+
+    def test_supply_voltage_in_range(self):
+        for q, line in (("DEV 能不能接 48V？", "所問的 48 V 在下列型號的供電範圍內"),
+                        ("Can the DEV take 48V?", "48 V is within the supply range")):
+            self.assertEqual(reason.route(q, self.route_fact), ("selection", False), q)
+            got, models = self.ask(q, ["dev"])
+            self.assertEqual(models, {"DEV□-F050CE"}, q)
+            self.assertIn(line, got["reply"])
+            self.assertIn("24VDC ~ 70VDC", got["claims"][0]["text"])
+        got, models = self.ask("DEV 24V 可以嗎？", ["dev"])
+        self.assertEqual(models, {"DEV□-F050CE"})
+        got, _ = self.ask("DEV 能不能接 80V？", ["dev"])
+        self.assertIn("已列型號沒有符合條件者；最接近條件的已列型號為 DEV□-F050CE", got["reply"])
+
+    def test_supply_ac_dc_mismatch(self):
+        for q, line in (("DEV 能接 220VAC 嗎？", "DEV□-F050CE 不符合：手冊列為 DC 供電"),
+                        ("Can the DEV run on 220 VAC?", "the manual lists DC supply")):
+            got, models = self.ask(q, ["dev"])
+            self.assertEqual(models, set(), q)
+            self.assertIn(line, got["reply"])
+            self.assertNotIn("最接近", got["reply"])
+        got, _ = self.ask("AFS 能接 48VDC 嗎？", ["afs"])
+        self.assertIn("不符合：手冊列為 AC 供電", got["reply"])
+        self.assertIn("所問的是 DC", got["reply"])
+
+    def test_phase(self):
+        for q in ("AFS 哪款支援三相電源？", "Which AFS supports three-phase power?"):
+            got, models = self.ask(q, ["afs"])
+            self.assertEqual(got["coverage"]["candidate_n"], 6, q)
+            self.assertTrue(models and all(m.startswith("AFSDR-") for m in models), q)
+            self.assertIn("3PH", reason.selection_params(q, None)["tags"])
+        for q in ("DEV 可以接單相電嗎？", "Can the DEV run on single-phase power?"):
+            self.assertEqual(reason.route(q, self.route_fact), ("selection", False), q)
+            got, models = self.ask(q, ["dev"])
+            self.assertEqual(models, set(), q)
+            self.assertRegex(got["reply"], r"DC 供電|DC supply")
 
 
 if __name__ == "__main__":

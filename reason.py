@@ -56,8 +56,18 @@ PRINCIPLE_SCHEMA = {"type": "object", "properties": {"valid": {"type": "boolean"
 BUSINESS = re.compile(r"價格|價位|單價|報價|多少錢|交期|交貨|保固|免費|樣品|warranty|price|quote|lead\s*time|delivery\s+(?:date|time)|free\s+sample", re.I)
 ENGINEERING = re.compile(r"保證.*相容|互通性測試報告|guarantee.*compatib|interoperability.*report", re.I)
 SELECT_WORD = re.compile(r"哪款|哪些|哪個|所有型號|推薦|which|recommend|符合|適合|meet|suitable|可否說|\b(?:all|every|any)\s+(?:listed\s+)?models?\b", re.I)
+SUPPORT_WORD = re.compile(r"支援|支持|support|具備|配備|搭載|提供|相容|compatible|offer|\bha(?:s|ve)\b|"
+                          r"(?:可|能)(?:以|不能|否)?\s*(?:用|走|接|跑)|\bcan\s+(?:use|run|take)\b|"
+                          r"有.{0,16}(?:介面|接口|通訊|功能|版|回授|編碼器)|有\s*(?:CAN|RS|Ether|ECAT|Modbus|UART|Hall|霍爾)|"
+                          r"需要|\brequires?\b|\bneeds?\b", re.I)
+PART_WORD = re.compile(r"\bD[IO]\d*\b|數位|類比|輸入|輸出|digital|analog|input|output|\bI/?O\b|煞車|剎車|brake|編碼器|encoder|霍爾|hall|"
+                       r"控制電源|control\s+power|邏輯|logic|訊號|信號|signal|腳|\bpins?\b|風扇|\bfan\b|多久|how\s+long", re.I)
+PROTOCOL_DETAIL = re.compile(r"物件|object|\bSDO\b|\bPDO\b|\bNMT\b|EMCY|COB|模式|\bmodes?\b|0x[0-9a-f]+|\b[0-9a-f]{4}h\b|index|"
+                             r"參數|parameter|功能碼|function\s+code|\b(?:CSP|CSV|CST|PP|PV|PT|HM)\b|報文|封包|frame|\bID\b", re.I)
+PHASE_WORD = r"單相|三相|single[\s-]*phase|three[\s-]*phase|(?<![\d.])[13][\s-]*phase"
+YES_NO = re.compile(r"能不能|可不可以|可以嗎|可以用嗎|可以接|可否|能否|行不行|能接|可接|支援嗎|有沒有支援|是否支援|"
+                    r"\b(?:can|does|will|is)\b.*\b(?:take|accept|support|use|run|work|compatible)", re.I)
 FIELD_WORD = re.compile(r"溫度|極冷|極熱|\d+\s*度|temperature|temp\b|耐振|振動|震動|衝擊|震動試驗|振動試驗|vibration|shock|耐衝擊|測試|試驗|test(?:ing)?|電壓|電源|供電|voltage|supply|電流|current|功率|power|\bIP\s*\d*|防護|feedback|回授|通訊|interface|儲存|存放|倉庫|CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
-NAMED_VALUE = re.compile(r"CANopen|EtherCAT|Modbus|RS-485|Encoder|Hall|編碼器", re.I)
 ADVICE_HEDGE = re.compile(r"可能|或許|疑似|可能性|may\b|might\b|could\b|possible|possibly|potential(?:ly)?", re.I)
 CAUSE_ASSERTION = re.compile(r"(?:原因(?:是|為)|(?:是|乃)(?:造成|導致)|造成|導致|因為.{0,24}(?:所以|而)|(?:cause[sd]?|due to|results? in|leads? to|because))", re.I)
 CHECK_WORDING = re.compile(r"檢查|檢視|核對|確認|量測|測量|測試|觀察|查驗|check|inspect|verify|measure|test|monitor|examine", re.I)
@@ -129,6 +139,8 @@ def route(question: str, llm) -> tuple[str, bool]:
         return "business", False
     if SELECT_WORD.search(question) and selection_params(question, lambda *_: "{}"):
         return "selection", False
+    if YES_NO.search(question) and _single_spec_check(question):
+        return "selection", False
     try:
         o = parse(llm([{"role": "system", "content": "Classify the user's request as fact, selection, reasoning, or business. Use fact if uncertain. Return JSON only."},
                        {"role": "user", "content": question}], TYPE_SCHEMA))
@@ -141,6 +153,17 @@ def route(question: str, llm) -> tuple[str, bool]:
         return (label if label in LABELS else "fact"), False
     except Exception:
         return "fact", False
+
+
+def _single_spec_check(question: str) -> bool:
+    """A yes/no question on one named product's supply, interface or feedback (「DEV 能不能接 48V」) is a table check."""
+    p = selection_params(question, lambda *_: "{}")
+    if not p or p["field"] not in ("supply_voltage", "interfaces", "feedback") or not resolve_products(question):
+        return False
+    # The table holds the main supply only: 「M1 的 DI 可以接 24V 嗎」 asks about an input, not the drive's supply.
+    if p["field"] == "supply_voltage" and PART_WORD.search(question):
+        return False
+    return p["mode"] == "has_field" and bool(p.get("tags")) or p["mode"] == "contains" and p["lo"] == p["hi"]
 
 
 def _product_ids(products) -> list[str]:
@@ -170,12 +193,18 @@ def selection_params(question: str, llm, loose: bool = False) -> dict | None:
     if re.search(r"警報|報警|故障|錯誤|保護|低電壓|undervoltage|alarm|fault|exception|trip timing|閾值|threshold", q, re.I):
         return None
     field = ("storage_temp" if re.search(r"儲存|存放|倉庫|storage", q) else "operating_temp") if re.search(r"溫度|極冷|極熱|\d+\s*度|temperature|storage|存放|倉庫", q) else None
+    # 「三相 power」 names the supply kind; it is a power rating only when a wattage is asked.
+    if not field and re.search(PHASE_WORD, q) and not re.search(r"功率|\d\s*(?:w|瓦)(?![a-z])|watt", q):
+        field = "supply_voltage"
     field = field or next((f for rx, f in ((r"功率|power|\d\s*(?:w|瓦)(?![a-z])", "rated_power"),
                                        (r"峰值電流|peak.current", "peak_current"),
                                        (r"電流|current", "rated_current"),
-                                       (r"電壓|電源|供電|voltage|supply|\d\s*v(?:ac|dc)?(?![a-z])", "supply_voltage"),
-                                       (r"IP|防護", "ip_rating"), (r"回授|feedback|Encoder|Hall|編碼器", "feedback"),
-                                       (r"通訊|interface|CANopen|EtherCAT|Modbus|RS-485", "interfaces")) if re.search(rx, q, re.I)), None)
+                                       (r"電壓|電源|供電|voltage|supply|\d\s*v(?:ac|dc)?(?![a-z])|交流電|直流電|" + PHASE_WORD, "supply_voltage"),
+                                       (r"IP|防護", "ip_rating"), (r"回授|feedback", "feedback"),
+                                       (r"通訊|interface", "interfaces")) if re.search(rx, q, re.I)), None)
+    # Interface and feedback words are case-sensitive in places (bare "CAN" vs the verb "can"): read the original text.
+    if field in (None, "feedback", "interfaces"):
+        field = next((f for f in ("feedback", "interfaces") if spec_v3.value_tags(question, f)), field)
     if field:
         units = {"rated_power": r"(?:w|瓦)", "rated_current": r"(?:a|安培)",
                  "peak_current": r"(?:a|安培)", "supply_voltage": r"(?:v(?:ac|dc)?|伏)",
@@ -189,19 +218,34 @@ def selection_params(question: str, llm, loose: bool = False) -> dict | None:
                 span = re.search(r"(?<![0-9A-Za-z.])([+−-]?\d+(?:\.\d+)?)\s*(?:~|～|到|至|to)\s*([+−-]?\d+(?:\.\d+)?)\s*" + units[field], q, re.I)
                 if span:
                     values = [float(x.replace("−", "-")) for x in span.groups()]
-        named = NAMED_VALUE.search(question) if field in ("interfaces", "feedback") else None
+        found = spec_v3.value_tags(question, field)
+        tags = {"tags": [t for t, _ in found]} if found else {}
+        named = next((text for _, text in found if text), None) if field in ("interfaces", "feedback") else None
         ip = re.search(r"\bIP\s*\d{2}\b", question, re.I) if field == "ip_rating" else None
         if values:
             lower = bool(re.search(r"至少|以上|達到|不低於|>=|at\s+least|minimum", q, re.I))
             upper = bool(re.search(r"以下|不超過|<=|at\s+most|maximum|under|below", q, re.I))
             if lower and len(values) == 1:
-                return {"field": field, "lo": values[0], "hi": None, "mode": "at_least"}
+                return {"field": field, "lo": values[0], "hi": None, "mode": "at_least", **tags}
             if upper and len(values) == 1:
-                return {"field": field, "lo": None, "hi": values[0], "mode": "at_most"}
+                return {"field": field, "lo": None, "hi": values[0], "mode": "at_most", **tags}
             lo, hi = (min(values), max(values)) if len(values) > 1 else (values[0], values[0])
-            return {"field": field, "lo": lo, "hi": hi, "mode": "contains"}
-        if named or ip:
-            return {"field": field, "lo": None, "hi": None, "mode": "has_field", "value": (named or ip).group()}
+            return {"field": field, "lo": lo, "hi": hi, "mode": "contains", **tags}
+        # A port or sensor name is a condition only when the question asks about support (「哪個支援 CAN BUS」);
+        # 「CAN ID 要怎麼設」「Which UART pin」 name the port as context for a fact.
+        # The support word comes before the value: 「RS485 支援哪些通訊模式」 asks about RS485 itself.
+        at = question.find(named) if named else -1
+        asks_support = named and (any(m.start() < at for m in SUPPORT_WORD.finditer(question)) or SELECT_WORD.search(question) and re.search(
+            rf"{re.escape(named)}\s*(?:版|機種|型號|models?\b|versions?\b)|是\s*{re.escape(named)}|\bare\s+{re.escape(named)}", question, re.I))
+        # One port or sensor per question; 「CANopen 的 0x6040 物件」「EtherCAT 的 CSP 模式」 ask about a protocol detail.
+        specific = [t for t in tags.get("tags", ()) if t != "ENC"]
+        if field in ("interfaces", "feedback") and (len(specific) > 1 or PROTOCOL_DETAIL.search(question)):
+            asks_support = False
+        if asks_support or ip:
+            return {"field": field, "lo": None, "hi": None, "mode": "has_field", "value": named or ip.group(), **tags}
+        phase = [text for tag, text in found if tag in ("1PH", "3PH")]
+        if field == "supply_voltage" and phase:  # 「哪款可接三相」: the phase alone is the condition
+            return {"field": field, "lo": None, "hi": None, "mode": "has_field", "value": phase[0], **tags}
         if field == "storage_temp" and re.search(r"缺欄|哪些.*列|which.*list|has.*field", q, re.I):
             return {"field": field, "lo": None, "hi": None, "mode": "has_field"}
         # Value questions count only in the mixed-question fallback, not in routing (a fact question asking "how much" stays fact).
@@ -239,10 +283,18 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         return {"status": "abstain", "route": "selection", "reply": reply, "claims": []}
     condition = "220VAC" if re.search(r"220\s*VAC", question, re.I) else None
     result = spec_v3.select(universe, **p, condition=condition)
+    en = mvp4.lang(question) == "en"
+    want = set(p.get("tags", ()))
     lines, claims, line_of = [], [], []
+    if result["meets"] and p["field"] == "supply_voltage" and p["mode"] == "contains" and p["lo"] == p["hi"]:
+        lines.append(f"{p['lo']:g} V is within the supply range of these listed models:" if en else
+                     f"所問的 {p['lo']:g} V 在下列型號的供電範圍內：")
     for m in result["meets"][:3]:
-        e = next((r for r in m["evidence"] if p.get("value") and p["value"].casefold() in r["value"].casefold()),
-                 m["evidence"][0])
+        # Cite the row that states the asked value: BVPC's first interface row is RS232, not its CAN BUS row.
+        e = next((r for r in m["evidence"] if want and want <= {t for t, _ in spec_v3.value_tags(r["value"], p["field"])}),
+                 next((r for r in m["evidence"] if want and want <= spec_v3.record_tags(r)),
+                      next((r for r in m["evidence"] if p.get("value") and p["value"].casefold() in r["value"].casefold()),
+                           m["evidence"][0])))
         claim_text = f"{m['model']}：{e['value']}"
         if not entails(llm, e["quote"], claim_text, question, model=m["model"]):
             continue
@@ -252,12 +304,28 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         line_of.append(len(lines) - 1)
     if result["meets"] and not claims:
         return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
-    if result["meets"] and result["fails"]:
-        lines.append(("Listed models that do not meet the condition: " if mvp4.lang(question) == "en" else
-                      "不符合條件的已列型號：") + "、".join(f["model"] for f in result["fails"]))
-    if not result["meets"] and result["complete"]:
+    # AC/DC differs: the reason is the supply kind, not a distance to the asked number.
+    kind_fails = [f for f in result["fails"] if f.get("current")]
+    asked = "/".join(sorted(want & spec_v3.CURRENT_KIND))
+    by_row: dict[tuple, list[str]] = {}
+    for f in kind_fails:
+        e = f["evidence"][0]
+        by_row.setdefault((f["current"], e["value"], e["doc_id"], e["page"]), []).append(f["model"])
+    for (current, value, doc_id, page), models in by_row.items():
+        where = mvp4.where(mvp4.lang(question), doc_id, page, page)
+        names = "、".join(models)
+        lines.append(f"{names}: does not meet the condition; the manual lists {current} supply ({value}, {where}), the question asks for {asked}." if en else
+                     f"{names} 不符合：手冊列為 {current} 供電（{value}，{where}），所問的是 {asked}。")
+    fails = [f for f in result["fails"] if not f.get("current")]
+    if result["meets"] and fails:
+        lines.append(("Listed models that do not meet the condition: " if en else
+                      "不符合條件的已列型號：") + "、".join(f["model"] for f in fails))
+    if result.get("unlisted"):
+        lines.append((f"The manual does not list {p['value']} for: " if en else f"手冊未列下列型號支援 {p['value']}：") +
+                     "、".join(f["model"] for f in result["unlisted"]))
+    if not result["meets"] and result["complete"] and fails:
         best = None
-        for failure in result["fails"]:
+        for failure in fails:
             for e in failure["evidence"]:
                 if p["mode"] == "at_least":
                     observed = e.get("min")
@@ -312,7 +380,9 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
                "\n比較不完整，請向工程部確認。") if incomplete else ""
     return {"status": "answer", "route": "selection", "reply": head + "\n" + "\n".join(lines) + closing,
             "claims": claims, "selection": p, "coverage": {"complete": result["complete"], "missing": result["missing"],
-                                                       "candidate_n": len(result["meets"]) + len(result["fails"]) + len(result["missing"])}}
+                                                       "unlisted": [f["model"] for f in result.get("unlisted", [])],
+                                                       "candidate_n": len(result["meets"]) + len(result["fails"]) + len(result["missing"]) +
+                                                                      len(result.get("unlisted", []))}}
 
 
 def load_torque(mass_kg: float, arm_m: float) -> float:
