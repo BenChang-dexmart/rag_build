@@ -5,6 +5,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
+**期限：操作員 2026-11-23「11/27 前做好」**（路線與每日目標：`docs/PLAN-golive-2026-11-23.md`「時程」）。現在在跑：(1) 語料 R5／R6 收尾＋rag-reviewer（Opus）；(2) 衍生資料最後建置（Opus，等「R5 R6」commit）；(3) 四份規格草稿 `docs/briefs/2026-11-23/spec_{truth1,select1,answer1,cloudtrial1}.md`（Opus ×4）；(4) 封存題失敗原因分類 `docs/sealed-miss-classes-2026-11-23.md`（sealed-judge）。接著：flow1↔master 合併（等 1、2 落地）→ sealed-judge 依完整修正清單（含 R1–R6）對齊現行封存答案鍵 → fable-planner 挑戰四份規格 → 今晚 GPU 第 1 場。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
