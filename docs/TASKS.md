@@ -57,6 +57,10 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
     - 拒答錯（no_answer_bad）：facts 39、simple 19，最大宗。g2f-167–191 幾乎整段沒答。
 - [ ] 2026-11-24 05:00 未答與錯誤分類（sealed-judge，只回題號與類別）→ `docs/gate2-miss-classes-2026-11-24.md`
 
+- [x] 2026-11-24 06:00 Gate-2 報告＋審核＋Fable 裁定：`docs/gate2-report-2026-11-24.md`、`reviews/2026-11-24-Gate2.md`（有條件通過，1 🟡 RMS1 VDC 欄併入批 1）、`reviews/2026-11-24-fable-Gate2-next.md`（批 1／批 2、dev_proto、Gate-3 進場條件）。待操作員：Gate-3＋三夜 GPU 約 US$18（估計）。
+- [x] 2026-11-24 dev_proto 協定手冊開發題 78 題（正 68、拒答 5、反問 5；seed 20261124；引文 128 條逐字通過；3607dbb、be7fa49）。expected 未經第二人審。
+- [ ] 2026-11-24 批 1（Opus）：協定範圍合併、產品題併入共用 CANopen、代號誤認、RMS1 VDC → `docs/briefs/2026-11-24/batch1.result.md`
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
