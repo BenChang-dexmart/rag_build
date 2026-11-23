@@ -49,3 +49,10 @@
 ## 數字對照
 
 GPU 沒跑，所以沒有新數字。基準（MILESTONES Flow-1 step 2，採用版＝v2＋item 13 規則，舊語料）：dev150 strict 149、hazard 0/0/0、情境 ok 124／129；ai_dev、dev_g3/4/5 各組分數 UNKNOWN（只記合計情境 129）；Complete-1 基準見 11-10 step 1（`gpu_job/flow1/out/complete1/`），數字 UNKNOWN。
+
+## B'. GPU 第 1 場（PM 決定提案 1、2；2026-11-23 實跑）
+
+- 改動 `eae842e`：`flow1s2_launch.sh --upd1`、`matrix.py pack --index-proof`、`FLOW1_NO_REF=1`。reviewer 1 🔴（allow-diff 展開）＋1 🟡（缺 proof 時沒擋）都已修。CAN guard 擋 `"$PY"`，改成直接寫 `python3`，並更新 test_job 的 stub；test_flow1＋test_job 76 個 OK。`--upd1 --local` 通過。
+- 主機：13:08:51 開機（台灣），13:10:30 工作開始，13:13:50 vLLM ready，13:56:31 工作結束（exit 0）並自行關機；14:05:32 state=stopped（watch.log，AWS StateTransitionReason「User initiated」）。開機約 **0.95 小時**。`/home/ubuntu/rag` 沒有動；新索引放在 `/home/ubuntu/upd1/index_src`。
+- 實跑：279 題 × 採用版 279 列，沒有截斷，LLM 失敗 0。provenance 的 chunks 為 545b6609…（1874 段）；graph1、spec_v3、lookup_v3、cases 的雜湊與本機相同；`DEXRAG_ROUTE=rule`。結果在 `gpu_job/upd1/out/`，離線報告在 `gpu_job/upd1/report/`（`step2_report.py`）。
+- 與 step 1 B 的回覆文字相同 226 則，沿用原評分（Eval-2）；需要重評 47 則（dev150 20、ai_dev 9、g3 9、g4 5、g5 4），評審：`docs/briefs/2026-11-23/update1_judge.md`，兩位 Opus 盲評 → `gpu_job/upd1/judge/J1.jsonl`、`J2.jsonl`。
