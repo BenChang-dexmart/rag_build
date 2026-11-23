@@ -15,6 +15,9 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] GPU 第 1 場 2026-11-23（開機 0.95 h，14:05 stopped）：新語料（1874 段）開發題回歸不退步——dev150 149／150、情境 124／129、hazard 0、確認事實錯誤只有 rd-023（同基準）；ai_dev 46／48、g3 28／30、g4 29／30、g5 21／21（首次記錄，作新基準）；延遲中位 7.07 s、p95 16.25 s（基準 7.06／15.07）。6 題沒過與 11-11 同一批、回覆一字不差。限制：226 則回覆文字與 11-11 相同沿用舊評分，未對新手冊重核引用頁；Complete-1 未跑（併 11/24）。結果 `docs/briefs/2026-11-23/update1_gpu.result.md`。原：13:05 改道：現成啟動器把舊索引（1850 段）寫死，新索引 1874 段會被拒跑。PM 決定最小改動：新 chunks 與 index/*.jsonl 傳到主機獨立目錄 `/home/ubuntu/upd1/`、主機即時重算向量與重排，只跑開發題回歸；不動主機原安裝目錄。建索引接回打包與 Complete-1 併到 11/24 打包線與第 2 場。
 - 11/24 上午一批的 PM 待辦與三份規格裁定摘要：`docs/briefs/2026-11-23/pm_pending.md`（M1-UM 位址收尾、R3 提醒文字、verify.UNCERTAIN、MILESTONES 補 Corpus-Update-1、封存鍵對齊 R1–R6；Truth-1 與 Cloud-Trial-1 裁定；Answer-1＋Select-1 併一條線）。
 
+- [x] 語料收尾 2026-11-23（484fc4c、97084aa＋m1-um-en 原文層註記）：R7 M1-UM 04-04 結尾位址 0403h／4003h；M1-UM 減速／緩加速同址加 [手冊不一致]（不外推判定 B）；R3 舊瓦數引用時附「以新版規格書為準」提醒；verify.UNCERTAIN 補兩種新註記、拿掉多餘 waiver；MILESTONES 補 Corpus-Update-1。修正清單 54 筆、verify 28/28、test_mvp4 42 passed。index_mvp3 chunks 本機要在 GPU 第 2 場打包前重切一次（含 m1-um-en 原文層註記）。
+- [ ] Answer-1 開發中（Opus，2026-11-23 14:20 開工）。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。

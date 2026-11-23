@@ -741,10 +741,10 @@ No. 3
 M1 Digital Torque Limiter No.
 3
 04-01 ~           M1 Digital Acceleration Time      0400h ~       4000h ~       Acceleration time of motor 1 on shaft      100 ~ 15000       1000          A
-04-04             No. 0 ~                           0404h         4004h         1.                                         (1 = 1 ms )
+04-04             No. 0 ~                           0404h[手冊不一致：04-04 結尾位址依同表規則（04-01~04-04 共 4 個 ID）應為 0403h／4003h，本頁表格列已依 R7 修正]         4004h         1.                                         (1 = 1 ms )
 M1 Digital Acceleration Time                                  Speed: 0 to 3000 RPM
 No. 3                                                         Duty : 0 to 100.0 %
-04-05 ~           M1 Digital Deceleration Time      0404h ~       4004h ~       Shaft 1 motor deceleration time.           100 ~ 15000       1000          A
+04-05 ~           M1 Digital Deceleration Time      0404h[手冊不一致：p14 M1 Digital Deceleration Time 與 p15 M1 Digital Softening Time都印 ID 04-05 ~ 04-08、位址 0404h ~ 0407h / 4004h ~ 4007h，本手冊未列 04-09 ~ 04-12。兩種讀法都成立，待工程部確認：(a) 減速時間照印 04-05 ~ 04-08 = 0404h ~ 0407h、緩加速時間為 04-09 ~ 04-12 = 0408h ~ 040Bh；(b) 緩加速時間照印 04-05 ~ 04-08 = 0404h ~ 0407h、減速時間為 04-09 ~ 04-12 = 0408h ~ 040Bh（同 LC1 通訊手冊與 DEV M2 編排）] ~       4004h ~       Shaft 1 motor deceleration time.           100 ~ 15000       1000          A
 04-08             No. 0 ~                           0 407h        4 007h        Speed : 3000 to 0 RPM                      (1 = 1 ms )
 M1 Digital Deceleration Time                                  Duty : 100.0 to 0%
 No. 3
@@ -801,7 +801,7 @@ Temporary register
 (hexadecimal)
 ID                 Field Name                                                          Describe                               Default        Effective   Model
 EEP         RAM
-04-05~         M1 Digital Softening Time    0404h ~      4004h ~     When controlling the speed of shaft 1, the S-curve    1 ~ 15000            1           A
+04-05~         M1 Digital Softening Time    0404h[手冊不一致：p14 M1 Digital Deceleration Time 與 p15 M1 Digital Softening Time都印 ID 04-05 ~ 04-08、位址 0404h ~ 0407h / 4004h ~ 4007h，本手冊未列 04-09 ~ 04-12。兩種讀法都成立，待工程部確認：(a) 減速時間照印 04-05 ~ 04-08 = 0404h ~ 0407h、緩加速時間為 04-09 ~ 04-12 = 0408h ~ 040Bh；(b) 緩加速時間照印 04-05 ~ 04-08 = 0404h ~ 0407h、減速時間為 04-09 ~ 04-12 = 0408h ~ 040Bh（同 LC1 通訊手冊與 DEV M2 編排）] ~      4004h ~     When controlling the speed of shaft 1, the S-curve    1 ~ 15000            1           A
 04-08          No. 0~                       0407h        4007h       is set. Acceleration change time. (Position control   (1 = 1ms)
 M1 Digital Softening Time                             is ineffective.)                                      Setting it to 1 is
 No.. 3                                                                                                      invalid.
