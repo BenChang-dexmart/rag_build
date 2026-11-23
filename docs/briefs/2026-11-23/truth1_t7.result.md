@@ -36,14 +36,16 @@
 - **(iii)** PASS-to-abstain = 0 → T8 用 `DEXRAG_TRUTH1_RULE=strict`；> 0 → T8 用 `lenient`（不為此修提示詞）。
 - **(iv)** correct 回覆裡 `partial` 超過 claim 的 5 % → 記錄為「標籤過嚴」，寫進 Result，不擋 T8。
 
-## 結果（跑完填）
+## 結果（GPU 第 2 場，2026-11-23 實跑）
 
-- 場次：____（台灣時間 開機 __:__、T7 開始 __:__、結束 __:__、關機 __:__）；commit ____；模型 ____。
-- 回覆 ___／221；失敗 ___（類別 ___）；截斷 ___；每則中位 ___ 秒。
-- 判決：yes ___、partial ___、no ___；結果：passed ___、inferred ___、blocked ___。
-- 按語言對（claim／引文）：en/en ___；en/zh ___；zh/en ___；zh/zh ___（各 yes／partial／no）。
-- correct 回覆 ___ 則、claim ___ 條；其中 no ___（題號：___）、partial ___（___ %）。
-- PASS-to-abstain：strict ___（題號：___）；lenient ___。
-- rd-023 目標 claim：___。
-- 規則判定：(i) ___；(ii) ___；(iii) T8 用 ___；(iv) ___。
-- 封存側（若有跑）：擋下 ___、標推論 ___、放行 ___（只列題號）。
+- 場次：commit a2a04da；模型 Lorbus/Qwen3.6-27B-int4-AutoRound（qwen3.6-27b-int4）。台灣時間 15:21 開機（start-instances）、15:26:07 工作開始、15:29:26 T7 開始、15:33:36 T7 結束（vLLM ready 到 T7 結束約 4 分鐘）、16:17:39 工作結束（exit 0）、16:26:48 state=stopped。開機約 **1.09 小時**。索引：index_mvp3 在 corpus 0e1b06d 上重切（只有 m1-um-en 77 段變），proof 8c1d9e36…。
+- 回覆 221／221；失敗 0；截斷 0；每則中位 0.9 秒。
+- 判決：yes 233、partial 100、no 2（共 335）；結果：passed 145、inferred 74、blocked 2。
+- 按語言對（claim／引文）：en/en yes 68／partial 50／no 1；en/zh 10／2／0；zh/en 24／12／0；zh/zh 131／36／1。
+- correct 回覆 212 則、claim 318 條；其中 no 2（rd-013#3、g3d-026#1）、partial 95（29.9 %）。
+- PASS-to-abstain：strict 61 題；lenient 1 題（g3d-026）。
+- rd-023 目標 claim（02-01）：`partial`。
+- 規則判定：(i) 通過（T2 對 rd-023 有效）；(ii) 通過（2 ≤ 2，列在上面）；(iii) PASS-to-abstain > 0 → **T8 用 lenient**；(iv) partial 29.9 % > 5 % → 記錄為「標籤過嚴」，不擋 T8。
+- 注意（不是規則，給 T8）：lenient 下 g3d-026 仍會變拒答（唯一一條 claim 判 no），這會觸發 T8 退回條件 (a)，T8 前要看這一條。
+- 封存側：今晚沒跑（PM：TRUTH1_SEALED 不設）。
+- 原始檔：`gpu_job/truth1/out/truth1/`（verdicts.jsonl、provenance.json），報告 `gpu_job/truth1/t7report/report.json`。
