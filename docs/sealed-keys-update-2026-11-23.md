@@ -34,3 +34,17 @@
 | `/data/hw1-sealed/hw1_holdout.jsonl` | q6h4-015 | 不改（該頁仍印舊值） | dev-ss 電源電壓 |
 | `/data/ph10-sealed/ph10_holdout.jsonl` | q3h2-011 | 不改（該頁仍印舊值） | dev-ss CTRL+ 控制電源 |
 | `/data/ph10-sealed/ph10_holdout.jsonl` | q6h4-015 | 不改（該頁仍印舊值） | dev-ss 電源電壓 |
+
+## 依修正清單對齊
+
+依據：操作員 2026-11-23（新版印錯、舊資料可清楚說明正確值者，語料改成正確值）；`docs/manual-fixes-2026-11-23.json`。比對條件：答案鍵依賴的舊值等於某筆 fix 的 printed，且 doc_id、頁碼相符。
+
+| 檔案 | 題號 | 對應 fix no | 處理 |
+|---|---|---|---|
+| `/data/mvp10-sealed/mvp10_holdout.jsonl` | q10h14-056 | 無 | 不改 |
+| `/data/hw1-sealed/hw1_holdout.jsonl` | q3h2-011 | 無 | 不改 |
+| `/data/hw1-sealed/hw1_holdout.jsonl` | q6h4-015 | 無 | 不改 |
+| `/data/ph10-sealed/ph10_holdout.jsonl` | q3h2-011 | 無 | 不改 |
+| `/data/ph10-sealed/ph10_holdout.jsonl` | q6h4-015 | 無 | 不改 |
+
+封存檔未改動；hw1、ph10 兩檔仍逐位元組相同。
