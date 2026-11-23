@@ -113,3 +113,4 @@ UTF-8，第一列是表頭：`username,display_name,role`（`role` 可空，預�
 - **改了既有測試**：`test_t48.ADDED` 加 `ticket_offer`；`engine_t48.same()` 比對時去掉 `trace`／`truth`（demo 端）與 `ticket_offer`（服務端）。
 - **未驗證**：`engine_t48.py` 150／150 等價（要載入引擎，本機不能跑；下次 GPU 場或有記憶體時跑）；頁面按鈕只做語法檢查（`node --check`）與字串測試，沒有在瀏覽器實際點過。
 - **下一步**：`reviewer` 審核結果（進行中）有 🔴 就修；CT-c 在 install.sh `--enable-at-boot` 加 `dexmart-rag-uptime.service`；`gpu_prod1.py` 的 `features` 階段依本文件第 5 節端點走一遍。
+- **17:23 更新**：`reviewer` 結論「需要修改」，沒有 🔴；兩個 🟡（`make_accounts.sh` 寫不了密碼檔時要停、`unanswered` CSV 擋公式開頭）和一個 🟢（`/api/tickets` 只回第 5 節列的 key）已在 919e552 修好，`test_tickets` 14、`test_trial_ops` 9 全過。reviewer 誤跑了 `test_t48.test_11`（會載入真引擎），結果失敗；看不到 stderr，不知道是 `engine_t48.same()` 改動還是記憶體造成。要在記憶體夠的機器上跑 `DEXRAG_MVP=3 … -m unittest deploy.tests.engine_t48` 確認。要上機確認的兩件事：AWS 停機時 uptime 單元的 `ExecStop` 有沒有寫出；daily 計時器 22:45 晚於 22:00 停機，要靠 `Persistent=true` 在下次開機補跑。
