@@ -32,7 +32,7 @@ HEX_RANGE = re.compile(r"\b([0-9A-Fa-f]{4})h\s*(?:~|～)\s*(?:<br>)?\s*([0-9A-Fa
 
 def keys(cell: str) -> list[str]:
     """Normalized identifiers in one cell: 06-01, 1400h (0x1400 -> 1400h, 0x3 -> 0x3); a range 03-01 ~ 03-04 expands."""
-    out, cell = [], re.sub(r"\[(?:手冊|中英版|待確認|原印 )[^\]]*\]", "", cell)  # cleaner notes are not keys
+    out, cell = [], re.sub(r"\[(?:手冊|中英版|待確認|原印 |截圖印 |依新版規格書 )[^\]]*\]", "", cell)  # cleaner notes are not keys
     for m in RANGE.finditer(cell):
         a, b, c, d = map(int, m.groups())
         if a == c and b < d <= b + 64:
@@ -54,7 +54,7 @@ def keys(cell: str) -> list[str]:
 
 def bare(cell: str) -> bool:
     """A later key column counts only when its cell is identifiers alone, not a sentence that mentions one."""
-    rest = TOKEN.sub("", re.sub(r"\[(?:手冊|中英版|待確認|原印 )[^\]]*\]|<br>", " ", cell))
+    rest = TOKEN.sub("", re.sub(r"\[(?:手冊|中英版|待確認|原印 |截圖印 |依新版規格書 )[^\]]*\]|<br>", " ", cell))
     return not re.sub(r"[\s~～()（）/,、*-]", "", rest)
 
 
@@ -162,6 +162,7 @@ def demo() -> None:
     assert r and "0100h" in r[0]["key"] and "3D00h" in r[0]["key"], r[:1]
     assert any(x["doc_id"] == "omx-mit" for x in lookup("MIT 錯誤 0x3", recs))
     assert len(lookup("01-11", recs, {"lc1"})) == 1  # status-table rows that only mention 01-11 are not keyed by it
+    assert keys("0400h[依新版規格書 p2：0404h]") == ["0400h"] and keys("4000h[截圖印 4FFFh]") == ["4000h"]
     assert keys("4003h[原印 4004h，依中文版 p19 修正]") == ["4003h"] and bare("4003h[原印 4004h，依 p19 修正]")  # 2026-11-23
     assert bare("0408h ~ 040Bh") and bare("4008h[中英版不一致：x]") and not bare("速度或 Duty 模式(01-11=0)")
     assert any(x["doc_id"] == "ev-um" for x in lookup("4001h", recs, {"ev"}))

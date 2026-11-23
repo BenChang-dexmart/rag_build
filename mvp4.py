@@ -223,9 +223,10 @@ def pages_of(doc: str) -> dict[int, str]:
 
 @functools.cache
 def printed_pages_of(doc: str) -> dict[int, str]:
-    """pages_of with each [原印 X] line read as printed (operator 2026-11-23: a quote may give either reading)."""
+    """pages_of with the other readings of retrieve.with_printed ([原印 X] as printed, [依新版規格書] opened), used only
+    to find the quote's page (operator 2026-11-23: a quote may give either reading)."""
     parts = re.split(r"<!-- page (\d+) -->", (ROOT / "corpus_v3" / "src" / f"{doc}.md").read_text("utf-8"))
-    return {int(parts[i]): mvp_index.ws(retrieve.printed(parts[i + 1])) for i in range(1, len(parts), 2)}
+    return {int(parts[i]): mvp_index.ws(retrieve.with_printed(parts[i + 1])) for i in range(1, len(parts), 2)}
 
 
 def num_tokens(text: str) -> set[str]:
@@ -431,7 +432,7 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         return "passage out of range"
     c = chunks[claim["passage"] - 1]
     c = c | {"text": retrieve.with_printed(c["text"])}  # operator 2026-11-23: a [原印 X] row matches as corrected or as printed
-    quote = mvp_index.ws(claim["quote"].replace("\\n", " "))  # models sometimes write a cell break as a literal \n
+    quote = mvp_index.ws(retrieve.opened(claim["quote"]).replace("\\n", " "))  # models sometimes write a cell break as a literal \n
     if (segs := [x for x in re.split(r"\s*(?:\.\.\.|…)\s*", quote) if x]) and len(segs) > 1:
         # PH-8: a quote that skips cells with "..." stands for the one passage line holding every piece, in order
         quote = next((q for ln in map(mvp_index.ws, c["text"].split("\n")) if (q := in_order(segs, ln))), "")

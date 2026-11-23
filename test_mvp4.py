@@ -305,6 +305,24 @@ class PrintedReading(unittest.TestCase):
                 self.assertEqual(r(line), want)
         self.assertEqual(M.mvp_index.ws(self.ROW), "04-01 ~ 04-04 ACC Time 0400h ~ 0403h 4000h ~ 4003h")
 
+    def test_settled_notes_stay_in_text_and_do_not_break_quotes(self):
+        for row, quote in (("| R+ | Connect to a resistor more than 5 ohm, 40W[依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] (actual rating may be larger). |",
+                            "more than 5 ohm, 40W (actual rating may be larger)."),
+                           ("Max 跟 Min 需在範圍內 ( -255 ~ 255 )[截圖印 Limit ±256；操作員 2026-11-23 確認範圍 -255~255]",
+                            "Max 跟 Min 需在範圍內 ( -255 ~ 255 )")):
+            with self.subTest(row=row):
+                chunks = [{"doc_id": "manual", "pages": [7, 7], "text": row, "section_headings": []}]
+                with patch.object(M, "cite_of", return_value=("manual", 7, 7)):
+                    self.assertEqual(M.check({"text": "As printed.", "passage": 1, "quote": quote}, chunks), ("manual", 7, 7))
+                self.assertNotIn("[", M.mvp_index.ws(row))
+        row = "| R+ | 連接大於 5 歐姆、50W[依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定] 的電阻。 |"
+        chunks = [{"doc_id": "manual", "pages": [7, 7], "text": row, "section_headings": []}]
+        with patch.object(M, "cite_of", return_value=("manual", 7, 7)):
+            for claim, quote in (("至少 60 W。", "5 Ω 以上、至少 60 W"), ("50W。", "連接大於 5 歐姆、50W 的電阻"),
+                                 ("至少 60 W。", "依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定"),
+                                 ("至少 60 W。", "[依新版規格書 p2：5 Ω 以上、至少 60 W、依慣量而定]")):
+                self.assertEqual(M.check({"text": claim, "passage": 1, "quote": quote}, chunks), ("manual", 7, 7))
+
     def test_quote_across_lines_in_either_reading(self):
         text = "| 2 | TXD | Drive RS232 TXD[原印 Drive RS232 RXD，依中文版修正] | O |\n| 3 | RXD | Drive RS232 RXD | I |"
         e = {"doc_id": "d", "page": 7}

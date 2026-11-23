@@ -261,7 +261,7 @@ def detect_short_refs(n: str, numbers: dict[str, str], word: re.Pattern, claimed
             "status": status, "words": sorted({w for w in words if w})}  # the words of the occurrences that look
 
 
-NOTE_RX = re.compile(r"[ \t]*\[(?:(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：]|原印 )[^\]]*\]")  # corpus_v3 inline notes (verify.UNCERTAIN)
+NOTE_RX = re.compile(r"[ \t]*\[(?:(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：]|原印 |截圖印 |依新版規格書 )[^\]]*\]")  # corpus_v3 inline notes (verify.UNCERTAIN; 截圖印 / 依新版規格書: e8c6c8e, not in UNCERTAIN yet)
 ORIG_RX = re.compile(r"\[原印 ([^\]]*?)(?:[，,]\s*依[^\]]*)?\]")  # operator 2026-11-23: "[原印 X，依 Y 修正]" after a corrected value
 
 
@@ -321,13 +321,25 @@ def printed(text: str) -> str:
     return "\n".join(printed_reading(ln) if "[原印 " in ln else ln for ln in text.split("\n"))
 
 
-READING_SEP = "\n\x00\n"  # a quote never holds NUL, so no quote spans the two readings
+READING_SEP = "\n\x00\n"  # a quote never holds NUL, so no quote spans two readings
+NEWER_RX = re.compile(r"\[(依新版規格書 [^\]]*)\]")  # e8c6c8e: the newer spec sheet's value, the one that applies
+
+
+def opened(text: str) -> str:
+    """[依新版規格書 …] notes read as text (a quote may copy the note, with or without its brackets)."""
+    return NEWER_RX.sub(lambda m: " " + m[1] + " ", text)
 
 
 def with_printed(text: str) -> str:
-    """text, then its printed reading (only when it holds a [原印 …] note), so a quote matches whether it gives the
-    corrected or the printed values; the two readings are whole texts, a quote that runs across lines works in both."""
-    return text + READING_SEP + printed(text) if "[原印 " in text else text
+    """text, then (only when it holds such notes) its printed reading for [原印 …] notes and its reading with each
+    [依新版規格書 p…：Y] note opened (brackets dropped, label and Y kept), so a quote matches whether it gives the corrected, the printed or the newer
+    spec sheet's value; every reading is a whole text, a quote that runs across lines works in each."""
+    out = [text]
+    if "[原印 " in text:
+        out.append(printed(text))
+    if "[依新版規格書 " in text:
+        out.append(opened(text))
+    return READING_SEP.join(out)
 
 
 V3_DOC_TYPES = ("product_spec", "user_manual", "communication_manual", "protocol_manual", "procedure")  # corpus_v3/corpus.json
