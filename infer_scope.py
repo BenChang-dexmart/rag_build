@@ -4,8 +4,13 @@ names no product. One search across every family; the top five passages decide:
   - no product family with >= 2, one protocol manual  -> answer from that manual (CANopen / CiA 402 / MIT mode);
     (canopen, cia402, omx) with >= 2
   - otherwise                                         -> no scope: the fact route asks back as before.
+The product branch is off unless DEXRAG_INFER_PRODUCT=1 (PM 2026-11-23, "不講錯" first: none of the eight target
+questions needs it, and on 11-11 the same rule inferred the wrong family for dev mvp3-252 / mvp3-264); off, a single
+product family is an ask-back (gate product_off). The protocol branch is always on.
 Every reply still goes through mvp4.answer's claim check; this module only picks the passages."""
 from __future__ import annotations
+
+import os
 
 import reason
 import retrieve
@@ -20,6 +25,8 @@ def infer(engine, question: str) -> dict:
     top = [(mapping.get(p.get("doc_id")) or "").casefold() for p in passages[:5]]
     products = reason._products_from_passages(passages)  # families other than the protocol manuals, >= 2 of the top 5
     protocols = sorted({f for f in top if f in PROTOCOL and top.count(f) >= 2})
+    if len(products) == 1 and os.environ.get("DEXRAG_INFER_PRODUCT") != "1":
+        return {"scope": None, "gate": "product_off", "passages": [], "searched": [p.get("chunk_id") for p in passages]}
     if len(products) == 1:
         scope, gate = products[0], "product"
     elif not products and len(protocols) == 1:

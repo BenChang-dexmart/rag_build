@@ -8,6 +8,7 @@ import re
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ.setdefault("DEXRAG_MVP", "3")
 
@@ -98,7 +99,20 @@ class A2Spacing(unittest.TestCase):
         self.assertEqual([r["id"] for r in clarify if RULE.route(r["question"])], [])
 
 
+ON = {"DEXRAG_INFER_PRODUCT": "1"}
+
+
 class A3Scope(unittest.TestCase):
+    def test_product_inference_is_off_by_default_and_asks_back(self):
+        passages = [OMS2, SYNC, OMS2_B, EV[0], CIA[0]]
+        calls = []
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DEXRAG_INFER_PRODUCT", None)
+            got = engine(passages, llm_answer(OMS2_CLAIM, 1), calls)._ask_fact("這顆驅動器的額定供電電壓是多少？")
+        self.assertEqual((got["status"], got["reply"], got["trace"]["gate"], calls),
+                         ("clarify", mvp4.CLARIFY["zh"], "product_off", []))
+
+    @patch.dict(os.environ, ON)
     def test_one_product_answers_with_the_inferred_line_first(self):
         passages = [OMS2, SYNC, OMS2_B, EV[0], CIA[0]]  # oms2 twice in the top five, every other family once
         calls = []
@@ -135,6 +149,7 @@ class A3Scope(unittest.TestCase):
         self.assertEqual((got["status"], got["reply"]), ("clarify", mvp4.CLARIFY["zh"]))
         self.assertEqual((got["trace"]["gate"], calls), ("multi_product", []))
 
+    @patch.dict(os.environ, ON)
     def test_an_inferred_scope_without_an_answer_asks_back(self):
         passages = [SYNC, OMS2, chunk("canopen-zh", "SDO"), OMS2_B, EV[0]]
         got = engine(passages, json.dumps({"status": "insufficient", "claims": []}))._ask_fact("額定電流是多少？")
