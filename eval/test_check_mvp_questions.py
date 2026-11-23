@@ -63,7 +63,7 @@ def test_conflicts(tmp_path, capsys):
 
 
 def test_conflict_count():
-    assert len(c.conflicts()) == 81
+    assert len(c.conflicts()) == 76  # CONFIRM.md C3 rows after Corpus-Update-1 and R5/R6 (38af7cb, 2026-11-23; was 81)
 
 
 def test_markup_in_evidence_fails(tmp_path, capsys):

@@ -1013,9 +1013,10 @@ def demo() -> None:
     xh = mvp_index.ws("EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)")
     assert best_page("ev-ss-en", [2, 3], xh, "EVDR-K045CQ 的 XH 高速輸入外接電源要用 24VDC ± 15%。") == 3
     assert best_page("ev-ss-en", [2, 3], xh, "EVDR-K045CQ 外接電源要用 24VDC ± 15%。") == 2  # a tie keeps the first page
-    addr = {"text": "M1 報警 No. 的 Modbus 位址是 4061h。", "quote": "4061h", "cite": ["dev-com-zh", 16, 16]}
-    assert any("4601h" in n and "尚未經工程部確認" in n for n in notes("zh", addr)), notes("zh", addr)  # decision 26
-    assert any("4601h" in n and "not yet confirmed" in n for n in notes("en", addr)), notes("en", addr)
+    # decision 26's 4061h notice is settled: the 2026-11-23 fix list prints 4601h[原印 4061h] (a [原印] note, no notice)
+    for printed in ("4601h", "4061h"):
+        addr = {"text": f"M1 報警 No. 的 Modbus 位址是 {printed}。", "quote": printed, "cite": ["dev-com-zh", 16, 16]}
+        assert notes("zh", addr) == [] and notes("en", addr) == [], notes("zh", addr)
     two_m = mvp_index.ws("為抑制雜訊影響，儘量以最短距離(2m 以內)配線。")  # p8 under RS-232 / RS-485 (CN4), p9 under CN5 I/O
     assert best_page("ev-um", [8, 9], two_m, "為抑制雜訊影響，RS-232 與 RS-485 通訊信號建議以最短距離 2m 以內配線。") == 8
     q = {"question": "EVDR 外接 DC 電壓要接哪兩點？"}
@@ -1087,7 +1088,7 @@ def demo() -> None:
     xh = "EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)"  # rows on ev-ss-en p2 and p3; only p2 has the note
     assert notes("en", {"quote": xh, "text": "24VDC, < 2VDC.", "cite": ["ev-ss-en", 2, 3]}) == \
         [NOTE["en"]["older"].format(nl="Chinese")]  # rows with different notes on the older side: generic notice only
-    assert notes("zh", {"quote": "0-5V or 0-10V", "text": "0-5V 或 0-10V", "cite": ["bvp-ss-zh", 4, 4]}) != []  # same note on both rows
+    assert notes("zh", {"quote": "0 - 5 V or 0 - 10 V", "text": "0-5V 或 0-10V", "cite": ["bvp-ss-zh", 4, 4]}) != []  # same note on both rows (new edition spacing, 2026-11-23)
     tb2 = [x for _, n, x in src_lines("bvp-com-zh") if n.startswith("Tb2") and "[中英版不一致" in x][0]
     r = notes("zh", {"quote": mvp_index.ws(tb2), "text": "約 3 ~ 5 ms", "cite": ["bvp-com-zh", 4, 4]})
     assert any("尚待工程部確認" in n for n in r) and not any("以較新版為準。較新版" in n for n in r), r  # en row flagged
