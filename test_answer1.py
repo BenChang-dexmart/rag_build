@@ -127,7 +127,7 @@ class A3Scope(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
     def test_one_protocol_manual_answers_from_it(self):
-        passages = [SYNC, chunk("canopen-zh", "SDO"), OMS2, EV[0], CIA[0]]
+        passages = [SYNC, chunk("canopen-zh", "SDO"), OMS2, EV[0], chunk("rms1-ss-en", "RMS1")]
         got = engine(passages, llm_answer(SYNC_CLAIM, 1))._ask_fact("同步報文的 ID 是多少？")
         self.assertEqual(got["status"], "answer", got)
         first = got["reply"].split("\n", 1)[0]
@@ -135,6 +135,30 @@ class A3Scope(unittest.TestCase):
         self.assertIn("CANopen 手冊", first)
         self.assertEqual(got["trace"]["gate"], "protocol")
         self.assertEqual(got["trace"]["route"], ["canopen"])
+
+    def test_canopen_and_cia402_are_one_protocol_scope(self):
+        # Batch-1 a3: the two manuals side by side are one scope, both manuals' passages go to the model
+        for passages in ([SYNC, CIA[0], OMS2, EV[0], CIA[1]], [SYNC, CIA[0], OMS2, EV[0], chunk("rms1-ss-en", "RMS1")],
+                         [SYNC, chunk("canopen-zh", "SDO"), CIA[0], CIA[1], OMS2]):
+            got = engine(passages, llm_answer(SYNC_CLAIM, 1))._ask_fact("同步報文的 ID 是多少？")
+            self.assertEqual(got["status"], "answer", got)
+            first = got["reply"].split("\n", 1)[0]
+            self.assertIn("推論", first)
+            self.assertIn("CANopen／CiA 402 手冊", first)
+            self.assertEqual((got["trace"]["gate"], got["trace"]["route"]), ("protocol", ["canopen", "cia402"]))
+            self.assertEqual(set(got["trace"]["chunk_ids"]),
+                             {p["chunk_id"] for p in passages if p["doc_id"] in ("canopen-zh", "cia402")})
+            self.assertEqual(got["state"]["candidates"], ["canopen", "cia402"])
+        got = engine([SYNC, CIA[0], OMS2, EV[0], CIA[1]], llm_answer(SYNC_CLAIM, 1))._ask_fact("What is the sync ID?")
+        self.assertIn("CANopen / CiA 402 manual", got["reply"].split("\n", 1)[0])
+
+    def test_merged_scope_needs_no_mit_manual_and_no_product_majority(self):
+        omx = chunk("omx-mit", "MIT")
+        for passages, gate in (([SYNC, CIA[0], omx, OMS2, EV[0]], "weak_evidence"),
+                               ([SYNC, CIA[0], OMS2, OMS2_B, EV[0]], "product_off")):
+            calls = []
+            got = engine(passages, llm_answer(SYNC_CLAIM, 1), calls)._ask_fact("這個多少？")
+            self.assertEqual((got["status"], got["trace"]["gate"], calls), ("clarify", gate, []))
 
     def test_english_inferred_line_says_inferred(self):
         passages = [SYNC, chunk("canopen-zh", "SDO"), OMS2, EV[0], CIA[0]]
@@ -158,7 +182,7 @@ class A3Scope(unittest.TestCase):
         self.assertEqual((got["trace"]["gate"], got["trace"]["status"]), ("product", "abstain"))
 
     def test_scattered_evidence_asks_back(self):
-        passages = [OMS2, EV[0], SYNC, CIA[0], chunk("rms1-ss-en", "RMS1")]
+        passages = [OMS2, EV[0], SYNC, chunk("omx-mit", "MIT"), chunk("rms1-ss-en", "RMS1")]
         got = engine(passages, llm_answer(OMS2_CLAIM, 1))._ask_fact("這個多少？")
         self.assertEqual((got["status"], got["trace"]["gate"]), ("clarify", "weak_evidence"))
 
@@ -198,6 +222,87 @@ class A4Trace(unittest.TestCase):
         e.retrieve_chunks_for_products = lambda q, p: (p, [], [])
         got = e._ask_fact("請問這個怎麼設定？")
         self.assertEqual((got["reply"], got["trace"]["gate"], got["trace"]["chunk_ids"]), (mvp4.CLARIFY["zh"], "weak_evidence", []))
+
+
+class Batch1SharedManual(unittest.TestCase):
+    """Batch-1 b1 (Fable 2026-11-24): a question naming a drive also searches the shared CANopen manual."""
+
+    def test_search_route_adds_canopen_for_a_product_only(self):
+        from demo import server
+        self.assertEqual(server.search_route(["dev"]), ["dev", "canopen"])
+        self.assertEqual(server.search_route(["canopen", "dev"]), ["canopen", "dev"])
+        for protocol_only in (["canopen"], ["cia402"], ["omx"], ["canopen", "cia402"]):
+            self.assertEqual(server.search_route(protocol_only), protocol_only)
+
+    def test_retrieve_chunks_searches_wider_but_returns_the_named_route(self):
+        from demo import server
+        e = DemoEngine.__new__(DemoEngine)
+        e.rule, e.forced, e.by_id = RULE, [None], CHUNKS
+        e.dense, e.colb, e.colb_vecs, e.stored_colb = type("D", (), {"store": {}})(), type("C", (), {"scores": {}})(), None, {}
+        e.enc, e.dk = (lambda q: ([0.0], None)), []
+        seen = []
+        dev = next(c for c in CHUNKS.values() if c["doc_id"] == "dev-um-zh")
+        cano = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh")
+
+        bvp_od = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and "BVP" in (c.get("section_path") or [""])[0])
+
+        def search(q, k):
+            seen.append(list(e.forced[0]))
+            return [(2.0, bvp_od), (1.0, cano), (1.0, dev), (0.5, cano)]
+        e.ix = type("I", (), {"search": staticmethod(search)})()
+        route, ids, passages = server.DemoEngine.retrieve_chunks(e, "DEV 的 heartbeat 物件是哪個索引？")
+        self.assertEqual((route, seen), (["dev"], [["dev", "canopen"]]))
+        self.assertEqual(ids[0].split("+")[0], dev["chunk_id"])  # equal score: the drive's own manual first
+        self.assertNotIn(bvp_od["chunk_id"], {c for x in ids for c in x.split("+")})  # another product's OD chapter
+        self.assertEqual(e.forced[0], None)
+
+    def test_other_products_chapters_of_the_shared_manual_are_left_out(self):
+        from demo import server
+        chapters = server._product_chapters()
+        tops = {c["section_path"][0]: c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and c.get("section_path")}
+        dev_od = next(c for t, c in tops.items() if "DEV OD" in t)
+        omsx = next(c for t, c in tops.items() if "OMSX" in t)
+        m0x = next(c for t, c in tops.items() if "M0X" in t)
+        sdo = next(c for t, c in tops.items() if "SDO" in t)
+        self.assertTrue(server.shared_passage_ok(dev_od, ["dev"], chapters))
+        self.assertFalse(server.shared_passage_ok(dev_od, ["ev"], chapters))
+        self.assertTrue(server.shared_passage_ok(omsx, ["oms1"], chapters))
+        self.assertFalse(server.shared_passage_ok(omsx, ["oms2"], chapters))  # OMSX -> oms2 is not printed: UNKNOWN
+        self.assertFalse(server.shared_passage_ok(m0x, ["m1"], chapters))
+        self.assertTrue(server.shared_passage_ok(sdo, ["ev"], chapters))
+        self.assertTrue(server.shared_passage_ok(dev_od, ["canopen", "ev"], chapters))  # canopen named: whole manual
+
+    def test_equal_scores_put_the_own_manual_first_and_keep_the_rest(self):
+        from demo import server
+        a, b, c = {"product_id": "canopen", "n": 1}, {"product_id": "dev", "n": 2}, {"product_id": "canopen", "n": 3}
+        got = server.own_manual_first([(2.0, a), (2.0, b), (1.0, c), (0.5, b)], ["dev"])
+        self.assertEqual([h[1]["n"] for h in got], [2, 1, 3, 2])
+
+
+class Batch1ProtocolCodes(unittest.TestCase):
+    """Batch-1 d1: codes printed in the protocol manuals like a model name do not route to that product."""
+
+    def test_protocol_codes_do_not_route(self):
+        for q in ("DEV 的 EMCY 最後兩個 byte 的 M1 與 M2 alarm code 是什麼？", "controlword 的 EV (bit 1) 代表什麼？",
+                  "EV(bit 1) 要設成多少才能 switch on？", "物件 M1 馬達轉向怎麼設？", "What do the M1 and M2 alarm codes mean?"):
+            self.assertNotIn("m1", RULE.route(q), q)
+            self.assertNotIn("ev", RULE.route(q), q)
+        self.assertEqual(RULE.route("DEV 的 EMCY 最後兩個 byte 的 M1 與 M2 alarm code 是什麼？"), ["dev"])
+
+    def test_the_products_still_route(self):
+        for q, want in (("M1 的額定電流？", ["m1"]), ("M1E 用什麼編碼器？", ["m1"]), ("M1 的 alarm code 有哪些？", ["m1"]),
+                        ("EV 的 bit rate 是多少？", ["ev"]), ("EVER-N045CQE 的介面？", ["ev"]), ("EV 位元速率是多少？", ["ev"]),
+                        ("controlword 在 EV 上要怎麼設定？", ["ev"]), ("6040h EV 支援嗎？", ["ev"]),
+                        ("EV 驅動器支援 CANopen 嗎？", ["canopen", "ev"])):
+            self.assertEqual(RULE.route(q), want, q)
+
+    def test_each_excluded_code_is_printed_in_a_protocol_manual(self):
+        texts = [retrieve.normalize(c["text"]) for c in CHUNKS.values() if c["doc_id"] in ("canopen-zh", "canopen-en", "cia402")]
+        prods = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"]
+        self.assertEqual(sorted(retrieve.route_excludes()), ["ev", "m1"])
+        for product in ("ev", "m1"):
+            for part in prods[product]["route_exclude"]:  # each pattern on its own
+                self.assertTrue(any(re.search(part, t) for t in texts), (product, part))
 
 
 if __name__ == "__main__":

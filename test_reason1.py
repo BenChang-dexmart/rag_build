@@ -1753,6 +1753,16 @@ class SingleSpecConditionTest(unittest.TestCase):
         self.assertIn("不符合：手冊列為 AC 供電", got["reply"])
         self.assertIn("所問的是 DC", got["reply"])
 
+    def test_supply_unit_in_its_own_cell(self):
+        # A spec row whose unit sits in a cell of its own ("| Rated supply voltage | VDC | 24 ~ 48 |"): the unit cell states DC.
+        rec = next(r for r in spec_v3.load() if r.get("field") == "supply_voltage" and r["product"] == "rms1")
+        self.assertEqual(spec_v3.record_tags(rec), {"DC"})
+        got, models = self.ask("RMS1 能不能接 24VDC？", ["rms1"])
+        self.assertEqual(models, {"RMS1E-N012RE"})
+        self.assertTrue(got["coverage"]["complete"], got["coverage"])
+        got, _ = self.ask("RMS1 能接 220VAC 嗎？", ["rms1"])
+        self.assertIn("不符合：手冊列為 DC 供電", got["reply"])
+
     def test_phase(self):
         for q in ("AFS 哪款支援三相電源？", "Which AFS supports three-phase power?"):
             got, models = self.ask(q, ["afs"])

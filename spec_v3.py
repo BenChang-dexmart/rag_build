@@ -45,8 +45,8 @@ VALUE_TAGS = {
     "supply_voltage": (
         ("1PH", r"單相|單/三相|single[\s-]*(?:/\s*three[\s-]*)?phase|(?<![\d.])1[\s-]*phase"),
         ("3PH", r"三相|three[\s-]*phase|(?<![\d.])3[\s-]*phase"),
-        ("AC", r"\d\s*VAC|交流|(?<![A-Za-z])AC(?![A-Za-z])"),
-        ("DC", r"\d\s*VDC|直流|(?<![A-Za-z])DC(?![A-Za-z])"),
+        ("AC", r"(?<![A-Za-z])VAC(?![A-Za-z])|交流|(?<![A-Za-z])AC(?![A-Za-z])"),
+        ("DC", r"(?<![A-Za-z])VDC(?![A-Za-z])|直流|(?<![A-Za-z])DC(?![A-Za-z])"),  # "24VDC", or the unit in a cell of its own
     ),
 }
 CURRENT_KIND = {"AC", "DC"}

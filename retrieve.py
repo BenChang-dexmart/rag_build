@@ -160,6 +160,14 @@ def doc_products() -> dict[str, str]:
     return out
 
 
+def route_excludes() -> dict[str, re.Pattern]:
+    """Batch-1 d1 (2026-11-24): product -> one pattern of the registry's route_exclude regexes (on normalised text).
+    They name protocol-manual codes spelled like a model (the EMCY "M1 / M2 alarm code" bytes, the controlword bit EV);
+    an alias match inside one of them is not a product named by the question."""
+    products = json.loads(REGISTRY.read_text("utf-8"))["products"]
+    return {k: re.compile("|".join(f"(?:{x})" for x in v["route_exclude"])) for k, v in products.items() if v.get("route_exclude")}
+
+
 def prefix_text(c: dict, text: str) -> str:
     """S6.5 / S8.2 search-only prefix: document title + section path before the text."""
     return "\n".join([c.get("title") or "", *(c.get("section_path") or []), text])
@@ -175,6 +183,7 @@ class Analyzer:
         self.prefix = "prefix" in switches  # S6.5: document title + section path before the text, search only
         model = ("model",) if "model" in switches else ()  # B2.1: the router sees the same variants as the concepts
         self.router = load_concepts(("aliases",) + model) if "product_filter" in switches else []  # S6.4
+        self._exclude = route_excludes() if self.router else {}  # Batch-1 d1: protocol codes printed like a model
         self.hex, self.param, self.bare = "hex" in switches, "param" in switches, "bare_model" in switches
         self.notation = self.hex or self.param or self.bare  # B2 families that append query terms (BM25.terms)
         self.short = "short_ref" in switches  # Filter-2.2: number + reference word routes, union with the aliases
@@ -206,12 +215,20 @@ class Analyzer:
     def route(self, text: str) -> list[str]:
         """S6.4: product ids named in the query (registry aliases only); empty = no filter."""
         n = normalize(text)
-        out = sorted(tok.split(":", 1)[1] for tok, rx in self.router if rx.search(n))
+        out = sorted(tok.split(":", 1)[1] for tok, rx in self.router if self._routes(tok.split(":", 1)[1], rx, n))
         if self.short:
             out = sorted(set(out) | set(self.short_ref(text)["products"]))
         if not out and self.bare and (p := self.bare_product(text)):
             out = [p]
         return out
+
+    def _routes(self, product: str, rx: re.Pattern, n: str) -> bool:
+        """An alias match routes unless it lies inside a match of the product's route_exclude (Batch-1 d1)."""
+        ex = self._exclude.get(product)
+        if ex is None:
+            return rx.search(n) is not None
+        spans = [m.span() for m in ex.finditer(n)]
+        return any(not any(a <= m.start() and m.end() <= b for a, b in spans) for m in rx.finditer(n))
 
     def bare_product(self, text: str) -> str | None:
         """B2.1 `bare_model` (measured only): the one registry number in a query with no alias, followed by

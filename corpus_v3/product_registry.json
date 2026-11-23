@@ -1,5 +1,5 @@
 {
- "_comment": "corpus_v3 products DRAFT (decision 22). Aliases are strings printed in the PDFs, zh + en documents share one product id; canopen and cia402 are protocol documents, not products. ASCII aliases match at word boundaries (unchanged behaviour); see NOTES.md for aliases that collide with ordinary words or signal names.",
+ "_comment": "corpus_v3 products DRAFT (decision 22). Aliases are strings printed in the PDFs, zh + en documents share one product id; canopen and cia402 are protocol documents, not products. ASCII aliases match at word boundaries (unchanged behaviour); see NOTES.md for aliases that collide with ordinary words or signal names. route_exclude: regexes on the normalised question; an alias match inside one of their matches does not route (protocol codes printed like a model name).",
  "products": {
   "afs": {
    "aliases": [
@@ -58,7 +58,11 @@
    "source": "corpus_v2 registry (EV-UserManual UM-01-S0271 p3)",
    "answer1_sources": {
     "EVER-N045CQE": "corpus_v3/ev-ss-en.md:59"
-   }
+   },
+   "route_exclude": [
+    "(?<![0-9a-z])ev ?\\(? ?bit ?\\d"
+   ],
+   "route_exclude_source": "Batch-1 d1 (2026-11-24): the CiA 402 controlword bit printed 'EV (bit 1): Enable Voltage' in canopen-zh/en and cia402, not the EV drive"
   },
   "lc1": {
    "aliases": [
@@ -84,7 +88,12 @@
     "M1C-N016RE": "corpus_v3/m1-ss.md:30",
     "M1E-N016RE": "corpus_v3/m1-ss.md:30",
     "M1E": "corpus_v3/m1-ss.md:30"
-   }
+   },
+   "route_exclude": [
+    "m1 ?(?:與|和|及|跟|、|/|,|and|or) ?m2",
+    "(?:物件|object) ?m1(?![0-9a-z])"
+   ],
+   "route_exclude_source": "Batch-1 d1 (2026-11-24): protocol-manual codes, not the M1 drive: canopen-zh/en EMCY 'M1 與 M2 alarm code' (manufacturer bytes), cia402 '物件 M1: 馬達轉向' (a drive parameter name)"
   },
   "oms1": {
    "aliases": [
@@ -154,7 +163,20 @@
     "NMT"
    ],
    "source": "protocol document (DEXMART CANopen v8, zh + en)",
-   "kind": "protocol"
+   "kind": "protocol",
+   "product_chapters": {
+    "DEV": [
+     "dev"
+    ],
+    "BVP": [
+     "bvp"
+    ],
+    "M0X": [],
+    "OMSX": [
+     "oms1"
+    ]
+   },
+   "product_chapters_source": "Batch-1 b1 (2026-11-24): the series the manual lists ('支援產品系列: DEV、BVP、M0X、OMSX', canopen-zh line 4) name its product chapters (9-11 DEV, 12 M0X, 13 BVP, 14 OMSX). OMSX -> oms1: its 1008h device name prints 01-OMS1C-N010RE. M0X prints 01-M1S-K010R, not a registry alias: no family (UNKNOWN), so its chapter is never added for a named product."
   },
   "cia402": {
    "aliases": [

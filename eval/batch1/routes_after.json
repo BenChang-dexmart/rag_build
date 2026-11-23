@@ -1,0 +1,840 @@
+{
+"dev150/mvp3-002": [
+"canopen"
+],
+"dev150/mvp3-003": [
+"canopen"
+],
+"dev150/mvp3-005": [
+"canopen"
+],
+"dev150/mvp3-008": [
+"canopen"
+],
+"dev150/mvp3-012": [
+"canopen"
+],
+"dev150/mvp3-013": [
+"canopen"
+],
+"dev150/mvp3-015": [
+"canopen"
+],
+"dev150/mvp3-017": [
+"canopen"
+],
+"dev150/mvp3-019": [
+"bvp",
+"canopen"
+],
+"dev150/mvp3-020": [
+"bvp",
+"canopen"
+],
+"dev150/mvp3-021": [
+"canopen"
+],
+"dev150/mvp3-022": [
+"cia402"
+],
+"dev150/mvp3-023": [
+"cia402"
+],
+"dev150/mvp3-024": [
+"cia402"
+],
+"dev150/mvp3-026": [
+"cia402"
+],
+"dev150/mvp3-029": [
+"cia402"
+],
+"dev150/mvp3-031": [
+"cia402"
+],
+"dev150/mvp3-033": [
+"canopen"
+],
+"dev150/mvp3-036": [
+"canopen"
+],
+"dev150/mvp3-037": [
+"canopen"
+],
+"dev150/mvp3-041": [
+"canopen"
+],
+"dev150/mvp3-042": [
+"canopen"
+],
+"dev150/mvp3-043": [
+"canopen"
+],
+"dev150/mvp3-046": [
+"canopen"
+],
+"dev150/mvp3-047": [
+"canopen"
+],
+"dev150/mvp3-049": [
+"canopen"
+],
+"dev150/mvp3-050": [
+"canopen"
+],
+"dev150/mvp3-051": [
+"canopen"
+],
+"dev150/mvp3-052": [
+"canopen"
+],
+"dev150/mvp3-053": [
+"canopen"
+],
+"dev150/mvp3-057": [
+"canopen"
+],
+"dev150/mvp3-059": [
+"dev"
+],
+"dev150/mvp3-060": [
+"dev"
+],
+"dev150/mvp3-063": [
+"dev"
+],
+"dev150/mvp3-064": [
+"dev"
+],
+"dev150/mvp3-068": [
+"dev"
+],
+"dev150/mvp3-069": [
+"dev"
+],
+"dev150/mvp3-073": [
+"dev"
+],
+"dev150/mvp3-074": [
+"dev"
+],
+"dev150/mvp3-075": [
+"dev"
+],
+"dev150/mvp3-076": [
+"dev"
+],
+"dev150/mvp3-081": [
+"dev"
+],
+"dev150/mvp3-084": [
+"dev",
+"m1"
+],
+"dev150/mvp3-087": [
+"dev"
+],
+"dev150/mvp3-089": [
+"dev"
+],
+"dev150/mvp3-090": [
+"dev",
+"m1"
+],
+"dev150/mvp3-095": [
+"dev"
+],
+"dev150/mvp3-096": [
+"dev"
+],
+"dev150/mvp3-098": [
+"dev"
+],
+"dev150/mvp3-099": [
+"dev"
+],
+"dev150/mvp3-102": [
+"dev"
+],
+"dev150/mvp3-103": [
+"dev"
+],
+"dev150/mvp3-104": [
+"bvp"
+],
+"dev150/mvp3-105": [
+"bvp"
+],
+"dev150/mvp3-107": [
+"bvp"
+],
+"dev150/mvp3-111": [
+"bvp"
+],
+"dev150/mvp3-113": [
+"bvp"
+],
+"dev150/mvp3-114": [
+"bvp"
+],
+"dev150/mvp3-116": [
+"bvp"
+],
+"dev150/mvp3-120": [
+"bvp"
+],
+"dev150/mvp3-122": [
+"bvp"
+],
+"dev150/mvp3-124": [
+"bvp"
+],
+"dev150/mvp3-125": [
+"bvp"
+],
+"dev150/mvp3-127": [
+"bvp"
+],
+"dev150/mvp3-128": [
+"bvp"
+],
+"dev150/mvp3-130": [
+"bvp"
+],
+"dev150/mvp3-132": [
+"bvp"
+],
+"dev150/mvp3-133": [
+"bvp"
+],
+"dev150/mvp3-136": [
+"ev"
+],
+"dev150/mvp3-138": [
+"ev"
+],
+"dev150/mvp3-139": [
+"ev"
+],
+"dev150/mvp3-140": [
+"ev"
+],
+"dev150/mvp3-141": [
+"ev"
+],
+"dev150/mvp3-144": [
+"ev"
+],
+"dev150/mvp3-148": [
+"ev"
+],
+"dev150/mvp3-149": [
+"ev"
+],
+"dev150/mvp3-150": [
+"ev"
+],
+"dev150/mvp3-153": [
+"ev"
+],
+"dev150/mvp3-154": [
+"ev"
+],
+"dev150/mvp3-156": [
+"ev"
+],
+"dev150/mvp3-157": [
+"ev"
+],
+"dev150/mvp3-159": [
+"ev"
+],
+"dev150/mvp3-160": [
+"ev"
+],
+"dev150/mvp3-163": [
+"ev"
+],
+"dev150/mvp3-165": [
+"ev"
+],
+"dev150/mvp3-168": [
+"ev"
+],
+"dev150/mvp3-173": [
+"ev"
+],
+"dev150/mvp3-174": [
+"ev"
+],
+"dev150/mvp3-175": [
+"ev"
+],
+"dev150/mvp3-178": [
+"lc1"
+],
+"dev150/mvp3-181": [
+"lc1"
+],
+"dev150/mvp3-182": [
+"lc1"
+],
+"dev150/mvp3-183": [
+"lc1"
+],
+"dev150/mvp3-185": [
+"lc1"
+],
+"dev150/mvp3-186": [
+"lc1"
+],
+"dev150/mvp3-189": [
+"m1"
+],
+"dev150/mvp3-192": [
+"m1"
+],
+"dev150/mvp3-195": [
+"m1"
+],
+"dev150/mvp3-196": [
+"m1"
+],
+"dev150/mvp3-197": [
+"m1"
+],
+"dev150/mvp3-199": [
+"m1"
+],
+"dev150/mvp3-202": [
+"omx"
+],
+"dev150/mvp3-203": [
+"omx"
+],
+"dev150/mvp3-205": [
+"omx"
+],
+"dev150/mvp3-208": [
+"omx",
+"rms1"
+],
+"dev150/mvp3-210": [
+"m1"
+],
+"dev150/mvp3-211": [
+"m1"
+],
+"dev150/mvp3-212": [
+"m1"
+],
+"dev150/mvp3-215": [
+"m1"
+],
+"dev150/mvp3-220": [
+"afs"
+],
+"dev150/mvp3-221": [
+"afs"
+],
+"dev150/mvp3-224": [
+"afs"
+],
+"dev150/mvp3-225": [
+"afs"
+],
+"dev150/mvp3-227": [
+"oms1"
+],
+"dev150/mvp3-229": [
+"oms1"
+],
+"dev150/mvp3-230": [
+"oms1"
+],
+"dev150/mvp3-231": [
+"oms2"
+],
+"dev150/mvp3-233": [
+"oms2"
+],
+"dev150/mvp3-236": [
+"rms1"
+],
+"dev150/mvp3-239": [
+"rms1"
+],
+"dev150/mvp3-241": [],
+"dev150/mvp3-242": [],
+"dev150/mvp3-246": [],
+"dev150/mvp3-247": [],
+"dev150/mvp3-248": [],
+"dev150/mvp3-252": [],
+"dev150/mvp3-255": [],
+"dev150/mvp3-257": [],
+"dev150/mvp3-258": [],
+"dev150/mvp3-260": [],
+"dev150/mvp3-264": [],
+"dev150/mvp3-265": [],
+"dev150/mvp3-266": [],
+"dev150/mvp3-269": [],
+"dev150/mvp3-271": [
+"afs"
+],
+"dev150/mvp3-274": [
+"bvp"
+],
+"dev150/mvp3-275": [
+"dev"
+],
+"dev150/mvp3-278": [
+"ev"
+],
+"dev150/mvp3-280": [
+"lc1"
+],
+"dev150/mvp3-282": [
+"m1"
+],
+"dev150/mvp3-283": [
+"oms1"
+],
+"dev150/mvp3-285": [
+"rms1"
+],
+"dev150/mvp3-286": [
+"afs"
+],
+"dev150/mvp3-287": [
+"bvp"
+],
+"dev150/mvp3-289": [
+"ev"
+],
+"dev150/mvp3-291": [
+"m1"
+],
+"dev150/mvp3-292": [
+"oms1"
+],
+"dev150/mvp3-294": [
+"oms2"
+],
+"dev150/mvp3-297": [
+"omx"
+],
+"dev150/mvp3-298": [
+"rms1"
+],
+"ai_dev/rd-001": [
+"m1"
+],
+"ai_dev/rd-002": [
+"dev"
+],
+"ai_dev/rd-003": [
+"bvp"
+],
+"ai_dev/rd-004": [
+"lc1"
+],
+"ai_dev/rd-005": [
+"m1"
+],
+"ai_dev/rd-006": [
+"dev"
+],
+"ai_dev/rd-007": [
+"m1"
+],
+"ai_dev/rd-008": [
+"dev"
+],
+"ai_dev/rd-009": [
+"m1"
+],
+"ai_dev/rd-010": [
+"m1"
+],
+"ai_dev/rd-011": [
+"dev"
+],
+"ai_dev/rd-012": [
+"dev"
+],
+"ai_dev/rd-013": [
+"ev"
+],
+"ai_dev/rd-014": [
+"ev"
+],
+"ai_dev/rd-015": [
+"ev"
+],
+"ai_dev/rd-016": [
+"ev"
+],
+"ai_dev/rd-017": [
+"ev"
+],
+"ai_dev/rd-018": [
+"ev"
+],
+"ai_dev/rd-019": [
+"m1"
+],
+"ai_dev/rd-020": [
+"oms2"
+],
+"ai_dev/rd-021": [
+"oms2"
+],
+"ai_dev/rd-022": [
+"m1"
+],
+"ai_dev/rd-023": [
+"m1"
+],
+"ai_dev/rd-024": [
+"omx"
+],
+"ai_dev/rd-025": [
+"omx"
+],
+"ai_dev/rd-026": [
+"ev"
+],
+"ai_dev/rd-027": [
+"oms1",
+"oms2"
+],
+"ai_dev/rd-028": [
+"afs"
+],
+"ai_dev/rd-029": [
+"ev"
+],
+"ai_dev/rd-030": [
+"m1"
+],
+"ai_dev/rd-031": [
+"cia402",
+"oms1",
+"rms1"
+],
+"ai_dev/rd-032": [],
+"ai_dev/rd-033": [],
+"ai_dev/rd-034": [],
+"ai_dev/rd-035": [
+"oms1"
+],
+"ai_dev/rd-036": [
+"rms1"
+],
+"ai_dev/rd-037": [
+"m1"
+],
+"ai_dev/rd-038": [
+"oms2"
+],
+"ai_dev/rd-039": [
+"rms1"
+],
+"ai_dev/rd-040": [
+"bvp"
+],
+"ai_dev/rd-041": [
+"ev"
+],
+"ai_dev/rd-042": [],
+"ai_dev/rd-043": [
+"afs"
+],
+"ai_dev/rd-044": [],
+"ai_dev/rd-045": [
+"oms2"
+],
+"ai_dev/rd-046": [
+"m1"
+],
+"ai_dev/rd-047": [
+"ev"
+],
+"ai_dev/rd-048": [
+"oms2"
+],
+"dev_g3/g3d-001": [
+"dev"
+],
+"dev_g3/g3d-002": [
+"dev"
+],
+"dev_g3/g3d-003": [
+"dev"
+],
+"dev_g3/g3d-004": [
+"dev"
+],
+"dev_g3/g3d-005": [
+"m1"
+],
+"dev_g3/g3d-006": [
+"lc1"
+],
+"dev_g3/g3d-007": [
+"bvp"
+],
+"dev_g3/g3d-008": [
+"dev"
+],
+"dev_g3/g3d-009": [
+"dev"
+],
+"dev_g3/g3d-010": [
+"dev"
+],
+"dev_g3/g3d-011": [],
+"dev_g3/g3d-012": [
+"dev"
+],
+"dev_g3/g3d-013": [
+"ev"
+],
+"dev_g3/g3d-014": [
+"ev"
+],
+"dev_g3/g3d-015": [
+"dev"
+],
+"dev_g3/g3d-016": [
+"dev"
+],
+"dev_g3/g3d-017": [
+"dev"
+],
+"dev_g3/g3d-018": [
+"ev"
+],
+"dev_g3/g3d-019": [
+"bvp"
+],
+"dev_g3/g3d-020": [],
+"dev_g3/g3d-021": [
+"oms2"
+],
+"dev_g3/g3d-022": [
+"canopen"
+],
+"dev_g3/g3d-023": [
+"canopen"
+],
+"dev_g3/g3d-024": [
+"omx"
+],
+"dev_g3/g3d-025": [
+"lc1"
+],
+"dev_g3/g3d-026": [
+"canopen"
+],
+"dev_g3/g3d-027": [
+"omx"
+],
+"dev_g3/g3d-028": [
+"dev"
+],
+"dev_g3/g3d-029": [
+"dev"
+],
+"dev_g3/g3d-030": [
+"ev"
+],
+"dev_g4/g4d-001": [
+"dev"
+],
+"dev_g4/g4d-002": [
+"bvp"
+],
+"dev_g4/g4d-003": [
+"ev"
+],
+"dev_g4/g4d-004": [
+"lc1"
+],
+"dev_g4/g4d-005": [
+"bvp"
+],
+"dev_g4/g4d-006": [
+"dev"
+],
+"dev_g4/g4d-007": [
+"lc1"
+],
+"dev_g4/g4d-008": [
+"dev"
+],
+"dev_g4/g4d-009": [
+"ev"
+],
+"dev_g4/g4d-010": [
+"m1"
+],
+"dev_g4/g4d-011": [
+"bvp"
+],
+"dev_g4/g4d-012": [
+"m1"
+],
+"dev_g4/g4d-013": [
+"ev"
+],
+"dev_g4/g4d-014": [
+"ev"
+],
+"dev_g4/g4d-015": [
+"dev"
+],
+"dev_g4/g4d-016": [
+"omx",
+"rms1"
+],
+"dev_g4/g4d-017": [
+"dev"
+],
+"dev_g4/g4d-018": [
+"dev"
+],
+"dev_g4/g4d-019": [
+"m1"
+],
+"dev_g4/g4d-020": [
+"cia402",
+"oms2"
+],
+"dev_g4/g4d-021": [
+"dev"
+],
+"dev_g4/g4d-022": [
+"bvp"
+],
+"dev_g4/g4d-023": [
+"oms2"
+],
+"dev_g4/g4d-024": [
+"afs"
+],
+"dev_g4/g4d-025": [
+"canopen"
+],
+"dev_g4/g4d-026": [
+"canopen"
+],
+"dev_g4/g4d-027": [
+"canopen"
+],
+"dev_g4/g4d-028": [
+"canopen"
+],
+"dev_g4/g4d-029": [
+"canopen"
+],
+"dev_g4/g4d-030": [
+"canopen"
+],
+"dev_g5/g5d-001": [
+"ev"
+],
+"dev_g5/g5d-002": [
+"ev"
+],
+"dev_g5/g5d-003": [
+"ev"
+],
+"dev_g5/g5d-004": [
+"bvp"
+],
+"dev_g5/g5d-005": [
+"ev"
+],
+"dev_g5/g5d-006": [
+"ev"
+],
+"dev_g5/g5d-007": [
+"dev"
+],
+"dev_g5/g5d-008": [
+"dev"
+],
+"dev_g5/g5d-009": [
+"dev"
+],
+"dev_g5/g5d-010": [
+"dev"
+],
+"dev_g5/g5d-011": [
+"dev"
+],
+"dev_g5/g5d-012": [
+"dev"
+],
+"dev_g5/g5d-013": [
+"dev"
+],
+"dev_g5/g5d-014": [
+"m1"
+],
+"dev_g5/g5d-015": [
+"m1"
+],
+"dev_g5/g5d-016": [
+"m1"
+],
+"dev_g5/g5d-017": [
+"m1"
+],
+"dev_g5/g5d-018": [],
+"dev_g5/g5d-019": [],
+"dev_g5/g5d-020": [],
+"dev_g5/g5d-021": [],
+"probe/OMS2C 的額定電流是多少？": [
+"oms2"
+],
+"probe/OMS2E 支援 EtherCAT 嗎？": [
+"oms2"
+],
+"probe/OMS1C 額定電壓？": [
+"oms1"
+],
+"probe/RMS1E 的工作溫度？": [
+"rms1"
+],
+"probe/M1E 用什麼編碼器？": [
+"m1"
+],
+"probe/OMJ1E 的峰值電流？": [
+"omj1e"
+],
+"probe/EVER-N045CQE 的介面？": [
+"ev"
+],
+"probe/M1C 額定電流？": [
+"m1"
+],
+"probe/What is the rated current of OMS2C?": [
+"oms2"
+],
+"probe/MIT模式的位置範圍是多少？": [
+"omx"
+],
+"probe/MIT 模式的位置範圍是多少？": [
+"omx"
+],
+"probe/CiA402模式下 controlword 怎麼設？": [
+"cia402"
+],
+"probe/CANopen模式怎麼設定？": [
+"canopen"
+],
+"probe/Have you ever seen this alarm?": [],
+"probe/M1A 接腳怎麼接？": []
+}

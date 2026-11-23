@@ -120,6 +120,47 @@ class ReplayLLM:
         return self.by_key.get(key, INSUFFICIENT_JSON)
 
 
+# Batch-1 b1 (Fable 2026-11-24): the CANopen manual is shared by the drives (its object dictionary, PDO mapping and EMCY
+# chapters apply to them), so a question naming a drive also searches it; the reranker orders the two.
+SHARED_MANUALS = ("canopen",)
+PROTOCOL_FAMILIES = frozenset({"canopen", "cia402", "omx"})  # as reason._NON_PRODUCT_FAMILIES
+
+
+def search_route(route: list[str]) -> list[str]:
+    """The search filter for a routed question: the named families, plus SHARED_MANUALS when one of them is a product."""
+    if not any(f not in PROTOCOL_FAMILIES for f in route):
+        return list(route)
+    return list(route) + [f for f in SHARED_MANUALS if f not in route]
+
+
+def _product_chapters() -> dict[str, re.Pattern]:
+    """Registry canopen.product_chapters: series name -> its families, as a pattern per family set."""
+    spec = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"].get("canopen", {}).get("product_chapters", {})
+    return {name: (re.compile(rf"(?<![0-9A-Za-z]){re.escape(name)}(?![0-9A-Za-z])"), frozenset(fams)) for name, fams in spec.items()}
+
+
+def shared_passage_ok(chunk: dict, route: list[str], chapters: dict) -> bool:
+    """Batch-1 b1 (reviewer 2026-11-24): a shared-manual chunk in another product's chapter (the canopen manual's DEV /
+    BVP / M0X / OMSX object dictionaries) is not evidence for the named product, so it is left out."""
+    if chunk.get("product_id") not in SHARED_MANUALS or chunk.get("product_id") in route:
+        return True
+    top = (chunk.get("section_path") or [""])[0]
+    named = [fams for rx, fams in chapters.values() if rx.search(top)]
+    return not named or any(fams & set(route) for fams in named)
+
+
+def own_manual_first(hits: list, route: list[str]) -> list:
+    """Batch-1 b1: among hits of equal score, a named family's own manual comes before a shared manual."""
+    out, i = [], 0
+    while i < len(hits):
+        j = i
+        while j < len(hits) and hits[j][0] == hits[i][0]:
+            j += 1
+        out += sorted(hits[i:j], key=lambda h: h[1].get("product_id") not in route)
+        i = j
+    return out
+
+
 class DemoEngine:
     """Single-process live T48 retrieval + MVP-4 claim verification engine."""
 
@@ -233,13 +274,14 @@ class DemoEngine:
         self.load_s = round(time.perf_counter() - t0, 2)
 
     def retrieve_chunks(self, question: str) -> tuple[list[str], list[str], list[dict]]:
-        """Run rule routing, live T48 retrieval, widen, and exact prepending."""
+        """Run rule routing, live T48 retrieval, widen, and exact prepending. The returned route is the families the
+        question names; the search also covers the shared protocol manual when it names a product (Batch-1 b1)."""
         route = self.rule.route(question)
         if not route:
             return [], [], []
         qk = retrieve.emb_key("query", question)
         previous_route = self.forced[0]
-        self.forced[0] = route
+        self.forced[0] = search_route(route)
         try:
             qd, qc = self.enc(question)
             self.dense.store[qk] = qd
@@ -250,7 +292,13 @@ class DemoEngine:
                 self.colb.scores[qk] = self.stored_colb[qk]
             else:
                 self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
-            hits = self.ix.search(question, 10)
+            search = self.forced[0]
+            if search == route:
+                hits = self.ix.search(question, 10)
+            else:  # the same reranked order, cut to 10 after leaving out other products' chapters
+                chapters = _product_chapters()
+                hits = [h for h in self.ix.search(question, mvp3_gpu.N) if shared_passage_ok(h[1], route, chapters)][:10]
+            hits = own_manual_first(hits, route)
             top10 = [c["chunk_id"] for _, c in hits]
             ids = mvp4.widen(top10, self.by_id)
             ids = mvp4.exact(question, route, ids, self.by_id) + ids
@@ -365,7 +413,7 @@ class DemoEngine:
                 import infer_scope
                 inferred = infer_scope.infer(self, question)
                 if inferred["scope"]:
-                    route, passages = [inferred["scope"]], inferred["passages"]
+                    route, passages = list(inferred["families"]), inferred["passages"]
             retrieval_s = time.perf_counter() - r0
             if not route:
                 llm_s = 0.0
@@ -387,7 +435,7 @@ class DemoEngine:
                 if ans["status"] == "answer":
                     ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
                            + "\n" + ans["reply"],  # as reason.ask_live: a "我用 X" reply finds the question again
-                           "state": {"pending": question, "candidates": [inferred["scope"]], "inferred": True}}
+                           "state": {"pending": question, "candidates": list(inferred["families"]), "inferred": True}}
                 else:  # the inferred scope gave no answer: the ask-back as before
                     ans = mvp4.answer({"id": "live", "question": question}, None, None)
             total_s = time.perf_counter() - t0
