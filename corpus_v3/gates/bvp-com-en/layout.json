@@ -1,17 +1,17 @@
 {
  "doc_id": "bvp-com-en",
- "pdf_sha256": "5744e4eccc810d1807bd58145d8805d05d0753b53e62296debdbe4b5726b8450",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "7d904f827aa0facef2b0a74688f059f244ccb6251b43b1e90b423d0ac8796881",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
  "crop": [
-  65,
-  735
+  54,
+  784
  ],
  "lines": [
   "#.#",
   "#June#",
   "BVPCommunicationManual",
-  "DEXMARTTECHNOLOGYCORP.",
+  "DEXMARTTechnologyCorporation",
   "Model:BVP",
   "Page#of#",
   "ReleaseDate:",
@@ -19,7 +19,8 @@
   "ThisdocumentcontainsconfidentialinformationbelongingtoDexmart.Unauthorizeddisclosureor",
   "UM-#-S#",
   "https://www.dexmart.com.tw",
-  "useisstrictlyprohibited."
+  "useisstrictlyprohibited.",
+  "創盟電子工業份有限公司"
  ],
  "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
 }

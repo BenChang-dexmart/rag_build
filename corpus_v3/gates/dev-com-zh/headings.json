@@ -1,7 +1,7 @@
 {
  "doc_id": "dev-com-zh",
- "pdf_sha256": "a6c7b1d00af60ac45a2ac31f79d44cb77cffade94ade301a896429433bc9c216",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "aca4b5f79750c52d7c2127eebed8da8d7b4440cdd2ba9b2ef0a46bd691105254",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
  "source": "outline",
  "toc_pages": [
@@ -308,12 +308,6 @@
    "page": 43,
    "title": "5.9 Multi-drive lite 通訊範例",
    "num": "5.9"
-  },
-  {
-   "level": 1,
-   "page": 45,
-   "title": "A1 - 保護功能",
-   "num": null
   },
   {
    "level": 1,

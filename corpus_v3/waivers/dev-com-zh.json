@@ -6,9 +6,9 @@
   "reason": "Header 網域名稱 is merged over two columns and copied into both (R6a); 資料 also starts field rows in column 1, so the column heuristic misplaces the header. Same pattern as lc1-com p5 (spot-checked correct)."
  },
  {
-  "check": "C3",
-  "page": 5,
-  "match": "chars not on this PDF page outside figures: →",
-  "reason": "CONFIRM pass 1 (2026-11-01): the arrow between 詢問 03h and 例外應答 83h is a drawn glyph missing from the text layer; read on the page image."
+  "check": "C8",
+  "page": 25,
+  "match": "tables.json lists 2 tables (columns [8, 8]), page has 1 (columns [8])",
+  "reason": "2026-11-23 regen: the 3.4.5 I/O 參數 table prints only its two-row header at the bottom of p25; every data row (06-01 on) is on p26. A Markdown table needs a data row (C2), so the header words are a text line on p25 and the header is repeated on p26 (R6f)."
  }
 ]

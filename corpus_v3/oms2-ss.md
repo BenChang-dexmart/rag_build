@@ -68,21 +68,21 @@ NOTE: This is a preliminary specification. All specifications in this document a
 [圖] Dimension (mm)
 | Dimension | Value |
 |---|---|
-|  | 60.98 |
-|  | 1.60 |
-|  | 75.00 |
-|  | 15.63 |
-|  | Ø2.25 |
+| [判讀] overall depth | 60.98 |
+| [判讀] plate thickness | 1.60 |
+| [判讀] overall width | 75.00 |
+| [判讀] overall height | 15.63 |
+| [判讀] hole diameter | Ø2.25 |
 |  | 23.25 |
 |  | 21.25 |
 |  | 28.00 |
-|  | 42.50 |
-|  | 46.24 |
+| [判讀] mounting hole pitch | 42.50 |
+| [判讀] mounting hole pitch | 46.24 |
 |  | 21.23 |
 |  | 21.98 |
 |  | 23.25 |
-|  | 44.81 |
-|  | 54.76 |
+| [判讀] mounting hole pitch | 44.81 |
+| [判讀] mounting hole pitch | 54.76 |
 J3: IO Port
 J4: UART Port
 J1: Power Port

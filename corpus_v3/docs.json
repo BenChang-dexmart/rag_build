@@ -1,120 +1,120 @@
 {
- "_comment": "corpus_v3 documents (decision 22): engineering's 27 drive manuals. Paths are relative to corpus_v3/. ev-um is the same file (sha) as corpus_v2's EV user manual.",
+ "_comment": "corpus_v3 documents (decision 22): engineering's drive manuals (27, plus omj1e-ss from the 2026-11-22 update: 28). Since 2026-11-22 every source_pdf points at the updated folder 驅動器手冊2/ (the old 驅動器手冊/ is kept). Paths are relative to corpus_v3/. ev-um is the same file (sha) as corpus_v2's EV user manual.",
  "docs": {
   "afs-ss-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/AFS-SpecSheet-EN_SS-01-S0340.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/AFS-SpecSheet-EN_SS-01-S0340.pdf",
    "pdf_sha256": "c932301572fe27df3a400bcbed518c4215345de5f66c120e1eeb046fe8f24a82",
    "pages": 15,
    "language": "en",
    "product_id": "afs"
   },
   "bvp-com-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/BVP-COM-EN_UM-01-S0608.pdf",
-   "pdf_sha256": "5744e4eccc810d1807bd58145d8805d05d0753b53e62296debdbe4b5726b8450",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/BVP-COM-EN_UM-01-S0608.pdf",
+   "pdf_sha256": "7d904f827aa0facef2b0a74688f059f244ccb6251b43b1e90b423d0ac8796881",
    "pages": 47,
    "language": "en",
    "product_id": "bvp"
   },
   "bvp-ss-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/BVP-SpecSheet-EN_SS-01-S0596.pdf",
-   "pdf_sha256": "396362584e3de38cc128fd378f12769fc91b0f05df29499afccc760a650438ed",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/BVP-SpecSheet-EN_SS-01-S0596.pdf",
+   "pdf_sha256": "98d007ed2ec7d25c397b810a2c4a65fc9167199270d97e4df27c95a260ee0dac",
    "pages": 6,
    "language": "en",
    "product_id": "bvp"
   },
   "bvp-ss-zh": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/BVP-SpecSheet_SS-01-S0595.pdf",
-   "pdf_sha256": "cb7e65dbba93d63a2e75976b93d9969506dd4c91dab9b45d35dd0c1bc072da23",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/BVP-SpecSheet_SS-01-S0595.pdf",
+   "pdf_sha256": "c5e063a3cee951a34553cf914f4fbe7240ff2a083e730cffd9c39be8942ebd0b",
    "pages": 6,
    "language": "zh",
    "product_id": "bvp"
   },
   "bvp-com-zh": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/BVP-通訊手冊_UM-01-S0604.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/BVP-通訊手冊_UM-01-S0604.pdf",
    "pdf_sha256": "3be26c9355711a91403fad3f7475bd7c9a4a88554e94095c17fbc3adedfa0d37",
    "pages": 46,
    "language": "zh",
    "product_id": "bvp"
   },
   "cia402": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/CIA402-v1-20260918.pdf",
-   "pdf_sha256": "c29ddb125b8a7a533674e58236c096eb4d63a0eb50544a57dc591ec429902b07",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/CIA402-v1-20260918.pdf",
+   "pdf_sha256": "e076d9635705328270c7c93a4505c6f3744d49ff6ada0c3be1ca89196862fbc4",
    "pages": 55,
    "language": "zh",
    "product_id": "cia402"
   },
   "dev-com-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/DEV-COM-EN_UM-01-S0605.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/DEV-COM-EN_UM-01-S0605.pdf",
    "pdf_sha256": "43218192e0541ef38ba51e23fb2a515832cd65e92ba245aa58cdbf60684e3c65",
    "pages": 47,
    "language": "en",
    "product_id": "dev"
   },
   "dev-ss": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/DEV-SpecSheet_SS-01-S0571.pdf",
-   "pdf_sha256": "3d0ca22df55574a6d57511e68ac2da71964743e73d259bc7374115cbdbb7958e",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/DEV-SpecSheet_SS-01-S0571.pdf",
+   "pdf_sha256": "2e0eddf5bac1a876f89a27b05744fa57e0ff9dc4b09a12a3047e32877c2c3ad3",
    "pages": 7,
    "language": "zh",
    "product_id": "dev"
   },
   "dev-um-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/DEV-UserManual-EN_UM-01-S0631.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/DEV-UserManual-EN_UM-01-S0631.pdf",
    "pdf_sha256": "4c9ef9a1ff07efd82d617ccd0842eacc6201fb06f5c391f1b37c50aba71dfecc",
    "pages": 29,
    "language": "en",
    "product_id": "dev"
   },
   "dev-um-zh": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/DEV-UserManual_UM-01-S0700.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/DEV-UserManual_UM-01-S0700.pdf",
    "pdf_sha256": "951a885ff16d5e24a553e289c2d2418857e7902f6de98e156823a3e31c07b425",
    "pages": 28,
    "language": "zh",
    "product_id": "dev"
   },
   "dev-com-zh": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/DEV-通訊手冊_UM-01-S0577.pdf",
-   "pdf_sha256": "a6c7b1d00af60ac45a2ac31f79d44cb77cffade94ade301a896429433bc9c216",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/DEV-通訊手冊_UM-01-S0577.pdf",
+   "pdf_sha256": "aca4b5f79750c52d7c2127eebed8da8d7b4440cdd2ba9b2ef0a46bd691105254",
    "pages": 46,
    "language": "zh",
    "product_id": "dev"
   },
   "canopen-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/DEXMART CANopen -v8-20260611.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/DEXMART CANopen -v8-20260611.pdf",
    "pdf_sha256": "fac131154b0b606f9748fd4a6bb2204cb3deeca611d0cd879aa5250a5ad4156e",
    "pages": 169,
    "language": "en",
    "product_id": "canopen"
   },
   "canopen-zh": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/DEXMART CANopen 說明-v8-20260115.pdf",
-   "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/DEXMART CANopen 說明-v8-20260115.pdf",
+   "pdf_sha256": "359fdc39a5f160879a39346d881dc7f55649180104e1b63a4efbd7269ac6c018",
    "pages": 173,
    "language": "zh",
    "product_id": "canopen"
   },
   "ev-com-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/EV-Communication-Manual-EN_UM-01-S0547.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/EV-Communication-Manual-EN_UM-01-S0547.pdf",
    "pdf_sha256": "ec9ea296535fcffabdd444fb0477d2a3eb8fd66a7cc59c87dd1870ad213387fe",
    "pages": 39,
    "language": "en",
    "product_id": "ev"
   },
   "ev-ss-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/EV-SpecSheet-EN_SS-01-S0265.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/EV-SpecSheet-EN_SS-01-S0265.pdf",
    "pdf_sha256": "c79873ecf7438aaca1649c123e330d37d3ffda745cb4b01693e7a97ac6b7a2d6",
    "pages": 22,
    "language": "en",
    "product_id": "ev"
   },
   "ev-ss-zh": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/EV-SpecSheet_SS-01-S0264.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/EV-SpecSheet_SS-01-S0264.pdf",
    "pdf_sha256": "59955755522b1244c7cccfae86d31897533c9579a379b3fa82f1a9a6e8196339",
    "pages": 14,
    "language": "zh",
    "product_id": "ev"
   },
   "ev-um": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/EV-UserManual_UM-01-S0271.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/EV-UserManual_UM-01-S0271.pdf",
    "pdf_sha256": "a46f071a6eb8f160f1fc89e7ca09f554f5a649ec7a32c7d54d5c728f0d4e7a7d",
    "pages": 58,
    "language": "zh",
@@ -122,70 +122,77 @@
    "reuse_from": "corpus_v2/src/ev.md"
   },
   "lc1-ss": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/LC1-SpecSheet_SS-01-S0699.pdf",
-   "pdf_sha256": "7d70595b3a4c7ea6624246f825e4ce8ce57338c652503766d4ef632e4eb317de",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/LC1-SpecSheet_SS-01-S0699.pdf",
+   "pdf_sha256": "759e477b1cc2620a5ae6537666549991aa864eaa4c06dbcbe780e5029e19b73b",
    "pages": 7,
    "language": "zh",
    "product_id": "lc1"
   },
   "lc1-com": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/LC1-通訊手冊_UM-01-S0702.pdf",
-   "pdf_sha256": "78a63bcc68d974d7b252d6467a5c9014e3230879c07b9490cf70d42e145a1360",
-   "pages": 36,
+   "source_pdf": "../驅動器手冊2/驅動器手冊/LC1-通訊手冊_UM-01-S0702.pdf",
+   "pdf_sha256": "47d37e1c27f1a0c9ff87244a79b09ba144dcf99281ab53c538cb960074ca1858",
+   "pages": 35,
    "language": "zh",
    "product_id": "lc1"
   },
   "m1-ss": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/M1-SpecSheet_SS-01-S0647_20260827.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/M1-SpecSheet_SS-01-S0647_20260827.pdf",
    "pdf_sha256": "3ffef35a02e92be906d3255ef0f9419302e61f02a5c56ee235bfbb4a089f7079",
    "pages": 8,
    "language": "zh",
    "product_id": "m1"
   },
   "m1-um-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/M1-UserManual-EN_UM-0713-S.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/M1-UserManual-EN_UM-0713-S.pdf",
    "pdf_sha256": "2279717ed73472fb0a3b4e8ded4482b0e907811dc0304045ca675c59ef078624",
    "pages": 24,
    "language": "en",
    "product_id": "m1"
   },
   "m1-um-zh": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/M1-UserManual_UM-01-S0701.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/M1-UserManual_UM-01-S0701.pdf",
    "pdf_sha256": "599d8142711fa92f2cd105827ef8c711b22d727b0161332059537962fe01769b",
    "pages": 24,
    "language": "zh",
    "product_id": "m1"
   },
   "oms1-ss": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/OMS1-SpecSheet-20261006.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/OMS1-SpecSheet-20261006.pdf",
    "pdf_sha256": "ac6fe83d1aa358ae1554306220100307dda1eb9edaa2eb6f0fa90b50eaaee2ed",
    "pages": 6,
    "language": "en",
    "product_id": "oms1"
   },
   "oms2-ss": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/OMS2-SpecSheet-20260312.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/OMS2-SpecSheet-20260312.pdf",
    "pdf_sha256": "981fc941a83806a7126736e50ef68c08ccf107be10ec9f2359a8a2e4a6405b59",
    "pages": 7,
    "language": "en",
    "product_id": "oms2"
   },
+  "omj1e-ss": {
+   "source_pdf": "../驅動器手冊2/驅動器手冊/OMJ1E-SpecSheet-20260414.pdf",
+   "pdf_sha256": "fa327fb72569fa412fccb90af45cc862311c80661acaa83ebd13f0ef9c3f3b73",
+   "pages": 9,
+   "language": "en",
+   "product_id": "omj1e"
+  },
   "omx-mit": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/OMX_MIT_Mode_v10.1.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/OMX_MIT_Mode_v10.1.pdf",
    "pdf_sha256": "ef68f414c71a66495539b3f7224500ef53f82e8f527315971a2203ec6f66943b",
    "pages": 11,
    "language": "zh",
    "product_id": "omx"
   },
   "rms1-ss-en": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/RMS1-SpecSheet-EN_20260616.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/RMS1-SpecSheet-EN_20260616.pdf",
    "pdf_sha256": "30581dce86beef6ce9cbd1cc7db160fe247309fabb1b1abef6fae398e1c2dfd4",
    "pages": 8,
    "language": "en",
    "product_id": "rms1"
   },
   "rms1-cal": {
-   "source_pdf": "../驅動器手冊/驅動器手冊/RMS1校正手法-v2-20261015.pdf",
+   "source_pdf": "../驅動器手冊2/驅動器手冊/RMS1校正手法-v2-20261015.pdf",
    "pdf_sha256": "4a4e18ee57f0cbafd9120d2f03ef8a669e5180049c9cfb1709b28eef71b6462f",
    "pages": 5,
    "language": "zh",

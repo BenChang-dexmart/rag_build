@@ -46,7 +46,7 @@ BVP C - F 190 C E
 | Model | BVPC-F190CE |
 |---|---|
 | Inputs Specifications | 4 transistor input (X1 to X4), SOURCE/SINK (set by internal pull-up 5V).<br>1 transistor in/out (DIO1), Either IN or OUT at a time. SOURCE/SINK (set by internal pull-up 5V shared with X1 to X4).<br>1 transistor input (X6-KEY-IN), SINK with internal pull-up 5V.<br>Internal Power Supply: 5VDC \| External Power Supply: 15 to 60VDC<br>Low active of high active programmable (low level on voltage <= 0.5VDC). |
-| Inputs Specifications | 2 differential digital inputs (XH1+/-, XH2+/-) XH2 shared the same pin with Y3.<br>Support 5V differential / Internal 5V SINK / External 24VDC (external resistor 2.4K required).[中英版不一致：zh p1 = 外部 15 ~ 30VDC 25mA (需外接電阻 2.4K)；en p1 = External 24VDC (external resistor 2.4K required); no voltage range or 25mA]<br>Low active of high active programmable. |
+| Inputs Specifications | 2 differential digital inputs (XH1+/-, XH2+/-) XH2 shared the same pin with Y3.<br>Support 5V differential / Internal 5V SINK / External 15~30VDC 25mA (external resistor 2.4K required).<br>Low active of high active programmable. |
 | Input Functions | Can be set to the following functions:<br>S/S(FWD)、DIR(REV)、FREE、STOP-MODE、EBRAKE/ALM-RST、ALM-RST、D0、D1、EBRAKE/RUN、SERVO-ON、E-FWD、E-REV、STOP、EXT-ERROR、CW-LIMIT、CCW-LIMIT |
 | STO | STO1, STO2, 5 to 30V PNP input (Both STO1 and STO2 must be active to operate the motor). |
 | Outputs Specifications | 3 SINK logic digital inputs (Y1, Y2, 3)[手冊不一致：printed 3; elsewhere on p1 gives Y3] XH2 shared the same pin with Y3.<br>Internal 5VDC 3mA \| External 5 to 60VDC 25mA (on voltage <0.5VDC). |
@@ -178,10 +178,6 @@ NOTE *1. When the PWR-LED is flashing rapidly, check whether the CN3 signal line
 | 6 | |
 | 2 | |
 | 5 | |
-| 1 | |
-| 18 | |
-| 2 | |
-| 17 | |
 | 1 | |
 <!-- /fig -->
 

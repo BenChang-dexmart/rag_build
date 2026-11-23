@@ -1,23 +1,26 @@
 {
  "doc_id": "dev-com-zh",
- "pdf_sha256": "a6c7b1d00af60ac45a2ac31f79d44cb77cffade94ade301a896429433bc9c216",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "aca4b5f79750c52d7c2127eebed8da8d7b4440cdd2ba9b2ef0a46bd691105254",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
  "crop": [
-  69,
-  794
+  75,
+  789
  ],
  "lines": [
   "#.#",
   "#August#",
+  "*本手冊內容如有變更，恕不另行通知",
   "DEV驅動器通訊說明書",
-  "DEXMARTTECHNOLOGYCORP.",
+  "DEXMARTTechnologyCorporation",
   "Model:DEV",
   "Page#of#",
   "ReleaseDate:",
   "Revision:",
   "UM-#-S#",
-  "http//www.dexmart.com.tw"
+  "創盟電子工業股份有限公司",
+  "新北市中和區板南路#號#樓-#",
+  "電話:+#-#-#-#傳真:+#-#-#-#網址:https://www.dexmart.com.tw"
  ],
  "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
 }

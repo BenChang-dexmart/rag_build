@@ -1,15 +1,15 @@
 {
  "doc_id": "lc1-ss",
- "pdf_sha256": "7d70595b3a4c7ea6624246f825e4ce8ce57338c652503766d4ef632e4eb317de",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "759e477b1cc2620a5ae6537666549991aa864eaa4c06dbcbe780e5029e19b73b",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
  "crop": [
-  82,
+  72,
   793
  ],
  "lines": [
   "#.#",
-  "#February#",
+  "#April#",
   "DEXMARTTechnologyCorporation",
   "LC#直流無刷馬達驅動器規格書",
   "Model:LC#",

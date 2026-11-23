@@ -66,7 +66,7 @@ DEV C - F 050 C E
 | ① | 系列 | DEVC ： DEV (I04)系列雙通道BLDC馬達驅動。 |
 |---|---|---|
 | ② | 溝通 | R： RS485 C ：RS485/CANBUS |
-| ③ | 電源電壓 | F ：20~70VDC |
+| ③ | 電源電壓 | F ：20~70VDC[手冊不一致：dev-ss p1 = 電源電壓 F : 24~70VDC、寬電壓使用範圍 (24 ~ 70 VDC)，p3 = CTRL+ 控制電源輸入(24~70VDC)；dev-um-zh p3 / dev-um-en p3 = F : 20~70VDC，dev-um-zh p9 / dev-um-en p8 = CTRL+ (20~70VDC)] |
 | ④ | 最大輸出電流 | 050 : 50A |
 | ⑤ | 保留碼 |  |
 | ○ 6 | 機種 | E ：編碼器 |
@@ -329,7 +329,7 @@ PIN分配列表
 | 12 | YH1 | 高速數位出 YH1 | M1 SPD-OUT |
 | 13 | 5V | 5V 電源輸出(I/O使用) | - |
 | 14 | YH2 | 高速數位出 YH2 | 保留 |
-| 15 | CTRL+ | 控制電源輸入(20~70VDC) | - |
+| 15 | CTRL+ | 控制電源輸入(20~70VDC)[手冊不一致：dev-ss p1 = 電源電壓 F : 24~70VDC、寬電壓使用範圍 (24 ~ 70 VDC)，p3 = CTRL+ 控制電源輸入(24~70VDC)；dev-um-zh p3 / dev-um-en p3 = F : 20~70VDC，dev-um-zh p9 / dev-um-en p8 = CTRL+ (20~70VDC)] | - |
 | 16 | YH3 | 高速數位出 YH3 | M2 SPD-OUT |
 | 17 | XH0+ | 差動輸入XH0+ | M1 CCW/CW |
 | 18 | XH2+ | 差動輸入XH2+ | M2 CCW/CW |

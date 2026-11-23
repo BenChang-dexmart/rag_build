@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "8f5262db7d6ef059c8f9ecc9c77ebe747b4aaa0760fdd33bebd8aa71989f244e",
+ "markdown_sha256": "2a3805cf4c69d10dcd2a3d8778f710cd75d28d26c757120f71efe04dbb30a4cd",
  "figures": [
   {
    "id": "p1-f1",
@@ -92,12 +92,32 @@
    "image": "figs/dev-ss/p6-f3.png"
   },
   {
-   "id": "p6-f4",
+   "id": "p6-f5",
    "page": 6,
    "kind": "dimension",
    "lines": [
     454,
-    466
+    463
+   ],
+   "image": "figs/dev-ss/p6-f5.png"
+  },
+  {
+   "id": "p6-f6",
+   "page": 6,
+   "kind": "other",
+   "lines": [
+    465,
+    465
+   ],
+   "image": "figs/dev-ss/p6-f6.png"
+  },
+  {
+   "id": "p6-f4",
+   "page": 6,
+   "kind": "dimension",
+   "lines": [
+    467,
+    472
    ],
    "image": "figs/dev-ss/p6-f4.png"
   }

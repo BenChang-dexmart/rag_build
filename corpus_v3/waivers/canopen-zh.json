@@ -133,12 +133,6 @@
  },
  {
   "check": "C3",
-  "page": 130,
-  "match": "52 chars missing:",
-  "reason": "The Method 6 step list is a code box inside the raster figure p130-f1 box; each step is written whole in the fig block, so its Chinese half is not in the body where the gate expects it."
- },
- {
-  "check": "C3",
   "page": 133,
   "match": "chars not on this PDF page outside figures: w",
   "reason": "The Method 19 drawing at the top of p133 is image-only and has no gate figure; its labels (Home switch) are written as body lines after a 圖：Mode19 line."
@@ -166,5 +160,17 @@
   "page": 133,
   "match": "is not printed on this page: 'Home switch Off On'",
   "reason": "Image-only Method 19 drawing at the top of p133 prints the Home switch trace with Off and On; no text layer."
+ },
+ {
+  "check": "C5",
+  "page": 109,
+  "match": "'17.2.2.2.1 17.2.2.2.1 ",
+  "reason": "2026-11-23 regen: the new PDF outline puts this sub-item at level 5; BRIEF headings stop at ##### (level 4), so it is written as #####."
+ },
+ {
+  "check": "C5",
+  "page": 109,
+  "match": "'17.2.2.2.2 17.2.2.2.2 ",
+  "reason": "2026-11-23 regen: the new PDF outline puts this sub-item at level 5; BRIEF headings stop at ##### (level 4), so it is written as #####."
  }
 ]

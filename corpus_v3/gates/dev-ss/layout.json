@@ -1,7 +1,7 @@
 {
  "doc_id": "dev-ss",
- "pdf_sha256": "3d0ca22df55574a6d57511e68ac2da71964743e73d259bc7374115cbdbb7958e",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "2e0eddf5bac1a876f89a27b05744fa57e0ff9dc4b09a12a3047e32877c2c3ad3",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
  "crop": [
   61,

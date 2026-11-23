@@ -15,7 +15,7 @@
 - §2：高風險 112 筆（`CONFIRM_S2_HIGH_RISK.csv`）在原文加 `[手冊疑似錯誤]` 或 `[手冊不一致]` 註記；其餘錯字類照印、不加註。
 - §3：81 筆在中、英兩邊的頁面加 `[中英版不一致：zh p… = …；en p… = …]`，數值不改。
 - GPT 獨立稽核（2026-11-01，347 項逐頁對照影像）：112 項不符已修正。刪除錯字類與無依據註記 98 個，8 個改為 `[手冊不一致]`，5 個改為 `[手冊疑似錯誤]`；CANopen-ZH p162 改回影像所見 `TINC^N`。操作員判定與 GPT 結果見 `jobs/_check/`（未納入版控）。
-- 仍待工程部回覆（原文保留 `[待確認]`，7 個標記）：LC1-SS 溫度規格、LC1-SS J6 pin 3/4（表格與接線圖不一致）、RMS1-CAL Limit `±256` vs 本文 `-255 ~ 255`。
+- 仍待工程部回覆（原文保留 `[待確認]`，1 個標記）：RMS1-CAL Limit `±256` vs 本文 `-255 ~ 255`。LC1-SS 溫度規格與 J6 pin 3/4 已由 2026-11-22 新版手冊（LC1-SS 1.4）修正，見 §4。
 
 ## 1. [待確認] 項目
 
@@ -63,7 +63,6 @@
 | canopen-en | p166 | value highlighted, not legible in the image | Controller Kv-Factor: [mm/s/mm] |
 | canopen-en | p167 | 660 or 680 unclear | 680mV |
 | canopen-en | p167 | asterisk count approximate | Width=***** |
-| canopen-zh | p108 | 表格列為 bit 2，下方說明為 bit 0 | \| 功能 \| ms \| oms \| ila \| tr \| rm \| ms \| w \| sod \| qs \| ve \| f \| oe \| so \| rtso  \|  \|  \| |
 | canopen-zh | p146 | figure prints 60B7h; p148 table lists 6087h | Torque slope (60B7h) |
 | canopen-zh | p152 | faint text behind dialog | EK1100_OMS1_Demo |
 | canopen-zh | p152 | faint text behind dialog | <Local> |
@@ -79,7 +78,6 @@
 | canopen-zh | p162 | cut at pane edge | TINC^N |
 | canopen-zh | p166 | row top covered by red highlight box | <0x1403>  2 1 254 0xFE |
 | canopen-zh | p170 | field shows cursor only, value not legible | Controller Kv-Factor: [mm/s/mm] \| |
-| cia402 | p9 | 功能列較位元說明（rtso bit 0 … ms bits 14-15）整體左移兩欄，照印 |  |
 | dev-com-en | p44 | PDF 印 0000 0000 0011b，但 Data 為 23h（應為 0000 0010 0011b） | \| Data \| Echo-BITF1 (upper) \| 00h \| 0000 0000 0011b<br>Return motor state, hall count, and main voltage. \| |
 | dev-com-en | p44 | PDF 印 0000 0000 0011b，但 Data 為 23h（應為 0000 0010 0011b） | \| Data \| Echo-BITF1 (lower) \| 23h \| 0000 0000 0011b<br>Return motor state, hall count, and main voltage. \| |
 | dev-com-zh | p5 | glyph U+F0E0 | 例外應答的功能碼是詢問的功能碼加上 80h 的值。例: 詢問 03h  例外應答: 83h |
@@ -95,14 +93,8 @@
 | ev-um | p7 | link target not in text layer | E.00 的安裝尺寸請參閱 |
 | ev-um | p8 | link target not in text layer | E.00 的連接說明請參閱 |
 | ev-um | p53 | PDF prints bits 0 and 1 in one cell; no separate bit 0 description printed | \|09-16<br>(090Fh)\|RS-485 通訊設定\|RS-485 訊號與協定設定<br>通訊物理層設定 Bit field\|Bit 說明<br>0<br>1 Parity <br>0(00b): None<br>1(01b): Odd<br>2(10b): Even<br>2 Stop Bits<br>0: 1 |
-| lc1-ss | p1 | 與 p5 3.1 工作環境溫度 0℃ ~ 40℃ 下限不同 | \| 工作溫度 \| -20 ~ 40 ℃ \| |
 | lc1-ss | p1 | p5 3.2 圖中標註 25.36 mm | \| 尺寸 \| (80) * (55) * (26) mm \| |
-| lc1-ss | p2 | p4 2. 接線圖 pin 3 標示為 Y0 | \| 3 \| Y1_OUT \| 數位輸出 Y1 [ALM-OUT] \| \| |
-| lc1-ss | p2 | p4 2. 接線圖 pin 4 標示為 Y1 | \| 4 \| Y0_OUT \| 數位輸出 Y0 [SPD-OUT] \| \| |
 | lc1-ss | p3 | 06-06 X5(A0X) 初始值 0 對應 A-IN (A0X) | \| 2 \| A0X \| 類比訊號 0 [SPD-IN] \| \| |
-| lc1-ss | p4 | 表 1.4.5 pin 3 為 Y1_OUT | \| 3 \| Y0 \| R2 \| +5VDC<br>5 ~ 40VDC 15mA \| |
-| lc1-ss | p4 | 表 1.4.5 pin 4 為 Y0_OUT | \| 4 \| Y1 \| R2 \| \| |
-| lc1-ss | p5 | p1 1.2 工作溫度 -20 ~ 40 ℃ | \| 工作環境溫度 \| 0℃ ~ 40℃ \| |
 | oms2-ss | p2 | printed as 1Mp, possibly a unit typo; kept as printed | \| CANBUS<br>(CANBUS model only) \| CANOpen, 1Mp<br>CiA301 (Dexmart Multi-drive supported) / CiA402 device profile<br>ID set by parameter \| |
 | oms2-ss | p6 | printed beside pins 2 and 3; association unclear | 0 to 5V |
 | rms1-cal | p3 | figure p3-f1 shows Limit ±256 | Max 跟 Min 需在範圍內 ( -255 ~ 255 ) |
@@ -182,7 +174,6 @@
 | bvp-com-zh | p45 | 施加附載 | 用字可疑（報警區段） |
 | bvp-com-zh | p45 | 可透過計 ALM LED | 用字可疑（報警區段） |
 | cia402 | p2/p10 | 2.2.1 基本轉換公式（p10 本文）vs 目次 2.2.2 基本轉換公式（p2） | 章節號不一致（本文與目次） |
-| cia402 | p54/p55 | 11 Basic Joint Control / 11.1Mode Overview … 11.5Core Object（本文） | 目次為 12 / 12.1–12.5，本文章節號不一致 |
 | dev-com-en | p2 | config | wording/typing error (notes) |
 | dev-com-en | p2 | Multi-drive lit | wording/typing error (notes) |
 | dev-com-en | p3 | one of two method below | appears wrong (notes) |
@@ -277,19 +268,13 @@
 | dev-com-zh | p4 | 寫入單個器存器資料 | 疑似錯字 |
 | dev-com-zh | p4 | 寫入多個寄存計資料 | 疑似錯字 |
 | dev-com-zh | p5 | 033（EC 欄） | 異常代碼（與相鄰 01h、02h 不同） |
-| dev-com-zh | p11/p15 | 8: SLIGHT-POS-KEEPING（動態資料狀態範圍）；馬達狀態表 SLIGHT-POS-KEEPING 代碼 9 | 代碼不一致 |
 | dev-com-zh | p13 | 0012h 標為 M1 當前轉速（M2 暫存器序列內） | 名稱與序列不符 |
 | dev-com-zh | p16 | 4061h | 與 4600h、4602h 序列不一致 |
 | dev-com-zh | p11/p16 | Bit1=X2（p16，4605h input Bit Field）vs NET-X1（p11，1400h bit 1） | 同一位元名稱不一致 |
-| dev-com-zh | p17 | 4A61h | 與 4A00h、4A02h 序列不一致 |
-| dev-com-zh | p18 | 411h | 與 M2 暫存器序列不一致 |
 | dev-com-zh | p18 | 4612h–4615h | 與 M2 暫存器序列不一致 |
-| dev-com-zh | p18 | 4A616h | 與 M2 暫存器序列不一致 |
 | dev-com-zh | p19 | 近期 10 的筆資料 | 疑似錯字 |
 | dev-com-zh | p20 | 可用餐數或通訊設定 | 疑似錯字（餐數） |
-| dev-com-zh | p20 | 04-01–04-04 範圍 0400h~0404h、4000h~4004h | 與 04-05–04-08 範圍重疊 |
 | dev-com-zh | p20 | M1、M2 減速列說明：加速時間 | 減速列說明寫成加速時間 |
-| dev-com-zh | p20 | 03-25–03-28 M2 torque-limit 名稱 …No.1（範圍至 No.3） | 名稱與範圍不符 |
 | dev-com-zh | p22 | 開還控制 (Duty) | 疑似錯字 |
 | dev-com-zh | p23 | 01-30 RAM register 3D1Ch（01-14 為 3D0Dh） | 與相鄰序列不一致 |
 | dev-com-zh | p24 | PMW 輸出頻率 | 疑似 PWM 拼錯 |
@@ -342,11 +327,9 @@
 | canopen-zh | p17 | Upload SDO segment fitst time（及 … response） | 拼字 fitst（typo kept） |
 | canopen-zh | p19 | e.g.object | notes 列為 appears wrong（未說明原因） |
 | canopen-zh | p19 | 0800 0024h No data available | notes 列為 appears wrong（未說明原因） |
-| canopen-zh | p108 | [bit 表] rtso 位於 bit 2；[說明] rtso (bit 0) | 同一位元名稱的位元位置不一致（[待確認] 保留） |
 | canopen-zh | p111 | 若要停用需將 Min 和 Max 都設為 0；（607Dh 列末句） | 句子未完，該列 p111/p112 無續行 |
 | canopen-zh | p117 | 使用者定義加速度單位（607Fh/6080h/6082h 列，重要注意事項欄） | 速度物件的說明寫成加速度單位 |
 | canopen-zh | p118 | 軌跡產生（比較表首列） | 疑似漏字（文字層與影像皆無「器」） |
-| canopen-zh | p143/p144/p148 | Target slope (6087h)（p143 圖）vs Torque slope（p144、p148 表） | 同一編號名稱不一致 |
 | canopen-zh | p146/p148 | Torque slope (60B7h)（p146 圖）vs 6087h Torque slope（p148 表） | 同一名稱的物件編號不一致 |
 | canopen-zh | p143 | 17.9.8 7. PT Mode 核心物件表格（前節 17.9.7 亦為 7.） | 章節號 7 重複，順序上應為 8 |
 | canopen-zh | p146 | Low velocity limit valuea(60C8h)（圖內） | 拼字 valuea（圖上錯字，保留） |
@@ -398,9 +381,7 @@
 | ev-um | p40 | 寫入多個寄存計資料 | 字元錯誤 |
 | ev-um | p41 | Modubs | 字母對調（Modbus） |
 | ev-um | p36/p45/p46/p47 | EBRKAE | 與其他處 EBRAKE 字母對調 |
-| lc1-ss | p1/p5 | 工作溫度 -20 ~ 40 ℃（p1 1.2）vs 工作環境溫度 0℃ ~ 40℃（p5 3.1） | 下限不同（-20 vs 0） |
 | lc1-ss | p1/p5 | 尺寸 (80) * (55) * (26) mm（p1 1.2）vs 圖標 25.36 mm（高度，p5 3.2） | 尺寸不一致 |
-| lc1-ss | p2/p4 | pin 3 Y1_OUT / pin 4 Y0_OUT（p2 1.4.5）vs 接線圖 pin 3 Y0 / pin 4 Y1（p4） | 互相矛盾 |
 | lc1-ss | p3/p6 | 類比訊號 0 [SPD-IN]（p3 1.4.6 pin 2）vs 0: A-IN (A0X)（p6 06-06） | 名稱不同 |
 | lc1-ss | p2 | #### 1.4.4.（標題只印 1.4.4.，下方無內容） | 疑似 PDF 缺漏 |
 | lc1-ss | p6 | 施加附載超過轉矩限制 X 秒以上 | 「附載」與同列「施加負載超過額定負載」不一致（疑為「負載」） |
@@ -415,7 +396,7 @@
 | lc1-com | p13 | 近期 10 的筆資料 | 用字疑誤 |
 | lc1-com | p14 | 數位運轉資料可用餐數或通訊設定 | 「餐數」疑為錯字 |
 | lc1-com | p14 | 數位減速時間 No.0 ~ 數位減速時間 No.3（說明：馬達加速時間數位設定。） | 減速列說明寫成加速 |
-| lc1-com | p14 | 0400h ~ 0404h、4000h ~ 4004h（04-01 ~ 04-04） | 與下一列起始位址 0404h / 4004h 重疊 |
+| lc1-com | p14 | 4000h ~ 4004h（04-01 ~ 04-04 RAM；新版 EEP 已印 0400h ~ 0403h） | 與下一列起始位址 4004h 重疊 |
 | m1-ss | p1 | 1Mps（CAN BUS 規格） | 單位寫法異常（unusual） |
 | m1-ss | p1 | 100Mps,Cia402（EtherCAT 規格） | 寫法異常（unusual） |
 | m1-ss | p4 | (CNAOPEN)（CANBUS host 標示） | 疑為 CANOPEN 拼錯 |
@@ -443,11 +424,8 @@
 | rms1-ss-en | p7 | EXT Encoder - RS485 表第 4 列 3V3 vs 圖 3.3VDC | 同值寫法不一致（保留原文） |
 | rms1-cal | p3 | 本文「Max 跟 Min 需在範圍內 ( -255 ~ 255 )」 vs 同頁圖 Limit: ±256 | 本文 ±255 與圖上 ±256 不一致（保留原文） |
 | cia402 | p10 | 本文 2.2.1 基本轉換公式，目錄為 2.2.2 | 章節編號前後不一致 |
-| cia402 | p54-55 | 本文 11 Basic Joint Control / 11.1–11.5，目錄為 12 / 12.1–12.5 | 章節編號前後不一致 |
 | dev-com-en | p44 | Slave 2 回應 Echo-BITF1 說明印 0000 0000 0011b，但 Data 為 23h，說明文字含 main voltage（應為 0000 0010 0011b） | PDF 疑似錯誤，照印 |
 | dev-com-en | p16-18 | Monitor 寄存器位址疑似誤植：4061h、4A61h、411h、M2 4612h–4615h、4A616h | PDF 疑似錯誤，照印 |
-| cia402 | p9 | 狀態字位元定義表「功能」列較位元說明整體左移兩欄（bit 15 ms … bit 2 rtso，bit 1/0 空白） | PDF 疑似錯誤，照印 |
-| lc1-ss | p4 vs p1 | Y0/Y1 external supply current 15 mA (p4 wiring) vs 25 mA max (p1 spec). (spot check) |  |
 | lc1-ss | p1 vs p6 | input function name SERVO-ON (p1) vs SERVO-EN (p6). (spot check) |  |
 | bvp-ss-en | p3 vs p4 | XH2- on CN4 pin 9 (p3 table) vs pin 8 (p4 wiring figure). (spot check) |  |
 | afs-ss-en | p13 | CC mode text 'When REV is “ON”, motor start CW operation.' (REV likely CCW; table column says CCW operation). As printed. (spot check) |  |
@@ -658,9 +636,16 @@ Tables compared: 20; mismatches: 3
 
 | item | zh page | zh value | en page | en value | note |
 |---|---|---|---|---|---|
-| Differential input XH1/XH2, external supply | 1 | 外部 15 ~ 30VDC 25mA (需外接電阻 2.4K) | 1 | External 24VDC (external resistor 2.4K required); no voltage range or 25mA | Both PDFs print it this way. zh gives a 15-30 VDC range and 25 mA; en gives a fixed 24 VDC. Resistor 2.4K matches. |
 | Analog input A1X/A2X voltage range, connection diagram | 4 | 0-5V and 0 - 10 V (A1X, A2X) | 4 | 0-5V only (A1X, A2X); no 0-10 V | Both PDFs print it this way. The en text on p2 still says "0 to 5 VDC or 0 to 10 VDC", the same as zh p1/p2. |
 | Alarm 7 / 8 / 10 / 12 / 13 descriptions (alarm table) | 6 | 7 起動失敗: UVW 連接不良; 8 EEP 資料錯誤: EEP 內部資料錯誤; 10 馬達過溫: 馬達溫度過高; 12 過速度: 轉速超過設定上限; 13 Encoder 錯誤: Encoder 未連接 / 位置 Overflow | 6 | 7 startup failed: "Error in EEPROM data"; 8 EEP data error: "motor temperature too high, or parameter 01-06 incorrect"; 10 Motor overheat: "speed over parameter 05-03"; 12 Over-speed: "Encoder not connected / overflow"; 13 Encoder error: "Error in EEPROM data" | Not a cleaning error: the en PDF text layer prints these descriptions shifted one row from alarm 7 to 13, against the code/name column. The zh PDF has each description on its own row. Parameter numbers 01-06 and 05-03 appear only in en. The cleaned en file is faithful to its PDF and adds [待確認] flags. |
 
 Checked and equal (zh vs en): voltage 12-70 VDC, regen 73 VDC / 2A, over-voltage 80 VDC, under-voltage 8 VDC, 95 Arms / 190 A, temperatures, dimensions (240.5/140.5/71, 226, 116, 180.6, 5-M5, 4-phi5), X1-X4/DIO1 external 15-60 V, 0.5 VDC, STO 5-30 V, Y outputs 5 VDC 3 mA / 5-60 V 25 mA, POUT1 2A / POUT2 3A, RS232/RS485 115200, CAN 1 Mps, LED 30 ms / 80 ms, CN1-CN4 pin tables and pitches (2.50 / 3.0 mm), 12V 20 mA, fuses 35A/50A/0.2A, 30 s power cycle, alarm codes 1-22 and 5 s. Present in only one edition, not a mismatch: CTRL+ "12 to 70VDC" (en p3) and the 0.5 s ALM-RST timing (en p6).
 
+## 4. 2026-11-22 新版手冊更新（Corpus-Update-1）
+
+依 `docs/briefs/2026-11-22/corpus_update.md` 以 `驅動器手冊2/` 新版 PDF 重建語料。紀錄見 `UPDATE-2026-11-22.md`。
+
+- 新版已修正、已從上表與原文刪除的項目：LC1-SS 工作溫度（p1 -20 vs p5 0）、J6 pin 3/4（表格與接線圖）、Y0/Y1 外部供電電流 15 vs 25 mA；CiA402 p9 狀態字 rtso 位置、p54/p55 章節號（新版目次印 11）；CANopen-ZH p108 rtso 位置、p143/p144 Target slope；DEV-COM-ZH p11/p15 SLIGHT-POS-KEEPING 代碼、p17 4A61h、p18 411h、p18 4A616h、p20 04-01~04-04 範圍、p20 03-25~03-28 名稱；BVP-SS p1 外部供電 24VDC（中英）。
+- 改寫：LC1-COM p14 04-01~04-04（新版 EEP 已改為 0403h，RAM 仍印至 4004h）。
+- 新增註記：DEV-COM-ZH p20/p21 減速時間與緩加速時間位址重複（兩種讀法並列，待工程部確認）及 DEV-COM-EN p20 中英版對照；DEV-COM-ZH p15 狀態名 EBRAKE vs 條件說明 BRAKE；DEV-COM-ZH p45 附錄標題「保護功能」無 A1 編號；DEV-SS／DEV-UM-ZH／DEV-UM-EN 控制電源 24 vs 20 V；BVP-SS-ZH p4 接線圖 XH2- pin 8/9；OMJ1E-SS p7 接線圖 IO 與 EtherCAT IN 都標 J6。
+- 操作員 2026-11-23 規則（`docs/manual-fixes-2026-11-23.json`）：部分修正已套用、其餘暫停，等修正清單定案；對應的 §1–§3 列暫不更動。

@@ -1,7 +1,7 @@
 {
  "doc_id": "bvp-com-en",
- "pdf_sha256": "5744e4eccc810d1807bd58145d8805d05d0753b53e62296debdbe4b5726b8450",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "7d904f827aa0facef2b0a74688f059f244ccb6251b43b1e90b423d0ac8796881",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
  "pages": {
   "3": {
@@ -9,14 +9,14 @@
     {
      "id": "p3-f1",
      "bbox": [
-      58.3,
-      227.9,
-      399.3,
-      321.2
+      35.3,
+      242.8,
+      396.8,
+      342.1
      ],
      "source": "docling",
      "raster": true,
-     "raster_cover": 0.99,
+     "raster_cover": 1.0,
      "words": []
     }
    ],
@@ -27,36 +27,23 @@
     {
      "id": "p29-f1",
      "bbox": [
-      91.8,
-      285.5,
-      408.5,
-      322.6
+      70.3,
+      305.8,
+      407.1,
+      343.2
      ],
      "source": "docling",
      "raster": true,
-     "raster_cover": 0.84,
+     "raster_cover": 0.88,
      "words": []
     },
     {
      "id": "p29-f2",
      "bbox": [
-      91.5,
-      373.6,
-      403.3,
-      404.9
-     ],
-     "source": "docling",
-     "raster": true,
-     "raster_cover": 0.97,
-     "words": []
-    },
-    {
-     "id": "p29-f3",
-     "bbox": [
-      91.3,
-      506.8,
-      462.4,
-      609.3
+      70.3,
+      538.8,
+      464.3,
+      648.2
      ],
      "source": "docling",
      "raster": true,
@@ -64,71 +51,51 @@
      "words": []
     }
    ],
-   "exclude": [
-    [
-     403,
-     397,
-     405,
-     406
-    ],
-    [
-     462,
-     602,
-     464,
-     612
-    ]
-   ]
+   "exclude": []
   },
   "37": {
    "figures": [
     {
      "id": "p37-f1",
      "bbox": [
-      91.8,
-      267.8,
-      408.7,
-      302.3
+      70.3,
+      284.6,
+      407.2,
+      321.6
      ],
      "source": "docling",
      "raster": true,
-     "raster_cover": 0.91,
+     "raster_cover": 0.89,
      "words": []
     },
     {
      "id": "p37-f2",
      "bbox": [
-      91.6,
-      342.7,
-      403.0,
-      375.4
+      69.8,
+      362.7,
+      401.1,
+      399.5
      ],
      "source": "docling",
      "raster": true,
-     "raster_cover": 0.94,
+     "raster_cover": 0.88,
      "words": []
     },
     {
      "id": "p37-f3",
      "bbox": [
-      91.4,
-      477.7,
-      462.2,
-      580.3
+      70.0,
+      508.4,
+      464.1,
+      617.0
      ],
      "source": "docling",
      "raster": true,
-     "raster_cover": 0.99,
+     "raster_cover": 1.0,
      "words": []
     }
    ],
-   "exclude": [
-    [
-     462,
-     573,
-     464,
-     583
-    ]
-   ]
+   "exclude": []
   }
  }
 }

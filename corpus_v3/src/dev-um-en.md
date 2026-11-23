@@ -67,7 +67,7 @@ DEV C - F 050 C E
 | ① | Series | DEVC : DEV series dual channel BLDC motor drive. |  |
 |---|---|---|---|
 | ② | Communication | R: RS485 | C: RS485/CANBUS |
-| ③ | Power Supply Voltage | F : 20~70VDC |  |
+| ③ | Power Supply Voltage | F : 20~70VDC[手冊不一致：dev-ss p1 = 電源電壓 F : 24~70VDC and 寬電壓使用範圍 (24 ~ 70 VDC), p3 = CTRL+ 控制電源輸入(24~70VDC); dev-um-zh p3 / dev-um-en p3 = F : 20~70VDC, dev-um-zh p9 / dev-um-en p8 = CTRL+ (20~70VDC)] |  |
 | ④ | Max Output Current | 050 : 50A |  |
 | ⑤ | Reserved |  |  |
 |  | ○ |  |  |
@@ -327,7 +327,7 @@ Pin assignment list
 | 9 | A1X | Analog input1 | M2 speed control | 10 | YH0 | High speed digital output YH0 | Reserved |
 | 11 | GND | Signal ground | - | 12 | YH1 | High speed digital output YH1 | M1 SPD-OUT |
 | 13 | 5V | 5V (For I/O) | - | 14 | YH2 | High speed digital output YH2 | Reserved |
-| 15 | CTRL+ | Control supply input (20~70VDC) | - | 16 | YH3 | High speed digital output YH3 | M2 SPD-OUT |
+| 15 | CTRL+ | Control supply input (20~70VDC)[手冊不一致：dev-ss p1 = 電源電壓 F : 24~70VDC and 寬電壓使用範圍 (24 ~ 70 VDC), p3 = CTRL+ 控制電源輸入(24~70VDC); dev-um-zh p3 / dev-um-en p3 = F : 20~70VDC, dev-um-zh p9 / dev-um-en p8 = CTRL+ (20~70VDC)] | - | 16 | YH3 | High speed digital output YH3 | M2 SPD-OUT |
 | 17 | XH0+ | Differential input XH0.<br>Connect to XH0- when use SINK connection. | M1 CCW/CW | 18 | XH2+ | Differential input XH2.<br>Connect to XH2- when use SINK connection. | M2 CCW/CW |
 | 19 | XH0- | Differential input XH0.<br>Connect to XH0- when use SINK connection. | M1 CCW/CW | 20 | XH2- | Differential input XH2.<br>Connect to XH2- when use SINK connection. | M2 CCW/CW |
 | 21 | XH1+ | Differential input XH1.<br>Connect to XH1- when use SINK connection. | Reserved | 22 | XH3+ | Differential input XH3.<br>Connect to XH3- when use SINK connection. | ALM-RST |

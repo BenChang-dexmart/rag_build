@@ -1,11 +1,65 @@
 {
  "doc_id": "bvp-ss-zh",
- "pdf_sha256": "cb7e65dbba93d63a2e75976b93d9969506dd4c91dab9b45d35dd0c1bc072da23",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "c5e063a3cee951a34553cf914f4fbe7240ff2a083e730cffd9c39be8942ebd0b",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
- "source": "none",
+ "source": "outline",
  "toc_pages": [],
- "check_page": false,
- "entries": [],
- "reason": "no PDF outline and no TOC page (>= 3 dot-leader lines) in the first 10 pages"
+ "check_page": true,
+ "entries": [
+  {
+   "level": 1,
+   "page": 1,
+   "title": "特點",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 1,
+   "title": "產品型號看法",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 1,
+   "title": "電源規格",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 1,
+   "title": "輸入輸出",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 2,
+   "title": "介面",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 4,
+   "title": "連接圖",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 5,
+   "title": "安裝尺寸圖 (單位: mm)",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 6,
+   "title": "保護功能 (Alarm)",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 6,
+   "title": "修訂紀錄",
+   "num": null
+  }
+ ]
 }

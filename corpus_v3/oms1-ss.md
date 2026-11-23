@@ -72,22 +72,22 @@ J1: Power Port
 [圖] Dimension (mm)
 | Dimension | Value |
 |---|---|
-|  | 1.60 |
-|  | 49.60 |
+| [判讀] plate thickness | 1.60 |
+| [判讀] overall width | 49.60 |
 |  | 2.50 |
 |  | 5.00 |
 |  | 4.20 |
 |  | 1.10 |
-|  | Ø2.00x4 |
-|  | 8.60 |
-|  | Ø2.25x3 |
+| [判讀] hole diameter | Ø2.00x4 |
+| [判讀] edge distance | 8.60 |
+| [判讀] hole diameter | Ø2.25x3 |
 |  | 24.80 |
-|  | 55.20 |
-|  | 38.00 |
+| [判讀] overall depth | 55.20 |
+| [判讀] mounting hole pitch | 38.00 |
 |  | 27.60 |
 |  | 11.60 |
-|  | 8.60 |
-|  | 38.00 |
+| [判讀] edge distance | 8.60 |
+| [判讀] mounting hole pitch | 38.00 |
 
 Motor Encoder
 Reducer Encoder

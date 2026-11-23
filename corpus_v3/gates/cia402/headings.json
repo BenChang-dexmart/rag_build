@@ -1,1004 +1,873 @@
 {
  "doc_id": "cia402",
- "pdf_sha256": "c29ddb125b8a7a533674e58236c096eb4d63a0eb50544a57dc591ec429902b07",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "e076d9635705328270c7c93a4505c6f3744d49ff6ada0c3be1ca89196862fbc4",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
- "source": "toc",
+ "source": "outline",
  "toc_pages": [
   2,
   3,
   4
  ],
- "page_offset": 0,
  "check_page": true,
- "offset_votes": 141,
  "entries": [
   {
    "level": 1,
-   "printed_page": 5,
-   "title": "1 1. CiA 402 簡介",
-   "num": "1",
-   "page": 5
+   "page": 5,
+   "title": "1 CiA 402 簡介",
+   "num": "1"
   },
   {
    "level": 2,
-   "printed_page": 5,
-   "title": "1.1 1.1 CiA 402 狀態機架構",
-   "num": "1.1",
-   "page": 5
+   "page": 5,
+   "title": "1.1 CiA 402 狀態機架構",
+   "num": "1.1"
   },
   {
    "level": 2,
-   "printed_page": 7,
-   "title": "1.2 1.2 物件字典結構",
-   "num": "1.2",
-   "page": 7
+   "page": 7,
+   "title": "1.2 物件字典結構",
+   "num": "1.2"
   },
   {
    "level": 2,
-   "printed_page": 7,
-   "title": "1.3 1.3 運作模式 (Modes of Operation)",
-   "num": "1.3",
-   "page": 7
+   "page": 7,
+   "title": "1.3 運作模式 (Modes of Operation)",
+   "num": "1.3"
   },
   {
    "level": 2,
-   "printed_page": 8,
-   "title": "1.4 1.4 核心控制物件說明",
-   "num": "1.4",
-   "page": 8
+   "page": 8,
+   "title": "1.4 核心控制物件說明",
+   "num": "1.4"
   },
   {
    "level": 3,
-   "printed_page": 8,
+   "page": 8,
    "title": "1.4.1 6040h - Controlword (控制字)",
-   "num": "1.4.1",
-   "page": 8
+   "num": "1.4.1"
   },
   {
    "level": 3,
-   "printed_page": 8,
+   "page": 8,
    "title": "1.4.2 6041h - Statusword (狀態字)",
-   "num": "1.4.2",
-   "page": 8
+   "num": "1.4.2"
   },
   {
    "level": 1,
-   "printed_page": 10,
+   "page": 10,
    "title": "2 Factor group",
-   "num": "2",
-   "page": 10
+   "num": "2"
   },
   {
    "level": 2,
-   "printed_page": 10,
-   "title": "2.1 1. 概述",
-   "num": "2.1",
-   "page": 10
+   "page": 10,
+   "title": "2.1 概述",
+   "num": "2.1"
   },
   {
    "level": 2,
-   "printed_page": 10,
-   "title": "2.2 2. 核心概念",
-   "num": "2.2",
-   "page": 10
+   "page": 10,
+   "title": "2.2 核心概念",
+   "num": "2.2"
   },
   {
    "level": 3,
-   "printed_page": 10,
-   "title": "2.2.1 為什麼需要 Factor Group?",
-   "num": "2.2.1",
-   "page": 10
+   "page": 10,
+   "title": "為什麼需要 Factor Group?",
+   "num": null
   },
   {
    "level": 3,
-   "printed_page": 10,
-   "title": "2.2.2 基本轉換公式",
-   "num": "2.2.2",
-   "page": 10
+   "page": 10,
+   "title": "2.2.1 基本轉換公式",
+   "num": "2.2.1"
+  },
+  {
+   "level": 4,
+   "page": 10,
+   "title": "2.2.1.1 位置單位轉換",
+   "num": "2.2.1.1"
+  },
+  {
+   "level": 4,
+   "page": 10,
+   "title": "2.2.1.2 速度單位轉換",
+   "num": "2.2.1.2"
   },
   {
    "level": 2,
-   "printed_page": 10,
-   "title": "2.3 3. 主要物件說明",
-   "num": "2.3",
-   "page": 10
+   "page": 10,
+   "title": "2.3 主要物件說明",
+   "num": "2.3"
   },
   {
    "level": 3,
-   "printed_page": 10,
-   "title": "2.3.1 1. Position Encoder Resolution (608Fh)",
-   "num": "2.3.1",
-   "page": 10
+   "page": 10,
+   "title": "2.3.1 Position Encoder Resolution (608Fh)",
+   "num": "2.3.1"
   },
   {
    "level": 3,
-   "printed_page": 11,
-   "title": "2.3.2 2. Gear Ratio (6091h)",
-   "num": "2.3.2",
-   "page": 11
+   "page": 11,
+   "title": "2.3.2 Gear Ratio (6091h)",
+   "num": "2.3.2"
   },
   {
    "level": 3,
-   "printed_page": 11,
-   "title": "2.3.3 3. Feed Constant (6092h)",
-   "num": "2.3.3",
-   "page": 11
+   "page": 11,
+   "title": "2.3.3 Feed Constant (6092h)",
+   "num": "2.3.3"
   },
   {
    "level": 3,
-   "printed_page": 11,
-   "title": "2.3.4 4. Velocity Factor (6096h)",
-   "num": "2.3.4",
-   "page": 11
+   "page": 11,
+   "title": "2.3.4 Velocity Factor (6096h)",
+   "num": "2.3.4"
   },
   {
    "level": 2,
-   "printed_page": 11,
-   "title": "2.4 4. 實際應用範例",
-   "num": "2.4",
-   "page": 11
+   "page": 11,
+   "title": "2.4 實際應用範例",
+   "num": "2.4"
   },
   {
    "level": 3,
-   "printed_page": 11,
+   "page": 11,
    "title": "2.4.1 範例 : 線性平台配置",
-   "num": "2.4.1",
-   "page": 11
+   "num": "2.4.1"
   },
   {
    "level": 2,
-   "printed_page": 12,
-   "title": "2.5 5. 常見問題",
-   "num": "2.5",
-   "page": 12
+   "page": 12,
+   "title": "2.5 常見問題",
+   "num": "2.5"
   },
   {
    "level": 3,
-   "printed_page": 12,
+   "page": 12,
    "title": "2.5.1 Q1: 為什麼需要分開設定 Position 和 Velocity Encoder Resolution?",
-   "num": "2.5.1",
-   "page": 12
+   "num": "2.5.1"
   },
   {
    "level": 3,
-   "printed_page": 12,
+   "page": 12,
    "title": "2.5.2 Q2: Factor 設定錯誤會怎樣?",
-   "num": "2.5.2",
-   "page": 12
+   "num": "2.5.2"
   },
   {
    "level": 3,
-   "printed_page": 12,
+   "page": 12,
    "title": "2.5.3 Q3: 如何驗證 Factor 設定正確?",
-   "num": "2.5.3",
-   "page": 12
+   "num": "2.5.3"
   },
   {
    "level": 2,
-   "printed_page": 12,
-   "title": "2.6 6. 配置流程建議",
-   "num": "2.6",
-   "page": 12
+   "page": 12,
+   "title": "2.6 配置流程建議",
+   "num": "2.6"
   },
   {
    "level": 2,
-   "printed_page": 13,
-   "title": "2.7 7. Factor Group 相關物件表格",
-   "num": "2.7",
-   "page": 13
+   "page": 13,
+   "title": "2.7 Factor Group 相關物件表格",
+   "num": "2.7"
   },
   {
    "level": 3,
-   "printed_page": 13,
+   "page": 13,
    "title": "2.7.1 位置相關物件",
-   "num": "2.7.1",
-   "page": 13
+   "num": "2.7.1"
   },
   {
    "level": 3,
-   "printed_page": 13,
+   "page": 13,
    "title": "2.7.2 齒輪與進給相關物件",
-   "num": "2.7.2",
-   "page": 13
+   "num": "2.7.2"
   },
   {
    "level": 3,
-   "printed_page": 14,
+   "page": 14,
    "title": "2.7.3 速度與加速度因子",
-   "num": "2.7.3",
-   "page": 14
+   "num": "2.7.3"
   },
   {
    "level": 3,
-   "printed_page": 14,
+   "page": 14,
    "title": "2.7.4 SI 單位定義 (目前唯讀)",
-   "num": "2.7.4",
-   "page": 14
+   "num": "2.7.4"
   },
   {
    "level": 1,
-   "printed_page": 16,
+   "page": 16,
    "title": "3 Profile position mode (PP)",
-   "num": "3",
-   "page": 16
+   "num": "3"
   },
   {
    "level": 2,
-   "printed_page": 16,
-   "title": "3.1 1. 模式概述",
-   "num": "3.1",
-   "page": 16
+   "page": 16,
+   "title": "3.1 模式概述",
+   "num": "3.1"
   },
   {
    "level": 2,
-   "printed_page": 16,
-   "title": "3.2 2. 主要特點",
-   "num": "3.2",
-   "page": 16
+   "page": 16,
+   "title": "3.2 主要特點",
+   "num": "3.2"
   },
   {
    "level": 3,
-   "printed_page": 16,
-   "title": "3.2.1 1. 軌跡規劃",
-   "num": "3.2.1",
-   "page": 16
+   "page": 16,
+   "title": "3.2.1 軌跡規劃",
+   "num": "3.2.1"
   },
   {
    "level": 3,
-   "printed_page": 16,
-   "title": "3.2.2 2. 定位方式",
-   "num": "3.2.2",
-   "page": 16
+   "page": 16,
+   "title": "3.2.2 定位方式",
+   "num": "3.2.2"
   },
   {
    "level": 3,
-   "printed_page": 16,
-   "title": "3.2.3 3. 運動控制選項",
-   "num": "3.2.3",
-   "page": 16
+   "page": 16,
+   "title": "3.2.3 運動控制選項",
+   "num": "3.2.3"
   },
   {
    "level": 2,
-   "printed_page": 16,
-   "title": "3.3 3. PP Mode 適用場景",
-   "num": "3.3",
-   "page": 16
+   "page": 16,
+   "title": "3.3 PP Mode 適用場景",
+   "num": "3.3"
   },
   {
    "level": 2,
-   "printed_page": 17,
-   "title": "3.4 4. 控制架構",
-   "num": "3.4",
-   "page": 17
+   "page": 17,
+   "title": "3.4 控制架構",
+   "num": "3.4"
   },
   {
    "level": 2,
-   "printed_page": 18,
-   "title": "3.5 5. 物件 Polarity(607Eh)替代方案",
-   "num": "3.5",
-   "page": 18
+   "page": 18,
+   "title": "3.5 物件 Polarity(607Eh)替代方案",
+   "num": "3.5"
   },
   {
    "level": 2,
-   "printed_page": 18,
-   "title": "3.6 6. Controlword 位元定義 (PP Mode)",
-   "num": "3.6",
-   "page": 18
+   "page": 18,
+   "title": "3.6 Controlword 位元定義 (PP Mode)",
+   "num": "3.6"
   },
   {
    "level": 2,
-   "printed_page": 18,
-   "title": "3.7 7. Statusword 位元定義 (PP Mode)",
-   "num": "3.7",
-   "page": 18
+   "page": 18,
+   "title": "3.7 Statusword 位元定義 (PP Mode)",
+   "num": "3.7"
   },
   {
    "level": 2,
-   "printed_page": 18,
-   "title": "3.8 8. 定位模式詳解",
-   "num": "3.8",
-   "page": 18
+   "page": 18,
+   "title": "3.8 定位模式詳解",
+   "num": "3.8"
   },
   {
    "level": 3,
-   "printed_page": 18,
-   "title": "3.8.1 1. 單一設定點模式 (Change set immediately = 1)",
-   "num": "3.8.1",
-   "page": 18
+   "page": 18,
+   "title": "3.8.1 單一設定點模式 (Change set immediately = 1)",
+   "num": "3.8.1"
   },
   {
    "level": 3,
-   "printed_page": 19,
-   "title": "3.8.2 2. 設定點序列模式 (Change set immediately = 0) (目前僅支援兩個 Set-Points)",
-   "num": "3.8.2",
-   "page": 19
+   "page": 19,
+   "title": "3.8.2 設定點序列模式 (Change set immediately = 0) (目前僅支援兩個Set-Points)",
+   "num": "3.8.2"
   },
   {
    "level": 2,
-   "printed_page": 19,
-   "title": "3.9 9. PP Mode 相關物件表格",
-   "num": "3.9",
-   "page": 19
+   "page": 19,
+   "title": "3.9 PP Mode 相關物件表格",
+   "num": "3.9"
   },
   {
    "level": 3,
-   "printed_page": 19,
+   "page": 19,
    "title": "3.9.1 位置相關物件",
-   "num": "3.9.1",
-   "page": 19
+   "num": "3.9.1"
   },
   {
    "level": 3,
-   "printed_page": 19,
+   "page": 19,
    "title": "3.9.2 速度相關物件",
-   "num": "3.9.2",
-   "page": 19
+   "num": "3.9.2"
   },
   {
    "level": 3,
-   "printed_page": 20,
+   "page": 20,
    "title": "3.9.3 加減速相關物件",
-   "num": "3.9.3",
-   "page": 20
+   "num": "3.9.3"
   },
   {
    "level": 3,
-   "printed_page": 20,
+   "page": 20,
    "title": "3.9.4 定位選項物件",
-   "num": "3.9.4",
-   "page": 20
+   "num": "3.9.4"
   },
   {
    "level": 1,
-   "printed_page": 21,
+   "page": 21,
    "title": "4 Cyclic synchronous position mode (CSP)",
-   "num": "4",
-   "page": 21
+   "num": "4"
   },
   {
    "level": 2,
-   "printed_page": 21,
-   "title": "4.1 1. 模式概述",
-   "num": "4.1",
-   "page": 21
+   "page": 21,
+   "title": "4.1 模式概述",
+   "num": "4.1"
   },
   {
    "level": 3,
-   "printed_page": 21,
+   "page": 21,
    "title": "4.1.1 與 PP Mode 的主要差異",
-   "num": "4.1.1",
-   "page": 21
+   "num": "4.1.1"
   },
   {
    "level": 2,
-   "printed_page": 21,
-   "title": "4.2 2. CSP Mode 適用場景",
-   "num": "4.2",
-   "page": 21
+   "page": 21,
+   "title": "4.2 CSP Mode 適用場景",
+   "num": "4.2"
   },
   {
    "level": 2,
-   "printed_page": 22,
-   "title": "4.3 3. 控制架構",
-   "num": "4.3",
-   "page": 22
+   "page": 22,
+   "title": "4.3 控制架構",
+   "num": "4.3"
   },
   {
    "level": 2,
-   "printed_page": 23,
-   "title": "4.4 4. 物件 Polarity(607Eh)替代方案",
-   "num": "4.4",
-   "page": 23
+   "page": 23,
+   "title": "4.4 物件 Polarity(607Eh)替代方案",
+   "num": "4.4"
   },
   {
    "level": 2,
-   "printed_page": 23,
-   "title": "4.5 5. Statusword 位元定義 (CSP Mode)",
-   "num": "4.5",
-   "page": 23
+   "page": 23,
+   "title": "4.5 Statusword 位元定義 (CSP Mode)",
+   "num": "4.5"
   },
   {
    "level": 2,
-   "printed_page": 23,
-   "title": "4.6 6. CSP Mode 核心物件表格",
-   "num": "4.6",
-   "page": 23
+   "page": 23,
+   "title": "4.6 CSP Mode 核心物件表格",
+   "num": "4.6"
   },
   {
    "level": 2,
-   "printed_page": 24,
-   "title": "4.7 7. 重要注意事項",
-   "num": "4.7",
-   "page": 24
+   "page": 24,
+   "title": "4.7 重要注意事項",
+   "num": "4.7"
   },
   {
    "level": 1,
-   "printed_page": 25,
+   "page": 25,
    "title": "5 Position control function",
-   "num": "5",
-   "page": 25
+   "num": "5"
   },
   {
    "level": 2,
-   "printed_page": 25,
-   "title": "5.1 1. 基本功能",
-   "num": "5.1",
-   "page": 25
+   "page": 25,
+   "title": "5.1 基本功能",
+   "num": "5.1"
   },
   {
    "level": 2,
-   "printed_page": 26,
-   "title": "5.2 2. Position control function 相關物件",
-   "num": "5.2",
-   "page": 26
+   "page": 26,
+   "title": "5.2 Position control function 相關物件",
+   "num": "5.2"
   },
   {
    "level": 3,
-   "printed_page": 26,
+   "page": 26,
    "title": "5.2.1 位置控制與監控物件",
-   "num": "5.2.1",
-   "page": 26
+   "num": "5.2.1"
   },
   {
    "level": 1,
-   "printed_page": 28,
+   "page": 28,
    "title": "6 Home Mode (HM)",
-   "num": "6",
-   "page": 28
+   "num": "6"
   },
   {
    "level": 2,
-   "printed_page": 28,
-   "title": "6.1 1. 模式概述",
-   "num": "6.1",
-   "page": 28
+   "page": 28,
+   "title": "6.1 模式概述",
+   "num": "6.1"
   },
   {
    "level": 3,
-   "printed_page": 28,
+   "page": 28,
    "title": "6.1.1 為何需要 Homing？",
-   "num": "6.1.1",
-   "page": 28
+   "num": "6.1.1"
   },
   {
    "level": 2,
-   "printed_page": 28,
-   "title": "6.2 2. 歸原方法分類",
-   "num": "6.2",
-   "page": 28
+   "page": 28,
+   "title": "6.2 歸原方法分類",
+   "num": "6.2"
   },
   {
    "level": 3,
-   "printed_page": 28,
+   "page": 28,
    "title": "6.2.1 依訊號源分類",
-   "num": "6.2.1",
-   "page": 28
+   "num": "6.2.1"
   },
   {
    "level": 2,
-   "printed_page": 28,
-   "title": "6.3 3. Controlword 位元定義 (HM Mode)",
-   "num": "6.3",
-   "page": 28
+   "page": 28,
+   "title": "6.3 Controlword 位元定義 (HM Mode)",
+   "num": "6.3"
   },
   {
    "level": 2,
-   "printed_page": 29,
-   "title": "6.4 4. Statusword 位元定義 (HM Mode)",
-   "num": "6.4",
-   "page": 29
+   "page": 29,
+   "title": "6.4 Statusword 位元定義 (HM Mode)",
+   "num": "6.4"
   },
   {
    "level": 2,
-   "printed_page": 29,
-   "title": "6.5 5. 關鍵方法說明",
-   "num": "6.5",
-   "page": 29
+   "page": 29,
+   "title": "6.5 關鍵方法說明",
+   "num": "6.5"
   },
   {
    "level": 3,
-   "printed_page": 29,
+   "page": 29,
    "title": "6.5.1 Method 1: Negative Limit Switch + Z Pulse",
-   "num": "6.5.1",
-   "page": 29
+   "num": "6.5.1"
   },
   {
    "level": 3,
-   "printed_page": 30,
+   "page": 30,
    "title": "6.5.2 Method 2: Positive Limit Switch + Z Pulse",
-   "num": "6.5.2",
-   "page": 30
+   "num": "6.5.2"
   },
   {
    "level": 3,
-   "printed_page": 30,
+   "page": 30,
    "title": "6.5.3 Method 3, 4：Positive Home Switch + Z Pulse",
-   "num": "6.5.3",
-   "page": 30
+   "num": "6.5.3"
   },
   {
    "level": 3,
-   "printed_page": 31,
+   "page": 31,
    "title": "6.5.4 Method 5, 6：Negative Home Switch + Z Pulse",
-   "num": "6.5.4",
-   "page": 31
+   "num": "6.5.4"
   },
   {
    "level": 3,
-   "printed_page": 32,
+   "page": 32,
    "title": "6.5.5 Method 7-10: Home Switch + Positive limit switch + Z Pulse",
-   "num": "6.5.5",
-   "page": 32
+   "num": "6.5.5"
   },
   {
    "level": 3,
-   "printed_page": 33,
+   "page": 33,
    "title": "6.5.6 Method 11-14: Home Switch + Negative limit switch + Z Pulse",
-   "num": "6.5.6",
-   "page": 33
+   "num": "6.5.6"
   },
   {
    "level": 3,
-   "printed_page": 34,
-   "title": "6.5.7 Method 17-30: 與 Method 1-14 類似, 但不使用 Z Pulse",
-   "num": "6.5.7",
-   "page": 34
+   "page": 34,
+   "title": "6.5.7 Method 17-30: 與 Method 1-14類似, 但不使用 Z Pulse",
+   "num": "6.5.7"
   },
   {
    "level": 3,
-   "printed_page": 35,
+   "page": 35,
    "title": "6.5.8 Method 33-34: 只使用 Z Pulse",
-   "num": "6.5.8",
-   "page": 35
+   "num": "6.5.8"
   },
   {
    "level": 3,
-   "printed_page": 35,
+   "page": 35,
    "title": "6.5.9 Method 37: 當前位置歸原",
-   "num": "6.5.9",
-   "page": 35
+   "num": "6.5.9"
   },
   {
    "level": 3,
-   "printed_page": 35,
+   "page": 35,
    "title": "6.5.10 Method 35: 基於相容性需求，目前採用與 Method 37 相同的實作方式。",
-   "num": "6.5.10",
-   "page": 35
+   "num": "6.5.10"
   },
   {
    "level": 2,
-   "printed_page": 36,
+   "page": 36,
    "title": "6.6 Homing Mode 相關物件表格",
-   "num": "6.6",
-   "page": 36
+   "num": "6.6"
   },
   {
    "level": 3,
-   "printed_page": 36,
+   "page": 36,
    "title": "6.6.1 核心物件",
-   "num": "6.6.1",
-   "page": 36
+   "num": "6.6.1"
   },
   {
    "level": 3,
-   "printed_page": 36,
+   "page": 36,
    "title": "6.6.2 支援方法查詢",
-   "num": "6.6.2",
-   "page": 36
+   "num": "6.6.2"
   },
   {
    "level": 3,
-   "printed_page": 36,
+   "page": 36,
    "title": "6.6.3 數位輸入物件（用於開關檢測）",
-   "num": "6.6.3",
-   "page": 36
+   "num": "6.6.3"
   },
   {
    "level": 1,
-   "printed_page": 37,
+   "page": 37,
    "title": "7 Profile velocity mode (PV)",
-   "num": "7",
-   "page": 37
+   "num": "7"
   },
   {
    "level": 2,
-   "printed_page": 37,
-   "title": "7.1 1. 模式概述",
-   "num": "7.1",
-   "page": 37
+   "page": 37,
+   "title": "7.1 模式概述",
+   "num": "7.1"
   },
   {
    "level": 2,
-   "printed_page": 37,
-   "title": "7.2 2. 主要功能特點",
-   "num": "7.2",
-   "page": 37
+   "page": 37,
+   "title": "7.2 主要功能特點",
+   "num": "7.2"
   },
   {
    "level": 3,
-   "printed_page": 37,
-   "title": "7.2.1 1. 軌跡產生器",
-   "num": "7.2.1",
-   "page": 37
+   "page": 37,
+   "title": "7.2.1 軌跡產生器",
+   "num": "7.2.1"
   },
   {
    "level": 3,
-   "printed_page": 37,
-   "title": "7.2.2 2. 速度控制迴路",
-   "num": "7.2.2",
-   "page": 37
+   "page": 37,
+   "title": "7.2.2 速度控制迴路",
+   "num": "7.2.2"
   },
   {
    "level": 3,
-   "printed_page": 37,
-   "title": "7.2.3 3. 監控功能",
-   "num": "7.2.3",
-   "page": 37
+   "page": 37,
+   "title": "7.2.3 監控功能",
+   "num": "7.2.3"
   },
   {
    "level": 2,
-   "printed_page": 37,
-   "title": "7.3 3. PV Mode 適用場景",
-   "num": "7.3",
-   "page": 37
+   "page": 37,
+   "title": "7.3 PV Mode 適用場景",
+   "num": "7.3"
   },
   {
    "level": 2,
-   "printed_page": 38,
-   "title": "7.4 4. 控制架構",
-   "num": "7.4",
-   "page": 38
+   "page": 38,
+   "title": "7.4 控制架構",
+   "num": "7.4"
   },
   {
    "level": 2,
-   "printed_page": 38,
-   "title": "7.5 5. 物件 Polarity(607Eh)替代方案",
-   "num": "7.5",
-   "page": 38
+   "page": 38,
+   "title": "7.5 物件 Polarity(607Eh)替代方案",
+   "num": "7.5"
   },
   {
    "level": 2,
-   "printed_page": 38,
-   "title": "7.6 6. Controlword 位元定義 (PV Mode)",
-   "num": "7.6",
-   "page": 38
+   "page": 38,
+   "title": "7.6 Controlword 位元定義 (PV Mode)",
+   "num": "7.6"
   },
   {
    "level": 2,
-   "printed_page": 39,
-   "title": "7.7 7. Statusword 位元定義 (PV Mode)",
-   "num": "7.7",
-   "page": 39
+   "page": 39,
+   "title": "7.7 Statusword 位元定義 (PV Mode)",
+   "num": "7.7"
   },
   {
    "level": 2,
-   "printed_page": 39,
-   "title": "7.8 8. PV Mode 相關物件表格",
-   "num": "7.8",
-   "page": 39
+   "page": 39,
+   "title": "7.8 PV Mode 相關物件表格",
+   "num": "7.8"
   },
   {
    "level": 3,
-   "printed_page": 39,
+   "page": 39,
    "title": "7.8.1 核心控制物件",
-   "num": "7.8.1",
-   "page": 39
+   "num": "7.8.1"
   },
   {
    "level": 1,
-   "printed_page": 41,
+   "page": 41,
    "title": "8 Cyclic synchronous velocity mode (CSV)",
-   "num": "8",
-   "page": 41
+   "num": "8"
   },
   {
    "level": 2,
-   "printed_page": 41,
-   "title": "8.1 1. 模式概述",
-   "num": "8.1",
-   "page": 41
+   "page": 41,
+   "title": "8.1 模式概述",
+   "num": "8.1"
   },
   {
    "level": 2,
-   "printed_page": 41,
-   "title": "8.2 2. 主要功能特點",
-   "num": "8.2",
-   "page": 41
+   "page": 41,
+   "title": "8.2 主要功能特點",
+   "num": "8.2"
   },
   {
    "level": 3,
-   "printed_page": 41,
-   "title": "8.2.1 1. 即時速度控制",
-   "num": "8.2.1",
-   "page": 41
+   "page": 41,
+   "title": "8.2.1 即時速度控制",
+   "num": "8.2.1"
   },
   {
    "level": 3,
-   "printed_page": 41,
-   "title": "8.2.2 2. 前饋補償功能",
-   "num": "8.2.2",
-   "page": 41
+   "page": 41,
+   "title": "8.2.2 前饋補償功能",
+   "num": "8.2.2"
   },
   {
    "level": 3,
-   "printed_page": 41,
-   "title": "8.2.3 3. 位置回饋",
-   "num": "8.2.3",
-   "page": 41
+   "page": 41,
+   "title": "8.2.3 位置回饋",
+   "num": "8.2.3"
   },
   {
    "level": 3,
-   "printed_page": 41,
-   "title": "8.2.4 4. 時間同步",
-   "num": "8.2.4",
-   "page": 41
+   "page": 41,
+   "title": "8.2.4 時間同步",
+   "num": "8.2.4"
   },
   {
    "level": 2,
-   "printed_page": 41,
-   "title": "8.3 3. CSV Mode 適用場景",
-   "num": "8.3",
-   "page": 41
+   "page": 41,
+   "title": "8.3 CSV Mode 適用場景",
+   "num": "8.3"
   },
   {
    "level": 2,
-   "printed_page": 42,
-   "title": "8.4 4. 控制架構",
-   "num": "8.4",
-   "page": 42
+   "page": 42,
+   "title": "8.4 控制架構",
+   "num": "8.4"
   },
   {
    "level": 2,
-   "printed_page": 43,
-   "title": "8.5 5. 物件 Polarity(607Eh)替代方案",
-   "num": "8.5",
-   "page": 43
+   "page": 43,
+   "title": "8.5 物件 Polarity(607Eh)替代方案",
+   "num": "8.5"
   },
   {
    "level": 2,
-   "printed_page": 43,
-   "title": "8.6 6. Controlword 位元定義 (CSV Mode)",
-   "num": "8.6",
-   "page": 43
+   "page": 43,
+   "title": "8.6 Controlword 位元定義 (CSV Mode)",
+   "num": "8.6"
   },
   {
    "level": 2,
-   "printed_page": 44,
-   "title": "8.7 7. Statusword 位元定義 (CSV Mode)",
-   "num": "8.7",
-   "page": 44
+   "page": 44,
+   "title": "8.7 Statusword 位元定義 (CSV Mode)",
+   "num": "8.7"
   },
   {
    "level": 2,
-   "printed_page": 44,
-   "title": "8.8 8. CSV Mode 核心物件表格",
-   "num": "8.8",
-   "page": 44
+   "page": 44,
+   "title": "8.8 CSV Mode 核心物件表格",
+   "num": "8.8"
   },
   {
    "level": 2,
-   "printed_page": 45,
-   "title": "8.9 9. 重要注意事項",
-   "num": "8.9",
-   "page": 45
+   "page": 45,
+   "title": "8.9 重要注意事項",
+   "num": "8.9"
   },
   {
    "level": 1,
-   "printed_page": 46,
+   "page": 46,
    "title": "9 Profile torque mode (PT)",
-   "num": "9",
-   "page": 46
+   "num": "9"
   },
   {
    "level": 2,
-   "printed_page": 46,
-   "title": "9.1 1. 概述",
-   "num": "9.1",
-   "page": 46
+   "page": 46,
+   "title": "9.1 概述",
+   "num": "9.1"
   },
   {
    "level": 2,
-   "printed_page": 46,
-   "title": "9.2 2. 核心概念",
-   "num": "9.2",
-   "page": 46
+   "page": 46,
+   "title": "9.2 核心概念",
+   "num": "9.2"
   },
   {
    "level": 3,
-   "printed_page": 46,
+   "page": 46,
    "title": "9.2.1 扭矩控制特性",
-   "num": "9.2.1",
-   "page": 46
+   "num": "9.2.1"
   },
   {
    "level": 2,
-   "printed_page": 46,
-   "title": "9.3 3. PT Mode 適用場景",
-   "num": "9.3",
-   "page": 46
+   "page": 46,
+   "title": "9.3 PT Mode 適用場景",
+   "num": "9.3"
   },
   {
    "level": 2,
-   "printed_page": 46,
-   "title": "9.4 4. 注意事項",
-   "num": "9.4",
-   "page": 46
+   "page": 46,
+   "title": "9.4 注意事項",
+   "num": "9.4"
   },
   {
    "level": 2,
-   "printed_page": 47,
-   "title": "9.5 5. 控制架構",
-   "num": "9.5",
-   "page": 47
+   "page": 47,
+   "title": "9.5 控制架構",
+   "num": "9.5"
   },
   {
    "level": 2,
-   "printed_page": 47,
-   "title": "9.6 6. Controlword 位元定義 (PT Mode)",
-   "num": "9.6",
-   "page": 47
+   "page": 47,
+   "title": "9.6 Controlword 位元定義 (PT Mode)",
+   "num": "9.6"
   },
   {
    "level": 2,
-   "printed_page": 47,
-   "title": "9.7 7. Statusword 位元定義 (PT Mode)",
-   "num": "9.7",
-   "page": 47
+   "page": 47,
+   "title": "9.7 Statusword 位元定義 (PT Mode)",
+   "num": "9.7"
   },
   {
    "level": 2,
-   "printed_page": 48,
-   "title": "9.8 7. PT Mode 核心物件表格",
-   "num": "9.8",
-   "page": 48
+   "page": 48,
+   "title": "9.8 PT Mode 核心物件表格",
+   "num": "9.8"
   },
   {
    "level": 2,
-   "printed_page": 48,
-   "title": "9.9 8. 扭矩值表示方式",
-   "num": "9.9",
-   "page": 48
+   "page": 48,
+   "title": "9.9 扭矩值表示方式",
+   "num": "9.9"
   },
   {
    "level": 1,
-   "printed_page": 49,
+   "page": 49,
    "title": "10 Cyclic synchronous torque mode (CST)",
-   "num": "10",
-   "page": 49
+   "num": "10"
   },
   {
    "level": 2,
-   "printed_page": 49,
-   "title": "10.1 1. 模式概述",
-   "num": "10.1",
-   "page": 49
+   "page": 49,
+   "title": "10.1 模式概述",
+   "num": "10.1"
   },
   {
    "level": 2,
-   "printed_page": 49,
-   "title": "10.2 2. 主要功能特點",
-   "num": "10.2",
-   "page": 49
+   "page": 49,
+   "title": "10.2 主要功能特點",
+   "num": "10.2"
   },
   {
    "level": 3,
-   "printed_page": 49,
-   "title": "10.2.1 1. 即時扭矩控制",
-   "num": "10.2.1",
-   "page": 49
+   "page": 49,
+   "title": "10.2.1 即時扭矩控制",
+   "num": "10.2.1"
   },
   {
    "level": 3,
-   "printed_page": 49,
-   "title": "10.2.2 2. 前饋補償功能",
-   "num": "10.2.2",
-   "page": 49
+   "page": 49,
+   "title": "10.2.2 前饋補償功能",
+   "num": "10.2.2"
   },
   {
    "level": 3,
-   "printed_page": 49,
-   "title": "10.2.3 3. 完整感測器回饋",
-   "num": "10.2.3",
-   "page": 49
+   "page": 49,
+   "title": "10.2.3 完整感測器回饋",
+   "num": "10.2.3"
   },
   {
    "level": 3,
-   "printed_page": 49,
-   "title": "10.2.4 4. 時間同步",
-   "num": "10.2.4",
-   "page": 49
+   "page": 49,
+   "title": "10.2.4 時間同步",
+   "num": "10.2.4"
   },
   {
    "level": 3,
-   "printed_page": 49,
-   "title": "10.2.5 5. 扭矩限制功能",
-   "num": "10.2.5",
-   "page": 49
+   "page": 49,
+   "title": "10.2.5 扭矩限制功能",
+   "num": "10.2.5"
   },
   {
    "level": 2,
-   "printed_page": 50,
-   "title": "10.3 3. CST Mode 適用場景",
-   "num": "10.3",
-   "page": 50
+   "page": 50,
+   "title": "10.3 CST Mode 適用場景",
+   "num": "10.3"
   },
   {
    "level": 2,
-   "printed_page": 50,
-   "title": "10.4 4. 控制架構",
-   "num": "10.4",
-   "page": 50
+   "page": 50,
+   "title": "10.4 控制架構",
+   "num": "10.4"
   },
   {
    "level": 2,
-   "printed_page": 51,
-   "title": "10.5 5. Controlword 位元定義 (CST Mode)",
-   "num": "10.5",
-   "page": 51
+   "page": 51,
+   "title": "10.5 Controlword 位元定義 (CST Mode)",
+   "num": "10.5"
   },
   {
    "level": 2,
-   "printed_page": 51,
-   "title": "10.6 6. Statusword 位元定義 (CST Mode)",
-   "num": "10.6",
-   "page": 51
+   "page": 51,
+   "title": "10.6 Statusword 位元定義 (CST Mode)",
+   "num": "10.6"
   },
   {
    "level": 2,
-   "printed_page": 51,
-   "title": "10.7 7. CST Mode 核心物件表格",
-   "num": "10.7",
-   "page": 51
+   "page": 51,
+   "title": "10.7 CST Mode 核心物件表格",
+   "num": "10.7"
   },
   {
    "level": 2,
-   "printed_page": 53,
-   "title": "10.8 8. 重要注意事項",
-   "num": "10.8",
-   "page": 53
+   "page": 53,
+   "title": "10.8 重要注意事項",
+   "num": "10.8"
   },
   {
    "level": 1,
-   "printed_page": 54,
-   "title": "12 Basic Joint Control",
-   "num": "12",
-   "page": 54
+   "page": 54,
+   "title": "11 Basic Joint Control",
+   "num": "11"
   },
   {
    "level": 2,
-   "printed_page": 54,
-   "title": "12.1 1. Mode Overview",
-   "num": "12.1",
-   "page": 54
+   "page": 54,
+   "title": "11.1 Mode Overview",
+   "num": "11.1"
   },
   {
    "level": 2,
-   "printed_page": 54,
-   "title": "12.2 2. Control Architecture",
-   "num": "12.2",
-   "page": 54
+   "page": 54,
+   "title": "11.2 Control Architecture",
+   "num": "11.2"
   },
   {
    "level": 2,
-   "printed_page": 54,
-   "title": "12.3 3. Modes of Operation",
-   "num": "12.3",
-   "page": 54
+   "page": 54,
+   "title": "11.3 Modes of Operation",
+   "num": "11.3"
   },
   {
    "level": 2,
-   "printed_page": 54,
-   "title": "12.4 4. PDO",
-   "num": "12.4",
-   "page": 54
+   "page": 54,
+   "title": "11.4 PDO",
+   "num": "11.4"
   },
   {
    "level": 2,
-   "printed_page": 55,
-   "title": "12.5 5. Core Object",
-   "num": "12.5",
-   "page": 55
+   "page": 55,
+   "title": "11.5 Core Object",
+   "num": "11.5"
   }
  ]
 }

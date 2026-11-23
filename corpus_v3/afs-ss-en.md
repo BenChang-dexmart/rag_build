@@ -171,18 +171,18 @@ NOTE The power specification is the for drive NOT including the motor.
 [圖] Horizontal Installation
 | Dimension | Value |
 |---|---|
-|  | 190 max. |
-|  | 180.80 ±0.30 |
-|  | 60 |
-|  | 120 max. |
-|  | 6 |
-|  | 1.20 |
+| [判讀] overall width | 190 max. |
+| [判讀] mounting hole pitch | 180.80 ±0.30 |
+| [判讀] edge distance | 60 |
+| [判讀] body depth | 120 max. |
+| [判讀] mounting slot width | 6 |
+| [判讀] plate thickness | 1.20 |
 |  | 2 max. |
-|  | 160 max. |
-|  | 15.60 max. |
-|  | 120 max. |
-|  | 46 max. |
-|  | 1.20 |
+| [判讀] body width | 160 max. |
+| [判讀] connector protrusion | 15.60 max. |
+| [判讀] body depth | 120 max. |
+| [判讀] overall height | 46 max. |
+| [判讀] plate thickness | 1.20 |
 
 CN5 1 3
 SW1
@@ -204,9 +204,9 @@ Slits
 [圖] Vertical Installation
 | Dimension | Value |
 |---|---|
-|  | 6 |
+| [判讀] mounting slot width | 6 |
 |  | 190 max. |
-|  | 180.80 ±0.30 |
+| [判讀] mounting hole pitch | 180.80 ±0.30 |
 
 CN5 1 3
 SW1
@@ -225,11 +225,11 @@ Green, Protective Earth
 | Dimension | Value |
 |---|---|
 |  | 2 max. |
-|  | 1.20 |
+| [判讀] plate thickness | 1.20 |
 |  | 160 max. |
-|  | 15.60 max. |
+| [判讀] connector protrusion | 15.60 max. |
 |  | 120 max. |
-|  | 46 max. |
+| [判讀] overall height | 46 max. |
 
 Motor UVW Connector
 Slits
@@ -243,18 +243,18 @@ Slits
 [圖] Horizontal Installation
 | Dimension | Value |
 |---|---|
-|  | 213 max. |
-|  | 203.80 ±0.30 |
-|  | 60 |
-|  | 6 |
-|  | 120 max. |
-|  | 1.20 |
+| [判讀] overall width | 213 max. |
+| [判讀] mounting hole pitch | 203.80 ±0.30 |
+| [判讀] edge distance | 60 |
+| [判讀] mounting slot width | 6 |
+| [判讀] body depth | 120 max. |
+| [判讀] plate thickness | 1.20 |
 |  | 2 max. |
-|  | 183 max. |
-|  | (17.75) |
-|  | 120 max. |
-|  | 46 max. |
-|  | 1.20 |
+| [判讀] body width | 183 max. |
+| [判讀] connector protrusion | (17.75) |
+| [判讀] body depth | 120 max. |
+| [判讀] overall height | 46 max. |
+| [判讀] plate thickness | 1.20 |
 
 RS485 1 3
 SW1
@@ -271,13 +271,13 @@ L1 L2 L3
 
 | Dimension | Value |
 |---|---|
-|  | 6 |
+| [判讀] mounting slot width | 6 |
 |  | 2 max. |
-|  | 1.20 |
-|  | 203.80 ±0.30 |
+| [判讀] plate thickness | 1.20 |
+| [判讀] mounting hole pitch | 203.80 ±0.30 |
 |  | 213 max. |
 |  | 183 max. |
-|  | (17.75) |
+| [判讀] connector protrusion | (17.75) |
 |  | 120 max. |
 |  | 46 max. |
 
@@ -308,22 +308,22 @@ Slits
 [圖] With heat sink (180x77x22mm)- Horizontal Installation
 | Dimension | Value |
 |---|---|
-|  | 213 max. |
-|  | 203.80 ±0.30 |
-|  | 60 |
-|  | 6 |
-|  | 120 max. |
-|  | 1.20 |
+| [判讀] overall width | 213 max. |
+| [判讀] mounting hole pitch | 203.80 ±0.30 |
+| [判讀] edge distance | 60 |
+| [判讀] mounting slot width | 6 |
+| [判讀] body depth | 120 max. |
+| [判讀] plate thickness | 1.20 |
 |  | 2 max. |
-|  | 183 max. |
+| [判讀] body width | 183 max. |
 
 [圖] With heat sink (180x77x22mm)- Horizontal Installation
 | Dimension | Value |
 |---|---|
-|  | (17.75) |
-|  | 120 max. |
-|  | 68 Max. |
-|  | 1.20 |
+| [判讀] connector protrusion | (17.75) |
+| [判讀] body depth | 120 max. |
+| [判讀] overall height | 68 Max. |
+| [判讀] plate thickness | 1.20 |
 
 RS485 1 3
 SW1
@@ -347,13 +347,13 @@ Slits
 [圖] With heat sink (180x77x22mm)- Vertical Installation
 | Dimension | Value |
 |---|---|
-|  | 6 |
-|  | 1.20 |
+| [判讀] mounting slot width | 6 |
+| [判讀] plate thickness | 1.20 |
 |  | 2 max. |
-|  | 203.80 ±0.30 |
+| [判讀] mounting hole pitch | 203.80 ±0.30 |
 |  | 213 max. |
 |  | 183 max. |
-|  | (17.75) |
+| [判讀] connector protrusion | (17.75) |
 |  | 120 max. |
 |  | 68 Max. |
 

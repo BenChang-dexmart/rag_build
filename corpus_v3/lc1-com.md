@@ -55,6 +55,7 @@ C3.5
 | C3.5 | 靜止間隔 | 使用 RTU 協定，發送等待時間，請務必空 3.5 個字以上的間隔。通訊速度超過 19200 bps 時，請間隔 1.75 ms 以上。<br>NOTE 非標準使用時，可用參數 09-21「RTU C3.5 最小值」配置最低 0.5ms。 |
 
 ## 2.1 Modbus RTU 詢問信息格式
+
 詢問的訊息封包結構
 
 | ID | FC | Data | CRC |
@@ -106,9 +107,6 @@ NOTE CRC 的檢查碼必須交換放置於訊息指令的檢查碼中。
 |---|---|
 | Framing 錯誤 | 停止位元與驅動器設定不同。 |
 | 奇偶錯誤 | 奇偶與驅動器設定不同。 |
-
-| 傳送異常原因 | 說明 |
-|---|---|
 | CRC 不一致 | CRC 計算值和錯誤檢查不一致。 |
 | 訊息長度不正確 | 訊息長度超過限制 |
 
@@ -202,6 +200,7 @@ EC(例外碼)
 將資料寫入指定的位址。請同時寫入資料的上位與下位。
 寫入範例
 寫入從站位址 1 的數位轉速 No.0 的 RAM。
+內容 寄存器位址 Hex 寫入值 Hex 10 進位顯示
 
 | 內容 | 寄存器位址 Hex | 寫入值 Hex | 10 進位顯示 |
 |---|---|---|---|
@@ -242,6 +241,9 @@ EC(例外碼)
 | 內容 | 寄存器位址 Hex | 寫入值 Hex | 10 進位顯示 |
 |---|---|---|---|
 | 數位轉速 No.0 (上位) | 3Fh | 01h | 300 |
+
+| 內容 | 寄存器位址 Hex | 寫入值 Hex | 10 進位顯示 |
+|---|---|---|---|
 | 數位轉速 No.0 (下位) | 00h | 2Ch | 300 |
 | 數位轉速 No.1 (上位) | 3Fh | 02h | 600 |
 | 數位轉速 No.1 (下位) | 01h | 58h | 600 |
@@ -270,9 +272,6 @@ EC(例外碼)
 | 資料 | 起點寄存器位址+3 的寫入值 (上位) | 02h | 寄存器位址 3F03h 的寫入值 |
 | 資料 | 起點寄存器位址+3 的寫入值 (下位) | 58h | 寄存器位址 3F03h 的寫入值 |
 | CRC (下位) | CRC (下位) | 6Ch | CRC-16 的計算結果 |
-
-| 網域名稱 | 網域名稱 | 資料 | 說明 |
-|---|---|---|---|
 | CRC (上位) | CRC (上位) | 0Ah | CRC-16 的計算結果 |
 
 應答
@@ -282,6 +281,9 @@ EC(例外碼)
 | 從站位址 (ID) | 從站位址 (ID) | 02h | 與詢問值相同 |
 | 功能碼 (FC) | 功能碼 (FC) | 10h | 與詢問值相同 |
 | 資料 | 寄存器位址(上位) | 3Fh | 與詢問值相同 |
+
+| 網域名稱 | 網域名稱 | 資料 | 說明 |
+|---|---|---|---|
 | 資料 | 寄存器位址(下位) | 00h | 與詢問值相同 |
 | 資料 | 寄存器數 (上位) | 00h | 與詢問值相同 |
 | 資料 | 寄存器數 (下位) | 04h | 與詢問值相同 |
@@ -310,9 +312,6 @@ EC(例外碼)
 |---|---|---|---|
 | 0A00h | 解除報警 (Alarm Reset) | 寫入 1 執行報警 解除。部分報警可能無法解除。 | R/W |
 | 0A22h | 報警履歷清除 | 寫入 1 執行報警履歷清除。 | R/W |
-
-| 寄存器 (hex) | 名稱 | 描述 | 讀/寫 |
-|---|---|---|---|
 | 0A26h | 通訊錯誤履歷清除 | 寫入 1 執行通訊錯誤履歷清除。 | R/W |
 | 0A27h | Configuration | 寫入 1 執行 Configuration 指令。執行參數的重新計算和設定。 | R/W |
 
@@ -321,6 +320,7 @@ EC(例外碼)
 ## 3.3.1 Dynamic data
 可由 A-HMI 程式的「Dynamic Data」頁面功能來監視 16 筆資料。顯示內容可使用參數 09-17「WatchData 選擇」設定切換。
 建議上位使用 Monitor Data 寄存器來獲取驅動器運轉資料。
+寄存器 (hex) ID 09-17 設定 名稱 內容 範圍
 
 | 寄存器 (hex) | ID | 09-17 設定 | 名稱 | 內容 | 範圍 |
 |---|---|---|---|---|---|
@@ -339,16 +339,15 @@ EC(例外碼)
 | 0006h | 07 | 3 | Hall 計數 | 馬達霍爾信號變化數。正轉+1、反轉-1 | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
 | 0007h | 08 | 0 to 3 | 輸出功率 | 目前輸出功率 | 0 ~ 65535 W |
 | 0008h | 09 | 0 | 直接 IO 輸入(Xn)<br>點狀態 L | 顯示現在的直接輸入訊號狀態(Low byte)。每個位數表示 1 個輸入點的狀態。<br>個位=X0 狀態, 十位=X1 狀態, 百位=A0X 狀態, 千位=A1X 狀態, 萬位=XH0 狀態 | 0 = OFF<br>1 = ON |
-| 0008h | 09 | 1 | 直接 IO 輸出(Yn) | 顯示現在的直接輸出訊號狀態(Low byte)。每個位數表示 1 | 0 = OFF<br>1 = ON |
-
-| 寄存器 (hex) | ID | 09-17 設定 | 名稱 | 內容 | 範圍 |
-|---|---|---|---|---|---|
-| 0008h | 09 | 1 | 直接 IO 輸出(Yn)<br>點狀態 L | 個輸出點的狀態。<br>個位=Y0 狀態, 十位=Y1 狀態, 百位=YH0 狀態, 千位=YH1 狀態, 萬位=YH2 狀態 | 0 = OFF<br>1 = ON |
+| 0008h | 09 | 1 | 直接 IO 輸出(Yn)<br>點狀態 L | 顯示現在的直接輸出訊號狀態(Low byte)。每個位數表示 1 個輸出點的狀態。<br>個位=Y0 狀態, 十位=Y1 狀態, 百位=YH0 狀態, 千位=YH1 狀態, 萬位=YH2 狀態 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 2 | 保留 | - | - |
 | 0008h | 09 | 3 | 直接 IO 輸入(Xn)<br>點狀態 Bit | 顯示直接 IO 輸入點的狀態 Bit Field 形式<br>Bit0=X0, Bit1=X1, Bit2=A0X, Bit3=A1X, Bit4=XH0, Bit5=XH1,<br>Bit6=XH2, Bit7=XH3, Bit8=STO1, Bit9=STO2, Bit10~Bit15=保留 | 0 = OFF<br>1 = ON |
 | 0009h | 10 | 0/3 | BUS V | 目前主電源輸入電壓 | 0 ~ 65535 (0.01VDC) |
 | 0009h | 10 | 1 | 加速時間 | 目前設定的加速時間 | 0 ~ 65535 (0.1sec) |
 | 0009h | 10 | 2 | 保留 | - | - |
+
+| 寄存器 (hex) | ID | 09-17 設定 | 名稱 | 內容 | 範圍 |
+|---|---|---|---|---|---|
 | 000Ah | 11 | 0 | 輸出電流 | 輸出電流 | 0 ~ 65535 (0.01A) |
 | 000Ah | 11 | 1 | 減速時間 | 目前設定的減速時間 | 0 ~ 65535 (0.1sec) |
 | 000Ah | 11 | 2 | 指令位置 Index | 指令位置 Index / Reg(H) | 0 ~ 65535 |
@@ -378,7 +377,11 @@ EC(例外碼)
 | 3 | BRAKE | 當 BRAKE 為 ON，馬達處於制動剎車狀態。<br>優先權低於 FREE、FAULT、SERVO-OFF。 | 馬達停止前為釋放(通電)<br>馬達停止後鎖住(不通電) |
 | 4 | FREE | 當 FREE 為 ON，馬達處於不激磁狀態。<br>優先權低於 FAULT、SERVO-OFF。 | 釋放(通電) |
 | 5 | FAULT | 有報警發生，馬達停止，不激磁。<br>優先權低於 SERVO-OFF。 | FREE 為 ON 時釋放(通電)<br>FREE 為 OFF 時鎖住(不通電) |
-| 6 | WAIT/INHIBIT<br>(SERVO OFF) | 以下任一條件發生時，馬達不激磁，驅動器不輸出:<br>SERVO-ON 為 OFF 且 01-10 為 1 或 2(需要 SERVO-ON 指令才使能)。<br>上電時若主電源(B+)低於低電壓保護電壓 ( 此狀況會發生在上電時 CTRL+給電, 但是 B+沒給電 )。 | 01-10 為 2 時釋放(通電)<br>01-10 為 0 或 1 且 FREE 為 ON 時釋放(通電) |
+| 6 | WAIT/INHIBIT | 以下任一條件發生時，馬達不激磁，驅動器不輸出: | 01-10 為 2 時釋放(通電) |
+
+| No. | 馬達狀態 | 條件 (參數) | 電磁剎車輸出控制 |
+|---|---|---|---|
+| 6 | WAIT/INHIBIT<br>(SERVO OFF) | SERVO-ON 為 OFF 且 01-10 為 1 或 2(需要 SERVO-ON 指令才使能)。<br>上電時若主電源(B+)低於低電壓保護電壓 ( 此狀況會發生在上電時 CTRL+給電, 但是 B+沒給電 )。 | 01-10 為 0 或 1 且 FREE 為 ON 時釋放(通電) |
 | 7 | MOVING(SERVO ON) | 位置模式(01-11 為 2 時)，且驅動器使能(SERVO-ON 為 ON)。 | 釋放(通電) |
 | 8 | SLIGHT-POS-KEEPING | 簡易位置保持中，馬達以最大到 50%額定輸出來保持位置。<br>(當 01-15 設定為 2 時) | 釋放(通電) |
 
@@ -394,9 +397,6 @@ EC(例外碼)
 | 4604h | 5 | 當前轉速 | 馬達轉速。 | 反轉 ~ 正轉 = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = 停止 |
 | 4605h | 6 | 直接 IO 輸入(Xn)<br>點狀態 Bit | 顯示直接 IO 輸入點的狀態 Bit Field 形式<br>Bit0=X0, Bit1=X2[手冊不一致：位元名稱不一致], Bit2=A0X, Bit3=A1X, Bit4=XH0,<br>Bit5=XH1, Bit6=XH2, Bit7=XH3, Bit8=STO1, Bit9=STO2,<br>Bit10~Bit15=保留 | 0 = OFF<br>1 = ON |
 | 4606h | 7 | 輸出功率 | 目前輸出功率 | 0 ~ 65535 W |
-
-| 寄存器 | No. | 名稱 | 內容 | 範圍 |
-|---|---|---|---|---|
 | 4607h | 8 | BUS V | 目前主電源輸入電壓 | 0 ~ 65535 (0.01VDC) |
 | 4608h | 9 | 輸出% | 輸出%<br>+: 輸出轉矩方向與馬達轉向相同<br>-: 輸出轉矩方向與馬達轉向相反 | -1000 ~ +1000 (0.1%) |
 | 4609h | 10 | 平均電流 | 輸出平均電流 | 0 ~ 65535 (0.01A) |
@@ -406,6 +406,9 @@ EC(例外碼)
 | 460Dh | 14 | A0X 輸入電壓 | A0X 輸入電壓值。 | 0 ~ 65535 (0.01V) |
 | 460Eh | 15 | A1X 輸入電壓 | A1X 輸入電壓值。 | 0 ~ 65535 (0.01V) |
 | 460Fh | 16 | X0 Duty | X0 脈波輸入寬度 | 0 ~ 1000 (0.1%) |
+
+| 寄存器 | No. | 名稱 | 內容 | 範圍 |
+|---|---|---|---|---|
 | 4610h | 17 | X0 Frequency | X0 脈波輸入頻率 | 0 ~ 65535 (Hz) |
 | 4611h | 18 | 直接 IO 輸出(Yn)<br>點狀態 Bit | 顯示直接 IO 輸出點的狀態 Bit Field 形式<br>Bit0=Y0, Bit1=Y1, Bit2=YH0, Bit3=YH1, Bit4=YH2,<br>Bit5=YH3,<br>Bit6 ~Bit15=保留 | 0 = OFF<br>1 = ON |
 | 4612h | 19 | Hall 計數 | 馬達霍爾信號變化數。正轉+1、反轉-1 | -32768 ~+32767 counts |
@@ -440,6 +443,9 @@ EC(例外碼)
 | 4805h | 06 | 通訊錯誤履歷 6 | 顯示通訊異常履歷近期 2~10 筆。 | 132(84h): 通訊封包格式錯誤或 LRC 錯誤。<br>133(85h): 通訊逾時。<br>136(88h): 指令為無效指令(未支援)。<br>140(8Ch): 設定超出範圍。<br>141(8Dh): 指令無法執行(可能為馬達運轉中)。 |
 | 4806h | 07 | 通訊錯誤履歷 7 | 顯示通訊異常履歷近期 2~10 筆。 | 132(84h): 通訊封包格式錯誤或 LRC 錯誤。<br>133(85h): 通訊逾時。<br>136(88h): 指令為無效指令(未支援)。<br>140(8Ch): 設定超出範圍。<br>141(8Dh): 指令無法執行(可能為馬達運轉中)。 |
 | 4807h | 08 | 通訊錯誤履歷 8 | 顯示通訊異常履歷近期 2~10 筆。 | 132(84h): 通訊封包格式錯誤或 LRC 錯誤。<br>133(85h): 通訊逾時。<br>136(88h): 指令為無效指令(未支援)。<br>140(8Ch): 設定超出範圍。<br>141(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+
+| 寄存器 | ID | 名稱 | 內容 | 範圍 |
+|---|---|---|---|---|
 | 4808h | 09 | 通訊錯誤履歷 9 | 顯示通訊異常履歷近期 2~10 筆。 | 132(84h): 通訊封包格式錯誤或 LRC 錯誤。<br>133(85h): 通訊逾時。<br>136(88h): 指令為無效指令(未支援)。<br>140(8Ch): 設定超出範圍。<br>141(8Dh): 指令無法執行(可能為馬達運轉中)。 |
 | 4809h | 10 | 通訊錯誤履歷 10 | 顯示通訊異常履歷近期 2~10 筆。 | 132(84h): 通訊封包格式錯誤或 LRC 錯誤。<br>133(85h): 通訊逾時。<br>136(88h): 指令為無效指令(未支援)。<br>140(8Ch): 設定超出範圍。<br>141(8Dh): 指令無法執行(可能為馬達運轉中)。 |
 
@@ -467,18 +473,17 @@ P: 位置模式
 | 03-01~<br>03-04 | 數位轉速 No.0 ~<br>數位轉速 No.3 | 0300h<br>~0303h | 3F00h<br>~3F03h | 馬達轉速數位設定。 | 60~10000 r/min | 3000 | A |
 | 03-05 ~<br>03-08 | 數位 Duty No.0 ~<br>數位 Duty No.3 | 0304h<br>~0307h | 3F04h<br>~3F07h | 馬達 Duty 數位設定。 | 0 ~ 1000 (1=0.01%) | 100 | A |
 | 03-09 ~<br>03-12 | 數位轉矩限制 No.0<br>~數位轉矩限制 No.3 | 0308h<br>~030Bh | 3F08h<br>~3F0Bh | 馬達轉矩限制數位設定。 | 0 ~ 2000 (1=0.01%) | 2000 | A |
-| 04-01 ~<br>04-04 | 數位加速時間 No.0<br>~數位加速時間 No.3 | 0400h<br>~0404h[手冊不一致：與下一列起始位址重疊] | 4000h<br>~4004h[手冊不一致：與下一列起始位址重疊] | 馬達加速時間數位設定。<br>轉速: 0 ~ 3000r/min 的時間<br>Duty: 0 ~ 100%的時間 | 100 ~ 15000 (1=1ms) | 1000 | A |
+| 04-01 ~<br>04-04 | 數位加速時間 No.0<br>~數位加速時間 No.3 | 0400h<br>~0403h | 4000h<br>~4004h[手冊不一致：RAM 範圍印至 4004h，與下一列 04-05 起始位址 4004h 重疊（EEP 範圍已印至 0403h）] | 馬達加速時間數位設定。<br>轉速: 0 ~ 3000r/min 的時間<br>Duty: 0 ~ 100%的時間 | 100 ~ 15000 (1=1ms) | 1000 | A |
 | 04-09 ~<br>04-12 | 數位減速時間 No.0<br>~數位減速時間 No.3 | 0408h<br>~040Bh | 4008h<br>~400Bh | 馬達加速時間數位設定。<br>轉速: 3000 ~ 0 r/min 的時間<br>Duty: 100 ~ 0%的時間 | 100 ~ 15000 (1=1ms) | 1000 | A |
 
 轉矩限制功能設定
 
 | ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
-| 03-13 | 轉矩限制堵轉 Alarm | 030Ch | 3F0Ch | 馬達因為轉矩限制啟動時的保護設定。<br>*需搭配參數”05-15 過電流保護設定”使用。<br>05-15 Bit1 設定為 0 時:<br>0: 持續輸出(不啟動保護)<br>1 ~ 65535: 輸出電流 > 轉矩限制的累積時間超過允許時間且堵轉超過此設定時間後啟動過載保護(單位 ms)<br>05-15 Bit1 設定為 1 時:<br>0: 轉矩限制啟動時即啟動過載保護<br>1 ~ 65535: 輸出電流 > 轉矩限制的累積時間超 | 3000 | C | S/D/P |
+| 03-13 | 轉矩限制堵轉 Alarm | 030Ch | 3F0Ch | 馬達因為轉矩限制啟動時的保護設定。<br>*需搭配參數”05-15 過電流保護設定”使用。<br>05-15 Bit1 設定為 0 時:<br>0: 持續輸出(不啟動保護)<br>1 ~ 65535: 輸出電流 > 轉矩限制的累積時間超過允許時間且堵轉超過此設定時間後啟動過載保護(單位 ms)<br>05-15 Bit1 設定為 1 時:<br>0: 轉矩限制啟動時即啟動過載保護<br>1 ~ 65535: 輸出電流 > 轉矩限制的累積時間超過允許時間且持續超過此設定時間後啟動過載保護(單位 ms) | 3000 | C | S/D/P |
 
 | ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
-| 03-13 | 轉矩限制堵轉 Alarm | 030Ch | 3F0Ch | 過允許時間且持續超過此設定時間後啟動過載保護(單位 ms) | | | |
 | 03-14 | 超過轉矩限制允許時間 | 030Dh | 3F0Dh | 允許輸出電流超過轉矩限制值的時間(單位 0.1sec) | 300 | C | S/D/P |
 | 03-15 | 低於轉矩限制回復時間 | 030Eh | 3F0Eh | 當輸出電流低於轉矩限制值此段時間後，轉矩限制機制解除(單位 0.1sec) | 600 | C | S/D/P |
 
@@ -502,11 +507,11 @@ P: 位置模式
 | 01-07 | 保留 | 0106h | 3D06h | 保留 | 0 | D | S/D/P |
 | 01-08 | 保留 | 0107h | 3D07h | 保留 | 0 | D | S/D/P |
 | 01-09 | 保留 | 0108h | 3D08h | 保留 | 0 | D | S/D/P |
-| 01-10 | Drive Enable 設定 | 0109h | 3D09h | 驅動器未 Enable 時，為 Inhibit 狀態，此時無法控 | 0 | C | S/D/P |
+| 01-10 | Drive Enable 設定 | 0109h | 3D09h | 驅動器未 Enable 時，為 Inhibit 狀態，此時無法控制。要控制驅動器前需設定為 Enable。<br>0:上電即 Enable<br>1: SERVO-ON 輸入設為「ON」時 Enable。<br>Inhibit 時電磁剎車(MBRAKE)由 FREE 釋放。 | 0 | C | S/D/P |
 
 | ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
-| 01-10 | Drive Enable 設定 | 0109h | 3D09h | 制。要控制驅動器前需設定為 Enable。<br>0:上電即 Enable<br>1: SERVO-ON 輸入設為「ON」時 Enable。<br>Inhibit 時電磁剎車(MBRAKE)由 FREE 釋放。<br>2: SERVO-ON 輸入設為「ON」時進入 Enable。<br>Inhibit 時電磁剎車(MBRAKE)自動釋放。 | | | |
+| 01-10 | Drive Enable 設定 | 0109h | 3D09h | 2: SERVO-ON 輸入設為「ON」時進入 Enable。<br>Inhibit 時電磁剎車(MBRAKE)自動釋放。 | | | |
 | 01-11 | 控制模式 | 010Ah | 3D0Ah | 0: 速度控制 (Speed)<br>1: 開環控制 (Duty)<br>2: 位置控制 (Position/Multi-drive) | 0 | C | S/D/P |
 | 01-12 | 速度控制方法 | 010Bh | 3D0Bh | 0: A0X/A1X (類比/模擬量電壓)<br>1: 數位設定(參數)<br>2: XH0 PFM(脈波頻率)<br>3: XH0 PWM(脈波寬度)<br>4: 通訊 Multi-Drive Lite<br>5: 類比訊號油門<br>6: 脈波訊號油門<br>7: A0X/Digital 切換 | 0 | C | S/D |
 | 01-13 | 保留 | 010Ch | 3D0Ch | 保留 | 0 | C | P |
@@ -526,10 +531,10 @@ P: 位置模式
 | 02-07 | 調 Duty 上限 | 0206h | 3E06h | 類比(模擬量)Duty 設定上限(單位 0.10%) | 1000 | C | D |
 | 02-08 | 調 Duty 下限 | 0207h | 3E07h | 類比(模擬量)Duty 設定下限(單位 0.10%) | 0 | C | D |
 | 02-09 | 外部輸入調整信號範圍 | 0208h | 3E08h | 0: 0~5V<br>1: 0~10V | 0 | C | S/D |
+| 02-10 | 外部輸入調整信號增益 | 0209h | 3E09h | 電壓調速 0 ~ 10,000 r/min(100%) per V<br>PFM 調速 0 ~ 10,000 r/min(100%) per 200Hz<br>PWM 調速 0 ~ 10,000 r/min(100%) per 10%<br>(單位 r/min) | 708 | C | S/D |
 
 | ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
-| 02-10 | 外部輸入調整信號增益 | 0209h | 3E09h | 電壓調速 0 ~ 10,000 r/min(100%) per V<br>PFM 調速 0 ~ 10,000 r/min(100%) per 200Hz<br>PWM 調速 0 ~ 10,000 r/min(100%) per 10%<br>(單位 r/min) | 708 | C | S/D |
 | 02-11 | 外部輸入調整信號閥值 | 020Ah | 3E0Ah | 外部調整信號電壓/PFM/PWM 的閥值。<br>(單位: 0.01V / 2Hz / 0.1%) | 10 | C | S/D |
 | 02-12 | 調整信號閥值對應轉速 | 020Bh | 3E0Bh | 外部調整信號閥值對應轉速(單位 r/min) | 85 | C | S/D |
 | 02-13 | 保留 | 020Ch | 3E0Ch | 保留 | 0 | - | - |
@@ -551,11 +556,11 @@ P: 位置模式
 | 05-04 | 過速報警轉速 | 0503h | 4103h | 馬達當前轉速超過此設定值時會發生過速報警<br>0 ~ 10,000 r/min | 4300 | C | S/D/P |
 | 05-05 ~ 05-09 | 保留 | 0504h ~ 0508h | 4104h ~ 4108h | 保留 | - | - | - |
 | 05-10 | 過電壓保護 | 0509h | 4109h | 過電壓保護電壓(請設定比過電壓回復電壓高)<br>1500 ~ 5800 (0.01V) | 5800 | C | S/D/P |
+| 05-11 | 過電壓回復 | 050Ah | 410Ah | 放電作動電壓(請設定比過電壓保護電壓低)<br>1500 ~5600 (0.01V) | 5600 | C | S/D/P |
+| 05-12 | 低電壓保護 | 050Bh | 410Bh | 低電壓保護電壓(請設定比低電壓回復電壓低)<br>1400 ~ 5600 (0.01V) | 1400 | C | S/D/P |
 
 | ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
-| 05-11 | 過電壓回復 | 050Ah | 410Ah | 放電作動電壓(請設定比過電壓保護電壓低)<br>1500 ~5600 (0.01V) | 5600 | C | S/D/P |
-| 05-12 | 低電壓保護 | 050Bh | 410Bh | 低電壓保護電壓(請設定比低電壓回復電壓低)<br>1400 ~ 5600 (0.01V) | 1400 | C | S/D/P |
 | 05-13 | 低電壓回復 | 050Ch | 410Ch | 放電作動電壓(請設定比低電壓保護電壓高)<br>1450 ~ 5600 (0.01V) | 1500 | C | S/D/P |
 | 05-14 | 保留 | 050Dh | 410Dh | 保留 | - | - | - |
 | 05-15 | 過電流保護(過載保護) | 050Eh | 410Eh | Bit Field 形式<br>Bit0: 過電流保護機制設定<br>0: 持續額定輸出<br>1: Alarm<br><br>Bit1: 轉矩限制保護設定 (*搭配參數”03-13 轉矩限制堵轉 Alarm”使用)<br>05-15 Bit1 設定為 0 時:<br>03-13 = 0: 持續輸出(不啟動保護)<br>03-13 = 1 ~ 65535: 輸出電流 > 轉矩限制的累積時間超過允許時間且堵轉超過此設定時間後啟動過載保護(單位 ms)<br><br>05-15 Bit1 設定為 1 時:<br>03-13 = 0: 轉矩限制啟動時即啟動過載保護<br>03-13 = 1 ~ 65535: 輸出電流 > 轉矩限制的累積時間超過允許時間且持續超過此設定時間後啟動過載保護(單位 ms) | 0 | C | S/D/P |
@@ -568,12 +573,14 @@ P: 位置模式
 | 05-22 ~ 05-32 | 保留 | 0515h ~ 051Fh | 4115h ~ 411Fh | 保留 | - | - | - |
 
 ## 3.4.5 I/O 參數
-ID 寄存器 (hex) 預設 生效 模式
 
 | ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
 | 06-01 | 輸入 X0 ( Pulse In )功能 | 0600h | 4200h | 直接輸入 X0~X1 接點的功能設置。<br>模擬量/類比直接輸入 A0X 接點的功能設置。<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 1 | C | S/D/P |
 | 06-02 | 輸入 X1 功能 | 0601h | 4201h | 直接輸入 X0~X1 接點的功能設置。<br>模擬量/類比直接輸入 A0X 接點的功能設置。<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 2 | C | S/D/P |
+
+| ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
+|---|---|---|---|---|---|---|---|
 | 06-03 | 輸入 X2 功能 | 0602h | 4202h | 直接輸入 X0~X1 接點的功能設置。<br>模擬量/類比直接輸入 A0X 接點的功能設置。<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 5 | C | S/D/P |
 | 06-04 | 輸入 X3 功能 | 0604h | 4204h | 直接輸入 X0~X1 接點的功能設置。<br>模擬量/類比直接輸入 A0X 接點的功能設置。<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 8 | C | S/D/P |
 | 06-05 | 輸入 X4 功能 | 0605h | 4205h | 直接輸入 X0~X1 接點的功能設置。<br>模擬量/類比直接輸入 A0X 接點的功能設置。<br>0: NC (X1 ~ X4)<br>0: A-IN (A0X)<br>0: PULSE-IN (X0)<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 10 | C | S/D/P |
@@ -584,11 +591,11 @@ ID 寄存器 (hex) 預設 生效 模式
 | 06-16 | 輸入作動邏輯 | 060Fh | 420Fh | 設定輸入功能作動(ON)的邏輯，設定值轉化為 2 進位制後，每個 bit 對應一個輸入作動邏輯。<br>Bit 0: X0 作動邏輯<br>Bit 1: X1 作動邏輯<br>Bit 2: X2 作動邏輯<br>Bit 3: 保留<br>Bit 4: AX0 作動邏輯<br>Bit 5: STO1 作動邏輯<br>Bit 6: STO2 作動邏輯<br>Bit 7~ 15:保留 | 65535 | C | S/D/P |
 | 06-17 | 輸出 Y0 功能 | 0610h | 4210h | 直接輸出 Y0~Y1 接點的功能設置。<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>15: VA-OUT2<br>16: VA-EN-OUT | 1 | C | S/D/P |
 | 06-18 | 輸出 Y1 功能 | 0611h | 4211h | 直接輸出 Y0~Y1 接點的功能設置。<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>15: VA-OUT2<br>16: VA-EN-OUT | 2 | C | S/D/P |
+| 06-19 | 輸出 Y2 (MB)功能 | 0612h | 4212h | 0 = NC<br>13 = MBRAKE<br>14 = MBRAKE-RELEASE | 13 | C | S/D/P |
+| 06-23 ~ 06-29 | 保留 | 0616h ~ 061Ch | 4216h ~ 421Ch | 保留 | - | - | - |
 
 | ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
-| 06-19 | 輸出 Y2 (MB)功能 | 0612h | 4212h | 0 = NC<br>13 = MBRAKE<br>14 = MBRAKE-RELEASE | 13 | C | S/D/P |
-| 06-23 ~ 06-29 | 保留 | 0616h ~ 061Ch | 4216h ~ 421Ch | 保留 | - | - | - |
 | 06-30 | 轉速到達範圍(VA) | 061Dh | 421Dh | 馬達當前轉速與命令轉速差小於此設定時，VA-OUT 輸出為 ON。<br>0 ~ 1,000 r/min。 | 100 | C | S/D/P |
 | 06-31 | EN-OUT 轉速 | 061Eh | 421Eh | 馬達當前轉速高於此設定時，EN-OUT 輸出為 ON。<br>200 ~ 10,000 r/min | 1000 | C | S/D/P |
 | 06-32 | 輸出作動邏輯 | 061Fh | 421Fh | 設定輸出功能作動(ON)的邏輯，設定值轉化為 2 進位制後，每個 bit 對應一個輸入作動邏輯。<br>Bit 0: Y0 作動邏輯<br>Bit 1: Y1 作動邏輯<br>Bit 2 ~ 15:保留 | 65535 | C | S/D/P |
@@ -613,14 +620,14 @@ ID 寄存器 (hex) 預設 生效 模式
 | 09-04 | NET-X3 輸入功能 | 0903h | 4503h | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 8 | C | S/D/P |
 | 09-05 | NET-X4 輸入功能 | 0904h | 4504h | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 10 | C | S/D/P |
 | 09-06 | NET-X5 輸入功能 | 0905h | 4505h | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 11 | C | S/D/P |
-
-| ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
-|---|---|---|---|---|---|---|---|
 | 09-07 | NET-X6 輸入功能 | 0906h | 4506h | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 | C | S/D/P |
 | 09-08 | NET-X7 輸入功能 | 0907h | 4507h | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 | C | S/D/P |
 | 09-09 | NET-X8 輸入功能 | 0908h | 4508h | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 | C | S/D/P |
 | 09-10 | NET-X9 輸入功能 | 0909h | 4509h | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 | C | S/D/P |
 | 09-11 | NET-X10 輸入功能 | 090Ah | 450Ah | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 | C | S/D/P |
+
+| ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
+|---|---|---|---|---|---|---|---|
 | 09-12 | NET-X11 輸入功能 | 090Bh | 450Bh | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 | C | S/D/P |
 | 09-13 | NET-X12 輸入功能 | 090Ch | 450Ch | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 | C | S/D/P |
 | 09-14 | NET-X13 輸入功能 | 090Dh | 450Dh | 通訊虛擬輸入(NET-X)功能設置<br>配置的功能由寄存器 1400h 對應 bit 設定<br>ON/OFF。<br>0: NC<br>1: START/STOP (FWD)<br>2: CCW/CW (REV)<br>5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 0 | C | S/D/P |
@@ -646,11 +653,9 @@ NOTE Multi-drive lite 支援轉速模式或 Duty 模式。
 採用 Mobus 協定為基礎。主站以廣播配合特殊功能碼對多個從站發送詢問信息(最多 4 個從站)。
 從站將依照詢問訊息內容依序回應。可個別設定從站是否應答與應答內容。
 範例 1
-範例 2
-範例 3
+4 台從站，所有從站都有應答
 
 [圖] 範例 1
-4 台從站，所有從站都有應答
 主站
 詢問
 從站
@@ -658,7 +663,10 @@ NOTE Multi-drive lite 支援轉速模式或 Duty 模式。
 從站2應答
 從站3應答
 從站4應答
+
 範例 2
+
+[圖] 範例 2
 4 台從站，僅 2、4 有應答
 主站
 詢問
@@ -671,6 +679,8 @@ NOTE Multi-drive lite 支援轉速模式或 Duty 模式。
 詢問
 從站
 無應答
+
+範例 3
 
 ## 4.3 Multi-drive lite 指令資料
 轉速與 Duty 支援使用 Multi-drive lite 指令時接設定，其他運轉資料則需要使用標準 Modbus 寫入設定。
@@ -714,10 +724,10 @@ NOTE Multi-drive lite 支援轉速模式或 Duty 模式。
 | 資料 | Sub ID4 | - | 1 | 定義依此類推。<br>注意當 Sub ID Num 為 1 時，信息只到 Echo-BITF1。<br>若 Sub ID Num 為 4 時，信息到 Eco-BITF4。 |
 | 資料 | CMD4 | - | 1 | 定義依此類推。<br>注意當 Sub ID Num 為 1 時，信息只到 Echo-BITF1。<br>若 Sub ID Num 為 4 時，信息到 Eco-BITF4。 |
 | 資料 | DATA4 | - | 2 | 定義依此類推。<br>注意當 Sub ID Num 為 1 時，信息只到 Echo-BITF1。<br>若 Sub ID Num 為 4 時，信息到 Eco-BITF4。 |
+| 資料 | Echo-BITF4 | - | 2 | 定義依此類推。<br>注意當 Sub ID Num 為 1 時，信息只到 Echo-BITF1。<br>若 Sub ID Num 為 4 時，信息到 Eco-BITF4。 |
 
 | Modbus | 信息 | 範例代碼 | Bytes | 說明 |
 |---|---|---|---|---|
-| 資料 | Echo-BITF4 | - | 2 | 定義依此類推。<br>注意當 Sub ID Num 為 1 時，信息只到 Echo-BITF1。<br>若 Sub ID Num 為 4 時，信息到 Eco-BITF4。 |
 | CRC | CRC | - | 2 | 檢查碼 |
 
 ## 4.6 Multi-drive lite 指令列表 (CMD)
@@ -741,11 +751,11 @@ FC 41h 信息中可的 Echo-BITF 可用來設定驅動器回傳的應答中包�
 | BIT | 回傳資料 | 回傳內容說明 |
 |---|---|---|
 | 0 | 馬達狀態 | 馬達狀態<br>0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING (簡易位置保持中) |
+| 1 | 馬達 Hall 計數 | 馬達霍爾信號變化計數。Signed int (16bits) -32767 ~ 32768[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>CW 運轉信號變化時+1、CCW 運轉信號變化時-1，若溢位時持續計數。 |
+| 2 | 馬達轉速 | 馬達當前轉速 r/min。Singed int (16 bits)，正 = CW 運轉，負 = CCW 運轉 |
 
 | BIT | 回傳資料 | 回傳內容說明 |
 |---|---|---|
-| 1 | 馬達 Hall 計數 | 馬達霍爾信號變化計數。Signed int (16bits) -32767 ~ 32768[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>CW 運轉信號變化時+1、CCW 運轉信號變化時-1，若溢位時持續計數。 |
-| 2 | 馬達轉速 | 馬達當前轉速 r/min。Singed int (16 bits)，正 = CW 運轉，負 = CCW 運轉 |
 | 3 | 錯誤碼 | 驅動器報警時的錯誤碼，請參閱 “A1 -保護功能”. |
 | 4 | 直接 IO 狀態 | 每個 BIT 對應不同的直接 IO 狀態。0 表示 OFF、1 表示 ON。<br>Data Bit 7 Bit 6 Bit 5 Bit 4 Bit 3 Bit 2 Bit 1 Bit 0<br>上位 BR2 BR1 YH3 YH2 YH1 YH0 Y1 Y0<br>下位 XH3 XH2 XH1 XH0 A1X A0X X1 X0 |
 | 5 | 電源電壓 | 驅動器主電源電壓，單位: 0.01 VDC |
@@ -775,9 +785,6 @@ NOTE 驅動器 FC42h 與 43h 的應答資料 DATA，並非應答時的運轉資�
 | 功能碼 | FC | 42h or 43h | 1 | 驅動器 FC 41h 後的特殊應答功能碼。<br>42h 表示正常應答<br>43h 表示例外(異常)應答 |
 | 資料 | Echo-BITF | 0064h | 2 | 回應資料 Bit field，每個 Bit 對應一個資料。<br>0064h = 0000 0000 0110 0100b 表示回傳馬達轉速、電源電壓、輸出電流。 |
 | 資料 | DATA1 | 0010h | 2 | 馬達轉速 256 r/min (接收到 FC 41h 時的轉速) |
-
-| Modbus | 信息 | 範例代碼 | Bytes | 說明 |
-|---|---|---|---|---|
 | 資料 | DATA2 | 0960h | 2 | 電源電壓 24.00 VDC (接收到 FC 41h 時的驅動電壓) |
 | 資料 | DATA3 | 0064h | 2 | 輸出電流 1.00 A (接收到 FC 41h 時的輸出電流) |
 | CRC | CRC | - | 2 | 檢查碼 |
@@ -835,10 +842,6 @@ Modbus RTU，驅動器 ID1 正轉 300r/min、驅動器 ID2 反轉 300r/min。
 | 資料 | DATA1 (下位) | 00h | 接受指令時的馬達狀態為 Stop |
 | 資料 | DATA2 (上位) | FEh | 接受指令時的 Hall 計數為-500 |
 | 資料 | DATA2 (下位) | 0Ch | 接受指令時的 Hall 計數為-500 |
-
-| 網域名稱 | 網域名稱 | 資料 | 說明 |
-|---|---|---|---|
-| 資料 | DATA2 (下位) | 0Ch | 接受指令時的 Hall 計數為-500 |
 | 資料 | DATA3 (上位) | 09h | 接受指令時的電源電壓為 24.50 VDC |
 | 資料 | DATA3 (下位) | 92h | 接受指令時的電源電壓為 24.50 VDC |
 | CRC (下位) | CRC (下位) | BCh | CRC-16 的計算結果 |
@@ -892,9 +895,6 @@ Modbus RTU，驅動器 ID1、ID2 停止。
 | 資料 | Echo-BITF1 (下位) | 04h | 0000 0000 0100b 回傳轉速 |
 | 資料 | DATA1 (上位) | FEh | 接受指令時的馬達轉速 FED4h = -300 r/mi (反轉) |
 | 資料 | DATA1 (下位) | D4h | 接受指令時的馬達轉速 FED4h = -300 r/mi (反轉) |
-
-| 網域名稱 | 網域名稱 | 資料 | 說明 |
-|---|---|---|---|
 | CRC (下位) | CRC (下位) | 78h | CRC-16 的計算結果 |
 | CRC (上位) | CRC (上位) | 08h | CRC-16 的計算結果 |
 
@@ -902,6 +902,7 @@ Modbus RTU，驅動器 ID1、ID2 停止。
 透過 RS-485 以 Multi-drive 為基礎，為使用 Modbus 標準功能碼設定馬達運轉。可用一個封包整合讀寫功能，控制 1 ~ 8 台驅動器進行不同的運轉行為，並可指定各個驅動器回應資料，節省通訊資料量。
 
 ## 5.1 Multi-drive 2.0 Modbus 功能碼 (FC)
+
 以 Modbus 協定為基礎，使用功能碼來下達指令，功能碼如下:
 
 | FC / Hex | 功能 | 說明 |
@@ -929,9 +930,6 @@ Modbus RTU，驅動器 ID1、ID2 停止。
 | 4 | Read Data4 | 輸出電流(A) |
 | 5 | Read Data5 | 當前位置(高位元) / Hall Cnt (高位元) |
 | 6 | Read Data6 | 當前位置(低位元) L / Hall Cnt (低位元) |
-
-| Index | Item | 說明 |
-|---|---|---|
 | 7 | Read Data7 | IO 輸入狀態(X) |
 | 8 | Read Data8 | 驅動器溫度(°C) |
 | 9 | Read Data9 | 目標位置 (高位元) |
@@ -939,6 +937,9 @@ Modbus RTU，驅動器 ID1、ID2 停止。
 | 11 | Read Data11 | 輸出 Duty(V) |
 | 12 | Read Data12 | 目標轉速 |
 | 13 | Read Data13 | IO 輸出狀態(Y) |
+
+| Index | Item | 說明 |
+|---|---|---|
 | 14 | Read Data14 | 保留 |
 | 15 | Read Data15 | 保留 |
 
@@ -971,9 +972,6 @@ ID1 Response
 | 1 | FC | 0x03 | 與詢問值相同 |
 | 2 | Byte Cnt | 0x10 | 回傳的資料數 |
 | 3 | Read Data 0 (上位) | Data | 第一台驅動器的第 1 筆資料 |
-
-| Byte Index | 信息 | 範例代碼 | 說明 |
-|---|---|---|---|
 | 4 | Read Data 0 (下位) | Data | 第一台驅動器的第 1 筆資料 |
 | 5 | Read Data1 (上位) | Data | 第一台驅動器的第 2 筆資料 |
 | 6 | Read Data1 (下位) | Data | 第一台驅動器的第 2 筆資料 |
@@ -1009,9 +1007,6 @@ ID2Response
 | 3 | Write Data3 | 數位轉速第 0 段 |
 | 4 | Write Data4 | 數位加速時間第 0 段 |
 | 5 | Write Data5 | 數位減速時間第 0 段 |
-
-| Index | Item | 說明 |
-|---|---|---|
 | 6 | Write Data6 | 數位轉矩限制第 0 段 |
 | 7 | Write Data7 | 數位轉矩限制第 1 段 |
 | 8 | Write Data8 | Multi-Drive Lite 指令 |
@@ -1020,6 +1015,9 @@ ID2Response
 | 11 | Write Data11 | 數位減速時間第 0 段 |
 | 12 | Write Data12 | 數位轉矩限制第 0 段 |
 | 13 | Write Data13 | 數位轉矩限制第 1 段 |
+
+| Index | Item | 說明 |
+|---|---|---|
 | 14 | Write Data14 | 保留 |
 | 15 | Write Data15 | 保留 |
 
@@ -1060,6 +1058,9 @@ Num = 2 * n   Num 最大值 = 32 ,n 最大值 = 16
 | 0 | ID | 0x65 | NA |
 | 1 | FC | 0x10 | NA |
 | 2 | Address_(上位) | 0xF8 | Index = 8 |
+
+| Byte Index | 信息 | 範例代碼 | 說明 |
+|---|---|---|---|
 | 3 | Address_(下位) | 0x03 | Bit0 跟 Bit1 都是 1, 表示 ID 1 跟 ID2 都要回應 |
 | 4 | Num_(上位) | 0x00 | 表示總共要寫入 4 筆資料, 每台 4 / 2 = 2 筆資料 |
 | 5 | Num_(下位) | 0x04 | 表示總共要寫入 4 筆資料, 每台 4 / 2 = 2 筆資料 |
@@ -1083,9 +1084,6 @@ ID1 Response
 | 1 | FC | 0x10 | 與詢問值相同 |
 | 2 | Address_(上位) | 0xF8 | Index = 8 |
 | 3 | Address_(下位) | 0x03 | Bit0 跟 Bit1 都是 1, 表示 寫入 ID 1 跟 ID2 |
-
-| Byte Index | 信息 | 範例代碼 | 說明 |
-|---|---|---|---|
 | 4 | Num_(上位) | 0x00 | 表示總共要寫入 4 筆資料, 每台 4 / 2 = 2 筆資料 |
 | 5 | Num_(下位) | 0x04 | 表示總共要寫入 4 筆資料, 每台 4 / 2 = 2 筆資料 |
 | 6 | CRC(下位) | CRC | CRC-16 的計算結果 |
@@ -1100,6 +1098,7 @@ Write Index 請參考 6.4 寫入信息格式
 FC17h 基本封包如下
 Request
 0x65 + FC17h + Read_Address + Read_Num + Write_Address + Write_Num +Write_Byte_Cnt + Write_Data
+
 Response
 0x65 + FC17h + Read_Byte_Cnt + Data
 NOTE Read_Address L 必須跟 Write_Address L 相同
@@ -1123,9 +1122,6 @@ NOTE Read_Address L 必須跟 Write_Address L 相同
 | 12 | Data0_(下位) | 0x01 | 第一台驅動器的第 1 筆資料 |
 | 13 | Data1_(上位) | 0x00 | 第一台驅動器的第 2 筆資料 |
 | 14 | Data1_(下位) | 0x64 | 第一台驅動器的第 2 筆資料 |
-
-| Byte Index | 信息 | 範例代碼 | 說明 |
-|---|---|---|---|
 | 15 | Data2_(上位) | 0x00 | 第二台驅動器的第 1 筆資料 |
 | 16 | Data2_(下位) | 0x01 | 第二台驅動器的第 1 筆資料 |
 | 17 | Data3_(上位) | 0xFF | 第二台驅動器的第 2 筆資料 |
@@ -1139,6 +1135,9 @@ ID1 Response
 |---|---|---|---|
 | 0 | ID | 0x65 | 與詢問值相同 |
 | 1 | FC | 0x17 | 與詢問值相同 |
+
+| Byte Index | 信息 | 範例代碼 | 說明 |
+|---|---|---|---|
 | 2 | Byte Cnt | 0x10 | 回傳的資料數 |
 | 3 | Read Data0 (上位) | Data | 第一台驅動器的第 1 筆資料 |
 | 4 | Read Data0 (下位) | Data | 第一台驅動器的第 1 筆資料 |
@@ -1160,9 +1159,6 @@ ID2 Response
 | 4 | Read Data2 (上位) | Data | 第二台驅動器的第 3 筆資料 |
 | 5 | Read Data2 (下位) | Data | 第二台驅動器的第 3 筆資料 |
 | 6 | Error_Check (上位) | Error_Check | 驅動器內部錯誤檢查值(使用者不用設定此數值) |
-
-| Byte Index | 信息 | 範例代碼 | 說明 |
-|---|---|---|---|
 | 7 | Error_Check (下位) | Error_Check | 驅動器內部錯誤檢查值(使用者不用設定此數值) |
 | 8 | CRC(下位) | CRC | CRC-16 的計算結果 |
 | 9 | CRC(上位) | CRC | CRC-16 的計算結果 |
@@ -1182,6 +1178,7 @@ NOTE 若驅動器處在可運轉之狀態(例如 START/STOP 為 ON)，無法解�
 
 ## ALM LED
 保護功能作動時，PWR LED 會開始閃爍，閃爍的次數依保護功能而定。可透過計 PWR LED 的閃爍次數，確認報警的種類。
+錯誤碼 保護功能 說明
 
 | 錯誤碼 | 保護功能 | 說明 |
 |---|---|---|

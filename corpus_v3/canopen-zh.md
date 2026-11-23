@@ -1123,7 +1123,7 @@ CANopen Object Dictionary of DEV drives.
 PDO Mapping 參數上電時的初始值由參數 09-26 CANopen PDO Mapping 選擇決定。
 上電後可透過 SDO 依照需求修改 PDO Mapping。
 
-9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下
+## 9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下
 
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
@@ -1209,7 +1209,7 @@ PDO Mapping 參數上電時的初始值由參數 09-26 CANopen PDO Mapping 選�
 | 1A03h | TPDO4 Mapping | 07h | Read/Write | unsigned32 | 00000000h |  |
 | 1A03h | TPDO4 Mapping | 08h | Read/Write | unsigned32 | 00000000h |  |
 
-9.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下
+## 9.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下
 
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
@@ -2938,7 +2938,7 @@ PDS (Power Drive System) 的行為取決於啟動的運作模式。
 
 | Bit 位置 | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 功能 | ms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso [手冊不一致：本處印 rtso 列於 bit 2；下方位元說明列 rtso (bit 0)] |  |  |
+| 功能 | ms | ms | oms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso[中英版不一致：zh p108 = Function row ms ms oms oms ila tr rm ms w sod qs ve f oe so rtso (rtso at bit 0)；en p105 = ms oms ila tr rm ms w sod qs ve f oe so rtso (rtso at bit 2, bits 1/0 blank)] |
 
 位元說明:
 
@@ -2997,11 +2997,11 @@ Factor Group 是 CIA402 中用於處理單位轉換和縮放的重要機制。�
 
 ## 17.2.2.2 基本轉換公式
 
-17.2.2.2.1 位置單位轉換
+## 17.2.2.2.1 位置單位轉換
 
 位置值(使用者單位) = (位置內部值 × Feed Constant) / (Position Encoder Resolution × Gear Ratio)
 
-17.2.2.2.2 速度單位轉換
+## 17.2.2.2.2 速度單位轉換
 
 速度值(使用者單位) = (速度內部值 × Feed Constant) / (Velocity Encoder Resolution × Gear Ratio) × Velocity Factor
 
@@ -3023,7 +3023,7 @@ Position Encoder Resolution = Encoder increments / Motor revolutions
 - Sub-index 01h = 4096
 - Sub-index 02h = 1
 
-17.2.3.2 2. Gear Ratio (6091h)
+## 17.2.3.2 2. Gear Ratio (6091h)
 
 齒輪比
 
@@ -3657,7 +3657,6 @@ Start Position Case2：
 2. 觸發 Home Switch = On → 往右移動
 3. 當 Home Switch 再次觸發 = Off 時, 尋找右邊第一個 Z Pulse → 設為原點
 
-[圖] 17.6.5.4 Method 5, 6：Negative Home Switch + Z Pulse
 Method 6 動作流程：
 Start Position Case1：
 1. 若 Home Switch = On → 往右移動
@@ -3666,6 +3665,8 @@ Start Position Case1：
 Start Position Case2：
 1. 若 Home Switch = Off → 往左移動
 2. 當 Home Switch 觸發 = On 時, 尋找左邊第一個 Z Pulse → 設為原點
+
+[圖] 17.6.5.4 Method 5, 6：Negative Home Switch + Z Pulse
 Mode5: Start Position Case1
 5
 Mode5: Start Position Case2
@@ -3857,7 +3858,7 @@ Velocity actual value (606Ch)
 
 ## 17.7.8 8. PV Mode 相關物件表格
 
-17.7.8.1 核心控制物件
+## 17.7.8.1 核心控制物件
 | Object | Description | Data Type | 功能說明 | 重要注意事項 |
 |---|---|---|---|---|
 | 60FFh | Target velocity (目標速度) | Integer32(rw) | 設定馬達的目標速度值 | 使用者定義速度單位<br>決定馬達運動方向和速度<br>每個週期可更新 |
@@ -3889,23 +3890,23 @@ Cyclic Synchronous Velocity Mode (CSV Mode) 是一種即時速度控制模式。
 
 ## 17.8.2 2. 主要功能特點
 
-17.8.2.1 1. 即時速度控制
+## 17.8.2.1 1. 即時速度控制
 
 - 控制器每個週期發送 Target velocity
 - 無內部軌跡產生器,直接使用給定速度值
 - 適合需要外部同步或複雜運動規劃的應用
 
-17.8.2.2 2. 前饋補償功能
+## 17.8.2.2 2. 前饋補償功能
 
 - 可選的 Velocity offset:允許兩個來源疊加速度命令
 - 可選的 Torque offset:提供扭矩前饋補償
 
-17.8.2.3 3. 位置回饋
+## 17.8.2.3 3. 位置回饋
 
 - 提供 Position actual value 給控制器
 - 允許控制器端閉合位置迴路
 
-17.8.2.4 4. 時間同步
+## 17.8.2.4 4. 時間同步
 
 - 使用 Interpolation time period 定義更新週期
 - 支援週期間插值運算
@@ -4012,7 +4013,7 @@ Profile Torque Mode (PT Mode) 是扭矩控制模式，允許上位控制器設�
 
 ## 17.9.2 2. 核心概念
 
-17.9.2.1 扭矩控制特性
+## 17.9.2.1 扭矩控制特性
 
 - 直接力量控制：控制馬達輸出扭矩而非位置或速度
 - 軌跡產生器：平滑的扭矩變化曲線
@@ -4039,7 +4040,7 @@ PT Mode 適合需要精確力量控制但不要求位置精度的應用，使用
 
 [圖] 17.9.5 5. 控制架構
 Target torque (6071h)
-Target slope (6087h)[手冊不一致：本處印 Target slope (6087h)；p144、p148 表列 Torque slope (6087h)]
+Torque slope (6087h)
 Torque profile type (6088h)
 Trajectory generator
 Torque demand (6074h)
@@ -4075,7 +4076,7 @@ DC link voltage (6079h)
 | Object | Description | Data Type | 功能說明 | 重要注意事項 |
 |---|---|---|---|---|
 | 6077h | Torque actual value | Integer16(ro) | 扭矩實際值 | 千分之額定電流 |
-| 6087h[手冊不一致：本處表列 Torque slope (6087h)；p143 圖標 Target slope (6087h)] | Torque slope | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
+| 6087h | Torque slope | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
 | 6072h | Max torque | Unsigned16(rw) | 最大允許扭矩 | 千分之額定電流 |
 | 6073h | Max current | Unsigned16(rw) | 最大允許電流 | 千分之額定電流 |
 | 6074h | Torque demand | Integer16(ro) | 軌跡產生器輸出值 | 千分之額定電流 |
@@ -4106,30 +4107,30 @@ Cyclic Synchronous Torque Mode (CST Mode) 是一種即時扭矩控制模式。�
 
 ## 17.10.2 2. 主要功能特點
 
-17.10.2.1 1. 即時扭矩控制
+## 17.10.2.1 1. 即時扭矩控制
 
 - 控制器每個週期發送 Target torque
 - 無內部軌跡產生器,直接使用給定扭矩值
 - 最底層的控制模式,響應速度最快
 
-17.10.2.2 2. 前饋補償功能
+## 17.10.2.2 2. 前饋補償功能
 
 - 可選的 Torque offset:允許兩個來源疊加扭矩命令
 - 最終扭矩 = Target torque + Torque offset
 
-17.10.2.3 3. 完整感測器回饋
+## 17.10.2.3 3. 完整感測器回饋
 
 - Position actual value:位置回饋
 - Velocity actual value:速度回饋
 - Torque actual value:扭矩回饋
 - 允許控制器端閉合速度與位置迴路
 
-17.10.2.4 4. 時間同步
+## 17.10.2.4 4. 時間同步
 
 - 使用 Interpolation time period 定義更新週期
 - 支援週期間插值運算
 
-17.10.2.5 5. 扭矩限制功能
+## 17.10.2.5 5. 扭矩限制功能
 
 - 可選的速度限制功能
 - 可選的加速度限制功能
@@ -4218,7 +4219,7 @@ Position actual value (6064h)
 | 60CCh | Torque limitation status (扭矩限制狀態) | Unsigned8(ro) | 限制功能狀態 | Bit 0: Torque demand = Ramp input<br>Bit 1: 高速限制啟動<br>Bit 2: 低速限制啟動<br>Bit 3: 加速度限制啟動<br>Bit 4: 減速度限制啟動 |
 | 60C5h | Max acceleration (最大加速度) | Unsigned32(rw) | 加速度上限 | 使用者定義加速度單位 |
 | 60C6h | Max deceleration (最大減速度) | Unsigned32(rw) | 減速度上限 | 使用者定義加速度單位 |
-| 6087h[手冊不一致：本處 Torque slope (6087h)；p143 圖標 Target slope (6087h)，p146 圖示 Torque slope (60B7h)] | Torque slope (扭矩斜率) | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
+| 6087h[手冊不一致：本處 Torque slope (6087h)；p146 圖示 Torque slope (60B7h)] | Torque slope (扭矩斜率) | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |
 
 Torque Limitation Option Code (60CAh) 詳細說明
 | 值 | 限制行為 |

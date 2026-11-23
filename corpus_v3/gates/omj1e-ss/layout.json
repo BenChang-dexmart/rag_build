@@ -1,0 +1,21 @@
+{
+ "doc_id": "omj1e-ss",
+ "pdf_sha256": "fa327fb72569fa412fccb90af45cc862311c80661acaa83ebd13f0ef9c3f3b73",
+ "gen_gates": "29152b7cc3fdeb87",
+ "docling": "2.140.0",
+ "crop": [
+  44,
+  811
+ ],
+ "lines": [
+  "#.#",
+  "#Apr#",
+  "OMJ#-JointMotorServoDrive",
+  "Page#of#",
+  "ReleaseDate:",
+  "Revision:",
+  "ThisdocumentcontainsconfidentialandproprietaryinformationofDexmart.Unauthorized",
+  "disclosure,copying,ordistributionisstrictlyprohibited."
+ ],
+ "rule": "crop = band outside lines repeated at the same height on >= half the pages (top/bottom 15 %); lines = those texts, whitespace removed, digits as #"
+}

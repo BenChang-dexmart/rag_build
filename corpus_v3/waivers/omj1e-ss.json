@@ -1,0 +1,7 @@
+[
+ {"check": "C3", "page": 1, "match": "chars missing", "reason": "p1 prints a table of contents (title + page number per line, no dot leaders, so the gate does not mark it as a TOC page). Dropped per BRIEF R3(b). Its page numbers are also wrong (manual-update N23)."},
+ {"check": "C4", "page": 1, "match": "PDF number '2' missing", "reason": "p1 prints a table of contents (title + page number per line, no dot leaders, so the gate does not mark it as a TOC page). Dropped per BRIEF R3(b). Its page numbers are also wrong (manual-update N23)."},
+ {"check": "C4", "page": 1, "match": "PDF number '3' missing", "reason": "p1 prints a table of contents (title + page number per line, no dot leaders, so the gate does not mark it as a TOC page). Dropped per BRIEF R3(b). Its page numbers are also wrong (manual-update N23)."},
+ {"check": "C4", "page": 1, "match": "PDF number '5' missing", "reason": "p1 prints a table of contents (title + page number per line, no dot leaders, so the gate does not mark it as a TOC page). Dropped per BRIEF R3(b). Its page numbers are also wrong (manual-update N23)."},
+ {"check": "C8", "page": 1, "match": "", "reason": "p1 prints a table of contents (title + page number per line, no dot leaders, so the gate does not mark it as a TOC page). Dropped per BRIEF R3(b). Its page numbers are also wrong (manual-update N23)."}
+]

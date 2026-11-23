@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "e10d06669c36ee63d89673045a2ae20be31f652174d8560fdf72946d3aef77fa",
+ "markdown_sha256": "437fb8e813fd3a3b894ae7add900ea77e23c5e82980759de4ef215b939154f00",
  "figures": [
   {
    "id": "p3-f1",
@@ -26,8 +26,8 @@
    "page": 30,
    "kind": "other",
    "lines": [
-    778,
-    785
+    771,
+    778
    ],
    "image": "figs/dev-com-zh/p30-f1.png"
   },
@@ -36,8 +36,8 @@
    "page": 30,
    "kind": "other",
    "lines": [
-    789,
-    794
+    782,
+    787
    ],
    "image": "figs/dev-com-zh/p30-f2.png"
   },
@@ -46,8 +46,8 @@
    "page": 30,
    "kind": "other",
    "lines": [
-    798,
-    802
+    791,
+    795
    ],
    "image": "figs/dev-com-zh/p30-f3.png"
   },
@@ -56,8 +56,8 @@
    "page": 30,
    "kind": "waveform",
    "lines": [
-    806,
-    816
+    799,
+    809
    ],
    "image": "figs/dev-com-zh/p30-f4.png"
   },
@@ -66,8 +66,8 @@
    "page": 38,
    "kind": "other",
    "lines": [
-    1111,
-    1133
+    1106,
+    1128
    ],
    "image": "figs/dev-com-zh/p38-f1.png"
   }

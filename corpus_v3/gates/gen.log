@@ -201,3 +201,96 @@ bvp-ss-en: pages=6 crop=[58, 744] figures=6 raster=0 dropped(tiny=11 header/foot
 bvp-ss-zh: pages=6 crop=[58, 743] figures=7 raster=0 dropped(tiny=10 header/footer=0 repeated=0) colour=3 tables checked=14 unchecked=0 headings=none:0 check_page=False toc_pages=[] (1s)
 oms1-ss: pages=6 crop=[44, 811] figures=9 raster=8 dropped(tiny=8 header/footer=0 repeated=0) colour=0 tables checked=7 unchecked=2 headings=outline:9 check_page=True toc_pages=[1] (2s)
 rms1-cal: pages=5 crop=[52, 788] figures=4 raster=4 dropped(tiny=5 header/footer=0 repeated=0) colour=0 tables checked=4 unchecked=0 headings=outline:7 check_page=True toc_pages=[] (2s)
+== Corpus-Update-1 2026-11-22 (updated manuals 驅動器手冊2)
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  32%|███▏      | 247/770 [00:00<00:00, 2462.21it/s]Loading weights:  64%|██████▍   | 494/770 [00:00<00:00, 1943.30it/s]Loading weights:  97%|█████████▋| 747/770 [00:00<00:00, 2169.59it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 2179.72it/s]
+2026-11-22 22:25:38,438 MatchingPostProcessor WARNING  3 of 18 pdf cells matched neither a row nor a column band of the 2x6 grid and were dropped from the table
+2026-11-22 22:26:56,578 MatchingPostProcessor WARNING  5 of 66 pdf cells matched neither a row nor a column band of the 7x11 grid and were dropped from the table
+2026-11-22 22:28:15,356 MatchingPostProcessor WARNING  15 of 250 pdf cells matched neither a row nor a column band of the 30x11 grid and were dropped from the table
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 1-15
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 16-30
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 31-45
+2026-11-22 22:35:40,216 MatchingPostProcessor WARNING  2 of 42 pdf cells matched neither a row nor a column band of the 4x11 grid and were dropped from the table
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 46-60
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 61-75
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 76-90
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 91-105
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 106-120
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 121-135
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 136-150
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 151-165
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 166-173
+== Corpus-Update-1 rerun 2026-11-23 (step 3, serial)
+-- start bvp-ss-en 09:18:37
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 360/770 [00:00<00:00, 3593.97it/s]Loading weights:  94%|█████████▎| 720/770 [00:00<00:00, 3511.50it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3609.16it/s]
+  docling BVP-SpecSheet-EN_SS-01-S0596.pdf pages 1-6
+bvp-ss-en: pages=6 crop=[55, 794] figures=6 raster=0 dropped(tiny=11 header/footer=0 repeated=0) colour=3 tables checked=14 unchecked=0 headings=outline:8 check_page=True toc_pages=[] (70s)
+-- start bvp-ss-zh 09:19:47
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 639/770 [00:00<00:00, 6376.11it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6562.74it/s]
+  docling BVP-SpecSheet_SS-01-S0595.pdf pages 1-6
+bvp-ss-zh: pages=6 crop=[61, 792] figures=7 raster=1 dropped(tiny=9 header/footer=0 repeated=0) colour=2 tables checked=13 unchecked=0 headings=outline:9 check_page=True toc_pages=[] (65s)
+-- start dev-ss 09:20:51
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 659/770 [00:00<00:00, 6580.58it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6872.76it/s]
+Skipping page separator extraction on page 2: 14643 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+Skipping page separator extraction on page 6: 33837 separator candidates exceed the limit of 5000. Such dense vector geometry cannot yield trustworthy page separators; reading order falls back to the pre-separator behavior.
+  docling DEV-SpecSheet_SS-01-S0571.pdf pages 1-7
+dev-ss: pages=7 crop=[61, 792] figures=12 raster=1 dropped(tiny=17 header/footer=0 repeated=0) colour=5 tables checked=18 unchecked=0 headings=outline:9 check_page=True toc_pages=[] (90s)
+-- start lc1-ss 09:22:22
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  59%|█████▉    | 458/770 [00:00<00:00, 4572.06it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 4868.69it/s]
+  docling LC1-SpecSheet_SS-01-S0699.pdf pages 1-7
+lc1-ss: pages=7 crop=[72, 793] figures=9 raster=8 dropped(tiny=14 header/footer=0 repeated=0) colour=0 tables checked=12 unchecked=1 headings=outline:14 check_page=True toc_pages=[] (65s)
+-- start omj1e-ss 09:23:27
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  62%|██████▏   | 474/770 [00:00<00:00, 4714.47it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 4774.52it/s]
+  docling OMJ1E-SpecSheet-20260414.pdf pages 1-9
+omj1e-ss: pages=9 crop=[44, 811] figures=7 raster=5 dropped(tiny=13 header/footer=0 repeated=0) colour=0 tables checked=8 unchecked=1 headings=none:0 check_page=False toc_pages=[] (53s)
+-- start lc1-com 09:24:20
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  75%|███████▍  | 574/770 [00:00<00:00, 5735.25it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 5861.55it/s]
+2026-11-23 09:24:50,149 MatchingPostProcessor WARNING  1 of 24 pdf cells matched neither a row nor a column band of the 9x3 grid and were dropped from the table
+  docling LC1-通訊手冊_UM-01-S0702.pdf pages 1-15
+2026-11-23 09:28:22,242 MatchingPostProcessor WARNING  1 of 129 pdf cells matched neither a row nor a column band of the 13x8 grid and were dropped from the table
+  docling LC1-通訊手冊_UM-01-S0702.pdf pages 16-30
+  docling LC1-通訊手冊_UM-01-S0702.pdf pages 31-35
+lc1-com: pages=35 crop=[101, 792] figures=4 raster=0 dropped(tiny=35 header/footer=0 repeated=0) colour=0 tables checked=83 unchecked=5 headings=outline:48 check_page=True toc_pages=[1] (378s)
+-- start bvp-com-en 09:30:38
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  76%|███████▋  | 588/770 [00:00<00:00, 5851.74it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 5852.71it/s]
+  docling BVP-COM-EN_UM-01-S0608.pdf pages 1-15
+2026-11-23 09:35:04,415 MatchingPostProcessor WARNING  1 of 151 pdf cells matched neither a row nor a column band of the 12x8 grid and were dropped from the table
+  docling BVP-COM-EN_UM-01-S0608.pdf pages 16-30
+  docling BVP-COM-EN_UM-01-S0608.pdf pages 31-45
+  docling BVP-COM-EN_UM-01-S0608.pdf pages 46-47
+bvp-com-en: pages=47 crop=[54, 784] figures=6 raster=6 dropped(tiny=49 header/footer=0 repeated=0) colour=0 tables checked=83 unchecked=3 headings=outline:51 check_page=True toc_pages=[1] (456s)
+-- start dev-com-zh 09:38:14
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  76%|███████▌  | 587/770 [00:00<00:00, 5868.24it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 6139.55it/s]
+2026-11-23 09:39:20,576 MatchingPostProcessor WARNING  1 of 24 pdf cells matched neither a row nor a column band of the 9x3 grid and were dropped from the table
+2026-11-23 09:40:33,814 MatchingPostProcessor WARNING  1 of 46 pdf cells matched neither a row nor a column band of the 7x6 grid and were dropped from the table
+  docling DEV-通訊手冊_UM-01-S0577.pdf pages 1-15
+  docling DEV-通訊手冊_UM-01-S0577.pdf pages 16-30
+  docling DEV-通訊手冊_UM-01-S0577.pdf pages 31-45
+  docling DEV-通訊手冊_UM-01-S0577.pdf pages 46-46
+dev-com-zh: pages=46 crop=[75, 789] figures=7 raster=0 dropped(tiny=47 header/footer=0 repeated=0) colour=1 tables checked=84 unchecked=3 headings=outline:51 check_page=True toc_pages=[1] (466s)
+-- start cia402 09:46:01
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  59%|█████▊    | 452/770 [00:00<00:00, 4510.13it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3908.61it/s]
+  docling CIA402-v1-20260918.pdf pages 1-15
+  docling CIA402-v1-20260918.pdf pages 16-30
+  docling CIA402-v1-20260918.pdf pages 31-45
+  docling CIA402-v1-20260918.pdf pages 46-55
+cia402: pages=55 crop=[52, 788] figures=20 raster=20 dropped(tiny=55 header/footer=0 repeated=0) colour=0 tables checked=46 unchecked=3 headings=outline:143 check_page=True toc_pages=[2, 3, 4] (310s)
+-- start canopen-zh 09:51:11
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  58%|█████▊    | 445/770 [00:00<00:00, 4446.44it/s]Loading weights: 100%|██████████| 770/770 [00:00<00:00, 4629.89it/s]
+2026-11-23 09:52:58,077 MatchingPostProcessor WARNING  3 of 18 pdf cells matched neither a row nor a column band of the 2x6 grid and were dropped from the table
+2026-11-23 09:53:31,580 MatchingPostProcessor WARNING  5 of 66 pdf cells matched neither a row nor a column band of the 7x11 grid and were dropped from the table
+2026-11-23 09:54:39,239 MatchingPostProcessor WARNING  15 of 250 pdf cells matched neither a row nor a column band of the 30x11 grid and were dropped from the table
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 1-15
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 16-30
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 31-45
+2026-11-23 10:00:30,503 MatchingPostProcessor WARNING  2 of 42 pdf cells matched neither a row nor a column band of the 4x11 grid and were dropped from the table
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 46-60
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 61-75
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 76-90
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 91-105
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 106-120
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 121-135
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 136-150
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 151-165
+  docling DEXMART CANopen 說明-v8-20260115.pdf pages 166-173
+canopen-zh: pages=173 crop=[52, 798] figures=61 raster=61 dropped(tiny=173 header/footer=0 repeated=0) colour=0 tables checked=193 unchecked=3 headings=outline:232 check_page=True toc_pages=[2, 3, 4] (1463s)
+ALLDONE

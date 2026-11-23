@@ -1,11 +1,59 @@
 {
  "doc_id": "bvp-ss-en",
- "pdf_sha256": "396362584e3de38cc128fd378f12769fc91b0f05df29499afccc760a650438ed",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "98d007ed2ec7d25c397b810a2c4a65fc9167199270d97e4df27c95a260ee0dac",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
- "source": "none",
+ "source": "outline",
  "toc_pages": [],
- "check_page": false,
- "entries": [],
- "reason": "no PDF outline and no TOC page (>= 3 dot-leader lines) in the first 10 pages"
+ "check_page": true,
+ "entries": [
+  {
+   "level": 1,
+   "page": 1,
+   "title": "Feature",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 1,
+   "title": "Product Number Code",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 1,
+   "title": "Control Specifications",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 2,
+   "title": "Interface",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 4,
+   "title": "Connection",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 5,
+   "title": "Dimension (Unit: mm)",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 6,
+   "title": "Protect Function (Alarm)",
+   "num": null
+  },
+  {
+   "level": 1,
+   "page": 6,
+   "title": "Revision History",
+   "num": null
+  }
+ ]
 }

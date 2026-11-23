@@ -2,7 +2,7 @@
 SS-01-S0595
 BVP 系列直流無刷馬達驅動器 產品規格書 Model: BVP
 Revision: 1.6
-Release Date: 17 July 2025
+Release Date: 15 November 2026
 創盟電子工業股份有限公司 新北市中和區板南路 492 號 3 樓之 5
 電話: +886-2-2225-9655 傳真: +886-2-2225-9656 網址: https://www.dexmart.com.tw
 
@@ -45,7 +45,7 @@ Release Date: 17 July 2025
 | 型號 | BVPC-F190CE |
 |---|---|
 | 數位輸入規格 | 4 組電晶體輸入(X1 ~ X4)，SOURCE/SINK 邏輯(內部 pull-up 5V)可設定。<br>1 組電晶體輸入/輸出(DIO1)， SOURCE/SINK 邏輯(輸入輸出擇一使用，內部 pull-up 5V 設定與 X1~X4 共用)。<br>1 組電晶體輸入 SINK 邏輯。<br>內部電源動作: 5VDC \|外部電源 15 ~ 60VDC<br>低電平/高電平有效可設定(低電平電壓 0.5 VDC 以下) |
-| 數位輸入規格 | 2 組差動數位輸入 (XH1+/-, XH2+/-)，XH2 與 Y3 擇一使用<br>5V 差動信號 / 5V SINK 邏輯 / 外部 15 ~ 30VDC 25mA (需外接電阻 2.4K)[中英版不一致：zh p1 = 外部 15 ~ 30VDC 25mA (需外接電阻 2.4K)；en p1 = External 24VDC (external resistor 2.4K required); no voltage range or 25mA]<br>低電平/高電平有效可設定 |
+| 數位輸入規格 | 2 組差動數位輸入 (XH1+/-, XH2+/-)，XH2 與 Y3 擇一使用<br>5V 差動信號 / 5V SINK 邏輯 / 外部 15 ~ 30VDC 25mA (需外接電阻 2.4K)<br>低電平/高電平有效可設定 |
 | 輸入功能 | 可依需要定義功能如下: S/S(FWD)、DIR(REV)、FREE、STOP-MODE、EBRAKE/ALM-RST、ALM-RST、D0、D1、EBRAKE/RUN、SERVO-ON、E-FWD、E-REV、STOP、EXT-ERROR、CW-LIMIT、CCW-LIMIT |
 | STO | STO1, STO2, 5 ~ 30VDC PNP 輸入<br>(STO 皆需給電才能運轉馬達)。 |
 | 輸出規格 | 3 組數位輸出 SINK 邏輯 (Y1, Y2, Y3)，XH2 與 Y3 擇一使用<br>內部電源 5VDC 3mA \| 外部電源: 5 ~ 60VDC 25mA (導通電壓 < 0.5 VDC) |
@@ -224,79 +224,118 @@ CN4 IO 與控制電源連接器
 
 <!-- fig doc_id=bvp-ss-zh page=4 id=p4-f1 kind=wiring -->
 [圖] 連接圖
-| Connector / Block | Pin | Signal | Parts / Ratings / Notes |
-|---|---|---|---|
-| DC 電源輸入 |  |  |  |
-| 主迴路 |  |  |  |
-| 主電源 | B+ |  | Main Contactor; Power Fuse; 130A規格搭配KUOYUH, 90 Series, 35A; 190A規格搭配KUOYUH, 90 Series, 50A |
-| 主電源 | B- |  |  |
-| CN4 MBRAKE | 18 | PO-PWR | + |
-| CN4 MBRAKE | 16 | POUT2 | - |
-|  | U |  |  |
-|  | V |  |  |
-|  | W |  |  |
-| 控制電源 CN4 | 17 | CTRL+ | Fuse (0.2A); *標準機種才有 |
-| CN1 |  | Motor 信號連接器 |  |
-| CN2 |  | COMM 連接器 | RS232/RS485/CAN |
-| Relay控制 CN4 | 14 | POUT1 |  |
-| Relay控制 CN4 | 18 | PO-PWR |  |
-| X1~X4, DIO1 |  | 外部電源 SOURCE | 15 ~ 60V |
-| CN4 | 1 | X1 | +5VDC; 可設定開/關; 0V |
-| CN4 | 2 | X3 |  |
-| CN4 | 3 | X2 |  |
-| CN4 | 4 | X4 |  |
-| CN4 | 6 | DIO1 |  |
-| XH1~XH2 |  | 外部24V |  |
-| CN4 | 7 | XH1+ | 24V; 2.4kΩ |
-| CN4 | 5 | XH1- |  |
-| CN4 | 11 | XH2+ | 24V; 2.4kΩ |
-| CN4 | 8 | XH2- |  |
-| XH1~XH2 |  | 差動5V |  |
-| CN4 | 7 | 差動+(5V) |  |
-| CN4 | 5 | 差動- |  |
-| CN4 | 11 | 差動+(5V) |  |
-| CN4 | 8 | 差動- |  |
-| CN3 | 6 |  | +5VDC |
-| CN3 | 5 | A1X | 5K or 20K ohm |
-| CN3 | 4 | GND | 0V |
-| CN3 | 6 |  | +5VDC |
-| CN3 | 2 | A2X | 5K or 20K ohm |
-| CN3 | 4 | GND |  |
-| CN3 | 6 |  | +5VDC |
-| CN3 | 5 | A1X | 0-5V or 0-10V[中英版不一致：zh p4 = 0-5V and 0 - 10 V (A1X, A2X)；en p4 = 0-5V only (A1X, A2X); no 0-10 V] |
-| CN3 | 4 | GND | 0V |
-| CN3 | 6 |  | +5VDC |
-| CN3 | 2 | A2X | 0-5V or 0-10V[中英版不一致：zh p4 = 0-5V and 0 - 10 V (A1X, A2X)；en p4 = 0-5V only (A1X, A2X); no 0-10 V] |
-| CN3 | 4 | GND | 0V |
-| X1~X4, X6, DIO1 |  | SINK/內部電源 |  |
-| CN4 | 1 | X1 | +5VDC; 可設定開/關; 0V |
-| CN4 | 2 | X3 |  |
-| CN4 | 3 | X2 |  |
-| CN4 | 4 | X4 |  |
-| CN4 | 6 | DIO1 |  |
-| CN4 | 8 | X6-KEY-IN | +5VDC; 0V |
-| CN4 | 13 | GND | 0V |
-| CN4 | 10 |  | +5VDC |
-| CN4 | 12 |  |  |
-| CN4 | 11 |  |  |
-| CN4 | 6 |  |  |
-| CN4 | 13 |  |  |
-| 0V |  |  |  |
-| CN7 | 10 | Y1 | R2*1 |
-| CN7 | 12 | Y2 | R2*1 |
-| CN7 | 11 | Y3 | R2*1 |
-| CN7 | 6 | DIO1 | R2*1 |
-| CN7 | 13 | GND | 5 - 60 VDC; 25 mA max |
-| CN3 | 1 | STO1 | 5 ~ 30V |
-| CN3 | 3 | STO2 | 5 ~ 30V |
-| CN3 | 1 | STO1 |  |
-| CN3 | 3 | STO2 |  |
-| CN3 | 6 |  | +5VDC |
 驅動器
-EM Brake
-Motor1
+
+DC 電源輸入 (+ / -) — Main Contactor — Power Fuse（130A規格搭配KUOYUH, 90 Series, 35A 190A規格搭配KUOYUH, 90 Series, 50A）
+
+主迴路
+| 區塊 | 端子 | 連接 |
+|---|---|---|
+| 主電源 | B+ | DC 電源輸入 +；※標準機種才有 |
+| 主電源 | B- | DC 電源輸入 - |
+| CN4 MBRAKE | 18: PO-PWR | EM BRAKE |
+|  | 16: POUT2 | EM BRAKE |
+|  | U | Motor1 |
+|  | V |  |
+|  | W |  |
+
+| 區塊 | 端子 | 連接 |
+|---|---|---|
+| 控制電源 CN4 | 17: CTRL+ | Fuse (0.2A) |
+| Relay控制 CN4 | 14: POUT1 | Main Contactor |
+|  | 18: PO-PWR | Main Contactor |
+| Motor 信號連接器 | CN1 |  |
+| COMM 連接器 | CN2 | RS232/RS485/CAN |
+
+X1~X4, DIO1 外部電源 SOURCE：15 ~ 60V；驅動器內 +5VDC 可設定開/關，0V
+| CN4 Pin | 訊號 |
+|---|---|
+| 1 | X1 |
+| 2 | X3 |
+| 3 | X2 |
+| 4 | X4 |
+| 6 | DIO1 |
+
+X1~X4, X6, DIO1 SINK/內部電源：驅動器內 +5VDC 可設定開/關，0V；+5VDC，0V
+| CN4 Pin | 訊號 |
+|---|---|
+| 1 | X1 |
+| 2 | X3 |
+| 3 | X2 |
+| 4 | X4 |
+| 6 | DIO1 |
+| 8 | X6-KEY-IN |
+| 13 | GND (0V) |
+
+STO（5 ~ 30V）
+| CN3 Pin | 訊號 |
+|---|---|
+| 1 | STO1 |
+| 3 | STO2 |
+
+XH1~XH2 外部24V
+| CN4 Pin | 訊號 | 零件 |
+|---|---|---|
+| 7 | XH1+ | 24V；2.4kΩ |
+| 5 | XH1- |  |
+| 11 | XH2+ | 24V；2.4kΩ |
+| 9 | XH2-[手冊不一致：同圖 XH1~XH2 差動5V 群組的差動- 接 pin 8；p3 表 XH2- 為 pin 9] |  |
+
+STO（+5VDC）
+| CN3 Pin | 訊號 |
+|---|---|
+| 1 | STO1 |
+| 3 | STO2 |
+| 6 |  |
+
+XH1~XH2 差動5V
+| CN4 Pin | 訊號 |
+|---|---|
+| 7 | 差動+(5V) |
+| 5 | 差動- |
+| 11 | 差動+(5V) |
+| 8 | 差動-[手冊不一致：同圖外部24V 群組 XH2- 接 pin 9；p3 表 XH2- 為 pin 9] |
+
+5K or 20K ohm
+| CN3 Pin | 訊號 |
+|---|---|
+| 6 | +5VDC |
+| 5 | A1X |
+| 4 | GND (0V) |
+
+0 - 5 V or 0 - 10 V[中英版不一致：zh p4 = 0-5V and 0 - 10 V (A1X, A2X)；en p4 = 0-5V only (A1X, A2X); no 0-10 V]
+| CN3 Pin | 訊號 |
+|---|---|
+| 6 | +5VDC |
+| 5 | A1X |
+| 4 | GND (0V) |
+
++5VDC，0V
+CN4 Pin：10、12、11、6、13
+
+CN7（5 - 60 VDC 25 mA max）
+| Pin | 訊號 | 零件 |
+|---|---|---|
+| 10 | Y1 | R2*1 |
+| 12 | Y2 | R2*1 |
+| 11 | Y3 | R2*1 |
+| 6 | DIO1 | R2*1 |
+| 13 | GND |  |
+
+5K or 20K ohm
+| CN3 Pin | 訊號 |
+|---|---|
+| 6 | +5VDC |
+| 2 | A2X |
+| 4 | GND (0V) |
+
+0 - 5 V or 0 - 10 V[中英版不一致：zh p4 = 0-5V and 0 - 10 V (A1X, A2X)；en p4 = 0-5V only (A1X, A2X); no 0-10 V]
+| CN3 Pin | 訊號 |
+|---|---|
+| 6 | +5VDC |
+| 2 | A2X |
+| 4 | GND (0V) |
 <!-- /fig -->
-0V
 NOTE STO 須給電，否則會秀 STO Alarm
 
 <!-- page 5 -->

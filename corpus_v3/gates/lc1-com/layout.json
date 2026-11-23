@@ -1,13 +1,14 @@
 {
  "doc_id": "lc1-com",
- "pdf_sha256": "78a63bcc68d974d7b252d6467a5c9014e3230879c07b9490cf70d42e145a1360",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "47d37e1c27f1a0c9ff87244a79b09ba144dcf99281ab53c538cb960074ca1858",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
  "crop": [
-  97,
+  101,
   792
  ],
  "lines": [
+  "#",
   "#.#",
   "#February#",
   "*本手冊內容如有變更，恕不另行通知",

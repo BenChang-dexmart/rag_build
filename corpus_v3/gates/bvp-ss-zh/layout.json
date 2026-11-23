@@ -1,15 +1,15 @@
 {
  "doc_id": "bvp-ss-zh",
- "pdf_sha256": "cb7e65dbba93d63a2e75976b93d9969506dd4c91dab9b45d35dd0c1bc072da23",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "c5e063a3cee951a34553cf914f4fbe7240ff2a083e730cffd9c39be8942ebd0b",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
  "crop": [
-  58,
-  743
+  61,
+  792
  ],
  "lines": [
   "#.#",
-  "#July#",
+  "#November#",
   "BVP系列直流無刷馬達驅動器產品規格書",
   "Model:BVP",
   "Page#of#",

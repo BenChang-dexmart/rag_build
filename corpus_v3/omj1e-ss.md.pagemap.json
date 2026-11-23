@@ -1,0 +1,57 @@
+{
+ "markdown": "omj1e-ss.md",
+ "markdown_sha256": "9d977a93b18e867ee973c77fc76c20c7e443cc2307b5eed1dbfc3e1765e79c38",
+ "n_lines": 257,
+ "page_range": [
+  1,
+  9
+ ],
+ "generator": "corpus_v3/build.py (page markers, fig blocks)",
+ "runs": [
+  [
+   1,
+   1,
+   1
+  ],
+  [
+   11,
+   2,
+   2
+  ],
+  [
+   42,
+   3,
+   3
+  ],
+  [
+   60,
+   4,
+   4
+  ],
+  [
+   87,
+   5,
+   5
+  ],
+  [
+   139,
+   6,
+   6
+  ],
+  [
+   150,
+   7,
+   7
+  ],
+  [
+   232,
+   8,
+   8
+  ],
+  [
+   252,
+   9,
+   9
+  ]
+ ]
+}

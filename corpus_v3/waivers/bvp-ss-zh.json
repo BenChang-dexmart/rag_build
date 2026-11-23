@@ -1,20 +1,6 @@
 [
- {
-  "check": "C11",
-  "page": 5,
-  "match": "'140.50' in fig block p5-f1",
-  "reason": "Rotated dimension text: the figure text layer holds 140 / . / 50 / max as separate vertical fragments that the joiner cannot merge. Value 140.50 max. is in the text layer."
- },
- {
-  "check": "C11",
-  "page": 5,
-  "match": "in fig block p5-f1 is not printed in that figure",
-  "reason": "Callout '4-phi5' (mounting holes) is drawn as outlines without a text layer; Claude read it on the crop (spot check 🔴1). B-/B+/U/V/W are outlined too."
- },
- {
-  "check": "C11",
-  "page": 4,
-  "match": "in fig block p4-f1 is not printed in that figure",
-  "reason": "CONFIRM pass 1 (2026-11-01): labels 驅動器 / EM Brake / Motor1 are drawn as outlines without a text layer; read on the page image (PASS1 and the GPT cross-check agree)."
- }
+ {"check": "C11", "page": 5, "match": "in fig block p5-f1 is not printed in that figure", "reason": "Callout '4-phi5' (mounting holes) is drawn as outlines without a text layer; Claude read it on the crop (spot check 🔴1). B-/B+/U/V/W are outlined too."},
+ {"check": "C3", "page": 5, "match": "chars missing: 157ax", "reason": "2026-11-23 regen (A4 PDF): docling boxes only the top view of the mounting drawing; the side view (71 max., 5) at x 454-517 pt lies outside p5-f1, so its labels count as body. They are drawing dimensions and stay in fig block p5-f1."},
+ {"check": "C4", "page": 5, "match": "PDF number '5' missing", "reason": "2026-11-23 regen (A4 PDF): docling boxes only the top view of the mounting drawing; the side view (71 max., 5) at x 454-517 pt lies outside p5-f1, so its labels count as body. They are drawing dimensions and stay in fig block p5-f1."},
+ {"check": "C4", "page": 5, "match": "PDF number '71' missing", "reason": "2026-11-23 regen (A4 PDF): docling boxes only the top view of the mounting drawing; the side view (71 max., 5) at x 454-517 pt lies outside p5-f1, so its labels count as body. They are drawing dimensions and stay in fig block p5-f1."}
 ]

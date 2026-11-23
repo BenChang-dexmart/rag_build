@@ -79,6 +79,13 @@
    ],
    "source": "OMS2-SpecSheet 20260312 p1-4"
   },
+  "omj1e": {
+   "aliases": [
+    "OMJ1",
+    "OMJ1E-N006RE"
+   ],
+   "source": "OMJ1E-SpecSheet 20260414 p1-2 (OMJ1 printed in the p1 header; model OMJ1E-N006RE printed on p2, not p1)"
+  },
   "omx": {
    "aliases": [
     "OMX",

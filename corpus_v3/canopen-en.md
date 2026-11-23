@@ -3174,7 +3174,7 @@ Statusword bit definitions:
 
 | Bit Position | 15 | 14 | 13 | 12 | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Function | ms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso[手冊不一致：printed rtso at bit 2; Bit descriptions give rtso at bit 0] |  |  |
+| Function | ms | oms | ila | tr | rm | ms | w | sod | qs | ve | f | oe | so | rtso[手冊不一致：printed rtso at bit 2; Bit descriptions give rtso at bit 0][中英版不一致：zh p108 = Function row ms ms oms oms ila tr rm ms w sod qs ve f oe so rtso (rtso at bit 0)；en p105 = ms oms ila tr rm ms w sod qs ve f oe so rtso (rtso at bit 2, bits 1/0 blank)] |  |  |
 
 Bit descriptions:
 

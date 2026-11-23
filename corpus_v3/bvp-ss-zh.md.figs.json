@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "7249a756365debe7aebbca2d4348b4da5b96392b6d38397747f7a6752bd4efee",
+ "markdown_sha256": "06ed0a247b5df94255354ac915ce383bc6a8ad24b54a4399e5cedb6980882d10",
  "figures": [
   {
    "id": "p2-f1",
@@ -57,7 +57,7 @@
    "kind": "wiring",
    "lines": [
     211,
-    282
+    322
    ],
    "image": "figs/bvp-ss-zh/p4-f1.png"
   },
@@ -66,8 +66,8 @@
    "page": 5,
    "kind": "dimension",
    "lines": [
-    289,
-    305
+    328,
+    344
    ],
    "image": "figs/bvp-ss-zh/p5-f1.png"
   }

@@ -62,7 +62,7 @@ DEV C - F 050 C E
 | ① | Series | DEVC : DEV series dual channel BLDC motor drive. |  |
 |---|---|---|---|
 | ② | Communication | R: RS485 | C: RS485/CANBUS |
-| ③ | Power Supply Voltage | F : 20~70VDC |  |
+| ③ | Power Supply Voltage | F : 20~70VDC[手冊不一致：dev-ss p1 = 電源電壓 F : 24~70VDC and 寬電壓使用範圍 (24 ~ 70 VDC), p3 = CTRL+ 控制電源輸入(24~70VDC); dev-um-zh p3 / dev-um-en p3 = F : 20~70VDC, dev-um-zh p9 / dev-um-en p8 = CTRL+ (20~70VDC)] |  |
 | ④ | Max Output Current | 050 : 50A |  |
 | ⑤ | Reserved |  |  |
 |  | ○ |  |  |
@@ -160,10 +160,10 @@ Recommended bending direction for the motor feedback signal wire.
 [圖] Mounting dimension
 | Dimension | Value |
 |---|---|
-|  | 185 ±0.50 |
-|  | 118 ±0.50 |
+| [判讀] overall width | 185 ±0.50 |
+| [判讀] body depth | 118 ±0.50 |
 |  | 120.80 ±0.50 |
-|  | 16.35[中英版不一致：zh p7 = 16.4；en p6 = 16.35] |
+| [判讀] connector protrusion | 16.35[中英版不一致：zh p7 = 16.4；en p6 = 16.35] |
 
 *1 B+, GND, U, V, W, are high current cables, a bending radius of 20~30 mm or larger is recommended.
 
@@ -171,42 +171,42 @@ Recommended bending direction for the motor feedback signal wire.
 | Dimension | Value |
 |---|---|
 |  | 35.70 ±0.30 |
-|  | 3 |
-|  | 3 |
+| [判讀] plate thickness | 3 |
+| [判讀] plate thickness | 3 |
 
 [圖] Mounting dimension
 | Dimension | Value |
 |---|---|
-|  | 45.60 |
+| [判讀] overall height | 45.60 |
 
 [圖] Mounting dimension
 | Dimension | Value |
 |---|---|
-|  | 185 ±0.50 |
-|  | 172.50 ±0.20 |
-|  | 17 |
-|  | 78 ±0.20 |
-|  | 118 ±0.50 |
+| [判讀] overall width | 185 ±0.50 |
+| [判讀] mounting hole pitch | 172.50 ±0.20 |
+| [判讀] edge distance | 17 |
+| [判讀] mounting hole pitch | 78 ±0.20 |
+| [判讀] body depth | 118 ±0.50 |
 |  | 120.80 ±0.50 |
-|  | 8 |
-|  | 4.20 |
+| [判讀] mounting slot length | 8 |
+| [判讀] mounting slot width | 4.20 |
 
 [圖] Mounting dimension
 | Dimension | Value |
 |---|---|
 |  | 35.70 ±0.30 |
-|  | 3 |
-|  | 3 |
+| [判讀] plate thickness | 3 |
+| [判讀] plate thickness | 3 |
 
 [圖] Mounting dimension
 | Dimension | Value |
 |---|---|
-|  | 4.20 |
-|  | 12 |
-|  | 14.10 |
-|  | 172.50 ±0.20 |
-|  | 45.60 |
-|  | 21.60 |
+| [判讀] mounting slot width | 4.20 |
+| [判讀] mounting slot length | 12 |
+| [判讀] edge distance | 14.10 |
+| [判讀] mounting hole pitch | 172.50 ±0.20 |
+| [判讀] overall height | 45.60 |
+| [判讀] edge distance | 21.60 |
 
 ## 3.3 3.3. Connection
 ## 3.3.1. Power cable connection (B+/GND/U1,V1,W1/U2,V2,W2)
@@ -235,7 +235,7 @@ Use a ring type terminal to connect the protetive earth to the system earth. If 
 [圖] Protective earth connection
 | Dimension | Value |
 |---|---|
-|  | 118.00 |
+| [判讀] body depth | 118.00 |
 |  | 2.8mm Max. |
 | Proportion | 2:1 |
 
@@ -299,7 +299,7 @@ Pin assignment list
 | 9 | A1X | Analog input1 | M2 speed control | 10 | YH0 | High speed digital output YH0 | Reserved |
 | 11 | GND | Signal ground | - | 12 | YH1 | High speed digital output YH1 | M1 SPD-OUT |
 | 13 | 5V | 5V (For I/O) | - | 14 | YH2 | High speed digital output YH2 | Reserved |
-| 15 | CTRL+ | Control supply input (20~70VDC) | - | 16 | YH3 | High speed digital output YH3 | M2 SPD-OUT |
+| 15 | CTRL+ | Control supply input (20~70VDC)[手冊不一致：dev-ss p1 = 電源電壓 F : 24~70VDC and 寬電壓使用範圍 (24 ~ 70 VDC), p3 = CTRL+ 控制電源輸入(24~70VDC); dev-um-zh p3 / dev-um-en p3 = F : 20~70VDC, dev-um-zh p9 / dev-um-en p8 = CTRL+ (20~70VDC)] | - | 16 | YH3 | High speed digital output YH3 | M2 SPD-OUT |
 | 17 | XH0+ | Differential input XH0.<br>Connect to XH0- when use SINK connection. | M1 CCW/CW | 18 | XH2+ | Differential input XH2.<br>Connect to XH2- when use SINK connection. | M2 CCW/CW |
 | 19 | XH0- | Differential input XH0.<br>Connect to XH0- when use SINK connection. | M1 CCW/CW | 20 | XH2- | Differential input XH2.<br>Connect to XH2- when use SINK connection. | M2 CCW/CW |
 | 21 | XH1+ | Differential input XH1.<br>Connect to XH1- when use SINK connection. | Reserved | 22 | XH3+ | Differential input XH3.<br>Connect to XH3- when use SINK connection. | ALM-RST |

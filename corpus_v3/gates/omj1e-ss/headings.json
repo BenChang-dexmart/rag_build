@@ -1,0 +1,11 @@
+{
+ "doc_id": "omj1e-ss",
+ "pdf_sha256": "fa327fb72569fa412fccb90af45cc862311c80661acaa83ebd13f0ef9c3f3b73",
+ "gen_gates": "29152b7cc3fdeb87",
+ "docling": "2.140.0",
+ "source": "none",
+ "toc_pages": [],
+ "check_page": false,
+ "entries": [],
+ "reason": "no PDF outline and no TOC page (>= 3 dot-leader lines) in the first 10 pages"
+}

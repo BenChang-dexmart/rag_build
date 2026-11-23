@@ -1,1193 +1,1407 @@
 {
  "doc_id": "canopen-zh",
- "pdf_sha256": "754a173ff491b8ca9ec3c1c66f73fb20258f8b8fcf2050fdbb2ab34cc6d2e514",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "359fdc39a5f160879a39346d881dc7f55649180104e1b63a4efbd7269ac6c018",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
- "source": "toc",
+ "source": "outline",
  "toc_pages": [
   2,
   3,
   4
  ],
- "page_offset": 0,
  "check_page": true,
- "offset_votes": 168,
  "entries": [
   {
    "level": 1,
-   "printed_page": 6,
+   "page": 6,
    "title": "1 REV HISTORY",
-   "num": "1",
-   "page": 6
+   "num": "1"
   },
   {
    "level": 1,
-   "printed_page": 7,
-   "title": "2 CAN BUS 簡介",
-   "num": "2",
-   "page": 7
+   "page": 7,
+   "title": "2 CAN BUS簡介",
+   "num": "2"
   },
   {
    "level": 1,
-   "printed_page": 9,
+   "page": 9,
    "title": "3 Pre-defined CAN-IDs",
-   "num": "3",
-   "page": 9
+   "num": "3"
   },
   {
    "level": 1,
-   "printed_page": 11,
+   "page": 11,
    "title": "4 SDO ( Service Data Object ) 通訊",
-   "num": "4",
-   "page": 11
+   "num": "4"
   },
   {
    "level": 2,
-   "printed_page": 11,
+   "page": 11,
    "title": "4.1 SDO Basic",
-   "num": "4.1",
-   "page": 11
+   "num": "4.1"
   },
   {
    "level": 2,
-   "printed_page": 11,
+   "page": 11,
    "title": "4.2 一、SDO Download ( 主站將資料寫入從站 )",
-   "num": "4.2",
-   "page": 11
+   "num": "4.2"
   },
   {
    "level": 2,
-   "printed_page": 12,
+   "page": 12,
    "title": "4.3 二、SDO Upload ( 主站讀取從站的資料 )",
-   "num": "4.3",
-   "page": 12
+   "num": "4.3"
   },
   {
    "level": 3,
-   "printed_page": 12,
+   "page": 12,
    "title": "4.3.1 2.1 SDO Upload initiate",
-   "num": "4.3.1",
-   "page": 12
+   "num": "4.3.1"
   },
   {
    "level": 3,
-   "printed_page": 14,
+   "page": 14,
    "title": "4.3.2 2.2 SDO Upload segment",
-   "num": "4.3.2",
-   "page": 14
+   "num": "4.3.2"
   },
   {
    "level": 2,
-   "printed_page": 18,
-   "title": "4.4 三、Abort SDO transfer protocol ( 中斷 SDO 傳輸 )",
-   "num": "4.4",
-   "page": 18
+   "page": 18,
+   "title": "4.4 三、Abort SDO transfer protocol ( 中斷SDO傳輸 )",
+   "num": "4.4"
   },
   {
    "level": 2,
-   "printed_page": 20,
+   "page": 20,
    "title": "4.5 SDO 讀取 FWVersion",
-   "num": "4.5",
-   "page": 20
+   "num": "4.5"
   },
   {
    "level": 1,
-   "printed_page": 22,
+   "page": 22,
    "title": "5 PDO ( Process Data Object ) 通訊",
-   "num": "5",
-   "page": 22
+   "num": "5"
   },
   {
    "level": 2,
-   "printed_page": 22,
+   "page": 22,
    "title": "5.1 PDO Basic",
-   "num": "5.1",
-   "page": 22
+   "num": "5.1"
   },
   {
    "level": 2,
-   "printed_page": 23,
+   "page": 23,
    "title": "5.2 一、TPDO",
-   "num": "5.2",
-   "page": 23
+   "num": "5.2"
   },
   {
    "level": 3,
-   "printed_page": 23,
+   "page": 23,
    "title": "5.2.1 1.1 Acyclic synchronous 非循環同步",
-   "num": "5.2.1",
-   "page": 23
+   "num": "5.2.1"
   },
   {
    "level": 3,
-   "printed_page": 24,
+   "page": 24,
    "title": "5.2.2 1.2 Cyclic synchronous 循環同步",
-   "num": "5.2.2",
-   "page": 24
+   "num": "5.2.2"
   },
   {
    "level": 3,
-   "printed_page": 25,
+   "page": 25,
    "title": "5.2.3 1.3 Asynchronous 異步製造商特定事件",
-   "num": "5.2.3",
-   "page": 25
+   "num": "5.2.3"
   },
   {
    "level": 3,
-   "printed_page": 26,
+   "page": 26,
    "title": "5.2.4 1.4 Asynchronous 異步設備子協議特定事件",
-   "num": "5.2.4",
-   "page": 26
+   "num": "5.2.4"
   },
   {
    "level": 2,
-   "printed_page": 26,
+   "page": 26,
    "title": "5.3 二、RPDO",
-   "num": "5.3",
-   "page": 26
+   "num": "5.3"
   },
   {
    "level": 3,
-   "printed_page": 26,
-   "title": "5.3.1 2.1 Synchronous 同步",
-   "num": "5.3.1",
-   "page": 26
+   "page": 26,
+   "title": "5.3.1 2.1 Synchronous同步",
+   "num": "5.3.1"
   },
   {
    "level": 3,
-   "printed_page": 27,
-   "title": "5.3.2 2.2 Asynchronous 異步",
-   "num": "5.3.2",
-   "page": 27
+   "page": 27,
+   "title": "5.3.2 2.2 Asynchronous異步",
+   "num": "5.3.2"
   },
   {
    "level": 2,
-   "printed_page": 27,
+   "page": 27,
    "title": "5.4 三、PDO Mapping",
-   "num": "5.4",
-   "page": 27
+   "num": "5.4"
   },
   {
    "level": 1,
-   "printed_page": 29,
+   "page": 29,
    "title": "6 EMCY ( Emergency Object )",
-   "num": "6",
-   "page": 29
+   "num": "6"
   },
   {
    "level": 1,
-   "printed_page": 32,
+   "page": 32,
    "title": "7 Network management ( NMT ) 網路管理",
-   "num": "7",
-   "page": 32
+   "num": "7"
   },
   {
    "level": 2,
-   "printed_page": 32,
-   "title": "7.1 一、NMT 節點狀態",
-   "num": "7.1",
-   "page": 32
+   "page": 32,
+   "title": "7.1 一、NMT節點狀態",
+   "num": "7.1"
   },
   {
    "level": 2,
-   "printed_page": 33,
-   "title": "7.2 二、NMT 節點上線報文 ( Boot-up )",
-   "num": "7.2",
-   "page": 33
+   "page": 33,
+   "title": "7.2 二、NMT節點上線報文 ( Boot-up )",
+   "num": "7.2"
   },
   {
    "level": 2,
-   "printed_page": 34,
-   "title": "7.3 三、NMT 節點心跳報文 ( Heartbeat )",
-   "num": "7.3",
-   "page": 34
+   "page": 34,
+   "title": "7.3 三、NMT節點心跳報文 ( Heartbeat )",
+   "num": "7.3"
   },
   {
    "level": 2,
-   "printed_page": 34,
-   "title": "7.4 四、NMT 節點狀態切換",
-   "num": "7.4",
-   "page": 34
+   "page": 34,
+   "title": "7.4 四、NMT節點狀態切換",
+   "num": "7.4"
   },
   {
    "level": 1,
-   "printed_page": 36,
+   "page": 36,
    "title": "8 OD ( Object Dictionary )",
-   "num": "8",
-   "page": 36
+   "num": "8"
   },
   {
    "level": 2,
-   "printed_page": 36,
+   "page": 36,
    "title": "8.1 一、通用結構",
-   "num": "8.1",
-   "page": 36
+   "num": "8.1"
   },
   {
    "level": 3,
-   "printed_page": 36,
+   "page": 36,
    "title": "8.1.1 Object dictionary overview",
-   "num": "8.1.1",
-   "page": 36
+   "num": "8.1.1"
   },
   {
    "level": 3,
-   "printed_page": 36,
+   "page": 36,
    "title": "8.1.2 Communication profile area",
-   "num": "8.1.2",
-   "page": 36
+   "num": "8.1.2"
   },
   {
    "level": 3,
-   "printed_page": 37,
+   "page": 37,
    "title": "8.1.3 General communication objects",
-   "num": "8.1.3",
-   "page": 37
+   "num": "8.1.3"
   },
   {
    "level": 2,
-   "printed_page": 38,
+   "page": 38,
    "title": "8.2 二、Dexmart drive 參數",
-   "num": "8.2",
-   "page": 38
+   "num": "8.2"
   },
   {
    "level": 1,
-   "printed_page": 39,
+   "page": 39,
    "title": "9 DEV OD",
-   "num": "9",
-   "page": 39
+   "num": "9"
   },
   {
    "level": 2,
-   "printed_page": 39,
+   "page": 39,
    "title": "9.1 General communication objects",
-   "num": "9.1",
-   "page": 39
+   "num": "9.1"
   },
   {
    "level": 2,
-   "printed_page": 40,
+   "page": 40,
    "title": "9.2 PDO",
-   "num": "9.2",
-   "page": 40
+   "num": "9.2"
   },
   {
    "level": 3,
-   "printed_page": 40,
+   "page": 40,
    "title": "9.2.1 PDO Setting",
-   "num": "9.2.1",
-   "page": 40
+   "num": "9.2.1"
   },
   {
    "level": 3,
-   "printed_page": 42,
+   "page": 42,
    "title": "9.2.2 PDO Mapping",
-   "num": "9.2.2",
-   "page": 42
+   "num": "9.2.2"
+  },
+  {
+   "level": 4,
+   "page": 42,
+   "title": "9.2.2.1 當參數09-26 CANOpen PDO Mapping選擇 = 0 時, PDO Mapping如下",
+   "num": "9.2.2.1"
+  },
+  {
+   "level": 4,
+   "page": 45,
+   "title": "9.2.2.2 當參數09-26 CANOpen PDO Mapping選擇 = 1 時, PDO Mapping如下",
+   "num": "9.2.2.2"
   },
   {
    "level": 2,
-   "printed_page": 48,
-   "title": "9.3 Modbus Register 對應",
-   "num": "9.3",
-   "page": 48
+   "page": 48,
+   "title": "9.3 Modbus Register對應",
+   "num": "9.3"
   },
   {
    "level": 2,
-   "printed_page": 50,
+   "page": 50,
    "title": "9.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
-   "num": "9.4",
-   "page": 50
+   "num": "9.4"
   },
   {
    "level": 1,
-   "printed_page": 52,
+   "page": 52,
    "title": "10 DEV CANBus 範例",
-   "num": "10",
-   "page": 52
+   "num": "10"
   },
   {
    "level": 2,
-   "printed_page": 52,
+   "page": 52,
    "title": "10.1 一、參數讀取 ( 細節請參考 SDO 通訊 )",
-   "num": "10.1",
-   "page": 52
+   "num": "10.1"
   },
   {
    "level": 2,
-   "printed_page": 52,
+   "page": 52,
    "title": "10.2 二、參數修改 ( 細節請參考 SDO 通訊 )",
-   "num": "10.2",
-   "page": 52
+   "num": "10.2"
   },
   {
    "level": 2,
-   "printed_page": 53,
-   "title": "10.3 三、Encoder 馬達 1 速度控制 ( 細節請參考 PDO 通訊 )",
-   "num": "10.3",
-   "page": 53
+   "page": 53,
+   "title": "10.3 三、Encoder馬達1速度控制 ( 細節請參考 PDO 通訊 )",
+   "num": "10.3"
   },
   {
    "level": 2,
-   "printed_page": 53,
-   "title": "10.4 四、Encoder 馬達 1 位置控制 ( 細節請參考 PDO 通訊 )",
-   "num": "10.4",
-   "page": 53
+   "page": 53,
+   "title": "10.4 四、Encoder馬達1位置控制 ( 細節請參考 PDO 通訊 )",
+   "num": "10.4"
   },
   {
    "level": 2,
-   "printed_page": 54,
-   "title": "10.5 五、Encoder 馬達 2 速度控制 ( 細節請參考 PDO 通訊 )",
-   "num": "10.5",
-   "page": 54
+   "page": 54,
+   "title": "10.5 五、Encoder馬達2速度控制 ( 細節請參考 PDO 通訊 )",
+   "num": "10.5"
   },
   {
    "level": 2,
-   "printed_page": 54,
-   "title": "10.6 六、Encoder 馬達 2 位置控制 ( 細節請參考 PDO 通訊 )",
-   "num": "10.6",
-   "page": 54
+   "page": 54,
+   "title": "10.6 六、Encoder馬達2位置控制 ( 細節請參考 PDO 通訊 )",
+   "num": "10.6"
   },
   {
    "level": 2,
-   "printed_page": 55,
-   "title": "10.7 七、Hall 馬達 1 速度控制 ( 細節請參考 PDO 通訊 )",
-   "num": "10.7",
-   "page": 55
+   "page": 55,
+   "title": "10.7 七、Hall馬達1速度控制 ( 細節請參考 PDO 通訊 )",
+   "num": "10.7"
   },
   {
    "level": 2,
-   "printed_page": 55,
-   "title": "10.8 八、Hall 馬達 2 速度控制 ( 細節請參考 PDO 通訊 )",
-   "num": "10.8",
-   "page": 55
+   "page": 55,
+   "title": "10.8 八、Hall馬達2速度控制 ( 細節請參考 PDO 通訊 )",
+   "num": "10.8"
   },
   {
    "level": 1,
-   "printed_page": 57,
+   "page": 57,
    "title": "11 DEV CAN ID",
-   "num": "11",
-   "page": 57
+   "num": "11"
   },
   {
    "level": 1,
-   "printed_page": 58,
+   "page": 58,
    "title": "12 M0X OD",
-   "num": "12",
-   "page": 58
+   "num": "12"
   },
   {
    "level": 2,
-   "printed_page": 58,
+   "page": 58,
    "title": "12.1 General communication objects",
-   "num": "12.1",
-   "page": 58
+   "num": "12.1"
   },
   {
    "level": 2,
-   "printed_page": 59,
+   "page": 59,
    "title": "12.2 PDO",
-   "num": "12.2",
-   "page": 59
+   "num": "12.2"
   },
   {
    "level": 3,
-   "printed_page": 59,
+   "page": 59,
    "title": "12.2.1 PDO Setting",
-   "num": "12.2.1",
-   "page": 59
+   "num": "12.2.1"
   },
   {
    "level": 3,
-   "printed_page": 61,
+   "page": 61,
    "title": "12.2.2 PDO Mapping",
-   "num": "12.2.2",
-   "page": 61
+   "num": "12.2.2"
   },
   {
    "level": 2,
-   "printed_page": 61,
-   "title": "12.3 Modbus Register 對應",
-   "num": "12.3",
-   "page": 61
+   "page": 61,
+   "title": "12.3 Modbus Register對應",
+   "num": "12.3"
   },
   {
    "level": 2,
-   "printed_page": 63,
+   "page": 63,
    "title": "12.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
-   "num": "12.4",
-   "page": 63
+   "num": "12.4"
   },
   {
    "level": 1,
-   "printed_page": 65,
+   "page": 65,
    "title": "13 BVP OD",
-   "num": "13",
-   "page": 65
+   "num": "13"
   },
   {
    "level": 2,
-   "printed_page": 65,
+   "page": 65,
    "title": "13.1 General communication objects",
-   "num": "13.1",
-   "page": 65
+   "num": "13.1"
   },
   {
    "level": 2,
-   "printed_page": 66,
+   "page": 66,
    "title": "13.2 PDO",
-   "num": "13.2",
-   "page": 66
+   "num": "13.2"
   },
   {
    "level": 3,
-   "printed_page": 66,
+   "page": 66,
    "title": "13.2.1 PDO Setting",
-   "num": "13.2.1",
-   "page": 66
+   "num": "13.2.1"
   },
   {
    "level": 3,
-   "printed_page": 68,
+   "page": 68,
    "title": "13.2.2 PDO Mapping",
-   "num": "13.2.2",
-   "page": 68
+   "num": "13.2.2"
+  },
+  {
+   "level": 4,
+   "page": 68,
+   "title": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0",
+   "num": "13.2.2.1"
+  },
+  {
+   "level": 4,
+   "page": 71,
+   "title": "13.2.2.2 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 1",
+   "num": "13.2.2.2"
   },
   {
    "level": 2,
-   "printed_page": 75,
+   "page": 75,
    "title": "13.3 Modbus Register Mapping",
-   "num": "13.3",
-   "page": 75
+   "num": "13.3"
   },
   {
    "level": 2,
-   "printed_page": 77,
+   "page": 77,
    "title": "13.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
-   "num": "13.4",
-   "page": 77
+   "num": "13.4"
   },
   {
    "level": 1,
-   "printed_page": 78,
+   "page": 78,
    "title": "14 OMSX OD",
-   "num": "14",
-   "page": 78
+   "num": "14"
   },
   {
    "level": 2,
-   "printed_page": 78,
+   "page": 78,
    "title": "14.1 General communication objects",
-   "num": "14.1",
-   "page": 78
+   "num": "14.1"
   },
   {
    "level": 2,
-   "printed_page": 79,
+   "page": 79,
    "title": "14.2 PDO",
-   "num": "14.2",
-   "page": 79
+   "num": "14.2"
   },
   {
    "level": 3,
-   "printed_page": 79,
+   "page": 79,
    "title": "14.2.1 PDO Setting",
-   "num": "14.2.1",
-   "page": 79
+   "num": "14.2.1"
   },
   {
    "level": 3,
-   "printed_page": 81,
+   "page": 81,
    "title": "14.2.2 PDO Mapping",
-   "num": "14.2.2",
-   "page": 81
+   "num": "14.2.2"
+  },
+  {
+   "level": 4,
+   "page": 81,
+   "title": "14.2.2.1 當參數09-26 CANOpen PDO Mapping選擇 = 0 時, PDO Mapping如下",
+   "num": "14.2.2.1"
+  },
+  {
+   "level": 4,
+   "page": 84,
+   "title": "14.2.2.2 當參數09-26 CANOpen PDO Mapping選擇 = 1 時, PDO Mapping如下",
+   "num": "14.2.2.2"
   },
   {
    "level": 2,
-   "printed_page": 87,
-   "title": "14.3 Modbus Register 對應",
-   "num": "14.3",
-   "page": 87
+   "page": 87,
+   "title": "14.3 Modbus Register對應",
+   "num": "14.3"
   },
   {
    "level": 2,
-   "printed_page": 89,
+   "page": 89,
    "title": "14.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
-   "num": "14.4",
-   "page": 89
+   "num": "14.4"
   },
   {
    "level": 1,
-   "printed_page": 90,
-   "title": "15 CMD 指令",
-   "num": "15",
-   "page": 90
+   "page": 90,
+   "title": "15  CMD指令",
+   "num": "15"
   },
   {
    "level": 2,
-   "printed_page": 90,
+   "page": 90,
    "title": "15.1 Multidrive 指令",
-   "num": "15.1",
-   "page": 90
+   "num": "15.1"
   },
   {
    "level": 2,
-   "printed_page": 92,
+   "page": 92,
    "title": "15.2 Multidrive 指令",
-   "num": "15.2",
-   "page": 92
+   "num": "15.2"
   },
   {
    "level": 1,
-   "printed_page": 93,
+   "page": 93,
    "title": "16 Dexmart PDO Mapping",
-   "num": "16",
-   "page": 93
+   "num": "16"
   },
   {
    "level": 2,
-   "printed_page": 93,
+   "page": 93,
    "title": "16.1 1. MultiCMD PDO Mapping",
-   "num": "16.1",
-   "page": 93
+   "num": "16.1"
   },
   {
    "level": 2,
-   "printed_page": 98,
+   "page": 98,
    "title": "16.2 2. CIA402 ECat PDO Mapping",
-   "num": "16.2",
-   "page": 98
+   "num": "16.2"
   },
   {
    "level": 2,
-   "printed_page": 101,
+   "page": 101,
    "title": "16.3 3. CIA402 CAN PDO Mapping",
-   "num": "16.3",
-   "page": 101
+   "num": "16.3"
   },
   {
    "level": 1,
-   "printed_page": 104,
+   "page": 104,
    "title": "17 CIA402",
-   "num": "17",
-   "page": 104
+   "num": "17"
   },
   {
    "level": 2,
-   "printed_page": 104,
+   "page": 104,
    "title": "17.1 1. CiA 402 簡介",
-   "num": "17.1",
-   "page": 104
+   "num": "17.1"
   },
   {
    "level": 3,
-   "printed_page": 104,
+   "page": 104,
    "title": "17.1.1 1.1 CiA 402 狀態機架構",
-   "num": "17.1.1",
-   "page": 104
+   "num": "17.1.1"
   },
   {
    "level": 3,
-   "printed_page": 106,
+   "page": 106,
    "title": "17.1.2 1.2 物件字典結構",
-   "num": "17.1.2",
-   "page": 106
+   "num": "17.1.2"
   },
   {
    "level": 3,
-   "printed_page": 106,
+   "page": 106,
    "title": "17.1.3 1.3 運作模式 (Modes of Operation)",
-   "num": "17.1.3",
-   "page": 106
+   "num": "17.1.3"
   },
   {
    "level": 3,
-   "printed_page": 107,
+   "page": 107,
    "title": "17.1.4 1.4 核心控制物件說明",
-   "num": "17.1.4",
-   "page": 107
+   "num": "17.1.4"
+  },
+  {
+   "level": 4,
+   "page": 107,
+   "title": "17.1.4.1 6040h - Controlword (控制字)",
+   "num": "17.1.4.1"
+  },
+  {
+   "level": 4,
+   "page": 107,
+   "title": "17.1.4.2 6041h - Statusword (狀態字)",
+   "num": "17.1.4.2"
   },
   {
    "level": 2,
-   "printed_page": 109,
+   "page": 109,
    "title": "17.2 Factor group",
-   "num": "17.2",
-   "page": 109
+   "num": "17.2"
   },
   {
    "level": 3,
-   "printed_page": 109,
+   "page": 109,
    "title": "17.2.1 1. 概述",
-   "num": "17.2.1",
-   "page": 109
+   "num": "17.2.1"
   },
   {
    "level": 3,
-   "printed_page": 109,
+   "page": 109,
    "title": "17.2.2 2. 核心概念",
-   "num": "17.2.2",
-   "page": 109
+   "num": "17.2.2"
+  },
+  {
+   "level": 4,
+   "page": 109,
+   "title": "17.2.2.1 為什麼需要 Factor Group?",
+   "num": "17.2.2.1"
+  },
+  {
+   "level": 4,
+   "page": 109,
+   "title": "17.2.2.2 基本轉換公式",
+   "num": "17.2.2.2"
+  },
+  {
+   "level": 5,
+   "page": 109,
+   "title": "17.2.2.2.1 位置單位轉換",
+   "num": "17.2.2.2.1"
+  },
+  {
+   "level": 5,
+   "page": 109,
+   "title": "17.2.2.2.2 速度單位轉換",
+   "num": "17.2.2.2.2"
   },
   {
    "level": 3,
-   "printed_page": 109,
+   "page": 109,
    "title": "17.2.3 3. 主要物件說明",
-   "num": "17.2.3",
-   "page": 109
+   "num": "17.2.3"
+  },
+  {
+   "level": 4,
+   "page": 109,
+   "title": "17.2.3.1 1. Position Encoder Resolution (608Fh)",
+   "num": "17.2.3.1"
+  },
+  {
+   "level": 4,
+   "page": 109,
+   "title": "17.2.3.2 2. Gear Ratio (6091h)",
+   "num": "17.2.3.2"
+  },
+  {
+   "level": 4,
+   "page": 110,
+   "title": "17.2.3.3 3. Feed Constant (6092h)",
+   "num": "17.2.3.3"
+  },
+  {
+   "level": 4,
+   "page": 110,
+   "title": "17.2.3.4 4. Velocity Factor (6096h)",
+   "num": "17.2.3.4"
   },
   {
    "level": 3,
-   "printed_page": 110,
+   "page": 110,
    "title": "17.2.4 4. 實際應用範例",
-   "num": "17.2.4",
-   "page": 110
+   "num": "17.2.4"
+  },
+  {
+   "level": 4,
+   "page": 110,
+   "title": "17.2.4.1 範例 : 線性平台配置",
+   "num": "17.2.4.1"
   },
   {
    "level": 3,
-   "printed_page": 111,
+   "page": 111,
    "title": "17.2.5 5. 常見問題",
-   "num": "17.2.5",
-   "page": 111
+   "num": "17.2.5"
+  },
+  {
+   "level": 4,
+   "page": 111,
+   "title": "17.2.5.1 Q1: 為什麼需要分開設定 Position 和 Velocity Encoder Resolution?",
+   "num": "17.2.5.1"
+  },
+  {
+   "level": 4,
+   "page": 111,
+   "title": "17.2.5.2 Q2: Factor 設定錯誤會怎樣?",
+   "num": "17.2.5.2"
+  },
+  {
+   "level": 4,
+   "page": 111,
+   "title": "17.2.5.3 Q3: 如何驗證 Factor 設定正確?",
+   "num": "17.2.5.3"
   },
   {
    "level": 3,
-   "printed_page": 111,
+   "page": 111,
    "title": "17.2.6 6. 配置流程建議",
-   "num": "17.2.6",
-   "page": 111
+   "num": "17.2.6"
   },
   {
    "level": 3,
-   "printed_page": 111,
+   "page": 111,
    "title": "17.2.7 7. Factor Group 相關物件表格",
-   "num": "17.2.7",
-   "page": 111
+   "num": "17.2.7"
+  },
+  {
+   "level": 4,
+   "page": 111,
+   "title": "17.2.7.1 位置相關物件",
+   "num": "17.2.7.1"
+  },
+  {
+   "level": 4,
+   "page": 112,
+   "title": "17.2.7.2 齒輪與進給相關物件",
+   "num": "17.2.7.2"
+  },
+  {
+   "level": 4,
+   "page": 112,
+   "title": "17.2.7.3 速度與加速度因子",
+   "num": "17.2.7.3"
+  },
+  {
+   "level": 4,
+   "page": 113,
+   "title": "17.2.7.4 SI 單位定義 (目前唯讀)",
+   "num": "17.2.7.4"
   },
   {
    "level": 2,
-   "printed_page": 113,
+   "page": 113,
    "title": "17.3 Profile position mode (PP)",
-   "num": "17.3",
-   "page": 113
+   "num": "17.3"
   },
   {
    "level": 3,
-   "printed_page": 113,
+   "page": 113,
    "title": "17.3.1 1. 模式概述",
-   "num": "17.3.1",
-   "page": 113
+   "num": "17.3.1"
   },
   {
    "level": 3,
-   "printed_page": 114,
+   "page": 114,
    "title": "17.3.2 2. 主要特點",
-   "num": "17.3.2",
-   "page": 114
+   "num": "17.3.2"
+  },
+  {
+   "level": 4,
+   "page": 114,
+   "title": "17.3.2.1 1. 軌跡規劃",
+   "num": "17.3.2.1"
+  },
+  {
+   "level": 4,
+   "page": 114,
+   "title": "17.3.2.2 2. 定位方式",
+   "num": "17.3.2.2"
+  },
+  {
+   "level": 4,
+   "page": 114,
+   "title": "17.3.2.3 3. 運動控制選項",
+   "num": "17.3.2.3"
   },
   {
    "level": 3,
-   "printed_page": 114,
+   "page": 114,
    "title": "17.3.3 3. PP Mode 適用場景",
-   "num": "17.3.3",
-   "page": 114
+   "num": "17.3.3"
   },
   {
    "level": 3,
-   "printed_page": 114,
+   "page": 114,
    "title": "17.3.4 4. 控制架構",
-   "num": "17.3.4",
-   "page": 114
+   "num": "17.3.4"
   },
   {
    "level": 3,
-   "printed_page": 115,
+   "page": 115,
    "title": "17.3.5 5. 物件 Polarity(607Eh)替代方案",
-   "num": "17.3.5",
-   "page": 115
+   "num": "17.3.5"
   },
   {
    "level": 3,
-   "printed_page": 116,
+   "page": 116,
    "title": "17.3.6 6. Controlword 位元定義 (PP Mode)",
-   "num": "17.3.6",
-   "page": 116
+   "num": "17.3.6"
   },
   {
    "level": 3,
-   "printed_page": 116,
+   "page": 116,
    "title": "17.3.7 7. Statusword 位元定義 (PP Mode)",
-   "num": "17.3.7",
-   "page": 116
+   "num": "17.3.7"
   },
   {
    "level": 3,
-   "printed_page": 116,
+   "page": 116,
    "title": "17.3.8 8. 定位模式詳解",
-   "num": "17.3.8",
-   "page": 116
+   "num": "17.3.8"
+  },
+  {
+   "level": 4,
+   "page": 116,
+   "title": "17.3.8.1 1. 單一設定點模式 (Change set immediately = 1)",
+   "num": "17.3.8.1"
+  },
+  {
+   "level": 4,
+   "page": 116,
+   "title": "17.3.8.2 2. 設定點序列模式 (Change set immediately = 0) (目前僅支援兩個Set-Points)",
+   "num": "17.3.8.2"
   },
   {
    "level": 3,
-   "printed_page": 117,
+   "page": 117,
    "title": "17.3.9 9. PP Mode 相關物件表格",
-   "num": "17.3.9",
-   "page": 117
+   "num": "17.3.9"
+  },
+  {
+   "level": 4,
+   "page": 117,
+   "title": "17.3.9.1 位置相關物件",
+   "num": "17.3.9.1"
+  },
+  {
+   "level": 4,
+   "page": 117,
+   "title": "17.3.9.2 速度相關物件",
+   "num": "17.3.9.2"
+  },
+  {
+   "level": 4,
+   "page": 117,
+   "title": "17.3.9.3 加減速相關物件",
+   "num": "17.3.9.3"
+  },
+  {
+   "level": 4,
+   "page": 118,
+   "title": "17.3.9.4 定位選項物件",
+   "num": "17.3.9.4"
   },
   {
    "level": 2,
-   "printed_page": 118,
+   "page": 118,
    "title": "17.4 Cyclic synchronous position mode (CSP)",
-   "num": "17.4",
-   "page": 118
+   "num": "17.4"
   },
   {
    "level": 3,
-   "printed_page": 118,
+   "page": 118,
    "title": "17.4.1 1. 模式概述",
-   "num": "17.4.1",
-   "page": 118
+   "num": "17.4.1"
+  },
+  {
+   "level": 4,
+   "page": 118,
+   "title": "17.4.1.1 與 PP Mode 的主要差異",
+   "num": "17.4.1.1"
   },
   {
    "level": 3,
-   "printed_page": 119,
+   "page": 119,
    "title": "17.4.2 2. CSP Mode 適用場景",
-   "num": "17.4.2",
-   "page": 119
+   "num": "17.4.2"
   },
   {
    "level": 3,
-   "printed_page": 119,
+   "page": 119,
    "title": "17.4.3 3. 控制架構",
-   "num": "17.4.3",
-   "page": 119
+   "num": "17.4.3"
   },
   {
    "level": 3,
-   "printed_page": 120,
+   "page": 120,
    "title": "17.4.4 4. 物件 Polarity(607Eh)替代方案",
-   "num": "17.4.4",
-   "page": 120
+   "num": "17.4.4"
   },
   {
    "level": 3,
-   "printed_page": 120,
+   "page": 120,
    "title": "17.4.5 5. Statusword 位元定義 (CSP Mode)",
-   "num": "17.4.5",
-   "page": 120
+   "num": "17.4.5"
   },
   {
    "level": 3,
-   "printed_page": 121,
+   "page": 121,
    "title": "17.4.6 6. CSP Mode 核心物件表格",
-   "num": "17.4.6",
-   "page": 121
+   "num": "17.4.6"
   },
   {
    "level": 3,
-   "printed_page": 122,
+   "page": 122,
    "title": "17.4.7 7. 重要注意事項",
-   "num": "17.4.7",
-   "page": 122
+   "num": "17.4.7"
   },
   {
    "level": 2,
-   "printed_page": 122,
+   "page": 122,
    "title": "17.5 Position control function",
-   "num": "17.5",
-   "page": 122
+   "num": "17.5"
   },
   {
    "level": 3,
-   "printed_page": 122,
+   "page": 122,
    "title": "17.5.1 1. 基本功能",
-   "num": "17.5.1",
-   "page": 122
+   "num": "17.5.1"
   },
   {
    "level": 3,
-   "printed_page": 123,
+   "page": 123,
    "title": "17.5.2 2. Position control function 相關物件",
-   "num": "17.5.2",
-   "page": 123
+   "num": "17.5.2"
+  },
+  {
+   "level": 4,
+   "page": 123,
+   "title": "17.5.2.1 位置控制與監控物件",
+   "num": "17.5.2.1"
   },
   {
    "level": 2,
-   "printed_page": 124,
+   "page": 124,
    "title": "17.6 Home Mode (HM)",
-   "num": "17.6",
-   "page": 124
+   "num": "17.6"
   },
   {
    "level": 3,
-   "printed_page": 124,
+   "page": 124,
    "title": "17.6.1 1. 模式概述",
-   "num": "17.6.1",
-   "page": 124
+   "num": "17.6.1"
+  },
+  {
+   "level": 4,
+   "page": 124,
+   "title": "17.6.1.1 為何需要 Homing？",
+   "num": "17.6.1.1"
   },
   {
    "level": 3,
-   "printed_page": 124,
+   "page": 124,
    "title": "17.6.2 2. 歸原方法分類",
-   "num": "17.6.2",
-   "page": 124
+   "num": "17.6.2"
+  },
+  {
+   "level": 4,
+   "page": 124,
+   "title": "17.6.2.1 依訊號源分類",
+   "num": "17.6.2.1"
   },
   {
    "level": 3,
-   "printed_page": 125,
+   "page": 125,
    "title": "17.6.3 3. Controlword 位元定義 (HM Mode)",
-   "num": "17.6.3",
-   "page": 125
+   "num": "17.6.3"
   },
   {
    "level": 3,
-   "printed_page": 125,
+   "page": 125,
    "title": "17.6.4 4. Statusword 位元定義 (HM Mode)",
-   "num": "17.6.4",
-   "page": 125
+   "num": "17.6.4"
   },
   {
    "level": 3,
-   "printed_page": 125,
+   "page": 125,
    "title": "17.6.5 5. 關鍵方法說明",
-   "num": "17.6.5",
-   "page": 125
+   "num": "17.6.5"
+  },
+  {
+   "level": 4,
+   "page": 125,
+   "title": "17.6.5.1 Method 1: Negative Limit Switch + Z Pulse",
+   "num": "17.6.5.1"
+  },
+  {
+   "level": 4,
+   "page": 126,
+   "title": "17.6.5.2 Method 2: Positive Limit Switch + Z Pulse",
+   "num": "17.6.5.2"
+  },
+  {
+   "level": 4,
+   "page": 127,
+   "title": "17.6.5.3 Method 3, 4：Positive Home Switch + Z Pulse",
+   "num": "17.6.5.3"
+  },
+  {
+   "level": 4,
+   "page": 129,
+   "title": "17.6.5.4 Method 5, 6：Negative Home Switch + Z Pulse",
+   "num": "17.6.5.4"
+  },
+  {
+   "level": 4,
+   "page": 130,
+   "title": "17.6.5.5 Method 7-10: Home Switch + Positive limit switch + Z Pulse",
+   "num": "17.6.5.5"
+  },
+  {
+   "level": 4,
+   "page": 131,
+   "title": "17.6.5.6 Method 11-14: Home Switch + Negative limit switch + Z Pulse",
+   "num": "17.6.5.6"
+  },
+  {
+   "level": 4,
+   "page": 132,
+   "title": "17.6.5.7 Method 17-30: 與 Method 1-14類似, 但不使用 Z Pulse",
+   "num": "17.6.5.7"
+  },
+  {
+   "level": 4,
+   "page": 133,
+   "title": "17.6.5.8 Method 33-34: 只使用 Z Pulse",
+   "num": "17.6.5.8"
+  },
+  {
+   "level": 4,
+   "page": 134,
+   "title": "17.6.5.9 Method 37: 當前位置歸原",
+   "num": "17.6.5.9"
+  },
+  {
+   "level": 4,
+   "page": 134,
+   "title": "17.6.5.10 Method 35: 基於相容性需求，目前採用與 Method 37 相同的實作方式。",
+   "num": "17.6.5.10"
   },
   {
    "level": 3,
-   "printed_page": 134,
+   "page": 134,
    "title": "17.6.6 Homing Mode 相關物件表格",
-   "num": "17.6.6",
-   "page": 134
+   "num": "17.6.6"
+  },
+  {
+   "level": 4,
+   "page": 134,
+   "title": "17.6.6.1 核心物件",
+   "num": "17.6.6.1"
+  },
+  {
+   "level": 4,
+   "page": 134,
+   "title": "17.6.6.2 支援方法查詢",
+   "num": "17.6.6.2"
+  },
+  {
+   "level": 4,
+   "page": 134,
+   "title": "17.6.6.3 數位輸入物件（用於開關檢測）",
+   "num": "17.6.6.3"
   },
   {
    "level": 2,
-   "printed_page": 135,
+   "page": 135,
    "title": "17.7 Profile velocity mode (PV)",
-   "num": "17.7",
-   "page": 135
+   "num": "17.7"
   },
   {
    "level": 3,
-   "printed_page": 135,
+   "page": 135,
    "title": "17.7.1 1. 模式概述",
-   "num": "17.7.1",
-   "page": 135
+   "num": "17.7.1"
   },
   {
    "level": 3,
-   "printed_page": 135,
+   "page": 135,
    "title": "17.7.2 2. 主要功能特點",
-   "num": "17.7.2",
-   "page": 135
+   "num": "17.7.2"
+  },
+  {
+   "level": 4,
+   "page": 135,
+   "title": "17.7.2.1 1. 軌跡產生器",
+   "num": "17.7.2.1"
+  },
+  {
+   "level": 4,
+   "page": 135,
+   "title": "17.7.2.2 2. 速度控制迴路",
+   "num": "17.7.2.2"
+  },
+  {
+   "level": 4,
+   "page": 135,
+   "title": "17.7.2.3 3. 監控功能",
+   "num": "17.7.2.3"
   },
   {
    "level": 3,
-   "printed_page": 135,
+   "page": 135,
    "title": "17.7.3 3. PV Mode 適用場景",
-   "num": "17.7.3",
-   "page": 135
+   "num": "17.7.3"
   },
   {
    "level": 3,
-   "printed_page": 136,
+   "page": 136,
    "title": "17.7.4 4. 控制架構",
-   "num": "17.7.4",
-   "page": 136
+   "num": "17.7.4"
   },
   {
    "level": 3,
-   "printed_page": 136,
+   "page": 136,
    "title": "17.7.5 5. 物件 Polarity(607Eh)替代方案",
-   "num": "17.7.5",
-   "page": 136
+   "num": "17.7.5"
   },
   {
    "level": 3,
-   "printed_page": 136,
+   "page": 136,
    "title": "17.7.6 6. Controlword 位元定義 (PV Mode)",
-   "num": "17.7.6",
-   "page": 136
+   "num": "17.7.6"
   },
   {
    "level": 3,
-   "printed_page": 137,
+   "page": 137,
    "title": "17.7.7 7. Statusword 位元定義 (PV Mode)",
-   "num": "17.7.7",
-   "page": 137
+   "num": "17.7.7"
   },
   {
    "level": 3,
-   "printed_page": 137,
+   "page": 137,
    "title": "17.7.8 8. PV Mode 相關物件表格",
-   "num": "17.7.8",
-   "page": 137
+   "num": "17.7.8"
+  },
+  {
+   "level": 4,
+   "page": 137,
+   "title": "17.7.8.1 核心控制物件",
+   "num": "17.7.8.1"
   },
   {
    "level": 2,
-   "printed_page": 138,
+   "page": 138,
    "title": "17.8 Cyclic synchronous velocity mode (CSV)",
-   "num": "17.8",
-   "page": 138
+   "num": "17.8"
   },
   {
    "level": 3,
-   "printed_page": 138,
+   "page": 138,
    "title": "17.8.1 1. 模式概述",
-   "num": "17.8.1",
-   "page": 138
+   "num": "17.8.1"
   },
   {
    "level": 3,
-   "printed_page": 138,
+   "page": 138,
    "title": "17.8.2 2. 主要功能特點",
-   "num": "17.8.2",
-   "page": 138
+   "num": "17.8.2"
+  },
+  {
+   "level": 4,
+   "page": 138,
+   "title": "17.8.2.1 1. 即時速度控制",
+   "num": "17.8.2.1"
+  },
+  {
+   "level": 4,
+   "page": 138,
+   "title": "17.8.2.2 2. 前饋補償功能",
+   "num": "17.8.2.2"
+  },
+  {
+   "level": 4,
+   "page": 138,
+   "title": "17.8.2.3 3. 位置回饋",
+   "num": "17.8.2.3"
+  },
+  {
+   "level": 4,
+   "page": 138,
+   "title": "17.8.2.4 4. 時間同步",
+   "num": "17.8.2.4"
   },
   {
    "level": 3,
-   "printed_page": 138,
+   "page": 138,
    "title": "17.8.3 3. CSV Mode 適用場景",
-   "num": "17.8.3",
-   "page": 138
+   "num": "17.8.3"
   },
   {
    "level": 3,
-   "printed_page": 139,
+   "page": 139,
    "title": "17.8.4 4. 控制架構",
-   "num": "17.8.4",
-   "page": 139
+   "num": "17.8.4"
   },
   {
    "level": 3,
-   "printed_page": 140,
+   "page": 140,
    "title": "17.8.5 5. 物件 Polarity(607Eh)替代方案",
-   "num": "17.8.5",
-   "page": 140
+   "num": "17.8.5"
   },
   {
    "level": 3,
-   "printed_page": 140,
+   "page": 140,
    "title": "17.8.6 6. Controlword 位元定義 (CSV Mode)",
-   "num": "17.8.6",
-   "page": 140
+   "num": "17.8.6"
   },
   {
    "level": 3,
-   "printed_page": 141,
+   "page": 141,
    "title": "17.8.7 7. Statusword 位元定義 (CSV Mode)",
-   "num": "17.8.7",
-   "page": 141
+   "num": "17.8.7"
   },
   {
    "level": 3,
-   "printed_page": 141,
+   "page": 141,
    "title": "17.8.8 8. CSV Mode 核心物件表格",
-   "num": "17.8.8",
-   "page": 141
+   "num": "17.8.8"
   },
   {
    "level": 3,
-   "printed_page": 142,
+   "page": 142,
    "title": "17.8.9 9. 重要注意事項",
-   "num": "17.8.9",
-   "page": 142
+   "num": "17.8.9"
   },
   {
    "level": 2,
-   "printed_page": 142,
+   "page": 142,
    "title": "17.9 Profile torque mode (PT)",
-   "num": "17.9",
-   "page": 142
+   "num": "17.9"
   },
   {
    "level": 3,
-   "printed_page": 142,
+   "page": 142,
    "title": "17.9.1 1. 概述",
-   "num": "17.9.1",
-   "page": 142
+   "num": "17.9.1"
   },
   {
    "level": 3,
-   "printed_page": 142,
+   "page": 142,
    "title": "17.9.2 2. 核心概念",
-   "num": "17.9.2",
-   "page": 142
+   "num": "17.9.2"
+  },
+  {
+   "level": 4,
+   "page": 142,
+   "title": "17.9.2.1 扭矩控制特性",
+   "num": "17.9.2.1"
   },
   {
    "level": 3,
-   "printed_page": 142,
+   "page": 142,
    "title": "17.9.3 3. PT Mode 適用場景",
-   "num": "17.9.3",
-   "page": 142
+   "num": "17.9.3"
   },
   {
    "level": 3,
-   "printed_page": 142,
+   "page": 142,
    "title": "17.9.4 4. 注意事項",
-   "num": "17.9.4",
-   "page": 142
+   "num": "17.9.4"
   },
   {
    "level": 3,
-   "printed_page": 143,
+   "page": 143,
    "title": "17.9.5 5. 控制架構",
-   "num": "17.9.5",
-   "page": 143
+   "num": "17.9.5"
   },
   {
    "level": 3,
-   "printed_page": 143,
+   "page": 143,
    "title": "17.9.6 6. Controlword 位元定義 (PT Mode)",
-   "num": "17.9.6",
-   "page": 143
+   "num": "17.9.6"
   },
   {
    "level": 3,
-   "printed_page": 143,
+   "page": 143,
    "title": "17.9.7 7. Statusword 位元定義 (PT Mode)",
-   "num": "17.9.7",
-   "page": 143
+   "num": "17.9.7"
   },
   {
    "level": 3,
-   "printed_page": 143,
+   "page": 143,
    "title": "17.9.8 7. PT Mode 核心物件表格",
-   "num": "17.9.8",
-   "page": 143
+   "num": "17.9.8"
   },
   {
    "level": 3,
-   "printed_page": 144,
+   "page": 144,
    "title": "17.9.9 8. 扭矩值表示方式",
-   "num": "17.9.9",
-   "page": 144
+   "num": "17.9.9"
   },
   {
    "level": 2,
-   "printed_page": 144,
+   "page": 144,
    "title": "17.10 Cyclic synchronous torque mode (CST)",
-   "num": "17.10",
-   "page": 144
+   "num": "17.10"
   },
   {
    "level": 3,
-   "printed_page": 144,
+   "page": 144,
    "title": "17.10.1 1. 模式概述",
-   "num": "17.10.1",
-   "page": 144
+   "num": "17.10.1"
   },
   {
    "level": 3,
-   "printed_page": 144,
+   "page": 144,
    "title": "17.10.2 2. 主要功能特點",
-   "num": "17.10.2",
-   "page": 144
+   "num": "17.10.2"
+  },
+  {
+   "level": 4,
+   "page": 144,
+   "title": "17.10.2.1 1. 即時扭矩控制",
+   "num": "17.10.2.1"
+  },
+  {
+   "level": 4,
+   "page": 144,
+   "title": "17.10.2.2 2. 前饋補償功能",
+   "num": "17.10.2.2"
+  },
+  {
+   "level": 4,
+   "page": 145,
+   "title": "17.10.2.3 3. 完整感測器回饋",
+   "num": "17.10.2.3"
+  },
+  {
+   "level": 4,
+   "page": 145,
+   "title": "17.10.2.4 4. 時間同步",
+   "num": "17.10.2.4"
+  },
+  {
+   "level": 4,
+   "page": 145,
+   "title": "17.10.2.5 5. 扭矩限制功能",
+   "num": "17.10.2.5"
   },
   {
    "level": 3,
-   "printed_page": 145,
+   "page": 145,
    "title": "17.10.3 3. CST Mode 適用場景",
-   "num": "17.10.3",
-   "page": 145
+   "num": "17.10.3"
   },
   {
    "level": 3,
-   "printed_page": 146,
+   "page": 146,
    "title": "17.10.4 4. 控制架構",
-   "num": "17.10.4",
-   "page": 146
+   "num": "17.10.4"
   },
   {
    "level": 3,
-   "printed_page": 146,
+   "page": 146,
    "title": "17.10.5 5. Controlword 位元定義 (CST Mode)",
-   "num": "17.10.5",
-   "page": 146
+   "num": "17.10.5"
   },
   {
    "level": 3,
-   "printed_page": 146,
+   "page": 146,
    "title": "17.10.6 6. Statusword 位元定義 (CST Mode)",
-   "num": "17.10.6",
-   "page": 146
+   "num": "17.10.6"
   },
   {
    "level": 3,
-   "printed_page": 147,
+   "page": 147,
    "title": "17.10.7 7. CST Mode 核心物件表格",
-   "num": "17.10.7",
-   "page": 147
+   "num": "17.10.7"
   },
   {
    "level": 3,
-   "printed_page": 148,
+   "page": 148,
    "title": "17.10.8 8. 重要注意事項",
-   "num": "17.10.8",
-   "page": 148
+   "num": "17.10.8"
   },
   {
    "level": 2,
-   "printed_page": 149,
+   "page": 149,
    "title": "17.11 TwinCAT3 使用 BeckHoff EK1100 + EL6751 與驅動器連線",
-   "num": "17.11",
-   "page": 149
+   "num": "17.11"
   },
   {
    "level": 3,
-   "printed_page": 168,
+   "page": 168,
    "title": "17.11.1 測試運轉",
-   "num": "17.11.1",
-   "page": 168
+   "num": "17.11.1"
   },
   {
    "level": 3,
-   "printed_page": 170,
+   "page": 170,
    "title": "17.11.2 I04 兩軸測試",
-   "num": "17.11.2",
-   "page": 170
+   "num": "17.11.2"
   },
   {
    "level": 2,
-   "printed_page": 171,
+   "page": 171,
    "title": "17.12 Basic Joint Control",
-   "num": "17.12",
-   "page": 171
+   "num": "17.12"
   },
   {
    "level": 3,
-   "printed_page": 171,
+   "page": 171,
    "title": "17.12.1 1. Mode Overview",
-   "num": "17.12.1",
-   "page": 171
+   "num": "17.12.1"
   },
   {
    "level": 3,
-   "printed_page": 171,
+   "page": 171,
    "title": "17.12.2 2. Control Architecture",
-   "num": "17.12.2",
-   "page": 171
+   "num": "17.12.2"
   },
   {
    "level": 3,
-   "printed_page": 172,
+   "page": 172,
    "title": "17.12.3 3. Modes of Operation",
-   "num": "17.12.3",
-   "page": 172
+   "num": "17.12.3"
   },
   {
    "level": 3,
-   "printed_page": 172,
+   "page": 172,
    "title": "17.12.4 4. PDO",
-   "num": "17.12.4",
-   "page": 172
+   "num": "17.12.4"
   },
   {
    "level": 3,
-   "printed_page": 172,
+   "page": 172,
    "title": "17.12.5 5. Core Object",
-   "num": "17.12.5",
-   "page": 172
+   "num": "17.12.5"
   }
  ]
 }

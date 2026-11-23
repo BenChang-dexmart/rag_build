@@ -1,351 +1,301 @@
 {
  "doc_id": "lc1-com",
- "pdf_sha256": "78a63bcc68d974d7b252d6467a5c9014e3230879c07b9490cf70d42e145a1360",
- "gen_gates": "95274029479dd84b",
+ "pdf_sha256": "47d37e1c27f1a0c9ff87244a79b09ba144dcf99281ab53c538cb960074ca1858",
+ "gen_gates": "29152b7cc3fdeb87",
  "docling": "2.140.0",
- "source": "toc",
+ "source": "outline",
  "toc_pages": [
   1
  ],
- "page_offset": 0,
  "check_page": true,
- "offset_votes": 48,
  "entries": [
   {
    "level": 1,
-   "printed_page": 2,
+   "page": 2,
    "title": "1. 概述",
-   "num": "1",
-   "page": 2
+   "num": "1"
   },
   {
    "level": 1,
-   "printed_page": 2,
-   "title": "2. 標準 MODBUS 通訊協議",
-   "num": "2",
-   "page": 2
+   "page": 2,
+   "title": "2. 標準Modbus通訊協議",
+   "num": "2"
   },
   {
    "level": 2,
-   "printed_page": 3,
+   "page": 2,
    "title": "2.1 Modbus RTU 詢問信息格式",
-   "num": "2.1",
-   "page": 3
+   "num": "2.1"
   },
   {
    "level": 2,
-   "printed_page": 3,
+   "page": 3,
    "title": "2.2 Modbus RTU 應答信息格式",
-   "num": "2.2",
-   "page": 3
+   "num": "2.2"
   },
   {
    "level": 3,
-   "printed_page": 3,
+   "page": 3,
    "title": "2.2.1 正常應答",
-   "num": "2.2.1",
-   "page": 3
+   "num": "2.2.1"
   },
   {
    "level": 3,
-   "printed_page": 3,
+   "page": 3,
    "title": "2.2.2 無應答",
-   "num": "2.2.2",
-   "page": 3
+   "num": "2.2.2"
   },
   {
    "level": 3,
-   "printed_page": 4,
+   "page": 4,
    "title": "2.2.3 例外應答",
-   "num": "2.2.3",
-   "page": 4
+   "num": "2.2.3"
   },
   {
    "level": 2,
-   "printed_page": 5,
+   "page": 4,
    "title": "2.3 Modbus 功能碼",
-   "num": "2.3",
-   "page": 5
+   "num": "2.3"
   },
   {
    "level": 3,
-   "printed_page": 5,
+   "page": 4,
    "title": "2.3.1 讀取寄存器 (03h)",
-   "num": "2.3.1",
-   "page": 5
+   "num": "2.3.1"
   },
   {
    "level": 3,
-   "printed_page": 6,
+   "page": 5,
    "title": "2.3.2 寫入寄存器 (06h)",
-   "num": "2.3.2",
-   "page": 6
+   "num": "2.3.2"
   },
   {
    "level": 3,
-   "printed_page": 7,
+   "page": 6,
    "title": "2.3.3 寫入數個寄存器 (10h)",
-   "num": "2.3.3",
-   "page": 7
+   "num": "2.3.3"
   },
   {
    "level": 1,
-   "printed_page": 8,
+   "page": 8,
    "title": "3. 寄存器, 運轉資料與參數",
-   "num": "3",
-   "page": 8
+   "num": "3"
   },
   {
    "level": 2,
-   "printed_page": 8,
+   "page": 8,
    "title": "3.1 運轉命令(NET-IO)",
-   "num": "3.1",
-   "page": 8
+   "num": "3.1"
   },
   {
    "level": 2,
-   "printed_page": 8,
+   "page": 8,
    "title": "3.2 維修/維護命令寄存器",
-   "num": "3.2",
-   "page": 8
+   "num": "3.2"
   },
   {
    "level": 2,
-   "printed_page": 9,
+   "page": 8,
    "title": "3.3 監視命令寄存器",
-   "num": "3.3",
-   "page": 9
+   "num": "3.3"
   },
   {
    "level": 3,
-   "printed_page": 9,
+   "page": 8,
    "title": "3.3.1 Dynamic data",
-   "num": "3.3.1",
-   "page": 9
+   "num": "3.3.1"
   },
   {
    "level": 3,
-   "printed_page": 10,
+   "page": 10,
    "title": "3.3.2 馬達狀態說明",
-   "num": "3.3.2",
-   "page": 10
+   "num": "3.3.2"
   },
   {
    "level": 3,
-   "printed_page": 11,
+   "page": 11,
    "title": "3.3.3 監視資料",
-   "num": "3.3.3",
-   "page": 11
+   "num": "3.3.3"
   },
   {
    "level": 3,
-   "printed_page": 13,
+   "page": 12,
    "title": "3.3.4 通訊錯誤碼履歷",
-   "num": "3.3.4",
-   "page": 13
+   "num": "3.3.4"
   },
   {
    "level": 2,
-   "printed_page": 14,
+   "page": 14,
    "title": "3.4 參數與運轉資料",
-   "num": "3.4",
-   "page": 14
+   "num": "3.4"
   },
   {
    "level": 3,
-   "printed_page": 14,
+   "page": 14,
    "title": "3.4.1 運轉資料與轉矩限制功能",
-   "num": "3.4.1",
-   "page": 14
+   "num": "3.4.1"
   },
   {
    "level": 3,
-   "printed_page": 15,
+   "page": 15,
    "title": "3.4.2 馬達參數",
-   "num": "3.4.2",
-   "page": 15
+   "num": "3.4.2"
   },
   {
    "level": 3,
-   "printed_page": 16,
+   "page": 16,
    "title": "3.4.3 運轉與調速參數",
-   "num": "3.4.3",
-   "page": 16
+   "num": "3.4.3"
   },
   {
    "level": 3,
-   "printed_page": 17,
+   "page": 17,
    "title": "3.4.4 保護參數",
-   "num": "3.4.4",
-   "page": 17
+   "num": "3.4.4"
   },
   {
    "level": 3,
-   "printed_page": 18,
-   "title": "3.4.5 I/O 參數",
-   "num": "3.4.5",
-   "page": 18
+   "page": 18,
+   "title": "3.4.5 I/O參數",
+   "num": "3.4.5"
   },
   {
    "level": 3,
-   "printed_page": 20,
-   "title": "3.4.6 控制 PID 參數",
-   "num": "3.4.6",
-   "page": 20
+   "page": 20,
+   "title": "3.4.6 控制PID參數",
+   "num": "3.4.6"
   },
   {
    "level": 3,
-   "printed_page": 20,
+   "page": 20,
    "title": "3.4.7 通訊參數",
-   "num": "3.4.7",
-   "page": 20
+   "num": "3.4.7"
   },
   {
    "level": 1,
-   "printed_page": 21,
-   "title": "4. MULTI-DRIVE LITE 控制通訊協議",
-   "num": "4",
-   "page": 21
+   "page": 21,
+   "title": "4. Multi-drive lite 控制通訊協議",
+   "num": "4"
   },
   {
    "level": 2,
-   "printed_page": 21,
+   "page": 21,
    "title": "4.1 Multi-drive lite 參數設置",
-   "num": "4.1",
-   "page": 21
+   "num": "4.1"
   },
   {
    "level": 2,
-   "printed_page": 22,
+   "page": 21,
    "title": "4.2 Multi-drive lite 通訊方式",
-   "num": "4.2",
-   "page": 22
+   "num": "4.2"
   },
   {
    "level": 2,
-   "printed_page": 22,
+   "page": 22,
    "title": "4.3 Multi-drive lite 指令資料",
-   "num": "4.3",
-   "page": 22
+   "num": "4.3"
   },
   {
    "level": 2,
-   "printed_page": 23,
+   "page": 23,
    "title": "4.4 Multi-drive lite Modbus 功能碼 (FC)",
-   "num": "4.4",
-   "page": 23
+   "num": "4.4"
   },
   {
    "level": 2,
-   "printed_page": 23,
+   "page": 23,
    "title": "4.5 Multi-drive lite 詢問信息格式 (41h)",
-   "num": "4.5",
-   "page": 23
+   "num": "4.5"
   },
   {
    "level": 2,
-   "printed_page": 24,
+   "page": 24,
    "title": "4.6 Multi-drive lite 指令列表 (CMD)",
-   "num": "4.6",
-   "page": 24
+   "num": "4.6"
   },
   {
    "level": 2,
-   "printed_page": 24,
+   "page": 24,
    "title": "4.7 Multi-drive lite Echo-BITF 說明",
-   "num": "4.7",
-   "page": 24
+   "num": "4.7"
   },
   {
    "level": 2,
-   "printed_page": 25,
+   "page": 25,
    "title": "4.8 Multi-drive lite 應答信息格式 (42h, 43h)",
-   "num": "4.8",
-   "page": 25
+   "num": "4.8"
   },
   {
    "level": 2,
-   "printed_page": 26,
+   "page": 26,
    "title": "4.9 Multi-drive lite 通訊範例",
-   "num": "4.9",
-   "page": 26
+   "num": "4.9"
   },
   {
    "level": 1,
-   "printed_page": 28,
-   "title": "5. MULTI-DRIVE 2.0 控制通訊協議",
-   "num": "5",
-   "page": 28
+   "page": 27,
+   "title": "5. Multi-drive 2.0 控制通訊協議",
+   "num": "5"
   },
   {
    "level": 2,
-   "printed_page": 28,
+   "page": 27,
    "title": "5.1 Multi-drive 2.0 Modbus 功能碼 (FC)",
-   "num": "5.1",
-   "page": 28
+   "num": "5.1"
   },
   {
    "level": 2,
-   "printed_page": 28,
+   "page": 28,
    "title": "5.2 Multi-drive 2.0 Modbus Address",
-   "num": "5.2",
-   "page": 28
+   "num": "5.2"
   },
   {
    "level": 2,
-   "printed_page": 28,
+   "page": 28,
    "title": "5.3 Multi-drive 2.0 讀取信息格式",
-   "num": "5.3",
-   "page": 28
+   "num": "5.3"
   },
   {
    "level": 3,
-   "printed_page": 29,
+   "page": 29,
    "title": "5.3.1 讀取暫存器(FC03h)",
-   "num": "5.3.1",
-   "page": 29
+   "num": "5.3.1"
   },
   {
    "level": 2,
-   "printed_page": 30,
+   "page": 30,
    "title": "5.4 Multi-drive 2.0 寫入信息格式",
-   "num": "5.4",
-   "page": 30
+   "num": "5.4"
   },
   {
    "level": 3,
-   "printed_page": 32,
+   "page": 31,
    "title": "5.4.1 寫入暫存器(FC10h)",
-   "num": "5.4.1",
-   "page": 32
+   "num": "5.4.1"
   },
   {
    "level": 2,
-   "printed_page": 33,
+   "page": 32,
    "title": "5.5 Multi-drive 2.0 Read And Write Data",
-   "num": "5.5",
-   "page": 33
+   "num": "5.5"
   },
   {
    "level": 3,
-   "printed_page": 33,
+   "page": 32,
    "title": "5.5.1 讀取與寫入暫存器(FC17h)",
-   "num": "5.5.1",
-   "page": 33
+   "num": "5.5.1"
   },
   {
    "level": 1,
-   "printed_page": 35,
+   "page": 34,
    "title": "A1 - 保護功能",
-   "num": null,
-   "page": 35
+   "num": null
   },
   {
    "level": 1,
-   "printed_page": 36,
-   "title": "REVISION HISTORY",
-   "num": null,
-   "page": 36
+   "page": 35,
+   "title": "Revision history",
+   "num": null
   }
  ]
 }

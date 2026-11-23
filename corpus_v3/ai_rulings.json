@@ -101,17 +101,6 @@
 "en": "02-32 prints EEP address 201Fh; the adjacent sequence indicates 021Fh."
 },
 {
-"row": 17,
-"doc": "bvp-ss-en",
-"page": 1,
-"kind": "中英版不一致",
-"note": "zh p1 = 外部 15 ~ 30VDC 25mA (需外接電阻 2.4K)；en p1 = External 24VDC (external resistor 2.4K required); no voltage range or 25mA",
-"excerpt": "Inputs Specifications 2 differential dig",
-"state": "VERIFIED_DOCUMENT_FACT",
-"zh": "英文版列 External 24V、2.4K；中文版列 15~30VDC 25mA、2.4K。",
-"en": "The English edition lists External 24V and 2.4K; the Chinese edition lists 15~30VDC 25mA and 2.4K."
-},
-{
 "row": 18,
 "doc": "bvp-ss-en",
 "page": 1,
@@ -255,28 +244,6 @@
 "en": "Object 609Ah is named “Homing acceleration (Acceleration),” but its description says “Deceleration.”"
 },
 {
-"row": 32,
-"doc": "canopen-zh",
-"page": 108,
-"kind": "手冊不一致",
-"note": "本處印 rtso 列於 bit 2；下方位元說明列 rtso (bit 0)",
-"excerpt": "功能 ms oms ila tr rm ms w sod qs ve f oe ",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "位元表排列可能造成混淆；逐位說明列 bit0=rtso、bit1=so、bit2=oe。",
-"en": "The bit table layout may be unclear; the bit descriptions list bit0=rtso, bit1=so, bit2=oe."
-},
-{
-"row": 33,
-"doc": "canopen-zh",
-"page": 143,
-"kind": "手冊不一致",
-"note": "本處印 Target slope (6087h)；p144、p148 表列 Torque slope (6087h)",
-"excerpt": "Target slope (6087h)",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "本頁印作 Target slope (6087h)；物件 6087h 的名稱應為 Torque slope。",
-"en": "This page prints Target slope (6087h); object 6087h should be named Torque slope."
-},
-{
 "row": 34,
 "doc": "canopen-zh",
 "page": 143,
@@ -286,17 +253,6 @@
 "state": "VERIFIED_DOCUMENT_FACT",
 "zh": "章節標題印作 “17.9.8 7. PT Mode”；本章其他編號脈絡指向章節標號格式異常。",
 "en": "The heading prints “17.9.8 7. PT Mode”; the surrounding numbering indicates a section numbering issue."
-},
-{
-"row": 35,
-"doc": "canopen-zh",
-"page": 144,
-"kind": "手冊不一致",
-"note": "本處表列 Torque slope (6087h)；p143 圖標 Target slope (6087h)",
-"excerpt": "6087h Torque slope Unsigned32(rw) 扭矩變化率 ",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "6087h 是 Torque slope；本頁表格亦印作 Torque slope。",
-"en": "6087h is Torque slope; the table also identifies it as Torque slope."
 },
 {
 "row": 36,
@@ -319,39 +275,6 @@
 "state": "DOCUMENT_INFERENCE_HIGH_RISK",
 "zh": "6087h 是 Torque slope；本頁表格亦印作 Torque slope。",
 "en": "6087h is Torque slope; the table also identifies it as Torque slope."
-},
-{
-"row": 38,
-"doc": "cia402",
-"page": 9,
-"kind": "手冊不一致",
-"note": "功能列 rtso 印在 bit 2、bit 1/0 空白；位元說明為 rtso bit 0、so bit 1",
-"excerpt": "",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "位元表排列可能造成混淆；逐位說明列 bit0=rtso、bit1=so、bit2=oe。",
-"en": "The bit table layout may be unclear; the bit descriptions list bit0=rtso, bit1=so, bit2=oe."
-},
-{
-"row": 39,
-"doc": "cia402",
-"page": 54,
-"kind": "手冊不一致",
-"note": "目次為 12 / 12.1–12.5；本文印 11 / 11.1–11.5",
-"excerpt": "",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處沿用 11 / 11.x 編號；章節內容脈絡對應 12 / 12.1–12.5。",
-"en": "This section uses 11 / 11.x numbering; its content corresponds to 12 / 12.1–12.5."
-},
-{
-"row": 40,
-"doc": "cia402",
-"page": 55,
-"kind": "手冊不一致",
-"note": "目次為 12 / 12.1–12.5；本文印 11 / 11.1–11.5",
-"excerpt": "",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處沿用 11 / 11.x 編號；章節內容脈絡對應 12 / 12.1–12.5。",
-"en": "This section uses 11 / 11.x numbering; its content corresponds to 12 / 12.1–12.5."
 },
 {
 "row": 41,
@@ -409,17 +332,6 @@
 "en": "This entry prints 4061h; adjacent addresses and the monitor table indicate 4601h."
 },
 {
-"row": 46,
-"doc": "dev-com-zh",
-"page": 17,
-"kind": "手冊不一致",
-"note": "與 4A00h、4A02h 序列不一致；各處照原文保留",
-"excerpt": "4A61h 2 M2 報警 No. 目前軸 2 作動異常保護的錯誤碼。 請參閱”",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4A61h；M2 警報位址序列指向 4A01h。",
-"en": "This entry prints 4A61h; the M2 alarm address sequence indicates 4A01h."
-},
-{
 "row": 47,
 "doc": "dev-com-zh",
 "page": 18,
@@ -451,17 +363,6 @@
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "此處印作 4A616h；M2 當前位置 Pos 位址應為 4A16h。",
 "en": "This entry prints 4A616h; the M2 current position Pos address should be 4A16h."
-},
-{
-"row": 50,
-"doc": "dev-com-zh",
-"page": 20,
-"kind": "手冊不一致",
-"note": "與 04-05–04-08 範圍重疊；各處照原文保留",
-"excerpt": "04-01 ~ 04-04 M1 數位加速時間 No.0 ~ M1 數位加速時間",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處印至 0404h、4004h；04-01~04-04 應止於 0403h、4003h。",
-"en": "This entry prints 0400h~0404h and 4000h~4004h; 04-01~04-04 correspond to 0400h~0403h and 4000h~4003h."
 },
 {
 "row": 51,
@@ -926,17 +827,6 @@
 "en": "This entry prints 4A616h; the M2 POS(L) address should be 4A16h."
 },
 {
-"row": 102,
-"doc": "dev-com-zh",
-"page": 11,
-"kind": "手冊不一致",
-"note": "代碼不一致；各處照原文保留",
-"excerpt": "0000h 01 0 to 3 M1 馬達狀態 軸 1 馬達當前的狀態 0: S",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處狀態表列 8=SLIGHT-POS-KEEPING、9=STO；手冊另一處說明卻將 9 列為 SLIGHT-POS-KEEPING。",
-"en": "This status table lists 8=SLIGHT-POS-KEEPING and 9=STO; another description in the manual lists 9 as SLIGHT-POS-KEEPING."
-},
-{
 "row": 103,
 "doc": "dev-com-zh",
 "page": 13,
@@ -946,28 +836,6 @@
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "0012h 列作 M1 當前轉速；同一位址定義為 M2 當前轉速。",
 "en": "0012h is listed as M1 current speed; the same address is defined as M2 current speed."
-},
-{
-"row": 104,
-"doc": "dev-com-zh",
-"page": 15,
-"kind": "手冊不一致",
-"note": "代碼不一致；各處照原文保留",
-"excerpt": "9 SLIGHT-POS-KEEPING 簡易位置保持中，馬達以最大到 50%額",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "狀態碼 9 列作 SLIGHT-POS-KEEPING；此狀態對應 8，9 對應 STO。",
-"en": "Status 9 is listed as SLIGHT-POS-KEEPING; this state is code 8, while 9 corresponds to STO."
-},
-{
-"row": 105,
-"doc": "dev-com-zh",
-"page": 20,
-"kind": "手冊不一致",
-"note": "名稱與範圍不符；各處照原文保留",
-"excerpt": "03-25 ~ 03-28 M2 數位轉矩限制 No.0 ~ M2 數位轉矩限制",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "M2 數位轉矩限制列名為 No.0 ~ No.1；位址 0318h ~ 031Bh 對應 No.0 ~ No.3。",
-"en": "The M2 digital torque limit entry names No.0 ~ No.1; addresses 0318h ~ 031Bh correspond to No.0 ~ No.3."
 },
 {
 "row": 106,
@@ -1238,22 +1106,11 @@
 "doc": "lc1-com",
 "page": 14,
 "kind": "手冊不一致",
-"note": "與下一列起始位址重疊",
+"note": "RAM 範圍印至 4004h，與下一列 04-05 起始位址 4004h 重疊（EEP 範圍已印至 0403h）",
 "excerpt": "04-01 ~ 04-04 數位加速時間 No.0 ~數位加速時間 No.3 0",
 "state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處印至 0404h、4004h；04-01~04-04 應止於 0403h、4003h。",
-"en": "This entry prints 0400h~0404h and 4000h~4004h; 04-01~04-04 correspond to 0400h~0403h and 4000h~4003h."
-},
-{
-"row": 133,
-"doc": "lc1-com",
-"page": 14,
-"kind": "手冊不一致",
-"note": "與下一列起始位址重疊",
-"excerpt": "04-01 ~ 04-04 數位加速時間 No.0 ~數位加速時間 No.3 0",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處印至 0404h、4004h；04-01~04-04 應止於 0403h、4003h。",
-"en": "This entry prints 0400h~0404h and 4000h~4004h; 04-01~04-04 correspond to 0400h~0403h and 4000h~4003h."
+"zh": "此處 RAM 印至 4004h；04-01~04-04 應止於 4003h（EEP 已印至 0403h）。",
+"en": "This entry prints RAM 4000h~4004h; 04-01~04-04 correspond to 4000h~4003h (EEP is already printed as 0400h~0403h)."
 },
 {
 "row": 134,
@@ -1269,7 +1126,7 @@
 {
 "row": 135,
 "doc": "lc1-ss",
-"page": 5,
+"page": 4,
 "kind": "手冊疑似錯誤",
 "note": "工作效率語意待確認；原文照印",
 "excerpt": "NOTE 當工作效率達到 60%以上，請務必安裝至一定面積厚度(100*100*",
