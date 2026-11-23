@@ -46,7 +46,16 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 04:05 跑完（commit 4219575，引擎同 6925159；`docs/briefs/2026-11-24/gate2_run.md`，79345fa）：主機 00:41–04:04 約 3.39 小時（約 US$11，估計），已 stopped。開發題與第 2 場完全相同（dev150 149、情境 125／129、hazard 0、ai_dev 47／48、g3 28／30、g4 29／30、g5 21／21；文字有變 3 題，Opus 盲評皆 correct）。Gate-2 思考關 340／340；舊情境組思考關／開 115／115；Gate-2 simple 思考開 42／100（到上限被截）；mvp10 未跑。
   - 思考模式依事先寫定規則**不採用**：舊情境組思考開 p95 70.09 秒 > 30 秒（`mode="think"` 是 DEMO 思考模式＝生成不思考、核對器開）。g2_simple_on 不評分。
   - 延遲（中位／p95 秒）：Gate-2 facts 7.48／12.96、simple 7.92／53.83、advanced 8.46／63.12。simple 的 p95 超過 30 秒工作上限，報告要寫。
-- [ ] 2026-11-24 04:20 Gate-2 評分：sealed-judge A、B（`docs/briefs/2026-11-24/gate2_judge.md`），輸出 `/data/gate2-sealed/run/grades/{A,B}/`。
+- [x] 2026-11-24 04:20 Gate-2 評分：sealed-judge A、B（`docs/briefs/2026-11-24/gate2_judge.md`），輸出 `/data/gate2-sealed/run/grades/{A,B}/`。
+
+  - 05:00 結果（A／B）：**未達上線門檻**。
+    - facts 回答率 77.5／77.0 %，確認事實錯誤 5（2.5 %：g2f-026、028、044、075、164），確認高風險 3（026、044、075）；門檻是 ≥95 %、≤0.5 %、0。
+    - simple 通過 78／78 %，確認事實錯誤 1（g2s-019），只有 A 標的 1 題（081）；門檻是 ≥85 %、0。
+    - advanced 52.5／57.5 %，確認事實錯誤 1（g2a-010）。
+    - inference_as_fact：Gate-2 兩組都是 0。
+    - 舊情境組思考關：回答 84.3 %，確認事實錯誤 4（f1s-a-004、a-014、b-016、b-046；後兩題是 inference_as_fact）；思考開沒有比較好。
+    - 拒答錯（no_answer_bad）：facts 39、simple 19，最大宗。g2f-167–191 幾乎整段沒答。
+- [ ] 2026-11-24 05:00 未答與錯誤分類（sealed-judge，只回題號與類別）→ `docs/gate2-miss-classes-2026-11-24.md`
 
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
