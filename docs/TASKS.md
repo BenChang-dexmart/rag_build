@@ -38,6 +38,10 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 **2026-11-24 00:10 開工（操作員到家，電腦整晚開著）**：00:00 後主機 22:00 停機不擋，改成整晚跑完 11/24 計畫（時間表與事先寫定規則照 PLAN 末段，只把時鐘往前移）。00:10 開 (a) sealed-judge 舊封存鍵對齊 R1–R7、(b) Opus 單一條件規格判斷解析缺口；兩者完成 → 凍結驗收 commit → 一場 GPU（開發回歸＋舊封存思考關／開＋Gate-2）→ 兩位 sealed-judge 評分 → 報告。AWS 登入可能在夜裡過期：過期就停在那一步，早上請操作員 `aws sso login`。
 
+- [x] 2026-11-24 00:22 舊封存鍵對齊 R1–R7（sealed-judge，ids-only `docs/sealed-keys-update-2026-11-24.md`，8d1056a）：mvp10 2 題、hw1／ph10 各 5 題、flow1 0 題；引文檢查 mvp10 215／216、flow1 191／191、hw1／ph10 204／206（3 題對不上與修正清單無關）。
+- [x] 2026-11-24 00:40 單一條件規格判斷解析（6925159，CPU／假 LLM）：spec_v3.value_tags 兩端共用，介面 6、回授 5、相數 2、AC／DC 2 筆對照；電壓落在範圍判斷；表上無此值回「手冊未列」；test_reason1 93、test_flow 18、test_answer1 18；reviewer 3 🔴 已修、複查可合併。行為變化：假分類器下 42 題從選型改走 fact（CAN ID／接腳／物件類，原誤判）。未做：DEV 拆 DEVR／DEVC、超過 3 款只列 3。
+- [ ] 2026-11-24 00:45 驗收 GPU 場（Opus）：凍結 HEAD → 開發回歸＋舊封存（思考關／開）＋Gate-2（思考關）＋Gate-2 simple 思考開；結果 `docs/briefs/2026-11-24/gate2_run.md`。評分：sealed-judge 先評舊封存組，PM 依事先寫定規則定思考設定，再評 Gate-2。
+
 **2026-11-23 今日計畫**（目標：系統改用工程部新版手冊回答，且確認沒有變差）。上午 A、B、C 平行（只有 A 用 docling，B、C 很輕）：
 - A. Corpus-Update-1 接續（Opus，同一份說明，從步驟 3 開始）：10 份 gates 一次一份 → 清理（src 昨晚已部分修改）→ 註記 → verify／figcheck／pytest → 4 份抽查 → commit → `rag-reviewer`。DEV p20／p21 的註記照手冊原文收錄並標「手冊不一致」，推論出的正確值只寫進給工程部的表，不寫成事實。
 - B. Flow-1 封存題報告收尾（舊語料基準）：step2_report 加評審檔 → MILESTONES Result → `rag-reviewer`。要在 D 之前完成，讓新舊數字分開。
