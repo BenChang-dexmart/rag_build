@@ -73,6 +73,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - [x] Select-2 選型解析修正（Fable 線 B，提前到 11/24 下午；Opus high；CPU 規則 R1–R4）→ `docs/briefs/2026-11-24/select2.result.md` 2026-11-24
     - 6e1626a／303b86c／99b8728／dc93b85／c59ae34（s3→s4→s5→s2→s1），只在 CPU 上驗證（entails 設為通過、強制走 selection）：dev_sel R1 13→0、R2 14→0、R4 2→0，ai_dev R4 2→0，R3 退步 0；判為正確 dev_sel 8→24、ai_dev 4→8；作答 28→22（HEAD 有 7 題少讀條件而答錯，現改為轉人工；ds-012 從轉人工改為答對）。16 題轉人工，原因是規格表缺少屬性欄位（答案鍵有型號，需補欄位）。審核 `reviews/2026-11-24-Select2-code.md` 的 4 個 🟡 已修：型號名稱遮罩、矛盾的額定值算未判定、手冊涵蓋範圍題不解析、`final` 優先。修正後 R1–R4 仍為 0，解析變動 30 題，測試 284 過、1 既有失敗。
     - PM 決定 2026-11-24（操作員授權，「不講錯」排第一）：`flow.ask` 在 selection 回傳 `final=True` 的轉人工時，以轉人工為準，不保留 fact 的回覆；item 13 只針對這個情況修改。route 0 變；selection_params 5 題（額定值範圍改 between）。測試 281 過、1 既有失敗。待 reviewer；評分程式 R4 未列型號規則有修改，需要審核。
+  - [x] dev_overlap 30 題 2026-11-24（456f934；產品手冊 20／共用手冊系列章 10，每題附陷阱引文；check 0 錯、PDF 抽查 6 題全過；答案鍵未經第二人審）→ `eval/overlap/`
+    - 待工程部：DEV 站號 09-19 vs SW2 撥碼（依版本）；LC1 09-22～09-32 保留 vs §5.4 用 09-26；17.11 TwinCAT 範例未寫適用產品（01-11／09-32 預設值、鮑率參數）；EV slave ID SW1 vs 預設 17(11h)；DEV 09-27 推算 TPDO3／4 應 01h vs 表列 FEh（未確認）。
   - [ ] GPU S3b 開發場（dev_proto／dev_neg 關開＋dev S3B 開；開發題 only）→ `docs/briefs/2026-11-24/gpu_s3b.result.md`
   - [ ] S3b 引用範圍核對（開關 `DEXRAG_S3B` 預設關；第 1 場回覆重放＋今晚開發場啟動器，Opus high）→ `docs/briefs/2026-11-24/s3b.result.md`
   - [ ] 第 1 場封存組錯誤與未答分類（sealed-judge，只回題號與類別）→ `docs/gpu1-miss-classes-2026-11-24.md`
