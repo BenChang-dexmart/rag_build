@@ -173,4 +173,4 @@ DEXRAG_MVP=3 python3 eval/flow1/data1_report.py      # 預設 --run gpu_job/data
 
 ## 十、審核
 
-需要 `reviewer`：啟動器、主機 job 與報告程式都有改動。範圍是 `flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/{upload_check.py,data1_index_check.py,data1_report.py,data1_index.json,test_job.py}`，commits `90c4980`、`96d1649`、`3ec7499`。
+需要 `reviewer`：啟動器、主機 job 與報告程式都有改動。範圍是 `flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/{upload_check.py,data1_index_check.py,data1_report.py,data1_index.json,test_job.py}`，commits `90c4980`、`96d1649`、`3ec7499`（啟動用）與 `becf890`（只改本機報告腳本，跑完後用主 repo 執行）。
