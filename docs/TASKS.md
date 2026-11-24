@@ -68,7 +68,9 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - 操作員 2026-11-24 11:55「請你負責這專案並持續優化這專案自動分配模型跟effort 我6點下班」。12:00 開三條（模型／effort 由 PM 定）：
   - [x] dev_neg 負例開發題 40 題 2026-11-24（6b5489b、70220ab；CLARIFY 16／ABSTAIN 14／PASS 10；引文 312 逐字、PDF 抽查 8 題 0 找不到；expected 未經第二人審）→ `eval/proto/dev_neg.jsonl`
     - 出題者發現：dp-025 依系列不同 → PM 改 CLARIFY（haiku-worker）；待工程部確認：Inhibit time 0.1 µs／0.1 ms 在 DEV／BVP 與 M0X／OMSX 間對調；CANopen 手冊 TwinCAT 範例鮑率參數 09-22 vs DEV 通訊手冊 09-20；LC1 RS485 鮑率 09-20 可設 230400 vs 規格書 115200。
-  - [ ] dev_sel 選型開發題約 40 題（Fable 線 B；新出題者，Opus high）→ `eval/sel/dev_sel.jsonl`
+  - [x] dev_sel 選型開發題 40 題 2026-11-24（4490ccb、16e733a；10／10／5／5／5／5，型號 23 款，引文 282；check 0 錯、PDF 抽查 8 題 0 失敗；答案鍵未經第二人審）→ `eval/sel/dev_sel.jsonl`；待工程部：OMS2 型號代碼通訊對應、EV K045CQ 中 24 V／英 12 V、AFS U500RA 回生放電。
+  - [ ] Select-2 選型解析修正（Fable 線 B，提前到 11/24 下午；Opus high；CPU 規則 R1–R4）→ `docs/briefs/2026-11-24/select2.result.md`
+  - [ ] GPU S3b 開發場（dev_proto／dev_neg 關開＋dev S3B 開；開發題 only）→ `docs/briefs/2026-11-24/gpu_s3b.result.md`
   - [ ] S3b 引用範圍核對（開關 `DEXRAG_S3B` 預設關；第 1 場回覆重放＋今晚開發場啟動器，Opus high）→ `docs/briefs/2026-11-24/s3b.result.md`
   - [ ] 第 1 場封存組錯誤與未答分類（sealed-judge，只回題號與類別）→ `docs/gpu1-miss-classes-2026-11-24.md`
 - [x] 2026-11-24 GPU 開發場 1（8f3343a＝批 1＋批 2；09:32–11:31，1.97 h，約 US$6.4 估計，stopped）→ `docs/briefs/2026-11-24/gpu_dev1.result.md`
