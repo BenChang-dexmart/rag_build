@@ -65,18 +65,32 @@
 
 ```bash
 cd /data/Dexmart/rag
-FREEZE=$(git rev-parse master)          # 記下這個 commit；必須包含 835af4f（--final1）
-git merge-base --is-ancestor 835af4f "$FREEZE" && echo "has --final1"
-# 1. index 會不會變：建 index 的程式與語料，從 data1 的 index（00227ab）到凍結點有沒有改動（空 = 沒改）
-git diff --stat 00227ab "$FREEZE" -- corpus_v3 ingest.py lookup_v3.py spec_v3.py cases.py graph1.py graph_r.py graph_r2.py eval/reason1/spec_parts eval/graph1/parts
+FREEZE=$(git rev-parse master)          # 記下這個 commit
+APPROVED=<reviewer 判「可以合併」的啟動器 commit>   # 目前是 835af4f；審核若有修正就換成最後通過的那個
+git merge-base --is-ancestor "$APPROVED" "$FREEZE" && echo "has the approved launcher"
+# 1. index 會不會變：建 index 的資料與程式，從 data1 的 index（00227ab）到凍結點的改動
+git diff --stat 00227ab "$FREEZE" -- corpus.json corpus_v3 ingest.py lookup_v3.py spec_v3.py cases.py graph1.py graph_r.py graph_r2.py \
+  mvp4.py mvp_index.py retrieve.py reason.py verify.py eval/reason1/spec_parts eval/reason1/sheet_dev.jsonl \
+  eval/reason1/cases_seed.jsonl eval/graph1/parts eval/graph1/parts_r eval/graph1/parts_r2
+# 2b. 引擎在主機上會不會讀到 tgz 以外的 index 檔：e27354f 之後新增的 index 路徑（空 = 沒有）
+git diff e27354f "$FREEZE" -- '*.py' ':!eval' | grep -E '^\+' | grep -E 'index_mvp3/|index/'
 python3 eval/flow1/data1_index_check.py   # 主 repo 的 index 仍等於 data1_index.json（應印 "index = data1_index.json (9 files, 1834 chunks)"）
-# 2. 啟動用 worktree 移到凍結點（index_mvp3、index 是指向主 repo 的 symlink）
+# 3. 啟動用 worktree 移到凍結點（index_mvp3、index 是指向主 repo 的 symlink）
 git -C /data/tmp/dx/final1 checkout -q --detach "$FREEZE"
 git -C /data/tmp/dx/final1 log --oneline -1
-# 3. 凍結點的本機全套檢查（不看時間、不連線；最後一行應為 "final1 local check passed"）
+# 4. 凍結點的本機全套檢查（不看時間、不連線；最後一行應為 "final1 local check passed"）
 FLOW1_REPO=/data/tmp/dx/final1 bash /data/tmp/dx/final1/flow1s2_launch.sh --upd1 --gpu1 --final1 --local
 ```
 
+- **啟動器審核要在 11/26 12:00 前結案**。若到時審核還有修正沒合併，由 PM 決定能不能在凍結後只合併啟動器的修正（`flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/*`），不能讓 12:00 的 master 默默少了審核過的修正。
+- 第 1 步的清單是依 builder 實際開啟的輸入與 import 整理的（2026-11-25 查）。
+  - builder 讀的資料：`corpus_v3/`（含 `product_registry.json`）、`corpus.json`、`eval/reason1/{spec_parts,sheet_dev.jsonl,cases_seed.jsonl}`、`eval/graph1/{parts,parts_r,parts_r2}`。
+  - builder import 的模組：`ingest`、`verify`、`mvp4`、`mvp_index`、`retrieve`、`reason`、`spec_v3`、`lookup_v3`、`graph1`、`graph_r`。
+  - 只有 `mvp4.py`、`mvp_index.py`、`retrieve.py`、`reason.py`、`verify.py` 有改動時：builder 只用 `mvp4.has` 等少數函式。先確認被改的函式 builder 沒用到；有用到就照下面重建比對。
+  - 2026-11-25 在 HEAD `63b9721` 查過：只有 `mvp4.py` 改了（FT-3a／3b：`exact()` 新增一個預設關閉的參數、回答時 `block()` 的標籤），builder 只呼叫 `mvp4.has`，沒有改到。所以 index 不變，`data1_index_check` 也通過。
+- 第 2b 步（這是 FT-3a／3b 程式第一次上 GPU）：主機的 `index_src` 只有 tgz 那幾個檔（`index_mvp3/{chunks,blocks}.jsonl`、`report.json`、`cleaned/`、`index/*.json[l]`）。
+  - 2026-11-25 在 `63b9721` 查過：新程式 `series_check.py`、`scope.py` 只讀 `corpus_v3/product_registry.json`（git 追蹤、跟著 engine.tgz 走），沒有新的 index 路徑。
+  - 凍結點若有輸出，先確認那個檔在 tgz 清單裡，不在就不能開。
 - 若 worktree 不在：`git worktree add --detach /data/tmp/dx/final1 "$FREEZE" && ln -s /data/Dexmart/rag/index_mvp3 /data/tmp/dx/final1/index_mvp3 && ln -s /data/Dexmart/rag/index /data/tmp/dx/final1/index`。
 - 主 repo 有其他人未提交的檔案（例如 `eval/facttable1/*.py`），啟動器會以 uncommitted changes 拒絕，所以**一定用 worktree**。
 - 若第 1 步的 diff **不是空的**（凍結點改了語料或建 index 的程式）：
@@ -86,6 +100,9 @@ FLOW1_REPO=/data/tmp/dx/final1 bash /data/tmp/dx/final1/flow1s2_launch.sh --upd1
   4. 這屬於凍結後的變更，要先交 reviewer。
 
 ## 七、11/27 00:00 以後的指令順序
+
+- 23:30 前：`AWS_PROFILE=isaac aws sts get-caller-identity` 確認 AWS 登入沒過期（11/24 夜曾提醒 SSO 可能在夜裡過期；過期要操作員 `aws sso login`）。
+- 本機整晚要開著：watcher、SSM tunnel 都在這台。
 
 ```bash
 git -C /data/tmp/dx/final1 log --oneline -1          # 應為 $FREEZE
@@ -112,10 +129,14 @@ python3 eval/flow1/gate2_inputs.py /data/final1-sealed/run/out /data/final1-seal
 ```
 
 - 報告與輸入的欄位名沿用 data1 場的寫法（`changed_vs_dev2`），這裡的實際對照組是 data1 場。`dev_table` 整組再交評一次。
+- `gate2_inputs.py` 印出的 `old_off` 要是 `sealed_fact` 250/250、`sealed_scenario` 115/115，錯誤 0。不是的話，在報告寫明少了幾題。
+- **封存題全部重評，不沿用 gpu1 的判決**：sealed-judge 對 365 題逐題評分。
+  - 判定規則寫進 sealed-judge 的 brief：題目檔裡的 id，若沒有列、是錯誤列或回覆是空的，就列為 missing，算未答。
+  - 只有 sealed-judge 讀題目檔，所以 missing id 清單只能由它產出；PM 只看數字與 id。
 - sealed-judge 的輸入：
   - `/data/final1-sealed/run/judge_input/old_off.sealed_fact.jsonl`（250 列），題目檔 `/data/mvp10-sealed/mvp10_holdout.jsonl`；
   - `/data/final1-sealed/run/judge_input/old_off.sealed_scenario.jsonl`（115 列），題目檔 `/data/flow1-sealed/scenario/questions.jsonl`；
-  - 對照組是 gpu1 場的 `/data/gpu1-sealed/run/judge_input/old_off.*.jsonl` 與它的判決。
+  - before／after 的「before」是 gpu1 場（`/data/gpu1-sealed/run/judge_input/old_off.*.jsonl`）**已評好的通過數**，只用來比較，不沿用到本場任何一題。
 - Gate-3 不在本場。只有在進場條件全部成立、而且操作員同意時，才另開一場。
 
 ## 九、離線驗證（2026-11-25，本機，無 GPU）
