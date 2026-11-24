@@ -88,6 +88,25 @@ def _chapter(title: str) -> str:
     return f"第 {m[1]} 章 {m[2]}" if m else title.strip()
 
 
+@functools.cache
+def _unconfirmed_chapters() -> tuple[tuple[str, tuple[str, ...]], ...]:
+    """Registry canopen.unconfirmed_chapters: (name, chapter numbers) whose series the manual never states (DA-03)."""
+    spec = _registry()[SHARED].get("unconfirmed_chapters", {})
+    return tuple((name, tuple(nums)) for name, nums in spec.items())
+
+
+def unconfirmed(passage: dict) -> str:
+    """Data-Fix-1 DA-03: the name of the unconfirmed chapter a shared-manual passage lies in ('CiA 402'), else ''.
+    A chunk: its chapter or section number (section_path[0], [1]); a Lookup row: the number of its section heading."""
+    if family(passage) != SHARED:
+        return ""
+    titles = ([passage.get("section_title") or ""] if str(passage.get("chunk_id") or "").startswith("L")
+              else (passage.get("section_path") or [""])[:2])
+    nums = [m[1] for t in titles if (m := re.match(r"\s*(\d+(?:\.\d+)*)", t))]
+    return next((name for name, chs in _unconfirmed_chapters() for n in nums for ch in chs
+                 if n == ch or n.startswith(ch + ".")), "")
+
+
 def label(passage: dict, chapter: bool = False) -> str:
     """Fact-Table-1 FT-1: whom a passage applies to, as the model sees it next to the passage. From passage_scope and
     the registry's canopen.product_chapters only: a series chapter -> 'DEV 系列' (a series with no family yet:
@@ -95,12 +114,15 @@ def label(passage: dict, chapter: bool = False) -> str:
     'BVP 產品手冊'; "" when the passage's manual is not in the corpus. A general passage (Fable 2026-11-24, decision
     section 3.4: never 全部系列): the shared manual -> 'CANopen 手冊通用章（DEV、BVP、M0X、OMSX）' (the series of
     product_chapters); a protocol manual -> 'CiA 402 協定手冊' (its first alias); another manual -> its family's
-    product manual ('OMX 產品手冊'), else its title."""
+    product manual ('OMX 產品手冊'), else its title. Data-Fix-1 DA-03: a shared-manual chapter in the registry's
+    unconfirmed_chapters (CiA 402: 16.2, 16.3, 17) -> 'CANopen 手冊 CiA 402 章（適用系列待確認）'."""
     sc = passage_scope(passage)
     if not sc:
         fam = family(passage)
         spec = _registry().get(fam) or {}
         if fam == SHARED:
+            if u := unconfirmed(passage):  # DA-03: never a series list for a chapter that names none
+                return f"{shared_name()} 手冊 {u} 章（適用系列待確認）"
             return f"{shared_name()} 手冊通用章（{'、'.join(name for name, _, _ in _chapters())}）"
         if spec.get("kind") == "protocol":
             return f"{spec['aliases'][0]} 協定手冊"

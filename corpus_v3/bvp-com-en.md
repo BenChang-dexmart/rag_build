@@ -421,7 +421,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | Register | No. | Field name | Description | Range |
 |---|---|---|---|---|
 | 4600h | 1 | Motor State | Motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
-| 4061h [手冊不一致：4061h is out of sequence between 4600h and 4602h] | 2 | Alarm No. | The present alarm code of motor. | Refer to “A1 -Alarm”. |
+| 4601h[原印 4061h，依同頁前後 4600h、4602h 與 DEV-COM-EN p46 監視資料 4601h 修正] | 2 | Alarm No. | The present alarm code of motor. | Refer to “A1 -Alarm”. |
 | 4602h | 3 | Op. Data No. | The current operation data No. of motor set by D0/D1.<br>No. = D1*1 + D0 | 0~3 |
 | 4603h | 4 | CMD Speed | Target speed of the motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
 | 4604h | 5 | Speed | The current speed of motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
@@ -722,8 +722,6 @@ Advanced operation data
 | 09-23 ~ 09-25 | Reserved | 0916h ~ 0918h | 4516h ~ 4518h | Reserved | - | - | - |
 | 09-26 | CANOpen PDO Mapping | 0919h | 4519h | 0 = PDO Mapping 1, please refer to CANOpen manual for details. | 0 | D | S/D/P |
 | 09-27 | CANOpen TPDO Trigger | 091Ah | 451Ah | Bit0~3: TPDO1<br>Bit4~7: TPDO2<br>Bit8~11: TPDO3<br>Bit12~15: TPDO4<br>0 = Asynchronous (upon receipt of the matting TPDO)<br>1 ~ 4 = 1 to 4 SYNC signal received | 4352 | D | S/D/P |
-
-5 = Asynchronous (upon receipt of TPDO1)<br>6 = Asynchronous (upon receipt of TPDO2)<br>7 = Asynchronous (upon receipt of TPDO3)<br>8 = Asynchronous (upon receipt of TPDO4)<br>9= ASYNC 10ms, 10= ASYNC 25ms, 11= ASYNC 50ms, 12= ASYNC 100ms, 13= ASYNC 250ms, 14= ASYNC 500ms, 15= ASYNC 1000ms
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |
 |---|---|---|---|---|---|---|---|
@@ -1290,7 +1288,7 @@ Alarm error code register
 | Type | register |
 |---|---|
 | Dynamic data | 0003h |
-| Monitor data | 4061h |
+| Monitor data | 4601h[原印 4061h，依同份 p15 監視資料表（前後 4600h、4602h）修正] |
 
 ALM LED
 The blink count of ALM-LED indicates the alarm error code.

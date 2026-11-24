@@ -1500,7 +1500,7 @@ NOTE 若目標轉速超過上限/下限設定，目標轉速會被強制設為�
 |4|3F0Ch|
 |5|3F0Dh|
 |6|3F0Eh|
-|7|3F0Fhh|
+|7|3F0Fh[原印 3F0Fhh，依同表 3F08h～3F0Eh 寫法修正]|
 #### 5.4.4. 脈波頻率 PFM 調速
 
 <!-- fig doc_id=ev-um page=20 id=p20-f1 kind=wiring -->

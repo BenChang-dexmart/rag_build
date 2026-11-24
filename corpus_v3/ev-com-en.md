@@ -418,17 +418,15 @@ Register for users to monitor the operation data through communication (RS232/RS
 | Register Hex | Field name | Description | Range |
 |---|---|---|---|
 | 4600h | Motor state | The current motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT (SERVO OFF)<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING |
-| 4061h | Alarm code | The present alarm codes | Refer to “A1 -Protect and alarm code” |
+| 4601h[原印 4061h，依 EV 使用手冊 ev-um p47 Alarm No. 4601h 與同頁前後 4600h、4602h 修正] | Alarm code | The present alarm codes | Refer to “A1 -Protect and alarm code” |
 | 4602h | Operation data No. | The current operation data No. set by the M0, M1, M2 input. | 0~7 |
 | 4603h | Command speed | The target speed of the operation. | Positive for CW operation, negative for CCW operation. |
 | 4604h | Motor speed | The current speed of the motor. | -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = stop |
 | 4605h | Direct I/O status | A binary bit field that each bit as an I/O state. | 0 = OFF |
 
-bit0=X1, bit1=X2, bit2=X3, bit3=X4, bit4=X5, bi5~bit7=NA, bit8=Y1, bit9=Y2, bit9=YH, bit10~15=NA.
-1 = ON
-
 | Register Hex | Field name | Description | Range |
 |---|---|---|---|
+|  |  | bit0=X1, bit1=X2, bit2=X3, bit3=X4, bit4=X5, bi5~bit7=NA, bit8=Y1, bit9=Y2, bit9=YH, bit10~15=NA. | 1 = ON |
 | 4606h | Output power | The current output power of the drive. | 0 ~ 65535 W |
 | 4607h | DC BUS voltage | The current DC bus voltage | 0 ~ 65535 (0.01VDC) |
 | 4608h | Output % | The current output voltage %<br>+: The output torque and the motor operation direction are the same.<br>-: The output torque and the motor operation direction are opposite. | -1000 ~ +1000 (0.1%) |
@@ -602,7 +600,6 @@ Register (hex)
 |---|---|---|---|---|---|---|---|
 | 09-09 | Modbus RTU C3.5 | 0908h | 4508h | Minimum silent interval setting:<br>0=1.75ms<br>1=1.50ms<br>2=1.25ms<br>3=1.00ms<br>4=0.75ms<br>5=0.50ms | 0 | C | S/D/P |
 
-Register (hex)
 | ID | Field name | EEP | RAM | Description | Default | Effective | Mode |
 |---|---|---|---|---|---|---|---|
 | 09-10 | COMM error alarm action | 0909h | 4509h | Action when communication error alarm occurs.<br>0: Fault (motor stops)<br>1: Clear NET-IO<br>2: Fault + clear NET-IO | 0 | C | S/D/P |

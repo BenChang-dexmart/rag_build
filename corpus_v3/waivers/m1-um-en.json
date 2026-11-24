@@ -1,15 +1,9 @@
 [
  {
-  "check": "C2",
-  "page": 6,
-  "match": "running header/footer line: '0.14'",
-  "reason": "0.14 is part of the CN6 wire spec '0.14 ~ 0.34mm²' printed in the body; the header/footer pattern '#.##' matches it by accident."
- },
- {
   "check": "C11",
   "page": 7,
-  "match": "raster figure p7-f1: numbers differ from the second read: block only ['23.46', '32.62', '62.9', '65.9', '72.3', '90.0']",
-  "reason": "The bottom and side views on p7 (65.9, 90.0, 62.9, 72.3, 23.46, 32.62) have no gate figure of their own and lie outside the p7-f1 crop; Claude read them on the page render and they are kept in the block. Numbers inside the crop agree with the second read."
+  "match": "raster figure p7-f1: numbers differ from the second read: block only ['2', '23.46', '3', '32.62', '62.9', '65.9', '72.3', '90.0']",
+  "reason": "The bottom and side views on p7 (65.9, 90.0, 62.9, 72.3, 23.46, 32.62, and the connector labels CN2 / CN3 printed on the front view, audit DA-10) have no gate figure of their own and lie outside the p7-f1 crop (bbox y 158–367 pt; the front view is below it); Claude read them on the page render and they are kept in the block. Numbers inside the crop agree with the second read."
  },
  {
   "check": "C11",
@@ -47,8 +41,34 @@
   "match": "p18-f3: numbers differ from the second read: block only [], read2 only ['2']",
   "reason": "Checked on the crop: the formula divisor '/ 2' is printed once per Throttle Map V formula (p18-f1/f2 once, p18-f3 twice) and the block carries each; the second read lists one extra '2'."
  },
- {"check": "C4", "page": 14, "match": "number '0403' in cleaned text", "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"},
- {"check": "C4", "page": 14, "match": "number '4003' in cleaned text", "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"},
- {"check": "C9", "page": 14, "match": "token '0403h' is not printed", "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"},
- {"check": "C9", "page": 14, "match": "token '4003h' is not printed", "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"}
+ {
+  "check": "C4",
+  "page": 14,
+  "match": "number '0403' in cleaned text",
+  "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"
+ },
+ {
+  "check": "C4",
+  "page": 14,
+  "match": "number '4003' in cleaned text",
+  "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"
+ },
+ {
+  "check": "C9",
+  "page": 14,
+  "match": "token '0403h' is not printed",
+  "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"
+ },
+ {
+  "check": "C9",
+  "page": 14,
+  "match": "token '4003h' is not printed",
+  "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條（M1 加速時間 04-01~04-04 共 4 個 ID，EEP／RAM 結尾為 0403h／4003h，同表 03-01~03-04＝0300h~0303h、04-05 起於 0404h，同 R6；原印 0404h／4004h 寫在 [原印 …] 註記）"
+ },
+ {
+  "check": "C3",
+  "page": 14,
+  "match": "1 chars missing: 4",
+  "reason": "依 2026-11-23 修正清單修正，見 manual-fixes-2026-11-23.json 第 R7 條：04-01~04-04 結尾位址原印 0404h／4004h，表格列改為 0403h／4003h，原印值只留在 [原印 …] 註記（註記不計入 C3），故頁面少一個印出的「4」。2026-11-24 Data-Fix-1 刪除 p14 排版原文段（原本由它補足此字元）後才出現。"
+ }
 ]

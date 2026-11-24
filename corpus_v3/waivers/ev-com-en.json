@@ -1,0 +1,5 @@
+[
+ {"check": "C4", "page": 14, "match": "number '4601' in cleaned text", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-15 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"},
+ {"check": "C4", "page": 14, "match": "PDF number '4061' missing", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-15 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"},
+ {"check": "C9", "page": 14, "match": "token '4601h' is not printed", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-15 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"}
+]

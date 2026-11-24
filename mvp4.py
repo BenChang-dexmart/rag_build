@@ -90,6 +90,9 @@ def lookup_recs() -> dict[str, dict]:
 
 
 SUBHEADER_CELL = re.compile(r"bit\s*\d+|upper|lower|上位|下位", re.I)
+# Data-Fix-1 DA-10: a dimension name the cleaner inferred (`[判讀] mounting hole pitch`, Fact-4) is not printed in the
+# manual; the model reads it marked as such, the passage text (search, quote check) keeps the original tag
+JUDGED_TAG, JUDGED_SHOWN = "[判讀]", "[推測名稱，非手冊印字]"
 
 
 def _subheader(r: dict) -> bool:
@@ -102,15 +105,16 @@ def _subheader(r: dict) -> bool:
 @functools.cache
 def no_pairs() -> frozenset[str]:
     """FT-1 review (reviews/2026-11-24-FactTable1-code.md 🟡 1): Lookup rows whose 欄名=值 line would pair a cell with
-    the wrong column name, so block() leaves the line out: a header with an empty or repeated name, a sub-header row,
-    or a row after a sub-header row of the same table (same manual, page and header)."""
-    out, prev = set(), None
+    the wrong column name, so block() leaves the line out. Data-Fix-1: lookup_v3 now gives each row the names its cells
+    pair with (`names`: a sub-header's Bit names, repeated names numbered) and block() skips a cell whose name is
+    empty, so only what stays unresolved is left out: names repeated or fewer than the cells, or a row that is itself
+    a sub-header."""
+    out = set()
     for rid, r in lookup_recs().items():
-        names = [h.strip() for h in r["header"]]
-        same = prev is not None and (prev["doc_id"], prev["page"], prev["header"]) == (r["doc_id"], r["page"], r["header"])
-        if not all(names) or len(set(names)) < len(names) or _subheader(r) or (same and _subheader(prev)):
+        names = [h.strip() for h in r.get("names") or r["header"]]
+        given = [x for x in names if x]
+        if len(set(given)) < len(given) or len(names) < len(r["row"]) or _subheader(r):
             out.add(rid)
-        prev = r
     return frozenset(out)
 
 
@@ -196,8 +200,12 @@ def passage(cid: str, by_id: dict[str, dict]) -> dict:
         r = lookup_recs()[cid]
         title = next(c["title"] for c in by_id.values() if c["doc_id"] == r["doc_id"])
         text = "| " + " | ".join(r["header"]) + " |\n| " + " | ".join(r["row"]) + " |"
+        pages = r.get("pages") or [r["page"], r["page"]]  # Data-Fix-1 DA-05: a row continued on the next page
+        if r.get("notes"):  # DA-09: the note lines printed under the row's table
+            text += "\n" + "\n".join(r["notes"])
+            pages = [pages[0], max(pages[-1], r["note_page"])]
         return {"chunk_id": cid, "doc_id": r["doc_id"], "title": title, "section_title": r["section"],
-                "pages": [r["page"], r["page"]], "text": text}
+                "pages": pages, "text": text}
     a, *b = (by_id[x] for x in cid.split("+"))
     return a if not b else a | {"text": a["text"] + "\n" + b[0]["text"], "pages": [a["pages"][0], max(a["pages"][-1], b[0]["pages"][-1])]}
 
@@ -210,11 +218,13 @@ def block(i: int, c: dict) -> str:
     import scope
     head = f"[{i}] {c['title']} / {c.get('section_title') or ''} (pages {c['pages'][0]}-{c['pages'][-1]})"
     row = lookup_recs().get(c.get("chunk_id") or "") if str(c.get("chunk_id") or "").startswith("L") else None
+    text = c["text"].replace(JUDGED_TAG, JUDGED_SHOWN)  # Data-Fix-1 DA-10: a cleaner's dimension name, marked as such
     if row:
-        pairs = "" if row["id"] in no_pairs() else "\n" + "；".join(f"{h}={v}" for h, v in zip(row["header"], row["row"]) if v.strip())
-        return f"{head}\n[適用：{scope.label(c, chapter=True)}]\n{c['text']}{pairs}"
+        names = row.get("names") or row["header"]
+        pairs = "" if row["id"] in no_pairs() else "\n" + "；".join(f"{h}={v}" for h, v in zip(names, row["row"]) if v.strip() and h.strip())
+        return f"{head}\n[適用：{scope.label(c, chapter=True)}]\n{text}{pairs}"
     applies = scope.label(c)
-    return f"{head}{'｜適用：' + applies if applies else ''}\n{c['text']}"
+    return f"{head}{'｜適用：' + applies if applies else ''}\n{text}"
 
 
 def messages(question: str, chunks: list[dict]) -> list[dict]:
@@ -622,6 +632,7 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         return "passage out of range"
     c = chunks[claim["passage"] - 1]
     c = c | {"text": retrieve.with_printed(c["text"])}  # operator 2026-11-23: a [原印 X] row matches as corrected or as printed
+    claim["quote"] = claim["quote"].replace(JUDGED_SHOWN, JUDGED_TAG)  # DA-10: the shown marker stands for [判讀]
     quote = mvp_index.ws(retrieve.opened(claim["quote"]).replace("\\n", " "))  # models sometimes write a cell break as a literal \n
     if (segs := [x for x in re.split(r"\s*(?:\.\.\.|…)\s*", quote) if x]) and len(segs) > 1:
         # PH-8: a quote that skips cells with "..." stands for the one passage line holding every piece, in order

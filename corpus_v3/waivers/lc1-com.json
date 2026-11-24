@@ -5,5 +5,10 @@
  {"check": "C3", "page": 18, "match": "chars not on this PDF page outside figures: k", "reason": "2026-11-23 regen: the new edition breaks p18/p19 inside the 06-01 ~ 06-06 rows, whose 描述 option list is one merged cell. R6a/R6f copy the full list into the p18 rows 06-01/06-02; its letter k (EBRAKE, EBRAKE/ALM-RST) is printed only on p19. Checked on page images p18/p19."},
  {"check": "C4", "page": 14, "match": "number '4003' in cleaned text", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 26 條（04-01~04-04 RAM ~4004h→~4003h，依同份 RAM = EEP + 3C00h；原印寫在 [原印 …] 註記）"},
  {"check": "C4", "page": 14, "match": "PDF number '4004' missing", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 26 條（04-01~04-04 RAM ~4004h→~4003h，依同份 RAM = EEP + 3C00h；原印寫在 [原印 …] 註記）"},
- {"check": "C9", "page": 14, "match": "token '4003h' is not printed", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 26 條（04-01~04-04 RAM ~4004h→~4003h，依同份 RAM = EEP + 3C00h；原印寫在 [原印 …] 註記）"}
+ {"check": "C9", "page": 14, "match": "token '4003h' is not printed", "reason": "依操作員 2026-11-23 規則修正，見 manual-fixes-2026-11-23.json 第 26 條（04-01~04-04 RAM ~4004h→~4003h，依同份 RAM = EEP + 3C00h；原印寫在 [原印 …] 註記）"},
+ {"check": "C3", "page": 14, "match": "1 chars missing: 加", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-18 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"},
+ {"check": "C4", "page": 32, "match": "number '5.3' in cleaned text", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-16 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"},
+ {"check": "C4", "page": 32, "match": "PDF number '6.3' missing", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-16 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"},
+ {"check": "C4", "page": 32, "match": "PDF number '6.4' missing", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-17 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"},
+ {"check": "C9", "page": 32, "match": "token '5.3' is not printed", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-16 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"}
 ]

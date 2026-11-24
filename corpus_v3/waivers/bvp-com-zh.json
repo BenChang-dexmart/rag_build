@@ -1,1 +1,6 @@
-[{"check": "C10", "page": 8, "match": "row 1 col 2 '資料' printed under column 1", "reason": "Header word 資料 also starts the 資料 field rows in the first column of the same frame tables, so the single-occurrence column heuristic places the header on the wrong column. Same pattern as lc1-com p5 (spot-checked correct)."}]
+[
+ {"check": "C10", "page": 8, "match": "row 1 col 2 '資料' printed under column 1", "reason": "Header word 資料 also starts the 資料 field rows in the first column of the same frame tables, so the single-occurrence column heuristic places the header on the wrong column. Same pattern as lc1-com p5 (spot-checked correct)."},
+ {"check": "C4", "page": 16, "match": "number '4601' in cleaned text", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-12 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"},
+ {"check": "C4", "page": 16, "match": "PDF number '4061' missing", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-12 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"},
+ {"check": "C9", "page": 16, "match": "token '4601h' is not printed", "reason": "依 Data-Fix-1 修正清單修正，見 docs/manual-fixes-2026-11-24.json 第 DF1-12 條；原印值寫在同格 [原印 …] 註記，verify 比對前會剝掉註記"}
+]

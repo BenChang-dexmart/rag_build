@@ -988,7 +988,6 @@ OFF
 ### Mounting Dimension of E.00
 
 - Vertical Installation
-- Horizontal Installation
 
 <!-- fig doc_id=ev-ss-en page=19 id=p19-f1 kind=dimension -->
 [圖] Mounting Dimension of E.00
@@ -1015,6 +1014,8 @@ CN2 MB
 CN3 B- B+ DC+
 CN4 COMM
 <!-- /fig -->
+
+- Horizontal Installation
 
 <!-- page 20 -->
 

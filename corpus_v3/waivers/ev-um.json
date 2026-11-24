@@ -32,8 +32,8 @@
  {
   "check": "C3",
   "page": 20,
-  "match": "chars missing: 上限",
-  "reason": "Graph label clipped by the figure box; kept in the block."
+  "match": "chars missing: h上限",
+  "reason": "Graph label clipped by the figure box; kept in the block.；h：3F0Fhh 依 docs/manual-fixes-2026-11-24.json 第 DF1-19 條修正為 3F0Fh（Data-Fix-1）"
  },
  {
   "check": "C3",

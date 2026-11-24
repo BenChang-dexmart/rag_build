@@ -176,7 +176,15 @@
      "oms1"
     ]
    },
-   "product_chapters_source": "Batch-1 b1 (2026-11-24): the series the manual lists ('支援產品系列: DEV、BVP、M0X、OMSX', canopen-zh line 4) name its product chapters (9-11 DEV, 12 M0X, 13 BVP, 14 OMSX). OMSX -> oms1: its 1008h device name prints 01-OMS1C-N010RE. M0X prints 01-M1S-K010R, not a registry alias: no family (UNKNOWN), so its chapter is never added for a named product."
+   "product_chapters_source": "Batch-1 b1 (2026-11-24): the series the manual lists ('支援產品系列: DEV、BVP、M0X、OMSX', canopen-zh line 4) name its product chapters (9-11 DEV, 12 M0X, 13 BVP, 14 OMSX). OMSX -> oms1: its 1008h device name prints 01-OMS1C-N010RE. M0X prints 01-M1S-K010R, not a registry alias: no family (UNKNOWN), so its chapter is never added for a named product.",
+   "unconfirmed_chapters": {
+    "CiA 402": [
+     "16.2",
+     "16.3",
+     "17"
+    ]
+   },
+   "unconfirmed_chapters_source": "Data-Fix-1 DA-03 (PM 2026-11-24): chapters with no manual evidence of which series they apply to. Ch. 17 (CIA402) opens with the CiA 402 standard only; 16.2/16.3 are the CiA 402 PDO mappings; no series OD (ch. 9-14) lists 6040h; revision note p2 '8.0 新增 OMSX 和 Cia402 說明'. Labelled '適用系列待確認', never a series list, until engineering confirms (docs/data-audit-2026-11-24.md DA-03, section 9 item 2)."
   },
   "cia402": {
    "aliases": [

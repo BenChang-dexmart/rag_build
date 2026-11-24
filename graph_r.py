@@ -111,6 +111,13 @@ def _read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text("utf-8").splitlines() if line.strip()]
 
 
+def fragments(rows: list[dict]) -> list[dict]:
+    """Data-Fix-1: a Lookup record merged from rows printed on two pages, split back into one row per page (same id),
+    so every edge quotes text printed on its own page as before the merge."""
+    return [{**r, "page": part["page"], "row": part["row"], "pages": None, "parts": None}
+            for r in rows for part in (r.get("parts") or [{"page": r.get("page"), "row": r.get("row", [])}])]
+
+
 def _flat(row: dict) -> str:
     return " ".join(str(x) for x in [*row.get("header", []), *row.get("row", [])])
 
@@ -580,7 +587,7 @@ def _merge_exact(edges: list[dict]) -> list[dict]:
 
 
 def build() -> dict:
-    lookup_rows = _read_jsonl(LOOKUP) or lookup_v3.load()
+    lookup_rows = fragments(_read_jsonl(LOOKUP) or lookup_v3.load())
     spec_rows = _read_jsonl(SPEC) or spec_v3.load()
     candidates, drops = derive(lookup_rows, spec_rows)
     kept = _merge_exact(candidates)

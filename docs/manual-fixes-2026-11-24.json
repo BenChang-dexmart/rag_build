@@ -1,0 +1,154 @@
+[
+ {
+  "no": "DF1-1",
+  "doc_id": "dev-com-en",
+  "page": 16,
+  "printed": "4061h",
+  "correct": "4601h",
+  "basis": "Data-Fix-1 DA-02（PM 2026-11-24：中英同步）。(b) 中文版 DEV-通訊手冊 p16 M1 報警 No. 4601h（清單第 37 條）；同份 p46 監視資料 M1 4601h；(c) 同頁前後 4600h、4602h"
+ },
+ {
+  "no": "DF1-2",
+  "doc_id": "dev-com-en",
+  "page": 17,
+  "printed": "4A61h",
+  "correct": "4A01h",
+  "basis": "Data-Fix-1 DA-02。(b) 中文版 DEV-通訊手冊 p17 M2 報警 No. 4A01h；同份 p46 監視資料 M2 4A01h；(c) 同頁前後 4A00h、4A02h"
+ },
+ {
+  "no": "DF1-3",
+  "doc_id": "dev-com-en",
+  "page": 22,
+  "printed": "3D1Ch",
+  "correct": "3D1Dh",
+  "basis": "Data-Fix-1 DA-02。(c) 同份規則 RAM＝EEP＋3C00h（01-30 EEP 011Dh→3D1Dh）；(b) 中文版 p23 同列已依同規則修正（清單 X1）；01-29 的 3D1Ch 不動"
+ },
+ {
+  "no": "DF1-4",
+  "doc_id": "dev-com-en",
+  "page": 16,
+  "printed": "錯誤! 找不到參照來源。錯誤! 找不到參照來源。",
+  "correct": "A1 -Protect and alarm code",
+  "basis": "Data-Fix-1（稽核 5.3，Word 交互參照失效）。同份 Dynamic data 0003h／0013h 列印 Refer to “A1 -Protect and alarm code”；M1 Alarm No. 列"
+ },
+ {
+  "no": "DF1-5",
+  "doc_id": "dev-com-en",
+  "page": 19,
+  "printed": "錯誤! 找不到參照來源。錯誤! 找不到參照來源。",
+  "correct": "A1 -Protect and alarm code",
+  "basis": "Data-Fix-1（稽核 5.3）。同上；Alarm history 1～10 共 10 列"
+ },
+ {
+  "no": "DF1-6",
+  "doc_id": "dev-com-en",
+  "page": 24,
+  "printed": "05-05 ~",
+  "correct": "05-05 ~ 05-06",
+  "basis": "Data-Fix-1 DA-18（稽核 N5）。(b) 中文版 DEV-通訊手冊 p24 同列印 05-05 ~ 05-06（保留區）"
+ },
+ {
+  "no": "DF1-7",
+  "doc_id": "dev-com-en",
+  "page": 24,
+  "printed": "0504h ~",
+  "correct": "0504h ~ 0505h",
+  "basis": "Data-Fix-1 DA-18。(b) 中文版 p24 同列 0504h ~ 0505h"
+ },
+ {
+  "no": "DF1-8",
+  "doc_id": "dev-com-en",
+  "page": 24,
+  "printed": "4104h ~",
+  "correct": "4104h ~ 4105h",
+  "basis": "Data-Fix-1 DA-18。(b) 中文版 p24 同列 4104h ~ 4105h"
+ },
+ {
+  "no": "DF1-9",
+  "doc_id": "m1-um-zh",
+  "page": 11,
+  "printed": "06-23 〜",
+  "correct": "06-23 ~ 06-28",
+  "basis": "Data-Fix-1 DA-18（稽核 N5）。(b) 英文版 M1-UM-EN p11 同列印 06-23 ~ 06-28（保留區）"
+ },
+ {
+  "no": "DF1-10",
+  "doc_id": "m1-um-zh",
+  "page": 11,
+  "printed": "0616h ~",
+  "correct": "0616h ~ 061Bh",
+  "basis": "Data-Fix-1 DA-18。(b) 英文版 p11 同列 0616h ~ 061Bh"
+ },
+ {
+  "no": "DF1-11",
+  "doc_id": "m1-um-zh",
+  "page": 11,
+  "printed": "4216h ~",
+  "correct": "4216h ~ 421Bh",
+  "basis": "Data-Fix-1 DA-18。(b) 英文版 p11 同列 4216h ~ 421Bh"
+ },
+ {
+  "no": "DF1-12",
+  "doc_id": "bvp-com-zh",
+  "page": 16,
+  "printed": "4061h",
+  "correct": "4601h",
+  "basis": "Data-Fix-1 DA-13（PM 2026-11-24 決定修正）。(c) 同頁前後 4600h、4602h；DEV-通訊手冊同一監視資料表 M1 報警 No. 為 4601h（中文版已修，清單第 37 條；英文版 p46 原印 4601h）"
+ },
+ {
+  "no": "DF1-13",
+  "doc_id": "bvp-com-en",
+  "page": 15,
+  "printed": "4061h",
+  "correct": "4601h",
+  "basis": "Data-Fix-1（DA-13 同步英文版）。(c) 同頁前後 4600h、4602h（原註記「out of sequence」）；DEV-COM-EN p46 監視資料 4601h"
+ },
+ {
+  "no": "DF1-14",
+  "doc_id": "bvp-com-en",
+  "page": 46,
+  "printed": "4061h",
+  "correct": "4601h",
+  "basis": "Data-Fix-1（DA-13 同步）。附錄 Alarm error code register 的 Monitor data 為同一暫存器：同份 p15 監視資料表（前後 4600h、4602h）"
+ },
+ {
+  "no": "DF1-15",
+  "doc_id": "ev-com-en",
+  "page": 14,
+  "printed": "4061h",
+  "correct": "4601h",
+  "basis": "Data-Fix-1（同型誤印，稽核未列）。(b) EV 使用手冊 ev-um p47 監視資料 Alarm No. 印 4601h；(c) 同頁前後 4600h、4602h"
+ },
+ {
+  "no": "DF1-16",
+  "doc_id": "lc1-com",
+  "page": 32,
+  "printed": "6.3",
+  "correct": "5.3",
+  "basis": "Data-Fix-1 DA-12。(c) 同份目錄 p2 與章節：5.3 Multi-drive 2.0 讀取信息格式；手冊沒有第 6 章"
+ },
+ {
+  "no": "DF1-17",
+  "doc_id": "lc1-com",
+  "page": 32,
+  "printed": "6.4",
+  "correct": "5.4",
+  "basis": "Data-Fix-1 DA-12。(c) 同份目錄 p2 與章節：5.4 Multi-drive 2.0 寫入信息格式"
+ },
+ {
+  "no": "DF1-18",
+  "doc_id": "lc1-com",
+  "page": 14,
+  "printed": "馬達加速時間數位設定",
+  "correct": "馬達減速時間數位設定",
+  "basis": "Data-Fix-1（稽核 5.3，原列待工程部）。(c) 同列名稱「數位減速時間 No.0~No.3」、同格「轉速: 3000 ~ 0 r/min 的時間」只有減速一種讀法；04-01~04-04 加速列另有自己的描述"
+ },
+ {
+  "no": "DF1-19",
+  "doc_id": "ev-um",
+  "page": 20,
+  "printed": "3F0Fhh",
+  "correct": "3F0Fh",
+  "basis": "Data-Fix-1（稽核 5.3，錯字）。(c) 同表 3F08h～3F0Eh 皆為四位十六進位加 h"
+ }
+]

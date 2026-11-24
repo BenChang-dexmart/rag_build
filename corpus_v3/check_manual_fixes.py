@@ -4,7 +4,7 @@ Each list entry must be in effect on its (doc, page): a line holding a `[原印 
 corrected tokens and whose note (with the line) holds the printed tokens; a `kind: ruling` entry needs a ruling note
 (`[截圖印 …]` or `[依新版規格書 …]`) instead. Every such note in all src files must be claimed by a list entry.
 Tokens are counted as multisets (ASCII words/numbers, single CJK characters), so 0403h/4004h split across cells and
-repeated cells (ms ms oms oms) are both checked. Usage: python3 corpus_v3/check_manual_fixes.py [fixes.json]
+repeated cells (ms ms oms oms) are both checked. Usage: python3 corpus_v3/check_manual_fixes.py [fixes.json ...]   (default: every docs/manual-fixes-*.json)
 """
 import json
 import re
@@ -13,7 +13,8 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FIXES = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "docs" / "manual-fixes-2026-11-23.json"
+# every list (PROJECT_CONTEXT principle 5: docs/manual-fixes-*.json; Data-Fix-1 adds manual-fixes-2026-11-24.json)
+FIXES = [Path(a) for a in sys.argv[1:]] or sorted((HERE.parent / "docs").glob("manual-fixes-*.json"))
 PAGE = re.compile(r"<!-- page (\d+) -->")
 ORIG = re.compile(r"\[原印 [^\]]*\]")
 SHOT = re.compile(r"\[(?:截圖印 |依新版規格書 )[^\]]*\]")  # ruling notes: no 3 (rms1-cal), R3 (DEV regen resistor)
@@ -61,7 +62,7 @@ def matches(e, n):
 
 
 def main():
-    fixes = json.loads(FIXES.read_text(encoding="utf-8"))
+    fixes = [e for f in FIXES for e in json.loads(f.read_text(encoding="utf-8"))]
     notes = [n for p in sorted((HERE / "src").glob("*.md")) for n in notes_by_page(p.stem)]
     bad, claimed = [], set()
     for e in fixes:

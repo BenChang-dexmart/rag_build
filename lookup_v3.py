@@ -11,6 +11,7 @@ Every pipe-table row whose key cell holds a parameter number (06-01), a hex addr
 """
 from __future__ import annotations
 
+import collections
 import json
 import re
 import sys
@@ -62,16 +63,47 @@ def cells(line: str) -> list[str]:
     return [c.strip() for c in CELL.split(line.strip())[1:-1]]
 
 
+SUBHEAD_CELL = re.compile(r"bit\s*\d+|upper|lower|上位|下位", re.I)  # second header row words (= mvp4.SUBHEADER_CELL)
+BIT_NAME = re.compile(r"bit\s*\d+", re.I)
+NOTE_LINE = re.compile(r"^(?:\*|※|註|備註|note\b|notes\b|單位|units?\b|\(註|\[註)", re.I)  # a table note line
+
+
+def subheader(row: list[str]) -> bool:
+    """Data-Fix-1 DA-04: a row whose cells past the key are all Bit n / Upper / Lower / 上位 / 下位 is the second row of a
+    two-row header (`| 1400h | Lower | Bit 7 | … | Bit 0 |`), not data."""
+    rest = [c.strip() for c in row[1:] if c.strip()]
+    return bool(rest) and all(SUBHEAD_CELL.fullmatch(c) for c in rest)
+
+
+def numbered(names: list[str]) -> list[str]:
+    """Data-Fix-1 DA-07: a repeated column name gets its position among the columns of that name (Data (1) … Data (8))."""
+    n = collections.Counter(x for x in names if x)
+    seen: collections.Counter = collections.Counter()
+    out = []
+    for x in names:
+        if x and n[x] > 1:
+            seen[x] += 1
+            x = f"{x} ({seen[x]})"
+        out.append(x)
+    return out
+
+
 def records(doc: str) -> list[dict]:
+    """Every identifier-keyed row of one manual, in file order. `header` is the table header as printed; `names` (only
+    when it differs) are the column names a row's cells pair with: a sub-header row's Bit names (DA-04), repeated names
+    numbered (DA-07). Sub-header rows are kept with `drop` (build numbers then removes them); a row with an empty key
+    cell that opens a table right after a page break continues the last row of the table before it (`carry`, merged
+    by build); note lines right under a table (*, ※, 註, Note) go to every row of that table as `notes` (DA-09)."""
     lines = (SRC / f"{doc}.md").read_text("utf-8").split("\n")
     page, heading, out = 0, "", []
+    carry, gap_clean = None, False  # last record of the previous table; only blank lines / page markers since it
     i = 0
     while i < len(lines):
         ln = lines[i]
         if m := re.match(r"<!-- page (\d+) -->", ln):
             page = int(m.group(1))
         elif ln.startswith("#"):
-            heading = ln.lstrip("#").strip()
+            heading, gap_clean = ln.lstrip("#").strip(), False
             if hk := keys(heading):  # a section about one object (6040h - Controlword): its text is the record
                 body, j = [], i + 1
                 while j < len(lines) and not lines[j].startswith("#"):
@@ -82,33 +114,117 @@ def records(doc: str) -> list[dict]:
                             "row": [" ".join(body)], "cont": False, "kind": "section"})
         elif ln.startswith("|") and i + 1 < len(lines) and SEP.match(lines[i + 1]):
             head = cells(ln)
+            names = numbered(head)
             kcols = [0] + [j for j, h in enumerate(head) if j and any(w in h for w in KEY_HEAD)]
             i += 2
-            last: list[str] = []
+            prev = carry if gap_clean and carry and len(carry["row"]) == len(head) else None
+            last: list[str] = prev["key"] if prev else []
+            first, table = True, []
             while i < len(lines) and (lines[i].startswith("|") or lines[i].startswith("<!-- page")):
                 if m := re.match(r"<!-- page (\d+) -->", lines[i]):
                     page = int(m.group(1)); i += 1; continue
                 row = cells(lines[i])
+                i += 1
                 k = list(dict.fromkeys(x for j in kcols if j < len(row) and (j == 0 or bare(row[j])) for x in keys(row[j])))
                 cont = not row or not row[0].strip("* ")  # merged key cell: the row belongs to the key above
+                sub = subheader(row)
+                if sub:  # the Bit names of the rows that follow it
+                    names = numbered([c.strip() if j and BIT_NAME.fullmatch(c.strip()) else head[j]
+                                      for j, c in enumerate(row[:len(head)])] + head[len(row):])
+                if first and prev and not k and not any(row):  # an empty row opening the page carries nothing
+                    first = False
+                    continue
                 if k or (cont and last):
-                    out.append({"key": k or last, "doc_id": doc, "page": page, "section": heading, "header": head,
-                                "row": row, "cont": not k, "kind": "table"})
+                    r = {"key": k or last, "doc_id": doc, "page": page, "section": heading, "header": head,
+                         "row": row, "cont": not k, "kind": "table"}
+                    if sub:
+                        r["drop"] = True  # numbered, then removed by build (its record number stays taken)
+                    elif names != head:
+                        r["names"] = names
+                    if first and prev and not k and not sub:
+                        r["carry"] = True
+                    table.append(r)
                     last = k or last
                 else:
                     last = []
-                i += 1
+                first = False
+            j, notes = i, []
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            while j < len(lines) and lines[j].strip() and NOTE_LINE.match(lines[j].strip()):
+                notes.append(lines[j].strip()); j += 1
+            for r in table:
+                if notes:
+                    r["notes"], r["note_page"] = notes, page
+            out += table
+            kept = [r for r in table if not r.get("drop")]
+            carry, gap_clean = (kept[-1] if kept else None), True
             continue
+        elif ln.strip():
+            gap_clean = False
         i += 1
     return out
 
 
+def _cell(a: str, b: str) -> str:
+    """One cell of a row continued on the next page: the continuation's text appended (repeats are not doubled)."""
+    if not b or b == a or b in a:
+        return a
+    if not a or a in b:
+        return b
+    return f"{a}<br>{b}"
+
+
+DESC_HEAD = re.compile(r"description|remarks?|描述|說明|備註", re.I)
+
+
+def _desc_only(a: dict, b: dict) -> bool:
+    """b repeats every cell of a (the cleaner copied the merged cells onto the next page) except one description cell,
+    which continues the text. Rows that differ in any other cell (a Sub-Index, a value) are different rows."""
+    diff = [j for j, (x, y) in enumerate(zip(a["row"], b["row"])) if x != y]
+    return len(diff) == 1 and bool(DESC_HEAD.search(a["header"][diff[0]]))
+
+
+def merge(recs: list[dict]) -> list[dict]:
+    """Data-Fix-1 DA-05/DA-06: a table row that continues on the next page is one record. Row b joins the row before it
+    (a) when both are table rows of one manual with as many cells, b is on the page after a's last page, and b is either
+    a carry row (empty key cell opening the next page's table) or repeats a's key and header with more empty cells than
+    a (the cleaner rewrote the key on the fragment) or every cell but one description cell (_desc_only). a keeps its
+    id and page; `pages` spans both, `merged` lists b, `parts` keeps each page's printed row (a quote checked against
+    one page uses a part)."""
+    out: list[dict] = []
+    for r in recs:
+        a = out[-1] if out else None
+        if (a and a["kind"] == r["kind"] == "table" and a["doc_id"] == r["doc_id"] and len(a["row"]) == len(r["row"])
+                and r["page"] == a.get("pages", [a["page"]])[-1] + 1
+                and (r.get("carry") or (a["key"] == r["key"] and a["header"] == r["header"] and not r["cont"]
+                                        and (sum(not x.strip() for x in r["row"]) > sum(not x.strip() for x in a["row"])
+                                             or _desc_only(a, r))))):
+            a.setdefault("parts", [{"page": a["page"], "row": a["row"]}]).append({"page": r["page"], "row": r["row"]})
+            a["row"] = [_cell(x, y) for x, y in zip(a["row"], r["row"])]
+            a["pages"] = [a["page"], r["page"]]
+            a["merged"] = a.get("merged", []) + [r.get("id", "carry")]
+            if r.get("notes"):
+                a["notes"], a["note_page"] = r["notes"], r["note_page"]
+            continue
+        out.append(r)
+    for r in out:
+        r.pop("carry", None)
+    return out
+
+
 def build() -> list[dict]:
+    """All records, numbered L00000… in corpus order as before Data-Fix-1 (a sub-header row keeps its number, a carry
+    row takes none), then sub-header rows dropped and page-split rows merged: every other row keeps its id."""
     docs = json.loads((ROOT / "corpus_v3" / "docs.json").read_text("utf-8"))["docs"]
     recs = [r for f in sorted(SRC.glob("*.md")) for r in records(f.stem)]
-    for n, r in enumerate(recs):
-        r["id"], r["product"] = f"L{n:05d}", docs[r["doc_id"]]["product_id"]
-    return recs
+    n = 0
+    for r in recs:
+        if not r.get("carry"):
+            r["id"] = f"L{n:05d}"
+            n += 1
+        r["product"] = docs[r["doc_id"]]["product_id"]
+    return merge([r for r in recs if not r.get("drop")])
 
 
 def load() -> list[dict]:

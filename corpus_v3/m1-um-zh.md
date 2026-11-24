@@ -425,7 +425,7 @@ EBRAKE / ALM-RST輸入在正常操作期間用作 EBRAKE 輸入。
 | 06-17 | 輸出Y0功能 | 0610h | 4210h | 直接輸出Y0~Y1 接點的功能設置。<br>高速直接輸出YH0~YH3 接點的功能設置。<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>15: VA-OUT2<br>16: VA-EN-OUT<br>17: RELAY-OUT<br>18: SAFETY_STOP_OUT<br>20: RGN-OUT<br>22: STO-OUT<br>23: STO-OUT2 | 1 | C | S/D/P |
 | 06-18 | 輸出Y1功能 | 0611h | 4211h | 直接輸出Y0~Y1 接點的功能設置。<br>高速直接輸出YH0~YH3 接點的功能設置。<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>15: VA-OUT2<br>16: VA-EN-OUT<br>17: RELAY-OUT<br>18: SAFETY_STOP_OUT<br>20: RGN-OUT<br>22: STO-OUT<br>23: STO-OUT2 | 2 | C | S/D/P |
 | 06-19 | 輸出Y2 (MB)功能 | 0612h | 4212h | 0 = NC<br>13 = MBRAKE<br>14 = MBRAKE-RELEASE | 13 | C | S/D/P |
-| 06-23 〜 | 保留 | 0616h ~ | 4216h ~ | 保留 | - | - | - |
+| 06-23 ~ 06-28[原印 06-23 〜，依英文版 M1-UM-EN p11 06-23 ~ 06-28 補] | 保留 | 0616h ~ 061Bh[原印 0616h ~，依英文版 p11 補] | 4216h ~ 421Bh[原印 4216h ~，依英文版 p11 補] | 保留 | - | - | - |
 
 | ID | 欄位名稱 | 暫存器（十六進位） / EEP | 暫存器（十六進位） / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
@@ -756,7 +756,7 @@ OP 模式 7（A0X/Digital切換）
 | ID | 欄位名稱 | 暫存器（十六進位） / EEP | 暫存器（十六進位） / RAM | 描述 | 預設 | 生效 | 模式 |
 |---|---|---|---|---|---|---|---|
 | 02-11 | 外部命令訊號OFFSET（控制輸入偏移） | 020Ah | 3E0Ah | 外部調整信號電壓/PFM/PWM 的OFFSET。<br>(單位: 0.01V / 2Hz / 0.1%) |  |  |  |
-| 02-12 | 外部指令訊號OFFSET對應的轉速（偏移速度）[原印 「OFFSET對英」，依 p16 同列說明「OFFSET對應轉速」修正] | 020Bh | 3E0Bh | 僅當參數 01-12 為 0,2 或 3 時有效。<br>(單位：r/min) | 8 5 | C | S/D |
+| 02-12 | 外部指令訊號OFFSET對應的轉速（偏移速度）[原印 「OFFSET對英」，依 p16 同列說明「OFFSET對應轉速」修正] | 020Bh | 3E0Bh | 僅當參數 01-12 為 0,2 或 3 時有效。<br>(單位：r/min) | 85 | C | S/D |
 | 02-25 | 油門類型 | 0218h | 3E18h | 0: Single-ended<br>1: Single-ended reverse<br>2: Wig-wag<br>3: Wig-wag reverse<br>4: Unipolar | 0 | C | S/D |
 
 ## 4.5.2. Duty運作模式（ OP模式 ）

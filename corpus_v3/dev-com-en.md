@@ -479,7 +479,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | Register | No. | Field name | Description | Range |
 |---|---|---|---|---|
 | 4600h | 1 | M1 Motor State | Channel 1 motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
-| 4061h[手冊疑似錯誤：PDF suspect monitor register address] | 2 | M1 Alarm No. | The present alarm code of channel 1 motor. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
+| 4601h[原印 4061h，依同份 p46 監視資料 M1 4601h、中文版 DEV-通訊手冊 p16 M1 報警 No. 4601h 與同頁前後 4600h、4602h 修正] | 2 | M1 Alarm No. | The present alarm code of channel 1 motor. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
 | 4602h | 3 | M1 Op. Data No. | The current operation data No. of channel 1 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 4603h | 4 | M1 CMD Speed | Target speed of the channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
 | 4604h | 5 | M1 Speed | The current speed of channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
@@ -508,7 +508,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4618h | 25 | XH1 Frequency | The pulse frequency when XH1 as pulse input. | 0 ~ 65535 (Hz) |
 | 4619h ~ 461Fh | 26 ~ 32 | Reserved | - | - |
 | 4A00h | 1 | M2 motor state | Channel 2 motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
-| 4A61h[手冊疑似錯誤：PDF suspect monitor register address] | 2 | M2 Alarm No. | The present alarm code of channel 2 motor. | Refer to “A1 -Protect and alarm code |
+| 4A01h[原印 4A61h，依同份 p46 監視資料 M2 4A01h、中文版 DEV-通訊手冊 p17 M2 報警 No. 4A01h 與同頁前後 4A00h、4A02h 修正] | 2 | M2 Alarm No. | The present alarm code of channel 2 motor. | Refer to “A1 -Protect and alarm code |
 | 4A02h | 3 | M2 Op. Data No. | The current operation data No. of channel 2 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 4A03h | 4 | M2 CMD Speed | Target speed of the channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
 | 4A04h | 5 | M2 Speed | The current speed of channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
@@ -541,16 +541,16 @@ Register for users to monitor the operation data through communication (RS232/RS
 
 | Register / M1 | Register / M2 | ID | Field name | Description | Range |
 |---|---|---|---|---|---|
-| 3300h | 3310h | 01 | Alarm history 1 | The most recent alarm code. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
-| 3301h | 3311h | 02 | Alarm history 2 | Alarm history from the second recent to the oldest. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
-| 3302h | 3312h | 03 | Alarm history 3 | Alarm history from the second recent to the oldest. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
-| 3303h | 3313h | 04 | Alarm history 4 | Alarm history from the second recent to the oldest. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
-| 3304h | 3314h | 05 | Alarm history 5 | Alarm history from the second recent to the oldest. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
-| 3305h | 3315h | 06 | Alarm history 6 | Alarm history from the second recent to the oldest. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
-| 3306h | 3316h | 07 | Alarm history 7 | Alarm history from the second recent to the oldest. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
-| 3307h | 3317h | 08 | Alarm history 8 | Alarm history from the second recent to the oldest. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
-| 3308h | 3318h | 09 | Alarm history 9 | Alarm history from the second recent to the oldest. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
-| 3309h | 3319h | 10 | Alarm history 10 | Alarm history from the second recent to the oldest. | Refer to “錯誤! 找不到參照來源。錯誤! 找不到參照來源。” |
+| 3300h | 3310h | 01 | Alarm history 1 | The most recent alarm code. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
+| 3301h | 3311h | 02 | Alarm history 2 | Alarm history from the second recent to the oldest. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
+| 3302h | 3312h | 03 | Alarm history 3 | Alarm history from the second recent to the oldest. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
+| 3303h | 3313h | 04 | Alarm history 4 | Alarm history from the second recent to the oldest. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
+| 3304h | 3314h | 05 | Alarm history 5 | Alarm history from the second recent to the oldest. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
+| 3305h | 3315h | 06 | Alarm history 6 | Alarm history from the second recent to the oldest. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
+| 3306h | 3316h | 07 | Alarm history 7 | Alarm history from the second recent to the oldest. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
+| 3307h | 3317h | 08 | Alarm history 8 | Alarm history from the second recent to the oldest. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
+| 3308h | 3318h | 09 | Alarm history 9 | Alarm history from the second recent to the oldest. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
+| 3309h | 3319h | 10 | Alarm history 10 | Alarm history from the second recent to the oldest. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
 
 ## 3.3.5 3.3.5 COMM error history
 
@@ -652,7 +652,7 @@ There are 4 data per operation data which can be selected by the operation data 
 | 01-11<br>01-27 | M1 Control mode<br>M2 Control mode | 010Ah<br>011Ah | 3D0Ah<br>3D1Ah | 0: Speed (closed-loop)<br>1: Duty (open-loop)<br>2: Position (Multi-drive) | 0 | C | S/D/P |
 | 01-12<br>01-28 | M1 Duty/Speed control source<br>M2 Duty/Speed control source | 010Bh<br>011Bh | 3D0Bh<br>3D1Bh | 0: A1X/A2X[中英版不一致：zh p22 = A0X/A1X；en p22 = A1X/A2X] (Analog input)<br>1: Digital (Parameter Indexing)<br>2: XH0 PFM(Pulse frequency)<br>3: XH0 PWM<br>4: Multi-Drive Lite | 0 | C | S/D |
 | 01-13<br>01-29 | M1 Position control method<br>M2 Position control method | 010Ch<br>011Ch | 3D0Ch<br>3D1Ch | 0: Multi-CMD | 0 | C | P |
-| 01-14<br>01-30 | M1 Action when input under threshold.<br>M2 Action when input under threshold. | 010Dh<br>011Dh | 3D0Dh<br>3D1Ch | Operation when analog / pulse input is smaller than threshold:<br>0: stop<br>1: run with min speed | 0 | C | S/D |
+| 01-14<br>01-30 | M1 Action when input under threshold.<br>M2 Action when input under threshold. | 010Dh<br>011Dh | 3D0Dh<br>3D1Dh[原印 3D1Ch，依同份 RAM = EEP + 3C00h（011Dh→3D1Dh）與中文版 DEV-通訊手冊 p23 修正] | Operation when analog / pulse input is smaller than threshold:<br>0: stop<br>1: run with min speed | 0 | C | S/D |
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Def. | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
@@ -696,7 +696,7 @@ There are 4 data per operation data which can be selected by the operation data 
 | 05-02 | Initial operation error | 0501h | 4101h | Alarm when main power supply was cycled during START/STOP, FWD, REV input is ON.<br>0: initial operation error disabled<br>1: initial operation error enabled | 0 | C | S/D/P |
 | 05-03 | Motor feedback signal alarm | 0502h | 4102h | Hall model:<br>0: disabled<br>1, 2: enabled<br>Encoder model:<br>0,1: position overflow alarm enabled.<br>2: position overflow alarm disabled. | 2 | C | S/D/P |
 | 05-04 | Over speed alarm | 0503h | 4103h | Generates an alarm when the motor speed is higher than this value.<br>0: disabled<br>1 ~ 10,000 r/min | 4300 | C | S/D/P |
-| 05-05 ~ | Reserved | 0504h ~ | 4104h ~ | Reserved | - | - | - |
+| 05-05 ~ 05-06[原印 05-05 ~，依中文版 DEV-通訊手冊 p24 05-05 ~ 05-06 補] | Reserved | 0504h ~ 0505h[原印 0504h ~，依中文版 p24 補] | 4104h ~ 4105h[原印 4104h ~，依中文版 p24 補] | Reserved | - | - | - |
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Def. | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
@@ -740,7 +740,7 @@ There are 4 data per operation data which can be selected by the operation data 
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
-| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 64767 | C | S/D/P |
+| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 64767[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |
 | 06-17 | Output Y0 function | 0610h | 4210h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only.[中英版不一致：zh p27 = "102 is ALM-OUT of axis 1"; +0 or +100 = axis 1, +200 = axis 2；en p27 = "202 is ALM-OUT for M2 only"; +100 = M1, +200 = M2] | 102 | C | S/D/P |
 | 06-18 | Output Y1 function | 0611h | 4211h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 202 | C | S/D/P |
 | 06-19 | Output Y2 (YH0) function | 0612h | 4212h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 0 | C | S/D/P |

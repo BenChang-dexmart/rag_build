@@ -381,15 +381,56 @@ class FactTable1Labels(unittest.TestCase):
         for line in ("參考值=30520108h", "[適用：DEV 系列｜第 9 章 DEV OD]"):  # prompt rule 8: never the added lines
             self.assertEqual(mvp4.check(row | {"quote": line}, [p]), "quote not in passage")
 
-    def test_ft1_no_column_pairs_under_a_two_row_header(self):
+    def test_ft1_column_pairs_under_a_two_row_header(self):
         # bvp-com-en 1400h: header Bit 15..8, the Lower row's own sub-header (L00010) says Bit 7..0, so L00011 must not
-        # print Bit 15=NET-X7 (reviews/2026-11-24-FactTable1-code.md)
-        self.assertEqual(mvp4.lookup_recs()["L00011"]["row"][2], "NET-X7")
-        self.assertTrue({"L00010", "L00011"} <= mvp4.no_pairs())
+        # print Bit 15=NET-X7 (reviews/2026-11-24-FactTable1-code.md). Data-Fix-1 DA-04 (expectation changed): the
+        # sub-header row is no record any more and L00011 pairs its cells with the sub-header's names, Bit 7=NET-X7.
+        recs = mvp4.lookup_recs()
+        self.assertNotIn("L00010", recs)
+        self.assertEqual(recs["L00011"]["row"][2], "NET-X7")
+        self.assertNotIn("L00011", mvp4.no_pairs())
         text = mvp4.messages("BVP 1400h 的 NET-X7 在哪個 bit？", [mvp4.passage("L00011", CHUNKS)])[1]["content"]
-        self.assertIn("NET-X7", text)
-        self.assertNotIn("=NET-X7", text)
+        self.assertIn("Bit 7=NET-X7", text)
+        self.assertNotIn("Bit 15=NET-X7", text)
         self.assertNotIn(lookup_row("canopen-zh", "1601h", "30520108h"), mvp4.no_pairs())  # a one-row header keeps it
+
+    def test_datafix1_lookup_rows_merged_numbered_and_noted(self):
+        # DA-05/06: a row split over a page break is one record with both pages and each page's printed part
+        merged = [r for r in mvp4.lookup_recs().values() if r.get("pages")]
+        self.assertTrue(merged)
+        for r in merged:
+            self.assertEqual(r["pages"], [r["page"], r["page"] + 1])
+            self.assertEqual([p["page"] for p in r["parts"]], r["pages"])
+        bvp = [r for r in merged if r["doc_id"] == "bvp-com-en" and "09-27" in r["key"]]
+        self.assertTrue(any("15= ASYNC 1000ms" in " ".join(r["row"]) for r in bvp))
+        # DA-07: repeated column names are numbered, never printed twice in one 欄名=值 line
+        for r in mvp4.lookup_recs().values():
+            names = [x for x in r.get("names") or r["header"] if x]
+            if r.get("names"):
+                self.assertEqual(len(set(names)), len(names), r["id"])
+        # DA-09: a note line under a table reaches its rows and the passage the model reads
+        noted = next(rid for rid, r in mvp4.lookup_recs().items() if r.get("notes"))
+        text = mvp4.passage(noted, CHUNKS)["text"]
+        self.assertIn(mvp4.lookup_recs()[noted]["notes"][0], text)
+
+    def test_datafix1_judged_label_marked_for_the_model(self):
+        # DA-10: [判讀] stays in chunk text (search); the model reads it as a guessed name, and a quote of the
+        # marked text still matches the passage
+        c = next(c for c in CHUNKS.values() if "[判讀]" in c["text"])
+        block = mvp4.block(1, c)
+        self.assertNotIn("[判讀]", block)
+        self.assertIn(mvp4.JUDGED_SHOWN, block)
+        line = next(x for x in c["text"].split("\n") if "[判讀]" in x).replace("[判讀]", mvp4.JUDGED_SHOWN)
+        self.assertIsInstance(mvp4.check({"passage": 1, "quote": line.strip(), "text": "見手冊"}, [c]), tuple)
+
+    def test_datafix1_cia402_chapters_never_list_series(self):
+        # DA-03: CANopen chapters 16.2, 16.3, 17 name no series; their label says so (registry unconfirmed_chapters)
+        cia = [c for c in CHUNKS.values() if c["doc_id"].startswith("canopen")
+               and scope.unconfirmed(c) == "CiA 402"]
+        self.assertTrue(cia)
+        for c in cia:
+            self.assertEqual(scope.label(c), "CANopen 手冊 CiA 402 章（適用系列待確認）")
+        self.assertEqual(scope.label(SYNC), "CANopen 手冊通用章（DEV、BVP、M0X、OMSX）")
 
     def test_ft1_labels_from_the_registry_only(self):
         self.assertEqual(scope.label(mvp4.passage(lookup_row("canopen-zh", "100Ch", "0000h"), CHUNKS), chapter=True),

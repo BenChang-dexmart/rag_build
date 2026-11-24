@@ -24,11 +24,15 @@ numbers/tokens, split label fragments joined); raster figure blocks must carry t
 numbers as figs/<doc>/<id>.read2.json (an independent second read). C12: every gate figure has a block.
 Fact-4: a dimension table's `[判讀]` first cell is exempt from label provenance;
 all numbers, including numbers in that cell, still undergo the original C11 check.
+Data-Fix-1 (2026-11-24): C13 cleaning (raw layout text, split values, continued cells as paragraphs), per doc;
+C14 manual pairs (zh/en addresses, synced 原印 corrections, defaults across manuals), in the all-docs run or --pairs.
 Usage: python3 corpus_v3/verify.py [doc_id ...]  |  python3 corpus_v3/verify.py --show <doc_id> <page>
+       python3 corpus_v3/verify.py --pairs
 """
 import collections
 import functools
 import html
+import itertools
 import json
 import re
 import subprocess
@@ -288,6 +292,103 @@ def tables_of(lines: list[str]) -> list[list[str]]:
     return tables
 
 
+RAW_LAYOUT = re.compile(r"\S {4,}\S.*?\S {4,}\S")  # pdftotext -layout columns: two runs of 4+ spaces in one line
+# a table cell that is one value split by the text layer's letter spacing: 63 00, 8 5, S /D/P, 0 61 Ch
+SPLIT_CELL = re.compile(r"\d{1,3} \d{1,3}|[A-Z] /[A-Z](?:/[A-Z])*|[0-9A-F]{1,3} [0-9A-F]{1,3}(?: ?[0-9A-F]{1,2})?h")
+# text at the top of a page that continues the last table cell of the page before (option lists, bit lists, a lone
+# header word of a two-row header); example titles ("Response", "範例 2") are not matched
+CONT_TEXT = re.compile(r"^(?:\d+\s*=|bit\s*\d|.*<br>|(?:register|寄存器|暫存器)\s*\(hex\)$)", re.I)
+
+
+def check_clean(p: int, lines: list[str], before: list[str]) -> list[str]:
+    """C13 (Data-Fix-1, audit DA-01/DA-06): body text pasted from pdftotext -layout, a table cell holding one value
+    split by a space, and a cell continued at the top of page p written as a paragraph between two tables (`before`:
+    the body lines of page p-1)."""
+    out = []
+    for ln in lines:
+        if ln.startswith("|"):
+            out += [f"C13 p{p}: value split by a space: {c[:40]!r}" for c in cells(ln)
+                    if SPLIT_CELL.fullmatch(UNCERTAIN.sub("", c).strip())]
+        elif RAW_LAYOUT.search(ln):
+            out.append(f"C13 p{p}: raw layout text (2+ runs of 4+ spaces): {ln.strip()[:60]!r}")
+    last = next((x for x in reversed(before) if x.strip()), "")
+    top = list(itertools.takewhile(lambda x: not x.startswith(("|", "#")), lines))
+    if last.startswith("|") and len(top) < len(lines) and lines[len(top)].startswith("|"):
+        out += [f"C13 p{p}: cell text continued from p{p - 1} written as a paragraph: {x.strip()[:60]!r}"
+                for x in top if x.strip() and CONT_TEXT.match(x.strip())]
+    return out
+
+
+def check_pairs() -> list[str]:
+    """C14 (Data-Fix-1, audit DA-02/DA-21), over the Lookup-2 rows of manual pairs:
+    (a) zh/en, same parameter key: the register addresses conflict (neither side's set holds the other's) and no
+        [中英版不一致] note records it;
+    (b) zh/en: one side corrects a printed address X (`Y[原印 X，…]`) and the other side, on a row with the same
+        parameter key (or keyed by X when the corrected row has no parameter key), still prints X with no 原印 note;
+    (c) zh/en and user manual vs communication manual: the same key has two different plain-number defaults and
+        neither row carries a [手冊不一致] / [中英版不一致] note."""
+    sys.path.insert(0, str(RAG))
+    import lookup_v3  # noqa: E402
+    note = re.compile(r"\[[^\]]*\]")
+    hexa = re.compile(r"(?<![0-9A-Za-z])([0-9A-F]{4})h(?![0-9A-Za-z])")
+    param = re.compile(r"^\d{2}-\d{2}$")
+    lang_pairs = [("bvp-com-zh", "bvp-com-en"), ("dev-com-zh", "dev-com-en"), ("dev-um-zh", "dev-um-en"),
+                  ("m1-um-zh", "m1-um-en"), ("canopen-zh", "canopen-en")]
+    manual_pairs = [("dev-um-zh", "dev-com-zh"), ("dev-um-en", "dev-com-en")]
+    recs = [r for r in lookup_v3.build() if r["kind"] == "table" and not r["cont"]]
+    by: dict = collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in recs:
+        for k in r["key"]:
+            by[r["doc_id"]][k].append(r)
+    desc = re.compile(r"description|描述|說明|內容|function|功能", re.I)
+    dflt = re.compile(r"default|預設|初始|出廠", re.I)
+
+    def addrs(r):
+        return {m for j, c in enumerate(r["row"]) if j < len(r["header"]) and not desc.search(r["header"][j])
+                for m in hexa.findall(note.sub("", c))}
+
+    def default(r):
+        j = next((j for j, h in enumerate(r["header"]) if dflt.search(h)), None)
+        v = re.sub(r"[\s,]|<br>", "", note.sub("", r["row"][j])) if j is not None and j < len(r["row"]) else ""
+        return v if re.fullmatch(r"-?\d+(?:\.\d+)?", v) else None
+
+    def flagged(r, *kinds):
+        return any(f"[{k}" in c for c in r["row"] for k in kinds)
+
+    fails = []
+    for a, b in lang_pairs:
+        for k in sorted(set(by[a]) & set(by[b])):
+            ra, rb = by[a][k], by[b][k]
+            if not param.match(k) or len(ra) != 1 or len(rb) != 1 or k != ra[0]["key"][0] or k != rb[0]["key"][0]:
+                continue
+            x, y = addrs(ra[0]), addrs(rb[0])
+            if x - y and y - x and not flagged(ra[0], "中英版不一致") and not flagged(rb[0], "中英版不一致"):
+                fails.append(f"C14 {a} p{ra[0]['page']} / {b} p{rb[0]['page']}: {k} register addresses differ: "
+                             f"{sorted(x)} vs {sorted(y)}")
+        for s, o in ((a, b), (b, a)):
+            for r in (r for rs in by[s].values() for r in rs):
+                for c in r["row"]:
+                    for m in re.finditer(r"\[原印 ([^\]，,]*)", c):
+                        for x in set(hexa.findall(m[1])) - set(hexa.findall(note.sub("", c))):  # changed values only
+                            pk = [k for k in r["key"] if param.match(k)]
+                            others = {id(q): q for k in (pk or [f"{x}h"]) for q in by[o].get(k, [])}.values()
+                            for q in others:
+                                bad = [d for d in q["row"] if x in hexa.findall(note.sub("", d)) and "[原印" not in d]
+                                if bad:
+                                    fails.append(f"C14 {s} p{r['page']} corrects {x}h, {o} p{q['page']} still prints it: "
+                                                 f"{bad[0][:50]!r}")
+    for a, b in lang_pairs + manual_pairs:
+        for k in sorted(set(by[a]) & set(by[b])):
+            ra, rb = by[a][k], by[b][k]
+            if len(ra) != 1 or len(rb) != 1 or k != ra[0]["key"][0] or k != rb[0]["key"][0]:
+                continue
+            x, y = default(ra[0]), default(rb[0])
+            if x and y and x != y and not any(flagged(r, "手冊不一致", "中英版不一致") for r in (ra[0], rb[0])):
+                fails.append(f"C14 {a} p{ra[0]['page']} / {b} p{rb[0]['page']}: {k} default {x} vs {y} with no "
+                             f"[手冊不一致] note")
+    return sorted(set(fails))
+
+
 def interpreted_labels_out(lines: list[str], kind: str) -> list[str]:
     """Fact-4 exempts only marked first cells of two-column dimension tables.
 
@@ -442,6 +543,7 @@ def check_doc(doc: str) -> tuple[list[str], dict]:
                     fails.append(f"C2 p{p}: row has {len(cells(r))} cells, header {w}: {r[:60]!r}")
                 elif not any(cells(r)):
                     fails.append(f"C2 p{p}: empty row")
+        fails += check_clean(p, lines, split_figs(pages.get(p - 1, []))[0])
         # C8 table reconstruction: the page has at least as many pipe tables (outside fig blocks) as checked gate
         # tables. Column counts are not enforced: docling's counts disagree with the R6 rebuild (two-level headers
         # flattened, ○/× grids, side-by-side halves) on 26 of corpus_v2 EV's 58 pages, the table count on 5.
@@ -621,6 +723,12 @@ def main() -> int:
             print(f"== figure {f['id']} {'raster' if f['raster'] else 'vector'} bbox={f['bbox']}: "
                   f"{' '.join(w[0] for w in f['words'])[:300]}")
         return 0
+    if sys.argv[1:] == ["--pairs"]:
+        f14 = check_pairs()
+        print(("FAIL" if f14 else "PASS") + " manual pairs (C14)")
+        for f in f14:
+            print("  " + f)
+        return 1 if f14 else 0
     docs = sys.argv[1:] or list(DOCS)
     bad = 0
     for d in docs:
@@ -641,6 +749,11 @@ def main() -> int:
         for f in f6:
             print("  " + f)
         bad += len(f6)
+        f14 = check_pairs()
+        print(("FAIL" if f14 else "PASS") + " manual pairs (C14)")
+        for f in f14:
+            print("  " + f)
+        bad += len(f14)
     return 1 if bad else 0
 
 

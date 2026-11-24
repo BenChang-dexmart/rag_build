@@ -199,3 +199,38 @@ def test_build_fig_sidecar(tmp_path, monkeypatch):
     assert "<!--" not in "\n".join(md)
     s, e = figs[0]["lines"]
     assert md[s - 1] == "[圖] 尺寸圖" and md[e - 1] == "| 1 | 2 |" and figs[0]["image"] == "figs/x/p1-f1.png"
+
+
+def test_c13_clean_planted():
+    # Data-Fix-1 DA-01 / DA-06: a value split by a space, raw layout text, a cell continued as a paragraph
+    fails = V.check_clean(5, ["| 02-12 | 偏移速度 | 8 5 | C |", "Model      Rated      Current"], [])
+    assert any("value split by a space: '8 5'" in f for f in fails), fails
+    assert any("raw layout text" in f for f in fails), fails
+    page = ["bit0=X1, bit1=X2", "1 = ON", "", "| Register Hex | Field name |", "|---|---|", "| 0001h | IO |"]
+    fails = V.check_clean(15, page, ["| 0001h | IO |"])
+    assert [f for f in fails if "continued from p14" in f] == [
+        "C13 p15: cell text continued from p14 written as a paragraph: 'bit0=X1, bit1=X2'",
+        "C13 p15: cell text continued from p14 written as a paragraph: '1 = ON'"], fails
+    assert V.check_clean(15, page[3:], ["| 0001h | IO |"]) == []  # moved into the table: clean
+    assert V.check_clean(5, ["| 02-12 | 85 | S/D/P | 4601h |", "Please check the wiring."], []) == []
+
+
+def test_c14_pairs_planted(monkeypatch):
+    # Data-Fix-1 DA-02 / DA-21: a correction made in one language only, a default that differs between manuals
+    sys.path.insert(0, str(ROOT))
+    import lookup_v3
+    head = ["ID", "Name", "EEP", "RAM", "Description", "Default"]
+    row = lambda doc, cells, page=22: {"doc_id": doc, "page": page, "kind": "table", "cont": False, "header": head,
+                                       "key": [cells[0]], "row": cells}
+    recs = [row("dev-com-zh", ["01-30", "M2", "011Dh", "3D1Dh[原印 3D1Ch，依 RAM = EEP + 3C00h 修正]", "…", "0"]),
+            row("dev-com-en", ["01-30", "M2", "011Dh", "3D1Ch", "…", "0"]),
+            row("dev-um-en", ["06-16", "Input logic", "060Fh", "420Fh", "…", "65535"], 11),
+            row("dev-com-en", ["06-16", "Input logic", "060Fh", "420Fh", "…", "64767"], 27)]
+    monkeypatch.setattr(lookup_v3, "build", lambda: recs)
+    fails = V.check_pairs()
+    assert any("register addresses differ" in f and "01-30" in f for f in fails), fails
+    assert any("corrects 3D1Ch" in f for f in fails), fails
+    assert any("06-16 default 65535 vs 64767" in f for f in fails), fails
+    recs[1]["row"][3] = "3D1Dh[原印 3D1Ch，依 RAM = EEP + 3C00h 修正]"
+    recs[3]["row"][5] = "64767[手冊不一致：使用手冊 65535，通訊手冊 64767]"
+    assert V.check_pairs() == []

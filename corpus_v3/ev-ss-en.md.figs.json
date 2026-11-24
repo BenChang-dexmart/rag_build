@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "f03f8c48b5b079585953301d519c244ccc7de3e6c541efb608ffdd221c04e002",
+ "markdown_sha256": "f5206c1509bb2c6b17772b7ae76e17852451b293779b523feba2311e75c7e7ee",
  "figures": [
   {
    "id": "p2-f1",
@@ -186,8 +186,8 @@
    "page": 19,
    "kind": "dimension",
    "lines": [
-    908,
-    930
+    907,
+    929
    ],
    "image": "figs/ev-ss-en/p19-f1.png"
   },
@@ -196,8 +196,8 @@
    "page": 20,
    "kind": "other",
    "lines": [
-    946,
-    957
+    947,
+    958
    ],
    "image": "figs/ev-ss-en/p20-f1.png"
   },
@@ -206,8 +206,8 @@
    "page": 20,
    "kind": "wiring",
    "lines": [
-    967,
-    974
+    968,
+    975
    ],
    "image": "figs/ev-ss-en/p20-f2.png"
   },
@@ -216,8 +216,8 @@
    "page": 21,
    "kind": "wiring",
    "lines": [
-    983,
-    990
+    984,
+    991
    ],
    "image": "figs/ev-ss-en/p21-f1.png"
   },
@@ -226,8 +226,8 @@
    "page": 22,
    "kind": "wiring",
    "lines": [
-    993,
-    1010
+    994,
+    1011
    ],
    "image": "figs/ev-ss-en/p22-f1.png"
   }
