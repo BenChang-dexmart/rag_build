@@ -102,6 +102,20 @@ class FlowTest(unittest.TestCase):
                 self.assertEqual("fact" in reply, not kept)
         self.assertEqual(len(seen), 6)
 
+    def test_a_final_selection_hand_off_replaces_the_fact_reply(self):
+        # PM 2026-11-24 (Select-2 review): a condition the spec table cannot check makes the selection hand-off final;
+        # the fact reply, which may answer on part of the conditions, does not replace it (item 13 amended here only)
+        final = {"status": "abstain", "route": "selection", "reply": "規格表沒有比對到「STO」這個條件", "claims": [],
+                 "final": True}
+        asked = {**CLARIFY, "state": {"pending": "q", "candidates": ["M1", "DEV"]}}
+        for fact in (ANSWER, asked, ABSTAIN):
+            with patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("selection")), \
+                    patch.object(reason, "ask_live", lambda *a, **k: dict(final)):
+                reply = flow.ask(Engine(fact), "q")
+            self.assertEqual((reply["status"], reply["reply"]), ("abstain", final["reply"]))
+            self.assertNotIn("fact reply kept", reply["flow"]["reason"])
+            self.assertEqual(reply["fact"]["status"], fact["status"])
+
     def test_a_further_step_that_raises_keeps_the_fact_reply_whatever_it_was(self):
         def ask_live(engine, q, gold=None, **kw):
             raise TimeoutError("the further step's LLM call timed out")

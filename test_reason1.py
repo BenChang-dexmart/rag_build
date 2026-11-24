@@ -1851,6 +1851,23 @@ class Select2Test(unittest.TestCase):
         self.assertNotIn("BVPC-F190CE", self.models(got))
         self.assertIn("共有 6 款符合", got["reply"])
 
+    def test_full_model_names_are_not_attribute_words(self):
+        # 「F190CE」 ends in CE: not the CE mark (review 2026-11-24)
+        q = "BVPC-F190CE 和 M1C-N016RE 哪個型號支援 24V？"
+        self.assertEqual(reason.selection_conditions(q)["unparsed"], [])
+        got = reason.selection(q, self.yes, ["bvp", "m1"])
+        self.assertEqual(got["status"], "answer")
+        self.assertEqual(self.models(got), {"BVPC-F190CE", "M1C-N016RE"})
+
+    def test_a_manual_scope_question_is_not_a_selection(self):
+        # dp-001 type: what a protocol manual covers is a fact question, not a list of CAN models
+        for q in ("Dexmart 的 CANopen 說明手冊支援哪些產品系列？", "CANopen 手冊涵蓋哪些系列？"):
+            self.assertIsNone(reason.selection_conditions(q), q)
+            got = reason.selection(q, self.yes, ["canopen"])
+            self.assertEqual(got["status"], "abstain", q)
+            self.assertFalse(got.get("final"), q)
+            self.assertEqual(got["claims"], [], q)
+
     def test_ask_live_keeps_the_final_hand_off(self):
         class Engine:
             lock = threading.Lock()

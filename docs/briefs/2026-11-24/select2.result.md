@@ -117,15 +117,17 @@
 
 - `route()` 的路由結果：0 題變動。
 - `selection_params` 有 5 題變動，都是「額定值範圍」的 mode 從 contains 改成 between（s1）：ds-034、ds-035、g3d-019、g3d-021、g4d-023。
-- 條件解析（`selection_conditions`）變動 41 題：dev_sel 33 題，其餘 8 題逐題列在下方。
+- 條件解析變動（評分程式的定義：route、params 或條件清單有變，或有未解析片段）：審核修正後為 **30 題**（dev_sel 25 題，其餘 5 題逐題列在下方；`eval/sel/out/review.score.txt`）。審核前 s1 是 40 題；先前文中寫的「41」是另一種計數方式（多算了只有排除條件的題），已改用評分程式的數字。
 
 | id | 規則路由 | 變動 | 若流程控制器選 selection |
 |---|---|---|---|
 | rd-028 | selection | 功率條件附帶交流 220 V 電源 | 結果與 HEAD 相同（correct） |
 | g4d-023 | selection | 從單一峰值條件，改為讀出兩個條件：額定 30 A 與峰值 60 A | 答出 OMS2C／E-N030RE，並寫出「30A (with extra cooling)」「60 for 5 sec」（GPU 第 1 場這題 abstain） |
-| g3d-021 | fact | 讀出峰值 45 A 與額定 ≤ 60 A | **會直接用規格表作答**（GPU 第 1 場流程控制器沒有選 selection，路線為 None 並作答） |
-| dp-001 | fact | 讀出 CANopen 介面條件（HEAD 的 p0 是 None） | **會列出有 CAN 介面的型號**；這題問的是 CANopen 手冊涵蓋哪些系列，型號清單不一定是正確答案（GPU 第 1 場路線為 None 並作答） |
-| mvp3-107、g3d-019、g4d-020、dp-023 | fact | 有未解析的片段 | 回到非最終的 abstain，ask_live 改走 fact 退路。mvp3-107 在 HEAD 會用 24 V 條件從規格表作答 |
+| g3d-021 | fact | 讀出峰值 45 A 與額定 ≤ 60 A；`selection_params` 改為 between | **會直接用規格表作答**（GPU 第 1 場流程控制器沒有選 selection，路線為 None 並作答） |
+| g3d-019 | fact | 有未解析片段；`selection_params` 改為 between | 非最終 abstain，ask_live 改走 fact 退路 |
+| mvp3-107 | fact | 有未解析片段（「要接 CN4 哪兩腳」） | 非最終 abstain，ask_live 改走 fact 退路；HEAD 會用 24 V 條件從規格表作答 |
+
+dp-001、g4d-020、dp-023 在審核修正後已回到 HEAD 的行為（`selection_conditions` 回傳 None）。
 
 GPU 第 1 場的開發題中，流程控制器選 selection 的只有 rd-029、rd-032、rd-033。
 
@@ -135,12 +137,17 @@ GPU 第 1 場的開發題中，流程控制器選 selection 的只有 rd-029、r
 - 新增 `selection_conditions(question)`：逐子句讀出所有條件，包括數值加單位、範圍與方向詞、介面／回授／電源字樣、IP 等級。
   - 規格表沒有欄位的屬性、規格表不收的單位、要求詞後面沒接到讀得出的值、無法處理的否定句，都記為 `unparsed`。
   - 只有一個條件時，沿用 `selection_params` 的讀法，所以單一條件題的行為與 HEAD 相同。
-- 題目沒有被 `selection_params` 讀成選型、也沒有在問型號（`MODEL_ASK`）時，回傳 None，行為與 HEAD 相同。
+- 題目沒有被 `selection_params` 讀成選型時，必須同時符合以下條件才會解析，否則回傳 None，行為與 HEAD 相同（審核修正）：
+  - 在問型號（`MODEL_ASK`）。
+  - 有需求詞（`REQUIRE_WORD`：要、需要、必須、支援…）。
+  - 有讀得出的值（`_has_value`）。
+  - 不是在問手冊涵蓋範圍（`DOC_SCOPE`：「手冊／說明書…支援／涵蓋」）。
+- 比對不支援屬性（`UNSUPPORTED_ATTR`）前，先用 `_mask_names` 遮掉型號名稱，所以「F190CE」不會被讀成 CE 認證（審核修正）。
 - `selection()` 的處理：
   - 每個條件各查一次 `spec_v3.select`，再取交集（`_intersect`）。
   - 有 `unparsed`，而且題目在問型號時：回覆「規格表沒有比對到「X」這個條件……請轉給工程部確認」，並標 `final`，ask_live 不再退回 fact。
   - 沒有讀出任何條件，或題目不是在問型號時：維持 HEAD 的非最終 abstain。
-  - 協定家族（canopen、cia402、omx）不再把規格表範圍清空。
+  - 協定家族（canopen、cia402、omx）不再把規格表範圍清空；但產品只有協定家族、而且 `selection_params` 讀不出選型時，維持 HEAD 的 abstain，不會擴大到整張表（審核修正）。
   - 只有所有型號都判定過時才寫「共有 N 款」。
 - s4：
   - `IGNORE_WORD`（不需要、不用）的子句跳過。
@@ -158,20 +165,21 @@ GPU 第 1 場的開發題中，流程控制器選 selection 的只有 rd-029、r
 - `supply_matches`：功率額定要比對交流電壓與相數。
 - `select` 的修改：
   - 新增 `between` 模式與 `supply` 參數。
-  - 額定欄位任一筆通過就算符合，並把通過的列記在 `row["pass"]`。
+  - 額定欄位任一筆通過就算符合，並把通過的列記在 `row["pass"]`；但只限通過的那筆帶有條件字樣（`QUALIFIER`）。若通過與不通過的都是沒有條件的數值（例如 EVDR-K045CQ 的 200 W 與 350 W），該型號算未判定（審核修正）。
   - 非額定欄位的紀錄互相矛盾時（例如 EV K045CQ 英文版 12 V、中文版 24 V），該型號算未判定，不算不符合。
   - `test()` 加入上述案例。
 
 **測試與評分**
 - `test_reason1.py`：
   - 4 個斷言改為 s2 的新措辭。
-  - 新增 `Select2Test`（7 項）：逐子句解析、selection 與 ask_live 的最終轉人工、交集、否定、帶條件額定值、between。
+  - 新增 `Select2Test`（9 項）：逐子句解析、selection 與 ask_live 的最終轉人工、交集、否定、帶條件額定值、between、完整型號名稱、手冊涵蓋範圍題（dp-001 類）。
+- `test_flow.py`：新增 `test_a_final_selection_hand_off_replaces_the_fact_reply`。
 - `eval/sel/score_sel.py` 與 `eval/sel/out/`：每個步驟的 `*.run.json`、`*.parse.json`、`*.score.txt`。
 - **評分程式修改，需要審核**（dc93b85）：R4 的「答案鍵有未列型號，回覆卻說沒有符合」這條規則，原本只認最終轉人工。s2 之後的回覆措辭與答案鍵的 expected（「規格表沒有比對到符合條件的型號，請轉人工」）相同，ds-040 卻仍被算成 R4。現在改成：回覆把答案鍵的每個未列型號都列為未判定，而且有轉人工字樣時，不算 R4。HEAD 到 s5 的分數在修改前後完全相同。
 
 ## 7. 驗證
 
-- CPU 全套測試：`DEXRAG_MVP=3 python3 -m pytest -q test_mvp4.py test_reason1.py test_flow.py test_answer1.py demo/test_demo.py test_truth_check.py eval/flow1/test_job.py`，結果 281 過、1 略過，唯一失敗是既有的 `test_ask_dev_pass_question_matches_run12`。
+- CPU 全套測試：`DEXRAG_MVP=3 python3 -m pytest -q test_mvp4.py test_reason1.py test_flow.py test_answer1.py demo/test_demo.py test_truth_check.py eval/flow1/test_job.py`，結果 284 過、1 略過，唯一失敗是既有的 `test_ask_dev_pass_question_matches_run12`（審核修正後）。
 - `python3 spec_v3.py --test`：ok。
 - 用 grep 檢查 diff：沒有題號、型號特例或答案鍵中的句子。
 
@@ -182,7 +190,24 @@ GPU 第 1 場的開發題中，流程控制器選 selection 的只有 rd-029、r
   - 選型題被強制走 selection。
   - 真實流程控制器的選擇、fact 退路的回覆、模型改寫後的措辭，都沒有量到。
 - dev_sel 的答案鍵沒有經過第二人審核。rd-034 的答案鍵是由 ai_dev 的 expected 推得，OMJ1E 依規格表 -25~70 °C 加入。
-- 若流程控制器把 dp-001、g3d-021 送進 selection，這兩題會改用規格表作答（第 5 節）。
+- 若流程控制器把 g3d-021 送進 selection，這題會改用規格表作答（第 5 節）。dp-001 已在審核修正中排除。
 - 只有加散熱後才達標的型號，在「不能加散熱」時列為未判定，不列為不符合，因為規格表沒有印出不加散熱時的額定值。
 - 16 題轉人工的原因是規格表缺少屬性欄位（STO、位置／速度控制、雙／輔助編碼器、外形尺寸、轉速、PROFINET 等），這次沒有補欄位；這些題的答案鍵都有應答出的型號。
-- **最終轉人工只在 ask_live 這一層有保證。** 正式環境的 `flow.py` 在流程控制器選 selection 後，如果 selection 回傳的不是 answer，而 fact 路線已經作答或反問，會保留 fact 的回覆（item 13 的既有設計：「客人不會失去已驗證的事實」）。因此，有未解析條件的選型題，在正式流程中可能仍顯示 fact 路線的回覆。這次沒有改 flow.py；要不要讓 `final` 的轉人工優先於 fact 回覆，需要決定。
+- 流程控制器會不會選 selection（尤其是多條件選型題），仍要在 GPU 上確認。`final` 的優先規則只在流程控制器選了 selection 之後才會生效；如果它選 finish，客人看到的仍是 fact 的回覆。
+
+## 9. 審核修正（`reviews/2026-11-24-Select2-code.md`，4 個 🟡）
+
+| # | 問題 | 修正 | 測試 |
+|---|---|---|---|
+| 1 | `UNSUPPORTED_ATTR` 把完整型號（F050CE／F190CE）字尾的 CE 讀成 CE 認證 | 比對前用 `_mask_names` 遮掉型號名稱 | `test_full_model_names_are_not_attribute_words` |
+| 2 | 額定欄位的「任一筆通過」也套用到兩筆沒有條件、數值卻矛盾的紀錄（EVDR-K045CQ 200 W 對 350 W） | 只在通過的那筆帶有條件字樣時才用任一達標，否則算未判定 | `spec_v3.test()` 加入 200 W／350 W 案例 |
+| 3 | dp-001 類「CANopen 手冊支援哪些系列」被解析成介面條件；協定家族被移除後改查整張表 | p0 為 None 時，要有需求詞、讀得出的值，而且不是在問手冊涵蓋範圍才解析；產品只有協定家族、又讀不出選型時，維持 HEAD 的 abstain | `test_a_manual_scope_question_is_not_a_selection` |
+| 4 | `flow.ask` 的 item 13 會用 fact 回覆蓋掉 selection 的 `final` 轉人工 | 見下方 PM 決定 | `test_flow.py::test_a_final_selection_hand_off_replaces_the_fact_reply` |
+
+**PM 決定（2026-11-24）：** 操作員已授權 PM 做決定，「不講錯」排第一。流程控制器選 selection 後，如果 selection 回傳 `final=True` 的轉人工（有規格表比對不了的條件），即使 fact 路線已經作答或反問，也以轉人工為準。item 13 只針對這個情況修改，其他「進一步步驟沒有答案就保留 fact 回覆」的行為不變。理由：fact 路線可能只依部分條件作答，而這正是 B 線要消除的錯誤。實作在 `flow.py` 的 `flow.ask`；fact 回覆仍記在回覆的 `fact` 欄位。
+
+修正後重新量測（`eval/sel/out/review.*`）：
+- R1–R4：dev_sel 的 R1、R2、R4 都是 0，ai_dev 的 R1、R4 都是 0，R3 無退步。
+- 判為正確：dev_sel 24、ai_dev 8；作答題數 22。三項都與 s1 相同。
+- 回覆有變的只有 ds-014：「想用」不算需求詞，所以改成非最終 abstain，仍判為轉人工。
+- 解析變動 30 題，`route()` 0 題變動，`selection_params` 5 題變動（與 s1 相同）。

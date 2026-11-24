@@ -243,6 +243,14 @@ def select(recs: list[dict], field: str, lo: float | None = None, hi: float | No
             return hi is not None and high is not None and high <= hi
         verdicts = [passes(r) for r in rs]
         row = {"product": prod, "model": model, "evidence": rs}
+        if field in RATING_FIELDS and mode != "has_field" and any(verdicts) and not all(verdicts):
+            # Any printed rating may meet only when a passing one carries its condition (「30A (with extra cooling)」);
+            # an unconditioned pass beside an unconditioned fail (EV 200 W vs 350 W) is a conflict: not judged.
+            qualified = lambda r: bool(QUALIFIER.search(cell(r)))
+            if not any(v and qualified(r) for r, v in zip(rs, verdicts)) and \
+                    any(not v and not qualified(r) for r, v in zip(rs, verdicts)):
+                missing.append((prod, model))
+                continue
         if value is not None or want or field in RATING_FIELDS:
             ok = any(verdicts)
             if ok and mode != "has_field" and field in RATING_FIELDS:
@@ -296,6 +304,12 @@ def test() -> None:
     assert [m["model"] for m in select(two, "rated_current", lo=20, mode="at_least")["meets"]] == ["A1"]
     assert [m["model"] for m in select(two, "rated_current", lo=10, hi=16, mode="between")["meets"]] == ["A1"]
     assert not select(two, "rated_current", lo=31, hi=40, mode="between")["meets"]
+    # two unconditioned ratings that disagree (200 W vs 350 W) leave the model unjudged, not met
+    plain = lambda v: {"kind": "spec", "product": "a", "model": "A1", "field": "rated_power", "min": v, "max": v,
+                       "value": f"{v} W", "quote": f"| Rated Output Power | {v} W |"}
+    res = select([u("a", "A1"), plain(200), plain(350)], "rated_power", lo=300, mode="at_least")
+    assert not res["meets"] and not res["fails"] and res["missing"] == [("a", "A1")]
+    assert select([u("a", "A1"), plain(200), plain(350)], "rated_power", lo=150, mode="at_least")["meets"]
     # records of a non-rating field that disagree (en 12 V, zh 24 V) leave the model unjudged, not failed
     volts = [u("a", "A1"), {"kind": "spec", "product": "a", "model": "A1", "field": "supply_voltage", "min": 12, "max": 12},
              {"kind": "spec", "product": "a", "model": "A1", "field": "supply_voltage", "min": 24, "max": 24}]

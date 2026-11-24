@@ -308,7 +308,8 @@ def score(run_path: Path, before: Path | None, pb: Path | None, pa: Path | None)
                 continue
             shown += 1
             tag = ("route=selection" if sel else "final hand-off if the controller picks selection" if final else
-                   "answers from the table if the controller picks selection")
+                   "answers from the table if the controller picks selection" if table else
+                   "non-final abstain if the controller picks selection")
             parts = [f"{f}: {json.dumps(a.get(f), ensure_ascii=False)} -> {json.dumps(b.get(f), ensure_ascii=False)}"
                      for f in ("route", "params") if a.get(f) != b.get(f)]
             parts.append(f"conditions -> {json.dumps(b.get('conditions'), ensure_ascii=False)}")

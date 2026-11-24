@@ -312,6 +312,8 @@ IGNORE_WORD = re.compile(r"不需要|不需|不用|不必|無需|無須|(?<![A-Z
 EXCLUDE_WORD = re.compile(rf"(?:不要|不能|不可|不想|不含|不帶){_BOUND_AFTER_NOT}|排除|除了|"
                           r"(?<![A-Za-z])(?:exclude|except|other\s+than|without|no)(?![A-Za-z])"
                           r"(?!\s+(?:more|less|higher|lower|greater))", re.I)
+DOC_SCOPE = re.compile(r"(?:手冊|說明書|說明|規格書|文件|manual|datasheet|document)[^，,。？?]{0,10}?"
+                       r"(?:支援|支持|涵蓋|適用|包含|含|covers?|supports?|appl(?:y|ies)|includes?)", re.I)
 A_NOT_A = re.compile(r"(\w)不\1|有沒有|是否")  # 「能不能接」「可不可以」「有沒有」 ask yes or no; they negate nothing
 ENC_QUALIFIER = re.compile(r"([A-Za-z0-9+\-]+|雙|輔助|第二|兩個|兩組|多圈|單圈|光學|光電|外接|額外)\s*(?:編碼器|encoders?)", re.I)
 ENC_FILLER = {"a", "an", "the", "any", "with", "has", "have", "its", "motor", "and", "or", "of", "one", "use", "uses"}
@@ -338,7 +340,7 @@ def _exclusion(text: str, atoms: list[dict]) -> dict | None:
     """The condition a 「不要／不能／without」 clause leaves out: one feedback or interface value word (models whose
     table row prints it are excluded), or cooling (ratings reached only with extra cooling do not count). None when
     the clause leaves out anything else: the parser cannot check it, so the question hands off."""
-    if atoms or UNSUPPORTED_ATTR.search(text):
+    if atoms or UNSUPPORTED_ATTR.search(_mask_names(text)):
         return None
     if COOLING_WORD.search(text):
         return {"field": "cooling"}
@@ -371,6 +373,18 @@ def _NAME_RX(_cache: list = []) -> re.Pattern:
         _cache.append(re.compile("|".join(rf"(?<![A-Za-z0-9]){re.escape(n)}(?![A-Za-z0-9])"
                                           for n in sorted(names, key=len, reverse=True)), re.I))
     return _cache[0]
+
+
+def _has_value(question: str) -> bool:
+    """A value the parser reads: a number with a unit, an interface, feedback or supply word, or an IP code."""
+    return bool(_atoms(question) or re.search(r"(?<![A-Za-z])IP\s*\d{2}(?!\d)", question, re.I) or
+                any(spec_v3.value_tags(question, f) for f in ("interfaces", "feedback", "supply_voltage")))
+
+
+def _mask_names(text: str) -> str:
+    """The text with model, product and model-prefix names blanked (same length), so an attribute word is never read
+    inside a model name."""
+    return _NAME_RX().sub(lambda m: " " * len(m.group()), text)
 
 
 def _clauses(question: str) -> list[tuple[int, int]]:
@@ -414,8 +428,12 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
     p0 = selection_params(question, None, loose)
     # A question selection_params does not read as a selection stays as before unless it asks which models: a fact
     # question naming CANopen or Hall must not become a model list when the flow controller sends it here.
-    if p0 is None and not MODEL_ASK.search(question) or p0 is None and re.search(
-            r"警報|報警|故障|錯誤|保護|低電壓|undervoltage|alarm|fault|exception|trip timing|閾值|threshold", question, re.I):
+    # When selection_params does not read it, the question must ask which models, say what it needs (要／需要／
+    # must…) and name a value the parser reads; a question about what a manual covers (「CANopen 手冊支援哪些系列」)
+    # is a fact question, not a selection (Select-2 review 2026-11-24).
+    if p0 is None and (not MODEL_ASK.search(question) or DOC_SCOPE.search(question) or
+                       not REQUIRE_WORD.search(question) or not _has_value(question) or re.search(
+            r"警報|報警|故障|錯誤|保護|低電壓|undervoltage|alarm|fault|exception|trip timing|閾值|threshold", question, re.I)):
         return None
     conds, unparsed, excludes = [], [], []
     supply_tags: list[str] = []
@@ -439,7 +457,7 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
         if NEGATION_WORD.search(plain):
             unparsed.append(text.strip())  # other negations (「馬達沒有霍爾」) are not read as a condition
             continue
-        bad = UNSUPPORTED_ATTR.search(text)
+        bad = UNSUPPORTED_ATTR.search(_mask_names(text))  # 「F190CE」 ends in CE: a model name, not the CE mark
         if bad:
             unparsed.append(bad.group())
         for a in atoms:
@@ -608,7 +626,11 @@ def _evidence_rows(row: dict, cond: dict) -> list[dict]:
 def selection(question: str, llm, products: list[str], recs: list[dict] | None = None, loose: bool = False) -> dict:
     universe = recs if recs is not None else spec_v3.load()
     # A protocol the rule router names (canopen, cia402, omx) is not a spec-table product: it must not empty the table.
-    products = [p for p in products if str(p).casefold() not in _NON_PRODUCT_FAMILIES]
+    kept = [p for p in products if str(p).casefold() not in _NON_PRODUCT_FAMILIES]
+    if products and not kept and selection_params(question, None, loose) is None:
+        # only a protocol family was named and the question is not a selection: as before Select-2, nothing to list
+        return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
+    products = kept
     if products:
         product_ids = set(_product_ids(products))
         universe = [r for r in universe if r["product"].casefold() in product_ids]
