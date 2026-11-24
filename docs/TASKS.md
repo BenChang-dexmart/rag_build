@@ -77,6 +77,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [ ] Fact-Table-1 規格（fable-planner）：減少「模型讀錯表格」與事實題反問／作答判斷錯誤，只看查資料 → `docs/briefs/2026-11-24/spec_facttable1.md`
 - 操作員 2026-11-24 定案（Fact-Table-1 規格第 9、10 點）：(1)「情境題目前不是首要目標 目前連事實題都回答不好了」→ Gate-3 進場的 flow1 情境條只當不退步守門（確認錯誤 ≤5），不要求進步；(2)「同意 先處理好事實題」→ PASSED 這次只看 facts 三門檻，simple／advanced 只報數字；(3)「同意」→ 沒寫型號、只有一本手冊有值的題目反問型號、不猜（回答率約 −2.5 % 的取捨）。
 - [x] Select-3 收尾 2026-11-24（f916d33、d6bdc96、4e58449、9feb5c2）：選型題不反問型號（重播 9→0／27→0）、規格表補 6 屬性 47 筆；dev_sel CPU 正確 24→35，R1/R2/R4/FN 0；審核 🔴×2 修正後二審「可以合併」（`reviews/2026-11-24-Select3-code{,-r2}.md`）。選型線就此暫停（操作員 16:00）。已知未修（記錄、不做）：同子句「48V＋STO」改轉人工；「怎麼接線＋哪個型號」混合題選型清單可能取代接線答案；ds-024 entails 全拒時保留答非所問的 fact 回覆。GPU 驗證併入 11/26 回歸。
+- [x] dev_table 40 題 2026-11-24（85ad52d、8c6b1a6；新出題者 Opus）：37 PASS＋3 CLARIFY，checker 0 錯、PDF 抽查 8 題人工確認。PM 接受與規格的差異（3 題只寫協定名、CLARIFY 題 products 有值、checker 仿 check_dev_proto）。答案鍵第二讀（Sonnet）進行中。
+  - 手冊問題（待工程部，語料未改）：BVP 中文通訊 p16「報警 No.」4061h 應為 4601h；LC1 通訊 p14 04-09~04-12 描述寫成加速；EV 使用手冊 p20「3F0Fhh」；DEV 英文通訊 p16、p19 共 11 處「錯誤! 找不到參照來源。」；OMS2 規格書 p6 J3／J4 名稱重複；DEV 規格書 p4 SW2 ID 表 C/D 版相反且未說明如何辨識版本。
 **斷點 2026-11-24 14:00（用量剩 9 %，省用）**：
 - 跑著：(1) 兩位盲評 S3b 場 → `gpu_job/s3b/judge/J{1,2}.jsonl`；(2) GPU 開發場 2（Select-2＋dev_sel＋dev_overlap＋dev_proto＋dev_neg＋dev，S3B 關）→ `docs/briefs/2026-11-24/gpu_dev2.result.md`，主機跑完自關，回來先 `AWS_PROFILE=isaac aws ec2 describe-instances` 確認 stopped。
 - 接著：依 Fable 四條規則（`reviews/2026-11-24-fable-plan-to-1127.md` 線 A）判 S3b 採用（被改反問的正確正例 ≤2；本場改了 dp-048、dn-017、019、020，看 J1／J2 第 1 欄）；dev2 結果交兩位盲評；dev_overlap 決定批 1 縮不縮；11/25 23:00 凍結 → 11/26 最終回歸（含 mvp10、flow1）→ 進場條件全成立才跑 Gate-3 → 11/27 報告。
