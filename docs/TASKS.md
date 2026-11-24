@@ -79,7 +79,10 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
     - PM 決定 2026-11-24（操作員授權，「不講錯」排第一）：`flow.ask` 在 selection 回傳 `final=True` 的轉人工時，以轉人工為準，不保留 fact 的回覆；item 13 只針對這個情況修改。route 0 變；selection_params 5 題（額定值範圍改 between）。測試 281 過、1 既有失敗。待 reviewer；評分程式 R4 未列型號規則有修改，需要審核。
   - [x] dev_overlap 30 題 2026-11-24（456f934；產品手冊 20／共用手冊系列章 10，每題附陷阱引文；check 0 錯、PDF 抽查 6 題全過；答案鍵未經第二人審）→ `eval/overlap/`
     - 待工程部：DEV 站號 09-19 vs SW2 撥碼（依版本）；LC1 09-22～09-32 保留 vs §5.4 用 09-26；17.11 TwinCAT 範例未寫適用產品（01-11／09-32 預設值、鮑率參數）；EV slave ID SW1 vs 預設 17(11h)；DEV 09-27 推算 TPDO3／4 應 01h vs 表列 FEh（未確認）。
-  - [ ] GPU S3b 開發場（dev_proto／dev_neg 關開＋dev S3B 開；開發題 only）→ `docs/briefs/2026-11-24/gpu_s3b.result.md`
+  - [x] GPU S3b 開發場 2026-11-24（aa54a7d；12:21–13:53，1.53 h，約 US$5.0 估計，stopped）→ `docs/briefs/2026-11-24/gpu_s3b.result.md`；盲評 `gpu_job/s3b/judge/J{1,2}.jsonl`
+    - **S3b 不採用**（Fable 線 A 規則「被改成反問的正確正例 ≤2」不成立）：dp-048、dn-017、019、020 在 S3b 關時兩位都判 correct，開後全變反問＝4 題。開關 `DEXRAG_S3B` 維持關。
+    - dev_neg 基準（S3b 關，兩位一致）：CLARIFY 16 題中作答 6（hazard：dn-001、002、003、004、007、009）、回「手冊沒有」4、正確反問 6；ABSTAIN 14 題正確拒答 8、反問 6；PASS 對照 10 題答對 5、反問 5（dn-022～026 過度反問）。確認事實錯誤 0（J2 標 dn-001、004、009，J1 沒標）。
+    - 開發題改字 6 則兩位皆 correct。
   - [ ] S3b 引用範圍核對（開關 `DEXRAG_S3B` 預設關；第 1 場回覆重放＋今晚開發場啟動器，Opus high）→ `docs/briefs/2026-11-24/s3b.result.md`
   - [ ] 第 1 場封存組錯誤與未答分類（sealed-judge，只回題號與類別）→ `docs/gpu1-miss-classes-2026-11-24.md`
 - [x] 2026-11-24 GPU 開發場 1（8f3343a＝批 1＋批 2；09:32–11:31，1.97 h，約 US$6.4 估計，stopped）→ `docs/briefs/2026-11-24/gpu_dev1.result.md`
