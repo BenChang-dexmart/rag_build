@@ -90,6 +90,10 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] Data-Fix-1 2026-11-24（b1d36ed）→ `docs/briefs/2026-11-25/datafix1.result.md`：審計順序 1–8 全做，修正類別前後全歸零（m1-um-en 排版原文 186→0、拆開值 44→0、跨頁殘片 35→0、子表頭 8→0、重複欄名 21→0、註解缺漏 39→0、CiA 402 系列清單 284 chunk／541 列→0、FT-1 省略配對 34→0）；手冊修正 19 筆（`docs/manual-fixes-2026-11-24.json`，含上面 BVP 4061h、LC1 p14、EV 3F0Fhh、DEV 英文 11 處交互參照），DEV 06-16 兩值註記不選；verify 新增 C13／C14；CPU 477 過、只剩既有 run12；答案鍵檢查全 OK；ctx 32 題金頁 24／答案 15 不變。chunk 1874→1853（128 個 id 變動）→ **GPU 要重編 embeddings**；lookup 5281→5225。不修 canopen-en unsigne16。
   - 2026-11-25 rag-reviewer 有條件通過（27c7f9a，🟡 Lower 列上方印上層表頭）→ cbcb21d 修好（子表頭列印在 Lower 列上方）；C7 重放：段落還在的句子結果與前相同，42 句因 chunk／L id 變動無法重放；DA-08 PDF 目視正確。
   - 806466e DA-14（DEVC 等印出別名＋來源）、DA-15（標題行重複編號只顯示一次）、DA-16（表內重複表頭不再顯示），皆不改 chunk 文字；DA-17、19、20 要改 chunk 文字，未做。GPU 重編清單定案 128 個 chunk id。
+  - [x] GPU 資料場準備 `--data1` 2026-11-24（90c4980、96d1649、3ec7499；未開機）→ `docs/briefs/2026-11-25/gpu_data1.plan.md`
+    - 啟動器 `--upd1 --gpu1 --data1`：索引釘在 `eval/flow1/data1_index.json`（00227ab 從頭重建、逐位元相同）；主機 `sha256sum -c` 45 檔；第一列重編 1834 段（已有向量快取就拒絕）；六列 dev→dev_proto→dev_neg→dev_overlap→dev_table→dev_sel；deadline 最晚 21:00，需 97 分（job 最晚 19:23 開）；上傳清單檢查 `upload_check.py`（無 /data/*-sealed、無 gate2／gate3）。
+    - 離線：eval/flow1 測試 92 過（test_job 44）；真實 dry-run 通過；主機索引檢查模擬 OK；引擎 CPU 冒煙載入 1834 段；報告腳本在 dev2 輸出上數字一致。估 1.5 h（1.5–1.7），約 US$5.0（估計）。待 reviewer。
+    - 與結果文件不同：本機 CPU 存檔（embeddings 三種、mxbai 分數）本場不重建（GPU 場不讀；舊檔遇 corpus 不符會拒絕），PM 決定是否另開。
   - 2026-11-25 PM 追加（GPU 全部重算，要資料完整）：DA-17 bvp-com-zh p20–24 刪虛構「範圍」欄（3 個值移回描述，01-14 跨頁列因此併好）；DA-19 canopen-en／zh 各 23 個截圖圖塊刪 UI 文字約 700 行（看圖保留設定值、路徑、PDO／SDO 表；cia402 無截圖）；DA-20 dev-com-zh `ˊ`、ev-um p2 四個 `!`；AFS 紅字確認是 Rev 3.0 新增標記、數值一致，不加註。verify／C14／手冊修正 PASS，CPU 478 過只剩 run12，答案鍵 OK，ctx 24/15/13 不變。**GPU 重編清單最終 253 個 chunk id**（其中 91 個只改號）。後續：spec_v3 大小寫、根目錄舊 registry（程式）、示波器截圖、CONFIRM.md 28 列失效。
 **斷點 2026-11-24 19:45（主線＝資料層）**：
 - 完成：Data-Fix-1（b1d36ed、06b8e8e、5bc81a6、cbcb21d、806466e、4d6b83a、5771748）——審計 21 項全處理，rag-reviewer 有條件通過、🟡 已修，二審、三審可以合併（`reviews/2026-11-25-DataFix1{,-r2,-r3}.md`）。chunks 1834、lookup 5224；GPU 需重新編碼（253 個 chunk id 變動，全部向量與 rerank 快取重建）。
