@@ -91,6 +91,12 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 2026-11-25 rag-reviewer 有條件通過（27c7f9a，🟡 Lower 列上方印上層表頭）→ cbcb21d 修好（子表頭列印在 Lower 列上方）；C7 重放：段落還在的句子結果與前相同，42 句因 chunk／L id 變動無法重放；DA-08 PDF 目視正確。
   - 806466e DA-14（DEVC 等印出別名＋來源）、DA-15（標題行重複編號只顯示一次）、DA-16（表內重複表頭不再顯示），皆不改 chunk 文字；DA-17、19、20 要改 chunk 文字，未做。GPU 重編清單定案 128 個 chunk id。
   - 2026-11-25 PM 追加（GPU 全部重算，要資料完整）：DA-17 bvp-com-zh p20–24 刪虛構「範圍」欄（3 個值移回描述，01-14 跨頁列因此併好）；DA-19 canopen-en／zh 各 23 個截圖圖塊刪 UI 文字約 700 行（看圖保留設定值、路徑、PDO／SDO 表；cia402 無截圖）；DA-20 dev-com-zh `ˊ`、ev-um p2 四個 `!`；AFS 紅字確認是 Rev 3.0 新增標記、數值一致，不加註。verify／C14／手冊修正 PASS，CPU 478 過只剩 run12，答案鍵 OK，ctx 24/15/13 不變。**GPU 重編清單最終 253 個 chunk id**（其中 91 個只改號）。後續：spec_v3 大小寫、根目錄舊 registry（程式）、示波器截圖、CONFIRM.md 28 列失效。
+**斷點 2026-11-24 19:45（主線＝資料層）**：
+- 完成：Data-Fix-1（b1d36ed、06b8e8e、5bc81a6、cbcb21d、806466e、4d6b83a、5771748）——審計 21 項全處理，rag-reviewer 有條件通過、🟡 已修，二審、三審可以合併（`reviews/2026-11-25-DataFix1{,-r2,-r3}.md`）。chunks 1834、lookup 5224；GPU 需重新編碼（253 個 chunk id 變動，全部向量與 rerank 快取重建）。
+- 接著（11/25）：GPU 場＝重新編碼＋開發題回歸（dev150、dev_proto、dev_neg、dev_overlap、dev_table、dev_sel）＋兩位盲評；時窗避開 22:00（21:30 前停機）。結果決定 11/26 夜場（22:30 後；含 mvp10、flow1）。
+- 暫停：Fact-Table-1 FT-2 v2／FT-3a／FT-3b／FT-4（現況在 facttable1.result.md），資料場結果出來再決定是否恢復。
+- 小尾巴：canopen 示波器截圖選單文字（PM：照 DA-19 規則清）；CONFIRM.md 28 列失去對象；spec_v3 大小寫、根目錄舊 registry（程式）。
+
 **斷點 2026-11-24 16:30（操作員 18:00 下班；主線＝查資料）**：
 - 跑著：Fact-Table-1 第一批（Opus high；FT-1/2/3a/3b＋刪 S3b，CPU 規則 C1–C9）→ `docs/briefs/2026-11-24/facttable1.result.md`。
 - 完成：Select-3（二審可合併，選型線暫停）；dev_table 40 題＋第二讀 0 硬錯（ee5395b，4 則備註 dt-009/010/018/021 不改鍵）；dev_proto/dev_neg/dev_overlap 第二讀與修正（947c238、2199afc、8cbaa53）。
