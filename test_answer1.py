@@ -307,6 +307,17 @@ class A4Trace(unittest.TestCase):
         self.assertEqual([(d["reason"], d["passage"]) for d in got["trace"]["dropped"]], [("quote not in passage", 1)])
         self.assertNotIn("state", got)
 
+    def test_a_recomputed_claim_carries_its_formula_out(self):
+        """Batch 2: a claim the number check released by recomputing its formula says so in the reply's claims (the
+        GPU rows record it); a plain claim carries no such field; the reply text is mvp4's."""
+        q = "OMS2C 的額定供電電壓上限乘以 2 是多少？"
+        calc = {"text": "48 V × 2 = 96 V。", "quote": OMS2_CLAIM["quote"]}
+        got = engine([OMS2], llm_answer(calc, 1))._ask_fact(q)
+        self.assertEqual(got["claims"][0]["computed"], [{"formula": "48 V × 2 = 96 V", "value": 96}])
+        self.assertEqual(got["reply"], mvp4.answer({"id": "live", "question": q}, {"text": llm_answer(calc, 1)}, [OMS2])["reply"])
+        got = engine([OMS2], llm_answer(OMS2_CLAIM, 1))._ask_fact("OMS2C 的額定供電電壓是多少？")
+        self.assertNotIn("computed", got["claims"][0])
+
     def test_no_route_trace(self):
         e = engine([], None)
         e.retrieve_chunks_for_products = lambda q, p: (p, [], [])

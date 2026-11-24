@@ -1,6 +1,6 @@
 # S3b 引用範圍核對結果（Opus 開發者，2026-11-24，台灣時間）
 
-依據：`reviews/2026-11-24-fable-Simplify1-cpu3.md`（S3b 定義與事先寫定的 CPU 規則）。程式在 `f84ee3b`。
+依據：`reviews/2026-11-24-fable-Simplify1-cpu3.md`（S3b 定義與事先寫定的 CPU 規則）。程式在 `f84ee3b`，審核修正見下方「審核修正輪」。
 本檔的量測都是 **CPU 重放**：用 GPU 第 1 場（8f3343a）開發題的真實回覆，不呼叫模型、不做檢索。沒有開 GPU、沒有碰主機，也沒有讀 `/data/*-sealed`。
 
 ## 結論
@@ -9,6 +9,22 @@
 2. Fable 事先寫定的三條 CPU 規則**全部成立**（下表）。三條規則都照原文判定，沒有改寫。
 3. 代價是 1 題：dp-048。兩位評審在第 1 場都判它 correct，S3b 開啟後改成反問。
 4. S3b 不會改變 dp-072（題目寫了 CANopen，走點名路徑）。
+
+## 審核修正輪（2026-11-24 下午；reviewer `reviews/2026-11-24-S3b-code.md`，以及 Fable 計畫 `reviews/2026-11-24-fable-plan-to-1127.md`）
+
+- **🟡 已修**：`--s3b` 現在會拒絕 `--gate2`、`--sealed` 與 `TRUTH1_SEALED`。
+  - 這道檢查放在所有旗標都解析完之後，所以旗標順序不影響結果。
+  - 拒絕時 exit 2，而且還沒讀檔、打包或上傳任何東西。
+  - 新增拒絕測試，涵蓋四種組合：`--upd1 --gpu1 --s3b --sealed`、`--upd1 --gate2 --gpu1 --s3b`、兩者並用加 `--local`、`TRUTH1_SEALED`。
+- **🟢 延後**：PH-6 的 `quote_extra` 有時會從相鄰頁的另一個段落借一行，這個來源段落的範圍不檢查。列為已知限制，見「未驗證／已知限制」。
+- **列清單依 Fable 計畫改為**：
+  - dev_proto、dev_neg 各跑 S3B 關與開；
+  - 五組開發題加 Complete-1 **只跑一次，S3B 開**（列名 `dev_s3b`）。
+- **記錄內容確認**：
+  - S2 對真實模型的效果：每列 `fact.trace.route` 與 `fact.trace.chunk_ids` 就是 S2 過濾後交給模型的段落，可以逐題和第 1 場（8f3343a，S2 之前）比對。
+  - 批 2 的 `computed`：原本只存在 `mvp4` 內部的 claim 上，**沒有出現在輸出裡**。現在 `demo/server.py` 把它帶進每句 claim（`claims[i].computed = [{formula, value}]`，和現有的 `inferred` 同樣寫法）。
+  - 回覆文字不變，有測試證明。
+- **重放沒有受影響**：`eval/s3b/replay.py` 重跑後，`replay.json` 與先前提交的版本逐位元相同。另外修了 `--out` 指到 repo 外時印路徑出錯的小問題。
 
 ## 做了什麼
 
@@ -110,13 +126,13 @@
   - `git cat-file -e HEAD:eval/proto/dev_neg.jsonl` 有就加入；
   - 沒有就印出 `s3b: eval/proto/dev_neg.jsonl is not in HEAD: its rows are skipped`；
   - 工作區的版本和 HEAD 不同時拒絕啟動。
-- 列的順序：決定 S3b 的題組先跑，即使撞到硬停止也會先完成：
+- 列的順序（審核修正輪依 Fable 計畫修改）：決定 S3b 的題組先跑，即使撞到硬停止也會先完成：
 
   ```
-  dev_proto, dev_proto_s3b, [dev_neg, dev_neg_s3b], dev, dev_s3b
+  dev_proto, dev_proto_s3b, [dev_neg, dev_neg_s3b], dev_s3b
   ```
 
-  其中 `dev` 是五組開發題加上 Complete-1。
+  其中 `dev_s3b` 是五組開發題加上 Complete-1，只跑一次，S3B 開。dev_neg 已在 `6b5489b` 提交（40 題），所以這幾列會跑。
 
 `gpu_flow1.sh` 的修改：
 - 列格式多一個第 4 欄 `s3b`。有這一欄時，該列的 verify、run、summary 都帶 `DEXRAG_S3B=1`，其他列是空值。開關會記在各列 `provenance.json` 的 env。
@@ -125,11 +141,20 @@
 
 `matrix.py` 與引擎都沒有改。思考模式只開關閉。
 
-**時間與費用估計（依第 1 場：vLLM 啟動約 6 分、dev 列 43.5 分、dev_proto 列 10.2 分）**
-- 沒有 dev_neg：約 6＋2×(43.5＋10.2) ≈ **1 小時 55 分**。
-- 加上 dev_neg（約 40 題，每題約 8 秒）：約 **2 小時 5 分**。
-- cap 用預設的 180 分；截止時間 21:15，所以最晚約 **19:00 前啟動**。
-- 開機時數約 2.3 小時，以 US$3.25/h 估算約 **US$7.5（估計）**。花錢由 PM／操作員決定。
+**時間與費用估計（依第 1 場：vLLM 啟動約 6 分、dev 列 43.5 分（279 題）、dev_proto 列 10.2 分（78 題）、每題約 7.8 秒、列間 verify 約 0.5 分）**
+
+| 列 | 題數 | 估計（分） | 累計（分，含啟動 6） |
+|---|---|---|---|
+| dev_proto | 78 | 10.5 | 16.5 |
+| dev_proto_s3b | 78 | 10.5 | 27 |
+| dev_neg | 40 | 5.5 | 32.5 |
+| dev_neg_s3b | 40 | 5.5 | 38 |
+| dev_s3b（含 Complete-1） | 279＋6 | 45 | 83 |
+
+- 決定 S3b 的四列約 **38 分鐘**內跑完。
+- 整場約 **1 小時 25 分**。cap 180，工作在硬停止前 3 分鐘收尾，所以約有 95 分鐘餘裕。dev_s3b 只有在每題耗時超過第 1 場約 2.9 倍時才會被截。
+- 截止時間 21:15：要讓整場跑完，最晚約 **19:30 前啟動**；要讓決定 S3b 的四列跑完，最晚約 20:20 前啟動。
+- 開機時數約 1.7 小時，以 US$3.25/h 估算約 **US$5.5（估計）**。花錢由 PM／操作員決定。
 
 **指令**
 
@@ -147,7 +172,9 @@ FLOW1_REPO=/data/tmp/dx/s3b bash /data/tmp/dx/s3b/flow1s2_launch.sh --upd1 --gpu
 - 索引用 symlink 是有根據的：8f3343a 到 f84ee3b 之間，`spec_v3.py`、`lookup_v3.py`、`ingest.py`、`corpus_v3/product_registry.json`、`corpus_v3/src` 都沒有改（`git diff --stat` 為空）。
 - 本機的索引雜湊與第 1 場主機的 provenance 相同：chunks `8c1d9e36…`、lookup_v3 `5b0740d0…`、spec_v3 `fb4b8c4f…`。
 - 工作跑完會自己關機。之後要用 `aws ec2 describe-instances` 確認 state=stopped。
-- 結果在 `gpu_job/s3b/out/<列>/matrix.jsonl`，比較 `dev_proto` 與 `dev_proto_s3b`、`dev` 與 `dev_s3b` 即可。
+- 結果在 `gpu_job/s3b/out/<列>/matrix.jsonl`：
+  - S3b 的效果：比較 `dev_proto` 與 `dev_proto_s3b`、`dev_neg` 與 `dev_neg_s3b`。
+  - 開發題：`dev_s3b` 和第 1 場的 `gpu_job/gpu1/dev` 逐題比較。差異同時包含 S2 與 S3b；S3b 在 CPU 上已量到開發題變動 0。
 
 ## 給 PM 的事實（不是本檔的判定）
 
@@ -159,9 +186,18 @@ FLOW1_REPO=/data/tmp/dx/s3b bash /data/tmp/dx/s3b/flow1s2_launch.sh --upd1 --gpu
 
 - 控制器看到反問後的真實選擇、使用者實際看到的最終回覆：要等 GPU。
 - 負例只有 dev_proto 的 5 題 CLARIFY，而且出自同一位出題者（Fable 已註明這個弱點）。dev_neg 完成後由今晚的場次量測。
-- PH-6 `quote_extra` 補上的那一行，其來源段落不在檢查範圍內（解讀第 1 點）。
+- **已知限制（reviewer 🟢，延後處理）**：PH-6 `quote_extra` 補上的那一行，其來源段落不做範圍檢查（解讀第 1 點）。
+  - 只在通用章節與系列章節相鄰、而且互相借行時才會發生。
+  - 之後可以讓 `mvp4.check` 記下 `quote_extra` 的來源段落，由 S3b 一併檢查。
+  - 照 Fable 規則的字面，這次不改。
 
-## 改動路徑
+## 改動路徑（審核修正輪）
+
+`flow1s2_launch.sh`、`eval/flow1/test_job.py`、`demo/server.py`（`computed` 輸出）、`test_answer1.py`、`eval/s3b/replay.py`、本檔，以及 `reviews/2026-11-24-S3b-code.md`。
+
+測試：CPU-1 加上 `eval/flow1/test_job.py` 共 274 過、1 失敗、1 略過，唯一失敗是既有的 `test_ask_dev_pass_question_matches_run12`。其中 CPU-1 是 237 過（多 1 項 `computed`），test_job 是 37 過（多 1 項拒絕測試）。
+
+## 改動路徑（第一輪）
 
 `demo/server.py`、`test_answer1.py`、`eval/s3b/replay.py`（新）、`eval/s3b/replay.json`、`eval/s3b/replay.out`、`flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/test_job.py`（以上在 `f84ee3b`），以及本檔。`docs/TASKS.md` 由 PM 更新。
 

@@ -447,6 +447,7 @@ class DemoEngine:
                         # when it dropped the older revision's claim must travel with it
                         **({"revision_notices": cl["revision_notices"]} if cl.get("revision_notices") else {}),
                         **({"inferred": True} if cl.get("inferred") else {}),  # Truth-1: printed as an inference
+                        **({"computed": cl["computed"]} if cl.get("computed") else {}),  # batch 2: the recomputed formulas
                     }
                 )
             return {

@@ -38,9 +38,10 @@
 #   sealed pair travels (sealed/, 700, files 600); no Gate-2 file. --local also parses them (counts only).
 #     bash flow1s2_launch.sh --upd1 --gpu1 --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 180]
 #   S3b dev session (--upd1 --gpu1 --s3b, 2026-11-24, reviews/2026-11-24-fable-Simplify1-cpu3.md): as --gpu1 under root
-#   /home/ubuntu/s3b, fetched to /data/Dexmart/rag/gpu_job/s3b/; no sealed file travels or is read; thinking off; each
-#   set twice, DEXRAG_S3B off then on (row field 4): dev_proto, dev_neg (eval/proto/dev_neg.jsonl, only when HEAD tracks
-#   it: the engine is git archive HEAD), then dev (the five dev sets + Complete-1). sealed/ holds the sets files only.
+#   /home/ubuntu/s3b, fetched to /data/Dexmart/rag/gpu_job/s3b/; no sealed file travels or is read; thinking off;
+#   dev_proto and dev_neg (eval/proto/dev_neg.jsonl, only when HEAD tracks it: the engine is git archive HEAD) each with
+#   DEXRAG_S3B off then on (row field 4), then dev_s3b once with S3b on (the five dev sets + Complete-1; Fable plan
+#   2026-11-24). sealed/ holds the sets files only.
 #     bash flow1s2_launch.sh --upd1 --gpu1 --s3b --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 180]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH / FLOW1_GATE2_DIR are for the CPU tests only.
 set -euo pipefail
@@ -102,6 +103,10 @@ if [ "${1:-}" = --sealed ]; then
   SEALED=1
   shift
 fi
+if [ -n "$S3B" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SEALED:-}" ]; }; then  # every flag is parsed
+  echo "launch refused: --s3b carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
+  exit 2
+fi
 # matrix.py runs under python3 by name (the CAN guard refuses a program name taken from a variable; 2026-11-23)
 FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
 SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
@@ -134,7 +139,7 @@ if [ "${1:-}" = --dry-run ]; then
   echo '  job lock held; no dexmart-rag-vllm / dexmart-demo unit active (they hold the GPU and port 8000)'
   echo "host: $HOST/{job,engine} replaced; engine/index_mvp3 and engine/index -> /home/ubuntu/rag/..."
   [ -z "$SEALED" ] || echo "host: the two question files and sets.json -> $HOST/sealed/ (dir 700, files 600)"
-  [ -z "$S3B" ] || echo "host: rows (DEXRAG_S3B off, on): dev_proto, dev_proto_s3b, [dev_neg, dev_neg_s3b if HEAD tracks eval/proto/dev_neg.jsonl], dev, dev_s3b; no sealed file"
+  [ -z "$S3B" ] || echo "host: rows: dev_proto, dev_proto_s3b, [dev_neg, dev_neg_s3b if HEAD tracks eval/proto/dev_neg.jsonl], dev_s3b (DEXRAG_S3B=1 on *_s3b); no sealed file"
   [ -z "$TRUTH1" ] || echo "host: FLOW1_TRUTH1=$TRUTH1: replay.py run on engine/eval/truth1/dev_input.jsonl -> out/truth1/${TRUTH1_SEALED:+; $TRUTH1_SEALED -> $HOST/sealed/truth1_input.jsonl -> out/truth1_sealed/}"
   echo "host: FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1${SEALED:+ FLOW1_SETS=$HOST/sealed/sets.json} setsid nohup bash gpu_flow1.sh <deadline> <cap>"
   echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
@@ -204,7 +209,7 @@ if [ -n "$S3B" ]; then  # the dev sets files (host paths: the engine's copy) and
     LOCAL+="${LOCAL:+, }[\"$s\", \"$PWD/eval/proto/$s.jsonl\"]"
     ROWS+="$s:$s.json:,${s}_s3b:$s.json::s3b,"
   done
-  ROWS+="dev::,dev_s3b:::s3b"
+  ROWS+="dev_s3b:::s3b"  # the five dev sets once, S3b on
   echo "[$LOCAL]" >"$TMPD/sets.local.s3b.json"
   python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.s3b.json" || { echo "$NAME launch refused: a question file (above)"; exit 1; }
   echo "$NAME rows: $ROWS"

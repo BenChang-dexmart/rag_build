@@ -672,7 +672,7 @@ class TestLauncherS2(unittest.TestCase):
         r, c = self.launch("--upd1", "--s3b", "--dry-run", FLOW1_REPO=str(repo))
         self.assertEqual((r.returncode, c), (2, []))  # --s3b only after --gpu1
         rows = ("dev_proto:dev_proto.json:,dev_proto_s3b:dev_proto.json::s3b,dev_neg:dev_neg.json:,dev_neg_s3b:dev_neg.json::s3b,"
-                "dev::,dev_s3b:::s3b")
+                "dev_s3b:::s3b")
         r, c = self.launch("--upd1", "--gpu1", "--s3b", "21:15", "180", FLOW1_REPO=str(repo), GIT_DEV_NEG="1")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("dev_proto: 3 questions; {'CLARIFY': 3}", r.stdout)
@@ -692,8 +692,21 @@ class TestLauncherS2(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("s3b: eval/proto/dev_neg.jsonl is not in HEAD: its rows are skipped", r.stdout)
         start = [x for x in c if x.split()[0] == "ssh"][-1]
-        self.assertIn("FLOW1_ROWS=dev_proto:dev_proto.json:,dev_proto_s3b:dev_proto.json::s3b,dev::,dev_s3b:::s3b setsid", start)
+        self.assertIn("FLOW1_ROWS=dev_proto:dev_proto.json:,dev_proto_s3b:dev_proto.json::s3b,dev_s3b:::s3b setsid", start)
         self.assertNotIn("dev_neg", start)
+
+    def test_s3b_launch_refuses_every_sealed_part_before_anything_runs(self):
+        sealed = self.d / "sealed" / "truth1_input.jsonl"
+        sealed.write_text('{"id": "s1"}\n')
+        for args, kw in ((("--upd1", "--gpu1", "--s3b", "--sealed", "21:15", "180"), {}),
+                         (("--upd1", "--gate2", "--gpu1", "--s3b", "21:15", "180"), {}),
+                         (("--upd1", "--gate2", "--gpu1", "--s3b", "--sealed", "--local"), {}),
+                         (("--upd1", "--gpu1", "--s3b", "21:15", "180"), {"TRUTH1_SEALED": str(sealed)})):
+            with self.subTest(args=args, kw=kw):
+                r, c = self.launch(*args, **kw)
+                self.assertEqual((r.returncode, c), (2, []), r.stdout + r.stderr)  # nothing read, packed or sent
+        r, _ = self.launch("--upd1", "--gpu1", "--s3b", "--sealed", "21:15", "180")
+        self.assertIn("launch refused: --s3b carries no sealed file", r.stdout)
 
     def test_dev_launch_has_no_sealed_part(self):
         r, c = self.launch("21:15", "150")

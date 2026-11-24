@@ -171,7 +171,7 @@ def main() -> None:
             js = " / ".join(f"{j} {v['label']}{' FE' if v.get('factual_error') else ''}" for j, v in r.get("judges", {}).items()) or "no verdict"
             print(f"  {r['set']} {r['id']} [{r['label']}] flow {r['flow']}: final {r['final_status']} -> {r.get('final_status_on')}; "
                   f"cites unnamed series {r.get('cites_unnamed_series')}; {js}")
-    print(f"-> {a.out.relative_to(ROOT)}")
+    print(f"-> {a.out.relative_to(ROOT) if a.out.is_relative_to(ROOT) else a.out}")
 
 
 if __name__ == "__main__":
