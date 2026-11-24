@@ -21,7 +21,16 @@ import mvp_index
 ROOT = Path(__file__).resolve().parent
 SRC, PARTS, OUT = ROOT / "corpus_v3/src", ROOT / "eval/reason1/spec_parts", ROOT / "index/spec_v3.jsonl"
 FIELDS = {"supply_voltage": "V", "rated_current": "A", "peak_current": "A", "rated_power": "W",
-          "operating_temp": "°C", "storage_temp": "°C", "ip_rating": None, "feedback": None, "interfaces": None}
+          "operating_temp": "°C", "storage_temp": "°C", "ip_rating": None, "feedback": None, "interfaces": None,
+          # Select-3: attributes from eval/reason1/spec_attrs.py (spec-sheet lines only; a model without one is unknown)
+          "sto": None, "position_control": None, "dual_encoder": None, "dual_motor": None,
+          "speed_range": "r/min", "size_mm": "mm"}
+# A printed yes/no attribute: a record whose value lacks the tag is a printed "no" (AFS 「Position Control | X」), and
+# a model whose records disagree (AFS U500RA: X on p1, "Simple Position Control" on p2) is not judged.
+BOOL_FIELDS = ("sto", "position_control", "dual_encoder", "dual_motor")
+# A default range the sheet says can be changed by parameter (AFS *1, EV *3): not covering the asked value is not a
+# printed "does not meet", so the model is not judged.
+ADJUSTABLE_FIELDS = ("speed_range",)
 PAGE_RX = re.compile(r"<!-- page (\d+) -->")
 # Value words printed in spec_parts, with the spellings customers type for them. The question and the record go
 # through the same value_tags(), so "CANBUS" and "CANOpen" meet on one tag. Most specific alias first: its matched
@@ -48,6 +57,13 @@ VALUE_TAGS = {
         ("AC", r"(?<![A-Za-z])VAC(?![A-Za-z])|交流|(?<![A-Za-z])AC(?![A-Za-z])"),
         ("DC", r"(?<![A-Za-z])VDC(?![A-Za-z])|直流|(?<![A-Za-z])DC(?![A-Za-z])"),  # "24VDC", or the unit in a cell of its own
     ),
+    "sto": (("STO", r"(?<![A-Za-z])STO\d?(?![A-Za-z])|safe\s+torque\s+off|安全(?:轉矩|扭矩)(?:關閉)?"),),
+    # The OMS/OMJ1E/RMS1 sheets list modes ("Duty, Speed, Position, Torque limit"): a bare "Position" counts only in such
+    # a list, so "home position" in a question is not a position-control condition.
+    "position_control": (("POS", r"位置控制|位置模式|position[\s-]+(?:control|mode)|(?<![A-Za-z])Position(?=\s*,)"),),
+    "dual_encoder": (("DUAL_ENC", r"雙編碼器|dual[\s-]+encoders?|(?:兩|二|2)\s*(?:個|組)\s*編碼器|two\s+encoders"),),
+    "dual_motor": (("DUAL_MOTOR", r"雙驅|雙軸|兩軸|二軸|dual[\s-]+(?:axis|axes|motors?|drive)|two[\s-]+(?:axis|axes|motors?)|"
+                                  r"(?:兩|二|2)\s*(?:顆|個|台|組)\s*馬達"),),
 }
 CURRENT_KIND = {"AC", "DC"}
 
@@ -89,6 +105,24 @@ def pages(doc_id: str, _cache: dict = {}) -> dict[int, str]:
     return _cache[doc_id]
 
 
+# Corpus notes ([手冊不一致：…], [原印 …], [判讀] …): a line carrying one is not quoted for a Select-3 field, even when the
+# quote stops before the note (eval/sel/README: annotated text is not evidence).
+ANNOTATION = re.compile(r"\[(?:手冊|中英版|原印|判讀|待確認|來源遮擋|截圖印|依新版規格書)")
+
+
+def raw_lines(doc_id: str, page: int, _cache: dict = {}) -> list[str]:
+    if doc_id not in _cache:
+        parts = PAGE_RX.split((SRC / f"{doc_id}.md").read_text(encoding="utf-8"))
+        _cache[doc_id] = {int(parts[i]): parts[i + 1].splitlines() for i in range(1, len(parts) - 1, 2)}
+    return _cache[doc_id].get(page, [])
+
+
+def annotated(r: dict) -> bool:
+    """The page line holding the record's quote carries a corpus note."""
+    q = mvp_index.ws(r.get("quote", ""))
+    return any(ANNOTATION.search(line) for line in raw_lines(r["doc_id"], r["page"]) if mvp4.has(q, mvp_index.ws(line)))
+
+
 def num_in(x: float, text: str) -> bool:
     """x is printed in text as a whole number (40 not in 400; 40 matches 40.0, -40 matches −40)."""
     t = text.replace("−", "-").replace("－", "-").replace("～", "~")
@@ -110,6 +144,8 @@ def why_bad(r: dict) -> str:
         return "" if r.get("model") else "no model"
     if r.get("field") not in FIELDS:
         return "unknown field"
+    if list(FIELDS).index(r["field"]) >= list(FIELDS).index("sto") and annotated(r):
+        return "annotated line"
     for k in ("min", "max"):
         v = r.get(k)
         if v is not None and not num_in(float(v), mvp_index.ws(r["quote"])):
@@ -137,6 +173,8 @@ def build() -> None:
     (OUT.with_suffix(".dropped.jsonl")).write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in drop), encoding="utf-8")
     print(f"kept {len(out)} (universe {sum(r['kind'] == 'universe' for r in out)}), dropped {len(drop)}")
+    old = [r for r in out if r["kind"] == "spec" and r["field"] not in BOOL_FIELDS + ("speed_range", "size_mm")]
+    print(f"report only: {sum(annotated(r) for r in old)} earlier records quote an annotated line (kept as before)")
     for r in drop:
         print("  drop", r["product"], r.get("model"), r.get("field"), r["doc_id"], r["page"], "-", r["why"])
 
@@ -151,7 +189,9 @@ def covers(rec: dict, model: str) -> bool:
 
 # A rating printed with its condition: cooling, a time limit, a supply line, a channel (Select-2 s4/s5).
 RATING_FIELDS = ("rated_current", "peak_current", "rated_power")
-QUALIFIER = re.compile(r"with|for\s+\d|cooling|\bsec|秒|散熱|phase|相|VAC|VDC|單路|per\s+channel", re.I)
+# Fields where any printed value may meet (a rating under a condition; a speed range per feedback type, Select-3).
+MULTI_FIELDS = RATING_FIELDS + ("speed_range",)
+QUALIFIER = re.compile(r"with|for\s+\d|cooling|\bsec|秒|散熱|phase|相|VAC|VDC|單路|per\s+channel|Hall|Encoder|霍爾|編碼器", re.I)
 
 
 def cell(r: dict) -> str:
@@ -159,7 +199,7 @@ def cell(r: dict) -> str:
     condition the drafted value leaves out ("30A (with extra cooling)", "45 for 10 sec"); otherwise the value.
     The quote is verified on its page, so the condition shown is printed text, not the drafted conditions field."""
     value = r.get("value", "")
-    if r.get("field") not in RATING_FIELDS or r.get("min") is None:
+    if r.get("field") not in MULTI_FIELDS or r.get("min") is None:
         return value
     for c in re.split(r"\||<br>", r.get("quote", "")):
         c = c.strip()
@@ -243,7 +283,7 @@ def select(recs: list[dict], field: str, lo: float | None = None, hi: float | No
             return hi is not None and high is not None and high <= hi
         verdicts = [passes(r) for r in rs]
         row = {"product": prod, "model": model, "evidence": rs}
-        if field in RATING_FIELDS and mode != "has_field" and any(verdicts) and not all(verdicts):
+        if field in MULTI_FIELDS and mode != "has_field" and any(verdicts) and not all(verdicts):
             # Any printed rating may meet only when a passing one carries its condition (「30A (with extra cooling)」);
             # an unconditioned pass beside an unconditioned fail (EV 200 W vs 350 W) is a conflict: not judged.
             qualified = lambda r: bool(QUALIFIER.search(cell(r)))
@@ -251,9 +291,12 @@ def select(recs: list[dict], field: str, lo: float | None = None, hi: float | No
                     any(not v and not qualified(r) for r, v in zip(rs, verdicts)):
                 missing.append((prod, model))
                 continue
-        if value is not None or want or field in RATING_FIELDS:
+        if field in BOOL_FIELDS and any(verdicts) and not all(verdicts):
+            missing.append((prod, model))  # the sheets print yes and no: cannot judge (Select-3)
+            continue
+        if value is not None or want or field in MULTI_FIELDS:
             ok = any(verdicts)
-            if ok and mode != "has_field" and field in RATING_FIELDS:
+            if ok and mode != "has_field" and field in MULTI_FIELDS:
                 row["pass"] = [r for r, v in zip(rs, verdicts) if v]
         elif any(verdicts) and not all(verdicts):
             missing.append((prod, model))  # the printed records disagree: cannot judge
@@ -262,6 +305,9 @@ def select(recs: list[dict], field: str, lo: float | None = None, hi: float | No
             ok = all(verdicts)
         if not ok and want and field in ("interfaces", "feedback"):
             unlisted.append(row)
+            continue
+        if not ok and field in ADJUSTABLE_FIELDS:
+            missing.append((prod, model))  # outside the default range only; the sheet says it can be set (Select-3)
             continue
         if not ok and want & CURRENT_KIND:
             kinds = set().union(*(record_tags(r) & CURRENT_KIND for r in rs))
@@ -322,6 +368,27 @@ def test() -> None:
     assert select(afs, "rated_power", lo=300, mode="at_least", supply={"volts": [110], "phases": ["1PH"]})["meets"]
     assert select(afs, "rated_power", lo=800, mode="at_least", supply={"volts": [220], "phases": ["1PH"]})["missing"]
     assert select(afs, "rated_power", lo=800, mode="at_least", supply={"volts": [220], "phases": ["3PH"]})["meets"]
+    # Select-3: a printed yes/no attribute; a printed "X" fails, yes and no on one model is not judged, no record is unknown
+    pos = lambda m, v: {"kind": "spec", "product": "a", "model": m, "field": "position_control", "min": None, "max": None,
+                        "value": v, "quote": v}
+    yn = [u("a", "A1"), u("a", "A2"), u("a", "A3"), u("a", "A4"), pos("A1", "Duty, Speed, Position, Torque limit"),
+          pos("A2", "X"), pos("A3", "X"), pos("A3", "Speed Control, Duty Control, Simple Position Control")]
+    res = select(yn, "position_control", mode="has_field", tags=["POS"])
+    assert [m["model"] for m in res["meets"]] == ["A1"] and [m["model"] for m in res["fails"]] == ["A2"]
+    assert sorted(res["missing"]) == [("a", "A3"), ("a", "A4")] and not res["unlisted"]
+    assert not value_tags("go back to the home position", "position_control")
+    # a default speed range that misses the asked speed is not judged (settable by parameter); a passing one is cited
+    spd = lambda m, v, lo: {"kind": "spec", "product": "a", "model": m, "field": "speed_range", "min": lo, "max": 3500,
+                            "value": v, "quote": "| Hall: 100 ~ 3500 r/min | Encoder: 10 ~ 3500 r/min |"}
+    res = select([u("a", "A1"), u("a", "A2"), spd("A1", "Hall: 100 ~ 3500 r/min", 100),
+                  spd("A1", "Encoder: 10 ~ 3500 r/min", 10), spd("A2", "Hall: 100 ~ 3500 r/min", 100)],
+                 "speed_range", lo=50, hi=50)
+    assert [m["model"] for m in res["meets"]] == ["A1"] and res["missing"] == [("a", "A2")] and not res["fails"]
+    assert [cell(r) for r in res["meets"][0]["pass"]] == ["Encoder: 10 ~ 3500 r/min"]
+    # an outline printed as an upper bound ("< (50) * (56) * (15)") passes at_most and is unknown for at_least
+    size = [u("a", "A1"), {"kind": "spec", "product": "a", "model": "A1", "field": "size_mm", "min": None, "max": 56}]
+    assert select(size, "size_mm", hi=100, mode="at_most")["meets"]
+    assert select(size, "size_mm", lo=40, mode="at_least")["missing"] == [("a", "A1")]
     if OUT.exists():  # every kept record still passes the build check
         bad = [r for r in load() if why_bad(r)]
         assert not bad, bad[:3]
