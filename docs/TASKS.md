@@ -55,7 +55,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
     - inference_as_fact：Gate-2 兩組都是 0。
     - 舊情境組思考關：回答 84.3 %，確認事實錯誤 4（f1s-a-004、a-014、b-016、b-046；後兩題是 inference_as_fact）；思考開沒有比較好。
     - 拒答錯（no_answer_bad）：facts 39、simple 19，最大宗。g2f-167–191 幾乎整段沒答。
-- [ ] 2026-11-24 05:00 未答與錯誤分類（sealed-judge，只回題號與類別）→ `docs/gate2-miss-classes-2026-11-24.md`
+- [x] 2026-11-24 05:00 未答與錯誤分類（sealed-judge，只回題號與類別）→ `docs/gate2-miss-classes-2026-11-24.md`
 
 - [x] 2026-11-24 06:00 Gate-2 報告＋審核＋Fable 裁定：`docs/gate2-report-2026-11-24.md`、`reviews/2026-11-24-Gate2.md`（有條件通過，1 🟡 RMS1 VDC 欄併入批 1）、`reviews/2026-11-24-fable-Gate2-next.md`（批 1／批 2、dev_proto、Gate-3 進場條件）。待操作員：Gate-3＋三夜 GPU 約 US$18（估計）。
 - [x] 2026-11-24 dev_proto 協定手冊開發題 78 題（正 68、拒答 5、反問 5；seed 20261124；引文 128 條逐字通過；3607dbb、be7fa49）。expected 未經第二人審。
@@ -64,7 +64,9 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 既有缺口：dev_proto 5 題應反問、3 題應拒答，修改前就被送給模型；要看真實模型的表現。
 - [x] 2026-11-24 批 2（Opus）：c2 計算結果數字核對；b2／b3 不做（理由見文件）→ `docs/briefs/2026-11-24/batch2.result.md`
   - 503806f，只在 CPU 上驗證：數字核對放行「寫出算式、數字都在引文或題目、重算相符」的 claim，並標「計算結果」；提示詞加「計算值寫出算式」。反例全部仍被擋下；dev150／dev_proto 閘門 0 變；測試 224 過、1 既有失敗；reviewer 三輪，最後判可合併。重放舊回覆：放行 0 題，因為舊回覆都沒寫算式。b2／b3 不做，理由見結果檔。殘留：運算元單位不比對（與舊規則相同）。
-- [ ] 待操作員：Gate-3＋GPU（今晚開發回歸含 dev_proto、11/26 夜 Gate-3；三晚約 US$18，估計）。在這之前不開 GPU。
+- [x] 操作員 2026-11-24 09:40 同意：現在開一場 GPU（開發回歸＋dev_proto＋mvp10 事實＋flow1 情境，思考關）、出 Gate-3 新封存題（進場條件成立才跑）。另：「不要為了達標喂答案或是刻意修改標準」。
+- [ ] 2026-11-24 GPU 開發場（Opus，批 1＋批 2，e6a4fbd）→ `docs/briefs/2026-11-24/gpu_dev1.result.md`
+- [ ] 2026-11-24 Gate-3 出題（Opus，新出題者；PM 不讀內容）→ `/data/gate3-sealed/`
   - CPU／重放：反例全擋、dev150／dev_proto 閘門 0 題改變、兩場 GPU 回覆重放被擋→放行 0（舊回覆都沒寫算式）；測試 224 過、1 既有失敗；reviewer 3 輪後可合併。正式效果看 GPU 第 2 場。
 - [x] 2026-11-24 批 2（Opus）：c2 數字核對放行「數字都在引文、重算相符」的計算；b2／b3 依 Fable 條件決定 → `docs/briefs/2026-11-24/batch2.result.md`
 
