@@ -4,6 +4,11 @@
 本文在 `gpu_dev1.result.md` 出來之前寫定；第 6 節的通過規則之後不改。門檻、通過規則、封存題用法都沒有動；Gate-3 進場條件沿用 `reviews/2026-11-24-fable-Gate2-next.md`。
 設計沒有用 Gate-2 的題號、頁碼或詞表；Gate-2 只用到類別計數。
 
+**修訂（Fable 2026-11-24，依 CPU-3 結果；見 `reviews/2026-11-24-fable-Simplify1-cpu3.md`）**：
+- 第 3 節「都沒點名」的第一名規則（S3）撤回，恢復批 1 的閘門（`infer_scope.py`）。CPU-3 的 dev_proto CLARIFY 規則要 5／5，量到 4／5。S1 的範圍函式、S2 與 `mvp4.exact` 的 `keep` 留下。
+- 第 6 節「GPU 第 2 場」的內容改由評審結果決定，三種情況寫在上述裁決檔；A、B 兩項規則與 Gate-3 進場條件不變。
+- 新增只在情況二生效的 S3b（引用範圍核對）與它的 CPU 規則，定義在裁決檔。
+
 ## 1. 結論
 
 1. 沒寫產品的題目，現在由「前五名各家族幾票」決定能不能回答，共六種結果（`product`、`protocol`、合併協定、`multi_product`、`weak_evidence`、`product_off`）加一個環境開關。這改成一條規則：**排第一的檢索段落屬於特定產品就反問，否則只把通用協定段落交給模型。**
