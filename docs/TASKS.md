@@ -70,7 +70,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - dev_sel（兩位一致）：錯答 0、hazard 0、列鍵外型號 0；correct 4＋partial 8；no_answer_bad 23–24＝流程控制器對選型題反問型號 15（ds-001…029）＋規格表缺欄位（位置控制、STO、雙編碼器、轉速、外形等）轉人工 8。
   - dev_overlap：確認事實錯誤 2（do-006 BVP 09-32 預設讀反、do-018 EV RS-485 預設值），兩題都是讀錯產品自己的手冊，不是共用手冊陷阱；陷阱頁引用 1 題（do-029，只 J2 標錯）。依 Fable 線 C 規則 **批 1 共用手冊範圍維持**（確認錯誤非陷阱造成）。J1 指出 do-018 答案鍵本身可能錯（p2 那欄是 RS-232 固定速率）→ 查核。
   - 開發題改字 4 則兩位皆 correct；dev150 狀態不變、hazard 0。
-- [ ] Select-3（Opus high）：選型題不反問型號（流程控制器）＋規格表補欄位（STO、位置控制、雙編碼器、轉速、外形等，從規格書原文）→ `docs/briefs/2026-11-24/select3.result.md`
+- [x] Select-3（Opus high）：選型題不反問型號（流程控制器）＋規格表補欄位（STO、位置控制、雙編碼器、轉速、外形等，從規格書原文）→ `docs/briefs/2026-11-24/select3.result.md` 2026-11-24
+  - CPU：dev_sel correct 24→35、R1/R2/R4/FN 0、R3 無退步、ai_dev 8 不變；GPU 紀錄流程重播：選型題反問 16→0（entails=yes）、27→0（entails=no），7 題事實題反問不變；規格表 +47 筆（spec_v3 雜湊 fb4b8c4f…→8fed63a5…）；commits f916d33、d6bdc96、4e58449；待 rag-reviewer 與 GPU（entails 拒絕引文的 7 題）
 - [ ] do-018 答案鍵查核（haiku-worker）
 - 操作員 2026-11-24 16:00「我覺得推論可以先擺一邊 我認為查資料是目前第一目標」：推論／選型新工作暫停（進行中的 Select-3 收尾即止）；主線＝查資料的回答率與正確率（目標：可上線）。
 - [ ] Fact-Table-1 規格（fable-planner）：減少「模型讀錯表格」與事實題反問／作答判斷錯誤，只看查資料 → `docs/briefs/2026-11-24/spec_facttable1.md`
