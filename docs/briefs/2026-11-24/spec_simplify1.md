@@ -81,6 +81,9 @@
 - S3 `demo/server.py` `_ask_fact`：空 route 時呼叫 `scope.unnamed`，取代 `infer_scope.infer`。
 - S4 測試：`test_answer1.py` 的閘門測試改成新的三種結果；新增第 5 節的範圍性質測試；`eval/simplify1/probe.py` 補上輸出第一筆的範圍與 `gate`。
 - 不改：`mvp4.py`、提示詞、`flow.py`、`retrieve.py` 的規則路由、registry、`own_manual_first`、`search_route`、`reason.py` 推論路線的行為。
+- 修訂（Fable 2026-11-24 下午，依 CPU-2 結果，見 `reviews/2026-11-24-fable-Simplify1-cpu2.md`）：
+  - `mvp4.exact` 可加一個預設不作用的過濾參數，讓範圍過濾發生在取前 3 列之前；`mvp4.check`、`mvp4.answer`、提示詞仍不改。理由：過濾放在取前 3 列之後，範圍外的列會佔掉名額，範圍內的列被擠掉（mvp3-019）。
+  - 「`reason.py` 推論路線的行為不變」這句不正確，改為：`reason.py` 的程式不改，但它經 `retrieve_chunks` 取得的段落會跟著 S2 變（只在 route 同時有產品和 canopen 時）。理由：推論路線有 4 處呼叫 `retrieve_chunks`，同一個漏洞在那條路線也要補。
 
 ### 刪除
 
@@ -111,6 +114,8 @@
 - dev_proto 沒點名的正例 38 題：送模型且答案頁在段落內 ≥34，逐題列出少掉的。≤32 就停下回報規劃者。
 - ABSTAIN 題的拒答詞出現在段落裡：0。
 - 第 5 節性質測試通過。
+
+**CPU-2b 推論路線題組**（Fable 2026-11-24 下午新增；同一支探測程式，ai_dev、dev_g3、dev_g4、dev_g5，修改前後各一次）：route 沒有同時含產品和 canopen 的題目，段落逐題相同。有任何一題不同就停下回報規劃者。
 
 **CPU-3 真實排序重放**（無模型；等 `gpu_dev1` 輸出後做，只用開發題）：用 `trace.searched` 裡第一個不是 `L` 開頭的 id 當第一筆，重算新閘門。
 - dev150 CLARIFY 14／14 反問；dev_proto CLARIFY 5／5 反問。
