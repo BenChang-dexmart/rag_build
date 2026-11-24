@@ -1810,15 +1810,15 @@ class Select2Test(unittest.TestCase):
         self.assertEqual([(c["field"], c["mode"]) for c in got["conds"]],
                          [("supply_voltage", "contains"), ("rated_current", "at_least")])
         self.assertEqual(got["unparsed"], [])
-        got = reason.selection_conditions("哪些驅動器有 STO 而且是 48V 直流？")
-        self.assertEqual(got["unparsed"], ["STO"])  # no table field: never answered on the 48V part alone
+        got = reason.selection_conditions("哪些驅動器有 EMI 版本而且是 48V 直流？")  # Select-3: STO is a field now
+        self.assertEqual(got["unparsed"], ["EMI"])  # no table field: never answered on the 48V part alone
         self.assertIsNone(reason.selection_conditions("CAN ID 要怎麼設定？"))
 
     def test_unparsed_condition_is_a_final_hand_off(self):
-        got = reason.selection("哪些驅動器有 STO 而且是 48V 直流？", self.yes, [])
+        got = reason.selection("哪些驅動器有 EMI 版本而且是 48V 直流？", self.yes, [])
         self.assertEqual(got["status"], "abstain")
         self.assertTrue(got["final"])
-        self.assertIn("規格表沒有比對到「STO」這個條件", got["reply"])
+        self.assertIn("規格表沒有比對到「EMI」這個條件", got["reply"])
         self.assertIn("請轉給工程部確認", got["reply"])
         self.assertEqual(got["claims"], [])
 
@@ -1878,11 +1878,12 @@ class Select2Test(unittest.TestCase):
             def _ask_fact(self, question, retrieved=None):
                 return {"status": "answer", "reply": "fact reply", "claims": [{"text": "t", "quote": "q",
                                                                                "doc_id": "m1-ss", "pages": [1, 1]}]}
-        question = "M1 哪些型號有 STO 而且是 48V 直流？"
+        # Select-3: STO is a table field now; EMI (an EMI version) is still a condition the table cannot check
+        question = "M1 哪些型號有 EMI 版本而且是 48V 直流？"
         with patch.object(reason, "route", return_value=("selection", False)):
             got = reason.ask_live(Engine(), question)
         self.assertEqual(got["status"], "abstain")
-        self.assertIn("規格表沒有比對到「STO」", got["reply"])
+        self.assertIn("規格表沒有比對到「EMI」", got["reply"])
         self.assertNotIn("fact reply", got["reply"])
 
 

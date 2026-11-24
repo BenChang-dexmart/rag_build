@@ -265,8 +265,8 @@ _NUM = r"[+−-]?\d+(?:\.\d+)?"
 # Units the spec table can compare, and units of quantities it does not hold (a number with one is a condition the
 # table cannot check). Longest spellings first.
 UNIT_KIND = (("supply_voltage", r"V(?:AC|DC)?|伏特?"), ("current", r"Arms|A|安培"), ("rated_power", r"kW|W|瓦"),
-             ("temp", r"°\s*C|℃|度"),
-             ("other", r"mm|cm|公分|公釐|毫米|公尺|米|kg|公斤|r/min|rpm|轉/分|sec|秒|ms|毫秒|N[·.]?m|kgf|bits?|位元|kHz|Hz|bps|%"))
+             ("temp", r"°\s*C|℃|度"), ("speed", r"r/min|rpm|轉/分"), ("length", r"mm|cm|公分|公釐|毫米"),  # Select-3
+             ("other", r"公尺|米|kg|公斤|sec|秒|ms|毫秒|N[·.]?m|kgf|bits?|位元|kHz|Hz|bps|%"))
 ATOM = re.compile(rf"(?<![0-9A-Za-z.])({_NUM})\s*(?:(?:~|～|到|至|to)\s*({_NUM})\s*)?(" +
                   "|".join(rx for _, rx in UNIT_KIND) + r")(?![A-Za-z])", re.I)
 RANGE_JOIN = re.compile(r"^\s*(?:~|～|到|至|to|and|-|–)\s*$", re.I)
@@ -281,18 +281,28 @@ LOWER_SUF = re.compile(r"以上|或更高|達到|達標|\bor\s+(?:more|higher|ab
 UPPER_SUF = re.compile(r"以下|以內|\bor\s+(?:less|lower|below)\b|\band\s+below\b", re.I)
 # Product attributes the spec table has no field for. Named in a clause that sets a requirement, they leave the
 # question partly parsed, so the selection hands off instead of answering on the conditions it did read.
+# Select-3: STO, position control, dual encoder and dual drive are spec-table fields now (spec_v3.BOOL_FIELDS, read with
+# spec_v3.value_tags); a speed in r/min and an outline in mm are numeric conditions.
 UNSUPPORTED_ATTR = re.compile(
-    r"(?<![A-Za-z])(?:STO|SSI|BiSS|EnDat|EMI|EMC|CISPR\d*|CE|UL)(?![A-Za-z])|safe\s+torque|安全(?:轉矩|扭矩)|"
-    r"位置控制|速度控制|轉矩控制|扭矩控制|位置模式|速度模式|轉矩模式|(?:position|speed|velocity|torque)\s+(?:control|mode)|"
-    r"雙編碼器|輔助編碼器|第二編碼器|dual\s+encoders?|auxiliary\s+encoders?|resolver|旋轉變壓器|減速機端|reducer|"
-    r"中空|環形|hollow|(?<![A-Za-z])ring(?![A-Za-z])|認證|certif|尺寸|外形|體積|安裝空間|dimension|(?<![A-Za-z])size|footprint|"
+    r"(?<![A-Za-z])(?:SSI|BiSS|EnDat|EMI|EMC|CISPR\d*|CE|UL)(?![A-Za-z])|"
+    r"速度控制|轉矩控制|扭矩控制|速度模式|轉矩模式|(?:speed|velocity|torque)\s+(?:control|mode)|"
+    r"輔助編碼器|第二編碼器|auxiliary\s+encoders?|resolver|旋轉變壓器|減速機端|reducer|"
+    r"中空|環形|hollow|(?<![A-Za-z])ring(?![A-Za-z])|認證|certif|尺寸|外形|體積|安裝空間|最長邊|dimension|(?<![A-Za-z])size|footprint|"
     r"轉速|(?<![A-Za-z])(?:rpm|speed)(?![A-Za-z])|轉矩限制|扭矩限制|torque\s+limit|電位器|potentiometer|類比|analog|"
-    r"雙驅|雙軸|兩軸|(?:兩|二|2)\s*(?:顆|個|台|組)?\s*馬達|two\s+motors?|dual[\s-]+(?:axis|axes|motors?)|two\s+axes|"
+    r"(?<![A-Za-z])(?:two|dual)[\s-]+(?:motor|axis)[\s-]+(?:drive|output)s?|"
     r"煞車|剎車|brake|回生|regenerat|重量|weight|防水|waterproof|"
     r"PROFINET|PROFIBUS|EtherNet/IP|POWERLINK|SERCOS|DeviceNet|CC-?Link|MECHATROLINK", re.I)
+# An unsupported word naming the same quantity as a condition the question sets elsewhere is that condition's label
+# (「安裝空間有限，外形最長邊不超過 100 mm」「50 r/min 的低速下做速度控制…轉速範圍」「馬達端和減速機端都有編碼器（雙編碼器）」).
+COVERED_BY = {"size_mm": re.compile(r"尺寸|外形|體積|安裝空間|最長邊|dimension|size|footprint", re.I),
+              "speed_range": re.compile(r"轉速|rpm|speed|速度控制|速度模式|speed\s+control|velocity", re.I),
+              "dual_encoder": re.compile(r"減速機端|reducer", re.I)}
+SIZE_WORD = COVERED_BY["size_mm"]
 # A clause asking for something without any value the parser read ("要能做…", "need a …") is a condition it missed.
-REQUIRE_WORD = re.compile(r"(?<![主重只想])要(?!是)|需要|必須|要求|只有|只能|支援|支持|具備|配備|搭載|相容|"
+REQUIRE_WORD = re.compile(r"要求|(?<![主重只想])要(?![是求])|需要|必須|只有|只能|支援|支持|具備|配備|搭載|相容|"
                           r"(?<![A-Za-z])(?:needs?|requires?|must|supports?|compatible|with|only)(?![A-Za-z])", re.I)
+# 「要求驅動器要有 STO」: a requirement word followed only by the subject before the next one sets nothing by itself.
+SUBJECT_ONLY = re.compile(r"(?:的)?(?:驅動器|型號|機種|機型|產品|drives?|models?|products?)", re.I)
 QUESTION_FRAME = re.compile(r"\s*(?:有)?(?:什麼|甚麼|哪|多少|幾)|\s*(?:what|which|how)(?![A-Za-z])", re.I)  # 「要什麼條件」
 COOLING_WORD = re.compile(r"散熱|風扇|冷卻|cooling|(?<![A-Za-z])fans?(?![A-Za-z])|heat\s*sink", re.I)
 # Negation, not a bound: 「不超過 48V」「no more than」 are upper limits; 「無刷」 is brushless.
@@ -327,7 +337,7 @@ def _atoms(text: str) -> list[dict]:
         kind = next(k for k, rx in UNIT_KIND if re.fullmatch(rx, unit, re.I))
         a, b = float(m.group(1).replace("−", "-")), m.group(2)
         atom = {"kind": kind, "lo": a, "hi": float(b.replace("−", "-")) if b else a, "range": bool(b),
-                "start": m.start(), "end": m.end(), "text": m.group()}
+                "start": m.start(), "end": m.end(), "text": m.group(), "unit": unit}
         prev = out[-1] if out else None
         if prev and prev["kind"] == kind and not prev["range"] and RANGE_JOIN.match(text[prev["end"]:m.start()]):
             prev.update(hi=atom["hi"], range=True, end=atom["end"], text=text[prev["start"]:atom["end"]])
@@ -344,6 +354,10 @@ def _exclusion(text: str, atoms: list[dict]) -> dict | None:
         return None
     if COOLING_WORD.search(text):
         return {"field": "cooling"}
+    masked = _mask_names(text)
+    attrs = [(f, found) for f in spec_v3.BOOL_FIELDS if (found := spec_v3.value_tags(masked, f))]
+    if attrs:  # 「不要雙驅」: a printed yes/no attribute (Select-3)
+        return {"field": attrs[0][0], "tags": [attrs[0][1][0][0]], "value": attrs[0][1][0][1]} if len(attrs) == 1 else None
     for field in ("feedback", "interfaces"):
         found = spec_v3.value_tags(text, field)
         specific = [t for t, _ in found if t != "ENC"]
@@ -378,7 +392,8 @@ def _NAME_RX(_cache: list = []) -> re.Pattern:
 def _has_value(question: str) -> bool:
     """A value the parser reads: a number with a unit, an interface, feedback or supply word, or an IP code."""
     return bool(_atoms(question) or re.search(r"(?<![A-Za-z])IP\s*\d{2}(?!\d)", question, re.I) or
-                any(spec_v3.value_tags(question, f) for f in ("interfaces", "feedback", "supply_voltage")))
+                any(spec_v3.value_tags(question, f) for f in ("interfaces", "feedback", "supply_voltage")) or
+                any(spec_v3.value_tags(_mask_names(question), f) for f in spec_v3.BOOL_FIELDS))
 
 
 def _mask_names(text: str) -> str:
@@ -407,6 +422,17 @@ def _numeric_condition(question: str, atom: dict, clause: tuple[int, int], prev_
         field = "storage_temp" if re.search(r"儲存|存放|倉庫|storage", question, re.I) else "operating_temp"
     pre = question[max(clause[0], prev_end):atom["start"]]
     post = question[atom["end"]:next_start]
+    if atom["kind"] == "speed":  # the default speed control range must cover the asked speed(s) (Select-3)
+        return {"field": "speed_range", "lo": atom["lo"], "hi": atom["hi"], "mode": "contains"}
+    if atom["kind"] == "length":  # an outline limit: the longest printed side, with a bound word (Select-3)
+        scale = 10.0 if atom["unit"].lower() in ("cm", "公分") else 1.0
+        if atom["range"] or not SIZE_WORD.search(text):
+            return None
+        if UPPER_PRE.search(pre) or UPPER_SUF.search(post):
+            return {"field": "size_mm", "lo": None, "hi": atom["lo"] * scale, "mode": "at_most"}
+        if LOWER_PRE.search(pre) or LOWER_SUF.search(post):
+            return {"field": "size_mm", "lo": atom["lo"] * scale, "hi": None, "mode": "at_least"}
+        return None
     if atom["range"]:  # an operating range must cover the asked one; a rating must lie inside it (s1)
         return {"field": field, "lo": atom["lo"], "hi": atom["hi"],
                 "mode": "between" if field in spec_v3.RATING_FIELDS else "contains"}
@@ -457,21 +483,28 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
         if NEGATION_WORD.search(plain):
             unparsed.append(text.strip())  # other negations (「馬達沒有霍爾」) are not read as a condition
             continue
-        bad = UNSUPPORTED_ATTR.search(_mask_names(text))  # 「F190CE」 ends in CE: a model name, not the CE mark
-        if bad:
-            unparsed.append(bad.group())
+        masked = _mask_names(text)  # 「F190CE」 ends in CE: a model name, not the CE mark
+        hits = [m.group() for m in UNSUPPORTED_ATTR.finditer(masked)]
+        if hits:
+            unparsed.append(hits)  # resolved after every clause is read: a word labelling a parsed condition drops out
         for a in atoms:
-            if a["kind"] == "other":
-                unparsed.append(a["text"])
-                continue
             i = atoms_all.index(a)
             prev_end = atoms_all[i - 1]["end"] if i else 0
             next_start = atoms_all[i + 1]["start"] if i + 1 < len(atoms_all) else len(question)
-            conds.append(_numeric_condition(question, a, clause, prev_end, next_start))
+            c = None if a["kind"] == "other" else _numeric_condition(question, a, clause, prev_end, next_start)
+            if c is None:
+                unparsed.append(a["text"])
+            else:
+                conds.append(c)
         supply_tags += [t for t, _ in tags["supply_voltage"]]
+        attrs = {f: spec_v3.value_tags(masked, f) for f in spec_v3.BOOL_FIELDS}
+        for field, found in attrs.items():  # STO, position control, dual encoder, dual drive (Select-3)
+            if found:
+                conds.append({"field": field, "lo": None, "hi": None, "mode": "has_field", "value": found[0][1],
+                              "tags": [found[0][0]]})
         for field in ("interfaces", "feedback"):
             found = tags[field]
-            if not found:
+            if not found or field == "feedback" and attrs["dual_encoder"]:  # 「雙編碼器」 is not the generic encoder tag
                 continue
             specific = [t for t, _ in found if t != "ENC"]
             if field == "interfaces" and len(specific) > 1 or field == "feedback" and len(specific) > 1 and \
@@ -494,7 +527,7 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
         for i, m in enumerate(marks):
             end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
             if not any(a < end and b > m.end() for a, b in held) and not QUESTION_FRAME.match(text, m.end()) \
-                    and text[m.end():end].strip(" 。？?！!）)"):
+                    and SUBJECT_ONLY.sub("", text[m.end():end]).strip(" 。？?！!）)"):
                 unparsed.append(text[m.start():end].strip())
     # AC / DC / phase words name the supply: they join the asked voltage, or stand as a supply condition of their own.
     tags = list(dict.fromkeys(supply_tags))
@@ -508,6 +541,10 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
         phase = [t for t in tags if t in ("1PH", "3PH")]
         conds.append({"field": "supply_voltage", "lo": None, "hi": None, "mode": "has_field",
                       "value": phase[0] if phase else tags[0], "tags": tags})
+    covered = {c["field"] for c in conds}
+    unparsed = [u if isinstance(u, str) else next(
+        (h for h in u if not any(f in covered and rx.search(h) for f, rx in COVERED_BY.items())), None) for u in unparsed]
+    unparsed = [u for u in unparsed if u]
     conds = [c for i, c in enumerate(conds) if c not in conds[:i]]  # "最高會到 70V…涵蓋 70V": one condition
     # An AC line voltage beside a power rating is the rating's condition (the sheet rates power per line voltage and
     # phase); a rating printed for that supply also shows the model takes it, so it is not a second condition.
@@ -560,8 +597,8 @@ def _excluded(universe: list[dict], ex: dict) -> dict:
         rs = [r for r in universe if r["kind"] == "spec" and r["product"] == prod and r["field"] == ex["field"]
               and spec_v3.covers(r, model)]
         hit = [r for r in rs if want <= spec_v3.record_tags(r)]
-        if not rs:
-            out["missing"].append((prod, model))
+        if not rs or ex["field"] in spec_v3.BOOL_FIELDS and hit and len(hit) < len(rs):
+            out["missing"].append((prod, model))  # no row, or the sheets print yes and no (Select-3)
         elif hit:
             out["fails"].append({"product": prod, "model": model, "evidence": hit})
         else:
