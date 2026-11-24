@@ -304,7 +304,10 @@ REQUIRE_WORD = re.compile(r"要求|(?<![主重只想])要(?![是求])|需要|必
                           r"(?<![A-Za-z])(?:needs?|requires?|must|supports?|compatible|with|only)(?![A-Za-z])", re.I)
 # 「要求驅動器要有 STO」: a requirement word followed only by the subject before the next one sets nothing by itself.
 SUBJECT_ONLY = re.compile(r"(?:的)?(?:驅動器|型號|機種|機型|產品|drives?|models?|products?)", re.I)
-QUESTION_FRAME = re.compile(r"\s*(?:有)?(?:什麼|甚麼|哪|多少|幾)|\s*(?:what|which|how)(?![A-Za-z])", re.I)  # 「要什麼條件」
+QUESTION_FRAME = re.compile(r"\s*(?:有)?(?:什麼|甚麼|哪|多少|幾|怎麼|怎樣|如何)|\s*(?:what|which|how)(?![A-Za-z])",
+                            re.I)  # 「要什麼條件」; 「要怎麼接線」 is the question, not a condition (Select-3 review)
+# A single outline dimension (寬度不超過 80 mm) is not the longest side the table holds (Select-3 review)
+ONE_DIMENSION = re.compile(r"寬|高度|厚|深度|(?<!最)長度|width|height|depth|thickness", re.I)
 COOLING_WORD = re.compile(r"散熱|風扇|冷卻|cooling|(?<![A-Za-z])fans?(?![A-Za-z])|heat\s*sink", re.I)
 # Negation, not a bound: 「不超過 48V」「no more than」 are upper limits; 「無刷」 is brushless.
 _BOUND_AFTER_NOT = r"(?!\s*(?:超過|超出|低於|高於|大於|小於|少於|多於))"
@@ -427,7 +430,7 @@ def _numeric_condition(question: str, atom: dict, clause: tuple[int, int], prev_
         return {"field": "speed_range", "lo": atom["lo"], "hi": atom["hi"], "mode": "contains"}
     if atom["kind"] == "length":  # an outline limit: the longest printed side, with a bound word (Select-3)
         scale = 10.0 if atom["unit"].lower() in ("cm", "公分") else 1.0
-        if atom["range"] or not SIZE_WORD.search(text):
+        if atom["range"] or not SIZE_WORD.search(text) or ONE_DIMENSION.search(question[clause[0]:atom["start"]]):
             return None
         if UPPER_PRE.search(pre) or UPPER_SUF.search(post):
             return {"field": "size_mm", "lo": None, "hi": atom["lo"] * scale, "mode": "at_most"}
@@ -500,17 +503,22 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
         hits = [m.group() for m in UNSUPPORTED_ATTR.finditer(masked)]
         if hits:
             unparsed.append(hits)  # resolved after every clause is read: a word labelling a parsed condition drops out
+        attrs = {f: spec_v3.value_tags(masked, f) for f in spec_v3.BOOL_FIELDS}
+        # 「STO 是 5~30VDC」「STO 輸入可以用 24V」: a voltage or current in an attribute's clause belongs to that
+        # attribute (an input), not the drive's supply or rating: unparsed, so a hand-off (Select-3 review)
+        own = any(attrs.values())
         for a in atoms:
             i = atoms_all.index(a)
             prev_end = atoms_all[i - 1]["end"] if i else 0
             next_start = atoms_all[i + 1]["start"] if i + 1 < len(atoms_all) else len(question)
-            c = None if a["kind"] == "other" else _numeric_condition(question, a, clause, prev_end, next_start)
+            c = None if a["kind"] == "other" or own and a["kind"] in ("supply_voltage", "current") else \
+                _numeric_condition(question, a, clause, prev_end, next_start)
             if c is None:
                 unparsed.append(a["text"])
             else:
                 conds.append(c)
-        supply_tags += [t for t, _ in tags["supply_voltage"]]
-        attrs = {f: spec_v3.value_tags(masked, f) for f in spec_v3.BOOL_FIELDS}
+        if not own:
+            supply_tags += [t for t, _ in tags["supply_voltage"]]
         for field, found in attrs.items():  # STO, position control, dual encoder, dual drive (Select-3)
             if found:
                 conds.append({"field": field, "lo": None, "hi": None, "mode": "has_field", "value": found[0][1],

@@ -108,13 +108,23 @@ class FlowTest(unittest.TestCase):
         final = {"status": "abstain", "route": "selection", "reply": "規格表沒有比對到「STO」這個條件", "claims": [],
                  "final": True}
         asked = {**CLARIFY, "state": {"pending": "q", "candidates": ["M1", "DEV"]}}
-        for fact in (ANSWER, asked, ABSTAIN):
+        for fact in (asked, ABSTAIN):
             with patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("selection")), \
                     patch.object(reason, "ask_live", lambda *a, **k: dict(final)):
                 reply = flow.ask(Engine(fact), "q")
             self.assertEqual((reply["status"], reply["reply"]), ("abstain", final["reply"]))
             self.assertNotIn("fact reply kept", reply["flow"]["reason"])
             self.assertEqual(reply["fact"]["status"], fact["status"])
+
+    def test_a_final_selection_hand_off_never_replaces_a_fact_answer(self):
+        # PM 2026-11-24 (Select-3 review, operator: fact lookup first): the fact route's answer stands
+        final = {"status": "abstain", "route": "selection", "reply": "規格表沒有比對到「STO」這個條件", "claims": [],
+                 "final": True}
+        with patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("selection")), \
+                patch.object(reason, "ask_live", lambda *a, **k: dict(final)):
+            reply = flow.ask(Engine(ANSWER), "q")
+        self.assertEqual((reply["status"], reply["reply"]), ("answer", ANSWER["reply"]))
+        self.assertIn("fact reply kept", reply["flow"]["reason"])
 
     def test_a_further_step_that_raises_keeps_the_fact_reply_whatever_it_was(self):
         def ask_live(engine, q, gold=None, **kw):

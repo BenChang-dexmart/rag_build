@@ -258,3 +258,24 @@
 - `eval/reason1/spec_attrs.py` 的 47 個錨點：逐筆對 PDF 的抽查還沒做。
 - `eval/sel/replay_flow.py`：新的量測工具，還沒送審。
 - `score_sel.py` 沒有改。
+
+## 9. 審核修正（2026-11-24，依 `reviews/2026-11-24-Select3-code.md`）
+
+審核結論是有阻擋問題，共 2 個 🔴、1 個 🟢，三項都已修正。
+
+| 項目 | 問題 | 修正 |
+|---|---|---|
+| 🔴 1 | STO 子句裡的電壓被當成驅動器供電電壓。「哪個型號的 STO 是 5~30VDC？」誤答「沒有符合」；「哪些型號的 STO 輸入可以用 24V？」用 DEV 的動力電源把 DEV 列為符合 | `reason.selection_conditions`：子句裡有是／否屬性詞（STO、位置控制、雙編碼器、雙驅）時，同一子句的 V／A 數字與 AC／DC 字放進 `unparsed`，不當供電或額定條件。兩題現在都是最終轉人工（「規格表沒有比對到「5~30VDC」／「24V」」）。不同子句的「48V 直流、要有 STO」照舊讀成供電＋STO |
+| 🔴 2 | 選型的最終轉人工會取代 fact 路線已驗證的答案 | PM 決定採審核選項 (1)（操作員：查資料第一）。`flow.ask`：fact 是 `answer` 時，進一步步驟沒有答案就一律保留 fact 答案；fact 是反問時，最終轉人工照舊取代反問（問題 A 的修正不變）。另外 `QUESTION_FRAME` 加入「怎麼／怎樣／如何」，「要怎麼接線」是問句，不再列為讀不出的條件 |
+| 🟢 | 「寬度不超過 80 mm」被當成最長邊上限 | 數字前有單一維度詞（寬、高度、厚、深度、長度，不含「最長邊」）時，不讀成外形條件 |
+
+這次修正後的量測（CPU；量測檔 `eval/sel/out/select3r.*`）：
+- CPU 評分：dev_sel 判為正確 35、作答 32；R1 0、R2 0、R4 0、FN 0；R3（與 select3、與 review 比）都沒有退步；ai_dev 8。和審核前比，回覆 0 題變動；437 題開發題的條件解析 0 題變動。
+- 流程重播（GPU 開發場 2 紀錄），選型題反問仍然都是 0：
+  - entails=yes：52 列 0 列變動，判為正確 39（含 ai_dev 4 題）。
+  - entails=no：只有 ds-024 一列變動，從最終轉人工變回 fact 答案。這是選項 (1) 的預期結果。但那句 fact 答案「EVDR-N045CQ 是 48 VDC 的一般機種（霍爾回授）」列的正是題目要排除的型號，評分程式無法評分。GPU 開發場 2 的真實情況是 entails 通過、ds-024 答對；只有 entails 拒絕全部引文時才會出現這個情況。
+- 測試：
+  - 新增 4 項，都通過：STO 輸入電壓的兩題、問句片語與單一維度、fact=answer 的 flow 測試（審核 (a)、(b) 兩題，加上 STO 5~30VDC）。
+  - Select-2 的 `test_a_final_selection_hand_off_replaces_the_fact_reply` 改成只測反問和拒答兩種 fact；fact=answer 移到新測試 `test_a_final_selection_hand_off_never_replaces_a_fact_answer`，改為保留 fact 答案。
+  - CPU 全套：294 過、1 略過，唯一失敗仍是既有的 `test_ask_dev_pass_question_matches_run12`；`spec_v3.py --test` 通過。
+- 這次只改 `reason.py`、`flow.py` 和測試，沒有改 `mvp4.py`、`demo/server.py`、`scope.py`。

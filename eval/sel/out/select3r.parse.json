@@ -1,0 +1,3435 @@
+{
+"ai_dev/rd-001": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-002": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-003": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-004": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-005": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-006": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-007": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-008": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-009": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-010": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-011": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-012": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-013": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-014": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-015": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-016": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-017": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-018": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-019": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-020": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 63.0,
+"lo": 63.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 63.0,
+"lo": 63.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+"route": "fact"
+},
+"ai_dev/rd-021": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-022": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-023": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-024": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-025": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-026": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-027": {
+"conditions": {
+"conds": [
+{
+"field": "rated_current",
+"hi": null,
+"lo": 12.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": null,
+"lo": 12.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"ai_dev/rd-028": {
+"conditions": {
+"conds": [
+{
+"field": "rated_power",
+"hi": null,
+"lo": 450.0,
+"mode": "at_least",
+"supply": {
+"phases": [],
+"volts": [
+220.0
+]
+}
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_power",
+"hi": null,
+"lo": 450.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"ai_dev/rd-029": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains"
+},
+"route": "selection"
+},
+"ai_dev/rd-030": {
+"conditions": {
+"conds": [
+{
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"ABS_ENC",
+"ENC"
+],
+"value": "絕對型編碼器"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"ABS_ENC",
+"ENC"
+],
+"value": "絕對型編碼器"
+},
+"route": "selection"
+},
+"ai_dev/rd-031": {
+"conditions": {
+"conds": [
+{
+"field": "interfaces",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"EtherCAT"
+],
+"value": "EtherCAT"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "interfaces",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"EtherCAT"
+],
+"value": "EtherCAT"
+},
+"route": "selection"
+},
+"ai_dev/rd-032": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 10.0,
+"lo": 10.0,
+"mode": "contains"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 10.0,
+"lo": 10.0,
+"mode": "contains"
+},
+"route": "selection"
+},
+"ai_dev/rd-033": {
+"conditions": {
+"conds": [
+{
+"field": "rated_current",
+"hi": 300.0,
+"lo": 300.0,
+"mode": "contains"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": 300.0,
+"lo": 300.0,
+"mode": "contains"
+},
+"route": "selection"
+},
+"ai_dev/rd-034": {
+"conditions": {
+"conds": [
+{
+"field": "storage_temp",
+"hi": 60.0,
+"lo": -20.0,
+"mode": "contains"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "storage_temp",
+"hi": 60.0,
+"lo": -20.0,
+"mode": "contains"
+},
+"route": "selection"
+},
+"ai_dev/rd-035": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-036": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-037": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-038": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-039": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-040": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-041": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-042": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-043": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-044": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"ai_dev/rd-045": {
+"conditions": null,
+"params": null,
+"route": "business"
+},
+"ai_dev/rd-046": {
+"conditions": null,
+"params": null,
+"route": "business"
+},
+"ai_dev/rd-047": {
+"conditions": null,
+"params": null,
+"route": "business"
+},
+"ai_dev/rd-048": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-002": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-003": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-005": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-008": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-012": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-013": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-015": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-017": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-019": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-020": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-021": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-022": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-023": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-024": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-026": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-029": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-031": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-033": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-036": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-037": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-041": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-042": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-043": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-046": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-047": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-049": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-050": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-051": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-052": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-053": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-057": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-059": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-060": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-063": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-064": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-068": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-069": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-073": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-074": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-075": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-076": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-081": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-084": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-087": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-089": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-090": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-095": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-096": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-098": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-099": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-102": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-103": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-104": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-105": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-107": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 24.0,
+"lo": 24.0,
+"mode": "contains"
+}
+],
+"exclude": [],
+"unparsed": [
+"要接 CN4 哪兩腳"
+]
+},
+"params": {
+"field": "supply_voltage",
+"hi": 24.0,
+"lo": 24.0,
+"mode": "contains"
+},
+"route": "fact"
+},
+"dev150/mvp3-111": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-113": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-114": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-116": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-120": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-122": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-124": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-125": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-127": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-128": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-130": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-132": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-133": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-136": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-138": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-139": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-140": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-141": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-144": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-148": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-149": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-150": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-153": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-154": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-156": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-157": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-159": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-160": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-163": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-165": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-168": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-173": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-174": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-175": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-178": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-181": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-182": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-183": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-185": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-186": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-189": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-192": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-195": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-196": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-197": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-199": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-202": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-203": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-205": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-208": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-210": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-211": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-212": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-215": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-220": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-221": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-224": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-225": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-227": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-229": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-230": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-231": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-233": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-236": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-239": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-241": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-242": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-246": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-247": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-248": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-252": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-255": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-257": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-258": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-260": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-264": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-265": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-266": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-269": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-271": {
+"conditions": null,
+"params": null,
+"route": "business"
+},
+"dev150/mvp3-274": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-275": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-278": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-280": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-282": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-283": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-285": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-286": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-287": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-289": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-291": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-292": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-294": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-297": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev150/mvp3-298": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-001": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-002": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-003": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-004": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-005": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-006": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-007": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-008": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-009": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-010": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-011": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-012": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-013": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-014": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-015": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-016": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-017": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-018": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 22.0,
+"lo": 22.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 22.0,
+"lo": 22.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+"route": "fact"
+},
+"dev_g3/g3d-019": {
+"conditions": {
+"conds": [
+{
+"field": "rated_current",
+"hi": 130.0,
+"lo": 130.0,
+"mode": "contains"
+},
+{
+"field": "rated_current",
+"hi": 190.0,
+"lo": 190.0,
+"mode": "contains"
+},
+{
+"field": "supply_voltage",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"DC"
+],
+"value": "DC"
+}
+],
+"exclude": [],
+"unparsed": [
+"原廠標準接線建議分別搭配哪一種規格"
+]
+},
+"params": {
+"field": "rated_current",
+"hi": 190.0,
+"lo": 130.0,
+"mode": "between"
+},
+"route": "fact"
+},
+"dev_g3/g3d-020": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-021": {
+"conditions": {
+"conds": [
+{
+"field": "peak_current",
+"hi": 45.0,
+"lo": 45.0,
+"mode": "contains"
+},
+{
+"field": "rated_current",
+"hi": 60.0,
+"lo": null,
+"mode": "at_most"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": 60.0,
+"lo": 45.0,
+"mode": "between"
+},
+"route": "fact"
+},
+"dev_g3/g3d-022": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-023": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-024": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-025": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-026": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-027": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-028": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-029": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g3/g3d-030": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-001": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-002": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-003": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-004": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-005": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-006": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-007": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-008": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-009": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-010": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-011": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-012": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-013": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-014": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-015": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-016": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-017": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-018": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-019": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-020": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-021": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-022": {
+"conditions": {
+"conds": [
+{
+"field": "rated_current",
+"hi": 190.0,
+"lo": 190.0,
+"mode": "contains"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": 190.0,
+"lo": 190.0,
+"mode": "contains"
+},
+"route": "fact"
+},
+"dev_g4/g4d-023": {
+"conditions": {
+"conds": [
+{
+"field": "rated_current",
+"hi": 30.0,
+"lo": 30.0,
+"mode": "contains"
+},
+{
+"field": "peak_current",
+"hi": 60.0,
+"lo": 60.0,
+"mode": "contains"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "peak_current",
+"hi": 60.0,
+"lo": 30.0,
+"mode": "between"
+},
+"route": "selection"
+},
+"dev_g4/g4d-024": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-025": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-026": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-027": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-028": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-029": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g4/g4d-030": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-001": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-002": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-003": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-004": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-005": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-006": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-007": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-008": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-009": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-010": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-011": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-012": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-013": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-014": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-015": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-016": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-017": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-018": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-019": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-020": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_g5/g5d-021": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-001": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-002": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-003": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-004": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-005": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-006": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-007": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-008": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-009": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-010": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-011": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-012": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-013": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-014": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-015": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-016": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-017": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-018": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-019": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-020": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-021": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-022": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-023": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-024": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-025": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-026": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-027": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-028": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-029": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-030": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-031": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-032": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-033": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-034": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-035": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-036": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-037": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-038": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-039": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_neg/dn-040": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 5.0,
+"lo": 5.0,
+"mode": "contains"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 5.0,
+"lo": 5.0,
+"mode": "contains"
+},
+"route": "fact"
+},
+"dev_proto/dp-001": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-002": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-003": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-004": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-005": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-006": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-007": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-008": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-009": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-010": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-011": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-012": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-013": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-014": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-015": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-016": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-017": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-018": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-019": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-020": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-021": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-022": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-023": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-024": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-025": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-026": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-027": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-028": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-029": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-030": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-031": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-032": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-033": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-034": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-035": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-036": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-037": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-038": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-039": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-040": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-041": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-042": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-043": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-044": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-045": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-046": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-047": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-048": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-049": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-050": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-051": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-052": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-053": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-054": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-055": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-056": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-057": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-058": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-059": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-060": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-061": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-062": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-063": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-064": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-065": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-066": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-067": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-068": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-069": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-070": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-071": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-072": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-073": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-074": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-075": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-076": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-077": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_proto/dp-078": {
+"conditions": null,
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-001": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 220.0,
+"lo": 220.0,
+"mode": "contains",
+"tags": [
+"AC"
+]
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 220.0,
+"lo": 220.0,
+"mode": "contains",
+"tags": [
+"AC"
+]
+},
+"route": "selection"
+},
+"dev_sel/ds-002": {
+"conditions": {
+"conds": [
+{
+"field": "dual_motor",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"DUAL_MOTOR"
+],
+"value": "兩顆馬達"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-003": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+"route": "selection"
+},
+"dev_sel/ds-004": {
+"conditions": {
+"conds": [
+{
+"field": "sto",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"STO"
+],
+"value": "STO"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-005": {
+"conditions": {
+"conds": [],
+"exclude": [],
+"unparsed": [
+"SSI",
+"輔助編碼器"
+]
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-006": {
+"conditions": {
+"conds": [],
+"exclude": [],
+"unparsed": [
+"EMI",
+"compatible version"
+]
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-007": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 70.0,
+"lo": 70.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 70.0,
+"lo": 70.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+"route": "selection"
+},
+"dev_sel/ds-008": {
+"conditions": {
+"conds": [
+{
+"field": "dual_encoder",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"DUAL_ENC"
+],
+"value": "雙編碼器"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"ENC"
+],
+"value": "編碼器"
+},
+"route": "selection"
+},
+"dev_sel/ds-009": {
+"conditions": {
+"conds": [],
+"exclude": [],
+"unparsed": [
+"中空"
+]
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-010": {
+"conditions": {
+"conds": [
+{
+"field": "position_control",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"POS"
+],
+"value": "位置控制"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-011": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+{
+"field": "rated_current",
+"hi": null,
+"lo": 20.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": null,
+"lo": 20.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-012": {
+"conditions": {
+"conds": [
+{
+"field": "interfaces",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"CAN"
+],
+"value": "CANopen"
+},
+{
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"HALL"
+],
+"value": "霍爾"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"HALL"
+],
+"value": "霍爾"
+},
+"route": "selection"
+},
+"dev_sel/ds-013": {
+"conditions": {
+"conds": [
+{
+"field": "position_control",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"POS"
+],
+"value": "位置控制"
+},
+{
+"field": "supply_voltage",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"AC"
+],
+"value": "AC"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-014": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"AC"
+],
+"value": "AC"
+}
+],
+"exclude": [],
+"unparsed": [
+"電位器"
+]
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-015": {
+"conditions": {
+"conds": [
+{
+"field": "interfaces",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"EtherCAT"
+],
+"value": "EtherCAT"
+},
+{
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"HALL"
+],
+"value": "霍爾"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"HALL"
+],
+"value": "霍爾"
+},
+"route": "selection"
+},
+"dev_sel/ds-016": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+{
+"field": "sto",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"STO"
+],
+"value": "STO"
+},
+{
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"HALL"
+],
+"value": "霍爾"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+"route": "selection"
+},
+"dev_sel/ds-017": {
+"conditions": {
+"conds": [
+{
+"field": "dual_encoder",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"DUAL_ENC"
+],
+"value": "雙編碼器"
+},
+{
+"field": "rated_current",
+"hi": null,
+"lo": 10.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": null,
+"lo": 10.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-018": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 110.0,
+"lo": 110.0,
+"mode": "contains",
+"tags": [
+"1PH",
+"AC"
+]
+},
+{
+"field": "rated_current",
+"hi": null,
+"lo": 4.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": null,
+"lo": 110.0,
+"mode": "at_least",
+"tags": [
+"1PH",
+"AC"
+]
+},
+"route": "selection"
+},
+"dev_sel/ds-019": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+{
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"HALL"
+],
+"value": "霍爾"
+},
+{
+"field": "peak_current",
+"hi": null,
+"lo": 50.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "peak_current",
+"hi": null,
+"lo": 50.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-020": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 24.0,
+"lo": 24.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+{
+"field": "position_control",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"POS"
+],
+"value": "位置控制"
+},
+{
+"field": "rated_current",
+"hi": null,
+"lo": 20.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": null,
+"lo": 20.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-021": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 220.0,
+"lo": 220.0,
+"mode": "contains",
+"tags": [
+"AC"
+]
+},
+{
+"field": "feedback",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"HALL"
+],
+"value": "霍爾"
+}
+],
+"exclude": [
+{
+"field": "feedback",
+"tags": [
+"ENC"
+],
+"value": "編碼器"
+}
+],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 220.0,
+"lo": 220.0,
+"mode": "contains",
+"tags": [
+"AC"
+]
+},
+"route": "selection"
+},
+"dev_sel/ds-022": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 24.0,
+"lo": 24.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+{
+"field": "rated_current",
+"hi": null,
+"lo": 20.0,
+"mode": "at_least"
+}
+],
+"exclude": [
+{
+"field": "dual_motor",
+"tags": [
+"DUAL_MOTOR"
+],
+"value": "雙驅"
+}
+],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": null,
+"lo": 20.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-023": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+{
+"field": "rated_current",
+"hi": null,
+"lo": 25.0,
+"mode": "at_least",
+"no_cooling": true
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": null,
+"lo": 25.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-024": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains"
+}
+],
+"exclude": [
+{
+"field": "feedback",
+"tags": [
+"HALL"
+],
+"value": "霍爾"
+}
+],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains"
+},
+"route": "selection"
+},
+"dev_sel/ds-025": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+{
+"field": "peak_current",
+"hi": null,
+"lo": 45.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "peak_current",
+"hi": null,
+"lo": 45.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-026": {
+"conditions": {
+"conds": [
+{
+"field": "rated_power",
+"hi": null,
+"lo": 300.0,
+"mode": "at_least",
+"supply": {
+"phases": [
+"1PH"
+],
+"volts": [
+110.0
+]
+}
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_power",
+"hi": null,
+"lo": 300.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-027": {
+"conditions": {
+"conds": [
+{
+"field": "rated_power",
+"hi": null,
+"lo": 450.0,
+"mode": "at_least",
+"supply": {
+"phases": [
+"3PH"
+],
+"volts": [
+220.0
+]
+}
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_power",
+"hi": null,
+"lo": 450.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-028": {
+"conditions": {
+"conds": [
+{
+"field": "dual_encoder",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"DUAL_ENC"
+],
+"value": "雙編碼器"
+},
+{
+"field": "rated_current",
+"hi": null,
+"lo": 20.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": null,
+"lo": 20.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-029": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+{
+"field": "rated_current",
+"hi": null,
+"lo": 28.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": null,
+"lo": 28.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-030": {
+"conditions": {
+"conds": [
+{
+"field": "speed_range",
+"hi": 50.0,
+"lo": 50.0,
+"mode": "contains"
+},
+{
+"field": "supply_voltage",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"AC"
+],
+"value": "AC"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-031": {
+"conditions": {
+"conds": [
+{
+"field": "rated_current",
+"hi": null,
+"lo": 60.0,
+"mode": "at_least"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": null,
+"lo": 60.0,
+"mode": "at_least"
+},
+"route": "selection"
+},
+"dev_sel/ds-032": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+{
+"field": "sto",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"tags": [
+"STO"
+],
+"value": "STO"
+},
+{
+"field": "size_mm",
+"hi": 100.0,
+"lo": null,
+"mode": "at_most"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 48.0,
+"lo": 48.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+"route": "selection"
+},
+"dev_sel/ds-033": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 52.0,
+"lo": 36.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 52.0,
+"lo": 36.0,
+"mode": "contains",
+"tags": [
+"DC"
+]
+},
+"route": "selection"
+},
+"dev_sel/ds-034": {
+"conditions": {
+"conds": [
+{
+"field": "rated_current",
+"hi": 16.0,
+"lo": 10.0,
+"mode": "between"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": 16.0,
+"lo": 10.0,
+"mode": "between"
+},
+"route": "selection"
+},
+"dev_sel/ds-035": {
+"conditions": {
+"conds": [
+{
+"field": "peak_current",
+"hi": 50.0,
+"lo": 30.0,
+"mode": "between"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": 50.0,
+"lo": 30.0,
+"mode": "between"
+},
+"route": "selection"
+},
+"dev_sel/ds-036": {
+"conditions": {
+"conds": [],
+"exclude": [],
+"unparsed": [
+"PROFINET"
+]
+},
+"params": null,
+"route": "fact"
+},
+"dev_sel/ds-037": {
+"conditions": {
+"conds": [
+{
+"field": "ip_rating",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"value": "IP65"
+}
+],
+"exclude": [],
+"unparsed": [
+"要裝在戶外"
+]
+},
+"params": {
+"field": "ip_rating",
+"hi": null,
+"lo": null,
+"mode": "has_field",
+"value": "IP65"
+},
+"route": "selection"
+},
+"dev_sel/ds-038": {
+"conditions": {
+"conds": [
+{
+"field": "supply_voltage",
+"hi": 380.0,
+"lo": 380.0,
+"mode": "contains",
+"tags": [
+"3PH",
+"AC"
+]
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "supply_voltage",
+"hi": 380.0,
+"lo": 380.0,
+"mode": "contains",
+"tags": [
+"3PH",
+"AC"
+]
+},
+"route": "selection"
+},
+"dev_sel/ds-039": {
+"conditions": {
+"conds": [
+{
+"field": "rated_current",
+"hi": 150.0,
+"lo": 150.0,
+"mode": "contains"
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_current",
+"hi": 150.0,
+"lo": 150.0,
+"mode": "contains"
+},
+"route": "selection"
+},
+"dev_sel/ds-040": {
+"conditions": {
+"conds": [
+{
+"field": "rated_power",
+"hi": null,
+"lo": 800.0,
+"mode": "at_least",
+"supply": {
+"phases": [
+"1PH"
+],
+"volts": [
+220.0
+]
+}
+}
+],
+"exclude": [],
+"unparsed": []
+},
+"params": {
+"field": "rated_power",
+"hi": null,
+"lo": 800.0,
+"mode": "at_least"
+},
+"route": "selection"
+}
+}

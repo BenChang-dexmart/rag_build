@@ -116,13 +116,15 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
             further, ctl = None, {**ctl, "reason": ctl["reason"] + f" | further step failed ({type(exc).__name__}); fact reply kept"}
         if further is None:
             reply = dict(fact)
-        elif further.get("status") != "answer" and fact.get("status") in ("answer", "clarify") and not further.get("final"):
+        elif further.get("status") != "answer" and (fact.get("status") == "answer" or
+                                                    fact.get("status") == "clarify" and not further.get("final")):
             # item 13: a further step that found nothing changes nothing when the fact route answered (item 10: the
             # customer never loses verified facts) or asked back (Fable 11-11: the ask-back, with the fact route's state,
             # is the more useful message); after a fact abstain the further step's reply stands (it may say what is missing)
             reply, ctl = dict(fact), {**ctl, "reason": ctl["reason"] + " | further step gave no answer; fact reply kept"}
         # PM 2026-11-24 (Select-2 review; 「不講錯」 first): a selection hand-off marked final (a condition the spec table
-        # cannot check) is not overridden by the fact reply, which may answer on part of the conditions.
+        # cannot check) replaces the fact route's ask-back. PM 2026-11-24 (Select-3 review, operator: fact lookup first):
+        # it never replaces a fact answer; a fact answer is kept whenever the further step gives none.
         else:
             reply = {**further, "fact": {k: fact.get(k) for k in ("status", "reply", "claims")}}  # item 9
     elif choice == "finish":

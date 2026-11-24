@@ -1960,6 +1960,44 @@ class Select3Test(unittest.TestCase):
             got = flow.ask(Engine(), "峰值電流能到多少？", fact=dict(fact), ctl={"next": "selection", "reason": "x"})
         self.assertEqual(got["status"], "clarify")  # not a selection request: the fact route's ask-back stands
 
+    def test_an_attribute_input_voltage_is_not_the_supply(self):
+        # Select-3 review: the STO input voltage is not the drive's supply voltage; the table holds no STO voltage
+        for q, value in (("哪個型號的 STO 是 5~30VDC？", "5~30VDC"), ("哪些型號的 STO 輸入可以用 24V？", "24V")):
+            got = reason.selection_conditions(q)
+            self.assertEqual([c["field"] for c in got["conds"]], ["sto"], q)
+            self.assertEqual(got["unparsed"], [value], q)
+            got = reason.selection(q, self.yes, [])
+            self.assertEqual((got["status"], got["final"], got["claims"]), ("abstain", True, []), q)
+            self.assertIn(f"規格表沒有比對到「{value}」", got["reply"])
+        # a supply voltage in its own clause is still the supply
+        self.assertEqual([c["field"] for c in reason.selection_conditions("48V 直流、要有 STO 的型號有哪些？")["conds"]],
+                         ["supply_voltage", "sto"])
+
+    def test_question_phrases_and_one_dimension_are_not_conditions(self):
+        got = reason.selection_conditions("BVP 驅動器的 STO 要怎麼接線？哪個型號有這個端子？")
+        self.assertEqual(([c["field"] for c in got["conds"]], got["unparsed"]), (["sto"], []))
+        got = reason.selection_conditions("尺寸方面寬度不超過 80 mm 的型號？")
+        self.assertFalse(got and any(c["field"] == "size_mm" for c in got["conds"]))
+
+    def test_flow_keeps_a_fact_answer_over_a_selection_hand_off(self):
+        # Select-3 review (a), (b): a fact answer with a citation, the controller picks selection
+        fact = {"status": "answer", "reply": "OMS2C-N030RE 的額定電流是 30 A。（OMS2 規格書，第 2 頁）",
+                "claims": [{"text": "OMS2C-N030RE：30 A"}]}
+
+        class Engine:
+            lock = threading.RLock()
+            model_name = llm_url = llm_model = "fake"
+            titles = {}
+            def retrieve_chunks(self, question): return [], [], []
+            def _ask_fact(self, question, retrieved=None): return dict(fact)
+        import flow
+        for q in ("BVP 驅動器的 STO 要怎麼接線？哪個型號有這個端子？", "OMS2 哪個型號的額定電流是 30A？",
+                  "哪個型號的 STO 是 5~30VDC？"):
+            with patch.object(reason, "endpoint_llm", lambda m, s, *a, **k: json.dumps({"verdict": "no"})):
+                got = flow.ask(Engine(), q, fact=dict(fact), ctl={"next": "selection", "reason": "x"})
+            self.assertEqual((got["status"], got["reply"]), ("answer", fact["reply"]), q)
+            self.assertIn("fact reply kept", got["flow"]["reason"])
+
 
 if __name__ == "__main__":
     unittest.main()
