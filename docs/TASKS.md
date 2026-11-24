@@ -103,6 +103,14 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 開發題改字 95 題：correct 90／91，錯誤 0；dev_overlap 陷阱頁引用 1→0；dev_table 33／32 correct of 40。
   - dev_sel：選型暫停中；20 題 hand-off 而答案鍵有型號（記錄，不修）。
   - 待決：mvp3-063/081/124 答案鍵與決策 25（兩版並列、以英文新版為準）矛盾 → PM：答案鍵依已核准的決策 25 修正。
+- [x] final1「numbers not in quote」退步診斷（只用 dev）2026-11-25 → `docs/briefs/2026-11-25/final1_drop_diag.md`，腳本在 `eval/final1_diag/`。
+  - 根因：check／資料沒有變嚴（dev2 保留的 516 句重跑後 0 句變 nn；final1 被丟的 14 句在 dev2 舊程式＋舊 index 上 14/14 同樣被丟；data1→final1 檢索相同的 249 題輸出 0 改變）。FT-1／DF-1 改了 prompt，模型因此換了寫法，碰上 check 既有的盲點：被引 passage 節標題中的條件（dt-022）、bit/bits、子索引 hex 寫成十進位。
+  - 建議 A（被引 passage 節標題，完全比對）＋C（單位單複數）：重播去重 40 句救回 3 句（final1 dt-022 abstain→answer）；非節標題來源的 3,512 個變造多接受 0 個；依設計的代價：節標題原字串變造 4 個中多接受 2 個（角色錯置）；112 個單元測試全過。B（十進位＝quote hex）救回 16 句但變造多接受 48 個，不採用，改走 prompt。A2（說明行）dev 上從未觸發。PM 2026-11-25：不用封存題挑修法（避免照考題調整）→ A＋C 實作於 `926746d`（C1 只剩既有 run12；3,512 變造多接受 0；dev 救回 3 句）→ 待 reviewer → 今天 21:30 前 GPU 重跑 final2（同 final1 內容）量封存組。
+- [x] final1 GPU 場 2026-11-25（330d4c9；04:41–06:59，2.30 h、約 US$7.5，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_final1.result.md`。
+  - 開發題 70 列兩位盲評（`gpu_job/final1/judge/J{1,2}.jsonl`）：確認事實錯誤 1（dt-008 設定值當出廠預設）、hazard 0；dev_table correct 35／36 of 40（data1 32／33）；clarify_bad g4d-026、no_answer_bad dt-022。
+  - 舊封存事實組（sealed-judge A、B 各自全評）：回答 237/250＝94.8 %（gpu1 96.8 %）；確認事實錯誤 3（q10h14-033、q10h14-070、q10h17-057；gpu1 確認 1）；高風險交集 0；hazard 1。→ 兩項未達上線門檻。
+  - 舊封存情境組：ok 100～102/115（gpu1 99）；確認事實錯誤 1（f1s-b-046，gpu1 確認 5）；hazard 3（同 gpu1）。
+  - 退步機制（封存評審只回機制，不回內容）：4 題檢索相同但被「numbers not in quote」丟成不答；2 題新錯為模型改引另一 chunk（同系列標籤），FT-3 gate 未參與。
 - [ ] 恢復 Fact-Table-1 暫停項（資料層已完成）：FT-3a、FT-3b、FT-2 v2 依 Fable 裁決在新資料上重量 C1–C7＋C3b → 11/26 12:00 凍結 → 夜場 22:30 後（含 mvp10、flow1）。
   - 最終回歸場 final1 準備好 2026-11-25（未啟動；PM 改為今天白天、凍結＝現在）：凍結＝啟動 commit `330d4c9`（`--upd1 --gpu1 --final1`；4e786aa、835af4f＋審核修正 330d4c9：封存對釘死在程式、proof 須為 HEAD 追蹤、估時取較大值 210 分、cap 240、被拒時刪掉留在主機的封存檔）。data1 六列＋`old_off`（mvp10＋flow1 情境，思考關），Gate-2／3 拒絕，結果到 `/data/final1-sealed/run/`。凍結點從頭重建 index 與 `data1_index.json` 9／9 逐位元相同。deadline 11:30、cap 240，主機最晚 07:50 開；估約 2.3 h、US$7.5（上限 4.25 h、US$13.8）。計畫 `docs/briefs/2026-11-26/gpu_final1.plan.md` §七。unittest 106 過；真實時鐘 dry-run 04:36 通過。審核 `reviews/2026-11-25-gpu-final1-launcher.md` 待複審。
 - [x] Fact-Table-1 修正版 2026-11-25（76afd7f 程式、7e76365 量測）：FT-3a（C4 32/32、10/10；C5 反問 dp-074～078、dn-001～007 全中，PASS 0 被反問）、FT-3b（C6 通用章同鍵 4→0、答案頁 9/9）合併；C1、C3、C7 通過。FT-2 v2 不合併（data1 dt-017 正確句被丟成不答；C3b 9/13 < 10），依裁決不做第三版；第一批非全過 → FT-4／FT-5 不開。data1 參考：17 hazard 中 12 會由 FT-3a 在呼叫模型前反問，dt-022 錯頁由 FT-3b 移除。待 reviewer。
