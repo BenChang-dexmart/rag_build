@@ -7,9 +7,10 @@ for the model and lists the series, without calling the model.
 
 Rows: the Lookup-2 rows (kind table) of the key whose scope.passage_scope holds a series (series:<name>); product
 manuals and the general chapters are not compared (a product manual's parameter numbers are that family's own names). A
-key with series rows in fewer than 2 groups is not compared (None). Same value: every series group has the same number
-of rows and, row by row in corpus order,
-  - the key cell and the value cells (a header naming Reference / 參考值 / Default / 預設 / Example, Data Type,
+key with series rows in fewer than 2 groups is not compared (None). Same value (review 2026-11-25-FactTable1-FT3 🟡: rows joined across a page break, one object's line taken out of
+a row printed for several objects, then matched by language and sub-index, the key cell left out), on every
+(language, sub-index) of the languages two series both print,
+  - the value cells (a header naming Reference / 參考值 / Default / 預設 / Example, Data Type,
     Read or Write, Sub-Index) are equal letter for letter, spaces dropped and <br> read as a space;
   - the other cells together print the same set of numbers, hex values, parameter numbers and identifiers.
 Reading of the spec, recorded in docs/briefs/2026-11-24/facttable1.result.md:
@@ -53,20 +54,104 @@ def tokens(text: str) -> frozenset[str]:
     return frozenset(out)
 
 
-def signature(row: dict) -> tuple:
-    """(key cell, value cells by class, token set of the other cells) of one Lookup row."""
-    cells, head = row["row"], row["header"]
-    values, rest = {}, set()
-    for j, cell in enumerate(cells):
-        if j == 0:
+NOTE_RX = re.compile(r"\[(?:原印|手冊疑似錯誤|中英版不一致|手冊不一致|來源遮擋)[：: ][^\]]*\]")  # the cleaner's notes, not print
+
+
+def _parts(cell: str) -> list[str]:
+    return [x.strip() for x in NOTE_RX.sub("", cell).split("<br>")]
+
+
+def _classes(head: list[str]) -> list[str | None]:
+    return [next((c for c, rx in VALUE_HEAD if rx.search(h)), None) for h in head]
+
+
+def _view(key: str, row: dict) -> tuple[int, list[str]]:
+    """(the key's column, the row's cells for this key alone, the cleaner's notes taken out). A row printed for n
+    objects at once (key cell '1400h<br>1401h<br>1402h<br>1403h') gives the key's part of each cell: a cell with one
+    line per object gives the key's line; a cell that prints every object's label in order (RPDO1 … RPDO4, the labels
+    from the cell that names one object per line) gives the text from the key's label to the next one; other cells
+    stay whole."""
+    cells = ["<br>".join(_parts(c)) for c in row["row"]]
+    kc = next((j for j, c in enumerate(cells) if key in _parts(c)), 0)
+    ks = _parts(cells[kc])
+    if len(ks) < 2 or key not in ks:
+        return kc, cells
+    i, n = ks.index(key), len(ks)
+    labels = next(([m[0] for m in ms] for j, c in enumerate(cells) if j != kc and len(p := _parts(c)) == n
+                   and all(ms := [mvp4.IDENTIFIER_RX.search(x) for x in p]) and len({m[0] for m in ms}) == n), None)
+    out = []
+    for c in cells:
+        p = _parts(c)
+        if len(p) == n:
+            out.append(p[i])
             continue
-        h = head[j] if j < len(head) else ""
-        cls = next((c for c, rx in VALUE_HEAD if rx.search(h)), None)
-        if cls:
-            values.setdefault(cls, []).append(_exact(cell))
-        else:
-            rest |= tokens(cell)
-    return _exact(cells[0]) if cells else "", tuple(sorted((k, tuple(v)) for k, v in values.items())), frozenset(rest)
+        flat, at = " ".join(p), []
+        for lb in labels or []:
+            m = re.search(rf"(?<![0-9A-Za-z]){re.escape(lb)}(?![0-9A-Za-z])", flat[at[-1] + 1 if at else 0:])
+            if not m:
+                break
+            at.append((at[-1] + 1 if at else 0) + m.start())
+        out.append(flat[at[i]:at[i + 1] if i + 1 < n else None].strip() if labels and len(at) == n else c)
+    return kc, out
+
+
+def aligned(key: str, rows: list[dict]) -> dict[tuple[str, str], dict]:
+    """The rows of one series group for one key, as {(language, sub-index): {class or column: content}}: a row
+    continued on the next page (same manual and header, same sub-index, next page) is joined to the row before it;
+    rows are then matched by language and sub-index, not by their order (a row without a sub-index column: its place
+    among that language's rows). The key cell is left out: it is the key, printed one object or several per row.
+    Value cells (VALUE_HEAD classes) are kept letter for letter, the other cells as their token set."""
+    merged: list[dict] = []
+    for r in rows:  # join a row continued on the next page to the row before it, on the printed cells
+        cls = _classes(r["header"])
+        sub = next((j for j, c in enumerate(cls) if c == "sub"), None)
+        if merged:
+            p = merged[-1]
+            if (p["doc_id"] == r["doc_id"] and p["header"] == r["header"] and sub is not None
+                    and _exact(p["row"][sub]) == _exact(r["row"][sub]) and r["page"] == (p.get("pages") or [p["page"]])[-1] + 1):
+                n = len(_parts(p["row"][0]))  # a cell with one line per object in both rows is the object column
+                merged[-1] = {**p, "pages": [p["page"], r["page"]],  # printed again on the next page: kept once
+                              "row": [a if _exact(b) in _exact(a) or (n > 1 and len(_parts(a)) == len(_parts(b)) == n)
+                                      else f"{a}<br>{b}" for a, b in zip(p["row"], r["row"])]}
+                continue
+        merged.append(r)
+    merged = [(r, *_view(key, r)) for r in merged]
+    out: dict[tuple[str, str], dict] = {}
+    seen: collections.Counter = collections.Counter()
+    for r, kc, cells in merged:
+        lang = r["doc_id"].rsplit("-", 1)[-1]
+        cls = _classes(r["header"])
+        sub = next((j for j, c in enumerate(cls) if c == "sub"), None)
+        where = _exact(cells[sub]) if sub is not None and sub < len(cells) else f"#{seen[lang]}"
+        seen[lang] += 1
+        sig: dict = {}
+        for j, cell in enumerate(cells):
+            if j == kc or j == sub:
+                continue
+            c = cls[j] if j < len(cls) else None
+            if c:
+                sig[c] = sig.get(c, "") + _exact(cell)
+            else:
+                sig["tokens"] = sig.get("tokens", frozenset()) | tokens(cell)
+        out[(lang, where)] = sig
+    return out
+
+
+def _differences(a: dict, b: dict) -> list[str]:
+    """What two aligned groups print differently, on the languages both print."""
+    langs = {k[0] for k in a} & {k[0] for k in b}
+    out = []
+    for k in sorted({k for k in a if k[0] in langs} | {k for k in b if k[0] in langs}):
+        if k not in a or k not in b:
+            out.append(f"{k[0]} {k[1]}: only one series prints it")
+            continue
+        for c in sorted(set(a[k]) | set(b[k])):
+            if a[k].get(c) != b[k].get(c):
+                x, y = a[k].get(c), b[k].get(c)
+                if c == "tokens":
+                    x, y = sorted((x or set()) - (y or set())), sorted((y or set()) - (x or set()))
+                out.append(f"{k[0]} {k[1]} {c}: {x} / {y}")
+    return out
 
 
 @functools.cache
@@ -88,19 +173,32 @@ def name(sc: frozenset[str]) -> str:
     return "／".join(series) if series else "／".join(sorted(f.upper() for f in sc))
 
 
-@functools.cache
-def compare(key: str) -> dict:
-    """{'same': True / False, or None when the key has series rows in fewer than 2 series; 'groups': the series names
-    with rows, corpus order}."""
+def _groups(key: str) -> dict[frozenset[str], list[dict]]:
     groups: dict[frozenset[str], list[dict]] = {}
     for r in _by_key().get(key, ()):
         sc = row_scope(r)
         if any(x.startswith("series:") for x in sc):
             groups.setdefault(sc, []).append(r)
+    return groups
+
+
+@functools.cache
+def compare(key: str) -> dict:
+    """{'same': True / False, or None when the key has series rows in fewer than 2 series; 'groups': the series names
+    with rows, corpus order}. Same: every two series agree on every (language, sub-index) of the languages both print
+    (aligned())."""
+    groups = _groups(key)
     names = list(dict.fromkeys(name(sc) for sc in groups))
     if len(groups) < 2:
         return {"same": None, "groups": names}
-    return {"same": len({tuple(signature(r) for r in rows) for rows in groups.values()}) == 1, "groups": names}
+    sigs = [aligned(key, rows) for rows in groups.values()]
+    return {"same": all(not _differences(sigs[0], x) for x in sigs[1:]), "groups": names}
+
+
+def explain(key: str) -> dict[str, list[str]]:
+    """For a review: per series pair, what the series print differently for the key."""
+    gs = [(name(sc), aligned(key, rows)) for sc, rows in _groups(key).items()]
+    return {f"{a}／{b}": d for i, (a, x) in enumerate(gs) for b, y in gs[i + 1:] if (d := _differences(x, y))}
 
 
 def verdict(question: str) -> dict | None:

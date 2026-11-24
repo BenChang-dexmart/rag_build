@@ -174,3 +174,12 @@ C2 被丟的 8 句（無後備）：
 
 - `reviewer`：FT-3a／FT-3b 的程式（`series_check.py`、`demo/server.py`、`mvp4.py`、`test_answer1.py`）。
 - `rag-reviewer`：C2 母體的選擇（197 則 vs. 加 data1）與 FT-2 不合併的判定；C3b 母體 13 vs. 裁決寫的 14。
+
+## FT-3 程式審核修正（2026-11-25，`reviews/2026-11-25-FactTable1-FT3.md`）
+
+- **🟡 `series_check.compare`**：比較前先把跨頁續列（同手冊、同表頭、同 sub-index、下一頁）併回前一列，下一頁重印的物件欄只留一次；一列印多個物件（鍵格 `1400h<br>1401h<br>1402h<br>1403h`）時，取該物件那一行，或依物件標籤（RPDO1…RPDO4）取那一段；再以「語言＋sub-index」對齊比較，鍵格不比（它就是對齊的鍵）；清理者的註記（`[原印…]`、`[手冊不一致：…]` 等）不算手冊印字。`explain(key)` 列出兩系列實際不同之處。
+  - 結果：1400h～1403h、1800h～1803h 由「不同」改判「同值」，其餘 53 個有 ≥2 組系列列的鍵判定不變（共 61 鍵：同 50、異 11；`compare_changes.out`）。C4 OD_SAME 32／32、OD_DIFF 10／10、C5 全部不變（`c4c5_v3.out`）。
+  - **仍有真實的印字差異，比對定義看不到**：Inhibit time 的單位。1400h～1403h（RPDO）03h：DEV、BVP 印 0.1us，M0X、OMSX 印 0.1ms；1800h～1803h（TPDO）03h：M0X、OMSX 印 0.1us，DEV、BVP 印 0.1ms（BVP-en 自己前後頁也不一致）。裁決 3.2 的「其餘格 token」只含數字／十六進位／參數號／識別字，不含單位，所以判「同值」，標籤會寫「各系列相同」。若把「數字＋單位」也算 token（僅試算，未採用）：C4 仍 32／32、10／10，這 8 鍵改判「不同」。要不要改定義由 Fable／PM 決定。
+- **🟢 `series_over_general` 只認系列章 Lookup 列的 `key`：試過，未採用**。C6 會不過：do-021、do-028 的鍵是參數號 09-26，系列章把它印成條件（「09-26 = 0 時」），不是表格列的鍵，於是含 09-26 的通用章段落（canopen-zh p98、p93）回到段落，B 組「通用章同鍵 0 題」變 2 題（`c6_v3_rowkey.out`、`probe_v3_rowkey_after.json`）。維持「提到即算」；審核的 3300h 情境（DEV Modbus 位址 0x3300 讓通用章 EMCY 表被丟）仍在，答案列由 `exact` 補回。
+- **🟢 點名題測試**：`test_ft3a_asks_back_without_the_model_and_never_when_a_series_is_named` 用點名題呼叫 `_ask_fact`，斷言 `trace.gate != series_differs` 且呼叫了模型；拿掉 `not scope.named(...)` 條件時此測試失敗（已試）。另加 `test_ft3a_rows_joined_across_pages_and_matched_by_sub_index`（1400h 同值、DEV-en 7 個 sub-index、01h 續列併回、02h=FEh、1601h 仍不同）。
+- 重跑（CPU）：C1 1 failed（既有 test_ask_dev_pass_question_matches_run12）、315 passed（`c1_v3.out`）；C4、C5 通過（`c4c5_v3.out`）；C6＋dev150 的 C5 通過：B 組通用章同鍵 0（原 4）、答案頁 9／9、A 組 19／19 無退步、dev150 PASS 115／120 無退步、CLARIFY 14／14、ABSTAIN 反問 0（`c6_v3.out`、`probe_v3_after.json`）。

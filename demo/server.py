@@ -135,7 +135,9 @@ def search_route(route: list[str]) -> list[str]:
 
 def series_over_general(question: str, hits: list) -> list:
     """Fact-Table-1 FT-3b: hits (score, chunk) already in the named scope; a general passage (empty scope) that holds a
-    key of the question is dropped when a series-chapter passage among the hits holds the same key."""
+    key of the question is dropped when a series-chapter passage among the hits holds the same key. A mention counts
+    (review 2026-11-25 🟢 2, a series Lookup row's key only, was tried and fails C6: the series chapters print a
+    parameter such as 09-26 as a condition, not as a row key; eval/facttable1/c6_v3_rowkey.out)."""
     import lookup_v3
     want = set(lookup_v3.keys(question))
     if not want:

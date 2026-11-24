@@ -590,6 +590,20 @@ class FactTable1SeriesCheck(unittest.TestCase):
         self.assertIsNone(series_check.compare("04-01")["same"])  # product manuals only: their own parameter names
         self.assertEqual(series_check.verdict("09-26 設定為 1 時有什麼不同？")["differs"], [])
 
+    def test_ft3a_rows_joined_across_pages_and_matched_by_sub_index(self):
+        # review 2026-11-25 🟡: 1400h prints FEh at Sub-Index 02h in every series; DEV-en continues the 01h row on the
+        # next page and BVP-en prints one table per PDO -- neither is a different value
+        import series_check
+        self.assertIs(series_check.compare("1400h")["same"], True)
+        self.assertEqual(series_check.explain("1400h"), {})
+        v = series_check.verdict("1400h 的 Sub-Index 02h 預設值是多少？")
+        self.assertEqual((v["differs"], list(v["same"])), ([], ["1400h"]))
+        dev_en = series_check.aligned("1400h", [r for r in series_check._by_key()["1400h"] if r["doc_id"] == "canopen-en"
+                                                and "series:DEV" in series_check.row_scope(r)])
+        self.assertEqual(sorted(dev_en), [("en", f"0{i}h") for i in range(7)])  # 7 sub-indices, the 01h halves joined
+        self.assertEqual(dev_en[("en", "02h")]["value"], "FEh")
+        self.assertIs(series_check.compare("1601h")["same"], False)  # a real difference stays one
+
     def test_ft3a_asks_back_without_the_model_and_never_when_a_series_is_named(self):
         import threading
         import series_check
@@ -604,7 +618,12 @@ class FactTable1SeriesCheck(unittest.TestCase):
         self.assertIn("1601h", r["reply"])
         self.assertEqual(r["state"]["pending"], "1601h 的 Sub-Index 01h 預設值是多少？")
         self.assertTrue({"DEV", "BVP", "OMSX"} <= set(r["state"]["candidates"]))
-        self.assertFalse(scope.named("DEV 的 1601h 預設值？", e.rule.route("DEV 的 1601h 預設值？")) == frozenset())
+        called = []
+        e.retrieve_chunks = lambda q: (e.rule.route(q), [], [SYNC])
+        e.call_llm = lambda q, m: called.append(q) or server.INSUFFICIENT_JSON
+        named = e._ask_fact("DEV 的 1601h 預設值？")  # review 2026-11-25: a named series never gets FT-3a's ask-back
+        self.assertNotEqual(named["trace"]["gate"], "series_differs")
+        self.assertEqual(called, ["DEV 的 1601h 預設值？"])
         same = series_check.verdict("Guard time（100Ch）的參考值是多少？")
         row = next(r for r, x in mvp4.lookup_recs().items() if "100Ch" in x["key"] and x["doc_id"] == "canopen-zh"
                    and "series:DEV" in scope.passage_scope(mvp4.passage(r, CHUNKS)))
