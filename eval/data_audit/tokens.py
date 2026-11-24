@@ -9,6 +9,7 @@ hex addresses ([0-9A-F]{3,4}h). TOC pages (headings.json toc_pages) are skipped.
   fig_missing: figure-box tokens absent from the whole md page -> values left in a figure
   extra: md tokens (outside notes) absent from the PDF page text -> conversion errors (or tokens on another page)
   pv/bin/python eval/data_audit/tokens.py [doc ...] > OUT.json
+  pv/bin/python eval/data_audit/tokens.py --refilter OUT.json > REFILTERED.json
 """
 import json, re, sys, unicodedata
 from collections import Counter
@@ -69,11 +70,6 @@ def audit(doc: str) -> dict:
     return res
 
 
-if __name__ == "__main__":
-    out = {d: audit(d) for d in (sys.argv[1:] or sorted(DOCS))}
-    print(json.dumps(out, ensure_ascii=False, indent=0))
-
-
 def refilter(path: str) -> dict:
     """Second opinion for `extra`: drop a token that pdftotext -layout prints on the page or a neighbour (pdfplumber and
     poppler split some words differently). Pages whose crop band has < 5 PDF tokens are image pages (md from a figure read)."""
@@ -89,3 +85,11 @@ def refilter(path: str) -> dict:
             out.setdefault(doc, {})[p] = {"extra": ex, "image_page": r["pdf_tokens"] < 5, "missing": r["missing"],
                                           "fig_missing": r["fig_missing"]}
     return out
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--refilter"]:  # second pass over a saved run: tokens.py --refilter OUT.json > REFILTERED.json
+        print(json.dumps(refilter(sys.argv[2]), ensure_ascii=False, indent=0))
+    else:
+        out = {d: audit(d) for d in (sys.argv[1:] or sorted(DOCS))}
+        print(json.dumps(out, ensure_ascii=False, indent=0))

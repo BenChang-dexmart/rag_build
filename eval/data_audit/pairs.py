@@ -12,7 +12,9 @@ os.environ.setdefault("DEXRAG_MVP", "3")
 import lookup_v3  # noqa: E402
 
 PAIRS = [("bvp-com-zh", "bvp-com-en"), ("dev-com-zh", "dev-com-en"), ("dev-um-zh", "dev-um-en"),
-         ("m1-um-zh", "m1-um-en"), ("canopen-zh", "canopen-en")]
+         ("m1-um-zh", "m1-um-en"), ("canopen-zh", "canopen-en"),
+         # same language, between manuals (user manual vs communication manual of one product)
+         ("dev-um-zh", "dev-com-zh"), ("dev-um-en", "dev-com-en")]
 NOTE = re.compile(r"\[[^\]]*\]")
 HEXT = re.compile(r"(?<![0-9A-Za-z])([0-9A-F]{4})h(?![0-9A-Za-z])")
 DEF = re.compile(r"default|預設|初始|出廠", re.I)
@@ -47,7 +49,19 @@ def main():
             if diff:
                 out.append({"pair": f"{zh}/{en}", "key": k, "zh_page": by[zh][k][0]["page"], "en_page": by[en][k][0]["page"],
                             "diff": diff, "zh": " | ".join(by[zh][k][0]["row"])[:200], "en": " | ".join(by[en][k][0]["row"])[:200]})
-    print(json.dumps(out, ensure_ascii=False, indent=0))
+    # spec_v3: one (product, model, field, conditions) printed with different ranges in different manuals
+    spec = [json.loads(x) for x in (ROOT / "index" / "spec_v3.jsonl").read_text("utf-8").splitlines()]
+    grp = defaultdict(list)
+    for r in spec:
+        if r["kind"] == "spec" and r.get("min") is not None:
+            grp[(r["product"].casefold(), r["model"], r["field"])].append(r)
+    spec_diff = []
+    for k, rs in sorted(grp.items()):
+        docs = {r["doc_id"] for r in rs}
+        vals = {(r["min"], r["max"], r.get("unit")) for r in rs}
+        if len(docs) > 1 and len(vals) > 1:
+            spec_diff.append({"key": list(k), "values": sorted({f"{r['doc_id']} p{r['page']}: {r['value']} ({r.get('conditions','')})" for r in rs})})
+    print(json.dumps({"rows": out, "spec": spec_diff}, ensure_ascii=False, indent=0))
 
 
 if __name__ == "__main__":

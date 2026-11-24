@@ -100,6 +100,39 @@ def corpus_headless():
     return {"chunks": len(CHUNKS), "headless": len(n), "by_doc": Counter(x.split(":")[0] for x in n), "examples": n[:8]}
 
 
+def population():
+    """Every Lookup row and every chunk rendered by mvp4.block, as the model would see it (ranking-independent)."""
+    c = Counter()
+    labels = Counter()
+    for cid in mvp4.lookup_recs():
+        p = mvp4.passage(cid, BY_ID)
+        b = mvp4.block(1, p)
+        r = mvp4.lookup_recs()[cid]
+        lab = b.split("\n")[1]
+        labels[lab.split("｜")[0][:40]] += 1
+        c["lookup"] += 1
+        c["lookup_label_empty"] += lab.strip() in ("[適用：]", "")
+        c["lookup_label_all_series"] += "全部系列" in lab
+        c["lookup_label_unknown"] += "待確認" in lab
+        c["lookup_no_section"] += not p.get("section_title")
+        c["lookup_empty_colname"] += any(not h.strip() for h in r["header"])
+        c["lookup_dup_colname"] += len(set(h for h in r["header"] if h.strip())) < len([h for h in r["header"] if h.strip()])
+        c["lookup_pairs_suppressed"] += cid in mvp4.no_pairs()
+        c["lookup_br_in_pairs"] += cid not in mvp4.no_pairs() and "<br>" in b.split("\n")[-1]
+        c["lookup_section_dup_number"] += bool(re.match(r"^(\d+(?:\.\d+)*) (?:\1 |\d+(?:\.\d+)*\.? )", p.get("section_title") or ""))
+    for ch in CHUNKS:
+        b = mvp4.block(1, ch)
+        head = b.split("\n")[0]
+        c["chunk"] += 1
+        c["chunk_label_empty"] += "｜適用：" not in head
+        c["chunk_label_all_series"] += "全部系列" in head
+        c["chunk_label_unknown"] += "待確認" in head
+        c["chunk_no_section"] += not ch.get("section_title")
+        c["chunk_section_dup_number"] += bool(re.match(r"^(\d+(?:\.\d+)*) (?:\1 |\d+(?:\.\d+)*\.? )", ch.get("section_title") or ""))
+        c["chunk_table_no_header"] += headless(ch["text"])
+    return {"counts": c, "lookup_labels": labels.most_common(20)}
+
+
 def main():
     dump = Path(sys.argv[sys.argv.index("--dump") + 1]) if "--dump" in sys.argv else None
     picks = []
@@ -175,7 +208,7 @@ def main():
         tot["passages"] += len(ps)
         tot["no_route"] += not route
         per.append(rec)
-    print(json.dumps({"totals": tot, "corpus_headless": corpus_headless(), "questions": per}, ensure_ascii=False, indent=0))
+    print(json.dumps({"totals": tot, "corpus_headless": corpus_headless(), "population": population(), "questions": per}, ensure_ascii=False, indent=0))
 
 
 if __name__ == "__main__":

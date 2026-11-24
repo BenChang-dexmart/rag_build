@@ -7,12 +7,12 @@
 
 ## 0. 結論（先看這段）
 
-1. **完整性沒有問題**：28 份 PDF 都在 docs.json，sha256 相符；PDF 頁數＝docs.json＝md 頁碼，沒有缺頁。逐頁比對 PDF 文字層的數值（數字、hex 位址、參數 ID），**PDF 有、md 前後頁都沒有的只有 12 個**，全部可以解釋（已記錄的手冊修正 3 處、PDF 儲存格被裁切的版本字串 2 處、型別字換行 4 處、頁首數字 1 處等）。沒有發現被漏掉的表格。
+1. **完整性沒有問題**：28 份 PDF 都在 docs.json，sha256 相符；PDF 頁數＝docs.json＝md 頁碼，沒有缺頁。逐頁比對 PDF 文字層的數值（數字、hex 位址、參數 ID），**PDF 有、md 前後頁都沒有的只有 12 個**，全部可以解釋：已記錄的手冊修正 3 處（5 個 token：bvp-com-en p18 4004h、dev-com-zh p16 4061h、m1-ss p1 45）、canopen-en p38／p55 儲存格被裁切的版本字串 2 個、canopen-en p38／p56／p76 `unsigne16` 斷字 3 個、omj1e-ss p1 目錄數字 1 個、canopen-en p55 單字元「0」1 個（前後頁 md 都有，未逐一定位）。同頁數量少於 PDF、但前後頁有的 token（`missing_nearby`，約 96 個）逐一看過：全是已套用的操作員 11-23 修正（DEV 04-05～04-12 對調、20→24 V、3D1Ch）、圖上的腳位編號，或小數字的計數差，沒有發現列被放到錯頁。每頁表格數（`tablecount.py`：pdfplumber `find_tables` vs md）：全語料 pdfplumber 1746 個、md 1517 個（非目錄頁，fig 區塊外）；pdfplumber 比 md 多的 156 頁（多半是一張表被格線切成數段），抽出這些頁 6083 個含數字的 PDF 儲存格去比對 md 前後頁，98% 找得到；其餘 126 個都屬於 M1／M2 合併列被 md 拆成兩列、已套用的修正、尺寸圖旋轉文字（值在 fig 區塊）或頁尾地址框，**沒有發現被漏掉的表格或列**。
 2. **問題集中在三類**：
    - **m1-um-en 清理不完整**（🔴）：20 頁殘留 pdftotext 排版原文（186 行），與清理後的表格重複並存；表格內保留 PDF 文字層的字距空格，使數值被拆開（05-10 預設「63 00」＝6300、07-03「1 024」、06-29 位址「0 61 Ch」查不到）。
    - **中英版修正不同步**（🔴）：dev-com-zh 已依規則修正的誤印（4061h→4601h、3D1Ch→3D1Dh），英文版 dev-com-en 同一處仍原樣；3D1Ch 那一列連註記都沒有，lookup 直接提供錯位址。
    - **表格結構與跨頁**（🟡）：1400h 位元表兩層表頭（7 本手冊）、跨頁列殘片 36 列（下一頁重寫 key、預設值等欄空白）、儲存格續頁文字被寫成段落（lookup 列看不到）、重複欄名（canopen「Data×8」）。
-3. **適用性標籤有無法追溯的部分**（🟡，需工程部）：canopen 第 16 章 CiA402 PDO Mapping 與第 17 章 CIA402 共 270 個 chunk 被標成「CANopen 手冊通用章（DEV、BVP、M0X、OMSX）」，但手冊沒有寫 CiA 402 適用哪些系列；M0X、OMSX 的型號成員仍是 UNKNOWN。
+3. **適用性標籤有無法追溯的部分**（🟡，需工程部）：canopen 第 17 章 CIA402（270 個 chunk）及第 16.2/16.3 章 CiA402 PDO Mapping 被標成「CANopen 手冊通用章（DEV、BVP、M0X、OMSX）」，但手冊沒有寫 CiA 402 適用哪些系列；M0X、OMSX 的型號成員仍是 UNKNOWN。
 4. **模型實際看到的內容**（第 7 項，32 題 CPU 代理）：每個段落都帶手冊名、章節、頁碼與適用標籤；Lookup 列都帶完整欄名；全語料 1874 個 chunk 沒有任何「沒有表頭的表格片段」。看到的問題是：章節標題重複編號（「8.1.3 8.1.3」）、跨頁殘片列、`<br>` 原樣出現在「欄名=值」行。
 
 ## 1. 方法與證據等級
@@ -23,10 +23,11 @@
 | 1 完整性（數值雙向） | `tokens.py`（pdfplumber，正文區＝`gates/*/layout.json` crop；`refilter` 再用 pdftotext 前後頁複核） | 28 份全部頁（目錄頁除外） | PDF 文字層實測；圖片頁（文字層 < 5 個數值）只能目視 |
 | 2 表格結構 | `tables.py` | 1663 個 pipe table、12684 列 | md 實測；每類抽樣對 PDF |
 | 2 欄位對齊 | `align.py`（pdfplumber 表格格線） | 識別碼列 4091 列（`--all-rows` 再比 12 份規格書全部列） | PDF 格線實測 |
-| 2 目視 | pdftoppm | afs-ss-en p1、oms2-ss p2、bvp-com-en p44、omx-mit p11、canopen-en p147 | 人工看圖 |
+| 1 表格數 | `tablecount.py`（每頁 pdfplumber `find_tables` vs md 表格 vs docling；多出的頁再比儲存格內容） | 28 份全部頁（目錄頁除外） | PDF 格線實測 |
+| 2 目視 | pdftoppm＋看圖（Sonnet 子代理逐格比對，主對話抽看） | 表格 74 個：ev-um 9、bvp-ss-en 15、bvp-ss-zh 10、dev-ss 13、ev-ss-zh 12、lc1-ss 9、rms1-cal 4、afs-ss-en 1、oms2-ss 1；圖片頁 cia402 p17、p22、m1-um-en p7、dev-ss p5、ev-ss-en p19、canopen-en p147；另看 bvp-com-en p44、omx-mit p11、ev-ss-en p5、dev-ss p6 | 人工看圖：74 個表格中 1 個缺陷（ev-um p50）；圖片頁數值全對 |
 | 3 lookup 脈絡 | `tables.py`、`context.py` | 5281 列 | 實測 |
 | 4 標籤 | registry、`spec_v3.jsonl`、28 份 PDF 全文搜尋 | 全部 | 實測 |
-| 5 手冊錯誤 | `pairs.py`（中英同 key 比位址／預設值）＋既有清單 | 5 組中英對 | 候選逐一對 PDF |
+| 5 手冊錯誤 | `pairs.py`（同 key 比位址／預設值；`spec_v3` 同型號同欄位跨手冊比範圍）＋既有清單 | 5 組中英對＋2 組同語言使用手冊 vs 通訊手冊＋spec_v3 全部 | 候選逐一對 PDF |
 | 6 清理 | `clean.py` | 28 份全部 | md＋pdftotext 實測 |
 | 7 模型所見 | `context.py` | 32 題開發題 | **CPU 代理**：段落組裝走 live 程式，排序改用 BM25 單一 lane（非 GPU T48＋reranker） |
 
@@ -36,39 +37,39 @@ pdfplumber 不在專案 `.venv`；審核時裝在 scratchpad venv（`python3 -m 
 
 ## 2. 各手冊總表
 
-欄位說明：B＝表格忠實度實例數；C＝表頭有缺陷（空／重複欄名）的 lookup 列＋表格後面的註解行（不在 lookup 列內）；D＝標籤問題；E＝語料內既有的手冊問題註記（`[手冊疑似錯誤]`、`[手冊不一致]`、`[中英版不一致]`）＋本次新發現；F＝清理實例（排版原文行、被拆開的數值、錯誤參照、亂碼、重複章節編號標題）。A 欄在逐頁數值比對後都是 0。
+欄位說明（`eval/data_audit/summary.py` 產生）：已比對表格＝`align.py` 用 PDF 格線自動比對的表格數／對照 PDF 圖片人工目視的表格數；A＝完整性缺陷；B＝表格忠實度實例數；C＝表頭有缺陷（空／重複欄名）的 lookup 列＋表格後面的註解行（不在 lookup 列內）；D＝標籤問題；E＝語料內既有的手冊問題註記（`[手冊疑似錯誤]`、`[手冊不一致]`、`[中英版不一致]`）＋本次新發現（E 欄為合計）；F＝清理實例（排版原文行、被拆開的數值、錯誤參照、亂碼、重複章節編號標題）。A 欄在逐頁數值比對後都是 0。
 
-| 手冊 | 頁 | md 表格 | lookup 列 | A 完整性 | B 表格 | C 脈絡 | D 標籤 | E 手冊錯誤（語料註記＋新） | F 清理 | 最高 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| afs-ss-en | 15 | 46 | 7 | 0 | 0 | 3 | 0 | 3+0 | 0 | ⚪ |
-| bvp-com-en | 47 | 83 | 267 | 0 | 10 | 5 | 0 | 32+0 | 23 | 🟡 |
-| bvp-com-zh | 46 | 86 | 274 | 0 | 6 | 1 | 0 | 29+1 | 26 | 🟡 |
-| bvp-ss-en | 6 | 19 | 1 | 0 | 0 | 2 | 1 | 8+0 | 0 | ⚪ |
-| bvp-ss-zh | 6 | 32 | 1 | 0 | 0 | 1 | 0 | 7+0 | 0 | ⚪ |
-| canopen-en | 169 | 206 | 1519 | 0 | 10 | 15 | 3 | 3+1 | 160 | 🟡 |
-| canopen-zh | 173 | 202 | 1435 | 0 | 3 | 3 | 3 | 4+0 | 138 | 🟡 |
-| cia402 | 55 | 51 | 130 | 0 | 2 | 1 | 1 | 0+0 | 0 | 🟡 |
-| dev-com-en | 47 | 86 | 296 | 0 | 3 | 4 | 0 | 48+3 | 61 | 🔴 |
-| dev-com-zh | 46 | 83 | 297 | 0 | 2 | 4 | 0 | 38+0 | 51 | 🟡 |
-| dev-ss | 7 | 24 | 0 | 0 | 0 | 2 | 1 | 3+0 | 0 | 🟡 |
-| dev-um-en | 29 | 50 | 82 | 0 | 1 | 3 | 0 | 15+0 | 35 | 🟡 |
-| dev-um-zh | 28 | 49 | 108 | 0 | 4 | 3 | 0 | 18+0 | 1 | 🟡 |
-| ev-com-en | 39 | 77 | 159 | 0 | 3 | 4 | 0 | 15+0 | 49 | 🟡 |
-| ev-ss-en | 22 | 55 | 7 | 0 | 1 | 3 | 0 | 15+0 | 0 | 🟡 |
-| ev-ss-zh | 14 | 40 | 10 | 0 | 0 | 5 | 0 | 14+0 | 0 | ⚪ |
-| ev-um | 58 | 176 | 307 | 0 | 2 | 17 | 0 | 9+0 | 0 | 🟡 |
-| lc1-com | 35 | 85 | 197 | 0 | 3 | 4 | 0 | 8+1 | 2 | 🟡 |
-| lc1-ss | 7 | 29 | 8 | 0 | 0 | 0 | 0 | 3+0 | 0 | ⚪ |
-| m1-ss | 8 | 28 | 5 | 0 | 0 | 1 | 1 | 1+0 | 0 | ⚪ |
-| m1-um-en | 24 | 40 | 70 | 0 | 2 | 1 | 0 | 9+0 | 259 | 🔴 |
-| m1-um-zh | 24 | 43 | 71 | 0 | 3 | 1 | 0 | 8+0 | 1 | 🟡 |
-| omj1e-ss | 9 | 18 | 0 | 0 | 0 | 0 | 0 | 2+0 | 0 | ⚪ |
-| oms1-ss | 6 | 10 | 0 | 0 | 0 | 0 | 0 | 2+0 | 0 | ⚪ |
-| oms2-ss | 7 | 12 | 0 | 0 | 0 | 0 | 1 | 3+0 | 0 | 🟡 |
-| omx-mit | 11 | 5 | 25 | 0 | 0 | 0 | 0 | 0+0 | 0 | ⚪ |
-| rms1-cal | 5 | 4 | 5 | 0 | 0 | 0 | 0 | 0+0 | 0 | ⚪ |
-| rms1-ss-en | 8 | 24 | 0 | 0 | 0 | 0 | 0 | 0+0 | 0 | ⚪ |
-| 合計 | 951 | 1663 | 5281 | 0 | 55 | 83 | 11 | 303 | 806 | |
+| 手冊 | 頁 | md 表格 | lookup 列 | 已比對表格（自動／目視） | A | B | C | D | E（註記＋新） | F | 最高 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| afs-ss-en | 15 | 46 | 7 | 3／1 | 0 | 0 | 3 | 0 | 3 | 0 | ⚪ |
+| bvp-com-en | 47 | 83 | 267 | 28／0 | 0 | 10 | 5 | 0 | 32 | 23 | 🟡 |
+| bvp-com-zh | 46 | 86 | 274 | 28／0 | 0 | 6 | 1 | 0 | 30 | 26 | 🟡 |
+| bvp-ss-en | 6 | 19 | 1 | 2／15 | 0 | 0 | 2 | 1 | 8 | 0 | ⚪ |
+| bvp-ss-zh | 6 | 32 | 1 | 2／10 | 0 | 0 | 1 | 0 | 7 | 0 | ⚪ |
+| canopen-en | 169 | 206 | 1519 | 97／0 | 0 | 10 | 15 | 3 | 4 | 160 | 🟡 |
+| canopen-zh | 173 | 202 | 1435 | 100／0 | 0 | 3 | 3 | 3 | 4 | 138 | 🟡 |
+| cia402 | 55 | 51 | 130 | 24／0 | 0 | 2 | 1 | 1 | 0 | 0 | 🟡 |
+| dev-com-en | 47 | 86 | 296 | 28／0 | 0 | 3 | 4 | 0 | 51 | 61 | 🔴 |
+| dev-com-zh | 46 | 83 | 297 | 27／0 | 0 | 2 | 4 | 0 | 38 | 51 | 🟡 |
+| dev-ss | 7 | 24 | 0 | 2／13 | 0 | 0 | 2 | 1 | 3 | 0 | 🟡 |
+| dev-um-en | 29 | 50 | 82 | 13／0 | 0 | 1 | 3 | 0 | 16 | 35 | 🟡 |
+| dev-um-zh | 28 | 49 | 108 | 12／0 | 0 | 4 | 3 | 0 | 19 | 1 | 🟡 |
+| ev-com-en | 39 | 77 | 159 | 17／0 | 0 | 3 | 4 | 0 | 15 | 49 | 🟡 |
+| ev-ss-en | 22 | 55 | 7 | 3／0 | 0 | 1 | 3 | 0 | 15 | 0 | 🟡 |
+| ev-ss-zh | 14 | 40 | 10 | 1／12 | 0 | 0 | 5 | 0 | 14 | 0 | ⚪ |
+| ev-um | 58 | 176 | 307 | 0／9 | 0 | 2 | 17 | 0 | 9 | 0 | 🟡 |
+| lc1-com | 35 | 85 | 197 | 25／0 | 0 | 3 | 4 | 0 | 9 | 2 | 🟡 |
+| lc1-ss | 7 | 29 | 8 | 2／9 | 0 | 0 | 0 | 0 | 3 | 0 | ⚪ |
+| m1-ss | 8 | 28 | 5 | 3／0 | 0 | 0 | 1 | 1 | 1 | 0 | ⚪ |
+| m1-um-en | 24 | 40 | 70 | 13／0 | 0 | 2 | 1 | 0 | 9 | 258 | 🔴 |
+| m1-um-zh | 24 | 43 | 71 | 16／0 | 0 | 3 | 1 | 0 | 8 | 1 | 🟡 |
+| omj1e-ss | 9 | 18 | 0 | 9／0 | 0 | 0 | 0 | 0 | 2 | 0 | ⚪ |
+| oms1-ss | 6 | 10 | 0 | 8／0 | 0 | 0 | 0 | 0 | 2 | 0 | ⚪ |
+| oms2-ss | 7 | 12 | 0 | 7／1 | 0 | 0 | 0 | 1 | 3 | 0 | 🟡 |
+| omx-mit | 11 | 5 | 25 | 2／0 | 0 | 0 | 0 | 1 | 0 | 0 | ⚪ |
+| rms1-cal | 5 | 4 | 5 | 1／4 | 0 | 0 | 0 | 0 | 0 | 0 | ⚪ |
+| rms1-ss-en | 8 | 24 | 0 | 10／0 | 0 | 0 | 0 | 0 | 0 | 0 | ⚪ |
+| 合計 | 951 | 1663 | 5281 | | 0 | 55 | 83 | 12 | 305 | 805 | |
 
 F 欄的 806 中有 562 是「章節標題重複編號」（⚪），m1-um-en 的 259 中有 186 行排版原文與 13 個被拆開的數值（🔴）。
 
@@ -80,9 +81,9 @@ F 欄的 806 中有 562 是「章節標題重複編號」（⚪），m1-um-en �
 | B 表格忠實度 | 0 | 0 | 5（DA-04～08） | 2（DA-16、17） | 7 |
 | C 每列脈絡 | 0 | 0 | 1（DA-09） | 0 | 1 |
 | D 標籤／registry | 0 | 0 | 3（DA-03、11、14） | 0 | 3 |
-| E 手冊內容錯誤（處理缺口） | 1（DA-02） | 0 | 2（DA-12、13） | 1（DA-18） | 4 |
+| E 手冊內容錯誤（處理缺口） | 1（DA-02） | 0 | 3（DA-12、13、21） | 1（DA-18） | 5 |
 | F 清理 | 1（DA-01） | 0 | 1（DA-10） | 3（DA-15、19、20） | 5 |
-| 合計 | 2 | 0 | 12 | 6 | 20 |
+| 合計 | 2 | 0 | 13 | 6 | 21 |
 
 DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計一次。
 
@@ -120,6 +121,7 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 - 修法（builder 層）：`lookup_v3.records()` 偵測「第一欄以外全是 Bit n／Upper／Lower／上位／下位」的列為子表頭，後續列的 header 改用該子表頭（Upper 段用 Bit 15–8、Lower 段用 Bit 7–0），子表頭列本身不產生 record。
 
 **DA-05｜跨頁列殘片 36 列｜B＋C｜🟡**
+- 目視確認：ev-um p50 第一列 `| 06-02<br>(0601h) |  | 直接輸入端子 X1 ~X5(XH)接點<br>的功能設置。 | 0: NC (PULSE-INTPUT)<br>1: START/STOP (FWD) … |  |  | O | O | O |`；PDF p50 沒有 06-02 列，是 p49 最後一列（06-02）的合併選項格延續到 p50（從「8: ALM-RST」開始），清理時被寫成一個名稱、預設都空白的新列。
 - 分布：bvp-com-en 8、canopen-en 6、bvp-com-zh 3、canopen-zh 3、dev-um-zh 3、m1-um-zh 3、cia402 2、dev-com-en 2、m1-um-en 2、dev-com-zh 1、dev-um-en 1、ev-um 1、lc1-com 1。
 - 證據：bvp-com-zh p21 `L00412 | 01-14 | 信號低於閥值行為 | 010Dh | 3D0Dh | 0: 馬達停止<br>1: 維持最低速 |  |  |  |  |`（p20 已有完整的 01-14 列，預設 0）；bvp-com-en p24 `05-15 | Overload protect | 050Eh | 410Eh | 1: Alarm |  |  |`。模型在 context 裡會同時看到完整列與「預設＝空」的殘片（第 7 節 dt-016 實例）。
 - 修法（builder 層）：`lookup_v3` 對「同手冊、相鄰頁、同 key、後一列其餘格較空」的兩列合併為一筆（描述格串接、空格取前一列值、page 記為 [p, p+1]）。
@@ -141,10 +143,12 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 - 修法：lookup record 加 `notes` 欄（緊接表格後、以 *、※、註、Note 開頭的行），渲染時附在列後。
 
 **DA-10｜[判讀] 推論標籤 300 處（16 份）｜F｜🟡**
+- 目視發現推論錯誤：m1-um-en p7 `[判讀] mounting hole pitch | 83.0`，圖上 83.0 的尺寸線是從左耳孔中心量到右耳外緣，不是孔距；同頁 fig 區塊漏了正視圖的「CN2」「CN3」標籤。
 - 證據：ev-ss-en p19 `| [判讀] overall width | 176.50 |`、dev-um-en p7 `[判讀] body depth | 118.00`。尺寸名稱是清理者推論，不是 PDF 印的字（PROJECT_CONTEXT 原則 6：metadata 不能偽造 source text）。
 - 修法：把 [判讀] 內容移到 fig sidecar 的 metadata 欄；給模型的段落只放圖上印的數值與圖題，或保留但在 prompt 規則禁止引用 [判讀] 行。
 
-**DA-11｜M0X、OMSX 系列成員 UNKNOWN｜D｜🟡（需工程部，已在 TASKS）**
+**DA-11｜M0X、OMSX、OMX 系列成員 UNKNOWN｜D｜🟡（需工程部；M0X/OMSX 已在 TASKS，OMX 為本次補列）**
+- OMX：見第 6 節；`omx-mit` 全部 25 列標「OMX 產品手冊」，但沒有任何文件寫 OMX 含哪些型號（唯一線索是 MIT 手冊 01-29 的「例：OMS2 為 31/4」）。
 - PDF 全文搜尋結果：只有 canopen 中英 p5「支援產品系列: DEV、BVP、M0X、OMSX」、目錄與章名「12 M0X OD」「14 OMSX OD」。M0X 章 1008h 裝置名稱印 `01-M1S-K010R`（不是任何 registry 型號）；OMSX 章印 `01-OMS1C-N010RE`、`OMS1MD1`。沒有任何一處寫 M0X 是否含 M1、OMSX 是否含 OMS2／OMJ1E／RMS1。registry 目前 `M0X: []`、`OMSX: [oms1]`，與證據一致。
 
 **DA-12｜lc1-com p32 交互參照錯｜E｜🟡（新發現，可解釋）**
@@ -159,9 +163,14 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 - `corpus_v3/product_registry.json` bvp 別名 `BVP-F130CP`、`BVP-F190CP`、`BVPC-F130CE` 在 28 份 corpus_v3 手冊都找不到（來源寫 corpus_v2）；corpus 實際印的 `DEVC`（dev-um-en「DEVC : DEV series dual channel」）、`AFSDR-C500R□`、`AFSDR-A500R□` 不在別名內（`DEV` 別名以字邊界比對，打「DEVC」不會路由到 DEV）。
 - 修法：別名只收 corpus_v3 印出的字串，每個別名附來源頁；舊別名移到 `aliases_legacy`。
 
+**DA-21｜DEV 06-16 輸入作動邏輯預設值，使用手冊與通訊手冊不同｜E｜🟡（新發現，需工程部）**
+- 證據（四份 PDF 原印，pdftotext 確認）：dev-um-en p11 `06-16 Input logic 060Fh 420Fh … 65535`、dev-um-zh `06-16 輸入作動邏輯 … 65535`；dev-com-en p27 `06-16 Input logic 060Fh 420Fh … 64767`、dev-com-zh `06-16 輸入作動邏輯 … 64767`。65535＝FFFFh；64767＝FCFFh（bit 8、9 即 X8 STO1／X9 STO2 為 0）。語料無註記，不在 TASKS 或 11-23 回覆表。
+- 影響：問「DEV 06-16 預設值」會依排到哪本手冊得到不同答案。
+- 修法：工程部確認前，四處加「[手冊不一致：使用手冊 65535，通訊手冊 64767]」註記；`pairs.py` 的跨手冊比對加進 `verify.py`。
+
 ### ⚪
 
-**DA-15｜章節標題重複編號 562 處｜F｜⚪**：canopen-en 160、canopen-zh 138、dev-com 各 50、ev-com-en 49、dev-um-en 35、m1-um-en 31、bvp-com 23/26。例：`## 7 7 Network management`、`#### 17.1.1 1.1 CiA 402 狀態機架構`，模型看到「8.1.3 8.1.3 General Communication Objects」。修法：清理時去掉 PDF 自動編號與標題文字中重複的那一個。
+**DA-15｜章節標題重複編號 562 處｜F｜⚪**：渲染後影響 748 個 chunk 與 2781 個 Lookup 列的段落標題行。canopen-en 160、canopen-zh 138、dev-com 各 50、ev-com-en 49、dev-um-en 35、m1-um-en 31、bvp-com 23/26。例：`## 7 7 Network management`、`#### 17.1.1 1.1 CiA 402 狀態機架構`，模型看到「8.1.3 8.1.3 General Communication Objects」。修法：清理時去掉 PDF 自動編號與標題文字中重複的那一個。
 
 **DA-16｜表內重複表頭列 9 個表格｜B｜⚪**：bvp-com-en p20、p22，canopen-en p43，canopen-zh p90，dev-com-zh p34，ev-um p40、p49、p51、p52：表頭在表中間再出現一次（跨頁重印的表頭被併入同一張表）。lookup 不受影響（無 key），chunk 有雜訊。
 
@@ -184,7 +193,7 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 
 - lookup 5281 列：每列都有 `doc_id`、`page`、`section`（空 section 0 列）、表頭（`header`），`product` 為手冊層級；系列標籤在渲染時由 `scope.label` 依頁面 chunk 推得（canopen 列帶「X 系列｜第 N 章」）。
 - 多層表頭：大部分已在清理時攤平成「Register (hex) / EEP」「控制模式 / 速度」，lookup 拿到的是完整欄名；未攤平的就是 DA-04（21 列）與 DA-07（重複欄名）。
-- 表頭有缺陷的列：空欄名 17 列、重複欄名 21 列（與 reviewer 的 17／25 一致或相近；差異來自 reviewer 以列計、本檔以表計後換算），1400h 子表頭 21 列。
+- 表頭有缺陷的列：空欄名 17 列、重複欄名 21 列（reviewer 報 17／25；重複欄名 21 與 25 的差異未解釋），1400h 子表頭 21 列。
 - 續行列（`cont`）12 列；跨頁殘片 36 列（DA-05）。
 - 333 列的最近標題在 2 頁以前（長參數表跨頁），section 仍正確，不算缺陷。
 
@@ -199,9 +208,12 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 | N1 | dev-com-en p22 | 01-30 RAM 印 3D1Ch（中文版已依 RAM＝EEP＋3C00h 修為 3D1Dh），英文版無註記 | 可解釋 → 修正（DA-02） |
 | N2 | dev-com-en p16、p17 | M1／M2 Alarm No. 4061h／4A61h（中文版已修 4601h／4A01h），英文版只標疑似錯誤 | 可解釋 → 修正（DA-02） |
 | N3 | lc1-com p32 | 「請參考 6.3／6.4」應為 5.3／5.4 | 可解釋（同份目錄）（DA-12） |
-| N4 | canopen-en p56、p76 | `unsigne16` | 可解釋（錯字） |
+| N4 | canopen-en p38、p56、p76 | `unsigne16` | 可解釋（錯字） |
 | N5 | dev-com-en p24、m1-um-zh p11 | 保留區範圍只印起點 | 可解釋（另一語言版） |
+| N7 | dev-um-zh/en p11 vs dev-com-zh/en p27 | 06-16 輸入作動邏輯預設：使用手冊 65535（FFFFh），通訊手冊 64767（FCFFh，bit 8/9＝STO1/STO2 為 0）；中英兩版各自一致，四份 PDF 原印如此，語料無註記、不在任何清單 | 不明 → 工程部（DA-21） |
 | N6 | m1-um-en p4 | 「when using a 24 V 10 0W motor」 | 文字層字距，畫面為 100W；屬轉檔問題，非手冊錯誤 |
+
+跨手冊比對（`pairs.py`）：dev-um-zh vs dev-com-zh 10 列位址不同，都是格式差異（使用手冊只列 M1 位址，通訊手冊 M1＋M2 合列），不是錯誤；唯一的值差異是 N7。`spec_v3` 同型號同欄位跨手冊只有 EV K045CQ 電壓／功率（已知，回覆表列 30）。
 
 ### 5.3 已知、尚未在語料處理（TASKS 與 2026-11-23 內部回覆表）
 | 位置 | 內容 | 分類 |
@@ -228,7 +240,8 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 ## 6. 標籤與 UNKNOWN（第 4 項）
 
 - canopen 章節 → 系列：9–11 DEV、12 M0X、13 BVP、14 OMSX，與 PDF 目錄一致（中英相同）。
-- UNKNOWN：M0X 型號成員；OMSX 是否含 OMS2／OMJ1E／RMS1；第 16.2/16.3、17 章（CiA 402）適用系列；dev 型號全名（只印 `DEV□-F050CE`、`DEVC`）。
+- OMX：`omx-mit` 每頁印「Model: OMX Series」，registry `omx` 別名只有 OMX／OMX Series／MIT Mode；全部 PDF 中唯一的成員線索是 MIT 手冊 01-29 減速比的「例：OMS2 為 31/4」，以及 RMS1 校正手法使用「OMX_Calibration」。OMS1／OMS2／OMJ1E／RMS1 規格書都沒有提到 MIT 或 OMX。→ OMX 包含哪些型號是 UNKNOWN（問「BVP 可以用 MIT 模式嗎」時，標籤「OMX 產品手冊」無法回答）。
+- UNKNOWN：OMX 系列成員；M0X 型號成員；OMSX 是否含 OMS2／OMJ1E／RMS1；第 16.2/16.3、17 章（CiA 402）適用系列；dev 型號全名（只印 `DEV□-F050CE`、`DEVC`）。
 - `spec_v3.jsonl`：303 列（universe 29、spec 274）；universe 型號全部在 registry 別名內；引文不在該頁的 4 列（dev-um 中英 24~70VDC、m1-ss 0~40 ℃）是因為引文取修正後的值、src 該處帶「原印」註記，不是錯誤。
 
 ## 7. 模型實際看到的內容（第 7 項，協調者追加）
@@ -247,6 +260,22 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 | context 內重複段落 | 0 |
 | 全語料 chunk 中「沒有表頭的表格片段」 | 0／1874 |
 
+全體渲染（不靠排序，`context.py` 的 `population()`：對全部 lookup 列與 chunk 呼叫 `mvp4.passage`／`mvp4.block`，就是模型看到的格式）：
+
+| 項目 | Lookup 列（5226，不含 55 筆 section 紀錄） | chunk（1874） |
+|---|---|---|
+| 沒有適用標籤 | 0 | 0 |
+| 標籤寫「全部系列」 | 0 | 0 |
+| 標籤含「待確認」 | 178（全是 M0X 章） | 17 |
+| 沒有章節標題 | 0 | 27 |
+| 章節標題重複編號 | 2781 | 748 |
+| 空欄名／重複欄名 | 17／21 | — |
+| 「欄名=值」被抑制（no_pairs） | 34 | — |
+| 「欄名=值」行含 `<br>` | 1875 | — |
+| 表格片段沒有表頭 | — | 0 |
+
+標籤分布（Lookup）：通用章 1208、DEV 產品手冊 781、BVP 產品手冊 543、DEV 系列 537、BVP 系列 527、EV 482、OMSX 系列 468、LC1 202、M0X 系列（對應型號待確認）178、M1 146、CiA 402 協定手冊 117、OMX 25、AFS 7、RMS1 5。
+
 實例觀察（`--dump` 輸出，未進 repo）：
 - dt-016「BVP 停止時保持力(01-15) 的 RAM 位址」：答案格 3D0Eh 同時出現在英文 Lookup 列與中文 chunk；同一個中文 chunk 也帶著 p21 的 01-14 殘片列（預設、生效、模式全空，表頭多一個 PDF 沒有的「範圍」欄）→ DA-05、DA-17。
 - dt-007「BVP 1010h store parameters sub-index 00h」：前兩個段落是 canopen 第 8 章通用表（`1010h | VAR | Store parameters`，沒有值），BVP 第 13 章的 `04h` 在第 3 段；標籤正確區分「通用章」與「BVP 系列」。
@@ -264,7 +293,7 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 4. **DA-04 子表頭解析**（lookup_v3 builder，21 列，7 份手冊）＋ **DA-07 重複欄名加序號**（builder）。
 5. **DA-06 續頁文字接回**（4 處清理）＋ **DA-08 ev-ss-en p20 尺寸續段**。
 6. **DA-03 CiA 402 章標籤**改為「適用系列待確認」（scope.label，等工程部）；同時把 DA-11、DA-03 的問題併入給工程部的一張表。
-7. **DA-12、DA-13、5.3 可解釋項**寫入 manual-fixes 並套用。
+7. **DA-12、DA-13、5.3 可解釋項**寫入 manual-fixes 並套用；**DA-21** 先加「手冊不一致」註記。
 8. **DA-09 註解行進 lookup**、**DA-10 [判讀] 移出正文**。
 9. ⚪ 項（DA-15 章節編號、DA-16、DA-17、DA-19、DA-20）在下一次全語料重建時一起處理。
 
@@ -272,14 +301,15 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 
 ## 9. 需要工程部（或操作員）決定的項目
 
-1. M0X 包含哪些型號（M1？）；OMSX 是否含 OMS2、OMJ1E、RMS1（DA-11）。
+1. M0X 包含哪些型號（M1？）；OMSX 是否含 OMS2、OMJ1E、RMS1；OMX（MIT 模式）包含哪些型號（DA-11）。
 2. CiA 402（canopen 第 16.2/16.3、17 章）適用哪些系列（DA-03）。
-3. 第 5.3 節「不明 → 工程部」的 13 項。
+3. 第 5.3 節「不明 → 工程部」的 13 項，以及新發現 N7（DEV 06-16 預設 65535 vs 64767）。
 4. 操作員決定：DA-13（bvp-com-zh 4061h）依 11-23 規則直接修正，或等工程部。
 
 ## 10. 未驗證
 
-- 圖片頁（canopen 中英 41 頁、cia402 5 頁、其他 10 頁）的內容只能目視，本次只看了 canopen-en p147；這些頁的數值靠既有 read2 第二讀把關。
+- 圖片頁（canopen 中英 41 頁、cia402 5 頁、其他 10 頁）只目視了 6 頁（cia402 p17、p22、m1-um-en p7、dev-ss p5、ev-ss-en p19、canopen-en p147），數值全對；其餘圖片頁靠既有 read2 第二讀把關。
+- 目視表格 74 個集中在規格書與 ev-um（自動比對覆蓋不到的手冊）；通訊／使用手冊靠 `align.py` 自動比對（每份 12～100 個表格）。
 - 欄位對齊：識別碼列 2470 列完全一致；1620 列「不一致」抽看各手冊樣本都屬配對假象（同位址多個子列、sub-index 00h／01~04h、合併格回傳 None）或已記錄修正，未逐列人工確認；規格書多為無邊框表，pdfplumber 多數配不到，只目視了 2 頁。
 - 第 7 項的段落排序是 BM25 代理，不是 GPU 實際排序。
 - 未查 `index_mvp3` 的 embeddings／rerank 與 chunk 是否同版（chunk 的 source_sha256 與 built md 一致，已查）。
@@ -288,10 +318,13 @@ DA-04、DA-05 同時影響 C（lookup 列帶錯表頭或殘片），歸在 B 計
 
 ```
 DEXRAG_MVP=3 python3 eval/data_audit/stale.py > stale.json
-<pv>/bin/python eval/data_audit/tokens.py > tok.json        # pdfplumber，約 4 分鐘；tokens.refilter(tok.json) 用 pdftotext 複核
+<pv>/bin/python eval/data_audit/tokens.py > tok.json        # pdfplumber，約 4 分鐘
+<pv>/bin/python eval/data_audit/tokens.py --refilter tok.json > tok_refilter.json   # pdftotext 前後頁複核
+<pv>/bin/python eval/data_audit/tablecount.py > tablecount.json   # 每頁表格數 pdfplumber vs md vs docling
 DEXRAG_MVP=3 python3 eval/data_audit/tables.py > tables.json
 python3 eval/data_audit/clean.py > clean.json
 DEXRAG_MVP=3 python3 eval/data_audit/pairs.py > pairs.json
 <pv>/bin/python eval/data_audit/align.py [--all-rows doc ...] > align.json
 DEXRAG_MVP=3 python3 eval/data_audit/context.py [--dump DIR] > context.json
+DEXRAG_MVP=3 python3 eval/data_audit/summary.py tables.json clean.json align_all.json align_ss.json   # 第 2 節總表
 ```
