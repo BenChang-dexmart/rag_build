@@ -581,6 +581,22 @@ def _evidence_row(row: dict, cond: dict) -> dict:
                           rs[0])))
 
 
+def _evidence_rows(row: dict, cond: dict) -> list[dict]:
+    """The records a reply cites for one model under one condition. A rating that meets under some printed conditions
+    only cites each of those (「30A (with extra cooling)」「350 (1 Phase 110VAC)」), so the reply states the condition
+    (Select-2 s5); an unconditioned passing rating is cited alone when no conditioned one passes."""
+    passing = row.get("pass")
+    if not passing:
+        return [_evidence_row(row, cond)]
+    qualified, seen = [], set()
+    for r in passing:
+        c = spec_v3.cell(r)
+        if spec_v3.QUALIFIER.search(c) and c not in seen:
+            seen.add(c)
+            qualified.append(r)
+    return qualified or passing[:1]
+
+
 def selection(question: str, llm, products: list[str], recs: list[dict] | None = None, loose: bool = False) -> dict:
     universe = recs if recs is not None else spec_v3.load()
     # A protocol the rule router names (canopen, cia402, omx) is not a spec-table product: it must not empty the table.
@@ -621,13 +637,11 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         return {"status": "abstain", "route": "selection", "reply": reply, "claims": []}
     def lookup(c: dict) -> dict:
         c = dict(c)
-        supply = c.pop("supply", None)
-        condition = f"{supply['volts'][0]:g}VAC" if supply else None
         recs_c = universe
         if c.pop("no_cooling", False):  # 「不能加散熱」: a rating printed with extra cooling is not evidence (s4)
             recs_c = [r for r in universe if not (r["kind"] == "spec" and r["field"] == c["field"] and
                                                   COOLING_WORD.search(spec_v3.cell(r)))]
-        return spec_v3.select(recs_c, **c, condition=condition)
+        return spec_v3.select(recs_c, **c)
     multi = len(conds) > 1 or bool(excludes)
     if multi:
         result = _intersect(universe, conds + excludes,
@@ -646,12 +660,12 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     for m in result["meets"][:3]:
         parts = []
         for cond, row in zip(conds, m["rows"][:len(conds)]):
-            e = _evidence_row(row, cond)
-            parts.append((f"{m['model']}：{e['value']}", e))
+            for e in _evidence_rows(row, cond):
+                parts.append((f"{m['model']}：{spec_v3.cell(e)}", e))
         if not all(entails(llm, e["quote"], text, question, model=m["model"]) for text, e in parts):
             continue
         lines.append(f"{m['model']}：" + "；".join(
-            f"{e['value']}（{mvp4.where(mvp4.lang(question), e['doc_id'], e['page'], e['page'])}）" for _, e in parts))
+            f"{spec_v3.cell(e)}（{mvp4.where(mvp4.lang(question), e['doc_id'], e['page'], e['page'])}）" for _, e in parts))
         for text, e in parts:
             claims.append({"text": text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
             line_of.append((len(lines) - 1, len(claims) - 1))

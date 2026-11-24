@@ -168,25 +168,43 @@ def cell(r: dict) -> str:
     return value
 
 
+def supply_matches(r: dict, supply: dict) -> bool:
+    """A power rating printed for a supply line ("400 (220VAC)", "1000 (3 Phase 220VAC)") applies to the asked AC
+    supply when its voltage is the asked one and its phase, if printed, is an asked phase. A rating printed without a
+    line voltage is not evidence for an AC condition (the AFS sheet rates each model per line voltage and phase)."""
+    text = r.get("value", "") + " " + r.get("quote", "")
+    volts = {float(v) for v in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*V(?:AC)?(?![A-Za-z])", text, re.I)}
+    if not volts & set(supply.get("volts") or ()):
+        return False
+    phases = {t for t, _ in value_tags(text, "supply_voltage")} & {"1PH", "3PH"}
+    asked = set(supply.get("phases") or ())
+    return not (phases and asked and not phases & asked)
+
+
 def select(recs: list[dict], field: str, lo: float | None = None, hi: float | None = None,
            mode: str = "contains", value: str | None = None, condition: str | None = None,
-           tags: list[str] | None = None) -> dict:
+           tags: list[str] | None = None, supply: dict | None = None) -> dict:
     """Filter stated specs. A missing field is never evidence that a model fails.
 
-    contains tests an operating interval; at_least/at_most test a rated bound;
-    has_field tests presence. Multiple applicable records must agree.
+    contains tests an operating interval; at_least/at_most test a rated bound; between tests that a rating lies in
+    [lo, hi]; has_field tests presence. A rating (RATING_FIELDS) with several printed values meets when any of them
+    meets, and the row's "pass" lists the ones that do, so the reply can state their condition (Select-2 s5). Other
+    fields' records must agree: when some pass and some fail, the model is "missing" (the sheets conflict), not failed.
     tags (value_tags of the question) must all be in a record's record_tags. An interface or feedback model whose
     records lack the tag is "unlisted", not a failure: the manual not printing a port is not a statement that the
     model lacks it. A supply record of the other kind (AC vs DC) fails, with "current" naming the record's kind.
+    supply (an AC voltage and phases asked beside a power rating) keeps the power ratings printed for that supply.
     """
-    if mode not in {"contains", "at_least", "at_most", "has_field"}:
+    if mode not in {"contains", "at_least", "at_most", "between", "has_field"}:
         raise ValueError(f"unknown selection mode: {mode}")
     universe = sorted({(r["product"], r["model"]) for r in recs if r["kind"] == "universe"})
     meets, fails, missing, unlisted = [], [], [], []
     want = set(tags or ())
     for prod, model in universe:
         rs = [r for r in recs if r["kind"] == "spec" and r["product"] == prod and r["field"] == field and covers(r, model)]
-        if condition:
+        if field == "rated_power" and supply:
+            rs = [r for r in rs if supply_matches(r, supply)]  # another supply condition's rating is not evidence
+        elif condition:
             specific = [r for r in rs if condition.casefold() in (r.get("conditions", "") + " " + r.get("value", "")).casefold()]
             if specific:
                 rs = specific
@@ -195,8 +213,8 @@ def select(recs: list[dict], field: str, lo: float | None = None, hi: float | No
         if not rs:
             missing.append((prod, model))
             continue
-        if mode == "contains" and any((lo is not None and r.get("min") is None) or
-                                      (hi is not None and r.get("max") is None) for r in rs) or (
+        if mode in ("contains", "between") and any((lo is not None and r.get("min") is None) or
+                                                   (hi is not None and r.get("max") is None) for r in rs) or (
                 mode == "at_least" and any(r.get("min") is None for r in rs)) or (
                 mode == "at_most" and any(r.get("min" if field == "supply_voltage" else "max") is None for r in rs)):
             missing.append((prod, model))
@@ -216,13 +234,24 @@ def select(recs: list[dict], field: str, lo: float | None = None, hi: float | No
             low, high = r.get("min"), r.get("max")
             if mode == "contains":
                 return (lo is None or low is not None and low <= lo) and (hi is None or high is not None and high >= hi)
+            if mode == "between":
+                return low is not None and high is not None and (lo is None or low >= lo) and (hi is None or high <= hi)
             if mode == "at_least":
                 return lo is not None and low is not None and low >= lo
             if field == "supply_voltage":
                 return hi is not None and low is not None and low <= hi
             return hi is not None and high is not None and high <= hi
-        ok = any(passes(r) for r in rs) if value is not None or want else all(passes(r) for r in rs)
+        verdicts = [passes(r) for r in rs]
         row = {"product": prod, "model": model, "evidence": rs}
+        if value is not None or want or field in RATING_FIELDS:
+            ok = any(verdicts)
+            if ok and mode != "has_field" and field in RATING_FIELDS:
+                row["pass"] = [r for r, v in zip(rs, verdicts) if v]
+        elif any(verdicts) and not all(verdicts):
+            missing.append((prod, model))  # the printed records disagree: cannot judge
+            continue
+        else:
+            ok = all(verdicts)
         if not ok and want and field in ("interfaces", "feedback"):
             unlisted.append(row)
             continue
@@ -258,6 +287,27 @@ def test() -> None:
     unknown_min = [u("a", "A1"), {"kind": "spec", "product": "a", "model": "A1",
                                    "field": "supply_voltage", "min": None, "max": 24}]
     assert not select(unknown_min, "supply_voltage", hi=10, mode="at_most")["complete"]
+    # Select-2 s5: a rating meets when any printed value does, and the reply cites the printed condition
+    cool = {"kind": "spec", "product": "a", "model": "A1", "field": "rated_current", "min": 30, "max": 30, "value": "30A",
+            "quote": "| Rated output current (rms) | A | 15 | 30A (with extra cooling) |"}
+    res = select([u("a", "A1"), cool], "rated_current", lo=28, mode="at_least")
+    assert [m["model"] for m in res["meets"]] == ["A1"] and cell(res["meets"][0]["pass"][0]) == "30A (with extra cooling)"
+    two = [u("a", "A1"), {**cool, "min": 15, "max": 15, "value": "15"}, cool]
+    assert [m["model"] for m in select(two, "rated_current", lo=20, mode="at_least")["meets"]] == ["A1"]
+    assert [m["model"] for m in select(two, "rated_current", lo=10, hi=16, mode="between")["meets"]] == ["A1"]
+    assert not select(two, "rated_current", lo=31, hi=40, mode="between")["meets"]
+    # records of a non-rating field that disagree (en 12 V, zh 24 V) leave the model unjudged, not failed
+    volts = [u("a", "A1"), {"kind": "spec", "product": "a", "model": "A1", "field": "supply_voltage", "min": 12, "max": 12},
+             {"kind": "spec", "product": "a", "model": "A1", "field": "supply_voltage", "min": 24, "max": 24}]
+    res = select(volts, "supply_voltage", 24, 24)
+    assert not res["meets"] and not res["fails"] and res["missing"] == [("a", "A1")]
+    # a power rating applies to an AC supply only when printed for that voltage and a compatible phase
+    pw = lambda v: {"kind": "spec", "product": "a", "model": "A1", "field": "rated_power", "min": float(v.split()[0]),
+                    "max": float(v.split()[0]), "value": v, "quote": v}
+    afs = [u("a", "A1"), pw("1000 (3 Phase 220VAC)"), pw("350 (1 Phase 110VAC)")]
+    assert select(afs, "rated_power", lo=300, mode="at_least", supply={"volts": [110], "phases": ["1PH"]})["meets"]
+    assert select(afs, "rated_power", lo=800, mode="at_least", supply={"volts": [220], "phases": ["1PH"]})["missing"]
+    assert select(afs, "rated_power", lo=800, mode="at_least", supply={"volts": [220], "phases": ["3PH"]})["meets"]
     if OUT.exists():  # every kept record still passes the build check
         bad = [r for r in load() if why_bad(r)]
         assert not bad, bad[:3]
