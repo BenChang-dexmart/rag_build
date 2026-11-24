@@ -11,7 +11,9 @@
     "AFSDR-U400RQ",
     "AFSDR-U400RT",
     "AFSDR-U1K0RQ",
-    "AFSDR-U1K0RT"
+    "AFSDR-U1K0RT",
+    "AFSDR-A500R",
+    "AFSDR-C500R"
    ],
    "source": "AFS-SpecSheet-EN SS-01-S0340 p1-4",
    "answer1_sources": {
@@ -19,6 +21,10 @@
     "AFSDR-U400RT": "corpus_v3/afs-ss-en.md:64",
     "AFSDR-U1K0RQ": "corpus_v3/afs-ss-en.md:66",
     "AFSDR-U1K0RT": "corpus_v3/afs-ss-en.md:67"
+   },
+   "alias_sources": {
+    "AFSDR-A500R": "afs-ss-en p15 改版紀錄 rev 3.0「Removed sub-models AFSDR-A500R□」（已移除的子型號；Data-Fix-1 DA-14）",
+    "AFSDR-C500R": "afs-ss-en p15 改版紀錄 rev 3.0「AFSDR-C500R□」（已移除的子型號；Data-Fix-1 DA-14）"
    }
   },
   "bvp": {
@@ -30,14 +36,28 @@
     "BVPC-F130CE",
     "BVPC-F190CE"
    ],
-   "source": "BVP-SpecSheet SS-01-S0595 p1 (corpus_v2 aliases, BVPC-F190CE seen p1-4)"
+   "source": "BVP-SpecSheet SS-01-S0595 p1 (corpus_v2 aliases, BVPC-F190CE seen p1-4)",
+   "alias_sources": {
+    "BVP": "bvp 各手冊標題",
+    "BVPC": "bvp-ss 型號",
+    "BVPC-F190CE": "bvp-ss-zh／en、canopen-en／zh",
+    "BVP-F130CP": "legacy：只出自 corpus_v2，corpus_v3 未印（Data-Fix-1 DA-14：保留供舊型號問題路由，待工程部確認）",
+    "BVP-F190CP": "legacy：只出自 corpus_v2，corpus_v3 未印（同上）",
+    "BVPC-F130CE": "legacy：只出自 corpus_v2，corpus_v3 未印（同上）"
+   }
   },
   "dev": {
    "aliases": [
     "DEV",
-    "DEV□-F050CE"
+    "DEV□-F050CE",
+    "DEVC"
    ],
-   "source": "corpus_v2 registry (DEV-SpecSheet SS-01-S0571)"
+   "source": "corpus_v2 registry (DEV-SpecSheet SS-01-S0571)",
+   "alias_sources": {
+    "DEV": "dev-ss p1 及各 DEV 手冊標題",
+    "DEV□-F050CE": "dev-ss（型號）",
+    "DEVC": "dev-um-zh p3「DEVC ： DEV (I04)系列雙通道BLDC馬達驅動」、dev-um-en p3 型號說明（Data-Fix-1 DA-14）"
+   }
   },
   "ev": {
    "aliases": [

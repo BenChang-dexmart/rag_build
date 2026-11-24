@@ -212,15 +212,40 @@ def passage(cid: str, by_id: dict[str, dict]) -> dict:
     return a if not b else a | {"text": a["text"] + "\n" + b[0]["text"], "pages": [a["pages"][0], max(a["pages"][-1], b[0]["pages"][-1])]}
 
 
+DUP_NUMBER = re.compile(r"(?<![\d.])(\d+(?:\.\d+)*)\.?\s+\1\.?(?=\s)")  # '8.1.3 8.1.3 X', '2.3 2.3. X' (DA-15)
+
+
+def shown_section(title: str) -> str:
+    """Data-Fix-1 DA-15: a section number printed twice in the passage header line (PDF numbering + heading text) is
+    shown once. Display only: the chunk text and its headings are unchanged."""
+    return DUP_NUMBER.sub(r"\1", title)
+
+
+def shown_text(text: str) -> str:
+    """Data-Fix-1 DA-16: a table's header row printed again inside the same table (a header repeated after a page
+    break and joined into one table) is not shown again. Display only: check() reads the passage text."""
+    out, head = [], None
+    lines = text.split("\n")
+    for j, ln in enumerate(lines):
+        if not ln.startswith("|"):
+            head = None
+        elif head is None and j + 1 < len(lines) and re.fullmatch(r"\|(?:\s*:?-+:?\s*\|)+", lines[j + 1].strip()):
+            head = ln.strip()
+        elif head is not None and ln.strip() == head:
+            continue
+        out.append(ln)
+    return "\n".join(out)
+
+
 def block(i: int, c: dict) -> str:
     """One passage as the model reads it. Fact-Table-1 FT-1: a chunk's header line ends with whom it applies to
     (scope.label); a Lookup row (L...) gets a first line [適用：series｜chapter], then its header row and data row as
     printed (the text check matches), then each cell as 欄名=值. Only the model sees the added lines: they are not in
     the passage text, so a quote copied from them is not in the passage (prompt rule 8)."""
     import scope
-    head = f"[{i}] {c['title']} / {c.get('section_title') or ''} (pages {c['pages'][0]}-{c['pages'][-1]})"
+    head = f"[{i}] {c['title']} / {shown_section(c.get('section_title') or '')} (pages {c['pages'][0]}-{c['pages'][-1]})"
     row = lookup_recs().get(c.get("chunk_id") or "") if str(c.get("chunk_id") or "").startswith("L") else None
-    text = c["text"].replace(JUDGED_TAG, JUDGED_SHOWN)  # Data-Fix-1 DA-10: a cleaner's dimension name, marked as such
+    text = shown_text(c["text"].replace(JUDGED_TAG, JUDGED_SHOWN))  # DA-10: a cleaner's dimension name, marked; DA-16
     if row:
         names = row.get("names") or row["header"]
         pairs = "" if row["id"] in no_pairs() else "\n" + "；".join(f"{h}={v}" for h, v in zip(names, row["row"]) if v.strip() and h.strip())

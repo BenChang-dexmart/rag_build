@@ -435,6 +435,30 @@ class FactTable1Labels(unittest.TestCase):
         line = next(x for x in c["text"].split("\n") if "[判讀]" in x).replace("[判讀]", mvp4.JUDGED_SHOWN)
         self.assertIsInstance(mvp4.check({"passage": 1, "quote": line.strip(), "text": "見手冊"}, [c]), tuple)
 
+    def test_datafix1_shown_section_and_repeated_header(self):
+        # DA-15: '8.1.3 8.1.3 X' in the passage header line is shown once; a printed sub-number stays
+        self.assertEqual(mvp4.shown_section("8.1.3 8.1.3 General Communication Objects"), "8.1.3 General Communication Objects")
+        self.assertEqual(mvp4.shown_section("2.2 2.2. Product Model Identification > 2.3 2.3. The combination"),
+                         "2.2 Product Model Identification > 2.3 The combination")
+        self.assertEqual(mvp4.shown_section("4.2 4.2 1. SDO Download"), "4.2 1. SDO Download")
+        self.assertEqual(mvp4.shown_section("17.1.1 1.1 CiA 402 狀態機架構"), "17.1.1 1.1 CiA 402 狀態機架構")
+        dup = next(c for c in CHUNKS.values() if re.match(r"(\d+(?:\.\d+)+) \1 ", c.get("section_title") or ""))
+        header = mvp4.block(1, dup).split("\n")[0]
+        self.assertNotIn(dup["section_title"], header)
+        self.assertEqual(dup["section_title"], CHUNKS[dup["chunk_id"]]["section_title"])  # chunk data unchanged
+        # DA-16: a header row repeated inside one table is not shown twice; a new table after a page break keeps its own
+        t = "| A | B |\n|---|---|\n| 1 | 2 |\n| A | B |\n| 3 | 4 |\n\n| A | B |\n|---|---|\n| 5 | 6 |"
+        self.assertEqual(mvp4.shown_text(t), "| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n\n| A | B |\n|---|---|\n| 5 | 6 |")
+
+    def test_datafix1_printed_alias_routes(self):
+        # DA-14: DEVC (dev-um p3) routes to DEV; DEV alone matches at word boundaries, so DEVC did not before
+        concepts = retrieve.load_concepts(retrieve.SWITCHES + ("model",))
+        hits = [t for t, rx in concepts if rx.search(retrieve.normalize("DEVC 的 06-16 預設值是多少"))]
+        self.assertIn("#product:dev", hits)
+        reg = json.loads((ROOT / "corpus_v3" / "product_registry.json").read_text("utf-8"))["products"]
+        for k in ("dev", "bvp"):
+            self.assertEqual(set(reg[k]["alias_sources"]), set(reg[k]["aliases"]))
+
     def test_datafix1_cia402_chapters_never_list_series(self):
         # DA-03: CANopen chapters 16.2, 16.3, 17 name no series; their label says so (registry unconfirmed_chapters)
         cia = [c for c in CHUNKS.values() if c["doc_id"].startswith("canopen")

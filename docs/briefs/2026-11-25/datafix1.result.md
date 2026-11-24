@@ -133,3 +133,18 @@ dev-com-en 4061h、4A61h、3D1Ch、交互參照 ×2 頁、05-05 ~ 05-06 三格�
 **PM 決定**：DF1-18 lc1-com p14「加速」→「減速」維持修正。
 
 重建後：lookup 5225、graph_r 2369、graph_r2 817（0 掉落）；CPU 套件 477 過，只剩既有 run12；chunk 文字沒有變（變動 id 仍是 128 個）。
+
+## 八、DA-14～DA-20（PM：builder 層且安全才做；chunk 文字不動）
+
+| 項目 | 處理 | 層級 |
+|---|---|---|
+| DA-14 registry 別名 | 新增印出的別名並附來源頁：`DEVC`（dev-um-zh／en p3）→ DEV；`AFSDR-A500R`、`AFSDR-C500R`（afs-ss-en p15 改版紀錄，rev 3.0 已移除的子型號）→ AFS。dev、bvp、afs 加 `alias_sources`。BVP-F130CP、BVP-F190CP、BVPC-F130CE 在 corpus_v3 找不到，標為 legacy 但**保留在 aliases**：拿掉會讓用舊型號問的問題路由不到 BVP，待工程部確認。效果：打「DEVC」現在會路由到 DEV（之前 DEV 以字邊界比對，對不到）；AFSDR-* 原本就會經由「AFSDR」路由。別名只在執行時給 BM25 與路由用，不進 embeddings。 | registry |
+| DA-15 章節標題重複編號 | 模型看到的段落標題行把重複的編號只顯示一次（`8.1.3 8.1.3 X` → `8.1.3 X`；`4.2 4.2 1. SDO Download` → `4.2 1. SDO Download`，手冊自己印的子編號保留）：269 個不同標題、529 個 chunk 的標題行，去重後沒有殘留。chunk 文字與標題資料不變。 | 呈現 |
+| DA-16 表內重複表頭 | 審計列的 9 處中，8 處是跨頁後重印表頭、帶分隔線的新表格（清理規則 R6f，忠實於 PDF 重印），不是錯誤；真正在同一表中間重複的只有 ev-um p40（`ID (從站位址)｜FC｜Data｜CRC`），模型看到的段落不再顯示第二次（1 個 chunk）。 | 呈現 |
+| DA-17 bvp-com-zh 虛構「範圍」空欄 | 未做：要改 src 表格，p20–p24 的 chunk 文字會變，擴大重編清單。該欄全空，「欄名=值」行本來就略過空值。 | — |
+| DA-19 截圖 UI 文字 | 未做：要改 canopen／cia402 圖塊，46 頁的 chunk 文字會變。 | — |
+| DA-20 其他 | 交互參照已在 DF1-4／5 修；`unsigne16` 不修。未做：dev-com-zh p1 孤立字元「ˊ」（改 chunk 文字）、canopen-en 版本字串（來源未驗證）、AFS 紅字變更標記（需看圖）、spec_v3 的 `product: "DEV"` 大小寫（`spec_v3.py` 依指示不碰）、根目錄舊 `product_registry.json` 仍被 `replies.py`、`answer_check.py` 讀取（程式改動，不屬資料層）。 | — |
+
+驗證：新增測試 `test_datafix1_shown_section_and_repeated_header`、`test_datafix1_printed_alias_routes`；CPU 套件 479 過，只剩既有 run12；ctx 32 題金頁 24、答案 15、金句 13 不變。
+
+**GPU 重編清單定案**：chunk 文字變動 128 個 id（刪 44、新增 23、文字改變 61，清單在 `datafix1.counts.json`），審核修正與 DA-14～16 都沒有再改 chunk 文字。
