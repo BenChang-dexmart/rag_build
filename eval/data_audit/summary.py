@@ -21,9 +21,10 @@ D_LABEL = {"canopen-en": 3, "canopen-zh": 3, "cia402": 1, "dev-ss": 1, "bvp-ss-e
 E_NEW = {"dev-com-en": 3, "lc1-com": 1, "canopen-en": 1, "bvp-com-zh": 1, "dev-um-en": 1, "dev-um-zh": 1}      # 5.2/DA-13/DA-21
 F_SPLIT = re.compile(r"\d{1,3} \d{1,3}|[A-Z] /[A-Z/]+|0 61 Ch")                                                # DA-01 kinds
 DUP_HEADING = re.compile(r"^#+ (\d+(?:\.\d+)*) (?:\1 |\d+(?:\.\d+)*\.? )")                                     # DA-15
-SEVERITY = {"m1-um-en": "🔴", "dev-com-en": "🔴"}
-YELLOW = {"canopen-en", "canopen-zh", "bvp-com-en", "bvp-com-zh", "dev-com-zh", "lc1-com", "ev-com-en", "ev-um", "ev-ss-en",
-          "cia402", "dev-um-zh", "m1-um-zh", "dev-um-en", "oms2-ss", "dev-ss"}
+# 最高 is derived from the defect ids behind each column: 🔴 = DA-01/DA-02 docs; 🟡 = any B, C or D instance (DA-03..09, 11, 14
+# are all 🟡 except DA-16/17), a 🟡 E item (DA-12, 13, 21) or a [判讀] label (DA-10); otherwise ⚪.
+RED = {"m1-um-en", "dev-com-en"}
+E_YELLOW = {"lc1-com", "bvp-com-zh", "dev-um-en", "dev-um-zh"}
 # doc -> tables eyeballed against the rendered page (audit doc section 1, visual check 2026-11-24)
 VISUAL = {"ev-um": 9, "bvp-ss-en": 15, "bvp-ss-zh": 10, "dev-ss": 13, "ev-ss-zh": 12, "lc1-ss": 9, "rms1-cal": 4,
           "afs-ss-en": 1, "oms2-ss": 1}
@@ -55,8 +56,9 @@ def main(tables_json, clean_json, align_all, align_ss):
     for d, fs in C.items():
         for f in fs:
             F[d] += f["t"] in ("RAW_LAYOUT", "REF_ERROR", "BAD_CHAR", "XREF") or (f["t"] == "SPLIT_NUM" and bool(F_SPLIT.fullmatch(f["text"])))
+    src_text = {}
     for d in docs:
-        src = (ROOT / "corpus_v3" / "src" / f"{d}.md").read_text("utf-8")
+        src = src_text[d] = (ROOT / "corpus_v3" / "src" / f"{d}.md").read_text("utf-8")
         F[d] += sum(1 for ln in src.splitlines() if DUP_HEADING.match(ln))
         E[d] = len(re.findall(r"\[(?:手冊疑似錯誤|手冊不一致|中英版不一致)", src)) + E_NEW.get(d, 0)
     lk = Counter(r["doc_id"] for r in recs)
@@ -67,7 +69,8 @@ def main(tables_json, clean_json, align_all, align_ss):
         auto = max(A1.get(d, {}).get("counts", {}).get("pdf_tables_compared", 0), A2.get(d, {}).get("counts", {}).get("pdf_tables_compared", 0))
         vals = dict(p=docs[d]["pages"], t=T["per_doc"][d]["tables"], l=lk[d], B=B[d], C=Cc[d], D=D_LABEL.get(d, 0), E=E[d], F=F[d])
         tot.update(vals)
-        sev = SEVERITY.get(d, "🟡" if d in YELLOW else "⚪")
+        yellow = vals["B"] or vals["C"] or vals["D"] or d in E_YELLOW or "[判讀]" in src_text[d]
+        sev = "🔴" if d in RED else "🟡" if yellow else "⚪"
         print(f"| {d} | {vals['p']} | {vals['t']} | {vals['l']} | {auto}／{VISUAL.get(d, 0)} | 0 | {vals['B']} | {vals['C']} | {vals['D']} | {vals['E']} | {vals['F']} | {sev} |")
     print(f"| 合計 | {tot['p']} | {tot['t']} | {tot['l']} | | 0 | {tot['B']} | {tot['C']} | {tot['D']} | {tot['E']} | {tot['F']} | |")
 
