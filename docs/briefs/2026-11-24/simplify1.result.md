@@ -1,6 +1,6 @@
 # Simplify-1 結果（Opus 開發者，2026-11-24，台灣時間）
 
-規格：`docs/briefs/2026-11-24/spec_simplify1.md`（Fable，2bfecb3；第 4、6 節於 65dca55 由 Fable 修訂，見 `reviews/2026-11-24-fable-Simplify1-cpu2.md`）。本檔只含 CPU／假 LLM 的量測（S1–S4、CPU-1、CPU-2、CPU-2b）。**CPU-3 沒做**：`gpu_dev1.result.md` 與 GPU 第 1 場輸出還沒產出，等結果出來再重放。沒有開 GPU、沒有碰 `/data/tmp/dx/gpu1` 與 GPU 主機。
+規格：`docs/briefs/2026-11-24/spec_simplify1.md`（Fable，2bfecb3；第 4、6 節於 65dca55 由 Fable 修訂，見 `reviews/2026-11-24-fable-Simplify1-cpu2.md`）。本檔只含 CPU／假 LLM 的量測（S1–S4、CPU-1、CPU-2、CPU-2b）。CPU-3 已用 GPU 第 1 場 trace 重放（見下），**一條不成立**。沒有開 GPU、沒有碰 `/data/tmp/dx/gpu1` 與 GPU 主機。
 
 修正輪（2026-11-24 下午）：依 Fable 裁決，`mvp4.exact` 加預設不作用的 `keep` 參數，S2 的 Lookup 列過濾移到取前 3 列之前；CPU-2 重跑九條全過；新增 CPU-2b；附加檢查移進 `compare.py`；更正 `L02443` 的章節。
 
@@ -77,13 +77,41 @@
 
 → **PASS**：129 題段落與 route 逐題相同（點名的 118 題、沒點名的 11 題都是）。另外列出（不是規則）：沒點名的 11 題只有 gate 名稱照規格第 3 節改變（`product_off`／`multi_product`／`weak_evidence` → `top_product`：rd-032、rd-033、rd-034、rd-042、rd-044、g3d-011、g3d-020、g5d-018～021），前後都是反問、都沒送模型。這只量到題目本身的 route；推論路線用模型子查詢再檢索的那一段，CPU 上量不到（Fable 裁決已註明）。
 
-### CPU-3 真實排序重放
+### CPU-3 真實排序重放（GPU 第 1 場 trace，有重排；commit 8f3343a＝批 1＋批 2；只用開發題）
 
-**沒做**：GPU 第 1 場（`gpu_dev1`）的輸出還沒產出。等結果出來後，用 `trace.searched` 裡第一個不是 `L` 開頭的 id 重算新閘門，依第 6 節規則判定。
+做法：`eval/simplify1/replay3.py` 讀 `gpu_job/gpu1/dev/out/matrix.jsonl` 與 `gpu_job/gpu1/dev_proto/out/matrix.jsonl` 的 `fact.trace.searched`，取第一個不是 `L` 開頭的 id 當第一筆，用 `scope.in_scope(第一筆, scope.named(題目, []))` 重算新閘門；不呼叫模型。輸出 `eval/simplify1/replay3.json`、`replay3.out`。沒點名的題目每題都有 `searched`（0 缺）。沒讀任何 `/data/*-sealed`。
+
+| 規則 | 量測值 | 結果 |
+|---|---|---|
+| dev150 CLARIFY 14／14 反問 | 14／14（第一筆都是產品手冊或別系列章節） | PASS |
+| dev_proto CLARIFY 5／5 反問 | 4／5：**dp-078 會送模型**（第一筆 `canopen-zh:…:s077:c004`，第 16 章「Dexmart PDO Mapping」第 96–97 頁，通用章節，範圍空集合） | **FAIL** |
+| dev_proto 沒點名正例：通過新閘門 ≥ 批 1 同場取得範圍 − 2 | 38 題中 37 通過新閘門；批 1 取得範圍 37 → 37 ≥ 35 | PASS |
+| 批 1 那場評為正確、卻被新閘門擋下 ≤2 | dev_proto 評審還沒出，用上界：批 1 取得範圍又被新閘門擋下的 0 題 → 必然 ≤2 | PASS（上界） |
+
+**依規格第 6 節：CPU-3 有一條不成立 → 不採用第一名規則（S3 退回批 1 的閘門），只留 S2 的漏洞修補，回報規劃者。** 本輪照協調者指示停在這裡，程式沒有改；退回 S3 要等規劃者決定。
+
+dp-078 的情況：題目「09-26 設 1 的時候，RPDO2（1601h）預設映射的第一項是什麼？」，答案依產品不同（DEV 與 OMSX 不同）。真實排序的第一筆是共用手冊的通用章節「16 Dexmart PDO Mapping」，所以第一名規則判為通用；後面第 3、4、6 筆才是 DEV OD、OMSX OD 章節。CPU-2 的代理排序（無重排）第一筆是產品章節，所以那裡判 `top_product`。第一名規則在真實排序下對「通用章節也印了值、但值依產品不同」的題目會失效。
+
+**協調者指定的 10 題（run 1 → Simplify-1 的閘門，真實排序）**：
+
+| 題 | 應為 | 題目 route | run 1 閘門／狀態 | Simplify-1 新閘門 | 第一筆範圍 |
+|---|---|---|---|---|---|
+| dp-074 | CLARIFY | 空 | protocol／answer | `top_product`（反問） | DEV OD 章節 |
+| dp-075 | CLARIFY | 空 | protocol／answer | `top_product`（反問） | DEV OD 章節 |
+| dp-076 | CLARIFY | 空 | protocol／answer | `top_product`（反問） | OMSX OD 章節（oms1） |
+| dp-077 | CLARIFY | 空 | protocol／answer | `top_product`（反問） | BVP OD 章節 |
+| dp-078 | CLARIFY | 空 | protocol／answer | **`generic`（送模型）** | 通用（第 16 章） |
+| dp-069 | ABSTAIN | `canopen` | 點名／clarify | 不適用：只寫協定，路徑與段落和 run 1 相同 | — |
+| dp-070 | ABSTAIN | 空 | multi_product／clarify | `top_product`（反問） | bvp 手冊 |
+| dp-071 | ABSTAIN | 空 | protocol／clarify | `generic`（送模型；只給 CANopen／CiA 402 通用段落） | 通用（CIA402 章） |
+| dp-072 | ABSTAIN | `canopen` | 點名／answer | 不適用：只寫協定，S2 不過濾，段落和 run 1 相同，所以仍會作答 | — |
+| dp-073 | ABSTAIN | 空 | protocol／clarify | `top_product`（反問） | bvp 手冊 |
+
+說明：dp-074–077 從作答改為反問；dp-078 仍送模型。dp-071 送模型的段落會變（產品章節拿掉），模型 0 句時仍是反問，真實回覆要等 GPU。dp-069、dp-072 只寫協定名稱，Simplify-1 不改這條路徑（規格第 7 節的已知限制），所以 dp-072 仍會作答。dp-070／071／073 是 ABSTAIN 題，新閘門不會讓它們變成「手冊沒寫」的拒答。
 
 ## 沒做／已知限制
 
-- CPU-3（同上）、GPU 第 2 場（11/25 夜，不在這一輪）。
+- CPU-3 已做，一條 FAIL（dp-078）；依規格不採用第一名規則，等規劃者決定。GPU 第 2 場依協調者指示在 CPU-3 通過前不跑。
 - **推論路線**：`reason.py` 有 4 處呼叫 `retrieve_chunks`，S2 的過濾也作用在這些呼叫上；規格第 4 節已由 Fable 修訂為「程式不改，段落跟著 S2 變」。CPU-2b 量到題目本身的 route 沒有變化；模型子查詢那一段要等 GPU 第 2 場。
 - 第 7 節的限制都照舊：只寫協定的題目仍可引用任一系列章節；推論路線（`reason.ask_live`）的產品推論沒動。
 - CPU-2 是代理排序（無重排），不是主機排序。

@@ -1,0 +1,23 @@
+missing rows: []
+unnamed without searched: []
+| 規則 | 量測值 | 結果 |
+|---|---|---|
+| mvp3_dev CLARIFY 新閘門反問 14／14 | 14／14；送模型的 [] | PASS |
+| dev_proto CLARIFY 新閘門反問 5／5 | 4／5；送模型的 [('dp-078', 'canopen-zh:CANopen-rev8-20260115:s077:c004')] | FAIL |
+| dev_proto 沒點名正例 38 題：通過新閘門 ≥ 批 1 取得範圍 − 2 | 37 vs 37 − 2 = 35 | PASS |
+| 批 1 那場評為正確、卻被新閘門擋下 ≤2（評審未出，用上界：那場作答且被擋下） | 上界 0：[] | PASS |
+
+協調者指定的 10 題（run 1 狀態 → 新閘門）:
+  dp-072 ABSTAIN route=['canopen'] run gate=None status=answer -> new=（點名路徑，閘門不適用） top=None scope=[]
+  dp-074 CLARIFY route=[] run gate=protocol status=answer -> new=top_product top=canopen-zh:CANopen-rev8-20260115:s035:c000 scope=['dev', 'series:DEV']
+  dp-075 CLARIFY route=[] run gate=protocol status=answer -> new=top_product top=canopen-zh:CANopen-rev8-20260115:s035:c000 scope=['dev', 'series:DEV']
+  dp-076 CLARIFY route=[] run gate=protocol status=answer -> new=top_product top=canopen-zh:CANopen-rev8-20260115:s067:c000 scope=['oms1', 'series:OMSX']
+  dp-077 CLARIFY route=[] run gate=protocol status=answer -> new=top_product top=canopen-en:CANopen-rev8-20260611:s057:c000 scope=['bvp', 'series:BVP']
+  dp-078 CLARIFY route=[] run gate=protocol status=answer -> new=generic top=canopen-zh:CANopen-rev8-20260115:s077:c004 scope=[]
+  dp-069 ABSTAIN route=['canopen'] run gate=None status=clarify -> new=（點名路徑，閘門不適用） top=None scope=[]
+  dp-070 ABSTAIN route=[] run gate=multi_product status=clarify -> new=top_product top=bvp-com-zh:UM-01-S0604-rev1.2:s029:c002 scope=['bvp']
+  dp-071 ABSTAIN route=[] run gate=protocol status=clarify -> new=generic top=canopen-zh:CANopen-rev8-20260115:s189:c002 scope=[]
+  dp-073 ABSTAIN route=[] run gate=protocol status=clarify -> new=top_product top=bvp-com-zh:UM-01-S0604-rev1.2:s029:c002 scope=['bvp']
+
+新閘門分布: {('mvp3_dev', 'CLARIFY', 'top_product'): 14, ('dev_proto', 'PASS', 'generic'): 37, ('dev_proto', 'PASS', 'top_product'): 1, ('dev_proto', 'ABSTAIN', 'top_product'): 2, ('dev_proto', 'ABSTAIN', 'generic'): 1, ('dev_proto', 'CLARIFY', 'top_product'): 4, ('dev_proto', 'CLARIFY', 'generic'): 1}
+run 1 閘門分布: {('mvp3_dev', 'CLARIFY', 'product_off'): 4, ('mvp3_dev', 'CLARIFY', 'weak_evidence'): 3, ('mvp3_dev', 'CLARIFY', 'multi_product'): 7, ('dev_proto', 'PASS', 'protocol'): 37, ('dev_proto', 'PASS', 'multi_product'): 1, ('dev_proto', 'ABSTAIN', 'multi_product'): 1, ('dev_proto', 'ABSTAIN', 'protocol'): 2, ('dev_proto', 'CLARIFY', 'protocol'): 5}
