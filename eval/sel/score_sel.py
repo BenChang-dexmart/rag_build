@@ -152,7 +152,10 @@ def judge(item: dict, row: dict) -> dict:
     r4 = sorted({m.group() for m in NEG_FACT.finditer(reply)} | {m.group() for m in NEG_EN.finditer(reply)})
     if unl & set(c["negative"]):
         r4.append("unlisted model in a 不符合 line: " + "、".join(sorted(unl & set(c["negative"]))))
-    if unl and NONE_MEETS.search(reply) and not row.get("handoff"):
+    # "No model matched" is a negative fact about the key's unlisted models unless the reply names each of them as
+    # not judged and hands the question off (the key's expected text for such items: 規格表沒有比對到…請轉人工).
+    if unl and NONE_MEETS.search(reply) and not row.get("handoff") and not (
+            unl <= set(c["undetermined"]) and HANDOFF.search(reply)):
         r4.append("no-model-meets stated while the key marks models unlisted")
     fn = []
     if key and NONE_MEETS.search(reply) and not listed:

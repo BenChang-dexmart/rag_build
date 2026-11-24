@@ -184,7 +184,8 @@ def _selection_no_match(answer: dict) -> bool:
         return not answer.get("claims")
     reply = answer.get("reply", "").casefold()
     no_match = ("no listed model meets" in reply or "已列型號沒有符合" in reply or
-                "已列且欄位完整的型號中沒有符合" in reply)
+                "已列且欄位完整的型號中沒有符合" in reply or
+                "did not match any listed model" in reply or "規格表沒有比對到符合" in reply)
     return no_match or answer.get("coverage", {}).get("candidate_n") == 0
 
 
@@ -515,6 +516,10 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
     return {"conds": conds, "unparsed": unparsed, "exclude": excludes}
 
 
+# Select-2 s2: no model matched. Said as the spec table not matching, never as the manual lacking it.
+NO_MATCH = {False: "規格表沒有比對到符合條件的型號。", True: "The spec table did not match any listed model to the condition."}
+
+
 def _unparsed_reply(question: str, unparsed: list[str]) -> dict:
     """Select-2 s3/s2: a condition the spec table cannot check is a hand-off, said as the table not matching it."""
     what = "、".join(f"「{u}」" for u in unparsed[:3])
@@ -651,6 +656,10 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         for m in result["meets"]:
             m["rows"] = [m]
     en = mvp4.lang(question) == "en"
+    if not result["meets"] and not result["fails"] and not result.get("unlisted") and result["missing"] and \
+            not any(r["kind"] == "spec" and r["field"] == c["field"] for c in conds for r in universe):
+        # Select-2 s2: no model of the table prints the asked field at all (IP65): the value is not in the table.
+        return _unparsed_reply(question, [c.get("value") or c["field"] for c in conds])
     supply_cond = next((c for c in conds if c["field"] == "supply_voltage"), {})
     want = set(supply_cond.get("tags", ())) if multi else set(p.get("tags", ()))
     lines, claims, line_of = [], [], []
@@ -688,7 +697,8 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         lines.append(("Listed models that do not meet the condition: " if en else
                       "不符合條件的已列型號：") + "、".join(f["model"] for f in fails))
     if result.get("unlisted"):
-        lines.append((f"The manual does not list {p['value']} for: " if en else f"手冊未列下列型號支援 {p['value']}：") +
+        # Select-2 s2: the table not printing a port is a non-match of the table, not a fact about the model.
+        lines.append((f"The spec table did not match {p['value']} for: " if en else f"規格表沒有比對到下列型號支援 {p['value']}：") +
                      "、".join(f["model"] for f in result["unlisted"]))
     if not result["meets"] and result["complete"] and fails and not multi:
         best = None
@@ -718,17 +728,16 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
                           f"最接近條件的已列型號為 {model}：{value}")
             if entails(llm, e["quote"], claim_text, question, model=model):
                 where = mvp4.where(mvp4.lang(question), e["doc_id"], e["page"], e["page"])
-                lines.append(("No listed model meets the condition; " if mvp4.lang(question) == "en" else
-                              "已列型號沒有符合條件者；") + f"{claim_text}（{where}）")
+                lines.append(("The spec table did not match any listed model to the condition; " if en else
+                              "規格表沒有比對到符合條件的型號；") + f"{claim_text}（{where}）")
                 claims.append({"text": claim_text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
                 line_of.append((len(lines) - 1, len(claims) - 1))
             else:
-                lines.append("No listed model meets the condition." if mvp4.lang(question) == "en" else
-                             "已列且欄位完整的型號中沒有符合條件者。")
+                lines.append(NO_MATCH[en])
         else:
-            lines.append("No listed model meets the condition." if mvp4.lang(question) == "en" else "已列且欄位完整的型號中沒有符合條件者。")
-    elif not result["meets"] and result["complete"] and multi:
-        lines.append("No listed model meets every condition." if en else "已列型號沒有同時符合全部條件者。")
+            lines.append(NO_MATCH[en])
+    elif not result["meets"]:
+        lines.append(NO_MATCH[en])
     if not result["complete"]:
         lines.append(("Comparison incomplete; models without this field: " if mvp4.lang(question) == "en" else
                       "比較不完整；缺少欄位的型號：") + "、".join(m for _, m in result["missing"]) if not multi else
@@ -754,7 +763,8 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
     head = "Manual evidence" if mvp4.lang(question) == "en" else "手冊依據"
     closing = ("\nThe comparison is incomplete; please confirm with engineering." if mvp4.lang(question) == "en" else
-               "\n比較不完整，請向工程部確認。") if incomplete else ""
+               "\n比較不完整，請向工程部確認。") if incomplete else (
+        "\nPlease ask our engineering team to confirm." if en else "\n請轉給工程部確認。") if not result["meets"] else ""
     return {"status": "answer", "route": "selection", "reply": head + "\n" + "\n".join(lines) + closing,
             "claims": claims, "selection": p, "conditions": conds,
             "coverage": {"complete": result["complete"], "missing": result["missing"],

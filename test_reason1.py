@@ -266,7 +266,7 @@ class Reason1Test(unittest.TestCase):
         with patch.object(mvp4, "where", return_value="manual p3"):
             got = reason.selection(q, FakeLLM({"verdict": "yes"}), [], rows)
         self.assertEqual(got["status"], "answer")
-        self.assertIn("No listed model meets", got["reply"])
+        self.assertIn("The spec table did not match any listed model", got["reply"])  # Select-2 s2 wording
         self.assertEqual(got["claims"][0]["cite"], ["manual-b", 3, 3])
         self.assertTrue(got["coverage"]["complete"])
 
@@ -518,7 +518,8 @@ class Reason1Test(unittest.TestCase):
         self.assertEqual(reason.selection_params("PJI 106 哪款符合-40~70度", FakeLLM()),
                          {"field": "operating_temp", "lo": -40, "hi": 70, "mode": "contains"})
         ans = reason.selection(q, FakeLLM(), [])
-        self.assertIn("沒有符合", ans["reply"])
+        self.assertIn("規格表沒有比對到符合條件的型號", ans["reply"])
+        self.assertIn("請轉給工程部確認", ans["reply"])
         self.assertTrue(ans["coverage"]["complete"])
         self.assertEqual(reason.route("OMS2額定電流是多少", FakeLLM({"route": "fact"}))[0], "fact")
         self.assertEqual(reason.route("OMS2額定電流與報價", FakeLLM()), ("fact", True))
@@ -1704,7 +1705,8 @@ class SingleSpecConditionTest(unittest.TestCase):
             self.assertEqual(models, {"M1C-N016RE"}, q)
             self.assertEqual(got["coverage"]["unlisted"], ["M1E-N016RE"], q)
         got, _ = self.ask("M1 哪個支援 CAN BUS？", ["m1"])
-        self.assertIn("手冊未列下列型號支援 CAN BUS：M1E-N016RE", got["reply"])
+        self.assertIn("規格表沒有比對到下列型號支援 CAN BUS：M1E-N016RE", got["reply"])
+        self.assertNotIn("手冊未列", got["reply"])
         self.assertNotIn("不符合", got["reply"])
         self.assertNotIn("沒有符合", got["reply"])
         for q in ("M1 哪個支援 EtherCAT？", "Which M1 model supports EtherCat?", "M1 哪款有 ECAT？"):
@@ -1759,7 +1761,7 @@ class SingleSpecConditionTest(unittest.TestCase):
         got, models = self.ask("DEV 24V 可以嗎？", ["dev"])
         self.assertEqual(models, {"DEV□-F050CE"})
         got, _ = self.ask("DEV 能不能接 80V？", ["dev"])
-        self.assertIn("已列型號沒有符合條件者；最接近條件的已列型號為 DEV□-F050CE", got["reply"])
+        self.assertIn("規格表沒有比對到符合條件的型號；最接近條件的已列型號為 DEV□-F050CE", got["reply"])
 
     def test_supply_ac_dc_mismatch(self):
         for q, line in (("DEV 能接 220VAC 嗎？", "DEV□-F050CE 不符合：手冊列為 DC 供電"),

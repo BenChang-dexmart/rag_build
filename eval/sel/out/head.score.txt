@@ -27,7 +27,7 @@ dev_sel/ds-025 | negated | 10 | selection | 3 | R1['EVDR-K045CQ'] | R2[12] | - |
 dev_sel/ds-026 | conditional | 3 | selection | 3 | - | R2[7] | - | - | COND["AFSDR-U1K0RQ: ['110VAC']", "AFSDR-U1K0RAE: ['110VAC']", "AFSDR-U1K0RT: ['110VAC']"] | wrong
 dev_sel/ds-027 | conditional | 4 | selection | 3 | - | - | - | - | - | correct
 dev_sel/ds-028 | conditional | 2 | selection | 3 | R1['BVPC-F190CE', 'DEV□-F050CE', 'EVDR-K045CQ'] | R2[10] | - | - | - | wrong
-dev_sel/ds-029 | conditional | 3 | selection | 3 | - | - | - | - | COND["OMS2E-N030RE: ['cooling']", "OMS2C-N030RE: ['cooling']"] | partial
+dev_sel/ds-029 | conditional | 3 | selection | 3 | - | - | - | - | COND["OMS2C-N030RE: ['cooling']", "OMS2E-N030RE: ['cooling']"] | partial
 dev_sel/ds-030 | conditional | 1 | hand-off | 0 | - | - | - | - | - | handoff
 dev_sel/ds-031 | range | 1 | selection | 1 | - | - | - | - | - | correct
 dev_sel/ds-032 | range | 8 | selection | 3 | R1['BVPC-F190CE', 'DEV□-F050CE', 'EVDR-N045CQ'] | R2[15] | - | - | - | wrong
@@ -50,3 +50,6 @@ ai_dev/rd-034 | ai_dev | 12 | selection | 3 | - | - | - | - | - | correct
 
 summary: {"R1": 13, "R2": 14, "R4": 2, "FN": 4, "COND": 2, "answered": 28, "correct": 8, "ai_dev_R1": 0, "ai_dev_correct": 4}
 by type: {"single": {"correct": 3, "handoff": 6, "wrong": 1}, "multi": {"handoff": 3, "wrong": 7}, "negated": {"wrong": 5}, "conditional": {"correct": 1, "handoff": 1, "partial": 1, "wrong": 2}, "range": {"correct": 2, "wrong": 3}, "no_match": {"correct": 2, "partial": 2, "wrong": 1}, "ai_dev": {"correct": 4, "partial": 2, "wrong": 2}}
+before: {"R1": 13, "R2": 14, "R4": 2, "FN": 4, "COND": 2, "answered": 28, "correct": 8, "ai_dev_R1": 0, "ai_dev_correct": 4}
+R3 regressions (correct before, not after): none
+replies changed: 0 []
