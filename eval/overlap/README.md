@@ -18,7 +18,8 @@
 
 重產：`python3 eval/overlap/build_dev_overlap.py && python3 eval/overlap/check_dev_overlap.py && python3 eval/overlap/pdf_spot_overlap.py`
 
-- `dev_overlap.jsonl` sha256：`d9d2f813c9abd2641db093497166595b500fe9bd5c1304768262716f2e1baba8`
+- `dev_overlap.jsonl` sha256：`657319b6dc113d9d0c2e0f3b795d866f86855eaaa4277a58b7bb60086ba9fcf3`
+- 修訂（2026-11-24）：do-018 答案鍵錯誤。原答案「Default 115200 bps」不成立：ev-com-en p2 的 115200 bps 在 RS-232 欄（NOTE：Baud rate … is fixed for RS232），RS-485 欄只有 SW2 對照表，手冊未列 RS-485 預設。已改為 PASS，答案為「手冊未列 RS-485 預設」，key 改為 `SW2`、`fixed for RS232`；gold 增加 NOTE 引文。`dev_overlap.jsonl` sha256 已更新（上一版 `d9d2f813…`）。
 
 ## 出題方式與 seed
 

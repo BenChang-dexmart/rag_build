@@ -221,11 +221,12 @@ ITEMS = [
     dict(
         question="How do you set the RS-485 baud rate on an EV drive, and what is the default?",
         lang="en", products=["EV"], answer_source="product_manual",
-        gold=[at("ev-com-en", "| Baud rate | Set by SW2:<br>SW2-3　SW2-2　SW2-1　RS-485 Baud-rate (bps)<br>OFF　OFF　OFF　9600<br>OFF　OFF　ON　19200<br>OFF　ON　OFF　38400<br>OFF　ON　ON　57600<br>ON　OFF　OFF　115200 | 115200 bps |")],
-        expected="With the SW2 DIP switch (SW2-3 / SW2-2 / SW2-1): OFF OFF OFF = 9600, OFF OFF ON = 19200, OFF ON OFF = 38400, OFF ON ON = 57600, ON OFF OFF = 115200 bps. Default 115200 bps.",
-        key=["SW2", "115200"],
+        gold=[at("ev-com-en", "| Baud rate | Set by SW2:<br>SW2-3　SW2-2　SW2-1　RS-485 Baud-rate (bps)<br>OFF　OFF　OFF　9600<br>OFF　OFF　ON　19200<br>OFF　ON　OFF　38400<br>OFF　ON　ON　57600<br>ON　OFF　OFF　115200 | 115200 bps |"),
+              at("ev-com-en", "NOTE Slave ID、Baud rate and Modbus protocol is fixed for RS232 and cannot be programmed.")],
+        expected="The RS-485 baud rate is set by the SW2 DIP switch (SW2-3 / SW2-2 / SW2-1): OFF OFF OFF = 9600, OFF OFF ON = 19200, OFF ON OFF = 38400, OFF ON ON = 57600, ON OFF OFF = 115200 bps. The manuals list no RS-485 default. The 115200 bps value in the table is the RS-232 rate, which is fixed (NOTE: \"Slave ID、Baud rate and Modbus protocol is fixed for RS232 and cannot be programmed.\").",
+        key=["SW2", "fixed for RS232"],
         trap=at("canopen-en", "Parameter 09-22: CAN Baud-Rate = 4 (1000K)"), trap_value="09-22: CAN Baud-Rate",
-        notes="EV 的鮑率由撥碼設定，不是參數。ev-ss-zh 的傳送速度清單少了 9600（corpus 已標「中英版不一致」），本題答案取 ev-com-en。",
+        notes="EV 的鮑率由撥碼設定，不是參數。原答案寫「Default 115200 bps」錯誤：115200 是 RS-232 欄的固定值，RS-485 沒有預設值（ev-com-en p2、ev-ss-en/zh、ev-um 皆未列 RS-485 預設）。2026-11-24 修正為 PASS 版：答案是「手冊未列預設」。ev-ss-zh 的傳送速度清單少了 9600（corpus 已標「中英版不一致」）。",
     ),
     dict(
         question="OMS2 的 CANBUS 站號是用撥碼開關還是參數設定？",
