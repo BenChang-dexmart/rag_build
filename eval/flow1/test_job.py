@@ -832,26 +832,38 @@ class TestLauncherData1(unittest.TestCase):
 
     def stopped(self, c: list[str], r) -> bool:
         """The launch stopped the host it was given: ssh shutdown, and the stop command printed."""
-        return bool([x for x in c if x.startswith("ssh ") and x.endswith(SHUTDOWN)]) and "aws ec2 stop-instances" in r.stdout
+        looked = [x for x in c if x.startswith("ssh ") and "job.lock" in x and x.endswith("exit 3; fi")]
+        return bool(looked and [x for x in c if x.startswith("ssh ") and x.endswith(SHUTDOWN)]) and "aws ec2 stop-instances" in r.stdout
 
-    def test_data1_every_refusal_with_the_host_up_stops_it_except_a_running_job(self):
-        for args, kw, rc in ((("21:15", "150"), {}, 2), (("20:99", "150"), {}, 2),  # minutes 0-59 only
+    def test_data1_cheap_refusals_never_connect_and_later_ones_stop_the_host_unless_a_job_holds_it(self):
+        for args, kw, rc in ((("21:15", "150"), {}, 2), (("20:99", "150"), {}, 2), (("21:00", "9"), {}, 2),  # format
                              (("21:00", "150"), {"now": (20, 45)}, 1),  # 15 min left < 22 needed
-                             (("21:00", "150"), {"now": (22, 40)}, 1),  # no start that spans 22:00
-                             (("21:00", "150"), {"UPLOAD_RC": "1"}, 1), (("21:00", "150"), {"SSH1_RC": "1"}, 1),
+                             (("21:00", "150"), {"now": (22, 40)}, 1)):  # no start that spans 22:00
+            for held in ("", "3"):  # review r2: a mistyped or late re-run beside a running job never touches the host
+                with self.subTest(args=args, kw=kw, held=held):
+                    r, c = self.launch("--upd1", "--gpu1", "--data1", *args, SSH1_RC=held or "0", **kw)
+                    self.assertEqual((r.returncode, c), (rc, []), r.stdout + r.stderr)  # nothing packed or sent
+                    self.assertIn("nothing was sent to the host", r.stdout)
+                    self.assertIn("aws ec2 stop-instances", r.stdout)
+        for args, kw, rc in ((("21:00", "150"), {"UPLOAD_RC": "1"}, 1), (("21:00", "150"), {"SSH1_RC": "1"}, 1),
                              (("21:00", "150"), {"SCP_RC": "1"}, 1), (("21:00", "150"), {"SSH2_RC": "4"}, 4)):
             with self.subTest(args=args, kw=kw):
                 r, c = self.launch("--upd1", "--gpu1", "--data1", *args, **kw)
                 self.assertEqual(r.returncode, rc, r.stdout + r.stderr)
                 self.assertTrue(self.stopped(c, r), c)
                 self.assertFalse([x for x in c if x.startswith("env ")])  # no watcher
-        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", SSH1_RC="3")  # a job owns the host
+        # a later refusal while a data1 job holds the lock: stop_host looks first and leaves the host alone
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", UPLOAD_RC="1", SSH1_RC="3")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("job running: not stopped", r.stdout)
+        self.assertFalse([x for x in c if x.endswith(SHUTDOWN)])
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", SSH1_RC="3")  # the precheck sees the job
         self.assertEqual(r.returncode, 3)
         self.assertIn("a job is running on the host", r.stdout)
         self.assertFalse([x for x in c if x.endswith(SHUTDOWN)] or [x for x in c if x.startswith("scp ")])
         r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150")  # success: the job owns the shutdown
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertFalse([x for x in c if x.startswith("ssh ") and x.endswith(SHUTDOWN)])
+        self.assertFalse([x for x in c if x.endswith(SHUTDOWN)])
         (self.repo / "index" / "lookup_v3.jsonl").write_text('{"id": 2}\n')  # not the pinned index
         r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150")
         self.assertEqual(r.returncode, 1)

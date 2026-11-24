@@ -173,13 +173,17 @@ SSH=(-i ~/.ssh/isaac_gpu -o BatchMode=yes -o ConnectTimeout=15)
 STOPCMD="AWS_PROFILE=isaac aws ec2 stop-instances --instance-ids i-0c69a8517c63b94f1 --region ap-northeast-1"
 stop_host() {  # data1 launch: the PM started the host for it; a refusal must not leave it running until 22:00
   trap - EXIT
+  local held=0  # review r2: a running data1 job (its lock held) owns the host and shuts it down itself
+  ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
+    "if [ -e $HOST/out/job.lock ] && ! flock -n $HOST/out/job.lock true; then exit 3; fi" || held=$?
+  if [ "$held" = 3 ]; then
+    echo "$NAME: job running: not stopped (the running job shuts the host down itself)"
+    return 0
+  fi
   echo "$NAME: the launch was refused with the host up: shutting it down (ssh sudo shutdown -h now)"
   ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 'sudo shutdown -h now' || echo "$NAME: the shutdown over ssh failed"
   echo "$NAME: confirm the host is stopped (and stop it if the line above failed): $STOPCMD"
 }
-if [ -n "$DATA1" ] && [ "${1:-}" != --local ]; then  # every exit but success and "a job is running" (3) stops the host
-  trap 'rc=$?; if [ "$rc" != 0 ] && [ "$rc" != 3 ]; then stop_host; fi; exit "$rc"' EXIT
-fi
 if [ "${1:-}" = --dry-run ]; then
   [ -z "$SEALED" ] || echo "sealed: matrix.py sets on $FACT and $SCEN (exist, parse, ids unique; counts and estimate only; cap >= estimate + 15)"
   echo "pack: matrix.py pack -> $TMPD/flow1_job.tgz (+ manifest); git archive HEAD -> $TMPD/engine.tgz"
@@ -199,10 +203,12 @@ if [ "${1:-}" != --local ]; then
   CAP=${2:-$CAP_DEFAULT}
   if ! [[ "$DEADLINE" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || [[ "$DEADLINE" > $LATEST ]]; then
     echo "$NAME launch refused: deadline is HH:MM (Taiwan), $LATEST at the latest"
+    [ -z "$DATA1" ] || echo "$NAME: nothing was sent to the host; if it was started for this launch, stop it: $STOPCMD"
     exit 2
   fi
   if ! [[ "$CAP" =~ ^[0-9]{2,3}$ ]] || [ "$((10#$CAP))" -lt 10 ] || [ "$((10#$CAP))" -gt 195 ]; then
     echo "$NAME launch refused: cap is minutes, 10 to 195"
+    [ -z "$DATA1" ] || echo "$NAME: nothing was sent to the host; if it was started for this launch, stop it: $STOPCMD"
     exit 2
   fi
   # the job's hard stop is the smaller of the cap and the time left to the deadline (gpu_flow1.sh, Taiwan = UTC-8)
@@ -210,8 +216,23 @@ if [ "${1:-}" != --local ]; then
   STOP=$(( LEFT < 10#$CAP ? LEFT : 10#$CAP ))
   if [ "$STOP" -lt 10 ]; then
     echo "$NAME launch refused: $LEFT min left before the $DEADLINE deadline (Taiwan); the job needs 10 at least"
+    [ -z "$DATA1" ] || echo "$NAME: nothing was sent to the host; if it was started for this launch, stop it: $STOPCMD"
     exit 1
   fi
+fi
+DATA1_FILES="eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl eval/overlap/dev_overlap.jsonl eval/table/dev_table.jsonl eval/sel/dev_sel.jsonl eval/mvp3_dev.jsonl eval/reason1/ai_dev.jsonl eval/graph1/dev_g3.jsonl eval/graph1/dev_g4.jsonl eval/graph1/dev_g5.jsonl"
+if [ -n "$DATA1" ] && [ "${1:-}" != --local ]; then
+  # review r2: the cheap local refusals (deadline, cap, estimate) come before any connection, so a mistyped or late
+  # re-run never touches the host (a running job included); only then does a refusal stop the host
+  # shellcheck disable=SC2086  # a list of paths without spaces
+  NEED0=$(( ($(cat $DATA1_FILES | grep -c .) * 9 + 59) / 60 + 20 ))
+  if [ "$STOP" -lt "$NEED0" ]; then
+    echo "$NAME launch refused: hard stop $STOP min (the smaller of cap $CAP and the $LEFT min left before $DEADLINE Taiwan) < $NEED0 min"
+    echo "$NAME: nothing was sent to the host; if it was started for this launch, stop it: $STOPCMD"
+    exit 1
+  fi
+  # every later exit but success and "a job is running" (3) stops the host (stop_host leaves a running job alone)
+  trap 'rc=$?; if [ "$rc" != 0 ] && [ "$rc" != 3 ]; then stop_host; fi; exit "$rc"' EXIT
 fi
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "$NAME launch refused: uncommitted changes (the session must be one recorded commit)"
@@ -271,8 +292,7 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
   echo "$NAME rows: $ROWS"
   if [ -n "$DATA1" ]; then  # dev2 measured 70 min from vLLM ready to the end for 473 questions: 9 s each, + 20 min
     # shellcheck disable=SC2086  # DEVSETS is a list of paths without spaces
-    NQ=$(cat $DEVSETS eval/mvp3_dev.jsonl eval/reason1/ai_dev.jsonl eval/graph1/dev_g3.jsonl eval/graph1/dev_g4.jsonl \
-      eval/graph1/dev_g5.jsonl | grep -c .)
+    NQ=$(cat $DATA1_FILES | grep -c .)
     NEED=$(( (NQ * 9 + 59) / 60 + 20 ))
     echo "$NAME estimate: $NQ questions -> $(( NEED - 20 )) min + 20 (model load, encode, rows, margin) = a hard stop of $NEED min needed"
     if [ -n "$DRY" ]; then  # before the host is started: the same rule, with 10 min more for the boot and the tunnel
