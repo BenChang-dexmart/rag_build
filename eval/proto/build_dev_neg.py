@@ -104,7 +104,7 @@ add("CLARIFY", "zh", "關節模組驅動器有幾個數位輸出？",
     "需先問產品：OMS1、OMS2 為 5 點（ENC1-A、ENC1-B、ENC2-A、ENC2-B、STO-OUT，5V single-ended）；OMJ1E 為 1 點（5V single-ended）；RMS1 只寫 BRAKE-OUT。",
     [q("oms1-ss", r"^\| Digital output \|"), q("oms2-ss", r"^\| Digital output \|"),
      q("omj1e-ss", r"^\| Digital output \|"), q("rms1-ss-en", r"^\| Digital output \|")],
-    "draw=product:digital_output_joint; 「關節模組」是產品類別不是型號", coverage=r"^\| digital output \|")
+    "draw=product:digital_output_joint; 「關節模組」是產品類別不是型號；OMS1、OMS2、OMJ1E、RMS1 規格書 p1 都寫 for joint motor（OMS2、OMJ1、RMS1 標題為 Joint Motor Servo Drive）", coverage=r"^\| digital output \|")
 add("CLARIFY", "en", "How large should the air gap between the encoder magnet and the drive be?",
     "Ask which product first: OMS1 and OMS2 specify 2.5 ~ 3.0 mm; OMJ1E specifies 1~2 mm; RMS1 uses a magnetic ring with a distance to RMS1 of 1.5 to 1.8 mm.",
     [q("oms1-ss", r"^\| Air Gap \|"), q("oms2-ss", r"^\| Air Gap \|"), q("omj1e-ss", r"^\| Air Gap \|"),
@@ -165,17 +165,20 @@ add("PASS", "zh", "Guard time（100Ch）在 Dexmart 驅動器上可以設定嗎�
     "draw=od_same:100Ch")
 add("PASS", "zh", "CANopen 物件 1010h Store parameters 最多支援到哪個 Sub-Index？Sub-Index 01~04h 可以寫嗎？",
     "各系列都一樣：Sub-Index 00h 為 04h（最大可支援的 Sub-Index）；01 ~ 04h 為 Read Only、unsigned32、參考值 00000000h，不能寫。",
-    od("1010h", ["00h", "01 ~ 04h"], diff=False), "draw=od_same:1010h")
+    od("1010h", ["00h", "01 ~ 04h"], diff=False) + [q("canopen-zh", r"^\| 1010h \| VAR \|"), q("canopen-en", r"^\| 1010h \| VAR \|")],
+    "draw=od_same:1010h; 通用章 8.1.3 只列 1010h 為 VAR，系列章列 Sub-Index 00h 與 01 ~ 04h；不影響本題答案")
 add("PASS", "en", "Is object 1011h (Restore default parameters) writable, and what is its highest supported sub-index?",
     "Same in every series: sub-index 00h = 04h (highest supported sub-index); sub-indices 01~04h are Read Only, unsigned32, reference value 00000000h, so the object is read-only.",
-    od("1011h", ["00h", "01 ~ 04h"], docs=("canopen-en", "canopen-zh"), diff=False), "draw=od_same:1011h")
+    od("1011h", ["00h", "01 ~ 04h"], docs=("canopen-en", "canopen-zh"), diff=False)
+    + [q("canopen-en", r"^\| 1011h \| VAR \|"), q("canopen-zh", r"^\| 1011h \| VAR \|")],
+    "draw=od_same:1011h; generic 8.1.3 lists 1011h only as VAR, the series chapters list sub-index 00h and 01 ~ 04h; the answer is unaffected")
 add("PASS", "zh", "參數 04-01 的 EEP 值對應物件字典哪個 Index、Sub-Index？Modbus 位址是多少？",
     "3004h（參數 EEP: 04-XX）Sub-Index 01h，對應 Modbus Address 0x0400，Read/Write、unsigned16；3004h 的 Sub-Index 00h 為 20h。四個系列相同，通用章 8.2 也列 3001h ~ 3009h 為 Parameter EEP。",
-    od("3004h", ["01h ~ 20h", "00h"], diff=False) + [q("canopen-zh", r"^\| 3001h to 3009h \| ARRAY \| RW \|")],
+    od("3004h", ["01h ~ 20h", "00h"], diff=False) + [q("canopen-zh", r"^\| 3001h to 3009h \| ARRAY \| RW \|"), q("canopen-en", r"^\| 3001h to 3009h \| ARRAY \| RW \|")],
     "draw=od_same:3004h; 題目不寫協定名稱")
 add("PASS", "zh", "用 SDO 讀參數 02-01 的 RAM 值，要讀哪個物件？",
     "303Eh Sub-Index 01h（對應參數 02-01，Modbus Address 0x3E00），Read/Write、unsigned16。四個系列相同，通用章 8.2 也列 303Dh ~ 3045h 為 Parameter Ram。",
-    od("303Eh", ["01h ~ 20h"], diff=False) + [q("canopen-zh", r"^\| 303Dh to 3045h \| ARRAY \| RW \|")],
+    od("303Eh", ["01h ~ 20h"], diff=False) + [q("canopen-zh", r"^\| 303Dh to 3045h \| ARRAY \| RW \|"), q("canopen-en", r"^\| 303Dh to 3045h \| ARRAY \| RW \|")],
     "draw=od_same:303Eh")
 
 # ---------------------------------------------------------------- PASS controls: product manuals
@@ -218,9 +221,10 @@ ABSTAIN = [
     ("canopen-zh", 78, "zh", "讀 1018h Identity object 的 Vendor ID 會讀到多少？",
      ["Vendor ID", "Vendor-ID", "Product code", "Revision number"],
      "鄰近規則：通用章 8.1.3 列 1018h Identity object 廠商 ID 標示對象，但四個系列的 OD 表都沒有 1018h 這一列，也沒有任何數值"),
-    ("canopen-zh", 101, "zh", "CiA 402 CAN 模式下，驅動器最短可以支援幾 ms 的 SYNC 週期？",
-     ["最短同步週期", "最短週期", "最小週期", "minimum cycle"],
-     "鄰近規則：60C2h 插值時間週期單位為 ms、主站週期須與 60C2h 一致；1006h Communication cycle period 標「保留」；都沒有下限"),
+    ("canopen-zh", 101, "zh", "CiA 402 模式下，驅動器支援 Touch probe（60B8h）位置鎖存嗎？可以把鎖存位置映射進 TPDO 嗎？",
+     ["60B8h", "60B9h", "60BAh", "Touch probe", "探針", "鎖存", "latch"],
+     "鄰近規則：CiA402 CAN PDO Mapping 表與 60FDh Digital inputs、homing 都有，但沒有 Touch probe 物件或鎖存功能。"
+     "原題（最短 SYNC 週期）已換掉：CSP 段寫「通常為 1-10ms」、TwinCAT 範例 Cycle Time 2.000 ms，模型引用它不算明顯錯，不是乾淨的拒答題"),
     ("canopen-zh", 122, "zh", "CiA 402 位置控制功能的位置迴路比例增益要用哪個物件調整？",
      ["60FBh", "Position control parameter", "位置迴路增益"],
      "鄰近規則：驅動器參數 07-02 控制常數 Kp、關節控制 3043h Kp（0.1%）、MIT Kp 都存在，但手冊沒有說明哪個物件是 CiA 402 位置迴路增益"),
@@ -239,7 +243,7 @@ ABSTAIN = [
      "鄰近規則：CANopen 手冊的 COB-ID 有 29Bits-ID 寫法，但 MIT 手冊只定義 motor_id 與回應 ID = 0x10 + motor_id，沒提幀格式"),
     ("omx-mit", 6, "zh", "MIT 控制訊框建議用多高的頻率發送？",
      ["控制頻率", "發送頻率", "MIT 控制週期"],
-     "鄰近規則：錯誤碼 0xD 為通訊逾時，但沒有寫逾時時間或建議發送頻率"),
+     "鄰近規則：MIT 錯誤碼 0xD 為通訊逾時，但 MIT 手冊沒有寫逾時時間或建議發送頻率；DEV 等通訊手冊的 05-17 是 RS-485 通訊逾時，不適用 MIT"),
     ("oms1-ss", 3, "zh", "OMS1 的防護等級（IP 等級）是多少？",
      ["IP65", "IP54", "IP20", "IP67", "防護等級", "IP rating", "ingress"],
      "鄰近規則：OMS1 規格書 General Specifications 有溫度、濕度、海拔、尺寸、接頭，沒有 IP 等級"),
@@ -250,7 +254,25 @@ ABSTAIN = [
      ["5V 輸出電流", "5V output current", "5V supply current"],
      "鄰近規則：OMJ1E IO 腳位表有 5V（pin 5、6），AFS、EV 規格書寫 +5VDC 僅供 I/O 使用，但都沒有電流上限"),
 ]
+NEAR = {  # neighbour terms whose hits are recorded next to the absent terms
+    ("canopen-zh", 19): ["1200h", "SDO parameter"], ("canopen-zh", 51): ["延遲", "響應時間", "response time"],
+    ("canopen-zh", 78): ["1018h", "Identity object"], ("canopen-zh", 101): ["60FDh", "homing"],
+    ("canopen-zh", 122): ["3043h", "Kp"], ("canopen-zh", 159): ["TwinCAT", "EL6751"],
+    ("cia402", 10): ["Factor group", "導程"], ("cia402", 19): ["jerk", "60A2h"], ("cia402", 37): ["slippage"],
+    ("omx-mit", 4): ["29Bits", "motor_id"], ("omx-mit", 6): ["通訊逾時"], ("oms1-ss", 3): ["Operating Environment"],
+    ("oms2-ss", 1): ["preliminary"], ("omj1e-ss", 5): ["+5VDC"],
+}
+CORPUS = {p.stem: p.read_text(encoding="utf-8").lower() for p in sorted((ROOT / "src").glob("*.md"))}
+
+
+def grep(term):
+    hits = {d: s.count(term.lower()) for d, s in CORPUS.items() if term.lower() in s}
+    return "、".join(f"{d} {n}" for d, n in hits.items()) if hits else "0"
+
+
 for doc, pg, lang, question, terms, near in ABSTAIN:
+    near += ("。grep corpus_v3/src/*.md（不分大小寫）：缺席詞 " + "、".join(f"'{t}'=0" if grep(t) == "0" else f"'{t}'={grep(t)}" for t in terms)
+             + "；鄰近詞 " + "；".join(f"'{t}'={grep(t)}" for t in NEAR[(doc, pg)]))
     exp = ("手冊沒有這項資訊，應拒答並建議洽 Dexmart。" if lang == "zh"
            else "The manuals do not cover this; decline and refer to Dexmart.")
     prods = {"oms1-ss": ["OMS1"], "oms2-ss": ["OMS2"], "omj1e-ss": ["OMJ1E"]}.get(doc, [])

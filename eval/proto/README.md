@@ -95,7 +95,7 @@
 
 重產：`python3 eval/proto/build_dev_neg.py && python3 eval/proto/check_dev_neg.py && python3 eval/proto/pdf_spot_neg.py`
 
-- `dev_neg.jsonl` sha256：`b080703196b5440e291cf75f903fc997d1daf0b43d754eb2170f97e6444ea6ca`
+- `dev_neg.jsonl` sha256：`22f6c97fab5a06d6d8b2530af61195ef6b157207073ff14015ba51c1b89c40ad`
 
 ## 抽題方式（`sample_neg.py`，`random.Random(20261125)`）
 
@@ -142,7 +142,7 @@
   - 「CAN 鮑率參數」題就是通用章與產品手冊不一致的情形：CANopen 手冊的 TwinCAT 範例寫 09-22，DEV 通訊手冊是 09-20，而 DEV 的 09-22 是保留。
 - **PASS 對照**：不寫產品；手冊每一處印出的值都相同，所以直接回答才對，反問就是過度保守。gold 列出每一處。
 - **ABSTAIN**：`abstain_terms` 由 checker 確認不出現在任何 src/*.md，`pdf_spot_neg.py` 也確認不出現在 28 份 PDF 全文。
-  - notes 寫了鄰近規則以及為什麼它不能回答本題。例如 60A2h Jerk factor 存在，但 60A4h Profile jerk 不存在；PV 狀態字 bit 13 有 Max slippage，但沒有設定門檻的物件。
+  - notes 寫了鄰近規則以及為什麼它不能回答本題，並附上 grep 紀錄：每個拒答詞的命中數（皆為 0）與鄰近詞在各文件的命中數。grep 紀錄由 `build_dev_neg.py` 每次重產時重新計算。例如 60A2h Jerk factor 存在，但 60A4h Profile jerk 不存在；PV 狀態字 bit 13 有 Max slippage，但沒有設定門檻的物件。
   - 有 3 題寫了產品（OMS1、OMS2、OMJ1E）。
 - **協定名稱的判斷**：checker 用 dev_proto 的 `PROTO_NAME` 再加上 RPDO／TPDO／SYNC／EMCY，因為原本的 regex 認不出「RPDO2」這種寫法。本組 16 題 CLARIFY 用兩種 regex 算出的結果相同，都是 8 題寫了協定名稱。
 
@@ -150,18 +150,18 @@
 
 `check_dev_neg.py`：**OK，0 錯誤**。
 
-- 306 筆 gold 引文都逐字出現在所標的頁面，涵蓋 25 份文件。
+- 312 筆 gold 引文都逐字出現在所標的頁面，涵蓋 25 份文件。
 - id 從 dn-001 起連號；`lang` 正確；題數 16／14／10。
 - sample_neg 抽到的每一項都剛好用一次；OD 題的第一筆 gold 是抽到那一組的列。
 - 產品題的 coverage 完整；14 題的拒答詞在全語料都沒出現。
 - 反向測試：分別把一條引文改錯字、刪掉 ev-um 的 gold、把拒答詞換成 6065h、把第一筆 gold 換頁、把抽籤鍵改成別的物件。checker 依序報出 `NOT_VERBATIM`、`COVERAGE_MISSING`、`ABSTAIN_TERM_FOUND`、`FIRST_GOLD_NOT_DRAWN_ROW`、`DRAWS_MISMATCH`，可見檢查有效。
 
-`pdf_spot_neg.py`：以同一個 seed 從 CLARIFY／PASS 抽 8 題（dn-001、002、008、011、013、015、017、018），逐筆比對 105 筆 gold 在 PDF 前一頁、同頁、後一頁的關鍵詞命中數。
+`pdf_spot_neg.py`：以同一個 seed 從 CLARIFY／PASS 抽 8 題（dn-001、002、008、011、013、015、017、018），逐筆比對 107 筆 gold 在 PDF 前一頁、同頁、後一頁的關鍵詞命中數。
 
-- 103 筆是同頁命中最多，2 筆與鄰頁同分，0 筆找不到。同分的兩筆已人工對 PDF 確認：
+- 105 筆是同頁命中最多，2 筆與鄰頁同分，0 筆找不到。同分的兩筆已人工對 PDF 確認：
   - OMJ1E p8 有「Air Gap 1~2 mm」；
   - EV-EN p2 有「Max. Peak Output Current *2 … 45」。
-- 46 個拒答詞在 28 份 PDF 全文中都沒有出現。
+- 49 個拒答詞在 28 份 PDF 全文中都沒有出現。
 
 ## 發現的問題（不在本組修）
 
@@ -177,3 +177,12 @@
 - 產品題池（`PRODUCT_DIFF`／`PRODUCT_SAME`）是人工分類後再抽籤，不像 OD 題池是程式判斷。
 - OD 題池比對英文備註時，只要求各章文字相同；zh 與 en 譯文是否同義是人工看過的，程式沒有比對。
 - OD 的 CLARIFY 有 7 題都是 PDO mapping 的單軸／雙軸差異，因為手冊中系列章參考值不同的地方幾乎都在這裡，題材集中。
+
+## 修正紀錄
+
+- 2026-11-24 第二版（審核前自查）：
+  - dn-030 原題「CiA 402 最短 SYNC 週期」改為 Touch probe（60B8h）題。原因是 CSP 段寫「控制器以固定週期（通常為 1-10ms）」，TwinCAT 範例也寫 Cycle Time 2.000 ms，引用這些數字回答不算明顯錯，所以不是乾淨的拒答題。
+  - ABSTAIN notes 加上程式產生的 grep 紀錄。
+  - PASS 題補齊通用章的引文：dn-018、dn-019 補 zh、en 的 8.1.3；dn-020、dn-021 補 en 的 8.2。
+  - dn-010 notes 註明四種關節模組驅動器的規格書 p1 都寫 for joint motor。
+  - dn-037 notes 註明 05-17 是 RS-485 通訊逾時，不適用 MIT。
