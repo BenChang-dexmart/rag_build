@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """dev_proto on a GPU run: mechanical status per question and the blind judges' input (no verdict here).
 
-usage: DEXRAG_MVP=3 python3 eval/proto/gpu_report.py MATRIX_JSONL OUT_DIR
+usage: DEXRAG_MVP=3 python3 eval/proto/gpu_report.py MATRIX_JSONL OUT_DIR [QUESTIONS_JSONL, default dev_proto.jsonl]
 
 Reads the dev_proto row's matrix.jsonl (step flow, engine.ask(question)) and eval/proto/dev_proto.jsonl. Writes
 OUT_DIR/report.json and OUT_DIR/judge_items.jsonl: one row per question with the question, expected answer, gold quotes
@@ -37,8 +37,8 @@ def kind(q):
     return "pass_protocol_name" if PROTO_NAME.search(q["question"]) else "pass_no_product_no_protocol_name"
 
 
-def main(matrix: Path, out: Path) -> None:
-    qs = [json.loads(s) for s in (HERE / "dev_proto.jsonl").read_text("utf-8").splitlines() if s.strip()]
+def main(matrix: Path, out: Path, questions: Path = HERE / "dev_proto.jsonl") -> None:
+    qs = [json.loads(s) for s in questions.read_text("utf-8").splitlines() if s.strip()]
     rows = {}
     for s in matrix.read_text("utf-8").splitlines():
         if s.strip():
@@ -87,4 +87,4 @@ def main(matrix: Path, out: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), *(Path(a) for a in sys.argv[3:4]))
