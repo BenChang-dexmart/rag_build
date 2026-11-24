@@ -411,25 +411,18 @@ class DemoEngine:
                 llm_s = time.perf_counter() - l0
                 ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
                 ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
-            # S3b (reviews/2026-11-24-fable-Simplify1-cpu3.md; off unless DEXRAG_S3B=1): an answer from Batch-1's inferred
-            # scope whose sentence cites a passage outside the question's own scope becomes the ask-back below
-            cited_product = (inferred is not None and bool(inferred["scope"]) and ans["status"] == "answer"
-                             and os.environ.get("DEXRAG_S3B") == "1"
-                             and not all(scope.in_scope(passages[cl["passage"] - 1], scope.named(question, []))
-                                         for cl in ans["claims"]))
             # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
-            trace = {"route": list(route), "gate": "cited_product" if cited_product else
-                     inferred["gate"] if inferred else (None if route else "no_route"),
+            trace = {"route": list(route), "gate": inferred["gate"] if inferred else (None if route else "no_route"),
                      "searched": inferred["searched"] if inferred else None,
                      "chunk_ids": [p.get("chunk_id") for p in passages] if route else [], "status": ans["status"],
                      "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text")}
                                  for d in ans.get("dropped") or []]}
             if inferred and inferred["scope"]:
-                if ans["status"] == "answer" and not cited_product:
+                if ans["status"] == "answer":
                     ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
                            + "\n" + ans["reply"],  # as reason.ask_live: a "我用 X" reply finds the question again
                            "state": {"pending": question, "candidates": list(inferred["families"]), "inferred": True}}
-                else:  # the inferred scope gave no answer, or S3b: the ask-back as before
+                else:  # the inferred scope gave no answer: the ask-back as before
                     ans = mvp4.answer({"id": "live", "question": question}, None, None)
             total_s = time.perf_counter() - t0
 

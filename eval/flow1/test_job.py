@@ -197,32 +197,6 @@ class TestJob(unittest.TestCase):
         self.assertFalse([x for x in runs if "--think" in x])
         self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
 
-    def test_s3b_rows_set_the_switch_for_their_own_steps_only(self):
-        """S3b session: row field 4 runs that row's verify, run and summary with DEXRAG_S3B=1; an outside value never
-        reaches a row; dev and dev_s3b both keep Complete-1."""
-        stubs(self.d, timeout='echo "${DEXRAG_S3B-unset} ${FLOW1_COMPLETE1-unset} $*" >> "${STUB_LOG%/*}/env.log"\n' + TIMEOUT)
-        (self.out / "x").mkdir(parents=True)  # summary.json older than matrix.jsonl: the summary step runs too
-        r = self.job("21:15", "195", FLOW1_FLOW="1", FLOW1_GATE2="1", DEXRAG_S3B="1",
-                     FLOW1_ROWS="dev_proto:dev_proto.json:,dev_proto_s3b:dev_proto.json::s3b,dev::,dev_s3b:::s3b")
-        self.assertEqual(r.returncode, 0, r.stderr)
-        py = "/home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py"
-        env = [x.split(" ", 2) for x in (self.d / "env.log").read_text().splitlines()]
-        rows = {}
-        for s3b, c1, cmd in env:
-            for step in ("verify", "run", "summary"):
-                if f"{py} {step}" in cmd and f"--out {self.out}/" in cmd:
-                    rows.setdefault(cmd.split("--out ")[1].split()[0].rsplit("/", 1)[1], []).append((step, s3b, c1))
-        names = ["dev_proto", "dev_proto_s3b", "dev", "dev_s3b"]
-        self.assertEqual(list(rows), names)
-        for name in names:
-            want = "1" if name.endswith("_s3b") else ""
-            self.assertEqual({s for _, s, _ in rows[name]}, {want}, rows[name])
-            self.assertIn(("run", want, "1" if name in ("dev", "dev_s3b") else ""), rows[name])
-        self.assertEqual({s for s, _, cmd in env if f"--out {self.out} " in cmd + " "}, {"unset"})  # the session verify
-        runs = [x for x in calls(self.d) if f"{py} run" in x]
-        self.assertTrue(runs[1].endswith(f"--flow --sets {self.root}/sealed/dev_proto.json"), runs[1])
-        self.assertTrue(runs[3].endswith("--flow"), runs[3])
-
     def test_truth1_replays_before_the_matrix_and_only_skips_it(self):
         """Truth-1 T7: FLOW1_TRUTH1 replays the dev input (and a sealed one under <root>/sealed) after vLLM is ready."""
         (self.d / "engine" / "eval" / "truth1").mkdir(parents=True)
@@ -658,44 +632,7 @@ class TestLauncherS2(unittest.TestCase):
         self.assertIn("FLOW1_NO_REF=1 FLOW1_TRUTH1=only setsid nohup bash gpu_flow1.sh", start)
         self.assertNotIn("sealed", start)
 
-    def test_s3b_launch_runs_each_dev_set_off_then_on_and_carries_no_sealed_file(self):
-        repo = self.d / "repo"  # a stand-in checkout: invented dev sets, the real matrix.py
-        (repo / "eval" / "proto").mkdir(parents=True)
-        (repo / "eval" / "flow1").symlink_to(REPO / "eval" / "flow1")
-        (repo / "index_mvp3").mkdir()
-        (repo / "index_mvp3" / "chunks.jsonl").write_text("{}\n")
-        for s, n in (("dev_proto", 3), ("dev_neg", 2)):
-            (repo / "eval" / "proto" / f"{s}.jsonl").write_text("".join(
-                json.dumps({"id": f"{s}-{i}", "question": "invented", "expected_gate": "CLARIFY"}) + "\n" for i in range(n)))
-        self.fact.unlink()  # nothing sealed is read: the session runs without the sealed files
-        self.scen.unlink()
-        r, c = self.launch("--upd1", "--s3b", "--dry-run", FLOW1_REPO=str(repo))
-        self.assertEqual((r.returncode, c), (2, []))  # --s3b only after --gpu1
-        rows = ("dev_proto:dev_proto.json:,dev_proto_s3b:dev_proto.json::s3b,dev_neg:dev_neg.json:,dev_neg_s3b:dev_neg.json::s3b,"
-                "dev_s3b:::s3b")
-        r, c = self.launch("--upd1", "--gpu1", "--s3b", "21:15", "180", FLOW1_REPO=str(repo), GIT_DEV_NEG="1")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("dev_proto: 3 questions; {'CLARIFY': 3}", r.stdout)
-        self.assertIn("dev_neg: 2 questions; {'CLARIFY': 2}", r.stdout)
-        check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
-        self.assertIn("/home/ubuntu/s3b/out/job.lock", check)
-        tmp = self.d / "tmp"
-        self.assertTrue(scp.endswith(f"{tmp}/flow1_job.tgz {tmp}/engine.tgz {tmp}/upd1_index.tgz {tmp}/sets/dev_neg.json "
-                                     f"{tmp}/sets/dev_proto.json ubuntu@127.0.0.1:/home/ubuntu/"), scp)
-        self.assertNotIn("mvp10", start + scp)
-        self.assertIn("mv dev_neg.json dev_proto.json /home/ubuntu/s3b/sealed/", start)
-        self.assertIn(f"FLOW1_GATE2=1 FLOW1_ROWS={rows} setsid nohup bash gpu_flow1.sh '21:15' '180'", start)
-        self.assertEqual(json.loads((tmp / "sets" / "dev_neg.json").read_text()),
-                         [["dev_neg", "/home/ubuntu/s3b/engine/eval/proto/dev_neg.jsonl"]])
-        self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/s3b/out", c)
-        r, c = self.launch("--upd1", "--gpu1", "--s3b", "21:15", "180", FLOW1_REPO=str(repo))  # HEAD has no dev_neg
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("s3b: eval/proto/dev_neg.jsonl is not in HEAD: its rows are skipped", r.stdout)
-        start = [x for x in c if x.split()[0] == "ssh"][-1]
-        self.assertIn("FLOW1_ROWS=dev_proto:dev_proto.json:,dev_proto_s3b:dev_proto.json::s3b,dev_s3b:::s3b setsid", start)
-        self.assertNotIn("dev_neg", start)
-
-    def test_dev2_launch_runs_four_dev_sets_then_dev_with_s3b_off_and_carries_no_sealed_file(self):
+    def test_dev2_launch_runs_four_dev_sets_then_dev_and_carries_no_sealed_file(self):
         repo = self.d / "repo"
         for d in ("proto", "sel", "overlap"):
             (repo / "eval" / d).mkdir(parents=True)
@@ -725,18 +662,24 @@ class TestLauncherS2(unittest.TestCase):
             self.assertEqual(r.returncode, 2, r.stdout)
             self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
 
-    def test_s3b_launch_refuses_every_sealed_part_before_anything_runs(self):
+    def test_dev2_launch_refuses_every_sealed_part_before_anything_runs(self):
         sealed = self.d / "sealed" / "truth1_input.jsonl"
         sealed.write_text('{"id": "s1"}\n')
-        for args, kw in ((("--upd1", "--gpu1", "--s3b", "--sealed", "21:15", "180"), {}),
-                         (("--upd1", "--gate2", "--gpu1", "--s3b", "21:15", "180"), {}),
-                         (("--upd1", "--gate2", "--gpu1", "--s3b", "--sealed", "--local"), {}),
-                         (("--upd1", "--gpu1", "--s3b", "21:15", "180"), {"TRUTH1_SEALED": str(sealed)})):
+        for args, kw in ((("--upd1", "--gpu1", "--dev2", "--sealed", "21:15", "180"), {}),
+                         (("--upd1", "--gate2", "--gpu1", "--dev2", "21:15", "180"), {}),
+                         (("--upd1", "--gate2", "--gpu1", "--dev2", "--sealed", "--local"), {}),
+                         (("--upd1", "--gpu1", "--dev2", "21:15", "180"), {"TRUTH1_SEALED": str(sealed)})):
             with self.subTest(args=args, kw=kw):
                 r, c = self.launch(*args, **kw)
                 self.assertEqual((r.returncode, c), (2, []), r.stdout + r.stderr)  # nothing read, packed or sent
-        r, _ = self.launch("--upd1", "--gpu1", "--s3b", "--sealed", "21:15", "180")
-        self.assertIn("launch refused: --s3b carries no sealed file", r.stdout)
+        r, _ = self.launch("--upd1", "--gpu1", "--dev2", "--sealed", "21:15", "180")
+        self.assertIn("launch refused: --dev2 carries no sealed file", r.stdout)
+
+    def test_the_s3b_session_is_gone(self):
+        """Fact-Table-1 (2026-11-24) removed S3b: --s3b is no session flag any more, so nothing is sent."""
+        r, c = self.launch("--upd1", "--gpu1", "--s3b", "--dry-run")
+        self.assertNotIn("s3b", r.stdout)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
 
     def test_dev_launch_has_no_sealed_part(self):
         r, c = self.launch("21:15", "150")
