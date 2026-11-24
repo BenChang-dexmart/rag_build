@@ -1,0 +1,10 @@
+| 題組 | 題數 | 產品＋canopen 題 | 其他題段落不同 |
+|---|---|---|---|
+| ai_dev | 48 | 0 | 0 |
+| dev_g3 | 30 | 0 | 0 |
+| dev_g4 | 30 | 0 | 0 |
+| dev_g5 | 21 | 0 | 0 |
+
+CPU-2b：129 題 route 不同時含產品與 canopen，段落（與 route）不同 0 題 → PASS []
+只有 gate 名稱改變（段落、route 相同；規格第 3 節的新名稱，不是規則）11 題：[('rd-032', 'product_off', 'top_product'), ('rd-033', 'multi_product', 'top_product'), ('rd-034', 'weak_evidence', 'top_product'), ('rd-042', 'product_off', 'top_product'), ('rd-044', 'product_off', 'top_product'), ('g3d-011', 'multi_product', 'top_product'), ('g3d-020', 'multi_product', 'top_product'), ('g5d-018', 'product_off', 'top_product'), ('g5d-019', 'weak_evidence', 'top_product'), ('g5d-020', 'product_off', 'top_product'), ('g5d-021', 'multi_product', 'top_product')]
+gate（after）: {('ai_dev', None): 43, ('ai_dev', 'top_product'): 5, ('dev_g3', None): 28, ('dev_g3', 'top_product'): 2, ('dev_g4', None): 30, ('dev_g5', None): 17, ('dev_g5', 'top_product'): 4}

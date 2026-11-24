@@ -1,7 +1,7 @@
 | 規則 | 量測值 | 結果 |
 |---|---|---|
 | 點名題 route 逐題相同 | 168／168 | PASS |
-| 點名題段落只在「產品＋協定」題少掉別系列章節 | 變動 4 題合規、1 題不合規 | FAIL |
+| 點名題段落只在「產品＋協定」題少掉別系列章節 | 變動 5 題合規、0 題不合規 | PASS |
 | dev150 PASS 答案頁在段落內（≥115，逐題不退步） | 115→115／120，退步 0 | PASS |
 | dev_proto 點名題逐題不退步 | 30 題，退步 0 | PASS |
 | dev_proto CLARIFY 為 top_product（全部） | 5／5；其餘 [] | PASS |
@@ -10,14 +10,13 @@
 | ABSTAIN 題的拒答詞出現在段落裡＝0 | 0（之前 0）[] | PASS |
 
 產品＋協定題的段落變動（id, 少掉, 補進）:
-  ('mvp3-020', ['L02461', 'canopen-en:CANopen-rev8-20260611:s054:c000'], ['canopen-zh:CANopen-rev8-20260115:s062:c000'])
+  ('mvp3-019', ['canopen-zh:CANopen-rev8-20260115:s056:c000', 'canopen-zh:CANopen-rev8-20260115:s072:c000', 'canopen-zh:CANopen-rev8-20260115:s040:c000', 'canopen-zh:CANopen-rev8-20260115:s040:c001', 'canopen-zh:CANopen-rev8-20260115:s056:c001', 'canopen-zh:CANopen-rev8-20260115:s072:c001'], ['canopen-zh:CANopen-rev8-20260115:s064:c001', 'canopen-en:CANopen-rev8-20260611:s062:c001', 'bvp-com-zh:UM-01-S0604-rev1.2:s029:c002', 'canopen-zh:CANopen-rev8-20260115:s063:c001', 'canopen-en:CANopen-rev8-20260611:s061:c001', 'canopen-zh:CANopen-rev8-20260115:s063:c000'])
+  ('mvp3-020', ['L02461', 'canopen-en:CANopen-rev8-20260611:s054:c000'], ['L00617', 'canopen-zh:CANopen-rev8-20260115:s062:c000'])
   ('dp-011', ['canopen-en:CANopen-rev8-20260611:s068:c000', 'canopen-en:CANopen-rev8-20260611:s069:c000'], ['canopen-en:CANopen-rev8-20260611:s034:c000', 'canopen-zh:CANopen-rev8-20260115:s077:c000'])
   ('dp-012', ['canopen-zh:CANopen-rev8-20260115:s056:c000', 'canopen-zh:CANopen-rev8-20260115:s072:c000', 'canopen-zh:CANopen-rev8-20260115:s064:c000', 'canopen-en:CANopen-rev8-20260611:s062:c000', 'canopen-zh:CANopen-rev8-20260115:s056:c001'], ['canopen-en:CANopen-rev8-20260611:s042:c000', 'canopen-zh:CANopen-rev8-20260115:s038:c002', 'canopen-zh:CANopen-rev8-20260115:s039:c000', 'canopen-zh:CANopen-rev8-20260115:s039:c002', 'canopen-en:CANopen-rev8-20260611:s041:c000'])
   ('dp-049', ['canopen-en:CANopen-rev8-20260611:s054:c000'], ['canopen-en:CANopen-rev8-20260611:s061:c001'])
 
-不合規的段落變動（id, route, 少掉, 補進）:
-  ('mvp3-019', ['bvp', 'canopen'], ['L00139', 'canopen-zh:CANopen-rev8-20260115:s056:c000', 'canopen-zh:CANopen-rev8-20260115:s072:c000', 'canopen-zh:CANopen-rev8-20260115:s040:c000', 'canopen-zh:CANopen-rev8-20260115:s040:c001', 'canopen-zh:CANopen-rev8-20260115:s056:c001', 'canopen-zh:CANopen-rev8-20260115:s072:c001'], ['canopen-zh:CANopen-rev8-20260115:s064:c001', 'canopen-en:CANopen-rev8-20260611:s062:c001', 'bvp-com-zh:UM-01-S0604-rev1.2:s029:c002', 'canopen-zh:CANopen-rev8-20260115:s063:c001', 'canopen-en:CANopen-rev8-20260611:s061:c001', 'canopen-zh:CANopen-rev8-20260115:s063:c000'])
-
 閘門分布（after，沒點名題）:
   {('mvp3_dev', 'CLARIFY', 'top_product'): 13, ('mvp3_dev', 'CLARIFY', 'generic'): 1, ('dev_proto', 'PASS', 'generic'): 36, ('dev_proto', 'PASS', 'top_product'): 2, ('dev_proto', 'ABSTAIN', 'top_product'): 3, ('dev_proto', 'CLARIFY', 'top_product'): 5}
-附加檢查：點名產品題範圍外段落 0；generic 題跨群組或範圍外 0；沒點名題 top10 前後不同 0。
+
+附加檢查（不是通過規則）：點名產品題範圍外段落 0 []；generic 題跨群組或範圍外 0 []；沒點名題 top10 前後不同 0／60 []

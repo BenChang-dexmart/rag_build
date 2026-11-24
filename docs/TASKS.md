@@ -68,6 +68,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [ ] 2026-11-24 GPU 開發場（Opus，批 1＋批 2，e6a4fbd）→ `docs/briefs/2026-11-24/gpu_dev1.result.md`
 - [ ] 2026-11-24 Simplify-1 路由＋閘門簡化（操作員 2026-11-24「那就把路由和閘門的規則簡化」「用fable模型去設計系統」）：規格 `docs/briefs/2026-11-24/spec_simplify1.md`（Fable）；Opus 實作 → `docs/briefs/2026-11-24/simplify1.result.md`
   - 2026-11-24 S1–S4、CPU-1、CPU-2 完成（CPU、假 LLM）：刪 `infer_scope.py`、`DEXRAG_INFER_PRODUCT`；測試 229 過、1 既有失敗；CPU-2 8 條過、1 條 FAIL（mvp3-019 少一筆在範圍內的英文 Lookup 列，因 `mvp4.exact` 先取 3 列再過濾，規格不改 mvp4）；dev_proto 沒點名正例 34→34、CLARIFY 5／5 與 13／14 反問。CPU-3 等 `gpu_dev1` 結果。待 rag-reviewer。
+  - 2026-11-24 修正輪（Fable 裁決 65dca55）：`mvp4.exact` 加 `keep`（取 3 列前過濾）；測試 230 過、1 既有失敗；CPU-2 九條全過（mvp3-019 保有 L00139）；CPU-2b ai_dev／g3／g4／g5 129 題段落逐題相同（0 變動）；附加檢查移入 compare.py。CPU-3 仍等 `gpu_dev1`。
   - PM 兩版草稿（全搜＋前五名、適用表＋模型反問）都不採用，第一位開發 agent 未 commit 即停。
   - 待操作員／工程部：M0X、OMSX 各含哪些系列（M0X 是否 M1、OMSX 是否含 OMS2）。
 - [x] 2026-11-24 Gate-3 出題（Opus，新出題者；PM 不讀內容）→ `/data/gate3-sealed/`（唯讀，README 有全文 sha256）

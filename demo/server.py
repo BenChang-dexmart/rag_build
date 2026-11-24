@@ -286,10 +286,8 @@ class DemoEngine:
             hits = own_manual_first(hits, route)
             top10 = [c["chunk_id"] for _, c in hits]
             ids = mvp4.widen(top10, self.by_id)
-            exact = mvp4.exact(question, route, ids, self.by_id)
-            if product:  # S2: the Lookup rows too
-                exact = [x for x in exact if scope.in_scope(mvp4.passage(x, self.by_id), names)]
-            ids = exact + ids
+            keep = (lambda x: scope.in_scope(mvp4.passage(x, self.by_id), names)) if product else None  # S2: Lookup rows too
+            ids = mvp4.exact(question, route, ids, self.by_id, keep) + ids
             passages = [mvp4.passage(c, self.by_id) for c in ids]
             return route, ids, passages
         finally:

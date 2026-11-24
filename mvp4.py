@@ -89,14 +89,16 @@ def lookup_recs() -> dict[str, dict]:
     return {r["id"]: r for r in lookup_v3.load() if r["kind"] == "table"}
 
 
-def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, dict]) -> list[str]:
+def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, dict], keep=None) -> list[str]:
     """PH-11: the Lookup-2 rows the question names (routed products only), as passages of their own ahead of the
-    retrieved ones; at most 3, none on a page a retrieved chunk already holds for that manual."""
+    retrieved ones; at most 3, none on a page a retrieved chunk already holds for that manual. `keep` (row id -> bool,
+    Simplify-1 S2) leaves rows out before the cut to 3, so a row left out takes no place."""
     import lookup_v3
     if not (LOOKUP and products and lookup_v3.keys(question)):
         return []
     held = {(by_id[c]["doc_id"], p) for x in ids for c in x.split("+") for p in range(by_id[c]["pages"][0], by_id[c]["pages"][-1] + 1)}
-    hits = [r for r in lookup_v3.lookup(question, list(lookup_recs().values()), set(products)) if (r["doc_id"], r["page"]) not in held]
+    hits = [r for r in lookup_v3.lookup(question, list(lookup_recs().values()), set(products))
+            if (r["doc_id"], r["page"]) not in held and (keep is None or keep(r["id"]))]
     other, seen, rank = "-en" if lang(question) == "zh" else "-zh", collections.Counter(), {}
     for r in hits:  # rows of the question's language first, then one row per product in turn
         rank[r["id"]] = (r["doc_id"].endswith(other), seen[r["product"]])

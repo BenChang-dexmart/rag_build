@@ -284,7 +284,9 @@ class Batch1SharedManual(unittest.TestCase):
         rows = {r: mvp4.passage(r, CHUNKS) for r in mvp4.lookup_recs() if r.startswith("L")}
         bvp_row = next(r for r, x in rows.items() if x["doc_id"] == "canopen-zh" and "series:BVP" in scope.passage_scope(x))
         dev_row = next(r for r, x in rows.items() if x["doc_id"] == "canopen-zh" and "series:DEV" in scope.passage_scope(x))
-        with patch.object(mvp4, "exact", lambda *a: [bvp_row, dev_row]):
+        def exact(q, route, ids, by_id, keep=None):  # the rows the lookup finds; S2 passes keep
+            return [x for x in (bvp_row, dev_row) if keep is None or keep(x)]
+        with patch.object(mvp4, "exact", exact):
             route, ids, _ = server.DemoEngine.retrieve_chunks(e, "DEV 的 CANopen heartbeat 物件是哪個索引？")
         self.assertEqual(route, ["canopen", "dev"])
         parts = {c for x in ids for c in x.split("+")}
@@ -292,6 +294,22 @@ class Batch1SharedManual(unittest.TestCase):
         self.assertNotIn(bvp_row, ids)
         self.assertIn(dev_row, ids)
         self.assertTrue({SYNC["chunk_id"], DEV_OD["chunk_id"]} <= parts)
+
+    def test_lookup_rows_left_out_take_no_place(self):
+        q = "CANopen 文件裡 BVP 的 3001h:01h 對應參數 01-01，Modbus address 是多少？"
+        route, names = RULE.route(q), scope.named(q, RULE.route(q))
+        self.assertEqual(route, ["bvp", "canopen"])
+        keep = lambda x: scope.in_scope(mvp4.passage(x, CHUNKS), names)  # noqa: E731
+        self.assertEqual(mvp4.exact(q, route, [], CHUNKS, None), mvp4.exact(q, route, [], CHUNKS))  # default: as before
+        everything = mvp4.exact(q, route, [], CHUNKS)
+        with patch.object(mvp4, "LOOKUP_MAX", 1000):
+            candidates = mvp4.exact(q, route, [], CHUNKS)
+        inside = [x for x in candidates if keep(x)]
+        self.assertTrue(len(inside) >= mvp4.LOOKUP_MAX and len(inside) < len(candidates))  # the case is real
+        got = mvp4.exact(q, route, [], CHUNKS, keep)
+        self.assertEqual(len(got), mvp4.LOOKUP_MAX)
+        self.assertTrue(all(keep(x) for x in got))
+        self.assertNotEqual(got, [x for x in everything if keep(x)])  # cut-then-filter would have lost places
 
     def test_protocol_only_routes_are_not_filtered(self):
         from demo import server

@@ -1,6 +1,7 @@
 """Simplify-1 CPU-2 (spec_simplify1 section 6): the pass rules on two probe.py runs, HEAD (before) and the change (after).
 
-  python3 eval/simplify1/compare.py BEFORE.json AFTER.json
+  python3 eval/simplify1/compare.py BEFORE.json AFTER.json            CPU-2 rules and the extra checks
+  python3 eval/simplify1/compare.py --cpu2b BEFORE.json AFTER.json    CPU-2b: same passages unless product + canopen
 
 Named = the rule route is not empty (a product or a protocol). Sent = the fact route reached the model (route not
 empty). Prints each rule with its value and PASS/FAIL, then the per-question lists the rules ask for.
@@ -85,6 +86,7 @@ def main(before: str, after: str) -> None:
     terms = [(k[1], a[k]["abstain_terms_in_context"]) for k in ab if a[k]["abstain_terms_in_context"]]
     rule("ABSTAIN 題的拒答詞出現在段落裡＝0", f"{len(terms)}（之前 {sum(bool(b[k]['abstain_terms_in_context']) for k in ab)}）{terms}", not terms)
 
+    extra(b, a, psg)
     print("| 規則 | 量測值 | 結果 |\n|---|---|---|")
     for name, value, ok in rules:
         print(f"| {name} | {value} | {'PASS' if ok else 'FAIL'} |")
@@ -98,12 +100,58 @@ def main(before: str, after: str) -> None:
     print("\n閘門分布（after，沒點名題）:")
     import collections
     print(" ", dict(collections.Counter((k[0], a[k]["expected_gate"], a[k]["gate"]) for k in a if not a[k]["rule_route"])))
+    print("\n" + "\n".join(EXTRA))
+
+
+EXTRA = []
+
+
+def extra(b: dict, a: dict, psg) -> None:
+    """Extra checks, not pass rules: the final passages (Lookup rows and twins too) of the after run."""
+    named_leak, generic_leak, top_diff = [], [], []
+    for k, r in a.items():
+        q = questions[k]
+        if any(f not in scope.PROTOCOL_FAMILIES for f in r["rule_route"]):
+            n = scope.named(q, r["rule_route"])
+            named_leak += [(k[1], c) for c in r["chunk_ids"] if not scope.in_scope(psg(c), n)]
+        if r["gate"] == "generic":
+            n = scope.named(q, [])
+            if len({scope._group(scope.family(psg(c))) for c in r["chunk_ids"]}) > 1:
+                generic_leak.append((k[1], "groups"))
+            generic_leak += [(k[1], c) for c in r["chunk_ids"] if not scope.in_scope(psg(c), n)]
+        if not r["rule_route"] and r["top10"] != b[k]["top10"]:
+            top_diff.append(k[1])
+    EXTRA.append(f"附加檢查（不是通過規則）：點名產品題範圍外段落 {len(named_leak)} {named_leak}；generic 題跨群組或範圍外 "
+                 f"{len(generic_leak)} {generic_leak}；沒點名題 top10 前後不同 "
+                 f"{len(top_diff)}／{sum(not r['rule_route'] for r in a.values())} {top_diff}")
+
+
+def cpu2b(before: str, after: str) -> None:
+    """CPU-2b (spec section 6, Fable 2026-11-24): a question whose route does not hold both a product and canopen keeps
+    the same passages."""
+    b = {(r["set"], r["id"]): r for r in json.load(open(before, encoding="utf-8"))}
+    a = {(r["set"], r["id"]): r for r in json.load(open(after, encoding="utf-8"))}
+    assert b.keys() == a.keys(), "different question lists"
+    both = lambda rt: "canopen" in rt and any(f not in scope.PROTOCOL_FAMILIES for f in rt)  # noqa: E731
+    ks = [k for k in a if not both(a[k]["rule_route"])]
+    diff = [k for k in ks if (b[k]["chunk_ids"], b[k]["route"]) != (a[k]["chunk_ids"], a[k]["route"])]
+    renamed = [(k[1], b[k]["gate"], a[k]["gate"]) for k in ks if k not in diff and b[k]["gate"] != a[k]["gate"]]
+    import collections
+    print("| 題組 | 題數 | 產品＋canopen 題 | 其他題段落不同 |\n|---|---|---|---|")
+    for s in sorted({k[0] for k in a}):
+        print(f"| {s} | {sum(k[0] == s for k in a)} | {sum(k[0] == s and both(a[k]['rule_route']) for k in a)} | "
+              f"{sum(k[0] == s for k in diff)} |")
+    print(f"\nCPU-2b：{len(ks)} 題 route 不同時含產品與 canopen，段落（與 route）不同 {len(diff)} 題 → "
+          f"{'PASS' if not diff else 'FAIL'} {[k[1] for k in diff]}")
+    print(f"只有 gate 名稱改變（段落、route 相同；規格第 3 節的新名稱，不是規則）{len(renamed)} 題：{renamed}")
+    print("gate（after）:", dict(collections.Counter((k[0], a[k]["gate"]) for k in a)))
 
 
 def _questions() -> dict:
     root = Path(__file__).resolve().parents[1]
     out = {}
-    for f in (root / "mvp3_dev.jsonl", root / "proto" / "dev_proto.jsonl"):
+    for f in (root / "mvp3_dev.jsonl", root / "proto" / "dev_proto.jsonl", root / "reason1" / "ai_dev.jsonl",
+              root / "graph1" / "dev_g3.jsonl", root / "graph1" / "dev_g4.jsonl", root / "graph1" / "dev_g5.jsonl"):
         for x in f.read_text("utf-8").splitlines():
             if x.strip():
                 q = json.loads(x)
@@ -114,4 +162,5 @@ def _questions() -> dict:
 questions = _questions()
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    args = [x for x in sys.argv[1:] if not x.startswith("--")]
+    cpu2b(*args[:2]) if "--cpu2b" in sys.argv else main(*args[:2])

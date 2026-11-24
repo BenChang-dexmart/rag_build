@@ -1046,6 +1046,7 @@
   "chunk_ids": [
    "L00398",
    "L02246",
+   "L00139",
    "canopen-zh:CANopen-rev8-20260115:s064:c002",
    "canopen-en:CANopen-rev8-20260611:s062:c002",
    "canopen-zh:CANopen-rev8-20260115:s064:c000",
@@ -1202,6 +1203,7 @@
   "chunk_ids": [
    "L02136",
    "L02247",
+   "L00617",
    "canopen-zh:CANopen-rev8-20260115:s064:c001",
    "canopen-en:CANopen-rev8-20260611:s062:c001",
    "canopen-zh:CANopen-rev8-20260115:s062:c002",
