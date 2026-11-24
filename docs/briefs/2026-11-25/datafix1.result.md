@@ -103,3 +103,33 @@ dev-com-en 4061h、4A61h、3D1Ch、交互參照 ×2 頁、05-05 ~ 05-06 三格�
 
 - `eval/data_audit/datafix.py`：本表量測。
 - `eval/data_audit/sync_parts_quotes.py`：src 清理後同步 `eval/graph1/parts_r2` 引文（只換空白差異，或同頁同 key 唯一列、數字相同且 97 % 相同者；本次 18＋4 條，0 條留下）。
+
+## 七、審核後修正（rag-reviewer 2026-11-25 有條件通過，`reviews/2026-11-25-DataFix1.md`）
+
+**🟡 Lower 列上方仍印 Bit 15…Bit 8**：lookup 記錄多一個 `subhead`（子表頭列的手冊原印），`mvp4.passage` 依「上層表頭 → 子表頭 → 資料列」三列印出，三列都是原印文字，引文比對不受影響；`header` 仍為原印。共 7 列帶子表頭：L00011、L03636、L03638、L03932、L03934、L04903、L04905。例（L00011）：
+
+```
+| Register (hex) |  | Bit 15 | … | Bit 8 |
+| 1400h | Lower | Bit 7 | Bit 6 | … | Bit 0 |
+| 1400h | Lower | NET-X7 | NET-X6 | … | NET-X0 |
+```
+
+測試 `test_ft1_column_pairs_under_a_two_row_header` 加上：L00011 第二行是 Bit 7…Bit 0 子表頭、第三行是 Lower 資料列；所有帶 `subhead` 的列第二行都是自己的子表頭；Lower 列的引文仍找得到。
+
+**C7（`mvp4.check` 逐句重放，HEAD 版 `eval/facttable1/replay.py` 複本，三場 gpu1／s3b／dev2）**：工作區的 replay.py 是暫停中的未提交版本，執行會 KeyError，所以改用 HEAD 版副本（只補「段落已不存在」分支缺的欄位）。
+
+| | 前（HEAD 快照） | 後 |
+|---|---|---|
+| 留下的句子被 check 找回 | 521／521 | 479／521 |
+| 段落標題行數字與 FT-1 前相同 | 336／336 | 308／308 |
+| 段落文字順序相同 | 336／336 | 287／308 |
+
+- 沒找回的 42 句全部是 id 變動，不是 check 行為改變：40 句引用的 chunk id 已不存在（m1-um-en 重切，ev-com-en s016:c001、s025:c002 因續格文字移回表格而重切）；2 句（g5d-005）引用的 `L04686` 因 ev-um p20 修正後新增 `3F0Fh` 記錄，同一列現在是 `L04687`，換回後兩句都對到 ev-um p25。段落還在的句子，結果與前完全相同。
+- 段落文字有 21 題不同，是 CiA 402 標籤、註解行、子表頭行與 chunk 文字變動，屬預期。
+- 這些舊 GPU 回答在 GPU 重編、重跑後才能完整重放。
+
+**DA-08 ev-ss-en PDF 目視**（pdftoppm p19、p20）：PDF p19 頁底印「• Horizontal Installation」，水平安裝圖在 p20 上半；md 的 9 個數值（176.50、167.20 ±0.30、145.70、(2.00)、49.30 ±0.30、102.80、(28.90)、Ø6.00、45.50）都是 p20 圖上的尺寸標註，PDF 沒有印尺寸名稱，所以第一欄空白是忠實的。條列仍在 `<!-- page 20 -->` 之前（頁碼正確），現在直接接著 p20 數值表。
+
+**PM 決定**：DF1-18 lc1-com p14「加速」→「減速」維持修正。
+
+重建後：lookup 5225、graph_r 2369、graph_r2 817（0 掉落）；CPU 套件 477 過，只剩既有 run12；chunk 文字沒有變（變動 id 仍是 128 個）。

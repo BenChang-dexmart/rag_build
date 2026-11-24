@@ -196,10 +196,12 @@ def twins(ids: list[str], by_id: dict[str, dict]) -> list[str]:
 
 def passage(cid: str, by_id: dict[str, dict]) -> dict:
     """The chunk, or for 'a+b' chunk a with b's text appended and the page span of both."""
-    if cid.startswith("L"):  # a Lookup-2 row: its table header and the row, as the manual prints them
+    if cid.startswith("L"):  # a Lookup-2 row: its table header (and sub-header row) and the row, as the manual prints them
         r = lookup_recs()[cid]
         title = next(c["title"] for c in by_id.values() if c["doc_id"] == r["doc_id"])
         text = "| " + " | ".join(r["header"]) + " |\n| " + " | ".join(r["row"]) + " |"
+        if r.get("subhead"):  # DA-04 review: a second header row (Bit 7 … Bit 0) printed between them, as in the manual
+            text = text.replace("\n", "\n| " + " | ".join(r["subhead"]) + " |\n", 1)
         pages = r.get("pages") or [r["page"], r["page"]]  # Data-Fix-1 DA-05: a row continued on the next page
         if r.get("notes"):  # DA-09: the note lines printed under the row's table
             text += "\n" + "\n".join(r["notes"])

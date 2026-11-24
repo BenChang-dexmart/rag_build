@@ -91,9 +91,9 @@ def numbered(names: list[str]) -> list[str]:
 def records(doc: str) -> list[dict]:
     """Every identifier-keyed row of one manual, in file order. `header` is the table header as printed; `names` (only
     when it differs) are the column names a row's cells pair with: a sub-header row's Bit names (DA-04), repeated names
-    numbered (DA-07). Sub-header rows are kept with `drop` (build numbers then removes them); a row with an empty key
-    cell that opens a table right after a page break continues the last row of the table before it (`carry`, merged
-    by build); note lines right under a table (*, ※, 註, Note) go to every row of that table as `notes` (DA-09)."""
+    numbered (DA-07); `subhead` is the printed sub-header row the Bit names come from. Sub-header rows are kept with
+    `drop` (build numbers then removes them); a row with an empty key cell that opens a table right after a page break
+    continues the last row of the table before it (`carry`, merged by build); note lines right under a table (*, ※, 註, Note) go to every row of that table as `notes` (DA-09)."""
     lines = (SRC / f"{doc}.md").read_text("utf-8").split("\n")
     page, heading, out = 0, "", []
     carry, gap_clean = None, False  # last record of the previous table; only blank lines / page markers since it
@@ -119,7 +119,7 @@ def records(doc: str) -> list[dict]:
             i += 2
             prev = carry if gap_clean and carry and len(carry["row"]) == len(head) else None
             last: list[str] = prev["key"] if prev else []
-            first, table = True, []
+            first, table, subrow = True, [], None
             while i < len(lines) and (lines[i].startswith("|") or lines[i].startswith("<!-- page")):
                 if m := re.match(r"<!-- page (\d+) -->", lines[i]):
                     page = int(m.group(1)); i += 1; continue
@@ -129,6 +129,7 @@ def records(doc: str) -> list[dict]:
                 cont = not row or not row[0].strip("* ")  # merged key cell: the row belongs to the key above
                 sub = subheader(row)
                 if sub:  # the Bit names of the rows that follow it
+                    subrow = row
                     names = numbered([c.strip() if j and BIT_NAME.fullmatch(c.strip()) else head[j]
                                       for j, c in enumerate(row[:len(head)])] + head[len(row):])
                 if first and prev and not k and not any(row):  # an empty row opening the page carries nothing
@@ -141,6 +142,8 @@ def records(doc: str) -> list[dict]:
                         r["drop"] = True  # numbered, then removed by build (its record number stays taken)
                     elif names != head:
                         r["names"] = names
+                        if subrow:  # the printed sub-header row the names come from (shown above the row)
+                            r["subhead"] = subrow
                     if first and prev and not k and not sub:
                         r["carry"] = True
                     table.append(r)

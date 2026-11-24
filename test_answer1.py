@@ -392,6 +392,18 @@ class FactTable1Labels(unittest.TestCase):
         text = mvp4.messages("BVP 1400h 的 NET-X7 在哪個 bit？", [mvp4.passage("L00011", CHUNKS)])[1]["content"]
         self.assertIn("Bit 7=NET-X7", text)
         self.assertNotIn("Bit 15=NET-X7", text)
+        # review 2026-11-25 🟡: the table text shows the printed sub-header (Bit 7 … Bit 0) right above the Lower row,
+        # so the header lines never contradict the 欄名=值 line; `header` metadata stays as printed
+        lines = mvp4.passage("L00011", CHUNKS)["text"].split("\n")
+        self.assertIn("Bit 15", lines[0])
+        self.assertEqual(lines[1], "| 1400h | Lower | Bit 7 | Bit 6 | Bit 5 | Bit 4 | Bit 3 | Bit 2 | Bit 1 | Bit 0 |")
+        self.assertTrue(lines[2].startswith("| 1400h | Lower | NET-X7 |"))
+        self.assertIn("Bit 15", recs["L00011"]["header"][2])
+        for rid, r in recs.items():  # every row named from a sub-header shows that sub-header above it
+            if r.get("subhead"):
+                self.assertEqual(mvp4.passage(rid, CHUNKS)["text"].split("\n")[1], "| " + " | ".join(r["subhead"]) + " |")
+        claim = {"passage": 1, "quote": "| 1400h | Lower | NET-X7 | NET-X6 |", "text": "見手冊"}
+        self.assertIsInstance(mvp4.check(claim, [mvp4.passage("L00011", CHUNKS)]), tuple)
         self.assertNotIn(lookup_row("canopen-zh", "1601h", "30520108h"), mvp4.no_pairs())  # a one-row header keeps it
 
     def test_datafix1_lookup_rows_merged_numbered_and_noted(self):
