@@ -381,6 +381,16 @@ class FactTable1Labels(unittest.TestCase):
         for line in ("參考值=30520108h", "[適用：DEV 系列｜第 9 章 DEV OD]"):  # prompt rule 8: never the added lines
             self.assertEqual(mvp4.check(row | {"quote": line}, [p]), "quote not in passage")
 
+    def test_ft1_no_column_pairs_under_a_two_row_header(self):
+        # bvp-com-en 1400h: header Bit 15..8, the Lower row's own sub-header (L00010) says Bit 7..0, so L00011 must not
+        # print Bit 15=NET-X7 (reviews/2026-11-24-FactTable1-code.md)
+        self.assertEqual(mvp4.lookup_recs()["L00011"]["row"][2], "NET-X7")
+        self.assertTrue({"L00010", "L00011"} <= mvp4.no_pairs())
+        text = mvp4.messages("BVP 1400h 的 NET-X7 在哪個 bit？", [mvp4.passage("L00011", CHUNKS)])[1]["content"]
+        self.assertIn("NET-X7", text)
+        self.assertNotIn("=NET-X7", text)
+        self.assertNotIn(lookup_row("canopen-zh", "1601h", "30520108h"), mvp4.no_pairs())  # a one-row header keeps it
+
     def test_ft1_labels_from_the_registry_only(self):
         self.assertEqual(scope.label(mvp4.passage(lookup_row("canopen-zh", "100Ch", "0000h"), CHUNKS), chapter=True),
                          "DEV 系列｜第 9 章 DEV OD")

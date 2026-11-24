@@ -89,6 +89,31 @@ def lookup_recs() -> dict[str, dict]:
     return {r["id"]: r for r in lookup_v3.load() if r["kind"] == "table"}
 
 
+SUBHEADER_CELL = re.compile(r"bit\s*\d+|upper|lower|上位|下位", re.I)
+
+
+def _subheader(r: dict) -> bool:
+    """A row whose cells past the key are all sub-header words (Bit n, Upper / Lower, 上位 / 下位): the second header row
+    of a two-row table header, which lookup_v3 keeps as a data row."""
+    cells = [c.strip() for c in r["row"][1:] if c.strip()]
+    return bool(cells) and all(SUBHEADER_CELL.fullmatch(c) for c in cells)
+
+
+@functools.cache
+def no_pairs() -> frozenset[str]:
+    """FT-1 review (reviews/2026-11-24-FactTable1-code.md 🟡 1): Lookup rows whose 欄名=值 line would pair a cell with
+    the wrong column name, so block() leaves the line out: a header with an empty or repeated name, a sub-header row,
+    or a row after a sub-header row of the same table (same manual, page and header)."""
+    out, prev = set(), None
+    for rid, r in lookup_recs().items():
+        names = [h.strip() for h in r["header"]]
+        same = prev is not None and (prev["doc_id"], prev["page"], prev["header"]) == (r["doc_id"], r["page"], r["header"])
+        if not all(names) or len(set(names)) < len(names) or _subheader(r) or (same and _subheader(prev)):
+            out.add(rid)
+        prev = r
+    return frozenset(out)
+
+
 def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, dict], keep=None) -> list[str]:
     """PH-11: the Lookup-2 rows the question names (routed products only), as passages of their own ahead of the
     retrieved ones; at most 3, none on a page a retrieved chunk already holds for that manual. `keep` (row id -> bool,
@@ -186,8 +211,8 @@ def block(i: int, c: dict) -> str:
     head = f"[{i}] {c['title']} / {c.get('section_title') or ''} (pages {c['pages'][0]}-{c['pages'][-1]})"
     row = lookup_recs().get(c.get("chunk_id") or "") if str(c.get("chunk_id") or "").startswith("L") else None
     if row:
-        pairs = "；".join(f"{h}={v}" for h, v in zip(row["header"], row["row"]) if v.strip())
-        return f"{head}\n[適用：{scope.label(c, chapter=True)}]\n{c['text']}\n{pairs}"
+        pairs = "" if row["id"] in no_pairs() else "\n" + "；".join(f"{h}={v}" for h, v in zip(row["header"], row["row"]) if v.strip())
+        return f"{head}\n[適用：{scope.label(c, chapter=True)}]\n{c['text']}{pairs}"
     applies = scope.label(c)
     return f"{head}{'｜適用：' + applies if applies else ''}\n{c['text']}"
 

@@ -97,3 +97,13 @@ C2 被丟的 8 句（無後備）：
 
 - `reviewer`：FT-1 與刪 S3b 的程式改動（`scope.py`、`mvp4.py`、`claims_system.txt`、`demo/server.py`、`test_answer1.py`、`flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/test_job.py`）。
 - `rag-reviewer`：三個「不上」判定是否符合規格第 6 節的後備條文；S3b 提前刪除是否可接受。
+
+## 補充：FT-1 審核 🟡 1 修正（2026-11-24，`reviews/2026-11-24-FactTable1-code.md`）
+
+- 問題：兩列表頭的表（1400h 的 Upper／Lower）第二列表頭被 lookup_v3 當成資料列，`欄名=值` 行把資料配到錯的欄名（L00011 印出 `Bit 15=NET-X7`，手冊是 Bit 7）。
+- 修法（`mvp4.no_pairs()`、`block()`）：下列 Lookup 列**不印** `欄名=值` 行，表頭列、資料列、`[適用：…]` 行照舊：表頭有空欄名或重複欄名；本列是子表頭（鍵格以外的格全是 `Bit n`／`Upper`／`Lower`／`上位`／`下位`）；同表（同手冊、同頁、同表頭）的前一列是子表頭。
+- 讀法：審核建議只寫「前一列像子表頭」；子表頭列本身（L00008、L00010 等）也會印出 `Bit 15=Bit 7` 這種錯配，所以一併不印。
+- 不印的列：5226 筆表格列中 **34 筆**（理由可重疊：表頭空欄名 17、欄名重複 25、子表頭列 8、子表頭後一列 8）；審核點名的 L00011、L03638、L03934、L04904 都在內。代價：L00009（`Bit 15=NET-X15`，配對其實正確）也不印。
+- 測試：`test_answer1.py::FactTable1Labels::test_ft1_no_column_pairs_under_a_two_row_header`。
+- 重跑：C1 1 failed（既有的 test_ask_dev_pass_question_matches_run12）、290 passed、1 skipped；C7 521／521 句重現引用、336／336 段落編號與順序不變。C2 數字不變（8 句／3 題；後備 5 句／2 題）。
+- 🟡 2（標籤用詞）未動：由 Fable 決定。
