@@ -43,6 +43,10 @@
 #   DEXRAG_S3B off then on (row field 4), then dev_s3b once with S3b on (the five dev sets + Complete-1; Fable plan
 #   2026-11-24). sealed/ holds the sets files only.
 #     bash flow1s2_launch.sh --upd1 --gpu1 --s3b --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 180]
+#   Dev session 2 (--upd1 --gpu1 --dev2, 2026-11-24): as --s3b (dev sets only, no sealed file, the same refusals) under
+#   root /home/ubuntu/dev2, fetched to /data/Dexmart/rag/gpu_job/dev2/; thinking off, DEXRAG_S3B unset; rows dev_sel,
+#   dev_overlap, dev_proto, dev_neg (each must be tracked in HEAD), then dev (the five dev sets + Complete-1).
+#     bash flow1s2_launch.sh --upd1 --gpu1 --dev2 --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 180]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH / FLOW1_GATE2_DIR are for the CPU tests only.
 set -euo pipefail
 UPD1=
@@ -77,13 +81,14 @@ if [ "${1:-}" = --gpu1 ]; then
   GPU1=1
   shift
 fi
-S3B=
-if [ "${1:-}" = --s3b ]; then
+S3B= DEV2=  # S3B: a dev-only session (--s3b, or --dev2 with its own rows)
+if [ "${1:-}" = --s3b ] || [ "${1:-}" = --dev2 ]; then
   if [ -z "$GPU1" ]; then
-    echo "launch refused: --s3b runs with --upd1 --gpu1 only (bash flow1s2_launch.sh --upd1 --gpu1 --s3b ...)"
+    echo "launch refused: $1 runs with --upd1 --gpu1 only (bash flow1s2_launch.sh --upd1 --gpu1 $1 ...)"
     exit 2
   fi
   S3B=1
+  [ "$1" = --s3b ] || DEV2=1
   shift
 fi
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
@@ -104,14 +109,16 @@ if [ "${1:-}" = --sealed ]; then
   shift
 fi
 if [ -n "$S3B" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SEALED:-}" ]; }; then  # every flag is parsed
-  echo "launch refused: --s3b carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
+  echo "launch refused: $([ -n "$DEV2" ] && echo --dev2 || echo --s3b) carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
   exit 2
 fi
 # matrix.py runs under python3 by name (the CAN guard refuses a program name taken from a variable; 2026-11-23)
 FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
 SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
 G2=${FLOW1_GATE2_DIR:-/data/gate2-sealed}
-if [ -n "$S3B" ]; then
+if [ -n "$DEV2" ]; then
+  NAME=dev2 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/dev2} CAP_DEFAULT=180  # dev sets only (gitignored gpu_job/)
+elif [ -n "$S3B" ]; then
   NAME=s3b FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/s3b} CAP_DEFAULT=180  # dev sets only (gitignored gpu_job/)
 elif [ -n "$GPU1" ]; then
   NAME=gpu1 FETCH=${FLOW1_FETCH:-/data/gpu1-sealed/run} CAP_DEFAULT=180  # sealed replies: never under the repository
@@ -139,7 +146,8 @@ if [ "${1:-}" = --dry-run ]; then
   echo '  job lock held; no dexmart-rag-vllm / dexmart-demo unit active (they hold the GPU and port 8000)'
   echo "host: $HOST/{job,engine} replaced; engine/index_mvp3 and engine/index -> /home/ubuntu/rag/..."
   [ -z "$SEALED" ] || echo "host: the two question files and sets.json -> $HOST/sealed/ (dir 700, files 600)"
-  [ -z "$S3B" ] || echo "host: rows: dev_proto, dev_proto_s3b, [dev_neg, dev_neg_s3b if HEAD tracks eval/proto/dev_neg.jsonl], dev_s3b (DEXRAG_S3B=1 on *_s3b); no sealed file"
+  [ -z "$DEV2" ] || echo "host: rows: dev_sel, dev_overlap, dev_proto, dev_neg, dev (DEXRAG_S3B unset); no sealed file"
+  [ -z "$S3B" ] || [ -n "$DEV2" ] || echo "host: rows: dev_proto, dev_proto_s3b, [dev_neg, dev_neg_s3b if HEAD tracks eval/proto/dev_neg.jsonl], dev_s3b (DEXRAG_S3B=1 on *_s3b); no sealed file"
   [ -z "$TRUTH1" ] || echo "host: FLOW1_TRUTH1=$TRUTH1: replay.py run on engine/eval/truth1/dev_input.jsonl -> out/truth1/${TRUTH1_SEALED:+; $TRUTH1_SEALED -> $HOST/sealed/truth1_input.jsonl -> out/truth1_sealed/}"
   echo "host: FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1${SEALED:+ FLOW1_SETS=$HOST/sealed/sets.json} setsid nohup bash gpu_flow1.sh <deadline> <cap>"
   echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
@@ -198,7 +206,18 @@ if [ -n "$S3B" ]; then  # the dev sets files (host paths: the engine's copy) and
   mkdir -p "$TMPD/sets"
   rm -f "$TMPD/sets/"*.json
   ROWS= LOCAL=
-  for s in dev_proto dev_neg; do
+  if [ -n "$DEV2" ]; then  # every set required in HEAD (the engine is git archive HEAD); S3b off on every row
+    for f in eval/sel/dev_sel.jsonl eval/overlap/dev_overlap.jsonl eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl; do
+      s=$(basename "$f" .jsonl)
+      git cat-file -e "HEAD:$f" 2>/dev/null || { echo "$NAME launch refused: HEAD does not track $f"; exit 1; }
+      git diff --quiet HEAD -- "$f" || { echo "$NAME launch refused: $f differs from HEAD"; exit 1; }
+      printf '[["%s", "%s"]]\n' "$s" "$HOST/engine/$f" >"$TMPD/sets/$s.json"
+      LOCAL+="${LOCAL:+, }[\"$s\", \"$PWD/$f\"]"
+      ROWS+="$s:$s.json:,"
+    done
+    ROWS+="dev::"  # the five dev sets + Complete-1
+  fi
+  for s in $([ -n "$DEV2" ] || echo dev_proto dev_neg); do
     if ! git cat-file -e "HEAD:eval/proto/$s.jsonl" 2>/dev/null; then
       [ "$s" = dev_neg ] || { echo "$NAME launch refused: HEAD does not track eval/proto/$s.jsonl"; exit 1; }
       echo "$NAME: eval/proto/$s.jsonl is not in HEAD: its rows are skipped"
@@ -209,7 +228,7 @@ if [ -n "$S3B" ]; then  # the dev sets files (host paths: the engine's copy) and
     LOCAL+="${LOCAL:+, }[\"$s\", \"$PWD/eval/proto/$s.jsonl\"]"
     ROWS+="$s:$s.json:,${s}_s3b:$s.json::s3b,"
   done
-  ROWS+="dev_s3b:::s3b"  # the five dev sets once, S3b on
+  [ -n "$DEV2" ] || ROWS+="dev_s3b:::s3b"  # the five dev sets once, S3b on
   echo "[$LOCAL]" >"$TMPD/sets.local.s3b.json"
   python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.s3b.json" || { echo "$NAME launch refused: a question file (above)"; exit 1; }
   echo "$NAME rows: $ROWS"

@@ -695,6 +695,36 @@ class TestLauncherS2(unittest.TestCase):
         self.assertIn("FLOW1_ROWS=dev_proto:dev_proto.json:,dev_proto_s3b:dev_proto.json::s3b,dev_s3b:::s3b setsid", start)
         self.assertNotIn("dev_neg", start)
 
+    def test_dev2_launch_runs_four_dev_sets_then_dev_with_s3b_off_and_carries_no_sealed_file(self):
+        repo = self.d / "repo"
+        for d in ("proto", "sel", "overlap"):
+            (repo / "eval" / d).mkdir(parents=True)
+        (repo / "eval" / "flow1").symlink_to(REPO / "eval" / "flow1")
+        (repo / "index_mvp3").mkdir()
+        (repo / "index_mvp3" / "chunks.jsonl").write_text("{}\n")
+        sets = (("sel", "dev_sel"), ("overlap", "dev_overlap"), ("proto", "dev_proto"), ("proto", "dev_neg"))
+        for d, s in sets:
+            (repo / "eval" / d / f"{s}.jsonl").write_text(json.dumps({"id": f"{s}-0", "question": "invented", "expected_gate": "PASS"}) + "\n")
+        self.fact.unlink()
+        self.scen.unlink()
+        r, c = self.launch("--upd1", "--dev2", "--dry-run", FLOW1_REPO=str(repo))
+        self.assertEqual((r.returncode, c), (2, []))  # --dev2 only after --gpu1
+        r, c = self.launch("--upd1", "--gpu1", "--dev2", "21:15", "180", FLOW1_REPO=str(repo), GIT_DEV_NEG="1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertIn("/home/ubuntu/dev2/out/job.lock", check)
+        self.assertNotIn("mvp10", start + scp)
+        self.assertNotIn("s3b", start)
+        self.assertIn("FLOW1_ROWS=dev_sel:dev_sel.json:,dev_overlap:dev_overlap.json:,dev_proto:dev_proto.json:,"
+                      "dev_neg:dev_neg.json:,dev:: setsid nohup bash gpu_flow1.sh '21:15' '180'", start)
+        self.assertEqual(json.loads((self.d / "tmp" / "sets" / "dev_overlap.json").read_text()),
+                         [["dev_overlap", "/home/ubuntu/dev2/engine/eval/overlap/dev_overlap.jsonl"]])
+        self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/dev2/out", c)
+        for args in (("--upd1", "--gpu1", "--dev2", "--sealed", "21:15", "180"), ("--upd1", "--gate2", "--gpu1", "--dev2", "21:15", "180")):
+            r, c = self.launch(*args, FLOW1_REPO=str(repo), GIT_DEV_NEG="1")
+            self.assertEqual(r.returncode, 2, r.stdout)
+            self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
+
     def test_s3b_launch_refuses_every_sealed_part_before_anything_runs(self):
         sealed = self.d / "sealed" / "truth1_input.jsonl"
         sealed.write_text('{"id": "s1"}\n')
