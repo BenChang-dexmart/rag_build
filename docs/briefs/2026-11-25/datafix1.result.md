@@ -22,6 +22,7 @@
 | DA-07 重複欄名 | 欄名重複的列（模型看到的配對） | 21 | 0 |
 | FT-1「欄名=值」 | 被迫省略配對行的 Lookup 列 | 34 | 0 |
 | DA-08 ev-ss-en p20 | 「Horizontal Installation」移到 p20 數值表前（chunk s047:c000 已確認） | 錯位 | 正確 |
+| DA-08 m1-um-en p16–17 | 排版原文裡脫離標籤的值（隨 DA-01 重清移回表格或標題下文字行） | 含在 186 行內 | 0 |
 | DA-09 表格註解行 | 有註解行的表格 49 個，列內缺註解 | 39 | 0 |
 | DA-10 [判讀] | 模型看到裸 [判讀] 的 chunk 區塊 | 31 | 0 |
 | | m1-um-en p7「83.0」掛在推測名稱下 | 1 | 0 |
@@ -32,7 +33,19 @@
 | DA-21 DEV 06-16 預設 | 四列沒有 [手冊不一致] | 5 | 0 |
 | 不修 | canopen-en `unsigne16`（PDF 原印 32 處） | 32 | 32 |
 
-前「前」欄的 DA-04 第二列與 DA-09 用的是修正後的量法：量測腳本原本把 `Lower` 這個值當欄名期待，並把其他表格中內容相同的列算進來；修正後重跑 HEAD 得 7 與 39（原報告為 8 與 42）。
+「前」欄的 DA-04 第二列與 DA-09 用的是修正後的量法：量測腳本原本把 `Lower` 這個值當欄名期待，並把其他表格中內容相同的列算進來；修正後重跑 HEAD 得 7 與 39（原報告為 8 與 42）。
+
+### 稽核腳本（tables.py、context.py）的數字為什麼沒有歸零
+
+| 腳本 | 量測 | 前 | 後 |
+|---|---|---|---|
+| tables.py | 所在表格有 SUBHEAD／H_DUP／H_EMPTY 的 lookup 列 | 162／21／17 | 152／17／11 |
+| context.py | lookup 空欄名／重複欄名（量 `header`） | 17／21 | 11／17 |
+| context.py | 「適用」標籤為待確認的 lookup 列／chunk | 178／17 | 715／301 |
+
+- 這兩支腳本量的是 src 表格印出的表頭（`header`）：只要表格印有第二表頭列、重複或空白欄名，表內每一列都算。本次刻意讓 `header` 保持原印，模型配對改用 `names`，所以這些數字只會隨合併、刪除子表頭列而略降，不會歸零。
+- 逐項核對模型端：tables.py 標成 SUBHEAD 的 57 個列中，54 個已不是記錄；剩 3 個是腳本誤判的真資料列（canopen-en p36 `300Ah | VAR | W`、ev-com-en p15 兩個 `Reserved | NA | NA`）。七份手冊的 1400h 位元表逐列渲染：bvp-com-en、dev-com-en、dev-com-zh、lc1-com 下位列印「Bit 7=NET-X7」；ev-com-en、ev-um 原本就是 8 位元表頭（Bit 7…Bit 0），配對正確；bvp-com-zh 是單列攤平寫法，Bit 名稱寫在格內。模型看到的重複欄名為 0（datafix.py）；空欄名的格不進「欄名=值」行，值仍在列文字裡。
+- 「待確認」標籤增加 537 列與 284 個 chunk，正是 DA-03 改標的 CiA 402 章節（541 列減掉合併的 4 列）。
 
 ## 二、做了什麼
 
@@ -74,13 +87,16 @@ dev-com-en 4061h、4A61h、3D1Ch、交互參照 ×2 頁、05-05 ~ 05-06 三格�
 | `index/graph1.jsonl`、`graph_r.jsonl`、`graph_r2.jsonl` | 2380／2374／817 → 2380／2369／817 | 重建 |
 | `corpus_v3/*.md` 與 sidecar | 12 份 | build.py 重建 |
 
-**需要在 GPU 主機重新編碼**：chunk 文字有變（m1-um-en 重清與 src 修正），`index_mvp3/embeddings`（bge-m3、m3-colbert、m3-sparse）與 rerank 快取都要對 1853 個 chunk 重編；只改 lookup 或渲染的修正（DA-03、04、05、07、09、10 標記）沒有動 chunk 文字。上主機前要同步 `index/lookup_v3.jsonl`、`spec_v3`、三個 graph 檔與新的 chunks。
+**需要在 GPU 主機重新編碼**：chunk 文字有變（m1-um-en 重清與 src 修正），`index_mvp3/embeddings`（bge-m3、m3-colbert、m3-sparse）與 rerank 快取都要對 1853 個 chunk 重編；只改 lookup 或渲染的修正（DA-03、04、05、07、09、10 標記）沒有動 chunk 文字。上主機前要同步 `index/lookup_v3.jsonl`、`spec_v3`、三個 graph 檔與新的 chunks。563 個 lookup id 改指不同列，所以任何以 chunk id 或 L id 為 key 的快取（GPU rerank 分數快取、`eval/batch1/rr_cache.json` 之類）都要跟 chunk 一起作廢重建。
+
+**需要 reviewer**：`lookup_v3`、`mvp4`、`scope`、`graph_r`、`verify.py` 有程式變更，依 `rag/CLAUDE.md` 要 `rag-reviewer` 審核並存 `reviews/2026-11-25-DataFix1.md`，再交操作員。
 
 ## 六、留待後續
 
 - 需工程部：CiA 402 適用系列（DA-03）、DEV 06-16 預設（DA-21）、M0X／OMSX／OMX 成員（DA-11）。
 - ⚪ 未做：DA-15 章節重複編號、DA-16 表內重複表頭、DA-17 bvp-com-zh「範圍」空欄、DA-19 截圖 UI 文字、DA-20；DA-14 registry 別名。
-- m1-um-en 只有一段空白的排版行（如 `2.4.1.       CN1 …`）依「不重排」保留；p17 加速／減速／轉矩欄沿用 p16 說明文字，未改。
+- m1-um-en 只有一段空白的排版行（如 `2.4.1.       CN1 …`）依「不重排」保留。
+- m1-um-en p17 OP mode 4–7 的加速／減速／轉矩格帶著 p16 的「is accessed through the RAM temporary storage…」：PDF 上這是跨頁延續的同一個合併格（p16 印文字，p17 框線延續、無文字），依 R6a 合併格複製到每列的規則保留，未改。
 - 只在 `eval/graph1/r_audit*_sample.jsonl`（歷史抽樣）仍有舊拆字引文，不參與建置。
 
 ## 工具
