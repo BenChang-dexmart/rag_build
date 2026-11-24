@@ -79,6 +79,12 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] Select-3 收尾 2026-11-24（f916d33、d6bdc96、4e58449、9feb5c2）：選型題不反問型號（重播 9→0／27→0）、規格表補 6 屬性 47 筆；dev_sel CPU 正確 24→35，R1/R2/R4/FN 0；審核 🔴×2 修正後二審「可以合併」（`reviews/2026-11-24-Select3-code{,-r2}.md`）。選型線就此暫停（操作員 16:00）。已知未修（記錄、不做）：同子句「48V＋STO」改轉人工；「怎麼接線＋哪個型號」混合題選型清單可能取代接線答案；ds-024 entails 全拒時保留答非所問的 fact 回覆。GPU 驗證併入 11/26 回歸。
 - [x] dev_table 40 題 2026-11-24（85ad52d、8c6b1a6；新出題者 Opus）：37 PASS＋3 CLARIFY，checker 0 錯、PDF 抽查 8 題人工確認。PM 接受與規格的差異（3 題只寫協定名、CLARIFY 題 products 有值、checker 仿 check_dev_proto）。答案鍵第二讀（Sonnet）進行中。
   - 手冊問題（待工程部，語料未改）：BVP 中文通訊 p16「報警 No.」4061h 應為 4601h；LC1 通訊 p14 04-09~04-12 描述寫成加速；EV 使用手冊 p20「3F0Fhh」；DEV 英文通訊 p16、p19 共 11 處「錯誤! 找不到參照來源。」；OMS2 規格書 p6 J3／J4 名稱重複；DEV 規格書 p4 SW2 ID 表 C/D 版相反且未說明如何辨識版本。
+**斷點 2026-11-24 16:30（操作員 18:00 下班；主線＝查資料）**：
+- 跑著：Fact-Table-1 第一批（Opus high；FT-1/2/3a/3b＋刪 S3b，CPU 規則 C1–C9）→ `docs/briefs/2026-11-24/facttable1.result.md`。
+- 完成：Select-3（二審可合併，選型線暫停）；dev_table 40 題＋第二讀 0 硬錯（ee5395b，4 則備註 dt-009/010/018/021 不改鍵）；dev_proto/dev_neg/dev_overlap 第二讀與修正（947c238、2199afc、8cbaa53）。
+- 接著：Fact-Table-1 第一批 reviewer → 第二批 FT-4/FT-5（spec 規定第一批 CPU 規則全過才開）→ 11/26 中午凍結、夜跑 GPU（dev150/dev_neg/dev_overlap/dev_table/dev_sel/mvp10/flow1，含 Select-3 驗證）→ 兩位盲評＋sealed-judge → 11/27 報告；Gate-3 11/28 以後、進場條件全成立且操作員同意。
+- 小項未做：d2 完整型號辨識、c5 CPU 重放（若 FT 覆蓋則刪）。
+
 **斷點 2026-11-24 14:00（用量剩 9 %，省用）**：
 - 跑著：(1) 兩位盲評 S3b 場 → `gpu_job/s3b/judge/J{1,2}.jsonl`；(2) GPU 開發場 2（Select-2＋dev_sel＋dev_overlap＋dev_proto＋dev_neg＋dev，S3B 關）→ `docs/briefs/2026-11-24/gpu_dev2.result.md`，主機跑完自關，回來先 `AWS_PROFILE=isaac aws ec2 describe-instances` 確認 stopped。
 - 接著：依 Fable 四條規則（`reviews/2026-11-24-fable-plan-to-1127.md` 線 A）判 S3b 採用（被改反問的正確正例 ≤2；本場改了 dp-048、dn-017、019、020，看 J1／J2 第 1 欄）；dev2 結果交兩位盲評；dev_overlap 決定批 1 縮不縮；11/25 23:00 凍結 → 11/26 最終回歸（含 mvp10、flow1）→ 進場條件全成立才跑 Gate-3 → 11/27 報告。
