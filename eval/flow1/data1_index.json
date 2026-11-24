@@ -1,0 +1,27 @@
+{
+ "built_at_commit": "00227ab",
+ "candidate_chunks_sha256": "72389781154807227ae5fd0307db6ba74e1c705ade3f78efdc57bbb398853fdb",
+ "chunks": 1834,
+ "files": {
+  "index/cases.jsonl": "02a25590146b70d6fdf0073eb430d659fbdda87d6a4d19fefacb48eb70663998",
+  "index/graph1.jsonl": "27123b32e974579e2c6fdb5ebb1a6c2f5f50e7c0c5b32324125739c55c332275",
+  "index/graph_r.jsonl": "be26124967d0e0450e9baba3899a20494c3b1370d6d32f2174bd0a235a42788e",
+  "index/graph_r2.jsonl": "43b4ee46efd9308556feadcdde30d46bfb24f4030d771e8f42cd0da807945fac",
+  "index/lookup_v3.jsonl": "6d6fbf20b7c0913b8dc27727ce8a5b6d44d2ba86ec6219ace18e394757eef586",
+  "index/spec_v3.jsonl": "8fed63a587196d8ddf92d5238fc7901cdaf0c2afb469b5dd11f511b46b26fc68",
+  "index_mvp3/blocks.jsonl": "4a6a877bc54019b64dcc68ad495a8ab090cbfd644a60760222c5b39dd1e1a057",
+  "index_mvp3/chunks.jsonl": "72389781154807227ae5fd0307db6ba74e1c705ade3f78efdc57bbb398853fdb",
+  "index_mvp3/report.json": "3e455f86c731549dc690c6a04a7c76c73d4e80b399f039433688524003b77a1b"
+ },
+ "lines": {
+  "index/cases.jsonl": 8,
+  "index/graph1.jsonl": 2380,
+  "index/graph_r.jsonl": 2369,
+  "index/graph_r2.jsonl": 817,
+  "index/lookup_v3.jsonl": 5224,
+  "index/spec_v3.jsonl": 303,
+  "index_mvp3/blocks.jsonl": 4748,
+  "index_mvp3/chunks.jsonl": 1834
+ },
+ "note": "Data-Fix-1 GPU session (--data1, 2026-11-25): the derived index of commit 00227ab, rebuilt from scratch in a clean worktree (corpus_v3/build.py, ingest.py, lookup_v3, spec_v3, cases, graph1, graph_r, graph_r2) and byte-identical to these files; the launcher refuses an index that differs."
+}

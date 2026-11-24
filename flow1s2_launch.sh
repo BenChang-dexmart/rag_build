@@ -42,6 +42,16 @@
 #   to /data/Dexmart/rag/gpu_job/dev2/; thinking off; rows dev_sel, dev_overlap, dev_proto, dev_neg (each must be
 #   tracked in HEAD), then dev (the five dev sets + Complete-1). The S3b session was removed (Fact-Table-1, 2026-11-24).
 #     bash flow1s2_launch.sh --upd1 --gpu1 --dev2 --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 180]
+#   Data-Fix-1 session (--upd1 --gpu1 --data1, 2026-11-25): as --dev2 (no sealed file; --gate2, --sealed, TRUTH1_SEALED
+#   refused), on the Data-Fix-1 index: the local index must equal eval/flow1/data1_index.json (the 00227ab build), the
+#   pack pins its chunks, and every travelling index file is checked again on the host (sha256sum -c) before the job
+#   starts; the host's index_src is new, so the first row encodes all chunks (gpu_flow1.sh FLOW1_DATA1 refuses a vector
+#   cache that is already there). Root /home/ubuntu/data1, fetched to gpu_job/data1/; rows dev, dev_proto, dev_neg,
+#   dev_overlap, dev_table, dev_sel. Day window only: deadline 21:00 at the latest (the host is stopped by 21:30),
+#   refused when the dev2-measured estimate (9 s a question + 20 min) does not fit before it. --dry-run builds
+#   everything --local does and prints the upload list; eval/flow1/upload_check.py refuses it (and the real one, again
+#   just before scp) on any /data/*-sealed path, gate2 / gate3, or a sealed-named member.
+#     bash flow1s2_launch.sh --upd1 --gpu1 --data1 --dry-run | --local | [HH:MM deadline, 21:00] [cap minutes, 150]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH / FLOW1_GATE2_DIR are for the CPU tests only.
 set -euo pipefail
 UPD1=
@@ -85,6 +95,15 @@ if [ "${1:-}" = --dev2 ]; then
   DEV2=1
   shift
 fi
+DATA1=  # the Data-Fix-1 session (--data1)
+if [ "${1:-}" = --data1 ]; then
+  if [ -z "$GPU1" ] || [ -n "$DEV2" ]; then
+    echo "launch refused: $1 runs with --upd1 --gpu1 only (bash flow1s2_launch.sh --upd1 --gpu1 $1 ...)"
+    exit 2
+  fi
+  DATA1=1
+  shift
+fi
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
   echo "launch refused: --truth1 runs with --upd1 only (bash flow1s2_launch.sh --upd1 --truth1 ...)"
   exit 2
@@ -106,11 +125,18 @@ if [ -n "$DEV2" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SEA
   echo "launch refused: --dev2 carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
   exit 2
 fi
+if [ -n "$DATA1" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SEALED:-}" ]; }; then  # every flag is parsed
+  echo "launch refused: --data1 carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
+  exit 2
+fi
 # matrix.py runs under python3 by name (the CAN guard refuses a program name taken from a variable; 2026-11-23)
 FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
 SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
 G2=${FLOW1_GATE2_DIR:-/data/gate2-sealed}
-if [ -n "$DEV2" ]; then
+LATEST=21:15  # the latest deadline (Taiwan); the job then ends, packs and shuts the host down before 21:30
+if [ -n "$DATA1" ]; then  # 21:00: the finish (summary, pack, 150 s for the watcher) and the stop fit before 21:30
+  NAME=data1 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/data1} CAP_DEFAULT=150 LATEST=21:00
+elif [ -n "$DEV2" ]; then
   NAME=dev2 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/dev2} CAP_DEFAULT=180  # dev sets only (gitignored gpu_job/)
 elif [ -n "$GPU1" ]; then
   NAME=gpu1 FETCH=${FLOW1_FETCH:-/data/gpu1-sealed/run} CAP_DEFAULT=180  # sealed replies: never under the repository
@@ -130,6 +156,11 @@ fi
 TMPD=${FLOW1_TMP:-/data/tmp/$NAME}  # job and engine archives and the sets files (paths only); never a question file
 HOST=/home/ubuntu/$NAME
 case "$FETCH" in /*) WATCHLOG=$FETCH/watch.log ;; *) WATCHLOG=/data/Dexmart/rag/$FETCH/watch.log ;; esac
+DRY=
+if [ -n "$DATA1" ] && [ "${1:-}" = --dry-run ]; then  # data1: everything --local does, then the upload list
+  DRY=1
+  set -- --local
+fi
 if [ "${1:-}" = --dry-run ]; then
   [ -z "$SEALED" ] || echo "sealed: matrix.py sets on $FACT and $SCEN (exist, parse, ids unique; counts and estimate only; cap >= estimate + 15)"
   echo "pack: matrix.py pack -> $TMPD/flow1_job.tgz (+ manifest); git archive HEAD -> $TMPD/engine.tgz"
@@ -145,10 +176,10 @@ if [ "${1:-}" = --dry-run ]; then
   exit 0
 fi
 if [ "${1:-}" != --local ]; then
-  DEADLINE=${1:-21:15}
+  DEADLINE=${1:-$LATEST}
   CAP=${2:-$CAP_DEFAULT}
-  if ! [[ "$DEADLINE" =~ ^[0-9]{2}:[0-9]{2}$ ]] || [[ "$DEADLINE" > 21:15 ]]; then
-    echo "$NAME launch refused: deadline is HH:MM (Taiwan), 21:15 at the latest"
+  if ! [[ "$DEADLINE" =~ ^[0-9]{2}:[0-9]{2}$ ]] || [[ "$DEADLINE" > $LATEST ]]; then
+    echo "$NAME launch refused: deadline is HH:MM (Taiwan), $LATEST at the latest"
     exit 2
   fi
   if ! [[ "$CAP" =~ ^[0-9]{2,3}$ ]] || [ "$((10#$CAP))" -lt 10 ] || [ "$((10#$CAP))" -gt 195 ]; then
@@ -193,11 +224,27 @@ if [ -n "$GATE2" ]; then  # the sets files (host paths) and the local parse of e
     python3 eval/flow1/matrix.py sets --sets "$f" || { echo "$NAME launch refused: a sealed question file (above)"; exit 1; }
   done
 fi
-if [ -n "$DEV2" ]; then  # the dev sets files (host paths: the engine's copy) and their local parse; nothing sealed
+if [ -n "$DATA1" ]; then  # the index is the Data-Fix-1 build (eval/flow1/data1_index.json), before anything is packed
+  python3 - <<'PY' || { echo "$NAME launch refused: the local index is not the one eval/flow1/data1_index.json pins (above)"; exit 1; }
+import hashlib, json, sys
+from pathlib import Path
+proof = json.loads(Path("eval/flow1/data1_index.json").read_text())
+bad = [f for f, h in proof["files"].items() if not Path(f).is_file() or hashlib.sha256(Path(f).read_bytes()).hexdigest() != h]
+print("index differs from data1_index.json:", bad, file=sys.stderr) if bad else print(f"index = data1_index.json ({len(proof['files'])} files, {proof['chunks']} chunks)")
+sys.exit(1 if bad else 0)
+PY
+fi
+if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's copy) and their local parse; nothing sealed
   mkdir -p "$TMPD/sets"
   rm -f "$TMPD/sets/"*.json
   ROWS= LOCAL=
-  for f in eval/sel/dev_sel.jsonl eval/overlap/dev_overlap.jsonl eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl; do
+  if [ -n "$DATA1" ]; then
+    ROWS="dev::,"  # first: the five dev sets + Complete-1 (it also encodes the chunks)
+    DEVSETS="eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl eval/overlap/dev_overlap.jsonl eval/table/dev_table.jsonl eval/sel/dev_sel.jsonl"
+  else
+    DEVSETS="eval/sel/dev_sel.jsonl eval/overlap/dev_overlap.jsonl eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl"
+  fi
+  for f in $DEVSETS; do
     s=$(basename "$f" .jsonl)  # every set required in HEAD (the engine is git archive HEAD)
     git cat-file -e "HEAD:$f" 2>/dev/null || { echo "$NAME launch refused: HEAD does not track $f"; exit 1; }
     git diff --quiet HEAD -- "$f" || { echo "$NAME launch refused: $f differs from HEAD"; exit 1; }
@@ -205,10 +252,21 @@ if [ -n "$DEV2" ]; then  # the dev sets files (host paths: the engine's copy) an
     LOCAL+="${LOCAL:+, }[\"$s\", \"$PWD/$f\"]"
     ROWS+="$s:$s.json:,"
   done
-  ROWS+="dev::"  # the five dev sets + Complete-1
+  [ -n "$DATA1" ] && ROWS=${ROWS%,} || ROWS+="dev::"  # the five dev sets + Complete-1
   echo "[$LOCAL]" >"$TMPD/sets.local.dev.json"
   python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.dev.json" || { echo "$NAME launch refused: a question file (above)"; exit 1; }
   echo "$NAME rows: $ROWS"
+  if [ -n "$DATA1" ]; then  # dev2 measured 70 min from vLLM ready to the end for 473 questions: 9 s each, + 20 min
+    # shellcheck disable=SC2086  # DEVSETS is a list of paths without spaces
+    NQ=$(cat $DEVSETS eval/mvp3_dev.jsonl eval/reason1/ai_dev.jsonl eval/graph1/dev_g3.jsonl eval/graph1/dev_g4.jsonl \
+      eval/graph1/dev_g5.jsonl | grep -c .)
+    NEED=$(( (NQ * 9 + 59) / 60 + 20 ))
+    echo "$NAME estimate: $NQ questions -> $(( NEED - 20 )) min + 20 (model load, encode, rows, margin) = a hard stop of $NEED min needed"
+    if [ -n "${STOP:-}" ] && [ "$STOP" -lt "$NEED" ]; then
+      echo "$NAME launch refused: hard stop $STOP min (the smaller of cap $CAP and the $LEFT min left before $DEADLINE Taiwan) < $NEED min"
+      exit 1
+    fi
+  fi
 elif [ -n "$GPU1" ]; then  # the sets files (host paths) and the local parse of the sealed pair and dev_proto (counts only)
   mkdir -p "$TMPD/sets"
   printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$HOST/sealed/mvp10_holdout.jsonl" "$HOST/sealed/questions.jsonl" >"$TMPD/sets/old.json"
@@ -218,7 +276,9 @@ elif [ -n "$GPU1" ]; then  # the sets files (host paths) and the local parse of 
   python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.gpu1.json" || { echo "$NAME launch refused: a question file (above)"; exit 1; }
 fi
 COMMIT=$(git rev-parse HEAD)
-DEXRAG_MVP=3 python3 eval/flow1/matrix.py pack --out "$TMPD/flow1_job.tgz" ${UPD1:+--index-proof gpu_job/upd1/index_proof.json}
+PROOF=gpu_job/upd1/index_proof.json
+[ -z "$DATA1" ] || PROOF=eval/flow1/data1_index.json
+DEXRAG_MVP=3 python3 eval/flow1/matrix.py pack --out "$TMPD/flow1_job.tgz" ${UPD1:+--index-proof $PROOF}
 git archive --format=tar.gz -o "$TMPD/engine.tgz" "$COMMIT"
 grep -q "\"commit\": \"$COMMIT\"" "$TMPD/flow1_job.manifest.json" || { echo "$NAME launch refused: the pack is not HEAD"; exit 1; }
 # local proof that an engine directory built this way passes the job's own check (what the host will run first)
@@ -232,6 +292,21 @@ DEXRAG_MVP=3 python3 eval/flow1/matrix.py verify --engine "$TMPD/check/engine" \
 if [ -n "$UPD1" ]; then  # the index that travels: what the local check just proved
   tar czf "$TMPD/upd1_index.tgz" index_mvp3/chunks.jsonl index_mvp3/blocks.jsonl index_mvp3/report.json \
     index_mvp3/cleaned index/*.jsonl index/*.json
+fi
+if [ -n "$DATA1" ]; then  # what the host checks before the job starts; then the upload list, checked as it will be sent
+  (mkdir -p "$TMPD/idx" && cd "$TMPD/idx" && rm -rf ./* && tar xzf "$TMPD/upd1_index.tgz" && find . -type f -print0 | sort -z \
+    | xargs -0 -r sha256sum) >"$TMPD/data1_index.sha256"
+  UP=("$TMPD/flow1_job.tgz" "$TMPD/engine.tgz" "$TMPD/upd1_index.tgz" "$TMPD/data1_index.sha256")
+  for f in "$TMPD/sets/"*.json; do UP+=("$f"); done
+  python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" -- "${UP[@]}" \
+    || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
+  if [ -n "$DRY" ]; then
+    echo "host: $HOST/{job,engine,index_src} replaced; index_src checked against data1_index.sha256; then"
+    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1 setsid nohup bash gpu_flow1.sh <deadline> <cap>"
+    echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
+    echo "$NAME dry run passed (commit $COMMIT; nothing sent)"
+    exit 0
+  fi
 fi
 if [ -n "$TRUTH1" ]; then  # the replay runs on the unpacked engine as on the host (a fake verdict, no endpoint)
   DEXRAG_MVP=3 python3 "$TMPD/check/engine/eval/truth1/replay.py" run --input "$TMPD/check/engine/eval/truth1/dev_input.jsonl" \
@@ -252,13 +327,14 @@ if ! ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
   echo "$NAME launch refused: no connection, no venv or index on the host, a job is running, or a service holds the GPU (nothing changed on the host)"
   exit 1
 fi
-UP=("$TMPD/flow1_job.tgz" "$TMPD/engine.tgz")
+[ -n "$DATA1" ] || UP=("$TMPD/flow1_job.tgz" "$TMPD/engine.tgz")
 PUT= ENVS="FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1"
 LINK="ln -s /home/ubuntu/rag/index_mvp3 engine/index_mvp3; ln -s /home/ubuntu/rag/index engine/index"
 if [ -n "$UPD1" ]; then
-  UP+=("$TMPD/upd1_index.tgz")
+  [ -n "$DATA1" ] || UP+=("$TMPD/upd1_index.tgz")
   LINK="rm -rf index_src; mkdir index_src; tar xzf /home/ubuntu/upd1_index.tgz -C index_src; ln -s $HOST/index_src/index_mvp3 engine/index_mvp3; ln -s $HOST/index_src/index engine/index; test \"\$(sha256sum < engine/index_mvp3/chunks.jsonl | cut -c1-64)\" = $(sha256sum < index_mvp3/chunks.jsonl | cut -c1-64)"
   ENVS="$ENVS FLOW1_NO_REF=1"
+  [ -z "$DATA1" ] || LINK="$LINK; (cd index_src && sha256sum --quiet -c /home/ubuntu/data1_index.sha256)"
 fi
 if [ -n "$TRUTH1" ]; then
   ENVS="$ENVS FLOW1_TRUTH1=$TRUTH1"
@@ -273,11 +349,15 @@ if [ -n "$GATE2" ]; then  # as --sealed: on the host only under sealed/ (700, fi
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv mvp10_holdout.jsonl questions.jsonl facts.jsonl simple.jsonl advanced.jsonl old.json old_scen.json old_fact.json g2.json g2_simple.json $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in mvp10_holdout.jsonl questions.jsonl facts.jsonl simple.jsonl advanced.jsonl old.json old_scen.json old_fact.json g2.json g2_simple.json; do test -s sealed/\$f; done; "
   ENVS="$ENVS FLOW1_GATE2=1"
 fi
-if [ -n "$DEV2" ]; then  # the dev sets files only, under sealed/ where gpu_flow1.sh reads a row's sets file
+if [ -n "$DEV2$DATA1" ]; then  # the dev sets files only, under sealed/ where gpu_flow1.sh reads a row's sets file
   SETF=$(cd "$TMPD/sets" && echo *.json)
-  for f in $SETF; do UP+=("$TMPD/sets/$f"); done
+  [ -n "$DATA1" ] || for f in $SETF; do UP+=("$TMPD/sets/$f"); done
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv $SETF $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in $SETF; do test -s sealed/\$f; done; "
-  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS"
+  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}"
+  if [ -n "$DATA1" ]; then  # the list just built is the one checked in the dry run: checked again as it is sent
+    python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" -- "${UP[@]}" >/dev/null \
+      || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
+  fi
 elif [ -n "$GPU1" ]; then  # as --gate2: the old sealed pair only under sealed/ (700, files 600), not in out/
   UP+=("$FACT" "$SCEN" "$TMPD/sets/old.json" "$TMPD/sets/dev_proto.json")
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv mvp10_holdout.jsonl questions.jsonl old.json dev_proto.json $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in mvp10_holdout.jsonl questions.jsonl old.json dev_proto.json; do test -s sealed/\$f; done; "

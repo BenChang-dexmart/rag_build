@@ -13,6 +13,9 @@
 # unpacked beside the job (FLOW1_ENGINE), the results go to a root of their own (FLOW1_ROOT), and FLOW1_FLOW=1 runs
 # only the single entry (matrix.py run --flow). FLOW1_SETS (the sealed session): the question-set file, passed as --sets
 # to matrix.py run and summary; the job is refused before anything starts when it is not there.
+# FLOW1_DATA1=1 (Data-Fix-1 session, 2026-11-25; with FLOW1_GATE2 rows): the engine's index must hold no chunk vector
+# cache (index_mvp3/demo_m3_chunks.pt) before the first row, so the first row encodes every chunk anew; the log then
+# records the cache the first row wrote. Nothing else changes.
 set -euo pipefail
 ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
 export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
@@ -97,6 +100,11 @@ unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2
 timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
   --manifest flow1_manifest.json --out "$OUT" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1 \
   || refuse 'the installed engine is not the packed commit, or out/ holds rows of another version (log/driver.out)'
+if [ -n "${FLOW1_DATA1:-}" ]; then  # before the DEMO and the GPU are touched
+  [ ! -e "$FLOW1_ENGINE/index_mvp3/demo_m3_chunks.pt" ] \
+    || refuse 'Data-Fix-1: a chunk vector cache is already in the engine index (the chunks must be encoded anew)'
+  log "Data-Fix-1: $(grep -c . "$FLOW1_ENGINE/index_mvp3/chunks.jsonl") chunks, no vector cache: the first row encodes them all"
+fi
 # 2. a DEMO service, when installed, starts at every boot and holds the GPU and port 8000: stopped here, under the
 # shutdown trap. The unit may not exist (the DEMO install was purged from the host, host_facts 2026-11-10): a failed
 # stop of a unit that does not exist is nothing to stop; a failed stop of a unit that exists is a refusal.
@@ -194,6 +202,10 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
       /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py run --out "$OUT/$name" --engine "$FLOW1_ENGINE" \
       --manifest flow1_manifest.json --deadline "$(( END - 180 ))" "${ARGS[@]}" </dev/null >>"$OUT/log/driver.out" 2>&1 \
       || log "gate2 $name: run ended with status $? (log/driver.out)"
+    if [ -n "${FLOW1_DATA1:-}" ] && [ -z "${ENCODED:-}" ]; then
+      ENCODED=1
+      log "Data-Fix-1: vector cache after row $name: $(stat -c '%s bytes' "$FLOW1_ENGINE/index_mvp3/demo_m3_chunks.pt" 2>/dev/null || echo 'not written')"
+    fi
     if [ ! "$OUT/$name/summary.json" -nt "$OUT/$name/matrix.jsonl" ]; then  # a killed run writes none
       timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT/$name" \
         --engine "$FLOW1_ENGINE" "${ARGS[@]}" >>"$OUT/log/driver.out" 2>&1 || log "gate2 $name: summary.json not written"

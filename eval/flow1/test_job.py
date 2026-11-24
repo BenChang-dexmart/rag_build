@@ -330,6 +330,31 @@ class TestJob(unittest.TestCase):
         # the latest start that runs: hard stop 21:15, kill grace 60 s, vLLM 10 s, summary and pack 130 s each, 150 s wait
         self.assertLess(tw(21, 15) + 60 + 10 + 130 + 130 + 150, tw(21, 30))
 
+    def test_data1_refuses_a_vector_cache_already_in_the_engine_index_and_logs_the_encode_once(self):
+        """Data-Fix-1 (FLOW1_DATA1): the first row must encode every chunk anew; other sessions are unchanged."""
+        ix = self.d / "engine" / "index_mvp3"
+        ix.mkdir()
+        (ix / "chunks.jsonl").write_text("{}\n{}\n{}\n")
+        rows = "dev::,dev_table:dev_table.json:"
+        r = self.job("21:00", "150", FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_ROWS=rows, FLOW1_DATA1="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        runs = [x for x in calls(self.d) if "eval/flow1/matrix.py run" in x]
+        self.assertEqual([x.split("--out ")[1].split()[0] for x in runs], [f"{self.out}/dev", f"{self.out}/dev_table"])
+        self.assertTrue(runs[1].endswith(f"--flow --sets {self.root}/sealed/dev_table.json"), runs[1])
+        self.assertIn("Data-Fix-1: 3 chunks, no vector cache: the first row encodes them all", self.log())
+        self.assertEqual(self.log().count("Data-Fix-1: vector cache after row dev: not written"), 1)
+        (ix / "demo_m3_chunks.pt").write_text("old")
+        r = self.job("21:00", "150", FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_ROWS=rows, FLOW1_DATA1="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(self.done()["exit_status"], 1)
+        self.assertIn("refused: Data-Fix-1: a chunk vector cache is already in the engine index", self.log())
+        c = calls(self.d)
+        self.assertFalse([x for x in c if "matrix.py run" in x or "systemctl" in x or x.startswith("setsid")])
+        self.assertEqual(c[-1], "sudo shutdown -h now")
+        r = self.job("21:00", "150", FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_ROWS=rows)  # without FLOW1_DATA1: as before
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len([x for x in calls(self.d) if "eval/flow1/matrix.py run" in x]), 2)
+
     def test_a_failed_or_killed_run_and_failed_packing_still_end_in_done_and_shutdown(self):
         r = self.job(RUN_RC="124")  # timeout's status when the hard stop ends the run
         self.assertEqual((r.returncode, self.done()["exit_status"], calls(self.d)[-1]), (124, 124, "sudo shutdown -h now"))
@@ -695,6 +720,214 @@ class TestLauncherS2(unittest.TestCase):
         self.assertNotIn("sealed", r.stdout)
         r, _ = self.launch("--sealed", "--dry-run")
         self.assertIn("FLOW1_SETS=/home/ubuntu/flow1s3/sealed/sets.json", r.stdout)
+
+
+PY_D1 = PY_S2.replace("  *) exec", """  *upload_check.py*) exit "${UPLOAD_RC:-0}";;
+  *) exec""")
+D1_ROWS = ("dev::,dev_proto:dev_proto.json:,dev_neg:dev_neg.json:,dev_overlap:dev_overlap.json:,dev_table:dev_table.json:,"
+           "dev_sel:dev_sel.json:")
+
+
+class TestLauncherData1(unittest.TestCase):
+    """flow1s2_launch.sh --upd1 --gpu1 --data1 (Data-Fix-1, 2026-11-25), on an invented repository."""
+    launch = TestLauncherS2.launch
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.fetch = self.d / "fetch"
+        self.env = os.environ | stubs(self.d, ssh=SSH, scp='exit "${SCP_RC:-0}"', setsid=SETSID_ENV, git=GIT, tar="", ln="",
+                                      python3=PY_D1, date=DATE) | {
+            "FAKE_NOW_FILE": str(self.d / "now"), "FLOW1_TMP": str(self.d / "tmp"), "FLOW1_FETCH": str(self.fetch),
+            "FLOW1_REPO": str(self.d / "repo"), "GIT_DEV_NEG": "1"}
+        self.repo = repo = self.d / "repo"
+        (repo / "eval" / "flow1").mkdir(parents=True)
+        for f in (REPO / "eval" / "flow1").iterdir():  # the real code, an invented index proof
+            if f.is_file() and f.name != "data1_index.json":
+                (repo / "eval" / "flow1" / f.name).symlink_to(f)
+        sets = ["sel/dev_sel", "overlap/dev_overlap", "proto/dev_proto", "proto/dev_neg", "table/dev_table", "mvp3_dev",
+                "reason1/ai_dev", "graph1/dev_g3", "graph1/dev_g4", "graph1/dev_g5"]
+        for i, s in enumerate(sets):
+            f = repo / "eval" / f"{s}.jsonl"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps({"id": f"q{i}", "question": "invented", "expected_gate": "PASS"}) + "\n")
+        for f in ("index_mvp3/chunks.jsonl", "index/lookup_v3.jsonl"):
+            (repo / f).parent.mkdir(exist_ok=True)
+            (repo / f).write_text('{"id": 1}\n')
+        import hashlib
+        sha = {f: hashlib.sha256((repo / f).read_bytes()).hexdigest() for f in ("index_mvp3/chunks.jsonl", "index/lookup_v3.jsonl")}
+        (repo / "eval" / "flow1" / "data1_index.json").write_text(json.dumps(
+            {"candidate_chunks_sha256": sha["index_mvp3/chunks.jsonl"], "chunks": 1, "files": sha}))
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def py(self, c: list[str], what: str) -> list[str]:
+        return [x for x in c if x.startswith("python3") and what in x]
+
+    def test_data1_launch_runs_dev_then_five_dev_sets_with_dev_table_checks_the_index_and_carries_no_sealed_file(self):
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("data1 estimate: 10 questions -> 2 min + 20", r.stdout)
+        check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertIn("/home/ubuntu/data1/out/job.lock", check)
+        tmp = self.d / "tmp"
+        up = (f"{tmp}/flow1_job.tgz {tmp}/engine.tgz {tmp}/upd1_index.tgz {tmp}/data1_index.sha256 "
+              + " ".join(f"{tmp}/sets/{s}.json" for s in ("dev_neg", "dev_overlap", "dev_proto", "dev_sel", "dev_table")))
+        self.assertTrue(scp.endswith(up + " ubuntu@127.0.0.1:/home/ubuntu/"), scp)
+        self.assertNotIn("mvp10", scp + start)
+        self.assertNotIn("questions.jsonl", scp + start)
+        checks = self.py(c, "upload_check.py")  # the list proven before the host, and again as it is sent
+        self.assertEqual(len(checks), 2)
+        self.assertTrue(all(x.endswith(f"--host /home/ubuntu/data1 -- {up}") for x in checks), checks)
+        self.assertLess(c.index(checks[0]), c.index(check))
+        self.assertLess(c.index(checks[1]), c.index(scp))
+        self.assertIn("--index-proof eval/flow1/data1_index.json", self.py(c, "matrix.py pack")[0])
+        order = ["rm -rf index_src", "tar xzf /home/ubuntu/upd1_index.tgz -C index_src",
+                 "(cd index_src && sha256sum --quiet -c /home/ubuntu/data1_index.sha256)",
+                 f"FLOW1_GATE2=1 FLOW1_ROWS={D1_ROWS} FLOW1_DATA1=1 setsid nohup bash gpu_flow1.sh '21:00' '150' </dev/null"]
+        self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
+        self.assertIn("FLOW1_ROOT=/home/ubuntu/data1 FLOW1_ENGINE=/home/ubuntu/data1/engine FLOW1_FLOW=1 FLOW1_NO_REF=1", start)
+        self.assertEqual(json.loads((tmp / "sets" / "dev_table.json").read_text()),
+                         [["dev_table", "/home/ubuntu/data1/engine/eval/table/dev_table.jsonl"]])
+        self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/data1/out", c)
+
+    def test_data1_dry_run_builds_and_checks_the_upload_list_and_sends_nothing(self):
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"FLOW1_ROWS={D1_ROWS} FLOW1_DATA1=1", r.stdout)
+        self.assertIn("data1 dry run passed", r.stdout)
+        self.assertEqual(len(self.py(c, "upload_check.py")), 1)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "setsid", "env")])
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "--dry-run", UPLOAD_RC="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("data1 launch refused: the upload list", r.stdout)
+
+    def test_data1_refusals_reach_neither_the_host_nor_the_upload(self):
+        sealed = self.d / "truth1_input.jsonl"
+        sealed.write_text('{"id": "s1"}\n')
+        for args, kw in ((("--upd1", "--data1", "21:00", "150"), {}),
+                         (("--upd1", "--gpu1", "--dev2", "--data1", "21:00", "150"), {}),
+                         (("--upd1", "--gpu1", "--data1", "--sealed", "21:00", "150"), {}),
+                         (("--upd1", "--gate2", "--gpu1", "--data1", "21:00", "150"), {}),
+                         (("--upd1", "--gpu1", "--data1", "21:00", "150"), {"TRUTH1_SEALED": str(sealed)}),
+                         (("--upd1", "--gpu1", "--data1", "21:15", "150"), {})):
+            with self.subTest(args=args, kw=kw):
+                r, c = self.launch(*args, **kw)
+                self.assertEqual((r.returncode, c), (2, []), r.stdout + r.stderr)  # nothing read, packed or sent
+        r, _ = self.launch("--upd1", "--gpu1", "--data1", "21:15", "150")
+        self.assertIn("deadline is HH:MM (Taiwan), 21:00 at the latest", r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", now=(20, 45))  # 15 min left < 22 needed
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("hard stop 15 min (the smaller of cap 150 and the 15 min left before 21:00 Taiwan) < 22 min", r.stdout)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp") or "matrix.py pack" in x])
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", now=(22, 40))  # no night start that spans 22:00
+        self.assertEqual((r.returncode, c), (1, []))
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", UPLOAD_RC="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
+        (self.repo / "index" / "lookup_v3.jsonl").write_text('{"id": 2}\n')  # not the pinned index
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("index differs from data1_index.json: ['index/lookup_v3.jsonl']", r.stderr)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp") or "matrix.py pack" in x])
+
+
+class TestUploadCheck(unittest.TestCase):
+    """eval/flow1/upload_check.py on real archives and a real git commit."""
+
+    def setUp(self):
+        import sys
+        sys.path.insert(0, str(REPO / "eval" / "flow1"))
+        import upload_check
+        self.uc = upload_check
+        self.d = Path(tempfile.mkdtemp())
+        self.repo = self.d / "repo"
+        (self.repo / "eval").mkdir(parents=True)
+        (self.repo / "flow.py").write_text("#\n")
+        (self.repo / "eval" / "holdout_v1.jsonl").write_text("{}\n")  # a tracked historical file
+        g = ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        subprocess.run(g + ["add", "."], check=True)
+        subprocess.run(g + ["commit", "-qm", "x"], check=True)
+        self.commit = subprocess.check_output(g + ["rev-parse", "HEAD"], text=True).strip()
+        self.up = self.d / "up"
+        self.up.mkdir()
+        subprocess.run(g + ["archive", "--format=tar.gz", "-o", str(self.up / "engine.tgz"), "HEAD"], check=True)
+        self.tgz("flow1_job.tgz", "eval/flow1/matrix.py", "eval/mvp3_dev.jsonl", "flow1_manifest.json")
+        self.tgz("upd1_index.tgz", "index_mvp3/chunks.jsonl", "index/lookup_v3.jsonl")
+        (self.up / "data1_index.sha256").write_text("")
+        (self.up / "dev_sel.json").write_text(json.dumps([["dev_sel", "/home/ubuntu/data1/engine/eval/sel/dev_sel.jsonl"]]))
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def tgz(self, name: str, *members: str) -> Path:
+        src = self.d / "src" / name
+        for m in members:
+            (src / m).parent.mkdir(parents=True, exist_ok=True)
+            (src / m).write_text("{}\n")
+        with tarfile.open(self.up / name, "w:gz") as t:
+            for m in members:
+                t.add(src / m, arcname=m)
+        return self.up / name
+
+    def check(self, *extra: Path, drop: str = "") -> list[str]:
+        files = [f for f in sorted(self.up.iterdir()) if f.name != drop] + list(extra)
+        return self.uc.check(files, self.commit, "/home/ubuntu/data1", self.repo)
+
+    def test_the_session_list_passes_and_the_cli_says_so(self):
+        self.assertEqual(self.check(), [])
+        r = subprocess.run(["python3", str(REPO / "eval/flow1/upload_check.py"), "--commit", self.commit, "--host",
+                            "/home/ubuntu/data1", "--repo", str(self.repo), "--", *sorted(self.up.iterdir())],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("upload check passed: 5 files", r.stdout)
+
+    def test_sealed_paths_gate_sets_and_sealed_members_are_refused(self):
+        link = self.d / "innocent.jsonl"
+        link.symlink_to("/data/mvp10-sealed/mvp10_holdout.jsonl")
+        gate = self.d / "gate3_x"
+        gate.mkdir()
+        (gate / "q.jsonl").write_text("{}\n")
+        for extra, want in ((Path("/data/mvp10-sealed/mvp10_holdout.jsonl"), "under a /data/*-sealed folder"),
+                            (link, "under a /data/*-sealed folder"),
+                            (gate / "q.jsonl", "names gate2 / gate3 / sealed")):
+            with self.subTest(extra=extra):
+                self.assertTrue([b for b in self.check(extra) if want in b], self.check(extra))
+        self.tgz("flow1_job.tgz", "eval/flow1/matrix.py", "sealed/questions.jsonl")
+        self.assertTrue([b for b in self.check() if "flow1_job.tgz: members named like a sealed" in b])
+        self.tgz("flow1_job.tgz", "eval/flow1/matrix.py")
+        self.tgz("upd1_index.tgz", "index/gate2_facts.jsonl")
+        self.assertTrue([b for b in self.check() if "upd1_index.tgz: members named like a sealed" in b])
+        self.tgz("upd1_index.tgz", "index_mvp3/chunks.jsonl")
+        self.tgz("engine.tgz", "flow.py", "eval/holdout_v1.jsonl", "eval/extra.jsonl")  # not git archive of the commit
+        self.assertTrue([b for b in self.check() if "1 members the commit does not track" in b])
+        (self.up / "engine.tgz").unlink()
+        self.assertTrue([b for b in self.check() if "archives missing" in b])
+        bad = self.d / "dev_bad.json"
+        bad.write_text(json.dumps([["x", "/data/mvp10-sealed/mvp10_holdout.jsonl"]]))
+        self.assertTrue([b for b in self.check(bad) if "not a sets file" in b])
+
+
+class TestData1Report(unittest.TestCase):
+    """eval/flow1/data1_report.changed: what goes to the judges against dev session 2."""
+
+    def test_only_new_items_and_changed_question_or_reply_texts_are_sent(self):
+        import sys
+        sys.path.insert(0, str(REPO / "eval" / "flow1"))
+        import data1_report as d1
+        q = lambda i, text: {"id": i, "question": text, "expected_gate": "PASS", "notes": "n"}
+        r = lambda text: {"set": "dev_neg", "reply": {"status": "answer", "reply": text, "flow": {"next": "finish"}, "claims": []}}
+        now = {"dev_neg": {"a": q("a", "Q"), "b": q("b", "Q2 edited"), "c": q("c", "Q"), "d": q("d", "Q")}}
+        prev_q = {"dev_neg": {"a": q("a", "Q"), "b": q("b", "Q2"), "c": q("c", "Q")}}
+        got = {"a": r("same"), "b": r("same"), "c": r("new text"), "d": r("x")}
+        prev = {"a": r("same"), "b": r("same"), "c": r("old text")}
+        items, why = d1.changed("dev_neg", got, prev, now, prev_q)
+        self.assertEqual(why, {"same": 1, "question_changed": 1, "reply_changed": 1, "new": 1})
+        self.assertEqual([x["id"] for x in items], ["b", "c", "d"])
+        self.assertNotIn("notes", items[0])
+        self.assertEqual({k: items[1][k] for k in ("status", "next", "reply", "cited")},
+                         {"status": "answer", "next": "finish", "reply": "new text", "cited": []})
 
 
 RSYNC = r'''[ -n "${RSYNC_HOLD:-}" ] && { touch "$RSYNC_HOLD"; /usr/bin/sleep 30; }
