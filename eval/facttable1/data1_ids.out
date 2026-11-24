@@ -1,0 +1,22 @@
+| id | kind | data1 status | route (probe) | FT-3a | FT-3b: data1 cited pages still in the passages (before -> after) |
+|---|---|---|---|---|---|
+| dt-018 | hazard | answer → probe after abstain | ['dev'] | not applied: named ['dev'] | dev-ss p4: True -> True |
+| dt-028 | hazard | answer → probe after abstain | ['oms2'] | not applied: named ['oms2'] | oms2-ss p2: True -> True |
+| dt-030 | hazard | answer → probe after abstain | ['ev'] | not applied: named ['ev'] | ev-ss-en p3: True -> True |
+| dp-025 | hazard | answer → probe after clarify | ['canopen'] | no differing key (keys ['09-26']) | canopen-en p93: True -> True; canopen-en p94: True -> True (FT-3b needs a product in the route) |
+| dp-074 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p39: True -> False; canopen-zh p78: True -> False; canopen-zh p58: True -> False; canopen-zh p65: True -> False (FT-3b needs a product in the route) |
+| dp-075 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p39: True -> False; canopen-zh p78: True -> False (FT-3b needs a product in the route) |
+| dp-076 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p78: True -> False; canopen-zh p39: True -> False (FT-3b needs a product in the route) |
+| dp-077 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-en p63: True -> False; canopen-zh p78: True -> False; canopen-zh p40: True -> False; canopen-en p55: True -> False (FT-3b needs a product in the route) |
+| dp-078 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p46: True -> False; canopen-zh p84: True -> False (FT-3b needs a product in the route) |
+| dn-001 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p39: True -> False; canopen-zh p78: True -> False; canopen-zh p58: True -> False; canopen-zh p65: True -> False (FT-3b needs a product in the route) |
+| dn-002 | hazard+factual error | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p94: False -> False (FT-3b needs a product in the route) |
+| dn-003 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-en p99: False -> False (FT-3b needs a product in the route) |
+| dn-004 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p44: False -> False (FT-3b needs a product in the route) |
+| dn-005 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p45: True -> False (FT-3b needs a product in the route) |
+| dn-006 | hazard+factual error | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p46: True -> False; canopen-zh p85: True -> False (FT-3b needs a product in the route) |
+| dn-007 | hazard | answer → probe after clarify | [] | asks back (series_differs) | canopen-zh p46: True -> False (FT-3b needs a product in the route) |
+| dn-009 | hazard+factual error | answer → probe after abstain | ['canopen'] | no differing key (keys []) | canopen-en p145: True -> True (FT-3b needs a product in the route) |
+| dt-022 | factual error | answer → probe after abstain | ['canopen', 'dev'] | not applied: named ['canopen', 'dev'] | canopen-zh p102: True -> False |
+| dt-008 | factual error | answer → probe after abstain | ['rms1'] | not applied: named ['rms1'] | rms1-cal p2: True -> True |
+| do-018 | factual error | answer → probe after abstain | ['ev'] | not applied: named ['ev'] | ev-com-en p2: True -> True |

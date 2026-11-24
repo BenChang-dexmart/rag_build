@@ -1,0 +1,21 @@
+................. [  5%]
+........................................................................................................................................................................................ [ 63%]
+...........................F.......s.............................. [ 84%]
+.................................................                           [100%]
+=================================== FAILURES ===================================
+______________ TestDemo.test_ask_dev_pass_question_matches_run12 _______________
+
+self = <test_demo.TestDemo testMethod=test_ask_dev_pass_question_matches_run12>
+
+    def test_ask_dev_pass_question_matches_run12(self) -> None:
+        status, data = self._post_ask({"question": self.pass_q})
+        self.assertEqual(status, 200)
+        self.assertEqual(data["status"], self.pass_want["status"])
+>       self.assertEqual(data["reply"], self.pass_want["reply"])
+E       AssertionError: '1. C[145 chars]說明，第 39 頁）\n3. 在 29 位元 ID 模式下，SYNC 報文的 COB-ID [35 chars]9 頁）' != '1. C[145 chars]說明，第 58 頁）\n3. 在 29 位元 ID 模式下，SYNC 報文的 COB-ID [35 chars]8 頁）'
+E       Diff is 684 characters long. Set self.maxDiff to None to see it.
+
+demo/test_demo.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12
+1 failed, 314 passed, 1 skipped, 522 subtests passed in 61.02s (0:01:01)

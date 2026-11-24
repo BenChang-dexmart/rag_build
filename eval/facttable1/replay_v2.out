@@ -1,0 +1,13 @@
+stored rows 1339, distinct fact replies 482, claims 521, reproduced by check 388
+verdicts 325 (both correct, direct: {'gpu1': 164, 's3b': 17, 'dev2': 31}; without reply text 0)
+C2 scope: 197 replies judged correct by both, 320 claims
+C2 FT-2 dropped 0 claims (rule: <= 2), answer -> abstain 0 (rule: 0)
+   ambiguous readings in scope: 0
+FT-2 drops over every stored reply: 1
+   dev2 do-018 label=PASS [default not stated] The default RS-485 baud rate is 9600 bps, which corresponds to SW2-1, SW2-2, and SW2-3 all being set to OFF.
+C3:
+   dev2 do-006 ft2=None matched=True :: The BVP drive's communication port supports both RS485 and CAN BUS out of the box, as indicated by the product
+   dev2 do-006 ft2=None matched=True :: The CN2 COMM connector provides physical pins for both RS485 (pins 3 and 4) and CAN (pins 1 and 2).
+   dev2 do-018 ft2=None matched=True :: The RS-485 baud rate is set using the SW2-1, SW2-2, and SW2-3 switches.
+   dev2 do-018 ft2=default not stated matched=True :: The default RS-485 baud rate is 9600 bps, which corresponds to SW2-1, SW2-2, and SW2-3 all being set to OFF.
+C7: replies 256, passage header numbers as before FT-1 256, passage texts in order 256

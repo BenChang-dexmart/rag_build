@@ -21,24 +21,26 @@ import mvp_index  # noqa: E402
 import retrieve  # noqa: E402
 
 DEFAULT_SAID = re.compile(r"預設|出廠|初始|default|factory", re.I)
-DEFAULT_HEAD = re.compile(r"default|預設|參考值|初始值|def\.|reference|出廠|factory", re.I)
-COLUMN_WORD_MAX = 24  # a header cell longer than this is a description, not a column word
-FT2_DEFAULT_ONLY = False  # C2's fallback (spec section 6): the column match looks at default columns only
+DEFAULT_HEAD = re.compile(r"default|預設|參考值|初始值|def\.|reference|出廠|factory|example\s*value", re.I)
 PARAM_RX = re.compile(r"(?<![0-9.\-])\d{2}-\d{2}(?![0-9])")
+NAME_RX = re.compile(r"(?<![A-Za-z])(?:Min|Max)(?![A-Za-z])", re.I)
 
 
-def column_words(head: str) -> list[str]:
-    """The column words of one header cell: a word with a digit (CN2, M1, RS-485, ID1), an upper-case abbreviation (EEP,
-    RAM, CAN-ID), Min / Max, a default word (Default, 預設, 參考值, 初始值, Def., Reference), or the whole cell when it is
-    a parameter number with a name (09-17 Setting). A word needs a letter: "Data / 0" names no column."""
+def names(head: str) -> list[str]:
+    """The identifiers of one header cell, the words a sentence names it by: a word with a digit (CN2, M1, RS-485,
+    09-17), an upper-case abbreviation (EEP, RAM), Min / Max."""
     h = mvp_index.ws(head)
-    if len(h) > COLUMN_WORD_MAX:
-        return []
-    out = [m[0] for m in DEFAULT_HEAD.finditer(h)] + re.findall(r"(?<![A-Za-z])(?:Min|Max)(?![A-Za-z])", h, re.I)
-    out += [m[0] for m in mvp4.IDENTIFIER_RX.finditer(h) if re.search(r"\d", m[0]) or re.fullmatch(r"[A-Z]{2,}(?:-[A-Z]{2,})*", m[0])]
-    if PARAM_RX.search(h) and re.search(r"[A-Za-z\u4e00-\u9fff]", h):
-        out.append(h)
+    out = [m[0] for m in mvp4.IDENTIFIER_RX.finditer(h) if re.search(r"\d", m[0]) or re.fullmatch(r"[A-Z]{2,}(?:-[A-Z]{2,})*", m[0])]
+    out += [m[0] for m in PARAM_RX.finditer(h)] + NAME_RX.findall(h)
     return list(dict.fromkeys(out))
+
+
+def residue(head: str) -> str:
+    """The header cell with its identifiers taken out: two cells with the same residue are sibling columns."""
+    h = mvp_index.ws(head)
+    for w in sorted(names(h), key=len, reverse=True):
+        h = re.sub(r"(?<![0-9A-Za-z])" + re.escape(w) + r"(?![0-9A-Za-z])", " ", h)
+    return re.sub(r"\s+", " ", h).strip().casefold()
 
 
 def _said(word: str, text: str) -> bool:
@@ -51,16 +53,33 @@ def _said(word: str, text: str) -> bool:
 
 def _values(text: str) -> set:
     """The values a sentence or cell prints: numbers and hex values, after taking out the identifiers that hold digits
-    (SW2-1, RS-485, M1, RPDO3) and parameter numbers (09-20), which name things and are not values. Hex as its number."""
+    (SW2-1, RS-485, M1, RPDO3) and parameter numbers (09-20), which name things and are not values. Hex as
+    ("hex", number, digits printed)."""
     ids = mvp4.identifiers(text)
     text = PARAM_RX.sub(" ", mvp4.IDENTIFIER_RX.sub(lambda m: " " if m[0].lower() in ids else m[0], text.replace("<br>", " ")))
     out = set()
     for t in mvp4.NUM_RX.findall(text) + [m[0] for m in mvp4.HEX_RX.finditer(text)]:
         if t.lower().startswith("0x") or t.lower().endswith("h"):
-            out.add(("hex", int(t[2:] if t.lower().startswith("0x") else t[:-1], 16)))
+            digits = t[2:] if t.lower().startswith("0x") else t[:-1]
+            out.add(("hex", int(digits, 16), len(digits)))
         else:
-            out.add(("num", t.lstrip("0") or "0"))
+            out.add(("num", t.lstrip("0") or "0", 0))
     return out
+
+
+def _same(v, cell: set) -> bool:
+    """v is printed in the cell: as is, or (decision 3.1) a hex value of <= 4 digits that is a byte-aligned part of an
+    8-digit hex value of the cell (30140010h holds 3014h, 00h, 10h)."""
+    if any(c[:2] == v[:2] for c in cell):
+        return True
+    if v[0] != "hex" or v[2] > 4:
+        return False
+    w = f"{v[1]:0{4 if v[1] > 0xFF else 2}X}"
+    return any(c[0] == "hex" and c[2] == 8 and any(f"{c[1]:08X}"[i:i + len(w)] == w for i in range(0, 8, 2)) for c in cell)
+
+
+def _in(v, cells: list[set]) -> bool:
+    return any(_same(v, c) for c in cells)
 
 
 def _row_of(doc: str, a: int, b: int, quote: str) -> list[tuple[list[str], list[str]]]:
@@ -79,29 +98,37 @@ def _row_of(doc: str, a: int, b: int, quote: str) -> list[tuple[list[str], list[
 
 
 def _row_reason(text: str, head: list[str], row: list[str]) -> str | None:
-    words = {j: [w for w in column_words(h) if not FT2_DEFAULT_ONLY or DEFAULT_HEAD.fullmatch(w)] for j, h in enumerate(head) if j}
-    # key cells: the first cell, and the identifier columns lookup_v3 keys rows by (Sub-Index, Register ...) unless the
-    # column is one a sentence can name (EEP, RAM): naming one of those must not be satisfied by the other
-    keys = {0} | {j for j, h in enumerate(head) if j and not words.get(j) and any(w in h for w in lookup_v3.KEY_HEAD)}
-    cells = {j: _values(row[j]) for j in range(len(row))}
-    key_vals = set().union(*(cells[j] for j in keys if j in cells))
-    in_row = set().union(*cells.values()) if cells else set()
-    said = _values(text) & in_row
-    named = [(j, w) for j, ws_ in words.items() if j < len(row) for w in ws_ if _said(w, text)]
-    if named:  # column match
-        allowed = key_vals.union(*(cells[j] for j, _ in named))
-        if said - allowed:
-            return f"column mismatch: {named[0][1]}"
-    if DEFAULT_SAID.search(text):  # default stated
-        dcols = [j for j, h in enumerate(head) if j and j < len(row) and DEFAULT_HEAD.search(h)]
+    """Decision 3.1: (1) sibling column picked wrong; (2) default stated."""
+    n = min(len(head), len(row))
+    groups: dict[str, list[int]] = {}
+    for j in range(n):
+        if names(head[j]):
+            groups.setdefault(residue(head[j]), []).append(j)
+    sibs = [g for g in groups.values() if len(g) >= 2]
+    # key cells: the first cell and the columns lookup_v3 keys rows by (Index, Register, Sub-Index ...), unless the
+    # column is a sibling (decision 3.1's examples: Register (hex) / EEP + RAM, Register / M1 + M2)
+    keys = ({0} | {j for j in range(1, n) if any(w in head[j] for w in lookup_v3.KEY_HEAD)}) - {j for g in sibs for j in g}
+    cells = {j: _values(row[j]) for j in range(n)}
+    key_cells = [cells[j] for j in keys]
+    sent = _values(text)
+    for g in sibs:  # (1) a proper subset of a sibling group named
+        said = [j for j in g if any(_said(w, text) for w in names(head[j]))]
+        if not said or len(said) == len(g):
+            continue
+        other = [cells[j] for j in g if j not in said]
+        ok = [cells[j] for j in said] + key_cells
+        if any(_in(v, other) and not _in(v, ok) for v in sent):
+            return f"sibling column: {next(w for w in names(head[said[0]]) if _said(w, text))}"
+    if DEFAULT_SAID.search(text):  # (2) default stated
+        dcols = [j for j in range(1, n) if DEFAULT_HEAD.search(head[j])]
+        rest = [cells[j] for j in range(n) if j not in keys]
+        values = [v for v in sent if _in(v, rest) and not _in(v, key_cells)]
         if dcols:
-            values = said - key_vals
-            if values and not values & set().union(*(cells[j] for j in dcols)):
+            if values and not any(_in(v, [cells[j] for j in dcols]) for v in values):
                 return "default not stated"
         else:
-            sent = _values(text)
-            candidates = set().union(*(cells[j] for j in cells if j not in keys)) if cells else set()
-            if len(sent) == 1 and sent <= candidates and len({v for v in candidates if v[0] == next(iter(sent))[0]}) >= 2:
+            cand = set().union(*rest) if rest else set()
+            if len(sent) == 1 and _in(next(iter(sent)), rest) and len({c[:2] for c in cand if c[0] == next(iter(sent))[0]}) >= 2:
                 return "default not stated"
     return None
 

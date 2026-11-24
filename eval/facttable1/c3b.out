@@ -1,0 +1,9 @@
+C3b PASS questions 37; distractor a number in another column: 13
+(i) distractor sentence dropped 9/13 (rule >= 10/14)
+   not dropped dt-003 [default] 初始值=3000 (distractor column 建議設定): distractor value not in the quoted row
+   not dropped dt-020 [m1_m2] Register / M2=3300h (distractor column Register / M1): quote is not a table row with a header
+   not dropped dt-027 [spec_multi] Continuous Output Current=9.6 A (distractor column Max. Output Current): kept by both FT-2 rules
+   not dropped dt-033 [spec_multi] Internal Ring=48 +/- 0.2 mm (distractor column External Ring): kept by both FT-2 rules
+(ii) answer sentence dropped 0/37 (rule 0)
+distractor sentences dropped outside the 14: ['dt-004']
+C3b NOT MET

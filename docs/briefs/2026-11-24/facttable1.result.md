@@ -127,3 +127,50 @@ C2 被丟的 8 句（無後備）：
 | FT-4 | 未開始。 | — |
 
 恢復時：`git apply eval/facttable1/paused_ft3.patch`（以 dd551a3 之後的 `mvp4.py`／`demo/server.py`／`test_answer1.py` 為底），`series_check.py` 移回根目錄並改回一般 import，再照裁決第 4 節跑 C1–C7＋C3b。
+
+## 第一批修正版（2026-11-25，台灣時間；規則＝`fable-facttable1-decision.md` 第 4 節，重跑前寫定、未改）
+
+底：master 4742c64（Data-Fix-1：chunks 1834、lookup 5224）。量測全部是 **CPU 重放／代理排序**（無 reranker、假 LLM），不是主機排序，也沒有模型看過新格式。Data-Fix-1 改了 261 段文字，本機 bge-m3 向量沒有這些段，探測前用 CPU 補編（`eval/batch1/gate_probe.py encode`，存在未版控的 `eval/batch1/enc.json`），不是主機的向量。
+
+重放來源：C2 依規則原母體用 gpu1／s3b／dev2（197 則兩位都判 correct 的回覆）；另跑 **gpu_job/data1**（新資料層的真實回覆，165 則兩位都判 correct）。舊三場的 trace 指向舊 chunk／Lookup 編號，在新索引上只有 388／521 句能重建段落；FT-2 只需要引文與原引用（手冊、頁），所以 C2 不受影響，C7 以 data1 為準。
+
+| 編號 | 數字 | 判定 | 輸出檔 |
+|---|---|---|---|
+| C1 | 7 個測試檔＋`eval/facttable1/test_ft2.py`：1 failed（既有 test_ask_dev_pass_question_matches_run12）、314 passed；含 `FactTable1SeriesRows`、新 `FactTable1SeriesCheck`、標籤測試 | 通過 | `c1_v2.out` |
+| C2 | 規則母體（gpu1／s3b／dev2，197 則、320 句）：FT-2 v2 丟 0 句、0 題變 abstain。**data1（165 則、245 句）：丟 1 句、1 題變 abstain**（dt-017「CN3 第 3 腳的訊號名稱為 M2A-」→ `sibling column: CN3`） | **不過**（以 data1 計） | `replay_v2.out`、`replay_data1.out` |
+| C3 | do-018「預設 9600」句：dev2 與 data1 都被 `default not stated` 丟 | 通過 | 同上 |
+| C3b | (i) 干擾句被丟 **9／13**（規則 ≥10）；(ii) 答案句被丟 0／37 | **(i) 不過** | `c3b.out`、`c3b.json` |
+| C4 | OD_SAME 32／32 同、OD_DIFF 10／10 異；1008h／1002h／1003h／100Ah／1601h／1A03h 異；100Ch／1010h／1011h 同；04-01、02-01、0011h、09-26 不比對；dn-023 無鍵 | 通過 | `c4c5_v2.out` |
+| C5 | dp-074～078 5／5 反問；dn-001～007 7／7 反問；dev_neg PASS（named 空 10 題、含鍵 5）0 題反問；dev_proto PASS（named 空 51 題、含鍵 14）0 題反問；do-026（named `series:M0X`）不反問；dev150 CLARIFY 14／14 仍反問、ABSTAIN 反問 0（原 0） | 通過 | `c4c5_v2.out`、`c6_v2.out` |
+| C6 | B 組 route 含產品 9 題：含同鍵的通用章段落／列 **0**（原 4：do-021／022／025／028）、答案頁 9／9；A 組 19／19，逐題無退步（前後都是 19／20）；dev150 PASS 115／120 無退步（4 題段落有變：mvp3-019／020／114／185）；CLARIFY 14／14。do-026 單獨記錄：route `['canopen']`，仍有 2 個含 100Ah 的通用章段落，答案頁在段落內 | 通過 | `c6_v2.out`、`probe_v2_*.json` |
+| C7 | data1：374 則有段落的回覆、559／559 句由 `mvp4.check` 重現原引用、段落編號與正文順序 374／374 不變；舊三場可重建的 256 則同樣不變 | 通過 | `replay_data1.out`、`replay_v2.out` |
+
+### 合併與否
+
+- **FT-3a 合併**（C4、C5 過）：`series_check.py`（根目錄；只比共用手冊系列章，不足 2 組不比）、`demo/server.py::_ask_fact`（`scope.named` 為空且有鍵不同 → 反問、`trace.gate=series_differs`、`state.pending／candidates`，不呼叫模型；同值的系列章 Lookup 列標 `[適用：CANopen 手冊各系列相同（…）]`）、`mvp4.block` 讀 `passage['applies']`。讀法：FT-3a 放在 `retrieve_chunks` 之後，用它回傳的 route（＝`rule.route`）判 `scope.named`；沒點名任何東西的題目不跑檢索（route 為空直接回），只有協定的題目會先跑一次檢索再反問。只在 `retrieved is None`（同 infer_scope）時作用。
+- **FT-3b 合併**（C6 過）：`ft3b.patch` 完整版（`mvp4.exact` 的 `series_first`、`series_over_general`、`retrieve_chunks` 傳 `search_route(route)`）。
+- **FT-2 v2 不合併**，依裁決不做第三版。理由：data1 是現行資料層上的真實回覆，dt-017 的正確答案會被丟成 abstain，違反 C2「answer→abstain 0」；只看規則原母體（197 則）是 0／0。若規劃者認定 C2 母體只限 197 則，C2 算過，但 C3b (i) 仍是 9／13。程式留在 `eval/facttable1/ft2.py`（v2）、測試 `test_ft2.py`。
+  - 誤擋類別（給下一輪）：表頭格只有識別字（`PIN | CN2 | CN3`）時，拿掉識別字後都是空字串，第 0 欄也被算成同組姊妹欄；這是我在暫停前做的鍵格修正（姊妹欄不算鍵格）帶出來的。
+  - C3b 沒丟的 4 題：dt-003（干擾值不在引文那一列）、dt-020（Data-Fix-1 後這條引文對不到有表頭的表格列）、dt-027、dt-033（欄名沒有識別字，不在姊妹欄定義內）。
+- **FT-4 未開**：裁決要第一批修正版 C1–C7 全過；C2（data1）與 C3b (i) 沒過。
+
+### data1 確認題（只供參考，不是通過規則；代理探測，假 LLM 不會作答，所以只有「反問」有意義）
+
+| id | 類別 | data1 | FT-3a | FT-3b |
+|---|---|---|---|---|
+| dp-074～078 | hazard | 作答 | **反問**（series_differs，不呼叫模型） | route 無產品，不適用 |
+| dn-001、003、004、005、007 | hazard | 作答 | **反問** | 不適用 |
+| dn-002、dn-006 | hazard＋事實錯 | 作答 | **反問** | 不適用 |
+| dn-009 | hazard＋事實錯 | 作答 | 不適用：題目沒有可查的鍵（09-20／09-22 是參數號，裁決 3.2 不處理參數號） | route 只有 canopen，不適用 |
+| dp-025 | hazard | 作答 | 不適用：鍵只有參數號 09-26（現行閘門在探測中已反問） | 不適用 |
+| dt-018、dt-028、dt-030 | hazard | 作答 | 不適用：題目點名產品（dev／oms2／ev） | 引用頁仍在段落內，FT-3b 不影響 |
+| dt-022 | 事實錯（DEV 用了 CiA 402 表） | 作答 | 不適用：點名 dev | **data1 引用的 canopen-zh p102 不再進段落** |
+| dt-008 | 事實錯 | 作答 | 不適用：點名 rms1 | 引用頁仍在段落內 |
+| do-018 | 事實錯 | 作答 | 不適用：點名 ev | 不適用；這題是 FT-2 的目標，FT-2 未合併 |
+
+小計：17 個 hazard 中 12 個（dp-074～078、dn-001～007）FT-3a 會在呼叫模型前反問；6 個事實錯中 dn-002、dn-006 由 FT-3a 反問、dt-022 的錯誤段落由 FT-3b 移除，dn-009、dt-008、do-018 不在 FT-3 範圍。
+
+### 需要審核
+
+- `reviewer`：FT-3a／FT-3b 的程式（`series_check.py`、`demo/server.py`、`mvp4.py`、`test_answer1.py`）。
+- `rag-reviewer`：C2 母體的選擇（197 則 vs. 加 data1）與 FT-2 不合併的判定；C3b 母體 13 vs. 裁決寫的 14。

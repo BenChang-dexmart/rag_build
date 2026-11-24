@@ -36,7 +36,7 @@ import ft2  # noqa: E402  (FT-2, not merged: C2 failed)
 BY_ID = {c["chunk_id"]: c for c in retrieve.load_chunks()}
 QFILES = ["eval/mvp3_dev.jsonl", "eval/reason1/ai_dev.jsonl", "eval/graph1/dev_g3.jsonl", "eval/graph1/dev_g4.jsonl",
           "eval/graph1/dev_g5.jsonl", "eval/proto/dev_proto.jsonl", "eval/proto/dev_neg.jsonl",
-          "eval/overlap/dev_overlap.jsonl", "eval/sel/dev_sel.jsonl"]
+          "eval/overlap/dev_overlap.jsonl", "eval/sel/dev_sel.jsonl", "eval/table/dev_table.jsonl"]
 
 
 def questions() -> dict[str, dict]:
@@ -99,7 +99,11 @@ def replay_claims(fact: dict, question: str) -> list[dict]:
     try:
         passages = passages_of(t)
     except KeyError as exc:  # a chunk id the index no longer has
-        return [{"text": cl["text"], "matched": False, "note": f"passage missing: {exc}"} for cl in fact["claims"]]
+        # the run's index is older than this tree's (Data-Fix-1 renumbered chunks and Lookup rows): FT-2 needs only the
+        # quote and the stored citation
+        return [{"text": cl["text"], "quote": cl["quote"], "cite": [cl["doc_id"], *cl["pages"]], "matched": False,
+                 "note": f"passage missing: {exc}", "ft2": ft2.column_check(cl["text"], cl["quote"], (cl["doc_id"], *cl["pages"]))}
+                for cl in fact["claims"]]
     out = []
     for cl in fact["claims"]:
         want = (cl["doc_id"], *cl["pages"])
@@ -139,10 +143,11 @@ def c7(fact: dict, question: str) -> dict | None:
     pos, ordered = 0, True
     for i, c in enumerate(ps, 1):
         at = new.find(f"[{i}] ", pos)
-        if at < 0 or new.find(c["text"], at) < 0:
+        body = mvp4.shown_text(c["text"].replace(mvp4.JUDGED_TAG, mvp4.JUDGED_SHOWN))  # Data-Fix-1 display (DA-10, DA-16)
+        if at < 0 or new.find(body, at) < 0:
             ordered = False
             break
-        pos = new.find(c["text"], at) + len(c["text"])
+        pos = new.find(body, at) + len(body)
     return {"n": len(ps), "headers": heads, "texts_in_order": ordered,
             "old_len": len(old_messages(question, ps)), "new_len": len(new)}
 
@@ -151,9 +156,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="+", default=["gpu_job/gpu1", "gpu_job/s3b", "gpu_job/dev2"])
     ap.add_argument("--out", type=Path, default=ROOT / "eval" / "facttable1" / "replay.json")
-    ap.add_argument("--ft2-default-only", action="store_true", help="C2's fallback: the column match on default columns only")
     a = ap.parse_args()
-    ft2.FT2_DEFAULT_ONLY = a.ft2_default_only
     qs = questions()
     runs = [ROOT / r for r in a.runs]
     allrows = [r for run in runs for r in rows(run)]
@@ -188,7 +191,7 @@ def main() -> None:
     total = sum(len(x["claims"]) for x in res)
     c7rows = [x["c7"] for x in res if x["c7"]]
 
-    out = {"runs": a.runs, "ft2_default_only": a.ft2_default_only, "stored_rows": len(allrows), "distinct_fact_replies": len(res),
+    out = {"runs": a.runs, "stored_rows": len(allrows), "distinct_fact_replies": len(res),
            "claims": total, "claims_reproduced_by_check": matched,
            "verdicts": len(verdicts), "both_correct_direct": dict(direct), "verdicts_without_reply_text": len(unmatched_verdicts),
            "c2": {"replies_in_scope": len(scope_c2), "claims_in_scope": sum(len(x["claims"]) for x in scope_c2),

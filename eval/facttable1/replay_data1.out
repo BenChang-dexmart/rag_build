@@ -1,0 +1,14 @@
+stored rows 507, distinct fact replies 507, claims 559, reproduced by check 559
+verdicts 228 (both correct, direct: {'data1': 166}; without reply text 0)
+C2 scope: 165 replies judged correct by both, 245 claims
+C2 FT-2 dropped 1 claims (rule: <= 2), answer -> abstain 1 (rule: 0)
+   data1 dt-017 [sibling column: CN3] DEV 系列驅動器 CN3 第 3 腳的訊號名稱為 M2A-。
+   ambiguous readings in scope: 0
+FT-2 drops over every stored reply: 2
+   data1 do-018 label=PASS [default not stated] The default RS-485 baud rate is 9600 bps, which corresponds to SW2-1, SW2-2, and SW2-3 all being OFF.
+C3:
+   data1 do-006 ft2=None matched=True :: The BVP drive's communication port supports both RS485 and CAN BUS out of the box, as indicated by the product
+   data1 do-006 ft2=None matched=True :: The CN2 COMM connector provides physical pins for both RS485 (pins 3 and 4) and CAN (pins 1 and 2).
+   data1 do-018 ft2=None matched=True :: The RS-485 baud rate is set using the SW2-1, SW2-2, and SW2-3 switches.
+   data1 do-018 ft2=default not stated matched=True :: The default RS-485 baud rate is 9600 bps, which corresponds to SW2-1, SW2-2, and SW2-3 all being OFF.
+C7: replies 374, passage header numbers as before FT-1 374, passage texts in order 374
