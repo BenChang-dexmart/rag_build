@@ -257,6 +257,16 @@ class TestJob(unittest.TestCase):
                     self.assertIn(f" {limit}s ", run)
                     self.assertTrue(run.endswith(f"--deadline {tw(*now) + limit - 180}"))  # no step starts in the last 180 s
 
+    def test_a_cap_above_195_only_for_the_final_regression(self):
+        r = self.job("21:15", "240")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("cap is 10 to 195", self.log())
+        r = self.job("21:15", "241", FLOW1_FINAL1="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("cap is 10 to 240", self.log())
+        r = self.job("21:15", "240", FLOW1_FINAL1="1")
+        self.assertEqual(r.returncode, 0, self.log())
+
     def test_refusals_write_done_and_shut_down_and_the_early_ones_leave_the_demo_alone(self):
         for args, kw, msg in ((("21:20",), {}, "21:15 at the latest"), (("9:15",), {}, "21:15 at the latest"),
                               (("21:15", "5"), {}, "cap is 10 to 195"), (("21:15", "x"), {}, "cap is 10 to 195"),
@@ -508,7 +518,8 @@ class TestLauncher(unittest.TestCase):
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 GIT = r'''case "$1" in
-  cat-file) case "$3" in *dev_neg*) [ -n "${GIT_DEV_NEG:-}" ] || exit 128;; esac;;
+  cat-file) case "$3" in *dev_neg*) [ -n "${GIT_DEV_NEG:-}" ] || exit 128;; esac
+    case "$3" in *"${GIT_MISSING:-@none@}"*) exit 128;; esac;;
   status) [ -z "${GIT_DIRTY:-}" ] || echo " M flow.py";;
   rev-parse) echo 0123456789abcdef0123456789abcdef01234567;;
   archive) echo tgz > "$4";;
@@ -804,6 +815,11 @@ class TestLauncherData1(unittest.TestCase):
         self.assertEqual(json.loads((tmp / "sets" / "dev_table.json").read_text()),
                          [["dev_table", "/home/ubuntu/data1/engine/eval/table/dev_table.jsonl"]])
         self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/data1/out", c)
+        self.assertNotIn("FLOW1_FINAL1", start)
+        self.assertNotIn("rm -f /home/ubuntu/mvp10_holdout.jsonl", start)
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "240")
+        self.assertEqual((r.returncode, c), (2, []))
+        self.assertIn("cap is minutes, 10 to 195", r.stdout)
 
     def test_data1_dry_run_builds_and_checks_the_upload_list_and_sends_nothing(self):
         r, c = self.launch("--upd1", "--gpu1", "--data1", "--dry-run")
@@ -924,7 +940,9 @@ class TestLauncherFinal1(unittest.TestCase):
     def test_final1_runs_dev_then_the_old_pair_thinking_off_then_the_dev_sets_and_the_pair_travels_pinned(self):
         r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("final1 estimate: 14 questions -> 3 min + 20", r.stdout)  # 10 dev + 3 fact + 1 scenario
+        # 10 dev + 3 fact + 1 scenario: 9 s each = 3 min; matrix.py's chosen version (7.5 s, + 55 s on 2) = 4 min: the larger
+        self.assertIn("final1 estimate: 14 questions -> 4 min + 20", r.stdout)
+        self.assertIn(f"final1 sealed pair: {self.fact}={self.sha[self.fact]}", r.stdout)
         self.assertIn("sealed_fact: 3 questions", r.stdout)  # counts only
         self.assertNotIn("invented", r.stdout + r.stderr)
         check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
@@ -944,7 +962,7 @@ class TestLauncherFinal1(unittest.TestCase):
         order = ["mkdir -m 700 sealed", "mv dev_neg.json dev_overlap.json dev_proto.json dev_sel.json dev_table.json old.json "
                  "mvp10_holdout.jsonl questions.jsonl /home/ubuntu/final1/sealed/", "chmod 600 sealed/*",
                  "test -s sealed/$f; done", "sha256sum --quiet -c /home/ubuntu/data1_index.sha256",
-                 f"FLOW1_GATE2=1 FLOW1_ROWS={F1_ROWS} FLOW1_DATA1=1 FLOW1_NEED_MIN=23 setsid nohup bash gpu_flow1.sh '06:00' '180'"]
+                 f"FLOW1_GATE2=1 FLOW1_ROWS={F1_ROWS} FLOW1_DATA1=1 FLOW1_FINAL1=1 FLOW1_NEED_MIN=24 setsid nohup bash gpu_flow1.sh '06:00' '180'"]
         self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
         self.assertNotIn("think", start.split("FLOW1_ROWS=")[1].split()[0])  # every row: thinking off
         self.assertIn("--index-proof eval/flow1/data1_index.json", self.py(c, "matrix.py pack")[0])
@@ -981,11 +999,52 @@ class TestLauncherFinal1(unittest.TestCase):
         self.assertIn("the old pair is mvp10_holdout.jsonl and questions.jsonl", r.stdout)
         self.assertFalse([x for x in c if x.startswith("scp ")])
 
+    def test_final1_runs_on_the_built_in_pair_only_outside_the_tests(self):
+        """Review 2026-11-25 🟡: without the tests' marker (FLOW1_TMP) any other path or sha is refused, before anything."""
+        for kw in ({"FLOW1_SCENARIO": "/data/flow1-sealed/scenario/a/questions.jsonl"}, {"FLOW1_FACT_SHA": "0" * 64},
+                   {"FLOW1_FACT": str(self.fact)}, {"FLOW1_SCENARIO_SHA": self.sha[self.scen]}):
+            with self.subTest(kw=kw):
+                env = {"FLOW1_FACT": "", "FLOW1_SCENARIO": "", "FLOW1_FACT_SHA": "", "FLOW1_SCENARIO_SHA": ""} | kw
+                r, c = self.launch("--upd1", "--gpu1", "--final1", "--dry-run", "06:00", "180", FLOW1_TMP="", **env)
+                self.assertEqual((r.returncode, c), (2, []), r.stdout + r.stderr)
+                self.assertIn("--final1 runs on the pinned old pair only", r.stdout)
+        r, _ = self.launch("--upd1", "--gpu1", "--final1", "--dry-run", "06:00", "180", now=(0, 10))  # the marker: allowed
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_final1_needs_a_tracked_index_proof_and_takes_a_cap_up_to_240(self):
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30),
+                           FLOW1_INDEX_PROOF="eval/flow1/mine.json", GIT_MISSING="mine.json")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("the index proof eval/flow1/mine.json is not a file HEAD tracks", r.stdout)
+        self.assertFalse([x for x in c if x.startswith("scp ") or "matrix.py pack" in x])
+        self.assertTrue(self.stopped(c, r))
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "240", now=(0, 30))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("gpu_flow1.sh '06:00' '240'", [x for x in c if x.startswith("ssh ")][-1])
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "241", now=(0, 30))
+        self.assertEqual((r.returncode, c), (2, []))
+        self.assertIn("cap is minutes, 10 to 240", r.stdout)
+
+    def test_final1_a_refusal_on_the_host_removes_the_pair_scp_left_in_home(self):
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30))
+        start = [x for x in c if x.startswith("ssh ")][-1]
+        rm = "rm -f /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl; "
+        self.assertIn(f"a job is running'; {rm}exit 3; fi", start)
+        self.assertIn(f"shutting the host down'; {rm}rm -rf sealed; sudo shutdown -h now; exit 4", start)
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30), SCP_RC="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertTrue([x for x in c if x.startswith("ssh ") and rm + "if [ -e /home/ubuntu/final1/out/job.lock" in x])
+        self.assertTrue(self.stopped(c, r))
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30), SCP_RC="1", SSH2_RC="3")  # the 2nd ssh: stop_host
+        self.assertIn("job running: not stopped", r.stdout)  # the running job keeps its host; the stray copies still go
+        self.assertTrue([x for x in c if x.startswith("ssh ") and rm in x])
+        self.assertFalse([x for x in c if x.endswith(SHUTDOWN)])
+
     def test_final1_dry_run_after_midnight_passes_and_sends_nothing(self):
         r, c = self.launch("--upd1", "--gpu1", "--final1", "--dry-run", "06:00", "180", now=(0, 10))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("final1: the job must start by 05:37 Taiwan (deadline 06:00, 23 min needed); start the host by 05:27", r.stdout)
-        self.assertIn(f"FLOW1_ROWS={F1_ROWS} FLOW1_DATA1=1 FLOW1_NEED_MIN=23", r.stdout)
+        self.assertIn("final1: the job must start by 05:36 Taiwan (deadline 06:00, 24 min needed); start the host by 05:26", r.stdout)
+        self.assertIn(f"FLOW1_ROWS={F1_ROWS} FLOW1_DATA1=1 FLOW1_FINAL1=1 FLOW1_NEED_MIN=24", r.stdout)
         self.assertIn("final1 dry run passed", r.stdout)
         self.assertIn("--sealed-ok", self.py(c, "upload_check.py")[0])
         self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "setsid", "env")])
@@ -1072,6 +1131,20 @@ class TestUploadCheck(unittest.TestCase):
         bad.write_text(json.dumps([["x", "/data/mvp10-sealed/mvp10_holdout.jsonl"]]))
         self.assertTrue([b for b in self.check(bad) if "not a sets file" in b])
 
+
+    def test_index_proof_write_refuses_a_commit_that_is_not_head(self):
+        out = self.d / "p.json"
+        cli = ["python3", str(REPO / "eval/flow1/data1_index_check.py"), "--write", str(out)]
+        r = subprocess.run(cli + ["00227ab"], cwd=REPO, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("00227ab is not HEAD", r.stderr)
+        self.assertFalse(out.exists())
+        r = subprocess.run(cli + ["no-such-commit"], cwd=REPO, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        head = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, text=True).strip()
+        r = subprocess.run(cli + [head], cwd=REPO, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(out.read_text())["built_at_commit"], head)
 
     def test_final1_allows_exactly_the_pinned_pair_and_nothing_else_sealed(self):
         import hashlib

@@ -81,7 +81,9 @@ ALLOW=()
 for path in "${@:3}"; do ALLOW+=(--allow-diff "$path"); done
 [[ "$DEADLINE" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || refuse 'deadline is HH:MM (Taiwan), 21:15 at the latest'
 if [[ "$DEADLINE" > 21:15 ]]; then refuse 'deadline is HH:MM (Taiwan), 21:15 at the latest'; fi
-[[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le 195 ] || refuse 'cap is 10 to 195 minutes'
+CAPMAX=195
+[ -z "${FLOW1_FINAL1:-}" ] || CAPMAX=240  # the final regression (--final1, review 2026-11-25): its estimate is 210 min
+[[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le "$CAPMAX" ] || refuse "cap is 10 to $CAPMAX minutes"
 [ "$PWD" = "$ROOT/job" ] && [ -s flow1_manifest.json ] && [ -s eval/flow1/matrix.py ] || refuse "run from the unpacked job archive in $ROOT/job"
 [ -z "${FLOW1_SETS:-}" ] || [ -s "$FLOW1_SETS" ] || refuse "the question-set file $FLOW1_SETS is not there"
 # hard stop: the smaller of the cap and the time to the absolute deadline

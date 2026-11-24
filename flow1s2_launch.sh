@@ -66,7 +66,12 @@
 #   latest. FLOW1_INDEX_PROOF: another proof than eval/flow1/data1_index.json (only when the frozen commit's index
 #   differs; eval/flow1/data1_index_check.py --write makes one).
 #     bash flow1s2_launch.sh --upd1 --gpu1 --final1 --dry-run [HH:MM] [cap, 180] | --local | [HH:MM deadline] [cap minutes, 180]
-# FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH / FLOW1_GATE2_DIR are for the CPU tests only.
+#   Review 2026-11-25 (final1): the pair is pinned here (path and sha256): --final1 refuses FLOW1_FACT, FLOW1_SCENARIO,
+#   FLOW1_FACT_SHA or FLOW1_SCENARIO_SHA other than the built-ins unless FLOW1_TMP (the CPU tests' marker) is set, and
+#   prints the effective path=sha; the index proof must be tracked at HEAD; the estimate is the larger of 9 s a question
+#   and matrix.py's chosen-version estimate (no reference runs: FLOW1_NO_REF); cap up to 240 (FLOW1_FINAL1 on the host).
+# FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FACT_SHA / FLOW1_SCENARIO_SHA / FLOW1_FETCH / FLOW1_GATE2_DIR are for
+# the CPU tests only.
 set -euo pipefail
 UPD1=
 if [ "${1:-}" = --upd1 ]; then
@@ -150,14 +155,39 @@ if [ -n "$DATA1" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SE
   exit 2
 fi
 # matrix.py runs under python3 by name (the CAN guard refuses a program name taken from a variable; 2026-11-23)
-FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
-SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
+FACT0=/data/mvp10-sealed/mvp10_holdout.jsonl
+SCEN0=/data/flow1-sealed/scenario/questions.jsonl
+FACT=${FLOW1_FACT:-$FACT0}
+SCEN=${FLOW1_SCENARIO:-$SCEN0}
 G2=${FLOW1_GATE2_DIR:-/data/gate2-sealed}
 # --final1: the old pair as gpu1's old_off ran it (its provenance; a changed file is refused, never re-pinned silently)
-FACT_SHA=${FLOW1_FACT_SHA:-886351329edd7567e3b04aaa495cd55144918b8746c6048fac1b68f2ad5d38a3}
-SCEN_SHA=${FLOW1_SCENARIO_SHA:-c9b777266d3286f138b1600865da1b9591a8f730010b067806b47729f5364738}
+FACT_SHA0=886351329edd7567e3b04aaa495cd55144918b8746c6048fac1b68f2ad5d38a3
+SCEN_SHA0=c9b777266d3286f138b1600865da1b9591a8f730010b067806b47729f5364738
+FACT_SHA=${FLOW1_FACT_SHA:-$FACT_SHA0}
+SCEN_SHA=${FLOW1_SCENARIO_SHA:-$SCEN_SHA0}
+if [ -n "$FINAL1" ]; then
+  if [ -z "${FLOW1_TMP:-}" ] && { [ "$FACT" != "$FACT0" ] || [ "$SCEN" != "$SCEN0" ] || [ "$FACT_SHA" != "$FACT_SHA0" ] \
+      || [ "$SCEN_SHA" != "$SCEN_SHA0" ]; }; then
+    echo "launch refused: --final1 runs on the pinned old pair only (FLOW1_FACT, FLOW1_SCENARIO and their *_SHA are for the CPU tests)"
+    exit 2
+  fi
+  echo "final1 sealed pair: $FACT=$FACT_SHA"
+  echo "final1 sealed pair: $SCEN=$SCEN_SHA"
+fi
 IDXPROOF=eval/flow1/data1_index.json
 [ -z "$FINAL1" ] || IDXPROOF=${FLOW1_INDEX_PROOF:-$IDXPROOF}
+CAPMAX=195
+[ -z "$FINAL1" ] || CAPMAX=240  # review 2026-11-25: the larger estimate (210 min) must fit
+need_min() {  # the hard stop (minutes) a session of $1 questions needs: dev2's measured 9 s a question + 20 min
+  local n=$1 nine m
+  nine=$(( (n * 9 + 59) / 60 + 20 ))
+  if [ -n "$FINAL1" ]; then  # and matrix.py estimate_min's chosen version (7.5 s, + 55 s on 10 %); no reference runs
+    # shellcheck disable=SC2017  # ceil(n / 10) further steps, as estimate_min counts them
+    m=$(( (n * 15 + (n + 9) / 10 * 110 + 119) / 120 + 20 ))
+    if [ "$m" -gt "$nine" ]; then nine=$m; fi
+  fi
+  echo "$nine"
+}
 LATEST=21:15  # the latest deadline (Taiwan); the job then ends, packs and shuts the host down before 21:30
 if [ -n "$FINAL1" ]; then  # as data1; sealed replies: never under the repository
   NAME=final1 FETCH=${FLOW1_FETCH:-/data/final1-sealed/run} CAP_DEFAULT=180 LATEST=21:00
@@ -197,7 +227,7 @@ stop_host() {  # data1 launch: the PM started the host for it; a refusal must no
   trap - EXIT
   local held=0  # review r2: a running data1 job (its lock held) owns the host and shuts it down itself
   ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
-    "if [ -e $HOST/out/job.lock ] && ! flock -n $HOST/out/job.lock true; then exit 3; fi" || held=$?
+    "${FINAL1:+rm -f /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl; }if [ -e $HOST/out/job.lock ] && ! flock -n $HOST/out/job.lock true; then exit 3; fi" || held=$?
   if [ "$held" = 3 ]; then
     echo "$NAME: job running: not stopped (the running job shuts the host down itself)"
     return 0
@@ -228,8 +258,8 @@ if [ "${1:-}" != --local ]; then
     [ -z "$DATA1" ] || echo "$NAME: nothing was sent to the host; if it was started for this launch, stop it: $STOPCMD"
     exit 2
   fi
-  if ! [[ "$CAP" =~ ^[0-9]{2,3}$ ]] || [ "$((10#$CAP))" -lt 10 ] || [ "$((10#$CAP))" -gt 195 ]; then
-    echo "$NAME launch refused: cap is minutes, 10 to 195"
+  if ! [[ "$CAP" =~ ^[0-9]{2,3}$ ]] || [ "$((10#$CAP))" -lt 10 ] || [ "$((10#$CAP))" -gt "$CAPMAX" ]; then
+    echo "$NAME launch refused: cap is minutes, 10 to $CAPMAX"
     [ -z "$DATA1" ] || echo "$NAME: nothing was sent to the host; if it was started for this launch, stop it: $STOPCMD"
     exit 2
   fi
@@ -248,7 +278,7 @@ if [ -n "$DATA1" ] && [ "${1:-}" != --local ]; then
   # review r2: the cheap local refusals (deadline, cap, estimate) come before any connection, so a mistyped or late
   # re-run never touches the host (a running job included); only then does a refusal stop the host
   # shellcheck disable=SC2086  # a list of paths without spaces
-  NEED0=$(( ($(cat $DATA1_FILES | grep -c .) * 9 + 59) / 60 + 20 ))
+  NEED0=$(need_min "$(cat $DATA1_FILES | grep -c .)")
   if [ "$STOP" -lt "$NEED0" ]; then
     echo "$NAME launch refused: hard stop $STOP min (the smaller of cap $CAP and the $LEFT min left before $DEADLINE Taiwan) < $NEED0 min"
     echo "$NAME: nothing was sent to the host; if it was started for this launch, stop it: $STOPCMD"
@@ -259,6 +289,10 @@ if [ -n "$DATA1" ] && [ "${1:-}" != --local ]; then
 fi
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "$NAME launch refused: uncommitted changes (the session must be one recorded commit)"
+  exit 1
+fi
+if [ -n "$FINAL1" ] && ! git cat-file -e "HEAD:$IDXPROOF" 2>/dev/null; then  # review 2026-11-25: a proof of record
+  echo "$NAME launch refused: the index proof $IDXPROOF is not a file HEAD tracks"
   exit 1
 fi
 mkdir -p "$TMPD"
@@ -324,13 +358,13 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
   if [ -n "$DATA1" ]; then  # dev2 measured 70 min from vLLM ready to the end for 473 questions: 9 s each, + 20 min
     # shellcheck disable=SC2086  # DEVSETS is a list of paths without spaces
     NQ=$(cat $DATA1_FILES | grep -c .)
-    NEED=$(( (NQ * 9 + 59) / 60 + 20 ))
-    echo "$NAME estimate: $NQ questions -> $(( NEED - 20 )) min + 20 (model load, encode, rows, margin) = a hard stop of $NEED min needed"
+    NEED=$(need_min "$NQ")
+    echo "$NAME estimate: $NQ questions -> $(( NEED - 20 )) min + 20 (model load, encode, rows, margin) = a hard stop of $NEED min needed${FINAL1:+ (the larger of 9 s a question and the matrix.py chosen-version estimate)}"
     if [ -n "$DRY" ]; then  # before the host is started: the same rule, with 10 min more for the boot and the tunnel
       DEADLINE=${DRYARGS[0]:-$LATEST} CAP=${DRYARGS[1]:-$CAP_DEFAULT}
       if ! [[ "$DEADLINE" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || [[ "$DEADLINE" > $LATEST ]] || ! [[ "$CAP" =~ ^[0-9]{2,3}$ ]] \
-          || [ "$((10#$CAP))" -gt 195 ]; then
-        echo "$NAME dry run refused: deadline is HH:MM (Taiwan), $LATEST at the latest; cap is minutes, 10 to 195"
+          || [ "$((10#$CAP))" -gt "$CAPMAX" ]; then
+        echo "$NAME dry run refused: deadline is HH:MM (Taiwan), $LATEST at the latest; cap is minutes, 10 to $CAPMAX"
         exit 2
       fi
       LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 - 10 ))
@@ -384,7 +418,7 @@ if [ -n "$DATA1" ]; then  # what the host checks before the job starts; then the
     || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
   if [ -n "$DRY" ]; then
     echo "host: $HOST/{job,engine,index_src} replaced; index_src checked against data1_index.sha256; then"
-    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1 FLOW1_NEED_MIN=$NEED setsid nohup bash gpu_flow1.sh <deadline> <cap>"
+    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1${FINAL1:+ FLOW1_FINAL1=1} FLOW1_NEED_MIN=$NEED setsid nohup bash gpu_flow1.sh <deadline> <cap>"
     echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
     echo "$NAME dry run passed (commit $COMMIT; nothing sent)"
     exit 0
@@ -441,7 +475,7 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files only, under sealed/ where gp
   [ -z "$FINAL1" ] || SETF="$SETF mvp10_holdout.jsonl questions.jsonl"  # already in UP (checked there)
   [ -n "$DATA1" ] || for f in $SETF; do UP+=("$TMPD/sets/$f"); done
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv $SETF $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in $SETF; do test -s sealed/\$f; done; "
-  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}"
+  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}${FINAL1:+ FLOW1_FINAL1=1}"
   if [ -n "$DATA1" ]; then  # the list just built is the one checked in the dry run: checked again as it is sent
     python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" ${FINAL1:+--sealed-ok "$OK1" --sealed-ok "$OK2"} -- "${UP[@]}" >/dev/null \
       || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
@@ -468,9 +502,11 @@ if ! scp -P 2222 "${SSH[@]}" "${UP[@]}" ubuntu@127.0.0.1:/home/ubuntu/; then
   exit 1
 fi
 # unpack, link the index, check the commit and the index, and only then start the detached job (set -e on the host)
+RMPAIR=  # --final1 (review 2026-11-25): a refusal on the host removes the pair scp left in /home/ubuntu
+[ -z "$FINAL1" ] || RMPAIR="rm -f /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl; "
 if [ -n "$DATA1" ]; then  # a failed unpack / index / commit check shuts the host down there (no job, no trap yet)
   ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
-    "mkdir -p $HOST && cd $HOST || exit 1; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo '$NAME launch refused: a job is running'; exit 3; fi; if ! ( set -e; rm -rf job engine; mkdir job engine; ${PUT}tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; $LINK; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh ); then echo '$NAME launch refused on the host: unpack, index or commit check failed; shutting the host down'; sudo shutdown -h now; exit 4; fi; cd $HOST/job; $ENVS setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 $HOST/out/job.log || true"
+    "mkdir -p $HOST && cd $HOST || exit 1; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo '$NAME launch refused: a job is running'; ${RMPAIR}exit 3; fi; if ! ( set -e; rm -rf job engine; mkdir job engine; ${PUT}tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; $LINK; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh ); then echo '$NAME launch refused on the host: unpack, index or commit check failed; shutting the host down'; ${RMPAIR}${FINAL1:+rm -rf sealed; }sudo shutdown -h now; exit 4; fi; cd $HOST/job; $ENVS setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 $HOST/out/job.log || true"
 else
 ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
   "set -e; mkdir -p $HOST; cd $HOST; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo '$NAME launch refused: a job is running'; exit 1; fi; rm -rf job engine; mkdir job engine; ${PUT}tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; $LINK; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh; cd job; $ENVS setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 $HOST/out/job.log || true"
