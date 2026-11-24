@@ -255,8 +255,276 @@ def selection_params(question: str, llm, loose: bool = False) -> dict | None:
     return None  # the model must not invent a bound absent from the question
 
 
+# --- Select-2: every condition of a selection question, or a hand-off (reviews/2026-11-24-fable-plan-to-1127.md B) ---
+# A clause boundary; "and" before a number joins a range ("between 30 A and 50 A").
+CLAUSE_SPLIT = re.compile(r"[，,；;。？?！!、\n]|而且|並且|但是|且|(?<![A-Za-z])(?:but|and)(?![A-Za-z])(?!\s*[+−-]?\d)", re.I)
+_NUM = r"[+−-]?\d+(?:\.\d+)?"
+# Units the spec table can compare, and units of quantities it does not hold (a number with one is a condition the
+# table cannot check). Longest spellings first.
+UNIT_KIND = (("supply_voltage", r"V(?:AC|DC)?|伏特?"), ("current", r"Arms|A|安培"), ("rated_power", r"kW|W|瓦"),
+             ("temp", r"°\s*C|℃|度"),
+             ("other", r"mm|cm|公分|公釐|毫米|公尺|米|kg|公斤|r/min|rpm|轉/分|sec|秒|ms|毫秒|N[·.]?m|kgf|bits?|位元|kHz|Hz|bps|%"))
+ATOM = re.compile(rf"(?<![0-9A-Za-z.])({_NUM})\s*(?:(?:~|～|到|至|to)\s*({_NUM})\s*)?(" +
+                  "|".join(rx for _, rx in UNIT_KIND) + r")(?![A-Za-z])", re.I)
+RANGE_JOIN = re.compile(r"^\s*(?:~|～|到|至|to|and|-|–)\s*$", re.I)
+PEAK_WORD = re.compile(r"峰值|瞬間|最大輸出電流|(?<![A-Za-z])peak|max(?:imum|\.)?\s+(?:output\s+)?current", re.I)
+# "maximum" / "minimum" bound a number only right before it ("maximum of 60 A"); "maximum peak current of 60 A" names
+# the rating.
+UPPER_PRE = re.compile(r"不超過|不能超過|不可超過|不得超過|不高於|不大於|最多|小於|低於|<=|≤|\bat\s+most\b|\bno\s+more\s+than\b|"
+                       r"\bless\s+than\b|\bunder\b|\bbelow\b|\bup\s+to\b|\bmax(?:imum|\.)?\s*(?:of\s*)?$", re.I)
+LOWER_PRE = re.compile(r"至少|最少|不低於|不小於|大於|高於|超過|>=|≥|\bat\s+least\b|\bmore\s+than\b|\bover\b|\babove\b|"
+                       r"\bmin(?:imum|\.)?\s*(?:of\s*)?$", re.I)
+LOWER_SUF = re.compile(r"以上|或更高|達到|達標|\bor\s+(?:more|higher|above)\b|\band\s+(?:above|up)\b", re.I)
+UPPER_SUF = re.compile(r"以下|以內|\bor\s+(?:less|lower|below)\b|\band\s+below\b", re.I)
+# Product attributes the spec table has no field for. Named in a clause that sets a requirement, they leave the
+# question partly parsed, so the selection hands off instead of answering on the conditions it did read.
+UNSUPPORTED_ATTR = re.compile(
+    r"(?<![A-Za-z])(?:STO|SSI|BiSS|EnDat|EMI|EMC|CISPR\d*|CE|UL)(?![A-Za-z])|safe\s+torque|安全(?:轉矩|扭矩)|"
+    r"位置控制|速度控制|轉矩控制|扭矩控制|位置模式|速度模式|轉矩模式|(?:position|speed|velocity|torque)\s+(?:control|mode)|"
+    r"雙編碼器|輔助編碼器|第二編碼器|dual\s+encoders?|auxiliary\s+encoders?|resolver|旋轉變壓器|減速機端|reducer|"
+    r"中空|環形|hollow|(?<![A-Za-z])ring(?![A-Za-z])|認證|certif|尺寸|外形|體積|安裝空間|dimension|(?<![A-Za-z])size|footprint|"
+    r"轉速|(?<![A-Za-z])(?:rpm|speed)(?![A-Za-z])|轉矩限制|扭矩限制|torque\s+limit|電位器|potentiometer|類比|analog|"
+    r"雙驅|雙軸|兩軸|(?:兩|二|2)\s*(?:顆|個|台|組)?\s*馬達|two\s+motors?|dual[\s-]+(?:axis|axes|motors?)|two\s+axes|"
+    r"煞車|剎車|brake|回生|regenerat|重量|weight|防水|waterproof|"
+    r"PROFINET|PROFIBUS|EtherNet/IP|POWERLINK|SERCOS|DeviceNet|CC-?Link|MECHATROLINK", re.I)
+# A clause asking for something without any value the parser read ("要能做…", "need a …") is a condition it missed.
+REQUIRE_WORD = re.compile(r"(?<![主重只想])要(?!是)|需要|必須|要求|只有|只能|支援|支持|具備|配備|搭載|相容|"
+                          r"(?<![A-Za-z])(?:needs?|requires?|must|supports?|compatible|with|only)(?![A-Za-z])", re.I)
+QUESTION_FRAME = re.compile(r"\s*(?:有)?(?:什麼|甚麼|哪|多少|幾)|\s*(?:what|which|how)(?![A-Za-z])", re.I)  # 「要什麼條件」
+COOLING_WORD = re.compile(r"散熱|風扇|冷卻|cooling|(?<![A-Za-z])fans?(?![A-Za-z])|heat\s*sink", re.I)
+# Negation, not a bound: 「不超過 48V」「no more than」 are upper limits; 「無刷」 is brushless.
+_BOUND_AFTER_NOT = r"(?!\s*(?:超過|超出|低於|高於|大於|小於|少於|多於))"
+NEGATION_WORD = re.compile(rf"不(?:要|能|可|需|用|必|想|含|帶|支援|支持){_BOUND_AFTER_NOT}|沒有|沒|無(?!刷)|別|排除|除了|"
+                           r"(?<![A-Za-z])(?:not|without|except|exclude|don't|doesn't|cannot)(?![A-Za-z])"
+                           r"(?!\s+(?:more|less|higher|lower|greater|exceed))|(?<![A-Za-z])no(?![A-Za-z])"
+                           r"(?!\s+(?:more|less|higher|lower|greater))", re.I)
+# The question asks which models (「有哪些驅動器」「Which drives」), not which parameters or steps: only then is an
+# unparsed condition a final hand-off.
+MODEL_ASK = re.compile(r"(?:哪|which)[^，,。？?；;]{0,12}?(?:型號|驅動器|機種|機型|款|產品|系列|drives?|models?|products?)"
+                       r"(?!\s*(?:的\s*)?(?:參數|parameters?))|"
+                       r"(?<![A-Za-z])(?:all|every|any)\s+(?:listed\s+)?models?|所有型號", re.I)
+A_NOT_A = re.compile(r"(\w)不\1|有沒有|是否")  # 「能不能接」「可不可以」「有沒有」 ask yes or no; they negate nothing
+ENC_QUALIFIER = re.compile(r"([A-Za-z0-9+\-]+|雙|輔助|第二|兩個|兩組|多圈|單圈|光學|光電|外接|額外)\s*(?:編碼器|encoders?)", re.I)
+ENC_FILLER = {"a", "an", "the", "any", "with", "has", "have", "its", "motor", "and", "or", "of", "one", "use", "uses"}
+
+
+def _atoms(text: str) -> list[dict]:
+    """Numbers with units in text, a range printed with its unit twice ("36V 到 52V") joined into one atom."""
+    out = []
+    for m in ATOM.finditer(text):
+        unit = m.group(3)
+        kind = next(k for k, rx in UNIT_KIND if re.fullmatch(rx, unit, re.I))
+        a, b = float(m.group(1).replace("−", "-")), m.group(2)
+        atom = {"kind": kind, "lo": a, "hi": float(b.replace("−", "-")) if b else a, "range": bool(b),
+                "start": m.start(), "end": m.end(), "text": m.group()}
+        prev = out[-1] if out else None
+        if prev and prev["kind"] == kind and not prev["range"] and RANGE_JOIN.match(text[prev["end"]:m.start()]):
+            prev.update(hi=atom["hi"], range=True, end=atom["end"], text=text[prev["start"]:atom["end"]])
+            continue
+        out.append(atom)
+    return out
+
+
+def _read_spans(text: str) -> list[tuple[int, int]]:
+    """Where text holds something the parser reads: a number with a unit, a spec-table value word, an IP code, a
+    cooling word (a rating's condition), or a product or model name (the universe filter)."""
+    spans = [m.span() for m in ATOM.finditer(text)]
+    spans += [m.span() for rxs in spec_v3.VALUE_TAGS.values() for _, rx in rxs for m in re.finditer(rx, text, re.I)]
+    spans += [m.span() for m in re.finditer(r"(?<![A-Za-z])IP\s*\d{2}(?!\d)", text, re.I)]
+    spans += [m.span() for m in COOLING_WORD.finditer(text)]
+    spans += [m.span() for m in _NAME_RX().finditer(text)]
+    return spans
+
+
+def _NAME_RX(_cache: list = []) -> re.Pattern:
+    if not _cache:
+        rows = [r for r in spec_v3.load() if r["kind"] == "universe"]
+        names = {r["model"] for r in rows if r["model"] != "all"} | {r["product"] for r in rows}
+        names |= {m.split("-", 1)[0] for m in names if "-" in m}
+        _cache.append(re.compile("|".join(rf"(?<![A-Za-z0-9]){re.escape(n)}(?![A-Za-z0-9])"
+                                          for n in sorted(names, key=len, reverse=True)), re.I))
+    return _cache[0]
+
+
+def _clauses(question: str) -> list[tuple[int, int]]:
+    spans, at = [], 0
+    for m in CLAUSE_SPLIT.finditer(question):
+        spans.append((at, m.start()))
+        at = m.end()
+    spans.append((at, len(question)))
+    return [(a, b) for a, b in spans if question[a:b].strip()]
+
+
+def _numeric_condition(question: str, atom: dict, clause: tuple[int, int], prev_end: int, next_start: int) -> dict:
+    """One spec-table condition from a number with a unit. The direction word is read before the number in its own
+    clause (至少 20 A) or after it up to the next number (20 A 以上, ...哪個電流規格達到)."""
+    text = question[clause[0]:clause[1]]
+    field = {"supply_voltage": "supply_voltage", "rated_power": "rated_power"}.get(atom["kind"])
+    if atom["kind"] == "current":
+        field = "peak_current" if PEAK_WORD.search(text) else "rated_current"
+    elif atom["kind"] == "temp":
+        field = "storage_temp" if re.search(r"儲存|存放|倉庫|storage", question, re.I) else "operating_temp"
+    pre = question[max(clause[0], prev_end):atom["start"]]
+    post = question[atom["end"]:next_start]
+    if atom["range"]:
+        return {"field": field, "lo": atom["lo"], "hi": atom["hi"], "mode": "contains"}
+    if UPPER_PRE.search(pre) or UPPER_SUF.search(post):
+        return {"field": field, "lo": None, "hi": atom["lo"], "mode": "at_most"}
+    if LOWER_PRE.search(pre) or LOWER_SUF.search(post):
+        return {"field": field, "lo": atom["lo"], "hi": None, "mode": "at_least"}
+    return {"field": field, "lo": atom["lo"], "hi": atom["lo"], "mode": "contains"}
+
+
+def selection_conditions(question: str, loose: bool = False) -> dict | None:
+    """Every condition a selection question sets, read clause by clause; None when it sets none (as selection_params).
+
+    {"conds": [selection_params-shaped dicts], "unparsed": [text the parser could not turn into a table condition]}.
+    A condition the table cannot check (an attribute it has no field for, a quantity in a unit it does not hold, a
+    requirement with no value the parser read, a negated clause) goes to "unparsed": the selection then hands off
+    instead of answering on the conditions it did read (Select-2 s3). One condition alone keeps selection_params'
+    reading, so single-condition questions answer as before."""
+    p0 = selection_params(question, None, loose)
+    # A question selection_params does not read as a selection stays as before unless it asks which models: a fact
+    # question naming CANopen or Hall must not become a model list when the flow controller sends it here.
+    if p0 is None and not MODEL_ASK.search(question) or p0 is None and re.search(
+            r"警報|報警|故障|錯誤|保護|低電壓|undervoltage|alarm|fault|exception|trip timing|閾值|threshold", question, re.I):
+        return None
+    conds, unparsed = [], []
+    supply_tags: list[str] = []
+    atoms_all = _atoms(question)
+    for clause in _clauses(question):
+        text = question[clause[0]:clause[1]]
+        atoms = [a for a in atoms_all if clause[0] <= a["start"] < clause[1]]
+        tags = {f: spec_v3.value_tags(text, f) for f in ("interfaces", "feedback", "supply_voltage")}
+        ip = re.search(r"(?<![A-Za-z])IP\s*\d{2}(?!\d)", text, re.I)
+        named = bool(atoms or ip or any(tags.values()))
+        if NEGATION_WORD.search(A_NOT_A.sub("", text)):
+            unparsed.append(text.strip())  # a negated condition is not read as a positive one
+            continue
+        bad = UNSUPPORTED_ATTR.search(text)
+        if bad:
+            unparsed.append(bad.group())
+        for a in atoms:
+            if a["kind"] == "other":
+                unparsed.append(a["text"])
+                continue
+            i = atoms_all.index(a)
+            prev_end = atoms_all[i - 1]["end"] if i else 0
+            next_start = atoms_all[i + 1]["start"] if i + 1 < len(atoms_all) else len(question)
+            conds.append(_numeric_condition(question, a, clause, prev_end, next_start))
+        supply_tags += [t for t, _ in tags["supply_voltage"]]
+        for field in ("interfaces", "feedback"):
+            found = tags[field]
+            if not found:
+                continue
+            specific = [t for t, _ in found if t != "ENC"]
+            if field == "interfaces" and len(specific) > 1 or field == "feedback" and len(specific) > 1 and \
+                    not {"ABS_ENC", "INC_ENC", "MAG_ENC"} & set(specific) or PROTOCOL_DETAIL.search(text):
+                unparsed.append(text.strip())  # "RS485 或 CAN", "EtherCAT 的 CSP 模式": not one table condition
+                continue
+            if field == "feedback" and not specific:
+                q = ENC_QUALIFIER.search(text)
+                if q and q.group(1).casefold() not in ENC_FILLER:
+                    unparsed.append(q.group())  # "雙編碼器", "SSI encoder": not the generic encoder tag
+                    continue
+            value = next((t for _, t in found if t), None)
+            conds.append({"field": field, "lo": None, "hi": None, "mode": "has_field", "value": value,
+                          "tags": [t for t, _ in found]})
+        if ip:
+            conds.append({"field": "ip_rating", "lo": None, "hi": None, "mode": "has_field", "value": ip.group()})
+        # Each requirement word needs a value the parser read before the next requirement word or the clause end.
+        held = _read_spans(text)
+        marks = list(REQUIRE_WORD.finditer(text))
+        for i, m in enumerate(marks):
+            end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+            if not any(a < end and b > m.end() for a, b in held) and not QUESTION_FRAME.match(text, m.end()) \
+                    and text[m.end():end].strip(" 。？?！!）)"):
+                unparsed.append(text[m.start():end].strip())
+    # AC / DC / phase words name the supply: they join the asked voltage, or stand as a supply condition of their own.
+    tags = list(dict.fromkeys(supply_tags))
+    if {"1PH", "3PH"} & set(tags) and "AC" not in tags:
+        tags.append("AC")
+    supply = [c for c in conds if c["field"] == "supply_voltage"]
+    if tags and supply:
+        for c in supply:
+            c["tags"] = tags
+    elif tags:
+        phase = [t for t in tags if t in ("1PH", "3PH")]
+        conds.append({"field": "supply_voltage", "lo": None, "hi": None, "mode": "has_field",
+                      "value": phase[0] if phase else tags[0], "tags": tags})
+    conds = [c for i, c in enumerate(conds) if c not in conds[:i]]  # "最高會到 70V…涵蓋 70V": one condition
+    # An AC line voltage beside a power rating is the rating's condition (the sheet rates power per line voltage and
+    # phase); a rating printed for that supply also shows the model takes it, so it is not a second condition.
+    power = [c for c in conds if c["field"] == "rated_power"]
+    ac = [c for c in conds if c["field"] == "supply_voltage" and "AC" in c.get("tags", ()) and c["mode"] == "contains"
+          and c["lo"] is not None and c["lo"] == c["hi"]]
+    if power and ac:
+        for c in power:
+            c["supply"] = {"volts": [a["lo"] for a in ac],
+                           "phases": [t for t in ac[0].get("tags", ()) if t in ("1PH", "3PH")]}
+        conds = [c for c in conds if c not in ac]
+    if not conds and not unparsed:
+        return {"conds": [p0], "unparsed": []} if p0 else None
+    if len(conds) == 1 and not unparsed and p0 and p0["field"] == conds[0]["field"]:
+        # one condition: selection_params' reading, unchanged (plus the supply a power rating is asked under)
+        conds = [{**p0, **({"supply": conds[0]["supply"]} if "supply" in conds[0] else {})}]
+    unparsed = list(dict.fromkeys(unparsed))
+    unparsed = [u for u in unparsed if not any(v != u and v in u for v in unparsed)]  # "EnDat" inside "EnDat 編碼器"
+    return {"conds": conds, "unparsed": unparsed}
+
+
+def _unparsed_reply(question: str, unparsed: list[str]) -> dict:
+    """Select-2 s3/s2: a condition the spec table cannot check is a hand-off, said as the table not matching it."""
+    what = "、".join(f"「{u}」" for u in unparsed[:3])
+    reply = (f"The spec table did not match the condition{'s' if len(unparsed) > 1 else ''} {what.replace('、', ', ')}, so the selection cannot be completed; "
+             "please ask our engineering team to confirm." if mvp4.lang(question) == "en" else
+             f"規格表沒有比對到{what}{'這些' if len(unparsed) > 1 else '這個'}條件，無法完成選型比對；請轉給工程部確認。")
+    return {"status": "abstain", "route": "selection", "reply": reply, "claims": [], "final": True,
+            "unparsed": unparsed}
+
+
+def _intersect(universe: list[dict], conds: list[dict], results: list[dict]) -> dict:
+    """One select() result per condition -> one per model: meets only when every condition meets; fails when any
+    condition fails on a printed value; otherwise missing (some condition could not be judged)."""
+    models = sorted({(r["product"], r["model"]) for r in universe if r["kind"] == "universe"})
+    meets, fails, missing, unlisted = [], [], [], []
+    for prod, model in models:
+        rows, state = [], "meets"
+        for res in results:
+            hit = {k: next((x for x in res[k] if (x["product"], x["model"]) == (prod, model)), None)
+                   for k in ("meets", "fails", "unlisted")}
+            if hit["fails"]:
+                state = "fails"
+                fail_row = hit["fails"]
+                break
+            if hit["meets"]:
+                rows.append(hit["meets"])
+            else:
+                state = "unknown"
+        if state == "fails":
+            fails.append(fail_row)
+        elif state == "meets":
+            meets.append({"product": prod, "model": model, "rows": rows, "evidence": rows[0]["evidence"]})
+        else:
+            missing.append((prod, model))
+    return {"meets": meets, "fails": fails, "missing": missing, "unlisted": unlisted, "complete": not missing}
+
+
+def _evidence_row(row: dict, cond: dict) -> dict:
+    """The record a reply cites for one model under one condition: the row that states the asked value (BVPC's first
+    interface row is RS232, not its CAN BUS row)."""
+    want = set(cond.get("tags", ()))
+    rs = row["evidence"]
+    return next((r for r in rs if want and want <= {t for t, _ in spec_v3.value_tags(r["value"], cond["field"])}),
+                next((r for r in rs if want and want <= spec_v3.record_tags(r)),
+                     next((r for r in rs if cond.get("value") and cond["value"].casefold() in r["value"].casefold()),
+                          rs[0])))
+
+
 def selection(question: str, llm, products: list[str], recs: list[dict] | None = None, loose: bool = False) -> dict:
     universe = recs if recs is not None else spec_v3.load()
+    # A protocol the rule router names (canopen, cia402, omx) is not a spec-table product: it must not empty the table.
+    products = [p for p in products if str(p).casefold() not in _NON_PRODUCT_FAMILIES]
     if products:
         product_ids = set(_product_ids(products))
         universe = [r for r in universe if r["product"].casefold() in product_ids]
@@ -265,9 +533,18 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         rf"(?<![A-Za-z0-9]){re.escape(r['model'])}(?![A-Za-z0-9])", question, re.I)}
     suffix_matches = {r["model"] for r in model_rows if re.search(
         rf"(?<![A-Za-z0-9]){re.escape(r['model'].rsplit('-', 1)[-1])}(?![A-Za-z0-9])", question, re.I)}
-    p = selection_params(question, llm, loose)
-    if not p:
+    parsed = selection_conditions(question, loose)
+    if not parsed:
         return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
+    if parsed["unparsed"] and (not parsed["conds"] or not MODEL_ASK.search(question)):
+        # Nothing read as a table condition, or the question does not ask which models: as before Select-2, not a
+        # final hand-off (a fact question routed here still reaches the fact answer in ask_live).
+        return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": [],
+                "unparsed": parsed["unparsed"]}
+    if parsed["unparsed"]:
+        return _unparsed_reply(question, parsed["unparsed"])
+    conds = parsed["conds"]
+    p = conds[0]
     if full_matches:
         # A full code establishes the series, so a sibling suffix can expand
         # within that series without pulling in another series sharing it.
@@ -282,27 +559,37 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         reply = ("Comparison incomplete: this product is absent from the spec table; ask engineering." if mvp4.lang(question) == "en" else
                  "比較不完整；此產品未列入規格表，建議轉工程師。")
         return {"status": "abstain", "route": "selection", "reply": reply, "claims": []}
-    condition = "220VAC" if re.search(r"220\s*VAC", question, re.I) else None
-    result = spec_v3.select(universe, **p, condition=condition)
+    def lookup(c: dict) -> dict:
+        c = dict(c)
+        supply = c.pop("supply", None)
+        condition = f"{supply['volts'][0]:g}VAC" if supply else None
+        return spec_v3.select(universe, **c, condition=condition)
+    multi = len(conds) > 1
+    if multi:
+        result = _intersect(universe, conds, [lookup(c) for c in conds])
+    else:
+        result = lookup(p)
+        for m in result["meets"]:
+            m["rows"] = [m]
     en = mvp4.lang(question) == "en"
-    want = set(p.get("tags", ()))
+    supply_cond = next((c for c in conds if c["field"] == "supply_voltage"), {})
+    want = set(supply_cond.get("tags", ())) if multi else set(p.get("tags", ()))
     lines, claims, line_of = [], [], []
-    if result["meets"] and p["field"] == "supply_voltage" and p["mode"] == "contains" and p["lo"] == p["hi"]:
+    if result["meets"] and not multi and p["field"] == "supply_voltage" and p["mode"] == "contains" and p["lo"] == p["hi"]:
         lines.append(f"{p['lo']:g} V is within the supply range of these listed models:" if en else
                      f"所問的 {p['lo']:g} V 在下列型號的供電範圍內：")
     for m in result["meets"][:3]:
-        # Cite the row that states the asked value: BVPC's first interface row is RS232, not its CAN BUS row.
-        e = next((r for r in m["evidence"] if want and want <= {t for t, _ in spec_v3.value_tags(r["value"], p["field"])}),
-                 next((r for r in m["evidence"] if want and want <= spec_v3.record_tags(r)),
-                      next((r for r in m["evidence"] if p.get("value") and p["value"].casefold() in r["value"].casefold()),
-                           m["evidence"][0])))
-        claim_text = f"{m['model']}：{e['value']}"
-        if not entails(llm, e["quote"], claim_text, question, model=m["model"]):
+        parts = []
+        for cond, row in zip(conds, m["rows"]):
+            e = _evidence_row(row, cond)
+            parts.append((f"{m['model']}：{e['value']}", e))
+        if not all(entails(llm, e["quote"], text, question, model=m["model"]) for text, e in parts):
             continue
-        line = f"{m['model']}：{e['value']}（{mvp4.where(mvp4.lang(question), e['doc_id'], e['page'], e['page'])}）"
-        lines.append(line)
-        claims.append({"text": claim_text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
-        line_of.append(len(lines) - 1)
+        lines.append(f"{m['model']}：" + "；".join(
+            f"{e['value']}（{mvp4.where(mvp4.lang(question), e['doc_id'], e['page'], e['page'])}）" for _, e in parts))
+        for text, e in parts:
+            claims.append({"text": text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
+            line_of.append((len(lines) - 1, len(claims) - 1))
     if result["meets"] and not claims:
         return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
     # AC/DC differs: the reason is the supply kind, not a distance to the asked number.
@@ -324,7 +611,7 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     if result.get("unlisted"):
         lines.append((f"The manual does not list {p['value']} for: " if en else f"手冊未列下列型號支援 {p['value']}：") +
                      "、".join(f["model"] for f in result["unlisted"]))
-    if not result["meets"] and result["complete"] and fails:
+    if not result["meets"] and result["complete"] and fails and not multi:
         best = None
         for failure in fails:
             for e in failure["evidence"]:
@@ -355,23 +642,33 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
                 lines.append(("No listed model meets the condition; " if mvp4.lang(question) == "en" else
                               "已列型號沒有符合條件者；") + f"{claim_text}（{where}）")
                 claims.append({"text": claim_text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
-                line_of.append(len(lines) - 1)
+                line_of.append((len(lines) - 1, len(claims) - 1))
             else:
                 lines.append("No listed model meets the condition." if mvp4.lang(question) == "en" else
                              "已列且欄位完整的型號中沒有符合條件者。")
         else:
             lines.append("No listed model meets the condition." if mvp4.lang(question) == "en" else "已列且欄位完整的型號中沒有符合條件者。")
+    elif not result["meets"] and result["complete"] and multi:
+        lines.append("No listed model meets every condition." if en else "已列型號沒有同時符合全部條件者。")
     if not result["complete"]:
         lines.append(("Comparison incomplete; models without this field: " if mvp4.lang(question) == "en" else
-                      "比較不完整；缺少欄位的型號：") + "、".join(m for _, m in result["missing"]))
+                      "比較不完整；缺少欄位的型號：") + "、".join(m for _, m in result["missing"]) if not multi else
+                     ("Comparison incomplete; the spec table could not check every condition for: " if en else
+                      "比較不完整；規格表無法比對全部條件的型號：") + "、".join(m for _, m in result["missing"]))
     if len(result["meets"]) > 3:
-        lines.append((f"Showing 3 of {len(result['meets'])} matching models; narrow the requirement to compare the rest." if
-                      mvp4.lang(question) == "en" else f"共有 {len(result['meets'])} 款符合，僅列前 3 款；請縮小條件以比較其餘型號。"))
+        # A total is stated only when every model was judged on every condition (Select-2 s3).
+        lines.append((f"Showing 3 of {len(result['meets'])} matching models; narrow the requirement to compare the rest." if en else
+                      f"共有 {len(result['meets'])} 款符合，僅列前 3 款；請縮小條件以比較其餘型號。") if result["complete"] else
+                     ("Showing 3 matching models; the comparison is incomplete, narrow the requirement to compare the rest." if en else
+                      "僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。"))
     # Flow-1 item 17: decision 25 notices follow each claim's line. No revision filter: the claims are one per model,
     # so two claims on one quantity from both editions are two models and a "winner" would be another model's row.
-    at, seen, shown = dict(zip(line_of, claims)), set(), []
+    at: dict[int, list[dict]] = {}
+    for i, j in line_of:
+        at.setdefault(i, []).append(claims[j])
+    seen, shown = set(), []
     for i, line in enumerate(lines):
-        shown += [line, *(_notice_lines(mvp4.lang(question), at[i], seen) if i in at else [])]
+        shown += [line, *(n for cl in at.get(i, []) for n in _notice_lines(mvp4.lang(question), cl, seen))]
     lines = shown
     incomplete = not result["complete"] or not claims and bool(result["meets"])
     if not lines:
@@ -380,10 +677,11 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     closing = ("\nThe comparison is incomplete; please confirm with engineering." if mvp4.lang(question) == "en" else
                "\n比較不完整，請向工程部確認。") if incomplete else ""
     return {"status": "answer", "route": "selection", "reply": head + "\n" + "\n".join(lines) + closing,
-            "claims": claims, "selection": p, "coverage": {"complete": result["complete"], "missing": result["missing"],
-                                                       "unlisted": [f["model"] for f in result.get("unlisted", [])],
-                                                       "candidate_n": len(result["meets"]) + len(result["fails"]) + len(result["missing"]) +
-                                                                      len(result.get("unlisted", []))}}
+            "claims": claims, "selection": p, "conditions": conds,
+            "coverage": {"complete": result["complete"], "missing": result["missing"],
+                         "unlisted": [f["model"] for f in result.get("unlisted", [])],
+                         "candidate_n": len(result["meets"]) + len(result["fails"]) + len(result["missing"]) +
+                                        len(result.get("unlisted", []))}}
 
 
 def load_torque(mass_kg: float, arm_m: float) -> float:
@@ -1383,7 +1681,8 @@ def ask_live(engine, question: str, gold: list[dict] | None = None, *,
         with engine.lock:
             if kind == "selection":
                 selected = selection(question, llm, products)
-                if len(_product_ids(explicit)) == 1 and _selection_no_match(selected):
+                # Select-2: a condition the table cannot check is a final hand-off, not a cue to answer from the manual.
+                if not selected.get("final") and len(_product_ids(explicit)) == 1 and _selection_no_match(selected):
                     # A family can contain several models. Keep model selection
                     # as the primary path, then use its manual only on no-match.
                     ans = dict(fact)
@@ -1426,7 +1725,7 @@ def ask_live(engine, question: str, gold: list[dict] | None = None, *,
                                     verified_claims=verified, max_claims=12 if graph2_reasoning else None)
         answer_s = time.perf_counter() - a0
         meaningful = ans["status"] == "answer" and (ans.get("claims") or ans.get("advice") or ans.get("calc") or
-                      (kind == "selection" and ans.get("coverage")))
+                      (kind == "selection" and ans.get("coverage"))) or kind == "selection" and ans.get("final")
         if not meaningful:
             decisions = ans.get("advice_decisions", [])
             reason_dropped = ans.get("dropped", [])

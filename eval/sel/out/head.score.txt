@@ -1,0 +1,52 @@
+id | type | key | final | listed | R1 extra | R2 | R4 | FN | COND | verdict
+dev_sel/ds-001 | single | 6 | selection | 3 | - | - | - | - | - | correct
+dev_sel/ds-002 | single | 1 | hand-off | 0 | - | - | - | - | - | handoff
+dev_sel/ds-003 | single | 15 | selection | 3 | - | - | - | - | - | correct
+dev_sel/ds-004 | single | 10 | hand-off | 0 | - | - | - | - | - | handoff
+dev_sel/ds-005 | single | 1 | hand-off | 0 | - | - | - | - | - | handoff
+dev_sel/ds-006 | single | 1 | hand-off | 0 | - | - | - | - | - | handoff
+dev_sel/ds-007 | single | 2 | selection | 2 | - | - | - | - | - | correct
+dev_sel/ds-008 | single | 7 | selection | 3 | R1['AFSDR-U1K0RAE', 'BVPC-F190CE', 'DEV□-F050CE'] | R2[14] | R4['手冊未列'] | FN['key model in 不符合 line: RMS1E-N012RE'] | - | wrong
+dev_sel/ds-009 | single | 1 | hand-off | 0 | - | - | - | - | - | handoff
+dev_sel/ds-010 | single | 15 | hand-off | 0 | - | - | - | - | - | handoff
+dev_sel/ds-011 | multi | 8 | selection | 3 | R1['EVDR-K045CQ'] | R2[10] | - | - | - | wrong
+dev_sel/ds-012 | multi | 3 | fact route (not on CPU) | 0 | - | - | - | - | - | handoff
+dev_sel/ds-013 | multi | 1 | hand-off | 0 | - | - | - | - | - | handoff
+dev_sel/ds-014 | multi | 2 | hand-off | 0 | - | - | - | - | - | handoff
+dev_sel/ds-015 | multi | 1 | selection | 3 | R1['AFSDR-U1K0RQ', 'AFSDR-U1K0RT', 'DEV□-F050CE'] | R2[12] | R4['手冊未列'] | - | - | wrong
+dev_sel/ds-016 | multi | 4 | selection | 3 | R1['EVDR-N045CQ'] | R2[15] | - | - | - | wrong
+dev_sel/ds-017 | multi | 6 | selection | 3 | R1['BVPC-F190CE', 'DEV□-F050CE', 'EVDR-K045CQ'] | R2[16] | - | - | - | wrong
+dev_sel/ds-018 | multi | 4 | selection | 0 | - | - | - | FN['says no model meets; key has 4'] | - | wrong
+dev_sel/ds-019 | multi | 3 | selection | 3 | - | R2[5] | - | - | - | wrong
+dev_sel/ds-020 | multi | 5 | selection | 3 | R1['EVDR-K045CQ'] | R2[10] | - | - | - | wrong
+dev_sel/ds-021 | negated | 5 | selection | 3 | R1['AFSDR-U1K0RAE'] | R2[6] | - | - | - | wrong
+dev_sel/ds-022 | negated | 6 | selection | 3 | R1['DEV□-F050CE'] | R2[10] | - | - | - | wrong
+dev_sel/ds-023 | negated | 3 | selection | 3 | - | R2[5] | - | - | - | wrong
+dev_sel/ds-024 | negated | 2 | selection | 3 | R1['EVDR-N045CQ'] | - | - | - | - | wrong
+dev_sel/ds-025 | negated | 10 | selection | 3 | R1['EVDR-K045CQ'] | R2[12] | - | - | - | wrong
+dev_sel/ds-026 | conditional | 3 | selection | 3 | - | R2[7] | - | - | COND["AFSDR-U1K0RQ: ['110VAC']", "AFSDR-U1K0RAE: ['110VAC']", "AFSDR-U1K0RT: ['110VAC']"] | wrong
+dev_sel/ds-027 | conditional | 4 | selection | 3 | - | - | - | - | - | correct
+dev_sel/ds-028 | conditional | 2 | selection | 3 | R1['BVPC-F190CE', 'DEV□-F050CE', 'EVDR-K045CQ'] | R2[10] | - | - | - | wrong
+dev_sel/ds-029 | conditional | 3 | selection | 3 | - | - | - | - | COND["OMS2E-N030RE: ['cooling']", "OMS2C-N030RE: ['cooling']"] | partial
+dev_sel/ds-030 | conditional | 1 | hand-off | 0 | - | - | - | - | - | handoff
+dev_sel/ds-031 | range | 1 | selection | 1 | - | - | - | - | - | correct
+dev_sel/ds-032 | range | 8 | selection | 3 | R1['BVPC-F190CE', 'DEV□-F050CE', 'EVDR-N045CQ'] | R2[15] | - | - | - | wrong
+dev_sel/ds-033 | range | 5 | selection | 3 | - | - | - | - | - | correct
+dev_sel/ds-034 | range | 6 | selection | 0 | - | - | - | FN['says no model meets; key has 6'] | - | wrong
+dev_sel/ds-035 | range | 12 | selection | 0 | - | - | - | FN['says no model meets; key has 12'] | - | wrong
+dev_sel/ds-036 | no_match | 0 | hand-off | 0 | - | - | - | - | - | correct
+dev_sel/ds-037 | no_match | 0 | selection | 0 | - | - | - | - | - | correct
+dev_sel/ds-038 | no_match | 0 | selection | 0 | - | - | - | - | - | partial
+dev_sel/ds-039 | no_match | 0 | selection | 0 | - | - | - | - | - | partial
+dev_sel/ds-040 | no_match | 0 | selection | 3 | R1['AFSDR-U1K0RAE', 'AFSDR-U1K0RQ', 'AFSDR-U1K0RT'] | - | - | - | - | wrong
+ai_dev/rd-027 | ai_dev | 1 | selection | 1 | - | - | - | - | - | correct
+ai_dev/rd-028 | ai_dev | 1 | selection | 1 | - | - | - | - | - | correct
+ai_dev/rd-029 | ai_dev | 1 | selection | 1 | - | - | - | - | - | correct
+ai_dev/rd-030 | ai_dev | 1 | selection | 1 | - | - | R4['手冊未列'] | - | - | wrong
+ai_dev/rd-031 | ai_dev | 1 | selection | 1 | - | - | R4['manual does not'] | - | - | wrong
+ai_dev/rd-032 | ai_dev | 0 | selection | 0 | - | - | - | - | - | partial
+ai_dev/rd-033 | ai_dev | 0 | selection | 0 | - | - | - | - | - | partial
+ai_dev/rd-034 | ai_dev | 12 | selection | 3 | - | - | - | - | - | correct
+
+summary: {"R1": 13, "R2": 14, "R4": 2, "FN": 4, "COND": 2, "answered": 28, "correct": 8, "ai_dev_R1": 0, "ai_dev_correct": 4}
+by type: {"single": {"correct": 3, "handoff": 6, "wrong": 1}, "multi": {"handoff": 3, "wrong": 7}, "negated": {"wrong": 5}, "conditional": {"correct": 1, "handoff": 1, "partial": 1, "wrong": 2}, "range": {"correct": 2, "wrong": 3}, "no_match": {"correct": 2, "partial": 2, "wrong": 1}, "ai_dev": {"correct": 4, "partial": 2, "wrong": 2}}
