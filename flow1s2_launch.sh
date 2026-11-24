@@ -376,9 +376,11 @@ if [ -n "$DATA1" ]; then  # what the host checks before the job starts; then the
     | xargs -0 -r sha256sum) >"$TMPD/data1_index.sha256"
   UP=("$TMPD/flow1_job.tgz" "$TMPD/engine.tgz" "$TMPD/upd1_index.tgz" "$TMPD/data1_index.sha256")
   for f in "$TMPD/sets/"*.json; do UP+=("$f"); done
-  OKS=()  # --final1: the old pair, by exact path and pinned sha256 (anything else sealed is still refused)
-  [ -z "$FINAL1" ] || { UP+=("$FACT" "$SCEN"); OKS=(--sealed-ok "$FACT=$FACT_SHA" --sealed-ok "$SCEN=$SCEN_SHA"); }
-  python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" "${OKS[@]}" -- "${UP[@]}" \
+  # --final1: the old pair, by exact path and pinned sha256 (anything else sealed is still refused)
+  if [ -n "$FINAL1" ]; then UP+=("$FACT" "$SCEN"); fi
+  OK1=$FACT=$FACT_SHA
+  OK2=$SCEN=$SCEN_SHA
+  python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" ${FINAL1:+--sealed-ok "$OK1" --sealed-ok "$OK2"} -- "${UP[@]}" \
     || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
   if [ -n "$DRY" ]; then
     echo "host: $HOST/{job,engine,index_src} replaced; index_src checked against data1_index.sha256; then"
@@ -441,7 +443,7 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files only, under sealed/ where gp
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv $SETF $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in $SETF; do test -s sealed/\$f; done; "
   ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}"
   if [ -n "$DATA1" ]; then  # the list just built is the one checked in the dry run: checked again as it is sent
-    python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" "${OKS[@]}" -- "${UP[@]}" >/dev/null \
+    python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" ${FINAL1:+--sealed-ok "$OK1" --sealed-ok "$OK2"} -- "${UP[@]}" >/dev/null \
       || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
     ENVS="$ENVS FLOW1_NEED_MIN=$NEED"  # the job refuses (and shuts down) when its own hard stop is shorter
     LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 ))
