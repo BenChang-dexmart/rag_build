@@ -355,6 +355,18 @@ class TestJob(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(len([x for x in calls(self.d) if "eval/flow1/matrix.py run" in x]), 2)
 
+    def test_data1_job_refuses_a_hard_stop_below_the_estimate_and_a_bad_deadline(self):
+        for args, env in ((("21:00", "150"), {"FLOW1_NEED_MIN": "97"}), (("20:99", "150"), {})):
+            with self.subTest(args=args):
+                r = self.job(*args, now=(20, 0), FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_ROWS="dev::", **env)
+                self.assertEqual((r.returncode, self.done()["exit_status"]), (1, 1))
+                c = calls(self.d)
+                self.assertFalse([x for x in c if "matrix.py run" in x or x.startswith("setsid")])
+                self.assertEqual(c[-1], "sudo shutdown -h now")
+        self.assertIn("refused: hard stop 3600s < the estimate of 97 min", (self.out / "job.log").read_text())
+        r = self.job("21:00", "150", now=(19, 0), FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_ROWS="dev::", FLOW1_NEED_MIN="97")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_a_failed_or_killed_run_and_failed_packing_still_end_in_done_and_shutdown(self):
         r = self.job(RUN_RC="124")  # timeout's status when the hard stop ends the run
         self.assertEqual((r.returncode, self.done()["exit_status"], calls(self.d)[-1]), (124, 124, "sudo shutdown -h now"))
@@ -723,7 +735,9 @@ class TestLauncherS2(unittest.TestCase):
 
 
 PY_D1 = PY_S2.replace("  *) exec", """  *upload_check.py*) exit "${UPLOAD_RC:-0}";;
-  *) exec""")
+  *) exec""").replace('*"matrix.py pack"*) ', '''*"matrix.py pack"*) [ -z "${PACK_ADVANCE:-}" ] || echo $(( $(cat "$FAKE_NOW_FILE") + PACK_ADVANCE )) > "$FAKE_NOW_FILE"
+    ''')
+SHUTDOWN = "sudo shutdown -h now"
 D1_ROWS = ("dev::,dev_proto:dev_proto.json:,dev_neg:dev_neg.json:,dev_overlap:dev_overlap.json:,dev_table:dev_table.json:,"
            "dev_sel:dev_sel.json:")
 
@@ -784,7 +798,7 @@ class TestLauncherData1(unittest.TestCase):
         self.assertIn("--index-proof eval/flow1/data1_index.json", self.py(c, "matrix.py pack")[0])
         order = ["rm -rf index_src", "tar xzf /home/ubuntu/upd1_index.tgz -C index_src",
                  "(cd index_src && sha256sum --quiet -c /home/ubuntu/data1_index.sha256)",
-                 f"FLOW1_GATE2=1 FLOW1_ROWS={D1_ROWS} FLOW1_DATA1=1 setsid nohup bash gpu_flow1.sh '21:00' '150' </dev/null"]
+                 f"FLOW1_GATE2=1 FLOW1_ROWS={D1_ROWS} FLOW1_DATA1=1 FLOW1_NEED_MIN=22 setsid nohup bash gpu_flow1.sh '21:00' '150' </dev/null"]
         self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
         self.assertIn("FLOW1_ROOT=/home/ubuntu/data1 FLOW1_ENGINE=/home/ubuntu/data1/engine FLOW1_FLOW=1 FLOW1_NO_REF=1", start)
         self.assertEqual(json.loads((tmp / "sets" / "dev_table.json").read_text()),
@@ -809,27 +823,67 @@ class TestLauncherData1(unittest.TestCase):
                          (("--upd1", "--gpu1", "--dev2", "--data1", "21:00", "150"), {}),
                          (("--upd1", "--gpu1", "--data1", "--sealed", "21:00", "150"), {}),
                          (("--upd1", "--gate2", "--gpu1", "--data1", "21:00", "150"), {}),
-                         (("--upd1", "--gpu1", "--data1", "21:00", "150"), {"TRUTH1_SEALED": str(sealed)}),
-                         (("--upd1", "--gpu1", "--data1", "21:15", "150"), {})):
+                         (("--upd1", "--gpu1", "--data1", "21:00", "150"), {"TRUTH1_SEALED": str(sealed)})):
             with self.subTest(args=args, kw=kw):
                 r, c = self.launch(*args, **kw)
                 self.assertEqual((r.returncode, c), (2, []), r.stdout + r.stderr)  # nothing read, packed or sent
-        r, _ = self.launch("--upd1", "--gpu1", "--data1", "21:15", "150")
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:15", "150")
         self.assertIn("deadline is HH:MM (Taiwan), 21:00 at the latest", r.stdout)
-        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", now=(20, 45))  # 15 min left < 22 needed
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("hard stop 15 min (the smaller of cap 150 and the 15 min left before 21:00 Taiwan) < 22 min", r.stdout)
-        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp") or "matrix.py pack" in x])
-        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", now=(22, 40))  # no night start that spans 22:00
-        self.assertEqual((r.returncode, c), (1, []))
-        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", UPLOAD_RC="1")
-        self.assertEqual(r.returncode, 1)
-        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
+
+    def stopped(self, c: list[str], r) -> bool:
+        """The launch stopped the host it was given: ssh shutdown, and the stop command printed."""
+        return bool([x for x in c if x.startswith("ssh ") and x.endswith(SHUTDOWN)]) and "aws ec2 stop-instances" in r.stdout
+
+    def test_data1_every_refusal_with_the_host_up_stops_it_except_a_running_job(self):
+        for args, kw, rc in ((("21:15", "150"), {}, 2), (("20:99", "150"), {}, 2),  # minutes 0-59 only
+                             (("21:00", "150"), {"now": (20, 45)}, 1),  # 15 min left < 22 needed
+                             (("21:00", "150"), {"now": (22, 40)}, 1),  # no start that spans 22:00
+                             (("21:00", "150"), {"UPLOAD_RC": "1"}, 1), (("21:00", "150"), {"SSH1_RC": "1"}, 1),
+                             (("21:00", "150"), {"SCP_RC": "1"}, 1), (("21:00", "150"), {"SSH2_RC": "4"}, 4)):
+            with self.subTest(args=args, kw=kw):
+                r, c = self.launch("--upd1", "--gpu1", "--data1", *args, **kw)
+                self.assertEqual(r.returncode, rc, r.stdout + r.stderr)
+                self.assertTrue(self.stopped(c, r), c)
+                self.assertFalse([x for x in c if x.startswith("env ")])  # no watcher
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", SSH1_RC="3")  # a job owns the host
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("a job is running on the host", r.stdout)
+        self.assertFalse([x for x in c if x.endswith(SHUTDOWN)] or [x for x in c if x.startswith("scp ")])
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150")  # success: the job owns the shutdown
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse([x for x in c if x.startswith("ssh ") and x.endswith(SHUTDOWN)])
         (self.repo / "index" / "lookup_v3.jsonl").write_text('{"id": 2}\n')  # not the pinned index
         r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150")
         self.assertEqual(r.returncode, 1)
         self.assertIn("index differs from data1_index.json: ['index/lookup_v3.jsonl']", r.stderr)
-        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp") or "matrix.py pack" in x])
+        self.assertFalse([x for x in c if x.startswith("scp ") or "matrix.py pack" in x])
+        self.assertTrue(self.stopped(c, r))
+
+    def test_data1_host_side_checks_shut_the_host_down_and_the_estimate_is_rechecked_before_the_upload(self):
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150")
+        start = [x for x in c if x.startswith("ssh ")][-1]
+        order = ["if [ -e out/job.lock ] && ! flock -n out/job.lock true; then", "exit 3; fi; if ! ( set -e; rm -rf job engine",
+                 "sha256sum --quiet -c /home/ubuntu/data1_index.sha256", "test -s job/gpu_flow1.sh ); then",
+                 "sudo shutdown -h now; exit 4; fi; cd /home/ubuntu/data1/job;", "FLOW1_NEED_MIN=22 setsid nohup bash gpu_flow1.sh"]
+        self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150", now=(20, 30), PACK_ADVANCE="600")
+        self.assertEqual(r.returncode, 1)  # 30 min left at the start, 20 after the pack: < 22
+        self.assertIn("refused before the upload: hard stop 20 min", r.stdout)
+        self.assertFalse([x for x in c if x.startswith("scp ")])
+        self.assertTrue(self.stopped(c, r))
+
+    def test_data1_dry_run_checks_the_estimate_before_the_host_is_started(self):
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("data1: the job must start by 20:38 Taiwan (deadline 21:00, 22 min needed); start the host by 20:28", r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "--dry-run", now=(20, 25))  # 35 - 10 = 25 left: fits
+        self.assertEqual(r.returncode, 0, r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "--dry-run", now=(20, 40))  # 20 - 10 = 10 left
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("data1 dry run refused: hard stop 10 min", r.stdout)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])  # a dry run never touches a host
+        r, c = self.launch("--upd1", "--gpu1", "--data1", "--dry-run", "20:99")
+        self.assertEqual((r.returncode, [x for x in c if x.split()[0] in ("ssh", "scp")]), (2, []))
 
 
 class TestUploadCheck(unittest.TestCase):
@@ -933,6 +987,12 @@ class TestData1Report(unittest.TestCase):
         items, why = d1.changed("dev_neg", got, prev, now, prev_q, judged)
         self.assertEqual(why, {"same": 2, "question_changed": 1, "reply_changed": 1, "new": 1, "key_changed": 2})
         self.assertEqual([x["id"] for x in items], ["b", "c", "d", "e", "g"])
+        now["dev_neg"]["h"], prev_q["dev_neg"]["h"], prev["h"] = q("h", "Q"), q("h", "Q"), r("same")  # cut: no row
+        now["dev_neg"]["i"], prev_q["dev_neg"]["i"], prev["i"] = q("i", "Q"), q("i", "Q"), r("same")
+        got["i"] = {"id": "i", "set": "dev_neg", "error": "deadline"}  # an error row is no reply
+        items, why = d1.changed("dev_neg", got, prev, now, prev_q, judged)
+        self.assertEqual((why["missing"], why["missing_ids"], why["same"]), (2, ["h", "i"], 2))  # never "same"
+        self.assertNotIn("h", [x["id"] for x in items] + [x["id"] for x in items])
         self.assertNotIn("notes", items[0])
         self.assertEqual({k: items[1][k] for k in ("status", "next", "reply", "cited")},
                          {"status": "answer", "next": "finish", "reply": "new text", "cited": []})

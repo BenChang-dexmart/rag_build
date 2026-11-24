@@ -13,7 +13,9 @@ dev_proto / dev_neg (eval/proto/gpu_report.py, <out>/report/<set>/) and <out>/ju
                              one tracked at --prev-commit, or from the one dev2's judges were given in
                              <prev>/../judge_input/<row>.jsonl when that file has the item), or whose reply text differs
                              from dev session 2's. An item not listed has the same question, key and reply as in dev2,
-                             so the verdict that reply already has carries over.
+                             so the verdict that reply already has carries over. An item with no row in this run, or
+                             with an error row (cut at the hard stop, endpoint unreachable), is `missing`: listed in
+                             the report, never in the judge file, and its dev2 verdict is NOT carried over.
 Rows hold the question-file fields (no `notes`), the system's status, flow.next and reply, and the cited
 (doc_id, pages, quote); no run or version name.
 
@@ -169,9 +171,14 @@ def judged_keys(prev: Path, row: str) -> dict[str, dict]:
 
 def changed(row: str, got: dict[str, dict], prev: dict[str, dict], now_q: dict, prev_q: dict,
             judged: dict[str, dict] | None = None) -> tuple[list, dict]:
-    """The items that are new, or whose question text, answer key or reply text differs from dev2's; reasons counted."""
+    """The items that are new, or whose question text, answer key or reply text differs from dev2's; reasons counted.
+    Items of the question files (of this row's sets) with no usable row here are `missing` (ids in why["missing_ids"])."""
     judged = judged or {}
     out, why = [], Counter()
+    bad = {i for i, r in got.items() if "error" in r or r.get("llm_unreachable") or not r.get("reply")}
+    sets = {r.get("set") or row for r in got.values()} | {r.get("set") or row for r in prev.values()} | ({row} if row in now_q else set())
+    missing = sorted({i for s in sets for i in now_q.get(s, {})} - (set(got) - bad))
+    got = {i: r for i, r in got.items() if i not in bad}
     for i, r in sorted(got.items()):
         s = r.get("set") or row
         q, pq = now_q.get(s, {}).get(i), prev_q.get(s, {}).get(i)
@@ -194,7 +201,10 @@ def changed(row: str, got: dict[str, dict], prev: dict[str, dict], now_q: dict, 
             continue
         why[reason] += 1
         out.append(judge_row(row, q, r))
-    return out, dict(why)
+    result = dict(why)
+    if missing:
+        result |= {"missing": len(missing), "missing_ids": missing}
+    return out, result
 
 
 def write_jsonl(path: Path, items: list[dict]) -> None:
@@ -219,9 +229,12 @@ def main() -> None:
         for s in sets:
             report["rows"][s] = mechanics(s, {i: r for i, r in got.items() if (r.get("set") or row) == s}, now_q[s])
         if row in FULL_ROWS:
-            items = [judge_row(row, q, got[i]) for i, q in now_q[row].items() if i in got]
+            ok = {i for i, r in got.items() if "error" not in r and not r.get("llm_unreachable") and r.get("reply")}
+            items = [judge_row(row, q, got[i]) for i, q in now_q[row].items() if i in ok]
             write_jsonl(jin / f"{row}.jsonl", items)
-            report["changed_vs_dev2"][row] = {"new_set_all_items": len(items)}
+            missing = sorted(set(now_q[row]) - ok)
+            report["changed_vs_dev2"][row] = {"new_set_all_items": len(items),
+                                              **({"missing": len(missing), "missing_ids": missing} if missing else {})}
         else:
             items, why = changed(row, got, prev, now_q, prev_q, judged_keys(a.prev, row))
             write_jsonl(jin / f"{row}.changed.jsonl", items)

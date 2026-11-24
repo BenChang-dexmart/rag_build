@@ -15,7 +15,7 @@
 # to matrix.py run and summary; the job is refused before anything starts when it is not there.
 # FLOW1_DATA1=1 (Data-Fix-1 session, 2026-11-25; with FLOW1_GATE2 rows): the engine's index must hold no chunk vector
 # cache (index_mvp3/demo_m3_chunks.pt) before the first row, so the first row encodes every chunk anew; the log then
-# records the cache the first row wrote. Nothing else changes.
+# records the cache the first row wrote. FLOW1_NEED_MIN: refused when the hard stop is shorter. Nothing else changes.
 set -euo pipefail
 ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
 export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
@@ -79,7 +79,7 @@ DEADLINE=${1:-21:15}
 CAP=${2:-195}
 ALLOW=()
 for path in "${@:3}"; do ALLOW+=(--allow-diff "$path"); done
-[[ "$DEADLINE" =~ ^[0-9]{2}:[0-9]{2}$ ]] || refuse 'deadline is HH:MM (Taiwan), 21:15 at the latest'
+[[ "$DEADLINE" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || refuse 'deadline is HH:MM (Taiwan), 21:15 at the latest'
 if [[ "$DEADLINE" > 21:15 ]]; then refuse 'deadline is HH:MM (Taiwan), 21:15 at the latest'; fi
 [[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le 195 ] || refuse 'cap is 10 to 195 minutes'
 [ "$PWD" = "$ROOT/job" ] && [ -s flow1_manifest.json ] && [ -s eval/flow1/matrix.py ] || refuse "run from the unpacked job archive in $ROOT/job"
@@ -88,6 +88,11 @@ if [[ "$DEADLINE" > 21:15 ]]; then refuse 'deadline is HH:MM (Taiwan), 21:15 at 
 LIMIT=$(( 10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - $(tw_seconds) ))
 LIMIT=$(( LIMIT < 10#$CAP*60 ? LIMIT : 10#$CAP*60 ))
 [ "$LIMIT" -ge 600 ] || refuse "less than 10 min before the $DEADLINE deadline"
+# FLOW1_NEED_MIN (--data1): the launcher's estimate; a shorter hard stop would cut the last rows (refused, shut down)
+if [ -n "${FLOW1_NEED_MIN:-}" ]; then
+  [[ "$FLOW1_NEED_MIN" =~ ^[0-9]{1,3}$ ]] || refuse 'FLOW1_NEED_MIN is minutes'
+  [ "$LIMIT" -ge $(( 10#$FLOW1_NEED_MIN * 60 )) ] || refuse "hard stop ${LIMIT}s < the estimate of $FLOW1_NEED_MIN min"
+fi
 END=$(( $(date +%s) + LIMIT ))
 rm -f "$OUT/DONE"
 echo "$SESSION" >"$OUT/STARTED"  # the watcher ends only on a DONE of this session

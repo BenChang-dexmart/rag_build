@@ -50,8 +50,13 @@
 #   dev_overlap, dev_table, dev_sel. Day window only: deadline 21:00 at the latest (the host is stopped by 21:30),
 #   refused when the dev2-measured estimate (9 s a question + 20 min) does not fit before it. --dry-run builds
 #   everything --local does and prints the upload list; eval/flow1/upload_check.py refuses it (and the real one, again
-#   just before scp) on any /data/*-sealed path, gate2 / gate3, or a sealed-named member.
-#     bash flow1s2_launch.sh --upd1 --gpu1 --data1 --dry-run | --local | [HH:MM deadline, 21:00] [cap minutes, 150]
+#   just before scp) on any /data/*-sealed path, gate2 / gate3, or a sealed-named member. --dry-run [HH:MM] [cap] also
+#   checks the estimate (+ 10 min for the boot and the tunnel) against the deadline: run it BEFORE the host is started.
+#   Review 2026-11-25: the PM starts the host before the launch, so in the launch every refusal stops the host (ssh
+#   `sudo shutdown -h now`, and the stop-instances command is printed), except "a job is running" (exit 3: that job shuts
+#   the host down itself); on the host a failed unpack / index / commit check shuts it down too; the estimate is checked
+#   again just before scp, and the job refuses (and shuts down) when its hard stop is below it (FLOW1_NEED_MIN).
+#     bash flow1s2_launch.sh --upd1 --gpu1 --data1 --dry-run [HH:MM, 21:00] [cap, 150] | --local | [HH:MM deadline, 21:00] [cap minutes, 150]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH / FLOW1_GATE2_DIR are for the CPU tests only.
 set -euo pipefail
 UPD1=
@@ -157,9 +162,23 @@ TMPD=${FLOW1_TMP:-/data/tmp/$NAME}  # job and engine archives and the sets files
 HOST=/home/ubuntu/$NAME
 case "$FETCH" in /*) WATCHLOG=$FETCH/watch.log ;; *) WATCHLOG=/data/Dexmart/rag/$FETCH/watch.log ;; esac
 DRY=
+DRYARGS=()
 if [ -n "$DATA1" ] && [ "${1:-}" = --dry-run ]; then  # data1: everything --local does, then the upload list
   DRY=1
+  shift
+  DRYARGS=("$@")
   set -- --local
+fi
+SSH=(-i ~/.ssh/isaac_gpu -o BatchMode=yes -o ConnectTimeout=15)
+STOPCMD="AWS_PROFILE=isaac aws ec2 stop-instances --instance-ids i-0c69a8517c63b94f1 --region ap-northeast-1"
+stop_host() {  # data1 launch: the PM started the host for it; a refusal must not leave it running until 22:00
+  trap - EXIT
+  echo "$NAME: the launch was refused with the host up: shutting it down (ssh sudo shutdown -h now)"
+  ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 'sudo shutdown -h now' || echo "$NAME: the shutdown over ssh failed"
+  echo "$NAME: confirm the host is stopped (and stop it if the line above failed): $STOPCMD"
+}
+if [ -n "$DATA1" ] && [ "${1:-}" != --local ]; then  # every exit but success and "a job is running" (3) stops the host
+  trap 'rc=$?; if [ "$rc" != 0 ] && [ "$rc" != 3 ]; then stop_host; fi; exit "$rc"' EXIT
 fi
 if [ "${1:-}" = --dry-run ]; then
   [ -z "$SEALED" ] || echo "sealed: matrix.py sets on $FACT and $SCEN (exist, parse, ids unique; counts and estimate only; cap >= estimate + 15)"
@@ -178,7 +197,7 @@ fi
 if [ "${1:-}" != --local ]; then
   DEADLINE=${1:-$LATEST}
   CAP=${2:-$CAP_DEFAULT}
-  if ! [[ "$DEADLINE" =~ ^[0-9]{2}:[0-9]{2}$ ]] || [[ "$DEADLINE" > $LATEST ]]; then
+  if ! [[ "$DEADLINE" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || [[ "$DEADLINE" > $LATEST ]]; then
     echo "$NAME launch refused: deadline is HH:MM (Taiwan), $LATEST at the latest"
     exit 2
   fi
@@ -256,8 +275,22 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
       eval/graph1/dev_g5.jsonl | grep -c .)
     NEED=$(( (NQ * 9 + 59) / 60 + 20 ))
     echo "$NAME estimate: $NQ questions -> $(( NEED - 20 )) min + 20 (model load, encode, rows, margin) = a hard stop of $NEED min needed"
+    if [ -n "$DRY" ]; then  # before the host is started: the same rule, with 10 min more for the boot and the tunnel
+      DEADLINE=${DRYARGS[0]:-$LATEST} CAP=${DRYARGS[1]:-$CAP_DEFAULT}
+      if ! [[ "$DEADLINE" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || [[ "$DEADLINE" > $LATEST ]] || ! [[ "$CAP" =~ ^[0-9]{2,3}$ ]] \
+          || [ "$((10#$CAP))" -gt 195 ]; then
+        echo "$NAME dry run refused: deadline is HH:MM (Taiwan), $LATEST at the latest; cap is minutes, 10 to 195"
+        exit 2
+      fi
+      LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 - 10 ))
+      STOP=$(( LEFT < 10#$CAP ? LEFT : 10#$CAP ))
+      LATESTJOB=$(( 10#${DEADLINE%:*}*60 + 10#${DEADLINE#*:} - NEED ))
+      printf '%s: the job must start by %02d:%02d Taiwan (deadline %s, %s min needed); start the host by %02d:%02d\n' "$NAME" \
+        $(( LATESTJOB / 60 )) $(( LATESTJOB % 60 )) "$DEADLINE" "$NEED" $(( (LATESTJOB - 10) / 60 )) $(( (LATESTJOB - 10) % 60 ))
+    fi
     if [ -n "${STOP:-}" ] && [ "$STOP" -lt "$NEED" ]; then
-      echo "$NAME launch refused: hard stop $STOP min (the smaller of cap $CAP and the $LEFT min left before $DEADLINE Taiwan) < $NEED min"
+      WHAT=launch; [ -z "$DRY" ] || WHAT="dry run"
+      echo "$NAME $WHAT refused: hard stop $STOP min (the smaller of cap $CAP and the $LEFT min left before $DEADLINE Taiwan${DRY:+, 10 min kept for the boot}) < $NEED min"
       exit 1
     fi
   fi
@@ -314,9 +347,14 @@ if [ "${1:-}" = --local ]; then
   echo "$NAME local check passed (commit $COMMIT)"
   exit 0
 fi
-SSH=(-i ~/.ssh/isaac_gpu -o BatchMode=yes -o ConnectTimeout=15)
 # read-only: what the job needs is there and nothing else holds the GPU
-if ! ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
+if [ -n "$DATA1" ]; then  # a held job lock is exit 3: that job owns the host and shuts it down itself (no stop here)
+  rc=0
+  ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
+    "if test -e $HOST/out/job.lock && ! flock -n $HOST/out/job.lock true; then exit 3; fi; test -x /home/ubuntu/rag/.venv-llm/bin/python && test -s /home/ubuntu/rag/index_mvp3/chunks.jsonl && test -s /home/ubuntu/rag/index/graph1.jsonl && ! systemctl is-active --quiet dexmart-rag-vllm.service && ! systemctl is-active --quiet dexmart-demo" || rc=$?
+  if [ "$rc" = 3 ]; then echo "$NAME launch refused: a job is running on the host (it shuts the host down itself)"; exit 3; fi
+  if [ "$rc" != 0 ]; then echo "$NAME launch refused: no connection, no venv or index on the host, or a service holds the GPU"; exit 1; fi
+elif ! ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
     "test -x /home/ubuntu/rag/.venv-llm/bin/python && test -s /home/ubuntu/rag/index_mvp3/chunks.jsonl && test -s /home/ubuntu/rag/index/graph1.jsonl && { test ! -e $HOST/out/job.lock || flock -n $HOST/out/job.lock true; } && ! systemctl is-active --quiet dexmart-rag-vllm.service && ! systemctl is-active --quiet dexmart-demo"; then
   echo "$NAME launch refused: no connection, no venv or index on the host, a job is running, or a service holds the GPU (nothing changed on the host)"
   exit 1
@@ -351,6 +389,13 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files only, under sealed/ where gp
   if [ -n "$DATA1" ]; then  # the list just built is the one checked in the dry run: checked again as it is sent
     python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" -- "${UP[@]}" >/dev/null \
       || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
+    ENVS="$ENVS FLOW1_NEED_MIN=$NEED"  # the job refuses (and shuts down) when its own hard stop is shorter
+    LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 ))
+    STOP=$(( LEFT < 10#$CAP ? LEFT : 10#$CAP ))  # now, after the pack and the checks
+    if [ "$STOP" -lt "$NEED" ]; then
+      echo "$NAME launch refused before the upload: hard stop $STOP min (cap $CAP, $LEFT min left before $DEADLINE Taiwan) < $NEED min"
+      exit 1
+    fi
   fi
 elif [ -n "$GPU1" ]; then  # as --gate2: the old sealed pair only under sealed/ (700, files 600), not in out/
   UP+=("$FACT" "$SCEN" "$TMPD/sets/old.json" "$TMPD/sets/dev_proto.json")
@@ -367,8 +412,14 @@ if ! scp -P 2222 "${SSH[@]}" "${UP[@]}" ubuntu@127.0.0.1:/home/ubuntu/; then
   exit 1
 fi
 # unpack, link the index, check the commit and the index, and only then start the detached job (set -e on the host)
+if [ -n "$DATA1" ]; then  # a failed unpack / index / commit check shuts the host down there (no job, no trap yet)
+  ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
+    "mkdir -p $HOST && cd $HOST || exit 1; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo '$NAME launch refused: a job is running'; exit 3; fi; if ! ( set -e; rm -rf job engine; mkdir job engine; ${PUT}tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; $LINK; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh ); then echo '$NAME launch refused on the host: unpack, index or commit check failed; shutting the host down'; sudo shutdown -h now; exit 4; fi; cd $HOST/job; $ENVS setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 $HOST/out/job.log || true"
+else
 ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
   "set -e; mkdir -p $HOST; cd $HOST; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo '$NAME launch refused: a job is running'; exit 1; fi; rm -rf job engine; mkdir job engine; ${PUT}tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; $LINK; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh; cd job; $ENVS setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 $HOST/out/job.log || true"
+fi
+[ -z "$DATA1" ] || trap - EXIT  # the job owns the host from here (it shuts it down itself)
 case "$FETCH" in /*) mkdir -p "$FETCH" && chmod 700 "$FETCH" ;; esac
 FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out setsid nohup bash "$PWD/flow1_watch.sh" </dev/null >/dev/null 2>&1 &
 echo "$NAME launched (commit $COMMIT, deadline $DEADLINE Taiwan, cap $CAP min); watcher log: $WATCHLOG"
