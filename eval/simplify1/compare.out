@@ -20,3 +20,4 @@
 
 閘門分布（after，沒點名題）:
   {('mvp3_dev', 'CLARIFY', 'top_product'): 13, ('mvp3_dev', 'CLARIFY', 'generic'): 1, ('dev_proto', 'PASS', 'generic'): 36, ('dev_proto', 'PASS', 'top_product'): 2, ('dev_proto', 'ABSTAIN', 'top_product'): 3, ('dev_proto', 'CLARIFY', 'top_product'): 5}
+附加檢查：點名產品題範圍外段落 0；generic 題跨群組或範圍外 0；沒點名題 top10 前後不同 0。
