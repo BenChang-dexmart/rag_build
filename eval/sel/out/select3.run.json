@@ -1,0 +1,1419 @@
+{
+ "dev_sel/ds-001": {
+  "status": "answer",
+  "reply": "手冊依據\n所問的 220 V 在下列型號的供電範圍內：\nAFSDR-U1K0RAE：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nAFSDR-U1K0RQ：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nAFSDR-U1K0RT：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nDEV□-F050CE 不符合：手冊列為 DC 供電（24VDC ~ 70VDC，DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁），所問的是 AC。\nBVPC-F190CE 不符合：手冊列為 DC 供電（12VDC ~ 70VDC，BVP Series BLDC Motor Drive Specifications，第 1 頁），所問的是 AC。\nEVDR-K045CQ 不符合：手冊列為 DC 供電（12 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-K045CQE 不符合：手冊列為 DC 供電（24 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE 不符合：手冊列為 DC 供電（48 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nLC1R-L025R 不符合：手冊列為 DC 供電（20 ~ 58 VDC，LC1 直流無刷馬達驅動器規格書，第 1 頁），所問的是 AC。\nM1C-N016RE、M1E-N016RE 不符合：手冊列為 DC 供電（20 ~ 58 VDC，M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁），所問的是 AC。\nOMJ1E-N006RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMJ1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS1C-N010RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS2 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nRMS1E-N012RE 不符合：手冊列為 DC 供電（24 ~ 48，RMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\n共有 6 款符合，僅列前 3 款；請縮小條件以比較其餘型號。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 220.0,
+   "hi": 220.0,
+   "mode": "contains",
+   "tags": [
+    "AC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 220.0,
+    "hi": 220.0,
+    "mode": "contains",
+    "tags": [
+     "AC"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-002": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：DEV 系列雙驅直流無刷馬達驅動器（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\n比較不完整；缺少欄位的型號：AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE\n比較不完整，請向工程部確認。",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "dual_motor",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "兩顆馬達",
+   "tags": [
+    "DUAL_MOTOR"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "dual_motor",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "兩顆馬達",
+    "tags": [
+     "DUAL_MOTOR"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-003": {
+  "status": "answer",
+  "reply": "手冊依據\n所問的 48 V 在下列型號的供電範圍內：\nDEV□-F050CE：24VDC ~ 70VDC（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nEVDR-N045CQ：48 V（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：EVDR-K045CQ、EVDR-K045CQE\n共有 15 款符合，僅列前 3 款；請縮小條件以比較其餘型號。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-004": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：STO1 馬達斷電 1（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 3 頁）\nBVPC-F190CE：STO1, STO2, 5 to 30V PNP input（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nM1C-N016RE：2 組 STO，可使用外部電源 5~30VDC（M1 系列直流無刷/伺服馬達驅動器規格書，第 2 頁）\n比較不完整；缺少欄位的型號：AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、OMJ1E-N006RE\n僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。\n比較不完整，請向工程部確認。",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "sto",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "STO",
+   "tags": [
+    "STO"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "sto",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "STO",
+    "tags": [
+     "STO"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-005": {
+  "status": "abstain",
+  "reply": "規格表沒有比對到「SSI」、「輔助編碼器」這些條件，無法完成選型比對；請轉給工程部確認。",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": true,
+  "selection": null,
+  "conditions": null
+ },
+ "dev_sel/ds-006": {
+  "status": "abstain",
+  "reply": "The spec table did not match the conditions 「EMI」, 「compatible version」, so the selection cannot be completed; please ask our engineering team to confirm.",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": true,
+  "selection": null,
+  "conditions": null
+ },
+ "dev_sel/ds-007": {
+  "status": "answer",
+  "reply": "手冊依據\n所問的 70 V 在下列型號的供電範圍內：\nDEV□-F050CE：24VDC ~ 70VDC（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 70.0,
+   "hi": 70.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 70.0,
+    "hi": 70.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-008": {
+  "status": "answer",
+  "reply": "手冊依據\nOMJ1E-N006RE：servo drive with dual encoder for joint motor（OMJ1 - Joint Motor Servo Drive，第 1 頁）\nOMS1C-N010RE：servo drive with dual encoder for joint motor（OMS1 - Joint Motor Servo Drive，第 1 頁）\nOMS2C-N015RE：servo drive with dual encoder for joint motor（OMS2 - Joint Motor Servo Drive，第 1 頁）\n比較不完整；缺少欄位的型號：DEV□-F050CE、AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、M1E-N016RE\n僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "dual_encoder",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "雙編碼器",
+   "tags": [
+    "DUAL_ENC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "dual_encoder",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "雙編碼器",
+    "tags": [
+     "DUAL_ENC"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-009": {
+  "status": "abstain",
+  "reply": "規格表沒有比對到「中空」這個條件，無法完成選型比對；請轉給工程部確認。",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": true,
+  "selection": null,
+  "conditions": null
+ },
+ "dev_sel/ds-010": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：開環控制、轉速控制、位置控制、轉矩限制（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 2 頁）\nAFSDR-U1K0RAE：Speed Control, Duty Control, Position Control（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nBVPC-F190CE：Open-loop duty, speed mode, position mode, torque limit（BVP Series BLDC Motor Drive Specifications，第 2 頁）\n不符合條件的已列型號：AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT\n比較不完整；缺少欄位的型號：AFSDR-U500RA、EVDR-K045CQ、EVDR-N045CQ、EVER-N045CQE、LC1R-L025R\n僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。\n比較不完整，請向工程部確認。",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "position_control",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "位置控制",
+   "tags": [
+    "POS"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "position_control",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "位置控制",
+    "tags": [
+     "POS"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-011": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：24VDC ~ 70VDC（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）；25 A (單路)（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）；95 Arms（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nEVDR-N045CQ：48 V（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）；22.5 A（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：EVDR-K045CQ、EVDR-K045CQE、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2E-N015RE、RMS1E-N012RE\n共有 8 款符合，僅列前 3 款；請縮小條件以比較其餘型號。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   },
+   {
+    "field": "rated_current",
+    "lo": 20.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-012": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：CAN BUS: 1Mps, CANopen, 可做位置控制（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）；增量差分編碼器(解析度可設定)、霍爾信號（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：CAN BUS: 1Mps, CANopen, Support speed/position control.（BVP Series BLDC Motor Drive Specifications，第 2 頁）；Incremental encoder, Hall（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nM1C-N016RE：CAN BUS: 1Mps, CANopen（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）；增量差分編碼器(解析度可設定)、霍爾信號（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）\n比較不完整；規格表無法比對全部條件的型號：AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [
+   "canopen"
+  ],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "interfaces",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "CANopen",
+   "tags": [
+    "CAN"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "interfaces",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "CANopen",
+    "tags": [
+     "CAN"
+    ]
+   },
+   {
+    "field": "feedback",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "霍爾",
+    "tags": [
+     "HALL"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-013": {
+  "status": "answer",
+  "reply": "手冊依據\nAFSDR-U1K0RAE：Speed Control, Duty Control, Position Control（AFS Series BLDC Motor Drive Specifications，第 2 頁）；單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nDEV□-F050CE 不符合：手冊列為 DC 供電（24VDC ~ 70VDC，DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁），所問的是 AC。\nBVPC-F190CE 不符合：手冊列為 DC 供電（12VDC ~ 70VDC，BVP Series BLDC Motor Drive Specifications，第 1 頁），所問的是 AC。\nEVDR-K045CQ 不符合：手冊列為 DC 供電（12 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-K045CQE 不符合：手冊列為 DC 供電（24 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE 不符合：手冊列為 DC 供電（48 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nLC1R-L025R 不符合：手冊列為 DC 供電（20 ~ 58 VDC，LC1 直流無刷馬達驅動器規格書，第 1 頁），所問的是 AC。\nM1C-N016RE、M1E-N016RE 不符合：手冊列為 DC 供電（20 ~ 58 VDC，M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁），所問的是 AC。\nOMJ1E-N006RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMJ1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS1C-N010RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS2 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nRMS1E-N012RE 不符合：手冊列為 DC 供電（24 ~ 48，RMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\n不符合條件的已列型號：AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT\n比較不完整；規格表無法比對全部條件的型號：AFSDR-U500RA\n比較不完整，請向工程部確認。",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "position_control",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "位置控制",
+   "tags": [
+    "POS"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "position_control",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "位置控制",
+    "tags": [
+     "POS"
+    ]
+   },
+   {
+    "field": "supply_voltage",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "AC",
+    "tags": [
+     "AC"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-014": {
+  "status": "abstain",
+  "reply": "規格表沒有比對到「電位器」這個條件，無法完成選型比對；請轉給工程部確認。",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": true,
+  "selection": null,
+  "conditions": null
+ },
+ "dev_sel/ds-015": {
+  "status": "answer",
+  "reply": "手冊依據\nM1E-N016RE：EtherCat : 100Mps,Cia402（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）；增量差分編碼器(解析度可設定)、霍爾信號、絕對型編碼器（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）\n注意：此處印作 EtherCat、100Mps、Cia402；本手冊將該功能列為 EtherCAT、CiA402\n比較不完整；規格表無法比對全部條件的型號：DEV□-F050CE、AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "interfaces",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "EtherCAT",
+   "tags": [
+    "EtherCAT"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "interfaces",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "EtherCAT",
+    "tags": [
+     "EtherCAT"
+    ]
+   },
+   {
+    "field": "feedback",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "霍爾",
+    "tags": [
+     "HALL"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-016": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：24VDC ~ 70VDC（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）；STO1 馬達斷電 1（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 3 頁）；增量差分編碼器(解析度可設定)、霍爾信號（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）；STO1, STO2, 5 to 30V PNP input（BVP Series BLDC Motor Drive Specifications，第 1 頁）；Incremental encoder, Hall（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nM1C-N016RE：20 ~ 58 VDC（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）；2 組 STO，可使用外部電源 5~30VDC（M1 系列直流無刷/伺服馬達驅動器規格書，第 2 頁）；增量差分編碼器(解析度可設定)、霍爾信號（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：EVDR-K045CQ、EVDR-K045CQE\n比較不完整；規格表無法比對全部條件的型號：EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE\n僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   },
+   {
+    "field": "sto",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "STO",
+    "tags": [
+     "STO"
+    ]
+   },
+   {
+    "field": "feedback",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "霍爾",
+    "tags": [
+     "HALL"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-017": {
+  "status": "answer",
+  "reply": "手冊依據\nOMS1C-N010RE：servo drive with dual encoder for joint motor（OMS1 - Joint Motor Servo Drive，第 1 頁）；10（OMS1 - Joint Motor Servo Drive，第 2 頁）\nOMS2C-N015RE：servo drive with dual encoder for joint motor（OMS2 - Joint Motor Servo Drive，第 1 頁）；15（OMS2 - Joint Motor Servo Drive，第 2 頁）\nOMS2C-N030RE：servo drive with dual encoder for joint motor（OMS2 - Joint Motor Servo Drive，第 1 頁）；30A (with extra cooling)（OMS2 - Joint Motor Servo Drive，第 2 頁）\n不符合條件的已列型號：AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、OMJ1E-N006RE\n比較不完整；規格表無法比對全部條件的型號：DEV□-F050CE、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、M1E-N016RE\n僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "dual_encoder",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "雙編碼器",
+   "tags": [
+    "DUAL_ENC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "dual_encoder",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "雙編碼器",
+    "tags": [
+     "DUAL_ENC"
+    ]
+   },
+   {
+    "field": "rated_current",
+    "lo": 10.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-018": {
+  "status": "answer",
+  "reply": "Manual evidence\nAFSDR-U1K0RAE：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，p. 2）；8.8 A（AFS Series BLDC Motor Drive Specifications，p. 1）\nAFSDR-U1K0RQ：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，p. 2）；8.8 A（AFS Series BLDC Motor Drive Specifications，p. 1）\nAFSDR-U1K0RT：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，p. 2）；8.8 A（AFS Series BLDC Motor Drive Specifications，p. 1）\nDEV□-F050CE: does not meet the condition; the manual lists DC supply (24VDC ~ 70VDC, DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，p. 1), the question asks for AC.\nBVPC-F190CE: does not meet the condition; the manual lists DC supply (12VDC ~ 70VDC, BVP Series BLDC Motor Drive Specifications，p. 1), the question asks for AC.\nEVDR-K045CQ: does not meet the condition; the manual lists DC supply (12 V, EV Series(E02) BLDC Motor Drive Datasheet，p. 1), the question asks for AC.\nEVDR-K045CQE: does not meet the condition; the manual lists DC supply (24 V, EV Series(E02) BLDC Motor Drive Datasheet，p. 1), the question asks for AC.\nEVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE: does not meet the condition; the manual lists DC supply (48 V, EV Series(E02) BLDC Motor Drive Datasheet，p. 1), the question asks for AC.\nLC1R-L025R: does not meet the condition; the manual lists DC supply (20 ~ 58 VDC, LC1 直流無刷馬達驅動器規格書，p. 1), the question asks for AC.\nM1C-N016RE、M1E-N016RE: does not meet the condition; the manual lists DC supply (20 ~ 58 VDC, M1 系列直流無刷/伺服馬達驅動器規格書，p. 1), the question asks for AC.\nOMJ1E-N006RE: does not meet the condition; the manual lists DC supply (24 ~ 48 VDC, OMJ1 - Joint Motor Servo Drive，p. 2), the question asks for AC.\nOMS1C-N010RE: does not meet the condition; the manual lists DC supply (24 ~ 48 VDC, OMS1 - Joint Motor Servo Drive，p. 2), the question asks for AC.\nOMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE: does not meet the condition; the manual lists DC supply (24 ~ 48 VDC, OMS2 - Joint Motor Servo Drive，p. 2), the question asks for AC.\nRMS1E-N012RE: does not meet the condition; the manual lists DC supply (24 ~ 48, RMS1 - Joint Motor Servo Drive，p. 2), the question asks for AC.\nListed models that do not meet the condition: AFSDR-U400RQ、AFSDR-U400RT\nShowing 3 of 4 matching models; narrow the requirement to compare the rest.",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 110.0,
+   "hi": 110.0,
+   "mode": "contains",
+   "tags": [
+    "1PH",
+    "AC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 110.0,
+    "hi": 110.0,
+    "mode": "contains",
+    "tags": [
+     "1PH",
+     "AC"
+    ]
+   },
+   {
+    "field": "rated_current",
+    "lo": 4.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-019": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：24VDC ~ 70VDC（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）；增量差分編碼器(解析度可設定)、霍爾信號（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）；50 A (單路)（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）；Incremental encoder, Hall（BVP Series BLDC Motor Drive Specifications，第 1 頁）；190 A（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nLC1R-L025R：20 ~ 58 VDC（LC1 直流無刷馬達驅動器規格書，第 1 頁）；霍爾信號（LC1 直流無刷馬達驅動器規格書，第 1 頁）；50 A（LC1 直流無刷馬達驅動器規格書，第 1 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2E-N015RE、RMS1E-N012RE\n比較不完整；規格表無法比對全部條件的型號：OMS2C-N030RE、OMS2E-N030RE\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   },
+   {
+    "field": "feedback",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "霍爾",
+    "tags": [
+     "HALL"
+    ]
+   },
+   {
+    "field": "peak_current",
+    "lo": 50.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-020": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：24VDC ~ 70VDC（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）；開環控制、轉速控制、位置控制、轉矩限制（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 2 頁）；25 A (單路)（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）；Open-loop duty, speed mode, position mode, torque limit（BVP Series BLDC Motor Drive Specifications，第 2 頁）；95 Arms（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nEVDR-K045CQE：24 V（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）；轉速、Duty、位置控制（EV 系列直流無刷馬達驅動器 產品規格書，第 2 頁）；22.5 A（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2E-N015RE、RMS1E-N012RE\n比較不完整；規格表無法比對全部條件的型號：EVDR-K045CQ、LC1R-L025R\n僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 24.0,
+   "hi": 24.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 24.0,
+    "hi": 24.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   },
+   {
+    "field": "position_control",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "位置控制",
+    "tags": [
+     "POS"
+    ]
+   },
+   {
+    "field": "rated_current",
+    "lo": 20.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-021": {
+  "status": "answer",
+  "reply": "手冊依據\nAFSDR-U1K0RQ：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，第 2 頁）；Hall（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nAFSDR-U1K0RT：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，第 2 頁）；Hall（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nAFSDR-U400RQ：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，第 2 頁）；Hall（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nDEV□-F050CE 不符合：手冊列為 DC 供電（24VDC ~ 70VDC，DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁），所問的是 AC。\nBVPC-F190CE 不符合：手冊列為 DC 供電（12VDC ~ 70VDC，BVP Series BLDC Motor Drive Specifications，第 1 頁），所問的是 AC。\nEVDR-K045CQ 不符合：手冊列為 DC 供電（12 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-K045CQE 不符合：手冊列為 DC 供電（24 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE 不符合：手冊列為 DC 供電（48 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nLC1R-L025R 不符合：手冊列為 DC 供電（20 ~ 58 VDC，LC1 直流無刷馬達驅動器規格書，第 1 頁），所問的是 AC。\nM1C-N016RE、M1E-N016RE 不符合：手冊列為 DC 供電（20 ~ 58 VDC，M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁），所問的是 AC。\nOMJ1E-N006RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMJ1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS1C-N010RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS2 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nRMS1E-N012RE 不符合：手冊列為 DC 供電（24 ~ 48，RMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\n不符合條件的已列型號：AFSDR-U1K0RAE\n共有 5 款符合，僅列前 3 款；請縮小條件以比較其餘型號。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 220.0,
+   "hi": 220.0,
+   "mode": "contains",
+   "tags": [
+    "AC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 220.0,
+    "hi": 220.0,
+    "mode": "contains",
+    "tags": [
+     "AC"
+    ]
+   },
+   {
+    "field": "feedback",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "霍爾",
+    "tags": [
+     "HALL"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-022": {
+  "status": "answer",
+  "reply": "手冊依據\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n規格表無法確認任何型號符合全部條件。\n比較不完整；規格表無法比對全部條件的型號：BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、LC1R-L025R、OMS2C-N030RE、OMS2E-N030RE\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 24.0,
+   "hi": 24.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 24.0,
+    "hi": 24.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   },
+   {
+    "field": "rated_current",
+    "lo": 20.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-023": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：24VDC ~ 70VDC（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）；25 A (單路)（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）；95 Arms（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nLC1R-L025R：20 ~ 58 VDC（LC1 直流無刷馬達驅動器規格書，第 1 頁）；25 A（LC1 直流無刷馬達驅動器規格書，第 1 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2E-N015RE、RMS1E-N012RE\n比較不完整；規格表無法比對全部條件的型號：OMS2C-N030RE、OMS2E-N030RE\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   },
+   {
+    "field": "rated_current",
+    "lo": 25.0,
+    "hi": null,
+    "mode": "at_least",
+    "no_cooling": true
+   }
+  ]
+ },
+ "dev_sel/ds-024": {
+  "status": "answer",
+  "reply": "手冊依據\nEVDR-N045CQE：48 V（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）\n注意：此手冊另有較新的中文版，此處內容可能不同，請以較新版為準。\nEVER-N045CQE：48 V（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）\n不符合條件的已列型號：EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ",
+  "rule_route": "selection",
+  "products": [
+   "ev"
+  ],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains"
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains"
+   }
+  ]
+ },
+ "dev_sel/ds-025": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：24VDC ~ 70VDC（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）；50 A (單路)（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）；190 A（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nEVDR-N045CQ：48 V（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）；45 A（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：EVDR-K045CQ、EVDR-K045CQE、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、RMS1E-N012RE\n共有 10 款符合，僅列前 3 款；請縮小條件以比較其餘型號。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   },
+   {
+    "field": "peak_current",
+    "lo": 45.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-026": {
+  "status": "answer",
+  "reply": "手冊依據\nAFSDR-U1K0RAE：350 (1 Phase 110VAC)（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nAFSDR-U1K0RQ：350 (1 Phase 110VAC)（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nAFSDR-U1K0RT：350 (1 Phase 110VAC)（AFS Series BLDC Motor Drive Specifications，第 2 頁）\n不符合條件的已列型號：AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA\n比較不完整；缺少欄位的型號：DEV□-F050CE、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "rated_power",
+   "lo": 300.0,
+   "hi": null,
+   "mode": "at_least",
+   "supply": {
+    "volts": [
+     110.0
+    ],
+    "phases": [
+     "1PH"
+    ]
+   }
+  },
+  "conditions": [
+   {
+    "field": "rated_power",
+    "lo": 300.0,
+    "hi": null,
+    "mode": "at_least",
+    "supply": {
+     "volts": [
+      110.0
+     ],
+     "phases": [
+      "1PH"
+     ]
+    }
+   }
+  ]
+ },
+ "dev_sel/ds-027": {
+  "status": "answer",
+  "reply": "手冊依據\nAFSDR-U1K0RAE：1000 (3 Phase 220VAC)（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nAFSDR-U1K0RQ：1000 (3 Phase 220VAC)（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nAFSDR-U1K0RT：1000 (3 Phase 220VAC)（AFS Series BLDC Motor Drive Specifications，第 2 頁）\n不符合條件的已列型號：AFSDR-U400RQ、AFSDR-U400RT\n比較不完整；缺少欄位的型號：DEV□-F050CE、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE\n僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "rated_power",
+   "lo": 450.0,
+   "hi": null,
+   "mode": "at_least",
+   "supply": {
+    "volts": [
+     220.0
+    ],
+    "phases": [
+     "3PH"
+    ]
+   }
+  },
+  "conditions": [
+   {
+    "field": "rated_power",
+    "lo": 450.0,
+    "hi": null,
+    "mode": "at_least",
+    "supply": {
+     "volts": [
+      220.0
+     ],
+     "phases": [
+      "3PH"
+     ]
+    }
+   }
+  ]
+ },
+ "dev_sel/ds-028": {
+  "status": "answer",
+  "reply": "手冊依據\nOMS2C-N030RE：servo drive with dual encoder for joint motor（OMS2 - Joint Motor Servo Drive，第 1 頁）；30A (with extra cooling)（OMS2 - Joint Motor Servo Drive，第 2 頁）\nOMS2E-N030RE：servo drive with dual encoder for joint motor（OMS2 - Joint Motor Servo Drive，第 1 頁）；30A (with extra cooling)（OMS2 - Joint Motor Servo Drive，第 2 頁）\n不符合條件的已列型號：AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2E-N015RE、RMS1E-N012RE\n比較不完整；規格表無法比對全部條件的型號：DEV□-F050CE、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "dual_encoder",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "雙編碼器",
+   "tags": [
+    "DUAL_ENC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "dual_encoder",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "雙編碼器",
+    "tags": [
+     "DUAL_ENC"
+    ]
+   },
+   {
+    "field": "rated_current",
+    "lo": 20.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-029": {
+  "status": "answer",
+  "reply": "手冊依據\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）；95 Arms（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nOMS2C-N030RE：24 ~ 48 VDC（OMS2 - Joint Motor Servo Drive，第 2 頁）；30A (with extra cooling)（OMS2 - Joint Motor Servo Drive，第 2 頁）\nOMS2E-N030RE：24 ~ 48 VDC（OMS2 - Joint Motor Servo Drive，第 2 頁）；30A (with extra cooling)（OMS2 - Joint Motor Servo Drive，第 2 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：DEV□-F050CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2E-N015RE、RMS1E-N012RE",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   },
+   {
+    "field": "rated_current",
+    "lo": 28.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-030": {
+  "status": "answer",
+  "reply": "手冊依據\nAFSDR-U1K0RAE：Encoder: 10 ~ 3500 r/min（AFS Series BLDC Motor Drive Specifications，第 3 頁）；單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，第 2 頁）\nDEV□-F050CE 不符合：手冊列為 DC 供電（24VDC ~ 70VDC，DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁），所問的是 AC。\nBVPC-F190CE 不符合：手冊列為 DC 供電（12VDC ~ 70VDC，BVP Series BLDC Motor Drive Specifications，第 1 頁），所問的是 AC。\nEVDR-K045CQ 不符合：手冊列為 DC 供電（12 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-K045CQE 不符合：手冊列為 DC 供電（24 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE 不符合：手冊列為 DC 供電（48 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nLC1R-L025R 不符合：手冊列為 DC 供電（20 ~ 58 VDC，LC1 直流無刷馬達驅動器規格書，第 1 頁），所問的是 AC。\nM1C-N016RE、M1E-N016RE 不符合：手冊列為 DC 供電（20 ~ 58 VDC，M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁），所問的是 AC。\nOMJ1E-N006RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMJ1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS1C-N010RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS2 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nRMS1E-N012RE 不符合：手冊列為 DC 供電（24 ~ 48，RMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\n比較不完整；規格表無法比對全部條件的型號：AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA\n比較不完整，請向工程部確認。",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "speed_range",
+   "lo": 50.0,
+   "hi": 50.0,
+   "mode": "contains"
+  },
+  "conditions": [
+   {
+    "field": "speed_range",
+    "lo": 50.0,
+    "hi": 50.0,
+    "mode": "contains"
+   },
+   {
+    "field": "supply_voltage",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "AC",
+    "tags": [
+     "AC"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-031": {
+  "status": "answer",
+  "reply": "手冊依據\nBVPC-F190CE：95 Arms（BVP Series BLDC Motor Drive Specifications，第 1 頁）\n不符合條件的已列型號：DEV□-F050CE、AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "rated_current",
+   "lo": 60.0,
+   "hi": null,
+   "mode": "at_least"
+  },
+  "conditions": [
+   {
+    "field": "rated_current",
+    "lo": 60.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "dev_sel/ds-032": {
+  "status": "answer",
+  "reply": "手冊依據\nM1C-N016RE：20 ~ 58 VDC（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）；2 組 STO，可使用外部電源 5~30VDC（M1 系列直流無刷/伺服馬達驅動器規格書，第 2 頁）；(90) * (75) * (30) mm（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）\nM1E-N016RE：20 ~ 58 VDC（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）；2 組 STO，可使用外部電源 5~30VDC（M1 系列直流無刷/伺服馬達驅動器規格書，第 2 頁）；(90) * (75) * (30) mm（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）\nOMS1C-N010RE：24 ~ 48 VDC（OMS1 - Joint Motor Servo Drive，第 2 頁）；STO1-IN（OMS1 - Joint Motor Servo Drive，第 4 頁）；< (50) * (56) * (15) mm（OMS1 - Joint Motor Servo Drive，第 3 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：DEV□-F050CE、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE\n比較不完整；規格表無法比對全部條件的型號：EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、OMJ1E-N006RE\n僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   },
+   {
+    "field": "sto",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "STO",
+    "tags": [
+     "STO"
+    ]
+   },
+   {
+    "field": "size_mm",
+    "lo": null,
+    "hi": 100.0,
+    "mode": "at_most"
+   }
+  ]
+ },
+ "dev_sel/ds-033": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：24VDC ~ 70VDC（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nLC1R-L025R：20 ~ 58 VDC（LC1 直流無刷馬達驅動器規格書，第 1 頁）\nAFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA 不符合：手冊列為 AC 供電（單/三相 100 ~ 240，AFS Series BLDC Motor Drive Specifications，第 2 頁），所問的是 DC。\n不符合條件的已列型號：EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE\n共有 5 款符合，僅列前 3 款；請縮小條件以比較其餘型號。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 36.0,
+   "hi": 52.0,
+   "mode": "contains",
+   "tags": [
+    "DC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 36.0,
+    "hi": 52.0,
+    "mode": "contains",
+    "tags": [
+     "DC"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-034": {
+  "status": "answer",
+  "reply": "手冊依據\nM1C-N016RE：16 A（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）\nM1E-N016RE：16 A（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）\nOMS1C-N010RE：10（OMS1 - Joint Motor Servo Drive，第 2 頁）\n不符合條件的已列型號：DEV□-F050CE、AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、OMJ1E-N006RE、OMS2C-N030RE、OMS2E-N030RE\n共有 6 款符合，僅列前 3 款；請縮小條件以比較其餘型號。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "rated_current",
+   "lo": 10.0,
+   "hi": 16.0,
+   "mode": "between"
+  },
+  "conditions": [
+   {
+    "field": "rated_current",
+    "lo": 10.0,
+    "hi": 16.0,
+    "mode": "between"
+   }
+  ]
+ },
+ "dev_sel/ds-035": {
+  "status": "answer",
+  "reply": "Manual evidence\nDEV□-F050CE：50 A (單路)（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，p. 1）\nEVDR-K045CQ：45 A（EV Series(E02) BLDC Motor Drive Datasheet，p. 1）\nNote: a newer Chinese edition of this manual exists and may differ here; the newer version applies.\nEVDR-K045CQE：45 A（EV Series(E02) BLDC Motor Drive Datasheet，p. 1）\nListed models that do not meet the condition: AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、BVPC-F190CE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N030RE、OMS2E-N030RE\nShowing 3 of 12 matching models; narrow the requirement to compare the rest.",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "peak_current",
+   "lo": 30.0,
+   "hi": 50.0,
+   "mode": "between"
+  },
+  "conditions": [
+   {
+    "field": "peak_current",
+    "lo": 30.0,
+    "hi": 50.0,
+    "mode": "between"
+   }
+  ]
+ },
+ "dev_sel/ds-036": {
+  "status": "abstain",
+  "reply": "The spec table did not match the condition 「PROFINET」, so the selection cannot be completed; please ask our engineering team to confirm.",
+  "rule_route": "fact",
+  "products": [],
+  "final": "selection",
+  "handoff": true,
+  "selection": null,
+  "conditions": null
+ },
+ "dev_sel/ds-037": {
+  "status": "abstain",
+  "reply": "規格表沒有比對到「要裝在戶外」這個條件，無法完成選型比對；請轉給工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": true,
+  "selection": null,
+  "conditions": null
+ },
+ "dev_sel/ds-038": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE 不符合：手冊列為 DC 供電（24VDC ~ 70VDC，DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁），所問的是 AC。\nBVPC-F190CE 不符合：手冊列為 DC 供電（12VDC ~ 70VDC，BVP Series BLDC Motor Drive Specifications，第 1 頁），所問的是 AC。\nEVDR-K045CQ 不符合：手冊列為 DC 供電（12 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-K045CQE 不符合：手冊列為 DC 供電（24 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nEVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE 不符合：手冊列為 DC 供電（48 V，EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁），所問的是 AC。\nLC1R-L025R 不符合：手冊列為 DC 供電（20 ~ 58 VDC，LC1 直流無刷馬達驅動器規格書，第 1 頁），所問的是 AC。\nM1C-N016RE、M1E-N016RE 不符合：手冊列為 DC 供電（20 ~ 58 VDC，M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁），所問的是 AC。\nOMJ1E-N006RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMJ1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS1C-N010RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nOMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE 不符合：手冊列為 DC 供電（24 ~ 48 VDC，OMS2 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\nRMS1E-N012RE 不符合：手冊列為 DC 供電（24 ~ 48，RMS1 - Joint Motor Servo Drive，第 2 頁），所問的是 AC。\n規格表沒有比對到符合條件的型號；最接近條件的已列型號為 AFSDR-U1K0RAE：單/三相 100 ~ 240（AFS Series BLDC Motor Drive Specifications，第 2 頁）\n請轉給工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 380.0,
+   "hi": 380.0,
+   "mode": "contains",
+   "tags": [
+    "3PH",
+    "AC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 380.0,
+    "hi": 380.0,
+    "mode": "contains",
+    "tags": [
+     "3PH",
+     "AC"
+    ]
+   }
+  ]
+ },
+ "dev_sel/ds-039": {
+  "status": "answer",
+  "reply": "手冊依據\n規格表沒有比對到符合條件的型號；最接近條件的已列型號為 BVPC-F190CE：95 Arms（BVP Series BLDC Motor Drive Specifications，第 1 頁）\n請轉給工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "rated_current",
+   "lo": 150.0,
+   "hi": 150.0,
+   "mode": "contains"
+  },
+  "conditions": [
+   {
+    "field": "rated_current",
+    "lo": 150.0,
+    "hi": 150.0,
+    "mode": "contains"
+   }
+  ]
+ },
+ "dev_sel/ds-040": {
+  "status": "answer",
+  "reply": "手冊依據\n規格表無法確認任何型號符合全部條件。\n比較不完整；缺少欄位的型號：DEV□-F050CE、AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、BVPC-F190CE、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE、LC1R-L025R、M1C-N016RE、M1E-N016RE、OMJ1E-N006RE、OMS1C-N010RE、OMS2C-N015RE、OMS2C-N030RE、OMS2E-N015RE、OMS2E-N030RE、RMS1E-N012RE\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "rated_power",
+   "lo": 800.0,
+   "hi": null,
+   "mode": "at_least",
+   "supply": {
+    "volts": [
+     220.0
+    ],
+    "phases": [
+     "1PH"
+    ]
+   }
+  },
+  "conditions": [
+   {
+    "field": "rated_power",
+    "lo": 800.0,
+    "hi": null,
+    "mode": "at_least",
+    "supply": {
+     "volts": [
+      220.0
+     ],
+     "phases": [
+      "1PH"
+     ]
+    }
+   }
+  ]
+ },
+ "ai_dev/rd-027": {
+  "status": "answer",
+  "reply": "手冊依據\nOMS2C-N015RE：15（OMS2 - Joint Motor Servo Drive，第 2 頁）\n不符合條件的已列型號：OMS1C-N010RE",
+  "rule_route": "selection",
+  "products": [
+   "oms1",
+   "oms2"
+  ],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "rated_current",
+   "lo": 12.0,
+   "hi": null,
+   "mode": "at_least"
+  },
+  "conditions": [
+   {
+    "field": "rated_current",
+    "lo": 12.0,
+    "hi": null,
+    "mode": "at_least"
+   }
+  ]
+ },
+ "ai_dev/rd-028": {
+  "status": "answer",
+  "reply": "手冊依據\nAFSDR-U500RA：500 (220VAC)（AFS Series BLDC Motor Drive Specifications，第 2 頁）\n不符合條件的已列型號：AFSDR-U400RQ",
+  "rule_route": "selection",
+  "products": [
+   "afs"
+  ],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "rated_power",
+   "lo": 450.0,
+   "hi": null,
+   "mode": "at_least",
+   "supply": {
+    "volts": [
+     220.0
+    ],
+    "phases": []
+   }
+  },
+  "conditions": [
+   {
+    "field": "rated_power",
+    "lo": 450.0,
+    "hi": null,
+    "mode": "at_least",
+    "supply": {
+     "volts": [
+      220.0
+     ],
+     "phases": []
+    }
+   }
+  ]
+ },
+ "ai_dev/rd-029": {
+  "status": "answer",
+  "reply": "手冊依據\n所問的 48 V 在下列型號的供電範圍內：\nEVDR-N045CQE：48 V（EV Series(E02) BLDC Motor Drive Datasheet，第 1 頁）\n注意：此手冊另有較新的中文版，此處內容可能不同，請以較新版為準。\n不符合條件的已列型號：EVDR-K045CQE",
+  "rule_route": "selection",
+  "products": [
+   "ev"
+  ],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 48.0,
+   "hi": 48.0,
+   "mode": "contains"
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 48.0,
+    "hi": 48.0,
+    "mode": "contains"
+   }
+  ]
+ },
+ "ai_dev/rd-030": {
+  "status": "answer",
+  "reply": "手冊依據\nM1E-N016RE：增量差分編碼器(解析度可設定)、霍爾信號、絕對型編碼器（M1 系列直流無刷/伺服馬達驅動器規格書，第 1 頁）\n規格表沒有比對到下列型號支援 絕對型編碼器：M1C-N016RE",
+  "rule_route": "selection",
+  "products": [
+   "m1"
+  ],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "feedback",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "絕對型編碼器",
+   "tags": [
+    "ABS_ENC",
+    "ENC"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "feedback",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "絕對型編碼器",
+    "tags": [
+     "ABS_ENC",
+     "ENC"
+    ]
+   }
+  ]
+ },
+ "ai_dev/rd-031": {
+  "status": "answer",
+  "reply": "Manual evidence\nRMS1E-N012RE：EtherCAT: CiA402<br>CSP, PP, PV, CST, PT, HM（RMS1 - Joint Motor Servo Drive，p. 2）\nThe spec table did not match EtherCAT for: OMS1C-N010RE",
+  "rule_route": "selection",
+  "products": [
+   "oms1",
+   "rms1"
+  ],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "interfaces",
+   "lo": null,
+   "hi": null,
+   "mode": "has_field",
+   "value": "EtherCAT",
+   "tags": [
+    "EtherCAT"
+   ]
+  },
+  "conditions": [
+   {
+    "field": "interfaces",
+    "lo": null,
+    "hi": null,
+    "mode": "has_field",
+    "value": "EtherCAT",
+    "tags": [
+     "EtherCAT"
+    ]
+   }
+  ]
+ },
+ "ai_dev/rd-032": {
+  "status": "answer",
+  "reply": "手冊依據\n規格表沒有比對到符合條件的型號；最接近條件的已列型號為 BVPC-F190CE：12VDC ~ 70VDC（BVP Series BLDC Motor Drive Specifications，第 1 頁）\n請轉給工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "supply_voltage",
+   "lo": 10.0,
+   "hi": 10.0,
+   "mode": "contains"
+  },
+  "conditions": [
+   {
+    "field": "supply_voltage",
+    "lo": 10.0,
+    "hi": 10.0,
+    "mode": "contains"
+   }
+  ]
+ },
+ "ai_dev/rd-033": {
+  "status": "answer",
+  "reply": "Manual evidence\nThe spec table did not match any listed model to the condition; Closest listed model is BVPC-F190CE: 95 Arms（BVP Series BLDC Motor Drive Specifications，p. 1）\nPlease ask our engineering team to confirm.",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "rated_current",
+   "lo": 300.0,
+   "hi": 300.0,
+   "mode": "contains"
+  },
+  "conditions": [
+   {
+    "field": "rated_current",
+    "lo": 300.0,
+    "hi": 300.0,
+    "mode": "contains"
+   }
+  ]
+ },
+ "ai_dev/rd-034": {
+  "status": "answer",
+  "reply": "手冊依據\nDEV□-F050CE：-20 ~ 70 ℃（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 1 頁）\nBVPC-F190CE：-20 ~ 70 degC（BVP Series BLDC Motor Drive Specifications，第 1 頁）\nLC1R-L025R：-20 ~ 70 ℃（LC1 直流無刷馬達驅動器規格書，第 1 頁）\n比較不完整；缺少欄位的型號：AFSDR-U1K0RAE、AFSDR-U1K0RQ、AFSDR-U1K0RT、AFSDR-U400RQ、AFSDR-U400RT、AFSDR-U500RA、EVDR-K045CQ、EVDR-K045CQE、EVDR-N045CQ、EVDR-N045CQE、EVER-N045CQE\n僅列 3 款符合的型號；比較不完整，請縮小條件以比較其餘型號。\n比較不完整，請向工程部確認。",
+  "rule_route": "selection",
+  "products": [],
+  "final": "selection",
+  "handoff": false,
+  "selection": {
+   "field": "storage_temp",
+   "lo": -20.0,
+   "hi": 60.0,
+   "mode": "contains"
+  },
+  "conditions": [
+   {
+    "field": "storage_temp",
+    "lo": -20.0,
+    "hi": 60.0,
+    "mode": "contains"
+   }
+  ]
+ }
+}

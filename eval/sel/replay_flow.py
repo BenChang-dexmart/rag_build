@@ -3,6 +3,9 @@
 
   DEXRAG_MVP=3 python3 eval/sel/replay_flow.py run OUT.json --entails yes|no [--run gpu_job/dev2/out]
   DEXRAG_MVP=3 python3 eval/sel/replay_flow.py diff BEFORE.json AFTER.json
+  DEXRAG_MVP=3 python3 eval/sel/replay_flow.py judge REPLAY.json      dev_sel / ai_dev rows through score_sel.judge
+  DEXRAG_MVP=3 python3 eval/sel/replay_flow.py outcomes OUT.json      selection() on every dev question (score_sel's
+                                                                      PARSE_SETS; products as ask_live passes them, entails yes)
 
 The real code runs: flow.ask -> reason.ask_live(forced selection) -> reason.selection, with the controller's recorded
 choice (ctl) and the recorded fact reply. Stubbed: the engine (products from the rule router, as
@@ -107,11 +110,56 @@ def diff(a: Path, b: Path) -> None:
         print(f"    after:  {(y['reply'] or '')[:110]!r}")
 
 
+def judge(path: Path) -> None:
+    import score_sel
+    rows = json.loads(path.read_text("utf-8"))
+    keys = {f"{q['set']}/{q['id']}": q for q in score_sel.items()}
+    tally: dict = {"R1": 0, "R2": 0, "R4": 0, "FN": 0, "clarify": 0}
+    verdicts: dict = {}
+    for k, v in rows.items():
+        if k not in keys:
+            continue
+        if v["status"] == "clarify":
+            tally["clarify"] += 1
+        try:
+            j = score_sel.judge(keys[k], {"status": v["status"], "reply": v["reply"] or "", "handoff": v["final"]})
+        except ValueError:  # a fact-route line naming a model that score_sel does not classify (kept, not dropped)
+            verdicts.setdefault("unscorable", []).append(k.split("/")[1])
+            continue
+        tally["R1"] += bool(j["extra"])
+        tally["R2"] += bool(j["r2"])
+        tally["R4"] += bool(j["r4"])
+        tally["FN"] += bool(j["fn"])
+        verdicts.setdefault(j["verdict"], []).append(k.split("/")[1])
+    print(json.dumps(tally), {x: len(ids) for x, ids in sorted(verdicts.items())})
+    for x, ids in sorted(verdicts.items()):
+        print(f"  {x}: {' '.join(ids)}")
+
+
+def outcomes(out: Path) -> None:
+    """What selection() returns for every dev question if the flow controller picked selection, and whether the
+    question is a selection request: the route-change list beside the GPU replay (which covers only picked rows)."""
+    import score_sel
+    rule = retrieve.Analyzer(retrieve.DEFAULT)
+    rows = {}
+    for name, path in score_sel.PARSE_SETS:
+        for line in (ROOT / path).read_text("utf-8").splitlines():
+            if not line.strip():
+                continue
+            q = json.loads(line)
+            products, _ = score_sel.products_for(q["question"], rule)
+            got = reason.selection(q["question"], score_sel.yes, products)
+            rows[f"{name}/{q['id']}"] = {"status": got["status"], "final": bool(got.get("final")), "reply": got["reply"],
+                                         "request": bool(getattr(reason, "selection_request", lambda _: None)(q["question"]))}
+    out.write_text(json.dumps(rows, ensure_ascii=False, indent=1), "utf-8")
+    print(f"wrote {len(rows)} selection() outcomes")
+
+
 QUESTIONS: dict = {}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("run", "diff"))
+    ap.add_argument("cmd", choices=("run", "diff", "judge", "outcomes"))
     ap.add_argument("paths", nargs="+", type=Path)
     ap.add_argument("--entails", choices=("yes", "no"), default="no")
     ap.add_argument("--run", type=Path, default=ROOT / "gpu_job/dev2/out")
@@ -119,5 +167,9 @@ if __name__ == "__main__":
     if a.cmd == "run":
         QUESTIONS.update(questions())
         run(a.paths[0], a.entails, a.run)
-    else:
+    elif a.cmd == "diff":
         diff(*a.paths)
+    elif a.cmd == "outcomes":
+        outcomes(a.paths[0])
+    else:
+        judge(a.paths[0])

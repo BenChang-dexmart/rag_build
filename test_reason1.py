@@ -1887,5 +1887,79 @@ class Select2Test(unittest.TestCase):
         self.assertNotIn("fact reply", got["reply"])
 
 
+class Select3Test(unittest.TestCase):
+    """Select-3: a selection request never ends in the product ask-back; new spec-table attributes, unknown stays unknown."""
+    yes = staticmethod(lambda messages, schema: json.dumps({"verdict": "yes"}))
+    no = staticmethod(lambda messages, schema: json.dumps({"verdict": "no"}))
+
+    def models(self, got):
+        return {c["text"].split("：", 1)[0] for c in got["claims"]}
+
+    def test_selection_request(self):
+        for q in ("我需要中空環形的驅動器，讓線材可以從中間穿過，有哪一款？", "Which of your drives support PROFINET?",
+                  "需要能做位置控制的驅動器，有哪些型號？", "AC 供電，想用外部電位器來做轉矩限制，有哪些型號？",
+                  "電源是 48V 直流，有哪些驅動器可以用？"):
+            self.assertTrue(reason.selection_request(q), q)
+        for q in ("CANopen 手冊支援哪些系列？", "峰值電流能到多少？", "哪款比較好？", "M1 哪些型號會出現低電壓警報？",
+                  "在 OMS2 關節伺服驅動器產品系列中，上位控制系統欲透過 EtherCAT (CiA402) 進行 CSP 與 PP 運動控制，"
+                  "手冊規定應選用哪一類型的型號機種？"):  # g4d-020 (dev): outside Select-2's parse gate, kept out
+            self.assertFalse(reason.selection_request(q), q)
+
+    def test_a_selection_request_the_table_cannot_answer_is_a_final_hand_off(self):
+        got = reason.selection("哪些驅動器可以接 SSI 輔助編碼器？", self.yes, [])
+        self.assertTrue(got["final"])
+        self.assertIn("規格表沒有比對到「SSI」", got["reply"])
+        got = reason.selection("Which of your drives support PROFINET?", self.yes, [])
+        self.assertTrue(got["final"])
+        # the table matched models but the model rejected every cited row: a hand-off, not the fact route's ask-back
+        got = reason.selection("電源是 48V 直流，有哪些驅動器可以用？", self.no, [])
+        self.assertEqual((got["status"], got["final"], got["claims"]), ("abstain", True, []))
+        self.assertIn("引文確認沒有通過", got["reply"])
+        # a fact question the controller sends to selection keeps the non-final abstain (the fact reply stands)
+        self.assertFalse(reason.selection("峰值電流能到多少？", self.yes, []).get("final"))
+
+    def test_new_attributes_list_only_printed_yes(self):
+        got = reason.selection("需要能做位置控制的驅動器，有哪些型號？", self.yes, [])
+        self.assertEqual(got["status"], "answer")
+        fails = next(line for line in got["reply"].splitlines() if line.startswith("不符合條件的已列型號"))
+        self.assertIn("AFSDR-U400RQ", fails)  # printed X
+        self.assertNotIn("AFSDR-U500RA", fails)  # X on p1, "Simple Position Control" on p2: not judged
+        self.assertNotIn("共有", got["reply"])  # EV standard models and LC1 are unknown: no total
+        got = reason.selection("48V 直流、要有 STO，外形最長邊不能超過 10 公分，有哪些型號？", self.yes, [])
+        self.assertTrue(self.models(got) <= {"M1C-N016RE", "M1E-N016RE", "OMS1C-N010RE", "OMS2C-N015RE",
+                                             "OMS2E-N015RE", "OMS2C-N030RE", "OMS2E-N030RE", "RMS1E-N012RE"})
+        self.assertIn({"field": "size_mm", "lo": None, "hi": 100.0, "mode": "at_most"},
+                      reason.selection_conditions("外形最長邊不能超過 10 公分的驅動器有哪些？")["conds"])
+        got = reason.selection("AC 電源，要在 50 r/min 的低速下做速度控制，哪些型號的轉速範圍有涵蓋？", self.yes, [])
+        self.assertEqual(self.models(got), {"AFSDR-U1K0RAE"})
+        self.assertIn("Encoder: 10 ~ 3500 r/min", got["reply"])
+
+    def test_an_exclusion_nobody_prints_says_nothing_about_the_others(self):
+        got = reason.selection("24V 直流、連續電流 20 A 以上，但不要雙驅（一台帶兩軸）的機型，有哪些？", self.yes, [])
+        self.assertEqual(self.models(got), set())
+        self.assertIn("規格表無法確認任何型號符合全部條件", got["reply"])
+        self.assertNotIn("沒有比對到符合", got["reply"])
+
+    def test_flow_does_not_ask_for_the_product_on_a_selection_request(self):
+        fact = {"status": "clarify", "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？", "claims": []}
+
+        class Engine:
+            lock = threading.RLock()
+            model_name = llm_url = llm_model = "fake"
+            titles = {}
+            def retrieve_chunks(self, question): return [], [], []  # no rule router: products from the question only
+            def _ask_fact(self, question, retrieved=None): return dict(fact)
+        import flow
+        for verdict, status in (("no", "abstain"), ("yes", "answer")):
+            with patch.object(reason, "endpoint_llm", lambda m, s, *a, **k: json.dumps({"verdict": verdict})):
+                got = flow.ask(Engine(), "工廠現場只有 AC 220V 市電，想直接接驅動器，有哪些型號可以選？", fact=dict(fact),
+                               ctl={"next": "selection", "reason": "selection needs no product"})
+            self.assertEqual(got["status"], status, verdict)
+            self.assertNotIn("fact reply kept", got["flow"]["reason"])
+        with patch.object(reason, "endpoint_llm", lambda m, s, *a, **k: json.dumps({"verdict": "no"})):
+            got = flow.ask(Engine(), "峰值電流能到多少？", fact=dict(fact), ctl={"next": "selection", "reason": "x"})
+        self.assertEqual(got["status"], "clarify")  # not a selection request: the fact route's ask-back stands
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -185,7 +185,8 @@ def _selection_no_match(answer: dict) -> bool:
     reply = answer.get("reply", "").casefold()
     no_match = ("no listed model meets" in reply or "已列型號沒有符合" in reply or
                 "已列且欄位完整的型號中沒有符合" in reply or
-                "did not match any listed model" in reply or "規格表沒有比對到符合" in reply)
+                "did not match any listed model" in reply or "規格表沒有比對到符合" in reply or
+                UNCONFIRMED[False] in reply or UNCONFIRMED[True].casefold() in reply)
     return no_match or answer.get("coverage", {}).get("candidate_n") == 0
 
 
@@ -443,6 +444,20 @@ def _numeric_condition(question: str, atom: dict, clause: tuple[int, int], prev_
     return {"field": field, "lo": atom["lo"], "hi": atom["lo"], "mode": "contains"}
 
 
+ALARM_WORD = re.compile(r"警報|報警|故障|錯誤|保護|低電壓|undervoltage|alarm|fault|exception|trip timing|閾值|threshold", re.I)
+
+
+def selection_request(question: str) -> bool:
+    """The question asks which models meet conditions it sets (Select-3 A): it asks which models (MODEL_ASK), is not
+    about what a manual covers (DOC_SCOPE) or an alarm, and sets a condition: one selection_params reads, an attribute
+    the table has no field for (「中空」「PROFINET」), or a requirement word with a value the parser reads (Select-2's
+    gate). Its answer is a model list or a hand-off; asking which product the customer uses is never the reply."""
+    if not MODEL_ASK.search(question) or DOC_SCOPE.search(question) or ALARM_WORD.search(question):
+        return False
+    return bool(selection_params(question, None) or UNSUPPORTED_ATTR.search(_mask_names(question)) or
+                REQUIRE_WORD.search(question) and _has_value(question))
+
+
 def selection_conditions(question: str, loose: bool = False) -> dict | None:
     """Every condition a selection question sets, read clause by clause; None when it sets none (as selection_params).
 
@@ -457,9 +472,7 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
     # When selection_params does not read it, the question must ask which models, say what it needs (要／需要／
     # must…) and name a value the parser reads; a question about what a manual covers (「CANopen 手冊支援哪些系列」)
     # is a fact question, not a selection (Select-2 review 2026-11-24).
-    if p0 is None and (not MODEL_ASK.search(question) or DOC_SCOPE.search(question) or
-                       not REQUIRE_WORD.search(question) or not _has_value(question) or re.search(
-            r"警報|報警|故障|錯誤|保護|低電壓|undervoltage|alarm|fault|exception|trip timing|閾值|threshold", question, re.I)):
+    if p0 is None and not selection_request(question):
         return None
     conds, unparsed, excludes = [], [], []
     supply_tags: list[str] = []
@@ -576,6 +589,22 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
 
 # Select-2 s2: no model matched. Said as the spec table not matching, never as the manual lacking it.
 NO_MATCH = {False: "規格表沒有比對到符合條件的型號。", True: "The spec table did not match any listed model to the condition."}
+# Select-3: no model met every condition while some could not be judged: nothing is said about the unjudged ones.
+UNCONFIRMED = {False: "規格表無法確認任何型號符合全部條件。",
+               True: "The spec table could not confirm that any listed model meets every condition."}
+
+
+def _selection_hand_off(question: str, why: str) -> dict:
+    """Select-3 A: a selection request the table route cannot answer is a final hand-off in the table's words, so the
+    flow never replaces it with the fact route's 「請問您使用的是哪一個產品型號」 (dev run 2: 16 of 40 dev_sel items)."""
+    en = mvp4.lang(question) == "en"
+    text = {"unverified": ("The spec table matched models, but their cited rows did not pass the quote check, so none is "
+                           "listed; please ask our engineering team to confirm." if en else
+                           "規格表比對到的型號，引文確認沒有通過，這次無法列出；請轉給工程部確認。"),
+            "no_condition": ("The spec table could not read a condition it can compare in the question, so the selection "
+                             "cannot be completed; please ask our engineering team to confirm." if en else
+                             "規格表無法從題目讀出可比對的條件，無法完成選型比對；請轉給工程部確認。")}[why]
+    return {"status": "abstain", "route": "selection", "reply": text, "claims": [], "final": True}
 
 
 def _unparsed_reply(question: str, unparsed: list[str]) -> dict:
@@ -677,9 +706,11 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     suffix_matches = {r["model"] for r in model_rows if re.search(
         rf"(?<![A-Za-z0-9]){re.escape(r['model'].rsplit('-', 1)[-1])}(?![A-Za-z0-9])", question, re.I)}
     parsed = selection_conditions(question, loose)
+    asked = selection_request(question)
     if not parsed:
-        return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
-    if parsed["unparsed"] and (not parsed["conds"] or not MODEL_ASK.search(question)):
+        return _selection_hand_off(question, "no_condition") if asked else \
+            {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
+    if parsed["unparsed"] and not asked and (not parsed["conds"] or not MODEL_ASK.search(question)):
         # Nothing read as a table condition, or the question does not ask which models: as before Select-2, not a
         # final hand-off (a fact question routed here still reaches the fact answer in ask_live).
         return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": [],
@@ -741,7 +772,8 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
             claims.append({"text": text, "quote": e["quote"], "cite": [e["doc_id"], e["page"], e["page"]]})
             line_of.append((len(lines) - 1, len(claims) - 1))
     if result["meets"] and not claims:
-        return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
+        return _selection_hand_off(question, "unverified") if asked else \
+            {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
     # AC/DC differs: the reason is the supply kind, not a distance to the asked number.
     kind_fails = [f for f in result["fails"] if f.get("current")]
     asked = "/".join(sorted(want & spec_v3.CURRENT_KIND))
@@ -799,7 +831,7 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         else:
             lines.append(NO_MATCH[en])
     elif not result["meets"]:
-        lines.append(NO_MATCH[en])
+        lines.append(NO_MATCH[en] if result["complete"] else UNCONFIRMED[en])
     if not result["complete"]:
         lines.append(("Comparison incomplete; models without this field: " if mvp4.lang(question) == "en" else
                       "比較不完整；缺少欄位的型號：") + "、".join(m for _, m in result["missing"]) if not multi else
@@ -822,7 +854,8 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     lines = shown
     incomplete = not result["complete"] or not claims and bool(result["meets"])
     if not lines:
-        return {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
+        return _selection_hand_off(question, "no_condition") if asked else \
+            {"status": "abstain", "route": "selection", "reply": handoff(question), "claims": []}
     head = "Manual evidence" if mvp4.lang(question) == "en" else "手冊依據"
     closing = ("\nThe comparison is incomplete; please confirm with engineering." if mvp4.lang(question) == "en" else
                "\n比較不完整，請向工程部確認。") if incomplete else (
