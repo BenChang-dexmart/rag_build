@@ -845,6 +845,8 @@ class TestUploadCheck(unittest.TestCase):
         (self.repo / "eval").mkdir(parents=True)
         (self.repo / "flow.py").write_text("#\n")
         (self.repo / "eval" / "holdout_v1.jsonl").write_text("{}\n")  # a tracked historical file
+        (self.repo / "docs").mkdir()
+        (self.repo / "docs" / "手冊問題.md").write_text("x\n")  # git quotes such names unless -z
         g = ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t"]
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
         subprocess.run(g + ["add", "."], check=True)

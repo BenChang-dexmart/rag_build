@@ -29,8 +29,8 @@ ARCHIVES = ("flow1_job.tgz", "engine.tgz", "upd1_index.tgz")
 
 
 def tracked(commit: str, repo: Path) -> set[str]:
-    out = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", commit], cwd=repo, text=True)
-    return set(out.splitlines())
+    out = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--name-only", commit], cwd=repo)  # -z: names unquoted
+    return {n.decode("utf-8", "surrogateescape") for n in out.split(b"\0") if n}
 
 
 def check(files: list[Path], commit: str, host: str, repo: Path) -> list[str]:
