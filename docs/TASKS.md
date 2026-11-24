@@ -66,6 +66,12 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 503806f，只在 CPU 上驗證：數字核對放行「寫出算式、數字都在引文或題目、重算相符」的 claim，並標「計算結果」；提示詞加「計算值寫出算式」。反例全部仍被擋下；dev150／dev_proto 閘門 0 變；測試 224 過、1 既有失敗；reviewer 三輪，最後判可合併。重放舊回覆：放行 0 題，因為舊回覆都沒寫算式。b2／b3 不做，理由見結果檔。殘留：運算元單位不比對（與舊規則相同）。
 - [x] 操作員 2026-11-24 09:40 同意：現在開一場 GPU（開發回歸＋dev_proto＋mvp10 事實＋flow1 情境，思考關）、出 Gate-3 新封存題（進場條件成立才跑）。另：「不要為了達標喂答案或是刻意修改標準」。
 - 操作員 2026-11-24 14:30「我覺得查資料數據這功能要做到很好 推論可以回答一些 無法回答會幻覺可以說轉人工沒關係沒必要硬回答」：查資料優先做好；推論／選型寧可轉人工不硬答（門檻未改）。
+- [x] GPU 開發場 2 2026-11-24（dacc7ab＝Select-2＋S2，S3b 關；14:08–15:31，1.39 h，約 US$4.5 估計，stopped）→ `docs/briefs/2026-11-24/gpu_dev2.result.md`；盲評 `gpu_job/dev2/judge/J{1,2}.jsonl`
+  - dev_sel（兩位一致）：錯答 0、hazard 0、列鍵外型號 0；correct 4＋partial 8；no_answer_bad 23–24＝流程控制器對選型題反問型號 15（ds-001…029）＋規格表缺欄位（位置控制、STO、雙編碼器、轉速、外形等）轉人工 8。
+  - dev_overlap：確認事實錯誤 2（do-006 BVP 09-32 預設讀反、do-018 EV RS-485 預設值），兩題都是讀錯產品自己的手冊，不是共用手冊陷阱；陷阱頁引用 1 題（do-029，只 J2 標錯）。依 Fable 線 C 規則 **批 1 共用手冊範圍維持**（確認錯誤非陷阱造成）。J1 指出 do-018 答案鍵本身可能錯（p2 那欄是 RS-232 固定速率）→ 查核。
+  - 開發題改字 4 則兩位皆 correct；dev150 狀態不變、hazard 0。
+- [ ] Select-3（Opus high）：選型題不反問型號（流程控制器）＋規格表補欄位（STO、位置控制、雙編碼器、轉速、外形等，從規格書原文）→ `docs/briefs/2026-11-24/select3.result.md`
+- [ ] do-018 答案鍵查核（haiku-worker）
 **斷點 2026-11-24 14:00（用量剩 9 %，省用）**：
 - 跑著：(1) 兩位盲評 S3b 場 → `gpu_job/s3b/judge/J{1,2}.jsonl`；(2) GPU 開發場 2（Select-2＋dev_sel＋dev_overlap＋dev_proto＋dev_neg＋dev，S3B 關）→ `docs/briefs/2026-11-24/gpu_dev2.result.md`，主機跑完自關，回來先 `AWS_PROFILE=isaac aws ec2 describe-instances` 確認 stopped。
 - 接著：依 Fable 四條規則（`reviews/2026-11-24-fable-plan-to-1127.md` 線 A）判 S3b 採用（被改反問的正確正例 ≤2；本場改了 dp-048、dn-017、019、020，看 J1／J2 第 1 欄）；dev2 結果交兩位盲評；dev_overlap 決定批 1 縮不縮；11/25 23:00 凍結 → 11/26 最終回歸（含 mvp10、flow1）→ 進場條件全成立才跑 Gate-3 → 11/27 報告。
