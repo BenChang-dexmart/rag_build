@@ -7,8 +7,8 @@
 
 | 項目 | 值 |
 |---|---|
-| 啟動用 commit | `3ec7499`（master；= Data-Fix-1 `00227ab` ＋ 本場啟動器 `90c4980`、`96d1649`、`3ec7499`，三個 commit 只動啟動器、主機 job、報告與測試，不動引擎與建索引程式） |
-| 啟動用 worktree | `/data/tmp/dx/data1`（detached 在 `3ec7499`；`index_mvp3`、`index` 是指向主 repo 的 symlink，同 dev2 作法） |
+| 啟動用 commit | `3a5f704`（master；= Data-Fix-1 `00227ab` ＋ 本場 `90c4980`、`96d1649`、`3ec7499`、`becf890`、`56d427c`（審核修正）、`3a5f704`，只動啟動器、主機 job、報告與測試，不動引擎與建索引程式） |
+| 啟動用 worktree | `/data/tmp/dx/data1`（detached 在 `3a5f704`；`index_mvp3`、`index` 是指向主 repo 的 symlink，同 dev2 作法） |
 | 索引證明 | `eval/flow1/data1_index.json`（已 commit） |
 
 索引證明的來歷（離線實測）：在 `00227ab` 的乾淨 worktree 從頭重建（`corpus_v3/build.py` → `ingest.py` → `lookup_v3` → `spec_v3`（`--test` ok）→ `cases` → `graph1` → `graph_r` → `graph_r2`），結果與主 repo 的檔案**逐位元相同**；建置後 worktree 的追蹤檔沒有任何變動。只有 `index/graph_r_report.json`、`graph_r2_report.json` 第 3 行記錄的 git hash 不同（主 repo 是在 46e407f 建的），邊與節點資料相同；這兩個 report 不在引擎讀取清單內。
@@ -88,6 +88,13 @@
 - 21:00 到午夜之間啟動會被拒（剩餘時間為負）。午夜之後到 19:23 之前啟動都不會跨 22:00。本場排在 11/25 白天。
 - `matrix.py sets` 印的「cap needs >= 90 min」只算 5 個附加題組，而且含 reference 列（本場沒有），請以 `data1 estimate` 那一行為準。
 
+- 審核修正（`reviews/2026-11-25-gpu-data1-launcher.md`，2026-11-25）：
+  - **任何拒絕都會關主機**：PM 先開機再啟動，所以正式啟動時只要被拒（估時、索引、上傳檢查、連線檢查、scp、主機端解壓／索引／commit 檢查），啟動器就透過 ssh 下 `sudo shutdown -h now`，並印出 `AWS_PROFILE=isaac aws ec2 stop-instances --instance-ids i-0c69a8517c63b94f1 --region ap-northeast-1` 供確認。主機端前置檢查失敗時，主機也會自己關機。唯一例外是主機上已有 job 在跑（exit 3），那個 job 會自己關機。
+  - **dry-run 先檢查時間**：`--dry-run [HH:MM] [cap]` 用同一套估時、另外預留 10 分鐘開機與 tunnel，並印出「job 最晚幾點開始、主機最晚幾點開機」。所以要**在開機前**先跑 dry-run。
+  - deadline 分鐘必須是 00–59（例如 `20:99` 會被拒），兩支腳本都檢查。
+  - scp 前用當下時間重算一次；主機 job 收到 `FLOW1_NEED_MIN`，自己的硬停時間比估時短就拒絕（並關機）。
+  - 實測（2026-11-24 20:21，worktree `56d427c`）：真實 dry-run 正確拒絕（剩 29 分 < 97 分），並印出 `the job must start by 19:23 Taiwan … start the host by 19:13`。
+
 ## 六、時數與費用（依 dev2 推估）
 
 | 段落 | dev2 實測 | data1 推估 |
@@ -101,21 +108,26 @@
 - AWS 回報 InsufficientInstanceCapacity 而重試的時間不開機、不收費（dev2 有 10 分鐘這種情況）。
 - dev_table 的每題時間先假設與 dev_overlap 相近（dev2 中位 8.6 s）。
 
-## 七、PM 開跑指令（11/25 白天；job 最晚 19:23 開始）
+## 七、PM 開跑順序（11/25 白天；主機最晚 19:13 開機、job 最晚 19:23 開始）
 
-前置：依 `docs/GPU-RUNBOOK.md` 第 35 行開機、第 60 行開 SSM port forwarding（127.0.0.1:2222），與 dev2 相同。這兩步本文件不代為執行。
+順序：**dry-run → 開機 → 啟動**。dry-run 會檢查時間，不碰任何主機。
 
 ```bash
 cd /data/Dexmart/rag
-git -C /data/tmp/dx/data1 log --oneline -1          # 應為 3ec7499
-FLOW1_REPO=/data/tmp/dx/data1 bash flow1s2_launch.sh --upd1 --gpu1 --data1 --dry-run   # 最後一行應為 "data1 dry run passed"
+git -C /data/tmp/dx/data1 log --oneline -1          # 應為 3a5f704
+# 1. 開機前：本機全部檢查＋時間（最後一行應為 "data1 dry run passed"，並印出最晚開機時間）
+FLOW1_REPO=/data/tmp/dx/data1 bash flow1s2_launch.sh --upd1 --gpu1 --data1 --dry-run 21:00 150
+# 2. 開機與 SSM port forwarding：依 docs/GPU-RUNBOOK.md 第 35、60 行（127.0.0.1:2222），與 dev2 相同
+# 3. 啟動（被拒時會自動關主機並印出 stop-instances 指令）
 FLOW1_REPO=/data/tmp/dx/data1 bash flow1s2_launch.sh --upd1 --gpu1 --data1 21:00 150
 ```
 
-- 成功時最後一行是 `data1 launched (commit 3ec7499…, deadline 21:00 Taiwan, cap 150 min); watcher log: /data/Dexmart/rag/gpu_job/data1/watch.log`。
-- 若 worktree 不在：`git worktree add --detach /data/tmp/dx/data1 3ec7499 && ln -s /data/Dexmart/rag/index_mvp3 /data/tmp/dx/data1/index_mvp3 && ln -s /data/Dexmart/rag/index /data/tmp/dx/data1/index`。
+- 成功時最後一行是 `data1 launched (commit 3a5f704…, deadline 21:00 Taiwan, cap 150 min); watcher log: /data/Dexmart/rag/gpu_job/data1/watch.log`。
+- 啟動被拒時：看輸出的拒絕原因，並用印出的 `stop-instances` 指令與 `describe-instances` 確認主機已停。只有「a job is running」時不關機，那個 job 會自己關。
+- 若 worktree 不在：`git worktree add --detach /data/tmp/dx/data1 3a5f704 && ln -s /data/Dexmart/rag/index_mvp3 /data/tmp/dx/data1/index_mvp3 && ln -s /data/Dexmart/rag/index /data/tmp/dx/data1/index`。
 - 主 repo 有未提交的 `eval/facttable1/*.py`，所以不能直接在主 repo 啟動（啟動器會以 uncommitted changes 拒絕）。一定要用 worktree。
 - 跑完確認停機：watcher 會回報 state 直到 stopped；之後再用 `AWS_PROFILE=isaac aws ec2 describe-instances` 確認一次 `stopped`，並記錄時數。
+- 已知限制：啟動的最後一步 ssh 若在 job 已啟動後才斷線，啟動器仍會走關機路徑，這一場就會中斷（不會多花錢，但要重跑）。
 
 ## 八、跑完之後（本機，不需 GPU）
 
@@ -150,6 +162,7 @@ DEXRAG_MVP=3 python3 eval/flow1/data1_report.py      # 預設 --run gpu_job/data
   - 這 13 題就算回覆與 dev2 逐字相同，也一定送評。dev_sel、dev150 等沒有改。
   - dev_proto／dev_neg 的既有判決來自 S3b 場（aa54a7d）；aa54a7d→dacc7ab 之間這兩組沒有 commit，所以比對基準相同。
   - 沒列出的題目代表題目、答案鍵、回覆三者都與 dev2 相同，沿用該回覆既有的判決。
+  - **缺題不能沿用**：本場沒有列、或列是錯誤（硬停截斷、模型端點連不上）的題目記為 `missing`，列在報告 `changed_vs_dev2.<列>.missing_ids`，不進評審檔，也不沿用 dev2 的判決；要重跑或照實報缺。
   - 冒煙（拿 dev2 輸出當本場）：changed 檔正好是上述 13 題（dev_overlap 1、dev_proto 3、dev_neg 9），其餘 0。
 
 ## 九、離線驗證（本機實測；不是 GPU 結果）
@@ -158,8 +171,8 @@ DEXRAG_MVP=3 python3 eval/flow1/data1_report.py      # 預設 --run gpu_job/data
 |---|---|
 | `bash -n` 兩支腳本 | 通過 |
 | shellcheck 0.11 | `flow1s2_launch.sh` 3 則、`gpu_flow1.sh` 2 則，全是 HEAD 既有警告；新程式 0 則 |
-| `python3 -m unittest discover -s eval/flow1 -p 'test_*.py'` | 92 通過（`test_job.py` 44；新增 7 個 data1 測試；舊模式的 37 個測試在新腳本上原樣通過） |
-| 實際 dry-run（worktree `3ec7499`） | 通過：索引等於 proof、六列與題數、估時 97 分、pack 與 engine 一致（`engine files equal the packed commit`）、上傳清單檢查通過，沒有連線或上傳 |
+| `python3 -m unittest discover -s eval/flow1 -p 'test_*.py'` | 審核修正後 96 通過（`test_job.py` 48：停機路徑、主機端失敗關機、exit 3 不關機、dry-run 估時、deadline 分鐘、scp 前重算、`FLOW1_NEED_MIN`、缺題）；修正前 92；舊模式的 37 個測試在新腳本上原樣通過 |
+| 實際 dry-run（worktree `3ec7499`；審核修正後 `56d427c` 在 20:21 依時間正確拒絕，另以假時鐘 09:00 跑完整流程通過） | 通過：索引等於 proof、六列與題數、估時 97 分、pack 與 engine 一致（`engine files equal the packed commit`）、上傳清單檢查通過，沒有連線或上傳 |
 | 主機索引檢查模擬 | 把 `upd1_index.tgz` 解到新目錄跑 `sha256sum -c`，45 檔全部 OK；改一個檔即 FAILED。包內 chunks 雜湊 `72389781…`，沒有向量快取 |
 | 引擎 CPU 冒煙 | 在解開的 `3ec7499` engine 上，用假編碼器、假 reranker 載入 DemoEngine：1834 段，9.6 s；dev150 5 題＋dev_table 5 題都取到段落，dt-003 帶 3 筆 Lookup 列。排序沒有意義，只證明新索引能被引擎載入 |
 | 報告腳本冒煙 | 拿 dev2 的真實輸出同時當本場與前一場：數字與 `gpu_dev2.result.md` 一致（dev150 answer 121／abstain 15／clarify 14；dev_sel correct 16、partial 1、handoff 23，R1/R2/R4/FN 0；dev_overlap gold 命中 14＋8、陷阱 do-029）；changed 檔正好是題目或答案鍵改過的 13 題；舊索引的 chunks、lookup、spec 正確判為「不等於 data1 proof」 |
@@ -173,4 +186,4 @@ DEXRAG_MVP=3 python3 eval/flow1/data1_report.py      # 預設 --run gpu_job/data
 
 ## 十、審核
 
-需要 `reviewer`：啟動器、主機 job 與報告程式都有改動。範圍是 `flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/{upload_check.py,data1_index_check.py,data1_report.py,data1_index.json,test_job.py}`，commits `90c4980`、`96d1649`、`3ec7499`（啟動用）與 `becf890`（只改本機報告腳本，跑完後用主 repo 執行）。
+需要 `reviewer`：啟動器、主機 job 與報告程式都有改動。範圍是 `flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/{upload_check.py,data1_index_check.py,data1_report.py,data1_index.json,test_job.py}`，commits `90c4980`、`96d1649`、`3ec7499`、`becf890`；審核（`reviews/2026-11-25-gpu-data1-launcher.md`）的 🔴×1、🟡×3 已在 `56d427c`、`3a5f704` 修正，待複審。
