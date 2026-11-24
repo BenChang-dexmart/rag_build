@@ -1,0 +1,99 @@
+# Fact-Table-1 第一批結果（2026-11-24，開發者 Opus agent）
+
+規格：`docs/briefs/2026-11-24/spec_facttable1.md`（fable-planner）。第一批＝FT-1、FT-2、FT-3a、FT-3b、刪 S3b；CPU 規則 C1–C7。
+量測類別：**全部是 CPU 重放／代理排序（mock／offline）**，沒有呼叫模型、沒有 GPU、沒有讀封存題。重放來源只用開發題：`gpu_job/gpu1`、`gpu_job/s3b`、`gpu_job/dev2`。
+
+## 結論
+
+| 項目 | 結果 | 依據 |
+|---|---|---|
+| FT-1 列帶欄名與系列標籤 | **合併**（daf3189） | C7 通過、C1 通過 |
+| 刪 S3b | **合併**（3fb8a50；時點與規格不同，見下） | C1 通過 |
+| FT-2 欄位一致／預設有據 | **不上**，回報規劃者 | C2 不過；依規格後備「只看預設欄」重跑仍不過 |
+| FT-3a 同值判定 | **不上**（比對器保留在 `eval/`），回報規劃者 | C4 不過，而且要靠設計改動或個別鍵特例才會過 |
+| FT-3b 系列列優先 | **不上**（改動存成 patch），回報規劃者 | C6 不過；依規格後備「只改 `exact`」重跑仍不過 |
+| 第二批 FT-4／FT-5 | **未開** | 規格第 8 節：C1–C7 全過才做第二批 |
+
+## CPU 規則表
+
+| 編號 | 規則（規格第 6 節） | 數字 | 判定 | 輸出檔 |
+|---|---|---|---|---|
+| C1 | 規格指令（7 個測試檔）只剩既有 1 個失敗 | 1 failed（既有的 `demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12`）、289 passed、1 skipped、498 subtests passed；另 `eval/facttable1/test_ft2.py` 2 passed | 通過 | `eval/facttable1/c1.out` |
+| C2 | 兩位評審都判 correct 的回覆：FT-2 丟句 ≤2、answer→abstain 0 | 範圍 197 則回覆、320 句。**丟 8 句、3 題變 abstain**（mvp3-163、dp-022、dp-024）。後備「只看預設欄」：**丟 5 句、2 題變 abstain**（dp-022、dp-024） | **不過**（含後備） | `replay.out`、`replay_default_only.out` |
+| C3 | do-018「預設 9600」句被 `default not stated` 丟棄 | dev2 do-018 該句 → `default not stated`；do-006 兩句 FT-2 放行（規格：不由 FT-2 負責，記錄） | 通過 | `replay.out` |
+| C4 | OD_SAME 32 同值、OD_DIFF 10 不同；dev_proto 6 鍵不同；dn-017／018／019／020／021／023 的鍵同值 | OD_SAME 32／32、OD_DIFF 10／10、dev_proto 6／6 不同、dn-017（100Ch）／018（1010h）／019（1011h）同值；**dn-020（04-01）、dn-021（02-01）判不同**；dn-023 題目沒有鍵 | **不過** | `c4c5.out` |
+| C5 | （只記錄，FT-3a 未接線） | dev_proto CLARIFY 6／6 會反問；dev_neg CLARIFY 有鍵 8 題 8／8 會反問，**dn-008、dn-009 題目沒有鍵**（規格要 10／10，FT-3a 本來就碰不到）；dev_neg PASS 有鍵 5 題中 2 題會被反問（dn-020、dn-021）；dev_proto PASS 會被反問 2 題（dp-004、dp-024，規則 ≤1）；dev_neg ABSTAIN dn-027 會被反問 | 不適用（記錄） | `c4c5.out` |
+| C6 | 代理排序：B 組通用章同鍵段落 0、B 組答案頁 ≥9／10；A 組逐題不退步；dev150 PASS ≥115 且逐題不退步；CLARIFY 14／14 | 完整 FT-3b：通用章同鍵 **1 題（do-026，原本 6 題）**、B 組 10／10、A 組 20／20 無退步、dev150 PASS 115／120 無退步（4 題段落有變：mvp3-019／020／114／185）、CLARIFY 14／14。後備「只改 `exact`」：通用章同鍵 **5 題**，其餘同上 | **不過**（含後備） | `c6.out`、`c6_exact_only.out`、`probe_*.json` |
+| C7 | 開 FT-1 後 `mvp4.check` 對每句結果相同；`messages` 段落數與順序不變 | 三場 482 則不重複回覆、521 句全部由 `mvp4.check` 重現原引用（521／521）；336 則有段落的回覆：段落編號與 FT-1 前相同 336／336、段落正文順序 336／336 | 通過 | `replay.out` |
+
+C2 被丟的 8 句（無後備）：
+
+| 場 | 題號 | 理由 | 句子（節錄） |
+|---|---|---|---|
+| gpu1 | mvp3-111 | `column mismatch: ID` | 寄存器 0006h（ID 07）對應 Hall 計數，範圍 -32767 ~ +32768 counts |
+| gpu1 | mvp3-163 | `column mismatch: DATA` | sending a negative speed (DATA < 0) to the JG command… |
+| gpu1 | dp-022 ×2 | `default not stated` | RPDO3 預設映射了物件 3014h, Sub-Index 00h／303Fh, Sub-Index 01h |
+| gpu1 | dp-024 ×2 | `default not stated` | RPDO3 預設映射的第一／第二個項目是 Net-IO (3014h, 00h)／M1: Digital Speed 0 (303Fh, 01h) |
+| dev2 | do-001 | `column mismatch: 預設` | 出廠預設值為 4，對應 CAN 通訊速度 1000K |
+| dev2 | do-010 | `column mismatch: SW2-1` | SW2-1 撥 ON 且 SW2-2 撥 OFF 時，軸 2 的通訊站號為 6 |
+
+範圍外（不是兩位都判 correct）FT-2 也丟了 g5d-009（`預設數值為 600`）、do-018（C3 目標）、do-029 兩句（與 dp-022 同類）。
+
+## 各項做了什麼
+
+### FT-1（合併）
+
+- `scope.py`：新增 `label(passage, chapter=False)`、`_chapter(title)`。空範圍 → `全部系列（通用章）`；系列 → `<名> 系列`（registry 沒有家族的系列加 `（對應型號待確認）`，即 M0X）；Lookup 列加 `｜第 N 章 <章名>`（取同頁、同系列的 chunk 章名）；其他 → `<家族> 產品手冊`。
+- `mvp4.py`：新增 `block(i, c)`，`messages` 改用它。一般段落標頭後加 `｜適用：<標籤>`；Lookup 列印成四行：`[適用：…｜第 N 章 …]`、原表頭列＋原資料列（`passage()` 的文字不變）、`欄名=值` 以 `；` 相連。
+- `mvp4_prompts/claims_system.txt`：只加規則 8（`quote` 只能抄表頭列或資料列本身，不能抄 `[適用：…]` 或 `欄名=值` 行）。
+- 測試：`test_answer1.py::FactTable1Labels`。
+
+### 刪 S3b（合併）
+
+- `demo/server.py::_ask_fact` 的 `cited_product` 分支與 gate 名、`test_answer1.py` 的 S3b 區塊與 `S3bCitedScope`、`eval/s3b/`（replay.py／json／out）、`flow1s2_launch.sh` 的 `--s3b` 場次、`gpu_flow1.sh` 的 `DEXRAG_S3B` 與列第 4 欄、`eval/flow1/test_job.py` 兩個 S3b 測試（改為 `test_the_s3b_session_is_gone` 與 dev2 拒收封存檔測試）。
+- `_ask_fact` 與 `gpu_flow1.sh` 的內容已逐字回到 S3b 之前（f84ee3b^）。`gpu_job/s3b/` 的歷史跑次不動。
+- **與規格時點不同**：規格刪除表寫「FT-3 合併時」刪，但 FT-3 沒合併。照刪的理由：S3b 本來預設關、不影響服務；規格的刪除理由「未採用」與「在同值系列列上多反問」不依賴 FT-3；啟動器從工作樹執行，留著未提交的刪除改動對 11/26 場次風險更大。若規劃者要保留 S3b，`git revert 3fb8a50` 即可。
+
+### FT-2（不上；程式在 `eval/facttable1/ft2.py`）
+
+- 原本接在 `mvp4.check` 數字核對之後；C2 不過，依規格「FT-2 不上，回報規劃者」，已從 `mvp4.py` 移出，原樣存成 `eval/facttable1/ft2.py`（`column_check`、`check`），測試在 `eval/facttable1/test_ft2.py`，`replay.py` 用它重跑。
+- 讀法（規格有空間的地方，選最接近原文的）：欄位詞＝長度 ≤24 的表頭格中含數字的識別字、全大寫縮寫、或預設類詞；鍵格＝第 0 欄＋`lookup_v3.KEY_HEAD` 的欄（本身不是欄位詞者）；句子點名多個欄位詞 → 值可在任一被點名的格；2(a)＝至少一個非鍵值在預設格；2(b)＝無預設欄、句子只有一個值、該值在非鍵格、該列有 ≥2 個同格式值；引文落在多列 → 每一列都判丟才丟；數值不含含數字的識別字（如 `SW2-1`）與參數編號（`09-26`）。
+- 給規劃者的誤擋類別（不論讀法寬嚴都會發生）：
+  1. **映射值解碼**（dp-022、dp-024、do-029）：表格預設格是 `30140010h`，模型正確地拆成「3014h, Sub-Index 00h」，句子裡沒有任何數字等於預設格的值，2(a) 在任何讀法下都丟。
+  2. **預設值連同說明欄一起講**（do-001「預設 4，對應 1000K」、g5d-009）：1000K 在說明格，不在預設格，規則 1 判 `column mismatch: 預設`。
+  3. **全大寫詞被當欄位詞**（mvp3-111 `ID`、mvp3-163 `DATA`；後備只看預設欄後消失）。
+  4. **欄位詞同時是條件**（do-010 `SW2-1`：句子以撥碼狀態為條件，值在另一格）。
+
+### FT-3a（不上；比對器在 `eval/facttable1/series_check.py`）
+
+- 比對器照規格寫：每鍵取全部手冊 kind=`table` 的列，依 `scope.passage_scope` 分組，值欄逐字比、其他格比 token 集合。未接到 `demo/server.py`。
+- **C4 失敗原因與讀法無關**：04-01、02-01 只出現在產品手冊，各產品的列確實不同（例如 EV 印 04-01~04-08，DEV／BVP 印 04-01~04-04）。規格原文要比「全部手冊」「系列／產品組」；要讓它們判同值，只能把產品手冊排除（設計改動）或對這兩個鍵開特例，兩者都是規格說的「停下回報」。
+- C5 另外看到三個規格層級的事（只記錄）：dn-008、dn-009 題目沒有鍵，FT-3a 達不到「10／10」；dp-004 的 `0011h` 是 SDO abort code `0609 0011h` 的片段被當成鍵（抽鍵問題，不是比對問題）；dp-024 的 09-26 在 BVP／DEV／LC1 確實不同。
+- 讀法：值欄類別合併（Reference／參考值／Default／預設／Example 同一類，Data Type、Read or Write、Sub-Index 各一類）；識別字只取含數字或底線者；黏字（`MappingData1`）依大小寫切開、參數編號先移除再抽識別字（一般規則，不是個別鍵）。
+- `sample_neg_pools.json` 是 `eval/proto/sample_neg.py` 的分組輸出（C4 的 OD_SAME／OD_DIFF 來源）。
+
+### FT-3b（不上；改動在 `eval/facttable1/ft3b.patch`）
+
+- 做法：`mvp4.exact` 加 `series_first`（同鍵有系列列就丟通用章列）、`retrieve_chunks` 改傳 `search_route(route)`、新增 `series_over_general`（S2 過濾後、切 10 前，移除含同鍵的通用章段落）。`git apply eval/facttable1/ft3b.patch` 可還原「after」探測的程式。
+- C6 數字：通用章同鍵段落 6 題 → 1 題；B 組答案頁 10／10；A 組、dev150 PASS 無退步；CLARIFY 14／14。**剩下的 do-026** 點名 M0X，M0X 在 registry 沒有產品家族，`rule.route` 為空，題目走 `infer_scope` 的協定路徑，FT-3b 自己的條件（route 含產品）碰不到。這算不算 FT-3b 的責任由規劃者決定。
+- 後備「只改 `exact`」本質上不動一般段落，所以「通用章同鍵段落 0 題」在後備下不可能成立（5 題）。這是規格後備條文本身的矛盾，一併回報。
+
+## 新增的量測工具（`eval/facttable1/`）
+
+- `replay.py`：C2、C3、C7。從 `trace.chunk_ids` 重建段落（`mvp4.widen` 重算 `+b`），以 `mvp4.check` 找回每句原引用的段落，再跑 FT-2。評審標籤以（題號、最終回覆文字）對回三場所有 matrix 列；文字相同才沿用。`--ft2-default-only` 是 C2 後備。
+- `probe.py`、`c6.py`：C6。引擎同 `eval/simplify1/probe.py`（BM25＋bge-m3，**無 reranker**，假 LLM）；`--root` 指定程式版本，before＝2199afc 的 worktree，`--exact-only` 是 C6 後備。dev_overlap、dev_neg 的查詢向量已補進 `eval/batch1/enc.json`（未提交，該檔本來就不在版控）。
+- `c4c5.py`：C4、C5。
+
+## 限制與未驗證
+
+- 全部是 CPU 重放／代理排序，不是主機排序（無 reranker），也沒有模型看到 FT-1 新段落格式後的實際回覆；FT-1 對模型的效果要等 GPU 場。
+- FT-1 規格裡 `[適用：全部系列]`（FT-3a 判同值時）沒有做，因為 FT-3a 沒上。
+- 標籤一律中文，英文題也是。
+- 空範圍一律標「全部系列（通用章）」，cia402 與 omx-mit 手冊也是；在規格文字內，但對 MIT 手冊可能誤導模型。
+- C2 的評審標籤：J1、J2 都是 `correct` 才算；三場直接判定 gpu1 164、s3b 17、dev2 31 則，加上同文字沿用，共 197 則回覆。
+- `docs/TASKS.md` 未更新（由 PM 統一更新）。
+
+## 需要審核
+
+- `reviewer`：FT-1 與刪 S3b 的程式改動（`scope.py`、`mvp4.py`、`claims_system.txt`、`demo/server.py`、`test_answer1.py`、`flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/test_job.py`）。
+- `rag-reviewer`：三個「不上」判定是否符合規格第 6 節的後備條文；S3b 提前刪除是否可接受。

@@ -1,0 +1,126 @@
+diff --git a/demo/server.py b/demo/server.py
+index 92a6b29..6f833ec 100644
+--- a/demo/server.py
++++ b/demo/server.py
+@@ -133,6 +133,19 @@ def search_route(route: list[str]) -> list[str]:
+     return list(route) + [f for f in SHARED_MANUALS if f not in route]
+ 
+ 
++def series_over_general(question: str, hits: list) -> list:
++    """Fact-Table-1 FT-3b: hits (score, chunk) already in the named scope; a general passage (empty scope) that holds a
++    key of the question is dropped when a series-chapter passage among the hits holds the same key."""
++    import lookup_v3
++    want = set(lookup_v3.keys(question))
++    if not want:
++        return hits
++    sc = [scope.passage_scope(c) for _, c in hits]
++    held = [want & set(lookup_v3.keys(c["text"])) for _, c in hits]
++    series = set().union(*(k for k, s in zip(held, sc) if any(x.startswith("series:") for x in s)))
++    return [h for h, k, s in zip(hits, held, sc) if s or not k & series]
++
++
+ def own_manual_first(hits: list, route: list[str]) -> list:
+     """Batch-1 b1: among hits of equal score, a named family's own manual comes before a shared manual."""
+     out, i = [], 0
+@@ -281,13 +294,17 @@ class DemoEngine:
+             product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
+             if not product:  # only protocols named: as before, no filter
+                 hits = self.ix.search(question, 10)
+-            else:  # Simplify-1 S2: the same reranked order, cut to 10 after leaving out passages of other products
+-                hits = [h for h in self.ix.search(question, mvp3_gpu.N) if scope.in_scope(h[1], names)][:10]
++            else:  # Simplify-1 S2: the same reranked order, cut to 10 after leaving out passages of other products;
++                # Fact-Table-1 FT-3b: before the cut, a general-chapter passage holding a key of the question that a
++                # series-chapter passage of the named scope also holds is left out
++                hits = series_over_general(question, [h for h in self.ix.search(question, mvp3_gpu.N) if scope.in_scope(h[1], names)])[:10]
+             hits = own_manual_first(hits, route)
+             top10 = [c["chunk_id"] for _, c in hits]
+             ids = mvp4.widen(top10, self.by_id)
+             keep = (lambda x: scope.in_scope(mvp4.passage(x, self.by_id), names)) if product else None  # S2: Lookup rows too
+-            ids = mvp4.exact(question, route, ids, self.by_id, keep) + ids
++            # FT-3b: a named product's Lookup rows also come from its series chapter of the shared manual (search_route
++            # adds it; keep leaves out the other series), and a series row of a key replaces the general one
++            ids = mvp4.exact(question, search_route(route), ids, self.by_id, keep, series_first=product) + ids
+             passages = [mvp4.passage(c, self.by_id) for c in ids]
+             return route, ids, passages
+         finally:
+diff --git a/mvp4.py b/mvp4.py
+index 9b38dfb..520a31e 100644
+--- a/mvp4.py
++++ b/mvp4.py
+@@ -89,16 +89,24 @@ def lookup_recs() -> dict[str, dict]:
+     return {r["id"]: r for r in lookup_v3.load() if r["kind"] == "table"}
+ 
+ 
+-def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, dict], keep=None) -> list[str]:
++def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, dict], keep=None,
++          series_first: bool = False) -> list[str]:
+     """PH-11: the Lookup-2 rows the question names (routed products only), as passages of their own ahead of the
+     retrieved ones; at most 3, none on a page a retrieved chunk already holds for that manual. `keep` (row id -> bool,
+-    Simplify-1 S2) leaves rows out before the cut to 3, so a row left out takes no place."""
++    Simplify-1 S2) leaves rows out before the cut to 3, so a row left out takes no place. `series_first` (Fact-Table-1
++    FT-3b, a question that names a product): a general-chapter row of a key that also has a series-chapter row is left
++    out, whether or not that series row is itself held by a retrieved chunk."""
+     import lookup_v3
+     if not (LOOKUP and products and lookup_v3.keys(question)):
+         return []
+     held = {(by_id[c]["doc_id"], p) for x in ids for c in x.split("+") for p in range(by_id[c]["pages"][0], by_id[c]["pages"][-1] + 1)}
+-    hits = [r for r in lookup_v3.lookup(question, list(lookup_recs().values()), set(products))
+-            if (r["doc_id"], r["page"]) not in held and (keep is None or keep(r["id"]))]
++    found = [r for r in lookup_v3.lookup(question, list(lookup_recs().values()), set(products)) if keep is None or keep(r["id"])]
++    if series_first:
++        import scope
++        want, sc = set(lookup_v3.keys(question)), {r["id"]: scope.passage_scope(passage(r["id"], by_id)) for r in found}
++        series = {k for r in found if any(x.startswith("series:") for x in sc[r["id"]]) for k in want & set(r["key"])}
++        found = [r for r in found if sc[r["id"]] or not want & set(r["key"]) & series]
++    hits = [r for r in found if (r["doc_id"], r["page"]) not in held]
+     other, seen, rank = "-en" if lang(question) == "zh" else "-zh", collections.Counter(), {}
+     for r in hits:  # rows of the question's language first, then one row per product in turn
+         rank[r["id"]] = (r["doc_id"].endswith(other), seen[r["product"]])
+diff --git a/test_answer1.py b/test_answer1.py
+index 2df7b45..0fe8116 100644
+--- a/test_answer1.py
++++ b/test_answer1.py
+@@ -380,7 +300,7 @@ class Batch1SharedManual(unittest.TestCase):
+         rows = {r: mvp4.passage(r, CHUNKS) for r in mvp4.lookup_recs() if r.startswith("L")}
+         bvp_row = next(r for r, x in rows.items() if x["doc_id"] == "canopen-zh" and "series:BVP" in scope.passage_scope(x))
+         dev_row = next(r for r, x in rows.items() if x["doc_id"] == "canopen-zh" and "series:DEV" in scope.passage_scope(x))
+-        def exact(q, route, ids, by_id, keep=None):  # the rows the lookup finds; S2 passes keep
++        def exact(q, route, ids, by_id, keep=None, series_first=False):  # the rows the lookup finds; S2 passes keep
+             return [x for x in (bvp_row, dev_row) if keep is None or keep(x)]
+         with patch.object(mvp4, "exact", exact):
+             route, ids, _ = server.DemoEngine.retrieve_chunks(e, "DEV 的 CANopen heartbeat 物件是哪個索引？")
+@@ -500,5 +452,34 @@ class Batch1ProtocolCodes(unittest.TestCase):
+                 self.assertTrue(any(re.search(part, t) for t in texts), (product, part))
+ 
+ 
++class FactTable1SeriesRows(unittest.TestCase):
++    """Fact-Table-1 FT-3b: a named product gets its series chapter rows; a series row or chunk of a key replaces the general one."""
++
++    def test_ft3b_series_row_replaces_the_general_row_of_the_same_key(self):
++        q = "DEV 在 09-26 = 0 時，1602h RPDO3 預設映射哪些物件？"
++        names = scope.named(q, ["dev"])
++        keep = lambda x: scope.in_scope(mvp4.passage(x, CHUNKS), names)  # noqa: E731
++        with patch.object(mvp4, "LOOKUP_MAX", 1000):
++            rows = [mvp4.passage(x, CHUNKS) for x in mvp4.exact(q, ["dev", "canopen"], [], CHUNKS, keep, series_first=True)]
++            before = [mvp4.passage(x, CHUNKS) for x in mvp4.exact(q, ["dev", "canopen"], [], CHUNKS, keep)]
++        general = [p for p in before if not scope.passage_scope(p) and "1602h" in mvp4.lookup_recs()[p["chunk_id"]]["key"]]
++        self.assertTrue(general)  # without FT-3b the general chapter's 1602h rows come in
++        self.assertTrue([p for p in rows if "series:DEV" in scope.passage_scope(p)])
++        self.assertFalse([p for p in rows if not scope.passage_scope(p) and "1602h" in mvp4.lookup_recs()[p["chunk_id"]]["key"]])
++        self.assertFalse([p for p in rows if "series:BVP" in scope.passage_scope(p)])
++        self.assertEqual(mvp4.exact(q, ["dev"], [], CHUNKS, keep), mvp4.exact(q, ["dev"], [], CHUNKS, keep, series_first=False))
++
++    def test_ft3b_general_chunk_of_the_key_leaves_when_a_series_chunk_holds_it(self):
++        from demo import server
++        q = "DEV 的 1602h 預設映射哪些物件？"
++        dev = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and "1602h" in c["text"]
++                   and "series:DEV" in scope.passage_scope(c))
++        gen = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and "1602h" in c["text"] and not scope.passage_scope(c))
++        hits = [(3.0, gen), (2.0, SYNC), (1.0, dev)]
++        self.assertEqual(server.series_over_general(q, hits), [(2.0, SYNC), (1.0, dev)])
++        self.assertEqual(server.series_over_general(q, [(3.0, gen), (2.0, SYNC)]), [(3.0, gen), (2.0, SYNC)])
++        self.assertEqual(server.series_over_general("DEV 的 PDO 怎麼設？", hits), hits)  # no key: nothing changes
++
++
+ if __name__ == "__main__":
+     unittest.main()

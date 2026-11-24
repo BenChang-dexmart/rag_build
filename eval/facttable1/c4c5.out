@@ -1,0 +1,22 @@
+C4 OD_SAME 32/32 same (rule 32/32); not: []
+C4 OD_DIFF 10/10 different (rule 10/10); not: []
+C4 dev_proto 1008h: DIFFERENT groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 1002h: DIFFERENT groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 1003h: DIFFERENT groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 100Ah: DIFFERENT groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 1601h: DIFFERENT groups=['DEV', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 1A03h: DIFFERENT groups=['DEV', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dn-017 100Ch: same groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: same)
+C4 dn-018 1010h: same groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: same)
+C4 dn-019 1011h: same groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: same)
+C4 dn-020 04-01: DIFFERENT groups=['BVP', 'DEV', 'EV', 'LC1', 'M1'] (rule: same)
+C4 dn-021 02-01: DIFFERENT groups=['AFS', 'BVP', 'DEV', 'EV', 'LC1', 'M1'] (rule: same)
+C4 dn-023: no key in the question (rule: same) :: CANopen 心跳（Heartbeat）出廠預設是開還是關？
+C4 NOT MET: ['dn-020:04-01', 'dn-021:02-01']
+C5 (record only; FT-3a not wired):
+   dev_proto CLARIFY: route empty/protocol 6, with a key 6, would ask back 6 ['dp-025', 'dp-074', 'dp-075', 'dp-076', 'dp-077', 'dp-078']; no key: []
+   dev_proto PASS: route empty/protocol 54, with a key 14, would ask back 2 ['dp-004', 'dp-024']; no key: ['dp-001', 'dp-002', 'dp-003', 'dp-005', 'dp-006', 'dp-007', 'dp-008', 'dp-015', 'dp-016', 'dp-023', 'dp-026', 'dp-027', 'dp-029', 'dp-031', 'dp-032', 'dp-033', 'dp-034', 'dp-035', 'dp-036', 'dp-037', 'dp-038', 'dp-039', 'dp-040', 'dp-041', 'dp-042', 'dp-043', 'dp-045', 'dp-046', 'dp-048', 'dp-050', 'dp-052', 'dp-053', 'dp-054', 'dp-055', 'dp-057', 'dp-058', 'dp-062', 'dp-064', 'dp-065', 'dp-066']
+   dev_proto ABSTAIN: route empty/protocol 5, with a key 0, would ask back 0 []; no key: ['dp-069', 'dp-070', 'dp-071', 'dp-072', 'dp-073']
+   dev_neg CLARIFY: route empty/protocol 16, with a key 8, would ask back 8 ['dn-001', 'dn-002', 'dn-003', 'dn-004', 'dn-005', 'dn-006', 'dn-007', 'dn-015']; no key: ['dn-008', 'dn-009', 'dn-010', 'dn-011', 'dn-012', 'dn-013', 'dn-014', 'dn-016']
+   dev_neg PASS: route empty/protocol 10, with a key 5, would ask back 2 ['dn-020', 'dn-021']; no key: ['dn-022', 'dn-023', 'dn-024', 'dn-025', 'dn-026']
+   dev_neg ABSTAIN: route empty/protocol 11, with a key 5, would ask back 1 ['dn-027']; no key: ['dn-028', 'dn-032', 'dn-033', 'dn-035', 'dn-036', 'dn-037']

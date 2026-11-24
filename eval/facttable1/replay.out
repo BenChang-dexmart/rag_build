@@ -1,0 +1,24 @@
+stored rows 1339, distinct fact replies 482, claims 521, reproduced by check 521
+verdicts 325 (both correct, direct: {'gpu1': 164, 's3b': 17, 'dev2': 31}; without reply text 0)
+C2 scope: 197 replies judged correct by both, 320 claims
+C2 FT-2 dropped 8 claims (rule: <= 2), answer -> abstain 3 (rule: 0)
+   gpu1 mvp3-111 [column mismatch: ID] 在 Dynamic Data 中，當 09-17 設定為 3 時，寄存器 0006h（ID 07）對應 Hall 計數，其範圍標示為 -32767 ~ +32768 counts。
+   gpu1 mvp3-163 [column mismatch: DATA] In EV Multi-drive Lite, sending a negative speed (DATA < 0) to the JG command causes the motor to rotate in th
+   gpu1 dp-022 [default not stated] RPDO3 預設映射了物件 3014h, Sub-Index 00h (Net-IO)。
+   gpu1 dp-022 [default not stated] RPDO3 預設映射了物件 303Fh, Sub-Index 01h (M1: Digital Speed 0)。
+   gpu1 dp-024 [default not stated] RPDO3 預設映射的第一個項目是 Net-IO (Index = 3014h, Sub-Index = 00h)。
+   gpu1 dp-024 [default not stated] RPDO3 預設映射的第二個項目是 M1: Digital Speed 0 (Index = 303Fh, Sub-Index = 01h)。
+   dev2 do-001 [column mismatch: 預設] 該參數的出廠預設值為 4，對應 CAN 通訊速度 1000K。
+   dev2 do-010 [column mismatch: SW2-1] DEV C 版驅動器，當 SW2-1 撥 ON 且 SW2-2 撥 OFF 時，軸 2 的通訊站號為 6。
+   ambiguous readings in scope: 0
+FT-2 drops over every stored reply: 12
+   gpu1 g5d-009 label=reasoning [column mismatch: 預設] 預設數值為 600，單位為 0.1sec。
+   dev2 do-018 label=PASS [default not stated] The default RS-485 baud rate is 9600 bps, which corresponds to SW2-1, SW2-2, and SW2-3 all being set to OFF.
+   dev2 do-029 label=PASS [default not stated] 在 MultiCMD PDO Mapping 模式下，RPDO3 預設映射物件為 Index 3014h, Sub-Index 00h (Net-IO)。
+   dev2 do-029 label=PASS [default not stated] 在 MultiCMD PDO Mapping 模式下，RPDO3 預設映射物件為 Index 303Fh, Sub-Index 01h (M1: Digital Speed 0)。
+C3:
+   dev2 do-006 ft2=None matched=True :: The BVP drive's communication port supports both RS485 and CAN BUS out of the box, as indicated by the product
+   dev2 do-006 ft2=None matched=True :: The CN2 COMM connector provides physical pins for both RS485 (pins 3 and 4) and CAN (pins 1 and 2).
+   dev2 do-018 ft2=None matched=True :: The RS-485 baud rate is set using the SW2-1, SW2-2, and SW2-3 switches.
+   dev2 do-018 ft2=default not stated matched=True :: The default RS-485 baud rate is 9600 bps, which corresponds to SW2-1, SW2-2, and SW2-3 all being set to OFF.
+C7: replies 336, passage header numbers as before FT-1 336, passage texts in order 336
