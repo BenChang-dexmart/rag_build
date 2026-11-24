@@ -1,0 +1,4 @@
+baseline: 5053850 (FT-3 review fixes); new: number+unit tokens (PM 2026-11-25)
+keys compared 61 same new 42 different new 19
+changed 8 Counter({(True, False): 8})
+['1400h', '1401h', '1402h', '1403h', '1800h', '1801h', '1802h', '1803h']

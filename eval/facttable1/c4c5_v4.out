@@ -1,0 +1,28 @@
+C4 OD_SAME 32/32 same (rule 32/32); not: []
+C4 OD_DIFF 10/10 different (rule 10/10); not: []
+C4 dev_proto 1008h: DIFFERENT groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 1002h: DIFFERENT groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 1003h: DIFFERENT groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 100Ah: DIFFERENT groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 1601h: DIFFERENT groups=['DEV', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 dev_proto 1A03h: DIFFERENT groups=['DEV', 'BVP', 'OMSX'] (rule: DIFFERENT)
+C4 100Ch: same groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: same)
+C4 1010h: same groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: same)
+C4 1011h: same groups=['DEV', 'M0X', 'BVP', 'OMSX'] (rule: same)
+C4 04-01: not compared groups=[] (rule: not compared)
+C4 02-01: not compared groups=[] (rule: not compared)
+C4 0011h: not compared groups=[] (rule: not compared)
+C4 09-26: not compared groups=[] (rule: not compared)
+C4 dn-023 keys [] (rule: no key)
+C4 PASS: []
+C5:
+   dev_proto CLARIFY: scope.named empty 6, with a key 6, asked back 5 ['dp-074', 'dp-075', 'dp-076', 'dp-077', 'dp-078']
+      rule: ['dp-074', 'dp-075', 'dp-076', 'dp-077', 'dp-078'] all asked; not asked []; others asked []
+   dev_proto PASS: scope.named empty 51, with a key 14, asked back 0 []
+   dev_proto ABSTAIN: scope.named empty 5, with a key 0, asked back 0 []
+   dev_neg CLARIFY: scope.named empty 16, with a key 8, asked back 7 ['dn-001', 'dn-002', 'dn-003', 'dn-004', 'dn-005', 'dn-006', 'dn-007']
+      rule: ['dn-001', 'dn-002', 'dn-003', 'dn-004', 'dn-005', 'dn-006', 'dn-007'] all asked; not asked []; others asked []
+   dev_neg PASS: scope.named empty 10, with a key 5, asked back 0 []
+   dev_neg ABSTAIN: scope.named empty 11, with a key 5, asked back 0 []
+   do-026 scope.named ['series:M0X']: asked back False (rule: not)
+C5 (dev_proto / dev_neg / do-026 part) PASS: []

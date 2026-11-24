@@ -591,13 +591,17 @@ class FactTable1SeriesCheck(unittest.TestCase):
         self.assertEqual(series_check.verdict("09-26 設定為 1 時有什麼不同？")["differs"], [])
 
     def test_ft3a_rows_joined_across_pages_and_matched_by_sub_index(self):
-        # review 2026-11-25 🟡: 1400h prints FEh at Sub-Index 02h in every series; DEV-en continues the 01h row on the
-        # next page and BVP-en prints one table per PDO -- neither is a different value
+        # review 2026-11-25 🟡: DEV-en continues the 01h row on the next page and BVP-en prints one table per PDO --
+        # neither is a different value; what remains is the Inhibit time unit (03h: 0.1us / 0.1ms), a real difference
+        # (PM 2026-11-25), so 1400h asks for the model and names no value
         import series_check
-        self.assertIs(series_check.compare("1400h")["same"], True)
-        self.assertEqual(series_check.explain("1400h"), {})
+        self.assertIs(series_check.compare("1400h")["same"], False)
+        diff = [x for d in series_check.explain("1400h").values() for x in d]
+        self.assertTrue(diff and all(x.startswith(("en 03h tokens", "zh 03h tokens")) for x in diff), diff)
         v = series_check.verdict("1400h 的 Sub-Index 02h 預設值是多少？")
-        self.assertEqual((v["differs"], list(v["same"])), ([], ["1400h"]))
+        self.assertEqual(v["differs"], ["1400h"])
+        reply = series_check.ask_back(v, "zh")
+        self.assertNotRegex(reply, r"0\.1|us|ms|FEh")  # the ask-back names the object and the series only
         dev_en = series_check.aligned("1400h", [r for r in series_check._by_key()["1400h"] if r["doc_id"] == "canopen-en"
                                                 and "series:DEV" in series_check.row_scope(r)])
         self.assertEqual(sorted(dev_en), [("en", f"0{i}h") for i in range(7)])  # 7 sub-indices, the 01h halves joined

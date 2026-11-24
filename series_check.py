@@ -12,7 +12,8 @@ a row printed for several objects, then matched by language and sub-index, the k
 (language, sub-index) of the languages two series both print,
   - the value cells (a header naming Reference / 參考值 / Default / 預設 / Example, Data Type,
     Read or Write, Sub-Index) are equal letter for letter, spaces dropped and <br> read as a space;
-  - the other cells together print the same set of numbers, hex values, parameter numbers and identifiers.
+  - the other cells together print the same set of numbers, numbers with their unit (PM 2026-11-25), hex values,
+    parameter numbers and identifiers.
 Reading of the spec, recorded in docs/briefs/2026-11-24/facttable1.result.md:
   - Reference / 參考值 / Default / 預設 / Example are one value class (the BVP chapter's header says Example Value where
     the other chapters say Reference Value / 參考值); Data Type, Read or Write and Sub-Index are each their own class.
@@ -41,10 +42,16 @@ def _exact(cell: str) -> str:
     return re.sub(r"\s+", "", cell.replace("<br>", " "))
 
 
+# PM 2026-11-25 (operator: accurate facts, ask rather than guess): a number printed with a different unit is a different
+# value (Inhibit time 0.1us in one series, 0.1ms in another), so a number with its unit is a token too
+UNIT_RX = re.compile(r"(\d+(?:\.\d+)?)\s*(us|μs|ms|sec|s|mA|A|V|VDC|kHz|Hz|rpm|r/min|kbps|bps|mm|W|%)(?![A-Za-z])", re.I)
+
+
 def tokens(text: str) -> frozenset[str]:
-    """Numbers, hex values, parameter numbers and identifiers with a digit or an underscore."""
+    """Numbers, numbers with their unit, hex values, parameter numbers and identifiers with a digit or an underscore."""
     text = text.replace("<br>", " ")
     out = set(mvp4.NUM_RX.findall(text)) | {m[0].lower() for m in mvp4.HEX_RX.finditer(text)}
+    out |= {m[1] + m[2].lower() for m in UNIT_RX.finditer(text)}
     out |= {m[0] for m in PARAM_RX.finditer(text)}
     text = PARAM_RX.sub(" ", text)  # counted above; en glues it to a word ("toParameter01-01")
     # a word glued to the identifier by the text extraction (en "MappingData1" where another chapter prints "Data1")

@@ -183,3 +183,20 @@ C2 被丟的 8 句（無後備）：
 - **🟢 `series_over_general` 只認系列章 Lookup 列的 `key`：試過，未採用**。C6 會不過：do-021、do-028 的鍵是參數號 09-26，系列章把它印成條件（「09-26 = 0 時」），不是表格列的鍵，於是含 09-26 的通用章段落（canopen-zh p98、p93）回到段落，B 組「通用章同鍵 0 題」變 2 題（`c6_v3_rowkey.out`、`probe_v3_rowkey_after.json`）。維持「提到即算」；審核的 3300h 情境（DEV Modbus 位址 0x3300 讓通用章 EMCY 表被丟）仍在，答案列由 `exact` 補回。
 - **🟢 點名題測試**：`test_ft3a_asks_back_without_the_model_and_never_when_a_series_is_named` 用點名題呼叫 `_ask_fact`，斷言 `trace.gate != series_differs` 且呼叫了模型；拿掉 `not scope.named(...)` 條件時此測試失敗（已試）。另加 `test_ft3a_rows_joined_across_pages_and_matched_by_sub_index`（1400h 同值、DEV-en 7 個 sub-index、01h 續列併回、02h=FEh、1601h 仍不同）。
 - 重跑（CPU）：C1 1 failed（既有 test_ask_dev_pass_question_matches_run12）、315 passed（`c1_v3.out`）；C4、C5 通過（`c4c5_v3.out`）；C6＋dev150 的 C5 通過：B 組通用章同鍵 0（原 4）、答案頁 9／9、A 組 19／19 無退步、dev150 PASS 115／120 無退步、CLARIFY 14／14、ABSTAIN 反問 0（`c6_v3.out`、`probe_v3_after.json`）。
+
+## PM 決定（2026-11-25）：Inhibit time 單位、`series_over_general` 維持「提到即算」
+
+- **(1) 「數字＋單位」算進同值比對**（`series_check.UNIT_RX`：數字後接 us／μs／ms／sec／s／mA／A／V／VDC／kHz／Hz／rpm／r/min／kbps／bps／mm／W／%，token 寫成如 `0.1us`）。理由（PM）：手冊印的單位不同就是不同的值。
+  - 判定變化（基準 5053850）：61 個有 ≥2 組系列列的鍵中，只有 1400h～1403h、1800h～1803h 由「同值」改判「不同」，其餘 53 鍵不變；現為同 42、異 19（`compare_changes_v4.out`）。`explain` 只剩 03h 的 `0.1us`／`0.1ms`（zh、en 皆同）。只含時間單位與上面的完整單位集合試算結果相同。
+  - 這 8 鍵未點名系列時改為反問型號。反問文字只列物件與系列，不含任何值：「此項（1400h）在不同系列的手冊中數值不同（DEV、M0X、BVP、OMSX），請告知您的型號。」測試斷言回覆不含 `0.1`、`us`、`ms`、`FEh`。
+  - 測試：`test_ft3a_rows_joined_across_pages_and_matched_by_sub_index` 改為 1400h 不同、差異只在 03h、反問不含值；續列併回、DEV-en 7 個 sub-index、02h=FEh、1601h 不同的斷言保留。
+- **(2) `series_over_general` 維持「提到即算」**（系列命中的文字提到某鍵，含該鍵的通用章段落就在 [:10] 截斷前丟掉）。取捨：
+  - 好處：C6 通過（B 組通用章同鍵 0、答案頁 9／9）。只認系列章 Lookup 列 `key` 的版本會讓 do-021、do-028（09-26 在系列章是條件，不是列鍵）的通用章段落回來，C6 不過（`c6_v3_rowkey.out`）。
+  - 代價：系列章文字只是「提到」某鍵也會丟通用章段落。例：DEV 的 Modbus 位址 0x3300 會讓通用章 3300h EMCY 表的段落被丟；答案列由 `exact`（FT-3b，系列列優先）從 Lookup 補回，所以答案仍在，但通用章的表格段落上下文不在。
+- 重跑（CPU，dev 來源）：
+  - C1：1 failed（既有 test_ask_dev_pass_question_matches_run12）、315 passed（`c1_v4.out`）。
+  - C4／C5：通過，輸出與 `c4c5_v3.out` 逐字相同（OD_SAME 32／32、OD_DIFF 10／10；`c4c5_v4.out`）。
+  - C6＋dev150 的 C5：通過，B 組通用章同鍵 0（原 4）、答案頁 9／9、A 組 19／19 無退步、dev150 PASS 115／120 無退步、CLARIFY 14／14、ABSTAIN 反問 0（`c6_v4.out`、`probe_v4_after.json`）。
+  - probe v3→v4：338 題的 gate／status 都沒變（dev 題中沒有未點名系列問這 8 鍵的題目），series_differs 反問 12 題不變；data1 id 表不變（`data1_ids.out`）。
+- 類別：以上都是 CPU 離線重播／代理排序（BM25＋dense、無 reranker、假 LLM），**沒有在 GPU 主機上驗證**。
+- 下一步：本階段交 `rag-reviewer`。

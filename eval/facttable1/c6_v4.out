@@ -1,0 +1,11 @@
+dev_overlap B with a product in the route: 9 of 10; apart: ['do-026']
+  general passage / row holding the question's key: after 0 {} (rule 0); before 4 ['do-021', 'do-022', 'do-025', 'do-028']
+  answer page in the passages: after 9/9 (rule >= 8 of 9), before 9/9; after misses []
+  recorded do-026: route ['canopen'], general passages with the key ['canopen-en:CANopen-rev8-20260611:s032:c000', 'canopen-zh:CANopen-rev8-20260115:s032:c000'], answer page in the passages True
+dev_overlap A (20): answer page in the passages after 19, before 19; lost [] (rule: none), gained []
+dev150 PASS (120): answer page in the passages after 115 (rule >= 115), before 115; lost [] (rule: none), gained []
+  dev150 questions whose passages changed: 4 ['mvp3-019', 'mvp3-020', 'mvp3-114', 'mvp3-185']
+dev150 CLARIFY (14): still ask back 14 (rule 14/14); not: []
+dev150 ABSTAIN (16): asked back after 0 [], before 0 (C5 rule: not more)
+  FT-3a ask-backs (gate series_differs) in dev150: []
+C6 + dev150 part of C5 PASS
