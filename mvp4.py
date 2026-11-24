@@ -349,6 +349,12 @@ def unit_key(t: str) -> str:
     return re.sub(r"vdc$", "v", re.sub(r"\s+", "", t).lower())
 
 
+def plural_key(t: str) -> str:
+    """unit_key with a plural unit word read as singular (bit 13 in the question, 13 bits in the claim). Only the
+    restating rule reads it; formulas keep unit_key. docs/briefs/2026-11-25/final1_drop_diag.md fix C."""
+    return re.sub(r"(bit|pulse|count)s$", r"\1", unit_key(t))
+
+
 def in_order(segs: list[str], line: str) -> str:
     """The span of line from the first to the last piece of a "..." quote, every piece whole (no 24 in 240) and left
     to right; "" if not."""
@@ -484,6 +490,29 @@ def heading_numbers(quote: str) -> set[str]:
     ids = identifiers(content)
     content = IDENTIFIER_RX.sub(lambda m: " " if m[0].lower() in ids else m[0], content)
     return set(DIGIT_RUN_RX.findall(content))
+
+
+def section_numbers(c: dict) -> set[str]:
+    """Number tokens of the cited passage's own section title and headings: the condition its table is printed under
+    ("當參數 09-26 … 選擇 = 0 時, PDO Mapping 如下"). Section numbers (16.3 3.), spaced names (CiA 402, Bit 7) and
+    identifier digits are removed first. final1_drop_diag.md fix A: the passage's own headings only, never another
+    passage's. Known trade-off: a heading value is accepted in whatever role the claim gives it."""
+    out = set()
+    for h in {c.get("section_title") or "", *(c.get("section_headings") or [])}:
+        content = h.lstrip("# ").strip()
+        while prefix := SECTION_NUMBER_RX.match(content):
+            content = content[prefix.end():]
+        content = SPACED_IDENTIFIER_RX.sub(" ", content)
+        ids = identifiers(content)
+        content = IDENTIFIER_RX.sub(lambda m: " " if m[0].lower() in ids else m[0], content)
+        out |= num_tokens(mvp_index.ws(content))
+    return out
+
+
+def in_section(t: str, sect: set[str]) -> bool:
+    """Claim token t is a section-heading token exactly, or with a unit after it (24 in 24V); never 607 in 607Eh,
+    which tok_in would allow."""
+    return any(x == t or x.startswith(t) and re.fullmatch(UNITS, x[len(t):], re.I) for x in sect)
 
 
 def identifier_number_text(text: str, quote: str, question: str, headings: list[str]) -> tuple[str, set[str]]:
@@ -662,7 +691,8 @@ def computed_release(claim: dict, number_text: str, quote: str, question: str, k
 
 def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
-    in the quote; it may also be a number the question states, with the same unit (restating it adds no fact).
+    in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
+    and 13 bits are one unit), or a value of the cited passage's own section heading (section_numbers).
     The pages are the single page that holds the quote, else the chunk pages it spans."""
     if not 1 <= claim["passage"] <= len(chunks):
         return "passage out of range"
@@ -685,17 +715,19 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         if FACT4_HEADING and numbers and numbers <= heading_numbers(quote):
             return cite_of(c, quote, claim["text"])
         return "quote is a heading"
-    in_q = {unit_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
+    in_q = {plural_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
     in_q |= {m[0].lower() for m in HEX_RX.finditer(question)}
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
     number_text, unsupported = (identifier_number_text(claim["text"], quote, question, c.get("section_headings") or [])
                                 if FACT4_IDENTIFIER else (claim["text"], set()))
     in_quote = set(NUM_RX.findall(quote)) | {m[0] for m in HEX_RX.finditer(quote)}
     head = head_toks(quote, c["text"])
+    sect = section_numbers(c)
 
     def missing_of(text: str) -> tuple[set[str], set[str]]:
-        want = {t for t in num_tokens(text) if t not in in_q and unit_key(t) not in in_q}
-        missing = {t for t in want if (t if t.lower().startswith("0x") else NUM_RX.findall(t)[0]) not in in_quote and not tok_in(t, head)}
+        want = {t for t in num_tokens(text) if t not in in_q and plural_key(t) not in in_q}
+        missing = {t for t in want if (t if t.lower().startswith("0x") else NUM_RX.findall(t)[0]) not in in_quote
+                   and not tok_in(t, head) and not (t not in unsupported and in_section(t, sect))}
         if missing:
             # Additive fallback: remove only whole hex literals supported by an equal hex value in the quote.
             # Re-tokenising the remainder keeps a decimal occurrence checked even when it shares a hex digit run.

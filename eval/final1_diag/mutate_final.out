@@ -1,0 +1,14 @@
+kept claims located at HEAD: 881 of 882
+a_absent mutants 831 orig=44 A+C=44 A2+C=44 Bb=44
+b_other_line_same_passage mutants 1398 orig=318 A+C=318 A2+C=318 Bb=318
+c_hex_elsewhere_in_passage mutants 867 orig=37 A+C=37 A2+C=37 Bb=37
+d_hex_value_in_quote mutants 416 orig=5 A+C=5 A2+C=5 Bb=53
+b2_section_title_only mutants 87 orig=47 A+C=47 A2+C=47 Bb=49
+NEWLY ACCEPTED ('d_hex_value_in_quote', 'Bb')
+    ('mvp3-026', '在 CiA 5 PP 模式下，若要反轉馬達方向，需設定物件 M1: 馬達轉向 CW 定義 (Index = 3001h, SubIndex = 05h) 為 1 (相反)。', '目前暫不支援物件 Polarity(607Eh)，若有方向需要相反之需求，可以透過設定物件 M1: 馬達轉向 CW 定義\n- Index = 3001h\n- SubIndex = 05h\n- 0 = 正常, 1 = 相反')
+    ('mvp3-026', '在 CiA 402 PP 模式下，若要反轉馬達方向，需設定物件 M1: 馬達轉向 CW 定義 (Index = 3001h, SubIndex = 05h) 為 5 (相反)。', '目前暫不支援物件 Polarity(607Eh)，若有方向需要相反之需求，可以透過設定物件 M1: 馬達轉向 CW 定義\n- Index = 3001h\n- SubIndex = 05h\n- 0 = 正常, 1 = 相反')
+    ('g4d-027', '存取驅動器內部 EEPROM 的 0 系列參數（例如參數 02-01）時，對應的物件字典 Index 為 3002h。', '3002h | 參數 EEP: 02-XX | 00h | Read Only | unsigned8 | 20h | 表示最大可支援的 Sub-Index')
+    ('g4d-027', '存取驅動器內部 EEPROM 的 02 系列參數（例如參數 0-01）時，對應的物件字典 Index 為 3002h。', '3002h | 參數 EEP: 02-XX | 00h | Read Only | unsigned8 | 20h | 表示最大可支援的 Sub-Index')
+NEWLY ACCEPTED ('b2_section_title_only', 'Bb')
+    ('dn-005', 'DEV 系列在 CANopen PDO Mapping 選 9 時，TPDO3 的第 3 個映射項目（Sub-Index 03h）為 M2: Duty。', '| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 304A0910h | Index = 304Ah, Sub-Index = 09h, Size = 1')
+    ('dn-005', 'DEV 系列在 CANopen PDO Mapping 選 0 時，TPDO3 的第 9 個映射項目（Sub-Index 03h）為 M2: Duty。', '| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 304A0910h | Index = 304Ah, Sub-Index = 09h, Size = 1')

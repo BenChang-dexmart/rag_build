@@ -177,6 +177,74 @@ class ClaimCheck(unittest.TestCase):
             self.assertTrue(result.startswith("numbers not in quote"))
 
 
+class SectionAndPlural(unittest.TestCase):
+    """docs/briefs/2026-11-25/final1_drop_diag.md: fix A (the cited passage's own section heading) and fix C (13 bit
+    in the question, 13 bits in the claim)."""
+    ROW = "| 1A01h | TPDO2 Mapping | 03h | 304A0510h |"
+    PDO = "9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下"
+
+    def setUp(self):
+        self.cite = patch.object(M, "cite_of", return_value=("manual", 7, 7))
+        self.cite.start()
+        self.addCleanup(self.cite.stop)
+
+    def check(self, text, quote, passage=None, question="", headings=(), title=None, chunks=None, n=1):
+        claim = {"text": text, "passage": n, "quote": quote}
+        chunk = {"doc_id": "manual", "pages": [7, 7], "text": passage if passage is not None else quote,
+                 "section_headings": list(headings)}
+        if title is not None:
+            chunk["section_title"] = title
+        return M.check(claim, chunks or [chunk], question)
+
+    def test_heading_condition_supports_claim(self):
+        text = "當參數 09-26 選擇 = 0 時，1A01h 03h 的參考值為 304A0510h。"
+        self.assertEqual(self.check(text, self.ROW, headings=(self.PDO,)), ("manual", 7, 7))
+        self.assertEqual(self.check(text, self.ROW, title=self.PDO), ("manual", 7, 7))  # section_title alone
+
+    def test_heading_does_not_supply_other_values(self):
+        for text in ("當參數 09-26 選擇 = 2 時，參考值為 304A0510h。", "當參數 09-27 選擇 = 0 時，參考值為 304A0510h。",
+                     "當參數 9-26 選擇 = 0 時，參考值為 304A0510h。"):
+            with self.subTest(text=text):
+                self.assertTrue(self.check(text, self.ROW, headings=(self.PDO,)).startswith("numbers not in quote"))
+
+    def test_hex_heading_does_not_supply_its_digits(self):
+        result = self.check("CiA 607 模式下設定 Index 3001h。", "Index = 3001h", headings=("3.5 物件 Polarity(607Eh)替代方案",))
+        self.assertTrue(result.startswith("numbers not in quote"))
+        self.assertEqual(self.check("物件 607Eh 不支援，改設 Index 3001h。", "Index = 3001h",
+                                    headings=("3.5 物件 Polarity(607Eh)替代方案",)), ("manual", 7, 7))
+
+    def test_section_numbers_are_not_values(self):
+        for text in ("TPDO1 第 3 個為 60640020h。", "TPDO1 第 16 個為 60640020h。"):
+            with self.subTest(text=text):
+                result = self.check(text, "| 1A00h | 03h | 60640020h |", headings=("16.3 3. CIA402 CAN PDO Mapping",))
+                self.assertTrue(result.startswith("numbers not in quote"))
+
+    def test_spaced_names_in_heading_are_not_values(self):
+        result = self.check("參數 402-26 = 1。", "Value 1", headings=("16.2 2. CiA 402 EtherCAT PDO Mapping",))
+        self.assertTrue(result.startswith("numbers not in quote"))
+
+    def test_heading_cannot_override_conflicting_identifier(self):
+        result = self.check("Bit 7 is set", "Bit 5 is set", headings=("當模式 = 7 時",))
+        self.assertTrue(result.startswith("numbers not in quote"))
+
+    def test_other_passage_heading_is_not_used(self):
+        cited = {"doc_id": "manual", "pages": [7, 7], "text": self.ROW, "section_headings": ["9.2 PDO"]}
+        other = {"doc_id": "other", "pages": [9, 9], "text": "| x |", "section_headings": [self.PDO]}
+        result = self.check("當參數 09-26 選擇 = 0 時，參考值為 304A0510h。", self.ROW, chunks=[cited, other])
+        self.assertTrue(result.startswith("numbers not in quote"))
+
+    def test_plural_unit_restates_question(self):
+        quote = "| 080h | CiA301 | Sync 同步報文 | Yes |"
+        for text, question in (("11 bits 的 SYNC ID 為 080h。", "11 bit ID 的 SYNC 是多少？"),
+                               ("11 bit 的 SYNC ID 為 080h。", "11 bits ID 的 SYNC 是多少？")):
+            with self.subTest(text=text):
+                self.assertEqual(self.check(text, quote, question=question), ("manual", 7, 7))
+        for text, question in (("29 bits 的 SYNC ID 為 080h。", "11 bit ID 的 SYNC 是多少？"),
+                               ("11 ms 的 SYNC ID 為 080h。", "11 m 的 SYNC？")):
+            with self.subTest(text=text):
+                self.assertTrue(self.check(text, quote, question=question).startswith("numbers not in quote"))
+
+
 class ExistingChecks(unittest.TestCase):
     def test_mvp4_self_checks(self):
         M.demo()

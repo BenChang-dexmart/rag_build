@@ -1,0 +1,6 @@
+{('all', False): 46, ('unique', False): 37, ('all', True): 5, ('unique', True): 3}
+('dev2', 'dn-005', '當參數 09-26 CANOpen PDO Mapping 選擇為 0 時，TPDO3（1A02h）的第 3 個映射項目（Sub-Index 03h）的參考值為')
+('data1', 'dt-022', '當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時，DEV 系列 TPDO2 (1A01h) 第3個 mapping (Sub-Ind')
+('data1', 'dt-022', '當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時，DEV 系列 TPDO2 (1A01h) 第3個 mapping (Sub-Ind')
+('final1', 'dt-022', '當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時，DEV 系列 TPDO2 (1A01h) 第3個 mapping (Sub-Ind')
+('final1', 'dt-022', '當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時，DEV 系列 TPDO2 (1A01h) 第3個 mapping (Sub-Ind')

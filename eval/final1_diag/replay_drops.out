@@ -1,0 +1,65 @@
+dev2 dev g3d-022 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 當 Node ID 為 0x05 時，Emergency (EMCY) 的 CAN-ID 為 0x085 (0x080 + 0x05)。
+dev2 dev_neg dn-001 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 根據其他型號（如 01-OMS1C-N010RE、01-M1S-K010R），錯誤暫存器僅由 error_reg_m0 組成。
+dev2 dev_neg dn-002 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | 在 DEV 驅動器中，當參數 09-26 設為 0 時，RPDO2 (1601h) 的 Sub-Index 00h 參考值為 03h，表示映射了 3 個項目。
+dev2 dev_neg dn-003 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | In the MultiCMD PDO Mapping configuration (parameter 09-26 = 0), the RPDO4 mapping (1603h)
+dev2 dev_neg dn-003 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | In the CiA 402 EtherCAT PDO Mapping configuration (parameter 09-26 = 0), the RPDO4 mapping
+dev2 dev_neg dn-003 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | In the general PDO Mapping list for parameter 09-26 = 0 (section 13.2.2.1), the RPDO4 mapp
+dev2 dev_neg dn-005 {'orig': 'numbers not in quote', 'A+C': 'KEPT', 'A2+C': 'KEPT', 'Bb': 'numbers not in quote'} | 當參數 09-26 CANOpen PDO Mapping 選擇為 0 時，TPDO3（1A02h）的第 3 個映射項目（Sub-Index 03h）的參考值為 00000000h
+dev2 dev_neg dn-008 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時，TPDO3 Mapping 的 Sub-Index 00h 參考值為 04h，表示有 4 個映射項目。
+dev2 dev_overlap do-029 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 在 CIA402 CAN PDO Mapping 模式下，RPDO3 預設映射物件為 Index 6083h, Sub-Index 00h (map profile acceler
+dev2 dev_overlap do-029 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 在 CIA402 CAN PDO Mapping 模式下，RPDO3 預設映射物件為 Index 6084h, Sub-Index 00h (map profile deceler
+dev2 dev_proto dp-026 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO1 的 Subindex 1 預設映射物件為 status word (0x60410010)。
+dev2 dev_proto dp-026 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO1 的 Subindex 2 預設映射物件為 mode of operation display (0x60610008)。
+dev2 dev_proto dp-026 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO1 的 Subindex 3 預設映射物件為 actual position (0x60640020)。
+dev2 dev_proto dp-061 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 若計時時間超過 Following error time out (6066h)，Status word bit 13 (following error) 會被設為 1，即觸發跟隨
+dev2 dev_proto dp-075 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 單馬達型號（如 01-OMS1C-N010RE）的參考值為 00000007h，代表馬達狀態。
+data1 dev g3d-017 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | DEV 系列驅動器預設的過電壓回復（放電）電壓為 73 VDC（參數預設值 7300 × 0.01 V）。
+data1 dev g3d-022 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 當 Node ID 為 0x05 時，Emergency (EMCY) 的 CAN-ID 為 0x085 (0x080 + 0x05)。
+data1 dev_neg dn-002 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 在 CiA 402 章中，當參數 09-26 設為 0 時，RPDO2（1601h）預設映射 2 個項目，分別為 map target velocity（60FF0020h）與 m
+data1 dev_neg dn-002 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 在 CiA 402 ECat 章中，當參數 09-26 設為 0 時，RPDO2（1601h）預設映射 2 個項目，分別為 map control word（60400010h）與
+data1 dev_neg dn-002 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 在 DEV 系列中，當參數 09-26 設為 0 時，RPDO2（1601h）預設映射 3 個項目，分別為 M2: MultiDrive CMD（30520108h）、M2: Mu
+data1 dev_neg dn-003 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | For the DEV series, the default RPDO4 mapping has 4 entries.
+data1 dev_neg dn-003 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | For the OMSX series, the default RPDO4 mapping has 2 entries.
+data1 dev_neg dn-003 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | For the BVP series, the default RPDO4 mapping has 2 entries.
+data1 dev_neg dn-005 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | BVP 系列在 CANopen PDO Mapping 選 0 時，TPDO3 僅有 2 個映射項目，因此沒有第 3 個映射項目。
+data1 dev_neg dn-005 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | OMSX 系列在 CANopen PDO Mapping 選 0 時，TPDO3 僅有 2 個映射項目，因此沒有第 3 個映射項目。
+data1 dev_neg dn-008 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | DEV 系列 TPDO3 預設映射項目為 4 個。
+data1 dev_neg dn-008 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | OMSX 系列 TPDO3 預設映射項目為 2 個。
+data1 dev_overlap do-022 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | For a DEV drive with parameter 09-26 set to 0, TPDO4 (1A03h) maps 5 objects by default, as
+data1 dev_overlap do-023 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 當 DEV 的參數 09-26 設為 1 時，RPDO4 預設映射 4 個項目。
+data1 dev_overlap do-023 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | 第 2 個映射項目為 M1: MultiDrive-Lite Data，對應 Index 305Bh, Sub-Index 02h, Size 16Bits。
+data1 dev_overlap do-023 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | 第 3 個映射項目為 M2: MultiDrive-Lite CMD，對應 Index 305Ch, Sub-Index 01h, Size 8Bits。
+data1 dev_proto dp-026 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO1 預設包含 Subindex 1 的 0x60410010 (map status word)。
+data1 dev_proto dp-026 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO1 預設包含 Subindex 2 的 0x60610008 (map mode of operation display)。
+data1 dev_proto dp-026 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO1 預設包含 Subindex 3 的 0x60640020 (map actual position)。
+data1 dev_proto dp-061 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 若計時時間超過 Following error time out (6066h)，Status word bit 13 (following error) 會被設為 1，即觸發跟隨
+data1 dev_table dt-022 {'orig': 'numbers not in quote', 'A+C': 'KEPT', 'A2+C': 'KEPT', 'Bb': 'numbers not in quote'} | 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時，DEV 系列 TPDO2 (1A01h) 第3個 mapping (Sub-Index 03h) 的參
+data1 dev_table dt-022 {'orig': 'numbers not in quote', 'A+C': 'KEPT', 'A2+C': 'KEPT', 'Bb': 'numbers not in quote'} | 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時，DEV 系列 TPDO2 (1A01h) 第3個 mapping (Sub-Index 03h) 的參
+final1 dev g3d-017 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | DEV 系列驅動器預設的過電壓回復（放電）電壓為 73 VDC（參數預設值 7300 × 0.01 V）。
+final1 dev g3d-022 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 當 Node ID 為 0x05 時，Emergency (EMCY) 的 CAN-ID 為 0x085 (0x080 + 0x05)。
+final1 dev_neg dn-008 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | DEV 系列 TPDO3 預設映射項目為 4 個。
+final1 dev_neg dn-008 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | OMSX 系列 TPDO3 預設映射項目為 2 個。
+final1 dev_overlap do-022 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO4 (1A03h) maps 5 objects by default, as indicated by sub-index 00h having a value of 0
+final1 dev_overlap do-023 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | RPDO4 預設映射 4 個項目。
+final1 dev_overlap do-023 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | 第 2 個項目為 M1: MultiDrive-Lite Data (Index = 305Bh, Sub-Index = 02h, Size = 16Bits)。
+final1 dev_overlap do-023 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | 第 3 個項目為 M2: MultiDrive-Lite CMD (Index = 305Ch, Sub-Index = 01h, Size = 8Bits)。
+final1 dev_proto dp-026 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO1 預設包含 Subindex 1 的 0x60410010 (map status word)。
+final1 dev_proto dp-026 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO1 預設包含 Subindex 2 的 0x60610008 (map mode of operation display)。
+final1 dev_proto dp-026 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'KEPT'} | TPDO1 預設包含 Subindex 3 的 0x60640020 (map actual position)。
+final1 dev_proto dp-061 {'orig': 'numbers not in quote', 'A+C': 'numbers not in quote', 'A2+C': 'numbers not in quote', 'Bb': 'numbers not in quote'} | 若計時時間超過 Following error time out (6066h)，Status word bit 13 (following error) 會被設為 1，即觸發跟隨
+final1 dev_table dt-022 {'orig': 'numbers not in quote', 'A+C': 'KEPT', 'A2+C': 'KEPT', 'Bb': 'numbers not in quote'} | 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時，DEV 系列 TPDO2 (1A01h) 第3個 mapping (Sub-Index 03h) 的參
+final1 dev_table dt-022 {'orig': 'numbers not in quote', 'A+C': 'KEPT', 'A2+C': 'KEPT', 'Bb': 'numbers not in quote'} | 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時，DEV 系列 TPDO2 (1A01h) 第3個 mapping (Sub-Index 03h) 的參
+('A+C', 'KEPT', 'all') 5
+('A+C', 'KEPT', 'unique') 3
+('A+C', 'numbers not in quote', 'all') 46
+('A+C', 'numbers not in quote', 'unique') 37
+('A2+C', 'KEPT', 'all') 5
+('A2+C', 'KEPT', 'unique') 3
+('A2+C', 'numbers not in quote', 'all') 46
+('A2+C', 'numbers not in quote', 'unique') 37
+('Bb', 'KEPT', 'all') 19
+('Bb', 'KEPT', 'unique') 16
+('Bb', 'numbers not in quote', 'all') 32
+('Bb', 'numbers not in quote', 'unique') 24
+('orig', 'numbers not in quote', 'all') 51
+('orig', 'numbers not in quote', 'unique') 40

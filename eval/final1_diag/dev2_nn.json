@@ -1,0 +1,308 @@
+[
+ {
+  "set": "dev",
+  "id": "g3d-017",
+  "status": "answer",
+  "p": 3,
+  "cid": "dev-com-zh:UM-01-S0577-rev1.5:s023:c000",
+  "text": "根據通訊參數設定，過電壓回復（放電電壓）的預設值為 7300，對應 73 V。",
+  "reason": "numbers not in quote: ['73V']",
+  "quote_reproduced": null,
+  "where": {
+   "73V": [
+    "other-passage"
+   ]
+  },
+  "question": "DEV 系列驅動器在搬運車重載高速急煞車時突然斷電跳脫保護，現場量測回生電壓瞬間攀升，手冊記載該系列預設在電壓到達多少伏特時會啟動過壓放電回路？"
+ },
+ {
+  "set": "dev",
+  "id": "g3d-022",
+  "status": "abstain",
+  "p": 1,
+  "cid": "canopen-en:CANopen-rev8-20260611:s003:c000",
+  "text": "當 Node ID 為 0x05 時，RPDO1 的 11 位元 CAN-ID 為 0x205 (0x200 + 0x05)。",
+  "reason": "numbers not in quote: ['0x205', '11']",
+  "quote_reproduced": null,
+  "where": {
+   "0x205": [
+    "NOWHERE"
+   ],
+   "11": [
+    "other-passage"
+   ]
+  },
+  "question": "在 DEXMART CANopen 通訊網路中，若某個驅動器節點的 Node ID 設定為 0x05，則其 RPDO1 與 Emergency（EMCY）的預定義 CAN-ID 分別是多少？"
+ },
+ {
+  "set": "dev",
+  "id": "g3d-022",
+  "status": "abstain",
+  "p": 1,
+  "cid": "canopen-en:CANopen-rev8-20260611:s003:c000",
+  "text": "當 Node ID 為 0x05 時，Emergency (EMCY) 的 CAN-ID 為 0x085 (0x080 + 0x05)。",
+  "reason": "numbers not in quote: ['0x085']",
+  "quote_reproduced": "081h~0FFh (080h+Node ID) CiA301 Emergency message Yes",
+  "where": {
+   "0x085": [
+    "NOWHERE"
+   ]
+  },
+  "question": "在 DEXMART CANopen 通訊網路中，若某個驅動器節點的 Node ID 設定為 0x05，則其 RPDO1 與 Emergency（EMCY）的預定義 CAN-ID 分別是多少？"
+ },
+ {
+  "set": "dev_neg",
+  "id": "dn-001",
+  "status": "answer",
+  "p": 2,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s067:c000",
+  "text": "根據其他型號（如 01-OMS1C-N010RE、01-M1S-K010R），錯誤暫存器僅由 error_reg_m0 組成。",
+  "reason": "numbers not in quote: ['01']",
+  "quote_reproduced": "Index Description Sub-Index Read or Write Data Type 參考值 備註",
+  "where": {
+   "01": [
+    "other-passage",
+    "table-row"
+   ]
+  },
+  "question": "讀 1001h 錯誤暫存器時，回傳值是由哪些錯誤旗標組成的？"
+ },
+ {
+  "set": "dev_neg",
+  "id": "dn-002",
+  "status": "answer",
+  "p": 13,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s038:c000",
+  "text": "在 DEV 驅動器中，當參數 09-26 設為 0 時，RPDO2 (1601h) 的 Sub-Index 00h 參考值為 03h，表示映射了 3 個項目。",
+  "reason": "numbers not in quote: ['3']",
+  "quote_reproduced": "1601h RPDO2 Mapping 00h Read/Write unsigned8 03h 表示最大有意義的 Sub-Index",
+  "where": {
+   "3": [
+    "other-passage"
+   ]
+  },
+  "question": "CANopen 參數 09-26 設 0 時，RPDO2（1601h）預設映射了幾個項目、映射什麼？"
+ },
+ {
+  "set": "dev_neg",
+  "id": "dn-003",
+  "status": "answer",
+  "p": 4,
+  "cid": "canopen-en:CANopen-rev8-20260611:s075:c000+canopen-en:CANopen-rev8-20260611:s075:c001",
+  "text": "In the MultiCMD PDO Mapping configuration (parameter 09-26 = 0), the RPDO4 mapping (1603h) has 2 entries, as indicated by sub-index 00h having a value of 02h.",
+  "reason": "numbers not in quote: ['2']",
+  "quote_reproduced": "1603h RPDO4 Mapping 00h Read/Write unsigned8 02h IndicatesmostlargeHasSub-Index",
+  "where": {
+   "2": [
+    "other-passage"
+   ]
+  },
+  "question": "In CANopen, with parameter 09-26 = 0, how many entries does the default RPDO4 mapping (1603h) have?"
+ },
+ {
+  "set": "dev_neg",
+  "id": "dn-003",
+  "status": "answer",
+  "p": 6,
+  "cid": "canopen-en:CANopen-rev8-20260611:s076:c000+canopen-en:CANopen-rev8-20260611:s076:c001",
+  "text": "In the CiA 402 EtherCAT PDO Mapping configuration (parameter 09-26 = 0), the RPDO4 mapping (1603h) has 1 entry, as indicated by sub-index 00h having a value of 01h.",
+  "reason": "numbers not in quote: ['1']",
+  "quote_reproduced": "1603h RPDO4 Mapping 00h Read/Write unsigned8 01h IndicatesmostlargeHasSub-Index",
+  "where": {
+   "1": [
+    "other-passage"
+   ]
+  },
+  "question": "In CANopen, with parameter 09-26 = 0, how many entries does the default RPDO4 mapping (1603h) have?"
+ },
+ {
+  "set": "dev_neg",
+  "id": "dn-003",
+  "status": "answer",
+  "p": 8,
+  "cid": "canopen-en:CANopen-rev8-20260611:s060:c001",
+  "text": "In the general PDO Mapping list for parameter 09-26 = 0 (section 13.2.2.1), the RPDO4 mapping (1603h) has 2 entries, as indicated by sub-index 00h having a value of 02h.",
+  "reason": "numbers not in quote: ['13.2', '2']",
+  "quote_reproduced": "1603h RPDO4 Mapping 00h Read/Write unsigned8 02h Number of Entries. The highest Sub-Index supported.",
+  "where": {
+   "13.2": [
+    "block-title-line",
+    "other-passage"
+   ],
+   "2": [
+    "other-passage"
+   ]
+  },
+  "question": "In CANopen, with parameter 09-26 = 0, how many entries does the default RPDO4 mapping (1603h) have?"
+ },
+ {
+  "set": "dev_neg",
+  "id": "dn-005",
+  "status": "abstain",
+  "p": 10,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s070:c001",
+  "text": "當參數 09-26 CANOpen PDO Mapping 選擇為 0 時，TPDO3（1A02h）的第 3 個映射項目（Sub-Index 03h）的參考值為 00000000h。",
+  "reason": "numbers not in quote: ['09', '26']",
+  "quote_reproduced": "1A02h TPDO3 Mapping 03h Read/Write unsigned32 00000000h",
+  "where": {
+   "09": [
+    "block-title-line",
+    "other-passage",
+    "table-row"
+   ],
+   "26": [
+    "block-title-line",
+    "other-passage"
+   ]
+  },
+  "question": "CANopen PDO Mapping 選 0 時，TPDO3（1A02h）的第 3 個映射項目是什麼？"
+ },
+ {
+  "set": "dev_neg",
+  "id": "dn-008",
+  "status": "abstain",
+  "p": 9,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s039:c001",
+  "text": "當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時，TPDO3 Mapping 的 Sub-Index 00h 參考值為 04h，表示有 4 個映射項目。",
+  "reason": "numbers not in quote: ['09', '26', '4']",
+  "quote_reproduced": "1A02h TPDO3 Mapping 00h Read/Write unsigned8 04h 表示最大有意義的 Sub-Index",
+  "where": {
+   "09": [
+    "block-title-line",
+    "other-passage"
+   ],
+   "26": [
+    "block-title-line",
+    "other-passage"
+   ],
+   "4": [
+    "NOWHERE"
+   ]
+  },
+  "question": "CANopen PDO Mapping 選 1 時，TPDO3 預設有幾個映射項目？"
+ },
+ {
+  "set": "dev_overlap",
+  "id": "do-029",
+  "status": "answer",
+  "p": 4,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s079:c000+canopen-zh:CANopen-rev8-20260115:s079:c001",
+  "text": "在 CIA402 CAN PDO Mapping 模式下，RPDO3 預設映射物件為 Index 6083h, Sub-Index 00h (map profile acceleration)。",
+  "reason": "numbers not in quote: ['00h', '6083h']",
+  "quote_reproduced": "當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+  "where": {
+   "00h": [
+    "other-passage",
+    "table-row"
+   ],
+   "6083h": [
+    "NOWHERE"
+   ]
+  },
+  "question": "DEV 在 09-26 = 0 時，RPDO3 預設映射哪些物件？"
+ },
+ {
+  "set": "dev_overlap",
+  "id": "do-029",
+  "status": "answer",
+  "p": 4,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s079:c000+canopen-zh:CANopen-rev8-20260115:s079:c001",
+  "text": "在 CIA402 CAN PDO Mapping 模式下，RPDO3 預設映射物件為 Index 6084h, Sub-Index 00h (map profile deceleration)。",
+  "reason": "numbers not in quote: ['00h', '6084h']",
+  "quote_reproduced": "當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+  "where": {
+   "00h": [
+    "other-passage",
+    "table-row"
+   ],
+   "6084h": [
+    "NOWHERE"
+   ]
+  },
+  "question": "DEV 在 09-26 = 0 時，RPDO3 預設映射哪些物件？"
+ },
+ {
+  "set": "dev_proto",
+  "id": "dp-026",
+  "status": "abstain",
+  "p": 4,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s079:c002",
+  "text": "TPDO1 的 Subindex 1 預設映射物件為 status word (0x60410010)。",
+  "reason": "numbers not in quote: ['1']",
+  "quote_reproduced": "1A00h TPDO1 Mapping 01h Read/Write unsigned32 60410010h map status word",
+  "where": {
+   "1": [
+    "other-passage",
+    "table-row"
+   ]
+  },
+  "question": "CIA402 CAN PDO Mapping 的 TPDO1 預設放了哪些物件？"
+ },
+ {
+  "set": "dev_proto",
+  "id": "dp-026",
+  "status": "abstain",
+  "p": 4,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s079:c002",
+  "text": "TPDO1 的 Subindex 2 預設映射物件為 mode of operation display (0x60610008)。",
+  "reason": "numbers not in quote: ['2']",
+  "quote_reproduced": "1A00h TPDO1 Mapping 02h Read/Write unsigned32 60610008h map mode of operation display",
+  "where": {
+   "2": [
+    "other-passage"
+   ]
+  },
+  "question": "CIA402 CAN PDO Mapping 的 TPDO1 預設放了哪些物件？"
+ },
+ {
+  "set": "dev_proto",
+  "id": "dp-026",
+  "status": "abstain",
+  "p": 4,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s079:c002",
+  "text": "TPDO1 的 Subindex 3 預設映射物件為 actual position (0x60640020)。",
+  "reason": "numbers not in quote: ['3']",
+  "quote_reproduced": "1A00h TPDO1 Mapping 03h Read/Write unsigned32 60640020h map actual position",
+  "where": {
+   "3": [
+    "block-title-line",
+    "other-passage"
+   ]
+  },
+  "question": "CIA402 CAN PDO Mapping 的 TPDO1 預設放了哪些物件？"
+ },
+ {
+  "set": "dev_proto",
+  "id": "dp-061",
+  "status": "answer",
+  "p": 1,
+  "cid": "cia402:CIA402-rev1-20260918:s049:c000",
+  "text": "若計時時間超過 Following error time out (6066h)，Status word bit 13 (following error) 會被設為 1，即觸發跟隨誤差位元。",
+  "reason": "numbers not in quote: ['6066h']",
+  "quote_reproduced": "6065h Following error window (跟隨誤差窗口) Unsigned32(rw) 允許的位置誤差範圍 使用者定義位置單位 Position actual value 超出 Position demand ± 此值會開始計時, 計時時間超過 Following error time out (跟隨誤差逾時) 時, Status word bit 13(following error)會被設為 1",
+  "where": {
+   "6066h": [
+    "other-passage",
+    "table-row"
+   ]
+  },
+  "question": "Following error window 6065h 是怎麼觸發跟隨誤差位元的？"
+ },
+ {
+  "set": "dev_proto",
+  "id": "dp-075",
+  "status": "answer",
+  "p": 2,
+  "cid": "canopen-zh:CANopen-rev8-20260115:s067:c000",
+  "text": "單馬達型號（如 01-OMS1C-N010RE）的參考值為 00000007h，代表馬達狀態。",
+  "reason": "numbers not in quote: ['01']",
+  "quote_reproduced": "1002h Manufacturer status register 製造商狀態暫存器 00h Read Only unsigned32 00000007h Motor State",
+  "where": {
+   "01": [
+    "other-passage",
+    "table-row"
+   ]
+  },
+  "question": "1002h 製造商狀態暫存器的參考值是多少？各 byte 代表什麼？"
+ }
+]

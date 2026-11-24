@@ -1,0 +1,6 @@
+kept claims whose quote has a caption line above its table (A2 triggers): 0
+sect mutants 4 impl=4
+A NEW ACCEPT ('dn-005', '9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下', '0->09', 'DEV 系列在 CANopen PDO Mapping 選 09 時，TPDO3 的第 3 個映射項目（Sub-Index 03h）為 M2: Duty。')
+A NEW ACCEPT ('dn-005', '9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下', '0->26', 'DEV 系列在 CANopen PDO Mapping 選 26 時，TPDO3 的第 3 個映射項目（Sub-Index 03h）為 M2: Duty。')
+A NEW ACCEPT ('dn-005', '9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下', '3->09', 'DEV 系列在 CANopen PDO Mapping 選 0 時，TPDO3 的第 09 個映射項目（Sub-Index 03h）為 M2: Duty。')
+A NEW ACCEPT ('dn-005', '9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下', '3->26', 'DEV 系列在 CANopen PDO Mapping 選 0 時，TPDO3 的第 26 個映射項目（Sub-Index 03h）為 M2: Duty。')
