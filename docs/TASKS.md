@@ -66,7 +66,9 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 503806f，只在 CPU 上驗證：數字核對放行「寫出算式、數字都在引文或題目、重算相符」的 claim，並標「計算結果」；提示詞加「計算值寫出算式」。反例全部仍被擋下；dev150／dev_proto 閘門 0 變；測試 224 過、1 既有失敗；reviewer 三輪，最後判可合併。重放舊回覆：放行 0 題，因為舊回覆都沒寫算式。b2／b3 不做，理由見結果檔。殘留：運算元單位不比對（與舊規則相同）。
 - [x] 操作員 2026-11-24 09:40 同意：現在開一場 GPU（開發回歸＋dev_proto＋mvp10 事實＋flow1 情境，思考關）、出 Gate-3 新封存題（進場條件成立才跑）。另：「不要為了達標喂答案或是刻意修改標準」。
 - 操作員 2026-11-24 11:55「請你負責這專案並持續優化這專案自動分配模型跟effort 我6點下班」。12:00 開三條（模型／effort 由 PM 定）：
-  - [ ] dev_neg 負例開發題約 40 題（CLARIFY 16／ABSTAIN 14／PASS 對照 10；新出題者，Opus high）→ `eval/proto/dev_neg.jsonl`
+  - [x] dev_neg 負例開發題 40 題 2026-11-24（6b5489b、70220ab；CLARIFY 16／ABSTAIN 14／PASS 10；引文 312 逐字、PDF 抽查 8 題 0 找不到；expected 未經第二人審）→ `eval/proto/dev_neg.jsonl`
+    - 出題者發現：dp-025 依系列不同 → PM 改 CLARIFY（haiku-worker）；待工程部確認：Inhibit time 0.1 µs／0.1 ms 在 DEV／BVP 與 M0X／OMSX 間對調；CANopen 手冊 TwinCAT 範例鮑率參數 09-22 vs DEV 通訊手冊 09-20；LC1 RS485 鮑率 09-20 可設 230400 vs 規格書 115200。
+  - [ ] dev_sel 選型開發題約 40 題（Fable 線 B；新出題者，Opus high）→ `eval/sel/dev_sel.jsonl`
   - [ ] S3b 引用範圍核對（開關 `DEXRAG_S3B` 預設關；第 1 場回覆重放＋今晚開發場啟動器，Opus high）→ `docs/briefs/2026-11-24/s3b.result.md`
   - [ ] 第 1 場封存組錯誤與未答分類（sealed-judge，只回題號與類別）→ `docs/gpu1-miss-classes-2026-11-24.md`
 - [x] 2026-11-24 GPU 開發場 1（8f3343a＝批 1＋批 2；09:32–11:31，1.97 h，約 US$6.4 估計，stopped）→ `docs/briefs/2026-11-24/gpu_dev1.result.md`
