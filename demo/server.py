@@ -39,6 +39,7 @@ import llm1_host  # noqa: E402
 import mvp3_gpu  # noqa: E402
 import mvp4  # noqa: E402
 import retrieve  # noqa: E402
+import scope  # noqa: E402
 import truth_check  # noqa: E402
 
 DEMO_DIR = Path(__file__).resolve().parent
@@ -123,30 +124,13 @@ class ReplayLLM:
 # Batch-1 b1 (Fable 2026-11-24): the CANopen manual is shared by the drives (its object dictionary, PDO mapping and EMCY
 # chapters apply to them), so a question naming a drive also searches it; the reranker orders the two.
 SHARED_MANUALS = ("canopen",)
-PROTOCOL_FAMILIES = frozenset({"canopen", "cia402", "omx"})  # as reason._NON_PRODUCT_FAMILIES
 
 
 def search_route(route: list[str]) -> list[str]:
     """The search filter for a routed question: the named families, plus SHARED_MANUALS when one of them is a product."""
-    if not any(f not in PROTOCOL_FAMILIES for f in route):
+    if not any(f not in scope.PROTOCOL_FAMILIES for f in route):
         return list(route)
     return list(route) + [f for f in SHARED_MANUALS if f not in route]
-
-
-def _product_chapters() -> dict[str, re.Pattern]:
-    """Registry canopen.product_chapters: series name -> its families, as a pattern per family set."""
-    spec = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"].get("canopen", {}).get("product_chapters", {})
-    return {name: (re.compile(rf"(?<![0-9A-Za-z]){re.escape(name)}(?![0-9A-Za-z])"), frozenset(fams)) for name, fams in spec.items()}
-
-
-def shared_passage_ok(chunk: dict, route: list[str], chapters: dict) -> bool:
-    """Batch-1 b1 (reviewer 2026-11-24): a shared-manual chunk in another product's chapter (the canopen manual's DEV /
-    BVP / M0X / OMSX object dictionaries) is not evidence for the named product, so it is left out."""
-    if chunk.get("product_id") not in SHARED_MANUALS or chunk.get("product_id") in route:
-        return True
-    top = (chunk.get("section_path") or [""])[0]
-    named = [fams for rx, fams in chapters.values() if rx.search(top)]
-    return not named or any(fams & set(route) for fams in named)
 
 
 def own_manual_first(hits: list, route: list[str]) -> list:
@@ -275,7 +259,8 @@ class DemoEngine:
 
     def retrieve_chunks(self, question: str) -> tuple[list[str], list[str], list[dict]]:
         """Run rule routing, live T48 retrieval, widen, and exact prepending. The returned route is the families the
-        question names; the search also covers the shared protocol manual when it names a product (Batch-1 b1)."""
+        question names; the search also covers the shared protocol manual when it names a product (Batch-1 b1), and then
+        every passage, Lookup rows included, must be in the named scope (Simplify-1 S2, scope.in_scope)."""
         route = self.rule.route(question)
         if not route:
             return [], [], []
@@ -292,16 +277,19 @@ class DemoEngine:
                 self.colb.scores[qk] = self.stored_colb[qk]
             else:
                 self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
-            search = self.forced[0]
-            if search == route:
+            names = scope.named(question, route)
+            product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
+            if not product:  # only protocols named: as before, no filter
                 hits = self.ix.search(question, 10)
-            else:  # the same reranked order, cut to 10 after leaving out other products' chapters
-                chapters = _product_chapters()
-                hits = [h for h in self.ix.search(question, mvp3_gpu.N) if shared_passage_ok(h[1], route, chapters)][:10]
+            else:  # Simplify-1 S2: the same reranked order, cut to 10 after leaving out passages of other products
+                hits = [h for h in self.ix.search(question, mvp3_gpu.N) if scope.in_scope(h[1], names)][:10]
             hits = own_manual_first(hits, route)
             top10 = [c["chunk_id"] for _, c in hits]
             ids = mvp4.widen(top10, self.by_id)
-            ids = mvp4.exact(question, route, ids, self.by_id) + ids
+            exact = mvp4.exact(question, route, ids, self.by_id)
+            if product:  # S2: the Lookup rows too
+                exact = [x for x in exact if scope.in_scope(mvp4.passage(x, self.by_id), names)]
+            ids = exact + ids
             passages = [mvp4.passage(c, self.by_id) for c in ids]
             return route, ids, passages
         finally:
@@ -409,10 +397,9 @@ class DemoEngine:
             r0 = time.perf_counter()
             route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
             inferred = None
-            if not route and retrieved is None:  # Answer-1 A3: no product named -> search all, maybe one scope
-                import infer_scope
-                inferred = infer_scope.infer(self, question)
-                if inferred["scope"]:
+            if not route and retrieved is None:  # Simplify-1 S3: nothing named -> the top passage decides
+                inferred = scope.unnamed(self, question)
+                if inferred["gate"] == "generic":
                     route, passages = list(inferred["families"]), inferred["passages"]
             retrieval_s = time.perf_counter() - r0
             if not route:
@@ -427,16 +414,18 @@ class DemoEngine:
                 ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
             # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
             trace = {"route": list(route), "gate": inferred["gate"] if inferred else (None if route else "no_route"),
-                     "searched": inferred["searched"] if inferred else None,
+                     "searched": inferred["searched"] if inferred else None, "top": inferred["top"] if inferred else None,
                      "chunk_ids": [p.get("chunk_id") for p in passages] if route else [], "status": ans["status"],
                      "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text")}
                                  for d in ans.get("dropped") or []]}
-            if inferred and inferred["scope"]:
-                if ans["status"] == "answer":
-                    ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
+            if inferred and inferred["gate"] == "generic":
+                if ans["status"] == "answer":  # the lead names the manuals the claims cite
+                    cited = {scope.family({"doc_id": cl["cite"][0]}) for cl in ans.get("claims", [])}
+                    fams = [f for f in inferred["families"] if f in cited] or list(inferred["families"])
+                    ans = {**ans, "reply": scope.lead(fams, mvp4.lang(question))
                            + "\n" + ans["reply"],  # as reason.ask_live: a "我用 X" reply finds the question again
-                           "state": {"pending": question, "candidates": list(inferred["families"]), "inferred": True}}
-                else:  # the inferred scope gave no answer: the ask-back as before
+                           "state": {"pending": question, "candidates": fams, "inferred": True}}
+                else:  # no sentence kept: the ask-back as before
                     ans = mvp4.answer({"id": "live", "question": question}, None, None)
             total_s = time.perf_counter() - t0
 

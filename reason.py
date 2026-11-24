@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 import cases
 import mvp4
 import retrieve
+import scope
 import spec_v3
 
 ROOT = Path(__file__).resolve().parent
@@ -947,7 +948,7 @@ def _all_product_ids() -> list[str]:
 
 # Rule-router destinations for protocol questions are not product families and
 # must never be inferred as the scope of a product manual.
-_NON_PRODUCT_FAMILIES = frozenset({"canopen", "cia402", "omx"})
+_NON_PRODUCT_FAMILIES = scope.PROTOCOL_FAMILIES
 
 
 def _retrieve_all_products(engine, question: str):
