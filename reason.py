@@ -257,7 +257,7 @@ def selection_params(question: str, llm, loose: bool = False) -> dict | None:
 
 # --- Select-2: every condition of a selection question, or a hand-off (reviews/2026-11-24-fable-plan-to-1127.md B) ---
 # A clause boundary; "and" before a number joins a range ("between 30 A and 50 A").
-CLAUSE_SPLIT = re.compile(r"[，,；;。？?！!、\n]|而且|並且|但是|且|(?<![A-Za-z])(?:but|and)(?![A-Za-z])(?!\s*[+−-]?\d)", re.I)
+CLAUSE_SPLIT = re.compile(r"[，,；;。？?！!、\n]|而且|並且|但是|(?<!不)但|且|(?<![A-Za-z])(?:but|and)(?![A-Za-z])(?!\s*[+−-]?\d)", re.I)
 _NUM = r"[+−-]?\d+(?:\.\d+)?"
 # Units the spec table can compare, and units of quantities it does not hold (a number with one is a condition the
 # table cannot check). Longest spellings first.
@@ -301,8 +301,14 @@ NEGATION_WORD = re.compile(rf"不(?:要|能|可|需|用|必|想|含|帶|支援|�
 # The question asks which models (「有哪些驅動器」「Which drives」), not which parameters or steps: only then is an
 # unparsed condition a final hand-off.
 MODEL_ASK = re.compile(r"(?:哪|which)[^，,。？?；;]{0,12}?(?:型號|驅動器|機種|機型|款|產品|系列|drives?|models?|products?)"
-                       r"(?!\s*(?:的\s*)?(?:參數|parameters?))|"
+                       r"(?!\s*(?:的\s*)?(?:參數|parameters?))|(?:型號|驅動器|機種|機型|產品)[^。？?]{0,12}?哪(?:些|款|幾款|個|一款)|"
                        r"(?<![A-Za-z])(?:all|every|any)\s+(?:listed\s+)?models?|所有型號", re.I)
+# 「不需要 X」 is not a filter (a model with X still fits); 「不要／不能 X」 leaves X out (dev_sel README, negated items).
+IGNORE_WORD = re.compile(r"不需要|不需|不用|不必|無需|無須|(?<![A-Za-z])(?:no\s+need|(?:don't|do\s+not|doesn't|does\s+not)\s+need|"
+                         r"not\s+(?:required|needed|necessary))(?![A-Za-z])", re.I)
+EXCLUDE_WORD = re.compile(rf"(?:不要|不能|不可|不想|不含|不帶){_BOUND_AFTER_NOT}|排除|除了|"
+                          r"(?<![A-Za-z])(?:exclude|except|other\s+than|without|no)(?![A-Za-z])"
+                          r"(?!\s+(?:more|less|higher|lower|greater))", re.I)
 A_NOT_A = re.compile(r"(\w)不\1|有沒有|是否")  # 「能不能接」「可不可以」「有沒有」 ask yes or no; they negate nothing
 ENC_QUALIFIER = re.compile(r"([A-Za-z0-9+\-]+|雙|輔助|第二|兩個|兩組|多圈|單圈|光學|光電|外接|額外)\s*(?:編碼器|encoders?)", re.I)
 ENC_FILLER = {"a", "an", "the", "any", "with", "has", "have", "its", "motor", "and", "or", "of", "one", "use", "uses"}
@@ -323,6 +329,24 @@ def _atoms(text: str) -> list[dict]:
             continue
         out.append(atom)
     return out
+
+
+def _exclusion(text: str, atoms: list[dict]) -> dict | None:
+    """The condition a 「不要／不能／without」 clause leaves out: one feedback or interface value word (models whose
+    table row prints it are excluded), or cooling (ratings reached only with extra cooling do not count). None when
+    the clause leaves out anything else: the parser cannot check it, so the question hands off."""
+    if atoms or UNSUPPORTED_ATTR.search(text):
+        return None
+    if COOLING_WORD.search(text):
+        return {"field": "cooling"}
+    for field in ("feedback", "interfaces"):
+        found = spec_v3.value_tags(text, field)
+        specific = [t for t, _ in found if t != "ENC"]
+        if len(specific) > 1:
+            return None
+        if found:
+            return {"field": field, "tags": specific[:1] or ["ENC"], "value": next((t for _, t in found if t), "")}
+    return None
 
 
 def _read_spans(text: str) -> list[tuple[int, int]]:
@@ -389,7 +413,7 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
     if p0 is None and not MODEL_ASK.search(question) or p0 is None and re.search(
             r"警報|報警|故障|錯誤|保護|低電壓|undervoltage|alarm|fault|exception|trip timing|閾值|threshold", question, re.I):
         return None
-    conds, unparsed = [], []
+    conds, unparsed, excludes = [], [], []
     supply_tags: list[str] = []
     atoms_all = _atoms(question)
     for clause in _clauses(question):
@@ -398,8 +422,18 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
         tags = {f: spec_v3.value_tags(text, f) for f in ("interfaces", "feedback", "supply_voltage")}
         ip = re.search(r"(?<![A-Za-z])IP\s*\d{2}(?!\d)", text, re.I)
         named = bool(atoms or ip or any(tags.values()))
-        if NEGATION_WORD.search(A_NOT_A.sub("", text)):
-            unparsed.append(text.strip())  # a negated condition is not read as a positive one
+        plain = A_NOT_A.sub("", text)
+        if IGNORE_WORD.search(plain):
+            continue  # 「不需要 STO」: not a filter; a model with STO still fits (Select-2 s4)
+        if EXCLUDE_WORD.search(plain):
+            ex = _exclusion(text, atoms)  # 「不要編碼器機種」「不能加風扇」: models with it are left out (s4)
+            if ex:
+                excludes.append(ex)
+            else:
+                unparsed.append(text.strip())
+            continue
+        if NEGATION_WORD.search(plain):
+            unparsed.append(text.strip())  # other negations (「馬達沒有霍爾」) are not read as a condition
             continue
         bad = UNSUPPORTED_ATTR.search(text)
         if bad:
@@ -463,14 +497,22 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
             c["supply"] = {"volts": [a["lo"] for a in ac],
                            "phases": [t for t in ac[0].get("tags", ()) if t in ("1PH", "3PH")]}
         conds = [c for c in conds if c not in ac]
-    if not conds and not unparsed:
-        return {"conds": [p0], "unparsed": []} if p0 else None
-    if len(conds) == 1 and not unparsed and p0 and p0["field"] == conds[0]["field"]:
+    if any(e["field"] == "cooling" for e in excludes):
+        rating = [c for c in conds if c["field"] in spec_v3.RATING_FIELDS]
+        if rating:
+            for c in rating:
+                c["no_cooling"] = True  # ratings printed with extra cooling are not evidence
+        else:
+            unparsed.append("散熱" if mvp4.lang(question) == "zh" else "cooling")
+        excludes = [e for e in excludes if e["field"] != "cooling"]
+    if not conds and not unparsed and not excludes:
+        return {"conds": [p0], "unparsed": [], "exclude": []} if p0 else None
+    if len(conds) == 1 and not unparsed and not excludes and p0 and p0["field"] == conds[0]["field"]:
         # one condition: selection_params' reading, unchanged (plus the supply a power rating is asked under)
         conds = [{**p0, **({"supply": conds[0]["supply"]} if "supply" in conds[0] else {})}]
     unparsed = list(dict.fromkeys(unparsed))
     unparsed = [u for u in unparsed if not any(v != u and v in u for v in unparsed)]  # "EnDat" inside "EnDat 編碼器"
-    return {"conds": conds, "unparsed": unparsed}
+    return {"conds": conds, "unparsed": unparsed, "exclude": excludes}
 
 
 def _unparsed_reply(question: str, unparsed: list[str]) -> dict:
@@ -481,6 +523,24 @@ def _unparsed_reply(question: str, unparsed: list[str]) -> dict:
              f"規格表沒有比對到{what}{'這些' if len(unparsed) > 1 else '這個'}條件，無法完成選型比對；請轉給工程部確認。")
     return {"status": "abstain", "route": "selection", "reply": reply, "claims": [], "final": True,
             "unparsed": unparsed}
+
+
+def _excluded(universe: list[dict], ex: dict) -> dict:
+    """select()-shaped result of a 「不要 X」 condition: a model fails when a table row of the field prints X, meets
+    when its rows of that field print something else, and is not judged when it has no row of that field."""
+    out = {"meets": [], "fails": [], "missing": [], "unlisted": []}
+    want = set(ex["tags"])
+    for prod, model in sorted({(r["product"], r["model"]) for r in universe if r["kind"] == "universe"}):
+        rs = [r for r in universe if r["kind"] == "spec" and r["product"] == prod and r["field"] == ex["field"]
+              and spec_v3.covers(r, model)]
+        hit = [r for r in rs if want <= spec_v3.record_tags(r)]
+        if not rs:
+            out["missing"].append((prod, model))
+        elif hit:
+            out["fails"].append({"product": prod, "model": model, "evidence": hit})
+        else:
+            out["meets"].append({"product": prod, "model": model, "evidence": rs})
+    return out
 
 
 def _intersect(universe: list[dict], conds: list[dict], results: list[dict]) -> dict:
@@ -543,8 +603,8 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
                 "unparsed": parsed["unparsed"]}
     if parsed["unparsed"]:
         return _unparsed_reply(question, parsed["unparsed"])
-    conds = parsed["conds"]
-    p = conds[0]
+    conds, excludes = parsed["conds"], parsed.get("exclude", [])
+    p = conds[0] if conds else {"field": excludes[0]["field"], "lo": None, "hi": None, "mode": "has_field"}
     if full_matches:
         # A full code establishes the series, so a sibling suffix can expand
         # within that series without pulling in another series sharing it.
@@ -563,10 +623,15 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
         c = dict(c)
         supply = c.pop("supply", None)
         condition = f"{supply['volts'][0]:g}VAC" if supply else None
-        return spec_v3.select(universe, **c, condition=condition)
-    multi = len(conds) > 1
+        recs_c = universe
+        if c.pop("no_cooling", False):  # 「不能加散熱」: a rating printed with extra cooling is not evidence (s4)
+            recs_c = [r for r in universe if not (r["kind"] == "spec" and r["field"] == c["field"] and
+                                                  COOLING_WORD.search(spec_v3.cell(r)))]
+        return spec_v3.select(recs_c, **c, condition=condition)
+    multi = len(conds) > 1 or bool(excludes)
     if multi:
-        result = _intersect(universe, conds, [lookup(c) for c in conds])
+        result = _intersect(universe, conds + excludes,
+                            [lookup(c) for c in conds] + [_excluded(universe, e) for e in excludes])
     else:
         result = lookup(p)
         for m in result["meets"]:
@@ -580,7 +645,7 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
                      f"所問的 {p['lo']:g} V 在下列型號的供電範圍內：")
     for m in result["meets"][:3]:
         parts = []
-        for cond, row in zip(conds, m["rows"]):
+        for cond, row in zip(conds, m["rows"][:len(conds)]):
             e = _evidence_row(row, cond)
             parts.append((f"{m['model']}：{e['value']}", e))
         if not all(entails(llm, e["quote"], text, question, model=m["model"]) for text, e in parts):

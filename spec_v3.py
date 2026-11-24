@@ -149,6 +149,25 @@ def covers(rec: dict, model: str) -> bool:
     return rec["model"] == model or rec["model"] == "all"
 
 
+# A rating printed with its condition: cooling, a time limit, a supply line, a channel (Select-2 s4/s5).
+RATING_FIELDS = ("rated_current", "peak_current", "rated_power")
+QUALIFIER = re.compile(r"with|for\s+\d|cooling|\bsec|秒|散熱|phase|相|VAC|VDC|單路|per\s+channel", re.I)
+
+
+def cell(r: dict) -> str:
+    """The printed text of a rating: the quote's table cell holding the record's number when that cell carries a
+    condition the drafted value leaves out ("30A (with extra cooling)", "45 for 10 sec"); otherwise the value.
+    The quote is verified on its page, so the condition shown is printed text, not the drafted conditions field."""
+    value = r.get("value", "")
+    if r.get("field") not in RATING_FIELDS or r.get("min") is None:
+        return value
+    for c in re.split(r"\||<br>", r.get("quote", "")):
+        c = c.strip()
+        if num_in(float(r["min"]), mvp_index.ws(c)):
+            return c if QUALIFIER.search(c) and not QUALIFIER.search(value) else value
+    return value
+
+
 def select(recs: list[dict], field: str, lo: float | None = None, hi: float | None = None,
            mode: str = "contains", value: str | None = None, condition: str | None = None,
            tags: list[str] | None = None) -> dict:
