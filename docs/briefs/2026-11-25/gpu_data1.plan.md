@@ -138,10 +138,19 @@ DEXRAG_MVP=3 python3 eval/flow1/data1_report.py      # 預設 --run gpu_job/data
   | 檔案 | 內容 |
   |---|---|
   | `dev_table.jsonl` | 新題組，全部 40 題 |
-  | `dev.changed.jsonl`、`dev_proto.changed.jsonl`、`dev_neg.changed.jsonl`、`dev_overlap.changed.jsonl`、`dev_sel.changed.jsonl` | 與 dev2 比，**題目文字或回覆文字**有變、或 dev2 沒有的題目 |
+  | `dev.changed.jsonl`、`dev_proto.changed.jsonl`、`dev_neg.changed.jsonl`、`dev_overlap.changed.jsonl`、`dev_sel.changed.jsonl` | 與 dev2 比：dev2 沒有的題目、**題目文字**改過、**答案鍵**改過、或**回覆文字**不同 |
 
-  - 題目比對用 `dacc7ab` 當時追蹤的版本。dev2 之後 dev_overlap、dev_proto、dev_neg、dev_table 都有 commit；以現有檔案比對，dev_neg 有 1 題（dn-031）題目文字改過，所以算 changed。
-  - 沒列出的題目，回覆與 dev2 逐字相同，沿用既有判決。
+  - 「答案鍵改過」的判定：題目列（不含 `notes`）與 `dacc7ab` 追蹤的版本不同，或與 dev2 評審實際拿到的列（`gpu_job/dev2/judge_input/<列>.jsonl` 內嵌的欄位；評審列沒有 `lang`，只比對評審有拿到的欄位）不同。
+  - dev2 之後實際改過的題目（離線逐欄比對 `dacc7ab`→HEAD）：
+    - do-018：key、gold、expected。
+    - dp-025、dp-076、dp-078：expected，其中 dp-076、dp-078 也改了 gold。
+    - dn-002～dn-008：expected。
+    - dn-015：gold。
+    - dn-031：題目文字。
+  - 這 13 題就算回覆與 dev2 逐字相同，也一定送評。dev_sel、dev150 等沒有改。
+  - dev_proto／dev_neg 的既有判決來自 S3b 場（aa54a7d）；aa54a7d→dacc7ab 之間這兩組沒有 commit，所以比對基準相同。
+  - 沒列出的題目代表題目、答案鍵、回覆三者都與 dev2 相同，沿用該回覆既有的判決。
+  - 冒煙（拿 dev2 輸出當本場）：changed 檔正好是上述 13 題（dev_overlap 1、dev_proto 3、dev_neg 9），其餘 0。
 
 ## 九、離線驗證（本機實測；不是 GPU 結果）
 
@@ -153,7 +162,7 @@ DEXRAG_MVP=3 python3 eval/flow1/data1_report.py      # 預設 --run gpu_job/data
 | 實際 dry-run（worktree `3ec7499`） | 通過：索引等於 proof、六列與題數、估時 97 分、pack 與 engine 一致（`engine files equal the packed commit`）、上傳清單檢查通過，沒有連線或上傳 |
 | 主機索引檢查模擬 | 把 `upd1_index.tgz` 解到新目錄跑 `sha256sum -c`，45 檔全部 OK；改一個檔即 FAILED。包內 chunks 雜湊 `72389781…`，沒有向量快取 |
 | 引擎 CPU 冒煙 | 在解開的 `3ec7499` engine 上，用假編碼器、假 reranker 載入 DemoEngine：1834 段，9.6 s；dev150 5 題＋dev_table 5 題都取到段落，dt-003 帶 3 筆 Lookup 列。排序沒有意義，只證明新索引能被引擎載入 |
-| 報告腳本冒煙 | 拿 dev2 的真實輸出同時當本場與前一場：數字與 `gpu_dev2.result.md` 一致（dev150 answer 121／abstain 15／clarify 14；dev_sel correct 16、partial 1、handoff 23，R1/R2/R4/FN 0；dev_overlap gold 命中 14＋8、陷阱 do-029）；changed 檔只有題目改過的 dn-031；舊索引的 chunks、lookup、spec 正確判為「不等於 data1 proof」 |
+| 報告腳本冒煙 | 拿 dev2 的真實輸出同時當本場與前一場：數字與 `gpu_dev2.result.md` 一致（dev150 answer 121／abstain 15／clarify 14；dev_sel correct 16、partial 1、handoff 23，R1/R2/R4/FN 0；dev_overlap gold 命中 14＋8、陷阱 do-029）；changed 檔正好是題目或答案鍵改過的 13 題；舊索引的 chunks、lookup、spec 正確判為「不等於 data1 proof」 |
 | CAN guard | 第一版用 stdin 餵 Python（`python3 - <<PY`），guard 因此掃整份腳本並拒絕。已改成具名腳本 `data1_index_check.py`，指令本身沒有改寫；之後 dry-run 由 guard 放行，代表 PM 在 Claude 裡也能執行 |
 
 **尚未驗證（要等 GPU 場）**：

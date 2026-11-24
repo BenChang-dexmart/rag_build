@@ -8,9 +8,12 @@ Reads the session's rows (<run>/<row>/matrix.jsonl, provenance.json, ../job.log)
 run on the old index). Writes <out>/report/data1_report.json, <out>/report/data1_report.md, the mechanics of
 dev_proto / dev_neg (eval/proto/gpu_report.py, <out>/report/<set>/) and <out>/judge_input/:
   dev_table.jsonl            every dev_table item (new set: nothing judged before)
-  <row>.changed.jsonl        dev, dev_proto, dev_neg, dev_overlap, dev_sel: the items whose (question text, reply text)
-                             differs from dev session 2's (question text as tracked at --prev-commit). An item not
-                             listed keeps its dev2 text, so the verdict that text already has carries over.
+  <row>.changed.jsonl        dev, dev_proto, dev_neg, dev_overlap, dev_sel: the items that are new, whose question
+                             text changed, whose answer key changed (the question row without `notes` differs from the
+                             one tracked at --prev-commit, or from the one dev2's judges were given in
+                             <prev>/../judge_input/<row>.jsonl when that file has the item), or whose reply text differs
+                             from dev session 2's. An item not listed has the same question, key and reply as in dev2,
+                             so the verdict that reply already has carries over.
 Rows hold the question-file fields (no `notes`), the system's status, flow.next and reply, and the cited
 (doc_id, pages, quote); no run or version name.
 
@@ -147,8 +150,27 @@ def judge_row(row: str, q: dict, r: dict) -> dict:
     return {**{k: v for k, v in q.items() if k != "notes"}, **sysf, "cited": cited(reply)}
 
 
-def changed(row: str, got: dict[str, dict], prev: dict[str, dict], now_q: dict, prev_q: dict) -> tuple[list, dict]:
-    """The items whose (question text, reply text) differs from dev2's; reasons counted."""
+SYSTEM_FIELDS = ("status", "next", "reply", "cited", "claims", "label", "set")
+
+
+def key(q: dict | None) -> dict | None:
+    return None if q is None else {k: v for k, v in q.items() if k != "notes" and k not in SYSTEM_FIELDS}
+
+
+def judged_keys(prev: Path, row: str) -> dict[str, dict]:
+    """The question rows dev2's judges were given for this row (judge_input/<row>.jsonl or .changed.jsonl), if any."""
+    out = {}
+    for name in (f"{row}.jsonl", f"{row}.changed.jsonl"):
+        f = prev.parent / "judge_input" / name
+        if f.exists() and row != "dev":  # dev rows carry no key fields
+            out.update({q["id"]: q for q in jsonl_text(f.read_text("utf-8"))})
+    return out
+
+
+def changed(row: str, got: dict[str, dict], prev: dict[str, dict], now_q: dict, prev_q: dict,
+            judged: dict[str, dict] | None = None) -> tuple[list, dict]:
+    """The items that are new, or whose question text, answer key or reply text differs from dev2's; reasons counted."""
+    judged = judged or {}
     out, why = [], Counter()
     for i, r in sorted(got.items()):
         s = r.get("set") or row
@@ -162,6 +184,9 @@ def changed(row: str, got: dict[str, dict], prev: dict[str, dict], now_q: dict, 
             reason = "new"
         elif pq["question"] != q["question"]:
             reason = "question_changed"
+        elif key(pq) != key(q) or (i in judged and any(q.get(k) != v for k, v in key(judged[i]).items())):
+            # (the judges' rows may leave fields out, e.g. lang: only the fields they were given are compared)
+            reason = "key_changed"
         elif ((old.get("reply") or {}).get("reply") or "") != text:
             reason = "reply_changed"
         else:
@@ -198,7 +223,7 @@ def main() -> None:
             write_jsonl(jin / f"{row}.jsonl", items)
             report["changed_vs_dev2"][row] = {"new_set_all_items": len(items)}
         else:
-            items, why = changed(row, got, prev, now_q, prev_q)
+            items, why = changed(row, got, prev, now_q, prev_q, judged_keys(a.prev, row))
             write_jsonl(jin / f"{row}.changed.jsonl", items)
             report["changed_vs_dev2"][row] = why
     walls = [r["wall_s"] for row in ROWS for r in rows(a.run / row / "matrix.jsonl").values() if isinstance(r.get("wall_s"), (int, float))]

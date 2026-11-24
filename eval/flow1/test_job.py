@@ -924,9 +924,15 @@ class TestData1Report(unittest.TestCase):
         prev_q = {"dev_neg": {"a": q("a", "Q"), "b": q("b", "Q2"), "c": q("c", "Q")}}
         got = {"a": r("same"), "b": r("same"), "c": r("new text"), "d": r("x")}
         prev = {"a": r("same"), "b": r("same"), "c": r("old text")}
-        items, why = d1.changed("dev_neg", got, prev, now, prev_q)
-        self.assertEqual(why, {"same": 1, "question_changed": 1, "reply_changed": 1, "new": 1})
-        self.assertEqual([x["id"] for x in items], ["b", "c", "d"])
+        now["dev_neg"]["e"], prev_q["dev_neg"]["e"] = q("e", "Q"), q("e", "Q") | {"expected_gate": "ABSTAIN"}  # key fixed
+        now["dev_neg"]["f"], prev_q["dev_neg"]["f"] = q("f", "Q"), q("f", "Q") | {"notes": "only the notes"}
+        now["dev_neg"]["g"], prev_q["dev_neg"]["g"] = q("g", "Q"), q("g", "Q")  # key fixed after dev2 ran, before judging
+        got.update(e=r("same"), f=r("same"), g=r("same"))
+        prev.update(e=r("same"), f=r("same"), g=r("same"))
+        judged = {"g": q("g", "Q") | {"expected_gate": "CLARIFY", "status": "answer", "reply": "same"}}
+        items, why = d1.changed("dev_neg", got, prev, now, prev_q, judged)
+        self.assertEqual(why, {"same": 2, "question_changed": 1, "reply_changed": 1, "new": 1, "key_changed": 2})
+        self.assertEqual([x["id"] for x in items], ["b", "c", "d", "e", "g"])
         self.assertNotIn("notes", items[0])
         self.assertEqual({k: items[1][k] for k in ("status", "next", "reply", "cited")},
                          {"status": "answer", "next": "finish", "reply": "new text", "cited": []})
