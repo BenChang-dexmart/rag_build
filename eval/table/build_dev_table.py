@@ -8,7 +8,7 @@ column/value pairing is read from the table, not typed by hand.
 
 usage: python3 eval/table/build_dev_table.py   (writes eval/table/dev_table.jsonl)
 """
-import json, sys
+import json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -71,13 +71,13 @@ ITEMS = [
          table="BVP 規格書 p3 IO 端子表（Pin｜功能｜說明｜預設功能）",
          notes="干擾：第 14 腳 POUT1 的預設功能。"),
     dict(cat=DEF, lang="en", products=["BVP"], gate="PASS",
-         q="BVP over CANopen: what is the COB-ID for SYNC (1005h)?",
-         ans=("canopen-en", 62, "| 1005h | COB-ID Sync message", "Example Value", "00000080h"),
-         dis=("canopen-en", 63, "| 1014h | COB-ID emergency |", "Example Value", "00000080h + Node-ID"),
-         also=[("canopen-zh", 65, "| 1005h | COB-ID Sync message", "Example Value")],
-         expected="1005h COB-ID SYNC is 00000080h for 11-bit IDs (20000080h for 29-bit IDs); read only.",
-         table="CANopen manual ch13 BVP OD p62 (Index｜Description｜Sub-Index｜Read or Write｜Data Type｜Example Value｜Remark)",
-         notes="Distractor: 1014h COB-ID emergency, which adds the Node-ID. The BVP OD column is named Example Value."),
+         q="BVP canopen - 1010h store parameters, sub-index 00h value?",
+         ans=("canopen-en", 63, "| 1010h | Store parameters | 00h |", "Example Value"),
+         dis=("canopen-en", 63, "| 1010h | Store parameters | 01 ~ 04h |", "Example Value"),
+         also=[("canopen-zh", 66, "| 1010h | Store parameters | 00h |", "Example Value")],
+         expected="1010h Sub-Index 00h is 04h: the number of entries, i.e. the highest Sub-Index supported (read only).",
+         table="CANopen manual ch13 BVP OD p63 (Index｜Description｜Sub-Index｜Read or Write｜Data Type｜Example Value｜Remark)",
+         notes="Distractor: the next row (Sub-Index 01 ~ 04h). The BVP OD tables have no 預設/參考值 column; their value column is named Example Value, counted here as the default-type column."),
     dict(cat=DEF, lang="zh", products=["RMS1"], gate="PASS",
          q="RMS1 參數 01-01 出廠預設值是多少?",
          ans=("rms1-cal", 2, "01-01: M1: 馬達/Sensor 類型", None),
@@ -321,6 +321,10 @@ ITEMS = [
 ]
 
 
+def has(text, value):  # same token match as check_dev_table.has
+    return re.search(rf"(?<![0-9A-Za-z.]){re.escape(ws(value))}(?![0-9A-Za-z])", ws(text), re.I) is not None
+
+
 def cell(ref):
     doc, page, key, col = ref[:4]
     t, r = T.find(doc, page, key)
@@ -353,8 +357,8 @@ def main():
         gold = [dict(doc_id=a["doc_id"], page=a["page"], quote=a["quote"])]
         for ref in it.get("also", []):
             o = ref_out(ref)
-            av, ov = ws(a["value"] or ""), ws(o["value"] or "")
-            if a["value"] is not None and av not in ov and ov not in av:  # twin may print the unit in another column
+            av, ov = a["value"] or "", o["value"] or ""
+            if a["value"] is not None and not (has(ov, av) or has(av, ov)):  # token match; twin may print the unit in another column
                 raise ValueError(f"dt-{i:03d}: twin {ref} prints {o['value']!r}, not {a['value']!r}")
             gold.append(dict(doc_id=o["doc_id"], page=o["page"], quote=o["quote"]))
         if it["gate"] == "CLARIFY":

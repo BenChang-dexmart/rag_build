@@ -20,7 +20,7 @@
 
 重產：`python3 eval/table/build_dev_table.py && python3 eval/table/check_dev_table.py && python3 eval/table/pdf_spot_table.py`
 
-- `dev_table.jsonl` sha256：`c99eb914d50df91f4a5cea4cded2d2f9682aa813beea11191b79d9aa9bb4909f`
+- `dev_table.jsonl` sha256：`2bf733e1cb206cda50184c7b0f43ea3939cdc43c0474ae9c2a1c786fd2c9d56a`
 - seed：題目不是抽籤，是先用程式列出 28 份手冊全部 ≥3 欄的表格，再依配額人工挑選。只有 PDF 抽查用亂數：`random.Random(20261126)`，抽 8 題。
 
 ## 欄位
@@ -30,7 +30,7 @@
 - `column`：答案所在的欄名，照表頭原文（例如 `寄存器 (hex) / RAM`、`OMS2C-N015RE<br>OMS2E-N015RE`）。
 - `answer_value`：答案格的值，或格內屬於答案的那一段（例如一格印兩個值時取 M2 那個）。
 - `distractor_value`、`distractor_column`、`distractor`：干擾格的值、欄名，以及逐字引文。
-- `gold`：第一筆是答案列。另外列出其他手冊或另一語言印出同一個值的列，例如 EV 03-01 在 4 份手冊都印 3600。CLARIFY 題另外加上另一個版本的列。
+- `gold`：第一筆是答案列。另外列出其他手冊或另一語言印出同一個值的列，例如 EV 03-01 在 4 份手冊都印 3600。build 會以詞為單位，確認這些列印的值與答案相同；本組 12 筆對應列都已逐一印出值，人工看過。CLARIFY 題另外加上另一個版本的列。
 - `answer_ref`、`distractor_ref`：（文件、頁、列關鍵字、欄名、表頭頁、表頭原文），checker 用它重新從 md 找出那一格。
 - 引文：整列正規化後 ≤160 字就引整列；較長的列，則從第一格引到答案欄，而且一定涵蓋列關鍵字所在的儲存格。正規化與 `eval/check_mvp_questions.py` 的 `ws`／`page` 相同。
 - 沿用 dev_proto 的 `type: fact`、`products`、`expected_gate`。
@@ -56,17 +56,25 @@
 | gold 引文 | 55 筆 |
 
 - **「手冊未列預設」3 題**：dt-008（RMS1 01-01，表上只有「設定值」欄）、dt-009（MIT Kp，表上只有 Kp 的「預設最小值／預設最大值」）、dt-010（CiA 402 6091h，只有範例 5/1；相鄰的 6096h／6097h／60A2h 同欄寫「預設值 1/1」）。
-  - 三題都 grep 過全部 28 份 src/*.md，確認沒有別處列出預設值。
+  - 實際 grep 確認的範圍：
+    - dt-008：RMS1 的兩份文件（rms1-ss-en、rms1-cal）都沒有 01-01 的預設值。其他產品的 01-01 有預設（例如 LC1、BVP、M1 都印 0），但那是別的產品，題目寫了 RMS1。
+    - dt-009：在 omx-mit、oms1-ss、oms2-ss、omj1e-ss、rms1-ss-en、rms1-cal 中不分大小寫 grep「kp」。只有 omx-mit 有 Kp：p5 的範圍表、範例 kp=0／kp=100，以及 p8 的模式表；p10 的參數表沒有 Kp。
+      - dev_neg 曾因「Kp」沒寫產品時有歧義（也指關節控制增益與 EV 07-02）而剔除 `kp_default`。本題寫了「MIT 模式」，指的是 MIT 命令封包的 kp 欄位，所以答案唯一。
+    - dt-010：全部 28 份 src/*.md 中，6091h 只出現在 cia402 與 canopen-zh／en 第 17 章，都只有範例與公式。
   - checker 也會確認表頭沒有預設類的欄（預設、預設值、預設功能、初始值、Default、Def.）。
+- **預設類欄的認定**：dt-007 的答案在 BVP OD 的「Example Value」欄。canopen 手冊的 BVP OD 表沒有「預設」或「參考值」欄，值欄名為 Example Value，所以本組把它算作預設類的欄。
 - **干擾來源**：大多是同列相鄰欄。少數例外：
-  - 相鄰列：dt-004、005、006、022、031、032、035–040。
-  - 另一張表的同一 ID：dt-003（EV 03-01 初始值 3600 對 PFM 調速章的「建議設定」3000）、dt-007（1005h 對 1014h）、dt-025（CN8 對 CN5/CN6）。
+  - 相鄰列：dt-004、005、006、007、022、031、032、035–040。
+  - 另一張表的同一 ID：dt-003（EV 03-01 初始值 3600 對 PFM 調速章的「建議設定」3000）、dt-025（CN8 對 CN5/CN6）。
+  - 干擾值字串都不包含答案值，所以評分時只要回覆出現干擾值，就能判定讀錯欄。
+    - 為此 dt-007 改過題：原本問 1005h SYNC COB-ID（00000080h），干擾是 1014h「00000080h + Node-ID」，干擾字串包含答案。
   - 同一格內的另一段：dt-019（同一格的 M1 值）、dt-026（同一格的 CANBUS 接頭）。
 - **CLARIFY 3 題**：題目寫了產品，但沒寫型號或版本，而這些型號或版本的值不同，所以應該反問。
   - dt-018：DEV SW2 ID，D 版以後與 C 版以前的 SW2-1／SW2-2 對應相反。
   - dt-028：OMS2 最大輸出電流，N015RE 與 N030RE 不同。
   - dt-030：EV 速度控制範圍，Hall 機種與 Encoder 機種不同。
   - `answer_value` 與 `distractor_value` 分別是兩個版本的值，`expected` 兩者都列。
+  - **慣例和 dev_proto／dev_neg 不同**：那兩組 CLARIFY 題的 `products` 都是空的。本組 3 題 CLARIFY 的 `products` 有值，checker 還要求一定要有值，因為題目寫了產品家族，缺的是型號或版本。寫 `eval/facttable1/replay.py` 時不要對本組套用「CLARIFY ⇒ products 空」的舊規則。
 
 ## 與規格不同處（依 PM 任務指示，或因限制而改；請操作員或 Fable 決定是否接受）
 
@@ -114,7 +122,7 @@
   - dt-015、dt-019：欄名是兩層表頭（例如「寄存器 (hex) / EEP」），PDF 上不會出現逐字相同的字串。人工確認列內容相同：EV p22「2 04-11 400Ah 040Ah」；DEV p22「01-22 M2 編碼器解析度 0115h」。
 - 抽查以外，另外人工對 PDF 核對了：
   - dt-018：DEV p4 的兩張 SW2 表（D 版以後／C 版以前）；
-  - dt-007：canopen-en p62 的 BVP 1005h，以及 p63 的 1014h。
+  - dt-007：canopen-en p63（BVP OD）1010h Sub-Index 00h 為 04h，下一列 01 ~ 04h 為 00000000h。
 
 ## 出題時發現的手冊問題（不在本組修）
 
@@ -132,5 +140,5 @@
 - 題目與答案鍵是出題者自己寫的，還沒有經過另一位審核。第二讀見「與規格不同處」第 4 點。
 - 題目是人工挑選，不是抽籤；挑題時會偏向干擾值明確的表。
 - 選擇規則：
-  - 有 `[原印 …]` 註記的列不選；
+  - 40 題的答案列與干擾列都沒有 `[原印 …]`、`[手冊…]`、`[中英版不一致…]` 註記，已用程式確認；
   - 一格值與單位分開印的列，`answer_value` 只取值。例如 OMS1 Undervoltage 取 18，單位 VDC 在另一欄。
