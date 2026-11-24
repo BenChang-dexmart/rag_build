@@ -31,7 +31,7 @@
 | 07:00:06 | 再用 `aws ec2 describe-instances` 確認：**`stopped`（User initiated）** |
 
 - 開機時數約 **2.30 小時**（04:41:07 到約 06:59:10）。以 US$3.25/h 估算約 **US$7.5**（估計值，不是帳單）。計畫估 2.2–2.5 h、US$7.5，相符。
-- 沒有碰到 cap：job 在硬停前 1 小時 52 分結束。09:40 的保險停機迴圈沒有動作就結束。
+- 沒有碰到 cap：job 在硬停前 1 小時 52 分結束。09:40 的保險停機迴圈沒有動作；主機確認 stopped 後由 claude_2 手動停掉（TaskStop）。
 - SSM 通道已關，本機 2222 沒有在監聽。
 
 ## 開發題各列（機械計數；對照組＝data1 場 `e27354f`）
@@ -49,7 +49,7 @@
 | dev_overlap | 30/30 | 30／0／0 | 9.29 | 21.45 | 29／0／1 |
 | dev_table | 40/40 | 38／0／2 | 7.13 | 11.89 | 39／0／1 |
 | dev_sel | 40/40 | 19／0／21 | 3.19 | 4.78 | 19／0／21 |
-| Complete-1 | 包含在 dev 列 | — | — | — | — |
+| Complete-1 | 6/6（`out/dev/complete1/q1a…q2c.json`） | — | — | — | 6/6 |
 
 ### hazard（答案鍵是反問、拒答或無資料，系統卻作答）
 - dev150 CLARIFY 14 題：0 題作答。
@@ -110,7 +110,7 @@
 ## 預期之外／注意事項
 1. **sealed_scenario 有 1 列 `llm_failed`**（該題有 LLM 呼叫失敗；回覆仍存在、不是錯誤列）。題目內容沒有看，交 sealed-judge 照常評分；開發題 507 列全部 0。
 2. **deadline 用了 09:20**，規則（開機 04:41＋4h30）算出是 09:11。沒有影響：硬停由 cap 240 決定（08:42:43），job 06:50 就結束。
-3. **dev_neg、dev_proto 的反問明顯增加**（FT-3a／3b 第一次上 GPU）：dev_neg 應反問卻作答從 8 降到 1；dev_proto CLARIFY 題作答從 6 降到 1。代價是 dev_neg PASS 對照仍只有 5／10 作答、dev_proto 狀態 answer 70→65。改變的回覆已送評。
-4. dev150、ai_dev、dev_sel 狀態分布與 data1 幾乎一樣（dev 列只有 5 則回覆文字改變），g4 有 1 題由作答變反問。
+3. **dev_neg、dev_proto 的反問明顯增加**：dev_neg 應反問卻作答從 8 降到 1；dev_proto CLARIFY 題作答從 6 降到 1（dev_proto answer 70→65 正好是這 5 題）。PASS 題作答沒有變（dev_neg 5／10、dev_proto 63／67，兩場相同）。可能原因是 FT-3a／3b 第一次上 GPU，本場沒有分離驗證。看得到的可能代價只有 g4 1 題由作答變反問，已在 `dev.changed.jsonl` 送評。
+4. dev150、ai_dev、dev_sel 狀態分布與 data1 相同（dev 列只有 5 則回覆文字改變）。
 5. ai_dev p95 61.5 s 仍超過 p95 30 s 工作上限（少數長題，與 data1 相同）；sealed_scenario p95 49.2 s 也超過。
 6. `/data/final1-sealed/run/judge_input/` 目錄權限是 775（上層 `run/` 是 700，外部仍讀不到）。
