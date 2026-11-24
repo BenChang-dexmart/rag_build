@@ -1,8 +1,15 @@
-# GPU 最終回歸場 final1（11/26 夜）計畫 2026-11-25
+# GPU 最終回歸場 final1 計畫（改為 11/25 白天）2026-11-25
 
 - 狀態：**準備完成，未啟動**。沒有執行任何會開機的 aws 指令。
-- 啟動器：`flow1s2_launch.sh --upd1 --gpu1 --final1`（新模式；`4e786aa`＋`835af4f`）。舊模式（`--data1`、`--dev2`、`--gpu1`、`--gate2`、`--sealed`、`--truth1`）行為不變，原有測試全過。
-- 依據：PM 11/26 最終回歸指示；操作員 2026-11-24「10 點主機會自動關機，要避開前後時間」（TASKS 第 86 行：21:30 前停機，或 22:30 以後才開）；操作員 2026-11-24 13:25 同意依需要開 GPU（跑完自關、確認 stopped、報時數）。
+- **凍結 commit＝啟動 commit：`330d4c9`**（master `63b9721` 之後只加了啟動器與它的審核修正：`4e786aa`、`835af4f`、`330d4c9`，以及文件）。
+  - PM 2026-11-25：不會再有程式變更（FT-4／5 不開，已合併項目都審過），凍結改成現在。
+  - 本場改在今天 11/25 白天跑，21:30 前停機。
+- 啟動器：`flow1s2_launch.sh --upd1 --gpu1 --final1`。舊模式（`--data1`、`--dev2`、`--gpu1`、`--gate2`、`--sealed`、`--truth1`）行為不變，原有測試全過。
+- 審核：`reviews/2026-11-25-gpu-final1-launcher.md`（需要修改：🟡 1、🟢 1、估時、殘留檔）→ 已在 `330d4c9` 修正，待複審。
+- 依據：
+  - PM 的最終回歸指示與 11/25 的時程變更；
+  - 操作員 2026-11-24「10 點主機會自動關機，要避開前後時間」（TASKS 第 86 行：21:30 前停機，或 22:30 以後才開）；
+  - 操作員 2026-11-24 13:25 同意依需要開 GPU（跑完自關、確認 stopped、報時數）。
 
 ## 一、內容（全部思考關）
 
@@ -22,6 +29,10 @@
   - mvp10：`886351329edd7567e3b04aaa495cd55144918b8746c6048fac1b68f2ad5d38a3`
   - flow1 情境：`c9b777266d3286f138b1600865da1b9591a8f730010b067806b47729f5364738`
   - 這兩個值和 gpu1 場 `old_off/provenance.json` 記錄的相同。檔案若有任何改動 sha 就不同，啟動會被拒（並關機），不會悄悄改釘。
+- 釘選寫在程式裡（審核 🟡 修正）：
+  - 路徑與 sha 是 `flow1s2_launch.sh` 的內建值。`FLOW1_FACT`、`FLOW1_SCENARIO`、`FLOW1_FACT_SHA`、`FLOW1_SCENARIO_SHA` 和內建值不同就拒絕（rc 2，不連線）。
+  - 只有設了 CPU 測試的標記 `FLOW1_TMP` 時才允許不同值。
+  - 啟動與 dry-run 都會印出實際使用的 `path=sha` 兩行。
 - **拒絕**：
   - 其他 `/data/*-sealed` 路徑；
   - 路徑含 gate2／gate3 的任何檔，即使在白名單上也拒；
@@ -41,80 +52,69 @@
 - index 必須等於 proof（預設 `eval/flow1/data1_index.json`，1834 段）。主機上 `sha256sum -c` 會再核對一次。第一列重新編碼；向量快取若已存在就拒絕（`FLOW1_DATA1`）。
 - scp 前會再核對一次上傳清單與估時。job 的硬停時間短於估時（`FLOW1_NEED_MIN`）就拒絕並關機。
 - 缺題標記：沒有列、錯誤列或空回覆都記成 `missing_ids`，不沿用舊判決（`data1_report.py`）。
+- 審核修正（`330d4c9`）：
+  - **index proof**：必須是 HEAD 追蹤、而且沒有改動的檔（`git cat-file -e HEAD:<proof>`，加上原有的未提交變更檢查）。
+  - **`data1_index_check.py --write`**：COMMIT 不是 HEAD 就拒絕。
+  - **scp 之後被拒時，刪掉留在 `/home/ubuntu/` 的兩個封存檔**。涵蓋三種情況：主機上因 job lock 被拒、解壓失敗那條路（還會刪掉 `sealed/`）、`stop_host`。主機上有 job 在跑時也會刪，但不關機。
 
-## 四、時窗：11/27 00:00 以後才開（跨 22:00 不行）
+## 四、時窗：今天 11/25 白天，21:30 前停機
 
-- 啟動器的時間規則是白天窗（deadline ≤ 21:00，硬停 = min(cap, 到 deadline 剩的分鐘)），不處理跨午夜。
-  - 22:30–24:00 啟動時，`06:00` 這種隔天的 deadline 會被算成已經過了，所以**一定拒絕**（測試 `test_final1_refuses_…_a_start_before_midnight…`）。
-  - 本場因此排在 **11/27 00:00 以後**開機。這符合「22:30 以後才開」，也和 Gate-2 夜（00:41）、data1 場（01:33）的實際做法相同，不需要新增跨午夜的程式。
-  - 代價是比 22:30 晚開約 1.5 小時。
-- 建議：00:15 dry-run，00:20 開機，00:30 啟動，deadline `06:00`，cap `180`。
-  - 估時：job 最晚 03:29 開始，主機最晚 03:19 開機（dry-run 會印出）。
-  - 預計 02:50 左右跑完並自己關機，離 22:00 很遠。
+- 啟動器的白天規則：deadline 最晚 21:00，硬停 = min(cap, 到 deadline 剩的分鐘)。job 跑到 deadline 會收尾並自己關機，所以主機在 21:30 前停。
+- **建議：deadline `11:30`、cap `240`**（PM 例），07:00 左右開機。
+  - dry-run 會印出：job 最晚 08:00 開始，主機最晚 07:50 開機。
+  - 預計 07:10 啟動、09:30 前後跑完並自己關機。
+- 若比 07:50 晚才開機：把 deadline 改成「開機時間＋4 小時 30 分」，最晚 `21:00`（也就是 16:20 前開機）。cap 維持 240。dry-run 會用同一條規則再核一次。
 
 ## 五、估時與費用（US$3.25/h）
 
 | 依據 | 值 |
 |---|---|
-| 啟動器規則（dev2 實測 9 s／題＋20 分） | 872 題 → 131＋20 = **硬停至少 151 分** |
-| 實測加總 | data1 場開機 1.51 h（507 題，含開機、編碼、收尾）＋gpu1 場 `old_off` 47.7 分（365 題，10:34:15→11:21:57） |
+| 每題 9 秒規則（dev2 實測） | 872 題 → 131＋20 = 151 分 |
+| `matrix.py` 的 chosen 版估法（7.5 s／題＋10 % 題目多一步 55 s；`FLOW1_NO_REF` 不跑 reference，所以不算 reference） | 872 題 → 190＋20 = **210 分**（啟動器取兩者較大的值；審核修正） |
+| 實測加總 | data1 場開機 1.51 h（507 題，含開機、編碼、收尾）＋gpu1 場 `old_off` 47.7 分（365 題） |
 | **預估開機時數** | **約 2.3 h（2.2–2.5 h），約 US$7.5**（估計值，不是帳單） |
-| 上限 | cap 180 分＋開機與收尾約 15 分 → 最多約 3.25 h、約 US$10.6 |
+| 上限 | cap 240 分＋開機與收尾約 15 分 → 最多約 4.25 h、約 US$13.8 |
 
-## 六、11/26 12:00 凍結時（本機，不需 GPU）
+- 審核提到：`matrix.py sets` 印的「estimate」含 reference 時間（舊封存組 120 分＝chosen 79.5＋reference 40），本場不跑 reference，所以啟動器用 chosen 部分。若把 reference 也算進去會是 283 分，cap 240 放不下。
 
-```bash
-cd /data/Dexmart/rag
-FREEZE=$(git rev-parse master)          # 記下這個 commit
-APPROVED=<reviewer 判「可以合併」的啟動器 commit>   # 目前是 835af4f；審核若有修正就換成最後通過的那個
-git merge-base --is-ancestor "$APPROVED" "$FREEZE" && echo "has the approved launcher"
-# 1. index 會不會變：建 index 的資料與程式，從 data1 的 index（00227ab）到凍結點的改動
-git diff --stat 00227ab "$FREEZE" -- corpus.json corpus_v3 ingest.py lookup_v3.py spec_v3.py cases.py graph1.py graph_r.py graph_r2.py \
-  mvp4.py mvp_index.py retrieve.py reason.py verify.py eval/reason1/spec_parts eval/reason1/sheet_dev.jsonl \
-  eval/reason1/cases_seed.jsonl eval/graph1/parts eval/graph1/parts_r eval/graph1/parts_r2
-# 2b. 引擎在主機上會不會讀到 tgz 以外的 index 檔：e27354f 之後新增的 index 路徑（空 = 沒有）
-git diff e27354f "$FREEZE" -- '*.py' ':!eval' | grep -E '^\+' | grep -E 'index_mvp3/|index/'
-python3 eval/flow1/data1_index_check.py   # 主 repo 的 index 仍等於 data1_index.json（應印 "index = data1_index.json (9 files, 1834 chunks)"）
-# 3. 啟動用 worktree 移到凍結點（index_mvp3、index 是指向主 repo 的 symlink）
-git -C /data/tmp/dx/final1 checkout -q --detach "$FREEZE"
-git -C /data/tmp/dx/final1 log --oneline -1
-# 4. 凍結點的本機全套檢查（不看時間、不連線；最後一行應為 "final1 local check passed"）
-FLOW1_REPO=/data/tmp/dx/final1 bash /data/tmp/dx/final1/flow1s2_launch.sh --upd1 --gpu1 --final1 --local
-```
+## 六、凍結（已完成，2026-11-25 04:30 前後，本機）
 
-- **啟動器審核要在 11/26 12:00 前結案**。若到時審核還有修正沒合併，由 PM 決定能不能在凍結後只合併啟動器的修正（`flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/*`），不能讓 12:00 的 master 默默少了審核過的修正。
-- 第 1 步的清單是依 builder 實際開啟的輸入與 import 整理的（2026-11-25 查）。
-  - builder 讀的資料：`corpus_v3/`（含 `product_registry.json`）、`corpus.json`、`eval/reason1/{spec_parts,sheet_dev.jsonl,cases_seed.jsonl}`、`eval/graph1/{parts,parts_r,parts_r2}`。
-  - builder import 的模組：`ingest`、`verify`、`mvp4`、`mvp_index`、`retrieve`、`reason`、`spec_v3`、`lookup_v3`、`graph1`、`graph_r`。
-  - 只有 `mvp4.py`、`mvp_index.py`、`retrieve.py`、`reason.py`、`verify.py` 有改動時：builder 只用 `mvp4.has` 等少數函式。先確認被改的函式 builder 沒用到；有用到就照下面重建比對。
-  - 2026-11-25 在 HEAD `63b9721` 查過：只有 `mvp4.py` 改了（FT-3a／3b：`exact()` 新增一個預設關閉的參數、回答時 `block()` 的標籤），builder 只呼叫 `mvp4.has`，沒有改到。所以 index 不變，`data1_index_check` 也通過。
-- 第 2b 步（這是 FT-3a／3b 程式第一次上 GPU）：主機的 `index_src` 只有 tgz 那幾個檔（`index_mvp3/{chunks,blocks}.jsonl`、`report.json`、`cleaned/`、`index/*.json[l]`）。
-  - 2026-11-25 在 `63b9721` 查過：新程式 `series_check.py`、`scope.py` 只讀 `corpus_v3/product_registry.json`（git 追蹤、跟著 engine.tgz 走），沒有新的 index 路徑。
-  - 凍結點若有輸出，先確認那個檔在 tgz 清單裡，不在就不能開。
-- 若 worktree 不在：`git worktree add --detach /data/tmp/dx/final1 "$FREEZE" && ln -s /data/Dexmart/rag/index_mvp3 /data/tmp/dx/final1/index_mvp3 && ln -s /data/Dexmart/rag/index /data/tmp/dx/final1/index`。
+- 凍結 commit `330d4c9`。啟動用 worktree `/data/tmp/dx/final1` 已在 `330d4c9`，`index_mvp3`、`index` 是指向主 repo 的 symlink。
+- **index proof：在凍結 commit 的乾淨 worktree 從頭重建**（`/data/tmp/dx/final1-rebuild`，沒有 symlink）。
+  - 指令都是 `DEXRAG_MVP=3`，依序：
+    - `corpus_v3/build.py`
+    - `ingest.py --manifest corpus_v3/corpus.json --out index_mvp3`
+    - `lookup_v3.py --build`（5224 筆）
+    - `spec_v3.py --build` 與 `--test`（ok）
+    - `cases.py --build`（8 筆）
+    - `graph1.py --build`（2380 筆）
+    - `graph_r.py --build`
+    - `graph_r2.py --build`
+  - 結果：proof 的 9 個檔與 `eval/flow1/data1_index.json` **逐位元相同**（`data1_index_check.py` 通過；`cmp` 與主 repo 9／9 相同），`index_mvp3/cleaned/` 也相同，重建後追蹤檔沒有變動。
+  - 所以 proof 沿用已追蹤的 `eval/flow1/data1_index.json`（不需要 `FLOW1_INDEX_PROOF`）。
+- 輸入清單核對（2026-11-25）：
+  - builder 讀 `corpus_v3/`（含 `product_registry.json`）、`corpus.json`、`eval/reason1/{spec_parts,sheet_dev.jsonl,cases_seed.jsonl}`、`eval/graph1/{parts,parts_r,parts_r2}`。
+  - builder import `ingest`、`verify`、`mvp4`、`mvp_index`、`retrieve`、`reason`、`spec_v3`、`lookup_v3`、`graph1`、`graph_r`。
+  - 00227ab 之後只有 `mvp4.py` 改了，而且改的不是 builder 用到的 `mvp4.has`。上面的從頭重建也直接證明 index 沒變。
+- FT-3a／3b 程式第一次上 GPU：`series_check.py`、`scope.py` 只讀 `corpus_v3/product_registry.json`（git 追蹤，跟著 engine.tgz 走）。`e27354f..330d4c9` 的引擎程式沒有新增 `index_mvp3/`、`index/` 路徑。
+- 若 worktree 不在：`git worktree add --detach /data/tmp/dx/final1 330d4c9 && ln -s /data/Dexmart/rag/index_mvp3 /data/tmp/dx/final1/index_mvp3 && ln -s /data/Dexmart/rag/index /data/tmp/dx/final1/index`。
 - 主 repo 有其他人未提交的檔案（例如 `eval/facttable1/*.py`），啟動器會以 uncommitted changes 拒絕，所以**一定用 worktree**。
-- 若第 1 步的 diff **不是空的**（凍結點改了語料或建 index 的程式）：
-  1. 在 `$FREEZE` 的乾淨 worktree 從頭重建，順序照 data1 計畫第 14 行：`corpus_v3/build.py` → `ingest.py` → `lookup_v3` → `spec_v3` → `cases` → `graph1` → `graph_r` → `graph_r2`。
-  2. 在那個 worktree 執行 `python3 eval/flow1/data1_index_check.py --write eval/flow1/final1_index.json <FREEZE 短碼>`，再 commit 這個 proof。
-  3. 之後的指令都加上 `FLOW1_INDEX_PROOF=eval/flow1/final1_index.json`，並用重建後的 index 取代 symlink。
-  4. 這屬於凍結後的變更，要先交 reviewer。
 
-## 七、11/27 00:00 以後的指令順序
-
-- 23:30 前：`AWS_PROFILE=isaac aws sts get-caller-identity` 確認 AWS 登入沒過期（11/24 夜曾提醒 SSO 可能在夜裡過期；過期要操作員 `aws sso login`）。
-- 本機整晚要開著：watcher、SSM tunnel 都在這台。
+## 七、今天的指令順序（不開機的部分已驗證；開機由 PM 執行）
 
 ```bash
-git -C /data/tmp/dx/final1 log --oneline -1          # 應為 $FREEZE
-# 1. 開機前：本機全部檢查＋時間（最後一行應為 "final1 dry run passed"，並印出最晚開機時間）
-FLOW1_REPO=/data/tmp/dx/final1 bash /data/tmp/dx/final1/flow1s2_launch.sh --upd1 --gpu1 --final1 --dry-run 06:00 180
+git -C /data/tmp/dx/final1 log --oneline -1          # 應為 330d4c9
+AWS_PROFILE=isaac aws sts get-caller-identity         # AWS 登入沒過期（過期要操作員 aws sso login）
+# 1. 開機前：本機全部檢查＋時間（最後一行應為 "final1 dry run passed"，並印出 path=sha 兩行與最晚開機時間 07:50）
+FLOW1_REPO=/data/tmp/dx/final1 bash /data/tmp/dx/final1/flow1s2_launch.sh --upd1 --gpu1 --final1 --dry-run 11:30 240
 # 2. 開機與 SSM port forwarding：依 docs/GPU-RUNBOOK.md 第 35、60 行（127.0.0.1:2222），與 data1 場相同
 # 3. 啟動（被拒時會自動關主機並印出 stop-instances 指令；只有 "a job is running" 不關）
-FLOW1_REPO=/data/tmp/dx/final1 bash /data/tmp/dx/final1/flow1s2_launch.sh --upd1 --gpu1 --final1 06:00 180
+FLOW1_REPO=/data/tmp/dx/final1 bash /data/tmp/dx/final1/flow1s2_launch.sh --upd1 --gpu1 --final1 11:30 240
 ```
 
-- 成功時最後一行是 `final1 launched (commit …, deadline 06:00 Taiwan, cap 180 min); watcher log: /data/final1-sealed/run/watch.log`。
+- 成功時最後一行是 `final1 launched (commit 330d4c9…, deadline 11:30 Taiwan, cap 240 min); watcher log: /data/final1-sealed/run/watch.log`。
 - watcher 每 60 s 取回一次，DONE 之後會一直回報主機狀態到 `stopped` 為止。之後再用 `AWS_PROFILE=isaac aws ec2 describe-instances --instance-ids i-0c69a8517c63b94f1 --region ap-northeast-1` 確認一次並記錄時數。
+- 本機要開到跑完：watcher 與 SSM tunnel 都在這台。
 - 已知限制（同 data1 場）：啟動的最後一步 ssh 若在 job 已經開始後才斷線，啟動器仍會走關機路徑，這一場就會中斷（不會多花錢，但要重跑）。
 
 ## 八、跑完之後（本機，不需 GPU）
@@ -143,16 +143,17 @@ python3 eval/flow1/gate2_inputs.py /data/final1-sealed/run/out /data/final1-seal
 
 | 項目 | 結果 |
 |---|---|
-| `eval/flow1` unittest | 101 passed（原 96＋新 5：final1 啟動器 4、上傳檢查白名單 1） |
-| shellcheck `flow1s2_launch.sh` | 3 則，與改動前相同（都是既有警告） |
-| 真實時鐘 dry-run（04:14，deadline 06:00） | 正確拒絕：剩 95 分（扣開機 10 分）< 151 分；沒有連線 |
-| 假時鐘 dry-run（`date` shim 固定在 2026-11-27 00:30，worktree `835af4f`） | 通過，細節見下列 |
-| proof 產生器 `--write` | 在目前的 index 上產出的檔案雜湊、行數、chunks sha 與 `data1_index.json` 相同 |
+| `eval/flow1` unittest | 106 passed（原 96；final1 第一版 +5；審核修正 +5：釘選、proof 追蹤與 cap 240、殘留檔、job cap、`--write` 要 HEAD） |
+| shellcheck | `flow1s2_launch.sh` 3 則、`gpu_flow1.sh` 2 則，與改動前相同（都是既有警告） |
+| 從頭重建 index（`330d4c9`） | 與 `data1_index.json` 9／9 逐位元相同 |
+| 真實時鐘 dry-run（04:36，`330d4c9`，deadline 11:30、cap 240） | 通過，細節見下列 |
+| 先前假時鐘 dry-run（`835af4f`，固定 11/27 00:30，deadline 06:00） | 通過 |
 
-假時鐘 dry-run 的結果：
+真實時鐘 dry-run 的結果：
+- 印出 path=sha 兩行，值與釘選相同；
 - index 等於 `data1_index.json`（9 個檔、1834 段）；
-- 列順序與題數 872，job 最晚 03:29 開始、主機最晚 03:19 開機；
+- 872 題、需要 210 分，job 最晚 08:00 開始、主機最晚 07:50 開機；
 - 上傳清單 12 個檔，兩個封存檔以釘選的 sha 放行；
 - `upload check passed`，沒有送出任何東西。
 
-**未驗證**（需要真實主機）：主機上的解壓與 `sha256sum -c`、vLLM 啟動、真實延遲、自己關機。這些都和 data1 場是同一套程式路徑，data1 場已經實跑過一次。
+**未驗證**（需要真實主機）：主機上的解壓與 `sha256sum -c`、vLLM 啟動、真實延遲、cap 240 的硬停、自己關機。除了 cap 上限，這些都和 data1 場是同一套程式路徑，data1 場已經實跑過一次。
