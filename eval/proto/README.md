@@ -190,3 +190,8 @@
 ## 修訂
 
 - 2026-11-24 dp-025 PASS→CLARIFY（1A03h 映射項數依系列不同：DEV／BVP 5 項，第 16 章／M0X／OMSX 4 項；dev_neg 出題者發現）；GPU 第 1 場的 dev_proto 數字以舊標籤計
+- 2026-11-24 第二讀修正（`docs/briefs/2026-11-24/devkeys_second_read.md`）：
+  - dn-031：題面排除 Basic Joint Control（6060h = -1），ABSTAIN 不變，notes 註明 cia402 p55 與 canopen-zh p172 只涵蓋該模式。
+  - dp-076：CLARIFY `expected` 補 BVP（同 DEV 公式，canopen-zh p65），gold 補 canopen-zh p65、p78。
+  - dp-078：CLARIFY `expected` 補 BVP（p72 印 305C0108h，標 Reserved for BVP），gold 補 canopen-zh p72、p96。
+  - dp-025、dn-002～dn-008：`expected` 把「M0X 12.2.2 指向第 16 章」改為手冊原文（canopen-zh p61：上電時 PDO Mapping 依 Control Mode 與 09-26 決定）；dn-003、dn-007 的英文 `expected` 同步修改。

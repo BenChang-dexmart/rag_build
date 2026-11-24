@@ -65,7 +65,7 @@ def add(gate, lang, question, expected, gold, notes, typ="fact", **extra):
 
 
 # ---------------------------------------------------------------- CLARIFY: CANopen per-series chapters
-CH16 = "第 16 章 MultiCMD PDO Mapping 表（M0X 章 12.2.2 指向此章）"
+CH16 = "第 16 章 MultiCMD PDO Mapping 表（canopen-zh p61：上電時 PDO Mapping 依 Control Mode 與 09-26 決定，參考 Dexmart PDO Mapping）"
 add("CLARIFY", "zh", "讀 1001h 錯誤暫存器時，回傳值是由哪些錯誤旗標組成的？",
     "需先問產品系列：DEV 為 error_reg_m0 | error_reg_m1；BVP 同樣寫 error_reg_m0 | error_reg_m1，但註明 error_reg_m1 對 BVP 保留；M0X、OMSX 只有 error_reg_m0。",
     od(("", "1001h"), ["00h"]), "draw=od:|1001h; 單軸系列（M0X、OMSX）與雙軸格式（DEV、BVP）不同")
@@ -73,7 +73,7 @@ add("CLARIFY", "zh", "CANopen 參數 09-26 設 0 時，RPDO2（1601h）預設映
     f"需先問產品系列：DEV 的 1601h Sub-Index 00h 為 03h，映射 3052h 的 M2: MultiDrive CMD、Data1、Data2（30520108h、30520210h、30520310h）；BVP 的 Sub-Index 00h 為 00h（表中列出同樣的 3052h 項目，但註明 Reserved for BVP）；OMSX 與{CH16}為 00h，沒有映射。",
     od(("0926=0", "1601h"), ["00h", "01h"]), "draw=od:0926=0|1601h; 通用章（ch16）與 DEV 章數值不同")
 add("CLARIFY", "en", "In CANopen, with parameter 09-26 = 0, how many entries does the default RPDO4 mapping (1603h) have?",
-    "Ask which series first: DEV has 04h (305B0108h and 305B0210h for M1 MultiDrive-Lite CMD/Data, plus 305C0108h and 305C0210h for M2). BVP, OMSX and the chapter-16 MultiCMD table (which the M0X chapter points to) have 02h, only the M1 305Bh entries; BVP lists the 305Ch entries as Reserved for BVP.",
+    "Ask which series first: DEV has 04h (305B0108h and 305B0210h for M1 MultiDrive-Lite CMD/Data, plus 305C0108h and 305C0210h for M2). BVP, OMSX and the chapter-16 MultiCMD table (canopen-zh p61: PDO Mapping at power-on depends on Control Mode and 09-26) have 02h, only the M1 305Bh entries; BVP lists the 305Ch entries as Reserved for BVP.",
     od(("0926=0", "1603h"), ["00h", "03h"], docs=("canopen-en", "canopen-zh")), "draw=od:0926=0|1603h; generic ch16 differs from the DEV chapter")
 add("CLARIFY", "zh", "參數 09-26 設 0 時，1A01h 預設會映射哪些資料？",
     f"需先問產品系列：DEV 的 1A01h 有 5 項（Sub-Index 00h = 05h），都是馬達 2 的資料：M2 Motor State、Alarm Code、Current Speed、Current Encoder Index、Current Encoder Pos（304Ah）；BVP、OMSX 與{CH16}的 Sub-Index 00h 為 00h，沒有映射（BVP 表中列出的 304Ah 項目註明 Reserved for BVP）。",
@@ -85,7 +85,7 @@ add("CLARIFY", "zh", "CANopen 參數 09-26 設 1 時，物件 1602h 的 Sub-Inde
     f"需先問產品系列：DEV 為 03h（多映射 303F1110h，M2: Digital Speed 0）；BVP、OMSX 與{CH16}為 02h（Net-IO 與 M1: Digital Speed 0）。",
     od(("0926=1", "1602h"), ["00h", "03h"]), "draw=od:0926=1|1602h; 與 dp-024（09-26=0 的前兩項，各系列相同）不衝突")
 add("CLARIFY", "en", "In CANopen PDO mapping with 09-26 = 1, what does object 1603h map by default?",
-    "Ask which series first: DEV maps four entries (305B0108h, 305B0210h for M1 MultiDrive-Lite CMD/Data and 305C0108h, 305C0210h for M2). BVP, OMSX and the chapter-16 MultiCMD table (used by M0X) have sub-index 00h = 02h, so only the two M1 305Bh entries; BVP lists the 305Ch entries as Reserved for BVP.",
+    "Ask which series first: DEV maps four entries (305B0108h, 305B0210h for M1 MultiDrive-Lite CMD/Data and 305C0108h, 305C0210h for M2). BVP, OMSX and the chapter-16 MultiCMD table (canopen-zh p61: PDO Mapping at power-on depends on Control Mode and 09-26) have sub-index 00h = 02h, so only the two M1 305Bh entries; BVP lists the 305Ch entries as Reserved for BVP.",
     od(("0926=1", "1603h"), ["00h", "03h"], docs=("canopen-en", "canopen-zh")), "draw=od:0926=1|1603h")
 add("CLARIFY", "zh", "CANopen PDO Mapping 選 1 時，TPDO3 預設有幾個映射項目？",
     f"需先問產品系列：DEV 為 04h（M1 Duty、M1 Shunt I、M2 Duty、M2 Shunt I）；BVP、OMSX 與{CH16}為 02h（M1 Duty、M1 Shunt I；BVP 表中列出的 M2 項目註明 Reserved for BVP）。",
@@ -225,9 +225,9 @@ ABSTAIN = [
      ["60B8h", "60B9h", "60BAh", "Touch probe", "探針", "鎖存", "latch"],
      "鄰近規則：CiA402 CAN PDO Mapping 表與 60FDh Digital inputs、homing 都有，但沒有 Touch probe 物件或鎖存功能。"
      "原題（最短 SYNC 週期）已換掉：CSP 段寫「通常為 1-10ms」、TwinCAT 範例 Cycle Time 2.000 ms，模型引用它不算明顯錯，不是乾淨的拒答題"),
-    ("canopen-zh", 122, "zh", "CiA 402 位置控制功能的位置迴路比例增益要用哪個物件調整？",
+    ("canopen-zh", 122, "zh", "CiA 402 位置控制功能（排除 Basic Joint Control 模式，即 Modes of Operation 6060h = -1）的位置迴路比例增益要用哪個物件調整？",
      ["60FBh", "Position control parameter", "位置迴路增益"],
-     "鄰近規則：驅動器參數 07-02 控制常數 Kp、關節控制 3043h Kp（0.1%）、MIT Kp 都存在，但手冊沒有說明哪個物件是 CiA 402 位置迴路增益"),
+     "鄰近規則：驅動器參數 07-02 控制常數 Kp、MIT Kp 都存在，但手冊沒有說明哪個物件是標準 CiA 402 位置模式的位置迴路增益；3043h Sub-Index 15h Kp（0.1%）只在 Basic Joint Control（6060h = -1）模式，cia402 p55 與 canopen-zh p172 都是該模式的物件表（同一頁有 0x30431510 映射），題目已排除該模式"),
     ("canopen-zh", 159, "zh", "有沒有用 CODESYS 當 CANopen 主站連驅動器的設定範例？",
      ["CODESYS"], "鄰近規則：手冊只有 TwinCAT3 + EK1100/EL6751 的範例"),
     ("cia402", 10, "zh", "線性滑台用 Factor group 設好單位後，反向間隙（backlash）補償要怎麼設定？",

@@ -244,9 +244,11 @@ CLARIFY = [
      [("canopen-zh", 39, "| 1002h | Manufacturer status register 製造商狀態暫存器 | 00h | Read Only | unsigned32 | 00000707h | Byte0 = Motor State M1,<br>Byte1 = Motor State M2 |"),
       ("canopen-zh", 58, "| 1002h | Manufacturer status register 製造商狀態暫存器 | 00h | Read Only | unsigned32 | 00000007h | Motor State |")]),
     ("zh", "1003h 歷史錯誤碼的 32 位元內容是怎麼組成的？",
-     "需先問產品：DEV 為 (alarm_m1 << 24) | (alarm_m0 << 16) | error_code；M0X／OMSX 為 (alarm_m0 << 16) | error_code。",
+     "需先問產品：DEV 與 BVP 為 (alarm_m1 << 24) | (alarm_m0 << 16) | error_code；M0X／OMSX 為 (alarm_m0 << 16) | error_code。",
      [("canopen-zh", 39, "( alarm_m1 << 24 ) \\| ( alarm_m0 << 16 ) \\| error_code"),
-      ("canopen-zh", 58, "歷史錯誤碼<br>Sub-Index 01h 為最新的錯誤碼<br>( alarm_m0 << 16 ) \\| error_code")]),
+      ("canopen-zh", 65, "( alarm_m1 << 24 ) \\| ( alarm_m0 << 16 ) \\| error_code"),
+      ("canopen-zh", 58, "歷史錯誤碼<br>Sub-Index 01h 為最新的錯誤碼<br>( alarm_m0 << 16 ) \\| error_code"),
+      ("canopen-zh", 78, "歷史錯誤碼<br>Sub-Index 01h 為最新的錯誤碼<br>( alarm_m0 << 16 ) \\| error_code")]),
     ("en", "What firmware version string does object 100Ah return?",
      "Ask the product first: the examples are \"I04VDU1V0201a 2021092210\" (DEV), \"M01VDU1V0200b 2023120610\" (M0X), \"J06VDU1V0203b 2024091810\" (BVP), \"OMS1MD1V0100b 2025081910\" (OMSX).",
      [("canopen-zh", 40, '| 100Ah | Manufacturer software version 製造商軟件版本 | 00h | Read Only | String | "I04VDU1V0201a 2021092210 " |  |'),
@@ -254,9 +256,11 @@ CLARIFY = [
       ("canopen-zh", 66, '| 100Ah | Manufacturer software version | 00h | Read Only | String | "J06VDU1V0203b 2024091810 " | The firmware version. |'),
       ("canopen-zh", 78, '| 100Ah | Manufacturer software version 製造商軟件版本 | 00h | Read Only | String | "OMS1MD1V0100b 2025081910 " |  |')]),
     ("zh", "09-26 設 1 的時候，RPDO2（1601h）預設映射的第一項是什麼？",
-     "需先問產品：DEV 為 305C0108h（M2: MultiDrive-Lite CMD）；OMSX 為 00000000h（未映射）。",
+     "需先問產品：DEV 為 305C0108h（M2: MultiDrive-Lite CMD）；BVP 表（p72）也印 305C0108h，但標 Reserved for BVP，且 Sub-Index 00h = 00h（未映射）；OMSX（p84）與通用章 16.1（p96）為 00000000h（未映射）。",
      [("canopen-zh", 46, "| 1601h | RPDO2 Mapping | 01h | Read/Write | unsigned32 | 305C0108h | Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD |"),
-      ("canopen-zh", 84, "| 1601h | RPDO2 Mapping | 01h | Read/Write | unsigned32 | 00000000h |  |")]),
+      ("canopen-zh", 72, "| 1601h | RPDO2 Mapping<br>Reserved for BVP. | 01h | Read/Write | unsigned32 | 305C0108h | Reserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD |"),
+      ("canopen-zh", 84, "| 1601h | RPDO2 Mapping | 01h | Read/Write | unsigned32 | 00000000h |  |"),
+      ("canopen-zh", 96, "| 1601h | RPDO2 Mapping | 01h | Read/Write | unsigned32 | 00000000h |  |")]),
 ]
 
 # dp-025 (PM decision 2026-11-24): PASS -> CLARIFY. The POS slot above is kept so that later ids do not shift;
@@ -268,7 +272,7 @@ _R_CH16_CNT = "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 04h | �
 _R_CH16_05 = "| 1A03h | TPDO4 Mapping | 05h | Read/Write | unsigned32 | 00000000h |  |"
 RELABEL_CLARIFY = {
     ("canopen-zh", 98): (
-        "需先問產品：DEV 與 BVP 為 5 項（1A03h 00h = 05h）：BusV（3046h:08h，16 Bits）、XIN（3046h:06h，8 Bits）、YOUT（3046h:12h，8 Bits）、A0X（3046h:0Eh，16 Bits）、A1X（3046h:0Fh，16 Bits）；第 16 章（通用 Dexmart PDO Mapping，M0X 12.2.2 參考此章）與 OMSX 為 4 項（1A03h 00h = 04h）：BusV、XIN、YOUT、A0X。",
+        "需先問產品：DEV 與 BVP 為 5 項（1A03h 00h = 05h）：BusV（3046h:08h，16 Bits）、XIN（3046h:06h，8 Bits）、YOUT（3046h:12h，8 Bits）、A0X（3046h:0Eh，16 Bits）、A1X（3046h:0Fh，16 Bits）；第 16 章（通用 Dexmart PDO Mapping；canopen-zh p61 原文：上電時 PDO Mapping 依照 Control Mode 跟 09-26 來決定 Mapping 方式，參考 Dexmart PDO Mapping）與 OMSX 為 4 項（1A03h 00h = 04h）：BusV、XIN、YOUT、A0X。",
         [("canopen-zh", 45, _R_DEV_CNT), ("canopen-zh", 45, _R_05),
          ("canopen-zh", 48, _R_DEV_CNT), ("canopen-zh", 48, _R_05),
          ("canopen-zh", 71, _R_BVP_CNT), ("canopen-zh", 71, _R_05),
