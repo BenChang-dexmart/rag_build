@@ -31,12 +31,14 @@ EV = {
     "dev_code": ("dev-ss", 1, "② 通訊控制 R : RS485 C : RS485/CAN BUS"),
     "dev_can": ("dev-ss", 1, "CAN BUS: 1Mps, CANopen, 可做位置控制"),
     "dev_pos": ("dev-ss", 2, "運轉功能 開環控制、轉速控制、位置控制"),
+    "dev_size": ("dev-ss", 1, "尺寸 (mm) (190) * (120 + 30) * (40)"),
     "dev_sto": ("dev-ss", 3, "25 STO1 馬達斷電 1 - 26 STO2 馬達斷電 2"),
     # BVP (bvp-ss-zh)
     "bvp_supply": ("bvp-ss-zh", 1, "動力電源 12VDC ~ 70VDC"),
     "bvp_cont": ("bvp-ss-zh", 1, "最大連續輸出電流 95 Arms"),
     "bvp_peak": ("bvp-ss-zh", 1, "峰值電流 190 A"),
     "bvp_cool": ("bvp-ss-zh", 1, "冷卻方式 自然冷卻"),
+    "bvp_size": ("bvp-ss-zh", 1, "尺寸 (mm) (240.5) * (140.5) * (71)"),
     "bvp_sto": ("bvp-ss-zh", 1, "STO STO1, STO2, 5 ~ 30VDC PNP 輸入"),
     "bvp_can": ("bvp-ss-zh", 2, "CAN BUS CAN BUS: 1Mps, CANopen, 可做位置控制"),
     "bvp_pos": ("bvp-ss-zh", 2, "運轉功能 開環控制、轉速控制、位置控制"),
@@ -57,6 +59,7 @@ EV = {
     "m1_cont": ("m1-ss", 1, "最大連續輸出電流 16 A 16 A"),
     "m1_peak": ("m1-ss", 1, "峰值電流 32 A 32 A"),
     "m1_fb": ("m1-ss", 1, "反饋信號 增量差分編碼器(解析度可設定)、霍爾信號 增量差分編碼器(解析度可設定)、霍爾信號、絕對型編碼器"),
+    "m1_size": ("m1-ss", 1, "尺寸 (90) * (75) * (30) mm (90) * (75) * (30) mm"),
     "m1_can": ("m1-ss", 1, "通訊功能 CAN BUS: 1Mps, CANopen, 可做位置控制"),
     "m1_sto": ("m1-ss", 2, "STO(Safe torque off) 2 組 STO，可使用外部電源 5~30VDC"),
     "m1_pos": ("m1-ss", 2, "運轉功能 開環控制、轉速控制、位置控制"),
@@ -70,6 +73,7 @@ EV = {
     "oms1_mode": ("oms1-ss", 2, "Mode of operation Duty, Speed, Position, Torque limit"),
     "oms1_sto": ("oms1-ss", 2, "Digital input 2 pts: STO1、STO2 (5~30VDC)"),
     "oms1_can": ("oms1-ss", 2, "CANBUS CANOpen, 1Mps"),
+    "oms1_size": ("oms1-ss", 3, "Dimension Dimension < (50) * (56) * (15)"),
     # OMS2 (oms2-ss)
     "oms2_sum": ("oms2-ss", 1, "48VDC 15A/30A Small servo drive with dual encoder for joint motor."),
     "oms2_model": ("oms2-ss", 2, "Model Model OMS2C-N015RE OMS2E-N015RE OMS2C-N030RE OMS2E-N030RE"),
@@ -79,6 +83,7 @@ EV = {
     "oms2_fb": ("oms2-ss", 2, "Supported motor feedback Motor: 12+ bit Magnetic Encoder Reducer: 12+ bit Magnetic Encoder"),
     "oms2_mode": ("oms2-ss", 2, "Mode of operation Duty, Speed, Position, Torque limit"),
     "oms2_sto": ("oms2-ss", 2, "Digital input 2 pts: STO1、STO2 (5~30VDC)"),
+    "oms2_size": ("oms2-ss", 3, "Dimension Dimension < (75) * (62) * (18)"),
     # OMJ1E (omj1e-ss)
     "omj_sum": ("omj1e-ss", 1, "48VDC 6A / Small servo drive with dual encoder for joint motor."),
     "omj_model": ("omj1e-ss", 2, "Model Model OMJ1E-N006RE"),
@@ -88,6 +93,8 @@ EV = {
     "omj_fb": ("omj1e-ss", 2, "Supported motor feedback Motor: 12+ bit Magnetic Encoder Reducer: 12+ bit Magnetic Encoder"),
     "omj_mode": ("omj1e-ss", 2, "Mode of operation Duty, Speed, Position, Torque limit, Joint mode"),
     "omj_di": ("omj1e-ss", 2, "Digital input 2 pts:5V-single-ended"),
+    "omj_size": ("omj1e-ss", 3, "Dimension Dimension OD=50mm, T=20mm"),
+    "omj_ecat": ("omj1e-ss", 2, "EtherCAT (EtherCAT model only) EtherCAT: CiA402"),
     # RMS1 (rms1-ss-en)
     "rms_sum": ("rms1-ss-en", 1, "48VDC 12A/40A ring type small servo drive with dual encoder for joint motor."),
     "rms_model": ("rms1-ss-en", 2, "Model Model RMS1E-N012RE"),
@@ -98,6 +105,7 @@ EV = {
     "rms_aux": ("rms1-ss-en", 2, "Auxiliary Encoder RS422 / RS485 / SSI / BiSS"),
     "rms_mode": ("rms1-ss-en", 2, "Mode of operation Duty, Speed, Position, Torque limit"),
     "rms_sto": ("rms1-ss-en", 2, "Digital input 2 pts: STO1、STO2 (5~30VDC)"),
+    "rms_ecat": ("rms1-ss-en", 2, "EtherCAT EtherCAT: CiA402 CSP, PP, PV, CST, PT, HM"),
     "rms_dim": ("rms1-ss-en", 3, "Dimension Dimension (60) * (60) * (30) mm (OD60, ID18)"),
     # EV (ev-ss-zh)
     "ev_code": ("ev-ss-zh", 1, "EVER : EMI CISPR22 Class B 相容版本"),
@@ -140,7 +148,7 @@ EV = {
 def M(**kw):
     base = dict(supply=None, cont=[], peak=[], can=False, ecat=False, hall=False, dual=False, sto=False,
                 pos=False, two=False, ring=False, aux=False, cispr=False, natcool=False, enc_model=False,
-                hall_model=False, tq_ext=False, power=[], speed=[])
+                hall_model=False, tq_ext=False, power=[], speed=[], size=UNK)
     base.update(kw)
     return base
 
@@ -148,31 +156,35 @@ DEV_CAN_NOTE = "需選通訊代碼 C（RS485/CAN BUS）"
 MODELS = {
     "DEV□-F050CE": M(supply=("DC", 24, 70, ["dev_supply"]), cont=[(25, None, ["dev_cont"])], peak=[(50, None, ["dev_peak"])],
                      can=(True, ["dev_code", "dev_can"], DEV_CAN_NOTE), hall=(True, ["dev_fb"]), sto=(True, ["dev_sto"]),
-                     pos=(True, ["dev_pos"]), two=(True, ["dev_two"]), natcool=(True, ["dev_cool"])),
+                     pos=(True, ["dev_pos"]), two=(True, ["dev_two"]), natcool=(True, ["dev_cool"]),
+                     size=(190, ["dev_size"])),
     "BVPC-F190CE": M(supply=("DC", 12, 70, ["bvp_supply"]), cont=[(95, None, ["bvp_cont"])], peak=[(190, None, ["bvp_peak"])],
                      can=(True, ["bvp_can"]), hall=(True, ["bvp_fb"]), sto=(True, ["bvp_sto"]), pos=(True, ["bvp_pos"]),
-                     natcool=(True, ["bvp_cool"])),
+                     natcool=(True, ["bvp_cool"]), size=(240.5, ["bvp_size"])),
     "LC1R-L025R": M(supply=("DC", 20, 58, ["lc1_supply"]), cont=[(25, None, ["lc1_cont"])], peak=[(50, None, ["lc1_peak"])],
                     hall=(True, ["lc1_fb"]), natcool=(True, ["lc1_cool"])),
     "M1C-N016RE": M(supply=("DC", 20, 58, ["m1_supply"]), cont=[(16, None, ["m1_cont"])], peak=[(32, None, ["m1_peak"])],
-                    can=(True, ["m1_code", "m1_can"]), hall=(True, ["m1_fb"]), sto=(True, ["m1_sto"]), pos=(True, ["m1_pos"])),
+                    can=(True, ["m1_code", "m1_can"]), hall=(True, ["m1_fb"]), sto=(True, ["m1_sto"]), pos=(True, ["m1_pos"]),
+                    size=(90, ["m1_size"])),
     "M1E-N016RE": M(supply=("DC", 20, 58, ["m1_supply"]), cont=[(16, None, ["m1_cont"])], peak=[(32, None, ["m1_peak"])],
-                    ecat=(True, ["m1_code"]), hall=(True, ["m1_fb"]), sto=(True, ["m1_sto"]), pos=(True, ["m1_pos"])),
+                    ecat=(True, ["m1_code"]), hall=(True, ["m1_fb"]), sto=(True, ["m1_sto"]), pos=(True, ["m1_pos"]),
+                    size=(90, ["m1_size"])),
     "OMS1C-N010RE": M(supply=("DC", 24, 48, ["oms1_supply"]), cont=[(10, None, ["oms1_cont"])], peak=[(20, "for 10 sec", ["oms1_peak"])],
                       can=(True, ["oms1_can"]), dual=(True, ["oms1_sum", "oms1_fb"]), sto=(True, ["oms1_sto"]),
-                      pos=(True, ["oms1_mode"])),
+                      pos=(True, ["oms1_mode"]), size=(56, ["oms1_size"])),
 }
 # OMS2: the sheet prints "CANBUS model only" / "EtherCAT model only" but never maps them to the C / E part numbers.
 for m, cont, peak in (("OMS2C-N015RE", (15, None), (45, "for 10 sec")), ("OMS2E-N015RE", (15, None), (45, "for 10 sec")),
                       ("OMS2C-N030RE", (30, "with extra cooling"), (60, "for 5 sec")),
                       ("OMS2E-N030RE", (30, "with extra cooling"), (60, "for 5 sec"))):
     MODELS[m] = M(supply=("DC", 24, 48, ["oms2_supply"]), cont=[(*cont, ["oms2_cont"])], peak=[(*peak, ["oms2_peak"])],
-                  can=UNK, ecat=UNK, dual=(True, ["oms2_sum", "oms2_fb"]), sto=(True, ["oms2_sto"]), pos=(True, ["oms2_mode"]))
+                  can=UNK, ecat=UNK, dual=(True, ["oms2_sum", "oms2_fb"]), sto=(True, ["oms2_sto"]), pos=(True, ["oms2_mode"]),
+                  size=(75, ["oms2_size"]))
 MODELS.update({
     "OMJ1E-N006RE": M(supply=("DC", 24, 48, ["omj_supply"]), cont=[(6, None, ["omj_cont"])], peak=[(18, "for 5sec+", ["omj_peak"])],
-                      ecat=(True, []), dual=(True, ["omj_sum", "omj_fb"]), pos=(True, ["omj_mode"])),
+                      ecat=(True, ["omj_ecat"]), dual=(True, ["omj_sum", "omj_fb"]), pos=(True, ["omj_mode"]), size=(50, ["omj_size"])),
     "RMS1E-N012RE": M(supply=("DC", 24, 48, ["rms_supply"]), cont=[(12, None, ["rms_cont"])], peak=[(40, "for 10 sec", ["rms_peak"])],
-                      ecat=(True, []), dual=(True, ["rms_sum", "rms_fb"]), sto=(True, ["rms_sto"]), pos=(True, ["rms_mode"]),
+                      ecat=(True, ["rms_ecat"]), dual=(True, ["rms_sum", "rms_fb"]), size=(60, ["rms_dim"]), sto=(True, ["rms_sto"]), pos=(True, ["rms_mode"]),
                       ring=(True, ["rms_sum", "rms_dim"]), aux=(True, ["rms_aux"])),
 })
 # EV: zh sheet prints rated voltage 24 / 48 VDC with ±15 % tolerance. The en sheet adds a 12 V column for K045 (zh does not),
@@ -289,8 +301,16 @@ def speed_min_le(rpm):
         return True, ev, f"{c} 回授時 {x} ~ 3500 r/min"
     return f
 
+def size_le(mm):
+    """Longest side <= mm. OMS1/OMS2 print '< (…)' upper bounds, so only <= questions are decidable for them."""
+    def f(a):
+        v = a["size"]
+        if v == UNK: return UNK, [], None
+        return (True, v[1], None) if v[0] <= mm else (False, [], None)
+    return f
+
 C = {  # reusable condition constructors with their tag
-    "can": ("comm", _flag("can")), "hall": ("feedback", _flag("hall")), "sto": ("sto", _flag("sto")),
+    "can": ("comm", _flag("can")), "ecat": ("comm", _flag("ecat")), "hall": ("feedback", _flag("hall")), "sto": ("sto", _flag("sto")),
     "pos": ("position", _flag("pos")), "two": ("two_motor", _flag("two")), "not_two": ("two_motor_excl", _flag("two", False)),
     "dual": ("feedback", _flag("dual")), "ring": ("ring", _flag("ring")), "aux": ("aux_encoder", _flag("aux")),
     "cispr": ("emi", _flag("cispr")), "natcool": ("cooling", _flag("natcool")), "not_enc_model": ("model_kind", _flag("enc_model", False, alt="hall")),
@@ -377,8 +397,12 @@ ITEMS = [
     ("multi", "zh", "AC 供電，想用外部電位器或外部電壓來做轉矩限制，有哪些型號？", [],
      [q("supply", ac(), "AC 供電"), c("tq_ext", "外部類比轉矩限制")], ["AFSDR-U400RT", "AFSDR-U1K0RT"],
      [("afs_row_400q", ["AFSDR-U400RQ"], "Q 型只有 1 組類比輸入（Standard, Only 1 analog input）")], ""),
-    ("multi", "zh", "一台驅動器要帶兩顆馬達，用 CAN 匯流排控制，電源 24V，有哪些型號？", [],
-     [c("two", "雙馬達"), c("can", "CAN 匯流排"), q("supply", dc_has(24), "24 VDC")], ["DEV□-F050CE"], [], ""),
+    ("multi", "zh", "主控是 EtherCAT，馬達是霍爾回授，有哪些驅動器？", [],
+     [c("ecat", "支援 EtherCAT"), c("hall", "支援霍爾回授")], ["M1E-N016RE"],
+     [("rms_fb", ["RMS1E-N012RE"], "RMS1E 支援 EtherCAT，但回授是 off-axis ring 編碼器"),
+      ("omj_fb", ["OMJ1E-N006RE"], "OMJ1E 支援 EtherCAT，但回授是磁編碼器"),
+      ("m1_code", ["M1C-N016RE"], "M1 型號代碼 C 為 RS485/CAN BUS")],
+     "OMS2 的回授只有磁編碼器，在霍爾條件就不符；它的 C／E 與 CANBUS／EtherCAT 的對應不影響本題。"),
     ("multi", "zh", "48V 直流、要有 STO、馬達是霍爾回授，有哪些驅動器？", [],
      [q("supply", dc_has(48), "48 VDC"), c("sto", "STO"), c("hall", "霍爾回授")],
      ["DEV□-F050CE", "BVPC-F190CE", "M1C-N016RE", "M1E-N016RE"],
@@ -450,9 +474,11 @@ ITEMS = [
     ("range", "zh", "連續電流至少要 60 A 的驅動器有哪些？", [],
      [q("cont", cont_ge(60), "連續／額定電流 ≥ 60 A")], ["BVPC-F190CE"],
      [("dev_cont", ["DEV□-F050CE"], "DEV 單路 25 A")], "DEV 的雙輸出並聯沒有印出電流數值，不計入。"),
-    ("range", "zh", "電源電壓會在 20V 到 60V 直流之間變動，哪些驅動器的電源範圍能全部涵蓋？", [],
-     [q("supply", dc_covers(20, 60), "電源範圍涵蓋 20 ~ 60 VDC")], ["BVPC-F190CE"],
-     [("dev_supply", ["DEV□-F050CE"], "DEV 下限 24 VDC"), ("lc1_supply", ["LC1R-L025R"], "LC1 上限 58 VDC")], ""),
+    ("range", "zh", "48V 直流、要有 STO，安裝空間有限，驅動器外形最長邊不能超過 100 mm，有哪些型號？", [],
+     [q("supply", dc_has(48), "48 VDC"), c("sto", "STO"), q("size", size_le(100), "外形最長邊 ≤ 100 mm")],
+     ["M1C-N016RE", "M1E-N016RE", "OMS1C-N010RE"] + OMS2 + ["RMS1E-N012RE"],
+     [("dev_size", ["DEV□-F050CE"], "DEV 尺寸 (190) * (120 + 30) * (40)"), ("bvp_size", ["BVPC-F190CE"], "BVP 尺寸 (240.5) * (140.5) * (71)")],
+     "OMS1／OMS2 規格書印的是上限（< (50) * (56) * (15)、< (75) * (62) * (18)）。LC1、EV、AFS 的尺寸不採用（LC1 尺寸欄有不一致標註，EV／AFS 只有圖），它們在 STO 或電源條件就不符。"),
     ("range", "zh", "電源電壓在 36V 到 52V 直流之間，哪些驅動器的電源範圍可以全程涵蓋？", [],
      [q("supply", dc_covers(36, 52), "電源範圍涵蓋 36 ~ 52 VDC")],
      ["DEV□-F050CE", "BVPC-F190CE", "LC1R-L025R", "M1C-N016RE", "M1E-N016RE"],
