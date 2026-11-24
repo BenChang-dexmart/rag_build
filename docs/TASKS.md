@@ -90,6 +90,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] Data-Fix-1 2026-11-24（b1d36ed）→ `docs/briefs/2026-11-25/datafix1.result.md`：審計順序 1–8 全做，修正類別前後全歸零（m1-um-en 排版原文 186→0、拆開值 44→0、跨頁殘片 35→0、子表頭 8→0、重複欄名 21→0、註解缺漏 39→0、CiA 402 系列清單 284 chunk／541 列→0、FT-1 省略配對 34→0）；手冊修正 19 筆（`docs/manual-fixes-2026-11-24.json`，含上面 BVP 4061h、LC1 p14、EV 3F0Fhh、DEV 英文 11 處交互參照），DEV 06-16 兩值註記不選；verify 新增 C13／C14；CPU 477 過、只剩既有 run12；答案鍵檢查全 OK；ctx 32 題金頁 24／答案 15 不變。chunk 1874→1853（128 個 id 變動）→ **GPU 要重編 embeddings**；lookup 5281→5225。不修 canopen-en unsigne16。
   - 2026-11-25 rag-reviewer 有條件通過（27c7f9a，🟡 Lower 列上方印上層表頭）→ cbcb21d 修好（子表頭列印在 Lower 列上方）；C7 重放：段落還在的句子結果與前相同，42 句因 chunk／L id 變動無法重放；DA-08 PDF 目視正確。
   - 806466e DA-14（DEVC 等印出別名＋來源）、DA-15（標題行重複編號只顯示一次）、DA-16（表內重複表頭不再顯示），皆不改 chunk 文字；DA-17、19、20 要改 chunk 文字，未做。GPU 重編清單定案 128 個 chunk id。
+  - 2026-11-25 PM 追加（GPU 全部重算，要資料完整）：DA-17 bvp-com-zh p20–24 刪虛構「範圍」欄（3 個值移回描述，01-14 跨頁列因此併好）；DA-19 canopen-en／zh 各 23 個截圖圖塊刪 UI 文字約 700 行（看圖保留設定值、路徑、PDO／SDO 表；cia402 無截圖）；DA-20 dev-com-zh `ˊ`、ev-um p2 四個 `!`；AFS 紅字確認是 Rev 3.0 新增標記、數值一致，不加註。verify／C14／手冊修正 PASS，CPU 478 過只剩 run12，答案鍵 OK，ctx 24/15/13 不變。**GPU 重編清單最終 253 個 chunk id**（其中 91 個只改號）。後續：spec_v3 大小寫、根目錄舊 registry（程式）、示波器截圖、CONFIRM.md 28 列失效。
 **斷點 2026-11-24 16:30（操作員 18:00 下班；主線＝查資料）**：
 - 跑著：Fact-Table-1 第一批（Opus high；FT-1/2/3a/3b＋刪 S3b，CPU 規則 C1–C9）→ `docs/briefs/2026-11-24/facttable1.result.md`。
 - 完成：Select-3（二審可合併，選型線暫停）；dev_table 40 題＋第二讀 0 硬錯（ee5395b，4 則備註 dt-009/010/018/021 不改鍵）；dev_proto/dev_neg/dev_overlap 第二讀與修正（947c238、2199afc、8cbaa53）。

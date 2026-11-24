@@ -148,3 +148,30 @@ dev-com-en 4061h、4A61h、3D1Ch、交互參照 ×2 頁、05-05 ~ 05-06 三格�
 驗證：新增測試 `test_datafix1_shown_section_and_repeated_header`、`test_datafix1_printed_alias_routes`；CPU 套件 479 過，只剩既有 run12；ctx 32 題金頁 24、答案 15、金句 13 不變。
 
 **GPU 重編清單定案**：chunk 文字變動 128 個 id（刪 44、新增 23、文字改變 61，清單在 `datafix1.counts.json`），審核修正與 DA-14～16 都沒有再改 chunk 文字。
+
+## 九、DA-17、DA-19、DA-20、AFS 紅字（PM 2026-11-25：GPU 重編本來就全部重算，改 chunk 文字不增加成本，要資料完整）
+
+| 項目 | 處理 | 依據 |
+|---|---|---|
+| DA-17 bvp-com-zh 虛構「範圍」欄 | p20–p24 共 5 張表、52 列刪掉「範圍」欄（9 欄 → 8 欄，含之前加的 p23 接續列）。其中 3 格有值（02-01 `100 ~ 10,000`、02-02 `60 ~ 10,000`＋中英版註記、02-18 `500 ~ 1000`），PDF 印在描述欄內，移回「描述」。p19 的表 PDF 確實有「範圍」欄，不動。 | `pdftotext -layout` p19–p24 表頭：p19 有「範圍」，p20–p24 為「ID 號 名稱 寄存器 EEP RAM 描述 預設 生效 模式」 |
+| DA-17 連帶效果 | 01-14 跨頁接續列（p21「0: 馬達停止／1: 維持最低速」）原本因 p20 是 8 欄、p21 是 9 欄，表頭不同而沒併入；現在併進 L00411（頁 20、21）。lookup 5225 → 5224 筆，只少這一筆，其餘相同。 | 用 HEAD worktree 重算 `lookup_v3.build()` 比對 |
+| DA-19 截圖 UI 文字 | canopen-en 23 個圖塊（p19、p146–p166）1080 → 387 行；canopen-zh 23 個圖塊（p21、p150–p170）1091 → 388 行。刪掉選單、工具列、快捷鍵、狀態列、視窗標題、一般樹節點、重複的 I/O 樹。保留步驟提到的路徑與被點的選項（`Load PDOs from EDS file...`、`Change Link...`）、設定值（Cycle Time 2.000、Scaling Factor 0.00005、`max. SDO Timeout (ms): 2000`）、PDO 對應、SDO／COB-ID 表、裝置名（`Box 1 (01-OMS1C-N010RE)`、EL6751、EK1100）、EDS 檔名、診斷對話框。只刪整行，不新增文字，圖塊外不動。cia402 的 20 個圖塊都是狀態機、方塊圖、波形，沒有軟體截圖，審計的「cia402 5 頁」對不上，不改。 | 逐頁 `pdftoppm` 渲染看圖（中英版各看自己的頁），只動 src 與 C11 waiver；canopen 三份 lookup key 前後相同（280 個） |
+| DA-19 waiver | C11 只比數字，刪掉帶數字的 UI 行後，第二次讀圖多出那些數字，所以新增 en 14 條、zh 17 條，更新 en 6 條、zh 3 條；`match` 用完整訊息，reason 列出刪掉的行。日後重產這些圖的 `read2.json` 時，這些 waiver 會變成 unused，可以刪掉。 | verify PASS，無新的 unused waiver |
+| DA-20 孤立字元 | 全語料掃描「整行只有 1–2 個非字母數字符號」：dev-com-zh p1 的 `ˊ`（U+02CA，PDF 文字層有，不屬任何字詞）刪除，加一條 C3 waiver；ev-um p2 四行 `!` 是警示三角形圖示殘留（渲染 p2 確認，WARNING／CAUTION 文字已在表格與標題中）刪除。圖塊內的 `+`／`-`／`/` 是接線或波形圖上的極性符號，保留；omx-mit 的 `}` 是程式碼括號，保留。 | 渲染 ev-um p2 |
+| AFS 紅字 | 渲染 afs-ss-en p1 確認 U500RA 的 `9.6 A`、`4.5 A` 是紅字；pdfplumber 掃整份，只有這兩格是紅字。這是 Rev 3.0（20251101，p15 改版紀錄：Added sub-models AFSD-U500RA…）新增型號的變更標記，數值與 p3 規格表（Peak 9.6、Rated Continuous 4.5）一致。**不加註記**：現有註記前綴（待確認、手冊不一致…）都會讓模型對正確數值打折扣，而「新增於 Rev 3.0」p15 已經印出且已被索引。 | 渲染 p1＋顏色掃描 |
+| registry 行號 | DA-19 讓 built `canopen-en.md` 行號前移，`oms1.answer1_sources.OMS1C` 從 `:2295` 改成 `:2283`（同一行 1008h `"01-OMS1C-N010RE"`），其他來源行號都還對。 | `test_every_added_alias_is_printed_where_the_registry_says` |
+
+驗證：
+- `verify.py` 全部文件 PASS；C14 PASS；`check_manual_fixes.py` 73 筆、83 註記 PASS。
+- 重建：build.py、ingest（1874 → 1834 chunk）、lookup 5224、spec、graph1 2380、graph_r 2369、graph_r2 817（0 丟）；parts 引文同步 0 筆需要改。
+- CPU 套件 478 過，只剩既有 run12。
+- 答案鍵檢查全部 OK，`gold_mvp.txt` 與上一輪完全相同。
+- ctx 32 題：金頁 24、答案 15、金句 13，不變。
+- datafix：已修類別仍為 0；只有 canopen chunk 數減少（CiA 402 章 284 → 267）與 lookup 少 1 列（01-14 合併）。
+
+**GPU 重編清單（最終）**：相對 Data-Fix-1 前（1874 個 chunk），變動 253 個 id：刪 78、新增 38、文字改變 137，清單在 `datafix1.counts.json`。其中 91 個（dev-com-zh 68、m1-um-en 22、ev-com-en 1）的文字之前就存在，只是 section 編號前移、id 改號（dev-com-zh 是因為 p1 只含 `ˊ` 的段落被刪）；真正的新文字 84 段。以 chunk id 或 L id 為鍵的快取都要作廢。
+
+留待後續：
+- spec_v3 `product: "DEV"` 大小寫，以及根目錄舊 `product_registry.json`（replies.py／answer_check.py 使用）：都是程式，不是資料，依 PM 指示不做。
+- canopen-en p167-f1／canopen-zh p171-f1 示波器截圖（zh 標 `kind=waveform`）仍有示波器選單標籤，依規則沒動。
+- `CONFIRM.md` 有 28 列 `[來源遮擋…]` 所對應的 UI 文字已被 DA-19 刪除，這些列已失去對象，沒改；清單見 DA-19 工作暫存。
