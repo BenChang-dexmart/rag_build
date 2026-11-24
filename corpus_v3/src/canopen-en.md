@@ -579,10 +579,6 @@ Concatenate all data: FW Version = M01VDU1_V0301b 2025090910Test
 <!-- fig doc_id=canopen-en page=19 id=p19-f1 kind=other -->
 [圖] SDO Read Firmware Version
 InnoMakerUsb2Can
-Device Index: 8&7cea1d4&2&0000
-Scan Devcie
-Close Device
-Language: English
 Format: Standard
 Type: Data Frame
 Mode: Normal
@@ -592,13 +588,7 @@ Frame ID: 06 01
 Data: 70 00 00 00 00 00 00 00
 Number To Send (1-5000k): 1
 Send Interval(0ms-5000ms): 1000
-ID Auto Inc.
-Data Auto Inc.
-Hide Error Frame
-Delayed Send
 Send
-Clear
-Export
 SeqID TimeStamp Channel Direction FrameId FrameType FrameFormat Length FrameData Message
 0 507.362.571 0 Send[0] 0x601 Data Frame Standard Frame 8 0X40 0A 10 00 00 00 00 00 Success
 1 507.362.849 0 Recv[0] 0x581 Data Frame Standard Frame 8 0X41 0A 10 00 1C 00 00 00 Success
@@ -610,8 +600,6 @@ SeqID TimeStamp Channel Direction FrameId FrameType FrameFormat Length FrameData
 7 532.228.025 0 Recv[3] 0x581 Data Frame Standard Frame 8 0X00 30 32 35 30 39 30 39 Success
 8 536.971.217 0 Send[4] 0x601 Data Frame Standard Frame 8 0X70 00 00 00 00 00 00 00 Success
 9 536.971.629 0 Recv[4] 0x581 Data Frame Standard Frame 8 0X11 31 30 54 65 73 74 00 Success
-innomaker
-www.inno-maker.com wiki.inno-maker.com support@inno-maker.com
 <!-- /fig -->
 
 <!-- page 20 -->
@@ -4815,69 +4803,18 @@ Torque Limitation Option Code (60CAh) Detailed Description
 
 <!-- fig doc_id=canopen-en page=146 id=p146-f1 kind=other -->
 [圖] 17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive
-Solution Explorer
-EK1100_OMS1_Demo - TcXaeShell
-Quick Launch (Ctrl+Q)
-File
-Edit
-View
-Project
-Build
-Debug
-TwinCAT
-TwinCAT HMI
-PLC
-Team
-Scope
-Tools
-Window
-Help
 Build 4024.65 (Loaded)
 EK1100_OMS1_Demo
-<Local>
-Search Solution Explorer (Ctrl+;)
-Solution 'EK1100_OMS1_Demo' (1 project)
-EK1100_OMS1_Demo
-SYSTEM
 MOTION
-PLC
-SAFETY
-C++
-VISION
-ANALYTICS
 I/O
 Devices
 Device 3 (EtherCAT)
-Image
-Image-Info
-SyncUnits
-Inputs
-Outputs
-InfoData
 Term 1 (EK1100)
 Device 1 (EL6751)
-Image
-Inputs
 Box 1 (01-OMS1C-N010RE )
-Mappings
-TcXaeShell
 Activate Free Run
 是(Y)
 否(N)
-Output
-Show output from: TwinCAT
-Properties
-Solution Explorer
-Team Explorer
-Error List
-Output
-Properties
-Toolbox
-Ln 1
-Col 1
-Ch 1
-INS
-Add to Source Control
 <!-- /fig -->
 
 - Right-click on Box1 → Load PDOs from EDS file...
@@ -4886,67 +4823,13 @@ Add to Source Control
 
 <!-- fig doc_id=canopen-en page=147 id=p147-f1 kind=other -->
 [圖] Right-click on Box1 → Load PDOs from EDS file...
-EK1100_OMS1_Demo - TcXaeShell
-File
-Edit
-View
-Project
-Build
-Debug
-TwinCAT
-TwinCAT HMI
-PLC
-Team
-Scope
-Tools
-Back
-Build 4024.65 (Loaded)
-ocal>
-Solution Explorer
-Search Solution Explorer (Ctrl+
-VISION
-ANALYTICS
-I/O
-Devices
-Device 3 (Eth
-Image
-Image-Inf
-SyncUnits
-Inputs
-Outputs
-InfoData
-Term 1 (E
-Device 1 (EL6
-Image
-Inputs
 Box 1 (01-OMS1C-N010RE
 Inputs
 Outputs
 TxPDO 1
 TxPDO 2
 TxPDO 3
-Insert TxPDO
-Insert RxPDO
 Load PDOs from EDS file...
-Add New Item...
-Add Existing Item...
-Insert New Item...
-Insert Existing Item...
-Remove
-Del
-Rename
-Save Box 1 (01-OMS1C-N010RE ) As...
-Copy
-Ctrl+C
-Cut
-Ctrl+X
-Paste
-Ctrl+V
-Paste with Links
-Independent Project File
-Disable
-Output
-Show output from: TwinCAT
 <!-- /fig -->
 
 - Select and open the file
@@ -4954,37 +4837,9 @@ Show output from: TwinCAT
 
 <!-- fig doc_id=canopen-en page=148 id=p148-f1 kind=other -->
 [圖] Select and open the file
-開啟舊檔
-電腦
-本機磁碟 (D:)
-EtherCAT
-搜尋 EtherCAT
-組合管理
-新增資料夾
-名稱
-修改日期
-類型
 OMS1MD1_V0100_20251104_R10.eds
-2025/11/4 下午 0...
-EDS 檔案
-桌面
-最近的位置
-媒體櫃
-文件
-音樂
-視訊
-圖片
-電腦
-本機磁碟 (C:)
-本機磁碟 (D:)
-網路
-檔案名稱(N):
-OMS1MD1_V0100_20251104_R10.e
 CANopen EDS File (*.eds)
 開啟舊檔(O)
-取消
-EK1100_OMS1_Demo - TcXaeShell [來源遮擋：對話框遮住淡化文字，部分可辨識]
-TcXaeShell
 Old PDOs will be deleted
 是(Y)
 否(N)
@@ -4996,35 +4851,12 @@ Old PDOs will be deleted
 
 <!-- fig doc_id=canopen-en page=149 id=p149-f1 kind=other -->
 [圖] Right-click on MOTION → Add New Item...
-Search Solution Explorer (Ctrl+;)
-Solution 'EK1100_OMS1_Demo' (1 project)
-EK1100_OMS1_Demo
-SYSTEM
 MOTION
-PLC
-SAFET
-C++
-VISIO
-ANAL
-I/O
-De
-Device 3 (EtherCAT)
-Image
 Add New Item...
-Ins
-Add Existing Item...
-Shift+Alt+A
-Rename
-Paste
-Ctrl+V
-Paste with Links
-Hide MOTION Configuration
 Insert Motion Configuration
 Type:
 NC/PTP NCI Configuration
-Configuration [來源遮擋：紅框遮住第二項前段]
 Ok
-Cancel
 Name:
 NC-Task 1
 <!-- /fig -->
@@ -5035,36 +4867,10 @@ NC-Task 1
 
 <!-- fig doc_id=canopen-en page=150 id=p150-f1 kind=other -->
 [圖] Right-click on Axes → Add New Item...
-Solution 'EK1100_OMS1_Demo' (1 project)
-EK1100_OMS1_Demo
-SYSTEM
 MOTION
 NC-Task 1 SAF
-NC-Task 1 SVB
-Image
-Tables
-Objects
 Axes
-PLC
-SAFETY
-C++
-VISION
-ANALYTI
-I/O
-Devic
-De
-Image
-Image-Info
 Add New Item...
-Ins
-Add Existing Item...
-Shift+Alt+A
-Rename
-Add New Folder...
-Paste
-Ctrl+V
-Paste with Links
-Disable
 Insert NC Axis
 Name:
 Axis 1
@@ -5073,10 +4879,8 @@ Multiple:
 OK
 Type:
 Continuous Axis
-Cancel
 Parameter:
 (default)
-Comment:
 <!-- /fig -->
 
 - Set Axis Type = CANOpen DS402/Profile MDP 742 (e.g. EtherCAT CoE Drive)
@@ -5084,36 +4888,8 @@ Comment:
 
 <!-- fig doc_id=canopen-en page=151 id=p151-f1 kind=other -->
 [圖] Set Axis Type = CANOpen DS402/Profile MDP 742 (e.g. EtherCAT CoE Drive)
-EK1100_OMS1_Demo - TcXaeShell
-File
-Edit
-View
-Project
-Build
-Debug
-TwinCAT
-TwinCAT HMI
-PLC
-Team
-Scope
-Tools
-Window
-Help
-Back
-Build 4024.65 (Loaded)
-EK1100_OMS1_Demo
-<Local>
-Solution Explorer
-Search Solution Explorer (Ctrl+;)
-Solution 'EK1100_OMS1_Demo' (1 project)
-EK1100_OMS1_Demo
-SYSTEM
 MOTION
 NC-Task 1 SAF
-NC-Task 1 SVB
-Image
-Tables
-Objects
 Axes
 Axis 1
 Enc
@@ -5126,17 +4902,7 @@ Outputs
 Out
 nDataOut1
 nDataOut2
-EK1100_OMS1_Demo
-General
 Settings
-Parameter
-Dynamics
-Online
-Functions
-Coupling
-Compensation
-Link To I/O...
-Link To PLC...
 Axis Type:
 CANopen DS402/Profile MDP 742 (e.g. EtherCAT CoE Drive)
 Unit:
@@ -5172,65 +4938,20 @@ Modulo:
 
 <!-- fig doc_id=canopen-en page=152 id=p152-f1 kind=other -->
 [圖] Axes → Axis 1 → Enc → Inputs → In → nData1, right-click → Change Link...
-Image
-Tables
-Objects
 Axes
 Axis 1
 Enc
 Inputs
 In
 nData
-nData
-nState
-nState
-nState
-nState
-nData
-nData
-nData
-nData
-nState
-nState
-nState
-nState
-nDcInp
-nData
-Outputs
-Type:
-UINTAR
-Group:
-Inputs
-Address:
-128 (0x
-Linked to...
-Comment:
 Change Link...
-Clear Link(s)
-Go To Link Variable
-Take Name Over from linked Variable
-Display Mode
-Rename
-Move Address...
-Online Write...
-Online Force...
-Release Force
-Add to Watch
-Remove from Watch
 <!-- /fig -->
 <!-- page 153 -->
 
 <!-- fig doc_id=canopen-en page=153 id=p153-f1 kind=other -->
 [圖] 17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive
 Attach Variable nDataIn1 (Input)
-Search:
-I/O
-Devices
-Device 3 (EtherCAT)
-SyncUnits
 Term 2 (EL6751)
-<unreferenced>
-ObjectId > IB 1566.0, OTCID [4.0]
 Device 1 (EL6751)
 Box 1 (01-OMS1C-N010RE )
 TxPDO 1
@@ -5240,30 +4961,6 @@ Velocity Actual Value > IB 7.0, DINT [4.0]
 Var_60FD_00 > IB 11.0, UDINT [4.0]
 TxPDO 3
 Acceleration Actual Value > IB 15.0, DINT [4.0]
-Show Variables
-Only Unused
-Exclude disabled
-Exclude other Devices
-Exclude same Image
-Show Tooltips
-Sort by Address
-Show Variable Groups
-Collapse last Level
-Show Variable Types
-Matching Type
-Matching Size
-All Types
-Array Mode
-Offsets
-Continuous
-Ignore Gaps
-Show Dialog
-Variable Name / Comment
-/
-Hand over
-/
-Take over
-Cancel
 OK
 <!-- /fig -->
 
@@ -5276,85 +4973,24 @@ OK
 [圖] Axes → Axis 1 → Drive → Inputs → In → nState1 and nState2 (hold Shift to select both), right-click → Change Multi Link...
 Axes
 Axis 1
-Enc
-Inputs
-Outputs
 Drive
 Inputs
 In
-nDataIn1
-nDataIn2
 nState1
 nState2
-nState3
-nState4
-nDataIn3
-nDataIn4
-nDataIn5
-nDataIn6
-nState5
-Copy
-Ctrl+C
-Cut
-Ctrl+X
-Paste with Links
 Change Multi Link...
-Clear Link(s)
 <!-- /fig -->
 <!-- page 155 -->
 
 <!-- fig doc_id=canopen-en page=155 id=p155-f1 kind=other -->
 [圖] 17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive
 Attach Variable 2.0 Byte(s) (Input)
-Search:
-<unreferenced>
-State > IB 1570.0, UINT [2.0]
-SlaveCount > IB 1572.0, UINT [2.0]
-Frm0State > IB 1520.0, UINT [2.0]
-Frm0WcState > IB 1522.0, UINT [2.0]
-Frm0InputToggle > IB 1524.0, UINT [2.0]
-SlaveCount > IB 1530.0, UINT [2.0]
-DevState > IB 1534.0, UINT [2.0]
-ChangeCount > IB 1536.0, UINT [2.0]
-DevId > IB 1538.0, UINT [2.0]
-CfgSlaveCount > IB 1546.0, UINT [2.0]
-Term 1 (EK1100)
-State > IB 1548.0, UINT [2.0]
-Term 2 (EL6751)
-State > IB 1550.0, UINT [2.0]
-AdsAddr
-port > IB 1558.0, WORD [2.0]
 Device 1 (EL6751)
-CanState > IB 23.0, UINT [2.0]
 Box 1 (01-OMS1C-N010RE )
 TxPDO 1
 Statusword > IB 0.0, UINT [2.0]
 TxPDO 3
 Torque Actual Value > IB 19.0, INT [2.0]
-Show Variables
-Only Unused
-Exclude disabled
-Exclude other Devices
-Exclude same Image
-Show Tooltips
-Sort by Address
-Show Variable Groups
-Collapse last Level
-Show Variable Types
-Matching Type
-Matching Size
-All Types
-Array Mode
-Offsets
-Continuous
-Ignore Gaps
-Show Dialog
-Variable Name / Comment
-/
-Hand over
-/
-Take over
-Cancel
 OK
 <!-- /fig -->
 
@@ -5365,49 +5001,19 @@ OK
 
 <!-- fig doc_id=canopen-en page=156 id=p156-f1 kind=other -->
 [圖] Axes → Axis 1 → Drive → Outputs → Out → nDataOut1, right-click → Change Link...
-Tables
-Objects
 Axes
 Axis 1
-Enc
-Inputs
-Outputs
 Drive
-Inputs
-In
 Outputs
 Out
 nDat
-nDat
-nCtrl
-nCtrl
-nCtrl
-nCtrl
-nDat
-nDat
-Type:
-UIN [來源遮擋：數值頂端被截]
-Group:
-Outpu
-Address:
-296 (0
-Linked to...
-Comment:
 Change Link...
-Clear Link(s)
-Go To Link Variable
-Take Name Over from linked Variable
-Display Mode
-Rename
 <!-- /fig -->
 <!-- page 157 -->
 
 <!-- fig doc_id=canopen-en page=157 id=p157-f1 kind=other -->
 [圖] 17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive
 Attach Variable nDataOut1 (Output)
-Search:
-I/O
-Devices
 Device 1 (EL6751)
 Box 1 (01-OMS1C-N010RE )
 RxPDO 1
@@ -5418,30 +5024,6 @@ Profile Velocity > QB 11.0, UDINT [4.0]
 RxPDO 3
 Profile Acceleration > QB 15.0, UDINT [4.0]
 Profile Deceleration > QB 19.0, UDINT [4.0]
-Show Variables
-Only Unused
-Exclude disabled
-Exclude other Devices
-Exclude same Image
-Show Tooltips
-Sort by Address
-Show Variable Groups
-Collapse last Level
-Show Variable Types
-Matching Type
-Matching Size
-All Types
-Array Mode
-Offsets
-Continuous
-Ignore Gaps
-Show Dialog
-Variable Name / Comment
-/
-Hand over
-/
-Take over
-Cancel
 OK
 <!-- /fig -->
 
@@ -5452,55 +5034,19 @@ OK
 
 <!-- fig doc_id=canopen-en page=158 id=p158-f1 kind=other -->
 [圖] Axes → Axis 1 → Drive → Outputs → Out → nDataOut2, right-click → Change Link...
-earch Solution Explorer (Ctrl+;)
-Image
-Tables
-Objects
 Axes
 Axis 1
-Enc
-Inputs
-Outputs
 Drive
-Inputs
-In
 Outputs
 Out
-nDa
 nDataOut2
-nCtrl1
-nCtrl2
 Change Link...
-Clear Link(s)
-Go To Link Variable
-Take Name Over from linked Variable
-Display Mode
-Rename
-Move Address...
-Online Write...
-Online Force...
-Release Force
-Add to Watch
-Remove from Watch
-Variable
-Flags
-Online
-ataOu
-NTAB
-utputs
-) (0x
-t: 50
-Full Name:
-TINC^N
 <!-- /fig -->
 
 <!-- page 159 -->
 <!-- fig doc_id=canopen-en page=159 id=p159-f1 kind=other -->
 [圖] 17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive
 Attach Variable nDataOut2 (Output)
-Search:
-I/O
-Devices
 Device 1 (EL6751)
 Box 1 (01-OMS1C-N010RE )
 RxPDO 2
@@ -5509,30 +5055,6 @@ Profile Velocity > QB 11.0, UDINT [4.0]
 RxPDO 3
 Profile Acceleration > QB 15.0, UDINT [4.0]
 Profile Deceleration > QB 19.0, UDINT [4.0]
-Show Variables
-Only Unused
-Exclude disabled
-Exclude other Devices
-Exclude same Image
-Show Tooltips
-Sort by Address
-Show Variable Groups
-Collapse last Level
-Show Variable Types
-Matching Type
-Matching Size
-All Types
-Array Mode
-Offsets
-Continuous
-Ignore Gaps
-Show Dialog
-Variable Name / Comment
-/
-Hand over
-/
-Take over
-Cancel
 OK
 <!-- /fig -->
 
@@ -5542,74 +5064,23 @@ OK
 <!-- page 160 -->
 <!-- fig doc_id=canopen-en page=160 id=p160-f1 kind=other -->
 [圖] Axes → Axis 1 → Drive → Outputs → Out → nCtrl1 and nCtrl2 (hold Shift to select both), right-click → Change Multi Link...
-Objects [來源遮擋：截圖上緣裁切]
 Axes
 Axis 1
-Enc
-Inputs
-Outputs
 Drive
-Inputs
-In
 Outputs
 Out
-nDataOut1
-nDataOut2
 nCtrl1
 nCtr [來源遮擋：內容選單遮住後續字元]
-nCtr [來源遮擋：內容選單遮住後續字元]
-nCtr [來源遮擋：內容選單遮住後續字元]
-nDa [來源遮擋：內容選單遮住後續字元]
-nDa [來源遮擋：內容選單遮住後續字元]
-nDa [來源遮擋：內容選單遮住後續字元]
-nDa [來源遮擋：內容選單遮住後續字元]
-Copy
-Ctrl+C
-Cut
-Ctrl+X
-Paste with Links
 Change Multi Link...
-Clear Link(s)
 <!-- /fig -->
 <!-- page 161 -->
 <!-- fig doc_id=canopen-en page=161 id=p161-f1 kind=other -->
 [圖] 17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive
 Attach Variable 2.0 Byte(s) (Output)
-Search:
-I/O
-Devices
-Device 3 (EtherCAT)
-Frm0Ctrl > QB 1520.0, UINT [2.0]
-Frm0WcCtrl > QB 1522.0, UINT [2.0]
-DevCtrl > QB 1534.0, UINT [2.0]
 Device 1 (EL6751)
 Box 1 (01-OMS1C-N010RE )
 RxPDO 1
 Controlword > QB 0.0, UINT [2.0]
-Show Variables
-Only Unused
-Exclude disabled
-Exclude other Devices
-Exclude same Image
-Show Tooltips
-Sort by Address
-Show Variable Groups
-Collapse last Level
-Show Variable Types
-Matching Type
-Matching Size
-All Types
-Array Mode
-Offsets
-Continuous
-Ignore Gaps
-Show Dialog
-Variable Name / Comment
-/
-Hand over
-/
-Take over
-Cancel
 OK
 <!-- /fig -->
 
@@ -5622,37 +5093,11 @@ OK
 <!-- page 162 -->
 <!-- fig doc_id=canopen-en page=162 id=p162-f1 kind=other -->
 [圖] Box1 → SDOs, click Append...
-EK1100_OMS1_Demo - TcXaeShell
-File Edit View Project Build Debug TwinCAT TwinCAT HMI PLC Team Scope Tools Window Help
-Build 4024.65 (Loaded)
-EK1100_OMS1_Demo
-<Local>
-Solution Explorer
-Search Solution Explorer (Ctrl+;)
-ANALYTICS
-I/O
-Devices
-Device 3 (EtherCAT)
-Image
-Image-Info
-SyncUnits
-Inputs
-Outputs
-InfoData
-Term 1 (EK1100)
-Device 1 (EL6751)
-Image
-Inputs
 Box 1 (01-OMS1C-N010RE )
-Inputs
-Outputs
 TxPDO 1
-Inputs
 Statusword
 Modes of Operation Display
 Position Actual Value
-[來源遮擋：截圖下緣裁切]
-EK1100_OMS1_Demo
 General CAN Node SDOs ADS Diag Online
 
 | Obj. idx | Sub. idx | Length | Value (dec) | Value (hex) |
@@ -5674,11 +5119,6 @@ max. SDOs in Send Queue: 5
 max. Boot-Up Timeout (s): 0
 max. SDO Timeout (ms): 2000
 Append...
-Insert...
-Delete...
-Edit...
-Output
-Show output from: TwinCAT
 Edit SDO Entry
 Index (hex): 0x6060
 Subindex (dec): 0
@@ -5686,31 +5126,7 @@ Length (dec): 1
 Value (dec): 8
 (hex): 0x8
 OK
-Cancel
-Build 4024.65 (Loaded)
-EK1100_OMS1x2_Dem [來源遮擋：下拉框邊緣裁切]
-<Local>
-olution Explorer
-earch Solution Explorer (Ctrl+;)
-Image
-Image-Info
-SyncUnits
-Inputs
-Outputs
-InfoData
-Term 1 (EK1100)
-Device 1 (EL6751)
-Image
-Inputs
 Box 1 (01-OMS1C-N010RE )
-Inputs
-Outputs
-TxPDO 1
-TxPDO 2
-TxPDO 3
-TxPDO 4 [來源遮擋：截圖下緣裁切]
-EK1100_OMS1x2_Demo
-General CAN Node SDOs ADS Diag Online
 
 | Obj. idx | Sub. idx | Length | Value (dec) | Value (hex) |
 |---|---|---|---|---|
@@ -5725,14 +5141,6 @@ General CAN Node SDOs ADS Diag Online
 | 0x1600 | 2 | 4 | 8 | 0x8 |
 | 0x1600 | 0 | 1 | 3 | 0x3 |
 
-Restart Node when no TxPDOs are received for 10s after Start Node
-max. SDOs in Send Queue: 5
-max. Boot-Up Timeout (s): 0
-max. SDO Timeout (ms): 2000
-Append...
-Insert...
-Delete...
-Edit...
 <!-- /fig -->
 <!-- page 163 -->
 - Set Encoder Parameters
@@ -5740,28 +5148,11 @@ Edit...
 
 <!-- fig doc_id=canopen-en page=163 id=p163-f1 kind=other -->
 [圖] Scaling Factor Numerator = 0.00005
-ution Explorer
-rch Solution Explorer (Ctrl+;)
-Solution 'EK1100_OMS1_Demo' (1 project)
-EK1100_OMS1_Demo
-SYSTEM
 MOTION
 NC-Task 1 SAF
-NC-Task 1 SVB
-Image
-Tables
-Objects
 Axes
 Axis 1
 Enc
-Inputs
-Outputs
-Drive
-Inputs
-In
-Outputs
-Out [來源遮擋：截圖下緣裁切]
-EK1100_OMS1_Demo
 General NC-Encoder Parameter Time Compensation Online
 
 | Parameter | Offline Value |
@@ -5780,11 +5171,6 @@ General NC-Encoder Parameter Time Compensation Online
 | Minimum Position[來源遮擋：截圖下緣裁切] | 0.0 |
 
 Download
-Upload
-Expand All
-Collapse All
-Select All
-Output [來源遮擋：截圖下緣裁切]
 <!-- /fig -->
 
 - Set Axis Parameters
@@ -5800,31 +5186,10 @@ Output [來源遮擋：截圖下緣裁切]
 <!-- page 164 -->
 <!-- fig doc_id=canopen-en page=164 id=p164-f1 kind=other -->
 [圖] Set Axis Parameters
-Search Solution Explorer (Ctrl+;)
-Solution 'EK1100_OMS1_Demo' (1 project)
-EK1100_OMS1_Demo
-SYSTEM
 MOTION
 NC-Task 1 SAF
-NC-Task 1 SVB
-Image
-Tables
-Objects
 Axes
 Axis 1
-Enc
-Inputs
-Outputs
-Drive
-Inputs
-In
-Outputs
-Out
-nDataOut1
-nDataOut2
-nCtrl1
-nCtrl2
-nCtrl3 [來源遮擋：截圖下緣裁切]
 General Settings Parameter Dynamics Online Functions Coupling Compensation
 
 | Parameter | Offline Value | Online Value |
@@ -5846,10 +5211,6 @@ General Settings Parameter Dynamics Online Functions Coupling Compensation
 | Jog Increment (Forward) | 5.0 |  |
 
 Download
-Upload
-Expand All
-Collapse All
-Select All
 <!-- /fig -->
 
 #### 17.11.1 Test Operation
@@ -5858,28 +5219,10 @@ Select All
 
 <!-- fig doc_id=canopen-en page=164 id=p164-f2 kind=other -->
 [圖] Acticate Configuration
-EK1100_OMS1_Demo - TcXaeShell
-File Edit View Project Build Debug TwinCAT TwinCAT HMI PLC Team Scope Tools Window Help
-Build 4024.65 (Loaded)
-EK1100_OMS1_Demo
-<Local>
-Solution Explorer
-Search Solution Explorer (Ctrl+;)
-Solution 'EK1100_OMS1_Demo' (1 project)
-EK1100_OMS1_Demo
-SYSTEM
 MOTION
 NC-Task 1 SAF
-NC-Task 1 SVB
-Image
-Tables
-Objects
 Axes
 Axis 1
-Enc
-Inputs
-Outputs [來源遮擋：截圖下緣裁切]
-EK1100_OMS1_Demo
 General Settings Parameter Dynamics Online Functions Coupling Co [來源遮擋：截圖右緣裁切]
 
 | Parameter | Offline Value |
@@ -5902,7 +5245,6 @@ Activate Configuration
 Project: EK1100_OMS1_Demo
 Target: <Local>
 OK
-Cancel
 real-time start diagnostic
 Description
 Setting TwinCAT in Run Mode with Virtual Box
@@ -5912,14 +5254,10 @@ Don't activate Virtual Box when TwinCAT is in Run Mode
 or
 Activate a solution using only isolated cores
 ERR 0x1024
-LOC
 always check on activate
 Continue
-Cancel
-TcXaeShell
 Restart TwinCAT System in Run Mode
 確定
-取消
 <!-- /fig -->
 
 - In Axis 1 → Online, click Set → select All
@@ -5927,39 +5265,9 @@ Restart TwinCAT System in Run Mode
 <!-- page 166 -->
 <!-- fig doc_id=canopen-en page=166 id=p166-f1 kind=other -->
 [圖] In Axis 1 → Online, click Set → select All
-EK1100_OMS1_Demo - TcXaeShell
-File Edit View Project Build Debug TwinCAT TwinCAT HMI PLC Team Scope Tools Window Help
-Build 4024.65 (Loaded)
-EK1100_OMS1_Demo
-<Local>
-Solution Explorer
-Search Solution Explorer (Ctrl+;)
-Solution 'EK1100_OMS1_Demo' (1 project)
-EK1100_OMS1_Demo
-SYSTEM
 MOTION
-NC-Task 1 SAF
-NC-Task 1 SVB
-Image
-Tables
-Objects
 Axes
 Axis 1
-Enc
-Inputs
-Outputs
-Drive
-Inputs
-In
-Outputs
-Out
-nDataOut1
-nDataOut2
-nCtrl1
-nCtrl2
-nCtrl3
-nCtrl4 [來源遮擋：截圖下緣裁切]
-EK1100_OMS1_Demo
 General Settings Parameter Dynamics Online Functions Coupling Compensation
 0.0000
 Setpoint Position: [mm] 0.0000
@@ -6002,7 +5310,6 @@ Controller
 Feed Fw
 Feed Bw
 OK
-Cancel
 Override [%]: 0
 All
 <!-- /fig -->

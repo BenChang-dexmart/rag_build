@@ -2,8 +2,8 @@
  {
   "check": "C11",
   "page": 19,
-  "match": "raster figure p19-f1: numbers differ from the second read",
-  "reason": "Device Index field prints 8&7cea1d4&2&0000 (the glyph after 'cea' has the digit-1 flag and foot, in a hex id); the second read misread it as a lowercase L."
+  "match": "raster figure p19-f1: numbers differ from the second read: block only [], read2 only ['0000', '2', '4', '7', '8']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: Device Index: 8&7cea1d4&2&0000. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p19-f1.read2.json still carries the screenshot chrome."
  },
  {
   "check": "C11",
@@ -26,32 +26,32 @@
  {
   "check": "C11",
   "page": 148,
-  "match": "raster figure p148-f1: numbers differ from the second read",
-  "reason": "Faint taskbar text 'EK1100_OMS1_Demo - TcXaeShell' is printed under the open-file dialog; the second read missed it."
+  "match": "raster figure p148-f1: numbers differ from the second read: block only [], read2 only ['0', '0100', '1', '1', '10', '11', '2025', '20251104', '4']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: 2025/11/4 下午 0...; OMS1MD1_V0100_20251104_R10.e; EK1100_OMS1_Demo - TcXaeShell [來源遮擋：對話框遮住淡化文字，部分可辨識]. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p148-f1.read2.json still carries the screenshot chrome."
  },
  {
   "check": "C11",
   "page": 156,
-  "match": "raster figure p156-f1: numbers differ from the second read",
-  "reason": "Address field is clipped at the crop edge: '296 (' followed by half a glyph, which the block reads as 0 (start of '0x'); the second read stops at '296 ('."
+  "match": "raster figure p156-f1: numbers differ from the second read: block only [], read2 only ['296']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: 296 (0. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p156-f1.read2.json still carries the screenshot chrome."
  },
  {
   "check": "C11",
   "page": 160,
-  "match": "raster figure p160-f1: numbers differ from the second read",
-  "reason": "Second tree row 'nCtrl2' is partly hidden by the context menu; only the top of the last glyph shows. The block restores nCtrl2 (caption names nCtrl1 and nCtrl2), the second read lists 'nCtr'."
+  "match": "raster figure p160-f1: numbers differ from the second read: block only [], read2 only ['1', '2']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: nDataOut1; nDataOut2. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p160-f1.read2.json still carries the screenshot chrome."
  },
  {
   "check": "C11",
   "page": 166,
-  "match": "raster figure p166-f1: numbers differ from the second read",
-  "reason": "Controller Kv-Factor value is highlighted (selected) and one glyph wide, too low-contrast to read; the second read says 1, the block marks it not legible."
+  "match": "raster figure p166-f1: numbers differ from the second read: block only [], read2 only ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1100']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: EK1100_OMS1_Demo - TcXaeShell; Build 4024.65 (Loaded); EK1100_OMS1_Demo; Solution 'EK1100_OMS1_Demo' (1 project); NC-Task 1 SAF; NC-Task 1 SVB; nDataOut1; nDataOut2; … (+4 more). Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p166-f1.read2.json still carries the screenshot chrome. Earlier difference still present: Controller Kv-Factor value is highlighted (selected) and one glyph wide, too low-contrast to read; the second read says 1, the block marks it not legible."
  },
  {
   "check": "C11",
   "page": 162,
-  "match": "raster figure p162-f1: numbers differ from the second read",
-  "reason": "Last tree row of the second screenshot, TxPDO 4, is cut off at the bottom edge; only the top of the row and the 4 show. The second read omits the row."
+  "match": "raster figure p162-f1: numbers differ from the second read: block only [], read2 only ['0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '10']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: EK1100_OMS1_Demo - TcXaeShell; Build 4024.65 (Loaded); EK1100_OMS1_Demo; Device 3 (EtherCAT); Term 1 (EK1100); Device 1 (EL6751); EK1100_OMS1x2_Dem [來源遮擋：下拉框邊緣裁切]; TxPDO 1; … (+8 more). Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p162-f1.read2.json still carries the screenshot chrome."
  },
  {
   "check": "C10",
@@ -178,5 +178,89 @@
   "page": 129,
   "match": "raster figure p129-f1: numbers differ from the second read",
   "reason": "Replaces the existing p129 waiver. The gate box covers the Method 19 drawing, the 17.6.5.8 heading and sentence, and the Method 33-34 drawing. The block holds only the Method 19 drawing; 33, 34 and Index Pulse are written as body lines under the 17.6.5.8 heading, so the second read's 17.6.5.8/33/34 are not in the block."
+ },
+ {
+  "check": "C11",
+  "page": 146,
+  "match": "raster figure p146-f1: numbers differ from the second read: block only [], read2 only ['1', '1', '1', '1', '1', '1', '1', '1100', '1100', '1100']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: EK1100_OMS1_Demo - TcXaeShell; Solution 'EK1100_OMS1_Demo' (1 project); EK1100_OMS1_Demo; Ln 1; Col 1; Ch 1. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p146-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 147,
+  "match": "raster figure p147-f1: numbers differ from the second read: block only [], read2 only ['01', '010', '1', '1', '1', '1', '1', '1100', '3', '4024.65', '6']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: EK1100_OMS1_Demo - TcXaeShell; Build 4024.65 (Loaded); Device 3 (Eth; Term 1 (E; Device 1 (EL6; Save Box 1 (01-OMS1C-N010RE ) As.... Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p147-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 149,
+  "match": "raster figure p149-f1: numbers differ from the second read: block only [], read2 only ['1', '1', '1', '1100', '1100', '3']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: Solution 'EK1100_OMS1_Demo' (1 project); EK1100_OMS1_Demo; Device 3 (EtherCAT). Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p149-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 150,
+  "match": "raster figure p150-f1: numbers differ from the second read: block only [], read2 only ['1', '1', '1', '1', '1100', '1100']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: Solution 'EK1100_OMS1_Demo' (1 project); EK1100_OMS1_Demo; NC-Task 1 SVB. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p150-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 151,
+  "match": "raster figure p151-f1: numbers differ from the second read: block only [], read2 only ['1', '1', '1', '1', '1', '1', '1', '1100', '1100', '1100', '1100', '1100']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: EK1100_OMS1_Demo - TcXaeShell; Build 4024.65 (Loaded); EK1100_OMS1_Demo; Solution 'EK1100_OMS1_Demo' (1 project); NC-Task 1 SVB. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p151-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 152,
+  "match": "raster figure p152-f1: numbers differ from the second read: block only [], read2 only ['0', '128']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: 128 (0x. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p152-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 153,
+  "match": "raster figure p153-f1: numbers differ from the second read: block only [], read2 only ['1566.0', '3', '4.0']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: Device 3 (EtherCAT); ObjectId > IB 1566.0, OTCID [4.0]. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p153-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 154,
+  "match": "raster figure p154-f1: numbers differ from the second read: block only [], read2 only ['1', '2', '3', '3', '4', '4', '5', '5', '6']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: nDataIn1; nDataIn2; nState3; nState4; nDataIn3; nDataIn4; nDataIn5; nDataIn6; … (+1 more). Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p154-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 155,
+  "match": "raster figure p155-f1: numbers differ from the second read: block only [], read2 only ['0', '0', '0', '1', '1100', '1520.0', '1522.0', '1524.0', '1530.0', '1534.0', '1536.0', '1538.0']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: State > IB 1570.0, UINT [2.0]; SlaveCount > IB 1572.0, UINT [2.0]; Frm0State > IB 1520.0, UINT [2.0]; Frm0WcState > IB 1522.0, UINT [2.0]; Frm0InputToggle > IB 1524.0, UINT [2.0]; SlaveCount > IB 1530.0, UINT [2.0]; DevState > IB 1534.0, UINT [2.0]; ChangeCount > IB 1536.0, UINT [2.0]; … (+8 more). Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p155-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 158,
+  "match": "raster figure p158-f1: numbers differ from the second read: block only [], read2 only ['0', '1', '2', '50']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: nCtrl1; nCtrl2; ) (0x; t: 50. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p158-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 161,
+  "match": "raster figure p161-f1: numbers differ from the second read: block only [], read2 only ['0', '0', '1520.0', '1522.0', '1534.0', '2.0', '2.0', '2.0', '3']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: Device 3 (EtherCAT); Frm0Ctrl > QB 1520.0, UINT [2.0]; Frm0WcCtrl > QB 1522.0, UINT [2.0]; DevCtrl > QB 1534.0, UINT [2.0]. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p161-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 163,
+  "match": "raster figure p163-f1: numbers differ from the second read: block only [], read2 only ['1', '1', '1', '1', '1', '1100', '1100', '1100']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: Solution 'EK1100_OMS1_Demo' (1 project); EK1100_OMS1_Demo; NC-Task 1 SVB. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p163-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 164,
+  "match": "raster figure p164-f1: numbers differ from the second read: block only [], read2 only ['1', '1', '1', '1', '1', '1', '1100', '1100', '2', '2', '3']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: Solution 'EK1100_OMS1_Demo' (1 project); EK1100_OMS1_Demo; NC-Task 1 SVB; nDataOut1; nDataOut2; nCtrl1; nCtrl2; nCtrl3 [來源遮擋：截圖下緣裁切]. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p164-f1.read2.json still carries the screenshot chrome."
+ },
+ {
+  "check": "C11",
+  "page": 164,
+  "match": "raster figure p164-f2: numbers differ from the second read: block only [], read2 only ['1', '1', '1', '1', '1', '1', '1', '1100', '1100', '1100', '1100', '1100']",
+  "reason": "DA-19 (2026-11-24): software-screenshot UI chrome trimmed from this block (menus, toolbars, status bar, window titles, tree nodes and dialog options the steps never name). Removed lines with digits: EK1100_OMS1_Demo - TcXaeShell; Build 4024.65 (Loaded); EK1100_OMS1_Demo; Solution 'EK1100_OMS1_Demo' (1 project); NC-Task 1 SVB. Nothing was added, so the remaining difference is on the read2 side: figs/canopen-en/p164-f2.read2.json still carries the screenshot chrome."
  }
 ]
