@@ -232,7 +232,9 @@ def selection_params(question: str, llm, loose: bool = False) -> dict | None:
             if upper and len(values) == 1:
                 return {"field": field, "lo": None, "hi": values[0], "mode": "at_most", **tags}
             lo, hi = (min(values), max(values)) if len(values) > 1 else (values[0], values[0])
-            return {"field": field, "lo": lo, "hi": hi, "mode": "contains", **tags}
+            # A rating is one printed number: 「額定電流 10 A 到 16 A 之間」 asks for a rating inside the range (s1).
+            mode = "between" if len(values) > 1 and field in spec_v3.RATING_FIELDS else "contains"
+            return {"field": field, "lo": lo, "hi": hi, "mode": mode, **tags}
         # A port or sensor name is a condition only when the question asks about support (「哪個支援 CAN BUS」);
         # 「CAN ID 要怎麼設」「Which UART pin」 name the port as context for a fact.
         # The support word comes before the value: 「RS485 支援哪些通訊模式」 asks about RS485 itself.
@@ -391,8 +393,9 @@ def _numeric_condition(question: str, atom: dict, clause: tuple[int, int], prev_
         field = "storage_temp" if re.search(r"儲存|存放|倉庫|storage", question, re.I) else "operating_temp"
     pre = question[max(clause[0], prev_end):atom["start"]]
     post = question[atom["end"]:next_start]
-    if atom["range"]:
-        return {"field": field, "lo": atom["lo"], "hi": atom["hi"], "mode": "contains"}
+    if atom["range"]:  # an operating range must cover the asked one; a rating must lie inside it (s1)
+        return {"field": field, "lo": atom["lo"], "hi": atom["hi"],
+                "mode": "between" if field in spec_v3.RATING_FIELDS else "contains"}
     if UPPER_PRE.search(pre) or UPPER_SUF.search(post):
         return {"field": field, "lo": None, "hi": atom["lo"], "mode": "at_most"}
     if LOWER_PRE.search(pre) or LOWER_SUF.search(post):
@@ -510,7 +513,7 @@ def selection_conditions(question: str, loose: bool = False) -> dict | None:
         return {"conds": [p0], "unparsed": [], "exclude": []} if p0 else None
     if len(conds) == 1 and not unparsed and not excludes and p0 and p0["field"] == conds[0]["field"]:
         # one condition: selection_params' reading, unchanged (plus the supply a power rating is asked under)
-        conds = [{**p0, **({"supply": conds[0]["supply"]} if "supply" in conds[0] else {})}]
+        conds = [{**p0, **{k: conds[0][k] for k in ("supply", "no_cooling") if k in conds[0]}}]
     unparsed = list(dict.fromkeys(unparsed))
     unparsed = [u for u in unparsed if not any(v != u and v in u for v in unparsed)]  # "EnDat" inside "EnDat 編碼器"
     return {"conds": conds, "unparsed": unparsed, "exclude": excludes}

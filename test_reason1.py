@@ -1797,5 +1797,77 @@ class SingleSpecConditionTest(unittest.TestCase):
             self.assertRegex(got["reply"], r"DC 供電|DC supply")
 
 
+
+class Select2Test(unittest.TestCase):
+    """Select-2 (reviews/2026-11-24-fable-plan-to-1127.md B): every condition read and intersected, or a hand-off."""
+    yes = staticmethod(lambda messages, schema: json.dumps({"verdict": "yes"}))
+
+    def models(self, got):
+        return {c["text"].split("：", 1)[0] for c in got["claims"]}
+
+    def test_conditions_read_clause_by_clause(self):
+        got = reason.selection_conditions("48V 直流、額定電流 20 A 以上的驅動器有哪些？")
+        self.assertEqual([(c["field"], c["mode"]) for c in got["conds"]],
+                         [("supply_voltage", "contains"), ("rated_current", "at_least")])
+        self.assertEqual(got["unparsed"], [])
+        got = reason.selection_conditions("哪些驅動器有 STO 而且是 48V 直流？")
+        self.assertEqual(got["unparsed"], ["STO"])  # no table field: never answered on the 48V part alone
+        self.assertIsNone(reason.selection_conditions("CAN ID 要怎麼設定？"))
+
+    def test_unparsed_condition_is_a_final_hand_off(self):
+        got = reason.selection("哪些驅動器有 STO 而且是 48V 直流？", self.yes, [])
+        self.assertEqual(got["status"], "abstain")
+        self.assertTrue(got["final"])
+        self.assertIn("規格表沒有比對到「STO」這個條件", got["reply"])
+        self.assertIn("請轉給工程部確認", got["reply"])
+        self.assertEqual(got["claims"], [])
+
+    def test_intersection_lists_only_models_meeting_every_condition(self):
+        got = reason.selection("48V 直流、額定電流 20 A 以上的驅動器有哪些？", self.yes, [])
+        self.assertEqual(got["status"], "answer")
+        for c in got["claims"]:
+            model = c["text"].split("：", 1)[0]
+            self.assertEqual(sum(x["text"].startswith(model + "：") for x in got["claims"]), 2, model)
+        self.assertNotIn("M1C-N016RE", self.models(got))  # 16 A rated
+
+    def test_negation(self):
+        self.assertEqual(reason.selection_conditions("48V 直流、不需要 STO 的驅動器有哪些？")["unparsed"], [])
+        ex = reason.selection_conditions("Which drives take 48 VDC and have no Hall sensor?")["exclude"]
+        self.assertEqual([(e["field"], e["tags"]) for e in ex], [("feedback", ["HALL"])])
+        cooled = reason.selection("額定電流 30 A 以上的驅動器有哪些？", self.yes, [])
+        uncooled = reason.selection("額定電流 30 A 以上、不能加散熱的驅動器有哪些？", self.yes, [])
+        self.assertIn("OMS2C-N030RE", self.models(cooled))
+        self.assertNotIn("OMS2C-N030RE", self.models(uncooled))
+        self.assertIn("OMS2C-N030RE", {m for _, m in uncooled["coverage"]["missing"]})  # not judged, not failed
+
+    def test_conditional_rating_states_its_condition(self):
+        got = reason.selection("額定電流 30 A 以上的驅動器有哪些？", self.yes, [])
+        self.assertRegex(got["reply"], r"OMS2C-N030RE：30A \(with extra cooling\)")
+
+    def test_rating_inside_a_range(self):
+        got = reason.selection("額定電流在 10 A 到 16 A 之間的驅動器有哪些？", self.yes, [])
+        self.assertEqual(got["selection"]["mode"], "between")
+        self.assertIn("M1C-N016RE", self.models(got))
+        self.assertNotIn("BVPC-F190CE", self.models(got))
+        self.assertIn("共有 6 款符合", got["reply"])
+
+    def test_ask_live_keeps_the_final_hand_off(self):
+        class Engine:
+            lock = threading.Lock()
+            model_name = "fake"
+            llm_url = llm_model = "unused"
+            titles = {}
+            def retrieve_chunks(self, question): return ["m1"], [], []
+            def _ask_fact(self, question, retrieved=None):
+                return {"status": "answer", "reply": "fact reply", "claims": [{"text": "t", "quote": "q",
+                                                                               "doc_id": "m1-ss", "pages": [1, 1]}]}
+        question = "M1 哪些型號有 STO 而且是 48V 直流？"
+        with patch.object(reason, "route", return_value=("selection", False)):
+            got = reason.ask_live(Engine(), question)
+        self.assertEqual(got["status"], "abstain")
+        self.assertIn("規格表沒有比對到「STO」", got["reply"])
+        self.assertNotIn("fact reply", got["reply"])
+
+
 if __name__ == "__main__":
     unittest.main()
