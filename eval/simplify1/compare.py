@@ -2,6 +2,7 @@
 
   python3 eval/simplify1/compare.py BEFORE.json AFTER.json            CPU-2 rules and the extra checks
   python3 eval/simplify1/compare.py --cpu2b BEFORE.json AFTER.json    CPU-2b: same passages unless product + canopen
+  python3 eval/simplify1/compare.py --revert BEFORE FIXROUND NOW BEFORE2B NOW2B   S3 withdrawn: equal to HEAD / fix round
 
 Named = the rule route is not empty (a product or a protocol). Sent = the fact route reached the model (route not
 empty). Prints each rule with its value and PASS/FAIL, then the per-question lists the rules ask for.
@@ -147,6 +148,28 @@ def cpu2b(before: str, after: str) -> None:
     print("gate（after）:", dict(collections.Counter((k[0], a[k]["gate"]) for k in a)))
 
 
+def revert(before: str, fix_round: str, now: str, before2b: str, now2b: str) -> None:
+    """S3 withdrawn (Fable 2026-11-24, reviews/2026-11-24-fable-Simplify1-cpu3.md): the questions that name nothing match
+    HEAD (Batch-1) in gate and passages, the named ones match the fix round, CPU-2b sets match HEAD except product +
+    canopen questions."""
+    load = lambda f: {(r["set"], r["id"]): r for r in json.load(open(f, encoding="utf-8"))}  # noqa: E731
+    b, f, n, b2, n2 = load(before), load(fix_round), load(now), load(before2b), load(now2b)
+    assert b.keys() == f.keys() == n.keys() and b2.keys() == n2.keys(), "different question lists"
+    key = lambda r: (r["gate"], r["route"], r["chunk_ids"])  # noqa: E731
+    un = [k for k in n if not n[k]["rule_route"]]
+    nm = [k for k in n if n[k]["rule_route"]]
+    d1 = [k[1] for k in un if key(b[k]) != key(n[k])]
+    d2 = [k[1] for k in nm if key(f[k]) != key(n[k])]
+    both = lambda rt: "canopen" in rt and any(x not in scope.PROTOCOL_FAMILIES for x in rt)  # noqa: E731
+    d3 = [k[1] for k in n2 if not both(n2[k]["rule_route"]) and key(b2[k]) != key(n2[k])]
+    print("| 條件 | 量測值 | 結果 |\n|---|---|---|")
+    for name, ks, d in (("沒點名題 gate、route、段落逐題等於 before.json（HEAD）", un, d1),
+                        ("點名題逐題等於修正輪 after.json", nm, d2),
+                        ("CPU-2b：route 不同時含產品與 canopen 的題逐題等於 before2b.json（含 gate）",
+                         [k for k in n2 if not both(n2[k]["rule_route"])], d3)):
+        print(f"| {name} | 不同 {len(d)}／{len(ks)} {d} | {'PASS' if not d else 'FAIL'} |")
+
+
 def _questions() -> dict:
     root = Path(__file__).resolve().parents[1]
     out = {}
@@ -163,4 +186,7 @@ questions = _questions()
 
 if __name__ == "__main__":
     args = [x for x in sys.argv[1:] if not x.startswith("--")]
-    cpu2b(*args[:2]) if "--cpu2b" in sys.argv else main(*args[:2])
+    if "--revert" in sys.argv:
+        revert(*args[:5])
+    else:
+        cpu2b(*args[:2]) if "--cpu2b" in sys.argv else main(*args[:2])

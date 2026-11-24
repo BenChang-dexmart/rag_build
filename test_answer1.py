@@ -18,7 +18,6 @@ import retrieve  # noqa: E402
 import scope  # noqa: E402
 from demo.server import DemoEngine  # noqa: E402
 
-scope_lead = scope.lead
 
 ROOT = Path(__file__).resolve().parent
 CHUNKS = {c["chunk_id"]: c for c in map(json.loads, (ROOT / "index_mvp3" / "chunks.jsonl").read_text("utf-8").splitlines())}
@@ -108,87 +107,94 @@ def canopen_chapter(series: str) -> dict:
 
 
 DEV_OD, M0X_OD, OMSX_OD = canopen_chapter("DEV OD"), canopen_chapter("M0X"), canopen_chapter("OMSX")
-OMX = chunk("omx-mit", "MIT")
+
+
+ON = {"DEXRAG_INFER_PRODUCT": "1"}
 
 
 class A3Scope(unittest.TestCase):
-    """Simplify-1 S3 (spec_simplify1 2026-11-24): a question that names nothing is decided by the top passage."""
-
-    def test_a_product_top_passage_asks_back_without_calling_the_model(self):
-        for passages in ([OMS2, SYNC, OMS2_B, EV[0], CIA[0]], [OMS2, SYNC, CIA[0], CIA[1], chunk("canopen-zh", "SDO")],
-                         [DEV_OD, SYNC, CIA[0]]):  # another series' chapter of the shared manual is a product too
-            calls = []
-            got = engine(passages, llm_answer(SYNC_CLAIM, 2), calls)._ask_fact("這顆驅動器的額定供電電壓是多少？")
-            self.assertEqual((got["status"], got["reply"], got["trace"]["gate"], calls),
-                             ("clarify", mvp4.CLARIFY["zh"], "top_product", []))
-            self.assertEqual(got["trace"]["top"]["chunk_id"], passages[0]["chunk_id"])
-
-    def test_a_general_top_passage_answers_from_the_protocol_passages_only(self):
-        passages = [SYNC, OMS2, chunk("canopen-zh", "SDO"), DEV_OD, EV[0], CIA[0], OMX]
+    def test_product_inference_is_off_by_default_and_asks_back(self):
+        passages = [OMS2, SYNC, OMS2_B, EV[0], CIA[0]]
         calls = []
-        got = engine(passages, llm_answer(SYNC_CLAIM, 1), calls)._ask_fact("同步報文的 ID 是多少？")
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DEXRAG_INFER_PRODUCT", None)
+            got = engine(passages, llm_answer(OMS2_CLAIM, 1), calls)._ask_fact("這顆驅動器的額定供電電壓是多少？")
+        self.assertEqual((got["status"], got["reply"], got["trace"]["gate"], calls),
+                         ("clarify", mvp4.CLARIFY["zh"], "product_off", []))
+
+    @patch.dict(os.environ, ON)
+    def test_one_product_answers_with_the_inferred_line_first(self):
+        passages = [OMS2, SYNC, OMS2_B, EV[0], CIA[0]]  # oms2 twice in the top five, every other family once
+        calls = []
+        got = engine(passages, llm_answer(OMS2_CLAIM, 1), calls)._ask_fact("這顆驅動器的額定供電電壓是多少？")
         self.assertEqual(got["status"], "answer", got)
         first = got["reply"].split("\n", 1)[0]
         self.assertIn("推論", first)
-        self.assertIn("依 CANopen 手冊", first)  # the manual the claim cites
-        self.assertEqual((got["trace"]["gate"], got["trace"]["route"]), ("generic", ["canopen", "cia402"]))
-        self.assertEqual(got["trace"]["chunk_ids"], [SYNC["chunk_id"], chunk("canopen-zh", "SDO")["chunk_id"], CIA[0]["chunk_id"]])
-        self.assertEqual(got["trace"]["top"], {"chunk_id": SYNC["chunk_id"], "scope": []})
-        self.assertEqual(got["state"], {"pending": "同步報文的 ID 是多少？", "candidates": ["canopen"], "inferred": True})
+        self.assertIn("OMS2 系列", first)
+        self.assertEqual(set(got["trace"]["chunk_ids"]), {OMS2["chunk_id"], OMS2_B["chunk_id"]})
+        self.assertEqual(got["trace"]["gate"], "product")
+        self.assertEqual(got["state"], {"pending": "這顆驅動器的額定供電電壓是多少？", "candidates": ["oms2"], "inferred": True})
         self.assertEqual(len(calls), 1)
-        sent = calls[0][1]["content"]
-        for other in (OMS2, DEV_OD, EV[0], OMX):  # the model never sees a product passage or the other group
-            self.assertNotIn(other["text"][:60], sent)
 
-    def test_the_lead_names_the_cited_manuals(self):
-        self.assertIn("依 CANopen／CiA 402 手冊", scope_lead(["cia402", "canopen"], "zh"))
-        self.assertIn("依 MIT 模式（OMX） 手冊", scope_lead(["omx"], "zh"))
-        self.assertIn("the CANopen / CiA 402 manual", scope_lead(["canopen", "cia402"], "en"))
-        got = engine([SYNC, CIA[0]], llm_answer(SYNC_CLAIM, 1))._ask_fact("What is the ID of the sync message?")
+    def test_one_protocol_manual_answers_from_it(self):
+        passages = [SYNC, chunk("canopen-zh", "SDO"), OMS2, EV[0], chunk("rms1-ss-en", "RMS1")]
+        got = engine(passages, llm_answer(SYNC_CLAIM, 1))._ask_fact("同步報文的 ID 是多少？")
+        self.assertEqual(got["status"], "answer", got)
+        first = got["reply"].split("\n", 1)[0]
+        self.assertIn("推論", first)
+        self.assertIn("CANopen 手冊", first)
+        self.assertEqual(got["trace"]["gate"], "protocol")
+        self.assertEqual(got["trace"]["route"], ["canopen"])
+
+    def test_canopen_and_cia402_are_one_protocol_scope(self):
+        # Batch-1 a3: the two manuals side by side are one scope, both manuals' passages go to the model
+        for passages in ([SYNC, CIA[0], OMS2, EV[0], CIA[1]], [SYNC, CIA[0], OMS2, EV[0], chunk("rms1-ss-en", "RMS1")],
+                         [SYNC, chunk("canopen-zh", "SDO"), CIA[0], CIA[1], OMS2]):
+            got = engine(passages, llm_answer(SYNC_CLAIM, 1))._ask_fact("同步報文的 ID 是多少？")
+            self.assertEqual(got["status"], "answer", got)
+            first = got["reply"].split("\n", 1)[0]
+            self.assertIn("推論", first)
+            self.assertIn("CANopen／CiA 402 手冊", first)
+            self.assertEqual((got["trace"]["gate"], got["trace"]["route"]), ("protocol", ["canopen", "cia402"]))
+            self.assertEqual(set(got["trace"]["chunk_ids"]),
+                             {p["chunk_id"] for p in passages if p["doc_id"] in ("canopen-zh", "cia402")})
+            self.assertEqual(got["state"]["candidates"], ["canopen", "cia402"])
+        got = engine([SYNC, CIA[0], OMS2, EV[0], CIA[1]], llm_answer(SYNC_CLAIM, 1))._ask_fact("What is the sync ID?")
+        self.assertIn("CANopen / CiA 402 manual", got["reply"].split("\n", 1)[0])
+
+    def test_merged_scope_needs_no_mit_manual_and_no_product_majority(self):
+        omx = chunk("omx-mit", "MIT")
+        for passages, gate in (([SYNC, CIA[0], omx, OMS2, EV[0]], "weak_evidence"),
+                               ([SYNC, CIA[0], OMS2, OMS2_B, EV[0]], "product_off")):
+            calls = []
+            got = engine(passages, llm_answer(SYNC_CLAIM, 1), calls)._ask_fact("這個多少？")
+            self.assertEqual((got["status"], got["trace"]["gate"], calls), ("clarify", gate, []))
+
+    def test_english_inferred_line_says_inferred(self):
+        passages = [SYNC, chunk("canopen-zh", "SDO"), OMS2, EV[0], CIA[0]]
+        got = engine(passages, llm_answer(SYNC_CLAIM, 1))._ask_fact("What is the ID of the sync message?")
         self.assertEqual(got["status"], "answer", got)
         self.assertTrue(got["reply"].startswith("(Inferred)"))
-        self.assertIn("the CANopen manual", got["reply"].split("\n", 1)[0])
 
-    def test_the_two_protocol_groups_do_not_mix(self):
-        got = engine([OMX, SYNC, CIA[0]], json.dumps({"status": "insufficient", "claims": []}))._ask_fact("這個多少？")
-        self.assertEqual((got["trace"]["gate"], got["trace"]["route"], got["trace"]["chunk_ids"]), ("generic", ["omx"], [OMX["chunk_id"]]))
-        got = engine([CIA[0], OMX, SYNC], json.dumps({"status": "insufficient", "claims": []}))._ask_fact("這個多少？")
-        self.assertEqual(got["trace"]["chunk_ids"], [CIA[0]["chunk_id"], SYNC["chunk_id"]])
-
-    def test_a_series_chapter_is_used_only_when_the_question_writes_the_series(self):
-        passages = [SYNC, M0X_OD, OMSX_OD, DEV_OD]
-        ids = lambda q: engine(passages, json.dumps({"status": "insufficient", "claims": []}))._ask_fact(q)["trace"]["chunk_ids"]
-        self.assertEqual(ids("心跳物件是哪個索引？"), [SYNC["chunk_id"]])
-        self.assertEqual(ids("M0X 的心跳物件是哪個索引？"), [SYNC["chunk_id"], M0X_OD["chunk_id"]])
-        self.assertEqual(ids("OMSX 的心跳物件是哪個索引？"), [SYNC["chunk_id"], OMSX_OD["chunk_id"]])
-        got = engine([M0X_OD, SYNC], None)._ask_fact("心跳物件是哪個索引？")
-        self.assertEqual(got["trace"]["gate"], "top_product")
-        got = engine([M0X_OD, SYNC], json.dumps({"status": "insufficient", "claims": []}))._ask_fact("M0X 的心跳物件是哪個索引？")
-        self.assertEqual((got["trace"]["gate"], got["trace"]["top"]["scope"]), ("generic", ["series:M0X"]))
-
-    def test_lookup_rows_are_not_the_top_passage(self):
-        row = mvp4.passage("L00000", CHUNKS)  # an afs manual row
-        got = engine([row, SYNC, OMS2], json.dumps({"status": "insufficient", "claims": []}))._ask_fact("這個多少？")
-        self.assertEqual((got["trace"]["gate"], got["trace"]["chunk_ids"]), ("generic", [SYNC["chunk_id"]]))
-        got = engine([row], None)._ask_fact("這個多少？")
-        self.assertEqual((got["status"], got["trace"]["gate"]), ("clarify", "no_hits"))
-
-    def test_no_sentence_kept_asks_back(self):
-        got = engine([SYNC, OMS2], json.dumps({"status": "insufficient", "claims": []}))._ask_fact("額定電流是多少？")
-        # the general scope found nothing: the ask-back as before, never an abstain
-        self.assertEqual((got["status"], got["reply"]), ("clarify", mvp4.CLARIFY["zh"]))
-        self.assertEqual((got["trace"]["gate"], got["trace"]["status"]), ("generic", "abstain"))
-        self.assertNotIn("state", got)
-
-    def test_no_hits_asks_back(self):
+    def test_two_products_ask_back_without_calling_the_model(self):
+        passages = [OMS2, EV[0], OMS2_B, EV[1], SYNC]
         calls = []
-        got = engine([], llm_answer(SYNC_CLAIM, 1), calls)._ask_fact("請問這個怎麼設定？")
-        self.assertEqual((got["reply"], got["trace"]["gate"], got["trace"]["chunk_ids"], calls), (mvp4.CLARIFY["zh"], "no_hits", [], []))
+        got = engine(passages, llm_answer(OMS2_CLAIM, 1), calls)._ask_fact("額定電流是多少？")
+        self.assertEqual((got["status"], got["reply"]), ("clarify", mvp4.CLARIFY["zh"]))
+        self.assertEqual((got["trace"]["gate"], calls), ("multi_product", []))
 
-    def test_product_inference_switch_is_gone(self):
-        with patch.dict(os.environ, {"DEXRAG_INFER_PRODUCT": "1"}):
-            got = engine([OMS2, OMS2_B, SYNC], llm_answer(OMS2_CLAIM, 1))._ask_fact("這顆驅動器的額定供電電壓是多少？")
-        self.assertEqual((got["status"], got["trace"]["gate"]), ("clarify", "top_product"))
+    @patch.dict(os.environ, ON)
+    def test_an_inferred_scope_without_an_answer_asks_back(self):
+        passages = [SYNC, OMS2, chunk("canopen-zh", "SDO"), OMS2_B, EV[0]]
+        got = engine(passages, json.dumps({"status": "insufficient", "claims": []}))._ask_fact("額定電流是多少？")
+        # inferred oms2, the model found nothing: the ask-back as before, never an abstain
+        self.assertEqual((got["status"], got["reply"]), ("clarify", mvp4.CLARIFY["zh"]))
+        self.assertEqual((got["trace"]["gate"], got["trace"]["status"]), ("product", "abstain"))
+
+    def test_scattered_evidence_asks_back(self):
+        passages = [OMS2, EV[0], SYNC, chunk("omx-mit", "MIT"), chunk("rms1-ss-en", "RMS1")]
+        got = engine(passages, llm_answer(OMS2_CLAIM, 1))._ask_fact("這個多少？")
+        self.assertEqual((got["status"], got["trace"]["gate"]), ("clarify", "weak_evidence"))
 
     def test_a_named_product_does_not_infer(self):
         for q in ("OMS2C 的額定供電電壓是多少？", "MIT模式的位置範圍是多少？"):
@@ -197,7 +203,6 @@ class A3Scope(unittest.TestCase):
             got = e._ask_fact(q)
             self.assertNotIn("推論", got["reply"])
             self.assertIsNone(got["trace"]["gate"])
-            self.assertIsNone(got["trace"]["top"])
 
     def test_a_caller_given_empty_route_still_asks_back(self):
         e = engine([OMS2], llm_answer(OMS2_CLAIM, 1))
@@ -216,7 +221,7 @@ class A4Trace(unittest.TestCase):
             got = engine([OMS2], out)._ask_fact(q)
             direct = mvp4.answer({"id": "live", "question": q}, {"text": out}, [OMS2])
             self.assertEqual((got["status"], got["reply"]), (direct["status"], direct["reply"]))
-            self.assertEqual(set(got["trace"]), {"route", "gate", "searched", "top", "chunk_ids", "status", "dropped"})
+            self.assertEqual(set(got["trace"]), {"route", "gate", "searched", "chunk_ids", "status", "dropped"})
             self.assertEqual(got["trace"]["route"], ["oms2"])
             self.assertEqual(got["trace"]["chunk_ids"], [OMS2["chunk_id"]])
         self.assertEqual([(d["reason"], d["passage"]) for d in got["trace"]["dropped"]], [("quote not in passage", 1)])
@@ -226,7 +231,7 @@ class A4Trace(unittest.TestCase):
         e = engine([], None)
         e.retrieve_chunks_for_products = lambda q, p: (p, [], [])
         got = e._ask_fact("請問這個怎麼設定？")
-        self.assertEqual((got["reply"], got["trace"]["gate"], got["trace"]["chunk_ids"]), (mvp4.CLARIFY["zh"], "no_hits", []))
+        self.assertEqual((got["reply"], got["trace"]["gate"], got["trace"]["chunk_ids"]), (mvp4.CLARIFY["zh"], "weak_evidence", []))
 
 
 class Batch1SharedManual(unittest.TestCase):

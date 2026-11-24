@@ -395,9 +395,10 @@ class DemoEngine:
             r0 = time.perf_counter()
             route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
             inferred = None
-            if not route and retrieved is None:  # Simplify-1 S3: nothing named -> the top passage decides
-                inferred = scope.unnamed(self, question)
-                if inferred["gate"] == "generic":
+            if not route and retrieved is None:  # Answer-1 A3: no product named -> search all, maybe one scope
+                import infer_scope
+                inferred = infer_scope.infer(self, question)
+                if inferred["scope"]:
                     route, passages = list(inferred["families"]), inferred["passages"]
             retrieval_s = time.perf_counter() - r0
             if not route:
@@ -412,18 +413,16 @@ class DemoEngine:
                 ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
             # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
             trace = {"route": list(route), "gate": inferred["gate"] if inferred else (None if route else "no_route"),
-                     "searched": inferred["searched"] if inferred else None, "top": inferred["top"] if inferred else None,
+                     "searched": inferred["searched"] if inferred else None,
                      "chunk_ids": [p.get("chunk_id") for p in passages] if route else [], "status": ans["status"],
                      "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text")}
                                  for d in ans.get("dropped") or []]}
-            if inferred and inferred["gate"] == "generic":
-                if ans["status"] == "answer":  # the lead names the manuals the claims cite
-                    cited = {scope.family({"doc_id": cl["cite"][0]}) for cl in ans.get("claims", [])}
-                    fams = [f for f in inferred["families"] if f in cited] or list(inferred["families"])
-                    ans = {**ans, "reply": scope.lead(fams, mvp4.lang(question))
+            if inferred and inferred["scope"]:
+                if ans["status"] == "answer":
+                    ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
                            + "\n" + ans["reply"],  # as reason.ask_live: a "我用 X" reply finds the question again
-                           "state": {"pending": question, "candidates": fams, "inferred": True}}
-                else:  # no sentence kept: the ask-back as before
+                           "state": {"pending": question, "candidates": list(inferred["families"]), "inferred": True}}
+                else:  # the inferred scope gave no answer: the ask-back as before
                     ans = mvp4.answer({"id": "live", "question": question}, None, None)
             total_s = time.perf_counter() - t0
 

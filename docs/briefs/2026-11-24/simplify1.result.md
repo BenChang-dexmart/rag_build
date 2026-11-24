@@ -4,7 +4,27 @@
 
 修正輪（2026-11-24 下午）：依 Fable 裁決，`mvp4.exact` 加預設不作用的 `keep` 參數，S2 的 Lookup 列過濾移到取前 3 列之前；CPU-2 重跑九條全過；新增 CPU-2b；附加檢查移進 `compare.py`；更正 `L02443` 的章節。
 
-## 做了什麼
+## 退回 S3（Fable 2026-11-24，`reviews/2026-11-24-fable-Simplify1-cpu3.md`）— 現在的狀態
+
+CPU-3 的 dev_proto CLARIFY 規則量到 4／5，依規格第 6 節不採用第一名規則。這一輪：
+- **恢復**：`infer_scope.py` 原樣取回 503806f 版本（含預設關閉的 `DEXRAG_INFER_PRODUCT` 開關）；`demo/server.py` `_ask_fact` 空 route 的分支與 503806f 逐字相同（`trace` 沒有 `top` 欄位）；`test_answer1.py` 的 A3、A4 測試恢復為 503806f 原文。
+- **保留**：S1 範圍函式（`scope.passage_scope`／`named`／`in_scope`、`PROTOCOL_FAMILIES` 唯一定義）、S2（點名產品路徑的過濾，含產品＋CANopen 漏洞修補）、`mvp4.exact` 的 `keep`，以及它們的測試與性質測試。
+- **刪除**：`scope.unnamed`、`scope.lead`、`scope.LABEL`（只有 S3 使用，退回後是死碼；`GROUPS`／`_group` 仍被 `eval/simplify1` 腳本使用，保留）。
+- **因此下方「做了什麼」中的 S3、A3 新測試、`trace.top` 已不在程式裡**；以下各段保留為紀錄。
+
+退回後的量測（CPU，代理排序、無重排、假 LLM；`eval/simplify1/revert.json`、`revert2b.json`、`revert.out`，由 `compare.py --revert` 計算）：
+
+| 條件 | 量測值 | 結果 |
+|---|---|---|
+| CPU-1（`DEXRAG_MVP=3 python3 -m pytest test_mvp4 test_reason1 test_flow test_answer1 demo/test_demo test_truth_check`） | 230 過、1 失敗（既有 `test_ask_dev_pass_question_matches_run12`）、1 略過 | PASS |
+| 沒點名的 60 題：gate、route、段落逐題等於 `before.json`（HEAD 2bfecb3） | 不同 0／60 | PASS |
+| 點名的 168 題：逐題等於修正輪 `after.json` | 不同 0／168 | PASS |
+| CPU-2b：route 不同時含產品與 canopen 的 129 題，gate、route、段落逐題等於 `before2b.json` | 不同 0／129 | PASS |
+| 第 5 節性質測試 | `ScopeProperty` 2 項通過（含在 CPU-1） | PASS |
+
+沒有開 GPU。第 2 場依 Fable 裁決的三種情況等評審結果決定。
+
+## 做了什麼（第一輪與修正輪，紀錄）
 
 - **S1 新檔 `scope.py`**：`PROTOCOL_FAMILIES`（唯一定義處）、`passage_scope`、`named`、`in_scope`、`unnamed`、`lead`。系列與 family 的對應只從 registry `canopen.product_chapters` 讀（見下方 M0X／OMSX）；系列名比對用與舊 `_product_chapters` 相同的 regex（大小寫相符、前後不接英數）。
 - **S2 `demo/server.py` `retrieve_chunks`**：route 含產品時一律走過濾路徑：重排後的 `mvp3_gpu.N` 筆先過 `scope.in_scope` 再取 10；Lookup 列以 `mvp4.exact(..., keep)` 在取前 3 列之前過濾（修正輪），範圍外的列不佔名額。route 同時有 canopen 也照樣過濾（補漏洞）。只寫協定時維持 `ix.search(question, 10)`、不過濾。空 route 仍回傳空。

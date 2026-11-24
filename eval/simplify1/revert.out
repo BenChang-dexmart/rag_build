@@ -1,0 +1,5 @@
+| 條件 | 量測值 | 結果 |
+|---|---|---|
+| 沒點名題 gate、route、段落逐題等於 before.json（HEAD） | 不同 0／60 [] | PASS |
+| 點名題逐題等於修正輪 after.json | 不同 0／168 [] | PASS |
+| CPU-2b：route 不同時含產品與 canopen 的題逐題等於 before2b.json（含 gate） | 不同 0／129 [] | PASS |

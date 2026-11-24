@@ -1,7 +1,7 @@
-"""Simplify-1 (docs/briefs/2026-11-24/spec_simplify1.md, Fable 2026-11-24): which products a passage belongs to, shared
-by the three fact-route paths (a product named, only a protocol named, nothing named), and the gate of a question that
-names nothing: the top retrieved passage belongs to a product -> ask back; otherwise only the general protocol passages
-of its protocol group go to the model.
+"""Simplify-1 S1 (docs/briefs/2026-11-24/spec_simplify1.md, Fable 2026-11-24): which products a passage belongs to. The
+named-product fact route (S2, demo/server.py retrieve_chunks) keeps only passages in the named scope. The top-passage
+gate for a question that names nothing (S3) was withdrawn after CPU-3 (reviews/2026-11-24-fable-Simplify1-cpu3.md);
+that path is Batch-1's infer_scope.py again.
 
 The shared CANopen manual holds chapters of product series (registry canopen.product_chapters: series name -> its
 families). That registry entry is the one place the series membership lives; a series with no family (M0X while its
@@ -17,7 +17,6 @@ import retrieve
 PROTOCOL_FAMILIES = frozenset({"canopen", "cia402", "omx"})  # rule-route destinations that are not products
 GROUPS = (("canopen", "cia402"), ("omx",))  # the CANopen manual holds the CiA 402 chapters; the MIT manual stands apart
 SHARED = "canopen"  # the protocol manual with product chapters
-LABEL = {"canopen": ("CANopen", "CANopen"), "cia402": ("CiA 402", "CiA 402"), "omx": ("MIT 模式（OMX）", "MIT mode (OMX)")}
 
 
 @functools.cache
@@ -75,34 +74,3 @@ def in_scope(passage: dict, names: frozenset[str]) -> bool:
 
 def _group(fam: str) -> tuple[str, ...] | None:
     return next((g for g in GROUPS if fam in g), None)
-
-
-def unnamed(engine, question: str) -> dict:
-    """The fact route of a question that names no product or protocol: one search over every manual, then
-    no_hits    nothing retrieved                          -> ask back;
-    top_product the top passage (Lookup rows aside) is not in scope -> ask back, the model is not called;
-    generic    -> the passages of the top passage's protocol group that are in scope, order kept.
-    {'gate', 'families' (the passages' families, group order), 'passages', 'searched', 'top'}."""
-    _route, _ids, passages = engine.retrieve_chunks_for_products(question, sorted(set(_families().values())))
-    searched = [p.get("chunk_id") for p in passages]
-    top = next((p for p in passages if not str(p.get("chunk_id") or "").startswith("L")), None)
-    out = {"gate": "no_hits", "families": [], "passages": [], "searched": searched, "top": None}
-    if top is None:
-        return out
-    names = named(question, [])
-    out["top"] = {"chunk_id": top.get("chunk_id"), "scope": sorted(passage_scope(top))}
-    group = _group(family(top))
-    if group is None or not in_scope(top, names):
-        return {**out, "gate": "top_product"}
-    keep = [p for p in passages if family(p) in group and in_scope(p, names)]
-    return {**out, "gate": "generic", "families": [f for f in group if any(family(p) == f for p in keep)], "passages": keep}
-
-
-def lead(families: list[str], lang: str) -> str:
-    """The first line of a reply to a question that named nothing; it always says the scope is inferred (推論 /
-    inferred, rule of 11-23). `families`: the protocol manuals the reply cites."""
-    order = [f for g in GROUPS for f in g if f in families]
-    zh, en = "／".join(LABEL[f][0] for f in order), " / ".join(LABEL[f][1] for f in order)
-    return (f"(Inferred) No model was named; this is answered from the {en} manual as a general protocol question. "
-            "Tell me if you use a specific model." if lang == "en" else
-            f"（推論）您未寫明型號，以下視為通用協定問題，依 {zh} 手冊回答；若您使用特定型號請告知。")
