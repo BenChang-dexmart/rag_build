@@ -74,6 +74,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [ ] do-018 答案鍵查核（haiku-worker）
 - 操作員 2026-11-24 16:00「我覺得推論可以先擺一邊 我認為查資料是目前第一目標」：推論／選型新工作暫停（進行中的 Select-3 收尾即止）；主線＝查資料的回答率與正確率（目標：可上線）。
 - [ ] Fact-Table-1 規格（fable-planner）：減少「模型讀錯表格」與事實題反問／作答判斷錯誤，只看查資料 → `docs/briefs/2026-11-24/spec_facttable1.md`
+- 操作員 2026-11-24 定案（Fact-Table-1 規格第 9、10 點）：(1)「情境題目前不是首要目標 目前連事實題都回答不好了」→ Gate-3 進場的 flow1 情境條只當不退步守門（確認錯誤 ≤5），不要求進步；(2)「同意 先處理好事實題」→ PASSED 這次只看 facts 三門檻，simple／advanced 只報數字；(3)「同意」→ 沒寫型號、只有一本手冊有值的題目反問型號、不猜（回答率約 −2.5 % 的取捨）。
 **斷點 2026-11-24 14:00（用量剩 9 %，省用）**：
 - 跑著：(1) 兩位盲評 S3b 場 → `gpu_job/s3b/judge/J{1,2}.jsonl`；(2) GPU 開發場 2（Select-2＋dev_sel＋dev_overlap＋dev_proto＋dev_neg＋dev，S3B 關）→ `docs/briefs/2026-11-24/gpu_dev2.result.md`，主機跑完自關，回來先 `AWS_PROFILE=isaac aws ec2 describe-instances` 確認 stopped。
 - 接著：依 Fable 四條規則（`reviews/2026-11-24-fable-plan-to-1127.md` 線 A）判 S3b 採用（被改反問的正確正例 ≤2；本場改了 dp-048、dn-017、019、020，看 J1／J2 第 1 欄）；dev2 結果交兩位盲評；dev_overlap 決定批 1 縮不縮；11/25 23:00 凍結 → 11/26 最終回歸（含 mvp10、flow1）→ 進場條件全成立才跑 Gate-3 → 11/27 報告。
