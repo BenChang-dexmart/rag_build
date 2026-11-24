@@ -107,3 +107,23 @@ C2 被丟的 8 句（無後備）：
 - 測試：`test_answer1.py::FactTable1Labels::test_ft1_no_column_pairs_under_a_two_row_header`。
 - 重跑：C1 1 failed（既有的 test_ask_dev_pass_question_matches_run12）、290 passed、1 skipped；C7 521／521 句重現引用、336／336 段落編號與順序不變。C2 數字不變（8 句／3 題；後備 5 句／2 題）。
 - 🟡 2（標籤用詞）未動：由 Fable 決定。
+
+## 修正版（Fable 裁決 `fable-facttable1-decision.md`；操作員 2026-11-24「先把資料方面處理乾淨完整」後縮小範圍）
+
+### 已做：FT-1 標籤文字（審核 🟡 2，裁決第 3.4 節）
+
+- `scope.label` 空範圍時：共用手冊 → `CANopen 手冊通用章（DEV、BVP、M0X、OMSX）`（名稱取 registry `canopen.aliases[0]`，括號是 `product_chapters` 的鍵，程式讀出）；`kind: protocol` 的手冊 → `<aliases[0]> 協定手冊`（`CiA 402 協定手冊`）；其他 → `<家族> 產品手冊`（omx-mit → `OMX 產品手冊`），家族查不到 → 手冊標題。全語料標籤已不含「全部系列」。
+- 測試：`FactTable1Labels` 改期望、加 `test_ft1_general_labels_never_say_every_series`。
+- 重跑（CPU）：C1 1 failed（既有的 test_ask_dev_pass_question_matches_run12）、291 passed、1 skipped；C7 521／521 句重現引用、336／336 段落編號與順序不變（`eval/facttable1/c7_labels.out`）。
+- 另：PM 的 9801d4a 帶進了我暫存的 `git mv`，把 `series_check.py` 移到根目錄；本 commit 移回 `eval/facttable1/`（內容同 51c6743）。
+
+### 暫停（操作員 2026-11-24：資料層優先；不合併、不提交）
+
+| 項目 | 現況 | 未提交的檔案 |
+|---|---|---|
+| FT-2 v2（裁決 3.1） | 已寫完並量過一次（CPU）：C2 丟 0 句、0 題變 abstain；C3 do-018 仍被丟；C3b (i) 10／13、(ii) 0／37。注意：(a) 第一次跑 C3b 是 3／16，原因是我把「Register (hex) / EEP」等含 KEY_HEAD 詞的欄與第 0 欄當鍵格，排除了裁決自己舉的姊妹欄例子（EEP／RAM、M1／M2）；改成「屬於姊妹欄組的欄不是鍵格」後才 10／13，C2 重跑仍 0。這是對照裁決例子修正實作，但發生在看到結果之後，需審核判斷。(b) C3b 母體我算出 13 題（干擾是數字、在另一欄、且有答案欄；dt-008／009／010 沒有答案欄），裁決寫 14。沒丟的 3 題：dt-003（干擾值不在引文那一列）、dt-027、dt-033（欄名沒有識別字，不在姊妹欄定義內）。未接回 `mvp4.check`。 | `eval/facttable1/ft2.py`（v2）、`c3b.py`、`c3b.out`／`c3b.json`、`replay.py`（拿掉作廢的 `--ft2-default-only`）、`replay_v2.out`／`replay_v2.json` |
+| FT-3a 新母體（裁決 3.2） | 比對器已改成只比共用手冊系列章、不足 2 組不比對，`mark_same` 標「CANopen 手冊各系列相同（…）」；`_ask_fact` 接線（前提 `scope.named` 為空、`trace.gate=series_differs`）寫了但已退回；C4／C5 未重跑。 | `eval/facttable1/series_check.py`（v2）、`eval/facttable1/paused_ft3.patch`（server／mvp4／test 的接線） |
+| FT-3b 完整版（裁決 3.3） | `ft3b.patch` 曾套上、已退回；C6 未依新母體重跑。 | `eval/facttable1/paused_ft3.patch`（含 FT-3b 與 FT-3a 接線；`ft3b.patch` 不變） |
+| FT-4 | 未開始。 | — |
+
+恢復時：`git apply eval/facttable1/paused_ft3.patch`（以 dd551a3 之後的 `mvp4.py`／`demo/server.py`／`test_answer1.py` 為底），`series_check.py` 移回根目錄並改回一般 import，再照裁決第 4 節跑 C1–C7＋C3b。

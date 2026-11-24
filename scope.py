@@ -28,6 +28,16 @@ def _chapters() -> tuple[tuple[str, re.Pattern, frozenset[str]], ...]:
 
 
 @functools.cache
+def _registry() -> dict[str, dict]:
+    return json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"]
+
+
+def shared_name() -> str:
+    """The shared manual's name as the registry writes it first ('CANopen')."""
+    return _registry()[SHARED]["aliases"][0]
+
+
+@functools.cache
 def _families() -> dict[str, str]:
     return {d: (f or "").casefold() for d, f in retrieve.doc_products().items()}
 
@@ -82,10 +92,19 @@ def label(passage: dict, chapter: bool = False) -> str:
     """Fact-Table-1 FT-1: whom a passage applies to, as the model sees it next to the passage. From passage_scope and
     the registry's canopen.product_chapters only: a series chapter -> 'DEV 系列' (a series with no family yet:
     'M0X 系列（對應型號待確認）'), with chapter=True also its chapter ('DEV 系列｜第 9 章 DEV OD'); a product manual ->
-    'BVP 產品手冊'; a general passage -> '全部系列（通用章）'; "" when the passage's manual is not in the corpus."""
+    'BVP 產品手冊'; "" when the passage's manual is not in the corpus. A general passage (Fable 2026-11-24, decision
+    section 3.4: never 全部系列): the shared manual -> 'CANopen 手冊通用章（DEV、BVP、M0X、OMSX）' (the series of
+    product_chapters); a protocol manual -> 'CiA 402 協定手冊' (its first alias); another manual -> its family's
+    product manual ('OMX 產品手冊'), else its title."""
     sc = passage_scope(passage)
     if not sc:
-        return "全部系列（通用章）"
+        fam = family(passage)
+        spec = _registry().get(fam) or {}
+        if fam == SHARED:
+            return f"{shared_name()} 手冊通用章（{'、'.join(name for name, _, _ in _chapters())}）"
+        if spec.get("kind") == "protocol":
+            return f"{spec['aliases'][0]} 協定手冊"
+        return f"{fam.upper()} 產品手冊" if fam else (passage.get("title") or "")
     if "" in sc:
         return ""
     parts = []
