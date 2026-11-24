@@ -186,3 +186,7 @@
   - PASS 題補齊通用章的引文：dn-018、dn-019 補 zh、en 的 8.1.3；dn-020、dn-021 補 en 的 8.2。
   - dn-010 notes 註明四種關節模組驅動器的規格書 p1 都寫 for joint motor。
   - dn-037 notes 註明 05-17 是 RS-485 通訊逾時，不適用 MIT。
+
+## 修訂
+
+- 2026-11-24 dp-025 PASS→CLARIFY（1A03h 映射項數依系列不同：DEV／BVP 5 項，第 16 章／M0X／OMSX 4 項；dev_neg 出題者發現）；GPU 第 1 場的 dev_proto 數字以舊標籤計

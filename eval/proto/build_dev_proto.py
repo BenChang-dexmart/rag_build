@@ -259,6 +259,24 @@ CLARIFY = [
       ("canopen-zh", 84, "| 1601h | RPDO2 Mapping | 01h | Read/Write | unsigned32 | 00000000h |  |")]),
 ]
 
+# dp-025 (PM decision 2026-11-24): PASS -> CLARIFY. The POS slot above is kept so that later ids do not shift;
+# build() emits it as CLARIFY. 1A03h (TPDO4 Mapping, 09-26 = 1) has 5 entries in DEV / BVP, 4 in chapter 16 / OMSX.
+_R_DEV_CNT = "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | 表示最大有意義的 Sub-Index |"
+_R_BVP_CNT = "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+_R_05 = "| 1A03h | TPDO4 Mapping | 05h | Read/Write | unsigned32 | 30460F10h | Index = 3046h, Sub-Index = 0Fh, Size = 16Bits, A1X |"
+_R_CH16_CNT = "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 04h | 表示最大有意義的 Sub-Index |"
+_R_CH16_05 = "| 1A03h | TPDO4 Mapping | 05h | Read/Write | unsigned32 | 00000000h |  |"
+RELABEL_CLARIFY = {
+    ("canopen-zh", 98): (
+        "需先問產品：DEV 與 BVP 為 5 項（1A03h 00h = 05h）：BusV（3046h:08h，16 Bits）、XIN（3046h:06h，8 Bits）、YOUT（3046h:12h，8 Bits）、A0X（3046h:0Eh，16 Bits）、A1X（3046h:0Fh，16 Bits）；第 16 章（通用 Dexmart PDO Mapping，M0X 12.2.2 參考此章）與 OMSX 為 4 項（1A03h 00h = 04h）：BusV、XIN、YOUT、A0X。",
+        [("canopen-zh", 45, _R_DEV_CNT), ("canopen-zh", 45, _R_05),
+         ("canopen-zh", 48, _R_DEV_CNT), ("canopen-zh", 48, _R_05),
+         ("canopen-zh", 71, _R_BVP_CNT), ("canopen-zh", 71, _R_05),
+         ("canopen-zh", 74, _R_BVP_CNT), ("canopen-zh", 74, _R_05),
+         ("canopen-zh", 98, _R_CH16_CNT), ("canopen-zh", 98, _R_CH16_05)],
+    ),
+}
+
 
 def twins(doc, quote):
     t = TWIN.get(doc)
@@ -271,6 +289,13 @@ def build():
     rows, n = [], 0
     for doc, pg, lang, prods, q, exp, quotes in POS:
         n += 1
+        if (doc, pg) in RELABEL_CLARIFY:  # dp-025: PASS -> CLARIFY (2026-11-24)
+            assert q.startswith("MultiCMD 對應表"), q
+            rexp, rgold = RELABEL_CLARIFY[(doc, pg)]
+            rows.append({"id": f"dp-{n:03d}", "question": q, "lang": lang, "type": "fact", "products": [],
+                         "gold": [{"doc_id": d, "page": p, "quote": x} for d, p, x in rgold], "expected": rexp,
+                         "expected_gate": "CLARIFY", "notes": "answer differs by series (DEV/BVP 5 entries; ch16/OMSX 4); reclassified from PASS 2026-11-24 (PM)"})
+            continue
         gold = [{"doc_id": doc, "page": pg, "quote": x} for x in quotes]
         for x in quotes:
             gold += [{"doc_id": t, "page": p, "quote": x} for t, p in twins(doc, x)]
