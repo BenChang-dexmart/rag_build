@@ -57,6 +57,15 @@
 #   the host down itself); on the host a failed unpack / index / commit check shuts it down too; the estimate is checked
 #   again just before scp, and the job refuses (and shuts down) when its hard stop is below it (FLOW1_NEED_MIN).
 #     bash flow1s2_launch.sh --upd1 --gpu1 --data1 --dry-run [HH:MM, 21:00] [cap, 150] | --local | [HH:MM deadline, 21:00] [cap minutes, 150]
+#   Final regression (--upd1 --gpu1 --final1, 2026-11-26): --data1 with every check above, plus the old sealed pair
+#   (FACT, SCEN below; Gate-2 and Gate-3 files are refused) as row old_off (thinking off, second, after dev): the two
+#   files are allowed by their exact path AND their pinned sha256 (the ones gpu1's old_off ran; never read here, only
+#   hashed and counted) and travel to $HOST/sealed/ (700, files 600). Root /home/ubuntu/final1, fetched to
+#   /data/final1-sealed/run/ (700, outside the repository: it holds sealed replies); cap default 180. The night is
+#   run after midnight (operator: never span 22:00), so the day-window rules hold as they are: deadline 21:00 at the
+#   latest. FLOW1_INDEX_PROOF: another proof than eval/flow1/data1_index.json (only when the frozen commit's index
+#   differs; eval/flow1/data1_index_check.py --write makes one).
+#     bash flow1s2_launch.sh --upd1 --gpu1 --final1 --dry-run [HH:MM] [cap, 180] | --local | [HH:MM deadline] [cap minutes, 180]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH / FLOW1_GATE2_DIR are for the CPU tests only.
 set -euo pipefail
 UPD1=
@@ -101,12 +110,14 @@ if [ "${1:-}" = --dev2 ]; then
   shift
 fi
 DATA1=  # the Data-Fix-1 session (--data1)
-if [ "${1:-}" = --data1 ]; then
+FINAL1=  # the final regression (--final1): --data1 + the old sealed pair
+if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ]; then
   if [ -z "$GPU1" ] || [ -n "$DEV2" ]; then
     echo "launch refused: $1 runs with --upd1 --gpu1 only (bash flow1s2_launch.sh --upd1 --gpu1 $1 ...)"
     exit 2
   fi
   DATA1=1
+  if [ "$1" = --final1 ]; then FINAL1=1; fi
   shift
 fi
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
@@ -131,15 +142,26 @@ if [ -n "$DEV2" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SEA
   exit 2
 fi
 if [ -n "$DATA1" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SEALED:-}" ]; }; then  # every flag is parsed
-  echo "launch refused: --data1 carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
+  if [ -n "$FINAL1" ]; then
+    echo "launch refused: --final1 carries the old sealed pair only (no --gate2, --sealed or TRUTH1_SEALED)"
+  else
+    echo "launch refused: --data1 carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
+  fi
   exit 2
 fi
 # matrix.py runs under python3 by name (the CAN guard refuses a program name taken from a variable; 2026-11-23)
 FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
 SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
 G2=${FLOW1_GATE2_DIR:-/data/gate2-sealed}
+# --final1: the old pair as gpu1's old_off ran it (its provenance; a changed file is refused, never re-pinned silently)
+FACT_SHA=${FLOW1_FACT_SHA:-886351329edd7567e3b04aaa495cd55144918b8746c6048fac1b68f2ad5d38a3}
+SCEN_SHA=${FLOW1_SCENARIO_SHA:-c9b777266d3286f138b1600865da1b9591a8f730010b067806b47729f5364738}
+IDXPROOF=eval/flow1/data1_index.json
+[ -z "$FINAL1" ] || IDXPROOF=${FLOW1_INDEX_PROOF:-$IDXPROOF}
 LATEST=21:15  # the latest deadline (Taiwan); the job then ends, packs and shuts the host down before 21:30
-if [ -n "$DATA1" ]; then  # 21:00: the finish (summary, pack, 150 s for the watcher) and the stop fit before 21:30
+if [ -n "$FINAL1" ]; then  # as data1; sealed replies: never under the repository
+  NAME=final1 FETCH=${FLOW1_FETCH:-/data/final1-sealed/run} CAP_DEFAULT=180 LATEST=21:00
+elif [ -n "$DATA1" ]; then  # 21:00: the finish (summary, pack, 150 s for the watcher) and the stop fit before 21:30
   NAME=data1 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/data1} CAP_DEFAULT=150 LATEST=21:00
 elif [ -n "$DEV2" ]; then
   NAME=dev2 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/dev2} CAP_DEFAULT=180  # dev sets only (gitignored gpu_job/)
@@ -221,6 +243,7 @@ if [ "${1:-}" != --local ]; then
   fi
 fi
 DATA1_FILES="eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl eval/overlap/dev_overlap.jsonl eval/table/dev_table.jsonl eval/sel/dev_sel.jsonl eval/mvp3_dev.jsonl eval/reason1/ai_dev.jsonl eval/graph1/dev_g3.jsonl eval/graph1/dev_g4.jsonl eval/graph1/dev_g5.jsonl"
+[ -z "$FINAL1" ] || DATA1_FILES="$DATA1_FILES $FACT $SCEN"  # counted (lines), never printed
 if [ -n "$DATA1" ] && [ "${1:-}" != --local ]; then
   # review r2: the cheap local refusals (deadline, cap, estimate) come before any connection, so a mistyped or late
   # re-run never touches the host (a running job included); only then does a refusal stop the host
@@ -265,8 +288,8 @@ if [ -n "$GATE2" ]; then  # the sets files (host paths) and the local parse of e
   done
 fi
 if [ -n "$DATA1" ]; then  # the index is the Data-Fix-1 build (eval/flow1/data1_index.json), before anything is packed
-  python3 eval/flow1/data1_index_check.py \
-    || { echo "$NAME launch refused: the local index is not the one eval/flow1/data1_index.json pins (above)"; exit 1; }
+  python3 eval/flow1/data1_index_check.py "$IDXPROOF" \
+    || { echo "$NAME launch refused: the local index is not the one $IDXPROOF pins (above)"; exit 1; }
 fi
 if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's copy) and their local parse; nothing sealed
   mkdir -p "$TMPD/sets"
@@ -274,6 +297,7 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
   ROWS= LOCAL=
   if [ -n "$DATA1" ]; then
     ROWS="dev::,"  # first: the five dev sets + Complete-1 (it also encodes the chunks)
+    [ -z "$FINAL1" ] || ROWS+="old_off:old.json:,"  # then the old sealed pair, thinking off
     DEVSETS="eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl eval/overlap/dev_overlap.jsonl eval/table/dev_table.jsonl eval/sel/dev_sel.jsonl"
   else
     DEVSETS="eval/sel/dev_sel.jsonl eval/overlap/dev_overlap.jsonl eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl"
@@ -289,6 +313,13 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
   [ -n "$DATA1" ] && ROWS=${ROWS%,} || ROWS+="dev::"  # the five dev sets + Complete-1
   echo "[$LOCAL]" >"$TMPD/sets.local.dev.json"
   python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.dev.json" || { echo "$NAME launch refused: a question file (above)"; exit 1; }
+  if [ -n "$FINAL1" ]; then  # the old pair: host paths under sealed/ as gpu1's old.json; the local parse prints counts only
+    [ "$(basename "$FACT")" = mvp10_holdout.jsonl ] && [ "$(basename "$SCEN")" = questions.jsonl ] \
+      || { echo "$NAME launch refused: the old pair is mvp10_holdout.jsonl and questions.jsonl"; exit 1; }
+    printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$HOST/sealed/mvp10_holdout.jsonl" "$HOST/sealed/questions.jsonl" >"$TMPD/sets/old.json"
+    printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$FACT" "$SCEN" >"$TMPD/sets.local.old.json"
+    python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.old.json" || { echo "$NAME launch refused: a sealed question file (above)"; exit 1; }
+  fi
   echo "$NAME rows: $ROWS"
   if [ -n "$DATA1" ]; then  # dev2 measured 70 min from vLLM ready to the end for 473 questions: 9 s each, + 20 min
     # shellcheck disable=SC2086  # DEVSETS is a list of paths without spaces
@@ -324,7 +355,7 @@ elif [ -n "$GPU1" ]; then  # the sets files (host paths) and the local parse of 
 fi
 COMMIT=$(git rev-parse HEAD)
 PROOF=gpu_job/upd1/index_proof.json
-[ -z "$DATA1" ] || PROOF=eval/flow1/data1_index.json
+[ -z "$DATA1" ] || PROOF=$IDXPROOF
 DEXRAG_MVP=3 python3 eval/flow1/matrix.py pack --out "$TMPD/flow1_job.tgz" ${UPD1:+--index-proof $PROOF}
 git archive --format=tar.gz -o "$TMPD/engine.tgz" "$COMMIT"
 grep -q "\"commit\": \"$COMMIT\"" "$TMPD/flow1_job.manifest.json" || { echo "$NAME launch refused: the pack is not HEAD"; exit 1; }
@@ -345,7 +376,9 @@ if [ -n "$DATA1" ]; then  # what the host checks before the job starts; then the
     | xargs -0 -r sha256sum) >"$TMPD/data1_index.sha256"
   UP=("$TMPD/flow1_job.tgz" "$TMPD/engine.tgz" "$TMPD/upd1_index.tgz" "$TMPD/data1_index.sha256")
   for f in "$TMPD/sets/"*.json; do UP+=("$f"); done
-  python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" -- "${UP[@]}" \
+  OKS=()  # --final1: the old pair, by exact path and pinned sha256 (anything else sealed is still refused)
+  [ -z "$FINAL1" ] || { UP+=("$FACT" "$SCEN"); OKS=(--sealed-ok "$FACT=$FACT_SHA" --sealed-ok "$SCEN=$SCEN_SHA"); }
+  python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" "${OKS[@]}" -- "${UP[@]}" \
     || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
   if [ -n "$DRY" ]; then
     echo "host: $HOST/{job,engine,index_src} replaced; index_src checked against data1_index.sha256; then"
@@ -403,11 +436,12 @@ if [ -n "$GATE2" ]; then  # as --sealed: on the host only under sealed/ (700, fi
 fi
 if [ -n "$DEV2$DATA1" ]; then  # the dev sets files only, under sealed/ where gpu_flow1.sh reads a row's sets file
   SETF=$(cd "$TMPD/sets" && echo *.json)
+  [ -z "$FINAL1" ] || SETF="$SETF mvp10_holdout.jsonl questions.jsonl"  # already in UP (checked there)
   [ -n "$DATA1" ] || for f in $SETF; do UP+=("$TMPD/sets/$f"); done
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv $SETF $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in $SETF; do test -s sealed/\$f; done; "
   ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}"
   if [ -n "$DATA1" ]; then  # the list just built is the one checked in the dry run: checked again as it is sent
-    python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" -- "${UP[@]}" >/dev/null \
+    python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" "${OKS[@]}" -- "${UP[@]}" >/dev/null \
       || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
     ENVS="$ENVS FLOW1_NEED_MIN=$NEED"  # the job refuses (and shuts down) when its own hard stop is shorter
     LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 ))

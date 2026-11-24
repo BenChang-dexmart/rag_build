@@ -898,6 +898,102 @@ class TestLauncherData1(unittest.TestCase):
         self.assertEqual((r.returncode, [x for x in c if x.split()[0] in ("ssh", "scp")]), (2, []))
 
 
+F1_ROWS = ("dev::,old_off:old.json:,dev_proto:dev_proto.json:,dev_neg:dev_neg.json:,dev_overlap:dev_overlap.json:,"
+           "dev_table:dev_table.json:,dev_sel:dev_sel.json:")
+
+
+class TestLauncherFinal1(unittest.TestCase):
+    """flow1s2_launch.sh --upd1 --gpu1 --final1 (final regression, 2026-11-26): --data1 + the old sealed pair."""
+    launch = TestLauncherS2.launch
+    tearDown = TestLauncherData1.tearDown
+    py = TestLauncherData1.py
+    stopped = TestLauncherData1.stopped
+
+    def setUp(self):
+        import hashlib
+        TestLauncherData1.setUp(self)
+        self.fact, self.scen = self.d / "sealed" / "mvp10_holdout.jsonl", self.d / "sealed" / "questions.jsonl"
+        self.fact.parent.mkdir()
+        self.fact.write_text("".join(json.dumps({"id": f"f{i}", "question": "invented fact", "expected_gate": "PASS"}) + "\n"
+                                     for i in range(3)))
+        self.scen.write_text(json.dumps({"id": "s1", "question": "invented scenario", "type": "no_data"}) + "\n")
+        self.sha = {f: hashlib.sha256(f.read_bytes()).hexdigest() for f in (self.fact, self.scen)}
+        self.env |= {"FLOW1_FACT": str(self.fact), "FLOW1_SCENARIO": str(self.scen),
+                     "FLOW1_FACT_SHA": self.sha[self.fact], "FLOW1_SCENARIO_SHA": self.sha[self.scen]}
+
+    def test_final1_runs_dev_then_the_old_pair_thinking_off_then_the_dev_sets_and_the_pair_travels_pinned(self):
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("final1 estimate: 14 questions -> 3 min + 20", r.stdout)  # 10 dev + 3 fact + 1 scenario
+        self.assertIn("sealed_fact: 3 questions", r.stdout)  # counts only
+        self.assertNotIn("invented", r.stdout + r.stderr)
+        check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertIn("/home/ubuntu/final1/out/job.lock", check)
+        tmp = self.d / "tmp"
+        up = (f"{tmp}/flow1_job.tgz {tmp}/engine.tgz {tmp}/upd1_index.tgz {tmp}/data1_index.sha256 "
+              + " ".join(f"{tmp}/sets/{s}.json" for s in ("dev_neg", "dev_overlap", "dev_proto", "dev_sel", "dev_table", "old"))
+              + f" {self.fact} {self.scen}")
+        self.assertTrue(scp.endswith(up + " ubuntu@127.0.0.1:/home/ubuntu/"), scp)
+        oks = f"--sealed-ok {self.fact}={self.sha[self.fact]} --sealed-ok {self.scen}={self.sha[self.scen]}"
+        checks = self.py(c, "upload_check.py")
+        self.assertEqual(len(checks), 2)
+        self.assertTrue(all(x.endswith(f"--host /home/ubuntu/final1 {oks} -- {up}") for x in checks), checks)
+        self.assertEqual(json.loads((tmp / "sets" / "old.json").read_text()),
+                         [["sealed_fact", "/home/ubuntu/final1/sealed/mvp10_holdout.jsonl"],
+                          ["sealed_scenario", "/home/ubuntu/final1/sealed/questions.jsonl"]])
+        order = ["mkdir -m 700 sealed", "mv dev_neg.json dev_overlap.json dev_proto.json dev_sel.json dev_table.json old.json "
+                 "mvp10_holdout.jsonl questions.jsonl /home/ubuntu/final1/sealed/", "chmod 600 sealed/*",
+                 "test -s sealed/$f; done", "sha256sum --quiet -c /home/ubuntu/data1_index.sha256",
+                 f"FLOW1_GATE2=1 FLOW1_ROWS={F1_ROWS} FLOW1_DATA1=1 FLOW1_NEED_MIN=23 setsid nohup bash gpu_flow1.sh '06:00' '180'"]
+        self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
+        self.assertNotIn("think", start.split("FLOW1_ROWS=")[1].split()[0])  # every row: thinking off
+        self.assertIn("--index-proof eval/flow1/data1_index.json", self.py(c, "matrix.py pack")[0])
+        self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/final1/out", c)
+
+    def test_final1_refuses_gate_and_other_sealed_parts_and_a_start_before_midnight_without_connecting(self):
+        sealed = self.d / "truth1_input.jsonl"
+        sealed.write_text('{"id": "s1"}\n')
+        for args, kw in ((("--upd1", "--gpu1", "--final1", "--sealed", "06:00", "180"), {}),
+                         (("--upd1", "--gate2", "--gpu1", "--final1", "06:00", "180"), {}),
+                         (("--upd1", "--gpu1", "--dev2", "--final1", "06:00", "180"), {}),
+                         (("--upd1", "--final1", "06:00", "180"), {}),
+                         (("--upd1", "--gpu1", "--final1", "06:00", "180"), {"TRUTH1_SEALED": str(sealed)}),
+                         (("--upd1", "--gpu1", "--final1", "21:15", "180"), {})):
+            with self.subTest(args=args, kw=kw):
+                r, c = self.launch(*args, now=(0, 30), **kw)
+                self.assertEqual((r.returncode, c), (2, []), r.stdout + r.stderr)
+        r, _ = self.launch("--upd1", "--gate2", "--gpu1", "--final1", "06:00", "180")
+        self.assertIn("--final1 carries the old sealed pair only", r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(22, 40))  # spans 22:00: never
+        self.assertEqual((r.returncode, c), (1, []), r.stdout)
+        self.assertIn("nothing was sent to the host", r.stdout)
+
+    def test_final1_a_changed_or_renamed_sealed_file_stops_the_launch_and_the_host(self):
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30), FLOW1_FACT_SHA="0" * 64, UPLOAD_RC="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(f"--sealed-ok {self.fact}={'0' * 64}", self.py(c, "upload_check.py")[0])
+        self.assertFalse([x for x in c if x.startswith("scp ")])
+        self.assertTrue(self.stopped(c, r))
+        other = self.d / "sealed" / "holdout.jsonl"
+        other.write_text(self.fact.read_text())
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30), FLOW1_FACT=str(other))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("the old pair is mvp10_holdout.jsonl and questions.jsonl", r.stdout)
+        self.assertFalse([x for x in c if x.startswith("scp ")])
+
+    def test_final1_dry_run_after_midnight_passes_and_sends_nothing(self):
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "--dry-run", "06:00", "180", now=(0, 10))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("final1: the job must start by 05:37 Taiwan (deadline 06:00, 23 min needed); start the host by 05:27", r.stdout)
+        self.assertIn(f"FLOW1_ROWS={F1_ROWS} FLOW1_DATA1=1 FLOW1_NEED_MIN=23", r.stdout)
+        self.assertIn("final1 dry run passed", r.stdout)
+        self.assertIn("--sealed-ok", self.py(c, "upload_check.py")[0])
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "setsid", "env")])
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "--dry-run", "06:00", "180", now=(23, 50))
+        self.assertEqual(r.returncode, 1)  # before midnight: the deadline is behind the clock
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
+
+
 class TestUploadCheck(unittest.TestCase):
     """eval/flow1/upload_check.py on real archives and a real git commit."""
 
@@ -975,6 +1071,47 @@ class TestUploadCheck(unittest.TestCase):
         bad = self.d / "dev_bad.json"
         bad.write_text(json.dumps([["x", "/data/mvp10-sealed/mvp10_holdout.jsonl"]]))
         self.assertTrue([b for b in self.check(bad) if "not a sets file" in b])
+
+
+    def test_final1_allows_exactly_the_pinned_pair_and_nothing_else_sealed(self):
+        import hashlib
+        pair = self.d / "x-sealed"
+        pair.mkdir()
+        fact, scen = pair / "mvp10_holdout.jsonl", pair / "questions.jsonl"
+        fact.write_text("{}\n")
+        scen.write_text("{}\n\n")
+        ok = {str(f.resolve()): hashlib.sha256(f.read_bytes()).hexdigest() for f in (fact, scen)}
+        old = self.d / "old.json"
+        old.write_text(json.dumps([["sealed_fact", "/home/ubuntu/data1/sealed/mvp10_holdout.jsonl"],
+                                   ["sealed_scenario", "/home/ubuntu/data1/sealed/questions.jsonl"]]))
+        files = sorted(self.up.iterdir()) + [old, fact, scen]
+        self.assertEqual(self.uc.check(files, self.commit, "/home/ubuntu/data1", self.repo, ok), [])
+        self.assertTrue([b for b in self.check(old, fact) if "not a sets file" in b or "names gate2 / gate3 / sealed" in b])
+        bad = dict(ok, **{str(fact.resolve()): "0" * 64})
+        self.assertTrue([b for b in self.uc.check(files, self.commit, "/home/ubuntu/data1", self.repo, bad)
+                         if "sha256 is not the pinned one" in b])
+        for extra, want in ((Path("/data/gate2-sealed/facts.jsonl"), "under a /data/*-sealed folder"),
+                            (Path("/data/flow1-sealed/scenario/other.jsonl"), "under a /data/*-sealed folder")):
+            self.assertTrue([b for b in self.uc.check(files + [extra], self.commit, "/home/ubuntu/data1", self.repo, ok)
+                             if want in b])
+        gate = self.d / "gate3" / "mvp10_holdout.jsonl"  # allowed by path, still refused for its gate name
+        gate.parent.mkdir()
+        gate.write_text("{}\n")
+        g_ok = {str(gate.resolve()): hashlib.sha256(gate.read_bytes()).hexdigest()}
+        self.assertTrue([b for b in self.uc.check([*self.up.iterdir(), gate], self.commit, "/home/ubuntu/data1", self.repo, g_ok)
+                         if "names gate2 / gate3" in b])
+        stray = self.d / "stray.json"
+        stray.write_text(json.dumps([["x", "/home/ubuntu/data1/sealed/facts.jsonl"]]))
+        self.assertTrue([b for b in self.uc.check(files + [stray], self.commit, "/home/ubuntu/data1", self.repo, ok)
+                         if "stray.json: not a sets file" in b])
+        cli = ["python3", str(REPO / "eval/flow1/upload_check.py"), "--commit", self.commit, "--host", "/home/ubuntu/data1",
+               "--repo", str(self.repo)]
+        r = subprocess.run(cli + [f"--sealed-ok={fact}={ok[str(fact.resolve())]}", f"--sealed-ok={scen}={ok[str(scen.resolve())]}",
+                                  "--", *map(str, files)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("2 allowed sealed file(s) at their pinned sha256", r.stdout)
+        r = subprocess.run(cli + [f"--sealed-ok={fact}=abc", "--", *map(str, files)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
 
 
 class TestData1Report(unittest.TestCase):
