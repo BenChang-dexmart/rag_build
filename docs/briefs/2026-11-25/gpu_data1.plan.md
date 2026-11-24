@@ -7,8 +7,8 @@
 
 | 項目 | 值 |
 |---|---|
-| 啟動用 commit | `3a5f704`（master；= Data-Fix-1 `00227ab` ＋ 本場 `90c4980`、`96d1649`、`3ec7499`、`becf890`、`56d427c`（審核修正）、`3a5f704`，只動啟動器、主機 job、報告與測試，不動引擎與建索引程式） |
-| 啟動用 worktree | `/data/tmp/dx/data1`（detached 在 `3a5f704`；`index_mvp3`、`index` 是指向主 repo 的 symlink，同 dev2 作法） |
+| 啟動用 commit | `e27354f`（master；= Data-Fix-1 `00227ab` ＋ 本場 `90c4980`、`96d1649`、`3ec7499`、`becf890`、`56d427c`、`3a5f704`（審核修正）、`e27354f`（複審修正），只動啟動器、主機 job、報告與測試，不動引擎與建索引程式） |
+| 啟動用 worktree | `/data/tmp/dx/data1`（detached 在 `e27354f`；`index_mvp3`、`index` 是指向主 repo 的 symlink，同 dev2 作法） |
 | 索引證明 | `eval/flow1/data1_index.json`（已 commit） |
 
 索引證明的來歷（離線實測）：在 `00227ab` 的乾淨 worktree 從頭重建（`corpus_v3/build.py` → `ingest.py` → `lookup_v3` → `spec_v3`（`--test` ok）→ `cases` → `graph1` → `graph_r` → `graph_r2`），結果與主 repo 的檔案**逐位元相同**；建置後 worktree 的追蹤檔沒有任何變動。只有 `index/graph_r_report.json`、`graph_r2_report.json` 第 3 行記錄的 git hash 不同（主 repo 是在 46e407f 建的），邊與節點資料相同；這兩個 report 不在引擎讀取清單內。
@@ -93,6 +93,9 @@
   - **dry-run 先檢查時間**：`--dry-run [HH:MM] [cap]` 用同一套估時、另外預留 10 分鐘開機與 tunnel，並印出「job 最晚幾點開始、主機最晚幾點開機」。所以要**在開機前**先跑 dry-run。
   - deadline 分鐘必須是 00–59（例如 `20:99` 會被拒），兩支腳本都檢查。
   - scp 前用當下時間重算一次；主機 job 收到 `FLOW1_NEED_MIN`，自己的硬停時間比估時短就拒絕（並關機）。
+  - 複審修正（`reviews/2026-11-25-gpu-data1-launcher-r2.md`）：
+    - 關機前先遠端檢查 job lock，有 job 在跑就不關機（印 `job running: not stopped`），避免重跑啟動指令時誤殺正在跑的場次。
+    - deadline／cap 格式與估時改在任何連線之前檢查，被拒時完全不碰主機，只印出 `stop-instances` 提示（若主機是為這次啟動而開，請自行停機）。
   - 實測（2026-11-24 20:21，worktree `56d427c`）：真實 dry-run 正確拒絕（剩 29 分 < 97 分），並印出 `the job must start by 19:23 Taiwan … start the host by 19:13`。
 
 ## 六、時數與費用（依 dev2 推估）
@@ -114,7 +117,7 @@
 
 ```bash
 cd /data/Dexmart/rag
-git -C /data/tmp/dx/data1 log --oneline -1          # 應為 3a5f704
+git -C /data/tmp/dx/data1 log --oneline -1          # 應為 e27354f
 # 1. 開機前：本機全部檢查＋時間（最後一行應為 "data1 dry run passed"，並印出最晚開機時間）
 FLOW1_REPO=/data/tmp/dx/data1 bash flow1s2_launch.sh --upd1 --gpu1 --data1 --dry-run 21:00 150
 # 2. 開機與 SSM port forwarding：依 docs/GPU-RUNBOOK.md 第 35、60 行（127.0.0.1:2222），與 dev2 相同
@@ -122,9 +125,9 @@ FLOW1_REPO=/data/tmp/dx/data1 bash flow1s2_launch.sh --upd1 --gpu1 --data1 --dry
 FLOW1_REPO=/data/tmp/dx/data1 bash flow1s2_launch.sh --upd1 --gpu1 --data1 21:00 150
 ```
 
-- 成功時最後一行是 `data1 launched (commit 3a5f704…, deadline 21:00 Taiwan, cap 150 min); watcher log: /data/Dexmart/rag/gpu_job/data1/watch.log`。
+- 成功時最後一行是 `data1 launched (commit e27354f…, deadline 21:00 Taiwan, cap 150 min); watcher log: /data/Dexmart/rag/gpu_job/data1/watch.log`。
 - 啟動被拒時：看輸出的拒絕原因，並用印出的 `stop-instances` 指令與 `describe-instances` 確認主機已停。只有「a job is running」時不關機，那個 job 會自己關。
-- 若 worktree 不在：`git worktree add --detach /data/tmp/dx/data1 3a5f704 && ln -s /data/Dexmart/rag/index_mvp3 /data/tmp/dx/data1/index_mvp3 && ln -s /data/Dexmart/rag/index /data/tmp/dx/data1/index`。
+- 若 worktree 不在：`git worktree add --detach /data/tmp/dx/data1 e27354f && ln -s /data/Dexmart/rag/index_mvp3 /data/tmp/dx/data1/index_mvp3 && ln -s /data/Dexmart/rag/index /data/tmp/dx/data1/index`。
 - 主 repo 有未提交的 `eval/facttable1/*.py`，所以不能直接在主 repo 啟動（啟動器會以 uncommitted changes 拒絕）。一定要用 worktree。
 - 跑完確認停機：watcher 會回報 state 直到 stopped；之後再用 `AWS_PROFILE=isaac aws ec2 describe-instances` 確認一次 `stopped`，並記錄時數。
 - 已知限制：啟動的最後一步 ssh 若在 job 已啟動後才斷線，啟動器仍會走關機路徑，這一場就會中斷（不會多花錢，但要重跑）。
@@ -186,4 +189,4 @@ DEXRAG_MVP=3 python3 eval/flow1/data1_report.py      # 預設 --run gpu_job/data
 
 ## 十、審核
 
-需要 `reviewer`：啟動器、主機 job 與報告程式都有改動。範圍是 `flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/{upload_check.py,data1_index_check.py,data1_report.py,data1_index.json,test_job.py}`，commits `90c4980`、`96d1649`、`3ec7499`、`becf890`；審核（`reviews/2026-11-25-gpu-data1-launcher.md`）的 🔴×1、🟡×3 已在 `56d427c`、`3a5f704` 修正，待複審。
+需要 `reviewer`：啟動器、主機 job 與報告程式都有改動。範圍是 `flow1s2_launch.sh`、`gpu_flow1.sh`、`eval/flow1/{upload_check.py,data1_index_check.py,data1_report.py,data1_index.json,test_job.py}`，commits `90c4980`、`96d1649`、`3ec7499`、`becf890`；審核（`reviews/2026-11-25-gpu-data1-launcher.md`）的 🔴×1、🟡×3 已在 `56d427c`、`3a5f704` 修正；複審（`-r2.md`）的新 🔴 已在 `e27354f` 修正，待再審。
