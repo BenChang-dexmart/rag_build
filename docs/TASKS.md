@@ -66,6 +66,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 503806f，只在 CPU 上驗證：數字核對放行「寫出算式、數字都在引文或題目、重算相符」的 claim，並標「計算結果」；提示詞加「計算值寫出算式」。反例全部仍被擋下；dev150／dev_proto 閘門 0 變；測試 224 過、1 既有失敗；reviewer 三輪，最後判可合併。重放舊回覆：放行 0 題，因為舊回覆都沒寫算式。b2／b3 不做，理由見結果檔。殘留：運算元單位不比對（與舊規則相同）。
 - [x] 操作員 2026-11-24 09:40 同意：現在開一場 GPU（開發回歸＋dev_proto＋mvp10 事實＋flow1 情境，思考關）、出 Gate-3 新封存題（進場條件成立才跑）。另：「不要為了達標喂答案或是刻意修改標準」。
 - [ ] 2026-11-24 GPU 開發場（Opus，批 1＋批 2，e6a4fbd）→ `docs/briefs/2026-11-24/gpu_dev1.result.md`
+- [ ] 2026-11-24 Simplify-1 路由＋閘門簡化（操作員 2026-11-24「那就把路由和閘門的規則簡化」；Opus，CPU）→ `docs/briefs/2026-11-24/simplify1.result.md`
 - [x] 2026-11-24 Gate-3 出題（Opus，新出題者；PM 不讀內容）→ `/data/gate3-sealed/`（唯讀，README 有全文 sha256）
   - facts 200（answer 184／abstain 10／clarify 6）、simple 100（85／15／0；Gate-2 是 81／15／4）、advanced 40（36／2／2）；check.py 340／340、引文 924／924；PDF 抽查 30 題修 3 題。sha256 facts 89fa096e…、simple 28d57251…、advanced 154334a0…。
   - CPU／重放：反例全擋、dev150／dev_proto 閘門 0 題改變、兩場 GPU 回覆重放被擋→放行 0（舊回覆都沒寫算式）；測試 224 過、1 既有失敗；reviewer 3 輪後可合併。正式效果看 GPU 第 2 場。
