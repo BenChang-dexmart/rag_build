@@ -200,3 +200,23 @@ C2 被丟的 8 句（無後備）：
   - probe v3→v4：338 題的 gate／status 都沒變（dev 題中沒有未點名系列問這 8 鍵的題目），series_differs 反問 12 題不變；data1 id 表不變（`data1_ids.out`）。
 - 類別：以上都是 CPU 離線重播／代理排序（BM25＋dense、無 reranker、假 LLM），**沒有在 GPU 主機上驗證**。
 - 下一步：本階段交 `rag-reviewer`。
+
+## 階段審核 🟡 修正（2026-11-25，`reviews/2026-11-25-FactTable1.md`，PM 決定）：FT-3a 反問後的系列回覆
+
+- 問題（審核）：FT-3a 反問的候選是系列名（DEV、M0X、BVP、OMSX），但 `rule.route` 只認得產品別名。客戶回 `OMSX`、`M0X`、「我用 OMSX 系列」時 route 是空的，會落到 `infer_scope` 推論，模型看到的正是剛判定「各系列不同」的多系列表格列。
+- 怎麼辨認 FT-3a 的追問：state 沒有 `inferred`，且 `candidates` 是共用手冊的系列名（`demo/server.py` `_series_followup`）。兩個頁面都只保留 pending／candidates／inferred（`demo/static/index.html` `setPending`、`deploy/app.py` `state_ok`），所以不加新的 state 欄位。
+- **有產品族的系列**（`resolve_followup_question`，只在 FT-3a 追問時）：依 registry `canopen.product_chapters` 把系列換成產品族的第一個別名，補在回覆後面（`scope.series_named`）。例：`OMSX` 會變成「OMSX（OMS1） 1601h 的 Sub-Index 01h 預設值是多少？」，route 為 `['oms1']`，scope.named = {oms1, series:OMSX}，FT-3a 不再反問，段落只留 OMS1 與 OMSX 系列章。DEV、BVP 本來就會 route，不加字。
+- **沒有產品族的系列（M0X）**（`followup_handoff`，在合併問題之前）：回覆只寫無產品族的系列、也沒寫產品時，不合併、不推論、不呼叫模型，直接回覆：「M0X 系列對應哪些產品型號，尚待工程部確認，手冊無法確定這一題，建議轉給工程部。」（status abstain，trace.gate `series_unmapped`；回覆不含物件與值）。DEMO `/ask` 與部署 worker（`deploy/worker.py` `T48Pipeline.run_request`）都會先呼叫它。
+- **範圍**：只動追問路徑。第一輪就點名 M0X 的問題行為不變。試過在 `_ask_fact` 擋：do-026、dp-015、dp-016、dp-048 由 protocol 閘門改成轉工程部，do-026 的答案頁會不見，所以沒採用。
+- 測試：`test_ft3a_followup_series_reply_routes_by_family_and_m0x_hands_off` 涵蓋：
+  - FT-3a 反問後回 OMSX、「我用 OMSX 系列」：route 為 oms1、不推論（`infer_scope.infer` 被呼叫即失敗）、呼叫模型。
+  - 回 M0X：轉工程部，回覆不含值，不呼叫 `engine.ask`（DEMO 與 worker 皆測）。
+  - DEV、BVP 不加字；其他反問、推論 state、第一輪 M0X 問題都不轉工程部。
+  - 另以 HTTP 實際呼叫 DEMO handler（假 engine）：M0X 得到 `series_unmapped`；「我用 OMSX 系列」交給 engine 的是「我用 OMSX 系列（OMS1） 1601h…」。這項是手動實測，沒有寫成測試。
+- 重跑（CPU，dev 來源）：
+  - C1：1 failed（既有 test_ask_dev_pass_question_matches_run12）、316 passed（`c1_v5.out`）。
+  - C4／C5：通過，與 `c4c5_v4.out` 逐字相同（`c4c5_v5.out`）。
+  - C6＋dev150 的 C5：通過，數字與 v4 相同：B 組通用章同鍵 0、答案頁 9／9、A 組 19／19、dev150 PASS 115／120、CLARIFY 14／14、ABSTAIN 反問 0；do-026 仍是 route `['canopen']`、答案頁在（`c6_v5.out`、`probe_v5_after.json`）。
+  - probe v4→v5：338 題 gate／status 零變化。series_unmapped 0 題，因為 dev 題都是第一輪，沒有 FT-3a 的 state；series_differs 12 題不變。
+- `deploy/tests` 有 4 個收集錯誤（`TypeError: 'NoneType' object is not subscriptable`），改動前的樹上同樣出現，與本次無關；worker 路徑由上面的直接測試覆蓋。
+- 類別：CPU 離線／假 engine。**未在 GPU 主機與真實模型上驗證**；也沒有驗證 flow 控制器面對 `series_unmapped` 回覆的行為（它不經 flow，直接回覆）。

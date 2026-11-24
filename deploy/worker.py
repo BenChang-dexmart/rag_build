@@ -140,13 +140,16 @@ def _instrument(engine) -> None:
 
 class T48Pipeline:
     """Prod-1 item 2: the DEMO's DemoEngine (demo/server.py) behind the worker queue. The engine gets exactly what the
-    DEMO /ask hands it (server.py:452-470): the question .strip()-ed, merged by resolve_followup_question, then the
+    DEMO /ask hands it (server.py:452-470): the question .strip()-ed, followup_handoff, merged by resolve_followup_question, then the
     500-character check, then engine.ask(question, mode). Returns the DEMO reply JSON nested under "reply"."""
     mode = "t48"
 
-    def __init__(self, engine, model: str | None = None, resolve=None, max_chars: int = 500):
+    def __init__(self, engine, model: str | None = None, resolve=None, max_chars: int = 500, handoff=None):
         if resolve is None:
-            from demo.server import resolve_followup_question as resolve
+            from demo.server import followup_handoff, resolve_followup_question as resolve
+            handoff = handoff or followup_handoff
+        # PM 2026-11-25: as the DEMO /ask, a reply naming only a series with no family after FT-3a's ask-back is handed off
+        self.handoff = handoff or (lambda question, state, engine: None)
         self.engine, self.resolve, self.max_chars = engine, resolve, max_chars
         self.model = model or engine.llm_model
         _instrument(engine)
@@ -168,6 +171,9 @@ class T48Pipeline:
             for attempt in (1, 2):
                 _CAPTURE.update(ids=[], dropped=[])
                 try:
+                    h = self.handoff(req["question"].strip(), req.get("state"), self.engine)
+                    if h is not None:
+                        return {"reply": h, "question": req["question"].strip(), "chunk_ids": [], "dropped_claims": 0}
                     q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
                     if len(q) > self.max_chars:
                         return {"status": "rejected_input", "error_class": "chars"}

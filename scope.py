@@ -77,6 +77,13 @@ def named(question: str, route: list[str]) -> frozenset[str]:
     return frozenset(out | {f"series:{name}" for name, rx, _ in _chapters() if rx.search(question)})
 
 
+def series_named(text: str) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    """The shared manual's series the text writes, each with the first registry alias of its families ('OMSX' ->
+    ('OMS1',)); a series with no family yet (M0X) has none."""
+    return tuple((name, tuple(_registry()[f]["aliases"][0] for f in sorted(fams))) for name, rx, fams in _chapters()
+                 if rx.search(text))
+
+
 def in_scope(passage: dict, names: frozenset[str]) -> bool:
     s = passage_scope(passage)
     return not s or bool(s & names)

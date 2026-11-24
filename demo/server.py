@@ -91,7 +91,49 @@ def resolve_followup_question(question: str, state, engine) -> str:
         if products and _product_only_turn(question, products, reason):
             return f"{question} {pending}"
         return question
-    return f"{question} {pending}"
+    merged = f"{question} {pending}"
+    if not _series_followup(state):
+        return merged
+    # review 2026-11-25 (FactTable1 🟡, PM): FT-3a asks for the series (DEV, M0X, BVP, OMSX); rule.route knows product
+    # aliases, not series names, so a reply naming a series gets its families' aliases from the registry (OMSX -> OMS1).
+    # A series with no family (M0X) never gets here: followup_handoff answers it first.
+    route = engine.rule.route(merged)
+    aliases = [a for _, fams in scope.series_named(question) for a in fams if a.casefold() not in route]
+    return f"{question}（{'、'.join(aliases)}） {pending}" if aliases else merged
+
+
+def _series_followup(state) -> bool:
+    """The state of FT-3a's ask-back: not inferred, its candidates are the shared manual's series names. The pages keep
+    only pending / candidates / inferred (demo/static/index.html setPending, deploy/app.py state_ok)."""
+    return (isinstance(state, dict) and state.get("inferred") is not True and isinstance(state.get("pending"), str)
+            and bool(state["pending"].strip()) and isinstance(state.get("candidates"), list)
+            and bool(scope.series_named(" ".join(c for c in state["candidates"] if isinstance(c, str)))))
+
+
+# PM 2026-11-25: a series whose products the registry does not list yet -- no inference across families, hand off
+SERIES_UNMAPPED = {"zh": "{series} 系列對應哪些產品型號，尚待工程部確認，手冊無法確定這一題，建議轉給工程部。",
+                   "en": "Which products belong to the {series} series is still awaiting confirmation from our engineering "
+                         "team, so the manuals cannot settle this question. I suggest passing it to our engineering team."}
+
+
+def followup_handoff(question: str, state, engine) -> dict | None:
+    """PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family (M0X) and
+    no product gets an engineering hand-off with no value, instead of the merged question going to infer_scope. None
+    otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
+    if not _series_followup(state):
+        return None
+    named = scope.series_named(question)
+    if not named or any(fams for _, fams in named):
+        return None
+    if any(f not in scope.PROTOCOL_FAMILIES for f in engine.rule.route(question)):
+        return None
+    lang = mvp4.lang(question + " " + state["pending"])
+    return {"status": "abstain", "claims": [],
+            "reply": SERIES_UNMAPPED[lang].format(series="、".join(name for name, _ in named)),
+            "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0},
+            "model": getattr(engine, "llm_model", None),
+            "trace": {"route": [], "gate": "series_unmapped", "searched": None, "chunk_ids": [], "status": "abstain",
+                      "dropped": []}}
 
 
 def load_replay(path: Path, model_name: str = "qwen3.6-27b") -> ReplayLLM:
@@ -566,6 +608,10 @@ def make_handler(engine: DemoEngine):
                 )
                 return
             try:
+                handoff = followup_handoff(question, payload.get("state"), engine)
+                if handoff is not None:
+                    self._send_json(HTTPStatus.OK, handoff)
+                    return
                 question = resolve_followup_question(question, payload.get("state"), engine)
                 if len(question) > MAX_QUESTION_CHARS:
                     self._send_json(

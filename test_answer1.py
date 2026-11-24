@@ -636,6 +636,55 @@ class FactTable1SeriesCheck(unittest.TestCase):
         self.assertIn("[適用：CANopen 手冊各系列相同（DEV、M0X、BVP、OMSX）]", text)
         self.assertNotIn("applies", SYNC)
 
+    def test_ft3a_followup_series_reply_routes_by_family_and_m0x_hands_off(self):
+        # review 2026-11-25 (FactTable1 🟡, PM): after FT-3a's ask-back, a reply naming OMSX routes to its family (OMS1)
+        # from the registry; M0X (no family yet) never reaches infer_scope -- an engineering hand-off with no value, in
+        # the DEMO /ask and the deploy worker alike; a first question naming M0X is not affected
+        import threading
+        from unittest import mock
+        import infer_scope
+        from demo import server
+        from deploy import worker
+        e = server.DemoEngine.__new__(server.DemoEngine)
+        e.lock, e.replay, e.model_name, e.llm_model = threading.Lock(), None, "fake", "fake"
+        e.rule = retrieve.Analyzer(retrieve.DEFAULT)
+        e.retrieve_chunks = lambda q: (e.rule.route(q), [], [])
+        e.call_llm = lambda q, m: self.fail("the model must not be called")
+        first = e._ask_fact("1601h 的 Sub-Index 01h 預設值是多少？")
+        self.assertEqual(first["trace"]["gate"], "series_differs")
+        state = {"pending": first["state"]["pending"], "candidates": first["state"]["candidates"], "inferred": False}  # as the pages keep it
+        called = []
+        e.retrieve_chunks = lambda q: (e.rule.route(q), [], [SYNC])
+        e.call_llm = lambda q, m: called.append(q) or server.INSUFFICIENT_JSON
+        with mock.patch.object(infer_scope, "infer", side_effect=AssertionError("no inference after FT-3a")):
+            for turn in ("OMSX", "我用 OMSX 系列"):
+                with self.subTest(turn=turn):
+                    self.assertIsNone(server.followup_handoff(turn, state, e))
+                    q = server.resolve_followup_question(turn, state, e)
+                    self.assertTrue(q.startswith(turn) and q.endswith(state["pending"]), q)
+                    r = e._ask_fact(q)
+                    self.assertEqual(r["trace"]["route"], ["oms1"])
+                    self.assertNotIn(r["trace"]["gate"], ("series_differs", "series_unmapped"))
+                    self.assertEqual(called[-1], q)
+        for turn in ("DEV", "BVP"):  # these route already: nothing is added
+            self.assertIsNone(server.followup_handoff(turn, state, e))
+            self.assertEqual(server.resolve_followup_question(turn, state, e), f"{turn} {state['pending']}")
+        r = server.followup_handoff("M0X", state, e)
+        self.assertEqual((r["status"], r["trace"]["gate"]), ("abstain", "series_unmapped"))
+        self.assertIn("M0X", r["reply"])
+        self.assertIn("工程部", r["reply"])
+        self.assertNotRegex(r["reply"], r"1601h|01h|\d{4}h|0x")  # no object, no value
+        asked = []
+        e.ask = lambda q, mode=None: asked.append(q) or {"status": "answer"}
+        out = worker.T48Pipeline(e, "fake").run_request({"question": " M0X ", "state": state, "mode": "auto"})
+        self.assertEqual((out["reply"]["trace"]["gate"], asked), ("series_unmapped", []))
+        out = worker.T48Pipeline(e, "fake").run_request({"question": "OMSX", "state": state, "mode": "auto"})
+        self.assertEqual(asked, [server.resolve_followup_question("OMSX", state, e)])
+        # not after another ask-back, nor on a first question naming M0X
+        self.assertIsNone(server.followup_handoff("M0X", {"pending": state["pending"], "candidates": [], "inferred": False}, e))
+        self.assertIsNone(server.followup_handoff("M0X", {"pending": "額定轉矩是多少？", "candidates": ["m1"], "inferred": True}, e))
+        self.assertIsNone(server.followup_handoff("M0X 的 TPDO EventTime 預設值是多少？", None, e))
+        self.assertEqual(server.resolve_followup_question("OMSX", {"pending": "額定轉矩是多少？"}, e), "OMSX 額定轉矩是多少？")
 
 if __name__ == "__main__":
     unittest.main()
