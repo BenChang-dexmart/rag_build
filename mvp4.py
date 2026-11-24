@@ -177,9 +177,23 @@ def passage(cid: str, by_id: dict[str, dict]) -> dict:
     return a if not b else a | {"text": a["text"] + "\n" + b[0]["text"], "pages": [a["pages"][0], max(a["pages"][-1], b[0]["pages"][-1])]}
 
 
+def block(i: int, c: dict) -> str:
+    """One passage as the model reads it. Fact-Table-1 FT-1: a chunk's header line ends with whom it applies to
+    (scope.label); a Lookup row (L...) gets a first line [適用：series｜chapter], then its header row and data row as
+    printed (the text check matches), then each cell as 欄名=值. Only the model sees the added lines: they are not in
+    the passage text, so a quote copied from them is not in the passage (prompt rule 8)."""
+    import scope
+    head = f"[{i}] {c['title']} / {c.get('section_title') or ''} (pages {c['pages'][0]}-{c['pages'][-1]})"
+    row = lookup_recs().get(c.get("chunk_id") or "") if str(c.get("chunk_id") or "").startswith("L") else None
+    if row:
+        pairs = "；".join(f"{h}={v}" for h, v in zip(row["header"], row["row"]) if v.strip())
+        return f"{head}\n[適用：{scope.label(c, chapter=True)}]\n{c['text']}\n{pairs}"
+    applies = scope.label(c)
+    return f"{head}{'｜適用：' + applies if applies else ''}\n{c['text']}"
+
+
 def messages(question: str, chunks: list[dict]) -> list[dict]:
-    passages = "\n\n".join(f"[{i}] {c['title']} / {c.get('section_title') or ''} (pages {c['pages'][0]}-{c['pages'][-1]})\n{c['text']}"
-                           for i, c in enumerate(chunks, 1))
+    passages = "\n\n".join(block(i, c) for i, c in enumerate(chunks, 1))
     name = "Traditional Chinese" if lang(question) == "zh" else "English"
     return [{"role": "system", "content": (PROMPTS / "claims_system.txt").read_text("utf-8").replace("{{LANG_NAME}}", name)},
             {"role": "user", "content": (PROMPTS / "claims_user.txt").read_text("utf-8")

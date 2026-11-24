@@ -72,5 +72,35 @@ def in_scope(passage: dict, names: frozenset[str]) -> bool:
     return not s or bool(s & names)
 
 
+def _chapter(title: str) -> str:
+    """'9 9 DEV OD' (the chunker repeats the chapter number) -> '第 9 章 DEV OD'."""
+    m = re.match(r"^(\d+)\s+(?:\1\s+)?(.+)$", title.strip())
+    return f"第 {m[1]} 章 {m[2]}" if m else title.strip()
+
+
+def label(passage: dict, chapter: bool = False) -> str:
+    """Fact-Table-1 FT-1: whom a passage applies to, as the model sees it next to the passage. From passage_scope and
+    the registry's canopen.product_chapters only: a series chapter -> 'DEV 系列' (a series with no family yet:
+    'M0X 系列（對應型號待確認）'), with chapter=True also its chapter ('DEV 系列｜第 9 章 DEV OD'); a product manual ->
+    'BVP 產品手冊'; a general passage -> '全部系列（通用章）'; "" when the passage's manual is not in the corpus."""
+    sc = passage_scope(passage)
+    if not sc:
+        return "全部系列（通用章）"
+    if "" in sc:
+        return ""
+    parts = []
+    for name, _, fams in _chapters():
+        if f"series:{name}" not in sc:
+            continue
+        text = f"{name} 系列" + ("" if fams else "（對應型號待確認）")
+        if chapter:  # a Lookup row has no section_path: the chapter of a chunk on its page in that series
+            src = (_pages().get((passage.get("doc_id"), passage["pages"][0]), ())
+                   if str(passage.get("chunk_id") or "").startswith("L") else (passage,))
+            title = next(((c.get("section_path") or [""])[0] for c in src if f"series:{name}" in passage_scope(c)), "")
+            text += f"｜{_chapter(title)}" if title else ""
+        parts.append(text)
+    return "；".join(parts) if parts else "、".join(sorted(f.upper() for f in sc)) + " 產品手冊"
+
+
 def _group(fam: str) -> tuple[str, ...] | None:
     return next((g for g in GROUPS if fam in g), None)

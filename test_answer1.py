@@ -439,6 +439,38 @@ class Batch1SharedManual(unittest.TestCase):
         self.assertEqual([h[1]["n"] for h in got], [2, 1, 3, 2])
 
 
+def lookup_row(doc: str, key: str, cell: str) -> str:
+    """The Lookup row id of `doc` keyed by `key` whose cells hold `cell`."""
+    return next(r for r, x in mvp4.lookup_recs().items() if x["doc_id"] == doc and key in x["key"] and cell in x["row"])
+
+
+
+class FactTable1Labels(unittest.TestCase):
+    """Fact-Table-1 FT-1 (docs/briefs/2026-11-24/spec_facttable1.md): series labels and 欄名=值 for the model only."""
+
+    def test_ft1_lookup_row_shows_its_series_and_cells_but_check_matches_the_row_only(self):
+        rid = lookup_row("canopen-zh", "1601h", "30520108h")
+        p = mvp4.passage(rid, CHUNKS)
+        text = mvp4.messages("DEV 的 1601h 預設映射？", [p, SYNC])[1]["content"]
+        self.assertIn("[適用：DEV 系列｜第 9 章 DEV OD]\n| Index | Description |", text)
+        self.assertIn("Index=1601h；Description=RPDO2 Mapping；Sub-Index=01h；", text)
+        self.assertIn("｜適用：全部系列（通用章）\n", text)  # a general chunk of the shared manual
+        self.assertNotIn("適用", p["text"])  # the passage text, which check matches, is the manual's
+        row = {"text": "1601h Sub-Index 01h 的參考值為 30520108h。", "passage": 1}
+        self.assertIsInstance(mvp4.check(row | {"quote": "| 1601h | RPDO2 Mapping | 01h | Read/Write | unsigned32 | 30520108h |"}, [p]), tuple)
+        for line in ("參考值=30520108h", "[適用：DEV 系列｜第 9 章 DEV OD]"):  # prompt rule 8: never the added lines
+            self.assertEqual(mvp4.check(row | {"quote": line}, [p]), "quote not in passage")
+
+    def test_ft1_labels_from_the_registry_only(self):
+        self.assertEqual(scope.label(mvp4.passage(lookup_row("canopen-zh", "100Ch", "0000h"), CHUNKS), chapter=True),
+                         "DEV 系列｜第 9 章 DEV OD")
+        m0x = next(r for r, x in mvp4.lookup_recs().items() if x["doc_id"] == "canopen-en" and "100Ch" in x["key"]
+                   and "series:M0X" in scope.passage_scope(mvp4.passage(r, CHUNKS)))
+        self.assertEqual(scope.label(mvp4.passage(m0x, CHUNKS), chapter=True), "M0X 系列（對應型號待確認）｜第 12 章 M0X OD")
+        self.assertEqual(scope.label(OMS2), "OMS2 產品手冊")
+        self.assertEqual(scope.label(SYNC), "全部系列（通用章）")
+
+
 class ScopeProperty(unittest.TestCase):
     """Simplify-1 section 5.5, every chunk and every Lookup row: for each registry product F, in_scope(x, {F}) holds only
     for F's own manual, a general chapter of a protocol manual, or a series chapter that maps to F; with nothing named,

@@ -26,5 +26,6 @@ Rules:
      something means or does, or the difference between things;
    - "concise" only when it asks for one value, code, pin, address, range or default;
    - when unsure, "detailed".
+8. "quote" may copy only a table's header row or data row itself, never the "[適用：…]" line or the "欄名=值" line.
 
 Return only the JSON object.
