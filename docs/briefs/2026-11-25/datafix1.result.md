@@ -1,0 +1,89 @@
+# Data-Fix-1 結果（2026-11-24 晚，Opus high）
+
+依 `docs/data-audit-2026-11-24.md` 第 8 節順序 1–8，在清理（src）與 builder 層修資料，不改架構。前後數字都是同一支量測腳本 `eval/data_audit/datafix.py` 在 HEAD 2a38abf 快照（前）與本次工作樹（後）上跑出來的，原始數字在 `datafix1.counts.json`。
+
+## 一、各缺陷前後
+
+| 缺陷 | 量測（datafix.py） | 前 | 後 |
+|---|---|---|---|
+| DA-01 m1-um-en 清理 | 排版原文行 | 186 | 0 |
+| | 被空白拆開的值（m1-um-en／dev-um-zh／m1-um-zh） | 42／1／1 | 0／0／0 |
+| | m1-um-en 以 061Ch 為 key 的列（原被拆成 `0 61 Ch`） | 0 | 1 |
+| DA-02 dev-com-en 中英同步 | 4061h／4A61h 未修正 | 2 | 0 |
+| | 01-30 RAM 3D1Ch 未修正 | 1 | 0 |
+| | 「錯誤! 找不到參照來源」 | 11 | 0 |
+| DA-03 CiA 402 章標籤 | 標成系列清單的 CiA 402 chunk | 284 | 0 |
+| | 標成系列清單的 CiA 402 Lookup 列 | 541 | 0 |
+| DA-04 兩層表頭 | 子表頭列被當資料列 | 8 | 0 |
+| | 子表頭下的列仍用上層表頭配欄名 | 7 | 0 |
+| DA-05 跨頁殘片 | 同 key 跨頁殘片列 | 35 | 0 |
+| DA-06 續頁文字寫成段落 | 段落行（bvp-com-en／bvp-com-zh／ev-com-en） | 1／4／3 | 0／0／0 |
+| | bvp-com-en 09-27 同一筆含頭（Bit0~3）與尾（15= ASYNC 1000ms） | 0 | 1 |
+| DA-07 重複欄名 | 欄名重複的列（模型看到的配對） | 21 | 0 |
+| FT-1「欄名=值」 | 被迫省略配對行的 Lookup 列 | 34 | 0 |
+| DA-08 ev-ss-en p20 | 「Horizontal Installation」移到 p20 數值表前（chunk s047:c000 已確認） | 錯位 | 正確 |
+| DA-09 表格註解行 | 有註解行的表格 49 個，列內缺註解 | 39 | 0 |
+| DA-10 [判讀] | 模型看到裸 [判讀] 的 chunk 區塊 | 31 | 0 |
+| | m1-um-en p7「83.0」掛在推測名稱下 | 1 | 0 |
+| DA-12 lc1-com p32 | 「請參考 6.3／6.4」 | 2 | 0 |
+| DA-13 BVP 4061h | bvp-com-zh／en 未修正 | 3 | 0 |
+| 同型誤印 | ev-com-en 4061h、ev-um 3F0Fhh | 1、1 | 0、0 |
+| DA-18（⚪，可由另一語言補） | dev-com-en p24「05-05 ~」、m1-um-zh p11「06-23 〜」 | 2 | 0 |
+| DA-21 DEV 06-16 預設 | 四列沒有 [手冊不一致] | 5 | 0 |
+| 不修 | canopen-en `unsigne16`（PDF 原印 32 處） | 32 | 32 |
+
+前「前」欄的 DA-04 第二列與 DA-09 用的是修正後的量法：量測腳本原本把 `Lower` 這個值當欄名期待，並把其他表格中內容相同的列算進來；修正後重跑 HEAD 得 7 與 39（原報告為 8 與 42）。
+
+## 二、做了什麼
+
+1. **DA-02**：dev-com-en p16 4061h→4601h、p17 4A61h→4A01h、p22 01-30 RAM 3D1Ch→3D1Dh（01-29 不動），依中文版與同份 p46 監視表、RAM＝EEP＋3C00h；11 處 Word 交互參照失效字串改為同份 0003h／0013h 列的「A1 -Protect and alarm code」。`verify.py` 新增 **C14**（`--pairs`，全手冊跑時自動帶）：(a) 中英同參數 key 位址互不包含且無 [中英版不一致]；(b) 一邊以 [原印 X] 修了位址、另一語言同 key 仍印 X；(c) 中英、使用手冊對通訊手冊同 key 的純數字預設不同且無註記。現在 PASS；在 HEAD 會抓到 dev-com-en 4061h、01-30 與 06-16。
+2. **DA-01**：m1-um-en 由 Opus agent 逐頁重清（刪排版原文、接回拆開的值、補回原文才有的接頭規格與 CN2／CN3、p7 83.0 改為空標籤）。`verify.py` 新增 **C13**：表格內被空白拆開的值、2 段以上 4 格空白的排版原文行、頁首介於兩表之間的續格段落。m1-um-en verify PASS（waiver 12）；key 數量沒有減少，只多 061Ch。
+3. **DA-05／DA-06（lookup）**：`lookup_v3.merge()` 把跨頁的同一列合併成一筆（`pages`、`merged`、各頁原印 `parts`）：carry 列（續頁表格第一列 key 空白）、清理時重寫 key 的殘片，以及「其他格都照抄、只有說明欄不同」的續頁列（後者排除 Sub-Index 等不同的列）。共 51 筆合併。
+4. **DA-04／DA-07**：子表頭列（Bit 7…Bit 0、上位／下位）不再成為記錄，其下各列的 `names` 取子表頭的 Bit 名稱；重複欄名編號（Data (1)…Data (8)）。`header` 保留原印，模型的「欄名=值」用 `names`。`mvp4.no_pairs()` 只留仍無法解析的列（現為 0）。
+5. **DA-06／DA-08（src）**：bvp-com-en p28 重複段落刪除（p28 表已有該列）；bvp-com-zh p23、ev-com-en p15 的續格文字移入表格續列；ev-com-en p23 孤立「Register (hex)」刪除；ev-ss-en「Horizontal Installation」移到 p20 數值表前。
+6. **DA-03**：registry `canopen.unconfirmed_chapters`（CiA 402：16.2、16.3、17）；`scope.label` 對這些章節的 chunk 與 Lookup 列回傳「CANopen 手冊 CiA 402 章（適用系列待確認）」，不再列系列。`passage_scope` 不變。
+7. **手冊錯誤**：見第三節清單；DA-21 在四份 DEV 手冊 06-16 預設值格加同一則 [手冊不一致：…待工程部確認]，兩個值都保留、不選。
+8. **DA-09／DA-10**：表格下方的註解行（*、※、註、NOTE、單位）記到該表每一列的 `notes`，`mvp4.passage` 把它接在列後面給模型；[判讀] 留在 chunk 文字（檢索用，Fact-4 刻意加的），模型看到的是「[推測名稱，非手冊印字]」，`mvp4.check` 把它對回 [判讀] 再比對引文。
+
+另：dev-um-zh p23、m1-um-zh p20 的「8 5」接回 85（文字層字距，無註記）。
+
+## 三、手冊修正清單 `docs/manual-fixes-2026-11-24.json`（19 筆，DF1-1～DF1-19）
+
+dev-com-en 4061h、4A61h、3D1Ch、交互參照 ×2 頁、05-05 ~ 05-06 三格；m1-um-zh 06-23 ~ 06-28 三格；bvp-com-zh 4061h；bvp-com-en p15、p46 4061h；ev-com-en 4061h；lc1-com 6.3／6.4、p14「加速」→「減速」；ev-um 3F0Fhh。每筆都有 [原印 …] 註記與依據。`check_manual_fixes.py` 預設讀全部 `docs/manual-fixes-*.json`：73 筆、83 則註記全部對上，PASS。修正造成的 C3／C4／C9 差異逐條加 waiver，理由指向清單編號。
+
+**不修的**：canopen-en `unsigne16`（32 處，型別名拼錯，讀者不會誤解，修了只增加註記雜訊）。dev-um-zh p20「生效｜生效」：PDF 該頁本來就印兩個「生效」，改由 DA-07 編號處理，src 不動。
+
+## 四、驗證
+
+- `verify.py` 全部：29 份手冊 PASS；C14 PASS；「build＋ingest」段 14 則 C6 重複內容警告與 HEAD 完全相同（既有）。
+- C13／C14 植入錯誤測試（`test_verify_v3.py`）、Data-Fix-1 行為測試（`test_answer1.py`：合併列、編號欄名、註解行、推測名稱標記、CiA 402 標籤）通過。
+- CPU 套件（test_mvp4、test_reason1、test_flow、test_answer1、demo/test_demo、test_truth_check、eval/flow1/test_job、test_verify_v3、test_graph1、test_graph_r、test_graph_r2）：477 passed，唯一失敗為既有的 `test_ask_dev_pass_question_matches_run12`。`test_lookup.py` 測的是舊版 `lookup.py`（Lookup-1），HEAD 快照同樣 25 個失敗，與本次無關。
+- 預期變更：`test_ft1_no_column_pairs_under_a_two_row_header` 改為 `test_ft1_column_pairs_under_a_two_row_header`（L00010 已不是記錄，L00011 印 Bit 7=NET-X7）。
+- 開發答案鍵檢查：overlap、proto、neg、sel、table 全部 OK；mvp3_dev 150 列 0 問題；lookup --eval 仍 13/18，mvp3-186 漏列 2→1。dn-015 的 m1-um-en 引文同步為清理後文字（`1 024`→`1024`，值不變）。
+- 第 7 節「模型看到什麼」（context.py，32 題）：金頁 24/32、答案出現 15/21、金句 13，與前相同；差異是 CiA 402 標籤、推測名稱標記、交互參照字串、4601h 註記，以及 BM25 代理排序因 chunk 變動換了少數段落（dt-007、dt-016、dt-023、mvp3-069、mvp3-098）。
+- tokens.py（PDF 數值雙向）：新增的「PDF 有、md 沒有」只有兩類——本次修正的原印值（保留在 [原印] 註記）與拆開數值的碎片（`8`、`5535`、`188` 等，接回後以完整值出現）；沒有真正遺失的值。
+- 衍生索引：spec_v3 303 筆、`--test` ok；graph1 2380 不變；graph_r 2374→2369（少 3D1Ch 一條、m1-um-en 續頁片段上重複的位址邊 6 條，同一對應在前一頁仍在；多 3D1Dh、061Ch）；graph_r2 817 不變，0 掉落。
+
+## 五、變動的產物與重新編碼
+
+| 產物 | 前 → 後 | 說明 |
+|---|---|---|
+| `index_mvp3/chunks.jsonl`、`blocks.jsonl`、`report.json` | 1874 → 1853 chunk | 刪 44（m1-um-en 42、ev-com-en 2）、新增 23（m1-um-en）、文字改變 61；共 128 個 id，清單在 `datafix1.counts.json` |
+| `index/lookup_v3.jsonl` | 5281 → 5225 | 56 個 id 消失（子表頭 8、合併掉的殘片 48）；ev-um p20 `3F0Fh` 修正後成為新記錄、m1-um-en 多 061Ch，其後 563 個 id 指向不同列（graph_r／graph_r2 建置時重新解析，程式沒有寫死真實 id） |
+| `index/spec_v3.jsonl` | 303 → 303 | 重建 |
+| `index/graph1.jsonl`、`graph_r.jsonl`、`graph_r2.jsonl` | 2380／2374／817 → 2380／2369／817 | 重建 |
+| `corpus_v3/*.md` 與 sidecar | 12 份 | build.py 重建 |
+
+**需要在 GPU 主機重新編碼**：chunk 文字有變（m1-um-en 重清與 src 修正），`index_mvp3/embeddings`（bge-m3、m3-colbert、m3-sparse）與 rerank 快取都要對 1853 個 chunk 重編；只改 lookup 或渲染的修正（DA-03、04、05、07、09、10 標記）沒有動 chunk 文字。上主機前要同步 `index/lookup_v3.jsonl`、`spec_v3`、三個 graph 檔與新的 chunks。
+
+## 六、留待後續
+
+- 需工程部：CiA 402 適用系列（DA-03）、DEV 06-16 預設（DA-21）、M0X／OMSX／OMX 成員（DA-11）。
+- ⚪ 未做：DA-15 章節重複編號、DA-16 表內重複表頭、DA-17 bvp-com-zh「範圍」空欄、DA-19 截圖 UI 文字、DA-20；DA-14 registry 別名。
+- m1-um-en 只有一段空白的排版行（如 `2.4.1.       CN1 …`）依「不重排」保留；p17 加速／減速／轉矩欄沿用 p16 說明文字，未改。
+- 只在 `eval/graph1/r_audit*_sample.jsonl`（歷史抽樣）仍有舊拆字引文，不參與建置。
+
+## 工具
+
+- `eval/data_audit/datafix.py`：本表量測。
+- `eval/data_audit/sync_parts_quotes.py`：src 清理後同步 `eval/graph1/parts_r2` 引文（只換空白差異，或同頁同 key 唯一列、數字相同且 97 % 相同者；本次 18＋4 條，0 條留下）。

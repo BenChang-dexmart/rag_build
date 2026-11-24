@@ -87,7 +87,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] Data-Audit-1 2026-11-24（e34ac5e、27e0113、c0fe009）→ `docs/data-audit-2026-11-24.md`：28 本 951 頁 1663 表 5281 lookup 列，無漏頁漏表；缺陷 21（🔴2 DA-01 m1-um-en 清理不完整、DA-02 dev-com-en 未同步中文修正；🟡13；⚪6）。
   - PM 決定（Claude 擁有清理標準，11-23 規則）：DA-13 bvp-com-zh 4061h 修成 4601h 並註記；DA-21 DEV 06-16 預設（65535／64767）兩處註記不一致、不選；DA-03 無依據章節標「適用系列待確認」。
   - 待工程部：M0X／OMSX／OMX 型號成員、CiA 402 適用系列、DEV 06-16、報告 5.3 節 13 項。
-- [ ] Data-Fix-1（Opus high，依審計順序 1–8，builder 層）→ `docs/briefs/2026-11-25/datafix1.result.md`
+- [x] Data-Fix-1 2026-11-24（b1d36ed）→ `docs/briefs/2026-11-25/datafix1.result.md`：審計順序 1–8 全做，修正類別前後全歸零（m1-um-en 排版原文 186→0、拆開值 44→0、跨頁殘片 35→0、子表頭 8→0、重複欄名 21→0、註解缺漏 39→0、CiA 402 系列清單 284 chunk／541 列→0、FT-1 省略配對 34→0）；手冊修正 19 筆（`docs/manual-fixes-2026-11-24.json`，含上面 BVP 4061h、LC1 p14、EV 3F0Fhh、DEV 英文 11 處交互參照），DEV 06-16 兩值註記不選；verify 新增 C13／C14；CPU 477 過、只剩既有 run12；答案鍵檢查全 OK；ctx 32 題金頁 24／答案 15 不變。chunk 1874→1853（128 個 id 變動）→ **GPU 要重編 embeddings**；lookup 5281→5225。不修 canopen-en unsigne16；⚪ DA-15～17、19、20 與 DA-14 未做。待 reviewer。
 **斷點 2026-11-24 16:30（操作員 18:00 下班；主線＝查資料）**：
 - 跑著：Fact-Table-1 第一批（Opus high；FT-1/2/3a/3b＋刪 S3b，CPU 規則 C1–C9）→ `docs/briefs/2026-11-24/facttable1.result.md`。
 - 完成：Select-3（二審可合併，選型線暫停）；dev_table 40 題＋第二讀 0 硬錯（ee5395b，4 則備註 dt-009/010/018/021 不改鍵）；dev_proto/dev_neg/dev_overlap 第二讀與修正（947c238、2199afc、8cbaa53）。
