@@ -211,6 +211,86 @@ class A3Scope(unittest.TestCase):
         self.assertEqual(got["reply"], mvp4.CLARIFY["zh"])
 
 
+# S3b (reviews/2026-11-24-fable-Simplify1-cpu3.md): the 1601h row of the DEV OD chapter and of the OMSX OD chapter
+DEV_1601 = CHUNKS["canopen-zh:CANopen-rev8-20260115:s039:c000"]
+OMSX_1601 = CHUNKS["canopen-zh:CANopen-rev8-20260115:s071:c000"]
+RPDO2_Q = "09-26 設 1 的時候，RPDO2（1601h）預設映射的第一項是什麼？"
+DEV_1601_CLAIM = {"text": "當參數 09-26 設為 1 時，RPDO2 (1601h) 預設映射的第一項 (Sub-Index 01h) 為 305C0108h，對應 M2: MultiDrive-Lite CMD。",
+                  "quote": "1601h | RPDO2 Mapping | 01h | Read/Write | unsigned32 | 305C0108h | Index = 305Ch, Sub-Index = 01h, "
+                           "Size = 8Bits, M2: MultiDrive-Lite CMD"}
+OMSX_1601_CLAIM = {"text": "RPDO2 (1601h) 預設映射的第一項 (Sub-Index 01h) 為 00000000h。",
+                   "quote": "1601h | RPDO2 Mapping | 01h | Read/Write | unsigned32 | 00000000h"}
+S3B_ON = {"DEXRAG_S3B": "1"}
+
+
+def answers(*claims: tuple[dict, int]) -> str:
+    return json.dumps({"status": "answer", "claims": [c | {"passage": n} for c, n in claims]}, ensure_ascii=False)
+
+
+def without_timings(got: dict) -> dict:
+    return {k: v for k, v in got.items() if k != "timings"}
+
+
+class S3bCitedScope(unittest.TestCase):
+    """Batch-1's protocol scope gives the model [SYNC, DEV_1601, CIA[0]] (canopen + cia402 in the top five)."""
+    PASSAGES = [SYNC, DEV_1601, OMS2, EV[0], CIA[0]]
+
+    def test_off_by_default_the_answer_stands(self):
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DEXRAG_S3B", None)
+            got = engine(self.PASSAGES, llm_answer(DEV_1601_CLAIM, 2))._ask_fact(RPDO2_Q)
+        self.assertEqual((got["status"], got["trace"]["gate"]), ("answer", "protocol"))
+        self.assertIn("305C0108h", got["reply"])
+
+    @patch.dict(os.environ, S3B_ON)
+    def test_a_cited_series_chapter_the_question_does_not_name_asks_back(self):
+        calls = []
+        got = engine(self.PASSAGES, llm_answer(DEV_1601_CLAIM, 2), calls)._ask_fact(RPDO2_Q)
+        self.assertEqual((got["status"], got["reply"], got["claims"]), ("clarify", mvp4.CLARIFY["zh"], []))
+        # the trace keeps mvp4's status and the passages; only the gate says why the reply is the ask-back
+        self.assertEqual((got["trace"]["gate"], got["trace"]["status"]), ("cited_product", "answer"))
+        self.assertEqual(got["trace"]["chunk_ids"], [SYNC["chunk_id"], DEV_1601["chunk_id"], CIA[0]["chunk_id"]])
+        self.assertNotIn("state", got)
+        self.assertEqual(len(calls), 1)  # a check of the reply: the model was asked as before
+
+    @patch.dict(os.environ, S3B_ON)
+    def test_one_sentence_out_of_scope_is_enough(self):
+        got = engine(self.PASSAGES, answers((SYNC_CLAIM, 1), (DEV_1601_CLAIM, 2)))._ask_fact(RPDO2_Q)
+        self.assertEqual((got["status"], got["trace"]["gate"]), ("clarify", "cited_product"))
+
+    def test_a_general_chapter_answer_is_unchanged(self):
+        out = {}
+        for env in ({}, S3B_ON):
+            with patch.dict(os.environ, env):
+                if not env:
+                    os.environ.pop("DEXRAG_S3B", None)
+                out[bool(env)] = without_timings(engine(self.PASSAGES, llm_answer(SYNC_CLAIM, 1))._ask_fact("同步報文的 ID 是多少？"))
+        self.assertEqual(out[True], out[False])
+        self.assertEqual((out[True]["status"], out[True]["trace"]["gate"]), ("answer", "protocol"))
+
+    @patch.dict(os.environ, S3B_ON)
+    def test_a_series_the_question_writes_may_be_cited(self):
+        q = "OMSX 在 09-26 設 1 的時候，RPDO2（1601h）預設映射的第一項是什麼？"
+        self.assertEqual(RULE.route(q), [])  # OMSX is a chapter name, not a product alias: the unnamed path
+        got = engine([OMSX_1601, SYNC, OMS2, EV[0], CIA[0]], llm_answer(OMSX_1601_CLAIM, 1))._ask_fact(q)
+        self.assertEqual((got["status"], got["trace"]["gate"]), ("answer", "protocol"))
+        got = engine(self.PASSAGES, llm_answer(DEV_1601_CLAIM, 2))._ask_fact(q)  # the DEV chapter still is not
+        self.assertEqual((got["status"], got["trace"]["gate"]), ("clarify", "cited_product"))
+
+    @patch.dict(os.environ, S3B_ON)
+    def test_no_answer_and_named_routes_are_untouched(self):
+        got = engine(self.PASSAGES, json.dumps({"status": "insufficient", "claims": []}))._ask_fact(RPDO2_Q)
+        self.assertEqual((got["status"], got["trace"]["gate"], got["trace"]["status"]), ("clarify", "protocol", "abstain"))
+        got = engine([OMS2], llm_answer(OMS2_CLAIM, 1))._ask_fact("OMS2C 的額定供電電壓是多少？")  # a product named
+        self.assertEqual((got["status"], got["trace"]["gate"]), ("answer", None))
+        e = engine([], None)  # a caller's passages (the reasoning route): no inferred scope, no check
+        got = e._ask_fact(RPDO2_Q, retrieved=(["canopen"], [], [SYNC, DEV_1601]))
+        self.assertEqual(got["status"], "abstain")
+        e.call_llm = lambda q, m: llm_answer(DEV_1601_CLAIM, 2)
+        got = e._ask_fact(RPDO2_Q, retrieved=(["canopen"], [], [SYNC, DEV_1601]))
+        self.assertEqual((got["status"], got["trace"]["gate"]), ("answer", None))
+
+
 class A4Trace(unittest.TestCase):
     def test_trace_is_extra_and_the_reply_text_is_unchanged(self):
         q = "OMS2C 的額定供電電壓是多少？"

@@ -92,7 +92,7 @@ log "start: session $SESSION, deadline $DEADLINE, cap $CAP min, hard stop in ${L
 export PATH="${HOME:-/home/ubuntu}/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 \
   VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
   DEXRAG_MVP=3 DEXRAG_ROUTE=rule DEXRAG_TWIN=0 DEMO_MODEL_NAME=qwen3.6-27b-int4 DEMO_LLM_URL=http://127.0.0.1:8000
-unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT
+unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT DEXRAG_S3B  # S3b: per row only (below)
 # 1. the installed engine is the packed commit (changes nothing on the host; refused before the DEMO is touched)
 timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
   --manifest flow1_manifest.json --out "$OUT" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1 \
@@ -171,31 +171,34 @@ fi
 # its summary), all against the one hard stop; a row with less than 4 min left is logged and not started. Row = name,
 # sets file under $ROOT/sealed (none: the five dev sets, with Complete-1 first), think (run --think: engine.ask(mode=
 # "think")). The thinking-off rows come first: they hold the official numbers. FLOW1_ROWS (GPU dev run 1, 2026-11-24):
-# the rows from a comma-separated list instead (the row named dev keeps Complete-1).
+# the rows from a comma-separated list instead (the row named dev keeps Complete-1). S3b session (2026-11-24): a fourth
+# field s3b runs that row's verify, run and summary with DEXRAG_S3B=1 (recorded in its provenance env, empty otherwise);
+# dev_s3b keeps Complete-1 as dev does.
 if [ -n "${FLOW1_GATE2:-}" ]; then
   ROWS="dev:: old_off:old.json: g2_off:g2.json: old_scen_on:old_scen.json:think g2_simple_on:g2_simple.json:think old_fact_on:old_fact.json:think"
   [ -z "${FLOW1_ROWS:-}" ] || ROWS=${FLOW1_ROWS//,/ }
   for row in $ROWS; do
-    IFS=: read -r name sets think <<<"$row"
+    IFS=: read -r name sets think s3b <<<"$row"
+    S3B=$([ -z "$s3b" ] || echo 1)
     T=$(( END - $(date +%s) ))
     if [ "$T" -lt 240 ]; then log "gate2 $name: ${T}s left, not started"; continue; fi
     ARGS=(--flow)
     [ -z "$sets" ] || ARGS+=(--sets "$ROOT/sealed/$sets")
     [ -z "$think" ] || ARGS+=(--think)
-    if ! timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
+    if ! DEXRAG_S3B=$S3B timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
         --manifest flow1_manifest.json --out "$OUT/$name" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1; then
       log "gate2 $name: verify failed (log/driver.out), not run"
       continue
     fi
     T=$(( END - $(date +%s) ))  # after the verify
     if [ "$T" -lt 240 ]; then log "gate2 $name: ${T}s left after verify, not started"; continue; fi
-    log "gate2 $name: matrix.py run ${ARGS[*]} with ${T}s to the hard stop"
-    FLOW1_COMPLETE1=$([ "$name" != dev ] || echo 1) timeout --signal=TERM --kill-after=60s "${T}s" \
+    log "gate2 $name: matrix.py run ${ARGS[*]}${S3B:+ (DEXRAG_S3B=1)} with ${T}s to the hard stop"
+    DEXRAG_S3B=$S3B FLOW1_COMPLETE1=$([ "${name%_s3b}" != dev ] || echo 1) timeout --signal=TERM --kill-after=60s "${T}s" \
       /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py run --out "$OUT/$name" --engine "$FLOW1_ENGINE" \
       --manifest flow1_manifest.json --deadline "$(( END - 180 ))" "${ARGS[@]}" </dev/null >>"$OUT/log/driver.out" 2>&1 \
       || log "gate2 $name: run ended with status $? (log/driver.out)"
     if [ ! "$OUT/$name/summary.json" -nt "$OUT/$name/matrix.jsonl" ]; then  # a killed run writes none
-      timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT/$name" \
+      DEXRAG_S3B=$S3B timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT/$name" \
         --engine "$FLOW1_ENGINE" "${ARGS[@]}" >>"$OUT/log/driver.out" 2>&1 || log "gate2 $name: summary.json not written"
     fi
   done

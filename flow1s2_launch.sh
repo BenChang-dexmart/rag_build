@@ -37,6 +37,11 @@
 #   eval/proto/dev_proto.jsonl) and old_off (mvp10 fact + flow1 scenario), thinking off only (FLOW1_ROWS). Only the old
 #   sealed pair travels (sealed/, 700, files 600); no Gate-2 file. --local also parses them (counts only).
 #     bash flow1s2_launch.sh --upd1 --gpu1 --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 180]
+#   S3b dev session (--upd1 --gpu1 --s3b, 2026-11-24, reviews/2026-11-24-fable-Simplify1-cpu3.md): as --gpu1 under root
+#   /home/ubuntu/s3b, fetched to /data/Dexmart/rag/gpu_job/s3b/; no sealed file travels or is read; thinking off; each
+#   set twice, DEXRAG_S3B off then on (row field 4): dev_proto, dev_neg (eval/proto/dev_neg.jsonl, only when HEAD tracks
+#   it: the engine is git archive HEAD), then dev (the five dev sets + Complete-1). sealed/ holds the sets files only.
+#     bash flow1s2_launch.sh --upd1 --gpu1 --s3b --dry-run | --local | [HH:MM deadline, 21:15] [cap minutes, 180]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FETCH / FLOW1_GATE2_DIR are for the CPU tests only.
 set -euo pipefail
 UPD1=
@@ -71,6 +76,15 @@ if [ "${1:-}" = --gpu1 ]; then
   GPU1=1
   shift
 fi
+S3B=
+if [ "${1:-}" = --s3b ]; then
+  if [ -z "$GPU1" ]; then
+    echo "launch refused: --s3b runs with --upd1 --gpu1 only (bash flow1s2_launch.sh --upd1 --gpu1 --s3b ...)"
+    exit 2
+  fi
+  S3B=1
+  shift
+fi
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
   echo "launch refused: --truth1 runs with --upd1 only (bash flow1s2_launch.sh --upd1 --truth1 ...)"
   exit 2
@@ -92,7 +106,9 @@ fi
 FACT=${FLOW1_FACT:-/data/mvp10-sealed/mvp10_holdout.jsonl}
 SCEN=${FLOW1_SCENARIO:-/data/flow1-sealed/scenario/questions.jsonl}
 G2=${FLOW1_GATE2_DIR:-/data/gate2-sealed}
-if [ -n "$GPU1" ]; then
+if [ -n "$S3B" ]; then
+  NAME=s3b FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/s3b} CAP_DEFAULT=180  # dev sets only (gitignored gpu_job/)
+elif [ -n "$GPU1" ]; then
   NAME=gpu1 FETCH=${FLOW1_FETCH:-/data/gpu1-sealed/run} CAP_DEFAULT=180  # sealed replies: never under the repository
 elif [ -n "$GATE2" ]; then
   NAME=gate2 FETCH=${FLOW1_FETCH:-/data/gate2-sealed/run} CAP_DEFAULT=195  # sealed replies: never under the repository
@@ -118,6 +134,7 @@ if [ "${1:-}" = --dry-run ]; then
   echo '  job lock held; no dexmart-rag-vllm / dexmart-demo unit active (they hold the GPU and port 8000)'
   echo "host: $HOST/{job,engine} replaced; engine/index_mvp3 and engine/index -> /home/ubuntu/rag/..."
   [ -z "$SEALED" ] || echo "host: the two question files and sets.json -> $HOST/sealed/ (dir 700, files 600)"
+  [ -z "$S3B" ] || echo "host: rows (DEXRAG_S3B off, on): dev_proto, dev_proto_s3b, [dev_neg, dev_neg_s3b if HEAD tracks eval/proto/dev_neg.jsonl], dev, dev_s3b; no sealed file"
   [ -z "$TRUTH1" ] || echo "host: FLOW1_TRUTH1=$TRUTH1: replay.py run on engine/eval/truth1/dev_input.jsonl -> out/truth1/${TRUTH1_SEALED:+; $TRUTH1_SEALED -> $HOST/sealed/truth1_input.jsonl -> out/truth1_sealed/}"
   echo "host: FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1${SEALED:+ FLOW1_SETS=$HOST/sealed/sets.json} setsid nohup bash gpu_flow1.sh <deadline> <cap>"
   echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
@@ -172,7 +189,26 @@ if [ -n "$GATE2" ]; then  # the sets files (host paths) and the local parse of e
     python3 eval/flow1/matrix.py sets --sets "$f" || { echo "$NAME launch refused: a sealed question file (above)"; exit 1; }
   done
 fi
-if [ -n "$GPU1" ]; then  # the sets files (host paths) and the local parse of the sealed pair and dev_proto (counts only)
+if [ -n "$S3B" ]; then  # the dev sets files (host paths: the engine's copy) and their local parse; nothing sealed
+  mkdir -p "$TMPD/sets"
+  rm -f "$TMPD/sets/"*.json
+  ROWS= LOCAL=
+  for s in dev_proto dev_neg; do
+    if ! git cat-file -e "HEAD:eval/proto/$s.jsonl" 2>/dev/null; then
+      [ "$s" = dev_neg ] || { echo "$NAME launch refused: HEAD does not track eval/proto/$s.jsonl"; exit 1; }
+      echo "$NAME: eval/proto/$s.jsonl is not in HEAD: its rows are skipped"
+      continue
+    fi
+    git diff --quiet HEAD -- "eval/proto/$s.jsonl" || { echo "$NAME launch refused: eval/proto/$s.jsonl differs from HEAD"; exit 1; }
+    printf '[["%s", "%s"]]\n' "$s" "$HOST/engine/eval/proto/$s.jsonl" >"$TMPD/sets/$s.json"
+    LOCAL+="${LOCAL:+, }[\"$s\", \"$PWD/eval/proto/$s.jsonl\"]"
+    ROWS+="$s:$s.json:,${s}_s3b:$s.json::s3b,"
+  done
+  ROWS+="dev::,dev_s3b:::s3b"
+  echo "[$LOCAL]" >"$TMPD/sets.local.s3b.json"
+  python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.s3b.json" || { echo "$NAME launch refused: a question file (above)"; exit 1; }
+  echo "$NAME rows: $ROWS"
+elif [ -n "$GPU1" ]; then  # the sets files (host paths) and the local parse of the sealed pair and dev_proto (counts only)
   mkdir -p "$TMPD/sets"
   printf '[["sealed_fact", "%s"], ["sealed_scenario", "%s"]]\n' "$HOST/sealed/mvp10_holdout.jsonl" "$HOST/sealed/questions.jsonl" >"$TMPD/sets/old.json"
   printf '[["dev_proto", "%s"]]\n' "$HOST/engine/eval/proto/dev_proto.jsonl" >"$TMPD/sets/dev_proto.json"
@@ -236,7 +272,12 @@ if [ -n "$GATE2" ]; then  # as --sealed: on the host only under sealed/ (700, fi
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv mvp10_holdout.jsonl questions.jsonl facts.jsonl simple.jsonl advanced.jsonl old.json old_scen.json old_fact.json g2.json g2_simple.json $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in mvp10_holdout.jsonl questions.jsonl facts.jsonl simple.jsonl advanced.jsonl old.json old_scen.json old_fact.json g2.json g2_simple.json; do test -s sealed/\$f; done; "
   ENVS="$ENVS FLOW1_GATE2=1"
 fi
-if [ -n "$GPU1" ]; then  # as --gate2: the old sealed pair only under sealed/ (700, files 600), not in out/
+if [ -n "$S3B" ]; then  # the dev sets files only, under sealed/ where gpu_flow1.sh reads a row's sets file
+  SETF=$(cd "$TMPD/sets" && echo *.json)
+  for f in $SETF; do UP+=("$TMPD/sets/$f"); done
+  PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv $SETF $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in $SETF; do test -s sealed/\$f; done; "
+  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS"
+elif [ -n "$GPU1" ]; then  # as --gate2: the old sealed pair only under sealed/ (700, files 600), not in out/
   UP+=("$FACT" "$SCEN" "$TMPD/sets/old.json" "$TMPD/sets/dev_proto.json")
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv mvp10_holdout.jsonl questions.jsonl old.json dev_proto.json $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in mvp10_holdout.jsonl questions.jsonl old.json dev_proto.json; do test -s sealed/\$f; done; "
   ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=dev::,dev_proto:dev_proto.json:,old_off:old.json:"
