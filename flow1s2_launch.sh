@@ -329,7 +329,7 @@ if [ -n "$DATA1" ]; then  # what the host checks before the job starts; then the
     || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
   if [ -n "$DRY" ]; then
     echo "host: $HOST/{job,engine,index_src} replaced; index_src checked against data1_index.sha256; then"
-    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1 setsid nohup bash gpu_flow1.sh <deadline> <cap>"
+    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1 FLOW1_NEED_MIN=$NEED setsid nohup bash gpu_flow1.sh <deadline> <cap>"
     echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
     echo "$NAME dry run passed (commit $COMMIT; nothing sent)"
     exit 0
