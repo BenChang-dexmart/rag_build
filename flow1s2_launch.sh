@@ -225,14 +225,8 @@ if [ -n "$GATE2" ]; then  # the sets files (host paths) and the local parse of e
   done
 fi
 if [ -n "$DATA1" ]; then  # the index is the Data-Fix-1 build (eval/flow1/data1_index.json), before anything is packed
-  python3 - <<'PY' || { echo "$NAME launch refused: the local index is not the one eval/flow1/data1_index.json pins (above)"; exit 1; }
-import hashlib, json, sys
-from pathlib import Path
-proof = json.loads(Path("eval/flow1/data1_index.json").read_text())
-bad = [f for f, h in proof["files"].items() if not Path(f).is_file() or hashlib.sha256(Path(f).read_bytes()).hexdigest() != h]
-print("index differs from data1_index.json:", bad, file=sys.stderr) if bad else print(f"index = data1_index.json ({len(proof['files'])} files, {proof['chunks']} chunks)")
-sys.exit(1 if bad else 0)
-PY
+  python3 eval/flow1/data1_index_check.py \
+    || { echo "$NAME launch refused: the local index is not the one eval/flow1/data1_index.json pins (above)"; exit 1; }
 fi
 if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's copy) and their local parse; nothing sealed
   mkdir -p "$TMPD/sets"
