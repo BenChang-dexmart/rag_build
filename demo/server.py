@@ -133,6 +133,19 @@ def search_route(route: list[str]) -> list[str]:
     return list(route) + [f for f in SHARED_MANUALS if f not in route]
 
 
+def series_over_general(question: str, hits: list) -> list:
+    """Fact-Table-1 FT-3b: hits (score, chunk) already in the named scope; a general passage (empty scope) that holds a
+    key of the question is dropped when a series-chapter passage among the hits holds the same key."""
+    import lookup_v3
+    want = set(lookup_v3.keys(question))
+    if not want:
+        return hits
+    sc = [scope.passage_scope(c) for _, c in hits]
+    held = [want & set(lookup_v3.keys(c["text"])) for _, c in hits]
+    series = set().union(*(k for k, s in zip(held, sc) if any(x.startswith("series:") for x in s)))
+    return [h for h, k, s in zip(hits, held, sc) if s or not k & series]
+
+
 def own_manual_first(hits: list, route: list[str]) -> list:
     """Batch-1 b1: among hits of equal score, a named family's own manual comes before a shared manual."""
     out, i = [], 0
@@ -281,13 +294,17 @@ class DemoEngine:
             product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
             if not product:  # only protocols named: as before, no filter
                 hits = self.ix.search(question, 10)
-            else:  # Simplify-1 S2: the same reranked order, cut to 10 after leaving out passages of other products
-                hits = [h for h in self.ix.search(question, mvp3_gpu.N) if scope.in_scope(h[1], names)][:10]
+            else:  # Simplify-1 S2: the same reranked order, cut to 10 after leaving out passages of other products;
+                # Fact-Table-1 FT-3b: before the cut, a general-chapter passage holding a key of the question that a
+                # series-chapter passage of the named scope also holds is left out
+                hits = series_over_general(question, [h for h in self.ix.search(question, mvp3_gpu.N) if scope.in_scope(h[1], names)])[:10]
             hits = own_manual_first(hits, route)
             top10 = [c["chunk_id"] for _, c in hits]
             ids = mvp4.widen(top10, self.by_id)
             keep = (lambda x: scope.in_scope(mvp4.passage(x, self.by_id), names)) if product else None  # S2: Lookup rows too
-            ids = mvp4.exact(question, route, ids, self.by_id, keep) + ids
+            # FT-3b: a named product's Lookup rows also come from its series chapter of the shared manual (search_route
+            # adds it; keep leaves out the other series), and a series row of a key replaces the general one
+            ids = mvp4.exact(question, search_route(route), ids, self.by_id, keep, series_first=product) + ids
             passages = [mvp4.passage(c, self.by_id) for c in ids]
             return route, ids, passages
         finally:
@@ -394,12 +411,29 @@ class DemoEngine:
             t0 = time.perf_counter()
             r0 = time.perf_counter()
             route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
+            series = None
+            if retrieved is None and not scope.named(question, route):
+                # Fact-Table-1 FT-3a (fable-facttable1-decision.md 3.2): nothing named, an object the series chapters of
+                # the shared manual print differently -> ask for the model, no model call
+                import series_check
+                series = series_check.verdict(question)
+                if series and series["differs"]:
+                    total_s = round(time.perf_counter() - t0, 4)
+                    return {"status": "clarify", "reply": series_check.ask_back(series, mvp4.lang(question)), "claims": [],
+                            "timings": {"retrieval_s": total_s, "llm_s": 0.0, "total_s": total_s},
+                            "model": self.model_name if self.replay is not None else self.llm_model,
+                            "trace": {"route": [], "gate": "series_differs", "searched": None, "chunk_ids": [],
+                                      "status": "clarify", "dropped": []},
+                            "state": {"pending": question, "candidates": list(series["series"])}}
             inferred = None
             if not route and retrieved is None:  # Answer-1 A3: no product named -> search all, maybe one scope
                 import infer_scope
                 inferred = infer_scope.infer(self, question)
                 if inferred["scope"]:
                     route, passages = list(inferred["families"]), inferred["passages"]
+            if series:  # FT-3a: the rows of a key printed the same in every series say so
+                import series_check
+                passages = series_check.mark_same(passages, series)
             retrieval_s = time.perf_counter() - r0
             if not route:
                 llm_s = 0.0

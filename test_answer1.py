@@ -300,7 +300,7 @@ class Batch1SharedManual(unittest.TestCase):
         rows = {r: mvp4.passage(r, CHUNKS) for r in mvp4.lookup_recs() if r.startswith("L")}
         bvp_row = next(r for r, x in rows.items() if x["doc_id"] == "canopen-zh" and "series:BVP" in scope.passage_scope(x))
         dev_row = next(r for r, x in rows.items() if x["doc_id"] == "canopen-zh" and "series:DEV" in scope.passage_scope(x))
-        def exact(q, route, ids, by_id, keep=None):  # the rows the lookup finds; S2 passes keep
+        def exact(q, route, ids, by_id, keep=None, series_first=False):  # the rows the lookup finds; S2 passes keep
             return [x for x in (bvp_row, dev_row) if keep is None or keep(x)]
         with patch.object(mvp4, "exact", exact):
             route, ids, _ = server.DemoEngine.retrieve_chunks(e, "DEV 的 CANopen heartbeat 物件是哪個索引？")
@@ -548,6 +548,70 @@ class Batch1ProtocolCodes(unittest.TestCase):
         for product in ("ev", "m1"):
             for part in prods[product]["route_exclude"]:  # each pattern on its own
                 self.assertTrue(any(re.search(part, t) for t in texts), (product, part))
+
+
+class FactTable1SeriesRows(unittest.TestCase):
+    """Fact-Table-1 FT-3b: a named product gets its series chapter rows; a series row or chunk of a key replaces the general one."""
+
+    def test_ft3b_series_row_replaces_the_general_row_of_the_same_key(self):
+        q = "DEV 在 09-26 = 0 時，1602h RPDO3 預設映射哪些物件？"
+        names = scope.named(q, ["dev"])
+        keep = lambda x: scope.in_scope(mvp4.passage(x, CHUNKS), names)  # noqa: E731
+        with patch.object(mvp4, "LOOKUP_MAX", 1000):
+            rows = [mvp4.passage(x, CHUNKS) for x in mvp4.exact(q, ["dev", "canopen"], [], CHUNKS, keep, series_first=True)]
+            before = [mvp4.passage(x, CHUNKS) for x in mvp4.exact(q, ["dev", "canopen"], [], CHUNKS, keep)]
+        general = [p for p in before if not scope.passage_scope(p) and "1602h" in mvp4.lookup_recs()[p["chunk_id"]]["key"]]
+        self.assertTrue(general)  # without FT-3b the general chapter's 1602h rows come in
+        self.assertTrue([p for p in rows if "series:DEV" in scope.passage_scope(p)])
+        self.assertFalse([p for p in rows if not scope.passage_scope(p) and "1602h" in mvp4.lookup_recs()[p["chunk_id"]]["key"]])
+        self.assertFalse([p for p in rows if "series:BVP" in scope.passage_scope(p)])
+        self.assertEqual(mvp4.exact(q, ["dev"], [], CHUNKS, keep), mvp4.exact(q, ["dev"], [], CHUNKS, keep, series_first=False))
+
+    def test_ft3b_general_chunk_of_the_key_leaves_when_a_series_chunk_holds_it(self):
+        from demo import server
+        q = "DEV 的 1602h 預設映射哪些物件？"
+        dev = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and "1602h" in c["text"]
+                   and "series:DEV" in scope.passage_scope(c))
+        gen = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and "1602h" in c["text"] and not scope.passage_scope(c))
+        hits = [(3.0, gen), (2.0, SYNC), (1.0, dev)]
+        self.assertEqual(server.series_over_general(q, hits), [(2.0, SYNC), (1.0, dev)])
+        self.assertEqual(server.series_over_general(q, [(3.0, gen), (2.0, SYNC)]), [(3.0, gen), (2.0, SYNC)])
+        self.assertEqual(server.series_over_general("DEV 的 PDO 怎麼設？", hits), hits)  # no key: nothing changes
+
+
+class FactTable1SeriesCheck(unittest.TestCase):
+    """Fact-Table-1 FT-3a (fable-facttable1-decision.md 3.2): nothing named + a CANopen object the series chapters print
+    differently -> ask for the model without a model call; the same in every series -> labelled so."""
+
+    def test_ft3a_compares_series_chapters_only(self):
+        import series_check
+        self.assertIs(series_check.compare("1601h")["same"], False)
+        self.assertIs(series_check.compare("100Ch")["same"], True)
+        self.assertIsNone(series_check.compare("04-01")["same"])  # product manuals only: their own parameter names
+        self.assertEqual(series_check.verdict("09-26 設定為 1 時有什麼不同？")["differs"], [])
+
+    def test_ft3a_asks_back_without_the_model_and_never_when_a_series_is_named(self):
+        import threading
+        import series_check
+        from demo import server
+        e = server.DemoEngine.__new__(server.DemoEngine)
+        e.lock, e.replay, e.model_name, e.llm_model = threading.Lock(), None, "fake", "fake"
+        e.rule = retrieve.Analyzer(retrieve.DEFAULT)
+        e.retrieve_chunks = lambda q: (e.rule.route(q), [], [])  # nothing named: no search runs
+        e.call_llm = lambda q, m: self.fail("the model must not be called")
+        r = e._ask_fact("1601h 的 Sub-Index 01h 預設值是多少？")
+        self.assertEqual((r["status"], r["trace"]["gate"]), ("clarify", "series_differs"))
+        self.assertIn("1601h", r["reply"])
+        self.assertEqual(r["state"]["pending"], "1601h 的 Sub-Index 01h 預設值是多少？")
+        self.assertTrue({"DEV", "BVP", "OMSX"} <= set(r["state"]["candidates"]))
+        self.assertFalse(scope.named("DEV 的 1601h 預設值？", e.rule.route("DEV 的 1601h 預設值？")) == frozenset())
+        same = series_check.verdict("Guard time（100Ch）的參考值是多少？")
+        row = next(r for r, x in mvp4.lookup_recs().items() if "100Ch" in x["key"] and x["doc_id"] == "canopen-zh"
+                   and "series:DEV" in scope.passage_scope(mvp4.passage(r, CHUNKS)))
+        marked = series_check.mark_same([mvp4.passage(row, CHUNKS), SYNC], same)
+        text = mvp4.messages("100Ch 參考值？", marked)[1]["content"]
+        self.assertIn("[適用：CANopen 手冊各系列相同（DEV、M0X、BVP、OMSX）]", text)
+        self.assertNotIn("applies", SYNC)
 
 
 if __name__ == "__main__":

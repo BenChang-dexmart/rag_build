@@ -1,16 +1,14 @@
-"""Fact-Table-1 FT-3a (docs/briefs/2026-11-24/spec_facttable1.md, Fable 2026-11-24), NOT in the service: CPU rule C4
-failed (eval/facttable1/c4c5.out: dn-020's 04-01 and dn-021's 02-01 are printed only in the product manuals, where
-they differ), and by the spec a comparator that passes only with a design change or a per-key exception stops and
-goes back to the planner. Kept here so the comparator and C4 / C5 can be rerun.
+"""Fact-Table-1 FT-3a (docs/briefs/2026-11-24/spec_facttable1.md section 3 as amended by
+docs/briefs/2026-11-24/fable-facttable1-decision.md section 3.2, Fable 2026-11-24): a question that names no product
+family and no series of the shared manual (scope.named empty) but names a CANopen object (lookup_v3.keys) is first looked
+up in the series chapters of the shared manual. When every key is printed the same in >= 2 series, the fact route
+answers as before and those Lookup rows are labelled 各系列相同; when a key differs between >= 2 series, the reply asks
+for the model and lists the series, without calling the model.
 
-A question that names no product
-but names a parameter or object (lookup_v3.keys) is first looked up in every manual's tables. When the item has the same
-value in every series / product that prints it, the fact route answers as before; when it differs, the reply asks for
-the model and lists the series, without calling the model.
-
-Rows: every Lookup-2 row (kind table) keyed by the identifier, grouped by scope.passage_scope (a Lookup row: the union
-over the chunks on its manual page). A group with an empty scope is the general group and is not compared. Same value:
-every series / product group has the same number of rows and, row by row in corpus order,
+Rows: the Lookup-2 rows (kind table) of the key whose scope.passage_scope holds a series (series:<name>); product
+manuals and the general chapters are not compared (a product manual's parameter numbers are that family's own names). A
+key with series rows in fewer than 2 groups is not compared (None). Same value: every series group has the same number
+of rows and, row by row in corpus order,
   - the key cell and the value cells (a header naming Reference / 參考值 / Default / 預設 / Example, Data Type,
     Read or Write, Sub-Index) are equal letter for letter, spaces dropped and <br> read as a space;
   - the other cells together print the same set of numbers, hex values, parameter numbers and identifiers.
@@ -18,24 +16,18 @@ Reading of the spec, recorded in docs/briefs/2026-11-24/facttable1.result.md:
   - Reference / 參考值 / Default / 預設 / Example are one value class (the BVP chapter's header says Example Value where
     the other chapters say Reference Value / 參考值); Data Type, Read or Write and Sub-Index are each their own class.
   - an identifier counts only when it holds a digit or an underscore (error_reg_m0, M2, RPDO3): plain words are the
-    manual's language, and the spec's 1017h example (zh and en remarks differ, both name only 09-29) needs that. An
-    identifier is first cut at a lower-to-upper case change and a parameter number is taken out of it (canopen-en glues
-    words: "MappingData1" for "Data1", "toParameter01-01").
-  - groups are the passage_scope sets themselves (a product manual {dev} and the DEV chapter {series:DEV, dev} are two
-    groups)."""
+    manual's language. An identifier is first cut at a lower-to-upper case change and a parameter number is taken out
+    of it (canopen-en glues words: "MappingData1" for "Data1", "toParameter01-01")."""
 from __future__ import annotations
 
 import collections
 import functools
 import json
 import re
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-import lookup_v3  # noqa: E402
-import mvp4  # noqa: E402  (exits without DEXRAG_MVP=3)
-import scope  # noqa: E402
+import lookup_v3
+import mvp4
+import scope
 
 VALUE_HEAD = (("value", re.compile(r"reference|參考值|default|預設|example", re.I)),
               ("type", re.compile(r"data\s*type", re.I)),
@@ -98,58 +90,62 @@ def name(sc: frozenset[str]) -> str:
 
 @functools.cache
 def compare(key: str) -> dict:
-    """{'same': bool, 'groups': [display names of the series / product groups, corpus order], 'general': bool}."""
+    """{'same': True / False, or None when the key has series rows in fewer than 2 series; 'groups': the series names
+    with rows, corpus order}."""
     groups: dict[frozenset[str], list[dict]] = {}
-    general = False
     for r in _by_key().get(key, ()):
         sc = row_scope(r)
-        if not sc:
-            general = True
-            continue
-        groups.setdefault(sc, []).append(r)
-    sigs = [tuple(signature(r) for r in rows) for rows in groups.values()]
-    same = len(set(sigs)) <= 1
+        if any(x.startswith("series:") for x in sc):
+            groups.setdefault(sc, []).append(r)
     names = list(dict.fromkeys(name(sc) for sc in groups))
-    return {"same": same, "groups": names, "general": general}
+    if len(groups) < 2:
+        return {"same": None, "groups": names}
+    return {"same": len({tuple(signature(r) for r in rows) for rows in groups.values()}) == 1, "groups": names}
 
 
 def verdict(question: str) -> dict | None:
-    """None when the question names no identifier; else {'keys', 'differs' (keys whose value differs), 'series' (the
-    groups of the differing keys), 'all_series' (keys that are the same in >= 2 series / product groups, or printed in
-    the general chapters only: their Lookup rows are labelled 全部系列)}."""
+    """None when the question names no key; else {'keys', 'differs' (keys whose rows differ between series), 'series'
+    (the series of the differing keys), 'same' (key -> its series, for the keys printed the same in >= 2 series)}."""
     keys = lookup_v3.keys(question)
     if not keys:
         return None
     res = {k: compare(k) for k in keys}
-    differs = [k for k in keys if not res[k]["same"]]
+    differs = [k for k in keys if res[k]["same"] is False]
     series = list(dict.fromkeys(n for k in differs for n in res[k]["groups"]))
-    all_series = [k for k in keys if res[k]["same"] and (len(res[k]["groups"]) >= 2 or (res[k]["general"] and not res[k]["groups"]))]
-    return {"keys": keys, "differs": differs, "series": series, "all_series": all_series}
+    return {"keys": keys, "differs": differs, "series": series,
+            "same": {k: res[k]["groups"] for k in keys if res[k]["same"] is True}}
 
 
 def ask_back(v: dict, lang: str) -> str:
     """The reply when the item differs between series: the series are named, the values are not."""
-    keys, series = "、".join(v["differs"]), "、".join(v["series"])
     if lang == "en":
         return (f"This item ({', '.join(v['differs'])}) has different values in the manuals of different series "
                 f"({', '.join(v['series'])}). Please tell me your model.")
-    return f"此項（{keys}）在不同系列的手冊中數值不同（{series}），請告知您的型號。"
+    return f"此項（{'、'.join(v['differs'])}）在不同系列的手冊中數值不同（{'、'.join(v['series'])}），請告知您的型號。"
 
 
-def applies_all(passage: dict, v: dict | None) -> bool:
-    """A Lookup row of a key that is the same in every series (verdict all_series)."""
-    if not v or not str(passage.get("chunk_id") or "").startswith("L"):
-        return False
-    row = mvp4.lookup_recs().get(passage["chunk_id"])
-    return bool(row and set(row["key"]) & set(v["all_series"]))
+def mark_same(passages: list[dict], v: dict | None) -> list[dict]:
+    """The Lookup rows of a series chapter whose key is printed the same in every series it appears in get the label
+    [適用：CANopen 手冊各系列相同（DEV、BVP…）] (mvp4.block reads passage['applies']); copies, the rest unchanged."""
+    if not v or not v["same"]:
+        return passages
+    out = []
+    for p in passages:
+        row = mvp4.lookup_recs().get(p.get("chunk_id") or "") if str(p.get("chunk_id") or "").startswith("L") else None
+        hit = [k for k in (row["key"] if row else []) if k in v["same"]]
+        if hit and any(x.startswith("series:") for x in scope.passage_scope(p)):
+            p = {**p, "applies": f"{scope.shared_name()} 手冊各系列相同（{'、'.join(v['same'][hit[0]])}）"}
+        out.append(p)
+    return out
 
 
 def demo() -> None:
     v = verdict("1601h 的 Sub-Index 00h 預設值是多少？")
     assert v and v["differs"] == ["1601h"] and {"DEV", "BVP", "OMSX"} <= set(v["series"]), v
     v = verdict("Guard time（100Ch）的參考值是多少？")
-    assert v and not v["differs"] and v["all_series"] == ["100Ch"], v
+    assert v and not v["differs"] and list(v["same"]) == ["100Ch"], v
     assert verdict("CANopen 心跳出廠預設是開還是關？") is None
+    assert compare("04-01")["same"] is None  # product manuals only: not compared
     assert "1601h" in ask_back(verdict("1601h 是什麼"), "zh") and "DEV" in ask_back(verdict("1601h 是什麼"), "en")
     print("series_check demo ok")
 

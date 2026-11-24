@@ -118,16 +118,24 @@ def no_pairs() -> frozenset[str]:
     return frozenset(out)
 
 
-def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, dict], keep=None) -> list[str]:
+def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, dict], keep=None,
+          series_first: bool = False) -> list[str]:
     """PH-11: the Lookup-2 rows the question names (routed products only), as passages of their own ahead of the
     retrieved ones; at most 3, none on a page a retrieved chunk already holds for that manual. `keep` (row id -> bool,
-    Simplify-1 S2) leaves rows out before the cut to 3, so a row left out takes no place."""
+    Simplify-1 S2) leaves rows out before the cut to 3, so a row left out takes no place. `series_first` (Fact-Table-1
+    FT-3b, a question that names a product): a general-chapter row of a key that also has a series-chapter row is left
+    out, whether or not that series row is itself held by a retrieved chunk."""
     import lookup_v3
     if not (LOOKUP and products and lookup_v3.keys(question)):
         return []
     held = {(by_id[c]["doc_id"], p) for x in ids for c in x.split("+") for p in range(by_id[c]["pages"][0], by_id[c]["pages"][-1] + 1)}
-    hits = [r for r in lookup_v3.lookup(question, list(lookup_recs().values()), set(products))
-            if (r["doc_id"], r["page"]) not in held and (keep is None or keep(r["id"]))]
+    found = [r for r in lookup_v3.lookup(question, list(lookup_recs().values()), set(products)) if keep is None or keep(r["id"])]
+    if series_first:
+        import scope
+        want, sc = set(lookup_v3.keys(question)), {r["id"]: scope.passage_scope(passage(r["id"], by_id)) for r in found}
+        series = {k for r in found if any(x.startswith("series:") for x in sc[r["id"]]) for k in want & set(r["key"])}
+        found = [r for r in found if sc[r["id"]] or not want & set(r["key"]) & series]
+    hits = [r for r in found if (r["doc_id"], r["page"]) not in held]
     other, seen, rank = "-en" if lang(question) == "zh" else "-zh", collections.Counter(), {}
     for r in hits:  # rows of the question's language first, then one row per product in turn
         rank[r["id"]] = (r["doc_id"].endswith(other), seen[r["product"]])
@@ -240,7 +248,8 @@ def shown_text(text: str) -> str:
 def block(i: int, c: dict) -> str:
     """One passage as the model reads it. Fact-Table-1 FT-1: a chunk's header line ends with whom it applies to
     (scope.label); a Lookup row (L...) gets a first line [適用：series｜chapter], then its header row and data row as
-    printed (the text check matches), then each cell as 欄名=值. Only the model sees the added lines: they are not in
+    printed (the text check matches), then each cell as 欄名=值; passage['applies'] (series_check.mark_same, FT-3a)
+    replaces the row's label. Only the model sees the added lines: they are not in
     the passage text, so a quote copied from them is not in the passage (prompt rule 8)."""
     import scope
     head = f"[{i}] {c['title']} / {shown_section(c.get('section_title') or '')} (pages {c['pages'][0]}-{c['pages'][-1]})"
@@ -249,7 +258,7 @@ def block(i: int, c: dict) -> str:
     if row:
         names = row.get("names") or row["header"]
         pairs = "" if row["id"] in no_pairs() else "\n" + "；".join(f"{h}={v}" for h, v in zip(names, row["row"]) if v.strip() and h.strip())
-        return f"{head}\n[適用：{scope.label(c, chapter=True)}]\n{text}{pairs}"
+        return f"{head}\n[適用：{c.get('applies') or scope.label(c, chapter=True)}]\n{text}{pairs}"
     applies = scope.label(c)
     return f"{head}{'｜適用：' + applies if applies else ''}\n{text}"
 
