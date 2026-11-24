@@ -183,6 +183,20 @@ class TestJob(unittest.TestCase):
         self.assertTrue(runs[5].endswith(f"--flow --sets {sealed}/old_fact.json --think"), runs[5])
         self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
 
+    def test_gate2_rows_from_flow1_rows(self):
+        """GPU dev run 1: FLOW1_ROWS replaces the Gate-2 row list; thinking off only."""
+        r = self.job("21:15", "195", FLOW1_FLOW="1", FLOW1_GATE2="1",
+                     FLOW1_ROWS="dev::,dev_proto:dev_proto.json:,old_off:old.json:")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        runs = [x for x in calls(self.d) if "eval/flow1/matrix.py run" in x]
+        sealed = self.root / "sealed"
+        self.assertEqual([x.split("--out ")[1].split()[0] for x in runs], [f"{self.out}/{n}" for n in ("dev", "dev_proto", "old_off")])
+        self.assertTrue(runs[0].endswith("--flow"), runs[0])
+        self.assertTrue(runs[1].endswith(f"--flow --sets {sealed}/dev_proto.json"), runs[1])
+        self.assertTrue(runs[2].endswith(f"--flow --sets {sealed}/old.json"), runs[2])
+        self.assertFalse([x for x in runs if "--think" in x])
+        self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
+
     def test_truth1_replays_before_the_matrix_and_only_skips_it(self):
         """Truth-1 T7: FLOW1_TRUTH1 replays the dev input (and a sealed one under <root>/sealed) after vLLM is ready."""
         (self.d / "engine" / "eval" / "truth1").mkdir(parents=True)

@@ -170,10 +170,12 @@ fi
 # Gate-2 session (FLOW1_GATE2=1, 2026-11-24): rows one after the other, each in out/<row>/ (verify, then run; run writes
 # its summary), all against the one hard stop; a row with less than 4 min left is logged and not started. Row = name,
 # sets file under $ROOT/sealed (none: the five dev sets, with Complete-1 first), think (run --think: engine.ask(mode=
-# "think")). The thinking-off rows come first: they hold the official numbers.
+# "think")). The thinking-off rows come first: they hold the official numbers. FLOW1_ROWS (GPU dev run 1, 2026-11-24):
+# the rows from a comma-separated list instead (the row named dev keeps Complete-1).
 if [ -n "${FLOW1_GATE2:-}" ]; then
-  for row in dev:: old_off:old.json: g2_off:g2.json: old_scen_on:old_scen.json:think g2_simple_on:g2_simple.json:think \
-      old_fact_on:old_fact.json:think; do
+  ROWS="dev:: old_off:old.json: g2_off:g2.json: old_scen_on:old_scen.json:think g2_simple_on:g2_simple.json:think old_fact_on:old_fact.json:think"
+  [ -z "${FLOW1_ROWS:-}" ] || ROWS=${FLOW1_ROWS//,/ }
+  for row in $ROWS; do
     IFS=: read -r name sets think <<<"$row"
     T=$(( END - $(date +%s) ))
     if [ "$T" -lt 240 ]; then log "gate2 $name: ${T}s left, not started"; continue; fi
