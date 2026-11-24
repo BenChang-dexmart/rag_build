@@ -97,6 +97,13 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
     - 2026-11-25 審核（`reviews/2026-11-25-gpu-data1-launcher.md`）🔴×1、🟡×3 修正（56d427c、3a5f704）：開機後任何拒絕都關主機（job 在跑時除外）、主機端前置檢查失敗自行關機；dry-run 先查時間（順序改 dry-run→開機→啟動，主機最晚 19:13 開）；deadline 分鐘 00–59；scp 前重算＋主機 `FLOW1_NEED_MIN`；報告缺題記 missing 不沿用判決。測試 96 過（test_job 48）；啟動 commit 改 3a5f704。
     - 複審 r2 🔴 修正（e27354f）：關機前先查 job lock（有 job 在跑不關）；格式與估時檢查移到任何連線之前。測試 96 過；worktree `/data/tmp/dx/data1` 在 e27354f。待再審。
   - 2026-11-25 PM 追加（GPU 全部重算，要資料完整）：DA-17 bvp-com-zh p20–24 刪虛構「範圍」欄（3 個值移回描述，01-14 跨頁列因此併好）；DA-19 canopen-en／zh 各 23 個截圖圖塊刪 UI 文字約 700 行（看圖保留設定值、路徑、PDO／SDO 表；cia402 無截圖）；DA-20 dev-com-zh `ˊ`、ev-um p2 四個 `!`；AFS 紅字確認是 Rev 3.0 新增標記、數值一致，不加註。verify／C14／手冊修正 PASS，CPU 478 過只剩 run12，答案鍵 OK，ctx 24/15/13 不變。**GPU 重編清單最終 253 個 chunk id**（其中 91 個只改號）。後續：spec_v3 大小寫、根目錄舊 registry（程式）、示波器截圖、CONFIRM.md 28 列失效。
+- [x] GPU 資料場 data1 2026-11-25（e27354f；01:33–03:03 台灣時間，1.51 h，約 US$4.9 估計，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_data1.result.md`；盲評 `gpu_job/data1/judge/J{1,2}.jsonl`（228 列）。
+  - 兩位一致的事實錯誤 6：dt-008（干擾欄值當預設）、dt-022（DEV 套用 CiA 402 表）、dn-002、dn-006（BVP 引 OMSX 頁）、dn-009（09-20／09-22 系列差異）、do-018（RS-485 預設捏造，未改善）。
+  - 兩位一致的 hazard 17：全是「CLARIFY 題直接作答」（dt-018/028/030、dp-025/074–078、dn-001–007/009）＝FT-3a 目標類別。
+  - 開發題改字 95 題：correct 90／91，錯誤 0；dev_overlap 陷阱頁引用 1→0；dev_table 33／32 correct of 40。
+  - dev_sel：選型暫停中；20 題 hand-off 而答案鍵有型號（記錄，不修）。
+  - 待決：mvp3-063/081/124 答案鍵與決策 25（兩版並列、以英文新版為準）矛盾 → PM：答案鍵依已核准的決策 25 修正。
+- [ ] 恢復 Fact-Table-1 暫停項（資料層已完成）：FT-3a、FT-3b、FT-2 v2 依 Fable 裁決在新資料上重量 C1–C7＋C3b → 11/26 12:00 凍結 → 夜場 22:30 後（含 mvp10、flow1）。
 **斷點 2026-11-24 20:35**：GPU 資料場（`--upd1 --gpu1 --data1`）啟動器三審可以合併（e27354f；`reviews/2026-11-25-gpu-data1-launcher{,-r2,-r3}.md`）。11/25 白天照 `docs/briefs/2026-11-25/gpu_data1.plan.md` §七：dry-run → 開機（最晚 19:13）→ 啟動（deadline 21:00、cap 150）；約 1.5 h、US$5（估計）。跑完 `DEXRAG_MVP=3 python3 eval/flow1/data1_report.py` → 兩位盲評 → 決定 FT 暫停項與 11/26 夜場（22:30 後）。
 
 **斷點 2026-11-24 19:45（主線＝資料層）**：
