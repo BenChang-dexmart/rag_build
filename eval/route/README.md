@@ -19,7 +19,7 @@
 
 重產：`python3 eval/route/build_dev_route.py`（印 `ALL CHECKS PASS 40` 與 sha256）。引文抽取與正規化沿用 `eval/sibling/siblib.py`。
 
-- `dev_route.jsonl` sha256：`c1338014e889a04c44dea34bab7ec49aed843335fa5dd3b8aba81442d19cec50`
+- `dev_route.jsonl` sha256：`0831d5e63b2afe7dca432b7c2ca0c1f5fa0ef6f77d3201d1f0e9e66c14793b60`
 
 ## 欄位
 
@@ -44,7 +44,9 @@
 4. id 不重複、剛好 40 題、所有 doc_id 都在 `docs.json`、r1～r6 各 ≥ 5 題、主要 gold 文件 ≥ 10 份。
 5. 引文規則同 dev_sibling：取一行，在 corpus 編修註記（`[中英版不一致…]` 等）之前截斷，超過 160 字截斷但保留答案值。
 
-另做非致命的覆蓋報告（`--cov`）：列出所有印出 `answer_value`（≥ 4 字元）但沒列在 gold／trap 的頁面，逐筆人工判斷，補進 gold 的有 ev-um p34、rms1-cal p4、dev-um-en p5、dev-com-zh 的「軸 2 的 ID 為軸 1 ID+1」各頁；其餘是別的系列、別的條件（例如 09-26 = 1 的表）或巧合數字。`answer_value` 少於 4 字元的題（dr-005、dr-016、dr-022、dr-028、dr-029 等）沒有自動覆蓋報告，是用 grep 人工查的。
+另做非致命的覆蓋報告（`--cov`）：列出所有印出 `answer_value`（≥ 4 字元）但沒列在 gold／trap 的頁面，逐筆人工判斷，補進 gold 的有 ev-um p34、rms1-cal p4、dev-um-en p5、dev-com-zh 的「軸 2 的 ID 為軸 1 ID+1」各頁；其餘是別的系列、別的條件（例如 09-26 = 1 的表）或巧合數字。`answer_value` 少於 4 字元的題沒有自動覆蓋報告；人工 grep 只做了這幾項：dr-015 `17h` 查 dev/bvp/ev/lc1 通訊手冊、ev-um 與 canopen-zh（只有 lc1-com p28 是功能碼）；dr-016 `Multi-Drive 6`／`6 max` 查全 corpus（只有 afs-ss-en p3）；dr-022 `1A`／`1 A` 查 dev-um-zh／en（沒有抱閘電流）；dr-026 `85 ~ 3500`（含 ～、-、3,500 寫法）查 ev-um、ev-com-en（沒有命中）。dr-005、dr-007、dr-028、dr-029 的短答案（5、1、6、-1）沒有做全 corpus 查詢，gold twin 是用條件字串（01-11、09-32、6060h）找的。
+
+**沒有跑專案自己的題目檢查器**（`eval/check_mvp_questions.py` 等在本次禁止閱讀範圍內），只跑了本目錄的 build 檢查。欄位比 dev_sibling 多 `wrong_docs`、`route_kind`，且 `trap`／`trap_value` 可為 null；照 dev_sibling 寫的讀取程式可能要調整。
 
 ## 統計
 
@@ -60,11 +62,11 @@
 
 ## 存疑項
 
-- **dr-012（RMS1 TPDO1）**：rms1-ss-en 只寫「EtherCAT: CiA402」；canopen 第 16 章說 Control Mode 4 使用 CIA402 ECat PDO Mapping，但沒有點名 RMS1。答案是依這兩句推得。
+- **dr-012（RMS1 TPDO1）**：題目寫明 01-11 = 4（CIA402 ECat），答案依 canopen 第 16 章 Control Mode 表（4 → CIA402 ECat PDO Mapping）落在 16.2 節；第 16 章本身沒有點名 RMS1。
 - **dr-005／dr-007／dr-035**：都出自 canopen 17.11（TwinCAT3 + EK1100 + EL6751），截圖裝置是 01-OMS1C-N010RE，所以 products 寫 OMS1。
 - **dr-013、dr-009、dr-017**：omx-mit 只在 p10 用「例：OMS2 為 31/4」點名 OMS2；把 OMS2 當成 OMX MIT 模式的適用產品是依這一句。
 - **dr-016（AFS Multi-Drive 6 台）**：AFS 規格書的「Number of Connection Units」是連接台數；其他系列通訊手冊的「up to 4」是一個訊息能控制的台數。兩者不完全同義，trap 只代表「路由開錯手冊會拿到 4」。
-- **dr-026（EV 85 ~ 3500 r/min）**：查了 ev-um 的 `85 ~ 3500` 寫法沒有命中，但沒有窮舉所有空白／全形寫法。
+- **dr-026（EV 85 ~ 3500 r/min）**：查了 ev-um、ev-com-en 的 `85 ~ 3500`（含 ～／-／3,500）沒有命中；更怪的寫法（例如表格拆欄）沒有窮舉。
 - **dr-022（DEV 抱閘 1A）**：查了 dev-um-zh／en 的 `1A`／`1 A`，沒有抱閘電流。
 
 ## 覆蓋地圖（corpus_v3，頁碼依 md 的 `<!-- page N -->`）
