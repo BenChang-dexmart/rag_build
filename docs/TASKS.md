@@ -109,6 +109,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] pre1 開發題 GPU 前測 2026-11-25（727215a；11:38–13:18，1.66 h、約 US$5.4，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_pre1.result.md`；機械計數 `eval/flow1/pre1_report.py`；兩位盲評 134 列 `gpu_job/pre1/judge/`（brief.md、J1、J2）。
   - 兩位都通過：dev_sibling 40/42、dev_unstated 19/20、dev_layout 27/30、dev_table 38/40、dev 變動 2/2。確認事實錯誤 4：ds2-001（拿錯版本表）、dl-012（CAN 題答 EtherCAT 表）、dt-008＋du-017（校正值 28 當出廠預設）；確認 hazard 1（du-017）；引用錯段落 1（ds2-001）。標籤不一致只有 ds2-008。
   - Fable 判讀規則：引用錯段落 1（<3）、版面題 nn 丟 1（<3）→ 都不列優先修正。手冊有答案卻轉人工：dl-003、dl-007。報告 §三已補。
+- [x] 「預設有據」v2 2026-11-25（Fable post-pre1）→ `docs/briefs/2026-11-25/default_rule_v2.result.md`、patch `eval/default_rule/default_rule_v2.patch`（15347ad、a001c0e）。CPU 驗收 4 條全過（兩位通過列誤丟 0、只 dt-008／du-017 轉 abstain、test_mvp4 66 過、變造 3,542 開關相同）；reviewer 🔴：`設定範圍` 欄常印著預設值本身，ev-um 02-04／03-07／03-08／08-09 共 8 列會誤丟並回「手冊沒有列出」（`reviews/2026-11-25-default-rule-v2.md`）→ PM 依停止規則：不合併、11/27 前不改系統。另 do-018（RS-485 預設 9600）手冊沒寫、從未盲評，報告 §四已補。worktree `/data/tmp/dx/defrule2` 可移除。
 - **斷點 2026-11-25 10:58（操作員離線、本機將關機）**：GPU 主機已確認 stopped。進行中（本機關機會中斷，未 commit 的檔案保留在工作目錄）：
   - (b)「預設有據」規則（Opus 開發）→ 產出 `docs/briefs/2026-11-25/default_rule.result.md`；驗收見 `reviews/2026-11-25-fable-post-final2.md`；完成後送 reviewer。
     - 2026-11-25 CPU 驗收**不過**（不合併、不做 v3）：兩位 correct 句被丟 1（dt-035 `說明 [預設功能]` 括號值）、answer→abstain 除 dt-008 外 4（dt-035、do-005、do-028、dp-024）；dt-008 擋下、dt-010 不變、dt-009 放行（`預設最小值` 欄）。改動只存 `eval/default_rule/default_rule.patch`；C1 339 過／1 略過／1 既有 run12 失敗。待 reviewer。
