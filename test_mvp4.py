@@ -210,8 +210,24 @@ class SectionAndPlural(unittest.TestCase):
     def test_hex_heading_does_not_supply_its_digits(self):
         result = self.check("CiA 607 模式下設定 Index 3001h。", "Index = 3001h", headings=("3.5 物件 Polarity(607Eh)替代方案",))
         self.assertTrue(result.startswith("numbers not in quote"))
-        self.assertEqual(self.check("物件 607Eh 不支援，改設 Index 3001h。", "Index = 3001h",
-                                    headings=("3.5 物件 Polarity(607Eh)替代方案",)), ("manual", 7, 7))
+        # a heading's hex literal names the section; it is not a value the claim may borrow, whole or in pieces
+        for text, heading in (("物件 607Eh 不支援，改設 Index 3001h。", "3.5 物件 Polarity(607Eh)替代方案"),
+                              ("CiA 607 模式下設定 Index 3001h。", "3.5 物件 Polarity(607E)替代方案"),
+                              ("模式 0 下設定 Index 3001h。", "4.1 物件 0x6060"),
+                              ("模式 6060 下設定 Index 3001h。", "4.1 物件 0x6060"),
+                              ("TPDO 1 設定 Index 3001h。", "5.2 TPDO 1A00"),
+                              ("功能碼 03h，Index 3001h。", "2.3.1 讀取寄存器 (03h)")):
+            with self.subTest(text=text, heading=heading):
+                self.assertTrue(self.check(text, "Index = 3001h", headings=(heading,)).startswith("numbers not in quote"))
+
+    def test_merged_title_strips_every_section_number(self):
+        title = "2.3 Modbus 功能碼 > 2.3.1 讀取寄存器 (03h)"
+        for text in ("回應延遲為 2.3 秒，Index 3001h。", "第 2.3.1 項，Index 3001h。", "功能碼 03h，Index 3001h。"):
+            with self.subTest(text=text):
+                self.assertTrue(self.check(text, "Index = 3001h", title=title).startswith("numbers not in quote"))
+        merged = "9.2.2 PDO Mapping > " + self.PDO  # the condition in a later segment still counts
+        self.assertEqual(self.check("當參數 09-26 選擇 = 0 時，1A01h 03h 的參考值為 304A0510h。", self.ROW, title=merged),
+                         ("manual", 7, 7))
 
     def test_section_numbers_are_not_values(self):
         for text in ("TPDO1 第 3 個為 60640020h。", "TPDO1 第 16 個為 60640020h。"):

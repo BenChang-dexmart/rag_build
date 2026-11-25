@@ -495,18 +495,26 @@ def heading_numbers(quote: str) -> set[str]:
 def section_numbers(c: dict) -> set[str]:
     """Number tokens of the cited passage's own section title and headings: the condition its table is printed under
     ("當參數 09-26 … 選擇 = 0 時, PDO Mapping 如下"). Section numbers (16.3 3.), spaced names (CiA 402, Bit 7) and
-    identifier digits are removed first. final1_drop_diag.md fix A: the passage's own headings only, never another
-    passage's. Known trade-off: a heading value is accepted in whatever role the claim gives it."""
+    identifier digits are removed first; so is every hex literal, with or without its h / 0x (03h, 607E, 0x6060, 1A00:
+    an object or function code names the section, it is not a value). A merged title "2.3 X > 2.3.1 Y" is read per
+    segment, each segment's section number removed. final1_drop_diag.md fix A: the passage's own headings only, never
+    another passage's. Known trade-off: a heading value is accepted in whatever role the claim gives it."""
     out = set()
     for h in {c.get("section_title") or "", *(c.get("section_headings") or [])}:
-        content = h.lstrip("# ").strip()
-        while prefix := SECTION_NUMBER_RX.match(content):
-            content = content[prefix.end():]
-        content = SPACED_IDENTIFIER_RX.sub(" ", content)
-        ids = identifiers(content)
-        content = IDENTIFIER_RX.sub(lambda m: " " if m[0].lower() in ids else m[0], content)
-        out |= num_tokens(mvp_index.ws(content))
+        for content in h.split(" > "):  # ingest.parse_sections joins consecutive headings with " > "
+            content = content.lstrip("# ").strip()
+            while prefix := SECTION_NUMBER_RX.match(content):
+                content = content[prefix.end():]
+            content = HEADING_HEX_RX.sub(" ", content)
+            content = SPACED_IDENTIFIER_RX.sub(" ", content)
+            ids = identifiers(content)
+            content = IDENTIFIER_RX.sub(lambda m: " " if m[0].lower() in ids else m[0], content)
+            out |= num_tokens(mvp_index.ws(content))
     return out
+
+
+# A heading's hex literal, whole: 0x6060, 03h, 607Eh, and bare 607E / 1A00 (a digit run holding a letter A-F)
+HEADING_HEX_RX = re.compile(r"(?<![0-9A-Za-z])(?:0x[0-9a-f]+|\d[0-9a-f]*h|\d[0-9a-f]*[a-f][0-9a-f]*)(?![0-9A-Za-z])", re.I)
 
 
 def in_section(t: str, sect: set[str]) -> bool:

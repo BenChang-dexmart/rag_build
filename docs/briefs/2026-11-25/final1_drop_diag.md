@@ -229,6 +229,16 @@ dev 上的效果（救回 3 句、1 題由不答變回答）偏小，因為 dev 
   - 五類變造的接受數為 (a) 44／831、(b) 318／1,398、(c) 37／867、(d) 5／416、(b2) 47／87，與原版完全相同，即多接受 0 個。
   - (b3) 節標題原字串變造：4/4 接受（原版 2/4），為已知取捨（`mutate_sect_impl.out`）。
 - **重播被丟的 claim（實作版）**：救回 5 筆、去重 3 句（dt-022 兩句、dev2 dn-005），與離線估計相同（`replay_impl.out`）。
+- **審核修正**（`reviews/2026-11-25-CheckAC.md`）：
+  - 🟡：合併標題「2.3 X > 2.3.1 Y (03h)」依「 > 」拆開，逐段去掉節號；
+  - 🟢：標題中的 hex 整段去掉，含沒有後綴的 `607E`、`0x6060`、`1A00` 與 `03h`、`607Eh`。claim 也不能再借標題中的完整 hex。
+  - 新增測試：合併標題的 `2.3`、`2.3.1`、`03h` 被拒，後段的條件 `09-26 = 0` 仍接受；bare hex 共 6 例被拒。
+  - 目前 index 的 218 個合併標題中，修改後還留有數值的 9 個都是標題裡真正印出的值（例如「Change set immediately = 1」、「180x77x22mm」、「Func No. 1」、「馬達 1／2」），屬於已記錄的取捨。
+  - 修正後重測：
+    - C1 套件：332 過、1 略過、只剩既有的 run12 失敗；
+    - 變造接受數仍為 44／318／37／5／47（多接受 0 個），(b3) 仍為 4/4；
+    - 重播救回 5 筆、去重 3 句，都不變。
+- **資料來源確認**：`mutate*.py`、`items.py`、`variance.py`、`count.py`、`classify.py` 在 `/data/final1-sealed/run/out/` 下只讀 6 個 dev 資料夾（dev、dev_neg、dev_overlap、dev_proto、dev_sel、dev_table）的 `matrix.jsonl`。這些檔案中的 set 只有 dev150、ai_dev、dev_g3、dev_g4、dev_g5、dev_neg、dev_overlap、dev_proto、dev_sel、dev_table；沒有讀 `old_off`，也沒有讀任何 sealed_fact／sealed_scenario 列。
 - `patch.py` 只適用於 330d4c9 版本的 `check` 原始碼（用字串替換產生修正版）。實作之後請改用 `*_impl.py`。
 
 ## 附：重現方式（`eval/final1_diag/`，未 commit）
