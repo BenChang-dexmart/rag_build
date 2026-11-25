@@ -21,7 +21,7 @@
 
 重產：`python3 eval/default/build_dev_default.py`（印出 `ALL CHECKS PASS 40` 和 sha256）
 
-- `dev_default.jsonl` sha256：`7e8cbbe3e5ca82f2b5a3052281ead834882ff9af5fb9aaae24c8fd4fb6657777`
+- `dev_default.jsonl` sha256：`0c69f5b3f5998ae90c6ae734fad92ebf8481f1bdb8aa5486be3c55ab19ae0273`
 
 ## 欄位
 
@@ -63,7 +63,7 @@ a3 原本也想用「參考值／Reference Value」（canopen 物件表），但
 | type | fact 40 |
 | gold 引文總數 | 42 |
 | products 欄 | EV 6、RMS1 6、AFS 5、BVP 4、DEV 3、OMX 3、LC1 2、M1 2、OMS1 2、OMJ1E 1、OMS2 1、未寫產品 5（CiA 402 通用協定題） |
-| 系列 | EV、DEV、BVP、AFS、LC1、M1、RMS1、OMSX（OMX/OMS1/OMS2/OMJ1E）、CiA 402、CANopen |
+| 產品系列 | EV、DEV、BVP、AFS、LC1、M1、RMS1、OMSX（OMX/OMS1/OMS2/OMJ1E）共 8 個；另有 CiA 402、CANopen 兩份協定文件（registry 註明不是產品） |
 
 **每本手冊題數**：PASS 題算主要 gold 所在文件，ABSTAIN 題算 trap 所在文件。build 會檢查每本不超過 5 題、至少 8 本、至少 5 個系列。
 
@@ -119,15 +119,15 @@ a3 原本也想用「參考值／Reference Value」（canopen 物件表），但
 | 建議設定 | 建議值，不是預設 | ev-um p20、p27 |
 | 設定值（校正手法） | 校正時要設定的值，不是預設 | rms1-cal p2 |
 | 文字「預設值 = …」（說明格） | 是 | rms1-cal p5；cia402 p14 |
-| 文字「Default value = …」（canopen 17.11 TwinCAT 步驟） | 有疑義：寫在設定步驟裡，01-11 的值與 omx-mit 不一致 | canopen-zh p149；canopen-en p145 |
+| 文字「Default value = …」（canopen 17.11 TwinCAT 步驟） | **不是**出廠值：是 DEV（I04）設定步驟要設的值，與 DEV 手冊的預設不同（見下節第 2 點） | canopen-zh p149；canopen-en p145 |
 
 ## 出題時發現的手冊不一致
 
 以下除第 8～10 點外，corpus 都沒有編修註記。
 
 1. **DEV Duty 單位**：dev-um-zh p17／dev-um-en p16 的 03-05～03-08 寫 `0 ~ 1000 (1=0.01%)`，Duty 模式運轉資料表 dev-um-zh p24 寫 `0 to 1000 [0.1%]`。dd-003 的 expected 兩種都列出。
-2. **01-11 控制模式預設**：omx-mit p10 預設值 6（MIT_Mode）；canopen 17.11 TwinCAT 步驟（zh p149、en p145）寫「01-11 = 5 (CIA402_CAN)，預設值 = 5」。後者寫在設定步驟裡，可能是「要設的值」誤標為預設值。
-3. **09-22 用途**：canopen 17.11 把 09-22 當 CAN Baud-Rate（BVP 通訊手冊也是）；DEV 通訊手冊 09-22～09-25 是「保留」，DEV 的 CAN 鮑率在 09-20。不算錯，但通用章節沒有標出適用機種。
+2. **canopen 17.11 TwinCAT 步驟的「預設值」**（zh p149、en p145）：這節是 DEV（I04）兩軸的設定步驟（17.11.2「I04 兩軸測試」、參數名「M1 控制模式」）。它寫 01-11 = 5 (CIA402_CAN)「預設值 = 5」、09-32 = 1 (CAN)「預設值 = 1」，但 DEV 自己的手冊是 01-11 預設 0（選項只有 0／1／2，dev-com-zh p22、dev-um-zh p18）、09-32 預設 0 = RS485（dev-com-zh p29）。所以這裡的「預設值」應該是「要設定的值」，不是出廠值。（omx-mit p10 的 01-11 預設 6 是 OMX 產品，不衝突。）
+3. **09-22 在 DEV 是保留**：17.11 要 DEV 設「09-22 CAN Baud-Rate = 4 (1000K)」，但 DEV 通訊手冊 09-22～09-25 是「保留」，DEV 的 CAN 鮑率在 09-20（dev-com-zh p28，預設 4 = 1000K）。BVP 才是 09-22 = CAN Baud-Rate。這是 DEV 這一側的真實衝突。
 4. **EV 09-13 RS-485 通訊異常次數**：範圍 `1 ~ 10 次`，預設 `0`（ev-um p39），預設不在範圍內。
 5. **EV 類比調速初始設定公式**：ev-um p19 寫「目標轉速 = (設定電壓 – 0.1VDC) × 708 + 100 r/min」，但同頁 02-07 OFFSET 對應轉速初始值是 85，不是 100。
 6. **EV 通訊協定怎麼切換**：ev-um p39 與 ev-ss-zh p3 寫「可以參數設定」，ev-ss-en p3 寫「set by switch」，開關表又是 SW2 No.5 決定 RTU／ASCII。
@@ -138,6 +138,8 @@ a3 原本也想用「參考值／Reference Value」（canopen 物件表），但
 
 ## 存疑與限制
 
+- **引文沒有用專案自己的 checker 跑過**（`eval/check_mvp_questions.py` 在禁止閱讀範圍內）。只用本目錄 build 的兩種正規化比對過。最可能不符的是跨 `<br>` 的引文與整列保留的長表格列。
+- CiA 402 的 ABSTAIN 題（dd-029 6072h、dd-034 6083h、dd-038 6060h、dd-040 605Ah）另外查過 canopen 中英版：這幾個物件只出現在第 17 章 5 欄物件表（沒有參考值／Example Value 欄），所以缺席搜尋沒有略過任何「參考值」欄。
 - **缺席搜尋靠關鍵字**：ABSTAIN 題的「手冊沒寫預設」是以 regex 掃描相關文件，加上表頭預設欄判斷得出，旗標都已人工排除。如果某處用完全不同的說法寫了預設（不含關鍵字），可能漏掉。每題的搜尋範圍與關鍵字都寫在 `notes`。
 - **dd-037（OMS2 終端電阻）、dd-039（AFS 終端電阻）**：手冊沒寫開關出廠位置。實機出廠可能有固定位置，但手冊沒寫，所以題目 gate 是 ABSTAIN。
 - **dd-027、dd-028（OMX_Calibration 截圖值）**：截圖的 6 A、5 可能就是工具的初值，但工作紀錄寫「已載入上次參數設定」，附錄參數說明也沒有這兩項的預設，所以當作範例值。

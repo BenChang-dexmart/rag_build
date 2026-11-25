@@ -91,7 +91,7 @@ add(q="For BVP position control, how many steps make one revolution (one index) 
 add(q="OMX 關節模組出廠的控制模式（參數 01-11）是哪一種？", lang="zh", products=["OMX"], gate="PASS", form="a4", cell=True,
     gold=[("omx-mit",10,r"^\| 01-11: 控制模式 \|",0)], answer_value="6",
     expected="預設值 6，對照描述 6 = MIT_Mode。",
-    notes="a4：預設欄只印 6，意義在描述格。canopen 第 17.11 節 TwinCAT 設定步驟寫「01-11 = 5 (CIA402_CAN)，預設值 = 5」，與此不一致（見 README）。")
+    notes="a4：預設欄只印 6，意義在描述格。canopen 第 17.11 節（DEV／I04 的 TwinCAT 設定步驟）寫「01-11 = 5，預設值 = 5」，那是 DEV 的設定步驟，不適用於 OMX（見 README）。")
 add(q="OMX 的 MIT 模式速度上限 07-24（MIT_VMax）出廠設多少？實際上限是多少？", lang="zh", products=["OMX"], gate="PASS", form="a1", cell=True,
     gold=[("omx-mit",10,r"^\| 07-24: MIT_VMax \|",0)], answer_value="0",
     expected="預設值 0；設為 0 時效果等於 65.0 rad/s（原生 MIT 設定值），單位 0.1 rad/s。",
