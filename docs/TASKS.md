@@ -106,6 +106,12 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] final1「numbers not in quote」退步診斷（只用 dev）2026-11-25 → `docs/briefs/2026-11-25/final1_drop_diag.md`，腳本在 `eval/final1_diag/`。
   - 根因：check／資料沒有變嚴（dev2 保留的 516 句重跑後 0 句變 nn；final1 被丟的 14 句在 dev2 舊程式＋舊 index 上 14/14 同樣被丟；data1→final1 檢索相同的 249 題輸出 0 改變）。FT-1／DF-1 改了 prompt，模型因此換了寫法，碰上 check 既有的盲點：被引 passage 節標題中的條件（dt-022）、bit/bits、子索引 hex 寫成十進位。
   - 建議 A（被引 passage 節標題，完全比對）＋C（單位單複數）：重播去重 40 句救回 3 句（final1 dt-022 abstain→answer）；非節標題來源的 3,512 個變造多接受 0 個；依設計的代價：節標題原字串變造 4 個中多接受 2 個（角色錯置）；112 個單元測試全過。B（十進位＝quote hex）救回 16 句但變造多接受 48 個，不採用，改走 prompt。A2（說明行）dev 上從未觸發。PM 2026-11-25：不用封存題挑修法（避免照考題調整）→ A＋C 實作於 `926746d`（C1 只剩既有 run12；3,512 變造多接受 0；dev 救回 3 句）→ 待 reviewer → 今天 21:30 前 GPU 重跑 final2（同 final1 內容）量封存組。
+- **斷點 2026-11-25 10:58（操作員離線、本機將關機）**：GPU 主機已確認 stopped。進行中（本機關機會中斷，未 commit 的檔案保留在工作目錄）：
+  - (b)「預設有據」規則（Opus 開發）→ 產出 `docs/briefs/2026-11-25/default_rule.result.md`；驗收見 `reviews/2026-11-25-fable-post-final2.md`；完成後送 reviewer。
+  - 三組新開發題（三位獨立出題者）→ `eval/sibling/dev_sibling.jsonl`（~40）、`eval/unstated/dev_unstated.jsonl`（~20）、`eval/layout/dev_layout.jsonl`（~30），各附 README＋sha256；完成後 Sonnet 第二讀。
+  - 恢復時：看上述檔案是否完整（README 有 sha256＝出完）；不完整就重新派同樣 brief 的出題者（不給前一位的檔案）。
+  - 之後：11/26 dev-only GPU 前測（`--upd1` 開發列＋三組新題，不帶 old_off，約 1.5 h／US$5，21:30 前停機）→ 兩位盲評 → 報告補 before 數字。
+  - 等操作員：PASSED／內部試用；Gate-3 進場條件改法；Gate-3 時點（報告 §七）。
 - [x] final2 GPU 場 2026-11-25（b2cbef5＝A＋C 數字核對修正；08:07–10:25，2.29 h、約 US$7.4，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_final2.result.md`。
   - 開發題 42 列兩位盲評（`gpu_job/final2/judge/`）：dev_table correct 36／37 of 40；確認事實錯誤 1（dt-008）；兩位依答案從嚴列 hazard dt-008、dt-009（手冊沒寫卻給數字）；dt-022 救回。
   - 舊封存事實組：兩位都通過 237/250＝94.8 %（B 238）；確認事實錯誤 3（同 final1）；高風險交集 0；hazard 1。情境：兩位都通過 91/115、確認錯誤 2（≤5 守住）。
