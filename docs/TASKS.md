@@ -108,6 +108,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 建議 A（被引 passage 節標題，完全比對）＋C（單位單複數）：重播去重 40 句救回 3 句（final1 dt-022 abstain→answer）；非節標題來源的 3,512 個變造多接受 0 個；依設計的代價：節標題原字串變造 4 個中多接受 2 個（角色錯置）；112 個單元測試全過。B（十進位＝quote hex）救回 16 句但變造多接受 48 個，不採用，改走 prompt。A2（說明行）dev 上從未觸發。PM 2026-11-25：不用封存題挑修法（避免照考題調整）→ A＋C 實作於 `926746d`（C1 只剩既有 run12；3,512 變造多接受 0；dev 救回 3 句）→ 待 reviewer → 今天 21:30 前 GPU 重跑 final2（同 final1 內容）量封存組。
 - **斷點 2026-11-25 10:58（操作員離線、本機將關機）**：GPU 主機已確認 stopped。進行中（本機關機會中斷，未 commit 的檔案保留在工作目錄）：
   - (b)「預設有據」規則（Opus 開發）→ 產出 `docs/briefs/2026-11-25/default_rule.result.md`；驗收見 `reviews/2026-11-25-fable-post-final2.md`；完成後送 reviewer。
+    - 2026-11-25 CPU 驗收**不過**（不合併、不做 v3）：兩位 correct 句被丟 1（dt-035 `說明 [預設功能]` 括號值）、answer→abstain 除 dt-008 外 4（dt-035、do-005、do-028、dp-024）；dt-008 擋下、dt-010 不變、dt-009 放行（`預設最小值` 欄）。改動只存 `eval/default_rule/default_rule.patch`；C1 339 過／1 略過／1 既有 run12 失敗。待 reviewer。
   - 三組新開發題（三位獨立出題者）→ `eval/sibling/dev_sibling.jsonl`（~40）、`eval/unstated/dev_unstated.jsonl`（~20）、`eval/layout/dev_layout.jsonl`（~30），各附 README＋sha256；完成後 Sonnet 第二讀。
   - 恢復時：看上述檔案是否完整（README 有 sha256＝出完）；不完整就重新派同樣 brief 的出題者（不給前一位的檔案）。
   - 之後：11/26 dev-only GPU 前測（`--upd1` 開發列＋三組新題，不帶 old_off，約 1.5 h／US$5，21:30 前停機）→ 兩位盲評 → 報告補 before 數字。
