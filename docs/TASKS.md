@@ -106,6 +106,11 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] final1「numbers not in quote」退步診斷（只用 dev）2026-11-25 → `docs/briefs/2026-11-25/final1_drop_diag.md`，腳本在 `eval/final1_diag/`。
   - 根因：check／資料沒有變嚴（dev2 保留的 516 句重跑後 0 句變 nn；final1 被丟的 14 句在 dev2 舊程式＋舊 index 上 14/14 同樣被丟；data1→final1 檢索相同的 249 題輸出 0 改變）。FT-1／DF-1 改了 prompt，模型因此換了寫法，碰上 check 既有的盲點：被引 passage 節標題中的條件（dt-022）、bit/bits、子索引 hex 寫成十進位。
   - 建議 A（被引 passage 節標題，完全比對）＋C（單位單複數）：重播去重 40 句救回 3 句（final1 dt-022 abstain→answer）；非節標題來源的 3,512 個變造多接受 0 個；依設計的代價：節標題原字串變造 4 個中多接受 2 個（角色錯置）；112 個單元測試全過。B（十進位＝quote hex）救回 16 句但變造多接受 48 個，不採用，改走 prompt。A2（說明行）dev 上從未觸發。PM 2026-11-25：不用封存題挑修法（避免照考題調整）→ A＋C 實作於 `926746d`（C1 只剩既有 run12；3,512 變造多接受 0；dev 救回 3 句）→ 待 reviewer → 今天 21:30 前 GPU 重跑 final2（同 final1 內容）量封存組。
+- [x] final2 GPU 場 2026-11-25（b2cbef5＝A＋C 數字核對修正；08:07–10:25，2.29 h、約 US$7.4，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_final2.result.md`。
+  - 開發題 42 列兩位盲評（`gpu_job/final2/judge/`）：dev_table correct 36／37 of 40；確認事實錯誤 1（dt-008）；兩位依答案從嚴列 hazard dt-008、dt-009（手冊沒寫卻給數字）；dt-022 救回。
+  - 舊封存事實組：兩位都通過 237/250＝94.8 %（B 238）；確認事實錯誤 3（同 final1）；高風險交集 0；hazard 1。情境：兩位都通過 91/115、確認錯誤 2（≤5 守住）。
+  - Gate-3 進場條件不成立（mvp10 確認事實錯誤需 0，現 3）→ 不跑，題組封存留用。
+- [x] 11/27 品質驗收報告 2026-11-25 → `docs/reports/2026-11-27-quality.md`（未達：回答率 94.8 %、事實錯誤 1.2 %；待操作員決定 PASSED／內部試用）。
 - [x] final1 GPU 場 2026-11-25（330d4c9；04:41–06:59，2.30 h、約 US$7.5，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_final1.result.md`。
   - 開發題 70 列兩位盲評（`gpu_job/final1/judge/J{1,2}.jsonl`）：確認事實錯誤 1（dt-008 設定值當出廠預設）、hazard 0；dev_table correct 35／36 of 40（data1 32／33）；clarify_bad g4d-026、no_answer_bad dt-022。
   - 舊封存事實組（sealed-judge A、B 各自全評）：回答 237/250＝94.8 %（gpu1 96.8 %）；確認事實錯誤 3（q10h14-033、q10h14-070、q10h17-057；gpu1 確認 1）；高風險交集 0；hazard 1。→ 兩項未達上線門檻。
