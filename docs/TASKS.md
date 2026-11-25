@@ -121,6 +121,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] final2 GPU 場 2026-11-25（b2cbef5＝A＋C 數字核對修正；08:07–10:25，2.29 h、約 US$7.4，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_final2.result.md`。
   - 開發題 42 列兩位盲評（`gpu_job/final2/judge/`）：dev_table correct 36／37 of 40；確認事實錯誤 1（dt-008）；兩位依答案從嚴列 hazard dt-008、dt-009（手冊沒寫卻給數字）；dt-022 救回。
   - 舊封存事實組：兩位都通過 237/250＝94.8 %（B 238）；確認事實錯誤 3（同 final1）；高風險交集 0；hazard 1。情境：兩位都通過 91/115、確認錯誤 2（≤5 守住）。
+    - **2026-11-25 更正**（sealed-judge 依現有評分檔重數，`/data/final1-sealed/recount_2026-11-27report.json`）：高風險依評審判斷定義＝gpu1 1（q10h17-057）、final1 2（q10h14-070、q10h17-057）、final2 A 同 2／B 無此欄；只有「題目標 risk」窄定義才是 0。情境 final2 兩位都通過 89（91 是 A 檔改寫前算的），final1 91、確認錯誤 1（f1s-b-046）；gpu1 事實重數 241。報告 §一／§二／§三已改。
   - Gate-3 進場條件不成立（mvp10 確認事實錯誤需 0，現 3）→ 不跑，題組封存留用。
 - [x] 11/27 品質驗收報告 2026-11-25 → `docs/reports/2026-11-27-quality.md`（未達：回答率 94.8 %、事實錯誤 1.2 %；待操作員決定 PASSED／內部試用）。
 - [x] final1 GPU 場 2026-11-25（330d4c9；04:41–06:59，2.30 h、約 US$7.5，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_final1.result.md`。
