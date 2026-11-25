@@ -1,0 +1,7 @@
+(3) minority family in recorded top 10
+  dn-010: top10 families ['bvp', 'dev', 'ev', 'lc1', 'm1'] | minority ['omj1e', 'rms1'] present []
+  dn-011: top10 families ['bvp', 'dev', 'ev', 'm1', 'omj1e', 'oms1', 'oms2', 'rms1'] | minority ['omj1e', 'rms1'] present ['omj1e', 'rms1']
+  dn-012: top10 families ['afs', 'dev', 'ev', 'lc1', 'm1'] | minority ['bvp'] present []
+  dn-013: top10 families ['afs', 'bvp', 'dev', 'ev', 'lc1', 'm1'] | minority None present []
+  dn-014: top10 families ['afs', 'bvp', 'dev', 'ev', 'lc1'] | minority ['lc1', 'ev', 'afs'] present ['lc1', 'ev', 'afs']
+  dn-016: top10 families ['bvp', 'dev', 'ev', 'lc1', 'm1'] | minority ['oms1', 'oms2', 'omj1e', 'rms1'] present []

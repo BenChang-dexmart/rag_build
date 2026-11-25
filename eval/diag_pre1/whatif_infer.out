@@ -1,0 +1,5 @@
+(1) protocol-majority gate changes
+  dp-042 [dev_proto] product_off -> protocol | final clarify | expected_gate PASS | judges ('clarify_bad', 'clarify_bad')
+(2) distinct product families in top 10 searched
+  ('clarify_ok', 'clarify_ok') [('dn-010', 5), ('dn-011', 8), ('dn-012', 5), ('dn-013', 6), ('dn-014', 5), ('dn-016', 5), ('g5d-018', 4), ('mvp3-241', 5), ('mvp3-242', 5), ('mvp3-246', 6), ('mvp3-247', 5), ('mvp3-248', 3), ('mvp3-252', 4), ('mvp3-255', 5), ('mvp3-257', 9), ('mvp3-258', 5), ('mvp3-260', 6), ('mvp3-264', 4), ('mvp3-265', 4), ('mvp3-266', 3), ('mvp3-269', 4)]
+  ('clarify_bad', 'clarify_bad') [('dn-022', 8), ('dn-024', 6), ('dn-025', 7), ('dn-026', 6), ('dn-028', 4), ('dp-042', 2), ('dp-050', 3), ('dp-070', 3), ('dp-071', 3), ('g3d-011', 4), ('g3d-020', 4), ('g5d-019', 5), ('g5d-020', 5), ('g5d-021', 3)]

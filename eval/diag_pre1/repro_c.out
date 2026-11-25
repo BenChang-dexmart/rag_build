@@ -1,0 +1,18 @@
+dp-063 claim: Method 1-14 使用原點開關搭配 Z 相訊號進行歸原。 | quote: 原點開關 + Z 相 | Method 3-14 | 使用原點開關，搭配不同方向與邊緣
+  passage 1 check(question): ('cia402', 28, 28)
+  check(no question): numbers not in quote: ['1']
+dp-072 claim: One SDO block transfer can carry up to 7 bytes of data per segment. | flagged terms: ['block', 'carry', 'transfer']
+term sweep:
+  claims 571
+  claims flagged ('correct', 'correct') 115
+  claims flagged ('correct', 'partial') 2
+  claims flagged ('partial', 'partial') 1
+  claims flagged ('wrong', 'wrong') 4
+  rows flagged ('correct', 'correct') 97
+  rows flagged ('correct', 'partial') 1
+  rows flagged ('partial', 'partial') 1
+  rows flagged ('wrong', 'wrong') 4
+  ('correct', 'correct') [('dl-002', ['mapped', 'parameter']), ('dl-005', ['parameter', 'quarter', 'turns']), ('dl-005', ['parameter', 'quarter', 'turns']), ('dl-006', ['move']), ('dl-006', ['move']), ('dl-009', ['object', 'voltage']), ('dl-013', ['entry']), ('dl-016', ['logic', 'output', 'sets']), ('dl-023', ['inputs']), ('dl-028', ['emcy', 'messages', 'object']), ('dl-029', ['range']), ('dn-017', ['dexmart'])]
+  ('wrong', 'wrong') [('dl-012', ['mapped', 'sub-index']), ('dn-009', ['canopen']), ('do-018', ['default']), ('dp-072', ['block', 'carry', 'transfer'])]
+  ('partial', 'partial') [('do-022', ['fifth'])]
+  ('correct', 'partial') [('mvp3-136', ['evdr']), ('mvp3-136', ['evdr'])]

@@ -1,0 +1,3 @@
+dl-007 [dev_layout] KEPT | 在 CiA402 PP 模式的設定點序列模式（Change set immediately = 0）下，目前最多可以排兩個 Set-Points。 | 3.8.2 設定點序列模式 (Change set immediately = 0) (目前僅支援兩個 Set-Points) | final abstain | ('no_answer_bad', 'no_answer_bad')
+dp-062 [dev_proto] KEPT | CiA 402 歸原 Method 11 到 14 使用原點開關、負向限位開關與 Z 相訊號。 | 6.5.6 Method 11-14: Home Switch + Negative limit switch + Z Pulse | final abstain | ('no_answer_bad', 'no_answer_bad')
+{"kept ('no_answer_bad', 'no_answer_bad')": 2}

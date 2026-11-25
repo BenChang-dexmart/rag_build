@@ -1,0 +1,2 @@
+exemption sweep: {"needs question ('correct', 'correct')": 45, "needs question ('wrong', 'wrong')": 1, 'not rebuilt': 3, "needs question ('partial', 'partial')": 1, "range-endpoint shape ('partial', 'partial')": 1, "range-endpoint shape ('correct', 'correct')": 5, "needs question ('correct', 'partial')": 1}
+  range-endpoint rows: {('partial', 'partial'): ['dp-063'], ('correct', 'correct'): ['g3d-028', 'g3d-030', 'g3d-030', 'g4d-002', 'g5d-013']}

@@ -1,0 +1,15 @@
+heading+question
+  dp-062 now: quote is a heading | rule: quote is a heading | claim numbers ['11', '14', '402'] heading numbers ['11', '14']
+  dl-007 now: quote is a heading | rule: quote is a heading | claim numbers ['0', '402'] heading numbers ['0']
+formula-paren
+  g3d-022 0 now: numbers not in quote: ['0x205', '11'] | rule: numbers not in quote: ['0x205', '11'] | 當 Node ID 為 0x05 時，RPDO1 的 11 位元 CAN-ID 為 0x205 = 0x200 + 0x05。
+  g3d-022 1 now: numbers not in quote: ['0x085'] | rule: ('canopen-zh', 9, 9) | 當 Node ID 為 0x05 時，Emergency (EMCY) 的 CAN-ID 為 0x085 = 0x080 + 0x05。
+hex-count
+  dl-003 0 now: numbers not in quote: ['2'] | rule: ('canopen-zh', 84, 84)
+  dp-026 0 now: numbers not in quote: ['1'] | rule: ('canopen-zh', 102, 102)
+  dn-008 0 now: numbers not in quote: ['4'] | rule: ('canopen-zh', 47, 47)
+  dn-008 1 now: numbers not in quote: ['2'] | rule: ('canopen-zh', 86, 86)
+formula-paren precision spot check (mutated results / operands, '=' form as the rule would read them)
+   Emergency (EMCY) 的 CAN-ID 為 0x086 = 0x080 + 0x05。 -> numbers not in quote: ['0x086']
+   Emergency (EMCY) 的 CAN-ID 為 0x095 = 0x090 + 0x05。 -> numbers not in quote: ['0x090', '0x095']
+   Emergency (EMCY) 的 CAN-ID 為 0x085 = 0x080 + 0x05。 -> ('canopen-zh', 9, 9)

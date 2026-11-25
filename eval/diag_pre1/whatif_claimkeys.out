@@ -1,0 +1,6 @@
+dp-024 [dev_proto] gate=protocol route=['canopen'] keys=['1602h', '3014h', '303Fh'] differs=['1602h'] expected_gate=PASS judges=('correct', 'correct') final=answer
+dp-025 [dev_proto] gate=protocol route=['canopen'] keys=['1A03h', '3046h'] differs=['1A03h'] expected_gate=CLARIFY judges=('partial', 'partial') final=answer
+{'no-product answers': 117, 'flip': 2, "flip ('correct', 'correct')": 1, "flip ('partial', 'partial')": 1}
+variant: compare only the sub-indexes the claim quotes print
+  dp-024 1602h cited subs ['01h', '02h'] -> differs False
+  dp-025 1A03h cited subs ['01h', '02h', '03h', '04h'] -> differs False

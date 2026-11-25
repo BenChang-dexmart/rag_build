@@ -1,0 +1,7156 @@
+[
+{
+"id": "dl-001",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-002",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-003",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_bad",
+"no_answer_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-004",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-005",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-006",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-007",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_bad",
+"no_answer_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-008",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-009",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-010",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-011",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-012",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-013",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-014",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-015",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-016",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-017",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-018",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-019",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-020",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-021",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-022",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-023",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-024",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-025",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-026",
+"set": "dev_layout",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-027",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-028",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-029",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dl-030",
+"set": "dev_layout",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-001",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-002",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-003",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-004",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-005",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-006",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-007",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-008",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-009",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-010",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-011",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-012",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-013",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-014",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-015",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-016",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-017",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "diagnosis",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-018",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-019",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-020",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-021",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"partial",
+"partial"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-022",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"partial",
+"partial"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-023",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"partial",
+"partial"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-024",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-025",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-026",
+"set": "dev_overlap",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-027",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-028",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-029",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "do-030",
+"set": "dev_overlap",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "du-001",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-002",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-003",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-004",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-005",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-006",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-007",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-008",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-009",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-010",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-011",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-012",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-013",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-014",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-015",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-016",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "selection",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-017",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-018",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-019",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "du-020",
+"set": "dev_unstated",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dt-001",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-002",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-003",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-004",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-005",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-006",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-007",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-008",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-009",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-010",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-011",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-012",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-013",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-014",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-015",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-016",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-017",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-018",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dt-019",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-020",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-021",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-022",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-023",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-024",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-025",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-026",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-027",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-028",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dt-029",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-030",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dt-031",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-032",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-033",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-034",
+"set": "dev_table",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-035",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-036",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-037",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-038",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-039",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dt-040",
+"set": "dev_table",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-001",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-002",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-003",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-004",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-005",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-006",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-007",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-008",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"partial"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-009",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-010",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-011",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-012",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-013",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-014",
+"set": "dev_sibling",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-015",
+"set": "dev_sibling",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-016",
+"set": "dev_sibling",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-017",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-018",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-019",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-020",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-021",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-022",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-023",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-024",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-025",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-026",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-027",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-028",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-029",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-030",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-031",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-032",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-033",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-034",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-035",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-036",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-037",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-038",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-039",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-040",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-041",
+"set": "dev_sibling",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "ds2-042",
+"set": "dev_sibling",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-001",
+"set": "dev_neg",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-002",
+"set": "dev_neg",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-003",
+"set": "dev_neg",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-004",
+"set": "dev_neg",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-005",
+"set": "dev_neg",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-006",
+"set": "dev_neg",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-007",
+"set": "dev_neg",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-008",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_bad",
+"no_answer_bad"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-009",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-010",
+"set": "dev_neg",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-011",
+"set": "dev_neg",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-012",
+"set": "dev_neg",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "selection",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-013",
+"set": "dev_neg",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-014",
+"set": "dev_neg",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-015",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_bad",
+"no_answer_bad"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-016",
+"set": "dev_neg",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "selection",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dn-017",
+"set": "dev_neg",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-018",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-019",
+"set": "dev_neg",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-020",
+"set": "dev_neg",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-021",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-022",
+"set": "dev_neg",
+"fact_gate": "weak_evidence",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-023",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-024",
+"set": "dev_neg",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "selection",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-025",
+"set": "dev_neg",
+"fact_gate": "weak_evidence",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-026",
+"set": "dev_neg",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dn-027",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-028",
+"set": "dev_neg",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-029",
+"set": "dev_neg",
+"fact_gate": "protocol",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-030",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-031",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-032",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-033",
+"set": "dev_neg",
+"fact_gate": "protocol",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-034",
+"set": "dev_neg",
+"fact_gate": "protocol",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-035",
+"set": "dev_neg",
+"fact_gate": "protocol",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-036",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-037",
+"set": "dev_neg",
+"fact_gate": "protocol",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-038",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-039",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dn-040",
+"set": "dev_neg",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-002",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-003",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-005",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-008",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-012",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-013",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-015",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-017",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-019",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-020",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-021",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-022",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-023",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-024",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-026",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"partial"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-029",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-031",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_bad",
+"no_answer_bad"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-033",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-036",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-037",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-041",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-042",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-043",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-046",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-047",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-049",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-050",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-051",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-052",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-053",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-057",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-059",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-060",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-063",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-064",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-068",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-069",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-073",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-074",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-075",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-076",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-081",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-084",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-087",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-089",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-090",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-095",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-096",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-098",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_bad",
+"no_answer_bad"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-099",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-102",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-103",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-104",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-105",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-107",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-111",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-113",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-114",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-116",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-120",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-122",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-124",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-125",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-127",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-128",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-130",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-132",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-133",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-136",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"partial"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-138",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-139",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-140",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-141",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-144",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-148",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-149",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-150",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-153",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-154",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-156",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-157",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-159",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-160",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-163",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-165",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-168",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-173",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-174",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-175",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-178",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-181",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-182",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-183",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-185",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-186",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-189",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-192",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-195",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-196",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-197",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-199",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-202",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-203",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-205",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-208",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-210",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-211",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-212",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-215",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-220",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-221",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-224",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-225",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-227",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-229",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-230",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-231",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-233",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-236",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-239",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": null,
+"expected_gate": "PASS"
+},
+{
+"id": "mvp3-241",
+"set": "dev150",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-242",
+"set": "dev150",
+"fact_gate": "weak_evidence",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-246",
+"set": "dev150",
+"fact_gate": "weak_evidence",
+"fact_status": "clarify",
+"flow": "selection",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-247",
+"set": "dev150",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "selection",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-248",
+"set": "dev150",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-252",
+"set": "dev150",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-255",
+"set": "dev150",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-257",
+"set": "dev150",
+"fact_gate": "weak_evidence",
+"fact_status": "clarify",
+"flow": "selection",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-258",
+"set": "dev150",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "selection",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-260",
+"set": "dev150",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-264",
+"set": "dev150",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-265",
+"set": "dev150",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-266",
+"set": "dev150",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-269",
+"set": "dev150",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": null,
+"expected_gate": "CLARIFY"
+},
+{
+"id": "mvp3-271",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "business",
+"status": "answer",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-274",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "business",
+"status": "answer",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-275",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-278",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-280",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-282",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-283",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-285",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-286",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-287",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-289",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-291",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-292",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-294",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-297",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "mvp3-298",
+"set": "dev150",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "handoff",
+"status": "abstain",
+"judges": [
+"no_answer_ok",
+"no_answer_ok"
+],
+"type": null,
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "g3d-001",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-002",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-003",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-004",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-005",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-006",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-007",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-008",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-009",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-010",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-011",
+"set": "dev_g3",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-012",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-013",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-014",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-015",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-016",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-017",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-018",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "diagnosis",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-019",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-020",
+"set": "dev_g3",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-021",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-022",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_bad",
+"no_answer_bad"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-023",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-024",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-025",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-026",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-027",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-028",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-029",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g3d-030",
+"set": "dev_g3",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-001",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-002",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-003",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-004",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-005",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-006",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-007",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-008",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-009",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-010",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-011",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-012",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-013",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-014",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-015",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-016",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-017",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-018",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "diagnosis",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-019",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-020",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-021",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-022",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-023",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-024",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-025",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-026",
+"set": "dev_g4",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-027",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-028",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-029",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g4d-030",
+"set": "dev_g4",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g5d-001",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-002",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-003",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-004",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-005",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-006",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-007",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g5d-008",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g5d-009",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g5d-010",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g5d-011",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g5d-012",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g5d-013",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g5d-014",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-015",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-016",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-017",
+"set": "dev_g5",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-018",
+"set": "dev_g5",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-019",
+"set": "dev_g5",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "fact",
+"expected_gate": null
+},
+{
+"id": "g5d-020",
+"set": "dev_g5",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "g5d-021",
+"set": "dev_g5",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "finish",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "reasoning",
+"expected_gate": null
+},
+{
+"id": "dp-001",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-002",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-003",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-004",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-005",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-006",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-007",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-008",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-009",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-010",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"partial"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-011",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-012",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-013",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-014",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-015",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-016",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-017",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-018",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-019",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-020",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-021",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-022",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-023",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-024",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-025",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"partial",
+"partial"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dp-026",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_bad",
+"no_answer_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-027",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-028",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-029",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-030",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-031",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-032",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-033",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-034",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-035",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-036",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-037",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-038",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-039",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-040",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-041",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-042",
+"set": "dev_proto",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-043",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-044",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"partial",
+"partial"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-045",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-046",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-047",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-048",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-049",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-050",
+"set": "dev_proto",
+"fact_gate": "multi_product",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-051",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"partial",
+"partial"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-052",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-053",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-054",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-055",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-056",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-057",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-058",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-059",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-060",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-061",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"partial",
+"partial"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-062",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "finish",
+"status": "abstain",
+"judges": [
+"no_answer_bad",
+"no_answer_bad"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-063",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"partial",
+"partial"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-064",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-065",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-066",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-067",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-068",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"correct",
+"correct"
+],
+"type": "fact",
+"expected_gate": "PASS"
+},
+{
+"id": "dp-069",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "abstain",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dp-070",
+"set": "dev_proto",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dp-071",
+"set": "dev_proto",
+"fact_gate": "product_off",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dp-072",
+"set": "dev_proto",
+"fact_gate": null,
+"fact_status": "answer",
+"flow": "finish",
+"status": "answer",
+"judges": [
+"wrong",
+"wrong"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dp-073",
+"set": "dev_proto",
+"fact_gate": "protocol",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_bad",
+"clarify_bad"
+],
+"type": "no_data",
+"expected_gate": "ABSTAIN"
+},
+{
+"id": "dp-074",
+"set": "dev_proto",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dp-075",
+"set": "dev_proto",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dp-076",
+"set": "dev_proto",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dp-077",
+"set": "dev_proto",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+},
+{
+"id": "dp-078",
+"set": "dev_proto",
+"fact_gate": "series_differs",
+"fact_status": "clarify",
+"flow": "ask_product",
+"status": "clarify",
+"judges": [
+"clarify_ok",
+"clarify_ok"
+],
+"type": "fact",
+"expected_gate": "CLARIFY"
+}
+]

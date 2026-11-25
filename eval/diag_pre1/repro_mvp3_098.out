@@ -1,0 +1,11 @@
+'2: Wig-wag' -> ('dev-um-zh', 19, 19)
+'| 02-25 | 油門類型 | 0218h | 3E18h | 0: Single-ended<br>1: Single-ended re' -> ('dev-um-zh', 19, 19)
+'描述=0: Single-ended<br>1: Single-ended reverse<br>2: Wig-wag<br>3: Wig-' -> quote not in passage
+'02-25 Throttle type 2: Wig-wag' -> quote not in passage
+'| 02-25 | Throttle Type | 0218h | 3E18h |' -> quote not in passage
+passage 3 block as the model saw it:
+[3] DEV( I04 )系列雙通道馬達驅動器使用手冊 / 4.4.1. 使用速度模式的參數設定 (pages 19-19)
+[適用：DEV 產品手冊]
+| ID | 欄位名稱 | 暫存器（十六進位） / EEP | 暫存器（十六進位） / RAM | 描述 | 預設 | 生效 | 模式 |
+| 02-25 | 油門類型 | 0218h | 3E18h | 0: Single-ended<br>1: Single-ended reverse<br>2: Wig-wag<br>3: Wig-wag reverse<br>4: Unipolar | 0 | C | S/D |
+ID=02-25；欄位名稱=油門類型；暫存器（十六進位） / EEP=0218h；暫存器（十六進位） / RAM=3E18h；描述=0: Single-ended<br>1: Single-ended reverse<br>2: Wig-wag<br>3: Wig-wag reverse<br>4: Unipolar；預設=0；生效=C；模式=S/D

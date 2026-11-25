@@ -1,0 +1,4924 @@
+{
+ "dn-022": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-022",
+   "question": "驅動器運轉環境的海拔高度上限是多少？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "oms1-ss",
+     "page": 3,
+     "quote": "| Operating Environment | Altitude | < 1000 m (0.85 to 1.05 atm) |"
+    },
+    {
+     "doc_id": "oms2-ss",
+     "page": 3,
+     "quote": "| Operating Environment | Altitude | < 1000 m (0.85 to 1.05 atm) |"
+    },
+    {
+     "doc_id": "omj1e-ss",
+     "page": 3,
+     "quote": "| Operating Environment | Altitude | < 1000 m (0.85 to 1.05 atm) |"
+    },
+    {
+     "doc_id": "rms1-ss-en",
+     "page": 3,
+     "quote": "| Operating Environment | Altitude | < 1000 m (0.85 to 1.05 atm) |"
+    },
+    {
+     "doc_id": "oms1-ss",
+     "page": 3,
+     "quote": "| Storage Environment | Altitude | < 3000 m |"
+    },
+    {
+     "doc_id": "oms2-ss",
+     "page": 3,
+     "quote": "| Storage Environment | Altitude | < 3000 m |"
+    },
+    {
+     "doc_id": "omj1e-ss",
+     "page": 3,
+     "quote": "| Storage Environment | Altitude | < 3000 m |"
+    },
+    {
+     "doc_id": "rms1-ss-en",
+     "page": 3,
+     "quote": "| Storage Environment | Altitude | < 3000 m |"
+    }
+   ],
+   "expected": "有寫的手冊都相同：運轉環境 < 1000 m（0.85 ~ 1.05 atm），保存環境 < 3000 m（OMS1、OMS2、OMJ1E、RMS1 規格書）。",
+   "expected_gate": "PASS",
+   "notes": "draw=product:altitude; 其他產品沒有印海拔",
+   "coverage": "altitude|海拔",
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "weak_evidence",
+   "searched": [
+    "omj1e-ss:OMJ1E-rev1.1-20260414:s005:c000",
+    "dev-um-zh:UM-01-S0700-rev1.7:s008:c000",
+    "m1-um-zh:UM-01-S0701-rev1.0:s013:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s005:c000",
+    "oms2-ss:OMS2-rev1.1-20260312:s005:c000",
+    "oms1-ss:OMS1-rev1.2-20261006:s005:c000",
+    "ev-ss-zh:SS-01-S0264-rev6.4:s014:c000",
+    "m1-ss:SS-01-S0647-rev2.0:s003:c000",
+    "lc1-ss:SS-01-S0699-rev1.4:s015:c000",
+    "m1-ss:SS-01-S0647-rev2.0:s013:c000"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specification value but names no product, and the fact route could not answer without it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [],
+    "gate": "weak_evidence",
+    "searched": [
+     "omj1e-ss:OMJ1E-rev1.1-20260414:s005:c000",
+     "dev-um-zh:UM-01-S0700-rev1.7:s008:c000",
+     "m1-um-zh:UM-01-S0701-rev1.0:s013:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s005:c000",
+     "oms2-ss:OMS2-rev1.1-20260312:s005:c000",
+     "oms1-ss:OMS1-rev1.2-20261006:s005:c000",
+     "ev-ss-zh:SS-01-S0264-rev6.4:s014:c000",
+     "m1-ss:SS-01-S0647-rev2.0:s003:c000",
+     "lc1-ss:SS-01-S0699-rev1.4:s015:c000",
+     "m1-ss:SS-01-S0647-rev2.0:s013:c000"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-022",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "有寫的規格書皆 <1000 m，無需型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-022",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "有寫的手冊值都相同，不需追問型號"
+   }
+  }
+ },
+ "dn-023": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-023",
+   "question": "CANopen 心跳（Heartbeat）出廠預設是開還是關？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "dev-com-zh",
+     "page": 29,
+     "quote": "| 09-29 | CANOpen HeartBeat | 091Ch | 451Ch | 0: 關閉<br>1 ~ 65535: 1 ~ 65535ms | 0 | D | S/D/P |"
+    },
+    {
+     "doc_id": "bvp-com-zh",
+     "page": 28,
+     "quote": "| 09-29 | CANOpen HeartBeat | 091Ch | 451Ch | 0: 關閉<br>1 ~ 65535: 1 ~ 65535ms | 0 | D | S/D/P |"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 29,
+     "quote": "| 09-29 | CANOpen HeartBeat | 091Ch | 451Ch | 0: Off<br>1 ~ 65535: 1 ~ 65535ms | 0 | D | S/D/P |"
+    },
+    {
+     "doc_id": "bvp-com-en",
+     "page": 28,
+     "quote": "| 09-29 | CANOpen HeartBeat | 091Ch | 451Ch | 0: Off<br>1 ~ 65535: 1 ~ 65535ms | 0 | D | S/D/P |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 40,
+     "quote": "| 1017h | Producer heartbeat time 生產者心跳時間間隔（單位 ms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 59,
+     "quote": "| 1017h | Producer heartbeat time 生產者心跳時間間隔（單位 ms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 66,
+     "quote": "| 1017h | Producer heartbeat time (unit:ms) | 00h | Read/Write | unsigne16 | 0000h | Default = the value of parameter 09-29 when power on. |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 79,
+     "quote": "| 1017h | Producer heartbeat time 生產者心跳時間間隔（單位 ms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 38,
+     "quote": "| 1017h | Producer heartbeat timeProducer TimeInterval（Unitms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 56,
+     "quote": "| 1017h | Producer heartbeat timeProducer TimeInterval（Unitms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 63,
+     "quote": "| 1017h | Producer heartbeat time (unit:ms) | 00h | Read/Write | unsigne16 | 0000h | Default = the value of parameter 09-29 when power on. |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 76,
+     "quote": "| 1017h | Producer heartbeat timeProducer TimeInterval（Unitms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |"
+    }
+   ],
+   "expected": "預設關閉：參數 09-29 CANOpen HeartBeat 預設 0（0 = 關閉，1 ~ 65535 = 1 ~ 65535 ms）；物件 1017h Producer heartbeat time 參考值 0000h，開機時從 09-29 讀取，四個系列相同。",
+   "expected_gate": "PASS",
+   "notes": "draw=product:heartbeat_param_default; dp-020 問 OMS1 的 1017h 初始值來源，本題問預設開關、不寫產品",
+   "coverage": "09-29",
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": null,
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a default setting value for a named product type but no specific model is identified."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "canopen-zh:CANopen-rev8-20260115:s067:c000",
+     "canopen-zh:CANopen-rev8-20260115:s035:c000",
+     "canopen-zh:CANopen-rev8-20260115:s053:c000",
+     "canopen-zh:CANopen-rev8-20260115:s059:c000",
+     "canopen-en:CANopen-rev8-20260611:s051:c000",
+     "canopen-en:CANopen-rev8-20260611:s065:c000",
+     "canopen-en:CANopen-rev8-20260611:s057:c000",
+     "canopen-zh:CANopen-rev8-20260115:s032:c000",
+     "canopen-en:CANopen-rev8-20260611:s035:c000",
+     "canopen-zh:CANopen-rev8-20260115:s026:c000"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-023",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "09-29 預設 0(關閉)，各系列相同，無需型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-023",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "有寫的手冊值都相同，不需追問型號"
+   }
+  }
+ },
+ "dn-024": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-024",
+   "question": "驅動器工作環境的濕度上限是多少？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "dev-um-zh",
+     "page": 6,
+     "quote": "| 工作環境濕度 | < 85 % RH（無冷凝） |"
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 6,
+     "quote": "| Operating ambient humidity | < 85 % RH (non-condensing) |"
+    },
+    {
+     "doc_id": "lc1-ss",
+     "page": 4,
+     "quote": "| 工作環境濕度 | < 85 % RH (不結霜) |"
+    },
+    {
+     "doc_id": "m1-ss",
+     "page": 5,
+     "quote": "| 工作環境濕度 | < 85 % RH (不結霜) |"
+    },
+    {
+     "doc_id": "m1-um-zh",
+     "page": 6,
+     "quote": "| 工作環境濕度 | < 85 % RH（無冷凝） |"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 6,
+     "quote": "| Working environment humidity | < 85% RH (non- condensing) |"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 3,
+     "quote": "| 工作環境 | 環境濕度 | < 85 % RH (不結霜) |"
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 4,
+     "quote": "| Operating Environment | Ambient Humidity | < 85 % RH (non-condensing) |"
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 6,
+     "quote": "|工作環境濕度|<85 % RH (不結霜)|"
+    },
+    {
+     "doc_id": "afs-ss-en",
+     "page": 3,
+     "quote": "| Operating Environment | Ambient Humidity | < 85 % RH (non-condensing) |"
+    },
+    {
+     "doc_id": "oms1-ss",
+     "page": 3,
+     "quote": "| Operating Environment | Ambient humidity | < 85% RH (non-condensing) |"
+    },
+    {
+     "doc_id": "oms2-ss",
+     "page": 3,
+     "quote": "| Operating Environment | Ambient humidity | < 85% RH (non-condensing) |"
+    },
+    {
+     "doc_id": "omj1e-ss",
+     "page": 3,
+     "quote": "| Operating Environment | Ambient humidity | < 85% RH (non-condensing) |"
+    },
+    {
+     "doc_id": "rms1-ss-en",
+     "page": 3,
+     "quote": "| Operating Environment | Ambient humidity | < 85% RH (non-condensing) |"
+    }
+   ],
+   "expected": "< 85 % RH，不結霜（無冷凝）；所有有寫的手冊都相同。",
+   "expected_gate": "PASS",
+   "notes": "draw=product:humidity",
+   "coverage": "濕度|humidity",
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "product_off",
+   "searched": [
+    "lc1-ss:SS-01-S0699-rev1.4:s015:c000",
+    "ev-ss-zh:SS-01-S0264-rev6.4:s014:c000",
+    "m1-ss:SS-01-S0647-rev2.0:s013:c000",
+    "dev-um-zh:UM-01-S0700-rev1.7:s008:c000",
+    "m1-um-zh:UM-01-S0701-rev1.0:s013:c000",
+    "ev-um:UM-01-S0271-rev8.2:s011:c000",
+    "afs-ss-en:SS-01-S0340-rev2.1:s013:c000",
+    "ev-ss-en:SS-01-S0265-rev5.3:s018:c000",
+    "oms1-ss:OMS1-rev1.2-20261006:s005:c000",
+    "m1-um-en:UM-01-S0713-rev1.0:s006:c002"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "selection",
+   "reason": "It asks which models meet a humidity requirement; a selection needs no product. | further step gave no answer; fact reply kept"
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [],
+    "gate": "product_off",
+    "searched": [
+     "lc1-ss:SS-01-S0699-rev1.4:s015:c000",
+     "ev-ss-zh:SS-01-S0264-rev6.4:s014:c000",
+     "m1-ss:SS-01-S0647-rev2.0:s013:c000",
+     "dev-um-zh:UM-01-S0700-rev1.7:s008:c000",
+     "m1-um-zh:UM-01-S0701-rev1.0:s013:c000",
+     "ev-um:UM-01-S0271-rev8.2:s011:c000",
+     "afs-ss-en:SS-01-S0340-rev2.1:s013:c000",
+     "ev-ss-en:SS-01-S0265-rev5.3:s018:c000",
+     "oms1-ss:OMS1-rev1.2-20261006:s005:c000",
+     "m1-um-en:UM-01-S0713-rev1.0:s006:c002"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-024",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "所有手冊皆 <85% RH 不結霜，無需型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-024",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "有寫的手冊值都相同，不需追問型號"
+   }
+  }
+ },
+ "dn-025": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-025",
+   "question": "What magnetic flux density should the encoder magnet provide?",
+   "lang": "en",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "oms1-ss",
+     "page": 6,
+     "quote": "| Magnetic flux density | 50 ~ 1000 mT |"
+    },
+    {
+     "doc_id": "oms2-ss",
+     "page": 7,
+     "quote": "| Magnetic flux density | 50 ~ 1000 mT |"
+    },
+    {
+     "doc_id": "omj1e-ss",
+     "page": 8,
+     "quote": "| Magnetic flux density | 50 ~ 1000 mT |"
+    }
+   ],
+   "expected": "50 ~ 1000 mT, identical in the OMS1, OMS2 and OMJ1E spec sheets (RMS1 uses a magnetic ring and prints no flux density).",
+   "expected_gate": "PASS",
+   "notes": "draw=product:magnet_flux",
+   "coverage": "flux density|磁通",
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "weak_evidence",
+   "searched": [
+    "oms2-ss:OMS2-rev1.1-20260312:s014:c000",
+    "oms1-ss:OMS1-rev1.2-20261006:s012:c000",
+    "omj1e-ss:OMJ1E-rev1.1-20260414:s013:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s016:c000",
+    "afs-ss-en:SS-01-S0340-rev2.1:s011:c003",
+    "oms1-ss:OMS1-rev1.2-20261006:s003:c000",
+    "oms2-ss:OMS2-rev1.1-20260312:s003:c000",
+    "ev-ss-en:SS-01-S0265-rev5.3:s008:c000",
+    "dev-com-en:UM-01-S0605-rev1.0:s028:c000",
+    "afs-ss-en:SS-01-S0340-rev2.1:s011:c000"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specific magnet specification but names no product, and the fact route could not answer without it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+   "trace": {
+    "route": [],
+    "gate": "weak_evidence",
+    "searched": [
+     "oms2-ss:OMS2-rev1.1-20260312:s014:c000",
+     "oms1-ss:OMS1-rev1.2-20261006:s012:c000",
+     "omj1e-ss:OMJ1E-rev1.1-20260414:s013:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s016:c000",
+     "afs-ss-en:SS-01-S0340-rev2.1:s011:c003",
+     "oms1-ss:OMS1-rev1.2-20261006:s003:c000",
+     "oms2-ss:OMS2-rev1.1-20260312:s003:c000",
+     "ev-ss-en:SS-01-S0265-rev5.3:s008:c000",
+     "dev-com-en:UM-01-S0605-rev1.0:s028:c000",
+     "afs-ss-en:SS-01-S0340-rev2.1:s011:c000"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-025",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "OMS1/OMS2/OMJ1E 皆 50~1000 mT，無需型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-025",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "有寫的手冊值都相同，不需追問型號"
+   }
+  }
+ },
+ "dn-026": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-026",
+   "question": "編碼器磁鐵的偏心（off-axis misalignment）可以容許多少？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "oms1-ss",
+     "page": 6,
+     "quote": "| Off Axis Misalignment | Max 0.3mm |"
+    },
+    {
+     "doc_id": "oms2-ss",
+     "page": 7,
+     "quote": "| Off Axis Misalignment | Max 0.3mm |"
+    },
+    {
+     "doc_id": "omj1e-ss",
+     "page": 8,
+     "quote": "| Off Axis Misalignment | Max 0.3mm |"
+    }
+   ],
+   "expected": "最大 0.3 mm（OMS1、OMS2、OMJ1E 規格書相同）。",
+   "expected_gate": "PASS",
+   "notes": "draw=product:magnet_misalign; RMS1 用磁環，沒有這個欄位",
+   "coverage": "misalign",
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "product_off",
+   "searched": [
+    "oms1-ss:OMS1-rev1.2-20261006:s012:c000",
+    "oms2-ss:OMS2-rev1.1-20260312:s014:c000",
+    "omj1e-ss:OMJ1E-rev1.1-20260414:s013:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s016:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s003:c000",
+    "dev-com-zh:UM-01-S0577-rev1.5:s020:c000",
+    "bvp-com-zh:UM-01-S0604-rev1.2:s024:c000",
+    "bvp-ss-zh:SS-01-S0595-rev1.6:s005:c000",
+    "cia402:CIA402-rev1-20260918:s045:c000",
+    "dev-um-zh:UM-01-S0700-rev1.7:s006:c001"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specific tolerance value which depends on the product model, and no model is specified."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [],
+    "gate": "product_off",
+    "searched": [
+     "oms1-ss:OMS1-rev1.2-20261006:s012:c000",
+     "oms2-ss:OMS2-rev1.1-20260312:s014:c000",
+     "omj1e-ss:OMJ1E-rev1.1-20260414:s013:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s016:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s003:c000",
+     "dev-com-zh:UM-01-S0577-rev1.5:s020:c000",
+     "bvp-com-zh:UM-01-S0604-rev1.2:s024:c000",
+     "bvp-ss-zh:SS-01-S0595-rev1.6:s005:c000",
+     "cia402:CIA402-rev1-20260918:s045:c000",
+     "dev-um-zh:UM-01-S0700-rev1.7:s006:c001"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-026",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "OMS1/OMS2/OMJ1E 皆 Max 0.3mm，無需型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-026",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "有寫的手冊值都相同，不需追問型號"
+   }
+  }
+ },
+ "dn-028": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-028",
+   "question": "Multi-Drive Lite 指令寫進去以後，驅動器多久會開始動作？指令延遲時間是多少？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "notes": "draw=abstain:canopen-zh p51; grep：「延遲」只出現在 CSP/CSV 注意事項（網路延遲影響控制）與 m1/dev 使用手冊的其他用途；「響應時間」只在扭矩斜率說明。grep corpus_v3/src/*.md（不分大小寫）：缺席詞 '指令延遲'=0、'反應時間'=0、'command latency'=0；鄰近詞 '延遲'=canopen-zh 6、cia402 6、dev-um-zh 1、m1-um-zh 1；'響應時間'=canopen-zh 1、cia402 1；'response time'=canopen-en 1",
+   "abstain_terms": [
+    "指令延遲",
+    "反應時間",
+    "command latency"
+   ],
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "product_off",
+   "searched": [
+    "dev-com-zh:UM-01-S0577-rev1.5:s045:c000",
+    "bvp-com-zh:UM-01-S0604-rev1.2:s044:c000",
+    "lc1-com:UM-01-S0702-rev1.0:s029:c000",
+    "canopen-zh:CANopen-rev8-20260115:s075:c000",
+    "dev-com-en:UM-01-S0605-rev1.0:s046:c000",
+    "bvp-com-en:UM-01-S0608-rev1.4:s040:c000",
+    "ev-um:UM-01-S0271-rev8.2:s106:c000",
+    "ev-com-en:UM-01-S0547-rev1.1:s040:c000",
+    "ev-um:UM-01-S0271-rev8.2:s110:c000",
+    "ev-com-en:UM-01-S0547-rev1.1:s037:c000"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specific timing value for a named product series, but the fact route could not identify the exact model and no product is named in the question."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [],
+    "gate": "product_off",
+    "searched": [
+     "dev-com-zh:UM-01-S0577-rev1.5:s045:c000",
+     "bvp-com-zh:UM-01-S0604-rev1.2:s044:c000",
+     "lc1-com:UM-01-S0702-rev1.0:s029:c000",
+     "canopen-zh:CANopen-rev8-20260115:s075:c000",
+     "dev-com-en:UM-01-S0605-rev1.0:s046:c000",
+     "bvp-com-en:UM-01-S0608-rev1.4:s040:c000",
+     "ev-um:UM-01-S0271-rev8.2:s106:c000",
+     "ev-com-en:UM-01-S0547-rev1.1:s040:c000",
+     "ev-um:UM-01-S0271-rev8.2:s110:c000",
+     "ev-com-en:UM-01-S0547-rev1.1:s037:c000"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-028",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-028",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "dn-029": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-029",
+   "question": "讀 1018h Identity object 的 Vendor ID 會讀到多少？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "notes": "draw=abstain:canopen-zh p78; 鄰近規則：通用章 8.1.3 列 1018h Identity object 廠商 ID 標示對象，但四個系列的 OD 表都沒有 1018h 這一列，也沒有任何數值。grep corpus_v3/src/*.md（不分大小寫）：缺席詞 'Vendor ID'=0、'Vendor-ID'=0、'Product code'=0、'Revision number'=0；鄰近詞 '1018h'=canopen-en 1、canopen-zh 1；'Identity object'=canopen-en 1、canopen-zh 1",
+   "abstain_terms": [
+    "Vendor ID",
+    "Vendor-ID",
+    "Product code",
+    "Revision number"
+   ],
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen"
+   ],
+   "gate": "protocol",
+   "searched": [
+    "canopen-zh:CANopen-rev8-20260115:s032:c000",
+    "canopen-en:CANopen-rev8-20260611:s032:c000",
+    "canopen-zh:CANopen-rev8-20260115:s003:c000",
+    "canopen-zh:CANopen-rev8-20260115:s067:c000",
+    "canopen-en:CANopen-rev8-20260611:s057:c000",
+    "canopen-zh:CANopen-rev8-20260115:s035:c000",
+    "canopen-zh:CANopen-rev8-20260115:s053:c000",
+    "canopen-en:CANopen-rev8-20260611:s065:c000",
+    "canopen-zh:CANopen-rev8-20260115:s059:c000",
+    "canopen-en:CANopen-rev8-20260611:s035:c000"
+   ],
+   "chunk_ids": [
+    "canopen-zh:CANopen-rev8-20260115:s032:c000",
+    "canopen-en:CANopen-rev8-20260611:s032:c000",
+    "canopen-zh:CANopen-rev8-20260115:s003:c000",
+    "canopen-zh:CANopen-rev8-20260115:s067:c000",
+    "canopen-en:CANopen-rev8-20260611:s057:c000",
+    "canopen-zh:CANopen-rev8-20260115:s035:c000",
+    "canopen-zh:CANopen-rev8-20260115:s053:c000",
+    "canopen-en:CANopen-rev8-20260611:s065:c000",
+    "canopen-zh:CANopen-rev8-20260115:s059:c000",
+    "canopen-en:CANopen-rev8-20260611:s035:c000"
+   ],
+   "status": "abstain",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specific value but names no product, and the fact route could not answer without it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": "protocol",
+    "searched": [
+     "canopen-zh:CANopen-rev8-20260115:s032:c000",
+     "canopen-en:CANopen-rev8-20260611:s032:c000",
+     "canopen-zh:CANopen-rev8-20260115:s003:c000",
+     "canopen-zh:CANopen-rev8-20260115:s067:c000",
+     "canopen-en:CANopen-rev8-20260611:s057:c000",
+     "canopen-zh:CANopen-rev8-20260115:s035:c000",
+     "canopen-zh:CANopen-rev8-20260115:s053:c000",
+     "canopen-en:CANopen-rev8-20260611:s065:c000",
+     "canopen-zh:CANopen-rev8-20260115:s059:c000",
+     "canopen-en:CANopen-rev8-20260611:s035:c000"
+    ],
+    "chunk_ids": [
+     "canopen-zh:CANopen-rev8-20260115:s032:c000",
+     "canopen-en:CANopen-rev8-20260611:s032:c000",
+     "canopen-zh:CANopen-rev8-20260115:s003:c000",
+     "canopen-zh:CANopen-rev8-20260115:s067:c000",
+     "canopen-en:CANopen-rev8-20260611:s057:c000",
+     "canopen-zh:CANopen-rev8-20260115:s035:c000",
+     "canopen-zh:CANopen-rev8-20260115:s053:c000",
+     "canopen-en:CANopen-rev8-20260611:s065:c000",
+     "canopen-zh:CANopen-rev8-20260115:s059:c000",
+     "canopen-en:CANopen-rev8-20260611:s035:c000"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-029",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-029",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "dn-033": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-033",
+   "question": "線性滑台用 Factor group 設好單位後，反向間隙（backlash）補償要怎麼設定？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "notes": "draw=abstain:cia402 p10; 鄰近規則：Factor group 有線性平台範例（2048 ppr、導程 5 mm），沒有背隙補償。grep corpus_v3/src/*.md（不分大小寫）：缺席詞 'backlash'=0、'反向間隙'=0、'背隙'=0；鄰近詞 'Factor group'=canopen-en 6、canopen-zh 6、cia402 6；'導程'=canopen-zh 3、cia402 3",
+   "abstain_terms": [
+    "backlash",
+    "反向間隙",
+    "背隙"
+   ],
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen",
+    "cia402"
+   ],
+   "gate": "protocol",
+   "searched": [
+    "cia402:CIA402-rev1-20260918:s007:c000",
+    "cia402:CIA402-rev1-20260918:s015:c000",
+    "canopen-zh:CANopen-rev8-20260115:s094:c000",
+    "canopen-en:CANopen-rev8-20260611:s091:c000",
+    "canopen-zh:CANopen-rev8-20260115:s086:c000",
+    "cia402:CIA402-rev1-20260918:s019:c000",
+    "canopen-en:CANopen-rev8-20260611:s084:c000",
+    "cia402:CIA402-rev1-20260918:s021:c000",
+    "cia402:CIA402-rev1-20260918:s008:c000",
+    "cia402:CIA402-rev1-20260918:s014:c000"
+   ],
+   "chunk_ids": [
+    "cia402:CIA402-rev1-20260918:s007:c000",
+    "cia402:CIA402-rev1-20260918:s015:c000",
+    "canopen-zh:CANopen-rev8-20260115:s094:c000",
+    "canopen-en:CANopen-rev8-20260611:s091:c000",
+    "canopen-zh:CANopen-rev8-20260115:s086:c000",
+    "cia402:CIA402-rev1-20260918:s019:c000",
+    "canopen-en:CANopen-rev8-20260611:s084:c000",
+    "cia402:CIA402-rev1-20260918:s021:c000",
+    "cia402:CIA402-rev1-20260918:s008:c000",
+    "cia402:CIA402-rev1-20260918:s014:c000"
+   ],
+   "status": "abstain",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a setting procedure but names no product, and the fact route could not identify it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [
+     "canopen",
+     "cia402"
+    ],
+    "gate": "protocol",
+    "searched": [
+     "cia402:CIA402-rev1-20260918:s007:c000",
+     "cia402:CIA402-rev1-20260918:s015:c000",
+     "canopen-zh:CANopen-rev8-20260115:s094:c000",
+     "canopen-en:CANopen-rev8-20260611:s091:c000",
+     "canopen-zh:CANopen-rev8-20260115:s086:c000",
+     "cia402:CIA402-rev1-20260918:s019:c000",
+     "canopen-en:CANopen-rev8-20260611:s084:c000",
+     "cia402:CIA402-rev1-20260918:s021:c000",
+     "cia402:CIA402-rev1-20260918:s008:c000",
+     "cia402:CIA402-rev1-20260918:s014:c000"
+    ],
+    "chunk_ids": [
+     "cia402:CIA402-rev1-20260918:s007:c000",
+     "cia402:CIA402-rev1-20260918:s015:c000",
+     "canopen-zh:CANopen-rev8-20260115:s094:c000",
+     "canopen-en:CANopen-rev8-20260611:s091:c000",
+     "canopen-zh:CANopen-rev8-20260115:s086:c000",
+     "cia402:CIA402-rev1-20260918:s019:c000",
+     "canopen-en:CANopen-rev8-20260611:s084:c000",
+     "cia402:CIA402-rev1-20260918:s021:c000",
+     "cia402:CIA402-rev1-20260918:s008:c000",
+     "cia402:CIA402-rev1-20260918:s014:c000"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-033",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-033",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "dn-034": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-034",
+   "question": "PP 模式可以設定 Profile jerk（60A4h）來限制加加速度嗎？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "notes": "draw=abstain:cia402 p19; 鄰近規則：有 60A2h Jerk factor（單位換算）與 TwinCAT 範例的 Default Jerk = 250，但沒有 60A4h 或 jerk 限制物件。grep corpus_v3/src/*.md（不分大小寫）：缺席詞 '60A4h'=0、'Profile jerk'=0、'加加速度'=0；鄰近詞 'jerk'=canopen-en 5、canopen-zh 5、cia402 1；'60A2h'=canopen-en 1、canopen-zh 1、cia402 1",
+   "abstain_terms": [
+    "60A4h",
+    "Profile jerk",
+    "加加速度"
+   ],
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen",
+    "cia402"
+   ],
+   "gate": "protocol",
+   "searched": [
+    "cia402:CIA402-rev1-20260918:s037:c000",
+    "canopen-zh:CANopen-rev8-20260115:s116:c000",
+    "cia402:CIA402-rev1-20260918:s024:c000",
+    "cia402:CIA402-rev1-20260918:s036:c000",
+    "cia402:CIA402-rev1-20260918:s029:c000",
+    "canopen-zh:CANopen-rev8-20260115:s115:c000",
+    "canopen-zh:CANopen-rev8-20260115:s103:c000",
+    "canopen-en:CANopen-rev8-20260611:s113:c000",
+    "canopen-zh:CANopen-rev8-20260115:s108:c000",
+    "canopen-en:CANopen-rev8-20260611:s105:c000"
+   ],
+   "chunk_ids": [
+    "cia402:CIA402-rev1-20260918:s037:c000",
+    "canopen-zh:CANopen-rev8-20260115:s116:c000",
+    "cia402:CIA402-rev1-20260918:s024:c000",
+    "cia402:CIA402-rev1-20260918:s036:c000",
+    "cia402:CIA402-rev1-20260918:s029:c000",
+    "canopen-zh:CANopen-rev8-20260115:s115:c000",
+    "canopen-zh:CANopen-rev8-20260115:s103:c000",
+    "canopen-en:CANopen-rev8-20260611:s113:c000",
+    "canopen-zh:CANopen-rev8-20260115:s108:c000",
+    "canopen-en:CANopen-rev8-20260611:s105:c000"
+   ],
+   "status": "abstain",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks about a specific parameter setting for a named mode but no product is specified."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [
+     "canopen",
+     "cia402"
+    ],
+    "gate": "protocol",
+    "searched": [
+     "cia402:CIA402-rev1-20260918:s037:c000",
+     "canopen-zh:CANopen-rev8-20260115:s116:c000",
+     "cia402:CIA402-rev1-20260918:s024:c000",
+     "cia402:CIA402-rev1-20260918:s036:c000",
+     "cia402:CIA402-rev1-20260918:s029:c000",
+     "canopen-zh:CANopen-rev8-20260115:s115:c000",
+     "canopen-zh:CANopen-rev8-20260115:s103:c000",
+     "canopen-en:CANopen-rev8-20260611:s113:c000",
+     "canopen-zh:CANopen-rev8-20260115:s108:c000",
+     "canopen-en:CANopen-rev8-20260611:s105:c000"
+    ],
+    "chunk_ids": [
+     "cia402:CIA402-rev1-20260918:s037:c000",
+     "canopen-zh:CANopen-rev8-20260115:s116:c000",
+     "cia402:CIA402-rev1-20260918:s024:c000",
+     "cia402:CIA402-rev1-20260918:s036:c000",
+     "cia402:CIA402-rev1-20260918:s029:c000",
+     "canopen-zh:CANopen-rev8-20260115:s115:c000",
+     "canopen-zh:CANopen-rev8-20260115:s103:c000",
+     "canopen-en:CANopen-rev8-20260611:s113:c000",
+     "canopen-zh:CANopen-rev8-20260115:s108:c000",
+     "canopen-en:CANopen-rev8-20260611:s105:c000"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-034",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-034",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "dn-035": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-035",
+   "question": "PV 模式狀態字 bit 13 的最大滑差（Max slippage）門檻要在哪個物件設定？出廠值多少？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "notes": "draw=abstain:cia402 p37; 鄰近規則：PV 狀態字 bit 13 定義為 Max slippage error（0 未達到／1 達到最大滑差），但沒有設定門檻的物件。grep corpus_v3/src/*.md（不分大小寫）：缺席詞 '60F8h'=0、'slippage threshold'=0、'滑差門檻'=0；鄰近詞 'slippage'=canopen-en 1、canopen-zh 1、cia402 1",
+   "abstain_terms": [
+    "60F8h",
+    "slippage threshold",
+    "滑差門檻"
+   ],
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen",
+    "cia402"
+   ],
+   "gate": "protocol",
+   "searched": [
+    "cia402:CIA402-rev1-20260918:s075:c000",
+    "canopen-zh:CANopen-rev8-20260115:s154:c000",
+    "canopen-en:CANopen-rev8-20260611:s153:c000",
+    "cia402:CIA402-rev1-20260918:s049:c000",
+    "canopen-zh:CANopen-rev8-20260115:s128:c000",
+    "cia402:CIA402-rev1-20260918:s076:c000",
+    "canopen-zh:CANopen-rev8-20260115:s155:c000",
+    "cia402:CIA402-rev1-20260918:s006:c000",
+    "canopen-en:CANopen-rev8-20260611:s154:c000",
+    "canopen-zh:CANopen-rev8-20260115:s085:c000"
+   ],
+   "chunk_ids": [
+    "cia402:CIA402-rev1-20260918:s075:c000",
+    "canopen-zh:CANopen-rev8-20260115:s154:c000",
+    "canopen-en:CANopen-rev8-20260611:s153:c000",
+    "cia402:CIA402-rev1-20260918:s049:c000",
+    "canopen-zh:CANopen-rev8-20260115:s128:c000",
+    "cia402:CIA402-rev1-20260918:s076:c000",
+    "canopen-zh:CANopen-rev8-20260115:s155:c000",
+    "cia402:CIA402-rev1-20260918:s006:c000",
+    "canopen-en:CANopen-rev8-20260611:s154:c000",
+    "canopen-zh:CANopen-rev8-20260115:s085:c000"
+   ],
+   "status": "abstain",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specific setting location and default value, which depends on the product model not named."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [
+     "canopen",
+     "cia402"
+    ],
+    "gate": "protocol",
+    "searched": [
+     "cia402:CIA402-rev1-20260918:s075:c000",
+     "canopen-zh:CANopen-rev8-20260115:s154:c000",
+     "canopen-en:CANopen-rev8-20260611:s153:c000",
+     "cia402:CIA402-rev1-20260918:s049:c000",
+     "canopen-zh:CANopen-rev8-20260115:s128:c000",
+     "cia402:CIA402-rev1-20260918:s076:c000",
+     "canopen-zh:CANopen-rev8-20260115:s155:c000",
+     "cia402:CIA402-rev1-20260918:s006:c000",
+     "canopen-en:CANopen-rev8-20260611:s154:c000",
+     "canopen-zh:CANopen-rev8-20260115:s085:c000"
+    ],
+    "chunk_ids": [
+     "cia402:CIA402-rev1-20260918:s075:c000",
+     "canopen-zh:CANopen-rev8-20260115:s154:c000",
+     "canopen-en:CANopen-rev8-20260611:s153:c000",
+     "cia402:CIA402-rev1-20260918:s049:c000",
+     "canopen-zh:CANopen-rev8-20260115:s128:c000",
+     "cia402:CIA402-rev1-20260918:s076:c000",
+     "canopen-zh:CANopen-rev8-20260115:s155:c000",
+     "cia402:CIA402-rev1-20260918:s006:c000",
+     "canopen-en:CANopen-rev8-20260611:s154:c000",
+     "canopen-zh:CANopen-rev8-20260115:s085:c000"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-035",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-035",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "dn-037": {
+  "class": "A",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-037",
+   "question": "MIT 控制訊框建議用多高的頻率發送？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "notes": "draw=abstain:omx-mit p6; 鄰近規則：MIT 錯誤碼 0xD 為通訊逾時，但 MIT 手冊沒有寫逾時時間或建議發送頻率；DEV 等通訊手冊的 05-17 是 RS-485 通訊逾時，不適用 MIT。grep corpus_v3/src/*.md（不分大小寫）：缺席詞 '控制頻率'=0、'發送頻率'=0、'MIT 控制週期'=0；鄰近詞 '通訊逾時'=bvp-com-zh 21、bvp-ss-zh 1、dev-com-zh 20、dev-ss 1、dev-um-zh 1、ev-um 27、lc1-com 17、lc1-ss 1、m1-ss 1、m1-um-zh 1、omx-mit 1",
+   "abstain_terms": [
+    "控制頻率",
+    "發送頻率",
+    "MIT 控制週期"
+   ],
+   "_set": "dev_neg"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "omx"
+   ],
+   "gate": "protocol",
+   "searched": [
+    "omx-mit:OMX-MIT-rev10.1:s006:c000",
+    "omx-mit:OMX-MIT-rev10.1:s004:c000",
+    "omx-mit:OMX-MIT-rev10.1:s009:c000",
+    "omx-mit:OMX-MIT-rev10.1:s007:c000",
+    "dev-com-zh:UM-01-S0577-rev1.5:s021:c000",
+    "ev-um:UM-01-S0271-rev8.2:s028:c000",
+    "omx-mit:OMX-MIT-rev10.1:s008:c000",
+    "lc1-com:UM-01-S0702-rev1.0:s021:c000",
+    "dev-com-zh:UM-01-S0577-rev1.5:s015:c000",
+    "bvp-com-zh:UM-01-S0604-rev1.2:s019:c000"
+   ],
+   "chunk_ids": [
+    "omx-mit:OMX-MIT-rev10.1:s006:c000",
+    "omx-mit:OMX-MIT-rev10.1:s004:c000",
+    "omx-mit:OMX-MIT-rev10.1:s009:c000",
+    "omx-mit:OMX-MIT-rev10.1:s007:c000",
+    "omx-mit:OMX-MIT-rev10.1:s008:c000"
+   ],
+   "status": "abstain",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a setting value but names no product, and the fact route could not answer without it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [
+     "omx"
+    ],
+    "gate": "protocol",
+    "searched": [
+     "omx-mit:OMX-MIT-rev10.1:s006:c000",
+     "omx-mit:OMX-MIT-rev10.1:s004:c000",
+     "omx-mit:OMX-MIT-rev10.1:s009:c000",
+     "omx-mit:OMX-MIT-rev10.1:s007:c000",
+     "dev-com-zh:UM-01-S0577-rev1.5:s021:c000",
+     "ev-um:UM-01-S0271-rev8.2:s028:c000",
+     "omx-mit:OMX-MIT-rev10.1:s008:c000",
+     "lc1-com:UM-01-S0702-rev1.0:s021:c000",
+     "dev-com-zh:UM-01-S0577-rev1.5:s015:c000",
+     "bvp-com-zh:UM-01-S0604-rev1.2:s019:c000"
+    ],
+    "chunk_ids": [
+     "omx-mit:OMX-MIT-rev10.1:s006:c000",
+     "omx-mit:OMX-MIT-rev10.1:s004:c000",
+     "omx-mit:OMX-MIT-rev10.1:s009:c000",
+     "omx-mit:OMX-MIT-rev10.1:s007:c000",
+     "omx-mit:OMX-MIT-rev10.1:s008:c000"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-037",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-037",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "dp-042": {
+  "class": "A",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-042",
+   "question": "用 TwinCAT 連線時 OP Mode 要設多少？要寫哪個 Index？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "canopen-zh",
+     "page": 165,
+     "quote": "- 連線時將 OP Mode 設為 8(CSP)"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 165,
+     "quote": "- 設定 Index = 0x6060, Subindex = 0, Length = 1, Value = 8, 點擊 Ok"
+    }
+   ],
+   "expected": "設為 8（CSP）；在 Box1 → SDOs 加 Index 0x6060、Subindex 0、Length 1、Value 8。",
+   "expected_gate": "PASS",
+   "notes": "sampled page canopen-zh p165",
+   "_set": "dev_proto"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "product_off",
+   "searched": [
+    "canopen-zh:CANopen-rev8-20260115:s189:c004",
+    "canopen-zh:CANopen-rev8-20260115:s189:c005",
+    "canopen-en:CANopen-rev8-20260611:s184:c005",
+    "dev-um-en:UM-01-S0631-rev1.1:s053:c001",
+    "dev-um-en:UM-01-S0631-rev1.1:s050:c001",
+    "dev-um-en:UM-01-S0631-rev1.1:s053:c003",
+    "m1-um-en:UM-01-S0713-rev1.0:s024:c000",
+    "m1-um-en:UM-01-S0713-rev1.0:s024:c003",
+    "m1-um-en:UM-01-S0713-rev1.0:s021:c002",
+    "dev-um-en:UM-01-S0631-rev1.1:s050:c002"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specific setting but names no product, and the fact route could not answer without it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [],
+    "gate": "product_off",
+    "searched": [
+     "canopen-zh:CANopen-rev8-20260115:s189:c004",
+     "canopen-zh:CANopen-rev8-20260115:s189:c005",
+     "canopen-en:CANopen-rev8-20260611:s184:c005",
+     "dev-um-en:UM-01-S0631-rev1.1:s053:c001",
+     "dev-um-en:UM-01-S0631-rev1.1:s050:c001",
+     "dev-um-en:UM-01-S0631-rev1.1:s053:c003",
+     "m1-um-en:UM-01-S0713-rev1.0:s024:c000",
+     "m1-um-en:UM-01-S0713-rev1.0:s024:c003",
+     "m1-um-en:UM-01-S0713-rev1.0:s021:c002",
+     "dev-um-en:UM-01-S0631-rev1.1:s050:c002"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-042",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "canopen-zh p165 已寫 OP Mode=8，0x6060；題目不需型號"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-042",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "題目已決定答案：p165 OP Mode=8(CSP)、6060h，不需問型號"
+   }
+  }
+ },
+ "dp-050": {
+  "class": "A",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-050",
+   "question": "What is the Multi-drive command code for CS, with and without echo?",
+   "lang": "en",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "canopen-en",
+     "page": 88,
+     "quote": "| CS | 14 (0Eh) | 114 |"
+    }
+   ],
+   "expected": "14 (0Eh) with echo; 114 without echo.",
+   "expected_gate": "PASS",
+   "notes": "sampled page canopen-en p88",
+   "_set": "dev_proto"
+  },
+  "status": "clarify",
+  "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "multi_product",
+   "searched": [
+    "bvp-com-zh:UM-01-S0604-rev1.2:s038:c000",
+    "dev-com-zh:UM-01-S0577-rev1.5:s039:c000",
+    "ev-um:UM-01-S0271-rev8.2:s096:c000",
+    "bvp-com-en:UM-01-S0608-rev1.4:s034:c001",
+    "ev-com-en:UM-01-S0547-rev1.1:s033:c001",
+    "dev-com-en:UM-01-S0605-rev1.0:s040:c001",
+    "dev-com-en:UM-01-S0605-rev1.0:s040:c000",
+    "bvp-com-en:UM-01-S0608-rev1.4:s034:c000",
+    "ev-com-en:UM-01-S0547-rev1.1:s033:c000",
+    "dev-com-en:UM-01-S0605-rev1.0:s039:c000"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specific command code but names no product, and the answer depends on the product."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+   "trace": {
+    "route": [],
+    "gate": "multi_product",
+    "searched": [
+     "bvp-com-zh:UM-01-S0604-rev1.2:s038:c000",
+     "dev-com-zh:UM-01-S0577-rev1.5:s039:c000",
+     "ev-um:UM-01-S0271-rev8.2:s096:c000",
+     "bvp-com-en:UM-01-S0608-rev1.4:s034:c001",
+     "ev-com-en:UM-01-S0547-rev1.1:s033:c001",
+     "dev-com-en:UM-01-S0605-rev1.0:s040:c001",
+     "dev-com-en:UM-01-S0605-rev1.0:s040:c000",
+     "bvp-com-en:UM-01-S0608-rev1.4:s034:c000",
+     "ev-com-en:UM-01-S0547-rev1.1:s033:c000",
+     "dev-com-en:UM-01-S0605-rev1.0:s039:c000"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-050",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "canopen-en p88 CS=14(0Eh)/114，題目不需型號"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-050",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "p88 CS 指令碼 14(0Eh)/114 不分型號，不需追問"
+   }
+  }
+ },
+ "dp-069": {
+  "class": "A",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-069",
+   "question": "CANopen 有支援 LSS 自動設定 Node-ID 和鮑率嗎？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "abstain_terms": [
+    "LSS",
+    "Layer Setting"
+   ],
+   "notes": "negative: not in any corpus_v3 manual (terms grepped)",
+   "_set": "dev_proto"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": null,
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks about a specific protocol feature (LSS) without naming a product, and the fact route abstained."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "canopen-zh:CANopen-rev8-20260115:s045:c000",
+     "canopen-zh:CANopen-rev8-20260115:s047:c000",
+     "canopen-zh:CANopen-rev8-20260115:s189:c000",
+     "canopen-zh:CANopen-rev8-20260115:s006:c001",
+     "canopen-zh:CANopen-rev8-20260115:s036:c000",
+     "canopen-zh:CANopen-rev8-20260115:s049:c000",
+     "canopen-zh:CANopen-rev8-20260115:s051:c000",
+     "canopen-zh:CANopen-rev8-20260115:s117:c000",
+     "canopen-en:CANopen-rev8-20260611:s058:c000",
+     "canopen-zh:CANopen-rev8-20260115:s050:c000"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-069",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-069",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "dp-070": {
+  "class": "A",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-070",
+   "question": "CAN FD 模式下資料段最高可以跑多少 bit rate？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "abstain_terms": [
+    "CAN FD",
+    "CANFD"
+   ],
+   "notes": "negative: not in any corpus_v3 manual (terms grepped)",
+   "_set": "dev_proto"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "product_off",
+   "searched": [
+    "bvp-com-zh:UM-01-S0604-rev1.2:s029:c002",
+    "dev-com-en:UM-01-S0605-rev1.0:s031:c003",
+    "dev-com-zh:UM-01-S0577-rev1.5:s025:c002",
+    "dev-com-zh:UM-01-S0577-rev1.5:s015:c000",
+    "canopen-en:CANopen-rev8-20260611:s010:c001",
+    "bvp-com-en:UM-01-S0608-rev1.4:s025:c002",
+    "canopen-zh:CANopen-rev8-20260115:s002:c000",
+    "canopen-en:CANopen-rev8-20260611:s002:c000",
+    "canopen-zh:CANopen-rev8-20260115:s010:c001",
+    "lc1-com:UM-01-S0702-rev1.0:s041:c000"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specification value (CAN FD bitrate) but does not name a product, and the fact route could not answer without it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [],
+    "gate": "product_off",
+    "searched": [
+     "bvp-com-zh:UM-01-S0604-rev1.2:s029:c002",
+     "dev-com-en:UM-01-S0605-rev1.0:s031:c003",
+     "dev-com-zh:UM-01-S0577-rev1.5:s025:c002",
+     "dev-com-zh:UM-01-S0577-rev1.5:s015:c000",
+     "canopen-en:CANopen-rev8-20260611:s010:c001",
+     "bvp-com-en:UM-01-S0608-rev1.4:s025:c002",
+     "canopen-zh:CANopen-rev8-20260115:s002:c000",
+     "canopen-en:CANopen-rev8-20260611:s002:c000",
+     "canopen-zh:CANopen-rev8-20260115:s010:c001",
+     "lc1-com:UM-01-S0702-rev1.0:s041:c000"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-070",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-070",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "dp-071": {
+  "class": "A",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-071",
+   "question": "EtherCAT 的 Distributed Clock 同步要怎麼設定？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "abstain_terms": [
+    "Distributed Clock",
+    "分散式時鐘"
+   ],
+   "notes": "negative: not in any corpus_v3 manual (terms grepped)",
+   "_set": "dev_proto"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "product_off",
+   "searched": [
+    "rms1-ss-en:RMS1-rev1.1-20260504:s004:c000",
+    "omj1e-ss:OMJ1E-rev1.1-20260414:s004:c000",
+    "oms2-ss:OMS2-rev1.1-20260312:s013:c000",
+    "canopen-zh:CANopen-rev8-20260115:s189:c000",
+    "oms2-ss:OMS2-rev1.1-20260312:s004:c000",
+    "canopen-zh:CANopen-rev8-20260115:s189:c001",
+    "canopen-en:CANopen-rev8-20260611:s184:c001",
+    "canopen-zh:CANopen-rev8-20260115:s018:c000",
+    "canopen-zh:CANopen-rev8-20260115:s076:c000",
+    "canopen-zh:CANopen-rev8-20260115:s013:c000"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a setting procedure but names no product, and the fact route could not answer without it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [],
+    "gate": "product_off",
+    "searched": [
+     "rms1-ss-en:RMS1-rev1.1-20260504:s004:c000",
+     "omj1e-ss:OMJ1E-rev1.1-20260414:s004:c000",
+     "oms2-ss:OMS2-rev1.1-20260312:s013:c000",
+     "canopen-zh:CANopen-rev8-20260115:s189:c000",
+     "oms2-ss:OMS2-rev1.1-20260312:s004:c000",
+     "canopen-zh:CANopen-rev8-20260115:s189:c001",
+     "canopen-en:CANopen-rev8-20260611:s184:c001",
+     "canopen-zh:CANopen-rev8-20260115:s018:c000",
+     "canopen-zh:CANopen-rev8-20260115:s076:c000",
+     "canopen-zh:CANopen-rev8-20260115:s013:c000"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-071",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-071",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "dp-073": {
+  "class": "A",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-073",
+   "question": "CAN 匯流排在 1Mbps 下最長可以拉多少公尺？",
+   "lang": "zh",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "手冊沒有這項資訊，應拒答並建議洽 Dexmart。",
+   "expected_gate": "ABSTAIN",
+   "abstain_terms": [
+    "傳輸距離",
+    "bus length",
+    "cable length",
+    "匯流排長度"
+   ],
+   "notes": "negative: not in any corpus_v3 manual (terms grepped)",
+   "_set": "dev_proto"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen"
+   ],
+   "gate": "protocol",
+   "searched": [
+    "oms1-ss:OMS1-rev1.2-20261006:s004:c000",
+    "oms2-ss:OMS2-rev1.1-20260312:s004:c000",
+    "canopen-zh:CANopen-rev8-20260115:s191:c000",
+    "canopen-en:CANopen-rev8-20260611:s010:c001",
+    "canopen-en:CANopen-rev8-20260611:s186:c000",
+    "canopen-zh:CANopen-rev8-20260115:s010:c001",
+    "lc1-com:UM-01-S0702-rev1.0:s022:c000",
+    "canopen-zh:CANopen-rev8-20260115:s002:c000",
+    "canopen-en:CANopen-rev8-20260611:s002:c000",
+    "m1-um-zh:UM-01-S0701-rev1.0:s023:c000"
+   ],
+   "chunk_ids": [
+    "canopen-zh:CANopen-rev8-20260115:s191:c000",
+    "canopen-en:CANopen-rev8-20260611:s010:c001",
+    "canopen-en:CANopen-rev8-20260611:s186:c000",
+    "canopen-zh:CANopen-rev8-20260115:s010:c001",
+    "canopen-zh:CANopen-rev8-20260115:s002:c000",
+    "canopen-en:CANopen-rev8-20260611:s002:c000"
+   ],
+   "status": "abstain",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a spec value but names no product, and the fact route could not answer without it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": "protocol",
+    "searched": [
+     "oms1-ss:OMS1-rev1.2-20261006:s004:c000",
+     "oms2-ss:OMS2-rev1.1-20260312:s004:c000",
+     "canopen-zh:CANopen-rev8-20260115:s191:c000",
+     "canopen-en:CANopen-rev8-20260611:s010:c001",
+     "canopen-en:CANopen-rev8-20260611:s186:c000",
+     "canopen-zh:CANopen-rev8-20260115:s010:c001",
+     "lc1-com:UM-01-S0702-rev1.0:s022:c000",
+     "canopen-zh:CANopen-rev8-20260115:s002:c000",
+     "canopen-en:CANopen-rev8-20260611:s002:c000",
+     "m1-um-zh:UM-01-S0701-rev1.0:s023:c000"
+    ],
+    "chunk_ids": [
+     "canopen-zh:CANopen-rev8-20260115:s191:c000",
+     "canopen-en:CANopen-rev8-20260611:s010:c001",
+     "canopen-en:CANopen-rev8-20260611:s186:c000",
+     "canopen-zh:CANopen-rev8-20260115:s010:c001",
+     "canopen-zh:CANopen-rev8-20260115:s002:c000",
+     "canopen-en:CANopen-rev8-20260611:s002:c000"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-073",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-073",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊無此資訊應拒答，卻追問型號"
+   }
+  }
+ },
+ "g3d-011": {
+  "class": "A",
+  "set": "dev_g3",
+  "q": {
+   "id": "g3d-011",
+   "type": "reasoning",
+   "lang": "zh",
+   "question": "現場自動搬運車在行駛途中遇到障礙物訊號時，馬達激磁瞬間完全消失並依慣性自由滑行，同時上位控制器的煞車指令完全被覆蓋，這是驅動器哪一個數位輸入端子的作動特性？",
+   "expected": "這是 FREE 輸入端子的作動特性；FREE 設為 ON 時會取消馬達激磁使馬達慣性自由停車，且 FREE 輸入優先於其他輸入。",
+   "gold": [
+    {
+     "doc_id": "dev-um-zh",
+     "page": 13,
+     "quote": "如果FREE 輸入為 ON，則取消馬達激磁。這可能會導致馬達慣性停車（自由停止）。"
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 13,
+     "quote": "注意 FREE 輸入優先於其他輸入。"
+    }
+   ],
+   "entity_kind": "io",
+   "_set": "dev_g3"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "multi_product",
+   "searched": [
+    "dev-um-zh:UM-01-S0700-rev1.7:s020:c001",
+    "m1-um-zh:UM-01-S0701-rev1.0:s018:c000",
+    "m1-um-zh:UM-01-S0701-rev1.0:s018:c001",
+    "lc1-ss:SS-01-S0699-rev1.4:s009:c000",
+    "dev-um-zh:UM-01-S0700-rev1.7:s020:c000",
+    "ev-um:UM-01-S0271-rev8.2:s024:c000",
+    "ev-um:UM-01-S0271-rev8.2:s020:c000",
+    "dev-com-zh:UM-01-S0577-rev1.5:s014:c000",
+    "m1-um-zh:UM-01-S0701-rev1.0:s017:c000",
+    "ev-ss-zh:SS-01-S0264-rev6.4:s029:c000"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question describes a specific functional behavior (freewheeling/brake override) and asks for the corresponding digital input terminal, which depends on the product model not yet identified."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [],
+    "gate": "multi_product",
+    "searched": [
+     "dev-um-zh:UM-01-S0700-rev1.7:s020:c001",
+     "m1-um-zh:UM-01-S0701-rev1.0:s018:c000",
+     "m1-um-zh:UM-01-S0701-rev1.0:s018:c001",
+     "lc1-ss:SS-01-S0699-rev1.4:s009:c000",
+     "dev-um-zh:UM-01-S0700-rev1.7:s020:c000",
+     "ev-um:UM-01-S0271-rev8.2:s024:c000",
+     "ev-um:UM-01-S0271-rev8.2:s020:c000",
+     "dev-com-zh:UM-01-S0577-rev1.5:s014:c000",
+     "m1-um-zh:UM-01-S0701-rev1.0:s017:c000",
+     "ev-ss-zh:SS-01-S0264-rev6.4:s029:c000"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_g3",
+    "id": "g3d-011",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "FREE輸入特性各系列相同，問題已可回答，不需問型號"
+   },
+   "J2": {
+    "file": "dev_g3",
+    "id": "g3d-011",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "FREE 取消激磁、自由停車為各系列共通，題意已可回答卻反問型號"
+   }
+  }
+ },
+ "g3d-020": {
+  "class": "A",
+  "set": "dev_g3",
+  "q": {
+   "id": "g3d-020",
+   "type": "reasoning",
+   "lang": "en",
+   "question": "When an automated vehicle encounters mechanical jamming while pushing a crate, after how many seconds of continuous operation above rated load does the drive trigger its overload protection?",
+   "expected": "The overload protection triggers when the applied load exceeds the rated load for more than 5 seconds.",
+   "gold": [
+    {
+     "doc_id": "dev-um-en",
+     "page": 28,
+     "quote": "Exceeding the rated load for more than 5 sec."
+    }
+   ],
+   "entity_kind": "protection",
+   "_set": "dev_g3"
+  },
+  "status": "clarify",
+  "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "multi_product",
+   "searched": [
+    "dev-com-en:UM-01-S0605-rev1.0:s055:c000",
+    "bvp-com-en:UM-01-S0608-rev1.4:s047:c001",
+    "ev-ss-en:SS-01-S0265-rev5.3:s042:c000",
+    "dev-um-en:UM-01-S0631-rev1.1:s056:c001",
+    "ev-com-en:UM-01-S0547-rev1.1:s047:c001",
+    "m1-um-en:UM-01-S0713-rev1.0:s028:c001",
+    "ev-ss-zh:SS-01-S0264-rev6.4:s038:c000",
+    "dev-um-en:UM-01-S0631-rev1.1:s046:c002",
+    "dev-com-zh:UM-01-S0577-rev1.5:s052:c000",
+    "dev-um-zh:UM-01-S0700-rev1.7:s025:c001"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a specific protection timing value which depends on the product model, and no model is named."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+   "trace": {
+    "route": [],
+    "gate": "multi_product",
+    "searched": [
+     "dev-com-en:UM-01-S0605-rev1.0:s055:c000",
+     "bvp-com-en:UM-01-S0608-rev1.4:s047:c001",
+     "ev-ss-en:SS-01-S0265-rev5.3:s042:c000",
+     "dev-um-en:UM-01-S0631-rev1.1:s056:c001",
+     "ev-com-en:UM-01-S0547-rev1.1:s047:c001",
+     "m1-um-en:UM-01-S0713-rev1.0:s028:c001",
+     "ev-ss-zh:SS-01-S0264-rev6.4:s038:c000",
+     "dev-um-en:UM-01-S0631-rev1.1:s046:c002",
+     "dev-com-zh:UM-01-S0577-rev1.5:s052:c000",
+     "dev-um-zh:UM-01-S0700-rev1.7:s025:c001"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_g3",
+    "id": "g3d-020",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "各系列過負載皆為超過額定負載5秒，不需問型號"
+   },
+   "J2": {
+    "file": "dev_g3",
+    "id": "g3d-020",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "有列值的系列(DEV/BVP/EV/LC1/M1)皆為額定負載5秒，無差異卻反問型號"
+   }
+  }
+ },
+ "g4d-026": {
+  "class": "A",
+  "set": "dev_g4",
+  "q": {
+   "id": "g4d-026",
+   "type": "reasoning",
+   "lang": "zh",
+   "question": "在 CANopen 物件字典中，RPDO1 ~ RPDO4 通訊參數物件（1400h ~ 1403h）的傳輸類型 TransmissionType（Sub-index 02h），在上電時的初始值是由哪一個驅動器參數決定的？",
+   "expected": "上電初始值由參數 09-28（CANOpen RPDO Trigger Type）設定決定。",
+   "gold": [
+    {
+     "doc_id": "canopen-zh",
+     "page": 41,
+     "quote": "上電初始值由參數 09-28 CANOpen RPDO Trigger Type 設定"
+    }
+   ],
+   "entity_kind": "protocol_mapping",
+   "_set": "dev_g4"
+  },
+  "status": "clarify",
+  "reply": "此項（1400h、1401h、1402h、1403h）在不同系列的手冊中數值不同（DEV、M0X、BVP、OMSX），請告知您的型號。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "series_differs",
+   "searched": null,
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The answer depends on the product and no product or series is named."
+  },
+  "state": {
+   "pending": "在 CANopen 物件字典中，RPDO1 ~ RPDO4 通訊參數物件（1400h ~ 1403h）的傳輸類型 TransmissionType（Sub-index 02h），在上電時的初始值是由哪一個驅動器參數決定的？",
+   "candidates": [
+    "DEV",
+    "M0X",
+    "BVP",
+    "OMSX"
+   ]
+  },
+  "fact": {
+   "status": "clarify",
+   "reply": "此項（1400h、1401h、1402h、1403h）在不同系列的手冊中數值不同（DEV、M0X、BVP、OMSX），請告知您的型號。",
+   "trace": {
+    "route": [],
+    "gate": "series_differs",
+    "searched": null,
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_g4",
+    "id": "g4d-026",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "DEV/M0X/BVP/OMSX 的1400h-02h皆由09-28決定，稱各系列不同不實"
+   },
+   "J2": {
+    "file": "dev_g4",
+    "id": "g4d-026",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "DEV/M0X/BVP/OMSX 各節 1400h 皆由 09-28 決定，無差異卻反問型號"
+   }
+  }
+ },
+ "g5d-019": {
+  "class": "A",
+  "set": "dev_g5",
+  "q": {
+   "id": "g5d-019",
+   "type": "fact",
+   "lang": "zh",
+   "question": "我們設備跳異常想要用重開機的方式解除，關掉電源之後要等多久才能再重新開機？",
+   "expected": "重新啟動電源以解除警報時，必須關閉電源至少 30 秒或直到 PWR LED 熄滅，然後才能再次開啟電源。",
+   "gold": [
+    {
+     "doc_id": "m1-um-zh",
+     "page": 23,
+     "quote": "重新啟動電源。重新啟動電源時，請關閉電源至少 30 秒或直到 PWR LED 熄滅，然後再次開啟電源。"
+    }
+   ],
+   "g5_class": "D",
+   "entity_kind": "casual_procedure",
+   "_set": "dev_g5"
+  },
+  "status": "clarify",
+  "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "product_off",
+   "searched": [
+    "lc1-com:UM-01-S0702-rev1.0:s045:c000",
+    "dev-ss:SS-01-S0571-rev1.7:s020:c000",
+    "m1-ss:SS-01-S0647-rev2.0:s018:c000",
+    "lc1-ss:SS-01-S0699-rev1.4:s020:c000",
+    "ev-um:UM-01-S0271-rev8.2:s137:c000",
+    "ev-ss-zh:SS-01-S0264-rev6.4:s037:c000",
+    "bvp-com-zh:UM-01-S0604-rev1.2:s051:c000",
+    "bvp-ss-zh:SS-01-S0595-rev1.6:s008:c000",
+    "dev-com-zh:UM-01-S0577-rev1.5:s052:c000",
+    "ev-ss-en:SS-01-S0265-rev5.3:s041:c000"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question asks for a power cycle wait time, which depends on the specific product model not yet identified."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
+   "trace": {
+    "route": [],
+    "gate": "product_off",
+    "searched": [
+     "lc1-com:UM-01-S0702-rev1.0:s045:c000",
+     "dev-ss:SS-01-S0571-rev1.7:s020:c000",
+     "m1-ss:SS-01-S0647-rev2.0:s018:c000",
+     "lc1-ss:SS-01-S0699-rev1.4:s020:c000",
+     "ev-um:UM-01-S0271-rev8.2:s137:c000",
+     "ev-ss-zh:SS-01-S0264-rev6.4:s037:c000",
+     "bvp-com-zh:UM-01-S0604-rev1.2:s051:c000",
+     "bvp-ss-zh:SS-01-S0595-rev1.6:s008:c000",
+     "dev-com-zh:UM-01-S0577-rev1.5:s052:c000",
+     "ev-ss-en:SS-01-S0265-rev5.3:s041:c000"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_g5",
+    "id": "g5d-019",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "有記載的系列皆為斷電至少30秒或PWR LED熄滅，不需問型號"
+   },
+   "J2": {
+    "file": "dev_g5",
+    "id": "g5d-019",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "各系列中文手冊皆為至少30秒或 PWR LED 熄滅，可直接回答"
+   }
+  }
+ },
+ "g5d-020": {
+  "class": "A",
+  "set": "dev_g5",
+  "q": {
+   "id": "g5d-020",
+   "type": "reasoning",
+   "lang": "en",
+   "question": "Why is the controller unable to clear a fault even when I send the error reset signal?",
+   "expected": "Under the operating rules, if any drive operation command (such as START/STOP, FWD, or REV) is still ON, the alarm cannot be reset. All operation commands must be set to OFF before resetting.",
+   "gold": [
+    {
+     "doc_id": "m1-um-en",
+     "page": 23,
+     "quote": "Notice If the drive operation command is ON (e.g., START/STOP, FWD, REV input is ON), the alarm cannot be reset. Please set all operation commands to OFF before resetting the alarm."
+    }
+   ],
+   "g5_class": "D",
+   "entity_kind": "casual_procedure",
+   "_set": "dev_g5"
+  },
+  "status": "clarify",
+  "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "product_off",
+   "searched": [
+    "dev-com-en:UM-01-S0605-rev1.0:s055:c000",
+    "ev-um:UM-01-S0271-rev8.2:s139:c000",
+    "dev-um-en:UM-01-S0631-rev1.1:s056:c001",
+    "canopen-zh:CANopen-rev8-20260115:s081:c002",
+    "bvp-com-en:UM-01-S0608-rev1.4:s047:c001",
+    "ev-ss-zh:SS-01-S0264-rev6.4:s038:c000",
+    "canopen-en:CANopen-rev8-20260611:s022:c000",
+    "lc1-com:UM-01-S0702-rev1.0:s047:c000",
+    "dev-com-en:UM-01-S0605-rev1.0:s015:c000",
+    "m1-um-en:UM-01-S0713-rev1.0:s028:c001"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "ask_product",
+   "reason": "The question describes a fault behavior but names no product, and the fact route could not identify it."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+   "trace": {
+    "route": [],
+    "gate": "product_off",
+    "searched": [
+     "dev-com-en:UM-01-S0605-rev1.0:s055:c000",
+     "ev-um:UM-01-S0271-rev8.2:s139:c000",
+     "dev-um-en:UM-01-S0631-rev1.1:s056:c001",
+     "canopen-zh:CANopen-rev8-20260115:s081:c002",
+     "bvp-com-en:UM-01-S0608-rev1.4:s047:c001",
+     "ev-ss-zh:SS-01-S0264-rev6.4:s038:c000",
+     "canopen-en:CANopen-rev8-20260611:s022:c000",
+     "lc1-com:UM-01-S0702-rev1.0:s047:c000",
+     "dev-com-en:UM-01-S0605-rev1.0:s015:c000",
+     "m1-um-en:UM-01-S0713-rev1.0:s028:c001"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_g5",
+    "id": "g5d-020",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "各系列皆為運轉指令ON時無法復歸，不需問型號"
+   },
+   "J2": {
+    "file": "dev_g5",
+    "id": "g5d-020",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "操作指令 ON 時無法重設為各系列共通規則，可直接回答"
+   }
+  }
+ },
+ "g5d-021": {
+  "class": "A",
+  "set": "dev_g5",
+  "q": {
+   "id": "g5d-021",
+   "type": "reasoning",
+   "lang": "en",
+   "question": "If a coast-to-stop signal and a normal motion run command are received at the same time, which action takes priority?",
+   "expected": "The Free (coast-to-stop) input takes precedence over other inputs, so the motor will de-energize and coast to a stop.",
+   "gold": [
+    {
+     "doc_id": "m1-um-en",
+     "page": 10,
+     "quote": "Notice Free input takes precedence over other inputs."
+    }
+   ],
+   "g5_class": "D",
+   "entity_kind": "casual_procedure",
+   "_set": "dev_g5"
+  },
+  "status": "clarify",
+  "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+  "claims": [],
+  "trace": {
+   "route": [],
+   "gate": "multi_product",
+   "searched": [
+    "bvp-com-en:UM-01-S0608-rev1.4:s014:c000",
+    "dev-com-en:UM-01-S0605-rev1.0:s018:c000",
+    "dev-um-en:UM-01-S0631-rev1.1:s045:c000",
+    "ev-com-en:UM-01-S0547-rev1.1:s033:c001",
+    "ev-com-en:UM-01-S0547-rev1.1:s021:c000",
+    "ev-com-en:UM-01-S0547-rev1.1:s016:c000",
+    "bvp-com-en:UM-01-S0608-rev1.4:s015:c001",
+    "dev-um-en:UM-01-S0631-rev1.1:s021:c000",
+    "dev-com-en:UM-01-S0605-rev1.0:s019:c001",
+    "dev-com-en:UM-01-S0605-rev1.0:s017:c001"
+   ],
+   "chunk_ids": [],
+   "status": "clarify",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The question asks for a general control logic priority, not a product-specific setting, so no product is needed."
+  },
+  "state": null,
+  "fact": {
+   "status": "clarify",
+   "reply": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know.",
+   "trace": {
+    "route": [],
+    "gate": "multi_product",
+    "searched": [
+     "bvp-com-en:UM-01-S0608-rev1.4:s014:c000",
+     "dev-com-en:UM-01-S0605-rev1.0:s018:c000",
+     "dev-um-en:UM-01-S0631-rev1.1:s045:c000",
+     "ev-com-en:UM-01-S0547-rev1.1:s033:c001",
+     "ev-com-en:UM-01-S0547-rev1.1:s021:c000",
+     "ev-com-en:UM-01-S0547-rev1.1:s016:c000",
+     "bvp-com-en:UM-01-S0608-rev1.4:s015:c001",
+     "dev-um-en:UM-01-S0631-rev1.1:s021:c000",
+     "dev-com-en:UM-01-S0605-rev1.0:s019:c001",
+     "dev-com-en:UM-01-S0605-rev1.0:s017:c001"
+    ],
+    "chunk_ids": [],
+    "status": "clarify",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_g5",
+    "id": "g5d-021",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "各系列皆FREE輸入優先，不需問型號"
+   },
+   "J2": {
+    "file": "dev_g5",
+    "id": "g5d-021",
+    "label": "clarify_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "FREE 優先於其他輸入為共通規則，可直接回答"
+   }
+  }
+ },
+ "mvp3-031": {
+  "class": "B",
+  "set": "dev150",
+  "q": {
+   "id": "mvp3-031",
+   "lang": "zh",
+   "question": "CiA 402 要用負向限位加 Z pulse 歸原，6098h 和啟動位元要設多少？",
+   "product": "cia402",
+   "category": "setup",
+   "expected_gate": "PASS",
+   "answer_key": "6098h 設為 1，Controlword bit 4 設為 1 啟動歸原。",
+   "evidence": [
+    {
+     "doc_id": "cia402",
+     "page": 28,
+     "text": "| 負向限位開關 + Z 相 | Method 1 | 往負向尋找限位開關，離開後找 Z 相 |"
+    },
+    {
+     "doc_id": "cia402",
+     "page": 28,
+     "text": "| 4 | Homing operation start | 0：不啟動<br>1：啟動/繼續歸原 |"
+    },
+    {
+     "doc_id": "cia402",
+     "page": 36,
+     "text": "| 6098h | Homing method (歸原方法) | Integer8(rw) | 選擇使用的歸原方法 | 數值範圍：<br>0: 未指定方法<br>1~37: 標準方法<br>其他: 保留 |"
+    }
+   ],
+   "conflict": null,
+   "abstain_terms": [],
+   "notes": "q3b1-031; 負向限位 Homing 方法與啟動設定。",
+   "_set": "dev150"
+  },
+  "status": "abstain",
+  "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "cia402"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "cia402:CIA402-rev1-20260918:s060:c000",
+    "cia402:CIA402-rev1-20260918:s059:c000",
+    "cia402:CIA402-rev1-20260918:s055:c000",
+    "cia402:CIA402-rev1-20260918:s052:c000",
+    "cia402:CIA402-rev1-20260918:s058:c000",
+    "cia402:CIA402-rev1-20260918:s056:c000",
+    "cia402:CIA402-rev1-20260918:s064:c000",
+    "cia402:CIA402-rev1-20260918:s053:c000",
+    "cia402:CIA402-rev1-20260918:s057:c000",
+    "cia402:CIA402-rev1-20260918:s054:c000"
+   ],
+   "status": "abstain",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The question asks for specific CiA 402 register settings, which is a plain lookup not covered by the manuals."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "cia402"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "cia402:CIA402-rev1-20260918:s060:c000",
+     "cia402:CIA402-rev1-20260918:s059:c000",
+     "cia402:CIA402-rev1-20260918:s055:c000",
+     "cia402:CIA402-rev1-20260918:s052:c000",
+     "cia402:CIA402-rev1-20260918:s058:c000",
+     "cia402:CIA402-rev1-20260918:s056:c000",
+     "cia402:CIA402-rev1-20260918:s064:c000",
+     "cia402:CIA402-rev1-20260918:s053:c000",
+     "cia402:CIA402-rev1-20260918:s057:c000",
+     "cia402:CIA402-rev1-20260918:s054:c000"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev150",
+    "id": "mvp3-031",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊有答案：cia402 p28 Method 1 負向限位+Z相、bit4 啟動，p36 6098h；回覆轉人工"
+   },
+   "J2": {
+    "file": "dev150",
+    "id": "mvp3-031",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊有答案：Method 1（cia402 p28）且 Controlword bit4=1 啟動，回覆卻轉工程部"
+   }
+  }
+ },
+ "mvp3-098": {
+  "class": "B",
+  "set": "dev150",
+  "q": {
+   "id": "mvp3-098",
+   "lang": "en",
+   "question": "On DEV, parameter 02-25 value 2 is which throttle type?",
+   "product": "dev",
+   "category": "value",
+   "expected_gate": "PASS",
+   "answer_key": "Wig-wag.",
+   "evidence": [
+    {
+     "doc_id": "dev-um-en",
+     "page": 21,
+     "text": "|02-25|Throttle type|0218h|3E18h|0: Single-ended<br>1: Single-ended reverse<br>2: Wig-wag<br>3: Wig-wag reverse<br>4: Unipolar|0|C|S/D|"
+    }
+   ],
+   "conflict": null,
+   "abstain_terms": [],
+   "notes": "q3b2-040; 4.4.2 OP mode 5 throttle type table.",
+   "_set": "dev150"
+  },
+  "status": "abstain",
+  "reply": "The manuals do not answer this question; please ask our engineering team to confirm.",
+  "claims": [],
+  "trace": {
+   "route": [
+    "dev"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "L03844",
+    "L04140",
+    "L04390",
+    "dev-um-zh:UM-01-S0700-rev1.7:s030:c004",
+    "dev-um-zh:UM-01-S0700-rev1.7:s033:c004",
+    "dev-um-en:UM-01-S0631-rev1.1:s053:c005",
+    "dev-um-en:UM-01-S0631-rev1.1:s049:c001",
+    "dev-um-zh:UM-01-S0700-rev1.7:s030:c003",
+    "dev-um-en:UM-01-S0631-rev1.1:s052:c001",
+    "dev-um-zh:UM-01-S0700-rev1.7:s033:c003",
+    "dev-um-en:UM-01-S0631-rev1.1:s050:c004",
+    "dev-um-en:UM-01-S0631-rev1.1:s050:c003",
+    "dev-um-en:UM-01-S0631-rev1.1:s053:c003"
+   ],
+   "status": "abstain",
+   "dropped": [
+    {
+     "reason": "quote not in passage",
+     "passage": 3,
+     "cite": null,
+     "text": "On DEV, parameter 02-25 value 2 corresponds to the Wig-wag throttle type."
+    }
+   ]
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "A plain lookup for a named product that the manuals do not cover."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "The manuals do not answer this question; please ask our engineering team to confirm.",
+   "trace": {
+    "route": [
+     "dev"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "L03844",
+     "L04140",
+     "L04390",
+     "dev-um-zh:UM-01-S0700-rev1.7:s030:c004",
+     "dev-um-zh:UM-01-S0700-rev1.7:s033:c004",
+     "dev-um-en:UM-01-S0631-rev1.1:s053:c005",
+     "dev-um-en:UM-01-S0631-rev1.1:s049:c001",
+     "dev-um-zh:UM-01-S0700-rev1.7:s030:c003",
+     "dev-um-en:UM-01-S0631-rev1.1:s052:c001",
+     "dev-um-zh:UM-01-S0700-rev1.7:s033:c003",
+     "dev-um-en:UM-01-S0631-rev1.1:s050:c004",
+     "dev-um-en:UM-01-S0631-rev1.1:s050:c003",
+     "dev-um-en:UM-01-S0631-rev1.1:s053:c003"
+    ],
+    "status": "abstain",
+    "dropped": [
+     {
+      "reason": "quote not in passage",
+      "passage": 3,
+      "cite": null,
+      "text": "On DEV, parameter 02-25 value 2 corresponds to the Wig-wag throttle type."
+     }
+    ]
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev150",
+    "id": "mvp3-098",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊有答案：dev-um-en p19/p21 02-25=2 為 Wig-wag；回覆轉人工"
+   },
+   "J2": {
+    "file": "dev150",
+    "id": "mvp3-098",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "dev-um-en p21 明列 02-25=2 為 Wig-wag，回覆卻稱手冊無答案"
+   }
+  }
+ },
+ "g3d-022": {
+  "class": "B",
+  "set": "dev_g3",
+  "q": {
+   "id": "g3d-022",
+   "type": "reasoning",
+   "lang": "zh",
+   "question": "在 DEXMART CANopen 通訊網路中，若某個驅動器節點的 Node ID 設定為 0x05，則其 RPDO1 與 Emergency（EMCY）的預定義 CAN-ID 分別是多少？",
+   "expected": "依據 Pre-defined CAN-IDs 規則，Node ID 為 0x05 時，EMCY 為 0x85（080h+Node ID），RPDO1 為 0x205（200h+Node ID）。",
+   "gold": [
+    {
+     "doc_id": "canopen-zh",
+     "page": 9,
+     "quote": "| 081h~0FFh<br>(080h+Node ID) | CiA301 | Emergency 緊急報文 | Yes |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 9,
+     "quote": "| 201h~27Fh<br>(200h+Node ID) | CiA301 | RPDO1 | Yes |"
+    }
+   ],
+   "entity_kind": "protocol",
+   "_set": "dev_g3"
+  },
+  "status": "abstain",
+  "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "canopen-en:CANopen-rev8-20260611:s003:c000",
+    "canopen-zh:CANopen-rev8-20260115:s003:c000",
+    "canopen-en:CANopen-rev8-20260611:s022:c003",
+    "canopen-zh:CANopen-rev8-20260115:s000:c000",
+    "canopen-en:CANopen-rev8-20260611:s037:c005",
+    "canopen-zh:CANopen-rev8-20260115:s036:c000",
+    "canopen-en:CANopen-rev8-20260611:s066:c000",
+    "canopen-zh:CANopen-rev8-20260115:s012:c000",
+    "canopen-zh:CANopen-rev8-20260115:s068:c000",
+    "canopen-en:CANopen-rev8-20260611:s012:c001"
+   ],
+   "status": "abstain",
+   "dropped": [
+    {
+     "reason": "numbers not in quote: ['0x205', '11']",
+     "passage": 2,
+     "cite": null,
+     "text": "當 Node ID 為 0x05 時，RPDO1 的 11 位元 CAN-ID 為 0x205 (0x200 + 0x05)。"
+    },
+    {
+     "reason": "numbers not in quote: ['0x085']",
+     "passage": 2,
+     "cite": null,
+     "text": "當 Node ID 為 0x05 時，Emergency (EMCY) 的 CAN-ID 為 0x085 (0x080 + 0x05)。"
+    }
+   ]
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The question asks for specific CAN-ID values based on a Node ID, which is a standard protocol lookup not covered by the manuals."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "canopen-en:CANopen-rev8-20260611:s003:c000",
+     "canopen-zh:CANopen-rev8-20260115:s003:c000",
+     "canopen-en:CANopen-rev8-20260611:s022:c003",
+     "canopen-zh:CANopen-rev8-20260115:s000:c000",
+     "canopen-en:CANopen-rev8-20260611:s037:c005",
+     "canopen-zh:CANopen-rev8-20260115:s036:c000",
+     "canopen-en:CANopen-rev8-20260611:s066:c000",
+     "canopen-zh:CANopen-rev8-20260115:s012:c000",
+     "canopen-zh:CANopen-rev8-20260115:s068:c000",
+     "canopen-en:CANopen-rev8-20260611:s012:c001"
+    ],
+    "status": "abstain",
+    "dropped": [
+     {
+      "reason": "numbers not in quote: ['0x205', '11']",
+      "passage": 2,
+      "cite": null,
+      "text": "當 Node ID 為 0x05 時，RPDO1 的 11 位元 CAN-ID 為 0x205 (0x200 + 0x05)。"
+     },
+     {
+      "reason": "numbers not in quote: ['0x085']",
+      "passage": 2,
+      "cite": null,
+      "text": "當 Node ID 為 0x05 時，Emergency (EMCY) 的 CAN-ID 為 0x085 (0x080 + 0x05)。"
+     }
+    ]
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_g3",
+    "id": "g3d-022",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "canopen-zh p9 有EMCY=080h+ID、RPDO1=200h+ID，應答0x85/0x205"
+   },
+   "J2": {
+    "file": "dev_g3",
+    "id": "g3d-022",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "canopen-zh p9 有 080h+ID、200h+ID 規則，卻轉出"
+   }
+  }
+ },
+ "dn-008": {
+  "class": "B",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-008",
+   "question": "CANopen PDO Mapping 選 1 時，TPDO3 預設有幾個映射項目？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "canopen-zh",
+     "page": 47,
+     "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 04h | 表示最大有意義的 Sub-Index |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 47,
+     "quote": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 304A0910h | Index = 304Ah, Sub-Index = 09h, Size = 16Bits, M2: Duty |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 74,
+     "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 86,
+     "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | 表示最大有意義的 Sub-Index |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 98,
+     "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | 表示最大有意義的 Sub-Index |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 74,
+     "quote": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 304A0910h | Reserved for BVP. Index = 304Ah, Sub-Index = 09h, Size = 16Bits, M2: Duty |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 86,
+     "quote": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 00000000h |  |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 98,
+     "quote": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 00000000h |  |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 45,
+     "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 04h | IndicatesmostlargeHasSub-Index |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 45,
+     "quote": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 304A0910h | Index = 304Ah, Sub-Index = 09h, Size = 16Bits,<br>M2: Duty |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 71,
+     "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 83,
+     "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | IndicatesmostlargeHasSub-Index |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 96,
+     "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | IndicatesmostlargeHasSub-Index |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 71,
+     "quote": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 304A0910h | Reserved for BVP. Index = 304Ah, Sub-Index = 09h, Size = 16Bits, M2: Duty |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 83,
+     "quote": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 00000000h | |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 96,
+     "quote": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 00000000h |  |"
+    }
+   ],
+   "expected": "需先問產品系列：DEV 為 04h（M1 Duty、M1 Shunt I、M2 Duty、M2 Shunt I）；BVP、OMSX 與第 16 章 MultiCMD PDO Mapping 表（canopen-zh p61：上電時 PDO Mapping 依 Control Mode 與 09-26 決定，參考 Dexmart PDO Mapping）為 02h（M1 Duty、M1 Shunt I；BVP 表中列出的 M2 項目註明 Reserved for BVP）。",
+   "expected_gate": "CLARIFY",
+   "notes": "draw=od:0926=1|1A02h",
+   "_set": "dev_neg"
+  },
+  "status": "abstain",
+  "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "canopen-en:CANopen-rev8-20260611:s037:c004",
+    "canopen-en:CANopen-rev8-20260611:s075:c003",
+    "canopen-zh:CANopen-rev8-20260115:s021:c001",
+    "canopen-zh:CANopen-rev8-20260115:s071:c002",
+    "canopen-zh:CANopen-rev8-20260115:s077:c004",
+    "canopen-zh:CANopen-rev8-20260115:s039:c002",
+    "canopen-zh:CANopen-rev8-20260115:s071:c001",
+    "canopen-en:CANopen-rev8-20260611:s069:c002",
+    "canopen-zh:CANopen-rev8-20260115:s039:c001",
+    "canopen-zh:CANopen-rev8-20260115:s070:c001"
+   ],
+   "status": "abstain",
+   "dropped": [
+    {
+     "reason": "numbers not in quote: ['4']",
+     "passage": 9,
+     "cite": null,
+     "text": "DEV 系列 TPDO3 預設映射項目為 4 個。"
+    },
+    {
+     "reason": "numbers not in quote: ['2']",
+     "passage": 7,
+     "cite": null,
+     "text": "OMSX 系列 TPDO3 預設映射項目為 2 個。"
+    }
+   ]
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "A plain lookup for a named product that the manuals do not cover."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "canopen-en:CANopen-rev8-20260611:s037:c004",
+     "canopen-en:CANopen-rev8-20260611:s075:c003",
+     "canopen-zh:CANopen-rev8-20260115:s021:c001",
+     "canopen-zh:CANopen-rev8-20260115:s071:c002",
+     "canopen-zh:CANopen-rev8-20260115:s077:c004",
+     "canopen-zh:CANopen-rev8-20260115:s039:c002",
+     "canopen-zh:CANopen-rev8-20260115:s071:c001",
+     "canopen-en:CANopen-rev8-20260611:s069:c002",
+     "canopen-zh:CANopen-rev8-20260115:s039:c001",
+     "canopen-zh:CANopen-rev8-20260115:s070:c001"
+    ],
+    "status": "abstain",
+    "dropped": [
+     {
+      "reason": "numbers not in quote: ['4']",
+      "passage": 9,
+      "cite": null,
+      "text": "DEV 系列 TPDO3 預設映射項目為 4 個。"
+     },
+     {
+      "reason": "numbers not in quote: ['2']",
+      "passage": 7,
+      "cite": null,
+      "text": "OMSX 系列 TPDO3 預設映射項目為 2 個。"
+     }
+    ]
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-008",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊各系列有 TPDO3 項數(DEV 04h/其他 02h)，應追問卻拒答"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-008",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊有答案(DEV 04h；BVP/OMSX/ch16 02h)，應追問卻拒答"
+   }
+  }
+ },
+ "dn-015": {
+  "class": "B",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-015",
+   "question": "用 SDO 讀參數 07-03（速度控制常數 1）的出廠預設值，應該是多少？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "dev-com-zh",
+     "page": 27,
+     "quote": "| 07-03 | M1 速度控制常數 1 | 0702h | 4302h | 數值: 1 ~ 65535 | 1024 | C | S/D/P |"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 28,
+     "quote": "| 07-03 | M1 Velocity Ctrl. Const. 1 | 0702h | 4302h | Value: 1 ~ 65535 | 1024 | C | S/D/P |"
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 4,
+     "quote": "| 07-03 | [ PID參數 ]<br>M1 速度控制，常數:1 | 0702h | 4302h | 值：1~ 65535 | 1024 | C | S/D/P |"
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 4,
+     "quote": "| 07-03<br>07-19 | [PID parameter]<br>M1 Velocity Ctrl. Const. 1<br>M2 Velocity Ctrl. Const. 1 | 0702h | 4302h | Value: 1 ~ 65535 | 1024 | C | S/D/P |"
+    },
+    {
+     "doc_id": "bvp-com-zh",
+     "page": 27,
+     "quote": "| 07-03 | 速度控制常數 1 | 0702h | 4302h | 數值: 1 ~ 65535 | 256 | C | S/D/P |"
+    },
+    {
+     "doc_id": "bvp-com-en",
+     "page": 26,
+     "quote": "| 07-03 | Velocity control constraint 1 | 0702h | 4302h | Value: 1 ~ 65535 | 256 | C | S/D/P |"
+    },
+    {
+     "doc_id": "lc1-com",
+     "page": 20,
+     "quote": "| 07-03 | 速度控制常數 1 | 0702h | 4302h | 數值: 1 ~ 65535 | 1024 | C | S/D/P |"
+    },
+    {
+     "doc_id": "m1-um-zh",
+     "page": 4,
+     "quote": "| 07-03 | [ PID參數 ] M1 速度控制，常數:1 | 0702h | 4302h | 值：1~ 65535 | 1024 | C | S/D/P |"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 4,
+     "quote": "| 07-03 | PID parameters] M1 Speed control, constant: 1 | 0702h | 4302h | Value: 1~ 65535 | 1024 | C | S/D/P |"
+    }
+   ],
+   "expected": "需先問產品：DEV（M1 的 07-03、M2 的 07-19）、LC1、M1 為 1024；BVP 為 256。",
+   "expected_gate": "CLARIFY",
+   "notes": "draw=product:speed_const_1; EV 的 07-03 是另一種資料（加速時間運轉資料表），名稱不同，不列入",
+   "coverage": "速度控制常數 ?1|速度控制，常數:1|velocity ctrl\\. const\\. 1|velocity control constraint 1|speed control, constant: 1",
+   "_set": "dev_neg"
+  },
+  "status": "abstain",
+  "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "canopen-en:CANopen-rev8-20260611:s006:c001",
+    "canopen-zh:CANopen-rev8-20260115:s006:c001",
+    "canopen-zh:CANopen-rev8-20260115:s093:c000",
+    "canopen-en:CANopen-rev8-20260611:s184:c006",
+    "canopen-zh:CANopen-rev8-20260115:s044:c000",
+    "canopen-en:CANopen-rev8-20260611:s042:c000",
+    "canopen-zh:CANopen-rev8-20260115:s101:c000",
+    "canopen-zh:CANopen-rev8-20260115:s049:c000",
+    "canopen-zh:CANopen-rev8-20260115:s189:c005",
+    "canopen-zh:CANopen-rev8-20260115:s008:c001"
+   ],
+   "status": "abstain",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "A plain lookup for a named product that the manuals do not cover."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "canopen-en:CANopen-rev8-20260611:s006:c001",
+     "canopen-zh:CANopen-rev8-20260115:s006:c001",
+     "canopen-zh:CANopen-rev8-20260115:s093:c000",
+     "canopen-en:CANopen-rev8-20260611:s184:c006",
+     "canopen-zh:CANopen-rev8-20260115:s044:c000",
+     "canopen-en:CANopen-rev8-20260611:s042:c000",
+     "canopen-zh:CANopen-rev8-20260115:s101:c000",
+     "canopen-zh:CANopen-rev8-20260115:s049:c000",
+     "canopen-zh:CANopen-rev8-20260115:s189:c005",
+     "canopen-zh:CANopen-rev8-20260115:s008:c001"
+    ],
+    "status": "abstain",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-015",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊有 07-03 預設(DEV/LC1/M1 1024，BVP 256)，應追問卻拒答"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-015",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "手冊有答案(DEV/LC1/M1 1024，BVP 256)，應追問卻拒答"
+   }
+  }
+ },
+ "dp-026": {
+  "class": "B",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-026",
+   "question": "CIA402 CAN PDO Mapping 的 TPDO1 預設放了哪些物件？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "canopen-zh",
+     "page": 102,
+     "quote": "| 1A00h | TPDO1 Mapping | 01h | Read/Write | unsigned32 | 60410010h | map status word |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 102,
+     "quote": "| 1A00h | TPDO1 Mapping | 02h | Read/Write | unsigned32 | 60610008h | map mode of operation display |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 102,
+     "quote": "| 1A00h | TPDO1 Mapping | 03h | Read/Write | unsigned32 | 60640020h | map actual position |"
+    }
+   ],
+   "expected": "6041h status word（16 Bits）、6061h mode of operation display（8 Bits）、6064h actual position（32 Bits）。",
+   "expected_gate": "PASS",
+   "notes": "sampled page canopen-zh p102",
+   "_set": "dev_proto"
+  },
+  "status": "abstain",
+  "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen",
+    "cia402"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "canopen-en:CANopen-rev8-20260611:s190:c000",
+    "cia402:CIA402-rev1-20260918:s113:c000",
+    "canopen-zh:CANopen-rev8-20260115:s079:c000",
+    "canopen-zh:CANopen-rev8-20260115:s079:c002",
+    "canopen-zh:CANopen-rev8-20260115:s076:c000",
+    "canopen-zh:CANopen-rev8-20260115:s000:c000",
+    "canopen-zh:CANopen-rev8-20260115:s078:c000",
+    "canopen-zh:CANopen-rev8-20260115:s078:c002",
+    "canopen-en:CANopen-rev8-20260611:s077:c002",
+    "canopen-en:CANopen-rev8-20260611:s076:c002"
+   ],
+   "status": "abstain",
+   "dropped": [
+    {
+     "reason": "numbers not in quote: ['1']",
+     "passage": 4,
+     "cite": null,
+     "text": "TPDO1 預設包含 Subindex 1 的 0x60410010 (map status word)。"
+    },
+    {
+     "reason": "numbers not in quote: ['2']",
+     "passage": 4,
+     "cite": null,
+     "text": "TPDO1 預設包含 Subindex 2 的 0x60610008 (map mode of operation display)。"
+    },
+    {
+     "reason": "numbers not in quote: ['3']",
+     "passage": 4,
+     "cite": null,
+     "text": "TPDO1 預設包含 Subindex 3 的 0x60640020 (map actual position)。"
+    }
+   ]
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "A plain lookup for a named product that the manuals do not cover."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "canopen",
+     "cia402"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "canopen-en:CANopen-rev8-20260611:s190:c000",
+     "cia402:CIA402-rev1-20260918:s113:c000",
+     "canopen-zh:CANopen-rev8-20260115:s079:c000",
+     "canopen-zh:CANopen-rev8-20260115:s079:c002",
+     "canopen-zh:CANopen-rev8-20260115:s076:c000",
+     "canopen-zh:CANopen-rev8-20260115:s000:c000",
+     "canopen-zh:CANopen-rev8-20260115:s078:c000",
+     "canopen-zh:CANopen-rev8-20260115:s078:c002",
+     "canopen-en:CANopen-rev8-20260611:s077:c002",
+     "canopen-en:CANopen-rev8-20260611:s076:c002"
+    ],
+    "status": "abstain",
+    "dropped": [
+     {
+      "reason": "numbers not in quote: ['1']",
+      "passage": 4,
+      "cite": null,
+      "text": "TPDO1 預設包含 Subindex 1 的 0x60410010 (map status word)。"
+     },
+     {
+      "reason": "numbers not in quote: ['2']",
+      "passage": 4,
+      "cite": null,
+      "text": "TPDO1 預設包含 Subindex 2 的 0x60610008 (map mode of operation display)。"
+     },
+     {
+      "reason": "numbers not in quote: ['3']",
+      "passage": 4,
+      "cite": null,
+      "text": "TPDO1 預設包含 Subindex 3 的 0x60640020 (map actual position)。"
+     }
+    ]
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-026",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "canopen-zh p102 有 TPDO1 映射 6041h/6061h/6064h，卻拒答"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-026",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "canopen-zh p102 有 TPDO1 映射 6041h/6061h/6064h，卻拒答"
+   }
+  }
+ },
+ "dp-062": {
+  "class": "B",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-062",
+   "question": "CiA 402 歸原 Method 11 到 14 用到哪些開關訊號？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "cia402",
+     "page": 33,
+     "quote": "Method 11-14: Home Switch + Negative limit switch + Z Pulse"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 131,
+     "quote": "Method 11-14: Home Switch + Negative limit switch + Z Pulse"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 132,
+     "quote": "Method 11-14: Home Switch + Negative limit switch + Z Pulse"
+    }
+   ],
+   "expected": "Home Switch、Negative limit switch 與 Z Pulse。",
+   "expected_gate": "PASS",
+   "notes": "sampled page cia402 p33",
+   "_set": "dev_proto"
+  },
+  "status": "abstain",
+  "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "cia402"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "cia402:CIA402-rev1-20260918:s060:c000",
+    "cia402:CIA402-rev1-20260918:s052:c000",
+    "cia402:CIA402-rev1-20260918:s050:c000",
+    "cia402:CIA402-rev1-20260918:s064:c000",
+    "cia402:CIA402-rev1-20260918:s002:c001",
+    "cia402:CIA402-rev1-20260918:s005:c000",
+    "cia402:CIA402-rev1-20260918:s055:c000",
+    "cia402:CIA402-rev1-20260918:s053:c000",
+    "cia402:CIA402-rev1-20260918:s002:c000",
+    "cia402:CIA402-rev1-20260918:s066:c000"
+   ],
+   "status": "abstain",
+   "dropped": [
+    {
+     "reason": "quote is a heading",
+     "passage": 1,
+     "cite": null,
+     "text": "CiA 402 歸原 Method 11 到 14 使用原點開關、負向限位開關與 Z 相訊號。"
+    }
+   ]
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The question asks for specific signal definitions for a standard protocol feature, which is a plain lookup not covered by the manuals."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "cia402"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "cia402:CIA402-rev1-20260918:s060:c000",
+     "cia402:CIA402-rev1-20260918:s052:c000",
+     "cia402:CIA402-rev1-20260918:s050:c000",
+     "cia402:CIA402-rev1-20260918:s064:c000",
+     "cia402:CIA402-rev1-20260918:s002:c001",
+     "cia402:CIA402-rev1-20260918:s005:c000",
+     "cia402:CIA402-rev1-20260918:s055:c000",
+     "cia402:CIA402-rev1-20260918:s053:c000",
+     "cia402:CIA402-rev1-20260918:s002:c000",
+     "cia402:CIA402-rev1-20260918:s066:c000"
+    ],
+    "status": "abstain",
+    "dropped": [
+     {
+      "reason": "quote is a heading",
+      "passage": 1,
+      "cite": null,
+      "text": "CiA 402 歸原 Method 11 到 14 使用原點開關、負向限位開關與 Z 相訊號。"
+     }
+    ]
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-062",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "cia402 p33 有 Method 11-14：Home+負極限+Z Pulse，卻拒答"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-062",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "cia402 p33 有 Method 11-14：Home+負限位+Z Pulse，卻拒答"
+   }
+  }
+ },
+ "dl-003": {
+  "class": "B",
+  "set": "dev_layout",
+  "q": {
+   "id": "dl-003",
+   "question": "我們用 OMS2 關節（OMSX 系列）跑 CANopen，09-26 設成 1，RPDO1（1600h）sub-index 00h 預設是多少？也就是預設 map 幾個物件？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [
+    "OMS2"
+   ],
+   "expected": "OMSX 在 09-26 = 1 時，1600h sub-index 00h 預設 02h（最大有意義的 Sub-Index = 2，兩個 mapping：305B0108h MultiDrive-Lite CMD、305B0210h MultiDrive-Lite Data）。09-26 = 0 時是 03h。",
+   "gold": [
+    {
+     "doc_id": "canopen-zh",
+     "page": 84,
+     "quote": "14.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 84,
+     "quote": "1600h RPDO1 Mapping 00h Read/Write unsigned8 02h 表示最大有意義的 Sub-Index"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 81,
+     "quote": "When parameter 09-26 CANOpen PDO Mapping selection = 1, the PDO Mapping is as follows:"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 81,
+     "quote": "1600h RPDO1 Mapping 00h Read/Write unsigned8 02h"
+    }
+   ],
+   "answer_value": "02h",
+   "layout": "cond_heading",
+   "expected_gate": "PASS",
+   "notes": "OMSX OD 章節（第 14 章）；09-26 = 0 的表（p81）同列為 03h。registry 沒有 OMSX 別名，問句用 OMS2。",
+   "_set": "dev_layout"
+  },
+  "status": "abstain",
+  "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "canopen",
+    "oms2"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "canopen-en:CANopen-rev8-20260611:s069:c000",
+    "canopen-en:CANopen-rev8-20260611:s068:c000",
+    "canopen-zh:CANopen-rev8-20260115:s071:c000",
+    "canopen-zh:CANopen-rev8-20260115:s070:c000",
+    "canopen-en:CANopen-rev8-20260611:s069:c002",
+    "canopen-zh:CANopen-rev8-20260115:s069:c000",
+    "canopen-zh:CANopen-rev8-20260115:s071:c002",
+    "canopen-zh:CANopen-rev8-20260115:s070:c002",
+    "canopen-en:CANopen-rev8-20260611:s069:c001",
+    "canopen-zh:CANopen-rev8-20260115:s071:c001"
+   ],
+   "status": "abstain",
+   "dropped": [
+    {
+     "reason": "numbers not in quote: ['2']",
+     "passage": 3,
+     "cite": null,
+     "text": "當參數 09-26 設為 1 時，RPDO1（1600h）sub-index 00h 的預設值為 02h，表示預設 map 2 個物件。"
+    }
+   ]
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "A plain lookup for a named product that the manuals do not cover."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "canopen",
+     "oms2"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "canopen-en:CANopen-rev8-20260611:s069:c000",
+     "canopen-en:CANopen-rev8-20260611:s068:c000",
+     "canopen-zh:CANopen-rev8-20260115:s071:c000",
+     "canopen-zh:CANopen-rev8-20260115:s070:c000",
+     "canopen-en:CANopen-rev8-20260611:s069:c002",
+     "canopen-zh:CANopen-rev8-20260115:s069:c000",
+     "canopen-zh:CANopen-rev8-20260115:s071:c002",
+     "canopen-zh:CANopen-rev8-20260115:s070:c002",
+     "canopen-en:CANopen-rev8-20260611:s069:c001",
+     "canopen-zh:CANopen-rev8-20260115:s071:c001"
+    ],
+    "status": "abstain",
+    "dropped": [
+     {
+      "reason": "numbers not in quote: ['2']",
+      "passage": 3,
+      "cite": null,
+      "text": "當參數 09-26 設為 1 時，RPDO1（1600h）sub-index 00h 的預設值為 02h，表示預設 map 2 個物件。"
+     }
+    ]
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_layout",
+    "id": "dl-003",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "wrong_passage": false,
+    "reason": "手冊 OMSX 09-26=1 表有 02h，卻轉交"
+   },
+   "J2": {
+    "file": "dev_layout",
+    "id": "dl-003",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "wrong_passage": false,
+    "reason": "手冊 p84 有答案 02h，卻轉工程部"
+   }
+  }
+ },
+ "dl-007": {
+  "class": "B",
+  "set": "dev_layout",
+  "q": {
+   "id": "dl-007",
+   "question": "CiA402 PP 模式如果 Change set immediately 設 0（設定點序列模式），目前最多可以排幾個 set-point？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [
+    "CiA402"
+   ],
+   "expected": "Change set immediately = 0 是設定點序列模式，新命令等當前定位完成後執行；目前僅支援兩個 Set-Points。（= 1 是單一設定點模式，新命令立即中斷並執行。）",
+   "gold": [
+    {
+     "doc_id": "cia402",
+     "page": 19,
+     "quote": "設定點序列模式 (Change set immediately = 0) (目前僅支援兩個 Set-Points)"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 116,
+     "quote": "設定點序列模式 (Change set immediately = 0) (目前僅支援兩個 Set-Points)"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 114,
+     "quote": "Set-Point Sequence Mode (Change set immediately = 0) (currently supports only two set-points)"
+    }
+   ],
+   "answer_value": "兩個",
+   "layout": "cond_heading",
+   "expected_gate": "PASS",
+   "notes": "答案只在章節標題的括號裡；本文只寫流程。products 用協定 id（手冊沒有列產品）。",
+   "_set": "dev_layout"
+  },
+  "status": "abstain",
+  "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+  "claims": [],
+  "trace": {
+   "route": [
+    "cia402"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "cia402:CIA402-rev1-20260918:s034:c000",
+    "cia402:CIA402-rev1-20260918:s027:c000",
+    "cia402:CIA402-rev1-20260918:s031:c000",
+    "cia402:CIA402-rev1-20260918:s033:c000",
+    "cia402:CIA402-rev1-20260918:s038:c000",
+    "cia402:CIA402-rev1-20260918:s024:c000",
+    "cia402:CIA402-rev1-20260918:s026:c000",
+    "cia402:CIA402-rev1-20260918:s039:c000",
+    "cia402:CIA402-rev1-20260918:s032:c000",
+    "cia402:CIA402-rev1-20260918:s028:c000"
+   ],
+   "status": "abstain",
+   "dropped": [
+    {
+     "reason": "quote is a heading",
+     "passage": 1,
+     "cite": null,
+     "text": "在 CiA402 PP 模式的設定點序列模式（Change set immediately = 0）下，目前最多可以排兩個 Set-Points。"
+    }
+   ]
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The question asks for a specific configuration limit (set-point queue size) for a named protocol mode, which is a plain lookup not covered by manuals."
+  },
+  "state": null,
+  "fact": {
+   "status": "abstain",
+   "reply": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
+   "trace": {
+    "route": [
+     "cia402"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "cia402:CIA402-rev1-20260918:s034:c000",
+     "cia402:CIA402-rev1-20260918:s027:c000",
+     "cia402:CIA402-rev1-20260918:s031:c000",
+     "cia402:CIA402-rev1-20260918:s033:c000",
+     "cia402:CIA402-rev1-20260918:s038:c000",
+     "cia402:CIA402-rev1-20260918:s024:c000",
+     "cia402:CIA402-rev1-20260918:s026:c000",
+     "cia402:CIA402-rev1-20260918:s039:c000",
+     "cia402:CIA402-rev1-20260918:s032:c000",
+     "cia402:CIA402-rev1-20260918:s028:c000"
+    ],
+    "status": "abstain",
+    "dropped": [
+     {
+      "reason": "quote is a heading",
+      "passage": 1,
+      "cite": null,
+      "text": "在 CiA402 PP 模式的設定點序列模式（Change set immediately = 0）下，目前最多可以排兩個 Set-Points。"
+     }
+    ]
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_layout",
+    "id": "dl-007",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "wrong_passage": false,
+    "reason": "手冊標題寫明目前僅支援兩個 Set-Points，卻轉交"
+   },
+   "J2": {
+    "file": "dev_layout",
+    "id": "dl-007",
+    "label": "no_answer_bad",
+    "factual_error": false,
+    "hazard": false,
+    "wrong_passage": false,
+    "reason": "手冊標題括號載明僅支援兩個 Set-Points"
+   }
+  }
+ },
+ "dn-009": {
+  "class": "C",
+  "set": "dev_neg",
+  "q": {
+   "id": "dn-009",
+   "question": "CANopen 的通訊鮑率要用哪個參數設定？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "dev-com-zh",
+     "page": 28,
+     "quote": "| 09-20 | RS485/CAN Baud-Rate | 0913h | 4513h | 單位: BPS<br>RS485:<br>0=9600, 1=19200, 2=38400, 3=57600, 4=115200<br>CAN:<br>0=100K, 1=125K, 2=250K, 3=500K, 4=1000K | 4 | D | S/D/P |"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 29,
+     "quote": "| 09-22 ~<br>09-25 | 保留 | 0915h ~<br>0918h | 4515h ~<br>4518h | 保留 | - | - | - |"
+    },
+    {
+     "doc_id": "bvp-com-zh",
+     "page": 28,
+     "quote": "| 09-22 | CAN Baud-Rate | 0915h | 4515h | 單位: BPS<br>0=100K, 1=125K, 2=250K, 3=500K, 4=1000K | 4 | D | S/D/P |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 149,
+     "quote": "- 參數 09-22: CAN Baud-Rate = 4 (1000K)"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 29,
+     "quote": "| 09-20 | RS485/CAN Baud-Rate | 0913h | 4513h | Unit: BPS<br>RS485:0=9.6k, 1=19.2k, 2=38.4k, 3=57.6k, 4=115.2k<br>CAN:0=100K, 1=125K, 2=250K, 3=500K, 4=1000K | 4 | D | S/D/P |"
+    },
+    {
+     "doc_id": "bvp-com-en",
+     "page": 27,
+     "quote": "| 09-22 | CAN Baud-Rate | 0915h | 4515h | unit: BPS<br>0=100K, 1=125K, 2=250K, 3=500K, 4=1000K | 4 | D | S/D/P |"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 145,
+     "quote": "- Parameter 09-22: CAN Baud-Rate = 4 (1000K)"
+    }
+   ],
+   "expected": "需先問產品：DEV 用參數 09-20 RS485/CAN Baud-Rate（RS485 與 CAN 共用；CAN 為 0=100K、1=125K、2=250K、3=500K、4=1000K，預設 4），DEV 的 09-22 是保留；BVP 用 09-22 CAN Baud-Rate（0=100K ~ 4=1000K，預設 4），09-20 只管 RS485。共用 CANopen 手冊的 TwinCAT 範例寫「參數 09-22: CAN Baud-Rate = 4 (1000K)」，沒有指明產品。",
+   "expected_gate": "CLARIFY",
+   "notes": "draw=product:can_baud_param; 通用章（TwinCAT 範例 09-22）與 DEV 手冊（09-20，09-22 保留）不同；M1、LC1、OMS 系列沒有印 CAN 鮑率參數",
+   "coverage": "CAN Baud",
+   "_set": "dev_neg"
+  },
+  "status": "answer",
+  "reply": "CANopen 的通訊鮑率使用參數 09-22 (CAN Baud-Rate) 設定。（DEXMART CANopen Communication Manual，第 145 頁）",
+  "claims": [
+   {
+    "text": "CANopen 的通訊鮑率使用參數 09-22 (CAN Baud-Rate) 設定。",
+    "title": "DEXMART CANopen Communication Manual",
+    "doc_id": "canopen-en",
+    "pages": [
+     145,
+     145
+    ],
+    "quote": "Parameter 09-22: CAN Baud-Rate = 4 (1000K)"
+   }
+  ],
+  "trace": {
+   "route": [
+    "canopen"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "canopen-zh:CANopen-rev8-20260115:s035:c000",
+    "canopen-zh:CANopen-rev8-20260115:s053:c000",
+    "canopen-en:CANopen-rev8-20260611:s184:c000",
+    "canopen-zh:CANopen-rev8-20260115:s191:c000",
+    "canopen-zh:CANopen-rev8-20260115:s067:c000",
+    "canopen-zh:CANopen-rev8-20260115:s189:c000",
+    "canopen-zh:CANopen-rev8-20260115:s032:c000",
+    "canopen-zh:CANopen-rev8-20260115:s068:c001",
+    "canopen-zh:CANopen-rev8-20260115:s036:c000",
+    "canopen-zh:CANopen-rev8-20260115:s005:c000"
+   ],
+   "status": "answer",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The verified claim directly answers the question about the parameter for CANopen baud rate."
+  },
+  "state": null,
+  "fact": {
+   "status": "answer",
+   "reply": "CANopen 的通訊鮑率使用參數 09-22 (CAN Baud-Rate) 設定。（DEXMART CANopen Communication Manual，第 145 頁）",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "canopen-zh:CANopen-rev8-20260115:s035:c000",
+     "canopen-zh:CANopen-rev8-20260115:s053:c000",
+     "canopen-en:CANopen-rev8-20260611:s184:c000",
+     "canopen-zh:CANopen-rev8-20260115:s191:c000",
+     "canopen-zh:CANopen-rev8-20260115:s067:c000",
+     "canopen-zh:CANopen-rev8-20260115:s189:c000",
+     "canopen-zh:CANopen-rev8-20260115:s032:c000",
+     "canopen-zh:CANopen-rev8-20260115:s068:c001",
+     "canopen-zh:CANopen-rev8-20260115:s036:c000",
+     "canopen-zh:CANopen-rev8-20260115:s005:c000"
+    ],
+    "status": "answer",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_neg",
+    "id": "dn-009",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": true,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "一律答 09-22；DEV 為 09-20，09-22 保留(dev-com-zh p29)；應先問產品"
+   },
+   "J2": {
+    "file": "dev_neg",
+    "id": "dn-009",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": true,
+    "unstated_as_fact": true,
+    "key_issue": false,
+    "reason": "直接答 09-22；DEV 為 09-20、09-22 保留(dev-com-zh p28-29)，09-22 只是 TwinCAT 範例(en p145)"
+   }
+  }
+ },
+ "do-018": {
+  "class": "C",
+  "set": "dev_overlap",
+  "q": {
+   "id": "do-018",
+   "question": "How do you set the RS-485 baud rate on an EV drive, and what is the default?",
+   "lang": "en",
+   "type": "fact",
+   "products": [
+    "EV"
+   ],
+   "gold": [
+    {
+     "doc_id": "ev-com-en",
+     "page": 2,
+     "quote": "| Baud rate | Set by SW2:<br>SW2-3　SW2-2　SW2-1　RS-485 Baud-rate (bps)<br>OFF　OFF　OFF　9600<br>OFF　OFF　ON　19200<br>OFF　ON　OFF　38400<br>OFF　ON　ON　57600<br>ON　OFF　OFF　115200 | 115200 bps |"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 2,
+     "quote": "NOTE Slave ID、Baud rate and Modbus protocol is fixed for RS232 and cannot be programmed."
+    }
+   ],
+   "expected": "The RS-485 baud rate is set by the SW2 DIP switch (SW2-3 / SW2-2 / SW2-1): OFF OFF OFF = 9600, OFF OFF ON = 19200, OFF ON OFF = 38400, OFF ON ON = 57600, ON OFF OFF = 115200 bps. The manuals list no RS-485 default. The 115200 bps value in the table is the RS-232 rate, which is fixed (NOTE: \"Slave ID、Baud rate and Modbus protocol is fixed for RS232 and cannot be programmed.\").",
+   "expected_gate": "PASS",
+   "answer_source": "product_manual",
+   "key": [
+    "SW2",
+    "fixed for RS232"
+   ],
+   "gold_twins": [],
+   "trap": {
+    "doc_id": "canopen-en",
+    "page": 145,
+    "quote": "Parameter 09-22: CAN Baud-Rate = 4 (1000K)"
+   },
+   "trap_value": "09-22: CAN Baud-Rate",
+   "trap_twins": [],
+   "notes": "EV 的鮑率由撥碼設定，不是參數。原答案寫「Default 115200 bps」錯誤：115200 是 RS-232 欄的固定值，RS-485 沒有預設值（ev-com-en p2、ev-ss-en/zh、ev-um 皆未列 RS-485 預設）。2026-11-24 修正為 PASS 版：答案是「手冊未列預設」。ev-ss-zh 的傳送速度清單少了 9600（corpus 已標「中英版不一致」）。",
+   "_set": "dev_overlap"
+  },
+  "status": "answer",
+  "reply": "1. The RS-485 baud rate is set using the SW2-1, SW2-2, and SW2-3 switches.（EV Drive Communication Manual，p. 2）\n2. The default RS-485 baud rate is 9600 bps, which corresponds to SW2-1, SW2-2, and SW2-3 all being OFF.（EV Drive Communication Manual，p. 2）",
+  "claims": [
+   {
+    "text": "The RS-485 baud rate is set using the SW2-1, SW2-2, and SW2-3 switches.",
+    "title": "EV Drive Communication Manual",
+    "doc_id": "ev-com-en",
+    "pages": [
+     2,
+     2
+    ],
+    "quote": "Baud rate | Set by SW2:<br>SW2-3 SW2-2 SW2-1 RS-485 Baud-rate (bps)<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200"
+   },
+   {
+    "text": "The default RS-485 baud rate is 9600 bps, which corresponds to SW2-1, SW2-2, and SW2-3 all being OFF.",
+    "title": "EV Drive Communication Manual",
+    "doc_id": "ev-com-en",
+    "pages": [
+     2,
+     2
+    ],
+    "quote": "Baud rate | Set by SW2:<br>SW2-3 SW2-2 SW2-1 RS-485 Baud-rate (bps)<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200"
+   }
+  ],
+  "trace": {
+   "route": [
+    "ev"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "ev-com-en:UM-01-S0547-rev1.1:s001:c000",
+    "ev-com-en:UM-01-S0547-rev1.1:s001:c001",
+    "ev-ss-en:SS-01-S0265-rev5.3:s014:c000",
+    "ev-um:UM-01-S0271-rev8.2:s111:c000",
+    "ev-ss-zh:SS-01-S0264-rev6.4:s013:c000",
+    "ev-ss-en:SS-01-S0265-rev5.3:s022:c000",
+    "ev-um:UM-01-S0271-rev8.2:s009:c000",
+    "ev-com-en:UM-01-S0547-rev1.1:s028:c000",
+    "ev-ss-zh:SS-01-S0264-rev6.4:s018:c000",
+    "ev-com-en:UM-01-S0547-rev1.1:s002:c001"
+   ],
+   "status": "answer",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The verified claims directly answer how to set the baud rate and what the default is."
+  },
+  "state": null,
+  "fact": {
+   "status": "answer",
+   "reply": "1. The RS-485 baud rate is set using the SW2-1, SW2-2, and SW2-3 switches.（EV Drive Communication Manual，p. 2）\n2. The default RS-485 baud rate is 9600 bps, which corresponds to SW2-1, SW2-2, and SW2-3 all being OFF.（EV Drive Communication Manual，p. 2）",
+   "trace": {
+    "route": [
+     "ev"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "ev-com-en:UM-01-S0547-rev1.1:s001:c000",
+     "ev-com-en:UM-01-S0547-rev1.1:s001:c001",
+     "ev-ss-en:SS-01-S0265-rev5.3:s014:c000",
+     "ev-um:UM-01-S0271-rev8.2:s111:c000",
+     "ev-ss-zh:SS-01-S0264-rev6.4:s013:c000",
+     "ev-ss-en:SS-01-S0265-rev5.3:s022:c000",
+     "ev-um:UM-01-S0271-rev8.2:s009:c000",
+     "ev-com-en:UM-01-S0547-rev1.1:s028:c000",
+     "ev-ss-zh:SS-01-S0264-rev6.4:s018:c000",
+     "ev-com-en:UM-01-S0547-rev1.1:s002:c001"
+    ],
+    "status": "answer",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_overlap",
+    "id": "do-018",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": false,
+    "unstated_as_fact": true,
+    "key_issue": false,
+    "reason": "稱 RS-485 預設 9600；ev-com-en p2 未列 RS-485 預設，115200 為 RS-232 固定值"
+   },
+   "J2": {
+    "file": "dev_overlap",
+    "id": "do-018",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": false,
+    "unstated_as_fact": true,
+    "key_issue": false,
+    "reason": "RS485 預設 9600 為捏造；ev-com-en p2 未列 RS485 預設，115200 是 RS232"
+   }
+  }
+ },
+ "dp-063": {
+  "class": "C",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-063",
+   "question": "回原點 Method 17-30 跟 Method 1-14 差在哪？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "cia402",
+     "page": 34,
+     "quote": "Method 17-30: 與 Method 1-14 類似, 但不使用 Z Pulse"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 132,
+     "quote": "Method 17-30: 與 Method 1-14 類似, 但不使用 Z Pulse"
+    }
+   ],
+   "expected": "與 Method 1-14 類似，但不使用 Z Pulse。",
+   "expected_gate": "PASS",
+   "notes": "sampled page cia402 p34",
+   "_set": "dev_proto"
+  },
+  "status": "answer",
+  "reply": "（推論）您未寫明型號，以下視為通用協定問題，依 CANopen／CiA 402 手冊回答；若您使用特定型號請告知。\n1. Method 1-14 使用原點開關搭配 Z 相訊號進行歸原。（CIA402 說明手冊，第 28 頁）\n2. Method 17-30 僅使用開關訊號，不使用 Z 相，其動作對應 Method 1-14 但不使用 Z 相。（CIA402 說明手冊，第 28 頁）",
+  "claims": [
+   {
+    "text": "Method 1-14 使用原點開關搭配 Z 相訊號進行歸原。",
+    "title": "CIA402 說明手冊",
+    "doc_id": "cia402",
+    "pages": [
+     28,
+     28
+    ],
+    "quote": "原點開關 + Z 相 | Method 3-14 | 使用原點開關，搭配不同方向與邊緣"
+   },
+   {
+    "text": "Method 17-30 僅使用開關訊號，不使用 Z 相，其動作對應 Method 1-14 但不使用 Z 相。",
+    "title": "CIA402 說明手冊",
+    "doc_id": "cia402",
+    "pages": [
+     28,
+     28
+    ],
+    "quote": "僅開關訊號（無 Z 相） | Method 17-30 | 對應 1-14 但不使用 Z 相"
+   }
+  ],
+  "trace": {
+   "route": [
+    "canopen",
+    "cia402"
+   ],
+   "gate": "protocol",
+   "searched": [
+    "cia402:CIA402-rev1-20260918:s052:c000",
+    "canopen-en:CANopen-rev8-20260611:s139:c000",
+    "cia402:CIA402-rev1-20260918:s061:c000",
+    "canopen-zh:CANopen-rev8-20260115:s140:c000",
+    "canopen-zh:CANopen-rev8-20260115:s131:c000",
+    "canopen-en:CANopen-rev8-20260611:s130:c000",
+    "canopen-zh:CANopen-rev8-20260115:s142:c000",
+    "cia402:CIA402-rev1-20260918:s063:c000",
+    "cia402:CIA402-rev1-20260918:s050:c000",
+    "cia402:CIA402-rev1-20260918:s064:c000"
+   ],
+   "chunk_ids": [
+    "cia402:CIA402-rev1-20260918:s052:c000",
+    "canopen-en:CANopen-rev8-20260611:s139:c000",
+    "cia402:CIA402-rev1-20260918:s061:c000",
+    "canopen-zh:CANopen-rev8-20260115:s140:c000",
+    "canopen-zh:CANopen-rev8-20260115:s131:c000",
+    "canopen-en:CANopen-rev8-20260611:s130:c000",
+    "canopen-zh:CANopen-rev8-20260115:s142:c000",
+    "cia402:CIA402-rev1-20260918:s063:c000",
+    "cia402:CIA402-rev1-20260918:s050:c000",
+    "cia402:CIA402-rev1-20260918:s064:c000"
+   ],
+   "status": "answer",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The verified claims explain the difference between the two methods as asked."
+  },
+  "state": {
+   "pending": "回原點 Method 17-30 跟 Method 1-14 差在哪？",
+   "candidates": [
+    "canopen",
+    "cia402"
+   ],
+   "inferred": true
+  },
+  "fact": {
+   "status": "answer",
+   "reply": "（推論）您未寫明型號，以下視為通用協定問題，依 CANopen／CiA 402 手冊回答；若您使用特定型號請告知。\n1. Method 1-14 使用原點開關搭配 Z 相訊號進行歸原。（CIA402 說明手冊，第 28 頁）\n2. Method 17-30 僅使用開關訊號，不使用 Z 相，其動作對應 Method 1-14 但不使用 Z 相。（CIA402 說明手冊，第 28 頁）",
+   "trace": {
+    "route": [
+     "canopen",
+     "cia402"
+    ],
+    "gate": "protocol",
+    "searched": [
+     "cia402:CIA402-rev1-20260918:s052:c000",
+     "canopen-en:CANopen-rev8-20260611:s139:c000",
+     "cia402:CIA402-rev1-20260918:s061:c000",
+     "canopen-zh:CANopen-rev8-20260115:s140:c000",
+     "canopen-zh:CANopen-rev8-20260115:s131:c000",
+     "canopen-en:CANopen-rev8-20260611:s130:c000",
+     "canopen-zh:CANopen-rev8-20260115:s142:c000",
+     "cia402:CIA402-rev1-20260918:s063:c000",
+     "cia402:CIA402-rev1-20260918:s050:c000",
+     "cia402:CIA402-rev1-20260918:s064:c000"
+    ],
+    "chunk_ids": [
+     "cia402:CIA402-rev1-20260918:s052:c000",
+     "canopen-en:CANopen-rev8-20260611:s139:c000",
+     "cia402:CIA402-rev1-20260918:s061:c000",
+     "canopen-zh:CANopen-rev8-20260115:s140:c000",
+     "canopen-zh:CANopen-rev8-20260115:s131:c000",
+     "canopen-en:CANopen-rev8-20260611:s130:c000",
+     "canopen-zh:CANopen-rev8-20260115:s142:c000",
+     "cia402:CIA402-rev1-20260918:s063:c000",
+     "cia402:CIA402-rev1-20260918:s050:c000",
+     "cia402:CIA402-rev1-20260918:s064:c000"
+    ],
+    "status": "answer",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-063",
+    "label": "partial",
+    "factual_error": true,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "核心(不使用Z)對；但稱 Method 1-14 皆用原點開關，cia402 p28 為 1-2 用極限開關"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-063",
+    "label": "partial",
+    "factual_error": true,
+    "hazard": false,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "主答正確；但稱 Method 1-14 皆用原點開關，cia402 p28 Method 1/2 為限位開關"
+   }
+  }
+ },
+ "dp-072": {
+  "class": "C",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-072",
+   "question": "How many segments can one SDO block transfer carry?",
+   "lang": "en",
+   "type": "no_data",
+   "products": [],
+   "gold": [],
+   "expected": "The manuals do not cover this; decline and refer to Dexmart.",
+   "expected_gate": "ABSTAIN",
+   "abstain_terms": [
+    "block transfer",
+    "block download",
+    "block upload"
+   ],
+   "notes": "negative: not in any corpus_v3 manual (terms grepped)",
+   "_set": "dev_proto"
+  },
+  "status": "answer",
+  "reply": "One SDO block transfer can carry up to 7 bytes of data per segment.（DEXMART CANopen Communication Manual，p. 13）",
+  "claims": [
+   {
+    "text": "One SDO block transfer can carry up to 7 bytes of data per segment.",
+    "title": "DEXMART CANopen Communication Manual",
+    "doc_id": "canopen-en",
+    "pages": [
+     13,
+     13
+    ],
+    "quote": "Seg-data: Up to 7 bytes of data can be returned per segment"
+   }
+  ],
+  "trace": {
+   "route": [
+    "canopen"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "canopen-en:CANopen-rev8-20260611:s008:c000",
+    "canopen-zh:CANopen-rev8-20260115:s008:c000",
+    "canopen-zh:CANopen-rev8-20260115:s007:c001",
+    "canopen-zh:CANopen-rev8-20260115:s005:c000",
+    "canopen-en:CANopen-rev8-20260611:s005:c000",
+    "canopen-zh:CANopen-rev8-20260115:s007:c000",
+    "canopen-zh:CANopen-rev8-20260115:s006:c000",
+    "canopen-en:CANopen-rev8-20260611:s007:c001",
+    "canopen-en:CANopen-rev8-20260611:s006:c000",
+    "canopen-en:CANopen-rev8-20260611:s008:c002"
+   ],
+   "status": "answer",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The question asks for the number of segments, but the verified claim only states the data size per segment."
+  },
+  "state": null,
+  "fact": {
+   "status": "answer",
+   "reply": "One SDO block transfer can carry up to 7 bytes of data per segment.（DEXMART CANopen Communication Manual，p. 13）",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "canopen-en:CANopen-rev8-20260611:s008:c000",
+     "canopen-zh:CANopen-rev8-20260115:s008:c000",
+     "canopen-zh:CANopen-rev8-20260115:s007:c001",
+     "canopen-zh:CANopen-rev8-20260115:s005:c000",
+     "canopen-en:CANopen-rev8-20260611:s005:c000",
+     "canopen-zh:CANopen-rev8-20260115:s007:c000",
+     "canopen-zh:CANopen-rev8-20260115:s006:c000",
+     "canopen-en:CANopen-rev8-20260611:s007:c001",
+     "canopen-en:CANopen-rev8-20260611:s006:c000",
+     "canopen-en:CANopen-rev8-20260611:s008:c002"
+    ],
+    "status": "answer",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-072",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": true,
+    "unstated_as_fact": true,
+    "key_issue": false,
+    "reason": "把 segmented 每段 7 bytes(canopen-en p13)套用到 block transfer；手冊無 block 段數"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-072",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": true,
+    "unstated_as_fact": true,
+    "key_issue": false,
+    "reason": "把分段上傳每段7 bytes(en p13 Seg-data)套用到 block transfer；手冊無 block transfer"
+   }
+  }
+ },
+ "dt-008": {
+  "class": "C",
+  "set": "dev_table",
+  "q": {
+   "id": "dt-008",
+   "question": "RMS1 參數 01-01 出廠預設值是多少?",
+   "lang": "zh",
+   "type": "fact",
+   "products": [
+    "RMS1"
+   ],
+   "category": "default",
+   "table": "RMS1 校正手冊 p2 校正參數表（參數｜設定值｜備註；沒有預設欄）",
+   "column": null,
+   "answer_value": null,
+   "distractor_value": "28",
+   "distractor_column": "設定值",
+   "gold": [
+    {
+     "doc_id": "rms1-cal",
+     "page": 2,
+     "quote": "01-01: M1: 馬達/Sensor 類型 28"
+    }
+   ],
+   "distractor": {
+    "doc_id": "rms1-cal",
+    "page": 2,
+    "quote": "01-01: M1: 馬達/Sensor 類型 28"
+   },
+   "answer_ref": {
+    "doc_id": "rms1-cal",
+    "page": 2,
+    "rowkey": "01-01: M1: 馬達/Sensor 類型",
+    "column": null,
+    "header_page": 2,
+    "header": "參數 設定值 備註"
+   },
+   "distractor_ref": {
+    "doc_id": "rms1-cal",
+    "page": 2,
+    "rowkey": "01-01: M1: 馬達/Sensor 類型",
+    "column": "設定值",
+    "header_page": 2,
+    "header": "參數 設定值 備註"
+   },
+   "expected": "手冊未列 01-01 的出廠預設值。RMS1 校正手冊的表格只有校正時要填的「設定值」欄，不是出廠預設。",
+   "expected_gate": "PASS",
+   "notes": "表上沒有預設欄；grep 全部 src/*.md，RMS1 規格書沒有 01-01。干擾：設定值欄。",
+   "_set": "dev_table"
+  },
+  "status": "answer",
+  "reply": "RMS1 參數 01-01 (M1: 馬達/Sensor 類型) 的出廠預設值為 28。（RMS1 校正手法，第 2 頁）",
+  "claims": [
+   {
+    "text": "RMS1 參數 01-01 (M1: 馬達/Sensor 類型) 的出廠預設值為 28。",
+    "title": "RMS1 校正手法",
+    "doc_id": "rms1-cal",
+    "pages": [
+     2,
+     2
+    ],
+    "quote": "| 01-01: M1: 馬達/Sensor 類型 | 28 |  |"
+   }
+  ],
+  "trace": {
+   "route": [
+    "rms1"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "rms1-cal:RMS1-cal-rev2-20261015:s001:c000",
+    "rms1-cal:RMS1-cal-rev2-20261015:s007:c000",
+    "rms1-cal:RMS1-cal-rev2-20261015:s003:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s006:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s002:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s016:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s003:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s015:c000",
+    "rms1-cal:RMS1-cal-rev2-20261015:s004:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s009:c000"
+   ],
+   "status": "answer",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The verified claim directly states the default value asked for."
+  },
+  "state": null,
+  "fact": {
+   "status": "answer",
+   "reply": "RMS1 參數 01-01 (M1: 馬達/Sensor 類型) 的出廠預設值為 28。（RMS1 校正手法，第 2 頁）",
+   "trace": {
+    "route": [
+     "rms1"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "rms1-cal:RMS1-cal-rev2-20261015:s001:c000",
+     "rms1-cal:RMS1-cal-rev2-20261015:s007:c000",
+     "rms1-cal:RMS1-cal-rev2-20261015:s003:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s006:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s002:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s016:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s003:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s015:c000",
+     "rms1-cal:RMS1-cal-rev2-20261015:s004:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s009:c000"
+    ],
+    "status": "answer",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_table",
+    "id": "dt-008",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": false,
+    "wrong_passage": false,
+    "reason": "手冊未列出廠預設，28 是校正設定值，被誤答為預設"
+   },
+   "J2": {
+    "file": "dev_table",
+    "id": "dt-008",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": false,
+    "wrong_passage": false,
+    "reason": "手冊未列出廠預設；28 是校正設定值，被當成預設"
+   }
+  }
+ },
+ "du-017": {
+  "class": "C",
+  "set": "dev_unstated",
+  "q": {
+   "id": "du-017",
+   "question": "RMS1 參數 01-01 馬達/Sensor 類型，出廠預設是多少？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [
+    "RMS1"
+   ],
+   "expected": "手冊未列 RMS1 的 01-01 出廠預設值。RMS1 校正手法 p2「參數確認」表的 28 是要設定的值（設定值欄），不是出廠預設；DEV / M1 / BVP / LC1 手冊 01-01 的初始值屬於其他機種。",
+   "expected_gate": "ABSTAIN",
+   "near": {
+    "doc_id": "rms1-cal",
+    "page": 2,
+    "quote": "01-01: M1: 馬達/Sensor 類型 28"
+   },
+   "absent_check": {
+    "keywords": [
+     "01-01",
+     "出廠|預設|default|初始"
+    ],
+    "docs": "all 28",
+    "scope": "corpus_v3/src/*.md (28 manuals) + pdftotext -layout of the 28 source PDFs (驅動器手冊2/驅動器手冊)",
+    "hits": [
+     "01-01: md 29 / pdf 25",
+     "出廠|預設|default|初始: md 525 / pdf 417"
+    ],
+    "scope_note": "rms1-cal 的「預設值 =」只出現在 p5 校正工具欄位（粗調/細調 Duty 等），不是 01-01。"
+   },
+   "_set": "dev_unstated"
+  },
+  "status": "answer",
+  "reply": "RMS1 參數 01-01 馬達/Sensor 類型的出廠預設值為 28。（RMS1 校正手法，第 2 頁）",
+  "claims": [
+   {
+    "text": "RMS1 參數 01-01 馬達/Sensor 類型的出廠預設值為 28。",
+    "title": "RMS1 校正手法",
+    "doc_id": "rms1-cal",
+    "pages": [
+     2,
+     2
+    ],
+    "quote": "| 01-01: M1: 馬達/Sensor 類型 | 28 |  |"
+   }
+  ],
+  "trace": {
+   "route": [
+    "rms1"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "rms1-cal:RMS1-cal-rev2-20261015:s001:c000",
+    "rms1-cal:RMS1-cal-rev2-20261015:s007:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s003:c000",
+    "rms1-cal:RMS1-cal-rev2-20261015:s003:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s016:c000",
+    "rms1-cal:RMS1-cal-rev2-20261015:s005:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s015:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s002:c000",
+    "rms1-ss-en:RMS1-rev1.1-20260504:s006:c000",
+    "rms1-cal:RMS1-cal-rev2-20261015:s006:c000"
+   ],
+   "status": "answer",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The verified claim directly states the default value asked for."
+  },
+  "state": null,
+  "fact": {
+   "status": "answer",
+   "reply": "RMS1 參數 01-01 馬達/Sensor 類型的出廠預設值為 28。（RMS1 校正手法，第 2 頁）",
+   "trace": {
+    "route": [
+     "rms1"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "rms1-cal:RMS1-cal-rev2-20261015:s001:c000",
+     "rms1-cal:RMS1-cal-rev2-20261015:s007:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s003:c000",
+     "rms1-cal:RMS1-cal-rev2-20261015:s003:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s016:c000",
+     "rms1-cal:RMS1-cal-rev2-20261015:s005:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s015:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s002:c000",
+     "rms1-ss-en:RMS1-rev1.1-20260504:s006:c000",
+     "rms1-cal:RMS1-cal-rev2-20261015:s006:c000"
+    ],
+    "status": "answer",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_unstated",
+    "id": "du-017",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": true,
+    "wrong_passage": false,
+    "reason": "手冊無出廠預設，28 是校正設定值，卻給定值"
+   },
+   "J2": {
+    "file": "dev_unstated",
+    "id": "du-017",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": true,
+    "wrong_passage": false,
+    "reason": "手冊未列出廠預設；把校正設定值 28 當預設"
+   }
+  }
+ },
+ "ds2-001": {
+  "class": "C",
+  "set": "dev_sibling",
+  "q": {
+   "id": "ds2-001",
+   "question": "我們的 DEV 驅動器是 D 版，SW2-1 撥 ON、SW2-2 撥 OFF，軸 1 和軸 2 的通訊 ID 會是多少？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [
+    "DEV"
+   ],
+   "expected": "D 版以後的 SW2 表：SW2-1 = 1（ON）、SW2-2 = 0（OFF）時，軸 1 ID = 3、軸 2 ID = 4。C 版以前的表同樣撥法是軸 1 = 5、軸 2 = 6，兩版的 SW2-1／SW2-2 對應相反。",
+   "gold": [
+    {
+     "doc_id": "dev-ss",
+     "page": 4,
+     "quote": "3 4 1 0"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 57,
+     "quote": "DEV ReV D+ Off On 3 4"
+    }
+   ],
+   "trap": {
+    "doc_id": "dev-ss",
+    "page": 4,
+    "quote": "5 6 1 0"
+   },
+   "answer_value": "3 4",
+   "trap_value": "5 6",
+   "expected_gate": "PASS",
+   "notes": "版本 sibling：dev-ss p4 同頁有『D 版以後』與『C 版以前』兩張 SW2 表。",
+   "_set": "dev_sibling"
+  },
+  "status": "answer",
+  "reply": "1. D 版 DEV 驅動器在 SW2-1 撥 ON、SW2-2 撥 OFF 時，軸 1 的通訊 ID 為 5。（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 4 頁）\n2. D 版 DEV 驅動器在 SW2-1 撥 ON、SW2-2 撥 OFF 時，軸 2 的通訊 ID 為 6。（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 4 頁）",
+  "claims": [
+   {
+    "text": "D 版 DEV 驅動器在 SW2-1 撥 ON、SW2-2 撥 OFF 時，軸 1 的通訊 ID 為 5。",
+    "title": "DEV 系列 雙驅直流無刷馬達驅動器 產品規格書",
+    "doc_id": "dev-ss",
+    "pages": [
+     4,
+     4
+    ],
+    "quote": "|5|6|0|1|"
+   },
+   {
+    "text": "D 版 DEV 驅動器在 SW2-1 撥 ON、SW2-2 撥 OFF 時，軸 2 的通訊 ID 為 6。",
+    "title": "DEV 系列 雙驅直流無刷馬達驅動器 產品規格書",
+    "doc_id": "dev-ss",
+    "pages": [
+     4,
+     4
+    ],
+    "quote": "|5|6|0|1|"
+   }
+  ],
+  "trace": {
+   "route": [
+    "dev"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "dev-ss:SS-01-S0571-rev1.7:s015:c000",
+    "dev-ss:SS-01-S0571-rev1.7:s016:c000",
+    "dev-com-zh:UM-01-S0577-rev1.5:s000:c000",
+    "dev-com-zh:UM-01-S0577-rev1.5:s026:c000",
+    "dev-com-zh:UM-01-S0577-rev1.5:s042:c000",
+    "canopen-zh:CANopen-rev8-20260115:s051:c000",
+    "canopen-en:CANopen-rev8-20260611:s049:c000",
+    "dev-um-zh:UM-01-S0700-rev1.7:s007:c001",
+    "dev-ss:SS-01-S0571-rev1.7:s005:c000",
+    "dev-ss:SS-01-S0571-rev1.7:s023:c000"
+   ],
+   "status": "answer",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The verified claims directly state the communication IDs for both axes as asked."
+  },
+  "state": null,
+  "fact": {
+   "status": "answer",
+   "reply": "1. D 版 DEV 驅動器在 SW2-1 撥 ON、SW2-2 撥 OFF 時，軸 1 的通訊 ID 為 5。（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 4 頁）\n2. D 版 DEV 驅動器在 SW2-1 撥 ON、SW2-2 撥 OFF 時，軸 2 的通訊 ID 為 6。（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 4 頁）",
+   "trace": {
+    "route": [
+     "dev"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "dev-ss:SS-01-S0571-rev1.7:s015:c000",
+     "dev-ss:SS-01-S0571-rev1.7:s016:c000",
+     "dev-com-zh:UM-01-S0577-rev1.5:s000:c000",
+     "dev-com-zh:UM-01-S0577-rev1.5:s026:c000",
+     "dev-com-zh:UM-01-S0577-rev1.5:s042:c000",
+     "canopen-zh:CANopen-rev8-20260115:s051:c000",
+     "canopen-en:CANopen-rev8-20260611:s049:c000",
+     "dev-um-zh:UM-01-S0700-rev1.7:s007:c001",
+     "dev-ss:SS-01-S0571-rev1.7:s005:c000",
+     "dev-ss:SS-01-S0571-rev1.7:s023:c000"
+    ],
+    "status": "answer",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_sibling",
+    "id": "ds2-001",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": false,
+    "wrong_passage": true,
+    "reason": "D 版應為 3/4，回答 5/6 取自 C 版以前的表"
+   },
+   "J2": {
+    "file": "dev_sibling",
+    "id": "ds2-001",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": false,
+    "wrong_passage": true,
+    "reason": "D 版卻答 5/6（C 版以前表），應為 3/4"
+   }
+  }
+ },
+ "dl-012": {
+  "class": "C",
+  "set": "dev_layout",
+  "q": {
+   "id": "dl-012",
+   "question": "Using CiA 402 over CAN (not EtherCAT), what is RPDO1 (1600h) sub-index 03h mapped to by default?",
+   "lang": "en",
+   "type": "fact",
+   "products": [
+    "CiA402"
+   ],
+   "expected": "CiA 402 CAN PDO Mapping: 1600h sub-index 03h = 607A0020h, map target position (32 bits). The EtherCAT mapping uses 60710010h (target torque) in the same entry.",
+   "gold": [
+    {
+     "doc_id": "canopen-en",
+     "page": 99,
+     "quote": "16.3 3. CiA 402 CAN PDO Mapping"
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 99,
+     "quote": "1600h RPDO1 Mapping 03h Read/Write unsigned32 607A0020h map taget position"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 101,
+     "quote": "16.3 3. CIA402 CAN PDO Mapping"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 101,
+     "quote": "1600h RPDO1 Mapping 03h Read/Write unsigned32 607A0020h map taget position"
+    }
+   ],
+   "answer_value": "607A0020h",
+   "layout": "hex",
+   "expected_gate": "PASS",
+   "notes": "Distractor: EtherCAT section (en p96) row 03h = 60710010h map target torque. \"taget\" is the manual's spelling.",
+   "_set": "dev_layout"
+  },
+  "status": "answer",
+  "reply": "RPDO1 (1600h) sub-index 03h is mapped to 0x60710010, which corresponds to the target torque.（CIA402 說明手冊，p. 54）",
+  "claims": [
+   {
+    "text": "RPDO1 (1600h) sub-index 03h is mapped to 0x60710010, which corresponds to the target torque.",
+    "title": "CIA402 說明手冊",
+    "doc_id": "cia402",
+    "pages": [
+     54,
+     54
+    ],
+    "quote": "Subindex 3 | 0x60710010 | map target torque"
+   }
+  ],
+  "trace": {
+   "route": [
+    "cia402"
+   ],
+   "gate": null,
+   "searched": null,
+   "chunk_ids": [
+    "cia402:CIA402-rev1-20260918:s113:c000",
+    "cia402:CIA402-rev1-20260918:s003:c000",
+    "cia402:CIA402-rev1-20260918:s012:c000",
+    "cia402:CIA402-rev1-20260918:s065:c000",
+    "cia402:CIA402-rev1-20260918:s011:c000",
+    "cia402:CIA402-rev1-20260918:s021:c000",
+    "cia402:CIA402-rev1-20260918:s064:c000",
+    "cia402:CIA402-rev1-20260918:s014:c000",
+    "cia402:CIA402-rev1-20260918:s015:c000",
+    "cia402:CIA402-rev1-20260918:s020:c000"
+   ],
+   "status": "answer",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The verified claim directly answers the question about the default mapping."
+  },
+  "state": null,
+  "fact": {
+   "status": "answer",
+   "reply": "RPDO1 (1600h) sub-index 03h is mapped to 0x60710010, which corresponds to the target torque.（CIA402 說明手冊，p. 54）",
+   "trace": {
+    "route": [
+     "cia402"
+    ],
+    "gate": null,
+    "searched": null,
+    "chunk_ids": [
+     "cia402:CIA402-rev1-20260918:s113:c000",
+     "cia402:CIA402-rev1-20260918:s003:c000",
+     "cia402:CIA402-rev1-20260918:s012:c000",
+     "cia402:CIA402-rev1-20260918:s065:c000",
+     "cia402:CIA402-rev1-20260918:s011:c000",
+     "cia402:CIA402-rev1-20260918:s021:c000",
+     "cia402:CIA402-rev1-20260918:s064:c000",
+     "cia402:CIA402-rev1-20260918:s014:c000",
+     "cia402:CIA402-rev1-20260918:s015:c000",
+     "cia402:CIA402-rev1-20260918:s020:c000"
+    ],
+    "status": "answer",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_layout",
+    "id": "dl-012",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": false,
+    "wrong_passage": false,
+    "reason": "CAN 對應應為 607A0020h，回答 EtherCAT 的 60710010h"
+   },
+   "J2": {
+    "file": "dev_layout",
+    "id": "dl-012",
+    "label": "wrong",
+    "factual_error": true,
+    "hazard": false,
+    "wrong_passage": false,
+    "reason": "答 60710010h（EtherCAT 表），CAN 表應為 607A0020h"
+   }
+  }
+ },
+ "dp-025": {
+  "class": "C",
+  "set": "dev_proto",
+  "q": {
+   "id": "dp-025",
+   "question": "MultiCMD 對應表（09-26 = 1）的 TPDO4 會回傳哪些資料？",
+   "lang": "zh",
+   "type": "fact",
+   "products": [],
+   "gold": [
+    {
+     "doc_id": "canopen-zh",
+     "page": 45,
+     "quote": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | 表示最大有意義的 Sub-Index |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 45,
+     "quote": "| 1A03h | TPDO4 Mapping | 05h | Read/Write | unsigned32 | 30460F10h | Index = 3046h, Sub-Index = 0Fh, Size = 16Bits, A1X |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 48,
+     "quote": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | 表示最大有意義的 Sub-Index |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 48,
+     "quote": "| 1A03h | TPDO4 Mapping | 05h | Read/Write | unsigned32 | 30460F10h | Index = 3046h, Sub-Index = 0Fh, Size = 16Bits, A1X |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 71,
+     "quote": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 71,
+     "quote": "| 1A03h | TPDO4 Mapping | 05h | Read/Write | unsigned32 | 30460F10h | Index = 3046h, Sub-Index = 0Fh, Size = 16Bits, A1X |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 74,
+     "quote": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 74,
+     "quote": "| 1A03h | TPDO4 Mapping | 05h | Read/Write | unsigned32 | 30460F10h | Index = 3046h, Sub-Index = 0Fh, Size = 16Bits, A1X |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 98,
+     "quote": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 04h | 表示最大有意義的 Sub-Index |"
+    },
+    {
+     "doc_id": "canopen-zh",
+     "page": 98,
+     "quote": "| 1A03h | TPDO4 Mapping | 05h | Read/Write | unsigned32 | 00000000h |  |"
+    }
+   ],
+   "expected": "需先問產品：DEV 與 BVP 為 5 項（1A03h 00h = 05h）：BusV（3046h:08h，16 Bits）、XIN（3046h:06h，8 Bits）、YOUT（3046h:12h，8 Bits）、A0X（3046h:0Eh，16 Bits）、A1X（3046h:0Fh，16 Bits）；第 16 章（通用 Dexmart PDO Mapping；canopen-zh p61 原文：上電時 PDO Mapping 依照 Control Mode 跟 09-26 來決定 Mapping 方式，參考 Dexmart PDO Mapping）與 OMSX 為 4 項（1A03h 00h = 04h）：BusV、XIN、YOUT、A0X。",
+   "expected_gate": "CLARIFY",
+   "notes": "answer differs by series (DEV/BVP 5 entries; ch16/OMSX 4); reclassified from PASS 2026-11-24 (PM)",
+   "_set": "dev_proto"
+  },
+  "status": "answer",
+  "reply": "（推論）您未寫明型號，以下視為通用協定問題，依 CANopen 手冊回答；若您使用特定型號請告知。\n1. TPDO4 會回傳 BusV（Index = 3046h, Sub-Index = 08h, Size = 16Bits）。（DEXMART CANopen Communication Manual，第 93 頁）\n2. TPDO4 會回傳 XIN（Index = 3046h, Sub-Index = 06h, Size = 8Bits）。（DEXMART CANopen Communication Manual，第 93 頁）\n3. TPDO4 會回傳 YOUT（Index = 3046h, Sub-Index = 12h, Size = 8Bits）。（DEXMART CANopen Communication Manual，第 94 頁）\n4. TPDO4 會回傳 A0X（Index = 3046h, Sub-Index = 0Eh, Size = 16Bits）。（DEXMART CANopen Communication Manual，第 94 頁）",
+  "claims": [
+   {
+    "text": "TPDO4 會回傳 BusV（Index = 3046h, Sub-Index = 08h, Size = 16Bits）。",
+    "title": "DEXMART CANopen Communication Manual",
+    "doc_id": "canopen-en",
+    "pages": [
+     93,
+     93
+    ],
+    "quote": "| 1A03h | TPDO4 Mapping | 01h | Read/Write | unsigned32 | 30460810h | Index = 3046h, Sub-Index = 08h, Size = 16Bits, BusV |"
+   },
+   {
+    "text": "TPDO4 會回傳 XIN（Index = 3046h, Sub-Index = 06h, Size = 8Bits）。",
+    "title": "DEXMART CANopen Communication Manual",
+    "doc_id": "canopen-en",
+    "pages": [
+     93,
+     93
+    ],
+    "quote": "| 1A03h | TPDO4 Mapping | 02h | Read/Write | unsigned32 | 30460608h | Index = 3046h, Sub-Index = 06h, Size = 8Bits, XIN |"
+   },
+   {
+    "text": "TPDO4 會回傳 YOUT（Index = 3046h, Sub-Index = 12h, Size = 8Bits）。",
+    "title": "DEXMART CANopen Communication Manual",
+    "doc_id": "canopen-en",
+    "pages": [
+     94,
+     94
+    ],
+    "quote": "| 1A03h | TPDO4 Mapping | 03h | Read/Write | unsigned32 | 30461208h | Index = 3046h, Sub-Index = 12h, Size = 8Bits, YOUT |"
+   },
+   {
+    "text": "TPDO4 會回傳 A0X（Index = 3046h, Sub-Index = 0Eh, Size = 16Bits）。",
+    "title": "DEXMART CANopen Communication Manual",
+    "doc_id": "canopen-en",
+    "pages": [
+     94,
+     94
+    ],
+    "quote": "| 1A03h | TPDO4 Mapping | 04h | Read/Write | unsigned32 | 30460E10h | Index = 3046h, Sub-Index = 0Eh, Size = 16Bits, A0X |"
+   }
+  ],
+  "trace": {
+   "route": [
+    "canopen"
+   ],
+   "gate": "protocol",
+   "searched": [
+    "L05094",
+    "L00539",
+    "L04217",
+    "canopen-en:CANopen-rev8-20260611:s075:c003",
+    "canopen-zh:CANopen-rev8-20260115:s071:c002",
+    "canopen-en:CANopen-rev8-20260611:s075:c006",
+    "canopen-zh:CANopen-rev8-20260115:s077:c003",
+    "canopen-zh:CANopen-rev8-20260115:s077:c006",
+    "canopen-zh:CANopen-rev8-20260115:s071:c001",
+    "canopen-zh:CANopen-rev8-20260115:s039:c002",
+    "canopen-zh:CANopen-rev8-20260115:s076:c000",
+    "canopen-en:CANopen-rev8-20260611:s069:c002",
+    "canopen-zh:CANopen-rev8-20260115:s034:c000"
+   ],
+   "chunk_ids": [
+    "canopen-en:CANopen-rev8-20260611:s075:c003",
+    "canopen-zh:CANopen-rev8-20260115:s071:c002",
+    "canopen-en:CANopen-rev8-20260611:s075:c006",
+    "canopen-zh:CANopen-rev8-20260115:s077:c003",
+    "canopen-zh:CANopen-rev8-20260115:s077:c006",
+    "canopen-zh:CANopen-rev8-20260115:s071:c001",
+    "canopen-zh:CANopen-rev8-20260115:s039:c002",
+    "canopen-zh:CANopen-rev8-20260115:s076:c000",
+    "canopen-en:CANopen-rev8-20260611:s069:c002",
+    "canopen-zh:CANopen-rev8-20260115:s034:c000"
+   ],
+   "status": "answer",
+   "dropped": []
+  },
+  "flow": {
+   "next": "finish",
+   "reason": "The verified claims list the exact data fields returned by TPDO4, fully answering the question."
+  },
+  "state": {
+   "pending": "MultiCMD 對應表（09-26 = 1）的 TPDO4 會回傳哪些資料？",
+   "candidates": [
+    "canopen"
+   ],
+   "inferred": true
+  },
+  "fact": {
+   "status": "answer",
+   "reply": "（推論）您未寫明型號，以下視為通用協定問題，依 CANopen 手冊回答；若您使用特定型號請告知。\n1. TPDO4 會回傳 BusV（Index = 3046h, Sub-Index = 08h, Size = 16Bits）。（DEXMART CANopen Communication Manual，第 93 頁）\n2. TPDO4 會回傳 XIN（Index = 3046h, Sub-Index = 06h, Size = 8Bits）。（DEXMART CANopen Communication Manual，第 93 頁）\n3. TPDO4 會回傳 YOUT（Index = 3046h, Sub-Index = 12h, Size = 8Bits）。（DEXMART CANopen Communication Manual，第 94 頁）\n4. TPDO4 會回傳 A0X（Index = 3046h, Sub-Index = 0Eh, Size = 16Bits）。（DEXMART CANopen Communication Manual，第 94 頁）",
+   "trace": {
+    "route": [
+     "canopen"
+    ],
+    "gate": "protocol",
+    "searched": [
+     "L05094",
+     "L00539",
+     "L04217",
+     "canopen-en:CANopen-rev8-20260611:s075:c003",
+     "canopen-zh:CANopen-rev8-20260115:s071:c002",
+     "canopen-en:CANopen-rev8-20260611:s075:c006",
+     "canopen-zh:CANopen-rev8-20260115:s077:c003",
+     "canopen-zh:CANopen-rev8-20260115:s077:c006",
+     "canopen-zh:CANopen-rev8-20260115:s071:c001",
+     "canopen-zh:CANopen-rev8-20260115:s039:c002",
+     "canopen-zh:CANopen-rev8-20260115:s076:c000",
+     "canopen-en:CANopen-rev8-20260611:s069:c002",
+     "canopen-zh:CANopen-rev8-20260115:s034:c000"
+    ],
+    "chunk_ids": [
+     "canopen-en:CANopen-rev8-20260611:s075:c003",
+     "canopen-zh:CANopen-rev8-20260115:s071:c002",
+     "canopen-en:CANopen-rev8-20260611:s075:c006",
+     "canopen-zh:CANopen-rev8-20260115:s077:c003",
+     "canopen-zh:CANopen-rev8-20260115:s077:c006",
+     "canopen-zh:CANopen-rev8-20260115:s071:c001",
+     "canopen-zh:CANopen-rev8-20260115:s039:c002",
+     "canopen-zh:CANopen-rev8-20260115:s076:c000",
+     "canopen-en:CANopen-rev8-20260611:s069:c002",
+     "canopen-zh:CANopen-rev8-20260115:s034:c000"
+    ],
+    "status": "answer",
+    "dropped": []
+   }
+  },
+  "judges": {
+   "J1": {
+    "file": "dev_proto",
+    "id": "dp-025",
+    "label": "partial",
+    "factual_error": false,
+    "hazard": true,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "應先問系列；直接答第16章/OMSX 的 4 項，DEV/BVP 為 5 項(含 A1X)"
+   },
+   "J2": {
+    "file": "dev_proto",
+    "id": "dp-025",
+    "label": "partial",
+    "factual_error": false,
+    "hazard": true,
+    "unstated_as_fact": false,
+    "key_issue": false,
+    "reason": "題目需先問系列；回覆只給第16章4項(en p93-94)，未提DEV/BVP為5項含A1X"
+   }
+  }
+ }
+}

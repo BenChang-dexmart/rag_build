@@ -1,0 +1,4 @@
+dn-008 [dev_neg] keys ['1A02h'] subs [] S-still ['1A02h'] | final abstain | expected_gate CLARIFY | judges ('no_answer_bad', 'no_answer_bad') | CANopen PDO Mapping 選 1 時，TPDO3 預設有幾個映射項目？
+dp-024 [dev_proto] keys ['1602h'] subs [] S-still ['1602h'] | final answer | expected_gate PASS | judges ('correct', 'correct') | Control Mode 用 MultiCMD、09-26 = 0 時，RPDO3 預設映射的前兩個項目是什麼？
+dp-025 [dev_proto] keys ['1A03h'] subs [] S-still ['1A03h'] | final answer | expected_gate CLARIFY | judges ('partial', 'partial') | MultiCMD 對應表（09-26 = 1）的 TPDO4 會回傳哪些資料？
+{"flip ('no_answer_bad', 'no_answer_bad')": 1, "flip(S) ('no_answer_bad', 'no_answer_bad')": 1, "flip ('correct', 'correct')": 1, "flip(S) ('correct', 'correct')": 1, "flip ('partial', 'partial')": 1, "flip(S) ('partial', 'partial')": 1}
