@@ -70,6 +70,12 @@
 #   FLOW1_FACT_SHA or FLOW1_SCENARIO_SHA other than the built-ins unless FLOW1_TMP (the CPU tests' marker) is set, and
 #   prints the effective path=sha; the index proof must be tracked at HEAD; the estimate is the larger of 9 s a question
 #   and matrix.py's chosen-version estimate (no reference runs: FLOW1_NO_REF); cap up to 240 (FLOW1_FINAL1 on the host).
+#   Dev-only pretest (--upd1 --gpu1 --pre1, 2026-11-25, reviews/2026-11-25-fable-post-final2.md): --data1 with every
+#   check, no sealed file at all (the sealed whitelist stays off; --gate2, --sealed, TRUTH1_SEALED refused), the index
+#   proof tracked at HEAD, the larger estimate as --final1; rows dev, then the three new sets dev_sibling,
+#   dev_unstated, dev_layout, then data1's five. Root /home/ubuntu/pre1 (a host dir of its own: no earlier out/),
+#   fetched to gpu_job/pre1/; deadline 21:00 at the latest, cap 180 by default.
+#     bash flow1s2_launch.sh --upd1 --gpu1 --pre1 --dry-run [HH:MM, 21:00] [cap, 180] | --local | [HH:MM deadline, 21:00] [cap minutes, 180]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FACT_SHA / FLOW1_SCENARIO_SHA / FLOW1_FETCH / FLOW1_GATE2_DIR are for
 # the CPU tests only.
 set -euo pipefail
@@ -116,13 +122,15 @@ if [ "${1:-}" = --dev2 ]; then
 fi
 DATA1=  # the Data-Fix-1 session (--data1)
 FINAL1=  # the final regression (--final1): --data1 + the old sealed pair
-if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ]; then
+PRE1=  # the dev-only pretest (--pre1): --data1 + three new dev sets, nothing sealed
+if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ] || [ "${1:-}" = --pre1 ]; then
   if [ -z "$GPU1" ] || [ -n "$DEV2" ]; then
     echo "launch refused: $1 runs with --upd1 --gpu1 only (bash flow1s2_launch.sh --upd1 --gpu1 $1 ...)"
     exit 2
   fi
   DATA1=1
   if [ "$1" = --final1 ]; then FINAL1=1; fi
+  if [ "$1" = --pre1 ]; then PRE1=1; fi
   shift
 fi
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
@@ -149,6 +157,8 @@ fi
 if [ -n "$DATA1" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SEALED:-}" ]; }; then  # every flag is parsed
   if [ -n "$FINAL1" ]; then
     echo "launch refused: --final1 carries the old sealed pair only (no --gate2, --sealed or TRUTH1_SEALED)"
+  elif [ -n "$PRE1" ]; then
+    echo "launch refused: --pre1 carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
   else
     echo "launch refused: --data1 carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
   fi
@@ -181,7 +191,7 @@ CAPMAX=195
 need_min() {  # the hard stop (minutes) a session of $1 questions needs: dev2's measured 9 s a question + 20 min
   local n=$1 nine m
   nine=$(( (n * 9 + 59) / 60 + 20 ))
-  if [ -n "$FINAL1" ]; then  # and matrix.py estimate_min's chosen version (7.5 s, + 55 s on 10 %); no reference runs
+  if [ -n "$FINAL1$PRE1" ]; then  # and matrix.py estimate_min's chosen version (7.5 s, + 55 s on 10 %); no reference runs
     # shellcheck disable=SC2017  # ceil(n / 10) further steps, as estimate_min counts them
     m=$(( (n * 15 + (n + 9) / 10 * 110 + 119) / 120 + 20 ))
     if [ "$m" -gt "$nine" ]; then nine=$m; fi
@@ -189,7 +199,9 @@ need_min() {  # the hard stop (minutes) a session of $1 questions needs: dev2's 
   echo "$nine"
 }
 LATEST=21:15  # the latest deadline (Taiwan); the job then ends, packs and shuts the host down before 21:30
-if [ -n "$FINAL1" ]; then  # as data1; sealed replies: never under the repository
+if [ -n "$PRE1" ]; then  # as data1; dev sets only (gitignored gpu_job/)
+  NAME=pre1 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/pre1} CAP_DEFAULT=180 LATEST=21:00
+elif [ -n "$FINAL1" ]; then  # as data1; sealed replies: never under the repository
   NAME=final1 FETCH=${FLOW1_FETCH:-/data/final1-sealed/run} CAP_DEFAULT=180 LATEST=21:00
 elif [ -n "$DATA1" ]; then  # 21:00: the finish (summary, pack, 150 s for the watcher) and the stop fit before 21:30
   NAME=data1 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/data1} CAP_DEFAULT=150 LATEST=21:00
@@ -274,6 +286,8 @@ if [ "${1:-}" != --local ]; then
 fi
 DATA1_FILES="eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl eval/overlap/dev_overlap.jsonl eval/table/dev_table.jsonl eval/sel/dev_sel.jsonl eval/mvp3_dev.jsonl eval/reason1/ai_dev.jsonl eval/graph1/dev_g3.jsonl eval/graph1/dev_g4.jsonl eval/graph1/dev_g5.jsonl"
 [ -z "$FINAL1" ] || DATA1_FILES="$DATA1_FILES $FACT $SCEN"  # counted (lines), never printed
+PRE1_SETS="eval/sibling/dev_sibling.jsonl eval/unstated/dev_unstated.jsonl eval/layout/dev_layout.jsonl"
+[ -z "$PRE1" ] || DATA1_FILES="$DATA1_FILES $PRE1_SETS"
 if [ -n "$DATA1" ] && [ "${1:-}" != --local ]; then
   # review r2: the cheap local refusals (deadline, cap, estimate) come before any connection, so a mistyped or late
   # re-run never touches the host (a running job included); only then does a refusal stop the host
@@ -291,7 +305,7 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "$NAME launch refused: uncommitted changes (the session must be one recorded commit)"
   exit 1
 fi
-if [ -n "$FINAL1" ] && ! git cat-file -e "HEAD:$IDXPROOF" 2>/dev/null; then  # review 2026-11-25: a proof of record
+if [ -n "$FINAL1$PRE1" ] && ! git cat-file -e "HEAD:$IDXPROOF" 2>/dev/null; then  # review 2026-11-25: a proof of record
   echo "$NAME launch refused: the index proof $IDXPROOF is not a file HEAD tracks"
   exit 1
 fi
@@ -333,6 +347,7 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
     ROWS="dev::,"  # first: the five dev sets + Complete-1 (it also encodes the chunks)
     [ -z "$FINAL1" ] || ROWS+="old_off:old.json:,"  # then the old sealed pair, thinking off
     DEVSETS="eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl eval/overlap/dev_overlap.jsonl eval/table/dev_table.jsonl eval/sel/dev_sel.jsonl"
+    [ -z "$PRE1" ] || DEVSETS="$PRE1_SETS $DEVSETS"  # the three new sets first: their before numbers are the point
   else
     DEVSETS="eval/sel/dev_sel.jsonl eval/overlap/dev_overlap.jsonl eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl"
   fi

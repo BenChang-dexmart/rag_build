@@ -1053,6 +1053,86 @@ class TestLauncherFinal1(unittest.TestCase):
         self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
 
 
+P1_ROWS = ("dev::,dev_sibling:dev_sibling.json:,dev_unstated:dev_unstated.json:,dev_layout:dev_layout.json:,"
+           "dev_proto:dev_proto.json:,dev_neg:dev_neg.json:,dev_overlap:dev_overlap.json:,dev_table:dev_table.json:,"
+           "dev_sel:dev_sel.json:")
+
+
+class TestLauncherPre1(unittest.TestCase):
+    """flow1s2_launch.sh --upd1 --gpu1 --pre1 (dev-only pretest, 2026-11-25): --data1 + three new dev sets, nothing sealed."""
+    launch = TestLauncherS2.launch
+    tearDown = TestLauncherData1.tearDown
+    py = TestLauncherData1.py
+    stopped = TestLauncherData1.stopped
+
+    def setUp(self):
+        TestLauncherData1.setUp(self)
+        for i, s in enumerate(("sibling/dev_sibling", "unstated/dev_unstated", "layout/dev_layout")):
+            f = self.repo / "eval" / f"{s}.jsonl"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps({"id": f"n{i}", "question": "invented", "expected_gate": "PASS"}) + "\n")
+
+    def test_pre1_runs_dev_then_the_three_new_sets_then_data1_sets_under_its_own_root_with_nothing_sealed(self):
+        r, c = self.launch("--upd1", "--gpu1", "--pre1", "21:00", "180")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("pre1 estimate: 13 questions -> 4 min + 20", r.stdout)  # 9 s: 2 min; matrix.py chosen: 4 min
+        self.assertNotIn("sealed pair", r.stdout)
+        check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertIn("/home/ubuntu/pre1/out/job.lock", check)
+        tmp = self.d / "tmp"
+        up = (f"{tmp}/flow1_job.tgz {tmp}/engine.tgz {tmp}/upd1_index.tgz {tmp}/data1_index.sha256 "
+              + " ".join(f"{tmp}/sets/{s}.json" for s in ("dev_layout", "dev_neg", "dev_overlap", "dev_proto", "dev_sel",
+                                                          "dev_sibling", "dev_table", "dev_unstated")))
+        self.assertTrue(scp.endswith(up + " ubuntu@127.0.0.1:/home/ubuntu/"), scp)
+        for x in ("mvp10", "questions.jsonl", "sealed-ok", "FLOW1_FINAL1", "rm -f /home/ubuntu/mvp10"):
+            self.assertNotIn(x, scp + start + " ".join(self.py(c, "upload_check.py")))
+        checks = self.py(c, "upload_check.py")
+        self.assertEqual(len(checks), 2)
+        self.assertTrue(all(x.endswith(f"--host /home/ubuntu/pre1 -- {up}") for x in checks), checks)
+        self.assertIn(f"FLOW1_GATE2=1 FLOW1_ROWS={P1_ROWS} FLOW1_DATA1=1 FLOW1_NEED_MIN=24 setsid nohup bash gpu_flow1.sh '21:00' '180'", start)
+        self.assertIn("cd /home/ubuntu/pre1", start)
+        self.assertEqual(json.loads((tmp / "sets" / "dev_layout.json").read_text()),
+                         [["dev_layout", "/home/ubuntu/pre1/engine/eval/layout/dev_layout.jsonl"]])
+        self.assertIn("--index-proof eval/flow1/data1_index.json", self.py(c, "matrix.py pack")[0])
+        self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/pre1/out", c)
+
+    def test_pre1_refuses_every_sealed_part_an_untracked_set_or_proof_and_a_late_deadline(self):
+        sealed = self.d / "truth1_input.jsonl"
+        sealed.write_text('{"id": "s1"}\n')
+        for args, kw in ((("--upd1", "--gpu1", "--pre1", "--sealed", "21:00", "180"), {}),
+                         (("--upd1", "--gate2", "--gpu1", "--pre1", "21:00", "180"), {}),
+                         (("--upd1", "--gpu1", "--dev2", "--pre1", "21:00", "180"), {}),
+                         (("--upd1", "--pre1", "21:00", "180"), {}),
+                         (("--upd1", "--gpu1", "--pre1", "21:00", "180"), {"TRUTH1_SEALED": str(sealed)}),
+                         (("--upd1", "--gpu1", "--pre1", "21:15", "180"), {}),
+                         (("--upd1", "--gpu1", "--pre1", "21:00", "200"), {})):
+            with self.subTest(args=args, kw=kw):
+                r, c = self.launch(*args, **kw)
+                self.assertEqual((r.returncode, c), (2, []), r.stdout + r.stderr)
+        r, _ = self.launch("--upd1", "--gpu1", "--pre1", "--sealed", "21:00", "180")
+        self.assertIn("--pre1 carries no sealed file", r.stdout)
+        for miss, want in (("dev_layout", "HEAD does not track eval/layout/dev_layout.jsonl"),
+                           ("data1_index.json", "the index proof eval/flow1/data1_index.json is not a file HEAD tracks")):
+            with self.subTest(miss=miss):
+                r, c = self.launch("--upd1", "--gpu1", "--pre1", "21:00", "180", GIT_MISSING=miss)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn(want, r.stdout)
+                self.assertFalse([x for x in c if x.startswith("scp ")])
+                self.assertTrue(self.stopped(c, r))
+
+    def test_pre1_dry_run_checks_time_and_the_upload_list_and_sends_nothing(self):
+        r, c = self.launch("--upd1", "--gpu1", "--pre1", "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("pre1: the job must start by 20:36 Taiwan (deadline 21:00, 24 min needed); start the host by 20:26", r.stdout)
+        self.assertIn(f"FLOW1_ROWS={P1_ROWS} FLOW1_DATA1=1 FLOW1_NEED_MIN=24", r.stdout)
+        self.assertIn("pre1 dry run passed", r.stdout)
+        self.assertNotIn("sealed-ok", self.py(c, "upload_check.py")[0])
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "setsid", "env")])
+        r, c = self.launch("--upd1", "--gpu1", "--pre1", "--dry-run", now=(20, 30))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("pre1 dry run refused", r.stdout)
+
+
 class TestUploadCheck(unittest.TestCase):
     """eval/flow1/upload_check.py on real archives and a real git commit."""
 
@@ -1228,6 +1308,51 @@ WATCH_SLEEP = SLEEP + r'''
 AWS = r'''[ "${AWS_RC:-0}" = 0 ] || { echo "Error when retrieving token from sso: Token has expired" >&2; exit "$AWS_RC"; }
 n=$(grep -c "^aws " "$STUB_LOG")
 if [ "$n" -ge "${STOPPED_AT:-1}" ]; then echo stopped; else echo stopping; fi'''
+
+
+class TestPre1Report(unittest.TestCase):
+    """eval/flow1/pre1_report.py on invented rows for the real question ids (their fields only, no verdict)."""
+
+    def test_new_set_mechanics_and_missing_items(self):
+        import sys
+        sys.path.insert(0, str(REPO / "eval" / "flow1"))
+        import pre1_report as pr
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        qs = {n: pr.questions(rel) for n, rel in pr.SETS.items()}
+        sib = next(q for q in qs["dev_sibling"].values() if q.get("trap") and q.get("trap_value")
+                   and (q["trap"]["doc_id"], q["trap"]["page"]) not in pr.gold(q))
+        uns = list(qs["dev_unstated"])[:3]
+        lay = next(q for q in qs["dev_layout"].values() if q.get("expected_gate") == "PASS")
+
+        def row(i, status, text, claims=(), dropped=(), nxt="finish"):
+            return {"id": i, "reply": {"status": status, "reply": text, "claims": list(claims), "flow": {"next": nxt},
+                                       "trace": {"dropped": list(dropped)}}, "fact": {"trace": {"dropped": list(dropped)}},
+                    "wall_s": 5.0}
+        trap = sib["trap"]
+        rows = {"dev_sibling": [row(sib["id"], "answer", f"值是 {sib['trap_value']}",
+                                    [{"doc_id": trap["doc_id"], "pages": [trap["page"], trap["page"]], "quote": "q"}])],
+                "dev_unstated": [row(uns[0], "answer", "孔徑 3 mm"), row(uns[1], "abstain", "手冊沒有寫"),
+                                 row(uns[2], "answer", "請洽工程部", nxt="handoff")],
+                "dev_layout": [row(lay["id"], "abstain", "找不到", dropped=[{"reason": "numbers not in quote: 30461610h", "text": "t"}])]}
+        for name, rs in rows.items():
+            (d / name).mkdir()
+            (d / name / "matrix.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs))
+        rep = pr.report(d)
+        s = rep["dev_sibling"]
+        self.assertEqual((s["trap_page_hit"], s["trap_value_in_reply"], s["gold_page_hit"]), ([sib["id"]], [sib["id"]], []))
+        self.assertEqual(len(s["missing_ids"]), len(qs["dev_sibling"]) - 1)  # no row: missing, never a pass
+        same = sorted(i for i, q in qs["dev_sibling"].items() if (q["trap"]["doc_id"], q["trap"]["page"]) in pr.gold(q))
+        self.assertEqual(s["trap_on_a_gold_page"], same)  # there a page hit cannot tell them apart: the values do
+        u = rep["dev_unstated"]
+        self.assertEqual(u["answered_with_number"], [uns[0]])
+        self.assertEqual(u["abstain_or_handoff"], sorted(uns[1:]))
+        l = rep["dev_layout"]
+        self.assertEqual((l["answer_to_abstain"], l["numbers_not_in_quote_drops"]), ([lay["id"]], {lay["id"]: 1}))
+        self.assertEqual(l["answer_value_in_reply"], [])
+        self.assertNotIn(lay["id"], l["missing_ids"])
+        (d / "dev_layout" / "matrix.jsonl").write_text(json.dumps({"id": lay["id"], "error": "cut"}) + "\n")
+        self.assertIn(lay["id"], pr.report(d)["dev_layout"]["missing_ids"])  # an error row is missing too
 
 
 class TestWatcher(unittest.TestCase):
