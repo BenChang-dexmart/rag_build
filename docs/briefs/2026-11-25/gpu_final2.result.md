@@ -12,7 +12,7 @@
    - `git diff --stat 330d4c9 b2cbef5`：程式只改了 `mvp4.py`（另有 `test_mvp4.py`、`eval/final1_diag/`、文件、審核）。index 的輸入（`corpus_v3/`、`corpus.json`、`eval/reason1/`、`eval/graph1/`、`eval/flow1/`）diff 都是空的。
    - `mvp4.py` 改了 `check()`，新增 `plural_key`、`section_numbers`、`in_section`、`HEADING_HEX_RX`。`has()` 逐字相同。
    - builders（`corpus_v3/build.py`、`ingest.py`、`lookup_v3.py`、`spec_v3.py`、`cases.py`、`graph1.py`、`graph_r.py`、`graph_r2.py`）對 mvp4 只用 `mvp4.has`（`lookup_v3.py` 只是在註解提到 mvp4）。用到 reason 的只有 `reason.resolve_products`，它不會呼叫 `check`。`mvp4.check` 只出現在執行期的回答路徑：`reason.reasoning` 與 `reason._case_check`。
-   - 啟動器另外核對 index 等於 proof（1834 段），主機上的 `sha256sum -c` 也通過。
+   - 跑完後的證據：報告 `provenance.rows` 裡六個開發列的 `index_equal_to_data1_index` 全部是 true（chunks、cases、graph1、lookup_v3、spec_v3 共 5 個檔）。主機在解壓階段沒有拒絕，job 也記到 1834 段。
 4. **dry-run**（08:07，`b2cbef5`，deadline 12:42、cap 240）→ `final1 dry run passed`。結果：872 題、需要 210 分，上傳 12 檔，兩個封存檔以釘選的 sha 放行，`engine files equal the packed commit`。
 5. **主機上的舊輸出（新發現的注意事項）**：主機 `/home/ubuntu/final1/out` 還留著 final1（`330d4c9`）的列。`matrix.py verify` 會因 `engine_sha256` 不同而拒絕，接著主機就關機，等於白開一次。所以開機後、啟動前先用 ssh 改名：`mv out out_final1_330d4c9`（保留，沒有刪）。之後的重跑都要做這一步。
 
@@ -57,6 +57,7 @@
 | dev_overlap | 30/30 | 30／0／0 | 9.24 | 21.49 | 30／0／0 |
 | dev_table | 40/40 | **39**／0／**1** | 7.06 | 11.85 | 38／0／2 |
 | dev_sel | 40/40 | 19／0／21 | 3.18 | 4.79 | 19／0／21 |
+| Complete-1 | 6/6（`out/dev/complete1/q1a…q2c.json`） | — | — | — | 6/6 |
 
 - 與 final1 不同的地方：
   - **dt-022 由拒答變成作答**。這是診斷文件預測修法 A 會救回的題目，對錯交盲評。dt-010 仍然拒答。
