@@ -22,7 +22,7 @@
 
 | 項目 | 結果 | 判定 |
 |---|---|---|
-| (1) 兩位都判 correct／partial／no_answer_ok 的列，其句子被丟 | **0**（143 列、330 句） | 過 |
+| (1) 兩位都判 correct／partial／no_answer_ok 的列，其句子被丟 | **0**（143 列；fact＋reply claim 330 筆，同句分別計） | 過 |
 | (1) answer→abstain | 只有 **dt-008、du-017** | 過 |
 | (2) dt-008、du-017 被丟且 reason 為 `default not stated` | 兩題重建 passage 後 `check()` 回傳都是 `default not stated`，fact／reply 都轉 abstain | 過 |
 | (2) dt-009（「Kp 預設最小值為 0」，兩位判 wrong） | 放行（引文在 omx-mit 有 `預設最小值` 欄的表，(i) 不成立）。照實記錄，未調名單 | 記錄 |
