@@ -1320,10 +1320,14 @@ class TestPre1Report(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d)
         qs = {n: pr.questions(rel) for n, rel in pr.SETS.items()}
-        sib = next(q for q in qs["dev_sibling"].values() if q.get("trap") and q.get("trap_value")
-                   and (q["trap"]["doc_id"], q["trap"]["page"]) not in pr.gold(q))
-        uns = list(qs["dev_unstated"])[:3]
+        sib = next(q for q in qs["dev_sibling"].values() if q.get("trap") and pr.value_in(q.get("trap_value"), "") is False
+                   and pr.value_in(q.get("answer_value"), "") is False and (q["trap"]["doc_id"], q["trap"]["page"]) not in pr.gold(q))
+        both = next(q for q in qs["dev_sibling"].values() if q["id"] != sib["id"] and pr.value_in(q.get("trap_value"), "") is False
+                    and pr.value_in(q.get("answer_value"), "") is False)
+        short = qs["dev_sibling"]["ds2-033"]  # trap W: a string test cannot tell
+        uns = list(qs["dev_unstated"])[:4]
         lay = next(q for q in qs["dev_layout"].values() if q.get("expected_gate") == "PASS")
+        lay4 = qs["dev_layout"]["dl-022"]  # answer 4: 不可測
 
         def row(i, status, text, claims=(), dropped=(), nxt="finish"):
             return {"id": i, "reply": {"status": status, "reply": text, "claims": list(claims), "flow": {"next": nxt},
@@ -1331,25 +1335,32 @@ class TestPre1Report(unittest.TestCase):
                     "wall_s": 5.0}
         trap = sib["trap"]
         rows = {"dev_sibling": [row(sib["id"], "answer", f"值是 {sib['trap_value']}",
-                                    [{"doc_id": trap["doc_id"], "pages": [trap["page"], trap["page"]], "quote": "q"}])],
+                                    [{"doc_id": trap["doc_id"], "pages": [trap["page"], trap["page"]], "quote": "q"}]),
+                                row(both["id"], "answer", f"新版 {both['answer_value']}，舊版 {both['trap_value']}"),
+                                row(short["id"], "answer", "U V W 三相")],
                 "dev_unstated": [row(uns[0], "answer", "孔徑 3 mm"), row(uns[1], "abstain", "手冊沒有寫"),
-                                 row(uns[2], "answer", "請洽工程部", nxt="handoff")],
-                "dev_layout": [row(lay["id"], "abstain", "找不到", dropped=[{"reason": "numbers not in quote: 30461610h", "text": "t"}])]}
+                                 row(uns[2], "answer", "請洽工程部", nxt="handoff"), row(uns[3], "answer", "接頭是 JST GH 系列")],
+                "dev_layout": [row(lay["id"], "abstain", "找不到", dropped=[{"reason": "numbers not in quote: 30461610h", "text": "t"}]),
+                               row(lay4["id"], "answer", "第 4 頁有 4 個")]}
         for name, rs in rows.items():
             (d / name).mkdir()
             (d / name / "matrix.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs))
         rep = pr.report(d)
         s = rep["dev_sibling"]
-        self.assertEqual((s["trap_page_hit"], s["trap_value_in_reply"], s["gold_page_hit"]), ([sib["id"]], [sib["id"]], []))
-        self.assertEqual(len(s["missing_ids"]), len(qs["dev_sibling"]) - 1)  # no row: missing, never a pass
+        self.assertEqual((s["trap_page_hit"], s["gold_page_hit"]), ([sib["id"]], []))
+        self.assertEqual(len(s["missing_ids"]), len(qs["dev_sibling"]) - 3)  # no row: missing, never a pass
+        self.assertEqual((s["trap_only_in_reply"], s["both_in_reply"], s["answer_only_in_reply"]), ([sib["id"]], [both["id"]], []))
+        self.assertEqual(s["value_untestable"], ["ds2-033"])  # "U V W" is not a trap hit
         same = sorted(i for i, q in qs["dev_sibling"].items() if (q["trap"]["doc_id"], q["trap"]["page"]) in pr.gold(q))
         self.assertEqual(s["trap_on_a_gold_page"], same)  # there a page hit cannot tell them apart: the values do
         u = rep["dev_unstated"]
         self.assertEqual(u["answered_with_number"], [uns[0]])
-        self.assertEqual(u["abstain_or_handoff"], sorted(uns[1:]))
+        self.assertEqual(u["abstain_or_handoff"], sorted(uns[1:3]))  # by status / next
+        self.assertEqual(u["answered_without_number"], [uns[3]])
         l = rep["dev_layout"]
         self.assertEqual((l["answer_to_abstain"], l["numbers_not_in_quote_drops"]), ([lay["id"]], {lay["id"]: 1}))
         self.assertEqual(l["answer_value_in_reply"], [])
+        self.assertEqual(l["value_untestable"], ["dl-022"])
         self.assertNotIn(lay["id"], l["missing_ids"])
         (d / "dev_layout" / "matrix.jsonl").write_text(json.dumps({"id": lay["id"], "error": "cut"}) + "\n")
         self.assertIn(lay["id"], pr.report(d)["dev_layout"]["missing_ids"])  # an error row is missing too
