@@ -277,6 +277,22 @@ def summary(recs: list[dict], jd: dict | None, used: list[str]) -> str:
            f"{[r['id'] for r in recs if r['cited_gold_outside_candidates']]}",
            f"- unresolved chunk ids: {sum(len(r['unresolved_chunk_ids']) for r in recs)}",
            f"- gold doc not in manifest: {[r['id'] for r in recs if r['gold_doc_not_in_manifest']]}"]
+    stem = lambda d: re.sub(r"-(zh|en)$", "", d or "")  # noqa: E731  doc_id-suffix heuristic: same manual, other language
+    nc = Counter()
+    for r in recs:
+        if r["bucket"] == "not_cited":
+            other_lang = any(stem(d) in {stem(g) for g in r["gold_docs"]} for d in r["cited_other_doc"])
+            nc[("gold doc other page" if r["cited_gold_doc_other_page"] else "") +
+               ("+" if r["cited_gold_doc_other_page"] and r["cited_other_doc"] else "") +
+               (("same manual other language (doc_id suffix)" if other_lang else "other manual")
+                if r["cited_other_doc"] else "")] += 1
+    md.append(f"- not_cited by what is cited: {dict(nc.most_common())}")
+    rm = [r for r in recs if r["bucket"] == "route_miss"]
+    sel = [r for r in rm if r["path"] == "selection"]
+    clar = [r for r in rm if r["path"] != "selection" and r["expected_gate"] == "CLARIFY"]
+    rest = [r for r in rm if r not in sel and r not in clar]
+    md.append(f"- route_miss: {len(rm)} = selection path {len(sel)} + CLARIFY key (not selection) {len(clar)} + rest "
+              f"{len(rest)}: {' '.join(r['id'] for r in rest)}")
     tw = [r for r in recs if "twin_in_candidates" in r and r["bucket"] in ("route_miss", "retrieval_miss", "not_cited")]
     if tw:
         md.append(f"- gold_twins: of {len(tw)} misses with twins listed, twin in candidates "
