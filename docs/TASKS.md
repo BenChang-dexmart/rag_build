@@ -112,6 +112,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 三組新開發題（三位獨立出題者）→ `eval/sibling/dev_sibling.jsonl`（~40）、`eval/unstated/dev_unstated.jsonl`（~20）、`eval/layout/dev_layout.jsonl`（~30），各附 README＋sha256；完成後 Sonnet 第二讀。
   - 恢復時：看上述檔案是否完整（README 有 sha256＝出完）；不完整就重新派同樣 brief 的出題者（不給前一位的檔案）。
   - 之後：11/26 dev-only GPU 前測（`--upd1` 開發列＋三組新題，不帶 old_off，約 1.5 h／US$5，21:30 前停機）→ 兩位盲評 → 報告補 before 數字。
+  - 前測啟動器準備好 2026-11-25（未啟動；PM 改為今天）：`--upd1 --gpu1 --pre1`（727215a）＝data1 六列＋dev_sibling 42、dev_unstated 20、dev_layout 30，沒有任何封存檔，主機目錄 `/home/ubuntu/pre1`，結果到 `gpu_job/pre1/`；報告 `eval/flow1/pre1_report.py`。index：8fc760d 從頭重建與 data1_index.json 9／9 相同。599 題、需要 150 分；deadline 21:00、cap 180，主機最晚 18:20 開；估約 1.75 h、US$5.7。計畫 `docs/briefs/2026-11-25/gpu_pre1.plan.md`。unittest 110 過、真實時鐘 dry-run 11:29 通過。待 reviewer。
   - 等操作員：PASSED／內部試用；Gate-3 進場條件改法；Gate-3 時點（報告 §七）。
 - [x] final2 GPU 場 2026-11-25（b2cbef5＝A＋C 數字核對修正；08:07–10:25，2.29 h、約 US$7.4，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_final2.result.md`。
   - 開發題 42 列兩位盲評（`gpu_job/final2/judge/`）：dev_table correct 36／37 of 40；確認事實錯誤 1（dt-008）；兩位依答案從嚴列 hazard dt-008、dt-009（手冊沒寫卻給數字）；dt-022 救回。
