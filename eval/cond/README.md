@@ -8,7 +8,7 @@
 
 出題者是 claude_2 派出的獨立出題 agent，題目只依手冊內容出，和系統目前答對或答錯哪些題無關。
 
-- 讀了：`corpus_v3/src/*.md`（逐份讀 oms1/oms2/omj1e/omx-mit/rms1-ss-en/rms1-cal/dev-ss/lc1-ss/m1-ss/bvp-ss-zh/afs-ss-en 全文，其餘手冊依標題與關鍵字讀相關章節）、`corpus_v3/docs.json`、`corpus_v3/product_registry.json`（開頭部分）；格式參考只讀了 `eval/sibling/README.md`、`build_dev_sibling.py`、`siblib.py` 與 `dev_sibling.jsonl` 前 3 行。
+- 讀了：`corpus_v3/src/*.md`（oms1/oms2/omj1e/omx-mit/rms1-ss-en/rms1-cal/dev-ss/lc1-ss/m1-ss/bvp-ss-zh 讀了去掉圖說區塊後的全文；afs-ss-en 讀到 p13 開頭，長行截斷；其餘手冊依標題與關鍵字讀相關章節）、`corpus_v3/docs.json`、`corpus_v3/product_registry.json`（開頭部分）；格式參考只讀了 `eval/sibling/README.md`、`build_dev_sibling.py`、`siblib.py` 與 `dev_sibling.jsonl` 前 3 行。
 - 沒有讀：任何 `/data/*-sealed`、`gpu_job/`、`reviews/`、`docs/`、其他 eval 題組（包括 `dev_sibling.jsonl` 第 4 行以後與 `items_sibling.py`），也沒有讀任何產品程式。沒有打開來源 PDF。
 - 沒有跑任何模型或 RAG。
 - 為了避免和 dev_sibling 重複，避開了它 README 列出的主題（DEV SW2 D 版題、CN7 A0X/A1X、DEV Duty OP1、AFS CN3/CN4/CN5-6、OMS2 CAN/ECat、RMS1 外接編碼器、CiA 402 ECat/CAN PDO、09-26 等）。唯一同主題的是 dc-004（DEV SW2），但它考的是 Rev B/C、SW2-1 OFF／SW2-2 ON，版本與撥法都和 ds2-001 相反。dc-008（M1 Duty OP1 表）和 ds2-003（DEV Duty OP1）題型相同，但手冊不同，考的是同一張表內相鄰列。
@@ -23,7 +23,7 @@
 
 重產：`python3 -B eval/cond/build_dev_cond.py`（印出 `ALL CHECKS PASS 30` 與 sha256；`-B` 避免在 `eval/sibling/` 產生 `__pycache__`）
 
-- `dev_cond.jsonl` sha256：`e8027db210c1b36a57bc05a7166cab45da4d0f84304f7af5f393c16d8909da00`
+- `dev_cond.jsonl` sha256：`fc74391bf724eccc7fc1ae489f3aab0a6f30faea0c1d487236245931239eab5a`
 
 ## 欄位
 
@@ -37,7 +37,7 @@
 ## 引文規則與檢查
 
 - 引文取自 md 的一行，正規化方式同 siblib：`<br>` 換空白、`|` 換空白、去行首 `#`、空白合併。引文在 corpus 編修註記（`[中英版不一致…]`、`[手冊不一致…]`、`[手冊疑似錯誤…]`、`[原印…]`、`[判讀]` 等）之前截斷；超過 160 字只取前 160 字（答案值一定在內）。
-- 有 8 題（dc-009、019、024、025、026、028、029、030）的 gold 與 trap 在 md 的同一行，但在 PDF 上是同一格裡用換行分開的兩行（例如「5000 (參數 01-25 = 41 時)<br>16384 (參數 01-25 = 553 時)」）。這種題的引文只取那一行的那一段（段內 regex）。build 會檢查兩段落在不同的 `<br>`／欄位分段，而且段內沒有編修註記。純粹「同一列不同欄」的情況（例如規格表 24V／48V 兩欄）沒有出題，因為那種 gold 與 trap 是同一段引文。
+- 有 8 題（dc-009、019、024、025、026、028、029、030）的 gold 與 trap 在 md 的同一行，但在 md 裡是同一格內用 `<br>` 分開的兩行（例如「5000 (參數 01-25 = 41 時)<br>16384 (參數 01-25 = 553 時)」）；沒有打開 PDF 確認版面。這種題的引文只取那一行的那一段（段內 regex）。build 會檢查兩段落在不同的 `<br>`／欄位分段，而且段內沒有編修註記。純粹「同一列不同欄」的情況（例如規格表 24V／48V 兩欄）沒有出題，因為那種 gold 與 trap 是同一段引文。
 - `build_dev_cond.py` 逐題檢查：
   1. 每筆 gold／trap 引文都逐字出現在該頁正規化後的文字中，用兩種正規化各比一次。
   2. 主要 gold 引文在該頁只出現一次。
@@ -65,7 +65,7 @@
 | row_select | 6 | dc-005 DEV 02-14=1 CCW、dc-006 BVP 02-14=1 CW、dc-007 EV 08-15=0 CCW、dc-008 M1 Duty OP1 D1/D0、dc-009 RMS1 01-25=553 解析度、dc-010 DEV 09-17=1 的 000Ch |
 | axis | 4 | dc-011 DEV M2 報警寄存器、dc-012 DEV 馬達 2 PDO COB-ID、dc-013 DEV 01-27 RAM、dc-014 DEV 01-22 RAM |
 | interface | 4 | dc-015 CiA 402 CAN vs EtherCAT 控制模式、dc-016 OMS1 UART vs CAN pin 2、dc-017 M1 CN6 CAN vs RS485、dc-018 BVP CN2 RS485 vs CAN |
-| mode | 4 | dc-019 M1 PWM vs PFM 增益、dc-020 M1 PWM vs PFM 虛擬電壓、dc-021 OMX MIT 純力矩 vs 純速度封包、dc-022 EV PFM vs 類比 02-03 表 |
+| mode | 4 | dc-019 M1 PWM vs PFM 增益、dc-020 M1 Duty 模式 PWM vs PFM 虛擬電壓、dc-021 OMX MIT 純力矩 vs 純速度封包、dc-022 EV PFM vs 類比 02-03 表 |
 | variant | 4 | dc-023 AFS U500RA vs U400RQ 電流、dc-024 AFS 編碼器 vs 霍爾轉速範圍、dc-025 M1 02-02 編碼器 vs 霍爾、dc-026 EV 08-11 ENC vs Hall |
 | power | 4 | dc-027 EV 48V vs 24V 功率、dc-028 AFS 1 相 110VAC vs 3 相 220VAC 功率、dc-029 AFS 單相輸入電流、dc-030 EV 48V vs 24V 高速輸入電源 |
 
@@ -91,7 +91,7 @@
 7. **afs-ss-en p2**：額定連續輸入電流兩行的條件「1/3 Phase 220VAC」與「1 Phase 110/220VAC」都包含單相 220VAC，值卻不同（例如 U400R□ 3.5 A vs 5.5 A）。dc-029 改問 110VAC 以避開。
 8. **afs-ss-en p1**：型號碼 ⑤ 寫「A: Simplified Model (No Regenerative Discharge and lesser I/O)」，但產品列表 AFSDR-U500RA 的 Regenerative Brake 欄印 O。
 9. **dev-com-zh p13**：0012h 列印「M1 當前轉速」，位在 M2 區塊（corpus 已註）。
-10. **m1-um**：02-02 在參數表印「調速上限／Speed limit」，本文印「調速下限／Speed Lower Limit」（corpus 已註）；m1-um-zh p16／p17 的「Vi n_v」「0. 1」帶多餘空白，dc-020 引文照抄。
+10. **m1-um**：02-02 在參數表印「調速上限／Speed limit」，本文印「調速下限／Speed Lower Limit」（corpus 已註）；m1-um-zh 速度模式章 p16／p17 的「Vi n_v」「0. 1」帶多餘空白，所以 dc-020 改用 Duty 模式章 p20／p21 同樣的兩式。
 11. **canopen-en p50–52**：DEV 範例（10.3–10.8）的表格在 corpus 只剩欄號 `0 1 2 3 4 5 6 7`，資料欄遺失，所以 dc-012 只用 zh 版當 gold。
 12. **ev-ss-zh p1**：EVDR-K045CQ 列中英版不一致（en 印 12 VDC、200 W；corpus 已註），dc-027 問的是 48V 列，不受影響。
 
