@@ -106,6 +106,9 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] final1「numbers not in quote」退步診斷（只用 dev）2026-11-25 → `docs/briefs/2026-11-25/final1_drop_diag.md`，腳本在 `eval/final1_diag/`。
   - 根因：check／資料沒有變嚴（dev2 保留的 516 句重跑後 0 句變 nn；final1 被丟的 14 句在 dev2 舊程式＋舊 index 上 14/14 同樣被丟；data1→final1 檢索相同的 249 題輸出 0 改變）。FT-1／DF-1 改了 prompt，模型因此換了寫法，碰上 check 既有的盲點：被引 passage 節標題中的條件（dt-022）、bit/bits、子索引 hex 寫成十進位。
   - 建議 A（被引 passage 節標題，完全比對）＋C（單位單複數）：重播去重 40 句救回 3 句（final1 dt-022 abstain→answer）；非節標題來源的 3,512 個變造多接受 0 個；依設計的代價：節標題原字串變造 4 個中多接受 2 個（角色錯置）；112 個單元測試全過。B（十進位＝quote hex）救回 16 句但變造多接受 48 個，不採用，改走 prompt。A2（說明行）dev 上從未觸發。PM 2026-11-25：不用封存題挑修法（避免照考題調整）→ A＋C 實作於 `926746d`（C1 只剩既有 run12；3,512 變造多接受 0；dev 救回 3 句）→ 待 reviewer → 今天 21:30 前 GPU 重跑 final2（同 final1 內容）量封存組。
+- [x] pre1 開發題 GPU 前測 2026-11-25（727215a；11:38–13:18，1.66 h、約 US$5.4，stopped 已確認）→ `docs/briefs/2026-11-25/gpu_pre1.result.md`；機械計數 `eval/flow1/pre1_report.py`；兩位盲評 134 列 `gpu_job/pre1/judge/`（brief.md、J1、J2）。
+  - 兩位都通過：dev_sibling 40/42、dev_unstated 19/20、dev_layout 27/30、dev_table 38/40、dev 變動 2/2。確認事實錯誤 4：ds2-001（拿錯版本表）、dl-012（CAN 題答 EtherCAT 表）、dt-008＋du-017（校正值 28 當出廠預設）；確認 hazard 1（du-017）；引用錯段落 1（ds2-001）。標籤不一致只有 ds2-008。
+  - Fable 判讀規則：引用錯段落 1（<3）、版面題 nn 丟 1（<3）→ 都不列優先修正。手冊有答案卻轉人工：dl-003、dl-007。報告 §三已補。
 - **斷點 2026-11-25 10:58（操作員離線、本機將關機）**：GPU 主機已確認 stopped。進行中（本機關機會中斷，未 commit 的檔案保留在工作目錄）：
   - (b)「預設有據」規則（Opus 開發）→ 產出 `docs/briefs/2026-11-25/default_rule.result.md`；驗收見 `reviews/2026-11-25-fable-post-final2.md`；完成後送 reviewer。
     - 2026-11-25 CPU 驗收**不過**（不合併、不做 v3）：兩位 correct 句被丟 1（dt-035 `說明 [預設功能]` 括號值）、answer→abstain 除 dt-008 外 4（dt-035、do-005、do-028、dp-024）；dt-008 擋下、dt-010 不變、dt-009 放行（`預設最小值` 欄）。改動只存 `eval/default_rule/default_rule.patch`；C1 339 過／1 略過／1 既有 run12 失敗。待 reviewer。
