@@ -5,6 +5,11 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
+**斷點 2026-11-25 18:55（用量上限到，晚間加做的工作在此中斷）**：全部 CPU／agent，GPU 未開，產品程式未改。
+- 完成並提交：pre1 開發題完整基準（599 題兩位盲評；事實題 468/511 通過、確認事實錯誤 8、hazard 4）`docs/briefs/2026-11-25/pre1_full_baseline.result.md`；錯誤分層 `eval/flow1/layer_report.py`＋`layer_report.result.md`；非答案診斷 `pre1_nonanswer_diag.md`（多問型號 23 題：14 題 infer_scope 前 5 名、8 題 abstain 被改成反問、1 題 series_check；建議 F1–F3 救 9 題）；新開發題 `eval/cond`（30）、`eval/route`（40）、`eval/default`（40）、`eval/scope`（24，只到最低數，s_diff 僅 3 題要補）。
+- 可能未完成（agent 18:58 自行停，回來先看 git log 與檔案是否存在）：三組新題第二讀（cond／route／default）；修法原型 `eval/proto_nonanswer/`＋`proto_nonanswer.result.md`（未合併 patch，worktree `/data/tmp/dx/proto_nonanswer`）；手冊不一致總表 `docs/engineering-confirm-v3/inconsistencies-2026-11-25.md`；layer／diag 的 reviewer 審核（結果未存檔）；語料稽核 2 `docs/briefs/2026-11-25/audit2/`（第一輪 g1–g7：約 940 頁數值比對 REAL 0；cia402 p5 狀態機轉換編號掛錯狀態 1 項；m1-ss p1 工作溫度 -20~45 被改成 0~40 需工程部確認；第二輪看圖逐表 g1b、g1c、g4b、g4c、g5b、g5c、g6b、g6c、g8 可能只有部分）。
+- 下一步：收齊上述檔案→新題組不在 GPU 上跑過，11/27 後第一場 dev-only GPU 帶 cond／route／default／scope 量 before；F1–F3 與路由修法先過 reviewer 再決定合併；audit2 的發現交資料修正。
+
 **斷點 2026-11-25 14:15（操作員 18:00 下班；今天收尾）**：GPU 主機 stopped（pre1 13:18 確認）；今天 GPU 合計 final1 2.30＋final2 2.29＋pre1 1.66 h ≈ US$20（估計）。11/27 報告 `docs/reports/2026-11-27-quality.md` 已依 rag-reviewer（`reviews/2026-11-25-report-1127.md`）與封存重數更正：事實題三門檻都未達（94.8 %、事實錯誤 3＝1.2 %、高風險依評審判斷 2）。「預設有據」v1、v2 都不合併；11/26 不開 GPU、不改系統。11/26：報告定稿、等操作員三項決定（報告 §七）。11/27 後：路由（CiA402＋CAN）→ 條件標題對位 → 版面 → Gate-3 一次（`reviews/2026-11-25-fable-post-pre1.md`）。可清：worktree `/data/tmp/dx/defrule2`、`/data/tmp/dx/pre1`；主機 `/home/ubuntu/pre1/out` 下次 --pre1 前改名。
 
 **期限：操作員 2026-11-23「11/27 前做好」**（路線與每日目標：`docs/PLAN-golive-2026-11-23.md`「時程」）。現在在跑：(1) 語料 R5／R6 收尾＋rag-reviewer（Opus）；(2) 衍生資料最後建置（Opus，等「R5 R6」commit）；(3) 四份規格草稿 `docs/briefs/2026-11-23/spec_{truth1,select1,answer1,cloudtrial1}.md`（Opus ×4）；(4) 封存題失敗原因分類 `docs/sealed-miss-classes-2026-11-23.md`（sealed-judge）。接著：flow1↔master 合併（等 1、2 落地）→ sealed-judge 依完整修正清單（含 R1–R6）對齊現行封存答案鍵 → fable-planner 挑戰四份規格 → 今晚 GPU 第 1 場。
