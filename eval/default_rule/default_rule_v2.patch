@@ -1,0 +1,204 @@
+diff --git a/mvp4.py b/mvp4.py
+index bee9b8c..b12a6f5 100644
+--- a/mvp4.py
++++ b/mvp4.py
+@@ -697,7 +697,104 @@ def computed_release(claim: dict, number_text: str, quote: str, question: str, k
+     return done if keep(rest) else None
+ 
+ 
++# 預設有據 v2 (Fable 2026-11-25, reviews/2026-11-25-fable-post-pre1.md (b) v2): a claim that says default and quotes a
++# table data row is dropped only when both hold: (i) the table has no default-class column, and (ii) a value of the claim
++# is printed in a cell whose column is a setting / range column (a value the user sets, or an allowed range). Every other
++# case is kept. Both column sets were enumerated 2026-11-25 from every header cell of corpus_v3/src/*.md
++# (eval/default_rule/headers.py), not from eval/. DEFAULT_COLUMNS: v1's names (header printed 預設 / Default / 初始值)
++# plus 參考值 / Reference Value (CANopen), Def.; left out: a header that is a whole sentence ("…，預設為 Modbus RTU。"),
++# 'Reset / …', 'DATA Definition…'. SETTING_COLUMNS: the value set for the row's own item, or its allowed range (設定值,
++# 設定, 建議設定, 設定範圍, 範圍, Range, Setting Range). Left out: "<another parameter> 設定 / Setting" columns (09-17,
++# 09-11, 02-04, 02-10: the condition under which the row applies), 從站 N 設定 (an example layout), generic Value / 值 /
++# Example Value, Index Range, 設定方式 / Setting Method / Setting Items, Setting / ON|OFF (descriptions), 功能 [設定編號],
++# switch headers.
++DEFAULT_RULE = os.environ.get("DEXRAG_DEFAULT", "1") == "1"
++DEFAULT_COLUMNS = frozenset({
++    "預設", "預設值", "預設最小值", "預設最大值", "初始值", "預設功能", "說明 [預設功能]", "說明 (預設功能)",
++    "預設對應 / 轉速 設定方式", "預設對應 / 加速時間 設定方式", "預設對應 / 減速時間 設定方式", "預設對應 / 轉矩限制 設定方式",
++    "default", "default range", "default function", "description (default function)", "description [default]",
++    "參考值", "reference value", "def."})
++SETTING_COLUMNS = frozenset({
++    "設定值", "設定", "設定範圍", "範圍", "範圍[單位]", "建議設定", "range", "range [unit]", "setting range"})
++DEFAULT_SAID = re.compile(r"預設|预设|出廠|出厂|初始(?!化)|默認|默认|缺省|default|factory|initial(?!i[sz]|ly)", re.I)
++DEFAULT_ABSENT = re.compile(r"未列|未標|未寫|未註|未載|未提供|沒有(?:列|標|寫|註|記載|提供)|"
++                            r"not (?:listed|stated|shown|given|printed|specified)|does not (?:list|state|give|specify)", re.I)
++DEFAULT_ABSTAIN = {"zh": "手冊沒有列出這個項目的預設值。", "en": "The manuals do not list a default value for this."}
++PARAM_NUMBER_RX = re.compile(r"(?<![0-9.\-])\d{2}-\d{2}(?![0-9])")  # 09-20 names a parameter, it is not a value
++CELL_RX = re.compile(r"(?<!\\)\|")  # = lookup_v3.CELL
++
++
++def row_cells(raw: str) -> list[str]:
++    return [mvp_index.ws(x) for x in CELL_RX.split(raw.strip())[1:-1]]
++
++
++def cell_values(text: str) -> set:
++    """Numbers and hex values printed in a sentence or a cell, identifiers with digits (M1, SW2-1, RS-485) and parameter
++    numbers (09-20) taken out: they name things. Hex as ("hex", value, digits); FT-2 v2's _values."""
++    ids = identifiers(text)
++    text = PARAM_NUMBER_RX.sub(" ", IDENTIFIER_RX.sub(lambda m: " " if m[0].lower() in ids else m[0], text.replace("<br>", " ")))
++    out = set()
++    for t in NUM_RX.findall(text) + [m[0] for m in HEX_RX.finditer(text)]:
++        if t.lower().startswith("0x") or t.lower().endswith("h"):
++            digits = t[2:] if t.lower().startswith("0x") else t[:-1]
++            out.add(("hex", int(digits, 16), len(digits)))
++        else:
++            out.add(("num", t.lstrip("0") or "0", 0))
++    return out
++
++
++def value_in(v: tuple, cell: set) -> bool:
++    """v is printed in the cell: as is, or a hex value of <= 4 digits that is a byte-aligned part of an 8-digit hex value
++    of the cell (30140010h holds 3014h, 00h, 10h; Fable decision 2026-11-24 3.1)."""
++    if any(c[:2] == v[:2] for c in cell):
++        return True
++    if v[0] != "hex" or v[2] > 4:
++        return False
++    w = f"{v[1]:0{4 if v[1] > 0xFF else 2}X}"
++    return any(c[0] == "hex" and c[2] == 8 and any(f"{c[1]:08X}"[i:i + len(w)] == w for i in range(0, 8, 2)) for c in cell)
++
++
++def default_stated(claim: dict, c: dict, cite: tuple[str, int, int]) -> bool:
++    """預設有據 v2: False only when the claim says default, quotes table data rows, and every quoted row is in a table
++    with a header that has no default-class column (DEFAULT_COLUMNS) while one of the claim's values is printed in a
++    setting / range cell (SETTING_COLUMNS) of that row. Kept (True) otherwise: no default word, a claim that the default
++    is not listed, a quote that itself prints a default word, a quote that is no table data row, a table without a
++    header, a table with a default-class column, a value that is in no setting / range cell."""
++    text, doc = claim.get("text") or "", c.get("doc_id")
++    quote = mvp_index.ws(retrieve.opened(claim.get("quote") or "").replace("\\n", " "))
++    if not DEFAULT_SAID.search(text) or DEFAULT_ABSENT.search(text) or DEFAULT_SAID.search(quote) or not quote or not doc:
++        return True
++    said = cell_values(text)
++    if not said:
++        return True
++    rows = table_rows(doc)  # [] for a passage that is no corpus_v3 manual (an engineering case)
++    sl = src_lines(doc) if rows else []
++    found = False
++    for n, (j, page, tid, is_head, row_text) in enumerate(rows):
++        if is_head or not cite[1] <= page <= cite[2] or not has(quote, row_text):
++            continue
++        head = next((r for r in reversed(rows[:n]) if r[2] == tid and r[3]), None)
++        if head is None:
++            return True
++        hc, rc = [h.casefold() for h in row_cells(sl[head[0]][2])], row_cells(sl[j][2])
++        if any(h in DEFAULT_COLUMNS for h in hc):
++            return True
++        if not any(h in SETTING_COLUMNS and k < len(rc) and any(value_in(v, cell_values(rc[k])) for v in said)
++                   for k, h in enumerate(hc)):
++            return True
++        found = True
++    return not found
++
++
+ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int, int] | str:
++    """_check, then 預設有據 (default_stated) on a claim it keeps: reason 'default not stated'."""
++    r = _check(claim, chunks, question)
++    if DEFAULT_RULE and not isinstance(r, str) and not default_stated(claim, chunks[claim["passage"] - 1], r):
++        return "default not stated"
++    return r
++
++
++def _check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int, int] | str:
+     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
+     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
+     and 13 bits are one unit), or a value of the cited passage's own section heading (section_numbers).
+@@ -837,7 +934,8 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
+     kept, superseded = filter_revisions(kept, lg)
+     dropped.extend(superseded)
+     if not kept:
+-        return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
++        lead = DEFAULT_ABSTAIN[lg] + ("" if lg == "zh" else " ") if any(d.get("reason") == "default not stated" for d in dropped) else ""
++        return {"status": "abstain", "reply": lead + ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
+     kind = "concise" if len(kept) == 1 else "detailed"  # PH-11: layout by claim count (the LLM label was 62-66 % right)
+     return {"status": "answer", "reply": render(lg, kept, kind), "claims": kept, "dropped": dropped,
+             "answer_type": (o or {}).get("answer_type"), "layout": kind}
+diff --git a/test_mvp4.py b/test_mvp4.py
+index bffc549..9f1bf2c 100644
+--- a/test_mvp4.py
++++ b/test_mvp4.py
+@@ -545,5 +545,80 @@ class ComputedRelease(unittest.TestCase):
+                 self.assertEqual(M.formulas(text), [])
+ 
+ 
++class DefaultStated(unittest.TestCase):
++    """預設有據 v2 (Fable 2026-11-25 post-pre1 (b) v2) on real corpus_v3 rows: a default is dropped only when the quoted
++    table has no default-class column and the claim's value is printed in a setting / range cell."""
++    @classmethod
++    def setUpClass(cls):
++        import retrieve
++        by_id = {c["chunk_id"]: c for c in retrieve.load_chunks()}
++        P = lambda cid: M.passage(cid, by_id)
++        cls.rms1 = P("rms1-cal:RMS1-cal-rev2-20261015:s001:c000")  # | 參數 | 設定值 | 備註 |
++        cls.omx = P("omx-mit:OMX-MIT-rev10.1:s015:c000")  # | 參數 | 預設值 | 描述 | 備註 |
++        cls.canopen = P("canopen-zh:CANopen-rev8-20260115:s070:c000")  # | … | 參考值 | 說明 |
++        cls.dev_en = P("dev-com-en:UM-01-S0605-rev1.0:s024:c000")  # | … | Description | Def. | Eff. | Mode |
++        cls.lc1 = P("lc1-ss:SS-01-S0699-rev1.4:s008:c000")  # | Pin | 名稱 | 說明 [預設功能] | 備註 |
++        cls.rms1_row = "| 01-01: M1: 馬達/Sensor 類型 | 28 |  |"
++        cls.omx_row = "| 07-24: MIT_VMax | 0 | 單位: 0.1 rad / s<br>注: 設定為0時效果 = 65.0 rad / s ( 原生MIT 設定值 ) |  |"
++
++    def check(self, text, quote, c):
++        return M.check({"text": text, "passage": 1, "quote": quote}, [c], "")
++
++    def test_default_taken_from_a_setting_cell_of_a_table_without_default_column_is_dropped(self):
++        self.assertEqual(self.check("RMS1 01-01 的出廠預設值為 28。", self.rms1_row, self.rms1), "default not stated")
++        self.assertEqual(self.check("The default of 01-01 is 28.", self.rms1_row, self.rms1), "default not stated")
++
++    def test_same_row_without_a_default_word_or_saying_it_is_not_listed_is_kept(self):
++        for text in ("RMS1 01-01 設定值為 28。", "手冊未列 01-01 的預設值，校正時設定為 28。", "01-01 初始化時設定為 28。"):
++            with self.subTest(text=text):
++                self.assertIsInstance(self.check(text, self.rms1_row, self.rms1), tuple)
++
++    def test_value_in_no_setting_cell_is_kept(self):
++        # 01-01 is a parameter number, no value; no value of the claim is in the 設定值 cell
++        self.assertTrue(M.default_stated({"text": "01-01 預設為 5。", "quote": self.rms1_row},
++                                               {"doc_id": "rms1-cal"}, ("rms1-cal", *self.rms1["pages"])))
++        self.assertIsInstance(self.check("01-01 預設為馬達類型。", self.rms1_row, self.rms1), tuple)
++
++    def test_table_with_a_default_class_column_is_kept_whatever_the_value(self):
++        # v1 dropped the 65.0 claim (value not in the 預設值 cell); v2 keeps every claim on a table with a default column
++        self.assertIsInstance(self.check("07-24 MIT_VMax 預設值為 0。", self.omx_row, self.omx), tuple)
++        self.assertIsInstance(self.check("07-24 MIT_VMax 預設為 65.0 rad/s。", self.omx_row, self.omx), tuple)
++        cases = [(self.canopen, "| 1601h | RPDO2 Mapping | 00h | Read/Write | unsigned8 | 00h | 表示最大有意義的 Sub-Index |",
++                  "RPDO2 的 Sub-Index 00h 參考值為 00h，表示沒有預設映射任何資料。"),
++                 (self.dev_en, "| 03-14<br>03-30 | M1 Tq Limit Overboost Time<br>M2 Tq Limit Overboost Time | 030Dh<br>031Dh | 3F0Dh<br>3F1Dh |",
++                  "The factory default value is 300."),
++                 (self.lc1, "| 4 | Y0_OUT | 數位輸出 Y0 [SPD-OUT] | |", "J6 第 4 腳是數位輸出 Y0，預設功能為 SPD-OUT。")]
++        for c, quote, text in cases:
++            with self.subTest(text=text):
++                self.assertTrue(M.default_stated({"text": text, "quote": quote}, c, (c["doc_id"], *c["pages"])))
++
++    def test_prose_quote_and_unknown_passage_are_kept(self):
++        prose = {"doc_id": "manual", "pages": [7, 7], "text": "出廠預設值為 28。"}
++        with patch.object(M, "cite_of", return_value=("manual", 7, 7)):
++            self.assertIsInstance(self.check("預設值為 28。", "出廠預設值為 28。", prose), tuple)
++            self.assertIsInstance(self.check("預設值為 28。", "value 28", {**prose, "text": "| a | b |\n|---|---|\n| value 28 | x |"}), tuple)
++
++    def test_values_and_byte_aligned_hex(self):
++        v = lambda t: M.cell_values(t)
++        self.assertTrue(any(M.value_in(x, v("0Ah")) for x in v("預設 0Ah")))
++        self.assertTrue(any(M.value_in(x, v("30140010h")) for x in v("預設映射 Index 3014h")))
++        self.assertFalse(any(M.value_in(x, v("30140010h")) for x in v("預設 0140h")))  # not byte aligned
++        self.assertEqual(v("09-20 預設"), set())  # a parameter number is no value
++
++    def test_switch_off_keeps_the_claim(self):
++        with patch.object(M, "DEFAULT_RULE", False):
++            self.assertIsInstance(self.check("RMS1 01-01 的出廠預設值為 28。", self.rms1_row, self.rms1), tuple)
++
++    def test_answer_says_no_default_is_listed_and_hands_off(self):
++        out = json.dumps({"status": "answer", "answer_type": "concise",
++                          "claims": [{"text": "RMS1 01-01 的出廠預設值為 28。", "passage": 1, "quote": self.rms1_row}]}, ensure_ascii=False)
++        got = M.answer({"id": "t", "question": "RMS1 01-01 出廠預設值是多少？"}, {"text": out}, [self.rms1])
++        self.assertEqual((got["status"], got["reply"]), ("abstain", M.DEFAULT_ABSTAIN["zh"] + M.ABSTAIN["zh"]))
++        self.assertEqual(got["dropped"][0]["reason"], "default not stated")
++        out_en = out.replace("RMS1 01-01 的出廠預設值為 28。", "The factory default of 01-01 is 28.")
++        got = M.answer({"id": "t", "question": "What is the factory default of RMS1 01-01?"}, {"text": out_en}, [self.rms1])
++        self.assertEqual(got["reply"], M.DEFAULT_ABSTAIN["en"] + " " + M.ABSTAIN["en"])
++
++
+ if __name__ == "__main__":
+     unittest.main()

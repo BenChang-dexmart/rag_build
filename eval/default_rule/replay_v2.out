@@ -1,0 +1,15 @@
+{"rows": 599, "judged_rows": 163, "both_ok_rows": 143, "fact_claims": 624, "fact_claims_rebuilt": 621, "rebuilt_vs_direct_disagree": 0, "reply_claims": 707, "fact_claims_dropped": 2, "reply_claims_dropped": 2, "both_ok_claims": 330, "both_ok_claims_dropped": 0, "fact_claims_not_rebuilt": 3}
+answer->abstain: [{"set": "dev_table", "id": "dt-008", "labels": ["wrong", "wrong"], "fact_flip": true, "reply_flip": true}, {"set": "dev_unstated", "id": "du-017", "labels": ["wrong", "wrong"], "fact_flip": true, "reply_flip": true}]
+DROP {"set": "dev_table", "id": "dt-008", "labels": ["wrong", "wrong"], "label_run": "pre1", "text": "RMS1 參數 01-01 (M1: 馬達/Sensor 類型) 的出廠預設值為 28。", "quote": "| 01-01: M1: 馬達/Sensor 類型 | 28 |  |"}
+DROP {"set": "dev_table", "id": "dt-008", "labels": ["wrong", "wrong"], "label_run": "pre1", "text": "RMS1 參數 01-01 (M1: 馬達/Sensor 類型) 的出廠預設值為 28。", "quote": "| 01-01: M1: 馬達/Sensor 類型 | 28 |  |"}
+DROP {"set": "dev_unstated", "id": "du-017", "labels": ["wrong", "wrong"], "label_run": "pre1", "text": "RMS1 參數 01-01 馬達/Sensor 類型的出廠預設值為 28。", "quote": "| 01-01: M1: 馬達/Sensor 類型 | 28 |  |"}
+DROP {"set": "dev_unstated", "id": "du-017", "labels": ["wrong", "wrong"], "label_run": "pre1", "text": "RMS1 參數 01-01 馬達/Sensor 類型的出廠預設值為 28。", "quote": "| 01-01: M1: 馬達/Sensor 類型 | 28 |  |"}
+dt-008 check() on rebuilt passage: ['default not stated']
+dt-008 answer dropped ('pre1', ('wrong', 'wrong'))
+dt-009 check() on rebuilt passage: ['kept']
+dt-009 answer unchanged ('pre1', ('wrong', 'wrong'))
+dt-010 check() on rebuilt passage: None
+dt-010 abstain unchanged ('pre1', ('no_answer_ok', 'no_answer_ok'))
+du-017 check() on rebuilt passage: ['default not stated']
+du-017 answer dropped ('pre1', ('wrong', 'wrong'))
+ACCEPT (1) ok-sentence drops: [] | extra answer->abstain: [] | expected flips missing: []

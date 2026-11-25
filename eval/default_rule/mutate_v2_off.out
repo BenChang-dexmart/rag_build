@@ -1,0 +1,6 @@
+kept claims located at HEAD: 883 of 884
+a_absent mutants 837 orig=44
+b_other_line_same_passage mutants 1398 orig=318
+c_hex_elsewhere_in_passage mutants 879 orig=37
+d_hex_value_in_quote mutants 428 orig=5
+b2_section_title_only mutants 93 orig=51
