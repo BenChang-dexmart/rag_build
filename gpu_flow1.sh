@@ -166,6 +166,10 @@ vllm_down() {  # as finish: the group gets TERM, then KILL
   kill -TERM -- "-$VPID" 2>/dev/null || kill -TERM "$VPID" 2>/dev/null || true
   sleep 10
   kill -KILL -- "-$VPID" 2>/dev/null || kill -KILL "$VPID" 2>/dev/null || true  # (already gone after TERM: set -e)
+  for _ in $(seq 1 30); do  # review 2026-12-08: the next pool is sized only once the old group has left the GPU
+    kill -0 -- "-$VPID" 2>/dev/null || break
+    sleep 2
+  done
   VPID=
 }
 vllm_up "$UTIL" || refuse "$VWHY"
