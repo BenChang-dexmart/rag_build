@@ -1,0 +1,3 @@
+questions 599; LLM requests 511; gates ['None', 'multi_product', 'product_off', 'protocol', 'series_differs', 'weak_evidence']
+different: 0
+PASS

@@ -1,0 +1,30 @@
+### k=2
+pre1 fact rows with a model call: 463; prompt tokens p50 6755 max 15752
+llm_s ~ -0.25 + 0.43 x kTokens + 2.11 x claims
+one routed retrieval (pre1): p50 1.63 s, p95 2.34 s
+item-2 retrievals per question: 11 (one per product family + one over the protocol manuals)
+k = 2: request tokens p50 12520 max 17672 (vLLM --max-model-len 24576, reply budget 4000); request chars max 32798; groups sent max 15
+requests that would not fit 24576 with the reply budget: 0
+pre1 fact p95 total_s 12.66 s (511 rows)
+typical: item-2 questions 34 p50 27.1 s max 46.3 s; fact p95 with S1 26.5 s -> <= 30 s
+worst: item-2 questions 34 p50 57.7 s max 64.1 s; fact p95 with S1 55.8 s -> > 30 s
+### k=3
+pre1 fact rows with a model call: 463; prompt tokens p50 6755 max 15752
+llm_s ~ -0.25 + 0.43 x kTokens + 2.11 x claims
+one routed retrieval (pre1): p50 1.63 s, p95 2.34 s
+item-2 retrievals per question: 11 (one per product family + one over the protocol manuals)
+k = 3: request tokens p50 15986 max 18518 (vLLM --max-model-len 24576, reply budget 4000); request chars max 32798; groups sent max 15
+requests that would not fit 24576 with the reply budget: 0
+pre1 fact p95 total_s 12.66 s (511 rows)
+typical: item-2 questions 34 p50 28.8 s max 48.4 s; fact p95 with S1 27.1 s -> <= 30 s
+worst: item-2 questions 34 p50 58.2 s max 65.9 s; fact p95 with S1 57.7 s -> > 30 s
+### k=4
+pre1 fact rows with a model call: 463; prompt tokens p50 6755 max 15752
+llm_s ~ -0.25 + 0.43 x kTokens + 2.11 x claims
+one routed retrieval (pre1): p50 1.63 s, p95 2.34 s
+item-2 retrievals per question: 11 (one per product family + one over the protocol manuals)
+k = 4: request tokens p50 16245 max 18565 (vLLM --max-model-len 24576, reply budget 4000); request chars max 32798; groups sent max 15
+requests that would not fit 24576 with the reply budget: 0
+pre1 fact p95 total_s 12.66 s (511 rows)
+typical: item-2 questions 34 p50 28.9 s max 48.4 s; fact p95 with S1 27.1 s -> <= 30 s
+worst: item-2 questions 34 p50 58.3 s max 65.9 s; fact p95 with S1 57.7 s -> > 30 s
