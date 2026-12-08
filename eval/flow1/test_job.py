@@ -67,6 +67,8 @@ TIMEOUT = r'''case "$*" in
   *"systemctl stop"*) exit "${STOP_RC:-0}";;
   *llm1_host*) echo "${MODEL_LINE-org/model rev1 0.61 --language-model-only}"; exit "${MODEL_RC:-0}";;
   *urlopen*) [ -z "${READY_ADVANCE:-}" ] || echo $(( $(cat "$FAKE_NOW_FILE") + READY_ADVANCE )) > "$FAKE_NOW_FILE"
+    # READY_FAIL_FROM=n: the n-th vLLM this job starts (and every later one) never answers
+    [ -z "${READY_FAIL_FROM:-}" ] || [ "$(grep -c '^setsid' "$STUB_LOG")" -lt "$READY_FAIL_FROM" ] || exit 1
     [ -z "${WAIT_FOR:-}" ] || while [ "$(wc -l < "$WAIT_FOR" 2>/dev/null || echo 0)" -lt 2 ]; do /usr/bin/sleep 0.05; done
     if [ -n "${WAIT_GONE:-}" ]; then  # answer only once the process named there has ended
       while [ ! -s "$WAIT_GONE" ]; do /usr/bin/sleep 0.05; done
@@ -74,7 +76,9 @@ TIMEOUT = r'''case "$*" in
     fi
     exit "${READY_RC:-0}";;
   *"replay.py gate"*) exit "${GATE_RC:-0}";;
-  *"matrix.py run"*) echo '{"id":"a","step":"fact"}' >> "$FLOW1_ROOT/out/matrix.jsonl"; exit "${RUN_RC:-0}";;
+  *"matrix.py run"*) echo '{"id":"a","step":"fact"}' >> "$FLOW1_ROOT/out/matrix.jsonl"
+    echo "${*: -1} S1=${DEXRAG_S1:-} ENC=${FLOW1_ENC_DEVICE:-} RR=${FLOW1_RR_DEVICE:-}" >> "$FLOW1_ROOT/rowenv.log"; exit "${RUN_RC:-0}";;
+  *"matrix.py pool"*) echo "${POOL_LINE-0.4712 21.85}"; exit "${POOL_RC:-0}";;
   *"matrix.py summary"*) [ "${SUMMARY_RC:-0}" = 0 ] || exit "$SUMMARY_RC"; echo '{}' > "$FLOW1_ROOT/out/summary.json";;
 esac'''
 
@@ -266,6 +270,85 @@ class TestJob(unittest.TestCase):
         self.assertIn("cap is 10 to 240", self.log())
         r = self.job("21:15", "240", FLOW1_FINAL1="1")
         self.assertEqual(r.returncode, 0, self.log())
+
+    RUN1_ROWS = ("dev:::s1,dev_table:dev_table.json::s1,sib2_off:dev_sibling2.json::,"
+                 "cpu_ret_t32:cpu_ret.json::t32rr,cpu_ret_t24:cpu_ret.json::t24")
+
+    def run1(self, *args, now=(14, 0), **env):
+        (self.root / "rowenv.log").unlink(missing_ok=True)
+        r = self.job(*(args or ("21:00", "270")), now=now, FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_RUN1="1",
+                     FLOW1_ROWS=env.pop("ROWS", self.RUN1_ROWS), **env)
+        f = self.root / "rowenv.log"
+        return r, (f.read_text().splitlines() if f.exists() else [])
+
+    def test_run1_s1_rows_get_the_switch_and_tier_rows_restart_vllm_with_their_pool_and_cpu_retrieval(self):
+        r, env = self.run1(FLOW1_TIER_NEED_MIN="44")
+        self.assertEqual(r.returncode, 0, self.log())
+        sealed = self.root / "sealed"
+        self.assertEqual(env, ["--flow S1=1 ENC= RR=", f"{sealed}/dev_table.json S1=1 ENC= RR=",
+                               f"{sealed}/dev_sibling2.json S1= ENC= RR=", f"{sealed}/cpu_ret.json S1= ENC=cpu RR=cuda",
+                               f"{sealed}/cpu_ret.json S1= ENC=cpu RR=cuda"])
+        c = calls(self.d)
+        vllm = [x for x in c if x.startswith("setsid")]
+        self.assertEqual([x.split("--gpu-memory-utilization ")[1] for x in vllm],
+                         ["0.61 --language-model-only", "0.4712 --language-model-only", "0.4712 --language-model-only"])
+        self.assertTrue(all("--max-model-len 24576 --max-num-seqs 8" in x for x in vllm))  # only the pool changes
+        pools = [x for x in c if "matrix.py pool" in x]
+        self.assertEqual([x.split("pool ")[1] for x in pools],
+                         [f"--tier 32 --rr-on-card --engine {self.d}/engine", f"--tier 24 --engine {self.d}/engine"])
+        # the earlier vLLM is stopped (TERM, 10 s, KILL) before each restart: the pool, then 'sleep 10', then setsid
+        order = [x for x in c if x.startswith(("setsid", "sleep 10")) or "matrix.py pool" in x]
+        self.assertEqual([("pool" if "pool" in x else x.split()[0]) for x in order][:7],
+                         ["setsid", "pool", "sleep", "setsid", "pool", "sleep", "setsid"])
+        for name, tier in (("cpu_ret_t32", 32), ("cpu_ret_t24", 24)):
+            t = json.loads((self.out / name / "tier.json").read_text())
+            self.assertEqual((t["tier"], t["rr_on_card"], t["util"], t["pool_gib"], t["loaded"]),
+                             (tier, tier == 32, 0.4712, 21.85, True))
+        self.assertIn("gate2 cpu_ret_t32: vLLM at tier 32 (reranker on the card), util 0.4712, pool 21.85 GiB, ready", self.log())
+        self.assertEqual(c[-1], "sudo shutdown -h now")
+
+    def test_run1_a_tier_vllm_cannot_load_in_is_recorded_and_the_job_goes_on(self):
+        r, env = self.run1(READY_FAIL_FROM="2", FLOW1_TIER_NEED_MIN="44")  # the first restart (tier 32) never answers
+        self.assertEqual((r.returncode, self.done()["exit_status"]), (0, 0), self.log())
+        t = json.loads((self.out / "cpu_ret_t32" / "tier.json").read_text())
+        self.assertEqual((t["loaded"], t["tier"]), (False, 32))
+        self.assertIn("vLLM was not ready", t["why"])
+        self.assertIn("gate2 cpu_ret_t32: did not load: vLLM at tier 32", self.log())
+        # R3 ran no matrix; R4 was tried (it fails too here: every later start never answers)
+        self.assertEqual(len([x for x in calls(self.d) if x.startswith("setsid")]), 3)
+        self.assertEqual(len(env), 3)
+        self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
+
+    def test_run1_tier_rows_start_only_with_their_estimate_left_r4_cut_first(self):
+        # 14:00 + cap 270 min; the stub rows take no time, so set the time left through the deadline
+        r, env = self.run1("16:00", "270", now=(14, 0), FLOW1_TIER_NEED_MIN="130")  # 120 min left: no tier row
+        self.assertEqual(r.returncode, 0, self.log())
+        self.assertEqual(len(env), 3)
+        self.assertIn("gate2 cpu_ret_t32: ", self.log())
+        self.assertIn("< 130 min, not started", self.log())
+        self.assertEqual(len([x for x in calls(self.d) if x.startswith("setsid")]), 1)
+        r, env = self.run1("16:00", "270", now=(14, 0), FLOW1_TIER_NEED_MIN="110", ROWS="cpu_ret_t32:cpu_ret.json::t32rr,"
+                           "cpu_ret_t24:cpu_ret.json::t24")
+        self.assertEqual(len(env), 2, self.log())  # each row's restart moves the clock by 10 s only: both start
+
+    def test_run1_modes_need_flow1_run1_and_a_known_mode_and_the_cap_goes_to_300_only_there(self):
+        r = self.job("21:00", "195", FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_ROWS="dev:::s1,x:x.json::t32rr")
+        self.assertEqual(r.returncode, 0, self.log())
+        self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x])
+        self.assertIn("gate2 dev: mode s1 is for GPU run 1 only, not started", self.log())
+        r, env = self.run1(ROWS="a:a.json::t48,b:b.json::s2")
+        self.assertEqual(env, [])
+        self.assertIn("gate2 a: unknown mode t48, not started", self.log())
+        r, env = self.run1(ROWS="a:a.json::t32", POOL_LINE="nan GiB")
+        self.assertEqual(env, [])
+        self.assertIn("gate2 a: the pool of tier 32 is not a fraction (nan GiB), not started", self.log())
+        r = self.job("21:15", "241", FLOW1_FINAL1="1")
+        self.assertIn("cap is 10 to 240", self.log())
+        r, _ = self.run1("21:00", "301")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("cap is 10 to 300", self.log())
+        r, env = self.run1("21:00", "300", ROWS="dev:::s1")
+        self.assertEqual((r.returncode, env), (0, ["--flow S1=1 ENC= RR="]))
 
     def test_refusals_write_done_and_shut_down_and_the_early_ones_leave_the_demo_alone(self):
         for args, kw, msg in ((("21:20",), {}, "21:15 at the latest"), (("9:15",), {}, "21:15 at the latest"),
@@ -1131,6 +1214,242 @@ class TestLauncherPre1(unittest.TestCase):
         r, c = self.launch("--upd1", "--gpu1", "--pre1", "--dry-run", now=(20, 30))
         self.assertEqual(r.returncode, 1)
         self.assertIn("pre1 dry run refused", r.stdout)
+
+
+R1_ROWS = ("dev:::s1,dev_sibling:dev_sibling.json::s1,dev_unstated:dev_unstated.json::s1,dev_layout:dev_layout.json::s1,"
+           "dev_proto:dev_proto.json::s1,dev_neg:dev_neg.json::s1,dev_overlap:dev_overlap.json::s1,dev_table:dev_table.json::s1,"
+           "dev_sel:dev_sel.json::s1")
+RUN1_ROWS = (R1_ROWS + ",sib2_off:dev_sibling2.json::,cpu_ret_t32:cpu_ret.json::t32rr,cpu_ret_t24:cpu_ret.json::t24")
+
+
+class TestLauncherRun1(unittest.TestCase):
+    """flow1s2_launch.sh --upd1 --gpu1 --run1 (GPU run 1, 2026-12-08): --pre1's rows with S1 on, dev_sibling2, two S3 tier
+    rows; nothing sealed."""
+    launch = TestLauncherS2.launch
+    tearDown = TestLauncherData1.tearDown
+    py = TestLauncherData1.py
+    stopped = TestLauncherData1.stopped
+
+    def setUp(self):
+        TestLauncherPre1.setUp(self)
+        f = self.repo / "eval" / "sibling2" / "dev_sibling2.jsonl"
+        f.parent.mkdir(parents=True)
+        f.write_text(json.dumps({"id": "ds3-001", "question": "invented", "type": "fact"}) + "\n")
+
+    def test_run1_rows_s1_on_then_sibling2_then_two_tier_rows_under_its_own_root_with_nothing_sealed(self):
+        r, c = self.launch("--upd1", "--gpu1", "--run1", "21:00", "270")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("run1 estimate: 14 questions -> 4 min + 20", r.stdout)  # R1 (13) + R2 (1)
+        self.assertIn("run1 estimate: R3 and R4 11 min each (10 min vLLM restart and engine load + 12 s a question): all four rows 46 min", r.stdout)
+        check, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertIn("/home/ubuntu/run1/out/job.lock", check)
+        tmp = self.d / "tmp"
+        up = (f"{tmp}/flow1_job.tgz {tmp}/engine.tgz {tmp}/upd1_index.tgz {tmp}/data1_index.sha256 "
+              + " ".join(f"{tmp}/sets/{s}.json" for s in ("cpu_ret", "dev_layout", "dev_neg", "dev_overlap", "dev_proto", "dev_sel",
+                                                          "dev_sibling2", "dev_sibling", "dev_table", "dev_unstated")))
+        self.assertTrue(scp.endswith(up + " ubuntu@127.0.0.1:/home/ubuntu/"), scp)
+        for x in ("mvp10", "questions.jsonl", "sealed-ok", "FLOW1_FINAL1"):
+            self.assertNotIn(x, scp + start + " ".join(self.py(c, "upload_check.py")))
+        checks = self.py(c, "upload_check.py")
+        self.assertEqual(len(checks), 2)
+        self.assertTrue(all(x.endswith(f"--host /home/ubuntu/run1 -- {up}") for x in checks), checks)
+        self.assertIn(f"FLOW1_GATE2=1 FLOW1_ROWS={RUN1_ROWS} FLOW1_DATA1=1 FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=11 FLOW1_NEED_MIN=24 "
+                      "setsid nohup bash gpu_flow1.sh '21:00' '270'", start)
+        self.assertIn("cd /home/ubuntu/run1", start)
+        self.assertEqual(json.loads((tmp / "sets" / "cpu_ret.json").read_text()),
+                         [["dev150", "/home/ubuntu/run1/engine/eval/mvp3_dev.jsonl"],
+                          ["dev_table", "/home/ubuntu/run1/engine/eval/table/dev_table.jsonl"]])
+        self.assertEqual(json.loads((tmp / "sets" / "dev_sibling2.json").read_text()),
+                         [["dev_sibling2", "/home/ubuntu/run1/engine/eval/sibling2/dev_sibling2.jsonl"]])
+        self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/run1/out", c)
+        r, c = self.launch("--upd1", "--gpu1", "--pre1", "21:00", "180")  # --pre1 is unchanged
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"FLOW1_ROWS={P1_ROWS} FLOW1_DATA1=1 FLOW1_NEED_MIN=24 setsid", [x for x in c if x.startswith("ssh")][-1])
+
+    def test_run1_refuses_every_sealed_part_an_untracked_set_and_a_late_deadline_or_big_cap(self):
+        sealed = self.d / "truth1_input.jsonl"
+        sealed.write_text('{"id": "s1"}\n')
+        for args, kw in ((("--upd1", "--gpu1", "--run1", "--sealed", "21:00", "270"), {}),
+                         (("--upd1", "--gate2", "--gpu1", "--run1", "21:00", "270"), {}),
+                         (("--upd1", "--run1", "21:00", "270"), {}),
+                         (("--upd1", "--gpu1", "--run1", "21:00", "270"), {"TRUTH1_SEALED": str(sealed)}),
+                         (("--upd1", "--gpu1", "--run1", "21:15", "270"), {}),
+                         (("--upd1", "--gpu1", "--run1", "21:00", "301"), {})):
+            with self.subTest(args=args, kw=kw):
+                r, c = self.launch(*args, **kw)
+                self.assertEqual((r.returncode, c), (2, []), r.stdout + r.stderr)
+        r, _ = self.launch("--upd1", "--gpu1", "--run1", "--sealed", "21:00", "270")
+        self.assertIn("--run1 carries no sealed file", r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--run1", "21:00", "270", GIT_MISSING="dev_sibling2")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("HEAD does not track eval/sibling2/dev_sibling2.jsonl", r.stdout)
+        self.assertFalse([x for x in c if x.startswith("scp ")])
+        self.assertTrue(self.stopped(c, r))
+        r, c = self.launch("--upd1", "--gpu1", "--run1", "21:00", "270", now=(20, 40))  # 20 min < the R1 + R2 estimate
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("run1 launch refused: hard stop 20 min", r.stdout)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
+
+    def test_run1_dry_run_prints_both_latest_boot_times_and_sends_nothing(self):
+        r, c = self.launch("--upd1", "--gpu1", "--run1", "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("run1: all four rows: the job must start by 20:14 Taiwan (deadline 21:00, 46 min needed); start the host by 20:04", r.stdout)
+        self.assertIn("run1: R1 + R2 only (R4, then R3 cut): run1: the job must start by 20:36 Taiwan (deadline 21:00, 24 min needed); "
+                      "start the host by 20:26", r.stdout)
+        self.assertIn("run1: now all four rows fit", r.stdout)
+        self.assertIn(f"FLOW1_ROWS={RUN1_ROWS} FLOW1_DATA1=1 FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=11 FLOW1_NEED_MIN=24", r.stdout)
+        self.assertIn("run1 dry run passed", r.stdout)
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "setsid", "env")])
+        r, c = self.launch("--upd1", "--gpu1", "--run1", "--dry-run", now=(20, 10))
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("run1: now R1-R3 fit (hard stop 40 min); R4 will not start", r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--run1", "--dry-run", now=(20, 20))
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("run1: now R1 + R2 fit (hard stop 30 min); R3 and R4 will not start", r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--run1", "--dry-run", now=(20, 30))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("run1 dry run refused", r.stdout)
+
+
+class TestRun1Engine(unittest.TestCase):
+    """matrix.py pool_util / build_engine (GPU run 1 S3 rows: bge-m3 on the CPU), with invented engine parts."""
+
+    def setUp(self):
+        import importlib
+        import sys
+        import types
+        sys.path.insert(0, str(REPO / "eval" / "flow1"))
+        self.m = importlib.import_module("matrix")
+        self.d = Path(tempfile.mkdtemp())
+        self.saved = {k: sys.modules.get(k) for k in ("retrieve", "torch")}
+        sys.modules["retrieve"] = types.SimpleNamespace(INDEX=self.d)
+        sys.modules["torch"] = types.SimpleNamespace(get_num_threads=lambda: 8)
+
+    def tearDown(self):
+        import sys
+        for k, v in self.saved.items():
+            if v is None:
+                sys.modules.pop(k, None)
+            else:
+                sys.modules[k] = v
+        shutil.rmtree(self.d)
+
+    class Vec:
+        def __init__(self, dtype="torch.float16"):
+            self.dtype = dtype
+
+        def float(self):
+            return TestRun1Engine.Vec("torch.float32")
+
+    def engine_cls(self, cache_loads=True):
+        made = []
+
+        class Engine:
+            def __init__(self, device, sc=None):
+                made.append((device, sc))
+                self.sc = sc if sc is not None else "fallback"
+                self.colb_vecs = [TestRun1Engine.Vec(), TestRun1Engine.Vec()] if cache_loads else None
+                self.enc = lambda text: ([0.1], TestRun1Engine.Vec())
+        return Engine, made
+
+    def test_pool_of_a_card_with_bge_m3_on_the_cpu(self):
+        total = 44.39  # an L40S as torch sees it
+        util, gib = self.m.pool_util(32, total, True, 0.5)
+        self.assertEqual(gib, round(32e9 / 2 ** 30 - 0.5 - self.m.RR_CARD_GIB, 2))
+        self.assertEqual(util, round(gib / total, 4))
+        util, gib = self.m.pool_util(24, total, False, 0.5)
+        self.assertEqual(gib, round(24e9 / 2 ** 30 - 0.5, 2))  # 21.85: the LLM alone on a 24 GB card
+        self.assertGreater(gib, 19.0e9 / 2 ** 30)  # the 27B int4 weights (19.0 GB) fit; the KV cache is what vLLM checks
+        self.assertLess(self.m.pool_util(24, total, True, 0.5)[1], 19.0e9 / 2 ** 30)  # with the reranker they do not
+
+    def test_both_switches_unset_build_the_engine_as_before(self):
+        cls, made = self.engine_cls()
+        engine, info = self.m.build_engine(cls, scorer=object(), env={})
+        self.assertEqual((made, info), ([("cuda", None)], {"enc_device": "cuda", "rr_device": "cuda"}))
+        self.assertEqual(engine.sc, "fallback")
+
+    def test_cpu_encoder_takes_the_reranker_built_here_and_float32_vectors_and_refuses_every_fallback(self):
+        sc = object()
+        (self.d / "demo_m3_chunks.pt").write_text("cache")
+        cls, made = self.engine_cls()
+        engine, info = self.m.build_engine(cls, scorer=sc, env={"FLOW1_ENC_DEVICE": "cpu", "FLOW1_RR_DEVICE": "cuda"})
+        self.assertEqual(made, [("cpu", sc)])
+        self.assertIs(engine.sc, sc)
+        self.assertEqual({v.dtype for v in engine.colb_vecs}, {"torch.float32"})
+        self.assertEqual(engine.enc("q")[1].dtype, "torch.float32")
+        self.assertEqual(info, {"enc_device": "cpu", "rr_device": "cuda", "chunk_cache": "loaded",
+                                "colbert_dtype": "torch.float32", "torch_threads": 8})
+        cls, made = self.engine_cls(cache_loads=False)  # the cache did not load: stored vectors would stand in
+        with self.assertRaisesRegex(SystemExit, "did not load"):
+            self.m.build_engine(cls, scorer=sc, env={"FLOW1_ENC_DEVICE": "cpu"})
+        with self.assertRaisesRegex(SystemExit, "cpu or cuda"):
+            self.m.build_engine(cls, scorer=sc, env={"FLOW1_ENC_DEVICE": "gpu"})
+        (self.d / "demo_m3_chunks.pt").unlink()
+        cls, made = self.engine_cls()
+        with self.assertRaisesRegex(SystemExit, "is not there"):
+            self.m.build_engine(cls, scorer=sc, env={"FLOW1_ENC_DEVICE": "cpu"})
+        self.assertEqual(made, [])  # refused before the engine loads
+
+
+class TestRun1Report(unittest.TestCase):
+    """run1_report.py on invented rows: unchanged / changed / missing against pre1 by reply text, the s1_* gate count
+    and the switch check, the judge rows (R2: all), tier.json."""
+
+    def test_changed_unchanged_missing_gates_switch_and_judge_rows(self):
+        import importlib
+        import sys
+        sys.path.insert(0, str(REPO / "eval" / "flow1"))
+        m = importlib.import_module("run1_report")
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        run, pre = d / "run", d / "pre"
+        qs = {s: {} for s in m.SETS}
+        qs["dev150"] = {i: {"id": i, "question": f"q {i}", "expected_gate": "PASS", "notes": "x"} for i in ("a", "b", "c")}
+        qs["dev_table"] = {"t": {"id": "t", "question": "q t", "answer_value": "5"}}
+        qs["dev_sibling2"] = {"s": {"id": "s", "question": "q s"}}
+
+        def row(i, s, text, gate=None, wall=5.0):
+            return {"id": i, "set": s, "wall_s": wall, "reply": {"status": "answer", "reply": text, "flow": {"next": "finish"},
+                    "timings": {"retrieval_s": 1.0, "llm_s": 3.0}, "trace": {"gate": gate}, "claims": []}}
+
+        def put(base, name, rows, env=None, **extra):
+            (base / name).mkdir(parents=True, exist_ok=True)
+            (base / name / "matrix.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+            if env is not None:
+                (base / name / "provenance.json").write_text(json.dumps({"env": env, **extra}))
+        put(pre, "dev", [row("a", "dev150", "same"), row("b", "dev150", "old"), row("c", "dev150", "x")])
+        put(pre, "dev_table", [row("t", "dev_table", "five")])
+        put(run, "dev", [row("a", "dev150", "same"), row("b", "dev150", "new", "s1_same"),
+                         {"id": "c", "set": "dev150", "error": "cut"}], {"DEXRAG_S1": "1"})
+        put(run, "dev_table", [row("t", "dev_table", "five", "s1_differ")], {"DEXRAG_S1": "1"})
+        put(run, "sib2_off", [row("s", "dev_sibling2", "sib")], {})
+        put(run, "cpu_ret_t32", [row("a", "dev150", "same", wall=9.0), row("b", "dev150", "old"), row("t", "dev_table", "5 V")],
+            {}, retrieval={"enc_device": "cpu"})
+        (run / "cpu_ret_t32" / "tier.json").write_text(json.dumps({"tier": 32, "loaded": True}))
+        (run / "cpu_ret_t24").mkdir()
+        (run / "cpu_ret_t24" / "tier.json").write_text(json.dumps({"tier": 24, "loaded": False, "why": "vLLM exited", "vllm_log_tail": "x" * 5000}))
+        rep, judge = m.report(run, pre, qs)
+        dev = rep["rows"]["dev"]["sets"]["dev150"]
+        self.assertEqual((dev["unchanged"], dev["changed_ids"], dev["missing_ids"]), (1, ["b"], ["c"]))
+        self.assertEqual(rep["rows"]["dev_table"]["sets"]["dev_table"]["unchanged"], 1)
+        self.assertEqual(rep["s1_gates_r1_total"], 2)
+        self.assertTrue(all(v["ok"] for k, v in rep["switch_check"].items() if k != "r1_has_s1_gates"), rep["switch_check"])
+        self.assertTrue(rep["switch_check"]["r1_has_s1_gates"])
+        t32 = rep["rows"]["cpu_ret_t32"]
+        self.assertEqual((t32["sets"]["dev150"]["changed_ids"], t32["sets"]["dev150"]["missing_ids"]), ([], ["c"]))
+        self.assertEqual(t32["sets"]["dev_table"]["changed_ids"], ["t"])
+        self.assertEqual((t32["tier"]["loaded"], t32["provenance"]["retrieval"]), (True, {"enc_device": "cpu"}))
+        self.assertEqual(t32["latency"]["wall"]["n"], 3)
+        self.assertEqual(rep["rows"]["cpu_ret_t24"]["tier"]["loaded"], False)
+        self.assertLessEqual(len(rep["rows"]["cpu_ret_t24"]["tier"]["vllm_log_tail"]), 2000)
+        self.assertEqual([x["id"] for x in judge["dev"]], ["b"])
+        self.assertEqual([x["id"] for x in judge["sib2_off"]], ["s"])
+        self.assertEqual([x["id"] for x in judge["cpu_ret_t32"]], ["t"])
+        self.assertEqual(judge["cpu_ret_t32"][0]["answer_value"], "5")  # dev_table rows keep their key fields
+        self.assertNotIn("notes", json.dumps(judge))
+        put(run, "sib2_off", [row("s", "dev_sibling2", "sib", "s1_none")], {"DEXRAG_S1": "1"})  # the switch leaked into R2
+        rep, _ = m.report(run, pre, qs)
+        self.assertFalse(rep["switch_check"]["sib2_off"]["ok"])
 
 
 class TestUploadCheck(unittest.TestCase):

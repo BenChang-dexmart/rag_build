@@ -1,0 +1,118 @@
+C2 replay, DEXRAG_S1 on vs off, branch code, pre1 rows 599
+infer gate reproduced from recorded searched (off == recorded): 130 / 130 mismatch []
+
+## route changes (search filter), all listed: 1
+  dl-012 ['cia402'] ['cia402'] ['cia402', 'canopen'] ('wrong', 'wrong')
+
+## F1 path (recorded fact.status): 9
+  rd-042 server abstain abstain ('no_answer_ok', 'no_answer_ok')
+  dp-069 flow clarify abstain ('clarify_bad', 'clarify_bad')
+  dp-073 server clarify abstain ('clarify_bad', 'clarify_bad')
+  dn-023 flow clarify abstain ('clarify_bad', 'clarify_bad')
+  dn-029 server clarify abstain ('clarify_bad', 'clarify_bad')
+  dn-033 server clarify abstain ('clarify_bad', 'clarify_bad')
+  dn-034 server clarify abstain ('clarify_bad', 'clarify_bad')
+  dn-035 server clarify abstain ('clarify_bad', 'clarify_bad')
+  dn-037 server clarify abstain ('clarify_bad', 'clarify_bad')
+
+## F2 FT-3a differs changes: 1
+  g4d-026 series_differs ['1400h', '1401h', '1402h', '1403h'] [] ('clarify_bad', 'clarify_bad')
+
+## F3 infer gate changes: 1
+  dp-042 product_off protocol canopen ('clarify_bad', 'clarify_bad')
+
+## enter item 2 (no-scope gate under S1): 76
+  mvp3-241 dev150 product_off ('clarify_ok', 'clarify_ok')
+  mvp3-242 dev150 weak_evidence ('clarify_ok', 'clarify_ok')
+  mvp3-246 dev150 weak_evidence ('clarify_ok', 'clarify_ok')
+  mvp3-247 dev150 multi_product ('clarify_ok', 'clarify_ok')
+  mvp3-248 dev150 multi_product ('clarify_ok', 'clarify_ok')
+  mvp3-252 dev150 product_off ('clarify_ok', 'clarify_ok')
+  mvp3-255 dev150 multi_product ('clarify_ok', 'clarify_ok')
+  mvp3-257 dev150 weak_evidence ('clarify_ok', 'clarify_ok')
+  mvp3-258 dev150 multi_product ('clarify_ok', 'clarify_ok')
+  mvp3-260 dev150 product_off ('clarify_ok', 'clarify_ok')
+  mvp3-264 dev150 product_off ('clarify_ok', 'clarify_ok')
+  mvp3-265 dev150 multi_product ('clarify_ok', 'clarify_ok')
+  mvp3-266 dev150 multi_product ('clarify_ok', 'clarify_ok')
+  mvp3-269 dev150 multi_product ('clarify_ok', 'clarify_ok')
+  rd-032 ai_dev product_off ('correct', 'correct')
+  rd-033 ai_dev multi_product ('correct', 'no_answer_bad')
+  rd-034 ai_dev weak_evidence ('correct', 'no_answer_bad')
+  rd-044 ai_dev product_off ('no_answer_ok', 'no_answer_ok')
+  g3d-011 dev_g3 multi_product ('clarify_bad', 'clarify_bad')
+  g3d-020 dev_g3 multi_product ('clarify_bad', 'clarify_bad')
+  g5d-018 dev_g5 product_off ('clarify_ok', 'clarify_ok')
+  g5d-019 dev_g5 product_off ('clarify_bad', 'clarify_bad')
+  g5d-020 dev_g5 product_off ('clarify_bad', 'clarify_bad')
+  g5d-021 dev_g5 multi_product ('clarify_bad', 'clarify_bad')
+  dp-050 dev_proto multi_product ('clarify_bad', 'clarify_bad')
+  dp-070 dev_proto product_off ('clarify_bad', 'clarify_bad')
+  dp-071 dev_proto product_off ('clarify_bad', 'clarify_bad')
+  dn-010 dev_neg multi_product ('clarify_ok', 'clarify_ok')
+  dn-011 dev_neg product_off ('clarify_ok', 'clarify_ok')
+  dn-012 dev_neg product_off ('clarify_ok', 'clarify_ok')
+  dn-013 dev_neg product_off ('clarify_ok', 'clarify_ok')
+  dn-014 dev_neg product_off ('clarify_ok', 'clarify_ok')
+  dn-016 dev_neg product_off ('clarify_ok', 'clarify_ok')
+  dn-022 dev_neg weak_evidence ('clarify_bad', 'clarify_bad')
+  dn-024 dev_neg product_off ('clarify_bad', 'clarify_bad')
+  dn-025 dev_neg weak_evidence ('clarify_bad', 'clarify_bad')
+  dn-026 dev_neg product_off ('clarify_bad', 'clarify_bad')
+  dn-028 dev_neg product_off ('clarify_bad', 'clarify_bad')
+  ds-001 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-002 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-003 dev_sel product_off ('partial', 'partial')
+  ds-004 dev_sel multi_product ('partial', 'partial')
+  ds-005 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-006 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-007 dev_sel multi_product ('correct', 'correct')
+  ds-008 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-009 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-010 dev_sel product_off ('partial', 'partial')
+  ds-011 dev_sel product_off ('partial', 'partial')
+  ds-013 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-014 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-015 dev_sel multi_product ('correct', 'correct')
+  ds-016 dev_sel product_off ('partial', 'partial')
+  ds-017 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-018 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-019 dev_sel product_off ('partial', 'partial')
+  ds-020 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-021 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-022 dev_sel multi_product ('no_answer_bad', 'no_answer_bad')
+  ds-023 dev_sel multi_product ('no_answer_bad', 'no_answer_bad')
+  ds-025 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-026 dev_sel product_off ('partial', 'partial')
+  ds-027 dev_sel multi_product ('no_answer_bad', 'no_answer_bad')
+  ds-028 dev_sel multi_product ('no_answer_bad', 'no_answer_bad')
+  ds-029 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-030 dev_sel product_off ('no_answer_bad', 'no_answer_bad')
+  ds-031 dev_sel product_off ('correct', 'correct')
+  ds-032 dev_sel multi_product ('no_answer_bad', 'no_answer_bad')
+  ds-033 dev_sel product_off ('partial', 'partial')
+  ds-034 dev_sel product_off ('partial', 'partial')
+  ds-035 dev_sel product_off ('partial', 'partial')
+  ds-036 dev_sel product_off ('no_answer_ok', 'no_answer_ok')
+  ds-037 dev_sel product_off ('no_answer_ok', 'no_answer_ok')
+  ds-038 dev_sel product_off ('no_answer_ok', 'no_answer_ok')
+  ds-039 dev_sel multi_product ('no_answer_ok', 'no_answer_ok')
+  ds-040 dev_sel product_off ('no_answer_ok', 'no_answer_ok')
+
+## named / protocol-scope questions that change (all must be F1-F3 or route): 11
+  rd-042 ['F1']
+  g4d-026 ['F2']
+  dp-069 ['F1']
+  dp-073 ['F1']
+  dn-023 ['F1']
+  dn-029 ['F1']
+  dn-033 ['F1']
+  dn-034 ['F1']
+  dn-035 ['F1']
+  dn-037 ['F1']
+  dl-012 ['route']
+
+## named / protocol-scope questions changed by anything else (must be 0): 0
+
+item2 by pre1 judges: {('clarify_ok', 'clarify_ok'): 21, ('correct', 'correct'): 4, ('correct', 'no_answer_bad'): 2, ('no_answer_ok', 'no_answer_ok'): 6, ('clarify_bad', 'clarify_bad'): 13, ('no_answer_bad', 'no_answer_bad'): 20, ('partial', 'partial'): 10}
+PASS

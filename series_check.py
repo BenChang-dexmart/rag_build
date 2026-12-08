@@ -25,6 +25,7 @@ from __future__ import annotations
 import collections
 import functools
 import json
+import os
 import re
 
 import lookup_v3
@@ -208,6 +209,33 @@ def explain(key: str) -> dict[str, list[str]]:
     return {f"{a}／{b}": d for i, (a, x) in enumerate(gs) for b, y in gs[i + 1:] if (d := _differences(x, y))}
 
 
+SUB_RX = re.compile(r"(?:sub-?index|子索引|sub-?idx)\s*[:：]?\s*(?:0x)?([0-9A-Fa-f]{1,2})h?(?![0-9A-Za-z])", re.I)
+RANGE_RX = re.compile(r"\s*(?:[~～\-–—至到]|to\b)", re.I)
+SUB_HEX_RX = re.compile(r"(?<![0-9A-Za-z])([0-9A-Fa-f]{2})h(?![0-9A-Za-z])")
+
+
+def named_subs(question: str) -> set[str]:
+    """S1 F2: the sub-indices the question names, as '02h'. Empty (nothing narrowed) when a named sub-index starts a
+    range ('01h～04h'); every other two-digit hex value the question writes ('00h 和 01h') is named too."""
+    subs = set()
+    for m in SUB_RX.finditer(question):
+        if RANGE_RX.match(question, m.end()):
+            return set()
+        subs.add(f"{int(m[1], 16):02X}h")
+    return subs | {f"{m[1].upper()}h" for m in SUB_HEX_RX.finditer(question)} if subs else subs
+
+
+def _differs_on(key: str, subs: set[str]) -> bool | None:
+    """S1 F2: whether the series print the key differently on the named sub-indices only (aligned() keys are
+    (language, sub-index)); None with < 2 series or when no series prints a named sub-index (the whole key decides)."""
+    gs = [aligned(key, rows) for rows in _groups(key).values()]
+    low = {x.lower() for x in subs}
+    keep = lambda a: {k: v for k, v in a.items() if k[1].lower() in low}  # noqa: E731
+    if len(gs) < 2 or not any(keep(g) for g in gs):
+        return None
+    return any(_differences(keep(gs[0]), keep(y)) for y in gs[1:])
+
+
 def verdict(question: str) -> dict | None:
     """None when the question names no key; else {'keys', 'differs' (keys whose rows differ between series), 'series'
     (the series of the differing keys), 'same' (key -> its series, for the keys printed the same in >= 2 series)}."""
@@ -216,6 +244,9 @@ def verdict(question: str) -> dict | None:
         return None
     res = {k: compare(k) for k in keys}
     differs = [k for k in keys if res[k]["same"] is False]
+    subs = named_subs(question) if os.environ.get("DEXRAG_S1") == "1" else set()
+    if subs:  # S1 F2 (spec_s1_gate.md, default off): the question names sub-index(es); only those decide 'differs'
+        differs = [k for k in differs if _differs_on(k, subs) is not False]
     series = list(dict.fromkeys(n for k in differs for n in res[k]["groups"]))
     return {"keys": keys, "differs": differs, "series": series,
             "same": {k: res[k]["groups"] for k in keys if res[k]["same"] is True}}

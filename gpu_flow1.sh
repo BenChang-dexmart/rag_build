@@ -16,6 +16,13 @@
 # FLOW1_DATA1=1 (Data-Fix-1 session, 2026-11-25; with FLOW1_GATE2 rows): the engine's index must hold no chunk vector
 # cache (index_mvp3/demo_m3_chunks.pt) before the first row, so the first row encodes every chunk anew; the log then
 # records the cache the first row wrote. FLOW1_NEED_MIN: refused when the hard stop is shorter. Nothing else changes.
+# GPU run 1 (FLOW1_RUN1=1, 2026-12-08; with FLOW1_GATE2 rows): cap up to 300 min, and a row's fourth field is its mode:
+#   s1      the row runs with DEXRAG_S1=1 (verify, run and summary; DEXRAG_S1 is unset for every other row);
+#   tNN[rr] S3: vLLM is stopped and started again with the pool of an NN GB card (matrix.py pool: bge-m3 on the CPU,
+#           the reranker on the card and counted in it with rr, outside the pool without), and the row runs with
+#           FLOW1_ENC_DEVICE=cpu FLOW1_RR_DEVICE=cuda. A tier row starts only with FLOW1_TIER_NEED_MIN (default 45)
+#           left; a pool vLLM cannot load in is "did not load" (out/<row>/tier.json, the vLLM log tail) and the job
+#           goes on. vLLM's other settings (max-model-len 24576, max-num-seqs 8) do not change.
 set -euo pipefail
 ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
 export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
@@ -83,6 +90,7 @@ for path in "${@:3}"; do ALLOW+=(--allow-diff "$path"); done
 if [[ "$DEADLINE" > 21:15 ]]; then refuse 'deadline is HH:MM (Taiwan), 21:15 at the latest'; fi
 CAPMAX=195
 [ -z "${FLOW1_FINAL1:-}" ] || CAPMAX=240  # the final regression (--final1, review 2026-11-25): its estimate is 210 min
+[ -z "${FLOW1_RUN1:-}" ] || CAPMAX=300  # GPU run 1 (2026-12-08): four row groups, two vLLM restarts
 [[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le "$CAPMAX" ] || refuse "cap is 10 to $CAPMAX minutes"
 [ "$PWD" = "$ROOT/job" ] && [ -s flow1_manifest.json ] && [ -s eval/flow1/matrix.py ] || refuse "run from the unpacked job archive in $ROOT/job"
 [ -z "${FLOW1_SETS:-}" ] || [ -s "$FLOW1_SETS" ] || refuse "the question-set file $FLOW1_SETS is not there"
@@ -102,7 +110,7 @@ log "start: session $SESSION, deadline $DEADLINE, cap $CAP min, hard stop in ${L
 export PATH="${HOME:-/home/ubuntu}/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 \
   VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
   DEXRAG_MVP=3 DEXRAG_ROUTE=rule DEXRAG_TWIN=0 DEMO_MODEL_NAME=qwen3.6-27b-int4 DEMO_LLM_URL=http://127.0.0.1:8000
-unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT
+unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT DEXRAG_S1 FLOW1_ENC_DEVICE FLOW1_RR_DEVICE
 # 1. the installed engine is the packed commit (changes nothing on the host; refused before the DEMO is touched)
 timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
   --manifest flow1_manifest.json --out "$OUT" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1 \
@@ -131,25 +139,40 @@ read -r REPO REV UTIL LMO <<<"$MODEL"
 EXTRA=()
 [ -z "$LMO" ] || EXTRA+=("$LMO")
 export DEMO_LLM_MODEL="$REPO"
-( cd "$FLOW1_ENGINE" && exec setsid /home/ubuntu/rag/.venv-llm/bin/vllm serve "$REPO" --revision "$REV" \
-    --tokenizer-revision "$REV" --seed 0 --generation-config vllm --port 8000 --max-model-len 24576 --max-num-seqs 8 \
-    --gpu-memory-utilization "$UTIL" "${EXTRA[@]}" </dev/null >>"$OUT/log/vllm.log" 2>&1 9>&- ) &
-VPID=$!
-ready=0
-for _ in $(seq 1 180); do  # 15 min of refused connections (the 16.5 GiB of weights load in about 135 s)
-  # the wait ends 5 min before the hard stop whatever the tries took (a bound port that does not answer costs 10 s each)
-  [ "$(date +%s)" -lt $(( END - 300 )) ] || refuse 'vLLM was not ready 5 min before the hard stop (log/vllm.log)'
-  if timeout --kill-after=5s 10s /home/ubuntu/rag/.venv-llm/bin/python -c \
-      "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/models', timeout=5).read()" >/dev/null 2>&1; then
-    ready=1
-    break
-  fi
-  kill -0 "$VPID" 2>/dev/null || refuse 'vLLM exited before it was ready (log/vllm.log)'
-  sleep 5
-done
-[ "$ready" = 1 ] || refuse 'vLLM was not ready after 180 tries (log/vllm.log)'
-# port 8000 answers: it must be the vLLM this job started, not a service that was already there
-kill -0 "$VPID" 2>/dev/null || refuse 'port 8000 answers but the vLLM this job started is not running (log/vllm.log)'
+vllm_up() {  # $1 gpu_memory_utilization; 0 = ready, else a reason in VWHY (the caller refuses, or records it)
+  VWHY=
+  ( cd "$FLOW1_ENGINE" && exec setsid /home/ubuntu/rag/.venv-llm/bin/vllm serve "$REPO" --revision "$REV" \
+      --tokenizer-revision "$REV" --seed 0 --generation-config vllm --port 8000 --max-model-len 24576 --max-num-seqs 8 \
+      --gpu-memory-utilization "$1" "${EXTRA[@]}" </dev/null >>"$OUT/log/vllm.log" 2>&1 9>&- ) &
+  VPID=$!
+  local ready=0
+  for _ in $(seq 1 180); do  # 15 min of refused connections (the 16.5 GiB of weights load in about 135 s)
+    # the wait ends 5 min before the hard stop whatever the tries took (a bound port that does not answer costs 10 s each)
+    [ "$(date +%s)" -lt $(( END - 300 )) ] || { VWHY='vLLM was not ready 5 min before the hard stop (log/vllm.log)'; return 1; }
+    if timeout --kill-after=5s 10s /home/ubuntu/rag/.venv-llm/bin/python -c \
+        "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/models', timeout=5).read()" >/dev/null 2>&1; then
+      ready=1
+      break
+    fi
+    kill -0 "$VPID" 2>/dev/null || { VWHY='vLLM exited before it was ready (log/vllm.log)'; return 1; }
+    sleep 5
+  done
+  [ "$ready" = 1 ] || { VWHY='vLLM was not ready after 180 tries (log/vllm.log)'; return 1; }
+  # port 8000 answers: it must be the vLLM this job started, not a service that was already there
+  kill -0 "$VPID" 2>/dev/null || { VWHY='port 8000 answers but the vLLM this job started is not running (log/vllm.log)'; return 1; }
+}
+vllm_down() {  # as finish: the group gets TERM, then KILL
+  [ -n "$VPID" ] || return 0
+  kill -TERM -- "-$VPID" 2>/dev/null || kill -TERM "$VPID" 2>/dev/null || true
+  sleep 10
+  kill -KILL -- "-$VPID" 2>/dev/null || kill -KILL "$VPID" 2>/dev/null || true  # (already gone after TERM: set -e)
+  for _ in $(seq 1 30); do  # review 2026-12-08: the next pool is sized only once the old group has left the GPU
+    kill -0 -- "-$VPID" 2>/dev/null || break
+    sleep 2
+  done
+  VPID=
+}
+vllm_up "$UTIL" || refuse "$VWHY"
 # 4. the matrix; it starts no step in the last 180 s, and timeout ends it (and its children) at the hard stop
 T=$(( END - $(date +%s) ))
 [ "$T" -ge 300 ] || refuse 'less than 5 min left after the model load'
@@ -187,17 +210,53 @@ fi
 # sets file under $ROOT/sealed (none: the five dev sets, with Complete-1 first), think (run --think: engine.ask(mode=
 # "think")). The thinking-off rows come first: they hold the official numbers. FLOW1_ROWS (GPU dev run 1, 2026-11-24):
 # the rows from a comma-separated list instead (the row named dev keeps Complete-1).
+rowenv() {  # the row's own environment (ROWENV: GPU run 1 modes) for one command; none: the command as it is
+  if [ "${#ROWENV[@]}" -gt 0 ]; then env "${ROWENV[@]}" "$@"; else "$@"; fi
+}
+ROWENV=()
 if [ -n "${FLOW1_GATE2:-}" ]; then
   ROWS="dev:: old_off:old.json: g2_off:g2.json: old_scen_on:old_scen.json:think g2_simple_on:g2_simple.json:think old_fact_on:old_fact.json:think"
   [ -z "${FLOW1_ROWS:-}" ] || ROWS=${FLOW1_ROWS//,/ }
   for row in $ROWS; do
-    IFS=: read -r name sets think <<<"$row"
+    IFS=: read -r name sets think mode <<<"$row"
     T=$(( END - $(date +%s) ))
     if [ "$T" -lt 240 ]; then log "gate2 $name: ${T}s left, not started"; continue; fi
+    ROWENV=()
+    if [ -n "$mode" ] && [ -z "${FLOW1_RUN1:-}" ]; then log "gate2 $name: mode $mode is for GPU run 1 only, not started"; continue; fi
+    if [ "$mode" = s1 ]; then
+      ROWENV=(DEXRAG_S1=1)
+    elif [[ "$mode" =~ ^t(24|32)(rr)?$ ]]; then  # S3: a pool of its own; a pool vLLM cannot load in is recorded
+      tier=${BASH_REMATCH[1]} rr=${BASH_REMATCH[2]}
+      if [ "$T" -lt $(( 10#${FLOW1_TIER_NEED_MIN:-45} * 60 )) ]; then log "gate2 $name: ${T}s left < ${FLOW1_TIER_NEED_MIN:-45} min, not started"; continue; fi
+      mkdir -p "$OUT/$name"
+      POOL=$(cd "$FLOW1_ENGINE" && timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python "$ROOT/job/eval/flow1/matrix.py" pool \
+        --tier "$tier" ${rr:+--rr-on-card} --engine "$FLOW1_ENGINE" 2>>"$OUT/log/driver.out") \
+        || { log "gate2 $name: the pool of tier $tier could not be computed (log/driver.out), not started"; continue; }
+      read -r TUTIL TGIB <<<"$POOL"
+      [[ "$TUTIL" =~ ^0\.[0-9]+$ ]] || { log "gate2 $name: the pool of tier $tier is not a fraction ($POOL), not started"; continue; }
+      vllm_down
+      t0=$(date +%s)
+      if ! vllm_up "$TUTIL"; then
+        log "gate2 $name: did not load: vLLM at tier $tier${rr:+ (reranker on the card)}, util $TUTIL, pool $TGIB GiB: $VWHY"
+        printf '{"tier": %s, "rr_on_card": %s, "util": %s, "pool_gib": %s, "loaded": false, "why": "%s", "vllm_log_tail": %s}\n' \
+          "$tier" "$([ -n "$rr" ] && echo true || echo false)" "$TUTIL" "$TGIB" "$VWHY" \
+          "$(tail -n 40 "$OUT/log/vllm.log" | /home/ubuntu/rag/.venv-llm/bin/python -c 'import json,sys; print(json.dumps(sys.stdin.read()))' 2>/dev/null || echo '""')" \
+          >"$OUT/$name/tier.json"
+        vllm_down
+        continue
+      fi
+      printf '{"tier": %s, "rr_on_card": %s, "util": %s, "pool_gib": %s, "loaded": true, "ready_s": %s}\n' "$tier" \
+        "$([ -n "$rr" ] && echo true || echo false)" "$TUTIL" "$TGIB" "$(( $(date +%s) - t0 ))" >"$OUT/$name/tier.json"
+      log "gate2 $name: vLLM at tier $tier${rr:+ (reranker on the card)}, util $TUTIL, pool $TGIB GiB, ready"
+      ROWENV=(FLOW1_ENC_DEVICE=cpu FLOW1_RR_DEVICE=cuda)
+      T=$(( END - $(date +%s) ))
+    elif [ -n "$mode" ]; then
+      log "gate2 $name: unknown mode $mode, not started"; continue
+    fi
     ARGS=(--flow)
     [ -z "$sets" ] || ARGS+=(--sets "$ROOT/sealed/$sets")
     [ -z "$think" ] || ARGS+=(--think)
-    if ! timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
+    if ! rowenv timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
         --manifest flow1_manifest.json --out "$OUT/$name" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1; then
       log "gate2 $name: verify failed (log/driver.out), not run"
       continue
@@ -205,7 +264,7 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
     T=$(( END - $(date +%s) ))  # after the verify
     if [ "$T" -lt 240 ]; then log "gate2 $name: ${T}s left after verify, not started"; continue; fi
     log "gate2 $name: matrix.py run ${ARGS[*]} with ${T}s to the hard stop"
-    FLOW1_COMPLETE1=$([ "$name" != dev ] || echo 1) timeout --signal=TERM --kill-after=60s "${T}s" \
+    FLOW1_COMPLETE1=$([ "$name" != dev ] || echo 1) rowenv timeout --signal=TERM --kill-after=60s "${T}s" \
       /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py run --out "$OUT/$name" --engine "$FLOW1_ENGINE" \
       --manifest flow1_manifest.json --deadline "$(( END - 180 ))" "${ARGS[@]}" </dev/null >>"$OUT/log/driver.out" 2>&1 \
       || log "gate2 $name: run ended with status $? (log/driver.out)"
@@ -214,7 +273,7 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
       log "Data-Fix-1: vector cache after row $name: $(stat -c '%s bytes' "$FLOW1_ENGINE/index_mvp3/demo_m3_chunks.pt" 2>/dev/null || echo 'not written')"
     fi
     if [ ! "$OUT/$name/summary.json" -nt "$OUT/$name/matrix.jsonl" ]; then  # a killed run writes none
-      timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT/$name" \
+      rowenv timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT/$name" \
         --engine "$FLOW1_ENGINE" "${ARGS[@]}" >>"$OUT/log/driver.out" 2>&1 || log "gate2 $name: summary.json not written"
     fi
   done

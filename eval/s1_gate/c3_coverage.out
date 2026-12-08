@@ -1,0 +1,54 @@
+## k = 2
+  dn-022: gold families 4, covered 4 ['omj1e', 'oms1', 'oms2', 'rms1'] missing []
+  dn-024: gold families 9, covered 9 ['afs', 'dev', 'ev', 'lc1', 'm1', 'omj1e', 'oms1', 'oms2', 'rms1'] missing []
+  dn-025: gold families 3, covered 3 ['omj1e', 'oms1', 'oms2'] missing []
+  dn-026: gold families 3, covered 3 ['omj1e', 'oms1', 'oms2'] missing []
+  g5d-019: gold families 1, covered 1 ['m1'] missing []
+  g5d-020: gold families 1, covered 0 [] missing ['m1']
+  dp-050: gold families 1, covered 0 [] missing ['canopen']
+  g3d-011: gold families 1, covered 1 ['dev'] missing []
+  g3d-020: gold families 1, covered 1 ['dev'] missing []
+  g5d-021: gold families 1, covered 1 ['m1'] missing []
+  A3a literal (>= 2 families): 4/10 FAIL
+  A3a >= min(2, gold families): 8/10 FAIL
+  dn-010: differing families ['omj1e', 'rms1'] covered ['omj1e', 'rms1']
+  dn-012: differing families ['bvp'] covered ['bvp']
+  dn-016: differing families ['oms1', 'oms2', 'omj1e', 'rms1'] covered ['oms1', 'oms2', 'omj1e', 'rms1']
+  dn-010/012/016: 3/3 PASS
+  passage blocks sent (chars) min 15859 median 28362 max 29950; request max 32854; questions cut by the cap 15/34
+## k = 3
+  dn-022: gold families 4, covered 4 ['omj1e', 'oms1', 'oms2', 'rms1'] missing []
+  dn-024: gold families 9, covered 9 ['afs', 'dev', 'ev', 'lc1', 'm1', 'omj1e', 'oms1', 'oms2', 'rms1'] missing []
+  dn-025: gold families 3, covered 3 ['omj1e', 'oms1', 'oms2'] missing []
+  dn-026: gold families 3, covered 3 ['omj1e', 'oms1', 'oms2'] missing []
+  g5d-019: gold families 1, covered 1 ['m1'] missing []
+  g5d-020: gold families 1, covered 0 [] missing ['m1']
+  dp-050: gold families 1, covered 0 [] missing ['canopen']
+  g3d-011: gold families 1, covered 1 ['dev'] missing []
+  g3d-020: gold families 1, covered 1 ['dev'] missing []
+  g5d-021: gold families 1, covered 1 ['m1'] missing []
+  A3a literal (>= 2 families): 4/10 FAIL
+  A3a >= min(2, gold families): 8/10 FAIL
+  dn-010: differing families ['omj1e', 'rms1'] covered ['omj1e', 'rms1']
+  dn-012: differing families ['bvp'] covered ['bvp']
+  dn-016: differing families ['oms1', 'oms2', 'omj1e', 'rms1'] covered ['oms1', 'oms2', 'omj1e', 'rms1']
+  dn-010/012/016: 3/3 PASS
+  passage blocks sent (chars) min 26414 median 29851 max 30000; request max 32854; questions cut by the cap 28/34
+## k = 4
+  dn-022: gold families 4, covered 4 ['omj1e', 'oms1', 'oms2', 'rms1'] missing []
+  dn-024: gold families 9, covered 9 ['afs', 'dev', 'ev', 'lc1', 'm1', 'omj1e', 'oms1', 'oms2', 'rms1'] missing []
+  dn-025: gold families 3, covered 3 ['omj1e', 'oms1', 'oms2'] missing []
+  dn-026: gold families 3, covered 3 ['omj1e', 'oms1', 'oms2'] missing []
+  g5d-019: gold families 1, covered 1 ['m1'] missing []
+  g5d-020: gold families 1, covered 0 [] missing ['m1']
+  dp-050: gold families 1, covered 0 [] missing ['canopen']
+  g3d-011: gold families 1, covered 1 ['dev'] missing []
+  g3d-020: gold families 1, covered 1 ['dev'] missing []
+  g5d-021: gold families 1, covered 1 ['m1'] missing []
+  A3a literal (>= 2 families): 4/10 FAIL
+  A3a >= min(2, gold families): 8/10 FAIL
+  dn-010: differing families ['omj1e', 'rms1'] covered ['omj1e', 'rms1']
+  dn-012: differing families ['bvp'] covered ['bvp']
+  dn-016: differing families ['oms1', 'oms2', 'omj1e', 'rms1'] covered ['oms1', 'oms2', 'omj1e', 'rms1']
+  dn-010/012/016: 3/3 PASS
+  passage blocks sent (chars) min 29638 median 29921 max 30018; request max 32854; questions cut by the cap 34/34
