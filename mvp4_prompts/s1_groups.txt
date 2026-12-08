@@ -1,1 +1,1 @@
-No model is named: give at most one claim for each [適用：…] group (每個〔適用：…〕群組各給至多一句), up to {{N}} claims in all, which replaces the one-to-four limit above.
+No model is named: each passage header names whom it applies to (適用：…); give at most one claim for each of those groups (每個〔適用：…〕群組各給至多一句), up to {{N}} claims in all, which replaces the one-to-four limit above.

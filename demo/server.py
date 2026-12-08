@@ -498,8 +498,11 @@ class DemoEngine:
             retrieval_s = time.perf_counter() - r0
             if s1 is not None:
                 l0 = time.perf_counter()
-                llm_text = self.call_llm(question, infer_scope.s1_messages(question, passages),
-                                         schema=infer_scope.s1_schema(passages), max_tokens=infer_scope.S1_MAX_TOKENS)
+                try:
+                    llm_text = self.call_llm(question, infer_scope.s1_messages(question, passages),
+                                             schema=infer_scope.s1_schema(passages), max_tokens=infer_scope.S1_MAX_TOKENS)
+                except (OSError, ValueError):  # e.g. vLLM 400 on a request over --max-model-len (the cap is in characters):
+                    llm_text = None  # no reply parses -> infer_scope.decide asks back, as before S1
                 llm_s = time.perf_counter() - l0
                 ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
                 ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1

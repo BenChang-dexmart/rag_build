@@ -234,7 +234,7 @@ class S1ByGroup(unittest.TestCase):
         self.assertEqual(schema["properties"]["claims"]["maxItems"], len({scope.passage_scope(p) for p in passages}))
         self.assertEqual(mvp4.SCHEMA["properties"]["claims"]["maxItems"], 4)  # the shared schema is untouched
         self.assertEqual(max_tokens, infer_scope.S1_MAX_TOKENS)
-        self.assertIn("[適用：…] group", messages[-1]["content"])
+        self.assertIn("at most one claim for each of those groups", messages[-1]["content"])
         self.assertEqual(set(got["trace"]["chunk_ids"]), {p["chunk_id"] for p in passages})
 
     def test_english_lead(self):
@@ -277,6 +277,17 @@ class S1ByGroup(unittest.TestCase):
     def test_a_reply_cut_short_asks_back(self):
         got, _ = self.run_q({"oms1": [OMS1_ENV], "oms2": [OMS2_ENV]}, '{"status": "answer", "claims": [{"text": "OMS1')
         self.assertEqual((got["status"], got["trace"]["gate"]), ("clarify", "s1_none"))
+
+    def test_a_failed_model_call_asks_back(self):
+        table = {"oms1": [OMS1_ENV], "oms2": [OMS2_ENV]}
+        with patch.dict(os.environ, ON):
+            e = fake_engine(per_family(table), None)
+
+            def boom(*a, **k):
+                raise server.urllib.error.HTTPError("u", 400, "too long", {}, None)
+            e.call_llm = boom
+            got = e._ask_fact(self.Q)
+        self.assertEqual((got["status"], got["reply"], got["trace"]["gate"]), ("clarify", mvp4.CLARIFY["zh"], "s1_none"))
 
     def test_the_group_comes_from_the_cited_passage_not_the_text(self):
         # both claims cite the OMS1 passage: one group, whatever the texts say
@@ -330,6 +341,42 @@ class CiA402OverCan(unittest.TestCase):
             for other in ("CiA 402 的 6040h 是什麼？", "Can I use CiA 402 homing method 35?"):
                 self.assertEqual(server.question_search_route(RULE.route(other), other), RULE.route(other), other)
             self.assertEqual(server.question_search_route(["dev"], "DEV 用 CAN 嗎"), ["dev", "canopen"])  # as before
+
+
+class CallLlmPayload(unittest.TestCase):
+    """The request body call_llm sends: the fact route's own schema and 2000 tokens unless the S1 path passes its own."""
+
+    def body(self, **kw):
+        sent = {}
+
+        class Resp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return json.dumps({"choices": [{"message": {"content": "{}"}}]}).encode()
+
+        def urlopen(req, timeout=None):
+            sent["body"] = json.loads(req.data.decode("utf-8"))
+            return Resp()
+        e = server.DemoEngine.__new__(server.DemoEngine)
+        e.replay, e.model_name, e.llm_model, e.llm_url = None, "m", "m", "http://127.0.0.1:1"
+        with patch.object(server.urllib.request, "urlopen", urlopen):
+            e.call_llm("q", [{"role": "user", "content": "x"}], **kw)
+        return sent["body"]
+
+    def test_default_is_the_fact_route_request(self):
+        b = self.body()
+        self.assertEqual((b["max_tokens"], b["response_format"]["json_schema"]["schema"]), (2000, mvp4.SCHEMA))
+
+    def test_s1_values_are_passed_through(self):
+        schema = infer_scope.s1_schema([OMS1_ENV, OMS2_ENV])
+        b = self.body(schema=schema, max_tokens=infer_scope.S1_MAX_TOKENS)
+        self.assertEqual(b["max_tokens"], 4000)
+        self.assertEqual(b["response_format"]["json_schema"]["schema"]["properties"]["claims"]["maxItems"], 2)
 
 
 if __name__ == "__main__":
