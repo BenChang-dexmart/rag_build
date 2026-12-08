@@ -76,6 +76,15 @@
 #   dev_unstated, dev_layout, then data1's five. Root /home/ubuntu/pre1 (a host dir of its own: no earlier out/),
 #   fetched to gpu_job/pre1/; deadline 21:00 at the latest, cap 180 by default.
 #     bash flow1s2_launch.sh --upd1 --gpu1 --pre1 --dry-run [HH:MM, 21:00] [cap, 180] | --local | [HH:MM deadline, 21:00] [cap minutes, 180]
+#   GPU run 1 (--upd1 --gpu1 --run1, 2026-12-08, docs/briefs/2026-12-08/gpu_run1.plan.md): --pre1 with every check, no
+#   sealed file; rows (gpu_flow1.sh FLOW1_RUN1, mode in the fourth field): R1 pre1's nine rows with DEXRAG_S1=1 (dev
+#   first: it encodes the chunks), R2 sib2_off (eval/sibling2/dev_sibling2.jsonl, S1 off), R3 cpu_ret_t32 and R4
+#   cpu_ret_t24 (dev150 + dev_table, S1 off, bge-m3 on the CPU; vLLM restarted with the pool of a 32 GB card that also
+#   holds the reranker, then of a 24 GB card that holds the LLM only). Root /home/ubuntu/run1, fetched to gpu_job/run1/;
+#   deadline 21:00 at the latest, cap 270 by default (300 at most). The launch needs the R1 + R2 estimate; R3 and R4
+#   start on the host only with their own estimate left (FLOW1_TIER_NEED_MIN; R4 is cut first). --dry-run prints the
+#   latest boot for all four rows and for R1 + R2 only.
+#     bash flow1s2_launch.sh --upd1 --gpu1 --run1 --dry-run [HH:MM, 21:00] [cap, 270] | --local | [HH:MM deadline, 21:00] [cap minutes, 270]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FACT_SHA / FLOW1_SCENARIO_SHA / FLOW1_FETCH / FLOW1_GATE2_DIR are for
 # the CPU tests only.
 set -euo pipefail
@@ -123,7 +132,8 @@ fi
 DATA1=  # the Data-Fix-1 session (--data1)
 FINAL1=  # the final regression (--final1): --data1 + the old sealed pair
 PRE1=  # the dev-only pretest (--pre1): --data1 + three new dev sets, nothing sealed
-if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ] || [ "${1:-}" = --pre1 ]; then
+RUN1=  # GPU run 1 (--run1): --pre1's rows with S1 on, dev_sibling2, two S3 tier rows; nothing sealed
+if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ] || [ "${1:-}" = --pre1 ] || [ "${1:-}" = --run1 ]; then
   if [ -z "$GPU1" ] || [ -n "$DEV2" ]; then
     echo "launch refused: $1 runs with --upd1 --gpu1 only (bash flow1s2_launch.sh --upd1 --gpu1 $1 ...)"
     exit 2
@@ -131,6 +141,7 @@ if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ] || [ "${1:-}" = --pre1 ]; t
   DATA1=1
   if [ "$1" = --final1 ]; then FINAL1=1; fi
   if [ "$1" = --pre1 ]; then PRE1=1; fi
+  if [ "$1" = --run1 ]; then PRE1=1 RUN1=1; fi  # --pre1 and everything it checks, plus the rows below
   shift
 fi
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
@@ -158,7 +169,7 @@ if [ -n "$DATA1" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SE
   if [ -n "$FINAL1" ]; then
     echo "launch refused: --final1 carries the old sealed pair only (no --gate2, --sealed or TRUTH1_SEALED)"
   elif [ -n "$PRE1" ]; then
-    echo "launch refused: --pre1 carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
+    echo "launch refused: --$([ -n "$RUN1" ] && echo run1 || echo pre1) carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
   else
     echo "launch refused: --data1 carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
   fi
@@ -188,6 +199,8 @@ IDXPROOF=eval/flow1/data1_index.json
 [ -z "$FINAL1" ] || IDXPROOF=${FLOW1_INDEX_PROOF:-$IDXPROOF}
 CAPMAX=195
 [ -z "$FINAL1" ] || CAPMAX=240  # review 2026-11-25: the larger estimate (210 min) must fit
+[ -z "$RUN1" ] || CAPMAX=300  # GPU run 1: R1-R4 with two vLLM restarts
+TIER_Q=12 TIER_LOAD=10  # GPU run 1 tier rows: s a question (bge-m3 on the CPU; pre1 dev wall p50 6.8 s) and min for vLLM + engine
 need_min() {  # the hard stop (minutes) a session of $1 questions needs: dev2's measured 9 s a question + 20 min
   local n=$1 nine m
   nine=$(( (n * 9 + 59) / 60 + 20 ))
@@ -199,7 +212,9 @@ need_min() {  # the hard stop (minutes) a session of $1 questions needs: dev2's 
   echo "$nine"
 }
 LATEST=21:15  # the latest deadline (Taiwan); the job then ends, packs and shuts the host down before 21:30
-if [ -n "$PRE1" ]; then  # as data1; dev sets only (gitignored gpu_job/)
+if [ -n "$RUN1" ]; then  # as pre1; dev sets only (gitignored gpu_job/)
+  NAME=run1 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/run1} CAP_DEFAULT=270 LATEST=21:00
+elif [ -n "$PRE1" ]; then  # as data1; dev sets only (gitignored gpu_job/)
   NAME=pre1 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/pre1} CAP_DEFAULT=180 LATEST=21:00
 elif [ -n "$FINAL1" ]; then  # as data1; sealed replies: never under the repository
   NAME=final1 FETCH=${FLOW1_FETCH:-/data/final1-sealed/run} CAP_DEFAULT=180 LATEST=21:00
@@ -288,6 +303,12 @@ DATA1_FILES="eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl eval/overlap/de
 [ -z "$FINAL1" ] || DATA1_FILES="$DATA1_FILES $FACT $SCEN"  # counted (lines), never printed
 PRE1_SETS="eval/sibling/dev_sibling.jsonl eval/unstated/dev_unstated.jsonl eval/layout/dev_layout.jsonl"
 [ -z "$PRE1" ] || DATA1_FILES="$DATA1_FILES $PRE1_SETS"
+SIB2=eval/sibling2/dev_sibling2.jsonl TIER_SETS="eval/mvp3_dev.jsonl eval/table/dev_table.jsonl"  # R2; R3 and R4
+[ -z "$RUN1" ] || DATA1_FILES="$DATA1_FILES $SIB2"  # R1 + R2: the estimate the launch needs
+tier_min() {  # one tier row: vLLM restart and engine load, then its questions
+  # shellcheck disable=SC2086  # a list of paths without spaces
+  echo $(( TIER_LOAD + ($(cat $TIER_SETS | grep -c .) * TIER_Q + 59) / 60 ))
+}
 if [ -n "$DATA1" ] && [ "${1:-}" != --local ]; then
   # review r2: the cheap local refusals (deadline, cap, estimate) come before any connection, so a mistyped or late
   # re-run never touches the host (a running job included); only then does a refusal stop the host
@@ -346,6 +367,7 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
   if [ -n "$DATA1" ]; then
     ROWS="dev::,"  # first: the five dev sets + Complete-1 (it also encodes the chunks)
     [ -z "$FINAL1" ] || ROWS+="old_off:old.json:,"  # then the old sealed pair, thinking off
+    [ -z "$RUN1" ] || ROWS="dev:::s1,"  # R1: S1 on in every pre1 row
     DEVSETS="eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl eval/overlap/dev_overlap.jsonl eval/table/dev_table.jsonl eval/sel/dev_sel.jsonl"
     [ -z "$PRE1" ] || DEVSETS="$PRE1_SETS $DEVSETS"  # the three new sets first: their before numbers are the point
   else
@@ -357,8 +379,19 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
     git diff --quiet HEAD -- "$f" || { echo "$NAME launch refused: $f differs from HEAD"; exit 1; }
     printf '[["%s", "%s"]]\n' "$s" "$HOST/engine/$f" >"$TMPD/sets/$s.json"
     LOCAL+="${LOCAL:+, }[\"$s\", \"$PWD/$f\"]"
-    ROWS+="$s:$s.json:,"
+    ROWS+="$s:$s.json:${RUN1:+:s1},"
   done
+  if [ -n "$RUN1" ]; then  # R2, then R3 and R4 (one sets file: dev150 + dev_table, the questions R1 also asks)
+    for f in $SIB2 $TIER_SETS; do
+      git cat-file -e "HEAD:$f" 2>/dev/null || { echo "$NAME launch refused: HEAD does not track $f"; exit 1; }
+      git diff --quiet HEAD -- "$f" || { echo "$NAME launch refused: $f differs from HEAD"; exit 1; }
+    done
+    printf '[["dev_sibling2", "%s"]]\n' "$HOST/engine/$SIB2" >"$TMPD/sets/dev_sibling2.json"
+    LOCAL+=", [\"dev_sibling2\", \"$PWD/$SIB2\"]"
+    printf '[["dev150", "%s/engine/eval/mvp3_dev.jsonl"], ["dev_table", "%s/engine/eval/table/dev_table.jsonl"]]\n' "$HOST" "$HOST" \
+      >"$TMPD/sets/cpu_ret.json"
+    ROWS+="sib2_off:dev_sibling2.json::,cpu_ret_t32:cpu_ret.json::t32rr,cpu_ret_t24:cpu_ret.json::t24,"
+  fi
   [ -n "$DATA1" ] && ROWS=${ROWS%,} || ROWS+="dev::"  # the five dev sets + Complete-1
   echo "[$LOCAL]" >"$TMPD/sets.local.dev.json"
   python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.dev.json" || { echo "$NAME launch refused: a question file (above)"; exit 1; }
@@ -374,7 +407,13 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
     # shellcheck disable=SC2086  # DEVSETS is a list of paths without spaces
     NQ=$(cat $DATA1_FILES | grep -c .)
     NEED=$(need_min "$NQ")
-    echo "$NAME estimate: $NQ questions -> $(( NEED - 20 )) min + 20 (model load, encode, rows, margin) = a hard stop of $NEED min needed${FINAL1:+ (the larger of 9 s a question and the matrix.py chosen-version estimate)}"
+    echo "$NAME estimate: $NQ questions -> $(( NEED - 20 )) min + 20 (model load, encode, rows, margin) = a hard stop of $NEED min needed${FINAL1:+ (the larger of 9 s a question and the matrix.py chosen-version estimate)}${RUN1:+ for R1 + R2}"
+    NEEDALL=$NEED
+    if [ -n "$RUN1" ]; then
+      TIERMIN=$(tier_min)
+      NEEDALL=$(( NEED + 2 * TIERMIN ))
+      echo "$NAME estimate: R3 and R4 $TIERMIN min each ($TIER_LOAD min vLLM restart and engine load + $TIER_Q s a question): all four rows $NEEDALL min"
+    fi
     if [ -n "$DRY" ]; then  # before the host is started: the same rule, with 10 min more for the boot and the tunnel
       DEADLINE=${DRYARGS[0]:-$LATEST} CAP=${DRYARGS[1]:-$CAP_DEFAULT}
       if ! [[ "$DEADLINE" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || [[ "$DEADLINE" > $LATEST ]] || ! [[ "$CAP" =~ ^[0-9]{2,3}$ ]] \
@@ -385,8 +424,19 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
       LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 - 10 ))
       STOP=$(( LEFT < 10#$CAP ? LEFT : 10#$CAP ))
       LATESTJOB=$(( 10#${DEADLINE%:*}*60 + 10#${DEADLINE#*:} - NEED ))
+      if [ -n "$RUN1" ]; then
+        ALLJOB=$(( 10#${DEADLINE%:*}*60 + 10#${DEADLINE#*:} - NEEDALL ))
+        printf '%s: all four rows: the job must start by %02d:%02d Taiwan (deadline %s, %s min needed); start the host by %02d:%02d\n' \
+          "$NAME" $(( ALLJOB / 60 )) $(( ALLJOB % 60 )) "$DEADLINE" "$NEEDALL" $(( (ALLJOB - 10) / 60 )) $(( (ALLJOB - 10) % 60 ))
+        printf '%s: R1 + R2 only (R4, then R3 cut): ' "$NAME"
+      fi
       printf '%s: the job must start by %02d:%02d Taiwan (deadline %s, %s min needed); start the host by %02d:%02d\n' "$NAME" \
         $(( LATESTJOB / 60 )) $(( LATESTJOB % 60 )) "$DEADLINE" "$NEED" $(( (LATESTJOB - 10) / 60 )) $(( (LATESTJOB - 10) % 60 ))
+      if [ -n "$RUN1" ] && [ "$STOP" -ge "$NEED" ]; then
+        if [ "$STOP" -ge "$NEEDALL" ]; then echo "$NAME: now all four rows fit (hard stop $STOP min)"
+        elif [ "$STOP" -ge $(( NEED + TIERMIN )) ]; then echo "$NAME: now R1-R3 fit (hard stop $STOP min); R4 will not start"
+        else echo "$NAME: now R1 + R2 fit (hard stop $STOP min); R3 and R4 will not start"; fi
+      fi
     fi
     if [ -n "${STOP:-}" ] && [ "$STOP" -lt "$NEED" ]; then
       WHAT=launch; [ -z "$DRY" ] || WHAT="dry run"
@@ -433,7 +483,7 @@ if [ -n "$DATA1" ]; then  # what the host checks before the job starts; then the
     || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
   if [ -n "$DRY" ]; then
     echo "host: $HOST/{job,engine,index_src} replaced; index_src checked against data1_index.sha256; then"
-    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1${FINAL1:+ FLOW1_FINAL1=1} FLOW1_NEED_MIN=$NEED setsid nohup bash gpu_flow1.sh <deadline> <cap>"
+    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1${FINAL1:+ FLOW1_FINAL1=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN} FLOW1_NEED_MIN=$NEED setsid nohup bash gpu_flow1.sh <deadline> <cap>"
     echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
     echo "$NAME dry run passed (commit $COMMIT; nothing sent)"
     exit 0
@@ -490,7 +540,7 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files only, under sealed/ where gp
   [ -z "$FINAL1" ] || SETF="$SETF mvp10_holdout.jsonl questions.jsonl"  # already in UP (checked there)
   [ -n "$DATA1" ] || for f in $SETF; do UP+=("$TMPD/sets/$f"); done
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv $SETF $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in $SETF; do test -s sealed/\$f; done; "
-  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}${FINAL1:+ FLOW1_FINAL1=1}"
+  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}${FINAL1:+ FLOW1_FINAL1=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN}"
   if [ -n "$DATA1" ]; then  # the list just built is the one checked in the dry run: checked again as it is sent
     python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" ${FINAL1:+--sealed-ok "$OK1" --sealed-ok "$OK2"} -- "${UP[@]}" >/dev/null \
       || { echo "$NAME launch refused: the upload list (above)"; exit 1; }

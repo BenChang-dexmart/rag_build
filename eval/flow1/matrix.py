@@ -17,6 +17,10 @@ flow row's fact reply). The engine is driven from outside; no engine file is edi
                                                session estimate only (no question text); refuses a cap too short
   matrix.py verify   --engine DIR --manifest FILE --out DIR [--allow-diff PATH ...]   installed engine == packed commit
   matrix.py pack     --out FILE [--allow-dirty] [--demo-manifest FILE]                laptop: the job archive
+  matrix.py pool     --tier GB [--rr-on-card] [--engine DIR]   GPU run 1 (2026-12-08): the vLLM gpu_memory_utilization
+                                               of a TIER GB card with bge-m3 on the CPU (prints util and pool GiB)
+  (run: FLOW1_ENC_DEVICE / FLOW1_RR_DEVICE, GPU run 1 S3 rows: where bge-m3 (and the chunks' colbert vectors) and the
+   reranker run; both unset = DemoEngine(device="cuda") as before. See build_engine.)
 """
 from __future__ import annotations
 
@@ -597,6 +601,53 @@ def session(engine, qs: list[dict], out: Path, deadline: float, clock=time.time,
     return result
 
 
+# GPU run 1 S3 (2026-12-08): the reranker resident on the card with its peak work and its process's CUDA context
+# (bf16 weights 2.9 GiB; LLM-1 latency r2 / DEMO rehearsal 2026-11-04: about 2.3-3 GiB more at rerank, 0.5 context)
+RR_CARD_GIB = 7.0
+
+
+def pool_util(tier: int, total_gib: float, rr_on_card: bool, driver_gib: float) -> tuple[float, float]:
+    """(gpu_memory_utilization, pool GiB) that leave vLLM the pool of a `tier` GB card when bge-m3 runs on the CPU:
+    the card less the driver, and less the reranker when it shares the card (llm1_host.tier_util also takes off
+    RETRIEVAL_GIB, every retrieval model on the card)."""
+    pool = min(tier * 1e9 / 2 ** 30, total_gib) - driver_gib - (RR_CARD_GIB if rr_on_card else 0.0)
+    return round(pool / total_gib, 4), round(pool, 2)
+
+
+def build_engine(engine_cls, scorer=None, env=os.environ):
+    """The engine of a row, and what provenance records of its retrieval. FLOW1_ENC_DEVICE and FLOW1_RR_DEVICE unset:
+    engine_cls(device="cuda"), unchanged. Either set (GPU run 1 S3 rows): bge-m3 and the colbert vectors on
+    FLOW1_ENC_DEVICE (default cuda), the reranker built here on FLOW1_RR_DEVICE (default cuda) and handed in, so
+    DemoEngine's CPU fallbacks to stored scores can never stand in for it; the chunk vector cache an earlier row wrote
+    must be there and load (refused otherwise: on the CPU DemoEngine would fall back to stored vectors); on the CPU the
+    colbert vectors and the query's are float32 (half-precision matmuls have no fast CPU path)."""
+    enc_dev, rr_dev = env.get("FLOW1_ENC_DEVICE") or "", env.get("FLOW1_RR_DEVICE") or ""
+    if not enc_dev and not rr_dev:
+        return engine_cls(device="cuda"), {"enc_device": "cuda", "rr_device": "cuda"}
+    enc_dev, rr_dev = enc_dev or "cuda", rr_dev or "cuda"
+    if {enc_dev, rr_dev} - {"cpu", "cuda"}:
+        raise SystemExit(f"REFUSED: FLOW1_ENC_DEVICE / FLOW1_RR_DEVICE are cpu or cuda, not {enc_dev!r} / {rr_dev!r}")
+    import retrieve
+    cache = retrieve.INDEX / "demo_m3_chunks.pt"
+    if not cache.exists():
+        raise SystemExit(f"REFUSED: {cache} is not there (an earlier row on the GPU writes it); stored vectors would stand in")
+    if scorer is None:
+        import gpu
+        import mvp3_gpu
+        scorer = gpu.scorer(mvp3_gpu.RR, rr_dev)
+    engine = engine_cls(device=enc_dev, sc=scorer)
+    if engine.colb_vecs is None or engine.sc is not scorer:
+        raise SystemExit("REFUSED: the chunk vector cache did not load, or the reranker is not the one built here")
+    if enc_dev == "cpu":
+        engine.colb_vecs = [v.float() for v in engine.colb_vecs]
+        enc = engine.enc
+        engine.enc = lambda text: (lambda d, c: (d, c.float()))(*enc(text))
+    import torch
+    return engine, {"enc_device": enc_dev, "rr_device": rr_dev, "chunk_cache": "loaded",
+                    "colbert_dtype": str(engine.colb_vecs[0].dtype) if engine.colb_vecs else None,
+                    "torch_threads": torch.get_num_threads()}
+
+
 def run(a) -> None:
     """Host: load the engine once, then the session."""
     os.environ["FLOW1_ENGINE"] = str(a.engine)
@@ -609,7 +660,7 @@ def run(a) -> None:
         raise SystemExit("REFUSED: DEXRAG_REASON / DEXRAG_GRAPH2_FACT must be unset (the DEMO service environment)")
     import controller  # noqa: F401  (imports reason and mvp4 from the engine)
     from demo.server import DemoEngine
-    engine = DemoEngine(device="cuda")
+    engine, retrieval = build_engine(DemoEngine)
     if a.manifest:  # every engine module actually loaded is a file the manifest covers
         listed = json.loads(a.manifest.read_text())["engine"]
         files = [Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)]
@@ -621,14 +672,14 @@ def run(a) -> None:
         if sha(JOB / "llm1_prompts" / "flow" / "controller.txt") != prov["controller_b_sha256"]:
             raise SystemExit("REFUSED: controller_b.txt is not the packed one")
         atomic(a.out / "provenance.json", {**prov, "loaded_modules": loaded, "llm_model": engine.llm_model,
-                                           "model_name": engine.model_name, "load_s": engine.load_s})
+                                           "model_name": engine.model_name, "load_s": engine.load_s, "retrieval": retrieval})
     session(engine, questions(set(a.ids.split(",")) if a.ids else None, sets), a.out, a.deadline, flow_only=a.flow,
             think=a.think)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("run", "summary", "verify", "pack", "sets"))
+    ap.add_argument("cmd", choices=("run", "summary", "verify", "pack", "sets", "pool"))
     ap.add_argument("--out", type=Path)
     ap.add_argument("--engine", type=Path, default=JOB)
     ap.add_argument("--manifest", type=Path)
@@ -642,6 +693,8 @@ def main() -> None:
     ap.add_argument("--index-proof", type=Path, help="pack: the index proof whose candidate_chunks_sha256 the host must hold")
     ap.add_argument("--sets", type=Path, help="question files of a sealed session: JSON [[name, path], ...] (with --flow)")
     ap.add_argument("--cap", type=int, help="sets: the session cap in minutes, refused when shorter than the estimate + 15")
+    ap.add_argument("--tier", type=int, choices=(24, 32, 40, 48), help="pool: the card size in GB")
+    ap.add_argument("--rr-on-card", action="store_true", help="pool: the reranker shares the card")
     a = ap.parse_args()
     a.engine = a.engine.resolve()
     if a.sets and a.cmd in ("run", "summary") and not a.flow:
@@ -653,6 +706,13 @@ def main() -> None:
             raise SystemExit("REFUSED: the installed engine differs from the packed commit in:\n" + "\n".join(bad)
                              + "\n(--allow-diff PATH accepts a named difference and records it)")
         print("engine files equal the packed commit" + (f" except allowed {a.allow_diff}" if a.allow_diff else ""))
+    elif a.cmd == "pool":
+        if not a.tier:
+            raise SystemExit("REFUSED: pool needs --tier")
+        sys.path.insert(0, str(a.engine))
+        import llm1_host
+        util, gib = pool_util(a.tier, llm1_host.device_gb()["total"], a.rr_on_card, llm1_host.DRIVER_GIB)
+        print(util, gib)
     elif a.cmd == "pack":
         pack(a.out.resolve(), a.allow_dirty, a.demo_manifest, a.index_proof)
     elif a.cmd == "sets":
