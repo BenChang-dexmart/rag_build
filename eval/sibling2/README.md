@@ -20,7 +20,7 @@
 
 重產：`python3 -B eval/sibling2/build_dev_sibling2.py`（`-B` 避免在 `eval/sibling/__pycache__` 寫入快取檔）
 
-最後一行印 sha256。目前輸出：`ALL CHECKS PASS 24`，`dev_sibling2.jsonl` sha256：`55c4a85452d1b655ca76eeae4f8af53ef3712a892afafe290dd71e3cb5083301`
+最後一行印 sha256。目前輸出：`ALL CHECKS PASS 24`，`dev_sibling2.jsonl` sha256：`99f7d9342506b8cbf437a3d1d74264a06a761947917a95f7ed518ecb4ffb0707`
 
 ## 欄位
 
@@ -118,3 +118,19 @@ products 欄：DEV 8、EV 5、AFS 2、RMS1 2、M1 2、OMS2 1、LC1 1、BVP 1、�
 - 引文較短的題：ds3-007（`1 CANH`／`1 Res`）、ds3-008（`6 RS422_A`／`6 DATA+`）、ds3-009（`3 CLK+`／`3 RS422_Y`）、ds3-020 gold（`2 A1X (Reserved)`）。它們在該頁唯一，但沒帶表頭；表頭是同頁上方的小標題。
 - **ds3-023（M1 CN3）**：m1-ss p2 的 1.4 總表把回生電阻接頭標成 `CN6 RGN-R CN`（與 `CN6 IO CN` 重號），同頁 1.4.2 小標題是 `CN2 RGN-R CN`。答案（CN3 MB 第 1 腳 = MB-）不受影響，題目保留。
 - 引文用本資料夾腳本的兩種正規化檢查過；專案的 `eval/check_mvp_questions.py` 不在可讀範圍，沒有用它跑。
+
+## 第二讀（2026-12-08，Sonnet，逐題對照 PDF）
+
+結果在 `second_read.md`：OK 21、答案鍵要改 2、題目有歧義 1、手冊問題 0。已修：
+
+| 題號 | 改了什麼 |
+|---|---|
+| ds3-014 | 題目改成問「SOURCE 接法時 CN5 的 GND 接點怎麼處理」。原題問「哪個接點不用接」，X5/XH 也是合理答案 |
+| ds3-017 | `answer_value` 縮成 `A1 A2`，只留題目問的加速、減速欄 |
+| ds3-018 | `answer_value` 改成金標段落裡獨有的寫法「轉矩限制內部設定器 VR 調整」。單寫 `VR` 也會出現在陷阱表裡，建置檢查會拒絕 |
+
+重新建置的結果：ALL CHECKS PASS 24。
+
+語料與 PDF 不一致的地方，已記進 `docs/TASKS.md`，GPU 第 1 場之前不改語料：
+- `ev-ss-zh` p7：SOURCE 圖上的 R1 應該在 Y1−／Y2−，語料寫成 Y1+／Y2+。
+- `ev-ss-zh` p7：SW2 那一列把方向標示「ON」誤當成 pin 8 的標示。
