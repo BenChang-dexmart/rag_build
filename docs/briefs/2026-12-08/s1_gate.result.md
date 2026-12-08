@@ -1,7 +1,7 @@
 # S1 結果：沒寫型號的題改由各群組證據決定（2026-12-08，Opus 開發者）
 
 - 規格：`docs/briefs/2026-12-08/spec_s1_gate.md`（v2）。分支 `s1-gate`（worktree `/data/tmp/dx/s1-gate`），從 master 6114835 開出；沒合併、沒推送、沒開 GPU。
-- 提交：1525272（產品程式）、6379029（單元測試）、89f3d68（CPU 驗收腳本與輸出），以及本檔。
+- 提交：1525272（產品程式）、6379029（單元測試）、89f3d68（CPU 驗收腳本與輸出）、5edb352（本檔初版），以及審核後的修正與重跑（本檔所在的提交）。
 - 驗證分類：本檔所有數字都是 **CPU、假 LLM、CPU 代理排序（BM25＋bge-m3，沒有重排器）或 pre1 紀錄重放**。沒有任何一項在 GPU 主機或真模型上跑過。
 - 沒讀 `/data/*-sealed`。
 
@@ -13,8 +13,8 @@
 | C2 開關開，pre1 重放 | **通過** | 有寫型號或原本是協定範圍的題，只有 F1–F3 與路由點名的 11 題改變，其他 0 題 |
 | C3 段落覆蓋（估計） | **未達標** | 字面規則 4／10（6 題的 gold 只列一個家族，規則不可能成立）；改用「≥ min(2, gold 家族數)」是 8／10，差 1 題；dn-010／012／016 3／3 通過 |
 | C4 `decide` 單元測試 | **通過** | 規格列的情況全部有測，另加 4 個 |
-| C5 既有測試＋reviewer | 測試通過；reviewer 見下 | 367 過、1 略過、1 既有失敗 |
-| C6 延遲估計 | **邊緣** | 一般情況估 p95 26.5 秒（≤30）；最壞情況估 55.8 秒（>30）。主要成本是 11 次檢索（約 18 秒）|
+| C5 既有測試＋reviewer | **通過** | 370 過、1 略過、1 既有失敗；reviewer 0 🔴、0 🟡、2 🟢 |
+| C6 延遲估計 | **通過（估計，餘裕約 3.5 秒）** | 一般情況估 p95 26.5 秒（≤30）。最壞情況 55.8 秒是上界，不是 p95，列為 GPU 要確認的風險。主要成本是 11 次檢索（約 18 秒）|
 
 要操作員或 PM 決定的事列在最後一節。
 
@@ -61,6 +61,8 @@
 - 比較 599 題的 rule route、搜尋 filter、gate、route、chunk_ids、每個 LLM 請求的 sha256（messages、schema、max_tokens）、status、回覆。
 - 結果：**0 題不同**（`c1_compare.out`）。
 - 確認兩次確實跑了不同的程式：HEAD 那次的 log 印出 `/data/tmp/dx/s1_head/...`，且沒有 `decide`（`c1_head.log` 末行）。
+- 審核後的修正完成後重跑，仍是 0 題不同。
+- 兩次 C1 都換掉了 `call_llm`，所以請求內容另由單元測試 `CallLlmPayload` 確認：開關關時仍送 2,000 tokens 與 `mvp4.SCHEMA`。
 
 ### C2：開關開，pre1 trace 重放（通過）
 
@@ -70,6 +72,7 @@
   - `question_search_route`。
   - F1：用紀錄的 `fact.status` 判定。
 - 路由有改變的題（全部列出）：**1 題，dl-012**（cia402 → cia402＋canopen）。沒有其他題同時路由到 cia402 又寫了 CAN。
+  - CPU 代理上，gold 頁 canopen-en p99 與 canopen-zh p101 都送進段落；開關關時兩頁都不在。
 - F1 路徑：9 題。
   - dn-029、dn-033、dn-034、dn-035、dn-037、dp-073：server 那一處。
   - dp-069、dn-023：flow 那一處。
@@ -108,10 +111,14 @@
   - g5d-020 是文字型答案，依 decide 本來就會走 `s1_uncomparable`，不是救回目標。
   - dp-050 的值另外在 DEV、BVP 兩組的段落裡，仍可能由這兩組作答。
 - 沒有為任何題號、鍵或系列名加特例。
+- 字數上限有沒有整組被截掉：k=2 時 0／34 題（`c3_groups_sent.out`）。
+  - 填段落的順序是先產品家族、最後才是系列章與通用組。
+  - 若某題各組第 1 名加起來就超過上限，最後幾組會整組沒送出。`decide` 會把沒送出的組當成「未確認」，此時可能漏掉值不同的那一組而判成相同。
+  - dev 題沒有發生這種情況，列為風險。
 
 ### C4：`decide` 單元測試（通過）
 
-`test_s1_gate.py`，共 31 個測試。
+`test_s1_gate.py`，共 34 個測試。
 
 - `C4Decide`：
   - 表格六列：0 組且 insufficient 且沒丟句 → abstain；0 組且有丟句 → 反問；1 組 → 反問；任一組為空 → 反問；全部相同 → 回答；有不同 → 反問。
@@ -132,12 +139,15 @@
 
 - 指令（與 complete1、default_rule 結果檔同一組套件）：
   `DEXRAG_MVP=3 pytest test_mvp4.py test_reason1.py test_flow.py test_answer1.py demo/test_demo.py test_truth_check.py eval/flow1/test_job.py test_s1_gate.py`
-- 結果：**367 過、1 略過、1 失敗**。基線（沒有 `test_s1_gate.py`）是 336 過、1 略過、1 失敗。
+- 結果：**370 過、1 略過、1 失敗**。基線（沒有 `test_s1_gate.py`）是 336 過、1 略過、1 失敗。
 - 失敗的是既有的 `demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12`。
 - deploy 的測試（`deploy/.venv`）在本分支與 `/data/Dexmart/rag` 都是 13 個載入錯誤，屬於環境問題，沒有改 deploy。
-- reviewer：見本節末尾（審核完補上）。
+- reviewer（Opus，審核原文 `reviews/2026-12-08-S1-gate-code.md`）：**可以合併**，0 🔴、0 🟡、2 🟢。
+  - 🟢1：字數上限不保證在 token 上限內，超過時 vLLM 回 400。已修：S1 路徑的模型呼叫失敗時改回反問，並加測試。
+  - 🟢2：同一產品算兩組，是規格層級的問題，列入「要決定的事」第 4 點。
+  - 修正後重跑套件：370 過、1 略過、1 既有失敗；C1／C2／C3／C6 重跑，數字不變。
 
-### C6：延遲估計（邊緣）
+### C6：延遲估計（通過，估計值）
 
 腳本：`eval/s1_gate/c6_estimate.py`；輸出：`c6_estimate.out`（k=2／3／4）。
 
@@ -167,7 +177,7 @@
    - `series_check.tokens` 會把帶數字的識別字（OMS1、RMS1、M1、LC1、M0X）當成值。模型每句都寫自己的型號時，相同的值也會被判成不同，dn-022／025／026 就救不回來。
    - 拿掉的是 registry 的全部 aliases 與 `product_chapters` 名稱，一律處理，不是針對個別系列的特例。
    - `series_check.tokens` 本身沒改。
-2. **加的那一句提示詞**也寫明「本題最多 N 句，取代上面 one to four claims 的限制」。
+2. **加的那一句提示詞**也寫明「本題最多 N 句，取代上面 one to four claims 的限制」，並指向段落標頭的「適用：…」（段落標頭印的是「｜適用：X」，不是〔〕）。
    - 原因：`claims_system.txt` 寫死「one to four claims」，只改 schema 的 `maxItems`，模型仍可能只給 4 句。
    - 這仍然只是一句話。由程式附在 user 訊息最後，共用的提示詞檔沒動，所以開關關時完全相同。
 3. **`max_tokens` 在這條路徑改成 4,000**（規格沒寫）。15 個群組、每句附 quote，2,000 會被截斷；截斷的 JSON 解析失敗後，只能退回反問。
@@ -180,6 +190,7 @@
 6. **C3 的規則**：字面版不可能成立，另報「≥ min(2, gold 家族數)」。兩種都照實列出，都沒達標。
 7. **`call_llm` 加了選用參數 `schema`、`max_tokens`**，預設值與原本相同。只有 S1 路徑會傳。
 8. **`trace.status` 記模型那一步的狀態**（與既有的推論路徑相同），決定表的結果記在 `trace.gate`。
+9. **S1 路徑的模型呼叫失敗時回反問**（審核 🟢1）。規格沒寫；不這樣做，使用者會看到系統錯誤。
 
 ## 沒有驗證到的事
 
@@ -187,16 +198,18 @@
 - 主機的排序（有重排器）：C3 是 CPU 代理排序的估計；dn-026 在 CPU 上的 gate 是 protocol，主機上是 product_off。
 - 延遲：C6 只是估計。4,000 tokens 的回覆額度、15 句時的實際解碼時間都沒有量。
 - F1 之後 controller 收到 abstain 會怎麼選（同 11-25 診斷）。
+- 通用組在模型眼中有三種標籤：CANopen 手冊通用章、CiA 402 協定手冊、OMX 產品手冊（omx 在 registry 沒有 protocol kind）。模型若照標籤各給一句，句數會超過 `maxItems`，最後一組（通用組）可能被擠掉。
 - 後續對話：「全部相同」的回覆 state 沒標 inferred，所以下一句如果不是型號，舊問題仍會接在新問題後面（`resolve_followup_question`，與既有反問的 state 相同）。
 
 ## 要操作員或 PM 決定的事
 
 1. **C3 沒達標，GPU 第 1 場要不要照跑？** 字面規則 4／10 不可能成立；改用的規則 8／10，差 1 題，原因是 CPU 排序；dn-010／012／016 3／3 通過。依停止規則，這不是「靠特例才過」，也不是「完全救不到」。
 2. **item 2 也會跑在 dev_sel（38 題）與 ai_dev（4 題）的 fact 步驟上。** 這兩組現在是先反問、再由 controller 接選型或推理。開關開後，fact 步驟可能先作答，而 `flow.ask` 在後續步驟沒有答案時會保留 fact 的回答。規格的 GPU 量法只算 511 題事實題；建議 GPU 第 1 場把這 42 題一起跑、一起評，否則「不動推論與選型路線」沒有被量到。
-3. **C6 只在一般情況估計過關**（26.5 秒），最壞情況是 55.8 秒。要不要接受？若 GPU 實測 p95 超過 30 秒，能減的是檢索次數（例如只檢索 registry 中有印這一項的家族），但那是設計變更，要另外決定。
+3. **C6 只有一般情況的估計過關**（26.5 秒，餘裕約 3.5 秒）；最壞上界 55.8 秒。要不要接受？若 GPU 實測 p95 超過 30 秒，能減的是檢索次數（例如只檢索 registry 中有印這一項的家族），但那是設計變更，要另外決定。
 4. **同一產品算兩組**：照規格的群組定義，CANopen 手冊的「DEV 系列章」與「DEV 產品手冊」是兩組。兩者同值時，會以 2 組「全部相同」作答，實際上只確認了一個產品。要不要改成以產品家族計數？
 5. **「全部相同」回覆的後續對話**（上一節最後一點）：要不要改標 inferred？規格目前寫不標。
-6. `eval/proto_nonanswer/test_proto_f2.py`、`test_proto_f3.py` 仍用原型的三個舊開關名，沒有改（原型紀錄），由 `test_s1_gate.py` 取代。
+6. **rd-042（ai_dev）不在規格 F1 的 8 題名單內**，但也走 F1。它的 fact 從反問變成 abstain，pre1 最終回覆本來就是 abstain。
+7. `eval/proto_nonanswer/test_proto_f2.py`、`test_proto_f3.py` 仍用原型的三個舊開關名，沒有改（原型紀錄），由 `test_s1_gate.py` 取代。
 
 ## 重跑
 

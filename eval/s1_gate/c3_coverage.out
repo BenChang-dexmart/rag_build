@@ -15,7 +15,7 @@
   dn-012: differing families ['bvp'] covered ['bvp']
   dn-016: differing families ['oms1', 'oms2', 'omj1e', 'rms1'] covered ['oms1', 'oms2', 'omj1e', 'rms1']
   dn-010/012/016: 3/3 PASS
-  passage blocks sent (chars) min 15859 median 28362 max 29950; request max 32798; questions cut by the cap 15/34
+  passage blocks sent (chars) min 15859 median 28362 max 29950; request max 32854; questions cut by the cap 15/34
 ## k = 3
   dn-022: gold families 4, covered 4 ['omj1e', 'oms1', 'oms2', 'rms1'] missing []
   dn-024: gold families 9, covered 9 ['afs', 'dev', 'ev', 'lc1', 'm1', 'omj1e', 'oms1', 'oms2', 'rms1'] missing []
@@ -33,7 +33,7 @@
   dn-012: differing families ['bvp'] covered ['bvp']
   dn-016: differing families ['oms1', 'oms2', 'omj1e', 'rms1'] covered ['oms1', 'oms2', 'omj1e', 'rms1']
   dn-010/012/016: 3/3 PASS
-  passage blocks sent (chars) min 26414 median 29851 max 30000; request max 32798; questions cut by the cap 28/34
+  passage blocks sent (chars) min 26414 median 29851 max 30000; request max 32854; questions cut by the cap 28/34
 ## k = 4
   dn-022: gold families 4, covered 4 ['omj1e', 'oms1', 'oms2', 'rms1'] missing []
   dn-024: gold families 9, covered 9 ['afs', 'dev', 'ev', 'lc1', 'm1', 'omj1e', 'oms1', 'oms2', 'rms1'] missing []
@@ -51,4 +51,4 @@
   dn-012: differing families ['bvp'] covered ['bvp']
   dn-016: differing families ['oms1', 'oms2', 'omj1e', 'rms1'] covered ['oms1', 'oms2', 'omj1e', 'rms1']
   dn-010/012/016: 3/3 PASS
-  passage blocks sent (chars) min 29638 median 29921 max 30018; request max 32798; questions cut by the cap 34/34
+  passage blocks sent (chars) min 29638 median 29921 max 30018; request max 32854; questions cut by the cap 34/34

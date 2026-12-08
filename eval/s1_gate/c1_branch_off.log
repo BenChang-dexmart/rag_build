@@ -597,4 +597,5 @@ dl-027 None ['canopen', 'dev'] 10
 dl-028 None ['canopen', 'dev'] 11
 dl-029 None ['oms2'] 10
 dl-030 None ['ev'] 12
-rows 599 seconds 46
+code /data/tmp/dx/s1-gate/demo/server.py /data/tmp/dx/s1-gate/infer_scope.py S1 symbols True
+rows 599 seconds 34
