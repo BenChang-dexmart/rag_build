@@ -9,7 +9,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - 死胡同檢查完成：判斷「修正」。合併定稿 `docs/reviews/2026-12-08-dead-end-check-final.md`（Codex 原稿 `…-dead-end-check.md`）。
 - 操作員核准計畫 `docs/PLAN-2026-12-08-golive.md`（終點線＝外部客戶；七條規則；S0–S6）。現在在 S0 收尾；下一步 S1（閘門修正，Opus）與 S2（證據呈現，並行）。
 - F1–F3 原型已存 `eval/proto_nonanswer/f1f3.patch`（基於 5303f10，可乾淨套用到 52921a0；未合併、未審核）。
-- S0 收尾完成並提交（7da760b）。進行中（2026-12-08）：S1 一頁規格 `docs/briefs/2026-12-08/spec_s1_gate.md` 交 fable-planner 挑戰一次（→ `reviews/2026-12-08-fable-S1-spec.md`），通過後派 Opus 開發（分支 `s1-gate`）；S2 獨立出題者在寫 `eval/sibling2/`（同頁兩表、條件相反，≥20 題）。兩者都是 CPU／agent，沒有開 GPU。
+- S0 收尾完成並提交（7da760b）。S1 規格經 fable-planner 挑戰「有條件開工」，17 條修改已套成 v2（6114835，`reviews/2026-12-08-fable-S1-spec.md`）；Opus 開發者在 worktree `/data/tmp/dx/s1-gate`（分支 `s1-gate`）實作與 CPU 驗收 C1–C6 → `docs/briefs/2026-12-08/s1_gate.result.md`。S2 獨立出題者在寫 `eval/sibling2/`。都是 CPU／agent，沒有開 GPU。待操作員確認：S1 採用條件 (3) clarify_ok 變 abstain 也算不成立（Fable 建議的較嚴版本，暫採用）。
 - 未處理：`/data/tmp/dx/*` 十個 worktree 與散檔（刪除前逐一看過）；eval/cond、eval/default 四個已修改未提交的檔（11-25 18:46 第二讀 agent 留下，內容未核對）。
 
 **斷點 2026-11-25 18:55（用量上限到，晚間加做的工作在此中斷）**：全部 CPU／agent，GPU 未開，產品程式未改。
