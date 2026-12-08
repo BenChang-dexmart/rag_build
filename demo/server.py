@@ -175,6 +175,18 @@ def search_route(route: list[str]) -> list[str]:
     return list(route) + [f for f in SHARED_MANUALS if f not in route]
 
 
+CAN_RX = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # case-sensitive: English "can" is not the bus
+
+
+def question_search_route(route: list[str], question: str) -> list[str]:
+    """search_route; with S1 on (spec_s1_gate.md section 3, default off) a question naming CiA 402 and writing CAN or
+    CANopen also searches the CANopen manual (its chapters 16-17 are CiA 402 over CAN; dev dl-012)."""
+    out = search_route(route)
+    if (os.environ.get("DEXRAG_S1") == "1" and "cia402" in out and "canopen" not in out and CAN_RX.search(question)):
+        out = out + ["canopen"]
+    return out
+
+
 def series_over_general(question: str, hits: list) -> list:
     """Fact-Table-1 FT-3b: hits (score, chunk) already in the named scope; a general passage (empty scope) that holds a
     key of the question is dropped when a series-chapter passage among the hits holds the same key. A mention counts
@@ -323,7 +335,7 @@ class DemoEngine:
             return [], [], []
         qk = retrieve.emb_key("query", question)
         previous_route = self.forced[0]
-        self.forced[0] = search_route(route)
+        self.forced[0] = question_search_route(route, question)
         try:
             qd, qc = self.enc(question)
             self.dense.store[qk] = qd
@@ -348,7 +360,7 @@ class DemoEngine:
             keep = (lambda x: scope.in_scope(mvp4.passage(x, self.by_id), names)) if product else None  # S2: Lookup rows too
             # FT-3b: a named product's Lookup rows also come from its series chapter of the shared manual (search_route
             # adds it; keep leaves out the other series), and a series row of a key replaces the general one
-            ids = mvp4.exact(question, search_route(route), ids, self.by_id, keep, series_first=product) + ids
+            ids = mvp4.exact(question, question_search_route(route, question), ids, self.by_id, keep, series_first=product) + ids
             passages = [mvp4.passage(c, self.by_id) for c in ids]
             return route, ids, passages
         finally:
@@ -411,7 +423,8 @@ class DemoEngine:
             self.dense.store.pop(qk, None)
             self.colb.scores.pop(qk, None)
 
-    def call_llm(self, question: str, messages: list[dict]) -> str:
+    def call_llm(self, question: str, messages: list[dict], schema: dict | None = None, max_tokens: int | None = None) -> str:
+        """schema / max_tokens: S1 item 2 only (infer_scope.s1_schema, S1_MAX_TOKENS); None is the fact route's own."""
         if self.replay is not None:
             return self.replay(question, messages)
         template_kwargs = llm1_host.MODELS.get(self.model_name, {}).get("template", {"enable_thinking": False})
@@ -420,8 +433,8 @@ class DemoEngine:
             "messages": messages,
             "temperature": 0,
             "seed": 0,
-            "max_tokens": 2000,
-            "response_format": {"type": "json_schema", "json_schema": {"name": "claims", "schema": mvp4.SCHEMA}},
+            "max_tokens": max_tokens or 2000,
+            "response_format": {"type": "json_schema", "json_schema": {"name": "claims", "schema": schema or mvp4.SCHEMA}},
             "chat_template_kwargs": template_kwargs,
         }
         req = urllib.request.Request(
@@ -469,17 +482,28 @@ class DemoEngine:
                             "trace": {"route": [], "gate": "series_differs", "searched": None, "chunk_ids": [],
                                       "status": "clarify", "dropped": []},
                             "state": {"pending": question, "candidates": list(series["series"])}}
-            inferred = None
+            inferred = s1 = None
             if not route and retrieved is None:  # Answer-1 A3: no product named -> search all, maybe one scope
                 import infer_scope
                 inferred = infer_scope.infer(self, question)
                 if inferred["scope"]:
                     route, passages = list(inferred["families"]), inferred["passages"]
+                elif infer_scope.s1_on() and inferred["gate"] in infer_scope.S1_GATES:
+                    # S1 item 2 (spec_s1_gate.md, default off): no ask-back before the model reads the evidence; every
+                    # group is searched, the model answers per group and infer_scope.decide picks the reply
+                    passages, s1 = infer_scope.s1_passages(self, question)
             if series:  # FT-3a: the rows of a key printed the same in every series say so
                 import series_check
                 passages = series_check.mark_same(passages, series)
             retrieval_s = time.perf_counter() - r0
-            if not route:
+            if s1 is not None:
+                l0 = time.perf_counter()
+                llm_text = self.call_llm(question, infer_scope.s1_messages(question, passages),
+                                         schema=infer_scope.s1_schema(passages), max_tokens=infer_scope.S1_MAX_TOKENS)
+                llm_s = time.perf_counter() - l0
+                ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+                ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
+            elif not route:
                 llm_s = 0.0
                 ans = mvp4.answer({"id": "live", "question": question}, None, None)
             else:
@@ -492,15 +516,19 @@ class DemoEngine:
             # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
             trace = {"route": list(route), "gate": inferred["gate"] if inferred else (None if route else "no_route"),
                      "searched": inferred["searched"] if inferred else None,
-                     "chunk_ids": [p.get("chunk_id") for p in passages] if route else [], "status": ans["status"],
+                     "chunk_ids": [p.get("chunk_id") for p in passages] if route or s1 is not None else [], "status": ans["status"],
                      "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text")}
                                  for d in ans.get("dropped") or []]}
+            if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)
+                ans, trace["gate"], trace["s1"] = infer_scope.s1_reply(question, llm_text, ans, passages, s1)
             if inferred and inferred["scope"]:
                 if ans["status"] == "answer":
                     ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
                            + "\n" + ans["reply"],  # as reason.ask_live: a "我用 X" reply finds the question again
                            "state": {"pending": question, "candidates": list(inferred["families"]), "inferred": True}}
-                else:  # the inferred scope gave no answer: the ask-back as before
+                elif not (os.environ.get("DEXRAG_S1") == "1" and inferred["gate"] == "protocol" and ans["status"] == "abstain"):
+                    # the inferred scope gave no answer: the ask-back as before. S1 F1 (spec_s1_gate.md, default off): a
+                    # model abstain under a protocol scope stays abstain; asking for a model cannot add protocol data
                     ans = mvp4.answer({"id": "live", "question": question}, None, None)
             total_s = time.perf_counter() - t0
 

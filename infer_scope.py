@@ -14,10 +14,17 @@ product family is an ask-back (gate product_off). The protocol branch is always 
 Every reply still goes through mvp4.answer's claim check; this module only picks the passages."""
 from __future__ import annotations
 
+import copy
+import functools
+import json
 import os
+import re
 
+import mvp4
 import reason
 import retrieve
+import scope
+import series_check
 
 PROTOCOL = {"canopen": ("CANopen", "CANopen"), "cia402": ("CiA 402", "CiA 402"), "omx": ("MIT 模式（OMX）", "MIT mode (OMX)")}
 MERGED = ("canopen", "cia402")  # Batch-1 a3: one protocol scope
@@ -33,6 +40,11 @@ def infer(engine, question: str) -> dict:
     products = reason._products_from_passages(passages)  # families other than the protocol manuals, >= 2 of the top 5
     protocols = sorted({f for f in top if f in PROTOCOL and top.count(f) >= 2})
     present = {f for f in top if f in PROTOCOL}
+    majority = _protocol_majority(top) if s1_on() else None
+    if majority:  # S1 F3 (spec_s1_gate.md, default off): protocol manuals holding >= 3 of the top 5 go before product_off
+        return {"scope": "+".join(majority), "families": majority, "gate": "protocol",
+                "passages": reason._passages_for_products(passages, majority),
+                "searched": [p.get("chunk_id") for p in passages]}
     if len(products) == 1 and os.environ.get("DEXRAG_INFER_PRODUCT") != "1":
         return {"scope": None, "families": [], "gate": "product_off", "passages": [], "searched": [p.get("chunk_id") for p in passages]}
     if len(products) == 1:
@@ -49,6 +61,18 @@ def infer(engine, question: str) -> dict:
             "searched": [p.get("chunk_id") for p in passages]}
 
 
+def s1_on() -> bool:
+    """S1 (docs/briefs/2026-12-08/spec_s1_gate.md): one switch, default off; off is HEAD's behaviour."""
+    return os.environ.get("DEXRAG_S1") == "1"
+
+
+def _protocol_majority(top: list) -> list | None:
+    """S1 F3: canopen and cia402 together, or omx, holding >= 3 of the top 5 passages; else None."""
+    if sum(top.count(f) for f in MERGED) >= 3:
+        return [f for f in MERGED if f in top]
+    return ["omx"] if top.count("omx") >= 3 else None
+
+
 def lead(scope: str, gate: str, lang: str) -> str:
     """The first line of an inferred reply; it always says the scope is inferred (推論 / inferred, rule of 11-23)."""
     if gate == "protocol":
@@ -60,3 +84,152 @@ def lead(scope: str, gate: str, lang: str) -> str:
     return (f"(Inferred) No model was named; the search results point to the {name} series, so this follows its manual. "
             "Tell me if you use another model." if lang == "en" else
             f"（推論）您未寫明型號，依檢索結果推論為 {name} 系列，以下依該系列手冊回答；若您使用其他型號請告知。")
+
+
+# --- S1 item 2 (spec_s1_gate.md section 2, default off): a question that names nothing and that infer() leaves without
+# a scope is answered, asked back or abstained from by the evidence of every group, not by the top five passages.
+# Group (spec F1) = a scope.passage_scope value: a product family, a series chapter of the shared manual, or the empty
+# set (general chapters and protocol manuals) as one group "general".
+S1_GATES = ("product_off", "multi_product", "weak_evidence")
+S1_K = 2  # passages per group (spec 2(a): the developer's choice; eval/s1_gate/c3_coverage.out)
+S1_MAX_CHARS = 30000  # the passage blocks sent to the model, in characters (C6: under vLLM --max-model-len 24576)
+S1_MAX_TOKENS = 4000  # the reply budget on this path: one claim per group needs more than the fact route's 2000
+S1_PROMPT = mvp4.PROMPTS / "s1_groups.txt"  # the one added sentence (spec 2(b))
+GENERAL = frozenset()
+
+
+def s1_families() -> tuple[list[str], list[str]]:
+    """(product families, protocol families) of the corpus, each searched on its own (spec 2(a))."""
+    fams = sorted({(f or "").casefold() for f in retrieve.doc_products().values()} - {""})
+    return [f for f in fams if f not in scope.PROTOCOL_FAMILIES], [f for f in fams if f in scope.PROTOCOL_FAMILIES]
+
+
+def s1_group_name(sc: frozenset, lang: str) -> str:
+    """A group's display name: 'OMS1', 'DEV 系列（CANopen 手冊）', '通用章與協定手冊'."""
+    if not sc:
+        return "general chapters and protocol manuals" if lang == "en" else "通用章與協定手冊"
+    name = series_check.name(sc)
+    if any(x.startswith("series:") for x in sc):
+        return f"{name} series ({scope.shared_name()} manual)" if lang == "en" else f"{name} 系列（{scope.shared_name()} 手冊）"
+    return name
+
+
+def s1_passages(engine, question: str, k: int = S1_K, max_chars: int = S1_MAX_CHARS) -> tuple[list[dict], list[frozenset]]:
+    """(passages for the model, the groups searched). One retrieve_chunks_for_products per product family and one over
+    the protocol manuals; each call's passages are split by scope.passage_scope and the first k of each group kept;
+    merged in group order, duplicates dropped. Over max_chars (scope labels included) the later ranks go first: rank 1
+    of every group is kept before rank 2 of any."""
+    products, protocols = s1_families()
+    by_group: dict[frozenset, list[dict]] = {}
+    for fams in [[f] for f in products] + [protocols]:
+        _route, _ids, got = engine.retrieve_chunks_for_products(question, fams)
+        for p in got:
+            by_group.setdefault(scope.passage_scope(p), []).append(p)
+    groups = [frozenset({f}) for f in products if frozenset({f}) in by_group]
+    groups += sorted((g for g in by_group if g not in groups), key=lambda g: (not g, sorted(g)))
+    seen, ranked = set(), []
+    for g in groups:
+        kept = []
+        for p in by_group[g]:
+            if p.get("chunk_id") not in seen and len(kept) < k:
+                seen.add(p.get("chunk_id"))
+                kept.append(p)
+        ranked.append(kept)
+    chosen, used = set(), 0
+    for rank in range(k):
+        for kept in ranked:
+            if rank < len(kept):
+                size = len(mvp4.block(0, kept[rank]))
+                if used + size <= max_chars:
+                    chosen.add(id(kept[rank]))
+                    used += size
+    return [p for kept in ranked for p in kept if id(p) in chosen], groups
+
+
+def s1_messages(question: str, passages: list[dict]) -> list[dict]:
+    """mvp4.messages with the one added sentence (spec 2(b)), the number of groups written in."""
+    msgs = mvp4.messages(question, passages)
+    n = len({scope.passage_scope(p) for p in passages})
+    line = S1_PROMPT.read_text("utf-8").strip().replace("{{N}}", str(n))
+    return msgs[:-1] + [{**msgs[-1], "content": msgs[-1]["content"].rstrip("\n") + "\n\n" + line + "\n"}]
+
+
+def s1_schema(passages: list[dict]) -> dict:
+    """mvp4.SCHEMA with claims.maxItems = the number of groups among the passages; nothing else changes."""
+    schema = copy.deepcopy(mvp4.SCHEMA)
+    schema["properties"]["claims"]["maxItems"] = max(1, len({scope.passage_scope(p) for p in passages}))
+    return schema
+
+
+@functools.cache
+def _names_rx() -> re.Pattern:
+    """Every registry alias and every shared-manual series name: a group's sentence names its own product, which is
+    not a value (OMS1 / RMS1 would make two equal values differ)."""
+    reg = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"]
+    names = {a for spec in reg.values() for a in spec.get("aliases") or []}
+    names |= {n for spec in reg.values() for n in (spec.get("product_chapters") or {})}
+    alt = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+    return re.compile(rf"(?<![0-9A-Za-z])(?:{alt})(?![0-9A-Za-z])", re.I)
+
+
+def s1_tokens(text: str) -> frozenset[str]:
+    """series_check.tokens of a claim text, product and series names taken out first."""
+    return series_check.tokens(_names_rx().sub(" ", text))
+
+
+def decide(values: dict, insufficient: bool, dropped: bool) -> tuple[str, str]:
+    """(status, trace gate) from the groups whose claims passed the check. Pure; the program decides, not the model.
+    values: group -> the token set of its passed claims' texts (s1_tokens); insufficient: the model replied
+    status insufficient (a reply that did not parse is not); dropped: the check dropped >= 1 claim.
+      0 groups, insufficient, nothing dropped -> abstain        s1_none
+      0 groups, otherwise                     -> clarify        s1_none  (status quo, spec F6)
+      1 group                                 -> clarify        s1_one   (operator 2026-11-24 (3))
+      >= 2, a group's set is empty            -> clarify        s1_uncomparable
+      >= 2, every set equal                   -> answer         s1_same
+      >= 2, sets differ                       -> clarify        s1_differ (the reply names the groups, not the values)"""
+    if not values:
+        return ("abstain" if insufficient and not dropped else "clarify"), "s1_none"
+    if len(values) == 1:
+        return "clarify", "s1_one"
+    sets = list(values.values())
+    if any(not x for x in sets):
+        return "clarify", "s1_uncomparable"
+    return ("answer", "s1_same") if all(x == sets[0] for x in sets[1:]) else ("clarify", "s1_differ")
+
+
+def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], groups: list[frozenset]) -> tuple[dict, str, dict]:
+    """(the reply, its trace gate, the per-group detail for the trace) from mvp4.answer's result on this path."""
+    lg = mvp4.lang(question)
+    try:
+        insufficient = json.loads(raw).get("status") == "insufficient"
+    except (TypeError, ValueError, AttributeError):
+        insufficient = False
+    per: dict[frozenset, list[dict]] = {}
+    for cl in ans.get("claims") or []:
+        per.setdefault(scope.passage_scope(passages[cl["passage"] - 1]), []).append(cl)
+    values = {g: frozenset().union(*(s1_tokens(cl["text"]) for cl in cls)) for g, cls in per.items()}
+    status, gate = decide(values, insufficient, bool(ans.get("dropped")))
+    detail = {"groups": {s1_group_name(g, "zh"): sorted(v) for g, v in values.items()},
+              "searched_groups": [s1_group_name(g, "zh") for g in groups]}
+    if status == "abstain":
+        return ans, gate, detail
+    if status == "clarify" and gate != "s1_differ":
+        return mvp4.answer({"id": "live", "question": question}, None, None), gate, detail
+    names = [s1_group_name(g, lg) for g in per]
+    if status == "clarify":
+        reply = (f"This item has different values in the manuals of different series ({', '.join(names)}). "
+                 "Please tell me your model." if lg == "en" else
+                 f"此項在不同系列的手冊中數值不同（{'、'.join(names)}），請告知您的型號。")
+        return ({"status": "clarify", "reply": reply, "claims": [], "dropped": ans.get("dropped") or [],
+                 "state": {"pending": question, "candidates": names}}, gate, detail)
+    pages = {g: sorted({cl["cite"][1] for cl in cls}) for g, cls in per.items()}
+    listed = [f"{s1_group_name(g, lg)}（p.{', '.join(map(str, pages[g]))}）" if lg != "en" else
+              f"{s1_group_name(g, lg)} (p. {', '.join(map(str, pages[g]))})" for g in per]
+    head = (f"No model was named; these are the series whose manuals list this item with the same value: "
+            f"{', '.join(listed)}. The manuals of the other series were not confirmed for this item this time; "
+            "tell me if your model is not listed." if lg == "en" else
+            f"您未寫明型號；以下為手冊有列此項且數值相同的系列：{'、'.join(listed)}。"
+            "其他系列的手冊本次未確認此項，若您的型號不在上列請告知。")
+    others = [s1_group_name(g, lg) for g in groups if g not in per]
+    return ({**ans, "reply": head + "\n" + ans["reply"], "state": {"pending": question, "candidates": others}},
+            gate, detail)

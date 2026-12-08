@@ -9,6 +9,7 @@ fact route's reply: the approved path is the fallback, never the further step.
 """
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
@@ -58,6 +59,8 @@ def fixed(choice: str, question: str, fact: dict) -> dict:
         return {"status": "answer", "route": "business", "reply": line, "claims": []}
     if fact.get("status") == "answer":
         return fact if choice == "ask_product" else {**fact, "reply": fact["reply"] + "\n" + HANDOFF_LINE[mvp4.lang(question)]}
+    if choice == "ask_product" and fact.get("status") == "abstain" and os.environ.get("DEXRAG_S1") == "1":
+        return fact  # S1 F1 (spec_s1_gate.md, default off): the fact route abstained; asking for a model adds no data
     status, wording = ("clarify", mvp4.CLARIFY) if choice == "ask_product" else ("abstain", mvp4.ABSTAIN)
     return fact if fact.get("status") == status else {"status": status, "reply": wording[mvp4.lang(question)], "claims": []}
 
