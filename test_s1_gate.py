@@ -379,5 +379,38 @@ class CallLlmPayload(unittest.TestCase):
         self.assertEqual(b["response_format"]["json_schema"]["schema"]["properties"]["claims"]["maxItems"], 2)
 
 
+class FamilyGroups(unittest.TestCase):
+    """PM 2026-12-08: the decision counts groups by product family; a series chapter mapped to one family is that
+    family's group."""
+    DEV_CH = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and "DEV OD" in (c.get("section_path") or [""])[0])
+    DEV_MAN = next(c for c in CHUNKS.values() if c["doc_id"] == "dev-um-zh")
+    BVP_MAN = next(c for c in CHUNKS.values() if c["doc_id"] == "bvp-com-zh")
+
+    def reply(self, passages):
+        claims = [{"text": "預設值為 3。", "passage": i, "quote": "3", "cite": [p["doc_id"], p["pages"][0], p["pages"][0]]}
+                  for i, p in enumerate(passages, 1)]
+        ans = {"status": "answer", "reply": "預設值為 3。", "claims": claims, "dropped": []}
+        groups = [scope.passage_scope(p) for p in passages]
+        return infer_scope.s1_reply("預設值是多少？", json.dumps({"status": "answer"}), ans, passages, groups)
+
+    def test_s1_group(self):
+        self.assertEqual(infer_scope.s1_group(frozenset({"series:DEV", "dev"})), frozenset({"dev"}))
+        self.assertEqual(infer_scope.s1_group(frozenset({"series:OMSX", "oms1"})), frozenset({"oms1"}))
+        self.assertEqual(infer_scope.s1_group(frozenset({"series:M0X"})), frozenset({"series:M0X"}))  # no family
+        self.assertEqual(infer_scope.s1_group(frozenset({"series:A", "a", "b"})), frozenset({"series:A", "a", "b"}))
+        self.assertEqual(infer_scope.s1_group(frozenset({"bvp"})), frozenset({"bvp"}))
+        self.assertEqual(infer_scope.s1_group(G), G)
+
+    def test_dev_series_chapter_and_dev_manual_same_value_is_one_group(self):
+        self.assertEqual(scope.passage_scope(self.DEV_CH), frozenset({"series:DEV", "dev"}))
+        ans, gate, _ = self.reply([self.DEV_CH, self.DEV_MAN])
+        self.assertEqual((ans["status"], gate), ("clarify", "s1_one"))
+        self.assertEqual(infer_scope.s1_schema([self.DEV_CH, self.DEV_MAN])["properties"]["claims"]["maxItems"], 1)
+
+    def test_dev_series_chapter_and_bvp_manual_same_value_answers(self):
+        ans, gate, _ = self.reply([self.DEV_CH, self.BVP_MAN])
+        self.assertEqual((ans["status"], gate), ("answer", "s1_same"))
+
+
 if __name__ == "__main__":
     unittest.main()

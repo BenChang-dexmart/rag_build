@@ -89,7 +89,8 @@ def lead(scope: str, gate: str, lang: str) -> str:
 # --- S1 item 2 (spec_s1_gate.md section 2, default off): a question that names nothing and that infer() leaves without
 # a scope is answered, asked back or abstained from by the evidence of every group, not by the top five passages.
 # Group (spec F1) = a scope.passage_scope value: a product family, a series chapter of the shared manual, or the empty
-# set (general chapters and protocol manuals) as one group "general".
+# set (general chapters and protocol manuals) as one group "general". Retrieval keeps them apart (k passages each);
+# the decision, maxItems and the reply count them by product family (s1_group, PM 2026-12-08).
 S1_GATES = ("product_off", "multi_product", "weak_evidence")
 S1_K = 2  # passages per group (spec 2(a): the developer's choice; eval/s1_gate/c3_coverage.out)
 S1_MAX_CHARS = 30000  # the passage blocks sent to the model, in characters (C6: under vLLM --max-model-len 24576)
@@ -102,6 +103,15 @@ def s1_families() -> tuple[list[str], list[str]]:
     """(product families, protocol families) of the corpus, each searched on its own (spec 2(a))."""
     fams = sorted({(f or "").casefold() for f in retrieve.doc_products().values()} - {""})
     return [f for f in fams if f not in scope.PROTOCOL_FAMILIES], [f for f in fams if f in scope.PROTOCOL_FAMILIES]
+
+
+def s1_group(sc: frozenset) -> frozenset:
+    """The group a passage counts for in the decision (PM 2026-12-08): by product family. A series chapter of the
+    shared manual whose registry entry maps to exactly one family ({'series:DEV', 'dev'}) is that family's group
+    ({'dev'}, the product manual's own); a series with no family or several (M0X) stays its own group; general stays
+    general."""
+    fams = {x for x in sc if not x.startswith("series:")}
+    return frozenset(fams) if len(fams) == 1 and len(sc) > len(fams) else sc
 
 
 def s1_group_name(sc: frozenset, lang: str) -> str:
@@ -149,7 +159,7 @@ def s1_passages(engine, question: str, k: int = S1_K, max_chars: int = S1_MAX_CH
 def s1_messages(question: str, passages: list[dict]) -> list[dict]:
     """mvp4.messages with the one added sentence (spec 2(b)), the number of groups written in."""
     msgs = mvp4.messages(question, passages)
-    n = len({scope.passage_scope(p) for p in passages})
+    n = len({s1_group(scope.passage_scope(p)) for p in passages})
     line = S1_PROMPT.read_text("utf-8").strip().replace("{{N}}", str(n))
     return msgs[:-1] + [{**msgs[-1], "content": msgs[-1]["content"].rstrip("\n") + "\n\n" + line + "\n"}]
 
@@ -157,7 +167,7 @@ def s1_messages(question: str, passages: list[dict]) -> list[dict]:
 def s1_schema(passages: list[dict]) -> dict:
     """mvp4.SCHEMA with claims.maxItems = the number of groups among the passages; nothing else changes."""
     schema = copy.deepcopy(mvp4.SCHEMA)
-    schema["properties"]["claims"]["maxItems"] = max(1, len({scope.passage_scope(p) for p in passages}))
+    schema["properties"]["claims"]["maxItems"] = max(1, len({s1_group(scope.passage_scope(p)) for p in passages}))
     return schema
 
 
@@ -206,7 +216,7 @@ def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], gr
         insufficient = False
     per: dict[frozenset, list[dict]] = {}
     for cl in ans.get("claims") or []:
-        per.setdefault(scope.passage_scope(passages[cl["passage"] - 1]), []).append(cl)
+        per.setdefault(s1_group(scope.passage_scope(passages[cl["passage"] - 1])), []).append(cl)
     values = {g: frozenset().union(*(s1_tokens(cl["text"]) for cl in cls)) for g, cls in per.items()}
     status, gate = decide(values, insufficient, bool(ans.get("dropped")))
     detail = {"groups": {s1_group_name(g, "zh"): sorted(v) for g, v in values.items()},
@@ -230,6 +240,6 @@ def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], gr
             "tell me if your model is not listed." if lg == "en" else
             f"您未寫明型號；以下為手冊有列此項且數值相同的系列：{'、'.join(listed)}。"
             "其他系列的手冊本次未確認此項，若您的型號不在上列請告知。")
-    others = [s1_group_name(g, lg) for g in groups if g not in per]
+    others = list(dict.fromkeys(s1_group_name(s1_group(g), lg) for g in groups if s1_group(g) not in per))
     return ({**ans, "reply": head + "\n" + ans["reply"], "state": {"pending": question, "candidates": others}},
             gate, detail)
