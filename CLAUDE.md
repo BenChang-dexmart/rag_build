@@ -23,3 +23,7 @@
 |---|---|
 | GPU 開機前先確認 AWS 登入；東京缺貨時重試，不要人工一直重開 | `gpu_up.sh`（exit 2＝登入過期、1＝缺貨放棄）；用假 aws 重現 12-08 兩個實際失敗 |
 | 規格的驗收條件交出前，要先用現有答案鍵算過，確認有可能成立（12-08 C3） | 目前只有這條文字（判斷題）；之後補成腳本 |
+| 兩個模型做同一份報告時，各寫自己的檔名（`-claude`、`-codex`），合併稿另存 `-final` | 派工提示詞裡寫明路徑（12-08 Codex 覆蓋了 Claude 原稿；只發生一次，先不加檢查） |
+| 報告裡寫「錯誤屬於哪一類」時，要附上模型實際引用的 chunk id 或那一列 | `rag-reviewer` 審報告時核對（11-27 把 ds2-001 寫成「讀成 C 版」，實際是同一張表讀錯列） |
+| 派 agent 時配合用量：出題、二讀、報表用 Sonnet 或 `haiku-worker`；只有改產品程式用 Opus；回報限 150 字 | 派工者自律（12-08 每個 Opus agent 約 25–34 萬 token） |
+| 舊 worktree：HEAD 已併入 master、而且只剩 index 的 symlink，就可以刪 | 12-09 已清 6 個；還留著的 `defrule2`、`proto_nonanswer` 有未提交的修改，`data1-proof`、`final1-rebuild` 存有 index 實體副本 |

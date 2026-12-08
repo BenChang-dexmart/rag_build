@@ -1,7 +1,7 @@
 ---
 name: fable-planner
 description: Decision maker for stuck stages and challenger of new stage specs in the Dexmart RAG work line. Use (1) when a stage's metric is still not met after one fix round — it decides the next step and the PM executes it; (2) when a new stage spec is written, before work starts — it challenges the spec and evaluation plan. Pass the stage name and where the evidence is (run folders, reviews, TASKS); do not pass the PM's conclusions.
-model: claude-fable-5-1
+model: claude-fable-5-2
 effort: high
 tools: Read, Grep, Glob, Bash, Write
 disallowedTools: Edit, NotebookEdit, Agent

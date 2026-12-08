@@ -1,7 +1,7 @@
 ---
 name: rag-reviewer
 description: Independent, read-only milestone reviewer for the Dexmart RAG work line (rag/). Use at the end of every milestone or sub-milestone, before reporting it done to the operator. Pass only the milestone id (e.g. "R1") and the changed paths. Do not pass the implementer's summary or conclusions; the reviewer reads the spec and the code itself.
-model: claude-fable-5-1
+model: claude-fable-5-2
 effort: high
 tools: Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit, Agent

@@ -11,8 +11,8 @@
 | 看圖（對照 PDF 頁圖、讀圖表） | Opus 5.5；要兩讀時第二讀用 Sonnet 5.5（Fact-4 做法） | 讀圖、補標籤、核對頁面 | — |
 | 出題（含封存題） | Opus 5.5 或 Sonnet 5.5 的獨立 agent，只看手冊與出題 brief | 出題、整理資料 | 不看檢索輸出與既有題目；出題者不當同一題組的評審 |
 | 封存題評審（agent `sealed-judge`） | Opus 5.5 high | 驗收主評審；兩位互不相見的 `sealed-judge`（A／B）各判一次；只回報數量與題號 | PM 不看封存題文字 |
-| 計畫者（agent `fable-planner`） | agent 定義（Fable 5.1 high） | 新階段規格動工前挑戰；修一輪後仍未達標時決定下一步 | 不改過關標準 |
-| rag-reviewer | agent 定義（Fable 5.1 high） | 階段驗收前照規格審實作 | 不提新需求 |
+| 計畫者（agent `fable-planner`） | agent 定義（Fable 5.2 high） | 新階段規格動工前挑戰；修一輪後仍未達標時決定下一步 | 不改過關標準 |
+| rag-reviewer | agent 定義（Fable 5.2 high） | 階段驗收前照規格審實作 | 不提新需求 |
 | reviewer | Opus 5.5 high | 每次改程式後審程式 | — |
 | 雜事 | Haiku max；需要判斷的 Sonnet high | 存檔、跑測試、計數 | — |
 | Codex、agy | — | 只在操作員點名指派時 | — |
@@ -30,13 +30,13 @@
 | 角色 | 模型／effort | 負責 | 不做 |
 |---|---|---|---|
 | Claude PM（主對話，claude_2） | Opus 5.5 medium | 規劃、拆工作、寫規格與 brief、評開發題、檢查評測計畫、跑 GPU、commit、TASKS、回報操作員 | 不改程式（含小修正），只改文件 |
-| Fable 計畫者（agent `fable-planner`） | Fable 5.1 high | (1) 新階段規格寫好、動工前挑戰規格與評測計畫；(2) 修一輪後指標仍未達標時決定下一步，PM 照做 | 不改過關標準 |
+| Fable 計畫者（agent `fable-planner`） | Fable 5.2 high | (1) 新階段規格寫好、動工前挑戰規格與評測計畫；(2) 修一輪後指標仍未達標時決定下一步，PM 照做 | 不改過關標準 |
 | Codex（主要開發，`codex_run.sh`） | 依任務選檔位（操作員 2026-11-05「好 你有辦法自己選擇模型切換嗎」）：dev = gpt-6.1-sol high（預設）、hard = gpt-6-astra high（卡關／難設計）、bulk = gpt-6-luna max（大量機械工作）；都加 fast。PM 每次派工自選 | 寫程式與測試 | 不評自己的成果 |
 | agy 看圖（`agy_run.sh image`） | Gemini 4 Argon high | 對照 PDF 頁圖、讀圖表 | — |
 | agy 出題／事實把關（`agy_run.sh text`） | Gemini 3.8 Flash high（Gemini Pro 額度組；agy 沒有可選的 Pro 型號） | 出題（含封存題）、整理資料、封存題事實錯誤把關 | — |
 | agy 寫程式（`agy_run.sh code`） | Claude Opus 5.5 high（agy 自己的額度） | Codex 忙或額度不夠時接程式 | 同一批檔案不與 Codex 同時改 |
 | 封存題評審（agent `sealed-judge`） | Opus 5.5 high | 唯一的驗收主評審；只回報數量與題號 | Claude PM 不看封存題文字 |
-| rag-reviewer | Fable 5.1 high（agent 定義） | 階段驗收前照規格審實作 | 不提新需求 |
+| rag-reviewer | Fable 5.2 high（agent 定義） | 階段驗收前照規格審實作 | 不提新需求 |
 | reviewer | Opus | 每次改程式後審程式 | — |
 | 雜事 | Haiku max；需要判斷的 Sonnet high | 存檔、跑測試、計數 | — |
 | 操作員 | — | 過關標準（門檻、通過規則、封存題使用）、最後 PASSED | — |
