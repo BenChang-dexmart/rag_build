@@ -1,0 +1,3 @@
+(1) protocol-majority gate changes
+  dp-042 [dev_proto] product_off -> protocol | final clarify | expected_gate PASS | judges ('clarify_bad', 'clarify_bad')
+(2) distinct product families in top 10 searched

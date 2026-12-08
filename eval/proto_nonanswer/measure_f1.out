@@ -1,0 +1,10 @@
+dn-023 dev_neg flow clarify abstain ['clarify_bad', 'clarify_bad']
+dn-029 dev_neg server clarify abstain ['clarify_bad', 'clarify_bad']
+dn-033 dev_neg server clarify abstain ['clarify_bad', 'clarify_bad']
+dn-034 dev_neg server clarify abstain ['clarify_bad', 'clarify_bad']
+dn-035 dev_neg server clarify abstain ['clarify_bad', 'clarify_bad']
+dn-037 dev_neg server clarify abstain ['clarify_bad', 'clarify_bad']
+dp-069 dev_proto flow clarify abstain ['clarify_bad', 'clarify_bad']
+dp-073 dev_proto server clarify abstain ['clarify_bad', 'clarify_bad']
+flips 8 clarify_ok flipped 0
+rows 511 with trace 511

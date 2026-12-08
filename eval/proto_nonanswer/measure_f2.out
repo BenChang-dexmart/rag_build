@@ -1,0 +1,3 @@
+dn-006 differs ['1602h'] -> ['1602h'] same | judges ('clarify_ok', 'clarify_ok')
+g4d-026 differs ['1400h', '1401h', '1402h', '1403h'] -> [] FLIP | judges ('clarify_bad', 'clarify_bad')
+questions with differs and a named sub-index: 2
