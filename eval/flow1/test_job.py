@@ -286,8 +286,8 @@ class TestJob(unittest.TestCase):
         self.assertEqual(r.returncode, 0, self.log())
         sealed = self.root / "sealed"
         self.assertEqual(env, ["--flow S1=1 ENC= RR=", f"{sealed}/dev_table.json S1=1 ENC= RR=",
-                               f"{sealed}/dev_sibling2.json S1= ENC= RR=", f"{sealed}/cpu_ret.json S1= ENC=cpu RR=cuda",
-                               f"{sealed}/cpu_ret.json S1= ENC=cpu RR=cuda"])
+                               f"{sealed}/dev_sibling2.json S1=0 ENC= RR=", f"{sealed}/cpu_ret.json S1=0 ENC=cpu RR=cuda",
+                               f"{sealed}/cpu_ret.json S1=0 ENC=cpu RR=cuda"])
         c = calls(self.d)
         vllm = [x for x in c if x.startswith("setsid")]
         self.assertEqual([x.split("--gpu-memory-utilization ")[1] for x in vllm],

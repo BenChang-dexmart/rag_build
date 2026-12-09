@@ -112,6 +112,7 @@ DEV_OD, M0X_OD, OMSX_OD = canopen_chapter("DEV OD"), canopen_chapter("M0X"), can
 ON = {"DEXRAG_INFER_PRODUCT": "1"}
 
 
+@patch.dict(os.environ, {"DEXRAG_S1": "0"})  # the pre-S1 path (S1 is on by default since S4; test_s1_gate.py covers it)
 class A3Scope(unittest.TestCase):
     def test_product_inference_is_off_by_default_and_asks_back(self):
         passages = [OMS2, SYNC, OMS2_B, EV[0], CIA[0]]
@@ -211,6 +212,7 @@ class A3Scope(unittest.TestCase):
         self.assertEqual(got["reply"], mvp4.CLARIFY["zh"])
 
 
+@patch.dict(os.environ, {"DEXRAG_S1": "0"})  # the pre-S1 path (S1 is on by default since S4; test_s1_gate.py covers it)
 class A4Trace(unittest.TestCase):
     def test_trace_is_extra_and_the_reply_text_is_unchanged(self):
         q = "OMS2C 的額定供電電壓是多少？"
@@ -590,6 +592,7 @@ class FactTable1SeriesCheck(unittest.TestCase):
         self.assertIsNone(series_check.compare("04-01")["same"])  # product manuals only: their own parameter names
         self.assertEqual(series_check.verdict("09-26 設定為 1 時有什麼不同？")["differs"], [])
 
+    @patch.dict(os.environ, {"DEXRAG_S1": "0"})  # the pre-S1 path (S1 is on by default since S4; test_s1_gate.py covers it)
     def test_ft3a_rows_joined_across_pages_and_matched_by_sub_index(self):
         # review 2026-11-25 🟡: DEV-en continues the 01h row on the next page and BVP-en prints one table per PDO --
         # neither is a different value; what remains is the Inhibit time unit (03h: 0.1us / 0.1ms), a real difference

@@ -1,5 +1,6 @@
 """S1 (docs/briefs/2026-12-08/spec_s1_gate.md), CPU, no model: C4 (infer_scope.decide), F1-F3, the per-group path of a
-question that names nothing, and the CiA 402 over CAN route. Everything sits behind DEXRAG_S1=1; off is HEAD."""
+question that names nothing, and the CiA 402 over CAN route. S1 is on unless DEXRAG_S1=0 (shipped on since S4,
+2026-12-09); DEXRAG_S1=0 is the pre-S1 behaviour (C1, spec_s1_gate.md)."""
 from __future__ import annotations
 
 import json
@@ -23,7 +24,7 @@ from infer_scope import decide, s1_tokens  # noqa: E402
 ROOT = Path(__file__).resolve().parent
 CHUNKS = {c["chunk_id"]: c for c in map(json.loads, (ROOT / "index_mvp3" / "chunks.jsonl").read_text("utf-8").splitlines())}
 RULE = retrieve.Analyzer(retrieve.DEFAULT)
-ON, OFF = {"DEXRAG_S1": "1"}, {"DEXRAG_S1": ""}
+ON, OFF = {"DEXRAG_S1": "1"}, {"DEXRAG_S1": "0"}
 G = frozenset()  # the general group
 OMS1, OMS2, DEV = frozenset({"oms1"}), frozenset({"oms2"}), frozenset({"series:DEV", "dev"})
 
@@ -414,3 +415,41 @@ class FamilyGroups(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShippedDefault(unittest.TestCase):
+    """S4 (2026-12-09): the shipped setting is S1 on with DEXRAG_S1 absent (deploy pins it absent, gpu_flow1.sh unsets
+    it); DEXRAG_S1=0 gives the pre-S1 answer at every S1 site."""
+
+    @staticmethod
+    def sites() -> tuple:
+        abstain = {"status": "abstain", "reply": mvp4.ABSTAIN["zh"], "claims": []}
+        top = [SYNC, chunk("canopen-zh", "SDO"), OMS2_ENV, DEV_SS, BVP_SS]
+        insufficient = json.dumps({"status": "insufficient", "claims": [], "answer_type": "concise"})
+        dev_um = [c for c in CHUNKS.values() if c["doc_id"] == "dev-um-zh"][:2]
+        top3 = [SYNC, chunk("canopen-zh", "SDO"), chunk("canopen-en", "SDO"), *dev_um]
+        q402 = "Using CiA 402 over CAN (not EtherCAT), what is RPDO1 (1600h) sub-index 03h mapped to by default?"
+        return (flow.fixed("ask_product", "1017h 預設值？", abstain)["status"],
+                fake_engine(lambda p: top, insufficient)._ask_fact("同步報文的 Vendor ID 是多少？")["status"],
+                bool(series_check.verdict("1400h～1403h 的 Sub-index 02h 傳輸型態由哪個參數決定？")["differs"]),
+                infer_scope.infer(fake_engine(lambda p: top3, None), "q")["gate"],
+                server.question_search_route(RULE.route(q402), q402))
+
+    def test_absent_is_on_and_zero_is_the_pre_s1_behaviour(self):
+        with patch.dict(os.environ):
+            os.environ.pop("DEXRAG_S1", None)
+            self.assertTrue(mvp4.s1_on())
+            absent = self.sites()
+        with patch.dict(os.environ, ON):
+            on = self.sites()
+        with patch.dict(os.environ, OFF):
+            self.assertFalse(mvp4.s1_on())
+            off = self.sites()
+        self.assertEqual(absent, on)
+        self.assertEqual(off, ("clarify", "clarify", True, "product_off", ["cia402"]))  # pre-S1, as each OFF case above
+        self.assertEqual(on, ("abstain", "abstain", False, "protocol", ["cia402", "canopen"]))
+
+    def test_the_service_pins_the_switch_absent(self):
+        from deploy.config import ENGINE_ENV_ABSENT, T48
+        self.assertIn("DEXRAG_S1", ENGINE_ENV_ABSENT)
+        self.assertIsNone(T48["env"]["DEXRAG_S1"])

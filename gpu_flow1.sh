@@ -17,7 +17,8 @@
 # cache (index_mvp3/demo_m3_chunks.pt) before the first row, so the first row encodes every chunk anew; the log then
 # records the cache the first row wrote. FLOW1_NEED_MIN: refused when the hard stop is shorter. Nothing else changes.
 # GPU run 1 (FLOW1_RUN1=1, 2026-12-08; with FLOW1_GATE2 rows): cap up to 300 min, and a row's fourth field is its mode:
-#   s1      the row runs with DEXRAG_S1=1 (verify, run and summary; DEXRAG_S1 is unset for every other row);
+#   s1      the row runs with DEXRAG_S1=1 (verify, run and summary); every other row of a run1 session runs with
+#           DEXRAG_S1=0 (S4, 2026-12-09: unset is now the shipped S1 on, so run1's 'S1 off' rows say it);
 #   tNN[rr] S3: vLLM is stopped and started again with the pool of an NN GB card (matrix.py pool: bge-m3 on the CPU,
 #           the reranker on the card and counted in it with rr, outside the pool without), and the row runs with
 #           FLOW1_ENC_DEVICE=cpu FLOW1_RR_DEVICE=cuda. A tier row starts only with FLOW1_TIER_NEED_MIN (default 45)
@@ -253,6 +254,7 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
     elif [ -n "$mode" ]; then
       log "gate2 $name: unknown mode $mode, not started"; continue
     fi
+    if [ -n "${FLOW1_RUN1:-}" ] && [ "$mode" != s1 ]; then ROWENV+=(DEXRAG_S1=0); fi  # run1's S1-off rows, as measured
     ARGS=(--flow)
     [ -z "$sets" ] || ARGS+=(--sets "$ROOT/sealed/$sets")
     [ -z "$think" ] || ARGS+=(--think)

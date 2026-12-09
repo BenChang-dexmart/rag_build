@@ -74,6 +74,13 @@ FACT4_HEADING = os.environ.get("DEXRAG_FACT4_HEADING", "1") == "1"
 FACT4_IDENTIFIER = os.environ.get("DEXRAG_FACT4_IDENTIFIER", "1") == "1"
 
 
+def s1_on() -> bool:
+    """S1 gate (docs/briefs/2026-12-08/spec_s1_gate.md): on unless DEXRAG_S1 is set to something other than 1.
+    Shipped on since S4 (2026-12-09, GPU run 1 met the adoption criteria); DEXRAG_S1=0 is the pre-S1 behaviour.
+    Read at call time (the tests switch it per case)."""
+    return os.environ.get("DEXRAG_S1", "1") == "1"
+
+
 def routes(qs: list[dict]) -> dict[str, list[str]]:
     """Question id -> routed products: the rule analyzer (DEXRAG_ROUTE=rule) or the gemma ID outputs."""
     if RULE:

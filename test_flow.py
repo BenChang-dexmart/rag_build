@@ -159,6 +159,7 @@ class FlowTest(unittest.TestCase):
         self.assertEqual((reply["status"], reply.get("route"), reply["reply"], reply["claims"]),
                          ("answer", "business", reason.routing_reply(q), []))
 
+    @patch.dict(os.environ, {"DEXRAG_S1": "0"})  # the pre-S1 path (S1 is on by default since S4; test_s1_gate.py covers it)
     def test_ask_product_and_handoff_on_a_non_answer_use_the_fact_routes_wordings(self):
         reply, _ = run(ABSTAIN, ctl("ask_product"))
         self.assertEqual((reply["status"], reply["reply"], reply["claims"]), ("clarify", mvp4.CLARIFY["zh"], []))

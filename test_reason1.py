@@ -1600,6 +1600,7 @@ class Reason1Test(unittest.TestCase):
         engine.model_name = "fake"
         engine.llm_model = "fake"
         engine.replay = None
+        engine.call_llm = lambda *a, **k: None  # S1 (on by default since S4) asks the model per group: no reply here
         for q in ("BVP 額定電流多少?", "額定電流多少?"):
             with patch.dict(os.environ, {}, clear=False):
                 os.environ.pop("DEXRAG_REASON", None)
