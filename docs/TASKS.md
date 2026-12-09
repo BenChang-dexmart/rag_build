@@ -5,7 +5,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
-**斷點 2026-12-09 04:00（操作員 12-09 23:00 回來）**：GPU 第 1 場完成（00:23–03:27，約 3.1 h、約 US$10，主機 stopped 已確認）。S1 三條採用條件都成立，已合併 9daf2a6（開關預設仍關）；救回 18、錯誤 8→7、clarify_ok 沒有變壞；開發題 468→487／511。S2 不開發（兩位評審都判「引了另一張表」的 0 題）。S3：CPU 檢索加縮小額度，回覆逐字不變。詳見 `docs/briefs/2026-12-08/gpu_run1.result.md`。下一步 S4 準備：(1) 上線設定把 S1 預設改為開；(2) 修 ev-ss-zh p7 語料並重建索引；(3) 修 g5d-019 答案鍵；(4) Gate-3 啟動模式（只跑一次）；(5) 下次開機取回 run1_gpumem.csv。GPU 一律在 21:30 前停機，或 22:30 以後才開。
+**斷點 2026-12-09 11:15**：S1（9daf2a6）、S5 打包（91a3663）、S4 準備（3cae3ea：S1 預設開、ev-ss-zh p7 語料修正與 s4_index.json、`--gate3` 模式、dry-run 通過）都已合併進 master；g5d-019 答案鍵已修（28988e1）。Gate-3 還沒跑：08:48–11:08 AWS 東京一直缺貨（InsufficientInstanceCapacity）。11:15 操作員「今天先這樣」，重試已停，主機確認 stopped，今天 GPU 0 h。下次：`bash gpu_up.sh HH:MM` 開機成功後，執行 `FLOW1_FETCH=/data/gate3-sealed/run FLOW1_REPO=/data/tmp/dx/s4-gate3 bash /data/tmp/dx/s4-gate3/flow1s2_launch.sh --upd1 --gpu1 --gate3 21:00 180`（白天最晚 18:27 開機；夜間 22:30 以後開）。跑完由 sealed-judge 評分，結果在 repo 外。真主機上還要驗 S5：從零安裝、重開機自動恢復、150 題一致、故障演練。持續缺貨時，建議請 IT 開放東京其他可用區（操作員決定）。上一個斷點（12-09 04:00）：GPU 第 1 場結果見 `docs/briefs/2026-12-08/gpu_run1.result.md`。
 - 死胡同檢查完成：判斷「修正」。合併定稿 `docs/reviews/2026-12-08-dead-end-check-final.md`（Codex 原稿 `…-dead-end-check.md`）。
 - 操作員核准計畫 `docs/PLAN-2026-12-08-golive.md`（終點線＝外部客戶；七條規則；S0–S6）。現在在 S0 收尾；下一步 S1（閘門修正，Opus）與 S2（證據呈現，並行）。
 - F1–F3 原型已存 `eval/proto_nonanswer/f1f3.patch`（基於 5303f10，可乾淨套用到 52921a0；未合併、未審核）。
