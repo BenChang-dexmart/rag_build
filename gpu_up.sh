@@ -7,20 +7,20 @@
 # 3. Waits for SSM Online, opens the ssh tunnel on 127.0.0.1:2222 (systemd unit dexmart-ssh22), waits for ssh.
 # 4. Starts a GPU memory log on the host (/home/ubuntu/gpumem_<date>.csv, every 5 s) so tier claims are measured.
 # Exit: 0 host up and ssh works; 1 gave up on capacity; 2 login expired; 3 other AWS error; 4 ssh never came up.
-# AWS=<path> overrides the aws binary (tests).
+# Tests: put a fake `aws` earlier on PATH. Program names are literal so the CAN guard can read them.
 set -uo pipefail
-AWS=${AWS:-/home/ben/.local/bin/aws}
+PATH="$PATH:/home/ben/.local/bin"   # aws lives here; a test puts a fake aws earlier on PATH
 ID=i-0c69a8517c63b94f1
 A=(--profile isaac --region ap-northeast-1)
 SSHO=(-p 2222 -i ~/.ssh/isaac_gpu -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10)
 UNTIL=$(date -d "${1:-$(date -d '+90 min' +%H:%M)}" +%s) || { echo "gpu_up: bad time '${1:-}'"; exit 3; }
 RETRY_S=${GPU_UP_RETRY_S:-90}
 
-if ! "$AWS" "${A[@]}" sts get-caller-identity >/dev/null 2>&1; then
+if ! aws "${A[@]}" sts get-caller-identity >/dev/null 2>&1; then
   echo "gpu_up: AWS login expired. The operator runs:  aws sso login --profile isaac"; exit 2
 fi
 while :; do
-  out=$("$AWS" "${A[@]}" ec2 start-instances --instance-ids "$ID" \
+  out=$(aws "${A[@]}" ec2 start-instances --instance-ids "$ID" \
         --query 'StartingInstances[0].CurrentState.Name' --output text 2>&1)
   case "$out" in
     pending|running) echo "$(date +%H:%M:%S) gpu_up: host $out"; break ;;
@@ -31,9 +31,9 @@ while :; do
     *) echo "gpu_up: start-instances failed: $out"; exit 3 ;;
   esac
 done
-"$AWS" "${A[@]}" ec2 wait instance-running --instance-ids "$ID" || exit 3
+aws "${A[@]}" ec2 wait instance-running --instance-ids "$ID" || exit 3
 for _ in $(seq 1 60); do
-  s=$("$AWS" "${A[@]}" ssm describe-instance-information --filters "Key=InstanceIds,Values=$ID" \
+  s=$(aws "${A[@]}" ssm describe-instance-information --filters "Key=InstanceIds,Values=$ID" \
       --query 'InstanceInformationList[0].PingStatus' --output text 2>/dev/null)
   [ "$s" = Online ] && break; sleep 5
 done
@@ -41,7 +41,7 @@ tunnel() {
   systemctl --user is-active --quiet dexmart-ssh22 && return
   systemctl --user reset-failed dexmart-ssh22 2>/dev/null
   systemd-run --user --quiet --unit=dexmart-ssh22 --setenv=PATH="$PATH" --setenv=HOME="$HOME" \
-    "$AWS" "${A[@]}" ssm start-session --target "$ID" \
+    /home/ben/.local/bin/aws "${A[@]}" ssm start-session --target "$ID" \
     --document-name AWS-StartPortForwardingSession --parameters 'portNumber=22,localPortNumber=2222'
 }
 for _ in $(seq 1 40); do
