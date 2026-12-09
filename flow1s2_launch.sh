@@ -95,8 +95,9 @@
 #   against the next day's deadline (FLOW1_GATE3 on the host); 21:30-22:30 is refused. Before the upload it also copies
 #   /home/ubuntu/run1_gpumem.csv into gpu_job/run1/ (GPU run 1 left it on the host; a failure is only noted).
 #     bash flow1s2_launch.sh --upd1 --gpu1 --gate3 --dry-run [HH:MM, 21:00] [cap, 180] | --local | [HH:MM deadline, 21:00] [cap minutes, 180]
-# FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FACT_SHA / FLOW1_SCENARIO_SHA / FLOW1_FETCH / FLOW1_GATE2_DIR /
-# FLOW1_GATE3_DIR / FLOW1_RUN1_DIR are for the CPU tests only.
+# FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FACT_SHA / FLOW1_SCENARIO_SHA / FLOW1_GATE2_DIR / FLOW1_GATE3_DIR /
+# FLOW1_RUN1_DIR are for the CPU tests only. FLOW1_FETCH is for the tests, and for --gate3 the PM may also set it to keep
+# the sealed replies outside the repository as the earlier sealed sessions did (FLOW1_FETCH=/data/gate3-sealed/run).
 set -euo pipefail
 UPD1=
 if [ "${1:-}" = --upd1 ]; then

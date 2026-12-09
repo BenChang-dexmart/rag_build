@@ -1905,6 +1905,18 @@ class TestWatcher(unittest.TestCase):
         self.assertEqual((r.returncode, calls(self.d).count("sleep 60")), (1, 1))
         self.assertIn("past 22:05 Taiwan", self.wlog())
 
+    def test_a_night_session_after_2230_is_not_ended_by_the_2205_rule(self):
+        """S4 (2026-12-09): the rule holds 22:05-22:30 only; a --gate3 night session starts at or after 22:30."""
+        for h, m, ends_at_2205 in ((22, 10, True), (22, 40, False), (1, 0, False)):
+            with self.subTest(at=(h, m)):
+                (self.d / "now").write_text(str(tw(h, m)))
+                (self.d / "stub.log").unlink(missing_ok=True)
+                (self.local / "watch.log").unlink(missing_ok=True)
+                r = self.watch(RSYNC_RC="255")  # no connection: only the 30-minute rule may end it after 22:30
+                self.assertEqual(r.returncode, 1)
+                self.assertEqual("past 22:05 Taiwan" in self.wlog(), ends_at_2205, self.wlog())
+                self.assertEqual("no connection for 30 min" in self.wlog(), not ends_at_2205)
+
     def test_once_fetches_what_is_on_the_host_disk_and_says_when_it_could_not(self):
         r = self.watch("--once", STOPPED_AT="999")
         self.assertEqual(r.returncode, 0, r.stdout)
