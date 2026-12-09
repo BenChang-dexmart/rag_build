@@ -179,10 +179,10 @@ CAN_RX = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # case-sensitive:
 
 
 def question_search_route(route: list[str], question: str) -> list[str]:
-    """search_route; with S1 on (spec_s1_gate.md section 3, default off) a question naming CiA 402 and writing CAN or
+    """search_route; with S1 on (spec_s1_gate.md section 3; DEXRAG_S1=0 turns it off) a question naming CiA 402 and writing CAN or
     CANopen also searches the CANopen manual (its chapters 16-17 are CiA 402 over CAN; dev dl-012)."""
     out = search_route(route)
-    if (os.environ.get("DEXRAG_S1") == "1" and "cia402" in out and "canopen" not in out and CAN_RX.search(question)):
+    if (mvp4.s1_on() and "cia402" in out and "canopen" not in out and CAN_RX.search(question)):
         out = out + ["canopen"]
     return out
 
@@ -488,8 +488,8 @@ class DemoEngine:
                 inferred = infer_scope.infer(self, question)
                 if inferred["scope"]:
                     route, passages = list(inferred["families"]), inferred["passages"]
-                elif infer_scope.s1_on() and inferred["gate"] in infer_scope.S1_GATES:
-                    # S1 item 2 (spec_s1_gate.md, default off): no ask-back before the model reads the evidence; every
+                elif mvp4.s1_on() and inferred["gate"] in infer_scope.S1_GATES:
+                    # S1 item 2 (spec_s1_gate.md; DEXRAG_S1=0 turns it off): no ask-back before the model reads the evidence; every
                     # group is searched, the model answers per group and infer_scope.decide picks the reply
                     passages, s1 = infer_scope.s1_passages(self, question)
             if series:  # FT-3a: the rows of a key printed the same in every series say so
@@ -529,8 +529,8 @@ class DemoEngine:
                     ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
                            + "\n" + ans["reply"],  # as reason.ask_live: a "我用 X" reply finds the question again
                            "state": {"pending": question, "candidates": list(inferred["families"]), "inferred": True}}
-                elif not (os.environ.get("DEXRAG_S1") == "1" and inferred["gate"] == "protocol" and ans["status"] == "abstain"):
-                    # the inferred scope gave no answer: the ask-back as before. S1 F1 (spec_s1_gate.md, default off): a
+                elif not (mvp4.s1_on() and inferred["gate"] == "protocol" and ans["status"] == "abstain"):
+                    # the inferred scope gave no answer: the ask-back as before. S1 F1 (spec_s1_gate.md; DEXRAG_S1=0 turns it off): a
                     # model abstain under a protocol scope stays abstain; asking for a model cannot add protocol data
                     ans = mvp4.answer({"id": "live", "question": question}, None, None)
             total_s = time.perf_counter() - t0

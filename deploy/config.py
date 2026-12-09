@@ -24,7 +24,8 @@ SEALED = ("holdout_v3", "holdout_v4", "holdout_v6", "holdout_v7", "gpu-sealed", 
 # field "t48" overrides them key by key, the tables `budget_s` and `env` too.
 ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DEXRAG_GRAPH2", "DEXRAG_GRAPH2_FACT",
                      "DEXRAG_SIBLING", "DEXRAG_LOOKUP", "DEXRAG_FACT4_HEADING", "DEXRAG_FACT4_IDENTIFIER", "DEXRAG_QFILE",
-                     "DEXRAG_SEALED_DIR")  # item 8: every DEXRAG_* the engine reads, pinned absent unless set below
+                     "DEXRAG_SEALED_DIR", "DEXRAG_S1")  # item 8: every DEXRAG_* the engine reads, pinned absent unless set below
+# (DEXRAG_S1 absent = the S1 gate on, the shipped setting since S4, 2026-12-09; mvp4.s1_on)
 # Flow-1 item 7: no mode = auto (the engine picks the flow; it may escalate, so it gets the think budget);
 # general / think stay as evaluation switches that force a path.
 T48_MODES = ("auto", "general", "think")

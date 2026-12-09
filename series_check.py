@@ -25,7 +25,6 @@ from __future__ import annotations
 import collections
 import functools
 import json
-import os
 import re
 
 import lookup_v3
@@ -244,8 +243,8 @@ def verdict(question: str) -> dict | None:
         return None
     res = {k: compare(k) for k in keys}
     differs = [k for k in keys if res[k]["same"] is False]
-    subs = named_subs(question) if os.environ.get("DEXRAG_S1") == "1" else set()
-    if subs:  # S1 F2 (spec_s1_gate.md, default off): the question names sub-index(es); only those decide 'differs'
+    subs = named_subs(question) if mvp4.s1_on() else set()
+    if subs:  # S1 F2 (spec_s1_gate.md; DEXRAG_S1=0 turns it off): the question names sub-index(es); only those decide 'differs'
         differs = [k for k in differs if _differs_on(k, subs) is not False]
     series = list(dict.fromkeys(n for k in differs for n in res[k]["groups"]))
     return {"keys": keys, "differs": differs, "series": series,

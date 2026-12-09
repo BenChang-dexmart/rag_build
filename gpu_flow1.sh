@@ -17,12 +17,15 @@
 # cache (index_mvp3/demo_m3_chunks.pt) before the first row, so the first row encodes every chunk anew; the log then
 # records the cache the first row wrote. FLOW1_NEED_MIN: refused when the hard stop is shorter. Nothing else changes.
 # GPU run 1 (FLOW1_RUN1=1, 2026-12-08; with FLOW1_GATE2 rows): cap up to 300 min, and a row's fourth field is its mode:
-#   s1      the row runs with DEXRAG_S1=1 (verify, run and summary; DEXRAG_S1 is unset for every other row);
+#   s1      the row runs with DEXRAG_S1=1 (verify, run and summary); every other row of a run1 session runs with
+#           DEXRAG_S1=0 (S4, 2026-12-09: unset is now the shipped S1 on, so run1's 'S1 off' rows say it);
 #   tNN[rr] S3: vLLM is stopped and started again with the pool of an NN GB card (matrix.py pool: bge-m3 on the CPU,
 #           the reranker on the card and counted in it with rr, outside the pool without), and the row runs with
 #           FLOW1_ENC_DEVICE=cpu FLOW1_RR_DEVICE=cuda. A tier row starts only with FLOW1_TIER_NEED_MIN (default 45)
 #           left; a pool vLLM cannot load in is "did not load" (out/<row>/tier.json, the vLLM log tail) and the job
 #           goes on. vLLM's other settings (max-model-len 24576, max-num-seqs 8) do not change.
+# Gate-3 (FLOW1_GATE3=1, S4 2026-12-09; with FLOW1_GATE2 rows): a start at or after 22:30 Taiwan takes the deadline as the
+# next day's (the 22:00 auto-stop is then 23.5 h away); the rows carry no mode (S1 as shipped).
 set -euo pipefail
 ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
 export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
@@ -69,6 +72,7 @@ finish() {
   mv "$OUT/DONE.tmp" "$OUT/DONE"
   # the watcher (60 s rounds) fetches DONE while logins still work; a scheduled shutdown would block them (nologin)
   wait_s=$(( 21*3600 + 30*60 - $(tw_seconds) ))
+  [ "$(tw_seconds)" -lt $(( 22*3600 + 30*60 )) ] || wait_s=150  # a night session (after 22:30): the next stop is 22:00 tomorrow
   wait_s=$(( wait_s < 0 ? 0 : (wait_s > 150 ? 150 : wait_s) ))
   sleep "$wait_s"
   sudo shutdown -h now >>"$OUT/log/shutdown.log" 2>&1 || sudo poweroff >>"$OUT/log/shutdown.log" 2>&1
@@ -96,6 +100,8 @@ CAPMAX=195
 [ -z "${FLOW1_SETS:-}" ] || [ -s "$FLOW1_SETS" ] || refuse "the question-set file $FLOW1_SETS is not there"
 # hard stop: the smaller of the cap and the time to the absolute deadline
 LIMIT=$(( 10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - $(tw_seconds) ))
+# Gate-3 (FLOW1_GATE3=1, S4 2026-12-09): a start at or after 22:30 Taiwan runs against the next day's deadline
+if [ -n "${FLOW1_GATE3:-}" ] && [ "$LIMIT" -lt 0 ] && [ "$(tw_seconds)" -ge $(( 22*3600 + 30*60 )) ]; then LIMIT=$(( LIMIT + 86400 )); fi
 LIMIT=$(( LIMIT < 10#$CAP*60 ? LIMIT : 10#$CAP*60 ))
 [ "$LIMIT" -ge 600 ] || refuse "less than 10 min before the $DEADLINE deadline"
 # FLOW1_NEED_MIN (--data1): the launcher's estimate; a shorter hard stop would cut the last rows (refused, shut down)
@@ -253,6 +259,7 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
     elif [ -n "$mode" ]; then
       log "gate2 $name: unknown mode $mode, not started"; continue
     fi
+    if [ -n "${FLOW1_RUN1:-}" ] && [ "$mode" != s1 ]; then ROWENV+=(DEXRAG_S1=0); fi  # run1's S1-off rows, as measured
     ARGS=(--flow)
     [ -z "$sets" ] || ARGS+=(--sets "$ROOT/sealed/$sets")
     [ -z "$think" ] || ARGS+=(--think)

@@ -40,8 +40,8 @@ def infer(engine, question: str) -> dict:
     products = reason._products_from_passages(passages)  # families other than the protocol manuals, >= 2 of the top 5
     protocols = sorted({f for f in top if f in PROTOCOL and top.count(f) >= 2})
     present = {f for f in top if f in PROTOCOL}
-    majority = _protocol_majority(top) if s1_on() else None
-    if majority:  # S1 F3 (spec_s1_gate.md, default off): protocol manuals holding >= 3 of the top 5 go before product_off
+    majority = _protocol_majority(top) if mvp4.s1_on() else None
+    if majority:  # S1 F3 (spec_s1_gate.md; DEXRAG_S1=0 turns it off): protocol manuals holding >= 3 of the top 5 go before product_off
         return {"scope": "+".join(majority), "families": majority, "gate": "protocol",
                 "passages": reason._passages_for_products(passages, majority),
                 "searched": [p.get("chunk_id") for p in passages]}
@@ -59,11 +59,6 @@ def infer(engine, question: str) -> dict:
     return {"scope": "+".join(families), "families": families, "gate": gate,
             "passages": reason._passages_for_products(passages, families),
             "searched": [p.get("chunk_id") for p in passages]}
-
-
-def s1_on() -> bool:
-    """S1 (docs/briefs/2026-12-08/spec_s1_gate.md): one switch, default off; off is HEAD's behaviour."""
-    return os.environ.get("DEXRAG_S1") == "1"
 
 
 def _protocol_majority(top: list) -> list | None:
@@ -86,7 +81,7 @@ def lead(scope: str, gate: str, lang: str) -> str:
             f"（推論）您未寫明型號，依檢索結果推論為 {name} 系列，以下依該系列手冊回答；若您使用其他型號請告知。")
 
 
-# --- S1 item 2 (spec_s1_gate.md section 2, default off): a question that names nothing and that infer() leaves without
+# --- S1 item 2 (spec_s1_gate.md section 2; DEXRAG_S1=0 turns it off): a question that names nothing and that infer() leaves without
 # a scope is answered, asked back or abstained from by the evidence of every group, not by the top five passages.
 # Group (spec F1) = a scope.passage_scope value: a product family, a series chapter of the shared manual, or the empty
 # set (general chapters and protocol manuals) as one group "general". Retrieval keeps them apart (k passages each);

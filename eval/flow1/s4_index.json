@@ -1,0 +1,27 @@
+{
+ "built_at_commit": "638064e",
+ "candidate_chunks_sha256": "bebaea59fa81dd69d481fb40254d3803c3a48d862ad68aaa66cf5bd4dfff25cd",
+ "chunks": 1834,
+ "files": {
+  "index/cases.jsonl": "02a25590146b70d6fdf0073eb430d659fbdda87d6a4d19fefacb48eb70663998",
+  "index/graph1.jsonl": "27123b32e974579e2c6fdb5ebb1a6c2f5f50e7c0c5b32324125739c55c332275",
+  "index/graph_r.jsonl": "be26124967d0e0450e9baba3899a20494c3b1370d6d32f2174bd0a235a42788e",
+  "index/graph_r2.jsonl": "43b4ee46efd9308556feadcdde30d46bfb24f4030d771e8f42cd0da807945fac",
+  "index/lookup_v3.jsonl": "6d6fbf20b7c0913b8dc27727ce8a5b6d44d2ba86ec6219ace18e394757eef586",
+  "index/spec_v3.jsonl": "8fed63a587196d8ddf92d5238fc7901cdaf0c2afb469b5dd11f511b46b26fc68",
+  "index_mvp3/blocks.jsonl": "ca073d9768298aaa2930edc8f4c44a6a5e8a91ad89ae3095d8e169f914c1b103",
+  "index_mvp3/chunks.jsonl": "bebaea59fa81dd69d481fb40254d3803c3a48d862ad68aaa66cf5bd4dfff25cd",
+  "index_mvp3/report.json": "a5fec604e6ab1b9ad13b02577e0341460fddc4b82a44adc35a1a9b066a1f9956"
+ },
+ "lines": {
+  "index/cases.jsonl": 8,
+  "index/graph1.jsonl": 2380,
+  "index/graph_r.jsonl": 2369,
+  "index/graph_r2.jsonl": 817,
+  "index/lookup_v3.jsonl": 5224,
+  "index/spec_v3.jsonl": 303,
+  "index_mvp3/blocks.jsonl": 4748,
+  "index_mvp3/chunks.jsonl": 1834
+ },
+ "note": "S4 Gate-3 (--gate3, 2026-12-09): the derived index of commit 638064e (corpus fix ev-ss-zh p7), rebuilt from scratch in the worktree (corpus_v3/build.py, ingest.py, lookup_v3, spec_v3 (--test ok), cases, graph1, graph_r, graph_r2); against data1_index.json only index_mvp3/{chunks,blocks}.jsonl and report.json differ (1 chunk text, 49 source_sha256); the launcher refuses an index that differs."
+}
