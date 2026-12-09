@@ -192,6 +192,28 @@ class PackContents(Base):
         bad.write_text(json.dumps({k: v for k, v in MODELS.items() if k != "reranker"}))
         self.assertNotEqual(self.pack(models=bad, check=False).returncode, 0)
 
+    def test_proof_file_from_a_sealed_directory_refuses(self):
+        for dirname in ("regress-sealed", "gpu-sealed-v6", "sealed", "holdout_v7"):
+            sd = self.d / dirname
+            sd.mkdir()
+            (sd / "answers.jsonl").write_text("{}")
+            r = self.pack("--proof", str(sd / "answers.jsonl"), check=False)
+            self.assertNotEqual(r.returncode, 0, dirname)
+            self.assertFalse(self.tgz.exists(), dirname)
+        for opt in ("--freeze", "--t48-config"):
+            sd = self.d / "x-sealed"
+            sd.mkdir(exist_ok=True)
+            (sd / "f.json").write_text("{}")
+            self.assertNotEqual(self.pack(opt, str(sd / "f.json"), check=False).returncode, 0, opt)
+
+    def test_symlink_in_data_refuses(self):
+        outside = self.d / "elsewhere.jsonl"
+        outside.write_text("x")
+        (self.data / "index_mvp3" / "link.jsonl").symlink_to(outside)
+        r = self.pack(check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("link", r.stderr)
+
     def test_denied_proof_file_refuses(self):
         p = self.d / "holdout_proof.json"
         p.write_text("{}")
@@ -254,7 +276,7 @@ sys.path.insert(0, str(pathlib.Path(sys.argv[1]).parent)); import fetch_models a
 a = dict(zip(sys.argv[2::2], sys.argv[3::2]))
 def dl(repo_id, revision, cache_dir):
     open('$IA_LOG', 'a').write('download ' + repo_id + '\\n')
-    d = f.snapshot_dir(pathlib.Path(cache_dir), repo_id, revision); d.mkdir(parents=True); (d / 'w.safetensors').write_text('w')
+    d = f.snapshot_dir(pathlib.Path(cache_dir), repo_id, revision); d.mkdir(parents=True, exist_ok=True); (d / 'w.safetensors').write_text('w')
 for r in f.fetch(json.load(open(a['--config'])), pathlib.Path(a['--dest']), dl): print(*r)
 " "$@"
 fi
@@ -387,12 +409,22 @@ class FetchModels(unittest.TestCase):
             def dl(repo_id, revision, cache_dir):
                 calls.append(repo_id)
                 s = f.snapshot_dir(Path(cache_dir), repo_id, revision)
-                s.mkdir(parents=True)
+                s.mkdir(parents=True, exist_ok=True)
                 (s / "w").write_text("w")
             conf = {"models": [{"role": "answer", "id": "o/a", "revision": "r1"}, {"role": "embedding", "id": "o/b", "revision": "r2"}]}
             self.assertEqual([x[1] for x in f.fetch(conf, d, dl)], ["downloaded", "downloaded"])
             self.assertEqual([x[1] for x in f.fetch(conf, d, dl)], ["present", "present"])
             self.assertEqual(calls, ["o/a", "o/b"])
+            def broken(repo_id, revision, cache_dir):  # writes one file, then dies (network lost)
+                s = f.snapshot_dir(Path(cache_dir), repo_id, revision)
+                s.mkdir(parents=True, exist_ok=True)
+                (s / "part").write_text("p")
+                raise OSError("connection lost")
+            conf2 = {"models": [{"role": "answer", "id": "o/d", "revision": "r4"}]}
+            with self.assertRaises(OSError):
+                f.fetch(conf2, d, broken)
+            self.assertEqual([x[1] for x in f.fetch(conf2, d, dl)], ["downloaded"])  # no marker: asked again, not "present"
+            self.assertEqual(calls[-1], "o/d")
             with self.assertRaises(SystemExit):  # a download that leaves nothing behind
                 f.fetch({"models": [{"role": "x", "id": "o/c", "revision": "r3"}]}, d, lambda **k: None)
         finally:
@@ -456,6 +488,14 @@ class Units(unittest.TestCase):
     def test_uptime_unit_wanted_by_multi_user(self):
         cp = unit(INSTALL_DIR / "dexmart-rag-uptime.service")
         self.assertIn("multi-user.target", values(cp, "Install", "WantedBy"))
+
+    def test_nft_unit_loads_only_its_own_table_before_the_network(self):
+        cp = unit(INSTALL_DIR / "dexmart-rag-nft.service")
+        self.assertIn("network-pre.target", values(cp, "Unit", "Before"))
+        self.assertIn("multi-user.target", values(cp, "Install", "WantedBy"))
+        text = (INSTALL_DIR / "dexmart-rag-nft.service").read_text()
+        self.assertNotIn("flush", text.replace("`flush ruleset`", ""))
+        self.assertNotIn("enable nftables.service", (INSTALL_DIR / "install.sh").read_text())
 
     def test_install_sh_syntax_and_flag(self):
         sh = INSTALL_DIR / "install.sh"

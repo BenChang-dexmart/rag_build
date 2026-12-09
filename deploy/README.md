@@ -120,7 +120,7 @@ sudo bash cloudtrial/install_all.sh --pack cloudtrial-<commit12>.tgz --host <nam
 ```
 
 `install_all.sh` is idempotent (second run: no extract, no download, no venv build) and ends in `install.sh --backend t48 --enable-at-boot`:
-vLLM, web, `worker@L3`, the uptime unit, all timers and `nftables.service` are enabled, and the units order themselves after
+vLLM, web, `worker@L3`, the uptime unit, all timers and `dexmart-rag-nft.service` (loads the dexrag outbound rule; the host's own `nftables.service` is left alone) are enabled, and the units order themselves after
 `network-online.target` (web, vLLM) and after vLLM and web (worker). Without `--enable-at-boot` the t48 install only starts the units.
 Not yet run on a real host: see `docs/briefs/2026-12-09/s5_pack.result.md`.
 

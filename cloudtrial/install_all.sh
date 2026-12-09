@@ -62,7 +62,7 @@ dry run (nothing is changed): pack ok, commit $COMMIT
  5. vLLM venv: ${LLMV:-$OPT/venv-llm if present, else built at $OPT/llm-venv-src from the frozen list in the pack}
  6. models of the t48 config into ${HFFROM:-$OPT/hf-download} (only the missing ones)
  7. $STAGE/deploy/install/install.sh --backend t48 --enable-at-boot --host $HOST --ip $IP --subnet $SUBNET
- 8. check: vllm, web, worker@L3, uptime, the timers and nftables are enabled
+ 8. check: vllm, web, worker@L3, uptime, the timers and the nft rule unit are enabled
 PLAN
   exit 0
 fi
@@ -139,14 +139,17 @@ for m in json.load(open(sys.argv[1]))["models"]:
 sys.exit("missing snapshot: " + ", ".join(bad) if bad else 0)' "$CONF" "$HFFROM" || die "a pinned model snapshot is missing"
 
 step "7. deploy/install/install.sh --backend t48 --enable-at-boot"
+# a re-run: install.sh rebuilds the engine cache with one CUDA load (step 9) and its rsync --delete removes the old cache,
+# so the services of an earlier install stop first (install.sh starts them again); a first run finds nothing to stop
+systemctl stop dexmart-rag-worker@L3.service dexmart-rag-web.service dexmart-rag-vllm.service 2>/dev/null || true
 bash "$STAGE/deploy/install/install.sh" --backend t48 --t48-config "$CONF" --llm-venv "$LLMV" --hf-from "$HFFROM" \
   --host "$HOST" --ip "$IP" --subnet "$SUBNET" --src "$STAGE" --enable-at-boot
 
 step "8. every unit enabled at boot"
 BAD=()
-for u in dexmart-rag-vllm.service dexmart-rag-web.service dexmart-rag-worker@L3.service dexmart-rag-uptime.service \
+for u in dexmart-rag-vllm.service dexmart-rag-web.service dexmart-rag-worker@L3.service dexmart-rag-uptime.service dexmart-rag-nft.service \
          dexmart-rag-anchor.timer dexmart-rag-backup.timer dexmart-rag-daily.timer dexmart-rag-docgap-rd.timer \
-         dexmart-rag-docgap-export.timer nftables.service; do
+         dexmart-rag-docgap-export.timer; do
   [[ "$(systemctl is-enabled "$u" 2>/dev/null || true)" == enabled ]] || BAD+=("$u")
 done
 [[ ${#BAD[@]} -eq 0 ]] || die "not enabled: ${BAD[*]}"

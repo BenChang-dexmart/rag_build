@@ -1,0 +1,17 @@
+# CT-3: load the outbound rule for user dexrag (install.sh step 8) at every boot, without the host's nftables.service
+# (its /etc/nftables.conf starts with `flush ruleset`, which would race with ufw's rules). Own table only.
+[Unit]
+Description=Dexmart RAG nftables rule (dexrag outbound: loopback only)
+DefaultDependencies=no
+After=local-fs.target
+Before=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=-/usr/sbin/nft delete table inet dexmart_rag
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/dexmart-rag.nft
+
+[Install]
+WantedBy=multi-user.target

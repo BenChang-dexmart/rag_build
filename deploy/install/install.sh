@@ -253,8 +253,8 @@ table inet dexmart_rag {
 EOF
 nft -f /etc/nftables.d/dexmart-rag.nft
 grep -q dexmart-rag.nft /etc/nftables.conf 2>/dev/null || echo 'include "/etc/nftables.d/dexmart-rag.nft"' >> /etc/nftables.conf
-# the rule lives in /etc/nftables.conf: without nftables.service enabled it is gone after a reboot (CT-3)
-if [[ $BOOT -eq 1 ]]; then systemctl enable nftables.service; fi
+# the rule is loaded at boot by dexmart-rag-nft.service (step 10, --enable-at-boot): enabling the host's nftables.service
+# instead would run its `flush ruleset` in no fixed order against ufw's rules
 
 if [[ "$BACKEND" == t48 ]]; then
 step "9. warm load (the engine writes its encode cache), then the t48 release, current symlink"
@@ -289,7 +289,7 @@ if [[ "$BACKEND" == t48 ]]; then
   install -m 0644 "$APP"/deploy/install/t48/*.service /etc/systemd/system/
   install -m 0755 "$APP/deploy/install/dexrag-ctl" /usr/local/bin/dexrag-ctl
   systemctl daemon-reload
-  T48_UNITS=(dexmart-rag-vllm.service dexmart-rag-web.service dexmart-rag-worker@L3.service dexmart-rag-anchor.timer
+  T48_UNITS=(dexmart-rag-nft.service dexmart-rag-vllm.service dexmart-rag-web.service dexmart-rag-worker@L3.service dexmart-rag-anchor.timer
     dexmart-rag-backup.timer dexmart-rag-daily.timer dexmart-rag-docgap-rd.timer dexmart-rag-docgap-export.timer)
   if [[ $BOOT -eq 1 ]]; then  # CT-3: the uptime unit writes the boot / shutdown lines the trial report reads
     systemctl enable --now "${T48_UNITS[@]}" dexmart-rag-uptime.service
@@ -305,7 +305,7 @@ systemctl daemon-reload
 systemctl enable --now dexmart-rag-web.service dexmart-rag-anchor.timer dexmart-rag-worker-start.timer \
   dexmart-rag-worker-stop.timer dexmart-rag-worker-kill.timer dexmart-rag-backup.timer dexmart-rag-daily.timer \
   dexmart-rag-docgap-rd.timer dexmart-rag-docgap-export.timer
-if [[ $BOOT -eq 1 ]]; then systemctl enable --now dexmart-rag-uptime.service; fi
+if [[ $BOOT -eq 1 ]]; then systemctl enable --now dexmart-rag-nft.service dexmart-rag-uptime.service; fi
 
 step "done"
 cat <<EOF

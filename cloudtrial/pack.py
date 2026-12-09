@@ -33,7 +33,7 @@ from pathlib import Path, PurePosixPath
 SCHEMA = 1
 ROLES = ("answer", "embedding", "reranker")  # deploy.release.T48_ROLES
 DENY = re.compile(
-    r"holdout_|-sealed|sealed[-_]|(^|/)reviews/|\.pdf$|\.step$|"          # sealed sets, review texts, source manuals
+    r"holdout_|sealed|(^|/)reviews/|\.pdf$|\.step$|"          # sealed sets, review texts, source manuals
     r"(^|/)\.env(\.|$)|\.pem$|\.key$|(^|/)id_[rd]sa|(^|/)credentials|"    # secrets
     r"(^|/)accounts-[^/]*\.txt$|(^|/)roster[^/]*\.csv$|\.bak(-|$)|\.swp$|"  # account lists, backups
     r"(^|/)\.git(/|$)|(^|/)\.venv/|(^|/)__pycache__/|\.pyc$", re.I)
@@ -104,6 +104,8 @@ def data_files(root: Path, paths) -> dict[str, Path]:
             raise SystemExit(f"pack: data path {s} does not exist under {root}")
         for f in sorted([p] if p.is_file() else p.rglob("*")):
             rel = f.relative_to(root)
+            if f.is_symlink():
+                raise SystemExit(f"pack: data file {rel} is a link; refusing")
             if not f.is_file() or f.name.endswith(".tmp") or any(x.startswith(".") or x == "__pycache__" for x in rel.parts):
                 continue
             key = rel.as_posix()
@@ -154,8 +156,8 @@ def build(a) -> int:
     for k, p in meta.items():
         if not p.is_file():
             raise SystemExit(f"pack: {p} is not a file")
-        if denied(k) or denied(p.name):
-            raise SystemExit(f"pack: {p.name} matches the deny list; refusing")
+        if denied(k) or denied(str(p.resolve())) or denied(str(p)):  # the source path counts, not only the file name
+            raise SystemExit(f"pack: {p} matches the deny list; refusing")
         files[k] = p
     files["deploy/.source_commit"] = (commit + "\n").encode()
     files["meta/models.json"] = (json.dumps(models, indent=1, sort_keys=True) + "\n").encode()
