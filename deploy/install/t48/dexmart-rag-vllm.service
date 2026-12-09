@@ -4,7 +4,8 @@
 # the same flags gpu_demo.sh gives `vllm serve` for the DEMO service.
 [Unit]
 Description=Dexmart RAG vLLM (Prod-1 t48, loopback only)
-After=network-online.target
+After=network-online.target local-fs.target
+Wants=network-online.target
 
 [Service]
 User=dexrag
@@ -35,3 +36,6 @@ InaccessiblePaths=-/var/lib/dexmart-rag/logs -/var/lib/dexmart-rag-handoff -/var
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 CapabilityBoundingSet=
 AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
