@@ -4,7 +4,8 @@
 # search worker unit of the same name.
 [Unit]
 Description=Dexmart RAG worker %i (Prod-1 t48)
-After=dexmart-rag-web.service dexmart-rag-vllm.service
+After=network-online.target dexmart-rag-web.service dexmart-rag-vllm.service
+Wants=dexmart-rag-web.service dexmart-rag-vllm.service
 
 [Service]
 User=dexrag
@@ -33,3 +34,6 @@ InaccessiblePaths=-/var/lib/dexmart-rag-export -/data/backup/dexmart-rag
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 CapabilityBoundingSet=
 AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

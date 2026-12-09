@@ -108,6 +108,22 @@ Releases and rollback:
 - `python -m deploy.release build`, run the smoke set on a side port, then `python -m deploy.release switch <id>` and restart.
 - To roll back, run `switch` with the previous id (the `previous` symlink) and restart the services.
 
+## Pack and one-command install (S5, Cloud-Trial-1 CT-1 / CT-2 / CT-3)
+
+```bash
+# on a development machine: one tarball for one commit (committed files only; sealed sets, reviews, PDFs, eval questions, secrets never enter)
+bash cloudtrial/pack.sh <commit> --models <t48-config or {role: [id, revision]} JSON> --out <dir> [--freeze venv-llm.freeze.txt] [--t48-config FILE]
+bash cloudtrial/pack.sh --check <dir>/cloudtrial-<commit12>.tgz        # recompute every sha256, deny list, whitelist
+
+# on the host, as root (the NVIDIA driver must already work; it is not installed here)
+sudo bash cloudtrial/install_all.sh --pack cloudtrial-<commit12>.tgz --host <name> --ip <IP> --subnet <CIDR> [--web-port N]
+```
+
+`install_all.sh` is idempotent (second run: no extract, no download, no venv build) and ends in `install.sh --backend t48 --enable-at-boot`:
+vLLM, web, `worker@L3`, the uptime unit, all timers and `dexmart-rag-nft.service` (loads the dexrag outbound rule; the host's own `nftables.service` is left alone) are enabled, and the units order themselves after
+`network-online.target` (web, vLLM) and after vLLM and web (worker). Without `--enable-at-boot` the t48 install only starts the units.
+Not yet run on a real host: see `docs/briefs/2026-12-09/s5_pack.result.md`.
+
 ## Operator items (spec item 37; raised only when blocking)
 
 - **O1** pilot users, and whether IT must consent to the 8443 LAN port (blocks 1b)

@@ -8,10 +8,13 @@
 #   sudo deploy/install/install.sh --backend t48 --t48-config FILE --llm-venv DIR --hf-from HUB \
 #        --host <name> --ip <IP> --subnet <CIDR> --src <clean checkout, or a pack with deploy/.source_commit> [--dry-run]
 #
+# --enable-at-boot (CT-3, either backend): `systemctl enable` the services and timers so that they come back after a reboot
+# (default on t48: started, not enabled; the search backend enables its units either way). cloudtrial/install_all.sh passes it.
+#
 set -euo pipefail
 
 SRC=/data/Dexmart/rag
-HOST=""; IP=""; SUBNET=""; BACKEND=search; T48_CONFIG=""; LLM_VENV=""; HF_FROM=""; DRY=0
+HOST=""; IP=""; SUBNET=""; BACKEND=search; T48_CONFIG=""; LLM_VENV=""; HF_FROM=""; DRY=0; BOOT=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --host) HOST="$2"; shift 2;;
@@ -22,6 +25,7 @@ while [[ $# -gt 0 ]]; do
     --t48-config) T48_CONFIG="$2"; shift 2;;
     --llm-venv) LLM_VENV="$2"; shift 2;;
     --hf-from) HF_FROM="$2"; shift 2;;
+    --enable-at-boot) BOOT=1; shift;;
     --dry-run) DRY=1; shift;;
     *) echo "unknown argument $1" >&2; exit 2;;
   esac
@@ -52,7 +56,7 @@ dry run, backend t48, source $SRC (nothing is changed)
  7. TLS for $HOST / $IP
  8. firewall: $PORT from $SUBNET; nftables: dexrag outbound loopback only (web port $PORT: DEXRAG_PORT)
  9. warm load of the engine as dexrag (writes index_mvp3/demo_m3_chunks.pt), then release build --backend t48 + switch
-10. units: web, vLLM, t48 worker, anchor / backup / daily / docgap timers; started, not enabled at boot
+10. units: web, vLLM, t48 worker, uptime, anchor / backup / daily / docgap timers; started; $([[ $BOOT -eq 1 ]] && echo "enabled at boot (--enable-at-boot)" || echo "not enabled at boot (pass --enable-at-boot)")
 PLAN
   else
     echo "dry run, backend search, source $SRC: steps 1-10 as written below (nothing is changed)"
@@ -249,6 +253,8 @@ table inet dexmart_rag {
 EOF
 nft -f /etc/nftables.d/dexmart-rag.nft
 grep -q dexmart-rag.nft /etc/nftables.conf 2>/dev/null || echo 'include "/etc/nftables.d/dexmart-rag.nft"' >> /etc/nftables.conf
+# the rule is loaded at boot by dexmart-rag-nft.service (step 10, --enable-at-boot): enabling the host's nftables.service
+# instead would run its `flush ruleset` in no fixed order against ufw's rules
 
 if [[ "$BACKEND" == t48 ]]; then
 step "9. warm load (the engine writes its encode cache), then the t48 release, current symlink"
@@ -275,7 +281,7 @@ fi
 step "10. systemd units and timers"
 if [[ "$BACKEND" == t48 ]]; then
   # No worker start / stop / kill timers (no service window); the t48 worker unit replaces the search one; vLLM added.
-  # Started, not enabled: the GPU host is a shared workstation; enabling is a go-live step.
+  # Started, not enabled unless --enable-at-boot (CT-3): the GPU host may be a shared workstation.
   for f in "$APP"/deploy/install/*.service "$APP"/deploy/install/*.timer; do
     case "$(basename "$f")" in dexmart-rag-worker-*) continue;; esac
     install -m 0644 "$f" /etc/systemd/system/
@@ -283,8 +289,13 @@ if [[ "$BACKEND" == t48 ]]; then
   install -m 0644 "$APP"/deploy/install/t48/*.service /etc/systemd/system/
   install -m 0755 "$APP/deploy/install/dexrag-ctl" /usr/local/bin/dexrag-ctl
   systemctl daemon-reload
-  systemctl start dexmart-rag-vllm.service dexmart-rag-web.service dexmart-rag-worker@L3.service dexmart-rag-anchor.timer \
-    dexmart-rag-backup.timer dexmart-rag-daily.timer dexmart-rag-docgap-rd.timer dexmart-rag-docgap-export.timer
+  T48_UNITS=(dexmart-rag-nft.service dexmart-rag-vllm.service dexmart-rag-web.service dexmart-rag-worker@L3.service dexmart-rag-anchor.timer
+    dexmart-rag-backup.timer dexmart-rag-daily.timer dexmart-rag-docgap-rd.timer dexmart-rag-docgap-export.timer)
+  if [[ $BOOT -eq 1 ]]; then  # CT-3: the uptime unit writes the boot / shutdown lines the trial report reads
+    systemctl enable --now "${T48_UNITS[@]}" dexmart-rag-uptime.service
+  else
+    systemctl start "${T48_UNITS[@]}"
+  fi
   step "done (t48)"
   exit 0
 fi
@@ -294,6 +305,7 @@ systemctl daemon-reload
 systemctl enable --now dexmart-rag-web.service dexmart-rag-anchor.timer dexmart-rag-worker-start.timer \
   dexmart-rag-worker-stop.timer dexmart-rag-worker-kill.timer dexmart-rag-backup.timer dexmart-rag-daily.timer \
   dexmart-rag-docgap-rd.timer dexmart-rag-docgap-export.timer
+if [[ $BOOT -eq 1 ]]; then systemctl enable --now dexmart-rag-nft.service dexmart-rag-uptime.service; fi
 
 step "done"
 cat <<EOF

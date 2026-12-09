@@ -2,6 +2,7 @@
 [Unit]
 Description=Dexmart RAG web (Deploy-1)
 After=network-online.target
+Wants=network-online.target
 
 [Service]
 User=dexrag
