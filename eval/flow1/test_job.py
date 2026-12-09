@@ -331,6 +331,22 @@ class TestJob(unittest.TestCase):
                            "cpu_ret_t24:cpu_ret.json::t24")
         self.assertEqual(len(env), 2, self.log())  # each row's restart moves the clock by 10 s only: both start
 
+    def test_gate3_a_start_after_2230_runs_to_the_next_days_deadline_and_the_finish_still_waits_for_the_watcher(self):
+        r = self.job("21:00", "180", now=(22, 40), FLOW1_GATE3="1", FLOW1_FLOW="1", FLOW1_GATE2="1",
+                     FLOW1_ROWS="g3_facts:g3_facts.json:,old_off:old.json:")
+        self.assertEqual(r.returncode, 0, self.log())
+        self.assertIn("hard stop in 10800s", self.log())  # the cap, not the 21:00 behind the clock
+        env = (self.root / "rowenv.log").read_text().splitlines()
+        self.assertEqual(env, [f"{self.root}/sealed/g3_facts.json S1= ENC= RR=", f"{self.root}/sealed/old.json S1= ENC= RR="])
+        self.assertIn("sleep 150", calls(self.d))  # after 22:30: the watcher gets its two rounds
+        self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
+        for now, env in (((22, 40), {}), ((22, 10), {"FLOW1_GATE3": "1"}), ((21, 45), {"FLOW1_GATE3": "1"})):
+            with self.subTest(now=now, env=env):  # other modes, and gate3 inside 21:30-22:30: refused
+                r = self.job("21:00", "180", now=now, **env)
+                self.assertIn("refused: less than 10 min before the 21:00 deadline", self.log())
+                self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x])
+                self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
+
     def test_run1_modes_need_flow1_run1_and_a_known_mode_and_the_cap_goes_to_300_only_there(self):
         r = self.job("21:00", "195", FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_ROWS="dev:::s1,x:x.json::t32rr")
         self.assertEqual(r.returncode, 0, self.log())
@@ -1311,6 +1327,118 @@ class TestLauncherRun1(unittest.TestCase):
         self.assertIn("run1 dry run refused", r.stdout)
 
 
+G3_ROWS = "g3_facts:g3_facts.json:,old_off:old.json:"
+
+
+class TestLauncherGate3(unittest.TestCase):
+    """flow1s2_launch.sh --upd1 --gpu1 --gate3 (S4 Gate-3 acceptance, 2026-12-09): --final1's checks, the Gate-3 facts and
+    the old pair, no dev row, the s4 index proof, night starts after 22:30."""
+    launch = TestLauncherS2.launch
+    tearDown = TestLauncherData1.tearDown
+    py = TestLauncherData1.py
+    stopped = TestLauncherData1.stopped
+
+    def setUp(self):
+        TestLauncherFinal1.setUp(self)
+        g3 = self.d / "gate3-sealed"
+        g3.mkdir()
+        self.g3f = g3 / "facts.jsonl"
+        self.g3f.write_text("".join(json.dumps({"id": f"g{i}", "question": "invented gate3", "type": "fact"}) + "\n"
+                                    for i in range(5)))
+        (g3 / "simple.jsonl").write_text('{"id": "s", "question": "invented simple"}\n')
+        proof = self.repo / "eval" / "flow1" / "s4_index.json"
+        proof.unlink()
+        proof.write_text((self.repo / "eval" / "flow1" / "data1_index.json").read_text())
+        self.run1dir = self.d / "run1"
+        self.env |= {"FLOW1_GATE3_DIR": str(g3), "FLOW1_RUN1_DIR": str(self.run1dir)}
+
+    def test_gate3_rows_facts_then_the_old_pair_thinking_off_no_dev_row_and_the_files_travel_to_sealed(self):
+        r, c = self.launch("--upd1", "--gpu1", "--gate3", "21:00", "180")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("gate3 estimate: 9 questions -> 3 min + 20", r.stdout)  # 5 Gate-3 + 3 mvp10 + 1 scenario
+        self.assertIn("g3_facts: 5 questions", r.stdout)  # counts only
+        self.assertNotIn("invented", r.stdout + r.stderr)
+        self.assertIn("index = s4_index.json", r.stdout)
+        check, gpumem, scp, start = (x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertIn("/home/ubuntu/gate3/out/job.lock", check)
+        self.assertTrue(gpumem.endswith(f"ubuntu@127.0.0.1:/home/ubuntu/run1_gpumem.csv {self.run1dir}/"), gpumem)
+        tmp = self.d / "tmp"
+        up = (f"{tmp}/flow1_job.tgz {tmp}/engine.tgz {tmp}/upd1_index.tgz {tmp}/data1_index.sha256 "
+              f"{tmp}/sets/g3_facts.json {tmp}/sets/old.json {self.fact} {self.scen} {self.g3f}")
+        self.assertTrue(scp.endswith(up + " ubuntu@127.0.0.1:/home/ubuntu/"), scp)
+        self.assertNotIn("simple", scp + start)
+        oks = f"--sealed-ok {self.fact}={self.sha[self.fact]} --sealed-ok {self.scen}={self.sha[self.scen]} --gate3-facts {self.g3f}"
+        checks = self.py(c, "upload_check.py")
+        self.assertEqual(len(checks), 2)
+        self.assertTrue(all(x.endswith(f"--host /home/ubuntu/gate3 {oks} -- {up}") for x in checks), checks)
+        self.assertEqual(json.loads((tmp / "sets" / "g3_facts.json").read_text()),
+                         [["g3_facts", "/home/ubuntu/gate3/sealed/facts.jsonl"]])
+        order = ["mkdir -m 700 sealed", "mv g3_facts.json old.json mvp10_holdout.jsonl questions.jsonl facts.jsonl "
+                 "/home/ubuntu/gate3/sealed/", "chmod 600 sealed/*", "sha256sum --quiet -c /home/ubuntu/data1_index.sha256",
+                 f"FLOW1_GATE2=1 FLOW1_ROWS={G3_ROWS} FLOW1_DATA1=1 FLOW1_FINAL1=1 FLOW1_GATE3=1 FLOW1_NEED_MIN=23 "
+                 "setsid nohup bash gpu_flow1.sh '21:00' '180'"]
+        self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
+        self.assertIn("rm -f /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl /home/ubuntu/facts.jsonl; ", start)
+        self.assertNotIn("s1", start.split("FLOW1_ROWS=")[1].split()[0])  # no row mode: S1 as shipped
+        self.assertNotIn("think", start.split("FLOW1_ROWS=")[1].split()[0])
+        self.assertIn("--index-proof eval/flow1/s4_index.json", self.py(c, "matrix.py pack")[0])
+        self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/gate3/out", c)
+        r, c = self.launch("--upd1", "--gpu1", "--gate3", "21:00", "180", SCP_RC="1")  # every scp fails: gpumem only noted
+        self.assertIn("run1_gpumem.csv not fetched", r.stdout)
+        self.assertEqual(r.returncode, 1)
+        self.assertTrue(self.stopped(c, r))
+
+    def test_gate3_refuses_other_sealed_parts_another_gate3_path_and_the_2130_2230_gap_without_connecting(self):
+        sealed = self.d / "truth1_input.jsonl"
+        sealed.write_text('{"id": "s1"}\n')
+        for args, kw in ((("--upd1", "--gpu1", "--gate3", "--sealed", "21:00", "180"), {}),
+                         (("--upd1", "--gate2", "--gpu1", "--gate3", "21:00", "180"), {}),
+                         (("--upd1", "--gate3", "21:00", "180"), {}),
+                         (("--upd1", "--gpu1", "--gate3", "21:00", "180"), {"TRUTH1_SEALED": str(sealed)}),
+                         (("--upd1", "--gpu1", "--gate3", "21:15", "180"), {}),
+                         (("--upd1", "--gpu1", "--gate3", "21:00", "241"), {})):
+            with self.subTest(args=args, kw=kw):
+                r, c = self.launch(*args, **kw)
+                self.assertEqual((r.returncode, c), (2, []), r.stdout + r.stderr)
+        r, _ = self.launch("--upd1", "--gpu1", "--gate3", "--sealed", "21:00", "180")
+        self.assertIn("--gate3 carries the Gate-3 facts and the old sealed pair only", r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--gate3", "--dry-run", FLOW1_TMP="", FLOW1_FACT="", FLOW1_SCENARIO="",
+                           FLOW1_FACT_SHA="", FLOW1_SCENARIO_SHA="")  # outside the tests: only /data/gate3-sealed
+        self.assertEqual((r.returncode, c), (2, []))
+        self.assertIn("--gate3 runs on /data/gate3-sealed/facts.jsonl only", r.stdout)
+        for now in ((21, 40), (22, 20)):  # the 22:00 auto-stop: no start between 21:30 and 22:30
+            with self.subTest(now=now):
+                r, c = self.launch("--upd1", "--gpu1", "--gate3", "21:00", "180", now=now)
+                self.assertEqual((r.returncode, c), (1, []), r.stdout)
+                self.assertIn("nothing was sent to the host", r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--gate3", "21:00", "180", GIT_MISSING="s4_index.json")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("the index proof eval/flow1/s4_index.json is not a file HEAD tracks", r.stdout)
+        self.assertTrue(self.stopped(c, r))
+
+    def test_gate3_a_night_start_after_2230_runs_to_the_next_days_deadline(self):
+        r, c = self.launch("--upd1", "--gpu1", "--gate3", "21:00", "180", now=(22, 35))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("gpu_flow1.sh '21:00' '180'", [x for x in c if x.startswith("ssh ")][-1])
+        r, c = self.launch("--upd1", "--gpu1", "--final1", "21:00", "180", now=(22, 35))  # --final1 is unchanged
+        self.assertEqual((r.returncode, c), (1, []))
+
+    def test_gate3_dry_run_prints_the_day_and_night_boot_times_and_sends_nothing(self):
+        r, c = self.launch("--upd1", "--gpu1", "--gate3", "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("gate3: the job must start by 20:37 Taiwan (deadline 21:00, 23 min needed); start the host by 20:27", r.stdout)
+        self.assertIn("gate3: night: start the host at or after 22:30 Taiwan; started at 22:30 the job ends by about 23:03; "
+                      "the latest boot of that night window is 20:27 the next day (deadline 21:00)", r.stdout)
+        self.assertIn("host: first (read-only): /home/ubuntu/run1_gpumem.csv", r.stdout)
+        self.assertIn(f"FLOW1_ROWS={G3_ROWS} FLOW1_DATA1=1 FLOW1_FINAL1=1 FLOW1_GATE3=1 FLOW1_NEED_MIN=23", r.stdout)
+        self.assertIn("gate3 dry run passed", r.stdout)
+        self.assertIn("--gate3-facts", self.py(c, "upload_check.py")[0])
+        self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "setsid", "env")])
+        r, c = self.launch("--upd1", "--gpu1", "--gate3", "--dry-run", now=(20, 40))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("gate3 dry run refused", r.stdout)
+
+
 class TestRun1Engine(unittest.TestCase):
     """matrix.py pool_util / build_engine (GPU run 1 S3 rows: bge-m3 on the CPU), with invented engine parts."""
 
@@ -1529,6 +1657,34 @@ class TestUploadCheck(unittest.TestCase):
         bad = self.d / "dev_bad.json"
         bad.write_text(json.dumps([["x", "/data/mvp10-sealed/mvp10_holdout.jsonl"]]))
         self.assertTrue([b for b in self.check(bad) if "not a sets file" in b])
+
+    def test_gate3_facts_travel_only_by_their_exact_path_and_nothing_else_of_gate3(self):
+        """--gate3 (S4, 2026-12-09): facts.jsonl of a gate3-sealed folder, by exact path; simple / advanced and Gate-2
+        stay refused; a sets file may point at <host>/sealed/facts.jsonl only then."""
+        g3 = self.d / "gate3-sealed"
+        g3.mkdir()
+        for n in ("facts.jsonl", "simple.jsonl"):
+            (g3 / n).write_text('{"id": "x", "question": "invented"}\n')
+        sets = self.d / "g3_facts.json"
+        sets.write_text(json.dumps([["g3_facts", "/home/ubuntu/gate3/sealed/facts.jsonl"]]))
+        ok = str((g3 / "facts.jsonl").resolve())
+        files = [f for f in sorted(self.up.iterdir()) if f.name != "dev_sel.json"]  # its host is data1
+        chk = lambda extra, g=ok: self.uc.check(files + extra, self.commit, "/home/ubuntu/gate3", self.repo, None, g)
+        self.assertEqual(chk([g3 / "facts.jsonl", sets]), [])
+        self.assertTrue([b for b in chk([g3 / "simple.jsonl"]) if "names gate2 / gate3 / sealed" in b])
+        self.assertTrue([b for b in chk([sets], None) if "not a sets file" in b])  # without the flag: refused
+        self.assertTrue([b for b in chk([g3 / "facts.jsonl"], None) if "names gate2 / gate3 / sealed" in b])
+        self.assertTrue([b for b in chk([g3 / "simple.jsonl"], str(g3 / "simple.jsonl")) if "--gate3-facts is" in b])
+        g2 = self.d / "gate2-sealed"
+        g2.mkdir()
+        (g2 / "facts.jsonl").write_text("{}\n")
+        self.assertTrue([b for b in chk([g2 / "facts.jsonl"], str(g2 / "facts.jsonl")) if "--gate3-facts is" in b])
+        r = subprocess.run(["python3", str(REPO / "eval/flow1/upload_check.py"), "--commit", self.commit, "--host",
+                            "/home/ubuntu/gate3", "--repo", str(self.repo), "--gate3-facts", str(g3 / "facts.jsonl"), "--",
+                            *files, g3 / "facts.jsonl", sets], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("the Gate-3 facts file at its exact path", r.stdout)
+        self.assertNotIn("invented", r.stdout + r.stderr)
 
 
     def test_index_proof_write_refuses_a_commit_that_is_not_head(self):
