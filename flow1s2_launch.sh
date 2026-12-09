@@ -85,8 +85,18 @@
 #   start on the host only with their own estimate left (FLOW1_TIER_NEED_MIN; R4 is cut first). --dry-run prints the
 #   latest boot for all four rows and for R1 + R2 only.
 #     bash flow1s2_launch.sh --upd1 --gpu1 --run1 --dry-run [HH:MM, 21:00] [cap, 270] | --local | [HH:MM deadline, 21:00] [cap minutes, 270]
-# FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FACT_SHA / FLOW1_SCENARIO_SHA / FLOW1_FETCH / FLOW1_GATE2_DIR are for
-# the CPU tests only.
+#   Gate-3 acceptance (--upd1 --gpu1 --gate3, S4, 2026-12-09, docs/briefs/2026-12-09/gpu_gate3.plan.md; run ONCE): --final1
+#   with every check (index proof tracked at HEAD, default eval/flow1/s4_index.json; host sha256sum -c; the old pair pinned
+#   by path and sha256; upload_check before the host and again before scp; refusals stop the host; FLOW1_NEED_MIN), but
+#   no dev row: rows g3_facts (/data/gate3-sealed/facts.jsonl, by its exact path; simple / advanced never travel), then
+#   old_off (mvp10 + flow1 scenario: guards only); thinking off; no row mode (S1 as shipped: DEXRAG_S1 absent = on);
+#   model and the 48 GB pool as run1 R1. Root /home/ubuntu/gate3, fetched to /data/Dexmart/rag/gpu_job/gate3/ (gitignored,
+#   700). Host window: a day start ends by the deadline (21:00 at the latest); a start at or after 22:30 Taiwan runs
+#   against the next day's deadline (FLOW1_GATE3 on the host); 21:30-22:30 is refused. Before the upload it also copies
+#   /home/ubuntu/run1_gpumem.csv into gpu_job/run1/ (GPU run 1 left it on the host; a failure is only noted).
+#     bash flow1s2_launch.sh --upd1 --gpu1 --gate3 --dry-run [HH:MM, 21:00] [cap, 180] | --local | [HH:MM deadline, 21:00] [cap minutes, 180]
+# FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FACT_SHA / FLOW1_SCENARIO_SHA / FLOW1_FETCH / FLOW1_GATE2_DIR /
+# FLOW1_GATE3_DIR / FLOW1_RUN1_DIR are for the CPU tests only.
 set -euo pipefail
 UPD1=
 if [ "${1:-}" = --upd1 ]; then
@@ -133,7 +143,8 @@ DATA1=  # the Data-Fix-1 session (--data1)
 FINAL1=  # the final regression (--final1): --data1 + the old sealed pair
 PRE1=  # the dev-only pretest (--pre1): --data1 + three new dev sets, nothing sealed
 RUN1=  # GPU run 1 (--run1): --pre1's rows with S1 on, dev_sibling2, two S3 tier rows; nothing sealed
-if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ] || [ "${1:-}" = --pre1 ] || [ "${1:-}" = --run1 ]; then
+GATE3=  # Gate-3 acceptance (--gate3): --final1's checks; Gate-3 facts + the old pair, no dev row
+if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ] || [ "${1:-}" = --pre1 ] || [ "${1:-}" = --run1 ] || [ "${1:-}" = --gate3 ]; then
   if [ -z "$GPU1" ] || [ -n "$DEV2" ]; then
     echo "launch refused: $1 runs with --upd1 --gpu1 only (bash flow1s2_launch.sh --upd1 --gpu1 $1 ...)"
     exit 2
@@ -142,6 +153,7 @@ if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ] || [ "${1:-}" = --pre1 ] ||
   if [ "$1" = --final1 ]; then FINAL1=1; fi
   if [ "$1" = --pre1 ]; then PRE1=1; fi
   if [ "$1" = --run1 ]; then PRE1=1 RUN1=1; fi  # --pre1 and everything it checks, plus the rows below
+  if [ "$1" = --gate3 ]; then FINAL1=1 GATE3=1; fi  # --final1 and everything it checks; its own rows below
   shift
 fi
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
@@ -166,7 +178,9 @@ if [ -n "$DEV2" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SEA
   exit 2
 fi
 if [ -n "$DATA1" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SEALED:-}" ]; }; then  # every flag is parsed
-  if [ -n "$FINAL1" ]; then
+  if [ -n "$GATE3" ]; then
+    echo "launch refused: --gate3 carries the Gate-3 facts and the old sealed pair only (no --gate2, --sealed or TRUTH1_SEALED)"
+  elif [ -n "$FINAL1" ]; then
     echo "launch refused: --final1 carries the old sealed pair only (no --gate2, --sealed or TRUTH1_SEALED)"
   elif [ -n "$PRE1" ]; then
     echo "launch refused: --$([ -n "$RUN1" ] && echo run1 || echo pre1) carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
@@ -181,6 +195,7 @@ SCEN0=/data/flow1-sealed/scenario/questions.jsonl
 FACT=${FLOW1_FACT:-$FACT0}
 SCEN=${FLOW1_SCENARIO:-$SCEN0}
 G2=${FLOW1_GATE2_DIR:-/data/gate2-sealed}
+G3F=${FLOW1_GATE3_DIR:-/data/gate3-sealed}/facts.jsonl  # --gate3: never read here (parsed by matrix.py sets: counts only)
 # --final1: the old pair as gpu1's old_off ran it (its provenance; a changed file is refused, never re-pinned silently)
 FACT_SHA0=886351329edd7567e3b04aaa495cd55144918b8746c6048fac1b68f2ad5d38a3
 SCEN_SHA0=c9b777266d3286f138b1600865da1b9591a8f730010b067806b47729f5364738
@@ -189,13 +204,19 @@ SCEN_SHA=${FLOW1_SCENARIO_SHA:-$SCEN_SHA0}
 if [ -n "$FINAL1" ]; then
   if [ -z "${FLOW1_TMP:-}" ] && { [ "$FACT" != "$FACT0" ] || [ "$SCEN" != "$SCEN0" ] || [ "$FACT_SHA" != "$FACT_SHA0" ] \
       || [ "$SCEN_SHA" != "$SCEN_SHA0" ]; }; then
-    echo "launch refused: --final1 runs on the pinned old pair only (FLOW1_FACT, FLOW1_SCENARIO and their *_SHA are for the CPU tests)"
+    echo "launch refused: --final1 runs on the pinned old pair only, as --gate3 does (FLOW1_FACT, FLOW1_SCENARIO and their *_SHA are for the CPU tests)"
     exit 2
   fi
-  echo "final1 sealed pair: $FACT=$FACT_SHA"
-  echo "final1 sealed pair: $SCEN=$SCEN_SHA"
+  if [ -n "$GATE3" ] && [ -z "${FLOW1_TMP:-}" ] && [ "$G3F" != /data/gate3-sealed/facts.jsonl ]; then
+    echo "launch refused: --gate3 runs on /data/gate3-sealed/facts.jsonl only (FLOW1_GATE3_DIR is for the CPU tests)"
+    exit 2
+  fi
+  M=final1; [ -z "$GATE3" ] || M=gate3
+  echo "$M sealed pair: $FACT=$FACT_SHA"
+  echo "$M sealed pair: $SCEN=$SCEN_SHA"
 fi
 IDXPROOF=eval/flow1/data1_index.json
+[ -z "$GATE3" ] || IDXPROOF=eval/flow1/s4_index.json  # the index of the ev-ss-zh p7 fix (638064e)
 [ -z "$FINAL1" ] || IDXPROOF=${FLOW1_INDEX_PROOF:-$IDXPROOF}
 CAPMAX=195
 [ -z "$FINAL1" ] || CAPMAX=240  # review 2026-11-25: the larger estimate (210 min) must fit
@@ -212,7 +233,9 @@ need_min() {  # the hard stop (minutes) a session of $1 questions needs: dev2's 
   echo "$nine"
 }
 LATEST=21:15  # the latest deadline (Taiwan); the job then ends, packs and shuts the host down before 21:30
-if [ -n "$RUN1" ]; then  # as pre1; dev sets only (gitignored gpu_job/)
+if [ -n "$GATE3" ]; then  # sealed replies, fetched where the S4 brief puts them (gitignored gpu_job/, dir 700)
+  NAME=gate3 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/gate3} CAP_DEFAULT=180 LATEST=21:00
+elif [ -n "$RUN1" ]; then  # as pre1; dev sets only (gitignored gpu_job/)
   NAME=run1 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/run1} CAP_DEFAULT=270 LATEST=21:00
 elif [ -n "$PRE1" ]; then  # as data1; dev sets only (gitignored gpu_job/)
   NAME=pre1 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/pre1} CAP_DEFAULT=180 LATEST=21:00
@@ -238,6 +261,15 @@ else
   NAME=flow1s2 FETCH=gpu_job/flow1s2 CAP_DEFAULT=150  # relative: flow1_watch.sh runs in /data/Dexmart/rag
 fi
 TMPD=${FLOW1_TMP:-/data/tmp/$NAME}  # job and engine archives and the sets files (paths only); never a question file
+[ -z "$GATE3" ] || TMPD=${FLOW1_TMP:-/data/tmp/s4run}  # upload_check refuses a local path that names gate3
+RUN1DIR=${FLOW1_RUN1_DIR:-/data/Dexmart/rag/gpu_job/run1}  # --gate3 copies run1_gpumem.csv here
+left_min() {  # minutes from now to the deadline $1 (Taiwan); --gate3: a start at or after 22:30 runs to the next day's
+  local now s
+  now=$(( $(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S') ))
+  s=$(( 10#${1%:*}*3600 + 10#${1#*:}*60 - now ))
+  if [ -n "$GATE3" ] && [ "$s" -lt 0 ] && [ "$now" -ge $(( 22*3600 + 30*60 )) ]; then s=$(( s + 86400 )); fi
+  echo $(( s / 60 ))
+}
 HOST=/home/ubuntu/$NAME
 case "$FETCH" in /*) WATCHLOG=$FETCH/watch.log ;; *) WATCHLOG=/data/Dexmart/rag/$FETCH/watch.log ;; esac
 DRY=
@@ -254,7 +286,7 @@ stop_host() {  # data1 launch: the PM started the host for it; a refusal must no
   trap - EXIT
   local held=0  # review r2: a running data1 job (its lock held) owns the host and shuts it down itself
   ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
-    "${FINAL1:+rm -f /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl; }if [ -e $HOST/out/job.lock ] && ! flock -n $HOST/out/job.lock true; then exit 3; fi" || held=$?
+    "${FINAL1:+rm -f /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl${GATE3:+ /home/ubuntu/facts.jsonl}; }if [ -e $HOST/out/job.lock ] && ! flock -n $HOST/out/job.lock true; then exit 3; fi" || held=$?
   if [ "$held" = 3 ]; then
     echo "$NAME: job running: not stopped (the running job shuts the host down itself)"
     return 0
@@ -291,7 +323,7 @@ if [ "${1:-}" != --local ]; then
     exit 2
   fi
   # the job's hard stop is the smaller of the cap and the time left to the deadline (gpu_flow1.sh, Taiwan = UTC-8)
-  LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 ))
+  LEFT=$(left_min "$DEADLINE")
   STOP=$(( LEFT < 10#$CAP ? LEFT : 10#$CAP ))
   if [ "$STOP" -lt 10 ]; then
     echo "$NAME launch refused: $LEFT min left before the $DEADLINE deadline (Taiwan); the job needs 10 at least"
@@ -305,6 +337,7 @@ PRE1_SETS="eval/sibling/dev_sibling.jsonl eval/unstated/dev_unstated.jsonl eval/
 [ -z "$PRE1" ] || DATA1_FILES="$DATA1_FILES $PRE1_SETS"
 SIB2=eval/sibling2/dev_sibling2.jsonl TIER_SETS="eval/mvp3_dev.jsonl eval/table/dev_table.jsonl"  # R2; R3 and R4
 [ -z "$RUN1" ] || DATA1_FILES="$DATA1_FILES $SIB2"  # R1 + R2: the estimate the launch needs
+[ -z "$GATE3" ] || DATA1_FILES="$G3F $FACT $SCEN"  # no dev row; counted (lines), never printed
 tier_min() {  # one tier row: vLLM restart and engine load, then its questions
   # shellcheck disable=SC2086  # a list of paths without spaces
   echo $(( TIER_LOAD + ($(cat $TIER_SETS | grep -c .) * TIER_Q + 59) / 60 ))
@@ -370,6 +403,13 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
     [ -z "$RUN1" ] || ROWS="dev:::s1,"  # R1: S1 on in every pre1 row
     DEVSETS="eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl eval/overlap/dev_overlap.jsonl eval/table/dev_table.jsonl eval/sel/dev_sel.jsonl"
     [ -z "$PRE1" ] || DEVSETS="$PRE1_SETS $DEVSETS"  # the three new sets first: their before numbers are the point
+    if [ -n "$GATE3" ]; then  # the official numbers first (the row also encodes the chunks), then the guards
+      ROWS="g3_facts:g3_facts.json:,old_off:old.json:," DEVSETS=
+      [ "$(basename "$G3F")" = facts.jsonl ] || { echo "$NAME launch refused: the Gate-3 file is facts.jsonl"; exit 1; }
+      printf '[["g3_facts", "%s"]]\n' "$HOST/sealed/facts.jsonl" >"$TMPD/sets/g3_facts.json"
+      printf '[["g3_facts", "%s"]]\n' "$G3F" >"$TMPD/sets.local.g3.json"
+      python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.g3.json" || { echo "$NAME launch refused: the Gate-3 question file (above)"; exit 1; }
+    fi
   else
     DEVSETS="eval/sel/dev_sel.jsonl eval/overlap/dev_overlap.jsonl eval/proto/dev_proto.jsonl eval/proto/dev_neg.jsonl"
   fi
@@ -393,8 +433,10 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
     ROWS+="sib2_off:dev_sibling2.json::,cpu_ret_t32:cpu_ret.json::t32rr,cpu_ret_t24:cpu_ret.json::t24,"
   fi
   [ -n "$DATA1" ] && ROWS=${ROWS%,} || ROWS+="dev::"  # the five dev sets + Complete-1
-  echo "[$LOCAL]" >"$TMPD/sets.local.dev.json"
-  python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.dev.json" || { echo "$NAME launch refused: a question file (above)"; exit 1; }
+  if [ -z "$GATE3" ]; then  # --gate3 has no dev set
+    echo "[$LOCAL]" >"$TMPD/sets.local.dev.json"
+    python3 eval/flow1/matrix.py sets --sets "$TMPD/sets.local.dev.json" || { echo "$NAME launch refused: a question file (above)"; exit 1; }
+  fi
   if [ -n "$FINAL1" ]; then  # the old pair: host paths under sealed/ as gpu1's old.json; the local parse prints counts only
     [ "$(basename "$FACT")" = mvp10_holdout.jsonl ] && [ "$(basename "$SCEN")" = questions.jsonl ] \
       || { echo "$NAME launch refused: the old pair is mvp10_holdout.jsonl and questions.jsonl"; exit 1; }
@@ -421,7 +463,7 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
         echo "$NAME dry run refused: deadline is HH:MM (Taiwan), $LATEST at the latest; cap is minutes, 10 to $CAPMAX"
         exit 2
       fi
-      LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 - 10 ))
+      LEFT=$(( $(left_min "$DEADLINE") - 10 ))
       STOP=$(( LEFT < 10#$CAP ? LEFT : 10#$CAP ))
       LATESTJOB=$(( 10#${DEADLINE%:*}*60 + 10#${DEADLINE#*:} - NEED ))
       if [ -n "$RUN1" ]; then
@@ -432,6 +474,11 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
       fi
       printf '%s: the job must start by %02d:%02d Taiwan (deadline %s, %s min needed); start the host by %02d:%02d\n' "$NAME" \
         $(( LATESTJOB / 60 )) $(( LATESTJOB % 60 )) "$DEADLINE" "$NEED" $(( (LATESTJOB - 10) / 60 )) $(( (LATESTJOB - 10) % 60 ))
+      if [ -n "$GATE3" ]; then  # the night window: boot at or after 22:30, the job (10 min after the boot) runs to the next day
+        NIGHT=$(( 22*60 + 30 + 10 + NEED ))
+        printf '%s: night: start the host at or after 22:30 Taiwan; started at 22:30 the job ends by about %02d:%02d; the latest boot of that night window is %02d:%02d the next day (deadline %s)\n' \
+          "$NAME" $(( NIGHT / 60 % 24 )) $(( NIGHT % 60 )) $(( (LATESTJOB - 10) / 60 )) $(( (LATESTJOB - 10) % 60 )) "$DEADLINE"
+      fi
       if [ -n "$RUN1" ] && [ "$STOP" -ge "$NEED" ]; then
         if [ "$STOP" -ge "$NEEDALL" ]; then echo "$NAME: now all four rows fit (hard stop $STOP min)"
         elif [ "$STOP" -ge $(( NEED + TIERMIN )) ]; then echo "$NAME: now R1-R3 fit (hard stop $STOP min); R4 will not start"
@@ -461,8 +508,8 @@ grep -q "\"commit\": \"$COMMIT\"" "$TMPD/flow1_job.manifest.json" || { echo "$NA
 # local proof that an engine directory built this way passes the job's own check (what the host will run first)
 rm -rf "$TMPD/check" && mkdir -p "$TMPD/check/engine" "$TMPD/check/out"
 tar xzf "$TMPD/engine.tgz" -C "$TMPD/check/engine"
-ln -s /data/Dexmart/rag/index_mvp3 "$TMPD/check/engine/index_mvp3"
-ln -s /data/Dexmart/rag/index "$TMPD/check/engine/index"
+ln -s "$PWD/index_mvp3" "$TMPD/check/engine/index_mvp3"  # this worktree's index: the one the proof pins (S4: not master's)
+ln -s "$PWD/index" "$TMPD/check/engine/index"
 DEXRAG_MVP=3 python3 eval/flow1/matrix.py verify --engine "$TMPD/check/engine" \
   --manifest "$TMPD/flow1_job.manifest.json" --out "$TMPD/check/out" \
   $([ -n "$UPD1" ] || echo --allow-diff index_mvp3/chunks.jsonl)
@@ -477,13 +524,15 @@ if [ -n "$DATA1" ]; then  # what the host checks before the job starts; then the
   for f in "$TMPD/sets/"*.json; do UP+=("$f"); done
   # --final1: the old pair, by exact path and pinned sha256 (anything else sealed is still refused)
   if [ -n "$FINAL1" ]; then UP+=("$FACT" "$SCEN"); fi
+  if [ -n "$GATE3" ]; then UP+=("$G3F"); fi  # by its exact path (upload_check --gate3-facts); never hashed or printed here
   OK1=$FACT=$FACT_SHA
   OK2=$SCEN=$SCEN_SHA
-  python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" ${FINAL1:+--sealed-ok "$OK1" --sealed-ok "$OK2"} -- "${UP[@]}" \
+  python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" ${FINAL1:+--sealed-ok "$OK1" --sealed-ok "$OK2"} ${GATE3:+--gate3-facts "$G3F"} -- "${UP[@]}" \
     || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
   if [ -n "$DRY" ]; then
     echo "host: $HOST/{job,engine,index_src} replaced; index_src checked against data1_index.sha256; then"
-    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1${FINAL1:+ FLOW1_FINAL1=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN} FLOW1_NEED_MIN=$NEED setsid nohup bash gpu_flow1.sh <deadline> <cap>"
+    [ -z "$GATE3" ] || echo "host: first (read-only): /home/ubuntu/run1_gpumem.csv -> $RUN1DIR/ (a failure is only noted)"
+    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1${FINAL1:+ FLOW1_FINAL1=1}${GATE3:+ FLOW1_GATE3=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN} FLOW1_NEED_MIN=$NEED setsid nohup bash gpu_flow1.sh <deadline> <cap>"
     echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
     echo "$NAME dry run passed (commit $COMMIT; nothing sent)"
     exit 0
@@ -508,6 +557,14 @@ if [ -n "$DATA1" ]; then  # a held job lock is exit 3: that job owns the host an
     "if test -e $HOST/out/job.lock && ! flock -n $HOST/out/job.lock true; then exit 3; fi; test -x /home/ubuntu/rag/.venv-llm/bin/python && test -s /home/ubuntu/rag/index_mvp3/chunks.jsonl && test -s /home/ubuntu/rag/index/graph1.jsonl && ! systemctl is-active --quiet dexmart-rag-vllm.service && ! systemctl is-active --quiet dexmart-demo" || rc=$?
   if [ "$rc" = 3 ]; then echo "$NAME launch refused: a job is running on the host (it shuts the host down itself)"; exit 3; fi
   if [ "$rc" != 0 ]; then echo "$NAME launch refused: no connection, no venv or index on the host, or a service holds the GPU"; exit 1; fi
+  if [ -n "$GATE3" ]; then  # GPU run 1 left its GPU memory log on the host (gpu_run1.result.md S3): fetched once, here
+    mkdir -p "$RUN1DIR"
+    if scp -P 2222 "${SSH[@]}" ubuntu@127.0.0.1:/home/ubuntu/run1_gpumem.csv "$RUN1DIR/"; then
+      echo "$NAME: run1_gpumem.csv -> $RUN1DIR/"
+    else
+      echo "$NAME: run1_gpumem.csv not fetched (not on the host?); the launch goes on"
+    fi
+  fi
 elif ! ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
     "test -x /home/ubuntu/rag/.venv-llm/bin/python && test -s /home/ubuntu/rag/index_mvp3/chunks.jsonl && test -s /home/ubuntu/rag/index/graph1.jsonl && { test ! -e $HOST/out/job.lock || flock -n $HOST/out/job.lock true; } && ! systemctl is-active --quiet dexmart-rag-vllm.service && ! systemctl is-active --quiet dexmart-demo"; then
   echo "$NAME launch refused: no connection, no venv or index on the host, a job is running, or a service holds the GPU (nothing changed on the host)"
@@ -538,14 +595,15 @@ fi
 if [ -n "$DEV2$DATA1" ]; then  # the dev sets files only, under sealed/ where gpu_flow1.sh reads a row's sets file
   SETF=$(cd "$TMPD/sets" && echo *.json)
   [ -z "$FINAL1" ] || SETF="$SETF mvp10_holdout.jsonl questions.jsonl"  # already in UP (checked there)
+  [ -z "$GATE3" ] || SETF="$SETF facts.jsonl"
   [ -n "$DATA1" ] || for f in $SETF; do UP+=("$TMPD/sets/$f"); done
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv $SETF $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in $SETF; do test -s sealed/\$f; done; "
-  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}${FINAL1:+ FLOW1_FINAL1=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN}"
+  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}${FINAL1:+ FLOW1_FINAL1=1}${GATE3:+ FLOW1_GATE3=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN}"
   if [ -n "$DATA1" ]; then  # the list just built is the one checked in the dry run: checked again as it is sent
-    python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" ${FINAL1:+--sealed-ok "$OK1" --sealed-ok "$OK2"} -- "${UP[@]}" >/dev/null \
+    python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" ${FINAL1:+--sealed-ok "$OK1" --sealed-ok "$OK2"} ${GATE3:+--gate3-facts "$G3F"} -- "${UP[@]}" >/dev/null \
       || { echo "$NAME launch refused: the upload list (above)"; exit 1; }
     ENVS="$ENVS FLOW1_NEED_MIN=$NEED"  # the job refuses (and shuts down) when its own hard stop is shorter
-    LEFT=$(( (10#${DEADLINE%:*}*3600 + 10#${DEADLINE#*:}*60 - ($(TZ=UTC-8 date +'10#%H*3600+10#%M*60+10#%S'))) / 60 ))
+    LEFT=$(left_min "$DEADLINE")
     STOP=$(( LEFT < 10#$CAP ? LEFT : 10#$CAP ))  # now, after the pack and the checks
     if [ "$STOP" -lt "$NEED" ]; then
       echo "$NAME launch refused before the upload: hard stop $STOP min (cap $CAP, $LEFT min left before $DEADLINE Taiwan) < $NEED min"
@@ -568,7 +626,7 @@ if ! scp -P 2222 "${SSH[@]}" "${UP[@]}" ubuntu@127.0.0.1:/home/ubuntu/; then
 fi
 # unpack, link the index, check the commit and the index, and only then start the detached job (set -e on the host)
 RMPAIR=  # --final1 (review 2026-11-25): a refusal on the host removes the pair scp left in /home/ubuntu
-[ -z "$FINAL1" ] || RMPAIR="rm -f /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl; "
+[ -z "$FINAL1" ] || RMPAIR="rm -f /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl${GATE3:+ /home/ubuntu/facts.jsonl}; "
 if [ -n "$DATA1" ]; then  # a failed unpack / index / commit check shuts the host down there (no job, no trap yet)
   ssh -p 2222 "${SSH[@]}" ubuntu@127.0.0.1 \
     "mkdir -p $HOST && cd $HOST || exit 1; if [ -e out/job.lock ] && ! flock -n out/job.lock true; then echo '$NAME launch refused: a job is running'; ${RMPAIR}exit 3; fi; if ! ( set -e; rm -rf job engine; mkdir job engine; ${PUT}tar xzf /home/ubuntu/flow1_job.tgz -C job; tar xzf /home/ubuntu/engine.tgz -C engine; $LINK; test -s engine/index_mvp3/chunks.jsonl; test -s engine/flow.py; grep -q '\"commit\": \"$COMMIT\"' job/flow1_manifest.json; test -s job/gpu_flow1.sh ); then echo '$NAME launch refused on the host: unpack, index or commit check failed; shutting the host down'; ${RMPAIR}${FINAL1:+rm -rf sealed; }sudo shutdown -h now; exit 4; fi; cd $HOST/job; $ENVS setsid nohup bash gpu_flow1.sh '$DEADLINE' '$CAP' </dev/null >/dev/null 2>&1 & sleep 5; tail -n 3 $HOST/out/job.log || true"

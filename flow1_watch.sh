@@ -14,7 +14,7 @@ HOST_OUT=${FLOW1_HOST_OUT:-/home/ubuntu/flow1/out}  # step 2 fetches from a root
 MODE=${1:-loop}
 if [ "$MODE" = --dry-run ]; then
   echo "every 60 s: rsync ubuntu@127.0.0.1:2222 /home/ubuntu/flow1/out/ -> $OUT/out/ (log: $OUT/watch.log)"
-  echo 'ends after the fetch that brings the DONE of the session named in STARTED, or after 30 min without a connection, or at 22:05 Taiwan'
+  echo 'ends after the fetch that brings the DONE of the session named in STARTED, or after 30 min without a connection, or from 22:05 to 22:30 Taiwan (the auto-stop)'
   echo 'then: aws ec2 describe-instances (state only) every 30 s until stopped, 10 min at most; it never stops the host'
   exit 0
 fi
@@ -83,7 +83,8 @@ while true; do
       exit 1
     fi
   fi
-  if [ "$(TZ=UTC-8 date +%H%M)" -ge 2205 ]; then
+  hm=$(TZ=UTC-8 date +%H%M)
+  if [ "$hm" -ge 2205 ] && [ "$hm" -lt 2230 ]; then  # a night session starts at or after 22:30 (S4, 2026-12-09)
     echo "$(now) past 22:05 Taiwan; the host is stopped by its schedule"
     state || true
     exit 1

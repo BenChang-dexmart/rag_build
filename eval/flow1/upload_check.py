@@ -8,6 +8,10 @@ the exact list it hands to scp (in --dry-run and --local too, so the list is pro
 with exactly this sha256 (hashed, never parsed), not named gate2 / gate3; a sets file may then also point at
 <host>/sealed/<its name>. Every other sealed path is refused as below.
 
+--gate3-facts (Gate-3 acceptance --gate3, S4, 2026-12-09): this one file may travel, only at exactly this resolved path,
+named facts.jsonl in a folder named gate3-sealed (never read, parsed or hashed here: its size is printed); a sets file may
+then point at <host>/sealed/facts.jsonl. Gate-3's simple / advanced files and every Gate-2 path stay refused.
+
 Refused (exit 1, the reason on stderr; nothing names a question):
   - a file under /data/<name>-sealed/ (the sealed sets live there), or whose path says gate2 / gate3 / sealed
   - a .json / .jsonl member of a .tgz whose name says holdout / sealed / gate2 / gate3 / benchmark_v / dev_v5 /
@@ -39,16 +43,28 @@ def tracked(commit: str, repo: Path) -> set[str]:
     return {n.decode("utf-8", "surrogateescape") for n in out.split(b"\0") if n}
 
 
-def check(files: list[Path], commit: str, host: str, repo: Path, sealed_ok: dict[str, str] | None = None) -> list[str]:
+def check(files: list[Path], commit: str, host: str, repo: Path, sealed_ok: dict[str, str] | None = None,
+          gate3_facts: str | None = None) -> list[str]:
     bad = []
     sealed_ok = sealed_ok or {}
     names = [f.name for f in files]
     targets = (f"{host}/engine/eval/",)
     targets_exact = {f"{host}/sealed/{Path(p).name}" for p in sealed_ok}
+    if gate3_facts:
+        g3 = Path(gate3_facts)
+        if g3.name != "facts.jsonl" or g3.parent.name != "gate3-sealed" or re.search(r"gate2", gate3_facts, re.I):
+            bad.append(f"{gate3_facts}: --gate3-facts is <...>/gate3-sealed/facts.jsonl only")
+            gate3_facts = None
+        else:
+            targets_exact.add(f"{host}/sealed/facts.jsonl")
     if missing := [a for a in ARCHIVES if a not in names]:
         bad.append(f"archives missing from the list: {missing}")
     for f in files:
         real = str(f.resolve())
+        if gate3_facts and real == gate3_facts:
+            if not f.is_file():
+                bad.append(f"{f}: not a file")
+            continue
         if real in sealed_ok:
             if GATE_RX.search(real) or GATE_RX.search(str(f)):
                 bad.append(f"{f}: the path names gate2 / gate3")
@@ -95,6 +111,7 @@ def main() -> int:
     ap.add_argument("--host", required=True, help="the session's host root, e.g. /home/ubuntu/data1")
     ap.add_argument("--repo", type=Path, default=Path.cwd())
     ap.add_argument("--sealed-ok", action="append", default=[], metavar="PATH=SHA256")
+    ap.add_argument("--gate3-facts", metavar="PATH", help="--gate3: the Gate-3 facts file allowed by its exact path")
     ap.add_argument("files", nargs="+", type=Path)
     a = ap.parse_args()
     ok = {}
@@ -103,13 +120,15 @@ def main() -> int:
         if not path or not re.fullmatch(r"[0-9a-f]{64}", sha):
             ap.error(f"--sealed-ok is PATH=SHA256: {item}")
         ok[str(Path(path).resolve())] = sha
-    if bad := check(a.files, a.commit, a.host.rstrip("/"), a.repo, ok):
+    g3 = str(Path(a.gate3_facts).resolve()) if a.gate3_facts else None
+    if bad := check(a.files, a.commit, a.host.rstrip("/"), a.repo, ok, g3):
         print("upload refused:\n  " + "\n  ".join(bad), file=sys.stderr)
         return 1
     for f in a.files:
         print(f"upload: {f} ({f.stat().st_size} bytes)")
     extra = f", {len(ok)} allowed sealed file(s) at their pinned sha256" if ok else ""
-    print(f"upload check passed: {len(a.files)} files, no other /data/*-sealed path, no gate2 / gate3, no sealed member{extra}")
+    extra += ", the Gate-3 facts file at its exact path" if g3 else ""
+    print(f"upload check passed: {len(a.files)} files, no other /data/*-sealed path, no other gate2 / gate3 path, no sealed member{extra}")
     return 0
 
 
