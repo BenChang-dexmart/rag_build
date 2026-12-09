@@ -510,7 +510,7 @@ SW2設定
 [圖] 輸入外部電源 SOURCE 連接
 | 連接器 | 端子 | 標示 | 元件 / 規格 |
 |---|---|---|---|
-| SW2 | 8 | ON | SW2-8:OFF |
+| SW2 | 8 | OFF | SW2-8:OFF |
 | SW2 | 1 | — | — |
 | CN3 | 1 | DC+ | — |
 | CN3 | 2 | B+ | Power Fuse / Current Rating: 30A |
@@ -556,10 +556,10 @@ SW2設定
 | CN5 | 11 | VH | +5VDC / 20.0kΩ B Type ¼W |
 | CN5 | 13 | A2 | 外部 0 - 10 VDC |
 | CN5 | 7 | GND | 0V |
-| CN5 | 9 | Y1+ [BUSY-OUT] | R1*1 / 5 - 60 VDC 80 mA max |
-| CN5 | 10 | Y1- | — |
-| CN5 | 14 | Y2+ [ALM-OUT] | R1*1 |
-| CN5 | 15 | Y2- | — |
+| CN5 | 9 | Y1+ [BUSY-OUT] | — |
+| CN5 | 10 | Y1- | R1*1 / 5 - 60 VDC 80 mA max |
+| CN5 | 14 | Y2+ [ALM-OUT] | — |
+| CN5 | 15 | Y2- | R1*1 |
 | CN5 | 7 | GND | — |
 | CN5 | 8 | YH [SPD-OUT / ENC-A] | R2*1 / 5 - 60 VDC 80 mA max |
 | CN5 | — | 0V | |
