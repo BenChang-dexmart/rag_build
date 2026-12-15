@@ -33,7 +33,9 @@ class OneSeries(unittest.TestCase):
                  "100Ch 的參考值？": None,  # the shared CANopen manual alone: a protocol manual, not one series
                  "60A4h 是什麼？": None,  # printed nowhere
                  "3314h 和 080Ah 各是什麼？": None,  # keys of two families
-                 "報警履歷是什麼？": None}  # no key
+                 "報警履歷是什麼？": None,  # no key
+                 "馬達運轉 410h 後有異音": None,  # 0410h is DEV-only, but a 3-digit h form may be hours (review)
+                 "寄存器 0410h 是什麼？": "dev"}
         for q, want in cases.items():
             self.assertEqual(infer_scope.one_series(q, CHUNKS), want, q)
 

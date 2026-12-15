@@ -44,6 +44,7 @@ def one_series_on() -> bool:
 
 
 _KEY_FAMILIES: dict[int, tuple[list, dict]] = {}
+SHORT_HEX_RX = re.compile(r"(?<![0-9A-Za-z])[0-9A-Fa-f]{3}[hH](?![0-9A-Za-z])")  # a 3-digit h form: not read as a key
 
 
 def key_families(chunks: list[dict]) -> dict[str, frozenset[str]]:
@@ -63,10 +64,11 @@ def key_families(chunks: list[dict]) -> dict[str, frozenset[str]]:
 
 def one_series(question: str, chunks: list[dict]) -> str | None:
     """The one product family whose manuals print every key the question writes, else None (no key, a key printed
-    nowhere, in >= 2 families, in a protocol manual or a manual with no family)."""
+    nowhere, in >= 2 families, in a protocol manual or a manual with no family, or a 3-digit h form in the question,
+    which lookup_v3.keys reads as a register but may be hours: '運轉 410h')."""
     import lookup_v3
     keys = lookup_v3.keys(question)
-    if not keys:
+    if not keys or SHORT_HEX_RX.search(question):  # review 🟢: '410h' may be hours, not register 0410h
         return None
     index = key_families(chunks)
     fams = frozenset().union(*(index.get(k, frozenset()) for k in keys))
