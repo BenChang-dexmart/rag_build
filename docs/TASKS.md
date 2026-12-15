@@ -5,6 +5,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
+**斷點 2026-12-15 17:20**：Codex 兩個任務 17:15 撞到 Codex 用量上限（21:10 恢復），都沒有 commit：(1) 資料第 2 輪 `/data/tmp/dx/data-audit-codex`（未提交修改，索引已重建 1840 段，verify 與測試未跑完）；(2) W1 修正 `/data/tmp/dx/w1-rowprint`（未提交修改；B1 嚴格比對後列比對率 420／471＝89.17 %，低於 95 %）。Codex 沙盒不能寫主 repo 的 .git，commit 由 PM 在審核後代做。檔名中的 2026-12-16 實為 12-15 當天。21:10 後續跑。
+
 **斷點 2026-12-15 16:40**：Gate-3 判定 **No-Go**（`docs/reports/2026-12-15-gate3-verdict.md`，審核 `docs/reviews/2026-12-15-gate3-verdict.md` 有條件通過，3 個 🟡 已改）：通過 184／200＝92.0 %、確認事實錯誤 6＝3.0 %、高風險 5、同系列混淆 4（G3f-011、023、028、155）；守門沒有退步。第四節轉向觸發，fable-planner 在比較選項 → `docs/briefs/2026-12-15/fable-gate3-pivot.md`。顯存：run1 縮小額度整卡尖峰約 30.2–30.6 GB（推論 24 GB 不夠、32 GB 偏緊）。
 
 **斷點 2026-12-15 15:30**：Gate-3 跑完（13:33 開機、15:26 stopped 經 aws 確認，約 1.9 h、約 US$6 估計；job exit 0；g3_facts 200／old_off 365 全部有輸出，機械計數 g3 answer 178、abstain 14、clarify 8，p95 19.2 s）。SSM 通道已關。兩位 sealed-judge（A、B）在評 → `/data/gate3-sealed/run/grades_{A,B}/`；之後依 PLAN 九-8 交判定。
