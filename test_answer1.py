@@ -223,10 +223,12 @@ class A4Trace(unittest.TestCase):
             got = engine([OMS2], out)._ask_fact(q)
             direct = mvp4.answer({"id": "live", "question": q}, {"text": out}, [OMS2])
             self.assertEqual((got["status"], got["reply"]), (direct["status"], direct["reply"]))
-            self.assertEqual(set(got["trace"]), {"route", "gate", "searched", "chunk_ids", "status", "dropped"})
+            self.assertEqual(set(got["trace"]), {"route", "gate", "searched", "chunk_ids", "status", "dropped", "llm_raw"})
+            self.assertEqual(got["trace"]["llm_raw"], out)  # W0 (fable-gate3-pivot.md 三): the model's raw output
             self.assertEqual(got["trace"]["route"], ["oms2"])
             self.assertEqual(got["trace"]["chunk_ids"], [OMS2["chunk_id"]])
-        self.assertEqual([(d["reason"], d["passage"]) for d in got["trace"]["dropped"]], [("quote not in passage", 1)])
+        self.assertEqual([(d["reason"], d["passage"], d["quote"]) for d in got["trace"]["dropped"]],
+                         [("quote not in passage", 1, "99 A")])  # W0: the dropped claim's quote
         self.assertNotIn("state", got)
 
     def test_a_recomputed_claim_carries_its_formula_out(self):

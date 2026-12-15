@@ -496,6 +496,7 @@ class DemoEngine:
                 import series_check
                 passages = series_check.mark_same(passages, series)
             retrieval_s = time.perf_counter() - r0
+            llm_text = None
             if s1 is not None:
                 l0 = time.perf_counter()
                 try:
@@ -520,8 +521,11 @@ class DemoEngine:
             trace = {"route": list(route), "gate": inferred["gate"] if inferred else (None if route else "no_route"),
                      "searched": inferred["searched"] if inferred else None,
                      "chunk_ids": [p.get("chunk_id") for p in passages] if route or s1 is not None else [], "status": ans["status"],
-                     "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text")}
+                     "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text"),
+                                  "quote": d.get("quote")}  # W0 (fable-gate3-pivot.md 三): a dropped claim replays on CPU
                                  for d in ans.get("dropped") or []]}
+            if llm_text is not None:  # W0: the model's raw output, so a stored run can be checked again on CPU
+                trace["llm_raw"] = llm_text
             if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)
                 ans, trace["gate"], trace["s1"] = infer_scope.s1_reply(question, llm_text, ans, passages, s1)
             if inferred and inferred["scope"]:
@@ -550,6 +554,7 @@ class DemoEngine:
                         **({"revision_notices": cl["revision_notices"]} if cl.get("revision_notices") else {}),
                         **({"inferred": True} if cl.get("inferred") else {}),  # Truth-1: printed as an inference
                         **({"computed": cl["computed"]} if cl.get("computed") else {}),  # batch 2: the recomputed formulas
+                        **({"row": cl["row"]} if cl.get("row") else {}),  # W1 (DEXRAG_ROWPRINT): the manual row shown
                     }
                 )
             return {

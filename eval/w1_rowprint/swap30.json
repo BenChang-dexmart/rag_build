@@ -1,0 +1,337 @@
+[
+ {
+  "id": "dp-034",
+  "quote": "| 僅 Z 相 | Method 33-34 | 直接尋找 Z 相，往正/負向 |",
+  "neighbour_line": 734,
+  "printed": "訊號類型=當前位置 使用方法=Method 37 說明=直接將當前位置設為原點",
+  "claim_numbers_not_in_neighbour": [
+   "33",
+   "34"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "rd-021",
+  "quote": "| Protect functions | Over-current, overload, overvoltage, undervoltage, overheat, motor-feedback error, init-inhibit, motor stall, external-error, communication-error, parameter-error |",
+  "neighbour_line": 39,
+  "printed": "Item=Operation data Specifications=Speed (1 to 6,000 RPM, limited by encoder and motor speed) ACC/DEC time (0.10 sec to 10.00 sec for 3kRPM) Position (signed 32 bits max) Torque limit (20.0% ~ 200.0%) 1kHz (internal control loop)",
+  "claim_numbers_not_in_neighbour": [],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "mvp3-196",
+  "quote": "| CN2 RGN-R | 1 | RGN- | 4A Max<br>(Ex: DC24V搭配6Ω)<br>50 ~ 100W<br>功率依電源電壓與負載選擇 |",
+  "neighbour_line": 308,
+  "printed": "接頭=CN2 RGN-R 端子=2 標示=RGN+ 零件、額定或外接=B+",
+  "claim_numbers_not_in_neighbour": [
+   "1",
+   "4A"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "rd-030",
+  "quote": "| 反饋信號 | 增量差分編碼器(解析度可設定)、霍爾信號 | 增量差分編碼器(解析度可設定)、霍爾信號、絕對型編碼器 |",
+  "neighbour_line": 43,
+  "printed": "型號=冷卻方式 M1C-N016RE=自然冷卻 M1E-N016RE=自然冷卻",
+  "claim_numbers_not_in_neighbour": [],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "g5d-002",
+  "quote": "1: CC mode. FWD, REV input.",
+  "neighbour_line": 534,
+  "printed": "ID=02-15 Field name=VA-OUT range EEP=020Eh RAM=3E0Eh Description=The VA-OUT output is ON when the difference between command speed and motor speed is within this range. Default=100 Effective=C Mode=S/D/P",
+  "claim_numbers_not_in_neighbour": [
+   "1"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dp-019",
+  "quote": "| 1602h | RPDO3 Mapping | 01h | Read/Write | unsigned32 | 30140010h | Index = 3014h, Sub-Index = 00h, Size = 16Bits, Net-IO |",
+  "neighbour_line": 2137,
+  "printed": "Index=1602h Description=RPDO3 Mapping Sub-Index=02h Read or Write=Read/Write Data Type=unsigned32 Example Value=303F0110h Remark=Index = 303Fh, Sub-Index = 01h, Size = 16Bits, M1: Digital Speed 0",
+  "claim_numbers_not_in_neighbour": [
+   "00h",
+   "3014h"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "g5d-013",
+  "quote": "03-14<br>03-30 | M1 Tq Limit Overboost Time<br>M2 Tq Limit Overboost Time | 030Dh<br>031Dh | 3F0Dh<br>3F1Dh | Tq limit activates to decrease output current to the limited value when the output current is higher than Tq limit over this duration (Unit: 0.1 sec) | 300 | C | S/D/P",
+  "neighbour_line": 832,
+  "printed": "ID=03-15 03-31 Field name=M1 Tq Limit Recovery Time M2 Tq Limit Recovery Time Register (hex) EEP=030Eh 031Eh Register (hex) RAM=3F0Eh 3F1Eh Description=Tq limit deactivates when the output current is lower than the limited value over this duration (Unit: 0.1 sec) Def.=600 Eff.=C Mode=S/D/P",
+  "claim_numbers_not_in_neighbour": [],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "do-023",
+  "quote": "| 1603h | RPDO4 Mapping | 01h | Read/Write | unsigned32 | 305B0108h | Index = 305Bh, Sub-Index = 01h, Size = 8Bits, M1: MultiDrive-Lite CMD |",
+  "neighbour_line": 1321,
+  "printed": "Index=1603h Description=RPDO4 Mapping Sub-Index=02h Read or Write=Read/Write Data Type=unsigned32 參考值=305B0210h 備註=Index = 305Bh, Sub-Index = 02h, Size = 16Bits, M1: MultiDrive-Lite Data",
+  "claim_numbers_not_in_neighbour": [
+   "01h",
+   "1",
+   "8"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "g3d-014",
+  "quote": "EVDR-K045CQ□ 24VDC(電壓與主電源相同) 電流 2A 以下",
+  "neighbour_line": 146,
+  "printed": "項目=運轉功能 規格=制動回生剎車 (需使用電池電源)。 簡易位置保持(馬達靜止時，可有最高額定轉矩 50%的保持力)。",
+  "claim_numbers_not_in_neighbour": [
+   "24VDC"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "g5d-005",
+  "quote": "0: 0 ~ 5 VDC",
+  "neighbour_line": 2102,
+  "printed": "ID=02-06 名稱=外部輸入調整 信號 OFFSET (偏移量) 內容=類比輸入 A1 的 OFFSET(原點)電壓 PFM 輸入頻率的 OFFSET(原點) PWM 輸入 Duty %的 OFFSET(原點) 設定範圍=0 ~ 200 類比 A1 調整時: 1=0.01 VDC PFM 輸入調整時: 1=2 Hz PWM 輸入調整時: 1=0.1% 初始值=10",
+  "claim_numbers_not_in_neighbour": [
+   "5VDC"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dl-014",
+  "quote": "Bit 6: STO2 Actuation Logic",
+  "neighbour_line": 337,
+  "printed": "ID=06-15 Field Name=SC/CC model (Start - Stop/Direction Mode) Temporary register EEP (hexadecimal)=060Eh Temporary register RAM (hexadecimal)=420Eh Describe=0: SC mode. Use START/STOP and CCW/CW input. 1: CC mode. Use FWD and REV input. Default=0 Effective=C Model=S/D/P",
+  "claim_numbers_not_in_neighbour": [
+   "16",
+   "6"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dt-012",
+  "quote": "| 01-06 | Encoder resolution (Encoder model) | 0105h | 3D05h | Pulse per revolution per channel.<br>0 ~ 65535 pulse per rev | 2500 | D | S/D/P |",
+  "neighbour_line": 575,
+  "printed": "ID=01-07 Field name=Reserved Register (hex) / EEP=0106h Register (hex) / RAM=3D06h Description=Reserved Default=0 Effective=D Mode=S/D/P",
+  "claim_numbers_not_in_neighbour": [
+   "3D05h"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "rd-022",
+  "quote": "*除非您驗證了釋放所使用的電磁煞車的要求，否則請勿變更此設定。",
+  "neighbour_line": 456,
+  "printed": "ID=06-30 欄位名稱=速度範圍 (VA) 暫存器（十六進位） / EEP=061Dh 暫存器（十六進位） / RAM=421Dh 描述=馬達當前轉速與命令轉速差小於此設定時，VA-OUT 輸出為ON。0 ~ 1,000 r/min。 預設=100 生效=C 模式=S/D/P",
+  "claim_numbers_not_in_neighbour": [
+   "29"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dp-021",
+  "quote": "0 : TransmissionType = FEh ( TPDOn 在收到 RPDOn 後傳送 )",
+  "neighbour_line": 2218,
+  "printed": "Index=1800h 1801h 1802h 1803h Description=TPDO1 通訊參數 TPDO2 通訊參數 TPDO3 通訊參數 TPDO4 通訊參數 Sub-Index=03h Read or Write=Read/Write Data Type=unsigne16 參考值=0Ah 備註=InhibitTime( 單位:0.1us )",
+  "claim_numbers_not_in_neighbour": [
+   "09",
+   "27"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dt-015",
+  "quote": "|2|04-11|400Ah|040Ah|",
+  "neighbour_line": 1768,
+  "printed": "運轉資料 No.=3 ID=04-12 減速時間 RAM 寄存器位置=400Bh 減速時間 EEP 寄存器位置=040Bh",
+  "claim_numbers_not_in_neighbour": [
+   "400Ah"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "mvp3-111",
+  "quote": "| 4612h | 19 | Hall 計數 | 馬達霍爾信號變化數。正轉+1、反轉-1 | -32768 ~+32767 counts |",
+  "neighbour_line": 429,
+  "printed": "寄存器=4613h No.=20 名稱=指令位置 Index 內容=指令位置 Index / Reg(H)，由 02-14 設定格式。 範圍=0 ~ 65535",
+  "claim_numbers_not_in_neighbour": [
+   "19",
+   "32767counts",
+   "32768",
+   "4612h"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dl-026",
+  "quote": "| 速度 v | -65.0 rad/s | +65.0 rad/s | 12 |",
+  "neighbour_line": 50,
+  "printed": "參數=Kp 預設最小值=0 預設最大值=500 Bits=12",
+  "claim_numbers_not_in_neighbour": [
+   "12bits"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "ds2-034",
+  "quote": "| 5 | GND |",
+  "neighbour_line": 243,
+  "printed": "Pin=4 Function=3V3",
+  "claim_numbers_not_in_neighbour": [
+   "5"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "ds2-021",
+  "quote": "| 01h | 1 | JG | Speed or duty operation (DATA is speed or duty depends on the operation mode).<br>DATA > 0 for CW operation.<br>DATA < 0 for CCW operation.<br>DATA = 0 for stop (stop method is set by the STOP-MODE input<br>STOP-MODE = ON: Brake to stop<br>STOP-MODE = OFF: Decelerate to stop).<br>If DATA is less than 60 r/min but not 0, it is regard as 60 r/min. | Drive enable (Enable ON)<br>FREE = OFF<br>EBRAKE = OFF | Signed int (16bits)<br>+ : CW operation<br>- : CCW operation<br>0 : stop<br>Speed operation: speed r/min<br>Duty operation: PWM Duty 0.1% |",
+  "neighbour_line": 1168,
+  "printed": "Code Hex=05h Code Decimal=5 Command=FREE Description=Motor is not energized. Use condition=Any operation DATA (16bits) 0 = value 0=0",
+  "claim_numbers_not_in_neighbour": [
+   "01h"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "rd-031",
+  "quote": "| EtherCAT | EtherCAT: CiA402<br>CSP, PP, PV, CST, PT, HM |",
+  "neighbour_line": 48,
+  "printed": "Item=UART Specifications=Modbus RTU、115200bps (for parameter setting) ID set by parameter",
+  "claim_numbers_not_in_neighbour": [],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dp-063",
+  "quote": "僅開關訊號（無 Z 相） | Method 17-30 | 對應 1-14 但不使用 Z 相",
+  "neighbour_line": 733,
+  "printed": "訊號類型=僅 Z 相 使用方法=Method 33-34 說明=直接尋找 Z 相，往正/負向",
+  "claim_numbers_not_in_neighbour": [
+   "1",
+   "14",
+   "17",
+   "30"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dp-017",
+  "quote": "1014h | COB-ID emergency | 00h | Read Only | unsigned32 | 00000080h + Node-ID<br>20000080h + Node-ID | 11Bits-ID : 00000080h + Node-ID<br>29Bits-ID : 20000080h + Node-ID",
+  "neighbour_line": 2025,
+  "printed": "Index=1017h Description=Producer heartbeat time (unit:ms) Sub-Index=00h Read or Write=Read/Write Data Type=unsigne16 Example Value=0000h Remark=Default = the value of parameter 09-29 when power on.",
+  "claim_numbers_not_in_neighbour": [
+   "20000080h"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dn-019",
+  "quote": "| 1011h | Restore default parameters | 00h | Read Only | unsigned8 | 04h | Number of Entries. The highest Sub-Index supported. |",
+  "neighbour_line": 1851,
+  "printed": "Index=1011h Description=Restore default parameters Sub-Index=01 ~ 04h Read or Write=Read Only Data Type=unsigned32 Example Value=00000000h",
+  "claim_numbers_not_in_neighbour": [],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "g5d-007",
+  "quote": "01-10<br>01-26 | M1 Drive Enable 設定<br>M2 Drive Enable 設定 | 0109h<br>0119h | 3D09h<br>3D19h | 驅動器未 Enable 時，為 Inhibit 狀態，此時無法控制。要控制驅動器前需設定為 Enable。<br>0:上電即 Enable<br>1: SERVO-ON 輸入設為「ON」時 Enable。<br>Inhibit 時電磁剎車(MBRAKE)由 FREE 釋放。<br>2: SERVO-ON 輸入設為「ON」時進入 Enable。<br>Inhibit 時電磁剎車(MBRAKE)自動釋放。 | 0 | C | S/D/P",
+  "neighbour_line": 627,
+  "printed": "ID 號=01-11 01-27 名稱=M1 控制模式 M2 控制模式 寄存器 (hex) / EEP=010Ah 011Ah 寄存器 (hex) / RAM=3D0Ah 3D1Ah 描述=0: 速度控制 (Speed) 1: 開還控制 (Duty) 2: 位置控制 (Position/Multi-drive) 預設=0 生效=C 模式=S/D/P",
+  "claim_numbers_not_in_neighbour": [
+   "26"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "mvp3-003",
+  "quote": "| ID | 600h + Node-ID | 580h + Node-ID |",
+  "neighbour_line": 140,
+  "printed": "=DLC 主站通訊封包=8 從站通訊封包=8",
+  "claim_numbers_not_in_neighbour": [
+   "600h"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "ds2-009",
+  "quote": "| 1A00h | TPDO1 Mapping | 04h | Read/Write | unsigned32 | 30461610h | Index = 3046h, Sub-Index = 16h, Size = 16Bits, M1: Current Encoder Index |",
+  "neighbour_line": 1246,
+  "printed": "Index=1A00h Description=TPDO1 Mapping Sub-Index=05h Read or Write=Read/Write Data Type=unsigned32 參考值=30461710h 備註=Index = 3046h, Sub-Index = 17h, Size = 16Bits, M1: Current Encoder Pos",
+  "claim_numbers_not_in_neighbour": [
+   "0",
+   "04h",
+   "09",
+   "16h",
+   "26"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dt-032",
+  "quote": "| Rated output current (rms) | A | 6A |",
+  "neighbour_line": 24,
+  "printed": "Model (1)=Maximum output current (rms) Model (2)=A OMJ1E-N006RE=18A for 5sec+",
+  "claim_numbers_not_in_neighbour": [
+   "6A"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "ds2-002",
+  "quote": "| 9 | A1X | 類比信號1 (可設定為5V數位輸入) | M2 外部模擬量(類比)調速 |",
+  "neighbour_line": 327,
+  "printed": "PIN=10 名稱=YH0 描述=高速數位出 YH0 預設=保留",
+  "claim_numbers_not_in_neighbour": [
+   "9"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dp-015",
+  "quote": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms ) |",
+  "neighbour_line": 1729,
+  "printed": "Index=1800h 1801h 1802h 1803h Description=TPDO1 通訊參數 TPDO2 通訊參數 TPDO3 通訊參數 TPDO4 通訊參數 Sub-Index=06h Read or Write=Read/Write Data Type=unsigned8 參考值=00h 備註=SYNC_StartValue",
+  "claim_numbers_not_in_neighbour": [
+   "1ms"
+  ],
+  "leaked": [],
+  "ok": true
+ },
+ {
+  "id": "dt-029",
+  "quote": "| 反饋信號 | 增量差分編碼器(解析度可設定)、霍爾信號 | 增量差分編碼器(解析度可設定)、霍爾信號、絕對型編碼器 |",
+  "neighbour_line": 43,
+  "printed": "型號=冷卻方式 M1C-N016RE=自然冷卻 M1E-N016RE=自然冷卻",
+  "claim_numbers_not_in_neighbour": [],
+  "leaked": [],
+  "ok": true
+ }
+]
