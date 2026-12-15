@@ -704,11 +704,13 @@ def computed_release(claim: dict, number_text: str, quote: str, question: str, k
     return done if keep(rest) else None
 
 
-def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int, int] | str:
+def check(claim: dict, chunks: list[dict], question: str = "", rows: bool = False) -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
     and 13 bits are one unit), or a value of the cited passage's own section heading (section_numbers).
-    The pages are the single page that holds the quote, else the chunk pages it spans."""
+    The pages are the single page that holds the quote, else the chunk pages it spans. rows (W1, only the fact
+    route's answer() with DEXRAG_ROWPRINT=1): a claim that claim_row prints gets its row and no number check, since
+    its sentence is never shown; every other caller shows the sentence and keeps the check."""
     if not 1 <= claim["passage"] <= len(chunks):
         return "passage out of range"
     c = chunks[claim["passage"] - 1]
@@ -730,7 +732,7 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         if FACT4_HEADING and numbers and numbers <= heading_numbers(quote):
             return cite_of(c, quote, claim["text"])
         return "quote is a heading"
-    if rowprint_on():  # W1: the reply shows the manual row, not the sentence, so no number of the sentence is checked
+    if rows:  # W1: the reply shows the manual row, not the sentence, so no number of the sentence is checked
         cite = cite_of(c, quote, claim["text"])
         if row := claim_row(list(cite), claim["quote"], claim["text"]):
             claim["row"] = row
@@ -833,8 +835,11 @@ def best_page(doc: str, hit: list[int], quote: str, text: str) -> int:
     return max(hit, key=lambda p: (score(p), -hit.index(p)))
 
 
-def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
+def answer(q: dict, out: dict | None, chunks: list[dict] | None, rows: bool | None = None) -> dict:
+    """rows: W1 row printing for this call (check()); None reads DEXRAG_ROWPRINT. The S1 per-group path passes False:
+    infer_scope.s1_reply compares the groups by the claims' sentences, so those keep the number check."""
     lg = lang(q["question"])
+    rows = rowprint_on() if rows is None else rows
     if chunks is None:
         return {"status": "clarify", "reply": CLARIFY[lg], "claims": [], "dropped": []}
     try:
@@ -844,7 +849,7 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
         o, claims = None, []
     kept, dropped = [], []
     for cl in claims:
-        r = check(cl, chunks, q["question"])
+        r = check(cl, chunks, q["question"], rows)
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
     kept, superseded = filter_revisions(kept, lg)
     dropped.extend(superseded)
@@ -1291,12 +1296,17 @@ def claim_row(cite: list, quote: str, text: str) -> dict | None:
     return table_row(cite[0], cite[1], cite[2], quote)[0]
 
 
-def row_line(lg: str, row: dict, cite: list) -> str:
+def row_text(lg: str, row: dict) -> str:
+    """The row on one line, without its page: what a further step (reason.py) reads and prints for the claim."""
+    return row_line(lg, row, None).replace("\n", "；" if lg == "zh" else "; ")
+
+
+def row_line(lg: str, row: dict, cite: list | None) -> str:
     """One printed row: title（applies）｜欄名=值｜…｜notes（page）, then one line per in-row marker."""
     sep = "｜" if lg == "zh" else " | "
     head = row["title"] + (f"（{row['applies']}）" if row["applies"] else "")
     parts = [x for x in [head] if x] + [f"{h}={v}" if h else v for h, v in row["pairs"]] + row["notes"]
-    lines = [sep.join(parts) + f"（{where(lg, *cite)}）"]
+    lines = [sep.join(parts) + (f"（{where(lg, *cite)}）" if cite else "")]
     for kind, cell in row["markers"]:
         lines.append(f"列內標記（{ROW_MARKER_LABEL['zh'][kind]}）：{cell}" if lg == "zh"
                      else f"In-row marker ({ROW_MARKER_LABEL['en'][kind]}): {cell}")

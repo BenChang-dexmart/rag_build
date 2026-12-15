@@ -58,6 +58,12 @@ def questions(ids: set[str]) -> dict[str, str]:
     return {i: next(iter(v)) for i, v in out.items()}
 
 
+def s1_path(r: dict) -> bool:
+    """The reply came from the S1 per-group path, where answer() runs with rows=False (no row printing)."""
+    tr = r["fact"].get("trace") or {}
+    return "s1" in tr or str(tr.get("gate") or "").startswith("s1_")
+
+
 def kept(claims: list[dict]) -> list[dict]:
     return [cl | {"cite": [cl["doc_id"], *cl["pages"]]} for cl in claims]
 
@@ -125,6 +131,9 @@ def main() -> int:
     reasons = collections.Counter()
     for s, r, lg, lead, block in on_rows:
         if block is None:
+            continue
+        if s1_path(r):
+            c2["S1 path replies (W1 off there, unchanged)"] += 1
             continue
         cls = kept(r["fact"]["claims"])
         for cl in cls:
@@ -205,6 +214,30 @@ def main() -> int:
                     marker_rows.append({"doc": doc, "page": row["page"], "line": i + 1, "source_row": sl[i][2],
                                         "markers": row["markers"], "printed_zh": mvp4.row_line("zh", row, cite)})
     c3["printed rows breaking the invariant"] = len(broken)
+    # 3b: the same rows paired by lookup_v3's own parser (its header per table block, Bit sub-header names, numbering)
+    import lookup_v3
+    c3b, disagree = collections.Counter(), []
+    for rec in lookup_v3.load():
+        if rec["kind"] != "table" or rec.get("parts") or rec.get("cont"):
+            continue
+        sl = mvp4.src_lines(rec["doc_id"])
+        hits = [i for i, (p, _, raw) in enumerate(sl) if p == rec["page"] and raw.startswith("|")
+                and lookup_v3.cells(raw) == rec["row"]]
+        if len(hits) != 1:
+            continue
+        row, _ = mvp4.row_at(rec["doc_id"], hits[0])
+        if row is None or len(row["lines"]) > 1:
+            c3b["lookup row not printed by W1"] += 1
+            continue
+        c3b["rows compared"] += 1
+        names = rec.get("names") or lookup_v3.numbered(rec["header"])
+        want = [[n, mvp4.row_cell(v)] for n, v in zip(names, rec["row"]) if mvp4.row_cell(v)]
+        if want == row["pairs"]:
+            c3b["same pairs"] += 1
+        else:
+            disagree.append({"doc": rec["doc_id"], "page": rec["page"], "id": rec["id"], "lookup": want, "w1": row["pairs"]})
+    c3b["different pairs"] = len(disagree)
+    (HERE / "binding_vs_lookup_disagree.json").write_text(json.dumps(disagree, ensure_ascii=False, indent=1), "utf-8")
     c3["rows with a marker regex hit left on the old path (excluded tables or rows)"] = marker_rx_rows_skipped
     (HERE / "binding_excluded_tables.json").write_text(json.dumps(excluded, ensure_ascii=False, indent=1), "utf-8")
     (HERE / "binding_broken.json").write_text(json.dumps(broken, ensure_ascii=False, indent=1), "utf-8")
@@ -225,7 +258,7 @@ def main() -> int:
     # check 5: neighbour-row swap on 30 kept claims in scope
     pool = []
     for s, r, lg, lead, block in on_rows:
-        if block is None:
+        if block is None or s1_path(r):
             continue
         for cl in kept(r["fact"]["claims"]):
             if mvp4.claim_row(cl["cite"], cl["quote"], cl["text"]):
@@ -246,7 +279,14 @@ def main() -> int:
             continue
         sl = mvp4.src_lines(doc)
         nrow, _ = mvp4.row_at(doc, nb)
-        swapped = mvp4.claim_row([doc, *nrow["pages"]], sl[nb][1], cl["text"])
+        # the neighbour quote takes the cells at the positions the original quote covered (a model quotes a few cells)
+        import lookup_v3
+        q = mvp_index.ws(mvp4.retrieve.opened(cl["quote"]))
+        own = [mvp_index.ws(x) for x in lookup_v3.cells(sl[row["line"]][2])]
+        theirs = [mvp_index.ws(x) for x in lookup_v3.cells(sl[nb][2])]
+        cols = [j for j, x in enumerate(own) if x and mvp4._bounded(x, q)]
+        nquote = " ".join(theirs[j] for j in cols if j < len(theirs) and theirs[j]) or sl[nb][1]
+        swapped = mvp4.claim_row([doc, *nrow["pages"]], nquote, cl["text"])
         if swapped is None:  # the neighbour's text is on another line of those pages too: W1 leaves it to the old path
             c5["neighbour quote not unique (old path, not counted)"] += 1
             continue
@@ -257,7 +297,7 @@ def main() -> int:
         leaked = sorted(t for t in foreign if t in mvp4.num_tokens(values))
         ok = bool(swapped) and swapped["line"] == nrow["line"] and swapped["pairs"] == nrow["pairs"] and not leaked
         c5["pass" if ok else "fail"] += 1
-        swaps.append({"id": qid, "quote": cl["quote"], "neighbour_line": nb + 1, "printed": pairs_text,
+        swaps.append({"id": qid, "quote": cl["quote"], "neighbour_quote": nquote, "neighbour_line": nb + 1, "printed": pairs_text,
                       "claim_numbers_not_in_neighbour": sorted(foreign), "leaked": leaked, "ok": ok})
     (HERE / "swap30.json").write_text(json.dumps(swaps, ensure_ascii=False, indent=1), "utf-8")
 
@@ -279,6 +319,7 @@ def main() -> int:
 
     summary = {"check1_switch_off": dict(c1), "check1_mismatch_ids": c1_bad, "check2_match": dict(c2),
                "check2_unmatched_reasons": dict(reasons), "check3_binding": dict(c3),
+               "check3b_vs_lookup_v3": dict(c3b),
                "check3_excluded_tables": len(excluded),
                "check3_excluded_by_problem": dict(collections.Counter(e["problem"] for e in excluded)),
                "check4_markers": dict(c4), "check5_swap": dict(c5)}

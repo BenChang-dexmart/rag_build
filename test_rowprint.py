@@ -64,6 +64,22 @@ class RowPrint(unittest.TestCase):
         self.assertNotIn("9", got["reply"].split("（DEV 系列")[0])
         self.assertNotIn("撥 ON", got["reply"])
 
+    def test_other_callers_of_check_keep_the_number_check_with_the_switch_on(self):
+        # reviewer 2026-12-15: reason.py shows the sentence and S1 compares groups by it, so only the fact route's
+        # answer() asks check() for rows
+        claim = {"text": "軸 1 的 ID 為 9。", "passage": 1, "quote": D_ROW}
+        with patch.dict(os.environ, ON):
+            self.assertTrue(mvp4.check(dict(claim), [SW2], Q).startswith("numbers not in quote"))
+            got = answer(Q, [claim], [SW2])
+            self.assertEqual(got["status"], "answer")
+            s1 = mvp4.answer({"id": "t", "question": Q}, {"text": json.dumps(
+                {"status": "answer", "claims": [claim], "answer_type": "concise"}, ensure_ascii=False)}, [SW2], rows=False)
+        self.assertEqual(s1["status"], "abstain")
+
+    def test_a_further_step_reads_the_row_not_the_sentence(self):
+        row, _ = mvp4.table_row("dev-ss", 4, 4, D_ROW)
+        self.assertEqual(mvp4.row_text("zh", row), "SW2 通訊 ID 設定 (D 版以後)（DEV 產品手冊）｜軸 1 ID=5｜軸 2 ID=6｜SW2-1=0｜SW2-2=1")
+
     def test_a_quote_on_two_rows_takes_the_old_path(self):
         claim = {"text": "軸 1 的 ID 為 1。", "passage": 1, "quote": "|1|2|0|0|"}  # in both SW2 tables of p4
         with patch.dict(os.environ, ON):

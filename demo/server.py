@@ -505,7 +505,8 @@ class DemoEngine:
                 except (OSError, ValueError):  # e.g. vLLM 400 on a request over --max-model-len (the cap is in characters):
                     llm_text = None  # no reply parses -> infer_scope.decide asks back, as before S1
                 llm_s = time.perf_counter() - l0
-                ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+                # W1: no row printing on this path; s1_reply compares the groups by the claims' sentences
+                ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages, rows=False)
                 ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
             elif not route:
                 llm_s = 0.0
