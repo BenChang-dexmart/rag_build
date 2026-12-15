@@ -5,6 +5,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
+**斷點 2026-12-15 15:30**：Gate-3 跑完（13:33 開機、15:26 stopped 經 aws 確認，約 1.9 h、約 US$6 估計；job exit 0；g3_facts 200／old_off 365 全部有輸出，機械計數 g3 answer 178、abstain 14、clarify 8，p95 19.2 s）。SSM 通道已關。兩位 sealed-judge（A、B）在評 → `/data/gate3-sealed/run/grades_{A,B}/`；之後依 PLAN 九-8 交判定。
+
 **斷點 2026-12-15 13:35**：操作員「首先先處理好基本查資料的功能 後續再處理推論情境跟判讀」→ 順序不變：先 Gate-3 事實題驗收；情境、推論、判讀之後再做。Gate-3 dry-run 通過（de6f24b），13:35 開機成功並啟動（session 20261215T053524-2573，結果取回 `/data/gate3-sealed/run/`）。操作員同日「PM Decision」→ PLAN 第九節修訂（Go／Conditional Go／No-Go、高風險兩種算法、同系列混淆 P0、KPI baseline、6a 先用 AWS、S5 實機驗證清單、開發凍結）。原記錄：13:35 起 `gpu_up.sh 18:27` 開機（缺貨自動重試），開機後照下一段指令啟動。
 
 **斷點 2026-12-09 11:15**：S1（9daf2a6）、S5 打包（91a3663）、S4 準備（3cae3ea：S1 預設開、ev-ss-zh p7 語料修正與 s4_index.json、`--gate3` 模式、dry-run 通過）都已合併進 master；g5d-019 答案鍵已修（28988e1）。Gate-3 還沒跑：08:48–11:08 AWS 東京一直缺貨（InsufficientInstanceCapacity）。11:15 操作員「今天先這樣」，重試已停，主機確認 stopped，今天 GPU 0 h。下次：`bash gpu_up.sh HH:MM` 開機成功後，執行 `FLOW1_FETCH=/data/gate3-sealed/run FLOW1_REPO=/data/tmp/dx/s4-gate3 bash /data/tmp/dx/s4-gate3/flow1s2_launch.sh --upd1 --gpu1 --gate3 21:00 180`（白天最晚 18:27 開機；夜間 22:30 以後開）。跑完由 sealed-judge 評分，結果在 repo 外。真主機上還要驗 S5：從零安裝、重開機自動恢復、150 題一致、故障演練。持續缺貨時，建議請 IT 開放東京其他可用區（操作員決定）。上一個斷點（12-09 04:00）：GPU 第 1 場結果見 `docs/briefs/2026-12-08/gpu_run1.result.md`。
