@@ -1,0 +1,27 @@
+{
+ "built_at_commit": "96c2c88",
+ "candidate_chunks_sha256": "afcd6254439250e96cc7ab84b0935115d7cfbb2543f972c709ae45817186f2fb",
+ "chunks": 1833,
+ "files": {
+  "index/cases.jsonl": "02a25590146b70d6fdf0073eb430d659fbdda87d6a4d19fefacb48eb70663998",
+  "index/graph1.jsonl": "27123b32e974579e2c6fdb5ebb1a6c2f5f50e7c0c5b32324125739c55c332275",
+  "index/graph_r.jsonl": "5052208790135b3c07cb275f4ae9f655e4a738f494f7ba93a4a9e597c3a9b1a8",
+  "index/graph_r2.jsonl": "43b4ee46efd9308556feadcdde30d46bfb24f4030d771e8f42cd0da807945fac",
+  "index/lookup_v3.jsonl": "7a2fbe848df6cd7e4baeabdc9e8d6bc375e47fc5ccd81f530c542f061039f48e",
+  "index/spec_v3.jsonl": "8fed63a587196d8ddf92d5238fc7901cdaf0c2afb469b5dd11f511b46b26fc68",
+  "index_mvp3/blocks.jsonl": "caab130c355efde31458dd08aa6b19e6f90bdb45c8c2169c5e30b1cc77dd9f08",
+  "index_mvp3/chunks.jsonl": "afcd6254439250e96cc7ab84b0935115d7cfbb2543f972c709ae45817186f2fb",
+  "index_mvp3/report.json": "b131df083bfb800970a5eecbb7cf091e72a343a98cb9a460c26138182367e86c"
+ },
+ "lines": {
+  "index/cases.jsonl": 8,
+  "index/graph1.jsonl": 2380,
+  "index/graph_r.jsonl": 2369,
+  "index/graph_r2.jsonl": 817,
+  "index/lookup_v3.jsonl": 5224,
+  "index/spec_v3.jsonl": 303,
+  "index_mvp3/blocks.jsonl": 4748,
+  "index_mvp3/chunks.jsonl": 1833
+ },
+ "note": "Data audit 2026-12-16. Rebuilt at 96c2c88 from corpus_v3 using build, ingest, lookup_v3, spec_v3, cases, graph1, graph_r and graph_r2. Relative to s4_index.json, 27 chunk texts changed and one chunk ID was removed."
+}
