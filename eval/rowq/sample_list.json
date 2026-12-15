@@ -1,0 +1,347 @@
+{
+ "seed": 20261215,
+ "pages": [
+  {
+   "doc": "bvp-ss-zh",
+   "page": 3,
+   "rows": [
+    "| Pin | 功能 | 說明 |",
+    "| Pin | 功能 | 說明 |",
+    "| Pin | 功能 | 說明 |",
+    "| Pin | 功能 | 說明 | 預設功能 |"
+   ]
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "rows": [
+    "| 3033h | Alarm History | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 303Dh | Parameter RAM: 01-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 303Eh | Parameter RAM: 02-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 303Fh | Parameter RAM: 03-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3040h | Parameter RAM: 04-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3041h | Parameter RAM: 05-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3042h | Parameter RAM: 06-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3043h | Parameter RAM: 07-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3044h | Parameter RAM: 08-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3045h | Parameter RAM: 09-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+   ]
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 8,
+   "rows": [
+    "| Pin | Name | Description | I/O | Default Function |",
+    "| Pin | Signal |",
+    "| Pin | Name | Description | I/O | Connector |",
+    "| Pin | Signal |"
+   ]
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 68,
+   "rows": [
+    "| 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |"
+   ]
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 5,
+   "rows": [
+    "| Pin | Function |",
+    "| Pin | Function |",
+    "| Pin | Function |",
+    "| Pin | Function |"
+   ]
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 14,
+   "rows": [
+    "| Pin | Signal |"
+   ]
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 7,
+   "rows": [
+    "| Pin | Name | Description | I/O | Connector |",
+    "| Pin | Signal |",
+    "| Pin | Name | Description | I/O | Connector |",
+    "| Pin | Signal |",
+    "| Pin | Name | Description | I/O | Connector |",
+    "| Pin | Signal |",
+    "| Pin | Name | Description | I/O | Connector |",
+    "| Pin | Signal |"
+   ]
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 8,
+   "rows": [
+    "| PIN | 描述 |"
+   ]
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 5,
+   "rows": [
+    "| Pin | Function |",
+    "| Pin | Function |",
+    "| Pin | Function |"
+   ]
+  },
+  {
+   "doc": "ev-um",
+   "page": 8,
+   "rows": [
+    "| Pin | 名稱 |",
+    "| Pin | Label |"
+   ]
+  },
+  {
+   "doc": "ev-um",
+   "page": 10,
+   "rows": [
+    "| Pin | |"
+   ]
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 3,
+   "rows": [
+    "| Pin | Function | Description |",
+    "| Pin | Signal |",
+    "| Pin | Function | Description |",
+    "| Pin | Signal |",
+    "| Pin | Function | Description |",
+    "| Pin | Signal |",
+    "| Pin | Function | Description | Default |"
+   ]
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 7,
+   "rows": [
+    "| Pin | Signal |",
+    "| Pin | Signal |",
+    "| Pin | Name | Description |",
+    "| Pin | Name | Description |",
+    "| Pin | Name | Description |",
+    "| Pin | Signal |",
+    "| Pin | Name | Description |"
+   ]
+  },
+  {
+   "doc": "oms2-ss",
+   "page": 5,
+   "rows": [
+    "| Pin | Function |",
+    "| Pin | Function |",
+    "| Pin | Function |"
+   ]
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 73,
+   "rows": [
+    "| 1603h | RPDO4 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |",
+    "| 1A00h | TPDO1 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |",
+    "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |"
+   ]
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 3,
+   "rows": [
+    "| Pin | 名稱 | 說明 [預設功能] | 備註 |",
+    "| Pin | 名稱 | 說明 [預設功能] | 備註 |",
+    "| Pin | 名稱 | 說明 [預設功能] | 備註 |",
+    "| Pin | 名稱 | 說明 [預設功能] | 備註 |"
+   ]
+  },
+  {
+   "doc": "dev-ss",
+   "page": 7,
+   "rows": [
+    "|1.3|20220518|產品型號看法新增通訊控制碼。輸入規格補充說明電壓與電流限制。新增 CN8 通訊連接器定義。<br>新增接地螺絲：更新驅動器介面圖、安裝尺寸圖。|"
+   ]
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "rows": [
+    "| 3033h | Alarm History | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 303Dh | Parameter RAM: 01-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 303Eh | Parameter RAM: 02-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 303Fh | Parameter RAM: 03-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3040h | Parameter RAM: 04-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3041h | Parameter RAM: 05-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3042h | Parameter RAM: 06-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3043h | Parameter RAM: 07-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3044h | Parameter RAM: 08-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3045h | Parameter RAM: 09-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+   ]
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 9,
+   "rows": [
+    "| Pin | Name | Description |",
+    "| Pin | Signal |",
+    "| Pin | Name | Description |",
+    "| Pin | CN2 Name | CN3 Name | Description |",
+    "| Pin | Signal |"
+   ]
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "rows": [
+    "| 3000h | Dynamic Data | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3001h | Parameter EEP: 01-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3002h | Parameter EEP: 02-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3003h | Parameter EEP: 03-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3004h | Parameter EEP: 04-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3005h | Parameter EEP: 05-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3006h | Parameter EEP: 06-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3007h | Parameter EEP: 07-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3008h | Parameter EEP: 08-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
+    "| 3009h | Parameter EEP: 09-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+   ]
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 7,
+   "rows": [
+    "| Pin | Description |",
+    "| Pin | Description | Pin | Description |",
+    "| Pin | Description |",
+    "| Pin | Description | Pin | Description |"
+   ]
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 9,
+   "rows": [
+    "| PIN | 描述 |",
+    "| PIN | 描述 |",
+    "| PIN | 名稱 | 描述 | 預設 |"
+   ]
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 8,
+   "rows": [
+    "| Pin | Name | Description |",
+    "| Pin | Name | Description |",
+    "| Pin | Name | Function [NO.] | Description (Default Function) |",
+    "| Pin | Name | Function [NO.] | Description (Default Function) |"
+   ]
+  },
+  {
+   "doc": "m1-ss",
+   "page": 4,
+   "rows": [
+    "| Connector / Block | Pin | Signal | Parts / Ratings / Notes |"
+   ]
+  },
+  {
+   "doc": "m1-um-zh",
+   "page": 5,
+   "rows": [
+    "| Pin | 說明 |",
+    "| Pin | 名稱 | 說明 |",
+    "| Pin | 名稱 | 說明 |"
+   ]
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 74,
+   "rows": [
+    "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |",
+    "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+   ]
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 20,
+   "rows": [
+    "| Pin | Name | Description | I/O | Connector |",
+    "| Pin | Signal |"
+   ]
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 21,
+   "rows": [
+    "| Pin | Name | Description | I/O | Connector |",
+    "| Pin | Signal |"
+   ]
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 9,
+   "rows": [
+    "| Connector | Pin | Signal | Part / rating |",
+    "| Connector | Pin | Signal | Part / rating |"
+   ]
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 4,
+   "rows": [
+    "| Connector / Block | Pin | Signal | Parts / Ratings / Notes |"
+   ]
+  },
+  {
+   "doc": "m1-um-en",
+   "page": 8,
+   "rows": [
+    "| Connector / Block | Pin | Signal | Parts / Ratings / Notes |"
+   ]
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 11,
+   "rows": [
+    "| PIN | CN2 | CN3 | 描述 |"
+   ]
+  },
+  {
+   "doc": "m1-um-en",
+   "page": 5,
+   "rows": [
+    "| Pin | Description |",
+    "| Pin | Name | Description |",
+    "| Pin | Name | Description |"
+   ]
+  },
+  {
+   "doc": "ev-um",
+   "page": 3,
+   "rows": [
+    "|驅動器型號|EVDR-K045CQ□|EVDR-N045CQ□|",
+    "|標準馬達型號|EVM5K150◇□ / EVM5K200◇□ / EVM5K350◇□|EVM5N350◇□ / EVM5N500◇□ / EVM5N750◇□|"
+   ]
+  },
+  {
+   "doc": "oms2-ss",
+   "page": 6,
+   "rows": [
+    "| Pin | Function |"
+   ]
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 6,
+   "rows": [
+    "| Pin | Function |",
+    "| Pin | Signal |",
+    "| Pin | Function |",
+    "| Pin | Signal |",
+    "| Pin | Function |"
+   ]
+  }
+ ]
+}

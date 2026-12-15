@@ -1,0 +1,1654 @@
+{
+ "rows": [
+  {
+   "doc": "afs-ss-en",
+   "page": 7,
+   "line": 63,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 7,
+   "line": 70,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 7,
+   "line": 80,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 7,
+   "line": 95,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 7,
+   "line": 110,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 7,
+   "line": 127,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 7,
+   "line": 141,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 8,
+   "line": 12,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 8,
+   "line": 43,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 8,
+   "line": 68,
+   "row": "| Pin | Name | Function [NO.] | Description (Default Function) |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 8,
+   "line": 94,
+   "row": "| Pin | Name | Function [NO.] | Description (Default Function) |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 9,
+   "line": 28,
+   "row": "| Connector | Pin | Signal | Part / rating |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 9,
+   "line": 68,
+   "row": "| Connector | Pin | Signal | Part / rating |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 10,
+   "line": 27,
+   "row": "| Connector | Pin | Signal | Part / rating |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 10,
+   "line": 59,
+   "row": "| Connector | Pin | Signal | Part / rating |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 11,
+   "line": 30,
+   "row": "| Connector | Pin | Signal | Part / rating |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 11,
+   "line": 62,
+   "row": "| Connector | Pin | Signal | Part / rating |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "page": 12,
+   "line": 18,
+   "row": "| Connector | Pin | Signal | Part / rating |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 3,
+   "line": 3,
+   "row": "| Pin | Function | Description |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 3,
+   "line": 20,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 3,
+   "line": 31,
+   "row": "| Pin | Function | Description |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 3,
+   "line": 46,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 3,
+   "line": 57,
+   "row": "| Pin | Function | Description |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 3,
+   "line": 70,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 3,
+   "line": 80,
+   "row": "| Pin | Function | Description | Default |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "page": 4,
+   "line": 5,
+   "row": "| Connector / Block | Pin | Signal | Parts / Ratings / Notes |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 1,
+   "line": 29,
+   "row": "| 型號 | BVPC-F190CE |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 1,
+   "line": 44,
+   "row": "| 型號 | BVPC-F190CE |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 2,
+   "line": 1,
+   "row": "| 型號 | BVPC-F190CE |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 2,
+   "line": 42,
+   "row": "| Pin | 說明 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 2,
+   "line": 49,
+   "row": "| Pin | 說明 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 3,
+   "line": 3,
+   "row": "| Pin | 功能 | 說明 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 3,
+   "line": 30,
+   "row": "| Pin | 功能 | 說明 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 3,
+   "line": 55,
+   "row": "| Pin | 功能 | 說明 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 3,
+   "line": 79,
+   "row": "| Pin | 功能 | 說明 | 預設功能 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 29,
+   "row": "| CN4 Pin | 訊號 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 38,
+   "row": "| CN4 Pin | 訊號 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 49,
+   "row": "| CN3 Pin | 訊號 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 55,
+   "row": "| CN4 Pin | 訊號 | 零件 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 63,
+   "row": "| CN3 Pin | 訊號 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 70,
+   "row": "| CN4 Pin | 訊號 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 78,
+   "row": "| CN3 Pin | 訊號 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 85,
+   "row": "| CN3 Pin | 訊號 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 95,
+   "row": "| Pin | 訊號 | 零件 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 104,
+   "row": "| CN3 Pin | 訊號 |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "page": 4,
+   "line": 111,
+   "row": "| CN3 Pin | 訊號 |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 20,
+   "line": 27,
+   "row": "| RPDO：<br>1400h：RPDO1<br>1401h：RPDO2<br>…<br>15FFh：RPDO512<br>1800h：TPDO1<br>1801h：TPDO2<br>…<br>19FFh：TPDO512 | 00h | Number of entries | unsigned 8 |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 25,
+   "line": 33,
+   "row": "| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 00h | Number of entries | unsigned 8 |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 62,
+   "line": 26,
+   "row": "| 1008h | Manufacturer device name | 00h | Read Only | String | \"BVPC-F190CE\" | Model name of the product. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 63,
+   "line": 6,
+   "row": "| 1010h | Store parameters | 00h | Read Only | unsigned8 | 04h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 63,
+   "line": 8,
+   "row": "| 1011h | Restore default parameters | 00h | Read Only | unsigned8 | 04h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 63,
+   "line": 19,
+   "row": "| 1400h | RPDO1 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 63,
+   "line": 20,
+   "row": "| 1401h | RPDO2 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 63,
+   "line": 21,
+   "row": "| 1402h | RPDO3 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 63,
+   "line": 22,
+   "row": "| 1403h | RPDO4 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 64,
+   "line": 24,
+   "row": "| 1800h | TPDO1 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 64,
+   "line": 25,
+   "row": "| 1801h | TPDO2 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 64,
+   "line": 26,
+   "row": "| 1802h | TPDO3 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 64,
+   "line": 27,
+   "row": "| 1803h | TPDO4 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 65,
+   "line": 33,
+   "row": "| 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 66,
+   "line": 10,
+   "row": "| 1601h | RPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 66,
+   "line": 19,
+   "row": "| 1602h | RPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 66,
+   "line": 28,
+   "row": "| 1603h | RPDO4 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 67,
+   "line": 12,
+   "row": "| 1A00h | TPDO1 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 67,
+   "line": 21,
+   "row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 68,
+   "line": 8,
+   "row": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 68,
+   "line": 17,
+   "row": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 68,
+   "line": 31,
+   "row": "| 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 69,
+   "line": 12,
+   "row": "| 1601h | RPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 69,
+   "line": 21,
+   "row": "| 1602h | RPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 70,
+   "line": 4,
+   "row": "| 1603h | RPDO4 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 70,
+   "line": 13,
+   "row": "| 1A00h | TPDO1 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 70,
+   "line": 22,
+   "row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 71,
+   "line": 8,
+   "row": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 71,
+   "line": 17,
+   "row": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 6,
+   "row": "| 3000h | Dynamic Data | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 8,
+   "row": "| 3001h | Parameter EEP: 01-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 10,
+   "row": "| 3002h | Parameter EEP: 02-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 12,
+   "row": "| 3003h | Parameter EEP: 03-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 14,
+   "row": "| 3004h | Parameter EEP: 04-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 16,
+   "row": "| 3005h | Parameter EEP: 05-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 18,
+   "row": "| 3006h | Parameter EEP: 06-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 20,
+   "row": "| 3007h | Parameter EEP: 07-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 22,
+   "row": "| 3008h | Parameter EEP: 08-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 72,
+   "line": 24,
+   "row": "| 3009h | Parameter EEP: 09-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 6,
+   "row": "| 3033h | Alarm History | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 8,
+   "row": "| 303Dh | Parameter RAM: 01-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 10,
+   "row": "| 303Eh | Parameter RAM: 02-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 12,
+   "row": "| 303Fh | Parameter RAM: 03-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 14,
+   "row": "| 3040h | Parameter RAM: 04-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 16,
+   "row": "| 3041h | Parameter RAM: 05-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 18,
+   "row": "| 3042h | Parameter RAM: 06-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 20,
+   "row": "| 3043h | Parameter RAM: 07-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 22,
+   "row": "| 3044h | Parameter RAM: 08-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 73,
+   "line": 24,
+   "row": "| 3045h | Parameter RAM: 09-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 74,
+   "line": 5,
+   "row": "| 3046h | M1 : Monitor Data | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 74,
+   "line": 7,
+   "row": "| 304Ah | M2 : Monitor Data<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 74,
+   "line": 9,
+   "row": "| 3048h | COMM ( RS232, RS485 ) Error History | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 74,
+   "line": 16,
+   "row": "| 3051h | Multi-Drive: M1 | 00h | Read Only | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 74,
+   "line": 20,
+   "row": "| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 74,
+   "line": 24,
+   "row": "| 305Bh | Multi-Drive Lite: M1 | 00h | Read Only | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-en",
+   "page": 74,
+   "line": 27,
+   "row": "| 305Ch | Multi-Drive Lite: M2<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 22,
+   "line": 22,
+   "row": "| RPDO :<br>1400h：RPDO1<br>1401h：RPDO2<br>…<br>15FFh：RPDO512<br>1800h：TPDO1<br>1801h：TPDO2<br>…<br>19FFh：TPDO512 | 00h | Number of entries | unsigned 8 |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 27,
+   "line": 27,
+   "row": "| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 00h | Number of entries | unsigned 8 |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 65,
+   "line": 25,
+   "row": "| 1008h | Manufacturer device name | 00h | Read Only | String | \"BVPC-F190CE\" | Model name of the product. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 66,
+   "line": 6,
+   "row": "| 1010h | Store parameters | 00h | Read Only | unsigned8 | 04h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 66,
+   "line": 8,
+   "row": "| 1011h | Restore default parameters | 00h | Read Only | unsigned8 | 04h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 66,
+   "line": 19,
+   "row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 parameter<br>RPDO2 parameter<br>RPDO3 parameter<br>RPDO4 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 67,
+   "line": 9,
+   "row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 parameter<br>TPDO2 parameter<br>TPDO3 parameter<br>TPDO4 parameter | 00h | Read Only | unsigned8 | 06h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 68,
+   "line": 19,
+   "row": "| 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 69,
+   "line": 9,
+   "row": "| 1601h | RPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 69,
+   "line": 18,
+   "row": "| 1602h | RPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 69,
+   "line": 27,
+   "row": "| 1603h | RPDO4 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 70,
+   "line": 11,
+   "row": "| 1A00h | TPDO1 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 70,
+   "line": 20,
+   "row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 71,
+   "line": 7,
+   "row": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 71,
+   "line": 16,
+   "row": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 71,
+   "line": 30,
+   "row": "| 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 72,
+   "line": 11,
+   "row": "| 1601h | RPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 72,
+   "line": 20,
+   "row": "| 1602h | RPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 73,
+   "line": 3,
+   "row": "| 1603h | RPDO4 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 73,
+   "line": 12,
+   "row": "| 1A00h | TPDO1 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 73,
+   "line": 21,
+   "row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 74,
+   "line": 7,
+   "row": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 74,
+   "line": 16,
+   "row": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 5,
+   "row": "| 3000h | Dynamic Data | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 7,
+   "row": "| 3001h | Parameter EEP: 01-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 9,
+   "row": "| 3002h | Parameter EEP: 02-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 11,
+   "row": "| 3003h | Parameter EEP: 03-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 13,
+   "row": "| 3004h | Parameter EEP: 04-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 15,
+   "row": "| 3005h | Parameter EEP: 05-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 17,
+   "row": "| 3006h | Parameter EEP: 06-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 19,
+   "row": "| 3007h | Parameter EEP: 07-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 21,
+   "row": "| 3008h | Parameter EEP: 08-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 75,
+   "line": 23,
+   "row": "| 3009h | Parameter EEP: 09-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 5,
+   "row": "| 3033h | Alarm History | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 7,
+   "row": "| 303Dh | Parameter RAM: 01-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 9,
+   "row": "| 303Eh | Parameter RAM: 02-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 11,
+   "row": "| 303Fh | Parameter RAM: 03-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 13,
+   "row": "| 3040h | Parameter RAM: 04-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 15,
+   "row": "| 3041h | Parameter RAM: 05-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 17,
+   "row": "| 3042h | Parameter RAM: 06-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 19,
+   "row": "| 3043h | Parameter RAM: 07-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 21,
+   "row": "| 3044h | Parameter RAM: 08-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 76,
+   "line": 23,
+   "row": "| 3045h | Parameter RAM: 09-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 77,
+   "line": 4,
+   "row": "| 3046h | M1 : Monitor Data | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 77,
+   "line": 6,
+   "row": "| 304Ah | M2 : Monitor Data<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 77,
+   "line": 8,
+   "row": "| 3048h | COMM ( RS232, RS485 ) Error History | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 77,
+   "line": 15,
+   "row": "| 3051h | Multi-Drive: M1 | 00h | Read Only | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 77,
+   "line": 19,
+   "row": "| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 77,
+   "line": 23,
+   "row": "| 305Bh | Multi-Drive Lite: M1 | 00h | Read Only | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "canopen-zh",
+   "page": 77,
+   "line": 26,
+   "row": "| 305Ch | Multi-Drive Lite: M2<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+  },
+  {
+   "doc": "dev-ss",
+   "page": 1,
+   "line": 34,
+   "row": "|型號|DEV□-F050CE|"
+  },
+  {
+   "doc": "dev-ss",
+   "page": 2,
+   "line": 36,
+   "row": "|Pin|說明|"
+  },
+  {
+   "doc": "dev-ss",
+   "page": 2,
+   "line": 49,
+   "row": "|Pin|說明|   |"
+  },
+  {
+   "doc": "dev-ss",
+   "page": 2,
+   "line": 58,
+   "row": "|Pin|說明|   |"
+  },
+  {
+   "doc": "dev-ss",
+   "page": 3,
+   "line": 3,
+   "row": "|Pin|功能|說明|預設功能|"
+  },
+  {
+   "doc": "dev-ss",
+   "page": 3,
+   "line": 43,
+   "row": "|Pin|功能|說明|   |"
+  },
+  {
+   "doc": "dev-ss",
+   "page": 3,
+   "line": 65,
+   "row": "|Pin|功能|說明|   |"
+  },
+  {
+   "doc": "dev-ss",
+   "page": 4,
+   "line": 4,
+   "row": "|Pin|CN2 功能|CN3 功能|說明|   |"
+  },
+  {
+   "doc": "dev-ss",
+   "page": 7,
+   "line": 46,
+   "row": "|1.3|20220518|產品型號看法新增通訊控制碼。輸入規格補充說明電壓與電流限制。新增 CN8 通訊連接器定義。<br>新增接地螺絲：更新驅動器介面圖、安裝尺寸圖。|"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 7,
+   "line": 5,
+   "row": "| Pin | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 7,
+   "line": 15,
+   "row": "| Pin | Description | Pin | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 7,
+   "line": 38,
+   "row": "| Pin | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 7,
+   "line": 48,
+   "row": "| Pin | Description | Pin | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 8,
+   "line": 2,
+   "row": "| Pin | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 8,
+   "line": 13,
+   "row": "| Pin | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 8,
+   "line": 21,
+   "row": "| Pin | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 8,
+   "line": 31,
+   "row": "| Pin | Name | Description | Default | Pin | Name | Description | Default |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 9,
+   "line": 31,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 9,
+   "line": 44,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 9,
+   "line": 54,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 9,
+   "line": 72,
+   "row": "| Pin | CN2 Name | CN3 Name | Description |"
+  },
+  {
+   "doc": "dev-um-en",
+   "page": 9,
+   "line": 89,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 8,
+   "line": 15,
+   "row": "| PIN | 描述 |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 9,
+   "line": 3,
+   "row": "| PIN | 描述 |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 9,
+   "line": 24,
+   "row": "| PIN | 描述 |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 9,
+   "line": 42,
+   "row": "| PIN | 名稱 | 描述 | 預設 |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 10,
+   "line": 37,
+   "row": "| PIN | 名稱 | 描述 |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 10,
+   "line": 61,
+   "row": "| PIN | 名稱 | 描述 |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "page": 11,
+   "line": 4,
+   "row": "| PIN | CN2 | CN3 | 描述 |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 7,
+   "line": 10,
+   "row": "| Pin | Name | Description | I/O | Connector |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 7,
+   "line": 19,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 7,
+   "line": 29,
+   "row": "| Pin | Name | Description | I/O | Connector |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 7,
+   "line": 39,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 7,
+   "line": 50,
+   "row": "| Pin | Name | Description | I/O | Connector |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 7,
+   "line": 59,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 7,
+   "line": 69,
+   "row": "| Pin | Name | Description | I/O | Connector |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 7,
+   "line": 84,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 8,
+   "line": 4,
+   "row": "| Pin | Name | Description | I/O | Default Function |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 8,
+   "line": 31,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 8,
+   "line": 55,
+   "row": "| Pin | Name | Description | I/O | Connector |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 8,
+   "line": 73,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 10,
+   "line": 9,
+   "row": "| Connector | Pin | Signal | Parts and ratings |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 11,
+   "line": 11,
+   "row": "| Connector | Pin | Signal | Parts and ratings |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 14,
+   "line": 9,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 20,
+   "line": 33,
+   "row": "| Pin | Name | Description | I/O | Connector |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 20,
+   "line": 42,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 21,
+   "line": 4,
+   "row": "| Pin | Name | Description | I/O | Connector |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "page": 21,
+   "line": 13,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-zh",
+   "page": 1,
+   "line": 70,
+   "row": "| 驅動器型號 | 額定電壓 | 額定功率 | 最大輸出電流 | 連續輸出電流 | 功能說明 | 建議搭配馬達 |"
+  },
+  {
+   "doc": "ev-ss-zh",
+   "page": 6,
+   "line": 17,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-ss-zh",
+   "page": 6,
+   "line": 39,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "ev-um",
+   "page": 3,
+   "line": 39,
+   "row": "|驅動器型號|EVDR-K045CQ□|EVDR-N045CQ□|"
+  },
+  {
+   "doc": "ev-um",
+   "page": 3,
+   "line": 45,
+   "row": "|標準馬達型號|EVM5K150◇□ / EVM5K200◇□ / EVM5K350◇□|EVM5N350◇□ / EVM5N500◇□ / EVM5N750◇□|"
+  },
+  {
+   "doc": "ev-um",
+   "page": 8,
+   "line": 124,
+   "row": "| Pin | 名稱 |"
+  },
+  {
+   "doc": "ev-um",
+   "page": 8,
+   "line": 172,
+   "row": "| Pin | Label |"
+  },
+  {
+   "doc": "ev-um",
+   "page": 9,
+   "line": 28,
+   "row": "| Pin | |"
+  },
+  {
+   "doc": "ev-um",
+   "page": 10,
+   "line": 35,
+   "row": "| Pin | |"
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 1,
+   "line": 26,
+   "row": "| 型號 | LC1R-L025R |"
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 2,
+   "line": 21,
+   "row": "| Pin | 說明 |"
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 2,
+   "line": 31,
+   "row": "| Pin | 名稱 | 說明 | 備註 |"
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 2,
+   "line": 46,
+   "row": "| Pin | 名稱 | 說明 | 備註 |"
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 2,
+   "line": 53,
+   "row": "| Pin | 名稱 | 說明 [預設功能] | 備註 |"
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 3,
+   "line": 3,
+   "row": "| Pin | 名稱 | 說明 [預設功能] | 備註 |"
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 3,
+   "line": 16,
+   "row": "| Pin | 名稱 | 說明 [預設功能] | 備註 |"
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 3,
+   "line": 25,
+   "row": "| Pin | 名稱 | 說明 [預設功能] | 備註 |"
+  },
+  {
+   "doc": "lc1-ss",
+   "page": 3,
+   "line": 36,
+   "row": "| Pin | 名稱 | 說明 [預設功能] | 備註 |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 1,
+   "line": 33,
+   "row": "| 型號 | M1C-N016RE | M1E-N016RE |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 2,
+   "line": 27,
+   "row": "| Pin | 說明 |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 2,
+   "line": 38,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 2,
+   "line": 53,
+   "row": "| Pin | 名稱 | 說明 | |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 2,
+   "line": 60,
+   "row": "| Pin | 名稱 | 說明 | |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 3,
+   "line": 4,
+   "row": "| Pin | 名稱 | 說明 |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 3,
+   "line": 31,
+   "row": "| Pin | 名稱 | 說明 [預設功能] |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 3,
+   "line": 65,
+   "row": "| Pin | Position |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 3,
+   "line": 82,
+   "row": "| Pin | 名稱 | 說明 |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 3,
+   "line": 95,
+   "row": "| Pin | Position |"
+  },
+  {
+   "doc": "m1-ss",
+   "page": 4,
+   "line": 6,
+   "row": "| Connector / Block | Pin | Signal | Parts / Ratings / Notes |"
+  },
+  {
+   "doc": "m1-um-en",
+   "page": 5,
+   "line": 32,
+   "row": "| Pin | Description |"
+  },
+  {
+   "doc": "m1-um-en",
+   "page": 5,
+   "line": 41,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "m1-um-en",
+   "page": 5,
+   "line": 46,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "m1-um-en",
+   "page": 6,
+   "line": 36,
+   "row": "| Pin | Name | Description |"
+  },
+  {
+   "doc": "m1-um-en",
+   "page": 6,
+   "line": 51,
+   "row": "| Pin | Name | Description [Default] | Pin | Name | Description [Default] |"
+  },
+  {
+   "doc": "m1-um-en",
+   "page": 8,
+   "line": 8,
+   "row": "| Connector / Block | Pin | Signal | Parts / Ratings / Notes |"
+  },
+  {
+   "doc": "m1-um-zh",
+   "page": 5,
+   "line": 20,
+   "row": "| Pin | 說明 |"
+  },
+  {
+   "doc": "m1-um-zh",
+   "page": 5,
+   "line": 35,
+   "row": "| Pin | 名稱 | 說明 |"
+  },
+  {
+   "doc": "m1-um-zh",
+   "page": 5,
+   "line": 46,
+   "row": "| Pin | 名稱 | 說明 |"
+  },
+  {
+   "doc": "m1-um-zh",
+   "page": 6,
+   "line": 3,
+   "row": "| Pin | 名稱 | 說明 |"
+  },
+  {
+   "doc": "m1-um-zh",
+   "page": 6,
+   "line": 26,
+   "row": "| Pin | 名稱 | 說明 [預設功能] |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 5,
+   "line": 9,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 5,
+   "line": 25,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 5,
+   "line": 35,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 5,
+   "line": 48,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 6,
+   "line": 3,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 7,
+   "line": 3,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 7,
+   "line": 18,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 7,
+   "line": 39,
+   "row": "| Connector | Pin | Signal | Connected to |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 7,
+   "line": 51,
+   "row": "| Connector | Pin | Connected to |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 7,
+   "line": 59,
+   "row": "| Connector | Pin | Signal | Connected to |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "page": 7,
+   "line": 75,
+   "row": "| Connector | Pin | Signal | Connected to |"
+  },
+  {
+   "doc": "oms1-ss",
+   "page": 4,
+   "line": 54,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "oms1-ss",
+   "page": 5,
+   "line": 1,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "oms1-ss",
+   "page": 5,
+   "line": 8,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "oms1-ss",
+   "page": 5,
+   "line": 23,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "oms2-ss",
+   "page": 5,
+   "line": 9,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "oms2-ss",
+   "page": 5,
+   "line": 24,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "oms2-ss",
+   "page": 5,
+   "line": 34,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "oms2-ss",
+   "page": 6,
+   "line": 3,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 5,
+   "line": 14,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 5,
+   "line": 27,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 5,
+   "line": 47,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 6,
+   "line": 4,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 6,
+   "line": 13,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 6,
+   "line": 23,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 6,
+   "line": 34,
+   "row": "| Pin | Signal |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 6,
+   "line": 46,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 7,
+   "line": 4,
+   "row": "| Pin | Function |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 7,
+   "line": 19,
+   "row": "| Pin | Signal | Parts and ratings on the line |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 7,
+   "line": 25,
+   "row": "| Pin | Signal | Parts and ratings on the line |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 7,
+   "line": 37,
+   "row": "| Pin | Signal | Parts and ratings on the line |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 7,
+   "line": 48,
+   "row": "| Pin | Signal | Parts and ratings on the line |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 7,
+   "line": 56,
+   "row": "| Pin | Signal | Parts and ratings on the line |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 7,
+   "line": 64,
+   "row": "| Pin | Signal | Parts and ratings on the line |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "page": 7,
+   "line": 77,
+   "row": "| Pin | Signal | Parts and ratings on the line |"
+  }
+ ]
+}
