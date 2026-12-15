@@ -4254,7 +4254,7 @@ click：
 | 6098h | Homing method (direction) | Integer8(rw) | SelectionUse direction | ValueRange：<br>0: direction<br>1~37: Standarddirection<br>itsother: Reserved |
 | 607Ch | Home offset (click) | Integer32(rw) | clickAnd use click quantity | Use DefinitionPositionUnit<br>Complete ：<br>Position actual = Home offset<br>canuse |
 | 6099h | Homing speeds (Velocity) | Array(Unsigned32)(rw) | VelocitySetting | Sub-index 01h: opencloseVelocity(fast）<br>Sub-index 02h: clickVelocity(slow）Use DefinitionVelocityUnit |
-| 609Ah | Homing acceleration (Acceleration) | Unsigned32(rw) | Acceleration/Deceleration[原印 Deceleration，依中文版 canopen-zh 609Ah「歸原時的加減速度」與同列名稱 Homing acceleration 修正] | Use DefinitionAccelerationUnit |
+| 609Ah | Homing acceleration (Acceleration) | Unsigned32(rw) | Acceleration/Deceleration[原印 Deceleration，依中文版 canopen-zh p134 609Ah「歸原時的加減速度」與同列名稱 Homing acceleration 修正] | Use DefinitionAccelerationUnit |
 
 ##### 17.6.6.2 Supported methods query
 
