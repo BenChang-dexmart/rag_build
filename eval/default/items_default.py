@@ -106,7 +106,7 @@ add(q="M1 驅動器 CN6 的 Y0 輸出，出廠預設是什麼功能？", lang="z
     notes="a2：接頭表欄名「說明 [預設功能]」，預設功能寫在說明格的方括號內。同書 p7 參數 06-17 初始值 1（= SPD-OUT）一致。")
 add(q="What's the default over-voltage protection point (05-10) on the M1 drive?", lang="en", products=["M1"], gate="PASS", form="a1", cell=True,
     gold=[("m1-um-zh",3,r"^\| 05-10 \|",0)], answer_value="6300",
-    expected="Default 6300 in 0.01 V, i.e. 63.00 V (Chinese manual range 1500 ~ 6300).",
+    expected="Default 6300 in 0.01 V, i.e. 63.00 V. The Chinese edition prints range 1500 ~ 6300; the English edition (p4) prints the range as 1,500-63,000 and the default as 63 00 (= 6300), so the default agrees but the range disagrees between editions.",
     notes="a1：中文使用手冊表頭「預設」。英文版 p4 同列在預設前有中英不一致註記（範圍印成 1,500–63,000），引文截斷後不含 6300，不列為 gold。")
 add(q="With a BVP on CANopen, what is the producer heartbeat time (1017h) right after power-up?", lang="en", products=["BVP"], gate="PASS", form="a2",
     gold=[("canopen-en",63,r"^\| 1017h \|",0), ("canopen-zh",66,r"^\| 1017h \|",0), ("bvp-com-en",28,r"^\| 09-29 \|",0,"0: Off")],
