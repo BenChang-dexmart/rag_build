@@ -31,6 +31,62 @@ MERGED = ("canopen", "cia402")  # Batch-1 a3: one protocol scope
 LABEL = {**PROTOCOL, "+".join(MERGED): ("CANopen／CiA 402", "CANopen / CiA 402")}
 
 
+# W2 (docs/briefs/2026-12-15/fable-gate3-pivot.md 三; operator 2026-12-15, replacing the 11-24 rule (3) for this case
+# only): a question that names no product, whose parameter numbers / object indices (lookup_v3.keys) are printed in
+# the manuals of exactly one product family, is answered from that family's manuals and the reply says only that
+# series' manuals have the number. Uniqueness is decided on every chunk of the corpus, not on the retrieved passages;
+# a key any protocol manual prints (the shared CANopen manual and its series chapters, CiA 402, MIT mode) is not
+# unique. Two or more families, a key printed nowhere, or keys of different families: nothing changes. Off unless
+# DEXRAG_ONESERIES=1 (separate from DEXRAG_ROWPRINT).
+def one_series_on() -> bool:
+    """Read at call time, as mvp4.rowprint_on()."""
+    return os.environ.get("DEXRAG_ONESERIES", "0") == "1"
+
+
+_KEY_FAMILIES: dict[int, tuple[list, dict]] = {}
+
+
+def key_families(chunks: list[dict]) -> dict[str, frozenset[str]]:
+    """lookup_v3.keys (ranges expanded, 0x0800 read as 0800h) of every chunk -> the families of the manuals printing
+    it; a manual with no family in the manifest counts as family ''. Built once per chunk list (the engine's)."""
+    import lookup_v3
+    hit = _KEY_FAMILIES.get(id(chunks))
+    if hit is None or hit[0] is not chunks:
+        mapping, out = retrieve.doc_products(), {}
+        for c in chunks:
+            fam = (mapping.get(c.get("doc_id")) or "").casefold()
+            for k in lookup_v3.keys(c.get("text") or ""):
+                out.setdefault(k, set()).add(fam)
+        hit = _KEY_FAMILIES[id(chunks)] = (chunks, {k: frozenset(v) for k, v in out.items()})
+    return hit[1]
+
+
+def one_series(question: str, chunks: list[dict]) -> str | None:
+    """The one product family whose manuals print every key the question writes, else None (no key, a key printed
+    nowhere, in >= 2 families, in a protocol manual or a manual with no family)."""
+    import lookup_v3
+    keys = lookup_v3.keys(question)
+    if not keys:
+        return None
+    index = key_families(chunks)
+    fams = frozenset().union(*(index.get(k, frozenset()) for k in keys))
+    if len(fams) != 1 or not all(index.get(k) for k in keys):
+        return None
+    fam = next(iter(fams))
+    return fam if fam and fam not in scope.PROTOCOL_FAMILIES else None
+
+
+def one_series_lead(family: str, question: str, lang: str) -> str:
+    """The first line of a W2 reply: what the manuals print, not an inference from the search."""
+    import lookup_v3
+    name = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"][family]["aliases"][0]
+    keys = lookup_v3.keys(question)
+    return (f"No model was named; among our manuals only the {name} series manuals list {', '.join(keys)}, so this "
+            f"follows the {name} manual. Tell me if you use another model." if lang == "en" else
+            f"您未寫明型號；手冊中只有 {name} 系列的手冊有 {'、'.join(keys)} 這個編號，以下依 {name} 系列手冊回答；"
+            "若您使用其他型號請告知。")
+
+
 def infer(engine, question: str) -> dict:
     """{'scope': family (or 'canopen+cia402') or None, 'families': the scope's families,
     'gate': product | protocol | multi_product | weak_evidence | product_off, 'passages': the scope's}."""

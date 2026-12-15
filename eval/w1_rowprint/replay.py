@@ -25,6 +25,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("DEXRAG_MVP", "3")
 os.environ.pop("DEXRAG_ROWPRINT", None)
+os.environ.pop("DEXRAG_ONESERIES", None)  # W2 off too: check 1 replays both switches off
 
 import mvp4  # noqa: E402
 import mvp_index  # noqa: E402
@@ -246,13 +247,13 @@ def main() -> int:
     c4 = collections.Counter()
     for m in marker_rows:
         c4["marker rows"] += 1
-        n_lines = sum(1 for x in m["printed_zh"].split("\n") if x.startswith("列內標記（"))
-        c4["marker lines match marker cells" if n_lines == len(m["markers"]) else "marker lines missing"] += 1
+        ok = m["printed_zh"].split("\n")[1:] == [cell for _k, cell in m["markers"]]  # one line per marker cell, the cell itself
+        c4["marker lines match marker cells" if ok else "marker lines missing"] += 1
     (HERE / "marker_rows.json").write_text(json.dumps(marker_rows, ensure_ascii=False, indent=1), "utf-8")
     sample = random.Random(SEED).sample(marker_rows, 40)
     (HERE / "marker_sample40.json").write_text(json.dumps(
         {"seed": SEED, "from": "marker_rows.json", "check": "for each row, open the PDF page: is the source row the "
-         "printed row, and does each 列內標記 line hold the marker text the PDF prints in that row? count correct / "
+         "printed row, and does each marker line (the line under the row) hold the marker text the PDF prints in that row? count correct / "
          "wrongly marked / missing", "rows": sample}, ensure_ascii=False, indent=1), "utf-8")
 
     # check 5: neighbour-row swap on 30 kept claims in scope

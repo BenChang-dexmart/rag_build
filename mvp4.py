@@ -1170,7 +1170,7 @@ def render(lg: str, kept: list[dict], kind: str = "detailed") -> str:
 
 # W1 (docs/briefs/2026-12-15/fable-gate3-pivot.md 三, 五): a claim whose quote is one data row of one table with a
 # matching header is shown as that row, printed by code from the manual (title, the series it applies to, 欄名=值,
-# the notes under the table, in-row markers verbatim on their own line); the model's sentence is not shown and the
+# the notes under the table, in-row marker cells verbatim on their own line); the model's sentence is not shown and the
 # number check does not run on it. Anything else takes the path before W1. Off unless DEXRAG_ROWPRINT=1.
 def rowprint_on() -> bool:
     """Read at call time, as s1_on()."""
@@ -1180,8 +1180,6 @@ def rowprint_on() -> bool:
 ROW_MARKERS = (("reserved", re.compile(r"reserved|保留|預留", re.I)),
                ("unsupported", re.compile(r"not\s+supported|unsupported|不支援", re.I)),
                ("na", re.compile(r"not\s+applicable|不適用|(?<![A-Za-z])N/A(?![A-Za-z])", re.I)))
-ROW_MARKER_LABEL = {"zh": {"reserved": "保留", "unsupported": "不支援", "na": "不適用"},
-                    "en": {"reserved": "Reserved", "unsupported": "Not supported", "na": "Not applicable"}}
 
 
 def row_cell(cell: str) -> str:
@@ -1302,14 +1300,13 @@ def row_text(lg: str, row: dict) -> str:
 
 
 def row_line(lg: str, row: dict, cite: list | None) -> str:
-    """One printed row: title（applies）｜欄名=值｜…｜notes（page）, then one line per in-row marker."""
+    """One printed row: title（applies）｜欄名=值｜…｜notes（page）, then one line per in-row marker: the marker cell
+    exactly as printed (row_cell), with no label or translation of ours (operator 2026-12-15: by the manual text only)."""
     sep = "｜" if lg == "zh" else " | "
     head = row["title"] + (f"（{row['applies']}）" if row["applies"] else "")
     parts = [x for x in [head] if x] + [f"{h}={v}" if h else v for h, v in row["pairs"]] + row["notes"]
     lines = [sep.join(parts) + (f"（{where(lg, *cite)}）" if cite else "")]
-    for kind, cell in row["markers"]:
-        lines.append(f"列內標記（{ROW_MARKER_LABEL['zh'][kind]}）：{cell}" if lg == "zh"
-                     else f"In-row marker ({ROW_MARKER_LABEL['en'][kind]}): {cell}")
+    lines += [cell for _kind, cell in row["markers"]]
     return "\n".join(lines)
 
 

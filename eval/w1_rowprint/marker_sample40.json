@@ -1,7 +1,7 @@
 {
  "seed": 20261215,
  "from": "marker_rows.json",
- "check": "for each row, open the PDF page: is the source row the printed row, and does each 列內標記 line hold the marker text the PDF prints in that row? count correct / wrongly marked / missing",
+ "check": "for each row, open the PDF page: is the source row the printed row, and does each marker line (the line under the row) hold the marker text the PDF prints in that row? count correct / wrongly marked / missing",
  "rows": [
   {
    "doc": "dev-com-en",
@@ -14,7 +14,7 @@
      "The function code is not supported."
     ]
    ],
-   "printed_zh": "2.2.3 Exception response（DEV 產品手冊）｜EC=01h｜COMM Error Code=88h｜Cause=Invalid function｜Description=The function code is not supported.（DEV Communication Manual，第 5 頁）\n列內標記（不支援）：The function code is not supported."
+   "printed_zh": "2.2.3 Exception response（DEV 產品手冊）｜EC=01h｜COMM Error Code=88h｜Cause=Invalid function｜Description=The function code is not supported.（DEV Communication Manual，第 5 頁）\nThe function code is not supported."
   },
   {
    "doc": "bvp-com-zh",
@@ -27,7 +27,7 @@
      "調轉矩限制上限(保留參數)"
     ]
    ],
-   "printed_zh": "3.4.3 運轉與調速參數（BVP 產品手冊）｜ID 號=02-05｜名稱=調轉矩限制上限(保留參數)｜寄存器 (hex) / EEP=0204h｜寄存器 (hex) / RAM=3E04h｜描述=類比(模擬量)轉矩限制設定上限(單位 0.10%)｜預設=2000｜生效=C｜模式=S/D（BVP 系列(J06) 直流無刷馬達驅動器 通訊手冊，第 21 頁）\n列內標記（保留）：調轉矩限制上限(保留參數)"
+   "printed_zh": "3.4.3 運轉與調速參數（BVP 產品手冊）｜ID 號=02-05｜名稱=調轉矩限制上限(保留參數)｜寄存器 (hex) / EEP=0204h｜寄存器 (hex) / RAM=3E04h｜描述=類比(模擬量)轉矩限制設定上限(單位 0.10%)｜預設=2000｜生效=C｜模式=S/D（BVP 系列(J06) 直流無刷馬達驅動器 通訊手冊，第 21 頁）\n調轉矩限制上限(保留參數)"
   },
   {
    "doc": "dev-um-en",
@@ -40,7 +40,7 @@
      "Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active Bit 0: X0 logic Bit 1: X1 logic Bit 2: X2 (A0X) logic Bit 3: X3 (A1X) logic Bit 4: X4 (XH0) logic Bit 5: X5 (XH1) logic Bit 6: X6 (XH2) logic Bit 7: X7 (XH3) logic Bit 8: X8 (STO1) logic Bit 9: X9 (STO2) logic Bit 10~ 15: Reserved"
     ]
    ],
-   "printed_zh": "3.5.1 Digital input parameters（DEV 產品手冊）｜ID=06-16｜Field name=Input logic｜Register (hex) EEP=060Fh｜Register (hex) RAM=420Fh｜Description=Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active Bit 0: X0 logic Bit 1: X1 logic Bit 2: X2 (A0X) logic Bit 3: X3 (A1X) logic Bit 4: X4 (XH0) logic Bit 5: X5 (XH1) logic Bit 6: X6 (XH2) logic Bit 7: X7 (XH3) logic Bit 8: X8 (STO1) logic Bit 9: X9 (STO2) logic Bit 10~ 15: Reserved｜Default=65535｜Eff.=C｜Mode=S/D/P（DEV Series Dual Channel Motor Drive User Manual，第 11 頁）\n列內標記（保留）：Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active Bit 0: X0 logic Bit 1: X1 logic Bit 2: X2 (A0X) logic Bit 3: X3 (A1X) logic Bit 4: X4 (XH0) logic Bit 5: X5 (XH1) logic Bit 6: X6 (XH2) logic Bit 7: X7 (XH3) logic Bit 8: X8 (STO1) logic Bit 9: X9 (STO2) logic Bit 10~ 15: Reserved"
+   "printed_zh": "3.5.1 Digital input parameters（DEV 產品手冊）｜ID=06-16｜Field name=Input logic｜Register (hex) EEP=060Fh｜Register (hex) RAM=420Fh｜Description=Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active Bit 0: X0 logic Bit 1: X1 logic Bit 2: X2 (A0X) logic Bit 3: X3 (A1X) logic Bit 4: X4 (XH0) logic Bit 5: X5 (XH1) logic Bit 6: X6 (XH2) logic Bit 7: X7 (XH3) logic Bit 8: X8 (STO1) logic Bit 9: X9 (STO2) logic Bit 10~ 15: Reserved｜Default=65535｜Eff.=C｜Mode=S/D/P（DEV Series Dual Channel Motor Drive User Manual，第 11 頁）\nSet the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active Bit 0: X0 logic Bit 1: X1 logic Bit 2: X2 (A0X) logic Bit 3: X3 (A1X) logic Bit 4: X4 (XH0) logic Bit 5: X5 (XH1) logic Bit 6: X6 (XH2) logic Bit 7: X7 (XH3) logic Bit 8: X8 (STO1) logic Bit 9: X9 (STO2) logic Bit 10~ 15: Reserved"
   },
   {
    "doc": "canopen-zh",
@@ -53,7 +53,7 @@
      "Reserved"
     ]
    ],
-   "printed_zh": "13.1 General communication objects（BVP 系列｜第 13 章 BVP OD）｜Index=1007h｜Description=Synchronous windows length (unit:us)｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned32｜Example Value=00000000h｜Remark=Reserved（DEXMART CANopen 說明，第 65 頁）\n列內標記（保留）：Reserved"
+   "printed_zh": "13.1 General communication objects（BVP 系列｜第 13 章 BVP OD）｜Index=1007h｜Description=Synchronous windows length (unit:us)｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned32｜Example Value=00000000h｜Remark=Reserved（DEXMART CANopen 說明，第 65 頁）\nReserved"
   },
   {
    "doc": "ev-ss-en",
@@ -66,7 +66,7 @@
      "Reserved."
     ]
    ],
-   "printed_zh": "CN6 Feedback Connector（EV 產品手冊）｜Pin=1｜Name=N.C.｜Description=Reserved.｜I/O=-｜Connector=Connector Info.: 12-pin (male), 3.00mm pitch Mating Connector: 12-pin (female), 3.00mm pitch [Optional]（EV Series(E02) BLDC Motor Drive Datasheet，第 8 頁）\n列內標記（保留）：Reserved."
+   "printed_zh": "CN6 Feedback Connector（EV 產品手冊）｜Pin=1｜Name=N.C.｜Description=Reserved.｜I/O=-｜Connector=Connector Info.: 12-pin (male), 3.00mm pitch Mating Connector: 12-pin (female), 3.00mm pitch [Optional]（EV Series(E02) BLDC Motor Drive Datasheet，第 8 頁）\nReserved."
   },
   {
    "doc": "ev-ss-zh",
@@ -79,7 +79,7 @@
      "設定參數超出範圍。通訊指令不支援。"
     ]
    ],
-   "printed_zh": "ALM LED（EV 產品手冊）｜LED 狀態=閃爍 21 次｜錯誤碼=21｜保護功能=通訊指令錯誤｜說明=設定參數超出範圍。通訊指令不支援。（EV 系列直流無刷馬達驅動器 產品規格書，第 10 頁）\n列內標記（不支援）：設定參數超出範圍。通訊指令不支援。"
+   "printed_zh": "ALM LED（EV 產品手冊）｜LED 狀態=閃爍 21 次｜錯誤碼=21｜保護功能=通訊指令錯誤｜說明=設定參數超出範圍。通訊指令不支援。（EV 系列直流無刷馬達驅動器 產品規格書，第 10 頁）\n設定參數超出範圍。通訊指令不支援。"
   },
   {
    "doc": "canopen-zh",
@@ -92,7 +92,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "14.1 General communication objects（OMSX 系列｜第 14 章 OMSX OD）｜Index=100Ch｜Description=Guard time 守護時間（單位 ms）｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned16｜參考值=0000h｜備註=保留（DEXMART CANopen 說明，第 79 頁）\n列內標記（保留）：保留"
+   "printed_zh": "14.1 General communication objects（OMSX 系列｜第 14 章 OMSX OD）｜Index=100Ch｜Description=Guard time 守護時間（單位 ms）｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned16｜參考值=0000h｜備註=保留（DEXMART CANopen 說明，第 79 頁）\n保留"
   },
   {
    "doc": "ev-um",
@@ -105,7 +105,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "10.3.1. Dynamic Data（EV 產品手冊）｜寄存器位址 Hex=000Ah｜ID=11｜09-11 設定=0/2｜名稱=保留｜內容=-｜範圍=-｜*馬達狀態詳細說明：（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 46 頁）\n列內標記（保留）：保留"
+   "printed_zh": "10.3.1. Dynamic Data（EV 產品手冊）｜寄存器位址 Hex=000Ah｜ID=11｜09-11 設定=0/2｜名稱=保留｜內容=-｜範圍=-｜*馬達狀態詳細說明：（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 46 頁）\n保留"
   },
   {
    "doc": "bvp-com-zh",
@@ -122,7 +122,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.4.5 I/O 參數（BVP 產品手冊）｜ID 號=06-24 ~ 06-28｜名稱=保留｜寄存器 (hex) / EEP=0617h ~ 061Bh｜寄存器 (hex) / RAM=4217h ~ 421Bh｜描述=保留｜預設=-｜生效=-｜模式=-（BVP 系列(J06) 直流無刷馬達驅動器 通訊手冊，第 26 頁）\n列內標記（保留）：保留\n列內標記（保留）：保留"
+   "printed_zh": "3.4.5 I/O 參數（BVP 產品手冊）｜ID 號=06-24 ~ 06-28｜名稱=保留｜寄存器 (hex) / EEP=0617h ~ 061Bh｜寄存器 (hex) / RAM=4217h ~ 421Bh｜描述=保留｜預設=-｜生效=-｜模式=-（BVP 系列(J06) 直流無刷馬達驅動器 通訊手冊，第 26 頁）\n保留\n保留"
   },
   {
    "doc": "canopen-en",
@@ -135,7 +135,7 @@
      "Reserved"
     ]
    ],
-   "printed_zh": "14.1 General Communication Objects（OMSX 系列｜第 14 章 OMSX OD）｜Index=100Ch｜Description=Guard time (unit: ms)｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned 16｜Reference Value=0000h｜Remarks=Reserved（DEXMART CANopen Communication Manual，第 76 頁）\n列內標記（保留）：Reserved"
+   "printed_zh": "14.1 General Communication Objects（OMSX 系列｜第 14 章 OMSX OD）｜Index=100Ch｜Description=Guard time (unit: ms)｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned 16｜Reference Value=0000h｜Remarks=Reserved（DEXMART CANopen Communication Manual，第 76 頁）\nReserved"
   },
   {
    "doc": "bvp-com-en",
@@ -152,7 +152,7 @@
      "Reserved"
     ]
    ],
-   "printed_zh": "3.4.3 Operation and command parameter（BVP 產品手冊）｜ID=02-15｜Field name=Reserved｜Register (hex) / EEP=020Eh｜Register (hex) / RAM=3E0Eh｜Description=Reserved｜Default=0｜Effective=-｜Mode=-（BVP Communication Manual，第 22 頁）\n列內標記（保留）：Reserved\n列內標記（保留）：Reserved"
+   "printed_zh": "3.4.3 Operation and command parameter（BVP 產品手冊）｜ID=02-15｜Field name=Reserved｜Register (hex) / EEP=020Eh｜Register (hex) / RAM=3E0Eh｜Description=Reserved｜Default=0｜Effective=-｜Mode=-（BVP Communication Manual，第 22 頁）\nReserved\nReserved"
   },
   {
    "doc": "lc1-com",
@@ -165,7 +165,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.3.1 Dynamic data（LC1 產品手冊）｜寄存器 (hex)=0009h｜ID=10｜09-17 設定=2｜名稱=保留｜內容=-｜範圍=-（LC1 驅動器通訊說明書，第 9 頁）\n列內標記（保留）：保留"
+   "printed_zh": "3.3.1 Dynamic data（LC1 產品手冊）｜寄存器 (hex)=0009h｜ID=10｜09-17 設定=2｜名稱=保留｜內容=-｜範圍=-（LC1 驅動器通訊說明書，第 9 頁）\n保留"
   },
   {
    "doc": "canopen-zh",
@@ -178,7 +178,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "12.1 General communication objects（M0X 系列（對應型號待確認）｜第 12 章 M0X OD）｜Index=1006h｜Description=Communication cycle period 同步通信循環周期（單位 us）｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned32｜參考值=00000000h｜備註=保留（DEXMART CANopen 說明，第 58 頁）\n列內標記（保留）：保留"
+   "printed_zh": "12.1 General communication objects（M0X 系列（對應型號待確認）｜第 12 章 M0X OD）｜Index=1006h｜Description=Communication cycle period 同步通信循環周期（單位 us）｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned32｜參考值=00000000h｜備註=保留（DEXMART CANopen 說明，第 58 頁）\n保留"
   },
   {
    "doc": "bvp-com-zh",
@@ -191,7 +191,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.3.1 Dynamic data（BVP 產品手冊）｜寄存器 (hex)=000Fh｜ID=16｜09-17 設定=0/1｜名稱=保留｜內容=-｜範圍=-（BVP 系列(J06) 直流無刷馬達驅動器 通訊手冊，第 14 頁）\n列內標記（保留）：保留"
+   "printed_zh": "3.3.1 Dynamic data（BVP 產品手冊）｜寄存器 (hex)=000Fh｜ID=16｜09-17 設定=0/1｜名稱=保留｜內容=-｜範圍=-（BVP 系列(J06) 直流無刷馬達驅動器 通訊手冊，第 14 頁）\n保留"
   },
   {
    "doc": "ev-um",
@@ -204,7 +204,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "10.3.1. Dynamic Data（EV 產品手冊）｜寄存器位址 Hex=000Eh｜ID=15｜09-11 設定=0/2｜名稱=保留｜內容=-｜範圍=-｜*馬達狀態詳細說明：（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 46 頁）\n列內標記（保留）：保留"
+   "printed_zh": "10.3.1. Dynamic Data（EV 產品手冊）｜寄存器位址 Hex=000Eh｜ID=15｜09-11 設定=0/2｜名稱=保留｜內容=-｜範圍=-｜*馬達狀態詳細說明：（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 46 頁）\n保留"
   },
   {
    "doc": "canopen-zh",
@@ -217,7 +217,7 @@
      "Reserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD"
     ]
    ],
-   "printed_zh": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0（BVP 系列｜第 13 章 BVP OD）｜Index=1603h｜Description=RPDO4 Mapping｜Sub-Index=03h｜Read or Write=Read/Write｜Data Type=unsigned32｜Example Value=305C0108h｜Remark=Reserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD（DEXMART CANopen 說明，第 70 頁）\n列內標記（保留）：Reserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD"
+   "printed_zh": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0（BVP 系列｜第 13 章 BVP OD）｜Index=1603h｜Description=RPDO4 Mapping｜Sub-Index=03h｜Read or Write=Read/Write｜Data Type=unsigned32｜Example Value=305C0108h｜Remark=Reserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD（DEXMART CANopen 說明，第 70 頁）\nReserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD"
   },
   {
    "doc": "bvp-com-en",
@@ -230,7 +230,7 @@
      "132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation)."
     ]
    ],
-   "printed_zh": "3.3.5 COMM error history（BVP 產品手冊）｜Register=4801h｜ID=02｜Field name=COMM Error history 2｜Description=COMM error history from the second recent to the oldest.｜Range=132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation).（BVP Communication Manual，第 17 頁）\n列內標記（不支援）：132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation)."
+   "printed_zh": "3.3.5 COMM error history（BVP 產品手冊）｜Register=4801h｜ID=02｜Field name=COMM Error history 2｜Description=COMM error history from the second recent to the oldest.｜Range=132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation).（BVP Communication Manual，第 17 頁）\n132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation)."
   },
   {
    "doc": "canopen-zh",
@@ -243,7 +243,7 @@
      "Reserved 保留"
     ]
    ],
-   "printed_zh": "8.1.1 Object dictionary overview（CANopen 手冊通用章（DEV、BVP、M0X、OMSX））｜Index Range=0260h to 0FFFh｜Description=Reserved 保留（DEXMART CANopen 說明，第 36 頁）\n列內標記（保留）：Reserved 保留"
+   "printed_zh": "8.1.1 Object dictionary overview（CANopen 手冊通用章（DEV、BVP、M0X、OMSX））｜Index Range=0260h to 0FFFh｜Description=Reserved 保留（DEXMART CANopen 說明，第 36 頁）\nReserved 保留"
   },
   {
    "doc": "lc1-com",
@@ -256,7 +256,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.3.1 Dynamic data（LC1 產品手冊）｜寄存器 (hex)=000Ch｜ID=13｜09-17 設定=2｜名稱=保留｜內容=-｜範圍=-（LC1 驅動器通訊說明書，第 10 頁）\n列內標記（保留）：保留"
+   "printed_zh": "3.3.1 Dynamic data（LC1 產品手冊）｜寄存器 (hex)=000Ch｜ID=13｜09-17 設定=2｜名稱=保留｜內容=-｜範圍=-（LC1 驅動器通訊說明書，第 10 頁）\n保留"
   },
   {
    "doc": "bvp-com-zh",
@@ -269,7 +269,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.3.1 Dynamic data（BVP 產品手冊）｜寄存器 (hex)=001Dh｜ID=30｜09-17 設定=0 to 3｜名稱=保留｜內容=-｜範圍=-（BVP 系列(J06) 直流無刷馬達驅動器 通訊手冊，第 15 頁）\n列內標記（保留）：保留"
+   "printed_zh": "3.3.1 Dynamic data（BVP 產品手冊）｜寄存器 (hex)=001Dh｜ID=30｜09-17 設定=0 to 3｜名稱=保留｜內容=-｜範圍=-（BVP 系列(J06) 直流無刷馬達驅動器 通訊手冊，第 15 頁）\n保留"
   },
   {
    "doc": "ev-um",
@@ -282,7 +282,7 @@
      "功能碼不正確(不支援)，無法執行。"
     ]
    ],
-   "printed_zh": "9.3.2. Modbus RTU 應答（EV 產品手冊）｜EC(例外碼)=01h｜通訊錯誤代碼=88h｜原因=不正確功能｜內容=功能碼不正確(不支援)，無法執行。（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 41 頁）\n列內標記（不支援）：功能碼不正確(不支援)，無法執行。"
+   "printed_zh": "9.3.2. Modbus RTU 應答（EV 產品手冊）｜EC(例外碼)=01h｜通訊錯誤代碼=88h｜原因=不正確功能｜內容=功能碼不正確(不支援)，無法執行。（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 41 頁）\n功能碼不正確(不支援)，無法執行。"
   },
   {
    "doc": "lc1-com",
@@ -295,7 +295,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "5.3 Multi-drive 2.0 讀取信息格式（LC1 產品手冊）｜Index=15｜Item=Read Data15｜說明=保留（LC1 驅動器通訊說明書，第 29 頁）\n列內標記（保留）：保留"
+   "printed_zh": "5.3 Multi-drive 2.0 讀取信息格式（LC1 產品手冊）｜Index=15｜Item=Read Data15｜說明=保留（LC1 驅動器通訊說明書，第 29 頁）\n保留"
   },
   {
    "doc": "dev-com-en",
@@ -308,7 +308,7 @@
      "Reserved"
     ]
    ],
-   "printed_zh": "3.4.5 I/O parameter（DEV 產品手冊）｜ID=06-09｜Field name=X8 (STO1)｜Register (hex) / EEP=0608h｜Register (hex) / RAM=4208h｜Description=Reserved｜Default=23｜Eff.=C｜Mode=S/D/P（DEV Communication Manual，第 26 頁）\n列內標記（保留）：Reserved"
+   "printed_zh": "3.4.5 I/O parameter（DEV 產品手冊）｜ID=06-09｜Field name=X8 (STO1)｜Register (hex) / EEP=0608h｜Register (hex) / RAM=4208h｜Description=Reserved｜Default=23｜Eff.=C｜Mode=S/D/P（DEV Communication Manual，第 26 頁）\nReserved"
   },
   {
    "doc": "dev-um-en",
@@ -321,7 +321,7 @@
      "Reserved"
     ]
    ],
-   "printed_zh": "3.3.5. I/O connection (CN7)（DEV 產品手冊）｜Pin (1)=13｜Name (1)=5V｜Description (1)=5V (For I/O)｜Default (1)=-｜Pin (2)=14｜Name (2)=YH2｜Description (2)=High speed digital output YH2｜Default (2)=Reserved（DEV Series Dual Channel Motor Drive User Manual，第 8 頁）\n列內標記（保留）：Reserved"
+   "printed_zh": "3.3.5. I/O connection (CN7)（DEV 產品手冊）｜Pin (1)=13｜Name (1)=5V｜Description (1)=5V (For I/O)｜Default (1)=-｜Pin (2)=14｜Name (2)=YH2｜Description (2)=High speed digital output YH2｜Default (2)=Reserved（DEV Series Dual Channel Motor Drive User Manual，第 8 頁）\nReserved"
   },
   {
    "doc": "lc1-com",
@@ -334,7 +334,7 @@
      "調轉矩限制上限 (保留參數)"
     ]
    ],
-   "printed_zh": "3.4.3 運轉與調速參數（LC1 產品手冊）｜ID=02-05｜名稱=調轉矩限制上限 (保留參數)｜寄存器 (hex) / EEP=0204h｜寄存器 (hex) / RAM=3E04h｜描述=類比(模擬量)轉矩限制設定上限(單位 0.10%)｜預設=2000｜生效=C｜模式=S/D（LC1 驅動器通訊說明書，第 16 頁）\n列內標記（保留）：調轉矩限制上限 (保留參數)"
+   "printed_zh": "3.4.3 運轉與調速參數（LC1 產品手冊）｜ID=02-05｜名稱=調轉矩限制上限 (保留參數)｜寄存器 (hex) / EEP=0204h｜寄存器 (hex) / RAM=3E04h｜描述=類比(模擬量)轉矩限制設定上限(單位 0.10%)｜預設=2000｜生效=C｜模式=S/D（LC1 驅動器通訊說明書，第 16 頁）\n調轉矩限制上限 (保留參數)"
   },
   {
    "doc": "bvp-ss-zh",
@@ -347,7 +347,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "介面（BVP 產品手冊）｜Pin=8｜功能=X6-KEY-IN｜說明=數位輸入 X6 / KEY-IN｜預設功能=保留（BVP 系列直流無刷馬達驅動器 產品規格書，第 3 頁）\n列內標記（保留）：保留"
+   "printed_zh": "介面（BVP 產品手冊）｜Pin=8｜功能=X6-KEY-IN｜說明=數位輸入 X6 / KEY-IN｜預設功能=保留（BVP 系列直流無刷馬達驅動器 產品規格書，第 3 頁）\n保留"
   },
   {
    "doc": "dev-com-zh",
@@ -360,7 +360,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.3.3 監視資料（DEV 產品手冊）｜寄存器=4619h ~ 461Fh｜No.=26 ~ 32｜名稱=保留｜內容=-｜範圍=-（DEV 驅動器通訊說明書，第 17 頁）\n列內標記（保留）：保留"
+   "printed_zh": "3.3.3 監視資料（DEV 產品手冊）｜寄存器=4619h ~ 461Fh｜No.=26 ~ 32｜名稱=保留｜內容=-｜範圍=-（DEV 驅動器通訊說明書，第 17 頁）\n保留"
   },
   {
    "doc": "canopen-zh",
@@ -373,7 +373,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "14.1 General communication objects（OMSX 系列｜第 14 章 OMSX OD）｜Index=1007h｜Description=Synchronous windows length 同步窗口長度(單位 us)｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned32｜參考值=00000000h｜備註=保留（DEXMART CANopen 說明，第 78 頁）\n列內標記（保留）：保留"
+   "printed_zh": "14.1 General communication objects（OMSX 系列｜第 14 章 OMSX OD）｜Index=1007h｜Description=Synchronous windows length 同步窗口長度(單位 us)｜Sub-Index=00h｜Read or Write=Read Only｜Data Type=unsigned32｜參考值=00000000h｜備註=保留（DEXMART CANopen 說明，第 78 頁）\n保留"
   },
   {
    "doc": "canopen-zh",
@@ -386,7 +386,7 @@
      "Reserved for BVP. Index = 305Ch, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive-Lite Data"
     ]
    ],
-   "printed_zh": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0（BVP 系列｜第 13 章 BVP OD）｜Index=1603h｜Description=RPDO4 Mapping｜Sub-Index=04h｜Read or Write=Read/Write｜Data Type=unsigned32｜Example Value=305C0210h｜Remark=Reserved for BVP. Index = 305Ch, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive-Lite Data（DEXMART CANopen 說明，第 70 頁）\n列內標記（保留）：Reserved for BVP. Index = 305Ch, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive-Lite Data"
+   "printed_zh": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0（BVP 系列｜第 13 章 BVP OD）｜Index=1603h｜Description=RPDO4 Mapping｜Sub-Index=04h｜Read or Write=Read/Write｜Data Type=unsigned32｜Example Value=305C0210h｜Remark=Reserved for BVP. Index = 305Ch, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive-Lite Data（DEXMART CANopen 說明，第 70 頁）\nReserved for BVP. Index = 305Ch, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive-Lite Data"
   },
   {
    "doc": "bvp-com-en",
@@ -399,7 +399,7 @@
      "Analog torque limit max (Reserved)"
     ]
    ],
-   "printed_zh": "3.4.3 Operation and command parameter（BVP 產品手冊）｜ID=02-05｜Field name=Analog torque limit max (Reserved)｜Register (hex) / EEP=0204h｜Register (hex) / RAM=3E04h｜Description=The max setting for torque limit set by analog input in 0.10%.｜Default=2000｜Effective=C｜Mode=S/D（BVP Communication Manual，第 21 頁）\n列內標記（保留）：Analog torque limit max (Reserved)"
+   "printed_zh": "3.4.3 Operation and command parameter（BVP 產品手冊）｜ID=02-05｜Field name=Analog torque limit max (Reserved)｜Register (hex) / EEP=0204h｜Register (hex) / RAM=3E04h｜Description=The max setting for torque limit set by analog input in 0.10%.｜Default=2000｜Effective=C｜Mode=S/D（BVP Communication Manual，第 21 頁）\nAnalog torque limit max (Reserved)"
   },
   {
    "doc": "ev-um",
@@ -412,7 +412,7 @@
      "每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留"
     ]
    ],
-   "printed_zh": "3.8. 輸出入信號作動準位（EV 產品手冊）｜ID=06-16｜名稱=I/O 作動邏輯｜內容=每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留｜設定範圍=0: 作動(ON)準位為不導通 「ON」 = 不導通 「OFF」 = 導通 1: 作動(ON)準位為導通 「ON」 = 導通 「OFF」 = 不導通｜初始值=65535（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 15 頁）\n列內標記（保留）：每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留"
+   "printed_zh": "3.8. 輸出入信號作動準位（EV 產品手冊）｜ID=06-16｜名稱=I/O 作動邏輯｜內容=每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留｜設定範圍=0: 作動(ON)準位為不導通 「ON」 = 不導通 「OFF」 = 導通 1: 作動(ON)準位為導通 「ON」 = 導通 「OFF」 = 不導通｜初始值=65535（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 15 頁）\n每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留"
   },
   {
    "doc": "bvp-com-en",
@@ -429,7 +429,7 @@
      "Reserved"
     ]
    ],
-   "printed_zh": "3.4.2 Motor parameter（BVP 產品手冊）｜ID=01-17 ~ 01-32｜Field name=Reserved｜Register (hex) / EEP=0110h ~ 011Fh｜Register (hex) / RAM=3D10h ~ 3D1Fh｜Description=Reserved｜Default=0｜Effective=-｜Mode=-（BVP Communication Manual，第 21 頁）\n列內標記（保留）：Reserved\n列內標記（保留）：Reserved"
+   "printed_zh": "3.4.2 Motor parameter（BVP 產品手冊）｜ID=01-17 ~ 01-32｜Field name=Reserved｜Register (hex) / EEP=0110h ~ 011Fh｜Register (hex) / RAM=3D10h ~ 3D1Fh｜Description=Reserved｜Default=0｜Effective=-｜Mode=-（BVP Communication Manual，第 21 頁）\nReserved\nReserved"
   },
   {
    "doc": "lc1-com",
@@ -446,7 +446,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.4.4 保護參數（LC1 產品手冊）｜ID=05-05 ~ 05-09｜名稱=保留｜寄存器 (hex) / EEP=0504h ~ 0508h｜寄存器 (hex) / RAM=4104h ~ 4108h｜描述=保留｜預設=-｜生效=-｜模式=-（LC1 驅動器通訊說明書，第 17 頁）\n列內標記（保留）：保留\n列內標記（保留）：保留"
+   "printed_zh": "3.4.4 保護參數（LC1 產品手冊）｜ID=05-05 ~ 05-09｜名稱=保留｜寄存器 (hex) / EEP=0504h ~ 0508h｜寄存器 (hex) / RAM=4104h ~ 4108h｜描述=保留｜預設=-｜生效=-｜模式=-（LC1 驅動器通訊說明書，第 17 頁）\n保留\n保留"
   },
   {
    "doc": "canopen-en",
@@ -459,7 +459,7 @@
      "Reserved for BVP. Index = 303Fh, Sub-Index = 11h, Size = 16Bits, M2: Digital Speed 0"
     ]
    ],
-   "printed_zh": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0（BVP 系列｜第 13 章 BVP OD）｜Index=1602h｜Description=RPDO3 Mapping｜Sub-Index=03h｜Read or Write=Read/Write｜Data Type=unsigned32｜Example Value=303F1110h｜Remark=Reserved for BVP. Index = 303Fh, Sub-Index = 11h, Size = 16Bits, M2: Digital Speed 0（DEXMART CANopen Communication Manual，第 66 頁）\n列內標記（保留）：Reserved for BVP. Index = 303Fh, Sub-Index = 11h, Size = 16Bits, M2: Digital Speed 0"
+   "printed_zh": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0（BVP 系列｜第 13 章 BVP OD）｜Index=1602h｜Description=RPDO3 Mapping｜Sub-Index=03h｜Read or Write=Read/Write｜Data Type=unsigned32｜Example Value=303F1110h｜Remark=Reserved for BVP. Index = 303Fh, Sub-Index = 11h, Size = 16Bits, M2: Digital Speed 0（DEXMART CANopen Communication Manual，第 66 頁）\nReserved for BVP. Index = 303Fh, Sub-Index = 11h, Size = 16Bits, M2: Digital Speed 0"
   },
   {
    "doc": "canopen-zh",
@@ -472,7 +472,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "9.2.1 PDO Setting（DEV 系列｜第 9 章 DEV OD）｜Index=1400h 1401h 1402h 1403h｜Description=RPDO1 通訊參數 RPDO2 通訊參數 RPDO3 通訊參數 RPDO4 通訊參數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 41 頁）\n列內標記（保留）：保留"
+   "printed_zh": "9.2.1 PDO Setting（DEV 系列｜第 9 章 DEV OD）｜Index=1400h 1401h 1402h 1403h｜Description=RPDO1 通訊參數 RPDO2 通訊參數 RPDO3 通訊參數 RPDO4 通訊參數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 41 頁）\n保留"
   },
   {
    "doc": "dev-com-zh",
@@ -489,7 +489,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.4.3 運轉與調速參數（DEV 產品手冊）｜ID 號=02-20 ~ 02-32｜名稱=保留｜寄存器 (hex) / EEP=0213h ~ 021Fh｜寄存器 (hex) / RAM=3E13h ~ 3E1Fh｜描述=保留｜預設=-｜生效=-｜模式=-（DEV 驅動器通訊說明書，第 24 頁）\n列內標記（保留）：保留\n列內標記（保留）：保留"
+   "printed_zh": "3.4.3 運轉與調速參數（DEV 產品手冊）｜ID 號=02-20 ~ 02-32｜名稱=保留｜寄存器 (hex) / EEP=0213h ~ 021Fh｜寄存器 (hex) / RAM=3E13h ~ 3E1Fh｜描述=保留｜預設=-｜生效=-｜模式=-（DEV 驅動器通訊說明書，第 24 頁）\n保留\n保留"
   },
   {
    "doc": "dev-com-en",
@@ -502,7 +502,7 @@
      "132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation)."
     ]
    ],
-   "printed_zh": "3.3.5 COMM error history（DEV 產品手冊）｜Register=4804h｜ID=05｜Field name=COMM Error history 5｜Description=COMM error history from the second recent to the oldest.｜Range=132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation).（DEV Communication Manual，第 19 頁）\n列內標記（不支援）：132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation)."
+   "printed_zh": "3.3.5 COMM error history（DEV 產品手冊）｜Register=4804h｜ID=05｜Field name=COMM Error history 5｜Description=COMM error history from the second recent to the oldest.｜Range=132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation).（DEV Communication Manual，第 19 頁）\n132(84h): Package format error or wrong check sum. 133(85h): Timeout. 136(88h): Invalid command (unsupported). 140(8Ch): Data out of range. 141(8Dh): Command execution denied (Some commands cannot be executed in some cases like motor in operation)."
   },
   {
    "doc": "bvp-ss-zh",
@@ -515,7 +515,7 @@
      "保留碼"
     ]
    ],
-   "printed_zh": "產品型號看法（BVP 產品手冊）｜①=⑤｜產品別=保留碼｜BVP : BVP 系列直流無刷馬達驅動器=-（BVP 系列直流無刷馬達驅動器 產品規格書，第 1 頁）\n列內標記（保留）：保留碼"
+   "printed_zh": "產品型號看法（BVP 產品手冊）｜①=⑤｜產品別=保留碼｜BVP : BVP 系列直流無刷馬達驅動器=-（BVP 系列直流無刷馬達驅動器 產品規格書，第 1 頁）\n保留碼"
   },
   {
    "doc": "lc1-com",
@@ -532,7 +532,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.4.4 保護參數（LC1 產品手冊）｜ID=05-22 ~ 05-32｜名稱=保留｜寄存器 (hex) / EEP=0515h ~ 051Fh｜寄存器 (hex) / RAM=4115h ~ 411Fh｜描述=保留｜預設=-｜生效=-｜模式=-（LC1 驅動器通訊說明書，第 18 頁）\n列內標記（保留）：保留\n列內標記（保留）：保留"
+   "printed_zh": "3.4.4 保護參數（LC1 產品手冊）｜ID=05-22 ~ 05-32｜名稱=保留｜寄存器 (hex) / EEP=0515h ~ 051Fh｜寄存器 (hex) / RAM=4115h ~ 411Fh｜描述=保留｜預設=-｜生效=-｜模式=-（LC1 驅動器通訊說明書，第 18 頁）\n保留\n保留"
   },
   {
    "doc": "dev-com-zh",
@@ -545,7 +545,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.3.1 Dynamic data（DEV 產品手冊）｜寄存器 (hex)=001Dh｜ID=30｜09-17 / 設定=2｜名稱=保留｜內容=-｜範圍=-（DEV 驅動器通訊說明書，第 15 頁）\n列內標記（保留）：保留"
+   "printed_zh": "3.3.1 Dynamic data（DEV 產品手冊）｜寄存器 (hex)=001Dh｜ID=30｜09-17 / 設定=2｜名稱=保留｜內容=-｜範圍=-（DEV 驅動器通訊說明書，第 15 頁）\n保留"
   }
  ]
 }

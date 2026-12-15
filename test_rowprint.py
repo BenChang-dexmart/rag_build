@@ -108,11 +108,17 @@ class RowPrint(unittest.TestCase):
         row, why = mvp4.table_row("canopen-en", 66, 66,"| 1601h | RPDO2 Mapping | 02h | Read/Write | unsigned32 | 30520210h |")
         self.assertEqual(why, "")
         text = mvp4.row_line("zh", row, ["canopen-en", row["page"], row["page"]])
-        self.assertIn("\n列內標記（保留）：Reserved for BVP. Index = 3052h, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive Data1",
-                      text)
+        self.assertIn("\nReserved for BVP. Index = 3052h, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive Data1", text)
         self.assertIn("Description=RPDO2 Mapping｜Sub-Index=02h", text)
-        en = mvp4.row_line("en", row, ["canopen-en", row["page"], row["page"]])
-        self.assertIn("\nIn-row marker (Reserved): Reserved for BVP.", en)
+
+    def test_marker_line_is_the_cell_text_with_no_label(self):
+        """Operator 2026-12-15 (by the manual text only): each line after the row is one marker cell, equal to it."""
+        row, _ = mvp4.table_row("canopen-en", 66, 66, "| 1601h | RPDO2 Mapping | 02h | Read/Write | unsigned32 | 30520210h |")
+        self.assertTrue(row["markers"])
+        for lg in ("zh", "en"):
+            lines = mvp4.row_line(lg, row, ["canopen-en", row["page"], row["page"]]).split("\n")
+            self.assertEqual(lines[1:], [cell for _k, cell in row["markers"]])
+            self.assertFalse(any(x in "\n".join(lines) for x in ("列內標記", "In-row marker", "（保留）")))
 
     def test_neighbour_row_prints_its_own_values(self):
         row, _ = mvp4.table_row("dev-ss", 4, 4, D_ROW)

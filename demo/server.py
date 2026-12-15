@@ -482,9 +482,14 @@ class DemoEngine:
                             "trace": {"route": [], "gate": "series_differs", "searched": None, "chunk_ids": [],
                                       "status": "clarify", "dropped": []},
                             "state": {"pending": question, "candidates": list(series["series"])}}
-            inferred = s1 = None
-            if not route and retrieved is None:  # Answer-1 A3: no product named -> search all, maybe one scope
+            inferred = s1 = one = None
+            if not route and retrieved is None:
                 import infer_scope
+                if infer_scope.one_series_on():  # W2 (DEXRAG_ONESERIES): every key printed in one family's manuals only
+                    one = infer_scope.one_series(question, self.chunks)
+            if one:  # W2: that family as if named; the fact route below (W1 rows included) answers from it
+                route, _ids, passages = self.retrieve_chunks_for_products(question, [one])
+            elif not route and retrieved is None:  # Answer-1 A3: no product named -> search all, maybe one scope
                 inferred = infer_scope.infer(self, question)
                 if inferred["scope"]:
                     route, passages = list(inferred["families"]), inferred["passages"]
@@ -519,7 +524,7 @@ class DemoEngine:
                 ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
                 ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
             # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
-            trace = {"route": list(route), "gate": inferred["gate"] if inferred else (None if route else "no_route"),
+            trace = {"route": list(route), "gate": inferred["gate"] if inferred else ("one_series" if one else (None if route else "no_route")),
                      "searched": inferred["searched"] if inferred else None,
                      "chunk_ids": [p.get("chunk_id") for p in passages] if route or s1 is not None else [], "status": ans["status"],
                      "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text"),
@@ -529,6 +534,10 @@ class DemoEngine:
                 trace["llm_raw"] = llm_text
             if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)
                 ans, trace["gate"], trace["s1"] = infer_scope.s1_reply(question, llm_text, ans, passages, s1)
+            if one:  # W2: the reply says only this family's manuals print the key; no answer -> the ask-back as before
+                ans = ({**ans, "reply": infer_scope.one_series_lead(one, question, mvp4.lang(question)) + "\n" + ans["reply"],
+                        "state": {"pending": question, "candidates": [one], "inferred": True}}
+                       if ans["status"] == "answer" else mvp4.answer({"id": "live", "question": question}, None, None))
             if inferred and inferred["scope"]:
                 if ans["status"] == "answer":
                     ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
