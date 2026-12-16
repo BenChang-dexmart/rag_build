@@ -29,6 +29,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 ## 斷點（隨時可停，下次從這裡接）
 **補記 2026-12-16（舊對話的 C 實作 agent 已完成，未 commit、未審）**：報告 `/data/tmp/dx/cand3/docs/briefs/2026-12-16/c_rownum-claude.md`。CPU 列號上限 85.9 % → **96.3 %（184／191）**，全靠程式補（無表頭、首列當表頭、圖片重複表、相同列依前後列判斷、跨頁續列），不改語料；剩 7 個是引文落在多個有列號的列，要模型選。W1 保留在 C 底下（只用引文時 188／195＝96.4 %，拿掉 W1 為 0）。首格綁定、列號放列首、丟棄算進分母已做。S5 start 與 S1「數值相同」修正完成（先寫的測試修前失敗、修後通過；np-024/026/029 改反問）。全套無新增失敗。`--run3`：只跑 ON 729 題，估 202 分、約 US$11.5，暫存 clone dry-run 通過，commit 後要在 cand3 再跑一次。待定：OFF 基準用第 2 場回覆（不同開機），「新增錯誤」的判定方式要在開 GPU 前寫進規格（建議：只計 ON 與第 2 場回覆不同、且兩位盲評都判錯的題；相同回覆不重評）。下一步：`reviewer`＋`rag-reviewer` 並行審 cand3 → commit → cand3 上 dry-run → `gpu_up.sh`。
 
+**斷點 2026-12-16 16:50（GPU 第 3 場進行中）**：C 實作完成並 commit（cand3 3299915）：CPU 上限 184／191＝96.3 %（rag-reviewer 獨立重算成立）、W1 退路 188／195、OFF 事實路徑與 cand2 逐位元相同、無新增失敗測試。審查：程式 `docs/reviews/2026-12-16-C-rownum-code.md`（2 🟡）、階段 `…-stage.md`（有條件通過）、修正複審 `…-recheck.md`（可合併）；裁定寫入規格修訂 7–13。GPU 第 3 場 16:43 開機、16:47 啟動（session 20261216T084710-2474，期限 21:00、上限 240 min；ON 729 題＋S5；開跑前 anyOf 冒煙測試，失敗即停機）。結果取回 `gpu_job/run3/`。下一步：跑完確認 stopped、記費用 → `eval/run3/assemble3.py` → 兩位盲評（規格修訂 7、8、13）→ 規則 3 判定 → Gate-4。
+
 **斷點 2026-12-16 16:10（交接到新對話）**：
 - GPU 第 2 場：完成，主機 stopped；停止規則觸發（表格列 164／191＝85.9 %）→ 改走 C 列號設計（PLAN 9.16、`docs/briefs/2026-12-16/C-rownumber-spec.md` 含 16:00 修訂）。W2 盲評通過（19／19、0 錯）。
 - C 實作：Claude Opus 在 `/data/tmp/dx/cand3`（分支 cand3，未 commit；guard 例外到 12-19 18:00）。規格挑戰 `docs/reviews/2026-12-16-C-spec-challenge.md`：CPU 上限只有 164／191，**開 GPU 前必須先把 CPU 上限補到 ≥95 %（至少 90 %）**；已要求實作順序：表格列號覆蓋 → 分母 → 首格綁定 → W1 退路 → S5 start 修正（`s5_start_diag.md`）→ S1 「數值相同」修正（`noprod_clarify_diag.md`）→ `--run3`（只跑 ON 729 題，OFF 用第 2 場）。
