@@ -5,6 +5,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 分組：等你決定（操作員待辦）／進行中／下一步／未來計畫。完成項目留在原組，面板把當天完成的畫槓、較舊的收進「已完成」。
 
 ## 斷點（隨時可停，下次從這裡接）
+**斷點 2026-12-16（操作員停 reviewer 與 Codex 資料第 3 輪）**：W1 第 2 輪修正 Codex 已完成、未 commit（`/data/tmp/dx/w1-rowprint`；444／471＝94.27 %，兩個新測試 `test_labelled_footnotes`、`test_with_printed_identical_hits` 修前失敗修後通過，非 deploy 測試無新失敗）；其複審已停、未出結果。資料第 2 輪審核有條件通過（`docs/reviews/2026-12-16-data-audit2.md`），PLAN 9.12 範圍澄清：`[判讀]` 尺寸名稱與 `[手冊疑似錯誤]` 標記改回（b3ed7ca）；資料第 3 輪 Codex 做到一半被停，`/data/tmp/dx/data-audit-codex` 有未提交的半成品。fable-planner 因額度停止；W1 下一步改由操作員在自己的 Codex 跑決策量測（提示詞需資料第 3 輪完成後才能跑）。下次：重派資料第 3 輪 → 驗收 → 操作員跑決策量測 → W1 複審 → PM commit。
+
 **斷點 2026-12-16 01:20（操作員「先暫停」）**：Codex 兩件都完成、未 commit：W1 修正（`/data/tmp/dx/w1-rowprint`，報告 `docs/briefs/2026-12-16/w1_fix-codex.md`；B1–B4、S1、S2 已修，測試 322／322，列比對 420／471＝89.17 %，未對上 51 句：替代讀法重複 24、標頭不足 13、段落重複命中 9、其他 5）；資料第 2 輪（`/data/tmp/dx/data-audit-codex`，報告 `docs/briefs/2026-12-16/data_audit2-codex.md`；1840 段，改 173、增 9、刪 2，verify 28／28，新測試失敗 3）。兩個 Claude 驗收 agent 已停止、未出結果。下次：重派驗收（W1：reviewer；資料：rag-reviewer＋盲抽 50 列 seed 20261218），通過後 PM 代 commit、合併，再把 GPU 第 2 場啟動設定交 Codex。新規則：Codex 實作、Claude 驗收（`.claude/hooks/rag_guard.py`、`docs/CODEX_BRIEF.md`，4c7f966）。
 
 **斷點 2026-12-15 17:20**：Codex 兩個任務 17:15 撞到 Codex 用量上限（21:10 恢復），都沒有 commit：(1) 資料第 2 輪 `/data/tmp/dx/data-audit-codex`（未提交修改，索引已重建 1840 段，verify 與測試未跑完）；(2) W1 修正 `/data/tmp/dx/w1-rowprint`（未提交修改；B1 嚴格比對後列比對率 420／471＝89.17 %，低於 95 %）。Codex 沙盒不能寫主 repo 的 .git，commit 由 PM 在審核後代做。檔名中的 2026-12-16 實為 12-15 當天。操作員 17:25「今天先停」：不等 21:10，兩個 worktree 保留現狀；下次先決定由 Codex 續跑或 Claude 接手，接著 Claude 審核、PM 代 commit。
