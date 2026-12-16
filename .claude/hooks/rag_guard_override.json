@@ -4,5 +4,11 @@
     "until": "2026-12-17T10:00:00+08:00",
     "reason": "GPU run 2 preparation on candidate cand2 (brief = the Codex run2 prep brief); Codex usage limit reached",
     "approved": "操作員 2026-12-16 10:4x「codex沒有用量了你替她做完」"
+  },
+  {
+    "path_prefix": "/data/tmp/dx/cand2-g4/",
+    "until": "2026-12-17T10:00:00+08:00",
+    "reason": "Gate-4 launcher mode (--gate4) beside cand2 while GPU run 2's watcher runs from cand2; Codex usage limit reached",
+    "approved": "操作員 2026-12-16「codex沒有用量了你替她做完」（同一授權，延伸到 Gate-4 準備）"
   }
 ]
