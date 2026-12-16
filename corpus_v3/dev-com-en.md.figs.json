@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "46210b0bb9b4e32ca09f0d93c881acdd862acdf07ed4af011f9d63afd428e4a8",
+ "markdown_sha256": "edec1a5443296effb48f5cab5ea717370b57c55ee221a04a628f6b64513c35ca",
  "figures": [
   {
    "id": "p3-f1",
@@ -56,8 +56,8 @@
    "page": 39,
    "kind": "other",
    "lines": [
-    1223,
-    1234
+    1222,
+    1233
    ],
    "image": "figs/dev-com-en/p39-f1.png"
   },
@@ -66,8 +66,8 @@
    "page": 39,
    "kind": "other",
    "lines": [
-    1240,
-    1247
+    1239,
+    1246
    ],
    "image": "figs/dev-com-en/p39-f2.png"
   },
@@ -76,8 +76,8 @@
    "page": 39,
    "kind": "waveform",
    "lines": [
-    1253,
-    1264
+    1252,
+    1263
    ],
    "image": "figs/dev-com-en/p39-f3.png"
   }

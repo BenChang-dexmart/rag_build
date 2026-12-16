@@ -27,6 +27,60 @@ MARK = re.compile(r"^<!-- page (\d+) -->$")
 HEAD = re.compile(r"^(#{2,5}) (\S.*)$")  # ## = level 1 ... ##### = level 4
 
 
+def join_continuations(rows):
+    """Keep per-page transcription for verification, index one row with both pages."""
+    spans = {}
+    drop = set()
+    last = {}
+    for i, (line, page, _, fig) in enumerate(rows):
+        if fig or not line.startswith("|") or line.count("|") not in (8, 9):
+            continue
+        cells = [v.strip() for v in line[1:-1].split("|")]
+        desc = len(cells) - 4
+        if not any(cells[-3:]) and page - 1 in last:
+            end = last[page - 1]
+            for j in range(end, -1, -1):
+                text, start, level, block = rows[j]
+                if start != page - 1 or not text.startswith("|") or text.count("|") != len(cells) + 1 or block:
+                    break
+                head = [v.strip() for v in text[1:-1].split("|")]
+                if desc == 4 and not re.match(r"^\d\d-\d\d", head[0]):
+                    break
+                if not cells[desc]:
+                    # The ID, EEP and RAM ranges may all break at the page boundary.
+                    keys = (0, 2, 3)
+                    if desc != 4 or any(cells[k] for k in (1, 4)) or not all(cells[k] for k in keys):
+                        continue
+                    if (j == end and all(head[k].endswith("~") for k in keys)
+                            and re.fullmatch(r"\d{2}-\d{2}", cells[0])
+                            and all(re.fullmatch(r"[0-9A-Fa-f]{4}h", cells[k]) for k in (2, 3))):
+                        for k in keys:
+                            head[k] += "<br>" + cells[k]
+                        rows[j] = ("| " + " | ".join(head) + " |", start, level, block)
+                    elif not all(head[k].split("[")[0].strip().endswith("~ " + cells[k]) for k in keys):
+                        continue
+                else:
+                    if desc == 3:
+                        if cells[:3] != head[:3] or not all(cells[:3]):
+                            continue
+                    elif cells[0] == head[0] and cells[2:4] == head[2:4] and cells[1].startswith(head[1]):
+                        head[1] = cells[1]
+                    elif any(cells[:4]) or j != end:
+                        continue
+                    head[desc] += "<br>" + cells[desc]
+                    rows[j] = ("| " + " | ".join(head) + " |", start, level, block)
+                spans[j] = page
+                drop.add(i)
+                break
+        last[page] = i
+    for i in sorted(drop, reverse=True):
+        # Drop the repeated header only when the continuation was its entire body.
+        if (i + 1 == len(rows) or not rows[i+1][0].startswith("|") or i+1 in drop):
+            if rows[i-1][0].startswith("|---"):
+                drop.update((i-2, i-1))
+    return [(row, spans.get(i, row[1])) for i, row in enumerate(rows) if i not in drop]
+
+
 def build(src: Path) -> tuple[int, int, int]:
     rows = []  # (text, page, level, fig id)
     page, fence, fig = 0, False, None
@@ -57,11 +111,16 @@ def build(src: Path) -> tuple[int, int, int]:
     if fence or fig:
         sys.exit(f"{src}: unclosed code fence or fig block")
     out = []  # same blank-line rules as ingest.normalize
-    for r in rows:
+    runs = []
+    for r, end in join_continuations(rows):
         if r[0] == "" and (not out or out[-1][0] == ""):
             continue
+        if not runs or runs[-1][1:] != [r[1], end]:
+            runs.append([len(out) + 1, r[1], end])
         out.append(r)
     while out and out[-1][0] == "":
+        if runs[-1][0] == len(out):
+            runs.pop()
         out.pop()
     lines = [r[0] for r in out]
     text = "\n".join(lines) + "\n"
@@ -69,7 +128,6 @@ def build(src: Path) -> tuple[int, int, int]:
     md = HERE / src.name
     md.write_text(text, encoding="utf-8", newline="\n")
     sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    runs = [[i + 1, p, p] for i, (_, p, _, _) in enumerate(out) if i == 0 or out[i - 1][1] != p]
     side = {"markdown": md.name, "markdown_sha256": sha, "n_lines": len(lines), "page_range": [1, page],
             "generator": "corpus_v3/build.py (page markers, fig blocks)", "runs": runs}
     md.with_name(md.name + ingest.PAGEMAP_SUFFIX).write_text(json.dumps(side, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")

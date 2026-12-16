@@ -435,7 +435,7 @@ NOTE It is recommended to use shielded twisted pair (STP) cable for noise proble
 | 2 | MOT-OT- | Motor over temperature - (signal ground) | SGND | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 3 | ENC-Z+ | Differential encoder index input Z+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 4 | ENC-B+ | Differential encoder channel B+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
-| 5 | ENC-A+[原印 ENA-A+，依同頁圖 pin 5 ENC-A+ 修正] | Differential encoder channel A+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
+| 5 | ENC-A+[原印 ENA-A+，依同頁圖 pin 5 ENC-A+ 修正；本頁 p8] | Differential encoder channel A+ | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 6 | GND | Signal ground | SGND | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 7 | N.C. | Reserved. | - | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |
 | 8 | MOT-OT+ | Motor over temperature + | I | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |

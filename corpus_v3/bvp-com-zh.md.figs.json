@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "a88b445570304b62db15ecd9cdac612e5b2ad6b647eca35c8b62251884723d50",
+ "markdown_sha256": "645c5da66a6601e56d3d7caf872a37d01d1e9fd726d54a871519a56f84e1dba2",
  "figures": [
   {
    "id": "p4-f1",
@@ -26,8 +26,8 @@
    "page": 30,
    "kind": "other",
    "lines": [
-    704,
-    711
+    699,
+    706
    ],
    "image": "figs/bvp-com-zh/p30-f1.png"
   },
@@ -36,8 +36,8 @@
    "page": 30,
    "kind": "other",
    "lines": [
-    716,
-    721
+    711,
+    716
    ],
    "image": "figs/bvp-com-zh/p30-f2.png"
   },
@@ -46,8 +46,8 @@
    "page": 30,
    "kind": "other",
    "lines": [
-    726,
-    730
+    721,
+    725
    ],
    "image": "figs/bvp-com-zh/p30-f3.png"
   },
@@ -56,8 +56,8 @@
    "page": 30,
    "kind": "waveform",
    "lines": [
-    734,
-    745
+    729,
+    740
    ],
    "image": "figs/bvp-com-zh/p30-f4.png"
   },
@@ -66,8 +66,8 @@
    "page": 38,
    "kind": "other",
    "lines": [
-    1016,
-    1037
+    1011,
+    1032
    ],
    "image": "figs/bvp-com-zh/p38-f1.png"
   }

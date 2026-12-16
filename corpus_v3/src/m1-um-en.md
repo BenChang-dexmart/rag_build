@@ -97,7 +97,7 @@ property damage.
 | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
 |---|---|---|---|---|---|---|---|
 |  |  |  |  | 500 ~ 1000 (unit: 0.1%)<br>For example: when using a 24 V 100W motor, please set this value to 500. |  |  |  |
-| 05-10 | Overvoltage protection points | 0509h | 4109h | OVP alarm trigger voltage (should be set higher than overvoltage recovery).<br>1,500–63,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default "63 00" (= 6300)] | 6300 | C | S/D/P |
+| 05-10 | Overvoltage protection points | 0509h | 4109h | OVP alarm trigger voltage (should be set higher than overvoltage recovery).<br>1,500–63,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default "63 00"] | 6300 | C | S/D/P |
 | 05-11 | Overvoltage recovery point (RGN voltage) | 050Ah | 410Ah | It can reset the voltage of the OVP alarm.<br>(It should be set below the overvoltage protection point).<br>1,500–60,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6000 (0.01V); default 6000；en p4 = 1,500–60,000 (0.01V); default "60 00" (= 6000)]<br>The RGN output is active when the total voltage reaches this setting. | 6000 | C | S/D/P |
 | 07-02 | PID parameters] M1 Control constant Kp | 0701h | 4301h | Value: 1~ 65535 | 16 | C | S/D/P |
 | 07-03 | PID parameters] M1 Speed control, constant: 1 | 0702h | 4302h | Value: 1~ 65535 | 1024 | C | S/D/P |
@@ -532,8 +532,8 @@ ID Field Name Temporary register (hexadecimal) EEP RAM Describe Default Effectiv
 | 03-01 ~ 03-04 | M1 Digital Rotary Headset No. 0 ~ M1 Digital Rotary Headset No. 3 | 0300h ~ 0303h | 3F00h ~ 3F03h | Shaft 1 is used for digital control of motor speed and position control. | 60 ~ 10000 r/min | 3000 | A |
 | 03-05 ~ 03-08 | M1 Duty No. 0 ~ M1 Duty No. 3 | 0304h ~ 0307h | 3F04h ~ 3F07h | Shaft 1 is used for the motor output Duty mode. | 0 ~ 1000 (1 = 0.01%) | 100 | A |
 | 03-09 ~ 03-12 | M1 Digital Torque Limiter No. 0 ~ M1 Digital Torque Limiter No. 3 | 0308h ~ 030Bh | 3F08h ~ 3F0Bh | Torque limit for shaft 1 motor. | 0 ~ 2000 (1=0.01%) | 2000 | A |
-| 04-01 ~ 04-04 | M1 Digital Acceleration Time No. 0 ~ M1 Digital Acceleration Time No. 3 | 0400h ~ 0403h[原印 0400h ~ 0404h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6] | 4000h ~ 4003h[原印 4000h ~ 4004h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6] | Acceleration time of motor 1 on shaft 1.<br>Speed: 0 to 3000 RPM<br>Duty: 0 to 100.0 % | 100 ~ 15000 (1 = 1 ms) | 1000 | A |
-| 04-05 ~ 04-08[手冊不一致：p14 M1 Digital Deceleration Time 與 p15 M1 Digital Softening Time都印 ID 04-05 ~ 04-08、位址 0404h ~ 0407h / 4004h ~ 4007h，本手冊未列 04-09 ~ 04-12。兩種讀法都成立，待工程部確認：(a) 減速時間照印 04-05 ~ 04-08 = 0404h ~ 0407h、緩加速時間為 04-09 ~ 04-12 = 0408h ~ 040Bh；(b) 緩加速時間照印 04-05 ~ 04-08 = 0404h ~ 0407h、減速時間為 04-09 ~ 04-12 = 0408h ~ 040Bh（同 LC1 通訊手冊與 DEV M2 編排）] | M1 Digital Deceleration Time No. 0 ~ M1 Digital Deceleration Time No. 3 | 0404h ~ 0407h | 4004h ~ 4007h | Shaft 1 motor deceleration time.<br>Speed: 3000 to 0 RPM<br>Duty: 100.0 to 0% | 100 ~ 15000 (1 = 1 ms) | 1000 | A |
+| 04-01 ~ 04-04 | M1 Digital Acceleration Time No. 0 ~ M1 Digital Acceleration Time No. 3 | 0400h ~ 0403h[原印 0400h ~ 0404h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14] | 4000h ~ 4003h[原印 4000h ~ 4004h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14] | Acceleration time of motor 1 on shaft 1.<br>Speed: 0 to 3000 RPM<br>Duty: 0 to 100.0 % | 100 ~ 15000 (1 = 1 ms) | 1000 | A |
+| 04-05 ~ 04-08[手冊不一致：p14 M1 Digital Deceleration Time 與 p15 M1 Digital Softening Time都印 ID 04-05 ~ 04-08、位址 0404h ~ 0407h / 4004h ~ 4007h] | M1 Digital Deceleration Time No. 0 ~ M1 Digital Deceleration Time No. 3 | 0404h ~ 0407h | 4004h ~ 4007h | Shaft 1 motor deceleration time.<br>Speed: 3000 to 0 RPM<br>Duty: 100.0 to 0% | 100 ~ 15000 (1 = 1 ms) | 1000 | A |
 
 <!-- page 15 -->
 
@@ -550,7 +550,7 @@ There are three control modes (speed mode, Duty mode, and position mode), which 
 
 | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
 |---|---|---|---|---|---|---|---|
-| 04-05~04-08[手冊不一致：p14 M1 Digital Deceleration Time 與 p15 M1 Digital Softening Time都印 ID 04-05 ~ 04-08、位址 0404h ~ 0407h / 4004h ~ 4007h，本手冊未列 04-09 ~ 04-12。兩種讀法都成立，待工程部確認：(a) 減速時間照印 04-05 ~ 04-08 = 0404h ~ 0407h、緩加速時間為 04-09 ~ 04-12 = 0408h ~ 040Bh；(b) 緩加速時間照印 04-05 ~ 04-08 = 0404h ~ 0407h、減速時間為 04-09 ~ 04-12 = 0408h ~ 040Bh（同 LC1 通訊手冊與 DEV M2 編排）] | M1 Digital Softening Time No. 0~ M1 Digital Softening Time No. 3 | 0404h ~ 0407h | 4004h ~ 4007h | When controlling the speed of shaft 1, the S-curve is set. Acceleration change time. (Position control is ineffective.) | 1 ~ 15000 (1 = 1ms)<br>Setting it to 1 is invalid. | 1 | A |
+| 04-05~04-08[手冊不一致：p14 M1 Digital Deceleration Time 與 p15 M1 Digital Softening Time都印 ID 04-05 ~ 04-08、位址 0404h ~ 0407h / 4004h ~ 4007h] | M1 Digital Softening Time No. 0~ M1 Digital Softening Time No. 3 | 0404h ~ 0407h | 4004h ~ 4007h | When controlling the speed of shaft 1, the S-curve is set. Acceleration change time. (Position control is ineffective.) | 1 ~ 15000 (1 = 1ms)<br>Setting it to 1 is invalid. | 1 | A |
 | 04-13~04-16 | M1 Digital Deceleration Time No. 0~ M1 Digital Deceleration Time No. 3 | 040Ch ~ 040Fh | 400Ch ~ 400Fh | When controlling the speed of shaft 1, the S-curve is set. The deceleration change time is also considered. (Position control is ineffective.) | Setting it to 1 is invalid. | 1 | A |
 
 | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
@@ -703,8 +703,8 @@ Throttle Map command speed = ( Vmax - Vmin ) * Throttle_Map + speed_low_threshol
 | Throttle type | Command direction | Command speed |
 |---|---|---|
 | 2 (Wig-wag) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
-| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW |  |
-| 4 (Unipolar) | Set by CCW/CW input. |  |
+| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
+| 4 (Unipolar) | Set by CCW/CW input. | See the image below. |
 
 <!-- page 19 -->
 
@@ -918,8 +918,8 @@ Vin [V]
 | Throttling valve type | Command direction | Command speed |
 |---|---|---|
 | 2 (Wig-wag) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
-| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW |  |
-| 4 (unipolar) | Through CCW/CW input. |  |
+| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
+| 4 (unipolar) | Through CCW/CW input. | See the image below. |
 
 <!-- page 23 -->
 

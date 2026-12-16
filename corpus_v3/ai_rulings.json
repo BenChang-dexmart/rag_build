@@ -1,5 +1,5 @@
 {
-"_comment": "COLLABORATION decision 26 (operator 2026-11-02): GPT review values for annotated spots, Codex-checked (engineering-confirm-v2-ai-checked.xlsx); customer notices by Codex, checked by Codex and Sonnet. Engineering answers override. Sonnet check corrected rows 33, 58, 76, 78, 102 (Codex had passed them); row 83 (a 31-place summary) is mapped 2026-11-03 as one 多份 ruling on its shared note text: those spots keep the generic notice. Row 113 (ev-com-en p12, bit9 repeated) uses row 118's notice after the PH-5 review (its first notice was about a different typo on that row).",
+"_comment": "COLLABORATION decision 26 (operator 2026-11-02): GPT review values for annotated spots, Codex-checked (engineering-confirm-v2-ai-checked.xlsx); customer notices by Codex, checked by Codex and Sonnet. Engineering answers override. Sonnet check corrected rows 33, 58, 76, 78, 102 (Codex had passed them). Round 3b retires rulings on removed annotations and superseded corrections. Row 113 (ev-com-en p12, bit9 repeated) uses row 118's notice after the PH-5 review (its first notice was about a different typo on that row).",
 "rulings": [
 {
 "row": 8,
@@ -33,17 +33,6 @@
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "本頁印作 3~3ms；手冊其他版本列為 3~5ms。",
 "en": "This page prints 3~3ms; other manual versions list 3~5ms."
-},
-{
-"row": 11,
-"doc": "bvp-com-en",
-"page": 15,
-"kind": "手冊不一致",
-"note": "4061h is out of sequence between 4600h and 4602h",
-"excerpt": "4061h 2 Alarm No. The present alarm code",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處印作 4061h；相鄰位址及手冊監測表指向 4601h。",
-"en": "This entry prints 4061h; adjacent addresses and the monitor table indicate 4601h."
 },
 {
 "row": 13,
@@ -215,7 +204,7 @@
 "doc": "dev-com-en",
 "page": 44,
 "kind": "手冊不一致",
-"note": "printed 0000 0000 0011b; Data 23h gives 0000 0010 0011b",
+"note": "printed 0000 0000 0011b",
 "excerpt": "Data Echo-BITF1 (upper) 00h 0000 0000 00",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "印 0000 0000 0011b；合成值 0000 0000 0010 0011b。",
@@ -237,22 +226,11 @@
 "doc": "dev-com-en",
 "page": 44,
 "kind": "手冊不一致",
-"note": "printed 0000 0000 0011b; Data 23h gives 0000 0010 0011b",
+"note": "printed 0000 0000 0011b",
 "excerpt": "Data Echo-BITF1 (lower) 23h 0000 0000 00",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "印 0000 0000 0011b；合成值 0000 0000 0010 0011b。",
 "en": "The BITF1 bit string prints 0000 0000 0011b; with upper 00h and lower 23h it should be 0000 0000 0010 0011b."
-},
-{
-"row": 47,
-"doc": "dev-com-zh",
-"page": 18,
-"kind": "手冊不一致",
-"note": "與 M2 暫存器序列不一致；各處照原文保留",
-"excerpt": "411h 18 直接 IO 輸出(Yn)點狀態 Bit 顯示直接 IO 輸出點的",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 411h；M2 直接 IO 輸出狀態位址應為 4A11h。",
-"en": "This entry prints 411h; the M2 Direct IO output status address should be 4A11h."
 },
 {
 "row": 48,
@@ -264,17 +242,6 @@
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "此處印作 4615h；M2 當前位置 Index 位址應為 4A15h。",
 "en": "This entry prints 4615h; the M2 current position Index address should be 4A15h."
-},
-{
-"row": 49,
-"doc": "dev-com-zh",
-"page": 18,
-"kind": "手冊不一致",
-"note": "與 M2 暫存器序列不一致；各處照原文保留",
-"excerpt": "4A616h 23 M2 當前位置 Pos 軸 2 當前位置 Pos / Reg",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4A616h；M2 當前位置 Pos 位址應為 4A16h。",
-"en": "This entry prints 4A616h; the M2 current position Pos address should be 4A16h."
 },
 {
 "row": 51,
@@ -497,17 +464,6 @@
 "en": "Parameter 02-02 is printed as 「調速上限」; it should be 「調速下限」 (Speed Lower Limit / Minimum Speed)."
 },
 {
-"row": 81,
-"doc": "oms1-ss",
-"page": 2,
-"kind": "手冊疑似錯誤",
-"note": "NTC B-value notation is usually written as B25/100; retained as printed",
-"excerpt": "Digital input 2 pts: STO1、STO2 (5~30VDC)",
-"state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊列 MOTOR-OT (NTC: R25=10K, R25/100~=4000)；文件內沒有其他定義可供核對。",
-"en": "The manual lists MOTOR-OT (NTC: R25=10K, R25/100~=4000); it provides no other definition for comparison."
-},
-{
 "row": 82,
 "doc": "oms2-ss",
 "page": 2,
@@ -517,17 +473,6 @@
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "此處 CANOpen 速率印作 1Mp；同系列文件另印作 1Mps。",
 "en": "The CANOpen rate here prints as 1Mp; other documents in the series print 1Mps."
-},
-{
-"row": 84,
-"doc": "afs-ss-en",
-"page": 13,
-"kind": "手冊疑似錯誤",
-"note": "REV likely CCW; ON column says CCW operation",
-"excerpt": "Input 2 REV (CC mode) SC mode: When STAR",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "REV (CC mode) ON 的正文印作 CW；該操作方向應為 CCW。",
-"en": "The REV (CC mode) ON description prints CW; the operation direction should be CCW."
 },
 {
 "row": 85,
@@ -627,28 +572,6 @@
 "state": "VERIFIED_DOCUMENT_FACT",
 "zh": "M2 DEC Time 印 acceleration time；應為 deceleration time。",
 "en": "The M2 DEC Time description says acceleration time; from 3000 to 0 RPM is deceleration time."
-},
-{
-"row": 94,
-"doc": "dev-com-en",
-"page": 16,
-"kind": "手冊疑似錯誤",
-"note": "PDF suspect monitor register address",
-"excerpt": "4061h 2 M1 Alarm No. The present alarm c",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4061h；相鄰位址及手冊監測表指向 4601h。",
-"en": "This entry prints 4061h; adjacent addresses and the monitor table indicate 4601h."
-},
-{
-"row": 95,
-"doc": "dev-com-en",
-"page": 17,
-"kind": "手冊疑似錯誤",
-"note": "PDF suspect monitor register address",
-"excerpt": "4A61h 2 M2 Alarm No. The present alarm c",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4A61h；M2 警報位址序列指向 4A01h。",
-"en": "This entry prints 4A61h; the M2 alarm address sequence indicates 4A01h."
 },
 {
 "row": 96,
@@ -893,39 +816,6 @@
 "en": "This entry prints 0.0.5V; another speed mapping example in the manual uses 0.05V as the stop voltage."
 },
 {
-"row": 128,
-"doc": "lc1-com",
-"page": 6,
-"kind": "手冊疑似錯誤",
-"note": "疑為寫入值位元組，非寄存器數",
-"excerpt": "資料 寄存器數 (下位) 2Ch 寫入的資料值",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "欄位印作「寄存器數 (下位)」；例中 2Ch 是寫入資料值的下位元組。",
-"en": "The field says “寄存器數 (下位)”; in the example, 2Ch is the lower byte of the written data value."
-},
-{
-"row": 129,
-"doc": "lc1-com",
-"page": 6,
-"kind": "手冊疑似錯誤",
-"note": "疑為寫入值位元組，非寄存器數",
-"excerpt": "資料 寄存器數 (下位) 2Ch 與詢問值相同",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "欄位印作「寄存器數 (下位)」；例中 2Ch 是寫入資料值的下位元組。",
-"en": "The field says “寄存器數 (下位)”; in the example, 2Ch is the lower byte of the written data value."
-},
-{
-"row": 130,
-"doc": "lc1-com",
-"page": 11,
-"kind": "手冊不一致",
-"note": "數字可能對調",
-"excerpt": "4061h 2 報警 No. 目前作動異常保護的錯誤碼。 請參閱”A1 -保護功",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4061h；相鄰位址及手冊監測表指向 4601h。",
-"en": "This entry prints 4061h; adjacent addresses and the monitor table indicate 4601h."
-},
-{
 "row": 131,
 "doc": "lc1-com",
 "page": 11,
@@ -1003,17 +893,6 @@
 "en": "The reference sentence cuts off after section 4 of M1-COMM_UM-01-S0686; no full title is given."
 },
 {
-"row": 140,
-"doc": "oms1-ss",
-"page": 2,
-"kind": "手冊疑似錯誤",
-"note": "unit may be Mbps; retained as printed",
-"excerpt": "CANBUS CANOpen, 1Mps CiA301 (Dexmart Mul",
-"state": "VERIFIED_DOCUMENT_FACT",
-"zh": "此處 CANOpen 速率印作 1Mps；手冊未提供另一個速率值。",
-"en": "The CANOpen rate here prints as 1Mps; the manual gives no alternate rate."
-},
-{
 "row": 141,
 "doc": "oms2-ss",
 "page": 2,
@@ -1040,11 +919,11 @@
 "doc": "多份",
 "page": 0,
 "kind": "手冊疑似錯誤",
-"note": "範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留",
+"note": "範圍印 -32767 ~ +32768；原文照留",
 "excerpt": "",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此處印 -32767 ~ +32768；16 位元有號整數的範圍是 -32768 ~ +32767。",
-"en": "The manual prints -32767 ~ +32768 here; a 16-bit signed integer ranges from -32768 to +32767."
+"zh": "手冊此處印 -32767 ~ +32768。",
+"en": "The manual prints -32767 ~ +32768 here."
 }
 ]
 }

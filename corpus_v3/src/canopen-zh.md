@@ -1061,8 +1061,8 @@ Object Dictionary 描述了 CANOPEN 節點中所有的參數 ( 這邊用 Object 
 | 100Ah | VAR | Manufacturer software version 製造商軟件版本 |
 | 100Ch | VAR | Guard time 守護時間（單位 ms） |
 | 100Dh | VAR | Life time factor 壽命因子（單位 ms） |
-| 1010h | VAR | Store parameters 保存參數 |
-| 1011h | VAR | Restore default parameters 恢復默認參數 |
+| 1010h | VAR | Store parameters 保存參数 |
+| 1011h | VAR | Restore default parameters 恢復默認参數 |
 | 1012h | VAR | COB-ID time stamp 時間報文 COB 標示符（發送網路時間） |
 | 1013h | VAR | High resolution time stamp 高分辨率時間標示 |
 | 1014h | VAR | COB-ID emergency 緊急報文 COB 標示符 |
@@ -1143,10 +1143,10 @@ CANopen Object Dictionary of DEV drives.
 | 100Ah | Manufacturer software version 製造商軟件版本 | 00h | Read Only | String | "I04VDU1V0201a 2021092210 " |  |
 | 100Ch | Guard time 守護時間（單位 ms） | 00h | Read Only | unsigned16 | 0000h | 保留 |
 | 100Dh | Life time factor 壽命因子（單位 ms） | 00h | Read Only | unsigned8 | 00h | 保留 |
-| 1010h | Store parameters 保存參數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1010h | Store parameters 保存參數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
-| 1011h | Restore default parameters 恢復默認參數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1011h | Restore default parameters 恢復默認參數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1010h | Store parameters 保存參数 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1010h | Store parameters 保存參数 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1011h | Restore default parameters 恢復默認参數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1011h | Restore default parameters 恢復默認参數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
 | 1014h | COB-ID emergency 緊急報文 COB 標示符 | 00h | Read Only | unsigned32 | 00000080h + Node-ID<br>20000080h + Node-ID | 11Bits-ID : 00000080h + Node-ID<br>29Bits-ID : 20000080h + Node-ID |
 | 1017h | Producer heartbeat time 生產者心跳時間間隔（單位 ms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |
 
@@ -1156,32 +1156,32 @@ CANopen Object Dictionary of DEV drives.
 
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 00h | Read Only | unsigned8 | 06h | 表示最大可支援的 Sub-Index |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 01h | Read Only | unsigned32 | RPDO1<br>00000200h + Node-ID<br>20000200h + Node-ID<br>RPDO2<br>00000300h + Node-ID<br>20000300h + Node-ID<br>RPDO3<br>00000400h + Node-ID<br>20000400h + Node-ID<br>RPDO4<br>00000500h + Node-ID | 此 PDO COB-ID<br>RPDO1<br>11Bits-ID : 00000200h + Node-ID<br>29Bits-ID : 20000200h + Node-ID<br>RPDO2<br>11Bits-ID : 00000300h + Node-ID<br>29Bits-ID : 20000300h + Node-ID<br>RPDO3<br>11Bits-ID : 00000400h + Node-ID<br>29Bits-ID : 20000400h + Node-ID<br>RPDO4<br>11Bits-ID : 00000500h + Node-ID<br>29Bits-ID : 20000500h + Node-ID |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 00h | Read Only | unsigned8 | 06h | 表示最大可支援的 Sub-Index |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 01h | Read Only | unsigned32 | RPDO1<br>00000200h + Node-ID<br>20000200h + Node-ID<br>RPDO2<br>00000300h + Node-ID<br>20000300h + Node-ID<br>RPDO3<br>00000400h + Node-ID<br>20000400h + Node-ID<br>RPDO4<br>00000500h + Node-ID | 此 PDO COB-ID<br>RPDO1<br>11Bits-ID : 00000200h + Node-ID<br>29Bits-ID : 20000200h + Node-ID<br>RPDO2<br>11Bits-ID : 00000300h + Node-ID<br>29Bits-ID : 20000300h + Node-ID<br>RPDO3<br>11Bits-ID : 00000400h + Node-ID<br>29Bits-ID : 20000400h + Node-ID<br>RPDO4<br>11Bits-ID : 00000500h + Node-ID<br>29Bits-ID : 20000500h + Node-ID |
 
 <!-- page 41 -->
 
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 01h |  |  | 20000500h + Node-ID |  |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Synchronous 同步：00 ~ F0h<br>Asynchronous 異步：FEh ~ FFh<br>上電初始值由參數 09-28 CANOpen RPDO Trigger Type 設定<br>0 : TransmissionType = FEh<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>其他: TransmissionType = FEh |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1us )<br>RPDO 中無功能 |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms )<br>RPDO 中無功能 |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 00h | Read Only | unsigned8 | 06h | 表示最大可支援的 Sub-Index |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 01h | Read Only | unsigned32 | TPDO1 00000180h + Node-ID 20000180h + Node-ID<br>TPDO2 00000280h + Node-ID 20000280h + Node-ID<br>TPDO3 00000380h + Node-ID 20000380h + Node-ID<br>TPDO4 00000480h + Node-ID 20000480h + Node-ID | 此 PDO COB-ID<br>TPDO1 11Bits-ID : 00000180h + Node-ID 29Bits-ID : 20000180h + Node-ID<br>TPDO2 11Bits-ID : 00000280h + Node-ID 29Bits-ID : 20000280h + Node-ID<br>TPDO3 11Bits-ID : 00000380h + Node-ID 29Bits-ID : 20000380h + Node-ID<br>TPDO4 11Bits-ID : 00000480h + Node-ID 29Bits-ID : 20000480h + Node-ID |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Acyclic synchronous 非循環同步: 0<br>Cyclic synchronous 循環同步: 01h ~ F0h<br>Asynchronous 異步製造商特定事件: FEh<br>Asynchronous 異步設備子協議特定事件: FFh |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 01h |  |  | 20000500h + Node-ID |  |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Synchronous 同步：00 ~ F0h<br>Asynchronous 異步：FEh ~ FFh<br>上電初始值由參數 09-28 CANOpen RPDO Trigger Type 設定<br>0 : TransmissionType = FEh<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>其他: TransmissionType = FEh |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1us )<br>RPDO 中無功能 |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms )<br>RPDO 中無功能 |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 00h | Read Only | unsigned8 | 06h | 表示最大可支援的 Sub-Index |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 01h | Read Only | unsigned32 | TPDO1 00000180h + Node-ID 20000180h + Node-ID<br>TPDO2 00000280h + Node-ID 20000280h + Node-ID<br>TPDO3 00000380h + Node-ID 20000380h + Node-ID<br>TPDO4 00000480h + Node-ID 20000480h + Node-ID | 此 PDO COB-ID<br>TPDO1 11Bits-ID : 00000180h + Node-ID 29Bits-ID : 20000180h + Node-ID<br>TPDO2 11Bits-ID : 00000280h + Node-ID 29Bits-ID : 20000280h + Node-ID<br>TPDO3 11Bits-ID : 00000380h + Node-ID 29Bits-ID : 20000380h + Node-ID<br>TPDO4 11Bits-ID : 00000480h + Node-ID 29Bits-ID : 20000480h + Node-ID |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Acyclic synchronous 非循環同步: 0<br>Cyclic synchronous 循環同步: 01h ~ F0h<br>Asynchronous 異步製造商特定事件: FEh<br>Asynchronous 異步設備子協議特定事件: FFh |
 
 <!-- page 42 -->
 
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 02h | Read/Write | unsigned8 | FEh | 上電初始值由參數 09-27 CANOpen TPDO Trigger Type 設定<br>0 : TransmissionType = FEh ( TPDOn 在收到 RPDOn 後傳送 )<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>5 : TransmissionType = FEh ( TPDO 在收到 RPDO1 後傳送 )<br>6 : TransmissionType = FEh ( TPDO 在收到 RPDO2 後傳送 )<br>7 : TransmissionType = FEh ( TPDO 在收到 RPDO3 後傳送 )<br>8 : TransmissionType = FEh ( TPDO 在收到 RPDO4 後傳送 )<br>9 : TransmissionType = FFh; EventTime = 10<br>10 : TransmissionType = FFh; EventTime = 25<br>11 : TransmissionType = FFh; EventTime = 50<br>12 : TransmissionType = FFh; EventTime = 100<br>13 : TransmissionType = FFh; EventTime = 250<br>14: TransmissionType = FFh; EventTime = 500<br>15 : TransmissionType = FFh; EventTime = 1000 |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1ms ) |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms ) |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 02h | Read/Write | unsigned8 | FEh | 上電初始值由參數 09-27 CANOpen TPDO Trigger Type 設定<br>0 : TransmissionType = FEh ( TPDOn 在收到 RPDOn 後傳送 )<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>5 : TransmissionType = FEh ( TPDO 在收到 RPDO1 後傳送 )<br>6 : TransmissionType = FEh ( TPDO 在收到 RPDO2 後傳送 )<br>7 : TransmissionType = FEh ( TPDO 在收到 RPDO3 後傳送 )<br>8 : TransmissionType = FEh ( TPDO 在收到 RPDO4 後傳送 )<br>9 : TransmissionType = FFh; EventTime = 10<br>10 : TransmissionType = FFh; EventTime = 25<br>11 : TransmissionType = FFh; EventTime = 50<br>12 : TransmissionType = FFh; EventTime = 100<br>13 : TransmissionType = FFh; EventTime = 250<br>14: TransmissionType = FFh; EventTime = 500<br>15 : TransmissionType = FFh; EventTime = 1000 |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1ms ) |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms ) |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
 
 #### 9.2.2 9.2.2 PDO Mapping
 
@@ -1690,10 +1690,10 @@ CANopen Object Dictionary of M0X drives.
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
 | 100Dh | Life time factor 壽命因子（單位 ms） | 00h | Read Only | unsigned8 | 00h | 保留 |
-| 1010h | Store parameters 保存參數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1010h | Store parameters 保存參數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
-| 1011h | Restore default parameters 恢復默認參數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1011h | Restore default parameters 恢復默認參數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1010h | Store parameters 保存參数 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1010h | Store parameters 保存參数 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1011h | Restore default parameters 恢復默認参數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1011h | Restore default parameters 恢復默認参數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
 | 1014h | COB-ID emergency 緊急報文 COB 標示符 | 00h | Read Only | unsigned32 | 00000080h + Node-ID<br>20000080h + Node-ID | 11Bits-ID : 00000080h + Node-ID<br>29Bits-ID : 20000080h + Node-ID |
 | 1017h | Producer heartbeat time 生產者心跳時間間隔（單位 ms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |
 
@@ -1703,30 +1703,30 @@ CANopen Object Dictionary of M0X drives.
 
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 00h | Read Only | unsigned8 | 06h | 表示最大可支援的 Sub-Index |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 01h | Read Only | unsigned32 | RPDO1 00000200h + Node-ID 20000200h + Node-ID<br>RPDO2 00000300h + Node-ID 20000300h + Node-ID<br>RPDO3 00000400h + Node-ID 20000400h + Node-ID<br>RPDO4 00000500h + Node-ID 20000500h + Node-ID | 此 PDO COB-ID<br>RPDO1 11Bits-ID : 00000200h + Node-ID 29Bits-ID : 20000200h + Node-ID<br>RPDO2 11Bits-ID : 00000300h + Node-ID 29Bits-ID : 20000300h + Node-ID<br>RPDO3 11Bits-ID : 00000400h + Node-ID 29Bits-ID : 20000400h + Node-ID<br>RPDO4 11Bits-ID : 00000500h + Node-ID 29Bits-ID : 20000500h + Node-ID |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 00h | Read Only | unsigned8 | 06h | 表示最大可支援的 Sub-Index |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 01h | Read Only | unsigned32 | RPDO1 00000200h + Node-ID 20000200h + Node-ID<br>RPDO2 00000300h + Node-ID 20000300h + Node-ID<br>RPDO3 00000400h + Node-ID 20000400h + Node-ID<br>RPDO4 00000500h + Node-ID 20000500h + Node-ID | 此 PDO COB-ID<br>RPDO1 11Bits-ID : 00000200h + Node-ID 29Bits-ID : 20000200h + Node-ID<br>RPDO2 11Bits-ID : 00000300h + Node-ID 29Bits-ID : 20000300h + Node-ID<br>RPDO3 11Bits-ID : 00000400h + Node-ID 29Bits-ID : 20000400h + Node-ID<br>RPDO4 11Bits-ID : 00000500h + Node-ID 29Bits-ID : 20000500h + Node-ID |
 
 <!-- page 60 -->
 
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Synchronous 同步：00 ~ F0h<br>Asynchronous 異步：FEh ~ FFh<br>上電初始值由參數 09-28 CANOpen RPDO Trigger Type 設定<br>0 : TransmissionType = FEh<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>其他: TransmissionType = FEh |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1ms )<br>RPDO 中無功能 |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms )<br>RPDO 中無功能 |
-| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 00h | Read Only | unsigned8 | 06h | 表示最大可支援的 Sub-Index |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 01h | Read Only | unsigned32 | TPDO1 00000180h + Node-ID 20000180h + Node-ID<br>TPDO2 00000280h + Node-ID 20000280h + Node-ID<br>TPDO3 00000380h + Node-ID 20000380h + Node-ID<br>TPDO4 00000480h + Node-ID 20000480h + Node-ID | 此 PDO COB-ID<br>TPDO1 11Bits-ID : 00000180h + Node-ID 29Bits-ID : 20000180h + Node-ID<br>TPDO2 11Bits-ID : 00000280h + Node-ID 29Bits-ID : 20000280h + Node-ID<br>TPDO3 11Bits-ID : 00000380h + Node-ID 29Bits-ID : 20000380h + Node-ID<br>TPDO4 11Bits-ID : 00000480h + Node-ID 29Bits-ID : 20000480h + Node-ID |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Acyclic synchronous 非循環同步: 0<br>Cyclic synchronous 循環同步: 01h ~ F0h<br>Asynchronous 異步製造商特定事件: FEh<br>Asynchronous 異步設備子協議特定事件: FFh<br>上電初始值由參數 09-27 CANOpen TPDO Trigger Type 設定<br>0 : TransmissionType = FEh ( TPDOn 在收到 RPDOn 後傳送 ) |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Synchronous 同步：00 ~ F0h<br>Asynchronous 異步：FEh ~ FFh<br>上電初始值由參數 09-28 CANOpen RPDO Trigger Type 設定<br>0 : TransmissionType = FEh<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>其他: TransmissionType = FEh |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1ms )<br>RPDO 中無功能 |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms )<br>RPDO 中無功能 |
+| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 00h | Read Only | unsigned8 | 06h | 表示最大可支援的 Sub-Index |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 01h | Read Only | unsigned32 | TPDO1 00000180h + Node-ID 20000180h + Node-ID<br>TPDO2 00000280h + Node-ID 20000280h + Node-ID<br>TPDO3 00000380h + Node-ID 20000380h + Node-ID<br>TPDO4 00000480h + Node-ID 20000480h + Node-ID | 此 PDO COB-ID<br>TPDO1 11Bits-ID : 00000180h + Node-ID 29Bits-ID : 20000180h + Node-ID<br>TPDO2 11Bits-ID : 00000280h + Node-ID 29Bits-ID : 20000280h + Node-ID<br>TPDO3 11Bits-ID : 00000380h + Node-ID 29Bits-ID : 20000380h + Node-ID<br>TPDO4 11Bits-ID : 00000480h + Node-ID 29Bits-ID : 20000480h + Node-ID |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 02h | Read/Write | unsigned8 | FEh | TransmissionType<br>Acyclic synchronous 非循環同步: 0<br>Cyclic synchronous 循環同步: 01h ~ F0h<br>Asynchronous 異步製造商特定事件: FEh<br>Asynchronous 異步設備子協議特定事件: FFh<br>上電初始值由參數 09-27 CANOpen TPDO Trigger Type 設定<br>0 : TransmissionType = FEh ( TPDOn 在收到 RPDOn 後傳送 ) |
 
 <!-- page 61 -->
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 02h | Read/Write | unsigned8 | FEh | 1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>5 : TransmissionType = FEh ( TPDO 在收到 RPDO1 後傳送 )<br>6 : TransmissionType = FEh ( TPDO 在收到 RPDO2 後傳送 )<br>7 : TransmissionType = FEh ( TPDO 在收到 RPDO3 後傳送 )<br>8 : TransmissionType = FEh ( TPDO 在收到 RPDO4 後傳送 )<br>9 : TransmissionType = FFh; EventTime = 10<br>10 : TransmissionType = FFh; EventTime = 25<br>11 : TransmissionType = FFh; EventTime = 50<br>12 : TransmissionType = FFh; EventTime = 100<br>13 : TransmissionType = FFh; EventTime = 250<br>14: TransmissionType = FFh; EventTime = 500<br>15 : TransmissionType = FFh; EventTime = 1000 |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1us ) |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms ) |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 02h | Read/Write | unsigned8 | FEh | 1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>5 : TransmissionType = FEh ( TPDO 在收到 RPDO1 後傳送 )<br>6 : TransmissionType = FEh ( TPDO 在收到 RPDO2 後傳送 )<br>7 : TransmissionType = FEh ( TPDO 在收到 RPDO3 後傳送 )<br>8 : TransmissionType = FEh ( TPDO 在收到 RPDO4 後傳送 )<br>9 : TransmissionType = FFh; EventTime = 10<br>10 : TransmissionType = FFh; EventTime = 25<br>11 : TransmissionType = FFh; EventTime = 50<br>12 : TransmissionType = FFh; EventTime = 100<br>13 : TransmissionType = FFh; EventTime = 250<br>14: TransmissionType = FFh; EventTime = 500<br>15 : TransmissionType = FFh; EventTime = 1000 |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1us ) |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms ) |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
 
 #### 12.2.2 PDO Mapping
 
@@ -2182,10 +2182,10 @@ CANopen Object Dictionary of OMSX drives.
 |---|---|---|---|---|---|---|
 | 100Ch | Guard time 守護時間（單位 ms） | 00h | Read Only | unsigned16 | 0000h | 保留 |
 | 100Dh | Life time factor 壽命因子（單位 ms） | 00h | Read Only | unsigned8 | 00h | 保留 |
-| 1010h | Store parameters 保存參數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1010h | Store parameters 保存参數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
-| 1011h | Restore default parameters 恢復默認参数 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
-| 1011h | Restore default parameters 恢復默認参数 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1010h | Store parameters 保存參数 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1010h | Store parameters 保存參数 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
+| 1011h | Restore default parameters 恢復默認参數 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |
+| 1011h | Restore default parameters 恢復默認参數 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |
 | 1014h | COB-ID emergency 緊急報文 COB 標示符 | 00h | Read Only | unsigned32 | 00000080h + Node-ID<br>20000080h + Node-ID | 11Bits-ID : 00000080h + Node-ID<br>29Bits-ID : 20000080h + Node-ID |
 | 1017h | Producer heartbeat time 生產者心跳時間間隔（單位 ms） | 00h | Read/Write | unsigne16 | 0000h | 初始數值 = 開機時從參數 09-29 讀取 |
 
@@ -2214,11 +2214,11 @@ CANopen Object Dictionary of OMSX drives.
 <!-- page 81 -->
 | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
 |---|---|---|---|---|---|---|
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 02h | Read/Write | unsigned8 | FEh | 上電初始值由參數 09-27 CANOpen TPDO Trigger Type 設定<br>0 : TransmissionType = FEh ( TPDOn 在收到 RPDOn 後傳送 )<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>5 : TransmissionType = FEh ( TPDO 在收到 RPDO1 後傳送 )<br>6 : TransmissionType = FEh ( TPDO 在收到 RPDO2 後傳送 )<br>7 : TransmissionType = FEh ( TPDO 在收到 RPDO3 後傳送 )<br>8 : TransmissionType = FEh ( TPDO 在收到 RPDO4 後傳送 )<br>9 : TransmissionType = FFh; EventTime = 10<br>10 : TransmissionType = FFh; EventTime = 25<br>11 : TransmissionType = FFh; EventTime = 50<br>12 : TransmissionType = FFh; EventTime = 100<br>13 : TransmissionType = FFh; EventTime = 250<br>14: TransmissionType = FFh; EventTime = 500<br>15 : TransmissionType = FFh; EventTime = 1000 |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1us ) |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms ) |
-| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 02h | Read/Write | unsigned8 | FEh | 上電初始值由參數 09-27 CANOpen TPDO Trigger Type 設定<br>0 : TransmissionType = FEh ( TPDOn 在收到 RPDOn 後傳送 )<br>1 : TransmissionType = 01h<br>2 : TransmissionType = 02h<br>3 : TransmissionType = 03h<br>4 : TransmissionType = 04h<br>5 : TransmissionType = FEh ( TPDO 在收到 RPDO1 後傳送 )<br>6 : TransmissionType = FEh ( TPDO 在收到 RPDO2 後傳送 )<br>7 : TransmissionType = FEh ( TPDO 在收到 RPDO3 後傳送 )<br>8 : TransmissionType = FEh ( TPDO 在收到 RPDO4 後傳送 )<br>9 : TransmissionType = FFh; EventTime = 10<br>10 : TransmissionType = FFh; EventTime = 25<br>11 : TransmissionType = FFh; EventTime = 50<br>12 : TransmissionType = FFh; EventTime = 100<br>13 : TransmissionType = FFh; EventTime = 250<br>14: TransmissionType = FFh; EventTime = 500<br>15 : TransmissionType = FFh; EventTime = 1000 |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 03h | Read/Write | unsigne16 | 0Ah | InhibitTime( 單位:0.1us ) |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 05h | Read/Write | unsigne16 | 0Ah | EventTime ( 單位: 1ms ) |
+| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 06h | Read/Write | unsigned8 | 00h | SYNC_StartValue |
 
 #### 14.2.2 PDO Mapping
 

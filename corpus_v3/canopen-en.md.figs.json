@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "47153a702c0ebdbf845630181712820222ee2ee956d6470bd6249928da39f685",
+ "markdown_sha256": "d0c59beba4141a5cf42047564362121637a25d82153eb64d9144a25007dcabc3",
  "figures": [
   {
    "id": "p7-f1",
@@ -7,7 +7,7 @@
    "kind": "wiring",
    "lines": [
     38,
-    61
+    59
    ],
    "image": "figs/canopen-en/p7-f1.png"
   },
@@ -16,8 +16,8 @@
    "page": 15,
    "kind": "other",
    "lines": [
-    391,
-    458
+    389,
+    456
    ],
    "image": "figs/canopen-en/p15-f1.png"
   },
@@ -26,8 +26,8 @@
    "page": 19,
    "kind": "other",
    "lines": [
-    555,
-    577
+    553,
+    575
    ],
    "image": "figs/canopen-en/p19-f1.png"
   },
@@ -36,8 +36,8 @@
    "page": 21,
    "kind": "waveform",
    "lines": [
-    663,
-    671
+    661,
+    669
    ],
    "image": "figs/canopen-en/p21-f1.png"
   },
@@ -46,8 +46,8 @@
    "page": 22,
    "kind": "other",
    "lines": [
-    675,
-    682
+    673,
+    680
    ],
    "image": "figs/canopen-en/p22-f1.png"
   },
@@ -56,8 +56,8 @@
    "page": 23,
    "kind": "waveform",
    "lines": [
-    692,
-    726
+    690,
+    724
    ],
    "image": "figs/canopen-en/p23-f1.png"
   },
@@ -66,8 +66,8 @@
    "page": 24,
    "kind": "waveform",
    "lines": [
-    734,
-    744
+    732,
+    742
    ],
    "image": "figs/canopen-en/p24-f1.png"
   },
@@ -76,8 +76,8 @@
    "page": 24,
    "kind": "waveform",
    "lines": [
-    752,
-    764
+    750,
+    762
    ],
    "image": "figs/canopen-en/p24-f2.png"
   },
@@ -86,8 +86,8 @@
    "page": 25,
    "kind": "waveform",
    "lines": [
-    782,
-    788
+    780,
+    786
    ],
    "image": "figs/canopen-en/p25-f1.png"
   },
@@ -96,8 +96,8 @@
    "page": 25,
    "kind": "waveform",
    "lines": [
-    794,
-    800
+    792,
+    798
    ],
    "image": "figs/canopen-en/p25-f2.png"
   },
@@ -106,8 +106,8 @@
    "page": 26,
    "kind": "other",
    "lines": [
-    837,
-    863
+    835,
+    861
    ],
    "image": "figs/canopen-en/p26-f1.png"
   },
@@ -116,8 +116,8 @@
    "page": 27,
    "kind": "other",
    "lines": [
-    886,
-    893
+    884,
+    891
    ],
    "image": "figs/canopen-en/p27-f1.png"
   },
@@ -126,8 +126,8 @@
    "page": 28,
    "kind": "other",
    "lines": [
-    928,
-    934
+    926,
+    932
    ],
    "image": "figs/canopen-en/p28-f1.png"
   },
@@ -136,8 +136,8 @@
    "page": 31,
    "kind": "other",
    "lines": [
-    1005,
-    1022
+    1003,
+    1020
    ],
    "image": "figs/canopen-en/p31-f1.png"
   },
@@ -146,8 +146,8 @@
    "page": 32,
    "kind": "other",
    "lines": [
-    1045,
-    1051
+    1043,
+    1049
    ],
    "image": "figs/canopen-en/p32-f1.png"
   },
@@ -156,8 +156,8 @@
    "page": 32,
    "kind": "other",
    "lines": [
-    1063,
-    1071
+    1061,
+    1069
    ],
    "image": "figs/canopen-en/p32-f2.png"
   },
@@ -166,8 +166,8 @@
    "page": 33,
    "kind": "other",
    "lines": [
-    1083,
-    1091
+    1081,
+    1089
    ],
    "image": "figs/canopen-en/p33-f1.png"
   },
@@ -176,8 +176,8 @@
    "page": 102,
    "kind": "other",
    "lines": [
-    3007,
-    3033
+    2993,
+    3019
    ],
    "image": "figs/canopen-en/p102-f1.png"
   },
@@ -186,8 +186,8 @@
    "page": 112,
    "kind": "other",
    "lines": [
-    3470,
-    3477
+    3456,
+    3463
    ],
    "image": "figs/canopen-en/p112-f1.png"
   },
@@ -196,8 +196,8 @@
    "page": 113,
    "kind": "other",
    "lines": [
-    3479,
-    3507
+    3465,
+    3493
    ],
    "image": "figs/canopen-en/p113-f1.png"
   },
@@ -206,8 +206,8 @@
    "page": 117,
    "kind": "other",
    "lines": [
-    3636,
-    3648
+    3622,
+    3634
    ],
    "image": "figs/canopen-en/p117-f1.png"
   },
@@ -216,8 +216,8 @@
    "page": 118,
    "kind": "other",
    "lines": [
-    3650,
-    3679
+    3636,
+    3665
    ],
    "image": "figs/canopen-en/p118-f1.png"
   },
@@ -226,8 +226,8 @@
    "page": 120,
    "kind": "other",
    "lines": [
-    3734,
-    3739
+    3720,
+    3725
    ],
    "image": "figs/canopen-en/p120-f1.png"
   },
@@ -236,8 +236,8 @@
    "page": 120,
    "kind": "other",
    "lines": [
-    3743,
-    3750
+    3729,
+    3736
    ],
    "image": "figs/canopen-en/p120-f2.png"
   },
@@ -246,8 +246,8 @@
    "page": 121,
    "kind": "other",
    "lines": [
-    3754,
-    3765
+    3740,
+    3751
    ],
    "image": "figs/canopen-en/p121-f1.png"
   },
@@ -256,8 +256,8 @@
    "page": 124,
    "kind": "waveform",
    "lines": [
-    3851,
-    3856
+    3837,
+    3842
    ],
    "image": "figs/canopen-en/p124-f1.png"
   },
@@ -266,8 +266,8 @@
    "page": 124,
    "kind": "waveform",
    "lines": [
-    3865,
-    3870
+    3851,
+    3856
    ],
    "image": "figs/canopen-en/p124-f2.png"
   },
@@ -276,8 +276,8 @@
    "page": 125,
    "kind": "waveform",
    "lines": [
-    3894,
-    3906
+    3880,
+    3892
    ],
    "image": "figs/canopen-en/p125-f1.png"
   },
@@ -286,8 +286,8 @@
    "page": 126,
    "kind": "waveform",
    "lines": [
-    3930,
-    3942
+    3916,
+    3928
    ],
    "image": "figs/canopen-en/p126-f1.png"
   },
@@ -296,8 +296,8 @@
    "page": 127,
    "kind": "waveform",
    "lines": [
-    3947,
-    3970
+    3933,
+    3956
    ],
    "image": "figs/canopen-en/p127-f1.png"
   },
@@ -306,8 +306,8 @@
    "page": 128,
    "kind": "waveform",
    "lines": [
-    3975,
-    3998
+    3961,
+    3984
    ],
    "image": "figs/canopen-en/p128-f1.png"
   },
@@ -316,8 +316,8 @@
    "page": 129,
    "kind": "waveform",
    "lines": [
-    4003,
-    4010
+    3989,
+    3996
    ],
    "image": "figs/canopen-en/p129-f1.png"
   },
@@ -326,8 +326,8 @@
    "page": 132,
    "kind": "other",
    "lines": [
-    4083,
-    4111
+    4069,
+    4097
    ],
    "image": "figs/canopen-en/p132-f1.png"
   },
@@ -336,8 +336,8 @@
    "page": 135,
    "kind": "other",
    "lines": [
-    4192,
-    4202
+    4178,
+    4188
    ],
    "image": "figs/canopen-en/p135-f1.png"
   },
@@ -346,8 +346,8 @@
    "page": 136,
    "kind": "other",
    "lines": [
-    4204,
-    4228
+    4190,
+    4214
    ],
    "image": "figs/canopen-en/p136-f1.png"
   },
@@ -356,8 +356,8 @@
    "page": 139,
    "kind": "other",
    "lines": [
-    4308,
-    4323
+    4294,
+    4309
    ],
    "image": "figs/canopen-en/p139-f1.png"
   },
@@ -366,8 +366,8 @@
    "page": 142,
    "kind": "other",
    "lines": [
-    4417,
-    4441
+    4403,
+    4427
    ],
    "image": "figs/canopen-en/p142-f1.png"
   },
@@ -376,8 +376,8 @@
    "page": 146,
    "kind": "other",
    "lines": [
-    4553,
-    4565
+    4539,
+    4551
    ],
    "image": "figs/canopen-en/p146-f1.png"
   },
@@ -386,8 +386,8 @@
    "page": 147,
    "kind": "other",
    "lines": [
-    4569,
-    4576
+    4555,
+    4562
    ],
    "image": "figs/canopen-en/p147-f1.png"
   },
@@ -396,8 +396,8 @@
    "page": 148,
    "kind": "other",
    "lines": [
-    4580,
-    4586
+    4566,
+    4572
    ],
    "image": "figs/canopen-en/p148-f1.png"
   },
@@ -406,8 +406,8 @@
    "page": 149,
    "kind": "other",
    "lines": [
-    4591,
-    4599
+    4577,
+    4585
    ],
    "image": "figs/canopen-en/p149-f1.png"
   },
@@ -416,8 +416,8 @@
    "page": 150,
    "kind": "other",
    "lines": [
-    4604,
-    4618
+    4590,
+    4604
    ],
    "image": "figs/canopen-en/p150-f1.png"
   },
@@ -426,8 +426,8 @@
    "page": 151,
    "kind": "other",
    "lines": [
-    4622,
-    4663
+    4608,
+    4649
    ],
    "image": "figs/canopen-en/p151-f1.png"
   },
@@ -436,8 +436,8 @@
    "page": 152,
    "kind": "other",
    "lines": [
-    4669,
-    4676
+    4655,
+    4662
    ],
    "image": "figs/canopen-en/p152-f1.png"
   },
@@ -446,8 +446,8 @@
    "page": 153,
    "kind": "other",
    "lines": [
-    4678,
-    4690
+    4664,
+    4676
    ],
    "image": "figs/canopen-en/p153-f1.png"
   },
@@ -456,8 +456,8 @@
    "page": 154,
    "kind": "other",
    "lines": [
-    4696,
-    4704
+    4682,
+    4690
    ],
    "image": "figs/canopen-en/p154-f1.png"
   },
@@ -466,8 +466,8 @@
    "page": 155,
    "kind": "other",
    "lines": [
-    4706,
-    4714
+    4692,
+    4700
    ],
    "image": "figs/canopen-en/p155-f1.png"
   },
@@ -476,8 +476,8 @@
    "page": 156,
    "kind": "other",
    "lines": [
-    4720,
-    4727
+    4706,
+    4713
    ],
    "image": "figs/canopen-en/p156-f1.png"
   },
@@ -486,8 +486,8 @@
    "page": 157,
    "kind": "other",
    "lines": [
-    4729,
-    4741
+    4715,
+    4727
    ],
    "image": "figs/canopen-en/p157-f1.png"
   },
@@ -496,8 +496,8 @@
    "page": 158,
    "kind": "other",
    "lines": [
-    4747,
-    4754
+    4733,
+    4740
    ],
    "image": "figs/canopen-en/p158-f1.png"
   },
@@ -506,8 +506,8 @@
    "page": 159,
    "kind": "other",
    "lines": [
-    4756,
-    4766
+    4742,
+    4752
    ],
    "image": "figs/canopen-en/p159-f1.png"
   },
@@ -516,8 +516,8 @@
    "page": 160,
    "kind": "other",
    "lines": [
-    4772,
-    4780
+    4758,
+    4766
    ],
    "image": "figs/canopen-en/p160-f1.png"
   },
@@ -526,8 +526,8 @@
    "page": 161,
    "kind": "other",
    "lines": [
-    4782,
-    4788
+    4768,
+    4774
    ],
    "image": "figs/canopen-en/p161-f1.png"
   },
@@ -536,8 +536,8 @@
    "page": 162,
    "kind": "other",
    "lines": [
-    4797,
-    4845
+    4783,
+    4831
    ],
    "image": "figs/canopen-en/p162-f1.png"
   },
@@ -546,8 +546,8 @@
    "page": 163,
    "kind": "other",
    "lines": [
-    4849,
-    4872
+    4835,
+    4858
    ],
    "image": "figs/canopen-en/p163-f1.png"
   },
@@ -556,8 +556,8 @@
    "page": 164,
    "kind": "other",
    "lines": [
-    4885,
-    4910
+    4871,
+    4896
    ],
    "image": "figs/canopen-en/p164-f1.png"
   },
@@ -566,8 +566,8 @@
    "page": 164,
    "kind": "other",
    "lines": [
-    4916,
-    4934
+    4902,
+    4920
    ],
    "image": "figs/canopen-en/p164-f2.png"
   },
@@ -576,8 +576,8 @@
    "page": 165,
    "kind": "other",
    "lines": [
-    4936,
-    4953
+    4922,
+    4939
    ],
    "image": "figs/canopen-en/p165-f1.png"
   },
@@ -586,8 +586,8 @@
    "page": 166,
    "kind": "other",
    "lines": [
-    4958,
-    5005
+    4944,
+    4991
    ],
    "image": "figs/canopen-en/p166-f1.png"
   },
@@ -596,8 +596,8 @@
    "page": 167,
    "kind": "other",
    "lines": [
-    5011,
-    5059
+    4997,
+    5045
    ],
    "image": "figs/canopen-en/p167-f1.png"
   },
@@ -606,8 +606,8 @@
    "page": 167,
    "kind": "other",
    "lines": [
-    5069,
-    5092
+    5055,
+    5078
    ],
    "image": "figs/canopen-en/p167-f2.png"
   }

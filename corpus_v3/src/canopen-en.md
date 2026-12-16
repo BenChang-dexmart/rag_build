@@ -45,29 +45,27 @@ The CAN Bus hardware wiring is as follows:
 
 <!-- fig doc_id=canopen-en page=7 id=p7-f1 kind=wiring -->
 [圖] The CAN Bus hardware wiring is as follows:
-| Label | Value |
-|---|---|
-| Node 1 |  |
-| Node 2 |  |
-| Node 3 |  |
-| MCU |  |
-| MCU |  |
-| MCU |  |
-| Transfer |  |
-| Transfer |  |
-| Transfer |  |
-| Receiver |  |
-| Receiver |  |
-| Receiver |  |
-| CAN Transceiver |  |
-| CAN Transceiver |  |
-| CAN Transceiver |  |
-| CAN High |  |
-| CAN High |  |
-| CAN High |  |
-| CAN Low |  |
-| CAN Low |  |
-| CAN Low |  |
+Node 1
+Node 2
+Node 3
+MCU
+MCU
+MCU
+Transfer
+Transfer
+Transfer
+Receiver
+Receiver
+Receiver
+CAN Transceiver
+CAN Transceiver
+CAN Transceiver
+CAN High
+CAN High
+CAN High
+CAN Low
+CAN Low
+CAN Low
 <!-- /fig -->
 
 The CAN Bus frame format is as follows:
@@ -485,13 +483,13 @@ In certain situations, both master and slave may need to abort the SDO transfer.
 Master Abort SDO communication format:
 
 | ID | RTR | DLC | Data / 0 / 7~5 | Data / 0 / 4~0 | Data / 1~3 | Data / 4~7 |
-|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | 600h + Node-ID | 0 | 8 | cs = 4 | x | m | d |
 
 Slave Abort SDO communication format:
 
 | ID | RTR | DLC | Data / 0 / 7~5 | Data / 0 / 4~0 | Data / 1~3 | Data / 4~7 |
-|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | 580h + Node-ID | 0 | 8 | cs = 4 | x | m | d |
 
 cs: Command Specifier (4: Abort transfer request)
@@ -1674,9 +1672,7 @@ Control the drive with Node-ID = 1, using default parameters, to run Motor 1 at 
 
 | ID | RTR | DLC | Data |
 |---|---|---|---|
-| 201h (200h+ID) | 0 | 5 | 0 1 2 3 4 5 6 7 |
-|  |  |  | MultiDrive CMD Data1L Data1H Data2L Data2H X X X |
-|  |  |  | 0Ah 00h 00h B8h 0Bh X X X |
+| 201h (200h+ID) | 0 | 5 | 0 1 2 3 4 5 6 7<br>MultiDrive CMD Data1L Data1H Data2L Data2H X X X<br>0Ah 00h 00h B8h 0Bh X X X |
 
 MultiDrive CMD 0Ah = Continuous operation，itsotherCMD Multi-drive CommandList (CMD)
 
@@ -1698,9 +1694,7 @@ Control the drive with Node-ID = 1, using default parameters, to move Motor 1 by
 
 | ID | RTR | DLC | Data |
 |---|---|---|---|
-| 201h (200h+ID) | 0 | 5 | 0 1 2 3 4 5 6 7 |
-|  |  |  | MultiDrive CMD Data1L Data1H Data2L Data2H X X X |
-|  |  |  | 0Fh 64h 00h 00h 00h X X X |
+| 201h (200h+ID) | 0 | 5 | 0 1 2 3 4 5 6 7<br>MultiDrive CMD Data1L Data1H Data2L Data2H X X X<br>0Fh 64h 00h 00h 00h X X X |
 
 MultiDrive CMD 0Fh = Relative movement，itsotherCMD Multi-drive CommandList (CMD)
 
@@ -1723,9 +1717,7 @@ Control the drive with Node-ID = 1, using default parameters, to run Motor 2 at 
 
 | ID | RTR | DLC | Data |
 |---|---|---|---|
-| 301h (300h+ID) | 0 | 5 | 0 1 2 3 4 5 6 7 |
-|  |  |  | MultiDrive CMD Data1L Data1H Data2L Data2H X X X |
-|  |  |  | 0Ah 00h 00h B8h 0Bh X X X |
+| 301h (300h+ID) | 0 | 5 | 0 1 2 3 4 5 6 7<br>MultiDrive CMD Data1L Data1H Data2L Data2H X X X<br>0Ah 00h 00h B8h 0Bh X X X |
 
 MultiDrive CMD 0Ah = Continuous operation，itsotherCMD Multi-drive CommandList (CMD)
 
@@ -1747,9 +1739,7 @@ Control the drive with Node-ID = 1, using default parameters, to move Motor 2 by
 
 | ID | RTR | DLC | Data |
 |---|---|---|---|
-| 301h (300h+ID) | 0 | 5 | 0 1 2 3 4 5 6 7 |
-|  |  |  | MultiDrive CMD Data1L Data1H Data2L Data2H X X X |
-|  |  |  | 0Fh 64h 00h 00h 00h X X X |
+| 301h (300h+ID) | 0 | 5 | 0 1 2 3 4 5 6 7<br>MultiDrive CMD Data1L Data1H Data2L Data2H X X X<br>0Fh 64h 00h 00h 00h X X X |
 
 MultiDrive CMD 0Fh = Relative movement，itsotherCMD Multi-drive CommandList (CMD)
 
@@ -1773,9 +1763,7 @@ Drive with Node-ID = 1, using default parameters, to run Motor 1 at 3000 (0BB8h)
 
 | ID | RTR | DLC | Data |
 |---|---|---|---|
-| 201h (200h+ID) | 0 | 3 | 0 1 2 3 4 5 6 7 |
-|  |  |  | MultiDrive-Lite CMD Data1L Data1H X X X X X |
-|  |  |  | 01h B8h 0Bh X X X X X |
+| 201h (200h+ID) | 0 | 3 | 0 1 2 3 4 5 6 7<br>MultiDrive-Lite CMD Data1L Data1H X X X X X<br>01h B8h 0Bh X X X X X |
 
 MultiDrive-Lite CMD 01h = Continuous operation，itsotherCMD Multi-Drive Lite CommandList (CMD)
 
@@ -1799,9 +1787,7 @@ Drive with Node-ID = 1, using default parameters, to run Motor 2 at 3000 (0BB8h)
 
 | ID | RTR | DLC | Data |
 |---|---|---|---|
-| 301h (300h+ID) | 0 | 3 | 0 1 2 3 4 5 6 7 |
-|  |  |  | MultiDrive-Lite CMD Data1L Data1H X X X X X |
-|  |  |  | 01h B8h 0Bh X X X X X |
+| 301h (300h+ID) | 0 | 3 | 0 1 2 3 4 5 6 7<br>MultiDrive-Lite CMD Data1L Data1H X X X X X<br>01h B8h 0Bh X X X X X |
 
 MultiDrive-Lite CMD 01h = Continuous operation，itsotherCMD Multi-Drive Lite CommandList (CMD)
 
@@ -4254,7 +4240,7 @@ click：
 | 6098h | Homing method (direction) | Integer8(rw) | SelectionUse direction | ValueRange：<br>0: direction<br>1~37: Standarddirection<br>itsother: Reserved |
 | 607Ch | Home offset (click) | Integer32(rw) | clickAnd use click quantity | Use DefinitionPositionUnit<br>Complete ：<br>Position actual = Home offset<br>canuse |
 | 6099h | Homing speeds (Velocity) | Array(Unsigned32)(rw) | VelocitySetting | Sub-index 01h: opencloseVelocity(fast）<br>Sub-index 02h: clickVelocity(slow）Use DefinitionVelocityUnit |
-| 609Ah | Homing acceleration (Acceleration) | Unsigned32(rw) | Acceleration/Deceleration[原印 Deceleration，依中文版 canopen-zh 609Ah「歸原時的加減速度」與同列名稱 Homing acceleration 修正] | Use DefinitionAccelerationUnit |
+| 609Ah | Homing acceleration (Acceleration) | Unsigned32(rw) | Acceleration/Deceleration[原印 Deceleration，依中文版 canopen-zh p134 609Ah「歸原時的加減速度」與同列名稱 Homing acceleration 修正] | Use DefinitionAccelerationUnit |
 
 ##### 17.6.6.2 Supported methods query
 

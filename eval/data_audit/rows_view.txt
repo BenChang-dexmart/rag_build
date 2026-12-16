@@ -1,0 +1,600 @@
+#0 afs-ss-en p3 L130
+  HEAD(## Control Specification)
+  HDR | | | | | |
+  PREV | Protect Function | Protect Function | Over-voltage, Under-voltage, Over-current, Overload, Main circuit overheat, Feedback sensor error, Over-Speed, EEPROM error, Communication error | Over-voltage,
+  ROW | Speed Control | Speed Setting Method*3 | Select one of the following methods: [ ]: Default<br>- [ External Potentiometer (20k ohm) or external voltage 0~5/10VDC through A1]<br>- [ Internal Potentiometer SDP] (Switch by M0)<br>- 8 Digital Indexing can be switch by M0, M1, M2 (RS485 model can set through communication) | Select one of the following methods: [ ]: Default<br>- [ External Potentiometer (20k ohm) or external voltage 0~5/10VDC through A1]<br>- [ Internal Potentiometer SDP] (Switch by M0)<br>- 8 Digital Indexing can be switch by M0, M1, M2 (RS485 model can set through communication) | Select one of the following methods: [ ]: Default<br>- [ External Potentiometer (20k ohm) or external voltage 0~5/10VDC through A1]<br>- [ Internal Potentiometer SDP] (Switch by M0)<br>- 8 Digital Indexing can be switch by M0, M1, M2 (RS485 model can set through communication) |
+  NEXT | Speed Control | Speed Setting Method*3 | - X6/XH1 Pulse Frequency Input (100 ~ 2kHz)<br>- X6/XH1 Pulse PWM Input(100 ~ 500Hz, 1 ~ 99% duty) | - X6/XH1 Pulse Frequency Input (100 ~ 2kHz)<br>- X6/XH1 
+#1 afs-ss-en p6 L356
+  HEAD(## With heat sink (180x77x22mm)- Vertical Installation)
+  HDR | Dimension | Value |
+  PREV |  | 183 max. |
+  ROW | [判讀] connector protrusion | (17.75) |
+  NEXT |  | 120 max. |
+#2 afs-ss-en p7 L530
+  HEAD(## CN6 RS232Communication Connector)
+  HDR | Name | Display | Description |
+  PREV 
+  ROW | VR SPD (Internal Potentiometer) | SPD | Internal speed control potentiometer<br>Clockwise: Increase speed<br>Counterclockwise: Decrease speed |
+  NEXT | VR ACC (Internal Potentiometer) | ACC | Internal speed control potentiometer<br>Clockwise: Increase acceleration time<br>Counterclockwise: Decrease acceleration time |
+#3 afs-ss-en p9 L689
+  HEAD(## SINK Connection – Digital input with internal 5V)
+  HDR | Connector | Pin | Signal | Part / rating |
+  PREV | CN7 | 1 | IN-COM |  |
+  ROW | CN7 | 2 | X1 [START/STOP] |  |
+  NEXT | CN7 | 3 | X2 [CCW/CW] |  |
+#4 afs-ss-en p11 L823
+  HEAD(## SOURCE Connection – Digital input with external 24VDC)
+  HDR | Connector | Pin | Signal | Part / rating |
+  PREV | CN1 |  | E |  |
+  ROW | CN2 |  | Regenerative Unit | 300Ω 100W |
+  NEXT | CN3 | 1 | W (Gray) |  |
+#5 bvp-com-en p16 L453
+  HEAD(## 3.3.3 Monitor data)
+  HDR | Register | No. | Field name | Description | Range |
+  PREV | 4619h | 26 | Motor ENC Signal | Motor feedback Bit Field, Bit2=C, Bit1=B, Bit0=A | 0=OFF, 1=ON |
+  ROW | 461Ah | 27 | Motor Signal | Motor feedback Bit Field, Bit2=S2, Bit1=S1, Bit0=S0 | 0=OFF, 1=ON |
+  NEXT | 461Bh | 28 | Reserved | - | - |
+#6 bvp-com-en p42 L1168
+  HEAD(## 5.8 Multi-drive lite response format (42h, 43h))
+  HDR | Modbus | Data | Example | Bytes | Description |
+  PREV | Data | DATA2 | 0960h | 2 | Main voltage 24.00 VDC |
+  ROW | Data | DATA3 | 0064h | 2 | Output current 1.00A |
+  NEXT | CRC | CRC | - | 2 | Add CRC-16 at the end of the message. |
+#7 bvp-com-en p47 L1321
+  HEAD(## Revision history)
+  HDR | REV | Date | Remark |
+  PREV | 1.0 | 20230418 | Preliminary. |
+  ROW | 1.1 | 20230818 | Add torque limit function parameter description. Revise some parameter descriptions. |
+  NEXT | 1.2 | 20240109 | Corrected current unit. The output current of the drive. Unit=0.1A. |
+#8 bvp-com-zh p39 L1059
+  HEAD(## 5.5 5.5 Multi-drive lite 詢問信息格式 (41h))
+  HDR | Modbus | 信息 | 範例代碼 | Bytes | 說明 |
+  PREV 
+  ROW | 從站位址 | ID | 00h | 1 | Modbus Slave ID 固定為 0，FC 41h 必需使用廣播模式。 |
+  NEXT | 功能碼 | FC | 41h | 1 | 主站下達多台同動控制的 FC (特殊 FC 41h、42h、43h) 。 |
+#9 bvp-com-zh p44 L1212
+  HEAD(## 5.9 5.9 Multi-drive lite 通訊範例)
+  HDR |  | 網域名稱 | 資料 | 說明 |
+  PREV | 資料 | Echo-BITF2 (下位) | 04h | 0000 0000 0100b 回傳轉速 |
+  ROW |  | CRC (下位) | 87h | CRC-16 的計算結果 |
+  NEXT |  | CRC (上位) | A2h | CRC-16 的計算結果 |
+#10 bvp-ss-en p4 L216
+  HEAD(## Connection)
+  HDR | Connector / Block | Pin | Signal | Parts / Ratings / Notes |
+  PREV | CN4 | 14 | POUT1 | Relaycontrol |
+  ROW | CN4 | 18 | PO-PWR | Relaycontrol |
+  NEXT | Motor Feedback | | CN1 | |
+#11 bvp-ss-en p4 L236
+  HEAD(## Connection)
+  HDR | Connector / Block | Pin | Signal | Parts / Ratings / Notes |
+  PREV | XH1~XH2 Differential5V | | | |
+  ROW | CN4 | 7 | Differential +(5V) | |
+  NEXT | CN4 | 5 | Differential- | |
+#12 bvp-ss-en p6 L325
+  HEAD(## ALM LED)
+  HDR | LED Blinks/ Alarm Code | Protect Function | Description |
+  PREV | 20 | Hall sequence fault | The hall sequences no matching the drive’s setting. |
+  ROW | 21 | Communication error | The parameter setup value exceeds its limit, or the communication command was not supported.<br>RS232 or RS485 timeout. |
+  NEXT | 22 | Parameter error | Parameter setup value was incorrect. |
+#13 bvp-ss-zh p3 L115
+  HEAD(## 介面)
+  HDR | Pin | 功能 | 說明 |
+  PREV | 3 | A- | 編碼器信號 A-/Hall 信號 U (擇一使用) |
+  ROW | 4 | A+ | 編碼器信號 A+ |
+  NEXT | 5 | B- | 編碼器信號 B-/Hall 信號 V (擇一使用) |
+#14 bvp-ss-zh p4 L280
+  HEAD(## 連接圖)
+  HDR | CN4 Pin | 訊號 |
+  PREV | 7 | 差動+(5V) |
+  ROW | 5 | 差動- |
+  NEXT | 11 | 差動+(5V) |
+#15 canopen-en p33 L1080
+  HEAD(## 7.4 7.4 4. NMT Node State Transition)
+  HDR | Byte0 | Command | Description |
+  PREV | 80h | Enter pre-operational state | Node enters Pre-operational State |
+  ROW | 81h | Reset node | Application Reset (equivalent to reboot) |
+  NEXT | 82h | Reset communication | Re-initialize the node's CANopen communication |
+#16 canopen-en p36 L1186
+  HEAD(## 8.2 8.2 2. Dexmart Drive Parameters)
+  HDR | Index Range | Type | R/W | Description |
+  PREV | 3000h | ARRAY | R | DexmartDynamic Data |
+  ROW | 3001h to 3009h | ARRAY | RW | DexmartParameter EEP |
+  NEXT | 300Ah | VAR | W | DexmartCommand |
+#17 canopen-en p43 L1355
+  HEAD(## 9.2.2 9.2.2 PDO Mapping)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |
+  PREV | 1A02h | TPDO3 Mapping | 05h | Read/Write | unsigned32 | 00000000h |  |
+  ROW | 1A02h | TPDO3 Mapping | 06h | Read/Write | unsigned32 | 00000000h |  |
+  NEXT | 1A02h | TPDO3 Mapping | 07h | Read/Write | unsigned32 | 00000000h |  |
+#18 canopen-en p50 L1604
+  HEAD(## 10.3 10.3 3. Encoder Motor 1 Speed Control (refer to PDO Communication for de)
+  HDR | ID | RTR | DLC | Data | Data | Data | Data | Data | Data | Data | Data |
+  PREV | 181h (180h+ID) | 0 | 8 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+  ROW | 181h (180h+ID) | 0 | 8 | M1: Motor State | M1: Alarm Code | M1: Current Speed | M1: Current Speed | M1: Current Encoder Index | M1: Current Encoder Index | M1: Current Encoder Pos | M1: Current Encoder Pos |
+  NEXT 
+#19 canopen-en p55 L1767
+  HEAD(## 12.1 12.1 General Communication Objects)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |
+  PREV | 1008h | Manufacturer device name | 00h | Read Only | String | "01-M1S-K010R" |  |
+  ROW | 1009h | Manufacturer hardware version | 00h | Read Only | String | "1", "2", "3" | "1" = ARev, "2" = BRev, And so on |
+  NEXT | 100Ah | Manufacturer software version | 00h | Read Only | String | "M01VDU1V0200b 2023120610 " |  |
+#20 canopen-en p59 L1825
+  HEAD(## 12.3 12.3 Modbus Register Mapping)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |
+  PREV 
+  ROW | 3001h | ParameterEEP: 01-XX | 01h ~ 20h | Read/Write | unsigned16 | XXXXh | Sub-Index 01h MappingParameter01-01 ( Modbus Address 0x0100 ) |
+  NEXT | 3002h | ParameterEEP: 02-XX | 00h | Read Only | unsigned8 | 20h | IndicatesMaximumSupportedSub-Index |
+#21 canopen-en p70 L2133
+  HEAD(## 13.2.2.2 13.2.2.2 The PDO Mapping list when parameter 09-26 CANOpen PDO Mappi)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |
+  PREV | 1603h | RPDO4 Mapping | 01h | Read/Write | unsigned32 | 305B0108h | Index = 305Bh, Sub-Index = 01h, Size = 8Bits, M1: MultiDrive-Lite CMD |
+  ROW | 1603h | RPDO4 Mapping | 02h | Read/Write | unsigned32 | 305B0210h | Index = 305Bh, Sub-Index = 02h, Size = 16Bits, M1: MultiDrive-Lite Data |
+  NEXT | 1603h | RPDO4 Mapping | 03h | Read/Write | unsigned32 | 305C0108h | Reserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD |
+#22 canopen-en p75 L2276
+  HEAD(## 14.1 General Communication Objects)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |
+  PREV | 1000h | Device type | 00h | Read Only | unsigned 32 | 00000000h | Reserved |
+  ROW | 1001h | Error register | 00h | Read Only | unsigned 8 | 00h | ErrorRegister = error_reg_m0 |
+  NEXT | 1002h | Manufacturer status register | 00h | Read Only | unsigned 32 | 00000007h | Motor State |
+#23 canopen-en p92 L2669
+  HEAD(## 16.1 1. MultiCMD PDO Mapping)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |
+  PREV | 1601h | RPDO2 Mapping | 02h | Read/Write | unsigned32 | 00000000h |  |
+  ROW | 1601h | RPDO2 Mapping | 03h | Read/Write | unsigned32 | 00000000h |  |
+  NEXT | 1601h | RPDO2 Mapping | 04h | Read/Write | unsigned32 | 00000000h |  |
+#24 canopen-en p94 L2746
+  HEAD(## 16.1 1. MultiCMD PDO Mapping)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |
+  PREV | 1600h | RPDO1 Mapping | 05h | Read/Write | unsigned32 | 00000000h |  |
+  ROW | 1600h | RPDO1 Mapping | 06h | Read/Write | unsigned32 | 00000000h |  |
+  NEXT | 1600h | RPDO1 Mapping | 07h | Read/Write | unsigned32 | 00000000h |  |
+#25 canopen-en p101 L2982
+  HEAD(## 16.3 3. CiA 402 CAN PDO Mapping)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |
+  PREV 
+  ROW | 1A03h | TPDO4 Mapping | 03h | Read/Write | unsigned32 | 00000000h |  |
+  NEXT | 1A03h | TPDO4 Mapping | 04h | Read/Write | unsigned32 | 00000000h |  |
+#26 canopen-en p114 L3533
+  HEAD(## 17.3.7 7. Statusword Bit Definitions (PP Mode))
+  HDR | Bit |  | FunctionDescription |
+  PREV | 10 | Target reached | 1：alreadyTo TargetPosition |
+  ROW | 12 | Set-point acknowledge | 0：etc newSettingclick<br>1：positiveAt Settingclick |
+  NEXT | 13 | Following error | 1： and |
+#27 canopen-zh p27 L667
+  HEAD(## 5.4 三、PDO Mapping)
+  HDR | Index | Sub-Index | Description | Data Type |
+  PREV | RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 01h | Mapping Parameter 1 | unsigned 32 |
+  ROW | RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 02h | Mapping Parameter 2 | unsigned 32 |
+  NEXT | RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 03h | Mapping Parameter 3 | unsigned 32 |
+#28 canopen-zh p62 L1645
+  HEAD(## 12.3 Modbus Register 對應)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
+  PREV | 3007h | 參數 EEP: 07-XX | 00h | Read Only | unsigned8 | 20h | 表示最大可支援的 Sub-Index |
+  ROW | 3007h | 參數 EEP: 07-XX | 01h ~ 20h | Read/Write | unsigned16 | XXXXh | Sub-Index 01h 對應參數 07-01 ( Modbus Address 0x0700 ) |
+  NEXT | 3008h | 參數 EEP: 08-XX | 00h | Read Only | unsigned8 | 20h | 表示最大可支援的 Sub-Index |
+#29 canopen-zh p84 L2186
+  HEAD(## 14.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
+  PREV | 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 02h | 表示最大有意義的 Sub-Index |
+  ROW | 1600h | RPDO1 Mapping | 01h | Read/Write | unsigned32 | 305B0108h | Index = 305Bh, Sub-Index = 01h, Size = 8Bits, M1: MultiDrive-Lite CMD |
+  NEXT | 1600h | RPDO1 Mapping | 02h | Read/Write | unsigned32 | 305B0210h | Index = 305Bh, Sub-Index = 02h, Size = 16Bits, M1: MultiDrive-Lite Data |
+#30 canopen-zh p97 L2555
+  HEAD(## 16.1 1. MultiCMD PDO Mapping)
+  HDR | Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
+  PREV | 1A00h | TPDO1 Mapping | 07h | Read/Write | unsigned32 | 00000000h |  |
+  ROW | 1A00h | TPDO1 Mapping | 08h | Read/Write | unsigned32 | 00000000h |  |
+  NEXT | 1A01h | TPDO2 Mapping | 00h | Read/Write | unsigned8 | 00h | 表示最大有意義的 Sub-Index |
+#31 cia402 p6 L61
+  HEAD(## 1.1 CiA 402 狀態機架構)
+  HDR | 路徑 | 觸發事件 | 執行動作 |
+  PREV | 6 | 收到 Shutdown 命令 | 切斷高階電源 |
+  ROW | 7 | 收到 Quick stop 或 Disable voltage 命令 | 無 |
+  NEXT | 8 | 收到 Shutdown 命令 | 停用驅動功能,切斷高階電源 |
+#32 cia402 p51 L1237
+  HEAD(## 10.6 Statusword 位元定義 (CST Mode))
+  HDR | Bit | 名稱 | 說明 |
+  PREV | 10 | Reserved | 保留 (CST Mode 不使用) |
+  ROW | 12 | Drive follows command value | 0：驅動器不跟隨命令值<br>Target torque 被忽略<br>1：驅動器跟隨命令值<br>Target torque 用作扭矩控制輸入 |
+  NEXT | 13 | Reserved | 保留 (CST Mode 不使用) |
+#33 dev-com-en p9 L297
+  HEAD(## 2.3.3 2.3.3 Writing to multiple holding registers (10h))
+  HDR | Field name | Field name | Data | Description |
+  PREV | Slave ID | Slave ID | 02h | Slave ID = 2 |
+  ROW | Function Code | Function Code | 10h | Writing to holding registers |
+  NEXT | Data | Register address (upper) | 3Fh | Register address to start writing from |
+#34 dev-com-en p18 L531
+  HEAD(## 3.3.3 3.3.3 Monitor data)
+  HDR | Register | No. | Field name | Description | Range |
+  PREV | 411h[手冊疑似錯誤：PDF suspect monitor register address] | 18 | Direct IO output status Bit | A binary bit field that each bit as an output state.<br>Bit0=Y0, Bit1=Y1, Bit2=YH0, Bit3=YH1, Bit4=YH2, Bit5=YH
+  ROW | 4612h[手冊疑似錯誤：PDF suspect monitor register address] | 19 | M2 Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32768 ~+32767 counts |
+  NEXT | 4613h[手冊疑似錯誤：PDF suspect monitor register address] | 20 | M2 CMD POS(H) | The target position Index/Reg(H) of channel 2 motor. | 0 ~ 65535 |
+#35 dev-com-en p34 L987
+  HEAD(## 4.5 4.5 Multi-drive query format (65h))
+  HDR | Modbus | Message | Sample code | Bytes | Description |
+  PREV | Data | SubID4 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after D
+  ROW | Data | CMD4 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+  NEXT | Data | DATA4 (upper) | - | 2 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message 
+#36 dev-com-en p36 L1056
+  HEAD(## 4.8.1 4.8.1 Continuous (speed) operation)
+  HDR | Field name | Field name | Data | Description |
+  PREV | Data | DATA1 (lower) | 2Ch | 012Ch = 300 r/min (CW) |
+  ROW | Data | Sub ID2 | 02h | Address of the second slave = 2 |
+  NEXT | Data | CMD2 | 0Ah | JG command for the second slave. |
+#37 dev-com-en p37 L1121
+  HEAD(## 4.8.1 4.8.1 Continuous (speed) operation)
+  HDR | Field name | Field name | Data | Description |
+  PREV 
+  ROW | Slave ID |  | 01h | Slave address = 1 |
+  NEXT | Function code |  | 66h | Normal response. |
+#38 dev-com-en p45 L1472
+  HEAD(## 5.9 5.9 Multi-drive lite message examples)
+  HDR | Field name | Field name | Data | Description |
+  PREV | Data | DATA1 (lower) | 00h | 0 = stop for JG command |
+  ROW | Data | Echo-BITF1 (upper) | 00h | 0000 0000 0100b<br>Return motor speed. |
+  NEXT | Data | Echo-BITF1 (lower) | 04h | 0000 0000 0100b<br>Return motor speed. |
+#39 dev-com-zh p9 L253
+  HEAD(## 2.3.3 2.3.3 寫入數個寄存器 (10h))
+  HDR | 內容 | 寄存器位址 Hex | 寫入值 Hex | 10 進位顯示 |
+  PREV | M1 數位轉速 No.0 (下位) | 00h | 2Ch | 300 |
+  ROW | M1 數位轉速 No.1 (上位) | 3Fh | 02h | 600 |
+  NEXT | M1 數位轉速 No.1 (下位) | 01h | 58h | 600 |
+#40 dev-com-zh p12 L342
+  HEAD(## 3.3.1 3.3.1 Dynamic data)
+  HDR | 寄存器 (hex) | ID | 09-17 / 設定 | 名稱 | 內容 | 範圍 |
+  PREV | 0004h | 05 | 0 to 3 | M1 馬達轉向 | 軸 1 馬達轉向 | 0: CW<br>1: CCW |
+  ROW | 0005h | 06 | 0 to 2 | M1 指令轉速 | 設定的軸 1 目標轉速 | 0 ~ 65535 r/min |
+  NEXT | 0005h | 06 | 3 | M1 運轉資料段數 | 軸 1 目前選擇的數位運轉資料段數。<br>D1*1 + D0 | 0 ~ 3 |
+#41 dev-com-zh p23 L625
+  HEAD(## 3.4.3 3.4.3 運轉與調速參數)
+  HDR | ID 號 | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |
+  PREV | 02-11 | 外部輸入調整信號閥值 | 020Ah | 3E0Ah | 外部調整信號電壓/PFM/PWM 的閥值。<br>(單位: 0.01V / 2Hz / 0.1%) | 10 | C | S/D |
+  ROW | 02-12 | 調整信號閥值對應轉速 | 020Bh | 3E0Bh | 外部調整信號閥值對應轉速(單位 r/min) | 85 | C | S/D |
+  NEXT | 02-13 | 保留 | 020Ch | 3E0Ch | 保留 | 0 | - | - |
+#42 dev-com-zh p40 L1182
+  HEAD(## 5.6 5.6 Multi-drive lite 指令列表 (CMD))
+  HDR | 指令名稱 | 指令代碼 / Hex | 指令代碼 / Decimal | 說明 | 作動條件 | DATA 定義 0 = 固定填 0 |
+  PREV | SVOFF | 07h | 7 | 馬達不使能 (Servo off)<br>可 Reset 報警 | 參數 01-10 / 01-26 設定不是 0 | 0 |
+  ROW | ALM-RST | 08h | 8 | 異常(報警)解除 | 參數 01-10 / 01-26 設定不是 0 | 0 |
+  NEXT | BRAKE | 09h | 9 | 馬達短路剎車。 | 驅動器使能(Enable ON)<br>FREE = OFF | 0 |
+#43 dev-com-zh p43 L1277
+  HEAD(## 5.9 5.9 Multi-drive lite 通訊範例)
+  HDR | 網域名稱 | 資料 | 說明 |
+  PREV 
+  ROW | 從站位址 (ID) | 02h | 從站驅動器 ID 2 |
+  NEXT | 功能碼 (FC) | 42h | 從站正常應答。 |
+#44 dev-ss p3 L183
+  HEAD(## CN8 通訊連接器)
+  HDR |Pin|功能|說明|   |
+  PREV 
+  ROW |1|RS232_RX|驅動器 RS232 RX|對應連接器: 選配|
+  NEXT |2|RS232_TX|驅動器 RS232 TX|對應連接器: 選配|
+#45 dev-ss p4 L235
+  HEAD(## SW2 通訊 ID 設定 (D 版以後))
+  HDR |軸 1 ID|軸 2 ID|SW2-1|SW2-2|
+  PREV 
+  ROW |1|2|0|0|
+  NEXT |3|4|1|0|
+#46 dev-um-en p3 L66
+  HEAD(## 2.2 2.2. Product number code)
+  HDR | ① | Series | DEVC : DEV series dual channel BLDC motor drive. |  |
+  PREV | ③ | Power Supply Voltage | F : 24~70VDC[原印 20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正] |  |
+  ROW | ④ | Max Output Current | 050 : 50A |  |
+  NEXT | ⑤ | Reserved |  |  |
+#47 dev-um-en p3 L68
+  HEAD(## 2.2 2.2. Product number code)
+  HDR | ① | Series | DEVC : DEV series dual channel BLDC motor drive. |  |
+  PREV | ⑤ | Reserved |  |  |
+  ROW |  | ○ |  |  |
+  NEXT | 6 | Feature | E : Encoder |  |
+#48 dev-um-en p4 L100
+  HEAD(## 2.3 2.3. Motor and drive combination)
+  HDR | ID | Field name | Register (hex) EEP | Register (hex) RAM | Description | Def. | Eff. | Mode |
+  PREV 
+  ROW | 05-10 | Over voltage | 0509h | 4109h | over voltage recover).<br>1500 ~ 9000 (0.01V) |  |  |  |
+  NEXT | 05-11 | Over voltage recover<br>(RGN voltage) | 050Ah | 410Ah | Voltage for OVP alarm to be able to reset.<br>(should be set lower than over voltage).<br>1500 ~ 9000 (0.01V)<br>*The regenerative out
+#49 dev-um-en p4 L102
+  HEAD(## 2.3 2.3. Motor and drive combination)
+  HDR | ID | Field name | Register (hex) EEP | Register (hex) RAM | Description | Def. | Eff. | Mode |
+  PREV | 05-11 | Over voltage recover<br>(RGN voltage) | 050Ah | 410Ah | Voltage for OVP alarm to be able to reset.<br>(should be set lower than over voltage).<br>1500 ~ 9000 (0.01V)<br>*The regenerative out
+  ROW | 07-02<br>07-18 | [PID parameter]<br>M1 Control Constant Kp<br>M2 Control Constant Kp | 0701h | 4301h | Value: 1 ~ 65535 | 16 | C | S/D/P |
+  NEXT | 07-03<br>07-19 | [PID parameter]<br>M1 Velocity Ctrl. Const. 1<br>M2 Velocity Ctrl. Const. 1 | 0702h | 4302h | Value: 1 ~ 65535 | 1024 | C | S/D/P |
+#50 dev-um-en p5 L126
+  HEAD(## 2.4 2.4. Names and functions of parts)
+  HDR | Name | Sign | Description |
+  PREV | Alarm LED | ALM-M1<br>ALM-M2 | ALM-M1 indicates the alarm status of motor 1, ALM-M2 indicates the alarm status of motor 2.<br>ON：Drive in WAIT status (SERVO-OFF).<br>Slow Blink：Alarm occurs. The typ
+  ROW | Protective earth terminals | NA | Connect to protective earth of the system. |
+  NEXT 
+#51 dev-um-en p20 L835
+  HEAD(## 4.4.2 4.4.2. Speed operation mode (OP mode))
+  HDR | 01-12/01-28 M1/M2 OP mode | Speed | Accelration Time | Deceleration Time | Torque Limit |
+  PREV | 0 | M1: A0X analog input<br>M2: A1X analog input | By operation data RAM register (data No. can be selected depending on the D0/D1 input). | By operation data RAM register (data No. can be selected 
+  ROW | 1 | By operation data RAM register. | By operation data RAM register (data No. can be selected depending on the D0/D1 input). | By operation data RAM register (data No. can be selected depending on the D0/D1 input). | By operation data RAM register (data No. can be selected depending on the D0/D1 input). |
+  NEXT | 2 | M1: XH0 PFM (pulse frequency).<br>M2: XH2 PFM (pulse frequency). | By operation data RAM register (data No. can be selected depending on the D0/D1 input). | By operation data RAM register (data 
+#52 dev-um-zh p11 L433
+  HEAD(## 3.4. 接線圖)
+  HDR | 區塊 | 端子 | 印出的標示 | 元件與額定 |
+  PREV | 驅動器 主迴路 | W2 | Motor1[手冊疑似錯誤：接線圖中 U2/V2/W2 與 U1/V1/W1 所接兩個馬達均標 Motor1；原文照留] |  |
+  ROW | CN1 MBRAKE（右） | 1 | MB+、EM BRAKE 1 |  |
+  NEXT | CN1 MBRAKE（右） | 2 | MB-、EM BRAKE 1 |  |
+#53 dev-um-zh p11 L482
+  HEAD(## 3.4. 接線圖)
+  HDR | 區塊 | 端子 | 印出的標示 | 元件與額定 |
+  PREV | CN7 輸出 | 8 | Y1_N | 100 mA max(當使用外部電源時) |
+  ROW | CN7 高速輸出 | 10 | YH0 | +5VDC、R2 |
+  NEXT | CN7 高速輸出 | 12 | YH1 | R2 |
+#54 dev-um-zh p18 L737
+  HEAD(## 4.3.1. 控制方式設定參數)
+  HDR | ID | 欄位名稱 | 暫存器（十六進位） / EEP | 暫存器（十六進位） / RAM | 描述 | 預設 | 生效 | 模式 |
+  PREV | 01-27 | M2 控制模式 | 011Ah | 3D1Ah | 0：速度（閉環）<br>1：Duty（開環）<br>2：位置（Multi-drive） | 0 | C | S/D/P |
+  ROW | 01-12 | M1 Duty /速度OP 模式 | 010Bh | 3D0Bh | Duty和速度運行模式（命令來源選擇）。<br>0 ：A0X/A1X（類比輸入）<br>1 ：數位（參數控制）<br>2 ：XH0 PFM（脈衝頻率）<br>3 ：XH0 PWM<br>4 ：Multi-Drive Lite<br>5 ：類比訊號油門<br>6 ：脈波訊號油門[中英版不一致：zh p18 = 0 = A0X/A1X; options 5, 6 listed；en p18 = 0 = A1X/A2X; options 0-4 only] | 0 | C | D/P[中英版不一致：zh p18 = D/P；en p18 = S/D] |
+  NEXT | 01-28 | M2 Duty /速度OP 模式 | 011Bh | 3D1Bh | Duty和速度運行模式（命令來源選擇）。<br>0 ：A0X/A1X（類比輸入）<br>1 ：數位（參數控制）<br>2 ：XH0 PFM（脈衝頻率）<br>3 ：XH0 PWM<br>4 ：Multi-Drive Lite<br>5 ：類比訊號油門<br>6 ：脈波訊號油門 | 0 | C | D/P |
+#55 ev-com-en p12 L375
+  HEAD(## 3.3.1 3.3.1 Dynamic data)
+  HDR | Register Hex | ID | 09-11 setting | Field name | Description | Range |
+  PREV | 0007h | 08 | 0 to 3 | Output power | The current output power of the drive. | 0 ~ 65535 W |
+  ROW | 0008h | 09 | 0 | Direct digital input status | Each digit as a digital input state.<br>Unit=X1, ten=X2, hundred=X3, thousand=X4, Ten thousand=X5 | 0 = OFF<br>1 = ON |
+  NEXT | 0008h | 09 | 1 | Direct digital output status | Each digit as a digital output state.<br>Unit=Y1, ten=Y2, hundred=YH | 0 = OFF<br>1 = ON |
+#56 ev-com-en p28 L781
+  HEAD(## 4.9.1 4.9.1 Continuous (speed) operation)
+  HDR | Field name | Data | Description |
+  PREV | Sub ID 2 | 02h | Address of the second slave =2 |
+  ROW | Command 2 | 0Ah | JG command for the second slave. |
+  NEXT | DATA2 upper | 00h<br>00h | FED4h = -300r/min (CCW) |
+#57 ev-com-en p32 L951
+  HEAD(## 5.5 5.5 Multi-drive lite query format (41h))
+  HDR | Modbus | Data | Example | Bytes | Description |
+  PREV |  | DATA4 | - | 2 | The same rules as above. |
+  ROW |  | Echo-BITF4 | - | 2 | The same rules as above. |
+  NEXT | CRC | - | CRC | 2 | Add CRC-16 of the standard Modbus to the end of the message. |
+#58 ev-com-en p38 L1137
+  HEAD(## A2 - Operation data source setting)
+  HDR | Parameter 02-03 | Operation data No. | Speed/Duty Command source | Acceleration time command source | Deceleration time command source | Torque limit Command source |
+  PREV | 1 | 0 to 7 | Digital indexing | Digital indexing | Digital indexing | Digital indexing |
+  ROW | 2 | 0 | VR | Digital indexing | Digital indexing | A2 |
+  NEXT | 2 | 1 | A1 | Digital indexing | Digital indexing | A2 |
+#59 ev-ss-en p5 L220
+  HEAD(## 3. Mounting Dimension (Unit: mm))
+  HDR | Dimension | Value |
+  PREV 
+  ROW | [判讀] overall width | 176.50 |
+  NEXT |  | 2.00 max. |
+#60 ev-ss-en p5 L228
+  HEAD(## 3. Mounting Dimension (Unit: mm))
+  HDR | Dimension | Value |
+  PREV | [判讀] connector protrusion | (27.80) |
+  ROW |  | (6.00) |
+  NEXT | [判讀] overall height | 45.50 |
+#61 ev-ss-en p12 L618
+  HEAD(## Digital Input Functions)
+  HDR | No. | Name | Description | Setting / ON | Setting / OFF |
+  PREV | 5 | FREE | When FREE is activated the drive will cut off the power to the motor for the motor to coast to stop.<br>The electromagnetic brake will release when FREE input is ON. | FREE activate (MBRA
+  ROW | 6 | STOP-MODE | Set how the motor stops:<br>The motor stops instantaneously when STOP-MODE input is ON.<br>The motor stops by the rate of deceleration time setting when STOP-MODE input is OFF. | Instantaneous Stop | Decelerate Stop |
+  NEXT | 7 | EBRAKE/ALM-RST | The function of BRAKE/ALM-RST input is the same as EBRAKE input when the drive is in normal operation.<br>When an alarm generates, the function of EBRAKE/ALM-RST input becomes t
+#62 ev-ss-en p12 L620
+  HEAD(## Digital Input Functions)
+  HDR | No. | Name | Description | Setting / ON | Setting / OFF |
+  PREV | 7 | EBRAKE/ALM-RST | The function of BRAKE/ALM-RST input is the same as EBRAKE input when the drive is in normal operation.<br>When an alarm generates, the function of EBRAKE/ALM-RST input becomes t
+  ROW | 8 | ALM-RST | Resets the alarm:<br>Turn the ALM-RST input OFF for more than 0.5 sec then turn it to ON for more than 0.5 sec then turn it OFF to reset the alarm.<br>The alarm cannot be reset If the drive operation command is ON (etc. START/STOP input is ON). | - | - |
+  NEXT | 10 | M0 | Operation data No. indexing select bit 0. | M0 ON | M0 OFF |
+#63 ev-ss-zh p7 L495
+  HEAD(## 輸入外部電源 SOURCE 連接)
+  HDR | 連接器 | 端子 | 標示 | 元件 / 規格 |
+  PREV | — | — | 主迴路 | — |
+  ROW | — | — | 驅動器 | — |
+  NEXT | CN2 | 1 | OUT- [MBRAKE] | — |
+#64 ev-ss-zh p7 L519
+  HEAD(## 輸入外部電源 SOURCE 連接)
+  HDR | 連接器 | 端子 | 標示 | 元件 / 規格 |
+  PREV | CN5 | 1 | X1 [START/STOP] | 6.2kΩ |
+  ROW | CN5 | 2 | X2 [CCW/CW] | — |
+  NEXT | CN5 | 3 | X3 [FREE] | — |
+#65 ev-um p8 L316
+  HEAD(## 3.3. 連接)
+  HDR | Dimension | Value |
+  PREV 
+  ROW | Ø | 12 max. |
+  NEXT | Ø | 6.40 max. |
+#66 ev-um p11 L733
+  HEAD(## 3.4. 連接圖 (例))
+  HDR | Connection/ label | Parts/ values |
+  PREV | 7 7 Y2+ R1 | |
+  ROW | 外部 20.0kΩ 14 80 mA max | |
+  NEXT | 0 - 10 VDC 0V Y2- | |
+#67 ev-um p11 L809
+  HEAD(## 3.4. 連接圖 (例))
+  HDR | Connection/label | Parts/values |
+  PREV | Y1+ | |
+  ROW | A1 A1 9 | |
+  NEXT | 12 12 * 1 | |
+#68 ev-um p31 L2367
+  HEAD(## 7.9. Multi-drive 指令列表 (CMD))
+  HDR |指令名稱|代碼 (Hex) / Echo|代碼 (Hex) / NoEcho|說明|作動條件|DATA 定義 / DATAn-1|DATA 定義 / DATAn-2|
+  PREV |CMR|15 (0Fh)|115|連續相對位置移動 (位置模式)<br>以目前位置為起點，移動設定的距離。<br>加/減速時間與轉速由運轉資料設定。|驅動器使能(SVON)<br>非 IMR 時|移動距離<br>(上位)|移動距離<br>(下位)|
+  ROW |CMA|16 (10h)|116|連續絕對位置移動 (位置模式)<br>移動到設定的位置。<br>加/減速時間與轉速由運轉資料設定。|驅動器使能(SVON)<br>非 IMR 時|位置(上位)|位置(下位)|
+  NEXT |NULL|99 (63h)|199|無動作。用來詢問驅動器位置|皆可執行|0|0|
+#69 ev-um p43 L3321
+  HEAD(## 9.5. RS-485 Modbus RTU 通訊控制範例 (NET-IO))
+  HDR |網域名稱|網域名稱|資料|說明|
+  PREV |資料|寄存器位址(上位)|3Fh|數位轉速 No.0 的 RAM 的寄存器位址|
+  ROW |資料|寄存器位址(下位)|08h||
+  NEXT |資料|寫入值 (上位)|03h|寫入的資料值<br>1000 (03E8h)|
+#70 ev-um p57 L3899
+  HEAD(## 附錄 E.00 的差異說明)
+  HDR | 連接至 | 訊號 |
+  PREV | CN1 | V |
+  ROW | CN1 | W |
+  NEXT | SW1 | |
+#71 lc1-com p27 L892
+  HEAD(## 4.9 Multi-drive lite 通訊範例)
+  HDR | 網域名稱 | 網域名稱 | 資料 | 說明 |
+  PREV 
+  ROW | | 從站位址 (ID) | 02h | 從站驅動器 ID 2 |
+  NEXT | | 功能碼 (FC) | 42h | 從站正常應答。 |
+#72 lc1-com p27 L893
+  HEAD(## 4.9 Multi-drive lite 通訊範例)
+  HDR | 網域名稱 | 網域名稱 | 資料 | 說明 |
+  PREV | | 從站位址 (ID) | 02h | 從站驅動器 ID 2 |
+  ROW | | 功能碼 (FC) | 42h | 從站正常應答。 |
+  NEXT | 資料 | Echo-BITF1 (上位) | 00h | 0000 0000 0100b 回傳轉速 |
+#73 lc1-com p34 L1160
+  HEAD(## 5.5.1 讀取與寫入暫存器(FC17h))
+  HDR | Byte Index | 信息 | 範例代碼 | 說明 |
+  PREV | 4 | Read Data2 (上位) | Data | 第二台驅動器的第 3 筆資料 |
+  ROW | 5 | Read Data2 (下位) | Data | 第二台驅動器的第 3 筆資料 |
+  NEXT | 6 | Error_Check (上位) | Error_Check | 驅動器內部錯誤檢查值(使用者不用設定此數值) |
+#74 lc1-ss p1 L32
+  HEAD(## 1.2. 基本規格)
+  HDR | | |
+  PREV | 冷卻方式 | 自然冷卻 |
+  ROW | 工作溫度 | 0 ~ 40 ℃ |
+  NEXT | 保存溫度 | -20 ~ 70 ℃ |
+#75 lc1-ss p2 L73
+  HEAD(## 1.4.1. 主電源連接器)
+  HDR | Pin | 說明 |
+  PREV | V | 馬達 V 相 |
+  ROW | W | 馬達 W 相 |
+  NEXT 
+#76 m1-ss p1 L57
+  HEAD(## 1.3. 輸入輸出)
+  HDR | | |
+  PREV | 通訊功能 | CAN BUS: 1Mps, CANopen, 可做位置控制 |
+  ROW | 通訊功能 | EtherCat : 100Mps,Cia402 [手冊疑似錯誤：寫法異常] |
+  NEXT 
+#77 m1-ss p3 L150
+  HEAD(## 1.4.5. CN6 I/O CN (IO 連接器))
+  HDR | Pin | 名稱 | 說明 [預設功能] |
+  PREV | 1 | X0 | 數位輸入 X0 [START/STOP] |
+  ROW | 2 | X1 | 數位輸入 X1 [CCW/CW] |
+  NEXT | 3 | X2 | 數位輸入 X2 [FREE] |
+#78 m1-ss p4 L232
+  HEAD(## 2. 連接圖)
+  HDR | Connector / Block | Pin | Signal | Parts / Ratings / Notes |
+  PREV | M | | V | |
+  ROW | M | | W | |
+  NEXT | CN4 | | ENC/HALL | |
+#79 m1-um-en p6 L203
+  HEAD(## 3.1 3.1. Driver installation)
+  HDR | Pin | Name | Description [Default] | Pin | Name | Description [Default] |
+  PREV | 19 | RS485_B | RS485 B | 20 | RS485_B | RS485 B |
+  ROW | 21 | GND | Signal ground | 22 | GND | Signal ground |
+  NEXT | 23 | CANL | CANBUS L | 24 | CANL | CANBUS L |
+#80 m1-um-en p14 L496
+  HEAD(## 4.2 4.2. Operating data and torque limiting function)
+  HDR | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
+  PREV | 03-09 ~ 03-12 | M1 Digital Torque Limiter No. 0 ~ M1 Digital Torque Limiter No. 3 | 0308h ~ 030Bh | 3F08h ~ 3F0Bh | Torque limit for shaft 1 motor. | 0 ~ 2000 (1=0.01%) | 2000 | A |
+  ROW | 04-01 ~ 04-04 | M1 Digital Acceleration Time No. 0 ~ M1 Digital Acceleration Time No. 3 | 0400h ~ 0403h[原印 0400h ~ 0404h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14] | 4000h ~ 4003h[原印 4000h ~ 4004h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14] | Acceleration time of motor 1 on shaft 1.<br>Speed: 0 to 3000 RPM<br>Duty: 0 to 100.0 % | 100 ~ 15000 (1 = 1 ms) | 1000 | A |
+  NEXT | 04-05 ~ 04-08[手冊不一致：p14 M1 Digital Deceleration Time 與 p15 M1 Digital Softening Time都印 ID 04-05 ~ 04-08、位址 0404h ~ 0407h / 4004h ~ 4007h] | M1 Digital Deceleration Time No. 0 ~ M1 Digital Decelerati
+#81 m1-um-en p18 L653
+  HEAD(## 4.4.2 4.4.2. Speed Operation Mode (OP Mode) ))
+  HDR | Throttle type | Command direction | Command speed |
+  PREV | 2 (Wig-wag) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
+  ROW | 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW |  |
+  NEXT | 4 (Unipolar) | Set by CCW/CW input. |  |
+#82 m1-um-zh p6 L188
+  HEAD(## 2.4.5. CN6 I/O CN (IO連接器))
+  HDR | Pin | 名稱 | 說明 [預設功能] |
+  PREV | 3 | X2 | 數位輸入X2 [FREE] |
+  ROW | 4 | GND | 信號電源GND |
+  NEXT | 5 | Y0 | 數位輸出Y0 [SPD-OUT] |
+#83 m1-um-zh p12 L434
+  HEAD(## 3.5.1. 數位輸出參數)
+  HDR | ID | 欄位名稱 | 暫存器（十六進位） / EEP | 暫存器（十六進位） / RAM | 描述 | 預設 | 生效 | 模式 |
+  PREV | 06-29 | M BRAKE（電磁煞車）控制 | 061Ch | 421Ch | 0: 抱閘電壓同主電源<br>其他設定範例:<br>50: 抱閘電壓=主電源*50% PWM<br>2050: 抱閘電壓=抱閘通主電源後2.0 秒，變為主電源*50% PWM。<br>*除非您驗證了釋放所使用的電磁煞車的要求，否則請勿變更此設定。 | 0 | C | S/D/P |
+  ROW | 06-30 | 速度範圍 (VA) | 061Dh | 421Dh | 馬達當前轉速與命令轉速差小於此設定時，VA-OUT 輸出為ON。0 ~ 1,000 r/min。 | 100 | C | S/D/P |
+  NEXT | 06-31 | EN-OUT速度 | 061Eh | 421Eh | 馬達當前轉速高於此設定時，EN-OUT 輸出為ON。200 ~ 10,000 r/min | 1000 | C | S/D/P |
+#84 m1-um-zh p24 L984
+  HEAD(## A1 - 警報)
+  HDR | LED 狀態 | 錯誤碼 | 保護功能 | 說明 |
+  PREV | 閃爍21次 | 21 | 通訊指令錯誤 | CAN BUS 或 RS485 通訊逾時。 |
+  ROW | 閃爍22次 | 22 | 參數設定錯誤 | 參數設定值錯誤。 |
+  NEXT | 快速閃爍 | - | STO | STO1 or 2未滿足 |
+#85 omj1e-ss p5 L113
+  HEAD(## UART)
+  HDR | Pin | Function |
+  PREV 
+  ROW | 1 | GND |
+  NEXT | 2 | RXD (connect to host TXD) |
+#86 omj1e-ss p7 L155
+  HEAD(## EtherCAT IN / OUT)
+  HDR | Pin | Function |
+  PREV | 1 | Res |
+  ROW | 2 | VBAT+ |
+  NEXT | 3 | GND |
+#87 omj1e-ss p7 L207
+  HEAD(## Wiring Diagrams)
+  HDR | Connector | Pin | Signal | Connected to |
+  PREV 
+  ROW | J5 | 3 | TX | UART RX |
+  NEXT |  | 2 | RX | UART TX |
+#88 oms1-ss p3 L56
+  HEAD(## General Specifications)
+  HDR | Item | Item | Specifications |
+  PREV | MOTOR-OT connectors | MOTOR-OT connectors | Wire solder pad |
+  ROW | IO connectors | IO connectors | BM08B-GHS-TBT(LF)(SN) |
+  NEXT | Communication connectors | Communication connectors | CANBUS: SM02B-GHS-TB(LF)(SN)<br>UART: DF14A-3P-1.25H(52) |
+#89 oms1-ss p5 L135
+  HEAD(## UART - J3)
+  HDR | Pin | Function |
+  PREV | 1 | GND |
+  ROW | 2 | RXD (connect to host TXD) |
+  NEXT | 3 | TXD (connect to host RXD) |
+#90 oms2-ss p2 L42
+  HEAD(## Communication Specifications)
+  HDR | Item | Specifications |
+  PREV | CANBUS<br>(CANBUS model only) | CANOpen, 1Mp[手冊疑似錯誤：PDF 印「CANOpen, 1Mp」，單位疑似不完整]<br>CiA301 (Dexmart Multi-drive supported) / CiA402 device profile<br>ID set by parameter |
+  ROW | EtherCAT<br>(EtherCAT model only) | EtherCAT: CiA402<br>CSP, PP, PV, CST, PT, HM |
+  NEXT | UART | Modbus RTU、115200bps (for parameter setting) |
+#91 oms2-ss p5 L111
+  HEAD(## IO - J3)
+  HDR | Pin | Function |
+  PREV | 3 | ENC2-A-OUT |
+  ROW | 4 | ENC2-B-OUT |
+  NEXT | 5 | GND |
+#92 omx-mit p5 L44
+  HEAD(## 2.1 物理量範圍)
+  HDR | 參數 | 預設最小值 | 預設最大值 | Bits |
+  PREV | 速度 v | -65.0 rad/s | +65.0 rad/s | 12 |
+  ROW | Kp | 0 | 500 | 12 |
+  NEXT | Kd | 0 | 5 | 12 |
+#93 omx-mit p5 L45
+  HEAD(## 2.1 物理量範圍)
+  HDR | 參數 | 預設最小值 | 預設最大值 | Bits |
+  PREV | Kp | 0 | 500 | 12 |
+  ROW | Kd | 0 | 5 | 12 |
+  NEXT | 前饋力矩 t | -18.0 Nm | +18.0 Nm | 12 |
+#94 rms1-cal p3 L79
+  HEAD(## 1.3 NSC 校正)
+  HDR | 項目 | 說明 | 備註 |
+  PREV | 運轉電流(A) | 運轉時電流限制 | 建議值 6A |
+  ROW | 校正目標 | 可以選擇:<br>馬達驅動 Encoder<br>輔助 Encoder | 依需求設定<br>廠內測試兩個 Encoder 都需要校正 |
+  NEXT | Raw Data Num | 校正資料量 | 建議值 8000 |
+#95 rms1-cal p4 L162
+  HEAD(## 1.3.2 Debug)
+  HDR | 項目 | 說明 | 備註 |
+  PREV | 輸出電流(A) | 輸出電流 |  |
+  ROW | 馬達驅動 Enc Master | 馬達驅動 Encoder 磁場狀態 |  |
+  NEXT | 馬達驅動 Enc Nonius | 馬達驅動 Encoder 磁場狀態 |  |
+#96 rms1-cal p5 L237
+  HEAD(## 1.5 附錄: OMX 校正參數說明)
+  HDR | 參數項目 | 說明 | 備註 |
+  PREV | 粗調運轉 Duty | 單位: 0.1%<br>校正過程如果電流太大, 則可以將此參數調小<br>校正過程中如果轉不動馬達, 則可以將參數調大 | 預設值 = 100 (10.0%) |
+  ROW | 細調運轉 Duty | 單位: 0.1% | 預設值 = 500 (50.0%) |
+  NEXT | CW/CCW 可接受轉速差異 | 單位: RPM<br>依狀況調整 | 預設值 = 10 (10RPM) |
+#97 rms1-ss-en p3 L53
+  HEAD(## General Specifications)
+  HDR | Item | Item | Specifications |
+  PREV | Storage Environment | Ambient humidity | < 85% RH (non-condensing) |
+  ROW | Storage Environment | Altitude | < 3000 m |
+  NEXT | Dimension | Dimension | (60) * (60) * (30) mm (OD60, ID18) |
+#98 rms1-ss-en p4 L91
+  HEAD(## Dimension (mm))
+  HDR | Dimension | Value |
+  PREV | | 13.48 |
+  ROW | | 79° |
+  NEXT | | 151° |
+#99 rms1-ss-en p6 L191
+  HEAD(## EXT Encoder - RS422)
+  HDR | Pin | Function |
+  PREV | 5 | RS422_B |
+  ROW | 6 | RS422_A |
+  NEXT 

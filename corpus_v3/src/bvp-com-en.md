@@ -356,7 +356,7 @@ It is suggested to use monitor data instead for the communication control.
 | 0005h | 06 | 0 to 2 | CMD Speed | Target speed of the motor. | 0 ~ 65535 r/min |
 | 0005h | 06 | 3 | Op. Data No. | The current operation data No. of the motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 0006h | 07 | 0 to 2 | Reserved | - | - |
-| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
+| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留] |
 | 0007h | 08 | 0 to 3 | Output PWR | The current output power the motor. | 0 ~ 65535 W |
 | 0008h | 09 | 0 | Direct digital input status (Xn) low byte | Each digit as a digital input state (lower).<br>Unit=X1, ten=X2, hundred=X3, thousand=X4, Ten thousand=X5 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 1 | Direct digital output status (Yn) low byte | Each digit as a digital output state (lower).<br>Unit=Y1, ten=Y2, hundred=Y3, thousand=Y4, Ten thousand=Y5 | 0 = OFF<br>1 = ON |
@@ -440,8 +440,8 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4600h | 1 | Motor State | Motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
 | 4601h[原印 4061h，依同頁前後 4600h、4602h 與 DEV-COM-EN p46 監視資料 4601h 修正] | 2 | Alarm No. | The present alarm code of motor. | Refer to “A1 -Alarm”. |
 | 4602h | 3 | Op. Data No. | The current operation data No. of motor set by D0/D1.<br>No. = D1*1 + D0 | 0~3 |
-| 4603h | 4 | CMD Speed | Target speed of the motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
-| 4604h | 5 | Speed | The current speed of motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
+| 4603h | 4 | CMD Speed | Target speed of the motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留]<br>0 = Stop |
+| 4604h | 5 | Speed | The current speed of motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留]<br>0 = Stop |
 | 4605h | 6 | Direct IO input status Bit | A binary bit field that each bit as an I/O state.<br>Bit0=X1, Bit1=X2, Bit2=X3, Bit3=X4, Bit4= X5(DIO1),<br>Bit5= X6(KEY-IN), Bit6=X7(A1X), Bit7=X8(A2X),<br>Bit8=X9(XH1), Bit9=X10(XH2), Bit10=X11(STO1),<br>Bit11=X12(STO2), Bit13~Bit15=Reserved. | 0 = OFF<br>1 = ON |
 | 4606h | 7 | Output PWR | The current output power of the motor. | 0 ~ 65535 W |
 | 4607h | 8 | DC BUS Voltage | The current main power DC bus voltage. | 0 ~ 65535 (0.01VDC) |
@@ -869,23 +869,23 @@ The following example is based on the Modbus RTU.
 |---|---|---|---|---|
 | Slave | ID | 00h | 1 | ID = 0. Always use broadcast mode in Multi-drive. |
 | Function code | FC | 65h | 1 | FC=65 for normal control command. Query from the master to the slaves. |
-| Function code | SubID Num | 02h | 1 | Number of slaves to query. This will determine the length of the message.<br>Up to 4 slaves can be queried at a time. |
-| Function code | SubID1 | 01h | 1 | The slave address of the first slave (drive). |
-| Function code | CMD1 | 0Ch | 1 | The command to the first slave (drive). |
-| Function code | DATA1 (upper) | 0000h | 2 | The data of the commands to the first slave (drive). |
-| Function code | DATA1 (lower) | 0010h | 2 | The data of the commands to the first slave (drive). |
-| Function code | SubID2 | 02h | 1 | The slave address of the second slave (drive). |
-| Function code | CMD2 | 0Ch | 1 | The command to the second slave (drive). |
-| Function code | DATA2 (upper) | 0000h | 2 | The data of the commands to the second slave (drive). |
-| Function code | DATA2 (lower) | 0010h | 2 | The data of the commands to the second slave (drive). |
-| Function code | SubID3 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
-| Function code | CMD3 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). |
-| Function code | DATA3 (upper) | - | 2 | The same rules as above. |
-| Function code | DATA3 (lower) | - | 2 | The same rules as above. |
-| Function code | SubID4 | - | 1 | Up to 4 slaves can be controlled in the query. |
-| Function code | CMD4 | - | 1 | Up to 4 slaves can be controlled in the query. |
-| Function code | DATA4 (upper) | - | 2 | Up to 4 slaves can be controlled in the query. |
-| Function code | DATA4 (lower) | - | 2 | Up to 4 slaves can be controlled in the query. |
+|  | SubID Num | 02h | 1 | Number of slaves to query. This will determine the length of the message.<br>Up to 4 slaves can be queried at a time. |
+|  | SubID1 | 01h | 1 | The slave address of the first slave (drive). |
+|  | CMD1 | 0Ch | 1 | The command to the first slave (drive). |
+|  | DATA1 (upper) | 0000h | 2 | The data of the commands to the first slave (drive). |
+|  | DATA1 (lower) | 0010h | 2 | The data of the commands to the first slave (drive). |
+|  | SubID2 | 02h | 1 | The slave address of the second slave (drive). |
+|  | CMD2 | 0Ch | 1 | The command to the second slave (drive). |
+|  | DATA2 (upper) | 0000h | 2 | The data of the commands to the second slave (drive). |
+|  | DATA2 (lower) | 0010h | 2 | The data of the commands to the second slave (drive). |
+|  | SubID3 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | CMD3 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | DATA3 (upper) | - | 2 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | DATA3 (lower) | - | 2 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | SubID4 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | CMD4 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | DATA4 (upper) | - | 2 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | DATA4 (lower) | - | 2 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
 | CRC | CRC | - | 2 | checksum |
 
 <!-- page 33 -->
@@ -1137,23 +1137,23 @@ The message length can be different depends on the number of the slaves to contr
 |---|---|---|---|---|
 | Slave address | ID | 00h | 1 | Always use broadcast mode in Multi-drive lite. |
 | Function code | FC | 41h | 1 | Query from the master to the slaves |
-| Function code | Sub ID Num | 02h | 1 | Number of slaves to query. This will determine the length of the message.<br>Up to 4 slaves can be queried at a time. |
-| Function code | Sub ID1 | 01h | 1 | The slave address of the first slave (drive). |
-| Function code | CMD1 | 0Ch | 1 | The command to the first slave (drive). |
-| Function code | DATA1 | 0000h | 2 | The data of the commands to the first slave (drive). |
-| Function code | Echo-BITF1 | 0001h | 2 | Echo bit field of the first slave. Set what data for the first slave to return in the response. |
-| Function code | Sub ID2 | 02h | 1 | The slave address of the second slave (drive). |
-| Function code | CMD2 | 01h | 1 | The command to the second slave (drive). |
-| Function code | DATA2 | 0000h | 2 | The data of the commands to the second slave (drive). |
-| Function code | Echo-BITF2 | 0010h | 2 | Echo bit field of the second slave. Set what data for the second slave to return in the response. |
-| Function code | Sub ID3 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
-| Function code | CMD3 | - | 1 | The same rule as above. |
-| Function code | DATA3 | - | 2 | The same rule as above. |
-| Function code | Echo-BITF3 | - | 2 | The same rule as above. |
-| Function code | Sub ID4 | - | 1 | Up to 4 slaves can be controlled in the query. |
-| Function code | CMD4 | - | 1 | Up to 4 slaves can be controlled in the query. |
-| Function code | DATA4 | - | 2 | Up to 4 slaves can be controlled in the query. |
-| Function code | Echo-BITF4 | - | 2 | Up to 4 slaves can be controlled in the query. |
+| Data | Sub ID Num | 02h | 1 | Number of slaves to query. This will determine the length of the message.<br>Up to 4 slaves can be queried at a time. |
+| Data | Sub ID1 | 01h | 1 | The slave address of the first slave (drive). |
+| Data | CMD1 | 0Ch | 1 | The command to the first slave (drive). |
+| Data | DATA1 | 0000h | 2 | The data of the commands to the first slave (drive). |
+| Data | Echo-BITF1 | 0001h | 2 | Echo bit field of the first slave. Set what data for the first slave to return in the response. |
+| Data | Sub ID2 | 02h | 1 | The slave address of the second slave (drive). |
+| Data | CMD2 | 01h | 1 | The command to the second slave (drive). |
+| Data | DATA2 | 0000h | 2 | The data of the commands to the second slave (drive). |
+| Data | Echo-BITF2 | 0010h | 2 | Echo bit field of the second slave. Set what data for the second slave to return in the response. |
+| Data | Sub ID3 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | CMD3 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | DATA3 | - | 2 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | Echo-BITF3 | - | 2 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | Sub ID4 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | CMD4 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | DATA4 | - | 2 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | Echo-BITF4 | - | 2 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
 | CRC | CRC | - | 2 | Add CRC-16 of the standard Modbus to the end of the message. |
 
 Data

@@ -70,8 +70,7 @@ DEV C - F 050 C E
 | ③ | Power Supply Voltage | F : 24~70VDC[原印 20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正] |  |
 | ④ | Max Output Current | 050 : 50A |  |
 | ⑤ | Reserved |  |  |
-|  | ○ |  |  |
-| 6 | Feature | E : Encoder |  |
+| ○6 | Feature | E : Encoder |  |
 
 <!-- fig doc_id=dev-um-en page=3 id=p3-f1 kind=other -->
 [圖] Product number code
@@ -612,7 +611,7 @@ Function and active logic of each digital input can set through parameters. Plea
 | 06-10 | X9 (STO2) | 0609h | 4209h | Safe Torque Off 2 | 24 | C | S/D/P |
 | 06-11 ~ 06-14 | X10 (Always ON IN0) ~ X13 (Always ON IN1) | 060Ah ~ 060Dh | 420Ah ~ 420Dh | The state of the input function assigned to these virtual inputs will be ON.<br>The setting items are the same as direct inputs.<br>NOTE: Do not assign START/STOP, FWD, REV to these inputs unless you do it on purpose to make the motor start running right after power on. | 0 | C | S/D/P |
 | 06-15 | SC/CC mode (Start-stop/direction mode) | 060Eh | 420Eh | 0: SC mode. Use START/STOP, CCW/CW inputs.<br>1: CC mode. Use FWD, REV inputs. | 0 | C | S/D/P |
-| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |
+| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535，DEV 通訊手冊（中 p26／英 p27）印 64767] | C | S/D/P |
 
 <!-- page 12 -->
 #### 3.5.2 3.5.2. Digital input functions
@@ -811,7 +810,7 @@ There are 4 data per operation data which can be selected by the operation data 
 | 03-05 ~ 03-08 | M1 Duty No.0 ~ M1 Duty No.3 | 0304h ~ 0307h | 3F04h ~ 3F07h | Ch1 motor output duty for digital indexing for duty mode. | 0 ~ 1000 (1=0.01%) | 100 | A |
 | 03-09 ~ 03-12 | M1 Tq Limit No.0 ~ M1 Tq Limit No.3 | 0308h ~ 030Bh | 3F08h ~ 3F0Bh | Ch1 motor torque limit for digital indexing. | 0 ~ 2000 (1=0.01%) | 2000 | A |
 | 04-01 ~ 04-04 | M1 ACC Time No.0 ~ M1 ACC Time No.3 | 0400h ~ 0403h[原印 0400h ~ 0404h，依同表 04-01~04-04 共 4 個 ID、04-05 起於 0404h 與新版 DEV-通訊手冊 p20 0403h／4003h 修正] | 4000h ~ 4003h[原印 4000h ~ 4004h，依同表 04-01~04-04 共 4 個 ID、04-05 起於 0404h 與新版 DEV-通訊手冊 p20 0403h／4003h 修正] | Ch1 motor acceleration time.<br>Speed: 0 to 3000 RPM<br>Duty: 0 to 100.0% | 100 ~ 15000 (1=1ms) | 1000 | A |
-| 04-09 ~ 04-12[原印 04-05 ~ 04-08，依 M2 編排修正（操作員 2026-11-23）] | M1 DEC Time No.0 ~ M1 DEC Time No.3 | 0408h ~ 040Bh[原印 0404h ~ 0407h，依 M2 編排修正（操作員 2026-11-23）] | 4008h ~ 400Bh[原印 4004h ~ 4007h，依 M2 編排修正（操作員 2026-11-23）] | Ch1 motor deceleration time.<br>Speed: 3000 to 0 RPM<br>Duty: 100.0 to 0% | 100 ~ 15000 (1=1ms) | 1000 | A |
+| 04-09 ~ 04-12[原印 04-05 ~ 04-08，依同份 p17 M2 編排修正（操作員 2026-11-23）] | M1 DEC Time No.0 ~ M1 DEC Time No.3 | 0408h ~ 040Bh[原印 0404h ~ 0407h，依同份 p17 M2 編排修正（操作員 2026-11-23）] | 4008h ~ 400Bh[原印 4004h ~ 4007h，依同份 p17 M2 編排修正（操作員 2026-11-23）] | Ch1 motor deceleration time.<br>Speed: 3000 to 0 RPM<br>Duty: 100.0 to 0% | 100 ~ 15000 (1=1ms) | 1000 | A |
 | 03-17 ~ 03-20 | M2 Speed No.0 ~ M2 Speed No.3 | 0310h ~ 0313h | 3F10h ~ 3F13h | Ch2 motor speed for digital indexing and position control. | 60 ~ 10000 r/min | 3000 | A |
 | 03-21 ~ 03-24 | M2 Duty No.0 ~ M2 Duty No.3 | 0314h ~ 0317h | 3F14h ~ 3F17h | Ch2 motor output duty for digital indexing for duty mode.<br>(1=0.01%) | 0 ~ 1000 | 100 | A |
 
@@ -835,7 +834,7 @@ Advanced operation data
 
 | ID | Field name | Register (hex) EEP | Register (hex) RAM | Description | Range | Default | Effective |
 |---|---|---|---|---|---|---|---|
-| 04-05 ~ 04-08[原印 04-09 ~ 04-12，依 M2 編排修正（操作員 2026-11-23）] | M1 ACC Time Rate No.0 ~ M1 ACC Time Rate No.3 | 0404h ~ 0407h[原印 0408h ~ 040Bh，依 M2 編排修正（操作員 2026-11-23）] | 4004h ~ 4007h[原印 4008h ~ 400Bh，依 M2 編排修正（操作員 2026-11-23）] | Ch1 motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
+| 04-05 ~ 04-08[原印 04-09 ~ 04-12，依同份 p17 M2 編排修正（操作員 2026-11-23）] | M1 ACC Time Rate No.0 ~ M1 ACC Time Rate No.3 | 0404h ~ 0407h[原印 0408h ~ 040Bh，依同份 p17 M2 編排修正（操作員 2026-11-23）] | 4004h ~ 4007h[原印 4008h ~ 400Bh，依同份 p17 M2 編排修正（操作員 2026-11-23）] | Ch1 motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
 | 04-13 ~ 04-16 | M1 DEC Time Rate No.0 ~ M1 DEC Time Rate No.3 | 040Ch ~ 040Fh | 400Ch ~ 400Fh | Ch1 motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use[中英版不一致：zh p18 = only "設為1時無效" (no 1 ~ 15000)；en p17 = 1 ~ 15000 (1ms), 1 = not in use] | 1 | A |
 | 04-21 ~ 04-24 | M2 ACC Time Rate No.0 ~ M2 ACC Time Rate No.3 | 0414h ~ 0417h | 4014h ~ 4017h | Ch2 motor acceleration change rate (time for acceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use | 1 | A |
 | 04-29 ~ 04-32 | M2 DEC Time Rate No.0 ~ M2 DEC Time Rate No.3 | 041Ch ~ 041Fh | 401Ch ~ 401Fh | Ch2 motor deceleration change rate (time for deceleration change from 0 to the set value).<br>(Ineffective in position mode). | 1 ~ 15000 (1ms)<br>1 = not in use[中英版不一致：zh p18 = only "設為1時無效" (no 1 ~ 15000)；en p17 = 1 ~ 15000 (1ms), 1 = not in use] | 1 | A |

@@ -152,53 +152,49 @@ Query → Response
 When the bit 5 of parameter 09-16 is 0 (E is 16 bits).:
 
 Master Query
-Data
-| Field name | Data | Description |
+| Field name | Field name | Data |
 |---|---|---|
-| Slave ID | 01h |  |
-| Function Code | 06h |  |
-| Register address (upper) | 01h |  |
-| Register address (lower) | 00h |  |
-| Data value (upper) | FFh |  |
-| Data value (lower) | FFh |  |
-| CRC (lower) | 89h |  |
-| CRC (upper) | 86h |  |
+| Slave ID | Slave ID | 01h |
+| Function Code | Function Code | 06h |
+| Data | Register address (upper) | 01h |
+| Data | Register address (lower) | 00h |
+| Data | Data value (upper) | FFh |
+| Data | Data value (lower) | FFh |
+| CRC (lower) | CRC (lower) | 89h |
+| CRC (upper) | CRC (upper) | 86h |
 
 Slave response
-Data
-| Field name | Data | Description |
+| Field name | Field name | Data |
 |---|---|---|
-| Slave ID | 01h |  |
-| Function Code | 86h |  |
-| Exception code (upper) | 00h |  |
-| Exception code (lower) | 04h |  |
-| CRC (lower) | E1h |  |
-| CRC (upper) | F2h |  |
+| Slave ID | Slave ID | 01h |
+| Function Code | Function Code | 86h |
+| Data | Exception code (upper) | 00h |
+| Data | Exception code (lower) | 04h |
+| CRC (lower) | CRC (lower) | E1h |
+| CRC (upper) | CRC (upper) | F2h |
 
 When the bit 5 of parameter 09-16 is 1 (EC is 8 bits):
 
 Master Query
-Data
-| Field name | Data | Description |
+| Field name | Field name | Data |
 |---|---|---|
-| Slave ID | 01h |  |
-| Function Code | 06h |  |
-| Register address (upper) | 01h |  |
-| Register address (lower) | 00h |  |
-| Data value (upper) | FFh |  |
-| Data value (lower) | FFh |  |
-| CRC (lower) | 89h |  |
-| CRC (upper) | 86h |  |
+| Slave ID | Slave ID | 01h |
+| Function Code | Function Code | 06h |
+| Data | Register address (upper) | 01h |
+| Data | Register address (lower) | 00h |
+| Data | Data value (upper) | FFh |
+| Data | Data value (lower) | FFh |
+| CRC (lower) | CRC (lower) | 89h |
+| CRC (upper) | CRC (upper) | 86h |
 
 Slave response
-Data
-| Field name | Data | Description |
+| Field name | Field name | Data |
 |---|---|---|
-| Slave ID | 01h |  |
-| Function Code | 86h |  |
-| Exception code (upper) | 00h |  |
-| CRC (lower) | E1h |  |
-| CRC (upper) | F2h |  |
+| Slave ID | Slave ID | 01h |
+| Function Code | Function Code | 86h |
+| Data | Exception code (upper) | 00h |
+| CRC (lower) | CRC (lower) | E1h |
+| CRC (upper) | CRC (upper) | F2h |
 
 <!-- page 7 -->
 ### 2.3 2.3 Modbus function code
@@ -386,7 +382,7 @@ Register Hex ID 09-11 setting Field name Description Range
 | 0005h | 06 | 0 to 2 | Command speed | The target speed of the operation. | 0 ~ 65535 r/min |
 | 0005h | 06 | 3 | Operation data No. | The current operation data No. set by the M0, M1, M2 input. | 0~7 |
 | 0006h | 07 | 0 to 2 | Reserved | - | - |
-| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
+| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留] |
 | 0007h | 08 | 0 to 3 | Output power | The current output power of the drive. | 0 ~ 65535 W |
 | 0008h | 09 | 0 | Direct digital input status | Each digit as a digital input state.<br>Unit=X1, ten=X2, hundred=X3, thousand=X4, Ten thousand=X5 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 1 | Direct digital output status | Each digit as a digital output state.<br>Unit=Y1, ten=Y2, hundred=YH | 0 = OFF<br>1 = ON |
@@ -439,7 +435,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4601h[原印 4061h，依 EV 使用手冊 ev-um p47 Alarm No. 4601h 與同頁前後 4600h、4602h 修正] | Alarm code | The present alarm codes | Refer to “A1 -Protect and alarm code” |
 | 4602h | Operation data No. | The current operation data No. set by the M0, M1, M2 input. | 0~7 |
 | 4603h | Command speed | The target speed of the operation. | Positive for CW operation, negative for CCW operation. |
-| 4604h | Motor speed | The current speed of the motor. | -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = stop |
+| 4604h | Motor speed | The current speed of the motor. | -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留]<br>0 = stop |
 | 4605h | Direct I/O status | A binary bit field that each bit as an I/O state. | 0 = OFF |
 
 <!-- page 15 -->
@@ -459,7 +455,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 460Fh | X5(XH) duty | The PWM duty when X5 as PWM input. | 0 ~1000 (0.1%) |
 | 4610h | X5(XH) frequency | The pulse frequency when X5 as pulse input. | 0 ~1000 (0.1%) |
 | 4611h | Reserved | NA | NA |
-| 4612h | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
+| 4612h | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留] |
 | 4613h | Target position upper (Multi-drive) | The current target position index/step H | Index or step H |
 | 4614h | Target position lower (Multi-drive) | The current target position step/step L | Step or step L |
 | 4615h | Motor position upper (Multi-drive) | The current encoder position Index/step H | Index or step H |
@@ -697,14 +693,17 @@ Query
 There are two data can bet set in the Multi-drive protocol. Target Speed for speed operation and target position for moving operation.
 There are 2 types of position data which can be set by parameter 08-15.
 
-| Parameter 08-15 | Data | Description | Default range |
-|---|---|---|---|
-| 0 or 1 | Upper (16 bits) 0<br>Lower (16 bits) Speed | The target speed of continuous (speed) operation in Multi-drive control. | -4000 to + 4000 r/min |
-| 0 | Upper (16 bits) Position index<br>Lower (16 bits) Position step | 1 index per rev (10,000 steps as default).<br>Minimum unit of the position. Default with 10,000 steps per rev. (can only be positive) | -32,768 to +32,767<br>0 to 10,000 steps |
-| 1 | Upper (16 bits) Position step upper<br>Lower (16 bits) Position step lower | Minimum unit of the position. Default with 10,000 steps per rev. | -327,680,000 to +327,670,000 steps |
-| 0 or 1 | 16 bits Acceleration time | Set by operation data register with standard Modbus protocol (see 3.4.1 Operation data) | 0.1 to 10.0 sec (0 to 3000r/min) |
-| 0 or 1 | 16 bits Deceleration time | Set by operation data register with standard Modbus protocol (see 3.4.1 Operation data) | to 10.0 sec (3000 to 0r/min) |
-| 0 or 1 | 16 bits Torque limit | Set by operation data register with standard Modbus protocol (see 3.4.1 Operation data) | 0 to 200.0 % |
+| Parameter 08-15 | Data | Data | Description | Default range |
+|---|---|---|---|---|
+| 0 or 1 | Upper (16 bits) | 0 | The target speed of continuous (speed) operation in Multi-drive control. | -4000 to + 4000 r/min |
+| 0 or 1 | Lower (16 bits) | Speed | The target speed of continuous (speed) operation in Multi-drive control. | -4000 to + 4000 r/min |
+| 0 | Upper (16 bits) | Position index | 1 index per rev (10,000 steps as default). | -32,768 to +32,767 |
+| 0 | Lower (16 bits) | Position step | Minimum unit of the position. Default with 10,000 steps per rev. (can only be positive) | 0 to 10,000 steps |
+| 1 | Upper (16 bits) | Position step upper | Minimum unit of the position. Default with 10,000 steps per rev. | -327,680,000 to +327,670,000 steps |
+| 1 | Lower (16 bits) | Position step lower | Minimum unit of the position. Default with 10,000 steps per rev. | -327,680,000 to +327,670,000 steps |
+| 0 or 1 | 16 bits | Acceleration time | Set by operation data register with standard Modbus protocol (see 3.4.1 Operation data) | 0.1 to 10.0 sec (0 to 3000r/min) |
+| 0 or 1 | 16 bits | Deceleration time | Set by operation data register with standard Modbus protocol (see 3.4.1 Operation data) | to 10.0 sec (3000 to 0r/min) |
+| 0 or 1 | 16 bits | Torque limit | Set by operation data register with standard Modbus protocol (see 3.4.1 Operation data) | 0 to 200.0 % |
 
 Position data setting example
 When parameter 08-15 is 0. Encoder resolution = 2500 pulse per channel.
@@ -733,23 +732,23 @@ The message length can be different depends on the number of the slaves to contr
 |---|---|---|---|---|
 | Slave address | ID | 00h | 1 | Always use broadcast mode in Multi-drive. |
 | Function code | FC | 65h | 1 | Query from the master to the slaves(drives). |
-|  | Sub ID Number | 02h | 1 | Number of slaves to query. This will determine the length of the message. |
-|  | Sub ID 1 | 01h | 1 | The slave address of the first slave (drive). |
-|  | Command 1 | 0Ch | 1 | The command to the first slave (drive). |
-|  | DATA1 upper | 0000h | 2 | The data of the commands to the first slave (drive). |
-|  | DATA1 lower | 0010h | 2 | The data of the commands to the first slave (drive). |
-|  | Sub ID 2 | 02h | 1 | The slave address of the second slave (drive). |
-|  | Command 2 | 0Ch | 1 | The command to the second slave (drive). |
-|  | DATA2 upper | 0000h | 2 | The data of the commands to the second slave (drive). |
+| Data | Sub ID Number | 02h | 1 | Number of slaves to query. This will determine the length of the message. |
+| Data | Sub ID 1 | 01h | 1 | The slave address of the first slave (drive). |
+| Data | Command 1 | 0Ch | 1 | The command to the first slave (drive). |
+| Data | DATA1 upper | 0000h | 2 | The data of the commands to the first slave (drive). |
+| Data | DATA1 lower | 0010h | 2 | The data of the commands to the first slave (drive). |
+| Data | Sub ID 2 | 02h | 1 | The slave address of the second slave (drive). |
+| Data | Command 2 | 0Ch | 1 | The command to the second slave (drive). |
+| Data | DATA2 upper | 0000h | 2 | The data of the commands to the second slave (drive). |
 | Data | DATA2 lower | 0010h | 2 | The data of the commands to the second slave (drive). |
-|  | Sub ID 3 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
-|  | Command 3 | - | 1 | The same rules as above. |
-|  | DATA3 upper | - | 2 | The same rules as above. |
-|  | DATA3 lower | - | 2 | The same rules as above. |
-|  | Sub ID 4 | - | 1 | The same rules as above. |
-|  | Command 4 | - | 1 | The same rules as above. |
-|  | DATA4 upper | - | 2 | The same rules as above. |
-|  | DATA4 lower | - | 2 | The same rules as above. |
+| Data | Sub ID 3 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | Command 3 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | DATA3 upper | - | 2 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | DATA3 lower | - | 2 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | Sub ID 4 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | Command 4 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | DATA4 upper | - | 2 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | DATA4 lower | - | 2 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
 | CRC | - | CRC | 2 | Add CRC-16 of the standard Modbus to the end of the message. |
 
 ### 4.6 4.6 Multi-drive response format (66h, 67h)
@@ -761,7 +760,7 @@ NOTE The slave responds data at the time point it received and processed the que
 |---|---|---|---|---|
 | Slave address | ID | 00h | 1 | Always use broadcast mode in Multi-drive. |
 | Function code | FC | 66h or 67h | 1 | 66h for normal response.<br>67h for exception response. |
-|  | DATA upper | 0000h | 2 | The position of the motor.<br>For parameter 08-15 = 0: Index + step<br>For parameter 08-15 = 1: step upper + step lower |
+| Data | DATA upper | 0000h | 2 | The position of the motor.<br>For parameter 08-15 = 0: Index + step<br>For parameter 08-15 = 1: step upper + step lower |
 | Data | DATA lower | 0010h | 2 | The position of the motor.<br>For parameter 08-15 = 0: Index + step<br>For parameter 08-15 = 1: step upper + step lower |
 | CRC | - | CRC | 2 | Add CRC-16 of the standard Modbus to the end of the message. |
 
@@ -825,8 +824,8 @@ Data
 |---|---|---|
 | Slave ID | 01h | Slave address = 1 |
 | Function Code | 66h | Normal response. |
-| DATA upper | 00h<br>64h | Motor position Index = 100 |
-| DATA lower | 15h<br>7Ch | Motor position Step = 5500 |
+| DATA upper | 00h<br>64h | Motor position<br>Index = 100<br>Step = 5500 |
+| DATA lower | 15h<br>7Ch | Motor position<br>Index = 100<br>Step = 5500 |
 | CRC (lower) | 47h | Calculated CRC-16. |
 | CRC (upper) | 6Ch | Calculated CRC-16. |
 
@@ -836,8 +835,8 @@ Data
 |---|---|---|
 | Slave ID | 02h | Slave address = 2 |
 | Function Code | 66h | Normal response. |
-| DATA upper | 00h<br>64h | Motor position Index = 100 |
-| DATA lower | 15h<br>7Ch | Motor position Step = 5500 |
+| DATA upper | 00h<br>64h | Motor position<br>Index = 100<br>Step = 5500 |
+| DATA lower | 15h<br>7Ch | Motor position<br>Index = 100<br>Step = 5500 |
 | CRC (lower) | 47h | Calculated CRC-16. |
 | CRC (upper) | 5Fh | Calculated CRC-16. |
 
@@ -867,8 +866,8 @@ Data
 |---|---|---|
 | Slave ID | 01h | Slave address = 1 |
 | Function Code | 66h | Normal response. |
-| DATA upper | 00h<br>64h | Motor position Index = 100 |
-| DATA lower | 15h<br>7Ch | Motor position Step = 5500 |
+| DATA upper | 00h<br>64h | Motor position<br>Index = 100<br>Step = 5500 |
+| DATA lower | 15h<br>7Ch | Motor position<br>Index = 100<br>Step = 5500 |
 | CRC (lower) | 47h | Calculated CRC-16. |
 | CRC (upper) | 6Ch | Calculated CRC-16. |
 
@@ -878,8 +877,8 @@ Data
 |---|---|---|
 | Slave ID | 02h | Slave address = 2 |
 | Function Code | 66h | Normal response. |
-| DATA upper | 00h<br>64h | Motor position Index = 100 |
-| DATA lower | 15h<br>7Ch | Motor position Step = 5500 |
+| DATA upper | 00h<br>64h | Motor position<br>Index = 100<br>Step = 5500 |
+| DATA lower | 15h<br>7Ch | Motor position<br>Index = 100<br>Step = 5500 |
 | CRC (lower) | 47h | Calculated CRC-16. |
 | CRC (upper) | 5Fh | Calculated CRC-16. |
 
@@ -910,8 +909,8 @@ Data
 |---|---|---|
 | Slave ID | 01h | Slave address = 1 |
 | Function Code | 66h | Normal response. |
-| DATA upper | 00h<br>64h | Motor position Index = 100 |
-| DATA lower | 15h<br>7Ch | Motor position Step = 5500 |
+| DATA upper | 00h<br>64h | Motor position<br>Index = 100<br>Step = 5500 |
+| DATA lower | 15h<br>7Ch | Motor position<br>Index = 100<br>Step = 5500 |
 | CRC (lower) | 47h | Calculated CRC-16. |
 | CRC (upper) | 6Ch | Calculated CRC-16. |
 
@@ -922,8 +921,8 @@ Data
 |---|---|---|
 | Slave ID | 02h | Slave address = 2 |
 | Function Code | 66h | Normal response. |
-| DATA upper | 00h<br>64h | Motor position Index = 100 |
-| DATA lower | 15h<br>7Ch | Motor position Step = 5500 |
+| DATA upper | 00h<br>64h | Motor position<br>Index = 100<br>Step = 5500 |
+| DATA lower | 15h<br>7Ch | Motor position<br>Index = 100<br>Step = 5500 |
 | CRC (lower) | 47h | Calculated CRC-16. |
 | CRC (upper) | 5Fh | Calculated CRC-16. |
 
@@ -971,23 +970,23 @@ The message length can be different depends on the number of the slaves to contr
 |---|---|---|---|---|
 | Slave address | ID | 00h | 1 | Always use broadcast mode in Multi-drive lite. |
 | Function code | FC | 41h | 1 | Query from the master to the slaves(drives). |
-|  | Sub ID Number | 02h | 1 | Number of slaves to query. This will determine the length of the message. |
-|  | Sub ID 1 | 01h | 1 | The slave address of the first slave (drive). |
-|  | Command 1 | 0Ch | 1 | The command to the first slave (drive). |
-|  | DATA1 | 0000h | 2 | The data of the commands to the first slave (drive). |
-|  | Echo-BITF1 | 0001h | 2 | Echo bit field.<br>To set what data to return in the response of the first slave (drive). |
-|  | Sub ID 2 | 02h | 1 | The slave address of the second slave (drive). |
-|  | Command 2 | 01h | 1 | The command to the second slave (drive). |
-|  | DATA2 | 0000h | 2 | The data of the commands to the second slave (drive). |
+| Data | Sub ID Number | 02h | 1 | Number of slaves to query. This will determine the length of the message. |
+| Data | Sub ID 1 | 01h | 1 | The slave address of the first slave (drive). |
+| Data | Command 1 | 0Ch | 1 | The command to the first slave (drive). |
+| Data | DATA1 | 0000h | 2 | The data of the commands to the first slave (drive). |
+| Data | Echo-BITF1 | 0001h | 2 | Echo bit field.<br>To set what data to return in the response of the first slave (drive). |
+| Data | Sub ID 2 | 02h | 1 | The slave address of the second slave (drive). |
+| Data | Command 2 | 01h | 1 | The command to the second slave (drive). |
+| Data | DATA2 | 0000h | 2 | The data of the commands to the second slave (drive). |
 | Data | Echo-BITF2 | 0010h | 2 | Echo bit field.<br>To set what data to return in the response of the second slave (drive). |
-|  | Sub ID 3 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after Echo-BITF1 will be blank (except the CRC). If the Sub ID number is 2 then the message after Echo-BIT2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
-|  | Command 3 | - | 1 | The same rules as above. |
-|  | DATA3 | - | 2 | The same rules as above. |
-|  | Echo-BITF3 | - | 2 | The same rules as above. |
-|  | Sub ID 4 | - | 1 | The same rules as above. |
-|  | Command 4 | - | 1 | The same rules as above. |
-|  | DATA4 | - | 2 | The same rules as above. |
-|  | Echo-BITF4 | - | 2 | The same rules as above. |
+| Data | Sub ID 3 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after Echo-BITF1 will be blank (except the CRC). If the Sub ID number is 2 then the message after Echo-BIT2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | Command 3 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after Echo-BITF1 will be blank (except the CRC). If the Sub ID number is 2 then the message after Echo-BIT2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | DATA3 | - | 2 | The same rules as above. If the Sub ID number is 1 then the message after Echo-BITF1 will be blank (except the CRC). If the Sub ID number is 2 then the message after Echo-BIT2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | Echo-BITF3 | - | 2 | The same rules as above. If the Sub ID number is 1 then the message after Echo-BITF1 will be blank (except the CRC). If the Sub ID number is 2 then the message after Echo-BIT2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | Sub ID 4 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after Echo-BITF1 will be blank (except the CRC). If the Sub ID number is 2 then the message after Echo-BIT2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | Command 4 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after Echo-BITF1 will be blank (except the CRC). If the Sub ID number is 2 then the message after Echo-BIT2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | DATA4 | - | 2 | The same rules as above. If the Sub ID number is 1 then the message after Echo-BITF1 will be blank (except the CRC). If the Sub ID number is 2 then the message after Echo-BIT2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
+| Data | Echo-BITF4 | - | 2 | The same rules as above. If the Sub ID number is 1 then the message after Echo-BITF1 will be blank (except the CRC). If the Sub ID number is 2 then the message after Echo-BIT2 lower will be blank (except the CRC). Up to 4 slaves can be controlled in the query. |
 | CRC | - | CRC | 2 | Add CRC-16 of the standard Modbus to the end of the message. |
 
 <!-- page 33 -->
@@ -1038,7 +1037,7 @@ NOTE The slave responds data at the time point it received and processed the que
 |---|---|---|---|---|
 | Slave address | ID | 00h | 1 | Always use broadcast mode in Multi-drive. |
 | Function code | FC | 42h or 43h | 1 | 42h for normal response.<br>43h for exception response. |
-|  | Echo-BITF | 0004h | 2 | 0004h = 0100b represents to return motor speed. |
+| Data | Echo-BITF | 0004h | 2 | 0004h = 0100b represents to return motor speed. |
 | Data | DATA | 0100h | 2 | Motor speed 256 r/min. |
 | CRC | - | CRC | 2 | Add CRC-16 of the standard Modbus to the end of the message. |
 
@@ -1046,10 +1045,10 @@ NOTE The slave responds data at the time point it received and processed the que
 |---|---|---|---|---|
 | Slave address | ID | 00h | 1 | Always use broadcast mode in Multi-drive. |
 | Function code | FC | 42h or 43h | 1 | 42h for normal response.<br>43h for exception response. |
-|  | Echo-BITF | 0064h | 2 | 0064h = 0110 0100b represents to return motor speed, BUS voltage and output current. |
-|  | DATA1 | 0010h | 2 | Motor speed 256 r/min. |
+| Data | Echo-BITF | 0064h | 2 | 0064h = 0110 0100b represents to return motor speed, BUS voltage and output current. |
+| Data | DATA1 | 0010h | 2 | Motor speed 256 r/min. |
 | Data | DATA2 | 0960h | 2 | BUS voltage 24.00 VDC |
-|  | DATA3 | 0064h | 2 | Output current 1.00 A |
+| Data | DATA3 | 0064h | 2 | Output current 1.00 A |
 | CRC | - | CRC | 2 | Add CRC-16 of the standard Modbus to the end of the message. |
 
 <!-- page 35 -->

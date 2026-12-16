@@ -342,7 +342,7 @@ It is suggested to use monitor data instead for the communication control.
 | 0005h | 06 | 0 to 2 | CMD Speed | Target speed of the motor. | 0 ~ 65535 r/min |
 | 0005h | 06 | 3 | Op. Data No. | The current operation data No. of the motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 0006h | 07 | 0 to 2 | Reserved | - | - |
-| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
+| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留] |
 | 0007h | 08 | 0 to 3 | Output PWR | The current output power the motor. | 0 ~ 65535 W |
 | 0008h | 09 | 0 | Direct digital input status (Xn) low byte | Each digit as a digital input state (lower).<br>Unit=X1, ten=X2, hundred=X3, thousand=X4, Ten thousand=X5 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 1 | Direct digital output status (Yn) low byte | Each digit as a digital output state (lower).<br>Unit=Y1, ten=Y2, hundred=Y3, thousand=Y4, Ten thousand=Y5 | 0 = OFF<br>1 = ON |
@@ -423,8 +423,8 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4600h | 1 | Motor State | Motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
 | 4601h[原印 4061h，依同頁前後 4600h、4602h 與 DEV-COM-EN p46 監視資料 4601h 修正] | 2 | Alarm No. | The present alarm code of motor. | Refer to “A1 -Alarm”. |
 | 4602h | 3 | Op. Data No. | The current operation data No. of motor set by D0/D1.<br>No. = D1*1 + D0 | 0~3 |
-| 4603h | 4 | CMD Speed | Target speed of the motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
-| 4604h | 5 | Speed | The current speed of motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
+| 4603h | 4 | CMD Speed | Target speed of the motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留]<br>0 = Stop |
+| 4604h | 5 | Speed | The current speed of motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留]<br>0 = Stop |
 | 4605h | 6 | Direct IO input status Bit | A binary bit field that each bit as an I/O state.<br>Bit0=X1, Bit1=X2, Bit2=X3, Bit3=X4, Bit4= X5(DIO1),<br>Bit5= X6(KEY-IN), Bit6=X7(A1X), Bit7=X8(A2X),<br>Bit8=X9(XH1), Bit9=X10(XH2), Bit10=X11(STO1),<br>Bit11=X12(STO2), Bit13~Bit15=Reserved. | 0 = OFF<br>1 = ON |
 | 4606h | 7 | Output PWR | The current output power of the motor. | 0 ~ 65535 W |
 | 4607h | 8 | DC BUS Voltage | The current main power DC bus voltage. | 0 ~ 65535 (0.01VDC) |
@@ -525,11 +525,10 @@ Torque limit function
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Def. | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
-| 03-13 | Torque Limit Alarm | 030Ch | 3F0Ch | The alarm setting of torque limit function.<br>* The setting is affected by parameter “05-15 Overload Protect”<br>When 05-15 Bit1 is 0:<br>0: Continuous output (No alarm)<br>1 ~ 65535: Overload alarm activates when the output current > Tq limit value over the overboost time and motor stalled (speed 0) over this duration (Unit: ms).<br><br>When 05-15 Bit1 is 1:<br>0: Overload alarm activates when the Tq limit activates.<br>1 ~ 65535: Overload alarm activates when the | 3000 | C | S/D/P |
+| 03-13 | Torque Limit Alarm | 030Ch | 3F0Ch | The alarm setting of torque limit function.<br>* The setting is affected by parameter “05-15 Overload Protect”<br>When 05-15 Bit1 is 0:<br>0: Continuous output (No alarm)<br>1 ~ 65535: Overload alarm activates when the output current > Tq limit value over the overboost time and motor stalled (speed 0) over this duration (Unit: ms).<br><br>When 05-15 Bit1 is 1:<br>0: Overload alarm activates when the Tq limit activates.<br>1 ~ 65535: Overload alarm activates when the<br>output current > Tq limit value over the duration of overboost time + this setting (Unit: ms). | 3000 | C | S/D/P |
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Def. | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
-| 03-13 | Torque Limit Alarm | 030Ch | 3F0Ch | output current > Tq limit value over the duration of overboost time + this setting (Unit: ms). | | | |
 | 03-14 | Tq Limit Overboost Time | 030Dh | 3F0Dh | Tq limit activates to decrease output current to the limited value when the output current is higher than Tq limit over this duration (Unit: 0.1 sec) | 300 | C | S/D/P |
 | 03-15 | Tq Limit Recovery Time | 030Eh | 3F0Eh | Tq limit deactivates when the output current is lower than the limited value over this duration (Unit: 0.1 sec) | 600 | C | S/D/P |
 
@@ -581,11 +580,10 @@ Advanced operation data
 | 02-07 | Max duty | 0206h | 3E06h | Only effective when parameter 01-12 is 0,2 or 3.<br>The max setting for output duty set by analog input in 0.10%. | 1000 | C | D |
 | 02-08 | Min duty | 0207h | 3E07h | Only effective when parameter 01-12 is 0,2,3,5 or 6.<br>The min setting for output duty set by analog input in 0.10%. | 0 | C | D |
 | 02-09 | Analog input range | 0208h | 3E08h | 0: 0~5V<br>1: 0~10V | 0 | C | S/D |
-| 02-10 | External command signal gain | 0209h | 3E09h | Only effective when parameter 01-12 is 0,2 or 3.<br>Analog input 0 ~ 10,000 r/min(100%) per V | 708 | C | S/D |
+| 02-10 | External command signal gain | 0209h | 3E09h | Only effective when parameter 01-12 is 0,2 or 3.<br>Analog input 0 ~ 10,000 r/min(100%) per V<br>PFM input 0 ~ 10,000 r/min(100%) per 200Hz<br>PWM input 0 ~ 10,000 r/min(100%) per 10% | 708 | C | S/D |
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |
 |---|---|---|---|---|---|---|---|
-| 02-10 | External command signal gain | 0209h | 3E09h | PFM input 0 ~ 10,000 r/min(100%) per 200Hz<br>PWM input 0 ~ 10,000 r/min(100%) per 10% | | | |
 | 02-11 | External command signal threshold | 020Ah | 3E0Ah | Only effective when parameter 01-12 is 0,2 or 3.<br>Analog/PFM/PWM threshold (unit: 0.01V / 2Hz / 0.1%) | 10 | C | S/D |
 | 02-12 | External command signal threshold speed | 020Bh | 3E0Bh | Only effective when parameter 01-12 is 0,2 or 3.<br>The speed setting of command at threshold value. (unit: r/min) | 85 | C | S/D |
 | 02-13 | Reserved | 020Ch | 3E0Ch | Reserved | 0 | - | - |
@@ -601,11 +599,10 @@ Advanced operation data
 | 02-26 | Throttle signal max | 0219h | 3E19h | Only effective when parameter 01-12 is 5,6 or 7.<br>Analog: Unit 0.01V<br>Pulse Unit 10us | 500 | C | S/D |
 | 02-27 | Throttle mid output | 021Ah | 3E1Ah | Only effective when parameter 01-12 is 5,6 or 7.<br>The output for throttle at mid-point.<br>Duty: Unit 0.1%<br>Speed: Unit RPM | 500 | C | S/D |
 | 02-28 | Throttle threshold | 021Bh | 3E1Bh | Only effective when parameter 01-12 is 5,6 or 7.<br>Analog: Unit 0.01V<br>Pulse Unit 10us | 50 | C | S/D |
-| 02-29 | Pulse throttle max | 021Ch | 3E1Ch | Only effective when parameter 01-12 is 6. | 2000 | C | S/D |
+| 02-29 | Pulse throttle max | 021Ch | 3E1Ch | Only effective when parameter 01-12 is 6.<br>The max pulse width of the throttle (Unit 1us) | 2000 | C | S/D |
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |
 |---|---|---|---|---|---|---|---|
-| 02-29 | Pulse throttle max | 021Ch | 3E1Ch | The max pulse width of the throttle (Unit 1us) | | | |
 | 02-30 | Pulse throttle min | 021Dh | 3E1Dh | Only effective when parameter 01-12 is 6.<br>The min pulse width of the throttle (Unit 1us) | 1000 | C | S/D |
 | 02-31 | Throttle scale mode | 201Eh[手冊疑似錯誤：02-31/02-32 的 EEP 位址印 201Eh/201Fh；相鄰 02-30 為 021Dh，同列 RAM 為 3E1Eh/3E1Fh；原文照留] | 3E1Eh | Only effective when parameter 01-12 is 7.<br>0: Disabled<br>1: A2X set the scale of A1X.<br>2: A2X set the scale of A1X inverse. | 0 | C | S/D |
 | 02-32 | Internal logic supply | 201Fh[手冊疑似錯誤：02-31/02-32 的 EEP 位址印 201Eh/201Fh；相鄰 02-30 為 021Dh，同列 RAM 為 3E1Eh/3E1Fh；原文照留] | 3E1Fh | Bitfield:<br>Bit0: DI_5V(internal pull-up 5V for IO)<br>0 = OFF (DI_5V disabled)<br>1 = ON (DI_5V enabled)<br>Other bits are reserved. | 0 | C | S/D/P |
@@ -622,11 +619,10 @@ Advanced operation data
 | 05-10 | Over voltage | 0509h | 4109h | OVP alarm trigger voltage (should be set higher than over voltage recover).<br>1500 ~ 9000 (0.01V) | 8500 | C | S/D/P |
 | 05-11 | Over voltage recover (RGN voltage) | 050Ah | 410Ah | Voltage for OVP alarm to be able to reset.<br>(should be set lower than over voltage).<br>1500 ~ 9000 (0.01V) | 7300 | C | S/D/P |
 | 05-12 ~ 05-14 | Reserved | 050Bh ~ 050Dh | 410Bh ~ 410Dh | Reserved | - | - | - |
-| 05-15 | Overload protect | 050Eh | 410Eh | Bitfield to set actions during over-current or torque limit.<br>Bit0: Over-current protect action.<br>Bit1: Torque limit action<br>0: Foldback | 0 | C | S/D/P |
+| 05-15 | Overload protect | 050Eh | 410Eh | Bitfield to set actions during over-current or torque limit.<br>Bit0: Over-current protect action.<br>Bit1: Torque limit action<br>0: Foldback<br>1: Alarm | 0 | C | S/D/P |
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |
 |---|---|---|---|---|---|---|---|
-| 05-15 | Overload protect | 050Eh | 410Eh | 1: Alarm | | | |
 | 05-16 | Over power protect | 050Fh | 410Fh | 0: Foldback<br>1: Alarm | 0 | C | S/D/P |
 | 05-17 | RS485 timeout | 0510h | 4110h | 0: Disabled<br>1,000 = Alarm after timeout for 1000ms | 0 | C | S/D/P |
 | 05-18 | RS485 alarm | 0511h | 4111h | Generates an alarm when the number of RS485 error is greater than this setting.<br>0: disabled<br>1 ~ 10: 1 ~ 10 times | 0 | C | S/D/P |
@@ -668,11 +664,7 @@ Advanced operation data
 | 06-22 | Output Y6(POUT2) function | 0615h | 4215h | The function setup of direct output(Y1~Y4) and high current output (POUT1, POUT2, POUT-PWR)<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: MBRAKE<br>14: MBRAKE-RELEASE<br>15: VA-OUT2<br>16: VA-EN-OUT<br>17: RELAY-OUT<br>20: RGN-OUT<br>21: POUT-PWR | 13 | C | S/D/P |
 | 06-23 | Output Y7(POUT-PWR) function | 0616h | 4216h | The function setup of direct output(Y1~Y4) and high current output (POUT1, POUT2, POUT-PWR)<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: MBRAKE<br>14: MBRAKE-RELEASE<br>15: VA-OUT2<br>16: VA-EN-OUT<br>17: RELAY-OUT<br>20: RGN-OUT<br>21: POUT-PWR | 21 | c | S/D/P |
 | 06-24 ~ 06-28 | Reserved. | 0617h ~ 061Bh | 4217h ~ 421Bh | Reserved. | - | - | - |
-| 06-29 | MBRAKE (Electromagnetic brake) control | 061Ch | 421Ch | 0: Holding voltage same as the main power supply.<br>Other:<br>Tens/one digit: holding %<br>Thousand/hundreds digit: Starting time in 0.1 | 0 | C | S/D/P |
-
-| ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |
-|---|---|---|---|---|---|---|---|
-| 06-29 | MBRAKE (Electromagnetic brake) control | 061Ch | 421Ch | sec<br>Setting Example:<br>50: release voltage = 50% PWM of the main power<br>2050: release voltage = 100% main power for 2.0 sec for releasing and then drop to 50% PWM for holding.<br>*Do not change this setting unless you verified the requirements to release the electromagnetic brake you are using. | | | |
+| 06-29 | MBRAKE (Electromagnetic brake) control | 061Ch | 421Ch | 0: Holding voltage same as the main power supply.<br>Other:<br>Tens/one digit: holding %<br>Thousand/hundreds digit: Starting time in 0.1<br>sec<br>Setting Example:<br>50: release voltage = 50% PWM of the main power<br>2050: release voltage = 100% main power for 2.0 sec for releasing and then drop to 50% PWM for holding.<br>*Do not change this setting unless you verified the requirements to release the electromagnetic brake you are using. | 0 | C | S/D/P |
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |
 |---|---|---|---|---|---|---|---|
@@ -833,23 +825,23 @@ The following example is based on the Modbus RTU.
 |---|---|---|---|---|
 | Slave | ID | 00h | 1 | ID = 0. Always use broadcast mode in Multi-drive. |
 | Function code | FC | 65h | 1 | FC=65 for normal control command. Query from the master to the slaves. |
-| Function code | SubID Num | 02h | 1 | Number of slaves to query. This will determine the length of the message.<br>Up to 4 slaves can be queried at a time. |
-| Function code | SubID1 | 01h | 1 | The slave address of the first slave (drive). |
-| Function code | CMD1 | 0Ch | 1 | The command to the first slave (drive). |
-| Function code | DATA1 (upper) | 0000h | 2 | The data of the commands to the first slave (drive). |
-| Function code | DATA1 (lower) | 0010h | 2 | The data of the commands to the first slave (drive). |
-| Function code | SubID2 | 02h | 1 | The slave address of the second slave (drive). |
-| Function code | CMD2 | 0Ch | 1 | The command to the second slave (drive). |
-| Function code | DATA2 (upper) | 0000h | 2 | The data of the commands to the second slave (drive). |
-| Function code | DATA2 (lower) | 0010h | 2 | The data of the commands to the second slave (drive). |
-| Function code | SubID3 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
-| Function code | CMD3 | - | 1 | The same rules as above. If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC). |
-| Function code | DATA3 (upper) | - | 2 | The same rules as above. |
-| Function code | DATA3 (lower) | - | 2 | The same rules as above. |
-| Function code | SubID4 | - | 1 | Up to 4 slaves can be controlled in the query. |
-| Function code | CMD4 | - | 1 | Up to 4 slaves can be controlled in the query. |
-| Function code | DATA4 (upper) | - | 2 | Up to 4 slaves can be controlled in the query. |
-| Function code | DATA4 (lower) | - | 2 | Up to 4 slaves can be controlled in the query. |
+|  | SubID Num | 02h | 1 | Number of slaves to query. This will determine the length of the message.<br>Up to 4 slaves can be queried at a time. |
+|  | SubID1 | 01h | 1 | The slave address of the first slave (drive). |
+|  | CMD1 | 0Ch | 1 | The command to the first slave (drive). |
+|  | DATA1 (upper) | 0000h | 2 | The data of the commands to the first slave (drive). |
+|  | DATA1 (lower) | 0010h | 2 | The data of the commands to the first slave (drive). |
+|  | SubID2 | 02h | 1 | The slave address of the second slave (drive). |
+|  | CMD2 | 0Ch | 1 | The command to the second slave (drive). |
+|  | DATA2 (upper) | 0000h | 2 | The data of the commands to the second slave (drive). |
+|  | DATA2 (lower) | 0010h | 2 | The data of the commands to the second slave (drive). |
+|  | SubID3 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | CMD3 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | DATA3 (upper) | - | 2 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | DATA3 (lower) | - | 2 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | SubID4 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | CMD4 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | DATA4 (upper) | - | 2 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+|  | DATA4 (lower) | - | 2 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
 | CRC | CRC | - | 2 | checksum |
 
 ## 4.6 4.6 Multi-drive response format (66h, 67h)
@@ -1088,23 +1080,23 @@ The message length can be different depends on the number of the slaves to contr
 |---|---|---|---|---|
 | Slave address | ID | 00h | 1 | Always use broadcast mode in Multi-drive lite. |
 | Function code | FC | 41h | 1 | Query from the master to the slaves |
-| Function code | Sub ID Num | 02h | 1 | Number of slaves to query. This will determine the length of the message.<br>Up to 4 slaves can be queried at a time. |
-| Function code | Sub ID1 | 01h | 1 | The slave address of the first slave (drive). |
-| Function code | CMD1 | 0Ch | 1 | The command to the first slave (drive). |
-| Function code | DATA1 | 0000h | 2 | The data of the commands to the first slave (drive). |
-| Function code | Echo-BITF1 | 0001h | 2 | Echo bit field of the first slave. Set what data for the first slave to return in the response. |
-| Function code | Sub ID2 | 02h | 1 | The slave address of the second slave (drive). |
-| Function code | CMD2 | 01h | 1 | The command to the second slave (drive). |
-| Function code | DATA2 | 0000h | 2 | The data of the commands to the second slave (drive). |
-| Function code | Echo-BITF2 | 0010h | 2 | Echo bit field of the second slave. Set what data for the second slave to return in the response. |
-| Function code | Sub ID3 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
-| Function code | CMD3 | - | 1 | The same rule as above. |
-| Function code | DATA3 | - | 2 | The same rule as above. |
-| Function code | Echo-BITF3 | - | 2 | The same rule as above. |
-| Function code | Sub ID4 | - | 1 | Up to 4 slaves can be controlled in the query. |
-| Function code | CMD4 | - | 1 | Up to 4 slaves can be controlled in the query. |
-| Function code | DATA4 | - | 2 | Up to 4 slaves can be controlled in the query. |
-| Function code | Echo-BITF4 | - | 2 | Up to 4 slaves can be controlled in the query. |
+| Data | Sub ID Num | 02h | 1 | Number of slaves to query. This will determine the length of the message.<br>Up to 4 slaves can be queried at a time. |
+| Data | Sub ID1 | 01h | 1 | The slave address of the first slave (drive). |
+| Data | CMD1 | 0Ch | 1 | The command to the first slave (drive). |
+| Data | DATA1 | 0000h | 2 | The data of the commands to the first slave (drive). |
+| Data | Echo-BITF1 | 0001h | 2 | Echo bit field of the first slave. Set what data for the first slave to return in the response. |
+| Data | Sub ID2 | 02h | 1 | The slave address of the second slave (drive). |
+| Data | CMD2 | 01h | 1 | The command to the second slave (drive). |
+| Data | DATA2 | 0000h | 2 | The data of the commands to the second slave (drive). |
+| Data | Echo-BITF2 | 0010h | 2 | Echo bit field of the second slave. Set what data for the second slave to return in the response. |
+| Data | Sub ID3 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | CMD3 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | DATA3 | - | 2 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | Echo-BITF3 | - | 2 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | Sub ID4 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | CMD4 | - | 1 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | DATA4 | - | 2 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
+| Data | Echo-BITF4 | - | 2 | The same rule as above.<br>If the Sub ID number is 1, the message after Echo-BITF1 will be blank (except the CRC).<br>If the Sub ID number is 2, the message after Echo-BITF2 will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |
 | CRC | CRC | - | 2 | Add CRC-16 of the standard Modbus to the end of the message. |
 
 Data
