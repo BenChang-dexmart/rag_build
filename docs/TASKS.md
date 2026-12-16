@@ -27,6 +27,13 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 **上線後才做**：推論／情境／判讀、選型、GraphRAG、多輪對話、主機縮小與採購、UI-1、數據中台。
 
 ## 斷點（隨時可停，下次從這裡接）
+**斷點 2026-12-16 16:10（交接到新對話）**：
+- GPU 第 2 場：完成，主機 stopped；停止規則觸發（表格列 164／191＝85.9 %）→ 改走 C 列號設計（PLAN 9.16、`docs/briefs/2026-12-16/C-rownumber-spec.md` 含 16:00 修訂）。W2 盲評通過（19／19、0 錯）。
+- C 實作：Claude Opus 在 `/data/tmp/dx/cand3`（分支 cand3，未 commit；guard 例外到 12-19 18:00）。規格挑戰 `docs/reviews/2026-12-16-C-spec-challenge.md`：CPU 上限只有 164／191，**開 GPU 前必須先把 CPU 上限補到 ≥95 %（至少 90 %）**；已要求實作順序：表格列號覆蓋 → 分母 → 首格綁定 → W1 退路 → S5 start 修正（`s5_start_diag.md`）→ S1 「數值相同」修正（`noprod_clarify_diag.md`）→ `--run3`（只跑 ON 729 題，OFF 用第 2 場）。
+- 若舊對話的實作 agent 已中斷：看 `git -C /data/tmp/dx/cand3 status` 與 `eval/c_rownum/evidence/coverage.json`，從未完成的步驟重新派。
+- 之後：兩位審查並行（`reviewer`＋`rag-reviewer`）→ commit → CPU 上限達標才 `gpu_up.sh` → 盲評 → Gate-4（`/data/gate4-sealed/facts.jsonl` 已備；`cand2-g4` 有 `--gate4` 模式 da4010a，需移植到 cand3）。
+- 只靠程式 CPU 上限仍 <90 % → 不開 GPU，交操作員決定。
+
 **斷點 2026-12-16 14:30（GPU 第 2 場完成）**：11:50 開機、14:19:44 stopped（aws 確認；約 2.5 h、約 US$8 估計）；job exit 0，729 題全有輸出（14:10 結束）。CPU 組裝（`gpu_job/run2/assembled/summary.json`）：assembled 727、off_mismatch 2（dp-024、ds2-004）；ON 與 OFF 不同 415 列；W2 改路由 19 題（全在 dev_noprod，511 內 0）。**停止規則觸發**：新題組 ON 下保留的表格列句子對到列 164／191＝85.9 %（<90 %；含丟棄 84.1 % 僅參考）→ 依 PLAN 9.14 事先約定改走 C（列號設計），不補 W1 第二版。S5：preflight、install 完成，`start` RuntimeError，其餘 7 項未測（`gpu_job/run2/out/s5/results.md`）。下一步：W2 的 dev_noprod 盲評（是否可單獨上線）；C 的規格與規則 3 數字；S5 start 失敗診斷。
 
 **斷點 2026-12-16（操作員停 reviewer 與 Codex 資料第 3 輪）**：W1 第 2 輪修正 Codex 已完成、未 commit（`/data/tmp/dx/w1-rowprint`；444／471＝94.27 %，兩個新測試 `test_labelled_footnotes`、`test_with_printed_identical_hits` 修前失敗修後通過，非 deploy 測試無新失敗）；其複審已停、未出結果。資料第 2 輪審核有條件通過（`docs/reviews/2026-12-16-data-audit2.md`），PLAN 9.12 範圍澄清：`[判讀]` 尺寸名稱與 `[手冊疑似錯誤]` 標記改回（b3ed7ca）；資料第 3 輪 Codex 做到一半被停，`/data/tmp/dx/data-audit-codex` 有未提交的半成品。fable-planner 因額度停止；W1 下一步改由操作員在自己的 Codex 跑決策量測（提示詞需資料第 3 輪完成後才能跑）。下次：重派資料第 3 輪 → 驗收 → 操作員跑決策量測 → W1 複審 → PM commit。
