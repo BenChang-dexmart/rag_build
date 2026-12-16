@@ -1,17 +1,13 @@
 [
  {
   "id": "ds2-001",
-  "chunk_ids": [
-   "dev-ss:SS-01-S0571-rev1.7:s015:c000",
-   "dev-ss:SS-01-S0571-rev1.7:s016:c000",
-   "dev-com-zh:UM-01-S0577-rev1.5:s000:c000",
-   "dev-com-zh:UM-01-S0577-rev1.5:s026:c000",
-   "dev-com-zh:UM-01-S0577-rev1.5:s042:c000",
-   "canopen-zh:CANopen-rev8-20260115:s051:c000",
-   "canopen-en:CANopen-rev8-20260611:s049:c000",
-   "dev-um-zh:UM-01-S0700-rev1.7:s007:c001",
-   "dev-ss:SS-01-S0571-rev1.7:s005:c000",
-   "dev-ss:SS-01-S0571-rev1.7:s023:c000"
+  "matching_passages": [
+   [
+    "dev-ss:SS-01-S0571-rev1.7:s015:c000"
+   ],
+   [
+    "dev-ss:SS-01-S0571-rev1.7:s015:c000"
+   ]
   ],
   "claims": [
    {
@@ -40,20 +36,10 @@
  },
  {
   "id": "ds3-018",
-  "chunk_ids": [
-   "L04714",
-   "L04721",
-   "L04861",
-   "ev-ss-zh:SS-01-S0264-rev6.4:s034:c000",
-   "ev-um:UM-01-S0271-rev8.2:s070:c000",
-   "ev-um:UM-01-S0271-rev8.2:s072:c000",
-   "ev-um:UM-01-S0271-rev8.2:s079:c000",
-   "ev-um:UM-01-S0271-rev8.2:s050:c000",
-   "ev-um:UM-01-S0271-rev8.2:s071:c000",
-   "ev-um:UM-01-S0271-rev8.2:s048:c000",
-   "ev-um:UM-01-S0271-rev8.2:s049:c000",
-   "ev-um:UM-01-S0271-rev8.2:s129:c000",
-   "ev-ss-zh:SS-01-S0264-rev6.4:s011:c000"
+  "matching_passages": [
+   [
+    "ev-ss-zh:SS-01-S0264-rev6.4:s034:c000"
+   ]
   ],
   "claims": [
    {

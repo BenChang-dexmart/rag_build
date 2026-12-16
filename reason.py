@@ -1137,8 +1137,6 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         cl = dict(source)
         if "revision_notices" in cl:
             cl["revision_notices"] = list(cl["revision_notices"])  # filter_revisions appends; keep the fact reply's list
-        if cl.get("row"):  # W1: the sentence of a row claim had no number check; the step reads and prints the row
-            cl["text"] = mvp4.row_text(mvp4.lang(question), cl["row"])
         if "cite" not in cl and "doc_id" in cl:
             pages = cl.get("pages", [1, 1])
             cl["cite"] = [cl["doc_id"], *pages]

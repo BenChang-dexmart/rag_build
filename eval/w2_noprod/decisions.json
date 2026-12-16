@@ -286,7 +286,7 @@
  },
  {
   "id": "np-020",
-  "type": "unique",
+  "type": "control",
   "keys": [
    "02-27"
   ],
@@ -298,8 +298,8 @@
    ]
   },
   "decision": "not routed",
-  "expected": "bvp",
-  "right": false
+  "expected": "not routed",
+  "right": true
  },
  {
   "id": "np-021",

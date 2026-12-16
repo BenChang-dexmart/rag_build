@@ -511,7 +511,7 @@ class DemoEngine:
                     llm_text = None  # no reply parses -> infer_scope.decide asks back, as before S1
                 llm_s = time.perf_counter() - l0
                 # W1: no row printing on this path; s1_reply compares the groups by the claims' sentences
-                ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages, rows=False)
+                ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages, route="s1")
                 ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
             elif not route:
                 llm_s = 0.0

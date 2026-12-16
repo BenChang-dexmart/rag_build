@@ -1,24 +1,71 @@
 {
  "check1_switch_off": {
   "rows": 583,
-  "claim block re-rendered identical": 461,
-  "no claims (reply is a fixed wording)": 122,
-  "identical": 583
+  "regenerated": 542,
+  "identical": 542,
+  "carried over (unverified)": 41
  },
  "check1_mismatch_ids": [],
+ "check1_carried_over": {
+  "mvp3-241": "ask_product/s1_differ",
+  "mvp3-242": "ask_product/s1_differ",
+  "mvp3-246": "selection/s1_differ",
+  "mvp3-247": "selection/s1_differ",
+  "mvp3-248": "ask_product/s1_differ",
+  "mvp3-257": "ask_product/s1_differ",
+  "mvp3-258": "selection/s1_differ",
+  "mvp3-260": "ask_product/s1_differ",
+  "mvp3-264": "ask_product/s1_differ",
+  "mvp3-265": "ask_product/s1_differ",
+  "mvp3-266": "ask_product/s1_differ",
+  "mvp3-269": "ask_product/s1_differ",
+  "rd-001": "diagnosis/None",
+  "rd-002": "diagnosis/None",
+  "rd-004": "diagnosis/None",
+  "rd-005": "diagnosis/None",
+  "rd-013": "diagnosis/None",
+  "rd-020": "diagnosis/None",
+  "rd-032": "selection/s1_none",
+  "rd-033": "selection/s1_none",
+  "rd-034": "selection/s1_uncomparable",
+  "rd-035": "sizing/None",
+  "rd-036": "sizing/None",
+  "g3d-018": "diagnosis/None",
+  "g3d-020": "ask_product/s1_differ",
+  "g4d-018": "diagnosis/None",
+  "g5d-019": "ask_product/s1_differ",
+  "g5d-020": "ask_product/s1_differ",
+  "du-016": "selection/None",
+  "dp-050": "ask_product/s1_differ",
+  "dn-010": "ask_product/s1_differ",
+  "dn-011": "ask_product/s1_differ",
+  "dn-012": "selection/s1_differ",
+  "dn-013": "ask_product/s1_differ",
+  "dn-014": "ask_product/s1_differ",
+  "dn-016": "selection/s1_differ",
+  "dn-022": "finish/s1_same",
+  "dn-024": "finish/s1_same",
+  "dn-025": "finish/s1_same",
+  "dn-026": "finish/s1_same",
+  "do-017": "diagnosis/None"
+ },
  "check2_match": {
   "kept claims": 652,
   "table-row claims": 471,
-  "matched to one row with header": 449,
-  "fact replies changed": 321,
-  "further-step replies not covered (reply printed by reason.py)": 6,
+  "matched to one row with header": 420,
+  "one passage": 407,
+  "fact replies changed": 302,
+  "changed facts with unverified final": 6,
+  "multiple passages agree": 13,
   "S1 path replies (W1 off there, unchanged)": 4,
-  "match rate": 0.9533
+  "match rate": 0.8917
  },
  "check2_unmatched_reasons": {
+  "quote on several lines": 33,
   "empty column name": 7,
-  "quote on several lines": 9,
-  "no header row": 6
+  "source row ambiguous": 2,
+  "no header row": 6,
+  "no recorded passage match": 3
  },
  "check3_binding": {
   "tables": 1403,
@@ -48,8 +95,6 @@
   "marker lines match marker cells": 620
  },
  "check5_swap": {
-  "pass": 30,
-  "neighbour quote not unique (old path, not counted)": 2,
-  "no printable neighbour": 1
+  "pass": 30
  }
 }

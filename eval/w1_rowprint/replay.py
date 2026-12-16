@@ -4,8 +4,8 @@
   DEXRAG_MVP=3 python3 eval/w1_rowprint/replay.py [--run1 DIR]
 
 run1 stores each reply's kept claims (text, doc_id, pages, quote) but not the model's raw output or the dropped
-quotes, so the replay re-renders the kept claims only: the fact reply is <lead lines> + render(claims); the lead lines
-come from the gates and are left as stored. Outputs go to this folder (one JSON per check) and a summary to stdout.
+quotes or kept passage ordinals. Rebuild full final text from stored decisions and kept
+claims where possible. Require all compatible passages to agree on the same printable row.
 """
 from __future__ import annotations
 
@@ -24,8 +24,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("DEXRAG_MVP", "3")
-os.environ.pop("DEXRAG_ROWPRINT", None)
-os.environ.pop("DEXRAG_ONESERIES", None)  # W2 off too: check 1 replays both switches off
 
 import mvp4  # noqa: E402
 import mvp_index  # noqa: E402
@@ -46,6 +44,8 @@ def questions(ids: set[str]) -> dict[str, str]:
     """id -> question text from the eval question files; an id with two different texts stops the replay."""
     out: dict[str, set[str]] = collections.defaultdict(set)
     for f in glob.glob(str(ROOT / "eval" / "**" / "*.jsonl"), recursive=True):
+        if Path(f).name == "sheet_dev.jsonl" or Path(f).is_symlink():
+            continue
         for line in Path(f).read_text("utf-8").splitlines():
             try:
                 r = json.loads(line)
@@ -60,7 +60,7 @@ def questions(ids: set[str]) -> dict[str, str]:
 
 
 def s1_path(r: dict) -> bool:
-    """The reply came from the S1 per-group path, where answer() runs with rows=False (no row printing)."""
+    """The reply came from the S1 per-group path, where answer() uses the S1 route (no row printing)."""
     tr = r["fact"].get("trace") or {}
     return "s1" in tr or str(tr.get("gate") or "").startswith("s1_")
 
@@ -73,13 +73,67 @@ def kind(cls: list[dict]) -> str:
     return "concise" if len(cls) == 1 else "detailed"
 
 
-def with_rows(cls: list[dict]) -> list[dict]:
-    """The claims as W1's check() leaves them: a claim in scope carries its row (the same function check() calls)."""
-    out = []
-    for cl in cls:
-        row = mvp4.claim_row(cl["cite"], cl["quote"], cl["text"])
-        out.append(cl | {"row": row} if row else cl)
-    return out
+def rebuild_fact(question, fact, cls):
+    import infer_scope
+    import series_check
+
+    lg = mvp4.lang(question)
+    trace = fact["trace"]
+    gate = trace.get("gate")
+    if gate == "series_differs":
+        return series_check.ask_back(series_check.verdict(question), lg)
+    if gate in ("s1_differ", "s1_same"):
+        # Grouped claims with original passage ordinals are unavailable.
+        return None
+    if fact["status"] == "abstain":
+        return mvp4.ABSTAIN[lg]
+    if fact["status"] == "clarify":
+        return mvp4.CLARIFY[lg]
+    if not cls:
+        return None
+    body = mvp4.render(lg, cls, kind(cls))
+    if gate == "protocol":
+        return infer_scope.lead("+".join(trace["route"]), gate, lg) + "\n" + body
+    return body if gate is None else None
+
+
+def rebuild_final(question, r, cls=None):
+    import flow
+
+    fact = r["fact"]
+    choice = r["reply"]["flow"]["next"]
+    if choice in flow.FURTHER:
+        return None
+    text = rebuild_fact(question, fact, kept(fact["claims"]) if cls is None else cls)
+    if text is None:
+        return None
+    if choice == "finish":
+        return text
+    return flow.fixed(choice, question, fact | {"reply": text})["reply"]
+
+
+def bind(question, cl, passages):
+    """Replay only when every possible cited passage gives the same result."""
+    doc, a, b = cl["cite"]
+    q = mvp_index.ws(mvp4.retrieve.opened(cl["quote"]).replace("\\n", " "))
+    candidates = [c for c in passages if c["doc_id"] == doc and c["pages"][0] <= b and a <= c["pages"][-1]
+                  and mvp4.has(q, mvp_index.ws(mvp4.retrieve.with_printed(c["text"])))]
+    ids = [c["chunk_id"] for c in candidates]
+    if not candidates:
+        return cl, "no recorded passage match", ids
+    bound = []
+    for c in candidates:
+        trial = cl | {"passage": 1}
+        cite = mvp4.check(trial, [c], question, route="fact")
+        if not trial.get("row"):
+            _, why = mvp4.passage_row(c | {"text": mvp4.retrieve.with_printed(c["text"])}, q)
+            return cl, why or "outside W1", ids
+        if list(cite) != cl["cite"]:
+            return cl, "different citation", ids
+        bound.append(trial)
+    if any(x["row"] != bound[0]["row"] for x in bound):
+        return cl, "recorded passages disagree", ids
+    return bound[0], "", ids
 
 
 def table_line_hits(cl: dict) -> bool:
@@ -99,67 +153,64 @@ def main() -> int:
             rows.append((s, json.loads(line)))
     qs = questions({r["id"] for _, r in rows})
 
-    # check 1: switch off, every stored reply rebuilt byte for byte
+    os.environ.pop("DEXRAG_ONESERIES", None)
     switch(False)
     c1 = collections.Counter()
-    c1_bad, on_rows, changed = [], [], []
-    for s, r in rows:
-        lg = mvp4.lang(qs[r["id"]])
-        fact, final = r["fact"], r["reply"]
+    c1_bad, changed, pool, focus = [], [], [], []
+    carried = {}
+    for _, r in rows:
+        final = rebuild_final(qs[r["id"]], r)
         c1["rows"] += 1
-        if fact.get("status") != "answer" or not fact.get("claims"):
-            c1["no claims (reply is a fixed wording)"] += 1
-            on_rows.append((s, r, lg, None, None))
+        if final is None:
+            c1["carried over (unverified)"] += 1
+            carried[r["id"]] = r["reply"]["flow"]["next"] + "/" + str(r["fact"]["trace"].get("gate"))
             continue
-        cls = kept(fact["claims"])
-        block = mvp4.render(lg, cls, kind(cls))
-        if not fact["reply"].endswith(block):
+        c1["regenerated"] += 1
+        if final == r["reply"]["reply"]:
+            c1["identical"] += 1
+        else:
             c1_bad.append(r["id"])
-            continue
-        lead = fact["reply"][:len(fact["reply"]) - len(block)]
-        rebuilt_fact = lead + block
-        rebuilt_final = final["reply"] if final["reply"] != fact["reply"] else rebuilt_fact
-        if rebuilt_fact != fact["reply"] or rebuilt_final != final["reply"]:
-            c1_bad.append(r["id"])
-            continue
-        c1["claim block re-rendered identical"] += 1
-        on_rows.append((s, r, lg, lead, block))
-    c1["identical"] = c1["rows"] - len(c1_bad)
 
-    # checks 1 (on side) and 2: switch on, rows matched, replies that change
     switch(True)
-    c2 = collections.Counter()
-    reasons = collections.Counter()
-    for s, r, lg, lead, block in on_rows:
-        if block is None:
+    by_id = {c["chunk_id"]: c for c in mvp4.retrieve.load_chunks()}
+    c2, reasons = collections.Counter(), collections.Counter()
+    for s, r in rows:
+        fact, question = r["fact"], qs[r["id"]]
+        if not fact.get("claims"):
             continue
         if s1_path(r):
             c2["S1 path replies (W1 off there, unchanged)"] += 1
             continue
-        cls = kept(r["fact"]["claims"])
-        for cl in cls:
+        passages = [mvp4.passage(cid, by_id) for cid in fact["trace"]["chunk_ids"]]
+        cls, sources = [], []
+        for cl in kept(fact["claims"]):
             c2["kept claims"] += 1
+            checked, why, ids = bind(question, cl, passages)
+            cls.append(checked)
+            sources.append(ids)
             if not table_line_hits(cl):
                 continue
             c2["table-row claims"] += 1
-            row, why = mvp4.table_row(cl["cite"][0], cl["cite"][1], cl["cite"][2], cl["quote"])
-            if mvp4.formulas(cl["text"]):
-                why = "sentence writes a formula"
-                row = None
-            if row:
+            if checked.get("row"):
                 c2["matched to one row with header"] += 1
+                c2["one passage" if len(ids) == 1 else "multiple passages agree"] += 1
+                pool.append((r["id"], cl, checked["row"]))
             else:
                 reasons[why] += 1
-        new_block = mvp4.render(lg, with_rows(cls), kind(cls))
-        new_fact = lead + new_block
-        final = r["reply"]["reply"]
-        further = final != r["fact"]["reply"]
-        new_final = final.replace(block, new_block) if further else new_fact
-        if new_fact != r["fact"]["reply"]:
+        new_fact = rebuild_fact(question, fact, cls)
+        new_final = rebuild_final(question, r, cls)
+        if new_fact != fact["reply"]:
             c2["fact replies changed"] += 1
-            if further and block not in final:
-                c2["further-step replies not covered (reply printed by reason.py)"] += 1
-            changed.append({"set": s, "id": r["id"], "before": final, "after": new_final})
+            if new_final is None:
+                c2["changed facts with unverified final"] += 1
+            changed.append({"set": s, "id": r["id"], "before": r["reply"]["reply"], "after": new_final})
+        if r["id"] in FOCUS:
+            focus.append({"id": r["id"], "matching_passages": sources,
+                          "claims": [{"quote": cl["quote"], "cite": cl["cite"],
+                                      "row_line": cl["row"]["line"] + 1 if cl.get("row") else None,
+                                      "source_row": mvp4.src_lines(cl["cite"][0])[cl["row"]["line"]][2]
+                                      if cl.get("row") else None} for cl in cls],
+                          "reply_off": fact["reply"], "reply_on": new_fact})
     c2["match rate"] = round(c2["matched to one row with header"] / c2["table-row claims"], 4)
     (HERE / "replay_on_changed.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in changed), "utf-8")
 
@@ -202,7 +253,7 @@ def main() -> int:
                     sep = "｜" if lg == "zh" else " | "
                     head = row["title"] + (f"（{row['applies']}）" if row["applies"] else "")
                     want = sep.join([head] + [(f"{h}={v}" if h else v) for h, v in zip(tab["names"], cells) if v]
-                                    + tab["notes"]) + f"（{mvp4.where(lg, *cite)}）"
+                                    + row["notes"]) + f"（{mvp4.where(lg, *cite)}）"
                     # the printed cells, in column order, are the source line (no value lost, added or moved), and the
                     # line is title, then each non-empty cell right after its own column name, then the table notes
                     ok = (first == want and bool(row["title"]) and first.startswith(row["title"])
@@ -257,19 +308,11 @@ def main() -> int:
          "wrongly marked / missing", "rows": sample}, ensure_ascii=False, indent=1), "utf-8")
 
     # check 5: neighbour-row swap on 30 kept claims in scope
-    pool = []
-    for s, r, lg, lead, block in on_rows:
-        if block is None or s1_path(r):
-            continue
-        for cl in kept(r["fact"]["claims"]):
-            if mvp4.claim_row(cl["cite"], cl["quote"], cl["text"]):
-                pool.append((r["id"], cl))
     random.Random(SEED).shuffle(pool)
     c5, swaps = collections.Counter(), []
-    for qid, cl in pool:
+    for qid, cl, row in pool:
         if c5["pass"] + c5["fail"] == 30:
             break
-        row = mvp4.claim_row(cl["cite"], cl["quote"], cl["text"])
         doc = row["doc"]
         tab_rows = next(t["rows"] for t in mvp4.row_tables(doc).values() if row["line"] in t["rows"])
         k = tab_rows.index(row["line"])
@@ -287,7 +330,11 @@ def main() -> int:
         theirs = [mvp_index.ws(x) for x in lookup_v3.cells(sl[nb][2])]
         cols = [j for j, x in enumerate(own) if x and mvp4._bounded(x, q)]
         nquote = " ".join(theirs[j] for j in cols if j < len(theirs) and theirs[j]) or sl[nb][1]
-        swapped = mvp4.claim_row([doc, *nrow["pages"]], nquote, cl["text"])
+        passage = {"doc_id": doc, "pages": nrow["pages"],
+                   "text": "\n".join(sl[i][2] for i in tab_rows if sl[i][0] in nrow["pages"])}
+        trial = dict(quote=nquote, text=cl["text"], passage=1)
+        mvp4.check(trial, [passage], qs[qid], route="fact")
+        swapped = trial.get("row")
         if swapped is None:  # the neighbour's text is on another line of those pages too: W1 leaves it to the old path
             c5["neighbour quote not unique (old path, not counted)"] += 1
             continue
@@ -303,22 +350,11 @@ def main() -> int:
     (HERE / "swap30.json").write_text(json.dumps(swaps, ensure_ascii=False, indent=1), "utf-8")
 
     # check 6: ds2-001, ds3-018
-    focus = []
-    for s, r, lg, lead, block in on_rows:
-        if r["id"] not in FOCUS:
-            continue
-        cls = with_rows(kept(r["fact"]["claims"]))
-        switch(True)
-        on = lead + mvp4.render(lg, cls, kind(cls))
-        focus.append({"id": r["id"], "chunk_ids": r["fact"]["trace"]["chunk_ids"],
-                      "claims": [{"quote": cl["quote"], "cite": cl["cite"], "row_line": cl["row"]["line"] + 1 if cl.get("row") else None,
-                                  "source_row": mvp4.src_lines(cl["cite"][0])[cl["row"]["line"]][2] if cl.get("row") else None}
-                                 for cl in cls],
-                      "reply_off": r["fact"]["reply"], "reply_on": on})
     (HERE / "focus_ds2-001_ds3-018.json").write_text(json.dumps(focus, ensure_ascii=False, indent=1), "utf-8")
     switch(False)
 
-    summary = {"check1_switch_off": dict(c1), "check1_mismatch_ids": c1_bad, "check2_match": dict(c2),
+    summary = {"check1_switch_off": dict(c1), "check1_mismatch_ids": c1_bad,
+               "check1_carried_over": carried, "check2_match": dict(c2),
                "check2_unmatched_reasons": dict(reasons), "check3_binding": dict(c3),
                "check3b_vs_lookup_v3": dict(c3b),
                "check3_excluded_tables": len(excluded),
@@ -328,7 +364,12 @@ def main() -> int:
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     for f in focus:
         print(f"--- {f['id']}\nOFF:\n{f['reply_off']}\nON:\n{f['reply_on']}")
-    return 0 if not c1_bad and not broken else 1
+    ok = (not c1_bad and not broken and c1["regenerated"] == c1["rows"] == 583
+          and c2["matched to one row with header"] >= 0.95 * c2["table-row claims"]
+          and c4["marker lines match marker cells"] == c4["marker rows"]
+          and c5["pass"] == 30 and len(focus) == len(FOCUS)
+          and all(cl["row_line"] for f in focus for cl in f["claims"]))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
