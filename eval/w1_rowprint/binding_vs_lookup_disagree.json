@@ -1,0 +1,850 @@
+[
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00589",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0503 0000h"
+   ],
+   [
+    "Description",
+    "Toggle bit not alternated."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0503 0000h"
+   ],
+   [
+    "Description",
+    "Toggle bit not alternated."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00590",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0504 0000h"
+   ],
+   [
+    "Description",
+    "SDO protocol timed out."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0504 0000h"
+   ],
+   [
+    "Description",
+    "SDO protocol timed out."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00591",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0504 0001h"
+   ],
+   [
+    "Description",
+    "Client/server command specifier not valid or unknown."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0504 0001h"
+   ],
+   [
+    "Description",
+    "Client/server command specifier not valid or unknown."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00592",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0504 0002h"
+   ],
+   [
+    "Description",
+    "Invalid block size (block mode only)."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0504 0002h"
+   ],
+   [
+    "Description",
+    "Invalid block size (block mode only)."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00593",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0504 0003h"
+   ],
+   [
+    "Description",
+    "Invalid sequence number (block mode only)."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0504 0003h"
+   ],
+   [
+    "Description",
+    "Invalid sequence number (block mode only)."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00594",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0504 0004h"
+   ],
+   [
+    "Description",
+    "CRC error (block mode only)."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0504 0004h"
+   ],
+   [
+    "Description",
+    "CRC error (block mode only)."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00595",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0504 0005h"
+   ],
+   [
+    "Description",
+    "Out of memory."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0504 0005h"
+   ],
+   [
+    "Description",
+    "Out of memory."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00596",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0601 0000h"
+   ],
+   [
+    "Description",
+    "Unsupported access to an object."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0601 0000h"
+   ],
+   [
+    "Description",
+    "Unsupported access to an object."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00597",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0601 0001h"
+   ],
+   [
+    "Description",
+    "Attempt to read a write only object."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0601 0001h"
+   ],
+   [
+    "Description",
+    "Attempt to read a write only object."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00598",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0601 0002h"
+   ],
+   [
+    "Description",
+    "Attempt to write a read only object."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0601 0002h"
+   ],
+   [
+    "Description",
+    "Attempt to write a read only object."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 16,
+  "id": "L00599",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0602 0000h"
+   ],
+   [
+    "Description",
+    "Object does not exist in the object dictionary."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0602 0000h"
+   ],
+   [
+    "Description",
+    "Object does not exist in the object dictionary."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00600",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0604 0041h"
+   ],
+   [
+    "Description",
+    "Object cannot be mapped to the PDO."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0604 0041h"
+   ],
+   [
+    "Description",
+    "Object cannot be mapped to the PDO."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00601",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0604 0042h"
+   ],
+   [
+    "Description",
+    "The number and length of the objects to be mapped would exceed PDO length."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0604 0042h"
+   ],
+   [
+    "Description",
+    "The number and length of the objects to be mapped would exceed PDO length."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00602",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0604 0043h"
+   ],
+   [
+    "Description",
+    "General parameter incompatibility reason."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0604 0043h"
+   ],
+   [
+    "Description",
+    "General parameter incompatibility reason."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00603",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0604 0047h"
+   ],
+   [
+    "Description",
+    "General internal incompatibility in the device."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0604 0047h"
+   ],
+   [
+    "Description",
+    "General internal incompatibility in the device."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00604",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0606 0000h"
+   ],
+   [
+    "Description",
+    "Access failed due to an hardware error."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0606 0000h"
+   ],
+   [
+    "Description",
+    "Access failed due to an hardware error."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00605",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0607 0010h"
+   ],
+   [
+    "Description",
+    "Data type does not match, length of service parameter does not match"
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0607 0010h"
+   ],
+   [
+    "Description",
+    "Data type does not match, length of service parameter does not match"
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00606",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0607 0012h"
+   ],
+   [
+    "Description",
+    "Data type does not match, length of service parameter too high"
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0607 0012h"
+   ],
+   [
+    "Description",
+    "Data type does not match, length of service parameter too high"
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00607",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0607 0013h"
+   ],
+   [
+    "Description",
+    "Data type does not match, length of service parameter too low"
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0607 0013h"
+   ],
+   [
+    "Description",
+    "Data type does not match, length of service parameter too low"
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00608",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0609 0011h"
+   ],
+   [
+    "Description",
+    "Sub-index does not exist."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0609 0011h"
+   ],
+   [
+    "Description",
+    "Sub-index does not exist."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00609",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0609 0030h"
+   ],
+   [
+    "Description",
+    "Invalid value for parameter (download only)."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0609 0030h"
+   ],
+   [
+    "Description",
+    "Invalid value for parameter (download only)."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00610",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0609 0031h"
+   ],
+   [
+    "Description",
+    "Value of parameter written too high (download only)."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0609 0031h"
+   ],
+   [
+    "Description",
+    "Value of parameter written too high (download only)."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00611",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0609 0032h"
+   ],
+   [
+    "Description",
+    "Value of parameter written too low (download only)."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0609 0032h"
+   ],
+   [
+    "Description",
+    "Value of parameter written too low (download only)."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00612",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0609 0036h"
+   ],
+   [
+    "Description",
+    "Maximum value is less than minimum value."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0609 0036h"
+   ],
+   [
+    "Description",
+    "Maximum value is less than minimum value."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00613",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "060A 0023h"
+   ],
+   [
+    "Description",
+    "Resource not available: SDO connection"
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "060A 0023h"
+   ],
+   [
+    "Description",
+    "Resource not available: SDO connection"
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00614",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0800 0000h"
+   ],
+   [
+    "Description",
+    "General error"
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0800 0000h"
+   ],
+   [
+    "Description",
+    "General error"
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00615",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0800 0020h"
+   ],
+   [
+    "Description",
+    "Data cannot be transferred or stored to the application."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0800 0020h"
+   ],
+   [
+    "Description",
+    "Data cannot be transferred or stored to the application."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00616",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0800 0021h"
+   ],
+   [
+    "Description",
+    "Data cannot be transferred or stored to the application because of local control."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0800 0021h"
+   ],
+   [
+    "Description",
+    "Data cannot be transferred or stored to the application because of local control."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00617",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0800 0022h"
+   ],
+   [
+    "Description",
+    "Data cannot be transferred or stored to the application because of the present device state."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0800 0022h"
+   ],
+   [
+    "Description",
+    "Data cannot be transferred or stored to the application because of the present device state."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00618",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0800 0023h"
+   ],
+   [
+    "Description",
+    "Object dictionary dynamic generation fails or no object dictionary is present (e.g.object dictionary is generated from file and generation fails because of an file error)."
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0800 0023h"
+   ],
+   [
+    "Description",
+    "Object dictionary dynamic generation fails or no object dictionary is present (e.g.object dictionary is generated from file and generation fails because of an file error)."
+   ]
+  ]
+ },
+ {
+  "doc": "canopen-en",
+  "page": 17,
+  "id": "L00619",
+  "lookup": [
+   [
+    "Abort<br>code",
+    "0800 0024h"
+   ],
+   [
+    "Description",
+    "0800 0024h No data available"
+   ]
+  ],
+  "w1": [
+   [
+    "Abort code",
+    "0800 0024h"
+   ],
+   [
+    "Description",
+    "0800 0024h No data available"
+   ]
+  ]
+ },
+ {
+  "doc": "m1-um-zh",
+  "page": 17,
+  "id": "L05235",
+  "lookup": [
+   [
+    "ID",
+    "02-25"
+   ],
+   [
+    "欄位名稱",
+    "油門類型"
+   ],
+   [
+    "暫存器（十六進位） / EEP",
+    "0218h"
+   ],
+   [
+    "暫存器（十六進位） / RAM",
+    "3E18h"
+   ],
+   [
+    "描述",
+    "0: Single-ended 1: Single-ended reverse 2: Wig-wag 3: Wig-wag reverse 4: Unipolar"
+   ],
+   [
+    "預設",
+    "0"
+   ],
+   [
+    "生效",
+    "C"
+   ],
+   [
+    "生效[手冊疑似錯誤：表頭錯誤（照印）]",
+    "S/D"
+   ]
+  ],
+  "w1": [
+   [
+    "ID",
+    "02-25"
+   ],
+   [
+    "欄位名稱",
+    "油門類型"
+   ],
+   [
+    "暫存器（十六進位） / EEP",
+    "0218h"
+   ],
+   [
+    "暫存器（十六進位） / RAM",
+    "3E18h"
+   ],
+   [
+    "描述",
+    "0: Single-ended 1: Single-ended reverse 2: Wig-wag 3: Wig-wag reverse 4: Unipolar"
+   ],
+   [
+    "預設",
+    "0"
+   ],
+   [
+    "生效 (1)",
+    "C"
+   ],
+   [
+    "生效 (2)",
+    "S/D"
+   ]
+  ]
+ }
+]

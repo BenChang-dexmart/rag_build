@@ -704,11 +704,14 @@ def computed_release(claim: dict, number_text: str, quote: str, question: str, k
     return done if keep(rest) else None
 
 
-def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int, int] | str:
+def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
     and 13 bits are one unit), or a value of the cited passage's own section heading (section_numbers).
-    The pages are the single page that holds the quote, else the chunk pages it spans."""
+    The pages are the single page that holds the quote, else the chunk pages it spans.
+    Only ordinary facts can replace the sentence with a manual row. S1 compares model
+    sentences and reasoning generates new facts, so both keep numerical validation."""
+    claim.pop("row", None)  # only the checker can supply this metadata
     if not 1 <= claim["passage"] <= len(chunks):
         return "passage out of range"
     c = chunks[claim["passage"] - 1]
@@ -730,6 +733,14 @@ def check(claim: dict, chunks: list[dict], question: str = "") -> tuple[str, int
         if FACT4_HEADING and numbers and numbers <= heading_numbers(quote):
             return cite_of(c, quote, claim["text"])
         return "quote is a heading"
+    if route == "fact" and rowprint_on() and not formulas(claim["text"]):
+        row, _ = passage_row(c, quote)
+        if row:
+            # W0 retains the raw model output in the server trace. No consumer
+            # of the checked claim can display the unchecked sentence.
+            claim["row"] = row
+            claim["text"] = row_text(lang(question), row)
+            return row["doc"], *row["pages"]
     in_q = {plural_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
     in_q |= {m[0].lower() for m in HEX_RX.finditer(question)}
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
@@ -828,7 +839,8 @@ def best_page(doc: str, hit: list[int], quote: str, text: str) -> int:
     return max(hit, key=lambda p: (score(p), -hit.index(p)))
 
 
-def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
+def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact") -> dict:
+    """S1 compares groups by checked sentences and calls with route='s1'."""
     lg = lang(q["question"])
     if chunks is None:
         return {"status": "clarify", "reply": CLARIFY[lg], "claims": [], "dropped": []}
@@ -839,7 +851,7 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None) -> dict:
         o, claims = None, []
     kept, dropped = [], []
     for cl in claims:
-        r = check(cl, chunks, q["question"])
+        r = check(cl, chunks, q["question"], route=route)
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
     kept, superseded = filter_revisions(kept, lg)
     dropped.extend(superseded)
@@ -963,28 +975,32 @@ def newer_flagged(doc: str, newer: str, pages: str, tag: str) -> bool:
     return any(tag in raw and re.search(r"\[(手冊疑似錯誤|待確認)", raw) for p, _, raw in src_lines(d) if p in ps)
 
 
-def notes(lg: str, claim: dict, pair_keys: dict | None = None) -> list[str]:
+def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: int | None = None) -> list[str]:
     """Notices for the annotations on the source line that holds the claim's quote, that the quote leaves out, and that
     concern what the claim states (adviser review 2026-11-02: a row's note may be about another column).
     Decision 25 notice templates follow the question's lg; values stay as printed (PM 2026-11-07).
     """
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
     doc = claim["cite"][0]
-    page, line, lines = annotation_line(claim)
-    said = q + " " + claim.get("text", "")
+    if source_index is None:
+        page, line, lines = annotation_line(claim)
+    else:
+        page, _, line = src_lines(doc)[source_index]
+        lines = [line]
+    said = q + " " + (row_text(lg, claim["row"]) if claim.get("row") else claim.get("text", ""))
     own = (re.search(r"-(en|zh)$", doc) or [None, None])[1]
     newer = NEWER.get(re.sub(r"-(en|zh)$", "", doc))
     older_side = bool(newer) and own is not None and own != newer
     pair_seen = any("[中英版不一致" in x for x in lines)
     out = []
     for m in TAG_RX.finditer(line):
-        if m[0] in claim["quote"] and m[1] != "中英版不一致":
+        if not claim.get("row") and m[0] in claim["quote"] and m[1] != "中英版不一致":
             continue
         p = PAIR_RX.match(m.group(2)) if m.group(1) == "中英版不一致" else None
         if p:
             v = {p[1]: (p[2], p[3]), p[4]: (p[5], p[6])}
             if v.keys() == {"zh", "en"}:
-                if not any(related(v[k][1], said) or len(q) >= 8 and q in mvp_index.ws(v[k][1])  # the note quotes the quote
+                if source_index is None and not any(related(v[k][1], said) or len(q) >= 8 and q in mvp_index.ws(v[k][1])  # the note quotes the quote
                            for k in ([own] if own else v) if not ABSENT_RX.search(v[k][1])):
                     continue
                 if newer and own == newer:
@@ -1001,9 +1017,9 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None) -> list[str]:
                 else:
                     out.append(NOTE[lg]["pair"].format(**{k: side(lg, doc, k, *v[k]) for k in v}))
                 continue
-            if not NUM_RX.findall(m.group(2)) or related(m.group(2), said):
+            if source_index is not None or not NUM_RX.findall(m.group(2)) or related(m.group(2), said):
                 out.append(NOTE[lg]["手冊不一致"])
-        elif not NUM_RX.findall(m.group(2)) or related(m.group(2), said) or on_quote(line, m.start(), q):
+        elif source_index is not None or not NUM_RX.findall(m.group(2)) or related(m.group(2), said) or on_quote(line, m.start(), q):
             r = ruling(doc, page, m.group(1), m.group(2), line)
             out.append(NOTE[lg]["ai" if r and r["state"] == "VERIFIED_DOCUMENT_FACT" else "ai_inferred"].format(r[lg].rstrip("。. ")) if r else
                        NOTE[lg]["手冊不一致" if m.group(1) == "中英版不一致" else m.group(1)])
@@ -1126,7 +1142,18 @@ def claim_notices(lg: str, cl: dict) -> list[tuple]:
     """(de-duplication key, text) of every notice for one claim: its decision 25 notes and its revision notices.
     A reply prints each key once (render(), and the further steps in reason.py)."""
     pair_keys = {}
-    notices = notes(lg, cl, pair_keys)
+    if row := cl.get("row"):
+        # A split row can have annotations on either page. Read each exact
+        # source line, even if the narrow quote also occurs in another table.
+        notices = []
+        for i in row["lines"]:
+            notices.extend(notes(lg, cl, pair_keys, source_index=i))
+        for note in row.get("table_notes", []):
+            key = ("table_note", row["doc"], row["table"], note)
+            pair_keys[note] = key
+            notices.append(note)
+    else:
+        notices = notes(lg, cl, pair_keys)
     for entry in cl.get("revision_notices", []):
         if isinstance(entry, str):  # Historical stored replies used plain strings.
             notices.append(entry)
@@ -1145,6 +1172,8 @@ def render(lg: str, kept: list[dict], kind: str = "detailed") -> str:
     """Every claim with its page and the notices for annotations its quote leaves out (each once). PH-10 layout only:
     concise puts the claims in one paragraph and the notices under it; detailed numbers the claims, one per line,
     each followed by its notices. The claims and notices are the same either way."""
+    if any(cl.get("row") for cl in kept):
+        return render_rows(lg, kept, kind)
     seen, body, extra = set(), [], []
     for i, cl in enumerate(kept, 1):
         line = f"{cl['text']}（{where(lg, *cl['cite'])}）"
@@ -1153,6 +1182,208 @@ def render(lg: str, kept: list[dict], kind: str = "detailed") -> str:
             if key not in seen:
                 seen.add(key)
                 (extra if kind == "concise" else body).append(n)
+    return "\n".join([("" if lg == "zh" else " ").join(body) if kind == "concise" else "\n".join(body)] + extra)
+
+
+# W1 (docs/briefs/2026-12-15/fable-gate3-pivot.md 三, 五): a claim whose quote is one data row of one table with a
+# matching header is shown as that row, printed by code from the manual (title, the series it applies to, 欄名=值,
+# the notes under the table, in-row marker cells verbatim on their own line); the model's sentence is not shown and the
+# number check does not run on it. Anything else takes the path before W1. Off unless DEXRAG_ROWPRINT=1.
+def rowprint_on() -> bool:
+    """Read at call time, as s1_on()."""
+    return os.environ.get("DEXRAG_ROWPRINT", "0") == "1"
+
+
+ROW_MARKERS = (("reserved", re.compile(r"reserved|保留|預留", re.I)),
+               ("unsupported", re.compile(r"not\s+supported|unsupported|不支援", re.I)),
+               ("na", re.compile(r"not\s+applicable|不適用|(?<![A-Za-z])N/A(?![A-Za-z])", re.I)))
+
+
+def row_cell(cell: str) -> str:
+    """A cell as printed: corpus notes dropped (claim_notices reads them from the source line), <br> and runs of
+    spaces read as one space, \\| as |."""
+    return " ".join(retrieve.NOTE_RX.sub("", cell).replace("<br>", " ").replace(r"\|", "|").split())
+
+
+def row_markers(cells: list[str]) -> list[tuple[str, str]]:
+    """(kind, cell) of each cell holding a reserved / not supported / not applicable marker, the cell verbatim."""
+    return [(kind, c) for c in cells if (kind := next((k for k, rx in ROW_MARKERS if rx.search(c)), None))]
+
+
+@functools.cache
+def row_tables(doc: str) -> dict[int, dict]:
+    """Table identity (table_rows) -> {title, header, names, problem, notes}. title: the last heading above the table's
+    first row (its section number once, shown_section); header: the cells of its first header row; names: the header
+    with a repeated name numbered; problem: why its rows cannot be printed as 欄名=值 ('' when they can): no header
+    row, an empty column name past the first column (a first column with no name is the row label, printed alone), or
+    a Bit / Upper / Lower sub-header row inside the table; notes: the note lines right under the table
+    (lookup_v3.NOTE_LINE)."""
+    import lookup_v3
+    sl, out = src_lines(doc), {}
+    for i, page, t, is_head, _ in table_rows(doc):
+        e = out.setdefault(t, {"first": i, "last": i, "header": None, "rows": []})
+        e["last"] = i
+        if is_head and e["header"] is None:
+            e["header"] = [row_cell(c) for c in lookup_v3.cells(sl[i][2])]
+        elif not is_head:
+            e["rows"].append(i)
+    for t, e in out.items():
+        e["title"] = shown_section(next((mvp_index.ws(raw.lstrip("#")) for _, _, raw in reversed(sl[:e["first"]])
+                                         if raw.startswith("#")), ""))
+        head = e["header"]
+        e["names"] = lookup_v3.numbered(head) if head else None  # Data (1) … Data (8), as block() shows them (DA-07)
+        if head is None:
+            e["problem"] = "no header row"
+        elif not all(head[1:]):
+            e["problem"] = "empty column name"
+        elif any(_subheader({"row": lookup_v3.cells(sl[i][2])}) for i in e["rows"]):
+            e["problem"] = "sub-header row"
+        else:
+            e["problem"] = ""
+        j, notes = e["last"] + 1, []
+        while j < len(sl) and (not sl[j][2].strip() or re.fullmatch(r"<!-- page \d+ -->", sl[j][2].strip())):
+            j += 1
+        while j < len(sl) and sl[j][2].strip() and lookup_v3.NOTE_LINE.match(sl[j][2].strip()):
+            notes.append(sl[j][2])
+            j += 1
+        e["notes"] = notes
+    return out
+
+
+def _bounded(q: str, text: str) -> bool:
+    """q in text as whole tokens: '5 6 0 1' is not in '15 6 0 10'. Spaces next to a Chinese character are dropped on
+    both sides first, as has()."""
+    rx = lambda s: re.compile(r"(?<![0-9A-Za-z])" + re.escape(s) + r"(?![0-9A-Za-z])")
+    return bool(rx(q).search(text) or rx(CJK_SPACE.sub("", q)).search(CJK_SPACE.sub("", text)))
+
+
+def passage_row(c: dict, quote: str) -> tuple[dict | None, str]:
+    """Bind the already validated, normalized quote to its unique passage line.
+    Resolve that complete pipe row to source metadata, never search pages for
+    another occurrence of the quote. Keep cell boundaries in the identity."""
+    # with_printed repeats unchanged lines. Compare raw hits before cell normalization.
+    hits = list(dict.fromkeys(line for line in c["text"].splitlines() if has(quote, mvp_index.ws(line))))
+    if len(hits) != 1:
+        return None, "quote on several lines" if hits else "quote not on one line"
+    if not (hits[0].strip().startswith("|") and hits[0].strip().endswith("|")):
+        return None, "not a table row"
+
+    import lookup_v3
+
+    def identity(line):
+        return tuple(mvp_index.ws(cell) for cell in lookup_v3.cells(line))
+
+    target = identity(hits[0])
+    doc = c["doc_id"]
+    indices = [i for i, (page, _, raw) in enumerate(src_lines(doc))
+               if c["pages"][0] <= page <= c["pages"][-1] and raw.strip().startswith("|")
+               and identity(raw) == target]
+    if len(indices) != 1:
+        return None, "source row ambiguous" if indices else "source row missing"
+    return row_at(doc, indices[0])
+
+
+def table_row(doc: str, a: int, b: int, quote: str) -> tuple[dict | None, str]:
+    """Corpus inspection only. A page lookup cannot authorize bypassing check()."""
+    q = mvp_index.ws(retrieve.opened(quote).replace("\\n", " "))
+    if not q:
+        return None, "empty quote"
+    hits = [i for i, (p, norm, _) in enumerate(src_lines(doc)) if a <= p <= b and norm and _bounded(q, norm)]
+    if len(hits) != 1:
+        return None, "quote not on one line" if not hits else "quote on several lines"
+    return row_at(doc, hits[0])
+
+
+NOTE_LABEL = re.compile(r"^(?:notes?\b|備?註)\s*[:：]?\s*", re.I)
+FOOTNOTE = re.compile(r"(?:\*+|※+)\d*|\(\d+\)")
+
+
+def row_at(doc: str, i: int) -> tuple[dict | None, str]:
+    """Source line i printed as a row, or (None, why not): it must be a data row of a table without a row_tables
+    problem, with as many cells as the header and a non-empty first cell. A row the PDF splits across a page break
+    (split_row) is printed whole: both pieces, cell by cell (lookup_v3._cell, as the Lookup rows join them)."""
+    import lookup_v3
+    import scope
+    rows = [r for r in table_rows(doc) if not r[3]]
+    k = next((n for n, r in enumerate(rows) if r[0] == i), None)
+    if k is None:
+        return None, "header row" if any(r[0] == i for r in table_rows(doc)) else "not a table row"
+    tab = row_tables(doc)[rows[k][2]]
+    if tab["problem"]:
+        return None, tab["problem"]
+    sl = src_lines(doc)
+    pa, pb = split_row(doc, rows[k][1], sl[i][1])
+    pieces = [rows[k]]
+    if pa != pb:  # the other piece is the data row next to this one, on the other page, in the same table
+        other = rows[k + 1] if rows[k][1] == pa else rows[k - 1]
+        if other[2] != rows[k][2]:
+            return None, "row split across tables"
+        pieces = sorted([rows[k], other])
+    parts = [[row_cell(c) for c in lookup_v3.cells(sl[r[0]][2])] for r in pieces]
+    if any(len(p) != len(tab["header"]) for p in parts):
+        return None, "cells differ from header"
+    cells = [row_cell(functools.reduce(lookup_v3._cell, col)) for col in zip(*parts)]
+    if not cells[0]:
+        return None, "empty key cell"
+    applies = scope.label({"chunk_id": "L", "doc_id": doc, "pages": [pa, pa], "section_title": tab["title"]},
+                          chapter=True)
+    markers = {m.group() for cell in cells for m in FOOTNOTE.finditer(cell)}
+    attached, general = [], []
+    for note in tab["notes"]:
+        body = NOTE_LABEL.sub("", note.lstrip())
+        if not body:
+            continue
+        marker = FOOTNOTE.match(body)
+        if not marker:
+            general.append(note)
+        elif marker.group() in markers:
+            attached.append(note)
+    return {"doc": doc, "line": pieces[0][0], "lines": [r[0] for r in pieces], "page": pa, "pages": [pa, pb],
+            "title": tab["title"], "applies": applies,
+            "pairs": [[h, v] for h, v in zip(tab["names"], cells) if v], "notes": attached,
+            "table": rows[k][2], "table_notes": general,
+            "markers": [[k, c] for k, c in row_markers(cells)]}, ""
+
+
+def row_text(lg: str, row: dict) -> str:
+    """The row on one line, without its page: what a further step (reason.py) reads and prints for the claim."""
+    return row_line(lg, row, None).replace("\n", "；" if lg == "zh" else "; ")
+
+
+def row_line(lg: str, row: dict, cite: list | None) -> str:
+    """One printed row: title（applies）｜欄名=值｜…｜notes（page）, then one line per in-row marker: the marker cell
+    exactly as printed (row_cell), with no label or translation of ours (operator 2026-12-15: by the manual text only)."""
+    sep = "｜" if lg == "zh" else " | "
+    head = row["title"] + (f"（{row['applies']}）" if row["applies"] else "")
+    parts = [x for x in [head] if x] + [f"{h}={v}" if h else v for h, v in row["pairs"]] + row["notes"]
+    lines = [sep.join(parts) + (f"（{where(lg, *cite)}）" if cite else "")]
+    lines += [cell for _kind, cell in row["markers"]]
+    return "\n".join(lines)
+
+
+def render_rows(lg: str, kept: list[dict], kind: str) -> str:
+    """render() with W1: a claim carrying a row is shown as row_line; a row two claims quote is shown once (its
+    notices still come from both). The numbering counts the lines shown."""
+    shown, lines = set(), []
+    for cl in kept:
+        r = cl.get("row")
+        if r and (r["doc"], r["line"]) in shown:
+            lines.append((cl, None))
+            continue
+        if r:
+            shown.add((r["doc"], r["line"]))
+        lines.append((cl, row_line(lg, r, cl["cite"]) if r else f"{cl['text']}（{where(lg, *cl['cite'])}）"))
+    n = sum(line is not None for _, line in lines)
+    seen, body, extra, i = set(), [], [], 0
+    for cl, line in lines:
+        if line is not None:
+            i += 1
+            body.append(line if kind == "concise" or n == 1 else f"{i}. {line}")
+        for key, note in claim_notices(lg, cl):
+            if key not in seen:
+                seen.add(key)
+                table_note = isinstance(key, tuple) and key[0] == "table_note"
+                (extra if kind == "concise" or table_note else body).append(note)
     return "\n".join([("" if lg == "zh" else " ").join(body) if kind == "concise" else "\n".join(body)] + extra)
 
 

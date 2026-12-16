@@ -1,0 +1,66 @@
+{
+ "check1_switch_off": {
+  "rows": 583,
+  "claim block re-rendered identical": 461,
+  "no claims (reply is a fixed wording)": 122,
+  "identical": 583
+ },
+ "check1_mismatch_ids": [],
+ "check2_match": {
+  "kept claims": 652,
+  "table-row claims": 471,
+  "matched to one row with header": 449,
+  "fact replies changed": 321,
+  "further-step replies not covered (reply printed by reason.py)": 6,
+  "S1 path replies (W1 off there, unchanged)": 4,
+  "match rate": 0.9533
+ },
+ "check2_unmatched_reasons": {
+  "empty column name": 7,
+  "quote on several lines": 9,
+  "no header row": 6
+ },
+ "check3_binding": {
+  "tables": 1403,
+  "tables printable": 1332,
+  "data rows": 12293,
+  "rows printed": 11874,
+  "row excluded: empty key cell": 380,
+  "row excluded: row split across tables": 1,
+  "second piece of a split row (printed with the first)": 38,
+  "printed rows breaking the invariant": 0,
+  "rows with a marker regex hit left on the old path (excluded tables or rows)": 15
+ },
+ "check3b_vs_lookup_v3": {
+  "rows compared": 5072,
+  "same pairs": 5040,
+  "lookup row not printed by W1": 17,
+  "different pairs": 32
+ },
+ "check3_excluded_tables": 71,
+ "check3_excluded_by_problem": {
+  "no header row": 25,
+  "empty column name": 45,
+  "sub-header row": 1
+ },
+ "check4_markers": {
+  "marker rows": 620,
+  "marker lines match marker cells": 620
+ },
+ "check5_swap": {
+  "pass": 30,
+  "neighbour quote not unique (old path, not counted)": 2,
+  "no printable neighbour": 1
+ }
+}
+--- ds2-001
+OFF:
+1. D 版 DEV 驅動器在 SW2-1 撥 ON、SW2-2 撥 OFF 時，軸 1 的通訊 ID 為 5。（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 4 頁）
+2. D 版 DEV 驅動器在 SW2-1 撥 ON、SW2-2 撥 OFF 時，軸 2 的通訊 ID 為 6。（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 4 頁）
+ON:
+SW2 通訊 ID 設定 (D 版以後)（DEV 產品手冊）｜軸 1 ID=5｜軸 2 ID=6｜SW2-1=0｜SW2-2=1（DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 4 頁）
+--- ds3-018
+OFF:
+運轉資料 No.0 的轉矩限制數位設定參數為 07-01。（EV 系列直流無刷馬達驅動器 產品規格書，第 9 頁）
+ON:
+轉矩限制 設定（EV 產品手冊）｜ID=07-01 ~ 07-08｜名稱=數位轉矩限制 No.0 ~ 數位轉矩限制 No.7｜內容=轉矩限制數位設定｜設定範圍=0 ~ 2000 (1=0.1%)｜初始值=2000（EV 系列直流無刷馬達驅動器 產品規格書，第 9 頁）

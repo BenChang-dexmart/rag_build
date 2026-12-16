@@ -185,7 +185,8 @@ class Switch(unittest.TestCase):
         on = self.ask({"DEXRAG_TRUTH1": "1"}, llm_verdicts=("partial", "no"), calls=[])
         self.assertEqual((on["status"], on["reply"]), ("abstain", mvp4.ABSTAIN["zh"]))
         self.assertEqual([d["reason"] for d in on["trace"]["dropped"]], ["truth: no", "truth: partial"])
-        lenient = self.ask({"DEXRAG_TRUTH1": "1", "DEXRAG_TRUTH1_RULE": "lenient"}, llm_verdicts=("yes", "partial"))
+        lenient = self.ask({"DEXRAG_TRUTH1": "1", "DEXRAG_TRUTH1_RULE": "lenient", "DEXRAG_ROWPRINT": "0"},
+                           llm_verdicts=("yes", "partial"))
         self.assertEqual([c.get("inferred", False) for c in lenient["claims"]], [False, True])
         self.assertTrue(lenient["reply"].split("\n")[-1].startswith("推論（手冊未直接寫明）：" + SYNC_CLAIM["text"]))
 
