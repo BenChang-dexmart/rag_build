@@ -27,6 +27,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 **上線後才做**：推論／情境／判讀、選型、GraphRAG、多輪對話、主機縮小與採購、UI-1、數據中台。
 
 ## 斷點（隨時可停，下次從這裡接）
+**斷點 2026-12-16 14:30（GPU 第 2 場完成）**：11:50 開機、14:19:44 stopped（aws 確認；約 2.5 h、約 US$8 估計）；job exit 0，729 題全有輸出（14:10 結束）。CPU 組裝（`gpu_job/run2/assembled/summary.json`）：assembled 727、off_mismatch 2（dp-024、ds2-004）；ON 與 OFF 不同 415 列；W2 改路由 19 題（全在 dev_noprod，511 內 0）。**停止規則觸發**：新題組 ON 下保留的表格列句子對到列 164／191＝85.9 %（<90 %；含丟棄 84.1 % 僅參考）→ 依 PLAN 9.14 事先約定改走 C（列號設計），不補 W1 第二版。S5：preflight、install 完成，`start` RuntimeError，其餘 7 項未測（`gpu_job/run2/out/s5/results.md`）。下一步：W2 的 dev_noprod 盲評（是否可單獨上線）；C 的規格與規則 3 數字；S5 start 失敗診斷。
+
 **斷點 2026-12-16（操作員停 reviewer 與 Codex 資料第 3 輪）**：W1 第 2 輪修正 Codex 已完成、未 commit（`/data/tmp/dx/w1-rowprint`；444／471＝94.27 %，兩個新測試 `test_labelled_footnotes`、`test_with_printed_identical_hits` 修前失敗修後通過，非 deploy 測試無新失敗）；其複審已停、未出結果。資料第 2 輪審核有條件通過（`docs/reviews/2026-12-16-data-audit2.md`），PLAN 9.12 範圍澄清：`[判讀]` 尺寸名稱與 `[手冊疑似錯誤]` 標記改回（b3ed7ca）；資料第 3 輪 Codex 做到一半被停，`/data/tmp/dx/data-audit-codex` 有未提交的半成品。fable-planner 因額度停止；W1 下一步改由操作員在自己的 Codex 跑決策量測（提示詞需資料第 3 輪完成後才能跑）。下次：重派資料第 3 輪 → 驗收 → 操作員跑決策量測 → W1 複審 → PM commit。
 
 **斷點 2026-12-16 01:20（操作員「先暫停」）**：Codex 兩件都完成、未 commit：W1 修正（`/data/tmp/dx/w1-rowprint`，報告 `docs/briefs/2026-12-16/w1_fix-codex.md`；B1–B4、S1、S2 已修，測試 322／322，列比對 420／471＝89.17 %，未對上 51 句：替代讀法重複 24、標頭不足 13、段落重複命中 9、其他 5）；資料第 2 輪（`/data/tmp/dx/data-audit-codex`，報告 `docs/briefs/2026-12-16/data_audit2-codex.md`；1840 段，改 173、增 9、刪 2，verify 28／28，新測試失敗 3）。兩個 Claude 驗收 agent 已停止、未出結果。下次：重派驗收（W1：reviewer；資料：rag-reviewer＋盲抽 50 列 seed 20261218），通過後 PM 代 commit、合併，再把 GPU 第 2 場啟動設定交 Codex。新規則：Codex 實作、Claude 驗收（`.claude/hooks/rag_guard.py`、`docs/CODEX_BRIEF.md`，4c7f966）。
