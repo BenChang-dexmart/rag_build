@@ -156,7 +156,7 @@ def main() -> int:
             rows.append((s, json.loads(line)))
     qs = questions({r["id"] for _, r in rows})
 
-    os.environ.pop("DEXRAG_ONESERIES", None)
+    os.environ["DEXRAG_ONESERIES"] = "0"  # W2 off, as run 1 ran (unset is W2 on since Gate-4 prep)
     switch(False)
     c1 = collections.Counter()
     c1_bad, changed, pool, focus = [], [], [], []

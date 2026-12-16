@@ -1,0 +1,285 @@
+test_a_column_not_in_the_header_is_dropped (test_rownum.Facts.test_a_column_not_in_the_header_is_dropped) ... ERROR
+test_a_passage_out_of_range_is_dropped (test_rownum.Facts.test_a_passage_out_of_range_is_dropped) ... ok
+test_a_row_fact_prints_the_manual_row (test_rownum.Facts.test_a_row_fact_prints_the_manual_row) ... ERROR
+test_a_tag_not_in_its_passage_is_dropped (test_rownum.Facts.test_a_tag_not_in_its_passage_is_dropped) ... ERROR
+test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) ... 
+  test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='afs-ss-en', line=65) ... ERROR
+  test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='afs-ss-en', line=64) ... ERROR
+  test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='bvp-ss-en', line=85) ... ERROR
+  test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='bvp-ss-en', line=86) ... ERROR
+  test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='dev-com-zh', line=465) ... ERROR
+test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) ... ERROR
+test_numbered_header_names_are_accepted (test_rownum.Facts.test_numbered_header_names_are_accepted) ... ERROR
+test_prose_facts_keep_the_quote_form_and_the_number_check (test_rownum.Facts.test_prose_facts_keep_the_quote_form_and_the_number_check) ... ERROR
+test_s1_and_reason_routes_never_read_a_row_fact (test_rownum.Facts.test_s1_and_reason_routes_never_read_a_row_fact) ... ERROR
+test_the_neighbour_row_prints_its_own_values (test_rownum.Facts.test_the_neighbour_row_prints_its_own_values) ... ERROR
+test_a_model_supplied_row_dict_is_never_trusted (test_rownum.OneOwner.test_a_model_supplied_row_dict_is_never_trusted) ... ok
+test_consumers (test_rownum.OneOwner.test_consumers) ... ERROR
+test_off_prompt_and_schema_are_the_ones_before (test_rownum.Switch.test_off_prompt_and_schema_are_the_ones_before) ... ERROR
+test_off_unless_set_to_1 (test_rownum.Switch.test_off_unless_set_to_1) ... ERROR
+test_on_schema_offers_both_forms (test_rownum.Switch.test_on_schema_offers_both_forms) ... ERROR
+test_a_row_in_two_passages_has_one_tag (test_rownum.Tags.test_a_row_in_two_passages_has_one_tag) ... ERROR
+test_shown_after_their_row_and_only_with_rows (test_rownum.Tags.test_shown_after_their_row_and_only_with_rows) ... ERROR
+test_stable_and_unique (test_rownum.Tags.test_stable_and_unique) ... ERROR
+test_tags_point_at_printable_rows_only (test_rownum.Tags.test_tags_point_at_printable_rows_only) ... ERROR
+test_the_system_prompt_names_the_row_form_only_with_rows (test_rownum.Tags.test_the_system_prompt_names_the_row_form_only_with_rows) ... ERROR
+
+======================================================================
+ERROR: test_a_column_not_in_the_header_is_dropped (test_rownum.Facts.test_a_column_not_in_the_header_is_dropped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/mock.py", line 1905, in _inner
+    return f(*args, **kw)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 131, in test_a_column_not_in_the_header_is_dropped
+    t = tag_of(ps, 1, "dev-ss", 246)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_a_row_fact_prints_the_manual_row (test_rownum.Facts.test_a_row_fact_prints_the_manual_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/mock.py", line 1905, in _inner
+    return f(*args, **kw)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 103, in test_a_row_fact_prints_the_manual_row
+    got = reply(Q, [{"passage": 1, "row": tag_of(ps, 1, "dev-ss", 246), "columns": ["軸 1 ID"]}], ps)
+                                          ~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_a_tag_not_in_its_passage_is_dropped (test_rownum.Facts.test_a_tag_not_in_its_passage_is_dropped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/mock.py", line 1905, in _inner
+    return f(*args, **kw)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 121, in test_a_tag_not_in_its_passage_is_dropped
+    other = tag_of(ps, 2, "afs-ss-en", 65)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='afs-ss-en', line=65)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 174, in test_marked_rows_and_their_notes
+    got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                          ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='afs-ss-en', line=64)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 174, in test_marked_rows_and_their_notes
+    got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                          ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='bvp-ss-en', line=85)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 174, in test_marked_rows_and_their_notes
+    got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                          ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='bvp-ss-en', line=86)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 174, in test_marked_rows_and_their_notes
+    got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                          ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) (doc='dev-com-zh', line=465)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 174, in test_marked_rows_and_their_notes
+    got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                          ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/mock.py", line 1905, in _inner
+    return f(*args, **kw)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 182, in test_marked_rows_and_their_notes
+    "passage": 1, "row": tag_of([DEVCOM], 1, "dev-com-zh", 465), "columns": ["範圍"]}], [DEVCOM])["reply"])
+                         ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_numbered_header_names_are_accepted (test_rownum.Facts.test_numbered_header_names_are_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/mock.py", line 1905, in _inner
+    return f(*args, **kw)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 190, in test_numbered_header_names_are_accepted
+    tags = mvp4.row_tags([p])[0]
+           ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_prose_facts_keep_the_quote_form_and_the_number_check (test_rownum.Facts.test_prose_facts_keep_the_quote_form_and_the_number_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/mock.py", line 1905, in _inner
+    return f(*args, **kw)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 148, in test_prose_facts_keep_the_quote_form_and_the_number_check
+    tagged = {"text": "軸 1 的 ID 為 5。", "passage": 1, "quote": f"{D_ROW} [{tag_of(ps, 1, 'dev-ss', 246)}]"}
+                                                                              ~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_s1_and_reason_routes_never_read_a_row_fact (test_rownum.Facts.test_s1_and_reason_routes_never_read_a_row_fact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/mock.py", line 1905, in _inner
+    return f(*args, **kw)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 156, in test_s1_and_reason_routes_never_read_a_row_fact
+    cl = {"passage": 1, "row": tag_of(ps, 1, "dev-ss", 246), "columns": ["軸 1 ID"]}
+                               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_the_neighbour_row_prints_its_own_values (test_rownum.Facts.test_the_neighbour_row_prints_its_own_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/mock.py", line 1905, in _inner
+    return f(*args, **kw)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 114, in test_the_neighbour_row_prints_its_own_values
+    got = reply(Q, [{"passage": 1, "row": tag_of(ps, 1, "dev-ss", 245), "columns": ["軸 1 ID"]}], ps)
+                                          ~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_consumers (test_rownum.OneOwner.test_consumers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/mock.py", line 1905, in _inner
+    return f(*args, **kw)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 207, in test_consumers
+    row5 = {"passage": 1, "row": tag_of(ps, 1, "dev-ss", 246), "columns": ["軸 1 ID"]}
+                                 ~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_off_prompt_and_schema_are_the_ones_before (test_rownum.Switch.test_off_prompt_and_schema_are_the_ones_before)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 52, in test_off_prompt_and_schema_are_the_ones_before
+    self.assertIs(mvp4.fact_schema(), mvp4.SCHEMA)
+                  ^^^^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'fact_schema'
+
+======================================================================
+ERROR: test_off_unless_set_to_1 (test_rownum.Switch.test_off_unless_set_to_1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 43, in test_off_unless_set_to_1
+    self.assertFalse(mvp4.rownum_on())
+                     ^^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'rownum_on'
+
+======================================================================
+ERROR: test_on_schema_offers_both_forms (test_rownum.Switch.test_on_schema_offers_both_forms)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 59, in test_on_schema_offers_both_forms
+    items = mvp4.fact_schema()["properties"]["claims"]["items"]["anyOf"]
+            ^^^^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'fact_schema'
+
+======================================================================
+ERROR: test_a_row_in_two_passages_has_one_tag (test_rownum.Tags.test_a_row_in_two_passages_has_one_tag)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 76, in test_a_row_in_two_passages_has_one_tag
+    tags = mvp4.row_tags([SW2, AFS, SW2])
+           ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_shown_after_their_row_and_only_with_rows (test_rownum.Tags.test_shown_after_their_row_and_only_with_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 87, in test_shown_after_their_row_and_only_with_rows
+    t = tag_of(ps, 1, "dev-ss", 246)
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 31, in tag_of
+    return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_stable_and_unique (test_rownum.Tags.test_stable_and_unique)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 66, in test_stable_and_unique
+    first, again = mvp4.row_tags(ps), mvp4.row_tags([dict(p) for p in ps])
+                   ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_tags_point_at_printable_rows_only (test_rownum.Tags.test_tags_point_at_printable_rows_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 81, in test_tags_point_at_printable_rows_only
+    for (doc, line) in mvp4.row_tags([BVP, AFS, DEVCOM, SW2])[0].values():
+                       ^^^^^^^^^^^^^
+AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+======================================================================
+ERROR: test_the_system_prompt_names_the_row_form_only_with_rows (test_rownum.Tags.test_the_system_prompt_names_the_row_form_only_with_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/c3-scratch/base/test_rownum.py", line 94, in test_the_system_prompt_names_the_row_form_only_with_rows
+    on, off = mvp4.messages(Q, [SW2], rows=True)[0]["content"], mvp4.messages(Q, [SW2])[0]["content"]
+              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+TypeError: messages() got an unexpected keyword argument 'rows'
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.330s
+
+FAILED (errors=22)

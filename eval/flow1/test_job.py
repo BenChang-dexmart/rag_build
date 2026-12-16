@@ -76,8 +76,11 @@ TIMEOUT = r'''case "$*" in
     fi
     exit "${READY_RC:-0}";;
   *"replay.py gate"*) exit "${GATE_RC:-0}";;
+  *"run3/probe.py"*) echo "probe ROWNUM=${DEXRAG_ROWNUM-unset} $*" >> "$FLOW1_ROOT/probe.log"; exit "${PROBE_RC:-0}";;
   *"matrix.py run"*) echo '{"id":"a","step":"fact"}' >> "$FLOW1_ROOT/out/matrix.jsonl"
-    echo "${*: -1} S1=${DEXRAG_S1:-} ENC=${FLOW1_ENC_DEVICE:-} RR=${FLOW1_RR_DEVICE:-}" >> "$FLOW1_ROOT/rowenv.log"; exit "${RUN_RC:-0}";;
+    echo "${*: -1} S1=${DEXRAG_S1:-} ENC=${FLOW1_ENC_DEVICE:-} RR=${FLOW1_RR_DEVICE:-}" >> "$FLOW1_ROOT/rowenv.log"
+    echo "${*: -1} ROWNUM=${DEXRAG_ROWNUM-unset} ROWPRINT=${DEXRAG_ROWPRINT-unset} ONESERIES=${DEXRAG_ONESERIES-unset}" \
+      >> "$FLOW1_ROOT/c_env.log"; exit "${RUN_RC:-0}";;
   *"matrix.py pool"*) echo "${POOL_LINE-0.4712 21.85}"; exit "${POOL_RC:-0}";;
   *"matrix.py summary"*) [ "${SUMMARY_RC:-0}" = 0 ] || exit "$SUMMARY_RC"; echo '{}' > "$FLOW1_ROOT/out/summary.json";;
 esac'''
@@ -270,6 +273,53 @@ class TestJob(unittest.TestCase):
         self.assertIn("cap is 10 to 240", self.log())
         r = self.job("21:15", "240", FLOW1_FINAL1="1")
         self.assertEqual(r.returncode, 0, self.log())
+
+    def run3(self, rows: str, *args, **env):
+        (self.root / "c_env.log").unlink(missing_ok=True)
+        r = self.job(*(args or ("21:00", "240")), now=(14, 0), FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_RUN2="1",
+                     FLOW1_ROWS=rows, DEXRAG_ROWNUM="1", DEXRAG_ROWPRINT="1", DEXRAG_ONESERIES="0", **env)
+        f = self.root / "c_env.log"
+        return r, (f.read_text().splitlines() if f.exists() else [])
+
+    def test_run3_rn_rows_run_with_c_on_and_the_others_with_c_off(self):
+        """GPU run 3 (C row numbers): an `rn` row runs with DEXRAG_ROWNUM=1, every other row with it unset (cand2); W1
+        off and W2 on in both, whatever the caller's environment holds."""
+        sealed = self.root / "sealed"
+        _r, env = self.run3("dev_rowq:dev_rowq.json:,dev_rowq_rn:dev_rowq.json::rn", FLOW1_RUN3="1")
+        self.assertEqual(env, [f"{sealed}/dev_rowq.json ROWNUM=unset ROWPRINT=unset ONESERIES=1",
+                               f"{sealed}/dev_rowq.json ROWNUM=1 ROWPRINT=unset ONESERIES=1"], self.log())
+        self.assertIn("cap 240 min", self.log())
+
+    def test_run3_probes_the_c_schema_once_before_the_rows_and_a_failed_probe_stops_the_host(self):
+        """PM round 3 (4): one fact request with fact_schema() (anyOf) before the 729 rows, with C on; an HTTP error or a
+        reply outside the schema (probe exit != 0) refuses the session: no row runs, DONE says 1, the host shuts down."""
+        rows = "dev_rowq_rn:dev_rowq.json::rn"
+        (self.root / "probe.log").unlink(missing_ok=True)
+        _r, env = self.run3(rows, FLOW1_RUN3="1")
+        probe = (self.root / "probe.log").read_text().splitlines()
+        self.assertEqual(len(probe), 1, self.log())
+        self.assertTrue(probe[0].startswith("probe ROWNUM=1 "), probe)
+        self.assertIn("--model", probe[0])
+        c = calls(self.d)
+        self.assertLess(next(i for i, x in enumerate(c) if "run3/probe.py" in x), next(i for i, x in enumerate(c) if "matrix.py run" in x))
+        self.assertEqual(len(env), 1)
+        r, env = self.run3(rows, FLOW1_RUN3="1", PROBE_RC="1")
+        self.assertEqual(r.returncode, 1)
+        c = calls(self.d)
+        self.assertEqual(env, [])
+        self.assertFalse([x for x in c if "matrix.py run" in x or "s5.py" in x])
+        self.assertEqual((c[-1], self.done()["exit_status"]), ("sudo shutdown -h now", 1))
+        self.assertIn("refused: run3 probe", self.log())
+        (self.root / "probe.log").unlink(missing_ok=True)
+        self.run3("dev_rowq:dev_rowq.json:")  # run 2: no probe
+        self.assertFalse((self.root / "probe.log").exists())
+
+    def test_rn_rows_and_cap_240_are_run3_only(self):
+        _r, env = self.run3("dev_rowq_rn:dev_rowq.json::rn", "21:00", "235")
+        self.assertEqual(env, [])
+        self.assertIn("gate2 dev_rowq_rn: mode rn is for GPU run 3 only, not started", self.log())
+        _r, env = self.run3("dev_rowq:dev_rowq.json:", "21:00", "240")
+        self.assertIn("cap is 10 to 235", self.log())
 
     RUN1_ROWS = ("dev:::s1,dev_table:dev_table.json::s1,sib2_off:dev_sibling2.json::,"
                  "cpu_ret_t32:cpu_ret.json::t32rr,cpu_ret_t24:cpu_ret.json::t24")

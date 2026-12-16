@@ -15,7 +15,8 @@ import mvp4  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 CHUNKS = [json.loads(x) for x in (ROOT / "index_mvp3" / "chunks.jsonl").read_text("utf-8").splitlines()]
-ON, OFF = {"DEXRAG_ROWPRINT": "1"}, {"DEXRAG_ROWPRINT": "0"}
+# W1 alone: C (DEXRAG_ROWNUM) off in both, whatever the caller's environment holds (C puts W1 beneath it)
+ON, OFF = {"DEXRAG_ROWPRINT": "1", "DEXRAG_ROWNUM": "0"}, {"DEXRAG_ROWPRINT": "0", "DEXRAG_ROWNUM": "0"}
 D_ROW = "|5|6|0|1|"  # dev-ss p4, SW2 table (D 版以後): axis 1 ID 5, axis 2 ID 6, SW2-1 = 0, SW2-2 = 1
 
 

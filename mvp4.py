@@ -42,6 +42,19 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status"
                              "properties": {"text": {"type": "string"}, "passage": {"type": "integer"},
                                             "quote": {"type": "string"}}}},
                          "answer_type": {"type": "string", "enum": ["concise", "detailed"]}}}  # PH-10: layout only
+ROW_CLAIM = {"type": "object", "additionalProperties": False, "required": ["passage", "row", "key", "columns"],
+             "properties": {"passage": {"type": "integer"}, "row": {"type": "string"}, "key": {"type": "string"},
+                            "columns": {"type": "array", "items": {"type": "string"}}}}
+
+
+def fact_schema() -> dict:
+    """The fact route's output schema: SCHEMA itself (the same object) unless DEXRAG_ROWNUM=1, then a claim is either
+    the row form (C, row_fact) or the quote form."""
+    if not rownum_on():
+        return SCHEMA
+    claims = SCHEMA["properties"]["claims"]
+    return SCHEMA | {"properties": SCHEMA["properties"] | {"claims": {
+        "type": "array", "maxItems": claims["maxItems"], "items": {"anyOf": [ROW_CLAIM, claims["items"]]}}}}
 CLARIFY = {"zh": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
            "en": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know."}
 ABSTAIN = {"zh": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
@@ -242,7 +255,7 @@ def shown_text(text: str) -> str:
     out, head = [], None
     lines = text.split("\n")
     for j, ln in enumerate(lines):
-        if not ln.startswith("|"):
+        if not ROW_TAG_START.sub("", ln).startswith("|"):  # C: a tagged data row is a table line
             head = None
         elif head is None and j + 1 < len(lines) and re.fullmatch(r"\|(?:\s*:?-+:?\s*\|)+", lines[j + 1].strip()):
             head = ln.strip()
@@ -252,16 +265,19 @@ def shown_text(text: str) -> str:
     return "\n".join(out)
 
 
-def block(i: int, c: dict) -> str:
+def block(i: int, c: dict, tags: list[str | None] | None = None) -> str:
     """One passage as the model reads it. Fact-Table-1 FT-1: a chunk's header line ends with whom it applies to
     (scope.label); a Lookup row (L...) gets a first line [適用：series｜chapter], then its header row and data row as
     printed (the text check matches), then each cell as 欄名=值; passage['applies'] (series_check.mark_same, FT-3a)
     replaces the row's label. Only the model sees the added lines: they are not in
-    the passage text, so a quote copied from them is not in the passage (prompt rule 8)."""
+    the passage text, so a quote copied from them is not in the passage (prompt rule 8). tags (C, _tagging): the row
+    tag shown at the start of each line of the passage text ('[R12] | 5 | 6 | 0 | 1 |'), None for none; without them
+    the passage is as before C."""
     import scope
     head = f"[{i}] {c['title']} / {shown_section(c.get('section_title') or '')} (pages {c['pages'][0]}-{c['pages'][-1]})"
     row = lookup_recs().get(c.get("chunk_id") or "") if str(c.get("chunk_id") or "").startswith("L") else None
-    text = shown_text(c["text"].replace(JUDGED_TAG, JUDGED_SHOWN))  # DA-10: a cleaner's dimension name, marked; DA-16
+    raw = c["text"] if tags is None else "\n".join(f"[{t}] {x}" if t else x for x, t in zip(c["text"].split("\n"), tags))
+    text = shown_text(raw.replace(JUDGED_TAG, JUDGED_SHOWN))  # DA-10: a cleaner's dimension name, marked; DA-16
     if row:
         names = row.get("names") or row["header"]
         pairs = "" if row["id"] in no_pairs() else "\n" + "；".join(f"{h}={v}" for h, v in zip(names, row["row"]) if v.strip() and h.strip())
@@ -270,10 +286,14 @@ def block(i: int, c: dict) -> str:
     return f"{head}{'｜適用：' + applies if applies else ''}\n{text}"
 
 
-def messages(question: str, chunks: list[dict]) -> list[dict]:
-    passages = "\n\n".join(block(i, c) for i, c in enumerate(chunks, 1))
+def messages(question: str, chunks: list[dict], rows: bool = False) -> list[dict]:
+    """rows (C, the fact route with DEXRAG_ROWNUM=1): the row tags in the passages and the system prompt naming the
+    row form; S1 and the passage budget call this without them."""
+    tags = [[t for t, _ in lines] for lines in _tagging(chunks)] if rows else [None] * len(chunks)
+    passages = "\n\n".join(block(i, c, t) for (i, c), t in zip(enumerate(chunks, 1), tags))
     name = "Traditional Chinese" if lang(question) == "zh" else "English"
-    return [{"role": "system", "content": (PROMPTS / "claims_system.txt").read_text("utf-8").replace("{{LANG_NAME}}", name)},
+    system = "claims_system_rownum.txt" if rows else "claims_system.txt"
+    return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)},
             {"role": "user", "content": (PROMPTS / "claims_user.txt").read_text("utf-8")
              .replace("{{QUESTION}}", question).replace("{{PASSAGES}}", passages)}]
 
@@ -711,9 +731,16 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
     The pages are the single page that holds the quote, else the chunk pages it spans.
     Only ordinary facts can replace the sentence with a manual row. S1 compares model
     sentences and reasoning generates new facts, so both keep numerical validation."""
-    claim.pop("row", None)  # only the checker can supply this metadata
+    row_form = rownum_on() and route == "fact" and "row" in claim and not isinstance(claim.get("quote"), str)
+    tag = claim.pop("row", None)  # only the checker can supply this metadata (C: the model's row tag, read below)
+    if row_form:  # C: a row fact before any check, so every drop below still counts as one (run 3 rate denominator)
+        claim["row_tag"] = tag
     if not 1 <= claim["passage"] <= len(chunks):
         return "passage out of range"
+    if rownum_on() and not isinstance(claim.get("quote"), str):  # C: the row form has no quote
+        return row_fact(claim, tag, chunks, question) if route == "fact" else "no quote"
+    if rownum_on() and route == "fact":
+        claim["quote"] = ROW_TAG_RX.sub("", claim["quote"])  # a tag copied into a quote is not passage text
     c = chunks[claim["passage"] - 1]
     c = c | {"text": retrieve.with_printed(c["text"])}  # operator 2026-11-23: a [原印 X] row matches as corrected or as printed
     claim["quote"] = claim["quote"].replace(JUDGED_SHOWN, JUDGED_TAG)  # DA-10: the shown marker stands for [判讀]
@@ -733,8 +760,9 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
         if FACT4_HEADING and numbers and numbers <= heading_numbers(quote):
             return cite_of(c, quote, claim["text"])
         return "quote is a heading"
-    if route == "fact" and rowprint_on() and not formulas(claim["text"]):
-        row, _ = passage_row(c, quote)
+    if route == "fact" and (rowprint_on() or rownum_on()) and not formulas(claim["text"]):
+        # C: W1 beneath it, on C's binding (a quote-form table fact prints the row C would have tagged)
+        row, _ = passage_row_c(c, quote) if rownum_on() else passage_row(c, quote)
         if row:
             # W0 retains the raw model output in the server trace. No consumer
             # of the checked claim can display the unchecked sentence.
@@ -802,14 +830,27 @@ def cite_of(c: dict, quote: str, text: str) -> tuple[str, int, int]:
     return (c["doc_id"],) + split_row(c["doc_id"], p, quote)
 
 
+_SPLIT_ROWS: dict[str, tuple[list, list]] = {}
+
+
+def _split_rows(doc: str) -> list[tuple[int, str, list[str]]]:
+    """split_row's data rows of doc (page, normalized line, cells), built once per src_lines list (C: row tagging
+    calls row_at on every row of every passage; a patched src_lines in a test is a new list and is read anew)."""
+    sl = src_lines(doc)
+    got = _SPLIT_ROWS.get(doc)
+    if got is None or got[0] is not sl:
+        sep = re.compile(r"^\|[\s:\-|]+\|\s*$")
+        rows = [(pg, n, [x.strip() for x in raw.split("|")[1:-1]]) for k, (pg, n, raw) in enumerate(sl)
+                if raw.startswith("|") and not sep.match(raw) and not (k + 1 < len(sl) and sep.match(sl[k + 1][2]))]
+        _SPLIT_ROWS[doc] = got = (sl, rows)
+    return got[1]
+
+
 def split_row(doc: str, p: int, quote: str) -> tuple[int, int]:
     """(first, last) page: a quoted table row that the PDF splits across a page break is cited on both pages. Split
     means: the last data row of one page and the first data row of the next have the same key cell, and one leaves
     empty a cell the other fills (a continued row, not two rows of one key)."""
-    sep = re.compile(r"^\|[\s:\-|]+\|\s*$")
-    sl = src_lines(doc)
-    rows = [(pg, n, [x.strip() for x in raw.split("|")[1:-1]]) for k, (pg, n, raw) in enumerate(sl)
-            if raw.startswith("|") and not sep.match(raw) and not (k + 1 < len(sl) and sep.match(sl[k + 1][2]))]
+    rows = _split_rows(doc)
     i = next((k for k, (pg, n, _) in enumerate(rows) if pg == p and has(quote, n)), None)
     for a, b in ((i, i + 1), (i - 1, i)) if i is not None else ():
         if 0 <= a and b < len(rows):
@@ -1210,6 +1251,9 @@ def row_markers(cells: list[str]) -> list[tuple[str, str]]:
     return [(kind, c) for c in cells if (kind := next((k for k, rx in ROW_MARKERS if rx.search(c)), None))]
 
 
+CIRCLED = re.compile(r"[\u2460-\u2473\u24f5-\u24fe\u2776-\u277f]")  # ① … ⑳ and their other circled forms
+
+
 @functools.cache
 def row_tables(doc: str) -> dict[int, dict]:
     """Table identity (table_rows) -> {title, header, names, problem, notes}. title: the last heading above the table's
@@ -1217,7 +1261,9 @@ def row_tables(doc: str) -> dict[int, dict]:
     with a repeated name numbered; problem: why its rows cannot be printed as 欄名=值 ('' when they can): no header
     row, an empty column name past the first column (a first column with no name is the row label, printed alone), or
     a Bit / Upper / Lower sub-header row inside the table; notes: the note lines right under the table
-    (lookup_v3.NOTE_LINE)."""
+    (lookup_v3.NOTE_LINE). For C (row_at(c=True)): head_line, the header line's source index; kind, "header", or
+    "headerless" (no header line, or one whose cells are all empty: the model-code tables '|   |   |   |'), or "misread"
+    (its "header" is the first data row: first cell a circled number as the rows under it, '| ① | 產品別 | … |')."""
     import lookup_v3
     sl, out = src_lines(doc), {}
     for i, page, t, is_head, _ in table_rows(doc):
@@ -1225,6 +1271,7 @@ def row_tables(doc: str) -> dict[int, dict]:
         e["last"] = i
         if is_head and e["header"] is None:
             e["header"] = [row_cell(c) for c in lookup_v3.cells(sl[i][2])]
+            e["head_line"] = i
         elif not is_head:
             e["rows"].append(i)
     for t, e in out.items():
@@ -1232,6 +1279,10 @@ def row_tables(doc: str) -> dict[int, dict]:
                                          if raw.startswith("#")), ""))
         head = e["header"]
         e["names"] = lookup_v3.numbered(head) if head else None  # Data (1) … Data (8), as block() shows them (DA-07)
+        e["kind"] = ("headerless" if not head or not any(head) else
+                     "misread" if CIRCLED.fullmatch(head[0]) and e["rows"]
+                     and all(CIRCLED.fullmatch(row_cell(lookup_v3.cells(sl[i][2])[0] if lookup_v3.cells(sl[i][2]) else ""))
+                             for i in e["rows"]) else "header")
         if head is None:
             e["problem"] = "no header row"
         elif not all(head[1:]):
@@ -1298,29 +1349,46 @@ NOTE_LABEL = re.compile(r"^(?:notes?\b|備?註)\s*[:：]?\s*", re.I)
 FOOTNOTE = re.compile(r"(?:\*+|※+)\d*|\(\d+\)")
 
 
-def row_at(doc: str, i: int) -> tuple[dict | None, str]:
+def row_at(doc: str, i: int, c: bool = False, pieces: tuple[int, ...] | None = None) -> tuple[dict | None, str]:
     """Source line i printed as a row, or (None, why not): it must be a data row of a table without a row_tables
     problem, with as many cells as the header and a non-empty first cell. A row the PDF splits across a page break
-    (split_row) is printed whole: both pieces, cell by cell (lookup_v3._cell, as the Lookup rows join them)."""
+    (split_row) is printed whole: both pieces, cell by cell (lookup_v3._cell, as the Lookup rows join them).
+    c (C row numbers, _text_rows / row_fact): a table without a header row or with its first data row read as the
+    header (row_tables kind) prints its rows as cells without names; pieces: the source lines a passage shows joined
+    into one row (a row continued on the next page under a repeated header), in order, instead of split_row's guess."""
     import lookup_v3
     import scope
-    rows = [r for r in table_rows(doc) if not r[3]]
+    tabs = row_tables(doc)
+    rows = [r for r in table_rows(doc) if not r[3] or c and tabs[r[2]]["kind"] == "misread" and r[0] == tabs[r[2]]["head_line"]]
     k = next((n for n, r in enumerate(rows) if r[0] == i), None)
     if k is None:
         return None, "header row" if any(r[0] == i for r in table_rows(doc)) else "not a table row"
-    tab = row_tables(doc)[rows[k][2]]
-    if tab["problem"]:
+    tab = tabs[rows[k][2]]
+    named = not (c and tab["kind"] != "header")
+    if tab["problem"] and named:
+        return None, tab["problem"]
+    if tab["problem"] == "sub-header row":
         return None, tab["problem"]
     sl = src_lines(doc)
-    pa, pb = split_row(doc, rows[k][1], sl[i][1])
-    pieces = [rows[k]]
-    if pa != pb:  # the other piece is the data row next to this one, on the other page, in the same table
-        other = rows[k + 1] if rows[k][1] == pa else rows[k - 1]
-        if other[2] != rows[k][2]:
+    if pieces and len(pieces) > 1:
+        by_line = {r[0]: r for r in rows}
+        if pieces[0] != i or any(x not in by_line for x in pieces):
+            return None, "not a table row"
+        if len({by_line[x][2] for x in pieces}) != 1:
             return None, "row split across tables"
-        pieces = sorted([rows[k], other])
-    parts = [[row_cell(c) for c in lookup_v3.cells(sl[r[0]][2])] for r in pieces]
-    if any(len(p) != len(tab["header"]) for p in parts):
+        pieces = [by_line[x] for x in pieces]
+        pa, pb = pieces[0][1], pieces[-1][1]
+    else:
+        pa, pb = split_row(doc, rows[k][1], sl[i][1])
+        pieces = [rows[k]]
+        if pa != pb:  # the other piece is the data row next to this one, on the other page, in the same table
+            other = rows[k + 1] if rows[k][1] == pa else rows[k - 1]
+            if other[2] != rows[k][2]:
+                return None, "row split across tables"
+            pieces = sorted([rows[k], other])
+    parts = [[row_cell(x) for x in lookup_v3.cells(sl[r[0]][2])] for r in pieces]
+    width = len(tab["header"]) if tab["header"] is not None else len(parts[0])
+    if any(len(p) != width for p in parts):
         return None, "cells differ from header"
     cells = [row_cell(functools.reduce(lookup_v3._cell, col)) for col in zip(*parts)]
     if not cells[0]:
@@ -1340,9 +1408,171 @@ def row_at(doc: str, i: int) -> tuple[dict | None, str]:
             attached.append(note)
     return {"doc": doc, "line": pieces[0][0], "lines": [r[0] for r in pieces], "page": pa, "pages": [pa, pb],
             "title": tab["title"], "applies": applies,
-            "pairs": [[h, v] for h, v in zip(tab["names"], cells) if v], "notes": attached,
-            "table": rows[k][2], "table_notes": general,
+            "pairs": [[h, v] for h, v in zip(tab["names"] if named else [""] * len(cells), cells) if v], "notes": attached,
+            "table": rows[k][2], "table_notes": general, "key": cells[0],
             "markers": [[k, c] for k, c in row_markers(cells)]}, ""
+
+
+# C row numbers (docs/briefs/2026-12-16/C-rownumber-spec.md): on the fact route the model reads a tag after every
+# table data row row_at can print ([R1], [R2], ... numbered over the whole request, so a row shown in two passages has
+# one tag and no tag names two rows) and states a table fact as {passage, row, key, columns}. Code accepts it only when
+# the tag is one its passage shows and the key is that row's first cell (columns are recorded, never checked: PM
+# 2026-12-16 round 3), then prints that row as W1 does; no
+# sentence of the model's is kept for it and no other row is ever guessed. Off unless DEXRAG_ROWNUM=1.
+def rownum_on() -> bool:
+    """Read at call time, as s1_on()."""
+    return os.environ.get("DEXRAG_ROWNUM", "0") == "1"
+
+
+ROW_TAG_RX = re.compile(r"\s*\[R\d+\]")
+ROW_TAG_START = re.compile(r"^\[R\d+\] ")
+
+
+@functools.cache
+def _pipe_lines(doc: str) -> dict[tuple, list[int]]:
+    """Cell identity (as passage_row compares them) -> the source lines of doc printing those cells."""
+    import lookup_v3
+    out = collections.defaultdict(list)
+    for i, (_, _, raw) in enumerate(src_lines(doc)):
+        if raw.strip().startswith("|"):
+            out[tuple(mvp_index.ws(cell) for cell in lookup_v3.cells(raw))].append(i)
+    return out
+
+
+@functools.cache
+def _fig_lines(doc: str) -> frozenset[int]:
+    """Source lines inside a <!-- fig --> … <!-- /fig --> block: a figure's transcription may repeat a table printed in
+    the text (OMJ1E p5), under the wrong heading; C binds a line printed in both to the text's row."""
+    out, inside = set(), False
+    for i, (_, _, raw) in enumerate(src_lines(doc)):
+        s = raw.strip()
+        if s.startswith("<!-- fig"):
+            inside = True
+        elif s.startswith("<!-- /fig"):
+            inside = False
+        elif inside:
+            out.add(i)
+    return frozenset(out)
+
+
+def _identity(line: str) -> tuple[str, ...]:
+    import lookup_v3
+    return tuple(mvp_index.ws(cell) for cell in lookup_v3.cells(line))
+
+
+def _line_rows(c: dict) -> tuple[tuple[int, ...] | None, ...]:
+    """Per line of the passage text: the source lines of the printable data row it is (row_at(c=True)'s "lines"),
+    else None. See _text_rows."""
+    return _text_rows(c["doc_id"], c["pages"][0], c["pages"][-1], c["text"])
+
+
+@functools.lru_cache(maxsize=4096)
+def _text_rows(doc: str, a: int, b: int, text: str) -> tuple[tuple[int, ...] | None, ...]:
+    """_line_rows by value. A passage table line is bound to source lines within the passage's pages by its cells (as
+    passage_row binds a quote's line, B1), the text's copy before a figure's (_fig_lines); when its cells are on several source
+    lines, by position: the candidate whose neighbouring source lines match the passage's neighbouring lines furthest
+    (one candidate only, else no tag); when on none, as a row the passage shows joined from a row continued on the next
+    page (pieces with the same key cell on consecutive pages whose cells join, lookup_v3._cell, to the line's). The
+    bound row must print (row_at(c=True)); a line bound to no row, or to a row that does not print, gets no tag."""
+    import lookup_v3
+    sl, by_cells, fig = src_lines(doc), _pipe_lines(doc), _fig_lines(doc)
+    lines = text.split("\n")
+    ident = [_identity(x) if x.strip().startswith("|") and x.strip().endswith("|") else None for x in lines]
+
+    def run(k: int, i: int) -> int:
+        n = 0
+        for d in (1, -1):
+            kk, ii = k + d, i + d
+            while 0 <= kk < len(lines) and 0 <= ii < len(sl) and ident[kk] is not None \
+                    and sl[ii][2].strip().startswith("|") and _identity(sl[ii][2]) == ident[kk]:
+                n, kk, ii = n + 1, kk + d, ii + d
+        return n
+
+    def joined(cells: tuple[str, ...]) -> tuple[int, ...] | None:
+        if not cells or not cells[0]:
+            return None
+        cand = [i for i, (p, _, raw) in enumerate(sl) if a <= p <= b and i not in fig and raw.startswith("|")
+                and (x := _identity(raw)) and x[0] == cells[0] and len(x) == len(cells)]
+        hits = []
+        for x in cand:
+            for y in cand:
+                if sl[y][0] == sl[x][0] + 1:
+                    raw = [lookup_v3.cells(sl[x][2]), lookup_v3.cells(sl[y][2])]
+                    if tuple(mvp_index.ws(functools.reduce(lookup_v3._cell, col)) for col in zip(*raw)) == cells:
+                        hits.append((x, y))
+        return hits[0] if len(hits) == 1 else None
+
+    out = []
+    for k, cells in enumerate(ident):
+        lines_of = None
+        if cells is not None:
+            hits = [i for i in by_cells.get(cells, []) if a <= sl[i][0] <= b]
+            if len(hits) > 1 and (text_hits := [i for i in hits if i not in fig]):
+                hits = text_hits  # a figure's copy of a table the text prints: the text's row
+            if len(hits) > 1:
+                score = {i: run(k, i) for i in hits}
+                best = max(score.values())
+                hits = [i for i in hits if score[i] == best]
+            if len(hits) == 1:
+                row = row_at(doc, hits[0], c=True)[0]
+                lines_of = tuple(row["lines"]) if row else None
+            elif not hits and (pair := joined(cells)):
+                row = row_at(doc, pair[0], c=True, pieces=pair)[0]
+                lines_of = tuple(row["lines"]) if row else None
+        out.append(lines_of)
+    return tuple(out)
+
+
+def _tagging(chunks: list[dict]) -> list[list[tuple[str | None, tuple[int, ...] | None]]]:
+    """The one owner of the tags: per passage, per line of its text, (tag shown before it, source lines of its row);
+    None: none. Numbered over the request, so a row shown in two passages has one tag and no tag names two rows."""
+    keys: dict[tuple[str, tuple[int, ...]], str] = {}
+    return [[(None, None) if r is None else (keys.setdefault((c["doc_id"], r), f"R{len(keys) + 1}"), r)
+             for r in _line_rows(c)] for c in chunks]
+
+
+def row_tags(chunks: list[dict]) -> list[dict[str, tuple[str, tuple[int, ...]]]]:
+    """Per passage: tag -> (doc, source lines) of the row it names; what block(rows) shows and row_fact accepts."""
+    return [{t: (c["doc_id"], r) for t, r in lines if t} for c, lines in zip(chunks, _tagging(chunks))]
+
+
+def passage_row_c(c: dict, quote: str) -> tuple[dict | None, str]:
+    """W1 beneath C (DEXRAG_ROWNUM=1): a quote-form claim whose quote is on one table line of its passage is that
+    line's row as C binds it (_line_rows), so the rows C can tag and the rows a quote prints are the same rows."""
+    lines, rows = c["text"].split("\n"), _line_rows(c)
+    hits = [k for k, x in enumerate(lines) if has(quote, mvp_index.ws(x))]
+    if len({(lines[k], rows[k]) for k in hits}) != 1:  # one line text bound to one row (it may be shown twice)
+        return None, "quote on several lines" if hits else "quote not on one line"
+    r = rows[hits[0]]
+    if r is None:
+        return None, "not a printable table row"
+    return row_at(c["doc_id"], r[0], c=True, pieces=r)
+
+
+def row_fact(claim: dict, tag, chunks: list[dict], question: str) -> tuple[str, int, int] | str:
+    """check() for the row form: the tag must be one the cited passage shows; the key must be that row's first cell, or
+    one key of a first cell printing several ('01-02<br>01-18') (the model copies it: a tag one row off, or a
+    neighbour's tag borrowed for an untagged row, names another key and is dropped). The column names are kept on the
+    claim as the model wrote them and never checked (PM 2026-12-16 round 3: the whole row is printed). The claim then
+    carries the row, its text and quote are the printed row and its source line (one owner, B4). Anything else is
+    dropped, never re-matched."""
+    tags = row_tags(chunks)[claim["passage"] - 1]
+    if not isinstance(tag, str) or tag not in tags:
+        return "row tag not in passage"
+    doc, lines = tags[tag]
+    row, why = row_at(doc, lines[0], c=True, pieces=lines)
+    if row is None:
+        return why
+    import lookup_v3
+    key = claim.get("key")
+    firsts = [(lookup_v3.cells(src_lines(doc)[x][2]) or [""])[0] for x in lines]  # a key cell may hold several keys
+    allowed = {mvp_index.ws(row["key"])} | {mvp_index.ws(row_cell(part)) for x in firsts for part in x.split("<br>")}
+    if not isinstance(key, str) or mvp_index.ws(row_cell(key)) not in allowed - {""}:  # '01-02<br>01-18': either key
+        return "key is not the row's first cell"
+    claim["row"] = row
+    claim["text"] = row_text(lang(question), row)
+    claim["quote"] = src_lines(doc)[lines[0]][1]
+    return row["doc"], *row["pages"]
 
 
 def row_text(lg: str, row: dict) -> str:

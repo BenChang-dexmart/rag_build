@@ -1,0 +1,32 @@
+test_a_column_not_in_the_header_is_dropped (test_rownum.Facts.test_a_column_not_in_the_header_is_dropped) ... ok
+test_a_passage_out_of_range_is_dropped (test_rownum.Facts.test_a_passage_out_of_range_is_dropped) ... ok
+test_a_row_fact_prints_the_manual_row (test_rownum.Facts.test_a_row_fact_prints_the_manual_row) ... ok
+test_a_tag_not_in_its_passage_is_dropped (test_rownum.Facts.test_a_tag_not_in_its_passage_is_dropped) ... ok
+test_marked_rows_and_their_notes (test_rownum.Facts.test_marked_rows_and_their_notes) ... ok
+test_numbered_header_names_are_accepted (test_rownum.Facts.test_numbered_header_names_are_accepted) ... ok
+test_prose_facts_keep_the_quote_form_and_the_number_check (test_rownum.Facts.test_prose_facts_keep_the_quote_form_and_the_number_check) ... ok
+test_s1_and_reason_routes_never_read_a_row_fact (test_rownum.Facts.test_s1_and_reason_routes_never_read_a_row_fact) ... ok
+test_the_neighbour_row_prints_its_own_values (test_rownum.Facts.test_the_neighbour_row_prints_its_own_values) ... ok
+test_a_model_supplied_row_dict_is_never_trusted (test_rownum.OneOwner.test_a_model_supplied_row_dict_is_never_trusted) ... ok
+test_consumers (test_rownum.OneOwner.test_consumers) ... ok
+test_off_prompt_and_schema_are_the_ones_before (test_rownum.Switch.test_off_prompt_and_schema_are_the_ones_before) ... ok
+test_off_unless_set_to_1 (test_rownum.Switch.test_off_unless_set_to_1) ... ok
+test_on_schema_offers_both_forms (test_rownum.Switch.test_on_schema_offers_both_forms) ... ok
+test_a_row_in_two_passages_has_one_tag (test_rownum.Tags.test_a_row_in_two_passages_has_one_tag) ... ok
+test_shown_after_their_row_and_only_with_rows (test_rownum.Tags.test_shown_after_their_row_and_only_with_rows) ... ok
+test_stable_and_unique (test_rownum.Tags.test_stable_and_unique) ... ok
+test_tags_point_at_printable_rows_only (test_rownum.Tags.test_tags_point_at_printable_rows_only) ... ok
+test_the_system_prompt_names_the_row_form_only_with_rows (test_rownum.Tags.test_the_system_prompt_names_the_row_form_only_with_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 1.655s
+
+OK
+test_a_dropped_row_fact_keeps_its_tag_in_the_trace (test_rowprint_server.RowNumServer.test_a_dropped_row_fact_keeps_its_tag_in_the_trace) ... ok
+test_the_fact_route_sends_tags_and_the_row_schema_only_with_the_switch (test_rowprint_server.RowNumServer.test_the_fact_route_sends_tags_and_the_row_schema_only_with_the_switch) ... ok
+test_trace_keeps_dropped_quote_and_raw_output_and_reply_is_unchanged (test_rowprint_server.W0Trace.test_trace_keeps_dropped_quote_and_raw_output_and_reply_is_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.966s
+
+OK

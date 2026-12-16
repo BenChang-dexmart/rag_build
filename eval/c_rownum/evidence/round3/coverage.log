@@ -1,0 +1,49 @@
+{
+ "new_sets_kept_table_claims": 191,
+ "covered_upper_bound": 184,
+ "rate_upper_bound": 0.9634,
+ "categories": {
+  "covered: W1 bound row is tagged": 164,
+  "covered: one tagged row holds the quote": 20,
+  "quote on several tagged rows (the model must pick one)": 7
+ },
+ "per_set": {
+  "dev_list": {
+   "covered": 72,
+   "quote on several tagged rows (the model must pick one)": 2
+  },
+  "dev_noprod": {
+   "covered": 35,
+   "quote on several tagged rows (the model must pick one)": 2
+  },
+  "dev_rowq": {
+   "covered": 77,
+   "quote on several tagged rows (the model must pick one)": 3
+  }
+ },
+ "passages_shown": 90,
+ "prompt": {
+  "fact_requests": 654,
+  "chars_off_mean": 15121,
+  "chars_on_mean": 16471,
+  "chars_on_max": 36333,
+  "tags_mean": 92.0,
+  "tags_max": 275,
+  "tokenizer": "/data/hf-cache/hub/models--Qwen--Qwen3-Embedding-0.6B/snapshots/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/tokenizer.json",
+  "tok_off_mean": 7322,
+  "tok_on_mean": 7926,
+  "tok_on_max": 19945,
+  "tok_delta_mean": 604,
+  "tok_delta_p95": 1163,
+  "tok_delta_max": 1490,
+  "fit_llm_s": {
+   "a": 0.034,
+   "s_per_input_tok": 0.000318,
+   "s_per_output_tok": 0.02367,
+   "n": 654
+  },
+  "run2_fact_wall_s_p95": 13.843,
+  "on_wall_s_p95_input_only": 14.133293223231671
+ }
+}
+rc=0

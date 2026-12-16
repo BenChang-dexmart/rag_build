@@ -4,6 +4,7 @@ lockout, CSRF, roles, user levels and the chained user-level audit (audit_tiers.
   python3 -m deploy.auth add <username> --display-name N --role staff|curator|rd|admin --level L3   (password on stdin)
   python3 -m deploy.auth set-level <username> L3 --actor A --confirmed-by B --reason TEXT
   python3 -m deploy.auth set-password <username> [--actor A]   (password on stdin; Cloud-Trial-1 CT-6': reset + unlock)
+  python3 -m deploy.auth show <username>   (JSON: exists, role, level; never the password hash)
 """
 from __future__ import annotations
 
@@ -249,6 +250,8 @@ def main() -> int:
     a3 = sub.add_parser("set-password")
     a3.add_argument("username")
     a3.add_argument("--actor", default=os.environ.get("SUDO_USER") or os.environ.get("USER") or "unknown")
+    a4 = sub.add_parser("show")
+    a4.add_argument("username")
     a = ap.parse_args()
     cfg = Config.from_env()
     cfg.ensure()
@@ -257,6 +260,9 @@ def main() -> int:
         pw = getpass.getpass("password: ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
         au.add_user(a.username, pw, a.display_name, a.role, a.level)
         print(json.dumps({"added": a.username, "role": a.role, "level": a.level}))
+    elif a.cmd == "show":
+        u = au.user(a.username)
+        print(json.dumps({"exists": False} if u is None else {"exists": True, "role": u["role"], "level": u["level"]}))
     elif a.cmd == "set-password":
         pw = getpass.getpass("new password: ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
         r = au.set_password(a.username, pw, a.actor)

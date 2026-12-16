@@ -22,6 +22,7 @@ from demo.server import DemoEngine  # noqa: E402
 ROOT = Path(__file__).resolve().parent
 CHUNKS = {c["chunk_id"]: c for c in map(json.loads, (ROOT / "index_mvp3" / "chunks.jsonl").read_text("utf-8").splitlines())}
 RULE = retrieve.Analyzer(retrieve.DEFAULT)  # as DemoEngine.rule
+SERVED = retrieve.load_chunks()  # DemoEngine.chunks
 
 
 def chunk(doc: str, text: str) -> dict:
@@ -39,6 +40,7 @@ OMS2_CLAIM = {"text": "額定供電電壓為 24 ~ 48 VDC。", "quote": "| Rated 
 
 def engine(passages: list[dict], llm: str | None, calls: list | None = None):
     e = DemoEngine.__new__(DemoEngine)
+    e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
     e.lock, e.rule, e.titles, e.replay, e.llm_model, e.model_name = threading.Lock(), RULE, {}, None, "m", "m"
     e.retrieve_chunks = lambda q: (RULE.route(q), [], passages) if RULE.route(q) else ([], [], [])
     e.retrieve_chunks_for_products = lambda q, products: (products, [p["chunk_id"] for p in passages], passages)
@@ -262,6 +264,7 @@ class Batch1SharedManual(unittest.TestCase):
     def test_retrieve_chunks_searches_wider_but_returns_the_named_route(self):
         from demo import server
         e = DemoEngine.__new__(DemoEngine)
+        e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         e.rule, e.forced, e.by_id = RULE, [None], CHUNKS
         e.dense, e.colb, e.colb_vecs, e.stored_colb = type("D", (), {"store": {}})(), type("C", (), {"scores": {}})(), None, {}
         e.enc, e.dk = (lambda q: ([0.0], None)), []
@@ -296,6 +299,7 @@ class Batch1SharedManual(unittest.TestCase):
     def test_a_product_with_canopen_named_still_leaves_out_other_chapters_and_lookup_rows(self):
         from demo import server
         e = DemoEngine.__new__(DemoEngine)
+        e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         e.rule, e.forced, e.by_id = RULE, [None], CHUNKS
         e.dense, e.colb, e.colb_vecs, e.stored_colb = type("D", (), {"store": {}})(), type("C", (), {"scores": {}})(), None, {}
         e.enc, e.dk = (lambda q: ([0.0], None)), []
@@ -334,6 +338,7 @@ class Batch1SharedManual(unittest.TestCase):
     def test_protocol_only_routes_are_not_filtered(self):
         from demo import server
         e = DemoEngine.__new__(DemoEngine)
+        e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         e.rule, e.forced, e.by_id = RULE, [None], CHUNKS
         e.dense, e.colb, e.colb_vecs, e.stored_colb = type("D", (), {"store": {}})(), type("C", (), {"scores": {}})(), None, {}
         e.enc, e.dk = (lambda q: ([0.0], None)), []
@@ -618,6 +623,7 @@ class FactTable1SeriesCheck(unittest.TestCase):
         import series_check
         from demo import server
         e = server.DemoEngine.__new__(server.DemoEngine)
+        e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         e.lock, e.replay, e.model_name, e.llm_model = threading.Lock(), None, "fake", "fake"
         e.rule = retrieve.Analyzer(retrieve.DEFAULT)
         e.retrieve_chunks = lambda q: (e.rule.route(q), [], [])  # nothing named: no search runs
@@ -651,6 +657,7 @@ class FactTable1SeriesCheck(unittest.TestCase):
         from demo import server
         from deploy import worker
         e = server.DemoEngine.__new__(server.DemoEngine)
+        e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         e.lock, e.replay, e.model_name, e.llm_model = threading.Lock(), None, "fake", "fake"
         e.rule = retrieve.Analyzer(retrieve.DEFAULT)
         e.retrieve_chunks = lambda q: (e.rule.route(q), [], [])

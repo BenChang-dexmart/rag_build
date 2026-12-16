@@ -1,0 +1,6 @@
+full non-deploy suite (runtests.sh), cand3 round 3 (final) vs base list /data/tmp/c3-scratch/base.tests.txt; tmp paths normalized
+base: 160 failed, 848 passed, 3 skipped, 20 errors, 601 subtests passed in 158.19s (0:02:38)
+round3: 159 failed, 899 passed, 3 skipped, 20 errors, 664 subtests passed in 154.95s (0:02:34)
+== failing in round3, not in base (new)
+== failing in base, not in round3
+FAILED eval/flow1/test_job.py::TestUploadCheck::test_index_proof_write_refuses_a_commit_that_is_not_head

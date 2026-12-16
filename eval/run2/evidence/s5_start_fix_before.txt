@@ -1,0 +1,132 @@
+...F.FF..                                                                [100%]
+=================================== FAILURES ===================================
+_ TestStartOnAPersistedStore.test_a_failed_start_publishes_its_message_and_the_evidence _
+
+self = <test_s5.TestStartOnAPersistedStore testMethod=test_a_failed_start_publishes_its_message_and_the_evidence>
+
+    def test_a_failed_start_publishes_its_message_and_the_evidence(self):
+        class Fails(Installed):
+            def p_start(self):
+                self.h.run(["true"])  # a command line in commands.log
+                raise RuntimeError("command failed (1): sudo runuser")
+        svc = H.T48Service(FakeEngine(), resolve=fake_resolve, depth=8)
+        d = H.tmp_cfg()[1]
+        self.addCleanup(H.cleanup, d)
+        self.addCleanup(svc.close)
+        host = AuthHost(svc)
+        s = Fails(d / "work", host, time.time() + 3600, d / "src", d, d)
+        (s.priv / "commands.log").write_text("$ sudo runuser -u dexrag -- python -m deploy.auth add regress\n")
+        summary = s.run()
+>       self.assertEqual(summary["phases"]["start"], "failed (RuntimeError: command failed (1): sudo runuser)")
+E       AssertionError: 'failed (RuntimeError)' != 'failed (RuntimeError: command failed (1): sudo runuser)'
+E       - failed (RuntimeError)
+E       + failed (RuntimeError: command failed (1): sudo runuser)
+
+eval/run2/test_s5.py:198: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:10:38 s5 preflight: start
+15:10:38 s5 preflight: complete
+15:10:38 s5 install: start
+15:10:38 s5 install: complete
+15:10:38 s5 start: start
+15:10:38 s5 start: failed (RuntimeError)
+_ TestStartOnAPersistedStore.test_a_user_with_another_role_is_refused_with_its_reason _
+
+self = <test_s5.TestStartOnAPersistedStore testMethod=test_a_user_with_another_role_is_refused_with_its_reason>
+
+    def test_a_user_with_another_role_is_refused_with_its_reason(self):
+        _svc, s = self.session([("regress", "rd", "L3")])
+        with self.assertRaises(G.Refused) as cm:
+>           s.p_start()
+
+eval/run2/test_s5.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+eval/run2/s5.py:121: in p_start
+    res = super().p_start()
+          ^^^^^^^^^^^^^^^^^
+gpu_prod1.py:507: in p_start
+    self.h.asd("-m", "deploy.auth", "add", u, "--display-name", "Prod-1 " + u, "--role", "staff", "--level", "L3",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def asd(self, *args, **kw):
+        if args[:2] != ("-m", "deploy.auth"):
+            return super().asd(*args, **kw)
+        import contextlib
+        import io
+        from deploy import auth
+        self.cmds.append(["asd", *args])
+        c = self.svc.cfg
+        env = {"DEXRAG_STATE": str(c.state), "DEXRAG_HANDOFF": str(c.handoff), "DEXRAG_ANCHOR": str(c.anchor),
+               "DEXRAG_EXPORT": str(c.export), "DEXRAG_BACKUP": str(c.backup), "DEXRAG_RELEASES": str(c.releases)}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, env), mock.patch.object(sys, "argv", ["deploy.auth", *args[2:]]), \
+                mock.patch.object(sys, "stdin", io.StringIO(kw.get("input") or "")), contextlib.redirect_stdout(out):
+            try:
+                rc = auth.main()
+            except Exception:  # noqa: BLE001 - an uncaught AuthError: python exits 1
+                rc = 1
+        if rc and kw.get("check", True):
+>           raise RuntimeError(f"command failed ({rc}): sudo runuser")
+E           RuntimeError: command failed (1): sudo runuser
+
+eval/run2/test_s5.py:139: RuntimeError
+_______ TestStartOnAPersistedStore.test_every_user_already_in_the_store ________
+
+self = <test_s5.TestStartOnAPersistedStore testMethod=test_every_user_already_in_the_store>
+
+    def test_every_user_already_in_the_store(self):
+        svc, s = self.session([(u, "staff", "L3") for u in G.USERS] + [(s5.RD_USER, "rd", "L3")])
+>       s.p_start()
+
+eval/run2/test_s5.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+eval/run2/s5.py:121: in p_start
+    res = super().p_start()
+          ^^^^^^^^^^^^^^^^^
+gpu_prod1.py:507: in p_start
+    self.h.asd("-m", "deploy.auth", "add", u, "--display-name", "Prod-1 " + u, "--role", "staff", "--level", "L3",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_s5.AuthHost object at 0x7553b9f81940>
+args = ('-m', 'deploy.auth', 'add', 'regress', '--display-name', 'Prod-1 regress', ...)
+kw = {'input': '7krR9i3kESz31aQO_NpsP20q\n'}
+contextlib = <module 'contextlib' from '/usr/lib/python3.14/contextlib.py'>
+io = <module 'io' (frozen)>
+auth = <module 'deploy.auth' from '/data/tmp/dx/cand3/deploy/auth.py'>
+c = Config(state=PosixPath('/data/tmp/c3-scratch/dtests/tmpv5ewx2ez/state'), handoff=PosixPath('/data/tmp/c3-scratch/dtest...=28800, session_abs_s=43200, lock_after=5, lock_s=900, password_min=12, backup_keep_days=35, host='0.0.0.0', port=8443)
+env = {'DEXRAG_ANCHOR': '/data/tmp/c3-scratch/dtests/tmpv5ewx2ez/anchor', 'DEXRAG_BACKUP': '/data/tmp/c3-scratch/dtests/tmpv...ta/tmp/c3-scratch/dtests/tmpv5ewx2ez/export', 'DEXRAG_HANDOFF': '/data/tmp/c3-scratch/dtests/tmpv5ewx2ez/handoff', ...}
+out = <_io.StringIO object at 0x7553b8ea1900>, rc = 1
+
+    def asd(self, *args, **kw):
+        if args[:2] != ("-m", "deploy.auth"):
+            return super().asd(*args, **kw)
+        import contextlib
+        import io
+        from deploy import auth
+        self.cmds.append(["asd", *args])
+        c = self.svc.cfg
+        env = {"DEXRAG_STATE": str(c.state), "DEXRAG_HANDOFF": str(c.handoff), "DEXRAG_ANCHOR": str(c.anchor),
+               "DEXRAG_EXPORT": str(c.export), "DEXRAG_BACKUP": str(c.backup), "DEXRAG_RELEASES": str(c.releases)}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, env), mock.patch.object(sys, "argv", ["deploy.auth", *args[2:]]), \
+                mock.patch.object(sys, "stdin", io.StringIO(kw.get("input") or "")), contextlib.redirect_stdout(out):
+            try:
+                rc = auth.main()
+            except Exception:  # noqa: BLE001 - an uncaught AuthError: python exits 1
+                rc = 1
+        if rc and kw.get("check", True):
+>           raise RuntimeError(f"command failed ({rc}): sudo runuser")
+E           RuntimeError: command failed (1): sudo runuser
+
+eval/run2/test_s5.py:139: RuntimeError
+=============================== warnings summary ===============================
+../../../Dexmart/rag/deploy/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /data/Dexmart/rag/deploy/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED eval/run2/test_s5.py::TestStartOnAPersistedStore::test_a_failed_start_publishes_its_message_and_the_evidence
+FAILED eval/run2/test_s5.py::TestStartOnAPersistedStore::test_a_user_with_another_role_is_refused_with_its_reason
+FAILED eval/run2/test_s5.py::TestStartOnAPersistedStore::test_every_user_already_in_the_store
+3 failed, 6 passed, 1 warning in 31.30s

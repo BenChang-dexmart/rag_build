@@ -510,16 +510,17 @@ class DemoEngine:
                 except (OSError, ValueError):  # e.g. vLLM 400 on a request over --max-model-len (the cap is in characters):
                     llm_text = None  # no reply parses -> infer_scope.decide asks back, as before S1
                 llm_s = time.perf_counter() - l0
-                # W1: no row printing on this path; s1_reply compares the groups by the claims' sentences
+                # W1: no row printing on this path; s1_reply compares the groups by what their quotes print (S1 same-value fix)
                 ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages, route="s1")
                 ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
             elif not route:
                 llm_s = 0.0
                 ans = mvp4.answer({"id": "live", "question": question}, None, None)
             else:
-                messages = mvp4.messages(question, passages)
+                messages = mvp4.messages(question, passages, rows=mvp4.rownum_on())  # C (DEXRAG_ROWNUM): row tags
                 l0 = time.perf_counter()
-                llm_text = self.call_llm(question, messages)
+                # C: the row form in the schema; off, the call is as before (wrappers such as matrix.py's take no schema)
+                llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else {}))
                 llm_s = time.perf_counter() - l0
                 ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
                 ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
@@ -528,7 +529,8 @@ class DemoEngine:
                      "searched": inferred["searched"] if inferred else None,
                      "chunk_ids": [p.get("chunk_id") for p in passages] if route or s1 is not None else [], "status": ans["status"],
                      "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text"),
-                                  "quote": d.get("quote")}  # W0 (fable-gate3-pivot.md 三): a dropped claim replays on CPU
+                                  "quote": d.get("quote"),  # W0 (fable-gate3-pivot.md 三): a dropped claim replays on CPU
+                                  **({"row_tag": d["row_tag"], "key": d.get("key"), "columns": d.get("columns")} if "row_tag" in d else {})}  # C
                                  for d in ans.get("dropped") or []]}
             if llm_text is not None:  # W0: the model's raw output, so a stored run can be checked again on CPU
                 trace["llm_raw"] = llm_text

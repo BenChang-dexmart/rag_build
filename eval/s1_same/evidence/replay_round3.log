@@ -1,0 +1,18 @@
+{
+ "s1_rows": 63,
+ "transitions": {
+  "s1_differ -> s1_differ": 25,
+  "s1_differ -> s1_uncomparable (reply differs)": 5,
+  "s1_none -> s1_none": 13,
+  "s1_one -> s1_one": 2,
+  "s1_one -> s1_uncomparable": 1,
+  "s1_same -> s1_differ (reply differs)": 1,
+  "s1_same -> s1_same": 9,
+  "s1_same -> s1_uncomparable (reply differs)": 2,
+  "s1_uncomparable -> s1_differ (reply differs)": 1,
+  "s1_uncomparable -> s1_uncomparable": 4
+ },
+ "one_series_rows": 19,
+ "one_series_ids_in_s1": []
+}
+rc=0

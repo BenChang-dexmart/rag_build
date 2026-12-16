@@ -1,0 +1,42 @@
+F....                                                   [100%]
+=================================== FAILURES ===================================
+_ TestJob.test_run3_probes_the_c_schema_once_before_the_rows_and_a_failed_probe_stops_the_host _
+
+self = <test_job.TestJob testMethod=test_run3_probes_the_c_schema_once_before_the_rows_and_a_failed_probe_stops_the_host>
+
+    def test_run3_probes_the_c_schema_once_before_the_rows_and_a_failed_probe_stops_the_host(self):
+        """PM round 3 (4): one fact request with fact_schema() (anyOf) before the 729 rows, with C on; an HTTP error or a
+        reply outside the schema (probe exit != 0) refuses the session: no row runs, DONE says 1, the host shuts down."""
+        rows = "dev_rowq_rn:dev_rowq.json::rn"
+        (self.root / "probe.log").unlink(missing_ok=True)
+        _r, env = self.run3(rows, FLOW1_RUN3="1")
+>       probe = (self.root / "probe.log").read_text().splitlines()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+eval/flow1/test_job.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/tmplvolzbgu/flow1/probe.log'), mode = 'r'
+buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/tmplvolzbgu/flow1/probe.log'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+=========================== short test summary info ============================
+FAILED eval/flow1/test_job.py::TestJob::test_run3_probes_the_c_schema_once_before_the_rows_and_a_failed_probe_stops_the_host
+1 failed, 4 passed, 82 deselected, 17 subtests passed in 5.43s
+exit 1

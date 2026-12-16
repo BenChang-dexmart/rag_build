@@ -36,11 +36,12 @@ LABEL = {**PROTOCOL, "+".join(MERGED): ("CANopen／CiA 402", "CANopen / CiA 402"
 # the manuals of exactly one product family, is answered from that family's manuals and the reply says only that
 # series' manuals have the number. Uniqueness is decided on every chunk of the corpus, not on the retrieved passages;
 # a key any protocol manual prints (the shared CANopen manual and its series chapters, CiA 402, MIT mode) is not
-# unique. Two or more families, a key printed nowhere, or keys of different families: nothing changes. Off unless
-# DEXRAG_ONESERIES=1 (separate from DEXRAG_ROWPRINT).
+# unique. Two or more families, a key printed nowhere, or keys of different families: nothing changes. On unless
+# DEXRAG_ONESERIES is set to something else than 1 (the shipped default since Gate-4 prep, 2026-12-16;
+# DEXRAG_ONESERIES=0 is the path before W2; separate from DEXRAG_ROWPRINT).
 def one_series_on() -> bool:
     """Read at call time, as mvp4.rowprint_on()."""
-    return os.environ.get("DEXRAG_ONESERIES", "0") == "1"
+    return os.environ.get("DEXRAG_ONESERIES", "1") == "1"
 
 
 _KEY_FAMILIES: dict[int, tuple[list, dict]] = {}
@@ -242,7 +243,8 @@ def s1_tokens(text: str) -> frozenset[str]:
 
 def decide(values: dict, insufficient: bool, dropped: bool) -> tuple[str, str]:
     """(status, trace gate) from the groups whose claims passed the check. Pure; the program decides, not the model.
-    values: group -> the token set of its passed claims' texts (s1_tokens); insufficient: the model replied
+    values: group -> the token set its passed claims' quotes print (s1_values), empty for a group whose passages
+    print the question's key but that got no passed claim; insufficient: the model replied
     status insufficient (a reply that did not parse is not); dropped: the check dropped >= 1 claim.
       0 groups, insufficient, nothing dropped -> abstain        s1_none
       0 groups, otherwise                     -> clarify        s1_none  (status quo, spec F6)
@@ -260,6 +262,45 @@ def decide(values: dict, insufficient: bool, dropped: bool) -> tuple[str, str]:
     return ("answer", "s1_same") if all(x == sets[0] for x in sets[1:]) else ("clarify", "s1_differ")
 
 
+def s1_printed(question: str, quote: str, passage_text: str = "") -> frozenset[str]:
+    """What the manual prints for one passed claim (S1 same-value fix, 2026-12-16): the passage's table rows that hold
+    the quote (matched as check() matches it) and print the question's key, each cut to that key (series_check._view:
+    the 01-02 part of an '01-02<br>01-18' row), s1_tokens of them. Never the quote's own cells (PM round 3): a fragment
+    ("100", or a cut-off '| 06-01 | Stop time |') would compare only what the model copied. No such row: the empty
+    set, so decide() finds the series uncomparable. A question without a key: s1_tokens of the quote, as before.
+    Not the claim's sentence: 'parameter 02-10 sets …' carries the id, not what the series prints for it."""
+    import lookup_v3
+    import mvp_index
+    keys = lookup_v3.keys(question)
+    if not keys:
+        return s1_tokens(quote)
+
+    def cut(line: str) -> frozenset[str] | None:
+        cells = lookup_v3.cells(f"| {line.strip().strip('|').strip()} |")
+        key = next((k for k in keys if cells and any(k in series_check._parts(c) for c in cells)), None)
+        return None if key is None else s1_tokens(" | ".join(series_check._view(key, {"row": cells})[1]))
+
+    q = mvp_index.ws(retrieve.opened(quote).replace("\\n", " "))  # as check() reads the quote
+    rows = [x for ln in retrieve.with_printed(passage_text).split("\n")
+            if ln.count("|") >= 2 and q and mvp4.has(q, mvp_index.ws(ln)) and (x := cut(ln)) is not None]
+    return frozenset().union(*rows)
+
+
+def s1_values(question: str, claims: dict, passages: list[dict]) -> dict:
+    """group -> the tokens its passed claims' quotes print (s1_printed); and every group with a passage printing a key
+    of the question (lookup_v3.keys) but no passed claim -> an empty set, so decide() finds the groups uncomparable
+    instead of leaving that series out (np-029: EV's row was retrieved, the model wrote no EV claim)."""
+    import lookup_v3
+    values = {g: frozenset().union(*(s1_printed(question, cl["quote"], passages[cl["passage"] - 1].get("text") or "")
+                                    for cl in cls)) for g, cls in claims.items()}
+    keys = set(lookup_v3.keys(question)) if values else set()  # no passed claim at all: s1_none as before
+    for p in passages:
+        g = s1_group(scope.passage_scope(p))
+        if g not in values and keys & set(lookup_v3.keys(p.get("text") or "")):
+            values[g] = frozenset()
+    return values
+
+
 def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], groups: list[frozenset]) -> tuple[dict, str, dict]:
     """(the reply, its trace gate, the per-group detail for the trace) from mvp4.answer's result on this path."""
     lg = mvp4.lang(question)
@@ -270,7 +311,7 @@ def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], gr
     per: dict[frozenset, list[dict]] = {}
     for cl in ans.get("claims") or []:
         per.setdefault(s1_group(scope.passage_scope(passages[cl["passage"] - 1])), []).append(cl)
-    values = {g: frozenset().union(*(s1_tokens(cl["text"]) for cl in cls)) for g, cls in per.items()}
+    values = s1_values(question, per, passages)
     status, gate = decide(values, insufficient, bool(ans.get("dropped")))
     detail = {"groups": {s1_group_name(g, "zh"): sorted(v) for g, v in values.items()},
               "searched_groups": [s1_group_name(g, "zh") for g in groups]}

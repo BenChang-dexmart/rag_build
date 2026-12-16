@@ -129,6 +129,11 @@ class Refused(RuntimeError):
     """A host check that stops the session; its message is fixed text, so it goes to the public job log."""
 
 
+class HostError(RuntimeError):
+    """A failure of this driver's own host step (a command's exit status, a restarting unit); fixed text, published as
+    Refused is (GPU run 2 S5: a bare "RuntimeError" hid which step failed)."""
+
+
 def fact_problems(f: dict) -> list[str]:
     """Host facts install.sh and the units rely on that can be tested in seconds (step c fix round)."""
     out = []
@@ -208,7 +213,7 @@ class Host:
                 raise
             log.write(out[-4000:] + "\n")
         if check and p.returncode:
-            raise RuntimeError(f"command failed ({p.returncode}): {cmd[0]} {cmd[1] if len(cmd) > 1 else ''}")
+            raise HostError(f"command failed ({p.returncode}): {cmd[0]} {cmd[1] if len(cmd) > 1 else ''}")
         return subprocess.CompletedProcess(cmd, p.returncode, out)
 
     @staticmethod
@@ -336,10 +341,37 @@ class Session:
         (d / "COMPLETE").write_text(self.commit() + "\n")
 
     def failed(self, e: Exception) -> str:
-        """The class name only (the traceback stays private); a Refused host check adds its fixed-text message."""
+        """The class name only (the traceback stays private); a Refused host check or a HostError ("command failed (rc):
+        sudo runuser", "vLLM keeps restarting") adds its fixed-text message."""
         with open(self.priv / "driver.err", "a") as f:
             traceback.print_exc(file=f)
-        return f"failed ({type(e).__name__}: {e})" if isinstance(e, Refused) else f"failed ({type(e).__name__})"
+        return f"failed ({type(e).__name__}: {e})" if isinstance(e, (Refused, HostError)) else f"failed ({type(e).__name__})"
+
+    def start_evidence(self) -> None:
+        """After a failed start (GPU run 2 S5: the cause stayed on the host): the vLLM unit's status and journal tail
+        and the tails of private/driver.err and private/commands.log into the published start/evidence.txt. Command
+        lines carry no password (passwords go on stdin); never raises."""
+        parts = []
+        for title, cmd in (("systemctl status dexmart-rag-vllm.service",
+                            ["systemctl", "status", "dexmart-rag-vllm.service", "--no-pager", "-n", "0"]),
+                           ("systemctl show dexmart-rag-vllm.service",
+                            ["systemctl", "show", "-p", "NRestarts,ActiveState,SubState,Result", "dexmart-rag-vllm.service"]),
+                           ("journalctl -u dexmart-rag-vllm.service",
+                            ["sudo", "journalctl", "-u", "dexmart-rag-vllm.service", "-n", "80", "--no-pager"]),
+                           ("journalctl -u dexmart-rag-web.service",
+                            ["sudo", "journalctl", "-u", "dexmart-rag-web.service", "-n", "40", "--no-pager"])):
+            try:
+                out = self.h.run(cmd, check=False, timeout=60).stdout
+            except Exception as e:  # noqa: BLE001
+                out = f"({type(e).__name__})"
+            parts.append(f"## {title}\n{out.rstrip()}\n")
+        for name, n in (("driver.err", 60), ("commands.log", 80)):
+            f = self.priv / name
+            tail = "\n".join(f.read_text(errors="replace").splitlines()[-n:]) if f.exists() else "(none)"
+            parts.append(f"## private/{name} (last {n} lines)\n{tail}\n")
+        d = self.pub / "start"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "evidence.txt").write_text("\n".join(parts))
 
     def run(self) -> dict:
         summary = {"plan_min": plan_minutes(), "phases": {}}
@@ -373,6 +405,8 @@ class Session:
             except Exception as e:  # noqa: BLE001 - the class name only; the traceback stays private
                 summary["phases"][phase] = self.failed(e)
                 self.say(f"{phase}: {summary['phases'][phase]}")
+                if phase == "start":
+                    self.start_evidence()
                 if phase in fatal:
                     break
                 continue
@@ -390,7 +424,7 @@ class Session:
                 return round(self.h.now() - t0, 1)
             n = self.h.run(["systemctl", "show", "-p", "NRestarts", "--value", "dexmart-rag-vllm.service"], check=False)
             if int(n.stdout.strip() or 0) > 3:  # e.g. CUDA devices not reachable from the unit: fail now, not in 20 min
-                raise RuntimeError("vLLM keeps restarting")
+                raise HostError("vLLM keeps restarting")
             self.h.sleep(5)
         raise TimeoutError("the service did not become ready")
 
@@ -503,12 +537,26 @@ class Session:
         cr = self.creds() if (self.priv / "creds.json").exists() else {}
         for u in USERS:
             if u not in cr:
-                pw = secrets.token_urlsafe(18)
-                self.h.asd("-m", "deploy.auth", "add", u, "--display-name", "Prod-1 " + u, "--role", "staff", "--level", "L3",
-                           input=pw + "\n")
-                cr[u] = pw
-                (self.priv / "creds.json").write_text(json.dumps(cr))
+                self.ensure_user(cr, u, "Prod-1 " + u, "staff", "L3")
         return {"ready_after_s": self.wait_ready(1200), "users": len(cr)}
+
+    def ensure_user(self, cr: dict, user: str, display: str, role: str, level: str) -> None:
+        """creds.json is the one record of the session's passwords, but the host's user store outlives the work dir
+        (GPU run 2 S5: Prod-1's users were still there, `add` failed). A user the store has with this role and level
+        gets a new password (set-password, which also unlocks); one it lacks is added; one with another role or level
+        is refused (deploy.auth cannot change a role)."""
+        got = json.loads((self.h.asd("-m", "deploy.auth", "show", user).stdout.strip().splitlines() or ["{}"])[-1])
+        pw = secrets.token_urlsafe(18)
+        if not got.get("exists"):
+            self.h.asd("-m", "deploy.auth", "add", user, "--display-name", display, "--role", role, "--level", level,
+                       input=pw + "\n")
+        elif (got.get("role"), got.get("level")) != (role, level):
+            raise Refused(f"user {user} exists in the store with role {got.get('role')} / level {got.get('level')}; "
+                          f"the session needs {role} / {level}")
+        else:
+            self.h.asd("-m", "deploy.auth", "set-password", user, "--actor", "prod1-session", input=pw + "\n")
+        cr[user] = pw
+        (self.priv / "creds.json").write_text(json.dumps(cr))
 
     def p_egress(self) -> dict:
         probe = ("import json, socket, urllib.request\n"

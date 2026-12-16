@@ -491,9 +491,9 @@ def complete1(engine, queries: list[dict], out: Path, deadline: float, clock=tim
         seen["route"], seen["context_ids"], seen["passages"] = chunks(question)
         return seen["route"], seen["context_ids"], seen["passages"]
 
-    def call_llm(question, messages):
+    def call_llm(question, messages, **kw):  # kw: the C row-number schema (DEXRAG_ROWNUM=1), passed on
         seen["messages"] = messages
-        seen["raw"] = call(question, messages)
+        seen["raw"] = call(question, messages, **kw)
         return seen["raw"]
 
     engine.ix.score, engine.retrieve_chunks, engine.call_llm = scored, retrieve_chunks, call_llm

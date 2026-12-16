@@ -1,0 +1,38 @@
+[
+ {
+  "id": "np-020",
+  "set": "dev_noprod",
+  "stored": [
+   "s1_differ",
+   "clarify"
+  ],
+  "round2": [
+   "s1_differ",
+   "clarify",
+   true
+  ],
+  "round3": [
+   "s1_uncomparable",
+   "clarify",
+   false
+  ]
+ },
+ {
+  "id": "np-026",
+  "set": "dev_noprod",
+  "stored": [
+   "s1_same",
+   "answer"
+  ],
+  "round2": [
+   "s1_differ",
+   "clarify",
+   false
+  ],
+  "round3": [
+   "s1_uncomparable",
+   "clarify",
+   false
+  ]
+ }
+]

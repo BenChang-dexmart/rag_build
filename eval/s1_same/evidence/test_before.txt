@@ -1,0 +1,51 @@
+...FFF
+======================================================================
+FAIL: test_np024_meanings_differ_by_series_so_ask_which_model (test_s1_same.SameValue.test_np024_meanings_differ_by_series_so_ask_which_model)
+02-10: AFS 'Analog Speed Setting Min. Limit', EV '轉速調整方法', the others a gain; the sentences carried only
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/dx/cand3/test_s1_same.py", line 45, in test_np024_meanings_differ_by_series_so_ask_which_model
+    self.assertEqual((ans["status"], gate), ("clarify", "s1_differ"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('answer', 's1_same') != ('clarify', 's1_differ')
+
+First differing element 0:
+'answer'
+'clarify'
+
+- ('answer', 's1_same')
++ ('clarify', 's1_differ')
+
+======================================================================
+FAIL: test_np026_dev_and_ev_print_different_items (test_s1_same.SameValue.test_np026_dev_and_ev_print_different_items)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/dx/cand3/test_s1_same.py", line 50, in test_np026_dev_and_ev_print_different_items
+    self.assertEqual((ans["status"], gate), ("clarify", "s1_differ"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('answer', 's1_same') != ('clarify', 's1_differ')
+
+First differing element 0:
+'answer'
+'clarify'
+
+- ('answer', 's1_same')
++ ('clarify', 's1_differ')
+
+======================================================================
+FAIL: test_np029_a_series_printing_the_key_without_a_claim_is_not_silently_left_out (test_s1_same.SameValue.test_np029_a_series_printing_the_key_without_a_claim_is_not_silently_left_out)
+EV's 'Motor poles' row was in the passages, the model wrote no EV claim; run 2 answered for the other four.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/tmp/dx/cand3/test_s1_same.py", line 55, in test_np029_a_series_printing_the_key_without_a_claim_is_not_silently_left_out
+    self.assertEqual(ans["status"], "clarify")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'answer' != 'clarify'
+- answer
++ clarify
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.721s
+
+FAILED (failures=3)

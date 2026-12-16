@@ -31,6 +31,10 @@
 # DEXRAG_ONESERIES=1 (W2, operator Q1 2026-12-15; on the cand2 index it routes only 19 dev_noprod questions). After the
 # rows: vLLM down, then eval/run2/s5.py (the S5 checks of PLAN 九-6 on the installed deploy shell) with the time left
 # less 5 min for the finish, results in out/s5/. finish copies /home/ubuntu/gpumem_*.csv into out/gpumem/.
+# GPU run 3 (FLOW1_RUN3=1 with FLOW1_RUN2=1, docs/briefs/2026-12-16/C-rownumber-spec.md): everything run 2 does, cap up to
+# 240 min, and a row's fourth field may be `rn`: that row runs with DEXRAG_ROWNUM=1 (C row numbers on; the other rows
+# leave it unset = off, as cand2). DEXRAG_ROWPRINT=0 (W1 off) and DEXRAG_ONESERIES=1 (W2) in both. Before the rows,
+# eval/run3/probe.py sends one C fact request; a failure refuses the session (no row, DONE, shutdown).
 set -euo pipefail
 ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
 export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
@@ -104,6 +108,7 @@ CAPMAX=195
 [ -z "${FLOW1_FINAL1:-}" ] || CAPMAX=240  # the final regression (--final1, review 2026-11-25): its estimate is 210 min
 [ -z "${FLOW1_RUN1:-}" ] || CAPMAX=300  # GPU run 1 (2026-12-08): four row groups, two vLLM restarts
 [ -z "${FLOW1_RUN2:-}" ] || CAPMAX=235  # GPU run 2 (2026-12-16): the rows, then S5 (43 min; PM: cap 235)
+[ -z "${FLOW1_RUN3:-}" ] || CAPMAX=240  # GPU run 3 (C row numbers): ON and OFF rows, then S5 (cap <= 240, PM 2026-12-16)
 [[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le "$CAPMAX" ] || refuse "cap is 10 to $CAPMAX minutes"
 [ "$PWD" = "$ROOT/job" ] && [ -s flow1_manifest.json ] && [ -s eval/flow1/matrix.py ] || refuse "run from the unpacked job archive in $ROOT/job"
 [ -z "${FLOW1_SETS:-}" ] || [ -s "$FLOW1_SETS" ] || refuse "the question-set file $FLOW1_SETS is not there"
@@ -125,7 +130,8 @@ log "start: session $SESSION, deadline $DEADLINE, cap $CAP min, hard stop in ${L
 export PATH="${HOME:-/home/ubuntu}/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 \
   VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
   DEXRAG_MVP=3 DEXRAG_ROUTE=rule DEXRAG_TWIN=0 DEMO_MODEL_NAME=qwen3.6-27b-int4 DEMO_LLM_URL=http://127.0.0.1:8000
-unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT DEXRAG_S1 FLOW1_ENC_DEVICE FLOW1_RR_DEVICE
+unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT DEXRAG_S1 DEXRAG_ONESERIES DEXRAG_ROWNUM \
+  FLOW1_ENC_DEVICE FLOW1_RR_DEVICE  # W2 unset = on, C unset = off, as shipped (Gate-4 prep 2026-12-16; C spec)
 [ -z "${FLOW1_RUN2:-}" ] || { unset DEXRAG_ROWPRINT DEXRAG_TRUTH1; export DEXRAG_ONESERIES=1; }  # GPU run 2: W1 off, W2 on
 # 1. the installed engine is the packed commit (changes nothing on the host; refused before the DEMO is touched)
 timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
@@ -233,13 +239,25 @@ ROWENV=()
 if [ -n "${FLOW1_GATE2:-}" ]; then
   ROWS="dev:: old_off:old.json: g2_off:g2.json: old_scen_on:old_scen.json:think g2_simple_on:g2_simple.json:think old_fact_on:old_fact.json:think"
   [ -z "${FLOW1_ROWS:-}" ] || ROWS=${FLOW1_ROWS//,/ }
+  if [ -n "${FLOW1_RUN3:-}" ]; then  # GPU run 3 fail-fast (PM 2026-12-16 round 3): one fact request with the C schema
+    # (fact_schema(), anyOf) before the rows; an HTTP error or a reply outside the schema refuses (finish: DONE, shutdown)
+    log 'run3 probe: one fact request with the C schema (eval/run3/probe.py)'
+    ( cd "$FLOW1_ENGINE" && DEXRAG_ROWNUM=1 timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python \
+        "$FLOW1_ENGINE/eval/run3/probe.py" --url http://127.0.0.1:8000 --model "$REPO" --out "$OUT/run3_probe.json" \
+        </dev/null ) >>"$OUT/log/driver.out" 2>&1 \
+      || refuse 'run3 probe: the served vLLM failed the C schema request (log/driver.out; out/run3_probe.json): no row run'
+    log 'run3 probe: ok'
+  fi
   for row in $ROWS; do
     IFS=: read -r name sets think mode <<<"$row"
     T=$(( END - $(date +%s) ))
     if [ "$T" -lt 240 ]; then log "gate2 $name: ${T}s left, not started"; continue; fi
     ROWENV=()
-    if [ -n "$mode" ] && [ -z "${FLOW1_RUN1:-}" ]; then log "gate2 $name: mode $mode is for GPU run 1 only, not started"; continue; fi
-    if [ "$mode" = s1 ]; then
+    if [ "$mode" = rn ]; then  # GPU run 3: C row numbers on for this row only
+      if [ -z "${FLOW1_RUN3:-}" ]; then log "gate2 $name: mode rn is for GPU run 3 only, not started"; continue; fi
+      ROWENV=(DEXRAG_ROWNUM=1)
+    elif [ -n "$mode" ] && [ -z "${FLOW1_RUN1:-}" ]; then log "gate2 $name: mode $mode is for GPU run 1 only, not started"; continue
+    elif [ "$mode" = s1 ]; then
       ROWENV=(DEXRAG_S1=1)
     elif [[ "$mode" =~ ^t(24|32)(rr)?$ ]]; then  # S3: a pool of its own; a pool vLLM cannot load in is recorded
       tier=${BASH_REMATCH[1]} rr=${BASH_REMATCH[2]}

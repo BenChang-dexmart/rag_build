@@ -24,6 +24,7 @@ from infer_scope import decide, s1_tokens  # noqa: E402
 ROOT = Path(__file__).resolve().parent
 CHUNKS = {c["chunk_id"]: c for c in map(json.loads, (ROOT / "index_mvp3" / "chunks.jsonl").read_text("utf-8").splitlines())}
 RULE = retrieve.Analyzer(retrieve.DEFAULT)
+SERVED = retrieve.load_chunks()  # DemoEngine.chunks
 ON, OFF = {"DEXRAG_S1": "1"}, {"DEXRAG_S1": "0"}
 G = frozenset()  # the general group
 OMS1, OMS2, DEV = frozenset({"oms1"}), frozenset({"oms2"}), frozenset({"series:DEV", "dev"})
@@ -105,6 +106,7 @@ def fake_engine(by_route, llm: str | None, calls: list | None = None):
     """A DemoEngine without models: retrieve_chunks_for_products answers from by_route(products); the LLM is a fixed
     string; calls records (messages, schema, max_tokens)."""
     e = server.DemoEngine.__new__(server.DemoEngine)
+    e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
     e.lock, e.rule, e.titles, e.replay, e.llm_model, e.model_name = threading.Lock(), RULE, {}, None, "m", "m"
     e.retrieve_chunks = lambda q: ([], [], [])
     e.retrieve_chunks_for_products = lambda q, products: (products, [], by_route(products))
@@ -364,6 +366,7 @@ class CallLlmPayload(unittest.TestCase):
             sent["body"] = json.loads(req.data.decode("utf-8"))
             return Resp()
         e = server.DemoEngine.__new__(server.DemoEngine)
+        e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         e.replay, e.model_name, e.llm_model, e.llm_url = None, "m", "m", "http://127.0.0.1:1"
         with patch.object(server.urllib.request, "urlopen", urlopen):
             e.call_llm("q", [{"role": "user", "content": "x"}], **kw)

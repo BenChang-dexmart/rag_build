@@ -114,6 +114,96 @@ class TestS5OnTheShell(unittest.TestCase):
 
 
 
+class AuthHost(RateHost):
+    """`deploy.auth` runs for real against the shell's user store, as `sudo runuser ... python -m deploy.auth` does on
+    the host; a non-zero exit is Host.run's RuntimeError."""
+
+    def asd(self, *args, **kw):
+        if args[:2] != ("-m", "deploy.auth"):
+            return super().asd(*args, **kw)
+        import contextlib
+        import io
+        from deploy import auth
+        self.cmds.append(["asd", *args])
+        c = self.svc.cfg
+        env = {"DEXRAG_STATE": str(c.state), "DEXRAG_HANDOFF": str(c.handoff), "DEXRAG_ANCHOR": str(c.anchor),
+               "DEXRAG_EXPORT": str(c.export), "DEXRAG_BACKUP": str(c.backup), "DEXRAG_RELEASES": str(c.releases)}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, env), mock.patch.object(sys, "argv", ["deploy.auth", *args[2:]]), \
+                mock.patch.object(sys, "stdin", io.StringIO(kw.get("input") or "")), contextlib.redirect_stdout(out):
+            try:
+                rc = auth.main()
+            except Exception:  # noqa: BLE001 - an uncaught AuthError: python exits 1
+                rc = 1
+        if rc and kw.get("check", True):
+            raise RuntimeError(f"command failed ({rc}): sudo runuser")
+        return type("R", (), {"stdout": out.getvalue(), "returncode": rc})()
+
+
+class TestStartOnAPersistedStore(unittest.TestCase):
+    """GPU run 2 (docs/briefs/2026-12-16/s5_start_diag.md): the host's user store outlived the work dir, so a fresh
+    work dir (no creds.json) met users Prod-1 had made and `deploy.auth add` failed: start RuntimeError."""
+
+    def session(self, accounts):
+        svc = H.T48Service(FakeEngine(), resolve=fake_resolve, accounts=accounts, depth=8)
+        d = H.tmp_cfg()[1]
+        self.addCleanup(H.cleanup, d)
+        self.addCleanup(svc.close)
+        host = AuthHost(svc)
+        s = Installed(d / "work", host, time.time() + 3600, d / "src", d, d)
+        s.conf_path.write_text('{"web_port": 8800}')
+        self.assertFalse((s.priv / "creds.json").exists())
+        return svc, s
+
+    def test_every_user_already_in_the_store(self):
+        svc, s = self.session([(u, "staff", "L3") for u in G.USERS] + [(s5.RD_USER, "rd", "L3")])
+        s.p_start()
+        cr = s.creds()
+        self.assertEqual(set(cr), {*G.USERS, s5.RD_USER})
+        from deploy.auth import Auth
+        au = Auth(svc.cfg)
+        for u, pw in cr.items():
+            self.assertNotEqual(pw, svc.pw[u])  # a new password, set in the store
+            au.login(u, pw)  # AuthError if the store holds another one
+
+    def test_a_new_store_still_gets_every_user(self):
+        svc, s = self.session([("someone", "staff", "L3")])
+        s.p_start()
+        from deploy.auth import Auth
+        au = Auth(svc.cfg)
+        for u, pw in s.creds().items():
+            au.login(u, pw)
+        self.assertEqual(au.user(s5.RD_USER)["role"], "rd")
+
+    def test_a_user_with_another_role_is_refused_with_its_reason(self):
+        _svc, s = self.session([("regress", "rd", "L3")])
+        with self.assertRaises(RuntimeError) as cm:  # gpu_prod1.Refused (s5 loads its own copy of gpu_prod1)
+            s.p_start()
+        self.assertEqual(type(cm.exception).__name__, "Refused")
+        self.assertEqual(s.failed(cm.exception), "failed (Refused: user regress exists in the store with role rd / "
+                                                 "level L3; the session needs staff / L3)")
+
+    def test_a_failed_start_publishes_its_message_and_the_evidence(self):
+        class Fails(Installed):
+            def p_start(self):
+                raise s5.G.HostError("command failed (1): sudo runuser")
+        svc = H.T48Service(FakeEngine(), resolve=fake_resolve, depth=8)
+        d = H.tmp_cfg()[1]
+        self.addCleanup(H.cleanup, d)
+        self.addCleanup(svc.close)
+        host = AuthHost(svc)
+        s = Fails(d / "work", host, time.time() + 3600, d / "src", d, d)
+        (s.priv / "commands.log").write_text("$ sudo runuser -u dexrag -- python -m deploy.auth add regress\n")
+        summary = s.run()
+        self.assertEqual(summary["phases"]["start"], "failed (HostError: command failed (1): sudo runuser)")
+        ev = (s.pub / "start" / "evidence.txt").read_text()
+        for x in ("systemctl status dexmart-rag-vllm.service", "journalctl -u dexmart-rag-vllm.service",
+                  "private/driver.err", "HostError: command failed (1)", "private/commands.log",
+                  "deploy.auth add regress"):
+            self.assertIn(x, ev)
+        self.assertTrue(any(c[:3] == ["sudo", "journalctl", "-u"] for c in host.cmds))
+
+
 class TestMain(unittest.TestCase):
     """s5.py run (main) on the shell: a fresh engine copy every run, and a TERM still writes the results."""
 

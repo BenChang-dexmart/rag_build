@@ -1592,7 +1592,9 @@ class Reason1Test(unittest.TestCase):
             reason.load_torque(-1, .2)
 
     def test_reason_unset_is_exact_fact_path(self):
+        import retrieve
         engine = DemoEngine.__new__(DemoEngine)
+        engine.chunks = retrieve.load_chunks()  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         engine.lock = threading.Lock()
         engine.retrieve_chunks = lambda question: ([], [], [])
         engine.retrieve_chunks_for_products = lambda question, products: (products, [], [])  # Answer-1 A3 search

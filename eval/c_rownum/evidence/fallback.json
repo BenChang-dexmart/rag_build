@@ -1,0 +1,30 @@
+{
+ "fact_rows": 89,
+ "ways": {
+  "w1": {
+   "counts": {
+    "dropped: quote form on a table row": 4,
+    "printed: quote form, W1 beneath C": 164,
+    "unprinted: quote form kept": 27
+   },
+   "rate": 0.841,
+   "printed": 164
+  },
+  "c_no_w1": {
+   "counts": {
+    "dropped: quote form on a table row": 12,
+    "unprinted: quote form kept": 183
+   },
+   "rate": 0.0,
+   "printed": 0
+  },
+  "c": {
+   "counts": {
+    "printed: quote form, W1 beneath C": 188,
+    "unprinted: quote form kept": 7
+   },
+   "rate": 0.9641,
+   "printed": 188
+  }
+ }
+}

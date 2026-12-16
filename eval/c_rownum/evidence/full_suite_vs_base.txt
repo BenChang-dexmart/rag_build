@@ -1,0 +1,5 @@
+159 failed, 890 passed, 3 skipped, 20 errors, 630 subtests passed in 155.96s (0:02:35)
+exit 1
+NEW:
+GONE:
+FAILED eval/flow1/test_job.py::TestUploadCheck::test_index_proof_write_refuses_a_commit_that_is_not_head

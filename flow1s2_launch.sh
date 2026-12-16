@@ -107,6 +107,16 @@
 #   gpu_job/run2/ (gitignored); before the upload the earlier boots' /home/ubuntu/gpumem_*.csv are copied into
 #   gpu_job/run2/gpumem_before/ (a failure is only noted). Deadline 21:00 at the latest, cap 235 by default and at most (PM 2026-12-16).
 #     bash flow1s2_launch.sh --upd1 --gpu1 --run2 --dry-run [HH:MM, 21:00] [cap, 235] | --local | [HH:MM deadline, 21:00] [cap minutes, 235]
+#   GPU run 3 (--upd1 --gpu1 --run3, C row numbers, docs/briefs/2026-12-16/C-rownumber-spec.md): --run2 with every check and
+#   the same sets, S5 stage and W0 trace (gpu_flow1.sh FLOW1_RUN2 + FLOW1_RUN3): <set>_rn rows run with DEXRAG_ROWNUM=1
+#   (gpu_flow1.sh row mode rn) for s1pop and all 14 sets (729 questions), the new sets dev_rowq, dev_list, dev_noprod
+#   first; the OFF baseline is run 2's stored replies (another boot; same index, model, temperature 0: the CPU replay
+#   eval/c_rownum/offcheck.py shows this tree's OFF equals them, docs/briefs/2026-12-16/c_rownum-claude.md; coordinator
+#   2026-12-16: ON only). Rows named <set> with it unset (OFF) run only for sets named in RUN3_OFF (default none), each
+#   just before its ON row. The estimate is run 2's measured minutes per row (job.log 2026-12-16,
+#   RUN2_MIN below) x 1.1 for an ON row, x 1 for an OFF row, + 5 (vLLM load) + 10 (margin) + RUN2_S5_MIN for S5. Root
+#   /home/ubuntu/run3, fetched to gpu_job/run3/ (gitignored). Deadline 21:00 at the latest, cap 240 by default and at most.
+#     [RUN3_OFF="dev_rowq …"] bash flow1s2_launch.sh --upd1 --gpu1 --run3 --dry-run [HH:MM, 21:00] [cap, 240] | --local | [HH:MM, 21:00] [cap, 240]
 # FLOW1_TMP / FLOW1_FACT / FLOW1_SCENARIO / FLOW1_FACT_SHA / FLOW1_SCENARIO_SHA / FLOW1_GATE2_DIR / FLOW1_GATE3_DIR /
 # FLOW1_RUN1_DIR are for the CPU tests only. FLOW1_FETCH is for the tests, and for --gate3 the PM may also set it to keep
 # the sealed replies outside the repository as the earlier sealed sessions did (FLOW1_FETCH=/data/gate3-sealed/run).
@@ -158,8 +168,9 @@ PRE1=  # the dev-only pretest (--pre1): --data1 + three new dev sets, nothing se
 RUN1=  # GPU run 1 (--run1): --pre1's rows with S1 on, dev_sibling2, two S3 tier rows; nothing sealed
 GATE3=  # Gate-3 acceptance (--gate3): --final1's checks; Gate-3 facts + the old pair, no dev row
 RUN2=  # GPU run 2 (--run2): --pre1's checks; the run-2 dev rows, then S5
+RUN3=  # GPU run 3 (--run3): --run2, with C row-number ON rows beside the OFF rows of RUN3_OFF
 if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ] || [ "${1:-}" = --pre1 ] || [ "${1:-}" = --run1 ] || [ "${1:-}" = --gate3 ] \
-    || [ "${1:-}" = --run2 ]; then
+    || [ "${1:-}" = --run2 ] || [ "${1:-}" = --run3 ]; then
   if [ -z "$GPU1" ] || [ -n "$DEV2" ]; then
     echo "launch refused: $1 runs with --upd1 --gpu1 only (bash flow1s2_launch.sh --upd1 --gpu1 $1 ...)"
     exit 2
@@ -170,6 +181,7 @@ if [ "${1:-}" = --data1 ] || [ "${1:-}" = --final1 ] || [ "${1:-}" = --pre1 ] ||
   if [ "$1" = --run1 ]; then PRE1=1 RUN1=1; fi  # --pre1 and everything it checks, plus the rows below
   if [ "$1" = --gate3 ]; then FINAL1=1 GATE3=1; fi  # --final1 and everything it checks; its own rows below
   if [ "$1" = --run2 ]; then PRE1=1 RUN2=1; fi  # --pre1 and everything it checks; its own rows below
+  if [ "$1" = --run3 ]; then PRE1=1 RUN2=1 RUN3=1; fi  # --run2 and everything it checks; its own rows below
   shift
 fi
 if [ -n "$TRUTH1" ] && [ -z "$UPD1" ]; then
@@ -199,7 +211,7 @@ if [ -n "$DATA1" ] && { [ -n "$GATE2" ] || [ -n "$SEALED" ] || [ -n "${TRUTH1_SE
   elif [ -n "$FINAL1" ]; then
     echo "launch refused: --final1 carries the old sealed pair only (no --gate2, --sealed or TRUTH1_SEALED)"
   elif [ -n "$PRE1" ]; then
-    echo "launch refused: --$([ -n "$RUN1" ] && echo run1 || { [ -n "$RUN2" ] && echo run2; } || echo pre1) carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
+    echo "launch refused: --$([ -n "$RUN1" ] && echo run1 || { [ -n "$RUN3" ] && echo run3; } || { [ -n "$RUN2" ] && echo run2; } || echo pre1) carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
   else
     echo "launch refused: --data1 carries no sealed file (no --gate2, --sealed or TRUTH1_SEALED)"
   fi
@@ -239,7 +251,23 @@ CAPMAX=195
 [ -z "$FINAL1" ] || CAPMAX=240  # review 2026-11-25: the larger estimate (210 min) must fit
 [ -z "$RUN1" ] || CAPMAX=300  # GPU run 1: R1-R4 with two vLLM restarts
 [ -z "$RUN2" ] || CAPMAX=235  # GPU run 2: the rows (179 by the estimate) + S5 43 (PM 2026-12-16: 210 -> 235, no S5 phase cut)
+[ -z "$RUN3" ] || CAPMAX=240  # GPU run 3: the ON and OFF rows + S5 (cap <= 240 min, PM 2026-12-16)
 RUN2_S5_MIN=43  # GPU run 2: eval/run2/s5.py plan (every phase); the launch estimate adds them
+# GPU run 3: run 2's measured minutes per row (gpu_job/run2/out/job.log, 2026-12-16: from one row's start line to the
+# next; s1pop includes encoding every chunk, 3.3 min before it the vLLM load)
+declare -A RUN2_MIN=([s1pop]=41.6 [dev_sibling]=5.7 [dev_unstated]=1.8 [dev_layout]=4.7 [dev_proto]=10.9 [dev_neg]=8.4
+  [dev_overlap]=6.1 [dev_table]=5.4 [dev_sibling2]=3.2 [dev_cond]=4.6 [dev_default]=5.6 [dev_scope]=8.5 [dev_rowq]=6.6
+  [dev_list]=5.9 [dev_noprod]=11.5)
+RUN3_OFF=${RUN3_OFF-}
+run3_need() {  # minutes: 5 vLLM load + every row (ON x 1.1, OFF x 1) + 10 margin + S5; prints the sum, refuses an unknown set
+  local s on=0 off=0
+  for s in "${!RUN2_MIN[@]}"; do on=$(python3 -c "print($on + ${RUN2_MIN[$s]})"); done
+  for s in $RUN3_OFF; do
+    [ -n "${RUN2_MIN[$s]:-}" ] || { echo "RUN3_OFF: unknown set $s (one of: ${!RUN2_MIN[*]})" >&2; return 1; }
+    off=$(python3 -c "print($off + ${RUN2_MIN[$s]})")
+  done
+  python3 -c "import math; print(5 + math.ceil($on * 1.1) + math.ceil($off) + 10 + $RUN2_S5_MIN)"
+}
 TIER_Q=12 TIER_LOAD=10  # GPU run 1 tier rows: s a question (bge-m3 on the CPU; pre1 dev wall p50 6.8 s) and min for vLLM + engine
 need_min() {  # the hard stop (minutes) a session of $1 questions needs: dev2's measured 9 s a question + 20 min
   local n=$1 nine m
@@ -252,7 +280,9 @@ need_min() {  # the hard stop (minutes) a session of $1 questions needs: dev2's 
   echo "$nine"
 }
 LATEST=21:15  # the latest deadline (Taiwan); the job then ends, packs and shuts the host down before 21:30
-if [ -n "$RUN2" ]; then  # dev sets only (gitignored gpu_job/)
+if [ -n "$RUN3" ]; then  # dev sets only (gitignored gpu_job/)
+  NAME=run3 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/run3} CAP_DEFAULT=240 LATEST=21:00
+elif [ -n "$RUN2" ]; then  # dev sets only (gitignored gpu_job/)
   NAME=run2 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/run2} CAP_DEFAULT=235 LATEST=21:00
 elif [ -n "$GATE3" ]; then  # sealed replies, fetched where the S4 brief puts them (gitignored gpu_job/, dir 700)
   NAME=gate3 FETCH=${FLOW1_FETCH:-/data/Dexmart/rag/gpu_job/gate3} CAP_DEFAULT=180 LATEST=21:00
@@ -371,6 +401,7 @@ if [ -n "$DATA1" ] && [ "${1:-}" != --local ]; then
   # re-run never touches the host (a running job included); only then does a refusal stop the host
   # shellcheck disable=SC2086  # a list of paths without spaces
   NEED0=$(need_min "$(cat $DATA1_FILES | grep -c .)")
+  [ -z "$RUN3" ] || NEED0=$(run3_need) || exit 2  # GPU run 3: run 2's measured row minutes (the 9 s rule does not fit 240)
   if [ "$STOP" -lt "$NEED0" ]; then
     echo "$NAME launch refused: hard stop $STOP min (the smaller of cap $CAP and the $LEFT min left before $DEADLINE Taiwan) < $NEED0 min"
     echo "$NAME: nothing was sent to the host; if it was started for this launch, stop it: $STOPCMD"
@@ -473,6 +504,15 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
       >"$TMPD/sets/cpu_ret.json"
     ROWS+="sib2_off:dev_sibling2.json::,cpu_ret_t32:cpu_ret.json::t32rr,cpu_ret_t24:cpu_ret.json::t24,"
   fi
+  if [ -n "$RUN3" ]; then  # ON rows, the new sets first, then s1pop and the other sets; an OFF row of RUN3_OFF before its ON row
+    R3=
+    for s in dev_rowq dev_list dev_noprod s1pop $(for f in $RUN2_SETS; do basename "$f" .jsonl; done); do
+      case ",$R3" in *",${s}_rn:"*) continue ;; esac
+      case " $RUN3_OFF " in *" $s "*) R3+="$s:$s.json:," ;; esac
+      R3+="${s}_rn:$s.json::rn,"
+    done
+    ROWS=$R3
+  fi
   [ -n "$DATA1" ] && ROWS=${ROWS%,} || ROWS+="dev::"  # the five dev sets + Complete-1
   if [ -z "$GATE3" ]; then  # --gate3 has no dev set
     echo "[$LOCAL]" >"$TMPD/sets.local.dev.json"
@@ -490,7 +530,10 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files (host paths: the engine's co
     # shellcheck disable=SC2086  # DEVSETS is a list of paths without spaces
     NQ=$(cat $DATA1_FILES | grep -c .)
     NEED=$(need_min "$NQ")
-    if [ -n "$RUN2" ]; then  # the rows as --pre1 estimates them, then S5
+    if [ -n "$RUN3" ]; then  # run 2's measured minutes per row (RUN2_MIN), then S5
+      NEED=$(run3_need) || exit 2
+      echo "$NAME estimate: ON rows s1pop + 14 sets (729 questions) at run 2's measured minutes x 1.1, OFF rows [${RUN3_OFF:-none}] x 1, + 5 vLLM load + 10 margin + $RUN2_S5_MIN min S5 = a hard stop of $NEED min needed"
+    elif [ -n "$RUN2" ]; then  # the rows as --pre1 estimates them, then S5
       echo "$NAME estimate: $NQ questions -> $(( NEED - 20 )) min + 20 (model load, encode, rows, margin) = $NEED min for the rows (the larger of 9 s a question and the matrix.py chosen-version estimate) + $RUN2_S5_MIN min S5 = a hard stop of $(( NEED + RUN2_S5_MIN )) min needed"
       NEED=$(( NEED + RUN2_S5_MIN ))
     else
@@ -579,8 +622,9 @@ if [ -n "$DATA1" ]; then  # what the host checks before the job starts; then the
     echo "host: $HOST/{job,engine,index_src} replaced; index_src checked against data1_index.sha256; then"
     [ -z "$GATE3" ] || echo "host: first (read-only): /home/ubuntu/run1_gpumem.csv -> $RUN1DIR/ (a failure is only noted)"
     [ -z "$RUN2" ] || echo "host: first (read-only): /home/ubuntu/gpumem_*.csv -> $FETCH/gpumem_before/ (a failure is only noted)"
-    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1${FINAL1:+ FLOW1_FINAL1=1}${GATE3:+ FLOW1_GATE3=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN}${RUN2:+ FLOW1_RUN2=1} FLOW1_NEED_MIN=$NEED setsid nohup bash gpu_flow1.sh <deadline> <cap>"
+    echo "  FLOW1_ROOT=$HOST FLOW1_ENGINE=$HOST/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=$ROWS FLOW1_DATA1=1${FINAL1:+ FLOW1_FINAL1=1}${GATE3:+ FLOW1_GATE3=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN}${RUN2:+ FLOW1_RUN2=1}${RUN3:+ FLOW1_RUN3=1} FLOW1_NEED_MIN=$NEED setsid nohup bash gpu_flow1.sh <deadline> <cap>"
     [ -z "$RUN2" ] || echo "host: gpu_flow1.sh FLOW1_RUN2: DEXRAG_ROWPRINT unset, DEXRAG_ONESERIES=1; after the rows eval/run2/s5.py -> out/s5/results.md; out/gpumem/"
+    [ -z "$RUN3" ] || echo "host: gpu_flow1.sh FLOW1_RUN3: rows *_rn with DEXRAG_ROWNUM=1, the others with it unset; afterwards locally: python eval/run3/assemble3.py --run $FETCH/out --run2 /data/Dexmart/rag/gpu_job/run2/out --out $FETCH/assembled"
     echo "local: FLOW1_LOCAL=$FETCH FLOW1_HOST_OUT=$HOST/out bash flow1_watch.sh (fetch only; log $WATCHLOG)"
     echo "$NAME dry run passed (commit $COMMIT; nothing sent)"
     exit 0
@@ -654,7 +698,7 @@ if [ -n "$DEV2$DATA1" ]; then  # the dev sets files only, under sealed/ where gp
   [ -z "$GATE3" ] || SETF="$SETF facts.jsonl"
   [ -n "$DATA1" ] || for f in $SETF; do UP+=("$TMPD/sets/$f"); done
   PUT="rm -rf sealed; mkdir -m 700 sealed; cd /home/ubuntu; mv $SETF $HOST/sealed/; cd $HOST; chmod 600 sealed/*; for f in $SETF; do test -s sealed/\$f; done; "
-  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}${FINAL1:+ FLOW1_FINAL1=1}${GATE3:+ FLOW1_GATE3=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN}${RUN2:+ FLOW1_RUN2=1}"
+  ENVS="$ENVS FLOW1_GATE2=1 FLOW1_ROWS=$ROWS${DATA1:+ FLOW1_DATA1=1}${FINAL1:+ FLOW1_FINAL1=1}${GATE3:+ FLOW1_GATE3=1}${RUN1:+ FLOW1_RUN1=1 FLOW1_TIER_NEED_MIN=$TIERMIN}${RUN2:+ FLOW1_RUN2=1}${RUN3:+ FLOW1_RUN3=1}"
   if [ -n "$DATA1" ]; then  # the list just built is the one checked in the dry run: checked again as it is sent
     python3 eval/flow1/upload_check.py --commit "$COMMIT" --host "$HOST" ${FINAL1:+--sealed-ok "$OK1" --sealed-ok "$OK2"} ${GATE3:+--gate3-facts "$G3F"} -- "${UP[@]}" >/dev/null \
       || { echo "$NAME launch refused: the upload list (above)"; exit 1; }

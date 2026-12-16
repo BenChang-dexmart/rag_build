@@ -1,0 +1,619 @@
+FFFFFFFFF.FFFFFFF.FFFF.F....                                        [100%]
+=================================== FAILURES ===================================
+____________ Switch.test_off_prompt_and_schema_are_the_ones_before _____________
+
+self = <test_rownum.Switch testMethod=test_off_prompt_and_schema_are_the_ones_before>
+
+    def test_off_prompt_and_schema_are_the_ones_before(self):
+        with patch.dict(os.environ, {}):
+            os.environ.pop("DEXRAG_ROWNUM", None)
+>           self.assertIs(mvp4.fact_schema(), mvp4.SCHEMA)
+                          ^^^^^^^^^^^^^^^^
+E           AttributeError: module 'mvp4' has no attribute 'fact_schema'
+
+test_rownum.py:52: AttributeError
+_______________________ Switch.test_off_unless_set_to_1 ________________________
+
+self = <test_rownum.Switch testMethod=test_off_unless_set_to_1>
+
+    def test_off_unless_set_to_1(self):
+        with patch.dict(os.environ, {}):
+            os.environ.pop("DEXRAG_ROWNUM", None)
+>           self.assertFalse(mvp4.rownum_on())
+                             ^^^^^^^^^^^^^^
+E           AttributeError: module 'mvp4' has no attribute 'rownum_on'
+
+test_rownum.py:43: AttributeError
+___________________ Switch.test_on_schema_offers_both_forms ____________________
+
+self = <test_rownum.Switch testMethod=test_on_schema_offers_both_forms>
+
+    def test_on_schema_offers_both_forms(self):
+        with patch.dict(os.environ, ON):
+>           items = mvp4.fact_schema()["properties"]["claims"]["items"]["anyOf"]
+                    ^^^^^^^^^^^^^^^^
+E           AttributeError: module 'mvp4' has no attribute 'fact_schema'
+
+test_rownum.py:59: AttributeError
+_________________ Tags.test_a_row_in_two_passages_has_one_tag __________________
+
+self = <test_rownum.Tags testMethod=test_a_row_in_two_passages_has_one_tag>
+
+    def test_a_row_in_two_passages_has_one_tag(self):
+>       tags = mvp4.row_tags([SW2, AFS, SW2])
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:76: AttributeError
+______________ Tags.test_shown_after_their_row_and_only_with_rows ______________
+
+self = <test_rownum.Tags testMethod=test_shown_after_their_row_and_only_with_rows>
+
+    def test_shown_after_their_row_and_only_with_rows(self):
+        ps = [SW2]
+>       t = tag_of(ps, 1, "dev-ss", 246)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'dev-ss:SS-01-S0571-rev1.7:s015:c000', ...}]
+n = 1, doc = 'dev-ss', line = 246
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+_________________________ Tags.test_stable_and_unique __________________________
+
+self = <test_rownum.Tags testMethod=test_stable_and_unique>
+
+    def test_stable_and_unique(self):
+        ps = [BVP, AFS, DEVCOM, SW2]
+>       first, again = mvp4.row_tags(ps), mvp4.row_tags([dict(p) for p in ps])
+                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:66: AttributeError
+_________________ Tags.test_tags_point_at_printable_rows_only __________________
+
+self = <test_rownum.Tags testMethod=test_tags_point_at_printable_rows_only>
+
+    def test_tags_point_at_printable_rows_only(self):
+>       for (doc, line) in mvp4.row_tags([BVP, AFS, DEVCOM, SW2])[0].values():
+                           ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:81: AttributeError
+________ Tags.test_the_system_prompt_names_the_row_form_only_with_rows _________
+
+self = <test_rownum.Tags testMethod=test_the_system_prompt_names_the_row_form_only_with_rows>
+
+    def test_the_system_prompt_names_the_row_form_only_with_rows(self):
+>       on, off = mvp4.messages(Q, [SW2], rows=True)[0]["content"], mvp4.messages(Q, [SW2])[0]["content"]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: messages() got an unexpected keyword argument 'rows'
+
+test_rownum.py:94: TypeError
+_______________ Facts.test_a_column_not_in_the_header_is_dropped _______________
+
+self = <test_rownum.Facts testMethod=test_a_column_not_in_the_header_is_dropped>
+
+    @patch.dict(os.environ, ON)
+    def test_a_column_not_in_the_header_is_dropped(self):
+        ps = [SW2]
+>       t = tag_of(ps, 1, "dev-ss", 246)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'dev-ss:SS-01-S0571-rev1.7:s015:c000', ...}]
+n = 1, doc = 'dev-ss', line = 246
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+_________________ Facts.test_a_row_fact_prints_the_manual_row __________________
+
+self = <test_rownum.Facts testMethod=test_a_row_fact_prints_the_manual_row>
+
+    @patch.dict(os.environ, ON)
+    def test_a_row_fact_prints_the_manual_row(self):
+        ps = [SW2]
+>       got = reply(Q, [{"passage": 1, "row": tag_of(ps, 1, "dev-ss", 246), "columns": ["軸 1 ID"]}], ps)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'dev-ss:SS-01-S0571-rev1.7:s015:c000', ...}]
+n = 1, doc = 'dev-ss', line = 246
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+________________ Facts.test_a_tag_not_in_its_passage_is_dropped ________________
+
+self = <test_rownum.Facts testMethod=test_a_tag_not_in_its_passage_is_dropped>
+
+    @patch.dict(os.environ, ON)
+    def test_a_tag_not_in_its_passage_is_dropped(self):
+        ps = [SW2, AFS]
+>       other = tag_of(ps, 2, "afs-ss-en", 65)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'me...agraph', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'afs-ss-en:SS-01-S0340-rev2.1:s008:c000', ...}]
+n = 2, doc = 'afs-ss-en', line = 65
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+______ Facts.test_marked_rows_and_their_notes (doc='afs-ss-en', line=65) _______
+
+self = <test_rownum.Facts testMethod=test_marked_rows_and_their_notes>
+
+    @patch.dict(os.environ, ON)
+    def test_marked_rows_and_their_notes(self):
+        cases = [  # (passage, doc, line, question, in reply, not in reply)
+            (AFS, "afs-ss-en", 65, "AFSDR-U400RT current?", ["Model=AFSDR-U400RT*", "MOQ"], []),
+            (AFS, "afs-ss-en", 64, "AFSDR-U400RQ current?", ["Model=AFSDR-U400RQ"], ["MOQ", "U400RT"]),
+            (BVP, "bvp-ss-en", 85, "BVP PWR-LED?", ["PWR-LED (Green)", "NOTE *1. When the PWR-LED is flashing rapidly"], []),
+            (BVP, "bvp-ss-en", 86, "BVP STA-LED?", ["STA-LED (Orange)"], ["NOTE *1", "PWR-LED"]),
+            (DEVCOM, "dev-com-zh", 465, "DEV 4603h 範圍？", ["4603h", "-32767 ~ +32768"], []),
+        ]
+        for p, doc, line, q, has, hasnt in cases:
+            with self.subTest(doc=doc, line=line):
+                ps = [p]
+                tab = mvp4.row_tables(doc)[mvp4.row_at(doc, line)[0]["table"]]
+>               got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s008:b000', 's008:b001'], 'block_lineage': [{'block_id': 's008:b000', 'kind':...agraph', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'afs-ss-en:SS-01-S0340-rev2.1:s008:c000', ...}]
+n = 1, doc = 'afs-ss-en', line = 65
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+______ Facts.test_marked_rows_and_their_notes (doc='afs-ss-en', line=64) _______
+
+self = <test_rownum.Facts testMethod=test_marked_rows_and_their_notes>
+
+    @patch.dict(os.environ, ON)
+    def test_marked_rows_and_their_notes(self):
+        cases = [  # (passage, doc, line, question, in reply, not in reply)
+            (AFS, "afs-ss-en", 65, "AFSDR-U400RT current?", ["Model=AFSDR-U400RT*", "MOQ"], []),
+            (AFS, "afs-ss-en", 64, "AFSDR-U400RQ current?", ["Model=AFSDR-U400RQ"], ["MOQ", "U400RT"]),
+            (BVP, "bvp-ss-en", 85, "BVP PWR-LED?", ["PWR-LED (Green)", "NOTE *1. When the PWR-LED is flashing rapidly"], []),
+            (BVP, "bvp-ss-en", 86, "BVP STA-LED?", ["STA-LED (Orange)"], ["NOTE *1", "PWR-LED"]),
+            (DEVCOM, "dev-com-zh", 465, "DEV 4603h 範圍？", ["4603h", "-32767 ~ +32768"], []),
+        ]
+        for p, doc, line, q, has, hasnt in cases:
+            with self.subTest(doc=doc, line=line):
+                ps = [p]
+                tab = mvp4.row_tables(doc)[mvp4.row_at(doc, line)[0]["table"]]
+>               got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s008:b000', 's008:b001'], 'block_lineage': [{'block_id': 's008:b000', 'kind':...agraph', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'afs-ss-en:SS-01-S0340-rev2.1:s008:c000', ...}]
+n = 1, doc = 'afs-ss-en', line = 64
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+______ Facts.test_marked_rows_and_their_notes (doc='bvp-ss-en', line=85) _______
+
+self = <test_rownum.Facts testMethod=test_marked_rows_and_their_notes>
+
+    @patch.dict(os.environ, ON)
+    def test_marked_rows_and_their_notes(self):
+        cases = [  # (passage, doc, line, question, in reply, not in reply)
+            (AFS, "afs-ss-en", 65, "AFSDR-U400RT current?", ["Model=AFSDR-U400RT*", "MOQ"], []),
+            (AFS, "afs-ss-en", 64, "AFSDR-U400RQ current?", ["Model=AFSDR-U400RQ"], ["MOQ", "U400RT"]),
+            (BVP, "bvp-ss-en", 85, "BVP PWR-LED?", ["PWR-LED (Green)", "NOTE *1. When the PWR-LED is flashing rapidly"], []),
+            (BVP, "bvp-ss-en", 86, "BVP STA-LED?", ["STA-LED (Orange)"], ["NOTE *1", "PWR-LED"]),
+            (DEVCOM, "dev-com-zh", 465, "DEV 4603h 範圍？", ["4603h", "-32767 ~ +32768"], []),
+        ]
+        for p, doc, line, q, has, hasnt in cases:
+            with self.subTest(doc=doc, line=line):
+                ps = [p]
+                tab = mvp4.row_tables(doc)[mvp4.row_at(doc, line)[0]["table"]]
+>               got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s006:b000', 's006:b001'], 'block_lineage': [{'block_id': 's006:b000', 'kind':...agraph', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'bvp-ss-en:SS-01-S0596-rev1.7:s006:c000', ...}]
+n = 1, doc = 'bvp-ss-en', line = 85
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+______ Facts.test_marked_rows_and_their_notes (doc='bvp-ss-en', line=86) _______
+
+self = <test_rownum.Facts testMethod=test_marked_rows_and_their_notes>
+
+    @patch.dict(os.environ, ON)
+    def test_marked_rows_and_their_notes(self):
+        cases = [  # (passage, doc, line, question, in reply, not in reply)
+            (AFS, "afs-ss-en", 65, "AFSDR-U400RT current?", ["Model=AFSDR-U400RT*", "MOQ"], []),
+            (AFS, "afs-ss-en", 64, "AFSDR-U400RQ current?", ["Model=AFSDR-U400RQ"], ["MOQ", "U400RT"]),
+            (BVP, "bvp-ss-en", 85, "BVP PWR-LED?", ["PWR-LED (Green)", "NOTE *1. When the PWR-LED is flashing rapidly"], []),
+            (BVP, "bvp-ss-en", 86, "BVP STA-LED?", ["STA-LED (Orange)"], ["NOTE *1", "PWR-LED"]),
+            (DEVCOM, "dev-com-zh", 465, "DEV 4603h 範圍？", ["4603h", "-32767 ~ +32768"], []),
+        ]
+        for p, doc, line, q, has, hasnt in cases:
+            with self.subTest(doc=doc, line=line):
+                ps = [p]
+                tab = mvp4.row_tables(doc)[mvp4.row_at(doc, line)[0]["table"]]
+>               got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s006:b000', 's006:b001'], 'block_lineage': [{'block_id': 's006:b000', 'kind':...agraph', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'bvp-ss-en:SS-01-S0596-rev1.7:s006:c000', ...}]
+n = 1, doc = 'bvp-ss-en', line = 86
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+_____ Facts.test_marked_rows_and_their_notes (doc='dev-com-zh', line=465) ______
+
+self = <test_rownum.Facts testMethod=test_marked_rows_and_their_notes>
+
+    @patch.dict(os.environ, ON)
+    def test_marked_rows_and_their_notes(self):
+        cases = [  # (passage, doc, line, question, in reply, not in reply)
+            (AFS, "afs-ss-en", 65, "AFSDR-U400RT current?", ["Model=AFSDR-U400RT*", "MOQ"], []),
+            (AFS, "afs-ss-en", 64, "AFSDR-U400RQ current?", ["Model=AFSDR-U400RQ"], ["MOQ", "U400RT"]),
+            (BVP, "bvp-ss-en", 85, "BVP PWR-LED?", ["PWR-LED (Green)", "NOTE *1. When the PWR-LED is flashing rapidly"], []),
+            (BVP, "bvp-ss-en", 86, "BVP STA-LED?", ["STA-LED (Orange)"], ["NOTE *1", "PWR-LED"]),
+            (DEVCOM, "dev-com-zh", 465, "DEV 4603h 範圍？", ["4603h", "-32767 ~ +32768"], []),
+        ]
+        for p, doc, line, q, has, hasnt in cases:
+            with self.subTest(doc=doc, line=line):
+                ps = [p]
+                tab = mvp4.row_tables(doc)[mvp4.row_at(doc, line)[0]["table"]]
+>               got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b001:p000'], 'block_lineage': [{'block_id': 's015:b001:p000', 'kind': 't...015:b002', 's015:b003'], 'parent_block_id': 's015:b001'}], 'chunk_id': 'dev-com-zh:UM-01-S0577-rev1.5:s015:c001', ...}]
+n = 1, doc = 'dev-com-zh', line = 465
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+____________________ Facts.test_marked_rows_and_their_notes ____________________
+
+self = <test_rownum.Facts testMethod=test_marked_rows_and_their_notes>
+
+    @patch.dict(os.environ, ON)
+    def test_marked_rows_and_their_notes(self):
+        cases = [  # (passage, doc, line, question, in reply, not in reply)
+            (AFS, "afs-ss-en", 65, "AFSDR-U400RT current?", ["Model=AFSDR-U400RT*", "MOQ"], []),
+            (AFS, "afs-ss-en", 64, "AFSDR-U400RQ current?", ["Model=AFSDR-U400RQ"], ["MOQ", "U400RT"]),
+            (BVP, "bvp-ss-en", 85, "BVP PWR-LED?", ["PWR-LED (Green)", "NOTE *1. When the PWR-LED is flashing rapidly"], []),
+            (BVP, "bvp-ss-en", 86, "BVP STA-LED?", ["STA-LED (Orange)"], ["NOTE *1", "PWR-LED"]),
+            (DEVCOM, "dev-com-zh", 465, "DEV 4603h 範圍？", ["4603h", "-32767 ~ +32768"], []),
+        ]
+        for p, doc, line, q, has, hasnt in cases:
+            with self.subTest(doc=doc, line=line):
+                ps = [p]
+                tab = mvp4.row_tables(doc)[mvp4.row_at(doc, line)[0]["table"]]
+                got = reply(q, [{"passage": 1, "row": tag_of(ps, 1, doc, line), "columns": [tab["header"][0]]}], ps)
+                self.assertEqual(got["status"], "answer")
+                self.assertEqual(got["claims"][0]["row"]["line"], line)
+                for x in has:
+                    self.assertIn(x, got["reply"])
+                for x in hasnt:
+                    self.assertNotIn(x, got["reply"])
+        self.assertIn("注意：手冊此處印 -32767 ~ +32768", reply("DEV 4603h 範圍？", [{
+>           "passage": 1, "row": tag_of([DEVCOM], 1, "dev-com-zh", 465), "columns": ["範圍"]}], [DEVCOM])["reply"])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b001:p000'], 'block_lineage': [{'block_id': 's015:b001:p000', 'kind': 't...015:b002', 's015:b003'], 'parent_block_id': 's015:b001'}], 'chunk_id': 'dev-com-zh:UM-01-S0577-rev1.5:s015:c001', ...}]
+n = 1, doc = 'dev-com-zh', line = 465
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+----------------------------- Captured stdout call -----------------------------
+uuuuu
+________________ Facts.test_numbered_header_names_are_accepted _________________
+
+self = <test_rownum.Facts testMethod=test_numbered_header_names_are_accepted>
+
+    @patch.dict(os.environ, ON)
+    def test_numbered_header_names_are_accepted(self):
+        doc = "oms2-ss"
+        tab = next(t for t in mvp4.row_tables(doc).values() if t["header"] and t["header"][:2] == ["Model", "Model"])
+        p = next(c for c in CHUNKS if c["doc_id"] == doc and any(
+            mvp4.src_lines(doc)[i][2].strip() in c["text"] for i in tab["rows"]))
+>       tags = mvp4.row_tags([p])[0]
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:190: AttributeError
+_______ Facts.test_prose_facts_keep_the_quote_form_and_the_number_check ________
+
+self = <test_rownum.Facts testMethod=test_prose_facts_keep_the_quote_form_and_the_number_check>
+
+    @patch.dict(os.environ, ON)
+    def test_prose_facts_keep_the_quote_form_and_the_number_check(self):
+        ps = [SW2]
+        bad = {"text": "軸 1 的 ID 為 9。", "passage": 1, "quote": D_ROW}
+        self.assertTrue(reply(Q, [bad], ps)["dropped"][0]["reason"].startswith("numbers not in quote"))
+>       tagged = {"text": "軸 1 的 ID 為 5。", "passage": 1, "quote": f"{D_ROW} [{tag_of(ps, 1, 'dev-ss', 246)}]"}
+                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'dev-ss:SS-01-S0571-rev1.7:s015:c000', ...}]
+n = 1, doc = 'dev-ss', line = 246
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+____________ Facts.test_s1_and_reason_routes_never_read_a_row_fact _____________
+
+self = <test_rownum.Facts testMethod=test_s1_and_reason_routes_never_read_a_row_fact>
+
+    @patch.dict(os.environ, ON)
+    def test_s1_and_reason_routes_never_read_a_row_fact(self):
+        ps = [SW2]
+>       cl = {"passage": 1, "row": tag_of(ps, 1, "dev-ss", 246), "columns": ["軸 1 ID"]}
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'dev-ss:SS-01-S0571-rev1.7:s015:c000', ...}]
+n = 1, doc = 'dev-ss', line = 246
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+______________ Facts.test_the_neighbour_row_prints_its_own_values ______________
+
+self = <test_rownum.Facts testMethod=test_the_neighbour_row_prints_its_own_values>
+
+    @patch.dict(os.environ, ON)
+    def test_the_neighbour_row_prints_its_own_values(self):
+        ps = [SW2]
+>       got = reply(Q, [{"passage": 1, "row": tag_of(ps, 1, "dev-ss", 245), "columns": ["軸 1 ID"]}], ps)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'dev-ss:SS-01-S0571-rev1.7:s015:c000', ...}]
+n = 1, doc = 'dev-ss', line = 245
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+___________________________ OneOwner.test_consumers ____________________________
+
+self = <test_rownum.OneOwner testMethod=test_consumers>
+
+    @patch.dict(os.environ, ON)
+    def test_consumers(self):
+        import flow
+        import reason
+        import truth_check
+        ps = [SW2]
+>       row5 = {"passage": 1, "row": tag_of(ps, 1, "dev-ss", 246), "columns": ["軸 1 ID"]}
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rownum.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'dev-ss:SS-01-S0571-rev1.7:s015:c000', ...}]
+n = 1, doc = 'dev-ss', line = 246
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+_______ RowNumServer.test_a_dropped_row_fact_keeps_its_tag_in_the_trace ________
+
+self = <test_rowprint_server.RowNumServer testMethod=test_a_dropped_row_fact_keeps_its_tag_in_the_trace>
+
+    def test_a_dropped_row_fact_keeps_its_tag_in_the_trace(self):
+        raw = json.dumps({"status": "answer", "answer_type": "concise", "claims": [
+            {"passage": 1, "row": "R99", "columns": ["軸 1 ID"]}]}, ensure_ascii=False)
+        with patch.dict(os.environ, test_rownum.ON):
+>           got = self.engine(raw, [])._ask_fact(Q)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rowprint_server.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+demo/server.py:524: in _ask_fact
+    ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mvp4.py:854: in answer
+    r = check(cl, chunks, q["question"], route=route)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+claim = {'columns': ['軸 1 ID'], 'passage': 1}
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'dev-ss:SS-01-S0571-rev1.7:s015:c000', ...}]
+question = 'DEV D 版 SW2-1 ON、SW2-2 OFF 時軸 1 的 ID？'
+
+    def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
+        """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
+        in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
+        and 13 bits are one unit), or a value of the cited passage's own section heading (section_numbers).
+        The pages are the single page that holds the quote, else the chunk pages it spans.
+        Only ordinary facts can replace the sentence with a manual row. S1 compares model
+        sentences and reasoning generates new facts, so both keep numerical validation."""
+        claim.pop("row", None)  # only the checker can supply this metadata
+        if not 1 <= claim["passage"] <= len(chunks):
+            return "passage out of range"
+        c = chunks[claim["passage"] - 1]
+        c = c | {"text": retrieve.with_printed(c["text"])}  # operator 2026-11-23: a [原印 X] row matches as corrected or as printed
+>       claim["quote"] = claim["quote"].replace(JUDGED_SHOWN, JUDGED_TAG)  # DA-10: the shown marker stands for [判讀]
+                         ^^^^^^^^^^^^^^
+E       KeyError: 'quote'
+
+mvp4.py:719: KeyError
+_ RowNumServer.test_the_fact_route_sends_tags_and_the_row_schema_only_with_the_switch _
+
+self = <test_rowprint_server.RowNumServer testMethod=test_the_fact_route_sends_tags_and_the_row_schema_only_with_the_switch>
+
+    def test_the_fact_route_sends_tags_and_the_row_schema_only_with_the_switch(self):
+        ps = [SW2]
+        raw = json.dumps({"status": "answer", "answer_type": "concise", "claims": [
+>           {"passage": 1, "row": test_rownum.tag_of(ps, 1, "dev-ss", 246), "columns": ["軸 1 ID"]}]}, ensure_ascii=False)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_rowprint_server.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+chunks = [{'audience': 'external', 'block_ids': ['s015:b000'], 'block_lineage': [{'block_id': 's015:b000', 'kind': 'table', 'merged_block_ids': [], 'parent_block_id': None}], 'chunk_id': 'dev-ss:SS-01-S0571-rev1.7:s015:c000', ...}]
+n = 1, doc = 'dev-ss', line = 246
+
+    def tag_of(chunks: list[dict], n: int, doc: str, line: int) -> str:
+        """The tag passage n shows for source line `line` of doc."""
+>       return next(t for t, (d, i) in mvp4.row_tags(chunks)[n - 1].items() if (d, i) == (doc, line))
+                                       ^^^^^^^^^^^^^
+E       AttributeError: module 'mvp4' has no attribute 'row_tags'. Did you mean: 'row_tables'?
+
+test_rownum.py:31: AttributeError
+________________ TestJob.test_rn_rows_and_cap_240_are_run3_only ________________
+
+self = <test_job.TestJob testMethod=test_rn_rows_and_cap_240_are_run3_only>
+
+    def test_rn_rows_and_cap_240_are_run3_only(self):
+        _r, env = self.run3("dev_rowq_rn:dev_rowq.json::rn", "21:00", "235")
+        self.assertEqual(env, [])
+>       self.assertIn("gate2 dev_rowq_rn: mode rn is for GPU run 3 only, not started", self.log())
+E       AssertionError: 'gate2 dev_rowq_rn: mode rn is for GPU run 3 only, not started' not found in '14:00:00 start: session 20261111T140000-958120, deadline 21:00, cap 235 min, hard stop in 14100s\n14:00:00 gate2 dev_rowq_rn: mode rn is for GPU run 1 only, not started\n14:00:10 run2 S5: 223 min (eval/run2/s5.py; the deploy shell installed from this engine)\n14:00:10 gpumem_*.csv not copied\n14:00:10 finish: exit status 127\n'
+
+eval/flow1/test_job.py:295: AssertionError
+______ TestJob.test_run3_rn_rows_run_with_c_on_and_the_others_with_c_off _______
+
+self = <test_job.TestJob testMethod=test_run3_rn_rows_run_with_c_on_and_the_others_with_c_off>
+
+    def test_run3_rn_rows_run_with_c_on_and_the_others_with_c_off(self):
+        """GPU run 3 (C row numbers): an `rn` row runs with DEXRAG_ROWNUM=1, every other row with it unset (cand2); W1
+        off and W2 on in both, whatever the caller's environment holds."""
+        sealed = self.root / "sealed"
+        _r, env = self.run3("dev_rowq:dev_rowq.json:,dev_rowq_rn:dev_rowq.json::rn", FLOW1_RUN3="1")
+>       self.assertEqual(env, [f"{sealed}/dev_rowq.json ROWNUM=unset ROWPRINT=unset ONESERIES=1",
+                               f"{sealed}/dev_rowq.json ROWNUM=1 ROWPRINT=unset ONESERIES=1"], self.log())
+E       AssertionError: Lists differ: [] != ['/data/tmp/tmp28a_2iok/flow1/sealed/dev_r[133 chars]S=1']
+E       
+E       Second list contains 2 additional elements.
+E       First extra element 0:
+E       '/data/tmp/tmp28a_2iok/flow1/sealed/dev_rowq.json ROWNUM=unset ROWPRINT=unset ONESERIES=1'
+E       
+E       - []
+E       + ['/data/tmp/tmp28a_2iok/flow1/sealed/dev_rowq.json ROWNUM=unset ROWPRINT=unset '
+E       +  'ONESERIES=1',
+E       +  '/data/tmp/tmp28a_2iok/flow1/sealed/dev_rowq.json ROWNUM=1 ROWPRINT=unset '
+E       +  'ONESERIES=1'] : 14:00:00 refused: cap is 10 to 235 minutes
+E       14:00:00 gpumem_*.csv not copied
+E       14:00:00 finish: exit status 1
+
+eval/flow1/test_job.py:288: AssertionError
+=========================== short test summary info ============================
+FAILED test_rownum.py::Switch::test_off_prompt_and_schema_are_the_ones_before
+FAILED test_rownum.py::Switch::test_off_unless_set_to_1 - AttributeError: mod...
+FAILED test_rownum.py::Switch::test_on_schema_offers_both_forms - AttributeEr...
+FAILED test_rownum.py::Tags::test_a_row_in_two_passages_has_one_tag - Attribu...
+FAILED test_rownum.py::Tags::test_shown_after_their_row_and_only_with_rows - ...
+FAILED test_rownum.py::Tags::test_stable_and_unique - AttributeError: module ...
+FAILED test_rownum.py::Tags::test_tags_point_at_printable_rows_only - Attribu...
+FAILED test_rownum.py::Tags::test_the_system_prompt_names_the_row_form_only_with_rows
+FAILED test_rownum.py::Facts::test_a_column_not_in_the_header_is_dropped - At...
+FAILED test_rownum.py::Facts::test_a_row_fact_prints_the_manual_row - Attribu...
+FAILED test_rownum.py::Facts::test_a_tag_not_in_its_passage_is_dropped - Attr...
+SUBFAILED(doc='afs-ss-en', line=65) test_rownum.py::Facts::test_marked_rows_and_their_notes
+SUBFAILED(doc='afs-ss-en', line=64) test_rownum.py::Facts::test_marked_rows_and_their_notes
+SUBFAILED(doc='bvp-ss-en', line=85) test_rownum.py::Facts::test_marked_rows_and_their_notes
+SUBFAILED(doc='bvp-ss-en', line=86) test_rownum.py::Facts::test_marked_rows_and_their_notes
+SUBFAILED(doc='dev-com-zh', line=465) test_rownum.py::Facts::test_marked_rows_and_their_notes
+FAILED test_rownum.py::Facts::test_marked_rows_and_their_notes - AttributeErr...
+FAILED test_rownum.py::Facts::test_numbered_header_names_are_accepted - Attri...
+FAILED test_rownum.py::Facts::test_prose_facts_keep_the_quote_form_and_the_number_check
+FAILED test_rownum.py::Facts::test_s1_and_reason_routes_never_read_a_row_fact
+FAILED test_rownum.py::Facts::test_the_neighbour_row_prints_its_own_values - ...
+FAILED test_rownum.py::OneOwner::test_consumers - AttributeError: module 'mvp...
+FAILED test_rowprint_server.py::RowNumServer::test_a_dropped_row_fact_keeps_its_tag_in_the_trace
+FAILED test_rowprint_server.py::RowNumServer::test_the_fact_route_sends_tags_and_the_row_schema_only_with_the_switch
+FAILED eval/flow1/test_job.py::TestJob::test_rn_rows_and_cap_240_are_run3_only
+FAILED eval/flow1/test_job.py::TestJob::test_run3_rn_rows_run_with_c_on_and_the_others_with_c_off
+26 failed, 7 passed, 76 deselected in 7.21s

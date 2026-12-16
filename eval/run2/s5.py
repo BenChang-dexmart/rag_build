@@ -12,6 +12,9 @@ questions a minute answers 429, then the session release is switched back and an
 are cut (never started) when fewer minutes are left than their estimate. Every S5 item gets one line in
 <publish>/results.md and results.json: PASS, FAIL or UNTESTED with the reason. Passwords, command lines and
 tracebacks stay in <work>/private on the host; <publish> gets public/ (counts and fixed text only) and the results.
+Exception (run 3 prep, after run 2's start failure stayed unexplained): a failed start publishes start/evidence.txt,
+the vLLM / web unit status and journal tails and the tails of private/driver.err and commands.log (no passwords: they
+go on stdin; gpu_prod1.Session.start_evidence).
 The service exercised is the deploy shell over this engine; the matrix rows are the engine's measurement.
 """
 from __future__ import annotations
@@ -83,6 +86,8 @@ class S5(G.Session):
             except Exception as e:  # noqa: BLE001 - the class name only; the traceback stays private
                 summary["phases"][phase] = self.failed(e)
                 stop = phase in FATAL
+                if phase == "start":
+                    self.start_evidence()
             self.current = None
             self.say(f"s5 {phase}: {summary['phases'][phase]}")
         return summary
@@ -121,11 +126,7 @@ class S5(G.Session):
         res = super().p_start()
         cr = self.creds()
         if RD_USER not in cr:
-            pw = secrets.token_urlsafe(18)
-            self.h.asd("-m", "deploy.auth", "add", RD_USER, "--display-name", "S5 rd", "--role", "rd", "--level", "L3",
-                       input=pw + "\n")
-            cr[RD_USER] = pw
-            (self.priv / "creds.json").write_text(json.dumps(cr))
+            self.ensure_user(cr, RD_USER, "S5 rd", "rd", "L3")  # the store may hold it from an earlier run
         return res | {"users": len(cr)}
 
     def ask(self, c, i: int) -> tuple[int, str | None]:

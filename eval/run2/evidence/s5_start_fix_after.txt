@@ -1,0 +1,30 @@
+.................................F....................    [100%]
+=================================== FAILURES ===================================
+_ TestFix4Launcher.test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo _
+
+self = <deploy.tests.test_prod1_job.TestFix4Launcher testMethod=test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo>
+
+    def test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo(self):
+        d = H.tmp_cfg()[1]
+        try:
+            env = os.environ | stubs(d, ssh='case "$*" in *"test -s"*) exit "${SSH_TEST_RC:-0}";; esac', scp="", setsid="",
+                                     python3='[ "$2" = check-launch ] && exit 0; exec /usr/bin/python3 "$@"') | {
+                "PROD1_TMP": str(d / "tmp")}
+            head = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+            run = lambda **e: subprocess.run(["bash", str(REPO / "prod1_launch.sh"), head, "/home/ubuntu/prod1/s206.jsonl"],  # noqa: E731
+                                             env=env | e, capture_output=True, text=True, timeout=300)
+            r = run(SSH_TEST_RC="1")
+            self.assertEqual(r.returncode, 1)
+>           self.assertIn("not on the host", r.stdout)
+E           AssertionError: 'not on the host' not found in 'engine diff 2997be4..78602c3f501052011f21a9a880cae2f63878e553: 209\t11\tdemo/server.py\n82\t0\tllm1_prompts/flow/controller.txt\n88\t0\tllm1_prompts/flow/controller_v2.txt\n20\t0\tllm1_prompts/truth/verify.txt\n14\t0\tllm1_prompts/truth/verify.v1.txt\n1\t1\tmvp3_gpu.py\n636\t53\tmvp4.py\n4\t1\tmvp4_prompts/claims_system.txt\n1\t0\tmvp4_prompts/s1_groups.txt\n2\t1\tmvp_index.py\n663\t51\treason.py\n129\t3\tretrieve.py\nprod1 launch refused: the release commit changes the engine beyond the tidy line (9b would measure two stages)\n'
+
+deploy/tests/test_prod1_job.py:713: AssertionError
+=============================== warnings summary ===============================
+../../../Dexmart/rag/deploy/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /data/Dexmart/rag/deploy/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED deploy/tests/test_prod1_job.py::TestFix4Launcher::test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo
+1 failed, 53 passed, 1 warning, 15 subtests passed in 64.27s (0:01:04)

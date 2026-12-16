@@ -1,0 +1,67 @@
+.......                                                               [100%]
+=================================== FAILURES ===================================
+_ SameValue.test_round3_a_fragment_quote_compares_the_row_it_sits_in_never_the_fragment (bvp='06-01 的預設值為 100 ms。', dev='06-01 預設值 100，單位 0.1 s。') _
+
+self = <test_s1_same.SameValue testMethod=test_round3_a_fragment_quote_compares_the_row_it_sits_in_never_the_fragment>
+
+    def test_round3_a_fragment_quote_compares_the_row_it_sits_in_never_the_fragment(self):
+        """PM round 3 (3): BVP and DEV claims both quote "100" for 06-01 while their passages print it differently
+        ("100 ms", "100，單位 0.1 s"). The fragment's own tokens are equal; the rows (cut to 06-01) are not, and a
+        fragment no row of its passage holds (prose) leaves its series uncomparable. Never s1_same."""
+        q = "06-01 的預設值是多少？"
+        bvp, dev = (BY_ID[c] for c in ("bvp-com-en:UM-01-S0608-rev1.4:s023:c000", "dev-com-en:UM-01-S0605-rev1.0:s029:c000"))
+        cases = [  # (bvp text, dev text, expected gate)
+            ("06-01 的預設值為 100 ms。", "06-01 預設值 100，單位 0.1 s。", "s1_uncomparable"),
+            ("| 06-01 | Stop time | 100 ms |", "| 06-01 | 停止時間 | 100，單位 0.1 s |", "s1_differ"),
+            ("| 06-01 | Stop time | 100 ms |", "| 06-01 | 停止時間 | 100 ms |", "s1_same"),
+        ]
+        for tb, td, want in cases:
+            with self.subTest(bvp=tb, dev=td):
+                ps = [bvp | {"text": tb}, dev | {"text": td}]
+                ans = {"status": "answer", "reply": "1. …", "dropped": [], "claims": [
+                    {"text": "BVP 06-01 預設值 100 ms。", "passage": 1, "quote": "100", "cite": [bvp["doc_id"], 1, 1]},
+                    {"text": "DEV 06-01 預設值 100，單位 0.1 s。", "passage": 2, "quote": "100", "cite": [dev["doc_id"], 1, 1]}]}
+                groups = [infer_scope.s1_group(infer_scope.scope.passage_scope(p)) for p in ps]
+                self.assertEqual(len(set(groups)), 2)
+                _reply, gate, _detail = infer_scope.s1_reply(q, json.dumps({"status": "answer"}), ans, ps, groups)
+>               self.assertEqual(gate, want)
+E               AssertionError: 's1_same' != 's1_uncomparable'
+E               - s1_same
+E               + s1_uncomparable
+
+test_s1_same.py:93: AssertionError
+_ SameValue.test_round3_a_fragment_quote_compares_the_row_it_sits_in_never_the_fragment (bvp='| 06-01 | Stop time | 100 ms |', dev='| 06-01 | 停止時間 | 100，單位 0.1 s |') _
+
+self = <test_s1_same.SameValue testMethod=test_round3_a_fragment_quote_compares_the_row_it_sits_in_never_the_fragment>
+
+    def test_round3_a_fragment_quote_compares_the_row_it_sits_in_never_the_fragment(self):
+        """PM round 3 (3): BVP and DEV claims both quote "100" for 06-01 while their passages print it differently
+        ("100 ms", "100，單位 0.1 s"). The fragment's own tokens are equal; the rows (cut to 06-01) are not, and a
+        fragment no row of its passage holds (prose) leaves its series uncomparable. Never s1_same."""
+        q = "06-01 的預設值是多少？"
+        bvp, dev = (BY_ID[c] for c in ("bvp-com-en:UM-01-S0608-rev1.4:s023:c000", "dev-com-en:UM-01-S0605-rev1.0:s029:c000"))
+        cases = [  # (bvp text, dev text, expected gate)
+            ("06-01 的預設值為 100 ms。", "06-01 預設值 100，單位 0.1 s。", "s1_uncomparable"),
+            ("| 06-01 | Stop time | 100 ms |", "| 06-01 | 停止時間 | 100，單位 0.1 s |", "s1_differ"),
+            ("| 06-01 | Stop time | 100 ms |", "| 06-01 | 停止時間 | 100 ms |", "s1_same"),
+        ]
+        for tb, td, want in cases:
+            with self.subTest(bvp=tb, dev=td):
+                ps = [bvp | {"text": tb}, dev | {"text": td}]
+                ans = {"status": "answer", "reply": "1. …", "dropped": [], "claims": [
+                    {"text": "BVP 06-01 預設值 100 ms。", "passage": 1, "quote": "100", "cite": [bvp["doc_id"], 1, 1]},
+                    {"text": "DEV 06-01 預設值 100，單位 0.1 s。", "passage": 2, "quote": "100", "cite": [dev["doc_id"], 1, 1]}]}
+                groups = [infer_scope.s1_group(infer_scope.scope.passage_scope(p)) for p in ps]
+                self.assertEqual(len(set(groups)), 2)
+                _reply, gate, _detail = infer_scope.s1_reply(q, json.dumps({"status": "answer"}), ans, ps, groups)
+>               self.assertEqual(gate, want)
+E               AssertionError: 's1_same' != 's1_differ'
+E               - s1_same
+E               + s1_differ
+
+test_s1_same.py:93: AssertionError
+=========================== short test summary info ============================
+SUBFAILED(bvp='06-01 的預設值為 100 ms。', dev='06-01 預設值 100，單位 0.1 s。') test_s1_same.py::SameValue::test_round3_a_fragment_quote_compares_the_row_it_sits_in_never_the_fragment
+SUBFAILED(bvp='| 06-01 | Stop time | 100 ms |', dev='| 06-01 | 停止時間 | 100，單位 0.1 s |') test_s1_same.py::SameValue::test_round3_a_fragment_quote_compares_the_row_it_sits_in_never_the_fragment
+2 failed, 7 passed, 1 subtests passed in 1.25s
+exit 1

@@ -1,0 +1,55 @@
+index = cand2_index.json (9 files, 1842 chunks)
+dev150: 150 questions; {'ABSTAIN': 16, 'CLARIFY': 14, 'PASS': 120}
+dev_g3: 30 questions; {'reasoning': 30}
+dev_g4: 30 questions; {'reasoning': 30}
+dev_g5: 21 questions; {'CLARIFY': 1, 'fact': 11, 'reasoning': 9}
+ids unique across 4 files (231 questions); estimate 77 min (chosen 50.9 + reference 25.9, 24 further steps each assumed); a cap needs >= 92 min
+run3 sets: eval/mvp3_dev.jsonl=150 eval/graph1/dev_g3.jsonl=30 eval/graph1/dev_g4.jsonl=30 eval/graph1/dev_g5.jsonl=21 eval/sibling/dev_sibling.jsonl=42 eval/unstated/dev_unstated.jsonl=20 eval/layout/dev_layout.jsonl=30 eval/proto/dev_proto.jsonl=78 eval/proto/dev_neg.jsonl=40 eval/overlap/dev_overlap.jsonl=30 eval/table/dev_table.jsonl=40 eval/sibling2/dev_sibling2.jsonl=24 eval/cond/dev_cond.jsonl=30 eval/default/dev_default.jsonl=40 eval/scope/dev_scope.jsonl=24 eval/rowq/dev_rowq.jsonl=40 eval/rowq/dev_list.jsonl=30 eval/noprod/dev_noprod.jsonl=30 
+dev_sibling: 42 questions; {'PASS': 42}
+dev_unstated: 20 questions; {'ABSTAIN': 20}
+dev_layout: 30 questions; {'PASS': 30}
+dev_proto: 78 questions; {'ABSTAIN': 5, 'CLARIFY': 6, 'PASS': 67}
+dev_neg: 40 questions; {'ABSTAIN': 14, 'CLARIFY': 16, 'PASS': 10}
+dev_overlap: 30 questions; {'PASS': 30}
+dev_table: 40 questions; {'CLARIFY': 3, 'PASS': 37}
+dev_sibling2: 24 questions; {'PASS': 24}
+dev_cond: 30 questions; {'PASS': 30}
+dev_default: 40 questions; {'ABSTAIN': 16, 'PASS': 24}
+dev_scope: 24 questions; {'ABSTAIN': 9, 'CLARIFY': 3, 'PASS': 12}
+dev_rowq: 40 questions; {'direct': 20, 'group': 20}
+dev_list: 30 questions; {'entries': 7, 'model_code': 4, 'pin_table': 19}
+dev_noprod: 30 questions; {'control': 11, 'unique': 19}
+ids unique across 14 files (498 questions); estimate 163 min (chosen 108.1 + reference 54.1, 50 further steps each assumed); a cap needs >= 178 min
+run3 rows: dev_rowq_rn:dev_rowq.json::rn,dev_list_rn:dev_list.json::rn,dev_noprod_rn:dev_noprod.json::rn,s1pop_rn:s1pop.json::rn,dev_sibling_rn:dev_sibling.json::rn,dev_unstated_rn:dev_unstated.json::rn,dev_layout_rn:dev_layout.json::rn,dev_proto_rn:dev_proto.json::rn,dev_neg_rn:dev_neg.json::rn,dev_overlap_rn:dev_overlap.json::rn,dev_table_rn:dev_table.json::rn,dev_sibling2_rn:dev_sibling2.json::rn,dev_cond_rn:dev_cond.json::rn,dev_default_rn:dev_default.json::rn,dev_scope_rn:dev_scope.json::rn
+run3 estimate: ON rows s1pop + 14 sets (729 questions) at run 2's measured minutes x 1.1, OFF rows [none] x 1, + 5 vLLM load + 10 margin + 43 min S5 = a hard stop of 202 min needed
+run3: the job must start by 17:38 Taiwan (deadline 21:00, 202 min needed); start the host by 17:28
+/data/tmp/run3/flow1_job.tgz 77314 bytes sha256 6cc324f2c1200adfa2c41a2ca2de29222db7d0061110eb37e70cbb35a1d70883 commit 69e745a; engine files listed: 136
+engine files equal the packed commit
+upload: /data/tmp/run3/flow1_job.tgz (77314 bytes)
+upload: /data/tmp/run3/engine.tgz (35822289 bytes)
+upload: /data/tmp/run3/upd1_index.tgz (1955510 bytes)
+upload: /data/tmp/run3/data1_index.sha256 (4670 bytes)
+upload: /data/tmp/run3/sets/dev_cond.json (68 bytes)
+upload: /data/tmp/run3/sets/dev_default.json (77 bytes)
+upload: /data/tmp/run3/sets/dev_layout.json (74 bytes)
+upload: /data/tmp/run3/sets/dev_list.json (68 bytes)
+upload: /data/tmp/run3/sets/dev_neg.json (67 bytes)
+upload: /data/tmp/run3/sets/dev_noprod.json (74 bytes)
+upload: /data/tmp/run3/sets/dev_overlap.json (77 bytes)
+upload: /data/tmp/run3/sets/dev_proto.json (71 bytes)
+upload: /data/tmp/run3/sets/dev_rowq.json (68 bytes)
+upload: /data/tmp/run3/sets/dev_scope.json (71 bytes)
+upload: /data/tmp/run3/sets/dev_sibling2.json (80 bytes)
+upload: /data/tmp/run3/sets/dev_sibling.json (77 bytes)
+upload: /data/tmp/run3/sets/dev_table.json (71 bytes)
+upload: /data/tmp/run3/sets/dev_unstated.json (80 bytes)
+upload: /data/tmp/run3/sets/s1pop.json (256 bytes)
+upload check passed: 19 files, no other /data/*-sealed path, no other gate2 / gate3 path, no sealed member
+host: /home/ubuntu/run3/{job,engine,index_src} replaced; index_src checked against data1_index.sha256; then
+host: first (read-only): /home/ubuntu/gpumem_*.csv -> /data/Dexmart/rag/gpu_job/run3/gpumem_before/ (a failure is only noted)
+  FLOW1_ROOT=/home/ubuntu/run3 FLOW1_ENGINE=/home/ubuntu/run3/engine FLOW1_FLOW=1 FLOW1_NO_REF=1 FLOW1_GATE2=1 FLOW1_ROWS=dev_rowq_rn:dev_rowq.json::rn,dev_list_rn:dev_list.json::rn,dev_noprod_rn:dev_noprod.json::rn,s1pop_rn:s1pop.json::rn,dev_sibling_rn:dev_sibling.json::rn,dev_unstated_rn:dev_unstated.json::rn,dev_layout_rn:dev_layout.json::rn,dev_proto_rn:dev_proto.json::rn,dev_neg_rn:dev_neg.json::rn,dev_overlap_rn:dev_overlap.json::rn,dev_table_rn:dev_table.json::rn,dev_sibling2_rn:dev_sibling2.json::rn,dev_cond_rn:dev_cond.json::rn,dev_default_rn:dev_default.json::rn,dev_scope_rn:dev_scope.json::rn FLOW1_DATA1=1 FLOW1_RUN2=1 FLOW1_RUN3=1 FLOW1_NEED_MIN=202 setsid nohup bash gpu_flow1.sh <deadline> <cap>
+host: gpu_flow1.sh FLOW1_RUN2: DEXRAG_ROWPRINT unset, DEXRAG_ONESERIES=1; after the rows eval/run2/s5.py -> out/s5/results.md; out/gpumem/
+host: gpu_flow1.sh FLOW1_RUN3: rows *_rn with DEXRAG_ROWNUM=1, the others with it unset; afterwards locally: python eval/run3/assemble3.py --run /data/Dexmart/rag/gpu_job/run3/out --run2 /data/Dexmart/rag/gpu_job/run2/out --out /data/Dexmart/rag/gpu_job/run3/assembled
+local: FLOW1_LOCAL=/data/Dexmart/rag/gpu_job/run3 FLOW1_HOST_OUT=/home/ubuntu/run3/out bash flow1_watch.sh (fetch only; log /data/Dexmart/rag/gpu_job/run3/watch.log)
+run3 dry run passed (commit 69e745a3bf05e6541af31af4748e0cfb8a4adfec; nothing sent)
+rc=0

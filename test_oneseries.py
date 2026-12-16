@@ -1,6 +1,7 @@
 """W2 (DEXRAG_ONESERIES; docs/briefs/2026-12-15/fable-gate3-pivot.md 三 W2, operator 2026-12-15), CPU, no model: a
 question naming no product whose keys only one product family's manuals print is answered from that family, the reply
-saying so; anything else takes the path before W2."""
+saying so; anything else takes the path before W2. On unless DEXRAG_ONESERIES is set to something else than 1 (the
+shipped default since Gate-4 prep, 2026-12-16); DEXRAG_ONESERIES=0 is the path before W2."""
 from __future__ import annotations
 
 import json
@@ -61,6 +62,35 @@ def engine(raw: str, calls: list) -> server.DemoEngine:
 RAW = json.dumps({"status": "answer", "answer_type": "concise",
                   "claims": [{"text": "3314h 是報警履歷 5。", "passage": 1, "quote": ROW}]}, ensure_ascii=False)
 NO_INFER = {"scope": None, "families": [], "gate": "weak_evidence", "passages": [], "searched": []}
+
+
+class Switch(unittest.TestCase):
+    def test_on_by_default_and_with_1(self):
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DEXRAG_ONESERIES", None)
+            self.assertTrue(infer_scope.one_series_on())
+        with patch.dict(os.environ, {"DEXRAG_ONESERIES": "1"}):
+            self.assertTrue(infer_scope.one_series_on())
+
+    def test_0_restores_the_path_before_w2(self):
+        with patch.dict(os.environ, {"DEXRAG_ONESERIES": "0"}):
+            self.assertFalse(infer_scope.one_series_on())
+
+    def test_unset_routes_as_1(self):
+        for env in ({}, {"DEXRAG_ONESERIES": "1"}):
+            calls = []
+            with patch.dict(os.environ, env | {"DEXRAG_S1": "0"}), \
+                    patch.object(infer_scope, "infer", side_effect=AssertionError("infer must not run")):
+                if not env:
+                    os.environ.pop("DEXRAG_ONESERIES", None)
+                got = engine(RAW, calls)._ask_fact(Q)
+            self.assertEqual(calls, [["dev"]], env)
+            self.assertEqual(got["trace"]["gate"], "one_series", env)
+
+    def test_the_service_pins_the_switch_absent(self):
+        from deploy.config import ENGINE_ENV_ABSENT, T48
+        self.assertIn("DEXRAG_ONESERIES", ENGINE_ENV_ABSENT)
+        self.assertIsNone(T48["env"]["DEXRAG_ONESERIES"])
 
 
 class Route(unittest.TestCase):

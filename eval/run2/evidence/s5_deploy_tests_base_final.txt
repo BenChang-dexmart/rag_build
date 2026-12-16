@@ -1,0 +1,1759 @@
+...F.FF..EEEFFFFFFFFFFFFFF.F..............EEEEE................ [ 26%]
+..........F.ssss....................................F........................................................................FF......F..F.........F.......F.......EEEEEEE....... [ 99%]
+.F                                                                       [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of AnswerTest.test_30c_33f_stub_generator_over_replay_through_web _
+
+cls = <class 'deploy.tests.test_answer.AnswerTest'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.backend = package.ReplayBackend()
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_answer.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+package.py:236: in __init__
+    cfg = guard()  # 3a-3d once per run (Codex review B 2)
+          ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+freeze = PosixPath('/data/tmp/c3-scratch/base2/eval/results/LLM1_freeze.json')
+result = PosixPath('/data/tmp/c3-scratch/base2/eval/results/LLM1.json')
+outputs = None, chunks = None
+
+    def guard(freeze: Path | None = None, result: Path | None = None, outputs: Path | None = None, chunks=None) -> dict:
+        """Item 3 (a)-(d): refuse unless freeze part 1 holds, LLM1.json and its gemma Gate fit are the ones frozen in part 2,
+        the stored outputs are the frozen ones, and the fit's corpus is the corpus in use. Returns the gemma config."""
+        freeze, result = freeze or llm1.FREEZE, result or llm1.RESULT
+        if llm1.freeze_part1_status(freeze) != "ok":
+>           raise SystemExit("Package-1 refuses: LLM1_freeze.json part 1 does not hold what is in use (3a)")
+E           SystemExit: Package-1 refuses: LLM1_freeze.json part 1 does not hold what is in use (3a)
+
+package.py:55: SystemExit
+___________ ERROR at setup of AnswerTest.test_30c_enabling_refusals ____________
+
+cls = <class 'deploy.tests.test_answer.AnswerTest'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.backend = package.ReplayBackend()
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_answer.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+package.py:236: in __init__
+    cfg = guard()  # 3a-3d once per run (Codex review B 2)
+          ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+freeze = PosixPath('/data/tmp/c3-scratch/base2/eval/results/LLM1_freeze.json')
+result = PosixPath('/data/tmp/c3-scratch/base2/eval/results/LLM1.json')
+outputs = None, chunks = None
+
+    def guard(freeze: Path | None = None, result: Path | None = None, outputs: Path | None = None, chunks=None) -> dict:
+        """Item 3 (a)-(d): refuse unless freeze part 1 holds, LLM1.json and its gemma Gate fit are the ones frozen in part 2,
+        the stored outputs are the frozen ones, and the fit's corpus is the corpus in use. Returns the gemma config."""
+        freeze, result = freeze or llm1.FREEZE, result or llm1.RESULT
+        if llm1.freeze_part1_status(freeze) != "ok":
+>           raise SystemExit("Package-1 refuses: LLM1_freeze.json part 1 does not hold what is in use (3a)")
+E           SystemExit: Package-1 refuses: LLM1_freeze.json part 1 does not hold what is in use (3a)
+
+package.py:55: SystemExit
+_ ERROR at setup of AnswerTest.test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard _
+
+cls = <class 'deploy.tests.test_answer.AnswerTest'>
+
+    @classmethod
+    def setUpClass(cls):
+>       cls.backend = package.ReplayBackend()
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_answer.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+package.py:236: in __init__
+    cfg = guard()  # 3a-3d once per run (Codex review B 2)
+          ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+freeze = PosixPath('/data/tmp/c3-scratch/base2/eval/results/LLM1_freeze.json')
+result = PosixPath('/data/tmp/c3-scratch/base2/eval/results/LLM1.json')
+outputs = None, chunks = None
+
+    def guard(freeze: Path | None = None, result: Path | None = None, outputs: Path | None = None, chunks=None) -> dict:
+        """Item 3 (a)-(d): refuse unless freeze part 1 holds, LLM1.json and its gemma Gate fit are the ones frozen in part 2,
+        the stored outputs are the frozen ones, and the fit's corpus is the corpus in use. Returns the gemma config."""
+        freeze, result = freeze or llm1.FREEZE, result or llm1.RESULT
+        if llm1.freeze_part1_status(freeze) != "ok":
+>           raise SystemExit("Package-1 refuses: LLM1_freeze.json part 1 does not hold what is in use (3a)")
+E           SystemExit: Package-1 refuses: LLM1_freeze.json part 1 does not hold what is in use (3a)
+
+package.py:55: SystemExit
+_______ ERROR at setup of E2E.test_0_plain_http_refused_and_tls_verified _______
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+        cls.live = live_allowed()
+        cls.tls = ops.tls(cls.cfg, "localhost", "127.0.0.1")
+>       tiers.build_real(cls.cfg)
+
+deploy/tests/test_e2e.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tiers.py:104: in build_real
+    return build(cfg.tiers, r.load_chunks(), r.EMBEDDINGS / DENSE_MODEL / "vectors.jsonl", r.ROOT / "index" / "rerank" / RR_MODEL)
+                            ^^^^^^^^^^^^^^^
+retrieve.py:404: in load_chunks
+    return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+eval/benchmark.py:77: in load_jsonl
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/chunks.jsonl'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/chunks.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+__ ERROR at setup of E2E.test_30b_30f_end_to_end_over_https_30_dev_questions ___
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+        cls.live = live_allowed()
+        cls.tls = ops.tls(cls.cfg, "localhost", "127.0.0.1")
+>       tiers.build_real(cls.cfg)
+
+deploy/tests/test_e2e.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tiers.py:104: in build_real
+    return build(cfg.tiers, r.load_chunks(), r.EMBEDDINGS / DENSE_MODEL / "vectors.jsonl", r.ROOT / "index" / "rerank" / RR_MODEL)
+                            ^^^^^^^^^^^^^^^
+retrieve.py:404: in load_chunks
+    return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+eval/benchmark.py:77: in load_jsonl
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/chunks.jsonl'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/chunks.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_____ ERROR at setup of E2E.test_30g_docgap_and_curate_open_no_sealed_path _____
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+        cls.live = live_allowed()
+        cls.tls = ops.tls(cls.cfg, "localhost", "127.0.0.1")
+>       tiers.build_real(cls.cfg)
+
+deploy/tests/test_e2e.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tiers.py:104: in build_real
+    return build(cfg.tiers, r.load_chunks(), r.EMBEDDINGS / DENSE_MODEL / "vectors.jsonl", r.ROOT / "index" / "rerank" / RR_MODEL)
+                            ^^^^^^^^^^^^^^^
+retrieve.py:404: in load_chunks
+    return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+eval/benchmark.py:77: in load_jsonl
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/chunks.jsonl'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/chunks.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+___________________ ERROR at setup of E2E.test_30j_smoke_set ___________________
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+        cls.live = live_allowed()
+        cls.tls = ops.tls(cls.cfg, "localhost", "127.0.0.1")
+>       tiers.build_real(cls.cfg)
+
+deploy/tests/test_e2e.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tiers.py:104: in build_real
+    return build(cfg.tiers, r.load_chunks(), r.EMBEDDINGS / DENSE_MODEL / "vectors.jsonl", r.ROOT / "index" / "rerank" / RR_MODEL)
+                            ^^^^^^^^^^^^^^^
+retrieve.py:404: in load_chunks
+    return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+eval/benchmark.py:77: in load_jsonl
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/chunks.jsonl'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/chunks.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_______ ERROR at setup of E2E.test_33e_search_replay_20_logged_requests ________
+
+cls = <class 'deploy.tests.test_e2e.E2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        import uvicorn
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=1000)  # 30 questions inside a minute; the 20/min limit has its own test
+        cls.live = live_allowed()
+        cls.tls = ops.tls(cls.cfg, "localhost", "127.0.0.1")
+>       tiers.build_real(cls.cfg)
+
+deploy/tests/test_e2e.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tiers.py:104: in build_real
+    return build(cfg.tiers, r.load_chunks(), r.EMBEDDINGS / DENSE_MODEL / "vectors.jsonl", r.ROOT / "index" / "rerank" / RR_MODEL)
+                            ^^^^^^^^^^^^^^^
+retrieve.py:404: in load_chunks
+    return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+eval/benchmark.py:77: in load_jsonl
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/chunks.jsonl'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/chunks.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TierTest.test_32a_no_higher_tier_bytes_for_any_level_and_question _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        cls.chunks = fixture_chunks()
+        amap = {"note": "test", "levels": list(LEVELS), "documents": {f"syn-l{i}": LEVELS[i] for i in range(N)}}
+        cls.amap_path = cls.d / "access_levels.json"
+        cls.amap_path.write_text(json.dumps(amap))
+        master = cls.d / "master"
+        (master / "rr").mkdir(parents=True)
+>       enc = r._encoder(r.DEFAULT_DENSE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+retrieve.py:2431: in _encoder
+    return embed.query_encoder(model)  # torch lives only in embed.py; it needs the .venv interpreter
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+embed.py:1127: in query_encoder
+    cfg, meta = LOCAL[name], json.loads((OUT / name / "meta.json").read_text("utf-8"))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TierTest.test_32b_instrumented_chunk_lists_and_opens_stay_in_tier _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        cls.chunks = fixture_chunks()
+        amap = {"note": "test", "levels": list(LEVELS), "documents": {f"syn-l{i}": LEVELS[i] for i in range(N)}}
+        cls.amap_path = cls.d / "access_levels.json"
+        cls.amap_path.write_text(json.dumps(amap))
+        master = cls.d / "master"
+        (master / "rr").mkdir(parents=True)
+>       enc = r._encoder(r.DEFAULT_DENSE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+retrieve.py:2431: in _encoder
+    return embed.query_encoder(model)  # torch lives only in embed.py; it needs the .venv interpreter
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+embed.py:1127: in query_encoder
+    cfg, meta = LOCAL[name], json.loads((OUT / name / "meta.json").read_text("utf-8"))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TierTest.test_32c_no_existence_signal_hidden_vs_unknown_name _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        cls.chunks = fixture_chunks()
+        amap = {"note": "test", "levels": list(LEVELS), "documents": {f"syn-l{i}": LEVELS[i] for i in range(N)}}
+        cls.amap_path = cls.d / "access_levels.json"
+        cls.amap_path.write_text(json.dumps(amap))
+        master = cls.d / "master"
+        (master / "rr").mkdir(parents=True)
+>       enc = r._encoder(r.DEFAULT_DENSE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+retrieve.py:2431: in _encoder
+    return embed.query_encoder(model)  # torch lives only in embed.py; it needs the .venv interpreter
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+embed.py:1127: in query_encoder
+    cfg, meta = LOCAL[name], json.loads((OUT / name / "meta.json").read_text("utf-8"))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TierTest.test_32d_higher_tier_asker_record_level_not_in_lower_views _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        cls.chunks = fixture_chunks()
+        amap = {"note": "test", "levels": list(LEVELS), "documents": {f"syn-l{i}": LEVELS[i] for i in range(N)}}
+        cls.amap_path = cls.d / "access_levels.json"
+        cls.amap_path.write_text(json.dumps(amap))
+        master = cls.d / "master"
+        (master / "rr").mkdir(parents=True)
+>       enc = r._encoder(r.DEFAULT_DENSE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+retrieve.py:2431: in _encoder
+    return embed.query_encoder(model)  # torch lives only in embed.py; it needs the .venv interpreter
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+embed.py:1127: in query_encoder
+    cfg, meta = LOCAL[name], json.loads((OUT / name / "meta.json").read_text("utf-8"))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+________ ERROR at setup of TierTest.test_32f_doc_missing_from_map_is_l4 ________
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        cls.chunks = fixture_chunks()
+        amap = {"note": "test", "levels": list(LEVELS), "documents": {f"syn-l{i}": LEVELS[i] for i in range(N)}}
+        cls.amap_path = cls.d / "access_levels.json"
+        cls.amap_path.write_text(json.dumps(amap))
+        master = cls.d / "master"
+        (master / "rr").mkdir(parents=True)
+>       enc = r._encoder(r.DEFAULT_DENSE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+retrieve.py:2431: in _encoder
+    return embed.query_encoder(model)  # torch lives only in embed.py; it needs the .venv interpreter
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+embed.py:1127: in query_encoder
+    cfg, meta = LOCAL[name], json.loads((OUT / name / "meta.json").read_text("utf-8"))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ ERROR at setup of TierTest.test_32g_tier_map_change_without_release_refused_at_start _
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        cls.chunks = fixture_chunks()
+        amap = {"note": "test", "levels": list(LEVELS), "documents": {f"syn-l{i}": LEVELS[i] for i in range(N)}}
+        cls.amap_path = cls.d / "access_levels.json"
+        cls.amap_path.write_text(json.dumps(amap))
+        master = cls.d / "master"
+        (master / "rr").mkdir(parents=True)
+>       enc = r._encoder(r.DEFAULT_DENSE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+retrieve.py:2431: in _encoder
+    return embed.query_encoder(model)  # torch lives only in embed.py; it needs the .venv interpreter
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+embed.py:1127: in query_encoder
+    cfg, meta = LOCAL[name], json.loads((OUT / name / "meta.json").read_text("utf-8"))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+____ ERROR at setup of TierTest.test_32h_v1_single_tier_and_l3_equals_full _____
+
+cls = <class 'deploy.tests.test_tiers.TierTest'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_before = index_sha()
+        cls.cfg, cls.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        cls.chunks = fixture_chunks()
+        amap = {"note": "test", "levels": list(LEVELS), "documents": {f"syn-l{i}": LEVELS[i] for i in range(N)}}
+        cls.amap_path = cls.d / "access_levels.json"
+        cls.amap_path.write_text(json.dumps(amap))
+        master = cls.d / "master"
+        (master / "rr").mkdir(parents=True)
+>       enc = r._encoder(r.DEFAULT_DENSE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tiers.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+retrieve.py:2431: in _encoder
+    return embed.query_encoder(model)  # torch lives only in embed.py; it needs the .venv interpreter
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+embed.py:1127: in query_encoder
+    cfg, meta = LOCAL[name], json.loads((OUT / name / "meta.json").read_text("utf-8"))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+=================================== FAILURES ===================================
+_ TestStartOnAPersistedStore.test_a_failed_start_publishes_its_message_and_the_evidence _
+
+self = <test_s5.TestStartOnAPersistedStore testMethod=test_a_failed_start_publishes_its_message_and_the_evidence>
+
+    def test_a_failed_start_publishes_its_message_and_the_evidence(self):
+        class Fails(Installed):
+            def p_start(self):
+                raise s5.G.HostError("command failed (1): sudo runuser")
+        svc = H.T48Service(FakeEngine(), resolve=fake_resolve, depth=8)
+        d = H.tmp_cfg()[1]
+        self.addCleanup(H.cleanup, d)
+        self.addCleanup(svc.close)
+        host = AuthHost(svc)
+        s = Fails(d / "work", host, time.time() + 3600, d / "src", d, d)
+        (s.priv / "commands.log").write_text("$ sudo runuser -u dexrag -- python -m deploy.auth add regress\n")
+        summary = s.run()
+>       self.assertEqual(summary["phases"]["start"], "failed (HostError: command failed (1): sudo runuser)")
+E       AssertionError: 'failed (AttributeError)' != 'failed (HostError: command failed (1): sudo runuser)'
+E       - failed (AttributeError)
+E       + failed (HostError: command failed (1): sudo runuser)
+
+eval/run2/test_s5.py:198: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:28:58 s5 preflight: start
+15:28:58 s5 preflight: complete
+15:28:58 s5 install: start
+15:28:58 s5 install: complete
+15:28:58 s5 start: start
+15:28:58 s5 start: failed (AttributeError)
+_ TestStartOnAPersistedStore.test_a_user_with_another_role_is_refused_with_its_reason _
+
+self = <test_s5.TestStartOnAPersistedStore testMethod=test_a_user_with_another_role_is_refused_with_its_reason>
+
+    def test_a_user_with_another_role_is_refused_with_its_reason(self):
+        _svc, s = self.session([("regress", "rd", "L3")])
+        with self.assertRaises(RuntimeError) as cm:  # gpu_prod1.Refused (s5 loads its own copy of gpu_prod1)
+            s.p_start()
+>       self.assertEqual(type(cm.exception).__name__, "Refused")
+E       AssertionError: 'RuntimeError' != 'Refused'
+E       - RuntimeError
+E       + Refused
+
+eval/run2/test_s5.py:182: AssertionError
+_______ TestStartOnAPersistedStore.test_every_user_already_in_the_store ________
+
+self = <test_s5.TestStartOnAPersistedStore testMethod=test_every_user_already_in_the_store>
+
+    def test_every_user_already_in_the_store(self):
+        svc, s = self.session([(u, "staff", "L3") for u in G.USERS] + [(s5.RD_USER, "rd", "L3")])
+>       s.p_start()
+
+eval/run2/test_s5.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+eval/run2/s5.py:121: in p_start
+    res = super().p_start()
+          ^^^^^^^^^^^^^^^^^
+gpu_prod1.py:507: in p_start
+    self.h.asd("-m", "deploy.auth", "add", u, "--display-name", "Prod-1 " + u, "--role", "staff", "--level", "L3",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_s5.AuthHost object at 0x74a26026b360>
+args = ('-m', 'deploy.auth', 'add', 'regress', '--display-name', 'Prod-1 regress', ...)
+kw = {'input': 'QOjfKEvGBQTdlmJcT65n5rXR\n'}
+contextlib = <module 'contextlib' from '/usr/lib/python3.14/contextlib.py'>
+io = <module 'io' (frozen)>
+auth = <module 'deploy.auth' from '/data/tmp/c3-scratch/base2/deploy/auth.py'>
+c = Config(state=PosixPath('/data/tmp/c3-scratch/dtests/tmpzi60sa4k/state'), handoff=PosixPath('/data/tmp/c3-scratch/dtest...=28800, session_abs_s=43200, lock_after=5, lock_s=900, password_min=12, backup_keep_days=35, host='0.0.0.0', port=8443)
+env = {'DEXRAG_ANCHOR': '/data/tmp/c3-scratch/dtests/tmpzi60sa4k/anchor', 'DEXRAG_BACKUP': '/data/tmp/c3-scratch/dtests/tmpz...ta/tmp/c3-scratch/dtests/tmpzi60sa4k/export', 'DEXRAG_HANDOFF': '/data/tmp/c3-scratch/dtests/tmpzi60sa4k/handoff', ...}
+out = <_io.StringIO object at 0x74a2602db130>, rc = 1
+
+    def asd(self, *args, **kw):
+        if args[:2] != ("-m", "deploy.auth"):
+            return super().asd(*args, **kw)
+        import contextlib
+        import io
+        from deploy import auth
+        self.cmds.append(["asd", *args])
+        c = self.svc.cfg
+        env = {"DEXRAG_STATE": str(c.state), "DEXRAG_HANDOFF": str(c.handoff), "DEXRAG_ANCHOR": str(c.anchor),
+               "DEXRAG_EXPORT": str(c.export), "DEXRAG_BACKUP": str(c.backup), "DEXRAG_RELEASES": str(c.releases)}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, env), mock.patch.object(sys, "argv", ["deploy.auth", *args[2:]]), \
+                mock.patch.object(sys, "stdin", io.StringIO(kw.get("input") or "")), contextlib.redirect_stdout(out):
+            try:
+                rc = auth.main()
+            except Exception:  # noqa: BLE001 - an uncaught AuthError: python exits 1
+                rc = 1
+        if rc and kw.get("check", True):
+>           raise RuntimeError(f"command failed ({rc}): sudo runuser")
+E           RuntimeError: command failed (1): sudo runuser
+
+eval/run2/test_s5.py:139: RuntimeError
+__ TestLogCompleteness.test_33a_500_scripted_requests_one_outcome_each_schema __
+
+self = <deploy.tests.test_app.TestLogCompleteness testMethod=test_33a_500_scripted_requests_one_outcome_each_schema>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_______ TestApp.test_10_body_cap_and_cited_wrong_limited_to_own_evidence _______
+
+self = <deploy.tests.test_app.TestApp testMethod=test_10_body_cap_and_cited_wrong_limited_to_own_evidence>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_______________ TestApp.test_10_lockout_csrf_logout_idle_expiry ________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_10_lockout_csrf_logout_idle_expiry>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+________ TestApp.test_15_level_change_needs_second_admin_and_is_chained ________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_15_level_change_needs_second_admin_and_is_chained>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_______ TestApp.test_18_feedback_own_requests_only_and_errata_candidate ________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_18_feedback_own_requests_only_and_errata_candidate>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_____________________ TestApp.test_20_pii_flag_and_notice ______________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_20_pii_flag_and_notice>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+___________________ TestApp.test_25_admin_metrics_and_roles ____________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_25_admin_metrics_and_roles>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+______ TestApp.test_30e_systemexit_at_boundary_one_record_web_stays_ready ______
+
+self = <deploy.tests.test_app.TestApp testMethod=test_30e_systemexit_at_boundary_one_record_web_stays_ready>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+________ TestApp.test_30h_input_limits_255_vs_256_tokens_and_1001_chars ________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_30h_input_limits_255_vs_256_tokens_and_1001_chars>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+______ TestApp.test_32e_forged_level_fields_and_session_fixation_rejected ______
+
+self = <deploy.tests.test_app.TestApp testMethod=test_32e_forged_level_fields_and_session_fixation_rejected>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_____________ TestApp.test_6_rate_limit_20_per_minute_300_per_day ______________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_6_rate_limit_20_per_minute_300_per_day>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_________________ TestApp.test_8_headers_and_rendering_safety __________________
+
+self = <deploy.tests.test_app.TestApp testMethod=test_8_headers_and_rendering_safety>
+
+    def setUp(self):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.clock = H.Clock()
+        self.pipe = H.StubPipeline(self.slow)
+        self.w = H.start_worker(self.cfg, "L3", lambda: self.pipe, self.queue_depth)
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, [(f"u{i}", "staff", "L3") for i in range(12)] + [("adm", "admin", "L3"), ("adm2", "admin", "L3")])
+        self.store = H.store(self.cfg, self.clock)
+>       self.app = A.create_app(self.cfg, H.stub_release(self.cfg), clock=self.clock, store=self.store, auth=self.auth)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_app.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+________ TestStateRoot.test_2_web_process_imports_no_torch_or_openvino _________
+
+self = <deploy.tests.test_app.TestStateRoot testMethod=test_2_web_process_imports_no_torch_or_openvino>
+
+    def test_2_web_process_imports_no_torch_or_openvino(self):
+        code = ("import sys; from pathlib import Path; from deploy import app, inputs; from deploy.config import Config;"
+                "c = inputs.Checker(Config().hf_cache); c.check('CANopen 0x6041 狀態字是什麼？');"
+                "print(sorted(m for m in ('torch','openvino','transformers','sentence_transformers') if m in sys.modules))")
+        p = subprocess.run([sys.executable, "-c", code], cwd=str(REPO), capture_output=True, text=True, timeout=120)
+>       self.assertEqual(p.stdout.strip(), "[]", p.stderr[-500:])
+E       AssertionError: '' != '[]'
+E       + []
+E        : ad_text
+E           with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+E                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+E           return io.open(self, mode, buffering, encoding, errors, newline)
+E                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+deploy/tests/test_app.py:371: AssertionError
+_____________ TestStateRoot.test_30i_state_root_inside_git_refused _____________
+
+self = <deploy.tests.test_app.TestStateRoot testMethod=test_30i_state_root_inside_git_refused>
+
+    def test_30i_state_root_inside_git_refused(self):
+>       with self.assertRaises(StateRootRefused):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: StateRootRefused not raised
+
+deploy/tests/test_app.py:350: AssertionError
+_______ TestCandidates.test_22_candidate_masked_and_labelled_outside_git _______
+
+self = <deploy.tests.test_curate.TestCandidates testMethod=test_22_candidate_masked_and_labelled_outside_git>
+
+    def test_22_candidate_masked_and_labelled_outside_git(self):
+        day = dt.date(2026, 10, 20)
+        write_days(self.cfg, {day: [req("c1", day, "u9", question="問 0x6041 call 0912-345-678 Name u9", display="Name u9")]})
+        c = curate.add(self.cfg, "c1", "L3")
+        self.assertNotIn("0912-345-678", c["masked_question"])
+        self.assertNotIn("Name u9", c["masked_question"])
+        self.assertIn("0x6041", c["masked_question"])
+        c = curate.label(self.cfg, "c1", "PASS", ["canopen-secA-c1"], "synthetic key")
+        self.assertEqual(c["status"], "labelled_human_checked")
+        p = self.cfg.curation / "candidates.jsonl"
+        self.assertEqual(p.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(json.loads(p.read_text())["gold_chunk_ids"], ["canopen-secA-c1"])
+>       with self.assertRaises(StateRootRefused):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: StateRootRefused not raised
+
+deploy/tests/test_curate.py:53: AssertionError
+_____________ Ops.test_35_rollback_under_10_minutes_with_smoke_set _____________
+
+self = <deploy.tests.test_ops.Ops testMethod=test_35_rollback_under_10_minutes_with_smoke_set>
+
+    def test_35_rollback_under_10_minutes_with_smoke_set(self):
+>       tiers.build_real(self.cfg)
+
+deploy/tests/test_ops.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/tiers.py:104: in build_real
+    return build(cfg.tiers, r.load_chunks(), r.EMBEDDINGS / DENSE_MODEL / "vectors.jsonl", r.ROOT / "index" / "rerank" / RR_MODEL)
+                            ^^^^^^^^^^^^^^^
+retrieve.py:404: in load_chunks
+    return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+eval/benchmark.py:77: in load_jsonl
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/chunks.jsonl'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/chunks.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_ TestFix4Launcher.test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo _
+
+self = <deploy.tests.test_prod1_job.TestFix4Launcher testMethod=test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo>
+
+    def test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo(self):
+        d = H.tmp_cfg()[1]
+        try:
+            env = os.environ | stubs(d, ssh='case "$*" in *"test -s"*) exit "${SSH_TEST_RC:-0}";; esac', scp="", setsid="",
+                                     python3='[ "$2" = check-launch ] && exit 0; exec /usr/bin/python3 "$@"') | {
+                "PROD1_TMP": str(d / "tmp")}
+            head = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+            run = lambda **e: subprocess.run(["bash", str(REPO / "prod1_launch.sh"), head, "/home/ubuntu/prod1/s206.jsonl"],  # noqa: E731
+                                             env=env | e, capture_output=True, text=True, timeout=300)
+            r = run(SSH_TEST_RC="1")
+            self.assertEqual(r.returncode, 1)
+>           self.assertIn("not on the host", r.stdout)
+E           AssertionError: 'not on the host' not found in ''
+
+deploy/tests/test_prod1_job.py:713: AssertionError
+___ TestSearchSurrogate.test_r2_search_rejects_lone_surrogates_with_a_record ___
+
+self = <deploy.tests.test_t48.TestSearchSurrogate testMethod=test_r2_search_rejects_lone_surrogates_with_a_record>
+
+    def test_r2_search_rejects_lone_surrogates_with_a_record(self):
+        from deploy.auth import Auth
+        cfg, d = H.tmp_cfg()
+        clock = H.Clock()
+        w = H.start_worker(cfg, "L3", H.StubPipeline)
+        auth = Auth(cfg, clock=lambda: clock().timestamp())
+        pw = H.users(auth)
+        st = H.store(cfg, clock)
+        try:
+>           c = TestClient(A.create_app(cfg, H.stub_release(cfg), clock=clock, store=st, auth=auth), base_url="https://testserver")
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_t48.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_______ TestItem5Log.test_5_mixed_schema_1_and_2_log_feeds_every_reader ________
+
+self = <deploy.tests.test_t48.TestItem5Log testMethod=test_5_mixed_schema_1_and_2_log_feeds_every_reader>
+
+    def test_5_mixed_schema_1_and_2_log_feeds_every_reader(self):
+        from deploy import docgap
+        from deploy.tests.test_docgap import req
+        day = dt.date(2026, 10, 29)
+        for i in range(3):
+            self.svc.store.append(req(f"s1-{i}", day, user="u0"))
+        self.svc.ask({"question": "M1 CLAIMS", "mode": "think"})
+        self.svc.ask({"question": "M1"})
+        self.svc.ask({"question": "HTTP500"})
+        self.svc.auth.add_user("adm", "pw-adm-correct-horse", "Display Adm", "admin", "L3")
+        self.svc.pw["adm"] = "pw-adm-correct-horse"
+        adm = self.svc.client("adm")
+        self.assertEqual(self.svc.c.get("/history").status_code, 200)
+        idx = A.Index()
+        idx.load(self.svc.cfg.logs)  # the history index as the web process rebuilds it at start
+        self.assertEqual(len(idx.history["u0"]), 6)
+        m = adm.get("/api/admin/metrics").json()
+        self.assertEqual((m["count"], m["status"]), (6, {"ok": 5, "error": 1}))
+        self.svc.store.close_day()
+        H.anchor_now(self.svc.cfg)
+        self.assertTrue(A.logstore.verify(self.svc.cfg)["ok"])
+>       self.assertIsInstance(docgap.rd_data(self.svc.cfg, "L3", day), dict)  # docgap.py:86-101 reads hits / mode / route
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_t48.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/docgap.py:162: in rd_data
+    lookup = section_lookup() if lookup is None else lookup
+             ^^^^^^^^^^^^^^^^
+deploy/docgap.py:115: in section_lookup
+    for c in r.load_chunks():
+             ^^^^^^^^^^^^^^^
+retrieve.py:404: in load_chunks
+    return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+eval/benchmark.py:77: in load_jsonl
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/chunks.jsonl'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/chunks.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+----------------------------- Captured stderr call -----------------------------
+[c43f3cd5-b91c-4820-bdb3-d28031d6a2ac] Traceback (most recent call last):
+[c43f3cd5-b91c-4820-bdb3-d28031d6a2ac]   File "/data/tmp/c3-scratch/base2/deploy/worker.py", line 181, in run_request
+[c43f3cd5-b91c-4820-bdb3-d28031d6a2ac]     reply = self.engine.ask(q, None if m == "auto" else m)
+[c43f3cd5-b91c-4820-bdb3-d28031d6a2ac]   File "/data/tmp/c3-scratch/base2/deploy/tests/test_t48.py", line 48, in ask
+[c43f3cd5-b91c-4820-bdb3-d28031d6a2ac]     reply = self._ask(q)
+[c43f3cd5-b91c-4820-bdb3-d28031d6a2ac]   File "/data/tmp/c3-scratch/base2/deploy/tests/test_t48.py", line 70, in _ask
+[c43f3cd5-b91c-4820-bdb3-d28031d6a2ac]     raise urllib.error.HTTPError("http://x", 500, "synthetic", {}, None)
+[c43f3cd5-b91c-4820-bdb3-d28031d6a2ac] urllib.error.HTTPError: HTTP Error 500: synthetic
+_ TestItem8Release.test_8_factory_applies_the_env_pin_and_the_pinned_model_ids _
+
+self = <deploy.tests.test_t48.TestItem8Release testMethod=test_8_factory_applies_the_env_pin_and_the_pinned_model_ids>
+
+    def test_8_factory_applies_the_env_pin_and_the_pinned_model_ids(self):
+        rid, rel = self.built()
+        seen = {}
+    
+        class Engine(FakeEngine):
+            def __init__(self, **kw):
+                seen.update(kw, twin=os.environ.get("DEXRAG_TWIN"), reason=os.environ.get("DEXRAG_REASON"))
+                super().__init__()
+        fake = type(sys)("demo.server")
+        fake.DemoEngine = Engine
+        fake.resolve_followup_question = lambda q, state: q
+        with mock.patch.dict(os.environ, {"DEXRAG_REASON": "1", "DEMO_MODEL_NAME": "other", "DEMO_LLM_MODEL": "other/id"}), \
+                mock.patch.dict(sys.modules, {"demo.server": fake}), mock.patch.object(self.R, "t48_start_check"):
+>           A.worker.build_t48_factory(rel)()
+
+deploy/tests/test_t48.py:617: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/worker.py:418: in factory
+    return T48Pipeline(engine, conf["llm_model"], max_chars=conf["max_chars"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <deploy.worker.T48Pipeline object at 0x74a260b32580>
+engine = <deploy.tests.test_t48.TestItem8Release.test_8_factory_applies_the_env_pin_and_the_pinned_model_ids.<locals>.Engine object at 0x74a2616ee270>
+model = 'Lorbus/Qwen3.6-27B-int4-AutoRound', resolve = None, max_chars = 500
+handoff = None
+
+    def __init__(self, engine, model: str | None = None, resolve=None, max_chars: int = 500, handoff=None):
+        if resolve is None:
+>           from demo.server import followup_handoff, resolve_followup_question as resolve
+E           ImportError: cannot import name 'followup_handoff' from 'demo.server' (unknown location)
+
+deploy/worker.py:149: ImportError
+_ TestItem8Release.test_8_worker_reports_refused_and_the_web_answers_refused_guard _
+
+self = <deploy.tests.test_t48.TestItem8Release testMethod=test_8_worker_reports_refused_and_the_web_answers_refused_guard>
+
+    def test_8_worker_reports_refused_and_the_web_answers_refused_guard(self):
+        rid, rel = self.built()
+        (self.data / "chunks.jsonl").write_text('{"chunk_id": "c2"}\n')
+        before = os.environ.get("DEXRAG_TWIN")
+        with mock.patch.object(self.R, "git_commit", return_value=rel["git_commit"].replace("+dirty", "")):
+            rel = rel | {"git_commit": rel["git_commit"].replace("+dirty", "")}
+            w = A.worker.Worker("L3", A.worker.build_t48_factory(rel), self.cfg.socket("L3"))
+            w.start()
+        self.assertEqual(w.state, "refused")
+>       self.assertIn("pinned file", w.detail)
+E       AssertionError: 'pinned file' not found in 'release commit unknown is not a clean commit; refusing to start (item 8)'
+
+deploy/tests/test_t48.py:601: AssertionError
+____________ TestT48Process.test_11_engine_part_in_its_own_process _____________
+
+self = <deploy.tests.test_t48.TestT48Process testMethod=test_11_engine_part_in_its_own_process>
+
+    def test_11_engine_part_in_its_own_process(self):
+        """deploy/tests/engine_t48.py: the real DemoEngine on CPU (retrieve picks its index from DEXRAG_MVP at import, so
+        it cannot share this process with the search tests)."""
+        if importlib.util.find_spec("torch") is None:
+            self.skipTest("the engine needs torch; run: DEXRAG_MVP=3 <python with torch> -m unittest deploy.tests.engine_t48 -v")
+        env = {k: v for k, v in os.environ.items() if T48["env"].get(k, v) is not None}
+        env |= {k: v for k, v in T48["env"].items() if v is not None} | {"DEXRAG_DEVICE": "cpu"}  # this machine
+        p = subprocess.run([sys.executable, "-m", "unittest", "deploy.tests.engine_t48", "-v"], cwd=str(REPO), env=env,
+                           capture_output=True, text=True, timeout=3600)
+        summary = [ln for ln in p.stdout.splitlines() if ln.startswith("T48-RESULT ")]
+        for ln in summary:
+            print(ln, flush=True)
+        H.report("prod1_engine", {"returncode": p.returncode, "results": [json.loads(ln[11:]) for ln in summary]})
+>       self.assertEqual(p.returncode, 0, p.stderr[-3000:])
+E       AssertionError: 1 != 0 : setUpClass (deploy.tests.engine_t48.TestEquivalence) ... ERROR
+E       setUpClass (deploy.tests.engine_t48.TestFailures) ... ERROR
+E       setUpClass (deploy.tests.engine_t48.TestItem5And8) ... ERROR
+E       
+E       ======================================================================
+E       ERROR: setUpClass (deploy.tests.engine_t48.TestEquivalence)
+E       ----------------------------------------------------------------------
+E       Traceback (most recent call last):
+E         File "/data/tmp/c3-scratch/base2/deploy/tests/engine_t48.py", line 187, in setUpClass
+E           cls.eng = engine()
+E                     ~~~~~~^^
+E         File "/data/tmp/c3-scratch/base2/deploy/tests/engine_t48.py", line 50, in engine
+E           raise FileNotFoundError(f"replay file missing: {replay}")
+E       FileNotFoundError: replay file missing: /data/tmp/c3-scratch/base2/gpu_job/mvp4_out/qwen3.6-27b.jsonl
+E       
+E       ======================================================================
+E       ERROR: setUpClass (deploy.tests.engine_t48.TestFailures)
+E       ----------------------------------------------------------------------
+E       Traceback (most recent call last):
+E         File "/data/tmp/c3-scratch/base2/deploy/tests/engine_t48.py", line 324, in setUpClass
+E           super().setUpClass()
+E           ~~~~~~~~~~~~~~~~~~^^
+E         File "/data/tmp/c3-scratch/base2/deploy/tests/engine_t48.py", line 187, in setUpClass
+E           cls.eng = engine()
+E                     ~~~~~~^^
+E         File "/data/tmp/c3-scratch/base2/deploy/tests/engine_t48.py", line 50, in engine
+E           raise FileNotFoundError(f"replay file missing: {replay}")
+E       FileNotFoundError: replay file missing: /data/tmp/c3-scratch/base2/gpu_job/mvp4_out/qwen3.6-27b.jsonl
+E       
+E       ======================================================================
+E       ERROR: setUpClass (deploy.tests.engine_t48.TestItem5And8)
+E       ----------------------------------------------------------------------
+E       Traceback (most recent call last):
+E         File "/data/tmp/c3-scratch/base2/deploy/tests/engine_t48.py", line 187, in setUpClass
+E           cls.eng = engine()
+E                     ~~~~~~^^
+E         File "/data/tmp/c3-scratch/base2/deploy/tests/engine_t48.py", line 50, in engine
+E           raise FileNotFoundError(f"replay file missing: {replay}")
+E       FileNotFoundError: replay file missing: /data/tmp/c3-scratch/base2/gpu_job/mvp4_out/qwen3.6-27b.jsonl
+E       
+E       ----------------------------------------------------------------------
+E       Ran 0 tests in 1.650s
+E       
+E       FAILED (errors=3)
+
+deploy/tests/test_t48.py:812: AssertionError
+_____________ TestTickets.test_redaction_and_every_reader_after_it _____________
+
+self = <deploy.tests.test_tickets.TestTickets testMethod=test_redaction_and_every_reader_after_it>
+
+    def test_redaction_and_every_reader_after_it(self):
+        from deploy import curate, docgap, redact
+        _, body, _ = self.svc.ask({"question": "M1 TRACE"})
+        rid = body["request_id"]
+        self.svc.c.post("/api/feedback", json={"request_id": rid, "rating": "down", "category": "wrong_fact"})
+        self.ticket(rid, ticket_note=NOTE)
+        self.rd.post("/api/rd/tickets/answer", json={"request_id": rid, "ticket_answer": REPLY_TEXT})
+        self.svc.ask({"question": "M1 DIAG"}, self.svc.client("u1"))  # another user: no trace text
+        adm_pw = "pw-adm-correct-horse"
+        self.svc.auth.add_user("adm", adm_pw, "Adm", "admin", "L3")
+        self.svc.pw["adm"] = adm_pw
+        self.assertEqual(self.svc.client("adm").get("/api/admin/metrics").status_code, 200)
+        self.assertEqual(self.svc.c.get("/history").status_code, 200)
+        cfg = self.svc.cfg
+        curate.curator_view(cfg, "L3")
+        self.svc.store.close_day()
+        H.anchor_now(cfg)
+        self.assertTrue(A.logstore.verify(cfg)["ok"])
+>       self.assertIsInstance(docgap.rd_data(cfg, "L3", dt.date.today()), dict)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_tickets.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/docgap.py:162: in rd_data
+    lookup = section_lookup() if lookup is None else lookup
+             ^^^^^^^^^^^^^^^^
+deploy/docgap.py:115: in section_lookup
+    for c in r.load_chunks():
+             ^^^^^^^^^^^^^^^
+retrieve.py:404: in load_chunks
+    return visible(benchmark.load_jsonl(benchmark.CHUNKS), audience)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+eval/benchmark.py:77: in load_jsonl
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/chunks.jsonl'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/chunks.jsonl'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+_______ Accounts.test_ct6_set_password_unlocks_and_replaces_the_old_one ________
+
+self = <deploy.tests.test_trial_ops.Accounts testMethod=test_ct6_set_password_unlocks_and_replaces_the_old_one>
+
+    def test_ct6_set_password_unlocks_and_replaces_the_old_one(self):
+        from deploy import app as A
+        self.auth.add_user("u0", "old-password-123", "U0")
+        u = self.auth.users()
+        u["u0"]["locked_until"] = 10 ** 12
+        self.auth._save_users(u)
+        rec = self.auth.set_password("u0", "new-password-456", "admin1")
+        self.assertEqual((rec["kind"], rec["target"]), ("user_password_reset", "u0"))
+        with self.assertRaises(AuthError):
+            self.auth.set_password("u0", "short", "admin1")
+        with self.assertRaises(AuthError):
+            self.auth.set_password("nobody", "new-password-456", "admin1")
+        st = H.store(self.cfg)
+        try:
+>           app = A.create_app(self.cfg, H.stub_release(self.cfg), store=st, auth=self.auth, workers={})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+deploy/tests/test_trial_ops.py:185: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/app.py:173: in create_app
+    checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/inputs.py:85: in __init__
+    rev = json.loads((embed.OUT / "granite" / "meta.json").read_text("utf-8"))["revision"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.14/pathlib/__init__.py:788: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/c3-scratch/base2/index/embeddings/granite/meta.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:772: FileNotFoundError
+=============================== warnings summary ===============================
+../../../Dexmart/rag/deploy/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /data/Dexmart/rag/deploy/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED eval/run2/test_s5.py::TestStartOnAPersistedStore::test_a_failed_start_publishes_its_message_and_the_evidence
+FAILED eval/run2/test_s5.py::TestStartOnAPersistedStore::test_a_user_with_another_role_is_refused_with_its_reason
+FAILED eval/run2/test_s5.py::TestStartOnAPersistedStore::test_every_user_already_in_the_store
+FAILED deploy/tests/test_app.py::TestLogCompleteness::test_33a_500_scripted_requests_one_outcome_each_schema
+FAILED deploy/tests/test_app.py::TestApp::test_10_body_cap_and_cited_wrong_limited_to_own_evidence
+FAILED deploy/tests/test_app.py::TestApp::test_10_lockout_csrf_logout_idle_expiry
+FAILED deploy/tests/test_app.py::TestApp::test_15_level_change_needs_second_admin_and_is_chained
+FAILED deploy/tests/test_app.py::TestApp::test_18_feedback_own_requests_only_and_errata_candidate
+FAILED deploy/tests/test_app.py::TestApp::test_20_pii_flag_and_notice - FileN...
+FAILED deploy/tests/test_app.py::TestApp::test_25_admin_metrics_and_roles - F...
+FAILED deploy/tests/test_app.py::TestApp::test_30e_systemexit_at_boundary_one_record_web_stays_ready
+FAILED deploy/tests/test_app.py::TestApp::test_30h_input_limits_255_vs_256_tokens_and_1001_chars
+FAILED deploy/tests/test_app.py::TestApp::test_32e_forged_level_fields_and_session_fixation_rejected
+FAILED deploy/tests/test_app.py::TestApp::test_6_rate_limit_20_per_minute_300_per_day
+FAILED deploy/tests/test_app.py::TestApp::test_8_headers_and_rendering_safety
+FAILED deploy/tests/test_app.py::TestStateRoot::test_2_web_process_imports_no_torch_or_openvino
+FAILED deploy/tests/test_app.py::TestStateRoot::test_30i_state_root_inside_git_refused
+FAILED deploy/tests/test_curate.py::TestCandidates::test_22_candidate_masked_and_labelled_outside_git
+FAILED deploy/tests/test_ops.py::Ops::test_35_rollback_under_10_minutes_with_smoke_set
+FAILED deploy/tests/test_prod1_job.py::TestFix4Launcher::test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo
+FAILED deploy/tests/test_t48.py::TestSearchSurrogate::test_r2_search_rejects_lone_surrogates_with_a_record
+FAILED deploy/tests/test_t48.py::TestItem5Log::test_5_mixed_schema_1_and_2_log_feeds_every_reader
+FAILED deploy/tests/test_t48.py::TestItem8Release::test_8_factory_applies_the_env_pin_and_the_pinned_model_ids
+FAILED deploy/tests/test_t48.py::TestItem8Release::test_8_worker_reports_refused_and_the_web_answers_refused_guard
+FAILED deploy/tests/test_t48.py::TestT48Process::test_11_engine_part_in_its_own_process
+FAILED deploy/tests/test_tickets.py::TestTickets::test_redaction_and_every_reader_after_it
+FAILED deploy/tests/test_trial_ops.py::Accounts::test_ct6_set_password_unlocks_and_replaces_the_old_one
+ERROR deploy/tests/test_answer.py::AnswerTest::test_30c_33f_stub_generator_over_replay_through_web
+ERROR deploy/tests/test_answer.py::AnswerTest::test_30c_enabling_refusals - S...
+ERROR deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+ERROR deploy/tests/test_e2e.py::E2E::test_0_plain_http_refused_and_tls_verified
+ERROR deploy/tests/test_e2e.py::E2E::test_30b_30f_end_to_end_over_https_30_dev_questions
+ERROR deploy/tests/test_e2e.py::E2E::test_30g_docgap_and_curate_open_no_sealed_path
+ERROR deploy/tests/test_e2e.py::E2E::test_30j_smoke_set - FileNotFoundError: ...
+ERROR deploy/tests/test_e2e.py::E2E::test_33e_search_replay_20_logged_requests
+ERROR deploy/tests/test_tiers.py::TierTest::test_32a_no_higher_tier_bytes_for_any_level_and_question
+ERROR deploy/tests/test_tiers.py::TierTest::test_32b_instrumented_chunk_lists_and_opens_stay_in_tier
+ERROR deploy/tests/test_tiers.py::TierTest::test_32c_no_existence_signal_hidden_vs_unknown_name
+ERROR deploy/tests/test_tiers.py::TierTest::test_32d_higher_tier_asker_record_level_not_in_lower_views
+ERROR deploy/tests/test_tiers.py::TierTest::test_32f_doc_missing_from_map_is_l4
+ERROR deploy/tests/test_tiers.py::TierTest::test_32g_tier_map_change_without_release_refused_at_start
+ERROR deploy/tests/test_tiers.py::TierTest::test_32h_v1_single_tier_and_l3_equals_full
+27 failed, 195 passed, 4 skipped, 1 warning, 15 errors, 49 subtests passed in 169.48s (0:02:49)

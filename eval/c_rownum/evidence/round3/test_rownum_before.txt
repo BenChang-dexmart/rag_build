@@ -1,0 +1,203 @@
+..........................F...  [100%]
+=================================== FAILURES ===================================
+_ Facts.test_a_row_fact_dropped_on_any_path_still_carries_its_tag_key_and_columns (claim={'columns': [], 'key': 'x', 'passage': 9, 'row': 'R1'}) _
+
+self = <test_rownum.Facts testMethod=test_a_row_fact_dropped_on_any_path_still_carries_its_tag_key_and_columns>
+
+    @patch.dict(os.environ, ON)
+    def test_a_row_fact_dropped_on_any_path_still_carries_its_tag_key_and_columns(self):
+        """Round 3 (1): a row-form claim (no quote, a row) is one before any check, so every drop keeps row_tag (what
+        eval/run3/assemble3.table_facts counts in the rate's denominator) and the model's key and columns."""
+        ps = [SW2, AFS]
+        for claim, why in [({"passage": 9, "row": "R1", "key": "x", "columns": []}, "passage out of range"),
+                           ({"passage": 0, "row": "R2", "key": "5", "columns": ["軸 1 ID"]}, "passage out of range"),
+                           ({"passage": 1, "row": "R999", "key": "5", "columns": []}, "row tag not in passage")]:
+            with self.subTest(claim=claim):
+                got = reply(Q, [dict(claim)], ps)
+                d = got["dropped"][0]
+                self.assertEqual(d["reason"], why)
+>               self.assertEqual((d["row_tag"], d["key"], d["columns"]), (claim["row"], claim["key"], claim["columns"]))
+                                  ^^^^^^^^^^^^
+E               KeyError: 'row_tag'
+
+test_rownum.py:257: KeyError
+_ Facts.test_a_row_fact_dropped_on_any_path_still_carries_its_tag_key_and_columns (claim={'columns': ['軸 1 ID'], 'key': '5', 'passage': 0, 'row': 'R2'}) _
+
+self = <test_rownum.Facts testMethod=test_a_row_fact_dropped_on_any_path_still_carries_its_tag_key_and_columns>
+
+    @patch.dict(os.environ, ON)
+    def test_a_row_fact_dropped_on_any_path_still_carries_its_tag_key_and_columns(self):
+        """Round 3 (1): a row-form claim (no quote, a row) is one before any check, so every drop keeps row_tag (what
+        eval/run3/assemble3.table_facts counts in the rate's denominator) and the model's key and columns."""
+        ps = [SW2, AFS]
+        for claim, why in [({"passage": 9, "row": "R1", "key": "x", "columns": []}, "passage out of range"),
+                           ({"passage": 0, "row": "R2", "key": "5", "columns": ["軸 1 ID"]}, "passage out of range"),
+                           ({"passage": 1, "row": "R999", "key": "5", "columns": []}, "row tag not in passage")]:
+            with self.subTest(claim=claim):
+                got = reply(Q, [dict(claim)], ps)
+                d = got["dropped"][0]
+                self.assertEqual(d["reason"], why)
+>               self.assertEqual((d["row_tag"], d["key"], d["columns"]), (claim["row"], claim["key"], claim["columns"]))
+                                  ^^^^^^^^^^^^
+E               KeyError: 'row_tag'
+
+test_rownum.py:257: KeyError
+_ Facts.test_column_names_are_recorded_and_never_drop_the_row (cols=['軸 3 ID']) _
+
+self = <test_rownum.Facts testMethod=test_column_names_are_recorded_and_never_drop_the_row>
+
+    @patch.dict(os.environ, ON)
+    def test_column_names_are_recorded_and_never_drop_the_row(self):
+        """PM 2026-12-16 round 3: the whole row is printed whatever columns the model names; a column name is kept on
+        the claim (trace) and never a drop reason. Safety stays with the row tag and the first-cell key."""
+        ps = [SW2]
+        t = tag_of(ps, 1, "dev-ss", 246)
+        for cols in (["軸 3 ID"], ["軸 1 ID", "ID"], [], ["軸1ID"], ["軸 1 ID"]):
+            with self.subTest(cols=cols):
+                got = reply(Q, [{"passage": 1, "row": t, "key": "5", "columns": cols}], ps)
+>               self.assertEqual(got["status"], "answer", got["dropped"])
+E               AssertionError: 'abstain' != 'answer'
+E               - abstain
+E               + answer
+E                : [{'passage': 1, 'key': '5', 'columns': ['軸 3 ID'], 'row_tag': 'R3', 'reason': 'column not in the table header'}]
+
+test_rownum.py:183: AssertionError
+_ Facts.test_column_names_are_recorded_and_never_drop_the_row (cols=['軸 1 ID', 'ID']) _
+
+self = <test_rownum.Facts testMethod=test_column_names_are_recorded_and_never_drop_the_row>
+
+    @patch.dict(os.environ, ON)
+    def test_column_names_are_recorded_and_never_drop_the_row(self):
+        """PM 2026-12-16 round 3: the whole row is printed whatever columns the model names; a column name is kept on
+        the claim (trace) and never a drop reason. Safety stays with the row tag and the first-cell key."""
+        ps = [SW2]
+        t = tag_of(ps, 1, "dev-ss", 246)
+        for cols in (["軸 3 ID"], ["軸 1 ID", "ID"], [], ["軸1ID"], ["軸 1 ID"]):
+            with self.subTest(cols=cols):
+                got = reply(Q, [{"passage": 1, "row": t, "key": "5", "columns": cols}], ps)
+>               self.assertEqual(got["status"], "answer", got["dropped"])
+E               AssertionError: 'abstain' != 'answer'
+E               - abstain
+E               + answer
+E                : [{'passage': 1, 'key': '5', 'columns': ['軸 1 ID', 'ID'], 'row_tag': 'R3', 'reason': 'column not in the table header'}]
+
+test_rownum.py:183: AssertionError
+____ Facts.test_column_names_are_recorded_and_never_drop_the_row (cols=[]) _____
+
+self = <test_rownum.Facts testMethod=test_column_names_are_recorded_and_never_drop_the_row>
+
+    @patch.dict(os.environ, ON)
+    def test_column_names_are_recorded_and_never_drop_the_row(self):
+        """PM 2026-12-16 round 3: the whole row is printed whatever columns the model names; a column name is kept on
+        the claim (trace) and never a drop reason. Safety stays with the row tag and the first-cell key."""
+        ps = [SW2]
+        t = tag_of(ps, 1, "dev-ss", 246)
+        for cols in (["軸 3 ID"], ["軸 1 ID", "ID"], [], ["軸1ID"], ["軸 1 ID"]):
+            with self.subTest(cols=cols):
+                got = reply(Q, [{"passage": 1, "row": t, "key": "5", "columns": cols}], ps)
+>               self.assertEqual(got["status"], "answer", got["dropped"])
+E               AssertionError: 'abstain' != 'answer'
+E               - abstain
+E               + answer
+E                : [{'passage': 1, 'key': '5', 'columns': [], 'row_tag': 'R3', 'reason': 'column not in the table header'}]
+
+test_rownum.py:183: AssertionError
+_ Facts.test_column_names_are_recorded_and_never_drop_the_row (cols=['軸1ID']) __
+
+self = <test_rownum.Facts testMethod=test_column_names_are_recorded_and_never_drop_the_row>
+
+    @patch.dict(os.environ, ON)
+    def test_column_names_are_recorded_and_never_drop_the_row(self):
+        """PM 2026-12-16 round 3: the whole row is printed whatever columns the model names; a column name is kept on
+        the claim (trace) and never a drop reason. Safety stays with the row tag and the first-cell key."""
+        ps = [SW2]
+        t = tag_of(ps, 1, "dev-ss", 246)
+        for cols in (["軸 3 ID"], ["軸 1 ID", "ID"], [], ["軸1ID"], ["軸 1 ID"]):
+            with self.subTest(cols=cols):
+                got = reply(Q, [{"passage": 1, "row": t, "key": "5", "columns": cols}], ps)
+>               self.assertEqual(got["status"], "answer", got["dropped"])
+E               AssertionError: 'abstain' != 'answer'
+E               - abstain
+E               + answer
+E                : [{'passage': 1, 'key': '5', 'columns': ['軸1ID'], 'row_tag': 'R3', 'reason': 'column not in the table header'}]
+
+test_rownum.py:183: AssertionError
+__ Facts.test_column_names_are_recorded_and_never_drop_the_row (cols=['產品別']) __
+
+self = <test_rownum.Facts testMethod=test_column_names_are_recorded_and_never_drop_the_row>
+
+    @patch.dict(os.environ, ON)
+    def test_column_names_are_recorded_and_never_drop_the_row(self):
+        """PM 2026-12-16 round 3: the whole row is printed whatever columns the model names; a column name is kept on
+        the claim (trace) and never a drop reason. Safety stays with the row tag and the first-cell key."""
+        ps = [SW2]
+        t = tag_of(ps, 1, "dev-ss", 246)
+        for cols in (["軸 3 ID"], ["軸 1 ID", "ID"], [], ["軸1ID"], ["軸 1 ID"]):
+            with self.subTest(cols=cols):
+                got = reply(Q, [{"passage": 1, "row": t, "key": "5", "columns": cols}], ps)
+                self.assertEqual(got["status"], "answer", got["dropped"])
+                self.assertIn("｜軸 1 ID=5｜", got["reply"])
+                self.assertEqual(got["claims"][0]["columns"], cols)
+        for cols in (["產品別"], ["1"], []):  # ls-003: a table without a header row, the model names a column anyway
+            with self.subTest(cols=cols):
+                got = reply("型號？", [row([DEVSS], 1, "dev-ss", 23, "①", cols)], [DEVSS])
+>               self.assertEqual(got["status"], "answer", got["dropped"])
+E               AssertionError: 'abstain' != 'answer'
+E               - abstain
+E               + answer
+E                : [{'passage': 1, 'key': '①', 'columns': ['產品別'], 'row_tag': 'R1', 'reason': 'column not in the table header'}]
+
+test_rownum.py:189: AssertionError
+___ Facts.test_column_names_are_recorded_and_never_drop_the_row (cols=['1']) ___
+
+self = <test_rownum.Facts testMethod=test_column_names_are_recorded_and_never_drop_the_row>
+
+    @patch.dict(os.environ, ON)
+    def test_column_names_are_recorded_and_never_drop_the_row(self):
+        """PM 2026-12-16 round 3: the whole row is printed whatever columns the model names; a column name is kept on
+        the claim (trace) and never a drop reason. Safety stays with the row tag and the first-cell key."""
+        ps = [SW2]
+        t = tag_of(ps, 1, "dev-ss", 246)
+        for cols in (["軸 3 ID"], ["軸 1 ID", "ID"], [], ["軸1ID"], ["軸 1 ID"]):
+            with self.subTest(cols=cols):
+                got = reply(Q, [{"passage": 1, "row": t, "key": "5", "columns": cols}], ps)
+                self.assertEqual(got["status"], "answer", got["dropped"])
+                self.assertIn("｜軸 1 ID=5｜", got["reply"])
+                self.assertEqual(got["claims"][0]["columns"], cols)
+        for cols in (["產品別"], ["1"], []):  # ls-003: a table without a header row, the model names a column anyway
+            with self.subTest(cols=cols):
+                got = reply("型號？", [row([DEVSS], 1, "dev-ss", 23, "①", cols)], [DEVSS])
+>               self.assertEqual(got["status"], "answer", got["dropped"])
+E               AssertionError: 'abstain' != 'answer'
+E               - abstain
+E               + answer
+E                : [{'passage': 1, 'key': '①', 'columns': ['1'], 'row_tag': 'R1', 'reason': 'column not in the table header'}]
+
+test_rownum.py:189: AssertionError
+_ TableFacts.test_a_row_fact_dropped_for_its_passage_counts_in_the_denominator _
+
+self = <test_assemble3.TableFacts testMethod=test_a_row_fact_dropped_for_its_passage_counts_in_the_denominator>
+
+    def test_a_row_fact_dropped_for_its_passage_counts_in_the_denominator(self):
+        """Round 3 (1): 2 passages, the model cites passage 9 in the row form; mvp4.check drops it before row_fact."""
+        out = {"text": json.dumps({"status": "answer", "answer_type": "concise",
+                                   "claims": [{"passage": 9, "row": "R1", "key": "x", "columns": []}]})}
+        with patch.dict(os.environ, {"DEXRAG_ROWNUM": "1", "DEXRAG_ROWPRINT": "0"}):
+            ans = mvp4.answer({"id": "t", "question": Q}, out, [SW2, SW2])
+        c = A3.table_facts(ans)
+>       self.assertEqual(c, {"dropped: row form: passage out of range": 1})
+E       AssertionError: Counter() != {'dropped: row form: passage out of range': 1}
+
+eval/run3/test_assemble3.py:72: AssertionError
+=========================== short test summary info ============================
+SUBFAILED(claim={'columns': [], 'key': 'x', 'passage': 9, 'row': 'R1'}) test_rownum.py::Facts::test_a_row_fact_dropped_on_any_path_still_carries_its_tag_key_and_columns
+SUBFAILED(claim={'columns': ['軸 1 ID'], 'key': '5', 'passage': 0, 'row': 'R2'}) test_rownum.py::Facts::test_a_row_fact_dropped_on_any_path_still_carries_its_tag_key_and_columns
+SUBFAILED(cols=['軸 3 ID']) test_rownum.py::Facts::test_column_names_are_recorded_and_never_drop_the_row
+SUBFAILED(cols=['軸 1 ID', 'ID']) test_rownum.py::Facts::test_column_names_are_recorded_and_never_drop_the_row
+SUBFAILED(cols=[]) test_rownum.py::Facts::test_column_names_are_recorded_and_never_drop_the_row
+SUBFAILED(cols=['軸1ID']) test_rownum.py::Facts::test_column_names_are_recorded_and_never_drop_the_row
+SUBFAILED(cols=['產品別']) test_rownum.py::Facts::test_column_names_are_recorded_and_never_drop_the_row
+SUBFAILED(cols=['1']) test_rownum.py::Facts::test_column_names_are_recorded_and_never_drop_the_row
+FAILED eval/run3/test_assemble3.py::TableFacts::test_a_row_fact_dropped_for_its_passage_counts_in_the_denominator
+9 failed, 29 passed, 33 subtests passed in 3.45s
+exit 1
