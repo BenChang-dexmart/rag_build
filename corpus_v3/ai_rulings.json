@@ -913,6 +913,17 @@
 "state": "DOCUMENT_INFERENCE_HIGH_RISK",
 "zh": "同一 NTC 輸入在規格表稱 MOTOR-OT，圖面標為 MOT-OT NTC。",
 "en": "The same NTC input is named MOTOR-OT in the specifications and MOT-OT NTC in the diagram."
+},
+{
+"row": 83,
+"doc": "多份",
+"page": 0,
+"kind": "手冊疑似錯誤",
+"note": "範圍印 -32767 ~ +32768；原文照留",
+"excerpt": "",
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "手冊此處印 -32767 ~ +32768。",
+"en": "The manual prints -32767 ~ +32768 here."
 }
 ]
 }

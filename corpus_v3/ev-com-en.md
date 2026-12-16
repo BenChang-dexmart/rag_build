@@ -366,7 +366,7 @@ Register Hex ID 09-11 setting Field name Description Range
 | 0005h | 06 | 0 to 2 | Command speed | The target speed of the operation. | 0 ~ 65535 r/min |
 | 0005h | 06 | 3 | Operation data No. | The current operation data No. set by the M0, M1, M2 input. | 0~7 |
 | 0006h | 07 | 0 to 2 | Reserved | - | - |
-| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts |
+| 0006h | 07 | 3 | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留] |
 | 0007h | 08 | 0 to 3 | Output power | The current output power of the drive. | 0 ~ 65535 W |
 | 0008h | 09 | 0 | Direct digital input status | Each digit as a digital input state.<br>Unit=X1, ten=X2, hundred=X3, thousand=X4, Ten thousand=X5 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 1 | Direct digital output status | Each digit as a digital output state.<br>Unit=Y1, ten=Y2, hundred=YH | 0 = OFF<br>1 = ON |
@@ -417,7 +417,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4601h[原印 4061h，依 EV 使用手冊 ev-um p47 Alarm No. 4601h 與同頁前後 4600h、4602h 修正] | Alarm code | The present alarm codes | Refer to “A1 -Protect and alarm code” |
 | 4602h | Operation data No. | The current operation data No. set by the M0, M1, M2 input. | 0~7 |
 | 4603h | Command speed | The target speed of the operation. | Positive for CW operation, negative for CCW operation. |
-| 4604h | Motor speed | The current speed of the motor. | -32767 ~ +32768 r/min<br>0 = stop |
+| 4604h | Motor speed | The current speed of the motor. | -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留]<br>0 = stop |
 | 4605h | Direct I/O status | A binary bit field that each bit as an I/O state. | 0 = OFF |
 
 | Register Hex | Field name | Description | Range |
@@ -435,7 +435,7 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 460Fh | X5(XH) duty | The PWM duty when X5 as PWM input. | 0 ~1000 (0.1%) |
 | 4610h | X5(XH) frequency | The pulse frequency when X5 as pulse input. | 0 ~1000 (0.1%) |
 | 4611h | Reserved | NA | NA |
-| 4612h | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts |
+| 4612h | Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留] |
 | 4613h | Target position upper (Multi-drive) | The current target position index/step H | Index or step H |
 | 4614h | Target position lower (Multi-drive) | The current target position step/step L | Step or step L |
 | 4615h | Motor position upper (Multi-drive) | The current encoder position Index/step H | Index or step H |
