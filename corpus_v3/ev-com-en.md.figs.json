@@ -1,5 +1,5 @@
 {
- "markdown_sha256": "050999ca68bd7fcd4b90d37abb2e925455539c6ca0b466c6aa8df2d22ca26ae3",
+ "markdown_sha256": "99854a05d7e0c03e96d803f5e3a194ad9cd682c64fc786e48d895f7c7dd00b86",
  "figures": [
   {
    "id": "p3-f1",
@@ -26,8 +26,8 @@
    "page": 24,
    "kind": "waveform",
    "lines": [
-    644,
-    655
+    640,
+    651
    ],
    "image": "figs/ev-com-en/p24-f1.png"
   }

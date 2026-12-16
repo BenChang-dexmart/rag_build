@@ -286,9 +286,9 @@ U1
 V1
 W1
 
-Motor1
-
 Motor1[手冊疑似錯誤：接 U1/V1/W1 與 U2/V2/W2 的兩個馬達在圖中均標為 Motor1；原文照留]
+
+Motor1
 
 U2
 V2

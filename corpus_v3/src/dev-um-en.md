@@ -70,8 +70,7 @@ DEV C - F 050 C E
 | ③ | Power Supply Voltage | F : 24~70VDC[原印 20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正] |  |
 | ④ | Max Output Current | 050 : 50A |  |
 | ⑤ | Reserved |  |  |
-|  | ○ |  |  |
-| 6 | Feature | E : Encoder |  |
+| ○6 | Feature | E : Encoder |  |
 
 <!-- fig doc_id=dev-um-en page=3 id=p3-f1 kind=other -->
 [圖] Product number code
@@ -612,7 +611,7 @@ Function and active logic of each digital input can set through parameters. Plea
 | 06-10 | X9 (STO2) | 0609h | 4209h | Safe Torque Off 2 | 24 | C | S/D/P |
 | 06-11 ~ 06-14 | X10 (Always ON IN0) ~ X13 (Always ON IN1) | 060Ah ~ 060Dh | 420Ah ~ 420Dh | The state of the input function assigned to these virtual inputs will be ON.<br>The setting items are the same as direct inputs.<br>NOTE: Do not assign START/STOP, FWD, REV to these inputs unless you do it on purpose to make the motor start running right after power on. | 0 | C | S/D/P |
 | 06-15 | SC/CC mode (Start-stop/direction mode) | 060Eh | 420Eh | 0: SC mode. Use START/STOP, CCW/CW inputs.<br>1: CC mode. Use FWD, REV inputs. | 0 | C | S/D/P |
-| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |
+| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535，DEV 通訊手冊（中 p26／英 p27）印 64767] | C | S/D/P |
 
 <!-- page 12 -->
 #### 3.5.2 3.5.2. Digital input functions

@@ -97,7 +97,7 @@ property damage.
 | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
 |---|---|---|---|---|---|---|---|
 |  |  |  |  | 500 ~ 1000 (unit: 0.1%)<br>For example: when using a 24 V 100W motor, please set this value to 500. |  |  |  |
-| 05-10 | Overvoltage protection points | 0509h | 4109h | OVP alarm trigger voltage (should be set higher than overvoltage recovery).<br>1,500–63,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default "63 00" (= 6300)] | 6300 | C | S/D/P |
+| 05-10 | Overvoltage protection points | 0509h | 4109h | OVP alarm trigger voltage (should be set higher than overvoltage recovery).<br>1,500–63,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default "63 00"] | 6300 | C | S/D/P |
 | 05-11 | Overvoltage recovery point (RGN voltage) | 050Ah | 410Ah | It can reset the voltage of the OVP alarm.<br>(It should be set below the overvoltage protection point).<br>1,500–60,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6000 (0.01V); default 6000；en p4 = 1,500–60,000 (0.01V); default "60 00" (= 6000)]<br>The RGN output is active when the total voltage reaches this setting. | 6000 | C | S/D/P |
 | 07-02 | PID parameters] M1 Control constant Kp | 0701h | 4301h | Value: 1~ 65535 | 16 | C | S/D/P |
 | 07-03 | PID parameters] M1 Speed control, constant: 1 | 0702h | 4302h | Value: 1~ 65535 | 1024 | C | S/D/P |
@@ -703,8 +703,8 @@ Throttle Map command speed = ( Vmax - Vmin ) * Throttle_Map + speed_low_threshol
 | Throttle type | Command direction | Command speed |
 |---|---|---|
 | 2 (Wig-wag) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
-| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW |  |
-| 4 (Unipolar) | Set by CCW/CW input. |  |
+| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
+| 4 (Unipolar) | Set by CCW/CW input. | See the image below. |
 
 <!-- page 19 -->
 
@@ -918,8 +918,8 @@ Vin [V]
 | Throttling valve type | Command direction | Command speed |
 |---|---|---|
 | 2 (Wig-wag) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
-| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW |  |
-| 4 (unipolar) | Through CCW/CW input. |  |
+| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
+| 4 (unipolar) | Through CCW/CW input. | See the image below. |
 
 <!-- page 23 -->
 

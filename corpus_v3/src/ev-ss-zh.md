@@ -609,8 +609,8 @@ NOTE 其他擴充功能詳細資訊，請參閱使用說明書。
 <!-- page 9 -->
 | I/O | 編號 | 名稱 | 說明 | 設定狀態說明 / ON | 設定狀態說明 / OFF |
 |---|---|---|---|---|---|
-| | 16 | VA-EN-OUT C.02 | 當馬達運轉中 VA-EN-OUT 輸出功能與 VA-OUT 相同。當接受到停止指令時:<br>當轉速 < EN-OUT 轉速設定時，VA-EN-OUT 輸出為「OFF」。<br>當轉速 > EN-OUT 轉速設定時，VA-EN-OUT 輸出功能與 VA-OUT 相同。 | - | - |
-| | NA | ENC-A: | 編碼器 Channel A 信號。要使用此功能需將 SW2-6=OFF、SW2-7=ON。 | - | - |
+| 輸出 | 16 | VA-EN-OUT C.02 | 當馬達運轉中 VA-EN-OUT 輸出功能與 VA-OUT 相同。當接受到停止指令時:<br>當轉速 < EN-OUT 轉速設定時，VA-EN-OUT 輸出為「OFF」。<br>當轉速 > EN-OUT 轉速設定時，VA-EN-OUT 輸出功能與 VA-OUT 相同。 | - | - |
+| 輸出 | NA | ENC-A: | 編碼器 Channel A 信號。要使用此功能需將 SW2-6=OFF、SW2-7=ON。 | - | - |
 | 大電流輸出 | 13 | MBRAKE | 控制電磁剎車。<br>MBRAKE-RELEASE 維持續導通釋放剎車，不會鎖住剎車。 | 釋放剎車 | 鎖住剎車 |
 | 大電流輸出 | 14 | MBRAKE-RELEASE | 控制電磁剎車。<br>MBRAKE-RELEASE 維持續導通釋放剎車，不會鎖住剎車。 | 釋放剎車 | - |
 

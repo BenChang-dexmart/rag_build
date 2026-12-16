@@ -1,0 +1,101 @@
+id,doc,page,line,row
+0,afs-ss-en,3,133,| Speed Control | Speed Regulation *2 | Hall:± 0.5 % | Hall: ± 0.5 % | Hall: ± 0.5 % Encoder: ± 0.2 % |
+1,afs-ss-en,9,700,| CN8 | 5 | Y1+ [BUSY-OUT] | R1*1 |
+2,afs-ss-en,11,831,| CN7 | 2 | X1 [START/STOP] | 6.2kΩ |
+3,bvp-com-en,8,217,| Slave ID | 01h | Slave ID = 1 |
+4,bvp-com-en,12,344,| 0006h | 07 | 0 to 2 | Reserved | - | - |
+5,bvp-com-en,16,450,| 4617h | 24 | XH2 Duty | The PWM duty when XH2 is PWM input. | 0 ~ 1000 (0.1%) |
+6,bvp-com-en,26,671,"| 06-30 | Speed in range (VA) | 061Dh | 421Dh | VA-OUT outputs ON, when the difference between actual and command motor speed is less than this value. Setting range” 0 to 1,000 r/min. | 100 | C | S/D/P |"
+7,bvp-com-en,28,725,| 09-32 | RS485/CAN selection | 091Fh | 451Fh | 0=RS485<br>1=CAN | 0 | D | S/D/P |
+8,bvp-com-en,32,836,|  | DATA2 (lower) | 0010h | 2 | The data of the commands to the second slave (drive). |
+9,bvp-com-en,35,953,| DATA (lower) | 15h<br>7Ch | Motor position Index = 100 Step = 5500 |
+10,bvp-com-en,36,979,| Slave ID | 00h | 0 for broadcast |
+11,bvp-com-zh,7,151,| 功能碼 | 86h |  |
+12,bvp-com-zh,9,199,| 數位轉速 No.0 (上位) | 3Fh | 01h | 300 |
+13,bvp-com-zh,13,308,| 0003h | 04 | 0 to 3 | 報警 No. | 目前作動的異常保護錯誤碼。 | 請參閱”A1 -保護功能” |
+14,bvp-com-zh,23,556,| 03-24 | No.1 VR Min Spd. CCW | 0317h | 3F17h | 僅在參數 01-12 設定為 7 “BV 油門”時有效。<br>油門調整，第 1 段反轉最低轉速。 | 100 | C | S |
+15,bvp-com-zh,40,1085,| SVOFF | 07h | 7 | 馬達不使能 (Servo off)<br>可 Reset 報警 | 參數 01-10 / 01-26 設定不是 0[中英版不一致：zh p40 = parameter 01-10 / 01-26 not 0；en p40 = parameter 01-10 not 0] | 0 |
+16,bvp-ss-en,3,114,| 9 | S0 | ENC with Hall U / MOTOR-OT ( either one ) |
+17,bvp-ss-en,4,205,| Main Circuit | | | |
+18,bvp-ss-zh,1,34,| 低壓報警電壓 | 8 VDC |
+19,bvp-ss-zh,3,196,| 15 | 12V | 12VDC 輸出 20mA | - |
+20,canopen-en,17,506,| 0609<br>0011h | Sub-index does not exist. |
+21,canopen-en,73,2209,| 3043h | Parameter RAM: 07-XX | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |
+22,canopen-en,79,2347,| 1602h | RPDO3 Mapping | 04h | Read/Write | unsigned32 | 00000000h | |
+23,canopen-en,91,2640,| 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 03h | IndicatesmostlargeHasSub-Index |
+24,canopen-en,94,2739,| 1601h | RPDO2 Mapping | 04h | Read/Write | unsigned32 | 00000000h |  |
+25,canopen-en,110,3365,| 6096h | Velocity factor (Velocity) | Array (Unsigned32)(rw) | VelocityUnit | Sub-index 01h: Numerator (divide)<br>Sub-index 02h: Divisor (divide)<br>- Defaultvalue: 1/1；use Use DefinitionVelocityUnit |
+26,canopen-en,162,4801,| <0x1400> | 1 | 4 | 513 | 0x201 |
+27,canopen-zh,30,766,| 3000h | Voltage – generic error |
+28,canopen-zh,48,1284,| 1A03h | TPDO4 Mapping | 08h | Read/Write | unsigned32 | 00000000h |  |
+29,canopen-zh,48,1300,| 3005h | 參數 EEP: 05-XX | 00h | Read Only | unsigned8 | 20h | 表示最大可支援的 Sub-Index |
+30,canopen-zh,73,1895,"| 1603h | RPDO4 Mapping | 01h | Read/Write | unsigned32 | 305B0108h | Index = 305Bh, Sub-Index = 01h, Size = 8Bits, M1: MultiDrive-Lite CMD |"
+31,canopen-zh,148,4216,| 1 | 扭矩僅減至零 (單向限制) |
+32,cia402,26,650,| 6063h | Position actual internal value (內部實際位置值) | Integer32(ro) | 位置感測器的原始內部值 | 內部實際位置 |
+33,cia402,39,952,| 10 | Target reached | 0：目標未達到 (Halt=0) 或軸正在減速 (Halt=1)<br>1：目標已達到 (Halt=0) 或軸速度為 0 (Halt=1) |
+34,dev-com-en,24,683,"| 02-14 | Position data type | 020Dh | 3E0Dh | 0: Index(turns) + pulse<br>If 10,000 steps/r: -32,768 ~ +32,767 index, 0 ~ 10,000 steps<br>1: Step(upper) + Step(lower)<br>If 10,000 PPR: -327,680,000 ~ +327,670,000 steps | 0 | C | S/D/P |"
+35,dev-com-en,29,796,"| 09-16 | NET-X input logic | 090Fh | 450Fh | Set the logic for NET-X inputs, where each bit corresponds to an NET-X logic.<br>Bit 0: NET-X0<br>~<br>Bit14: NET-X14 | 0 | C | S/D/P |"
+36,dev-com-en,36,1031,| CMA | 16 (10h) | 116 (74h) | Set the position (from home) for positioning operation.<br>Acceleration and deceleration are set by the operation data. | Not in IMR operation. | Command position (upper) | Command position (lower) |
+37,dev-com-en,37,1123,| Data | DATA (upper) | 64h | Motor position<br>Index = 100<br>Step = 5500 |
+38,dev-com-zh,19,531,| 4808h | 09 | 通訊錯誤履歷 9 | 顯示通訊異常履歷近期 2~10 筆。 | 132(84h): 通訊封包格式錯誤或 LRC 錯誤。<br>133(85h): 通訊逾時。<br>136(88h): 指令為無效指令(未支援)。<br>140(8Ch): 設定超出範圍。<br>141(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+39,dev-com-zh,20,560,| 03-09 ~<br>03-12 | M1 數位轉矩限制 No.0<br>~<br>M1 數位轉矩限制 No.3 | 0308h ~<br>030Bh | 3F08h ~<br>3F0Bh | 軸 1 馬達轉矩限制數位設定。 | 0 ~ 2000<br>(1=0.01%) | 2000 | A |
+40,dev-com-zh,20,565,| 03-25 ~<br>03-28 | M2 數位轉矩限制 No.0<br>~<br>M2 數位轉矩限制 No.3 | 0318h ~<br>031Bh | 3F18h ~<br>3F1Bh | 軸 2 馬達轉矩限制數位設定。 | 0 ~ 2000<br>(1=0.01%) | 2000 | A |
+41,dev-com-zh,37,1080,| DATA1 (上位) | 00h | 馬達位置<br>Index = 100<br>Step = 5500 |
+42,dev-com-zh,43,1287,| CRC (下位) | BCh | CRC-16 的計算結果 |
+43,dev-com-zh,44,1301,| 功能碼 (FC) | 41h | 主站詢問。 |
+44,dev-ss,3,139,|15|CTRL+|控制電源輸入(24~70VDC)|-|
+45,dev-ss,6,450,|  | 8.00 |
+46,dev-um-en,5,123,"| Alarm LED | ALM-M1<br>ALM-M2 | ALM-M1 indicates the alarm status of motor 1, ALM-M2 indicates the alarm status of motor 2.<br>ON：Drive in WAIT status (SERVO-OFF).<br>Slow Blink：Alarm occurs. The type of alarm can be confirmed by the blink count.<br>Super-Fast Blink (30ms)： STO OFF (STO power not connected).<br>OFF：Normal. |"
+47,dev-um-en,6,183,|  | 185 ±0.50 |
+48,dev-um-en,17,775,| 04-25 ~ 04-28 | M2 DEC Time No.0 ~ M2 DEC Time No.3 | 0418h ~ 041Bh | 4018h ~ 401Bh | Ch2 motor deceleration time.<br>Speed: 3000 to 0 RPM<br>Duty: 100.0 to 0% | 100 ~ 15000 (1=1ms) | 1000 | A |
+49,dev-um-zh,2,11,| DEV通訊手冊 | UM-01-S0577 |
+50,dev-um-zh,11,453,| CN7 外部24V | 20 | XH2- | 24V |
+51,dev-um-zh,12,504,"| 06-01 | 輸入X0功能 | 0600h | 4200h | 直接輸入功能設定<br>0：NC（X0、X1、XH1、XH3）<br>0：A-IN（A0X、A1X）<br>0：PWM 輸入（XH0、XH2）[中英版不一致：zh p12 = NC (X0, X1, XH1, XH3); PWM 輸入 (XH0, XH2)；en p11 = NC (X0, X1); PWM-IN (XH0~XH3)]<br>1：START/STOP (FWD)<br>2 : CCW/CW (REV)<br>5 : FREE<br>6 : STOP-MODE<br>7 : EBRAKE / ALM-RST<br>8 : ALM-RST<br>9 : STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>上述功能影響兩個頻道。<br>功能值+100：僅影響軸1。<br>功能值+200：僅影響軸2。<br>例如：101 僅適用於 M1 的 START/STOP(FWD)。 | 101 | C | S/D/P |"
+52,dev-um-zh,19,762,| 6 | M1：XH0 作為油門脈衝輸入<br>M2：XH2 作為油門脈衝輸入<br>油門類型可透過參數「02-25 油門類型」設定。 | 透過操作資料RAM暫存器（可以根據D0/D1輸入選擇資料編號）。 | 透過操作資料RAM暫存器（可以根據D0/D1輸入選擇資料編號）。 | 透過操作資料RAM暫存器（可以根據D0/D1輸入選擇資料編號）。 |
+53,ev-com-en,6,149,| Data | Register address (upper) | 01h |
+54,ev-com-en,15,436,| 4610h | X5(XH) frequency | The pulse frequency when X5 as pulse input. | 0 ~1000 (0.1%) |
+55,ev-com-en,20,552,| 08-03 | Speed gain D | 0802h | 4402h | Speed PID control D gain. 0 ~ 65535. | 100 | C | S |
+56,ev-com-en,21,566,| 02-08 | Minimum deadband action | 0207h | 3E07h | Operation when analog / pulse input is smaller than offset value.<br>0: stop<br>1: run with min speed | 0 | C | S/D |
+57,ev-com-en,25,670,"| 1 | Upper (16 bits) | Position step upper | Minimum unit of the position. Default with 10,000 steps per rev. | -327,680,000 to +327,670,000 steps |"
+58,ev-com-en,37,1117,| 7 | Startup fault | The motor failed to start.<br>The motor cable is not connected correctly. |
+59,ev-ss-en,6,274,| SW2-2 | RS-485 Communication Baud-rate | RS-485 baud-rate list<br>SW2-3 SW2-2 SW2-1 RS-485 Baud-rate (bps)<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200 |
+60,ev-ss-en,6,277,| SW2-5 | Protocol | ON : Modbus ASCII<br>OFF : Modbus RTU |
+61,ev-ss-en,8,460,| 10 | ENC-B- (HV) |
+62,ev-ss-zh,6,438,| CN2 | 3 | OUT+ [MBRAKE] | — |
+63,ev-ss-zh,7,498,| CN2 | 3 | OUT+ [MBRAKE] | — |
+64,ev-ss-zh,7,506,| CN4 | — | COMM 連接器 | — |
+65,ev-ss-zh,8,566,| 輸入 | 13 | EBRAKE/RUN (緊急停止) | 當馬達運轉時，將 EBRAKE 設為「ON」，馬達將瞬間停止。<br>EBRAKE 設為「ON」時，馬達無法運轉。<br>EBRAKE 設為「OFF」時，馬達可運轉。要使馬達運轉，請確認 EBRAKE 設為「OFF」。<br>E.00 EBRAKE 設定為「ON」時，馬達停止後外部電磁剎車鎖閉(MBRAKE 輸出=OFF)。 | 緊急停止 / 不可運轉 | 可運轉 |
+66,ev-ss-zh,8,574,| 輸出 | 4 | VA-OUT | 當轉速到達設定的範圍內時，VA-OUT 輸出「ON」。 | - | - |
+67,ev-um,18,1139,|4|0 ~ 7|A1|D|D|D|轉速外部類比(電壓) A1 調整。|
+68,ev-um,32,2280,|資料|DATA2-1 (下位)|00h|轉速指令時此處填 0|
+69,ev-um,32,2342,|資料|DATA2 (上位)|15h|馬達位置<br>Index = 100<br>Step = 5500|
+70,ev-um,33,2415,|資料|DATA1-2 (上位)|07h|Index = 300<br>Step = 2000|
+71,ev-um,48,3480,|07-01<br>~<br>07-08|數位轉矩限制 No.0<br>~<br>數位轉矩限制 No.7|轉矩限制數位設定|0 ~ 2000 (1=0.1 %)|2000|A|○|○|
+72,ev-um,51,3562,|02-02<br>(0201h)|啟動預力輸出|馬達起動時的初始輸出%。調<br>升可增加重載起動響應。|0 ~ 300 (1=0.1%)|0|C|O|O|X|
+73,ev-um,57,3773,| CN1 | V |
+74,lc1-com,4,157,| CRC (上位) | CRC (上位) | A3h |
+75,lc1-com,8,306,| 1400h | 下位 | NET-X7 | NET-X6 | NET-X5 | NET-X4 | NET-X3 | NET-X2 | NET-X1 | NET-X0 |
+76,lc1-com,33,1126,| 17 | Data3_(上位) | 0xFF | 第二台驅動器的第 2 筆資料 |
+77,lc1-ss,3,144,| 2 | RS485_A | RS485 A | |
+78,lc1-ss,6,298,| 06-03 | X2 輸入端子功能 | 輸入端子 X0 ~ X4 接點的功能設置。 | 5: FREE<br>6: STOP-MODE<br>7: EBRAKE/ALM-RST<br>8: ALM-RST<br>9: STOP-MODE2<br>10: D0<br>11: D1<br>13: EBRAKE<br>14: SERVO-EN<br>17: STOP<br>21: EXT-ERROR<br>25: CW-LIMIT<br>26: CCW-LIMIT | 5 |
+79,m1-ss,7,540,| 閃爍 2 次 | 2 | 過負載 | 施加負載超過額定負載 5 秒以上。 |
+80,m1-ss,8,570,| 1.5 | 20241121 | 更新公司地址 |
+81,m1-um-en,11,394,| 06-23 ~ 06-28 | reserve | 0616h ~ 061Bh | 4216h ~ 421Bh | reserve | - | - | - |
+82,m1-um-en,12,422,"| 06-31 | EN-OUT speed | 061Eh | 421Eh | When the motor's current speed is higher than this setting, the EN-OUT output will be ON.<br>200 ~ 10,000 r/min | 1000 | C | S/D/P |"
+83,m1-um-en,12,424,| 08-16 | M1 : ENC-OUT frequency divider | 080Fh | 440Fh | SPD-OUT output divider for encoder feedback.<br>Set this value to 0 (disable) or greater than 100. | 0 | C | S/D/P |
+84,m1-um-zh,3,93,| 01-06 | M1 編碼器解析度 | 0105h | 3D05h | 編碼器單相一圈脈波數。0 ～65535每圈脈波 | 2500 | D | S/D/P |
+85,m1-um-zh,15,533,| 03-15 | M1低於轉矩限制恢復時間 | 030Eh | 3F0Eh | 當輸出電流低於轉矩限制值此段時間後，轉矩限制機制解除(單位0.1sec) | 600 | C | S/D/P |
+86,m1-um-zh,20,787,| OFF | ON | 1 | 03-06 | M1 Duty No.1 | 0 to 1000 [0.1%] | 0305h | 3F05h |
+87,omj1e-ss,4,76,|  | 122° |
+88,omj1e-ss,8,247,| Off Axis Misalignment | Max 0.3mm |
+89,oms1-ss,2,17,| Rated supply voltage | VDC | 24 ~ 48 |
+90,oms1-ss,3,57,| Communication connectors | Communication connectors | CANBUS: SM02B-GHS-TB(LF)(SN)<br>UART: DF14A-3P-1.25H(52) |
+91,oms2-ss,2,34,"| Protect functions | Over-current, overload, overvoltage, undervoltage, overheat, motor-feedback error, init-inhibit, motor stall, external-error, communication-error, parameter-error |"
+92,oms2-ss,2,35,"| Operation data | Speed (1 to 6,000 RPM, limited by encoder and motor speed)<br>ACC/DEC time (0.10 sec to 10.00 sec for 3kRPM)<br>Position (signed 32 bits max)<br>Torque limit (20.0% ~ 200.0%)<br>1kHz (internal control loop) |"
+93,oms2-ss,6,165,| 8 | FE |
+94,omx-mit,7,137,| 0xE | 過載 | 原版 MIT Mode 定義 |
+95,omx-mit,10,186,"| 05-30: MIT Mode Protection | 1 | Bit Field<br>Bit0 = Pos 超過 P_Max 與 -P_Max 時是否跳保護<br>0 = 關閉保護<br>1 = 開啟保護<br>其他Bits 保留 | Alarm Code = 23 ( MIT_Mode 保護 )<br>出現Alarm 時，可以選擇<br>1. 關閉保護<br>2. 透過設定零點指令, 然後重新失能馬達與使能馬達<br>指令參考OMX MIT Mode |"
+96,rms1-cal,5,237,| 細調運轉 Duty | 單位: 0.1% | 預設值 = 500 (50.0%) |
+97,rms1-cal,5,240,| 最高微調次數 | 單位: 次 | 預設值 = 10 (次) |
+98,rms1-ss-en,5,124,| 7 | STO2-IN |
+99,rms1-ss-en,7,224,| U |  |  |

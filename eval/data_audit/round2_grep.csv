@@ -1,0 +1,1396 @@
+doc,page,src_line,match,bracket,literal_on_page,context
+bvp-com-en,7,191,= 0002h,0,1,ers to read. (2 = 0002h) |
+bvp-com-en,7,192,= 0002h,0,1,ers to read. (2 = 0002h) |
+bvp-com-en,7,194,= 0300h,1,0,Dh[中英版不一致：zh p8 = 0300h / 0301h; CRC C4h 
+bvp-com-en,7,194,= 0308h,1,0,C C4h 4Fh；en p7 = 0308h / 0309h; CRC 45h 
+bvp-com-en,8,234,= 3F00h,1,0,1h[中英版不一致：zh p9 = 3F00h; CRC 85h 93h (que
+bvp-com-en,8,234,= 3F08h,1,0,response)；en p8 = 3F08h; CRC 04h 51h] | C
+bvp-com-en,9,288,= 3F00h,1,0,"版不一致：zh p10, 11 = 3F00h..3F03h (low bytes"
+bvp-com-en,9,288,= 3F08h,1,0,"h EDh；en p9, 10 = 3F08h..3F0Bh (low bytes"
+bvp-com-en,10,302,= 3F00h,1,0,"版不一致：zh p10, 11 = 3F00h..3F03h (low bytes"
+bvp-com-en,10,302,= 3F08h,1,0,"h EDh；en p9, 10 = 3F08h..3F0Bh (low bytes"
+bvp-com-en,20,572,= 0103h,1,0,h[中英版不一致：zh p20 = 0103h and 0113h; 3D03h 
+bvp-com-en,20,572,= 0103h,1,0,nd 3D13h；en p20 = 0103h; 3D03h] | Motor f
+bvp-com-en,42,1201,= 0004h,0,1,ple 1，Echo-BITF = 0004h
+bvp-com-en,42,1211,= 0064h,0,1,ple 2，Echo-BITF = 0064h
+bvp-ss-zh,6,389,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
+bvp-com-zh,5,95,= FFFFh,0,1,16-bits CRC 暫存器 = FFFFh。
+bvp-com-zh,6,115,可能,0,1,主站詢問後，從站無任何回應。可能原因如下:
+bvp-com-zh,6,141,可能,0,1,(8Ch)<br>命令無法執行，可能為馬達運轉中(8Dh) |
+bvp-com-zh,8,185,=0002h,0,1, | 要讀取的寄存器個數(2 個=0002h) |
+bvp-com-zh,8,186,=0002h,0,1, | 要讀取的寄存器個數(2 個=0002h) |
+bvp-com-zh,8,188,= 0300h,1,0,Fh[中英版不一致：zh p8 = 0300h / 0301h; CRC C4h 
+bvp-com-zh,8,188,= 0308h,1,0,C C4h 4Fh；en p7 = 0308h / 0309h; CRC 45h 
+bvp-com-zh,9,223,= 3F00h,1,0,3h[中英版不一致：zh p9 = 3F00h; CRC 85h 93h (que
+bvp-com-zh,9,223,= 3F08h,1,0,response)；en p8 = 3F08h; CRC 04h 51h] | C
+bvp-com-zh,10,260,= 0004h,0,1,| 要寫入的寄存器個數(4 個 = 0004h) |
+bvp-com-zh,10,261,= 0004h,0,1,| 要寫入的寄存器個數(4 個 = 0004h) |
+bvp-com-zh,10,272,= 3F00h,1,0,"版不一致：zh p10, 11 = 3F00h..3F03h (low bytes"
+bvp-com-zh,10,272,= 3F08h,1,0,"h EDh；en p9, 10 = 3F08h..3F0Bh (low bytes"
+bvp-com-zh,11,286,= 3F00h,1,0,"版不一致：zh p10, 11 = 3F00h..3F03h (low bytes"
+bvp-com-zh,11,286,= 3F08h,1,0,"h EDh；en p9, 10 = 3F08h..3F0Bh (low bytes"
+bvp-com-zh,12,304,可能,0,1,入 1 執行報警 解除。部分報警可能無法解除。 | R/W |
+bvp-com-zh,18,463,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,18,464,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,18,465,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,18,466,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,18,467,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,18,468,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,18,469,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,18,470,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,18,471,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,18,472,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+bvp-com-zh,20,513,= 0103h,1,0,h[中英版不一致：zh p20 = 0103h and 0113h; 3D03h 
+bvp-com-zh,20,513,= 0103h,1,0,nd 3D13h；en p20 = 0103h; 3D03h] | 馬達無負載時，
+bvp-com-zh,33,857,推,0,1,D3 | - | 1 | 依此類推。<br>注意當 SubID Num
+bvp-com-zh,33,858,推,0,1,D3 | - | 1 | 依此類推。<br>注意當 SubID Num
+bvp-com-zh,33,859,推,0,1,-1 | - | 2 | 依此類推。<br>注意當 SubID Num
+bvp-com-zh,33,860,推,0,1,-2 | - | 2 | 依此類推。<br>注意當 SubID Num
+bvp-com-zh,33,861,推,0,1,D4 | - | 1 | 依此類推。<br>注意當 SubID Num
+bvp-com-zh,33,862,推,0,1,D4 | - | 1 | 依此類推。<br>注意當 SubID Num
+bvp-com-zh,33,863,推,0,1,-1 | - | 2 | 依此類推。<br>注意當 SubID Num
+bvp-com-zh,33,864,推,0,1,-2 | - | 2 | 依此類推。<br>注意當 SubID Num
+bvp-com-zh,39,1121,推,0,1, | - | 1 | 定義依此類推。<br>注意當 Sub ID Nu
+bvp-com-zh,39,1122,推,0,1, | - | 1 | 定義依此類推。<br>注意當 Sub ID Nu
+bvp-com-zh,39,1123,推,0,1, | - | 2 | 定義依此類推。<br>注意當 Sub ID Nu
+bvp-com-zh,39,1124,推,0,1, | - | 2 | 定義依此類推。<br>注意當 Sub ID Nu
+bvp-com-zh,39,1125,推,0,1, | - | 1 | 定義依此類推。<br>注意當 Sub ID Nu
+bvp-com-zh,39,1126,推,0,1, | - | 1 | 定義依此類推。<br>注意當 Sub ID Nu
+bvp-com-zh,39,1127,推,0,1, | - | 2 | 定義依此類推。<br>注意當 Sub ID Nu
+bvp-com-zh,40,1132,推,0,0, | - | 2 | 定義依此類推。<br>注意當 Sub ID Nu
+bvp-com-zh,41,1168,= 0004h,0,1,範例 1，Echo-BITF = 0004h 時
+bvp-com-zh,41,1176,= 0064h,0,1,範例 2，Echo-BITF = 0064h 時
+bvp-com-zh,45,1313,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
+cia402,12,297,可能,0,1,- 可能超出軟體限位
+cia402,18,434,= 3001h,0,1,- Index = 3001h
+cia402,18,435,= 05h,0,1,- SubIndex = 05h
+cia402,23,597,= 3001h,0,1,- Index = 3001h
+cia402,23,598,= 05h,0,1,- SubIndex = 05h
+cia402,38,1009,= 3001h,0,1,- Index = 3001h
+cia402,38,1010,= 05h,0,1,- SubIndex = 05h
+cia402,43,1101,= 3001h,0,1,- Index = 3001h
+cia402,43,1102,= 05h,0,1,- SubIndex = 05h
+cia402,46,1191,可能,0,1,4. 線性度：實際扭矩輸出可能受馬達特性影響
+cia402,53,1385,可能,0,1,   - 純扭矩控制可能導致速度失控
+cia402,54,1423,= 303Fh,0,0,"tal Duty (Index = 303Fh, SubIndex = 05h)"
+cia402,54,1423,= 05h,0,0,"303Fh, SubIndex = 05h)"
+dev-com-en,7,232,= 0300h,1,0,8h[中英版不一致：zh p7 = 0300h (addr bytes 03h 0
+dev-com-en,7,232,= 0308h,1,0, 03h 00h)；en p7 = 0308h (addr bytes 03h 0
+dev-com-en,7,233,= 0002h,0,1,ers to read. (2 = 0002h) |
+dev-com-en,7,234,= 0002h,0,1,ers to read. (2 = 0002h) |
+dev-com-en,7,236,= C4h,1,0,"Dh[中英版不一致：zh p7 = C4h (lower), 4Fh (upp"
+dev-com-en,7,236,= 45h,1,0,"h (upper)；en p7 = 45h (lower), 8Dh (upp"
+dev-com-en,8,265,= 3F00h,1,0,8h[中英版不一致：zh p8 = 3F00h；en p8 = 3F08h] | 
+dev-com-en,8,265,= 3F08h,1,0,8 = 3F00h；en p8 = 3F08h] | 2Ch | 300 |
+dev-com-en,8,278,= 85h,1,0,1h[中英版不一致：zh p8 = 85h / 93h；en p8 = 04h
+dev-com-en,8,278,= 04h,1,0,85h / 93h；en p8 = 04h / 51h] | Calculat
+dev-com-en,8,291,= 85h,1,0,1h[中英版不一致：zh p8 = 85h / 93h；en p8 = 04h
+dev-com-en,8,291,= 04h,1,0,85h / 93h；en p8 = 04h / 51h] | Calculat
+dev-com-en,9,321,= 3F00h,1,0,8h[中英版不一致：zh p9 = 3F00h to 3F03h；en p9 = 
+dev-com-en,9,321,= 3F08h,1,0, to 3F03h；en p9 = 3F08h to 3F0Bh] | Regis
+dev-com-en,9,334,= 6Ch,1,0,5h[中英版不一致：zh p9 = 6Ch / 0Ah；en p9 = 8Dh
+dev-com-en,9,334,= 8Dh,1,0,6Ch / 0Ah；en p9 = 8Dh / D5h] | Calculat
+dev-com-en,10,349,= CDh,1,0,h[中英版不一致：zh p10 = CDh / EDh；en p10 = 4C
+dev-com-en,10,349,= 4Ch,1,0,Dh / EDh；en p10 = 4Ch / 2Fh] | Calculat
+dev-com-en,43,1476,= 0004h,0,1,ple 1，Echo-BITF = 0004h
+dev-com-en,43,1486,= 0064h,0,1,ple 2，Echo-BITF = 0064h
+dev-com-en,46,1635,= 0013h,1,0,h[中英版不一致：zh p45 = 0013h；en p46 = 0031h] |
+dev-com-en,46,1635,= 0031h,1,0, = 0013h；en p46 = 0031h] | 4A01h[中英版不一致：z
+dev-ss,7,515,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。|
+dev-um-zh,2,22,可能,0,1,N！ | 未注意或不正確的操作，可能造成個人傷害、機具或財產的損壞。 |
+dev-um-zh,2,34,可能,0,1,障，應停止操作並關閉主電源。否則可能會導致火災、觸電或受傷。
+dev-um-zh,2,36,可能,0,1,體、濺水的場所使用本產品。這樣做可能會導致火災、觸電或受傷。
+dev-um-zh,2,37,可能,0,1,在不排除問題原因的情況下繼續操作可能會導致故障，導致人身傷害或設備損壞。
+dev-um-zh,2,38,可能,0,1, 使用馬達和驅動器，不正確的組合可能會導致火災、觸電、人身傷害或設備損壞
+dev-um-zh,2,39,可能,0,1, 根據接線範例牢固連接電纜，否則可能會導致火災、觸電、人身傷害或設備損壞
+dev-um-zh,2,43,可能,0,1,不然可能造成產品損壞、燒毀。
+dev-um-zh,3,79,可能,0,1,數馬達。但在一些特殊的應用場景下可能需要進行一些調整。
+dev-um-zh,9,293,可能,0,1,最大電流：12A<br>額定功率可能會有所不同，具體取決於馬達功率和負載
+dev-um-zh,9,300,可能,0,1,] 的電阻（實際所需電阻額定功率可能更大，取決於負載慣量）。 |
+dev-um-zh,9,301,可能,0,1,W 的電阻（實際所需電阻額定功率可能更大，取決於負載慣量）。 |
+dev-um-zh,13,575,可能,0,1,輸入為 ON，則取消馬達激磁。這可能會導致馬達慣性停車（自由停止）。
+dev-um-zh,14,608,可能,0,1,入為OFF時，馬達激磁被取消。這可能會導致馬達慣性停車（自由停車）。
+dev-um-zh,14,625,可能,0,1,一為 OFF，則取消馬達激磁。這可能會導致馬達慣性停車（自由停車）。馬達
+dev-um-zh,27,1232,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
+dev-com-zh,4,93,= FFFFh,0,1,16-bits CRC 暫存器 = FFFFh。
+dev-com-zh,5,118,可能,0,1,主站詢問後，從站無任何回應。可能原因如下:
+dev-com-zh,5,152,可能,0,1,(8Ch)<br>命令無法執行，可能為馬達運轉中(8Dh) |
+dev-com-zh,7,199,=0002h,0,1, | 要讀取的寄存器個數(2 個=0002h) |
+dev-com-zh,7,200,=0002h,0,1, | 要讀取的寄存器個數(2 個=0002h) |
+dev-com-zh,7,202,= C4h,1,0,"Fh[中英版不一致：zh p7 = C4h (lower), 4Fh (upp"
+dev-com-zh,7,202,= 45h,1,0,"h (upper)；en p7 = 45h (lower), 8Dh (upp"
+dev-com-zh,7,211,= 0300h,1,0,0h[中英版不一致：zh p7 = 0300h (addr bytes 03h 0
+dev-com-zh,7,211,= 0308h,1,0, 03h 00h)；en p7 = 0308h (addr bytes 03h 0
+dev-com-zh,8,237,= 3F00h,1,0,0h[中英版不一致：zh p8 = 3F00h；en p8 = 3F08h] | 
+dev-com-zh,8,237,= 3F08h,1,0,8 = 3F00h；en p8 = 3F08h] | 執行寫入的寄存器位址 |
+dev-com-zh,8,241,= 85h,1,0,3h[中英版不一致：zh p8 = 85h / 93h；en p8 = 04h
+dev-com-zh,8,241,= 04h,1,0,85h / 93h；en p8 = 04h / 51h] | CRC-16 的
+dev-com-zh,8,254,= 85h,1,0,3h[中英版不一致：zh p8 = 85h / 93h；en p8 = 04h
+dev-com-zh,8,254,= 04h,1,0,85h / 93h；en p8 = 04h / 51h] | CRC-16 的
+dev-com-zh,9,282,= 0004h,0,1,| 要寫入的寄存器個數(4 個 = 0004h) |
+dev-com-zh,9,283,= 0004h,0,1,| 要寫入的寄存器個數(4 個 = 0004h) |
+dev-com-zh,9,291,= 3F00h,1,0,3h[中英版不一致：zh p9 = 3F00h to 3F03h；en p9 = 
+dev-com-zh,9,291,= 3F08h,1,0, to 3F03h；en p9 = 3F08h to 3F0Bh] 的寫入值 |
+dev-com-zh,9,294,= 6Ch,1,0,Ah[中英版不一致：zh p9 = 6Ch / 0Ah；en p9 = 8Dh
+dev-com-zh,9,294,= 8Dh,1,0,6Ch / 0Ah；en p9 = 8Dh / D5h] | CRC-16 的
+dev-com-zh,10,308,= CDh,1,0,h[中英版不一致：zh p10 = CDh / EDh；en p10 = 4C
+dev-com-zh,10,308,= 4Ch,1,0,Dh / EDh；en p10 = 4Ch / 2Fh] | CRC-16 的
+dev-com-zh,11,333,可能,0,1,入 1 執行報警 解除。部分報警可能無法解除。 | R/W |
+dev-com-zh,19,547,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,19,548,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,19,549,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,19,550,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,19,551,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,19,552,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,19,553,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,19,554,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,19,555,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,19,556,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+dev-com-zh,33,930,推,0,1,D3 | - | 1 | 依此類推。 |
+dev-com-zh,39,1213,推,0,1, | - | 1 | 定義依此類推。 |
+dev-com-zh,41,1265,= 0004h,0,1,範例 1，Echo-BITF = 0004h 時
+dev-com-zh,41,1274,= 0064h,0,1,範例 2，Echo-BITF = 0064h 時
+dev-com-zh,45,1410,= 0013h,1,0,h[中英版不一致：zh p45 = 0013h；en p46 = 0031h][中
+dev-com-zh,45,1410,= 0031h,1,0, = 0013h；en p46 = 0031h][中英版不一致：zh p45 = 
+dev-com-zh,45,1419,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
+canopen-en,11,199,= 60h,0,1,eSuccess：Data 0 = 60h<br>WriteFailure：D
+canopen-en,11,199,= 80h,0,1,eFailure：Data 0 = 80h<br>( Refer to Abo
+canopen-en,11,200,= 60h,0,1,eSuccess：Data 0 = 60h<br>WriteFailure：D
+canopen-en,11,200,= 80h,0,1,eFailure：Data 0 = 80h<br>( Refer to Abo
+canopen-en,11,201,= 60h,0,1,eSuccess：Data 0 = 60h<br>WriteFailure：D
+canopen-en,11,201,= 80h,0,1,eFailure：Data 0 = 80h<br>( Refer to Abo
+canopen-en,11,202,= 60h,0,1,eSuccess：Data 0 = 60h<br>WriteFailure：D
+canopen-en,11,202,= 80h,0,1,eFailure：Data 0 = 80h<br>( Refer to Abo
+canopen-en,11,204,= 3003h,0,1,"er 03-01 (Index = 3003h, Sub-Index = 01h)"
+canopen-en,11,204,= 01h,0,1,"003h, Sub-Index = 01h) to 3000 (0BB8h) "
+canopen-en,12,280,= 3000h,0,1," Data 10 (Index = 3000h, Sub-Index = 0Ah)"
+canopen-en,12,280,= 0Ah,0,1,"000h, Sub-Index = 0Ah)"
+canopen-en,13,293,= 4Bh,0,1,"Byte 0 = 4Bh, n = 2, e = 1, s "
+canopen-en,13,297,= 096Eh,0,1,Returned data = 096Eh = 2414
+canopen-en,13,337,= 3082h,0,1,"l number (Index = 3082h, Sub-Index = 0)"
+canopen-en,14,352,= 41h,0,1,"Byte 0 = 41h, n = 0, e = 0, s "
+canopen-en,14,356,= 10h,0,1,"d = 10h, indicating the r"
+canopen-en,15,460,= 10h,0,0,如果前一次CS = 10h，則
+canopen-en,15,468,= 00h,0,0,如果前一次CS = 00h，則
+canopen-en,17,541,= 3000h,0,1,"d address Index = 3000h, Sub-Index = 21h"
+canopen-en,17,541,= 21h,0,1,"000h, Sub-Index = 21h"
+canopen-en,21,661,= 00h,0,1,ansmission type = 00h (Acyclic synchron
+canopen-en,21,663,= FFh,0,1,ansmission type = FFh (Asynchronous dev
+canopen-en,22,712,=80h,0,0,CAN-ID =80h
+canopen-en,23,764,= FEh,0,1,"ansmission type = FEh, the PDO transmis"
+canopen-en,24,771,= FEh,0,0,ansmission type = FEh
+canopen-en,24,785,= FFh,0,1,"ansmission type = FFh, the PDO transmis"
+canopen-en,25,824,= FEh,0,0,ansmission type = FEh or FFh
+canopen-en,25,838,= FEh,0,0,ansmission type = FEh or FFh
+canopen-en,26,880,= 30460810h,0,1,ing Parameter 1 = 30460810h maps to OD Object
+canopen-en,26,880,= 3046h,0,1,"OD Object Index = 3046h, Sub-Index = 08h,"
+canopen-en,26,880,= 08h,0,1,"046h, Sub-Index = 08h, Bit count = 10h "
+canopen-en,26,880,= 10h,0,1," 08h, Bit count = 10h (16 bits)"
+canopen-en,26,883,= 30460810h,0,1,ing Parameter 1 = 30460810h maps to OD Object
+canopen-en,26,883,= 3046h,0,1,"OD Object Index = 3046h, Sub-Index = 08h,"
+canopen-en,26,883,= 08h,0,1,"046h, Sub-Index = 08h, Bit count = 10h "
+canopen-en,26,883,= 10h,0,1," 08h, Bit count = 10h (16 bits)"
+canopen-en,28,986,= 0080h,0,0,CAN-ID = 0080h + Node-ID
+canopen-en,32,1111,= 700h,0,0,CAN-ID = 700h + Node-ID
+canopen-en,32,1133,= 000h,0,0,CAN-ID = 000h
+canopen-en,33,1156,= 000h,0,0,CAN-ID = 000h
+canopen-en,39,1328,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-en,39,1328,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,39,1328,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,39,1328,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,39,1328,= 04h,0,1,ransmissionType = 04h<br>其他: Transmissi
+canopen-en,39,1328,= FEh,0,1,ransmissionType = FEh |
+canopen-en,40,1340,= FEh,0,1,ransmissionType = FEh ( TPDOn 在收到 RPDOn
+canopen-en,40,1340,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,40,1340,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,40,1340,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,40,1340,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-en,40,1340,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO1 
+canopen-en,40,1340,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO2 
+canopen-en,40,1340,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO3 
+canopen-en,40,1340,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO4 
+canopen-en,40,1340,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-en,40,1340,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-en,40,1340,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-en,40,1340,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-en,40,1340,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-en,40,1340,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-en,40,1340,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-en,40,1357,= 3051h,0,1,"510108h | Index = 3051h, Sub-Index = 01h,"
+canopen-en,40,1357,= 01h,0,1,"051h, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,41,1362,= 3051h,0,1,"510210h | Index = 3051h, Sub-Index = 02h,"
+canopen-en,41,1362,= 02h,0,1,"051h, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-en,41,1363,= 3051h,0,1,"510310h | Index = 3051h, Sub-Index = 03h,"
+canopen-en,41,1363,= 03h,0,1,"051h, Sub-Index = 03h, Size = 16Bits,<b"
+canopen-en,41,1370,= 3052h,0,1,"520108h | Index = 3052h, Sub-Index = 01h,"
+canopen-en,41,1370,= 01h,0,1,"052h, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,41,1371,= 3052h,0,1,"520210h | Index = 3052h, Sub-Index = 02h,"
+canopen-en,41,1371,= 02h,0,1,"052h, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-en,41,1372,= 3052h,0,1,"520310h | Index = 3052h, Sub-Index = 03h,"
+canopen-en,41,1372,= 03h,0,1,"052h, Sub-Index = 03h, Size = 16Bits,<b"
+canopen-en,41,1379,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-en,41,1379,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits,<b"
+canopen-en,41,1380,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-en,41,1380,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits,<b"
+canopen-en,41,1381,= 303Fh,0,1,"3F1110h | Index = 303Fh, Sub-Index = 11h,"
+canopen-en,41,1381,= 11h,0,1,"03Fh, Sub-Index = 11h, Size = 16Bits,<b"
+canopen-en,41,1388,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,41,1388,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,41,1389,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,41,1389,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-en,42,1394,= 305Ch,0,1,"5C0108h | Index = 305Ch, Sub-Index = 01h,"
+canopen-en,42,1394,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,42,1395,= 305Ch,0,1,"5C0210h | Index = 305Ch, Sub-Index = 02h,"
+canopen-en,42,1395,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-en,42,1401,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-en,42,1401,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,42,1402,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-en,42,1402,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits,<br"
+canopen-en,42,1403,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-en,42,1403,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits,<b"
+canopen-en,42,1404,= 3046h,0,1,"461610h | Index = 3046h, Sub-Index = 16h,"
+canopen-en,42,1404,= 16h,0,1,"046h, Sub-Index = 16h, Size = 16Bits,<b"
+canopen-en,42,1405,= 3046h,0,1,"461710h | Index = 3046h, Sub-Index = 17h,"
+canopen-en,42,1405,= 17h,0,1,"046h, Sub-Index = 17h, Size = 16Bits,<b"
+canopen-en,42,1413,= 304Ah,0,1,"4A0108h | Index = 304Ah, Sub-Index = 01h,"
+canopen-en,42,1413,= 01h,0,1,"04Ah, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,42,1414,= 304Ah,0,1,"4A0208h | Index = 304Ah, Sub-Index = 02h,"
+canopen-en,42,1414,= 02h,0,1,"04Ah, Sub-Index = 02h, Size = 8Bits,<br"
+canopen-en,42,1415,= 304Ah,0,1,"4A0510h | Index = 304Ah, Sub-Index = 05h,"
+canopen-en,42,1415,= 05h,0,1,"04Ah, Sub-Index = 05h, Size = 16Bits,<b"
+canopen-en,42,1416,= 304Ah,0,1,"4A1610h | Index = 304Ah, Sub-Index = 16h,"
+canopen-en,42,1416,= 16h,0,1,"04Ah, Sub-Index = 16h, Size = 16Bits,<b"
+canopen-en,42,1417,= 304Ah,0,1,"4A1710h | Index = 304Ah, Sub-Index = 17h,"
+canopen-en,42,1417,= 17h,0,1,"04Ah, Sub-Index = 17h, Size = 16Bits,<b"
+canopen-en,42,1422,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-en,42,1422,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits,<b"
+canopen-en,43,1427,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,43,1427,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits,<b"
+canopen-en,43,1428,= 304Ah,0,1,"4A0910h | Index = 304Ah, Sub-Index = 09h,"
+canopen-en,43,1428,= 09h,0,1,"04Ah, Sub-Index = 09h, Size = 16Bits,<b"
+canopen-en,43,1429,= 304Ah,0,1,"4A0A10h | Index = 304Ah, Sub-Index = 0Ah,"
+canopen-en,43,1429,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits,<b"
+canopen-en,43,1435,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-en,43,1435,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits,<b"
+canopen-en,43,1436,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-en,43,1436,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits,<br"
+canopen-en,43,1437,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-en,43,1437,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits,<br"
+canopen-en,43,1438,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-en,43,1438,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits,<b"
+canopen-en,43,1439,= 3046h,0,1,"460F10h | Index = 3046h, Sub-Index = 0Fh,"
+canopen-en,43,1439,= 0Fh,0,1,"046h, Sub-Index = 0Fh, Size = 16Bits,<b"
+canopen-en,43,1449,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,43,1449,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,43,1450,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,43,1450,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-en,44,1461,= 305Ch,0,1,"5C0108h | Index = 305Ch, Sub-Index = 01h,"
+canopen-en,44,1461,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,44,1462,= 305Ch,0,1,"5C0210h | Index = 305Ch, Sub-Index = 02h,"
+canopen-en,44,1462,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-en,44,1470,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-en,44,1470,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits,<b"
+canopen-en,44,1471,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-en,44,1471,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits,<b"
+canopen-en,44,1472,= 303Fh,0,1,"3F1110h | Index = 303Fh, Sub-Index = 11h,"
+canopen-en,44,1472,= 11h,0,1,"03Fh, Sub-Index = 11h, Size = 16Bits,<b"
+canopen-en,44,1479,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,44,1479,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,44,1480,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,44,1480,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-en,44,1484,= 305Ch,0,1,"5C0108h | Index = 305Ch, Sub-Index = 01h,"
+canopen-en,44,1484,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,44,1485,= 305Ch,0,1,"5C0210h | Index = 305Ch, Sub-Index = 02h,"
+canopen-en,44,1485,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-en,45,1495,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-en,45,1495,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,45,1496,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-en,45,1496,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits,<br"
+canopen-en,45,1497,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-en,45,1497,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits,<b"
+canopen-en,45,1498,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,45,1498,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits,<b"
+canopen-en,45,1499,= 3046h,0,1,"461310h | Index = 3046h, Sub-Index = 13h,"
+canopen-en,45,1499,= 13h,0,1,"046h, Sub-Index = 13h, Size = 16Bits,<b"
+canopen-en,45,1504,= 304Ah,0,1,"4A0108h | Index = 304Ah, Sub-Index = 01h,"
+canopen-en,45,1504,= 01h,0,1,"04Ah, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-en,45,1505,= 304Ah,0,1,"4A0208h | Index = 304Ah, Sub-Index = 02h,"
+canopen-en,45,1505,= 02h,0,1,"04Ah, Sub-Index = 02h, Size = 8Bits,<br"
+canopen-en,45,1506,= 304Ah,0,1,"4A0510h | Index = 304Ah, Sub-Index = 05h,"
+canopen-en,45,1506,= 05h,0,1,"04Ah, Sub-Index = 05h, Size = 16Bits,<b"
+canopen-en,45,1507,= 304Ah,0,1,"4A0A10h | Index = 304Ah, Sub-Index = 0Ah,"
+canopen-en,45,1507,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits,<b"
+canopen-en,45,1508,= 304Ah,0,1,"4A1310h | Index = 304Ah, Sub-Index = 13h,"
+canopen-en,45,1508,= 13h,0,1,"04Ah, Sub-Index = 13h, Size = 16Bits,<b"
+canopen-en,45,1513,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-en,45,1513,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits,<b"
+canopen-en,45,1514,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,45,1514,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits,<b"
+canopen-en,45,1515,= 304Ah,0,1,"4A0910h | Index = 304Ah, Sub-Index = 09h,"
+canopen-en,45,1515,= 09h,0,1,"04Ah, Sub-Index = 09h, Size = 16Bits,<b"
+canopen-en,45,1516,= 304Ah,0,1,"4A0A10h | Index = 304Ah, Sub-Index = 0Ah,"
+canopen-en,45,1516,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits,<b"
+canopen-en,46,1526,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-en,46,1526,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits,<b"
+canopen-en,46,1527,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-en,46,1527,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits,<br"
+canopen-en,46,1528,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-en,46,1528,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits,<br"
+canopen-en,46,1529,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-en,46,1529,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits,<b"
+canopen-en,46,1530,= 3046h,0,1,"460F10h | Index = 3046h, Sub-Index = 0Fh,"
+canopen-en,46,1530,= 0Fh,0,1,"046h, Sub-Index = 0Fh, Size = 16Bits,<b"
+canopen-en,49,1629,= 3000h,0,1," Data 10 (Index = 3000h, Sub-Index = 0Ah)"
+canopen-en,49,1629,= 0Ah,0,1,"000h, Sub-Index = 0Ah) from the drive w"
+canopen-en,49,1641,= 096Eh,0,1,Returned data = 096Eh (2414)
+canopen-en,49,1645,= 3003h,0,1,"er 03-01 (Index = 3003h, Sub-Index = 01h)"
+canopen-en,49,1645,= 01h,0,1,"003h, Sub-Index = 01h) to 3000 (0BB8h) "
+canopen-en,57,1870,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-en,57,1870,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,57,1870,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,57,1870,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,57,1870,= 04h,0,1,ransmissionType = 04h<br>其他: Transmissi
+canopen-en,57,1870,= FEh,0,1,ransmissionType = FEh |
+canopen-en,58,1882,= FEh,0,1,ransmissionType = FEh ( TPDOn 在收到 RPDOn
+canopen-en,58,1882,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,58,1882,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,58,1882,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,58,1882,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-en,58,1882,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO1 
+canopen-en,58,1882,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO2 
+canopen-en,58,1882,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO3 
+canopen-en,58,1882,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO4 
+canopen-en,58,1882,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-en,58,1882,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-en,58,1882,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-en,58,1882,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-en,58,1882,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-en,58,1882,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-en,58,1882,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-en,64,2032,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-en,64,2032,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,64,2032,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,64,2032,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,64,2032,= 04h,0,1,ransmissionType = 04h<br>other: Transmi
+canopen-en,64,2032,= FEh,0,1,ransmissionType = FEh |
+canopen-en,64,2033,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-en,64,2033,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,64,2033,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,64,2033,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,64,2033,= 04h,0,1,ransmissionType = 04h<br>other: Transmi
+canopen-en,64,2033,= FEh,0,1,ransmissionType = FEh |
+canopen-en,64,2034,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-en,64,2034,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,64,2034,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,64,2034,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,64,2034,= 04h,0,1,ransmissionType = 04h<br>other: Transmi
+canopen-en,64,2034,= FEh,0,1,ransmissionType = FEh |
+canopen-en,64,2035,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-en,64,2035,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,64,2035,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,64,2035,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,64,2035,= 04h,0,1,ransmissionType = 04h<br>other: Transmi
+canopen-en,64,2035,= FEh,0,1,ransmissionType = FEh |
+canopen-en,65,2068,= FEh,0,1,ransmissionType = FEh ( TPDOn is sent a
+canopen-en,65,2068,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,65,2068,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,65,2068,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,65,2068,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-en,65,2068,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2068,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2068,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2068,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2068,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-en,65,2068,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-en,65,2068,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-en,65,2068,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-en,65,2068,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-en,65,2068,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-en,65,2068,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-en,65,2069,= FEh,0,1,ransmissionType = FEh ( TPDOn is sent a
+canopen-en,65,2069,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,65,2069,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,65,2069,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,65,2069,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-en,65,2069,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2069,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2069,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2069,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2069,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-en,65,2069,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-en,65,2069,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-en,65,2069,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-en,65,2069,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-en,65,2069,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-en,65,2069,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-en,65,2070,= FEh,0,1,ransmissionType = FEh ( TPDOn is sent a
+canopen-en,65,2070,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,65,2070,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,65,2070,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,65,2070,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-en,65,2070,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2070,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2070,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2070,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2070,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-en,65,2070,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-en,65,2070,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-en,65,2070,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-en,65,2070,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-en,65,2070,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-en,65,2070,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-en,65,2071,= FEh,0,1,ransmissionType = FEh ( TPDOn is sent a
+canopen-en,65,2071,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,65,2071,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,65,2071,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,65,2071,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-en,65,2071,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2071,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2071,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2071,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-en,65,2071,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-en,65,2071,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-en,65,2071,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-en,65,2071,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-en,65,2071,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-en,65,2071,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-en,65,2071,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-en,65,2099,= 3051h,0,1,"510108h | Index = 3051h, Sub-Index = 01h,"
+canopen-en,65,2099,= 01h,0,1,"051h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,65,2100,= 3051h,0,1,"510210h | Index = 3051h, Sub-Index = 02h,"
+canopen-en,65,2100,= 02h,0,1,"051h, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,66,2106,= 3051h,0,1,"510310h | Index = 3051h, Sub-Index = 03h,"
+canopen-en,66,2106,= 03h,0,1,"051h, Sub-Index = 03h, Size = 16Bits, M"
+canopen-en,66,2113,= 3052h,0,1," for BVP. Index = 3052h, Sub-Index = 01h,"
+canopen-en,66,2113,= 01h,0,1,"052h, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-en,66,2114,= 3052h,0,1," for BVP. Index = 3052h, Sub-Index = 02h,"
+canopen-en,66,2114,= 02h,0,1,"052h, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,66,2115,= 3052h,0,1," for BVP. Index = 3052h, Sub-Index = 03h,"
+canopen-en,66,2115,= 03h,0,1,"052h, Sub-Index = 03h, Size = 16Bits, M"
+canopen-en,66,2122,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-en,66,2122,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-en,66,2123,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-en,66,2123,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-en,66,2124,= 303Fh,0,1," for BVP. Index = 303Fh, Sub-Index = 11h,"
+canopen-en,66,2124,= 11h,0,1,"03Fh, Sub-Index = 11h, Size = 16Bits, M"
+canopen-en,67,2135,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,67,2135,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,67,2136,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,67,2136,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,67,2137,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 01h,"
+canopen-en,67,2137,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-en,67,2138,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 02h,"
+canopen-en,67,2138,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,67,2144,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-en,67,2144,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,67,2145,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-en,67,2145,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-en,67,2146,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-en,67,2146,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-en,67,2147,= 3046h,0,1,"461610h | Index = 3046h, Sub-Index = 16h,"
+canopen-en,67,2147,= 16h,0,1,"046h, Sub-Index = 16h, Size = 16Bits, M"
+canopen-en,67,2148,= 3046h,0,1,"461710h | Index = 3046h, Sub-Index = 17h,"
+canopen-en,67,2148,= 17h,0,1,"046h, Sub-Index = 17h, Size = 16Bits, M"
+canopen-en,67,2153,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 01h,"
+canopen-en,67,2153,= 01h,0,1,"04Ah, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-en,67,2154,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 02h,"
+canopen-en,67,2154,= 02h,0,1,"04Ah, Sub-Index = 02h, Size = 8Bits, M2"
+canopen-en,67,2155,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 05h,"
+canopen-en,67,2155,= 05h,0,1,"04Ah, Sub-Index = 05h, Size = 16Bits, M"
+canopen-en,67,2156,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 16h,"
+canopen-en,67,2156,= 16h,0,1,"04Ah, Sub-Index = 16h, Size = 16Bits, M"
+canopen-en,68,2161,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 17h,"
+canopen-en,68,2161,= 17h,0,1,"04Ah, Sub-Index = 17h, Size = 16Bits, M"
+canopen-en,68,2166,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-en,68,2166,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-en,68,2167,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,68,2167,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,68,2168,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 09h,"
+canopen-en,68,2168,= 09h,0,1,"04Ah, Sub-Index = 09h, Size = 16Bits, M"
+canopen-en,68,2169,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 0Ah,"
+canopen-en,68,2169,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,68,2175,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-en,68,2175,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-en,68,2176,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-en,68,2176,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-en,68,2177,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-en,68,2177,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-en,68,2178,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-en,68,2178,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-en,68,2179,= 3046h,0,1,"460F10h | Index = 3046h, Sub-Index = 0Fh,"
+canopen-en,68,2179,= 0Fh,0,1,"046h, Sub-Index = 0Fh, Size = 16Bits, A"
+canopen-en,69,2193,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,69,2193,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,69,2194,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,69,2194,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,69,2202,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 01h,"
+canopen-en,69,2202,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-en,69,2203,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 02h,"
+canopen-en,69,2203,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,69,2211,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-en,69,2211,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-en,69,2212,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-en,69,2212,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-en,69,2213,= 303Fh,0,1," for BVP. Index = 303Fh, Sub-Index = 11h,"
+canopen-en,69,2213,= 11h,0,1,"03Fh, Sub-Index = 11h, Size = 16Bits, M"
+canopen-en,70,2224,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,70,2224,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,70,2225,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,70,2225,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,70,2226,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 01h,"
+canopen-en,70,2226,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-en,70,2227,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 02h,"
+canopen-en,70,2227,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,70,2233,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-en,70,2233,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,70,2234,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-en,70,2234,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-en,70,2235,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-en,70,2235,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-en,70,2236,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,70,2236,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,70,2237,= 3046h,0,1,"461310h | Index = 3046h, Sub-Index = 13h,"
+canopen-en,70,2237,= 13h,0,1,"046h, Sub-Index = 13h, Size = 16Bits, M"
+canopen-en,70,2242,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 01h,"
+canopen-en,70,2242,= 01h,0,1,"04Ah, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-en,70,2243,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 02h,"
+canopen-en,70,2243,= 02h,0,1,"04Ah, Sub-Index = 02h, Size = 8Bits, M2"
+canopen-en,70,2244,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 05h,"
+canopen-en,70,2244,= 05h,0,1,"04Ah, Sub-Index = 05h, Size = 16Bits, M"
+canopen-en,70,2245,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 0Ah,"
+canopen-en,70,2245,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,71,2251,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 13h,"
+canopen-en,71,2251,= 13h,0,1,"04Ah, Sub-Index = 13h, Size = 16Bits, M"
+canopen-en,71,2256,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-en,71,2256,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-en,71,2257,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,71,2257,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,71,2258,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 09h,"
+canopen-en,71,2258,= 09h,0,1,"04Ah, Sub-Index = 09h, Size = 16Bits, M"
+canopen-en,71,2259,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 0Ah,"
+canopen-en,71,2259,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,71,2265,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-en,71,2265,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-en,71,2266,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-en,71,2266,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-en,71,2267,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-en,71,2267,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-en,71,2268,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-en,71,2268,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-en,71,2269,= 3046h,0,1,"460F10h | Index = 3046h, Sub-Index = 0Fh,"
+canopen-en,71,2269,= 0Fh,0,1,"046h, Sub-Index = 0Fh, Size = 16Bits, A"
+canopen-en,77,2413,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-en,77,2413,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,77,2413,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,77,2413,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,77,2413,= 04h,0,1,ransmissionType = 04h<br>其他: Transmissi
+canopen-en,77,2413,= FEh,0,1,ransmissionType = FEh |
+canopen-en,78,2426,= FEh,0,1,ransmissionType = FEh ( TPDOn 在收到 RPDOn
+canopen-en,78,2426,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-en,78,2426,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-en,78,2426,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-en,78,2426,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-en,78,2426,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO1 
+canopen-en,78,2426,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO2 
+canopen-en,78,2426,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO3 
+canopen-en,78,2426,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO4 
+canopen-en,78,2426,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-en,78,2426,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-en,78,2426,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-en,78,2426,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-en,78,2426,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-en,78,2426,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-en,78,2426,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-en,78,2442,= 3051h,0,1,"510108h | Index = 3051h, Sub-Index = 01h,"
+canopen-en,78,2442,= 01h,0,1,"051h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,79,2448,= 3051h,0,1,"510210h | Index = 3051h, Sub-Index = 02h,"
+canopen-en,79,2448,= 02h,0,1,"051h, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,79,2449,= 3051h,0,1,"510310h | Index = 3051h, Sub-Index = 03h,"
+canopen-en,79,2449,= 03h,0,1,"051h, Sub-Index = 03h, Size = 16Bits, M"
+canopen-en,79,2465,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-en,79,2465,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-en,79,2466,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-en,79,2466,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-en,79,2474,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,79,2474,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,79,2475,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,79,2475,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,80,2488,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-en,80,2488,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,80,2489,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-en,80,2489,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-en,80,2490,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-en,80,2490,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-en,80,2491,= 3046h,0,1,"461610h | Index = 3046h, Sub-Index = 16h,"
+canopen-en,80,2491,= 16h,0,1,"046h, Sub-Index = 16h, Size = 16Bits, M"
+canopen-en,80,2492,= 3046h,0,1,"461710h | Index = 3046h, Sub-Index = 17h,"
+canopen-en,80,2492,= 17h,0,1,"046h, Sub-Index = 17h, Size = 16Bits, M"
+canopen-en,80,2506,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-en,80,2506,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-en,80,2507,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,80,2507,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,81,2520,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-en,81,2520,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-en,81,2521,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-en,81,2521,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-en,81,2522,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-en,81,2522,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-en,81,2523,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-en,81,2523,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-en,81,2534,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,81,2534,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,81,2535,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,81,2535,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,82,2557,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-en,82,2557,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-en,82,2558,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-en,82,2558,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-en,82,2566,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,82,2566,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,82,2567,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,82,2567,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,82,2575,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-en,82,2575,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,82,2576,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-en,82,2576,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-en,82,2577,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-en,82,2577,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-en,82,2578,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,82,2578,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,82,2579,= 3046h,0,1,"461310h | Index = 3046h, Sub-Index = 13h,"
+canopen-en,82,2579,= 13h,0,1,"046h, Sub-Index = 13h, Size = 16Bits, M"
+canopen-en,83,2598,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-en,83,2598,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-en,83,2599,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,83,2599,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,83,2607,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-en,83,2607,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-en,83,2608,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-en,83,2608,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-en,83,2609,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-en,83,2609,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-en,83,2610,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-en,83,2610,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-en,91,2782,= 3051h,0,1,"510108h | Index = 3051h, Sub-Index = 01h,"
+canopen-en,91,2782,= 01h,0,1,"051h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,91,2783,= 3051h,0,1,"510210h | Index = 3051h, Sub-Index = 02h,"
+canopen-en,91,2783,= 02h,0,1,"051h, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,91,2784,= 3051h,0,1,"510310h | Index = 3051h, Sub-Index = 03h,"
+canopen-en,91,2784,= 03h,0,1,"051h, Sub-Index = 03h, Size = 16Bits, M"
+canopen-en,92,2804,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-en,92,2804,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-en,92,2805,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-en,92,2805,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-en,92,2813,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,92,2813,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,92,2814,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,92,2814,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,92,2822,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-en,92,2822,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,93,2827,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-en,93,2827,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-en,93,2828,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-en,93,2828,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-en,93,2829,= 3046h,0,1,"461610h | Index = 3046h, Sub-Index = 16h,"
+canopen-en,93,2829,= 16h,0,1,"046h, Sub-Index = 16h, Size = 16Bits, M"
+canopen-en,93,2830,= 3046h,0,1,"461710h | Index = 3046h, Sub-Index = 17h,"
+canopen-en,93,2830,= 17h,0,1,"046h, Sub-Index = 17h, Size = 16Bits, M"
+canopen-en,93,2844,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-en,93,2844,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-en,93,2845,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,93,2845,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,93,2853,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-en,93,2853,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-en,93,2854,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-en,93,2854,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-en,94,2859,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-en,94,2859,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-en,94,2860,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-en,94,2860,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-en,94,2871,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,94,2871,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,94,2872,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,94,2872,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,94,2889,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-en,94,2889,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-en,94,2890,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-en,94,2890,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-en,95,2902,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-en,95,2902,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,95,2903,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-en,95,2903,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-en,95,2911,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-en,95,2911,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-en,95,2912,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-en,95,2912,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-en,95,2913,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-en,95,2913,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-en,95,2914,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,95,2914,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,95,2915,= 3046h,0,1,"461310h | Index = 3046h, Sub-Index = 13h,"
+canopen-en,95,2915,= 13h,0,1,"046h, Sub-Index = 13h, Size = 16Bits, M"
+canopen-en,96,2933,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-en,96,2933,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-en,96,2934,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-en,96,2934,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-en,96,2942,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-en,96,2942,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-en,96,2943,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-en,96,2943,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-en,96,2944,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-en,96,2944,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-en,96,2945,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-en,96,2945,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-en,113,3671,= 3001h,0,1,- Index = 3001h
+canopen-en,113,3672,= 05h,0,1,- SubIndex = 05h
+canopen-en,118,3857,= 3001h,0,1,- Index = 3001h
+canopen-en,118,3858,= 05h,0,1,- SubIndex = 05h
+canopen-en,132,4319,= 3001h,0,1,- Index = 3001h
+canopen-en,132,4320,= 05h,0,1,- SubIndex = 05h
+canopen-en,136,4447,= 3001h,0,1,- Index = 3001h
+canopen-en,136,4448,= 05h,0,1,- SubIndex = 05h
+canopen-en,167,5377,= 303Fh,0,0,"(Index = 303Fh,"
+canopen-en,167,5378,= 05h,0,0,SubIndex = 05h)
+canopen-zh,12,177,= 60h,0,1,<br>寫入成功：Data 0 = 60h<br>寫入失敗：Data 0 = 
+canopen-zh,12,177,= 80h,0,1,<br>寫入失敗：Data 0 = 80h<br>( 請參考 Abort SD
+canopen-zh,12,178,= 60h,0,1,<br>寫入成功：Data 0 = 60h<br>寫入失敗：Data 0 = 
+canopen-zh,12,178,= 80h,0,1,<br>寫入失敗：Data 0 = 80h<br>( 請參考 Abort SD
+canopen-zh,12,179,= 60h,0,1,<br>寫入成功：Data 0 = 60h<br>寫入失敗：Data 0 = 
+canopen-zh,12,179,= 80h,0,1,<br>寫入失敗：Data 0 = 80h<br>( 請參考 Abort SD
+canopen-zh,12,180,= 60h,0,1,<br>寫入成功：Data 0 = 60h<br>寫入失敗：Data 0 = 
+canopen-zh,12,180,= 80h,0,1,<br>寫入失敗：Data 0 = 80h<br>( 請參考 Abort SD
+canopen-zh,12,182,= 3003h,0,1, EEP 數值 ( Index = 3003h，Sub-Index = 01h )
+canopen-zh,12,182,= 01h,0,1,3003h，Sub-Index = 01h ) 設定為 3000 ( 0BB8
+canopen-zh,13,238,= 3000h,0,1,Data 10 ( Index = 3000h，Sub-Index = 0Ah )
+canopen-zh,13,238,= 0Ah,0,1,3000h，Sub-Index = 0Ah ) 的資訊
+canopen-zh,14,251,= 4Bh,0,1,Byte 0 = 4Bh，n = 2，e = 1，s = 1
+canopen-zh,14,253,= 096Eh,0,1,回傳資料 = 096Eh = 2414
+canopen-zh,14,280,= 3082h,0,1,讀取驅動器序號 ( Index = 3082h，Sub-Index = 0 )
+canopen-zh,15,294,= 41h,0,1,Byte 0 = 41h，n = 0，e = 0，s = 1
+canopen-zh,15,296,= 10h,0,1,d = 10h，為回傳資料 Byte 數
+canopen-zh,17,377,= 10h,0,0,如果前一次 CS = 10h，則
+canopen-zh,17,385,= 00h,0,0,如果前一次CS = 00h，則
+canopen-zh,19,453,= 3000h,0,1,"ex：讀取位址 Index = 3000h, Sub-Index = 21h"
+canopen-zh,19,453,= 21h,0,1,"000h, Sub-Index = 21h"
+canopen-zh,23,552,= 00h,0,1,ansmission type = 00h：非循環同步時：Event time
+canopen-zh,23,553,= FFh,0,1,ansmission type = FFh：異步設備子協議特定事件時：Even
+canopen-zh,24,591,=80h,0,0,CAN-ID =80h
+canopen-zh,25,634,= FEh,0,1,ansmission type = FEh 時，PDO 傳輸類型為 Async
+canopen-zh,26,640,= FEh,0,0,ansmission type = FEh
+canopen-zh,26,667,= FFh,0,1,ansmission type = FFh 時，PDO 傳輸類型為 Async
+canopen-zh,27,681,= FEh,0,0,ansmission type = FEh or FFh
+canopen-zh,27,692,= FEh,0,0,ansmission type = FEh or FFh
+canopen-zh,28,725,= 30460810h,0,1,ing Parameter 1 = 30460810h，則對應的 OD Object In
+canopen-zh,28,725,= 3046h,0,1,OD Object Index = 3046h，Sub-Index = 08h，B
+canopen-zh,28,725,= 08h,0,1,3046h，Sub-Index = 08h，Bit 數 = 10h ( 16 
+canopen-zh,28,725,= 10h,0,1,dex = 08h，Bit 數 = 10h ( 16 Bits )
+canopen-zh,30,793,= 0080h,0,0,CAN-ID = 0080h + Node-ID
+canopen-zh,34,947,= 700h,0,0,CAN-ID = 700h + Node-ID
+canopen-zh,34,966,= 000h,0,0,CAN-ID = 000h
+canopen-zh,35,990,= 000h,0,0,CAN-ID = 000h
+canopen-zh,39,1137,推,0,1,", ""2"" = B 版, 依此類推 |"
+canopen-zh,41,1167,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-zh,41,1167,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-zh,41,1167,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-zh,41,1167,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-zh,41,1167,= 04h,0,1,ransmissionType = 04h<br>其他: Transmissi
+canopen-zh,41,1167,= FEh,0,1,ransmissionType = FEh |
+canopen-zh,42,1180,= FEh,0,1,ransmissionType = FEh ( TPDOn 在收到 RPDOn
+canopen-zh,42,1180,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-zh,42,1180,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-zh,42,1180,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-zh,42,1180,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-zh,42,1180,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO1 
+canopen-zh,42,1180,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO2 
+canopen-zh,42,1180,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO3 
+canopen-zh,42,1180,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO4 
+canopen-zh,42,1180,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-zh,42,1180,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-zh,42,1180,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-zh,42,1180,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-zh,42,1180,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-zh,42,1180,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-zh,42,1180,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-zh,42,1196,= 3051h,0,1,"510108h | Index = 3051h, Sub-Index = 01h,"
+canopen-zh,42,1196,= 01h,0,1,"051h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,43,1202,= 3051h,0,1,"510210h | Index = 3051h, Sub-Index = 02h,"
+canopen-zh,43,1202,= 02h,0,1,"051h, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,43,1203,= 3051h,0,1,"510310h | Index = 3051h, Sub-Index = 03h,"
+canopen-zh,43,1203,= 03h,0,1,"051h, Sub-Index = 03h, Size = 16Bits, M"
+canopen-zh,43,1210,= 3052h,0,1,"520108h | Index = 3052h, Sub-Index = 01h,"
+canopen-zh,43,1210,= 01h,0,1,"052h, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,43,1211,= 3052h,0,1,"520210h | Index = 3052h, Sub-Index = 02h,"
+canopen-zh,43,1211,= 02h,0,1,"052h, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,43,1212,= 3052h,0,1,"520310h | Index = 3052h, Sub-Index = 03h,"
+canopen-zh,43,1212,= 03h,0,1,"052h, Sub-Index = 03h, Size = 16Bits, M"
+canopen-zh,43,1219,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-zh,43,1219,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-zh,43,1220,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-zh,43,1220,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-zh,43,1221,= 303Fh,0,1,"3F1110h | Index = 303Fh, Sub-Index = 11h,"
+canopen-zh,43,1221,= 11h,0,1,"03Fh, Sub-Index = 11h, Size = 16Bits, M"
+canopen-zh,43,1228,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,43,1228,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,44,1234,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,44,1234,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,44,1235,= 305Ch,0,1,"5C0108h | Index = 305Ch, Sub-Index = 01h,"
+canopen-zh,44,1235,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,44,1236,= 305Ch,0,1,"5C0210h | Index = 305Ch, Sub-Index = 02h,"
+canopen-zh,44,1236,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,44,1242,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-zh,44,1242,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,44,1243,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-zh,44,1243,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-zh,44,1244,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-zh,44,1244,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,44,1245,= 3046h,0,1,"461610h | Index = 3046h, Sub-Index = 16h,"
+canopen-zh,44,1245,= 16h,0,1,"046h, Sub-Index = 16h, Size = 16Bits, M"
+canopen-zh,44,1246,= 3046h,0,1,"461710h | Index = 3046h, Sub-Index = 17h,"
+canopen-zh,44,1246,= 17h,0,1,"046h, Sub-Index = 17h, Size = 16Bits, M"
+canopen-zh,44,1251,= 304Ah,0,1,"4A0108h | Index = 304Ah, Sub-Index = 01h,"
+canopen-zh,44,1251,= 01h,0,1,"04Ah, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,44,1252,= 304Ah,0,1,"4A0208h | Index = 304Ah, Sub-Index = 02h,"
+canopen-zh,44,1252,= 02h,0,1,"04Ah, Sub-Index = 02h, Size = 8Bits, M2"
+canopen-zh,44,1253,= 304Ah,0,1,"4A0510h | Index = 304Ah, Sub-Index = 05h,"
+canopen-zh,44,1253,= 05h,0,1,"04Ah, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,44,1254,= 304Ah,0,1,"4A1610h | Index = 304Ah, Sub-Index = 16h,"
+canopen-zh,44,1254,= 16h,0,1,"04Ah, Sub-Index = 16h, Size = 16Bits, M"
+canopen-zh,44,1255,= 304Ah,0,1,"4A1710h | Index = 304Ah, Sub-Index = 17h,"
+canopen-zh,44,1255,= 17h,0,1,"04Ah, Sub-Index = 17h, Size = 16Bits, M"
+canopen-zh,45,1265,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-zh,45,1265,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,45,1266,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,45,1266,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,45,1267,= 304Ah,0,1,"4A0910h | Index = 304Ah, Sub-Index = 09h,"
+canopen-zh,45,1267,= 09h,0,1,"04Ah, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,45,1268,= 304Ah,0,1,"4A0A10h | Index = 304Ah, Sub-Index = 0Ah,"
+canopen-zh,45,1268,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,45,1274,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-zh,45,1274,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-zh,45,1275,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-zh,45,1275,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-zh,45,1276,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-zh,45,1276,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-zh,45,1277,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-zh,45,1277,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-zh,45,1278,= 3046h,0,1,"460F10h | Index = 3046h, Sub-Index = 0Fh,"
+canopen-zh,45,1278,= 0Fh,0,1,"046h, Sub-Index = 0Fh, Size = 16Bits, A"
+canopen-zh,45,1288,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,45,1288,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,45,1289,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,45,1289,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,46,1302,= 305Ch,0,1,"5C0108h | Index = 305Ch, Sub-Index = 01h,"
+canopen-zh,46,1302,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,46,1303,= 305Ch,0,1,"5C0210h | Index = 305Ch, Sub-Index = 02h,"
+canopen-zh,46,1303,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,46,1311,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-zh,46,1311,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-zh,46,1312,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-zh,46,1312,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-zh,46,1313,= 303Fh,0,1,"3F1110h | Index = 303Fh, Sub-Index = 11h,"
+canopen-zh,46,1313,= 11h,0,1,"03Fh, Sub-Index = 11h, Size = 16Bits, M"
+canopen-zh,46,1320,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,46,1320,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,46,1321,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,46,1321,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,46,1322,= 305Ch,0,1,"5C0108h | Index = 305Ch, Sub-Index = 01h,"
+canopen-zh,46,1322,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,46,1323,= 305Ch,0,1,"5C0210h | Index = 305Ch, Sub-Index = 02h,"
+canopen-zh,46,1323,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,47,1334,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-zh,47,1334,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,47,1335,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-zh,47,1335,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-zh,47,1336,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-zh,47,1336,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,47,1337,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,47,1337,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,47,1338,= 3046h,0,1,"461310h | Index = 3046h, Sub-Index = 13h,"
+canopen-zh,47,1338,= 13h,0,1,"046h, Sub-Index = 13h, Size = 16Bits, M"
+canopen-zh,47,1343,= 304Ah,0,1,"4A0108h | Index = 304Ah, Sub-Index = 01h,"
+canopen-zh,47,1343,= 01h,0,1,"04Ah, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,47,1344,= 304Ah,0,1,"4A0208h | Index = 304Ah, Sub-Index = 02h,"
+canopen-zh,47,1344,= 02h,0,1,"04Ah, Sub-Index = 02h, Size = 8Bits, M2"
+canopen-zh,47,1345,= 304Ah,0,1,"4A0510h | Index = 304Ah, Sub-Index = 05h,"
+canopen-zh,47,1345,= 05h,0,1,"04Ah, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,47,1346,= 304Ah,0,1,"4A0A10h | Index = 304Ah, Sub-Index = 0Ah,"
+canopen-zh,47,1346,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,47,1347,= 304Ah,0,1,"4A1310h | Index = 304Ah, Sub-Index = 13h,"
+canopen-zh,47,1347,= 13h,0,1,"04Ah, Sub-Index = 13h, Size = 16Bits, M"
+canopen-zh,47,1352,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-zh,47,1352,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,47,1353,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,47,1353,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,47,1354,= 304Ah,0,1,"4A0910h | Index = 304Ah, Sub-Index = 09h,"
+canopen-zh,47,1354,= 09h,0,1,"04Ah, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,47,1355,= 304Ah,0,1,"4A0A10h | Index = 304Ah, Sub-Index = 0Ah,"
+canopen-zh,47,1355,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,48,1366,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-zh,48,1366,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-zh,48,1367,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-zh,48,1367,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-zh,48,1368,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-zh,48,1368,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-zh,48,1369,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-zh,48,1369,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-zh,48,1370,= 3046h,0,1,"460F10h | Index = 3046h, Sub-Index = 0Fh,"
+canopen-zh,48,1370,= 0Fh,0,1,"046h, Sub-Index = 0Fh, Size = 16Bits, A"
+canopen-zh,52,1477,= 3000h,0,1,Data 10 ( Index = 3000h，Sub-Index = 0Ah )
+canopen-zh,52,1477,= 0Ah,0,1,3000h，Sub-Index = 0Ah ) 的資訊
+canopen-zh,52,1489,= 096Eh,0,1,回傳資料 = 096Eh ( 2414 )
+canopen-zh,52,1493,= 3003h,0,1, EEP 數值 ( Index = 3003h，Sub-Index = 01h )
+canopen-zh,52,1493,= 01h,0,1,3003h，Sub-Index = 01h ) 設定為 3000 ( 0BB8
+canopen-zh,52,1495,可能,0,1,"100,000 次），超過此限制可能導致 EEPROM 損壞，請謹慎使用"
+canopen-zh,58,1684,推,0,1,", ""2"" = B 版, 依此類推 |"
+canopen-zh,60,1713,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-zh,60,1713,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-zh,60,1713,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-zh,60,1713,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-zh,60,1713,= 04h,0,1,ransmissionType = 04h<br>其他: Transmissi
+canopen-zh,60,1713,= FEh,0,1,ransmissionType = FEh |
+canopen-zh,60,1720,= FEh,0,1,ransmissionType = FEh ( TPDOn 在收到 RPDOn
+canopen-zh,61,1725,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-zh,61,1725,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-zh,61,1725,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-zh,61,1725,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-zh,61,1725,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO1 
+canopen-zh,61,1725,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO2 
+canopen-zh,61,1725,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO3 
+canopen-zh,61,1725,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO4 
+canopen-zh,61,1725,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-zh,61,1725,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-zh,61,1725,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-zh,61,1725,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-zh,61,1725,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-zh,61,1725,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-zh,61,1725,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-zh,67,1868,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-zh,67,1868,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-zh,67,1868,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-zh,67,1868,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-zh,67,1868,= 04h,0,1,ransmissionType = 04h<br>other: Transmi
+canopen-zh,67,1868,= FEh,0,1,ransmissionType = FEh |
+canopen-zh,68,1880,= FEh,0,1,ransmissionType = FEh ( TPDOn is sent a
+canopen-zh,68,1880,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-zh,68,1880,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-zh,68,1880,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-zh,68,1880,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-zh,68,1880,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-zh,68,1880,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-zh,68,1880,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-zh,68,1880,= FEh,0,1,ransmissionType = FEh ( TPDO is sent af
+canopen-zh,68,1880,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-zh,68,1880,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-zh,68,1880,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-zh,68,1880,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-zh,68,1880,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-zh,68,1880,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-zh,68,1880,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-zh,68,1897,= 3051h,0,1,"510108h | Index = 3051h, Sub-Index = 01h,"
+canopen-zh,68,1897,= 01h,0,1,"051h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,68,1898,= 3051h,0,1,"510210h | Index = 3051h, Sub-Index = 02h,"
+canopen-zh,68,1898,= 02h,0,1,"051h, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,69,1903,= 3051h,0,1,"510310h | Index = 3051h, Sub-Index = 03h,"
+canopen-zh,69,1903,= 03h,0,1,"051h, Sub-Index = 03h, Size = 16Bits, M"
+canopen-zh,69,1910,= 3052h,0,1," for BVP. Index = 3052h, Sub-Index = 01h,"
+canopen-zh,69,1910,= 01h,0,1,"052h, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,69,1911,= 3052h,0,1," for BVP. Index = 3052h, Sub-Index = 02h,"
+canopen-zh,69,1911,= 02h,0,1,"052h, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,69,1912,= 3052h,0,1," for BVP. Index = 3052h, Sub-Index = 03h,"
+canopen-zh,69,1912,= 03h,0,1,"052h, Sub-Index = 03h, Size = 16Bits, M"
+canopen-zh,69,1919,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-zh,69,1919,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-zh,69,1920,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-zh,69,1920,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-zh,69,1921,= 303Fh,0,1," for BVP. Index = 303Fh, Sub-Index = 11h,"
+canopen-zh,69,1921,= 11h,0,1,"03Fh, Sub-Index = 11h, Size = 16Bits, M"
+canopen-zh,70,1932,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,70,1932,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,70,1933,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,70,1933,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,70,1934,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 01h,"
+canopen-zh,70,1934,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,70,1935,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 02h,"
+canopen-zh,70,1935,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,70,1941,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-zh,70,1941,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,70,1942,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-zh,70,1942,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-zh,70,1943,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-zh,70,1943,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,70,1944,= 3046h,0,1,"461610h | Index = 3046h, Sub-Index = 16h,"
+canopen-zh,70,1944,= 16h,0,1,"046h, Sub-Index = 16h, Size = 16Bits, M"
+canopen-zh,70,1945,= 3046h,0,1,"461710h | Index = 3046h, Sub-Index = 17h,"
+canopen-zh,70,1945,= 17h,0,1,"046h, Sub-Index = 17h, Size = 16Bits, M"
+canopen-zh,70,1950,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 01h,"
+canopen-zh,70,1950,= 01h,0,1,"04Ah, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,70,1951,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 02h,"
+canopen-zh,70,1951,= 02h,0,1,"04Ah, Sub-Index = 02h, Size = 8Bits, M2"
+canopen-zh,70,1952,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 05h,"
+canopen-zh,70,1952,= 05h,0,1,"04Ah, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,70,1953,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 16h,"
+canopen-zh,70,1953,= 16h,0,1,"04Ah, Sub-Index = 16h, Size = 16Bits, M"
+canopen-zh,71,1958,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 17h,"
+canopen-zh,71,1958,= 17h,0,1,"04Ah, Sub-Index = 17h, Size = 16Bits, M"
+canopen-zh,71,1963,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-zh,71,1963,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,71,1964,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,71,1964,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,71,1965,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 09h,"
+canopen-zh,71,1965,= 09h,0,1,"04Ah, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,71,1966,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 0Ah,"
+canopen-zh,71,1966,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,71,1972,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-zh,71,1972,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-zh,71,1973,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-zh,71,1973,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-zh,71,1974,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-zh,71,1974,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-zh,71,1975,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-zh,71,1975,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-zh,71,1976,= 3046h,0,1,"460F10h | Index = 3046h, Sub-Index = 0Fh,"
+canopen-zh,71,1976,= 0Fh,0,1,"046h, Sub-Index = 0Fh, Size = 16Bits, A"
+canopen-zh,72,1990,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,72,1990,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,72,1991,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,72,1991,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,72,1999,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 01h,"
+canopen-zh,72,1999,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,72,2000,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 02h,"
+canopen-zh,72,2000,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,72,2008,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-zh,72,2008,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-zh,72,2009,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-zh,72,2009,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-zh,72,2010,= 303Fh,0,1," for BVP. Index = 303Fh, Sub-Index = 11h,"
+canopen-zh,72,2010,= 11h,0,1,"03Fh, Sub-Index = 11h, Size = 16Bits, M"
+canopen-zh,73,2021,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,73,2021,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,73,2022,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,73,2022,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,73,2023,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 01h,"
+canopen-zh,73,2023,= 01h,0,1,"05Ch, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,73,2024,= 305Ch,0,1," for BVP. Index = 305Ch, Sub-Index = 02h,"
+canopen-zh,73,2024,= 02h,0,1,"05Ch, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,73,2030,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-zh,73,2030,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,73,2031,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-zh,73,2031,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-zh,73,2032,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-zh,73,2032,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,73,2033,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,73,2033,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,73,2034,= 3046h,0,1,"461310h | Index = 3046h, Sub-Index = 13h,"
+canopen-zh,73,2034,= 13h,0,1,"046h, Sub-Index = 13h, Size = 16Bits, M"
+canopen-zh,73,2039,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 01h,"
+canopen-zh,73,2039,= 01h,0,1,"04Ah, Sub-Index = 01h, Size = 8Bits, M2"
+canopen-zh,73,2040,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 02h,"
+canopen-zh,73,2040,= 02h,0,1,"04Ah, Sub-Index = 02h, Size = 8Bits, M2"
+canopen-zh,73,2041,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 05h,"
+canopen-zh,73,2041,= 05h,0,1,"04Ah, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,73,2042,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 0Ah,"
+canopen-zh,73,2042,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,74,2047,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 13h,"
+canopen-zh,74,2047,= 13h,0,1,"04Ah, Sub-Index = 13h, Size = 16Bits, M"
+canopen-zh,74,2052,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-zh,74,2052,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,74,2053,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,74,2053,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,74,2054,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 09h,"
+canopen-zh,74,2054,= 09h,0,1,"04Ah, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,74,2055,= 304Ah,0,1," for BVP. Index = 304Ah, Sub-Index = 0Ah,"
+canopen-zh,74,2055,= 0Ah,0,1,"04Ah, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,74,2061,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-zh,74,2061,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-zh,74,2062,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-zh,74,2062,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-zh,74,2063,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-zh,74,2063,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-zh,74,2064,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-zh,74,2064,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-zh,74,2065,= 3046h,0,1,"460F10h | Index = 3046h, Sub-Index = 0Fh,"
+canopen-zh,74,2065,= 0Fh,0,1,"046h, Sub-Index = 0Fh, Size = 16Bits, A"
+canopen-zh,78,2177,推,0,1,", ""2"" = B 版, 依此類推 |"
+canopen-zh,80,2205,= FEh,0,1,ransmissionType = FEh<br>1 : Transmissi
+canopen-zh,80,2205,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-zh,80,2205,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-zh,80,2205,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-zh,80,2205,= 04h,0,1,ransmissionType = 04h<br>其他: Transmissi
+canopen-zh,80,2205,= FEh,0,1,ransmissionType = FEh |
+canopen-zh,81,2217,= FEh,0,1,ransmissionType = FEh ( TPDOn 在收到 RPDOn
+canopen-zh,81,2217,= 01h,0,1,ransmissionType = 01h<br>2 : Transmissi
+canopen-zh,81,2217,= 02h,0,1,ransmissionType = 02h<br>3 : Transmissi
+canopen-zh,81,2217,= 03h,0,1,ransmissionType = 03h<br>4 : Transmissi
+canopen-zh,81,2217,= 04h,0,1,ransmissionType = 04h<br>5 : Transmissi
+canopen-zh,81,2217,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO1 
+canopen-zh,81,2217,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO2 
+canopen-zh,81,2217,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO3 
+canopen-zh,81,2217,= FEh,0,1,ransmissionType = FEh ( TPDO 在收到 RPDO4 
+canopen-zh,81,2217,= FFh,0,1,ransmissionType = FFh; EventTime = 10<b
+canopen-zh,81,2217,= FFh,0,1,ransmissionType = FFh; EventTime = 25<b
+canopen-zh,81,2217,= FFh,0,1,ransmissionType = FFh; EventTime = 50<b
+canopen-zh,81,2217,= FFh,0,1,ransmissionType = FFh; EventTime = 100<
+canopen-zh,81,2217,= FFh,0,1,ransmissionType = FFh; EventTime = 250<
+canopen-zh,81,2217,= FFh,0,1,ransmissionType = FFh; EventTime = 500<
+canopen-zh,81,2217,= FFh,0,1,ransmissionType = FFh; EventTime = 1000
+canopen-zh,81,2234,= 3051h,0,1,"510108h | Index = 3051h, Sub-Index = 01h,"
+canopen-zh,81,2234,= 01h,0,1,"051h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,82,2239,= 3051h,0,1,"510210h | Index = 3051h, Sub-Index = 02h,"
+canopen-zh,82,2239,= 02h,0,1,"051h, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,82,2240,= 3051h,0,1,"510310h | Index = 3051h, Sub-Index = 03h,"
+canopen-zh,82,2240,= 03h,0,1,"051h, Sub-Index = 03h, Size = 16Bits, M"
+canopen-zh,82,2256,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-zh,82,2256,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-zh,82,2257,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-zh,82,2257,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-zh,82,2265,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,82,2265,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,82,2266,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,82,2266,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,83,2278,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-zh,83,2278,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,83,2279,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-zh,83,2279,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-zh,83,2280,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-zh,83,2280,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,83,2281,= 3046h,0,1,"461610h | Index = 3046h, Sub-Index = 16h,"
+canopen-zh,83,2281,= 16h,0,1,"046h, Sub-Index = 16h, Size = 16Bits, M"
+canopen-zh,83,2282,= 3046h,0,1,"461710h | Index = 3046h, Sub-Index = 17h,"
+canopen-zh,83,2282,= 17h,0,1,"046h, Sub-Index = 17h, Size = 16Bits, M"
+canopen-zh,83,2296,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-zh,83,2296,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,83,2297,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,83,2297,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,84,2309,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-zh,84,2309,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-zh,84,2310,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-zh,84,2310,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-zh,84,2311,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-zh,84,2311,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-zh,84,2312,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-zh,84,2312,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-zh,84,2323,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,84,2323,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,84,2324,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,84,2324,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,85,2345,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-zh,85,2345,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits, N"
+canopen-zh,85,2346,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-zh,85,2346,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits, M"
+canopen-zh,85,2354,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,85,2354,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,85,2355,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,85,2355,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits, M"
+canopen-zh,85,2363,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-zh,85,2363,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits, M1"
+canopen-zh,85,2364,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-zh,85,2364,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits, M1"
+canopen-zh,85,2365,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-zh,85,2365,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits, M"
+canopen-zh,85,2366,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,85,2366,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,85,2367,= 3046h,0,1,"461310h | Index = 3046h, Sub-Index = 13h,"
+canopen-zh,85,2367,= 13h,0,1,"046h, Sub-Index = 13h, Size = 16Bits, M"
+canopen-zh,86,2385,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-zh,86,2385,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits, M"
+canopen-zh,86,2386,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,86,2386,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits, M"
+canopen-zh,86,2394,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-zh,86,2394,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits, B"
+canopen-zh,86,2395,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-zh,86,2395,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits, XI"
+canopen-zh,86,2396,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-zh,86,2396,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits, YO"
+canopen-zh,86,2397,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-zh,86,2397,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits, A"
+canopen-zh,93,2568,= 3051h,0,1,"510108h | Index = 3051h, Sub-Index = 01h,"
+canopen-zh,93,2568,= 01h,0,1,"051h, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-zh,93,2569,= 3051h,0,1,"510210h | Index = 3051h, Sub-Index = 02h,"
+canopen-zh,93,2569,= 02h,0,1,"051h, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-zh,93,2570,= 3051h,0,1,"510310h | Index = 3051h, Sub-Index = 03h,"
+canopen-zh,93,2570,= 03h,0,1,"051h, Sub-Index = 03h, Size = 16Bits,<b"
+canopen-zh,94,2590,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-zh,94,2590,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits,<b"
+canopen-zh,94,2591,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-zh,94,2591,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits,<b"
+canopen-zh,94,2599,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,94,2599,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-zh,94,2600,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,94,2600,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-zh,95,2612,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-zh,95,2612,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-zh,95,2613,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-zh,95,2613,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits,<br"
+canopen-zh,95,2614,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-zh,95,2614,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits,<b"
+canopen-zh,95,2615,= 3046h,0,1,"461610h | Index = 3046h, Sub-Index = 16h,"
+canopen-zh,95,2615,= 16h,0,1,"046h, Sub-Index = 16h, Size = 16Bits,<b"
+canopen-zh,95,2616,= 3046h,0,1,"461710h | Index = 3046h, Sub-Index = 17h,"
+canopen-zh,95,2616,= 17h,0,1,"046h, Sub-Index = 17h, Size = 16Bits,<b"
+canopen-zh,95,2630,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-zh,95,2630,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits,<b"
+canopen-zh,95,2631,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,95,2631,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits,<b"
+canopen-zh,95,2639,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-zh,95,2639,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits,<b"
+canopen-zh,96,2644,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-zh,96,2644,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits,<br"
+canopen-zh,96,2645,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-zh,96,2645,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits,<br"
+canopen-zh,96,2646,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-zh,96,2646,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits,<b"
+canopen-zh,96,2657,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,96,2657,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-zh,96,2658,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,96,2658,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-zh,96,2675,= 3014h,0,1,"140010h | Index = 3014h, Sub-Index = 00h,"
+canopen-zh,96,2675,= 00h,0,1,"014h, Sub-Index = 00h, Size = 16Bits,<b"
+canopen-zh,97,2680,= 303Fh,0,1,"3F0110h | Index = 303Fh, Sub-Index = 01h,"
+canopen-zh,97,2680,= 01h,0,1,"03Fh, Sub-Index = 01h, Size = 16Bits,<b"
+canopen-zh,97,2688,= 305Bh,0,1,"5B0108h | Index = 305Bh, Sub-Index = 01h,"
+canopen-zh,97,2688,= 01h,0,1,"05Bh, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-zh,97,2689,= 305Bh,0,1,"5B0210h | Index = 305Bh, Sub-Index = 02h,"
+canopen-zh,97,2689,= 02h,0,1,"05Bh, Sub-Index = 02h, Size = 16Bits,<b"
+canopen-zh,97,2697,= 3046h,0,1,"460108h | Index = 3046h, Sub-Index = 01h,"
+canopen-zh,97,2697,= 01h,0,1,"046h, Sub-Index = 01h, Size = 8Bits,<br"
+canopen-zh,97,2698,= 3046h,0,1,"460208h | Index = 3046h, Sub-Index = 02h,"
+canopen-zh,97,2698,= 02h,0,1,"046h, Sub-Index = 02h, Size = 8Bits,<br"
+canopen-zh,97,2699,= 3046h,0,1,"460510h | Index = 3046h, Sub-Index = 05h,"
+canopen-zh,97,2699,= 05h,0,1,"046h, Sub-Index = 05h, Size = 16Bits,<b"
+canopen-zh,97,2700,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,97,2700,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits,<b"
+canopen-zh,97,2701,= 3046h,0,1,"461310h | Index = 3046h, Sub-Index = 13h,"
+canopen-zh,97,2701,= 13h,0,1,"046h, Sub-Index = 13h, Size = 16Bits,<b"
+canopen-zh,98,2719,= 3046h,0,1,"460910h | Index = 3046h, Sub-Index = 09h,"
+canopen-zh,98,2719,= 09h,0,1,"046h, Sub-Index = 09h, Size = 16Bits,<b"
+canopen-zh,98,2720,= 3046h,0,1,"460A10h | Index = 3046h, Sub-Index = 0Ah,"
+canopen-zh,98,2720,= 0Ah,0,1,"046h, Sub-Index = 0Ah, Size = 16Bits,<b"
+canopen-zh,98,2728,= 3046h,0,1,"460810h | Index = 3046h, Sub-Index = 08h,"
+canopen-zh,98,2728,= 08h,0,1,"046h, Sub-Index = 08h, Size = 16Bits,<b"
+canopen-zh,98,2729,= 3046h,0,1,"460608h | Index = 3046h, Sub-Index = 06h,"
+canopen-zh,98,2729,= 06h,0,1,"046h, Sub-Index = 06h, Size = 8Bits,<br"
+canopen-zh,98,2730,= 3046h,0,1,"461208h | Index = 3046h, Sub-Index = 12h,"
+canopen-zh,98,2730,= 12h,0,1,"046h, Sub-Index = 12h, Size = 8Bits,<br"
+canopen-zh,98,2731,= 3046h,0,1,"460E10h | Index = 3046h, Sub-Index = 0Eh,"
+canopen-zh,98,2731,= 0Eh,0,1,"046h, Sub-Index = 0Eh, Size = 16Bits,<b"
+canopen-zh,111,3258,可能,0,1,- 可能超出軟體限位
+canopen-zh,115,3416,= 3001h,0,1,- Index = 3001h
+canopen-zh,115,3417,= 05h,0,1,- SubIndex = 05h
+canopen-zh,120,3611,= 3001h,0,1,- Index = 3001h
+canopen-zh,120,3612,= 05h,0,1,- SubIndex = 05h
+canopen-zh,136,4054,= 3001h,0,1,- Index = 3001h
+canopen-zh,136,4055,= 05h,0,1,- SubIndex = 05h
+canopen-zh,140,4190,= 3001h,0,1,- Index = 3001h
+canopen-zh,140,4191,= 05h,0,1,- SubIndex = 05h
+canopen-zh,142,4260,可能,0,1,4. 線性度：實際扭矩輸出可能受馬達特性影響
+canopen-zh,146,4389,= 6087h,1,0, 表 Torque slope = 6087h 修正]
+canopen-zh,148,4476,可能,0,1,   - 純扭矩控制可能導致速度失控
+canopen-zh,149,4502,可能,0,1," 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用"
+canopen-zh,149,4503,可能,0,1," 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用"
+canopen-zh,149,4504,可能,0,1," 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用"
+canopen-zh,149,4511,可能,0,1," 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用"
+canopen-zh,149,4512,可能,0,1," 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用"
+canopen-zh,149,4513,可能,0,1," 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用"
+canopen-zh,167,4883,可能,0,1,lt Jerk = 250 ( 可能可以不用設定 )
+canopen-zh,171,5096,= 303Fh,0,0,"(Index = 303Fh,"
+canopen-zh,171,5097,= 05h,0,0,SubIndex = 05h)
+ev-com-en,7,222,= 0002h,0,1,ers to read. (2 = 0002h) |
+ev-com-en,7,223,= 0002h,0,1,ers to read. (2 = 0002h) |
+ev-com-en,35,1084,= 01F4h,0,1,4h | Hall count = 01F4h = 500 |
+ev-com-en,35,1096,= FE0Ch,0,1,Ch | Hall count = FE0Ch = -500 |
+ev-com-en,35,1097,= 0992h,0,1,h | BUS voltage = 0992h = 24.5VDC |
+ev-ss-zh,2,133,可能,0,1,電源電壓、馬達電纜線延長等因素，可能造成設定值與發生轉矩的最大誤差約為±
+ev-ss-zh,6,417,推,0,1,將每轉輸出 12 個脈波(以此類推)。<br>ENC-A: 編碼器 C
+ev-ss-zh,8,598,推,0,1,6 個 pulse 訊號，以此類推) | - | - |
+ev-ss-zh,10,789,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
+ev-ss-zh,11,806,可能,0,1,| 狀況 | 可能原因 | 對應處置 |
+ev-ss-zh,11,808,可能,0,1,發生) | 數位輸入(IO)信號可能不正常。 | 檢查數位輸入(IO)直
+ev-ss-zh,11,816,可能,0,1,爍 3 次或 7 次 | 驅動器可能已經受損。 | 請洽經銷商。 |
+ev-um,2,21,可能,0,1,ION！|未注意或不正確的操作，可能造成個人傷害、機具或財產的損壞。|
+ev-um,2,35,可能,0,1,斷驅動器主電源。否則持續的大電流可能造成火災。
+ev-um,2,39,可能,0,1,不然可能造成產品損壞、燒毀。
+ev-um,3,133,推,0,1,…以此類推
+ev-um,15,1062,可能,0,1,否則可能會因剎車回生電壓，
+ev-um,25,1992,可能,0,1,E 若 Duty 設定過小，馬達可能無法轉動。
+ev-um,30,2377,推,0,1,料|SubID3|-|1|依此類推。<br>注意當 SubID Num
+ev-um,30,2378,推,0,1,|資料|CMD3|-|1|依此類推。<br>注意當 SubID Num
+ev-um,30,2379,推,0,1,|DATA3-1|-|2|依此類推。<br>注意當 SubID Num
+ev-um,30,2380,推,0,1,|DATA3-2|-|2|依此類推。<br>注意當 SubID Num
+ev-um,30,2381,推,0,1,料|SubID4|-|1|依此類推。<br>注意當 SubID Num
+ev-um,30,2382,推,0,1,|資料|CMD4|-|1|依此類推。<br>注意當 SubID Num
+ev-um,30,2383,推,0,1,|DATA4-1|-|2|依此類推。<br>注意當 SubID Num
+ev-um,30,2384,推,0,1,|DATA4-2|-|2|依此類推。<br>注意當 SubID Num
+ev-um,35,2746,推,0,1,b ID3 |-|1|定義依此類推。<br>注意當 Sub ID Nu
+ev-um,37,2801,=0004h,0,1, 範例 1，Echo-BITF =0004h 時
+ev-um,37,2811,=0064h,0,1, 範例 2，Echo-BITF =0064h 時
+ev-um,40,3103,= FFFFh,0,1,16-bits CRC 暫存器 = FFFFh。
+ev-um,41,3126,可能,0,1,主站詢問後，從站無任何回應。可能原因如下:
+ev-um,41,3164,可能,0,1,(8Ch)<br>命令無法執行，可能為馬達運轉中(8Dh)|
+ev-um,42,3242,=0002h,0,1,取的寄存器個數<br>(2 個 =0002h)|
+ev-um,42,3243,=0002h,0,1,取的寄存器個數<br>(2 個 =0002h)|
+ev-um,43,3321,=0004h,0,1,入的寄存器個數<br>(4 個 =0004h)|
+ev-um,43,3322,=0004h,0,1,入的寄存器個數<br>(4 個 =0004h)|
+ev-um,44,3509,=0002h,0,1,入的寄存器個數<br>(2 個 =0002h)|
+ev-um,44,3510,=0002h,0,1,入的寄存器個數<br>(2 個 =0002h)|
+ev-um,45,3537,可能,0,1,arm 解除。部分 Alarm 可能無法解除。|R/W|
+ev-um,48,3654,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,48,3655,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,48,3656,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,48,3657,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,48,3658,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,48,3659,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,48,3660,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,48,3661,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,48,3662,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,48,3663,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。|
+ev-um,54,3847,可能,0,1,次|7|起動失敗|馬達無法起動。可能為馬達卡死或動力線鬆脫。|O|O|
+ev-um,54,3860,可能,0,1,|狀況|可能原因|對應處置|
+ev-um,54,3862,可能,0,1,發生)|數位輸入(IO)直流電源可能不正常。|檢查數位輸入(IO)直流電
+ev-um,54,3870,可能,0,1, 閃爍 3 次或 7 次|驅動器可能已經受損。|請洽經銷商。|
+lc1-ss,6,357,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
+lc1-com,3,89,= FFFFh,0,1,16-bits CRC 暫存器 = FFFFh。
+lc1-com,3,110,可能,0,1,主站詢問後，從站無任何回應。可能原因如下:
+lc1-com,4,144,可能,0,1,(8Ch)<br>命令無法執行，可能為馬達運轉中(8Dh) |
+lc1-com,5,189,=0002h,0,1, | 要讀取的寄存器個數(2 個=0002h) |
+lc1-com,5,190,=0002h,0,1, | 要讀取的寄存器個數(2 個=0002h) |
+lc1-com,7,274,= 0004h,0,1,| 要寫入的寄存器個數(4 個 = 0004h) |
+lc1-com,7,275,= 0004h,0,1,| 要寫入的寄存器個數(4 個 = 0004h) |
+lc1-com,8,325,可能,0,1,入 1 執行報警 解除。部分報警可能無法解除。 | R/W |
+lc1-com,12,454,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,12,455,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,12,456,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,12,457,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,12,458,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,12,459,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,12,460,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,12,461,可能,0,1,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,13,466,可能,0,0,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,13,467,可能,0,0,41(8Dh): 指令無法執行(可能為馬達運轉中)。 |
+lc1-com,23,751,推,0,1, | - | 1 | 定義依此類推。<br>注意當 Sub ID Nu
+lc1-com,23,752,推,0,1, | - | 1 | 定義依此類推。<br>注意當 Sub ID Nu
+lc1-com,23,753,推,0,1, | - | 2 | 定義依此類推。<br>注意當 Sub ID Nu
+lc1-com,23,754,推,0,1, | - | 2 | 定義依此類推。<br>注意當 Sub ID Nu
+lc1-com,23,755,推,0,1, | - | 1 | 定義依此類推。<br>注意當 Sub ID Nu
+lc1-com,23,756,推,0,1, | - | 1 | 定義依此類推。<br>注意當 Sub ID Nu
+lc1-com,23,757,推,0,1, | - | 2 | 定義依此類推。<br>注意當 Sub ID Nu
+lc1-com,23,758,推,0,1, | - | 2 | 定義依此類推。<br>注意當 Sub ID Nu
+lc1-com,25,803,= 0004h,0,1,範例 1，Echo-BITF = 0004h 時
+lc1-com,25,813,= 0064h,0,1,範例 2，Echo-BITF = 0064h 時
+lc1-com,35,1230,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
+m1-ss,8,590,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |
+m1-um-en,14,535,= 0300h,1,0,（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0
+m1-um-en,14,535,= 0300h,1,0,（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0
+m1-um-zh,2,38,可能,0,1,N！ | 未注意或不正確的操作，可能造成個人傷害、機具或財產的損壞。 |
+m1-um-zh,2,44,可能,0,1,障，應停止操作並關閉主電源。否則可能會導致火災、觸電或受傷。
+m1-um-zh,2,46,可能,0,1,體、濺水的場所使用本產品。這樣做可能會導致火災、觸電或受傷。
+m1-um-zh,2,47,可能,0,1,在不排除問題原因的情況下繼續操作可能會導致故障，導致人身傷害或設備損壞。
+m1-um-zh,2,48,可能,0,1, 使用馬達和驅動器，不正確的組合可能會導致火災、觸電、人身傷害或設備損壞
+m1-um-zh,2,49,可能,0,1, 根據接線範例牢固連接電纜，否則可能會導致火災、觸電、人身傷害或設備損壞
+m1-um-zh,2,52,可能,0,1,。並確保各端子接線的正確性，不然可能造成產品損壞、燒毀。
+m1-um-zh,3,87,可能,0,1,數馬達。但在一些特殊的應用場景下可能需要進行一些調整。
+m1-um-zh,10,389,可能,0,1,輸入為 ON，則取消馬達激磁。這可能會導致馬達慣性停車（自由停止） 。
+m1-um-zh,10,419,可能,0,1,入為OFF時，馬達激磁被取消。這可能會導致馬達慣性停車（自由停車） 。
+m1-um-zh,11,438,可能,0,1,一為 OFF，則取消馬達激磁。這可能會導致馬達慣性停車（自由停車）。馬達
+m1-um-zh,14,553,= 0300h,1,0,（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0
+m1-um-zh,14,553,= 0300h,1,0,（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0
+m1-um-zh,23,1032,可能,0,1,輸入電壓高過驅動器可接受的上限。可能為剎車回生電壓造成。 |

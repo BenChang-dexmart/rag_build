@@ -82,12 +82,11 @@ property damage.
 | 01-04 | M1 No- load full speed | 0103h | 3D03h | When the motor is unloaded, apply the rated voltage.<br>Rotational speed (reference value): 0–65535 rpm | 4188 | C | S |
 | 01-06 | M1 Encoder resolution | 0105h | 3D05h | pulses per revolution of a single-phase encoder.<br>0 to 65535 pulse waves per cycle | 2,500 | D | S/D/P |
 | 01-16 | M1 Encoder OFFSET | 010Fh | 3D0Fh | When using the ENC+HALL Sensor, set the angle difference between the ENC and the Hall. | 0 | C | S/D/P |
-| 02-18 | Rated output % | 0211h | 3E11h | according to the motor settings. | 1000 | D | S/D/P |
+| 02-18 | Rated output % | 0211h | 3E11h | according to the motor settings.<br>500 ~ 1000 (unit: 0.1%)<br>For example: when using a 24 V 100W motor, please set this value to 500. | 1000 | D | S/D/P |
 
 | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
 |---|---|---|---|---|---|---|---|
-|  |  |  |  | 500 ~ 1000 (unit: 0.1%)<br>For example: when using a 24 V 100W motor, please set this value to 500. |  |  |  |
-| 05-10 | Overvoltage protection points | 0509h | 4109h | OVP alarm trigger voltage (should be set higher than overvoltage recovery).<br>1,500–63,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default "63 00" (= 6300)] | 6300 | C | S/D/P |
+| 05-10 | Overvoltage protection points | 0509h | 4109h | OVP alarm trigger voltage (should be set higher than overvoltage recovery).<br>1,500–63,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default "63 00"] | 6300 | C | S/D/P |
 | 05-11 | Overvoltage recovery point (RGN voltage) | 050Ah | 410Ah | It can reset the voltage of the OVP alarm.<br>(It should be set below the overvoltage protection point).<br>1,500–60,000 ( 0.01V )[中英版不一致：zh p4 = 1500～6000 (0.01V); default 6000；en p4 = 1,500–60,000 (0.01V); default "60 00" (= 6000)]<br>The RGN output is active when the total voltage reaches this setting. | 6000 | C | S/D/P |
 | 07-02 | PID parameters] M1 Control constant Kp | 0701h | 4301h | Value: 1~ 65535 | 16 | C | S/D/P |
 | 07-03 | PID parameters] M1 Speed control, constant: 1 | 0702h | 4302h | Value: 1~ 65535 | 1024 | C | S/D/P |
@@ -418,7 +417,6 @@ Range (VA)", VA-OUT output is ON.
 
 | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
 |---|---|---|---|---|---|---|---|
-| 06-28 |  | 061Bh | 421Bh |  |  |  |  |
 | 06-29 | M BRAKE (Electromagnetic Brake) Control | 061Ch | 421Ch | 0: Brake voltage is the same as main power supply<br>Other setting examples:<br>50: Brake voltage = Main power supply * 50% PWM<br>2050: Brake voltage = 2.0 seconds after the brake is powered on by the main power supply, the main voltage changes.<br>Power supply * 50% PWM.<br>unless you have verified the requirements for releasing the electromagnetic brake. | 0 | C | S/D/P |
 | 06-30 | Speed Range (VA) | 061Dh | 421Dh | When the difference between the current motor speed and the commanded speed is less than this setting, VA-OUT<br>The output is ON.<br>0 ~ 1,000 r/min. | 100 | C | S/D/P |
 | 06-31 | EN-OUT speed | 061Eh | 421Eh | When the motor's current speed is higher than this setting, the EN-OUT output will be ON.<br>200 ~ 10,000 r/min | 1000 | C | S/D/P |
@@ -515,11 +513,7 @@ There are three control modes (speed mode, Duty mode, and position mode), which 
 | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
 |---|---|---|---|---|---|---|---|
 | 01-11 | M1 control mode | 010Ah | 3D0Ah | 0 : Speed (closed loop)<br>1: Duty (Open Loop)<br>2: Location ( Multi-drive) | 0 | C | S/D/P |
-| 01-12 | M1 Duty / Speed OP Mode | 010Bh | 3D0Bh | Duty and speed operation modes (command source selection).<br>0 : A 0 X / A 1 X ( Analog Input)<br>1 : Digital (parameter control)<br>2 : XH0 PFM ( Pulse Frequency )<br>3 : XH0 PWM<br>4 : Multi-Drive Lite<br>5 : Analog signal throttle | 0 | C | D/P |
-
-| ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
-|---|---|---|---|---|---|---|---|
-|  |  |  |  | 6 : Pulse signal throttle<br>7: A0X/Digital switch (only applicable to Speed Mode) |  |  |  |
+| 01-12 | M1 Duty / Speed OP Mode | 010Bh | 3D0Bh | Duty and speed operation modes (command source selection).<br>0 : A 0 X / A 1 X ( Analog Input)<br>1 : Digital (parameter control)<br>2 : XH0 PFM ( Pulse Frequency )<br>3 : XH0 PWM<br>4 : Multi-Drive Lite<br>5 : Analog signal throttle<br>6 : Pulse signal throttle<br>7: A0X/Digital switch (only applicable to Speed Mode) | 0 | C | D/P |
 
 Control mode setting method
 -          Step 1: Set the parameter "01-11 M1 Control Mode".
@@ -601,11 +595,7 @@ Throttle type can be set via parameter "02-25 Throttle Type".
 
 | ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
 |---|---|---|---|---|---|---|---|
-| 02-25 | Throttle type | 0218h | 3E18h | 0 : Single-ended<br>1 : Single-ended reverse | 0 | C | S/D |
-
-| ID | Field Name | Temporary register EEP (hexadecimal) | Temporary register RAM (hexadecimal) | Describe | Default | Effective | Model |
-|---|---|---|---|---|---|---|---|
-|  |  |  |  | 2 : Wig-wag<br>3 : Wig-wag reverse<br>4 : Unipolar |  |  |  |
+| 02-25 | Throttle type | 0218h | 3E18h | 0 : Single-ended<br>1 : Single-ended reverse<br>2 : Wig-wag<br>3 : Wig-wag reverse<br>4 : Unipolar | 0 | C | S/D |
 
 Throttle type 0: Single-ended
 Throttle Type 1: Single-ended reverse
@@ -650,8 +640,8 @@ Throttle Map command speed = ( Vmax - Vmin ) * Throttle_Map + speed_low_threshol
 | Throttle type | Command direction | Command speed |
 |---|---|---|
 | 2 (Wig-wag) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
-| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW |  |
-| 4 (Unipolar) | Set by CCW/CW input. |  |
+| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
+| 4 (Unipolar) | Set by CCW/CW input. | See the image below. |
 
 - OP Mode 6 (Pulse Throttle)
 When the OP mode is 6, the instruction speed is set by the pulse length from X0.
@@ -839,8 +829,8 @@ Vin [V]
 | Throttling valve type | Command direction | Command speed |
 |---|---|---|
 | 2 (Wig-wag) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
-| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW |  |
-| 4 (unipolar) | Through CCW/CW input. |  |
+| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW | See the image below. |
+| 4 (unipolar) | Through CCW/CW input. | See the image below. |
 
 Note that it is recommended to set the parameter "02-25 Throttle Type" to 2 (Wig-wag) or 3 (Wig-wag reverse) to achieve neutral and directional
 control functions of pulse input control.

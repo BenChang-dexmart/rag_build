@@ -1,0 +1,605 @@
+{
+ "total_rows": 12669,
+ "sample": [
+  {
+   "doc": "afs-ss-en",
+   "line": 130,
+   "page": 3,
+   "text": "| Speed Control | Speed Setting Method*3 | Select one of the following methods: [ ]: Default<br>- [ External Potentiometer (20k ohm) or external voltage 0~5/10VDC through A1]<br>- [ Internal Potentiometer SDP] (Switch by M0)<br>- 8 Digital Indexing can be switch by M0, M1, M2 (RS485 model can set through communication) | Select one of the following methods: [ ]: Default<br>- [ External Potentiometer (20k ohm) or external voltage 0~5/10VDC through A1]<br>- [ Internal Potentiometer SDP] (Switch by M0)<br>- 8 Digital Indexing can be switch by M0, M1, M2 (RS485 model can set through communication) | Select one of the following methods: [ ]: Default<br>- [ External Potentiometer (20k ohm) or external voltage 0~5/10VDC through A1]<br>- [ Internal Potentiometer SDP] (Switch by M0)<br>- 8 Digital Indexing can be switch by M0, M1, M2 (RS485 model can set through communication) |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "line": 356,
+   "page": 6,
+   "text": "| [判讀] connector protrusion | (17.75) |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "line": 530,
+   "page": 7,
+   "text": "| VR SPD (Internal Potentiometer) | SPD | Internal speed control potentiometer<br>Clockwise: Increase speed<br>Counterclockwise: Decrease speed |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "line": 689,
+   "page": 9,
+   "text": "| CN7 | 2 | X1 [START/STOP] |  |"
+  },
+  {
+   "doc": "afs-ss-en",
+   "line": 823,
+   "page": 11,
+   "text": "| CN2 |  | Regenerative Unit | 300Ω 100W |"
+  },
+  {
+   "doc": "bvp-com-en",
+   "line": 453,
+   "page": 16,
+   "text": "| 461Ah | 27 | Motor Signal | Motor feedback Bit Field, Bit2=S2, Bit1=S1, Bit0=S0 | 0=OFF, 1=ON |"
+  },
+  {
+   "doc": "bvp-com-en",
+   "line": 1168,
+   "page": 42,
+   "text": "| Data | DATA3 | 0064h | 2 | Output current 1.00A |"
+  },
+  {
+   "doc": "bvp-com-en",
+   "line": 1321,
+   "page": 47,
+   "text": "| 1.1 | 20230818 | Add torque limit function parameter description. Revise some parameter descriptions. |"
+  },
+  {
+   "doc": "bvp-com-zh",
+   "line": 1059,
+   "page": 39,
+   "text": "| 從站位址 | ID | 00h | 1 | Modbus Slave ID 固定為 0，FC 41h 必需使用廣播模式。 |"
+  },
+  {
+   "doc": "bvp-com-zh",
+   "line": 1212,
+   "page": 44,
+   "text": "|  | CRC (下位) | 87h | CRC-16 的計算結果 |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "line": 216,
+   "page": 4,
+   "text": "| CN4 | 18 | PO-PWR | Relaycontrol |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "line": 236,
+   "page": 4,
+   "text": "| CN4 | 7 | Differential +(5V) | |"
+  },
+  {
+   "doc": "bvp-ss-en",
+   "line": 325,
+   "page": 6,
+   "text": "| 21 | Communication error | The parameter setup value exceeds its limit, or the communication command was not supported.<br>RS232 or RS485 timeout. |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "line": 115,
+   "page": 3,
+   "text": "| 4 | A+ | 編碼器信號 A+ |"
+  },
+  {
+   "doc": "bvp-ss-zh",
+   "line": 280,
+   "page": 4,
+   "text": "| 5 | 差動- |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 1080,
+   "page": 33,
+   "text": "| 81h | Reset node | Application Reset (equivalent to reboot) |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 1186,
+   "page": 36,
+   "text": "| 3001h to 3009h | ARRAY | RW | DexmartParameter EEP |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 1355,
+   "page": 43,
+   "text": "| 1A02h | TPDO3 Mapping | 06h | Read/Write | unsigned32 | 00000000h |  |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 1604,
+   "page": 50,
+   "text": "| 181h (180h+ID) | 0 | 8 | M1: Motor State | M1: Alarm Code | M1: Current Speed | M1: Current Speed | M1: Current Encoder Index | M1: Current Encoder Index | M1: Current Encoder Pos | M1: Current Encoder Pos |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 1767,
+   "page": 55,
+   "text": "| 1009h | Manufacturer hardware version | 00h | Read Only | String | \"1\", \"2\", \"3\" | \"1\" = ARev, \"2\" = BRev, And so on |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 1825,
+   "page": 59,
+   "text": "| 3001h | ParameterEEP: 01-XX | 01h ~ 20h | Read/Write | unsigned16 | XXXXh | Sub-Index 01h MappingParameter01-01 ( Modbus Address 0x0100 ) |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 2133,
+   "page": 70,
+   "text": "| 1603h | RPDO4 Mapping | 02h | Read/Write | unsigned32 | 305B0210h | Index = 305Bh, Sub-Index = 02h, Size = 16Bits, M1: MultiDrive-Lite Data |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 2276,
+   "page": 75,
+   "text": "| 1001h | Error register | 00h | Read Only | unsigned 8 | 00h | ErrorRegister = error_reg_m0 |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 2669,
+   "page": 92,
+   "text": "| 1601h | RPDO2 Mapping | 03h | Read/Write | unsigned32 | 00000000h |  |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 2746,
+   "page": 94,
+   "text": "| 1600h | RPDO1 Mapping | 06h | Read/Write | unsigned32 | 00000000h |  |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 2982,
+   "page": 101,
+   "text": "| 1A03h | TPDO4 Mapping | 03h | Read/Write | unsigned32 | 00000000h |  |"
+  },
+  {
+   "doc": "canopen-en",
+   "line": 3533,
+   "page": 114,
+   "text": "| 12 | Set-point acknowledge | 0：etc newSettingclick<br>1：positiveAt Settingclick |"
+  },
+  {
+   "doc": "canopen-zh",
+   "line": 667,
+   "page": 27,
+   "text": "| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 02h | Mapping Parameter 2 | unsigned 32 |"
+  },
+  {
+   "doc": "canopen-zh",
+   "line": 1645,
+   "page": 62,
+   "text": "| 3007h | 參數 EEP: 07-XX | 01h ~ 20h | Read/Write | unsigned16 | XXXXh | Sub-Index 01h 對應參數 07-01 ( Modbus Address 0x0700 ) |"
+  },
+  {
+   "doc": "canopen-zh",
+   "line": 2186,
+   "page": 84,
+   "text": "| 1600h | RPDO1 Mapping | 01h | Read/Write | unsigned32 | 305B0108h | Index = 305Bh, Sub-Index = 01h, Size = 8Bits, M1: MultiDrive-Lite CMD |"
+  },
+  {
+   "doc": "canopen-zh",
+   "line": 2555,
+   "page": 97,
+   "text": "| 1A00h | TPDO1 Mapping | 08h | Read/Write | unsigned32 | 00000000h |  |"
+  },
+  {
+   "doc": "cia402",
+   "line": 61,
+   "page": 6,
+   "text": "| 7 | 收到 Quick stop 或 Disable voltage 命令 | 無 |"
+  },
+  {
+   "doc": "cia402",
+   "line": 1237,
+   "page": 51,
+   "text": "| 12 | Drive follows command value | 0：驅動器不跟隨命令值<br>Target torque 被忽略<br>1：驅動器跟隨命令值<br>Target torque 用作扭矩控制輸入 |"
+  },
+  {
+   "doc": "dev-com-en",
+   "line": 297,
+   "page": 9,
+   "text": "| Function Code | Function Code | 10h | Writing to holding registers |"
+  },
+  {
+   "doc": "dev-com-en",
+   "line": 531,
+   "page": 18,
+   "text": "| 4612h[手冊疑似錯誤：PDF suspect monitor register address] | 19 | M2 Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32768 ~+32767 counts |"
+  },
+  {
+   "doc": "dev-com-en",
+   "line": 987,
+   "page": 34,
+   "text": "| Data | CMD4 | - | 1 | The same rules as above.<br>If the Sub ID number is 1 then the message after DATA1 lower will be blank (except the CRC).<br>If the Sub ID number is 2 then the message after DATA2 lower will be blank (except the CRC).<br>Up to 4 slaves can be controlled in the query. |"
+  },
+  {
+   "doc": "dev-com-en",
+   "line": 1056,
+   "page": 36,
+   "text": "| Data | Sub ID2 | 02h | Address of the second slave = 2 |"
+  },
+  {
+   "doc": "dev-com-en",
+   "line": 1121,
+   "page": 37,
+   "text": "| Slave ID |  | 01h | Slave address = 1 |"
+  },
+  {
+   "doc": "dev-com-en",
+   "line": 1472,
+   "page": 45,
+   "text": "| Data | Echo-BITF1 (upper) | 00h | 0000 0000 0100b<br>Return motor speed. |"
+  },
+  {
+   "doc": "dev-com-zh",
+   "line": 253,
+   "page": 9,
+   "text": "| M1 數位轉速 No.1 (上位) | 3Fh | 02h | 600 |"
+  },
+  {
+   "doc": "dev-com-zh",
+   "line": 342,
+   "page": 12,
+   "text": "| 0005h | 06 | 0 to 2 | M1 指令轉速 | 設定的軸 1 目標轉速 | 0 ~ 65535 r/min |"
+  },
+  {
+   "doc": "dev-com-zh",
+   "line": 625,
+   "page": 23,
+   "text": "| 02-12 | 調整信號閥值對應轉速 | 020Bh | 3E0Bh | 外部調整信號閥值對應轉速(單位 r/min) | 85 | C | S/D |"
+  },
+  {
+   "doc": "dev-com-zh",
+   "line": 1182,
+   "page": 40,
+   "text": "| ALM-RST | 08h | 8 | 異常(報警)解除 | 參數 01-10 / 01-26 設定不是 0 | 0 |"
+  },
+  {
+   "doc": "dev-com-zh",
+   "line": 1277,
+   "page": 43,
+   "text": "| 從站位址 (ID) | 02h | 從站驅動器 ID 2 |"
+  },
+  {
+   "doc": "dev-ss",
+   "line": 183,
+   "page": 3,
+   "text": "|1|RS232_RX|驅動器 RS232 RX|對應連接器: 選配|"
+  },
+  {
+   "doc": "dev-ss",
+   "line": 235,
+   "page": 4,
+   "text": "|1|2|0|0|"
+  },
+  {
+   "doc": "dev-um-en",
+   "line": 66,
+   "page": 3,
+   "text": "| ④ | Max Output Current | 050 : 50A |  |"
+  },
+  {
+   "doc": "dev-um-en",
+   "line": 68,
+   "page": 3,
+   "text": "|  | ○ |  |  |"
+  },
+  {
+   "doc": "dev-um-en",
+   "line": 100,
+   "page": 4,
+   "text": "| 05-10 | Over voltage | 0509h | 4109h | over voltage recover).<br>1500 ~ 9000 (0.01V) |  |  |  |"
+  },
+  {
+   "doc": "dev-um-en",
+   "line": 102,
+   "page": 4,
+   "text": "| 07-02<br>07-18 | [PID parameter]<br>M1 Control Constant Kp<br>M2 Control Constant Kp | 0701h | 4301h | Value: 1 ~ 65535 | 16 | C | S/D/P |"
+  },
+  {
+   "doc": "dev-um-en",
+   "line": 126,
+   "page": 5,
+   "text": "| Protective earth terminals | NA | Connect to protective earth of the system. |"
+  },
+  {
+   "doc": "dev-um-en",
+   "line": 835,
+   "page": 20,
+   "text": "| 1 | By operation data RAM register. | By operation data RAM register (data No. can be selected depending on the D0/D1 input). | By operation data RAM register (data No. can be selected depending on the D0/D1 input). | By operation data RAM register (data No. can be selected depending on the D0/D1 input). |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "line": 433,
+   "page": 11,
+   "text": "| CN1 MBRAKE（右） | 1 | MB+、EM BRAKE 1 |  |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "line": 482,
+   "page": 11,
+   "text": "| CN7 高速輸出 | 10 | YH0 | +5VDC、R2 |"
+  },
+  {
+   "doc": "dev-um-zh",
+   "line": 737,
+   "page": 18,
+   "text": "| 01-12 | M1 Duty /速度OP 模式 | 010Bh | 3D0Bh | Duty和速度運行模式（命令來源選擇）。<br>0 ：A0X/A1X（類比輸入）<br>1 ：數位（參數控制）<br>2 ：XH0 PFM（脈衝頻率）<br>3 ：XH0 PWM<br>4 ：Multi-Drive Lite<br>5 ：類比訊號油門<br>6 ：脈波訊號油門[中英版不一致：zh p18 = 0 = A0X/A1X; options 5, 6 listed；en p18 = 0 = A1X/A2X; options 0-4 only] | 0 | C | D/P[中英版不一致：zh p18 = D/P；en p18 = S/D] |"
+  },
+  {
+   "doc": "ev-com-en",
+   "line": 375,
+   "page": 12,
+   "text": "| 0008h | 09 | 0 | Direct digital input status | Each digit as a digital input state.<br>Unit=X1, ten=X2, hundred=X3, thousand=X4, Ten thousand=X5 | 0 = OFF<br>1 = ON |"
+  },
+  {
+   "doc": "ev-com-en",
+   "line": 781,
+   "page": 28,
+   "text": "| Command 2 | 0Ah | JG command for the second slave. |"
+  },
+  {
+   "doc": "ev-com-en",
+   "line": 951,
+   "page": 32,
+   "text": "|  | Echo-BITF4 | - | 2 | The same rules as above. |"
+  },
+  {
+   "doc": "ev-com-en",
+   "line": 1137,
+   "page": 38,
+   "text": "| 2 | 0 | VR | Digital indexing | Digital indexing | A2 |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "line": 220,
+   "page": 5,
+   "text": "| [判讀] overall width | 176.50 |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "line": 228,
+   "page": 5,
+   "text": "|  | (6.00) |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "line": 618,
+   "page": 12,
+   "text": "| 6 | STOP-MODE | Set how the motor stops:<br>The motor stops instantaneously when STOP-MODE input is ON.<br>The motor stops by the rate of deceleration time setting when STOP-MODE input is OFF. | Instantaneous Stop | Decelerate Stop |"
+  },
+  {
+   "doc": "ev-ss-en",
+   "line": 620,
+   "page": 12,
+   "text": "| 8 | ALM-RST | Resets the alarm:<br>Turn the ALM-RST input OFF for more than 0.5 sec then turn it to ON for more than 0.5 sec then turn it OFF to reset the alarm.<br>The alarm cannot be reset If the drive operation command is ON (etc. START/STOP input is ON). | - | - |"
+  },
+  {
+   "doc": "ev-ss-zh",
+   "line": 495,
+   "page": 7,
+   "text": "| — | — | 驅動器 | — |"
+  },
+  {
+   "doc": "ev-ss-zh",
+   "line": 519,
+   "page": 7,
+   "text": "| CN5 | 2 | X2 [CCW/CW] | — |"
+  },
+  {
+   "doc": "ev-um",
+   "line": 316,
+   "page": 8,
+   "text": "| Ø | 12 max. |"
+  },
+  {
+   "doc": "ev-um",
+   "line": 733,
+   "page": 11,
+   "text": "| 外部 20.0kΩ 14 80 mA max | |"
+  },
+  {
+   "doc": "ev-um",
+   "line": 809,
+   "page": 11,
+   "text": "| A1 A1 9 | |"
+  },
+  {
+   "doc": "ev-um",
+   "line": 2367,
+   "page": 31,
+   "text": "|CMA|16 (10h)|116|連續絕對位置移動 (位置模式)<br>移動到設定的位置。<br>加/減速時間與轉速由運轉資料設定。|驅動器使能(SVON)<br>非 IMR 時|位置(上位)|位置(下位)|"
+  },
+  {
+   "doc": "ev-um",
+   "line": 3321,
+   "page": 43,
+   "text": "|資料|寄存器位址(下位)|08h||"
+  },
+  {
+   "doc": "ev-um",
+   "line": 3899,
+   "page": 57,
+   "text": "| CN1 | W |"
+  },
+  {
+   "doc": "lc1-com",
+   "line": 892,
+   "page": 27,
+   "text": "| | 從站位址 (ID) | 02h | 從站驅動器 ID 2 |"
+  },
+  {
+   "doc": "lc1-com",
+   "line": 893,
+   "page": 27,
+   "text": "| | 功能碼 (FC) | 42h | 從站正常應答。 |"
+  },
+  {
+   "doc": "lc1-com",
+   "line": 1160,
+   "page": 34,
+   "text": "| 5 | Read Data2 (下位) | Data | 第二台驅動器的第 3 筆資料 |"
+  },
+  {
+   "doc": "lc1-ss",
+   "line": 32,
+   "page": 1,
+   "text": "| 工作溫度 | 0 ~ 40 ℃ |"
+  },
+  {
+   "doc": "lc1-ss",
+   "line": 73,
+   "page": 2,
+   "text": "| W | 馬達 W 相 |"
+  },
+  {
+   "doc": "m1-ss",
+   "line": 57,
+   "page": 1,
+   "text": "| 通訊功能 | EtherCat : 100Mps,Cia402 [手冊疑似錯誤：寫法異常] |"
+  },
+  {
+   "doc": "m1-ss",
+   "line": 150,
+   "page": 3,
+   "text": "| 2 | X1 | 數位輸入 X1 [CCW/CW] |"
+  },
+  {
+   "doc": "m1-ss",
+   "line": 232,
+   "page": 4,
+   "text": "| M | | W | |"
+  },
+  {
+   "doc": "m1-um-en",
+   "line": 203,
+   "page": 6,
+   "text": "| 21 | GND | Signal ground | 22 | GND | Signal ground |"
+  },
+  {
+   "doc": "m1-um-en",
+   "line": 496,
+   "page": 14,
+   "text": "| 04-01 ~ 04-04 | M1 Digital Acceleration Time No. 0 ~ M1 Digital Acceleration Time No. 3 | 0400h ~ 0403h[原印 0400h ~ 0404h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14] | 4000h ~ 4003h[原印 4000h ~ 4004h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14] | Acceleration time of motor 1 on shaft 1.<br>Speed: 0 to 3000 RPM<br>Duty: 0 to 100.0 % | 100 ~ 15000 (1 = 1 ms) | 1000 | A |"
+  },
+  {
+   "doc": "m1-um-en",
+   "line": 653,
+   "page": 18,
+   "text": "| 3 (Wig-wag reverse) | V in < V_neutral : CW<br>V in > V_neutral : CCW |  |"
+  },
+  {
+   "doc": "m1-um-zh",
+   "line": 188,
+   "page": 6,
+   "text": "| 4 | GND | 信號電源GND |"
+  },
+  {
+   "doc": "m1-um-zh",
+   "line": 434,
+   "page": 12,
+   "text": "| 06-30 | 速度範圍 (VA) | 061Dh | 421Dh | 馬達當前轉速與命令轉速差小於此設定時，VA-OUT 輸出為ON。0 ~ 1,000 r/min。 | 100 | C | S/D/P |"
+  },
+  {
+   "doc": "m1-um-zh",
+   "line": 984,
+   "page": 24,
+   "text": "| 閃爍22次 | 22 | 參數設定錯誤 | 參數設定值錯誤。 |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "line": 113,
+   "page": 5,
+   "text": "| 1 | GND |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "line": 155,
+   "page": 7,
+   "text": "| 2 | VBAT+ |"
+  },
+  {
+   "doc": "omj1e-ss",
+   "line": 207,
+   "page": 7,
+   "text": "| J5 | 3 | TX | UART RX |"
+  },
+  {
+   "doc": "oms1-ss",
+   "line": 56,
+   "page": 3,
+   "text": "| IO connectors | IO connectors | BM08B-GHS-TBT(LF)(SN) |"
+  },
+  {
+   "doc": "oms1-ss",
+   "line": 135,
+   "page": 5,
+   "text": "| 2 | RXD (connect to host TXD) |"
+  },
+  {
+   "doc": "oms2-ss",
+   "line": 42,
+   "page": 2,
+   "text": "| EtherCAT<br>(EtherCAT model only) | EtherCAT: CiA402<br>CSP, PP, PV, CST, PT, HM |"
+  },
+  {
+   "doc": "oms2-ss",
+   "line": 111,
+   "page": 5,
+   "text": "| 4 | ENC2-B-OUT |"
+  },
+  {
+   "doc": "omx-mit",
+   "line": 44,
+   "page": 5,
+   "text": "| Kp | 0 | 500 | 12 |"
+  },
+  {
+   "doc": "omx-mit",
+   "line": 45,
+   "page": 5,
+   "text": "| Kd | 0 | 5 | 12 |"
+  },
+  {
+   "doc": "rms1-cal",
+   "line": 79,
+   "page": 3,
+   "text": "| 校正目標 | 可以選擇:<br>馬達驅動 Encoder<br>輔助 Encoder | 依需求設定<br>廠內測試兩個 Encoder 都需要校正 |"
+  },
+  {
+   "doc": "rms1-cal",
+   "line": 162,
+   "page": 4,
+   "text": "| 馬達驅動 Enc Master | 馬達驅動 Encoder 磁場狀態 |  |"
+  },
+  {
+   "doc": "rms1-cal",
+   "line": 237,
+   "page": 5,
+   "text": "| 細調運轉 Duty | 單位: 0.1% | 預設值 = 500 (50.0%) |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "line": 53,
+   "page": 3,
+   "text": "| Storage Environment | Altitude | < 3000 m |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "line": 91,
+   "page": 4,
+   "text": "| | 79° |"
+  },
+  {
+   "doc": "rms1-ss-en",
+   "line": 191,
+   "page": 6,
+   "text": "| 6 | RS422_A |"
+  }
+ ]
+}

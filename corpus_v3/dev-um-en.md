@@ -65,8 +65,7 @@ DEV C - F 050 C E
 | ③ | Power Supply Voltage | F : 24~70VDC[原印 20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正] |  |
 | ④ | Max Output Current | 050 : 50A |  |
 | ⑤ | Reserved |  |  |
-|  | ○ |  |  |
-| 6 | Feature | E : Encoder |  |
+| ○6 | Feature | E : Encoder |  |
 
 [圖] Product number code
 DEV C - F 050 C E
@@ -93,11 +92,10 @@ CAUTION！
 | 01-06<br>01-22 | M1 Encoder resolution<br>M2 Encoder resolution | 0105h<br>0115h | 3D05h<br>3D15h | Pulse per revolution per channel.<br>0 ~ 65535 pulse per rev | 2500 | D | S/D/P |
 | 01-16<br>01-32 | M1 Encoder offset<br>M2 Encoder offset | 010Fh<br>011Fh | 3D0Fh<br>3D1Fh | When using ENC+HALL type feedback.<br>The phase angle between ENC and HALL in 0 ~ 360deg. | 0 | C | S/D/P |
 | 02-18 | Rated Output % | 0211h | 3E11h | Set the rated output ratio depends on the motor.<br>500 ~ 1000 (Unit:0.1%)<br>Ex: When using a 24V 200W motor please set this value to 500. | 1000 | D | S/D/P |
-| 05-10 | Over voltage | 0509h | 4109h | OVP alarm trigger voltage (should be set higher than | 8500 | C | S/D/P |
+| 05-10 | Over voltage | 0509h | 4109h | OVP alarm trigger voltage (should be set higher than<br>over voltage recover).<br>1500 ~ 9000 (0.01V) | 8500 | C | S/D/P |
 
 | ID | Field name | Register (hex) EEP | Register (hex) RAM | Description | Def. | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
-| 05-10 | Over voltage | 0509h | 4109h | over voltage recover).<br>1500 ~ 9000 (0.01V) |  |  |  |
 | 05-11 | Over voltage recover<br>(RGN voltage) | 050Ah | 410Ah | Voltage for OVP alarm to be able to reset.<br>(should be set lower than over voltage).<br>1500 ~ 9000 (0.01V)<br>*The regenerative output is active when BUS voltage reaches this setting. | 7300 | C | S/D/P |
 | 07-02<br>07-18 | [PID parameter]<br>M1 Control Constant Kp<br>M2 Control Constant Kp | 0701h | 4301h | Value: 1 ~ 65535 | 16 | C | S/D/P |
 | 07-03<br>07-19 | [PID parameter]<br>M1 Velocity Ctrl. Const. 1<br>M2 Velocity Ctrl. Const. 1 | 0702h | 4302h | Value: 1 ~ 65535 | 1024 | C | S/D/P |
@@ -573,7 +571,7 @@ Function and active logic of each digital input can set through parameters. Plea
 | 06-10 | X9 (STO2) | 0609h | 4209h | Safe Torque Off 2 | 24 | C | S/D/P |
 | 06-11 ~ 06-14 | X10 (Always ON IN0) ~ X13 (Always ON IN1) | 060Ah ~ 060Dh | 420Ah ~ 420Dh | The state of the input function assigned to these virtual inputs will be ON.<br>The setting items are the same as direct inputs.<br>NOTE: Do not assign START/STOP, FWD, REV to these inputs unless you do it on purpose to make the motor start running right after power on. | 0 | C | S/D/P |
 | 06-15 | SC/CC mode (Start-stop/direction mode) | 060Eh | 420Eh | 0: SC mode. Use START/STOP, CCW/CW inputs.<br>1: CC mode. Use FWD, REV inputs. | 0 | C | S/D/P |
-| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |
+| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535，DEV 通訊手冊（中 p26／英 p27）印 64767] | C | S/D/P |
 
 ## 3.5.2 3.5.2. Digital input functions
 ## FWD(START/STOP) [Func No. 1]、REV(CCW/CW) [Func No. 2]

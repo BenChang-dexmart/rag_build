@@ -409,7 +409,7 @@ It is suggested to use monitor data instead for the communication control.
 | 0005h | 06 | 0 to 2 | M1 CMD Speed | Target speed of the channel 1 motor. | 0 ~ 65535 r/min |
 | 0005h | 06 | 3 | M1 Op. Data No. | The current operation data No. of channel 1 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 0006h | 07 | 0 to 2 | Reserved | - | - |
-| 0006h | 07 | 3 | M1 Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
+| 0006h | 07 | 3 | M1 Hall count | The count for hall signal edge change which increases 1 in CW operation and decreases 1 in CCW operation. | -32767 ~+32768 counts |
 | 0007h | 08 | 0 to 3 | M1 Output PWR | The current output power of channel 1 motor. | 0 ~ 65535 W |
 | 0008h | 09 | 0 | Direct digital input status (Xn) low byte | Each digit as a digital input state (lower). Unit=X0, ten=X1, hundred=A0X, thousand=A1X, Ten thousand=XH0 | 0 = OFF<br>1 = ON |
 | 0008h | 09 | 1 | Direct digital output status (Yn) low byte | Each digit as a digital output state (lower). Unit=Y0, ten=Y1, hundred=YH0, thousand=YH1, Ten thousand=YH2 | 0 = OFF<br>1 = ON |
@@ -452,7 +452,7 @@ It is suggested to use monitor data instead for the communication control.
 | 0015h | 22 | 0 to 2 | M2 CMD Speed | Target speed of the channel 2 motor. | 0 ~ 65535 r/min |
 | 0015h | 22 | 3 | M2 Op. Data No. | The current operation data No. of channel 2 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
 | 0016h | 23 | 0 to 2 | Reserved | - | - |
-| 0016h | 23 | 3 | M2 Hall count | The count for hall signal edge change which increases 1 in CW | -32767 ~+32768[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留] |
+| 0016h | 23 | 3 | M2 Hall count | The count for hall signal edge change which increases 1 in CW | -32767 ~+32768 |
 
 <!-- page 14 -->
 
@@ -517,8 +517,8 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4600h | 1 | M1 Motor State | Channel 1 motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
 | 4601h[原印 4061h，依同份 p46 監視資料 M1 4601h、中文版 DEV-通訊手冊 p16 M1 報警 No. 4601h 與同頁前後 4600h、4602h 修正] | 2 | M1 Alarm No. | The present alarm code of channel 1 motor. | Refer to “A1 -Protect and alarm code”[原印 “錯誤! 找不到參照來源。錯誤! 找不到參照來源。”，依同份 p12／p13 0003h／0013h 列 Refer to “A1 -Protect and alarm code” 修正] |
 | 4602h | 3 | M1 Op. Data No. | The current operation data No. of channel 1 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
-| 4603h | 4 | M1 CMD Speed | Target speed of the channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
-| 4604h | 5 | M1 Speed | The current speed of channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
+| 4603h | 4 | M1 CMD Speed | Target speed of the channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
+| 4604h | 5 | M1 Speed | The current speed of channel 1 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
 | 4605h | 6 | Direct IO input status Bit | A binary bit field that each bit as an I/O state.Bit0=X0, Bit1=X2, Bit2=A0X, Bit3=A1X, Bit4=XH0, Bit5=XH1, Bit6=XH2, Bit7=XH3, Bit8=STO1, Bit9=STO2, Bit10~Bit15=Reserved. | 0 = OFF<br>1 = ON |
 | 4606h | 7 | M1 Output PWR | The current output power of channel 1 motor. | 0 ~ 65535 W |
 | 4607h | 8 | DC BUS Voltage | The current main power DC bus voltage. | 0 ~ 65535 (0.01VDC) |
@@ -548,8 +548,8 @@ Register for users to monitor the operation data through communication (RS232/RS
 | 4A00h | 1 | M2 motor state | Channel 2 motor operation state. | 0: STOP<br>2: RUN<br>3: EBRAKE<br>4: FREE<br>5: FAULT<br>6: WAIT/INHIBIT<br>7: MOVING(SERVO ON)<br>8: SLIGHT-POS-KEEPING<br>9: STO |
 | 4A01h[原印 4A61h，依同份 p46 監視資料 M2 4A01h、中文版 DEV-通訊手冊 p17 M2 報警 No. 4A01h 與同頁前後 4A00h、4A02h 修正] | 2 | M2 Alarm No. | The present alarm code of channel 2 motor. | Refer to “A1 -Protect and alarm code |
 | 4A02h | 3 | M2 Op. Data No. | The current operation data No. of channel 2 motor set by D0/D1.<br>No. = D1*1 + D0 | 0 ~ 3 |
-| 4A03h | 4 | M2 CMD Speed | Target speed of the channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
-| 4A04h | 5 | M2 Speed | The current speed of channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min[手冊疑似錯誤：範圍印 -32767 ~ +32768；16 位元有號整數為 -32768 ~ +32767；原文照留]<br>0 = Stop |
+| 4A03h | 4 | M2 CMD Speed | Target speed of the channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
+| 4A04h | 5 | M2 Speed | The current speed of channel 2 motor. | CCW ~ CW = -32767 ~ +32768 r/min<br>0 = Stop |
 | 4A05h | 6 | Direct IO input status Bit | A binary bit field that each bit as an I/O state.Bit0=X0, Bit1=X2, Bit2=A0X, Bit3=A1X, Bit4=XH0, Bit5=XH1, Bit6=XH2, Bit7=XH3, Bit8=STO1, Bit9=STO2, Bit10~Bit15=Reserved. | 0 = OFF<br>1 = ON |
 | 4A06h | 7 | M2 Output PWR | The current output power of channel 2 motor. | 0 ~ 65535 W |
 | 4A07h | 8 | DC BUS Voltage | The current main power DC bus voltage. | 0 ~ 65535 (0.01VDC) |
@@ -798,7 +798,7 @@ There are 4 data per operation data which can be selected by the operation data 
 
 | ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Eff. | Mode |
 |---|---|---|---|---|---|---|---|
-| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 64767[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |
+| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 64767[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535，DEV 通訊手冊（中 p26／英 p27）印 64767] | C | S/D/P |
 | 06-17 | Output Y0 function | 0610h | 4210h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only.[中英版不一致：zh p27 = "102 is ALM-OUT of axis 1"; +0 or +100 = axis 1, +200 = axis 2；en p27 = "202 is ALM-OUT for M2 only"; +100 = M1, +200 = M2] | 102 | C | S/D/P |
 | 06-18 | Output Y1 function | 0611h | 4211h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 202 | C | S/D/P |
 | 06-19 | Output Y2 (YH0) function | 0612h | 4212h | The function setup of direct outputs<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT<br><br>The functions above affect M1 channel only.<br>Function value + 100: affects channel M1 only.<br>Function value + 200: affects channel M2 only.<br>Ex: 202 is ALM-OUT for M2 only. | 0 | C | S/D/P |

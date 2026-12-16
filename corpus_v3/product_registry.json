@@ -123,7 +123,7 @@
    ],
    "source": "OMS1-SpecSheet 20261006 p1-4",
    "answer1_sources": {
-    "OMS1C": "corpus_v3/canopen-en.md:2283"
+    "OMS1C": "corpus_v3/canopen-en.md:2269"
    }
   },
   "oms2": {
