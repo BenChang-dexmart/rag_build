@@ -12,9 +12,13 @@ with exactly this sha256 (hashed, never parsed), not named gate2 / gate3; a sets
 named facts.jsonl in a folder named gate3-sealed (never read, parsed or hashed here: its size is printed); a sets file may
 then point at <host>/sealed/facts.jsonl. Gate-3's simple / advanced files and every Gate-2 path stay refused.
 
+--gate4-facts (Gate-4 acceptance --gate4, 2026-12-16): the same for <...>/gate4-sealed/facts.jsonl (never read, parsed or
+hashed here); a sets file may then point at <host>/sealed/g4_facts.jsonl (the launcher sends it under that name: Gate-3's
+facts.jsonl travels beside it). Every other gate4 path is refused, and neither option takes the other gate's file.
+
 Refused (exit 1, the reason on stderr; nothing names a question):
-  - a file under /data/<name>-sealed/ (the sealed sets live there), or whose path says gate2 / gate3 / sealed
-  - a .json / .jsonl member of a .tgz whose name says holdout / sealed / gate2 / gate3 / benchmark_v / dev_v5 /
+  - a file under /data/<name>-sealed/ (the sealed sets live there), or whose path says gate2 / gate3 / gate4 / sealed
+  - a .json / .jsonl member of a .tgz whose name says holdout / sealed / gate2 / gate3 / gate4 / benchmark_v / dev_v5 /
     mvp_dev.jsonl, except in engine.tgz, which must be `git archive` of the commit: every member there must be a file
     the commit tracks (its few historical holdout files are tracked repository files, not sealed sets)
   - a sets file (*.json outside a .tgz) that is not [["name", "<host>/engine/eval/..."], ...]
@@ -32,9 +36,9 @@ import tarfile
 from pathlib import Path
 
 SEALED_DIR = re.compile(r"^/data/[^/]+-sealed(/|$)")
-NAME_RX = re.compile(r"gate2|gate3|sealed", re.I)
-GATE_RX = re.compile(r"gate2|gate3", re.I)
-MEMBER_RX = re.compile(r"holdout|sealed|gate2|gate3|benchmark_v|dev_v5|mvp_dev\.jsonl", re.I)
+NAME_RX = re.compile(r"gate2|gate3|gate4|sealed", re.I)
+GATE_RX = re.compile(r"gate2|gate3|gate4", re.I)
+MEMBER_RX = re.compile(r"holdout|sealed|gate2|gate3|gate4|benchmark_v|dev_v5|mvp_dev\.jsonl", re.I)
 ARCHIVES = ("flow1_job.tgz", "engine.tgz", "upd1_index.tgz")
 
 
@@ -44,7 +48,7 @@ def tracked(commit: str, repo: Path) -> set[str]:
 
 
 def check(files: list[Path], commit: str, host: str, repo: Path, sealed_ok: dict[str, str] | None = None,
-          gate3_facts: str | None = None) -> list[str]:
+          gate3_facts: str | None = None, gate4_facts: str | None = None) -> list[str]:
     bad = []
     sealed_ok = sealed_ok or {}
     names = [f.name for f in files]
@@ -52,22 +56,29 @@ def check(files: list[Path], commit: str, host: str, repo: Path, sealed_ok: dict
     targets_exact = {f"{host}/sealed/{Path(p).name}" for p in sealed_ok}
     if gate3_facts:
         g3 = Path(gate3_facts)
-        if g3.name != "facts.jsonl" or g3.parent.name != "gate3-sealed" or re.search(r"gate2", gate3_facts, re.I):
+        if g3.name != "facts.jsonl" or g3.parent.name != "gate3-sealed" or re.search(r"gate2|gate4", gate3_facts, re.I):
             bad.append(f"{gate3_facts}: --gate3-facts is <...>/gate3-sealed/facts.jsonl only")
             gate3_facts = None
         else:
             targets_exact.add(f"{host}/sealed/facts.jsonl")
+    if gate4_facts:
+        g4 = Path(gate4_facts)
+        if g4.name != "facts.jsonl" or g4.parent.name != "gate4-sealed" or re.search(r"gate2|gate3", gate4_facts, re.I):
+            bad.append(f"{gate4_facts}: --gate4-facts is <...>/gate4-sealed/facts.jsonl only")
+            gate4_facts = None
+        else:
+            targets_exact.add(f"{host}/sealed/g4_facts.jsonl")
     if missing := [a for a in ARCHIVES if a not in names]:
         bad.append(f"archives missing from the list: {missing}")
     for f in files:
         real = str(f.resolve())
-        if gate3_facts and real == gate3_facts:
+        if (gate3_facts and real == gate3_facts) or (gate4_facts and real == gate4_facts):
             if not f.is_file():
                 bad.append(f"{f}: not a file")
             continue
         if real in sealed_ok:
             if GATE_RX.search(real) or GATE_RX.search(str(f)):
-                bad.append(f"{f}: the path names gate2 / gate3")
+                bad.append(f"{f}: the path names gate2 / gate3 / gate4")
             elif not f.is_file():
                 bad.append(f"{f}: not a file")
             elif hashlib.sha256(f.read_bytes()).hexdigest() != sealed_ok[real]:
@@ -77,7 +88,7 @@ def check(files: list[Path], commit: str, host: str, repo: Path, sealed_ok: dict
             bad.append(f"{f}: under a /data/*-sealed folder")
             continue
         if NAME_RX.search(real):
-            bad.append(f"{f}: the path names gate2 / gate3 / sealed")
+            bad.append(f"{f}: the path names gate2 / gate3 / gate4 / sealed")
             continue
         if not f.is_file():
             bad.append(f"{f}: not a file")
@@ -112,6 +123,7 @@ def main() -> int:
     ap.add_argument("--repo", type=Path, default=Path.cwd())
     ap.add_argument("--sealed-ok", action="append", default=[], metavar="PATH=SHA256")
     ap.add_argument("--gate3-facts", metavar="PATH", help="--gate3: the Gate-3 facts file allowed by its exact path")
+    ap.add_argument("--gate4-facts", metavar="PATH", help="--gate4: the Gate-4 facts file allowed by its exact path")
     ap.add_argument("files", nargs="+", type=Path)
     a = ap.parse_args()
     ok = {}
@@ -121,14 +133,18 @@ def main() -> int:
             ap.error(f"--sealed-ok is PATH=SHA256: {item}")
         ok[str(Path(path).resolve())] = sha
     g3 = str(Path(a.gate3_facts).resolve()) if a.gate3_facts else None
-    if bad := check(a.files, a.commit, a.host.rstrip("/"), a.repo, ok, g3):
+    g4 = str(Path(a.gate4_facts).resolve()) if a.gate4_facts else None
+    if bad := check(a.files, a.commit, a.host.rstrip("/"), a.repo, ok, g3, g4):
         print("upload refused:\n  " + "\n  ".join(bad), file=sys.stderr)
         return 1
     for f in a.files:
         print(f"upload: {f} ({f.stat().st_size} bytes)")
-    extra = f", {len(ok)} allowed sealed file(s) at their pinned sha256" if ok else ""
-    extra += ", the Gate-3 facts file at its exact path" if g3 else ""
-    print(f"upload check passed: {len(a.files)} files, no other /data/*-sealed path, no other gate2 / gate3 path, no sealed member{extra}")
+    listed = {str(f.resolve()) for f in a.files}
+    pinned = listed.intersection(ok)
+    extra = f", {len(pinned)} allowed sealed file(s) at their pinned sha256" if pinned else ""
+    extra += ", the Gate-3 facts file at its exact path" if g3 in listed else ""
+    extra += ", the Gate-4 facts file at its exact path" if g4 in listed else ""
+    print(f"upload check passed: {len(a.files)} files, no other /data/*-sealed path, no other gate2 / gate3 / gate4 path, no sealed member{extra}")
     return 0
 
 

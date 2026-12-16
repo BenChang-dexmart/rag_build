@@ -45,16 +45,40 @@ RD_USER = "s5rd"
 ITEMS = (("併發與穩定性", (("load", "passed"),), ""),
          ("登入、權限、限流", (("access", "passed"), ("rate_rollback", "rate_passed")), ""),
          ("稽核紀錄與客戶資料隔離", (("log", "passed"), ("isolation", "passed")), ""),
-         ("服務重啟與故障恢復（服務層）", (("drills", "passed"),), ""),
+         ("服務重啟與故障恢復（服務層）", (("drills", "recovery_passed"),), ""),
          ("重開機後恢復", (), "t48 units are started, not enabled at boot (install.sh default), and a reboot ends this "
                             "self-stopping job; no check"),
          ("版本回滾", (("rate_rollback", "rollback_passed"),), ""),
-         ("逾時與 LLM 不可用處理", (("drills", "passed"),), ""),
+         ("逾時與 LLM 不可用處理", (("drills", "timeout_passed"),), ""),
          ("GPU OOM", (), "no tool here makes CUDA run out of memory; no check"),
          ("轉人工流程", (("handoff", "passed"),), ""))
 
 
+class DrillClient:
+    """Prod-1 overrides only general to 2 s. A modeless ask now selects auto (240 s)."""
+
+    def __init__(self, client):
+        self.client = client
+
+    def post(self, path, *, json):
+        return self.client.post(path, json={"mode": "general", **json})
+
+
+def drill_checks(result: dict) -> dict:
+    """Split Prod-1 9c by S5 item, including when reading evidence from an earlier run."""
+    llm, worker, budget = (result.get(k, {}) for k in ("vllm_stop", "worker_kill", "over_budget"))
+    unavailable = (llm.get("http") == 503 and llm.get("status") == "error_llm" and llm.get("fixed_message") is True
+                   and llm.get("readyz_while_down") == 503 and llm.get("next_request_http") == 200)
+    return {"recovery_passed": unavailable and worker.get("next_request_http") == 200,
+            "timeout_passed": unavailable and [504, "error_timeout"] in budget.get("codes", [])
+            and budget.get("next_request_http") == 200}
+
+
 class S5(G.Session):
+    def client(self, user: str):
+        client = super().client(user)
+        return DrillClient(client) if getattr(self, "current", None) == "drills" else client
+
     def __init__(self, work: Path, host, end_ts: float, src: Path, hf_from: Path, llm_venv: Path):
         super().__init__(work, host, end_ts, src / "eval" / "mvp3_dev.jsonl", src / "eval" / "mvp3_dev.jsonl", src,
                          hf_from, llm_venv, src)
@@ -229,6 +253,8 @@ def verdicts(summary: dict, pub: Path) -> list[dict]:
     """One line per S5 item: PASS when every phase it rests on completed and passed, FAIL when one completed and did not
     pass or failed, UNTESTED (with the phases' state) when one was cut or not run."""
     res = {p: json.loads((pub / p / "result.json").read_text()) for p, _ in PLAN if (pub / p / "result.json").exists()}
+    if "drills" in res:
+        res["drills"].update(drill_checks(res["drills"]))
     out = []
     for item, checks, gap in ITEMS:
         state = {p: summary["phases"].get(p, "not run") for p, _ in checks}

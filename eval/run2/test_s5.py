@@ -6,6 +6,7 @@ import json
 import os
 import signal
 import sys
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -20,6 +21,40 @@ from deploy.tests.test_prod1_job import G, ShellHost  # noqa: E402
 from deploy.tests.test_t48 import FakeEngine, fake_resolve  # noqa: E402
 
 import s5  # noqa: E402
+
+
+class TestDrills(unittest.TestCase):
+    def test_run3_recovery_and_timeout_are_independent(self):
+        data = {"passed": False,
+                "vllm_stop": {"http": 503, "status": "error_llm", "fixed_message": True,
+                              "readyz_while_down": 503, "next_request_http": 200, "restart_total_s": 60.5},
+                "worker_kill": {"nrestarts": ["0", "1"], "next_request_http": 200, "restart_total_s": 28.1},
+                "over_budget": {"codes": [[200, "answer"]] * 3, "next_request_http": 200}}
+        with tempfile.TemporaryDirectory() as tmp:
+            pub = Path(tmp)
+            (pub / "drills").mkdir()
+
+            def results():
+                (pub / "drills/result.json").write_text(json.dumps(data))
+                return [r["verdict"] for r in s5.verdicts({"phases": {"drills": "complete"}}, pub)
+                        if "drills" in r["phases"]]
+
+            self.assertEqual(results(), ["PASS", "FAIL"])
+            data["over_budget"]["codes"] = [[504, "error_timeout"]]
+            self.assertEqual(results(), ["PASS", "PASS"])
+            data["worker_kill"]["next_request_http"] = 503
+            self.assertEqual(results(), ["FAIL", "PASS"])
+            data["vllm_stop"]["status"] = "error_internal"
+            self.assertEqual(results(), ["FAIL", "FAIL"])
+
+    def test_drill_asks_use_the_mode_with_the_two_second_budget(self):
+        session = object.__new__(s5.S5)
+        session.current = "drills"
+        with mock.patch.object(s5.G.Session, "client") as login:
+            session.client("regress").post("/api/ask", json={"question": "sample"})
+            self.assertEqual(login.return_value.post.call_args.kwargs["json"]["mode"], "general")
+            session.current = "load"
+            self.assertIs(session.client("regress"), login.return_value)
 
 
 class RateHost(ShellHost):
@@ -66,7 +101,7 @@ class TestS5OnTheShell(unittest.TestCase):
         s = Installed(d / "work", host, time.time() + minutes * 60, src, d, d)
         (s.priv / "creds.json").write_text(json.dumps(svc.pw))
         s.conf_path.write_text('{"web_port": 8800}')
-        with mock.patch.object(s5, "LOAD", ((1, 0.01), (2, 0.01))), mock.patch.object(G, "OPT", d):
+        with mock.patch.object(s5, "LOAD", ((1, 0.04), (2, 0.04))), mock.patch.object(G, "OPT", d):
             summary = s.run()
         return s, summary, s5.verdicts(summary, s.pub)
 
@@ -235,7 +270,7 @@ class TestMain(unittest.TestCase):
                 "--minutes", str(minutes), "--publish", str(self.pub)]
         with mock.patch.object(sys, "argv", argv), mock.patch.object(s5, "S5", Session), \
                 mock.patch.object(s5.G, "Host", lambda src, priv: self.host), \
-                mock.patch.object(s5, "LOAD", ((1, 0.01), (2, 0.01))), mock.patch.object(G, "OPT", d):
+                mock.patch.object(s5, "LOAD", ((1, 0.04), (2, 0.04))), mock.patch.object(G, "OPT", d):
             return s5.main()
 
     def test_a_stale_engine_copy_is_never_reused(self):

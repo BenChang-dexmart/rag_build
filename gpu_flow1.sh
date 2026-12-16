@@ -63,8 +63,10 @@ finish() {
     sleep 10
     kill -KILL -- "-$VPID" 2>/dev/null || kill -KILL "$VPID" 2>/dev/null
   fi
-  if [ -n "${FLOW1_RUN2:-}" ]; then  # GPU run 2: this boot's GPU memory log (gpu_up.sh), as it stands now
-    mkdir -p "$OUT/gpumem" && cp /home/ubuntu/gpumem_*.csv "$OUT/gpumem/" 2>>"$OUT/log/driver.out" || log 'gpumem_*.csv not copied'
+  if [ -n "${FLOW1_RUN2:-}${FLOW1_GATE3:-}" ]; then  # GPU run 2, Gate-3 / Gate-4 (PLAN 九-8): this boot's GPU memory log
+    # (gpu_up.sh), as it stands now; FLOW1_GPUMEM_SRC is for the CPU tests
+    mkdir -p "$OUT/gpumem" && cp "${FLOW1_GPUMEM_SRC:-/home/ubuntu}"/gpumem_*.csv "$OUT/gpumem/" 2>>"$OUT/log/driver.out" \
+      || log 'gpumem_*.csv not copied'
   fi
   if [ -s "$OUT/matrix.jsonl" ]; then  # the run writes it itself unless it was killed
     timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT" \
@@ -130,9 +132,10 @@ log "start: session $SESSION, deadline $DEADLINE, cap $CAP min, hard stop in ${L
 export PATH="${HOME:-/home/ubuntu}/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 \
   VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
   DEXRAG_MVP=3 DEXRAG_ROUTE=rule DEXRAG_TWIN=0 DEMO_MODEL_NAME=qwen3.6-27b-int4 DEMO_LLM_URL=http://127.0.0.1:8000
+[ -z "${FLOW1_GATE4:-}" ] || unset FLOW1_RUN3  # no C probe or rn mode in Gate-4
 unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT DEXRAG_S1 DEXRAG_ONESERIES DEXRAG_ROWNUM \
   FLOW1_ENC_DEVICE FLOW1_RR_DEVICE  # W2 unset = on, C unset = off, as shipped (Gate-4 prep 2026-12-16; C spec)
-[ -z "${FLOW1_RUN2:-}" ] || { unset DEXRAG_ROWPRINT DEXRAG_TRUTH1; export DEXRAG_ONESERIES=1; }  # GPU run 2: W1 off, W2 on
+[ -z "${FLOW1_RUN2:-}${FLOW1_GATE4:-}" ] || { unset DEXRAG_ROWPRINT DEXRAG_TRUTH1; export DEXRAG_ONESERIES=1; }  # run 2/3 and Gate-4: W1 off, W2 on
 # 1. the installed engine is the packed commit (changes nothing on the host; refused before the DEMO is touched)
 timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
   --manifest flow1_manifest.json --out "$OUT" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1 \
@@ -312,13 +315,13 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
         --engine "$FLOW1_ENGINE" "${ARGS[@]}" >>"$OUT/log/driver.out" 2>&1 || log "gate2 $name: summary.json not written"
     fi
   done
-  if [ -n "${FLOW1_RUN2:-}" ]; then  # S5 after the rows, on whatever time is left: 5 min kept for the finish, and
+  if [ -n "${FLOW1_RUN2:-}${FLOW1_GATE4:-}" ]; then  # S5 after the rows, on whatever time is left: 5 min kept for the finish, and
     # 6 more for s5.py's own finally after a TERM (units stop up to 300 s, results written, evidence copied)
     vllm_down
     S5MIN=$(( (END - $(date +%s)) / 60 - 5 - 6 ))
     S5MIN=$(( S5MIN < 0 ? 0 : S5MIN ))
     log "run2 S5: ${S5MIN} min (eval/run2/s5.py; the deploy shell installed from this engine)"
-    COMMIT=$(/home/ubuntu/rag/.venv-llm/bin/python -c 'import json; print(json.load(open("flow1_manifest.json"))["commit"])')
+    COMMIT=$(timeout 30s /home/ubuntu/rag/.venv-llm/bin/python -c 'import json; print(json.load(open("flow1_manifest.json"))["commit"])')
     ( cd "$FLOW1_ENGINE" && timeout --kill-after=360s "$(( S5MIN > 0 ? S5MIN * 60 : 60 ))s" /home/ubuntu/rag/.venv-llm/bin/python eval/run2/s5.py run \
         --work "$ROOT/s5" --engine "$FLOW1_ENGINE" --commit "$COMMIT" --minutes "$S5MIN" --publish "$OUT/s5" \
         </dev/null >>"$OUT/log/s5.out" 2>&1 ) || log "run2 S5: s5.py ended with status $? (out/s5/results.md; log/s5.out)"
