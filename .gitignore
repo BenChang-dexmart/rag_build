@@ -25,6 +25,7 @@ docs/engineering-confirm-v2.zip
 # local tool logs; source manual PDFs (same policy as tech file/*.pdf)
 .playwright-mcp/
 驅動器手冊/
+驅動器手冊-舊版-停用/
 
 # corpus_v3 update backup (2026-11-22): old gates/src/figs/waivers of the 9 revised manuals, local only
 corpus_v3/gates_bak_2026-11-22/

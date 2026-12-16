@@ -11,7 +11,8 @@
 - 不跳 milestone。需求不清楚時列為操作員決定，不自行補需求。
 - 每個 milestone 的流程：測試 → `rag-reviewer` 審核 → 審核原文存 `reviews/YYYY-MM-DD-<stage>.md` → 操作員決定。
 - 操作員 2026-10-25（「1B」）：Dense-2 → Rerank → Benchmark-4（新保留題）→ Gate 連跑，最後一次驗收，取代 10-24「我希望是每個Section驗收」；階段內的測試、審核、修正全自動；審核未通過先修好；標 PASSED 要操作員的話（2026-12-15 起品質判定由 claude_2 把關，見「品質把關」）。
-- 分工（操作員 2026-11-10「全使用claude工作 除非我特別指派」，取代 11-05）：主對話當 PM 不改產品程式；寫程式、看圖、出題都由 Claude agent 做（開發預設 Opus，難題 Fable，例行 `haiku-worker`）；`fable-planner` 卡關時決定下一步；`sealed-judge` 評封存題；`rag-reviewer` 驗證實作；Codex、agy 只在操作員點名時用；操作員決定過關標準（品質判定 2026-12-15 起由 claude_2 把關）。模型與規則見 `docs/COLLABORATION.md` 開頭「現行分工」。
+- 分工（操作員 2026-12-16「codex寫程式做事很厲害 你負責驗收就好 用codex gpt6.3 astra low就好」，取代下列 11-10 的開發分工）：寫程式、出題、資料修正都交 Codex（`codex:codex-rescue`，模型與 effort 由 `~/.codex/config.toml` 預設 `gpt-6.3-astra`／`low`），派工單照 `docs/CODEX_BRIEF.md`；Claude（主對話、`reviewer`、`rag-reviewer`、`sealed-judge`、盲評與二讀）只做驗收。
+- 舊分工（操作員 2026-11-10「全使用claude工作 除非我特別指派」，取代 11-05；開發部分已被上一條取代）：主對話當 PM 不改產品程式；寫程式、看圖、出題都由 Claude agent 做（開發預設 Opus，難題 Fable，例行 `haiku-worker`）；`fable-planner` 卡關時決定下一步；`sealed-judge` 評封存題；`rag-reviewer` 驗證實作；Codex、agy 只在操作員點名時用；操作員決定過關標準（品質判定 2026-12-15 起由 claude_2 把關）。模型與規則見 `docs/COLLABORATION.md` 開頭「現行分工」。
 - 回報操作員時分兩段：階段結果，以及審核原文。
 - 品質把關（操作員 2026-12-15「你負責把系統做好修好 後續我在處理上線的事情」「品質也是你來把關」）：claude_2 依 PLAN 第九節的固定門檻做品質判定（Go／Conditional Go／No-Go），不改門檻、不自己評分（評分只由 `sealed-judge`，報告經 `rag-reviewer`）；判定結果與依據交給操作員，上線事務（經費、試用人員、客戶、採購）由操作員處理。
 - 過關標準（門檻、通過規則、封存題使用）只有操作員能改；操作員 2026-11-23 將評分規則與規劃交給 claude_2（目標：功能足以上線的客服系統；定案記在 `docs/TASKS.md`「等你決定」，註明日期），PASSED 與花錢的事仍由操作員決定（2026-12-15 起品質判定改由 claude_2 把關，見上一條）；其他規格條文由操作員或卡關時的 Fable（`fable-planner`，操作員 2026-11-05）修改，都註明日期與理由；各階段的 Result 段是紀錄，claude_2 可直接更新（操作員 2026-10-24）。
@@ -22,6 +23,9 @@
 
 | 規則 | 由什麼強制 |
 |---|---|
+| 程式、題組、資料修正由 Codex 做，Claude 只驗收（操作員 12-16；12-15 兩次更正：「請codex」「codex修 claude審」） | `.claude/hooks/rag_guard.py`：Claude 對 rag 與 `/data/tmp/dx/` 的程式／題組檔 Edit／Write 一律擋下；用 12-15 Opus 改主目錄 `mvp4.py`、Sonnet 寫 `dev_noprod.jsonl` 兩個實例證明會擋 |
+| 派給 Codex 的工作單要一次說清楚（操作員 12-16） | 同一個 hook：`codex:codex-rescue` 的派工沒有引用 `docs/CODEX_BRIEF.md` 或缺 GOAL／FILES／ACCEPTANCE／CONSTRAINTS／DELIVER 任一段就擋；用 12-15 資料第 2 輪的舊派工單證明會擋 |
+| 手冊 PDF 只用現行版 `驅動器手冊2/`（12-15 三份派工單指向舊版） | 架構：舊資料夾改名 `驅動器手冊-舊版-停用/`，舊路徑不存在、照抄會直接失敗；`docs/CODEX_BRIEF.md` 環境事實第一條 |
 | GPU 開機前先確認 AWS 登入；東京缺貨時重試，不要人工一直重開 | `gpu_up.sh`（exit 2＝登入過期、1＝缺貨放棄）；用假 aws 重現 12-08 兩個實際失敗 |
 | 規格的驗收條件交出前，要先用現有答案鍵算過，確認有可能成立（12-08 C3） | 目前只有這條文字（判斷題）；之後補成腳本 |
 | 兩個模型做同一份報告時，各寫自己的檔名（`-claude`、`-codex`），合併稿另存 `-final` | 派工提示詞裡寫明路徑（12-08 Codex 覆蓋了 Claude 原稿；只發生一次，先不加檢查） |
