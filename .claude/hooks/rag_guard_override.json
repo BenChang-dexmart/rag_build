@@ -1,0 +1,8 @@
+[
+  {
+    "path_prefix": "/data/tmp/dx/cand2/",
+    "until": "2026-12-17T10:00:00+08:00",
+    "reason": "GPU run 2 preparation on candidate cand2 (brief = the Codex run2 prep brief); Codex usage limit reached",
+    "approved": "操作員 2026-12-16 10:4x「codex沒有用量了你替她做完」"
+  }
+]

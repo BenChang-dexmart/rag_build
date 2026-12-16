@@ -23,7 +23,7 @@
 
 | 規則 | 由什麼強制 |
 |---|---|
-| 程式、題組、資料修正由 Codex 做，Claude 只驗收（操作員 12-16；12-15 兩次更正：「請codex」「codex修 claude審」） | `.claude/hooks/rag_guard.py`：Claude 對 rag 與 `/data/tmp/dx/` 的程式／題組檔 Edit／Write 一律擋下；用 12-15 Opus 改主目錄 `mvp4.py`、Sonnet 寫 `dev_noprod.jsonl` 兩個實例證明會擋 |
+| 程式、題組、資料修正由 Codex 做，Claude 只驗收（操作員 12-16；12-15 兩次更正：「請codex」「codex修 claude審」） | `.claude/hooks/rag_guard.py`：Claude 對 rag 與 `/data/tmp/dx/` 的程式／題組檔 Edit／Write 一律擋下；用 12-15 Opus 改主目錄 `mvp4.py`、Sonnet 寫 `dev_noprod.jsonl` 兩個實例證明會擋。例外只能寫在 `.claude/hooks/rag_guard_override.json`（路徑前綴、到期時間、理由、操作員原話），過期自動失效 |
 | 派給 Codex 的工作單要一次說清楚（操作員 12-16） | 同一個 hook：`codex:codex-rescue` 的派工沒有引用 `docs/CODEX_BRIEF.md` 或缺 GOAL／FILES／ACCEPTANCE／CONSTRAINTS／DELIVER 任一段就擋；用 12-15 資料第 2 輪的舊派工單證明會擋 |
 | 手冊 PDF 只用現行版 `驅動器手冊2/`（12-15 三份派工單指向舊版） | 架構：舊資料夾改名 `驅動器手冊-舊版-停用/`，舊路徑不存在、照抄會直接失敗；`docs/CODEX_BRIEF.md` 環境事實第一條 |
 | GPU 開機前先確認 AWS 登入；東京缺貨時重試，不要人工一直重開 | `gpu_up.sh`（exit 2＝登入過期、1＝缺貨放棄）；用假 aws 重現 12-08 兩個實際失敗 |
