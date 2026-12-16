@@ -146,7 +146,10 @@ def table_line_hits(cl: dict) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run1", default="/data/Dexmart/rag/gpu_job/run1/out")
+    ap.add_argument("--baseline", type=Path, help="original per-claim replay including passage texts")
     a = ap.parse_args()
+    baseline = {(x["id"], x["n"]): x for x in json.loads(a.baseline.read_text())} if a.baseline else {}
+    groups, retired = collections.Counter(), set()
     rows = []
     for s in SETS:
         for line in Path(a.run1, s, "matrix.jsonl").read_text("utf-8").splitlines():
@@ -181,14 +184,31 @@ def main() -> int:
         if s1_path(r):
             c2["S1 path replies (W1 off there, unchanged)"] += 1
             continue
-        passages = [mvp4.passage(cid, by_id) for cid in fact["trace"]["chunk_ids"]]
+        passages = []
+        for cid in fact["trace"]["chunk_ids"]:
+            try:
+                passages.append(mvp4.passage(cid, by_id))
+            except KeyError:
+                if cid in by_id or cid.startswith("L"):
+                    raise
+                retired.add(cid)
         cls, sources = [], []
         for cl in kept(fact["claims"]):
             c2["kept claims"] += 1
             checked, why, ids = bind(question, cl, passages)
             cls.append(checked)
             sources.append(ids)
-            if not table_line_hits(cl):
+            if baseline:
+                old = baseline[r["id"], len(cls)]
+                assert old["cl"] == cl
+                if not old["table"]:
+                    continue
+                current = {p["chunk_id"]: p["text"] for p in passages}
+                group = ("no citation" if not old["ids"] else "unchanged" if all(
+                    current.get(k) == dict(old["ps"])[k] for k in old["ids"]) else "changed")
+                groups[group] += 1
+                groups[group + " matched"] += bool(checked.get("row"))
+            elif not table_line_hits(cl):
                 continue
             c2["table-row claims"] += 1
             if checked.get("row"):
@@ -353,7 +373,7 @@ def main() -> int:
     (HERE / "focus_ds2-001_ds3-018.json").write_text(json.dumps(focus, ensure_ascii=False, indent=1), "utf-8")
     switch(False)
 
-    summary = {"check1_switch_off": dict(c1), "check1_mismatch_ids": c1_bad,
+    summary = {"original_cohort": dict(groups), "retired": sorted(retired), "check1_switch_off": dict(c1), "check1_mismatch_ids": c1_bad,
                "check1_carried_over": carried, "check2_match": dict(c2),
                "check2_unmatched_reasons": dict(reasons), "check3_binding": dict(c3),
                "check3b_vs_lookup_v3": dict(c3b),

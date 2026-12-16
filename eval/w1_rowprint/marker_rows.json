@@ -2148,7 +2148,7 @@
  {
   "doc": "canopen-en",
   "page": 10,
-  "line": 168,
+  "line": 166,
   "source_row": "| 580h + Node-ID | 0 | 8 | scs = 3 | x | m | Reserved |",
   "markers": [
    [
@@ -2161,7 +2161,7 @@
  {
   "doc": "canopen-en",
   "page": 11,
-  "line": 228,
+  "line": 226,
   "source_row": "| 600h + Node-ID | 0 | 8 | ccs = 2 | x | m | Reserved |",
   "markers": [
    [
@@ -2174,7 +2174,7 @@
  {
   "doc": "canopen-en",
   "page": 16,
-  "line": 514,
+  "line": 512,
   "source_row": "| 0601<br>0000h | Unsupported access to an object. |",
   "markers": [
    [
@@ -2187,7 +2187,7 @@
  {
   "doc": "canopen-en",
   "page": 20,
-  "line": 636,
+  "line": 634,
   "source_row": "| RPDO：<br>1400h：RPDO1<br>1401h：RPDO2<br>…<br>15FFh：RPDO512<br>1800h：TPDO1<br>1801h：TPDO2<br>…<br>19FFh：TPDO512 | 04h | Reserved |  |",
   "markers": [
    [
@@ -2200,7 +2200,7 @@
  {
   "doc": "canopen-en",
   "page": 28,
-  "line": 954,
+  "line": 952,
   "source_row": "| Content | EMCY Error Code L | EMCY Error Code H | Error Register | Reserved | Reserved | Reserved | M1 Alarm Code | M2 Alarm Code |",
   "markers": [
    [
@@ -2221,7 +2221,7 @@
  {
   "doc": "canopen-en",
   "page": 29,
-  "line": 1020,
+  "line": 1018,
   "source_row": "| 6 | Reserved ( always 0 ) |  |",
   "markers": [
    [
@@ -2234,7 +2234,7 @@
  {
   "doc": "canopen-en",
   "page": 34,
-  "line": 1180,
+  "line": 1178,
   "source_row": "| 0000h | Reserved |",
   "markers": [
    [
@@ -2247,7 +2247,7 @@
  {
   "doc": "canopen-en",
   "page": 34,
-  "line": 1182,
+  "line": 1180,
   "source_row": "| 0260h to 0FFFh | Reserved |",
   "markers": [
    [
@@ -2260,7 +2260,7 @@
  {
   "doc": "canopen-en",
   "page": 34,
-  "line": 1188,
+  "line": 1186,
   "source_row": "| C000h to FFFFh | Reserved |",
   "markers": [
    [
@@ -2273,7 +2273,7 @@
  {
   "doc": "canopen-en",
   "page": 37,
-  "line": 1290,
+  "line": 1288,
   "source_row": "| 1000h | Device type | 00h | Read Only | unsigned 32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -2286,7 +2286,7 @@
  {
   "doc": "canopen-en",
   "page": 37,
-  "line": 1296,
+  "line": 1294,
   "source_row": "| 1006h | Communication cycle period (unit: us) | 00h | Read Only | unsigned 32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -2299,7 +2299,7 @@
  {
   "doc": "canopen-en",
   "page": 37,
-  "line": 1297,
+  "line": 1295,
   "source_row": "| 1007h | Synchronous window length (unit: us) | 00h | Read Only | unsigned 32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -2312,7 +2312,7 @@
  {
   "doc": "canopen-en",
   "page": 38,
-  "line": 1305,
+  "line": 1303,
   "source_row": "| 100Ch | Guard time (unit: ms) | 00h | Read Only | unsigned 16 | 0000h | Reserved |",
   "markers": [
    [
@@ -2325,7 +2325,7 @@
  {
   "doc": "canopen-en",
   "page": 38,
-  "line": 1306,
+  "line": 1304,
   "source_row": "| 100Dh | Life time factor (unit: ms) | 00h | Read Only | unsigned 8 | 00h | Reserved |",
   "markers": [
    [
@@ -2338,7 +2338,7 @@
  {
   "doc": "canopen-en",
   "page": 39,
-  "line": 1332,
+  "line": 1330,
   "source_row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1<br>RPDO2<br>RPDO3<br>RPDO4 | 04h | Read Only | unsigned8 | 00h | Reserved |",
   "markers": [
    [
@@ -2351,7 +2351,7 @@
  {
   "doc": "canopen-en",
   "page": 40,
-  "line": 1344,
+  "line": 1342,
   "source_row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1<br>TPDO2<br>TPDO3<br>TPDO4 | 04h | Read Only | unsigned8 | 00h | Reserved |",
   "markers": [
    [
@@ -2364,7 +2364,7 @@
  {
   "doc": "canopen-en",
   "page": 55,
-  "line": 1848,
+  "line": 1834,
   "source_row": "| 1000h | Device type | 00h | Read Only | unsigned 32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -2377,7 +2377,7 @@
  {
   "doc": "canopen-en",
   "page": 55,
-  "line": 1854,
+  "line": 1840,
   "source_row": "| 1006h | Communication cycle period (unit: us) | 00h | Read Only | unsigned 32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -2390,7 +2390,7 @@
  {
   "doc": "canopen-en",
   "page": 55,
-  "line": 1855,
+  "line": 1841,
   "source_row": "| 1007h | Synchronous window length (unit: us) | 00h | Read Only | unsigned 32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -2403,7 +2403,7 @@
  {
   "doc": "canopen-en",
   "page": 55,
-  "line": 1859,
+  "line": 1845,
   "source_row": "| 100Ch | Guard time (unit: ms) | 00h | Read Only | unsigned 16 | 0000h | Reserved |",
   "markers": [
    [
@@ -2416,7 +2416,7 @@
  {
   "doc": "canopen-en",
   "page": 56,
-  "line": 1864,
+  "line": 1850,
   "source_row": "| 100Dh | Life time factor (unit: ms) | 00h | Read Only | unsigned 8 | 00h | Reserved |",
   "markers": [
    [
@@ -2429,7 +2429,7 @@
  {
   "doc": "canopen-en",
   "page": 57,
-  "line": 1886,
+  "line": 1872,
   "source_row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1<br>RPDO2<br>RPDO3<br>RPDO4 | 04h | Read Only | unsigned8 | 00h | Reserved |",
   "markers": [
    [
@@ -2442,7 +2442,7 @@
  {
   "doc": "canopen-en",
   "page": 58,
-  "line": 1898,
+  "line": 1884,
   "source_row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1<br>TPDO2<br>TPDO3<br>TPDO4 | 04h | Read Only | unsigned8 | 00h | Reserved |",
   "markers": [
    [
@@ -2455,7 +2455,7 @@
  {
   "doc": "canopen-en",
   "page": 62,
-  "line": 2003,
+  "line": 1989,
   "source_row": "| 1000h | Device type | 00h | Read Only | unsigned32 | 00000000h | Reserved. |",
   "markers": [
    [
@@ -2468,7 +2468,7 @@
  {
   "doc": "canopen-en",
   "page": 62,
-  "line": 2004,
+  "line": 1990,
   "source_row": "| 1001h | Error register | 00h | Read Only | unsigned8 | 00h | ErrorRegister = error_reg_m0 \\| error_reg_m1 (error_reg_m1 is reserved for BVP) |",
   "markers": [
    [
@@ -2481,7 +2481,7 @@
  {
   "doc": "canopen-en",
   "page": 62,
-  "line": 2005,
+  "line": 1991,
   "source_row": "| 1002h | Manufacturer status register | 00h | Read Only | unsigned32 | 00000707h | Byte0 = Motor State M1, Byte1 = Motor State M2 (Motor State M2 is reserved for BVP) |",
   "markers": [
    [
@@ -2494,7 +2494,7 @@
  {
   "doc": "canopen-en",
   "page": 62,
-  "line": 2009,
+  "line": 1995,
   "source_row": "| 1006h | Communication cycle period (unit:us) | 00h | Read Only | unsigned32 | 00000000h | Reserved. |",
   "markers": [
    [
@@ -2507,7 +2507,7 @@
  {
   "doc": "canopen-en",
   "page": 62,
-  "line": 2010,
+  "line": 1996,
   "source_row": "| 1007h | Synchronous windows length (unit:us) | 00h | Read Only | unsigned32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -2520,7 +2520,7 @@
  {
   "doc": "canopen-en",
   "page": 63,
-  "line": 2018,
+  "line": 2004,
   "source_row": "| 100Ch | Guard time (unit:ms) | 00h | Read Only | unsigned16 | 0000h | Reserved |",
   "markers": [
    [
@@ -2533,7 +2533,7 @@
  {
   "doc": "canopen-en",
   "page": 63,
-  "line": 2019,
+  "line": 2005,
   "source_row": "| 100Dh | Life time factor (unit:ms) | 00h | Read Only | unsigned8 | 00h | Reserved |",
   "markers": [
    [
@@ -2546,7 +2546,7 @@
  {
   "doc": "canopen-en",
   "page": 64,
-  "line": 2054,
+  "line": 2040,
   "source_row": "| 1400h | RPDO1 parameter | 04h | Read Only | unsigned8 | 00h | Reserved. |",
   "markers": [
    [
@@ -2559,7 +2559,7 @@
  {
   "doc": "canopen-en",
   "page": 64,
-  "line": 2055,
+  "line": 2041,
   "source_row": "| 1401h | RPDO2 parameter | 04h | Read Only | unsigned8 | 00h | Reserved. |",
   "markers": [
    [
@@ -2572,7 +2572,7 @@
  {
   "doc": "canopen-en",
   "page": 64,
-  "line": 2056,
+  "line": 2042,
   "source_row": "| 1402h | RPDO3 parameter | 04h | Read Only | unsigned8 | 00h | Reserved. |",
   "markers": [
    [
@@ -2585,7 +2585,7 @@
  {
   "doc": "canopen-en",
   "page": 64,
-  "line": 2057,
+  "line": 2043,
   "source_row": "| 1403h | RPDO4 parameter | 04h | Read Only | unsigned8 | 00h | Reserved. |",
   "markers": [
    [
@@ -2598,7 +2598,7 @@
  {
   "doc": "canopen-en",
   "page": 65,
-  "line": 2090,
+  "line": 2076,
   "source_row": "| 1800h | TPDO1 parameter | 04h | Read Only | unsigned8 | 00h | Reserved. |",
   "markers": [
    [
@@ -2611,7 +2611,7 @@
  {
   "doc": "canopen-en",
   "page": 65,
-  "line": 2091,
+  "line": 2077,
   "source_row": "| 1801h | TPDO2 parameter | 04h | Read Only | unsigned8 | 00h | Reserved. |",
   "markers": [
    [
@@ -2624,7 +2624,7 @@
  {
   "doc": "canopen-en",
   "page": 65,
-  "line": 2092,
+  "line": 2078,
   "source_row": "| 1802h | TPDO3 parameter | 04h | Read Only | unsigned8 | 00h | Reserved. |",
   "markers": [
    [
@@ -2637,7 +2637,7 @@
  {
   "doc": "canopen-en",
   "page": 65,
-  "line": 2093,
+  "line": 2079,
   "source_row": "| 1803h | TPDO4 parameter | 04h | Read Only | unsigned8 | 00h | Reserved. |",
   "markers": [
    [
@@ -2650,7 +2650,7 @@
  {
   "doc": "canopen-en",
   "page": 66,
-  "line": 2126,
+  "line": 2112,
   "source_row": "| 1601h | RPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |",
   "markers": [
    [
@@ -2667,7 +2667,7 @@
  {
   "doc": "canopen-en",
   "page": 66,
-  "line": 2127,
+  "line": 2113,
   "source_row": "| 1601h | RPDO2 Mapping<br>Reserved for BVP. | 01h | Read/Write | unsigned32 | 30520108h | Reserved for BVP. Index = 3052h, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive CMD |",
   "markers": [
    [
@@ -2684,7 +2684,7 @@
  {
   "doc": "canopen-en",
   "page": 66,
-  "line": 2128,
+  "line": 2114,
   "source_row": "| 1601h | RPDO2 Mapping | 02h | Read/Write | unsigned32 | 30520210h | Reserved for BVP. Index = 3052h, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive Data1 |",
   "markers": [
    [
@@ -2697,7 +2697,7 @@
  {
   "doc": "canopen-en",
   "page": 66,
-  "line": 2129,
+  "line": 2115,
   "source_row": "| 1601h | RPDO2 Mapping | 03h | Read/Write | unsigned32 | 30520310h | Reserved for BVP. Index = 3052h, Sub-Index = 03h, Size = 16Bits, M2: MultiDrive Data2 |",
   "markers": [
    [
@@ -2710,7 +2710,7 @@
  {
   "doc": "canopen-en",
   "page": 66,
-  "line": 2138,
+  "line": 2124,
   "source_row": "| 1602h | RPDO3 Mapping | 03h | Read/Write | unsigned32 | 303F1110h | Reserved for BVP. Index = 303Fh, Sub-Index = 11h, Size = 16Bits, M2: Digital Speed 0 |",
   "markers": [
    [
@@ -2723,7 +2723,7 @@
  {
   "doc": "canopen-en",
   "page": 67,
-  "line": 2151,
+  "line": 2137,
   "source_row": "| 1603h | RPDO4 Mapping | 03h | Read/Write | unsigned32 | 305C0108h | Reserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD |",
   "markers": [
    [
@@ -2736,7 +2736,7 @@
  {
   "doc": "canopen-en",
   "page": 67,
-  "line": 2152,
+  "line": 2138,
   "source_row": "| 1603h | RPDO4 Mapping | 04h | Read/Write | unsigned32 | 305C0210h | Reserved for BVP. Index = 305Ch, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive-Lite Data |",
   "markers": [
    [
@@ -2749,7 +2749,7 @@
  {
   "doc": "canopen-en",
   "page": 67,
-  "line": 2166,
+  "line": 2152,
   "source_row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |",
   "markers": [
    [
@@ -2766,7 +2766,7 @@
  {
   "doc": "canopen-en",
   "page": 67,
-  "line": 2167,
+  "line": 2153,
   "source_row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 01h | Read/Write | unsigned32 | 304A0108h | Reserved for BVP. Index = 304Ah, Sub-Index = 01h, Size = 8Bits, M2: Motor State |",
   "markers": [
    [
@@ -2783,7 +2783,7 @@
  {
   "doc": "canopen-en",
   "page": 67,
-  "line": 2168,
+  "line": 2154,
   "source_row": "| 1A01h | TPDO2 Mapping | 02h | Read/Write | unsigned32 | 304A0208h | Reserved for BVP. Index = 304Ah, Sub-Index = 02h, Size = 8Bits, M2: Alarm Code |",
   "markers": [
    [
@@ -2796,7 +2796,7 @@
  {
   "doc": "canopen-en",
   "page": 67,
-  "line": 2169,
+  "line": 2155,
   "source_row": "| 1A01h | TPDO2 Mapping | 03h | Read/Write | unsigned32 | 304A0510h | Reserved for BVP. Index = 304Ah, Sub-Index = 05h, Size = 16Bits, M2: Current Speed |",
   "markers": [
    [
@@ -2809,7 +2809,7 @@
  {
   "doc": "canopen-en",
   "page": 67,
-  "line": 2170,
+  "line": 2156,
   "source_row": "| 1A01h | TPDO2 Mapping | 04h | Read/Write | unsigned32 | 304A1610h | Reserved for BVP. Index = 304Ah, Sub-Index = 16h, Size = 16Bits, M2: Current Encoder Index |",
   "markers": [
    [
@@ -2822,7 +2822,7 @@
  {
   "doc": "canopen-en",
   "page": 68,
-  "line": 2175,
+  "line": 2161,
   "source_row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 05h | Read/Write | unsigned32 | 304A1710h | Reserved for BVP. Index = 304Ah, Sub-Index = 17h, Size = 16Bits, M2: Current Encoder Pos |",
   "markers": [
    [
@@ -2839,7 +2839,7 @@
  {
   "doc": "canopen-en",
   "page": 68,
-  "line": 2182,
+  "line": 2168,
   "source_row": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 304A0910h | Reserved for BVP. Index = 304Ah, Sub-Index = 09h, Size = 16Bits, M2: Duty |",
   "markers": [
    [
@@ -2852,7 +2852,7 @@
  {
   "doc": "canopen-en",
   "page": 68,
-  "line": 2183,
+  "line": 2169,
   "source_row": "| 1A02h | TPDO3 Mapping | 04h | Read/Write | unsigned32 | 304A0A10h | Reserved for BVP. Index = 304Ah, Sub-Index = 0Ah, Size = 16Bits, M2: Shunt I |",
   "markers": [
    [
@@ -2865,7 +2865,7 @@
  {
   "doc": "canopen-en",
   "page": 69,
-  "line": 2215,
+  "line": 2201,
   "source_row": "| 1601h | RPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |",
   "markers": [
    [
@@ -2882,7 +2882,7 @@
  {
   "doc": "canopen-en",
   "page": 69,
-  "line": 2216,
+  "line": 2202,
   "source_row": "| 1601h | RPDO2 Mapping<br>Reserved for BVP. | 01h | Read/Write | unsigned32 | 305C0108h | Reserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD |",
   "markers": [
    [
@@ -2899,7 +2899,7 @@
  {
   "doc": "canopen-en",
   "page": 69,
-  "line": 2217,
+  "line": 2203,
   "source_row": "| 1601h | RPDO2 Mapping | 02h | Read/Write | unsigned32 | 305C0210h | Reserved for BVP. Index = 305Ch, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive-Lite Data |",
   "markers": [
    [
@@ -2912,7 +2912,7 @@
  {
   "doc": "canopen-en",
   "page": 69,
-  "line": 2227,
+  "line": 2213,
   "source_row": "| 1602h | RPDO3 Mapping | 03h | Read/Write | unsigned32 | 303F1110h | Reserved for BVP. Index = 303Fh, Sub-Index = 11h, Size = 16Bits, M2: Digital Speed 0 |",
   "markers": [
    [
@@ -2925,7 +2925,7 @@
  {
   "doc": "canopen-en",
   "page": 70,
-  "line": 2240,
+  "line": 2226,
   "source_row": "| 1603h | RPDO4 Mapping | 03h | Read/Write | unsigned32 | 305C0108h | Reserved for BVP. Index = 305Ch, Sub-Index = 01h, Size = 8Bits, M2: MultiDrive-Lite CMD |",
   "markers": [
    [
@@ -2938,7 +2938,7 @@
  {
   "doc": "canopen-en",
   "page": 70,
-  "line": 2241,
+  "line": 2227,
   "source_row": "| 1603h | RPDO4 Mapping | 04h | Read/Write | unsigned32 | 305C0210h | Reserved for BVP. Index = 305Ch, Sub-Index = 02h, Size = 16Bits, M2: MultiDrive-Lite Data |",
   "markers": [
    [
@@ -2951,7 +2951,7 @@
  {
   "doc": "canopen-en",
   "page": 70,
-  "line": 2255,
+  "line": 2241,
   "source_row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 00h | Read/Write | unsigned8 | 00h | Reserved for BVP. Number of Entries. The highest Sub-Index supported. |",
   "markers": [
    [
@@ -2968,7 +2968,7 @@
  {
   "doc": "canopen-en",
   "page": 70,
-  "line": 2256,
+  "line": 2242,
   "source_row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 01h | Read/Write | unsigned32 | 304A0108h | Reserved for BVP. Index = 304Ah, Sub-Index = 01h, Size = 8Bits, M2: Motor State |",
   "markers": [
    [
@@ -2985,7 +2985,7 @@
  {
   "doc": "canopen-en",
   "page": 70,
-  "line": 2257,
+  "line": 2243,
   "source_row": "| 1A01h | TPDO2 Mapping | 02h | Read/Write | unsigned32 | 304A0208h | Reserved for BVP. Index = 304Ah, Sub-Index = 02h, Size = 8Bits, M2: Alarm Code |",
   "markers": [
    [
@@ -2998,7 +2998,7 @@
  {
   "doc": "canopen-en",
   "page": 70,
-  "line": 2258,
+  "line": 2244,
   "source_row": "| 1A01h | TPDO2 Mapping | 03h | Read/Write | unsigned32 | 304A0510h | Reserved for BVP. Index = 304Ah, Sub-Index = 05h, Size = 16Bits, M2: Current Speed |",
   "markers": [
    [
@@ -3011,7 +3011,7 @@
  {
   "doc": "canopen-en",
   "page": 70,
-  "line": 2259,
+  "line": 2245,
   "source_row": "| 1A01h | TPDO2 Mapping | 04h | Read/Write | unsigned32 | 304A0A10h | Reserved for BVP. Index = 304Ah, Sub-Index = 0Ah, Size = 16Bits, M2: Shunt I |",
   "markers": [
    [
@@ -3024,7 +3024,7 @@
  {
   "doc": "canopen-en",
   "page": 71,
-  "line": 2265,
+  "line": 2251,
   "source_row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 05h | Read/Write | unsigned32 | 304A1310h | Reserved for BVP. Index = 304Ah, Sub-Index = 13h, Size = 16Bits, M2: Hall Cnt |",
   "markers": [
    [
@@ -3041,7 +3041,7 @@
  {
   "doc": "canopen-en",
   "page": 71,
-  "line": 2266,
+  "line": 2252,
   "source_row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 06h | Read/Write | unsigned32 | 00000000h |  |",
   "markers": [
    [
@@ -3054,7 +3054,7 @@
  {
   "doc": "canopen-en",
   "page": 71,
-  "line": 2267,
+  "line": 2253,
   "source_row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 07h | Read/Write | unsigned32 | 00000000h |  |",
   "markers": [
    [
@@ -3067,7 +3067,7 @@
  {
   "doc": "canopen-en",
   "page": 71,
-  "line": 2268,
+  "line": 2254,
   "source_row": "| 1A01h | TPDO2 Mapping<br>Reserved for BVP. | 08h | Read/Write | unsigned32 | 00000000h |  |",
   "markers": [
    [
@@ -3080,7 +3080,7 @@
  {
   "doc": "canopen-en",
   "page": 71,
-  "line": 2272,
+  "line": 2258,
   "source_row": "| 1A02h | TPDO3 Mapping | 03h | Read/Write | unsigned32 | 304A0910h | Reserved for BVP. Index = 304Ah, Sub-Index = 09h, Size = 16Bits, M2: Duty |",
   "markers": [
    [
@@ -3093,7 +3093,7 @@
  {
   "doc": "canopen-en",
   "page": 71,
-  "line": 2273,
+  "line": 2259,
   "source_row": "| 1A02h | TPDO3 Mapping | 04h | Read/Write | unsigned32 | 304A0A10h | Reserved for BVP. Index = 304Ah, Sub-Index = 0Ah, Size = 16Bits, M2: Shunt I |",
   "markers": [
    [
@@ -3106,7 +3106,7 @@
  {
   "doc": "canopen-en",
   "page": 74,
-  "line": 2346,
+  "line": 2332,
   "source_row": "| 304Ah | M2 : Monitor Data<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 20h | Number of Entries. The highest Sub-Index supported. |",
   "markers": [
    [
@@ -3119,7 +3119,7 @@
  {
   "doc": "canopen-en",
   "page": 74,
-  "line": 2347,
+  "line": 2333,
   "source_row": "| 304Ah | M2 : Monitor Data<br>Reserved for BVP. | 01h ~ 20h | Read Only | unsigned16 | XXXXh | Sub-Index 01h map to Data1<br>( Modbus Address 0x4A00 ) |",
   "markers": [
    [
@@ -3132,7 +3132,7 @@
  {
   "doc": "canopen-en",
   "page": 74,
-  "line": 2359,
+  "line": 2345,
   "source_row": "| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |",
   "markers": [
    [
@@ -3145,7 +3145,7 @@
  {
   "doc": "canopen-en",
   "page": 74,
-  "line": 2360,
+  "line": 2346,
   "source_row": "| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 01h | Write Only | signed16 | 0000h | M2: MultiDrive CMD |",
   "markers": [
    [
@@ -3158,7 +3158,7 @@
  {
   "doc": "canopen-en",
   "page": 74,
-  "line": 2361,
+  "line": 2347,
   "source_row": "| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 02h | Write Only | signed16 | 0000h | M2: MultiDrive Data1 |",
   "markers": [
    [
@@ -3171,7 +3171,7 @@
  {
   "doc": "canopen-en",
   "page": 74,
-  "line": 2362,
+  "line": 2348,
   "source_row": "| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 03h | Write Only | signed16 | 0000h | M2: MultiDrive Data2 |",
   "markers": [
    [
@@ -3184,7 +3184,7 @@
  {
   "doc": "canopen-en",
   "page": 74,
-  "line": 2366,
+  "line": 2352,
   "source_row": "| 305Ch | Multi-Drive Lite: M2<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |",
   "markers": [
    [
@@ -3197,7 +3197,7 @@
  {
   "doc": "canopen-en",
   "page": 74,
-  "line": 2367,
+  "line": 2353,
   "source_row": "| 305Ch | Multi-Drive Lite: M2<br>Reserved for BVP. | 01h | Write Only | signed16 | 0000h | M2: MultiDrive-Lite CMD |",
   "markers": [
    [
@@ -3210,7 +3210,7 @@
  {
   "doc": "canopen-en",
   "page": 74,
-  "line": 2368,
+  "line": 2354,
   "source_row": "| 305Ch | Multi-Drive Lite: M2<br>Reserved for BVP. | 02h | Write Only | signed16 | 0000h | M2: MultiDrive-Lite Data |",
   "markers": [
    [
@@ -3223,7 +3223,7 @@
  {
   "doc": "canopen-en",
   "page": 75,
-  "line": 2388,
+  "line": 2374,
   "source_row": "| 1000h | Device type | 00h | Read Only | unsigned 32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -3236,7 +3236,7 @@
  {
   "doc": "canopen-en",
   "page": 75,
-  "line": 2394,
+  "line": 2380,
   "source_row": "| 1006h | Communication cycle period (unit: us) | 00h | Read Only | unsigned 32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -3249,7 +3249,7 @@
  {
   "doc": "canopen-en",
   "page": 75,
-  "line": 2395,
+  "line": 2381,
   "source_row": "| 1007h | Synchronous window length (unit: us) | 00h | Read Only | unsigned 32 | 00000000h | Reserved |",
   "markers": [
    [
@@ -3262,7 +3262,7 @@
  {
   "doc": "canopen-en",
   "page": 76,
-  "line": 2404,
+  "line": 2390,
   "source_row": "| 100Ch | Guard time (unit: ms) | 00h | Read Only | unsigned 16 | 0000h | Reserved |",
   "markers": [
    [
@@ -3275,7 +3275,7 @@
  {
   "doc": "canopen-en",
   "page": 76,
-  "line": 2405,
+  "line": 2391,
   "source_row": "| 100Dh | Life time factor (unit: ms) | 00h | Read Only | unsigned 8 | 00h | Reserved |",
   "markers": [
    [
@@ -3288,7 +3288,7 @@
  {
   "doc": "canopen-en",
   "page": 77,
-  "line": 2429,
+  "line": 2415,
   "source_row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 Communication number<br>RPDO2 Communication number<br>RPDO3 Communication number<br>RPDO4 Communication number | 04h | Read Only | unsigned8 | 00h | Reserved |",
   "markers": [
    [
@@ -3301,7 +3301,7 @@
  {
   "doc": "canopen-en",
   "page": 78,
-  "line": 2442,
+  "line": 2428,
   "source_row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 Communication number<br>TPDO2 Communication number<br>TPDO3 Communication number<br>TPDO4 Communication number | 04h | Read Only | unsigned8 | 00h | Reserved |",
   "markers": [
    [
@@ -3314,7 +3314,7 @@
  {
   "doc": "canopen-en",
   "page": 91,
-  "line": 2785,
+  "line": 2771,
   "source_row": "| 0(Speed)<br>1(Duty)<br>2(MultiCMD)<br>3(Reserved) | MultiCMD PDO Mapping |  |",
   "markers": [
    [
@@ -3327,7 +3327,7 @@
  {
   "doc": "canopen-en",
   "page": 111,
-  "line": 3593,
+  "line": 3579,
   "source_row": "| 60A8h | SI unit position (SI PositionUnit) | Unsigned32(ro) | DefinitionUse PositionUnit | Bit 0-7: Reserved(00h)<br>Bit 8-15: 00h<br>Bit 16-23: Unit Code (01h=m)<br>Bit 24-31: Before (FDh=10⁻³)<br>- Example: mm → FD 01 00 00 |",
   "markers": [
    [
@@ -3340,7 +3340,7 @@
  {
   "doc": "canopen-en",
   "page": 111,
-  "line": 3594,
+  "line": 3580,
   "source_row": "| 60A9h | SI unit velocity (SI VelocityUnit) | Unsigned32(ro) | DefinitionUse VelocityUnit | Bit 0-7: Reserved(00h)<br>Bit 8-15: 03h=s<br>Bit 16-23: Unit Code (01h=m)<br>Bit 24-31: Before (FDh=10⁻³)<br>- Example: mm/s → FD 01 03 00 |",
   "markers": [
    [
@@ -3353,7 +3353,7 @@
  {
   "doc": "canopen-en",
   "page": 111,
-  "line": 3595,
+  "line": 3581,
   "source_row": "| 60AAh | SI unit acceleration (SI AccelerationUnit) | Unsigned32(ro) | DefinitionUse AccelerationUnit | Bit 0-7: Reserved(00h)<br>Bit 8-15: 57h=s²<br>Bit 16-23: Unit Code (01h=m)<br>Bit 24-31: Before (FDh=10⁻³)<br>- Example: mm/s² → FD 01 57 00 |",
   "markers": [
    [
@@ -3366,7 +3366,7 @@
  {
   "doc": "canopen-en",
   "page": 116,
-  "line": 3778,
+  "line": 3764,
   "source_row": "| 60F2h | Positioning option code (select Code) | Unsigned16(rw) | Control Behavior select Setting | bit 0-1: Relative<br>00 = Relative BeforetimesTarget<br>01 = Relative Position demand<br>10 = Relative Position actual<br>bit 2-3: i.e. moreBehavior(Not supported)<br>00 = i.e.<br>01 = To oldTargetAfter combinenew<br>bit 4-5:<br>00 = Standard<br>01 = To After motion<br>10 = canconnect newSetting motion<br>bit 6-7: rotationAxisdirectiondirection (Not supported)<br>00 = Standard (can>360°)<br>01 = Onlynegativedirection<br>10 = Onlypositivedirection<br>11 = most |",
   "markers": [
    [
@@ -3379,7 +3379,7 @@
  {
   "doc": "canopen-en",
   "page": 123,
-  "line": 4042,
+  "line": 4028,
   "source_row": "| 1 | 1 | X | Reserved |",
   "markers": [
    [
@@ -3392,7 +3392,7 @@
  {
   "doc": "canopen-en",
   "page": 130,
-  "line": 4254,
+  "line": 4240,
   "source_row": "| 6098h | Homing method (direction) | Integer8(rw) | SelectionUse direction | ValueRange：<br>0: direction<br>1~37: Standarddirection<br>itsother: Reserved |",
   "markers": [
    [
@@ -3596,27 +3596,27 @@
   "doc": "canopen-zh",
   "page": 41,
   "line": 1169,
-  "source_row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
+  "source_row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
   "markers": [
    [
     "reserved",
     "保留"
    ]
   ],
-  "printed_zh": "9.2.1 PDO Setting（DEV 系列｜第 9 章 DEV OD）｜Index=1400h 1401h 1402h 1403h｜Description=RPDO1 通訊參數 RPDO2 通訊參數 RPDO3 通訊參數 RPDO4 通訊參數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 41 頁）\n保留"
+  "printed_zh": "9.2.1 PDO Setting（DEV 系列｜第 9 章 DEV OD）｜Index=1400h 1401h 1402h 1403h｜Description=RPDO1 通訊参數 RPDO2 通訊参數 RPDO3 通訊参數 RPDO4 通訊参數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 41 頁）\n保留"
  },
  {
   "doc": "canopen-zh",
   "page": 42,
   "line": 1182,
-  "source_row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
+  "source_row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
   "markers": [
    [
     "reserved",
     "保留"
    ]
   ],
-  "printed_zh": "9.2.1 PDO Setting（DEV 系列｜第 9 章 DEV OD）｜Index=1800h 1801h 1802h 1803h｜Description=TPDO1 通訊參數 TPDO2 通訊參數 TPDO3 通訊參數 TPDO4 通訊參數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 42 頁）\n保留"
+  "printed_zh": "9.2.1 PDO Setting（DEV 系列｜第 9 章 DEV OD）｜Index=1800h 1801h 1802h 1803h｜Description=TPDO1 通訊参數 TPDO2 通訊参數 TPDO3 通訊参數 TPDO4 通訊参數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 42 頁）\n保留"
  },
  {
   "doc": "canopen-zh",
@@ -3687,27 +3687,27 @@
   "doc": "canopen-zh",
   "page": 60,
   "line": 1715,
-  "source_row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
+  "source_row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
   "markers": [
    [
     "reserved",
     "保留"
    ]
   ],
-  "printed_zh": "12.2.1 PDO Setting（M0X 系列（對應型號待確認）｜第 12 章 M0X OD）｜Index=1400h 1401h 1402h 1403h｜Description=RPDO1 通訊參數 RPDO2 通訊參數 RPDO3 通訊參數 RPDO4 通訊參數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 60 頁）\n保留"
+  "printed_zh": "12.2.1 PDO Setting（M0X 系列（對應型號待確認）｜第 12 章 M0X OD）｜Index=1400h 1401h 1402h 1403h｜Description=RPDO1 通訊参數 RPDO2 通訊参數 RPDO3 通訊参數 RPDO4 通訊参數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 60 頁）\n保留"
  },
  {
   "doc": "canopen-zh",
   "page": 61,
   "line": 1727,
-  "source_row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
+  "source_row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
   "markers": [
    [
     "reserved",
     "保留"
    ]
   ],
-  "printed_zh": "12.2.1 PDO Setting（M0X 系列（對應型號待確認）｜第 12 章 M0X OD）｜Index=1800h 1801h 1802h 1803h｜Description=TPDO1 通訊參數 TPDO2 通訊參數 TPDO3 通訊參數 TPDO4 通訊參數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 61 頁）\n保留"
+  "printed_zh": "12.2.1 PDO Setting（M0X 系列（對應型號待確認）｜第 12 章 M0X OD）｜Index=1800h 1801h 1802h 1803h｜Description=TPDO1 通訊参數 TPDO2 通訊参數 TPDO3 通訊参數 TPDO4 通訊参數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 61 頁）\n保留"
  },
  {
   "doc": "canopen-zh",
@@ -4699,14 +4699,14 @@
   "doc": "canopen-zh",
   "page": 81,
   "line": 2219,
-  "source_row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊參數<br>TPDO2 通訊參數<br>TPDO3 通訊參數<br>TPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
+  "source_row": "| 1800h<br>1801h<br>1802h<br>1803h | TPDO1 通訊参數<br>TPDO2 通訊参數<br>TPDO3 通訊参數<br>TPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
   "markers": [
    [
     "reserved",
     "保留"
    ]
   ],
-  "printed_zh": "14.2.1 PDO Setting（OMSX 系列｜第 14 章 OMSX OD）｜Index=1800h 1801h 1802h 1803h｜Description=TPDO1 通訊參數 TPDO2 通訊參數 TPDO3 通訊參數 TPDO4 通訊參數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 81 頁）\n保留"
+  "printed_zh": "14.2.1 PDO Setting（OMSX 系列｜第 14 章 OMSX OD）｜Index=1800h 1801h 1802h 1803h｜Description=TPDO1 通訊参數 TPDO2 通訊参數 TPDO3 通訊参數 TPDO4 通訊参數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 81 頁）\n保留"
  },
  {
   "doc": "canopen-zh",
@@ -5866,7 +5866,7 @@
   "doc": "dev-com-en",
   "page": 27,
   "line": 801,
-  "source_row": "| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 64767[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |",
+  "source_row": "| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 64767[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535，DEV 通訊手冊（中 p26／英 p27）印 64767] | C | S/D/P |",
   "markers": [
    [
     "reserved",
@@ -6611,7 +6611,7 @@
   "doc": "dev-com-zh",
   "page": 24,
   "line": 680,
-  "source_row": "| 05-12 ~<br>05-14 | 保留 | 050Bh ~<br>050Dh | 410Bh ~<br>410Dh | 保留 | - | - | - |",
+  "source_row": "| 05-12 ~ | 保留 | 050Bh ~ | 410Bh ~ | 保留 | - | - | - |",
   "markers": [
    [
     "reserved",
@@ -6622,24 +6622,7 @@
     "保留"
    ]
   ],
-  "printed_zh": "3.4.4 保護參數（DEV 產品手冊）｜ID 號=05-12 ~ 05-14｜名稱=保留｜寄存器 (hex) / EEP=050Bh ~ 050Dh｜寄存器 (hex) / RAM=410Bh ~ 410Dh｜描述=保留｜預設=-｜生效=-｜模式=-（DEV 驅動器通訊說明書，第 24 頁）\n保留\n保留"
- },
- {
-  "doc": "dev-com-zh",
-  "page": 25,
-  "line": 685,
-  "source_row": "| 05-12 ~<br>05-14 | 保留 | 050Bh ~<br>050Dh | 410Bh ~<br>410Dh | 保留 | - | - | - |",
-  "markers": [
-   [
-    "reserved",
-    "保留"
-   ],
-   [
-    "reserved",
-    "保留"
-   ]
-  ],
-  "printed_zh": "3.4.4 保護參數（DEV 產品手冊）｜ID 號=05-12 ~ 05-14｜名稱=保留｜寄存器 (hex) / EEP=050Bh ~ 050Dh｜寄存器 (hex) / RAM=410Bh ~ 410Dh｜描述=保留｜預設=-｜生效=-｜模式=-（DEV 驅動器通訊說明書，第 25 頁）\n保留\n保留"
+  "printed_zh": "3.4.4 保護參數（DEV 產品手冊）｜ID 號=05-12 ~｜名稱=保留｜寄存器 (hex) / EEP=050Bh ~｜寄存器 (hex) / RAM=410Bh ~｜描述=保留｜預設=-｜生效=-｜模式=-（DEV 驅動器通訊說明書，第 24 頁）\n保留\n保留"
  },
  {
   "doc": "dev-com-zh",
@@ -6688,7 +6671,7 @@
   "doc": "dev-com-zh",
   "page": 26,
   "line": 715,
-  "source_row": "| 06-16 | 輸入作動邏輯 | 060Fh | 420Fh | 設定輸入功能作動(ON)的邏輯，設定值轉化為 2進位制後，每個 bit 對應一個輸入作動邏輯。<br>Bit 0: X0 作動邏輯<br>Bit 1: X1 作動邏輯<br>Bit 2: A0X 作動邏輯<br>Bit 3: A1X 作動邏輯<br>Bit 4: XH0 作動邏輯<br>Bit 5: XH1 作動邏輯<br>Bit 6: XH2 作動邏輯<br>Bit 7: XH3 作動邏輯<br>Bit 8: STO1<br>Bit 9: STO2<br>Bit 10~ 15:保留 | 64767[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |",
+  "source_row": "| 06-16 | 輸入作動邏輯 | 060Fh | 420Fh | 設定輸入功能作動(ON)的邏輯，設定值轉化為 2進位制後，每個 bit 對應一個輸入作動邏輯。<br>Bit 0: X0 作動邏輯<br>Bit 1: X1 作動邏輯<br>Bit 2: A0X 作動邏輯<br>Bit 3: A1X 作動邏輯<br>Bit 4: XH0 作動邏輯<br>Bit 5: XH1 作動邏輯<br>Bit 6: XH2 作動邏輯<br>Bit 7: XH3 作動邏輯<br>Bit 8: STO1<br>Bit 9: STO2<br>Bit 10~ 15:保留 | 64767[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535，DEV 通訊手冊（中 p26／英 p27）印 64767] | C | S/D/P |",
   "markers": [
    [
     "reserved",
@@ -6850,7 +6833,7 @@
  {
   "doc": "dev-um-en",
   "page": 8,
-  "line": 327,
+  "line": 326,
   "source_row": "| 9 | A1X | Analog input1 | M2 speed control | 10 | YH0 | High speed digital output YH0 | Reserved |",
   "markers": [
    [
@@ -6863,7 +6846,7 @@
  {
   "doc": "dev-um-en",
   "page": 8,
-  "line": 329,
+  "line": 328,
   "source_row": "| 13 | 5V | 5V (For I/O) | - | 14 | YH2 | High speed digital output YH2 | Reserved |",
   "markers": [
    [
@@ -6876,7 +6859,7 @@
  {
   "doc": "dev-um-en",
   "page": 8,
-  "line": 333,
+  "line": 332,
   "source_row": "| 21 | XH1+ | Differential input XH1.<br>Connect to XH1- when use SINK connection. | Reserved | 22 | XH3+ | Differential input XH3.<br>Connect to XH3- when use SINK connection. | ALM-RST |",
   "markers": [
    [
@@ -6889,7 +6872,7 @@
  {
   "doc": "dev-um-en",
   "page": 8,
-  "line": 334,
+  "line": 333,
   "source_row": "| 23 | XH1- | Differential input XH1.<br>Connect to XH1- when use SINK connection. | Reserved | 24 | XH3- | Differential input XH3.<br>Connect to XH3- when use SINK connection. | ALM-RST |",
   "markers": [
    [
@@ -6902,8 +6885,8 @@
  {
   "doc": "dev-um-en",
   "page": 11,
-  "line": 615,
-  "source_row": "| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |",
+  "line": 614,
+  "source_row": "| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535，DEV 通訊手冊（中 p26／英 p27）印 64767] | C | S/D/P |",
   "markers": [
    [
     "reserved",
@@ -6915,7 +6898,7 @@
  {
   "doc": "dev-um-en",
   "page": 14,
-  "line": 716,
+  "line": 715,
   "source_row": "| 06-23 ~ 06-28 | Reserved | 0616h ~ 061Bh | 4216h ~ 421Bh | Reserved | - | - | - |",
   "markers": [
    [
@@ -6932,7 +6915,7 @@
  {
   "doc": "dev-um-en",
   "page": 14,
-  "line": 720,
+  "line": 719,
   "source_row": "| 06-32 | Output logic | 061Fh | 421Fh | Set the logic for output terminals, where each bit corresponds to an output logic.<br>Bit 0: Y0 logic<br>Bit 1: Y1 logic<br>Bit 2: Y2 (YH0) logic<br>Bit 3: Y3 (YH1) logic<br>Bit 4: Y4 (YH2) logic<br>Bit 5: Y5 (YH3) logic<br>Bit 6 ~ 15: Reserved | 65535 | C | S/D/P |",
   "markers": [
    [
@@ -6945,7 +6928,7 @@
  {
   "doc": "dev-um-en",
   "page": 28,
-  "line": 1423,
+  "line": 1422,
   "source_row": "| 21 | Communication error | RS232 or RS485 communication timeout. The parameter setup value exceeds its limit or the communication command was not supported. |",
   "markers": [
    [
@@ -7037,7 +7020,7 @@
   "doc": "dev-um-zh",
   "page": 12,
   "line": 552,
-  "source_row": "| 06-16 | 輸入作動邏輯 | 060Fh | 420Fh | 設定輸入端子的邏輯，每一位對應一個輸入邏輯。<br>0：開路/高電平有效，1：閉路/低電平有效<br>Bit 0：X0邏輯<br>Bit 1：X1邏輯<br>Bit 2：X2 (A0X) 邏輯<br>Bit 3：X3 (A1X) 邏輯<br>Bit 4：X4 (XH0) 邏輯<br>Bit 5：X5 (XH1) 邏輯<br>Bit 6：X6 (XH2) 邏輯<br>Bit 7：X7 (XH3) 邏輯 | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |",
+  "source_row": "| 06-16 | 輸入作動邏輯 | 060Fh | 420Fh | 設定輸入端子的邏輯，每一位對應一個輸入邏輯。<br>0：開路/高電平有效，1：閉路/低電平有效<br>Bit 0：X0邏輯<br>Bit 1：X1邏輯<br>Bit 2：X2 (A0X) 邏輯<br>Bit 3：X3 (A1X) 邏輯<br>Bit 4：X4 (XH0) 邏輯<br>Bit 5：X5 (XH1) 邏輯<br>Bit 6：X6 (XH2) 邏輯<br>Bit 7：X7 (XH3) 邏輯 | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535，DEV 通訊手冊（中 p26／英 p27）印 64767] | C | S/D/P |",
   "markers": [
    [
     "reserved",
@@ -7092,7 +7075,7 @@
  {
   "doc": "ev-com-en",
   "page": 12,
-  "line": 381,
+  "line": 377,
   "source_row": "| 0001h | 02 | 0 to 2 | Reserved | - | - |",
   "markers": [
    [
@@ -7105,7 +7088,7 @@
  {
   "doc": "ev-com-en",
   "page": 12,
-  "line": 388,
+  "line": 384,
   "source_row": "| 0006h | 07 | 0 to 2 | Reserved | - | - |",
   "markers": [
    [
@@ -7118,7 +7101,7 @@
  {
   "doc": "ev-com-en",
   "page": 12,
-  "line": 396,
+  "line": 392,
   "source_row": "| 000Ah | 11 | 0/2 | Reserved | - | - |",
   "markers": [
    [
@@ -7131,7 +7114,7 @@
  {
   "doc": "ev-com-en",
   "page": 12,
-  "line": 400,
+  "line": 396,
   "source_row": "| 000Bh | 12 | 1/2 | Reserved | - | - |",
   "markers": [
    [
@@ -7144,7 +7127,7 @@
  {
   "doc": "ev-com-en",
   "page": 13,
-  "line": 407,
+  "line": 403,
   "source_row": "| 000Ch | 13 | 2 | Reserved | - | - |",
   "markers": [
    [
@@ -7157,7 +7140,7 @@
  {
   "doc": "ev-com-en",
   "page": 13,
-  "line": 409,
+  "line": 405,
   "source_row": "| 000Dh | 14 | 0/2 | Reserved | - | - |",
   "markers": [
    [
@@ -7170,7 +7153,7 @@
  {
   "doc": "ev-com-en",
   "page": 13,
-  "line": 412,
+  "line": 408,
   "source_row": "| 000Eh | 15 | 0/2 | Reserved | - | - |",
   "markers": [
    [
@@ -7183,7 +7166,7 @@
  {
   "doc": "ev-com-en",
   "page": 13,
-  "line": 415,
+  "line": 411,
   "source_row": "| 000Fh | 16 | 0/2 | Reserved | - | - |",
   "markers": [
    [
@@ -7196,7 +7179,7 @@
  {
   "doc": "ev-com-en",
   "page": 15,
-  "line": 458,
+  "line": 454,
   "source_row": "| 460Eh | Reserved | NA | NA |",
   "markers": [
    [
@@ -7209,7 +7192,7 @@
  {
   "doc": "ev-com-en",
   "page": 15,
-  "line": 461,
+  "line": 457,
   "source_row": "| 4611h | Reserved | NA | NA |",
   "markers": [
    [
@@ -7222,7 +7205,7 @@
  {
   "doc": "ev-com-en",
   "page": 37,
-  "line": 1170,
+  "line": 1169,
   "source_row": "| 21 | Communication error | The parameter setup value exceeds its limit or the communication command was not supported. |",
   "markers": [
    [
@@ -7456,7 +7439,7 @@
  {
   "doc": "ev-um",
   "page": 15,
-  "line": 1147,
+  "line": 1056,
   "source_row": "|06-16|I/O 作動邏輯|每個 bit 對應一個 I/O 作動邏輯設定。<br>Bit 說明<br>0 X1 作動邏輯<br>1 X2 作動邏輯<br>2 X3 作動邏輯<br>3 X4 作動邏輯<br>4 X5(XH)作動邏輯<br>5 AOI1 作動邏輯<br>6 AOI2 作動邏輯<br>7 AOI3 作動邏輯<br>8 Y1 作動邏輯<br>9 Y2 作動邏輯<br>10 YH 作動邏輯<br>11 OUT1 作動邏輯<br>12 OUT 2 作動邏輯<br>13 ~15 保留|0: 作動(ON)準位為不導通<br>「ON」 = 不導通<br>「OFF」 = 導通<br>1: 作動(ON)準位為導通<br>「ON」 = 導通<br>「OFF」 = 不導通|65535|",
   "markers": [
    [
@@ -7469,7 +7452,7 @@
  {
   "doc": "ev-um",
   "page": 28,
-  "line": 2400,
+  "line": 2275,
   "source_row": "|09-16|090Fh|RS-485 通訊設定|RS-485 訊號與協定設定<br>通訊物理層設定 Bit field<br>Bit 說明<br>0 1 Parity<br>2 Stop bit<br>3 Data<br>4 例外應答格式<br>5~15 保留|Parity:<br>0(00b): None<br>1(01b): Odd<br>2(10b): Even<br>Stop Bits:<br>0: 1 bit<br>1: 2 bits<br>Data Bits:<br>0: 8 bits<br>1: 7 bits|0|",
   "markers": [
    [
@@ -7482,7 +7465,7 @@
  {
   "doc": "ev-um",
   "page": 39,
-  "line": 3108,
+  "line": 2983,
   "source_row": "|09-16|RS-485 通訊設定|RS-485 訊號與協定設定<br>通訊物理層設定 Bit field<br>Bit 說明<br>0 1 Parity<br>0(00b): None<br>1(01b): Odd<br>2(10b): Even<br>2 Stop Bits<br>0: 1 bit 1: 2 bits<br>3 Data Bits<br>0: 8 bits 1: 7 bits<br>4 例外應答格式<br>0:特殊 1:標準<br>5 ~ 15 保留|0|",
   "markers": [
    [
@@ -7495,7 +7478,7 @@
  {
   "doc": "ev-um",
   "page": 41,
-  "line": 3286,
+  "line": 3161,
   "source_row": "|01h|88h|不正確功能|功能碼不正確(不支援)，無法執行。|",
   "markers": [
    [
@@ -7508,7 +7491,7 @@
  {
   "doc": "ev-um",
   "page": 41,
-  "line": 3287,
+  "line": 3162,
   "source_row": "|02h|88h|不正確資料位址|資料位址不正確(不支援)，無法執行。|",
   "markers": [
    [
@@ -7521,7 +7504,7 @@
  {
   "doc": "ev-um",
   "page": 45,
-  "line": 3676,
+  "line": 3551,
   "source_row": "|0001h|02|0 ~ 2|保留|-|-|",
   "markers": [
    [
@@ -7534,7 +7517,7 @@
  {
   "doc": "ev-um",
   "page": 45,
-  "line": 3683,
+  "line": 3558,
   "source_row": "|0006h|07|0 ~ 2|保留|-|-|",
   "markers": [
    [
@@ -7547,7 +7530,7 @@
  {
   "doc": "ev-um",
   "page": 46,
-  "line": 3696,
+  "line": 3571,
   "source_row": "|000Ah|11|0/2|保留|-|-|",
   "markers": [
    [
@@ -7560,7 +7543,7 @@
  {
   "doc": "ev-um",
   "page": 46,
-  "line": 3700,
+  "line": 3575,
   "source_row": "|000Bh|12|1/2|保留|-|-|",
   "markers": [
    [
@@ -7573,7 +7556,7 @@
  {
   "doc": "ev-um",
   "page": 46,
-  "line": 3703,
+  "line": 3578,
   "source_row": "|000Ch|13|2|保留|-|-|",
   "markers": [
    [
@@ -7586,7 +7569,7 @@
  {
   "doc": "ev-um",
   "page": 46,
-  "line": 3705,
+  "line": 3580,
   "source_row": "|000Dh|14|0/2|保留|-|-|",
   "markers": [
    [
@@ -7599,7 +7582,7 @@
  {
   "doc": "ev-um",
   "page": 46,
-  "line": 3708,
+  "line": 3583,
   "source_row": "|000Eh|15|0/2|保留|-|-|",
   "markers": [
    [
@@ -7612,7 +7595,7 @@
  {
   "doc": "ev-um",
   "page": 46,
-  "line": 3711,
+  "line": 3586,
   "source_row": "|000Fh|16|0/2|保留|-|-|",
   "markers": [
    [
@@ -7625,7 +7608,7 @@
  {
   "doc": "ev-um",
   "page": 47,
-  "line": 3747,
+  "line": 3622,
   "source_row": "|460Eh|保留|-|-|",
   "markers": [
    [
@@ -7638,7 +7621,7 @@
  {
   "doc": "ev-um",
   "page": 47,
-  "line": 3750,
+  "line": 3625,
   "source_row": "|4611h|保留|-|-|",
   "markers": [
    [
@@ -7651,7 +7634,7 @@
  {
   "doc": "ev-um",
   "page": 50,
-  "line": 3866,
+  "line": 3741,
   "source_row": "|06-16<br>(060Fh)|I/O 作動邏輯|設定輸入與輸出功能作動(ON)的邏輯，將設定值轉化為 2 進位制後，每個 bit 對應一個 I/O 作動邏輯設定 。|Bit 說明<br>0 X1 作動邏輯<br>1 X2 作動邏輯<br>2 X3 作動邏輯<br>3 X4 作動邏輯<br>4 X5(XH) 作動邏輯<br>5 AOI1 作動邏輯<br>6 AOI2 作動邏輯<br>7 AOI3 作動邏輯<br>8 Y1 作動邏輯<br>9 Y2 作動邏輯<br>10 YH 作動邏輯<br>11 OUT1 作動邏輯<br>12 OUT 2 作動邏輯<br>13 ~15 保留<br>0: 作動(ON)邏輯為不導通<br>「ON」= 不導通<br>「OFF」= 導通<br>1: 作動(ON)邏輯為導通<br>「ON」= 導通<br>「OFF」= 不導通|65535|C|O|O|O|",
   "markers": [
    [
@@ -7664,7 +7647,7 @@
  {
   "doc": "ev-um",
   "page": 53,
-  "line": 3943,
+  "line": 3818,
   "source_row": "|09-16<br>(090Fh)|RS-485 通訊設定|RS-485 訊號與協定設定<br>通訊物理層設定 Bit field|Bit 說明<br>0<br>1 Parity<br>0(00b): None<br>1(01b): Odd<br>2(10b): Even<br>2 Stop Bits<br>0: 1 bit<br>1: 2 bits<br>3 Data Bits<br>0: 8 bits<br>1: 7 bits<br>4 例外應答格式<br>0:特殊<br>1:標準<br>5 ~ 15 保留|0|D|O|O|",
   "markers": [
    [
@@ -7677,7 +7660,7 @@
  {
   "doc": "ev-um",
   "page": 54,
-  "line": 3980,
+  "line": 3855,
   "source_row": "|閃爍 21 次|21|通訊指令錯誤|設定參數超出範圍。通訊指令不支援。|O|O|",
   "markers": [
    [

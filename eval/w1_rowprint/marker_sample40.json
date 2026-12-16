@@ -31,16 +31,20 @@
   },
   {
    "doc": "dev-um-en",
-   "page": 11,
-   "line": 615,
-   "source_row": "| 06-16 | Input logic | 060Fh | 420Fh | Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active<br>Bit 0: X0 logic<br>Bit 1: X1 logic<br>Bit 2: X2 (A0X) logic<br>Bit 3: X3 (A1X) logic<br>Bit 4: X4 (XH0) logic<br>Bit 5: X5 (XH1) logic<br>Bit 6: X6 (XH2) logic<br>Bit 7: X7 (XH3) logic<br>Bit 8: X8 (STO1) logic<br>Bit 9: X9 (STO2) logic<br>Bit 10~ 15: Reserved | 65535[手冊不一致：06-16 預設值 DEV 使用手冊（中 p12／英 p11）印 65535（FFFFh），DEV 通訊手冊（中 p26／英 p27）印 64767（FCFFh，bit 8、9 即 STO1、STO2 為 0）；待工程部確認] | C | S/D/P |",
+   "page": 14,
+   "line": 715,
+   "source_row": "| 06-23 ~ 06-28 | Reserved | 0616h ~ 061Bh | 4216h ~ 421Bh | Reserved | - | - | - |",
    "markers": [
     [
      "reserved",
-     "Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active Bit 0: X0 logic Bit 1: X1 logic Bit 2: X2 (A0X) logic Bit 3: X3 (A1X) logic Bit 4: X4 (XH0) logic Bit 5: X5 (XH1) logic Bit 6: X6 (XH2) logic Bit 7: X7 (XH3) logic Bit 8: X8 (STO1) logic Bit 9: X9 (STO2) logic Bit 10~ 15: Reserved"
+     "Reserved"
+    ],
+    [
+     "reserved",
+     "Reserved"
     ]
    ],
-   "printed_zh": "3.5.1 Digital input parameters（DEV 產品手冊）｜ID=06-16｜Field name=Input logic｜Register (hex) EEP=060Fh｜Register (hex) RAM=420Fh｜Description=Set the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active Bit 0: X0 logic Bit 1: X1 logic Bit 2: X2 (A0X) logic Bit 3: X3 (A1X) logic Bit 4: X4 (XH0) logic Bit 5: X5 (XH1) logic Bit 6: X6 (XH2) logic Bit 7: X7 (XH3) logic Bit 8: X8 (STO1) logic Bit 9: X9 (STO2) logic Bit 10~ 15: Reserved｜Default=65535｜Eff.=C｜Mode=S/D/P（DEV Series Dual Channel Motor Drive User Manual，第 11 頁）\nSet the logic for input terminals, where each bit corresponds to an input logic. 0: open-circuit/high-active, 1: closed-circuit/low-active Bit 0: X0 logic Bit 1: X1 logic Bit 2: X2 (A0X) logic Bit 3: X3 (A1X) logic Bit 4: X4 (XH0) logic Bit 5: X5 (XH1) logic Bit 6: X6 (XH2) logic Bit 7: X7 (XH3) logic Bit 8: X8 (STO1) logic Bit 9: X9 (STO2) logic Bit 10~ 15: Reserved"
+   "printed_zh": "3.6.1 Digital output paremeters（DEV 產品手冊）｜ID=06-23 ~ 06-28｜Field name=Reserved｜Register (hex) EEP=0616h ~ 061Bh｜Register (hex) RAM=4216h ~ 421Bh｜Description=Reserved｜Default=-｜Eff.=-｜Mode=-（DEV Series Dual Channel Motor Drive User Manual，第 14 頁）\nReserved\nReserved"
   },
   {
    "doc": "canopen-zh",
@@ -58,28 +62,28 @@
   {
    "doc": "ev-ss-en",
    "page": 8,
-   "line": 472,
-   "source_row": "| 1 | N.C. | Reserved. | - | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |",
+   "line": 478,
+   "source_row": "| 7 | N.C. | Reserved. | - | Connector Info.: 12-pin (male), 3.00mm pitch<br>Mating Connector: 12-pin (female), 3.00mm pitch [Optional] |",
    "markers": [
     [
      "reserved",
      "Reserved."
     ]
    ],
-   "printed_zh": "CN6 Feedback Connector（EV 產品手冊）｜Pin=1｜Name=N.C.｜Description=Reserved.｜I/O=-｜Connector=Connector Info.: 12-pin (male), 3.00mm pitch Mating Connector: 12-pin (female), 3.00mm pitch [Optional]（EV Series(E02) BLDC Motor Drive Datasheet，第 8 頁）\nReserved."
+   "printed_zh": "CN6 Feedback Connector（EV 產品手冊）｜Pin=7｜Name=N.C.｜Description=Reserved.｜I/O=-｜Connector=Connector Info.: 12-pin (male), 3.00mm pitch Mating Connector: 12-pin (female), 3.00mm pitch [Optional]（EV Series(E02) BLDC Motor Drive Datasheet，第 8 頁）\nReserved."
   },
   {
-   "doc": "ev-ss-zh",
-   "page": 10,
-   "line": 800,
-   "source_row": "| 閃爍 21 次 | 21 | 通訊指令錯誤 | 設定參數超出範圍。通訊指令不支援。 |",
+   "doc": "ev-um",
+   "page": 15,
+   "line": 1056,
+   "source_row": "|06-16|I/O 作動邏輯|每個 bit 對應一個 I/O 作動邏輯設定。<br>Bit 說明<br>0 X1 作動邏輯<br>1 X2 作動邏輯<br>2 X3 作動邏輯<br>3 X4 作動邏輯<br>4 X5(XH)作動邏輯<br>5 AOI1 作動邏輯<br>6 AOI2 作動邏輯<br>7 AOI3 作動邏輯<br>8 Y1 作動邏輯<br>9 Y2 作動邏輯<br>10 YH 作動邏輯<br>11 OUT1 作動邏輯<br>12 OUT 2 作動邏輯<br>13 ~15 保留|0: 作動(ON)準位為不導通<br>「ON」 = 不導通<br>「OFF」 = 導通<br>1: 作動(ON)準位為導通<br>「ON」 = 導通<br>「OFF」 = 不導通|65535|",
    "markers": [
     [
-     "unsupported",
-     "設定參數超出範圍。通訊指令不支援。"
+     "reserved",
+     "每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留"
     ]
    ],
-   "printed_zh": "ALM LED（EV 產品手冊）｜LED 狀態=閃爍 21 次｜錯誤碼=21｜保護功能=通訊指令錯誤｜說明=設定參數超出範圍。通訊指令不支援。（EV 系列直流無刷馬達驅動器 產品規格書，第 10 頁）\n設定參數超出範圍。通訊指令不支援。"
+   "printed_zh": "3.8. 輸出入信號作動準位（EV 產品手冊）｜ID=06-16｜名稱=I/O 作動邏輯｜內容=每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留｜設定範圍=0: 作動(ON)準位為不導通 「ON」 = 不導通 「OFF」 = 導通 1: 作動(ON)準位為導通 「ON」 = 導通 「OFF」 = 不導通｜初始值=65535（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 15 頁）\n每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留"
   },
   {
    "doc": "canopen-zh",
@@ -97,15 +101,15 @@
   {
    "doc": "ev-um",
    "page": 46,
-   "line": 3696,
-   "source_row": "|000Ah|11|0/2|保留|-|-|",
+   "line": 3575,
+   "source_row": "|000Bh|12|1/2|保留|-|-|",
    "markers": [
     [
      "reserved",
      "保留"
     ]
    ],
-   "printed_zh": "10.3.1. Dynamic Data（EV 產品手冊）｜寄存器位址 Hex=000Ah｜ID=11｜09-11 設定=0/2｜名稱=保留｜內容=-｜範圍=-（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 46 頁）\n保留"
+   "printed_zh": "10.3.1. Dynamic Data（EV 產品手冊）｜寄存器位址 Hex=000Bh｜ID=12｜09-11 設定=1/2｜名稱=保留｜內容=-｜範圍=-（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 46 頁）\n保留"
   },
   {
    "doc": "bvp-com-zh",
@@ -127,7 +131,7 @@
   {
    "doc": "canopen-en",
    "page": 76,
-   "line": 2404,
+   "line": 2390,
    "source_row": "| 100Ch | Guard time (unit: ms) | 00h | Read Only | unsigned 16 | 0000h | Reserved |",
    "markers": [
     [
@@ -156,16 +160,16 @@
   },
   {
    "doc": "lc1-com",
-   "page": 9,
-   "line": 360,
-   "source_row": "| 0009h | 10 | 2 | 保留 | - | - |",
+   "page": 10,
+   "line": 370,
+   "source_row": "| 000Bh | 12 | 1 | 保留 | - | - |",
    "markers": [
     [
      "reserved",
      "保留"
     ]
    ],
-   "printed_zh": "3.3.1 Dynamic data（LC1 產品手冊）｜寄存器 (hex)=0009h｜ID=10｜09-17 設定=2｜名稱=保留｜內容=-｜範圍=-（LC1 驅動器通訊說明書，第 9 頁）\n保留"
+   "printed_zh": "3.3.1 Dynamic data（LC1 產品手冊）｜寄存器 (hex)=000Bh｜ID=12｜09-17 設定=1｜名稱=保留｜內容=-｜範圍=-（LC1 驅動器通訊說明書，第 10 頁）\n保留"
   },
   {
    "doc": "canopen-zh",
@@ -196,15 +200,15 @@
   {
    "doc": "ev-um",
    "page": 46,
-   "line": 3708,
-   "source_row": "|000Eh|15|0/2|保留|-|-|",
+   "line": 3586,
+   "source_row": "|000Fh|16|0/2|保留|-|-|",
    "markers": [
     [
      "reserved",
      "保留"
     ]
    ],
-   "printed_zh": "10.3.1. Dynamic Data（EV 產品手冊）｜寄存器位址 Hex=000Eh｜ID=15｜09-11 設定=0/2｜名稱=保留｜內容=-｜範圍=-（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 46 頁）\n保留"
+   "printed_zh": "10.3.1. Dynamic Data（EV 產品手冊）｜寄存器位址 Hex=000Fh｜ID=16｜09-11 設定=0/2｜名稱=保留｜內容=-｜範圍=-（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 46 頁）\n保留"
   },
   {
    "doc": "canopen-zh",
@@ -248,15 +252,15 @@
   {
    "doc": "lc1-com",
    "page": 10,
-   "line": 374,
-   "source_row": "| 000Ch | 13 | 2 | 保留 | - | - |",
+   "line": 377,
+   "source_row": "| 000Dh | 14 | 1 | 保留 | - | - |",
    "markers": [
     [
      "reserved",
      "保留"
     ]
    ],
-   "printed_zh": "3.3.1 Dynamic data（LC1 產品手冊）｜寄存器 (hex)=000Ch｜ID=13｜09-17 設定=2｜名稱=保留｜內容=-｜範圍=-（LC1 驅動器通訊說明書，第 10 頁）\n保留"
+   "printed_zh": "3.3.1 Dynamic data（LC1 產品手冊）｜寄存器 (hex)=000Dh｜ID=14｜09-17 設定=1｜名稱=保留｜內容=-｜範圍=-（LC1 驅動器通訊說明書，第 10 頁）\n保留"
   },
   {
    "doc": "bvp-com-zh",
@@ -274,28 +278,28 @@
   {
    "doc": "ev-um",
    "page": 41,
-   "line": 3286,
-   "source_row": "|01h|88h|不正確功能|功能碼不正確(不支援)，無法執行。|",
+   "line": 3162,
+   "source_row": "|02h|88h|不正確資料位址|資料位址不正確(不支援)，無法執行。|",
    "markers": [
     [
      "unsupported",
-     "功能碼不正確(不支援)，無法執行。"
+     "資料位址不正確(不支援)，無法執行。"
     ]
    ],
-   "printed_zh": "9.3.2. Modbus RTU 應答（EV 產品手冊）｜EC(例外碼)=01h｜通訊錯誤代碼=88h｜原因=不正確功能｜內容=功能碼不正確(不支援)，無法執行。（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 41 頁）\n功能碼不正確(不支援)，無法執行。"
+   "printed_zh": "9.3.2. Modbus RTU 應答（EV 產品手冊）｜EC(例外碼)=02h｜通訊錯誤代碼=88h｜原因=不正確資料位址｜內容=資料位址不正確(不支援)，無法執行。（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 41 頁）\n資料位址不正確(不支援)，無法執行。"
   },
   {
    "doc": "lc1-com",
-   "page": 29,
-   "line": 981,
-   "source_row": "| 15 | Read Data15 | 保留 |",
+   "page": 31,
+   "line": 1060,
+   "source_row": "| 14 | Write Data14 | 保留 |",
    "markers": [
     [
      "reserved",
      "保留"
     ]
    ],
-   "printed_zh": "5.3 Multi-drive 2.0 讀取信息格式（LC1 產品手冊）｜Index=15｜Item=Read Data15｜說明=保留（LC1 驅動器通訊說明書，第 29 頁）\n保留"
+   "printed_zh": "5.4 Multi-drive 2.0 寫入信息格式（LC1 產品手冊）｜Index=14｜Item=Write Data14｜說明=保留（LC1 驅動器通訊說明書，第 31 頁）\n保留"
   },
   {
    "doc": "dev-com-en",
@@ -313,28 +317,28 @@
   {
    "doc": "dev-um-en",
    "page": 8,
-   "line": 329,
-   "source_row": "| 13 | 5V | 5V (For I/O) | - | 14 | YH2 | High speed digital output YH2 | Reserved |",
+   "line": 332,
+   "source_row": "| 21 | XH1+ | Differential input XH1.<br>Connect to XH1- when use SINK connection. | Reserved | 22 | XH3+ | Differential input XH3.<br>Connect to XH3- when use SINK connection. | ALM-RST |",
    "markers": [
     [
      "reserved",
      "Reserved"
     ]
    ],
-   "printed_zh": "3.3.5. I/O connection (CN7)（DEV 產品手冊）｜Pin (1)=13｜Name (1)=5V｜Description (1)=5V (For I/O)｜Default (1)=-｜Pin (2)=14｜Name (2)=YH2｜Description (2)=High speed digital output YH2｜Default (2)=Reserved（DEV Series Dual Channel Motor Drive User Manual，第 8 頁）\nReserved"
+   "printed_zh": "3.3.5. I/O connection (CN7)（DEV 產品手冊）｜Pin (1)=21｜Name (1)=XH1+｜Description (1)=Differential input XH1. Connect to XH1- when use SINK connection.｜Default (1)=Reserved｜Pin (2)=22｜Name (2)=XH3+｜Description (2)=Differential input XH3. Connect to XH3- when use SINK connection.｜Default (2)=ALM-RST（DEV Series Dual Channel Motor Drive User Manual，第 8 頁）\nReserved"
   },
   {
    "doc": "lc1-com",
    "page": 16,
-   "line": 549,
-   "source_row": "| 02-05 | 調轉矩限制上限<br>(保留參數) | 0204h | 3E04h | 類比(模擬量)轉矩限制設定上限(單位 0.10%) | 2000 | C | S/D |",
+   "line": 550,
+   "source_row": "| 02-06 | 調轉矩限制下限<br>(保留參數) | 0205h | 3E05h | 類比(模擬量)轉矩限制設定下限(單位 0.10%) | 100 | C | S/D |",
    "markers": [
     [
      "reserved",
-     "調轉矩限制上限 (保留參數)"
+     "調轉矩限制下限 (保留參數)"
     ]
    ],
-   "printed_zh": "3.4.3 運轉與調速參數（LC1 產品手冊）｜ID=02-05｜名稱=調轉矩限制上限 (保留參數)｜寄存器 (hex) / EEP=0204h｜寄存器 (hex) / RAM=3E04h｜描述=類比(模擬量)轉矩限制設定上限(單位 0.10%)｜預設=2000｜生效=C｜模式=S/D（LC1 驅動器通訊說明書，第 16 頁）\n調轉矩限制上限 (保留參數)"
+   "printed_zh": "3.4.3 運轉與調速參數（LC1 產品手冊）｜ID=02-06｜名稱=調轉矩限制下限 (保留參數)｜寄存器 (hex) / EEP=0205h｜寄存器 (hex) / RAM=3E05h｜描述=類比(模擬量)轉矩限制設定下限(單位 0.10%)｜預設=100｜生效=C｜模式=S/D（LC1 驅動器通訊說明書，第 16 頁）\n調轉矩限制下限 (保留參數)"
   },
   {
    "doc": "bvp-ss-zh",
@@ -403,16 +407,16 @@
   },
   {
    "doc": "ev-um",
-   "page": 15,
-   "line": 1147,
-   "source_row": "|06-16|I/O 作動邏輯|每個 bit 對應一個 I/O 作動邏輯設定。<br>Bit 說明<br>0 X1 作動邏輯<br>1 X2 作動邏輯<br>2 X3 作動邏輯<br>3 X4 作動邏輯<br>4 X5(XH)作動邏輯<br>5 AOI1 作動邏輯<br>6 AOI2 作動邏輯<br>7 AOI3 作動邏輯<br>8 Y1 作動邏輯<br>9 Y2 作動邏輯<br>10 YH 作動邏輯<br>11 OUT1 作動邏輯<br>12 OUT 2 作動邏輯<br>13 ~15 保留|0: 作動(ON)準位為不導通<br>「ON」 = 不導通<br>「OFF」 = 導通<br>1: 作動(ON)準位為導通<br>「ON」 = 導通<br>「OFF」 = 不導通|65535|",
+   "page": 28,
+   "line": 2275,
+   "source_row": "|09-16|090Fh|RS-485 通訊設定|RS-485 訊號與協定設定<br>通訊物理層設定 Bit field<br>Bit 說明<br>0 1 Parity<br>2 Stop bit<br>3 Data<br>4 例外應答格式<br>5~15 保留|Parity:<br>0(00b): None<br>1(01b): Odd<br>2(10b): Even<br>Stop Bits:<br>0: 1 bit<br>1: 2 bits<br>Data Bits:<br>0: 8 bits<br>1: 7 bits|0|",
    "markers": [
     [
      "reserved",
-     "每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留"
+     "RS-485 訊號與協定設定 通訊物理層設定 Bit field Bit 說明 0 1 Parity 2 Stop bit 3 Data 4 例外應答格式 5~15 保留"
     ]
    ],
-   "printed_zh": "3.8. 輸出入信號作動準位（EV 產品手冊）｜ID=06-16｜名稱=I/O 作動邏輯｜內容=每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留｜設定範圍=0: 作動(ON)準位為不導通 「ON」 = 不導通 「OFF」 = 導通 1: 作動(ON)準位為導通 「ON」 = 導通 「OFF」 = 不導通｜初始值=65535（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 15 頁）\n每個 bit 對應一個 I/O 作動邏輯設定。 Bit 說明 0 X1 作動邏輯 1 X2 作動邏輯 2 X3 作動邏輯 3 X4 作動邏輯 4 X5(XH)作動邏輯 5 AOI1 作動邏輯 6 AOI2 作動邏輯 7 AOI3 作動邏輯 8 Y1 作動邏輯 9 Y2 作動邏輯 10 YH 作動邏輯 11 OUT1 作動邏輯 12 OUT 2 作動邏輯 13 ~15 保留"
+   "printed_zh": "7.2. 運轉資料與相關參數說明（EV 產品手冊）｜ID=09-16｜寄存器位址 EEP (RAM)=090Fh｜名稱=RS-485 通訊設定｜內容=RS-485 訊號與協定設定 通訊物理層設定 Bit field Bit 說明 0 1 Parity 2 Stop bit 3 Data 4 例外應答格式 5~15 保留｜設定範圍=Parity: 0(00b): None 1(01b): Odd 2(10b): Even Stop Bits: 0: 1 bit 1: 2 bits Data Bits: 0: 8 bits 1: 7 bits｜初始值=0（EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 28 頁）\nRS-485 訊號與協定設定 通訊物理層設定 Bit field Bit 說明 0 1 Parity 2 Stop bit 3 Data 4 例外應答格式 5~15 保留"
   },
   {
    "doc": "bvp-com-en",
@@ -433,9 +437,9 @@
   },
   {
    "doc": "lc1-com",
-   "page": 17,
-   "line": 578,
-   "source_row": "| 05-05 ~ 05-09 | 保留 | 0504h ~ 0508h | 4104h ~ 4108h | 保留 | - | - | - |",
+   "page": 18,
+   "line": 587,
+   "source_row": "| 05-14 | 保留 | 050Dh | 410Dh | 保留 | - | - | - |",
    "markers": [
     [
      "reserved",
@@ -446,12 +450,12 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.4.4 保護參數（LC1 產品手冊）｜ID=05-05 ~ 05-09｜名稱=保留｜寄存器 (hex) / EEP=0504h ~ 0508h｜寄存器 (hex) / RAM=4104h ~ 4108h｜描述=保留｜預設=-｜生效=-｜模式=-（LC1 驅動器通訊說明書，第 17 頁）\n保留\n保留"
+   "printed_zh": "3.4.4 保護參數（LC1 產品手冊）｜ID=05-14｜名稱=保留｜寄存器 (hex) / EEP=050Dh｜寄存器 (hex) / RAM=410Dh｜描述=保留｜預設=-｜生效=-｜模式=-（LC1 驅動器通訊說明書，第 18 頁）\n保留\n保留"
   },
   {
    "doc": "canopen-en",
    "page": 66,
-   "line": 2138,
+   "line": 2124,
    "source_row": "| 1602h | RPDO3 Mapping | 03h | Read/Write | unsigned32 | 303F1110h | Reserved for BVP. Index = 303Fh, Sub-Index = 11h, Size = 16Bits, M2: Digital Speed 0 |",
    "markers": [
     [
@@ -465,14 +469,14 @@
    "doc": "canopen-zh",
    "page": 41,
    "line": 1169,
-   "source_row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊參數<br>RPDO2 通訊參數<br>RPDO3 通訊參數<br>RPDO4 通訊參數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
+   "source_row": "| 1400h<br>1401h<br>1402h<br>1403h | RPDO1 通訊参數<br>RPDO2 通訊参數<br>RPDO3 通訊参數<br>RPDO4 通訊参數 | 04h | Read Only | unsigned8 | 00h | 保留 |",
    "markers": [
     [
      "reserved",
      "保留"
     ]
    ],
-   "printed_zh": "9.2.1 PDO Setting（DEV 系列｜第 9 章 DEV OD）｜Index=1400h 1401h 1402h 1403h｜Description=RPDO1 通訊參數 RPDO2 通訊參數 RPDO3 通訊參數 RPDO4 通訊參數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 41 頁）\n保留"
+   "printed_zh": "9.2.1 PDO Setting（DEV 系列｜第 9 章 DEV OD）｜Index=1400h 1401h 1402h 1403h｜Description=RPDO1 通訊参數 RPDO2 通訊参數 RPDO3 通訊参數 RPDO4 通訊参數｜Sub-Index=04h｜Read or Write=Read Only｜Data Type=unsigned8｜參考值=00h｜備註=保留（DEXMART CANopen 說明，第 41 頁）\n保留"
   },
   {
    "doc": "dev-com-zh",
@@ -519,9 +523,9 @@
   },
   {
    "doc": "lc1-com",
-   "page": 18,
-   "line": 595,
-   "source_row": "| 05-22 ~ 05-32 | 保留 | 0515h ~ 051Fh | 4115h ~ 411Fh | 保留 | - | - | - |",
+   "page": 19,
+   "line": 611,
+   "source_row": "| 06-07 | 保留 | 0607h | 4207h | 保留 | - | - | - |",
    "markers": [
     [
      "reserved",
@@ -532,7 +536,7 @@
      "保留"
     ]
    ],
-   "printed_zh": "3.4.4 保護參數（LC1 產品手冊）｜ID=05-22 ~ 05-32｜名稱=保留｜寄存器 (hex) / EEP=0515h ~ 051Fh｜寄存器 (hex) / RAM=4115h ~ 411Fh｜描述=保留｜預設=-｜生效=-｜模式=-（LC1 驅動器通訊說明書，第 18 頁）\n保留\n保留"
+   "printed_zh": "3.4.5 I/O 參數（LC1 產品手冊）｜ID=06-07｜名稱=保留｜寄存器 (hex) / EEP=0607h｜寄存器 (hex) / RAM=4207h｜描述=保留｜預設=-｜生效=-｜模式=-（LC1 驅動器通訊說明書，第 19 頁）\n保留\n保留"
   },
   {
    "doc": "dev-com-zh",

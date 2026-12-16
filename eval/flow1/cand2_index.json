@@ -1,0 +1,27 @@
+{
+ "built_at_commit": "f68f25c",
+ "candidate_chunks_sha256": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
+ "chunks": 1842,
+ "files": {
+  "index/cases.jsonl": "02a25590146b70d6fdf0073eb430d659fbdda87d6a4d19fefacb48eb70663998",
+  "index/graph1.jsonl": "2827a333dcd70f213fca1f28c43a1604f598ce02283df83695dd95519b085a66",
+  "index/graph_r.jsonl": "4268fccf10993ed5ec3916ea339faeeef1abc222336821b5ea43a9b8aaa1b763",
+  "index/graph_r2.jsonl": "a50ffb1b86946556e575ce9ce03bbc03d87c638f0287053cb7568869915a8ec0",
+  "index/lookup_v3.jsonl": "30bfa88fed918a3b72187081ce2afccb1f0d33f67f83d3478f38ec9839652c75",
+  "index/spec_v3.jsonl": "4bc7d727dd5da755913ec01a561b3a793a92820270423fa1d5837ca9daf73654",
+  "index_mvp3/blocks.jsonl": "4b7383bdff80fbee124b1012b1572143b8d06b56244b80f7cbb89a8f7fce887b",
+  "index_mvp3/chunks.jsonl": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
+  "index_mvp3/report.json": "bff721f48ce8e2c4dc4e23068b2c17f5719ed694e993a3ddf1adc67ac3b5e1cd"
+ },
+ "lines": {
+  "index/cases.jsonl": 8,
+  "index/graph1.jsonl": 2378,
+  "index/graph_r.jsonl": 2375,
+  "index/graph_r2.jsonl": 817,
+  "index/lookup_v3.jsonl": 5211,
+  "index/spec_v3.jsonl": 303,
+  "index_mvp3/blocks.jsonl": 4726,
+  "index_mvp3/chunks.jsonl": 1842
+ },
+ "note": "cand2 --run2, derived from f68f25c corpus with the audited cases index."
+}

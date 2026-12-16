@@ -89,7 +89,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 104,
+  "table": 103,
   "page": 114,
   "title": "17.3.6 6. Controlword Bit Definitions (PP Mode)",
   "problem": "empty column name",
@@ -97,7 +97,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 105,
+  "table": 104,
   "page": 114,
   "title": "17.3.7 7. Statusword Bit Definitions (PP Mode)",
   "problem": "empty column name",
@@ -105,7 +105,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 111,
+  "table": 110,
   "page": 118,
   "title": "17.4.5 5. Statusword Bit Definitions (CSP Mode)",
   "problem": "empty column name",
@@ -113,7 +113,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 115,
+  "table": 114,
   "page": 123,
   "title": "17.6.3 3. Controlword Bit Definitions (HM Mode)",
   "problem": "empty column name",
@@ -121,7 +121,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 120,
+  "table": 119,
   "page": 132,
   "title": "17.7.6 6. Controlword Bit Definitions (PV Mode)",
   "problem": "empty column name",
@@ -129,7 +129,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 121,
+  "table": 120,
   "page": 133,
   "title": "17.7.7 7. Statusword Bit Definitions (PV Mode)",
   "problem": "empty column name",
@@ -137,7 +137,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 123,
+  "table": 122,
   "page": 136,
   "title": "17.8.6 6. Controlword Bit Definitions (CSV Mode)",
   "problem": "empty column name",
@@ -145,7 +145,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 124,
+  "table": 123,
   "page": 137,
   "title": "17.8.7 7. Statusword Bit Definitions (CSV Mode)",
   "problem": "empty column name",
@@ -153,7 +153,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 126,
+  "table": 125,
   "page": 139,
   "title": "17.9.6 6. Controlword Bit Definitions (PT Mode)",
   "problem": "empty column name",
@@ -161,7 +161,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 127,
+  "table": 126,
   "page": 139,
   "title": "17.9.7 7. Statusword Bit Definitions (PT Mode)",
   "problem": "empty column name",
@@ -169,7 +169,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 129,
+  "table": 128,
   "page": 142,
   "title": "17.10.5 5. Controlword Bit Definitions (CST Mode)",
   "problem": "empty column name",
@@ -177,7 +177,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 130,
+  "table": 129,
   "page": 142,
   "title": "17.10.6 6. Statusword Bit Definitions (CST Mode)",
   "problem": "empty column name",
@@ -185,7 +185,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 139,
+  "table": 138,
   "page": 168,
   "title": "17.12.4 4. PDO",
   "problem": "empty column name",
@@ -193,7 +193,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 140,
+  "table": 139,
   "page": 168,
   "title": "17.12.4 4. PDO",
   "problem": "empty column name",
@@ -201,7 +201,7 @@
  },
  {
   "doc": "canopen-en",
-  "table": 141,
+  "table": 140,
   "page": 168,
   "title": "17.12.4 4. PDO",
   "problem": "empty column name",
@@ -365,7 +365,7 @@
   "page": 3,
   "title": "2.2 Product number code",
   "problem": "empty column name",
-  "rows": 6
+  "rows": 5
  },
  {
   "doc": "dev-um-en",
@@ -417,23 +417,7 @@
  },
  {
   "doc": "ev-um",
-  "table": 23,
-  "page": 9,
-  "title": "3.3. 連接",
-  "problem": "empty column name",
-  "rows": 15
- },
- {
-  "doc": "ev-um",
-  "table": 31,
-  "page": 10,
-  "title": "3.3.2. 數位輸出信號回路",
-  "problem": "empty column name",
-  "rows": 15
- },
- {
-  "doc": "ev-um",
-  "table": 50,
+  "table": 38,
   "page": 17,
   "title": "5.2.2. RS-485 遙控 IO (NET-IO)",
   "problem": "empty column name",

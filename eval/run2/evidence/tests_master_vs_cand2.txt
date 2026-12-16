@@ -1,0 +1,127 @@
+## legacy
+master: 35 failed, 185 passed, 52 subtests passed in 17.59s
+cand2:  35 failed, 185 passed, 52 subtests passed in 17.62s
+new failure ids in cand2:
+master failure ids:
+FAILED test_lookup.py::Sealed::test_no_sealed_path
+FAILED test_package2.py::Freeze::test_freezes_ok
+FAILED test_package.py::AllowList::test_answer_view_fields
+FAILED test_package.py::Boundary::test_manifest_records_synthetic
+FAILED test_package.py::Boundary::test_thresholds_must_be_frozen
+FAILED test_package.py::Guards::test_3c_outputs
+FAILED test_package.py::Guards::test_3d_corpus
+FAILED test_package.py::Guards::test_guard_ok
+FAILED test_package.py::ParityStop::test_parity_failure_writes_nothing
+FAILED test_package.py::Parity::test_self_consistency_all_dev
+FAILED test_package.py::Parity::test_small_subset
+FAILED test_package.py::Sealed::test_replay_dev_opens_no_sealed_path
+FAILED test_verify_v3.py::test_fig_block_id_and_shape
+FAILED test_verify_v3.py::test_fig_near_miss_values
+FAILED test_verify_v3.py::test_planted_fig_block
+FAILED test_verify_v3.py::test_planted_table_cell
+FAILED test_verify_v3.py::test_regression_v2_sources[bvp]
+FAILED test_verify_v3.py::test_regression_v2_sources[dev]
+FAILED test_verify_v3.py::test_regression_v2_sources[ev]
+
+## core
+master: 34 failed, 808 passed, 3 skipped, 15 errors, 623 subtests passed in 206.81s (0:03:26)
+cand2:  35 failed, 847 passed, 3 skipped, 15 errors, 667 subtests passed in 206.75s (0:03:26)
+new failure ids in cand2:
+FAILED test_rowprint.py::Review::test_with_printed_identical_hits
+master failure ids:
+ERROR demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12
+ERROR demo/test_demo.py::TestDemo::test_ask_no_product_returns_clarify
+ERROR demo/test_demo.py::TestDemo::test_ask_overlong_question_refused
+ERROR demo/test_demo.py::TestDemo::test_clarify_followup_always_joins_the_reply
+ERROR demo/test_demo.py::TestDemo::test_general_mode_matches_the_default_path
+ERROR demo/test_demo.py::TestDemo::test_get_routes
+ERROR demo/test_demo.py::TestDemo::test_inferred_followup_joins_only_a_product_and_filler
+ERROR demo/test_demo.py::TestDemo::test_inferred_followup_with_a_new_question_does_not_join
+ERROR demo/test_demo.py::TestDemo::test_real_path
+ERROR demo/test_demo.py::TestDemo::test_reason_environment_still_forces_reasoning_for_general_requests
+ERROR demo/test_demo.py::TestDemo::test_replay_llm
+ERROR demo/test_demo.py::TestDemo::test_resolved_pending_question_is_length_checked
+ERROR demo/test_demo.py::TestDemo::test_retrieval_markers_do_not_leak_between_requests
+ERROR demo/test_demo.py::TestDemo::test_think_mode_keeps_operator_enabled_thinking
+ERROR demo/test_demo.py::TestDemo::test_think_mode_routes_to_reason_with_graph2_for_one_request
+FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_ablation_removes_only_neighbouring_line_path
+FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_numeric_screen_preserves_sign_and_equates_hex
+FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_other_acceptance_paths_survive_ablation
+FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_prose_supplement_is_not_a_different_table_row
+FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_rejections_are_preserved
+FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_row_association_and_split_row_continuation
+FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_sealed_exception_never_emits_input_details
+FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_twins_require_same_product_and_two_languages
+FAILED eval/fact3/test_fact3.py::Evidence::test_dc24v_still_requires_numeric_support
+FAILED eval/fact3/test_fact3.py::Evidence::test_different_tables_and_header_rows_stay_allowed
+FAILED eval/fact3/test_fact3.py::Evidence::test_full_recheck_applies_losses_and_equal_count_swap
+FAILED eval/fact3/test_fact3.py::Evidence::test_hex_and_equal_hex_fallback_remain
+FAILED eval/fact3/test_fact3.py::Evidence::test_identifier_digits_are_not_numbers
+FAILED eval/fact3/test_fact3.py::Evidence::test_page_break_repeated_header_continues_table
+FAILED eval/fact3/test_fact3.py::Evidence::test_prose_quote_can_borrow_other_table_number
+FAILED eval/fact3/test_fact3.py::Evidence::test_same_logical_row_across_pages_is_allowed
+FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_across_chunks_cannot_supply_number
+FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_other_row_cannot_supply_number
+FAILED eval/fact3/test_fact3.py::Evidence::test_x5_does_not_need_other_row_voltage
+FAILED eval/fact3/test_fact3.py::PublicRegression::test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim
+FAILED eval/fact4/test_tools.py::test_current_corpus_counts
+FAILED eval/flow1/test_flow1.py::TestSealedSets::test_run_refuses_a_missing_file_before_the_engine_loads_and_sets_needs_flow
+FAILED eval/proto_nonanswer/test_proto_f2.py::F2::test_differs_on_named_only
+FAILED eval/proto_nonanswer/test_proto_f3.py::F3::test_off_product_off
+FAILED test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch
+FAILED test_fact4_gpu.py::Fact4Tests::test_pack_list_does_not_open_question_files
+FAILED test_fact4_gpu.py::Fact4Tests::test_pack_self_contained_regular_files_private_no_overwrite
+FAILED test_llm1_host.py::test_cmd_pack_check_v6_needs_the_committed_freeze
+FAILED test_llm1_host.py::test_estimate_bounds_from_id_requests
+FAILED test_llm1_host.py::test_estimate_upper_bound
+FAILED test_llm1_host.py::test_estimate_v6_guarded_with_bounds
+FAILED test_llm1_host.py::test_keys_match_llm1
+FAILED test_llm1_host.py::test_latency_wiring_with_stubs
+FAILED test_llm1_host.py::test_v6_paths_match_llm1
+
+## deploy
+master: 20 failed, 193 passed, 4 skipped, 1 warning, 15 errors, 49 subtests passed in 158.63s (0:02:38)
+cand2:  20 failed, 196 passed, 4 skipped, 1 warning, 15 errors, 49 subtests passed in 174.45s (0:02:54)
+new failure ids in cand2:
+master failure ids:
+ERROR deploy/tests/test_answer.py::AnswerTest::test_30c_33f_stub_generator_over_replay_through_web
+ERROR deploy/tests/test_answer.py::AnswerTest::test_30c_enabling_refusals
+ERROR deploy/tests/test_answer.py::AnswerTest::test_30d_each_guard_failure_keeps_answer_off_and_logs_refused_guard
+ERROR deploy/tests/test_e2e.py::E2E::test_0_plain_http_refused_and_tls_verified
+ERROR deploy/tests/test_e2e.py::E2E::test_30b_30f_end_to_end_over_https_30_dev_questions
+ERROR deploy/tests/test_e2e.py::E2E::test_30g_docgap_and_curate_open_no_sealed_path
+ERROR deploy/tests/test_e2e.py::E2E::test_30j_smoke_set
+ERROR deploy/tests/test_e2e.py::E2E::test_33e_search_replay_20_logged_requests
+ERROR deploy/tests/test_tiers.py::TierTest::test_32a_no_higher_tier_bytes_for_any_level_and_question
+ERROR deploy/tests/test_tiers.py::TierTest::test_32b_instrumented_chunk_lists_and_opens_stay_in_tier
+ERROR deploy/tests/test_tiers.py::TierTest::test_32c_no_existence_signal_hidden_vs_unknown_name
+ERROR deploy/tests/test_tiers.py::TierTest::test_32d_higher_tier_asker_record_level_not_in_lower_views
+ERROR deploy/tests/test_tiers.py::TierTest::test_32f_doc_missing_from_map_is_l4
+ERROR deploy/tests/test_tiers.py::TierTest::test_32g_tier_map_change_without_release_refused_at_start
+ERROR deploy/tests/test_tiers.py::TierTest::test_32h_v1_single_tier_and_l3_equals_full
+FAILED deploy/tests/test_app.py::TestApp::test_10_body_cap_and_cited_wrong_limited_to_own_evidence
+FAILED deploy/tests/test_app.py::TestApp::test_10_lockout_csrf_logout_idle_expiry
+FAILED deploy/tests/test_app.py::TestApp::test_15_level_change_needs_second_admin_and_is_chained
+FAILED deploy/tests/test_app.py::TestApp::test_18_feedback_own_requests_only_and_errata_candidate
+FAILED deploy/tests/test_app.py::TestApp::test_20_pii_flag_and_notice
+FAILED deploy/tests/test_app.py::TestApp::test_25_admin_metrics_and_roles
+FAILED deploy/tests/test_app.py::TestApp::test_30e_systemexit_at_boundary_one_record_web_stays_ready
+FAILED deploy/tests/test_app.py::TestApp::test_30h_input_limits_255_vs_256_tokens_and_1001_chars
+FAILED deploy/tests/test_app.py::TestApp::test_32e_forged_level_fields_and_session_fixation_rejected
+FAILED deploy/tests/test_app.py::TestApp::test_6_rate_limit_20_per_minute_300_per_day
+FAILED deploy/tests/test_app.py::TestApp::test_8_headers_and_rendering_safety
+FAILED deploy/tests/test_app.py::TestLogCompleteness::test_33a_500_scripted_requests_one_outcome_each_schema
+FAILED deploy/tests/test_app.py::TestStateRoot::test_2_web_process_imports_no_torch_or_openvino
+FAILED deploy/tests/test_ops.py::Ops::test_35_rollback_under_10_minutes_with_smoke_set
+FAILED deploy/tests/test_prod1_job.py::TestFix4Launcher::test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo
+FAILED deploy/tests/test_prod1_job.py::TestInstallAndScripts::test_9_job_scripts_syntax_and_dry_runs
+FAILED deploy/tests/test_t48.py::TestItem8Release::test_8_factory_applies_the_env_pin_and_the_pinned_model_ids
+FAILED deploy/tests/test_t48.py::TestSearchSurrogate::test_r2_search_rejects_lone_surrogates_with_a_record
+FAILED deploy/tests/test_t48.py::TestT48Process::test_11_engine_part_in_its_own_process
+FAILED deploy/tests/test_trial_ops.py::Accounts::test_ct6_set_password_unlocks_and_replaces_the_old_one
+
+## note
+core: the one new id (test_rowprint.py::Review::test_with_printed_identical_hits) is from before the fixture fix: the
+test named chunk s015:c000, which holds the 460Eh row only on the s4-gate3 index (round 3c moved it to c001). After the
+fix: test_rowprint 25/25 with torch blocked, DEXRAG_ROWPRINT unset and =1, in cand2 and in the test copy.
+deploy: run with deploy/.venv (pytest from a shim), DEXRAG_TEST_TMP outside any git tree; cand2 adds eval/run2/test_s5.py (3 passed).

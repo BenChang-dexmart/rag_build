@@ -26,6 +26,11 @@
 #           goes on. vLLM's other settings (max-model-len 24576, max-num-seqs 8) do not change.
 # Gate-3 (FLOW1_GATE3=1, S4 2026-12-09; with FLOW1_GATE2 rows): a start at or after 22:30 Taiwan takes the deadline as the
 # next day's (the 22:00 auto-stop is then 23.5 h away); the rows carry no mode (S1 as shipped).
+# GPU run 2 (FLOW1_RUN2=1, PLAN 九-14, 2026-12-16; with FLOW1_GATE2 rows): cap up to 235 min (PM 2026-12-16); rows carry no mode (S1 as
+# shipped); DEXRAG_ROWPRINT is unset (W1 off: eval/run2/assemble.py builds both versions from the W0 trace on CPU) and
+# DEXRAG_ONESERIES=1 (W2, operator Q1 2026-12-15; on the cand2 index it routes only 19 dev_noprod questions). After the
+# rows: vLLM down, then eval/run2/s5.py (the S5 checks of PLAN 九-6 on the installed deploy shell) with the time left
+# less 5 min for the finish, results in out/s5/. finish copies /home/ubuntu/gpumem_*.csv into out/gpumem/.
 set -euo pipefail
 ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
 export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
@@ -53,6 +58,9 @@ finish() {
     kill -TERM -- "-$VPID" 2>/dev/null || kill -TERM "$VPID" 2>/dev/null
     sleep 10
     kill -KILL -- "-$VPID" 2>/dev/null || kill -KILL "$VPID" 2>/dev/null
+  fi
+  if [ -n "${FLOW1_RUN2:-}" ]; then  # GPU run 2: this boot's GPU memory log (gpu_up.sh), as it stands now
+    mkdir -p "$OUT/gpumem" && cp /home/ubuntu/gpumem_*.csv "$OUT/gpumem/" 2>>"$OUT/log/driver.out" || log 'gpumem_*.csv not copied'
   fi
   if [ -s "$OUT/matrix.jsonl" ]; then  # the run writes it itself unless it was killed
     timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py summary --out "$OUT" \
@@ -95,6 +103,7 @@ if [[ "$DEADLINE" > 21:15 ]]; then refuse 'deadline is HH:MM (Taiwan), 21:15 at 
 CAPMAX=195
 [ -z "${FLOW1_FINAL1:-}" ] || CAPMAX=240  # the final regression (--final1, review 2026-11-25): its estimate is 210 min
 [ -z "${FLOW1_RUN1:-}" ] || CAPMAX=300  # GPU run 1 (2026-12-08): four row groups, two vLLM restarts
+[ -z "${FLOW1_RUN2:-}" ] || CAPMAX=235  # GPU run 2 (2026-12-16): the rows, then S5 (43 min; PM: cap 235)
 [[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le "$CAPMAX" ] || refuse "cap is 10 to $CAPMAX minutes"
 [ "$PWD" = "$ROOT/job" ] && [ -s flow1_manifest.json ] && [ -s eval/flow1/matrix.py ] || refuse "run from the unpacked job archive in $ROOT/job"
 [ -z "${FLOW1_SETS:-}" ] || [ -s "$FLOW1_SETS" ] || refuse "the question-set file $FLOW1_SETS is not there"
@@ -117,6 +126,7 @@ export PATH="${HOME:-/home/ubuntu}/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NO
   VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
   DEXRAG_MVP=3 DEXRAG_ROUTE=rule DEXRAG_TWIN=0 DEMO_MODEL_NAME=qwen3.6-27b-int4 DEMO_LLM_URL=http://127.0.0.1:8000
 unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT DEXRAG_S1 FLOW1_ENC_DEVICE FLOW1_RR_DEVICE
+[ -z "${FLOW1_RUN2:-}" ] || { unset DEXRAG_ROWPRINT DEXRAG_TRUTH1; export DEXRAG_ONESERIES=1; }  # GPU run 2: W1 off, W2 on
 # 1. the installed engine is the packed commit (changes nothing on the host; refused before the DEMO is touched)
 timeout --kill-after=10s 300s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py verify --engine "$FLOW1_ENGINE" \
   --manifest flow1_manifest.json --out "$OUT" "${ALLOW[@]}" >>"$OUT/log/driver.out" 2>&1 \
@@ -284,6 +294,17 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
         --engine "$FLOW1_ENGINE" "${ARGS[@]}" >>"$OUT/log/driver.out" 2>&1 || log "gate2 $name: summary.json not written"
     fi
   done
+  if [ -n "${FLOW1_RUN2:-}" ]; then  # S5 after the rows, on whatever time is left: 5 min kept for the finish, and
+    # 6 more for s5.py's own finally after a TERM (units stop up to 300 s, results written, evidence copied)
+    vllm_down
+    S5MIN=$(( (END - $(date +%s)) / 60 - 5 - 6 ))
+    S5MIN=$(( S5MIN < 0 ? 0 : S5MIN ))
+    log "run2 S5: ${S5MIN} min (eval/run2/s5.py; the deploy shell installed from this engine)"
+    COMMIT=$(/home/ubuntu/rag/.venv-llm/bin/python -c 'import json; print(json.load(open("flow1_manifest.json"))["commit"])')
+    ( cd "$FLOW1_ENGINE" && timeout --kill-after=360s "$(( S5MIN > 0 ? S5MIN * 60 : 60 ))s" /home/ubuntu/rag/.venv-llm/bin/python eval/run2/s5.py run \
+        --work "$ROOT/s5" --engine "$FLOW1_ENGINE" --commit "$COMMIT" --minutes "$S5MIN" --publish "$OUT/s5" \
+        </dev/null >>"$OUT/log/s5.out" 2>&1 ) || log "run2 S5: s5.py ended with status $? (out/s5/results.md; log/s5.out)"
+  fi
   exit 0
 fi
 STOP1=$END

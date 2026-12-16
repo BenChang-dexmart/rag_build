@@ -1,11 +1,28 @@
 {
+ "original_cohort": {
+  "unchanged": 394,
+  "unchanged matched": 375,
+  "changed": 74,
+  "changed matched": 47,
+  "no citation": 3,
+  "no citation matched": 0
+ },
+ "retired": [
+  "dev-com-en:UM-01-S0605-rev1.0:s019:c003",
+  "ev-um:UM-01-S0271-rev8.2:s017:c001",
+  "ev-um:UM-01-S0271-rev8.2:s083:c001",
+  "m1-um-en:UM-01-S0713-rev1.0:s018:c001"
+ ],
  "check1_switch_off": {
   "rows": 583,
   "regenerated": 542,
-  "identical": 542,
+  "identical": 540,
   "carried over (unverified)": 41
  },
- "check1_mismatch_ids": [],
+ "check1_mismatch_ids": [
+  "mvp3-111",
+  "mvp3-125"
+ ],
  "check1_carried_over": {
   "mvp3-241": "ask_product/s1_differ",
   "mvp3-242": "ask_product/s1_differ",
@@ -52,49 +69,52 @@
  "check2_match": {
   "kept claims": 652,
   "table-row claims": 471,
-  "matched to one row with header": 420,
-  "one passage": 407,
-  "fact replies changed": 302,
+  "matched to one row with header": 422,
+  "one passage": 409,
+  "fact replies changed": 306,
   "changed facts with unverified final": 6,
   "multiple passages agree": 13,
   "S1 path replies (W1 off there, unchanged)": 4,
-  "match rate": 0.8917
+  "match rate": 0.896
  },
  "check2_unmatched_reasons": {
-  "quote on several lines": 33,
   "empty column name": 7,
-  "source row ambiguous": 2,
+  "no recorded passage match": 22,
+  "source row ambiguous": 3,
+  "quote on several lines": 8,
   "no header row": 6,
-  "no recorded passage match": 3
+  "source row missing": 3
  },
  "check3_binding": {
-  "tables": 1403,
-  "tables printable": 1332,
-  "data rows": 12293,
-  "rows printed": 11874,
-  "row excluded: empty key cell": 380,
+  "tables": 1387,
+  "tables printable": 1318,
+  "data rows": 11964,
+  "rows printed": 11583,
+  "row excluded: empty key cell": 341,
   "row excluded: row split across tables": 1,
-  "second piece of a split row (printed with the first)": 38,
+  "second piece of a split row (printed with the first)": 39,
   "printed rows breaking the invariant": 0,
   "rows with a marker regex hit left on the old path (excluded tables or rows)": 15
  },
  "check3b_vs_lookup_v3": {
-  "rows compared": 5072,
-  "same pairs": 5040,
+  "rows compared": 5074,
+  "same pairs": 5042,
   "lookup row not printed by W1": 17,
   "different pairs": 32
  },
- "check3_excluded_tables": 71,
+ "check3_excluded_tables": 69,
  "check3_excluded_by_problem": {
   "no header row": 25,
-  "empty column name": 45,
+  "empty column name": 43,
   "sub-header row": 1
  },
  "check4_markers": {
-  "marker rows": 620,
-  "marker lines match marker cells": 620
+  "marker rows": 619,
+  "marker lines match marker cells": 619
  },
  "check5_swap": {
-  "pass": 30
+  "pass": 30,
+  "no printable neighbour": 1,
+  "neighbour quote not unique (old path, not counted)": 4
  }
 }

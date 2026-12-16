@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""S5 real-host checks (PLAN 九-6) in GPU run 2, after the matrix rows (gpu_flow1.sh FLOW1_RUN2; vLLM of the rows is down).
+
+  python3 eval/run2/s5.py run --work DIR --engine ENGINE --commit SHA --minutes N --publish OUT/s5
+
+Reuses gpu_prod1.py (Prod-1 item 9, the host session that ran on 2026-11-11): its Host, and its preflight / install /
+start / drills / load / log phases, on a copy of this session's engine (index dereferenced, deploy/.source_commit =
+SHA) installed with deploy/install/install.sh --backend t48 (started, not enabled at boot). Added here, each the
+smallest check over the installed service's HTTPS API: access (login, roles), handoff (ticket by the asker, answered
+by an rd user), isolation (another user cannot rate, ticket or list a reply), rate_rollback (a release limited to 2
+questions a minute answers 429, then the session release is switched back and answers). Phases run in PLAN order and
+are cut (never started) when fewer minutes are left than their estimate. Every S5 item gets one line in
+<publish>/results.md and results.json: PASS, FAIL or UNTESTED with the reason. Passwords, command lines and
+tracebacks stay in <work>/private on the host; <publish> gets public/ (counts and fixed text only) and the results.
+The service exercised is the deploy shell over this engine; the matrix rows are the engine's measurement.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import secrets
+import shutil
+import signal
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT))
+
+import gpu_prod1 as G  # noqa: E402
+
+# 43 min in all, reserved by the launcher (RUN2_S5_MIN); cheapest first in case the rows run long
+PLAN = (("preflight", 2), ("install", 12), ("start", 3), ("access", 1), ("handoff", 2), ("isolation", 2), ("log", 4),
+        ("rate_rollback", 4), ("drills", 6), ("load", 7))
+FATAL = ("preflight", "install", "start")
+LOAD = ((4, 3.0), (8, 3.0))  # (general users, minutes): closed-loop users, as Prod-1 9d
+RD_USER = "s5rd"
+# S5 item -> ((phase, its result key that decides it), ...), why it is not tested; PLAN 九-6 in its order. An item
+# with no check is UNTESTED with its reason, never PASS
+ITEMS = (("併發與穩定性", (("load", "passed"),), ""),
+         ("登入、權限、限流", (("access", "passed"), ("rate_rollback", "rate_passed")), ""),
+         ("稽核紀錄與客戶資料隔離", (("log", "passed"), ("isolation", "passed")), ""),
+         ("服務重啟與故障恢復（服務層）", (("drills", "passed"),), ""),
+         ("重開機後恢復", (), "t48 units are started, not enabled at boot (install.sh default), and a reboot ends this "
+                            "self-stopping job; no check"),
+         ("版本回滾", (("rate_rollback", "rollback_passed"),), ""),
+         ("逾時與 LLM 不可用處理", (("drills", "passed"),), ""),
+         ("GPU OOM", (), "no tool here makes CUDA run out of memory; no check"),
+         ("轉人工流程", (("handoff", "passed"),), ""))
+
+
+class S5(G.Session):
+    def __init__(self, work: Path, host, end_ts: float, src: Path, hf_from: Path, llm_venv: Path):
+        super().__init__(work, host, end_ts, src / "eval" / "mvp3_dev.jsonl", src / "eval" / "mvp3_dev.jsonl", src,
+                         hf_from, llm_venv, src)
+
+    def run(self) -> dict:
+        summary = self.summary = {"plan_min": sum(m for _, m in PLAN), "phases": {}}  # main's finally reads it on TERM
+        self.current = None
+        try:
+            self.guard()
+        except Exception as e:  # noqa: BLE001
+            summary["phases"]["host"] = self.failed(e)
+            self.say(f"s5 host: {summary['phases']['host']}")
+            return summary
+        stop = False
+        for phase, est in PLAN:
+            if stop:
+                summary["phases"][phase] = "not run: an earlier phase failed"
+                continue
+            if self.left_min() < est:
+                summary["phases"][phase] = "cut: time"
+                self.say(f"s5 {phase}: cut by the time left ({self.left_min():.0f} min, needs {est})")
+                stop = phase in FATAL
+                continue
+            self.say(f"s5 {phase}: start")
+            self.current = phase
+            try:
+                self.save(phase, getattr(self, "p_" + phase)())
+                summary["phases"][phase] = "complete"
+            except Exception as e:  # noqa: BLE001 - the class name only; the traceback stays private
+                summary["phases"][phase] = self.failed(e)
+                stop = phase in FATAL
+            self.current = None
+            self.say(f"s5 {phase}: {summary['phases'][phase]}")
+        return summary
+
+
+    def p_preflight(self) -> dict:
+        """gpu_prod1 preflight without the sealed file and the 2997be4 index (this session's index is in src)."""
+        from deploy import release
+        snaps = {}
+        for role, (repo, rev) in release.engine_models(G.MODEL_NAME).items():
+            snaps[role] = (repo, rev, "models--" + repo.replace("/", "--"))
+            if not (self.hf_from / snaps[role][2] / "snapshots" / rev).is_dir():
+                raise G.Refused(f"no {role} snapshot in the host cache")
+        facts = self.h.facts(self.llm_venv, [self.hf_from / d / "snapshots" / rev for _, rev, d in snaps.values()],
+                             sorted((self.src / "deploy" / "install" / "t48").glob("*.service")))
+        problems = G.fact_problems(facts)
+        if problems:
+            raise G.Refused("; ".join(problems))
+        util = self.h.run([str(self.llm_venv / "bin" / "python"), "-c",
+                           f"import llm1_host; print(llm1_host.tier_util({G.TIER_GB}, llm1_host.device_gb()['total']))"],
+                          cwd=self.src).stdout.split()[-1]
+        models = [{"role": role, "id": repo, "revision": rev, "path": f"{G.HUB}/{d}/snapshots/{rev}"}
+                  for role, (repo, rev, d) in snaps.items()]
+        answer = models[0]
+        conf = {"llm_model": answer["id"], "model_name": G.MODEL_NAME, "models": models,
+                "vllm_args": {"--revision": answer["revision"], "--tokenizer-revision": answer["revision"], "--seed": "0",
+                              "--generation-config": "vllm", "--max-model-len": "24576", "--max-num-seqs": "8",
+                              "--gpu-memory-utilization": util, "--language-model-only": ""},
+                "rate": {"per_min": 10 ** 6, "per_day": 10 ** 6}, "web_port": G.WEB_PORT,
+                "requirements": [str(G.OPT / "venv-llm.freeze.txt")]}
+        self.conf_path.write_text(json.dumps(conf, indent=1) + "\n")
+        return {"chunks_sha256": G.sha256_file(self.src / "index_mvp3" / "chunks.jsonl"), "web_port": G.WEB_PORT,
+                "gpu_memory_utilization": util}
+
+    def p_start(self) -> dict:
+        res = super().p_start()
+        cr = self.creds()
+        if RD_USER not in cr:
+            pw = secrets.token_urlsafe(18)
+            self.h.asd("-m", "deploy.auth", "add", RD_USER, "--display-name", "S5 rd", "--role", "rd", "--level", "L3",
+                       input=pw + "\n")
+            cr[RD_USER] = pw
+            (self.priv / "creds.json").write_text(json.dumps(cr))
+        return res | {"users": len(cr)}
+
+    def ask(self, c, i: int) -> tuple[int, str | None]:
+        q = [r["question"] for r in G.rows(self.dev_q)][i]
+        r = c.post("/api/ask", json={"question": q})
+        return r.status_code, (r.json() or {}).get("request_id")
+
+    def p_access(self) -> dict:
+        anon = self.h.client(self.base())
+        out = {"no_session_history": anon.get("/api/history").status_code}
+        bad = self.h.client(self.base())  # deploy.load.login's form post, with a wrong password
+        pre = re.search(r'name="csrf" value="([^"]+)"', bad.get("/login").text)[1]
+        out["wrong_password_login"] = bad.post("/login", data={"csrf": pre, "username": "load7",
+                                                               "password": "wrong-" + secrets.token_hex(4)}).status_code
+        out["wrong_password_session"] = bad.get("/api/session").status_code
+        staff = self.client("regress")
+        out["staff_session"] = staff.get("/api/session").status_code
+        out["staff_admin_metrics"] = staff.get("/api/admin/metrics").status_code
+        out["staff_rd_queue"] = staff.get("/rd/tickets").status_code
+        out["passed"] = (out["no_session_history"] == 401 and out["wrong_password_login"] == 401
+                         and out["wrong_password_session"] == 401 and out["staff_session"] == 200
+                         and out["staff_admin_metrics"] == 403 and out["staff_rd_queue"] == 403)
+        return out
+
+    def p_handoff(self) -> dict:
+        c = self.client("regress")
+        asked, rid = self.ask(c, 0)
+        made = c.post("/api/tickets", json={"request_id": rid, "category": "engineering"})
+        rd = self.client(RD_USER)
+        queue = rd.get("/rd/tickets")
+        answered = rd.post("/api/rd/tickets/answer", json={"request_id": rid, "ticket_answer": "S5 handoff test answer"})
+        mine = [x for x in c.get("/api/tickets").json().get("items", []) if x.get("request_id") == rid]
+        out = {"ask_http": asked, "ticket_http": made.status_code, "queue_http": queue.status_code,
+               "queue_lists_it": bool(rid) and rid[:8] in queue.text, "answer_http": answered.status_code,
+               "asker_sees": mine[0]["state"] if mine else None}
+        out["passed"] = (asked == 200 and out["ticket_http"] == 200 and out["queue_http"] == 200 and out["queue_lists_it"]
+                         and out["answer_http"] == 200 and out["asker_sees"] == "answered")
+        return out
+
+    def p_isolation(self) -> dict:
+        a, b = self.client("load0"), self.client("load1")
+        asked, rid = self.ask(a, 1)
+        out = {"ask_http": asked,
+               "other_feedback": b.post("/api/feedback", json={"request_id": rid, "rating": "up"}).status_code,
+               "other_ticket": b.post("/api/tickets", json={"request_id": rid, "category": "engineering"}).status_code,
+               "other_history_lists_it": any(x.get("request_id") == rid for x in b.get("/api/history").json().get("items", [])),
+               "own_history_lists_it": any(x.get("request_id") == rid for x in a.get("/api/history").json().get("items", []))}
+        out["passed"] = (asked == 200 and bool(rid) and out["other_feedback"] == 404 and out["other_ticket"] == 404
+                         and not out["other_history_lists_it"] and out["own_history_lists_it"])
+        return out
+
+    def p_rate_rollback(self) -> dict:
+        rid = (self.priv / "release_id").read_text().strip()
+        conf = json.loads(self.conf_path.read_text()) | {"rate": {"per_min": 2, "per_day": 1000}}
+        dpath = self.priv / "t48-rate.json"
+        dpath.write_text(json.dumps(conf))
+        self.h.sudo("install", "-m", "0644", str(dpath), str(G.OPT / "t48-rate.json"))
+        rate_rid = self.h.asd("-m", "deploy.release", "build", "--backend", "t48", "--t48-config", str(G.OPT / "t48-rate.json"),
+                              timeout=1800).stdout.split()[-1]
+        codes = []
+        try:
+            self.h.asd("-m", "deploy.release", "switch", rate_rid)
+            self.restart("dexmart-rag-worker@L3.service", "dexmart-rag-web.service")
+            c = self.client("regress")
+            for i in (2, 3, 4):
+                codes.append(self.ask(c, i)[0])
+                if codes[-1] == 429:
+                    break
+        finally:  # the session release is back whatever happened (as gpu_prod1 p_drills)
+            self.h.asd("-m", "deploy.release", "switch", rid)
+            back = self.restart("dexmart-rag-worker@L3.service", "dexmart-rag-web.service")
+        after = self.ask(self.client("regress"), 5)[0]
+        out = {"rate_release": rate_rid, "codes": codes, "back_on_release": self.h.current_release(),
+               "back_restart_s": back, "next_request_http": after}
+        out["rate_passed"] = codes[:2] == [200, 200] and 429 in codes
+        out["rollback_passed"] = out["back_on_release"] == rid and after == 200
+        out["passed"] = out["rate_passed"] and out["rollback_passed"]
+        return out
+
+    def p_load(self) -> dict:
+        res = {f"general_{u}": self.loadrun(f"general_{u}", 0, u, m) for u, m in LOAD}
+        out = {k: {x: v[x] for x in ("modes", "rejected_busy", "error_internal", "mixups", "users_died", "required_met")}
+               for k, v in res.items()}
+        out["passed"] = all(v["required_met"] for v in res.values())
+        return out
+
+def stopped(s: S5) -> dict:
+    """The summary of a session ended by SIGTERM (the job's timeout): the phases done so far, the running one
+    interrupted, the rest not run; their items are then UNTESTED, never PASS."""
+    summary = getattr(s, "summary", None) or {"plan_min": sum(m for _, m in PLAN), "phases": {}}
+    if getattr(s, "current", None):
+        summary["phases"][s.current] = "interrupted: SIGTERM"
+    for p, _ in PLAN:
+        summary["phases"].setdefault(p, "not run: SIGTERM")
+    return summary
+
+
+
+def verdicts(summary: dict, pub: Path) -> list[dict]:
+    """One line per S5 item: PASS when every phase it rests on completed and passed, FAIL when one completed and did not
+    pass or failed, UNTESTED (with the phases' state) when one was cut or not run."""
+    res = {p: json.loads((pub / p / "result.json").read_text()) for p, _ in PLAN if (pub / p / "result.json").exists()}
+    out = []
+    for item, checks, gap in ITEMS:
+        state = {p: summary["phases"].get(p, "not run") for p, _ in checks}
+        if not checks:
+            v = "UNTESTED"
+        elif all(s == "complete" for s in state.values()):
+            v = "PASS" if all(res[p].get(k) for p, k in checks) else "FAIL"
+        elif any(s.startswith("failed") for s in state.values()):
+            v = "FAIL"
+        else:
+            v = "UNTESTED"
+        out.append({"item": item, "verdict": v, "phases": state,
+                    "evidence": [f"s5/{p}/result.json" for p, _ in checks if p in res], "not_covered": gap})
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("plan")
+    r = sub.add_parser("run")
+    r.add_argument("--work", type=Path, required=True)
+    r.add_argument("--engine", type=Path, required=True)
+    r.add_argument("--commit", required=True)
+    r.add_argument("--minutes", type=float, required=True)
+    r.add_argument("--publish", type=Path, required=True)
+    r.add_argument("--hf-from", type=Path, default=Path("/home/ubuntu/.cache/huggingface/hub"))
+    r.add_argument("--llm-venv", type=Path, default=Path("/home/ubuntu/rag/.venv-llm"))
+    a = ap.parse_args()
+    if a.cmd == "plan":
+        print(json.dumps({"phases": dict(PLAN), "total_min": sum(m for _, m in PLAN)}))
+        return 0
+    # the job's timeout sends TERM: SystemExit runs the finally below (units stop, results written, evidence copied)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    end = time.time() + a.minutes * 60
+    a.work.mkdir(parents=True, exist_ok=True)
+    (a.work / "private").mkdir(mode=0o700, exist_ok=True)
+    src = a.work / "src"  # install.sh copies from a tree with deploy/.source_commit; the index as real files
+    for d in (src, a.work / "public"):  # never an earlier run's engine or evidence under this commit
+        shutil.rmtree(d, ignore_errors=True)
+    shutil.copytree(a.engine, src, ignore=shutil.ignore_patterns("__pycache__"))
+    (src / "deploy" / ".source_commit").write_text(a.commit + "\n")
+    s = S5(a.work, G.Host(src, a.work / "private"), end, src, a.hf_from, a.llm_venv)
+    summary = {"plan_min": sum(m for _, m in PLAN), "phases": {p: "not run: no time" for p, _ in PLAN}}
+    try:
+        if a.minutes >= 5:
+            summary = s.run()
+    except SystemExit:
+        summary = stopped(s)
+        raise
+    finally:
+        try:  # leave nothing on the GPU for the job's finish: the t48 units stop (they are not enabled at boot)
+            s.h.sudo("systemctl", "stop", *G.UNITS, timeout=300)
+        except Exception:  # noqa: BLE001 - not installed, or already down
+            pass
+        lines = verdicts(summary, s.pub)
+        a.publish.mkdir(parents=True, exist_ok=True)
+        if s.pub.exists():
+            shutil.copytree(s.pub, a.publish, dirs_exist_ok=True)
+        (a.publish / "results.json").write_text(json.dumps({"summary": summary, "items": lines}, ensure_ascii=False, indent=1) + "\n")
+        md = ["| S5 項目 | 結果 | 依據 | 未涵蓋 |", "|---|---|---|---|"]
+        md += [f"| {x['item']} | {x['verdict']} | {', '.join(x['evidence']) or json.dumps(x['phases'], ensure_ascii=False)} | "
+               f"{x['not_covered'] or '—'} |" for x in lines]
+        (a.publish / "results.md").write_text("\n".join(md) + "\n", "utf-8")
+    return 0 if all(x["verdict"] == "PASS" for x in lines) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

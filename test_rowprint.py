@@ -198,7 +198,9 @@ class Review(unittest.TestCase):
 
     @patch.dict(os.environ, ON)
     def test_with_printed_identical_hits(self):
-        c = next(c for c in CHUNKS if c["chunk_id"] == "dev-com-zh:UM-01-S0577-rev1.5:s015:c000")
+        # the chunk of section s015 that holds the 460Eh row (c000 on the s4-gate3 index, c001 after data round 3c)
+        c = next(c for c in CHUNKS if c["chunk_id"].startswith("dev-com-zh:UM-01-S0577-rev1.5:s015:")
+                 and "| 460Eh |" in c["text"])
         claim = dict(quote="460Eh", text="460Eh", passage=1)
         mvp4.check(claim, [c], route="fact")
         self.assertIn("row", claim)
