@@ -16,6 +16,7 @@ import llm1_host as h
 
 INT4 = h.MODELS["qwen3.6-27b-int4"]
 FP8 = "Qwen/Qwen3.8-27B-FP8"
+E1_REVISION = "c3a462cc3d38cf351f3b26cbd763469eeb74ef81"
 BIN = "/home/ubuntu/rag/.venv-llm/bin/"
 URL = "http://127.0.0.1:8000"
 GATE = Path("/home/ubuntu/gate4")
@@ -40,22 +41,23 @@ def serve(repo, revision, think):
     return command
 
 
-def replay_command(dataset, out, repo, think, deadline):
+def replay_command(dataset, out, repo, think, deadline, *, group=None):
     inputs = ([str(GATE/"out/g3_facts/matrix.jsonl"), "--questions", str(GATE/"sealed/facts.jsonl")]
               if dataset == "g3" else sorted(map(str, Path.cwd().glob("*/matrix.jsonl"))))
-    return [BIN+"python", "-m", "eval.replay.replay", "--matrix", *(inputs or ["*/matrix.jsonl"]),
+    prefix = ["env", "DEXRAG_EVCTX=1"] if group == "e1" else []
+    return prefix + [BIN+"python", "-m", "eval.replay.replay", "--matrix", *(inputs or ["*/matrix.jsonl"]),
             "--index-root", ".", "--base-url", URL+"/v1", "--model", repo, "--think", think,
             "--fact-max-tokens", str(BUDGETS[think].fact), "--s1-max-tokens", str(BUDGETS[think].s1),
             "--concurrency", "16", "--deadline", str(deadline), "--out", str(out)]
 
 
-def download():
+def download(e1=False):
     os.environ.pop("HF_HUB_OFFLINE", None)
     import importlib.util
     if importlib.util.find_spec("hf_transfer"):
         os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
     from huggingface_hub import HfApi, snapshot_download
-    revision = HfApi().model_info(FP8).sha
+    revision = E1_REVISION if e1 else HfApi().model_info(FP8).sha
     snapshot_download(FP8, revision=revision)
     Path("dev/fp8.sha").write_text(revision)
 
@@ -126,6 +128,9 @@ def run_group(group, repo, revision, think, deadline, skip):
     csv.touch()
     record = dict(repo=repo, revision=revision, sha=revision, think=think, engine=Path("commit").read_text().strip(),
                   vllm=importlib.metadata.version("vllm"), attempts=[], status=skip or "not_run")
+    if group == "e1":
+        record.update(evctx=1, index={name: digest for digest, name in
+                                     (line.split() for line in Path("index.sha256").read_text().splitlines())})
     sampler = server = None
     seconds, times = 0, []
     try:
@@ -158,7 +163,7 @@ def run_group(group, repo, revision, think, deadline, skip):
         for dataset in SETS:
             target = Path(dataset)/group/"replay"
             start = time.time()
-            result = sp.run(replay_command(dataset, target, repo, think, deadline))
+            result = sp.run(replay_command(dataset, target, repo, think, deadline, group=group))
             seconds += time.time()-start
             summary = json.loads((target/"summary.json").read_text())["ALL"]
             attempt[dataset] = summary
@@ -179,7 +184,7 @@ def run_group(group, repo, revision, think, deadline, skip):
             if not (target/"summary.json").exists():
                 if target.exists():
                     target.rename(target.with_name("partial"))
-                sp.run(replay_command(dataset, target, repo, think, 1), check=True)
+                sp.run(replay_command(dataset, target, repo, think, 1, group=group), check=True)
             batches.append(json.loads((target/"summary.json").read_text())["ALL"])
         record.update(group_summary(batches))
         record.update(metrics(times, seconds, csv))
@@ -187,19 +192,20 @@ def run_group(group, repo, revision, think, deadline, skip):
         (out/"provenance.json").write_text(json.dumps(record, indent=2)+"\n")
 
 
-def session(dry, deadline):
+def session(dry, deadline, *, e1=False):
     groups = {}
     pending = skip = None
-    revision = "<HF-commit>"
+    revision = E1_REVISION if e1 else "<HF-commit>"
     try:
         if not dry:
             free = int(sp.check_output(["df", "-B1", "--output=avail", "/"]).split()[-1])
             if free < 40*1024**3:
                 skip = f"free bytes {free} below 40 GiB"
             else:
-                pending = sp.Popen([sys.executable, "-m", "eval.replay.reader", "download"], start_new_session=True)
-        for i in range(4):
-            group = f"a{i}"
+                cmd = [sys.executable, "-m", "eval.replay.reader", "download"]
+                pending = sp.Popen(cmd + (["--e1"] if e1 else []), start_new_session=True)
+        for i in ((2,) if e1 else range(4)):
+            group = "e1" if e1 else f"a{i}"
             repo = INT4["repo"] if i < 2 else FP8
             think = "on" if i % 2 else "off"
             if i == 2 and pending:
@@ -214,7 +220,7 @@ def session(dry, deadline):
             if dry:
                 print(group, shlex.join(serve(repo, rev, think)), "then anyOf smoke")
                 for dataset in SETS:
-                    print(shlex.join(replay_command(dataset, Path(dataset)/group/"replay", repo, think, deadline)))
+                    print(shlex.join(replay_command(dataset, Path(dataset)/group/"replay", repo, think, deadline, group=group)))
             else:
                 run_group(group, repo, None if rev == "<HF-commit>" else rev, think, deadline, skip if i >= 2 else None)
                 record = json.loads((Path("dev")/group/"provenance.json").read_text())
@@ -227,11 +233,12 @@ def session(dry, deadline):
 
 if __name__ == "__main__":
     mode = sys.argv[1]
+    e1 = "--e1" in sys.argv[2:]
     if mode == "download":
-        download()
+        download(e1)
     elif mode == "smoke":
         smoke(*sys.argv[2:])
     elif mode == "--dry-run":
-        session(True, "<epoch>")
+        session(True, "<epoch>", e1=e1)
     else:
-        session(False, int(mode))
+        session(False, int(mode), e1=e1)

@@ -249,9 +249,117 @@ def shown_section(title: str) -> str:
     return DUP_NUMBER.sub(r"\1", title)
 
 
-def shown_text(text: str) -> str:
+# A bare motor channel (one letter and a number) needs an explicit series qualifier.
+SERIES_NOTE = re.compile(
+    r"^\|.*(?i:reserved for |only for |僅適用於?|不適用於)\s*"
+    r"(?:[A-Z]{2,}[A-Z0-9]*(?![a-z])|[A-Z]\d+\s*(?:系列|(?i:series)))", re.M)
+
+
+def evctx() -> bool:
+    return os.getenv("DEXRAG_EVCTX") == "1"
+
+
+def evidence_tables(lines):
+    """Yield defective markdown tables and the source header line for each binding."""
+    import lookup_v3
+    for start, line in enumerate(lines[:-1]):
+        if re.fullmatch(r"\|(?:\s*:?-+:?\s*\|)+", line.strip()) and (not start or not lines[start-1].startswith("|")):
+            rows = {}
+            for j in range(start+1, len(lines)):
+                if not lines[j].startswith("|"):
+                    break
+                rows[j] = lookup_v3.cells(lines[j])
+            yield start, ["blank", "empty"], rows, {}
+            continue
+        if not line.startswith("|") or not re.fullmatch(r"\|(?:\s*:?-+:?\s*\|)+", lines[start+1].strip()):
+            continue
+        head = lookup_v3.cells(line)
+        flags = []
+        if "" in head:
+            flags.append("blank")
+        if len(set(head) - {""}) < sum(bool(x) for x in head):
+            flags.append("duplicate")
+        rows = {}
+        sub = []
+        j = start + 2
+        while j < len(lines):
+            raw = ROW_TAG_START.sub("", lines[j])
+            if not raw.startswith("|"):
+                break
+            row = lookup_v3.cells(raw)
+            rows[j] = row
+            # A group key followed by switch labels and node identifiers.
+            if lookup_v3.subheader(row) and any(lookup_v3.BIT_NAME.fullmatch(x) for x in row):
+                sub.append(j)
+            elif (len(row) == len(head) and len(row) >= 4 and
+                    all(re.fullmatch(r"ID\d+\s*\(SW[\d-]+\)|Node ID(?: \(M\d+\))?", x, re.I)
+                        for x in row[1:])):
+                sub.append(j)
+            j += 1
+        if sub:
+            flags.append("embedded")
+        if not flags:
+            continue
+        # PDO byte indices follow metadata under a repeated trailing heading.
+        tail = len(head) - 1
+        while tail > 0 and head[tail-1] == head[-1]:
+            tail -= 1
+        if any(len(seq) >= 2 and seq == [str(i + offset) for i in range(len(seq))]
+               for row in rows.values() for seq in (row, row[1:], row[tail:])
+               for offset in (0, 1)):
+            yield start, flags + ["ordinal"], rows, {}
+            continue
+        bindings = {}
+        source = None if sub else start
+        # Group captions and flattened multi-level headings do not identify individual columns.
+        if len(set(head)) < 2 or any(re.fullmatch(r"主站|從站|Master|Slave", h, re.I) or " / " in h for h in head):
+            source = None
+        for k, row in rows.items():
+            if k in sub:
+                source = k
+            elif source is not None and row != head and len(row) == len(head):
+                names = head if source == start else [""] + rows[source][1:]
+                if source != start and lookup_v3.subheader(rows[source]):
+                    names = [x if lookup_v3.BIT_NAME.fullmatch(x) else "" for x in rows[source]]
+                if len(names) != len(row) or (source != start and rows[source][0] != row[0]):
+                    source = None
+                    continue
+                if lookup_v3.subheader(row) or (source == start and "" in head):
+                    source = None
+                    continue
+                pairs = "；".join(f"{h}={v}" for h, v in zip(lookup_v3.numbered(names), row) if h and v)
+                if pairs:
+                    bindings[k] = (source, pairs)
+        yield start, flags, rows, bindings
+
+
+def evidence_text(text):
+    lines = text.split("\n")
+    pairs = {k: p for _, _, _, b in evidence_tables(lines) for k, (_, p) in b.items()}
+    out = []
+    figure = False
+    for j, line in enumerate(lines):
+        if figure and (not line.strip() or line.startswith("[圖]")):
+            out.append("【圖片結束】")
+            figure = False
+        if line.startswith("[圖]"):
+            out.append("【圖片開始】")
+            figure = True
+        out.append(re.sub(r"^\[(\d+)\](?= )", r"〔\1〕", line))
+        if j in pairs:
+            out.append(pairs[j])
+    if figure:
+        out.append("【圖片結束】")
+    return "\n".join(out)
+
+
+def shown_text(text: str, *, context=None) -> str:
     """Data-Fix-1 DA-16: a table's header row printed again inside the same table (a header repeated after a page
     break and joined into one table) is not shown again. Display only: check() reads the passage text."""
+    if context is None:
+        context = evctx()
+    if context:
+        text = evidence_text(text)
     out, head = [], None
     lines = text.split("\n")
     for j, ln in enumerate(lines):
@@ -274,14 +382,24 @@ def block(i: int, c: dict, tags: list[str | None] | None = None) -> str:
     tag shown at the start of each line of the passage text ('[R12] | 5 | 6 | 0 | 1 |'), None for none; without them
     the passage is as before C."""
     import scope
-    head = f"[{i}] {c['title']} / {shown_section(c.get('section_title') or '')} (pages {c['pages'][0]}-{c['pages'][-1]})"
+    context = bool(i) and evctx()  # block(0) sizes retrieval candidates
+    section = shown_section(c.get("section_title") or "")
+    if context and c.get("section_path"):
+        *parents, title = c["section_path"]
+        section = " > ".join([p for p in parents if not re.match(r"^\[\d+\]", p)] + [title])
+    head = f"[{i}] {c['title']} / {section} (pages {c['pages'][0]}-{c['pages'][-1]})"
     row = lookup_recs().get(c.get("chunk_id") or "") if str(c.get("chunk_id") or "").startswith("L") else None
     raw = c["text"] if tags is None else "\n".join(f"[{t}] {x}" if t else x for x, t in zip(c["text"].split("\n"), tags))
-    text = shown_text(raw.replace(JUDGED_TAG, JUDGED_SHOWN))  # DA-10: a cleaner's dimension name, marked; DA-16
+    text = shown_text(raw.replace(JUDGED_TAG, JUDGED_SHOWN), context=context)  # DA-10: a cleaner's dimension name, marked; DA-16
+    qualified = context and SERIES_NOTE.search(c["text"])
     if row:
         names = row.get("names") or row["header"]
         pairs = "" if row["id"] in no_pairs() else "\n" + "；".join(f"{h}={v}" for h, v in zip(names, row["row"]) if v.strip() and h.strip())
+        if qualified:
+            return f"{head}\n[適用範圍以該列文字為準]\n{text}{pairs}"
         return f"{head}\n[適用：{c.get('applies') or scope.label(c, chapter=True)}]\n{text}{pairs}"
+    if qualified:
+        return f"{head}｜適用範圍以該列文字為準\n{text}"
     applies = scope.label(c)
     return f"{head}{'｜適用：' + applies if applies else ''}\n{text}"
 
@@ -293,7 +411,8 @@ def messages(question: str, chunks: list[dict], rows: bool = False) -> list[dict
     passages = "\n\n".join(block(i, c, t) for (i, c), t in zip(enumerate(chunks, 1), tags))
     name = "Traditional Chinese" if lang(question) == "zh" else "English"
     system = "claims_system_rownum.txt" if rows else "claims_system.txt"
-    return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)},
+    return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
+             + ("\n截圖上的值是畫面顯示，不是規格、預設或建議值。" if evctx() else "")},
             {"role": "user", "content": (PROMPTS / "claims_user.txt").read_text("utf-8")
              .replace("{{QUESTION}}", question).replace("{{PASSAGES}}", passages)}]
 
@@ -744,6 +863,8 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
     c = chunks[claim["passage"] - 1]
     c = c | {"text": retrieve.with_printed(c["text"])}  # operator 2026-11-23: a [原印 X] row matches as corrected or as printed
     claim["quote"] = claim["quote"].replace(JUDGED_SHOWN, JUDGED_TAG)  # DA-10: the shown marker stands for [判讀]
+    if evctx():
+        claim["quote"] = re.sub(r"(?m)^〔(\d+)〕 ", r"[\1] ", claim["quote"])
     quote = mvp_index.ws(retrieve.opened(claim["quote"]).replace("\\n", " "))  # models sometimes write a cell break as a literal \n
     if (segs := [x for x in re.split(r"\s*(?:\.\.\.|…)\s*", quote) if x]) and len(segs) > 1:
         # PH-8: a quote that skips cells with "..." stands for the one passage line holding every piece, in order

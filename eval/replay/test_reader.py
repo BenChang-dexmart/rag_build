@@ -216,3 +216,15 @@ def test_group_warning():
         summary = reader.group_summary([dict(total=20, truncated=1), dict(total=80, truncated=n-1)])
         assert summary["truncated"] == n
         assert bool(summary.get("warning")) == (n > 2)
+
+
+def test_e1_matches_a2(capsys):
+    reader.session(True, 123)
+    a2 = capsys.readouterr().out.splitlines()[6:9]
+    reader.session(True, 123, e1=True)
+    lines = capsys.readouterr().out.splitlines()
+    rev = "c3a462cc3d38cf351f3b26cbd763469eeb74ef81"
+    assert lines == [
+        a2[0].replace("a2 ", "e1 ").replace("'<HF-commit>'", rev),
+        *["env DEXRAG_EVCTX=1 " + cmd.replace("/a2/", "/e1/") for cmd in a2[1:]],
+    ]
