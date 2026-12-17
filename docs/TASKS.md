@@ -30,7 +30,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - 操作員：高風險類轉人工後跑 G5；轉人工三項都成立才算通過；同意登記冊凍結後在 G3 做 CPU 診斷（PLAN 9.22、9.23）。
 - 規格 `docs/briefs/2026-12-17/h1-spec.md`（fable-planner）。預估：轉人工 123 題、剩餘 3 題事實錯誤涵蓋 0、通過上限 96.3 %、G5 一次過關約 16–46 %（推論）。
 - Codex 在 `/data/tmp/dx/h1`（分支 h1，起點 e1-freeze）實作並算 F1–F10。
-- 下一步：驗 F1–F10 → 抽核 PDF 60 張 → reviewer／rag-reviewer → 凍結 → G3 CPU 診斷 → G5（開機先做 60 題預檢）。
+- 操作員 17:xx「今天做一個段落 慢慢往前推進度就行了」：今天停在 H1 CPU 帳；Codex 跑完的結果在 `/data/tmp/dx/h1/eval/h1/result.md`，未審、未 commit。不開 GPU。
+- 下一步（下次）：驗 F1–F10 → 抽核 PDF 60 張 → reviewer／rag-reviewer → 凍結 → G3 CPU 診斷 → G5（開機先做 60 題預檢）。
 
 ## 斷點 2026-12-17 17:50（E 開發題過、G3 診斷沒過，等操作員決定 G5）
 - E GPU 場：15:44–17:03，約 US$4.3，已確認 stopped。
