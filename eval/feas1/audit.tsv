@@ -1,0 +1,26 @@
+id	class	status	refs	location	basis	gate
+dd-025	A	成立	rms1-cal/3/0	格內備註「建議值 200」，同段另有畫面文字	negative	0
+dd-026	A	成立	rms1-cal/3/0	格內備註「建議值 8000」	negative	0
+dd-027	A	不成立	rms1-cal/7/0 rms1-cal/6/0	仍歸 A。所引 s007 附錄無該項，畫面「運轉電流 (A) 6」在 s006，兩段均在請求	negative	0
+dd-033	A	成立	omx-mit/6/0	表頭為預設最小值、預設最大值。另有 s015 預設值欄，整批不觸發	negative	0
+dt-009	A	成立	omx-mit/6/0	表頭為預設最小值、預設最大值。另有 s015 預設值欄	negative	0
+dt-008	A	成立	rms1-cal/1/0	表頭「設定值」，列值 28	negative	0
+du-017	A	成立	rms1-cal/1/0	表頭「設定值」，列值 28	negative	0
+do-018	A	成立	ev-com-en/1/0,1	表頭 RS-485／RS-232，前者也列 115200 選項，後者固定。另有 ev-um s111 初始值類欄	negative	0
+dp-072	A	成立	canopen-en/8/0	每段 7 bytes 在 Upload segment 正文，非題求段數，無對應角色	negative	0
+ds2-001	C	成立	dev-ss/15/0 dev-ss/16/0	標題 D 版以後／C 版以前。兩版與相反撥法仍同在	positive	0
+dt-018	C	成立	dev-ss/15/0 dev-ss/16/0	版本在標題，題缺版本須釐清，兩版值仍同在	clarify	0
+ls-012	C	成立	omj1e-ss/11/0 omj1e-ss/12/0,1	無條件。PDF p7 上表 8 腳，下圖確有 J7 OUT。撤銷「沒有 J7」，仍漏列 1–3、8	positive	0
+rq-021	C	成立	bvp-com-zh/25/0 bvp-com-en/21/0,1	保留在格內，區間在題面。V1 仍含區間外列，V2 只抽兩端	positive	0
+do-006	E	成立	bvp-ss-en/2/0 bvp-ss-en/10/0	產品碼與接頭。無條件，bvp-com-en p28 有預設 0，重放缺列，判缺欄也錯	positive	0
+ds3-018	E	成立	ev-ss-zh/34/0	所引為 07-01，正解條件在 ev-um p18 的 5.3.2 標題與列。V1 缺頁，V2 留下另一調速表	positive	0
+dsc-009	E	成立	cia402/52/0 cia402/64/0	協定限定在題面。兩段都是歸原，正解 omx-mit p4 不在請求	positive	0
+G3f-011	B	成立	canopen-zh/63/0,1	BVP OD 表格內 Description／Remark 有 Reserved for BVP，無逐格排除	bind	1
+G3f-023	B	成立	canopen-en/61/0,1	Mapping = 1 在標題，Reserved for BVP 在格內	bind	1
+G3f-028	B	成立	canopen-en/60/0,1	Mapping = 0 在標題，Reserved for BVP 在格內	bind	1
+G3f-155	C	成立	dev-ss/15/0 dev-ss/16/0	版本在表標題，SW2 是欄名，保留版本仍須讀對列	bind	1
+q10h17-057	C	成立	dev-ss/15/0 dev-ss/16/0	依 diag_a 同表推定，版本在標題，未獨立確認引段	bind	0
+G3f-079	G	成立	bvp-com-en/21/1	未知。c001 是 02-16 至 02-32，有 Reserved，無從確定錯因	unknown	1
+G3f-082	F	成立	bvp-com-zh/24/0 canopen-en/96/0	條件未知。馬達參數與 Factor Group 跨表，保留報告推論分層	out	1
+G3f-109	F	成立	m1-um-zh/20/0,1	條件未知。數位輸出功能條列，保留報告推論分層	out	1
+G4f-105	F	成立	bvp-com-zh/47/0 dev-com-zh/48/0 ev-um/106/0 lc1-com/32/0 canopen-zh/75/0	五份指令表，型號條件未知。只有單評指錯，無法證明路由會排除	out	0

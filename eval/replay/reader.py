@@ -1,0 +1,237 @@
+"""Single-card replay session. Run from the unpacked reader1 root."""
+import importlib.metadata
+import json
+import math
+import os
+from pathlib import Path
+import shlex
+import signal
+import subprocess as sp
+import sys
+import time
+import urllib.request
+from typing import NamedTuple
+
+import llm1_host as h
+
+INT4 = h.MODELS["qwen3.6-27b-int4"]
+FP8 = "Qwen/Qwen3.8-27B-FP8"
+BIN = "/home/ubuntu/rag/.venv-llm/bin/"
+URL = "http://127.0.0.1:8000"
+GATE = Path("/home/ubuntu/gate4")
+SETS = ("g3", "dev")
+
+
+class Budget(NamedTuple):
+    model_len: int
+    fact: int
+    s1: int
+
+
+BUDGETS = {"off": Budget(24576, 2000, 4000), "on": Budget(32768, 16000, 16000)}
+
+
+def serve(repo, revision, think):
+    command = [BIN+"vllm", "serve", repo, "--revision", revision, "--tokenizer-revision", revision,
+               "--seed", "0", "--generation-config", "vllm", "--port", "8000", "--host", "127.0.0.1",
+               "--max-model-len", str(BUDGETS[think].model_len), "--max-num-seqs", "16", "--gpu-memory-utilization", "0.92"]
+    if repo == FP8 or INT4["engine"]["language_model_only"]:
+        command.append("--language-model-only")
+    return command
+
+
+def replay_command(dataset, out, repo, think, deadline):
+    inputs = ([str(GATE/"out/g3_facts/matrix.jsonl"), "--questions", str(GATE/"sealed/facts.jsonl")]
+              if dataset == "g3" else sorted(map(str, Path.cwd().glob("*/matrix.jsonl"))))
+    return [BIN+"python", "-m", "eval.replay.replay", "--matrix", *(inputs or ["*/matrix.jsonl"]),
+            "--index-root", ".", "--base-url", URL+"/v1", "--model", repo, "--think", think,
+            "--fact-max-tokens", str(BUDGETS[think].fact), "--s1-max-tokens", str(BUDGETS[think].s1),
+            "--concurrency", "16", "--deadline", str(deadline), "--out", str(out)]
+
+
+def download():
+    os.environ.pop("HF_HUB_OFFLINE", None)
+    import importlib.util
+    if importlib.util.find_spec("hf_transfer"):
+        os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
+    from huggingface_hub import HfApi, snapshot_download
+    revision = HfApi().model_info(FP8).sha
+    snapshot_download(FP8, revision=revision)
+    Path("dev/fp8.sha").write_text(revision)
+
+
+def weight_hashes(repo, revision):
+    """HF cache symlinks name LFS blobs by their SHA-256."""
+    try:
+        from huggingface_hub.constants import HF_HUB_CACHE
+    except ImportError:
+        return {}
+    root = Path(HF_HUB_CACHE)/("models--"+repo.replace("/", "--"))/"snapshots"/revision
+    return {str(p.relative_to(root)): p.resolve().name for p in root.rglob("*.safetensors")
+            if p.is_symlink() and len(p.resolve().name) == 64}
+
+
+def smoke(repo, think):
+    from eval.run3 import probe
+    from eval.replay.replay import complete
+    os.environ["DEXRAG_ROWNUM"] = "1"
+    payload, schema = probe.request(repo)
+    payload.pop("chat_template_kwargs")
+    payload["max_tokens"] = BUDGETS[think].fact
+    extra = {"chat_template_kwargs": {"enable_thinking": think == "on"}}
+    raw = complete(URL+"/v1", extra_body=extra, **payload)
+    if not probe.valid(json.loads(raw), schema):
+        raise ValueError("invalid anyOf completion")
+
+
+def stop(proc):
+    if proc is None:
+        return
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+        try:
+            proc.wait(timeout=5)
+        except sp.TimeoutExpired:
+            pass
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    proc.wait()
+
+
+def metrics(times, seconds, csv):
+    times.sort()
+    def percentile(p):
+        return times[math.ceil(len(times)*p)-1] if times else None
+    samples = [line.split(",")[-1].strip() for line in csv.read_text().splitlines()]
+    return dict(completed=len(times), elapsed_s=seconds, per_min=60*len(times)/seconds if seconds else 0,
+                p50_wall_s=percentile(.5), p95_wall_s=percentile(.95),
+                peak_mib=max((int(x) for x in samples if x.isdigit()), default=None))
+
+
+def group_summary(batches):
+    counts = {key: sum(batch.get(key, 0) for batch in batches)
+              for key in ("total", "truncated", "parse_error", "errors", "not_run", "missing")}
+    if counts["truncated"] * 100 > counts["total"] * 2:
+        counts["warning"] = "truncated > 2%"
+    return counts
+
+
+def run_group(group, repo, revision, think, deadline, skip):
+    out = Path("dev")/group
+    private = Path("g3")/group
+    for folder in (out, private):
+        folder.mkdir()
+    csv = out/"gpumem.csv"
+    csv.touch()
+    record = dict(repo=repo, revision=revision, sha=revision, think=think, engine=Path("commit").read_text().strip(),
+                  vllm=importlib.metadata.version("vllm"), attempts=[], status=skip or "not_run")
+    sampler = server = None
+    seconds, times = 0, []
+    try:
+        if skip or time.time() >= deadline:
+            return
+        with csv.open("w") as f:
+            sampler = sp.Popen(["nvidia-smi", "--query-gpu=timestamp,memory.used", "--format=csv,noheader,nounits",
+                                "-l", "5"], stdout=f, start_new_session=True)
+        budget = BUDGETS[think]
+        attempt = dict(max_model_len=budget.model_len, fact_max_tokens=budget.fact, s1_max_tokens=budget.s1)
+        record["attempts"].append(attempt)
+        with (private/"vllm.log").open("a") as log:
+            server = sp.Popen(serve(repo, revision, think), stdout=log, stderr=sp.STDOUT, start_new_session=True)
+        ready_by = min(deadline, time.time()+900)
+        while time.time() < ready_by and server.poll() is None:
+            try:
+                with urllib.request.urlopen(URL+"/v1/models", timeout=5) as response:
+                    if repo in [m["id"] for m in json.load(response)["data"]]:
+                        break
+            except OSError:
+                pass
+            time.sleep(3)
+        else:
+            raise RuntimeError("vLLM unavailable")
+        probe = sp.run([sys.executable, "-m", "eval.replay.reader", "smoke", repo, think],
+                       timeout=max(1, min(300, deadline-time.time())))
+        if probe.returncode:
+            raise RuntimeError("anyOf smoke failed")
+        record["status"] = "ok"
+        for dataset in SETS:
+            target = Path(dataset)/group/"replay"
+            start = time.time()
+            result = sp.run(replay_command(dataset, target, repo, think, deadline))
+            seconds += time.time()-start
+            summary = json.loads((target/"summary.json").read_text())["ALL"]
+            attempt[dataset] = summary
+            if result.returncode or summary["missing"]:
+                record["status"] = "issues"
+            if summary.get("not_run"):
+                record["status"] = "deadline"
+            times.extend(json.loads(line)["wall_s"] for line in (target/"matrix.jsonl").read_text().splitlines())
+    except Exception as exc:
+        record["status"] = "failed"
+        record["reason"] = str(exc)
+    finally:
+        stop(server)
+        stop(sampler)
+        batches = []
+        for dataset in SETS:
+            target = Path(dataset)/group/"replay"
+            if not (target/"summary.json").exists():
+                if target.exists():
+                    target.rename(target.with_name("partial"))
+                sp.run(replay_command(dataset, target, repo, think, 1), check=True)
+            batches.append(json.loads((target/"summary.json").read_text())["ALL"])
+        record.update(group_summary(batches))
+        record.update(metrics(times, seconds, csv))
+        record["file_sha256"] = weight_hashes(repo, revision) if revision else {}
+        (out/"provenance.json").write_text(json.dumps(record, indent=2)+"\n")
+
+
+def session(dry, deadline):
+    groups = {}
+    pending = skip = None
+    revision = "<HF-commit>"
+    try:
+        if not dry:
+            free = int(sp.check_output(["df", "-B1", "--output=avail", "/"]).split()[-1])
+            if free < 40*1024**3:
+                skip = f"free bytes {free} below 40 GiB"
+            else:
+                pending = sp.Popen([sys.executable, "-m", "eval.replay.reader", "download"], start_new_session=True)
+        for i in range(4):
+            group = f"a{i}"
+            repo = INT4["repo"] if i < 2 else FP8
+            think = "on" if i % 2 else "off"
+            if i == 2 and pending:
+                try:
+                    if pending.wait(timeout=max(0, deadline-time.time())):
+                        skip = "HF download failed"
+                    else:
+                        revision = Path("dev/fp8.sha").read_text().strip()
+                except sp.TimeoutExpired:
+                    skip = "download deadline"
+            rev = INT4["revision"] if i < 2 else revision
+            if dry:
+                print(group, shlex.join(serve(repo, rev, think)), "then anyOf smoke")
+                for dataset in SETS:
+                    print(shlex.join(replay_command(dataset, Path(dataset)/group/"replay", repo, think, deadline)))
+            else:
+                run_group(group, repo, None if rev == "<HF-commit>" else rev, think, deadline, skip if i >= 2 else None)
+                record = json.loads((Path("dev")/group/"provenance.json").read_text())
+                groups[group] = {key: value for key, value in record.items() if key not in ("attempts", "file_sha256")}
+                Path("dev/summary.json").write_text(json.dumps(groups, indent=2)+"\n")
+    finally:
+        if pending and pending.poll() is None:
+            stop(pending)
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1]
+    if mode == "download":
+        download()
+    elif mode == "smoke":
+        smoke(*sys.argv[2:])
+    elif mode == "--dry-run":
+        session(True, "<epoch>")
+    else:
+        session(False, int(mode))

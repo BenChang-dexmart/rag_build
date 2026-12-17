@@ -131,6 +131,10 @@
 # FLOW1_GATE4_DIR / FLOW1_RUN1_DIR are for the CPU tests only. FLOW1_FETCH is for the tests, and for --gate3 the PM may also set it to keep
 # the sealed replies outside the repository as the earlier sealed sessions did (FLOW1_FETCH=/data/gate3-sealed/run).
 set -euo pipefail
+if [[ ${1:-} == --reader ]]; then
+  shift
+  exec bash "$(dirname "$0")/gpu_reader.sh" "$@"
+fi
 UPD1=
 if [ "${1:-}" = --upd1 ]; then
   UPD1=1

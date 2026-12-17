@@ -1,0 +1,218 @@
+import io
+import http.client
+import json
+import subprocess
+import sys
+import time
+from http.server import BaseHTTPRequestHandler
+from unittest.mock import Mock
+
+import pytest
+
+from eval.replay import reader, replay
+from eval.replay.test_replay import sample
+
+
+class Stub(BaseHTTPRequestHandler):
+    think = False
+    reason = "stop"
+    content = '{"status":"insufficient","claims":[],"answer_type":"concise"}'
+
+    def setup(self):
+        self.rfile = self.request.request
+        self.wfile = self.request.response
+
+    def finish(self):
+        pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        assert self.path == "/v1/chat/completions"
+        assert body["chat_template_kwargs"] == {"enable_thinking": self.think}
+        if "anyOf" in json.dumps(body["response_format"]):
+            assert body["max_tokens"] == (16000 if self.think else 2000)
+        time.sleep(0.03)
+        self.send_response(200)
+        self.end_headers()
+        choice = {"finish_reason": self.reason, "message": {"content": self.content}}
+        self.wfile.write(json.dumps({"choices": [choice]}).encode())
+
+    def log_message(self, *args):
+        pass
+
+
+class HTTPTransport:
+    """Run the HTTP handler in memory where sandbox policy disables TCP."""
+    def __init__(self):
+        self.request = io.BytesIO()
+        self.response = io.BytesIO()
+
+    def sendall(self, data):
+        self.request.write(data)
+
+    def makefile(self, mode, *args):
+        if mode == "rb":
+            self.request.seek(0)
+            Stub(self, ("localhost", 0), None)
+            self.response.seek(0)
+            return self.response
+        self.request.seek(0)
+        return self.request
+
+    def close(self):
+        pass
+
+
+def test_order_and_deadline(tmp_path, monkeypatch):
+    row, chunks = sample()
+    for chunk in chunks.values():
+        chunk.update(audience="external", doc_type="product_spec")
+    rows = [dict(row, id=str(i)) for i in range(20)]
+    for directory, file, data in [
+            ("index", "lookup_v3.jsonl", []), ("index_mvp3", "chunks.jsonl", chunks.values()),
+            ("input", "matrix.jsonl", rows)]:
+        (tmp_path / directory).mkdir()
+        (tmp_path / directory / file).write_text("".join(json.dumps(r)+"\n" for r in data))
+    monkeypatch.setattr(http.client.HTTPConnection, "connect", lambda self: setattr(self, "sock", HTTPTransport()))
+    monkeypatch.setattr(replay.assemble, "questions", lambda _: {r["id"]: r["id"] for r in rows})
+    # Freeze only timing metadata. The archived output includes timestamps and durations.
+    monkeypatch.setattr(time, "perf_counter", lambda: 1.)
+    monkeypatch.setattr(replay, "datetime", Mock(wraps=replay.datetime))
+    replay.datetime.now.return_value = replay.datetime(2026, 1, 1)
+
+    def run(name, n, *extra):
+        out = tmp_path / name
+        monkeypatch.setattr(sys, "argv", ["replay", "--index-root", str(tmp_path), "--out", str(out),
+            "--matrix", str(tmp_path/"input/matrix.jsonl"), "--model", "stub", "--think", "off",
+            "--base-url", "http://127.0.0.1/v1", "--concurrency", str(n), *extra])
+        replay.main()
+        return (out/"matrix.jsonl").read_bytes()
+
+    serial = run("serial", 1)
+    assert len(serial.splitlines()) == 20
+    assert serial == run("pool", 4)
+    assert not run("expired", 4, "--deadline", "1")
+    assert [json.loads(x)["status"] for x in (tmp_path/"expired/issues.jsonl").read_text().splitlines()] == ["not_run"]*20
+
+
+def test_plan():
+    plan = subprocess.check_output(["bash", "flow1s2_launch.sh", "--reader", "--dry-run"], text=True)
+    assert plan.count("vllm serve") == 4
+    assert plan.count("--concurrency 16") == 8
+    assert plan.count("--think on") == 4
+    for line in plan.splitlines():
+        if "vllm serve" in line:
+            length = 32768 if line.startswith(("a1 ", "a3 ")) else 24576
+            assert f"--max-model-len {length}" in line
+        if "--think" in line:
+            fact, s1 = (16000, 16000) if "--think on" in line else (2000, 4000)
+            assert f"--fact-max-tokens {fact} --s1-max-tokens {s1}" in line
+    assert "/data/gate4-sealed/run/reader/" in plan
+    assert "/data/Dexmart/rag/gpu_job/reader1/" in plan
+    assert "sudo shutdown -h now" in plan
+
+
+def test_session_stub(tmp_path, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(reader, "GATE", tmp_path/"fixture")
+    monkeypatch.setattr(reader.importlib.metadata, "version", lambda _: "stub")
+    monkeypatch.setattr(reader, "stop", lambda _: None)
+    monkeypatch.setattr(reader.sp, "check_output", lambda _: b"50000000000")
+    monkeypatch.setattr(http.client.HTTPConnection, "connect", lambda self: setattr(self, "sock", HTTPTransport()))
+    monkeypatch.setattr(replay.assemble.retrieve.benchmark, "CHUNKS", replay.INDEX/"index_mvp3/chunks.jsonl")
+    monkeypatch.setenv("DEXRAG_ROWNUM", "0")
+    monkeypatch.setattr(Stub, "think", False)
+    monkeypatch.setattr(Stub, "reason", "stop")
+    Path("commit").write_text("test")
+    for directory in ("dev", "g3", "fixture/out/g3_facts", "fixture/sealed", "set", "index", "index_mvp3"):
+        Path(directory).mkdir(parents=True)
+    Path("dev/fp8.sha").write_text("abc")
+    row, chunks = sample()
+    Path("index/lookup_v3.jsonl").touch()
+    Path("index_mvp3/chunks.jsonl").write_text("".join(
+        json.dumps(dict(c, audience="external", doc_type="product_spec"))+"\n" for c in chunks.values()))
+    for name in ("set", "fixture/out/g3_facts"):
+        Path(name, "matrix.jsonl").write_text(json.dumps(row)+"\n")
+    monkeypatch.setattr(replay.assemble, "questions", lambda _: {row["id"]: "test"})
+    models = MagicMock()
+    models.__enter__.return_value.read.return_value = json.dumps(
+        {"data": [{"id": reader.INT4["repo"]}, {"id": reader.FP8}]}).encode()
+    original = reader.urllib.request.urlopen
+    monkeypatch.setattr(reader.urllib.request, "urlopen", lambda req, **kw:
+                        models if isinstance(req, str) else original(req, **kw))
+    proc = Mock()
+    proc.poll.return_value = None
+    proc.wait.return_value = 0
+    monkeypatch.setattr(reader.sp, "Popen", Mock(return_value=proc))
+    probes = []
+
+    def simulate(command, **kwargs):
+        if "smoke" in command:
+            probes.append(command[-2:])
+            Stub.think = command[-1] == "on"
+            Stub.reason = "stop"
+            reader.smoke(*command[-2:])
+            return SimpleNamespace(returncode=int(len(probes) == 2))
+        monkeypatch.setattr(sys, "argv", command[2:])
+        if command[-1] == "dev/a2/replay":
+            Stub.reason = "length"
+            with pytest.raises(SystemExit):
+                replay.main()
+            return SimpleNamespace(returncode=1)
+        replay.main()
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(reader.sp, "run", simulate)
+    reader.session(False, int(time.time())+90)
+    assert len(probes) == 4
+    groups = json.loads(Path("dev/summary.json").read_text())
+    assert [groups[f"a{i}"]["truncated"] for i in range(4)] == [0, 0, 1, 0]
+    assert groups["a2"]["warning"] and groups["a2"]["total"] == 2
+    for group in range(4):
+        record = json.loads(Path(f"dev/a{group}/provenance.json").read_text())
+        assert record["status"] == ("ok", "failed", "issues", "ok")[group]
+        for dataset in reader.SETS:
+            summary = json.loads(Path(f"{dataset}/a{group}/replay/summary.json").read_text())
+            assert summary["ALL"].get("not_run", 0) == int(group == 1)
+
+
+@pytest.mark.parametrize("s1", [False, True])
+@pytest.mark.parametrize("reason,content,status", [
+    ("length", "{}", "truncated"), ("length", "{", "truncated"), ("stop", "{", "parse_error")])
+def test_invalid_completion(tmp_path, monkeypatch, reason, content, status, s1):
+    row, chunks = sample()
+    if s1:
+        row["fact"]["trace"].update(searched=[], s1={"searched_groups": []})
+    (tmp_path/"index").mkdir()
+    (tmp_path/"index/lookup_v3.jsonl").touch()
+    (tmp_path/"index_mvp3").mkdir()
+    (tmp_path/"index_mvp3/chunks.jsonl").write_text("".join(
+        json.dumps(dict(c, audience="external", doc_type="product_spec"))+"\n" for c in chunks.values()))
+    matrix = tmp_path/"matrix.jsonl"
+    matrix.write_text(json.dumps(row))
+    monkeypatch.setattr(replay.assemble, "questions", lambda _: {row["id"]: "test"})
+    monkeypatch.setattr(http.client.HTTPConnection, "connect", lambda self: setattr(self, "sock", HTTPTransport()))
+    monkeypatch.setattr(Stub, "reason", reason)
+    monkeypatch.setattr(Stub, "content", content)
+    monkeypatch.setattr(replay.mvp4, "answer", Mock(side_effect=AssertionError("entered postprocessing")))
+    out = tmp_path/"out"
+    monkeypatch.setattr(sys, "argv", ["replay", "--index-root", str(tmp_path), "--out", str(out),
+        "--matrix", str(matrix), "--model", "stub", "--think", "off", "--base-url", "http://127.0.0.1/v1"])
+    with pytest.raises(SystemExit):
+        replay.main()
+    assert not (out/"matrix.jsonl").read_bytes()
+    assert json.loads((out/"issues.jsonl").read_text())["status"] == status
+    counts = json.loads((out/"summary.json").read_text())["ALL"]
+    assert counts[status] == counts["errors"] == 1
+    assert counts["truncated"] + counts["parse_error"] == 1
+
+
+def test_group_warning():
+    for n in [2, 3]:
+        summary = reader.group_summary([dict(total=20, truncated=1), dict(total=80, truncated=n-1)])
+        assert summary["truncated"] == n
+        assert bool(summary.get("warning")) == (n > 2)
