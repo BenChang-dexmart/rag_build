@@ -31,7 +31,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - 規格 `docs/briefs/2026-12-17/h1-spec.md`（fable-planner）。預估：轉人工 123 題、剩餘 3 題事實錯誤涵蓋 0、通過上限 96.3 %、G5 一次過關約 16–46 %（推論）。
 - Codex 在 `/data/tmp/dx/h1`（分支 h1，起點 e1-freeze）實作並算 F1–F10。
 - 操作員 17:xx「今天做一個段落 慢慢往前推進度就行了」：今天停在 H1 CPU 帳；Codex 跑完的結果在 `/data/tmp/dx/h1/eval/h1/result.md`，未審、未 commit。不開 GPU。
-- 下一步（下次）：驗 F1–F10 → 抽核 PDF 60 張 → reviewer／rag-reviewer → 凍結 → G3 CPU 診斷 → G5（開機先做 60 題預檢）。
+- H1 CPU 帳（Codex，開關 DEXRAG_HR）：F7 誤轉 10（≤6）、F8 通過上限 572/619（≥589）不過；修一輪後依停止規則 1 停。全算通過上限也只有 585。轉人工 132 題，pin 73（原可用 65）。結果 `docs/briefs/2026-12-17/h1/result.md`。等操作員選：拿掉 pin 類／接受較低通過率／維持內部試用。
+- 下一步（下次）：依操作員選擇；原定 驗 F1–F10 → 抽核 PDF 60 張 → reviewer／rag-reviewer → 凍結 → G3 CPU 診斷 → G5（開機先做 60 題預檢）。
 
 ## 斷點 2026-12-17 17:50（E 開發題過、G3 診斷沒過，等操作員決定 G5）
 - E GPU 場：15:44–17:03，約 US$4.3，已確認 stopped。
