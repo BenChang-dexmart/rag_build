@@ -1,0 +1,2678 @@
+{
+  "version": 2,
+  "sha256": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
+  "tables": [
+    {
+      "doc_id": "bvp-com-en",
+      "table": 8,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "2.2.3 Exception response",
+      "section": "s006",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s006:c000"
+      ],
+      "header": "",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        147
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 9,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "2.2.3 Exception response",
+      "section": "s006",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s006:c000"
+      ],
+      "header": "",
+      "rows": 5,
+      "rules": [],
+      "station": [
+        160
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 11,
+      "pages": [
+        7,
+        7
+      ],
+      "title": "2.3.1 Read holding register (03h)",
+      "section": "s007",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s007:c000",
+        "bvp-com-en:UM-01-S0608-rev1.4:s007:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        186
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 12,
+      "pages": [
+        7,
+        7
+      ],
+      "title": "2.3.1 Read holding register (03h)",
+      "section": "s007",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s007:c001",
+        "bvp-com-en:UM-01-S0608-rev1.4:s007:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 9,
+      "rules": [],
+      "station": [
+        199
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 14,
+      "pages": [
+        8,
+        8
+      ],
+      "title": "2.3.2 Writing to a holding register (06h)",
+      "section": "s008",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s008:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        226
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 15,
+      "pages": [
+        8,
+        8
+      ],
+      "title": "2.3.2 Writing to a holding register (06h)",
+      "section": "s008",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s008:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        239
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 17,
+      "pages": [
+        9,
+        9
+      ],
+      "title": "2.3.3 Writing to multiple holding registers (10h)",
+      "section": "s009",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s009:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        271
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 18,
+      "pages": [
+        10,
+        10
+      ],
+      "title": "2.3.3 Writing to multiple holding registers (10h)",
+      "section": "s009",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s009:c002"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        294
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 43,
+      "pages": [
+        34,
+        34
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c000",
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 13,
+      "rules": [],
+      "station": [
+        937
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 44,
+      "pages": [
+        34,
+        34
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c000",
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        954
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 45,
+      "pages": [
+        34,
+        34
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c001",
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        964
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 46,
+      "pages": [
+        35,
+        35
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c002",
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c001",
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c003"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 13,
+      "rules": [],
+      "station": [
+        979
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 47,
+      "pages": [
+        35,
+        35
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c001",
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c002",
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c003"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        996
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 48,
+      "pages": [
+        35,
+        35
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c001",
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c003",
+        "bvp-com-en:UM-01-S0608-rev1.4:s035:c002"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        1006
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 49,
+      "pages": [
+        36,
+        36
+      ],
+      "title": "4.8.2 Positioning operation",
+      "section": "s036",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s036:c000",
+        "bvp-com-en:UM-01-S0608-rev1.4:s036:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 13,
+      "rules": [],
+      "station": [
+        1026
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 50,
+      "pages": [
+        36,
+        36
+      ],
+      "title": "4.8.2 Positioning operation",
+      "section": "s036",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s036:c000",
+        "bvp-com-en:UM-01-S0608-rev1.4:s036:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        1043
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 51,
+      "pages": [
+        36,
+        36
+      ],
+      "title": "4.8.2 Positioning operation",
+      "section": "s036",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s036:c001",
+        "bvp-com-en:UM-01-S0608-rev1.4:s036:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        1053
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 60,
+      "pages": [
+        43,
+        43
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s046",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c000",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c001",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c002"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        1231
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 61,
+      "pages": [
+        43,
+        43
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s046",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c001",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c002",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 10,
+      "rules": [],
+      "station": [
+        1252
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 62,
+      "pages": [
+        43,
+        43
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s046",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c002",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c001",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 12,
+      "rules": [],
+      "station": [
+        1266
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 63,
+      "pages": [
+        45,
+        45
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s046",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c003",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c004",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c005",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c002"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        1291
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 64,
+      "pages": [
+        45,
+        45
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s046",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c004",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c005",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c002",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c003"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1312
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "bvp-com-en",
+      "table": 65,
+      "pages": [
+        45,
+        45
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s046",
+      "chunks": [
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c002",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c005",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c004",
+        "bvp-com-en:UM-01-S0608-rev1.4:s046:c003"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1324
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 33,
+      "pages": [
+        25,
+        25
+      ],
+      "title": "5.4 3. PDO Mapping",
+      "section": "s021",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s021:c001"
+      ],
+      "header": "| Index | Sub-Index | Description | Data Type |",
+      "rows": 9,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 47,
+      "pages": [
+        40,
+        42
+      ],
+      "title": "9.2.2 PDO Mapping",
+      "section": "s037",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s037:c001",
+        "canopen-en:CANopen-rev8-20260611:s037:c002",
+        "canopen-en:CANopen-rev8-20260611:s036:c001"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 45,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 48,
+      "pages": [
+        42,
+        43
+      ],
+      "title": "9.2.2 PDO Mapping",
+      "section": "s037",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s037:c002",
+        "canopen-en:CANopen-rev8-20260611:s037:c003"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 27,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 49,
+      "pages": [
+        43,
+        44
+      ],
+      "title": "9.2.2 PDO Mapping",
+      "section": "s037",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s037:c005",
+        "canopen-en:CANopen-rev8-20260611:s037:c006",
+        "canopen-en:CANopen-rev8-20260611:s037:c003"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 30,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 50,
+      "pages": [
+        44,
+        46
+      ],
+      "title": "9.2.2 PDO Mapping",
+      "section": "s037",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s037:c006",
+        "canopen-en:CANopen-rev8-20260611:s037:c007",
+        "canopen-en:CANopen-rev8-20260611:s037:c005"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 42,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 52,
+      "pages": [
+        48,
+        48
+      ],
+      "title": "9.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+      "section": "s039",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s039:c000",
+        "canopen-en:CANopen-rev8-20260611:s038:c001",
+        "canopen-en:CANopen-rev8-20260611:s038:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 14,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 69,
+      "pages": [
+        54,
+        54
+      ],
+      "title": "11 DEV CAN ID",
+      "section": "s049",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s049:c000"
+      ],
+      "header": "|  | CAN ID | CAN ID | CAN ID | CAN ID |",
+      "rows": 11,
+      "rules": [
+        "dip"
+      ],
+      "station": [
+        1812
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 73,
+      "pages": [
+        60,
+        61
+      ],
+      "title": "12.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+      "section": "s055",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s055:c000",
+        "canopen-en:CANopen-rev8-20260611:s054:c001",
+        "canopen-en:CANopen-rev8-20260611:s054:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 7,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 74,
+      "pages": [
+        62,
+        63
+      ],
+      "title": "13.1 General Communication Objects",
+      "section": "s057",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s057:c000"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 19,
+      "rules": [
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 76,
+      "pages": [
+        65,
+        68
+      ],
+      "title": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0",
+      "section": "s060",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s060:c000",
+        "canopen-en:CANopen-rev8-20260611:s060:c001",
+        "canopen-en:CANopen-rev8-20260611:s060:c002",
+        "canopen-en:CANopen-rev8-20260611:s058:c002",
+        "canopen-en:CANopen-rev8-20260611:s058:c003",
+        "canopen-en:CANopen-rev8-20260611:s058:c004"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 72,
+      "rules": [
+        "pdo",
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 77,
+      "pages": [
+        68,
+        71
+      ],
+      "title": "13.2.2.2 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 1",
+      "section": "s061",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s061:c000",
+        "canopen-en:CANopen-rev8-20260611:s061:c001",
+        "canopen-en:CANopen-rev8-20260611:s061:c002",
+        "canopen-en:CANopen-rev8-20260611:s060:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 72,
+      "rules": [
+        "pdo",
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 78,
+      "pages": [
+        72,
+        74
+      ],
+      "title": "13.3 Modbus Register Mapping",
+      "section": "s062",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s062:c000",
+        "canopen-en:CANopen-rev8-20260611:s062:c001",
+        "canopen-en:CANopen-rev8-20260611:s062:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 48,
+      "rules": [
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 79,
+      "pages": [
+        74,
+        74
+      ],
+      "title": "13.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+      "section": "s063",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s063:c000",
+        "canopen-en:CANopen-rev8-20260611:s062:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 14,
+      "rules": [
+        "pdo",
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 82,
+      "pages": [
+        78,
+        81
+      ],
+      "title": "14.2.2.1 When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows:",
+      "section": "s068",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s068:c000",
+        "canopen-en:CANopen-rev8-20260611:s068:c001",
+        "canopen-en:CANopen-rev8-20260611:s068:c002",
+        "canopen-en:CANopen-rev8-20260611:s066:c001",
+        "canopen-en:CANopen-rev8-20260611:s066:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 83,
+      "pages": [
+        81,
+        83
+      ],
+      "title": "14.2.2.2 When parameter 09-26 CANOpen PDO Mapping selection = 1, the PDO Mapping is as follows:",
+      "section": "s069",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s069:c000",
+        "canopen-en:CANopen-rev8-20260611:s069:c001",
+        "canopen-en:CANopen-rev8-20260611:s069:c002",
+        "canopen-en:CANopen-rev8-20260611:s068:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 85,
+      "pages": [
+        86,
+        86
+      ],
+      "title": "14.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+      "section": "s071",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s071:c000"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 7,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 88,
+      "pages": [
+        91,
+        91
+      ],
+      "title": "16 Dexmart PDO Mapping",
+      "section": "s074",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s074:c000"
+      ],
+      "header": "| Control Mode | Mappingdirection | Remarks |",
+      "rows": 3,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 89,
+      "pages": [
+        91,
+        94
+      ],
+      "title": "16.1 1. MultiCMD PDO Mapping",
+      "section": "s075",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s075:c001",
+        "canopen-en:CANopen-rev8-20260611:s075:c002",
+        "canopen-en:CANopen-rev8-20260611:s075:c003"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 90,
+      "pages": [
+        94,
+        96
+      ],
+      "title": "16.1 1. MultiCMD PDO Mapping",
+      "section": "s075",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s075:c004",
+        "canopen-en:CANopen-rev8-20260611:s075:c005",
+        "canopen-en:CANopen-rev8-20260611:s075:c006",
+        "canopen-en:CANopen-rev8-20260611:s075:c003"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 91,
+      "pages": [
+        96,
+        98
+      ],
+      "title": "16.2 2. CiA 402 EtherCAT PDO Mapping",
+      "section": "s076",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s076:c001",
+        "canopen-en:CANopen-rev8-20260611:s076:c002",
+        "canopen-en:CANopen-rev8-20260611:s076:c003",
+        "canopen-en:CANopen-rev8-20260611:s075:c005",
+        "canopen-en:CANopen-rev8-20260611:s075:c006"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 92,
+      "pages": [
+        99,
+        101
+      ],
+      "title": "16.3 3. CiA 402 CAN PDO Mapping",
+      "section": "s077",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s077:c001",
+        "canopen-en:CANopen-rev8-20260611:s077:c002",
+        "canopen-en:CANopen-rev8-20260611:s077:c003"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 34,
+      "pages": [
+        27,
+        28
+      ],
+      "title": "5.4 三、PDO Mapping",
+      "section": "s021",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s021:c000"
+      ],
+      "header": "| Index | Sub-Index | Description | Data Type |",
+      "rows": 9,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 48,
+      "pages": [
+        42,
+        45
+      ],
+      "title": "9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+      "section": "s038",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s038:c000",
+        "canopen-zh:CANopen-rev8-20260115:s038:c001",
+        "canopen-zh:CANopen-rev8-20260115:s038:c002",
+        "canopen-zh:CANopen-rev8-20260115:s036:c001"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 49,
+      "pages": [
+        45,
+        48
+      ],
+      "title": "9.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下",
+      "section": "s039",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s039:c000",
+        "canopen-zh:CANopen-rev8-20260115:s039:c001",
+        "canopen-zh:CANopen-rev8-20260115:s039:c002",
+        "canopen-zh:CANopen-rev8-20260115:s038:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 68,
+      "pages": [
+        57,
+        57
+      ],
+      "title": "11 DEV CAN ID",
+      "section": "s051",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s051:c000"
+      ],
+      "header": "|  | CAN ID |  |  |  |",
+      "rows": 11,
+      "rules": [
+        "dip"
+      ],
+      "station": [
+        1652
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 73,
+      "pages": [
+        65,
+        66
+      ],
+      "title": "13.1 General communication objects",
+      "section": "s059",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s059:c000"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 19,
+      "rules": [
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 75,
+      "pages": [
+        68,
+        71
+      ],
+      "title": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0",
+      "section": "s062",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s062:c000",
+        "canopen-zh:CANopen-rev8-20260115:s062:c001",
+        "canopen-zh:CANopen-rev8-20260115:s062:c002",
+        "canopen-zh:CANopen-rev8-20260115:s060:c001"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 72,
+      "rules": [
+        "pdo",
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 76,
+      "pages": [
+        71,
+        74
+      ],
+      "title": "13.2.2.2 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 1",
+      "section": "s063",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s063:c000",
+        "canopen-zh:CANopen-rev8-20260115:s063:c001",
+        "canopen-zh:CANopen-rev8-20260115:s063:c002",
+        "canopen-zh:CANopen-rev8-20260115:s062:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 72,
+      "rules": [
+        "pdo",
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 77,
+      "pages": [
+        75,
+        77
+      ],
+      "title": "13.3 Modbus Register Mapping",
+      "section": "s064",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s064:c000",
+        "canopen-zh:CANopen-rev8-20260115:s064:c001",
+        "canopen-zh:CANopen-rev8-20260115:s064:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 48,
+      "rules": [
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 78,
+      "pages": [
+        77,
+        77
+      ],
+      "title": "13.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+      "section": "s065",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s065:c000",
+        "canopen-zh:CANopen-rev8-20260115:s064:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+      "rows": 14,
+      "rules": [
+        "pdo",
+        "note"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 81,
+      "pages": [
+        81,
+        84
+      ],
+      "title": "14.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+      "section": "s070",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s070:c000",
+        "canopen-zh:CANopen-rev8-20260115:s070:c001",
+        "canopen-zh:CANopen-rev8-20260115:s070:c002",
+        "canopen-zh:CANopen-rev8-20260115:s068:c001"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 82,
+      "pages": [
+        84,
+        86
+      ],
+      "title": "14.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下",
+      "section": "s071",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s071:c000",
+        "canopen-zh:CANopen-rev8-20260115:s071:c001",
+        "canopen-zh:CANopen-rev8-20260115:s071:c002",
+        "canopen-zh:CANopen-rev8-20260115:s070:c001",
+        "canopen-zh:CANopen-rev8-20260115:s070:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 87,
+      "pages": [
+        93,
+        93
+      ],
+      "title": "16 Dexmart PDO Mapping",
+      "section": "s076",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s076:c000"
+      ],
+      "header": "| Control Mode | Mapping 方式 | 備註 |",
+      "rows": 6,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 88,
+      "pages": [
+        93,
+        96
+      ],
+      "title": "16.1 1. MultiCMD PDO Mapping",
+      "section": "s077",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s077:c001",
+        "canopen-zh:CANopen-rev8-20260115:s077:c002",
+        "canopen-zh:CANopen-rev8-20260115:s077:c003"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 89,
+      "pages": [
+        96,
+        98
+      ],
+      "title": "16.1 1. MultiCMD PDO Mapping",
+      "section": "s077",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s077:c004",
+        "canopen-zh:CANopen-rev8-20260115:s077:c005",
+        "canopen-zh:CANopen-rev8-20260115:s077:c006",
+        "canopen-zh:CANopen-rev8-20260115:s077:c003"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 90,
+      "pages": [
+        98,
+        101
+      ],
+      "title": "16.2 2. CIA402 ECat PDO Mapping",
+      "section": "s078",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s078:c001",
+        "canopen-zh:CANopen-rev8-20260115:s078:c002",
+        "canopen-zh:CANopen-rev8-20260115:s077:c005",
+        "canopen-zh:CANopen-rev8-20260115:s077:c006"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 91,
+      "pages": [
+        101,
+        103
+      ],
+      "title": "16.3 3. CIA402 CAN PDO Mapping",
+      "section": "s079",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s079:c001",
+        "canopen-zh:CANopen-rev8-20260115:s079:c002",
+        "canopen-zh:CANopen-rev8-20260115:s078:c002"
+      ],
+      "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+      "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 8,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "2.2.3 Exception response",
+      "section": "s010",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s010:c001"
+      ],
+      "header": "| Master | Master | Master |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        188
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 9,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "2.2.3 Exception response",
+      "section": "s010",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s010:c001"
+      ],
+      "header": "| Slave | Slave | Slave |",
+      "rows": 5,
+      "rules": [],
+      "station": [
+        199
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 11,
+      "pages": [
+        7,
+        7
+      ],
+      "title": "2.3.1 Read holding register (03h)",
+      "section": "s011",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s011:c000",
+        "dev-com-en:UM-01-S0605-rev1.0:s011:c001"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        228
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 12,
+      "pages": [
+        7,
+        7
+      ],
+      "title": "2.3.1 Read holding register (03h)",
+      "section": "s011",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s011:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s011:c000"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 9,
+      "rules": [],
+      "station": [
+        241
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 14,
+      "pages": [
+        8,
+        8
+      ],
+      "title": "2.3.2 Writing to a holding register (06h)",
+      "section": "s012",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s012:c000",
+        "dev-com-en:UM-01-S0605-rev1.0:s012:c001"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        270
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 15,
+      "pages": [
+        8,
+        8
+      ],
+      "title": "2.3.2 Writing to a holding register (06h)",
+      "section": "s012",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s012:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s012:c000"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        283
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 17,
+      "pages": [
+        9,
+        9
+      ],
+      "title": "2.3.3 Writing to multiple holding registers (10h)",
+      "section": "s013",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s013:c001"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        317
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 18,
+      "pages": [
+        10,
+        10
+      ],
+      "title": "2.3.3 Writing to multiple holding registers (10h)",
+      "section": "s013",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s013:c002"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        341
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 42,
+      "pages": [
+        36,
+        36
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s041",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c000",
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c001"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        1128
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 43,
+      "pages": [
+        36,
+        36
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s041",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c000"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1150
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 44,
+      "pages": [
+        36,
+        36
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s041",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c000"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1163
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 45,
+      "pages": [
+        37,
+        37
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s041",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c002",
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c003"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        1182
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 46,
+      "pages": [
+        37,
+        37
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s041",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c003",
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c002"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1204
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 47,
+      "pages": [
+        37,
+        37
+      ],
+      "title": "4.8.1 Continuous (speed) operation",
+      "section": "s041",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c003",
+        "dev-com-en:UM-01-S0605-rev1.0:s041:c002"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1217
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 48,
+      "pages": [
+        38,
+        38
+      ],
+      "title": "4.8.2 Positioning operation",
+      "section": "s042",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s042:c000",
+        "dev-com-en:UM-01-S0605-rev1.0:s042:c001"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        1238
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 49,
+      "pages": [
+        38,
+        38
+      ],
+      "title": "4.8.2 Positioning operation",
+      "section": "s042",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s042:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s042:c000"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1260
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 50,
+      "pages": [
+        38,
+        38
+      ],
+      "title": "4.8.2 Positioning operation",
+      "section": "s042",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s042:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s042:c000"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1273
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 59,
+      "pages": [
+        44,
+        44
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s052",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c000",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c002"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        1509
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 60,
+      "pages": [
+        44,
+        44
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s052",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c002",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c000"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 10,
+      "rules": [],
+      "station": [
+        1531
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 61,
+      "pages": [
+        44,
+        44
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s052",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c002",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c001",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c000"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 12,
+      "rules": [],
+      "station": [
+        1546
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 62,
+      "pages": [
+        45,
+        45
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s052",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c003",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c004",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c002"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        1569
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 63,
+      "pages": [
+        45,
+        45
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s052",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c004",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c002",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c003"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1591
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-com-en",
+      "table": 64,
+      "pages": [
+        45,
+        45
+      ],
+      "title": "5.9 Multi-drive lite message examples",
+      "section": "s052",
+      "chunks": [
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c002",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c004",
+        "dev-com-en:UM-01-S0605-rev1.0:s052:c003"
+      ],
+      "header": "| Field name | Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1604
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "dev-ss",
+      "table": 12,
+      "pages": [
+        4,
+        4
+      ],
+      "title": "SW1 通訊終端電阻設定",
+      "section": "s014",
+      "chunks": [
+        "dev-ss:SS-01-S0571-rev1.7:s014:c000"
+      ],
+      "header": "|SW1-1|SW1-2|",
+      "rows": 2,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "dev-ss",
+      "table": 13,
+      "pages": [
+        4,
+        4
+      ],
+      "title": "SW2 通訊 ID 設定 (D 版以後)",
+      "section": "s015",
+      "chunks": [
+        "dev-ss:SS-01-S0571-rev1.7:s015:c000",
+        "dev-ss:SS-01-S0571-rev1.7:s016:c000"
+      ],
+      "header": "|軸 1 ID|軸 2 ID|SW2-1|SW2-2|",
+      "rows": 4,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "dev-ss",
+      "table": 14,
+      "pages": [
+        4,
+        4
+      ],
+      "title": "SW2 通訊 ID 設定 (C 版以前)",
+      "section": "s016",
+      "chunks": [
+        "dev-ss:SS-01-S0571-rev1.7:s015:c000",
+        "dev-ss:SS-01-S0571-rev1.7:s016:c000"
+      ],
+      "header": "|軸 1 ID|軸 2 ID|SW2-1|SW2-2|",
+      "rows": 4,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "dev-um-en",
+      "table": 5,
+      "pages": [
+        5,
+        5
+      ],
+      "title": "2.4 Names and functions of parts",
+      "section": "s007",
+      "chunks": [
+        "dev-um-en:UM-01-S0631-rev1.1:s007:c000"
+      ],
+      "header": "| Name | Sign | Description |",
+      "rows": 17,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "dev-um-zh",
+      "table": 4,
+      "pages": [
+        5,
+        6
+      ],
+      "title": "2.4. 驅動器各部名稱與說明",
+      "section": "s007",
+      "chunks": [
+        "dev-um-zh:UM-01-S0700-rev1.7:s007:c001"
+      ],
+      "header": "| 名稱 | 符號 | 描述 |",
+      "rows": 18,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 0,
+      "pages": [
+        2,
+        2
+      ],
+      "title": "1 Overview",
+      "section": "s001",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s001:c000",
+        "ev-com-en:UM-01-S0547-rev1.1:s001:c001"
+      ],
+      "header": "| Setting Items | RS-485 | RS-232 |",
+      "rows": 4,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 9,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "2.2.3 Exception response",
+      "section": "s007",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s007:c001"
+      ],
+      "header": "| Field name | Field name | Data |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        156
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 10,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "2.2.3 Exception response",
+      "section": "s007",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s007:c001"
+      ],
+      "header": "| Field name | Field name | Data |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        168
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 11,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "2.2.3 Exception response",
+      "section": "s007",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s007:c001"
+      ],
+      "header": "| Field name | Field name | Data |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        180
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 12,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "2.2.3 Exception response",
+      "section": "s007",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s007:c001"
+      ],
+      "header": "| Field name | Field name | Data |",
+      "rows": 5,
+      "rules": [],
+      "station": [
+        192
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 14,
+      "pages": [
+        7,
+        7
+      ],
+      "title": "2.3.1 Read holding register (03h)",
+      "section": "s008",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s008:c000",
+        "ev-com-en:UM-01-S0547-rev1.1:s008:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        217
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 15,
+      "pages": [
+        7,
+        7
+      ],
+      "title": "2.3.1 Read holding register (03h)",
+      "section": "s008",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s008:c001",
+        "ev-com-en:UM-01-S0547-rev1.1:s008:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 9,
+      "rules": [],
+      "station": [
+        231
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 17,
+      "pages": [
+        8,
+        8
+      ],
+      "title": "2.3.2 Writing to a holding register (06h)",
+      "section": "s009",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s009:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        257
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 18,
+      "pages": [
+        8,
+        8
+      ],
+      "title": "2.3.2 Writing to a holding register (06h)",
+      "section": "s009",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s009:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        271
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 20,
+      "pages": [
+        9,
+        9
+      ],
+      "title": "2.3.3 Writing to multiple holding registers (10h)",
+      "section": "s010",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s010:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 17,
+      "rules": [],
+      "station": [
+        302
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 21,
+      "pages": [
+        10,
+        10
+      ],
+      "title": "2.3.3 Writing to multiple holding registers (10h)",
+      "section": "s010",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s010:c002"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        326
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 48,
+      "pages": [
+        28,
+        28
+      ],
+      "title": "4.9.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c000",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c002",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 13,
+      "rules": [],
+      "station": [
+        806
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 49,
+      "pages": [
+        28,
+        28
+      ],
+      "title": "4.9.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c000",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c001",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c002"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        824
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 50,
+      "pages": [
+        28,
+        28
+      ],
+      "title": "4.9.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c001",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c002",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        835
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 51,
+      "pages": [
+        29,
+        29
+      ],
+      "title": "4.9.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c002",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c003",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c004"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 13,
+      "rules": [],
+      "station": [
+        848
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 52,
+      "pages": [
+        29,
+        29
+      ],
+      "title": "4.9.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c003",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c004",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c002"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        866
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 53,
+      "pages": [
+        29,
+        29
+      ],
+      "title": "4.9.1 Continuous (speed) operation",
+      "section": "s035",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c002",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c004",
+        "ev-com-en:UM-01-S0547-rev1.1:s035:c003"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        877
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 54,
+      "pages": [
+        30,
+        30
+      ],
+      "title": "4.9.2 Positioning operation",
+      "section": "s036",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s036:c000",
+        "ev-com-en:UM-01-S0547-rev1.1:s036:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 13,
+      "rules": [],
+      "station": [
+        891
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 55,
+      "pages": [
+        30,
+        30
+      ],
+      "title": "4.9.2 Positioning operation",
+      "section": "s036",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s036:c000",
+        "ev-com-en:UM-01-S0547-rev1.1:s036:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        909
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 56,
+      "pages": [
+        30,
+        30
+      ],
+      "title": "4.9.2 Positioning operation",
+      "section": "s036",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s036:c001",
+        "ev-com-en:UM-01-S0547-rev1.1:s036:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        921
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 64,
+      "pages": [
+        35,
+        35
+      ],
+      "title": "5.9 Multi-drive let message examples",
+      "section": "s046",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c000",
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c002",
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c001"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 13,
+      "rules": [],
+      "station": [
+        1061
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 65,
+      "pages": [
+        35,
+        35
+      ],
+      "title": "5.9 Multi-drive let message examples",
+      "section": "s046",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c000",
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c001",
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c002"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 7,
+      "rules": [],
+      "station": [
+        1079
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 66,
+      "pages": [
+        35,
+        35
+      ],
+      "title": "5.9 Multi-drive let message examples",
+      "section": "s046",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c001",
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c002",
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c000"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 8,
+      "rules": [],
+      "station": [
+        1091
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 67,
+      "pages": [
+        36,
+        36
+      ],
+      "title": "5.9 Multi-drive let message examples",
+      "section": "s046",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c002",
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c003"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 13,
+      "rules": [],
+      "station": [
+        1107
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 68,
+      "pages": [
+        36,
+        36
+      ],
+      "title": "5.9 Multi-drive let message examples",
+      "section": "s046",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c003",
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c002"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        1125
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 69,
+      "pages": [
+        36,
+        36
+      ],
+      "title": "5.9 Multi-drive let message examples",
+      "section": "s046",
+      "chunks": [
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c002",
+        "ev-com-en:UM-01-S0547-rev1.1:s046:c003"
+      ],
+      "header": "| Field name | Data | Description |",
+      "rows": 6,
+      "rules": [],
+      "station": [
+        1136
+      ],
+      "near": true
+    },
+    {
+      "doc_id": "ev-ss-en",
+      "table": 5,
+      "pages": [
+        2,
+        3
+      ],
+      "title": "Common Specifications",
+      "section": "s013",
+      "chunks": [
+        "ev-ss-en:SS-01-S0265-rev5.3:s013:c000",
+        "ev-ss-en:SS-01-S0265-rev5.3:s013:c001"
+      ],
+      "header": "| Mode of Operation / Item | Speed / Duty / Value | Position / Value |",
+      "rows": 9,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-ss-en",
+      "table": 14,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "SW2 IO and Communication Set Switch",
+      "section": "s022",
+      "chunks": [
+        "ev-ss-en:SS-01-S0265-rev5.3:s022:c000"
+      ],
+      "header": "| No. | Function | Description |",
+      "rows": 8,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-ss-en",
+      "table": 30,
+      "pages": [
+        10,
+        10
+      ],
+      "title": "5. Connection Diagram",
+      "section": "s032",
+      "chunks": [
+        "ev-ss-en:SS-01-S0265-rev5.3:s032:c001"
+      ],
+      "header": "| Connector | Pin | Signal | Parts and ratings |",
+      "rows": 34,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-ss-en",
+      "table": 31,
+      "pages": [
+        11,
+        11
+      ],
+      "title": "5. Connection Diagram",
+      "section": "s032",
+      "chunks": [
+        "ev-ss-en:SS-01-S0265-rev5.3:s032:c003"
+      ],
+      "header": "| Connector | Pin | Signal | Parts and ratings |",
+      "rows": 34,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-ss-zh",
+      "table": 5,
+      "pages": [
+        3,
+        3
+      ],
+      "title": "共通規格",
+      "section": "s012",
+      "chunks": [
+        "ev-ss-zh:SS-01-S0264-rev6.4:s012:c000",
+        "ev-ss-zh:SS-01-S0264-rev6.4:s013:c000"
+      ],
+      "header": "| 項目 | 規格 |",
+      "rows": 8,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-ss-zh",
+      "table": 10,
+      "pages": [
+        5,
+        5
+      ],
+      "title": "連接器與各部功能",
+      "section": "s018",
+      "chunks": [
+        "ev-ss-zh:SS-01-S0264-rev6.4:s018:c000"
+      ],
+      "header": "| 名稱 | 顯示 | 說明 |",
+      "rows": 16,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-ss-zh",
+      "table": 19,
+      "pages": [
+        6,
+        6
+      ],
+      "title": "輸入內部 5V SINK 連接(低電平作動)",
+      "section": "s026",
+      "chunks": [
+        "ev-ss-zh:SS-01-S0264-rev6.4:s026:c000"
+      ],
+      "header": "| 連接器 | 端子 | 標示 | 元件 / 規格 |",
+      "rows": 58,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-ss-zh",
+      "table": 20,
+      "pages": [
+        7,
+        7
+      ],
+      "title": "輸入外部電源 SOURCE 連接",
+      "section": "s027",
+      "chunks": [
+        "ev-ss-zh:SS-01-S0264-rev6.4:s027:c001"
+      ],
+      "header": "| 連接器 | 端子 | 標示 | 元件 / 規格 |",
+      "rows": 54,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-ss-zh",
+      "table": 21,
+      "pages": [
+        8,
+        9
+      ],
+      "title": "可變更分配的輸入/輸出信號功能",
+      "section": "s029",
+      "chunks": [
+        "ev-ss-zh:SS-01-S0264-rev6.4:s029:c000",
+        "ev-ss-zh:SS-01-S0264-rev6.4:s029:c001"
+      ],
+      "header": "| I/O | 編號 | 名稱 | 說明 | 設定狀態說明 / ON | 設定狀態說明 / OFF |",
+      "rows": 32,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-um",
+      "table": 21,
+      "pages": [
+        9,
+        9
+      ],
+      "title": "3.3.1. 數位輸入信號回路",
+      "section": "s014",
+      "chunks": [
+        "ev-um:UM-01-S0271-rev8.2:s014:c000"
+      ],
+      "header": "|SW2-8|數位輸入電原設定|設定|",
+      "rows": 2,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    },
+    {
+      "doc_id": "ev-um",
+      "table": 100,
+      "pages": [
+        39,
+        39
+      ],
+      "title": "9.1. RS-485 通訊控制概要",
+      "section": "s111",
+      "chunks": [
+        "ev-um:UM-01-S0271-rev8.2:s111:c000"
+      ],
+      "header": "|SW1 [通訊站號設定]|-<br>0:廣播 1 ~ F: 對應站號(SlaveID)1 ~15|",
+      "rows": 3,
+      "rules": [
+        "dip"
+      ],
+      "station": [],
+      "near": true
+    }
+  ],
+  "total": 12309
+}

@@ -259,6 +259,17 @@ def evctx() -> bool:
     return os.getenv("DEXRAG_EVCTX") == "1"
 
 
+def evquote() -> bool:
+    """K1 switch: a copied 欄名=值 line is checked as its source row. Only evctx() shows those lines."""
+    on = os.getenv("DEXRAG_EVQUOTE") == "1"
+    if on and not evctx():
+        raise RuntimeError("DEXRAG_EVQUOTE=1 needs DEXRAG_EVCTX=1")
+    return on
+
+
+evquote()  # refuse to start on a bad pair of switches
+
+
 def evidence_tables(lines):
     """Yield defective markdown tables and the source header line for each binding."""
     import lookup_v3
@@ -331,6 +342,37 @@ def evidence_tables(lines):
                 if pairs:
                     bindings[k] = (source, pairs)
         yield start, flags, rows, bindings
+
+
+def pair_rows(quote: str, text: str) -> list[tuple[str, list[str], list[str]]]:
+    """K1: the source rows whose shown 欄名=值 line holds every ；-piece of quote whole: (row line, the cells quoted, the
+    row's other cells and the table's header lines). [] when none does, or when the rows do not read the same."""
+    ws = mvp_index.ws
+    pieces = lambda s: {x.strip() for x in ws(s).split("；")} - {""}
+    want, lines, hits = pieces(quote), text.split("\n"), []
+    for start, _, rows, bindings in evidence_tables(lines):
+        for k, (source, pairs) in bindings.items():
+            if want and want <= pieces(pairs):
+                quoted, other = [], [lines[start], lines[source]]
+                for v in rows[k]:
+                    (quoted if any(x.endswith("=" + ws(v)) for x in want) else other).append(v)
+                hits.append((lines[k], quoted, other))
+    return hits if len({ws(h[0]) for h in hits}) == 1 else []
+
+
+def unquoted_number(claim: str, in_q: set[str], hits: list[tuple[str, list[str], list[str]]]) -> bool:
+    """K1: a number of the claim, not stated by the question (in_q), is printed in a cell of the row the model did not
+    quote, or in a column name, and in no cell it did quote. Hex literals compare by value, as check() reads them."""
+    hexes = re.compile(r"(?<!\.)" + HEX_RX.pattern, re.I)  # the 1.25 of DF14A-3P-1.25H is a decimal
+
+    def numbers(s: str) -> set:
+        return ({int(re.sub(r"^0x|h$", "", m[0].lower()), 16) for m in hexes.finditer(s)}
+                | set(NUM_RX.findall(hexes.sub(" ", s))))
+
+    tokens = {m[0] for m in hexes.finditer(claim)} | num_tokens(hexes.sub(" ", claim))
+    said = set().union(*(numbers(t) for t in tokens if t.lower() not in in_q and plural_key(t) not in in_q))
+    read = lambda cells: numbers(mvp_index.ws(retrieve.opened(" | ".join(cells))))
+    return any(said & read(other) - read(quoted) for _, quoted, other in hits)
 
 
 def evidence_text(text):
@@ -873,8 +915,17 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
             claim["quote"] = quote  # the notes and the page lookup see the cells the model skipped
     if quote and not has(quote, mvp_index.ws(c["text"])) and (matched := table_quote(claim["quote"], c["text"])):
         quote = claim["quote"] = matched
+    in_q = {plural_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
+    in_q |= {m[0].lower() for m in HEX_RX.finditer(question)}
+    in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
     if not quote or not has(quote, mvp_index.ws(c["text"])):
-        return "quote not in passage"
+        hits = pair_rows(claim["quote"], chunks[claim["passage"] - 1]["text"]) if evquote() else []
+        if not hits:
+            return "quote not in passage"
+        claim["quote_shown"], claim["quote"] = claim["quote"], hits[0][0]  # K1: from here on the source row is the quote
+        quote = mvp_index.ws(retrieve.opened(claim["quote"]))
+        if unquoted_number(claim["text"], in_q, hits):
+            return "number from an unquoted cell"
     if claim["quote"].lstrip().startswith("#") or any(  # PH-11: a section title is not evidence (prompt rule 1)
             ln.startswith("#") and mvp_index.ws(ln.lstrip("# ")) in (quote, quote.lstrip("# ")) for ln in c["text"].split("\n")):
         numbers = set(DIGIT_RUN_RX.findall(claim["text"]))
@@ -890,9 +941,6 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
             claim["row"] = row
             claim["text"] = row_text(lang(question), row)
             return row["doc"], *row["pages"]
-    in_q = {plural_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
-    in_q |= {m[0].lower() for m in HEX_RX.finditer(question)}
-    in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
     number_text, unsupported = (identifier_number_text(claim["text"], quote, question, c.get("section_headings") or [])
                                 if FACT4_IDENTIFIER else (claim["text"], set()))
     in_quote = set(NUM_RX.findall(quote)) | {m[0] for m in HEX_RX.finditer(quote)}

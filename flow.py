@@ -9,6 +9,12 @@ fact route's reply: the approved path is the fallback, never the further step.
 """
 from __future__ import annotations
 
+import os
+
+if os.getenv("DEXRAG_HR") == "1":
+    import hr
+    hr.load()
+
 import time
 from pathlib import Path
 
@@ -104,6 +110,11 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
     t0 = time.perf_counter()
     if fact is None:
         fact = engine._ask_fact(question)
+    if os.getenv("DEXRAG_HR") == "1":
+        import hr
+        handoff = hr.apply(fact, hr.mvp4.lang(question))
+        if handoff is not fact:
+            return handoff
     if getattr(engine, "replay", None) is not None:  # a replay engine has stored fact replies and no model to ask
         return fact
     c0 = time.perf_counter()
