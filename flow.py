@@ -149,4 +149,6 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
     # the last step's own timings, plus the two steps before it; total_s is the whole request
     reply["timings"] = {**reply.get("timings", {}), "fact_s": fact.get("timings", {}).get("total_s"),
                         "controller_s": round(controller_s, 4), "total_s": round(time.perf_counter() - t0, 4)}
+    if os.getenv("DEXRAG_HR") == "1":  # a further step may have replaced the fact reply checked above
+        return hr.apply(reply, hr.mvp4.lang(question))
     return reply

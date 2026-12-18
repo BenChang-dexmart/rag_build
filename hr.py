@@ -8,17 +8,32 @@ from pathlib import Path
 import mvp4
 
 ROOT = Path(__file__).parent
+SRC = ROOT/'corpus_v3/src'
+VERSION = 3  # the registry version served (build_hr.py)
 NAMES = {'dip': ('撥碼與站號','DIP switches and node IDs'),
          'pdo': ('PDO 映射','PDO mapping'),
          'note': ('表內適用註記','table applicability notes')}
 
 
+def src_digests(src=SRC):
+    return {p.stem:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(src.glob('*.md'))}
+
+
 @cache
-def load(path=ROOT/'hr_registry.json'):
+def load(path=ROOT/'hr_registry.json', src=SRC):
+    """The registry with its chunks, or ValueError when it is not the version, classes and corpus this code serves."""
     registry = json.loads(path.read_text())
+    if registry.get('version') != VERSION:
+        raise ValueError(f"H1 registry version {registry.get('version')}, not {VERSION}")
+    unknown = {r for t in registry['tables'] for r in t['rules']}-set(NAMES)
+    if unknown:
+        raise ValueError(f'H1 registry has unknown class {sorted(unknown)}')
     raw = (ROOT/'index_mvp3/chunks.jsonl').read_bytes()
     if hashlib.sha256(raw).hexdigest() != registry['sha256']:
         raise ValueError('H1 chunks sha256 mismatch')
+    want, got = registry.get('src_sha256') or {}, src_digests(src)
+    if got != want:
+        raise ValueError(f'H1 src sha256 mismatch: {sorted(k for k in want.keys()|got.keys() if want.get(k) != got.get(k))}')
     chunks = {c['chunk_id']:c for c in map(json.loads,raw.splitlines())}
     tabs = {(t['doc_id'],t['table']):t for t in registry['tables']}
     return dict(registry, chunks=chunks, tabs=tabs)

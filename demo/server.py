@@ -227,6 +227,9 @@ class DemoEngine:
         llm_model: str | None = None,
         model_name: str | None = None,
     ):
+        if os.environ.get("DEXRAG_HR") == "1":  # H1: no service without the registry that belongs to this corpus
+            import hr
+            hr.load()
         t0 = time.perf_counter()
         self.device = device
         self.model_name = model_name or os.environ.get("DEMO_MODEL_NAME") or "qwen3.6-27b"
@@ -449,7 +452,10 @@ class DemoEngine:
 
     def ask(self, question: str, mode: str | None = None) -> dict:
         """Flow-1 item 7: without a mode the flow controller picks the path. `mode` is an evaluation switch that
-        forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry."""
+        forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry. Neither passes
+        the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused."""
+        if os.environ.get("DEXRAG_HR") == "1" and (mode is not None or os.environ.get("DEXRAG_REASON") == "1"):
+            raise ValueError("DEXRAG_HR=1 serves the flow entry only: no mode, no DEXRAG_REASON=1")
         if mode == "think":
             import reason
             return reason.ask_live(self, question, graph2_enabled=True)
