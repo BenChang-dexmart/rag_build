@@ -16,5 +16,11 @@
     "until": "2026-12-19T18:00:00+08:00",
     "reason": "C row-number design + W2 default ON + S5 start fix on cand3 (spec docs/briefs/2026-12-16/C-rownumber-spec.md)",
     "approved": "操作員 2026-12-16 14:5x：問「codex 或 claude」答「claude」"
+  },
+  {
+    "path_prefix": "/data/tmp/dx/h1/",
+    "until": "2026-12-22T09:00:00+08:00",
+    "reason": "H1 handoff + E quote-resolution fix, implemented by a Claude Opus 5.5 agent instead of Codex",
+    "approved": "操作員 2026-12-19「先不要派功給codex用claude 5.5 opus」"
   }
 ]

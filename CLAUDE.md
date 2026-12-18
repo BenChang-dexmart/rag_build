@@ -12,6 +12,7 @@
 - 每個 milestone 的流程：測試 → `rag-reviewer` 審核 → 審核原文存 `reviews/YYYY-MM-DD-<stage>.md` → 操作員決定。
 - 操作員 2026-10-25（「1B」）：Dense-2 → Rerank → Benchmark-4（新保留題）→ Gate 連跑，最後一次驗收，取代 10-24「我希望是每個Section驗收」；階段內的測試、審核、修正全自動；審核未通過先修好；標 PASSED 要操作員的話（2026-12-15 起品質判定由 claude_2 把關，見「品質把關」）。
 - 分工（操作員 2026-12-16「codex寫程式做事很厲害 你負責驗收就好 用codex gpt6.3 astra low就好」，取代下列 11-10 的開發分工）：寫程式、出題、資料修正都交 Codex（`codex:codex-rescue`，模型與 effort 由 `~/.codex/config.toml` 預設 `gpt-6.3-astra`／`low`），派工單照 `docs/CODEX_BRIEF.md`；Claude（主對話、`reviewer`、`rag-reviewer`、`sealed-judge`、盲評與二讀）只做驗收。
+- **暫時改變（操作員 2026-12-19「先不要派功給codex用claude 5.5 opus」）**：寫程式、出題、資料修正先由 Claude Opus 5.5 agent 做，不派 Codex，直到操作員另說；派工單仍照 `docs/CODEX_BRIEF.md` 五段；寫的 agent 不驗收自己的成果，由另一個 `reviewer`／`rag-reviewer` 審。可寫路徑仍逐一登記在 `.claude/hooks/rag_guard_override.json`（有到期時間）。
 - 舊分工（操作員 2026-11-10「全使用claude工作 除非我特別指派」，取代 11-05；開發部分已被上一條取代）：主對話當 PM 不改產品程式；寫程式、看圖、出題都由 Claude agent 做（開發預設 Opus，難題 Fable，例行 `haiku-worker`）；`fable-planner` 卡關時決定下一步；`sealed-judge` 評封存題；`rag-reviewer` 驗證實作；Codex、agy 只在操作員點名時用；操作員決定過關標準（品質判定 2026-12-15 起由 claude_2 把關）。模型與規則見 `docs/COLLABORATION.md` 開頭「現行分工」。
 - 回報操作員時分兩段：階段結果，以及審核原文。
 - 品質把關（操作員 2026-12-15「你負責把系統做好修好 後續我在處理上線的事情」「品質也是你來把關」）：claude_2 依 PLAN 第九節的固定門檻做品質判定（Go／Conditional Go／No-Go），不改門檻、不自己評分（評分只由 `sealed-judge`，報告經 `rag-reviewer`）；判定結果與依據交給操作員，上線事務（經費、試用人員、客戶、採購）由操作員處理。
