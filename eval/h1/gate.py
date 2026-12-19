@@ -30,8 +30,11 @@ def write(path,rows):
 
 
 def label(rows):
-    out = [r|dict(hr_class=sorted({k for g in gold(r) for k in g['rules']})) for r in rows]
-    quoted = sum(any(g.get('quote') or g.get('text') for g in r.get('gold') or r.get('evidence') or []) for r in rows)
+    keys = [r.get('gold') or r.get('evidence') or r.get('gold_quotes') or [] for r in rows]  # the sets name it differently
+    out = [r|dict(hr_class=sorted({k for g in gold(dict(gold=ks)) for k in g['rules']})) for r,ks in zip(rows,keys)]
+    quoted = sum(any(g.get('quote') or g.get('text') for g in ks) for ks in keys)
+    if not quoted:
+        raise SystemExit('no question has a gold quote: the key field is unknown, nothing can be labelled')
     print(json.dumps(dict(n=len(out),with_gold_quote=quoted,hr=sum(bool(r['hr_class']) for r in out),
                           classes=Counter(k for r in out for k in r['hr_class']),
                           hr_ids=[r['id'] for r in out if r['hr_class']])))
