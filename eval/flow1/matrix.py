@@ -51,8 +51,8 @@ B_CAP = 40  # spec item 2: B's extra further steps
 TW = dt.timezone(dt.timedelta(hours=8))
 # Tracked files the engine runs on; the job proves the installed copies equal the packed commit's (the index-build
 # side files corpus_v3/*.md.*.json are not read when answering and are left out).
-ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "eval/reason1/*.py", "mvp4_prompts/*.txt", "llm1_prompts/mvp3/*", "llm1_prompts/flow/*",
-                "terminology.json", "short_refs.json", "product_registry.json", "corpus.json",
+ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "deploy/config.py", "eval/reason1/*.py", "mvp4_prompts/*.txt", "llm1_prompts/mvp3/*", "llm1_prompts/flow/*",
+                "hr_list.json", "hr_registry.json", "terminology.json", "short_refs.json", "product_registry.json", "corpus.json",
                 "eval/results/GPU1_freeze.json", "eval/reason1/cases_seed.jsonl", "eval/reason1/spec_parts/*.jsonl",
                 "eval/graph1/parts/*.jsonl", "corpus_v3/src/*.md",  # of corpus_v3 only what is read at answer time
                 "corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/ai_rulings.json")
@@ -659,6 +659,7 @@ def run(a) -> None:
     if os.environ.get("DEXRAG_REASON") == "1" or os.environ.get("DEXRAG_GRAPH2_FACT") == "1":
         raise SystemExit("REFUSED: DEXRAG_REASON / DEXRAG_GRAPH2_FACT must be unset (the DEMO service environment)")
     import controller  # noqa: F401  (imports reason and mvp4 from the engine)
+    import llm1_host
     from demo.server import DemoEngine
     engine, retrieval = build_engine(DemoEngine)
     if a.manifest:  # every engine module actually loaded is a file the manifest covers
@@ -672,7 +673,9 @@ def run(a) -> None:
         if sha(JOB / "llm1_prompts" / "flow" / "controller.txt") != prov["controller_b_sha256"]:
             raise SystemExit("REFUSED: controller_b.txt is not the packed one")
         atomic(a.out / "provenance.json", {**prov, "loaded_modules": loaded, "llm_model": engine.llm_model,
-                                           "model_name": engine.model_name, "load_s": engine.load_s, "retrieval": retrieval})
+                                           "model_name": engine.model_name,
+                                           "model_revision": llm1_host.MODELS.get(engine.model_name, {}).get("revision"),
+                                           "hr_list_sha256": sha(a.engine / "hr_list.json"), "load_s": engine.load_s, "retrieval": retrieval})
     session(engine, questions(set(a.ids.split(",")) if a.ids else None, sets), a.out, a.deadline, flow_only=a.flow,
             think=a.think)
 

@@ -47,14 +47,16 @@ class TestDrills(unittest.TestCase):
             data["vllm_stop"]["status"] = "error_internal"
             self.assertEqual(results(), ["FAIL", "FAIL"])
 
-    def test_drill_asks_use_the_mode_with_the_two_second_budget(self):
+    def test_one_user_is_measured_and_not_judged(self):
         session = object.__new__(s5.S5)
-        session.current = "drills"
-        with mock.patch.object(s5.G.Session, "client") as login:
-            session.client("regress").post("/api/ask", json={"question": "sample"})
-            self.assertEqual(login.return_value.post.call_args.kwargs["json"]["mode"], "general")
-            session.current = "load"
-            self.assertIs(session.client("regress"), login.return_value)
+        session.single_min = 4.0
+        step = {k: 0 for k in ("rejected_busy", "error_internal", "mixups", "users_died")} | {"modes": {}, "required_met": True}
+        one = step | {"modes": {"auto": {"ok": 20, "p50_s": 9.0, "p95_s": 21.0}}, "required_met": False,
+                      "required": {"p95_le_15s_at_1_user": False}}
+        with mock.patch.object(session, "loadrun", side_effect=lambda name, *a: one if name == "single_user" else step):
+            out = session.p_load()
+        self.assertTrue(out["passed"])
+        self.assertEqual(out["single_user"], {"p50_s": 9.0, "p95_s": 21.0, "ok": 20, "modes": ["auto"], "p95_le_15s": False})
 
 
 class RateHost(ShellHost):
@@ -112,6 +114,8 @@ class TestS5OnTheShell(unittest.TestCase):
         for p in ("access", "handoff", "isolation"):
             self.assertTrue(res[p]["passed"], (p, res[p]))
         self.assertEqual(res["handoff"]["asker_sees"], "answered")
+        drill = json.loads((s.priv / "t48-drill.json").read_text())  # a modeless ask is auto: that mode gets the 2 s budget
+        self.assertEqual(drill["budget_s"]["auto"], 2)
         self.assertEqual((res["rate_rollback"]["codes"], res["rate_rollback"]["back_on_release"]), ([200, 200, 429], "rid-main"))
         self.assertTrue(res["rate_rollback"]["passed"])
         self.assertEqual([x["item"] for x in lines], [x[0] for x in s5.ITEMS])

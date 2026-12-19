@@ -84,6 +84,19 @@ def release_lists(src: Path, commit: str) -> dict[str, tuple[str, ...]]:
     return out
 
 
+def service_model(src: Path, commit: str) -> dict[str, str]:
+    """The answer model the commit pins: deploy/config.py SERVICE_MODEL, a key of llm1_host.py MODELS (literals only)."""
+    got = {}
+    for path, name in (("deploy/config.py", "SERVICE_MODEL"), ("llm1_host.py", "MODELS")):
+        for node in ast.parse(git(src, "show", f"{commit}:{path}")).body:
+            if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == name:
+                got[name] = ast.literal_eval(node.value)
+    if got.get("SERVICE_MODEL") not in got.get("MODELS", {}):
+        raise SystemExit(f"pack: deploy/config.py at {commit} names no model of llm1_host.py")
+    m = got["MODELS"][got["SERVICE_MODEL"]]
+    return {"id": m["repo"], "revision": m["revision"]}
+
+
 def models_from(path: Path) -> dict[str, dict]:
     """--models FILE: a t48 config ({"models": [{role, id, revision, ...}]}) or {role: [id, revision]} (what
     deploy.release.engine_models returns)."""
@@ -140,6 +153,10 @@ def build(a) -> int:
     commit = git(src, "rev-parse", "--verify", f"{a.commit}^{{commit}}").strip()
     lists = release_lists(src, commit)
     models = models_from(Path(a.models))
+    configs = [models] + ([models_from(Path(a.t48_config))] if a.t48_config and Path(a.t48_config).is_file() else [])
+    pinned = service_model(src, commit)
+    if any(m["answer"] != pinned for m in configs):
+        raise SystemExit(f"pack: the answer model is not the one {commit[:12]} pins ({pinned['id']}@{pinned['revision']}, deploy/config.py)")
     files: dict[str, bytes | Path] = {}
     code_paths = sorted(set(lists["T48_CODE"]) | set(lists["T48_PROMPTS"]) | {"cloudtrial"})
     code, dropped = code_members(src, commit, code_paths)

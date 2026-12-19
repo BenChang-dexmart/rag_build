@@ -33,6 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
 import gpu_prod1 as G  # noqa: E402
+from deploy.config import vllm_args  # noqa: E402
+from llm1_host import MODELS  # noqa: E402
 
 # 43 min in all, reserved by the launcher (RUN2_S5_MIN); cheapest first in case the rows run long
 PLAN = (("preflight", 2), ("install", 12), ("start", 3), ("access", 1), ("handoff", 2), ("isolation", 2), ("log", 4),
@@ -54,16 +56,6 @@ ITEMS = (("併發與穩定性", (("load", "passed"),), ""),
          ("轉人工流程", (("handoff", "passed"),), ""))
 
 
-class DrillClient:
-    """Prod-1 overrides only general to 2 s. A modeless ask now selects auto (240 s)."""
-
-    def __init__(self, client):
-        self.client = client
-
-    def post(self, path, *, json):
-        return self.client.post(path, json={"mode": "general", **json})
-
-
 def drill_checks(result: dict) -> dict:
     """Split Prod-1 9c by S5 item, including when reading evidence from an earlier run."""
     llm, worker, budget = (result.get(k, {}) for k in ("vllm_stop", "worker_kill", "over_budget"))
@@ -75,9 +67,7 @@ def drill_checks(result: dict) -> dict:
 
 
 class S5(G.Session):
-    def client(self, user: str):
-        client = super().client(user)
-        return DrillClient(client) if getattr(self, "current", None) == "drills" else client
+    single_min = 0.0  # --single-user (--e2e): minutes of a load step with one user, measured and not judged
 
     def __init__(self, work: Path, host, end_ts: float, src: Path, hf_from: Path, llm_venv: Path):
         super().__init__(work, host, end_ts, src / "eval" / "mvp3_dev.jsonl", src / "eval" / "mvp3_dev.jsonl", src,
@@ -97,6 +87,7 @@ class S5(G.Session):
             if stop:
                 summary["phases"][phase] = "not run: an earlier phase failed"
                 continue
+            est += self.single_min if phase == "load" else 0
             if self.left_min() < est:
                 summary["phases"][phase] = "cut: time"
                 self.say(f"s5 {phase}: cut by the time left ({self.left_min():.0f} min, needs {est})")
@@ -137,9 +128,7 @@ class S5(G.Session):
                   for role, (repo, rev, d) in snaps.items()]
         answer = models[0]
         conf = {"llm_model": answer["id"], "model_name": G.MODEL_NAME, "models": models,
-                "vllm_args": {"--revision": answer["revision"], "--tokenizer-revision": answer["revision"], "--seed": "0",
-                              "--generation-config": "vllm", "--max-model-len": "24576", "--max-num-seqs": "8",
-                              "--gpu-memory-utilization": util, "--language-model-only": ""},
+                "vllm_args": vllm_args(answer["revision"], util, bool(MODELS[G.MODEL_NAME]["engine"].get("language_model_only"))),
                 "rate": {"per_min": 10 ** 6, "per_day": 10 ** 6}, "web_port": G.WEB_PORT,
                 "requirements": [str(G.OPT / "venv-llm.freeze.txt")]}
         self.conf_path.write_text(json.dumps(conf, indent=1) + "\n")
@@ -235,6 +224,11 @@ class S5(G.Session):
         out = {k: {x: v[x] for x in ("modes", "rejected_busy", "error_internal", "mixups", "users_died", "required_met")}
                for k, v in res.items()}
         out["passed"] = all(v["required_met"] for v in res.values())
+        if self.single_min:
+            one = self.loadrun("single_user", 0, 1, self.single_min)
+            mode = next(iter(one["modes"].values()), {})
+            out["single_user"] = {"p50_s": mode.get("p50_s"), "p95_s": mode.get("p95_s"), "ok": mode.get("ok"),
+                                  "modes": sorted(one["modes"]), "p95_le_15s": one["required"]["p95_le_15s_at_1_user"]}
         return out
 
 def stopped(s: S5) -> dict:
@@ -281,6 +275,7 @@ def main() -> int:
     r.add_argument("--commit", required=True)
     r.add_argument("--minutes", type=float, required=True)
     r.add_argument("--publish", type=Path, required=True)
+    r.add_argument("--single-user", type=float, default=0, metavar="MIN", help="add a load step with one user (reported, not judged)")
     r.add_argument("--hf-from", type=Path, default=Path("/home/ubuntu/.cache/huggingface/hub"))
     r.add_argument("--llm-venv", type=Path, default=Path("/home/ubuntu/rag/.venv-llm"))
     a = ap.parse_args()
@@ -298,6 +293,7 @@ def main() -> int:
     shutil.copytree(a.engine, src, ignore=shutil.ignore_patterns("__pycache__"))
     (src / "deploy" / ".source_commit").write_text(a.commit + "\n")
     s = S5(a.work, G.Host(src, a.work / "private"), end, src, a.hf_from, a.llm_venv)
+    s.single_min = a.single_user
     summary = {"plan_min": sum(m for _, m in PLAN), "phases": {p: "not run: no time" for p, _ in PLAN}}
     try:
         if a.minutes >= 5:

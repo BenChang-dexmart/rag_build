@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
 # DEMO-1 (MILESTONES ## DEMO-1): launch vLLM + demo/server.py on the GPU host.
 # Run from the unpacked job directory (/workspace/job):
-#   bash gpu_demo.sh <model name> [tier GB]
+#   bash gpu_demo.sh [model name] [tier GB]      defaults: SERVICE_MODEL and SERVICE_TIER_GB of deploy/config.py
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 DEXRAG_MVP=3 \
   VLLM_USE_FLASHINFER_SAMPLER=0  # as gpu_hw1.sh: the host has no nvcc for the flashinfer JIT sampler
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True  # demo/server.py: less fragmentation beside vLLM
 
-if [ $# -lt 1 ]; then
-    echo "usage: bash gpu_demo.sh <model name> [tier GB]" >&2
-    exit 2
-fi
-
-model="$1"
+model="${1:-}"
 tier="${2:-}"
 vllm_port="${DEMO_VLLM_PORT:-8000}"
 demo_host="${DEMO_HOST:-127.0.0.1}"
@@ -23,20 +18,19 @@ demo_port="${DEMO_PORT:-8800}"
     exit 1
 }
 
-read -r repo rev util lmo < <(.venv-llm/bin/python - "$model" "$tier" <<'PY'
-import sys, llm1_host
-name = sys.argv[1]
-tier = sys.argv[2]
+read -r model repo rev util maxlen seqs lmo < <(.venv-llm/bin/python - "$model" "$tier" <<'PY'
+import sys
+sys.path.insert(0, "")
+import llm1_host
+from deploy import config
+name = sys.argv[1] or config.SERVICE_MODEL
+tier = sys.argv[2] or config.SERVICE_TIER_GB
 if name not in llm1_host.MODELS:
     sys.exit(f"unknown model {name!r}; expected one of {sorted(llm1_host.MODELS)}")
 cfg = llm1_host.MODELS[name]
-if tier:
-    total = llm1_host.device_gb()["total"]
-    u = llm1_host.tier_util(float(tier), total)
-else:
-    u = llm1_host.tier_util(48, llm1_host.device_gb()["total"])  # the 48 GB tier: room for bge-m3 + mxbai beside the LLM
+u = llm1_host.tier_util(float(tier), llm1_host.device_gb()["total"])
 lmo = "--language-model-only" if (cfg.get("engine") or {}).get("language_model_only") else ""
-print(cfg["repo"], cfg["revision"], u, lmo)
+print(name, cfg["repo"], cfg["revision"], u, config.MAX_MODEL_LEN, config.MAX_NUM_SEQS, lmo)
 PY
 )
 
@@ -52,8 +46,8 @@ echo "starting vllm serve $repo (revision $rev, gpu-memory-utilization $util) on
     --seed 0 \
     --generation-config vllm \
     --port "$vllm_port" \
-    --max-model-len 24576 \
-    --max-num-seqs 8 \
+    --max-model-len "$maxlen" \
+    --max-num-seqs "$seqs" \
     --gpu-memory-utilization "$util" \
     "${extra_args[@]}" &
 vllm_pid=$!

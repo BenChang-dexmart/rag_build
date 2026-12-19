@@ -59,6 +59,8 @@ def make_repo(root: Path) -> str:
     write(root, "deploy/install/dexrag-ctl", "#!/bin/sh\n", 0o755)
     write(root, "deploy/app.py", "APP = 1\n")
     write(root, "deploy/smoke.json", "[]\n")
+    write(root, "deploy/config.py", 'SERVICE_MODEL = "m"\n')
+    write(root, "llm1_host.py", f'MODELS = {{"m": {{"repo": "{MODELS["answer"][0]}", "revision": "{MODELS["answer"][1]}"}}}}\n')
     write(root, "retrieve.py", "R = 1\n")
     write(root, "demo/server.py", "S = 1\n")
     write(root, "demo/questions.json", "[]\n")
@@ -145,7 +147,7 @@ class PackContents(Base):
     def test_whitelist_and_deny(self):
         self.pack()
         names = members(self.tgz)
-        want = {"manifest.json", "deploy/.source_commit", "meta/models.json", "deploy/release.py", "deploy/app.py", "deploy/smoke.json",
+        want = {"manifest.json", "deploy/.source_commit", "meta/models.json", "deploy/release.py", "deploy/app.py", "deploy/smoke.json", "deploy/config.py",
                 "deploy/install/install.sh", "deploy/install/dexrag-ctl", "retrieve.py", "demo/server.py", "demo/questions.json",
                 "mvp4_prompts/a.txt", "eval/benchmark.py", "corpus_v3/README.md", "index_mvp3/chunks.jsonl",
                 "index_mvp3/embeddings/v/vectors.jsonl", "index/spec_v3.jsonl", "cloudtrial/pack.sh", "cloudtrial/pack.py",
@@ -191,6 +193,14 @@ class PackContents(Base):
         bad = self.d / "bad.json"
         bad.write_text(json.dumps({k: v for k, v in MODELS.items() if k != "reranker"}))
         self.assertNotEqual(self.pack(models=bad, check=False).returncode, 0)
+
+    def test_an_answer_model_the_commit_does_not_pin_refuses(self):
+        other = self.d / "other.json"
+        other.write_text(json.dumps(MODELS | {"answer": ["org/other-model", "a" * 40]}))
+        for r in (self.pack(models=other, check=False), self.pack("--t48-config", str(other), check=False)):
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("the answer model is not the one", r.stderr)
+        self.assertFalse(self.tgz.exists())
 
     def test_proof_file_from_a_sealed_directory_refuses(self):
         for dirname in ("regress-sealed", "gpu-sealed-v6", "sealed", "holdout_v7"):

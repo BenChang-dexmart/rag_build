@@ -228,3 +228,87 @@ def test_e1_matches_a2(capsys):
         a2[0].replace("a2 ", "e1 ").replace("'<HF-commit>'", rev),
         *["env DEXRAG_EVCTX=1 " + cmd.replace("/a2/", "/e1/") for cmd in a2[1:]],
     ]
+
+
+def value_run(tmp_path, monkeypatch, *, v1_fails=False):
+    """reader.py --value with stubbed programs: the v2 preparation always fails, v1's only on request."""
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(reader, "GATE", tmp_path/"gate4-sealed")
+    for folder in ("dev", "logs", "set", "gate4-sealed/sealed"):
+        Path(folder).mkdir(parents=True)
+    for name, text in (("commit", "test"), ("index.sha256", "00 index/lookup_v3.jsonl\n"), ("set/matrix.jsonl", "{}\n")):
+        Path(name).write_text(text)
+    monkeypatch.setattr(reader.sp, "check_output", lambda _: b"90000000000")
+    monkeypatch.setattr(reader, "stop", lambda _: None)
+    monkeypatch.setattr(reader.importlib.metadata, "version", lambda _: "stub")
+    monkeypatch.setattr(reader, "weight_hashes", lambda *_: {})
+    commands = []
+
+    def popen(command, **kwargs):
+        commands.append(command)
+        failed = command[-2:] == ["prepare", "v2"] or v1_fails and command[-2:] == ["prepare", "v1"]
+        return Mock(**{"wait.return_value": int(failed), "poll.return_value": None})
+
+    def run(command, **kwargs):
+        commands.append(command)
+        if "--out" in command:
+            out = Path(command[command.index("--out")+1])
+            out.mkdir(parents=True)
+            late = command[command.index("--deadline")+1] == "1"
+            (out/"matrix.jsonl").write_text("" if late else '{"wall_s": 1.0}\n')
+            (out/"summary.json").write_text(json.dumps(
+                {"ALL": dict(total=1, truncated=0, parse_error=0, missing=0, not_run=int(late))}))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(reader.sp, "Popen", popen)
+    monkeypatch.setattr(reader.sp, "run", run)
+    monkeypatch.setattr(reader.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(
+        json.dumps({"data": [{"id": c.repo} for c in reader.VALUE.values()]}).encode()))
+    reader.value_session(False, int(time.time())+90)
+    return json.loads(Path("dev/summary.json").read_text()), commands
+
+
+def test_value_failed_v2_install_keeps_v1(tmp_path, monkeypatch):
+    groups, commands = value_run(tmp_path, monkeypatch)
+    assert list(groups) == ["v1", "v2"]
+    assert groups["v1"]["status"] == "ok" and groups["v1"]["evctx"] == 1
+    assert groups["v2"]["status"].startswith("install or download failed") and groups["v2"]["vllm"] is None
+    assert [c[2] for c in commands if c[1:2] == ["serve"]] == [reader.VALUE["v1"].repo]
+
+
+def test_value_failed_v1_download_does_not_stop_v2s_turn(tmp_path, monkeypatch):
+    groups, commands = value_run(tmp_path, monkeypatch, v1_fails=True)
+    assert all(g["status"].startswith("install or download failed") for g in groups.values())
+    assert not [c for c in commands if c[1:2] == ["serve"]]
+
+
+def test_value_reaches_no_sealed_path(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    _, commands = value_run(tmp_path, monkeypatch)
+    used = " ".join(" ".join(c) for c in commands).replace(str(tmp_path), "")  # the folder carries this test's name
+    assert "sealed" not in used and "gate" not in used and "g3" not in used
+    assert not list(Path("gate4-sealed").rglob("*.*"))
+    monkeypatch.undo()
+    plan = subprocess.check_output(["bash", "gpu_value.sh", "--dry-run"], text=True)
+    assert "sealed" not in plan and "gate4" not in plan and "g3" not in plan
+    assert plan.count("vllm serve") == 2 and plan.count("env DEXRAG_EVCTX=1") == 2
+    assert "23af0959d2c3a48290e57392f450dfcdce98246f" in plan and "5f1cb9bfee0a7fbb373f0afd1d17ab69c507ce42" in plan
+    code = [line for line in Path("gpu_value.sh").read_text().splitlines() if not line.startswith("#")]
+    assert not [line for line in code if "sealed" in line or "gate4" in line or "/g3" in line]
+
+
+def test_value_never_installs_into_the_existing_venv(monkeypatch):
+    commands = []
+    monkeypatch.setattr(reader.sp, "run", lambda command, **kw: commands.append(command))
+    hub = Mock()
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    reader.prepare("v1")
+    assert commands == []
+    reader.prepare("v2")
+    install = next(c for c in commands if "install" in c)
+    assert install[install.index("--python")+1] == "/home/ubuntu/value/.venv-v2/bin/python" and install[-1] == "vllm==0.35.0"
+    assert [c.kwargs["revision"] for c in hub.snapshot_download.call_args_list] == [c.revision for c in reader.VALUE.values()]

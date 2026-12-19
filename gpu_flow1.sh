@@ -35,13 +35,18 @@
 # 240 min, and a row's fourth field may be `rn`: that row runs with DEXRAG_ROWNUM=1 (C row numbers on; the other rows
 # leave it unset = off, as cand2). DEXRAG_ROWPRINT=0 (W1 off) and DEXRAG_ONESERIES=1 (W2) in both. Before the rows,
 # eval/run3/probe.py sends one C fact request; a failure refuses the session (no row, DONE, shutdown).
+# --e2e / --g5 (FLOW1_E2E=dev | g5, release-fp8 2026-12-19; with FLOW1_GATE2 rows): the launcher passes the service's
+# DEXRAG_ switches; before vLLM starts eval/g5/session.py parity refuses a session whose model or environment is not the
+# T48 service's. The row `preflight` comes first; unless its three lines hold (session.py preflight) no other row is run:
+# refused, DONE, shutdown. Then out/latency.json; dev: S5 after the rows, with one single-user load step. Cap up to 240.
+# The model, the tier and vLLM's lengths are those of deploy/config.py in the engine, for every mode.
 set -euo pipefail
 ROOT=${FLOW1_ROOT:-/home/ubuntu/flow1}
 export FLOW1_ENGINE=${FLOW1_ENGINE:-/home/ubuntu/rag}
 OUT=$ROOT/out
 if [ "${1:-}" = --dry-run ]; then
   echo "Flow-1 step 1 from $ROOT/job; engine $FLOW1_ENGINE (verified against flow1_manifest.json); results in $OUT"
-  echo 'stops dexmart-demo, starts vLLM qwen3.6-27b-int4 (tier 40, max-model-len 24576), then matrix.py run'
+  echo 'stops dexmart-demo, starts vLLM with the model, tier and max-model-len of deploy/config.py (SERVICE_MODEL), then matrix.py run'
   echo 'hard stop: the smaller of the cap (195 min default) and the time to the deadline (21:15 Taiwan default, never later)'
   echo 'matrix.py starts no step in the last 180 s before the hard stop'
   echo 'on exit / error / refusal / deadline: vLLM group killed, summary.json, flow1_result.tgz, DONE,'
@@ -63,7 +68,7 @@ finish() {
     sleep 10
     kill -KILL -- "-$VPID" 2>/dev/null || kill -KILL "$VPID" 2>/dev/null
   fi
-  if [ -n "${FLOW1_RUN2:-}${FLOW1_GATE3:-}" ]; then  # GPU run 2, Gate-3 / Gate-4 (PLAN 九-8): this boot's GPU memory log
+  if [ -n "${FLOW1_RUN2:-}${FLOW1_GATE3:-}${FLOW1_E2E:-}" ]; then  # GPU run 2, Gate-3 / Gate-4 (PLAN 九-8): this boot's GPU memory log
     # (gpu_up.sh), as it stands now; FLOW1_GPUMEM_SRC is for the CPU tests
     mkdir -p "$OUT/gpumem" && cp "${FLOW1_GPUMEM_SRC:-/home/ubuntu}"/gpumem_*.csv "$OUT/gpumem/" 2>>"$OUT/log/driver.out" \
       || log 'gpumem_*.csv not copied'
@@ -111,6 +116,7 @@ CAPMAX=195
 [ -z "${FLOW1_RUN1:-}" ] || CAPMAX=300  # GPU run 1 (2026-12-08): four row groups, two vLLM restarts
 [ -z "${FLOW1_RUN2:-}" ] || CAPMAX=235  # GPU run 2 (2026-12-16): the rows, then S5 (43 min; PM: cap 235)
 [ -z "${FLOW1_RUN3:-}" ] || CAPMAX=240  # GPU run 3 (C row numbers): ON and OFF rows, then S5 (cap <= 240, PM 2026-12-16)
+[ -z "${FLOW1_E2E:-}" ] || CAPMAX=240  # --e2e: 180 questions, then S5; --g5: 467 questions
 [[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le "$CAPMAX" ] || refuse "cap is 10 to $CAPMAX minutes"
 [ "$PWD" = "$ROOT/job" ] && [ -s flow1_manifest.json ] && [ -s eval/flow1/matrix.py ] || refuse "run from the unpacked job archive in $ROOT/job"
 [ -z "${FLOW1_SETS:-}" ] || [ -s "$FLOW1_SETS" ] || refuse "the question-set file $FLOW1_SETS is not there"
@@ -131,7 +137,7 @@ echo "$SESSION" >"$OUT/STARTED"  # the watcher ends only on a DONE of this sessi
 log "start: session $SESSION, deadline $DEADLINE, cap $CAP min, hard stop in ${LIMIT}s"
 export PATH="${HOME:-/home/ubuntu}/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 \
   VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
-  DEXRAG_MVP=3 DEXRAG_ROUTE=rule DEXRAG_TWIN=0 DEMO_MODEL_NAME=qwen3.6-27b-int4 DEMO_LLM_URL=http://127.0.0.1:8000
+  DEXRAG_MVP=3 DEXRAG_ROUTE=rule DEXRAG_TWIN=0 DEMO_LLM_URL=http://127.0.0.1:8000
 [ -z "${FLOW1_GATE4:-}" ] || unset FLOW1_RUN3  # no C probe or rn mode in Gate-4
 unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT DEXRAG_S1 DEXRAG_ONESERIES DEXRAG_ROWNUM \
   FLOW1_ENC_DEVICE FLOW1_RR_DEVICE  # W2 unset = on, C unset = off, as shipped (Gate-4 prep 2026-12-16; C spec)
@@ -152,22 +158,31 @@ if ! timeout --kill-after=10s 120s sudo systemctl stop dexmart-demo; then
   if systemctl cat dexmart-demo >/dev/null 2>&1; then refuse 'dexmart-demo did not stop'; fi
   log 'dexmart-demo: no such unit on this host, nothing to stop'
 fi
-# 3. vLLM as the DEMO starts it (gpu_demo.sh qwen3.6-27b-int4 40), in its own process group; started on every run
+# 3. vLLM as the DEMO starts it (gpu_demo.sh), in its own process group; started on every run
 MODEL=$(cd "$FLOW1_ENGINE" && timeout --kill-after=10s 120s /home/ubuntu/rag/.venv-llm/bin/python -c '
 import llm1_host as h
-c = h.MODELS["qwen3.6-27b-int4"]
-print(c["repo"], c["revision"], h.tier_util(40, h.device_gb()["total"]),
+from deploy import config as s
+c = h.MODELS[s.SERVICE_MODEL]
+print(s.SERVICE_MODEL, c["repo"], c["revision"], h.tier_util(s.SERVICE_TIER_GB, h.device_gb()["total"]), s.MAX_MODEL_LEN, s.MAX_NUM_SEQS,
       "--language-model-only" if (c.get("engine") or {}).get("language_model_only") else "")' 2>>"$OUT/log/driver.out") \
-  || refuse 'the model settings could not be read from llm1_host.py'
-read -r REPO REV UTIL LMO <<<"$MODEL"
-[ -n "$REPO" ] && [ -n "$REV" ] && [ -n "$UTIL" ] || refuse 'the model settings are incomplete'
+  || refuse 'the model settings could not be read from llm1_host.py and deploy/config.py'
+read -r MNAME REPO REV UTIL MAXLEN SEQS LMO <<<"$MODEL"
+[ -n "$MNAME" ] && [ -n "$REPO" ] && [ -n "$REV" ] && [ -n "$UTIL" ] && [ -n "$MAXLEN" ] && [ -n "$SEQS" ] || refuse 'the model settings are incomplete'
 EXTRA=()
 [ -z "$LMO" ] || EXTRA+=("$LMO")
-export DEMO_LLM_MODEL="$REPO"
+export DEMO_MODEL_NAME="$MNAME" DEMO_LLM_MODEL="$REPO"
+if [ -n "${FLOW1_E2E:-}" ]; then  # before vLLM and before any question
+  timeout --kill-after=10s 60s /home/ubuntu/rag/.venv-llm/bin/python "$FLOW1_ENGINE/eval/g5/session.py" parity >>"$OUT/log/driver.out" 2>&1 \
+    || refuse 'the model or the DEXRAG_ environment of this session is not the T48 service (log/driver.out)'
+  if [ "$FLOW1_E2E" = g5 ]; then  # the sealed file parses and its ids are unique (counts only), before the GPU is used
+    timeout --kill-after=10s 60s /home/ubuntu/rag/.venv-llm/bin/python eval/flow1/matrix.py sets --sets "$ROOT/sealed/g5_facts.json" \
+      >>"$OUT/log/driver.out" 2>&1 || refuse 'the G5 question file does not parse (log/driver.out)'
+  fi
+fi
 vllm_up() {  # $1 gpu_memory_utilization; 0 = ready, else a reason in VWHY (the caller refuses, or records it)
   VWHY=
   ( cd "$FLOW1_ENGINE" && exec setsid /home/ubuntu/rag/.venv-llm/bin/vllm serve "$REPO" --revision "$REV" \
-      --tokenizer-revision "$REV" --seed 0 --generation-config vllm --port 8000 --max-model-len 24576 --max-num-seqs 8 \
+      --tokenizer-revision "$REV" --seed 0 --generation-config vllm --port 8000 --max-model-len "$MAXLEN" --max-num-seqs "$SEQS" \
       --gpu-memory-utilization "$1" "${EXTRA[@]}" </dev/null >>"$OUT/log/vllm.log" 2>&1 9>&- ) &
   VPID=$!
   local ready=0
@@ -251,8 +266,18 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
       || refuse 'run3 probe: the served vLLM failed the C schema request (log/driver.out; out/run3_probe.json): no row run'
     log 'run3 probe: ok'
   fi
+  if [ -n "${FLOW1_E2E:-}" ] && [ -e "$OUT/preflight" ]; then  # every boot asks its own preflight: an earlier one proves nothing
+    mv "$OUT/preflight" "$ROOT/preflight-old-$(date +%s%N)" || refuse 'the earlier preflight could not be put aside'
+  fi
   for row in $ROWS; do
     IFS=: read -r name sets think mode <<<"$row"
+    if [ -n "${FLOW1_E2E:-}" ] && [ "$name" != preflight ] && [ -z "${PREFLIGHT_OK:-}" ]; then
+      timeout --kill-after=10s 60s /home/ubuntu/rag/.venv-llm/bin/python "$FLOW1_ENGINE/eval/g5/session.py" preflight \
+        --out "$OUT/preflight" >>"$OUT/log/driver.out" 2>&1 && log 'preflight: the three lines hold' \
+        || { [ "$FLOW1_E2E" = dev ] && log 'preflight: the lines do not hold; development questions only, the session goes on'; } \
+        || refuse 'the preflight lines do not hold (out/preflight/verdict.json): no other question is sent'
+      PREFLIGHT_OK=1
+    fi
     T=$(( END - $(date +%s) ))
     if [ "$T" -lt 240 ]; then log "gate2 $name: ${T}s left, not started"; continue; fi
     ROWENV=()
@@ -315,7 +340,13 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
         --engine "$FLOW1_ENGINE" "${ARGS[@]}" >>"$OUT/log/driver.out" 2>&1 || log "gate2 $name: summary.json not written"
     fi
   done
-  if [ -n "${FLOW1_RUN2:-}${FLOW1_GATE4:-}" ]; then  # S5 after the rows, on whatever time is left: 5 min kept for the finish, and
+  if [ -n "${FLOW1_E2E:-}" ]; then
+    timeout --kill-after=10s 60s /home/ubuntu/rag/.venv-llm/bin/python "$FLOW1_ENGINE/eval/g5/session.py" latency --out "$OUT" \
+      >>"$OUT/log/driver.out" 2>&1 || log 'latency.json not written (log/driver.out)'
+  fi
+  SINGLE=()
+  [ "${FLOW1_E2E:-}" != dev ] || SINGLE=(--single-user 4)
+  if [ -n "${FLOW1_RUN2:-}${FLOW1_GATE4:-}" ] || [ "${FLOW1_E2E:-}" = dev ]; then  # S5 after the rows, on whatever time is left: 5 min kept for the finish, and
     # 6 more for s5.py's own finally after a TERM (units stop up to 300 s, results written, evidence copied)
     vllm_down
     S5MIN=$(( (END - $(date +%s)) / 60 - 5 - 6 ))
@@ -323,7 +354,7 @@ if [ -n "${FLOW1_GATE2:-}" ]; then
     log "run2 S5: ${S5MIN} min (eval/run2/s5.py; the deploy shell installed from this engine)"
     COMMIT=$(timeout 30s /home/ubuntu/rag/.venv-llm/bin/python -c 'import json; print(json.load(open("flow1_manifest.json"))["commit"])')
     ( cd "$FLOW1_ENGINE" && timeout --kill-after=360s "$(( S5MIN > 0 ? S5MIN * 60 : 60 ))s" /home/ubuntu/rag/.venv-llm/bin/python eval/run2/s5.py run \
-        --work "$ROOT/s5" --engine "$FLOW1_ENGINE" --commit "$COMMIT" --minutes "$S5MIN" --publish "$OUT/s5" \
+        --work "$ROOT/s5" --engine "$FLOW1_ENGINE" --commit "$COMMIT" --minutes "$S5MIN" --publish "$OUT/s5" "${SINGLE[@]}" \
         </dev/null >>"$OUT/log/s5.out" 2>&1 ) || log "run2 S5: s5.py ended with status $? (out/s5/results.md; log/s5.out)"
   fi
   exit 0

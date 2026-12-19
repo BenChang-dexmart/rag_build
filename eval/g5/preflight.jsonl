@@ -1,0 +1,67 @@
+{"id": "dc-003", "question": "EV 驅動器標籤上的設計變更代碼，R 已經被劃掉了，這台的控制功能相當於哪一個產品版本？", "type": "B"}
+{"id": "dc-004", "question": "Our DEV is a Rev C board. SW2-1 is OFF and SW2-2 is ON. Which CAN node IDs do motor 1 and motor 2 get?", "type": "C"}
+{"id": "dc-012", "question": "DEV 接編碼器馬達，Node-ID 是 1，要用 CANopen PDO 讓第 2 軸以 3000 rpm 連續運轉，命令要送到哪個 COB-ID？", "type": "B"}
+{"id": "dd-022", "question": "What's the default over-voltage protection point (05-10) on the M1 drive?", "type": "B"}
+{"id": "dl-011", "question": "OMX 關節回傳 frame 的 error code 是 0x6，這是什麼錯誤？可以關掉嗎？", "type": "B"}
+{"id": "dl-012", "question": "Using CiA 402 over CAN (not EtherCAT), what is RPDO1 (1600h) sub-index 03h mapped to by default?", "type": "A"}
+{"id": "dl-018", "question": "On the BVP, what is the external command signal gain (02-10) scale when I drive speed with a PWM input?", "type": "B"}
+{"id": "dn-019", "question": "Is object 1011h (Restore default parameters) writable, and what is its highest supported sub-index?", "type": "A"}
+{"id": "dn-024", "question": "驅動器工作環境的濕度上限是多少？", "type": "C"}
+{"id": "do-010", "question": "DEV C 版的驅動器，SW2-1 撥 ON、SW2-2 撥 OFF，兩個軸的通訊站號各是多少？", "type": "A"}
+{"id": "do-016", "question": "How is the CAN node ID of a BVP drive set, and what ID does it use if that setting is 0?", "type": "A"}
+{"id": "do-017", "question": "EV 驅動器的通訊站號要怎麼設定？", "type": "A"}
+{"id": "do-022", "question": "For a DEV drive with 09-26 = 0, how many objects does TPDO4 (1A03h) map by default, and what is the fifth one?", "type": "A"}
+{"id": "do-028", "question": "OMS1 在 09-26 = 0 時，RPDO2 有預設映射任何資料嗎？", "type": "A"}
+{"id": "dp-006", "question": "CANopen TPDO 的 Transmission type 設成 1~240 時，PDO 什麼時候會更新並送出？", "type": "B"}
+{"id": "dp-011", "question": "DEV 在 09-26 PDO Mapping 選 0 時，RPDO2 預設的第一個映射項目是什麼？", "type": "A"}
+{"id": "dp-016", "question": "M0X 用 Multi-Drive Lite 控制馬達 1，CMD 要寫到哪個物件？", "type": "A"}
+{"id": "dp-017", "question": "BVP 驅動器的 EMCY COB-ID（1014h）是多少？", "type": "A"}
+{"id": "dp-019", "question": "BVPC-F190CE 的 Net-IO 狀態要讀寫哪個 CANopen 物件？", "type": "A"}
+{"id": "dp-024", "question": "Control Mode 用 MultiCMD、09-26 = 0 時，RPDO3 預設映射的前兩個項目是什麼？", "type": "A"}
+{"id": "dp-025", "question": "MultiCMD 對應表（09-26 = 1）的 TPDO4 會回傳哪些資料？", "type": "A"}
+{"id": "dp-031", "question": "CSP 模式要設的插值時間週期是哪個物件？", "type": "B"}
+{"id": "dp-035", "question": "CiA 402 的 PV 模式中，速度視窗監控是做什麼的？", "type": "B"}
+{"id": "dp-047", "question": "On a DEV drive with 09-26 = 1, what is the default first entry of RPDO2 mapping?", "type": "A"}
+{"id": "dp-049", "question": "For a BVP drive over CANopen, which object holds the alarm history, and which Modbus address does sub-index 01h map to?", "type": "A"}
+{"id": "ds2-001", "question": "我們的 DEV 驅動器是 D 版，SW2-1 撥 ON、SW2-2 撥 OFF，軸 1 和軸 2 的通訊 ID 會是多少？", "type": "A"}
+{"id": "ds2-007", "question": "舊的 DEV Rev A 走 CANopen，Node ID 要怎麼設？也是撥 SW2 嗎？", "type": "A"}
+{"id": "ds2-008", "question": "DEV 我把參數 09-26 CANOpen PDO Mapping 設成 1，RPDO1（1600h）第 1 個 mapping 是什麼物件？", "type": "A"}
+{"id": "ds2-012", "question": "For a CiA 402 drive on EtherCAT, what is mapped by default in TPDO1 (1A00h) sub-index 04h?", "type": "A"}
+{"id": "ds2-014", "question": "In Profile Velocity (PV) mode, what does statusword bit 13 indicate?", "type": "B"}
+{"id": "ds2-025", "question": "LC1 用 Multi-drive 2.0 讀取（FC03h），Read Data Index 1 讀回來的是什麼？", "type": "A"}
+{"id": "ds2-026", "question": "LC1 參數 09-26 設 1 的時候，Multi-drive 2.0 寫入的 Write Data4 對應什麼？", "type": "A"}
+{"id": "ds2-042", "question": "On a BVP drive over CANopen, what does byte 1 of object 1002h (manufacturer status register) contain?", "type": "A"}
+{"id": "ds3-002", "question": "AFS with SOURCE-logic inputs on an external 24 VDC supply: on which BUSY-OUT terminal of CN8 does the current-limiting resistor R1 go in the connection diagram?", "type": "B"}
+{"id": "dsc-004", "question": "工作環境濕度最高可以到多少？", "type": "C"}
+{"id": "dt-003", "question": "EV 驅動器用 PFM 脈波調速，03-01 調速上限出廠預設是多少?", "type": "B"}
+{"id": "dt-022", "question": "DEV canopen 的 TPDO2 (1A01h) 第3個 mapping 參考值是什麼?", "type": "A"}
+{"id": "dt-024", "question": "EV 用 RS232 連線 是modbus 哪種格式", "type": "A"}
+{"id": "dt-028", "question": "OMS2 最大輸出電流多少?", "type": "C"}
+{"id": "dt-037", "question": "RMS1 電磁剎車 MB+ 要接第幾腳?", "type": "B"}
+{"id": "g3d-004", "question": "現場工程師排除故障後將 ALM-RST 輸入信號送入 DEV 驅動器，但警報狀態始終無法清除、ALM LED 依然持續閃爍，最可能忽略了手冊要求的哪項前提條件？", "type": "B"}
+{"id": "g3d-021", "question": "In the OMS2 series, under peak torque acceleration, why does one model trip when peak output current reaches 45 A for several seconds, while another model can sustain up to 60 A?", "type": "C"}
+{"id": "g4d-018", "question": "On a dual-axis DEV drive, a motor channel fails to run properly and triggers a motor feedback fault on the alarm display. What physical conditions should be checked according to the manual?", "type": "B"}
+{"id": "g4d-023", "question": "Within the OMS2 joint servo drive family, which models deliver a rated output current of 30 A (with extra cooling) and a maximum peak current of 60 A for 5 seconds?", "type": "C"}
+{"id": "g4d-029", "question": "In the DEXMART CANopen communication profile, which drive parameter supplies the default power-on value for Object 1017h (Producer heartbeat time)?", "type": "A"}
+{"id": "g5d-003", "question": "現場使用 EV 驅動器透過外部信號調速，參數 02-08「外部調速信號最低值行為」設定為 0 與 1 時，當輸入信號小於 OFFSET 時馬達各會有什麼動作？", "type": "B"}
+{"id": "ls-026", "question": "BVP TPDO4 Mapping 裡面對應了哪幾筆資料？（09-26 = 0）", "type": "A"}
+{"id": "ls-029", "question": "What is the Number of Entries for the Parameter RAM objects 303Dh to 3045h (01-XX to 09-XX)?", "type": "A"}
+{"id": "mvp3-013", "question": "CANopen PDO Mapping 裡，哪個 Sub-Index 用來設 mapping entry 數量？", "type": "A"}
+{"id": "mvp3-041", "question": "In the CANopen SYNC format, if there is no data byte, what is the counter treated as?", "type": "B"}
+{"id": "mvp3-043", "question": "For an asynchronous CANopen RPDO, what Transmission type range should I set?", "type": "B"}
+{"id": "mvp3-052", "question": "What time unit does CANopen object 1017h use for producer heartbeat time?", "type": "A"}
+{"id": "mvp3-081", "question": "For the DEV drive, how many registers can Modbus FC 03h read in one go?", "type": "B"}
+{"id": "mvp3-095", "question": "What ambient temperature range is the DEV drive rated for?", "type": "B"}
+{"id": "mvp3-127", "question": "If 02-14 is 1 on BVP Multi-drive, what's the position-step range?", "type": "B"}
+{"id": "mvp3-144", "question": "EVDR 高速輸出 YH 導通時，輸出電壓最高多少？", "type": "A"}
+{"id": "mvp3-186", "question": "LC1 的 SERVO-ON 是 OFF、參數 01-10 設為 1 時，狀態碼是哪個？", "type": "B"}
+{"id": "mvp3-208", "question": "RMS1 的 OMX Encoder 校正工具通訊設定裡，ID 是幾號？", "type": "B"}
+{"id": "mvp3-231", "question": "For an OMS2C-N015RE, what's the maximum output current and how long is it allowed?", "type": "C"}
+{"id": "mvp3-233", "question": "What's the encoder magnet diameter specified for the OMS2?", "type": "B"}
+{"id": "np-008", "question": "我在手冊看到 寄存器 4A18h，這項是在管什麼的？", "type": "B"}
+{"id": "rq-011", "question": "EV 動態資料暫存器 000Ah（ID 11），格式欄是 0/2 的時候是什麼資料？", "type": "B"}
+{"id": "rq-019", "question": "DEV 驅動器上面的保護接地端子，說明書符號那欄寫什麼？", "type": "B"}
+{"id": "rq-024", "question": "List the DEV parameters from 02-12 to 02-32 that are Reserved.", "type": "B"}
+{"id": "rq-031", "question": "CiA 402 CST 模式的 statusword，哪些 bit 是保留的？", "type": "B"}
+{"id": "rq-034", "question": "EV monitor data registers 4606h to 4616h: which of them are reserved?", "type": "B"}
+{"id": "rq-039", "question": "LC1 06 組參數表上，標示保留的 ID 有哪些？", "type": "B"}

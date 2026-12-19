@@ -21,6 +21,21 @@ BIN = "/home/ubuntu/rag/.venv-llm/bin/"
 URL = "http://127.0.0.1:8000"
 GATE = Path("/home/ubuntu/gate4")
 SETS = ("g3", "dev")
+# --value (docs/briefs/2026-12-19/model-value-spec.md): dev only; v2 runs on a vLLM of its own, never on .venv-llm
+V2_BIN = "/home/ubuntu/value/.venv-v2/bin/"
+V2_VLLM = "0.35.0"
+
+
+class Candidate(NamedTuple):
+    repo: str
+    revision: str
+    bin: str
+    language_model_only: bool
+    free_gib: int  # free on / before anything is downloaded: the weights, and for v2 also v1's weights and the new venv
+
+
+VALUE = {"v1": Candidate("RedHatAI/Qwen3.8-27B-INT4", "23af0959d2c3a48290e57392f450dfcdce98246f", BIN, True, 25),
+         "v2": Candidate("openbmb/MiniCPM5-15B-A2.5B-GPTQ", "5f1cb9bfee0a7fbb373f0afd1d17ab69c507ce42", V2_BIN, False, 45)}
 
 
 class Budget(NamedTuple):
@@ -32,11 +47,11 @@ class Budget(NamedTuple):
 BUDGETS = {"off": Budget(24576, 2000, 4000), "on": Budget(32768, 16000, 16000)}
 
 
-def serve(repo, revision, think):
-    command = [BIN+"vllm", "serve", repo, "--revision", revision, "--tokenizer-revision", revision,
+def serve(repo, revision, think, *, bin=BIN, lmo=False):
+    command = [bin+"vllm", "serve", repo, "--revision", revision, "--tokenizer-revision", revision,
                "--seed", "0", "--generation-config", "vllm", "--port", "8000", "--host", "127.0.0.1",
                "--max-model-len", str(BUDGETS[think].model_len), "--max-num-seqs", "16", "--gpu-memory-utilization", "0.92"]
-    if repo == FP8 or INT4["engine"]["language_model_only"]:
+    if lmo or bin == BIN and (repo == FP8 or INT4["engine"]["language_model_only"]):
         command.append("--language-model-only")
     return command
 
@@ -44,7 +59,7 @@ def serve(repo, revision, think):
 def replay_command(dataset, out, repo, think, deadline, *, group=None):
     inputs = ([str(GATE/"out/g3_facts/matrix.jsonl"), "--questions", str(GATE/"sealed/facts.jsonl")]
               if dataset == "g3" else sorted(map(str, Path.cwd().glob("*/matrix.jsonl"))))
-    prefix = ["env", "DEXRAG_EVCTX=1"] if group == "e1" else []
+    prefix = ["env", "DEXRAG_EVCTX=1"] if group in ("e1", *VALUE) else []
     return prefix + [BIN+"python", "-m", "eval.replay.replay", "--matrix", *(inputs or ["*/matrix.jsonl"]),
             "--index-root", ".", "--base-url", URL+"/v1", "--model", repo, "--think", think,
             "--fact-max-tokens", str(BUDGETS[think].fact), "--s1-max-tokens", str(BUDGETS[think].s1),
@@ -60,6 +75,20 @@ def download(e1=False):
     revision = E1_REVISION if e1 else HfApi().model_info(FP8).sha
     snapshot_download(FP8, revision=revision)
     Path("dev/fp8.sha").write_text(revision)
+
+
+def prepare(group):
+    """Download a --value candidate at its pinned revision; v2 first gets its venv."""
+    c = VALUE[group]
+    if c.bin != BIN:
+        venv = str(Path(c.bin).parent)
+        uv = str(Path.home()/".local/bin/uv")
+        sp.run([uv, "venv", "--python", BIN+"python", venv], check=True)
+        sp.run([uv, "pip", "install", "--python", c.bin+"python", "--torch-backend", "auto", f"vllm=={V2_VLLM}"], check=True)
+        sp.run([c.bin+"python", "-c", f"import vllm; assert vllm.__version__ == '{V2_VLLM}', vllm.__version__"], check=True)
+    os.environ.pop("HF_HUB_OFFLINE", None)
+    from huggingface_hub import snapshot_download
+    snapshot_download(c.repo, revision=c.revision)
 
 
 def weight_hashes(repo, revision):
@@ -119,16 +148,20 @@ def group_summary(batches):
     return counts
 
 
-def run_group(group, repo, revision, think, deadline, skip):
+def run_group(group, repo, revision, think, deadline, skip, *, sets=SETS, private_root="g3"):
+    candidate = VALUE.get(group)
+    serving = dict(bin=candidate.bin, lmo=candidate.language_model_only) if candidate else {}
     out = Path("dev")/group
-    private = Path("g3")/group
+    private = Path(private_root)/group
     for folder in (out, private):
         folder.mkdir()
     csv = out/"gpumem.csv"
     csv.touch()
     record = dict(repo=repo, revision=revision, sha=revision, think=think, engine=Path("commit").read_text().strip(),
                   vllm=importlib.metadata.version("vllm"), attempts=[], status=skip or "not_run")
-    if group == "e1":
+    if serving.get("bin") == V2_BIN:
+        record["vllm"] = None if skip else V2_VLLM  # prepare() checked the installed version
+    if group == "e1" or candidate:
         record.update(evctx=1, index={name: digest for digest, name in
                                      (line.split() for line in Path("index.sha256").read_text().splitlines())})
     sampler = server = None
@@ -143,7 +176,7 @@ def run_group(group, repo, revision, think, deadline, skip):
         attempt = dict(max_model_len=budget.model_len, fact_max_tokens=budget.fact, s1_max_tokens=budget.s1)
         record["attempts"].append(attempt)
         with (private/"vllm.log").open("a") as log:
-            server = sp.Popen(serve(repo, revision, think), stdout=log, stderr=sp.STDOUT, start_new_session=True)
+            server = sp.Popen(serve(repo, revision, think, **serving), stdout=log, stderr=sp.STDOUT, start_new_session=True)
         ready_by = min(deadline, time.time()+900)
         while time.time() < ready_by and server.poll() is None:
             try:
@@ -160,7 +193,7 @@ def run_group(group, repo, revision, think, deadline, skip):
         if probe.returncode:
             raise RuntimeError("anyOf smoke failed")
         record["status"] = "ok"
-        for dataset in SETS:
+        for dataset in sets:
             target = Path(dataset)/group/"replay"
             start = time.time()
             result = sp.run(replay_command(dataset, target, repo, think, deadline, group=group))
@@ -179,7 +212,7 @@ def run_group(group, repo, revision, think, deadline, skip):
         stop(server)
         stop(sampler)
         batches = []
-        for dataset in SETS:
+        for dataset in sets:
             target = Path(dataset)/group/"replay"
             if not (target/"summary.json").exists():
                 if target.exists():
@@ -231,6 +264,43 @@ def session(dry, deadline, *, e1=False):
             stop(pending)
 
 
+def value_session(dry, deadline):
+    """v1, then v2, on the dev rows. Each candidate is prepared on its own: what fails skips that group only."""
+    groups, pending = {}, {}
+    if dry:
+        for group, c in VALUE.items():
+            print(group, "prepare:", f"new venv {Path(c.bin).parent} with vllm=={V2_VLLM}," if c.bin != BIN else "",
+                  f"snapshot {c.repo}@{c.revision}; needs {c.free_gib} GiB free")
+            print(group, shlex.join(serve(c.repo, c.revision, "off", bin=c.bin, lmo=c.language_model_only)), "then anyOf smoke")
+            print(shlex.join(replay_command("dev", Path("dev")/group/"replay", c.repo, "off", deadline, group=group)))
+        return
+    free = int(sp.check_output(["df", "-B1", "--output=avail", "/"]).split()[-1])
+    try:
+        for group, c in VALUE.items():
+            if free >= c.free_gib*1024**3:
+                with Path(f"logs/prepare_{group}.log").open("w") as log:
+                    pending[group] = sp.Popen([sys.executable, "-m", "eval.replay.reader", "prepare", group],
+                                              stdout=log, stderr=sp.STDOUT, start_new_session=True)
+        for group, c in VALUE.items():
+            skip = None
+            if group not in pending:
+                skip = f"free bytes {free} below {c.free_gib} GiB"
+            else:
+                try:
+                    if pending[group].wait(timeout=max(0, min(1500, deadline-time.time()))):
+                        skip = "install or download failed (logs/prepare)"
+                except sp.TimeoutExpired:
+                    skip = "install or download timed out"
+            run_group(group, c.repo, c.revision, "off", deadline, skip, sets=("dev",), private_root="logs")
+            record = json.loads((Path("dev")/group/"provenance.json").read_text())
+            groups[group] = {key: value for key, value in record.items() if key not in ("attempts", "file_sha256")}
+            Path("dev/summary.json").write_text(json.dumps(groups, indent=2)+"\n")
+    finally:
+        for process in pending.values():
+            if process.poll() is None:
+                stop(process)
+
+
 if __name__ == "__main__":
     mode = sys.argv[1]
     e1 = "--e1" in sys.argv[2:]
@@ -238,6 +308,10 @@ if __name__ == "__main__":
         download(e1)
     elif mode == "smoke":
         smoke(*sys.argv[2:])
+    elif mode == "prepare":
+        prepare(sys.argv[2])
+    elif "--value" in sys.argv[1:]:
+        value_session(mode == "--dry-run", "<epoch>" if mode == "--dry-run" else int(mode))
     elif mode == "--dry-run":
         session(True, "<epoch>", e1=e1)
     else:

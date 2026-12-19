@@ -66,7 +66,7 @@ TIMEOUT = r'''case "$*" in
   *"flow1_manifest.json"*"commit"*) echo stub-commit;;
   *"matrix.py verify"*) exit "${VERIFY_RC:-0}";;
   *"systemctl stop"*) exit "${STOP_RC:-0}";;
-  *llm1_host*) echo "${MODEL_LINE-org/model rev1 0.61 --language-model-only}"; exit "${MODEL_RC:-0}";;
+  *llm1_host*) echo "${MODEL_LINE-service-model org/model rev1 0.61 24576 8 --language-model-only}"; exit "${MODEL_RC:-0}";;
   *urlopen*) [ -z "${READY_ADVANCE:-}" ] || echo $(( $(cat "$FAKE_NOW_FILE") + READY_ADVANCE )) > "$FAKE_NOW_FILE"
     # READY_FAIL_FROM=n: the n-th vLLM this job starts (and every later one) never answers
     [ -z "${READY_FAIL_FROM:-}" ] || [ "$(grep -c '^setsid' "$STUB_LOG")" -lt "$READY_FAIL_FROM" ] || exit 1
@@ -76,6 +76,9 @@ TIMEOUT = r'''case "$*" in
       while kill -0 "$(cat "$WAIT_GONE")" 2>/dev/null; do /usr/bin/sleep 0.05; done
     fi
     exit "${READY_RC:-0}";;
+  *"session.py parity"*)  # PARITY_REAL: the real check, on the environment the job built
+    [ -n "${PARITY_REAL:-}" ] || exit "${PARITY_RC:-0}"; shift 3; exec /data/Dexmart/rag/.venv/bin/python "$@";;
+  *"session.py preflight"*) exit "${PREFLIGHT_RC:-0}";;
   *"replay.py gate"*) exit "${GATE_RC:-0}";;
   *"run3/probe.py"*) echo "probe ROWNUM=${DEXRAG_ROWNUM-unset} $*" >> "$FLOW1_ROOT/probe.log"; exit "${PROBE_RC:-0}";;
   *"matrix.py run"*) echo '{"id":"a","step":"fact"}' >> "$FLOW1_ROOT/out/matrix.jsonl"
@@ -325,6 +328,73 @@ class TestJob(unittest.TestCase):
         (self.root / "probe.log").unlink(missing_ok=True)
         self.run3("dev_rowq:dev_rowq.json:")  # run 2: no probe
         self.assertFalse((self.root / "probe.log").exists())
+
+    def e2e(self, kind="dev", **env):
+        real = f"qwen3.8-27b-fp8 Qwen/Qwen3.8-27B-FP8 {'c' * 40} 0.73 24576 8 --language-model-only"
+        session = self.d / "engine" / "eval" / "g5" / "session.py"
+        session.parent.mkdir(parents=True, exist_ok=True)
+        if not session.exists():
+            session.symlink_to(REPO / "eval" / "g5" / "session.py")
+        for k in [k for k in self.env if k.startswith("DEXRAG_")]:
+            del self.env[k]
+        last = "g5_facts:g5_facts.json:" if kind == "g5" else "e2e:e2e.json:"
+        switches = {"DEXRAG_EVCTX": "1", "DEXRAG_EVQUOTE": "1", "DEXRAG_HR": "1", "DEXRAG_DEVICE": "cuda"}
+        env = {"FLOW1_FLOW": "1", "FLOW1_GATE2": "1", "FLOW1_E2E": kind, "FLOW1_ROWS": f"preflight:preflight.json:,{last}",
+               "MODEL_LINE": real, "PARITY_REAL": "1"} | switches | env
+        r = self.job("21:00", "240", **{k: v for k, v in env.items() if v is not None})
+        c = calls(self.d)
+        return r, c, [x.split("--out ")[1].split()[0].rsplit("/", 1)[1] for x in c if "matrix.py run" in x]
+
+    def test_e2e_runs_the_preflight_then_the_sample_then_s5_and_g5_runs_no_s5(self):
+        r, c, rows = self.e2e()
+        self.assertEqual((r.returncode, rows), (0, ["preflight", "e2e"]), self.log())
+        at = lambda what: next(i for i, x in enumerate(c) if what in x and not x.startswith("setsid"))
+        order = [at("session.py parity"), at("urlopen"), at("matrix.py run"), at("session.py preflight"),
+                 at("session.py latency"), at("s5.py run"), at("shutdown")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("--single-user 4", c[at("s5.py run")])
+        self.assertTrue((self.out / "gpumem").is_dir())
+        shutil.rmtree(self.out)
+        r, c, rows = self.e2e("g5")
+        self.assertEqual((r.returncode, rows), (0, ["preflight", "g5_facts"]), self.log())
+        self.assertFalse([x for x in c if "s5.py" in x])
+        self.assertLess(next(i for i, x in enumerate(c) if "matrix.py sets" in x), next(i for i, x in enumerate(c) if "urlopen" in x))
+        self.assertEqual(c[-1], "sudo shutdown -h now")
+
+    def test_e2e_g5_every_refusal_sends_no_further_question_and_shuts_down(self):
+        line = "qwen3.6-27b-int4 Lorbus/Qwen3.6-27B-int4-AutoRound r 0.73 24576 8 --language-model-only"
+        for kind in ("dev", "g5"):
+            for kw, why, ran in (({"MODEL_LINE": line}, "is not the T48 service", []),  # another model than the service's
+                                 ({"DEXRAG_EVQUOTE": None}, "is not the T48 service", []),  # one switch missing
+                                 ({"DEXRAG_HR": None}, "is not the T48 service", []),
+                                 ({"DEXRAG_ROWPRINT": "1"}, "is not the T48 service", []),  # one the service does not set
+                                 ({"READY_RC": "1"}, "vLLM was not ready", []),
+                                 ({"PREFLIGHT_RC": "1"}, "the preflight lines do not hold", ["preflight"])):
+                if kind == "dev" and "PREFLIGHT_RC" in kw:
+                    continue  # development questions only: see the next test
+                with self.subTest(kind=kind, kw=kw):
+                    shutil.rmtree(self.out, ignore_errors=True)
+                    r, c, rows = self.e2e(kind, **kw)
+                    self.assertEqual((r.returncode, rows), (1, ran), self.log())
+                    self.assertIn(why, self.log())
+                    self.assertEqual(c[-1], "sudo shutdown -h now")
+                    if "T48" in why:
+                        self.assertFalse([x for x in c if x.startswith("setsid")])  # vLLM is not even started
+
+    def test_e2e_goes_on_after_a_failed_preflight(self):
+        r, _c, rows = self.e2e(PREFLIGHT_RC="1")
+        self.assertEqual((r.returncode, rows), (0, ["preflight", "e2e"]), self.log())
+        self.assertIn("the lines do not hold", self.log())
+
+    def test_an_earlier_boots_preflight_is_put_aside(self):
+        for kind in ("dev", "g5"):
+            shutil.rmtree(self.out, ignore_errors=True)
+            old = self.out / "preflight" / "matrix.jsonl"
+            old.parent.mkdir(parents=True)
+            old.write_text("old\n")
+            r, _c, rows = self.e2e(kind)
+            self.assertEqual((r.returncode, rows[0]), (0, "preflight"), self.log())
+            self.assertFalse(old.exists() and old.read_text().startswith("old"))
 
     def test_rn_rows_and_cap_240_are_run3_only(self):
         _r, env = self.run3("dev_rowq_rn:dev_rowq.json::rn", "21:00", "235")
@@ -1676,6 +1746,97 @@ class TestLauncherGate4(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
 
 
+class TestLauncherE2E(unittest.TestCase):
+    """flow1s2_launch.sh --upd1 --gpu1 --e2e | --g5 (release-fp8, 2026-12-19): the preflight row first; --g5 carries the one
+    sealed file, an invented set of 400 here."""
+    launch = TestLauncherS2.launch
+    tearDown = TestLauncherData1.tearDown
+    py = TestLauncherData1.py
+    stopped = TestLauncherData1.stopped
+    SWITCHES = "DEXRAG_EVCTX=1 DEXRAG_EVQUOTE=1 DEXRAG_HR=1 DEXRAG_DEVICE=cuda"
+
+    def setUp(self):
+        TestLauncherData1.setUp(self)
+        proof = self.repo / "eval" / "flow1" / "cand2_index.json"
+        proof.unlink()
+        proof.write_text((self.repo / "eval" / "flow1" / "data1_index.json").read_text())
+        (self.repo / "eval" / "g5").mkdir()
+        for name in ("preflight", "e2e"):
+            (self.repo / "eval" / "g5" / f"{name}.jsonl").symlink_to(REPO / "eval" / "g5" / f"{name}.jsonl")
+        # tar is a stub, so the unpacked engine is empty: python3 runs the real session.py in its place. The launcher starts
+        # it under env -i (no STUB_LOG); a file named drop removes one switch first
+        py3 = self.d / "bin" / "python3"
+        py3.write_text(py3.read_text().replace('"$STUB_LOG"', f'"${{STUB_LOG:-{self.d}/stub.log}}"').replace("\n", f"""
+case "$*" in *"session.py parity"*) [ ! -e {self.d}/drop ] || unset "$(cat {self.d}/drop)"
+  exec /data/Dexmart/rag/.venv/bin/python {REPO}/eval/g5/session.py parity --env-only;; esac
+""", 1))
+        g5 = self.d / "gate5-sealed"
+        g5.mkdir()
+        self.g5f = g5 / "facts.jsonl"
+        self.g5f.write_text("".join(json.dumps({"id": f"x{i}", "question": "invented gate5", "type": "fact"}) + "\n" for i in range(400)))
+        self.env |= {"FLOW1_GATE5_DIR": str(g5)}
+
+    def test_e2e_carries_dev_questions_only_and_the_services_switches(self):
+        r, c = self.launch("--upd1", "--gpu1", "--e2e", "21:00", "240")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("e2e estimate: 180 questions x 17 s + 20 min (vLLM load, encode, margin) + 50 min S5 = a hard stop of 121 min needed", r.stdout)
+        start = [x for x in c if x.startswith("ssh ")][-1]
+        self.assertIn("FLOW1_GATE2=1 FLOW1_ROWS=preflight:preflight.json:,e2e:e2e.json: FLOW1_DATA1=1 FLOW1_E2E=dev "
+                      f"{self.SWITCHES} FLOW1_NEED_MIN=121 setsid nohup bash gpu_flow1.sh '21:00' '240'", start)
+        sent = " ".join(x for x in c if x.split()[0] in ("ssh", "scp"))
+        self.assertNotIn("gate5", sent)
+        self.assertNotIn("facts", sent)
+        self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/e2e/out", c)
+
+    def test_g5_carries_the_one_sealed_file_by_its_exact_path(self):
+        r, c = self.launch("--upd1", "--gpu1", "--g5", "21:00", "240")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("invented", r.stdout + r.stderr)
+        self.assertIn("g5 estimate: 467 questions x 17 s + 20 min (vLLM load, encode, margin) = a hard stop of 153 min needed", r.stdout)
+        scp = next(x for x in c if x.startswith("scp "))
+        self.assertTrue(scp.endswith(f" {self.g5f} ubuntu@127.0.0.1:/home/ubuntu/"), scp)
+        self.assertEqual(scp.count("-sealed/"), 1)
+        self.assertTrue(all(f"--gate5-facts {self.g5f} --" in x for x in self.py(c, "upload_check.py")))
+        start = [x for x in c if x.startswith("ssh ")][-1]
+        self.assertIn(f"FLOW1_ROWS=preflight:preflight.json:,g5_facts:g5_facts.json: FLOW1_DATA1=1 FLOW1_E2E=g5 {self.SWITCHES} ", start)
+        self.assertIn("facts.jsonl /home/ubuntu/g5/sealed/; cd /home/ubuntu/g5; chmod 600 sealed/*", start)
+        self.assertEqual(json.loads((self.d / "tmp" / "sets" / "g5_facts.json").read_text()), [["g5_facts", "/home/ubuntu/g5/sealed/facts.jsonl"]])
+        r, c = self.launch("--upd1", "--gpu1", "--g5", "21:00", "240", SCP_RC="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertTrue(self.stopped(c, r))
+        self.assertTrue([x for x in c if x.startswith("ssh ") and "rm -f /home/ubuntu/facts.jsonl;" in x])
+
+    def test_dry_runs_pass_and_send_nothing(self):
+        for mode in ("--e2e", "--g5"):
+            with self.subTest(mode=mode):
+                r, c = self.launch("--upd1", "--gpu1", mode, "--dry-run")
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn(f"{mode[2:]} dry run passed", r.stdout)
+                self.assertNotIn("invented", r.stdout + r.stderr)
+                self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "setsid", "env")])
+
+    def test_refusals(self):
+        for mode in ("--e2e", "--g5"):
+            (self.d / "drop").write_text("DEXRAG_HR")  # one switch fewer than the service
+            r, c = self.launch("--upd1", "--gpu1", mode, "21:00", "240")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("DEXRAG_HR: the session has None, the service '1'", r.stderr)
+            self.assertFalse([x for x in c if x.startswith("scp ")])
+            self.assertTrue(self.stopped(c, r))
+            (self.d / "drop").unlink()
+            for args in (("--sealed", "21:00", "240"), ("21:15", "240"), ("21:00", "241")):
+                r, c = self.launch("--upd1", "--gpu1", mode, *args)
+                self.assertEqual((r.returncode, c), (2, []), r.stdout)
+        r, c = self.launch("--upd1", "--gpu1", "--g5", "21:00", "240", UPLOAD_RC="1")  # upload_check refuses the path (TestUploadCheck)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertFalse([x for x in c if x.startswith("scp ")])
+        self.assertTrue(self.stopped(c, r))
+        for kw in ({"FLOW1_FETCH": ""}, {"FLOW1_GATE5_DIR": ""}):  # outside the tests: the real path and the real fetch only
+            r, c = self.launch("--upd1", "--gpu1", "--g5", "--dry-run", FLOW1_TMP="", **kw)
+            self.assertEqual((r.returncode, c), (2, []), r.stdout)
+            self.assertIn("--g5 runs on /data/gate5-sealed/facts.jsonl and fetches to /data/gate5-sealed/run only", r.stdout)
+
+
 class TestRun1Engine(unittest.TestCase):
     """matrix.py pool_util / build_engine (GPU run 1 S3 rows: bge-m3 on the CPU), with invented engine parts."""
 
@@ -1959,6 +2120,23 @@ class TestUploadCheck(unittest.TestCase):
         self.assertIn("the Gate-4 facts file at its exact path", r.stdout)
         self.assertNotIn("invented", r.stdout + r.stderr)
 
+    def test_gate5_facts_travel_only_by_their_exact_path_and_alone(self):
+        g5 = self.d / "gate5-sealed"
+        g5.mkdir()
+        for n in ("facts.jsonl", "other.jsonl"):
+            (g5 / n).write_text('{"id": "x", "question": "invented"}\n')
+        host, ok = "/home/ubuntu/g5", str((g5 / "facts.jsonl").resolve())
+        sets = self.d / "g5_facts.json"
+        sets.write_text(json.dumps([["g5_facts", f"{host}/sealed/facts.jsonl"]]))
+        files = [f for f in sorted(self.up.iterdir()) if f.name != "dev_sel.json"]
+        chk = lambda extra, g=ok, **kw: self.uc.check(files + extra, self.commit, host, self.repo, gate5_facts=g, **kw)
+        self.assertEqual(chk([g5 / "facts.jsonl", sets]), [])
+        self.assertTrue([b for b in chk([g5 / "facts.jsonl"], None) if "the path names" in b])
+        self.assertTrue([b for b in chk([sets], None) if "not a sets file" in b])
+        self.assertTrue([b for b in chk([g5 / "other.jsonl"]) if "the path names" in b])
+        for wrong in (str(g5 / "other.jsonl"), str(self.d / "gate4-sealed" / "facts.jsonl"), str(self.d / "facts.jsonl")):
+            self.assertTrue([b for b in chk([], wrong) if "--gate5-facts is" in b], wrong)
+        self.assertTrue([b for b in chk([], sealed_ok={"/x": "0" * 64}) if "--gate5-facts is" in b])  # with no other sealed file
 
     def test_index_proof_write_refuses_a_commit_that_is_not_head(self):
         out = self.d / "p.json"

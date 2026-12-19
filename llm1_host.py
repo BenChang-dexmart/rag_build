@@ -68,6 +68,10 @@ MODELS = {
     "qwen3.6-27b-int4": {"repo": "Lorbus/Qwen3.6-27B-int4-AutoRound", "revision": "c3aea2d531678621989e5e2db034e32b22536e79",
                          "base": "Qwen/Qwen3.6-27B", "licence": "apache-2.0", "quant": "int4 AutoRound (Lorbus)", "gb": 19.0,
                          "template": {"enable_thinking": False}, "engine": {"language_model_only": True}},
+    # the reader every figure since 2026-12-17 was measured on (gpu_e1.sh); gb: docs/briefs/2026-12-17/model_candidates.md
+    "qwen3.8-27b-fp8": {"repo": "Qwen/Qwen3.8-27B-FP8", "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+                        "base": "Qwen/Qwen3.8-27B", "licence": "apache-2.0", "quant": "FP8 (official)", "gb": 30.9,
+                        "template": {"enable_thinking": False}, "engine": {"language_model_only": True}},
     "qwen3.6-35b-a3b-awq": {"repo": "QuantTrio/Qwen3.6-35B-A3B-AWQ", "revision": "119886a1072372348f73ef0df2d801cdcc0f455b",
                             "base": "Qwen/Qwen3.6-35B-A3B", "licence": "apache-2.0", "quant": "AWQ 4-bit (QuantTrio)", "gb": 25.46,
                             "template": {"enable_thinking": False}, "engine": {"language_model_only": True}},

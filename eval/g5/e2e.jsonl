@@ -1,0 +1,113 @@
+{"id": "dc-005", "question": "DEV 用 Multi-drive 做定位，參數 02-14 已經設成 1，要逆時針（CCW）轉兩圈又四分之一，高位元和低位元要填什麼？", "type": "sample"}
+{"id": "dc-011", "question": "DEV 第二顆馬達（M2）跳報警了，要從 Dynamic Data（動態資料）的哪個寄存器讀它的報警碼？", "type": "sample"}
+{"id": "dc-018", "question": "BVP 用 RS485 通訊（不走 CAN），RS485 的 A 線要接 CN2 第幾腳？", "type": "sample"}
+{"id": "dc-021", "question": "OMX 用 MIT 模式做純力矩控制（物理量範圍用預設值），前饋力矩 2 Nm，位置、速度、Kp、Kd 都給 0，8 個 byte 的資料該送什麼？", "type": "sample"}
+{"id": "dc-030", "question": "48V 版的 EV（N045CQ）高速數位輸入要用外部電源，可以接多少伏？", "type": "sample"}
+{"id": "dd-003", "question": "DEV 第一軸的 Duty No.1（參數 03-06）出廠設定值是多少？", "type": "sample"}
+{"id": "dd-004", "question": "EV 的 RS-485 出廠是用 Modbus RTU 還是 Modbus ASCII？", "type": "sample"}
+{"id": "dd-012", "question": "What control mode does an AFSDR-U1K0RAE start in out of the box?", "type": "sample"}
+{"id": "dd-016", "question": "BVP 走 CANopen，出廠的 CAN 鮑率是多少？", "type": "sample"}
+{"id": "dd-018", "question": "OMX 關節模組出廠的控制模式（參數 01-11）是哪一種？", "type": "sample"}
+{"id": "dd-030", "question": "EV 驅動器 RS-485 的站號（Slave ID）出廠是多少？", "type": "sample"}
+{"id": "dd-036", "question": "OMS1 的加減速時間出廠設定是幾秒？", "type": "sample"}
+{"id": "dd-039", "question": "AFS 的 RS485 終端電阻（SW1 No.2）出廠是 ON 還是 OFF？", "type": "sample"}
+{"id": "dl-005", "question": "BVP multi-drive, parameter 02-14 is 0. I want to rotate CCW two and a quarter turns - what upper and lower data words do I send?", "type": "sample"}
+{"id": "dl-009", "question": "On a DEV, which sub-index of object 3046h holds the DC bus voltage (BusV)? I want to read it by SDO.", "type": "sample"}
+{"id": "dl-013", "question": "OMS1 用 CANopen，預設 TPDO1 裡面哪一個 entry 帶馬達目前轉速？mapping 值是多少？", "type": "sample"}
+{"id": "dl-019", "question": "RMS1 校正前確認參數，01-25 設 553 的話，01-06 Encoder 解析度要設多少？", "type": "sample"}
+{"id": "dl-020", "question": "CiA402 的 Controlword（6040h）哪幾個 bit 是廠商自定義的？", "type": "sample"}
+{"id": "dl-022", "question": "How many operation data settings can I use on an AFSDR-U500RA?", "type": "sample"}
+{"id": "dl-030", "question": "EV 的 RS-485 要用 2 個 stop bit，09-16 要怎麼設？", "type": "sample"}
+{"id": "dn-005", "question": "CANopen PDO Mapping 選 0 時，TPDO3（1A02h）的第 3 個映射項目是什麼？", "type": "sample"}
+{"id": "dn-016", "question": "驅動器的保存溫度範圍是多少？", "type": "sample"}
+{"id": "dn-027", "question": "除了預設的 SDO（600h／580h + Node-ID），驅動器有提供第二組 SDO server（1201h）給另一個主站用嗎？", "type": "sample"}
+{"id": "dn-030", "question": "CiA 402 模式下，驅動器支援 Touch probe（60B8h）位置鎖存嗎？可以把鎖存位置映射進 TPDO 嗎？", "type": "sample"}
+{"id": "do-008", "question": "After power-on, which NMT state does a BVP drive enter by default?", "type": "sample"}
+{"id": "do-012", "question": "LC1 用 Multi-drive 2.0 寫入時，把 09-26 從 0 改成 1，寫入資料的對應有什麼不同？", "type": "sample"}
+{"id": "do-018", "question": "How do you set the RS-485 baud rate on an EV drive, and what is the default?", "type": "sample"}
+{"id": "dp-007", "question": "緊急報文 8 個 byte 裡，馬達的 Alarm Code 放在哪幾個 byte？", "type": "sample"}
+{"id": "dp-008", "question": "CANopen 心跳報文的資料是 7Fh，表示節點在什麼狀態？", "type": "sample"}
+{"id": "dp-012", "question": "DEV 想用 CANopen 讀參數 07-01 的 EEP 值，要用哪個 Index 跟 Sub-Index？", "type": "sample"}
+{"id": "dp-022", "question": "OMS1C-N010RE 在 09-26 = 1 時，RPDO3 預設映射了哪些物件？", "type": "sample"}
+{"id": "dp-032", "question": "原點復歸 Method 2 最後是怎麼決定原點的？", "type": "sample"}
+{"id": "dp-033", "question": "回原點 Method 4，起始時 Home Switch 是 Off，流程是什麼？", "type": "sample"}
+{"id": "dp-051", "question": "In the linear stage example (2048 ppr encoder, 5 mm lead screw), what Feed Constant 6092h values are used?", "type": "sample"}
+{"id": "dp-058", "question": "PP 模式下 Controlword 的 bit 6 是做什麼的？", "type": "sample"}
+{"id": "dp-059", "question": "CiA 402 CSP 模式的跟隨誤差逾時 6066h 單位是什麼？", "type": "sample"}
+{"id": "dp-061", "question": "Following error window 6065h 是怎麼觸發跟隨誤差位元的？", "type": "sample"}
+{"id": "dp-066", "question": "CiA 402 扭矩模式 Controlword bit 8 設 1 會怎樣？", "type": "sample"}
+{"id": "dp-068", "question": "扭矩限制選項 60CAh 設 1 代表什麼？", "type": "sample"}
+{"id": "dp-077", "question": "What firmware version string does object 100Ah return?", "type": "sample"}
+{"id": "ds2-020", "question": "EV 的電磁剎車要接 CN2 的哪兩個端子？", "type": "sample"}
+{"id": "ds2-037", "question": "OMS2 EtherCAT version: which CiA402 operation modes does it support?", "type": "sample"}
+{"id": "ds2-038", "question": "OMX MIT 模式馬達回傳的訊框，Byte[1] 放的是什麼？", "type": "sample"}
+{"id": "ds3-017", "question": "EV 用 PFM 脈波調速，02-03 運轉資料來源設 1，選運轉資料 No.0 時，加速時間和減速時間分別由什麼設定？", "type": "sample"}
+{"id": "ds3-023", "question": "M1 的電磁剎車接頭 CN3，負端是第幾腳？", "type": "sample"}
+{"id": "dsc-001", "question": "What's the maximum altitude your motors/drives can be operated at?", "type": "sample"}
+{"id": "dsc-003", "question": "倉庫冬天很冷，產品儲存溫度範圍是多少？", "type": "sample"}
+{"id": "dsc-014", "question": "What operating temperature range do your drives support?", "type": "sample"}
+{"id": "dt-004", "question": "LC1 的 X1 輸入端子功能 預設設定編號是多少", "type": "sample"}
+{"id": "dt-005", "question": "DEV - default function number for input X6 (XH2)?", "type": "sample"}
+{"id": "dt-015", "question": "EV 運轉資料 No.2 的減速時間 RAM 寄存器位置?", "type": "sample"}
+{"id": "dt-017", "question": "DEV 的 CN3 第3腳 訊號名稱是什麼", "type": "sample"}
+{"id": "dt-026", "question": "OMS1 的 UART 要用什麼接頭?", "type": "sample"}
+{"id": "dt-029", "question": "M1C-N016RE 支援哪些回授訊號?", "type": "sample"}
+{"id": "du-008", "question": "LC1 的 J8 LED 接頭，LED2 那支腳是顯示什麼狀態？", "type": "sample"}
+{"id": "du-010", "question": "BVP 130A 那款的連續輸出電流是多少 A？", "type": "sample"}
+{"id": "du-011", "question": "Which mating connector part number do I need for the BVP CN1 encoder/hall connector?", "type": "sample"}
+{"id": "g3d-013", "question": "EV 系列驅動器在運轉時，即使上位控制器持續給予前進或運轉訊號，只要某個外部安全接點導通，馬達電流便立刻切斷且電磁剎車輸出端被釋放，這是哪個端子的功能？", "type": "sample"}
+{"id": "g3d-022", "question": "在 DEXMART CANopen 通訊網路中，若某個驅動器節點的 Node ID 設定為 0x05，則其 RPDO1 與 Emergency（EMCY）的預定義 CAN-ID 分別是多少？", "type": "sample"}
+{"id": "g3d-023", "question": "CANopen 驅動器剛開機完成初始化並依序通過重置後，進入預操作狀態（Pre-operational State），此時哪一種通訊物件是被禁止執行而無法使用的？", "type": "sample"}
+{"id": "g3d-025", "question": "在 LC1 驅動器的標準 Modbus RS-485 協定中，上位主機使用 Broadcast 廣播模式發送詢問時，從站位址應設為何？驅動器從站是否會回覆應答？", "type": "sample"}
+{"id": "g3d-028", "question": "在 DEV 雙驅馬達驅動器中，工程師修改參數「02-01 調速上限」與「02-02 調速下限」後發現轉速範圍完全沒有改變，手冊規定這兩項調速參數必須在哪種 OP 命令模式（01-12/01-28）設定下才有效？", "type": "sample"}
+{"id": "g4d-002", "question": "在 BVP 系列驅動器中，工程師欲透過類比輸入 A2X 縮放 A1X 的調整比例，設定了參數 02-23（外部調整信號比例上限）與 02-24（外部調整信號比例下限），依據手冊規定，這兩項參數只有在哪種參數 01-12 命令設定下才有效？", "type": "sample"}
+{"id": "g4d-005", "question": "On the BVP series drive, under what parameter 01-12 operating condition does parameter 02-23 (Analog input scale max) take effect to scale the A1X input ratio using A2X?", "type": "sample"}
+{"id": "g4d-007", "question": "在 LC1 驅動器中，工程師若欲將輸出端子 Y0 與 Y1 分別配置為速度輸出（SPD-OUT）與警報輸出（ALM-OUT）信號，應透過哪兩個參數進行設定？", "type": "sample"}
+{"id": "g4d-027", "question": "在 CANopen 製造商特定物件字典中，若上位機欲透過 CANopen SDO 存取驅動器內部 EEPROM 的 02 系列參數（例如參數 02-01），手冊規定對應的物件字典 Index 與 Sub-Index 分別為何？", "type": "sample"}
+{"id": "g5d-004", "question": "在 BVP 驅動器上如果使用外部類比電壓調速，參數 02-09『外部輸入調整信號範圍』可以設定哪兩種電壓範圍？", "type": "sample"}
+{"id": "g5d-007", "question": "我們正在設定 DEV 雙驅無刷驅動器，想要將第二軸（M2 軸）設為透過 SERVO-ON 輸入信號來 Enable，而且在 Inhibit 狀態下電磁剎車由 FREE 釋放。請問對應 M2 軸的參數編號是多少？該設定為何種數值？", "type": "sample"}
+{"id": "g5d-015", "question": "你好，我們設備上的 M1 驅動器停止動作，面板上的 ALM LED 一直重複閃爍 6 次，請問造成這個警報的原因是什麼？", "type": "sample"}
+{"id": "ls-007", "question": "EV 的 CN2 煞車連接器 (MBrake) 有幾個 pin？每個 pin 是什麼", "type": "sample"}
+{"id": "ls-009", "question": "EV 的 CN1 馬達連接器是幾 pin 的？每一腳是什麼", "type": "sample"}
+{"id": "ls-010", "question": "Can you list every pin of the OMJ1E IO connector?", "type": "sample"}
+{"id": "ls-023", "question": "DEV 驅動器的主電源與馬達輸出端子台，有哪些端子？", "type": "sample"}
+{"id": "ls-024", "question": "How many sub-indexes can I read on object 3033h Alarm History? What is its Number of Entries?", "type": "sample"}
+{"id": "ls-028", "question": "CANopen 的 Dynamic Data (3000h) 和 Parameter EEP 01-XX 到 09-XX (3001h~3009h)，Number of Entries 各是多少？", "type": "sample"}
+{"id": "mvp3-022", "question": "CiA 402 的 cyclic synchronous torque mode，運作模式值是多少？", "type": "sample"}
+{"id": "mvp3-031", "question": "CiA 402 要用負向限位加 Z pulse 歸原，6098h 和啟動位元要設多少？", "type": "sample"}
+{"id": "mvp3-050", "question": "What CANopen Object Dictionary index range is the Communication Profile Area?", "type": "sample"}
+{"id": "mvp3-051", "question": "What index number is listed for Device type in CANopen General Communication Objects?", "type": "sample"}
+{"id": "mvp3-060", "question": "DEV 那個 Fuse 參考要配幾 A？", "type": "sample"}
+{"id": "mvp3-073", "question": "DEV Modbus 的 FC 06h 是拿來做什麼的？", "type": "sample"}
+{"id": "mvp3-087", "question": "If DEV parameter 09-18 is set to 1, which RS485 protocol is selected?", "type": "sample"}
+{"id": "mvp3-090", "question": "How does DEV's M1 Hall count change with rotation direction?", "type": "sample"}
+{"id": "mvp3-103", "question": "How do I reset an alarm using the DEV ALM-RST input?", "type": "sample"}
+{"id": "mvp3-113", "question": "BVP 通訊的 Dynamic Data 裡，輸出功率數值範圍是多少？", "type": "sample"}
+{"id": "mvp3-122", "question": "How do I toggle ALM-RST on the BVP to clear an alarm?", "type": "sample"}
+{"id": "mvp3-138", "question": "EVDR-K045CQ 的 XH 高速輸入外接電源要用幾伏？", "type": "sample"}
+{"id": "mvp3-149", "question": "EVDR 外接 DC 電壓當轉速命令時，要接 CN5 哪兩個點？", "type": "sample"}
+{"id": "mvp3-153", "question": "EVDR 收到 Modbus Broadcast 後，從站會怎麼處理？", "type": "sample"}
+{"id": "mvp3-156", "question": "For an EV drive FC 10 request, what's the most consecutive holding registers I can write at once?", "type": "sample"}
+{"id": "mvp3-157", "question": "How long does an EEP write take on the EV drive?", "type": "sample"}
+{"id": "mvp3-189", "question": "M1C-N016RE 的最大連續輸出電流是多少？", "type": "sample"}
+{"id": "mvp3-195", "question": "M1 的 CN6 上 STO1 要接幾伏的外部電源？", "type": "sample"}
+{"id": "mvp3-199", "question": "M1 想切到位置控制模式，要改哪個參數、設幾？", "type": "sample"}
+{"id": "mvp3-203", "question": "OMX MIT Mode 一條 CAN Bus 最多能掛幾顆馬達？", "type": "sample"}
+{"id": "mvp3-205", "question": "OMX MIT Mode 要讓馬達進入 Motor Mode，要送什麼資料？", "type": "sample"}
+{"id": "mvp3-221", "question": "For AFS RS-485, how many units can connect at most?", "type": "sample"}
+{"id": "mvp3-241", "question": "這台主電源輸入範圍是幾伏？", "type": "sample"}
+{"id": "mvp3-258", "question": "What DC supply range does the drive accept?", "type": "sample"}
+{"id": "mvp3-282", "question": "M1 裝到高海拔環境時，從幾公尺開始需要降額？", "type": "sample"}
+{"id": "mvp3-283", "question": "OMS1 關節可承受的最大負載是多少公斤？", "type": "sample"}
+{"id": "mvp3-285", "question": "RMS1 規定多久要校正一次？", "type": "sample"}
+{"id": "np-005", "question": "請問參數 03-32 是什麼設定？內容跟範圍是什麼？", "type": "sample"}
+{"id": "np-007", "question": "想請教 寄存器 4A0Ch，它代表什麼、可以設定多少？", "type": "sample"}
+{"id": "np-010", "question": "寄存器 031Eh 這個是做什麼用的？", "type": "sample"}
+{"id": "np-013", "question": "請問寄存器 031Ch 是什麼設定？內容跟範圍是什麼？", "type": "sample"}
+{"id": "np-019", "question": "What does register 440Eh do, and what values does it take?", "type": "sample"}
+{"id": "np-020", "question": "Can you tell me what parameter 02-27 is for?", "type": "sample"}
+{"id": "np-021", "question": "請問參數 06-10 是什麼設定？內容跟範圍是什麼？", "type": "sample"}
+{"id": "rq-008", "question": "In the M1 drive model code, what is the fifth field?", "type": "sample"}
+{"id": "rq-015", "question": "OMX 的 MIT mode 回傳錯誤碼 0xF 是什麼意思？", "type": "sample"}
+{"id": "rq-028", "question": "AFS Hall model CN4: which pins are listed as Reserved?", "type": "sample"}
+{"id": "rq-038", "question": "DEV 06 組參數，從 06-23 起有哪個範圍是保留的？暫存器位址多少？", "type": "sample"}

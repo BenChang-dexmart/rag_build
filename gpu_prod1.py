@@ -37,6 +37,9 @@ import traceback
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from deploy.config import SERVICE_MODEL, SERVICE_TIER_GB, vllm_args
+from llm1_host import MODELS
+
 TZ = ZoneInfo("Asia/Taipei")
 # minutes; item 9's estimate + the copies / warm load. Host fix 2026-11-11: preflight +1 for the 2997be4 restore that
 # gpu_prod1.sh runs first; install +5 for the encode-cache rebuild in the warm load (1,850 chunks through bge-m3 on
@@ -56,10 +59,9 @@ APP = OPT / "app"
 WEB_PORT = 8800
 CA = str(OPT / "dexmart-rag-ca.crt")
 HUB = "/var/lib/dexmart-rag/hf-cache/hub"
-MODEL_NAME = "qwen3.6-27b-int4"  # the DEMO service's model (demo_switch_host.sh: demo/install.sh ... qwen3.6-27b-int4 40)
-TIER_GB = 40
-# host fix 4: the GPU memory the session needs is the tier-40 card (gpu_demo.sh tier 40; llm1_host.tier_util: vLLM pool
-# + 9 GiB retrieval + 0.5 GiB driver = 40e9 bytes = 38,147 MiB); the remote-desktop agent is always on the GPU
+MODEL_NAME, TIER_GB = SERVICE_MODEL, SERVICE_TIER_GB
+# host fix 4: the GPU memory the session needs is the tier's card (llm1_host.tier_util: vLLM pool + 9 GiB retrieval
+# + 0.5 GiB driver); the remote-desktop agent is always on the GPU
 GPU_NEED_MIB = round(TIER_GB * 1e9 / 2 ** 20)
 ALLOWED_GPU_APPS = ("dcvagent",)  # host_facts 2026-11-11: /usr/lib/x86_64-linux-gnu/dcv/dcvagent, about 927 MiB
 # The DEMO host's index, proven equal to the Fact-4 index (gpu_job/demo_2997be4/index_proof.json). The encode cache of
@@ -507,10 +509,7 @@ class Session:
                   for role, (repo, rev, d) in snaps.items()]
         answer = models[0]
         conf = {"llm_model": answer["id"], "model_name": MODEL_NAME, "models": models,
-                # gpu_demo.sh:55-63 as the DEMO service ran it (tier 40)
-                "vllm_args": {"--revision": answer["revision"], "--tokenizer-revision": answer["revision"], "--seed": "0",
-                              "--generation-config": "vllm", "--max-model-len": "24576", "--max-num-seqs": "8",
-                              "--gpu-memory-utilization": util, "--language-model-only": ""},
+                "vllm_args": vllm_args(answer["revision"], util, bool(MODELS[MODEL_NAME]["engine"].get("language_model_only"))),
                 "rate": {"per_min": 10 ** 6, "per_day": 10 ** 6},  # item 9d: a test release whose limits do not trigger
                 "web_port": WEB_PORT,  # host fix 5: install.sh -> DEXRAG_PORT
                 "requirements": [str(OPT / "venv-llm.freeze.txt")]}
@@ -683,9 +682,9 @@ class Session:
         n1 = self.h.run(["systemctl", "show", "-p", "NRestarts", "--value", "dexmart-rag-worker@L3.service"]).stdout.strip()
         out["worker_kill"] = {"restart_s": back, "restart_total_s": round(self.h.now() - t0, 1), "nrestarts": [n0, n1],
                               "next_request_http": c.post("/api/ask", json={"question": dev[6]}).status_code}
-        # 3. over budget -> 504, with a drill release whose general budget is 2 s; then back to the session release
+        # 3. over budget -> 504, with a drill release whose auto budget is 2 s (the mode a modeless ask gets); then back to the session release
         rid = (self.priv / "release_id").read_text().strip()
-        drill = json.loads(self.conf_path.read_text()) | {"budget_s": {"general": 2, "think": 240}}
+        drill = json.loads(self.conf_path.read_text()) | {"budget_s": {"auto": 2, "general": 2, "think": 240}}
         dpath = self.priv / "t48-drill.json"
         dpath.write_text(json.dumps(drill))
         self.h.sudo("install", "-m", "0644", str(dpath), str(OPT / "t48-drill.json"))
