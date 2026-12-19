@@ -3,44 +3,27 @@
     "metrics": {
       "F1": {
         "value": {
-          "total": 61,
-          "answer": 55,
+          "total": 65,
+          "answer": 59,
           "abstain": 6,
           "classes": {
             "dip": 11,
-            "note": 23,
+            "note": 27,
             "pdo": 36
           }
         },
-        "registered": {
-          "total": 61,
-          "answer": 55,
-          "abstain": 6,
-          "classes": {
-            "dip": 11,
-            "note": 23,
-            "pdo": 36
-          }
-        },
-        "equal": true,
         "within": true
       },
       "F2": {
         "value": 0,
-        "registered": 0,
-        "equal": true,
         "within": true
       },
       "F3": {
         "value": [],
-        "registered": [],
-        "equal": true,
         "within": true
       },
       "F4": {
-        "value": 47,
-        "registered": 47,
-        "equal": true,
+        "value": 50,
         "within": null
       },
       "F5": {
@@ -51,36 +34,21 @@
           "ls-027",
           "ls-030"
         ],
-        "registered": [
-          "dc-004",
-          "dn-008",
-          "ls-025",
-          "ls-027",
-          "ls-030"
-        ],
-        "equal": true,
         "within": null
       },
       "F6a": {
         "value": {
           "answered": 573,
           "rechecked": 573,
-          "bound": 55,
+          "bound": 59,
           "leaked": []
         },
-        "registered": {
-          "answered": 573,
-          "rechecked": 573,
-          "bound": 55,
-          "leaked": []
-        },
-        "equal": true,
         "within": true
       },
       "F6b": {
         "value": {
-          "hit": 52,
-          "of": 56,
+          "hit": 54,
+          "of": 58,
           "missed": [
             "dn-017",
             "dn-018",
@@ -89,63 +57,38 @@
           ],
           "both_wrong": 0
         },
-        "registered": {
-          "hit": 52,
-          "of": 56,
-          "missed": [
-            "dn-017",
-            "dn-018",
-            "dn-020",
-            "dn-021"
-          ],
-          "both_wrong": 0
-        },
-        "equal": true,
         "within": true
       },
       "F7": {
         "value": [
           "dd-004",
+          "dl-022",
           "mvp3-052",
-          "mvp3-144"
+          "mvp3-144",
+          "mvp3-148"
         ],
-        "registered": [
-          "dd-004",
-          "mvp3-052",
-          "mvp3-144"
-        ],
-        "equal": true,
         "within": true
       },
       "F8": {
-        "value": 589,
-        "registered": 589,
-        "equal": true,
-        "within": true
+        "value": 588,
+        "within": false
       },
       "F9": {
         "value": 0,
-        "registered": 0,
-        "equal": true,
         "within": true
       },
       "F10": {
         "value": [
-          61,
-          61
+          65,
+          65
         ],
-        "registered": [
-          61,
-          61
-        ],
-        "equal": true,
         "within": true
       }
     },
     "f6a": {
       "answered": 573,
       "rechecked": 573,
-      "bound": 55,
+      "bound": 59,
       "not_rechecked": [],
       "leaked": [],
       "handed_not_bound": []
@@ -159,8 +102,8 @@
           "line": 1685,
           "row": "| 100Ch | Guard time 守護時間（單位 ms） | 00h | Read Only | unsigned16 | 0000h | 保留 |",
           "title": "12.1 General communication objects",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         }
       ],
       "dn-018": [
@@ -171,8 +114,8 @@
           "line": 2184,
           "row": "| 1010h | Store parameters 保存參数 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |",
           "title": "14.1 General communication objects",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         },
         {
           "doc_id": "canopen-zh",
@@ -181,8 +124,8 @@
           "line": 2185,
           "row": "| 1010h | Store parameters 保存參数 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |",
           "title": "14.1 General communication objects",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         }
       ],
       "dn-020": [
@@ -193,8 +136,8 @@
           "line": 2416,
           "row": "| 3004h | 參數 EEP: 04-XX | 01h ~ 20h | Read/Write | unsigned16 | XXXXh | Sub-Index 01h 對應參數 04-01 ( Modbus Address 0x0400 ) |",
           "title": "14.3 Modbus Register 對應",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         }
       ],
       "dn-021": [
@@ -205,8 +148,8 @@
           "line": 2438,
           "row": "| 303Eh | 參數 RAM: 02-XX | 01h ~ 20h | Read/Write | unsigned16 | XXXXh | Sub-Index 01h 對應參數 02-01 ( Modbus Address 0x3E00 ) |",
           "title": "14.3 Modbus Register 對應",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         }
       ]
     },
@@ -232,9 +175,9 @@
       "missing": []
     },
     "usable_classes": {
-      "dip": 9,
-      "note": 17,
-      "pdo": 26
+      "note": 20,
+      "pdo": 26,
+      "dip": 9
     },
     "live_differences": [
       "do-017"
@@ -250,6 +193,7 @@
       "dl-009",
       "dl-012",
       "dl-013",
+      "dl-022",
       "dn-008",
       "dn-019",
       "do-010",
@@ -269,6 +213,7 @@
       "dp-018",
       "dp-019",
       "dp-022",
+      "dp-023",
       "dp-024",
       "dp-025",
       "dp-026",
@@ -283,6 +228,7 @@
       "ds2-026",
       "ds2-042",
       "dt-007",
+      "dt-021",
       "dt-022",
       "dt-023",
       "dt-024",
@@ -300,12 +246,15 @@
       "mvp3-020",
       "mvp3-052",
       "mvp3-144",
+      "mvp3-148",
       "rq-013"
     ],
     "wrong": [
       "dd-004",
+      "dl-022",
       "mvp3-052",
-      "mvp3-144"
+      "mvp3-144",
+      "mvp3-148"
     ],
     "missed": [
       "dn-017",
@@ -323,6 +272,7 @@
       "dn-007",
       "dn-014",
       "dn-023",
+      "dp-050",
       "dp-074",
       "dp-076",
       "dp-077",
@@ -331,7 +281,7 @@
       "mvp3-266",
       "mvp3-269"
     ],
-    "gold_handoffs": 58,
+    "gold_handoffs": 60,
     "wrong_table": [
       "dp-019",
       "ds2-012",
@@ -352,7 +302,8 @@
       "ds2-012",
       "mvp3-013",
       "mvp3-052",
-      "mvp3-144"
+      "mvp3-144",
+      "mvp3-148"
     ],
     "gained": [
       "dc-004",
@@ -361,8 +312,9 @@
       "ls-027",
       "ls-030"
     ],
-    "direct": 535,
+    "direct": 532,
     "ungraded": [
+      "dl-022",
       "dp-026"
     ],
     "violations": {
@@ -2381,19 +2333,47 @@
       },
       "dl-022": {
         "live_match": true,
-        "triggers": [],
+        "triggers": [
+          {
+            "chunk": "afs-ss-en:SS-01-S0340-rev2.1:s037:c000",
+            "binding": "passage",
+            "tables": [
+              [
+                "afs-ss-en",
+                40
+              ]
+            ]
+          }
+        ],
         "status": "answer",
         "gold": [],
-        "classes": [],
+        "classes": [
+          "note"
+        ],
         "covered": false,
-        "tables": [],
+        "tables": [
+          {
+            "doc_id": "afs-ss-en",
+            "title": "Operation Data (Speed, ACC/DEC)",
+            "pages": [
+              14,
+              14
+            ],
+            "section": "s037",
+            "rows": 8,
+            "long": false
+          }
+        ],
         "off": true,
         "on": true,
         "clean": true,
         "prompt": true,
         "ok": false,
         "passed": false,
-        "cites": []
+        "cites": [
+          "afs-ss-en:SS-01-S0340-rev2.1:s037:c000"
+        ],
+        "bilingual": false
       },
       "dl-023": {
         "live_match": true,
@@ -7161,19 +7141,77 @@
       },
       "dp-023": {
         "live_match": true,
-        "triggers": [],
+        "triggers": [
+          {
+            "chunk": "canopen-zh:CANopen-rev8-20260115:s074:c001",
+            "binding": "row",
+            "tables": [
+              [
+                "canopen-zh",
+                85
+              ]
+            ]
+          },
+          {
+            "chunk": "canopen-zh:CANopen-rev8-20260115:s074:c001",
+            "binding": "row",
+            "tables": [
+              [
+                "canopen-zh",
+                85
+              ]
+            ]
+          },
+          {
+            "chunk": "canopen-zh:CANopen-rev8-20260115:s074:c001",
+            "binding": "row",
+            "tables": [
+              [
+                "canopen-zh",
+                85
+              ]
+            ]
+          }
+        ],
         "status": "answer",
-        "gold": [],
-        "classes": [],
-        "covered": false,
-        "tables": [],
+        "gold": [
+          {
+            "doc_id": "canopen-zh",
+            "page": 91,
+            "rules": [
+              "note"
+            ]
+          }
+        ],
+        "classes": [
+          "note"
+        ],
+        "covered": true,
+        "tables": [
+          {
+            "doc_id": "canopen-zh",
+            "title": "15.1 Multidrive 指令",
+            "pages": [
+              90,
+              91
+            ],
+            "section": "s074",
+            "rows": 14,
+            "long": false
+          }
+        ],
         "off": true,
         "on": true,
         "clean": true,
         "prompt": true,
         "ok": true,
         "passed": true,
-        "cites": []
+        "cites": [
+          "canopen-zh:CANopen-rev8-20260115:s074:c001",
+          "canopen-zh:CANopen-rev8-20260115:s074:c001",
+          "canopen-zh:CANopen-rev8-20260115:s074:c001"
+        ],
+        "bilingual": false
       },
       "dp-024": {
         "live_match": true,
@@ -7948,7 +7986,15 @@
         "live_match": true,
         "triggers": [],
         "status": "clarify",
-        "gold": [],
+        "gold": [
+          {
+            "doc_id": "canopen-en",
+            "page": 88,
+            "rules": [
+              "note"
+            ]
+          }
+        ],
         "classes": [],
         "covered": false,
         "tables": [],
@@ -11375,19 +11421,55 @@
       },
       "dt-021": {
         "live_match": true,
-        "triggers": [],
+        "triggers": [
+          {
+            "chunk": "afs-ss-en:SS-01-S0340-rev2.1:s037:c000",
+            "binding": "row",
+            "tables": [
+              [
+                "afs-ss-en",
+                40
+              ]
+            ]
+          }
+        ],
         "status": "answer",
-        "gold": [],
-        "classes": [],
-        "covered": false,
-        "tables": [],
+        "gold": [
+          {
+            "doc_id": "afs-ss-en",
+            "page": 14,
+            "rules": [
+              "note"
+            ]
+          }
+        ],
+        "classes": [
+          "note"
+        ],
+        "covered": true,
+        "tables": [
+          {
+            "doc_id": "afs-ss-en",
+            "title": "Operation Data (Speed, ACC/DEC)",
+            "pages": [
+              14,
+              14
+            ],
+            "section": "s037",
+            "rows": 8,
+            "long": false
+          }
+        ],
         "off": true,
         "on": true,
         "clean": true,
         "prompt": true,
         "ok": true,
         "passed": true,
-        "cites": []
+        "cites": [
+          "afs-ss-en:SS-01-S0340-rev2.1:s037:c000"
+        ],
+        "bilingual": false
       },
       "dt-022": {
         "live_match": true,
@@ -13567,19 +13649,47 @@
       },
       "mvp3-148": {
         "live_match": true,
-        "triggers": [],
+        "triggers": [
+          {
+            "chunk": "ev-ss-en:SS-01-S0265-rev5.3:s031:c000",
+            "binding": "row",
+            "tables": [
+              [
+                "ev-ss-en",
+                27
+              ]
+            ]
+          }
+        ],
         "status": "answer",
         "gold": [],
-        "classes": [],
+        "classes": [
+          "note"
+        ],
         "covered": false,
-        "tables": [],
+        "tables": [
+          {
+            "doc_id": "ev-ss-en",
+            "title": "CN6 Feedback Connector",
+            "pages": [
+              8,
+              8
+            ],
+            "section": "s031",
+            "rows": 12,
+            "long": false
+          }
+        ],
         "off": true,
         "on": true,
         "clean": true,
         "prompt": true,
         "ok": true,
         "passed": true,
-        "cites": []
+        "cites": [
+          "ev-ss-en:SS-01-S0265-rev5.3:s031:c000"
+        ],
+        "bilingual": false
       },
       "mvp3-149": {
         "live_match": true,
@@ -16196,39 +16306,27 @@
     "metrics": {
       "F1": {
         "value": {
-          "total": 61,
-          "answer": 56,
+          "total": 65,
+          "answer": 60,
           "abstain": 5,
           "classes": {
             "dip": 11,
-            "note": 23,
+            "note": 27,
             "pdo": 36
           }
         },
-        "registered": {
-          "total": 61,
-          "answer": 56,
-          "abstain": 5
-        },
-        "equal": true,
         "within": true
       },
       "F2": {
         "value": 0,
-        "registered": 0,
-        "equal": true,
         "within": true
       },
       "F3": {
         "value": [],
-        "registered": [],
-        "equal": true,
         "within": true
       },
       "F4": {
-        "value": 47,
-        "registered": 47,
-        "equal": true,
+        "value": 50,
         "within": null
       },
       "F5": {
@@ -16239,36 +16337,21 @@
           "ls-027",
           "ls-030"
         ],
-        "registered": [
-          "dc-004",
-          "dn-008",
-          "ls-025",
-          "ls-027",
-          "ls-030"
-        ],
-        "equal": true,
         "within": null
       },
       "F6a": {
         "value": {
           "answered": 578,
           "rechecked": 578,
-          "bound": 56,
+          "bound": 60,
           "leaked": []
         },
-        "registered": {
-          "answered": 578,
-          "rechecked": 578,
-          "bound": 56,
-          "leaked": []
-        },
-        "equal": true,
         "within": true
       },
       "F6b": {
         "value": {
-          "hit": 53,
-          "of": 57,
+          "hit": 55,
+          "of": 59,
           "missed": [
             "dn-017",
             "dn-018",
@@ -16277,63 +16360,38 @@
           ],
           "both_wrong": 0
         },
-        "registered": {
-          "hit": 53,
-          "of": 57,
-          "missed": [
-            "dn-017",
-            "dn-018",
-            "dn-020",
-            "dn-021"
-          ],
-          "both_wrong": 0
-        },
-        "equal": true,
         "within": true
       },
       "F7": {
         "value": [
           "dd-004",
+          "dl-022",
           "mvp3-052",
-          "mvp3-144"
+          "mvp3-144",
+          "mvp3-148"
         ],
-        "registered": [
-          "dd-004",
-          "mvp3-052",
-          "mvp3-144"
-        ],
-        "equal": true,
         "within": true
       },
       "F8": {
-        "value": 589,
-        "registered": 589,
-        "equal": true,
-        "within": true
+        "value": 588,
+        "within": false
       },
       "F9": {
         "value": 0,
-        "registered": 0,
-        "equal": true,
         "within": true
       },
       "F10": {
         "value": [
-          61,
-          61
+          65,
+          65
         ],
-        "registered": [
-          61,
-          61
-        ],
-        "equal": true,
         "within": true
       }
     },
     "f6a": {
       "answered": 578,
       "rechecked": 578,
-      "bound": 56,
+      "bound": 60,
       "not_rechecked": [],
       "leaked": [],
       "handed_not_bound": []
@@ -16347,8 +16405,8 @@
           "line": 1685,
           "row": "| 100Ch | Guard time 守護時間（單位 ms） | 00h | Read Only | unsigned16 | 0000h | 保留 |",
           "title": "12.1 General communication objects",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         }
       ],
       "dn-018": [
@@ -16359,8 +16417,8 @@
           "line": 2184,
           "row": "| 1010h | Store parameters 保存參数 | 00h | Read Only | unsigned8 | 04h | 表示最大可支援的 Sub-Index |",
           "title": "14.1 General communication objects",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         },
         {
           "doc_id": "canopen-zh",
@@ -16369,8 +16427,8 @@
           "line": 2185,
           "row": "| 1010h | Store parameters 保存參数 | 01 ~ 04h | Read Only | unsigned32 | 00000000h |  |",
           "title": "14.1 General communication objects",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         }
       ],
       "dn-020": [
@@ -16381,8 +16439,8 @@
           "line": 2416,
           "row": "| 3004h | 參數 EEP: 04-XX | 01h ~ 20h | Read/Write | unsigned16 | XXXXh | Sub-Index 01h 對應參數 04-01 ( Modbus Address 0x0400 ) |",
           "title": "14.3 Modbus Register 對應",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         }
       ],
       "dn-021": [
@@ -16393,8 +16451,8 @@
           "line": 2438,
           "row": "| 303Eh | 參數 RAM: 02-XX | 01h ~ 20h | Read/Write | unsigned16 | XXXXh | Sub-Index 01h 對應參數 02-01 ( Modbus Address 0x3E00 ) |",
           "title": "14.3 Modbus Register 對應",
-          "v3": false,
-          "v2": false
+          "v4": false,
+          "v3": false
         }
       ]
     },
@@ -16420,9 +16478,9 @@
       "missing": []
     },
     "usable_classes": {
-      "dip": 9,
-      "note": 17,
-      "pdo": 26
+      "note": 20,
+      "pdo": 26,
+      "dip": 9
     },
     "live_differences": [
       "do-017"
@@ -16438,6 +16496,7 @@
       "dl-009",
       "dl-012",
       "dl-013",
+      "dl-022",
       "dn-008",
       "dn-019",
       "do-010",
@@ -16457,6 +16516,7 @@
       "dp-018",
       "dp-019",
       "dp-022",
+      "dp-023",
       "dp-024",
       "dp-025",
       "dp-026",
@@ -16471,6 +16531,7 @@
       "ds2-026",
       "ds2-042",
       "dt-007",
+      "dt-021",
       "dt-022",
       "dt-023",
       "dt-024",
@@ -16488,12 +16549,15 @@
       "mvp3-020",
       "mvp3-052",
       "mvp3-144",
+      "mvp3-148",
       "rq-013"
     ],
     "wrong": [
       "dd-004",
+      "dl-022",
       "mvp3-052",
-      "mvp3-144"
+      "mvp3-144",
+      "mvp3-148"
     ],
     "missed": [
       "dn-017",
@@ -16511,6 +16575,7 @@
       "dn-007",
       "dn-014",
       "dn-023",
+      "dp-050",
       "dp-074",
       "dp-076",
       "dp-077",
@@ -16519,7 +16584,7 @@
       "mvp3-266",
       "mvp3-269"
     ],
-    "gold_handoffs": 58,
+    "gold_handoffs": 60,
     "wrong_table": [
       "dp-019",
       "ds2-012",
@@ -16540,7 +16605,8 @@
       "ds2-012",
       "mvp3-013",
       "mvp3-052",
-      "mvp3-144"
+      "mvp3-144",
+      "mvp3-148"
     ],
     "gained": [
       "dc-004",
@@ -16549,8 +16615,9 @@
       "ls-027",
       "ls-030"
     ],
-    "direct": 535,
+    "direct": 532,
     "ungraded": [
+      "dl-022",
       "dp-026"
     ],
     "violations": {
@@ -18569,19 +18636,47 @@
       },
       "dl-022": {
         "live_match": true,
-        "triggers": [],
+        "triggers": [
+          {
+            "chunk": "afs-ss-en:SS-01-S0340-rev2.1:s037:c000",
+            "binding": "passage",
+            "tables": [
+              [
+                "afs-ss-en",
+                40
+              ]
+            ]
+          }
+        ],
         "status": "answer",
         "gold": [],
-        "classes": [],
+        "classes": [
+          "note"
+        ],
         "covered": false,
-        "tables": [],
+        "tables": [
+          {
+            "doc_id": "afs-ss-en",
+            "title": "Operation Data (Speed, ACC/DEC)",
+            "pages": [
+              14,
+              14
+            ],
+            "section": "s037",
+            "rows": 8,
+            "long": false
+          }
+        ],
         "off": true,
         "on": true,
         "clean": true,
         "prompt": true,
         "ok": false,
         "passed": false,
-        "cites": []
+        "cites": [
+          "afs-ss-en:SS-01-S0340-rev2.1:s037:c000"
+        ],
+        "bilingual": false
       },
       "dl-023": {
         "live_match": true,
@@ -23349,19 +23444,77 @@
       },
       "dp-023": {
         "live_match": true,
-        "triggers": [],
+        "triggers": [
+          {
+            "chunk": "canopen-zh:CANopen-rev8-20260115:s074:c001",
+            "binding": "row",
+            "tables": [
+              [
+                "canopen-zh",
+                85
+              ]
+            ]
+          },
+          {
+            "chunk": "canopen-zh:CANopen-rev8-20260115:s074:c001",
+            "binding": "row",
+            "tables": [
+              [
+                "canopen-zh",
+                85
+              ]
+            ]
+          },
+          {
+            "chunk": "canopen-zh:CANopen-rev8-20260115:s074:c001",
+            "binding": "row",
+            "tables": [
+              [
+                "canopen-zh",
+                85
+              ]
+            ]
+          }
+        ],
         "status": "answer",
-        "gold": [],
-        "classes": [],
-        "covered": false,
-        "tables": [],
+        "gold": [
+          {
+            "doc_id": "canopen-zh",
+            "page": 91,
+            "rules": [
+              "note"
+            ]
+          }
+        ],
+        "classes": [
+          "note"
+        ],
+        "covered": true,
+        "tables": [
+          {
+            "doc_id": "canopen-zh",
+            "title": "15.1 Multidrive 指令",
+            "pages": [
+              90,
+              91
+            ],
+            "section": "s074",
+            "rows": 14,
+            "long": false
+          }
+        ],
         "off": true,
         "on": true,
         "clean": true,
         "prompt": true,
         "ok": true,
         "passed": true,
-        "cites": []
+        "cites": [
+          "canopen-zh:CANopen-rev8-20260115:s074:c001",
+          "canopen-zh:CANopen-rev8-20260115:s074:c001",
+          "canopen-zh:CANopen-rev8-20260115:s074:c001"
+        ],
+        "bilingual": false
       },
       "dp-024": {
         "live_match": true,
@@ -24136,7 +24289,15 @@
         "live_match": true,
         "triggers": [],
         "status": "clarify",
-        "gold": [],
+        "gold": [
+          {
+            "doc_id": "canopen-en",
+            "page": 88,
+            "rules": [
+              "note"
+            ]
+          }
+        ],
         "classes": [],
         "covered": false,
         "tables": [],
@@ -27563,19 +27724,55 @@
       },
       "dt-021": {
         "live_match": true,
-        "triggers": [],
+        "triggers": [
+          {
+            "chunk": "afs-ss-en:SS-01-S0340-rev2.1:s037:c000",
+            "binding": "row",
+            "tables": [
+              [
+                "afs-ss-en",
+                40
+              ]
+            ]
+          }
+        ],
         "status": "answer",
-        "gold": [],
-        "classes": [],
-        "covered": false,
-        "tables": [],
+        "gold": [
+          {
+            "doc_id": "afs-ss-en",
+            "page": 14,
+            "rules": [
+              "note"
+            ]
+          }
+        ],
+        "classes": [
+          "note"
+        ],
+        "covered": true,
+        "tables": [
+          {
+            "doc_id": "afs-ss-en",
+            "title": "Operation Data (Speed, ACC/DEC)",
+            "pages": [
+              14,
+              14
+            ],
+            "section": "s037",
+            "rows": 8,
+            "long": false
+          }
+        ],
         "off": true,
         "on": true,
         "clean": true,
         "prompt": true,
         "ok": true,
         "passed": true,
-        "cites": []
+        "cites": [
+          "afs-ss-en:SS-01-S0340-rev2.1:s037:c000"
+        ],
+        "bilingual": false
       },
       "dt-022": {
         "live_match": true,
@@ -29755,19 +29952,47 @@
       },
       "mvp3-148": {
         "live_match": true,
-        "triggers": [],
+        "triggers": [
+          {
+            "chunk": "ev-ss-en:SS-01-S0265-rev5.3:s031:c000",
+            "binding": "row",
+            "tables": [
+              [
+                "ev-ss-en",
+                27
+              ]
+            ]
+          }
+        ],
         "status": "answer",
         "gold": [],
-        "classes": [],
+        "classes": [
+          "note"
+        ],
         "covered": false,
-        "tables": [],
+        "tables": [
+          {
+            "doc_id": "ev-ss-en",
+            "title": "CN6 Feedback Connector",
+            "pages": [
+              8,
+              8
+            ],
+            "section": "s031",
+            "rows": 12,
+            "long": false
+          }
+        ],
         "off": true,
         "on": true,
         "clean": true,
         "prompt": true,
         "ok": true,
         "passed": true,
-        "cites": []
+        "cites": [
+          "ev-ss-en:SS-01-S0265-rev5.3:s031:c000"
+        ],
+        "bilingual": false
       },
       "mvp3-149": {
         "live_match": true,
@@ -32391,2592 +32616,269 @@
   ],
   "registry": {
     "sha256": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
-    "version": 3,
-    "tables": 78,
-    "station_only": 19,
-    "rows": 1876,
+    "list_sha256": "b4f2d76fa39389a14875075fc623c6cf8d05a23d142e2c88835cf474e1575f4f",
+    "version": 4,
+    "tables": 88,
+    "station_only": 17,
+    "rows": 1974,
     "total": 12309,
-    "fraction": 0.15240880656430253,
+    "fraction": 0.16037046063855714,
     "classes": {
       "dip": {
-        "tables": 28,
-        "rows": 98
+        "tables": 27,
+        "rows": 94
       },
       "pdo": {
-        "tables": 46,
-        "rows": 1644
+        "tables": 47,
+        "rows": 1654
       },
       "note": {
-        "tables": 10,
-        "rows": 450
+        "tables": 20,
+        "rows": 542
       }
     }
   },
   "v1_sha256": "f8e8d9d94a783b7390ad056082b142b3fbfb20103734a0831c203ab2da02d513",
   "pack": {
-    "count": 14,
-    "seed": 20261220,
+    "count": 12,
+    "seed": 20261221,
     "added": [
-      "do-012",
-      "do-016",
-      "dp-016",
-      "ds2-012",
-      "ds2-025",
-      "ds2-026",
-      "rq-013"
+      "dl-022",
+      "dp-023",
+      "dt-021",
+      "mvp3-148"
     ],
-    "dropped": [
-      "dc-030",
-      "g3d-014",
-      "mvp3-081",
-      "mvp3-138",
-      "rq-019"
+    "dropped": [],
+    "kept": 61,
+    "differ": [
+      "do-017"
     ],
-    "kept": 54,
-    "differ": [],
     "dropped_differ": [],
-    "gold_handoffs": 58
+    "gold_handoffs": 60,
+    "handoff_ok_line": 57
   },
-  "audit": {
-    "seed": 20261220,
-    "part_a": [
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          168,
-          168
+  "changes": [
+    {
+      "doc_id": "afs-ss-en",
+      "table": 8,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "Horizontal Installation",
+        "rules": [
+          "note"
         ],
-        "table": 138,
-        "title": "17.12.4 4. PDO",
-        "registered": [
+        "station": []
+      }
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 9,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "Vertical Installation",
+        "rules": [
+          "note"
+        ],
+        "station": []
+      }
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 10,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "Vertical Installation",
+        "rules": [
+          "note"
+        ],
+        "station": []
+      }
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 11,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "Vertical Installation",
+        "rules": [
+          "note"
+        ],
+        "station": []
+      }
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 12,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "Vertical Installation",
+        "rules": [
+          "note"
+        ],
+        "station": []
+      }
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 40,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "Operation Data (Speed, ACC/DEC)",
+        "rules": [
+          "note"
+        ],
+        "station": []
+      }
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 86,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "15.1 Multi-drive Commands",
+        "rules": [
+          "note"
+        ],
+        "station": []
+      }
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 134,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive",
+        "rules": [
           "pdo"
         ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          168,
-          168
+        "station": []
+      }
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 85,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "15.1 Multidrive 指令",
+        "rules": [
+          "note"
         ],
-        "table": 139,
-        "title": "17.12.4 4. PDO",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          168,
-          168
-        ],
-        "table": 140,
-        "title": "17.12.4 4. PDO",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          50,
-          51
-        ],
-        "table": 51,
-        "title": "9.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          63,
-          64
-        ],
-        "table": 72,
-        "title": "12.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          89,
-          89
-        ],
-        "table": 84,
-        "title": "14.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          172,
-          172
-        ],
-        "table": 132,
-        "title": "17.12.4 4. PDO",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          172,
-          172
-        ],
-        "table": 133,
-        "title": "17.12.4 4. PDO",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          172,
-          172
-        ],
-        "table": 134,
-        "title": "17.12.4 4. PDO",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "cia402",
-        "pdf": "CIA402-v1-20260918.pdf",
-        "pages": [
-          54,
-          54
-        ],
-        "table": 40,
-        "title": "11.4 PDO",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "cia402",
-        "pdf": "CIA402-v1-20260918.pdf",
-        "pages": [
-          55,
-          55
-        ],
-        "table": 41,
-        "title": "11.4 PDO",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "cia402",
-        "pdf": "CIA402-v1-20260918.pdf",
-        "pages": [
-          55,
-          55
-        ],
-        "table": 42,
-        "title": "11.4 PDO",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "lc1-com",
-        "pdf": "LC1-通訊手冊_UM-01-S0702.pdf",
-        "pages": [
-          28,
-          29
-        ],
-        "table": 52,
-        "title": "5.3 Multi-drive 2.0 讀取信息格式",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "lc1-com",
-        "pdf": "LC1-通訊手冊_UM-01-S0702.pdf",
-        "pages": [
-          30,
-          31
-        ],
-        "table": 56,
-        "title": "5.4 Multi-drive 2.0 寫入信息格式",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "lc1-com",
-        "pdf": "LC1-通訊手冊_UM-01-S0702.pdf",
-        "pages": [
-          31,
-          31
-        ],
-        "table": 57,
-        "title": "5.4 Multi-drive 2.0 寫入信息格式",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "new_pdo"
-      },
-      {
-        "doc_id": "afs-ss-en",
-        "pdf": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
-        "pages": [
-          7,
-          7
-        ],
-        "table": 25,
-        "title": "CN6 RS232Communication Connector",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            7,
-            "| Setting Switch | SW1 | No.1: Digital input power source<br>ON: Built-in 5V. (SINK)<br>OFF: External power supply (24v)<br>No.2: Set RS485 terminal resistor (120Ω) (RS485 model only)<br>ON: Terminal resistor enable<br>OFF: Terminal resistor disable |"
-          ]
-        ],
-        "kind": "new_dip"
-      },
-      {
-        "doc_id": "bvp-com-en",
-        "pdf": "BVP-COM-EN_UM-01-S0608.pdf",
-        "pages": [
-          26,
-          28
-        ],
-        "table": 36,
-        "title": "3.4.7 Communication parameters",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            27,
-            "| 09-19 | RS485/CAN ID | 0912h | 4512h | RS485 slave ID.<br>CAN Node ID (ID=1 when this value is 0). | 1 | D | S/D/P |"
-          ]
-        ],
-        "kind": "new_dip"
-      },
-      {
-        "doc_id": "bvp-com-zh",
-        "pdf": "BVP-通訊手冊_UM-01-S0604.pdf",
-        "pages": [
-          27,
-          29
-        ],
-        "table": 35,
-        "title": "3.4.7 通訊參數",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            28,
-            "| 09-19 | RS485/CAN ID | 0912h | 4512h | 軸 1 的 RS485 slave ID (軸 2 的 ID 為軸 1 ID+1)<br>CAN Node ID (設定為 0 時，ID=1)。 | 1 | D | S/D/P |"
-          ]
-        ],
-        "kind": "new_dip"
-      },
-      {
-        "doc_id": "dev-com-en",
-        "pdf": "DEV-COM-EN_UM-01-S0605.pdf",
-        "pages": [
-          28,
-          30
-        ],
-        "table": 35,
-        "title": "3.4.7 Communication parameters",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            29,
-            "| 09-19 | RS485/CAN ID | 0912h | 4512h | RS485 slave ID of M1 (M2 ID = M1 ID + 1)<br>CAN Node ID (ID=1 when this value is 0). | 1 | D | S/D/P |"
-          ]
-        ],
-        "kind": "new_dip"
-      },
-      {
-        "doc_id": "dev-com-zh",
-        "pdf": "DEV-通訊手冊_UM-01-S0577.pdf",
-        "pages": [
-          28,
-          29
-        ],
-        "table": 35,
-        "title": "3.4.7 通訊參數",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            28,
-            "| 09-19 | RS485/CAN ID | 0912h | 4512h | 軸 1 的 RS485 slave ID (軸 2 的 ID 為軸 1 ID+1)<br>CAN Node ID (設定為 0 時，ID=1)。 | 1 | D | S/D/P |"
-          ]
-        ],
-        "kind": "new_dip"
-      },
-      {
-        "doc_id": "ev-ss-en",
-        "pdf": "EV-SpecSheet-EN_SS-01-S0265.pdf",
-        "pages": [
-          6,
-          6
-        ],
-        "table": 13,
-        "title": "SW1 RS-485 Slave ID Setup",
-        "registered": [
-          "dip"
-        ],
-        "rows": [],
-        "kind": "new_dip"
-      },
-      {
-        "doc_id": "ev-um",
-        "pdf": "EV-UserManual_UM-01-S0271.pdf",
-        "pages": [
-          5,
-          5
-        ],
-        "table": 6,
-        "title": "2.5. 驅動器各部名稱與說明",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            5,
-            "|SW1[通訊站號設定]|RS-485 通訊 ID 設定<br>0:廣播 1 ~ F: 對應站號(SlaveID)1 ~15|"
-          ],
-          [
-            5,
-            "|SW2[IO 與通訊設定]|No.1 ~ No.3: RS-485 通訊速度<br>No.3 No.2 No.1 bps<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200|"
-          ],
-          [
-            5,
-            "|SW2[IO 與通訊設定]|No.4: RS-485 終端電阻設定(120Ω) ON =使用終端電阻. OFF =不使用終端電阻.|"
-          ],
-          [
-            5,
-            "|SW2[IO 與通訊設定]|No.5: RS-485 Modbus 通訊協定 ON = Modbus ASCII OFF = Modbus RTU|"
-          ],
-          [
-            5,
-            "|SW2[IO 與通訊設定]|No.6, 7: YH 功能設定<br>No.7 No.6 YH 功能<br>OFF ON 由參數 06-10 配置<br>ON OFF ENC-A(編碼器單線輸出)|"
-          ],
-          [
-            5,
-            "|SW2[IO 與通訊設定]|No.8: 數位輸入電源設定 ON = 使用內部 5V(SINK) OFF = 使用外部電源|"
-          ]
-        ],
-        "kind": "new_dip"
-      },
-      {
-        "doc_id": "ev-um",
-        "pdf": "EV-UserManual_UM-01-S0271.pdf",
-        "pages": [
-          57,
-          57
-        ],
-        "table": 155,
-        "title": "附錄 E.00 的差異說明",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            57,
-            "| SW1 | |"
-          ],
-          [
-            57,
-            "| SW2 | |"
-          ]
-        ],
-        "kind": "new_dip"
-      },
-      {
-        "doc_id": "lc1-com",
-        "pdf": "LC1-通訊手冊_UM-01-S0702.pdf",
-        "pages": [
-          20,
-          21
-        ],
-        "table": 36,
-        "title": "3.4.7 通訊參數",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            21,
-            "| 09-19 | RS485 | 0912h | 4512h | RS485 Slave ID (設定為 0 時，ID=1)。 | 1 | D | S/D/P |"
-          ]
-        ],
-        "kind": "new_dip"
-      },
-      {
-        "doc_id": "dev-um-en",
-        "pdf": "DEV-UserManual-EN_UM-01-S0631.pdf",
-        "pages": [
-          5,
-          5
-        ],
-        "table": 5,
-        "title": "2.4 Names and functions of parts",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            5,
-            "| Communication terminal resistor setup | SW1 | SW1-1<br>ON: CANBUS with internal terminal resistor 120R.<br>OFF: CANBUS without internal resistor.<br>SW1-2<br>ON: RS485 with internal terminal resistor 120R.<br>OFF: RS485 without internal resistor. |"
-          ],
-          [
-            5,
-            "| Communication ID setup | SW2 | M1 ID / M2 ID / SW2-1 / SW2-2<br>1 / 2 / OFF / OFF<br>3 / 4 / ON / OFF<br>5 / 6 / OFF / ON<br>7 / 8 / ON / ON |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "dev-um-zh",
-        "pdf": "DEV-UserManual_UM-01-S0700.pdf",
-        "pages": [
-          5,
-          6
-        ],
-        "table": 4,
-        "title": "2.4. 驅動器各部名稱與說明",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            5,
-            "| 通訊終端電阻設定 | SW1 | SW1-1<br>ON ：CANBUS，使用內部終端電阻 120R。<br>OFF：CANBUS 不使用內部電阻。<br>SW1-2<br>ON：RS485，使用內部終端電阻120R。<br>OFF：RS485 不使用內部電阻。 |"
-          ],
-          [
-            5,
-            "| 通訊ID設定 | SW2 | (D 版以後)<br>M1 ID / M2 ID / SW2-1 / SW2-2<br>1 / 2 / 0 / 0<br>3 / 4 / 1 / 0<br>5 / 6 / 0 / 1<br>7 / 8 / 1 / 1<br>(C 版以前)<br>M1 ID / M2 ID / SW2-1 / SW2-2<br>1 / 2 / 0 / 0<br>3 / 4 / 0 / 1<br>5 / 6 / 1 / 0<br>7 / 8 / 1 / 1 |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "ev-com-en",
-        "pdf": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
-        "pages": [
-          2,
-          2
-        ],
-        "table": 0,
+        "station": []
+      }
+    },
+    {
+      "doc_id": "ev-com-en",
+      "table": 0,
+      "kind": "改列或改類",
+      "v3": {
         "title": "1 Overview",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            2,
-            "| Drive slave ID | Set by SW1 dial:<br>0 = Broadcast　4 = ID 4　8 = ID 8　C = ID 12<br>1 = ID 1　5 = ID 5　9 = ID 9　D = ID 13<br>2 = ID 2　6 = ID 6　A = ID 10　E = ID 14<br>3 = ID 3　7 = ID 7　B = ID 11　F = ID 15 | 17(11h) |"
-          ],
-          [
-            2,
-            "| Baud rate | Set by SW2:<br>SW2-3　SW2-2　SW2-1　RS-485 Baud-rate (bps)<br>OFF　OFF　OFF　9600<br>OFF　OFF　ON　19200<br>OFF　ON　OFF　38400<br>OFF　ON　ON　57600<br>ON　OFF　OFF　115200 | 115200 bps |"
-          ],
-          [
-            2,
-            "| Modbus Protocol | Set by SW2-5<br>ON : Modbus ASCII<br>OFF : Modbus RTU | Modbus ASCII |"
-          ],
-          [
-            2,
-            "| Terminal Resistor (120R) | Set by SW2-4<br>ON : Link to internal terminal resistor 120R.<br>OFF : Do not use internal terminal resistor. | NA |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "ev-ss-en",
-        "pdf": "EV-SpecSheet-EN_SS-01-S0265.pdf",
-        "pages": [
-          2,
-          3
-        ],
-        "table": 5,
-        "title": "Common Specifications",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            3,
-            "| High Speed Digital Outputs | Open-Collector output<br>External power supply: 5 ~ 60 VDC 80mA max.<br>ON voltage: 0.8VDC max.<br>SINK only.<br>Programmable digital output functions for YH (SW2-6, SW2-7 setup required)<br>[ ]: Default<br>[ SPD-OUT ]、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT *1、VA-OUT2 *1、VA-EN-OUT *1 | Open-Collector output<br>External power supply: 5 ~ 60 VDC 80mA max.<br>ON voltage: 0.8VDC max.<br>SINK only.<br>Programmable digital output functions for YH (SW2-6, SW2-7 setup required)<br>[ ]: Default<br>[ SPD-OUT ]、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT *1、VA-OUT2 *1、VA-EN-OUT *1 |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "ev-ss-en",
-        "pdf": "EV-SpecSheet-EN_SS-01-S0265.pdf",
-        "pages": [
-          10,
-          10
-        ],
-        "table": 30,
-        "title": "5. Connection Diagram",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            10,
-            "| SW2 | 8 | ON | SW2 Setting; SW2-8:ON |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "ev-ss-en",
-        "pdf": "EV-SpecSheet-EN_SS-01-S0265.pdf",
-        "pages": [
-          11,
-          11
-        ],
-        "table": 31,
-        "title": "5. Connection Diagram",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            11,
-            "| SW2 | 8 | OFF | SW2 Setting; SW2-8:OFF |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "ev-ss-zh",
-        "pdf": "EV-SpecSheet_SS-01-S0264.pdf",
-        "pages": [
-          3,
-          3
-        ],
-        "table": 5,
-        "title": "共通規格",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            3,
-            "| 高速數位輸出信號 | 開集極輸出方式<br>外部電源: 5 ~ 60 VDC 電流 80mA 以下<br>ON 電壓: 最大 0.8VDC<br>僅支援 SINK.<br>可利用對 YH 配置的信號功能 (ENC-A 需由撥碼 SW2-6, SW2-7 設定) [ ]: 預設功能<br>[ SPD-OUT \\| ENC-A ]、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT C.02、VA-OUT2 C.02、VA-EN-OUT C.02 |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "ev-ss-zh",
-        "pdf": "EV-SpecSheet_SS-01-S0264.pdf",
-        "pages": [
-          5,
-          5
-        ],
-        "table": 10,
-        "title": "連接器與各部功能",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            5,
-            "| 通訊站號設定 | SW1 | RS-485 通訊 ID 設定<br>0:廣播 1 ~ F: 對應站號(SlaveID)1 ~ 15 |"
-          ],
-          [
-            5,
-            "| IO 與通訊設定 | SW2 (No.1 ~ 3) | No.1 ~ No.3: RS-485 通訊速度設定撥碼<br>No.3 No.2 No.1 bps<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200 |"
-          ],
-          [
-            5,
-            "| IO 與通訊設定 | SW2 (No.4) | RS-485 終端電阻設定(120Ω)<br>ON =使用終端電阻. OFF =不使用終端電阻. |"
-          ],
-          [
-            5,
-            "| IO 與通訊設定 | SW2 (No.5) | RS-485 Modbus 通訊協定<br>ON = Modbus ASCII OFF = Modbus RTU |"
-          ],
-          [
-            5,
-            "| IO 與通訊設定 | SW2 (No.6, 7) | YH 功能設定<br>No.7 No.6 YH 功能<br>OFF ON 由參數 06-10 配置<br>ON OFF ENC-A(編碼器單線輸出) |"
-          ],
-          [
-            5,
-            "| IO 與通訊設定 | SW2 (No.8) | 數位輸入電源設定<br>ON = 使用內部 5V(SINK) OFF = 使用外部電源 |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "ev-ss-zh",
-        "pdf": "EV-SpecSheet_SS-01-S0264.pdf",
-        "pages": [
-          6,
-          6
-        ],
-        "table": 19,
-        "title": "輸入內部 5V SINK 連接(低電平作動)",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            6,
-            "| SW2 | 8 | ON | SW2-8:ON |"
-          ],
-          [
-            6,
-            "| SW2 | 1 | — | — |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "ev-ss-zh",
-        "pdf": "EV-SpecSheet_SS-01-S0264.pdf",
-        "pages": [
-          7,
-          7
-        ],
-        "table": 20,
-        "title": "輸入外部電源 SOURCE 連接",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            7,
-            "| SW2 | 8 | OFF | SW2-8:OFF |"
-          ],
-          [
-            7,
-            "| SW2 | 1 | — | — |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "ev-ss-zh",
-        "pdf": "EV-SpecSheet_SS-01-S0264.pdf",
-        "pages": [
-          8,
-          9
-        ],
-        "table": 21,
-        "title": "可變更分配的輸入/輸出信號功能",
-        "registered": [
-          "dip（只登記列）"
-        ],
-        "rows": [
-          [
-            9,
-            "| 輸出 | NA | ENC-A: | 編碼器 Channel A 信號。要使用此功能需將 SW2-6=OFF、SW2-7=ON。 | - | - |"
-          ]
-        ],
-        "kind": "rows_only"
-      },
-      {
-        "doc_id": "bvp-com-en",
-        "pdf": "BVP-COM-EN_UM-01-S0608.pdf",
-        "pages": [
-          34,
-          34
-        ],
-        "table": 44,
-        "title": "4.8.1 Continuous (speed) operation",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      },
-      {
-        "doc_id": "bvp-com-en",
-        "pdf": "BVP-COM-EN_UM-01-S0608.pdf",
-        "pages": [
-          35,
-          35
-        ],
-        "table": 46,
-        "title": "4.8.1 Continuous (speed) operation",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      },
-      {
-        "doc_id": "bvp-com-en",
-        "pdf": "BVP-COM-EN_UM-01-S0608.pdf",
-        "pages": [
-          45,
-          45
-        ],
-        "table": 63,
-        "title": "5.9 Multi-drive lite message examples",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      },
-      {
-        "doc_id": "dev-com-en",
-        "pdf": "DEV-COM-EN_UM-01-S0605.pdf",
-        "pages": [
-          7,
-          7
-        ],
-        "table": 11,
-        "title": "2.3.1 Read holding register (03h)",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      },
-      {
-        "doc_id": "dev-com-en",
-        "pdf": "DEV-COM-EN_UM-01-S0605.pdf",
-        "pages": [
-          37,
-          37
-        ],
-        "table": 45,
-        "title": "4.8.1 Continuous (speed) operation",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      },
-      {
-        "doc_id": "dev-com-en",
-        "pdf": "DEV-COM-EN_UM-01-S0605.pdf",
-        "pages": [
-          45,
-          45
-        ],
-        "table": 64,
-        "title": "5.9 Multi-drive lite message examples",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      },
-      {
-        "doc_id": "ev-com-en",
-        "pdf": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
-        "pages": [
-          6,
-          6
-        ],
-        "table": 9,
-        "title": "2.2.3 Exception response",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      },
-      {
-        "doc_id": "ev-com-en",
-        "pdf": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
-        "pages": [
-          6,
-          6
-        ],
-        "table": 10,
-        "title": "2.2.3 Exception response",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      },
-      {
-        "doc_id": "ev-com-en",
-        "pdf": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
-        "pages": [
-          7,
-          7
-        ],
-        "table": 15,
-        "title": "2.3.1 Read holding register (03h)",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      },
-      {
-        "doc_id": "ev-com-en",
-        "pdf": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
-        "pages": [
-          35,
-          35
-        ],
-        "table": 65,
-        "title": "5.9 Multi-drive let message examples",
-        "registered": [],
-        "rows": [],
-        "kind": "removed"
-      }
-    ],
-    "part_b": [
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          25,
-          25
-        ],
-        "table": 33,
-        "title": "5.4 3. PDO Mapping",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          40,
-          42
-        ],
-        "table": 47,
-        "title": "9.2.2 PDO Mapping",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          42,
-          43
-        ],
-        "table": 48,
-        "title": "9.2.2 PDO Mapping",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          48,
-          48
-        ],
-        "table": 52,
-        "title": "9.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          62,
-          63
-        ],
-        "table": 74,
-        "title": "13.1 General Communication Objects",
-        "registered": [
-          "note"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          65,
-          68
-        ],
-        "table": 76,
-        "title": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0",
-        "registered": [
-          "note",
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          68,
-          71
-        ],
-        "table": 77,
-        "title": "13.2.2.2 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 1",
-        "registered": [
-          "note",
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          81,
-          83
-        ],
-        "table": 83,
-        "title": "14.2.2.2 When parameter 09-26 CANOpen PDO Mapping selection = 1, the PDO Mapping is as follows:",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          99,
-          101
-        ],
-        "table": 92,
-        "title": "16.3 3. CiA 402 CAN PDO Mapping",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          42,
-          45
-        ],
-        "table": 48,
-        "title": "9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          75,
-          77
-        ],
-        "table": 77,
-        "title": "13.3 Modbus Register Mapping",
-        "registered": [
-          "note"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          84,
-          86
-        ],
-        "table": 82,
-        "title": "14.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          93,
-          93
-        ],
-        "table": 87,
-        "title": "16 Dexmart PDO Mapping",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          93,
-          96
-        ],
-        "table": 88,
-        "title": "16.1 1. MultiCMD PDO Mapping",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          101,
-          103
-        ],
-        "table": 91,
-        "title": "16.3 3. CIA402 CAN PDO Mapping",
-        "registered": [
-          "pdo"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "dev-ss",
-        "pdf": "DEV-SpecSheet_SS-01-S0571.pdf",
-        "pages": [
-          4,
-          4
-        ],
-        "table": 13,
-        "title": "SW2 通訊 ID 設定 (D 版以後)",
-        "registered": [
-          "dip"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "dev-ss",
-        "pdf": "DEV-SpecSheet_SS-01-S0571.pdf",
-        "pages": [
-          4,
-          4
-        ],
-        "table": 14,
-        "title": "SW2 通訊 ID 設定 (C 版以前)",
-        "registered": [
-          "dip"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "ev-ss-en",
-        "pdf": "EV-SpecSheet-EN_SS-01-S0265.pdf",
-        "pages": [
-          6,
-          6
-        ],
-        "table": 14,
-        "title": "SW2 IO and Communication Set Switch",
-        "registered": [
-          "dip"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "ev-um",
-        "pdf": "EV-UserManual_UM-01-S0271.pdf",
-        "pages": [
-          9,
-          9
-        ],
-        "table": 21,
-        "title": "3.3.1. 數位輸入信號回路",
-        "registered": [
-          "dip"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "ev-um",
-        "pdf": "EV-UserManual_UM-01-S0271.pdf",
-        "pages": [
-          39,
-          39
-        ],
-        "table": 100,
-        "title": "9.1. RS-485 通訊控制概要",
-        "registered": [
-          "dip"
-        ],
-        "rows": [],
-        "kind": "registered"
-      },
-      {
-        "doc_id": "bvp-com-en",
-        "pdf": "BVP-COM-EN_UM-01-S0608.pdf",
-        "pages": [
+        "rules": [],
+        "station": [
+          18,
+          19,
           20,
           21
-        ],
-        "table": 30,
-        "title": "3.4.2 Motor parameter",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
+        ]
       },
-      {
-        "doc_id": "bvp-com-zh",
-        "pdf": "BVP-通訊手冊_UM-01-S0604.pdf",
-        "pages": [
-          45,
-          45
+      "v4": {
+        "title": "1 Overview",
+        "rules": [
+          "dip"
         ],
-        "table": 64,
-        "title": "A1 - 保護功能",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          20,
-          20
-        ],
-        "table": 32,
-        "title": "5.1 PDO Basic",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          122,
-          122
-        ],
-        "table": 113,
-        "title": "17.6.2.1 Classification by signal source",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          54,
-          54
-        ],
-        "table": 60,
-        "title": "10.5 五、Encoder 馬達 2 速度控制 ( 細節請參考 PDO 通訊 )",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          54,
-          54
-        ],
-        "table": 62,
-        "title": "10.6 六、Encoder 馬達 2 位置控制 ( 細節請參考 PDO 通訊 )",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          79,
-          81
-        ],
-        "table": 80,
-        "title": "14.2.1 PDO Setting",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "dev-com-en",
-        "pdf": "DEV-COM-EN_UM-01-S0605.pdf",
-        "pages": [
-          22,
-          23
-        ],
-        "table": 30,
-        "title": "3.4.2 Motor parameter",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "dev-ss",
-        "pdf": "DEV-SpecSheet_SS-01-S0571.pdf",
-        "pages": [
-          2,
-          2
-        ],
-        "table": 5,
-        "title": "CN1 MBRAKE 抱閘(剎車)輸出 (MB)",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "dev-um-zh",
-        "pdf": "DEV-UserManual_UM-01-S0700.pdf",
-        "pages": [
-          20,
-          20
-        ],
-        "table": 31,
-        "title": "4.4.2. 速度運轉模式（ OP模式）",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "ev-ss-zh",
-        "pdf": "EV-SpecSheet_SS-01-S0264.pdf",
-        "pages": [
-          9,
-          9
-        ],
-        "table": 22,
-        "title": "多段運轉資料設定 (轉速、加/減速時間、轉矩限制)",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "ev-ss-zh",
-        "pdf": "EV-SpecSheet_SS-01-S0264.pdf",
-        "pages": [
-          13,
-          13
-        ],
-        "table": 36,
-        "title": "◆ 水平安裝尺寸",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "ev-um",
-        "pdf": "EV-UserManual_UM-01-S0271.pdf",
-        "pages": [
-          27,
-          27
-        ],
-        "table": 66,
-        "title": "6.3.3. 脈波頻率 PFM 調 Duty",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "ev-um",
-        "pdf": "EV-UserManual_UM-01-S0271.pdf",
-        "pages": [
-          56,
-          56
-        ],
-        "table": 153,
-        "title": "附錄 E.00 的差異說明",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "lc1-com",
-        "pdf": "LC1-通訊手冊_UM-01-S0702.pdf",
-        "pages": [
-          18,
-          20
-        ],
-        "table": 34,
-        "title": "3.4.5 I/O 參數",
-        "registered": [],
-        "rows": [],
-        "kind": "pdo",
-        "frame": false
-      },
-      {
-        "doc_id": "bvp-com-zh",
-        "pdf": "BVP-通訊手冊_UM-01-S0604.pdf",
-        "pages": [
-          43,
-          43
-        ],
-        "table": 58,
-        "title": "5.9 Multi-drive lite 通訊範例",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": true
-      },
-      {
-        "doc_id": "bvp-com-zh",
-        "pdf": "BVP-通訊手冊_UM-01-S0604.pdf",
-        "pages": [
-          43,
-          43
-        ],
-        "table": 60,
-        "title": "5.9 Multi-drive lite 通訊範例",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": true
-      },
-      {
-        "doc_id": "bvp-ss-en",
-        "pdf": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
-        "pages": [
-          2,
-          2
-        ],
-        "table": 3,
-        "title": "LED",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-en",
-        "pdf": "DEXMART CANopen -v8-20260611.pdf",
-        "pages": [
-          105,
-          105
-        ],
-        "table": 96,
-        "title": "17.1.4.1 6040h - Controlword",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          39,
-          40
-        ],
-        "table": 46,
-        "title": "9.1 General communication objects",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          40,
-          42
-        ],
-        "table": 47,
-        "title": "9.2.1 PDO Setting",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          55,
-          55
-        ],
-        "table": 63,
-        "title": "10.6 六、Encoder 馬達 2 位置控制 ( 細節請參考 PDO 通訊 )",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "dev-com-zh",
-        "pdf": "DEV-通訊手冊_UM-01-S0577.pdf",
-        "pages": [
-          5,
-          5
-        ],
-        "table": 4,
-        "title": "2.2.2 無應答",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "dev-com-zh",
-        "pdf": "DEV-通訊手冊_UM-01-S0577.pdf",
-        "pages": [
-          32,
-          32
-        ],
-        "table": 38,
-        "title": "4.4 Multi-drive Modbus 功能碼 (FC)",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "ev-com-en",
-        "pdf": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
-        "pages": [
-          3,
-          3
-        ],
-        "table": 1,
-        "title": "2 Standard Modbus communication mode",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "ev-ss-en",
-        "pdf": "EV-SpecSheet-EN_SS-01-S0265.pdf",
-        "pages": [
-          3,
-          3
-        ],
-        "table": 6,
-        "title": "RS-485 Communication Specifications",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "ev-um",
-        "pdf": "EV-UserManual_UM-01-S0271.pdf",
-        "pages": [
-          32,
-          32
-        ],
-        "table": 81,
-        "title": "7.11.1. 連續運轉指令範例",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": true
-      },
-      {
-        "doc_id": "ev-um",
-        "pdf": "EV-UserManual_UM-01-S0271.pdf",
-        "pages": [
-          44,
-          44
-        ],
-        "table": 131,
-        "title": "9.5.1. RS-485 NET-IO 多台廣播控制範例",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "lc1-com",
-        "pdf": "LC1-通訊手冊_UM-01-S0702.pdf",
-        "pages": [
-          26,
-          26
-        ],
-        "table": 46,
-        "title": "4.9 Multi-drive lite 通訊範例",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": true
-      },
-      {
-        "doc_id": "oms1-ss",
-        "pdf": "OMS1-SpecSheet-20261006.pdf",
-        "pages": [
-          4,
-          4
-        ],
-        "table": 4,
-        "title": "Dimension (mm)",
-        "registered": [],
-        "rows": [],
-        "kind": "dip",
-        "frame": false
-      },
-      {
-        "doc_id": "bvp-com-en",
-        "pdf": "BVP-COM-EN_UM-01-S0608.pdf",
-        "pages": [
-          26,
-          26
-        ],
-        "table": 35,
-        "title": "3.4.6 Control PID parameters",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
-      },
-      {
-        "doc_id": "bvp-com-zh",
-        "pdf": "BVP-通訊手冊_UM-01-S0604.pdf",
-        "pages": [
-          30,
-          31
-        ],
-        "table": 36,
-        "title": "4.2 Multi-drive 通訊方式",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          13,
-          13
-        ],
-        "table": 14,
-        "title": "4.3.1 2.1 SDO Upload initiate",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
-      },
-      {
-        "doc_id": "canopen-zh",
-        "pdf": "DEXMART CANopen 說明-v8-20260115.pdf",
-        "pages": [
-          22,
-          22
-        ],
-        "table": 33,
-        "title": "5.1 PDO Basic",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
-      },
-      {
-        "doc_id": "dev-com-zh",
-        "pdf": "DEV-通訊手冊_UM-01-S0577.pdf",
-        "pages": [
-          26,
-          27
-        ],
-        "table": 33,
-        "title": "3.4.5 I/O參數",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
-      },
-      {
-        "doc_id": "dev-um-zh",
-        "pdf": "DEV-UserManual_UM-01-S0700.pdf",
-        "pages": [
-          8,
-          8
-        ],
-        "table": 7,
-        "title": "3.3.1. 電源線連接（B+/GND/U1,V1,W1/U2,V2,W2）",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
-      },
-      {
-        "doc_id": "dev-um-zh",
-        "pdf": "DEV-UserManual_UM-01-S0700.pdf",
-        "pages": [
-          8,
-          8
-        ],
-        "table": 10,
-        "title": "3.3.3. 電磁煞車連接 (CN1)",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
-      },
-      {
-        "doc_id": "dev-um-zh",
-        "pdf": "DEV-UserManual_UM-01-S0700.pdf",
-        "pages": [
-          22,
-          23
-        ],
-        "table": 33,
-        "title": "4.5.1. 使用Duty模式的參數設定",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
-      },
-      {
-        "doc_id": "ev-ss-zh",
-        "pdf": "EV-SpecSheet_SS-01-S0264.pdf",
-        "pages": [
-          2,
-          2
-        ],
-        "table": 3,
-        "title": "產品規格",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
-      },
-      {
-        "doc_id": "omj1e-ss",
-        "pdf": "OMJ1E-SpecSheet-20260414.pdf",
-        "pages": [
-          7,
-          7
-        ],
-        "table": 14,
-        "title": "Wiring Diagrams",
-        "registered": [],
-        "rows": [],
-        "kind": "note",
-        "frame": false
+        "station": []
       }
-    ],
-    "quota": {
-      "pdo": 15,
-      "dip": 15,
-      "note": 10
-    },
-    "registered_pool": 33,
-    "removed_pool": 53,
-    "population": {
-      "total": 583,
-      "pdo": 150,
-      "dip": 395,
-      "note": 136
-    },
-    "figure_blocks": [
-      "doc_id=afs-ss-en page=4 id=p4-f1 kind=dimension",
-      "doc_id=afs-ss-en page=4 id=p4-f3 kind=dimension",
-      "doc_id=afs-ss-en page=5 id=p5-f1 kind=dimension",
-      "doc_id=afs-ss-en page=6 id=p6-f2 kind=dimension",
-      "doc_id=afs-ss-en page=6 id=p6-f3 kind=dimension",
-      "doc_id=afs-ss-en page=7 id=p7-f1 kind=other",
-      "doc_id=afs-ss-en page=9 id=p9-f1 kind=wiring",
-      "doc_id=afs-ss-en page=10 id=p10-f1 kind=wiring",
-      "doc_id=afs-ss-en page=11 id=p11-f1 kind=wiring",
-      "doc_id=afs-ss-en page=12 id=p12-f1 kind=wiring",
-      "doc_id=dev-ss page=2 id=p2-f1 kind=dimension",
-      "doc_id=dev-um-en page=5 id=p5-f1 kind=other",
-      "doc_id=dev-um-zh page=5 id=p5-f1 kind=other",
-      "doc_id=ev-ss-en page=6 id=p6-f1 kind=other",
-      "doc_id=ev-ss-en page=19 id=p19-f1 kind=dimension",
-      "doc_id=ev-ss-en page=20 id=p20-f1 kind=other",
-      "doc_id=ev-ss-zh page=4 id=p4-f1 kind=dimension",
-      "doc_id=ev-ss-zh page=4 id=p4-f2 kind=dimension",
-      "doc_id=ev-ss-zh page=5 id=p5-f1 kind=other",
-      "doc_id=ev-ss-zh page=12 id=p12-f1 kind=other",
-      "doc_id=ev-ss-zh page=13 id=p13-f2 kind=dimension",
-      "doc_id=ev-ss-zh page=13 id=p13-f5 kind=dimension",
-      "doc_id=ev-um page=5 id=p5-f1 kind=other",
-      "doc_id=ev-um page=9 id=p9-f2 kind=other",
-      "doc_id=ev-um page=9 id=p9-f9 kind=wiring",
-      "doc_id=ev-um page=9 id=p9-f10 kind=wiring",
-      "doc_id=ev-um page=11 id=p11-f1 kind=wiring",
-      "doc_id=ev-um page=11 id=p11-f2 kind=wiring",
-      "doc_id=ev-um page=39 id=p39-f1 kind=other",
-      "doc_id=ev-um page=55 id=p55-f2 kind=other",
-      "doc_id=oms1-ss page=4 id=p4-f2 kind=other",
-      "doc_id=oms1-ss page=5 id=p5-f3 kind=other",
-      "doc_id=oms2-ss page=4 id=p4-f1 kind=dimension",
-      "doc_id=oms2-ss page=5 id=p5-f2 kind=other",
-      "doc_id=oms2-ss page=6 id=p6-f2 kind=wiring"
-    ]
-  },
-  "changes": {
-    "new_pdo": [
-      [
-        "canopen-en",
-        138
-      ],
-      [
-        "canopen-en",
-        139
-      ],
-      [
-        "canopen-en",
-        140
-      ],
-      [
-        "canopen-zh",
-        51
-      ],
-      [
-        "canopen-zh",
-        72
-      ],
-      [
-        "canopen-zh",
-        84
-      ],
-      [
-        "canopen-zh",
-        132
-      ],
-      [
-        "canopen-zh",
-        133
-      ],
-      [
-        "canopen-zh",
-        134
-      ],
-      [
-        "cia402",
-        40
-      ],
-      [
-        "cia402",
-        41
-      ],
-      [
-        "cia402",
-        42
-      ],
-      [
-        "lc1-com",
-        52
-      ],
-      [
-        "lc1-com",
-        56
-      ],
-      [
-        "lc1-com",
-        57
-      ]
-    ],
-    "new_dip": [
-      [
-        "afs-ss-en",
-        25
-      ],
-      [
-        "bvp-com-en",
-        36
-      ],
-      [
-        "bvp-com-zh",
-        35
-      ],
-      [
-        "dev-com-en",
-        35
-      ],
-      [
-        "dev-com-zh",
-        35
-      ],
-      [
-        "ev-ss-en",
-        13
-      ],
-      [
-        "ev-um",
-        6
-      ],
-      [
-        "ev-um",
-        155
-      ],
-      [
-        "lc1-com",
-        36
-      ]
-    ],
-    "rows_only": [
-      [
-        "dev-um-en",
-        5
-      ],
-      [
-        "dev-um-zh",
-        4
-      ],
-      [
-        "ev-com-en",
-        0
-      ],
-      [
-        "ev-ss-en",
-        5
-      ],
-      [
-        "ev-ss-en",
-        30
-      ],
-      [
-        "ev-ss-en",
-        31
-      ],
-      [
-        "ev-ss-zh",
-        5
-      ],
-      [
-        "ev-ss-zh",
-        10
-      ],
-      [
-        "ev-ss-zh",
-        19
-      ],
-      [
-        "ev-ss-zh",
-        20
-      ],
-      [
-        "ev-ss-zh",
-        21
-      ]
-    ],
-    "removed": [
-      [
-        "bvp-com-en",
-        8
-      ],
-      [
-        "bvp-com-en",
-        9
-      ],
-      [
-        "bvp-com-en",
-        11
-      ],
-      [
-        "bvp-com-en",
-        12
-      ],
-      [
-        "bvp-com-en",
-        14
-      ],
-      [
-        "bvp-com-en",
-        15
-      ],
-      [
-        "bvp-com-en",
-        17
-      ],
-      [
-        "bvp-com-en",
-        18
-      ],
-      [
-        "bvp-com-en",
-        43
-      ],
-      [
-        "bvp-com-en",
-        44
-      ],
-      [
-        "bvp-com-en",
-        45
-      ],
-      [
-        "bvp-com-en",
-        46
-      ],
-      [
-        "bvp-com-en",
-        47
-      ],
-      [
-        "bvp-com-en",
-        48
-      ],
-      [
-        "bvp-com-en",
-        49
-      ],
-      [
-        "bvp-com-en",
-        50
-      ],
-      [
-        "bvp-com-en",
-        51
-      ],
-      [
-        "bvp-com-en",
-        60
-      ],
-      [
-        "bvp-com-en",
-        61
-      ],
-      [
-        "bvp-com-en",
-        62
-      ],
-      [
-        "bvp-com-en",
-        63
-      ],
-      [
-        "bvp-com-en",
-        64
-      ],
-      [
-        "bvp-com-en",
-        65
-      ],
-      [
-        "dev-com-en",
-        8
-      ],
-      [
-        "dev-com-en",
-        9
-      ],
-      [
-        "dev-com-en",
-        11
-      ],
-      [
-        "dev-com-en",
-        12
-      ],
-      [
-        "dev-com-en",
-        14
-      ],
-      [
-        "dev-com-en",
-        15
-      ],
-      [
-        "dev-com-en",
-        17
-      ],
-      [
-        "dev-com-en",
-        18
-      ],
-      [
-        "dev-com-en",
-        42
-      ],
-      [
-        "dev-com-en",
-        43
-      ],
-      [
-        "dev-com-en",
-        44
-      ],
-      [
-        "dev-com-en",
-        45
-      ],
-      [
-        "dev-com-en",
-        46
-      ],
-      [
-        "dev-com-en",
-        47
-      ],
-      [
-        "dev-com-en",
-        48
-      ],
-      [
-        "dev-com-en",
-        49
-      ],
-      [
-        "dev-com-en",
-        50
-      ],
-      [
-        "dev-com-en",
-        59
-      ],
-      [
-        "dev-com-en",
-        60
-      ],
-      [
-        "dev-com-en",
-        61
-      ],
-      [
-        "dev-com-en",
-        62
-      ],
-      [
-        "dev-com-en",
-        63
-      ],
-      [
-        "dev-com-en",
-        64
-      ],
-      [
-        "ev-com-en",
-        9
-      ],
-      [
-        "ev-com-en",
-        10
-      ],
-      [
-        "ev-com-en",
-        11
-      ],
-      [
-        "ev-com-en",
-        12
-      ],
-      [
-        "ev-com-en",
-        14
-      ],
-      [
-        "ev-com-en",
-        15
-      ],
-      [
-        "ev-com-en",
-        17
-      ],
-      [
-        "ev-com-en",
-        18
-      ],
-      [
-        "ev-com-en",
-        20
-      ],
-      [
-        "ev-com-en",
-        21
-      ],
-      [
-        "ev-com-en",
-        48
-      ],
-      [
-        "ev-com-en",
-        49
-      ],
-      [
-        "ev-com-en",
-        50
-      ],
-      [
-        "ev-com-en",
-        51
-      ],
-      [
-        "ev-com-en",
-        52
-      ],
-      [
-        "ev-com-en",
-        53
-      ],
-      [
-        "ev-com-en",
-        54
-      ],
-      [
-        "ev-com-en",
-        55
-      ],
-      [
-        "ev-com-en",
-        56
-      ],
-      [
-        "ev-com-en",
-        64
-      ],
-      [
-        "ev-com-en",
-        65
-      ],
-      [
-        "ev-com-en",
-        66
-      ],
-      [
-        "ev-com-en",
-        67
-      ],
-      [
-        "ev-com-en",
-        68
-      ],
-      [
-        "ev-com-en",
-        69
-      ]
-    ]
-  },
-  "tests": [
-    {
-      "before": {
-        "summary": "63 failed, 1035 passed, 3 skipped, 20 errors, 743 subtests passed in 152.06s (0:02:32)",
-        "failures": [
-          "ERROR demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12",
-          "ERROR demo/test_demo.py::TestDemo::test_ask_no_product_returns_clarify",
-          "ERROR demo/test_demo.py::TestDemo::test_ask_overlong_question_refused",
-          "ERROR demo/test_demo.py::TestDemo::test_clarify_followup_always_joins_the_reply",
-          "ERROR demo/test_demo.py::TestDemo::test_general_mode_matches_the_default_path",
-          "ERROR demo/test_demo.py::TestDemo::test_get_routes",
-          "ERROR demo/test_demo.py::TestDemo::test_inferred_followup_joins_only_a_product_and_filler",
-          "ERROR demo/test_demo.py::TestDemo::test_inferred_followup_with_a_new_question_does_not_join",
-          "ERROR demo/test_demo.py::TestDemo::test_real_path",
-          "ERROR demo/test_demo.py::TestDemo::test_reason_environment_still_forces_reasoning_for_general_requests",
-          "ERROR demo/test_demo.py::TestDemo::test_replay_llm",
-          "ERROR demo/test_demo.py::TestDemo::test_resolved_pending_question_is_length_checked",
-          "ERROR demo/test_demo.py::TestDemo::test_retrieval_markers_do_not_leak_between_requests",
-          "ERROR demo/test_demo.py::TestDemo::test_think_mode_keeps_operator_enabled_thinking",
-          "ERROR demo/test_demo.py::TestDemo::test_think_mode_routes_to_reason_with_graph2_for_one_request",
-          "ERROR eval/run2/test_s5.py",
-          "ERROR test_answer_check.py",
-          "ERROR test_llm1.py",
-          "ERROR test_package.py",
-          "ERROR test_package2.py",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_ablation_removes_only_neighbouring_line_path",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_numeric_screen_preserves_sign_and_equates_hex",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_other_acceptance_paths_survive_ablation",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_prose_supplement_is_not_a_different_table_row",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_rejections_are_preserved",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_row_association_and_split_row_continuation",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_sealed_exception_never_emits_input_details",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_twins_require_same_product_and_two_languages",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_dc24v_still_requires_numeric_support",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_different_tables_and_header_rows_stay_allowed",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_full_recheck_applies_losses_and_equal_count_swap",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_hex_and_equal_hex_fallback_remain",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_identifier_digits_are_not_numbers",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_page_break_repeated_header_continues_table",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_prose_quote_can_borrow_other_table_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_logical_row_across_pages_is_allowed",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_across_chunks_cannot_supply_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_other_row_cannot_supply_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_x5_does_not_need_other_row_voltage",
-          "FAILED eval/fact3/test_fact3.py::PublicRegression::test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim",
-          "FAILED eval/fact4/test_tools.py::test_current_corpus_counts",
-          "FAILED eval/flow1/test_flow1.py::TestSealedSets::test_run_refuses_a_missing_file_before_the_engine_loads_and_sets_needs_flow",
-          "FAILED eval/proto_nonanswer/test_proto_f2.py::F2::test_differs_on_named_only",
-          "FAILED eval/proto_nonanswer/test_proto_f3.py::F3::test_off_product_off",
-          "FAILED test_llm1_host.py::test_cmd_pack_check_v6_needs_the_committed_freeze",
-          "FAILED test_llm1_host.py::test_estimate_bounds_from_id_requests",
-          "FAILED test_llm1_host.py::test_estimate_upper_bound",
-          "FAILED test_llm1_host.py::test_estimate_v6_guarded_with_bounds",
-          "FAILED test_llm1_host.py::test_keys_match_llm1",
-          "FAILED test_llm1_host.py::test_latency_wiring_with_stubs",
-          "FAILED test_llm1_host.py::test_v6_paths_match_llm1",
-          "FAILED test_lookup.py::Eligible::test_file_reproduces",
-          "FAILED test_lookup.py::Item7::test_a",
-          "FAILED test_lookup.py::Item7::test_b",
-          "FAILED test_lookup.py::Item7::test_c",
-          "FAILED test_lookup.py::Item7::test_clean",
-          "FAILED test_lookup.py::Item7::test_d",
-          "FAILED test_lookup.py::Item7::test_f",
-          "FAILED test_lookup.py::Item7::test_g_stale_load",
-          "FAILED test_lookup.py::Item7::test_stored_index_matches_rebuild",
-          "FAILED test_lookup.py::Matching::test_area_rows_never_match",
-          "FAILED test_lookup.py::Matching::test_labels_and_no_derived_number",
-          "FAILED test_lookup.py::Matching::test_no_record",
-          "FAILED test_lookup.py::Matching::test_order_cia402_overview_first",
-          "FAILED test_lookup.py::Matching::test_range_only_without_exact",
-          "FAILED test_lookup.py::Matching::test_round_robin_and_caps",
-          "FAILED test_lookup.py::Matching::test_value_conflict_6071",
-          "FAILED test_lookup.py::Parser::test_context_rows_and_area_rows",
-          "FAILED test_lookup.py::Parser::test_continued_table_cites_own_chunk",
-          "FAILED test_lookup.py::Parser::test_ellipsis_not_expanded",
-          "FAILED test_lookup.py::Parser::test_escaped_pipe_kept",
-          "FAILED test_lookup.py::Parser::test_lookup11_merged_header_split",
-          "FAILED test_lookup.py::Parser::test_merged_cell_value_cells_whole",
-          "FAILED test_lookup.py::Parser::test_overlap_dedupe",
-          "FAILED test_lookup.py::Sealed::test_no_sealed_path",
-          "FAILED test_lookup.py::SpotSample::test_strata_and_merged",
-          "FAILED test_verify_v3.py::test_fig_block_id_and_shape",
-          "FAILED test_verify_v3.py::test_fig_near_miss_values",
-          "FAILED test_verify_v3.py::test_planted_fig_block",
-          "FAILED test_verify_v3.py::test_planted_table_cell",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[bvp]",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[dev]",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[ev]"
-        ]
-      },
-      "after": {
-        "summary": "64 failed, 1045 passed, 3 skipped, 20 errors, 743 subtests passed in 149.98s (0:02:29)",
-        "failures": [
-          "ERROR demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12",
-          "ERROR demo/test_demo.py::TestDemo::test_ask_no_product_returns_clarify",
-          "ERROR demo/test_demo.py::TestDemo::test_ask_overlong_question_refused",
-          "ERROR demo/test_demo.py::TestDemo::test_clarify_followup_always_joins_the_reply",
-          "ERROR demo/test_demo.py::TestDemo::test_general_mode_matches_the_default_path",
-          "ERROR demo/test_demo.py::TestDemo::test_get_routes",
-          "ERROR demo/test_demo.py::TestDemo::test_inferred_followup_joins_only_a_product_and_filler",
-          "ERROR demo/test_demo.py::TestDemo::test_inferred_followup_with_a_new_question_does_not_join",
-          "ERROR demo/test_demo.py::TestDemo::test_real_path",
-          "ERROR demo/test_demo.py::TestDemo::test_reason_environment_still_forces_reasoning_for_general_requests",
-          "ERROR demo/test_demo.py::TestDemo::test_replay_llm",
-          "ERROR demo/test_demo.py::TestDemo::test_resolved_pending_question_is_length_checked",
-          "ERROR demo/test_demo.py::TestDemo::test_retrieval_markers_do_not_leak_between_requests",
-          "ERROR demo/test_demo.py::TestDemo::test_think_mode_keeps_operator_enabled_thinking",
-          "ERROR demo/test_demo.py::TestDemo::test_think_mode_routes_to_reason_with_graph2_for_one_request",
-          "ERROR eval/run2/test_s5.py",
-          "ERROR test_answer_check.py",
-          "ERROR test_llm1.py",
-          "ERROR test_package.py",
-          "ERROR test_package2.py",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_ablation_removes_only_neighbouring_line_path",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_numeric_screen_preserves_sign_and_equates_hex",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_other_acceptance_paths_survive_ablation",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_prose_supplement_is_not_a_different_table_row",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_rejections_are_preserved",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_row_association_and_split_row_continuation",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_sealed_exception_never_emits_input_details",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_twins_require_same_product_and_two_languages",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_dc24v_still_requires_numeric_support",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_different_tables_and_header_rows_stay_allowed",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_full_recheck_applies_losses_and_equal_count_swap",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_hex_and_equal_hex_fallback_remain",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_identifier_digits_are_not_numbers",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_page_break_repeated_header_continues_table",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_prose_quote_can_borrow_other_table_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_logical_row_across_pages_is_allowed",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_across_chunks_cannot_supply_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_other_row_cannot_supply_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_x5_does_not_need_other_row_voltage",
-          "FAILED eval/fact3/test_fact3.py::PublicRegression::test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim",
-          "FAILED eval/fact4/test_tools.py::test_current_corpus_counts",
-          "FAILED eval/flow1/test_flow1.py::TestSealedSets::test_run_refuses_a_missing_file_before_the_engine_loads_and_sets_needs_flow",
-          "FAILED eval/proto_nonanswer/test_proto_f2.py::F2::test_differs_on_named_only",
-          "FAILED eval/proto_nonanswer/test_proto_f3.py::F3::test_off_product_off",
-          "FAILED test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch",
-          "FAILED test_llm1_host.py::test_cmd_pack_check_v6_needs_the_committed_freeze",
-          "FAILED test_llm1_host.py::test_estimate_bounds_from_id_requests",
-          "FAILED test_llm1_host.py::test_estimate_upper_bound",
-          "FAILED test_llm1_host.py::test_estimate_v6_guarded_with_bounds",
-          "FAILED test_llm1_host.py::test_keys_match_llm1",
-          "FAILED test_llm1_host.py::test_latency_wiring_with_stubs",
-          "FAILED test_llm1_host.py::test_v6_paths_match_llm1",
-          "FAILED test_lookup.py::Eligible::test_file_reproduces",
-          "FAILED test_lookup.py::Item7::test_a",
-          "FAILED test_lookup.py::Item7::test_b",
-          "FAILED test_lookup.py::Item7::test_c",
-          "FAILED test_lookup.py::Item7::test_clean",
-          "FAILED test_lookup.py::Item7::test_d",
-          "FAILED test_lookup.py::Item7::test_f",
-          "FAILED test_lookup.py::Item7::test_g_stale_load",
-          "FAILED test_lookup.py::Item7::test_stored_index_matches_rebuild",
-          "FAILED test_lookup.py::Matching::test_area_rows_never_match",
-          "FAILED test_lookup.py::Matching::test_labels_and_no_derived_number",
-          "FAILED test_lookup.py::Matching::test_no_record",
-          "FAILED test_lookup.py::Matching::test_order_cia402_overview_first",
-          "FAILED test_lookup.py::Matching::test_range_only_without_exact",
-          "FAILED test_lookup.py::Matching::test_round_robin_and_caps",
-          "FAILED test_lookup.py::Matching::test_value_conflict_6071",
-          "FAILED test_lookup.py::Parser::test_context_rows_and_area_rows",
-          "FAILED test_lookup.py::Parser::test_continued_table_cites_own_chunk",
-          "FAILED test_lookup.py::Parser::test_ellipsis_not_expanded",
-          "FAILED test_lookup.py::Parser::test_escaped_pipe_kept",
-          "FAILED test_lookup.py::Parser::test_lookup11_merged_header_split",
-          "FAILED test_lookup.py::Parser::test_merged_cell_value_cells_whole",
-          "FAILED test_lookup.py::Parser::test_overlap_dedupe",
-          "FAILED test_lookup.py::Sealed::test_no_sealed_path",
-          "FAILED test_lookup.py::SpotSample::test_strata_and_merged",
-          "FAILED test_verify_v3.py::test_fig_block_id_and_shape",
-          "FAILED test_verify_v3.py::test_fig_near_miss_values",
-          "FAILED test_verify_v3.py::test_planted_fig_block",
-          "FAILED test_verify_v3.py::test_planted_table_cell",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[bvp]",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[dev]",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[ev]"
-        ]
-      },
-      "added": [
-        "FAILED test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch"
-      ],
-      "gone": []
     },
     {
-      "before": {
-        "summary": "63 failed, 1035 passed, 3 skipped, 20 errors, 743 subtests passed in 150.67s (0:02:30)",
-        "failures": [
-          "ERROR demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12",
-          "ERROR demo/test_demo.py::TestDemo::test_ask_no_product_returns_clarify",
-          "ERROR demo/test_demo.py::TestDemo::test_ask_overlong_question_refused",
-          "ERROR demo/test_demo.py::TestDemo::test_clarify_followup_always_joins_the_reply",
-          "ERROR demo/test_demo.py::TestDemo::test_general_mode_matches_the_default_path",
-          "ERROR demo/test_demo.py::TestDemo::test_get_routes",
-          "ERROR demo/test_demo.py::TestDemo::test_inferred_followup_joins_only_a_product_and_filler",
-          "ERROR demo/test_demo.py::TestDemo::test_inferred_followup_with_a_new_question_does_not_join",
-          "ERROR demo/test_demo.py::TestDemo::test_real_path",
-          "ERROR demo/test_demo.py::TestDemo::test_reason_environment_still_forces_reasoning_for_general_requests",
-          "ERROR demo/test_demo.py::TestDemo::test_replay_llm",
-          "ERROR demo/test_demo.py::TestDemo::test_resolved_pending_question_is_length_checked",
-          "ERROR demo/test_demo.py::TestDemo::test_retrieval_markers_do_not_leak_between_requests",
-          "ERROR demo/test_demo.py::TestDemo::test_think_mode_keeps_operator_enabled_thinking",
-          "ERROR demo/test_demo.py::TestDemo::test_think_mode_routes_to_reason_with_graph2_for_one_request",
-          "ERROR eval/run2/test_s5.py",
-          "ERROR test_answer_check.py",
-          "ERROR test_llm1.py",
-          "ERROR test_package.py",
-          "ERROR test_package2.py",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_ablation_removes_only_neighbouring_line_path",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_numeric_screen_preserves_sign_and_equates_hex",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_other_acceptance_paths_survive_ablation",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_prose_supplement_is_not_a_different_table_row",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_rejections_are_preserved",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_row_association_and_split_row_continuation",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_sealed_exception_never_emits_input_details",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_twins_require_same_product_and_two_languages",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_dc24v_still_requires_numeric_support",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_different_tables_and_header_rows_stay_allowed",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_full_recheck_applies_losses_and_equal_count_swap",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_hex_and_equal_hex_fallback_remain",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_identifier_digits_are_not_numbers",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_page_break_repeated_header_continues_table",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_prose_quote_can_borrow_other_table_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_logical_row_across_pages_is_allowed",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_across_chunks_cannot_supply_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_other_row_cannot_supply_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_x5_does_not_need_other_row_voltage",
-          "FAILED eval/fact3/test_fact3.py::PublicRegression::test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim",
-          "FAILED eval/fact4/test_tools.py::test_current_corpus_counts",
-          "FAILED eval/flow1/test_flow1.py::TestSealedSets::test_run_refuses_a_missing_file_before_the_engine_loads_and_sets_needs_flow",
-          "FAILED eval/proto_nonanswer/test_proto_f2.py::F2::test_differs_on_named_only",
-          "FAILED eval/proto_nonanswer/test_proto_f3.py::F3::test_off_product_off",
-          "FAILED test_llm1_host.py::test_cmd_pack_check_v6_needs_the_committed_freeze",
-          "FAILED test_llm1_host.py::test_estimate_bounds_from_id_requests",
-          "FAILED test_llm1_host.py::test_estimate_upper_bound",
-          "FAILED test_llm1_host.py::test_estimate_v6_guarded_with_bounds",
-          "FAILED test_llm1_host.py::test_keys_match_llm1",
-          "FAILED test_llm1_host.py::test_latency_wiring_with_stubs",
-          "FAILED test_llm1_host.py::test_v6_paths_match_llm1",
-          "FAILED test_lookup.py::Eligible::test_file_reproduces",
-          "FAILED test_lookup.py::Item7::test_a",
-          "FAILED test_lookup.py::Item7::test_b",
-          "FAILED test_lookup.py::Item7::test_c",
-          "FAILED test_lookup.py::Item7::test_clean",
-          "FAILED test_lookup.py::Item7::test_d",
-          "FAILED test_lookup.py::Item7::test_f",
-          "FAILED test_lookup.py::Item7::test_g_stale_load",
-          "FAILED test_lookup.py::Item7::test_stored_index_matches_rebuild",
-          "FAILED test_lookup.py::Matching::test_area_rows_never_match",
-          "FAILED test_lookup.py::Matching::test_labels_and_no_derived_number",
-          "FAILED test_lookup.py::Matching::test_no_record",
-          "FAILED test_lookup.py::Matching::test_order_cia402_overview_first",
-          "FAILED test_lookup.py::Matching::test_range_only_without_exact",
-          "FAILED test_lookup.py::Matching::test_round_robin_and_caps",
-          "FAILED test_lookup.py::Matching::test_value_conflict_6071",
-          "FAILED test_lookup.py::Parser::test_context_rows_and_area_rows",
-          "FAILED test_lookup.py::Parser::test_continued_table_cites_own_chunk",
-          "FAILED test_lookup.py::Parser::test_ellipsis_not_expanded",
-          "FAILED test_lookup.py::Parser::test_escaped_pipe_kept",
-          "FAILED test_lookup.py::Parser::test_lookup11_merged_header_split",
-          "FAILED test_lookup.py::Parser::test_merged_cell_value_cells_whole",
-          "FAILED test_lookup.py::Parser::test_overlap_dedupe",
-          "FAILED test_lookup.py::Sealed::test_no_sealed_path",
-          "FAILED test_lookup.py::SpotSample::test_strata_and_merged",
-          "FAILED test_verify_v3.py::test_fig_block_id_and_shape",
-          "FAILED test_verify_v3.py::test_fig_near_miss_values",
-          "FAILED test_verify_v3.py::test_planted_fig_block",
-          "FAILED test_verify_v3.py::test_planted_table_cell",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[bvp]",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[dev]",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[ev]"
+      "doc_id": "ev-ss-en",
+      "table": 27,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "CN6 Feedback Connector",
+        "rules": [
+          "note"
+        ],
+        "station": []
+      }
+    },
+    {
+      "doc_id": "ev-ss-zh",
+      "table": 19,
+      "kind": "改列或改類",
+      "v3": {
+        "title": "輸入內部 5V SINK 連接(低電平作動)",
+        "rules": [],
+        "station": [
+          441,
+          442
         ]
       },
-      "after": {
-        "summary": "63 failed, 1046 passed, 3 skipped, 20 errors, 743 subtests passed in 151.11s (0:02:31)",
-        "failures": [
-          "ERROR demo/test_demo.py::TestDemo::test_ask_dev_pass_question_matches_run12",
-          "ERROR demo/test_demo.py::TestDemo::test_ask_no_product_returns_clarify",
-          "ERROR demo/test_demo.py::TestDemo::test_ask_overlong_question_refused",
-          "ERROR demo/test_demo.py::TestDemo::test_clarify_followup_always_joins_the_reply",
-          "ERROR demo/test_demo.py::TestDemo::test_general_mode_matches_the_default_path",
-          "ERROR demo/test_demo.py::TestDemo::test_get_routes",
-          "ERROR demo/test_demo.py::TestDemo::test_inferred_followup_joins_only_a_product_and_filler",
-          "ERROR demo/test_demo.py::TestDemo::test_inferred_followup_with_a_new_question_does_not_join",
-          "ERROR demo/test_demo.py::TestDemo::test_real_path",
-          "ERROR demo/test_demo.py::TestDemo::test_reason_environment_still_forces_reasoning_for_general_requests",
-          "ERROR demo/test_demo.py::TestDemo::test_replay_llm",
-          "ERROR demo/test_demo.py::TestDemo::test_resolved_pending_question_is_length_checked",
-          "ERROR demo/test_demo.py::TestDemo::test_retrieval_markers_do_not_leak_between_requests",
-          "ERROR demo/test_demo.py::TestDemo::test_think_mode_keeps_operator_enabled_thinking",
-          "ERROR demo/test_demo.py::TestDemo::test_think_mode_routes_to_reason_with_graph2_for_one_request",
-          "ERROR eval/run2/test_s5.py",
-          "ERROR test_answer_check.py",
-          "ERROR test_llm1.py",
-          "ERROR test_package.py",
-          "ERROR test_package2.py",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_ablation_removes_only_neighbouring_line_path",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_numeric_screen_preserves_sign_and_equates_hex",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_other_acceptance_paths_survive_ablation",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_prose_supplement_is_not_a_different_table_row",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_rejections_are_preserved",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_row_association_and_split_row_continuation",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_sealed_exception_never_emits_input_details",
-          "FAILED eval/fact2/test_count_errors.py::OfflineCounter::test_twins_require_same_product_and_two_languages",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_dc24v_still_requires_numeric_support",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_different_tables_and_header_rows_stay_allowed",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_full_recheck_applies_losses_and_equal_count_swap",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_hex_and_equal_hex_fallback_remain",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_identifier_digits_are_not_numbers",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_page_break_repeated_header_continues_table",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_prose_quote_can_borrow_other_table_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_logical_row_across_pages_is_allowed",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_across_chunks_cannot_supply_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_same_table_other_row_cannot_supply_number",
-          "FAILED eval/fact3/test_fact3.py::Evidence::test_x5_does_not_need_other_row_voltage",
-          "FAILED eval/fact3/test_fact3.py::PublicRegression::test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim",
-          "FAILED eval/fact4/test_tools.py::test_current_corpus_counts",
-          "FAILED eval/flow1/test_flow1.py::TestSealedSets::test_run_refuses_a_missing_file_before_the_engine_loads_and_sets_needs_flow",
-          "FAILED eval/proto_nonanswer/test_proto_f2.py::F2::test_differs_on_named_only",
-          "FAILED eval/proto_nonanswer/test_proto_f3.py::F3::test_off_product_off",
-          "FAILED test_llm1_host.py::test_cmd_pack_check_v6_needs_the_committed_freeze",
-          "FAILED test_llm1_host.py::test_estimate_bounds_from_id_requests",
-          "FAILED test_llm1_host.py::test_estimate_upper_bound",
-          "FAILED test_llm1_host.py::test_estimate_v6_guarded_with_bounds",
-          "FAILED test_llm1_host.py::test_keys_match_llm1",
-          "FAILED test_llm1_host.py::test_latency_wiring_with_stubs",
-          "FAILED test_llm1_host.py::test_v6_paths_match_llm1",
-          "FAILED test_lookup.py::Eligible::test_file_reproduces",
-          "FAILED test_lookup.py::Item7::test_a",
-          "FAILED test_lookup.py::Item7::test_b",
-          "FAILED test_lookup.py::Item7::test_c",
-          "FAILED test_lookup.py::Item7::test_clean",
-          "FAILED test_lookup.py::Item7::test_d",
-          "FAILED test_lookup.py::Item7::test_f",
-          "FAILED test_lookup.py::Item7::test_g_stale_load",
-          "FAILED test_lookup.py::Item7::test_stored_index_matches_rebuild",
-          "FAILED test_lookup.py::Matching::test_area_rows_never_match",
-          "FAILED test_lookup.py::Matching::test_labels_and_no_derived_number",
-          "FAILED test_lookup.py::Matching::test_no_record",
-          "FAILED test_lookup.py::Matching::test_order_cia402_overview_first",
-          "FAILED test_lookup.py::Matching::test_range_only_without_exact",
-          "FAILED test_lookup.py::Matching::test_round_robin_and_caps",
-          "FAILED test_lookup.py::Matching::test_value_conflict_6071",
-          "FAILED test_lookup.py::Parser::test_context_rows_and_area_rows",
-          "FAILED test_lookup.py::Parser::test_continued_table_cites_own_chunk",
-          "FAILED test_lookup.py::Parser::test_ellipsis_not_expanded",
-          "FAILED test_lookup.py::Parser::test_escaped_pipe_kept",
-          "FAILED test_lookup.py::Parser::test_lookup11_merged_header_split",
-          "FAILED test_lookup.py::Parser::test_merged_cell_value_cells_whole",
-          "FAILED test_lookup.py::Parser::test_overlap_dedupe",
-          "FAILED test_lookup.py::Sealed::test_no_sealed_path",
-          "FAILED test_lookup.py::SpotSample::test_strata_and_merged",
-          "FAILED test_verify_v3.py::test_fig_block_id_and_shape",
-          "FAILED test_verify_v3.py::test_fig_near_miss_values",
-          "FAILED test_verify_v3.py::test_planted_fig_block",
-          "FAILED test_verify_v3.py::test_planted_table_cell",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[bvp]",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[dev]",
-          "FAILED test_verify_v3.py::test_regression_v2_sources[ev]"
+      "v4": {
+        "title": "輸入內部 5V SINK 連接(低電平作動)",
+        "rules": [],
+        "station": [
+          441
+        ]
+      }
+    },
+    {
+      "doc_id": "ev-ss-zh",
+      "table": 20,
+      "kind": "改列或改類",
+      "v3": {
+        "title": "輸入外部電源 SOURCE 連接",
+        "rules": [],
+        "station": [
+          512,
+          513
         ]
       },
-      "added": [],
-      "gone": []
+      "v4": {
+        "title": "輸入外部電源 SOURCE 連接",
+        "rules": [],
+        "station": [
+          512
+        ]
+      }
+    },
+    {
+      "doc_id": "ev-um",
+      "table": 5,
+      "kind": "新增",
+      "v3": null,
+      "v4": {
+        "title": "機種標示說明",
+        "rules": [
+          "note"
+        ],
+        "station": []
+      }
+    },
+    {
+      "doc_id": "ev-um",
+      "table": 155,
+      "kind": "移出",
+      "v3": {
+        "title": "附錄 E.00 的差異說明",
+        "rules": [],
+        "station": [
+          3974,
+          3975
+        ]
+      },
+      "v4": null
     }
   ],
+  "tests": [],
   "switches_off": {
     "as_stored": {
       "exact": 728,
@@ -34990,5 +32892,8 @@
       "g3d-011"
     ]
   },
-  "off_registered": []
+  "off_line": [
+    "stored F8 未達過關線",
+    "combined F8 未達過關線"
+  ]
 }
