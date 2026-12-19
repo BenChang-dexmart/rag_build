@@ -550,3 +550,30 @@ FAILED test_verify_v3.py::test_regression_v2_sources[bvp]
 FAILED test_verify_v3.py::test_regression_v2_sources[dev]
 FAILED test_verify_v3.py::test_regression_v2_sources[ev]
 ```
+
+## v4 管線驗證
+
+2026-12-19，規格 `docs/briefs/2026-12-19/fable-h1d.md` 5.2。本段寫於名單凍結前，寫的時候上方是 v3（578ff13）的帳。 這裡用的是由 `h1d-expected.json` 轉成的假判定，只驗證工具，不是看圖結果；全部是 CPU 離線重放，沒有真主機結果。假名單與它建的登記冊已移除，`hr_registry.json` 仍是 v3：`hr.load()` 現在只收 v4，所以正式名單建好以前，`DEXRAG_HR=1` 會拒絕啟動。
+
+|派工單項目|結果|
+|---|---|
+|1 先寫測試|改 `build_hr.py`、`hr.py` 之前跑 `test_h1.py`：29 個全部在準備階段報錯（還沒有 v4 建置函式）；改完 29 個全過|
+|2 看圖包|564 頁（母體 520、延伸 44）、1,021 張表、其餘 215 頁，與 `h1d-pages.json` 相同；16 份，每份 15–39 頁；圖 596 張（其中 32 張是這 564 頁以外、跨頁表的其他頁）|
+|3 假名單登記冊|81 張、1,910／12,309 列；pdo 46、note 14、dip 整張 9、dip 只列列 18 張 33 列；重建兩次逐位元相同|
+|3 存檔設定|F1 64；F7 4（dd-004、dl-022、mvp3-052、mvp3-144）；F8 589；gold 在名單的轉人工 60|
+|3 合併設定|F1 64；F7、F8 與存檔相同；gold 在名單的轉人工 60|
+|4 v3 重建|`--version 3` 與 578ff13 的 `hr_registry.json` 逐位元相同|
+|5 重放|`DEXRAG_EVCTX=1`、HR 與 EVQUOTE 關：exact 728、fact_exact 716|
+|6 非 deploy 測試|改動前 63 failed, 1046 passed, 3 skipped, 20 errors, 743 subtests passed in 163.04s (0:02:43)；改動後第 1 輪 64 failed, 1057 passed, 3 skipped, 20 errors, 743 subtests passed in 166.76s (0:02:46)；第 2 輪 63 failed, 1058 passed, 3 skipped, 20 errors, 743 subtests passed in 166.31s (0:02:46)|
+
+第 1 輪多一個失敗 `test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch`（4 秒牆鐘期限，上面「測試」段已記載時好時壞）；單獨跑 3 次都通過。
+
+與規格不同：
+
+- 規格寫「564 頁上開始的 1,021 張表」。實際上在這些頁開始的是 1,012 張，另外 9 張從前一頁（其餘頁）開始、延續進來：canopen-en 107、112，canopen-zh 111，dev-ss 2，dev-um-zh 23，ev-com-en 61，lc1-com 31，m1-ss 2，m1-um-zh 16。這 9 張列在它們進入這 564 頁的第一頁。表的其他頁不在同一份時，附 `more_images`。
+- `WIDE`、`FRAME` 從 `measure.py` 移到 `view.py`：`measure.py` 一載入就要 v4 登記冊，建名單前還沒有。
+- 兩份判定比對時不看 pdo 的 a–d 字母；列出全部資料列視同 `all`。
+- 重評包用服務實際送出的回覆，所以 do-017 以只附一張表的版本進包。
+- `measure.py` 加 `--out`；`view.py` 加 `--dir`、`--list`，驗證用的假檔不寫進工作樹。
+- 影響：`eval/k1/measure.py` 不論開關都呼叫 `hr.load()`，正式 v4 登記冊建好以前不能執行（讀程式得知，沒有實跑；沒有改它）。
+- 看圖包裡的圖檔路徑是這個 worktree 的絕對路徑；圖不進版控，搬移後要重跑 `view.py pack`。

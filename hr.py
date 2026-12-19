@@ -9,7 +9,7 @@ import mvp4
 
 ROOT = Path(__file__).parent
 SRC = ROOT/'corpus_v3/src'
-VERSION = 3  # the registry version served (build_hr.py)
+VERSION = 4  # the registry version served (build_hr.py)
 NAMES = {'dip': ('撥碼與站號','DIP switches and node IDs'),
          'pdo': ('PDO 映射','PDO mapping'),
          'note': ('表內適用註記','table applicability notes')}
@@ -25,6 +25,8 @@ def load(path=ROOT/'hr_registry.json', src=SRC):
     registry = json.loads(path.read_text())
     if registry.get('version') != VERSION:
         raise ValueError(f"H1 registry version {registry.get('version')}, not {VERSION}")
+    if not registry.get('list_sha256'):
+        raise ValueError('H1 registry has no list_sha256: it was not built from hr_list.json')
     unknown = {r for t in registry['tables'] for r in t['rules']}-set(NAMES)
     if unknown:
         raise ValueError(f'H1 registry has unknown class {sorted(unknown)}')
