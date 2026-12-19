@@ -351,7 +351,8 @@ class TestHostPhasesSmoke(unittest.TestCase):
 
 class TestLoadT48(unittest.TestCase):
     def test_9d_load_against_the_shell_counts_and_checks(self):
-        svc = H.T48Service(FakeEngine(), resolve=fake_resolve, accounts=(("u0", "staff", "L3"), ("u1", "staff", "L3")))
+        svc = H.T48Service(FakeEngine(), resolve=fake_resolve, accounts=(("u0", "staff", "L3"), ("u1", "staff", "L3")),
+                           t48=H.HR_OFF)  # t48_load sends general / think
         try:
             mk = lambda: TestClient(svc.app, base_url="https://testserver")  # noqa: E731
             out = load.t48_load(mk, [("u0", svc.pw["u0"]), ("u1", svc.pw["u1"])], 0.02, ["M1", " M1 CLAIMS "],
@@ -366,8 +367,27 @@ class TestLoadT48(unittest.TestCase):
         finally:
             svc.close()
 
+    def test_h1_load_on_a_hand_off_release_sends_auto_and_judges_its_latency(self):
+        eng = FakeEngine()
+        svc = H.T48Service(eng, resolve=fake_resolve, accounts=(("u0", "staff", "L3"), ("u1", "staff", "L3")))
+        try:
+            mk = lambda: TestClient(svc.app, base_url="https://testserver")  # noqa: E731
+            two = [("u0", svc.pw["u0"]), ("u1", svc.pw["u1"])]
+            out = load.t48_load(mk, two, 0.02, ["M1"], ["EC550"], think_users=1, rss=dict)
+            self.assertEqual((set(out["modes"]), out["modes"]["auto"]["http"]), ({"auto"}, {200: out["requests"]}))
+            self.assertEqual({q for q, _ in eng.calls}, {"M1", "EC550"})  # the think users keep their question set
+            self.assertEqual({m for _, m in eng.calls}, {None})
+            one = load.t48_load(mk, two[:1], 0.01, ["M1"], rss=dict)
+            self.assertTrue(one["required"]["p95_le_15s_at_1_user"])
+            with mock.patch.object(load, "pct", lambda xs, p: 15.1):
+                slow = load.t48_load(mk, two[:1], 0.01, ["M1"], rss=dict)
+            self.assertFalse(slow["required"]["p95_le_15s_at_1_user"] or slow["required_met"])
+        finally:
+            svc.close()
+
     def test_9d_a_reply_for_another_question_is_a_mixup(self):
-        svc = H.T48Service(FakeEngine(), resolve=lambda q, state, engine: "M1 somebody else's question")
+        svc = H.T48Service(FakeEngine(), resolve=lambda q, state, engine: "M1 somebody else's question",
+                           t48=H.HR_OFF)
         try:
             out = load.t48_load(lambda: TestClient(svc.app, base_url="https://testserver"), [("u0", svc.pw["u0"])], 0.01,
                                 ["M1"], rss=dict)

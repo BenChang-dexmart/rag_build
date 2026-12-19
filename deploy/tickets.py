@@ -36,7 +36,7 @@ TEMPLATES = {
     "rd_tickets.html": """{% extends "base.html" %}{% block body %}<h1>轉人工處理佇列</h1>
 {% if not items %}<p>目前沒有工單。</p>{% endif %}{% for t in items %}<div class="ev"><b>{{ t.ticket }}</b>
 （{{ labels.get(t.category, t.category) }}，{{ '已回覆' if t.state == 'answered' else '待處理' }}）{{ t.ts }}
-提問人：{{ t.display_name or t.username }}<div>題目：{{ t.question or '' }}</div>{% if t.ticket_note %}<div>備註：{{ t.ticket_note }}</div>{% endif %}
+提問人：{{ t.display_name or t.username }}<div>題目：{{ t.question or '' }}</div>{% if t.reply %}<div>系統回覆：{{ render(t.reply) }}</div>{% endif %}{% if t.ticket_note %}<div>備註：{{ t.ticket_note }}</div>{% endif %}
 {% if t.answer %}<div>回覆（{{ t.answered_by }}，{{ t.answered_ts }}）：{{ t.answer }}</div>{% endif %}
 <form method="post" action="/rd/tickets/answer"><input type="hidden" name="csrf" value="{{ csrf }}">
 <input type="hidden" name="request_id" value="{{ t.request_id }}"><textarea name="ticket_answer" rows="2" cols="60" maxlength="4000"></textarea>
@@ -62,6 +62,7 @@ class Tickets:
     def __init__(self):
         self.t: dict[str, dict] = {}
         self.offer: dict[str, str] = {}
+        self.reply: dict[str, str] = {}  # request_id -> the recorded reply, for the engineer's queue
 
     def add(self, rec: dict) -> None:
         k, rid = rec.get("kind"), rec.get("request_id")
@@ -69,6 +70,8 @@ class Tickets:
             off = ticket_offer(rec.get("outcome"), rec.get("flow"))
             if off:
                 self.offer[rid] = off
+            if rec.get("reply"):
+                self.reply[rid] = rec["reply"]
         elif k == CREATED:
             u = rec.get("user") if isinstance(rec.get("user"), dict) else {}
             self.t[rid] = {"request_id": rid, "ticket": rid[:8], "ts": rec.get("ts"), "username": u.get("username"),
@@ -154,7 +157,8 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
         return sorted(out, key=lambda x: x["ts"] or "", reverse=True)
 
     def queue(u: dict) -> list[dict]:
-        out = [x | {"question": question_of(x["request_id"], x["username"])} for x in T.t.values()]
+        out = [x | {"question": question_of(x["request_id"], x["username"]), "reply": T.reply.get(x["request_id"])}
+               for x in T.t.values()]
         out.sort(key=lambda x: x["ts"] or "", reverse=True)
         out.sort(key=lambda x: x["state"] != "pending")  # pending first, newest first within each
         store.append({"kind": VIEWED, "request_id": "view-" + uuid.uuid4().hex, "actor": u["username"],

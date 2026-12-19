@@ -20,6 +20,8 @@ from deploy.tests.test_t48 import ERROR_KEYS, FakeEngine, fake_resolve
 DROPPED = "合成未過核對句甲乙丙丁戊己庚辛"
 NOTE = "合成工單備註子丑寅卯辰巳午未申酉"
 REPLY_TEXT = "合成工單回覆天地玄黃宇宙洪荒日月"
+HANDOFF_TEXT = ("這題涉及撥碼與站號，已轉人工。\n\n合成手冊，第 12–13 頁 合成站號表\n| 站號 | SW1 |\n| --- | --- |\n"
+                "| 1 | <b>ON</b><script>alert(1)</script> |")
 
 
 class TrialEngine(FakeEngine):
@@ -33,6 +35,8 @@ class TrialEngine(FakeEngine):
         base = {"claims": [], "timings": {"total_s": 0.0}, "model": "fake",
                 "trace": {"route": ["m1"], "dropped": [{"reason": "no quote", "text": DROPPED}]},
                 "truth": {"status": "ok", "verdicts": ["no"]}}
+        if "TABLE" in q:
+            return base | {"status": "abstain", "route": "hr_handoff", "reply": HANDOFF_TEXT, "flow": {"next": "handoff"}}
         if "ABSTAIN" in q:
             return base | {"status": "abstain", "reply": "合成拒答"}
         if "BUSINESS" in q:
@@ -114,6 +118,31 @@ class TestTickets(Base):
         T = tickets.Tickets()
         T.load(self.svc.cfg.logs)  # rebuilt at start
         self.assertEqual(T.t[rid]["state"], "answered")
+
+    def test_h1_the_engineer_sees_the_reply_with_its_pages_and_table_escaped(self):
+        _, body, _ = self.svc.ask({"question": "M1 TABLE"})
+        self.assertEqual(self.ticket(body["request_id"])[0], 200)
+        page = self.rd.get("/rd/tickets").text
+        self.assertIn("合成手冊，第 12–13 頁 合成站號表", page)
+        self.assertIn("<tr><td>1</td><td>&lt;b&gt;ON&lt;/b&gt;&lt;script&gt;alert(1)&lt;/script&gt;</td></tr>", page)
+        self.assertNotIn("<script>alert(1)", page)
+        self.assertNotIn("<b>ON", page)
+        for who in ("u0", "rdlow"):  # the asker's role, an rd user below L3: as before
+            r = self.svc.client(who).get("/rd/tickets")
+            self.assertEqual(r.status_code, 403)
+            self.assertNotIn("合成站號表", r.text)
+        self.assertNotIn("reply", self.svc.c.get("/api/tickets").json()["items"][0])  # the asker's contract keys only
+        T = tickets.Tickets()
+        T.load(self.svc.cfg.logs)  # after a restart
+        self.assertEqual(T.reply[body["request_id"]], HANDOFF_TEXT)
+
+    def test_h1_a_ticket_without_a_recorded_reply_is_still_listed(self):
+        _, body, _ = self.svc.ask({"question": "HTTP500"})
+        self.assertEqual(self.ticket(body["request_id"], ticket_note=NOTE)[0], 200)
+        r = self.rd.get("/rd/tickets")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(NOTE, r.text)
+        self.assertNotIn("系統回覆", r.text)
 
     def test_one_ticket_per_request_under_concurrency(self):
         _, body, _ = self.svc.ask({"question": "M1"})

@@ -27,9 +27,12 @@ from pathlib import Path
 os.environ["HF_HUB_OFFLINE"] = "1"  # item 29, before any model import
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
-from deploy.config import Config, apply_env, sha256_file, t48_conf  # noqa: E402
+from deploy.config import Config, apply_env, hr_on, sha256_file, t48_conf  # noqa: E402
 
 DISPLAY_N = 6  # the evidence list shows the Gate's top 6 (item 36 judges relevant-in-top-6); the log keeps every hit
+
+
+HR_REFUSED = "H1 registry refused"  # a start refusal with its own reason, hr_registry
 
 
 class PromptReached(RuntimeError):
@@ -144,7 +147,8 @@ class T48Pipeline:
     500-character check, then engine.ask(question, mode). Returns the DEMO reply JSON nested under "reply"."""
     mode = "t48"
 
-    def __init__(self, engine, model: str | None = None, resolve=None, max_chars: int = 500, handoff=None):
+    def __init__(self, engine, model: str | None = None, resolve=None, max_chars: int = 500, handoff=None,
+                 hr: bool = False):
         if resolve is None:
             from demo.server import followup_handoff, resolve_followup_question as resolve
             handoff = handoff or followup_handoff
@@ -152,6 +156,7 @@ class T48Pipeline:
         self.handoff = handoff or (lambda question, state, engine: None)
         self.engine, self.resolve, self.max_chars = engine, resolve, max_chars
         self.model = model or engine.llm_model
+        self.default_mode = "auto" if hr else "general"  # H1: only the flow entry (auto) hands off to a person
         _instrument(engine)
 
     def warmup(self) -> None:
@@ -177,7 +182,7 @@ class T48Pipeline:
                     q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
                     if len(q) > self.max_chars:
                         return {"status": "rejected_input", "error_class": "chars"}
-                    m = req.get("mode") or "general"  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
+                    m = req.get("mode") or self.default_mode  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
                     reply = self.engine.ask(q, None if m == "auto" else m)
                     d = reply.get("dropped")  # think replies carry their own list; general: counted around mvp4.answer
                     return {"reply": reply, "question": q, "chunk_ids": list(dict.fromkeys(_CAPTURE["ids"])),
@@ -211,7 +216,7 @@ class Worker:
         self.q: queue.Queue = queue.Queue(maxsize=queue_depth)
         self.state, self.reason, self.warm, self.mode, self.banner = "starting", None, False, mode, banner
         self.prechecks = prechecks or []
-        self.pipeline = None
+        self.pipeline = self.detail = None
         self._stop = threading.Event()
         self.served = 0
 
@@ -227,7 +232,8 @@ class Worker:
             raise
         except SystemExit as e:
             from deploy.answer import guard_id
-            self.state, self.reason = "refused", guard_id(str(e)) if "Package-1" in str(e) else "start_refused"
+            self.state, self.reason = "refused", (guard_id(str(e)) if "Package-1" in str(e) else
+                                                  "hr_registry" if str(e).startswith(HR_REFUSED) else "start_refused")
             self.detail = str(e)[:300]
         except BaseException as e:  # noqa: BLE001 (item 7)
             self.state, self.reason = "error", type(e).__name__
@@ -271,7 +277,8 @@ class Worker:
 
     def status(self) -> dict:
         probe = getattr(self.pipeline, "probe", None)  # t48: the LLM endpoint check (item 6)
-        return {"state": self.state, "reason": self.reason, "warm": self.warm, "level": self.level, "mode": self.mode,
+        return {"state": self.state, "reason": self.reason, "detail": self.detail, "warm": self.warm,
+                "level": self.level, "mode": self.mode,
                 "banner": self.banner, "queue": self.q.qsize(), "queue_depth": self.q.maxsize, "served": self.served,
                 "manifest_ok": self.state == "ready"} | (probe() if probe else {})
 
@@ -412,10 +419,16 @@ def build_t48_factory(rel: dict):
         from deploy import release
         release.t48_start_check(rel)  # item 8: commit and pinned files; SystemExit -> state "refused"
         apply_env(conf["env"])  # items 1, 8: before the engine's modules import (retrieve picks its index then)
+        if hr_on(conf):
+            import hr
+            try:
+                hr.load()
+            except Exception as e:  # noqa: BLE001 — unreadable or not this corpus's: no service without the hand-off
+                raise SystemExit(f"{HR_REFUSED}: {e}") from e
         from demo.server import DemoEngine
         # item 8: the pinned ids, not DEMO_LLM_MODEL / DEMO_MODEL_NAME from the host environment
         engine = DemoEngine(device=conf["device"], llm_model=conf["llm_model"], model_name=conf["model_name"])
-        return T48Pipeline(engine, conf["llm_model"], max_chars=conf["max_chars"])
+        return T48Pipeline(engine, conf["llm_model"], max_chars=conf["max_chars"], hr=hr_on(conf))
     return factory
 
 

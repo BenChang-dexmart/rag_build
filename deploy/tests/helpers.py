@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from deploy import logstore, worker
-from deploy.config import TZ, Config
+from deploy.config import TZ, Config, hr_on, t48_conf
 
 TMP_BASE = Path(os.environ.get("DEXRAG_TEST_TMP", "/data/tmp/claude-1000/dexrag-tests"))  # outside the git tree (/data/Dexmart)
 
@@ -148,6 +148,9 @@ def report(item: str, data: dict) -> None:
         (Path(d) / f"{item}.json").write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False))
 
 
+HR_OFF = {"env": {"DEXRAG_HR": None}}  # a t48 release without the hand-off: general / think are still accepted
+
+
 class T48Service:
     """Prod-1: a `t48` web app plus an in-process worker around `engine`; ask(payload) -> (code, body, headers).
     `t48` overrides the release's t48 defaults (deploy.config.T48), e.g. {"budget_s": {"general": 1, "think": 240}}."""
@@ -158,12 +161,12 @@ class T48Service:
         from deploy.auth import Auth
         self.cfg, self.d = tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
         self.clock = clock or Clock()
-        self.pipe = worker.T48Pipeline(engine, resolve=resolve)
+        self.release = stub_release(self.cfg) | {"backend": "t48", "t48": t48 or {}}
+        self.pipe = worker.T48Pipeline(engine, resolve=resolve, hr=hr_on(t48_conf(self.release)))
         self.w = start_worker(self.cfg, "L3", lambda: self.pipe, depth)
         self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
         self.pw = users(self.auth, accounts)
         self.store = store(self.cfg, self.clock)
-        self.release = stub_release(self.cfg) | {"backend": "t48", "t48": t48 or {}}
         self.app = A.create_app(self.cfg, self.release, clock=self.clock, store=self.store, auth=self.auth)
         self.c = self.client(accounts[0][0])
 

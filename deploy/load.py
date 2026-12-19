@@ -91,10 +91,13 @@ class Client:
                         {"Content-Type": "application/x-www-form-urlencoded"})
 
 
-def login(c, username: str, password: str) -> None:
+def login(c, username: str, password: str) -> dict:
+    """Logs `c` in; returns /api/session."""
     pre = re.search(r'name="csrf" value="([^"]+)"', c.get("/login").text)[1]
     c.post("/login", data={"csrf": pre, "username": username, "password": password})
-    c.headers["x-csrf-token"] = c.get("/api/session").json()["csrf"]
+    s = c.get("/api/session").json()
+    c.headers["x-csrf-token"] = s["csrf"]
+    return s
 
 
 def questions(path: Path) -> list[str]:
@@ -126,7 +129,8 @@ def unit_rss_mb(units=UNITS) -> dict:
 
 def t48_load(make_client, creds: list[tuple[str, str]], minutes: float, general: list[str], think: list[str] = (),
              think_users: int = 0, rss=lambda: {}, clock=time.time, seed: int = 0) -> dict:
-    """Item 9d: len(creds) closed-loop users (the first `think_users` ask think mode) for `minutes`. Latency is the
+    """Item 9d: len(creds) closed-loop users (the first `think_users` ask think mode) for `minutes`. A hand-off release
+    (H1) accepts auto only: every user sends auto, the think users still from `think`. Latency is the
     client's wall time, queue wait included. A mix-up is a 200 whose request_id is missing or whose echoed question is
     not the question this user sent (item 3's echo)."""
     rows, died, lock = [], [], threading.Lock()
@@ -143,7 +147,9 @@ def t48_load(make_client, creds: list[tuple[str, str]], minutes: float, general:
         rnd = random.Random(seed + i)
         mode, qs = ("think", think) if i < think_users else ("general", general)
         c = make_client()
-        login(c, *creds[i])
+        served = login(c, *creds[i]).get("modes")
+        if served and mode not in served:
+            mode = "auto"
         while clock() < stop_at:
             q = rnd.choice(qs)
             t0 = time.perf_counter()
@@ -177,10 +183,10 @@ def t48_load(make_client, creds: list[tuple[str, str]], minutes: float, general:
             "missing_request_id": sum(not r["request_id"] for r in rows),
             "mixups": sum(r["mixup"] for r in rows), "users_died": len(died),
             "died_errors": dict(collections.Counter(died)), "rss_start": rss0, "rss_end": rss()}
-    g = out["modes"].get("general") or {}
     out["required"] = {"error_internal_0": out["error_internal"] == 0, "mixups_0": out["mixups"] == 0,
                        "request_id_on_every_response": out["missing_request_id"] == 0, "no_user_died": not died}
     if len(creds) == 1 and not think_users:
+        g = next(iter(out["modes"].values()), {})  # one user, one mode: general, or auto on a hand-off release
         out["required"]["p95_le_15s_at_1_user"] = g.get("p95_s") is not None and g["p95_s"] <= 15
     out["required_met"] = all(out["required"].values())
     return out

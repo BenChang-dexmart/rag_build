@@ -30,7 +30,9 @@ from deploy.config import REPO, T48, apply_env
 
 if os.environ.get("DEXRAG_MVP") != T48["env"]["DEXRAG_MVP"]:
     raise unittest.SkipTest("run with DEXRAG_MVP=3 in its own process (see the module docstring)")
-apply_env(T48["env"] | {"DEXRAG_DEVICE": "cpu"})  # what worker.build_t48_factory sets before the engine imports; CPU here
+# what worker.build_t48_factory sets before the engine imports; CPU here. H1 off: these tests force general / think, which
+# the engine refuses with DEXRAG_HR=1
+apply_env(T48["env"] | {"DEXRAG_DEVICE": "cpu", "DEXRAG_HR": None})
 
 from deploy import app as A  # noqa: E402
 from deploy.tests import helpers as H  # noqa: E402
@@ -180,7 +182,7 @@ def live_llm(eng, stub: StubLLM):
 
 
 class EngineBase(unittest.TestCase):
-    t48: dict | None = None
+    t48: dict | None = H.HR_OFF
 
     @classmethod
     def setUpClass(cls):
@@ -352,7 +354,7 @@ class TestFailures(EngineBase):
 
     def test_6_stub_llm_hangs_504_then_the_queue_recovers(self):
         self.svc.close()
-        self.svc = H.T48Service(self.eng, t48={"budget_s": {"general": 3, "think": 240, "auto": 3}})  # no mode = auto
+        self.svc = H.T48Service(self.eng, t48=H.HR_OFF | {"budget_s": {"general": 3, "think": 240, "auto": 3}})  # no mode = auto
         stub = StubLLM("hang")
         try:
             with live_llm(self.eng, stub):

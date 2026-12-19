@@ -29,7 +29,7 @@ from markupsafe import Markup, escape
 
 from deploy import docgap, inputs, logstore, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, Config, iso, level_rank, T48_MODES, t48_conf, utcnow
+from deploy.config import LEVELS, REPO, Config, iso, level_rank, T48_MODES, hr_on, t48_conf, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -169,6 +169,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     auth = auth or Auth(cfg)
     t48 = release.get("backend", "search") == "t48"  # Prod-1 item 2; the search path below is unchanged
     t48c = t48_conf(release) if t48 else None  # refuses a release without a budget per mode or DEXRAG_MVP=3 (review fix 3)
+    modes = ("auto",) if t48 and hr_on(t48c) else T48_MODES  # H1: general / think would pass the hand-off by
     # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
     checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
     enabled = release["config"]["enabled_levels"]
@@ -452,7 +453,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         mx = t48c["max_chars"]
         why = ("encoding" if not enc_ok else "empty" if inputs.is_empty(n)
                else "chars" if max(len(n), len(raw_text.strip())) > mx
-               else "mode" if mode not in T48_MODES else "state" if not state_ok(st) else None)
+               else "mode" if mode not in modes else "state" if not state_ok(st) else None)
         mode_log = mode if mode in T48_MODES else None  # review fix 4: never the client's other text
         store.append({"kind": "request_start", "request_id": rid, "user": who, "user_level": lv, "role": u["role"],
                       "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log, "release_id": release["release_id"]})
@@ -581,7 +582,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         u, s = current(request)
         if u is None:
             return JSONResponse({"error": "login"}, status_code=401)
-        return {"username": u["username"], "display_name": u["display_name"], "role": u["role"], "csrf": s["csrf"]}
+        return ({"username": u["username"], "display_name": u["display_name"], "role": u["role"], "csrf": s["csrf"]}
+                | ({"modes": list(modes)} if t48 else {}))  # what /api/ask accepts; deploy.load reads it
 
     # --- feedback (item 18) ---
     def handle_feedback(u: dict, f: dict) -> tuple[int, dict]:

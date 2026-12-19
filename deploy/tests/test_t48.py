@@ -92,6 +92,8 @@ class T48Base(unittest.TestCase):
 
 
 class TestT48Shell(T48Base):
+    t48 = H.HR_OFF  # general / think
+
     def test_3_rejected_inputs_never_reach_the_engine(self):
         cases = [({"question": ""}, 400, "empty"), ({"question": "  \t "}, 400, "empty"), ({"question": "​"}, 400, "empty"),
                  ({}, 400, "empty"), ({"question": 5}, 400, "empty"), (["not", "an", "object"], 400, "empty"),
@@ -195,7 +197,7 @@ class TestT48Shell(T48Base):
 
 
 class TestT48Budget(T48Base):
-    t48 = {"budget_s": {"auto": 0.3, "general": 0.2, "think": 240}}
+    t48 = H.HR_OFF | {"budget_s": {"auto": 0.3, "general": 0.2, "think": 240}}
 
     def test_6_answer_over_the_budget_is_error_timeout_504(self):
         c, body, _ = self.svc.ask({"question": "SLEEP"})
@@ -322,7 +324,7 @@ class TestReviewFixes(T48Base):
         with self.assertRaises(SystemExit):
             A.worker.build_t48_factory({"t48": {"env": {"DEXRAG_MVP": None}}})
         self.svc.close()
-        self.svc = H.T48Service(self.eng, resolve=fake_resolve, t48={"budget_s": {"general": 3}})
+        self.svc = H.T48Service(self.eng, resolve=fake_resolve, t48=H.HR_OFF | {"budget_s": {"general": 3}})
         self.assertEqual(self.svc.ask({"question": "M1", "mode": "think"})[0], 200)  # was a KeyError -> plain-text 500
 
     def test_r4_mode_is_logged_only_when_valid(self):
@@ -369,6 +371,8 @@ class TestSearchSurrogate(unittest.TestCase):
 
 
 class TestItem5Log(T48Base):
+    t48 = H.HR_OFF  # general / think
+
     def test_5_schema2_record(self):
         c, body, _ = self.svc.ask({"question": "M1 CLAIMS", "mode": "think", "state": {"pending": "p", "inferred": False}})
         self.assertEqual(c, 200)
@@ -625,7 +629,68 @@ class TestItem8Release(unittest.TestCase):
                   "llm1_prompts", "deploy", "retrieve.py", "embed.py"):
             self.assertIn(p, self.real_code)
         self.assertTrue(all((REPO / p).exists() for p in self.real_code))
-        self.assertFalse([p for p in self.real_code if p == "eval" or p.startswith("eval/") and not p.endswith(".py")])
+        self.assertFalse([p for p in self.real_code if p == "eval" or p.startswith("eval/") and not p.endswith(".py")
+                          and p != "eval/results/GPU1_freeze.json"])  # counts only, no questions; retrieve reads it at import
+
+    def test_h1_the_code_list_names_the_files_the_hand_off_reads(self):
+        self.assertIn("hr.py", self.real_code)
+        self.assertIn("hr_registry.json", self.real_code)
+
+    def test_h1_one_changed_bit_in_the_hand_off_files_refuses_the_start(self):
+        copies = [self.d / "hr.py", self.d / "hr_registry.json"]
+        for p in copies:
+            shutil.copy(REPO / p.name, p)
+        with mock.patch.object(self.R, "T48_CODE", tuple(str(self.d / x) for x in self.real_code if x.startswith("hr"))):
+            rid, rel = self.built()
+        rel = rel | {"git_commit": "c0ffee"}
+        self.assertEqual(set(rel["pins"]["code"]), {str(p) for p in copies})
+        self.R.t48_start_check(rel, commit="c0ffee")
+        for p in copies:
+            good = p.read_bytes()
+            p.write_bytes(good[:-2] + bytes([good[-2] ^ 1]) + good[-1:])
+            with self.subTest(p.name), self.assertRaisesRegex(SystemExit, f"pinned file.*{p.name}"):
+                self.R.t48_start_check(rel, commit="c0ffee")
+            p.write_bytes(good)
+
+    def test_h1_a_registry_that_does_not_fit_keeps_the_worker_out_of_ready(self):
+        """hr.load() refuses: the engine is never built, no request is served, /readyz names the cause."""
+        rid, rel = self.built()
+        built = []
+        server = type(sys)("demo.server")
+        server.DemoEngine = lambda **kw: built.append(kw) or FakeEngine()
+        server.resolve_followup_question, server.followup_handoff = fake_resolve, lambda q, state, engine: None
+        hr = type(sys)("hr")
+
+        def start(load, t48=None):
+            hr.load = load
+            release = rel | {"t48": rel["t48"] | {"env": rel["t48"]["env"] | (t48 or {})}}
+            return H.start_worker(self.cfg, "L3", A.worker.build_t48_factory(release))
+
+        def bad():
+            raise ValueError("H1 chunks sha256 mismatch")
+        with mock.patch.dict(os.environ), mock.patch.dict(sys.modules, {"demo.server": server, "hr": hr}), \
+                mock.patch.object(self.R, "t48_start_check"):
+            w = start(bad)
+            try:
+                self.assertEqual(built, [])
+                st = A.worker.ask(self.cfg.socket("L3"), {"op": "status"})
+                self.assertEqual((st["state"], st["reason"], st["warm"], st["manifest_ok"]), ("refused", "hr_registry", False, False))
+                self.assertIn("H1 chunks sha256 mismatch", st["detail"])
+                r = A.worker.ask(self.cfg.socket("L3"), {"op": "ask", "request_id": "r", "question": "M1", "user_level": "L3"})
+                self.assertEqual((r["status"], r["error_class"], w.served), ("refused_guard", "hr_registry", 0))
+                app = TestClient(A.create_app(self.cfg, rel | {"release_id": rid}), base_url="https://testserver")
+                ready = app.get("/readyz")
+                self.assertEqual((ready.status_code, ready.json()["workers"]["L3"]["reason"]), (503, "hr_registry"))
+                self.assertNotIn("sha256", ready.text)  # the cause in full stays on the worker socket and in its log
+            finally:
+                w.stop()
+            for load, env in ((lambda: {}, None), (bad, {"DEXRAG_HR": None})):  # a good registry; the hand-off off
+                w = start(load, env)
+                try:
+                    self.assertEqual((w.state, w.reason), ("ready", None))
+                finally:
+                    w.stop()
+        self.assertEqual(len(built), 2)
 
     def test_rb1_build_needs_exactly_answer_embedding_and_reranker(self):
         models = self.conf["models"]
@@ -785,6 +850,47 @@ askService({ question: "q" }).then(function (out) {
             out = pipe.run_request({"question": "M1", "mode": m})
             self.assertEqual(out["reply"]["status"], "answer")
         self.assertEqual([m for _, m in eng.calls], [None, "general", "general", "think"])
+
+
+HANDOFF = {"status": "abstain", "route": "hr_handoff", "claims": [], "flow": {"next": "handoff"}, "timings": {}, "model": "fake",
+           "reply": "這題涉及撥碼與站號，需工程人員確認，不直接提供數值，已轉人工。\n\n合成手冊，第 12–13 頁 合成表\n| 1 | ON |",
+           "handoff": {"class": ["dip"], "tables": [{"doc_id": "syn-doc", "title": "合成表", "pages": [12, 13], "section": "1",
+                                                     "rows": 1, "text": "| 1 | ON |", "long": False}]}}
+
+
+class TestH1Release(T48Base):
+    """H1 on (DEXRAG_HR=1, the shipped setting): one entry, the flow, whose exit is the hand-off to a person."""
+
+    def test_h1_the_three_switches_are_on_and_a_release_can_turn_them_off(self):
+        from deploy.config import t48_conf
+        keys = ("DEXRAG_EVCTX", "DEXRAG_HR", "DEXRAG_EVQUOTE")
+        self.assertEqual([t48_conf({})["env"].get(k) for k in keys], ["1"] * 3)
+        self.assertIsNone(t48_conf({"t48": H.HR_OFF})["env"]["DEXRAG_HR"])
+
+    def test_h1_general_and_think_are_rejected_input_auto_and_absent_reach_the_flow(self):
+        for m in ("general", "think"):
+            c, body, _ = self.svc.ask({"question": "M1", "mode": m})
+            self.assertEqual((c, body["status"], body["message"]), (400, "rejected_input", A.MSG["invalid"]))
+            self.assertEqual(set(body), ERROR_KEYS)
+            rec = self.svc.records()[-1]
+            self.assertEqual((rec["status"], rec["error_class"]), ("rejected_input", "mode"))
+        self.assertEqual(self.eng.calls, [])
+        for payload in ({"question": "M1"}, {"question": "M1", "mode": None}, {"question": "M1", "mode": "auto"}):
+            self.assertEqual(self.svc.ask(payload)[0], 200)
+        self.assertEqual(self.eng.calls, [("M1", None)] * 3)
+
+    def test_h1_a_worker_request_without_a_mode_is_auto(self):
+        r = A.worker.ask(self.svc.cfg.socket("L3"), {"op": "ask", "request_id": "r", "question": "M1", "user_level": "L3"})
+        self.assertEqual((r["status"], self.eng.calls), ("ok", [("M1", None)]))
+
+    def test_h1_handoff_reply_reaches_the_user_whole_and_opens_a_ticket(self):
+        with mock.patch.object(self.eng, "ask", lambda q, mode=None: json.loads(json.dumps(HANDOFF))):
+            c, body, _ = self.svc.ask({"question": "M1"})
+        self.assertEqual((c, {k: v for k, v in body.items() if k not in ADDED}), (200, HANDOFF))
+        self.assertEqual(body["ticket_offer"], "engineering")
+        self.assertEqual(self.svc.records()[-1]["reply"], HANDOFF["reply"])
+        r = self.svc.c.post("/api/tickets", json={"request_id": body["request_id"], "category": body["ticket_offer"]})
+        self.assertEqual(r.status_code, 200, r.text)
 
 
 class TestT48Process(unittest.TestCase):

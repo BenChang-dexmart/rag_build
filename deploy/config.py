@@ -37,7 +37,9 @@ T48 = {"queue_depth": 4, "budget_s": {"auto": 240, "general": 60, "think": 240},
        # None = must be absent (the worker removes it)
        "env": {"DEXRAG_MVP": "3", "DEXRAG_TWIN": "0", "DEXRAG_ROUTE": "rule", "DEXRAG_DEVICE": "cuda",
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "VLLM_NO_USAGE_STATS": "1", "DO_NOT_TRACK": "1",
-               "HF_HUB_DISABLE_TELEMETRY": "1"} | dict.fromkeys(ENGINE_ENV_ABSENT)}
+               "HF_HUB_DISABLE_TELEMETRY": "1",
+               # H1 (fable-h1c.md section 4): evidence context, hand-off to a person, quotes traced to their evidence
+               "DEXRAG_EVCTX": "1", "DEXRAG_HR": "1", "DEXRAG_EVQUOTE": "1"} | dict.fromkeys(ENGINE_ENV_ABSENT)}
 
 
 def t48_conf(release: dict) -> dict:
@@ -51,6 +53,12 @@ def t48_conf(release: dict) -> dict:
     if conf["env"].get("DEXRAG_MVP") != "3":
         raise SystemExit("t48 release: DEXRAG_MVP must be 3 (the engine's index_mvp3); refusing to start")
     return conf
+
+
+def hr_on(conf: dict) -> bool:
+    """H1: this t48 release refers questions to a person (hr.py). The hand-off is in the flow entry only, so such a
+    release accepts mode auto and nothing else."""
+    return conf["env"].get("DEXRAG_HR") == "1"
 
 
 def apply_env(env: dict) -> None:

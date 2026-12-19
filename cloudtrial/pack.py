@@ -41,7 +41,8 @@ DENY = re.compile(
 EVAL_NON_CODE = re.compile(r"(^|/)eval/(?!.*\.py$)")
 # runtime files that are not code and not in T48_DATA, kept on purpose: the demo page's sample questions (demo/server.py
 # reads them) and the deploy smoke set (deploy/smoke.json, release smoke check). Both predate this tool.
-ALLOWED_NON_CODE = ("demo/questions.json", "deploy/smoke.json")
+ALLOWED_NON_CODE = ("demo/questions.json", "deploy/smoke.json",
+                    "eval/results/GPU1_freeze.json")  # retrieve.py reads it at import
 HOST_WRITTEN = ("index_mvp3/demo_m3_chunks.pt",)  # the engine's encode cache: install.sh step 9 writes it on the host
 FIXED = ("manifest.json", "deploy/.source_commit")
 

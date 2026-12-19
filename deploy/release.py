@@ -58,7 +58,12 @@ def model_manifest(cfg: Config) -> list[dict]:
 T48_CODE = ("deploy", "retrieve.py", "embed.py", "mvp4.py", "reason.py", "flow.py", "mvp3_gpu.py", "llm1_host.py", "gpu.py",
             "mvp_index.py", "demo", "mvp4_prompts", "llm1_prompts", "answer_check.py", "eval/benchmark.py", "eval/bv2.py",
             "cases.py", "graph1.py", "graph_r.py", "graph_r2.py", "llm1.py", "lookup_v3.py", "mvp_answer.py",
-            "spec_v3.py", "tokenizer.py", "gen1_sets.py", "ingest.py", "corpus_v3")
+            "spec_v3.py", "tokenizer.py", "gen1_sets.py", "ingest.py", "corpus_v3",
+            "hr.py", "hr_registry.json",  # H1: not hr_list.json and build_hr.py, which only make the registry
+            "scope.py", "series_check.py", "infer_scope.py", "truth_check.py",
+            # read by the modules above, most at import (deploy/tests/test_pins.py checks modules and files)
+            "product_registry.json", "corpus.json", "terminology.json", "eval/results/GPU1_freeze.json",
+            "docs/pdf-issues-firmware-mvp.md")
 T48_DATA = ("index_mvp3", "index/spec_v3.jsonl", "index/graph1.jsonl", "index/cases.jsonl",
             "index/lookup_v3.jsonl")  # gitignored files the engine reads; the commit pin covers the rest
 # (no index/graph_r2.jsonl: read only with DEXRAG_GRAPH2=1, which t48 pins absent, and not in the 2997be4 pack)
