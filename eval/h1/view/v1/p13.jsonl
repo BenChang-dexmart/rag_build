@@ -1,0 +1,48 @@
+{"doc_id":"ev-com-en","page":26,"none":[43,44]}
+{"doc_id":"ev-com-en","page":28,"none":[48,49,50]}
+{"doc_id":"ev-com-en","page":29,"none":[51,52,53]}
+{"doc_id":"ev-com-en","page":30,"none":[54,55,56]}
+{"doc_id":"ev-com-en","page":31,"none":[57,58]}
+{"doc_id":"ev-com-en","page":32,"none":[59]}
+{"doc_id":"ev-com-en","page":34,"none":[61,62,63]}
+{"doc_id":"ev-com-en","page":35,"none":[64,65,66]}
+{"doc_id":"ev-com-en","page":36,"none":[67,68,69]}
+{"doc_id":"ev-com-en","page":37,"none":[70]}
+{"doc_id":"ev-ss-en","page":2,"none":[2,3,4]}
+{"doc_id":"ev-ss-en","table":5,"pdo":false,"note":false,"note_at":[],"dip":[131],"uncertain":false,"why":"YH 輸出需設 SW2-6、SW2-7；圖上相同","defect":""}
+{"doc_id":"ev-ss-en","page":3,"none":[6,7]}
+{"doc_id":"ev-ss-en","table":13,"pdo":false,"note":false,"note_at":[],"dip":"all","uncertain":false,"why":"SW1 站號對照表","defect":""}
+{"doc_id":"ev-ss-en","table":14,"pdo":false,"note":false,"note_at":[],"dip":"all","uncertain":false,"why":"SW2-1~8 各位功能","defect":""}
+{"doc_id":"ev-ss-en","page":6,"none":[15,16]}
+{"doc_id":"ev-ss-en","page":7,"none":[17,18,19,20,21,22,23,24]}
+{"doc_id":"ev-ss-en","page":8,"none":[25,26,28]}
+{"doc_id":"ev-ss-en","table":27,"pdo":false,"note":true,"note_at":["below"],"dip":"none","uncertain":false,"why":"表下註：僅 EVDR-K045CQ/N045CQ 支援 Hall 輸入","defect":""}
+{"doc_id":"ev-ss-en","table":30,"pdo":false,"note":false,"note_at":[],"dip":[540],"uncertain":false,"why":"SW2-8:ON 列；圖上相同","defect":""}
+{"doc_id":"ev-ss-en","table":31,"pdo":false,"note":false,"note_at":[],"dip":[606],"uncertain":false,"why":"SW2-8:OFF 列；圖上相同","defect":""}
+{"doc_id":"ev-ss-en","page":15,"none":[40]}
+{"doc_id":"ev-ss-en","page":20,"none":[45,46,47]}
+{"doc_id":"ev-ss-zh","page":2,"none":[3,4]}
+{"doc_id":"ev-ss-zh","table":5,"pdo":false,"note":false,"note_at":[],"dip":[142],"uncertain":false,"why":"ENC-A 需撥 SW2-6、SW2-7","defect":""}
+{"doc_id":"ev-ss-zh","page":3,"none":[6,7]}
+{"doc_id":"ev-ss-zh","table":10,"pdo":false,"note":false,"note_at":[],"dip":[257,258,259,260,261,262],"uncertain":false,"why":"SW1 站號與 SW2 各撥碼列","defect":""}
+{"doc_id":"ev-ss-zh","page":5,"none":[11,12,13,14]}
+{"doc_id":"ev-ss-zh","page":6,"none":[15,16,17,18]}
+{"doc_id":"ev-ss-zh","table":19,"pdo":false,"note":false,"note_at":[],"dip":[441],"uncertain":false,"why":"SW2-8 ON 列；圖上相同","defect":""}
+{"doc_id":"ev-ss-zh","table":20,"pdo":false,"note":false,"note_at":[],"dip":[512],"uncertain":false,"why":"SW2-8 OFF 列；圖上相同","defect":""}
+{"doc_id":"ev-ss-zh","table":21,"pdo":false,"note":false,"note_at":[],"dip":[612],"uncertain":false,"why":"ENC-A 列需 SW2-6=OFF、SW2-7=ON","defect":""}
+{"doc_id":"ev-ss-zh","page":9,"none":[22,23,24,25,26]}
+{"doc_id":"ev-ss-zh","page":10,"none":[27,28,29]}
+{"doc_id":"ev-ss-zh","page":11,"none":[30]}
+{"doc_id":"ev-ss-zh","page":13,"none":[33,34,35,36]}
+{"doc_id":"ev-ss-zh","page":14,"none":[37,38]}
+{"doc_id":"ev-um","page":4,"none":[4]}
+{"doc_id":"ev-um","table":5,"pdo":false,"note":true,"note_at":[159,160],"dip":"none","uncertain":false,"why":"僅支援 EVDR-K045CQE 等指名型號的功能","defect":""}
+{"doc_id":"ev-um","table":6,"pdo":false,"note":false,"note_at":[],"dip":[189,190,191,192,193,194],"uncertain":false,"why":"SW1 站號與 SW2 No.1~8 設定列","defect":""}
+{"doc_id":"ev-um","page":8,"none":[10,11,12,13,14,15,16,17,18,19]}
+{"doc_id":"ev-um","page":8,"figure_only":"以 SW2-4 設定終端電阻(120Ω) ON=使用 OFF=不使用（CN4 NOTE，表內無此列）"}
+{"doc_id":"ev-um","page":9,"none":[20,22]}
+{"doc_id":"ev-um","table":21,"pdo":false,"note":false,"note_at":[],"dip":"all","uncertain":false,"why":"SW2-8 ON/OFF 兩列","defect":""}
+{"doc_id":"ev-um","page":10,"none":[23,24]}
+{"doc_id":"ev-um","page":15,"none":[31,32]}
+{"doc_id":"ev-um","page":17,"none":[35,36,37,38]}
+{"doc_id":"ev-um","page":18,"none":[39,40]}

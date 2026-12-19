@@ -1,0 +1,22 @@
+{"doc_id": "canopen-zh", "page": 39, "none": [46]}
+{"doc_id": "canopen-zh", "page": 40, "none": [47]}
+{"doc_id": "canopen-zh", "page": 48, "none": [50]}
+{"doc_id": "canopen-zh", "page": 52, "none": [52, 53, 54]}
+{"doc_id": "canopen-zh", "page": 53, "none": [55, 56, 57, 58]}
+{"doc_id": "canopen-zh", "page": 54, "none": [59, 60, 61, 62]}
+{"doc_id": "canopen-zh", "page": 55, "none": [63, 64, 65, 66]}
+{"doc_id": "canopen-zh", "page": 56, "none": [67]}
+{"doc_id": "canopen-zh", "page": 58, "none": [69]}
+{"doc_id": "canopen-zh", "page": 59, "none": [70]}
+{"doc_id": "canopen-zh", "page": 61, "none": [71]}
+{"doc_id": "canopen-zh", "page": 66, "none": [74]}
+{"doc_id": "canopen-zh", "table": 48, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "RPDO/TPDO 映射值 09-26=0", "defect": ""}
+{"doc_id": "canopen-zh", "table": 49, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "RPDO/TPDO 映射值 09-26=1", "defect": ""}
+{"doc_id": "canopen-zh", "table": 51, "pdo": "b", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Multi-CMD 對應 3051h-305Ch", "defect": ""}
+{"doc_id": "canopen-zh", "table": 68, "pdo": false, "note": false, "note_at": [], "dip": "all", "uncertain": false, "why": "SW2-1/SW2-2 與 09-19 站號對照", "defect": ""}
+{"doc_id": "canopen-zh", "table": 72, "pdo": "b", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Multi-CMD 對應 3051h/305Bh", "defect": ""}
+{"doc_id": "canopen-zh", "table": 73, "pdo": false, "note": true, "note_at": [1831, 1832], "dip": "none", "uncertain": false, "why": "備註格 reserved for BVP", "defect": ""}
+{"doc_id": "canopen-zh", "table": 75, "pdo": "a", "note": true, "note_at": [], "dip": "none", "uncertain": false, "why": "映射值；備註格多列 Reserved for BVP（列號包外）", "defect": ""}
+{"doc_id": "canopen-zh", "table": 76, "pdo": "a", "note": true, "note_at": [], "dip": "none", "uncertain": false, "why": "映射值；備註格多列 Reserved for BVP（列號包外）", "defect": ""}
+{"doc_id": "canopen-zh", "table": 77, "pdo": false, "note": true, "note_at": [], "dip": "none", "uncertain": false, "why": "304Ah 格 Reserved for BVP（列號包外）", "defect": ""}
+{"doc_id": "canopen-zh", "table": 78, "pdo": "b", "note": true, "note_at": [2139, 2140, 2141, 2142, 2146, 2147, 2148], "dip": "none", "uncertain": false, "why": "Multi-CMD；M2 列 Reserved for BVP", "defect": ""}

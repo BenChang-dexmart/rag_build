@@ -1,0 +1,41 @@
+{"doc_id": "afs-ss-en", "page": 1, "none": [0, 1, 2]}
+{"doc_id": "afs-ss-en", "page": 2, "none": [3, 4]}
+{"doc_id": "afs-ss-en", "page": 3, "none": [5, 6, 7]}
+{"doc_id": "afs-ss-en", "table": 8, "pdo": false, "note": true, "note_at": ["above"], "dip": "none", "uncertain": true, "why": "圖上方Applicable Models列型號；是表註或標題兩讀", "defect": ""}
+{"doc_id": "afs-ss-en", "table": 9, "pdo": false, "note": true, "note_at": ["above"], "dip": "none", "uncertain": true, "why": "圖上方Applicable Models列型號；是表註或標題兩讀", "defect": ""}
+{"doc_id": "afs-ss-en", "table": 10, "pdo": false, "note": true, "note_at": ["above"], "dip": "none", "uncertain": true, "why": "圖上方Applicable Models列型號；是表註或標題兩讀", "defect": ""}
+{"doc_id": "afs-ss-en", "table": 11, "pdo": false, "note": true, "note_at": ["above"], "dip": "none", "uncertain": true, "why": "圖上方Applicable Models列型號；是表註或標題兩讀", "defect": ""}
+{"doc_id": "afs-ss-en", "table": 12, "pdo": false, "note": true, "note_at": ["above"], "dip": "none", "uncertain": true, "why": "圖上方Applicable Models列型號；是表註或標題兩讀", "defect": ""}
+{"doc_id": "afs-ss-en", "page": 7, "none": [16, 17, 18, 19, 20, 21, 22, 23, 24]}
+{"doc_id": "afs-ss-en", "table": 25, "pdo": false, "note": false, "note_at": [], "dip": [566], "uncertain": false, "why": "Setting Switch SW1 No.1/No.2 功能；圖上相同", "defect": "標題掛成CN6 RS232，實為LED與撥碼開關表"}
+{"doc_id": "afs-ss-en", "page": 8, "none": [26, 27, 28, 29, 30, 31]}
+{"doc_id": "afs-ss-en", "page": 9, "none": [32, 33]}
+{"doc_id": "afs-ss-en", "page": 10, "none": [34, 35]}
+{"doc_id": "afs-ss-en", "page": 11, "none": [36, 37]}
+{"doc_id": "afs-ss-en", "page": 9, "figure_only": "To use internal 5V, set SW1-1 to ON（圖說與SW1 Setting圖，表內無此列）"}
+{"doc_id": "afs-ss-en", "page": 10, "figure_only": "To use external 24VDC, set SW1-1 to OFF（圖說與SW1 Setting圖，表內無此列）"}
+{"doc_id": "afs-ss-en", "page": 11, "figure_only": "To use external 24VDC, set SW1-1 to OFF（圖說與SW1 Setting圖，表內無此列）"}
+{"doc_id": "afs-ss-en", "page": 13, "none": [39]}
+{"doc_id": "afs-ss-en", "table": 40, "pdo": false, "note": true, "note_at": ["above"], "dip": "none", "uncertain": false, "why": "表上方Note：U500RA/U1K0RAE只有4組運轉資料", "defect": ""}
+{"doc_id": "afs-ss-en", "page": 14, "none": [41, 42]}
+{"doc_id": "afs-ss-en", "page": 15, "none": [43, 44]}
+{"doc_id": "bvp-com-en", "page": 3, "none": [0]}
+{"doc_id": "bvp-com-en", "page": 4, "none": [1, 2]}
+{"doc_id": "bvp-com-en", "page": 5, "none": [3, 4, 5, 6, 7]}
+{"doc_id": "bvp-com-en", "page": 6, "none": [8, 9]}
+{"doc_id": "bvp-com-en", "page": 7, "none": [10, 11, 12]}
+{"doc_id": "bvp-com-en", "page": 8, "none": [13, 14, 15]}
+{"doc_id": "bvp-com-en", "page": 9, "none": [16, 17]}
+{"doc_id": "bvp-com-en", "page": 10, "none": [18]}
+{"doc_id": "bvp-com-en", "page": 11, "none": [19, 20, 21, 22]}
+{"doc_id": "bvp-com-en", "page": 14, "none": [23]}
+{"doc_id": "bvp-com-en", "page": 15, "none": [24]}
+{"doc_id": "bvp-com-en", "page": 18, "none": [27, 28]}
+{"doc_id": "bvp-com-en", "page": 20, "none": [30]}
+{"doc_id": "bvp-com-en", "page": 21, "none": [31]}
+{"doc_id": "bvp-com-en", "page": 23, "none": [32]}
+{"doc_id": "bvp-com-en", "page": 24, "none": [33]}
+{"doc_id": "bvp-com-en", "page": 26, "none": [34, 35]}
+{"doc_id": "bvp-com-en", "page": 29, "none": [37]}
+{"doc_id": "bvp-com-en", "page": 30, "none": [38]}
+{"doc_id": "bvp-com-en", "table": 36, "pdo": "d", "note": false, "note_at": [], "dip": [744], "uncertain": true, "why": "09-19站號列算dip；09-26選PDO Mapping僅一列，整表是否pdo兩讀", "defect": ""}

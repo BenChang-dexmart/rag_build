@@ -1,0 +1,30 @@
+{"doc_id": "canopen-en", "page": 137, "none": [123, 124]}
+{"doc_id": "canopen-en", "page": 142, "none": [128, 129]}
+{"doc_id": "canopen-en", "page": 143, "none": [130]}
+{"doc_id": "canopen-en", "page": 162, "none": [133]}
+{"doc_id": "canopen-en", "table": 134, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "SDO啟動清單寫入0x1600映射物件", "defect": ""}
+{"doc_id": "canopen-en", "page": 163, "none": [135]}
+{"doc_id": "canopen-en", "table": 138, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "RPDO1映射值", "defect": ""}
+{"doc_id": "canopen-en", "table": 139, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "RPDO2映射值", "defect": ""}
+{"doc_id": "canopen-en", "table": 140, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "TPDO1映射值", "defect": ""}
+{"doc_id": "canopen-en", "page": 168, "none": [141]}
+{"doc_id": "canopen-zh", "page": 9, "none": [5]}
+{"doc_id": "canopen-zh", "page": 10, "none": []}
+{"doc_id": "canopen-zh", "page": 11, "none": [6, 7, 8]}
+{"doc_id": "canopen-zh", "page": 12, "none": [9, 10, 11, 12]}
+{"doc_id": "canopen-zh", "page": 13, "none": [13, 14, 15]}
+{"doc_id": "canopen-zh", "page": 14, "none": [16, 17, 18, 19]}
+{"doc_id": "canopen-zh", "page": 15, "none": [20, 21, 22, 23, 24, 25, 26]}
+{"doc_id": "canopen-zh", "page": 18, "none": [27, 28, 29]}
+{"doc_id": "canopen-zh", "page": 19, "none": []}
+{"doc_id": "canopen-zh", "page": 20, "none": [30, 31, 32]}
+{"doc_id": "canopen-zh", "page": 22, "none": [33]}
+{"doc_id": "canopen-zh", "page": 30, "none": [35, 36]}
+{"doc_id": "canopen-zh", "page": 31, "none": [37, 38]}
+{"doc_id": "canopen-zh", "page": 32, "none": [39]}
+{"doc_id": "canopen-zh", "page": 34, "none": [40]}
+{"doc_id": "canopen-zh", "page": 35, "none": [41]}
+{"doc_id": "canopen-zh", "page": 36, "none": [42, 43]}
+{"doc_id": "canopen-zh", "page": 37, "none": [44]}
+{"doc_id": "canopen-zh", "table": 34, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "5.4 PDO映射參數結構，已裁決同類", "defect": ""}
+{"doc_id": "canopen-zh", "page": 28, "none": []}

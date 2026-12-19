@@ -1,0 +1,24 @@
+{"doc_id": "canopen-en", "page": 75, "none": [80]}
+{"doc_id": "canopen-en", "page": 76, "none": [81]}
+{"doc_id": "canopen-en", "page": 84, "none": [84]}
+{"doc_id": "canopen-en", "page": 103, "none": [93, 94]}
+{"doc_id": "canopen-en", "page": 104, "none": [95]}
+{"doc_id": "canopen-en", "page": 105, "none": [96, 97]}
+{"doc_id": "canopen-en", "page": 106, "none": [98]}
+{"doc_id": "canopen-en", "page": 111, "none": [102]}
+{"doc_id": "canopen-en", "page": 116, "none": [107, 108, 109]}
+{"doc_id": "canopen-en", "page": 118, "none": [110]}
+{"doc_id": "canopen-en", "page": 119, "none": [111]}
+{"doc_id": "canopen-en", "page": 122, "none": [112, 113]}
+{"doc_id": "canopen-en", "page": 123, "none": [114, 115]}
+{"doc_id": "canopen-en", "page": 130, "none": [116, 117, 118]}
+{"doc_id": "canopen-en", "table": 82, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "PDO映射1600h起，映射值30510108h", "defect": ""}
+{"doc_id": "canopen-en", "table": 83, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "PDO映射1600h起，映射值305B0108h", "defect": ""}
+{"doc_id": "canopen-en", "table": 85, "pdo": "b", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "14.4 Multi-CMD Mapping 3051h/305Bh", "defect": ""}
+{"doc_id": "canopen-en", "table": 86, "pdo": false, "note": true, "note_at": [2721], "dip": "none", "uncertain": false, "why": "SO列：目前僅OMS1支援此指令", "defect": ""}
+{"doc_id": "canopen-en", "table": 87, "pdo": false, "note": false, "note_at": [], "dip": "none", "uncertain": true, "why": "兩讀法：Note(下方)為通用條件，不是系列；或下頁條件列出系列。第90頁未提供，看不到", "defect": ""}
+{"doc_id": "canopen-en", "table": 88, "pdo": "d", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Control Mode對應PDO Mapping", "defect": ""}
+{"doc_id": "canopen-en", "table": 89, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "MultiCMD PDO映射值", "defect": ""}
+{"doc_id": "canopen-en", "table": 90, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "MultiCMD PDO映射值(09-26=1)", "defect": ""}
+{"doc_id": "canopen-en", "table": 91, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "CiA402 EtherCAT PDO映射值", "defect": ""}
+{"doc_id": "canopen-en", "table": 92, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "CiA402 CAN PDO映射值", "defect": ""}

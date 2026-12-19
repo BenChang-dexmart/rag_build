@@ -1,0 +1,24 @@
+{"doc_id": "canopen-zh", "page": 78, "none": [79]}
+{"doc_id": "canopen-zh", "page": 79, "none": [80]}
+{"doc_id": "canopen-zh", "table": 81, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "RPDO/TPDO 映射值 3051h 等", "defect": ""}
+{"doc_id": "canopen-zh", "table": 82, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "RPDO/TPDO 映射值 305Bh 等", "defect": ""}
+{"doc_id": "canopen-zh", "page": 87, "none": [83]}
+{"doc_id": "canopen-zh", "table": 84, "pdo": "b", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Multi-CMD 對應 3051h/305Bh", "defect": ""}
+{"doc_id": "canopen-zh", "table": 85, "pdo": false, "note": true, "note_at": [2506], "dip": "none", "uncertain": false, "why": "SO 列：目前僅 OMS1 支援此指令", "defect": ""}
+{"doc_id": "canopen-zh", "page": 92, "none": [86]}
+{"doc_id": "canopen-zh", "table": 87, "pdo": "d", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Control Mode 對應 Mapping 方式", "defect": ""}
+{"doc_id": "canopen-zh", "table": 88, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "MultiCMD PDO 映射值", "defect": ""}
+{"doc_id": "canopen-zh", "table": 89, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "MultiCMD PDO 映射值", "defect": ""}
+{"doc_id": "canopen-zh", "table": 90, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "CIA402 ECat 映射值", "defect": ""}
+{"doc_id": "canopen-zh", "table": 91, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "CIA402 CAN 映射值", "defect": ""}
+{"doc_id": "canopen-zh", "page": 105, "none": [92, 93]}
+{"doc_id": "canopen-zh", "page": 107, "none": [94, 95]}
+{"doc_id": "canopen-zh", "page": 108, "none": [96, 97]}
+{"doc_id": "canopen-zh", "page": 111, "none": [98]}
+{"doc_id": "canopen-zh", "page": 112, "none": [99, 100]}
+{"doc_id": "canopen-zh", "page": 118, "none": [107, 108]}
+{"doc_id": "canopen-zh", "page": 120, "none": [109]}
+{"doc_id": "canopen-zh", "page": 121, "none": [110]}
+{"doc_id": "canopen-zh", "page": 124, "none": [111, 112]}
+{"doc_id": "canopen-zh", "page": 125, "none": [113, 114]}
+{"doc_id": "canopen-zh", "page": 134, "none": [115, 116, 117]}

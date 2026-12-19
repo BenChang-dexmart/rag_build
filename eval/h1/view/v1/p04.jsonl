@@ -1,0 +1,24 @@
+{"doc_id": "canopen-en", "page": 37, "none": [45]}
+{"doc_id": "canopen-en", "page": 38, "none": [46]}
+{"doc_id": "canopen-en", "page": 46, "none": [51]}
+{"doc_id": "canopen-en", "page": 49, "none": [53, 54, 55, 56]}
+{"doc_id": "canopen-en", "page": 50, "none": [57, 58, 59]}
+{"doc_id": "canopen-en", "page": 51, "none": [60, 61, 62, 63]}
+{"doc_id": "canopen-en", "page": 52, "none": [64, 65, 66, 67]}
+{"doc_id": "canopen-en", "page": 53, "none": [68]}
+{"doc_id": "canopen-en", "page": 55, "none": [70]}
+{"doc_id": "canopen-en", "page": 56, "none": [71]}
+{"doc_id": "canopen-en", "page": 58, "none": [72]}
+{"doc_id": "canopen-en", "page": 63, "none": [75]}
+{"doc_id": "canopen-en", "table": 47, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "RPDO映射值；無系列註記", "defect": ""}
+{"doc_id": "canopen-en", "table": 48, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "TPDO映射值；無系列註記", "defect": ""}
+{"doc_id": "canopen-en", "table": 49, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "RPDO映射值；無系列註記", "defect": ""}
+{"doc_id": "canopen-en", "table": 50, "pdo": "a", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "RPDO/TPDO映射值；無系列註記", "defect": ""}
+{"doc_id": "canopen-en", "table": 52, "pdo": "b", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Multi-CMD Mapping 3051h-305Ch", "defect": ""}
+{"doc_id": "canopen-en", "table": 69, "pdo": false, "note": false, "note_at": [], "dip": "all", "uncertain": false, "why": "DEV 站號：09-19 或 SW2-1/SW2-2 對照", "defect": ""}
+{"doc_id": "canopen-en", "table": 73, "pdo": "b", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Multi-CMD Mapping；無系列註記", "defect": ""}
+{"doc_id": "canopen-en", "table": 74, "pdo": false, "note": true, "note_at": [1989, 1990], "dip": "none", "uncertain": false, "why": "error_reg_m1/M2 狀態 reserved for BVP", "defect": ""}
+{"doc_id": "canopen-en", "table": 76, "pdo": "a", "note": true, "note_at": [], "dip": "none", "uncertain": false, "why": "PDO映射值；1601h/1602h/1603h/1A01h-1A02h多列 Reserved for BVP", "defect": "", "note_text": ["1601h RPDO2 Mapping 00h-03h", "1602h RPDO3 03h", "1603h RPDO4 03h-04h", "1A01h TPDO2 00h-04h", "1A02h TPDO3 03h-04h"]}
+{"doc_id": "canopen-en", "table": 77, "pdo": "a", "note": true, "note_at": [], "dip": "none", "uncertain": false, "why": "PDO映射值；1601h/1602h/1603h/1A01h-1A02h多列 Reserved for BVP", "defect": "", "note_text": ["1601h RPDO2 Mapping 00h-02h", "1602h RPDO3 03h", "1603h RPDO4 03h-04h", "1A01h TPDO2 00h-05h", "1A02h TPDO3 03h-04h"]}
+{"doc_id": "canopen-en", "table": 78, "pdo": false, "note": true, "note_at": [], "dip": "none", "uncertain": false, "why": "Modbus對應；304Ah M2 Monitor Data 格內 Reserved for BVP", "defect": "", "note_text": ["304Ah M2: Monitor Data"]}
+{"doc_id": "canopen-en", "table": 79, "pdo": "b", "note": true, "note_at": [2344, 2345, 2346, 2347, 2351, 2352, 2353], "dip": "none", "uncertain": false, "why": "Multi-CMD Mapping；M2列 Reserved for BVP", "defect": ""}

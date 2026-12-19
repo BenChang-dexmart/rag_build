@@ -1,0 +1,31 @@
+{"doc_id": "dev-com-en", "page": 22, "none": [30]}
+{"doc_id": "dev-com-en", "page": 23, "none": [31]}
+{"doc_id": "dev-com-en", "page": 24, "none": [32]}
+{"doc_id": "dev-com-en", "page": 26, "none": [33]}
+{"doc_id": "dev-com-en", "page": 28, "none": [34]}
+{"doc_id": "dev-com-en", "page": 31, "none": [36]}
+{"doc_id": "dev-com-en", "page": 32, "none": [37]}
+{"doc_id": "dev-com-en", "page": 33, "none": [38]}
+{"doc_id": "dev-com-en", "page": 34, "none": [39]}
+{"doc_id": "dev-com-en", "page": 35, "none": [40, 41]}
+{"doc_id": "dev-com-en", "page": 36, "none": [42, 43, 44]}
+{"doc_id": "dev-com-en", "page": 37, "none": [45, 46, 47]}
+{"doc_id": "dev-com-en", "page": 38, "none": [48, 49, 50]}
+{"doc_id": "dev-com-en", "page": 39, "none": [51]}
+{"doc_id": "dev-com-en", "page": 40, "none": [52, 53]}
+{"doc_id": "dev-com-en", "page": 41, "none": [54, 55]}
+{"doc_id": "dev-com-en", "page": 43, "none": [57, 58]}
+{"doc_id": "dev-com-en", "page": 44, "none": [59, 60, 61]}
+{"doc_id": "dev-com-en", "page": 45, "none": [62, 63, 64]}
+{"doc_id": "dev-com-en", "page": 46, "none": [65, 66]}
+{"doc_id": "dev-com-zh", "page": 3, "none": [0]}
+{"doc_id": "dev-com-zh", "page": 4, "none": [1, 2]}
+{"doc_id": "dev-com-zh", "page": 5, "none": [3, 4, 5, 6, 7]}
+{"doc_id": "dev-com-zh", "page": 6, "none": [8, 9]}
+{"doc_id": "dev-com-zh", "page": 7, "none": [10, 11, 12]}
+{"doc_id": "dev-com-zh", "page": 8, "none": [13, 14, 15]}
+{"doc_id": "dev-com-zh", "page": 9, "none": [16, 17]}
+{"doc_id": "dev-com-zh", "page": 10, "none": [18]}
+{"doc_id": "dev-com-zh", "page": 11, "none": [19, 20, 21]}
+{"doc_id": "dev-com-en", "table": 35, "pdo": false, "note": false, "note_at": [], "dip": [860], "uncertain": true, "why": "09-19 站號列；09-26 選PDO映射僅參數列，兩讀法", "defect": ""}
+{"doc_id": "dev-com-zh", "table": 22, "pdo": false, "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "看完11-15頁，動態資料與狀態表，無三類", "defect": ""}

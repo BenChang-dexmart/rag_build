@@ -1,0 +1,38 @@
+{"doc_id": "dev-com-zh", "page": 22, "none": [30]}
+{"doc_id": "dev-com-zh", "page": 23, "none": [31]}
+{"doc_id": "dev-com-zh", "page": 24, "none": [32]}
+{"doc_id": "dev-com-zh", "page": 26, "none": [33]}
+{"doc_id": "dev-com-zh", "page": 27, "none": [34]}
+{"doc_id": "dev-com-zh", "page": 31, "none": [36, 37]}
+{"doc_id": "dev-com-zh", "page": 32, "none": [38]}
+{"doc_id": "dev-com-zh", "page": 33, "none": [39]}
+{"doc_id": "dev-com-zh", "page": 34, "none": [40, 41]}
+{"doc_id": "dev-com-zh", "page": 35, "none": [42, 43, 44]}
+{"doc_id": "dev-com-zh", "page": 36, "none": [45, 46, 47]}
+{"doc_id": "dev-com-zh", "page": 37, "none": [48, 49, 50]}
+{"doc_id": "dev-com-zh", "page": 38, "none": [51]}
+{"doc_id": "dev-com-zh", "page": 39, "none": [52, 53]}
+{"doc_id": "dev-com-zh", "page": 40, "none": [54, 55]}
+{"doc_id": "dev-com-zh", "page": 41, "none": [56, 57]}
+{"doc_id": "dev-com-zh", "page": 43, "none": [58, 59, 60]}
+{"doc_id": "dev-com-zh", "page": 44, "none": [61, 62, 63]}
+{"doc_id": "dev-com-zh", "page": 45, "none": [64, 65]}
+{"doc_id": "dev-ss", "page": 2, "none": [2, 3, 4, 5, 6]}
+{"doc_id": "dev-ss", "page": 3, "none": [7, 8, 9]}
+{"doc_id": "dev-ss", "page": 4, "none": [10, 11]}
+{"doc_id": "dev-ss", "page": 7, "none": [20, 21, 22]}
+{"doc_id": "dev-um-en", "page": 2, "none": [0, 1]}
+{"doc_id": "dev-um-en", "page": 3, "none": [2, 3, 4]}
+{"doc_id": "dev-um-en", "page": 8, "none": [18, 19, 20, 21]}
+{"doc_id": "dev-um-en", "page": 11, "none": [27]}
+{"doc_id": "dev-um-en", "page": 14, "none": [29]}
+{"doc_id": "dev-um-en", "page": 16, "none": [30, 31]}
+{"doc_id": "dev-um-en", "page": 17, "none": [32, 33]}
+{"doc_id": "dev-um-en", "page": 19, "none": [35]}
+{"doc_id": "dev-um-en", "page": 23, "none": [40]}
+{"doc_id": "dev-um-en", "page": 24, "none": [41, 42]}
+{"doc_id": "dev-com-zh", "table": 35, "pdo": false, "note": false, "note_at": [], "dip": [769], "uncertain": false, "why": "09-19 RS485/CAN ID 站號參數列", "defect": ""}
+{"doc_id": "dev-ss", "table": 12, "pdo": false, "note": false, "note_at": [], "dip": "all", "uncertain": false, "why": "SW1-1/SW1-2 終端電阻開關", "defect": ""}
+{"doc_id": "dev-ss", "table": 13, "pdo": false, "note": false, "note_at": [], "dip": "all", "uncertain": false, "why": "SW2 通訊 ID 開關對照(D版以後)", "defect": ""}
+{"doc_id": "dev-ss", "table": 14, "pdo": false, "note": false, "note_at": [], "dip": "all", "uncertain": false, "why": "SW2 通訊 ID 開關對照(C版以前)", "defect": ""}
+{"doc_id": "dev-um-en", "table": 5, "pdo": false, "note": false, "note_at": [], "dip": [128, 129], "uncertain": false, "why": "SW1 終端電阻、SW2 ID 開關列", "defect": ""}

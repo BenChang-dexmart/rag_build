@@ -1,0 +1,36 @@
+{"doc_id": "lc1-com", "page": 16, "none": [31, 32]}
+{"doc_id": "lc1-com", "page": 17, "none": [33]}
+{"doc_id": "lc1-com", "page": 18, "none": [34]}
+{"doc_id": "lc1-com", "page": 20, "none": [35]}
+{"doc_id": "lc1-com", "table": 36, "pdo": false, "note": false, "note_at": [], "dip": [662], "uncertain": false, "why": "09-19 RS485 Slave ID 參數列；圖上相同", "defect": ""}
+{"doc_id": "lc1-com", "page": 22, "none": [37]}
+{"doc_id": "lc1-com", "page": 23, "none": [38, 39]}
+{"doc_id": "lc1-com", "page": 24, "none": [40, 41]}
+{"doc_id": "lc1-com", "page": 25, "none": [42, 43]}
+{"doc_id": "lc1-com", "page": 26, "none": [44, 45, 46]}
+{"doc_id": "lc1-com", "page": 27, "none": [47, 48, 49]}
+{"doc_id": "lc1-com", "page": 28, "none": [50, 51]}
+{"doc_id": "lc1-com", "table": 52, "pdo": "c", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Read Data 配置，由 DATA Mapping 參數決定", "defect": ""}
+{"doc_id": "lc1-com", "table": 56, "pdo": "c", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Write Data 配置，隨 09-26 PDO Mapping", "defect": ""}
+{"doc_id": "lc1-com", "table": 57, "pdo": "c", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Write Data 配置，09-26=1 的映射", "defect": ""}
+{"doc_id": "lc1-com", "page": 29, "none": [53, 54]}
+{"doc_id": "lc1-com", "page": 30, "none": [55]}
+{"doc_id": "lc1-ss", "page": 4, "none": [11, 12, 13, 14, 15, 16, 17, 18]}
+{"doc_id": "m1-ss", "page": 2, "none": [2, 3, 4, 5, 6, 7]}
+{"doc_id": "m1-ss", "page": 4, "none": [13]}
+{"doc_id": "m1-um-en", "page": 3, "none": [2, 3]}
+{"doc_id": "m1-um-en", "page": 8, "none": [11]}
+{"doc_id": "m1-um-en", "page": 9, "none": [12]}
+{"doc_id": "m1-um-en", "page": 10, "none": [13]}
+{"doc_id": "m1-um-en", "page": 12, "none": [15]}
+{"doc_id": "m1-um-en", "page": 14, "none": [17, 18]}
+{"doc_id": "m1-um-en", "page": 15, "none": [19, 20, 21]}
+{"doc_id": "m1-um-en", "page": 16, "none": [22, 23]}
+{"doc_id": "m1-um-en", "page": 20, "none": [29, 30]}
+{"doc_id": "m1-um-en", "page": 21, "none": [31]}
+{"doc_id": "m1-um-zh", "page": 3, "none": [2, 3, 4]}
+{"doc_id": "m1-um-zh", "page": 8, "none": [12]}
+{"doc_id": "m1-um-zh", "page": 9, "none": [13]}
+{"doc_id": "m1-um-zh", "page": 10, "none": [14]}
+{"doc_id": "m1-um-zh", "page": 11, "none": [15]}
+{"doc_id":"lc1-com","page":31,"none":[58]}
