@@ -1,0 +1,28 @@
+{"doc_id":"canopen-en","page":115,"none":[105,106,107]}
+{"doc_id":"canopen-en","page":122,"none":[112,113]}
+{"doc_id":"canopen-en","page":162,"none":[133]}
+{"doc_id":"canopen-en","table":134,"pdo":"a","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"SDO 啟動清單寫入 0x1600 映射筆數與值","defect":""}
+{"doc_id":"canopen-en","table":138,"pdo":"a","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"RPDO1 1600h 映射值","defect":""}
+{"doc_id":"canopen-en","table":139,"pdo":"a","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"RPDO2 1601h 映射值","defect":""}
+{"doc_id":"canopen-en","table":140,"pdo":"a","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"TPDO1 1A00h 映射值","defect":""}
+{"doc_id":"canopen-en","page":168,"none":[141]}
+{"doc_id":"canopen-zh","page":12,"none":[9,10,11,12]}
+{"doc_id":"canopen-zh","page":13,"none":[13,14,15]}
+{"doc_id":"canopen-zh","table":68,"pdo":false,"note":false,"note_at":[],"dip":"all","uncertain":false,"why":"09-19 與 SW2-1/SW2-2 對照站號，每列皆是","defect":""}
+{"doc_id":"canopen-zh","table":72,"pdo":"b","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"Multi-CMD 對應 3051h/305Bh","defect":""}
+{"doc_id":"canopen-zh","table":75,"pdo":"a","note":true,"note_at":["in-table"],"dip":"none","uncertain":false,"why":"PDO 映射；1601h/1A01h 等列 Reserved for BVP","defect":""}
+{"doc_id":"canopen-zh","table":76,"pdo":"a","note":true,"note_at":["in-table"],"dip":"none","uncertain":false,"why":"PDO 映射；1601h/1A01h 等列 Reserved for BVP","defect":""}
+{"doc_id":"canopen-zh","table":85,"pdo":false,"note":true,"note_at":[2506],"dip":"none","uncertain":false,"why":"SO 列：目前僅 OMS1 支援此指令","defect":""}
+{"doc_id":"canopen-zh","page":92,"none":[86]}
+{"doc_id":"canopen-zh","table":87,"pdo":"d","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"Control Mode 對應 PDO Mapping 方式","defect":""}
+{"doc_id":"canopen-zh","table":88,"pdo":"a","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"MultiCMD PDO 映射值，圖上無 BVP 註記","defect":""}
+{"doc_id":"canopen-zh","table":89,"pdo":"a","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"MultiCMD PDO 映射值（09-26=1）","defect":""}
+{"doc_id":"canopen-zh","table":90,"pdo":"a","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"CIA402 ECat PDO 映射值","defect":""}
+{"doc_id":"canopen-zh","page":107,"none":[94,95]}
+{"doc_id":"canopen-zh","page":123,"none":[111]}
+{"doc_id":"canopen-zh","page":136,"none":[118]}
+{"doc_id":"cia402","page":44,"none":[30,31]}
+{"doc_id":"cia402","table":41,"pdo":"a","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"RPDO2 1601h 映射值","defect":""}
+{"doc_id":"cia402","table":42,"pdo":"a","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"TPDO1 1A00h 映射值","defect":""}
+{"doc_id":"cia402","page":55,"none":[43]}
+{"doc_id":"dev-com-en","page":19,"none":[25,26]}

@@ -1,0 +1,28 @@
+{"doc_id":"ev-um","page":49,"none":[144,145,146]}
+{"doc_id":"ev-um","page":51,"none":[147,148]}
+{"doc_id":"ev-um","page":57,"none":[155,156,157,158,159]}
+{"doc_id":"ev-um","page":58,"none":[160]}
+{"doc_id":"lc1-com","page":18,"none":[34]}
+{"doc_id":"lc1-com","page":28,"none":[50,51]}
+{"doc_id":"lc1-com","table":52,"pdo":"c","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"Read Data 配置，由 DATA Mapping 參數決定","defect":""}
+{"doc_id":"lc1-com","page":30,"none":[55]}
+{"doc_id":"lc1-com","table":56,"pdo":"c","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"Write Data 配置，由 DATA Mapping 決定","defect":""}
+{"doc_id":"lc1-com","table":57,"pdo":"c","note":false,"note_at":[],"dip":"none","uncertain":false,"why":"Write Data 配置，PDO Mapping=1 時映射","defect":""}
+{"doc_id":"lc1-com","page":31,"none":[58]}
+{"doc_id":"lc1-com","page":34,"none":[61,62,63]}
+{"doc_id":"lc1-ss","page":4,"none":[11,12,13,14,15,16,17,18]}
+{"doc_id":"lc1-ss","page":5,"none":[19,20,21,22,23,24]}
+{"doc_id":"m1-ss","page":1,"none":[0,1,2]}
+{"doc_id":"m1-ss","page":2,"none":[3,4,5,6,7]}
+{"doc_id":"m1-ss","page":3,"none":[8,9,10,11,12]}
+{"doc_id":"m1-um-en","page":13,"none":[16]}
+{"doc_id":"m1-um-en","page":15,"none":[19,20,21]}
+{"doc_id":"m1-um-en","page":22,"none":[32,33]}
+{"doc_id":"m1-um-zh","page":6,"none":[8,9,10]}
+{"doc_id":"omj1e-ss","page":2,"none":[0,1,2]}
+{"doc_id":"omj1e-ss","page":3,"none":[3]}
+{"doc_id":"omj1e-ss","page":6,"none":[9]}
+{"doc_id":"oms1-ss","page":4,"none":[4,5]}
+{"doc_id":"oms1-ss","page":5,"none":[6,7,8]}
+{"doc_id":"oms1-ss","page":5,"figure_only":"SW1-1 ON = with internal CANBUS terminal resistor 120R; OFF = without; SW1-2 Reserved（頁面文字，表內無此列）"}
+{"doc_id":"rms1-cal","page":4,"none":[2]}

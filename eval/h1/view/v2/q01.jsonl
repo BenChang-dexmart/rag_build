@@ -1,0 +1,28 @@
+{"doc_id": "afs-ss-en", "page": 1, "none": [0, 1, 2]}
+{"doc_id": "afs-ss-en", "page": 4, "none": [8, 9, 10]}
+{"doc_id": "afs-ss-en", "page": 5, "none": [11, 12]}
+{"doc_id": "afs-ss-en", "page": 10, "none": [34, 35]}
+{"doc_id": "afs-ss-en", "page": 10, "figure_only": "To use external 24VDC, set SW1-1 to OFF（圖說，表內無此列；圖上有 SW1 Setting 示意）"}
+{"doc_id": "afs-ss-en", "table": 40, "pdo": false, "note": true, "note_at": ["above"], "dip": "none", "uncertain": false, "why": "表上方 Note：U500RA/U1K0RAE 只有 4 組運轉資料", "defect": ""}
+{"doc_id": "afs-ss-en", "page": 14, "none": [41, 42]}
+{"doc_id": "bvp-com-en", "page": 23, "none": [32]}
+{"doc_id": "bvp-com-en", "page": 26, "none": [34, 35]}
+{"doc_id": "bvp-com-en", "page": 38, "none": [53, 54]}
+{"doc_id": "bvp-com-en", "table": 36, "pdo": false, "note": false, "note_at": [], "dip": [744], "uncertain": true, "why": "09-19 站號列；09-26 選 PDO Mapping 組別(是否 pdo d 不確定)", "defect": "", "uncertain_note": "讀法A：09-26 只是選 PDO 映射組的參數列，整表是通訊參數表，不算 pdo；讀法B：09-26 屬 3d 指定用哪一套 PDO 映射，算 pdo d"}
+{"doc_id": "bvp-com-zh", "page": 20, "none": [29]}
+{"doc_id": "bvp-com-zh", "page": 21, "none": [30, 31]}
+{"doc_id": "bvp-com-zh", "page": 27, "none": [34]}
+{"doc_id": "bvp-com-zh", "page": 34, "none": [40, 41]}
+{"doc_id": "bvp-com-zh", "table": 35, "pdo": false, "note": false, "note_at": [], "dip": [701], "uncertain": true, "why": "09-19 站號列；09-26 選 PDO Mapping 組別(是否 pdo d 不確定)", "defect": "", "uncertain_note": "讀法A：09-26 只是選 PDO 映射組的參數列，整表是通訊參數表，不算 pdo；讀法B：09-26 屬 3d 指定用哪一套 PDO 映射，算 pdo d"}
+{"doc_id": "bvp-ss-en", "page": 5, "none": [14]}
+{"doc_id": "bvp-ss-zh", "page": 3, "none": [6, 7, 8, 9, 10, 11, 12, 13]}
+{"doc_id": "canopen-en", "page": 10, "none": [5, 6, 7]}
+{"doc_id": "canopen-en", "page": 18, "none": [29, 30, 31]}
+{"doc_id": "canopen-en", "table": 52, "pdo": "b", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Multi-CMD Mapping 3051h-305Ch，無映射值", "defect": ""}
+{"doc_id": "canopen-en", "table": 73, "pdo": "b", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Multi-CMD Mapping 3051h/305Bh", "defect": ""}
+{"doc_id": "canopen-en", "table": 74, "pdo": false, "note": true, "note_at": [1989, 1990], "dip": "none", "uncertain": false, "why": "表內 reserved for BVP（error_reg_m1、Motor State M2）", "defect": ""}
+{"doc_id": "canopen-en", "table": 79, "pdo": "b", "note": true, "note_at": [2344, 2345, 2346, 2347, 2351, 2352, 2353], "dip": "none", "uncertain": false, "why": "Multi-CMD Mapping；M2 列 Reserved for BVP", "defect": ""}
+{"doc_id": "canopen-en", "page": 75, "none": [80]}
+{"doc_id": "canopen-en", "table": 85, "pdo": "b", "note": false, "note_at": [], "dip": "none", "uncertain": false, "why": "Multi-CMD Mapping 3051h/305Bh", "defect": ""}
+{"doc_id": "canopen-en", "table": 86, "pdo": false, "note": true, "note_at": [2721], "dip": "none", "uncertain": false, "why": "SO 列：目前只有 OMS1 支援此指令", "defect": ""}
+{"doc_id": "canopen-en", "table": 87, "pdo": false, "note": false, "note_at": [], "dip": "none", "uncertain": true, "why": "表下 Note 的條件在次頁，圖外", "defect": "", "uncertain_note": "讀法A：下方 Note 只講 Multi-Drive Lite 使用條件，未指名系列，不算 note；讀法B：條件清單若列系列/型號則算 note，本頁看不到"}

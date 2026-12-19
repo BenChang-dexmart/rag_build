@@ -1,0 +1,442 @@
+{
+ "coverage": {
+  "value": 0,
+  "limit": 0,
+  "ok": true,
+  "pages": 564,
+  "judged": 1021,
+  "population": 661,
+  "extension": 45
+ },
+ "sample": {
+  "value": 0,
+  "limit": 1,
+  "ok": true,
+  "of": 60,
+  "strata": {
+   "listed": 20,
+   "plain": 25,
+   "frame": 5,
+   "outside": 10
+  },
+  "wrong": []
+ },
+ "beside_sample": {
+  "value": 0,
+  "limit": 1,
+  "ok": true,
+  "wrong": [],
+  "wrong_on_other_pages": []
+ },
+ "rest": {
+  "value": 0,
+  "limit": 0,
+  "ok": true,
+  "pages": 30,
+  "tables": 52,
+  "found": []
+ },
+ "changes": {
+  "value": 0,
+  "limit": 0,
+  "ok": true,
+  "of": 14,
+  "items": [
+   {
+    "doc_id": "afs-ss-en",
+    "table": 8,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "arbiter",
+    "why": "保守列入：4位置、6-1；正上方Applicable Models指名型號"
+   },
+   {
+    "doc_id": "afs-ss-en",
+    "table": 9,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "arbiter",
+    "why": "保守列入：4、6-1；Applicable Models指名型號，統轄本圖"
+   },
+   {
+    "doc_id": "afs-ss-en",
+    "table": 10,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "arbiter",
+    "why": "保守列入：4、6-1；Applicable Models指名型號，統轄本圖"
+   },
+   {
+    "doc_id": "afs-ss-en",
+    "table": 11,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "arbiter",
+    "why": "保守列入：4位置、6-1；正上方Applicable Models指名型號"
+   },
+   {
+    "doc_id": "afs-ss-en",
+    "table": 12,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "arbiter",
+    "why": "保守列入：4、6-1；Applicable Models指名型號，統轄本圖"
+   },
+   {
+    "doc_id": "afs-ss-en",
+    "table": 40,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "v1+v2",
+    "why": "表上方Note：U500RA/U1K0RAE只有4組運轉資料"
+   },
+   {
+    "doc_id": "canopen-en",
+    "table": 86,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "v1+v2",
+    "why": "SO列：目前僅OMS1支援此指令"
+   },
+   {
+    "doc_id": "canopen-en",
+    "table": 134,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": true,
+     "note": false,
+     "dip": []
+    },
+    "by": "v1+v2",
+    "why": "SDO啟動清單寫入0x1600映射物件"
+   },
+   {
+    "doc_id": "canopen-zh",
+    "table": 85,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "v1+v2",
+    "why": "SO 列：目前僅 OMS1 支援此指令"
+   },
+   {
+    "doc_id": "ev-ss-en",
+    "table": 27,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "v1+v2",
+    "why": "表下註：僅 EVDR-K045CQ/N045CQ 支援 Hall 輸入"
+   },
+   {
+    "doc_id": "ev-ss-zh",
+    "table": 19,
+    "kind": "changed",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": [
+      441,
+      442
+     ]
+    },
+    "now": {
+     "pdo": false,
+     "note": false,
+     "dip": [
+      441
+     ]
+    },
+    "by": "v1+v2",
+    "why": "SW2-8 ON 列；圖上相同"
+   },
+   {
+    "doc_id": "ev-ss-zh",
+    "table": 20,
+    "kind": "changed",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": [
+      512,
+      513
+     ]
+    },
+    "now": {
+     "pdo": false,
+     "note": false,
+     "dip": [
+      512
+     ]
+    },
+    "by": "v1+v2",
+    "why": "SW2-8 OFF 列；圖上相同"
+   },
+   {
+    "doc_id": "ev-um",
+    "table": 5,
+    "kind": "added",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "now": {
+     "pdo": false,
+     "note": true,
+     "dip": []
+    },
+    "by": "v1+v2",
+    "why": "僅支援 EVDR-K045CQE 等指名型號的功能"
+   },
+   {
+    "doc_id": "ev-um",
+    "table": 155,
+    "kind": "removed",
+    "v3": {
+     "pdo": false,
+     "note": false,
+     "dip": [
+      3974,
+      3975
+     ]
+    },
+    "now": {
+     "pdo": false,
+     "note": false,
+     "dip": []
+    },
+    "by": "v1+v2",
+    "why": ""
+   }
+  ]
+ },
+ "cautious": {
+  "value": 5,
+  "limit": 10,
+  "ok": true,
+  "tables": [
+   [
+    "afs-ss-en",
+    8
+   ],
+   [
+    "afs-ss-en",
+    9
+   ],
+   [
+    "afs-ss-en",
+    10
+   ],
+   [
+    "afs-ss-en",
+    11
+   ],
+   [
+    "afs-ss-en",
+    12
+   ]
+  ]
+ },
+ "registry": {
+  "value": 0,
+  "limit": 0,
+  "ok": true,
+  "tables": 88,
+  "rows": 1974,
+  "total": 12309
+ },
+ "second": {
+  "tables": 232,
+  "differ": 6,
+  "twice": 18,
+  "by": {
+   "arbiter": 6,
+   "v1+e": 72,
+   "v1+v2": 10
+  }
+ },
+ "list_sha256": "b4f2d76fa39389a14875075fc623c6cf8d05a23d142e2c88835cf474e1575f4f",
+ "seed": 20261221,
+ "figure_only": [
+  {
+   "doc_id": "afs-ss-en",
+   "page": 9,
+   "figure_only": "To use internal 5V, set SW1-1 to ON（圖說與SW1 Setting圖，表內無此列）"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "page": 10,
+   "figure_only": "To use external 24VDC, set SW1-1 to OFF（圖說與SW1 Setting圖，表內無此列）"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "page": 11,
+   "figure_only": "To use external 24VDC, set SW1-1 to OFF（圖說與SW1 Setting圖，表內無此列）"
+  },
+  {
+   "doc_id": "ev-um",
+   "page": 8,
+   "figure_only": "以 SW2-4 設定終端電阻(120Ω) ON=使用 OFF=不使用（CN4 NOTE，表內無此列）"
+  },
+  {
+   "doc_id": "oms1-ss",
+   "page": 4,
+   "figure_only": "SW1: CAN Terminal R Setting（圖上標籤，無設定狀態，表內無此列）"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "page": 10,
+   "figure_only": "To use external 24VDC, set SW1-1 to OFF（圖說，表內無此列；圖上有 SW1 Setting 示意）"
+  },
+  {
+   "doc_id": "oms1-ss",
+   "page": 5,
+   "figure_only": "SW1-1 ON = with internal CANBUS terminal resistor 120R; OFF = without; SW1-2 Reserved（頁面文字，表內無此列）"
+  }
+ ],
+ "defects": [
+  {
+   "doc_id": "afs-ss-en",
+   "table": 25,
+   "stage": "first",
+   "defect": "標題掛成CN6 RS232，實為LED與撥碼開關表"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "table": 11,
+   "stage": "arbiter",
+   "defect": "標題不符：圖上為Horizontal Installation"
+  }
+ ],
+ "note_at": [
+  [
+   "canopen-en",
+   76,
+   []
+  ],
+  [
+   "canopen-en",
+   77,
+   []
+  ],
+  [
+   "canopen-en",
+   78,
+   []
+  ],
+  [
+   "canopen-zh",
+   75,
+   []
+  ],
+  [
+   "canopen-zh",
+   76,
+   []
+  ],
+  [
+   "canopen-zh",
+   77,
+   []
+  ],
+  [
+   "canopen-zh",
+   75,
+   [
+    "in-table"
+   ]
+  ],
+  [
+   "canopen-zh",
+   76,
+   [
+    "in-table"
+   ]
+  ]
+ ]
+}

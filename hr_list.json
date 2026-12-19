@@ -1,0 +1,1299 @@
+{
+ "version": 4,
+ "rules_sha256": "cd1176bd0e53df2ab97fe23eac9ee791972f9640ebd50e3fcada3d419068e061",
+ "chunks_sha256": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
+ "src_sha256": {
+  "afs-ss-en": "9b7d41fb06f420333fc1e99fe0f4508e3d4bca84c43fedf240a7811e07f3fdcd",
+  "bvp-com-en": "ab66be1ee91d02898315613f48e5ff3039ca2da3a6e218ef090da38c3e226e50",
+  "bvp-com-zh": "c56a4b717a824d1637d19066368893f3becbe27fb843494899e036a8ccf3fd96",
+  "bvp-ss-en": "28e608b183a30acbc2f547543c2a79e256fb4918189532cdeb49aaa6f8c83426",
+  "bvp-ss-zh": "cec1475961004edebf36c5113d26e1201587ff13fa0e4cefc45335a76868356c",
+  "canopen-en": "b8a156f4a9d0258389241485777e002fa0e469eeda0260969d62701a1c5be69f",
+  "canopen-zh": "4024b4e8928ea8a02309239dd3d2601c857e15017c3883032df7bfccaadfb5de",
+  "cia402": "b0197fe436b0cc4b4b2f2c454e44979c106b3f2a97ddca7dd0f5decf21633c0d",
+  "dev-com-en": "623c50baedd1b0a290b1a10efd42958f4011d193320d902ee220d978b344a115",
+  "dev-com-zh": "380305ea9156dfc58a59d6993c490163a8aed8e3b923406cc7218f5358a8b551",
+  "dev-ss": "e95f442b2897f0939418e38e1f44c78009406ade4db5997616dba2ffaa25689f",
+  "dev-um-en": "b7b3f81c6278f9340668f421e29b1f0ba9ace43ce0860fbb60b29ab278156e9b",
+  "dev-um-zh": "d3921aa3e2aaf62b8cd5efa520b0775ddb1443da4aebe4eb007d4769d8cc70f7",
+  "ev-com-en": "e1b7f43e5eb29d54d9a44faccecdd620610e4b7c5b3b3697bb70dfc6f4566ab1",
+  "ev-ss-en": "891100d7042e725697b515f2832a46ec07a55db6f67c15e6dbb30a98d46a4d99",
+  "ev-ss-zh": "4936c81eed86520714e5e12986c0024a7ae5697ba64daf39edde9770956c29a7",
+  "ev-um": "93f4a0e80cfb056cc99e6812046af431dadbafa2a06507974224b121670b12b5",
+  "lc1-com": "e7d9e2839148964a68a42710a1f3d69102d951f9728e2c963909358cc3025e30",
+  "lc1-ss": "5e7073bf686aec2fb99386d1694a014e9ef78461f1ddb0630be2122fe2066701",
+  "m1-ss": "2ce84212ee88bd19923ff05e681ae940ed2ba2557e9df43011d056ba7118b950",
+  "m1-um-en": "658458461f910c061592b20e9c84f13fe035fea7b3e2de4aaaee46be5c8811c9",
+  "m1-um-zh": "9860db54a5df0a28c786a9f39e27880181f003c8df6f470d577e8222a2954321",
+  "omj1e-ss": "72324af4e30f30fb25ad0daa8cdb0f8913df10fc62bdbc6aa16c9531f59734ec",
+  "oms1-ss": "5245b3526b600b7803653191b970ea172988f50cee0fe22cebf06ea7315e0bf6",
+  "oms2-ss": "edfede8930b3856a34c70a7e78d011cee4c751dc321ceaf99cac32dd45b3dc5d",
+  "omx-mit": "b69e3e329315da07d82502f8996c614ce53ed417287953bda59059b675fac596",
+  "rms1-cal": "a84ca04c4807508545a6506a90e37c532c5dd2b068d36ceafa084c5c22a8f7ae",
+  "rms1-ss-en": "ecaabe3dcea99480a71419d455ebfd6ba449610d0b6602dbaecf99f98224d3e4"
+ },
+ "pdf_sha256": {
+  "afs-ss-en": "c932301572fe27df3a400bcbed518c4215345de5f66c120e1eeb046fe8f24a82",
+  "bvp-com-en": "7d904f827aa0facef2b0a74688f059f244ccb6251b43b1e90b423d0ac8796881",
+  "bvp-com-zh": "3be26c9355711a91403fad3f7475bd7c9a4a88554e94095c17fbc3adedfa0d37",
+  "bvp-ss-en": "98d007ed2ec7d25c397b810a2c4a65fc9167199270d97e4df27c95a260ee0dac",
+  "bvp-ss-zh": "c5e063a3cee951a34553cf914f4fbe7240ff2a083e730cffd9c39be8942ebd0b",
+  "canopen-en": "fac131154b0b606f9748fd4a6bb2204cb3deeca611d0cd879aa5250a5ad4156e",
+  "canopen-zh": "359fdc39a5f160879a39346d881dc7f55649180104e1b63a4efbd7269ac6c018",
+  "cia402": "e076d9635705328270c7c93a4505c6f3744d49ff6ada0c3be1ca89196862fbc4",
+  "dev-com-en": "43218192e0541ef38ba51e23fb2a515832cd65e92ba245aa58cdbf60684e3c65",
+  "dev-com-zh": "aca4b5f79750c52d7c2127eebed8da8d7b4440cdd2ba9b2ef0a46bd691105254",
+  "dev-ss": "2e0eddf5bac1a876f89a27b05744fa57e0ff9dc4b09a12a3047e32877c2c3ad3",
+  "dev-um-en": "4c9ef9a1ff07efd82d617ccd0842eacc6201fb06f5c391f1b37c50aba71dfecc",
+  "dev-um-zh": "951a885ff16d5e24a553e289c2d2418857e7902f6de98e156823a3e31c07b425",
+  "ev-com-en": "ec9ea296535fcffabdd444fb0477d2a3eb8fd66a7cc59c87dd1870ad213387fe",
+  "ev-ss-en": "c79873ecf7438aaca1649c123e330d37d3ffda745cb4b01693e7a97ac6b7a2d6",
+  "ev-ss-zh": "59955755522b1244c7cccfae86d31897533c9579a379b3fa82f1a9a6e8196339",
+  "ev-um": "a46f071a6eb8f160f1fc89e7ca09f554f5a649ec7a32c7d54d5c728f0d4e7a7d",
+  "lc1-com": "47d37e1c27f1a0c9ff87244a79b09ba144dcf99281ab53c538cb960074ca1858",
+  "lc1-ss": "759e477b1cc2620a5ae6537666549991aa864eaa4c06dbcbe780e5029e19b73b",
+  "m1-ss": "3ffef35a02e92be906d3255ef0f9419302e61f02a5c56ee235bfbb4a089f7079",
+  "m1-um-en": "2279717ed73472fb0a3b4e8ded4482b0e907811dc0304045ca675c59ef078624",
+  "m1-um-zh": "599d8142711fa92f2cd105827ef8c711b22d727b0161332059537962fe01769b",
+  "omj1e-ss": "fa327fb72569fa412fccb90af45cc862311c80661acaa83ebd13f0ef9c3f3b73",
+  "oms1-ss": "ac6fe83d1aa358ae1554306220100307dda1eb9edaa2eb6f0fa90b50eaaee2ed",
+  "oms2-ss": "981fc941a83806a7126736e50ef68c08ccf107be10ec9f2359a8a2e4a6405b59",
+  "omx-mit": "ef68f414c71a66495539b3f7224500ef53f82e8f527315971a2203ec6f66943b",
+  "rms1-cal": "4a4e18ee57f0cbafd9120d2f03ef8a669e5180049c9cfb1709b28eef71b6462f",
+  "rms1-ss-en": "30581dce86beef6ce9cbd1cc7db160fe247309fabb1b1abef6fae398e1c2dfd4"
+ },
+ "entries": [
+  {
+   "doc_id": "afs-ss-en",
+   "table": 8,
+   "title": "Horizontal Installation",
+   "header": "| Dimension | Value |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    "above"
+   ],
+   "dip": [],
+   "by": "arbiter",
+   "why": "保守列入：4位置、6-1；正上方Applicable Models指名型號"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "table": 9,
+   "title": "Vertical Installation",
+   "header": "| Dimension | Value |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    "above"
+   ],
+   "dip": [],
+   "by": "arbiter",
+   "why": "保守列入：4、6-1；Applicable Models指名型號，統轄本圖"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "table": 10,
+   "title": "Vertical Installation",
+   "header": "| Dimension | Value |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    "above"
+   ],
+   "dip": [],
+   "by": "arbiter",
+   "why": "保守列入：4、6-1；Applicable Models指名型號，統轄本圖"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "table": 11,
+   "title": "Vertical Installation",
+   "header": "| Dimension | Value |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    "above"
+   ],
+   "dip": [],
+   "by": "arbiter",
+   "why": "保守列入：4位置、6-1；正上方Applicable Models指名型號"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "table": 12,
+   "title": "Vertical Installation",
+   "header": "| Dimension | Value |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    "above"
+   ],
+   "dip": [],
+   "by": "arbiter",
+   "why": "保守列入：4、6-1；Applicable Models指名型號，統轄本圖"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "table": 25,
+   "title": "CN6 RS232Communication Connector",
+   "header": "| Name | Display | Description |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 566,
+     "text": "| Setting Switch | SW1 | No.1: Digital input power source<br>ON: Built-in 5V. (SINK)<br>OFF: External power supply (24v)<br>No.2: Set RS485 terminal resistor (120Ω) (RS485 model only)<br>ON: Terminal resistor enable<br>OFF: Terminal resistor disable |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "Setting Switch SW1 No.1/No.2 功能；圖上相同"
+  },
+  {
+   "doc_id": "afs-ss-en",
+   "table": 40,
+   "title": "Operation Data (Speed, ACC/DEC)",
+   "header": "| Operation No. | M2 | M1 | M0 |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    "above"
+   ],
+   "dip": [],
+   "by": "v1+v2",
+   "why": "表上方Note：U500RA/U1K0RAE只有4組運轉資料"
+  },
+  {
+   "doc_id": "bvp-com-en",
+   "table": 36,
+   "title": "3.4.7 Communication parameters",
+   "header": "| ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 744,
+     "text": "| 09-19 | RS485/CAN ID | 0912h | 4512h | RS485 slave ID.<br>CAN Node ID (ID=1 when this value is 0). | 1 | D | S/D/P |"
+    }
+   ],
+   "by": "arbiter",
+   "why": "2b、第5節09-19列；09-26僅一列參數，非3d對照表"
+  },
+  {
+   "doc_id": "bvp-com-zh",
+   "table": 35,
+   "title": "3.4.7 通訊參數",
+   "header": "| ID 號 | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 701,
+     "text": "| 09-19 | RS485/CAN ID | 0912h | 4512h | 軸 1 的 RS485 slave ID (軸 2 的 ID 為軸 1 ID+1)<br>CAN Node ID (設定為 0 時，ID=1)。 | 1 | D | S/D/P |"
+    }
+   ],
+   "by": "v1+v2",
+   "why": "09-19 站號列；09-26 選PDO映射套別，讀法兩種：d或不算"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 33,
+   "title": "5.4 3. PDO Mapping",
+   "header": "| Index | Sub-Index | Description | Data Type |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "5.4 PDO 映射參數 Sub-Index 結構"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 47,
+   "title": "9.2.2 PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO映射值；無系列註記"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 48,
+   "title": "9.2.2 PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "TPDO映射值；無系列註記"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 49,
+   "title": "9.2.2 PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO映射值；無系列註記"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 50,
+   "title": "9.2.2 PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO映射值；無系列註記"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 52,
+   "title": "9.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "b",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Multi-CMD Mapping 3051h-305Ch"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 69,
+   "title": "11 DEV CAN ID",
+   "header": "|  | CAN ID | CAN ID | CAN ID | CAN ID |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "DEV 站號：09-19 或 SW2-1/SW2-2 對照"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 73,
+   "title": "12.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "b",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Multi-CMD Mapping；無系列註記"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 74,
+   "title": "13.1 General Communication Objects",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    1989,
+    1990
+   ],
+   "dip": [],
+   "by": "v1+e",
+   "why": "error_reg_m1/M2 狀態 reserved for BVP"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 76,
+   "title": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": "a",
+   "note": true,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "PDO映射值；1601h/1602h/1603h/1A01h-1A02h多列 Reserved for BVP"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 77,
+   "title": "13.2.2.2 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 1",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": "a",
+   "note": true,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "PDO映射值；1601h/1602h/1603h/1A01h-1A02h多列 Reserved for BVP"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 78,
+   "title": "13.3 Modbus Register Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": false,
+   "note": true,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Modbus對應；304Ah M2 Monitor Data 格內 Reserved for BVP"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 79,
+   "title": "13.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": "b",
+   "note": true,
+   "note_at": [
+    2344,
+    2345,
+    2346,
+    2347,
+    2351,
+    2352,
+    2353
+   ],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Multi-CMD Mapping；M2列 Reserved for BVP"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 82,
+   "title": "14.2.2.1 When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows:",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "PDO映射1600h起，映射值30510108h"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 83,
+   "title": "14.2.2.2 When parameter 09-26 CANOpen PDO Mapping selection = 1, the PDO Mapping is as follows:",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "PDO映射1600h起，映射值305B0108h"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 85,
+   "title": "14.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "b",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "14.4 Multi-CMD Mapping 3051h/305Bh"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 86,
+   "title": "15.1 Multi-drive Commands",
+   "header": "| Command | Code (Hex) / Echo | Code (Hex) / NoEcho | Description | motionCondition | DATA Definition。<br>0 = 0 / DATAn-1 | DATA Definition。<br>0 = 0 / DATAn-2 |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    2721
+   ],
+   "dip": [],
+   "by": "v1+v2",
+   "why": "SO列：目前僅OMS1支援此指令"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 88,
+   "title": "16 Dexmart PDO Mapping",
+   "header": "| Control Mode | Mappingdirection | Remarks |",
+   "pdo": "d",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Control Mode對應PDO Mapping"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 89,
+   "title": "16.1 1. MultiCMD PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "MultiCMD PDO映射值"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 90,
+   "title": "16.1 1. MultiCMD PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "MultiCMD PDO映射值(09-26=1)"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 91,
+   "title": "16.2 2. CiA 402 EtherCAT PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "CiA402 EtherCAT PDO映射值"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 92,
+   "title": "16.3 3. CiA 402 CAN PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "CiA402 CAN PDO映射值"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 134,
+   "title": "17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive",
+   "header": "| Obj. idx | Sub. idx | Length | Value (dec) | Value (hex) |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+v2",
+   "why": "SDO啟動清單寫入0x1600映射物件"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 138,
+   "title": "17.12.4 4. PDO",
+   "header": "| RPDO1 ( Index 1600h ) | Value |  |  |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO1映射值"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 139,
+   "title": "17.12.4 4. PDO",
+   "header": "| RPDO2 ( Index 1601h ) | Value |  |  |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO2映射值"
+  },
+  {
+   "doc_id": "canopen-en",
+   "table": 140,
+   "title": "17.12.4 4. PDO",
+   "header": "| TPDO1 ( Index 1A00h ) | Value |  |  |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "TPDO1映射值"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 34,
+   "title": "5.4 三、PDO Mapping",
+   "header": "| Index | Sub-Index | Description | Data Type |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "5.4 PDO映射參數結構，已裁決同類"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 48,
+   "title": "9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 09-26=0"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 49,
+   "title": "9.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 09-26=1"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 51,
+   "title": "9.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "b",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Multi-CMD 對應 3051h-305Ch"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 68,
+   "title": "11 DEV CAN ID",
+   "header": "|  | CAN ID |  |  |  |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "SW2-1/SW2-2 與 09-19 站號對照"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 72,
+   "title": "12.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "b",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Multi-CMD 對應 3051h/305Bh"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 73,
+   "title": "13.1 General communication objects",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    1831,
+    1832
+   ],
+   "dip": [],
+   "by": "v1+e",
+   "why": "備註格 reserved for BVP"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 75,
+   "title": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": "a",
+   "note": true,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "映射值；備註格多列 Reserved for BVP（列號包外）"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 76,
+   "title": "13.2.2.2 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 1",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": "a",
+   "note": true,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "映射值；備註格多列 Reserved for BVP（列號包外）"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 77,
+   "title": "13.3 Modbus Register Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": false,
+   "note": true,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "304Ah 格 Reserved for BVP（列號包外）"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 78,
+   "title": "13.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |",
+   "pdo": "b",
+   "note": true,
+   "note_at": [
+    2139,
+    2140,
+    2141,
+    2142,
+    2146,
+    2147,
+    2148
+   ],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Multi-CMD；M2 列 Reserved for BVP"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 81,
+   "title": "14.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 3051h 等"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 82,
+   "title": "14.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 305Bh 等"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 84,
+   "title": "14.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "b",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Multi-CMD 對應 3051h/305Bh"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 85,
+   "title": "15.1 Multidrive 指令",
+   "header": "| 指令名稱 | 代碼 (Hex) / Echo | 代碼 (Hex) / NoEcho | 說明 | 作動條件 | DATA 定義。0 = 固定填 0 / DATAn-1 | DATA 定義。0 = 固定填 0 / DATAn-2 |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    2506
+   ],
+   "dip": [],
+   "by": "v1+v2",
+   "why": "SO 列：目前僅 OMS1 支援此指令"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 87,
+   "title": "16 Dexmart PDO Mapping",
+   "header": "| Control Mode | Mapping 方式 | 備註 |",
+   "pdo": "d",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Control Mode 對應 Mapping 方式"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 88,
+   "title": "16.1 1. MultiCMD PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "MultiCMD PDO 映射值"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 89,
+   "title": "16.1 1. MultiCMD PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "MultiCMD PDO 映射值"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 90,
+   "title": "16.2 2. CIA402 ECat PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "CIA402 ECat 映射值"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 91,
+   "title": "16.3 3. CIA402 CAN PDO Mapping",
+   "header": "| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "CIA402 CAN 映射值"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 132,
+   "title": "17.12.4 4. PDO",
+   "header": "| RPDO1 ( Index 1600h ) | Value |  |  |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 0x60400010 等"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 133,
+   "title": "17.12.4 4. PDO",
+   "header": "| RPDO2 ( Index 1601h ) | Value |  |  |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 0x60400010 等"
+  },
+  {
+   "doc_id": "canopen-zh",
+   "table": 134,
+   "title": "17.12.4 4. PDO",
+   "header": "| TPDO1 ( Index 1A00h ) | Value |  |  |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 0x60400010 等"
+  },
+  {
+   "doc_id": "cia402",
+   "table": 40,
+   "title": "11.4 PDO",
+   "header": "|  | Value |  |  |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 0x60400010 等"
+  },
+  {
+   "doc_id": "cia402",
+   "table": 41,
+   "title": "11.4 PDO",
+   "header": "|  | Value |  |  |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 0x60400010 等"
+  },
+  {
+   "doc_id": "cia402",
+   "table": 42,
+   "title": "11.4 PDO",
+   "header": "|  | Value |  |  |",
+   "pdo": "a",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "RPDO/TPDO 映射值 0x60400010 等"
+  },
+  {
+   "doc_id": "dev-com-en",
+   "table": 35,
+   "title": "3.4.7 Communication parameters",
+   "header": "| ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Eff. | Mode |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 860,
+     "text": "| 09-19 | RS485/CAN ID | 0912h | 4512h | RS485 slave ID of M1 (M2 ID = M1 ID + 1)<br>CAN Node ID (ID=1 when this value is 0). | 1 | D | S/D/P |"
+    }
+   ],
+   "by": "v1+v2",
+   "why": "09-19 站號列；09-26 選PDO映射僅參數列，兩讀法"
+  },
+  {
+   "doc_id": "dev-com-zh",
+   "table": 35,
+   "title": "3.4.7 通訊參數",
+   "header": "| ID 號 | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 769,
+     "text": "| 09-19 | RS485/CAN ID | 0912h | 4512h | 軸 1 的 RS485 slave ID (軸 2 的 ID 為軸 1 ID+1)<br>CAN Node ID (設定為 0 時，ID=1)。 | 1 | D | S/D/P |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "09-19 RS485/CAN ID 站號參數列"
+  },
+  {
+   "doc_id": "dev-ss",
+   "table": 12,
+   "title": "SW1 通訊終端電阻設定",
+   "header": "|SW1-1|SW1-2|",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "SW1-1/SW1-2 終端電阻開關"
+  },
+  {
+   "doc_id": "dev-ss",
+   "table": 13,
+   "title": "SW2 通訊 ID 設定 (D 版以後)",
+   "header": "|軸 1 ID|軸 2 ID|SW2-1|SW2-2|",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "SW2 通訊 ID 開關對照(D版以後)"
+  },
+  {
+   "doc_id": "dev-ss",
+   "table": 14,
+   "title": "SW2 通訊 ID 設定 (C 版以前)",
+   "header": "|軸 1 ID|軸 2 ID|SW2-1|SW2-2|",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "SW2 通訊 ID 開關對照(C版以前)"
+  },
+  {
+   "doc_id": "dev-um-en",
+   "table": 5,
+   "title": "2.4 Names and functions of parts",
+   "header": "| Name | Sign | Description |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 128,
+     "text": "| Communication terminal resistor setup | SW1 | SW1-1<br>ON: CANBUS with internal terminal resistor 120R.<br>OFF: CANBUS without internal resistor.<br>SW1-2<br>ON: RS485 with internal terminal resistor 120R.<br>OFF: RS485 without internal resistor. |"
+    },
+    {
+     "line": 129,
+     "text": "| Communication ID setup | SW2 | M1 ID / M2 ID / SW2-1 / SW2-2<br>1 / 2 / OFF / OFF<br>3 / 4 / ON / OFF<br>5 / 6 / OFF / ON<br>7 / 8 / ON / ON |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "SW1 終端電阻、SW2 ID 開關列"
+  },
+  {
+   "doc_id": "dev-um-zh",
+   "table": 4,
+   "title": "2.4. 驅動器各部名稱與說明",
+   "header": "| 名稱 | 符號 | 描述 |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 146,
+     "text": "| 通訊終端電阻設定 | SW1 | SW1-1<br>ON ：CANBUS，使用內部終端電阻 120R。<br>OFF：CANBUS 不使用內部電阻。<br>SW1-2<br>ON：RS485，使用內部終端電阻120R。<br>OFF：RS485 不使用內部電阻。 |"
+    },
+    {
+     "line": 147,
+     "text": "| 通訊ID設定 | SW2 | (D 版以後)<br>M1 ID / M2 ID / SW2-1 / SW2-2<br>1 / 2 / 0 / 0<br>3 / 4 / 1 / 0<br>5 / 6 / 0 / 1<br>7 / 8 / 1 / 1<br>(C 版以前)<br>M1 ID / M2 ID / SW2-1 / SW2-2<br>1 / 2 / 0 / 0<br>3 / 4 / 0 / 1<br>5 / 6 / 1 / 0<br>7 / 8 / 1 / 1 |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "SW1 終端電阻開關、SW2 通訊ID開關列；圖相符"
+  },
+  {
+   "doc_id": "ev-com-en",
+   "table": 0,
+   "title": "1 Overview",
+   "header": "| Setting Items | RS-485 | RS-232 |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "SW1 站號撥盤、SW2 鮑率/協定/終端電阻"
+  },
+  {
+   "doc_id": "ev-ss-en",
+   "table": 5,
+   "title": "Common Specifications",
+   "header": "| Mode of Operation / Item | Speed / Duty / Value | Position / Value |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 131,
+     "text": "| High Speed Digital Outputs | Open-Collector output<br>External power supply: 5 ~ 60 VDC 80mA max.<br>ON voltage: 0.8VDC max.<br>SINK only.<br>Programmable digital output functions for YH (SW2-6, SW2-7 setup required)<br>[ ]: Default<br>[ SPD-OUT ]、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT *1、VA-OUT2 *1、VA-EN-OUT *1 | Open-Collector output<br>External power supply: 5 ~ 60 VDC 80mA max.<br>ON voltage: 0.8VDC max.<br>SINK only.<br>Programmable digital output functions for YH (SW2-6, SW2-7 setup required)<br>[ ]: Default<br>[ SPD-OUT ]、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT *1、VA-OUT2 *1、VA-EN-OUT *1 |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "YH 輸出需設 SW2-6、SW2-7；圖上相同"
+  },
+  {
+   "doc_id": "ev-ss-en",
+   "table": 13,
+   "title": "SW1 RS-485 Slave ID Setup",
+   "header": "| SW1 | RS-485 Salve ID |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "SW1 站號對照表"
+  },
+  {
+   "doc_id": "ev-ss-en",
+   "table": 14,
+   "title": "SW2 IO and Communication Set Switch",
+   "header": "| No. | Function | Description |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "SW2-1~8 各位功能"
+  },
+  {
+   "doc_id": "ev-ss-en",
+   "table": 27,
+   "title": "CN6 Feedback Connector",
+   "header": "| Pin | Name | Description | I/O | Connector |",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    "below"
+   ],
+   "dip": [],
+   "by": "v1+v2",
+   "why": "表下註：僅 EVDR-K045CQ/N045CQ 支援 Hall 輸入"
+  },
+  {
+   "doc_id": "ev-ss-en",
+   "table": 30,
+   "title": "5. Connection Diagram",
+   "header": "| Connector | Pin | Signal | Parts and ratings |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 540,
+     "text": "| SW2 | 8 | ON | SW2 Setting; SW2-8:ON |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "SW2-8:ON 列；圖上相同"
+  },
+  {
+   "doc_id": "ev-ss-en",
+   "table": 31,
+   "title": "5. Connection Diagram",
+   "header": "| Connector | Pin | Signal | Parts and ratings |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 606,
+     "text": "| SW2 | 8 | OFF | SW2 Setting; SW2-8:OFF |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "SW2-8:OFF 列；圖上相同"
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "table": 5,
+   "title": "共通規格",
+   "header": "| 項目 | 規格 |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 142,
+     "text": "| 高速數位輸出信號 | 開集極輸出方式<br>外部電源: 5 ~ 60 VDC 電流 80mA 以下<br>ON 電壓: 最大 0.8VDC<br>僅支援 SINK.<br>可利用對 YH 配置的信號功能 (ENC-A 需由撥碼 SW2-6, SW2-7 設定) [ ]: 預設功能<br>[ SPD-OUT \\| ENC-A ]、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT C.02、VA-OUT2 C.02、VA-EN-OUT C.02 |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "ENC-A 需撥 SW2-6、SW2-7"
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "table": 10,
+   "title": "連接器與各部功能",
+   "header": "| 名稱 | 顯示 | 說明 |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 257,
+     "text": "| 通訊站號設定 | SW1 | RS-485 通訊 ID 設定<br>0:廣播 1 ~ F: 對應站號(SlaveID)1 ~ 15 |"
+    },
+    {
+     "line": 258,
+     "text": "| IO 與通訊設定 | SW2 (No.1 ~ 3) | No.1 ~ No.3: RS-485 通訊速度設定撥碼<br>No.3 No.2 No.1 bps<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200 |"
+    },
+    {
+     "line": 259,
+     "text": "| IO 與通訊設定 | SW2 (No.4) | RS-485 終端電阻設定(120Ω)<br>ON =使用終端電阻. OFF =不使用終端電阻. |"
+    },
+    {
+     "line": 260,
+     "text": "| IO 與通訊設定 | SW2 (No.5) | RS-485 Modbus 通訊協定<br>ON = Modbus ASCII OFF = Modbus RTU |"
+    },
+    {
+     "line": 261,
+     "text": "| IO 與通訊設定 | SW2 (No.6, 7) | YH 功能設定<br>No.7 No.6 YH 功能<br>OFF ON 由參數 06-10 配置<br>ON OFF ENC-A(編碼器單線輸出) |"
+    },
+    {
+     "line": 262,
+     "text": "| IO 與通訊設定 | SW2 (No.8) | 數位輸入電源設定<br>ON = 使用內部 5V(SINK) OFF = 使用外部電源 |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "SW1 站號與 SW2 各撥碼列"
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "table": 19,
+   "title": "輸入內部 5V SINK 連接(低電平作動)",
+   "header": "| 連接器 | 端子 | 標示 | 元件 / 規格 |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 441,
+     "text": "| SW2 | 8 | ON | SW2-8:ON |"
+    }
+   ],
+   "by": "v1+v2",
+   "why": "SW2-8 ON 列；圖上相同"
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "table": 20,
+   "title": "輸入外部電源 SOURCE 連接",
+   "header": "| 連接器 | 端子 | 標示 | 元件 / 規格 |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 512,
+     "text": "| SW2 | 8 | OFF | SW2-8:OFF |"
+    }
+   ],
+   "by": "v1+v2",
+   "why": "SW2-8 OFF 列；圖上相同"
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "table": 21,
+   "title": "可變更分配的輸入/輸出信號功能",
+   "header": "| I/O | 編號 | 名稱 | 說明 | 設定狀態說明 / ON | 設定狀態說明 / OFF |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 612,
+     "text": "| 輸出 | NA | ENC-A: | 編碼器 Channel A 信號。要使用此功能需將 SW2-6=OFF、SW2-7=ON。 | - | - |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "ENC-A 列需 SW2-6=OFF、SW2-7=ON"
+  },
+  {
+   "doc_id": "ev-um",
+   "table": 5,
+   "title": "機種標示說明",
+   "header": "|機種|標示|說明|",
+   "pdo": false,
+   "note": true,
+   "note_at": [
+    159,
+    160
+   ],
+   "dip": [],
+   "by": "v1+v2",
+   "why": "僅支援 EVDR-K045CQE 等指名型號的功能"
+  },
+  {
+   "doc_id": "ev-um",
+   "table": 6,
+   "title": "2.5. 驅動器各部名稱與說明",
+   "header": "|名稱|說明|",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 189,
+     "text": "|SW1[通訊站號設定]|RS-485 通訊 ID 設定<br>0:廣播 1 ~ F: 對應站號(SlaveID)1 ~15|"
+    },
+    {
+     "line": 190,
+     "text": "|SW2[IO 與通訊設定]|No.1 ~ No.3: RS-485 通訊速度<br>No.3 No.2 No.1 bps<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200|"
+    },
+    {
+     "line": 191,
+     "text": "|SW2[IO 與通訊設定]|No.4: RS-485 終端電阻設定(120Ω) ON =使用終端電阻. OFF =不使用終端電阻.|"
+    },
+    {
+     "line": 192,
+     "text": "|SW2[IO 與通訊設定]|No.5: RS-485 Modbus 通訊協定 ON = Modbus ASCII OFF = Modbus RTU|"
+    },
+    {
+     "line": 193,
+     "text": "|SW2[IO 與通訊設定]|No.6, 7: YH 功能設定<br>No.7 No.6 YH 功能<br>OFF ON 由參數 06-10 配置<br>ON OFF ENC-A(編碼器單線輸出)|"
+    },
+    {
+     "line": 194,
+     "text": "|SW2[IO 與通訊設定]|No.8: 數位輸入電源設定 ON = 使用內部 5V(SINK) OFF = 使用外部電源|"
+    }
+   ],
+   "by": "v1+e",
+   "why": "SW1 站號與 SW2 No.1~8 設定列"
+  },
+  {
+   "doc_id": "ev-um",
+   "table": 21,
+   "title": "3.3.1. 數位輸入信號回路",
+   "header": "|SW2-8|數位輸入電原設定|設定|",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "SW2-8 ON/OFF 兩列"
+  },
+  {
+   "doc_id": "ev-um",
+   "table": 100,
+   "title": "9.1. RS-485 通訊控制概要",
+   "header": "|SW1 [通訊站號設定]|-<br>0:廣播 1 ~ F: 對應站號(SlaveID)1 ~15|",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": "all",
+   "by": "v1+e",
+   "why": "SW1站號、SW2撥碼速率/終端/協定，圖上相同"
+  },
+  {
+   "doc_id": "lc1-com",
+   "table": 36,
+   "title": "3.4.7 通訊參數",
+   "header": "| ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |",
+   "pdo": false,
+   "note": false,
+   "note_at": [],
+   "dip": [
+    {
+     "line": 662,
+     "text": "| 09-19 | RS485 | 0912h | 4512h | RS485 Slave ID (設定為 0 時，ID=1)。 | 1 | D | S/D/P |"
+    }
+   ],
+   "by": "v1+e",
+   "why": "09-19 RS485 Slave ID 參數列；圖上相同"
+  },
+  {
+   "doc_id": "lc1-com",
+   "table": 52,
+   "title": "5.3 Multi-drive 2.0 讀取信息格式",
+   "header": "| Index | Item | 說明 |",
+   "pdo": "c",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Read Data 配置，由 DATA Mapping 參數決定"
+  },
+  {
+   "doc_id": "lc1-com",
+   "table": 56,
+   "title": "5.4 Multi-drive 2.0 寫入信息格式",
+   "header": "| Index | Item | 說明 |",
+   "pdo": "c",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Write Data 配置，隨 09-26 PDO Mapping"
+  },
+  {
+   "doc_id": "lc1-com",
+   "table": 57,
+   "title": "5.4 Multi-drive 2.0 寫入信息格式",
+   "header": "| Index | Item | 說明 |",
+   "pdo": "c",
+   "note": false,
+   "note_at": [],
+   "dip": [],
+   "by": "v1+e",
+   "why": "Write Data 配置，09-26=1 的映射"
+  }
+ ]
+}

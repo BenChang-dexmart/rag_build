@@ -1,0 +1,37 @@
+{"doc_id":"dev-com-en","page":28,"none":[34]}
+{"doc_id":"dev-com-en","table":35,"pdo":false,"note":false,"note_at":[],"dip":[860],"uncertain":true,"why":"09-19 站號列；09-26 選 PDO Mapping 1 是否算 d 不確定","defect":"","uncertain_readings":"讀法一：09-26 只是單一參數列選映射套別，不算 pdo；讀法二：指定用哪一套 PDO 映射，算 pdo d"}
+{"doc_id":"dev-com-en","page":40,"none":[52,53]}
+{"doc_id":"dev-com-en","page":47,"none":[67]}
+{"doc_id":"dev-com-zh","page":5,"none":[3,4,5,6,7]}
+{"doc_id":"dev-com-zh","page":13,"none":[22]}
+{"doc_id":"dev-com-zh","page":20,"none":[27]}
+{"doc_id":"dev-com-zh","page":43,"none":[58,59,60]}
+{"doc_id":"dev-ss","page":4,"none":[10,11]}
+{"doc_id":"dev-ss","table":12,"pdo":false,"note":false,"note_at":[],"dip":"all","uncertain":false,"why":"SW1-1/SW1-2 終端電阻開關 ON/OFF","defect":""}
+{"doc_id":"dev-ss","table":13,"pdo":false,"note":false,"note_at":[],"dip":"all","uncertain":false,"why":"SW2-1/2 站號對照；D 版以後為版本條件","defect":""}
+{"doc_id":"dev-ss","table":14,"pdo":false,"note":false,"note_at":[],"dip":"all","uncertain":false,"why":"SW2-1/2 站號對照；C 版以前為版本條件","defect":""}
+{"doc_id":"dev-um-zh","page":2,"none":[0,1]}
+{"doc_id":"dev-um-zh","page":7,"none":[6]}
+{"doc_id":"dev-um-zh","page":16,"none":[23]}
+{"doc_id":"dev-um-zh","page":25,"none":[36]}
+{"doc_id":"ev-com-en","page":21,"none":[36]}
+{"doc_id":"ev-com-en","page":22,"none":[37,38]}
+{"doc_id":"ev-ss-en","page":2,"none":[2,3,4]}
+{"doc_id":"ev-ss-en","table":5,"pdo":false,"note":false,"note_at":[],"dip":[131],"uncertain":false,"why":"YH 列：SW2-6、SW2-7 setup required","defect":""}
+{"doc_id":"ev-ss-en","page":8,"none":[25,26,28]}
+{"doc_id":"ev-ss-en","table":27,"pdo":false,"note":true,"note_at":["below"],"dip":"none","uncertain":false,"why":"*1 Only EVDR-K045CQ, EVDR-N045CQ support Hall input","defect":""}
+{"doc_id":"ev-ss-en","page":19,"none":[44]}
+{"doc_id":"ev-ss-zh","page":6,"none":[15,16,17,18]}
+{"doc_id":"ev-ss-zh","table":19,"pdo":false,"note":false,"note_at":[],"dip":[441],"uncertain":false,"why":"SW2-8 ON 列；圖上相同","defect":""}
+{"doc_id":"ev-ss-zh","table":20,"pdo":false,"note":false,"note_at":[],"dip":[512],"uncertain":false,"why":"SW2-8 OFF 列；圖上相同","defect":""}
+{"doc_id":"ev-ss-zh","table":21,"pdo":false,"note":false,"note_at":[],"dip":[612],"uncertain":false,"why":"ENC-A 列需 SW2-6=OFF、SW2-7=ON","defect":""}
+{"doc_id":"ev-ss-zh","page":10,"none":[27,28,29]}
+{"doc_id":"ev-ss-zh","page":13,"none":[33,34,35,36]}
+{"doc_id":"ev-um","page":4,"none":[4]}
+{"doc_id":"ev-um","table":5,"pdo":false,"note":true,"note_at":[159,160],"dip":"none","uncertain":true,"why":"標示列指名 EVDR-K045CQE/CQ 型號僅支援對應功能","defect":"","uncertain_readings":"讀法一：圖例列點名完整型號，說明該標示功能僅該型號支援，算 note；讀法二：只是 ENC/Hall 標示的說明，屬泛稱機種，不算"}
+{"doc_id":"ev-um","table":6,"pdo":false,"note":false,"note_at":[],"dip":[189,190,191,192,193,194],"uncertain":false,"why":"SW1 站號；SW2 速度/終端/協定/YH/輸入電源","defect":""}
+{"doc_id":"ev-um","page":22,"none":[49,50,51]}
+{"doc_id":"ev-um","page":31,"none":[75,76]}
+{"doc_id":"ev-um","page":32,"none":[77,78,79,80,81,82]}
+{"doc_id":"ev-um","page":41,"none":[105,106,107,108,109,110,111,112,113]}
+{"doc_id":"ev-um","page":47,"none":[140]}

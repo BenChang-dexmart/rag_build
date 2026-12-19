@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "sha256": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
   "src_sha256": {
     "afs-ss-en": "9b7d41fb06f420333fc1e99fe0f4508e3d4bca84c43fedf240a7811e07f3fdcd",
@@ -31,7 +31,106 @@
     "rms1-cal": "a84ca04c4807508545a6506a90e37c532c5dd2b068d36ceafa084c5c22a8f7ae",
     "rms1-ss-en": "ecaabe3dcea99480a71419d455ebfd6ba449610d0b6602dbaecf99f98224d3e4"
   },
+  "list_sha256": "b4f2d76fa39389a14875075fc623c6cf8d05a23d142e2c88835cf474e1575f4f",
   "tables": [
+    {
+      "doc_id": "afs-ss-en",
+      "table": 8,
+      "pages": [
+        4,
+        4
+      ],
+      "title": "Horizontal Installation",
+      "section": "s014",
+      "chunks": [
+        "afs-ss-en:SS-01-S0340-rev2.1:s014:c000",
+        "afs-ss-en:SS-01-S0340-rev2.1:s015:c000"
+      ],
+      "header": "| Dimension | Value |",
+      "rows": 12,
+      "rules": [
+        "note"
+      ],
+      "station": []
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 9,
+      "pages": [
+        4,
+        4
+      ],
+      "title": "Vertical Installation",
+      "section": "s015",
+      "chunks": [
+        "afs-ss-en:SS-01-S0340-rev2.1:s014:c000",
+        "afs-ss-en:SS-01-S0340-rev2.1:s015:c000"
+      ],
+      "header": "| Dimension | Value |",
+      "rows": 3,
+      "rules": [
+        "note"
+      ],
+      "station": []
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 10,
+      "pages": [
+        4,
+        4
+      ],
+      "title": "Vertical Installation",
+      "section": "s015",
+      "chunks": [
+        "afs-ss-en:SS-01-S0340-rev2.1:s014:c000",
+        "afs-ss-en:SS-01-S0340-rev2.1:s015:c000"
+      ],
+      "header": "| Dimension | Value |",
+      "rows": 6,
+      "rules": [
+        "note"
+      ],
+      "station": []
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 11,
+      "pages": [
+        5,
+        5
+      ],
+      "title": "Vertical Installation",
+      "section": "s016",
+      "chunks": [
+        "afs-ss-en:SS-01-S0340-rev2.1:s016:c000"
+      ],
+      "header": "| Dimension | Value |",
+      "rows": 12,
+      "rules": [
+        "note"
+      ],
+      "station": []
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 12,
+      "pages": [
+        5,
+        5
+      ],
+      "title": "Vertical Installation",
+      "section": "s016",
+      "chunks": [
+        "afs-ss-en:SS-01-S0340-rev2.1:s016:c000"
+      ],
+      "header": "| Dimension | Value |",
+      "rows": 9,
+      "rules": [
+        "note"
+      ],
+      "station": []
+    },
     {
       "doc_id": "afs-ss-en",
       "table": 25,
@@ -50,6 +149,25 @@
       "station": [
         566
       ]
+    },
+    {
+      "doc_id": "afs-ss-en",
+      "table": 40,
+      "pages": [
+        14,
+        14
+      ],
+      "title": "Operation Data (Speed, ACC/DEC)",
+      "section": "s037",
+      "chunks": [
+        "afs-ss-en:SS-01-S0340-rev2.1:s037:c000"
+      ],
+      "header": "| Operation No. | M2 | M1 | M0 |",
+      "rows": 8,
+      "rules": [
+        "note"
+      ],
+      "station": []
     },
     {
       "doc_id": "bvp-com-en",
@@ -436,6 +554,25 @@
     },
     {
       "doc_id": "canopen-en",
+      "table": 86,
+      "pages": [
+        87,
+        88
+      ],
+      "title": "15.1 Multi-drive Commands",
+      "section": "s072",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s072:c001"
+      ],
+      "header": "| Command | Code (Hex) / Echo | Code (Hex) / NoEcho | Description | motionCondition | DATA Definition。<br>0 = 0 / DATAn-1 | DATA Definition。<br>0 = 0 / DATAn-2 |",
+      "rows": 14,
+      "rules": [
+        "note"
+      ],
+      "station": []
+    },
+    {
+      "doc_id": "canopen-en",
       "table": 88,
       "pages": [
         91,
@@ -535,6 +672,26 @@
       ],
       "header": "| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |",
       "rows": 72,
+      "rules": [
+        "pdo"
+      ],
+      "station": []
+    },
+    {
+      "doc_id": "canopen-en",
+      "table": 134,
+      "pages": [
+        162,
+        162
+      ],
+      "title": "17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive",
+      "section": "s184",
+      "chunks": [
+        "canopen-en:CANopen-rev8-20260611:s184:c006",
+        "canopen-en:CANopen-rev8-20260611:s184:c005"
+      ],
+      "header": "| Obj. idx | Sub. idx | Length | Value (dec) | Value (hex) |",
+      "rows": 10,
       "rules": [
         "pdo"
       ],
@@ -888,6 +1045,25 @@
       "rows": 7,
       "rules": [
         "pdo"
+      ],
+      "station": []
+    },
+    {
+      "doc_id": "canopen-zh",
+      "table": 85,
+      "pages": [
+        90,
+        91
+      ],
+      "title": "15.1 Multidrive 指令",
+      "section": "s074",
+      "chunks": [
+        "canopen-zh:CANopen-rev8-20260115:s074:c001"
+      ],
+      "header": "| 指令名稱 | 代碼 (Hex) / Echo | 代碼 (Hex) / NoEcho | 說明 | 作動條件 | DATA 定義。0 = 固定填 0 / DATAn-1 | DATA 定義。0 = 固定填 0 / DATAn-2 |",
+      "rows": 14,
+      "rules": [
+        "note"
       ],
       "station": []
     },
@@ -1271,13 +1447,10 @@
       ],
       "header": "| Setting Items | RS-485 | RS-232 |",
       "rows": 4,
-      "rules": [],
-      "station": [
-        18,
-        19,
-        20,
-        21
-      ]
+      "rules": [
+        "dip"
+      ],
+      "station": []
     },
     {
       "doc_id": "ev-ss-en",
@@ -1334,6 +1507,25 @@
       "rows": 8,
       "rules": [
         "dip"
+      ],
+      "station": []
+    },
+    {
+      "doc_id": "ev-ss-en",
+      "table": 27,
+      "pages": [
+        8,
+        8
+      ],
+      "title": "CN6 Feedback Connector",
+      "section": "s031",
+      "chunks": [
+        "ev-ss-en:SS-01-S0265-rev5.3:s031:c000"
+      ],
+      "header": "| Pin | Name | Description | I/O | Connector |",
+      "rows": 12,
+      "rules": [
+        "note"
       ],
       "station": []
     },
@@ -1435,8 +1627,7 @@
       "rows": 58,
       "rules": [],
       "station": [
-        441,
-        442
+        441
       ]
     },
     {
@@ -1455,8 +1646,7 @@
       "rows": 54,
       "rules": [],
       "station": [
-        512,
-        513
+        512
       ]
     },
     {
@@ -1478,6 +1668,25 @@
       "station": [
         612
       ]
+    },
+    {
+      "doc_id": "ev-um",
+      "table": 5,
+      "pages": [
+        4,
+        4
+      ],
+      "title": "機種標示說明",
+      "section": "s008",
+      "chunks": [
+        "ev-um:UM-01-S0271-rev8.2:s008:c000"
+      ],
+      "header": "|機種|標示|說明|",
+      "rows": 2,
+      "rules": [
+        "note"
+      ],
+      "station": []
     },
     {
       "doc_id": "ev-um",
@@ -1540,26 +1749,6 @@
         "dip"
       ],
       "station": []
-    },
-    {
-      "doc_id": "ev-um",
-      "table": 155,
-      "pages": [
-        57,
-        57
-      ],
-      "title": "附錄 E.00 的差異說明",
-      "section": "s141",
-      "chunks": [
-        "ev-um:UM-01-S0271-rev8.2:s141:c000"
-      ],
-      "header": "| 連接至 | 訊號 |",
-      "rows": 22,
-      "rules": [],
-      "station": [
-        3974,
-        3975
-      ]
     },
     {
       "doc_id": "lc1-com",
