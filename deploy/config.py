@@ -33,7 +33,7 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # rollback to "qwen3.6-27b-int4", is a change here only. The tier (llm1_host.tier_util) sizes vLLM's pool beside bge-m3
 # and the reranker on the 48 GB L40S: the arithmetic is in eval/g5/README.md.
 SERVICE_MODEL = "qwen3.8-27b-fp8"
-SERVICE_TIER_GB = 45
+SERVICE_TIER_GB = 45.5  # 45 left 1.65 GiB of KV cache, one full request needs 1.82 (host, 2026-12-19)
 MAX_MODEL_LEN, MAX_NUM_SEQS = 24576, 8
 
 
