@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # The price-performance replay (docs/briefs/2026-12-19/model-value-spec.md), made from gpu_e1.sh: groups v1, v2 of
-# reader.py --value on the dev rows of run 2. No sealed file is sent, read or written.
-#   bash gpu_value.sh [--dry-run] [--only v1] [HH:MM, 21:00] [cap minutes, 300]
+# reader.py --value on the dev rows of run 2. No sealed file is sent, read or written without --g3.
+# --g3 (docs/briefs/2026-12-20/g3-int4-tripwire.md): the sealed g3 set instead of the dev rows, once. Replies and all
+# logs go to reader.py's G3_OUT; only counts, timings, GPU memory and provenance go to gpu_job/value-g3.
+#   bash gpu_value.sh [--dry-run] [--only v1 [--g3]] [HH:MM, 21:00] [cap minutes, 300]
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")"
@@ -26,7 +28,7 @@ if [[ ${1:-} == --host ]]; then
   }
   trap 'finish "$@"' EXIT
   trap 'exit 1' TERM INT HUP
-  mkdir -p dev logs
+  mkdir -p dev logs ${4:+g3}
   sha256sum -c inputs.sha256
   tar xzf engine.tgz
   tar xzf data.tgz
@@ -38,7 +40,7 @@ if [[ ${1:-} == --host ]]; then
   export VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1
   export VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
   unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT
-  timeout -k 5 "$(( $2 - EPOCHSECONDS - 35 ))" /home/ubuntu/rag/.venv-llm/bin/python -m eval.replay.reader "$(($2-75))" --value ${3:+"$3"}
+  timeout -k 5 "$(( $2 - EPOCHSECONDS - 35 ))" /home/ubuntu/rag/.venv-llm/bin/python -m eval.replay.reader "$(($2-75))" --value ${3:+"$3"} ${4:+"$4"}
   exit
 fi
 
@@ -50,6 +52,9 @@ else
   trap 'remote "sudo shutdown -h now || sudo poweroff" || echo "SSH shutdown failed" >&2' EXIT
 fi
 only=
+g3=
+private=
+logs=logs  # the host folder with the logs; with --g3 also the replies
 disk="v1 25 GiB, v2 45 GiB"
 if [[ ${1:-} == --only ]]; then
   [[ ${2:-} == v1 ]] || { echo "--only takes v1" >&2; exit 2; }
@@ -57,26 +62,44 @@ if [[ ${1:-} == --only ]]; then
   disk="v1 25 GiB"
   dev=/data/Dexmart/rag/gpu_job/value-v1b/
   shift 2
+  if [[ ${1:-} == --g3 ]]; then
+    g3=--g3
+    logs=g3
+    dev=/data/Dexmart/rag/gpu_job/value-g3/
+    private=$(/data/Dexmart/rag/.venv/bin/python -m eval.replay.reader g3-out)
+    shift
+  fi
 fi
+private=${private:-${dev}logs/}
 deadline=${1:-21:00}
 cap=${2:-300}
 [[ $# -le 2 && $deadline =~ ^([01][0-9]|2[01]):[0-5][0-9]$ && ! $deadline > 21:00 && $cap =~ ^[1-9][0-9]{0,2}$ && $cap -le 300 ]] || exit 2
 echo "Taiwan $deadline cap ${cap}m; free on /: $disk, else that group is skipped"
-echo "fetch dev -> $dev ; logs -> ${dev}logs/ ; self-stop sudo shutdown -h now"
+echo "fetch dev -> $dev ; logs -> $private ; self-stop sudo shutdown -h now"
 if (( dry )); then
-  /data/Dexmart/rag/.venv/bin/python -m eval.replay.reader --dry-run --value ${only:+"$only"}
+  /data/Dexmart/rag/.venv/bin/python -m eval.replay.reader --dry-run --value ${only:+"$only"} ${g3:+"$g3"}
   exit
 fi
 end=$(TZ=UTC-8 date -d "today $deadline" +%s)
 (( end <= EPOCHSECONDS + cap*60 )) || end=$((EPOCHSECONDS + cap*60))
 (( end > EPOCHSECONDS + 120 )) || exit 2
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo "uncommitted changes" >&2; exit 2; }
-[[ ! -e ${dev}DONE ]] || { echo "results exist in $dev, move them away first" >&2; exit 2; }
+once=
+if [[ $g3 ]]; then
+  # The set is read once: any reply counts, here or still on the host. A start without a reply may be repeated.
+  replies=
+  [[ ! -e $private ]] || replies=$(find "$private" -name matrix.jsonl -size +0)
+  [[ -z $replies ]] || { echo "g3 was already read: $private" >&2; exit 2; }
+  once="test -z \"\$(find $root*/$logs -name matrix.jsonl -size +0 2>/dev/null)\" || exit 4;"
+else
+  [[ ! -e ${dev}DONE ]] || { echo "results exist in $dev, move them away first" >&2; exit 2; }
+fi
 # A finished run on the host is kept under the time of its DONE.
 # A timer survives loss of the tunnel or launcher, including during upload.
-remote "umask 077; if test -d $root; then test -f $root/dev/DONE || exit 3; mv -T $root $root-\$(date -r $root/dev/DONE +%Y%m%dT%H%M%S) || exit 2; fi; mkdir $root || exit 2; sudo systemd-run --timer-property=AccuracySec=1s --on-active=$((end-EPOCHSECONDS))s /usr/sbin/shutdown -h now" || {
+remote "umask 077; if test -d $root; then test -f $root/dev/DONE || exit 3; fi; $once if test -d $root; then mv -T $root $root-\$(date -r $root/dev/DONE +%Y%m%dT%H%M%S) || exit 2; fi; mkdir $root || exit 2; sudo systemd-run --timer-property=AccuracySec=1s --on-active=$((end-EPOCHSECONDS))s /usr/sbin/shutdown -h now" || {
   rc=$?
   if (( rc == 3 )); then trap - EXIT; echo "value root exists, check existing job and shutdown" >&2; fi
+  if (( rc == 4 )); then echo "g3 was already read: replies are on the host, below $root*" >&2; fi
   exit "$rc"
 }
 tmp=$(mktemp -d)
@@ -111,8 +134,8 @@ cp gpu_value.sh "$tmp/"
   tar cf - . | remote "cd $root && tar xf -"
 )
 rm -rf "$tmp"
-mkdir -p "${dev}logs"
-remote "cd $root && mkdir dev logs && (setsid nohup bash gpu_value.sh --host $end $only </dev/null >logs/driver.log 2>&1 &)"
+mkdir -p "$dev" "$private"
+remote "cd $root && mkdir dev $logs && (setsid nohup bash gpu_value.sh --host $end $only $g3 </dev/null >$logs/driver.log 2>&1 &)"
 trap - EXIT
 # Pull again after DONE.
 fetch() {
@@ -120,12 +143,12 @@ fetch() {
 }
 while (( EPOCHSECONDS < end )); do
   if remote "test -f $root/dev/DONE"; then
-    if fetch logs "${dev}logs/" && fetch dev "$dev"; then
+    if fetch "$logs" "$private" && fetch dev "$dev"; then
       remote "touch $root/FETCHED"
       exit "$(cat "${dev}DONE")"
     fi
   else
-    fetch logs "${dev}logs/" && fetch dev "$dev" || true
+    fetch "$logs" "$private" && fetch dev "$dev" || true
   fi
   sleep 10
 done

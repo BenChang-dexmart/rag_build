@@ -239,6 +239,11 @@ def value_run(tmp_path, monkeypatch, *, v1_fails=False, **only):
     monkeypatch.setattr(reader, "GATE", tmp_path/"gate4-sealed")
     for folder in ("dev", "logs", "set", "gate4-sealed/sealed"):
         Path(folder).mkdir(parents=True)
+    if only.get("g3"):
+        for folder in ("g3", "gate4-sealed/out/g3_facts"):
+            Path(folder).mkdir(parents=True)
+        for name in ("sealed/facts.jsonl", "out/g3_facts/matrix.jsonl"):
+            Path("gate4-sealed", name).write_text("{}\n")
     for name, text in (("commit", "test"), ("index.sha256", "00 index/lookup_v3.jsonl\n"), ("set/matrix.jsonl", "{}\n")):
         Path(name).write_text(text)
     monkeypatch.setattr(reader.sp, "check_output", lambda _: b"90000000000")
@@ -258,7 +263,7 @@ def value_run(tmp_path, monkeypatch, *, v1_fails=False, **only):
             out = Path(command[command.index("--out")+1])
             out.mkdir(parents=True)
             late = command[command.index("--deadline")+1] == "1"
-            (out/"matrix.jsonl").write_text("" if late else '{"wall_s": 1.0}\n')
+            (out/"matrix.jsonl").write_text("" if late else '{"wall_s": 1.0, "reply": "SECRET"}\n')
             (out/"summary.json").write_text(json.dumps(
                 {"ALL": dict(total=1, truncated=0, parse_error=0, missing=0, not_run=int(late))}))
         return SimpleNamespace(returncode=0)
@@ -374,8 +379,9 @@ def launcher(tmp_path, *args):
     from pathlib import Path
 
     work, stubs = tmp_path/"home/value-launch", tmp_path/"stubs"
-    for folder in (work, stubs, tmp_path/"gpu_job"):
+    for folder in (work/"eval/replay", stubs, tmp_path/"gpu_job"):
         folder.mkdir(parents=True, exist_ok=True)
+    (work/"eval/replay/reader.py").write_text(f"print({str(tmp_path/'private')+'/'!r})\n")  # stands in for g3-out
     text = Path("gpu_value.sh").read_text()
     text = text.replace("/home/ubuntu/value", f"{tmp_path}/home/value").replace("/data/Dexmart/rag/gpu_job", f"{tmp_path}/gpu_job")
     (work/"gpu_value.sh").write_text(text)
@@ -423,7 +429,7 @@ def test_launcher_never_fetches_over_finished_results(tmp_path, args, folder, re
     assert (tmp_path/"gpu_job"/folder/"DONE").read_text() == "1\n"
 
 
-@pytest.mark.parametrize("group", [[], ["v1"]])
+@pytest.mark.parametrize("group", [[], ["v1"], ["v1", "--g3"]])
 def test_host_passes_the_group_to_the_reader(tmp_path, group):
     import os
 
@@ -441,3 +447,67 @@ def test_host_passes_the_group_to_the_reader(tmp_path, group):
     reader_call = (tmp_path/"timeout.log").read_text().splitlines()[-1]
     assert reader_call.split("eval.replay.reader ")[1].split() == [str(int(end)-75), "--value", *group]
     assert (root/"dev/DONE").read_text() == "0\n"
+
+
+G3_ARGS = ["--only", "v1", "--g3"]
+
+
+def test_g3_plan_is_the_v1_plan_on_the_g3_set_only():
+    def plan(*args):
+        return subprocess.check_output(["bash", "gpu_value.sh", "--dry-run", *args], text=True).splitlines()
+
+    v1, g3 = plan("--only", "v1"), plan(*G3_ARGS)
+    assert len(g3) == len(v1) == 5
+    assert g3[0] == v1[0] and g3[2:4] == v1[2:4] and g3[3] == f"v1 {V1_SERVE} then anyOf smoke"
+    assert "/gpu_job/value-g3/ ;" in g3[1] and "logs -> /data/gate4-sealed/run/reader/v1-int4/ ;" in g3[1]
+    rows = "--matrix /home/ubuntu/gate4/out/g3_facts/matrix.jsonl --questions /home/ubuntu/gate4/sealed/facts.jsonl"
+    assert g3[4] == v1[4].replace("--matrix '*/matrix.jsonl'", rows).replace("dev/v1/replay", "g3/v1/replay")
+
+
+def test_g3_replies_and_logs_stay_out_of_dev(tmp_path, monkeypatch, capfd):
+    from pathlib import Path
+
+    groups, commands = value_run(tmp_path, monkeypatch, only="v1", g3=True)
+    assert groups["v1"]["status"] == "ok" and groups["v1"]["completed"] == 1
+    replays = [c for c in commands if "--out" in c]
+    assert len(replays) == 1 and replays[0][replays[0].index("--out")+1] == "g3/v1/replay"
+    assert [c for c in commands if c[1:2] == ["serve"]] == [V1_SERVE.split()]
+    assert "SECRET" in Path("g3/v1/replay/matrix.jsonl").read_text()
+    assert sorted(str(p) for p in Path("dev").rglob("*") if p.is_file()) == [
+        "dev/summary.json", "dev/v1/gpumem.csv", "dev/v1/provenance.json"]
+    assert not any("SECRET" in p.read_text() for p in Path("dev").rglob("*") if p.is_file())
+    assert "SECRET" not in "".join(capfd.readouterr())
+    assert not list(Path("logs").iterdir())
+    assert Path("g3/prepare_v1.log").exists() and Path("g3/v1/vllm.log").exists()
+
+
+@pytest.mark.parametrize("args", [["--g3"], ["--g3", "--only", "v1"], ["--only", "v2", "--g3"]])
+def test_g3_needs_only_v1(args):
+    assert subprocess.run(["bash", "gpu_value.sh", "--dry-run", *args], capture_output=True).returncode == 2
+    for group in ([], ["v2"]):
+        bad = subprocess.run([sys.executable, "-m", "eval.replay.reader", "--dry-run", "--value", *group, "--g3"],
+                             capture_output=True)
+        assert bad.returncode and not bad.stdout
+
+
+@pytest.mark.parametrize("folder", ["private/v1/replay", "private/v1/partial", "home/value/g3/v1/replay",
+                                    "home/value-20261220T124507/g3/v1/replay"])
+@pytest.mark.parametrize("reply", ["", "{}\n"])
+def test_g3_is_read_once_but_a_start_without_a_reply_can_be_repeated(tmp_path, folder, reply):
+    (tmp_path/folder).mkdir(parents=True)
+    (tmp_path/folder/"matrix.jsonl").write_text(reply)
+    for done in (tmp_path/"home/value/dev/DONE", tmp_path/"gpu_job/value-g3/DONE"):
+        done.parent.mkdir(parents=True, exist_ok=True)
+        done.write_text("1\n")
+    result = launcher(tmp_path, *G3_ARGS)
+    reserved = "--on-active" in (tmp_path/"sudo.log").read_text()
+    assert reserved != bool(reply)
+    assert ("g3 was already read" in result.stderr) == bool(reply)
+    assert (tmp_path/"home/value/dev").exists() == bool(reply)
+    assert "shutdown -h now" in (tmp_path/"sudo.log").read_text().splitlines()[-1]
+
+
+def test_g3_does_not_touch_a_running_host_job(tmp_path):
+    (tmp_path/"home/value/dev").mkdir(parents=True)
+    assert launcher(tmp_path, *G3_ARGS).returncode == 3
+    assert (tmp_path/"home/value/dev").is_dir() and not (tmp_path/"sudo.log").exists()

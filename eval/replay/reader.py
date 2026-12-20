@@ -21,6 +21,7 @@ BIN = "/home/ubuntu/rag/.venv-llm/bin/"
 URL = "http://127.0.0.1:8000"
 GATE = Path("/home/ubuntu/gate4")
 SETS = ("g3", "dev")
+G3_OUT = "/data/gate4-sealed/run/reader/v1-int4/"  # where gpu_value.sh --g3 fetches the replies and logs
 # --value (docs/briefs/2026-12-19/model-value-spec.md): dev only; v2 runs on a vLLM of its own, never on .venv-llm
 V2_BIN = "/home/ubuntu/value/.venv-v2/bin/"
 V2_VLLM = "0.35.0"
@@ -272,22 +273,27 @@ def session(dry, deadline, *, e1=False):
             stop(pending)
 
 
-def value_session(dry, deadline, only=None):
-    """v1, then v2 (or only the named one), on the dev rows. Each candidate is prepared on its own: what fails skips that group only."""
+def value_session(dry, deadline, only=None, *, g3=False):
+    """v1, then v2 (or only the named one), on the dev rows, or on the sealed g3 set with its logs beside the replies. Each candidate is prepared on its own: what fails skips that group only."""
     groups, pending = {}, {}
     candidates = {only: VALUE[only]} if only else VALUE
+    dataset, private_root = ("g3", "g3") if g3 else ("dev", "logs")
     if dry:
         for group, c in candidates.items():
             print(group, "prepare:", f"new venv {Path(c.bin).parent} with vllm=={V2_VLLM}," if c.bin != BIN else "",
                   f"snapshot {c.repo}@{c.revision}; needs {c.free_gib} GiB free")
             print(group, shlex.join(serve(c.repo, c.revision, "off", **serving(c))), "then anyOf smoke")
-            print(shlex.join(replay_command("dev", Path("dev")/group/"replay", c.repo, "off", deadline, group=group)))
+            print(shlex.join(replay_command(dataset, Path(dataset)/group/"replay", c.repo, "off", deadline, group=group)))
         return
+    if g3:
+        for name in ("out/g3_facts/matrix.jsonl", "sealed/facts.jsonl"):
+            if not (GATE/name).is_file():
+                sys.exit(f"missing on the host: {GATE/name}")
     free = int(sp.check_output(["df", "-B1", "--output=avail", "/"]).split()[-1])
     try:
         for group, c in candidates.items():
             if free >= c.free_gib*1024**3:
-                with Path(f"logs/prepare_{group}.log").open("w") as log:
+                with Path(f"{private_root}/prepare_{group}.log").open("w") as log:
                     pending[group] = sp.Popen([sys.executable, "-m", "eval.replay.reader", "prepare", group],
                                               stdout=log, stderr=sp.STDOUT, start_new_session=True)
         for group, c in candidates.items():
@@ -297,10 +303,10 @@ def value_session(dry, deadline, only=None):
             else:
                 try:
                     if pending[group].wait(timeout=max(0, min(1500, deadline-time.time()))):
-                        skip = "install or download failed (logs/prepare)"
+                        skip = f"install or download failed ({private_root}/prepare)"
                 except sp.TimeoutExpired:
                     skip = "install or download timed out"
-            run_group(group, c.repo, c.revision, "off", deadline, skip, sets=("dev",), private_root="logs")
+            run_group(group, c.repo, c.revision, "off", deadline, skip, sets=(dataset,), private_root=private_root)
             record = json.loads((Path("dev")/group/"provenance.json").read_text())
             groups[group] = {key: value for key, value in record.items() if key not in ("attempts", "file_sha256")}
             Path("dev/summary.json").write_text(json.dumps(groups, indent=2)+"\n")
@@ -319,11 +325,18 @@ if __name__ == "__main__":
         smoke(*sys.argv[2:])
     elif mode == "prepare":
         prepare(sys.argv[2])
+    elif mode == "g3-out":
+        print(G3_OUT)
     elif "--value" in sys.argv[1:]:
         only = sys.argv[sys.argv.index("--value")+1:]
+        g3 = only[1:] == ["--g3"]
+        if g3:
+            only.pop()
         if len(only) > 1 or only and only[0] not in VALUE:
             sys.exit(f"--value takes at most one of {', '.join(VALUE)}")
-        value_session(mode == "--dry-run", "<epoch>" if mode == "--dry-run" else int(mode), *only)
+        if g3 and only != ["v1"]:
+            sys.exit("--g3 takes v1 only")
+        value_session(mode == "--dry-run", "<epoch>" if mode == "--dry-run" else int(mode), *only, g3=g3)
     elif mode == "--dry-run":
         session(True, "<epoch>", e1=e1)
     else:
