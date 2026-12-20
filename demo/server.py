@@ -487,10 +487,11 @@ class DemoEngine:
             series = None
             if retrieved is None and not scope.named(question, route):
                 # Fact-Table-1 FT-3a (fable-facttable1-decision.md 3.2): nothing named, an object the series chapters of
-                # the shared manual print differently -> ask for the model, no model call
+                # the shared manual print differently -> ask for the model, no model call; not when the question writes
+                # the general section it means
                 import series_check
                 series = series_check.verdict(question)
-                if series and series["differs"]:
+                if series and series["differs"] and not series_check.section_named(question, series["differs"]):
                     total_s = round(time.perf_counter() - t0, 4)
                     return {"status": "clarify", "reply": series_check.ask_back(series, mvp4.lang(question)), "claims": [],
                             "timings": {"retrieval_s": total_s, "llm_s": 0.0, "total_s": total_s},

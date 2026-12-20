@@ -29,6 +29,7 @@ import re
 
 import lookup_v3
 import mvp4
+import retrieve
 import scope
 
 VALUE_HEAD = (("value", re.compile(r"reference|參考值|default|預設|example", re.I)),
@@ -249,6 +250,36 @@ def verdict(question: str) -> dict | None:
     series = list(dict.fromkeys(n for k in differs for n in res[k]["groups"]))
     return {"keys": keys, "differs": differs, "series": series,
             "same": {k: res[k]["groups"] for k in keys if res[k]["same"] is True}}
+
+
+SECTION_NO_RX = re.compile(r"^(?:\d+(?:\.\d+)*\.?\s+|[一二三四五六七八九十]+、\s*)+")
+
+
+@functools.cache
+def general_sections() -> dict[str, str]:
+    """Name -> text of the shared manual's sections that only its general chapters hold (no series chapter has a heading
+    of that name). A name of one word (RPDO, SDO, 概述) is a term, not a section a question points at: left out."""
+    general: dict[str, list[str]] = {}
+    in_series = set()
+    for c in retrieve.load_chunks():
+        if scope.family(c) != scope.SHARED:
+            continue
+        for title in c.get("section_path") or []:
+            n = " ".join(SECTION_NO_RX.sub("", title).split()).casefold()
+            if scope.passage_scope(c):
+                in_series.add(n)
+            elif " " in n:
+                general.setdefault(n, []).append(c["text"])
+    return {n: "\n".join(t) for n, t in general.items() if n not in in_series}
+
+
+def section_named(question: str, keys: list[str]) -> str | None:
+    """The general section the question writes that prints every one of the keys: the question then says which print of
+    the object it means, so the series need not be asked for (fix-round 2026-12-21, item 丙)."""
+    q = " ".join(question.split()).casefold()
+    word = lambda x, text: re.search(rf"(?<![0-9a-z]){re.escape(x.casefold())}(?![0-9a-z])", text)  # noqa: E731
+    return next((n for n, text in general_sections().items()
+                 if word(n, q) and all(word(k, text.casefold()) for k in keys)), None)
 
 
 def ask_back(v: dict, lang: str) -> str:
