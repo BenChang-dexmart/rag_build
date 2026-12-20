@@ -331,7 +331,7 @@ class TestRunner(unittest.TestCase):
 
     def flow_run(self, chosen: dict, reference: dict, fact_route=None, further=None) -> list[dict]:
         """Step 2 (--flow) over the fake engine with the single entry wired as demo/server.py wires it: no mode is
-        flow.ask, whose fact route is engine._ask_fact. chosen (v2's prompt) / reference (v1's prompt): question index
+        flow.ask, whose fact route is engine._ask_fact. chosen (v3's prompt) / reference (v1's prompt): question index
         -> that controller's choice (else finish). Returns the rows written; the further steps run are in self.further."""
         import flow
         engine, prompt_v1 = self.engine, flow.PROMPT.read_text("utf-8")
@@ -345,7 +345,7 @@ class TestRunner(unittest.TestCase):
             return flow.ask(engine, question) if mode is None else dryrun.FakeEngine.ask(engine, question, mode)
 
         def controller_llm(messages, schema, *a, **kw):
-            assert schema is flow.SCHEMA
+            assert schema is (flow.SCHEMA if messages[0]["content"] == prompt_v1 else flow.SCHEMA_V3)
             q = messages[1]["content"].split("\n", 1)[0].removeprefix("Question: ")
             i = [x["question"] for x in self.qs].index(q)
             v = reference if messages[0]["content"] == prompt_v1 else chosen
