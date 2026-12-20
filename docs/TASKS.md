@@ -26,6 +26,11 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 **操作員待辦**：轉寄工程部問題清單（`docs/engineering-confirm-v3/2026-12-15-questions.md`，43 項，先問前 3 項）；Gate-4 過後確認試用經費與人員。
 **上線後才做**：推論／情境／判讀、選型、GraphRAG、多輪對話、主機縮小與採購、UI-1、數據中台。
 
+## 斷點 2026-12-21（G5 考試進行中）
+- **G5 已於 00:03 開考**（操作員 12-20 23:50「現在可以繼續做了」；過午夜後 21:00 截止以當天算，不用改工具）。v1fast fd1471b，與 `v1-int4-freeze` 只差 7 個工具檔；題組 sha a5452f08 開考前核對相同；dry-run 通過。先跑 67 題預檢，不過就不送封存題。主機跑完自己關機。
+- 結果 `/data/gate5-sealed/run/out/`（claude_2 不讀題目、回覆）；中途斷線時結果留在主機 `/home/ubuntu/g5/out`，開機後用 `FLOW1_LOCAL=/data/gate5-sealed/run FLOW1_HOST_OUT=/home/ubuntu/g5/out bash flow1_watch.sh --once` 取回。**不得重考。**
+- 評分規則在看到結果前寫定：`docs/briefs/2026-12-21/g5-grading.md`。下一步：確認 stopped → 兩位 sealed-judge → rag-reviewer → 依下方 12-20 斷點的結果處理規則判定。
+
 ## 斷點 2026-12-20（模型比較完成，準備 INT4 真主機量速度）
 - **性價比比較完成**：MiniCPM5 淘汰（抽樣 150 題確認事實錯誤 5）；**INT4 品質過線**：593／619、確認事實錯誤 2、新增高風險 0，獨立重算相同。判定 `docs/briefs/2026-12-20/model-value-verdict.md`，審核 `docs/reviews/2026-12-20-model-value.md`。GPU 兩場約 1.3 小時、約 US$4.2（估計），已確認 stopped。
 - **速度慢的原因**：最慢的題多半沒寫產品，檢索 12 次、重排序 469 對，約 14 秒；FP8 產生文字約 25 token／秒。服務一次只處理一題，4 人同時問 p50 45 秒。
