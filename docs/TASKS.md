@@ -41,7 +41,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - **INT4 定案，凍結 tag `v1-int4-freeze`（d830c6e）**，取代 `h1-freeze` 當 G5 候選。
 - **重開機後恢復 PASS**（真主機，19:15–19:32，已 stopped，約 US$1）：重開機後 241 秒自動就緒、無人手動啟動，同題同答、同版本，使用者與稽核紀錄沒少。工具 `gpu_reboot.sh`（v1fast 89caab6，兩輪審查後再修一項），結果 `gpu_job/reboot-int4/result.json`。**S5 十項全部 PASS**（`s5.py table --results … --reboot …`）。
 - **G3 絆線（INT4）已讀完**：200 題 0 缺漏（19:42–20:02，已 stopped，約 US$1.1；另有一次比對值拿錯、沒讀題就關機，約 US$0.2）。規則開跑前寫定：`docs/briefs/2026-12-20/g3-int4-tripwire.md`。v1fast fd1471b。轉人工 21 題（028 在內）；回覆 103 題和 FP8 版同文、沿用原評分，97 題由兩位 sealed-judge 獨立評 → `/data/gate4-sealed/run/h1-int4/grades_{A,B}.jsonl`。
-- **G3 絆線四條全過**：189／200（線 188）、確認事實錯誤 1（109，原有）、高風險 0、028 轉人工；兩位評審＋第三位逐題對照 PDF。不通過以拒答為主（8／11）。結果寫在 `g3-int4-tripwire.md`。
+- **G3 絆線四條全過**：188／200（線 188，零餘裕；兩位評審都判過才算）、確認事實錯誤 1（109，原有）、高風險 0、028 轉人工；第三位逐題對照 PDF 沒有新錯誤，只作補充。不通過以拒答為主（8／12）。結果寫在 `g3-int4-tripwire.md`。
+- **關機存檔 2026-12-20 晚**：沒有進行中的 agent 或背景工作；GPU 主機 stopped，今天合計約 US$10.8（估計）；G5 未使用。
 - **定案：不先修，用 `v1-int4-freeze` 直接考 G5，排 12-21 白天**（fable-planner 裁決 `docs/briefs/2026-12-20/fable-g5-or-refusals.md`，claude_2 採納）。一次過關估約 31 %（22–45 %，推論）：通過率線約 50 %、事實錯誤線約 62 %。考前能乾淨救回的拒答只有 1 題；先修只多約 3 個百分點。
 - **G5 結果怎麼處理（claude_2 12-20 開考前寫定，依操作員授權；門檻不動）**：
   - 三條全過 → Go，交操作員安排上線事務。
@@ -49,7 +50,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   - 只有通過率不過 → 外部 No-Go，先修題數最多的一層，再用新封存題考。
   - 高風險 ≥1 或事實錯誤 ≥5 → No-Go，回 fable-planner，不建議內部試用。
   - 沒過時 G5 題組轉成開發題，不再當驗收；G3 繼續封存當絆線。過了則 G5 繼續封存。
-- **下一步（依序）**：(1) rag-reviewer 審 INT4 真主機場、重開機與絆線（12-20 晚進行中）；(2) 12-21：確認考的是凍結版（`git diff --stat v1-int4-freeze..HEAD` 只有工具檔）→ `--g5 --dry-run` → 開機 → 同場預檢（A ≥27／30、B ≤1／30、C ≥4／7，不過就不送封存題）→ G5 一次（約 153 分、US$8.3）→ 兩位 sealed-judge → rag-reviewer → 判定。指令見 `/data/tmp/dx/v1fast/eval/g5/README.md`。
+- **下一步（依序）**：(1) rag-reviewer 已審：有條件通過，唯一條件（通過數更正為 188）已完成，`docs/reviews/2026-12-20-g5-readiness.md`；(2) 12-21：在 `/data/tmp/dx/v1fast` 確認考的是凍結版（`git diff --stat v1-int4-freeze..HEAD` 只有工具檔）→ `--g5 --dry-run` → 開機 → 同場預檢（A ≥27／30、B ≤1／30、C ≥4／7，不過就不送封存題）→ G5 一次（約 153 分、US$8.3）→ 兩位 sealed-judge → rag-reviewer → 判定。打包的是 v1fast HEAD fd1471b（與 tag 只差工具檔），考前不要再 commit 引擎檔。指令見 `/data/tmp/dx/v1fast/eval/g5/README.md`。
 - **定案（操作員 12-20「你自己是PM你決定所有標準跟決策」，claude_2 決定，G5 開考前寫定）**：(a) G5 超過 240 秒沒答完的題算不通過；(b) INT4 再用一次 G3 封存題做考前絆線（診斷，不算驗收）。G5 通過線不變：≥95 %、確認事實錯誤 ≤0.5 %、高風險 0。
 
 ## 斷點 2026-12-19 晚（凍結後：G3 絆線過，G5 準備中）
