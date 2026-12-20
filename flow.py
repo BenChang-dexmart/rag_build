@@ -46,9 +46,8 @@ SCHEMA, SCHEMA_V3 = schema_of(CHOICES), schema_of(CHOICES_V3)
 # handoff chosen while the fact route answered: appended to the answer, as business appends the sales line
 HANDOFF_LINE = {"zh": "這部分需要工程部確認，建議轉給工程部。", "en": "This part needs confirmation from our engineering team."}
 # ask_condition: appended to the fact answer, which is not changed; no value, no model name
-CONDITION_LINE = {"zh": "以上內容只適用於其中所寫的型號、介面、接頭或模式。請問您使用的是哪一種？告訴我後，我再查對應的內容。",
-                  "en": "The above applies only to the model, interface, connector or mode it names. Which one are you using? "
-                        "Once I know, I will look up the matching information."}
+CONDITION_LINE = {"zh": "以上內容只適用於文中所寫的型號、介面、接頭或模式，請問您使用的是哪一種？",
+                  "en": "The above applies only to the model, interface, connector or mode it names; which one are you using?"}
 
 
 def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
