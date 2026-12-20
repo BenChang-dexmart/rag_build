@@ -337,7 +337,21 @@ def stopped(s: S5) -> dict:
 
 
 
-def verdicts(summary: dict, pub: Path) -> list[dict]:
+def reboot_passed(f: Path, release_id: str | None) -> bool | None:
+    """eval/run2/reboot.py's result for this session's release; None when it measured nothing or another release."""
+    d = json.loads(f.read_text())
+    passed, rel = d.get("passed"), (d.get("after") or {}).get("release")
+    return passed if passed in (True, False) and release_id and rel == release_id else None
+
+
+def table(lines: list[dict]) -> str:
+    md = ["| S5 項目 | 結果 | 依據 | 未涵蓋 |", "|---|---|---|---|"]
+    md += [f"| {x['item']} | {x['verdict']} | {', '.join(x['evidence']) or json.dumps(x['phases'], ensure_ascii=False)} | "
+           f"{x['not_covered'] or '—'} |" for x in lines]
+    return "\n".join(md) + "\n"
+
+
+def verdicts(summary: dict, pub: Path, reboot: Path | None = None) -> list[dict]:
     """One line per S5 item: PASS when every phase it rests on completed and passed, FAIL when one completed and did not
     pass or failed, UNTESTED (with the phases' state) when one was cut or not run, or completed without measuring it (None)."""
     res = {p: json.loads((pub / p / "result.json").read_text()) for p, _ in PLAN if (pub / p / "result.json").exists()}
@@ -360,6 +374,10 @@ def verdicts(summary: dict, pub: Path) -> list[dict]:
             v = "UNTESTED"
         out.append({"item": item, "verdict": v, "phases": state,
                     "evidence": [f"s5/{p}/result.json" for p, _ in checks if p in res], "not_covered": gap})
+        if item == "重開機後恢復" and reboot:  # a run of its own after the session (gpu_reboot.sh)
+            ok = reboot_passed(reboot, res.get("install", {}).get("release_id"))
+            out[-1] |= {"verdict": {True: "PASS", False: "FAIL", None: "UNTESTED"}[ok], "evidence": [str(reboot)],
+                        "not_covered": "" if ok is not None else "the reboot run measured nothing, or another release"}
     return out
 
 
@@ -367,6 +385,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("plan")
+    t = sub.add_parser("table", help="print the results table again, with the reboot run's row")
+    t.add_argument("--results", type=Path, required=True, help="a fetched out/s5")
+    t.add_argument("--reboot", type=Path, required=True, help="result.json of gpu_reboot.sh")
     r = sub.add_parser("run")
     r.add_argument("--work", type=Path, required=True)
     r.add_argument("--engine", type=Path, required=True)
@@ -379,6 +400,9 @@ def main() -> int:
     a = ap.parse_args()
     if a.cmd == "plan":
         print(json.dumps({"phases": dict(PLAN), "total_min": sum(m for _, m in PLAN)}))
+        return 0
+    if a.cmd == "table":
+        print(table(verdicts(json.loads((a.results / "results.json").read_text())["summary"], a.results, a.reboot)), end="")
         return 0
     # the job's timeout sends TERM: SystemExit runs the finally below (units stop, results written, evidence copied)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
@@ -409,10 +433,7 @@ def main() -> int:
         if s.pub.exists():
             shutil.copytree(s.pub, a.publish, dirs_exist_ok=True)
         (a.publish / "results.json").write_text(json.dumps({"summary": summary, "items": lines}, ensure_ascii=False, indent=1) + "\n")
-        md = ["| S5 項目 | 結果 | 依據 | 未涵蓋 |", "|---|---|---|---|"]
-        md += [f"| {x['item']} | {x['verdict']} | {', '.join(x['evidence']) or json.dumps(x['phases'], ensure_ascii=False)} | "
-               f"{x['not_covered'] or '—'} |" for x in lines]
-        (a.publish / "results.md").write_text("\n".join(md) + "\n", "utf-8")
+        (a.publish / "results.md").write_text(table(lines), "utf-8")
     return 0 if all(x["verdict"] == "PASS" for x in lines) else 1
 
 
