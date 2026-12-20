@@ -32,3 +32,4 @@
 - 根因：v1 的 config 帶 `kv_cache_scheme`（KV cache 壓成 8-bit），vLLM 因此排除 FlashAttention、改選 FlashInfer，而主機沒有 `nvcc`（`gpu_job/value/logs/v1/vllm.log`）。
 - 決定：v1 加啟動參數 `--kv-cache-dtype bfloat16`（vLLM 0.32.0 `attention.py` 第 283 行：明確指定優先），KV cache 與基準 FP8 相同，再跑一次。這是啟動環境的修正，看到任何 v1 回覆之前決定；提示詞、取樣參數與線都不變。之後若選 v1，服務也必須用同一個參數。
 - **v2（MiniCPM5）不過**：固定抽樣 150 題（回覆和基準不同者），兩位 Sonnet 盲評確認事實錯誤 5（do-007、ds3-018、dn-014、dc-010、dd-027；線：≥4 即停），高風險 0；通過 129／150，同樣題目基準 147／150、確認事實錯誤 2（do-007、ds3-018，原有）。其餘 423 題依規格不再評。評分 `gpu_job/value/judge/v2/`。
+- **v1（INT4）第 2 次場 13:01–13:55**：728 題跑完。品質過線：通過 593／619、確認事實錯誤 2、新增高風險 0。判定 `docs/briefs/2026-12-20/model-value-verdict.md`。
