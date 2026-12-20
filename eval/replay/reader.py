@@ -32,9 +32,12 @@ class Candidate(NamedTuple):
     bin: str
     language_model_only: bool
     free_gib: int  # free on / before anything is downloaded: the weights, and for v2 also v1's weights and the new venv
+    extra: tuple[str, ...] = ()  # more vllm serve arguments
 
 
-VALUE = {"v1": Candidate("RedHatAI/Qwen3.8-27B-INT4", "23af0959d2c3a48290e57392f450dfcdce98246f", BIN, True, 25),
+VALUE = {"v1": Candidate("RedHatAI/Qwen3.8-27B-INT4", "23af0959d2c3a48290e57392f450dfcdce98246f", BIN, True, 25,
+                         # its config asks for an 8-bit KV cache, which rules out FlashAttention; the host has no nvcc for FlashInfer
+                         ("--kv-cache-dtype", "bfloat16")),
          "v2": Candidate("openbmb/MiniCPM5-15B-A2.5B-GPTQ", "5f1cb9bfee0a7fbb373f0afd1d17ab69c507ce42", V2_BIN, False, 45)}
 
 
@@ -47,13 +50,13 @@ class Budget(NamedTuple):
 BUDGETS = {"off": Budget(24576, 2000, 4000), "on": Budget(32768, 16000, 16000)}
 
 
-def serve(repo, revision, think, *, bin=BIN, lmo=False):
+def serve(repo, revision, think, *, bin=BIN, lmo=False, extra=()):
     command = [bin+"vllm", "serve", repo, "--revision", revision, "--tokenizer-revision", revision,
                "--seed", "0", "--generation-config", "vllm", "--port", "8000", "--host", "127.0.0.1",
                "--max-model-len", str(BUDGETS[think].model_len), "--max-num-seqs", "16", "--gpu-memory-utilization", "0.92"]
     if lmo or bin == BIN and (repo == FP8 or INT4["engine"]["language_model_only"]):
         command.append("--language-model-only")
-    return command
+    return command + list(extra)
 
 
 def replay_command(dataset, out, repo, think, deadline, *, group=None):
@@ -75,6 +78,10 @@ def download(e1=False):
     revision = E1_REVISION if e1 else HfApi().model_info(FP8).sha
     snapshot_download(FP8, revision=revision)
     Path("dev/fp8.sha").write_text(revision)
+
+
+def serving(c):
+    return dict(bin=c.bin, lmo=c.language_model_only, extra=c.extra)
 
 
 def prepare(group):
@@ -150,7 +157,7 @@ def group_summary(batches):
 
 def run_group(group, repo, revision, think, deadline, skip, *, sets=SETS, private_root="g3"):
     candidate = VALUE.get(group)
-    serving = dict(bin=candidate.bin, lmo=candidate.language_model_only) if candidate else {}
+    command = serve(repo, revision, think, **(serving(candidate) if candidate else {}))
     out = Path("dev")/group
     private = Path(private_root)/group
     for folder in (out, private):
@@ -158,8 +165,8 @@ def run_group(group, repo, revision, think, deadline, skip, *, sets=SETS, privat
     csv = out/"gpumem.csv"
     csv.touch()
     record = dict(repo=repo, revision=revision, sha=revision, think=think, engine=Path("commit").read_text().strip(),
-                  vllm=importlib.metadata.version("vllm"), attempts=[], status=skip or "not_run")
-    if serving.get("bin") == V2_BIN:
+                  vllm=importlib.metadata.version("vllm"), serve=None, attempts=[], status=skip or "not_run")
+    if candidate and candidate.bin == V2_BIN:
         record["vllm"] = None if skip else V2_VLLM  # prepare() checked the installed version
     if group == "e1" or candidate:
         record.update(evctx=1, index={name: digest for digest, name in
@@ -176,7 +183,8 @@ def run_group(group, repo, revision, think, deadline, skip, *, sets=SETS, privat
         attempt = dict(max_model_len=budget.model_len, fact_max_tokens=budget.fact, s1_max_tokens=budget.s1)
         record["attempts"].append(attempt)
         with (private/"vllm.log").open("a") as log:
-            server = sp.Popen(serve(repo, revision, think, **serving), stdout=log, stderr=sp.STDOUT, start_new_session=True)
+            record["serve"] = command
+            server = sp.Popen(command, stdout=log, stderr=sp.STDOUT, start_new_session=True)
         ready_by = min(deadline, time.time()+900)
         while time.time() < ready_by and server.poll() is None:
             try:
@@ -264,24 +272,25 @@ def session(dry, deadline, *, e1=False):
             stop(pending)
 
 
-def value_session(dry, deadline):
-    """v1, then v2, on the dev rows. Each candidate is prepared on its own: what fails skips that group only."""
+def value_session(dry, deadline, only=None):
+    """v1, then v2 (or only the named one), on the dev rows. Each candidate is prepared on its own: what fails skips that group only."""
     groups, pending = {}, {}
+    candidates = {only: VALUE[only]} if only else VALUE
     if dry:
-        for group, c in VALUE.items():
+        for group, c in candidates.items():
             print(group, "prepare:", f"new venv {Path(c.bin).parent} with vllm=={V2_VLLM}," if c.bin != BIN else "",
                   f"snapshot {c.repo}@{c.revision}; needs {c.free_gib} GiB free")
-            print(group, shlex.join(serve(c.repo, c.revision, "off", bin=c.bin, lmo=c.language_model_only)), "then anyOf smoke")
+            print(group, shlex.join(serve(c.repo, c.revision, "off", **serving(c))), "then anyOf smoke")
             print(shlex.join(replay_command("dev", Path("dev")/group/"replay", c.repo, "off", deadline, group=group)))
         return
     free = int(sp.check_output(["df", "-B1", "--output=avail", "/"]).split()[-1])
     try:
-        for group, c in VALUE.items():
+        for group, c in candidates.items():
             if free >= c.free_gib*1024**3:
                 with Path(f"logs/prepare_{group}.log").open("w") as log:
                     pending[group] = sp.Popen([sys.executable, "-m", "eval.replay.reader", "prepare", group],
                                               stdout=log, stderr=sp.STDOUT, start_new_session=True)
-        for group, c in VALUE.items():
+        for group, c in candidates.items():
             skip = None
             if group not in pending:
                 skip = f"free bytes {free} below {c.free_gib} GiB"
@@ -311,7 +320,10 @@ if __name__ == "__main__":
     elif mode == "prepare":
         prepare(sys.argv[2])
     elif "--value" in sys.argv[1:]:
-        value_session(mode == "--dry-run", "<epoch>" if mode == "--dry-run" else int(mode))
+        only = sys.argv[sys.argv.index("--value")+1:]
+        if len(only) > 1 or only and only[0] not in VALUE:
+            sys.exit(f"--value takes at most one of {', '.join(VALUE)}")
+        value_session(mode == "--dry-run", "<epoch>" if mode == "--dry-run" else int(mode), *only)
     elif mode == "--dry-run":
         session(True, "<epoch>", e1=e1)
     else:

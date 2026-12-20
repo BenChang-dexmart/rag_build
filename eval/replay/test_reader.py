@@ -230,7 +230,7 @@ def test_e1_matches_a2(capsys):
     ]
 
 
-def value_run(tmp_path, monkeypatch, *, v1_fails=False):
+def value_run(tmp_path, monkeypatch, *, v1_fails=False, **only):
     """reader.py --value with stubbed programs: the v2 preparation always fails, v1's only on request."""
     from pathlib import Path
     from types import SimpleNamespace
@@ -267,7 +267,7 @@ def value_run(tmp_path, monkeypatch, *, v1_fails=False):
     monkeypatch.setattr(reader.sp, "run", run)
     monkeypatch.setattr(reader.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(
         json.dumps({"data": [{"id": c.repo} for c in reader.VALUE.values()]}).encode()))
-    reader.value_session(False, int(time.time())+90)
+    reader.value_session(False, int(time.time())+90, **only)
     return json.loads(Path("dev/summary.json").read_text()), commands
 
 
@@ -312,3 +312,132 @@ def test_value_never_installs_into_the_existing_venv(monkeypatch):
     install = next(c for c in commands if "install" in c)
     assert install[install.index("--python")+1] == "/home/ubuntu/value/.venv-v2/bin/python" and install[-1] == "vllm==0.35.0"
     assert [c.kwargs["revision"] for c in hub.snapshot_download.call_args_list] == [c.revision for c in reader.VALUE.values()]
+
+
+SERVE_TAIL = ("--seed 0 --generation-config vllm --port 8000 --host 127.0.0.1 --max-model-len 24576 --max-num-seqs 16 "
+              "--gpu-memory-utilization 0.92")
+
+
+def serve_line(binary, repo, revision, *extra):
+    return " ".join([binary+"vllm serve", repo, "--revision", revision, "--tokenizer-revision", revision, SERVE_TAIL, *extra])
+
+
+V1_SERVE = serve_line("/home/ubuntu/rag/.venv-llm/bin/", "RedHatAI/Qwen3.8-27B-INT4",
+                      "23af0959d2c3a48290e57392f450dfcdce98246f", "--language-model-only", "--kv-cache-dtype bfloat16")
+V2_SERVE = serve_line("/home/ubuntu/value/.venv-v2/bin/", "openbmb/MiniCPM5-15B-A2.5B-GPTQ",
+                      "5f1cb9bfee0a7fbb373f0afd1d17ab69c507ce42")
+
+
+def test_value_serve_commands():
+    plan = subprocess.check_output(["bash", "gpu_value.sh", "--dry-run"], text=True).splitlines()
+    assert [line for line in plan if "vllm serve" in line] == [
+        f"v1 {V1_SERVE} then anyOf smoke", f"v2 {V2_SERVE} then anyOf smoke"]
+    assert " ".join(reader.serve(reader.FP8, "abc", "off")) == serve_line(
+        "/home/ubuntu/rag/.venv-llm/bin/", "Qwen/Qwen3.8-27B-FP8", "abc", "--language-model-only")
+
+
+def test_value_only_v1_runs_one_group_and_records_its_command(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    groups, commands = value_run(tmp_path, monkeypatch, only="v1")
+    assert list(groups) == ["v1"] and groups["v1"]["status"] == "ok"
+    assert [c[-1] for c in commands if "prepare" in c] == ["v1"]
+    assert not Path("dev/v2").exists()
+    served = [c for c in commands if c[1:2] == ["serve"]]
+    assert served == [V1_SERVE.split()]
+    assert json.loads(Path("dev/v1/provenance.json").read_text())["serve"] == served[0]
+
+
+def test_value_group_that_never_started_records_no_command(tmp_path, monkeypatch):
+    groups, _ = value_run(tmp_path, monkeypatch)
+    assert groups["v1"]["serve"] and groups["v2"]["serve"] is None
+
+
+def test_value_only_v1_plan():
+    plan = subprocess.check_output(["bash", "gpu_value.sh", "--dry-run", "--only", "v1", "21:00", "60"], text=True)
+    assert "Taiwan 21:00 cap 60m" in plan and "/gpu_job/value-v1b/" in plan and "/gpu_job/value/" not in plan
+    assert plan.count("vllm serve") == 1 and f"v1 {V1_SERVE} then anyOf smoke" in plan.splitlines()
+    assert "v2" not in plan and "MiniCPM" not in plan
+
+
+@pytest.mark.parametrize("args", [["--only"], ["--only", "v2"], ["--only", "v3", "21:00"]])
+def test_value_unknown_group_is_refused(args):
+    assert subprocess.run(["bash", "gpu_value.sh", "--dry-run", *args], capture_output=True).returncode == 2
+    bad = subprocess.run([sys.executable, "-m", "eval.replay.reader", "--dry-run", "--value", "v3"], capture_output=True)
+    assert bad.returncode and not bad.stdout
+
+
+def launcher(tmp_path, *args):
+    """gpu_value.sh in a repository without commits, so it stops right after it has reserved the host root.
+    ssh, sudo, date and timeout are stand-ins; /home/ubuntu and gpu_job are folders below tmp_path."""
+    import os
+    from pathlib import Path
+
+    work, stubs = tmp_path/"home/value-launch", tmp_path/"stubs"
+    for folder in (work, stubs, tmp_path/"gpu_job"):
+        folder.mkdir(parents=True, exist_ok=True)
+    text = Path("gpu_value.sh").read_text()
+    text = text.replace("/home/ubuntu/value", f"{tmp_path}/home/value").replace("/data/Dexmart/rag/gpu_job", f"{tmp_path}/gpu_job")
+    (work/"gpu_value.sh").write_text(text)
+    for name, body in {"ssh": 'for last; do :; done; exec bash -c "$last"',
+                       "sudo": f'echo "$@" >>{tmp_path}/sudo.log',
+                       "date": 'case "$*" in *today*) echo $((EPOCHSECONDS+3000));; *) exec /usr/bin/date "$@";; esac',
+                       "timeout": f'echo "$@" >>{tmp_path}/timeout.log'}.items():
+        (stubs/name).write_text("#!/usr/bin/env bash\n"+body+"\n")
+        (stubs/name).chmod(0o755)
+    env = dict(os.environ, PATH=f"{stubs}:{os.environ['PATH']}")
+    subprocess.run(["git", "init", "-q", str(work)], check=True)
+    return subprocess.run(["bash", str(work/"gpu_value.sh"), *args], env=env, capture_output=True, text=True)
+
+
+def test_launcher_keeps_a_finished_host_run(tmp_path):
+    import os
+
+    root = tmp_path/"home/value"
+    (root/"dev").mkdir(parents=True)
+    (root/"dev/DONE").write_text("0\n")
+    stamp = time.mktime((2026, 12, 20, 12, 45, 7, 0, 0, -1))
+    os.utime(root/"dev/DONE", (stamp, stamp))
+    launcher(tmp_path, "--only", "v1", "21:00", "60")
+    assert (tmp_path/"home/value-20261220T124507/dev/DONE").read_text() == "0\n"
+    assert root.is_dir() and not list(root.iterdir())
+    assert "--on-active" in (tmp_path/"sudo.log").read_text()
+
+
+def test_launcher_refuses_an_unfinished_host_run(tmp_path):
+    root = tmp_path/"home/value"
+    (root/"dev").mkdir(parents=True)
+    assert launcher(tmp_path, "--only", "v1").returncode == 3
+    assert (root/"dev").is_dir() and sorted(p.name for p in (tmp_path/"home").iterdir()) == ["value", "value-launch"]
+    assert not (tmp_path/"sudo.log").exists()  # the running job's host is not shut down
+
+
+@pytest.mark.parametrize("args,folder,refused", [
+    (["--only", "v1"], "value", False), (["--only", "v1"], "value-v1b", True), ([], "value", True)])
+def test_launcher_never_fetches_over_finished_results(tmp_path, args, folder, refused):
+    (tmp_path/"gpu_job"/folder).mkdir(parents=True)
+    (tmp_path/"gpu_job"/folder/"DONE").write_text("1\n")
+    result = launcher(tmp_path, *args)
+    assert ("results exist" in result.stderr) == refused
+    assert (tmp_path/"home/value").exists() != refused
+    assert (tmp_path/"gpu_job"/folder/"DONE").read_text() == "1\n"
+
+
+@pytest.mark.parametrize("group", [[], ["v1"]])
+def test_host_passes_the_group_to_the_reader(tmp_path, group):
+    import os
+
+    launcher(tmp_path)  # only for the stand-ins and the edited script
+    root, stubs = tmp_path/"home/value", tmp_path/"stubs"
+    for name in ("sha256sum", "tar", "systemctl"):
+        (stubs/name).write_text("#!/usr/bin/env bash\n")
+        (stubs/name).chmod(0o755)
+    for name in ("commit", "inputs.sha256", "index.sha256", "FETCHED"):
+        (root/name).touch()
+    (root/"gpu_value.sh").write_text((tmp_path/"home/value-launch/gpu_value.sh").read_text())
+    env = dict(os.environ, PATH=f"{stubs}:{os.environ['PATH']}")
+    end = str(int(time.time())+1000)
+    assert subprocess.run(["bash", str(root/"gpu_value.sh"), "--host", end, *group], env=env).returncode == 0
+    reader_call = (tmp_path/"timeout.log").read_text().splitlines()[-1]
+    assert reader_call.split("eval.replay.reader ")[1].split() == [str(int(end)-75), "--value", *group]
+    assert (root/"dev/DONE").read_text() == "0\n"
