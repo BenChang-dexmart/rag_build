@@ -247,6 +247,12 @@ class Host:
                                 stdout=subprocess.PIPE, text=True, stderr=open(self.private / "background.err", "a"),
                                 start_new_session=True)
 
+    def bg(self, cmd: list[str]) -> subprocess.Popen:
+        """As the job user, in the background, in its own process group; reap() ends it. Its stdin stays open as long as
+        this process lives."""
+        return subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                                stderr=open(self.private / "background.err", "a"), start_new_session=True)
+
     def reap(self, p: subprocess.Popen) -> str:
         """Its stdout; a process still running is killed as a group first, and the read is bounded."""
         if p.poll() is None:
@@ -509,7 +515,7 @@ class Session:
                   for role, (repo, rev, d) in snaps.items()]
         answer = models[0]
         conf = {"llm_model": answer["id"], "model_name": MODEL_NAME, "models": models,
-                "vllm_args": vllm_args(answer["revision"], util, bool(MODELS[MODEL_NAME]["engine"].get("language_model_only"))),
+                "vllm_args": vllm_args(answer["revision"], util, MODELS[MODEL_NAME]["engine"]),
                 "rate": {"per_min": 10 ** 6, "per_day": 10 ** 6},  # item 9d: a test release whose limits do not trigger
                 "web_port": WEB_PORT,  # host fix 5: install.sh -> DEXRAG_PORT
                 "requirements": [str(OPT / "venv-llm.freeze.txt")]}

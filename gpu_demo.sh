@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DEMO-1 (MILESTONES ## DEMO-1): launch vLLM + demo/server.py on the GPU host.
 # Run from the unpacked job directory (/workspace/job):
-#   bash gpu_demo.sh [model name] [tier GB]      defaults: SERVICE_MODEL and SERVICE_TIER_GB of deploy/config.py
+#   bash gpu_demo.sh [model name] [tier GB]      defaults: SERVICE_MODEL of deploy/config.py and its tier there
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH" VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 DEXRAG_MVP=3 \
   VLLM_USE_FLASHINFER_SAMPLER=0  # as gpu_hw1.sh: the host has no nvcc for the flashinfer JIT sampler
@@ -18,26 +18,23 @@ demo_port="${DEMO_PORT:-8800}"
     exit 1
 }
 
-read -r model repo rev util maxlen seqs lmo < <(.venv-llm/bin/python - "$model" "$tier" <<'PY'
+read -r model repo rev util maxlen seqs flags < <(.venv-llm/bin/python - "$model" "$tier" <<'PY'
 import sys
 sys.path.insert(0, "")
 import llm1_host
 from deploy import config
 name = sys.argv[1] or config.SERVICE_MODEL
-tier = sys.argv[2] or config.SERVICE_TIER_GB
+tier = sys.argv[2] or config.TIER_GB.get(name, config.SERVICE_TIER_GB)
 if name not in llm1_host.MODELS:
     sys.exit(f"unknown model {name!r}; expected one of {sorted(llm1_host.MODELS)}")
 cfg = llm1_host.MODELS[name]
 u = llm1_host.tier_util(float(tier), llm1_host.device_gb()["total"])
-lmo = "--language-model-only" if (cfg.get("engine") or {}).get("language_model_only") else ""
-print(name, cfg["repo"], cfg["revision"], u, config.MAX_MODEL_LEN, config.MAX_NUM_SEQS, lmo)
+flags = [x for kv in config.serve_flags(cfg["engine"]).items() for x in kv if x]
+print(name, cfg["repo"], cfg["revision"], u, config.MAX_MODEL_LEN, config.MAX_NUM_SEQS, *flags)
 PY
 )
 
-extra_args=()
-if [ -n "${lmo:-}" ]; then
-    extra_args+=("$lmo")
-fi
+read -ra extra_args <<<"${flags:-}"  # the model's own vLLM arguments, one word each
 
 echo "starting vllm serve $repo (revision $rev, gpu-memory-utilization $util) on port $vllm_port ..."
 .venv-llm/bin/vllm serve "$repo" \

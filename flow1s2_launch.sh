@@ -103,7 +103,7 @@
 #   dev_noprod (729 questions); no row mode (S1 as shipped); gpu_flow1.sh FLOW1_RUN2: DEXRAG_ROWPRINT unset (the W0
 #   trace lets eval/run2/assemble.py build OFF and ON on CPU), DEXRAG_ONESERIES=1, then eval/run2/s5.py (the S5 checks,
 #   PLAN 九-6) on the time left; out/gpumem/ gets this boot's /home/ubuntu/gpumem_*.csv. The estimate is --pre1's (the
-#   larger of 9 s a question and matrix.py's) + RUN2_S5_MIN (43, s5.py plan) for S5. Root /home/ubuntu/run2, fetched to
+#   larger of 9 s a question and matrix.py's) + RUN2_S5_MIN (46, s5.py plan) for S5. Root /home/ubuntu/run2, fetched to
 #   gpu_job/run2/ (gitignored); before the upload the earlier boots' /home/ubuntu/gpumem_*.csv are copied into
 #   gpu_job/run2/gpumem_before/ (a failure is only noted). Deadline 21:00 at the latest, cap 235 by default and at most (PM 2026-12-16).
 #     bash flow1s2_launch.sh --upd1 --gpu1 --run2 --dry-run [HH:MM, 21:00] [cap, 235] | --local | [HH:MM deadline, 21:00] [cap minutes, 235]
@@ -303,8 +303,8 @@ CAPMAX=195
 [ -z "$RUN2" ] || CAPMAX=235  # GPU run 2: the rows (179 by the estimate) + S5 43 (PM 2026-12-16: 210 -> 235, no S5 phase cut)
 [ -z "$RUN3" ] || CAPMAX=240  # GPU run 3: the ON and OFF rows + S5 (cap <= 240 min, PM 2026-12-16)
 [ -z "$E2E" ] || CAPMAX=240
-E2E_Q_S=17 E2E_LOAD=20 E2E_S5_MIN=50  # eval/g5/README.md: s a question one after the other; vLLM load, encode, margin; S5 43 + 4 single user + 3
-RUN2_S5_MIN=43  # GPU run 2: eval/run2/s5.py plan (every phase); the launch estimate adds them
+E2E_Q_S=17 E2E_LOAD=20 E2E_S5_MIN=53  # eval/g5/README.md: s a question one after the other; vLLM load, encode, margin; S5 46 + 4 single user + 3
+RUN2_S5_MIN=46  # GPU run 2: eval/run2/s5.py plan (every phase); the launch estimate adds them
 # GPU run 3: run 2's measured minutes per row (gpu_job/run2/out/job.log, 2026-12-16: from one row's start line to the
 # next; s1pop includes encoding every chunk, 3.3 min before it the vLLM load)
 declare -A RUN2_MIN=([s1pop]=41.6 [dev_sibling]=5.7 [dev_unstated]=1.8 [dev_layout]=4.7 [dev_proto]=10.9 [dev_neg]=8.4

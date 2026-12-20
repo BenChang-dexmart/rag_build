@@ -1192,7 +1192,7 @@ class TestHostFix4To7(unittest.TestCase):
         return G.Session(self.d / "work", host, 3600, self.d / "s.jsonl", self.d / "d.jsonl", self.d, self.d, self.d, REPO)
 
     def test_host_fix4_the_desktop_agent_is_allowed_another_process_or_too_little_memory_is_not(self):
-        self.assertEqual(G.GPU_NEED_MIB, 43392)  # 45.5e9 bytes: deploy/config.py SERVICE_TIER_GB
+        self.assertEqual(G.GPU_NEED_MIB, 38147)  # 40e9 bytes: deploy/config.py SERVICE_TIER_GB
         from llm1_host import DRIVER_GIB, RETRIEVAL_GIB, tier_util
         total = 46068 / 1024  # the L40S, host_facts
         self.assertAlmostEqual(tier_util(G.TIER_GB, total) * total + RETRIEVAL_GIB + DRIVER_GIB, G.GPU_NEED_MIB / 1024, places=2)
@@ -1209,7 +1209,7 @@ class TestHostFix4To7(unittest.TestCase):
         with self.assertRaisesRegex(G.Refused, "other compute processes: python3"):
             self.session(h).guard()
         h.apps, h.mem = DCV, "46068, 30000\n"
-        with self.assertRaisesRegex(G.Refused, "GPU memory free 30000 MiB < 43392 MiB"):
+        with self.assertRaisesRegex(G.Refused, "GPU memory free 30000 MiB < 38147 MiB"):
             self.session(h).guard()
         self.assertEqual(h.t, 2 * 6 * 5)  # each refusal polled for 30 s first
 

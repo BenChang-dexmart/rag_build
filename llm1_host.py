@@ -72,6 +72,13 @@ MODELS = {
     "qwen3.8-27b-fp8": {"repo": "Qwen/Qwen3.8-27B-FP8", "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
                         "base": "Qwen/Qwen3.8-27B", "licence": "apache-2.0", "quant": "FP8 (official)", "gb": 30.9,
                         "template": {"enable_thinking": False}, "engine": {"language_model_only": True}},
+    # the service's reader since 2026-12-20 (docs/briefs/2026-12-20/model-value-verdict.md), as eval/replay/reader.py VALUE["v1"] ran it.
+    # gb, licence, quant: docs/briefs/2026-12-19/model-value.md (vLLM loads 16.5 GiB). Its config asks for an 8-bit KV cache, which rules out FlashAttention,
+    # and the host has no nvcc for FlashInfer: vLLM does not start without kv_cache_dtype.
+    "qwen3.8-27b-int4": {"repo": "RedHatAI/Qwen3.8-27B-INT4", "revision": "23af0959d2c3a48290e57392f450dfcdce98246f",
+                         "base": "Qwen/Qwen3.8-27B", "licence": "apache-2.0", "quant": "int4 W4A16 (RedHatAI)", "gb": 19.48,
+                         "template": {"enable_thinking": False},
+                         "engine": {"language_model_only": True, "kv_cache_dtype": "bfloat16"}},
     "qwen3.6-35b-a3b-awq": {"repo": "QuantTrio/Qwen3.6-35B-A3B-AWQ", "revision": "119886a1072372348f73ef0df2d801cdcc0f455b",
                             "base": "Qwen/Qwen3.6-35B-A3B", "licence": "apache-2.0", "quant": "AWQ 4-bit (QuantTrio)", "gb": 25.46,
                             "template": {"enable_thinking": False}, "engine": {"language_model_only": True}},

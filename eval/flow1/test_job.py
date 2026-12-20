@@ -66,7 +66,9 @@ TIMEOUT = r'''case "$*" in
   *"flow1_manifest.json"*"commit"*) echo stub-commit;;
   *"matrix.py verify"*) exit "${VERIFY_RC:-0}";;
   *"systemctl stop"*) exit "${STOP_RC:-0}";;
-  *llm1_host*) echo "${MODEL_LINE-service-model org/model rev1 0.61 24576 8 --language-model-only}"; exit "${MODEL_RC:-0}";;
+  *llm1_host*)  # MODEL_REAL: the real lines of gpu_flow1.sh on the engine's own files, with a stand-in torch of the L40S
+    [ -z "${MODEL_REAL:-}" ] || { shift 3; PYTHONPATH=$MODEL_REAL exec /data/Dexmart/rag/.venv/bin/python -B "$@"; }
+    echo "${MODEL_LINE-service-model org/model rev1 0.61 24576 8 --language-model-only}"; exit "${MODEL_RC:-0}";;
   *urlopen*) [ -z "${READY_ADVANCE:-}" ] || echo $(( $(cat "$FAKE_NOW_FILE") + READY_ADVANCE )) > "$FAKE_NOW_FILE"
     # READY_FAIL_FROM=n: the n-th vLLM this job starts (and every later one) never answers
     [ -z "${READY_FAIL_FROM:-}" ] || [ "$(grep -c '^setsid' "$STUB_LOG")" -lt "$READY_FAIL_FROM" ] || exit 1
@@ -330,7 +332,7 @@ class TestJob(unittest.TestCase):
         self.assertFalse((self.root / "probe.log").exists())
 
     def e2e(self, kind="dev", **env):
-        real = f"qwen3.8-27b-fp8 Qwen/Qwen3.8-27B-FP8 {'c' * 40} 0.73 24576 8 --language-model-only"
+        real = f"qwen3.8-27b-int4 RedHatAI/Qwen3.8-27B-INT4 {'c' * 40} 0.62 24576 8 --language-model-only --kv-cache-dtype bfloat16"
         session = self.d / "engine" / "eval" / "g5" / "session.py"
         session.parent.mkdir(parents=True, exist_ok=True)
         if not session.exists():
@@ -360,6 +362,36 @@ class TestJob(unittest.TestCase):
         self.assertFalse([x for x in c if "s5.py" in x])
         self.assertLess(next(i for i, x in enumerate(c) if "matrix.py sets" in x), next(i for i, x in enumerate(c) if "urlopen" in x))
         self.assertEqual(c[-1], "sudo shutdown -h now")
+
+    SERVED = {  # fp8: as cc84c7d started it (the host's vllm.log of 2026-12-19: gpu_memory_utilization 0.7406)
+        "qwen3.8-27b-fp8": "Qwen/Qwen3.8-27B-FP8 --revision c3a462cc3d38cf351f3b26cbd763469eeb74ef81 --tokenizer-revision "
+                           "c3a462cc3d38cf351f3b26cbd763469eeb74ef81 --seed 0 --generation-config vllm --port 8000 --max-model-len 24576 "
+                           "--max-num-seqs 8 --gpu-memory-utilization 0.7406 --language-model-only",
+        "qwen3.8-27b-int4": "RedHatAI/Qwen3.8-27B-INT4 --revision 23af0959d2c3a48290e57392f450dfcdce98246f --tokenizer-revision "
+                            "23af0959d2c3a48290e57392f450dfcdce98246f --seed 0 --generation-config vllm --port 8000 --max-model-len 24576 "
+                            "--max-num-seqs 8 --gpu-memory-utilization 0.6252 --language-model-only --kv-cache-dtype bfloat16"}
+
+    def test_e2e_and_g5_start_vllm_with_the_arguments_of_the_service_model(self):
+        """The model settings read for real from llm1_host.py and deploy/config.py; changing SERVICE_MODEL alone is the rollback."""
+        engine = self.d / "engine"
+        (engine / "llm1_host.py").symlink_to(REPO / "llm1_host.py")
+        (engine / "deploy").mkdir()
+        (engine / "deploy" / "__init__.py").touch()
+        (self.d / "torch.py").write_text("class cuda:\n    mem_get_info = staticmethod(lambda: (45456 * 2**20, 45456 * 2**20))\n")
+        stubs(self.d, setsid='for a in "$@"; do echo "$a" >> "$FLOW1_ROOT/argv"; done\n' + VLLM)
+        text = (REPO / "deploy" / "config.py").read_text()
+        line = 'SERVICE_MODEL = "qwen3.8-27b-int4"\n'
+        self.assertEqual(text.count(line), 1)
+        for name, want in self.SERVED.items():
+            (engine / "deploy" / "config.py").write_text(text.replace(line, f'SERVICE_MODEL = "{name}"\n'))
+            for kind in ("dev", "g5"):
+                with self.subTest(name=name, kind=kind):
+                    shutil.rmtree(self.out, ignore_errors=True)
+                    (self.root / "argv").unlink(missing_ok=True)
+                    # the parity check itself reads the repository's config: not this test's subject
+                    self.e2e(kind, MODEL_REAL=str(self.d), PARITY_REAL="")
+                    self.assertEqual((self.root / "argv").read_text().split("\n"),
+                                     ["/home/ubuntu/rag/.venv-llm/bin/vllm", "serve", *want.split(" "), ""], self.log())
 
     def test_e2e_g5_every_refusal_sends_no_further_question_and_shuts_down(self):
         line = "qwen3.6-27b-int4 Lorbus/Qwen3.6-27B-int4-AutoRound r 0.73 24576 8 --language-model-only"
@@ -1648,7 +1680,7 @@ class TestLauncherGate4(unittest.TestCase):
         order = ["mkdir -m 700 sealed", "mv g3_facts.json g4_facts.json old.json mvp10_holdout.jsonl questions.jsonl facts.jsonl "
                  "g4_facts.jsonl /home/ubuntu/gate4/sealed/", "chmod 600 sealed/*",
                  "sha256sum --quiet -c /home/ubuntu/data1_index.sha256",
-                 f"FLOW1_GATE2=1 FLOW1_ROWS={G4_ROWS} FLOW1_DATA1=1 FLOW1_FINAL1=1 FLOW1_GATE3=1 FLOW1_GATE4=1 FLOW1_NEED_MIN=67 "
+                 f"FLOW1_GATE2=1 FLOW1_ROWS={G4_ROWS} FLOW1_DATA1=1 FLOW1_FINAL1=1 FLOW1_GATE3=1 FLOW1_GATE4=1 FLOW1_NEED_MIN=70 "
                  "setsid nohup bash gpu_flow1.sh '21:00' '210'"]
         self.assertEqual([start.index(x) for x in order], sorted(start.index(x) for x in order))
         self.assertIn("rm -f /home/ubuntu/mvp10_holdout.jsonl /home/ubuntu/questions.jsonl /home/ubuntu/facts.jsonl "
@@ -1724,12 +1756,12 @@ class TestLauncherGate4(unittest.TestCase):
     def test_gate4_dry_run_lists_the_upload_and_the_boot_times_and_sends_nothing(self):
         r, c = self.launch("--upd1", "--gpu1", "--gate4", "--dry-run")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("gate4: the job must start by 19:53 Taiwan (deadline 21:00, 67 min needed); start the host by 19:43", r.stdout)
-        self.assertIn("gate4: night: start the host at or after 22:30 Taiwan; started at 22:30 the job ends by about 23:47; "
-                      "the latest boot of that night window is 19:43 the next day (deadline 21:00)", r.stdout)
+        self.assertIn("gate4: the job must start by 19:50 Taiwan (deadline 21:00, 70 min needed); start the host by 19:40", r.stdout)
+        self.assertIn("gate4: night: start the host at or after 22:30 Taiwan; started at 22:30 the job ends by about 23:50; "
+                      "the latest boot of that night window is 19:40 the next day (deadline 21:00)", r.stdout)
         self.assertNotIn("run1_gpumem", r.stdout)
         self.assertIn(f"then {self.g4f} -> /home/ubuntu/g4_facts.jsonl (a scp of its own)", r.stdout)
-        self.assertIn(f"FLOW1_ROWS={G4_ROWS} FLOW1_DATA1=1 FLOW1_FINAL1=1 FLOW1_GATE3=1 FLOW1_GATE4=1 FLOW1_NEED_MIN=67", r.stdout)
+        self.assertIn(f"FLOW1_ROWS={G4_ROWS} FLOW1_DATA1=1 FLOW1_FINAL1=1 FLOW1_GATE3=1 FLOW1_GATE4=1 FLOW1_NEED_MIN=70", r.stdout)
         self.assertIn(f"local: FLOW1_LOCAL={self.fetch} ", r.stdout)
         self.assertIn("DEXRAG_ROWNUM unset, DEXRAG_ROWPRINT unset, DEXRAG_ONESERIES=1", r.stdout)
         self.assertIn("gate4 dry run passed", r.stdout)
@@ -1737,7 +1769,7 @@ class TestLauncherGate4(unittest.TestCase):
         self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "setsid", "env")])
         r, c = self.launch("--upd1", "--gpu1", "--gate4", "21:00", "66")
         self.assertEqual(r.returncode, 1)
-        self.assertIn("< 67 min", r.stdout)
+        self.assertIn("< 70 min", r.stdout)
         self.assertFalse([x for x in c if x.startswith(("ssh ", "scp "))])
         r, c = self.launch("--upd1", "--gpu1", "--gate4", "--dry-run", now=(20, 40))
         self.assertEqual(r.returncode, 1)
@@ -1779,10 +1811,10 @@ case "$*" in *"session.py parity"*) [ ! -e {self.d}/drop ] || unset "$(cat {self
     def test_e2e_carries_dev_questions_only_and_the_services_switches(self):
         r, c = self.launch("--upd1", "--gpu1", "--e2e", "21:00", "240")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("e2e estimate: 180 questions x 17 s + 20 min (vLLM load, encode, margin) + 50 min S5 = a hard stop of 121 min needed", r.stdout)
+        self.assertIn("e2e estimate: 180 questions x 17 s + 20 min (vLLM load, encode, margin) + 53 min S5 = a hard stop of 124 min needed", r.stdout)
         start = [x for x in c if x.startswith("ssh ")][-1]
         self.assertIn("FLOW1_GATE2=1 FLOW1_ROWS=preflight:preflight.json:,e2e:e2e.json: FLOW1_DATA1=1 FLOW1_E2E=dev "
-                      f"{self.SWITCHES} FLOW1_NEED_MIN=121 setsid nohup bash gpu_flow1.sh '21:00' '240'", start)
+                      f"{self.SWITCHES} FLOW1_NEED_MIN=124 setsid nohup bash gpu_flow1.sh '21:00' '240'", start)
         sent = " ".join(x for x in c if x.split()[0] in ("ssh", "scp"))
         self.assertNotIn("gate5", sent)
         self.assertNotIn("facts", sent)

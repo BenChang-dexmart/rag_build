@@ -29,19 +29,26 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # 2026-12-09; mvp4.s1_on; DEXRAG_ONESERIES absent = W2 on, the shipped setting since Gate-4 prep, 2026-12-16,
 # infer_scope.one_series_on; DEXRAG_ROWNUM absent = C row numbers off until GPU run 3 measures them, mvp4.rownum_on)
 # The one place that names the answer model of the service and of every GPU run: a key of llm1_host.MODELS (repo, revision,
-# switches). gpu_prod1.py, eval/run2/s5.py, gpu_flow1.sh, gpu_demo.sh and cloudtrial/pack.py read it; another model, or the
-# rollback to "qwen3.6-27b-int4", is a change here only. The tier (llm1_host.tier_util) sizes vLLM's pool beside bge-m3
-# and the reranker on the 48 GB L40S: the arithmetic is in eval/g5/README.md.
-SERVICE_MODEL = "qwen3.8-27b-fp8"
-SERVICE_TIER_GB = 45.5  # 45 left 1.65 GiB of KV cache, one full request needs 1.82 (host, 2026-12-19)
+# engine arguments). gpu_prod1.py, eval/run2/s5.py, gpu_flow1.sh, gpu_demo.sh and cloudtrial/pack.py read it; the rollback
+# to "qwen3.8-27b-fp8" is this line only.
+SERVICE_MODEL = "qwen3.8-27b-int4"
+# The tier (llm1_host.tier_util) sizes vLLM's pool beside bge-m3 and the reranker on the 48 GB L40S; it belongs to the model's
+# weights. The arithmetic is in eval/g5/README.md section 3. fp8: 45 left 1.65 GiB of KV cache, one full request needs 1.82.
+TIER_GB = {"qwen3.8-27b-int4": 40, "qwen3.8-27b-fp8": 45.5, "qwen3.6-27b-int4": 40}
+SERVICE_TIER_GB = TIER_GB[SERVICE_MODEL]
 MAX_MODEL_LEN, MAX_NUM_SEQS = 24576, 8
 
 
-def vllm_args(revision: str, util: str, language_model_only: bool) -> dict[str, str]:
+def serve_flags(engine: dict) -> dict[str, str]:
+    """The `engine` arguments of a llm1_host.MODELS entry as `vllm serve` flags; True is a flag without a value."""
+    return {"--" + k.replace("_", "-"): "" if v is True else str(v) for k, v in engine.items()}
+
+
+def vllm_args(revision: str, util: str, engine: dict) -> dict[str, str]:
     """`vllm_args` of a t48 configuration (install.sh writes them into the unit)."""
     return {"--revision": revision, "--tokenizer-revision": revision, "--seed": "0", "--generation-config": "vllm",
             "--max-model-len": str(MAX_MODEL_LEN), "--max-num-seqs": str(MAX_NUM_SEQS), "--gpu-memory-utilization": util,
-            **({"--language-model-only": ""} if language_model_only else {})}
+            **serve_flags(engine)}
 
 
 # Flow-1 item 7: no mode = auto (the engine picks the flow; it may escalate, so it gets the think budget);

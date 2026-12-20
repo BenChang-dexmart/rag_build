@@ -114,7 +114,7 @@ if [[ "$DEADLINE" > 21:15 ]]; then refuse 'deadline is HH:MM (Taiwan), 21:15 at 
 CAPMAX=195
 [ -z "${FLOW1_FINAL1:-}" ] || CAPMAX=240  # the final regression (--final1, review 2026-11-25): its estimate is 210 min
 [ -z "${FLOW1_RUN1:-}" ] || CAPMAX=300  # GPU run 1 (2026-12-08): four row groups, two vLLM restarts
-[ -z "${FLOW1_RUN2:-}" ] || CAPMAX=235  # GPU run 2 (2026-12-16): the rows, then S5 (43 min; PM: cap 235)
+[ -z "${FLOW1_RUN2:-}" ] || CAPMAX=235  # GPU run 2 (2026-12-16): the rows, then S5 (46 min; PM: cap 235)
 [ -z "${FLOW1_RUN3:-}" ] || CAPMAX=240  # GPU run 3 (C row numbers): ON and OFF rows, then S5 (cap <= 240, PM 2026-12-16)
 [ -z "${FLOW1_E2E:-}" ] || CAPMAX=240  # --e2e: 180 questions, then S5; --g5: 467 questions
 [[ "$CAP" =~ ^[0-9]{1,3}$ ]] && [ "$CAP" -ge 10 ] && [ "$CAP" -le "$CAPMAX" ] || refuse "cap is 10 to $CAPMAX minutes"
@@ -164,12 +164,11 @@ import llm1_host as h
 from deploy import config as s
 c = h.MODELS[s.SERVICE_MODEL]
 print(s.SERVICE_MODEL, c["repo"], c["revision"], h.tier_util(s.SERVICE_TIER_GB, h.device_gb()["total"]), s.MAX_MODEL_LEN, s.MAX_NUM_SEQS,
-      "--language-model-only" if (c.get("engine") or {}).get("language_model_only") else "")' 2>>"$OUT/log/driver.out") \
+      *(x for kv in s.serve_flags(c["engine"]).items() for x in kv if x))' 2>>"$OUT/log/driver.out") \
   || refuse 'the model settings could not be read from llm1_host.py and deploy/config.py'
-read -r MNAME REPO REV UTIL MAXLEN SEQS LMO <<<"$MODEL"
+read -r MNAME REPO REV UTIL MAXLEN SEQS FLAGS <<<"$MODEL"
 [ -n "$MNAME" ] && [ -n "$REPO" ] && [ -n "$REV" ] && [ -n "$UTIL" ] && [ -n "$MAXLEN" ] && [ -n "$SEQS" ] || refuse 'the model settings are incomplete'
-EXTRA=()
-[ -z "$LMO" ] || EXTRA+=("$LMO")
+read -ra EXTRA <<<"$FLAGS"  # the model's own vLLM arguments, one word each
 export DEMO_MODEL_NAME="$MNAME" DEMO_LLM_MODEL="$REPO"
 if [ -n "${FLOW1_E2E:-}" ]; then  # before vLLM and before any question
   timeout --kill-after=10s 60s /home/ubuntu/rag/.venv-llm/bin/python "$FLOW1_ENGINE/eval/g5/session.py" parity >>"$OUT/log/driver.out" 2>&1 \

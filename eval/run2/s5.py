@@ -8,7 +8,8 @@ start / drills / load / log phases, on a copy of this session's engine (index de
 SHA) installed with deploy/install/install.sh --backend t48 (started, not enabled at boot). Added here, each the
 smallest check over the installed service's HTTPS API: access (login, roles), handoff (ticket by the asker, answered
 by an rd user), isolation (another user cannot rate, ticket or list a reply), rate_rollback (a release limited to 2
-questions a minute answers 429, then the session release is switched back and answers). Phases run in PLAN order and
+questions a minute answers 429, then the session release is switched back and answers), oom (another process holds the
+GPU's free memory, one question must get a fixed error, the next one after the release an answer). Phases run in PLAN order and
 are cut (never started) when fewer minutes are left than their estimate. Every S5 item gets one line in
 <publish>/results.md and results.json: PASS, FAIL or UNTESTED with the reason. Passwords, command lines and
 tracebacks stay in <work>/private on the host; <publish> gets public/ (counts and fixed text only) and the results.
@@ -36,15 +37,45 @@ import gpu_prod1 as G  # noqa: E402
 from deploy.config import vllm_args  # noqa: E402
 from llm1_host import MODELS  # noqa: E402
 
-# 43 min in all, reserved by the launcher (RUN2_S5_MIN); cheapest first in case the rows run long
+# 46 min in all, reserved by the launcher (RUN2_S5_MIN); cheapest first in case the rows run long; oom last,
+# so that nothing is measured after it
 PLAN = (("preflight", 2), ("install", 12), ("start", 3), ("access", 1), ("handoff", 2), ("isolation", 2), ("log", 4),
-        ("rate_rollback", 4), ("drills", 6), ("load", 7))
+        ("rate_rollback", 4), ("drills", 6), ("load", 7), ("oom", 3))
 FATAL = ("preflight", "install", "start")
 LOAD = ((4, 3.0), (8, 3.0))  # (general users, minutes): closed-loop users, as Prod-1 9d
 RD_USER = "s5rd"
+SINGLE_P95_S = 30  # the one-user line; the 15 s of the PLAN are printed only
+# oom: holds the card's free memory down to sys.argv[1] MiB until its stdin closes (s5.py gone) or sys.argv[2] seconds pass;
+# memory that others release meanwhile is taken too
+HOLD = """
+import json, select, signal, sys, torch
+leave, limit = int(sys.argv[1]), int(sys.argv[2])
+signal.alarm(limit)
+held, total, told = [], 0, False
+while True:
+    step = 1024
+    while step >= 16:
+        if torch.cuda.mem_get_info()[0] >> 20 < leave + step:
+            step //= 2
+            continue
+        try:
+            held.append(torch.empty(step << 20, dtype=torch.uint8, device="cuda"))
+            total += step
+        except torch.cuda.OutOfMemoryError:
+            step //= 2
+    if not told:
+        print(json.dumps({"held_mib": total, "free_mib": torch.cuda.mem_get_info()[0] >> 20}), flush=True)
+        told = True
+    if select.select([sys.stdin], [], [], 0.2)[0] and not sys.stdin.read(1):
+        break
+"""
+HOLD_LEAVE_MIB, HOLD_MAX_S = 64, 420  # longer than the client's 330 s for one question
+WORKER, VLLM = "dexmart-rag-worker@L3.service", "dexmart-rag-vllm.service"
+LEAK = re.compile(r'Traceback|File "|CUDA|OutOfMemory|out of memory|torch', re.I)
 # S5 item -> ((phase, its result key that decides it), ...), why it is not tested; PLAN 九-6 in its order. An item
 # with no check is UNTESTED with its reason, never PASS
 ITEMS = (("併發與穩定性", (("load", "passed"),), ""),
+         (f"單人速度（p95 ≤{SINGLE_P95_S} 秒）", (("load", "single_passed"),), ""),
          ("登入、權限、限流", (("access", "passed"), ("rate_rollback", "rate_passed")), ""),
          ("稽核紀錄與客戶資料隔離", (("log", "passed"), ("isolation", "passed")), ""),
          ("服務重啟與故障恢復（服務層）", (("drills", "recovery_passed"),), ""),
@@ -52,7 +83,7 @@ ITEMS = (("併發與穩定性", (("load", "passed"),), ""),
                             "self-stopping job; no check"),
          ("版本回滾", (("rate_rollback", "rollback_passed"),), ""),
          ("逾時與 LLM 不可用處理", (("drills", "timeout_passed"),), ""),
-         ("GPU OOM", (), "no tool here makes CUDA run out of memory; no check"),
+         ("GPU OOM", (("oom", "passed"),), ""),
          ("轉人工流程", (("handoff", "passed"),), ""))
 
 
@@ -66,8 +97,20 @@ def drill_checks(result: dict) -> dict:
             and budget.get("next_request_http") == 200}
 
 
+def single_check(load: dict) -> bool | None:
+    """The one-user step against SINGLE_P95_S, None when nothing was measured. p95 covers the 200s only, so a question
+    without one fails the line, and so does a user that died: its last question is in no count (`requests` and
+    `users_died` are missing in results stored before 2026-12-20)."""
+    one = load.get("single_user") or {}
+    if one.get("users_died"):
+        return False
+    if not one.get("ok"):
+        return False if one.get("requests") else None
+    return one["p95_s"] <= SINGLE_P95_S and one.get("requests", one["ok"]) == one["ok"]
+
+
 class S5(G.Session):
-    single_min = 0.0  # --single-user (--e2e): minutes of a load step with one user, measured and not judged
+    single_min = 0.0  # --single-user (--e2e): minutes of a load step with one user
 
     def __init__(self, work: Path, host, end_ts: float, src: Path, hf_from: Path, llm_venv: Path):
         super().__init__(work, host, end_ts, src / "eval" / "mvp3_dev.jsonl", src / "eval" / "mvp3_dev.jsonl", src,
@@ -128,7 +171,7 @@ class S5(G.Session):
                   for role, (repo, rev, d) in snaps.items()]
         answer = models[0]
         conf = {"llm_model": answer["id"], "model_name": G.MODEL_NAME, "models": models,
-                "vllm_args": vllm_args(answer["revision"], util, bool(MODELS[G.MODEL_NAME]["engine"].get("language_model_only"))),
+                "vllm_args": vllm_args(answer["revision"], util, MODELS[G.MODEL_NAME]["engine"]),
                 "rate": {"per_min": 10 ** 6, "per_day": 10 ** 6}, "web_port": G.WEB_PORT,
                 "requirements": [str(G.OPT / "venv-llm.freeze.txt")]}
         self.conf_path.write_text(json.dumps(conf, indent=1) + "\n")
@@ -227,9 +270,60 @@ class S5(G.Session):
         if self.single_min:
             one = self.loadrun("single_user", 0, 1, self.single_min)
             mode = next(iter(one["modes"].values()), {})
-            out["single_user"] = {"p50_s": mode.get("p50_s"), "p95_s": mode.get("p95_s"), "ok": mode.get("ok"),
-                                  "modes": sorted(one["modes"]), "p95_le_15s": one["required"]["p95_le_15s_at_1_user"]}
+            out["single_user"] = {"p50_s": mode.get("p50_s"), "p95_s": mode.get("p95_s"), "requests": mode.get("requests"),
+                                  "ok": mode.get("ok"), "users_died": one["users_died"], "modes": sorted(one["modes"]),
+                                  "p95_le_15s": one["required"]["p95_le_15s_at_1_user"]}
+            self.say(f"s5 load: one user p50 {mode.get('p50_s')} s, p95 {mode.get('p95_s')} s (line {SINGLE_P95_S} s; the 15 s goal is not judged)")
         return out
+
+    def units(self) -> dict:
+        out = {}
+        for u in (WORKER, VLLM):
+            r = self.h.run(["systemctl", "show", "-p", "MainPID,NRestarts", u]).stdout
+            out[u] = {k: int(v) for k, v in (x.split("=", 1) for x in r.splitlines() if "=" in x)}
+        return out
+
+    def p_oom(self) -> dict:
+        """Retrieval runs out of GPU memory: passed is None unless the worker's own log shows it while that one question ran."""
+        self.restart(WORKER)  # a fresh worker: no cached GPU blocks to live on, no earlier question's vectors
+        before, t0 = self.units(), self.h.now()
+        c = self.client("regress")
+        question = [r["question"] for r in G.rows(self.dev_q)]
+
+        def ask(i: int) -> dict:
+            t = self.h.now()
+            r = c.post("/api/ask", json={"question": question[i]})
+            b = r.json()
+            return {"http": r.status_code, "status": b.get("status"), "fixed_message": bool(b.get("message")),
+                    "leak": bool(LEAK.search(json.dumps(b, ensure_ascii=False))), "s": round(self.h.now() - t, 1)}
+
+        p = self.h.bg([str(self.llm_venv / "bin" / "python"), "-c", HOLD, str(HOLD_LEAVE_MIB), str(HOLD_MAX_S)])
+        try:
+            line = p.stdout.readline()
+            if not line:
+                raise G.HostError("the holder did not take the GPU memory (private/background.err)")
+            during = ask(8)
+        finally:
+            self.h.reap(p)
+        log = self.h.sudo("journalctl", "-u", WORKER, "--since", f"@{int(t0)}", "--no-pager", "-o", "cat").stdout
+        during["oom_in_worker_log"] = "CUDA out of memory" in log  # whoever caught it: an answer given after it fails
+        for _ in range(6):  # a process killed a moment ago may still be listed
+            if str(p.pid) not in self.h.run(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"]).stdout.split():
+                break
+            self.h.sleep(5)
+        else:
+            raise G.HostError("the holder is still on the GPU")
+        ready = self.wait_ready(900)  # at once, unless a unit restarted
+        after = ask(9)
+        units = self.units()
+        same = all(units[u].get("MainPID") and (units[u]["MainPID"] == before[u].get("MainPID")
+                                                or units[u]["NRestarts"] > before[u]["NRestarts"]) for u in units)
+        recovered = after["http"] == 200 and same  # 200: inside the service's own time budget, else it answers 504
+        refused = during["http"] >= 500 and during["fixed_message"] and not during["leak"]
+        return {"holder": json.loads(line), "during": during, "after": after, "ready_after_s": ready, "units_before": before,
+                "units_after": units, "units_same_or_restarted_by_systemd": same,
+                "passed": (refused and recovered) if during["oom_in_worker_log"] else None if recovered else False}
+
 
 def stopped(s: S5) -> dict:
     """The summary of a session ended by SIGTERM (the job's timeout): the phases done so far, the running one
@@ -245,17 +339,21 @@ def stopped(s: S5) -> dict:
 
 def verdicts(summary: dict, pub: Path) -> list[dict]:
     """One line per S5 item: PASS when every phase it rests on completed and passed, FAIL when one completed and did not
-    pass or failed, UNTESTED (with the phases' state) when one was cut or not run."""
+    pass or failed, UNTESTED (with the phases' state) when one was cut or not run, or completed without measuring it (None)."""
     res = {p: json.loads((pub / p / "result.json").read_text()) for p, _ in PLAN if (pub / p / "result.json").exists()}
     if "drills" in res:
         res["drills"].update(drill_checks(res["drills"]))
+    if "load" in res:
+        res["load"]["single_passed"] = single_check(res["load"])
     out = []
     for item, checks, gap in ITEMS:
         state = {p: summary["phases"].get(p, "not run") for p, _ in checks}
         if not checks:
             v = "UNTESTED"
         elif all(s == "complete" for s in state.values()):
-            v = "PASS" if all(res[p].get(k) for p, k in checks) else "FAIL"
+            got = [res[p].get(k, False) for p, k in checks]  # None: the phase says it measured nothing
+            v = "PASS" if all(got) else "UNTESTED" if None in got and False not in got else "FAIL"
+            gap = "not measured" if v == "UNTESTED" else gap
         elif any(s.startswith("failed") for s in state.values()):
             v = "FAIL"
         else:
@@ -275,7 +373,7 @@ def main() -> int:
     r.add_argument("--commit", required=True)
     r.add_argument("--minutes", type=float, required=True)
     r.add_argument("--publish", type=Path, required=True)
-    r.add_argument("--single-user", type=float, default=0, metavar="MIN", help="add a load step with one user (reported, not judged)")
+    r.add_argument("--single-user", type=float, default=0, metavar="MIN", help=f"add a load step with one user (p95 <= {SINGLE_P95_S} s)")
     r.add_argument("--hf-from", type=Path, default=Path("/home/ubuntu/.cache/huggingface/hub"))
     r.add_argument("--llm-venv", type=Path, default=Path("/home/ubuntu/rag/.venv-llm"))
     a = ap.parse_args()
