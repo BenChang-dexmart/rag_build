@@ -1,0 +1,40 @@
+doc_id: canopen-en
+table: 88
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 91
+above:
+  p91: - 1. MultiCMD PDO Mapping
+  p91: - 2. CIA402 ECat PDO Mapping
+  p91: - 3. CIA402 CAN PDO Mapping
+  p91: Currently supported PDOs include RPDO1, RPDO2, RPDO3, RPDO4, TPDO1, TPDO2, TPDO3, and TPDO4. The Mapping data varies according to the Control Mode and parameter 09-26 CANopen PDO Mapping settings. The drive determines which Mapping configuration to use based on these settings upon power-up.
+  p91: To modify Mapping information after power-up, follow these steps:
+  p91: 1. Set Subindex 0 to 0
+  p91: 2. Configure Mapping information as required
+  p91:    a. Currently only 8-bit, 16-bit, and 32-bit Mapping are supported
+  p91:    b. Other bit sizes are not supported
+  p91: 3. Set Subindex 0 as required
+  p91: 4. If using EtherCAT, configuration must be performed in Pre-OP mode
+  p91: 5. For dual-axis drives, Motor 1 settings take priority
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 91 頁 16 Dexmart PDO Mapping
+- 1. MultiCMD PDO Mapping
+- 2. CIA402 ECat PDO Mapping
+- 3. CIA402 CAN PDO Mapping
+Currently supported PDOs include RPDO1, RPDO2, RPDO3, RPDO4, TPDO1, TPDO2, TPDO3, and TPDO4. The Mapping data varies according to the Control Mode and parameter 09-26 CANopen PDO Mapping settings. The drive determines which Mapping configuration to use based on these settings upon power-up.
+To modify Mapping information after power-up, follow these steps:
+1. Set Subindex 0 to 0
+2. Configure Mapping information as required
+   a. Currently only 8-bit, 16-bit, and 32-bit Mapping are supported
+   b. Other bit sizes are not supported
+3. Set Subindex 0 as required
+4. If using EtherCAT, configuration must be performed in Pre-OP mode
+5. For dual-axis drives, Motor 1 settings take priority
+
+| Control Mode | Mappingdirection | Remarks |
+|---|---|---|
+| 0(Speed)<br>1(Duty)<br>2(MultiCMD)<br>3(Reserved) | MultiCMD PDO Mapping |  |
+| 4(CIA402EtherCAT) | CIA402 ECat PDO Mapping |  |
+| 5(CIA402CANBUS) | CIA402 CAN PDO Mapping |  |

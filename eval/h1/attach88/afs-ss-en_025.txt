@@ -1,0 +1,20 @@
+doc_id: afs-ss-en
+table: 25
+PDF: AFS-SpecSheet-EN_SS-01-S0340.pdf
+PDF pages: 7
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+AFS Series BLDC Motor Drive Specifications，第 7 頁 Interface
+| Name | Display | Description |
+|---|---|---|
+| VR SPD (Internal Potentiometer) | SPD | Internal speed control potentiometer<br>Clockwise: Increase speed<br>Counterclockwise: Decrease speed |
+| VR ACC (Internal Potentiometer) | ACC | Internal speed control potentiometer<br>Clockwise: Increase acceleration time<br>Counterclockwise: Decrease acceleration time |
+| VR DEC (Internal Potentiometer) | DEC | Internal speed control potentiometer<br>Clockwise: Increase deceleration time<br>Counterclockwise: Decrease deceleration time |
+| Setting Switch | SW1 | No.1: Digital input power source<br>ON: Built-in 5V. (SINK)<br>OFF: External power supply (24v)<br>No.2: Set RS485 terminal resistor (120Ω) (RS485 model only)<br>ON: Terminal resistor enable<br>OFF: Terminal resistor disable |
+| STA-LED<br>(Orange) | STA | ON: RS485 Communication Normal<br>Blink: RS485 Communication error (baud-rate, protocol or other problem)<br>OFF: RS485 No signal (not connected) |
+| ALM-LED<br>(Red) | ALM | ON: Drive in WAIT Status.<br>Blink: Alarm occurs. The type of alarm can be confirmed by the blink count..<br>OFF: Normal |
+| PWR-LED<br>(Green) | PWR | ON: AC Main Power Supply is ON<br>OFF: AC Main Power Supply is OFF |

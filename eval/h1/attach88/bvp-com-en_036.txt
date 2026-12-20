@@ -1,0 +1,12 @@
+doc_id: bvp-com-en
+table: 36
+PDF: BVP-COM-EN_UM-01-S0608.pdf
+PDF pages: 26–28
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+BVP Communication Manual，第 26–28 頁 3. Registers, operation data, and parameters > 3.4 Operation data and parameters > 3.4.7 Communication parameters（共 31 列）
+| ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Effective | Mode |

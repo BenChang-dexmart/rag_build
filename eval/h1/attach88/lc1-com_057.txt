@@ -1,0 +1,31 @@
+doc_id: lc1-com
+table: 57
+PDF: LC1-通訊手冊_UM-01-S0702.pdf
+PDF pages: 31
+above:
+  p31: 09-26: CANOpen/MultiDrive2 PDO Mapping = 1 時, Mapping 如下:
+below:
+  (none)
+
+===== attached =====
+LC1 驅動器通訊說明書，第 31 頁 5. Multi-drive 2.0 控制通訊協議 > 5.4 Multi-drive 2.0 寫入信息格式
+09-26: CANOpen/MultiDrive2 PDO Mapping = 1 時, Mapping 如下:
+
+| Index | Item | 說明 |
+|---|---|---|
+| 0 | Write Data0 | Multi-Drive 指令 |
+| 1 | Write Data1 | Multi-Drive Data1 |
+| 2 | Write Data2 | Multi-Drive Data2 |
+| 3 | Write Data3 | 數位轉速第 0 段 |
+| 4 | Write Data4 | 數位轉矩限制第 0 段 |
+| 5 | Write Data5 | 數位轉矩限制第 1 段 |
+| 6 | Write Data6 | 數位加速時間第 0 段 |
+| 7 | Write Data7 | 數位減速時間第 0 段 |
+| 8 | Write Data8 | Multi-Drive Lite 指令 |
+| 9 | Write Data9 | Multi-Drive Lite Data1 |
+| 10 | Write Data10 | 數位轉矩限制第 0 段 |
+| 11 | Write Data11 | 數位轉矩限制第 1 段 |
+| 12 | Write Data12 | 數位加速時間第 0 段 |
+| 13 | Write Data13 | 數位減速時間第 0 段 |
+| 14 | Write Data14 | 保留 |
+| 15 | Write Data15 | 保留 |

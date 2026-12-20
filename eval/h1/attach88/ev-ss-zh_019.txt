@@ -1,0 +1,12 @@
+doc_id: ev-ss-zh
+table: 19
+PDF: EV-SpecSheet_SS-01-S0264.pdf
+PDF pages: 6
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+EV 系列直流無刷馬達驅動器 產品規格書，第 6 頁 連接圖 > 輸入內部 5V SINK 連接(低電平作動)（共 58 列）
+| 連接器 | 端子 | 標示 | 元件 / 規格 |

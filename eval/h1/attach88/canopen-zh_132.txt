@@ -1,0 +1,19 @@
+doc_id: canopen-zh
+table: 132
+PDF: DEXMART CANopen 說明-v8-20260115.pdf
+PDF pages: 172
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen 說明，第 172 頁 17 CIA402 > 17.12 Basic Joint Control > 17.12.4 4. PDO
+| RPDO1 ( Index 1600h ) | Value |  |  |
+|---|---|---|---|
+| Subindex 0 | 5 | Descrition | Note |
+| Subindex 1 | 0x60400010 | map control word |  |
+| Subindex 2 | 0x60600008 | map mode of operation |  |
+| Subindex 3 | 0x60710010 | map target torque |  |
+| Subindex 4 | 0x607A0020 | map taget position |  |
+| Subindex 5 | 0x60FF0020 | map target velocity |  |

@@ -1,0 +1,18 @@
+doc_id: ev-um
+table: 100
+PDF: EV-UserManual_UM-01-S0271.pdf
+PDF pages: 39
+above:
+  p39: 開關設定說明
+below:
+  (none)
+
+===== attached =====
+EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 39 頁 9. RS-485 通訊功能 > 9.1. RS-485 通訊控制概要
+開關設定說明
+
+|SW1 [通訊站號設定]|-<br>0:廣播 1 ~ F: 對應站號(SlaveID)1 ~15|
+|---|---|
+|SW2 [IO 與通訊設定] No. 1~3|RS-485 通訊速度設定撥碼<br>No.3 No.2 No.1 bps<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200|
+|SW2 No. 4|RS-485 終端電阻 (120Ω) 設定撥碼<br>ON : 使用終端電阻<br>OFF : 不使用終端電阻|
+|SW2 No. 5|RS-485 Modbus 通訊協定<br>ON = Modbus ASCII OFF = Modbus RTU|

@@ -1,0 +1,21 @@
+doc_id: ev-ss-en
+table: 14
+PDF: EV-SpecSheet-EN_SS-01-S0265.pdf
+PDF pages: 6
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+EV Series(E02) BLDC Motor Drive Datasheet，第 6 頁 4. Interface > SW2 IO and Communication Set Switch
+| No. | Function | Description |
+|---|---|---|
+| SW2-1 | RS-485 Communication Baud-rate | RS-485 baud-rate list<br>SW2-3 SW2-2 SW2-1 RS-485 Baud-rate (bps)<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200 |
+| SW2-2 | RS-485 Communication Baud-rate | RS-485 baud-rate list<br>SW2-3 SW2-2 SW2-1 RS-485 Baud-rate (bps)<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200 |
+| SW2-3 | RS-485 Communication Baud-rate | RS-485 baud-rate list<br>SW2-3 SW2-2 SW2-1 RS-485 Baud-rate (bps)<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200 |
+| SW2-4 | RS-485 Termination Resistor (120Ω) | ON : Termination resistor enabled.<br>OFF : Termination resistor disabled. |
+| SW2-5 | Protocol | ON : Modbus ASCII<br>OFF : Modbus RTU |
+| SW2-6 | YH Output Function | YH output function list<br>SW2-7 SW2-6 YH Function<br>OFF ON Hall SPD-OUT (Standard Model only)<br>ON OFF ENC-A Output (Encoder Model only) |
+| SW2-7 | YH Output Function | YH output function list<br>SW2-7 SW2-6 YH Function<br>OFF ON Hall SPD-OUT (Standard Model only)<br>ON OFF ENC-A Output (Encoder Model only) |
+| SW2-8 | Digital Input Power Setting | ON : Operating by Built-in 5V. (SINK)<br>OFF : Operating by external power supply |

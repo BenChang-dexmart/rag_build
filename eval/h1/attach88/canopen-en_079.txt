@@ -1,0 +1,27 @@
+doc_id: canopen-en
+table: 79
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 74
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 74 頁 13 BVP OD > 13.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)
+| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |
+|---|---|---|---|---|---|---|
+| 3051h | Multi-Drive: M1 | 00h | Read Only | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |
+| 3051h | Multi-Drive: M1 | 01h | Write Only | signed16 | 0000h | M1: MultiDrive CMD |
+| 3051h | Multi-Drive: M1 | 02h | Write Only | signed16 | 0000h | M1: MultiDrive Data1 |
+| 3051h | Multi-Drive: M1 | 03h | Write Only | signed16 | 0000h | M1: MultiDrive Data2 |
+| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |
+| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 01h | Write Only | signed16 | 0000h | M2: MultiDrive CMD |
+| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 02h | Write Only | signed16 | 0000h | M2: MultiDrive Data1 |
+| 3052h | Multi-Drive: M2<br>Reserved for BVP. | 03h | Write Only | signed16 | 0000h | M2: MultiDrive Data2 |
+| 305Bh | Multi-Drive Lite: M1 | 00h | Read Only | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |
+| 305Bh | Multi-Drive Lite: M1 | 01h | Write Only | signed16 | 0000h | M1: MultiDrive-Lite CMD |
+| 305Bh | Multi-Drive Lite: M1 | 02h | Write Only | signed16 | 0000h | M1: MultiDrive-Lite Data |
+| 305Ch | Multi-Drive Lite: M2<br>Reserved for BVP. | 00h | Read Only | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |
+| 305Ch | Multi-Drive Lite: M2<br>Reserved for BVP. | 01h | Write Only | signed16 | 0000h | M2: MultiDrive-Lite CMD |
+| 305Ch | Multi-Drive Lite: M2<br>Reserved for BVP. | 02h | Write Only | signed16 | 0000h | M2: MultiDrive-Lite Data |

@@ -1,0 +1,22 @@
+doc_id: afs-ss-en
+table: 12
+PDF: AFS-SpecSheet-EN_SS-01-S0340.pdf
+PDF pages: 5
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+AFS Series BLDC Motor Drive Specifications，第 5 頁 Mounting Dimension (Unit: mm) > Applicable Models：AFSDR- U1K0RAE、AFSDR-U1K0R□ > Vertical Installation
+| Dimension | Value |
+|---|---|
+| [判讀] mounting slot width | 6 |
+|  | 2 max. |
+| [判讀] plate thickness | 1.20 |
+| [判讀] mounting hole pitch | 203.80 ±0.30 |
+|  | 213 max. |
+|  | 183 max. |
+| [判讀] connector protrusion | (17.75) |
+|  | 120 max. |
+|  | 46 max. |

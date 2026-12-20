@@ -1,0 +1,16 @@
+doc_id: ev-ss-en
+table: 30
+PDF: EV-SpecSheet-EN_SS-01-S0265.pdf
+PDF pages: 10
+above:
+  p10: - Sink logic. Digital input with built-in power (Low active)
+  p10: Please set the SW2-8 to ON.
+below:
+  (none)
+
+===== attached =====
+EV Series(E02) BLDC Motor Drive Datasheet，第 10 頁 5. Connection Diagram（共 34 列）
+- Sink logic. Digital input with built-in power (Low active)
+Please set the SW2-8 to ON.
+
+| Connector | Pin | Signal | Parts and ratings |

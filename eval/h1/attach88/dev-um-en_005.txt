@@ -1,0 +1,32 @@
+doc_id: dev-um-en
+table: 5
+PDF: DEV-UserManual-EN_UM-01-S0631.pdf
+PDF pages: 5
+above:
+  (none)
+below:
+  p5: NOTE Power cycling is required for the switch configuration to be affective.
+
+===== attached =====
+DEV Series Dual Channel Motor Drive User Manual，第 5 頁 2 Checking the product > 2.4 Names and functions of parts
+| Name | Sign | Description |
+|---|---|---|
+| Main supply source terminals | B+ (TB1) | Connect to the main power source. |
+| Motor 1 power terminals | U1, V1, W1 (TB2) | Connect to channel 1 motor power UVW. |
+| Motor 2 power terminals | U2, V2, W2 (TB3) | Connect to channel 2 motor power UVW. |
+| Main supply GND terminals | GND (TB4) | Connect to the main power return (GND). |
+| MBRAKE connector | CN1 (MBrake) | Motor magnetic brake control output connector. |
+| Motor 1 feedback connector | CN2 (M1. SIG) | Channel 1 motor feedback signal (Hall/ENC) connector. |
+| Motor 2 feedback connector | CN3 (M2. SIG) | Channel 2 motor feedback signal (Hall/ENC) connector. |
+| Regenerative shunt resistor connector | CN4 (RGN) | Connect to external regenerative shunt resitor. |
+| Communication BUS connectors | CN5 / CN6 (RS485/CAN) | Connect to RS232 / RS485 / CANBUS |
+| I/O Connector | CN7 (I/O) | Connect to Digital IN/OUT / Analog IN signals. |
+| Program connectors | CN8 (RS232) | Connect to RS232 (for parameter settings) |
+| Communication terminal resistor setup | SW1 | SW1-1<br>ON: CANBUS with internal terminal resistor 120R.<br>OFF: CANBUS without internal resistor.<br>SW1-2<br>ON: RS485 with internal terminal resistor 120R.<br>OFF: RS485 without internal resistor. |
+| Communication ID setup | SW2 | M1 ID / M2 ID / SW2-1 / SW2-2<br>1 / 2 / OFF / OFF<br>3 / 4 / ON / OFF<br>5 / 6 / OFF / ON<br>7 / 8 / ON / ON |
+| PWR LED | PWR | ON：Normal (logic or main power on)<br>OFF：logic power off |
+| STA LED | STA | ON: RS-485/CANBUS normal<br>Blink: RS-485/CANBUS signal received but cannot identify the message (baud-rate or protocol error).<br>OFF: RS-485/CANBUS no signal (not connected). |
+| Alarm LED | ALM-M1<br>ALM-M2 | ALM-M1 indicates the alarm status of motor 1, ALM-M2 indicates the alarm status of motor 2.<br>ON：Drive in WAIT status (SERVO-OFF).<br>Slow Blink：Alarm occurs. The type of alarm can be confirmed by the blink count.<br>Super-Fast Blink (30ms)： STO OFF (STO power not connected).<br>OFF：Normal. |
+| Protective earth terminals | NA | Connect to protective earth of the system. |
+
+NOTE Power cycling is required for the switch configuration to be affective.

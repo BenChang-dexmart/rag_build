@@ -1,0 +1,18 @@
+doc_id: cia402
+table: 41
+PDF: CIA402-v1-20260918.pdf
+PDF pages: 55
+above:
+  p55: RPDO2 ( Index 1601h )
+below:
+  (none)
+
+===== attached =====
+CIA402 說明手冊，第 55 頁 11 Basic Joint Control > 11.4 PDO
+RPDO2 ( Index 1601h )
+
+|  | Value |  |  |
+|---|---|---|---|
+| Subindex 0 | 2 | Descrition | Note |
+| Subindex 1 | 0x30431510 | map Joint control Kp | Unit: 0.1 % |
+| Subindex 2 | 0x30431610 | map Joint control Ks | Unit: 0.1 % |

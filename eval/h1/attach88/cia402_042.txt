@@ -1,0 +1,21 @@
+doc_id: cia402
+table: 42
+PDF: CIA402-v1-20260918.pdf
+PDF pages: 55
+above:
+  p55: TPDO1 ( Index 1A00h )
+below:
+  (none)
+
+===== attached =====
+CIA402 說明手冊，第 55 頁 11 Basic Joint Control > 11.4 PDO
+TPDO1 ( Index 1A00h )
+
+|  | Value |  |  |
+|---|---|---|---|
+| Subindex 0 | 5 | Descrition | Note |
+| Subindex 1 | 0x60410010 | map status word |  |
+| Subindex 2 | 0x60610008 | map mode of operation display |  |
+| Subindex 3 | 0x60640020 | map actual position |  |
+| Subindex 4 | 0x606C0020 | map actual velocity |  |
+| Subindex 5 | 0x60770010 | map actual torque |  |

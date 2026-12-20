@@ -1,0 +1,18 @@
+doc_id: canopen-en
+table: 48
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 42–43
+above:
+  p40: PDO Mapping Parameterup value Parameter09-26 CANopen PDO Mapping Selection 。
+  p40: up Aftercan SDO Modified PDO Mapping。
+  p40: 9.2.2.1 When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows:
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 42–43 頁 9 DEV OD > 9.2 PDO > 9.2.2 PDO Mapping（共 27 列）
+PDO Mapping Parameterup value Parameter09-26 CANopen PDO Mapping Selection 。
+up Aftercan SDO Modified PDO Mapping。
+9.2.2.1 When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows:
+
+| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |

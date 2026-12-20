@@ -1,0 +1,12 @@
+doc_id: canopen-en
+table: 74
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 62–63
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 62–63 頁 13 BVP OD > 13.1 General Communication Objects（共 19 列）
+| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |

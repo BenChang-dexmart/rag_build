@@ -1,0 +1,23 @@
+doc_id: afs-ss-en
+table: 40
+PDF: AFS-SpecSheet-EN_SS-01-S0340.pdf
+PDF pages: 14
+above:
+  p14: Note: AFSDR-U500RA / AFSDR-U1K0RAE have only 4 operation data settings available.
+below:
+  (none)
+
+===== attached =====
+AFS Series BLDC Motor Drive Specifications，第 14 頁 Operation Data (Speed, ACC/DEC)
+Note: AFSDR-U500RA / AFSDR-U1K0RAE have only 4 operation data settings available.
+
+| Operation No. | M2 | M1 | M0 |
+|---|---|---|---|
+| 0 | OFF | OFF | OFF |
+| 1 | OFF | OFF | ON |
+| 2 | OFF | ON | OFF |
+| 3 | OFF | ON | ON |
+| 4 | ON | OFF | OFF |
+| 5 | ON | OFF | ON |
+| 6 | ON | ON | OFF |
+| 7 | ON | ON | ON |

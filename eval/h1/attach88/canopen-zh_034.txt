@@ -1,0 +1,27 @@
+doc_id: canopen-zh
+table: 34
+PDF: DEXMART CANopen 說明-v8-20260115.pdf
+PDF pages: 27–28
+above:
+  p27: 前面講了如何傳送 PDO 資料，以及接收到的 PDO 資料何時拿來使用，現在我們講講 PDO 的資料代表的是甚麼。
+  p27: PDO Mapping 參數
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen 說明，第 27–28 頁 5 PDO ( Process Data Object ) 通訊 > 5.4 三、PDO Mapping
+前面講了如何傳送 PDO 資料，以及接收到的 PDO 資料何時拿來使用，現在我們講講 PDO 的資料代表的是甚麼。
+PDO Mapping 參數
+
+| Index | Sub-Index | Description | Data Type |
+|---|---|---|---|
+| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 00h | Number of entries | unsigned 8 |
+| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 01h | Mapping Parameter 1 | unsigned 32 |
+| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 02h | Mapping Parameter 2 | unsigned 32 |
+| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 03h | Mapping Parameter 3 | unsigned 32 |
+| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 04h | Mapping Parameter 4 | unsigned 32 |
+| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 05h | Mapping Parameter 5 | unsigned 32 |
+| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 06h | Mapping Parameter 6 | unsigned 32 |
+| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 07h | Mapping Parameter 7 | unsigned 32 |
+| RPDO :<br>1600h : RPDO1<br>1601h : RPDO2<br>…<br>17FFh : RPDO512<br>1A00h : TPDO1<br>1A01h : TPDO2<br>…<br>1BFFh : TPDO512 | 08h | Mapping Parameter 8 | unsigned 32 |
+| Index | Sub-Index | Description | Data Type |

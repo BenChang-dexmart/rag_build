@@ -1,0 +1,14 @@
+doc_id: ev-ss-en
+table: 5
+PDF: EV-SpecSheet-EN_SS-01-S0265.pdf
+PDF pages: 2–3
+above:
+  (none)
+below:
+  p3: *1. Extended function that only support product version C.2 or later version.
+
+===== attached =====
+EV Series(E02) BLDC Motor Drive Datasheet，第 2–3 頁 2. Specifications > Common Specifications（共 9 列）
+| Mode of Operation / Item | Speed / Duty / Value | Position / Value |
+
+*1. Extended function that only support product version C.2 or later version.

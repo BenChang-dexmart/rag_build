@@ -1,0 +1,16 @@
+doc_id: canopen-zh
+table: 133
+PDF: DEXMART CANopen 說明-v8-20260115.pdf
+PDF pages: 172
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen 說明，第 172 頁 17 CIA402 > 17.12 Basic Joint Control > 17.12.4 4. PDO
+| RPDO2 ( Index 1601h ) | Value |  |  |
+|---|---|---|---|
+| Subindex 0 | 2 | Descrition | Note |
+| Subindex 1 | 0x30431510 | map Joint control Kp | Unit: 0.1 % |
+| Subindex 2 | 0x30431610 | map Joint control Ks | Unit: 0.1 % |

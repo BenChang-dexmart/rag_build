@@ -1,0 +1,14 @@
+doc_id: canopen-zh
+table: 91
+PDF: DEXMART CANopen 說明-v8-20260115.pdf
+PDF pages: 101–103
+above:
+  p101: 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen 說明，第 101–103 頁 16 Dexmart PDO Mapping > 16.3 3. CIA402 CAN PDO Mapping（共 72 列）
+當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下
+
+| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |

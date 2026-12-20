@@ -1,0 +1,18 @@
+doc_id: ev-ss-en
+table: 31
+PDF: EV-SpecSheet-EN_SS-01-S0265.pdf
+PDF pages: 11
+above:
+  p11: - Source logic. Digital input with external power (Low active)
+  p11: Please set the SW2-8 to OFF.
+  p11: When using 12VDC supply please reference to Page 10, sink logic connection.
+below:
+  (none)
+
+===== attached =====
+EV Series(E02) BLDC Motor Drive Datasheet，第 11 頁 5. Connection Diagram（共 34 列）
+- Source logic. Digital input with external power (Low active)
+Please set the SW2-8 to OFF.
+When using 12VDC supply please reference to Page 10, sink logic connection.
+
+| Connector | Pin | Signal | Parts and ratings |

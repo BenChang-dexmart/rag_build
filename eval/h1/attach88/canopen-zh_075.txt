@@ -1,0 +1,12 @@
+doc_id: canopen-zh
+table: 75
+PDF: DEXMART CANopen 說明-v8-20260115.pdf
+PDF pages: 68–71
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen 說明，第 68–71 頁 13 BVP OD > 13.2 PDO > 13.2.2 PDO Mapping > 13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0（共 72 列）
+| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |

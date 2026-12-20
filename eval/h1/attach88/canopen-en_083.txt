@@ -1,0 +1,12 @@
+doc_id: canopen-en
+table: 83
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 81–83
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 81–83 頁 14 OMSX OD > 14.2 PDO > 14.2.2 PDO Mapping > 14.2.2.2 When parameter 09-26 CANOpen PDO Mapping selection = 1, the PDO Mapping is as follows:（共 72 列）
+| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |

@@ -1,0 +1,33 @@
+doc_id: lc1-com
+table: 52
+PDF: LC1-通訊手冊_UM-01-S0702.pdf
+PDF pages: 28–29
+above:
+  p28: 設定由 DATA Mapping 參數來決定，目前只有一個選項如下表
+below:
+  (none)
+
+===== attached =====
+LC1 驅動器通訊說明書，第 28–29 頁 5. Multi-drive 2.0 控制通訊協議 > 5.3 Multi-drive 2.0 讀取信息格式
+設定由 DATA Mapping 參數來決定，目前只有一個選項如下表
+
+| Index | Item | 說明 |
+|---|---|---|
+| 0 | Read Data0 | 馬達狀態 |
+| 1 | Read Data1 | 警報狀態 |
+| 2 | Read Data2 | 當前轉速 |
+| 3 | Read Data3 | 主電源輸入電壓(BusV) |
+| 4 | Read Data4 | 輸出電流(A) |
+| 5 | Read Data5 | 當前位置(高位元) / Hall Cnt (高位元) |
+| 6 | Read Data6 | 當前位置(低位元) L / Hall Cnt (低位元) |
+| 7 | Read Data7 | IO 輸入狀態(X) |
+| 8 | Read Data8 | 驅動器溫度(°C) |
+| 9 | Read Data9 | 目標位置 (高位元) |
+| 10 | Read Data10 | 目標位置(低位元) |
+| 11 | Read Data11 | 輸出 Duty(V) |
+| 12 | Read Data12 | 目標轉速 |
+| 13 | Read Data13 | IO 輸出狀態(Y) |
+| Index | Item | 說明 |
+|---|---|---|
+| 14 | Read Data14 | 保留 |
+| 15 | Read Data15 | 保留 |

@@ -1,0 +1,29 @@
+doc_id: ev-ss-en
+table: 13
+PDF: EV-SpecSheet-EN_SS-01-S0265.pdf
+PDF pages: 6
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+EV Series(E02) BLDC Motor Drive Datasheet，第 6 頁 4. Interface > SW1 RS-485 Slave ID Setup
+| SW1 | RS-485 Salve ID |
+|---|---|
+| 0 | Broadcast |
+| 1 | 1 |
+| 2 | 2 |
+| 3 | 3 |
+| 4 | 4 |
+| 5 | 5 |
+| 6 | 6 |
+| 7 | 7 |
+| 8 | 8 |
+| 9 | 9 |
+| A | 10 |
+| B | 11 |
+| C | 12 |
+| D | 13 |
+| E | 14 |
+| F | 15 |

@@ -1,0 +1,19 @@
+doc_id: afs-ss-en
+table: 10
+PDF: AFS-SpecSheet-EN_SS-01-S0340.pdf
+PDF pages: 4
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+AFS Series BLDC Motor Drive Specifications，第 4 頁 Mounting Dimension (Unit: mm) > Applicable Models：AFSDR-U400R□、AFSDR-U500RA > Vertical Installation
+| Dimension | Value |
+|---|---|
+|  | 2 max. |
+| [判讀] plate thickness | 1.20 |
+|  | 160 max. |
+| [判讀] connector protrusion | 15.60 max. |
+|  | 120 max. |
+| [判讀] overall height | 46 max. |

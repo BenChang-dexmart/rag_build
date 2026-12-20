@@ -1,0 +1,15 @@
+doc_id: dev-ss
+table: 12
+PDF: DEV-SpecSheet_SS-01-S0571.pdf
+PDF pages: 4
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 4 頁 介面 > SW1 通訊終端電阻設定
+|SW1-1|SW1-2|
+|---|---|
+|ON = CANBUS 使用內部終端電阻 120R|ON = RS485 使用內部終端電阻 120R|
+|OFF = CANBUS 不使用內部終端電阻|OFF = RS485 不使用內部終端電阻|

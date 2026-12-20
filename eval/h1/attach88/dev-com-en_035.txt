@@ -1,0 +1,12 @@
+doc_id: dev-com-en
+table: 35
+PDF: DEV-COM-EN_UM-01-S0605.pdf
+PDF pages: 28–30
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEV Communication Manual，第 28–30 頁 3 Registers, operation data, and parameters > 3.4 Operation data and parameters > 3.4.7 Communication parameters（共 29 列）
+| ID | Field name | Register (hex) / EEP | Register (hex) / RAM | Description | Default | Eff. | Mode |

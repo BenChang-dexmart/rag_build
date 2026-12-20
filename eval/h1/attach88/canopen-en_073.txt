@@ -1,0 +1,22 @@
+doc_id: canopen-en
+table: 73
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 60–61
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 60–61 頁 12 M0X OD > 12.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)
+| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |
+|---|---|---|---|---|---|---|
+| 3051h | Multi-Drive: M1 | 00h | Read Only | unsigned8 | 03h | IndicatesMaximumSupportedSub-Index |
+| 3051h | Multi-Drive: M1 | 01h | Write Only | signed16 | 0000h | M1: MultiDrive CMD |
+| 3051h | Multi-Drive: M1 | 02h | Write Only | signed16 | 0000h | M1: MultiDrive Data1 |
+| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |
+|---|---|---|---|---|---|---|
+| 3051h | Multi-Drive: M1 | 03h | Write Only | signed16 | 0000h | M1: MultiDrive Data2 |
+| 305Bh | Multi-Drive Lite: M1 | 00h | Read Only | unsigned8 | 02h | IndicatesMaximumSupportedSub-Index |
+| 305Bh | Multi-Drive Lite: M1 | 01h | Write Only | signed16 | 0000h | M1: MultiDrive-Lite CMD |
+| 305Bh | Multi-Drive Lite: M1 | 02h | Write Only | signed16 | 0000h | M1: MultiDrive-Lite Data |

@@ -1,0 +1,12 @@
+doc_id: canopen-en
+table: 78
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 72–74
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 72–74 頁 13 BVP OD > 13.3 Modbus Register Mapping（共 48 列）
+| Index | Description | Sub-Index | Read or Write | Data Type | Example Value | Remark |

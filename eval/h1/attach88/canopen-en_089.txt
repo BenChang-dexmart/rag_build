@@ -1,0 +1,14 @@
+doc_id: canopen-en
+table: 89
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 91–94
+above:
+  p91: When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows:
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 91–94 頁 16 Dexmart PDO Mapping > 16.1 1. MultiCMD PDO Mapping（共 72 列）
+When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows:
+
+| Index | Description | Sub-Index | Read or Write | Data Type | Reference Value | Remarks |

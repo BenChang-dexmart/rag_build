@@ -1,0 +1,12 @@
+doc_id: bvp-com-zh
+table: 35
+PDF: BVP-通訊手冊_UM-01-S0604.pdf
+PDF pages: 27–29
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+BVP 系列(J06) 直流無刷馬達驅動器 通訊手冊，第 27–29 頁 3. 寄存器, 運轉資料與參數 > 3.4 參數與運轉資料 > 3.4.7 通訊參數（共 31 列）
+| ID 號 | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |

@@ -1,0 +1,15 @@
+doc_id: ev-um
+table: 5
+PDF: EV-UserManual_UM-01-S0271.pdf
+PDF pages: 4
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+EV 系列(E02) 直流無刷馬達驅動器 使用手冊，第 4 頁 2. 準備 > 2.4. 機種與產品版本標示說明 > 機種標示說明
+|機種|標示|說明|
+|---|---|---|
+|編碼器機種|ENC|僅支援 Encoder 機種(EVDR-K045CQE、EVDR-N045CQE)的功能。|
+|一般機種|Hall|僅支援 Hall 機種(EVDR-K045CQ、EVDR-N045CQ)的功能。|

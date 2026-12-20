@@ -1,0 +1,16 @@
+doc_id: afs-ss-en
+table: 9
+PDF: AFS-SpecSheet-EN_SS-01-S0340.pdf
+PDF pages: 4
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+AFS Series BLDC Motor Drive Specifications，第 4 頁 Mounting Dimension (Unit: mm) > Applicable Models：AFSDR-U400R□、AFSDR-U500RA > Vertical Installation
+| Dimension | Value |
+|---|---|
+| [判讀] mounting slot width | 6 |
+|  | 190 max. |
+| [判讀] mounting hole pitch | 180.80 ±0.30 |

@@ -1,0 +1,23 @@
+doc_id: canopen-en
+table: 134
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 162
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 162 頁 17 CIA402 > 17.11 TwinCAT3 Connection with Beckhoff EK1100 + EL6751 and Drive
+| Obj. idx | Sub. idx | Length | Value (dec) | Value (hex) |
+|---|---|---|---|---|
+| <0x1401> | 1 | 4 | 769 | 0x301 |
+| <0x1401> | 2 | 1 | 254 | 0xFE |
+| <0x1402> | 1 | 4 | 1025 | 0x401 |
+| <0x1402> | 2 | 1 | 254 | 0xFE |
+| <0x1403> | 1 | 4 | 1281 | 0x501 |
+| <0x1403> | 2 | 1 | 254 | 0xFE[來源遮擋：紅框遮住列邊] |
+| 0x6060 | 0 | 1 | 8 | 0x8 |
+| 0x1600 | 0 | 1 | 0 | 0x0 |
+| 0x1600 | 2 | 4 | 8 | 0x8 |
+| 0x1600 | 0 | 1 | 3 | 0x3 |

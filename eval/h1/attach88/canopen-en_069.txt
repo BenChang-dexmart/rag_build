@@ -1,0 +1,24 @@
+doc_id: canopen-en
+table: 69
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 54
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 54 頁 11 DEV CAN ID
+|  | CAN ID | CAN ID | CAN ID | CAN ID |
+|---|---|---|---|---|
+| DEV Rev A | Parameter 09-19 toSetting | Parameter 09-19 toSetting | Parameter 09-19 toSetting | Parameter 09-19 toSetting |
+| DEV Rev B/C | ID1 (SW2-1) | ID2 (SW2-2) | Node ID (M1) | Node ID (M2) |
+| DEV Rev B/C | Off | Off | 1 | 2 |
+| DEV Rev B/C | Off | On | 3 | 4 |
+| DEV Rev B/C | On | Off | 5 | 6 |
+| DEV Rev B/C | On | On | 7 | 8 |
+| DEV ReV D+ | ID2 (SW2-2) | ID1 (SW2-1) | Node ID | Node ID (M2) |
+| DEV ReV D+ | Off | Off | 1 | 2 |
+| DEV ReV D+ | Off | On | 3 | 4 |
+| DEV ReV D+ | On | Off | 5 | 6 |
+| DEV ReV D+ | On | On | 7 | 8 |

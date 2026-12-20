@@ -1,0 +1,46 @@
+doc_id: canopen-en
+table: 33
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 25
+above:
+  p25: The previous sections covered how to transmit PDO data and when received PDO data is applied. Now let us discuss what the PDO data represents.
+  p25: PDO Mapping Parameters:
+below:
+  p26: Index
+  p26: Sub-Index
+  p26: Description
+  p26: Data Type
+  p26: Number of entries: Number of PDO Mapping parameters (Dexmart drive supports up to 8)
+  p26: Mapping Parameter 1-8: Each Mapping Parameter corresponds to an Object in the OD. The mapping format is as follows:
+  p26: Bit 16-31: Index
+  p26: Bit 8-15: Sub-Index
+  p26: Bit 0-7: Bit count (Dexmart drive only supports 8 or 16 bits)
+  p26: Example: Mapping Parameter 1 = 30460810h maps to OD Object Index = 3046h, Sub-Index = 08h, Bit count = 10h (16 bits)
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 25 頁 5 PDO (Process Data Object) Communication > 5.4 3. PDO Mapping
+The previous sections covered how to transmit PDO data and when received PDO data is applied. Now let us discuss what the PDO data represents.
+PDO Mapping Parameters:
+
+| Index | Sub-Index | Description | Data Type |
+|---|---|---|---|
+| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 00h | Number of entries | unsigned 8 |
+| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 01h | Mapping Parameter 1 | unsigned 32 |
+| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 02h | Mapping Parameter 2 | unsigned 32 |
+| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 03h | Mapping Parameter 3 | unsigned 32 |
+| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 04h | Mapping Parameter 4 | unsigned 32 |
+| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 05h | Mapping Parameter 5 | unsigned 32 |
+| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 06h | Mapping Parameter 6 | unsigned 32 |
+| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 07h | Mapping Parameter 7 | unsigned 32 |
+| RPDO：<br>1600h：RPDO1<br>1601h：RPDO2<br>…<br>17FFh：RPDO512<br>1A00h：TPDO1<br>1A01h：TPDO2<br>…<br>1BFFh：TPDO512 | 08h | Mapping Parameter 8 | unsigned 32 |
+
+Index
+Sub-Index
+Description
+Data Type
+Number of entries: Number of PDO Mapping parameters (Dexmart drive supports up to 8)
+Mapping Parameter 1-8: Each Mapping Parameter corresponds to an Object in the OD. The mapping format is as follows:
+Bit 16-31: Index
+Bit 8-15: Sub-Index
+Bit 0-7: Bit count (Dexmart drive only supports 8 or 16 bits)
+Example: Mapping Parameter 1 = 30460810h maps to OD Object Index = 3046h, Sub-Index = 08h, Bit count = 10h (16 bits)

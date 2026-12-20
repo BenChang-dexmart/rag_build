@@ -1,0 +1,22 @@
+doc_id: canopen-en
+table: 86
+PDF: DEXMART CANopen -v8-20260611.pdf
+PDF pages: 87–88
+above:
+  p87: Operating commands can be categorized as acknowledged and unacknowledged.
+  p87: Echo (Acknowledged): The drive responds after receiving the command.
+  p87: NoEcho (Unacknowledged): The drive does not respond after receiving the command. NoEcho command code = Echo command code + 100.
+  p87: Motors support hot-switching between speed and position modes.
+below:
+  p89: Note: When operating conditions are not met, the drive returns an exception response (FC 67h).
+
+===== attached =====
+DEXMART CANopen Communication Manual，第 87–88 頁 15 CMD Commands > 15.1 Multi-drive Commands（共 14 列）
+Operating commands can be categorized as acknowledged and unacknowledged.
+Echo (Acknowledged): The drive responds after receiving the command.
+NoEcho (Unacknowledged): The drive does not respond after receiving the command. NoEcho command code = Echo command code + 100.
+Motors support hot-switching between speed and position modes.
+
+| Command | Code (Hex) / Echo | Code (Hex) / NoEcho | Description | motionCondition | DATA Definition。<br>0 = 0 / DATAn-1 | DATA Definition。<br>0 = 0 / DATAn-2 |
+
+Note: When operating conditions are not met, the drive returns an exception response (FC 67h).

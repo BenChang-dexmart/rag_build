@@ -1,0 +1,21 @@
+doc_id: ev-ss-zh
+table: 5
+PDF: EV-SpecSheet_SS-01-S0264.pdf
+PDF pages: 3
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+EV 系列直流無刷馬達驅動器 產品規格書，第 3 頁 共通規格
+| 項目 | 規格 |
+|---|---|
+| 數位輸入信號 | 光耦合輸入方式 輸入電阻 6.2kΩ<br>內部電源動作 : 5VDC (導通電壓 0.5VDC 以下)<br>可連接的外部直流電源:<br>EVDR-K045CQ□ 24VDC ± 15% 電流 50mA 以上<br>EVDR-N045CQ□ 30 ~ 53VDC 電流 50mA 以上<br>SINK / SOURCE 邏輯: 可利用外部接線切換.<br>使用內部電源或有使用高速數位輸入時僅支援 SINK.<br>可利用參數對 X1 ~ X4 配置信號功能 [ ]: 預設功能<br>NC、[ START/STOP(FWD) ]、[ CCW/CW(REV) ]、[ FREE ]、STOP-MODE、EBRAKE/ALM-RST、[ ALM-RST ]、M0、M1 、M2、EBRAKE、STOP、EXT-ERROR、STOP-MODE2 D.00 |
+| 高速數位輸入信號 | 光耦合輸入方式 輸入電阻 6.2kΩ<br>內部電源動作 : 5VDC (導通電壓 0.5VDC 以下)<br>可連接的外部直流電源:<br>EVDR-K045CQ□ 24VDC ± 15% 電流 50mA 以上(導通電壓 2VDC 以下)<br>EVDR-N045CQ□ 30 ~ 53VDC 電流 50mA 以上(導通電壓 2VDC 以下)[中英版不一致：zh p3 = not stated (only high-speed input: < 2VDC)；en p2 = ON voltage < 2VDC for both 24 V and 48 V]<br>僅支援 SINK.<br>脈波輸入頻率控制: 100 ~ 2kHz ; PWM 輸入控制: 100 ~ 500Hz, 1 ~ 99% duty<br>NOTE PWM 輸入有效 duty 為對地導通(低電平)，導通電壓 0.5VDC 以下。<br>可利用參數對 X5(XH)配置信號功能 [ ]: 預設功能<br>PULSE-INPUT、START/STOP(FWD)、CCW/CW(REV)、FREE、STOP-MODE、EBRAKE/ALM-RST、ALM-RST、[ M0 ] 、M1 、M2、EBRAKE/RUN、STOP、EXT-ERROR、STOP-MODE2 D.00 |
+| 數位輸出信號 | 開集極輸出方式<br>外部電源: 5 ~ 60 VDC 電流 80mA 以下<br>ON 電壓: 最大 2.5VDC (最大 1.6VDC D.00)<br>SINK / SOURCE 邏輯: 可利用外部接線切換.<br>可利用參數對 Y1, Y2 配置的信號功能 [ ]: 預設功能<br>SPD-OUT、[ ALM-OUT ]、[ BUSY-OUT ]、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT C.02、VA-OUT2 C.02、VA-EN-OUT C.02 |
+| 高速數位輸出信號 | 開集極輸出方式<br>外部電源: 5 ~ 60 VDC 電流 80mA 以下<br>ON 電壓: 最大 0.8VDC<br>僅支援 SINK.<br>可利用對 YH 配置的信號功能 (ENC-A 需由撥碼 SW2-6, SW2-7 設定) [ ]: 預設功能<br>[ SPD-OUT \| ENC-A ]、ALM-OUT、BUSY-OUT、VA-OUT、EN-OUT、ALM-PULSE、BUSY-ALM-PULSE、RUN-OUT、DIR-OUT C.02、VA-OUT2 C.02、VA-EN-OUT C.02 |
+| 類比輸入信號 | 可利用參數對 A1、A2 配置使用電壓範圍(0 ~ 5VDC 或 0 ~ 10VDC) 與電壓對應轉速的增益與 off set |
+| 高電流輸出 | EVDR-K045CQ□ 24VDC(電壓與主電源相同) 電流 2A 以下<br>EVDR-N045CQ□ 48VDC(電壓與主電源相同) 電流 2A 以下<br>可利用參數對 OUT1, OUT2 配置信號功能 [ ]: 預設功能<br>[ MBRAKE ]、[ NC ] |
+| 運轉功能 | 制動回生剎車 (需使用電池電源)。<br>簡易位置保持(馬達靜止時，可有最高額定轉矩 50%的保持力)。 |
+| 保護功能 | 過電流保護、過負載保護、過電壓保護、低電壓保護、驅動器過溫保護、<br>馬達信號錯誤保護、馬達過速度保護、EEP 資料錯誤保護、通訊錯誤保護 |

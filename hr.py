@@ -5,6 +5,7 @@ import re
 from functools import cache
 from pathlib import Path
 
+import lookup_v3
 import mvp4
 
 ROOT = Path(__file__).parent
@@ -13,6 +14,12 @@ VERSION = 4  # the registry version served (build_hr.py)
 NAMES = {'dip': ('撥碼與站號','DIP switches and node IDs'),
          'pdo': ('PDO 映射','PDO mapping'),
          'note': ('表內適用註記','table applicability notes')}
+NOTE = re.compile(lookup_v3.NOTE_LINE.pattern+r'|^注(?:意|\s*[:：])', re.I)
+# Three registered tables the source lays out otherwise than the PDF page (looked up on the page image, 2026-12-21).
+# path: its headings on the page; above, until: source lines (from 0; load() pins the sources).
+LAYOUT = {('afs-ss-en',25): {'path':['Interface'], 'above':[]},  # p7: CN6 is the connector before it
+          ('ev-um',5): {'path':['2. 準備','2.4. 機種與產品版本標示說明','機種標示說明']},  # p3-4: a sibling of 變更代碼說明
+          ('ev-um',6): {'until':215}}  # p5: the rows after SW2 and the NOTE stand as text, one of them as a heading
 
 
 def src_digests(src=SRC):
@@ -41,14 +48,89 @@ def load(path=ROOT/'hr_registry.json', src=SRC):
     return dict(registry, chunks=chunks, tabs=tabs)
 
 
+def figures(sl):
+    """Source line -> the number of the figure block it stands in, 0 outside."""
+    out, n, inside = [], 0, False
+    for _,_,raw in sl:
+        if raw.startswith('<!-- fig '):
+            n, inside = n+1, True
+        out.append(n if inside else 0)
+        if raw.startswith('<!-- /fig'):
+            inside = False
+    return out
+
+
+def heading_path(sl, first, caption=''):
+    """The headings a table stands under, outermost first. Headings that follow each other over one figure leave the last
+    one as the nearest: the figure's caption then says which of them is the table's."""
+    path, group = [], []  # group: the headings of the last level under the same parent
+    for _,_,raw in sl[:first]:
+        m = re.match(r'(#+)\s+(.*)', raw)
+        if m:
+            level, name = len(m[1]), mvp4.shown_section(mvp4.mvp_index.ws(m[2]))
+            group = group+[name] if path and path[-1][0] == level else [name]
+            path = [x for x in path if x[0] < level]+[(level,name)]
+    names = [name for _,name in path]
+    return names[:-1]+[caption] if caption in group else names
+
+
+@cache
+def surroundings(doc, table):
+    """(heading path, source lines above, source lines below) of a table.
+
+    Above: the text back to the previous heading or table. A table that follows one with the same header and nothing
+    between them is its next part and stands under the same lines. Below: the text that runs on from the table to a
+    heading or a figure (text that runs on to another table introduces that one), then the notes up to the next heading
+    or table. The text inside a figure is the drawing's labels, not text of the manual."""
+    sl, tabs = mvp4.src_lines(doc), mvp4.row_tables(doc)
+    fig, t = figures(sl), tabs[table]
+    first, last = t['first'], t['last']
+    own = fig[first]
+    with_table = {fig[i] for i,x in enumerate(sl) if x[2].startswith('|')}
+    text = lambda i: not fig[i] and sl[i][2].strip() and not sl[i][2].startswith('<!--')
+
+    above, caption, i = [], '', first-1
+    while i >= 0 and not sl[i][2].startswith(('#','|')) and (fig[i] in (0,own) or fig[i] not in with_table):
+        if own and fig[i] == own and sl[i][2].startswith('[圖]'):
+            caption = mvp4.shown_section(mvp4.mvp_index.ws(sl[i][2][3:]))
+        if text(i):
+            above.append(i)
+        i -= 1
+    path = heading_path(sl, first, caption)
+    before = tabs.get(table-1)
+    if (before and before['last'] == i and before['header'] == t['header'] and
+            all(not x[2].strip() or x[2].startswith('<!-- page') for x in sl[i+1:first])):
+        above = surroundings(doc, table-1)[1][::-1]
+
+    below, run, i = [], not own, last+1
+    while i < len(sl) and not sl[i][2].startswith('#') and not (sl[i][2].startswith('|') and not fig[i]):
+        run = run and not fig[i]
+        if text(i) and (run or NOTE.match(sl[i][2])):
+            below.append(i)
+        i += 1
+    if run and i < len(sl) and sl[i][2].startswith('|'):
+        below = [j for j in below if NOTE.match(sl[j][2])]
+
+    page = LAYOUT.get((doc,table),{})
+    path = page.get('path', path)
+    above = page.get('above', above[::-1])
+    if 'until' in page:
+        below = [j for j in range(last+1, page['until']+1) if text(j)]
+    return path, above, below
+
+
 def render(t, lg):
+    """The table as the manual prints it; of a long one the header line only, with the same lines above and below."""
     doc = t['doc_id']
     tab = mvp4.row_tables(doc)[t['table']]
-    lines = [raw for _,_,raw in mvp4.src_lines(doc)[tab['first']:tab['last']+1] if raw.startswith('|')]
-    text = '\n'.join(lines+tab['notes'])
-    short = t['rows'] > 30 or len(text)>2500
-    return {k:t[k] for k in ('doc_id','title','pages','section','rows')} | dict(
-        text=t['header'] if short else text, long=short)
+    sl = mvp4.src_lines(doc)
+    lines = [raw for _,_,raw in sl[tab['first']:tab['last']+1] if raw.startswith('|')]
+    short = t['rows'] > 30 or len('\n'.join(lines+tab['notes'])) > 2500
+    path, above, below = surroundings(doc, t['table'])
+    above, below = ([re.sub(r'^#+\s+','',sl[i][2]) for i in x] for x in (above,below))
+    parts = ['\n'.join(x) for x in (above, [t['header']] if short else lines, below) if x]
+    return {k:t[k] for k in ('doc_id','pages','section','rows')} | dict(
+        title=path[-1], path=path, above=above, below=below, text='\n\n'.join(parts), long=short)
 
 
 def passages(ids):
@@ -165,7 +247,7 @@ def intro(classes,lg):
 
 def caption(t,lg):
     count = (f"（共 {t['rows']} 列）" if lg=='zh' else f" ({t['rows']} rows)") if t['long'] else ''
-    return mvp4.where(lg,t['doc_id'],*t['pages'])+' '+t['title']+count
+    return mvp4.where(lg,t['doc_id'],*t['pages'])+' '+' > '.join(t['path'])+count
 
 
 def apply(reply,lg):

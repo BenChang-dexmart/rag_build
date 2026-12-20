@@ -1,0 +1,16 @@
+doc_id: ev-ss-zh
+table: 20
+PDF: EV-SpecSheet_SS-01-S0264.pdf
+PDF pages: 7
+above:
+  p7: 數位輸出 Y1、Y2 使用 SOURCE 連接。YH 使用 SINK 連接。
+  p7: SW2設定
+below:
+  (none)
+
+===== attached =====
+EV 系列直流無刷馬達驅動器 產品規格書，第 7 頁 連接圖 > 輸入外部電源 SOURCE 連接（共 54 列）
+數位輸出 Y1、Y2 使用 SOURCE 連接。YH 使用 SINK 連接。
+SW2設定
+
+| 連接器 | 端子 | 標示 | 元件 / 規格 |

@@ -1,0 +1,12 @@
+doc_id: lc1-com
+table: 36
+PDF: LC1-通訊手冊_UM-01-S0702.pdf
+PDF pages: 20–21
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+LC1 驅動器通訊說明書，第 20–21 頁 3. 寄存器, 運轉資料與參數 > 3.4 參數與運轉資料 > 3.4.7 通訊參數（共 22 列）
+| ID | 名稱 | 寄存器 (hex) / EEP | 寄存器 (hex) / RAM | 描述 | 預設 | 生效 | 模式 |

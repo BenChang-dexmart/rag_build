@@ -1,0 +1,35 @@
+doc_id: ev-ss-zh
+table: 10
+PDF: EV-SpecSheet_SS-01-S0264.pdf
+PDF pages: 5
+above:
+  p5: E.00 的介面請參閱附錄 E.00 的差異說明
+below:
+  p5: NOTE 開關撥碼設定後須重新上電才會生效。
+  p5: NOTE 僅一般機種(霍爾回授)支援 HW、HV、HU 信號。
+
+===== attached =====
+EV 系列直流無刷馬達驅動器 產品規格書，第 5 頁 連接器與各部功能
+E.00 的介面請參閱附錄 E.00 的差異說明
+
+| 名稱 | 顯示 | 說明 |
+|---|---|---|
+| 馬達連接器 | CN1 MOTOR | 連接馬達動力 UVW |
+| 電磁剎車連接器 | CN2 MB | 控制馬達電磁剎車(高電流輸出) |
+| 電源連接器 | CN3 POWER | B-: 連接主電源地<br>B+: 連接主電源輸入<br>DC+: 控制電源輸入(與 B+共地) |
+| 通訊連接器 | CN4 COMM | RS-232 與 RS-485 通訊連接 |
+| IO 連接器 | CN5 I/O | 連接輸入、輸出信號 |
+| 通訊站號設定 | SW1 | RS-485 通訊 ID 設定<br>0:廣播 1 ~ F: 對應站號(SlaveID)1 ~ 15 |
+| IO 與通訊設定 | SW2 (No.1 ~ 3) | No.1 ~ No.3: RS-485 通訊速度設定撥碼<br>No.3 No.2 No.1 bps<br>OFF OFF OFF 9600<br>OFF OFF ON 19200<br>OFF ON OFF 38400<br>OFF ON ON 57600<br>ON OFF OFF 115200 |
+| IO 與通訊設定 | SW2 (No.4) | RS-485 終端電阻設定(120Ω)<br>ON =使用終端電阻. OFF =不使用終端電阻. |
+| IO 與通訊設定 | SW2 (No.5) | RS-485 Modbus 通訊協定<br>ON = Modbus ASCII OFF = Modbus RTU |
+| IO 與通訊設定 | SW2 (No.6, 7) | YH 功能設定<br>No.7 No.6 YH 功能<br>OFF ON 由參數 06-10 配置<br>ON OFF ENC-A(編碼器單線輸出) |
+| IO 與通訊設定 | SW2 (No.8) | 數位輸入電源設定<br>ON = 使用內部 5V(SINK) OFF = 使用外部電源 |
+| 馬達回授信號 | CN6 FEEDBACK | 連接馬達霍爾/編碼器回授信號 |
+| 內部設定器 | VR | 功能可用參數設定，預設為轉速調整。<br>CW 方向: 設定值增加 [ 轉速增加 ]<br>CCW 方向: 設定值減少 [ 轉速減少 ] |
+| STA-LED | STA | 恆亮: RS-485 通訊狀況正常<br>閃爍: RS-485 通訊有訊號，但訊號無法辨識.<br>(通訊速度, 協定等設定問題)<br>熄滅: RS-485 通訊無訊號 (未連接) |
+| ALM-LED | ALM | 恆亮: 驅動器為 WAIT 狀態或主電源(B+)未連接.<br>閃爍: 保護作動，有 Alarm 發生. 閃爍的次數依保護功能而定。可透過計算 ALM LED 的閃爍次數，確認 Alarm 的種類.<br>熄滅: 無異常. |
+| PWR-LED | PWR | 恆亮: DC 主電源輸入連接，驅動器有電源.<br>熄滅: DC 主電源輸入切斷，驅動器無電源. |
+
+NOTE 開關撥碼設定後須重新上電才會生效。
+NOTE 僅一般機種(霍爾回授)支援 HW、HV、HU 信號。

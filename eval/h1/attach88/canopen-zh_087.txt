@@ -1,0 +1,43 @@
+doc_id: canopen-zh
+table: 87
+PDF: DEXMART CANopen 說明-v8-20260115.pdf
+PDF pages: 93
+above:
+  p93: - 1. MultiCMD PDO Mapping
+  p93: - 2. CIA402 ECat PDO Mapping
+  p93: - 3. CIA402 CAN PDO Mapping
+  p93: 目前支援的 PDO 包含 RPDO1、RPDO2、RPDO3、RPDO4、TPDO1、TPDO2、TPDO3 及 TPDO4。這些 Mapping 資料會根據 Control Mode 以及參數 09-26 CANopen PDO Mapping 的設定而有所差異。驅動器開機時會依據相關設定來決定採用何種 Mapping 方式。
+  p93: 若需在開機完成後修改 Mapping 資訊，請依照下列步驟進行：
+  p93: 1. 將 Subindex 0 設定為 0
+  p93: 2. 依照需求設定 Mapping 資訊
+  p93:    a. 目前僅支援 Mapping 8Bits, 16Bits 與 32Bits
+  p93:    b. 不支援其他 Bits 數
+  p93: 3. 依照需求設定 Subindex 0
+  p93: 4. 若使用 EtherCAT，則需在 Pre-OP 模式下進行設定
+  p93: 5. 若為雙軸驅動器，則以馬達 1 設定為主
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen 說明，第 93 頁 16 Dexmart PDO Mapping
+- 1. MultiCMD PDO Mapping
+- 2. CIA402 ECat PDO Mapping
+- 3. CIA402 CAN PDO Mapping
+目前支援的 PDO 包含 RPDO1、RPDO2、RPDO3、RPDO4、TPDO1、TPDO2、TPDO3 及 TPDO4。這些 Mapping 資料會根據 Control Mode 以及參數 09-26 CANopen PDO Mapping 的設定而有所差異。驅動器開機時會依據相關設定來決定採用何種 Mapping 方式。
+若需在開機完成後修改 Mapping 資訊，請依照下列步驟進行：
+1. 將 Subindex 0 設定為 0
+2. 依照需求設定 Mapping 資訊
+   a. 目前僅支援 Mapping 8Bits, 16Bits 與 32Bits
+   b. 不支援其他 Bits 數
+3. 依照需求設定 Subindex 0
+4. 若使用 EtherCAT，則需在 Pre-OP 模式下進行設定
+5. 若為雙軸驅動器，則以馬達 1 設定為主
+
+| Control Mode | Mapping 方式 | 備註 |
+|---|---|---|
+| 0(Speed) | MultiCMD PDO Mapping |  |
+| 1(Duty) | MultiCMD PDO Mapping |  |
+| 2(MultiCMD) | MultiCMD PDO Mapping |  |
+| 3(保留) | MultiCMD PDO Mapping |  |
+| 4(CIA402EtherCAT) | CIA402 ECat PDO Mapping |  |
+| 5(CIA402CANBUS) | CIA402 CAN PDO Mapping |  |

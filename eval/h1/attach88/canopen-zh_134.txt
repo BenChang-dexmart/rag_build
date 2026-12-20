@@ -1,0 +1,19 @@
+doc_id: canopen-zh
+table: 134
+PDF: DEXMART CANopen 說明-v8-20260115.pdf
+PDF pages: 172
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen 說明，第 172 頁 17 CIA402 > 17.12 Basic Joint Control > 17.12.4 4. PDO
+| TPDO1 ( Index 1A00h ) | Value |  |  |
+|---|---|---|---|
+| Subindex 0 | 5 | Descrition | Note |
+| Subindex 1 | 0x60410010 | map status word |  |
+| Subindex 2 | 0x60610008 | map mode of operation display |  |
+| Subindex 3 | 0x60640020 | map actual position |  |
+| Subindex 4 | 0x606C0020 | map actual velocity |  |
+| Subindex 5 | 0x60770010 | map actual torque |  |

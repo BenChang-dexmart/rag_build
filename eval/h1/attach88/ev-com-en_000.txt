@@ -1,0 +1,41 @@
+doc_id: ev-com-en
+table: 0
+PDF: EV-Communication-Manual-EN_UM-01-S0547.pdf
+PDF pages: 2
+above:
+  p2: The EV drive supports RS232 or RS485 communication for parameter setup and motor control.
+  p2: The EV drive supports three types of control commands
+  p2: 1. Standard Modbus: Read(03), Write(06), Multiple write(16)
+  p2: 2. Multi-drive: Customized protocol based on the standard Modbus protocol for encoder model servo control up to 4 drives in one command message.
+  p2: 3. Multi-drive lite: Customized protocol based on the standard Modbus protocol for speed control up to 4 drives in one command message.
+  p2: Please set the following items before use communication. (For communication parameters please reference to” 3.4.7 Communication parameters”).
+  p2: NOTE: Repower is required for all the settings to be affective.
+  p2: (cut off the power until PWR LED is off for more than 0.5 sec than turn on the power again).
+below:
+  p2: NOTE It is suggested to use RS485 which supports all the communication control feature of the drive. (RS232 do not support multi-drive protocol).
+  p2: NOTE Slave ID、Baud rate and Modbus protocol is fixed for RS232 and cannot be programmed.
+  p2: NOTE Multi-drive / Multi-drive lite are customized protocol based on the Modbus protocol to control multiple drives with one command message.
+  p2: NOTE This manual only describes the commands in Modbus RTU protocol.
+
+===== attached =====
+EV Drive Communication Manual，第 2 頁 1 Overview
+The EV drive supports RS232 or RS485 communication for parameter setup and motor control.
+The EV drive supports three types of control commands
+1. Standard Modbus: Read(03), Write(06), Multiple write(16)
+2. Multi-drive: Customized protocol based on the standard Modbus protocol for encoder model servo control up to 4 drives in one command message.
+3. Multi-drive lite: Customized protocol based on the standard Modbus protocol for speed control up to 4 drives in one command message.
+Please set the following items before use communication. (For communication parameters please reference to” 3.4.7 Communication parameters”).
+NOTE: Repower is required for all the settings to be affective.
+(cut off the power until PWR LED is off for more than 0.5 sec than turn on the power again).
+
+| Setting Items | RS-485 | RS-232 |
+|---|---|---|
+| Drive slave ID | Set by SW1 dial:<br>0 = Broadcast　4 = ID 4　8 = ID 8　C = ID 12<br>1 = ID 1　5 = ID 5　9 = ID 9　D = ID 13<br>2 = ID 2　6 = ID 6　A = ID 10　E = ID 14<br>3 = ID 3　7 = ID 7　B = ID 11　F = ID 15 | 17(11h) |
+| Baud rate | Set by SW2:<br>SW2-3　SW2-2　SW2-1　RS-485 Baud-rate (bps)<br>OFF　OFF　OFF　9600<br>OFF　OFF　ON　19200<br>OFF　ON　OFF　38400<br>OFF　ON　ON　57600<br>ON　OFF　OFF　115200 | 115200 bps |
+| Modbus Protocol | Set by SW2-5<br>ON : Modbus ASCII<br>OFF : Modbus RTU | Modbus ASCII |
+| Terminal Resistor (120R) | Set by SW2-4<br>ON : Link to internal terminal resistor 120R.<br>OFF : Do not use internal terminal resistor. | NA |
+
+NOTE It is suggested to use RS485 which supports all the communication control feature of the drive. (RS232 do not support multi-drive protocol).
+NOTE Slave ID、Baud rate and Modbus protocol is fixed for RS232 and cannot be programmed.
+NOTE Multi-drive / Multi-drive lite are customized protocol based on the Modbus protocol to control multiple drives with one command message.
+NOTE This manual only describes the commands in Modbus RTU protocol.

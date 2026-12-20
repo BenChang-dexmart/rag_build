@@ -1,0 +1,17 @@
+doc_id: dev-ss
+table: 14
+PDF: DEV-SpecSheet_SS-01-S0571.pdf
+PDF pages: 4
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEV 系列 雙驅直流無刷馬達驅動器 產品規格書，第 4 頁 介面 > SW2 通訊 ID 設定 (C 版以前)
+|軸 1 ID|軸 2 ID|SW2-1|SW2-2|
+|---|---|---|---|
+|1|2|0|0|
+|3|4|0|1|
+|5|6|1|0|
+|7|8|1|1|

@@ -1,0 +1,20 @@
+doc_id: canopen-zh
+table: 84
+PDF: DEXMART CANopen 說明-v8-20260115.pdf
+PDF pages: 89
+above:
+  (none)
+below:
+  (none)
+
+===== attached =====
+DEXMART CANopen 說明，第 89 頁 14 OMSX OD > 14.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)
+| Index | Description | Sub-Index | Read or Write | Data Type | 參考值 | 備註 |
+|---|---|---|---|---|---|---|
+| 3051h | Multi-Drive: M1 | 00h | Read Only | unsigned8 | 03h | 表示最大可支援的 Sub-Index |
+| 3051h | Multi-Drive: M1 | 01h | Write Only | signed16 | 0000h | M1: MultiDrive CMD |
+| 3051h | Multi-Drive: M1 | 02h | Write Only | signed16 | 0000h | M1: MultiDrive Data1 |
+| 3051h | Multi-Drive: M1 | 03h | Write Only | signed16 | 0000h | M1: MultiDrive Data2 |
+| 305Bh | Multi-Drive Lite: M1 | 00h | Read Only | unsigned8 | 02h | 表示最大可支援的 Sub-Index |
+| 305Bh | Multi-Drive Lite: M1 | 01h | Write Only | signed16 | 0000h | M1: MultiDrive-Lite CMD |
+| 305Bh | Multi-Drive Lite: M1 | 02h | Write Only | signed16 | 0000h | M1: MultiDrive-Lite Data |
