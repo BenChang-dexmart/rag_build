@@ -1148,7 +1148,8 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "older": "注意：此手冊另有較新的{nl}版，此處內容可能不同，請以較新版為準。",
                "ai": "注意：{}",
                "ai_inferred": "注意：{}（依手冊前後文推定，尚未經工程部確認）",
-               "newer_spec": "注意：此為舊版印刷值；以新版規格書為準：{}。"},
+               "newer_spec": "注意：此為舊版印刷值；以新版規格書為準：{}。",
+               "page_conflict": "注意：{key} 的{field}，同手冊第 {pages} 頁印的值不同。"},
         "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
                "手冊疑似錯誤": "Note: this value may be a misprint in the manual (not confirmed); check with engineering before use.",
                "待確認": "Note: this point is awaiting engineering confirmation.",
@@ -1160,7 +1161,9 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "older": "Note: a newer {nl} edition of this manual exists and may differ here; the newer version applies.",
                "ai": "Note: {}",
                "ai_inferred": "Note: {} (inferred from the manual's context; not yet confirmed by engineering)",
-               "newer_spec": "Note: this is the older printed value; the newer spec sheet applies: {}."}}
+               "newer_spec": "Note: this is the older printed value; the newer spec sheet applies: {}.",
+               "page_conflict": "Note: the {field} of {key} is printed differently on page {pages} of the same manual."}}
+CONFLICT_FIELD = {"zh": {"設定範圍": "設定範圍", "預設值": "預設值"}, "en": {"設定範圍": "setting range", "預設值": "default"}}
 # PM 2026-11-23 (pm_pending.md decision 4): wording for the R3 note (DEV regen resistor); en is claude_2's translation.
 # Any other [依新版規格書 …] note body is shown as written.
 NEWER_SPEC = {"p2：5 Ω 以上、至少 60 W、依慣量而定": {
@@ -1181,6 +1184,46 @@ def rulings() -> list[dict]:
     """COLLABORATION decision 26: GPT's reviewed values for annotated spots, checked by Codex (corpus_v3/ai_rulings.json)."""
     f = ROOT / "corpus_v3" / "ai_rulings.json"
     return json.loads(f.read_text("utf-8"))["rulings"] if f.exists() else []
+
+
+@functools.cache
+def page_conflicts() -> list[dict]:
+    """Fix round, item 丁: parameters one manual prints with different values on different pages, each confirmed by two
+    readers on the PDF pages (corpus_v3/page_conflicts.json; format and check: eval/fixround/conflicts.py)."""
+    f = ROOT / "corpus_v3" / "page_conflicts.json"
+    return json.loads(f.read_text("utf-8"))["conflicts"] if f.exists() else []
+
+
+def same_print(value: str) -> str:
+    """Two prints are one value when they differ only in spacing, letter case, bar width, the kind of tilde or a
+    thousands comma. Nothing is converted."""
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", mvp_index.ws(value).casefold())
+    return re.sub(r"\s", "", text.translate(str.maketrans("～：，（）［］", "~:,()[]")))
+
+
+def conflict_notes(lg: str, claim: dict) -> list[str]:
+    """One line for a claim that quotes the row of a listed parameter and states the value of that row: the other pages
+    of the manual that print another value."""
+    import lookup_v3
+    doc, a, b = claim["cite"]
+    listed = [e for e in page_conflicts() if e["doc_id"] == doc]
+    if not listed:
+        return []
+    q = mvp_index.ws(claim["quote"].replace("\\n", " "))
+    rows = [(p, {k for j, c in enumerate(lookup_v3.cells(raw)) if not j or lookup_v3.bare(c) for k in lookup_v3.keys(c)})
+            for p, norm, raw in src_lines(doc) if a <= p <= b and raw.startswith("|") and norm and (has(q, norm) or has(norm, q))]
+    out = []
+    for e in listed:
+        said = claim["text"].replace(e["parameter"], " ")
+        own = {same_print(v["value"]) for p, keys in rows if e["parameter"] in keys
+               for v in e["values"] if v["page"] == p and related(v["value"], said)}
+        by_page: dict = {}
+        for v in e["values"]:
+            by_page.setdefault(v["page"], set()).add(same_print(v["value"]))
+        if own and (pages := sorted(p for p, values in by_page.items() if not own & values)):
+            out.append(NOTE[lg]["page_conflict"].format(key=e["parameter"], field=CONFLICT_FIELD[lg][e["field"]],
+                                                        pages=("、" if lg == "zh" else ", ").join(map(str, pages))))
+    return out
 
 
 def ruling(doc: str, page: int, kind: str, note: str, line: str) -> dict | None:
@@ -1427,6 +1470,7 @@ def claim_notices(lg: str, cl: dict) -> list[tuple]:
             notices.append(note)
     else:  # a quote over several source lines (column_rows, wrapped_quote): the notes of each of them
         notices = [n for q in cl.get("quote_rows") or [cl["quote"]] for n in notes(lg, cl | {"quote": q}, pair_keys)]
+    notices += dict.fromkeys(n for q in cl.get("quote_rows") or [cl["quote"]] for n in conflict_notes(lg, cl | {"quote": q}))
     for entry in cl.get("revision_notices", []):
         if isinstance(entry, str):  # Historical stored replies used plain strings.
             notices.append(entry)

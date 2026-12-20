@@ -1,0 +1,75 @@
+"""Item 丁: the candidate list, the data file's format and the notice it adds. The entries are made up from ev-um 04-01,
+whose range starts at 1 on page 28 and at 2 on page 48; whether it is a misprint is for the two readers."""
+import json
+
+import pytest
+
+import mvp4
+from eval.fixround import conflicts
+
+ENTRY = {"doc_id": "ev-um", "parameter": "04-01", "field": "設定範圍",
+         "values": [{"page": 28, "value": "1 ~ 100 (1=0.1 s)"}, {"page": 48, "value": "2 ~ 100 (1=0.1 s)"}]}
+
+
+def claim(page, text, parameter="04-01", doc="ev-um", cite=None):
+    quote = next(raw for p, _, raw in mvp4.src_lines(doc) if p == page and raw.startswith(f"|{parameter}"))
+    return {"text": text, "quote": quote, "cite": [doc, *(cite or (page, page))]}
+
+
+@pytest.fixture
+def listed(monkeypatch):
+    monkeypatch.setattr(mvp4, "page_conflicts", lambda: [ENTRY])
+
+
+def test_the_candidates_hold_the_known_pair_and_no_difference_of_spacing():
+    rows = conflicts.candidates()
+    assert ENTRY in rows and conflicts.wrong(rows) == []
+    assert len({(r["doc_id"], r["parameter"], r["field"]) for r in rows}) == len(rows)
+    assert conflicts.same("0~1,000") == conflicts.same("0 ～ 1000") != conflicts.same("0 ~ 10000")
+
+
+@pytest.mark.parametrize("header,want", [("設定範圍", "設定範圍"), ("範圍[單位]", "設定範圍"), ("Scope [Unit]", "設定範圍"), ("初始值", "預設值"),
+                                         ("Def.", "預設值"), ("建議設定", None), ("設定值", None), ("類比輸入範圍", None)])
+def test_a_column_is_known_by_its_header_alone(header, want):
+    assert conflicts.field(header) == want
+
+
+@pytest.mark.parametrize("page,other", [(48, 28), (28, 48)])
+def test_the_notice_names_the_other_page(listed, page, other):
+    text = f"04-01 可設 {2 if page == 48 else 1} ~ 100。"
+    reply = mvp4.render("zh", [claim(page, text)])
+    assert reply.split("\n") == [f"{text}（{mvp4.where('zh', 'ev-um', page, page)}）",
+                                 f"注意：04-01 的設定範圍，同手冊第 {other} 頁印的值不同。"]
+    assert mvp4.render("en", [claim(page, "04-01 accepts up to 100.")]).split("\n")[1] == \
+        f"Note: the setting range of 04-01 is printed differently on page {other} of the same manual."
+
+
+def test_the_notice_is_printed_once(listed):
+    two = [claim(48, "04-01 可設 2 ~ 100。"), claim(48, "04-01 最大為 100。")]
+    assert mvp4.render("zh", two).count("印的值不同") == 1
+
+
+def test_the_page_is_the_rows_own_not_the_passages(listed):
+    assert "第 28 頁印" in mvp4.render("zh", [claim(48, "04-01 可設 2 ~ 100。", cite=(47, 49))])
+
+
+def test_no_notice_for_another_parameter_or_a_claim_without_the_value(listed):
+    other = next(raw.split("|")[1] for p, _, raw in mvp4.src_lines("ev-um") if p == 48 and raw.startswith("|04-") and "|04-01" not in raw)
+    for cl in (claim(48, "04-01 用來設定時間。"), claim(48, "可設 2 ~ 100。", other)):
+        assert "印的值不同" not in mvp4.render("zh", [cl])
+
+
+def test_the_shipped_file_is_readable_and_every_value_is_on_its_page():
+    rows = json.loads((conflicts.ROOT / "corpus_v3/page_conflicts.json").read_text("utf-8"))["conflicts"]
+    assert mvp4.page_conflicts() == rows and conflicts.wrong(rows) == []
+
+
+def test_a_value_on_the_wrong_page_is_refused():
+    moved = ENTRY | {"values": [{"page": 27, "value": "1 ~ 100 (1=0.1 s)"}, ENTRY["values"][1]]}
+    assert conflicts.wrong([moved]) == ["ev-um 04-01 設定範圍: not printed on page 27"]
+    assert conflicts.wrong([ENTRY | {"values": ENTRY["values"][:1]}])
+
+
+def test_the_file_travels_with_the_engine():
+    from eval.flow1 import matrix
+    assert "corpus_v3/page_conflicts.json" in matrix.ENGINE_FILES

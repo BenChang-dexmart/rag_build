@@ -55,7 +55,8 @@ ENGINE_FILES = ("*.py", "demo/*.py", "eval/*.py", "deploy/config.py", "eval/reas
                 "hr_list.json", "hr_registry.json", "terminology.json", "short_refs.json", "product_registry.json", "corpus.json",
                 "eval/results/GPU1_freeze.json", "eval/reason1/cases_seed.jsonl", "eval/reason1/spec_parts/*.jsonl",
                 "eval/graph1/parts/*.jsonl", "corpus_v3/src/*.md",  # of corpus_v3 only what is read at answer time
-                "corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/ai_rulings.json")
+                "corpus_v3/corpus.json", "corpus_v3/product_registry.json", "corpus_v3/docs.json", "corpus_v3/ai_rulings.json",
+                "corpus_v3/page_conflicts.json")
 INDEX_FILES = ("index_mvp3/chunks.jsonl", "index/graph1.jsonl", "index/spec_v3.jsonl", "index/lookup_v3.jsonl",
                "index/cases.jsonl")
 PACKED = ("gpu_flow1.sh", "eval/flow1/matrix.py", "eval/flow1/controller.py", "llm1_prompts/flow/controller.txt",
