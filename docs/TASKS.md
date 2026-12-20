@@ -26,10 +26,14 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 **操作員待辦**：轉寄工程部問題清單（`docs/engineering-confirm-v3/2026-12-15-questions.md`，43 項，先問前 3 項）；Gate-4 過後確認試用經費與人員。
 **上線後才做**：推論／情境／判讀、選型、GraphRAG、多輪對話、主機縮小與採購、UI-1、數據中台。
 
-## 斷點 2026-12-21（G5 考試進行中）
-- **G5 已於 00:03 開考**（操作員 12-20 23:50「現在可以繼續做了」；過午夜後 21:00 截止以當天算，不用改工具）。v1fast fd1471b，與 `v1-int4-freeze` 只差 7 個工具檔；題組 sha a5452f08 開考前核對相同；dry-run 通過。先跑 67 題預檢，不過就不送封存題。主機跑完自己關機。
-- 結果 `/data/gate5-sealed/run/out/`（claude_2 不讀題目、回覆）；中途斷線時結果留在主機 `/home/ubuntu/g5/out`，開機後用 `FLOW1_LOCAL=/data/gate5-sealed/run FLOW1_HOST_OUT=/home/ubuntu/g5/out bash flow1_watch.sh --once` 取回。**不得重考。**
-- 評分規則在看到結果前寫定：`docs/briefs/2026-12-21/g5-grading.md`。下一步：確認 stopped → 兩位 sealed-judge → rag-reviewer → 依下方 12-20 斷點的結果處理規則判定。
+## 斷點 2026-12-21（G5 已考：No-Go）
+- **G5 定案：通過 375／400（線 380）、確認事實錯誤 5（線 ≤2）、高風險 0 → 外部 No-Go、不建議內部試用。** 報告 `docs/briefs/2026-12-21/g5-result.md`，審核 `docs/reviews/2026-12-21-g5-result.md`。考的是 `v1-int4-freeze` 引擎；400 題 0 缺漏，p50 7.4、p95 11.8、最大 22.6 秒。GPU 00:00–01:19，已確認 stopped，約 US$4.3（估計）。
+- 事實錯誤 5 題中 3 題是同一缺陷：轉人工附表漏表頭識別格（`hr.py` `render()`，登記冊 3／88 張）。174 是手冊不同頁數值不一致，318 是該反問卻多列情況。
+- 不通過最多的一層是「該反問」（6 題，clarify 類 4／12）。
+- 初次評分不可靠（評審 A 367 題套預設），378 題已全部重讀。以後評審交件要附每題比對內容，收件用程式檢查套版。
+- G5 題組已轉開發題，標籤用 `/data/gate5-sealed/run/final_labels.json`；G3 續封存。
+- `docs/briefs/2026-12-21/fable-after-g5.md` 第一版計畫依停止規則作廢，交回 fable-planner 重訂。
+- **下一步**：依 fable-planner 新裁決修正 → 審查 → 一場 GPU → 重新凍結 → 全新封存題。
 
 ## 斷點 2026-12-20（模型比較完成，準備 INT4 真主機量速度）
 - **性價比比較完成**：MiniCPM5 淘汰（抽樣 150 題確認事實錯誤 5）；**INT4 品質過線**：593／619、確認事實錯誤 2、新增高風險 0，獨立重算相同。判定 `docs/briefs/2026-12-20/model-value-verdict.md`，審核 `docs/reviews/2026-12-20-model-value.md`。GPU 兩場約 1.3 小時、約 US$4.2（估計），已確認 stopped。
