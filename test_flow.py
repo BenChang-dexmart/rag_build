@@ -251,6 +251,74 @@ class V2Test(unittest.TestCase):
             self.assertFalse(flow.alarm_lookup(Engine(ABSTAIN), q, ABSTAIN))
 
 
+class LookupOnlyTest(unittest.TestCase):
+    """The release (DEXRAG_HR=1) looks up only (PLAN 9.20): selection, sizing and diagnosis run no further step and go to
+    a person. hr.apply is taken out here: which tables it holds back is eval/h1's test."""
+    STEPS = ("selection", "sizing", "diagnosis")
+    ASKED = {**CLARIFY, "state": {"pending": "q", "candidates": ["M1", "DEV"]}}
+
+    def ask(self, fact, choice, question="M1 額定電流多少？"):
+        import hr
+        with patch.dict(os.environ, {"DEXRAG_HR": "1"}), patch.object(hr, "apply", lambda reply, lg: reply), \
+                patch.object(reason, "ask_live", side_effect=AssertionError("a further step ran")) as live:
+            reply = flow.ask(Engine(fact), question, fact=dict(fact), ctl={"next": choice, "reason": "because"})
+        self.assertEqual(live.call_count, 0)
+        self.assertTrue(reply["flow"]["reason"].startswith("because"))
+        self.assertIn(choice, reply["flow"]["reason"])  # the record still says what the controller chose
+        return reply
+
+    def test_an_answer_is_kept_with_the_hand_off_line(self):
+        for choice in self.STEPS:
+            for q, lg in (("M1 額定電流多少？", "zh"), ("What is the M1 rated current?", "en")):
+                reply = self.ask(ANSWER, choice, q)
+                self.assertEqual((reply["status"], reply["reply"], reply["claims"]),
+                                 ("answer", ANSWER["reply"] + "\n" + flow.HANDOFF_LINE[lg], ANSWER["claims"]))
+                self.assertEqual(reply["flow"]["next"], "handoff")  # deploy/tickets.py ticket_offer: engineering
+
+    def test_an_ask_back_is_kept_as_it_is(self):
+        for choice in self.STEPS:
+            reply = self.ask(self.ASKED, choice)
+            self.assertEqual({k: reply[k] for k in ("status", "reply", "claims", "state")},
+                             {k: self.ASKED[k] for k in ("status", "reply", "claims", "state")})
+            self.assertEqual(reply["flow"]["next"], "ask_product")
+
+    def test_an_abstain_is_kept_and_handed_off(self):
+        for choice in self.STEPS:
+            reply = self.ask(ABSTAIN, choice)
+            self.assertEqual((reply["status"], reply["reply"], reply["claims"]), ("abstain", ABSTAIN["reply"], []))
+            self.assertEqual(reply["flow"]["next"], "handoff")
+
+    def test_a_diagnosis_the_alarm_rule_chose_runs_no_step_either(self):
+        import hr
+        for fact, nxt in ((ABSTAIN, "handoff"), (self.ASKED, "ask_product")):
+            with patch.dict(os.environ, {"DEXRAG_HR": "1"}), patch.object(hr, "apply", lambda reply, lg: reply), \
+                    patch.object(flow, "alarm_lookup", lambda *a: True), \
+                    patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("finish")), \
+                    patch.object(reason, "ask_live", side_effect=AssertionError("a further step ran")):
+                reply = flow.ask(Engine(fact), "M1 警報 4")
+            self.assertEqual((reply["status"], reply["reply"], reply["flow"]["next"]), (fact["status"], fact["reply"], nxt))
+            self.assertIn("diagnosis", reply["flow"]["reason"])
+
+    def test_the_other_choices_are_untouched(self):
+        import hr
+        for choice in ("finish", "ask_product", "handoff", "business"):
+            for fact in (ANSWER, self.ASKED, ABSTAIN):
+                got = []
+                for env in ({"DEXRAG_HR": "1"}, {"DEXRAG_HR": "0"}):
+                    with patch.dict(os.environ, env), patch.object(hr, "apply", lambda reply, lg: reply):
+                        reply = flow.ask(Engine(fact), "q", fact=dict(fact), ctl={"next": choice, "reason": "because"})
+                    got.append({k: v for k, v in reply.items() if k != "timings"})
+                self.assertEqual(got[0], got[1])
+
+    def test_without_the_switch_the_further_step_runs(self):
+        for choice in self.STEPS:
+            with patch.dict(os.environ):
+                os.environ.pop("DEXRAG_HR", None)
+                reply, seen = run(ANSWER, ctl(choice))
+            self.assertIn("live", seen)
+            self.assertEqual((reply["reply"], reply["flow"]), ("further", {"next": choice, "reason": "because"}))
+
+
 class ForcedRouteTest(unittest.TestCase):
     def test_ask_live_with_a_forced_route_does_not_ask_the_classifier(self):
         class Stop(Exception):

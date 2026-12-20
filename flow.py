@@ -2,7 +2,8 @@
 """Flow-1: the single entry (MILESTONES ## Flow-1, step 2).
 
 The fact route runs first. One controller call then reads the question, the fact reply and its verified claims and
-picks at most one further step from a closed list. The default is the chosen version (Fable 11-11, item 16 (c)):
+picks at most one further step from a closed list (the release, DEXRAG_HR=1, runs none: lookup_only). The default is
+the chosen version (Fable 11-11, item 16 (c)):
 controller v2 (PROMPT_V2 + the alarm_lookup rule) with item 13's non-answer rule; v1 (PROMPT, candidate B as step 1
 measured it) stays callable as the reference (`reference=True`). Anything that goes wrong in the controller keeps the
 fact route's reply: the approved path is the fallback, never the further step.
@@ -70,6 +71,14 @@ def fixed(choice: str, question: str, fact: dict) -> dict:
     return fact if fact.get("status") == status else {"status": status, "reply": wording[mvp4.lang(question)], "claims": []}
 
 
+def lookup_only(question: str, fact: dict, ctl: dict) -> tuple[dict, dict]:
+    """The release (DEXRAG_HR=1) looks up only (PLAN 9.20, PM 2026-12-20): a choice that would infer, calculate or select
+    runs no further step. The fact route's ask-back stands; its answer gets HANDOFF_LINE and, like its abstain, goes to a
+    person. Returns (the reply, the choice carried out); the reason still names what the controller chose."""
+    done = "ask_product" if fact.get("status") == "clarify" else "handoff"
+    return dict(fixed(done, question, fact)), {**ctl, "next": done, "reason": f"{ctl['reason']} | {ctl['next']} not run: lookup only"}
+
+
 def control(engine, question: str, fact: dict, prompt: Path = PROMPT) -> dict:
     """{"next", "reason"}: temperature 0, thinking off, as the measurement ran it. A failed call is finish."""
     import llm1_host
@@ -122,7 +131,9 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
         ctl = choose(engine, question, fact, reference)
     controller_s = time.perf_counter() - c0
     choice = ctl["next"]
-    if choice in FURTHER:
+    if choice in FURTHER and os.getenv("DEXRAG_HR") == "1":
+        reply, ctl = lookup_only(question, fact, ctl)
+    elif choice in FURTHER:
         try:
             further = reason.ask_live(engine, question, graph2_enabled=True, forced=(FURTHER[choice], False))
         except Exception as exc:  # noqa: BLE001 — its LLM calls can time out or fail: the fact route's reply stands
@@ -145,10 +156,10 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
     else:
         reply = dict(fixed(choice, question, fact))
     reply.setdefault("model", fact.get("model"))
-    reply["flow"] = {"next": choice, "reason": ctl["reason"]}
+    reply["flow"] = {"next": ctl["next"], "reason": ctl["reason"]}
     # the last step's own timings, plus the two steps before it; total_s is the whole request
     reply["timings"] = {**reply.get("timings", {}), "fact_s": fact.get("timings", {}).get("total_s"),
                         "controller_s": round(controller_s, 4), "total_s": round(time.perf_counter() - t0, 4)}
-    if os.getenv("DEXRAG_HR") == "1":  # a further step may have replaced the fact reply checked above
+    if os.getenv("DEXRAG_HR") == "1":  # the reply as it goes out; the fact reply was checked above
         return hr.apply(reply, hr.mvp4.lang(question))
     return reply

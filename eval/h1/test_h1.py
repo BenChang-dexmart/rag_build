@@ -207,16 +207,18 @@ def test_cited_row(monkeypatch, doc, table, start, classes):
         assert (doc,hr.load()['tabs'][doc,table]['title']) in {(t['doc_id'],t['title']) for t in got['handoff']['tables']}
 
 
-def test_later_step_is_checked(monkeypatch):
-    """The controller's further step can replace the fact reply; what it returns goes through the same exit."""
+def test_later_step_does_not_run(monkeypatch):
+    """The release looks up only (PLAN 9.20, PM 2026-12-20): no further step can replace the checked fact reply."""
+    calls = []
     further = {k:v for k,v in quoting('lc1-com', 57, '| 4 |').items() if k != 'trace'} | {'route':'reasoning'}
-    monkeypatch.setattr(flow.reason, 'ask_live', lambda *a, **k: dict(further))
+    monkeypatch.setattr(flow.reason, 'ask_live', lambda *a, **k: calls.append(1) or dict(further))
     fact = saved['dp-006']
     ask = lambda: flow.ask(SimpleNamespace(), '', fact=fact, ctl={'next':'diagnosis','reason':''})
     monkeypatch.setenv('DEXRAG_HR', '1')
-    assert ask()['handoff']['class'] == ['pdo']
+    got = ask()
+    assert got['reply'].startswith(fact['reply']) and got['flow']['next'] == 'handoff' and not calls
     monkeypatch.setenv('DEXRAG_HR', '0')
-    assert ask()['reply'] == 'r'
+    assert ask()['reply'] == 'r' and calls
 
 
 def test_long():

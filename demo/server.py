@@ -216,6 +216,7 @@ def own_manual_first(hits: list, route: list[str]) -> list:
 
 class DemoEngine:
     """Single-process live T48 retrieval + MVP-4 claim verification engine."""
+    _last_lanes: tuple | None = None  # _query_lanes: (query key, dense vector, colbert scores), replaced whole
 
     def __init__(
         self,
@@ -371,6 +372,23 @@ class DemoEngine:
             self.dense.store.pop(qk, None)
             self.colb.scores.pop(qk, None)
 
+    def _query_lanes(self, qk: str, question: str) -> tuple[list[float], dict[str, float]]:
+        """(dense vector, colbert score of every chunk) of a question. The last question's are kept: a question naming
+        no product is searched once by infer and then once per family, and neither depends on the product filter."""
+        last = self._last_lanes
+        if last is not None and last[0] == qk:
+            return last[1], last[2]
+        qd, qc = self.enc(question)
+        if self.colb_vecs is not None:
+            s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
+            scores = dict(zip(self.dk, (round(x, 6) for x in s)))
+        elif qk in self.stored_colb:
+            scores = self.stored_colb[qk]
+        else:
+            scores = dict.fromkeys(self.dk, 0.0)
+        self._last_lanes = (qk, qd, scores)
+        return qd, scores
+
     def retrieve_chunks_for_products(self, question: str, products: list[str]) -> tuple[list[str], list[str], list[dict]]:
         """Retrieve with an explicit product filter, bypassing query product routing."""
         route = list(dict.fromkeys(products))
@@ -389,15 +407,7 @@ class DemoEngine:
     def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
         qk = retrieve.emb_key("query", question)
         try:
-            qd, qc = self.enc(question)
-            self.dense.store[qk] = qd
-            if self.colb_vecs is not None:
-                s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
-                self.colb.scores[qk] = dict(zip(self.dk, (round(x, 6) for x in s)))
-            elif qk in self.stored_colb:
-                self.colb.scores[qk] = self.stored_colb[qk]
-            else:
-                self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
+            self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, question)
             hits = self.ix.search(question, 10)
             hit_meta = {c["chunk_id"]: c.get("ce_score") for _, c in hits}
             page_scores = {}
