@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The price-performance replay (docs/briefs/2026-12-19/model-value-spec.md), made from gpu_e1.sh: groups v1, v2 of
 # reader.py --value on the dev rows of run 2. No sealed file is sent, read or written.
-#   bash gpu_value.sh [--dry-run] [HH:MM, 21:00] [cap minutes, 300]
+#   bash gpu_value.sh [--dry-run] [--only v1] [HH:MM, 21:00] [cap minutes, 300]
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")"
@@ -38,7 +38,7 @@ if [[ ${1:-} == --host ]]; then
   export VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1
   export VLLM_USE_FLASHINFER_SAMPLER=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
   unset DEXRAG_REASON DEXRAG_REASON_THINK DEXRAG_GRAPH DEXRAG_GRAPH2 DEXRAG_GRAPH2_FACT
-  timeout -k 5 "$(( $2 - EPOCHSECONDS - 35 ))" /home/ubuntu/rag/.venv-llm/bin/python -m eval.replay.reader "$(($2-75))" --value
+  timeout -k 5 "$(( $2 - EPOCHSECONDS - 35 ))" /home/ubuntu/rag/.venv-llm/bin/python -m eval.replay.reader "$(($2-75))" --value ${3:+"$3"}
   exit
 fi
 
@@ -49,21 +49,32 @@ if [[ ${1:-} == --dry-run ]]; then
 else
   trap 'remote "sudo shutdown -h now || sudo poweroff" || echo "SSH shutdown failed" >&2' EXIT
 fi
+only=
+disk="v1 25 GiB, v2 45 GiB"
+if [[ ${1:-} == --only ]]; then
+  [[ ${2:-} == v1 ]] || { echo "--only takes v1" >&2; exit 2; }
+  only=v1
+  disk="v1 25 GiB"
+  dev=/data/Dexmart/rag/gpu_job/value-v1b/
+  shift 2
+fi
 deadline=${1:-21:00}
 cap=${2:-300}
 [[ $# -le 2 && $deadline =~ ^([01][0-9]|2[01]):[0-5][0-9]$ && ! $deadline > 21:00 && $cap =~ ^[1-9][0-9]{0,2}$ && $cap -le 300 ]] || exit 2
-echo "Taiwan $deadline cap ${cap}m; free on /: v1 25 GiB, v2 45 GiB, else that group is skipped"
+echo "Taiwan $deadline cap ${cap}m; free on /: $disk, else that group is skipped"
 echo "fetch dev -> $dev ; logs -> ${dev}logs/ ; self-stop sudo shutdown -h now"
 if (( dry )); then
-  /data/Dexmart/rag/.venv/bin/python -m eval.replay.reader --dry-run --value
+  /data/Dexmart/rag/.venv/bin/python -m eval.replay.reader --dry-run --value ${only:+"$only"}
   exit
 fi
 end=$(TZ=UTC-8 date -d "today $deadline" +%s)
 (( end <= EPOCHSECONDS + cap*60 )) || end=$((EPOCHSECONDS + cap*60))
 (( end > EPOCHSECONDS + 120 )) || exit 2
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo "uncommitted changes" >&2; exit 2; }
+[[ ! -e ${dev}DONE ]] || { echo "results exist in $dev, move them away first" >&2; exit 2; }
+# A finished run on the host is kept under the time of its DONE.
 # A timer survives loss of the tunnel or launcher, including during upload.
-remote "umask 077; if test -d $root && ! test -f $root/dev/DONE; then exit 3; fi; mkdir $root || exit 2; sudo systemd-run --timer-property=AccuracySec=1s --on-active=$((end-EPOCHSECONDS))s /usr/sbin/shutdown -h now" || {
+remote "umask 077; if test -d $root; then test -f $root/dev/DONE || exit 3; mv -T $root $root-\$(date -r $root/dev/DONE +%Y%m%dT%H%M%S) || exit 2; fi; mkdir $root || exit 2; sudo systemd-run --timer-property=AccuracySec=1s --on-active=$((end-EPOCHSECONDS))s /usr/sbin/shutdown -h now" || {
   rc=$?
   if (( rc == 3 )); then trap - EXIT; echo "value root exists, check existing job and shutdown" >&2; fi
   exit "$rc"
@@ -101,7 +112,7 @@ cp gpu_value.sh "$tmp/"
 )
 rm -rf "$tmp"
 mkdir -p "${dev}logs"
-remote "cd $root && mkdir dev logs && (setsid nohup bash gpu_value.sh --host $end </dev/null >logs/driver.log 2>&1 &)"
+remote "cd $root && mkdir dev logs && (setsid nohup bash gpu_value.sh --host $end $only </dev/null >logs/driver.log 2>&1 &)"
 trap - EXIT
 # Pull again after DONE.
 fetch() {
