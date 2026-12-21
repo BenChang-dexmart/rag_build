@@ -21,6 +21,7 @@ real serving. Lower tiers exist as a data model and are tested on a synthetic co
 | `answer.py` | answer-mode contract and enabling rules, stub generator (5, 30c/d) |
 | `app.py` | FastAPI web process: login, ask, feedback, history, admin, RD view, single log writer (2, 8, 10, 17, 18, 25) |
 | `auth.py` | accounts (scrypt), sessions, CSRF, lockout, user levels plus `audit_tiers.jsonl` (10, 15) |
+| `conversations.py` | service desk (`DEXRAG_DESK=1`): each account's own conversations, read from the request log (see below) |
 | `inputs.py` | NFKC, length and token checks, PII flag (6, 20) |
 | `logstore.py` | hash-chained day files, digest handoff, crash-recoverable closure, verifier, redaction (16) |
 | `anchor.py` | the `dexrag-anchor` program; reads only the handoff directory (16) |
@@ -44,6 +45,21 @@ real serving. Lower tiers exist as a data model and are tested on a synthetic co
   approved fields) and an anchor made before the redaction that covers the original record. Every record carries a
   random `nonce` inside its hash; a redaction replaces it with the text, so no stored hash (record, package id, binding)
   lets a guessed name or question be confirmed. Packages lose their binding hashes and are renamed `redacted-<id>-<n>.json`.
+
+## Conversations (service desk, `DEXRAG_DESK=1`)
+
+- Store: the request records in `<state>/logs/` and nothing else. Each carries `conversation_id` and `view` (the reply as the page
+  got it, without `trace` / `truth`); opening a conversation reads those records and calls no model. Records without a
+  `conversation_id` are not listed.
+- Access: the owner only, checked in one place (`Conversations.mine`) for the list, the content, a follow-up question and the
+  removal. Another account's id, an unknown id and a removed one get the same 404, for every role.
+- 「從清單移除」 writes one `conversation_removed` record. The request records are kept.
+- Retention: that of the log. Nothing expires by itself (O2 is open); backups are kept 35 days; `deploy.redact person` erases
+  `view` with the other text fields, and an erased turn is not shown.
+- **After a rollback to `3d6497e` or earlier, do not run `deploy.redact`:** those releases do not know `view`, so the erased
+  person's questions and replies would stay in it. Switch back to a release with `deploy/conversations.py` first.
+- A username is never given to a second person: `deploy.auth add` refuses a name that has records in the log, because the
+  history (`/api/history` and the conversations) is found by username.
 
 ## Development environment and tests (as `ben`, no root)
 

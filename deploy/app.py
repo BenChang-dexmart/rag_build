@@ -28,7 +28,7 @@ from jinja2 import DictLoader, Environment
 from markupsafe import Markup, escape
 
 import desk
-from deploy import docgap, inputs, logstore, tickets, worker
+from deploy import conversations, docgap, inputs, logstore, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
 from deploy.config import LEVELS, REPO, Config, iso, level_rank, T48_MODES, desk_on, hr_on, t48_conf, utcnow
 
@@ -49,6 +49,7 @@ MSG = {"rejected_input": "問題太長，請縮短", "empty": "請輸入問題",
        # Prod-1 (t48) fixed messages, zh only (item 6); nothing from an exception reaches the client
        "invalid": "輸入格式不正確", "level": "您的帳號權限無法使用此服務",
        "error_llm": "語言模型暫時無法連線，請稍後再試", "error_timeout": "回答逾時，請稍後再試", "error_internal": "系統錯誤，請稍後再試",
+       "conversation": "這段對話已不在清單中，請按「新對話」再問一次。",
        "WorkerUnavailable": "系統啟動中，請稍後再試"}  # Cloud-Trial-1 CT-15
 T48_SCHEMA = 3  # the t48 response / record schema (item 5 completes the record; 3: Flow-1 adds `flow`)
 T48_HTTP = {"error_llm": 503, "error_timeout": 504, "error_internal": 500, "WorkerUnavailable": 503}
@@ -471,6 +472,13 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         taken = desk.front(q) if desk_c is not None and why in (None, "chars") else None
         if taken == "danger":
             why = None  # answered whatever its length, the account's level or the rate limit
+        cid = data.get("conversation_id") if talks is not None else None
+        if cid is not None and talks.mine(u, cid) is None:
+            if taken != "danger":
+                return 404, base | conversations.NOT_FOUND | {"status": "not_found", "message": MSG["conversation"]}, {}
+            cid = None  # an accident is answered all the same, in a conversation of its own
+        if talks is not None and cid is None and not inputs.is_empty(n):
+            cid = str(uuid.uuid4())
         mode_log = mode if mode in T48_MODES else None  # review fix 4: never the client's other text
         store.append({"kind": "request_start", "request_id": rid, "user": who, "user_level": lv, "role": u["role"],
                       "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log, "release_id": release["release_id"]})
@@ -553,7 +561,13 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             rec["outcome"] = rec["error_class"] if rec["status"] == "error" else rec["status"]
         lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)
         rec |= {"ts_end": iso(clock()), "latency_ms": lat}
-        store.append(rec)
+        if talks is None:
+            store.append(rec)
+        else:
+            rec |= {"conversation_id": cid, "view": conversations.view(code, body)}
+            with store.lock:  # the record and the segment it went to
+                talks.add(store.append(rec), store.segment)
+            body |= {"conversation_id": cid}
         index.add(rec)
         ticket_state.add(rec)  # the reply's ticket_offer, recorded with the ticket when the asker opens one
         return code, body, hdr
@@ -706,6 +720,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
 
     ticket_state = tickets.mount(app, store=store, index=index, clock=clock, need=need, page=page, form=form,
                                  read_body=read_body, notice=NOTICE)
+    talks = conversations.mount(app, store=store, index=index, tickets=ticket_state, clock=clock, need=need) if desk_c is not None else None
 
     if scheduler:
         threading.Thread(target=_scheduler, args=(cfg, store, clock, t48), daemon=True).start()
