@@ -69,13 +69,58 @@ def test_conditions_above():
     assert 'Please set the SW2-8 to OFF.' in t['above'] and not any('to ON' in x for x in t['above'])
 
 
+def pipes(t):
+    return [x for x in t['text'].splitlines() if x.startswith('|')]
+
+
 def test_page_layout():
-    """Three tables the source lays out otherwise than the page."""
+    """Tables the source lays out otherwise than the page."""
     t = attached('afs-ss-en', 25)
     assert t['path'] == ['Interface'] and t['above'] == []
     assert attached('ev-um', 5)['path'] == ['2. 準備', '2.4. 機種與產品版本標示說明', '機種標示說明']
-    t = attached('ev-um', 6)
-    assert t['below'][0].startswith('CN6[') and 'ALM LED' in t['below'] and t['below'][-1].startswith('NOTE ')
+    t = attached('ev-um', 6)  # 17 rows down to the earthing screw; the drawing's labels above it are no text
+    rows = pipes(t)[2:]
+    assert len(rows) == 17 and rows[11].startswith('|CN6[馬達回授訊號]|馬達過溫開關')
+    assert rows[-1] == '|接地螺絲|請使用參閱「3.3 連接」中的說明接地。|' and rows[15].startswith('|PWR LED|恆亮')
+    assert t['above'] == ['E.00 的介面請參閱'] and len(t['below']) == 1 and t['below'][0].startswith('NOTE ')
+    rows = pipes(attached('ev-um', 21))  # the page prints no header
+    assert len(rows) == 2 and all(x.startswith('|SW2-8|') for x in rows) and not any('|設定|' in x for x in rows)
+
+
+def test_row_across_a_page():
+    rows = pipes(attached('dev-um-zh', 4))
+    assert rows.count(rows[0]) == 1
+    alarm = [x for x in rows if 'ALARM LED' in x]
+    assert len(alarm) == 1 and '| ALM-M1<br>ALM-M2 |' in alarm[0] and alarm[0].index('ALM-M1表示') < alarm[0].index('OFF：正常')
+
+
+def test_empty_part_on_the_next_page():
+    """The table's empty part on the next page goes; the text under it is the table's."""
+    t = attached('canopen-zh', 34)
+    assert pipes(t).count(pipes(t)[0]) == 1 and len(pipes(t)) == 11
+    assert t['below'][0].startswith('Number of entries') and t['below'][-1].startswith('例如：Mapping Parameter 1 = 30460810h')
+
+
+def test_picture_named():
+    t = hr.render(TABS['canopen-en',134], 'zh')
+    assert t['text'].startswith('見 PDF 第 162 頁下方截圖\n')
+    assert t['above'] == ['- Set OP Mode to 8 (CSP) during connection', '- Box1 → SDOs, click Append...', 'Box 1 (01-OMS1C-N010RE )']
+
+
+@pytest.mark.parametrize('doc,table,page', [('ev-ss-en',30,10), ('ev-ss-en',31,11), ('ev-ss-zh',19,6), ('ev-ss-zh',20,7)])
+def test_wiring_diagram(doc, table, page):
+    """A table written out from a wiring diagram: the page prints no header, a line says where the diagram is."""
+    for lg, line in (('zh', f'見 PDF 第 {page} 頁接線圖'), ('en', f'See the wiring diagram on PDF page {page}.')):
+        t = hr.render(TABS[doc,table], lg)
+        assert t['text'].splitlines()[0] == line and not pipes(t) and t['long']
+
+
+def test_editor_marks_left_out():
+    """The corrected value stays; the note on it does not."""
+    assert '| 5 | ENC-A+ | Differential encoder channel A+ |' in attached('ev-ss-en', 27)['text']
+    assert '| <0x1403> | 2 | 1 | 254 | 0xFE |' in attached('canopen-en', 134)['text']
+    assert '(導通電壓 2VDC 以下)<br>' in attached('ev-ss-zh', 5)['text']
+    assert hr.unmarked('9[原印 8，依同份 p3 表修正] [手冊不一致：p1]x[依新版規格書 p2：5 Ω]') == '9x'
 
 
 def test_every_registered_table():
@@ -83,14 +128,19 @@ def test_every_registered_table():
     for (doc,table),t in TABS.items():
         got = hr.render(t, 'zh')
         lines = got['text'].splitlines()
-        old = body(t)
-        at = lines.index(old[0])
-        assert [x for x in lines[at:] if x][:len(old)] == old, (doc,table)
+        old = [hr.unmarked(x) for x in body(t)]
+        page = hr.LAYOUT.get((doc,table), {})
+        if hr.picture(doc, table) != 'wiring' and not {'merge','rows','headerless'} & set(page):
+            table_part = [x for x in lines if x.startswith('|')]
+            left = [x for x in old if x.startswith('|') and (x not in table_part or old.count(x) > table_part.count(x))]
+            assert all(x == old[0] or hr.RULE.match(x) or not x.strip('| ') for x in left), (doc,table)
+            at = lines.index(old[0])
+            assert [x for x in lines[at:] if x and x not in left][:len(old)-len(left)] == [x for x in old if x not in left]
         assert (got['rows'],got['pages'],got['section']) == (t['rows'],t['pages'],t['section'])
         assert got['long'] == (old == [t['header']] and t['rows'] > 3)
         headings = {mvp4.shown_section(mvp4.mvp_index.ws(x[2].lstrip('#'))) for x in mvp4.src_lines(doc) if x[2].startswith('#')}
         assert got['path'] and set(got['path']) <= headings and not any('<!--' in x for x in lines)
-        raw = {x[2] for x in mvp4.src_lines(doc)} | headings
-        assert set(got['above']+got['below']) <= raw
+        raw = {hr.unmarked(x[2]) for x in mvp4.src_lines(doc)} | headings
+        assert set(got['above']+got['below']) <= raw and not hr.MARK.search(got['text'])
         json.dumps(got)
         assert not re.search(r'\[圖\]', got['text'])

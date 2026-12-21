@@ -15,11 +15,28 @@ NAMES = {'dip': ('撥碼與站號','DIP switches and node IDs'),
          'pdo': ('PDO 映射','PDO mapping'),
          'note': ('表內適用註記','table applicability notes')}
 NOTE = re.compile(lookup_v3.NOTE_LINE.pattern+r'|^注(?:意|\s*[:：])', re.I)
-# Three registered tables the source lays out otherwise than the PDF page (looked up on the page image, 2026-12-21).
-# path: its headings on the page; above, until: source lines (from 0; load() pins the sources).
+# Registered tables the source lays out otherwise than the PDF page (looked up on the page images, 2026-12-21).
+# Source lines count from 0; load() pins the sources. path: its headings on the page. above, below: the lines that stand
+# there. see: which picture on the page holds it (zh, en). merge: two source rows the page prints as one row across a page
+# break. rows: (name, first, last) source lines the page prints as rows of the table. headerless: the page prints no header.
 LAYOUT = {('afs-ss-en',25): {'path':['Interface'], 'above':[]},  # p7: CN6 is the connector before it
+          ('canopen-en',134): {'above':[5072,5073,5114], 'see':('下方截圖','bottom screenshot')},  # p162: three pictures
+          ('dev-um-zh',4): {'merge':[(150,155)]},  # p5-6: the ALARM LED row
           ('ev-um',5): {'path':['2. 準備','2.4. 機種與產品版本標示說明','機種標示說明']},  # p3-4: a sibling of 變更代碼說明
-          ('ev-um',6): {'until':215}}  # p5: the rows after SW2 and the NOTE stand as text, one of them as a heading
+          ('ev-um',6): {'above':[173], 'below':[215], 'rows':[('CN6[馬達回授訊號]',196,196), ('內部設定器 VR',197,200),
+                        ('STA LED',201,205), ('ALM LED',206,210), ('PWR LED',211,213), ('接地螺絲',214,214)]},  # p5
+          ('ev-um',21): {'headerless':True}}  # p9
+# Notes the editors wrote into the source: what the PDF prints is the value before them.
+MARK = re.compile(r'\s*\[(?:(?:中英版不一致|手冊疑似錯誤|手冊不一致|來源遮擋)[：:]|原印 |依新版規格書 )[^\]]*\]')
+RULE = re.compile(r'\|(?:\s*:?-+:?\s*\|)+$')
+
+
+def unmarked(s):
+    return MARK.sub('', s)
+
+
+def see(lg, what, page):
+    return f'見 PDF 第 {page} 頁{what[0]}' if lg == 'zh' else f'See the {what[1]} on PDF page {page}.'
 
 
 def src_digests(src=SRC):
@@ -74,6 +91,24 @@ def heading_path(sl, first, caption=''):
     return names[:-1]+[caption] if caption in group else names
 
 
+def last_line(doc, table):
+    """The table's last source line: an empty part that continues it on the next page is the table's too."""
+    sl, fig, last = mvp4.src_lines(doc), figures(mvp4.src_lines(doc)), mvp4.row_tables(doc)[table]['last']
+    while last+1 < len(sl) and sl[last+1][2].startswith('|') and not fig[last+1]:
+        last += 1
+    return last
+
+
+def picture(doc, table):
+    """The kind of figure the table was written out from, '' for a printed table."""
+    sl, first = mvp4.src_lines(doc), mvp4.row_tables(doc)[table]['first']
+    if not figures(sl)[first]:
+        return ''
+    while not sl[first][2].startswith('<!-- fig '):
+        first -= 1
+    return re.search(r'kind=(\w+)', sl[first][2])[1]
+
+
 @cache
 def surroundings(doc, table):
     """(heading path, source lines above, source lines below) of a table.
@@ -84,7 +119,7 @@ def surroundings(doc, table):
     or table. The text inside a figure is the drawing's labels, not text of the manual."""
     sl, tabs = mvp4.src_lines(doc), mvp4.row_tables(doc)
     fig, t = figures(sl), tabs[table]
-    first, last = t['first'], t['last']
+    first, last = t['first'], last_line(doc, table)
     own = fig[first]
     with_table = {fig[i] for i,x in enumerate(sl) if x[2].startswith('|')}
     text = lambda i: not fig[i] and sl[i][2].strip() and not sl[i][2].startswith('<!--')
@@ -98,7 +133,7 @@ def surroundings(doc, table):
         i -= 1
     path = heading_path(sl, first, caption)
     before = tabs.get(table-1)
-    if (before and before['last'] == i and before['header'] == t['header'] and
+    if (before and last_line(doc, table-1) == i and before['header'] == t['header'] and
             all(not x[2].strip() or x[2].startswith('<!-- page') for x in sl[i+1:first])):
         above = surroundings(doc, table-1)[1][::-1]
 
@@ -113,22 +148,43 @@ def surroundings(doc, table):
 
     page = LAYOUT.get((doc,table),{})
     path = page.get('path', path)
-    above = page.get('above', above[::-1])
-    if 'until' in page:
-        below = [j for j in range(last+1, page['until']+1) if text(j)]
-    return path, above, below
+    return path, page.get('above', above[::-1]), page.get('below', below)
+
+
+def table_lines(doc, table):
+    """The pipe lines of a table as the page prints it: empty rows and a header with no rows under it left out."""
+    sl, t, page = mvp4.src_lines(doc), mvp4.row_tables(doc)[table], LAYOUT.get((doc,table),{})
+    lines = {i:sl[i][2] for i in range(t['first'], last_line(doc,table)+1) if sl[i][2].startswith('|')}
+    for i,j in page.get('merge',[]):
+        a, b = (lines[k].strip().strip('|').split('|') for k in (i,j))
+        lines[i] = '|'+'|'.join(x if x == y else f' {x.strip()}<br>{y.strip()} ' for x,y in zip(a,b))+'|'
+        for k in range(i+1, j+1):
+            lines.pop(k, None)
+    for name,a,b in page.get('rows',[]):
+        texts = [re.sub(r'^#+\s+','',sl[k][2]).strip() for k in range(a,b+1)]
+        assert texts[0].startswith(name), (doc,table,name)
+        lines[a] = f"|{name}|{'<br>'.join(x for x in [texts[0][len(name):].strip()]+texts[1:] if x)}|"
+    out = [x for x in lines.values() if x.strip('| ')]
+    while len(out) > 4 and out[-2] == out[0] and RULE.match(out[-1].strip()):
+        out = out[:-2]
+    return out[2:] if page.get('headerless') else out
 
 
 def render(t, lg):
-    """The table as the manual prints it; of a long one the header line only, with the same lines above and below."""
+    """The table as the manual prints it; of a long one the header line only, with the same lines above and below.
+    A table written out from a wiring diagram has no header on the page: a line says where the diagram is instead."""
     doc = t['doc_id']
     tab = mvp4.row_tables(doc)[t['table']]
     sl = mvp4.src_lines(doc)
     lines = [raw for _,_,raw in sl[tab['first']:tab['last']+1] if raw.startswith('|')]
     short = t['rows'] > 30 or len('\n'.join(lines+tab['notes'])) > 2500
     path, above, below = surroundings(doc, t['table'])
-    above, below = ([re.sub(r'^#+\s+','',sl[i][2]) for i in x] for x in (above,below))
-    parts = ['\n'.join(x) for x in (above, [t['header']] if short else lines, below) if x]
+    above, below = ([unmarked(re.sub(r'^#+\s+','',sl[i][2])) for i in x] for x in (above,below))
+    page = LAYOUT.get((doc,t['table']),{})
+    where = ('接線圖','wiring diagram') if picture(doc, t['table']) == 'wiring' else page.get('see')
+    head = [see(lg, where, t['pages'][0])] if where else []
+    body = [] if picture(doc, t['table']) == 'wiring' else [t['header']] if short else table_lines(doc, t['table'])
+    parts = ['\n'.join(x) for x in (head+above, [unmarked(x) for x in body], below) if x]
     return {k:t[k] for k in ('doc_id','pages','section','rows')} | dict(
         title=path[-1], path=path, above=above, below=below, text='\n\n'.join(parts), long=short)
 

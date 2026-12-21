@@ -17,13 +17,14 @@ import mvp4
 def left_out(doc, table):
     sl, t = mvp4.src_lines(doc), mvp4.row_tables(doc)[table]
     _, above, below = hr.surroundings(doc, table)
+    rows = {i for _,a,b in hr.LAYOUT.get((doc,table),{}).get('rows',[]) for i in range(a,b+1)}
     out = []
-    for lines in (range(t['first']-1,-1,-1), range(t['last']+1,len(sl))):
+    for lines in (range(t['first']-1,-1,-1), range(hr.last_line(doc,table)+1,len(sl))):
         for i in lines:
             raw = sl[i][2]
             if raw.startswith(('#','|')):
                 break
-            if raw.strip() and not raw.startswith('<!--') and i not in above+below:
+            if raw.strip() and not raw.startswith('<!--') and i not in above+below and i not in rows:
                 out.append(i)
     return sorted(out)
 
@@ -36,7 +37,7 @@ def export(out):
         got = hr.render(t, 'zh')
         sl = mvp4.src_lines(doc)
         _, above, below = hr.surroundings(doc, table)
-        lines = lambda xs: [dict(source_line=i+1, page=sl[i][0], text=sl[i][2]) for i in xs]
+        lines = lambda xs: [dict(source_line=i+1, page=sl[i][0], text=hr.unmarked(sl[i][2])) for i in xs]
         name = f'{doc}_{table:03}.txt'
         entry = dict(doc_id=doc, table=table, pdf=Path(docs[doc]['source_pdf']).name, pages=got['pages'], path=got['path'],
                      long=got['long'], rows=got['rows'], file=name, layout=(doc,table) in hr.LAYOUT,
