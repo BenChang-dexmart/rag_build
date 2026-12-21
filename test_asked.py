@@ -50,6 +50,20 @@ class Item14Parameters(unittest.TestCase):
 
 
 # --- item 10 ---
+class Item10Objects(unittest.TestCase):
+    def test_a_bare_object_next_to_a_protocol_word_is_the_object(self):
+        for x in ("0X6040", "CANopen 6040 是什麼", "CiA 402 6040", "SDO 讀 6040", "物件 6040", "object 6040", "6040 物件是什麼", "index 6040"):
+            with self.subTest(x):
+                self.assertEqual(asked.keys(x), ["6040h"])
+        self.assertEqual(asked.keys("CANopen 6040 和 6041"), ["6040h", "6041h"])
+        self.assertEqual(series_check.verdict("CANopen 物件 1001 是什麼"), series_check.verdict("CANopen 物件 1001h 是什麼"))
+        self.assertEqual(series_check.verdict("CANopen 物件 1001 是什麼")["differs"], ["1001h"])
+
+    def test_an_ambiguous_number_is_not_guessed(self):
+        for x in ("6040", "1001", "CANopen 1000", "CANopen 心跳設 1000 ms", "CANopen 物件 1000 個", "CANopen 2026 版", "SDO 寫入 1000",
+                  "轉速 3000 rpm", "CANopen SDO abort code 0609 0011", "CANopen 0401", "CANopen 9999", "物件 60405", "index 1000 ms"):
+            with self.subTest(x):
+                self.assertEqual(asked.keys(x), [])
 
 
 # --- item 11 ---

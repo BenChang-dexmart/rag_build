@@ -98,6 +98,32 @@ def _parameters(q: str) -> str:
 
 
 # --- item 10: 0X6040, and 6040 next to a word that says it is an object ---
+_BIG_X = re.compile(r"(?<![0-9A-Za-z])0X(?=[0-9A-Fa-f]{1,4}(?![0-9A-Za-z]))")
+_NUMBER = r"(?<![0-9A-Za-z.\-])([0-9][0-9A-Fa-f]{3})(?![0-9A-Za-z.\-]|\s*[0-9A-Fa-f]{4}(?![0-9A-Za-z]))" + _QUANTITY
+_OBJECT_WORD = r"(?:物件|\bobject|(?<!sub-)(?<!sub)(?<!sub )\bindex|(?<!子)索引)"
+_PROTOCOL_WORD = r"(?:canopen|can open|cia ?402|ds402|\bsdo|\bpdo)"
+_AFTER_OBJECT = re.compile(rf"({_OBJECT_WORD}\s*(?:字典|編號)?\s*[:：]?\s*)" + _NUMBER, re.I)
+_BEFORE_OBJECT = re.compile(_NUMBER + r"(?=\s*(?:這個|号|號)?\s*(?:物件|object\b))", re.I)
+_AFTER_PROTOCOL = re.compile(rf"({_PROTOCOL_WORD}\s*(?:的|讀取?|读取?|read)?\s*)" + _NUMBER, re.I)
+_NEXT_OBJECT = re.compile(r"([0-9A-Fa-f]{4}h\s*(?:和|與|跟|及|、|,|/|and|or)\s*)" + _NUMBER, re.I)
+
+
+@NUMBERS.append
+def _objects(q: str) -> str:
+    """The object must be in the table. After a protocol's name alone, a round number, a year or a parameter's digits
+    (1000, 2026, 0401) can be something else and stays as typed, unless a sub-index follows (1400:03)."""
+    q = _BIG_X.sub("0x", q)
+    known = lambda n: f"{n.upper()}h" in _printed()  # noqa: E731
+
+    def clear(m: re.Match) -> bool:
+        n, sub = m[2], re.match(r"[:：][0-9A-Fa-f]{2}(?![0-9])", m.string[m.end():])
+        plain = n.isdigit() and (int(n) % 100 == 0 or 1900 <= int(n) <= 2100 or f"{n[:2]}-{n[2:]}" in _printed())
+        return known(n) and (bool(sub) or not plain)
+
+    q = _AFTER_OBJECT.sub(lambda m: f"{m[1]}{m[2]}h" if known(m[2]) else m[0], q)
+    q = _BEFORE_OBJECT.sub(lambda m: f"{m[1]}h" if known(m[1]) else m[0], q)
+    q = _AFTER_PROTOCOL.sub(lambda m: f"{m[1]}{m[2]}h" if clear(m) else m[0], q)
+    return _NEXT_OBJECT.sub(lambda m: f"{m[1]}{m[2]}h" if clear(m) else m[0], q)
 
 
 # --- item 12: 1400h:03h, 1400h:0x03, 1400h sub 03h ---
