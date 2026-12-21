@@ -51,6 +51,16 @@ class ClaimCheck(unittest.TestCase):
                               ("最多 485 台。", page), ("RS-4851 最多 14 台。", page), ("RS-485.5 最多 14 台。", page)):
             self.assertTrue(str(self.check(text, quote, passage)[0]).startswith("numbers not in quote"), text)
 
+    def test_a_name_is_not_exempt_when_the_quote_prints_another_one(self):
+        # review 2026-12-21, AFS spec sheet p. 9: CN6 is the RS-232 port, CN5 the RS485 one
+        page = "## CN5 RS485 Communication Connector\n## CN6 RS232Communication Connector\n| CN6 | External Device RS-232 |\n| CN5 | RS485 Signal(+) |\n| CN3 | CANopen |"
+        for text, quote in (("CN6 接 RS-485。", "| CN6 | External Device RS-232 |"), ("CN6 接 RS-485。", "CN6 RS232Communication Connector"),
+                            ("CN3 接 RS-485。", "| CN3 | CANopen |")):
+            # (a number the question itself writes passes by the older rule for restated numbers, unchanged here)
+            self.assertNotEqual(self.check(text, quote, page)[0], ("manual", 7, 7), text + quote)
+        self.assertEqual(self.check("CN5 接 RS-485。", "| CN5 | RS485 Signal(+) |", page)[0], ("manual", 7, 7))
+        self.assertEqual(M.without_names("CN5 接 RS-232。", "| CN5 | RS485 Signal(+) |", page), "CN5 接 RS-232。")  # not exempt
+
     def test_hex_does_not_exempt_decimal_occurrence(self):
         self.assertTrue(self.check("Set 0x0080 and 0080", "Value 0x80")[0].startswith("numbers not in quote"))
 
