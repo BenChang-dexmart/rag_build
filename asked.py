@@ -72,6 +72,29 @@ def _router():
 
 
 # --- item 14: other dashes, joined digits ---
+_SPLIT_PARAM = re.compile(rf"(?<![0-9.{_DASH}/年])(\d{{2}})[{_DASH}](\d{{2}})(?![0-9]|[{_DASH}/.][0-9])" + _QUANTITY, re.I)
+_JOINED_PARAM = re.compile(r"((?:參數|参数|\bparam(?:eter)?s?)\s*(?:編號|编号|號碼|no\.?|number)?\s*[:：#]?\s*|(?<![A-Za-z0-9])P)"
+                           r"(\d{2})(\d{2})(?![0-9A-Za-z.\-_:：])" + _QUANTITY, re.I)
+_JOINED_BEFORE = re.compile(r"(?<![0-9A-Za-z.\-_:：/])(\d{2})(\d{2})(?=\s*(?:號|号|這個|这个)?\s*(?:參數|参数|parameter\b))", re.I)
+
+
+@NUMBERS.append
+def _parameters(q: str) -> str:
+    """04_01 and 04–01 are 04-01 when the table has that parameter; 0401 only next to the word parameter, and only when
+    a manual of the products the question names (of any product when it names none) prints 04-01."""
+    import retrieve
+    import scope
+    q = _SPLIT_PARAM.sub(lambda m: f"{m[1]}-{m[2]}" if f"{m[1]}-{m[2]}" in _printed() else m[0], q)
+    if not (_JOINED_PARAM.search(q) or _JOINED_BEFORE.search(q)):
+        return q
+    named = {p for p in _router().route(q) if p not in scope.PROTOCOL_FAMILIES}
+
+    def known(a: str, b: str) -> bool:
+        fams = _printed().get(f"{a}-{b}", frozenset())
+        return bool(fams & named if named else fams)
+
+    q = _JOINED_PARAM.sub(lambda m: f"{m[1]} {m[2]}-{m[3]}" if known(m[2], m[3]) else m[0], q)
+    return _JOINED_BEFORE.sub(lambda m: f"{m[1]}-{m[2]}" if known(m[1], m[2]) else m[0], q)
 
 
 # --- item 10: 0X6040, and 6040 next to a word that says it is an object ---
