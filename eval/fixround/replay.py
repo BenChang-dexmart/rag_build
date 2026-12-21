@@ -1,12 +1,18 @@
 """The stored raw model outputs of the 728 development and 400 G5 questions through this tree, on the CPU.
 
   python -m eval.fixround.replay OUTDIR [--compare OTHER_OUTDIR [--released]]
+  python -m eval.fixround.replay OUTDIR --paths [--compare OTHER_OUTDIR]
 
 OUTDIR/dev.jsonl and G5_OUT/<name of OUTDIR>/g5.jsonl: {id, fact, reply} as the release sends them (DEXRAG_HR=1). G5
 replies stay below the G5 folder. A question the hand-off took before the controller has no stored choice; it gets
 `finish` here and is listed in `no_choice` when it is no longer handed off. A fact reply that changed keeps the choice
 made on the old one. With --compare: the ids whose fact or final text, or hand-off, differs; --released also
-writes every sentence this tree keeps and the other one dropped to RELEASED. Output: ids and counts."""
+writes every sentence this tree keeps and the other one dropped to RELEASED. Output: ids and counts.
+
+The replay takes the stored passages, so a change in what a question is read as does not show in it. --paths writes what
+this tree reads from each question before the model (paths.jsonl beside the replay): route, search route, keys, series
+check, the one series, Lookup rows and the first 10 BM25 passages; no vector or reranker is loaded. With --compare: the
+ids that differ and in what, never the question."""
 import argparse
 import json
 import os
@@ -57,6 +63,42 @@ def replayed(name, chunks):
         yield row["id"], result["fact"], release(name, row, qs[row["id"]], result, ctl), chosen
 
 
+def paths(name, chunks):
+    """What the question alone decides, for every question of the set."""
+    import infer_scope
+    import lookup_v3
+    import mvp4
+    import retrieve
+    import scope
+    import series_check
+    from demo import server
+    rule, bm = retrieve.Analyzer(retrieve.DEFAULT), retrieve.BM25(list(chunks.values()), analyzer=retrieve.Analyzer(retrieve.DEFAULT))
+    bm_route = bm.analyzer.route
+    recs = list(mvp4.lookup_recs().values())
+    for q in read(SETS[name][1]):
+        text = q["question"]
+        route = rule.route(text)
+        names, product = scope.named(text, route), any(f not in scope.PROTOCOL_FAMILIES for f in route)
+        search = server.question_search_route(route, text) if route else []
+        keep = (lambda x: scope.in_scope(mvp4.passage(x, chunks), names)) if product else None
+        v = series_check.verdict(text)
+        bm.analyzer.route = (lambda _t, s=search: list(s)) if search else bm_route
+        yield {"id": q["id"], "route": route, "search_route": search,
+               "keys": v["keys"] if v else [], "differs": v["differs"] if v else [], "same": sorted(v["same"]) if v else [],
+               "ask_back": bool(not names and v and v["differs"] and not series_check.section_named(text, v["differs"])),
+               "one_series": None if route else infer_scope.one_series(text, list_once(chunks)),
+               "exact": mvp4.exact(text, search, [], chunks, keep, series_first=product),
+               "looked_up": len(lookup_v3.lookup(text, recs)),
+               "bm25": [c["chunk_id"] for _, c in bm.search(text, 10)]}
+
+
+_LISTS = {}
+
+
+def list_once(chunks):  # infer_scope.key_families keeps its table per list object
+    return _LISTS.setdefault(id(chunks), list(chunks.values()))
+
+
 def released(new, old):
     """The sentences of a fact reply that the other tree dropped: the model's quote, the source rows it was bound to."""
     kept = {c["text"] for c in old["fact"]["claims"]}
@@ -72,12 +114,23 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--compare", type=Path)
     ap.add_argument("--released", action="store_true")
+    ap.add_argument("--paths", action="store_true")
     a = ap.parse_args()
     folder = {"dev": a.out, "g5": G5_OUT / a.out.name}
     with r.assemble.other_index(Path.cwd()) as chunks, \
          patch.object(r.assemble.retrieve.benchmark, "CHUNKS", Path.cwd() / "index_mvp3/chunks.jsonl"):
         for name in SETS:
             folder[name].mkdir(parents=True, exist_ok=True)
+            if a.paths:
+                rows = list(paths(name, chunks))
+                (folder[name] / "paths.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), "utf-8")
+                print(name, len(rows))
+                if a.compare:
+                    old = {x["id"]: x for x in read((a.compare if name == "dev" else G5_OUT / a.compare.name) / "paths.jsonl")}
+                    for x in rows:
+                        if changed := [k for k in x if x[k] != old[x["id"]][k]]:
+                            print(" ", x["id"], ", ".join(changed))
+                continue
             no_choice, rows = [], []
             for i, fact, reply, chosen in replayed(name, chunks):
                 rows.append({"id": i, "fact": fact, "reply": reply})
