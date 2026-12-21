@@ -159,6 +159,19 @@ class FlowTest(unittest.TestCase):
         self.assertEqual((reply["status"], reply.get("route"), reply["reply"], reply["claims"]),
                          ("answer", "business", reason.routing_reply(q), []))
 
+    def test_business_needs_a_sales_word_in_the_question(self):
+        # demo 2026-12-21: the controller called 'OMS1 整顆多重' business
+        for q in ("OMS1 整顆多重", "How much does the OMS1 weigh?", "In order to stop the motor, which bit?", "How much torque does M1 give?",
+                  "SYNC 週期多久？", "What is the sampling rate?"):
+            for fact in (ABSTAIN, ANSWER, CLARIFY):
+                reply, _ = run(fact, ctl("business"), q)
+                self.assertEqual((reply["status"], reply["reply"], reply["flow"]["next"]), (fact["status"], fact["reply"], "finish"), q)
+                self.assertNotIn("route", reply)
+        for q in ("M1 多少錢", "交期多久", "保固幾年", "想購買 OMS2", "請報價", "有庫存嗎", "可以跟你們買嗎", "怎麼下單", "什麼時候到貨",
+                  "How much does an M1 cost?", "What is the price?", "Is the OMS2 in stock?", "I want to buy two", "Can I get a quotation?",
+                  "How long is the warranty?", "lead time of EV?", "We'd like to purchase DEV", "可以提供樣品嗎"):
+            self.assertEqual(run(ABSTAIN, ctl("business"), q)[0].get("route"), "business", q)
+
     @patch.dict(os.environ, {"DEXRAG_S1": "0"})  # the pre-S1 path (S1 is on by default since S4; test_s1_gate.py covers it)
     def test_ask_product_and_handoff_on_a_non_answer_use_the_fact_routes_wordings(self):
         reply, _ = run(ABSTAIN, ctl("ask_product"))

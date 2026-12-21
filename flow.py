@@ -17,6 +17,7 @@ if os.getenv("DEXRAG_HR") == "1":
     hr.load()
 
 import time
+import re
 from pathlib import Path
 
 import mvp4
@@ -33,6 +34,10 @@ SCHEMA = {"type": "object", "additionalProperties": False,
           "properties": {"reason": {"type": "string"}, "next": {"type": "string", "enum": list(CHOICES)}},
           "required": ["reason", "next"]}
 # handoff chosen while the fact route answered: appended to the answer, as business appends the sales line
+# business holds only for a question that writes one of these (demo 2026-12-21: 'OMS1 整顆多重' was called business)
+SALES_WORD = re.compile(reason.BUSINESS.pattern + r"|價錢|售價|費用|詢價|折扣|優惠|購買|採購|訂購|下單|訂單|買|經銷|代理商|庫存|現貨|缺貨|出貨|到貨|"
+                        r"保修|過保|\bcosts?\b|\bquotation|\bdiscount|\b(?:buy|buying|purchas\w*)\b|\bplace an order\b|\bto order\b|"
+                        r"\b(?:in|out of) stock\b|\bstock\b|\bdeliver(?:y|ed)?\b|\bshipping\b|\bMOQ\b|\bdistributor", re.I)
 HANDOFF_LINE = {"zh": "這部分需要工程部確認，建議轉給工程部。", "en": "This part needs confirmation from our engineering team."}
 
 
@@ -130,6 +135,8 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
     if ctl is None:
         ctl = choose(engine, question, fact, reference)
     controller_s = time.perf_counter() - c0
+    if ctl["next"] == "business" and not SALES_WORD.search(question):
+        ctl = {**ctl, "next": "finish", "reason": f"{ctl['reason']} | business not taken: no sales word in the question"}
     choice = ctl["next"]
     if choice in FURTHER and os.getenv("DEXRAG_HR") == "1":
         reply, ctl = lookup_only(question, fact, ctl)
