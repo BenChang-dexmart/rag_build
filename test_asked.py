@@ -48,6 +48,15 @@ class Item14Parameters(unittest.TestCase):
             with self.subTest(x):
                 self.assertEqual(asked.keys(x), lookup_v3.keys(x))
 
+    def test_a_quantity_next_to_chinese_is_not_a_parameter(self):
+        for x in ("類比輸入 04–20mA訊號", "電流 04－20A以內", "類比輸入 04-20mA", "類比輸入 04-20 mA訊號", "扭力 04–01Nm以內", "溫度 04–01℃", "04–01 度以下",
+                  "04–01分鐘", "04–01 小時", "04–01天", "04–01月", "第 04–01 頁", "04–01腳"):
+            with self.subTest(x):
+                self.assertEqual(asked.keys(x), [])
+        for x in ("BVP 04_01 轉速", "BVP 04_01 條件", "BVP 04-01 S 曲線", "BVP 參數 04-01", "BVP 04–01 安全嗎"):
+            with self.subTest(x):
+                self.assertEqual(asked.keys(x), ["04-01"])
+
 
 # --- item 10 ---
 class Item10Objects(unittest.TestCase):
@@ -61,7 +70,8 @@ class Item10Objects(unittest.TestCase):
 
     def test_an_ambiguous_number_is_not_guessed(self):
         for x in ("6040", "1001", "CANopen 1000", "CANopen 心跳設 1000 ms", "CANopen 物件 1000 個", "CANopen 2026 版", "SDO 寫入 1000",
-                  "轉速 3000 rpm", "CANopen SDO abort code 0609 0011", "CANopen 0401", "CANopen 9999", "物件 60405", "index 1000 ms"):
+                  "轉速 3000 rpm", "CANopen SDO abort code 0609 0011", "CANopen 0401", "CANopen 9999", "物件 60405", "index 1000 ms",
+                  "CANopen 1017 ms內要回", "CANopen 1017 分鐘"):
             with self.subTest(x):
                 self.assertEqual(asked.keys(x), [])
 
@@ -155,11 +165,23 @@ class Item17CanBus(unittest.TestCase):
 # --- item 5 ---
 class Item5LongerName(unittest.TestCase):
     def test_a_split_dev_is_not_ev(self):
-        for x in ("D-EV 04-01", "D EV 電源", "D_EV 電源", "Ｄ－ＥＶ 電源", "d-ev power", "D-EV□-F050CE", "請問D-EV電源"):
+        for x in ("D-EV 04-01", "D_EV 電源", "Ｄ－ＥＶ 電源", "d-ev power", "D-EV□-F050CE", "請問D-EV電源"):
             with self.subTest(x):
                 self.assertEqual(RULE.route(x), ["dev"])
                 self.assertEqual([p.casefold() for p in reason.named_products(x, ENGINE)], ["dev"])
         self.assertEqual(exact("D-EV 04-01"), exact("DEV 04-01"))
+
+    def test_a_space_between_them_keeps_both_and_asks(self):
+        engine = SimpleNamespace(rule=RULE, replay=None, llm_model="fake", retrieve_chunks=lambda q: self.fail("asked before any search"))
+        for x in ("PID 的 I、D EV 怎麼調", "附錄 D EV 接線圖", "方案D EV 04-01", "D EV 電源", "type D EV drive"):
+            with self.subTest(x):
+                self.assertEqual(RULE.route(x), ["dev", "ev"])
+                r = server.DemoEngine._ask_fact(engine, x)
+                self.assertEqual((r["status"], r["trace"]["gate"], r["state"]["candidates"]), ("clarify", "split_name", ["DEV", "EV"]))
+                self.assertIn("DEV", r["reply"])
+                for answer, want in (("DEV", ["dev"]), ("EV", ["ev"]), ("我用 EV", ["ev"])):  # the reply settles it: not asked again
+                    merged = server.resolve_followup_question(answer, r["state"], ENGINE)
+                    self.assertEqual((merged, RULE.route(merged), asked.either(merged)), (f"{answer} {x}", want, ()))
 
     def test_the_short_name_on_its_own_and_other_products_stay(self):
         for x, want in (("EV 電源", ["ev"]), ("3-D EV", ["ev"]), ("DEV 和 EV", ["dev", "ev"]),
@@ -182,12 +204,23 @@ class Item16NewQuestion(unittest.TestCase):
     def test_a_reply_to_the_ask_back_is_joined(self):
         for pending, turns in (
                 ("1001h 是什麼？", ("BVP", "BVP 呢？", "我用的是 BVP 系列", "BVP 的預設值是多少？", "BVP 的 1001h 是什麼？", "是 DEV 嗎？", "改問 BVP", "I use BVP",
-                                 "BVP, what is the default value?", "我用 M1，電壓範圍呢？", "不確定是 DEV 還是 EV", "韌體 1.2 的 BVP", "DEV 啊，不然呢？", "應該是 BVP 吧，怎麼看？")),
-                ("這台的電源輸入範圍是多少？", ("交流那台", "BVP 的電源輸入範圍是多少？", "M1")),
+                                 "BVP, what is the default value?", "不確定是 DEV 還是 EV", "韌體 1.2 的 BVP", "DEV 啊，不然呢？", "應該是 BVP 吧，怎麼看？")),
+                ("這台的電源輸入範圍是多少？", ("交流那台", "我用 M1，電壓範圍呢？", "BVP 的電源輸入範圍是多少？", "M1")),
                 ("參數預設是多少？", ("04-01", "BVP 04-01"))):
             for x in turns:
                 with self.subTest(x):
                     self.assertEqual(server.resolve_followup_question(x, {"pending": pending}, ENGINE), f"{x} {pending}")
+
+    def test_a_model_without_a_new_item_is_a_reply(self):
+        for pending in ("1001h 是什麼？", "04-01 預設值是多少？", "電源電壓範圍是多少？"):
+            for x in ("客戶那台是 BVP，怎麼辦？", "我用的是舊款 BVP，可以查嗎？", "是直流那台嗎", "直流電源那台 BVP"):
+                with self.subTest(f"{pending} / {x}"):
+                    self.assertEqual(server.resolve_followup_question(x, {"pending": pending}, ENGINE), f"{x} {pending}")
+
+    def test_a_model_with_a_new_item_is_a_new_question(self):
+        for pending, x in (("04-01 預設值是多少？", "LC1 電源電壓"), ("電源電壓範圍是多少？", "BVP 04-01 預設是多少？"), ("04-01 預設值是多少？", "BVP 警報 5 是什麼？")):
+            with self.subTest(x):
+                self.assertEqual(server.resolve_followup_question(x, {"pending": pending}, ENGINE), x)
 
 
 # --- item 9 ---

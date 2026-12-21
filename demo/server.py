@@ -493,6 +493,15 @@ class DemoEngine:
     def _ask_fact(self, question: str, retrieved=None) -> dict:
         t0 = time.perf_counter()
         r0 = time.perf_counter()
+        if retrieved is None and (two := asked.either(question)):  # 'D EV': DEV, or EV after a D; the reply settles it
+            total_s = round(time.perf_counter() - t0, 4)
+            return {"status": "clarify", "claims": [],
+                    "reply": (f"Do you mean the {two[0]} or the {two[1]} series?" if mvp4.lang(question) == "en" else
+                              f"請問您指的是 {two[0]} 還是 {two[1]} 系列？"),
+                    "timings": {"retrieval_s": total_s, "llm_s": 0.0, "total_s": total_s},
+                    "model": self.model_name if self.replay is not None else self.llm_model,
+                    "trace": {"route": [], "gate": "split_name", "searched": None, "chunk_ids": [], "status": "clarify", "dropped": []},
+                    "state": {"pending": question, "candidates": list(two)}}
         route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
         series = None
         if retrieved is None and not scope.named(asked.names(question), route):
