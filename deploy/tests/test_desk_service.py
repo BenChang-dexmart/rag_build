@@ -56,7 +56,8 @@ class TestDesk(Base):
                 ("你好", "hello", None, 0), ("謝謝", "thanks", None, 0), ("我要找真人", "human", "engineering", 0), ("我要找業務", "sales", "sales", 0),
                 ("馬達冒煙了", "danger", "engineering", 0), ("CLAIMS 電壓", "answer", None, 1), ("WHICH 電壓", "model", None, 1),
                 ("TABLE 站號", "highrisk", "engineering", 1), ("MISS 顏色", "notfound", "engineering", 1), ("JUDGE 壞了", "engineer", "engineering", 1),
-                ("PRICE 多少錢", "sales", "sales", 1), ("BOTH 規格與價格", "answer", "sales", 1), ("今天天氣如何", "offtopic", None, 0), ("？？？", "unclear", None, 0),
+                ("PRICE 多少錢", "sales", "sales", 1), ("BOTH 規格與價格", "answer", "sales", 1), ("今天天氣如何", "offtopic", None, 0), ("MISS 冒煙是什麼原因", "notfound", "engineering", 1),
+                ("CLAIMS 為什麼起火", "answer", "engineering", 1), ("我找業務買的 BVP，MISS 電壓是多少", "notfound", "engineering", 1), ("？？？", "unclear", None, 0),
                 ("OMS2C 用哪種通訊", "confirmed", None, 0)):
             with self.subTest(q):
                 n = len(self.eng.calls)

@@ -56,7 +56,7 @@ def problems(reply: dict, question: str) -> list[str]:
             bad.append("pages")
         # the reply's lines are the claims' lines and the notes, nothing else
         lines = [f"{t}（{d}，{p}）" for t, d, p in want] + [n["text"] for n in sec["notes"]]
-        got = re.sub(r"(?m)^\d+\. ", "", reply["reply"])
+        got = re.sub(r"(?m)^(?:（推論）|\(Inferred\) )", "", re.sub(r"(?m)^\d+\. ", "", reply["reply"]))
         if collections.Counter(re.sub(r"(?m)^\d+\. ", "", "\n".join(lines)).split("\n")) != collections.Counter(x for x in got.split("\n") if x):
             bad.append("lines")
     if out["desk"] == "highrisk":

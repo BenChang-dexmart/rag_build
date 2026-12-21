@@ -11,11 +11,12 @@ import desk
 FRONT = {
     "hello": ["你好", "哈囉～有人在嗎？", "您好，請問可以問什麼？", "你可以幫我做什麼", "hi there!", "What can you do?", "妳好👋", "尼好", "這個怎麼用？", "你是真人嗎", "Hello, who are you?"],
     "thanks": ["謝謝", "謝拉～", "好的，感謝您的幫忙！", "thx", "Thank you so much!", "了解，謝謝你", "沒問題了，掰掰", "👍", "OK thanks", "3Q"],
-    "human": ["我要找真人", "可以轉人工嗎？", "幫我轉客服", "我想跟工程師講話", "不要機器人！！", "I want to talk to a human", "customer service please", "找你們的技術人員", "speak to an engineer", "請幫我接專人", "BVP 我問很多次了，直接轉人工"],
+    "human": ["我要找真人", "可以轉人工嗎？", "幫我轉客服", "我想跟工程師講話", "不要機器人！！", "I want to talk to a human", "customer service please", "找你們的技術人員", "speak to an engineer", "請幫我接專人", "我問很多次了，直接轉人工"],
     "sales": ["我要找業務", "請幫我轉業務", "請業務跟我聯絡", "跟業務談", "I'd like to talk to sales", "轉接業務"],
     "danger": ["馬達冒煙了！！", "驅動器起火了怎麼辦", "同事剛剛觸電了", "機台有焦味一直冒煙", "有人受傷了", "The drive is smoking", "there is a burning smell from the motor", "my colleague got an electric shock",
-               "控制器冒菸", "BVP 冒煙了，警報碼是多少", "手被夾傷流血", "help, it caught fire", "摸到外殼會麻", "插電就爆炸了"],
-    "offtopic": ["今天天氣如何？", "講個笑話來聽", "台積電股價會漲嗎", "推薦附近好吃的餐廳", "Tell me a joke", "What's the weather today?", "你好，幫我寫一首詩", "大樂透開什麼", "who is the president of France"],
+               "控制器冒菸", "BVP 冒煙了，警報碼是多少", "手被夾傷流血", "help, it caught fire", "摸到外殼會麻", "插電就爆炸了",
+               "照手冊接線後冒煙", "馬達測試時冒煙", "警告燈亮，馬達冒煙", "馬達不會轉而且冒煙", "手被夾住", "馬達夾住我的手", "是不是冒煙了？", "Help, fire!", "漏電了", "有燒焦味", "My drive is smoking, what should I do?"],
+    "offtopic": ["今天天氣如何？", "講個笑話來聽", "台積電股價會漲嗎", "推薦附近好吃的餐廳", "Tell me a joke", "What's the weather today?", "你好，幫我寫一首詩", "大樂透開什麼", "who is the president"],
     "unclear": ["？？？", "。。。", "😀😀", "asdfghjkl", "asdasd", "ㄅㄆㄇㄈ", "!!!", "ä½\xa0å¥½"],
 }
 # 5-10: questions the engine answers, asks back on, hands off or sends to sales as before
@@ -75,7 +76,19 @@ ok 的燈號是什麼顏色
 開機後 LED 火紅色一直閃
 flash memory 可以寫幾次
 What can you tell me about the brake output?
-股東會？不是，我是問 CANopen 的 1001h""".splitlines()
+股東會？不是，我是問 CANopen 的 1001h
+BVP 我問很多次了，直接轉人工
+下雨天戶外可以用嗎，防水等級幾級
+今天天氣很熱，加減速要不要調慢
+頭痛，剛性怎麼調
+How do I connect to the operator panel?
+我找業務買的 BVP，額定電壓是多少
+人工客服說 04-01 是 5 對嗎
+謝謝，那剛性呢
+你好，可以防水嗎
+業務說可以調剛性，是真的嗎
+The sales guy said it is waterproof, right?
+音樂播放時會有雜訊嗎""".splitlines()
 
 
 @pytest.mark.parametrize("kind", FRONT)
@@ -112,7 +125,7 @@ def test_an_answer_keeps_every_claim_note_and_page_and_the_reply():
     assert r == before
     assert out["sections"]["answer"] == [{"text": "甲為 5 A。", "refs": [1]}, {"text": "乙為 5 A。", "refs": [2]}, {"text": "丙為 6 A。", "refs": [1]}]
     assert out["sections"]["sources"] == [{"n": 1, "title": "BVP 手冊", "page": "第 3 頁"}, {"n": 2, "title": "DEV 手冊", "page": "第 4–5 頁"}]
-    assert [(n["item"], n["text"][:4]) for n in out["sections"]["notes"]] == [(None, "（推論）"), (1, "注意：手"), (None, "這部分需")]
+    assert [(n["item"], n["text"][:4]) for n in out["sections"]["notes"]] == [(None, "您未寫明"), (1, "注意：手"), (None, "這部分需")]
     assert re.findall("【(.*?)】", out["text"]) == ["答案", "說明", "出處", "下一步"] and "（第 1 項）注意" in out["text"]
 
 
@@ -168,13 +181,38 @@ def test_non_answers_say_what_was_searched_and_what_comes_next():
 
 
 ONLY = ["OMS2C 是用哪種通訊？", "OMS2 型號裡的 C 和 E 代表什麼？", "OMS2E 走 CAN 還是 EtherCAT", "Which communication does the OMS2C use?",
-        "OMS2E-N015RE 的通訊介面是什麼"]
+        "OMS2E-N015RE 的通訊介面是什麼", "OMS2 的 E 尾碼是什麼意思"]
 ALSO = ["OMS2C 用哪種通訊？最大輸出電流是多少", "OMS2E 是什麼通訊，站號怎麼設", "What protocol does the OMS2E use and what is its rated voltage?",
         "OMS2C 和 OMS1C 各用哪種通訊", "OMS2C 支援哪種通訊協定"]
 NOT = ["OMS1C 是用哪種通訊？", "OMJ1E 走 CAN 還是 EtherCAT", "OMS1 型號的 C 代表什麼", "OMS2C 最大輸出電流是多少", "OMS2C 的通訊速率是多少",
        "OMS2 用哪種通訊", "OMS2E 的 EtherCAT 站號怎麼設", "OMS2C 通訊異常是哪個警報", "What does the E in OMJ1E stand for?",
        "OMS2 CAN 接頭第 1 腳是什麼", "Can the OMS2C run at 48 V?", "OMS2C 通訊參數是哪一個",
-       "OMS2C 支援 CANopen 嗎", "Does the OMS2C support CANopen?", "OMS2E 支援 CiA402 嗎", "OMS2C 是 CANopen 還是 MIT"]
+       "OMS2C 支援 CANopen 嗎", "Does the OMS2C support CANopen?", "OMS2E 支援 CiA402 嗎", "OMS2C 是 CANopen 還是 MIT",
+       "What does the E on the OMS2 display mean?", "What does LED C on the OMS2 mean", "OMS2 E 是什麼警報", "OMS2 溫度 80 C 代表什麼"]
+# a hazard word in a question the manuals answer: the engine, no warning / not clear which: the engine, the warning first
+LOOKED_UP = ["冒煙時驅動器會輸出什麼警報碼", "爆炸圖在哪一頁", "火災警報連動 DI 怎麼設", "沒有冒煙，只是過電流警報", "漏電斷路器要選多大",
+             "怎麼避免觸電", "手冊上觸電標示代表什麼", "What does the electric shock warning label mean"]
+UNSURE = ["馬達冒煙會是什麼原因", "如果冒煙了，會跳哪個警報", "BVP 為什麼起火", "Why does the drive smoke?", "爆炸會影響編碼器嗎", "漏電是哪一條線的問題"]
+
+
+def test_a_hazard_that_may_be_real_gets_the_warning_and_the_manuals():
+    assert {q: (desk.front(q), desk.danger(q)) for q in LOOKED_UP} == dict.fromkeys(LOOKED_UP, (None, None))
+    assert {q: (desk.front(q), desk.danger(q)) for q in UNSURE} == dict.fromkeys(UNSURE, (None, "unsure"))
+    for q in UNSURE:
+        page = "第 3 頁" if desk.lang(q) == "zh" else "p. 3"
+        out = desk.layout(reply(text=f"甲（BVP 手冊，{page}）", claims=[claim("甲")]), q)
+        assert out["warning"] == desk.SAFETY[out["lang"]] and out["text"].startswith(out["warning"])
+        assert [a["text"] for a in out["sections"]["answer"]] == ["甲"]
+    assert "warning" not in desk.layout(reply(text="甲（BVP 手冊，第 3 頁）", claims=[claim("甲")]), LOOKED_UP[0])
+
+
+def test_a_value_the_manuals_do_not_print_is_not_found_and_a_judgement_goes_to_an_engineer():
+    hand = lambda q, nxt="handoff": desk.layout(reply("abstain", desk.ABSTAIN[desk.lang(q)], flow={"next": nxt}), q)["desk"]  # noqa: E731
+    for q in ("What is the MTBF of this drive?", "What's the max operating altitude?", "CAN 線最長可以拉多少公尺", "重量是多少", "MTBF 幾小時"):
+        assert hand(q) == "notfound", q
+    for q in ("可以跟西門子 PLC 相容嗎", "馬達為什麼一直抖", "散熱片要多大", "Is PROFINET supported?", "多久要更換一次", "電流多少適合這個負載"):
+        assert hand(q) == "engineer", q
+    assert hand("負載 5 公斤要多少扭矩", "sizing") == "engineer"
 
 
 def test_the_confirmed_fact_answers_only_its_own_question():

@@ -219,8 +219,8 @@ def manifest_t48(cfg: Config, conf: dict, amap_path: Path = ACCESS_LEVELS) -> di
     [{role, id, revision, path}] (exactly answer, embedding, reranker; path = the snapshot directory in the cache the
     service loads from), vllm_args {flag: value} (the launch arguments that change answers or capacity), optional data /
     requirements path lists, rate {per_min, per_day} and t48 overrides (queue_depth, concurrency, budget_s, env, device,
-    max_chars, state_max_bytes)."""
-    keys = ("queue_depth", "concurrency", "budget_s", "env", "device", "llm_model", "model_name", "max_chars", "state_max_bytes")
+    max_chars, state_max_bytes, contact)."""
+    keys = ("queue_depth", "concurrency", "budget_s", "env", "device", "llm_model", "model_name", "max_chars", "state_max_bytes", "contact")
     t = t48_conf({"t48": {k: conf[k] for k in keys if k in conf}})
     if not t["llm_model"] or not t["model_name"] or not conf.get("models") or not conf.get("vllm_args"):
         raise SystemExit("t48 config needs llm_model, model_name, models and vllm_args")
