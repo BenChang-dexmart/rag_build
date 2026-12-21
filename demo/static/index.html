@@ -1098,7 +1098,7 @@ body.side-docked.panel-open .conversation { margin-left: calc(var(--side-w) + ma
       const data = response.data;
       if (requestId !== conversationId) {  // answered after the page moved on: it is in its own conversation
         if (withList) loadList();
-        if (data.conversation_id && data.conversation_id === currentId && !busy) openConversation(currentId);
+        if (data.conversation_id && data.conversation_id === currentId && !busy) openConversation(currentId, true);
         return;
       }
       typing.remove();
@@ -1122,7 +1122,7 @@ body.side-docked.panel-open .conversation { margin-left: calc(var(--side-w) + ma
     }
   }
   form.addEventListener("submit", function (event) { event.preventDefault(); submitQuestion(); });
-  function clearPage() {
+  function clearPage(keepDraft) {
     conversationId += 1;
     if (controller && !withList) controller.abort();  // with the list, the answer still arrives in its conversation
     controller = null;
@@ -1130,8 +1130,7 @@ body.side-docked.panel-open .conversation { margin-left: calc(var(--side-w) + ma
     pendingState = null;
     closePanel();
     messages.innerHTML = "";
-    input.value = "";
-    input.style.height = "";
+    if (!keepDraft) { input.value = ""; input.style.height = ""; }
     updateWelcome();
     updateCount();
   }
@@ -1267,8 +1266,8 @@ body.side-docked.panel-open .conversation { margin-left: calc(var(--side-w) + ma
     nextPage = got.next;
     drawList();
   }
-  async function openConversation(id) {
-    clearPage();
+  async function openConversation(id, keepDraft) {
+    clearPage(keepDraft);
     const run = conversationId;
     setCurrent(id);
     setBusy(true);  // no question into a conversation that is not on the page yet
@@ -1301,7 +1300,7 @@ body.side-docked.panel-open .conversation { margin-left: calc(var(--side-w) + ma
     placeSide();
     loadList();
     const last = recall("dexrag-conversation");
-    if (last && !busy && !messages.childElementCount) openConversation(last);
+    if (last && !busy && !messages.childElementCount) openConversation(last, true);
   });
   document.addEventListener("visibilitychange", function () { if (withList && !document.hidden) loadList(); });  // another tab may have asked
   updateCount();

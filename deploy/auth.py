@@ -88,6 +88,10 @@ class Auth:
             u = self.users()
             if username in u:
                 raise AuthError("user exists")
+            # an account's history is found by its name, so a name with records would show them to the new person
+            if any((x.get("user") or {}).get("username") == username for sg in logstore.segments(self.cfg.logs)
+                   for x in logstore.read_records(sg.path)[0]):
+                raise AuthError(f"{username} already has records of an earlier account; choose another username")
             u[username] = {"display_name": display_name, "role": role, "level": level, "scrypt": hash_password(password),
                            "failed": 0, "locked_until": 0, "created": iso(utcnow())}
             self._save_users(u)

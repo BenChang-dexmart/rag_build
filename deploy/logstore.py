@@ -271,7 +271,10 @@ class LogStore:
                     if sg.date in dates:
                         files.append(open(sg.path, "rb"))
             for f in files:
-                seqs = want.get(json.loads(f.readline())["segment"], set())
+                try:
+                    seqs = want.get(json.loads(f.readline())["segment"], set())
+                except ValueError:  # a crash before the checkpoint left it empty: no record in it; verify() reports the break
+                    continue
                 f.seek(0)
                 out += [json.loads(x) for i, x in enumerate(itertools.islice(f, max(seqs, default=-1) + 1)) if i in seqs]
         finally:

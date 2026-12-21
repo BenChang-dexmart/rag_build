@@ -258,6 +258,38 @@ class TestRemove(Base):
         self.assertEqual(self.svc.store.active.stat().st_mode & 0o777, 0o600)
 
 
+class TestAfterACrash(Base):
+    def test_a_day_file_left_empty_does_not_break_the_day(self):
+        self.ask("CLAIMS 前一天")
+        self.svc.clock.advance(days=1)
+        with mock.patch.object(logstore.LogStore, "_new_segment", autospec=True) as cut:
+            cut.side_effect = lambda st, date, *a, **k: (st.dir / f"req-{date}.jsonl").touch(mode=0o600)  # died before the checkpoint
+            self.svc.store.close_day()
+        self.restarted()
+        self.assertTrue(any(p.stat().st_size == 0 for p in self.svc.cfg.logs.iterdir()))
+        cid = self.ask("CLAIMS 電壓")["conversation_id"]
+        r = self.open(cid)
+        self.assertEqual((r.status_code, [t["question"] for t in r.json()["turns"]]), (200, ["CLAIMS 電壓"]))
+        self.assertEqual([x["error"] for x in logstore.verify(self.svc.cfg)["errors"]],
+                         ["checkpoint does not continue the chain"])  # the audit still shows the crash, as before
+
+
+class TestNameUsedAgain(Base):
+    def test_a_name_with_records_is_not_given_to_a_new_account(self):
+        from deploy.auth import AuthError
+        self.ask("CLAIMS 前人的問題", client=self.svc.client("u1"))
+        users = self.svc.auth.users()
+        del users["u1"]
+        self.svc.auth._save_users(users)
+        with self.assertRaisesRegex(AuthError, "already has records"):
+            self.svc.auth.add_user("u1", "pw-u1-another-person", "New Person")
+        self.assertNotIn("u1", self.svc.auth.users())  # so neither /api/history nor /api/conversations can be reached with it
+        self.svc.auth.add_user("u1b", "pw-u1b-another-person", "New Person")
+        self.svc.pw["u1b"] = "pw-u1b-another-person"
+        c = self.svc.client("u1b")
+        self.assertEqual((self.items(c)["items"], c.get("/api/history").json()["items"]), ([], []))
+
+
 class TestDeskOff(Base):
     t48 = None
 

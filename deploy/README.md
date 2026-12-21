@@ -56,6 +56,10 @@ real serving. Lower tiers exist as a data model and are tested on a synthetic co
 - 「從清單移除」 writes one `conversation_removed` record. The request records are kept.
 - Retention: that of the log. Nothing expires by itself (O2 is open); backups are kept 35 days; `deploy.redact person` erases
   `view` with the other text fields, and an erased turn is not shown.
+- **After a rollback to `3d6497e` or earlier, do not run `deploy.redact`:** those releases do not know `view`, so the erased
+  person's questions and replies would stay in it. Switch back to a release with `deploy/conversations.py` first.
+- A username is never given to a second person: `deploy.auth add` refuses a name that has records in the log, because the
+  history (`/api/history` and the conversations) is found by username.
 
 ## Development environment and tests (as `ben`, no root)
 
