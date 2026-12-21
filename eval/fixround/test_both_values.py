@@ -78,6 +78,7 @@ def test_parameters_with_the_same_other_value_share_one_notice():
     ("dev-um-en", 16, "| 04-01", "04-01 的 RAM 位址為 4000h。"),
     ("m1-um-en", 4, "| 05-10", "05-10 的 EEP 位址為 0509h。"),
     ("ev-um", 52, "|05-07", "05-07 設為 0 時持續輸出。"),
+    ("ev-um", 51, "|02-03", "02-03 的預設值為 0。"),  # p. 3: the factory default changed with version C.02
     ("ev-ss-zh", 9, "| 04-01", "數位加減速時間每一格代表 0.1 秒。"),
     ("dev-um-en", 20, "| ON | OFF | 2 | 03-03", "With D1 ON and D0 OFF, the M1 speed is held in 03-03."),
     ("ev-um", 52, "|05-01", "05-01 設為 1 是常閉。"),

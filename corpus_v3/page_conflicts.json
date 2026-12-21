@@ -950,34 +950,6 @@
   },
   {
    "doc_id": "ev-um",
-   "parameter": "02-03",
-   "field": "預設值",
-   "values": [
-    {
-     "page": 17,
-     "value": "0"
-    },
-    {
-     "page": 25,
-     "value": "0"
-    },
-    {
-     "page": 34,
-     "value": "0"
-    },
-    {
-     "page": 51,
-     "value": "0"
-    },
-    {
-     "doc_id": "ev-com-en",
-     "page": 20,
-     "value": "4"
-    }
-   ]
-  },
-  {
-   "doc_id": "ev-um",
    "parameter": "05-01",
    "field": "預設值",
    "values": [
