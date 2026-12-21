@@ -158,9 +158,27 @@
     "OMX",
     "OMX Series",
     "MIT Mode",
-    "MIT 模式"
+    "MIT 模式",
+    "MIT"
    ],
-   "source": "OMX_MIT_Mode v10.1 p1"
+   "source": "OMX_MIT_Mode v10.1 p1",
+   "route_exclude": [
+    "mit(?: control)?-based (?:basic|joint|mode|control)|(?:mode|control)(?: that is| which is| is)? based on mit control(?![0-9a-z])|以 ?mit ?控制為基礎的"
+   ],
+   "route_exclude_source": "2026-12-21: canopen-zh/en 17.12 and cia402 11.1 describe the CiA 402 mode Basic Joint Control as 'based on MIT Control'; its settings (6060h = -1) are not in the MIT manual",
+   "route_with": {
+    "pattern": "basic joint control|modes? of operation|(?:control|status) ?word|控制字|狀態字|cia ?402|ds ?402|(?<![0-9a-z])(?:[rt]?pdo|sdo)|(?<![0-9a-z])(?:0x[1-9][0-9a-f]{3}|[1-9][0-9a-f]{3}h|60[4-9a-f][0-9a-f])(?![0-9a-z])",
+    "add": [
+     "canopen",
+     "cia402"
+    ]
+   },
+   "route_with_source": "審查 2026-12-21: MIT beside object codes or CiA 402 terms may mean Basic Joint Control (canopen 17.12, cia402 11), so those manuals are searched as well; in doubt add manuals",
+   "applies_to": [
+    "oms1",
+    "oms2"
+   ],
+   "applies_to_source": "公司確認（操作員 2026-12-21）：OMX＝OMS1、OMS2。手冊未印此對應。"
   },
   "rms1": {
    "aliases": [
@@ -191,20 +209,68 @@
     "BVP": [
      "bvp"
     ],
-    "M0X": [],
+    "M0X": [
+     "m1"
+    ],
     "OMSX": [
-     "oms1"
+     "oms1",
+     "oms2"
     ]
    },
-   "product_chapters_source": "Batch-1 b1 (2026-11-24): the series the manual lists ('支援產品系列: DEV、BVP、M0X、OMSX', canopen-zh line 4) name its product chapters (9-11 DEV, 12 M0X, 13 BVP, 14 OMSX). OMSX -> oms1: its 1008h device name prints 01-OMS1C-N010RE. M0X prints 01-M1S-K010R, not a registry alias: no family (UNKNOWN), so its chapter is never added for a named product.",
-   "unconfirmed_chapters": {
-    "CiA 402": [
-     "16.2",
-     "16.3",
-     "17"
-    ]
+   "product_chapters_source": "Batch-1 b1 (2026-11-24): the series the manual lists ('支援產品系列: DEV、BVP、M0X、OMSX', canopen-zh line 4) name its product chapters (9-11 DEV, 12 M0X, 13 BVP, 14 OMSX). 公司確認（操作員 2026-12-21）：M0X＝M1；OMSX＝OMS1、OMS2。手冊未印此對應：1008h device name 只印 01-M1S-K010R（M0X）與 01-OMS1C-N010RE（OMSX）。",
+   "spec_sheet_chapters": {
+    "CiA 402": {
+     "chapters": [
+      "16.2",
+      "16.3",
+      "17"
+     ],
+     "spec_sheets": [
+      {
+       "product": "m1",
+       "doc_id": "m1-ss",
+       "page": 1,
+       "bus": [
+        "EtherCAT"
+       ]
+      },
+      {
+       "product": "omj1e",
+       "doc_id": "omj1e-ss",
+       "page": 2,
+       "bus": [
+        "EtherCAT"
+       ]
+      },
+      {
+       "product": "oms1",
+       "doc_id": "oms1-ss",
+       "page": 2,
+       "bus": [
+        "CANBUS"
+       ]
+      },
+      {
+       "product": "oms2",
+       "doc_id": "oms2-ss",
+       "page": 2,
+       "bus": [
+        "CANBUS",
+        "EtherCAT"
+       ]
+      },
+      {
+       "product": "rms1",
+       "doc_id": "rms1-ss-en",
+       "page": 2,
+       "bus": [
+        "EtherCAT"
+       ]
+      }
+     ]
+    }
    },
-   "unconfirmed_chapters_source": "Data-Fix-1 DA-03 (PM 2026-11-24): chapters with no manual evidence of which series they apply to. Ch. 17 (CIA402) opens with the CiA 402 standard only; 16.2/16.3 are the CiA 402 PDO mappings; no series OD (ch. 9-14) lists 6040h; revision note p2 '8.0 新增 OMSX 和 Cia402 說明'. Labelled '適用系列待確認', never a series list, until engineering confirms (docs/data-audit-2026-11-24.md DA-03, section 9 item 2)."
+   "spec_sheet_chapters_source": "Data-Fix-1 DA-03 (2026-11-24): the chapters themselves name no series (ch. 17 CIA402, 16.2/16.3 its PDO mappings; no series OD ch. 9-14 lists 6040h). 操作員 2026-12-21：由規格書判斷，列出印有 CiA 402 的規格書、頁碼與通訊；其他系列只能說「規格書未列」，不能說「不支援」。"
   },
   "cia402": {
    "aliases": [

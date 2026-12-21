@@ -95,8 +95,8 @@ def resolve_followup_question(question: str, state, engine) -> str:
     if not _series_followup(state):
         return merged
     # review 2026-11-25 (FactTable1 🟡, PM): FT-3a asks for the series (DEV, M0X, BVP, OMSX); rule.route knows product
-    # aliases, not series names, so a reply naming a series gets its families' aliases from the registry (OMSX -> OMS1).
-    # A series with no family (M0X) never gets here: followup_handoff answers it first.
+    # aliases, not series names, so a reply naming a series gets its families' aliases from the registry (OMSX -> OMS1, OMS2).
+    # A series with no family never gets here: followup_handoff answers it first.
     route = engine.rule.route(merged)
     aliases = [a for _, fams in scope.series_named(question) for a in fams if a.casefold() not in route]
     return f"{question}（{'、'.join(aliases)}） {pending}" if aliases else merged
@@ -117,7 +117,7 @@ SERIES_UNMAPPED = {"zh": "{series} 系列對應哪些產品型號，尚待工程
 
 
 def followup_handoff(question: str, state, engine) -> dict | None:
-    """PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family (M0X) and
+    """PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
     no product gets an engineering hand-off with no value, instead of the merged question going to infer_scope. None
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
     if not _series_followup(state):
@@ -169,10 +169,11 @@ SHARED_MANUALS = ("canopen",)
 
 
 def search_route(route: list[str]) -> list[str]:
-    """The search filter for a routed question: the named families, plus SHARED_MANUALS when one of them is a product."""
+    """The search filter for a routed question: the named families, plus, when one of them is a product, SHARED_MANUALS
+    and the protocol manuals written for it (registry applies_to: omx for OMS1 and OMS2, operator 2026-12-21)."""
     if not any(f not in scope.PROTOCOL_FAMILIES for f in route):
         return list(route)
-    return list(route) + [f for f in SHARED_MANUALS if f not in route]
+    return list(route) + [f for f in (*SHARED_MANUALS, *scope.manuals_for(route)) if f not in route]
 
 
 CAN_RX = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # case-sensitive: English "can" is not the bus

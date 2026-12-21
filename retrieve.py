@@ -168,6 +168,13 @@ def route_excludes() -> dict[str, re.Pattern]:
     return {k: re.compile("|".join(f"(?:{x})" for x in v["route_exclude"])) for k, v in products.items() if v.get("route_exclude")}
 
 
+def route_withs() -> dict[str, tuple[re.Pattern, list[str]]]:
+    """Product -> (pattern, products) of the registry's route_with: a question that writes an alias of the product, even
+    inside a route_exclude match, and matches the pattern also routes to those products (MIT beside CiA 402 content)."""
+    products = json.loads(REGISTRY.read_text("utf-8"))["products"]
+    return {k: (re.compile(v["route_with"]["pattern"]), v["route_with"]["add"]) for k, v in products.items() if v.get("route_with")}
+
+
 def prefix_text(c: dict, text: str) -> str:
     """S6.5 / S8.2 search-only prefix: document title + section path before the text."""
     return "\n".join([c.get("title") or "", *(c.get("section_path") or []), text])
@@ -184,6 +191,7 @@ class Analyzer:
         model = ("model",) if "model" in switches else ()  # B2.1: the router sees the same variants as the concepts
         self.router = load_concepts(("aliases",) + model) if "product_filter" in switches else []  # S6.4
         self._exclude = route_excludes() if self.router else {}  # Batch-1 d1: protocol codes printed like a model
+        self._with = route_withs() if self.router else {}
         self.hex, self.param, self.bare = "hex" in switches, "param" in switches, "bare_model" in switches
         self.notation = self.hex or self.param or self.bare  # B2 families that append query terms (BM25.terms)
         self.short = "short_ref" in switches  # Filter-2.2: number + reference word routes, union with the aliases
@@ -216,6 +224,10 @@ class Analyzer:
         """S6.4: product ids named in the query (registry aliases only); empty = no filter."""
         n = normalize(text)
         out = sorted(tok.split(":", 1)[1] for tok, rx in self.router if self._routes(tok.split(":", 1)[1], rx, n))
+        for tok, rx in self.router:
+            also, add = self._with.get(tok.split(":", 1)[1], (None, []))
+            if also and rx.search(n) and also.search(n):
+                out = sorted({*out, *add})
         if self.short:
             out = sorted(set(out) | set(self.short_ref(text)["products"]))
         if not out and self.bare and (p := self.bare_product(text)):

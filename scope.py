@@ -4,8 +4,9 @@ gate for a question that names nothing (S3) was withdrawn after CPU-3 (reviews/2
 that path is Batch-1's infer_scope.py again.
 
 The shared CANopen manual holds chapters of product series (registry canopen.product_chapters: series name -> its
-families). That registry entry is the one place the series membership lives; a series with no family (M0X while its
-products are UNKNOWN) is used only when the question writes its name."""
+families). That registry entry is the one place the series membership lives; a series with no family (none since the
+operator confirmed M0X on 2026-12-21) is used only when the question writes its name. A protocol manual written for some
+products only (registry applies_to: omx, the MIT manual, OMS1 and OMS2) is kept from the other named products."""
 from __future__ import annotations
 
 import functools
@@ -72,8 +73,11 @@ def passage_scope(passage: dict) -> frozenset[str]:
 
 
 def named(question: str, route: list[str]) -> frozenset[str]:
-    """The route's product families plus the series names the question writes."""
+    """The route's product families plus the series names the question writes; beside a product, also a manual with
+    applies_to that the question writes by its own name ('RMS1 用 OMX 校正工具': OMX, not only MIT)."""
     out = {f.casefold() for f in route if f.casefold() not in PROTOCOL_FAMILIES}
+    out |= {f for f in route if out and applies_to(f)
+            and re.search(rf"(?<![0-9A-Za-z]){re.escape(_registry()[f]['aliases'][0])}(?![0-9A-Za-z])", question, re.I)}
     return frozenset(out | {f"series:{name}" for name, rx, _ in _chapters() if rx.search(question)})
 
 
@@ -84,7 +88,20 @@ def series_named(text: str) -> tuple[tuple[str, tuple[str, ...]], ...]:
                  if rx.search(text))
 
 
+def applies_to(fam: str) -> frozenset[str]:
+    """Registry applies_to: the only products a protocol manual is written for; empty = it names none."""
+    return frozenset(_registry().get(fam, {}).get("applies_to", []))
+
+
+def manuals_for(route: list[str]) -> list[str]:
+    """The protocol manuals whose applies_to holds a routed product."""
+    return [f for f in _registry() if applies_to(f) & set(route)]
+
+
 def in_scope(passage: dict, names: frozenset[str]) -> bool:
+    fam = family(passage)
+    if names and (only := applies_to(fam)):
+        return bool(names & (only | {fam}))
     s = passage_scope(passage)
     return not s or bool(s & names)
 
@@ -95,52 +112,55 @@ def _chapter(title: str) -> str:
     return f"第 {m[1]} 章 {m[2]}" if m else title.strip()
 
 
-@functools.cache
-def _unconfirmed_chapters() -> tuple[tuple[str, tuple[str, ...]], ...]:
-    """Registry canopen.unconfirmed_chapters: (name, chapter numbers) whose series the manual never states (DA-03)."""
-    spec = _registry()[SHARED].get("unconfirmed_chapters", {})
-    return tuple((name, tuple(nums)) for name, nums in spec.items())
-
-
-def unconfirmed(passage: dict) -> str:
-    """Data-Fix-1 DA-03: the name of the unconfirmed chapter a shared-manual passage lies in ('CiA 402'), else ''.
-    A chunk: its chapter or section number (section_path[0], [1]); a Lookup row: the number of its section heading."""
+def spec_sheet_chapter(passage: dict) -> str:
+    """The name of the registry's spec_sheet_chapters entry a shared-manual passage lies in ('CiA 402'), else '': a
+    chapter that names no series itself (DA-03). A chunk: its chapter or section number (section_path[0], [1]); a
+    Lookup row: the number of its section heading."""
     if family(passage) != SHARED:
         return ""
     titles = ([passage.get("section_title") or ""] if str(passage.get("chunk_id") or "").startswith("L")
               else (passage.get("section_path") or [""])[:2])
     nums = [m[1] for t in titles if (m := re.match(r"\s*(\d+(?:\.\d+)*)", t))]
-    return next((name for name, chs in _unconfirmed_chapters() for n in nums for ch in chs
-                 if n == ch or n.startswith(ch + ".")), "")
+    return next((name for name, x in _registry()[SHARED].get("spec_sheet_chapters", {}).items() for n in nums
+                 for ch in x["chapters"] if n == ch or n.startswith(ch + ".")), "")
+
+
+def _spec_sheets(name: str) -> str:
+    """'M1 p1 EtherCAT、…、OMS2 p2 CANBUS／EtherCAT': the spec sheets that print `name`, with page and bus."""
+    return "、".join(f"{x['product'].upper()} p{x['page']} {'／'.join(x['bus'])}"
+                    for x in _registry()[SHARED]["spec_sheet_chapters"][name]["spec_sheets"])
 
 
 def label(passage: dict, chapter: bool = False) -> str:
     """Fact-Table-1 FT-1: whom a passage applies to, as the model sees it next to the passage. From passage_scope and
-    the registry's canopen.product_chapters only: a series chapter -> 'DEV 系列' (a series with no family yet:
-    'M0X 系列（對應型號待確認）'), with chapter=True also its chapter ('DEV 系列｜第 9 章 DEV OD'); a product manual ->
-    'BVP 產品手冊'; "" when the passage's manual is not in the corpus. A general passage (Fable 2026-11-24, decision
+    the registry only: a series chapter -> 'DEV 系列' (a series named otherwise than its families:
+    'OMSX 系列（OMS1、OMS2）'; one with no family yet: '…（對應型號待確認）'), with chapter=True also its chapter
+    ('DEV 系列｜第 9 章 DEV OD'); a product manual -> 'BVP 產品手冊'; "" when the passage's manual is not in the corpus. A general passage (Fable 2026-11-24, decision
     section 3.4: never 全部系列): the shared manual -> 'CANopen 手冊通用章（DEV、BVP、M0X、OMSX）' (the series of
     product_chapters); a protocol manual -> 'CiA 402 協定手冊' (its first alias); another manual -> its family's
-    product manual ('OMX 產品手冊'), else its title. Data-Fix-1 DA-03: a shared-manual chapter in the registry's
-    unconfirmed_chapters (CiA 402: 16.2, 16.3, 17) -> 'CANopen 手冊 CiA 402 章（適用系列待確認）'."""
+    product manual ('OMX 產品手冊（適用 OMS1、OMS2）' with applies_to), else its title. A shared-manual chapter in the
+    registry's spec_sheet_chapters (CiA 402: 16.2, 16.3, 17) -> 'CANopen 手冊 CiA 402 章（規格書列有 CiA 402：M1 p1
+    EtherCAT、…；其他系列規格書未列）' (operator 2026-12-21; 未列 is not 不支援)."""
     sc = passage_scope(passage)
     if not sc:
         fam = family(passage)
         spec = _registry().get(fam) or {}
         if fam == SHARED:
-            if u := unconfirmed(passage):  # DA-03: never a series list for a chapter that names none
-                return f"{shared_name()} 手冊 {u} 章（適用系列待確認）"
+            if u := spec_sheet_chapter(passage):
+                return f"{shared_name()} 手冊 {u} 章（規格書列有 {u}：{_spec_sheets(u)}；其他系列規格書未列）"
             return f"{shared_name()} 手冊通用章（{'、'.join(name for name, _, _ in _chapters())}）"
         if spec.get("kind") == "protocol":
             return f"{spec['aliases'][0]} 協定手冊"
-        return f"{fam.upper()} 產品手冊" if fam else (passage.get("title") or "")
+        only = f"（適用 {'、'.join(sorted(f.upper() for f in applies_to(fam)))}）" if applies_to(fam) else ""
+        return f"{fam.upper()} 產品手冊{only}" if fam else (passage.get("title") or "")
     if "" in sc:
         return ""
     parts = []
     for name, _, fams in _chapters():
         if f"series:{name}" not in sc:
             continue
-        text = f"{name} 系列" + ("" if fams else "（對應型號待確認）")
+        models = "、".join(sorted(f.upper() for f in fams)) or "對應型號待確認"
+        text = f"{name} 系列" + ("" if models == name else f"（{models}）")
         if chapter:  # a Lookup row has no section_path: the chapter of a chunk on its page in that series
             src = (_pages().get((passage.get("doc_id"), passage["pages"][0]), ())
                    if str(passage.get("chunk_id") or "").startswith("L") else (passage,))
